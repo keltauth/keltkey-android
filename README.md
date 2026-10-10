@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="design/logo.svg" width="160" alt="KeltKey logo: a trinity knot woven through the bow of a key">
+</p>
+
 # KeltKey
 
 **A FIDO2 security key for Android — passkeys that are generated in your phone's secure hardware and never leave it.**
