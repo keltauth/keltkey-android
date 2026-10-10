@@ -16,7 +16,7 @@ Just like with hardware security keys: **if you want a backup, you need two.** R
 
 ## Status
 
-🚧 Early stage — not yet usable. Architecture and first implementation are in progress.
+🚧 Early stage — not yet usable. Architecture and first implementation are in progress. See the [roadmap](ROADMAP.md).
 
 ## License
 
