@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="design/logo.svg" width="160" alt="KeltKey logo: a trinity knot woven through the bow of a key">
+  <img src="design/logo-transparent.svg" width="240" alt="KeltKey logo: a trinity knot woven through the bow of a key">
 </p>
 
 # KeltKey
