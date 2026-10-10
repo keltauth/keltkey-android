@@ -1,0 +1,54 @@
+# --- Env / secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Signing keys & credentials (never commit) ---
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# --- Gradle ---
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+
+# --- Android ---
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output.json
+release/
+
+# --- Kotlin / Java ---
+*.class
+*.hprof
+hs_err_pid*
+
+# --- Test & coverage output ---
+coverage/
+jacoco.exec
+
+# --- Logs ---
+*.log
+
+# --- IDE / editor ---
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- OS ---
+.DS_Store
+Thumbs.db
