@@ -1,0 +1,134 @@
+package net.keltsch.keltkey.provider
+
+import android.os.CancellationSignal
+import android.os.OutcomeReceiver
+import android.util.Log
+import androidx.credentials.exceptions.ClearCredentialException
+import androidx.credentials.exceptions.CreateCredentialException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialUnknownException
+import androidx.credentials.provider.BeginCreateCredentialRequest
+import androidx.credentials.provider.BeginCreateCredentialResponse
+import androidx.credentials.provider.BeginCreatePublicKeyCredentialRequest
+import androidx.credentials.provider.BeginGetCredentialRequest
+import androidx.credentials.provider.BeginGetCredentialResponse
+import androidx.credentials.provider.BeginGetPublicKeyCredentialOption
+import androidx.credentials.provider.CallingAppInfo
+import androidx.credentials.provider.CreateEntry
+import androidx.credentials.provider.CredentialEntry
+import androidx.credentials.provider.CredentialProviderService
+import androidx.credentials.provider.ProviderClearCredentialStateRequest
+import androidx.credentials.provider.PublicKeyCredentialEntry
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import net.keltsch.keltkey.R
+import net.keltsch.keltkey.appContainer
+import net.keltsch.keltkey.data.displayUser
+import net.keltsch.keltkey.webauthn.json.CreationOptions
+import net.keltsch.keltkey.webauthn.json.RequestOptions
+import net.keltsch.keltkey.webauthn.json.RpIdValidator
+import java.net.URI
+import java.time.Instant
+
+/**
+ * Query phase (design §12.1): fast, no crypto, no UI, no network, no user auth. Only passkey
+ * requests get entries; every other option type is ignored.
+ */
+class KeltKeyCredentialProviderService : CredentialProviderService() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    override fun onBeginCreateCredentialRequest(
+        request: BeginCreateCredentialRequest,
+        cancellationSignal: CancellationSignal,
+        callback: OutcomeReceiver<BeginCreateCredentialResponse, CreateCredentialException>,
+    ) {
+        if (request !is BeginCreatePublicKeyCredentialRequest) {
+            Log.d(TAG, "Service: ignoring non-passkey create request")
+            callback.onResult(BeginCreateCredentialResponse())
+            return
+        }
+        try {
+            CreationOptions.peekRpId(request.requestJson) // a missing rp.id is fine here
+        } catch (e: Exception) {
+            Log.w(TAG, "Service: malformed create request; no entry")
+            callback.onResult(BeginCreateCredentialResponse())
+            return
+        }
+        val entry = CreateEntry.Builder(getString(R.string.app_name), PendingIntents.create(this))
+            .setDescription(getString(R.string.create_entry_description))
+            .build()
+        callback.onResult(BeginCreateCredentialResponse(createEntries = listOf(entry)))
+    }
+
+    override fun onBeginGetCredentialRequest(
+        request: BeginGetCredentialRequest,
+        cancellationSignal: CancellationSignal,
+        callback: OutcomeReceiver<BeginGetCredentialResponse, GetCredentialException>,
+    ) {
+        val job = scope.launch {
+            try {
+                callback.onResult(BeginGetCredentialResponse(credentialEntries = entriesFor(request)))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Service: listing credentials failed", e)
+                callback.onError(GetCredentialUnknownException("KeltKey could not read its credentials"))
+            }
+        }
+        cancellationSignal.setOnCancelListener { job.cancel() }
+    }
+
+    private suspend fun entriesFor(request: BeginGetCredentialRequest): List<CredentialEntry> {
+        val container = appContainer
+        val unnamed = getString(R.string.unnamed_account)
+        val entries = mutableListOf<CredentialEntry>()
+        for (option in request.beginGetCredentialOptions) {
+            if (option !is BeginGetPublicKeyCredentialOption) continue
+            // Lenient, display-only rpId resolution; the selection phase verifies the caller.
+            val parsed = runCatching { RequestOptions.parse(option.requestJson) }.getOrNull() ?: continue
+            val rpId = parsed.rpId ?: originHost(request.callingAppInfo, container.allowlist.json) ?: continue
+
+            val rows = container.repository.findByRpId(rpId).filter { row ->
+                container.keyStore.containsAlias(row.keystoreAlias).also { present ->
+                    if (!present) Log.w(TAG, "Service: hiding ${row.credentialId.take(8)}: Keystore key missing")
+                }
+            }.filter { parsed.allowCredentialIds.isEmpty() || it.credentialId in parsed.allowCredentialIds }
+
+            rows.mapTo(entries) { row ->
+                PublicKeyCredentialEntry.Builder(
+                    this, row.displayUser(unnamed), PendingIntents.get(this, row.credentialId), option,
+                )
+                    .setDisplayName(row.userDisplayName.ifBlank { null })
+                    .setLastUsedTime(row.lastUsedAt?.let(Instant::ofEpochMilli))
+                    .build()
+            }
+        }
+        return entries
+    }
+
+    private fun originHost(info: CallingAppInfo?, allowlist: String): String? = runCatching {
+        val origin = info?.getOrigin(allowlist) ?: return null
+        URI(origin).host?.let(RpIdValidator::validate)
+    }.getOrNull()
+
+    override fun onClearCredentialStateRequest(
+        request: ProviderClearCredentialStateRequest,
+        cancellationSignal: CancellationSignal,
+        callback: OutcomeReceiver<Void?, ClearCredentialException>,
+    ) {
+        callback.onResult(null)
+    }
+
+    private companion object {
+        const val TAG = "KeltKey"
+    }
+}

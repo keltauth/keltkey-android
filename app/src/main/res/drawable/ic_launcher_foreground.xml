@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Key glyph inside the 66dp safe zone of a 108dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Key bow (ring) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M42,40a14,14 0,1 1,0 28a14,14 0,1 1,0 -28zM42,48a6,6 0,1 0,0 12a6,6 0,1 0,0 -12z" />
+    <!-- Shaft -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,50h26v8h-26z" />
+    <!-- Bits -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68,58h6v8h-6zM76,58h4v6h-4z" />
+</vector>

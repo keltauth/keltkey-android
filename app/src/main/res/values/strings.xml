@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">KeltKey</string>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Unnamed account</string>
+
+    <!-- Security levels -->
+    <string name="security_level_strongbox">StrongBox</string>
+    <string name="security_level_tee">TEE</string>
+    <string name="security_level_unknown_secure">Secure hardware</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">Stored only in this phone\'s secure hardware. Not synced, not backed up.</string>
+    <string name="prompt_create_title">Create passkey for %1$s</string>
+    <string name="prompt_get_title">Sign in to %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">The app or website sent an invalid passkey request.</string>
+    <string name="error_unsupported_algorithm">This website does not accept the key type KeltKey uses (ES256).</string>
+    <string name="error_credential_excluded">KeltKey already holds a passkey for this account on this website.</string>
+    <string name="error_caller_not_verified">KeltKey could not verify that the requesting app belongs to this website, so it refused the request.</string>
+    <string name="error_asset_links_unavailable">KeltKey could not check the website\'s app links. Make sure you are online and try again.</string>
+    <string name="error_no_screen_lock">KeltKey needs a screen lock (PIN, pattern or password). Set one in the phone\'s Settings and try again.</string>
+    <string name="error_not_allowed">Verification failed or timed out. Please try again later.</string>
+    <string name="error_strongbox_retry">Secure-chip (StrongBox) storage failed on this device. Please try again; KeltKey will now use the phone\'s trusted execution environment (TEE).</string>
+    <string name="error_key_invalidated">This passkey was destroyed when the screen lock was removed. Delete it in KeltKey and register a new one.</string>
+    <string name="error_software_key_refused">This phone could not store the key in secure hardware, so KeltKey refused to create the passkey.</string>
+    <string name="error_key_generation_failed">KeltKey could not create a key in secure hardware. Please try again.</string>
+    <string name="error_credential_not_found">This passkey is no longer available in KeltKey.</string>
+    <string name="error_internal">Something went wrong in KeltKey. Please try again.</string>
+
+    <!-- Onboarding / setup -->
+    <string name="onboarding_what">KeltKey turns this phone into a security key. Every passkey is created inside the phone\'s secure hardware (StrongBox or TEE) and can never be copied out — not even by KeltKey. Like a hardware security key, it is not synced and not backed up.</string>
+    <string name="onboarding_setup_heading">Setup</string>
+    <string name="onboarding_setup_steps">1. Keep your password manager as the Preferred service.\n2. Turn on %1$s under Additional services.</string>
+    <string name="open_passkey_settings">Open passkey settings</string>
+    <string name="settings_fallback">Open Settings › Passwords, passkeys &amp; accounts (Samsung: General management › Passwords, passkeys, and autofill).</string>
+    <string name="status_enabled">%1$s is turned on ✓</string>
+    <string name="status_disabled">Not turned on yet</string>
+    <string name="status_unknown">Status unknown</string>
+    <string name="onboarding_service_limit">Android allows only a limited number of enabled services (usually 5, including the Preferred one). If you cannot turn KeltKey on, turn off a service you do not use.</string>
+    <string name="onboarding_not_preferred">Don\'t make %1$s your Preferred service: it cannot fill passwords.</string>
+    <string name="onboarding_create_heading">Creating a passkey</string>
+    <string name="onboarding_create">Android suggests your Preferred service first. Tap \"Save another way\" → %1$s.</string>
+    <string name="warning_heading">Warning: there is no backup</string>
+    <string name="warning_destroy">Uninstalling %1$s, \"Clear storage\", a factory reset, or removing the screen lock permanently destroys all %1$s passkeys.</string>
+    <string name="warning_no_backup">There is no backup. Register a second authenticator (another security key or passkey) for every account, so you can still sign in if this phone is lost.</string>
+    <string name="warning_replace">Registering the same account again replaces the previous %1$s passkey for it.</string>
+    <string name="continue_button">Continue</string>
+
+    <!-- Credential list -->
+    <string name="setup_and_warnings">Setup &amp; warnings</string>
+    <string name="list_empty">No passkeys yet. To create one, open a website or app that supports passkeys (for example https://webauthn.io), register, and choose \"Save another way\" → %1$s.</string>
+    <string name="broken_delete">Broken – delete</string>
+    <string name="created_on">Created %1$s</string>
+    <string name="last_used_on">Last used %1$s</string>
+    <string name="never">never</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_title">Delete passkey?</string>
+    <string name="delete_confirm">Delete passkey for %1$s (%2$s)? You will no longer be able to sign in with it. Also remove it from the account\'s security settings on %1$s.</string>
+</resources>

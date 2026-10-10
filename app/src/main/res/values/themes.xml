@@ -1,0 +1,4 @@
+<resources>
+  <style name="Theme.KeltKey" parent="android:Theme.Material.Light.NoActionBar"/>
+  <style name="Theme.KeltKey.Transparent" parent="android:Theme.Translucent.NoTitleBar"/>
+</resources>

@@ -1,0 +1,102 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+// Optional dev signing key for debug builds (see README). All four variables or none.
+// Error messages name missing variables only, never their values.
+val devKeystore: Map<String, String?> = listOf(
+    "KELTKEY_DEV_KEYSTORE_FILE",
+    "KELTKEY_DEV_KEYSTORE_PASSWORD",
+    "KELTKEY_DEV_KEY_ALIAS",
+    "KELTKEY_DEV_KEY_PASSWORD",
+).associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
+
+val devKeystoreMissing = devKeystore.filterValues { it == null }.keys
+if (devKeystoreMissing.isNotEmpty() && devKeystoreMissing.size < devKeystore.size) {
+    throw GradleException(
+        "Dev signing is partially configured. Missing environment variables: " +
+            devKeystoreMissing.joinToString(", ") + ". Set all four KELTKEY_DEV_* variables or none.",
+    )
+}
+val useDevKeystore = devKeystoreMissing.isEmpty()
+if (useDevKeystore && !file(devKeystore.getValue("KELTKEY_DEV_KEYSTORE_FILE")!!).exists()) {
+    throw GradleException("The file named by KELTKEY_DEV_KEYSTORE_FILE does not exist.")
+}
+
+android {
+    namespace = "net.keltsch.keltkey"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "net.keltsch.keltkey"
+        minSdk = 34
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    signingConfigs {
+        if (useDevKeystore) {
+            create("dev") {
+                storeFile = file(devKeystore.getValue("KELTKEY_DEV_KEYSTORE_FILE")!!)
+                storePassword = devKeystore.getValue("KELTKEY_DEV_KEYSTORE_PASSWORD")
+                keyAlias = devKeystore.getValue("KELTKEY_DEV_KEY_ALIAS")
+                keyPassword = devKeystore.getValue("KELTKEY_DEV_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".dev"
+            signingConfigs.findByName("dev")?.let { signingConfig = it }
+        }
+        // release keeps the defaults: no signing config.
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+    }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.kotlinx.coroutines.android)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    testImplementation(libs.junit)
+}

@@ -16,7 +16,114 @@ Just like with hardware security keys: **if you want a backup, you need two.** R
 
 ## Status
 
-🚧 Early stage — not yet usable. Architecture and first implementation are in progress. See the [roadmap](ROADMAP.md).
+Goal 1 implemented (passkeys for apps and websites on the same phone), device testing by maintainer pending. See the [roadmap](ROADMAP.md).
+
+## Requirements
+
+- An Android phone with **Android 14 or newer** and a **screen lock** (PIN, pattern or password).
+- Ideally a phone with a **StrongBox** secure chip (for example Pixel 3 or newer with Titan M). Other phones use the TEE.
+- Emulators may not work: if the emulator only offers software keys, KeltKey refuses to create passkeys. Use a real phone.
+
+## Building
+
+You need either **Android Studio** (latest stable) or **JDK 17+ plus the Android SDK**.
+
+- **Android Studio:** *File › Open* the repository folder, wait for the Gradle sync, then *Run ▶*.
+- **Command line:** tell Gradle where the SDK is, either with `ANDROID_HOME` or a `local.properties` file (never committed) containing `sdk.dir=/path/to/android-sdk`. Then:
+
+  ```sh
+  ./gradlew assembleDebug        # builds app/build/outputs/apk/debug/app-debug.apk
+  ./gradlew testDebugUnitTest    # runs the JVM unit tests (WebAuthn/CBOR encoding)
+  ```
+
+### Getting an APK without building
+
+Every push and pull request is built on GitHub. Open the *Actions* tab, pick a run, download the `keltkey-dev-apk` artifact from *Artifacts*, and unzip it.
+
+## Installing on a Pixel (no root needed)
+
+1. **Turn on developer options:** *Settings › About phone*, tap *Build number* 7 times.
+2. **Turn on debugging:** *Settings › System › Developer options › USB debugging* (or *Wireless debugging*, then `adb pair` on your computer).
+3. Connect the phone and run:
+
+   ```sh
+   adb install -r app-debug.apk
+   ```
+
+   `-r` updates an existing install and keeps its passkeys, but only if the new APK is signed with the same key.
+
+## Turning KeltKey on
+
+KeltKey only handles passkeys. It cannot fill passwords, so **keep your password manager as the Preferred service**.
+
+1. Open KeltKey and tap **Open passkey settings** (or go to *Settings › Passwords, passkeys & accounts*; Samsung: *General management › Passwords, passkeys, and autofill*).
+2. Leave your password manager as *Preferred service*.
+3. Turn on **KeltKey** (debug builds: **KeltKey Dev**) under *Additional services*. Android limits how many services can be on at once (usually 5).
+
+## Trying it on webauthn.io
+
+1. In Chrome on the phone, open https://webauthn.io, enter a user name and tap **Register**.
+2. Android offers your Preferred service first. Tap **Save another way → KeltKey**, then confirm with your fingerprint, face or screen lock.
+3. Tap **Authenticate** and pick the KeltKey entry. Each sign-in asks for your fingerprint, face or screen lock again.
+
+## Security model and limitations
+
+- Each passkey is a new **EC P-256 (ES256)** key in StrongBox or the TEE. Keys in software are refused.
+- Every use needs user verification (strong biometric or screen lock), enforced by the secure hardware.
+- Credentials are **device-bound**: backup flags are always BE=0, BS=0. Nothing is synced or backed up; app backup and device transfer are disabled.
+- Attestation format is `none`. `android-key` attestation is the next goal.
+- Passkeys work only for apps and websites **on this phone**. Using the phone as a key for a computer is a later goal.
+- AAGUID: `a3b129e7-c506-4636-93af-f263c305f1dd` (fixed).
+- Browsers are trusted only if they are on a pinned copy of Google's privileged-browser list. Native apps are checked with Digital Asset Links, which needs a network connection; offline, KeltKey refuses the request.
+- On-device behaviour is checked manually by the maintainer (see below); there are no instrumented tests.
+
+## ⚠️ How you can lose your passkeys
+
+All KeltKey passkeys are **permanently destroyed** if you:
+
+- uninstall KeltKey,
+- use *Clear storage* on it,
+- factory-reset the phone, or
+- **remove the screen lock**.
+
+There is no backup. **Register a second authenticator for every account.** Registering the same account again on KeltKey replaces the previous KeltKey passkey for it.
+
+## Updating the privileged-browser list
+
+`app/src/main/res/raw/privileged_apps.json` is a verbatim copy of Google's list, pinned on 2026-10-10 (SHA-256 `0891ee2507894999ead3eb4f42e17936a2e8ed8f8fd95592535c9811ef319481`). To update it:
+
+```sh
+curl -fsSL -o app/src/main/res/raw/privileged_apps.json https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json
+```
+
+Then commit the file.
+
+## Dev and release builds
+
+- Debug builds are a **separate app**: `net.keltsch.keltkey.dev`, labelled *KeltKey Dev*. It has its own keys and passkeys; treat them as throwaway test credentials. Release builds (`net.keltsch.keltkey`) have no signing configuration.
+- By default, debug builds are signed with the standard Android debug key. To update test installs from different machines or CI without uninstalling (which would delete the passkeys), create one dev key and keep it **outside the repository**, backed up privately:
+
+  ```sh
+  keytool -genkeypair -v -keystore keltkey-dev.jks -alias keltkey-dev -keyalg EC -groupname secp256r1 \
+    -validity 10000 -storetype PKCS12      # for PKCS12 the key password is the store password
+  base64 -w0 keltkey-dev.jks               # value for the KELTKEY_DEV_KEYSTORE_BASE64 secret
+  ```
+
+- **CI:** add four repository secrets: `KELTKEY_DEV_KEYSTORE_BASE64`, `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS`, `KELTKEY_DEV_KEY_PASSWORD`. Without them (for example on fork pull requests) CI uses the default debug key.
+- **Local:** export `KELTKEY_DEV_KEYSTORE_FILE` (path to the `.jks`), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS` and `KELTKEY_DEV_KEY_PASSWORD`. Set all four or none; a partial setup or a missing file fails the build.
+
+## Maintainer-verified checks
+
+No emulator or StrongBox device was available during development, so these are checked by hand on an Android 14+ phone with a screen lock:
+
+1. Install the dev APK, turn on *KeltKey Dev* under *Additional services*, and tap its settings gear: KeltKey must open.
+2. On https://webauthn.io in Chrome, register via *Save another way → KeltKey Dev* and the biometric prompt.
+3. Authenticate: the KeltKey entry appears, and the sign counter increases on a second sign-in.
+4. Registering the same user again with *exclude credentials* set must be refused.
+5. Delete the credential in the app: it must disappear from the system sheet.
+6. Optional: if webauthn.io shows the authenticator data, confirm BE=0 and BS=0.
+7. Emulator (API 34+ Google APIs image with a PIN): note the reported security level, or whether creation is refused as software.
+8. The security level in the list matches the device (*StrongBox* on StrongBox phones, otherwise *TEE*). If the "Secure-chip storage failed" dialog appears, the retry must succeed and show *TEE*.
 
 ## License
 

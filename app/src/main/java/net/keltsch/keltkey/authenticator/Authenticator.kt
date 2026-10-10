@@ -1,0 +1,293 @@
+package net.keltsch.keltkey.authenticator
+
+import android.content.Context
+import android.util.Log
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
+import net.keltsch.keltkey.data.CredentialEntity
+import net.keltsch.keltkey.data.CredentialRepository
+import net.keltsch.keltkey.keystore.GeneratedKey
+import net.keltsch.keltkey.keystore.HardwareKeyStore
+import net.keltsch.keltkey.keystore.SecurityLevel
+import net.keltsch.keltkey.verification.VerifiedClient
+import net.keltsch.keltkey.webauthn.AttestationObject
+import net.keltsch.keltkey.webauthn.AttestationStatement
+import net.keltsch.keltkey.webauthn.AttestedCredentialData
+import net.keltsch.keltkey.webauthn.AuthenticatorData
+import net.keltsch.keltkey.webauthn.Base64Url
+import net.keltsch.keltkey.webauthn.CoseKey
+import net.keltsch.keltkey.webauthn.WebAuthn
+import net.keltsch.keltkey.webauthn.json.AttestationPreference
+import net.keltsch.keltkey.webauthn.json.CreationOptions
+import net.keltsch.keltkey.webauthn.json.ResponseJson
+import java.math.BigInteger
+import java.security.AlgorithmParameters
+import java.security.KeyFactory
+import java.security.PublicKey
+import java.security.SecureRandom
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+import java.security.spec.ECParameterSpec
+import java.security.spec.ECPoint
+import java.security.spec.ECPublicKeySpec
+
+/** Registration state between [Authenticator.prepareRegistration] and the BiometricPrompt result. */
+class PreparedRegistration internal constructor(
+    val options: CreationOptions,
+    val client: VerifiedClient,
+    internal val credentialId: ByteArray,
+    internal val key: GeneratedKey,
+    internal val authData: ByteArray,
+    /** Use as the BiometricPrompt CryptoObject. */
+    val signature: Signature,
+)
+
+/** Assertion state between [Authenticator.prepareAssertion] and the BiometricPrompt result. */
+class PreparedAssertion internal constructor(
+    val row: CredentialEntity,
+    val client: VerifiedClient,
+    internal val authData: ByteArray,
+    /** Use as the BiometricPrompt CryptoObject. */
+    val signature: Signature,
+)
+
+/**
+ * WebAuthn makeCredential / getAssertion logic (design §12.2, §12.3). Owns the create half of the
+ * invariant "no usable credential without both a Keystore key and a row": a row is inserted only
+ * after a working hardware key exists, and every failure after key generation deletes the key.
+ * All work runs on [Dispatchers.IO].
+ */
+class Authenticator(
+    private val context: Context,
+    private val keyStore: HardwareKeyStore,
+    private val repository: CredentialRepository,
+) {
+    private val random = SecureRandom()
+
+    // ---------------------------------------------------------------- registration
+
+    suspend fun prepareRegistration(options: CreationOptions, client: VerifiedClient): PreparedRegistration {
+        var created: PreparedRegistration? = null
+        try {
+            return generateRegistrationKey(options, client) { created = it }
+        } catch (e: CancellationException) {
+            // Cancelled (back press) while the key was generated: withContext discards the result, so
+            // delete the key here instead of leaving an unreachable Keystore entry.
+            created?.let { deleteKey(it.key.alias) }
+            throw e
+        }
+    }
+
+    private suspend fun generateRegistrationKey(
+        options: CreationOptions,
+        client: VerifiedClient,
+        onCreated: (PreparedRegistration) -> Unit,
+    ): PreparedRegistration =
+        withContext(Dispatchers.IO) {
+            // Exclusion before any key is generated.
+            if (options.excludeCredentialIds.any { repository.findById(it)?.rpId == client.rpId }) {
+                throw AuthenticatorException(Reason.CredentialExcluded, "credential excluded for ${client.rpId}")
+            }
+            requireScreenLock()
+
+            var id: ByteArray
+            var alias: String
+            do {
+                id = ByteArray(WebAuthn.CREDENTIAL_ID_LENGTH).also(random::nextBytes)
+                alias = aliasFor(Base64Url.encode(id))
+            } while (keyStore.containsAlias(alias))
+
+            // EXTENSION POINT (android-key): Goal 2 passes client.clientDataHash as the attestation
+            // challenge here (it is already settled by CallerVerifier before key generation).
+            val key = keyStore.generateCredentialKey(alias, attestationChallenge = null)
+
+            var ok = false
+            try {
+                val authData = AuthenticatorData.build(
+                    client.rpId, userPresent = true, userVerified = true, signCount = 0,
+                    attested = AttestedCredentialData(WebAuthn.AAGUID_BYTES, id, CoseKey.ec2P256(key.publicKey)),
+                )
+                val signature = try {
+                    keyStore.initSignature(alias)
+                } catch (e: AuthenticatorException) {
+                    if (key.securityLevel == SecurityLevel.STRONGBOX && e.reason != Reason.KeyInvalidated) {
+                        strongBoxRecovery(e)
+                    }
+                    throw e
+                } catch (e: Exception) {
+                    if (key.securityLevel == SecurityLevel.STRONGBOX) strongBoxRecovery(e)
+                    throw AuthenticatorException(Reason.KeyGenerationFailed, "cannot initialise new key", e)
+                }
+                ok = true
+                PreparedRegistration(options, client, id, key, authData, signature).also(onCreated)
+            } finally {
+                if (!ok) deleteKey(alias)
+            }
+        }
+
+    /** Deletes the key of a registration whose prompt failed or was cancelled. */
+    suspend fun abortRegistration(prepared: PreparedRegistration) = deleteKey(prepared.key.alias)
+
+    /** Signs with the [authedSignature] returned by BiometricPrompt, self-tests, stores the row, returns JSON. */
+    suspend fun completeRegistration(prepared: PreparedRegistration, authedSignature: Signature): String =
+        withContext(Dispatchers.IO) {
+            val key = prepared.key
+            var ok = false
+            try {
+                val sig = try {
+                    authedSignature.run {
+                        update(prepared.authData)
+                        update(prepared.client.clientDataHash)
+                        sign()
+                    }
+                } catch (e: Exception) {
+                    useTimeFailure(key, e)
+                }
+                // Self-test against the public key exactly as encoded in authData.
+                // `sig` is exactly the android-key attStmt "sig" that Goal 2 will keep instead of discarding.
+                val verified = try {
+                    Signature.getInstance(HardwareKeyStore.SIGNATURE_ALGORITHM).run {
+                        initVerify(publicKeyFromAuthData(prepared.authData, prepared.credentialId.size))
+                        update(prepared.authData)
+                        update(prepared.client.clientDataHash)
+                        verify(sig)
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Authenticator: self-test raised", e)
+                    false
+                }
+                if (!verified) useTimeFailure(key, null)
+
+                val statement = selectAttestation(prepared.options.requestedAttestation)
+                val attestationObject = AttestationObject.build(prepared.authData, statement)
+
+                val credentialId = Base64Url.encode(prepared.credentialId)
+                val row = CredentialEntity(
+                    credentialId = credentialId,
+                    keystoreAlias = key.alias,
+                    rpId = prepared.client.rpId,
+                    rpName = prepared.options.rpName ?: prepared.client.rpId,
+                    userHandle = prepared.options.userId,
+                    userName = prepared.options.userName,
+                    userDisplayName = prepared.options.userDisplayName,
+                    createdAt = System.currentTimeMillis(),
+                    lastUsedAt = null,
+                    signCount = 0,
+                    securityLevel = key.securityLevel,
+                    aaguid = WebAuthn.AAGUID.toString(),
+                )
+                try {
+                    // Once the transaction commits (and has replaced older rows for this account) the
+                    // new key must survive a late cancellation, so mark success inside NonCancellable.
+                    withContext(NonCancellable) {
+                        repository.insertReplacing(row)
+                        ok = true
+                    }
+                } catch (e: Exception) {
+                    throw AuthenticatorException(Reason.Internal, "cannot store credential", e)
+                }
+                Log.i(
+                    TAG,
+                    "Authenticator: registered ${credentialId.take(8)} for ${row.rpId} (${key.securityLevel})",
+                )
+                ResponseJson.registration(
+                    prepared.credentialId, prepared.client.clientDataJson, attestationObject,
+                    prepared.authData, key.publicKey,
+                )
+            } finally {
+                if (!ok) deleteKey(key.alias)
+            }
+        }
+
+    /**
+     * Goal 1 always answers `none`.
+     * EXTENSION POINT (android-key): Goal 2 returns an AndroidKey statement for DIRECT/ENTERPRISE
+     * (sig over authData||clientDataHash, x5c = HardwareKeyStore.certificateChain(alias)).
+     */
+    @Suppress("UNUSED_PARAMETER")
+    private fun selectAttestation(requested: AttestationPreference): AttestationStatement = AttestationStatement.None
+
+    /** A new key failed at its first use: StrongBox recovery, or KeyGenerationFailed for TEE keys. */
+    private fun useTimeFailure(key: GeneratedKey, cause: Throwable?): Nothing {
+        if (key.securityLevel == SecurityLevel.STRONGBOX) strongBoxRecovery(cause)
+        Log.e(TAG, "Authenticator: new ${key.securityLevel} key failed its first use", cause)
+        throw AuthenticatorException(Reason.KeyGenerationFailed, "new key failed its first use", cause)
+    }
+
+    /** Future keys go to the TEE; the caller's finally block deletes the failed key. */
+    private fun strongBoxRecovery(cause: Throwable?): Nothing {
+        keyStore.disableStrongBox()
+        Log.w(TAG, "Authenticator: StrongBox key failed at first use; asking the user to retry", cause)
+        throw AuthenticatorException(Reason.StrongBoxRetry, "StrongBox failed; retry uses TEE", cause)
+    }
+
+    // ---------------------------------------------------------------- assertion
+
+    suspend fun prepareAssertion(row: CredentialEntity, client: VerifiedClient): PreparedAssertion =
+        withContext(Dispatchers.IO) {
+            requireScreenLock()
+            val signature = keyStore.initSignature(row.keystoreAlias)
+            // Incremented before the prompt: atomic, never goes backwards; a cancel only leaves a gap.
+            val count = repository.nextSignCount(row.credentialId)
+            val authData = AuthenticatorData.build(
+                client.rpId, userPresent = true, userVerified = true, signCount = count, attested = null,
+            )
+            PreparedAssertion(row, client, authData, signature)
+        }
+
+    suspend fun completeAssertion(prepared: PreparedAssertion, authedSignature: Signature): String =
+        withContext(Dispatchers.IO) {
+            val der = try {
+                authedSignature.run {
+                    update(prepared.authData)
+                    update(prepared.client.clientDataHash)
+                    sign()
+                }
+            } catch (e: Exception) {
+                throw AuthenticatorException(Reason.Internal, "signing failed", e)
+            }
+            try {
+                repository.touch(prepared.row.credentialId, System.currentTimeMillis())
+            } catch (e: Exception) {
+                Log.w(TAG, "Authenticator: cannot record last use of ${prepared.row.credentialId.take(8)}", e)
+            }
+            ResponseJson.assertion(
+                Base64Url.decode(prepared.row.credentialId), prepared.client.clientDataJson,
+                prepared.authData, der, prepared.row.userHandle,
+            )
+        }
+
+    // ---------------------------------------------------------------- helpers
+
+    private fun requireScreenLock() {
+        val status = BiometricManager.from(context).canAuthenticate(BIOMETRIC_STRONG or DEVICE_CREDENTIAL)
+        if (status != BiometricManager.BIOMETRIC_SUCCESS) {
+            throw AuthenticatorException(Reason.NoScreenLock, "no usable screen lock (status $status)")
+        }
+    }
+
+    private suspend fun deleteKey(alias: String) =
+        withContext(NonCancellable + Dispatchers.IO) { keyStore.delete(alias) }
+
+    /** Rebuilds the P-256 public key from the COSE x/y bytes inside create authData. */
+    private fun publicKeyFromAuthData(authData: ByteArray, credentialIdLength: Int): PublicKey {
+        val coseStart = 32 + 1 + 4 + 16 + 2 + credentialIdLength
+        val x = BigInteger(1, authData.copyOfRange(coseStart + 10, coseStart + 42))
+        val y = BigInteger(1, authData.copyOfRange(coseStart + 45, coseStart + 77))
+        val params = AlgorithmParameters.getInstance("EC").apply { init(ECGenParameterSpec("secp256r1")) }
+            .getParameterSpec(ECParameterSpec::class.java)
+        return KeyFactory.getInstance("EC").generatePublic(ECPublicKeySpec(ECPoint(x, y), params))
+    }
+
+    companion object {
+        private const val TAG = "KeltKey"
+
+        fun aliasFor(credentialId: String) = "kk_$credentialId"
+    }
+}

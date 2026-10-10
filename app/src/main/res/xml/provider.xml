@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- settingsActivity is a fully qualified CLASS name (follows the namespace, not the applicationId),
+     so it is valid for both net.keltsch.keltkey and the .dev debug build. Passkeys only. -->
+<credential-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="net.keltsch.keltkey.ui.MainActivity">
+    <capabilities>
+        <capability name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL" />
+    </capabilities>
+</credential-provider>
