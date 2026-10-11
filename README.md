@@ -118,16 +118,19 @@ Then commit the file.
 
 ## Maintainer-verified checks
 
-No emulator or StrongBox device was available during development, so these are checked by hand on an Android 14+ phone with a screen lock:
+No emulator or StrongBox device was available during development, so these are checked by hand on an Android 14+ phone with a screen lock. Last run: Pixel 7, goal 1 (details in [device-test.md](.kiro/specs/on-device-passkeys/device-test.md)).
 
-1. Install the dev APK, turn on *KeltKey Dev* under *Additional services*, and tap its settings gear: KeltKey must open.
-2. On https://webauthn.io in Chrome, register via *Save another way → KeltKey Dev* and the biometric prompt.
-3. Authenticate: the KeltKey entry appears, and the sign counter increases on a second sign-in.
-4. Registering the same user again with *exclude credentials* set must be refused.
-5. Delete the credential in the app: it must disappear from the system sheet.
-6. Optional: if webauthn.io shows the authenticator data, confirm BE=0 and BS=0.
-7. Emulator (API 34+ Google APIs image with a PIN): note the reported security level, or whether creation is refused as software.
-8. The security level in the list matches the device (*StrongBox* on StrongBox phones, otherwise *TEE*). If the "Secure-chip storage failed" dialog appears, the retry must succeed and show *TEE*.
+1. ✅ Install the dev APK, turn on *KeltKey Dev* under *Additional services*, and tap its settings gear: KeltKey must open. The onboarding screen then shows a green checkmark.
+2. ✅ On https://webauthn.io in Chrome, register via *Save another way → KeltKey Dev* and the biometric prompt.
+3. ✅ Authenticate: the KeltKey entry appears, and the sign counter increases by 1 on a second sign-in. webauthn.io doesn't show the counter; use a site that shows the parsed authenticator data (`signatureCounter`).
+4. ✅ Registering the same username again with KeltKey must be refused ("KeltKey already holds a passkey for this account on this website"). webauthn.io sends the existing passkey as *exclude credentials* on its own; there is no setting for it.
+5. ✅ Delete the credential in the app: it must disappear from the system sheet.
+6. ✅ BE=0 and BS=0: webauthn.io shows "device bound credential"; sites that show the authenticator data show `BE: false`, `BS: false`.
+7. ⬜ Emulator (API 34+ Google APIs image with a PIN): note the reported security level, or whether creation is refused as software. *Not run yet.*
+8. ✅ The security level in the list matches the device (*StrongBox* on StrongBox phones, otherwise *TEE*). If the "Secure-chip storage failed" dialog appears, the retry must succeed and show *TEE*. *StrongBox confirmed on Pixel 7; the dialog and TEE fallback have not occurred yet.*
+9. ✅ A native app linked to its website via Digital Asset Links can use KeltKey passkeys (tested with Deutsche Bahn *DB Navigator*).
+10. ✅ With the `KELTKEY_DEV_*` secrets set in GitHub, a CI-built APK installs over the previous one with `adb install -r`.
+11. ⬜ Samsung / One UI: enabling and selecting KeltKey next to Samsung Pass. *Not run yet (no device).*
 
 ## License
 
