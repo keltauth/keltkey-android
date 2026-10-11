@@ -14,8 +14,12 @@ import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.CredentialRepository
 import net.keltsch.keltkey.keystore.GeneratedKey
 import net.keltsch.keltkey.keystore.HardwareKeyStore
+import net.keltsch.keltkey.keystore.KeyAttestation
 import net.keltsch.keltkey.keystore.SecurityLevel
 import net.keltsch.keltkey.verification.VerifiedClient
+import net.keltsch.keltkey.webauthn.AndroidKeyAttestation
+import net.keltsch.keltkey.webauthn.AndroidKeyCheck
+import net.keltsch.keltkey.webauthn.AttestationFallback
 import net.keltsch.keltkey.webauthn.AttestationObject
 import net.keltsch.keltkey.webauthn.AttestationStatement
 import net.keltsch.keltkey.webauthn.AttestedCredentialData
@@ -23,7 +27,6 @@ import net.keltsch.keltkey.webauthn.AuthenticatorData
 import net.keltsch.keltkey.webauthn.Base64Url
 import net.keltsch.keltkey.webauthn.CoseKey
 import net.keltsch.keltkey.webauthn.WebAuthn
-import net.keltsch.keltkey.webauthn.json.AttestationPreference
 import net.keltsch.keltkey.webauthn.json.CreationOptions
 import net.keltsch.keltkey.webauthn.json.ResponseJson
 import java.math.BigInteger
@@ -44,6 +47,8 @@ class PreparedRegistration internal constructor(
     internal val credentialId: ByteArray,
     internal val key: GeneratedKey,
     internal val authData: ByteArray,
+    /** android-key chain (leaf first) that passed AndroidKeyAttestation.check; null → `none`. Memory only. */
+    internal val x5c: List<ByteArray>?,
     /** Use as the BiometricPrompt CryptoObject. */
     val signature: Signature,
 )
@@ -103,16 +108,32 @@ class Authenticator(
                 alias = aliasFor(Base64Url.encode(id))
             } while (keyStore.containsAlias(alias))
 
-            // EXTENSION POINT (android-key): Goal 2 passes client.clientDataHash as the attestation
-            // challenge here (it is already settled by CallerVerifier before key generation).
-            val key = keyStore.generateCredentialKey(alias, attestationChallenge = null)
+            // clientDataHash is already settled by CallerVerifier before key generation.
+            val challenge = if (options.requestedAttestation.requestsAttestation) client.clientDataHash else null
+            val key = keyStore.generateCredentialKey(alias, attestationChallenge = challenge)
 
             var ok = false
             try {
+                val cose = CoseKey.ec2P256(key.publicKey)
                 val authData = AuthenticatorData.build(
                     client.rpId, userPresent = true, userVerified = true, signCount = 0,
-                    attested = AttestedCredentialData(WebAuthn.AAGUID_BYTES, id, CoseKey.ec2P256(key.publicKey)),
+                    attested = AttestedCredentialData(WebAuthn.AAGUID_BYTES, id, cose),
                 )
+                val x5c: List<ByteArray>? = when (val att = key.attestation) {
+                    KeyAttestation.NotRequested -> null
+                    is KeyAttestation.Unavailable -> {
+                        fallback(att.reason, client.rpId)
+                        null
+                    }
+                    is KeyAttestation.Chain ->
+                        when (val r = AndroidKeyAttestation.check(att.certificates, cose, client.clientDataHash)) {
+                            is AndroidKeyCheck.Ok -> r.x5c
+                            is AndroidKeyCheck.Failed -> {
+                                fallback(r.reason, client.rpId)
+                                null
+                            }
+                        }
+                }
                 val signature = try {
                     keyStore.initSignature(alias)
                 } catch (e: AuthenticatorException) {
@@ -125,7 +146,7 @@ class Authenticator(
                     throw AuthenticatorException(Reason.KeyGenerationFailed, "cannot initialise new key", e)
                 }
                 ok = true
-                PreparedRegistration(options, client, id, key, authData, signature).also(onCreated)
+                PreparedRegistration(options, client, id, key, authData, x5c, signature).also(onCreated)
             } finally {
                 if (!ok) deleteKey(alias)
             }
@@ -150,7 +171,7 @@ class Authenticator(
                     useTimeFailure(key, e)
                 }
                 // Self-test against the public key exactly as encoded in authData.
-                // `sig` is exactly the android-key attStmt "sig" that Goal 2 will keep instead of discarding.
+                // `sig` is also the android-key attStmt "sig".
                 val verified = try {
                     Signature.getInstance(HardwareKeyStore.SIGNATURE_ALGORITHM).run {
                         initVerify(publicKeyFromAuthData(prepared.authData, prepared.credentialId.size))
@@ -164,7 +185,7 @@ class Authenticator(
                 }
                 if (!verified) useTimeFailure(key, null)
 
-                val statement = selectAttestation(prepared.options.requestedAttestation)
+                val statement = prepared.x5c?.let { AttestationStatement.AndroidKey(sig, it) } ?: AttestationStatement.None
                 val attestationObject = AttestationObject.build(prepared.authData, statement)
 
                 val credentialId = Base64Url.encode(prepared.credentialId)
@@ -195,7 +216,9 @@ class Authenticator(
                 Log.i(
                     TAG,
                     "Authenticator: registered ${credentialId.take(8)} for ${row.rpId} (${key.securityLevel}), " +
-                        "credProps=${prepared.options.credPropsRequested}",
+                        "credProps=${prepared.options.credPropsRequested}, " +
+                        "requested=${prepared.options.requestedAttestation}, attestation=${statement.fmt}" +
+                        ((statement as? AttestationStatement.AndroidKey)?.let { " (x5c=${it.x5c.size})" } ?: ""),
                 )
                 ResponseJson.registration(
                     prepared.credentialId, prepared.client.clientDataJson, attestationObject,
@@ -206,13 +229,10 @@ class Authenticator(
             }
         }
 
-    /**
-     * Goal 1 always answers `none`.
-     * EXTENSION POINT (android-key): Goal 2 returns an AndroidKey statement for DIRECT/ENTERPRISE
-     * (sig over authData||clientDataHash, x5c = HardwareKeyStore.certificateChain(alias)).
-     */
-    @Suppress("UNUSED_PARAMETER")
-    private fun selectAttestation(requested: AttestationPreference): AttestationStatement = AttestationStatement.None
+    /** android-key could not be produced; the registration answers `none`. Logs the reason class only. */
+    private fun fallback(reason: AttestationFallback, rpId: String) {
+        Log.w(TAG, "Authenticator: android-key unavailable ($reason) for $rpId; answering none")
+    }
 
     /** A new key failed at its first use: StrongBox recovery, or KeyGenerationFailed for TEE keys. */
     private fun useTimeFailure(key: GeneratedKey, cause: Throwable?): Nothing {

@@ -1,0 +1,13 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {"id": 1, "severity": "NIT", "section": "§3, §12.2 (R8.6)", "title": "Stale 'The only format in Goal 1' KDoc in AttestationObject.kt:8 is missed and not caught by the grep", "fix": "Add the None KDoc replacement to the §3 list; widen the check to grep -rnE \"Goal [0-9]\" app/src/main."},
+    {"id": 2, "severity": "NIT", "section": "§12.1 AndroidKeyAttestationTest, §6.2 step 6", "title": "Software-level test does not prove both security-level fields are checked", "fix": "Two variants (attestationSecurityLevel=0, keyMintSecurityLevel=0), or extract steps 5-7 into internal checkDescription(kd, clientDataHash) and test with hand-built KeyDescription values."},
+    {"id": 3, "severity": "NIT", "section": "§6.2, §8", "title": "check catches only RuntimeException although 'never throws' is relied on", "fix": "catch (CertificateEncodingException) -> CERT_ENCODING_FAILED, then catch (Exception) -> CHECK_ERROR."},
+    {"id": 4, "severity": "NIT", "section": "§3 precondition", "title": "setAttestationChallenge copy claim is imprecise (the spec clones in build(), not the Builder)", "fix": "Reword to: KeyGenParameterSpec copies the challenge in build(); nothing writes clientDataHash anyway."},
+    {"id": 5, "severity": "NIT", "section": "§5.3", "title": "code(e) cause-walk start and depth ambiguous", "fix": "Inspect e, then e.cause, ... up to 6 throwables in total; first android.security.KeyStoreException's numericErrorCode, else '-'."},
+    {"id": 6, "severity": "NIT", "section": "§8", "title": "INFO-line pseudocode dereferences nullable prepared.x5c", "fix": "(statement as? AttestationStatement.AndroidKey)?.let { \" (x5c=${it.x5c.size})\" } ?: \"\""},
+    {"id": 7, "severity": "NIT", "section": "§15", "title": "§15 links to a review file now replaced by round 2", "fix": "Retitle §15 'Responses to design review round 1' and keep self-contained finding titles; optionally add round-2 responses."}
+  ],
+  "reviewDoc": "/projects/sandbox/keltkey/.kiro/specs/android-key-attestation/design-review.md"
+}

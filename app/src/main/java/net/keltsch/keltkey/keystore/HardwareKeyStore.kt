@@ -2,6 +2,7 @@ package net.keltsch.keltkey.keystore
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.security.KeyStoreException
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyInfo
 import android.security.keystore.KeyPermanentlyInvalidatedException
@@ -11,6 +12,7 @@ import android.util.Log
 import androidx.core.content.edit
 import net.keltsch.keltkey.authenticator.AuthenticatorException
 import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
+import net.keltsch.keltkey.webauthn.AttestationFallback
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.KeyStore
@@ -18,9 +20,27 @@ import java.security.PrivateKey
 import java.security.ProviderException
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
+import java.security.cert.X509Certificate
 import java.security.spec.ECGenParameterSpec
 
-class GeneratedKey(val alias: String, val publicKey: ECPublicKey, val securityLevel: SecurityLevel)
+/** Outcome of key attestation for one generated key. Never stored. */
+sealed interface KeyAttestation {
+    /** No challenge was passed (RP asked for none). */
+    object NotRequested : KeyAttestation
+
+    /** The key was generated with the challenge; chain as returned by Keystore, leaf first. */
+    class Chain(val certificates: List<X509Certificate>) : KeyAttestation
+
+    /** A challenge was requested but no chain is available; the key has full protection anyway. */
+    class Unavailable(val reason: AttestationFallback) : KeyAttestation
+}
+
+class GeneratedKey(
+    val alias: String,
+    val publicKey: ECPublicKey,
+    val securityLevel: SecurityLevel,
+    val attestation: KeyAttestation,
+)
 
 /**
  * Non-extractable EC P-256 credential keys in Android Keystore (design §10).
@@ -44,34 +64,20 @@ class HardwareKeyStore(private val context: Context) {
     /**
      * Generates the key for one credential.
      *
-     * [attestationChallenge] is always null in Goal 1; Goal 2 (android-key) passes the clientDataHash
-     * so the Keystore certificate chain attests this key (see the extension point in Authenticator).
+     * [attestationChallenge] is the clientDataHash when the RP asked for attestation, otherwise null;
+     * see design §5.3 for the attempt order.
      */
     fun generateCredentialKey(alias: String, attestationChallenge: ByteArray?): GeneratedKey {
         val wantStrongBox = context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE) &&
             !strongboxDisabled
-        var generated = false
-        if (wantStrongBox) {
-            try {
-                generate(alias, attestationChallenge, strongBox = true)
-                generated = true
-            } catch (e: StrongBoxUnavailableException) {
-                Log.w(TAG, "HardwareKeyStore: StrongBox unavailable, falling back to TEE", e)
-                delete(alias)
-            } catch (e: ProviderException) {
-                Log.w(TAG, "HardwareKeyStore: StrongBox rejected key spec, falling back to TEE", e)
-                delete(alias)
-            }
-        }
-        if (!generated) {
-            try {
-                generate(alias, attestationChallenge, strongBox = false)
-            } catch (e: Exception) {
-                Log.e(TAG, "HardwareKeyStore: TEE key generation failed", e)
-                delete(alias)
-                throw AuthenticatorException(Reason.KeyGenerationFailed, "key generation failed", e)
-            }
-        }
+        val result = runKeyGenerationAttempts(
+            wantStrongBox,
+            attestationChallenge,
+            attempt = { sb, ch -> generate(alias, ch, strongBox = sb) },
+            delete = { delete(alias) },
+            isStrongBoxLevelFailure = { it is StrongBoxUnavailableException || it is ProviderException },
+            events = logEvents,
+        )
 
         val level = try {
             enforceHardware(alias)
@@ -88,7 +94,60 @@ class HardwareKeyStore(private val context: Context) {
             delete(alias)
             throw AuthenticatorException(Reason.KeyGenerationFailed, "cannot read public key", e)
         }
-        return GeneratedKey(alias, pub, level)
+        val attestation = when {
+            attestationChallenge == null -> KeyAttestation.NotRequested
+            !result.attested -> KeyAttestation.Unavailable(AttestationFallback.GENERATION_FAILED)
+            else -> certificateChain(alias)
+        }
+        return GeneratedKey(alias, pub, level, attestation)
+    }
+
+    /** The attestation chain, leaf first; the key is kept when it is unavailable (design §5.4). Never throws. */
+    private fun certificateChain(alias: String): KeyAttestation {
+        val chain = try {
+            keyStore().getCertificateChain(alias)
+        } catch (e: Exception) {
+            null
+        }
+        if (chain.isNullOrEmpty()) return KeyAttestation.Unavailable(AttestationFallback.CHAIN_UNAVAILABLE)
+        val certificates = chain.map {
+            it as? X509Certificate ?: return KeyAttestation.Unavailable(AttestationFallback.CHAIN_UNAVAILABLE)
+        }
+        return KeyAttestation.Chain(certificates)
+    }
+
+    private val logEvents = object : KeyGenerationEvents {
+        override fun attestedAttemptFailed(strongBox: Boolean, e: Exception) {
+            Log.w(
+                TAG,
+                "HardwareKeyStore: attested key generation failed in ${if (strongBox) "StrongBox" else "TEE"} " +
+                    "(${e.javaClass.simpleName}, code=${code(e)}); retrying without attestation",
+                e,
+            )
+        }
+
+        override fun strongBoxFallback(e: Exception) {
+            if (e is StrongBoxUnavailableException) {
+                Log.w(TAG, "HardwareKeyStore: StrongBox unavailable, falling back to TEE", e)
+            } else {
+                Log.w(TAG, "HardwareKeyStore: StrongBox rejected key spec, falling back to TEE", e)
+            }
+        }
+
+        override fun teeFailed(e: Exception) {
+            Log.e(TAG, "HardwareKeyStore: TEE key generation failed", e)
+        }
+    }
+
+    /** numericErrorCode of the first android.security.KeyStoreException among [e] and up to 5 causes, else "-". */
+    private fun code(e: Throwable): String {
+        var t: Throwable? = e
+        repeat(6) {
+            val current = t ?: return "-"
+            if (current is KeyStoreException) return current.numericErrorCode.toString()
+            t = current.cause
+        }
+        return "-"
     }
 
     private fun generate(alias: String, attestationChallenge: ByteArray?, strongBox: Boolean) {
@@ -156,9 +215,6 @@ class HardwareKeyStore(private val context: Context) {
             Log.w(TAG, "HardwareKeyStore: key delete failed for ${alias.take(11)}", e)
         }
     }
-
-    // EXTENSION POINT (android-key): Goal 2 adds certificateChain(alias): List<ByteArray>
-    // (keyStore.getCertificateChain(alias), leaf first) for the attStmt x5c.
 
     companion object {
         const val SIGNATURE_ALGORITHM = "SHA256withECDSA"

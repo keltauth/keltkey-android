@@ -5,8 +5,13 @@ import net.keltsch.keltkey.authenticator.invalidRequest
 import net.keltsch.keltkey.webauthn.WebAuthn
 import org.json.JSONObject
 
-/** Attestation conveyance preference requested by the RP. Goal 1 always answers `none`. */
-enum class AttestationPreference { NONE, INDIRECT, DIRECT, ENTERPRISE }
+/** Attestation conveyance preference requested by the RP. */
+enum class AttestationPreference {
+    NONE, INDIRECT, DIRECT, ENTERPRISE;
+
+    /** true → try android-key (falls back to none); false → none, and no attestation challenge on the key. */
+    val requestsAttestation: Boolean get() = this != NONE
+}
 
 /**
  * Parsed `PublicKeyCredentialCreationOptions` (design §7). [rpId] is the raw, validated value or
@@ -21,7 +26,7 @@ class CreationOptions(
     val userName: String,
     val userDisplayName: String,
     val excludeCredentialIds: Set<String>,
-    /** Parsed for Goal 2 (android-key); Authenticator.selectAttestation ignores it in Goal 1. */
+    /** The RP's attestation conveyance preference; [AttestationPreference.requestsAttestation] decides whether android-key is attempted. */
     val requestedAttestation: AttestationPreference,
     /** true when `extensions.credProps` is JSON `true`. */
     val credPropsRequested: Boolean,

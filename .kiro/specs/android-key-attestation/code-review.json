@@ -1,0 +1,12 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "severity": "non-blocking",
+      "confidence": "confirmed",
+      "label": "Device-only paths unverified",
+      "detail": "The HardwareKeyStore chain read, the GENERATION_FAILED/CHAIN_UNAVAILABLE fallbacks and the Authenticator wiring have no automated test and no device run. Run README checks 16-19 (device-test.md) on the Pixel 7 before calling the feature shipped."
+    }
+  ],
+  "reviewDoc": "/projects/sandbox/keltkey/.kiro/specs/android-key-attestation/code-review.md"
+}

@@ -37,4 +37,39 @@ class CreationOptionsTest {
         assertTrue(options.excludeCredentialIds.isEmpty())
         assertEquals(AttestationPreference.NONE, options.requestedAttestation)
     }
+
+    /** [attestation] is the raw JSON value of the `attestation` member, or null to omit it. */
+    private fun parseAttestation(attestation: String?): AttestationPreference =
+        CreationOptions.parse(if (attestation == null) "$base}" else """$base,"attestation":$attestation}""")
+            .requestedAttestation
+
+    @Test
+    fun attestationNoneAbsentOrUnknownGivesNone() {
+        for (raw in listOf(null, "null", "\"none\"", "\"foo\"", "\"Direct\"", "1")) {
+            val preference = parseAttestation(raw)
+            assertEquals("attestation=$raw", AttestationPreference.NONE, preference)
+            assertFalse("attestation=$raw", preference.requestsAttestation)
+        }
+    }
+
+    @Test
+    fun attestationIndirectDirectEnterpriseRequestAttestation() {
+        val cases = mapOf(
+            "\"indirect\"" to AttestationPreference.INDIRECT,
+            "\"direct\"" to AttestationPreference.DIRECT,
+            "\"enterprise\"" to AttestationPreference.ENTERPRISE,
+        )
+        for ((raw, expected) in cases) {
+            val preference = parseAttestation(raw)
+            assertEquals("attestation=$raw", expected, preference)
+            assertTrue("attestation=$raw", preference.requestsAttestation)
+        }
+    }
+
+    @Test
+    fun onlyNoneDoesNotRequestAttestation() {
+        for (preference in AttestationPreference.entries) {
+            assertEquals(preference.name, preference != AttestationPreference.NONE, preference.requestsAttestation)
+        }
+    }
 }
