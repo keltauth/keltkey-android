@@ -20,7 +20,7 @@ Just like with hardware security keys: **if you want a backup, you need two.** R
 
 ## Status
 
-Goal 1 implemented (passkeys for apps and websites on the same phone), device testing by maintainer pending. See the [roadmap](ROADMAP.md).
+Goals 1, 1a and 3 done and tested by the maintainer on a Pixel 7: passkeys for apps and websites on the phone, and for signing in on a computer by scanning a QR code. See the [roadmap](ROADMAP.md).
 
 ## Requirements
 
@@ -70,13 +70,28 @@ KeltKey only handles passkeys. It cannot fill passwords, so **keep your password
 2. Android offers your Preferred service first. Tap **Save another way → KeltKey**, then confirm with your fingerprint, face or screen lock.
 3. Tap **Authenticate** and pick the KeltKey entry. Each sign-in asks for your fingerprint, face or screen lock again.
 
+## Signing in on a computer
+
+You can also use a KeltKey passkey to sign in on a computer. The QR-code connection (hybrid / caBLE) is handled by Android and Google Play services; KeltKey supplies the passkey.
+
+1. In the computer's browser, choose to sign in with a passkey. When the browser offers a phone or another device, pick it; it shows a QR code.
+2. Scan the QR code with the phone's camera. Bluetooth must be on on both devices.
+3. Pick the KeltKey entry on the phone and confirm with your fingerprint, face or screen lock.
+
+## Tested with
+
+Tested by the maintainer on a **Pixel 7**:
+
+- **On the phone:** https://webauthn.io in Chrome, and the Deutsche Bahn *DB Navigator* app.
+- **On a computer via QR code:** [Yubico demo](https://demo.yubico.com), [Deutsche Bahn](https://www.bahn.de), [GitHub](https://github.com), [webauthn.io](https://webauthn.io).
+
 ## Security model and limitations
 
 - Each passkey is a new **EC P-256 (ES256)** key in StrongBox or the TEE. Keys in software are refused.
 - Every use needs user verification (strong biometric or screen lock), enforced by the secure hardware.
 - Credentials are **device-bound**: backup flags are always BE=0, BS=0. Nothing is synced or backed up; app backup and device transfer are disabled.
 - Attestation format is `none`. `android-key` attestation is the next goal.
-- Passkeys work only for apps and websites **on this phone**. Using the phone as a key for a computer is a later goal.
+- Passkeys work for apps and websites on this phone, and on a computer through the QR-code sign-in that Android provides (see [Signing in on a computer](#signing-in-on-a-computer)). Using the phone as a Bluetooth HID or NFC security key for a computer is an optional later goal (see the [roadmap](ROADMAP.md)).
 - AAGUID: `a3b129e7-c506-4636-93af-f263c305f1dd` (fixed).
 - Browsers are trusted only if they are on a pinned copy of Google's privileged-browser list. Native apps are checked with Digital Asset Links, which needs a network connection; offline, KeltKey refuses the request.
 - On-device behaviour is checked manually by the maintainer (see below); there are no instrumented tests.
@@ -118,7 +133,7 @@ Then commit the file.
 
 ## Maintainer-verified checks
 
-No emulator or StrongBox device was available during development, so these are checked by hand on an Android 14+ phone with a screen lock. Last run on a Pixel 7: checks 1–11 for goal 1 (details in [device-test.md](.kiro/specs/on-device-passkeys/device-test.md)), checks 12–14 for goal 1a (details in the [goal 1a device test](.kiro/specs/device-test-polish/device-test.md)).
+No emulator or StrongBox device was available during development, so these are checked by hand on an Android 14+ phone with a screen lock. Last run on a Pixel 7: checks 1–11 for goal 1 (details in [device-test.md](.kiro/specs/on-device-passkeys/device-test.md)), checks 12–14 for goal 1a (details in the [goal 1a device test](.kiro/specs/device-test-polish/device-test.md)), check 15 for sign-in on a computer.
 
 1. ✅ Install the dev APK, turn on *KeltKey Dev* under *Additional services*, and tap its settings gear: KeltKey must open. The onboarding screen then shows a green checkmark.
 2. ✅ On https://webauthn.io in Chrome, register via *Save another way → KeltKey Dev* and the biometric prompt.
@@ -134,6 +149,7 @@ No emulator or StrongBox device was available during development, so these are c
 12. ✅ webauthn.io shows a newly registered KeltKey passkey as a "device-bound passkey", not "unknown discoverability" (`credProps`).
 13. ✅ The KeltKey list shows each passkey's sign counter, including the sign-ins of passkeys created before goal 1a.
 14. ✅ KeltKey entries in the system passkey selector show the KeltKey icon instead of the generic passkey icon.
+15. ✅ On a computer, sign in by scanning the browser's passkey QR code with the phone and picking the KeltKey entry (tested with demo.yubico.com, bahn.de, github.com and webauthn.io).
 
 ## License
 

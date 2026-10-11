@@ -225,13 +225,13 @@ Android's own merge of up to 5 providers already does what the proxy idea wanted
   - `com.google.android.gms` is on the privileged allowlist (Q6), so it can make origin-bearing Credential Manager calls for a remote website.
   - Bitwarden support describes scanning a QR code and using a passkey stored in Bitwarden on the phone ([Bitwarden community](https://community.bitwarden.com/t/apps-and-games-on-consoles-and-other-unavailable-devices-that-offer-external-logins/60817)).
 
-  **Likely result: once Goal 1 works, scanning a desktop's passkey QR code with the phone's camera will offer KeltKey passkeys with no extra code. UNVERIFIED; test this first.** Persistent linking, which skips the QR code, is a Google/Windows feature ([passkeys.dev](https://passkeys.dev/docs/reference/android/)). Whether it works with third-party providers is **UNVERIFIED**.
+  **Result: once Goal 1 works, scanning a desktop's passkey QR code with the phone's camera offers KeltKey passkeys with no extra code.** Verified after Goal 1 on a Pixel 7: sign-in on a computer worked with demo.yubico.com, bahn.de, github.com and webauthn.io. Persistent linking, which skips the QR code, is a Google/Windows feature ([passkeys.dev](https://passkeys.dev/docs/reference/android/)). Whether it works with third-party providers is **UNVERIFIED**.
 - **Hybrid built by KeltKey itself:** possible in principle, since CTAP 2.2 hybrid is an open spec. KeltKey would need its own QR scanner for `FIDO:/` URIs, BLE advertising (third-party apps can do that) and a WebSocket connection to a tunnel server. The known tunnel servers are run by Google and Apple, and whether they may be used is **UNVERIFIED**. This is a lot of work for little gain if the system path works.
 - **NFC through Host Card Emulation (HCE):** an app can emulate an NFC card using AID `A0000006472F0001` ([HCE overview](https://developer.android.com/develop/connectivity/nfc/hce/)). No reservation or block on the FIDO AID was found (**UNVERIFIED**). Main limitation: most computers have no NFC reader, and desktop browser support for NFC readers varies.
 - **Bluetooth HID device profile** (`BluetoothHidDevice`, API 28+): the phone shows up as a FIDO HID authenticator to Windows, macOS or Linux over Bluetooth, no root needed. This has already been shown to work: [WIOsense rauth-android / WioKey](https://github.com/WIOsense/rauth-android). It's a good fallback for computers that can't use hybrid. OEM and OS compatibility is **UNVERIFIED**.
 - **USB HID gadget mode:** needs root or system privileges, so it isn't realistic.
 
-**Realistic order:** (1) test the system hybrid path; (2) Bluetooth HID; (3) NFC HCE as a niche option.
+**Realistic order:** (1) test the system hybrid path (done, see above; Goal 3 is complete); (2) Bluetooth HID; (3) NFC HCE as a niche option. Both (2) and (3) are optional and moved to roadmap goal 5, potentially after Goal 4.
 
 ### Q12. Goal 4: password provider with hardware envelope keys
 
@@ -253,7 +253,7 @@ Android's own merge of up to 5 providers already does what the proxy idea wanted
 
 ## Open risks and unknowns
 
-1. Whether the system hybrid flow (Play Services) offers KeltKey passkeys when a desktop QR code is scanned (Q11). This decides Goal 3. Test on a Pixel and a Samsung.
+1. Whether the system hybrid flow (Play Services) offers KeltKey passkeys when a desktop QR code is scanned (Q11). This decides Goal 3. Verified on a Pixel 7; a Samsung is not tested yet.
 2. The `capability` name prefix (`androidx.` vs `android.`) for `TYPE_PUBLIC_KEY_CREDENTIAL` (Q1).
 3. How often relying parties or browsers reject `BE=0`, or `android-key` attestation from a non-certified authenticator.
 4. StrongBox speed and quirks across devices, including whether auth-per-use keys work in StrongBox on every StrongBox device. Plan a TEE fallback for that case too.
