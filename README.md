@@ -37,7 +37,7 @@ You need either **Android Studio** (latest stable) or **JDK 17+ plus the Android
 
   ```sh
   ./gradlew assembleDebug        # builds app/build/outputs/apk/debug/app-debug.apk
-  ./gradlew testDebugUnitTest    # runs the JVM unit tests (WebAuthn/CBOR encoding)
+  ./gradlew testDebugUnitTest    # runs the JVM unit tests (WebAuthn/CBOR encoding, request/response JSON)
   ```
 
 ### Getting an APK without building
@@ -118,7 +118,7 @@ Then commit the file.
 
 ## Maintainer-verified checks
 
-No emulator or StrongBox device was available during development, so these are checked by hand on an Android 14+ phone with a screen lock. Last run: Pixel 7, goal 1 (details in [device-test.md](.kiro/specs/on-device-passkeys/device-test.md)).
+No emulator or StrongBox device was available during development, so these are checked by hand on an Android 14+ phone with a screen lock. Last run on a Pixel 7: checks 1–11 for goal 1 (details in [device-test.md](.kiro/specs/on-device-passkeys/device-test.md)), checks 12–14 for goal 1a (details in the [goal 1a device test](.kiro/specs/device-test-polish/device-test.md)).
 
 1. ✅ Install the dev APK, turn on *KeltKey Dev* under *Additional services*, and tap its settings gear: KeltKey must open. The onboarding screen then shows a green checkmark.
 2. ✅ On https://webauthn.io in Chrome, register via *Save another way → KeltKey Dev* and the biometric prompt.
@@ -131,6 +131,9 @@ No emulator or StrongBox device was available during development, so these are c
 9. ✅ A native app linked to its website via Digital Asset Links can use KeltKey passkeys (tested with Deutsche Bahn *DB Navigator*).
 10. ✅ With the `KELTKEY_DEV_*` secrets set in GitHub, a CI-built APK installs over the previous one with `adb install -r`.
 11. ⬜ Samsung / One UI: enabling and selecting KeltKey next to Samsung Pass. *Not run yet (no device).*
+12. ✅ webauthn.io shows a newly registered KeltKey passkey as a "device-bound passkey", not "unknown discoverability" (`credProps`).
+13. ✅ The KeltKey list shows each passkey's sign counter, including the sign-ins of passkeys created before goal 1a.
+14. ✅ KeltKey entries in the system passkey selector show the KeltKey icon instead of the generic passkey icon.
 
 ## License
 

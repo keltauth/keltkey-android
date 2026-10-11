@@ -19,4 +19,4 @@ Manual checks that could not run in CI (no emulator or device with StrongBox). I
 - [x] **Onboarding status line** (`isEnabledCredentialProviderService`): shows a green checkmark once KeltKey is turned on in the provider settings.
 - [ ] **Samsung / One UI:** not tested, no device available.
 
-Findings that became roadmap goal 1a: webauthn.io shows "unknown discoverability" (no `credProps`) and "Provider name: (Unavailable)" (AAGUID not in the community list); the sign counter is not visible in the app; the passkey selector shows a generic icon for KeltKey entries.
+Findings that became roadmap goal 1a: webauthn.io shows "unknown discoverability" (no `credProps`) and "Provider name: (Unavailable)" (AAGUID not in the community list); the sign counter is not visible in the app; the passkey selector shows a generic icon for KeltKey entries. Goal 1a addresses all but the AAGUID finding; its re-verification checklist is in [device-test-polish/device-test.md](../device-test-polish/device-test.md).

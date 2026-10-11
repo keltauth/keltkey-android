@@ -53,6 +53,7 @@
     <string name="broken_delete">Broken – delete</string>
     <string name="created_on">Created %1$s</string>
     <string name="last_used_on">Last used %1$s</string>
+    <string name="sign_count">Sign counter: %1$s</string>
     <string name="never">never</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>

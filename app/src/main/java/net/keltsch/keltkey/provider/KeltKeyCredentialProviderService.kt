@@ -1,5 +1,6 @@
 package net.keltsch.keltkey.provider
 
+import android.graphics.drawable.Icon
 import android.os.CancellationSignal
 import android.os.OutcomeReceiver
 import android.util.Log
@@ -65,6 +66,7 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
         }
         val entry = CreateEntry.Builder(getString(R.string.app_name), PendingIntents.create(this))
             .setDescription(getString(R.string.create_entry_description))
+            .setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
             .build()
         callback.onResult(BeginCreateCredentialResponse(createEntries = listOf(entry)))
     }
@@ -90,6 +92,7 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
     private suspend fun entriesFor(request: BeginGetCredentialRequest): List<CredentialEntry> {
         val container = appContainer
         val unnamed = getString(R.string.unnamed_account)
+        val icon = Icon.createWithResource(this, R.mipmap.ic_launcher)
         val entries = mutableListOf<CredentialEntry>()
         for (option in request.beginGetCredentialOptions) {
             if (option !is BeginGetPublicKeyCredentialOption) continue
@@ -109,6 +112,7 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
                 )
                     .setDisplayName(row.userDisplayName.ifBlank { null })
                     .setLastUsedTime(row.lastUsedAt?.let(Instant::ofEpochMilli))
+                    .setIcon(icon)
                     .build()
             }
         }

@@ -23,6 +23,8 @@ class CreationOptions(
     val excludeCredentialIds: Set<String>,
     /** Parsed for Goal 2 (android-key); Authenticator.selectAttestation ignores it in Goal 1. */
     val requestedAttestation: AttestationPreference,
+    /** true when `extensions.credProps` is JSON `true`. */
+    val credPropsRequested: Boolean,
 ) {
     companion object {
         fun parse(json: String): CreationOptions {
@@ -61,7 +63,11 @@ class CreationOptions(
                 "enterprise" -> AttestationPreference.ENTERPRISE
                 else -> AttestationPreference.NONE
             }
-            return CreationOptions(challenge, rpId, rpName, userId, userName, displayName, exclude, attestation)
+            // Lenient: an extension KeltKey does not otherwise process must never fail a registration.
+            val credPropsRequested = (root.opt("extensions") as? JSONObject)?.opt("credProps") == true
+            return CreationOptions(
+                challenge, rpId, rpName, userId, userName, displayName, exclude, attestation, credPropsRequested,
+            )
         }
 
         /**

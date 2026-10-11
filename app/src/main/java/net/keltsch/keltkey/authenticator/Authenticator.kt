@@ -194,11 +194,12 @@ class Authenticator(
                 }
                 Log.i(
                     TAG,
-                    "Authenticator: registered ${credentialId.take(8)} for ${row.rpId} (${key.securityLevel})",
+                    "Authenticator: registered ${credentialId.take(8)} for ${row.rpId} (${key.securityLevel}), " +
+                        "credProps=${prepared.options.credPropsRequested}",
                 )
                 ResponseJson.registration(
                     prepared.credentialId, prepared.client.clientDataJson, attestationObject,
-                    prepared.authData, key.publicKey,
+                    prepared.authData, key.publicKey, prepared.options.credPropsRequested,
                 )
             } finally {
                 if (!ok) deleteKey(key.alias)

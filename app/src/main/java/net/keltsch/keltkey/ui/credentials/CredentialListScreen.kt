@@ -126,6 +126,10 @@ private fun CredentialCard(item: CredentialItem, onDelete: () -> Unit) {
                     ),
                     style = MaterialTheme.typography.bodySmall,
                 )
+                Text(
+                    stringResource(R.string.sign_count, e.signCount.toString()),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))

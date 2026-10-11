@@ -14,6 +14,7 @@ object ResponseJson {
         attestationObject: ByteArray,
         authenticatorData: ByteArray,
         publicKey: PublicKey,
+        credPropsRequested: Boolean,
     ): String {
         val id = Base64Url.encode(credentialId)
         val response = JSONObject()
@@ -23,7 +24,10 @@ object ResponseJson {
             .put("transports", JSONArray().put("internal").put("hybrid"))
             .put("publicKey", Base64Url.encode(publicKey.encoded))
             .put("publicKeyAlgorithm", WebAuthn.COSE_ALG_ES256)
-        return envelope(id, response).toString()
+        val extensions = JSONObject()
+        // All KeltKey credentials are discoverable (requirements R1.3).
+        if (credPropsRequested) extensions.put("credProps", JSONObject().put("rk", true))
+        return envelope(id, response, extensions).toString()
     }
 
     fun assertion(
@@ -38,14 +42,14 @@ object ResponseJson {
             .put("authenticatorData", Base64Url.encode(authenticatorData))
             .put("signature", Base64Url.encode(signature))
             .put("userHandle", Base64Url.encode(userHandle))
-        return envelope(Base64Url.encode(credentialId), response).toString()
+        return envelope(Base64Url.encode(credentialId), response, JSONObject()).toString()
     }
 
-    private fun envelope(id: String, response: JSONObject) = JSONObject()
+    private fun envelope(id: String, response: JSONObject, clientExtensionResults: JSONObject) = JSONObject()
         .put("id", id)
         .put("rawId", id)
         .put("type", "public-key")
         .put("authenticatorAttachment", "platform")
         .put("response", response)
-        .put("clientExtensionResults", JSONObject())
+        .put("clientExtensionResults", clientExtensionResults)
 }
