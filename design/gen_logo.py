@@ -21,7 +21,7 @@ Usage: python3 gen_logo.py   (needs cairosvg + pillow)
 import math
 import sys
 
-BG = "#1B3A57"        # icon background (existing ic_launcher_background)
+BG = "#E3E4EE"        # icon background (ic_launcher_background in values/colors.xml)
 EDGE = "#0B1826"      # ribbon edge
 KNOT = "#A9C4DA"      # triquetra ribbon (light steel blue)
 RING = "#E0A93B"      # circle + key (brass)
