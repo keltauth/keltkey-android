@@ -216,8 +216,9 @@ def build(mono, rho=19.0, f=4.6, ring_r=12.2, blade_end=40.0):
     over = solve_weave(strands, crossings)
     total_w = BAND + 2 * RIM
 
-    def el(d, fill=None, stroke=None, width=0.0, cap="butt", join="miter"):
-        return dict(d=d, fill=fill, stroke=stroke, width=width, cap=cap, join=join)
+    def el(d, fill=None, stroke=None, width=0.0, cap="butt", join="miter", clip=None):
+        return dict(d=d, fill=fill, stroke=stroke, width=width, cap=cap, join=join,
+                    clip=clip)
 
     els = []
     # key blade first, so the ring ribbon is drawn over its root
@@ -225,7 +226,9 @@ def build(mono, rho=19.0, f=4.6, ring_r=12.2, blade_end=40.0):
     if mono:
         els.append(el(blade, fill=WHITE))
     else:
-        els.append(el(blade, fill=RING, stroke=EDGE, width=2 * RIM, join="round"))
+        # stroke is centred on the outline, so its full width is visible: use RIM
+        # to match the visible edge of the ribbons (RIM on each side)
+        els.append(el(blade, fill=RING, stroke=EDGE, width=RIM, join="round"))
 
     if mono:
         # cut each under-strand where it passes beneath the over-strand
@@ -248,37 +251,82 @@ def build(mono, rho=19.0, f=4.6, ring_r=12.2, blade_end=40.0):
         for k, p in enumerate(strands):
             els.append(el(d_closed(p), stroke=EDGE, width=total_w))
             els.append(el(d_closed(p), stroke=fills[k], width=BAND))
-        # ... then each crossing's over-strand redrawn on top. The fill runs
-        # slightly past the edge layer so the redraw leaves no seam.
+        # ... then each crossing's over-strand redrawn on top. The redraw is
+        # clipped to the under-strand's ribbon at this crossing, so it covers
+        # exactly the part it must hide and can never reach a neighbouring
+        # crossing (where it would cut into another strand's edge line).
         for ci, (a, sa, b, sb, sin) in enumerate(crossings):
-            k, s = (a, sa) if over[ci] == 0 else (b, sb)
+            (k, s), (ku, su) = ((a, sa), (b, sb)) if over[ci] == 0 else ((b, sb), (a, sa))
             cot = math.sqrt(max(0.0, 1 - sin * sin)) / max(sin, 1e-3)
-            h = (total_w / 2) / max(sin, 0.25) + (total_w / 2) * cot + 0.4
-            els.append(el(d_open(extract(strands[k], lens[k], s - h, s + h)),
-                          stroke=EDGE, width=total_w))
-            els.append(el(d_open(extract(strands[k], lens[k], s - h - 0.8, s + h + 0.8)),
-                          stroke=fills[k], width=BAND))
+            h = (total_w / 2) / max(sin, 0.25) + (total_w / 2) * cot + 1.0
+            # The fill's clip is a little wider than the edge's, so the fill
+            # fully covers the edge layer's anti-aliased clip boundary (which
+            # would otherwise show as a hairline across the ribbon).
+            piece = d_open(extract(strands[k], lens[k], s - h - 1.0, s + h + 1.0))
+            edge_clip = band_d(strands[ku], lens[ku], su - h, su + h, total_w / 2 + CLIP_MARGIN)
+            fill_clip = band_d(strands[ku], lens[ku], su - h, su + h,
+                               total_w / 2 + CLIP_MARGIN + FILL_EXTRA)
+            els.append(el(piece, stroke=EDGE, width=total_w, clip=edge_clip))
+            els.append(el(piece, stroke=fills[k], width=BAND, clip=fill_clip))
 
     shift = (blade_end - rho) / 2                       # centre the whole key
     return els, (54 - shift, 54.0)
 
 
 WHITE = "#FFFFFF"
+CLIP_MARGIN = 0.25     # clip band reaches this far past the under-strand's edge
+FILL_EXTRA = 0.5       # fill clip band is this much wider than the edge clip band
+
+
+def band_d(p, L, s0, s1, half):
+    """Closed outline of the ribbon of half-width `half` along closed polyline
+    p between arclengths s0 and s1 (used as a clip region)."""
+    pts = extract(p, L, s0, s1)
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        ax, ay = pts[max(i - 1, 0)]
+        bx, by = pts[min(i + 1, len(pts) - 1)]
+        tx, ty = bx - ax, by - ay
+        n = math.hypot(tx, ty) or 1.0
+        nx, ny = -ty / n, tx / n
+        left.append((x + half * nx, y + half * ny))
+        right.append((x - half * nx, y - half * ny))
+    return d_closed(left + right[::-1])
 
 
 # --------------------------------------------------------------------------
 # Output: SVG
 # --------------------------------------------------------------------------
-def svg_group(els, t):
-    out = []
+def clip_runs(els):
+    """Split elements into runs of consecutive elements sharing one clip."""
+    runs = []
     for e in els:
-        a = [f'd="{e["d"]}"', f'fill="{e["fill"] or "none"}"']
-        if e["stroke"]:
-            a += [f'stroke="{e["stroke"]}"', f'stroke-width="{e["width"]:.2f}"',
-                  f'stroke-linecap="{e["cap"]}"', f'stroke-linejoin="{e["join"]}"',
-                  'stroke-miterlimit="8"']
-        out.append(f'<path {" ".join(a)}/>')
-    return f'<g transform="translate({t[0]:.2f} {t[1]:.2f})">{"".join(out)}</g>'
+        if runs and runs[-1][0] == e.get("clip"):
+            runs[-1][1].append(e)
+        else:
+            runs.append((e.get("clip"), [e]))
+    return runs
+
+
+def svg_group(els, t):
+    defs, out = [], []
+    for clip, run in clip_runs(els):
+        paths = []
+        for e in run:
+            a = [f'd="{e["d"]}"', f'fill="{e["fill"] or "none"}"']
+            if e["stroke"]:
+                a += [f'stroke="{e["stroke"]}"', f'stroke-width="{e["width"]:.2f}"',
+                      f'stroke-linecap="{e["cap"]}"', f'stroke-linejoin="{e["join"]}"',
+                      'stroke-miterlimit="8"']
+            paths.append(f'<path {" ".join(a)}/>')
+        if clip:
+            cid = f"c{len(defs)}"
+            defs.append(f'<clipPath id="{cid}"><path d="{clip}"/></clipPath>')
+            out.append(f'<g clip-path="url(#{cid})">{"".join(paths)}</g>')
+        else:
+            out += paths
+    return (f'<g transform="translate({t[0]:.2f} {t[1]:.2f})">'
+            f'<defs>{"".join(defs)}</defs>{"".join(out)}</g>')
 
 
 def write_svg(name, els, t, viewbox, background=""):
@@ -315,17 +363,26 @@ def write_vector(name, els, t, comment):
              '    android:width="108dp"', '    android:height="108dp"',
              '    android:viewportWidth="108"', '    android:viewportHeight="108">',
              f'    <group android:translateX="{t[0]:.2f}" android:translateY="{t[1]:.2f}">']
-    for e in els:
-        a = [f'android:pathData="{e["d"]}"']
-        if e["fill"]:
-            a.append(f'android:fillColor="{e["fill"]}"')
-        if e["stroke"]:
-            a += [f'android:strokeColor="{e["stroke"]}"',
-                  f'android:strokeWidth="{e["width"]:.2f}"',
-                  f'android:strokeLineCap="{e["cap"]}"',
-                  f'android:strokeLineJoin="{e["join"]}"',
-                  'android:strokeMiterLimit="8"']
-        lines.append("        <path\n            " + "\n            ".join(a) + " />")
+    for clip, run in clip_runs(els):
+        ind = "        "
+        if clip:
+            # a clip-path applies to the paths that follow it within its group
+            lines += [f"{ind}<group>", f'{ind}    <clip-path android:pathData="{clip}" />']
+            ind += "    "
+        for e in run:
+            a = [f'android:pathData="{e["d"]}"']
+            if e["fill"]:
+                a.append(f'android:fillColor="{e["fill"]}"')
+            if e["stroke"]:
+                a += [f'android:strokeColor="{e["stroke"]}"',
+                      f'android:strokeWidth="{e["width"]:.2f}"',
+                      f'android:strokeLineCap="{e["cap"]}"',
+                      f'android:strokeLineJoin="{e["join"]}"',
+                      'android:strokeMiterLimit="8"']
+            sep = "\n" + ind + "    "
+            lines.append(f"{ind}<path{sep}" + sep.join(a) + " />")
+        if clip:
+            lines.append("        </group>")
     lines += ["    </group>", "</vector>", ""]
     with open(name, "w") as fh:
         fh.write("\n".join(lines))
