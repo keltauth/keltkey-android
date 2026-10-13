@@ -13,6 +13,8 @@ import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
 import net.keltsch.keltkey.data.AppSettings
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.CredentialRepository
+import net.keltsch.keltkey.data.normalizedName
+import net.keltsch.keltkey.favicon.FaviconService
 import net.keltsch.keltkey.keystore.GeneratedKey
 import net.keltsch.keltkey.keystore.HardwareKeyStore
 import net.keltsch.keltkey.keystore.KeyAttestation
@@ -76,6 +78,7 @@ class Authenticator(
     private val keyStore: HardwareKeyStore,
     private val repository: CredentialRepository,
     private val settings: AppSettings,
+    private val favicons: FaviconService,
 ) {
     private val random = SecureRandom()
 
@@ -202,11 +205,12 @@ class Authenticator(
                 val tag = AttestationPolicy.tag(role, statement is AttestationStatement.AndroidKey)
 
                 val credentialId = Base64Url.encode(prepared.credentialId)
+                val rpName = prepared.options.rpName ?: prepared.client.rpId
                 val row = CredentialEntity(
                     credentialId = credentialId,
                     keystoreAlias = key.alias,
                     rpId = prepared.client.rpId,
-                    rpName = prepared.options.rpName ?: prepared.client.rpId,
+                    rpName = rpName,
                     userHandle = prepared.options.userId,
                     userName = prepared.options.userName,
                     userDisplayName = prepared.options.userDisplayName,
@@ -216,6 +220,8 @@ class Authenticator(
                     securityLevel = key.securityLevel,
                     aaguid = WebAuthn.AAGUID.toString(),
                     attestation = tag,
+                    displayName = normalizedName(prepared.client.rpId, rpName), // D2: the exact stored rp_id/rp_name
+                    icon = null, // filled in later, maybe (D9)
                 )
                 try {
                     // Once the transaction commits (and has replaced older rows for this account) the
@@ -236,14 +242,25 @@ class Authenticator(
                         ((statement as? AttestationStatement.AndroidKey)?.let { " (x5c=${it.x5c.size})" } ?: "") +
                         ", tag=$tag",
                 )
-                ResponseJson.registration(
+                val json = ResponseJson.registration(
                     prepared.credentialId, prepared.client.clientDataJson, attestationObject,
                     prepared.authData, key.publicKey, prepared.options.credPropsRequested,
                 )
+                startFaviconFetch(credentialId, row.rpId) // after commit and JSON (favicon-display-name D9)
+                json
             } finally {
                 if (!ok) deleteKey(key.alias)
             }
         }
+
+    /** Fire-and-forget (favicon-display-name D9): never throws into registration, never awaited. */
+    private fun startFaviconFetch(credentialId: String, rpId: String) {
+        try {
+            favicons.fetchAfterRegistration(credentialId, rpId)
+        } catch (e: Exception) {
+            Log.w(TAG, "Authenticator: could not start favicon fetch for $rpId", e)
+        }
+    }
 
     /** android-key could not be produced; the registration answers `none`. Logs the reason class only. */
     private fun fallback(reason: AttestationFallback, rpId: String) {

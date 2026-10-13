@@ -36,6 +36,12 @@ interface CredentialDao {
     @Query("UPDATE credentials SET last_used_at = :timestamp WHERE credential_id = :id")
     suspend fun touch(id: String, timestamp: Long)
 
+    @Query("UPDATE credentials SET display_name = :name WHERE credential_id = :id")
+    suspend fun updateDisplayName(id: String, name: String): Int
+
+    @Query("UPDATE credentials SET icon = :png WHERE credential_id = :id")
+    suspend fun updateIcon(id: String, png: ByteArray): Int
+
     @Query("SELECT * FROM credentials ORDER BY rp_id, created_at")
     fun observeAll(): Flow<List<CredentialEntity>>
 }

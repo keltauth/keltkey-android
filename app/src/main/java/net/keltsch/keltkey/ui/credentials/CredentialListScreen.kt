@@ -98,7 +98,7 @@ private fun CredentialRow(item: CredentialItem, onOpen: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         CredentialHeader(
             item,
-            showChevron = true,
+            HeaderTrailing.Chevron,
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onOpen)

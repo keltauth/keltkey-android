@@ -22,7 +22,9 @@ private val SECOND_LEVEL = setOf("co", "com", "org", "net", "gov", "edu", "ac", 
 private fun canonicalHost(s: String): String = s.trim().trimEnd('.').lowercase(Locale.ROOT)
 
 /**
- * The display label for a site (R3). Display only: never stored, never sent, never used for lookup.
+ * The display label for a site (R3). The site label computed once at registration and stored as
+ * `display_name` (favicon-display-name D2), and the value the name editor's *Default* stores (D8).
+ * Never computed live for display, never sent, never used for lookup.
  * Total function — it never throws and returns [rpId] verbatim when nothing better can be derived.
  */
 fun normalizedName(rpId: String, rpName: String): String {
@@ -40,8 +42,11 @@ private fun isUsableName(name: String, host: String): Boolean =
         !DISALLOWED.containsMatchIn(name) &&
         canonicalHost(name) != host                    // not just equals(host, ignoreCase = true)
 
-/** Drops subdomain labels, keeping two labels, or three under a known ccTLD second level. */
-private fun registrableDomain(host: String): String {
+/**
+ * Drops subdomain labels, keeping two labels, or three under a known ccTLD second level.
+ * Also step 3 of the favicon fetch (favicon-display-name D10).
+ */
+internal fun registrableDomain(host: String): String {
     val labels = host.split('.').filter { it.isNotEmpty() }
     if (labels.size < 3) return labels.joinToString(".")
     val keep = if (labels.last().length == 2 && labels[labels.size - 2] in SECOND_LEVEL) 3 else 2

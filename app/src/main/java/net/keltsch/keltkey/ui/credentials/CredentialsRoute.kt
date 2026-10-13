@@ -18,6 +18,7 @@ import net.keltsch.keltkey.data.CredentialEntity
 fun CredentialsRoute(
     items: List<CredentialItem>?,
     onDelete: (CredentialEntity) -> Unit,
+    onRename: (CredentialEntity, String) -> Unit,
     onOpenSetup: () -> Unit,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -34,7 +35,12 @@ fun CredentialsRoute(
     BackHandler(enabled = selected != null) { selectedId = null }
 
     if (selected != null) {
-        CredentialDetailScreen(selected, onBack = { selectedId = null }, onDelete = onDelete)
+        CredentialDetailScreen(
+            selected,
+            onBack = { selectedId = null },
+            onDelete = onDelete,
+            onRename = { onRename(selected.entity, it) },
+        )
     } else {
         CredentialListScreen(
             items,

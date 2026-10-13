@@ -12,13 +12,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -34,7 +39,6 @@ import androidx.compose.ui.unit.takeOrElse
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.data.isAttested
-import net.keltsch.keltkey.data.normalizedName
 
 /** 108/72: the adaptive-icon canvas over the mask viewport — the disc of design/logo.svg (r = 36 of 108). */
 private const val FOREGROUND_SCALE = 108f / 72f
@@ -60,6 +64,33 @@ fun KeltKeyIconChip(size: Dp, modifier: Modifier = Modifier) {
             painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
             modifier = Modifier.requiredSize(size * FOREGROUND_SCALE), // size() would be clamped to `size`
+        )
+    }
+}
+
+/** < 1/√2: a square favicon's corners stay inside the disc (favicon-display-name T7). */
+private const val FAVICON_SCALE = 0.70f
+
+/**
+ * The stored favicon on the same white disc as the KeltKey chip, or the KeltKey chip itself when
+ * there is none (favicon-display-name D14). Decorative.
+ */
+@Composable
+fun CredentialIconChip(icon: ImageBitmap?, size: Dp, modifier: Modifier = Modifier) {
+    if (icon == null) return KeltKeyIconChip(size, modifier)
+    Box(
+        modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(colorResource(R.color.ic_launcher_background)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(size * FAVICON_SCALE),
+            contentScale = ContentScale.Fit,
+            filterQuality = FilterQuality.Medium,
         )
     }
 }
@@ -101,21 +132,28 @@ private fun nameA11y(name: String, attested: Boolean, broken: Boolean): String? 
     else -> null                                                                    // no override needed
 }
 
+/** The header's one trailing control (favicon-display-name T6): list rows a chevron, the detail header a pencil. */
+sealed interface HeaderTrailing {
+    data object Chevron : HeaderTrailing
+
+    class Edit(val onClick: () -> Unit) : HeaderTrailing
+}
+
 /**
- * The two-line passkey block: icon · normalized name (struck through when broken) + marker /
- * username · optional chevron. The only copy — the list row and the detail header both use it (M4).
+ * The two-line passkey block: site icon · stored display name (struck through when broken) + marker /
+ * username · trailing control. The only copy — the list row and the detail header both use it (M4).
  */
 @Composable
-fun CredentialHeader(item: CredentialItem, showChevron: Boolean, modifier: Modifier = Modifier) {
+fun CredentialHeader(item: CredentialItem, trailing: HeaderTrailing, modifier: Modifier = Modifier) {
     val entity = item.entity
-    val name = entity.normalizedName()                      // §6.2
+    val name = entity.displayName                           // stored (favicon-display-name D4)
     val attested = entity.attestation.isAttested            // §7
     val broken = !item.hasKey                               // the same signal the list already computes
     val cue = brokenCue(MaterialTheme.typography.titleMedium, broken, attested)   // §8.5 — the one place
     val nameForA11y = nameA11y(name, attested, broken)      // §8.5 — words, never a style
 
     Row(modifier, verticalAlignment = Alignment.Top) {
-        KeltKeyIconChip(headerIconSize())
+        CredentialIconChip(item.icon, headerIconSize())
         Spacer(Modifier.width(HEADER_GAP))
         Column(Modifier.weight(1f)) {
             Row(
@@ -143,12 +181,16 @@ fun CredentialHeader(item: CredentialItem, showChevron: Boolean, modifier: Modif
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (showChevron) {
-            Icon(
+        when (trailing) {
+            HeaderTrailing.Chevron -> Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.open_details),
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
+            // Same slot as the chevron (favicon-display-name D5); IconButton gives the 48 dp target.
+            is HeaderTrailing.Edit -> IconButton(trailing.onClick, Modifier.align(Alignment.CenterVertically)) {
+                Icon(Icons.Filled.Edit, stringResource(R.string.edit_name))
+            }
         }
     }
 }

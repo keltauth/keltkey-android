@@ -84,4 +84,11 @@
     <string name="cancel">Cancel</string>
     <string name="delete_title">Delete passkey?</string>
     <string name="delete_confirm">Delete passkey for %1$s (%2$s)? You will no longer be able to sign in with it. Also remove it from the account\'s security settings on %1$s.</string>
+    <string name="edit_name">Edit name</string>
+    <string name="edit_name_title">Edit name</string>
+    <string name="edit_name_label">Name</string>
+    <string name="save">Save</string>
+    <string name="name_default">Default</string>
+    <string name="name_error_too_long">Too long: %1$d characters, at most %2$d.</string>
+    <string name="name_error_forbidden">Contains a control or invisible formatting character.</string>
 </resources>

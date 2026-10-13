@@ -154,5 +154,7 @@ class NormalizedNameTest {
         securityLevel = SecurityLevel.STRONGBOX,
         aaguid = "00000000-0000-0000-0000-000000000000",
         attestation = AttestationTag.NONE,
+        displayName = normalizedName(rpId, rpName),
+        icon = null,
     )
 }

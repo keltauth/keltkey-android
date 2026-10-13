@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -53,12 +54,11 @@ import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.data.isAttested
-import net.keltsch.keltkey.data.normalizedName
 import java.text.DateFormat
 import java.util.Date
 
 /**
- * One passkey on its own screen (design §11): the shared two-line header without a chevron, the
+ * One passkey on its own screen (design §11): the shared two-line header with the rename pencil, the
  * status pills and the label/value table, all indented to the header text so the icon keeps its
  * own column at the top left (R4.7). Deleting is this screen's top-bar action and nothing else.
  */
@@ -69,21 +69,23 @@ fun CredentialDetailScreen(
     item: CredentialItem,
     onBack: () -> Unit,
     onDelete: (CredentialEntity) -> Unit,
+    onRename: (String) -> Unit,
 ) {
     var explain by remember { mutableStateOf<PillExplanation?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                // The normalized name, repeating the header line below on purpose (M17). No style
+                // The stored display name, repeating the header line below on purpose (M17, T10). No style
                 // override, so the title is NOT struck through for a broken passkey —
                 // `brokenCue()` stays private to CredentialHeader.kt, which keeps the
                 // strike-through cue in exactly one location (M9, D21) and cannot leak up here.
                 // The M3 title slot sets neither maxLines nor overflow, so a long name needs both.
                 title = {
                     Text(
-                        item.entity.normalizedName(),
+                        item.entity.displayName,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -113,7 +115,7 @@ fun CredentialDetailScreen(
         ) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    CredentialHeader(item, showChevron = false)
+                    CredentialHeader(item, HeaderTrailing.Edit { editing = true })
                     Spacer(Modifier.height(12.dp))
                     Column(
                         Modifier.padding(start = headerIconSize() + HEADER_GAP),
@@ -125,6 +127,14 @@ fun CredentialDetailScreen(
                 }
             }
         }
+    }
+
+    if (editing) {
+        DisplayNameDialog(
+            current = item.entity.displayName,
+            onDismiss = { editing = false },
+            onConfirm = { onRename(it); editing = false },
+        )
     }
 
     // The delete confirmation, moved verbatim from CredentialListScreen (D13) — same strings,

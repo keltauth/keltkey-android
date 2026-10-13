@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only for the Digital Asset Links check of native-app callers. -->
+    <!-- Used for (1) the Digital Asset Links check of native-app callers and (2) one favicon fetch after each registration: the phone contacts the site over HTTPS (and any redirect or icon host it names), which reveals the phone's IP address and the time of the registration to those hosts. No third-party service. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

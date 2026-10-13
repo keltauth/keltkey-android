@@ -33,4 +33,12 @@ class CredentialEntity(
     @ColumnInfo(name = "aaguid") val aaguid: String,
     /** Attestation tag computed at registration (design §8.1). */
     @ColumnInfo(name = "attestation") val attestation: AttestationTag,
+    /**
+     * The site label shown as the header's top line (favicon-display-name D1). Set at registration
+     * to normalizedName(rpId, rpName) (D2); changed only by the detail screen's editor (D8).
+     * Not WebAuthn's user.displayName, which is [userDisplayName].
+     */
+    @ColumnInfo(name = "display_name") val displayName: String,
+    /** Site favicon as PNG bytes, at most 128×128 px (D12); null = none, show the KeltKey chip. */
+    @ColumnInfo(name = "icon") val icon: ByteArray?,
 )
