@@ -2,7 +2,7 @@
 
 These are the manual checks for the site icon and the stored, editable display name that cannot run in CI ([requirements](requirements.md), [design](design.md) §10, §11, T18). They are README maintainer checks **37–43**. The maintainer runs them on a Pixel 7 with the debug build `net.keltsch.keltkey.dev`.
 
-*Run on the Pixel test device with the debug build on 2026-10-13. **The device test is complete: all seven checks pass.** The tally is **seven of seven passed**. Nothing deviated from an *Expected* line, so this test records **no defect in this PR**. The platform decodes **ICO** files (check 38), so §6.7's `IcoDirectory` contingency is **not needed**. See [Findings](#findings).*
+*Run on the Pixel test device with the debug build on 2026-10-13. **The device test is complete: all seven checks pass.** The tally is **seven of seven passed**. Nothing deviated from an *Expected* line, so this test records **no defect in this PR**. The platform decodes **ICO** files (check 38), so §6.7's `IcoDirectory` contingency is **not needed**. See [Findings](#findings). Check 40 was **re-run the same day** for the full-size favicon chip of design D19–D21 (PR #19), and passed.*
 
 **Why a device is needed.** A JVM test cannot exercise the platform ICO decoder (T1), the real network fetch with its per-site WAF behaviour, the Compose rendering of the icon chip, or the dialog's keyboard, focus and rotation behaviour. The rules behind them — name validation, link extraction, URL policy, source order, size caps, time budget and scaling — are unit-tested (design §10).
 
@@ -49,7 +49,7 @@ How to read them:
 - **The picker keeps the KeltKey icon** for every passkey, including those with a favicon (D14).
 - **A Default longer than 64 characters** shows *Too long* when the dialog opens on it: the registration name follows its own rules (D2, D8 note).
 - **Re-registering the same account** replaces the row: it gets a fresh computed name and its own fetch, and a custom name is not carried over (requirements, *Assumptions*).
-- **An entirely white icon on a transparent background** is invisible on the white disc (design §8.2, known limit; no border is added, G1b M1). Record it as an observation only.
+- **An entirely light icon on a transparent background** is weak on the light card (light theme) and on the light disc (dark theme), and parts of an odd-shaped icon reach past the dark-theme disc (design §8.2, D19, known limits; no border is added, G1b M1). Record them as observations only.
 
 ## Checks
 
@@ -78,10 +78,11 @@ How to read them:
 
     The `Favicon: none` line follows the registration line within a few milliseconds and names an `UnknownHostException` per source. Step 3 (`REGISTRABLE_ICO`) is correctly absent: webauthn.io's registrable domain equals the rpId, so there is no separate parent-domain URL to try.
 - [x] **40. The favicon chip** (R2.4, R2.5, AC 16). Look at the list with a mix of rows with and without a favicon, then at a detail screen of each kind. Repeat in the **dark** theme (*Settings › Display › Dark theme*).
-  - Expected: the favicon sits **centred on the same white disc** as the KeltKey chip, at the same size and position, fully inside the circle (no clipped corners); rows with and without a favicon line up exactly. A transparent icon (github's, for example) is legible on the white disc in both themes. A small icon is scaled up for display without breaking the layout. The detail header shows the same icon as its list row.
+  - Expected (amended for D19–D21): the favicon **fills the chip**, at the KeltKey chip's size and position, **unclipped** — a square icon (amazon.de) keeps its corners, an odd shape (bahn.de, godaddy.com) may reach past the circle. **Light theme:** nothing behind the favicon; it sits directly on the card. **Dark theme:** a disc in the **text colour** of the name sits behind it; a square icon hides it completely, and no light hairline shows around a round icon. The KeltKey chip keeps its white disc in both themes. Rows with and without a favicon line up exactly. A transparent dark icon (github's) is legible in both themes. A small icon is scaled up for display without breaking the layout. The detail header shows the same icon as its list row.
   - **Passes** if all of that holds.
-  - **Defined outcomes on failure:** corners of a square icon cut off by the circle → `FAVICON_SCALE` is wrong; a defect. Rows not lining up → the chip size differs from `headerIconSize()`; a defect. A favicon drawn on a dark or transparent disc → a defect (T7). A blurry small icon → **not a defect**; record it as an observation.
-  - **Result (2026-10-13): passed.** The maintainer reports "fulfilled".
+  - **Defined outcomes on failure:** corners of a square icon cut off by the circle → the icon is still clipped; a defect (D19). Rows not lining up → the chip size differs from `headerIconSize()`; a defect. A disc behind the favicon in the light theme, or a dark-theme disc in a colour other than the name's text colour → a defect (D20, D21). A blurry small icon → **not a defect**; record it as an observation.
+  - **Result (2026-10-13): passed.** The maintainer reports "fulfilled" for the original chip (white disc, icon at 0.70, clipped).
+  - **Re-run (2026-10-13, PR #19): passed.** After trying the full-size chip in both themes, first with a white dark-theme disc and then with the disc in the text colour, the maintainer reports "I am happy! Now it's perfect!".
 - [x] **41. The pencil and the rename dialog** (R3, AC 5, AC 7, AC 8). Open a detail screen.
   - Expected:
     - a **pencil** sits at the right end of the header's two lines, vertically centred, where the chevron sits in a list row; list rows have **no** pencil;

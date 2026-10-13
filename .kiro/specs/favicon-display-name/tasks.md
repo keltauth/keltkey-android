@@ -106,7 +106,7 @@ Related: [requirements](requirements.md) ("R*n*", "AC *n*") · [design](design.m
 
 - [x] 10. **Show the stored name and the stored icon** (§8.1 icon half, §8.2, §8.3 name/chip half, §8.4 title, T5, T7, T10). Depends on task 4.
   - `ui/credentials/CredentialListViewModel.kt`: `CredentialItem` gains `val icon: ImageBitmap?`; `items` fills it inside the existing `map` on `Dispatchers.IO` with the private `decodeIcon(png)` of §8.1 (`BitmapFactory.decodeByteArray(...)?.asImageBitmap()`, `RuntimeException` → `null`, not logged). Update the `CredentialItem` KDoc (it still mentions "Broken – delete").
-  - `ui/credentials/CredentialHeader.kt`: add `FAVICON_SCALE = 0.70f` and `CredentialIconChip(icon, size, modifier)` exactly as §8.2 (same white disc `R.color.ic_launcher_background`, `CircleShape` clip, `ContentScale.Fit`, `FilterQuality.Medium`, `contentDescription = null`); `KeltKeyIconChip` unchanged. In `CredentialHeader`: `val name = entity.displayName` replaces `entity.normalizedName()` and the `normalizedName` import goes; `KeltKeyIconChip(headerIconSize())` → `CredentialIconChip(item.icon, headerIconSize())`. `brokenCue`, `nameA11y`, markers and the account line are untouched (D7). Keep `showChevron` for now.
+  - `ui/credentials/CredentialHeader.kt` *(the chip part is superseded by task 14)*: add `FAVICON_SCALE = 0.70f` and `CredentialIconChip(icon, size, modifier)` exactly as §8.2 then stood (same white disc `R.color.ic_launcher_background`, `CircleShape` clip, `ContentScale.Fit`, `FilterQuality.Medium`, `contentDescription = null`); `KeltKeyIconChip` unchanged. In `CredentialHeader`: `val name = entity.displayName` replaces `entity.normalizedName()` and the `normalizedName` import goes; `KeltKeyIconChip(headerIconSize())` → `CredentialIconChip(item.icon, headerIconSize())`. `brokenCue`, `nameA11y`, markers and the account line are untouched (D7). Keep `showChevron` for now.
   - `ui/credentials/CredentialDetailScreen.kt`: the top-bar title becomes `Text(item.entity.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis)` (T10), and its `normalizedName` import goes.
   - Verify: the gate passes. `normalizedName` is now referenced in `app/src/main` only by `data/NormalizedName.kt`, `data/DisplayNameRules.kt` and `authenticator/Authenticator.kt` (AC 4) — confirm with the compiler-backed build plus a `grep -rn normalizedName app/src/main` listing.
   - Commit `feat: show the stored display name and the site icon in the list and detail header`.
@@ -140,6 +140,12 @@ Related: [requirements](requirements.md) ("R*n*", "AC *n*") · [design](design.m
   - Append the *Verification record* below — baseline and final gate output, test counts per class added, the lint warning delta with a reason per new warning, the `1.json` identity hash before and after, the scope-check outputs, and checks 37–43 listed as **not run** — and commit `docs: record the favicon-display-name verification`.
   - _Requirements: 7.1, 7.2, 9.1, 9.3; AC 1, 3, 4, 17, 19_
 
+- [x] 14. **Amendment: the favicon at full chip size** (§8.2, D19–D23, T7; PR #19). Tried on the device first, spec amended afterwards (D23).
+  - `ui/credentials/CredentialHeader.kt`: `CredentialIconChip` replaces task 10's clipped `Box` (white disc, `FAVICON_SCALE = 0.70f`) with one unclipped `Image` at the full chip size, `ContentScale.Fit`, `FilterQuality.Medium`. Light theme: nothing behind it. Dark theme: `drawBehind` draws a disc in `LocalContentColor` with its radius `DISC_INSET = 0.5.dp` smaller than half the chip. `FAVICON_SCALE` is removed; `KeltKeyIconChip` is unchanged (D22).
+  - Docs: design §0.1.1 (D19–D23), T7, §8.2; requirements 2.4 and AC 16; device check 40's *Expected* and failure outcomes; README (list description, check 40) and ROADMAP 1d.
+  - Verify: the gate passes; device check 40 re-run in both themes.
+  - _Requirements: 2.4; AC 16_
+
 ## Verification record (implementation)
 
 *Device checks 37–43 are maintainer-run and stay ⬜ until the maintainer reports them.* **Update 2026-10-13:** the maintainer ran all seven on the Pixel test device, and all pass (see [device-test.md](device-test.md)). ICO decoding works, so the `IcoDirectory` contingency stays unbuilt. ROADMAP 1d is ✅.
@@ -171,3 +177,5 @@ Recorded 2026-10-13 in the sandbox: Android SDK platform 37.0 / build-tools 37.0
 **Implementation note:** when the root page yields no usable icon link, `FaviconFetcher` records one `HTML_LINK@<host>: no icon link` attempt. This way the `Favicon: none …` log line also names step 2.
 
 **Not verified here (no device):** device checks 37–43 were ⬜ **not run** at the time of this record (since passed, see the update above). These cover the platform ICO decode (T1), `UrlConnectionHttpsGetter` against real sites (watchdog, timeouts), `BitmapIconDecoder`, the Compose rendering and the dialog's focus and rotation behaviour.
+
+**Amendment (task 14, PR #19):** gate `./gradlew assembleDebug testDebugUnitTest lintDebug`: BUILD SUCCESSFUL, **217** tests / 0 failures, lint 0 errors. No test changed: the change is Compose rendering only, which the JVM suites do not cover. Device check 40 re-run by the maintainer in both themes: passed.

@@ -2,6 +2,7 @@ package net.keltsch.keltkey.ui.credentials
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,12 +16,14 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -68,31 +71,41 @@ fun KeltKeyIconChip(size: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** < 1/√2: a square favicon's corners stay inside the disc (favicon-display-name T7). */
-private const val FAVICON_SCALE = 0.70f
+/**
+ * How much smaller the dark-theme disc's radius is than the icon's half-size: a round favicon that
+ * exactly fills the square then hides the disc's anti-aliased rim instead of showing a light hairline.
+ */
+private val DISC_INSET = 0.5.dp
 
 /**
- * The stored favicon on the same white disc as the KeltKey chip, or the KeltKey chip itself when
- * there is none (favicon-display-name D14). Decorative.
+ * The stored favicon at the full chip size, drawn unclipped, or the KeltKey chip itself when there
+ * is none (favicon-display-name D14). The favicon's own transparency decides its shape; non-square
+ * icons are fitted and centred, never stretched. Decorative.
+ *
+ * Light theme: no disc — the icon sits directly on the card, which is already light (a disc in the
+ * card's colour would be invisible anyway). Dark theme: a disc in the text's foreground colour sits
+ * behind it, so dark icons stay visible; a square icon hides it, an odd shape may reach past it.
+ * Same dark/light signal as KeltKeyTheme.
  */
 @Composable
 fun CredentialIconChip(icon: ImageBitmap?, size: Dp, modifier: Modifier = Modifier) {
     if (icon == null) return KeltKeyIconChip(size, modifier)
-    Box(
-        modifier
+    // The card's text colour (Card sets LocalContentColor to onSurface), so the disc matches the name.
+    val disc = if (isSystemInDarkTheme()) LocalContentColor.current else null
+    Image(
+        icon,
+        contentDescription = null,
+        modifier = modifier
             .size(size)
-            .clip(CircleShape)
-            .background(colorResource(R.color.ic_launcher_background)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            icon,
-            contentDescription = null,
-            modifier = Modifier.size(size * FAVICON_SCALE),
-            contentScale = ContentScale.Fit,
-            filterQuality = FilterQuality.Medium,
-        )
-    }
+            .then(
+                if (disc == null) Modifier
+                else Modifier.drawBehind {
+                    drawCircle(disc, radius = this.size.minDimension / 2 - DISC_INSET.toPx())
+                },
+            ),
+        contentScale = ContentScale.Fit,
+        filterQuality = FilterQuality.Medium,
+    )
 }
 
 /** Width of the icon column = the two header lines' combined height, at the current font scale. */

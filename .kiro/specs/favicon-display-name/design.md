@@ -31,11 +31,23 @@ D1–D16 are the brief's numbers. D17 and D18 number two decisions that the brie
 | D17 | **The schema changes in place.** Version 1 stays, `1.json` is regenerated, and there is no migration. The app is uninstalled and reinstalled. | Message 1: *"This requires a change to the database schema. Adjust the existing directly, do not create a migration. The application is still not used anywhere in production, so it will simply be uninstalled from the one existing testdevice and reinstalled thereafter."* | `KeltKeyDatabase`'s KDoc *"Every later schema change needs a version bump and a migration."* G1b M18's *"a future spec introducing a user-editable Display Name column … which carries its own migration"* (this is that spec, without the migration). |
 | D18 | Work on the new branch `feature/favicon-display-name` and run the full pipeline. | Message 5: *"8 pipeline: yes please"*, *"new branch: yes please"* | — |
 
+#### 0.1.1 Amendment after merge: the favicon at full chip size (PR #19)
+
+After PR #17 was merged, the maintainer asked for a cosmetic change to the favicon chip. It was tried on the device first, and the spec is amended only because the result was accepted (D23). Quotes are verbatim from that follow-up discussion, numbered F1–F7 oldest first; typos are kept.
+
+| # | Decision | Provenance and maintainer words | Supersedes |
+|---|---|---|---|
+| D19 | The favicon is drawn at the **full chip size** (`headerIconSize()`, 44 dp at font scale 1), **unclipped**: the icon's own transparency decides its shape. A square icon hides whatever is behind it; an odd shape may reach past the circle, which is acceptable. Non-square icons are fitted and centred, never stretched. Display only: the stored PNG is unchanged (D12, never upscaled), and scaling stays smooth (`FilterQuality.Medium`). Built-in transparent padding is kept. | F1: *"place the square 128x128 png at full 44 dp square, leaving the decision of a shape to transparency of the ico"*. F2: *"i did not mean to enlarge them in the db, so only to display them at 44dp, whatever size up to 128×128 they have."*, *"scaling as it is today is ok (smooth)"*, *"Non-square icons: agreed"*, *"Icons with built-in padding: keep it"*, *"oddly shaped icons might have edges that peek out of the circle, which I consider acceptable."* | T7's 0.70 scale and `CircleShape` clip; D14's *"with sensible clipping"*. |
+| D20 | **Light theme: no disc** behind the favicon. It sits directly on the card. | F4: *"The disk could become completely invisible if it had the same colour as the surroundings in light mode."* — the card's colour is wallpaper-dependent (Material You), and a disc in it is the same as no disc. F5: *"Agreed, light: no disc, dark: white disk"*. | T7's white disc, in the light theme. |
+| D21 | **Dark theme: a disc in the card's text colour** (`LocalContentColor` inside the `Card`, i.e. `onSurface`) sits behind the favicon, so dark icons stay visible. | F5 (as above), then F6: *"I'd prefer the disc in dark mode to be the same color as the foreground color of text (to match the i in a circle in the heading)."* F7: *"I am happy! Now it's perfect!"* | F5's *"white disk"*; T7's `R.color.ic_launcher_background` for the favicon. |
+| D22 | **The KeltKey chip is unchanged**: its white disc stays in both themes, and no new KeltKey drawable is generated. | F3: *"The KeltKey vector: (a)"* (keep the current chip), and *"KeltKey: (a)"* (keep the white disc in both themes) in F5. | F2's *"Problem 3: vector is it"* (a vector KeltKey icon that contains its disc), which F3 withdrew once the disc stayed. |
+| D23 | Implement first, verify on the device, and **amend the spec only if the result is liked**. | F3: *"This is a very small change. Please implement it directly in one go, so I can validate the results. Only if I like it in reality, adjust the spec."* Then F7: *"Please update the spec and create the PR"*. | — |
+
 ### 0.2 Provenance notes
 
 - **Message 7's 5.d, "even at registration".** This answer allows a user-entered name equal to the domain. Its words *"even at registration"* raised the question of whether the registration algorithm should change too. That follow-up question was asked, and message 8's *"2. (i)"* answered it: keep today's rule (D2). D2 is the later decision. A reading of 5.d that changes the registration algorithm is superseded. Nothing in today's algorithm *forbids* a domain-equal result anyway: when `rp_name` equals the host, it stores the registrable domain.
 - **G1b M18** deferred "all normalization work" to "a future spec introducing a user-editable Display Name column, populated with today's computed value". This spec is that future spec, and it fulfils M18: the value is populated unchanged and is editable. The only part of M18 that it supersedes is the migration (D17).
-- **G1b M1** (no border or outline for the white disc) is kept. The favicon sits on the same white disc with no border (T7).
+- **G1b M1** (no border or outline for the white disc) is kept for the KeltKey chip. The favicon gets no border either; since D19–D21 it has no white disc at all (T7).
 - **D11's example host.** Microsoft serves login.microsoft.com's icon from either `aadcdn.msftauth.net` (the brief's example) or `aadcdn.msauth.net`, with the same path; both were observed in successive requests. D11's rule, that cross-site icon hosts are allowed, does not depend on the host.
 
 ### 0.3 Design decisions (technical, made here)
@@ -48,7 +60,7 @@ D1–D16 are the brief's numbers. D17 and D18 number two decisions that the brie
 | T4 | **Column-targeted `UPDATE` queries** (`display_name`, `icon`), not `@Update` of the whole entity. A rename and a concurrently finishing icon fetch therefore cannot overwrite each other. | §4.2 |
 | T5 | **The stored PNG is decoded in the ViewModel**, on `Dispatchers.IO`, into `CredentialItem.icon: ImageBitmap?`. Composables receive a ready bitmap and never decode on the main thread. | §8.1 |
 | T6 | **`HeaderTrailing`** is a sealed type (`Chevron` or `Edit(onClick)`) that replaces `showChevron: Boolean`. A header has exactly one trailing control, so "both" and "a pencil in a list row" cannot be expressed. | §8.3 |
-| T7 | **The favicon sits on the same white disc** (`R.color.ic_launcher_background`), drawn `ContentScale.Fit` at 0.70 of the chip's size. That is just under 1/√2, so the corners of a square icon stay inside the circle. | §8.2 |
+| T7 | **The favicon fills the chip, unclipped** (D19), `ContentScale.Fit`, `FilterQuality.Medium`. In the light theme nothing is drawn behind it (D20); in the dark theme a disc in `LocalContentColor` is drawn behind it with `drawBehind` (D21). The disc's radius is **0.5 dp** smaller than half the chip, so a round icon that exactly fills the square covers the disc's anti-aliased rim and no light hairline shows. Light or dark is `isSystemInDarkTheme()`, the same signal `KeltKeyTheme` uses. *(Amended; it was: the same white disc, the icon at 0.70 of the chip, `CircleShape` clip.)* | §8.2 |
 | T8 | **HTML icon links:** match the `rel` token `icon`, which is how HTML defines an icon link: `rel` is a set of tokens. This covers both of D10's forms, `icon` and `shortcut icon`, and also github's `alternate icon`. Skip SVG, require HTTPS, de-duplicate, rank, and try **at most 3**. The ranking puts declared sizes ≥ 128 first (smallest first), then undeclared sizes, then declared sizes < 128 (largest first). | §6.6 |
 | T9 | **A host policy for every hop:** `https`, no user-info, a host that contains a dot, and no IP literal. This is cheap hygiene against a site steering the phone to LAN addresses. Its limit: DNS that resolves to private addresses is not covered. The residual risk is accepted, because no response leaves the device. | §6.2 |
 | T10 | **The detail top-bar title uses the stored name.** G1b M17's rules are otherwise unchanged: one line, ellipsized, never struck through. This follows from D4. | §8.4 |
@@ -576,29 +588,37 @@ fun setDisplayName(entity: CredentialEntity, input: String) {
 
 The text the user typed is never logged.
 
-### 8.2 `CredentialIconChip` (D14, T7)
+### 8.2 `CredentialIconChip` (D14, D19–D22, T7)
 
-In `CredentialHeader.kt`, next to `KeltKeyIconChip`, which stays unchanged:
+In `CredentialHeader.kt`, next to `KeltKeyIconChip`, which stays unchanged (D22):
 
 ```kotlin
-/** < 1/√2: a square favicon's corners stay inside the disc. */
-private const val FAVICON_SCALE = 0.70f
+/** The dark-theme disc's radius is this much smaller than the icon's half-size (no light hairline). */
+private val DISC_INSET = 0.5.dp
 
-/** The stored favicon on the same white disc as the KeltKey chip, or the KeltKey chip itself. Decorative. */
 @Composable
 fun CredentialIconChip(icon: ImageBitmap?, size: Dp, modifier: Modifier = Modifier) {
     if (icon == null) return KeltKeyIconChip(size, modifier)
-    Box(
-        modifier.size(size).clip(CircleShape).background(colorResource(R.color.ic_launcher_background)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(icon, contentDescription = null, modifier = Modifier.size(size * FAVICON_SCALE),
-              contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium)
-    }
+    // The card's text colour (Card sets LocalContentColor to onSurface), so the disc matches the name.
+    val disc = if (isSystemInDarkTheme()) LocalContentColor.current else null
+    Image(
+        icon,
+        contentDescription = null,
+        modifier = modifier
+            .size(size)
+            .then(
+                if (disc == null) Modifier
+                else Modifier.drawBehind {
+                    drawCircle(disc, radius = this.size.minDimension / 2 - DISC_INSET.toPx())
+                },
+            ),
+        contentScale = ContentScale.Fit,
+        filterQuality = FilterQuality.Medium,
+    )
 }
 ```
 
-The chip has the same size (`headerIconSize()`), position and white disc as the KeltKey chip, so rows with and without a favicon line up. A transparent icon sits on white in both themes, just as the KeltKey artwork does. A 16 px icon is upscaled for display only; the stored PNG is never upscaled. Known limit: an icon that is entirely white on a transparent background is invisible on the white disc. No border is added (G1b M1), and the device check judges the real sites.
+The chip has the same size (`headerIconSize()`) and position as the KeltKey chip, so rows with and without a favicon line up. The icon is not clipped: a square icon covers the dark-theme disc completely (the disc only touches the square at the middle of each side), a round one covers it as far as it reaches, and an odd shape may reach past it (D19). The stored PNG is never upscaled; a 16–48 px icon is enlarged for display only. Known limits, both observations rather than defects: an icon that is entirely light on a transparent background is weak on the light card (light theme) and on the light disc (dark theme); and a mid-tone icon's parts outside the disc meet the dark card directly.
 
 ### 8.3 `CredentialHeader` (D4, D5, D7, T6)
 
