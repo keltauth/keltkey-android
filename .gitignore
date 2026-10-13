@@ -53,4 +53,13 @@ jacoco.exec
 .DS_Store
 Thumbs.db
 .worktrees/
+
+# --- Agent working artifacts (never committed; see .kiro/steering/keltkey-specs.md) ---
 .agents/
+.kiro/specs/*/design-review.*
+.kiro/specs/*/code-review.*
+.kiro/specs/*/design-verify.*
+.kiro/specs/*/review.*
+.kiro/specs/*/plan.md
+.kiro/specs/*/validation.*
+.kiro/specs/*/verification-note.*

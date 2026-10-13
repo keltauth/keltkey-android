@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
+import net.keltsch.keltkey.data.AppSettings
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.CredentialRepository
 import net.keltsch.keltkey.keystore.GeneratedKey
@@ -49,6 +50,8 @@ class PreparedRegistration internal constructor(
     internal val authData: ByteArray,
     /** android-key chain (leaf first) that passed AndroidKeyAttestation.check; null → `none`. Memory only. */
     internal val x5c: List<ByteArray>?,
+    /** The attestation decision taken before key generation; logged with the outcome. */
+    internal val decision: AttestationDecision,
     /** Use as the BiometricPrompt CryptoObject. */
     val signature: Signature,
 )
@@ -72,6 +75,7 @@ class Authenticator(
     private val context: Context,
     private val keyStore: HardwareKeyStore,
     private val repository: CredentialRepository,
+    private val settings: AppSettings,
 ) {
     private val random = SecureRandom()
 
@@ -109,7 +113,12 @@ class Authenticator(
             } while (keyStore.containsAlias(alias))
 
             // clientDataHash is already settled by CallerVerifier before key generation.
-            val challenge = if (options.requestedAttestation.requestsAttestation) client.clientDataHash else null
+            val role = CallerRole.of(client.callerIsWebAuthnClient)
+            val decision = AttestationPolicy.decide(
+                options.requestedAttestation, options.attestationPresence, role, settings.sendAttestation,
+            )
+            Log.i(TAG, "Authenticator: decided for ${client.rpId}: role=$role, decision=$decision")
+            val challenge = if (decision.attempts) client.clientDataHash else null
             val key = keyStore.generateCredentialKey(alias, attestationChallenge = challenge)
 
             var ok = false
@@ -146,7 +155,7 @@ class Authenticator(
                     throw AuthenticatorException(Reason.KeyGenerationFailed, "cannot initialise new key", e)
                 }
                 ok = true
-                PreparedRegistration(options, client, id, key, authData, x5c, signature).also(onCreated)
+                PreparedRegistration(options, client, id, key, authData, x5c, decision, signature).also(onCreated)
             } finally {
                 if (!ok) deleteKey(alias)
             }
@@ -187,6 +196,10 @@ class Authenticator(
 
                 val statement = prepared.x5c?.let { AttestationStatement.AndroidKey(sig, it) } ?: AttestationStatement.None
                 val attestationObject = AttestationObject.build(prepared.authData, statement)
+                // Same client object as at the decision, so the role cannot diverge from it.
+                val role = CallerRole.of(prepared.client.callerIsWebAuthnClient)
+                // Derived from the statement actually returned, so the row and the response agree.
+                val tag = AttestationPolicy.tag(role, statement is AttestationStatement.AndroidKey)
 
                 val credentialId = Base64Url.encode(prepared.credentialId)
                 val row = CredentialEntity(
@@ -202,6 +215,7 @@ class Authenticator(
                     signCount = 0,
                     securityLevel = key.securityLevel,
                     aaguid = WebAuthn.AAGUID.toString(),
+                    attestation = tag,
                 )
                 try {
                     // Once the transaction commits (and has replaced older rows for this account) the
@@ -217,8 +231,10 @@ class Authenticator(
                     TAG,
                     "Authenticator: registered ${credentialId.take(8)} for ${row.rpId} (${key.securityLevel}), " +
                         "credProps=${prepared.options.credPropsRequested}, " +
-                        "requested=${prepared.options.requestedAttestation}, attestation=${statement.fmt}" +
-                        ((statement as? AttestationStatement.AndroidKey)?.let { " (x5c=${it.x5c.size})" } ?: ""),
+                        "requested=${prepared.options.requestedAttestation}, role=$role, " +
+                        "decision=${prepared.decision}, attestation=${statement.fmt}" +
+                        ((statement as? AttestationStatement.AndroidKey)?.let { " (x5c=${it.x5c.size})" } ?: "") +
+                        ", tag=$tag",
                 )
                 ResponseJson.registration(
                     prepared.credentialId, prepared.client.clientDataJson, attestationObject,

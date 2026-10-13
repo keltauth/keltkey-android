@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "1a52e6486499e4f1bcaf76f74a3f926a",
+    "identityHash": "47a016a4bf02cf97efcee96f52f28117",
     "entities": [
       {
         "tableName": "credentials",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`credential_id` TEXT NOT NULL, `keystore_alias` TEXT NOT NULL, `rp_id` TEXT NOT NULL, `rp_name` TEXT NOT NULL, `user_handle` BLOB NOT NULL, `user_name` TEXT NOT NULL, `user_display_name` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `last_used_at` INTEGER, `sign_count` INTEGER NOT NULL, `security_level` TEXT NOT NULL, `aaguid` TEXT NOT NULL, PRIMARY KEY(`credential_id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`credential_id` TEXT NOT NULL, `keystore_alias` TEXT NOT NULL, `rp_id` TEXT NOT NULL, `rp_name` TEXT NOT NULL, `user_handle` BLOB NOT NULL, `user_name` TEXT NOT NULL, `user_display_name` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `last_used_at` INTEGER, `sign_count` INTEGER NOT NULL, `security_level` TEXT NOT NULL, `aaguid` TEXT NOT NULL, `attestation` TEXT NOT NULL, PRIMARY KEY(`credential_id`))",
         "fields": [
           {
             "fieldPath": "credentialId",
@@ -78,6 +78,12 @@
             "columnName": "aaguid",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "attestation",
+            "columnName": "attestation",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -111,7 +117,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1a52e6486499e4f1bcaf76f74a3f926a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '47a016a4bf02cf97efcee96f52f28117')"
     ]
   }
 }

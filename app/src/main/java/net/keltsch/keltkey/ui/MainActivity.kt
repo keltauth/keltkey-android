@@ -30,17 +30,25 @@ class MainActivity : ComponentActivity() {
     private var showOnboarding by mutableStateOf(true)
     private var providerState by mutableStateOf(ProviderState.Unknown)
     private var settingsFallbackShown by mutableStateOf(false)
+    private var sendAttestation by mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showOnboarding = !prefs.getBoolean(KEY_ONBOARDING_DONE, false)
         val container = appContainer
+        sendAttestation = container.settings.sendAttestation
         setContent {
             KeltKeyTheme {
                 if (showOnboarding) {
                     OnboardingScreen(
                         providerState = providerState,
                         settingsFallbackShown = settingsFallbackShown,
+                        sendAttestation = sendAttestation,
+                        onSendAttestationChange = {
+                            // One process, so the next registration reads the new value (R3.4).
+                            container.settings.sendAttestation = it
+                            sendAttestation = it
+                        },
                         onOpenSettings = ::openProviderSettings,
                         onContinue = {
                             prefs.edit { putBoolean(KEY_ONBOARDING_DONE, true) }

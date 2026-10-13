@@ -1,13 +1,18 @@
 package net.keltsch.keltkey.ui.credentials
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -33,9 +38,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
+import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.displayUser
 import java.text.DateFormat
@@ -52,7 +59,18 @@ fun CredentialListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+                // In the title row rather than navigationIcon, so the logo gets no touch target.
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painterResource(R.drawable.ic_logo),
+                            contentDescription = null,
+                            modifier = Modifier.size(52.dp, 32.dp),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.app_name))
+                    }
+                },
                 actions = {
                     IconButton(onClick = onOpenSetup) {
                         Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.setup_and_warnings))
@@ -94,6 +112,14 @@ fun CredentialListScreen(
     }
 }
 
+/** The display string of a stored tag (design §8.1). Display strings live only in strings.xml. */
+@StringRes
+private fun AttestationTag.label(): Int = when (this) {
+    AttestationTag.ANDROID_KEY -> R.string.attestation_tag_android_key
+    AttestationTag.NONE -> R.string.attestation_tag_none
+    AttestationTag.ANDROID_KEY_VIA_CLIENT -> R.string.attestation_tag_android_key_via_client
+}
+
 @Composable
 private fun CredentialCard(item: CredentialItem, onDelete: () -> Unit) {
     val e = item.entity
@@ -128,6 +154,11 @@ private fun CredentialCard(item: CredentialItem, onDelete: () -> Unit) {
                 )
                 Text(
                     stringResource(R.string.sign_count, e.signCount.toString()),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                // Outside the hasKey branch on purpose, so a broken row shows its tag too (R2.6).
+                Text(
+                    stringResource(R.string.attestation_label, stringResource(e.attestation.label())),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

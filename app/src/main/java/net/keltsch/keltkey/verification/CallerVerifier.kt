@@ -73,7 +73,10 @@ class CallerVerifier(
         } else {
             ClientDataJson.hash(clientDataJson)
         }
-        return VerifiedClient(rpId, origin, info.packageName, clientDataJson, clientDataHash, isPrivileged = true)
+        return VerifiedClient(
+            rpId, origin, info.packageName, clientDataJson, clientDataHash, isPrivileged = true,
+            callerIsWebAuthnClient = requestClientDataHash != null,
+        )
     }
 
     private suspend fun verifyNative(
@@ -100,6 +103,8 @@ class CallerVerifier(
         val clientDataJson = ClientDataJson.build(type, challenge, origin, androidPackageName = info.packageName)
         return VerifiedClient(
             rpId, origin, info.packageName, clientDataJson, ClientDataJson.hash(clientDataJson), isPrivileged = false,
+            // This path signs KeltKey's own client data, even when a hash was supplied (WARN above).
+            callerIsWebAuthnClient = false,
         )
     }
 

@@ -13,6 +13,9 @@ enum class AttestationPreference {
     val requestsAttestation: Boolean get() = this != NONE
 }
 
+/** Whether `attestation` is a member of the request JSON; an explicit JSON null counts as PRESENT. */
+enum class AttestationPresence { PRESENT, ABSENT }
+
 /**
  * Parsed `PublicKeyCredentialCreationOptions` (design §7). [rpId] is the raw, validated value or
  * null; it is resolved and verified only by `CallerVerifier`.
@@ -26,10 +29,21 @@ class CreationOptions(
     val userName: String,
     val userDisplayName: String,
     val excludeCredentialIds: Set<String>,
-    /** The RP's attestation conveyance preference; [AttestationPreference.requestsAttestation] decides whether android-key is attempted. */
+    /**
+     * The RP's attestation conveyance preference; [AttestationPreference.requestsAttestation] decides
+     * whether android-key is attempted. An absent member and `"none"` both parse to
+     * [AttestationPreference.NONE]; use [attestationPresence] to tell them apart.
+     */
     val requestedAttestation: AttestationPreference,
     /** true when `extensions.credProps` is JSON `true`. */
     val credPropsRequested: Boolean,
+    /** Whether the `attestation` member was there at all; the unreadable-preference signal. */
+    val attestationPresence: AttestationPresence,
+    /**
+     * Diagnostics only, never used in a decision: the JSON-quoted cleaned string, or the cleaned
+     * JSON text of a non-string; null when absent. PRESENT implies this is non-null.
+     */
+    val attestationLiteral: String?,
 ) {
     companion object {
         fun parse(json: String): CreationOptions {
@@ -68,10 +82,19 @@ class CreationOptions(
                 "enterprise" -> AttestationPreference.ENTERPRISE
                 else -> AttestationPreference.NONE
             }
+            // Absence is legal and is the unreadable-preference signal, so this never fails the parse.
+            val presence =
+                if (root.has("attestation")) AttestationPresence.PRESENT else AttestationPresence.ABSENT
+            val literal = when (val raw = root.opt("attestation")) {
+                null -> null // the member is absent
+                is String -> JSONObject.quote(JsonInput.clean(raw))
+                else -> JsonInput.clean(raw.toString()) // 42, {}, or JSONObject.NULL → "null"
+            }
             // Lenient: an extension KeltKey does not otherwise process must never fail a registration.
             val credPropsRequested = (root.opt("extensions") as? JSONObject)?.opt("credProps") == true
             return CreationOptions(
                 challenge, rpId, rpName, userId, userName, displayName, exclude, attestation, credPropsRequested,
+                presence, literal,
             )
         }
 

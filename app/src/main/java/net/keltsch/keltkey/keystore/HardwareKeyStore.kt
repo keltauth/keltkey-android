@@ -64,8 +64,9 @@ class HardwareKeyStore(private val context: Context) {
     /**
      * Generates the key for one credential.
      *
-     * [attestationChallenge] is the clientDataHash when the RP asked for attestation, otherwise null;
-     * see design §5.3 for the attempt order.
+     * [attestationChallenge] is the clientDataHash when the attestation decision attempts
+     * android-key (`AttestationDecision.attempts`), otherwise null; see design §5.3 of the goal 2
+     * spec for the attempt order.
      */
     fun generateCredentialKey(alias: String, attestationChallenge: ByteArray?): GeneratedKey {
         val wantStrongBox = context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE) &&

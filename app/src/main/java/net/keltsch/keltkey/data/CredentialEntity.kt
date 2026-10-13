@@ -31,4 +31,6 @@ class CredentialEntity(
     @ColumnInfo(name = "sign_count") val signCount: Long,
     @ColumnInfo(name = "security_level") val securityLevel: SecurityLevel,
     @ColumnInfo(name = "aaguid") val aaguid: String,
+    /** Attestation tag computed at registration (design §8.1). */
+    @ColumnInfo(name = "attestation") val attestation: AttestationTag,
 )

@@ -2,6 +2,7 @@ package net.keltsch.keltkey.provider
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.biometric.BiometricPrompt
@@ -24,6 +25,7 @@ import net.keltsch.keltkey.R
 import net.keltsch.keltkey.appContainer
 import net.keltsch.keltkey.authenticator.AuthenticatorException
 import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
+import net.keltsch.keltkey.authenticator.RegistrationDiagnostics
 import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.ui.theme.KeltKeyTheme
 import net.keltsch.keltkey.webauthn.ClientDataJson
@@ -64,6 +66,18 @@ class CreatePasskeyActivity : FragmentActivity() {
             val container = appContainer
 
             val options = withContext(Dispatchers.Default) { CreationOptions.parse(calling.requestJson) }
+            // Logged before verification, so a relay that fails it is still visible. The origin feeds
+            // only this line: CallerVerifier stays the only gate (design §7.2).
+            val origin = RegistrationDiagnostics.probe {
+                request.callingAppInfo.getOrigin(container.allowlist.json)
+            }
+            Log.i(
+                TAG,
+                RegistrationDiagnostics.line(
+                    options.rpId, request.callingAppInfo.packageName, origin,
+                    calling.clientDataHash != null, options.attestationPresence, options.attestationLiteral,
+                ),
+            )
             val client = container.callerVerifier.verify(
                 request.callingAppInfo, options.rpId, ClientDataJson.TYPE_CREATE, options.challenge,
                 calling.clientDataHash,
@@ -116,5 +130,9 @@ class CreatePasskeyActivity : FragmentActivity() {
         PendingIntentHandler.setCreateCredentialException(result, exception)
         setResult(RESULT_OK, result)
         finish()
+    }
+
+    private companion object {
+        const val TAG = "KeltKey"
     }
 }

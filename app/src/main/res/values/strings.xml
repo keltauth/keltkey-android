@@ -41,6 +41,9 @@
     <string name="onboarding_not_preferred">Don\'t make %1$s your Preferred service: it cannot fill passwords.</string>
     <string name="onboarding_create_heading">Creating a passkey</string>
     <string name="onboarding_create">Android suggests your Preferred service first. Tap \"Save another way\" → %1$s.</string>
+    <string name="attestation_heading">Attestation</string>
+    <string name="attestation_toggle">Send attestation when a site asks for it</string>
+    <string name="attestation_explanation">When on, %1$s answers a site that asks for attestation with a certificate chain from the phone\'s secure hardware. It proves that the passkey cannot leave this phone, but sites that receive it can also tell that several passkeys come from the same phone. When a browser\'s request does not say whether the site wants attestation, %1$s still includes the attestation in its answer. This happens when you register from a computer by scanning a QR code, and the attestation does reach the browser on the computer. %1$s cannot tell whether the site then receives it. When off, %1$s never sends attestation, and a site that requires it may refuse the passkey.</string>
     <string name="warning_heading">Warning: there is no backup</string>
     <string name="warning_destroy">Uninstalling %1$s, \"Clear storage\", a factory reset, or removing the screen lock permanently destroys all %1$s passkeys.</string>
     <string name="warning_no_backup">There is no backup. Register a second authenticator (another security key or passkey) for every account, so you can still sign in if this phone is lost.</string>
@@ -54,6 +57,10 @@
     <string name="created_on">Created %1$s</string>
     <string name="last_used_on">Last used %1$s</string>
     <string name="sign_count">Sign counter: %1$s</string>
+    <string name="attestation_label">Attestation tag: %1$s</string>
+    <string name="attestation_tag_android_key">android-key</string>
+    <string name="attestation_tag_none">none</string>
+    <string name="attestation_tag_android_key_via_client">android-key (handed to the browser)</string>
     <string name="never">never</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>

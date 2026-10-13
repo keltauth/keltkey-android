@@ -2,6 +2,7 @@ package net.keltsch.keltkey.webauthn.json
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -71,5 +72,63 @@ class CreationOptionsTest {
         for (preference in AttestationPreference.entries) {
             assertEquals(preference.name, preference != AttestationPreference.NONE, preference.requestsAttestation)
         }
+    }
+
+    /** The whole parse result for a raw `attestation` member, or for a request without the member. */
+    private fun parseWithAttestation(attestation: String?): CreationOptions =
+        CreationOptions.parse(if (attestation == null) "$base}" else """$base,"attestation":$attestation}""")
+
+    @Test
+    fun missingAttestationMemberIsAbsentWithNoLiteral() {
+        val options = parseWithAttestation(null)
+        assertEquals(AttestationPresence.ABSENT, options.attestationPresence)
+        assertNull(options.attestationLiteral)
+        assertEquals(AttestationPreference.NONE, options.requestedAttestation)
+    }
+
+    @Test
+    fun presentAttestationMemberKeepsItsLiteral() {
+        // raw JSON member → expected literal. A string keeps its JSON quotes; anything else does not.
+        val cases = listOf(
+            "\"none\"" to "\"none\"",
+            "\"direct\"" to "\"direct\"",
+            "\"bogus\"" to "\"bogus\"",
+            "42" to "42",
+            "\"42\"" to "\"42\"",
+            "{}" to "{}",
+            "null" to "null",
+        )
+        for ((raw, expected) in cases) {
+            val options = parseWithAttestation(raw)
+            assertEquals("attestation=$raw", AttestationPresence.PRESENT, options.attestationPresence)
+            assertEquals("attestation=$raw", expected, options.attestationLiteral)
+        }
+    }
+
+    @Test
+    fun presenceDoesNotChangeTheParsedPreference() {
+        val cases = mapOf(
+            null to AttestationPreference.NONE,
+            "\"none\"" to AttestationPreference.NONE,
+            "\"bogus\"" to AttestationPreference.NONE,
+            "42" to AttestationPreference.NONE,
+            "{}" to AttestationPreference.NONE,
+            "null" to AttestationPreference.NONE,
+            "\"indirect\"" to AttestationPreference.INDIRECT,
+            "\"direct\"" to AttestationPreference.DIRECT,
+            "\"enterprise\"" to AttestationPreference.ENTERPRISE,
+        )
+        for ((raw, expected) in cases) {
+            assertEquals("attestation=$raw", expected, parseWithAttestation(raw).requestedAttestation)
+        }
+    }
+
+    @Test
+    fun attestationLiteralIsCleanedAndEscaped() {
+        // Control characters are stripped, so a literal can never inject a line break into a log.
+        assertEquals("\"ab\"", parseWithAttestation("\"a\\u0001b\"").attestationLiteral)
+        // An embedded quote is escaped. Avoid "/" here: Android's JSONObject.quote escapes it, the JVM one does not.
+        val literal = parseWithAttestation("\"a\\\"b\"").attestationLiteral
+        assertTrue(literal, literal!!.contains("\\\""))
     }
 }
