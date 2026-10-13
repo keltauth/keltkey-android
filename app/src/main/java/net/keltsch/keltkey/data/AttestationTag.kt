@@ -22,3 +22,10 @@ enum class AttestationTag {
      */
     ANDROID_KEY_VIA_CLIENT,
 }
+
+/** Whether a passkey was registered with an attestation statement — the `🪪` marker rule (R2.3). */
+val AttestationTag.isAttested: Boolean
+    get() = when (this) {
+        AttestationTag.ANDROID_KEY, AttestationTag.ANDROID_KEY_VIA_CLIENT -> true
+        AttestationTag.NONE -> false
+    }

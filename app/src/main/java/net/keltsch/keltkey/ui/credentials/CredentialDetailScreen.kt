@@ -1,0 +1,289 @@
+package net.keltsch.keltkey.ui.credentials
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import net.keltsch.keltkey.R
+import net.keltsch.keltkey.data.AttestationTag
+import net.keltsch.keltkey.data.CredentialEntity
+import net.keltsch.keltkey.data.displayUser
+import net.keltsch.keltkey.data.isAttested
+import net.keltsch.keltkey.data.normalizedName
+import java.text.DateFormat
+import java.util.Date
+
+/**
+ * One passkey on its own screen (design §11): the shared two-line header without a chevron, the
+ * status pills and the label/value table, all indented to the header text so the icon keeps its
+ * own column at the top left (R4.7). Deleting is this screen's top-bar action and nothing else.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+// ExperimentalMaterial3Api: TopAppBar, BasicAlertDialog. ExperimentalLayoutApi: FlowRow in Pills (§2, §11.2).
+@Composable
+fun CredentialDetailScreen(
+    item: CredentialItem,
+    onBack: () -> Unit,
+    onDelete: (CredentialEntity) -> Unit,
+) {
+    var explain by remember { mutableStateOf<PillExplanation?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                // The normalized name, repeating the header line below on purpose (M17). No style
+                // override, so the title is NOT struck through for a broken passkey —
+                // `brokenCue()` stays private to CredentialHeader.kt, which keeps the
+                // strike-through cue in exactly one location (M9, D21) and cannot leak up here.
+                // The M3 title slot sets neither maxLines nor overflow, so a long name needs both.
+                title = {
+                    Text(
+                        item.entity.normalizedName(),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { confirmDelete = true }) {
+                        // `error` is the destructive role in both of Theme.kt's dynamic schemes,
+                        // so one expression is tone-correct in light and dark (M17). A literal red
+                        // would be wrong: colors.xml is generator-owned (D10).
+                        Icon(
+                            Icons.Filled.Delete,
+                            stringResource(R.string.delete),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+        ) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    CredentialHeader(item, showChevron = false)
+                    Spacer(Modifier.height(12.dp))
+                    Column(
+                        Modifier.padding(start = headerIconSize() + HEADER_GAP),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Pills(item, onExplain = { explain = it })
+                        PropertyTable(item)
+                    }
+                }
+            }
+        }
+    }
+
+    // The delete confirmation, moved verbatim from CredentialListScreen (D13) — same strings,
+    // same rpId + user text, same button order. Only the host screen changes.
+    // It is shown for EVERY passkey, broken ones included: no !hasKey shortcut here (M15).
+    if (confirmDelete) {
+        val entity = item.entity
+        val user = entity.displayUser(stringResource(R.string.unnamed_account))
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_title)) },
+            text = { Text(stringResource(R.string.delete_confirm, entity.rpId, user)) },
+            confirmButton = {
+                TextButton(onClick = { onDelete(entity); confirmDelete = false; onBack() }) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+
+    explain?.let { state ->
+        val title = stringResource(state.title)
+        val body = stringResource(state.body)
+        val a11y = stringResource(R.string.explain_a11y, title, body)
+        BasicAlertDialog(onDismissRequest = { explain = null }) {
+            Surface(
+                shape = AlertDialogDefaults.shape,
+                color = AlertDialogDefaults.containerColor,
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+                modifier = Modifier
+                    .clickable(
+                        onClick = { explain = null },
+                        onClickLabel = stringResource(R.string.explain_dismiss),
+                    )
+                    .semantics(mergeDescendants = true) { contentDescription = a11y },
+            ) {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleLarge)
+                    Text(body, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Status pills, never action chips (M13): every `onClick` is `onExplain(…)`. There is no
+ * destructive lambda in scope to call, which makes that invariant structural rather than a
+ * convention (§14.3). Chips 1 and 2 are an if/else on `hasKey` — never both (M11).
+ *
+ * Touch target (R2.10): §11.2's **first** branch applies. `Modifier.minimumInteractiveComponentSize()`
+ * resolves in the material3 behind Compose BOM 2026.09.00 and is not deprecated there (verified at
+ * build time: it compiles with no deprecation warning), so every pill reserves a 48 dp target
+ * without growing beyond the chip's 32 dp visual height. Device check 32 judges the result.
+ */
+@OptIn(ExperimentalLayoutApi::class)                                           // FlowRow
+@Composable
+private fun Pills(item: CredentialItem, onExplain: (PillExplanation) -> Unit) {
+    val e = item.entity
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (item.hasKey) {
+            val levelLabel = stringResource(e.securityLevel.label)
+            val levelDesc = stringResource(R.string.pill_a11y, levelLabel)
+            AssistChip(
+                onClick = { onExplain(PillExplanation.of(e.securityLevel)) },
+                label = { Text(levelLabel) },
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .semantics(mergeDescendants = true) { contentDescription = levelDesc },
+            )
+        } else {
+            // A status pill: it explains the state and neither deletes nor opens the delete
+            // confirmation, which lives in the top app bar (M13, D13). Error colours unchanged.
+            val brokenLabel = stringResource(R.string.broken_pill)
+            val brokenDesc = stringResource(R.string.pill_a11y, brokenLabel)
+            AssistChip(
+                onClick = { onExplain(PillExplanation.BROKEN) },
+                label = { Text(brokenLabel) },
+                colors = AssistChipDefaults.assistChipColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    labelColor = MaterialTheme.colorScheme.onErrorContainer,
+                ),
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .semantics(mergeDescendants = true) { contentDescription = brokenDesc },
+            )
+        }
+        // One lookup decides both whether chip 3 appears (null iff not attested) and which of the
+        // two attested sentences it opens. The label is `attestation_pill` either way: a single
+        // "Attested" pill, two explanations (M16).
+        PillExplanation.ofAttested(e.attestation)?.let { attested ->
+            val attestedLabel = stringResource(R.string.attestation_pill)
+            val attestedDesc = stringResource(R.string.pill_a11y, attestedLabel)
+            AssistChip(
+                onClick = { onExplain(attested) },
+                label = { Text(attestedLabel) },
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .semantics(mergeDescendants = true) { contentDescription = attestedDesc },
+            )
+        }
+    }
+}
+
+/**
+ * The five properties as a true two-column layout (D12): one measured label width for every row,
+ * so all values start at the same x and a long one — typically `URL:` — wraps in its own column.
+ */
+@Composable
+private fun PropertyTable(item: CredentialItem) {
+    val e = item.entity
+    val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
+    val rows = listOf(
+        stringResource(R.string.label_created) to dateFormat.format(Date(e.createdAt)),
+        stringResource(R.string.label_last_used) to
+            (e.lastUsedAt?.let { dateFormat.format(Date(it)) } ?: stringResource(R.string.never)),
+        stringResource(R.string.label_sign_counter) to e.signCount.toString(),
+        stringResource(R.string.label_attestation_tag) to tagValue(e.attestation),
+        // The real rpId, verbatim — never the normalized name (R4.8).
+        stringResource(R.string.label_url) to e.rpId,
+    )
+    val style = MaterialTheme.typography.bodySmall
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints {
+        val widest = remember(rows, style, density) {
+            with(density) { rows.maxOf { measurer.measure(it.first, style).size.width }.toDp() }
+        }
+        val labelWidth = minOf(widest, maxWidth / 2)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            rows.forEach { (label, value) ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        label,
+                        Modifier.width(labelWidth),
+                        style = style,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(value, Modifier.weight(1f), style = style)
+                }
+            }
+        }
+    }
+}
+
+/** The `Attestation tag:` value: `🪪 ` prefixed only where the tag is attested (R4.2). */
+@Composable
+private fun tagValue(tag: AttestationTag): String {
+    val label = stringResource(tag.label())
+    return if (tag.isAttested) stringResource(R.string.attestation_tag_marked, label) else label
+}
+
+/** The display string of a stored tag (design §8.1). Display strings live only in strings.xml. */
+@StringRes
+private fun AttestationTag.label(): Int = when (this) {
+    AttestationTag.ANDROID_KEY -> R.string.attestation_tag_android_key
+    AttestationTag.NONE -> R.string.attestation_tag_none
+    AttestationTag.ANDROID_KEY_VIA_CLIENT -> R.string.attestation_tag_android_key_via_client
+}

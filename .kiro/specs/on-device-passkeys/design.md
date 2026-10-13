@@ -428,6 +428,10 @@ Other functions:
 - `delete(alias)` calls `keyStore.deleteEntry` and logs WARN on failure.
 - `containsAlias(alias)`.
 
+CORRECTED (goal 3b device test, 2026-10-13). The bullet above parenthesises `KeyPermanentlyInvalidatedException` as "the screen lock was removed", which presupposes that an invalidated key's **alias survives** — the entry has to be loadable for `initSign` to be the thing that fails. **Device evidence disproves that for this event.** Removing the screen lock **removes the Keystore entry**: `containsAlias` returns false, so `CredentialItem.hasKey` is false and the credential presents as a **broken row** — struck-through name, red *Broken* pill — and the query-phase filter stops offering it in the system sheet. Observed in both procedures of the [3b device test](../passkey-list-polish/device-test.md), where the rows were struck through the moment the lock was removed and stayed so after a new lock was set.
+
+So for lock-screen removal the reachable branch is `CredentialNotFound`, not `KeyInvalidated`. The mapping itself is unchanged and still correct — `KeyPermanentlyInvalidatedException` is mapped where it is thrown; only the example event named in the parenthesis is wrong. Whether any *other* event (a device-administrator or work-profile forced lock-screen reset) leaves the alias in place and so reaches `KeyInvalidated` is untested.
+
 UNVERIFIED: whether emulator KeyMint reports TEE or SOFTWARE. If it reports SOFTWARE, creation fails on the emulator by design, and the README says to use a real device.
 
 ## 11. android-key extension point (not implemented in Goal 1; R5)

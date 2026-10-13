@@ -18,8 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.keltsch.keltkey.appContainer
 import net.keltsch.keltkey.provider.KeltKeyCredentialProviderService
-import net.keltsch.keltkey.ui.credentials.CredentialListScreen
 import net.keltsch.keltkey.ui.credentials.CredentialListViewModel
+import net.keltsch.keltkey.ui.credentials.CredentialsRoute
 import net.keltsch.keltkey.ui.onboarding.OnboardingScreen
 import net.keltsch.keltkey.ui.onboarding.ProviderState
 import net.keltsch.keltkey.ui.theme.KeltKeyTheme
@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
                 } else {
                     val vm = viewModel { CredentialListViewModel(container.repository, container.keyStore) }
                     val items by vm.items.collectAsStateWithLifecycle()
-                    CredentialListScreen(items, onDelete = vm::delete, onOpenSetup = { showOnboarding = true })
+                    CredentialsRoute(items, onDelete = vm::delete, onOpenSetup = { showOnboarding = true })
                 }
             }
         }
