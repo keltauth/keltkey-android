@@ -94,4 +94,7 @@
     <string name="name_default">Default</string>
     <string name="name_error_too_long">Too long: %1$d characters, at most %2$d.</string>
     <string name="name_error_forbidden">Contains a control or invisible formatting character.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Refresh site icon</string>
+    <string name="refresh_icon_busy">Refreshing site icon</string>
 </resources>

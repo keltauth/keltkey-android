@@ -1,7 +1,9 @@
 package net.keltsch.keltkey.ui.credentials
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +16,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -24,13 +29,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -122,10 +130,13 @@ fun headerIconSize(): Dp {
 private data class NameCue(val nameStyle: TextStyle, val markers: List<String>)
 
 /**
- * THE single place where the broken state's presentation is expressed (M9, D21).
+ * The single place for the broken state's presentation on the **name line** (M9, D21).
+ * Its sibling for the chip is [BrokenChipOverlay], in this same file: broken presentation
+ * lives in these two functions (favicon-manual-refresh M9, M10, T12).
  *
  * To flip to the `❌` variant (M9 says the maintainer may): delete the `textDecoration`
- * line and uncomment the `broken` marker line. Nothing else in the codebase changes.
+ * line and uncomment the `broken` marker line. That is still a one-line change here, but no
+ * longer the only broken-state edit in the codebase: the chip's cue is [BrokenChipOverlay]'s.
  */
 @Composable
 private fun brokenCue(base: TextStyle, broken: Boolean, attested: Boolean): NameCue = NameCue(
@@ -135,6 +146,40 @@ private fun brokenCue(base: TextStyle, broken: Boolean, attested: Boolean): Name
         // `❌` variant: if (broken) add(stringResource(R.string.broken_marker))
     },
 )
+
+/** The prohibition sign's stroke, as a fraction of the chip: ≈4.4 dp at a 44 dp chip. */
+private const val BROKEN_STROKE = 0.10f
+
+/** cos 45° = sin 45°: the diagonal bar's half-length along each axis. */
+private const val DIAGONAL = 0.7071f
+
+/**
+ * The broken passkey's prohibition sign (M8, M10): a ring and a diagonal bar over the chip, in the
+ * scheme's error colour, so it is louder than the name's strike-through — which the maintainer
+ * called "not very loud" — and tone-correct in both themes (R4.6).
+ *
+ * Driven by `!item.hasKey`, so it appears in the list row **and** in the detail header. Decorative
+ * and non-interactive: it only draws, so the list row's own click still opens the detail screen
+ * (R4.5), and "broken" is announced once, by `nameA11y` (§7.6).
+ */
+@Composable
+private fun BrokenChipOverlay(chip: Dp, modifier: Modifier = Modifier) {
+    val ink = MaterialTheme.colorScheme.error
+    Canvas(modifier.size(chip)) {
+        val stroke = size.minDimension * BROKEN_STROKE
+        val centre = Offset(size.width / 2, size.height / 2)
+        val radius = size.minDimension / 2 - stroke / 2
+        drawCircle(ink, radius = radius, center = centre, style = Stroke(stroke))
+        val d = radius * DIAGONAL
+        drawLine(
+            ink,
+            // top-left to bottom-right (Canvas coordinates; the sign is layout-direction independent)
+            Offset(centre.x - d, centre.y - d),
+            Offset(centre.x + d, centre.y + d),
+            strokeWidth = stroke,
+        )
+    }
+}
 
 /** Words for the two visual cues; null when the plain name already says everything. */
 @Composable
@@ -153,20 +198,117 @@ sealed interface HeaderTrailing {
 }
 
 /**
+ * What the header's icon slot is, per host (favicon-manual-refresh T7; the HeaderTrailing precedent,
+ * favicon-display-name T6): list rows show the plain chip, the detail header of a healthy passkey
+ * makes it the manual-refresh control. A broken passkey's detail header passes [None] — it has no
+ * refresh affordance at all (M8). The broken *overlay* is not expressed here: it is data-driven and
+ * appears in both hosts (M10, §7.4).
+ */
+sealed interface IconAction {
+    data object None : IconAction
+
+    class Refresh(val refreshing: Boolean, val onClick: () -> Unit) : IconAction
+}
+
+/** The Material minimum touch target. The chip is just under it at the default font scale (§13). */
+private val MIN_TOUCH = 48.dp
+
+/**
+ * The header's icon column. A list row keeps the chip's own size; the detail header of a healthy
+ * passkey widens it to the touch minimum, because there the chip is a button (R1.4). It never
+ * shrinks the chip: at large font scales `headerIconSize()` is already the larger value.
+ *
+ * The detail card's content indent uses this same function (R5.3), so the pills and the property
+ * table stay aligned with the header's text. That is why the number is explicit here rather than
+ * left to `minimumInteractiveComponentSize()`, which would express it only through
+ * `LocalMinimumInteractiveComponentSize` and would centre the chip inside the enforced size (T8).
+ */
+@Composable
+fun headerIconColumnWidth(action: IconAction): Dp =
+    if (action is IconAction.Refresh) maxOf(headerIconSize(), MIN_TOUCH) else headerIconSize()
+
+/** The refresh badge's diameter: proportional to the chip, never below the ~16 dp the maintainer named. */
+private const val BADGE_SCALE = 0.36f
+private val BADGE_MIN = 16.dp
+private const val GLYPH_SCALE = 0.8f
+
+/**
+ * The avatar-edit idiom (M3): a small refresh glyph at the chip's bottom-end corner, on a disc in the
+ * card's own container colour, so it reads over a light favicon, a dark one and the KeltKey chip
+ * alike. Decorative — the chip's own node carries the description (§7.6).
+ */
+@Composable
+private fun RefreshBadge(chip: Dp, modifier: Modifier = Modifier) {
+    val badge = maxOf(BADGE_MIN, chip * BADGE_SCALE)
+    Box(
+        modifier
+            .size(badge)
+            .clip(CircleShape)
+            .background(CardDefaults.cardColors().containerColor),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Filled.Refresh, contentDescription = null, Modifier.size(badge * GLYPH_SCALE))
+    }
+}
+
+@Composable
+private fun HeaderIcon(item: CredentialItem, action: IconAction) {
+    val size = headerIconSize()
+    val broken = !item.hasKey                                   // the same signal the name line uses
+    val refresh = action as? IconAction.Refresh                 // bound once; null for a list row
+    val busy = refresh?.refreshing == true
+    val desc = refresh?.let {
+        stringResource(if (it.refreshing) R.string.refresh_icon_busy else R.string.refresh_icon)
+    }
+    Box(
+        Modifier
+            .size(headerIconColumnWidth(action))
+            .then(
+                if (refresh == null || desc == null) Modifier
+                else Modifier
+                    // Disabled while in flight: the spinner is the "ignore further taps" state (M4).
+                    .clickable(enabled = !refresh.refreshing, role = Role.Button, onClick = refresh.onClick)
+                    .semantics(mergeDescendants = true) { contentDescription = desc },
+            ),
+        // TopStart, not Center: the 48 dp column is wider and taller than the 44 dp chip, and
+        // centring it would draw the chip ~2 dp down and ~2 dp in from where it sits today. The
+        // extra pointer area therefore extends past the chip's end and bottom edges only (§7.2).
+        contentAlignment = Alignment.TopStart,
+    ) {
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            if (busy) {
+                // Replaces the chip's content for the duration of the fetch (M4).
+                CircularProgressIndicator(Modifier.size(size))
+            } else {
+                CredentialIconChip(item.icon, size)             // unchanged: full size, unclipped (G1d-D19)
+                // Data-driven, both hosts (M10, §7.4).
+                if (broken) BrokenChipOverlay(size)
+                else if (refresh != null) RefreshBadge(size, Modifier.align(Alignment.BottomEnd))
+            }
+        }
+    }
+}
+
+/**
  * The two-line passkey block: site icon · stored display name (struck through when broken) + marker /
  * username · trailing control. The only copy — the list row and the detail header both use it (M4).
  */
 @Composable
-fun CredentialHeader(item: CredentialItem, trailing: HeaderTrailing, modifier: Modifier = Modifier) {
+fun CredentialHeader(
+    item: CredentialItem,
+    trailing: HeaderTrailing,
+    iconAction: IconAction,
+    modifier: Modifier = Modifier,
+) {
     val entity = item.entity
     val name = entity.displayName                           // stored (favicon-display-name D4)
     val attested = entity.attestation.isAttested            // §7
     val broken = !item.hasKey                               // the same signal the list already computes
-    val cue = brokenCue(MaterialTheme.typography.titleMedium, broken, attested)   // §8.5 — the one place
+    val cue = brokenCue(MaterialTheme.typography.titleMedium, broken, attested)   // §8.5 — the one place for the name line (the chip's cue is BrokenChipOverlay, T12)
     val nameForA11y = nameA11y(name, attested, broken)      // §8.5 — words, never a style
 
     Row(modifier, verticalAlignment = Alignment.Top) {
-        CredentialIconChip(item.icon, headerIconSize())
+        HeaderIcon(item, iconAction)
         Spacer(Modifier.width(HEADER_GAP))
         Column(Modifier.weight(1f)) {
             Row(

@@ -7,15 +7,22 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.CredentialRepository
 import net.keltsch.keltkey.data.DisplayNameRules
+import net.keltsch.keltkey.favicon.FaviconService
+import net.keltsch.keltkey.favicon.minSpinRemaining
+import net.keltsch.keltkey.favicon.monotonicMillis
 import net.keltsch.keltkey.keystore.HardwareKeyStore
 
 /**
@@ -27,7 +34,14 @@ class CredentialItem(val entity: CredentialEntity, val hasKey: Boolean, val icon
 class CredentialListViewModel(
     private val repository: CredentialRepository,
     private val keyStore: HardwareKeyStore,
+    private val favicons: FaviconService,
+    private val clock: () -> Long = monotonicMillis,
 ) : ViewModel() {
+
+    private val _refreshing = MutableStateFlow(emptySet<String>())
+
+    /** Credential ids whose manual icon refresh is in flight: the detail header's spinner (T5). */
+    val refreshing: StateFlow<Set<String>> = _refreshing.asStateFlow()
 
     /** null while loading. */
     val items: StateFlow<List<CredentialItem>?> = repository.observeAll()
@@ -61,6 +75,26 @@ class CredentialListViewModel(
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "rename of ${entity.credentialId.take(8)} failed", e)
+            }
+        }
+    }
+
+    /**
+     * One manual refresh (M1, M2), called on the main thread by the detail header's chip. A tap while
+     * the same credential is in flight is ignored — the spinner is that state (M4). Different
+     * credentials refresh independently; the fetcher is stateless and thread-safe (G1d-T19).
+     */
+    fun refreshIcon(entity: CredentialEntity) {
+        val id = entity.credentialId
+        if (id in _refreshing.value) return                    // main thread; see below
+        _refreshing.update { it + id }
+        viewModelScope.launch(Dispatchers.IO) {
+            val started = clock()
+            try {
+                favicons.refresh(id, entity.rpId)              // never throws; logs the outcome
+            } finally {
+                delay(minSpinRemaining(clock() - started))     // the spinner must have been seen (M6)
+                _refreshing.update { it - id }                 // atomic: see below
             }
         }
     }

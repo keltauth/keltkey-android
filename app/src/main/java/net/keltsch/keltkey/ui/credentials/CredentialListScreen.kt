@@ -141,7 +141,8 @@ private fun CredentialSearchField(query: String, onQueryChange: (String) -> Unit
 /**
  * Two lines and nothing else (R2.1): the shared header with its chevron. `clickable` before
  * `padding`, so the whole padded row is the touch target and the chevron is only the affordance
- * (D7, M12). A broken passkey is recognisable here alone — its name is struck through (§8.5).
+ * (D7, M12). A broken passkey is recognisable from the row alone: the prohibition sign over its
+ * chip (favicon-manual-refresh M10) and its struck-through name (§8.5).
  */
 @Composable
 private fun CredentialRow(item: CredentialItem, onOpen: () -> Unit) {
@@ -149,6 +150,7 @@ private fun CredentialRow(item: CredentialItem, onOpen: () -> Unit) {
         CredentialHeader(
             item,
             HeaderTrailing.Chevron,
+            IconAction.None,
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onOpen)

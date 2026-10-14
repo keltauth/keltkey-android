@@ -70,10 +70,15 @@ fun CredentialDetailScreen(
     onBack: () -> Unit,
     onDelete: (CredentialEntity) -> Unit,
     onRename: (String) -> Unit,
+    refreshing: Boolean,
+    onRefreshIcon: () -> Unit,
 ) {
     var explain by remember { mutableStateOf<PillExplanation?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    // Broken passkeys are excluded from refresh (M8): no badge, no click. The prohibition sign is
+    // not decided here — it follows !item.hasKey inside the header, in the list too (M10).
+    val iconAction = if (item.hasKey) IconAction.Refresh(refreshing, onRefreshIcon) else IconAction.None
 
     Scaffold(
         topBar = {
@@ -115,10 +120,10 @@ fun CredentialDetailScreen(
         ) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    CredentialHeader(item, HeaderTrailing.Edit { editing = true })
+                    CredentialHeader(item, HeaderTrailing.Edit { editing = true }, iconAction)
                     Spacer(Modifier.height(12.dp))
                     Column(
-                        Modifier.padding(start = headerIconSize() + HEADER_GAP),
+                        Modifier.padding(start = headerIconColumnWidth(iconAction) + HEADER_GAP),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Pills(item, onExplain = { explain = it })

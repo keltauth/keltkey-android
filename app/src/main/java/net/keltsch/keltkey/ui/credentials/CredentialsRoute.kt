@@ -25,6 +25,8 @@ fun CredentialsRoute(
     items: List<CredentialItem>?,
     onDelete: (CredentialEntity) -> Unit,
     onRename: (CredentialEntity, String) -> Unit,
+    onRefreshIcon: (CredentialEntity) -> Unit,
+    refreshing: Set<String>,
     onOpenSetup: () -> Unit,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -54,6 +56,8 @@ fun CredentialsRoute(
             onBack = { selectedId = null },
             onDelete = onDelete,
             onRename = { onRename(selected.entity, it) },
+            refreshing = selected.entity.credentialId in refreshing,
+            onRefreshIcon = { onRefreshIcon(selected.entity) },
         )
     } else {
         CredentialListScreen(

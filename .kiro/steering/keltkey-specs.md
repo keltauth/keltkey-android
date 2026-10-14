@@ -23,19 +23,46 @@ Review files committed under some earlier specs were a misunderstanding and have
 removed. Do not reintroduce them, and do not copy a review into a spec folder to "match
 convention" — the convention is the four files above.
 
+## Specs are bound to their feature
+
+Only steering describes the product's entire state. A spec describes one feature at the
+time it was written.
+
+- **Never modify an earlier spec.** A later feature overrides an earlier spec's decision
+  in its **own** spec, by stating the override in its decision log.
+- This holds even when an earlier spec breaks a rule introduced later (for example a
+  review-response section written before the rule below existed): leave it as it is.
+
+## `design.md` records the outcome, not the history
+
+- **No review-response section.** Do not add "Responses to the design review" or any
+  similar record of review rounds. That history lives in `.agents/` and in the PR.
+- **Fix a review finding by replacing the wrong text**, not by adding a paragraph that
+  explains the change, says the finding was addressed, or argues why something "is not a
+  defect". The corrected text should read as if it had always been right.
+- Keep only what an implementer needs: the decisions, the design, and the evidence for a
+  technical claim where the claim would otherwise be unverifiable.
+
 ## Maintainer decisions override the task brief
 
 A task brief is a starting point, not a contract that outlives the maintainer's own
 decisions. When the two conflict, the maintainer's decision wins.
 
-- Record decisions in a decision log at the top of `design.md`: the decision, its
-  provenance, the maintainer's verbatim words where available, and exactly which earlier
-  instruction it supersedes.
+- Record decisions in a decision log at the top of `design.md`: for each one, **the
+  outcome** and **exactly which earlier spec decision it overrules**, cited by id. Nothing
+  more: no verbatim quotes of the maintainer, no provenance notes, no account of how the
+  decision was reached.
+- The log overrules **earlier specs and the maintainer's own earlier decisions only**.
+  Suggestions made by an agent or an orchestrator during the conversation are not specs:
+  never record them as overruled, and never attribute an agent's wording to a maintainer
+  decision.
 - A design that deviates from the brief because the maintainer changed the decision is
   **not** a defect.
 - Reviewers must not re-litigate a settled decision and must not cite a superseded brief
   against it. A reviewer who disagrees with a settled decision may record one explicitly
   non-blocking observation, and nothing more.
+- Reviewers do not ask for provenance or quotes of a decision; the log deliberately
+  carries neither.
 
 This rule exists because a reviewer repeatedly raised a superseded brief requirement as a
 blocking finding, and a design step then reverted two confirmed maintainer decisions to

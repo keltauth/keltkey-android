@@ -56,12 +56,17 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 } else {
-                    val vm = viewModel { CredentialListViewModel(container.repository, container.keyStore) }
+                    val vm = viewModel {
+                        CredentialListViewModel(container.repository, container.keyStore, container.faviconService)
+                    }
                     val items by vm.items.collectAsStateWithLifecycle()
+                    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
                     CredentialsRoute(
                         items,
                         onDelete = vm::delete,
                         onRename = vm::setDisplayName,
+                        onRefreshIcon = vm::refreshIcon,
+                        refreshing = refreshing,
                         onOpenSetup = { showOnboarding = true },
                     )
                 }

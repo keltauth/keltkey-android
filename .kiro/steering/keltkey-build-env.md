@@ -1,0 +1,77 @@
+---
+inclusion: auto
+name: keltkey-build-env
+description: How to get a working Android build in a fresh Kiro sandbox. Use before running any Gradle task, or when a Gradle invocation fails with a missing SDK or an unwritable Gradle home.
+---
+
+# Build environment
+
+A fresh Kiro sandbox ships **no Android SDK**, and `$HOME` (`/root`) is **read-only**. Gradle
+therefore fails twice over until the SDK is installed and redirected: once for the missing SDK,
+once for the default `~/.gradle`. Install the SDK before running any Gradle task — do not report
+a build as unverifiable.
+
+## Install the SDK
+
+```sh
+SDK=/projects/sandbox/.android-sdk
+mkdir -p "$SDK/cmdline-tools"
+curl -sL -o /tmp/clt.zip \
+  https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
+unzip -q /tmp/clt.zip -d /tmp/cltx && mv /tmp/cltx/cmdline-tools "$SDK/cmdline-tools/latest"
+
+export ANDROID_HOME="$SDK" ANDROID_USER_HOME=/projects/sandbox/.android
+yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses
+"$SDK/cmdline-tools/latest/bin/sdkmanager" --install \
+  "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+
+echo "sdk.dir=$SDK" > /projects/sandbox/keltkey/local.properties
+```
+
+Notes:
+
+- Keep the package versions in step with `compileSdk` in `app/build.gradle.kts`.
+- **AGP 9 uses minor-versioned platforms.** `compileSdk = 37` resolves to `platforms;android-37.0`;
+  there is no plain `platforms;android-37`. Run `sdkmanager --list | grep "platforms;android-37"`
+  if unsure.
+- If the download URL 404s, the command line tools build number has moved. Find the current one
+  on <https://developer.android.com/studio> — the `commandlinetools-linux-<build>_latest.zip` link.
+- `sdkmanager` prints a notice that it is deprecated in favour of `android sdk`. It still works.
+
+## Environment for every Gradle invocation
+
+```sh
+export ANDROID_HOME=/projects/sandbox/.android-sdk
+export ANDROID_USER_HOME=/projects/sandbox/.android
+export GRADLE_USER_HOME=/projects/sandbox/.gradle
+```
+
+`GRADLE_USER_HOME` is **not optional** — the default `~/.gradle` is on the read-only filesystem.
+Each shell starts fresh, so export these in every command that runs Gradle.
+
+Nothing here is committable: the SDK and the Gradle home live outside the repo, and both
+`local.properties` and `.gradle/` are already in `.gitignore`.
+
+## Gate
+
+```sh
+./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+```
+
+Use `--no-daemon`. Verified working in this sandbox with AGP 9.4.1, Gradle 9.8.1, JDK 25,
+platform `android-37.0` and build-tools `37.0.0`: `assembleDebug` reaches `BUILD SUCCESSFUL`
+(~1m40s cold, ~30s warm) and `compileDebugKotlin` emits no Kotlin warnings.
+
+## Settling "needs a compile" questions
+
+A build means library questions are answerable here rather than deferred to CI. To check whether a
+symbol exists in a resolved dependency without writing throwaway code, inspect the resolved
+artifact:
+
+```sh
+find /projects/sandbox/.gradle -path "*material-icons-core*" -name "*.jar" \
+  -exec unzip -l {} \; | grep -i "filled/RefreshKt"
+```
+
+There is no `androidTest` / Compose UI test infrastructure in this project, so UI behaviour is
+still verified only by build + `lintDebug` + a physical device check.

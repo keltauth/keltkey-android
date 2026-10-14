@@ -29,6 +29,11 @@ Status markers: **✅** complete and device-verified · **◩** implemented, ver
      - a **pencil** in the detail header opens a dialog to rename the passkey: trimmed, at most 64 characters, no control or invisible formatting characters, and an empty name restores the computed default.
 
      Implemented; the Pixel 7 device test is **complete: all checks 37–43 pass** (see the [device-test checklist](.kiro/specs/favicon-display-name/device-test.md)). It confirmed that the platform decodes ICO favicons, so no ICO parser of KeltKey's own is needed.
+   - ◩ **1e. Manual site-icon refresh** — the user can fetch a passkey's site icon again, by hand:
+     - a single tap on the site icon on the passkey's detail page runs the same one HTTPS fetch as after registration; a small refresh badge marks the icon as tappable, a spinner replaces it for at least 450 ms while the fetch runs, and no message is shown for any outcome — a fetch that finds nothing keeps the icon the passkey already has;
+     - broken passkeys are excluded: their icon is not tappable and shows a red prohibition sign, in the list and on the detail page, in addition to the struck-through name.
+
+     This supersedes 1d's "try once" / no-retry statement **as a product rule**: an icon can now be fetched again, but only on the user's tap. The registration path is unchanged, and nothing retries automatically. Implemented in code; the Pixel 7 device checks **44–51 have not been run yet** (see the [device-test checklist](.kiro/specs/favicon-manual-refresh/device-test.md)).
 2. ✅ **Android key attestation** — support the WebAuthn `android-key` attestation format. This comes directly after 1a, before any other goal.
    Implemented: KeltKey answers `android-key` when a site asks for attestation (`indirect`, `direct` or `enterprise`) and `none` otherwise; if the phone cannot attest the key it falls back to `none`. Verified on a Pixel 7 with webauthn.io (StrongBox, also offline; see the [device test](.kiro/specs/android-key-attestation/device-test.md)). A QR-code registration from a computer still gets `none`, because CTAP2 does not pass the attestation preference on.
 3. ✅ **Security key for a computer** — use the phone as a FIDO2 authenticator for other devices via hybrid/caBLE (QR code + Bluetooth).
