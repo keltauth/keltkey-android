@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,22 +16,29 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 
@@ -38,6 +46,9 @@ import net.keltsch.keltkey.R
 @Composable
 fun CredentialListScreen(
     items: List<CredentialItem>?,
+    visible: List<CredentialItem>,
+    query: String,
+    onQueryChange: (String) -> Unit,
     listState: LazyListState,
     onOpen: (CredentialItem) -> Unit,
     onOpenSetup: () -> Unit,
@@ -72,20 +83,59 @@ fun CredentialListScreen(
             items.isEmpty() -> Box(Modifier.fillMaxSize().padding(padding).padding(24.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.list_empty, stringResource(R.string.app_name)), style = MaterialTheme.typography.bodyLarge)
             }
-            // Order stays SELECT * ... ORDER BY rp_id, created_at: sorting by the displayed
-            // normalized name is out of scope for a presentation-only change (design §9.1).
-            else -> LazyColumn(
-                Modifier.fillMaxSize().padding(padding),
-                state = listState,
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(items, key = { it.entity.credentialId }) { item ->
-                    CredentialRow(item, onOpen = { onOpen(item) })
+            // Order and filter come from CredentialListOrder.kt: [items] is all passkeys, sorted;
+            // [visible] is what the query keeps. The search field sits outside the LazyColumn, so
+            // it stays pinned under the top bar while the list scrolls.
+            else -> Column(Modifier.fillMaxSize().padding(padding)) {
+                CredentialSearchField(
+                    query,
+                    onQueryChange,
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                )
+                if (visible.isEmpty()) {
+                    Box(Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.search_no_match, query.trim()), style = MaterialTheme.typography.bodyLarge)
+                    }
+                } else {
+                    LazyColumn(
+                        Modifier.weight(1f).fillMaxWidth(),
+                        state = listState,
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(visible, key = { it.entity.credentialId }) { item ->
+                            CredentialRow(item, onOpen = { onOpen(item) })
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+/** Always visible, single line; filters from the first character, IME Search only hides the keyboard. */
+@Composable
+private fun CredentialSearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier,
+        singleLine = true,
+        placeholder = { Text(stringResource(R.string.search_hint)) },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.search_clear))
+                }
+            }
+        } else {
+            null
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+    )
 }
 
 /**

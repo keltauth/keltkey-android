@@ -6,8 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.launch
+import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.CredentialEntity
 
 /**
@@ -23,6 +29,14 @@ fun CredentialsRoute(
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
+    // Saveable (rotation, detail round-trip) but never persisted: a fresh app start is empty.
+    var query by rememberSaveable { mutableStateOf("") }
+    val unnamed = stringResource(R.string.unnamed_account)
+    val locale = LocalConfiguration.current.locales[0]
+    val collator = remember(locale) { listCollator(locale) }
+    val sorted = remember(items, unnamed, collator) { items?.let { sortForList(it, unnamed, collator) } }
+    val visible = remember(sorted, query) { sorted?.let { filterByQuery(it, query) }.orEmpty() }
+    val scope = rememberCoroutineScope()
     val selected = items?.firstOrNull { it.entity.credentialId == selectedId }
 
     // The shown passkey can vanish by exactly two routes: deleted from the detail screen's top
@@ -43,8 +57,14 @@ fun CredentialsRoute(
         )
     } else {
         CredentialListScreen(
-            items,
-            listState,
+            sorted,
+            visible,
+            query,
+            onQueryChange = {
+                query = it
+                scope.launch { listState.scrollToItem(0) }
+            },
+            listState = listState,
             onOpen = { selectedId = it.entity.credentialId },
             onOpenSetup = onOpenSetup,
         )
