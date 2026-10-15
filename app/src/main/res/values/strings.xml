@@ -53,7 +53,6 @@
     <!-- Credential list -->
     <string name="setup_and_warnings">Setup &amp; warnings</string>
     <string name="list_empty">No passkeys yet. To create one, open a website or app that supports passkeys (for example https://webauthn.io), register, and choose \"Save another way\" → %1$s.</string>
-    <string name="open_details">Open details</string>
     <string name="search_hint">Search sites or domains</string>
     <string name="search_clear">Clear search</string>
     <string name="search_no_match">No passkeys match \"%1$s\"</string>

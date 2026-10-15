@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CardDefaults
@@ -190,9 +189,12 @@ private fun nameA11y(name: String, attested: Boolean, broken: Boolean): String? 
     else -> null                                                                    // no override needed
 }
 
-/** The header's one trailing control (favicon-display-name T6): list rows a chevron, the detail header a pencil. */
+/**
+ * The header's trailing control (favicon-display-name T6): list rows have none — the whole row is
+ * the touch target — and the detail header has a pencil.
+ */
 sealed interface HeaderTrailing {
-    data object Chevron : HeaderTrailing
+    data object None : HeaderTrailing
 
     class Edit(val onClick: () -> Unit) : HeaderTrailing
 }
@@ -337,12 +339,8 @@ fun CredentialHeader(
             )
         }
         when (trailing) {
-            HeaderTrailing.Chevron -> Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = stringResource(R.string.open_details),
-                modifier = Modifier.align(Alignment.CenterVertically),
-            )
-            // Same slot as the chevron (favicon-display-name D5); IconButton gives the 48 dp target.
+            HeaderTrailing.None -> Unit
+            // IconButton gives the 48 dp target.
             is HeaderTrailing.Edit -> IconButton(trailing.onClick, Modifier.align(Alignment.CenterVertically)) {
                 Icon(Icons.Filled.Edit, stringResource(R.string.edit_name))
             }
