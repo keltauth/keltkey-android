@@ -28,10 +28,25 @@ convention" — the convention is the four files above.
 Only steering describes the product's entire state. A spec describes one feature at the
 time it was written.
 
-- **Never modify an earlier spec.** A later feature overrides an earlier spec's decision
-  in its **own** spec, by stating the override in its decision log.
+- **Never modify an earlier spec.** An earlier spec is one whose feature has been merged.
+  A later feature overrides an earlier spec's decision in its **own** spec, by stating the
+  override in its decision log.
 - This holds even when an earlier spec breaks a rule introduced later (for example a
   review-response section written before the rule below existed): leave it as it is.
+- The spec of the feature currently being worked on (not merged yet) is **not** an earlier
+  spec. Amend it in place; see *Within a spec, keep only final-state decisions*.
+
+## Within a spec, keep only final-state decisions
+
+While a feature is in progress, its spec describes only the state that will ship.
+
+- When a decision of the current spec is revised, **replace or delete the old entry**.
+  Do not keep it, mark it as superseded, or add a new entry that "overrules" it.
+- No decision-log entry cites another entry of the same spec as overruled. The
+  *Overrules* column names decisions of **earlier** specs only, or "—".
+- Requirements, design sections, `tasks.md` and `device-test.md` follow the same rule:
+  remove text, tasks and checks for behaviour that was dropped, and keep every reference
+  (also in code comments and docs) pointing at decisions that still exist.
 
 ## `design.md` records the outcome, not the history
 
@@ -49,13 +64,14 @@ A task brief is a starting point, not a contract that outlives the maintainer's 
 decisions. When the two conflict, the maintainer's decision wins.
 
 - Record decisions in a decision log at the top of `design.md`: for each one, **the
-  outcome** and **exactly which earlier spec decision it overrules**, cited by id. Nothing
-  more: no verbatim quotes of the maintainer, no provenance notes, no account of how the
-  decision was reached.
-- The log overrules **earlier specs and the maintainer's own earlier decisions only**.
-  Suggestions made by an agent or an orchestrator during the conversation are not specs:
-  never record them as overruled, and never attribute an agent's wording to a maintainer
-  decision.
+  outcome** and, if it changes a decision of an earlier spec, **exactly which one it
+  overrules**, cited by id. Nothing more: no verbatim quotes of the maintainer, no
+  provenance notes, no account of how the decision was reached.
+- The log overrules **decisions of earlier specs only**. A maintainer decision that revises
+  an earlier decision of the current spec replaces that entry (see *Within a spec, keep
+  only final-state decisions*). Suggestions made by an agent or an orchestrator during the
+  conversation are not specs: never record them as overruled, and never attribute an
+  agent's wording to a maintainer decision.
 - A design that deviates from the brief because the maintainer changed the decision is
   **not** a defect.
 - Reviewers must not re-litigate a settled decision and must not cite a superseded brief
