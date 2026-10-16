@@ -41,4 +41,6 @@ class CredentialEntity(
     @ColumnInfo(name = "display_name") val displayName: String,
     /** Site favicon as PNG bytes, at most 128×128 px (D12); null = none, show the KeltKey chip. */
     @ColumnInfo(name = "icon") val icon: ByteArray?,
+    /** Epoch millis when the passkey was moved to the trash (passkey-trash M1); null = not in the trash. */
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
 )

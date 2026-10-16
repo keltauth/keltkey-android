@@ -13,6 +13,7 @@ import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
 import net.keltsch.keltkey.data.AppSettings
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.CredentialRepository
+import net.keltsch.keltkey.data.inTrash
 import net.keltsch.keltkey.data.normalizedName
 import net.keltsch.keltkey.favicon.FaviconService
 import net.keltsch.keltkey.keystore.GeneratedKey
@@ -103,7 +104,7 @@ class Authenticator(
     ): PreparedRegistration =
         withContext(Dispatchers.IO) {
             // Exclusion before any key is generated.
-            if (options.excludeCredentialIds.any { repository.findById(it)?.rpId == client.rpId }) {
+            if (options.excludeCredentialIds.any { isExcluded(repository.findById(it), client.rpId) }) {
                 throw AuthenticatorException(Reason.CredentialExcluded, "credential excluded for ${client.rpId}")
             }
             requireScreenLock()
@@ -222,6 +223,7 @@ class Authenticator(
                     attestation = tag,
                     displayName = normalizedName(prepared.client.rpId, rpName), // D2: the exact stored rp_id/rp_name
                     icon = null, // filled in later, maybe (D9)
+                    deletedAt = null, // a new passkey is never in the trash
                 )
                 try {
                     // Once the transaction commits (and has replaced older rows for this account) the
@@ -285,6 +287,7 @@ class Authenticator(
 
     suspend fun prepareAssertion(row: CredentialEntity, client: VerifiedClient): PreparedAssertion =
         withContext(Dispatchers.IO) {
+            if (row.inTrash) throw AuthenticatorException(Reason.CredentialNotFound, "credential ${row.credentialId.take(8)} is in the trash")
             requireScreenLock()
             val signature = keyStore.initSignature(row.keystoreAlias)
             // Incremented before the prompt: atomic, never goes backwards; a cancel only leaves a gap.
@@ -297,6 +300,10 @@ class Authenticator(
 
     suspend fun completeAssertion(prepared: PreparedAssertion, authedSignature: Signature): String =
         withContext(Dispatchers.IO) {
+            val current = repository.findById(prepared.row.credentialId)
+            if (current == null || current.inTrash) {
+                throw AuthenticatorException(Reason.CredentialNotFound, "credential ${prepared.row.credentialId.take(8)} deleted or trashed during the prompt")
+            }
             val der = try {
                 authedSignature.run {
                     update(prepared.authData)

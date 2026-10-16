@@ -12,23 +12,45 @@ import java.security.Signature
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** BiometricPrompt bound to a key operation through a CryptoObject (design §4). Call on the main thread. */
+/** Proof that the user just passed [BiometricAuth.confirm] for [credentialId]. Only `BiometricAuth.confirm` constructs it (by convention; `internal` is module-wide). */
+class UserConfirmed internal constructor(val credentialId: String)
+
+/**
+ * BiometricPrompt, either bound to a key operation through a CryptoObject (design §4, [authenticate])
+ * or as an auth-only confirmation ([confirm], passkey-trash M5). Call on the main thread.
+ */
 object BiometricAuth {
     suspend fun authenticate(
         activity: FragmentActivity,
         crypto: BiometricPrompt.CryptoObject,
         title: String,
         subtitle: String,
-    ): Signature = suspendCancellableCoroutine { cont ->
+    ): Signature = prompt(activity, title, subtitle, crypto) { result ->
+        result.cryptoObject?.signature ?: throw AuthenticatorException(Reason.Internal, "prompt returned no CryptoObject")
+    }
+
+    /** Auth-only prompt (no CryptoObject: the key to be deleted cannot be bound). Same authenticators as [authenticate]. */
+    suspend fun confirm(activity: FragmentActivity, title: String, subtitle: String, credentialId: String): UserConfirmed =
+        prompt(activity, title, subtitle, crypto = null) { UserConfirmed(credentialId) }
+
+    /** The shared prompt; an [AuthenticatorException] thrown by [success] resumes the caller with it. */
+    private suspend fun <T> prompt(
+        activity: FragmentActivity,
+        title: String,
+        subtitle: String,
+        crypto: BiometricPrompt.CryptoObject?,
+        success: (BiometricPrompt.AuthenticationResult) -> T,
+    ): T = suspendCancellableCoroutine { cont ->
         val callback = object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 if (!cont.isActive) return
-                val signature = result.cryptoObject?.signature
-                if (signature == null) {
-                    cont.resumeWithException(AuthenticatorException(Reason.Internal, "prompt returned no CryptoObject"))
-                } else {
-                    cont.resume(signature)
+                val value = try {
+                    success(result)
+                } catch (e: AuthenticatorException) {
+                    cont.resumeWithException(e)
+                    return
                 }
+                cont.resume(value)
             }
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -45,7 +67,7 @@ object BiometricAuth {
             .setAllowedAuthenticators(BIOMETRIC_STRONG or DEVICE_CREDENTIAL) // no negative button with DEVICE_CREDENTIAL
             .build()
         cont.invokeOnCancellation { prompt.cancelAuthentication() }
-        prompt.authenticate(info, crypto)
+        if (crypto != null) prompt.authenticate(info, crypto) else prompt.authenticate(info)
     }
 
     private fun reasonFor(errorCode: Int): Reason = when (errorCode) {

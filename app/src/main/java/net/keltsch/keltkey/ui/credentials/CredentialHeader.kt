@@ -38,6 +38,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -315,7 +316,8 @@ fun CredentialHeader(
         Column(Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = if (nameForA11y != null) Modifier.semantics(mergeDescendants = true) {
+                // Not a merge boundary: merges into the row (passkey-trash §8.1), so a list row stays one TalkBack element.
+                modifier = if (nameForA11y != null) Modifier.clearAndSetSemantics {
                     contentDescription = nameForA11y       // "<name>, attested", "<name>, broken", or both
                 } else Modifier,
             ) {

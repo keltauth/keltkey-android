@@ -7,8 +7,8 @@ import androidx.room.RoomDatabase
 
 /**
  * Version 1 was redefined without a version bump, by maintainer decision, in goal 3a
- * (`credentials.attestation`) and again in favicon-display-name (`display_name`, `icon`).
- * Builds before the latter must be uninstalled first.
+ * (`credentials.attestation`), in favicon-display-name (`display_name`, `icon`) and in
+ * passkey-trash (`deleted_at`). Builds before the latter must be uninstalled first.
  */
 @Database(entities = [CredentialEntity::class], version = 1, exportSchema = true)
 abstract class KeltKeyDatabase : RoomDatabase() {

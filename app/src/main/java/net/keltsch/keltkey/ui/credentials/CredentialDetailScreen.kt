@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -32,10 +31,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +42,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,31 +51,33 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.AttestationTag
-import net.keltsch.keltkey.data.CredentialEntity
-import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.data.isAttested
+import net.keltsch.keltkey.data.scheduledDeletion
 import java.text.DateFormat
 import java.util.Date
 
 /**
  * One passkey on its own screen (design §11): the shared two-line header with the rename pencil, the
  * status pills and the label/value table, all indented to the header text so the icon keeps its
- * own column at the top left (R4.7). Deleting is this screen's top-bar action and nothing else.
+ * own column at the top left (R4.7). The top bar's actions follow the passkey's state (`cardButtons`).
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 // ExperimentalMaterial3Api: TopAppBar, BasicAlertDialog. ExperimentalLayoutApi: FlowRow in Pills (§2, §11.2).
 @Composable
 fun CredentialDetailScreen(
     item: CredentialItem,
+    now: Long,
     onBack: () -> Unit,
-    onDelete: (CredentialEntity) -> Unit,
+    onAction: (PasskeyAction) -> Unit,
     onRename: (String) -> Unit,
     refreshing: Boolean,
     onRefreshIcon: () -> Unit,
 ) {
     var explain by remember { mutableStateOf<PillExplanation?>(null) }
-    var confirmDelete by remember { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    // Not `state`: the explanation dialog below already names its PillExplanation that.
+    val passkeyState = item.state
+    val countdownWords = scheduledDeletion(item.entity.deletedAt, now)?.let { countdownText(it) }
     // Broken passkeys are excluded from refresh (M8): no badge, no click. The prohibition sign is
     // not decided here — it follows !item.hasKey inside the header, in the list too (M10).
     val iconAction = if (item.hasKey) IconAction.Refresh(refreshing, onRefreshIcon) else IconAction.None
@@ -101,15 +103,12 @@ fun CredentialDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { confirmDelete = true }) {
-                        // `error` is the destructive role in both of Theme.kt's dynamic schemes,
-                        // so one expression is tone-correct in light and dark (M17). A literal red
-                        // would be wrong: colors.xml is generator-owned (D10).
-                        Icon(
-                            Icons.Filled.Delete,
-                            stringResource(R.string.delete),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
+                    // Per state (passkey-trash M6). Moving to the trash goes back at once, as the row
+                    // stays; a deletion for good returns through the route's vanish effect (T15).
+                    cardButtons(passkeyState).forEach { b ->
+                        IconButton(onClick = { onAction(b.action); if (b.action == PasskeyAction.MOVE_TO_TRASH) onBack() }) {
+                            TopBarIcon(b.look)
+                        }
                     }
                 },
             )
@@ -120,21 +119,25 @@ fun CredentialDetailScreen(
         ) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    CredentialHeader(item, HeaderTrailing.Edit { editing = true }, iconAction)
+                    CredentialHeader(
+                        item,
+                        if (canEditName(passkeyState)) HeaderTrailing.Edit { editing = true } else HeaderTrailing.None,
+                        iconAction,
+                    )
                     Spacer(Modifier.height(12.dp))
                     Column(
                         Modifier.padding(start = headerIconColumnWidth(iconAction) + HEADER_GAP),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Pills(item, onExplain = { explain = it })
-                        PropertyTable(item)
+                        Pills(item, countdownWords, onExplain = { explain = it })
+                        PropertyTable(item, countdownWords)
                     }
                 }
             }
         }
     }
 
-    if (editing) {
+    if (editing && canEditName(passkeyState)) {
         DisplayNameDialog(
             current = item.entity.displayName,
             onDismiss = { editing = false },
@@ -142,46 +145,30 @@ fun CredentialDetailScreen(
         )
     }
 
-    // The delete confirmation, moved verbatim from CredentialListScreen (D13) — same strings,
-    // same rpId + user text, same button order. Only the host screen changes.
-    // It is shown for EVERY passkey, broken ones included: no !hasKey shortcut here (M15).
-    if (confirmDelete) {
-        val entity = item.entity
-        val user = entity.displayUser(stringResource(R.string.unnamed_account))
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_title)) },
-            text = { Text(stringResource(R.string.delete_confirm, entity.rpId, user)) },
-            confirmButton = {
-                TextButton(onClick = { onDelete(entity); confirmDelete = false; onBack() }) {
-                    Text(stringResource(R.string.delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
-    }
-
     explain?.let { state ->
-        val title = stringResource(state.title)
-        val body = stringResource(state.body)
-        val a11y = stringResource(R.string.explain_a11y, title, body)
-        BasicAlertDialog(onDismissRequest = { explain = null }) {
-            Surface(
-                shape = AlertDialogDefaults.shape,
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation,
-                modifier = Modifier
-                    .clickable(
-                        onClick = { explain = null },
-                        onClickLabel = stringResource(R.string.explain_dismiss),
-                    )
-                    .semantics(mergeDescendants = true) { contentDescription = a11y },
-            ) {
-                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleLarge)
-                    Text(body, style = MaterialTheme.typography.bodyMedium)
+        if (state.takesCountdown && countdownWords == null) {
+            // The passkey stopped being a ghost while its explanation was open: never show a raw %1$s.
+            LaunchedEffect(Unit) { explain = null }
+        } else {
+            val title = stringResource(state.title)
+            val body = if (state.takesCountdown) stringResource(state.body, countdownWords!!) else stringResource(state.body)
+            val a11y = stringResource(R.string.explain_a11y, title, body)
+            BasicAlertDialog(onDismissRequest = { explain = null }) {
+                Surface(
+                    shape = AlertDialogDefaults.shape,
+                    color = AlertDialogDefaults.containerColor,
+                    tonalElevation = AlertDialogDefaults.TonalElevation,
+                    modifier = Modifier
+                        .clickable(
+                            onClick = { explain = null },
+                            onClickLabel = stringResource(R.string.explain_dismiss),
+                        )
+                        .semantics(mergeDescendants = true) { contentDescription = a11y },
+                ) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(title, style = MaterialTheme.typography.titleLarge)
+                        Text(body, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
@@ -200,7 +187,7 @@ fun CredentialDetailScreen(
  */
 @OptIn(ExperimentalLayoutApi::class)                                           // FlowRow
 @Composable
-private fun Pills(item: CredentialItem, onExplain: (PillExplanation) -> Unit) {
+private fun Pills(item: CredentialItem, countdownWords: String?, onExplain: (PillExplanation) -> Unit) {
     val e = item.entity
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (item.hasKey) {
@@ -244,15 +231,48 @@ private fun Pills(item: CredentialItem, onExplain: (PillExplanation) -> Unit) {
                     .semantics(mergeDescendants = true) { contentDescription = attestedDesc },
             )
         }
+        // The card's only ghost cue (passkey-trash M8, T16): default colours, as Broken keeps the error ones.
+        if (countdownWords != null) {
+            val deletedLabel = stringResource(R.string.deleted_pill)
+            val deletedDesc = stringResource(R.string.pill_a11y, deletedLabel)
+            AssistChip(
+                onClick = { onExplain(PillExplanation.ofTrash(item.hasKey)) },
+                label = { Text(deletedLabel) },
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .semantics(mergeDescendants = true) { contentDescription = deletedDesc },
+            )
+        }
+    }
+}
+
+/** A top-bar action's icon and words (passkey-trash M6); the action itself comes from `cardButtons`. */
+@Composable
+private fun TopBarIcon(look: ButtonLook) {
+    when (look) {
+        // `error` is the destructive role in both of Theme.kt's dynamic schemes,
+        // so one expression is tone-correct in light and dark (M17). A literal red
+        // would be wrong: colors.xml is generator-owned (D10).
+        ButtonLook.DELETE -> Icon(
+            Icons.Filled.Delete,
+            stringResource(R.string.delete),
+            tint = MaterialTheme.colorScheme.error,
+        )
+        ButtonLook.RESTORE -> Icon(painterResource(R.drawable.ic_restore_from_trash), stringResource(R.string.restore))
+        ButtonLook.DELETE_NOW -> Icon(
+            painterResource(R.drawable.ic_delete_forever),
+            stringResource(R.string.delete_now),
+            tint = MaterialTheme.colorScheme.error,
+        )
     }
 }
 
 /**
- * The five properties as a true two-column layout (D12): one measured label width for every row,
+ * The six properties as a true two-column layout (D12): one measured label width for every row,
  * so all values start at the same x and a long one — typically `URL:` — wraps in its own column.
  */
 @Composable
-private fun PropertyTable(item: CredentialItem) {
+private fun PropertyTable(item: CredentialItem, countdownWords: String?) {
     val e = item.entity
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     val rows = listOf(
@@ -263,6 +283,8 @@ private fun PropertyTable(item: CredentialItem) {
         stringResource(R.string.label_attestation_tag) to tagValue(e.attestation),
         // The real rpId, verbatim — never the normalized name (R4.8).
         stringResource(R.string.label_url) to e.rpId,
+        stringResource(R.string.label_scheduled_deletion) to
+            (countdownWords ?: stringResource(R.string.scheduled_deletion_none)),
     )
     val style = MaterialTheme.typography.bodySmall
     val measurer = rememberTextMeasurer()

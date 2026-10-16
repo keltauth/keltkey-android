@@ -42,6 +42,15 @@ interface CredentialDao {
     @Query("UPDATE credentials SET icon = :png WHERE credential_id = :id")
     suspend fun updateIcon(id: String, png: ByteArray): Int
 
+    @Query("UPDATE credentials SET deleted_at = :now WHERE credential_id = :id AND deleted_at IS NULL")
+    suspend fun moveToTrash(id: String, now: Long): Int
+
+    @Query("UPDATE credentials SET deleted_at = NULL WHERE credential_id = :id")
+    suspend fun restore(id: String): Int
+
+    @Query("SELECT * FROM credentials WHERE deleted_at IS NOT NULL")
+    suspend fun findInTrash(): List<CredentialEntity>
+
     @Query("SELECT * FROM credentials ORDER BY rp_id, created_at")
     fun observeAll(): Flow<List<CredentialEntity>>
 }

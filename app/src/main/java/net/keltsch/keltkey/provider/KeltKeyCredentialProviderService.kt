@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.appContainer
 import net.keltsch.keltkey.data.displayUser
+import net.keltsch.keltkey.data.inTrash
 import net.keltsch.keltkey.webauthn.json.CreationOptions
 import net.keltsch.keltkey.webauthn.json.RequestOptions
 import net.keltsch.keltkey.webauthn.json.RpIdValidator
@@ -77,6 +78,9 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
         callback: OutcomeReceiver<BeginGetCredentialResponse, GetCredentialException>,
     ) {
         val job = scope.launch {
+            // Never lets the purge break the listing (passkey-trash M10, §5.3).
+            runCatching { appContainer.trashPurge.runAsync() }
+                .onFailure { Log.w(TAG, "Service: trash purge not started", it) }
             try {
                 callback.onResult(BeginGetCredentialResponse(credentialEntries = entriesFor(request)))
             } catch (e: CancellationException) {
@@ -100,11 +104,14 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
             val parsed = runCatching { RequestOptions.parse(option.requestJson) }.getOrNull() ?: continue
             val rpId = parsed.rpId ?: originHost(request.callingAppInfo, container.allowlist.json) ?: continue
 
-            val rows = container.repository.findByRpId(rpId).filter { row ->
-                container.keyStore.containsAlias(row.keystoreAlias).also { present ->
-                    if (!present) Log.w(TAG, "Service: hiding ${row.credentialId.take(8)}: Keystore key missing")
+            val rows = container.repository.findByRpId(rpId)
+                .filter { !it.inTrash } // ghosts are never offered, purge or not (passkey-trash M11)
+                .filter { row ->
+                    container.keyStore.containsAlias(row.keystoreAlias).also { present ->
+                        if (!present) Log.w(TAG, "Service: hiding ${row.credentialId.take(8)}: Keystore key missing")
+                    }
                 }
-            }.filter { parsed.allowCredentialIds.isEmpty() || it.credentialId in parsed.allowCredentialIds }
+                .filter { parsed.allowCredentialIds.isEmpty() || it.credentialId in parsed.allowCredentialIds }
 
             rows.mapTo(entries) { row ->
                 PublicKeyCredentialEntry.Builder(

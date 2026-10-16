@@ -23,7 +23,10 @@ import net.keltsch.keltkey.data.CredentialEntity
 @Composable
 fun CredentialsRoute(
     items: List<CredentialItem>?,
-    onDelete: (CredentialEntity) -> Unit,
+    now: Long,
+    onAction: (CredentialItem, PasskeyAction) -> Unit,
+    /** Returns once the credential's *Delete now* is no longer in progress (M28). */
+    awaitDeleteNowEnded: suspend (String) -> Unit,
     onRename: (CredentialEntity, String) -> Unit,
     onRefreshIcon: (CredentialEntity) -> Unit,
     refreshing: Set<String>,
@@ -33,17 +36,20 @@ fun CredentialsRoute(
     val listState = rememberLazyListState()
     // Saveable (rotation, detail round-trip) but never persisted: a fresh app start is empty.
     var query by rememberSaveable { mutableStateOf("") }
+    // Collapsed by default; survives rotation and a detail round trip, never an app start (M23, T19).
+    var trashExpanded by rememberSaveable { mutableStateOf(false) }
     val unnamed = stringResource(R.string.unnamed_account)
     val locale = LocalConfiguration.current.locales[0]
     val collator = remember(locale) { listCollator(locale) }
     val sorted = remember(items, unnamed, collator) { items?.let { sortForList(it, unnamed, collator) } }
-    val visible = remember(sorted, query) { sorted?.let { filterByQuery(it, query) }.orEmpty() }
+    val sections = remember(sorted, query) { listSections(sorted.orEmpty(), query) }
     val scope = rememberCoroutineScope()
     val selected = items?.firstOrNull { it.entity.credentialId == selectedId }
 
-    // The shown passkey can vanish by exactly two routes: deleted from the detail screen's top
-    // bar, or replaced by insertReplacing on re-registration. A vanished Keystore key is NOT one
-    // of them — that row stays, with hasKey = false, and the card re-renders as broken, so this
+    // The shown passkey can vanish by three routes: deleted for good (*Delete* on a broken
+    // passkey, *Delete now*), purged after its 30 days, or replaced by insertReplacing on
+    // re-registration. Moving to the trash and restoring keep the row. A vanished Keystore key is
+    // NOT one of them — that row stays, with hasKey = false, and the card re-renders as broken, so this
     // effect must never gain a hasKey clause.
     LaunchedEffect(items, selectedId) {
         if (selectedId != null && items != null && selected == null) selectedId = null
@@ -53,8 +59,9 @@ fun CredentialsRoute(
     if (selected != null) {
         CredentialDetailScreen(
             selected,
+            now,
             onBack = { selectedId = null },
-            onDelete = onDelete,
+            onAction = { onAction(selected, it) },
             onRename = { onRename(selected.entity, it) },
             refreshing = selected.entity.credentialId in refreshing,
             onRefreshIcon = { onRefreshIcon(selected.entity) },
@@ -62,14 +69,20 @@ fun CredentialsRoute(
     } else {
         CredentialListScreen(
             sorted,
-            visible,
+            sections,
             query,
             onQueryChange = {
                 query = it
                 scope.launch { listState.scrollToItem(0) }
             },
             listState = listState,
+            now = now,
+            trashExpanded = trashSectionExpanded(trashExpanded, query),
+            trashToggles = trashHeaderToggles(query),
+            onToggleTrash = { trashExpanded = !trashExpanded },
             onOpen = { selectedId = it.entity.credentialId },
+            onAction = onAction,
+            awaitDeleteNowEnded = awaitDeleteNowEnded,
             onOpenSetup = onOpenSetup,
         )
     }

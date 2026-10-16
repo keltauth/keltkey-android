@@ -78,14 +78,36 @@
     <string name="explain_attested">At registration KeltKey attested this passkey\'s key with a certificate chain from the phone\'s secure hardware, and that statement is part of the registration KeltKey returned.</string>
     <string name="explain_attested_via_client">At registration KeltKey attested this passkey\'s key with a certificate chain from the phone\'s secure hardware and handed it to the browser, which may pass it on or drop it.</string>
     <string name="explain_broken">This passkey is still listed in KeltKey, but its key in the phone\'s secure hardware is gone, so it can no longer sign in.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Restore</string>
+    <string name="delete_now">Delete now</string>
+    <string name="prompt_delete_title">Delete passkey for %1$s for good</string>
+    <string name="deleted_pill">Deleted</string>
+    <string name="explain_deleted">Will be deleted for good %1$s. Restore it to keep it.</string>
+    <string name="explain_deleted_broken">Will be removed %1$s.</string>
+    <string name="label_scheduled_deletion">Scheduled deletion:</string>
+    <string name="scheduled_deletion_none">none</string>
+    <string name="ghost_row_a11y">deleted, will be removed %1$s</string>
+    <string name="countdown_under_an_hour">in less than an hour</string>
+    <plurals name="countdown_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">in %d hour</item>
+        <item quantity="other">in %d hours</item>
+    </plurals>
+    <string name="recently_deleted_header">Recently deleted (%1$d)</string>
+    <string name="section_collapsed">collapsed</string>
+    <string name="section_expanded">expanded</string>
+    <string name="section_show">show</string>
+    <string name="section_hide">hide</string>
     <string name="attestation_tag_android_key">android-key</string>
     <string name="attestation_tag_none">none</string>
     <string name="attestation_tag_android_key_via_client">android-key (handed to the browser)</string>
     <string name="never">never</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
-    <string name="delete_title">Delete passkey?</string>
-    <string name="delete_confirm">Delete passkey for %1$s (%2$s)? You will no longer be able to sign in with it. Also remove it from the account\'s security settings on %1$s.</string>
     <string name="edit_name">Edit name</string>
     <string name="edit_name_title">Edit name</string>
     <string name="edit_name_label">Name</string>

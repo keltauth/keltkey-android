@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "f188a44957beb7798cc0bc5031807b5a",
+    "identityHash": "5d161cbbcc3302b4d5187e97e3346890",
     "entities": [
       {
         "tableName": "credentials",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`credential_id` TEXT NOT NULL, `keystore_alias` TEXT NOT NULL, `rp_id` TEXT NOT NULL, `rp_name` TEXT NOT NULL, `user_handle` BLOB NOT NULL, `user_name` TEXT NOT NULL, `user_display_name` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `last_used_at` INTEGER, `sign_count` INTEGER NOT NULL, `security_level` TEXT NOT NULL, `aaguid` TEXT NOT NULL, `attestation` TEXT NOT NULL, `display_name` TEXT NOT NULL, `icon` BLOB, PRIMARY KEY(`credential_id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`credential_id` TEXT NOT NULL, `keystore_alias` TEXT NOT NULL, `rp_id` TEXT NOT NULL, `rp_name` TEXT NOT NULL, `user_handle` BLOB NOT NULL, `user_name` TEXT NOT NULL, `user_display_name` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `last_used_at` INTEGER, `sign_count` INTEGER NOT NULL, `security_level` TEXT NOT NULL, `aaguid` TEXT NOT NULL, `attestation` TEXT NOT NULL, `display_name` TEXT NOT NULL, `icon` BLOB, `deleted_at` INTEGER, PRIMARY KEY(`credential_id`))",
         "fields": [
           {
             "fieldPath": "credentialId",
@@ -95,6 +95,11 @@
             "fieldPath": "icon",
             "columnName": "icon",
             "affinity": "BLOB"
+          },
+          {
+            "fieldPath": "deletedAt",
+            "columnName": "deleted_at",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -128,7 +133,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f188a44957beb7798cc0bc5031807b5a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5d161cbbcc3302b4d5187e97e3346890')"
     ]
   }
 }

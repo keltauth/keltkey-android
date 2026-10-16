@@ -46,9 +46,28 @@ class PillExplanationTest {
     }
 
     @Test
-    fun thereAreSixStatesWithSixDistinctTexts() {
-        assertEquals(6, PillExplanation.entries.size)
+    fun thereAreEightStatesWithEightDistinctTexts() {
+        assertEquals(8, PillExplanation.entries.size)
         val bodies = PillExplanation.entries.map { it.body }
         assertEquals("every pill state needs its own text", bodies.size, bodies.distinct().size)
+    }
+
+    @Test
+    fun ofTrashPicksTheGhostOrTheBrokenGhostSentence() {
+        assertEquals(PillExplanation.DELETED, PillExplanation.ofTrash(hasKey = true))
+        assertEquals(PillExplanation.DELETED_BROKEN, PillExplanation.ofTrash(hasKey = false))
+    }
+
+    @Test
+    fun onlyTheDeletedSentencesTakeTheCountdown() {
+        assertEquals(
+            setOf(PillExplanation.DELETED, PillExplanation.DELETED_BROKEN),
+            PillExplanation.entries.filter { it.takesCountdown }.toSet(),
+        )
+    }
+
+    @Test
+    fun theTwoDeletedVariantsShareTheirLabel() {
+        assertEquals(PillExplanation.DELETED.title, PillExplanation.DELETED_BROKEN.title)
     }
 }
