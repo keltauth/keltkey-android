@@ -36,6 +36,25 @@ time it was written.
 - The spec of the feature currently being worked on (not merged yet) is **not** an earlier
   spec. Amend it in place; see *Within a spec, keep only final-state decisions*.
 
+### Device tests of earlier specs are historical records
+
+A merged spec's `device-test.md` records what its checks expected **when that feature
+shipped**. A later change can make a check's *Expected* text outdated (for example #23
+removed the chevron, so "Open details" in checks 35 and 51 no longer exists). That is not
+a defect in the old check, and it is not something to fix.
+
+- **Never rewrite an earlier check's procedure, *Expected* text or failure outcomes** to
+  match newer behaviour, not even a single outdated phrase.
+- Running an outstanding check later is still allowed: tick its box, fill in its
+  **Result** line with the run's date, and update that file's tally of results. Change nothing
+  else in it.
+- Record what an outdated phrase means now only in **general** files, such as the README's
+  *Maintainer-verified checks* list. Use the current wording there, plus a short note that
+  names the change that made the old wording outdated (for example "*(The chevron was removed
+  afterwards, in #23.)*").
+- Judge a later run of an old check against the product's **current** behaviour. If the only
+  difference is a part a later change removed on purpose, the check still passes.
+
 ## Within a spec, keep only final-state decisions
 
 While a feature is in progress, its spec describes only the state that will ship.
