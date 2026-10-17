@@ -151,7 +151,11 @@ fun CredentialDetailScreen(
             LaunchedEffect(Unit) { explain = null }
         } else {
             val title = stringResource(state.title)
-            val body = if (state.takesCountdown) stringResource(state.body, countdownWords!!) else stringResource(state.body)
+            val body = when {
+                state.takesCountdown -> stringResource(state.body, countdownWords!!)
+                state.takesAppName -> stringResource(state.body, stringResource(R.string.app_name))
+                else -> stringResource(state.body)
+            }
             val a11y = stringResource(R.string.explain_a11y, title, body)
             BasicAlertDialog(onDismissRequest = { explain = null }) {
                 Surface(

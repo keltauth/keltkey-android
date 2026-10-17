@@ -6,7 +6,7 @@ import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.keystore.SecurityLevel
 
 /**
- * The eight pill states and their one-sentence explanations (design §12.1). Each explanation
+ * The eight pill states and their short explanations (design §12.1). Each explanation
  * describes only the state its pill shows, never the other possible states (R5.2).
  *
  * In the UI package because `keystore/SecurityLevel.kt` does not change (AC22). The title is the
@@ -17,12 +17,14 @@ enum class PillExplanation(
     @param:StringRes val body: Int,
     /** The body takes the countdown text (e.g. "in 29 days") as %1$s. */
     val takesCountdown: Boolean = false,
+    /** The body takes the app name as %1$s. */
+    val takesAppName: Boolean = false,
 ) {
     STRONGBOX(R.string.security_level_strongbox, R.string.explain_strongbox),
     TEE(R.string.security_level_tee, R.string.explain_tee),
     SECURE_HARDWARE(R.string.security_level_unknown_secure, R.string.explain_unknown_secure),
-    ATTESTED(R.string.attestation_pill, R.string.explain_attested),
-    ATTESTED_VIA_CLIENT(R.string.attestation_pill, R.string.explain_attested_via_client),
+    ATTESTED(R.string.attestation_pill, R.string.explain_attested, takesAppName = true),
+    ATTESTED_VIA_CLIENT(R.string.attestation_pill, R.string.explain_attested_via_client, takesAppName = true),
     BROKEN(R.string.broken_pill, R.string.explain_broken),
     DELETED(R.string.deleted_pill, R.string.explain_deleted, takesCountdown = true),
     DELETED_BROKEN(R.string.deleted_pill, R.string.explain_deleted_broken, takesCountdown = true),

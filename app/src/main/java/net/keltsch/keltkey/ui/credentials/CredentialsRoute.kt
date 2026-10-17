@@ -30,7 +30,7 @@ fun CredentialsRoute(
     onRename: (CredentialEntity, String) -> Unit,
     onRefreshIcon: (CredentialEntity) -> Unit,
     refreshing: Set<String>,
-    onOpenSetup: () -> Unit,
+    onOpenInfo: () -> Unit,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
@@ -83,7 +83,7 @@ fun CredentialsRoute(
             onOpen = { selectedId = it.entity.credentialId },
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
-            onOpenSetup = onOpenSetup,
+            onOpenInfo = onOpenInfo,
         )
     }
 }

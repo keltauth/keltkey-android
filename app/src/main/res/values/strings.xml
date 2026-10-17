@@ -26,32 +26,48 @@
     <string name="error_software_key_refused">This phone could not store the key in secure hardware, so KeltKey refused to create the passkey.</string>
     <string name="error_key_generation_failed">KeltKey could not create a key in secure hardware. Please try again.</string>
     <string name="error_credential_not_found">This passkey is no longer available in KeltKey.</string>
+    <string name="error_welcome_not_accepted">Before you create a passkey, open KeltKey and confirm that you have another security key.</string>
     <string name="error_internal">Something went wrong in KeltKey. Please try again.</string>
 
-    <!-- Onboarding / setup -->
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="onboarding_what">KeltKey turns this phone into a security key. Every passkey is created inside the phone\'s secure hardware (StrongBox or TEE) and can never be copied out — not even by KeltKey. Like a hardware security key, it is not synced and not backed up.</string>
+    <string name="info_title">Info</string>
+    <string name="warning_heading">Warning: there is no backup</string>
+    <string name="welcome_lose_access">Like a physical security key: if it is reset or lost, you lose access to every passkey on it.</string>
+    <string name="welcome_reset">%1$s is reset more easily than a physical key. Uninstalling %1$s, \"Clear storage\", a factory reset, a reset by your device administrator, or removing the screen lock permanently destroys all %1$s passkeys.</string>
+    <string name="welcome_no_backup">There is no backup. Only use %1$s if you also have a physical security key that does not depend on it. %1$s adds convenience on this phone; it does not replace your primary key.</string>
+    <string name="welcome_sync">If you want your passkeys synced, use your phone\'s password manager instead. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key.</string>
+    <string name="welcome_confirm">I have another security key and do not rely on %1$s alone</string>
+    <string name="welcome_confirmed_on">confirmed on %1$s</string>
+    <string name="continue_button">Continue</string>
+    <string name="warning_accepted">Accepted</string>
     <string name="onboarding_setup_heading">Setup</string>
     <string name="onboarding_setup_steps">1. Keep your password manager as the Preferred service.\n2. Turn on %1$s under Additional services.</string>
     <string name="open_passkey_settings">Open passkey settings</string>
     <string name="settings_fallback">Open Settings › Passwords, passkeys &amp; accounts (Samsung: General management › Passwords, passkeys, and autofill).</string>
-    <string name="status_enabled">%1$s is turned on ✓</string>
+    <string name="status_enabled">%1$s is turned on</string>
     <string name="status_disabled">Not turned on yet</string>
     <string name="status_unknown">Status unknown</string>
     <string name="onboarding_service_limit">Android allows only a limited number of enabled services (usually 5, including the Preferred one). If you cannot turn KeltKey on, turn off a service you do not use.</string>
     <string name="onboarding_not_preferred">Don\'t make %1$s your Preferred service: it cannot fill passwords.</string>
     <string name="onboarding_create_heading">Creating a passkey</string>
-    <string name="onboarding_create">Android suggests your Preferred service first. Tap \"Save another way\" → %1$s.</string>
+    <string name="onboarding_create">1. In your browser, open a site that supports passkeys and sign in to your account.\n2. In the account\'s security settings, choose to add a passkey.\n3. Android suggests your Preferred service first. Tap \"Save another way\" → %1$s.</string>
+    <string name="onboarding_create_try">For a first try, use the passkey demo site webauthn.io: enter any user name and tap \"Register\".</string>
+    <string name="info_computer_heading">Creating a passkey from a computer</string>
+    <string name="info_computer_summary">Scan a QR code with this phone</string>
+    <string name="info_computer_steps">1. In the computer\'s browser, sign in to the site and choose to add a passkey. When the browser offers to use a phone or another device, pick it; it shows a QR code.\n2. Scan the QR code with this phone\'s camera. Both devices need Bluetooth turned on.\n3. On the phone, choose %1$s (if it is not listed, tap \"Save another way\" first) and confirm with your fingerprint, face or screen lock.</string>
     <string name="attestation_heading">Attestation</string>
+    <string name="attestation_on">On</string>
+    <string name="attestation_off">Off</string>
     <string name="attestation_toggle">Send attestation when a site asks for it</string>
-    <string name="attestation_explanation">When on, %1$s answers a site that asks for attestation with a certificate chain from the phone\'s secure hardware. It proves that the passkey cannot leave this phone, but sites that receive it can also tell that several passkeys come from the same phone. When a browser\'s request does not say whether the site wants attestation, %1$s still includes the attestation in its answer. This happens when you register from a computer by scanning a QR code, and the attestation does reach the browser on the computer. %1$s cannot tell whether the site then receives it. When off, %1$s never sends attestation, and a site that requires it may refuse the passkey.</string>
-    <string name="warning_heading">Warning: there is no backup</string>
-    <string name="warning_destroy">Uninstalling %1$s, \"Clear storage\", a factory reset, or removing the screen lock permanently destroys all %1$s passkeys.</string>
-    <string name="warning_no_backup">There is no backup. Register a second authenticator (another security key or passkey) for every account, so you can still sign in if this phone is lost.</string>
-    <string name="warning_replace">Registering the same account again replaces the previous %1$s passkey for it.</string>
-    <string name="continue_button">Continue</string>
+    <string name="attestation_explanation">When on, %1$s proves to a site that your passkey is stored in your phone\'s secure hardware and cannot be copied out, just like a physical security key does. To do this, your phone signs the registration with its own certificate, as any security chip does. Sites that receive it may be able to tell that several passkeys were registered on the same phone.</string>
+    <string name="attestation_explanation_turn_off">If you don\'t want that, turn attestation off before registering with a site. %1$s then no longer offers everything a security key does. If a site rejects the registration, turn attestation on and try again.</string>
+    <string name="show_passkeys">Show passkeys</string>
+    <string name="no_credential_manager_heading">Credential Manager not available</string>
+    <string name="no_credential_manager">This phone does not provide Android\'s Credential Manager, which %1$s needs to work as a passkey provider, so %1$s cannot be used at the moment.</string>
+    <string name="no_credential_manager_hint">You can try restarting the phone. If that does not help, check for an Android update or ask the phone\'s manufacturer whether it supports Credential Manager.</string>
 
     <!-- Credential list -->
-    <string name="setup_and_warnings">Setup &amp; warnings</string>
     <string name="list_empty">No passkeys yet. To create one, open a website or app that supports passkeys (for example https://webauthn.io), register, and choose \"Save another way\" → %1$s.</string>
     <string name="search_hint">Search sites or domains</string>
     <string name="search_clear">Clear search</string>
@@ -75,8 +91,8 @@
     <string name="explain_strongbox">This passkey\'s key is kept in this phone\'s separate security chip (StrongBox).</string>
     <string name="explain_tee">This passkey\'s key is kept in this phone\'s trusted execution environment (TEE).</string>
     <string name="explain_unknown_secure">This passkey\'s key is kept in this phone\'s secure hardware, but KeltKey could not tell which kind.</string>
-    <string name="explain_attested">At registration KeltKey attested this passkey\'s key with a certificate chain from the phone\'s secure hardware, and that statement is part of the registration KeltKey returned.</string>
-    <string name="explain_attested_via_client">At registration KeltKey attested this passkey\'s key with a certificate chain from the phone\'s secure hardware and handed it to the browser, which may pass it on or drop it.</string>
+    <string name="explain_attested">When this passkey was registered, %1$s attested to the site that its key is stored in this phone\'s secure hardware and cannot be copied out.</string>
+    <string name="explain_attested_via_client">When this passkey was registered, %1$s attested to the browser that its key is stored in this phone\'s secure hardware and cannot be copied out. The browser may or may not have passed this on to the site.</string>
     <string name="explain_broken">This passkey is still listed in KeltKey, but its key in the phone\'s secure hardware is gone, so it can no longer sign in.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Restore</string>

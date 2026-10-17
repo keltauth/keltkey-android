@@ -67,6 +67,20 @@ class PillExplanationTest {
     }
 
     @Test
+    fun onlyTheAttestedSentencesTakeTheAppName() {
+        assertEquals(
+            setOf(PillExplanation.ATTESTED, PillExplanation.ATTESTED_VIA_CLIENT),
+            PillExplanation.entries.filter { it.takesAppName }.toSet(),
+        )
+    }
+
+    @Test
+    fun noSentenceTakesBothTheAppNameAndTheCountdown() {
+        // The detail screen formats a body with one argument; two would leave a raw %1$s or a wrong one.
+        assertTrue(PillExplanation.entries.none { it.takesAppName && it.takesCountdown })
+    }
+
+    @Test
     fun theTwoDeletedVariantsShareTheirLabel() {
         assertEquals(PillExplanation.DELETED.title, PillExplanation.DELETED_BROKEN.title)
     }

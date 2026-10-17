@@ -6,6 +6,7 @@ import android.os.OutcomeReceiver
 import android.util.Log
 import androidx.credentials.exceptions.ClearCredentialException
 import androidx.credentials.exceptions.CreateCredentialException
+import androidx.credentials.exceptions.CreateCredentialUnknownException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.provider.BeginCreateCredentialRequest
@@ -38,7 +39,8 @@ import java.time.Instant
 
 /**
  * Query phase (design §12.1): fast, no crypto, no UI, no network, no user auth. Only passkey
- * requests get entries; every other option type is ignored.
+ * requests get entries; every other option type is ignored. Both queries run on the IO scope: the
+ * create query reads the welcome acceptance (welcome-gate-info-page T3).
  */
 class KeltKeyCredentialProviderService : CredentialProviderService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -53,24 +55,40 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
         cancellationSignal: CancellationSignal,
         callback: OutcomeReceiver<BeginCreateCredentialResponse, CreateCredentialException>,
     ) {
-        if (request !is BeginCreatePublicKeyCredentialRequest) {
-            Log.d(TAG, "Service: ignoring non-passkey create request")
-            callback.onResult(BeginCreateCredentialResponse())
-            return
+        val job = scope.launch {
+            try {
+                val passkey = request as? BeginCreatePublicKeyCredentialRequest
+                // A missing rp.id is fine here; only an unparsable request is malformed.
+                val wellFormed = passkey != null && runCatching { CreationOptions.peekRpId(passkey.requestJson) }.isSuccess
+                val accepted = passkey != null && wellFormed && readWelcomeAccepted()
+                when (createOffer(passkey != null, wellFormed, accepted)) {
+                    CreateOffer.NOT_PASSKEY -> Log.d(TAG, "Service: ignoring non-passkey create request")
+                    CreateOffer.MALFORMED -> Log.w(TAG, "Service: malformed create request; no entry")
+                    CreateOffer.NOT_ACCEPTED -> Log.i(TAG, "Service: welcome not accepted; no create entry")
+                    CreateOffer.ENTRY -> {
+                        callback.onResult(BeginCreateCredentialResponse(createEntries = listOf(createEntry())))
+                        return@launch
+                    }
+                }
+                callback.onResult(BeginCreateCredentialResponse())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Service: answering create request failed", e)
+                callback.onError(CreateCredentialUnknownException("KeltKey could not answer the create request"))
+            }
         }
-        try {
-            CreationOptions.peekRpId(request.requestJson) // a missing rp.id is fine here
-        } catch (e: Exception) {
-            Log.w(TAG, "Service: malformed create request; no entry")
-            callback.onResult(BeginCreateCredentialResponse())
-            return
-        }
-        val entry = CreateEntry.Builder(getString(R.string.app_name), PendingIntents.create(this))
+        cancellationSignal.setOnCancelListener { job.cancel() }
+    }
+
+    private fun createEntry(): CreateEntry =
+        CreateEntry.Builder(getString(R.string.app_name), PendingIntents.create(this))
             .setDescription(getString(R.string.create_entry_description))
             .setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
             .build()
-        callback.onResult(BeginCreateCredentialResponse(createEntries = listOf(entry)))
-    }
+
+    private fun readWelcomeAccepted(): Boolean = runCatching { appContainer.settings.welcomeAccepted }
+        .getOrElse { Log.w(TAG, "Service: welcome state unreadable; no create entry", it); false }
 
     override fun onBeginGetCredentialRequest(
         request: BeginGetCredentialRequest,

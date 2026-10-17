@@ -103,6 +103,8 @@ class Authenticator(
         onCreated: (PreparedRegistration) -> Unit,
     ): PreparedRegistration =
         withContext(Dispatchers.IO) {
+            // A stale or forged create intent cannot create a passkey before acceptance (welcome-gate M5, T4).
+            if (!settings.welcomeAccepted) throw AuthenticatorException(Reason.WelcomeNotAccepted, "welcome not accepted")
             // Exclusion before any key is generated.
             if (options.excludeCredentialIds.any { isExcluded(repository.findById(it), client.rpId) }) {
                 throw AuthenticatorException(Reason.CredentialExcluded, "credential excluded for ${client.rpId}")

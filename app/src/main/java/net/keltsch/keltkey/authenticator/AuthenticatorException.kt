@@ -26,6 +26,7 @@ class AuthenticatorException(
         SoftwareKeyRefused,
         KeyGenerationFailed,
         CredentialNotFound,
+        WelcomeNotAccepted,
         Internal,
     }
 }

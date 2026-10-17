@@ -32,7 +32,8 @@ object ProviderErrors {
         Reason.CredentialExcluded -> CreatePublicKeyCredentialDomException(InvalidStateError())
         Reason.CallerNotVerified, Reason.OriginMismatch -> CreatePublicKeyCredentialDomException(SecurityError())
         Reason.AssetLinksUnavailable -> CreatePublicKeyCredentialDomException(NetworkError())
-        Reason.NoScreenLock, Reason.NotAllowed -> CreatePublicKeyCredentialDomException(NotAllowedError())
+        Reason.NoScreenLock, Reason.NotAllowed, Reason.WelcomeNotAccepted ->
+            CreatePublicKeyCredentialDomException(NotAllowedError())
         else -> CreateCredentialUnknownException()
     }
 
@@ -63,6 +64,7 @@ object ProviderErrors {
         Reason.SoftwareKeyRefused -> R.string.error_software_key_refused
         Reason.KeyGenerationFailed -> R.string.error_key_generation_failed
         Reason.CredentialNotFound -> R.string.error_credential_not_found
+        Reason.WelcomeNotAccepted -> R.string.error_welcome_not_accepted
         Reason.Internal -> R.string.error_internal
     }
 
@@ -71,8 +73,8 @@ object ProviderErrors {
         val msg = "$component: ${e.reason}: ${e.message}"
         when (e.reason) {
             Reason.UserCancelled -> Log.d(TAG, msg)
-            Reason.UnsupportedAlgorithm, Reason.CredentialExcluded, Reason.NoScreenLock, Reason.NotAllowed ->
-                Log.i(TAG, msg)
+            Reason.UnsupportedAlgorithm, Reason.CredentialExcluded, Reason.NoScreenLock, Reason.NotAllowed,
+            Reason.WelcomeNotAccepted -> Log.i(TAG, msg)
             Reason.SoftwareKeyRefused, Reason.KeyGenerationFailed -> Log.e(TAG, msg)
             Reason.Internal -> Log.e(TAG, msg, e)
             else -> Log.w(TAG, msg)

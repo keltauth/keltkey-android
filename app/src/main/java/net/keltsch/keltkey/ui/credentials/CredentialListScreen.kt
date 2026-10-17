@@ -83,7 +83,7 @@ fun CredentialListScreen(
     onOpen: (CredentialItem) -> Unit,
     onAction: (CredentialItem, PasskeyAction) -> Unit,
     awaitDeleteNowEnded: suspend (String) -> Unit,
-    onOpenSetup: () -> Unit,
+    onOpenInfo: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -101,8 +101,8 @@ fun CredentialListScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onOpenSetup) {
-                        Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.setup_and_warnings))
+                    IconButton(onClick = onOpenInfo) {
+                        Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.info_title))
                     }
                 },
             )
