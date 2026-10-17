@@ -2,7 +2,7 @@
 
 These are the manual checks for the manual icon refresh and the broken-passkey prohibition sign that cannot run in CI ([requirements](requirements.md) R7.2, [design](design.md) §12). They are README maintainer checks **44–51**. The maintainer runs them on a Pixel 7 with the debug build `net.keltsch.keltkey.dev`.
 
-*Run on the Pixel test device with the debug build on 2026-10-14. **The device test is not complete:** seven of the eight checks were run and all seven pass (44–50); check 51 (TalkBack) was **not run**. Check 49 passed both on a build whose sign still had a translucent red backdrop and, after the backdrop was removed, on the ring-and-bar-only sign. Nothing deviated from an *Expected* line, so this test records **no defect in this PR**. See [Findings](#findings).*
+*Run on the Pixel test device with the debug build on 2026-10-14. **All eight checks pass** (44–51); check 51 (TalkBack) was run on 2026-10-17. Check 49 passed both on a build whose sign still had a translucent red backdrop and, after the backdrop was removed, on the ring-and-bar-only sign. Nothing deviated from an *Expected* line, so this test records **no defect in this PR**. See [Findings](#findings).*
 
 **Why a device is needed.** Every part of this feature is visual or gestural: a badge, a spinner, a minimum spin that is about perception, a 48 dp touch target, a prohibition sign whose whole purpose is to be *loud*, two themes, two font scales and TalkBack. The repository has **no** instrumented tests and no Compose UI-test dependency, and adding one would be a new dependency (AC 15). The only logic that a JVM test covers is the minimum-spin arithmetic (`MinSpinTest`). The build itself **does** run and is part of the implementer's gate, and the library questions it can answer are already answered with evidence ([design §13.1](design.md#131-settled-here-by-evidence)) — so what is left for these checks is genuinely only what a phone can show. The one measurement nobody could make without a device is the **≈44 dp chip size** behind check 48 ([design §13.2](design.md#132-still-to-confirm--at-build-time-or-on-the-device) item 2).
 
@@ -103,7 +103,7 @@ How to read them:
   - **Defined outcomes on failure:** a `Favicon refresh:` line appearing without a tap → something retries automatically; a defect, and the thing M1 exists to prevent. A slower registration → a defect. A second attempt after connectivity returns → a defect (R2.5).
   - **Result (2026-10-14): passed.** The maintainer reports "all good".
 
-- [ ] **51. TalkBack on the tappable chip** (R1.4, R4.5, AC 10). Turn TalkBack on (*Settings › Accessibility › TalkBack*). Explore a list row, then the detail page of a healthy passkey, then of a broken one.
+- [x] **51. TalkBack on the tappable chip** (R1.4, R4.5, AC 10). Turn TalkBack on (*Settings › Accessibility › TalkBack*). Explore a list row, then the detail page of a healthy passkey, then of a broken one.
   - Expected:
     - in the **list row** nothing changed: the row is announced as **one** actionable element with the site, the account and "Open details"; the chip stays silent; `🪪` reads as "attested"; a broken row is announced as broken in words; the prohibition sign adds **no** announcement;
     - on the **detail page** the chip is a focusable **button** announced as "Refresh site icon"; activating it starts the refresh, and while the refresh runs it announces as "Refreshing site icon" (and as disabled);
@@ -112,7 +112,7 @@ How to read them:
     - the pencil still reads "Edit name".
   - **Passes** if all of that holds.
   - **Defined outcomes on failure:** the chip announced without a label, or as an image → a defect (R1.4). "broken" announced twice, or the prohibition sign announced at all → a defect (R4.5, design §7.6). The name row's merged announcement changed or split → a defect (design §7.6). The list row's chip becoming focusable → a defect (R5.1). A broken chip announced as a button → a defect (M8).
-  - **Result:** ⬜ *Not run yet.*
+  - **Result (2026-10-17): passed.** The maintainer reports "OK".
 
 ## Findings
 
