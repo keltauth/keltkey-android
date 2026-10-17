@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug override of src/main/res/xml/locales_config.xml: keep the main locales and add the
+     ar-XB pseudolocale, to check RTL layout without reading an RTL language. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en-US" />
+    <locale android:name="ar-XB" />
+</locale-config>

@@ -55,6 +55,9 @@ android {
         debug {
             applicationIdSuffix = ".dev"
             signingConfigs.findByName("dev")?.let { signingConfig = it }
+            // Pseudolocales for layout/i18n testing: en-XA (accented, expanded text) and
+            // ar-XB (RTL, mirrored text). Pick them on the device under Developer options.
+            isPseudoLocalesEnabled = true
         }
         // release keeps the defaults: no signing config.
     }

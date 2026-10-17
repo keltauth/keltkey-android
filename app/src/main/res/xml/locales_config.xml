@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages the app offers under Settings → Apps → KeltKey → Language. Add a locale here
+     together with its res/values-<locale>/ translation. Debug builds override this file
+     (src/debug/res/xml/locales_config.xml) to add pseudolocales. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en-US" />
+</locale-config>
