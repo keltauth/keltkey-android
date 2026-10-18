@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,7 @@ import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.data.isAttested
 import net.keltsch.keltkey.data.scheduledDeletion
 import java.text.DateFormat
+import java.text.NumberFormat
 import java.util.Date
 
 /**
@@ -279,11 +281,13 @@ private fun TopBarIcon(look: ButtonLook) {
 private fun PropertyTable(item: CredentialItem, countdownWords: String?) {
     val e = item.entity
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
+    val locale = LocalConfiguration.current.locales[0]
+    val numberFormat = remember(locale) { NumberFormat.getIntegerInstance(locale) } // "1,234" / "1.234"
     val rows = listOf(
         stringResource(R.string.label_created) to dateFormat.format(Date(e.createdAt)),
         stringResource(R.string.label_last_used) to
             (e.lastUsedAt?.let { dateFormat.format(Date(it)) } ?: stringResource(R.string.never)),
-        stringResource(R.string.label_sign_counter) to e.signCount.toString(),
+        stringResource(R.string.label_sign_counter) to numberFormat.format(e.signCount),
         stringResource(R.string.label_attestation_tag) to tagValue(e.attestation),
         // The real rpId, verbatim — never the normalized name (R4.8).
         stringResource(R.string.label_url) to e.rpId,

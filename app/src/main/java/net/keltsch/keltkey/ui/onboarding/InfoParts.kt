@@ -87,7 +87,7 @@ fun WarningCard(heading: String, content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun WarningParagraphs() {
     val appName = stringResource(R.string.app_name)
-    Text(stringResource(R.string.welcome_lose_access))
+    Text(stringResource(R.string.welcome_lose_access, appName))
     Text(stringResource(R.string.welcome_reset, appName))
     Text(stringResource(R.string.welcome_no_backup, appName))
     Text(stringResource(R.string.welcome_sync, appName))

@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -39,7 +40,7 @@ fun DisplayNameDialog(current: String, onDismiss: () -> Unit, onConfirm: (String
     val check = DisplayNameRules.check(value.text)
     val canConfirm = check is DisplayNameCheck.UseDefault || check is DisplayNameCheck.Valid
     val error = when (check) {
-        is DisplayNameCheck.TooLong -> stringResource(R.string.name_error_too_long, check.length, MAX_DISPLAY_NAME)
+        is DisplayNameCheck.TooLong -> pluralStringResource(R.plurals.name_error_too_long, check.length, check.length, MAX_DISPLAY_NAME)
         DisplayNameCheck.ForbiddenCharacter -> stringResource(R.string.name_error_forbidden)
         else -> null
     }

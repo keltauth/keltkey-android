@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German (Germany), catalog folder de-DE of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Unbenanntes Konto</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Sichere Hardware</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey erzeugt und speichert den Passkey in der sicheren Hardware dieses Smartphones. Er lässt sich nicht kopieren, synchronisieren oder sichern. Registriere unbedingt auch einen Passkey auf einem weiteren Gerät.</string>
+    <string name="prompt_create_title">Passkey für %1$s erstellen</string>
+    <string name="prompt_get_title">Bei %1$s anmelden</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Die App oder Website hat eine ungültige Passkey-Anfrage gesendet.</string>
+    <string name="error_unsupported_algorithm">Diese Website akzeptiert den Schlüsseltyp nicht, den KeltKey verwendet (ES256).</string>
+    <string name="error_credential_excluded">KeltKey hat für dieses Konto auf dieser Website bereits einen Passkey.</string>
+    <string name="error_caller_not_verified">KeltKey konnte nicht überprüfen, ob die anfragende App zu dieser Website gehört, und hat die Anfrage deshalb abgelehnt.</string>
+    <string name="error_asset_links_unavailable">KeltKey konnte die App-Verknüpfungen der Website nicht prüfen. Prüfe, ob du online bist, und versuche es noch einmal.</string>
+    <string name="error_no_screen_lock">KeltKey benötigt eine Displaysperre (PIN, Muster oder Passwort). Richte eine in den Einstellungen des Smartphones ein und versuche es noch einmal.</string>
+    <string name="error_not_allowed">Die Überprüfung ist fehlgeschlagen oder hat zu lange gedauert. Bitte versuche es später noch einmal.</string>
+    <string name="error_strongbox_retry">Das Speichern im Sicherheitschip (StrongBox) ist auf diesem Gerät fehlgeschlagen. Bitte versuche es noch einmal; KeltKey verwendet jetzt die vertrauenswürdige Ausführungsumgebung (TEE) des Smartphones.</string>
+    <string name="error_key_invalidated">Dieser Passkey wurde zerstört, als die Displaysperre entfernt wurde. Lösche ihn in KeltKey und registriere einen neuen.</string>
+    <string name="error_software_key_refused">Dieses Smartphone konnte den Schlüssel nicht in sicherer Hardware speichern, deshalb hat KeltKey das Erstellen des Passkeys abgelehnt.</string>
+    <string name="error_key_generation_failed">KeltKey konnte keinen Schlüssel in sicherer Hardware erstellen. Bitte versuche es noch einmal.</string>
+    <string name="error_credential_not_found">Dieser Passkey ist in KeltKey nicht mehr verfügbar.</string>
+    <string name="error_welcome_not_accepted">Bevor du einen Passkey erstellst, öffne KeltKey und bestätige, dass du auch einen weiteren Sicherheitsschlüssel registrierst.</string>
+    <string name="error_internal">In KeltKey ist ein Fehler aufgetreten. Bitte versuche es noch einmal.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey macht dieses Smartphone zu einem Sicherheitsschlüssel. Jeder Passkey wird in der sicheren Hardware des Smartphones (StrongBox oder TEE) erstellt und kann nie herauskopiert werden – nicht einmal von KeltKey. Wie bei einem Hardware-Sicherheitsschlüssel wird er weder synchronisiert noch gesichert.</string>
+    <string name="info_title">Info</string>
+    <string name="warning_heading">Warnung: Es gibt keine Sicherung</string>
+    <string name="welcome_lose_access">%1$s verhält sich wie ein physischer Sicherheitsschlüssel: Wird es zurückgesetzt oder geht das Smartphone verloren, verlierst du den Zugriff auf alle Passkeys darin.</string>
+    <string name="welcome_reset">Dabei lässt sich %1$s leichter versehentlich zurücksetzen als ein physischer Schlüssel. Das Deinstallieren von %1$s, „Speicherinhalt löschen“, das Zurücksetzen auf die Werkseinstellungen, ein Zurücksetzen durch deinen Geräteadministrator oder das Entfernen der Displaysperre zerstört dauerhaft alle Passkeys von %1$s.</string>
+    <string name="welcome_no_backup">Es gibt keine Sicherung. Verwende %1$s nur, wenn du außerdem einen physischen Sicherheitsschlüssel hast, der nicht davon abhängt. %1$s macht die Anmeldung auf diesem Smartphone bequemer, ersetzt aber nicht deinen Hauptschlüssel.</string>
+    <string name="welcome_sync">Wenn du deine Passkeys synchronisieren möchtest, verwende stattdessen den Passwortmanager deines Smartphones. %1$s gibt Schlüssel bewusst nie weiter und strebt dasselbe Sicherheitsniveau an wie ein physischer Sicherheitsschlüssel.</string>
+    <string name="welcome_confirm">Ich registriere bei allen Apps und Websites, für die ich %1$s verwende, auch einen weiteren Sicherheitsschlüssel und verlasse mich nicht allein auf %1$s</string>
+    <string name="welcome_confirmed_on">bestätigt am %1$s</string>
+    <string name="continue_button">Weiter</string>
+    <string name="warning_accepted">Akzeptiert</string>
+    <string name="onboarding_setup_heading">Einrichtung</string>
+    <string name="onboarding_setup_steps">1. Lass deinen Passwortmanager als „Bevorzugter Dienst“ eingestellt.\n2. Aktiviere %1$s unter „Weitere Dienste“.</string>
+    <string name="open_passkey_settings">Passkey-Einstellungen öffnen</string>
+    <string name="settings_fallback">Öffne Einstellungen › Passwörter, Passkeys &amp; Konten (Samsung: Allgemeine Verwaltung › Passwörter, Passkeys und Autofill).</string>
+    <string name="status_enabled">%1$s ist aktiviert</string>
+    <string name="status_disabled">Noch nicht aktiviert</string>
+    <string name="status_unknown">Status unbekannt</string>
+    <string name="onboarding_service_limit">Android erlaubt nur eine begrenzte Anzahl aktivierter Dienste (meist 5, einschließlich des bevorzugten Dienstes). Wenn du KeltKey nicht aktivieren kannst, deaktiviere einen Dienst, den du nicht verwendest.</string>
+    <string name="onboarding_not_preferred">Lege %1$s nicht als bevorzugten Dienst fest: Damit lassen sich keine Passwörter ausfüllen.</string>
+    <string name="onboarding_create_heading">Passkey erstellen</string>
+    <string name="onboarding_create">1. Öffne in deinem Browser eine Website, die Passkeys unterstützt, und melde dich in deinem Konto an.\n2. Wähle in den Sicherheitseinstellungen des Kontos aus, dass du einen Passkey hinzufügen möchtest.\n3. Android schlägt zuerst deinen bevorzugten Dienst vor. Tippe auf „Anders speichern“ → %1$s.</string>
+    <string name="onboarding_create_try">Zum ersten Ausprobieren eignet sich die Passkey-Demo-Website webauthn.io: Gib einen beliebigen Nutzernamen ein und tippe auf „Register“.</string>
+    <string name="info_computer_heading">Passkey über einen Computer erstellen</string>
+    <string name="info_computer_summary">QR-Code mit diesem Smartphone scannen</string>
+    <string name="info_computer_steps">1. Melde dich im Browser des Computers auf der Website an und wähle aus, dass du einen Passkey hinzufügen möchtest. Wenn der Browser anbietet, ein Smartphone oder ein anderes Gerät zu verwenden, wähle diese Option; er zeigt dann einen QR-Code an.\n2. Scanne den QR-Code mit der Kamera dieses Smartphones. Auf beiden Geräten muss Bluetooth aktiviert sein.\n3. Wähle auf dem Smartphone %1$s aus (wenn es nicht aufgeführt ist, tippe zuerst auf „Anders speichern“) und bestätige mit deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre.</string>
+    <string name="attestation_heading">Attestierung</string>
+    <string name="attestation_on">An</string>
+    <string name="attestation_off">Aus</string>
+    <string name="attestation_toggle">Attestierung senden, wenn eine Website danach fragt</string>
+    <string name="attestation_explanation">Wenn diese Einstellung aktiviert ist, weist %1$s einer Website nach, dass dein Passkey in der sicheren Hardware deines Smartphones gespeichert ist und nicht herauskopiert werden kann, genau wie ein physischer Sicherheitsschlüssel. Dazu signiert dein Smartphone die Registrierung mit seinem eigenen Zertifikat, wie es jeder Sicherheitschip tut. Websites, die die Attestierung erhalten, können unter Umständen erkennen, dass mehrere Passkeys auf demselben Smartphone registriert wurden.</string>
+    <string name="attestation_explanation_turn_off">Wenn du das nicht möchtest, deaktiviere die Attestierung, bevor du dich bei einer Website registrierst. %1$s verhält sich dann nicht mehr genau wie ein physischer Sicherheitsschlüssel, weil es keine Attestierung mehr anbietet. Lehnt eine Website deshalb die Registrierung ab, aktiviere die Attestierung und versuche es noch einmal.</string>
+    <string name="show_passkeys">Passkeys anzeigen</string>
+    <string name="no_credential_manager_heading">Credential Manager nicht verfügbar</string>
+    <string name="no_credential_manager">Dieses Smartphone bietet den Credential Manager von Android nicht, den %1$s benötigt, um als Passkey-Anbieter zu funktionieren. Deshalb kann %1$s derzeit nicht verwendet werden.</string>
+    <string name="no_credential_manager_hint">Du kannst versuchen, das Smartphone neu zu starten. Wenn das nicht hilft, suche nach einem Android-Update oder frage den Hersteller des Smartphones, ob es den Credential Manager unterstützt.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Noch keine Passkeys. Um einen zu erstellen, öffne eine Website oder App, die Passkeys unterstützt (zum Beispiel https://webauthn.io), registriere dich und wähle „Anders speichern“ → %1$s.</string>
+    <string name="search_hint">Passkeys filtern</string>
+    <string name="search_clear">Filter löschen</string>
+    <string name="search_no_match">Keine Passkeys für „%1$s“ gefunden</string>
+    <string name="name_marker_a11y">%1$s, attestiert</string>
+    <string name="name_broken_a11y">%1$s, defekt</string>
+    <string name="name_broken_attested_a11y">%1$s, attestiert, defekt</string>
+    <string name="back">Zurück</string>
+    <string name="label_created">Erstellt:</string>
+    <string name="label_last_used">Zuletzt verwendet:</string>
+    <string name="label_sign_counter">Signaturzähler:</string>
+    <string name="label_attestation_tag">Attestierungsart:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Attestiert</string>
+    <string name="broken_pill">Defekt</string>
+    <string name="pill_a11y">%1$s. Tippe, um zu erfahren, was das bedeutet.</string>
+    <string name="explain_dismiss">Erklärung schließen</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Der Schlüssel dieses Passkeys liegt im separaten Sicherheitschip (StrongBox) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
+    <string name="explain_tee">Der Schlüssel dieses Passkeys liegt in der vertrauenswürdigen Ausführungsumgebung (TEE) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
+    <string name="explain_unknown_secure">Der Schlüssel dieses Passkeys liegt in der sicheren Hardware dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey. Um welche Art von sicherer Hardware es sich handelt, konnte KeltKey nicht feststellen.</string>
+    <string name="explain_attested">Bei der Registrierung dieses Passkeys hat %1$s der Website attestiert, dass sein Schlüssel in der sicheren Hardware dieses Smartphones gespeichert ist und nicht herauskopiert werden kann.</string>
+    <string name="explain_attested_via_client">Bei der Registrierung dieses Passkeys hat %1$s dem Browser attestiert, dass sein Schlüssel in der sicheren Hardware dieses Smartphones gespeichert ist und nicht herauskopiert werden kann. Ob der Browser das an die Website weitergegeben hat, ist offen.</string>
+    <string name="explain_broken">Dieser Passkey ist noch in KeltKey aufgeführt, aber sein Schlüssel in der sicheren Hardware des Smartphones ist nicht mehr vorhanden, sodass du dich damit nicht mehr anmelden kannst.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Wiederherstellen</string>
+    <string name="delete_now">Jetzt löschen</string>
+    <string name="prompt_delete_title">Passkey für %1$s endgültig löschen</string>
+    <string name="deleted_pill">Gelöscht</string>
+    <string name="explain_deleted">Dieser Passkey wird %1$s endgültig gelöscht. Stelle ihn wieder her, um ihn zu behalten.</string>
+    <string name="explain_deleted_broken">Dieser Passkey wird %1$s entfernt.</string>
+    <string name="label_scheduled_deletion">Geplante Löschung:</string>
+    <string name="scheduled_deletion_none">keine</string>
+    <string name="ghost_row_a11y">gelöscht, wird %1$s entfernt</string>
+    <string name="countdown_under_an_hour">in weniger als einer Stunde</string>
+    <plurals name="countdown_days">
+        <item quantity="one">in %d Tag</item>
+        <item quantity="other">in %d Tagen</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">in %d Stunde</item>
+        <item quantity="other">in %d Stunden</item>
+    </plurals>
+    <string name="recently_deleted_header">Kürzlich gelöscht (%1$d)</string>
+    <string name="section_collapsed">minimiert</string>
+    <string name="section_expanded">maximiert</string>
+    <string name="section_show">maximieren</string>
+    <string name="section_hide">minimieren</string>
+    <string name="attestation_tag_none">keine</string>
+    <string name="attestation_tag_android_key_via_client">android-key (an den Browser übergeben)</string>
+    <string name="never">nie</string>
+    <string name="delete">Löschen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="edit_name">Namen bearbeiten</string>
+    <string name="edit_name_title">Namen bearbeiten</string>
+    <string name="edit_name_label">Name</string>
+    <string name="save">Speichern</string>
+    <string name="name_default">Standard verwenden</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Zu lang: %1$d Zeichen, höchstens %2$d.</item>
+        <item quantity="other">Zu lang: %1$d Zeichen, höchstens %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Enthält ein Steuerzeichen oder ein unsichtbares Formatierungszeichen.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Websitesymbol aktualisieren</string>
+    <string name="refresh_icon_busy">Websitesymbol wird aktualisiert</string>
+</resources>

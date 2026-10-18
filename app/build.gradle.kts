@@ -56,7 +56,9 @@ android {
             applicationIdSuffix = ".dev"
             signingConfigs.findByName("dev")?.let { signingConfig = it }
             // Pseudolocales for layout/i18n testing: en-XA (accented, expanded text) and
-            // ar-XB (RTL, mirrored text). Pick them on the device under Developer options.
+            // ar-XB (RTL, mirrored text), generated for debug builds only. Both are selectable as
+            // system language under Developer options; ar-XB also per app in the per-app language
+            // picker (it is listed in res/xml/locales_config.xml).
             isPseudoLocalesEnabled = true
         }
         // release keeps the defaults: no signing config.
@@ -80,6 +82,17 @@ kotlin {
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+// TranslationCatalogTest reads the i18n catalog, the registry and the string resources; declare them
+// so that a change to any of them re-runs the unit tests (.kiro/steering/keltkey-i18n.md).
+val i18nFiles = files(
+    rootProject.file("i18n/TRANSLATION_KEYS.md"),
+    rootProject.file("i18n/LANGUAGES.md"),
+    fileTree("src/main/res") { include("values*/strings.xml", "xml/locales_config.xml") },
+)
+tasks.withType<Test>().configureEach {
+    inputs.files(i18nFiles).withPropertyName("i18nFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {

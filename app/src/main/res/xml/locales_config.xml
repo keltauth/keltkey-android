@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Languages the app offers under Settings → Apps → KeltKey → Language. Add a locale here
-     together with its res/values-<locale>/ translation. Debug builds override this file
-     (src/debug/res/xml/locales_config.xml) to add pseudolocales. -->
+<!-- Languages offered under Settings → Apps → KeltKey → Language. One tag per catalog folder in
+     i18n/LANGUAGES.md (the picker offers every region of a listed language), plus the ar-XB
+     pseudolocale: its resources exist only in debug builds (isPseudoLocalesEnabled) and Android
+     offers it only while Developer options are on. See .kiro/steering/keltkey-i18n.md. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en-US" />
+    <locale android:name="de-DE" />
+    <locale android:name="ar-XB" />
 </locale-config>
