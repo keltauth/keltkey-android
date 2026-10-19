@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">Det finns ingen säkerhetskopia. Se till att du kan logga in på varje konto som du använder med %1$s, även utan den här telefonen, till exempel med en nyckel på en annan enhet eller med återställningskoder som du förvarar på ett säkert ställe. %1$s gör det bekvämare att logga in med den här telefonen men får aldrig vara ditt enda sätt att logga in.</string>
     <string name="welcome_sync">Om du vill att dina nycklar ska synkroniseras använder du telefonens lösenordshanterare i stället. %1$s delar medvetet aldrig sina nycklar och strävar efter samma säkerhetsnivå som en fysisk säkerhetsnyckel.</string>
     <string name="welcome_confirm">Jag förlitar mig inte enbart på %1$s: jag ser till att jag kan logga in på varje konto som jag använder med %1$s, även utan den här telefonen, till exempel med en nyckel på en annan enhet eller med återställningskoder som jag förvarar på ett säkert ställe.</string>
-    <string name="welcome_confirmed_on">bekräftat den %1$s</string>
+    <string name="welcome_confirmed_on">Bekräftat den %1$s:</string>
     <string name="continue_button">Fortsätt</string>
     <string name="warning_accepted">Godkänd</string>
     <string name="onboarding_setup_heading">Konfiguration</string>

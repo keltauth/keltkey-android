@@ -1,7 +1,10 @@
 package net.keltsch.keltkey.data
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.Log
+import java.util.Locale
+import net.keltsch.keltkey.R
 
 /**
  * User settings and state that the provider and the registration path read (design §9). Its own SharedPreferences file,
@@ -11,6 +14,7 @@ import android.util.Log
  * so after a reinstall the setting is on again (R3.5) and the welcome acceptance is reset.
  */
 class AppSettings(context: Context) {
+    private val appContext = context.applicationContext
     private val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
     /**
@@ -31,42 +35,62 @@ class AppSettings(context: Context) {
             }
         }
 
-    /**
-     * When the user accepted the Welcome page, in epoch milliseconds, or null if not accepted
-     * (welcome-gate-info-page M4, T1). Only a stored Long greater than 0 counts; a missing key,
-     * a hand-edited non-Long and 0 or less count as not accepted, the safe side.
-     */
-    val welcomeAcceptedAt: Long?
-        get() = try {
-            prefs.getLong(KEY_WELCOME_ACCEPTED_AT, 0L).takeIf { it > 0L }
-        } catch (e: ClassCastException) {
-            Log.w(TAG, "AppSettings: welcome_accepted_at unreadable; treating as not accepted", e)
-            null
-        }
+    /** The reference hash of this build's en_US condition text (store-accepted-condition-text M3, T6); computed once. */
+    private val referenceHash: String by lazy { conditionReferenceHash(referenceConditionText()) }
+
+    private val acceptance = WelcomeAcceptance(
+        object : AcceptanceStorage {
+            override fun snapshot(): Map<String, *> = prefs.all
+
+            // One edit and one commit, so the three values are written together or not at all (T2).
+            override fun write(acceptance: Acceptance): Boolean = prefs.edit()
+                .putLong(KEY_ACCEPTED_AT, acceptance.acceptedAt)
+                .putString(KEY_ACCEPTED_TEXT, acceptance.acceptedText)
+                .putString(KEY_ACCEPTED_REFERENCE_HASH, acceptance.acceptedReferenceHash)
+                .commit()
+        },
+        referenceHash = { referenceHash },
+    )
 
     /**
-     * Whether the Welcome page was accepted: exactly when its moment is stored (M4). Read by
-     * MainActivity, the provider's create query and Authenticator. There is no way to revoke it.
+     * The current acceptance, or null: the Welcome gate (store-accepted-condition-text M4). A record that
+     * is incomplete or no longer matches the en_US condition text counts as null but stays stored (M6).
+     * Read by MainActivity.
+     */
+    val welcomeAcceptance: Acceptance?
+        get() = acceptance.current
+
+    /**
+     * Whether a current acceptance exists (store-accepted-condition-text M4, T4). Read by MainActivity,
+     * the provider's create query and Authenticator.
      */
     val welcomeAccepted: Boolean
-        get() = welcomeAcceptedAt != null
+        get() = welcomeAcceptance != null
 
     /**
-     * Stores the acceptance for good (until Clear storage or reinstall) and returns its moment. An
-     * already stored moment is kept, so the date never changes.
+     * Stores the acceptance of [displayedText], the condition as shown on the Welcome page, and returns
+     * the acceptance in effect (store-accepted-condition-text M1, M6). A current acceptance is kept;
+     * otherwise the record is overwritten.
      */
-    fun acceptWelcome(): Long {
-        welcomeAcceptedAt?.let { return it }
-        val now = System.currentTimeMillis()
-        if (!prefs.edit().putLong(KEY_WELCOME_ACCEPTED_AT, now).commit()) {
-            Log.w(TAG, "AppSettings: cannot save welcome_accepted_at")
-        }
-        return now
+    fun acceptWelcome(displayedText: String): Acceptance {
+        val result = acceptance.accept(displayedText, System.currentTimeMillis())
+        if (result.writeFailed) Log.w(TAG, "AppSettings: cannot save the welcome acceptance")
+        return result.acceptance
+    }
+
+    /** The reference hash of this build, for the acceptance log line (store-accepted-condition-text T7). */
+    val welcomeReferenceHash: String
+        get() = referenceHash
+
+    /** The en_US condition text, independent of the app's and the system's locale (store-accepted-condition-text M3). */
+    private fun referenceConditionText(): String {
+        val config = Configuration(appContext.resources.configuration).apply { setLocale(Locale.US) }
+        val us = appContext.createConfigurationContext(config)
+        return us.getString(R.string.welcome_confirm, us.getString(R.string.app_name))
     }
 
     private companion object {
         const val TAG = "KeltKey"
         const val KEY_SEND_ATTESTATION = "send_attestation"
-        const val KEY_WELCOME_ACCEPTED_AT = "welcome_accepted_at"
     }
 }

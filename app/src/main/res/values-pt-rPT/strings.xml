@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">Não existe cópia de segurança. Certifique-se de que consegue iniciar sessão em cada conta que utilize com %1$s, mesmo sem este telemóvel, por exemplo, com uma chave de acesso noutro dispositivo ou com códigos de recuperação conservados num local seguro. %1$s torna a utilização deste telemóvel mais cómoda, mas nunca deve ser a sua única forma de iniciar sessão.</string>
     <string name="welcome_sync">Se quiser que as suas chaves de acesso sejam sincronizadas, utilize antes o gestor de palavras-passe do seu telemóvel. %1$s nunca partilha chaves, propositadamente, com o objetivo de atingir o mesmo nível de segurança de uma chave de segurança física.</string>
     <string name="welcome_confirm">Não dependo apenas de %1$s: certifico-me de que consigo iniciar sessão em cada conta que utilizo com %1$s, mesmo sem este telemóvel, por exemplo, com uma chave de acesso noutro dispositivo ou com códigos de recuperação conservados num local seguro.</string>
-    <string name="welcome_confirmed_on">confirmado em %1$s</string>
+    <string name="welcome_confirmed_on">Confirmado em %1$s:</string>
     <string name="continue_button">Continuar</string>
     <string name="warning_accepted">Aceite</string>
     <string name="onboarding_setup_heading">Configuração</string>

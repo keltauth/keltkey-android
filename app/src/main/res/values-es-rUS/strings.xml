@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">No hay copia de seguridad. Asegúrate de poder acceder a cada cuenta que uses con %1$s, incluso sin este teléfono, por ejemplo, con una llave de acceso en otro dispositivo o con códigos de recuperación conservados en un lugar seguro. %1$s te aporta comodidad en este teléfono, pero nunca debe ser tu única forma de acceder.</string>
     <string name="welcome_sync">Si quieres que tus llaves de acceso se sincronicen, usa en su lugar el administrador de contraseñas de tu teléfono. %1$s nunca comparte claves de forma deliberada, con el objetivo de ofrecer el mismo nivel de seguridad que una llave de seguridad física.</string>
     <string name="welcome_confirm">No dependo solo de %1$s: me aseguro de poder acceder a cada cuenta que uso con %1$s, incluso sin este teléfono, por ejemplo, con una llave de acceso en otro dispositivo o con códigos de recuperación conservados en un lugar seguro.</string>
-    <string name="welcome_confirmed_on">confirmado el %1$s</string>
+    <string name="welcome_confirmed_on">Confirmado el %1$s:</string>
     <string name="continue_button">Continuar</string>
     <string name="warning_accepted">Aceptado</string>
     <string name="onboarding_setup_heading">Configuración</string>

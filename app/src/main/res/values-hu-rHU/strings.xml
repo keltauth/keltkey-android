@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">Nincs biztonsági mentés. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni minden olyan fiókba, amelyet a(z) %1$s alkalmazással használ, például egy másik eszközön lévő azonosítókulccsal vagy biztonságos helyen tárolt helyreállítási kódokkal. A(z) %1$s alkalmazás kényelmesebbé teszi a bejelentkezést ezen a telefonon, de soha nem lehet ez az egyetlen bejelentkezési módja.</string>
     <string name="welcome_sync">Ha szinkronizálni szeretné azonosítókulcsait, használja inkább a telefon jelszókezelőjét. A(z) %1$s alkalmazás szándékosan soha nem osztja meg a kulcsokat, hogy egy fizikai biztonsági kulccsal azonos szintű biztonságot nyújtson.</string>
     <string name="welcome_confirm">Nem kizárólag a(z) %1$s alkalmazásra hagyatkozom: meggyőződöm arról, hogy e telefon nélkül is be tudok jelentkezni minden olyan fiókba, amelyet a(z) %1$s alkalmazással használok, például egy másik eszközön lévő azonosítókulccsal vagy biztonságos helyen tárolt helyreállítási kódokkal.</string>
-    <string name="welcome_confirmed_on">megerősítve: %1$s</string>
+    <string name="welcome_confirmed_on">Megerősítve %1$s:</string>
     <string name="continue_button">Folytatás</string>
     <string name="warning_accepted">Elfogadva</string>
     <string name="onboarding_setup_heading">Kezdeti beállítás</string>

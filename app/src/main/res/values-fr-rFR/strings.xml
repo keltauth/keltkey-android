@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">Il n’y a aucune sauvegarde. Assurez-vous de pouvoir vous connecter à chaque compte que vous utilisez avec %1$s, même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil ou avec des codes de récupération conservés en lieu sûr. %1$s apporte du confort sur ce téléphone, mais ne doit jamais être votre seul moyen de vous connecter.</string>
     <string name="welcome_sync">Si vous souhaitez que vos clés d’accès soient synchronisées, utilisez plutôt le gestionnaire de mots de passe de votre téléphone. %1$s ne partage délibérément jamais les clés, afin d’offrir le même niveau de sécurité qu’une clé de sécurité physique.</string>
     <string name="welcome_confirm">Je ne compte pas uniquement sur %1$s : je m’assure de pouvoir me connecter à chaque compte que j’utilise avec %1$s, même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil ou avec des codes de récupération conservés en lieu sûr.</string>
-    <string name="welcome_confirmed_on">confirmé le %1$s</string>
+    <string name="welcome_confirmed_on">Confirmé le %1$s :</string>
     <string name="continue_button">Continuer</string>
     <string name="warning_accepted">Accepté</string>
     <string name="onboarding_setup_heading">Configuration</string>

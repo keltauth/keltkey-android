@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -97,29 +99,27 @@ private val CheckSize = 24.dp
 private val CheckGap = 12.dp
 
 /**
- * The confirmed Welcome statement, checkmarked, and the date it was confirmed on, at the end of the
- * Info page's Warning section (welcome-gate-info-page M19, T15); read as
- * "Accepted, …, confirmed on …".
+ * The date the Welcome statement was confirmed on, then the confirmed statement, checkmarked, at the
+ * end of the Info page's Warning section (store-accepted-condition-text M10, T9); one TalkBack element
+ * read as "Confirmed on …: Accepted, …". [statement] is the stored text as accepted, never the current
+ * resource (store-accepted-condition-text M7).
  */
 @Composable
-fun AcceptedStatement(confirmedOn: String) {
-    val appName = stringResource(R.string.app_name)
+fun AcceptedStatement(statement: String, confirmedOn: String) {
+    val confirmed = stringResource(R.string.welcome_confirmed_on, confirmedOn)
+    val accepted = stringResource(R.string.warning_accepted)
     Column(
         Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {},
+            .clearAndSetSemantics { contentDescription = "$confirmed $accepted, $statement" },
     ) {
+        // Flush with the section's start edge, above the statement, which may be in another language (M10).
+        Text(confirmed, fontStyle = FontStyle.Italic)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Check, stringResource(R.string.warning_accepted), Modifier.size(CheckSize))
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(CheckSize))
             Spacer(Modifier.width(CheckGap))
-            Text(stringResource(R.string.welcome_confirm, appName), Modifier.weight(1f))
+            Text(statement, Modifier.weight(1f))
         }
-        // Starts where the statement's text starts, after the icon and the gap (M19).
-        Text(
-            stringResource(R.string.welcome_confirmed_on, confirmedOn),
-            Modifier.padding(start = CheckSize + CheckGap),
-            fontStyle = FontStyle.Italic,
-        )
     }
 }
 

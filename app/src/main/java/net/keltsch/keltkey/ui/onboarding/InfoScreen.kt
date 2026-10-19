@@ -47,6 +47,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import net.keltsch.keltkey.R
+import net.keltsch.keltkey.data.Acceptance
 
 /**
  * The Info page behind "← Info" (welcome-gate-info-page M6–M10, M13–M15, M17, M19, M20): the intro,
@@ -63,7 +64,7 @@ fun InfoScreen(
     providerState: ProviderState,
     settingsFallbackShown: Boolean,
     sendAttestation: Boolean,
-    acceptedAtMillis: Long,
+    acceptance: Acceptance,
     onSendAttestationChange: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
     onBack: () -> Unit,
@@ -225,7 +226,10 @@ fun InfoScreen(
                 warning = true,
             ) {
                 WarningParagraphs()
-                AcceptedStatement(acceptanceDate(acceptedAtMillis, ZoneId.systemDefault(), LocalConfiguration.current.locales[0]))
+                AcceptedStatement(
+                    acceptance.acceptedText,
+                    acceptanceDate(acceptance.acceptedAt, ZoneId.systemDefault(), LocalConfiguration.current.locales[0]),
+                )
             }
 
             OutlinedButton(

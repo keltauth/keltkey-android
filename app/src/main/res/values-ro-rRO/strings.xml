@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">Nu există copie de rezervă. Asigură-te că te poți conecta la fiecare cont pe care îl folosești cu %1$s, chiar și fără acest telefon, de exemplu cu o cheie de acces pe alt dispozitiv sau cu coduri de recuperare păstrate într-un loc sigur. %1$s îți oferă comoditate pe acest telefon, dar nu trebuie să fie niciodată singura ta modalitate de conectare.</string>
     <string name="welcome_sync">Dacă vrei ca cheile de acces să fie sincronizate, folosește în schimb managerul de parole al telefonului. %1$s nu partajează intenționat niciodată cheile, cu scopul de a oferi același nivel de securitate ca o cheie de securitate fizică.</string>
     <string name="welcome_confirm">Nu mă bazez doar pe %1$s: mă asigur că mă pot conecta la fiecare cont pe care îl folosesc cu %1$s, chiar și fără acest telefon, de exemplu cu o cheie de acces pe alt dispozitiv sau cu coduri de recuperare păstrate într-un loc sigur.</string>
-    <string name="welcome_confirmed_on">confirmat pe %1$s</string>
+    <string name="welcome_confirmed_on">Confirmat pe %1$s:</string>
     <string name="continue_button">Continuă</string>
     <string name="warning_accepted">Acceptat</string>
     <string name="onboarding_setup_heading">Configurare</string>

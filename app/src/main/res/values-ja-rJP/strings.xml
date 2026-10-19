@@ -41,7 +41,7 @@
     <string name="welcome_no_backup">バックアップはありません。%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしてください。%1$s はこのスマートフォンでのログインを便利にしますが、決してログインの唯一の手段にしないでください。</string>
     <string name="welcome_sync">パスキーを同期したい場合は、代わりにスマートフォンのパスワード マネージャーを使用してください。%1$s は物理的なセキュリティ キーと同じレベルのセキュリティを目指しているため、意図的に鍵を共有しません。</string>
     <string name="welcome_confirm">%1$s だけには頼りません：%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
-    <string name="welcome_confirmed_on">%1$s に確認済み</string>
+    <string name="welcome_confirmed_on">%1$s に確認済み：</string>
     <string name="continue_button">続行</string>
     <string name="warning_accepted">同意済み</string>
     <string name="onboarding_setup_heading">セットアップ</string>

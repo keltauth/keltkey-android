@@ -43,7 +43,7 @@
     <string name="welcome_no_backup">沒有任何備份。請確保即使沒有此手機亦能登入你透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密鑰，或存放在安全地方的復原碼。%1$s 讓你在此手機上使用更方便，但絕不能是你唯一的登入方式。</string>
     <string name="welcome_sync">如果你想同步密鑰，請改用手機的密碼管理工具。%1$s 刻意不分享任何金鑰，目標是達到與實體安全金鑰相同的安全級別。</string>
     <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有此手機亦能登入我透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密鑰，或存放在安全地方的復原碼。</string>
-    <string name="welcome_confirmed_on">已於 %1$s 確認</string>
+    <string name="welcome_confirmed_on">已於 %1$s 確認：</string>
     <string name="continue_button">繼續</string>
     <string name="warning_accepted">已接受</string>
     <string name="onboarding_setup_heading">設定</string>

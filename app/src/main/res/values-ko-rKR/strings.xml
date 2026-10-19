@@ -42,7 +42,7 @@
     <string name="welcome_no_backup">백업이 없습니다. %1$s에서 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요. %1$s 덕분에 이 휴대전화에서 더 편리하게 로그인할 수 있지만, 이것이 유일한 로그인 방법이 되어서는 절대 안 됩니다.</string>
     <string name="welcome_sync">패스키를 동기화하려면 대신 휴대전화의 비밀번호 관리자를 사용하세요. %1$s에서는 물리적 보안 키와 같은 수준의 보안을 목표로 하므로 의도적으로 키를 공유하지 않습니다.</string>
     <string name="welcome_confirm">%1$s에만 의존하지 않습니다: %1$s에서 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 합니다.</string>
-    <string name="welcome_confirmed_on">%1$s에 확인함</string>
+    <string name="welcome_confirmed_on">%1$s에 확인함:</string>
     <string name="continue_button">계속</string>
     <string name="warning_accepted">동의함</string>
     <string name="onboarding_setup_heading">설정 방법</string>

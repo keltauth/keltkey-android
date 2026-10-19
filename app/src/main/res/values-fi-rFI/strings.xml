@@ -41,7 +41,7 @@
     <string name="welcome_no_backup">Varmuuskopiota ei ole. Varmista, että voit kirjautua sisään jokaiselle tilille, jota käytät %1$s-sovelluksella, myös ilman tätä puhelinta, esimerkiksi avainkoodilla toisella laitteella tai palautuskoodeilla, jotka säilytät turvallisessa paikassa. %1$s tekee kirjautumisesta tällä puhelimella kätevämpää, mutta se ei saa koskaan olla ainoa tapasi kirjautua sisään.</string>
     <string name="welcome_sync">Jos haluat avainkoodien synkronoituvan, käytä sen sijaan puhelimesi salasanojen ylläpito-ohjelmaa. %1$s ei tarkoituksella koskaan jaa avaimia, ja sen tavoitteena on sama tietoturvan taso kuin fyysisellä suojausavaimella.</string>
     <string name="welcome_confirm">En luota pelkästään %1$s-sovellukseen: varmistan, että voin kirjautua sisään jokaiselle tilille, jota käytän %1$s-sovelluksella, myös ilman tätä puhelinta, esimerkiksi avainkoodilla toisella laitteella tai palautuskoodeilla, jotka säilytän turvallisessa paikassa.</string>
-    <string name="welcome_confirmed_on">vahvistettu %1$s</string>
+    <string name="welcome_confirmed_on">Vahvistettu %1$s:</string>
     <string name="continue_button">Jatka</string>
     <string name="warning_accepted">Hyväksytty</string>
     <string name="onboarding_setup_heading">Käyttöönotto</string>

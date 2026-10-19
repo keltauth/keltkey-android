@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">Não há backup. Certifique-se de que você consegue fazer login em cada conta que usa com %1$s, mesmo sem este smartphone, por exemplo, com uma chave de acesso em outro dispositivo ou com códigos de recuperação guardados em um local seguro. %1$s torna o uso deste smartphone mais cômodo, mas nunca deve ser sua única forma de fazer login.</string>
     <string name="welcome_sync">Se você quiser sincronizar suas chaves de acesso, use o gerenciador de senhas do seu smartphone em vez disso. %1$s nunca compartilha chaves, de propósito, buscando oferecer o mesmo nível de segurança de uma chave de segurança física.</string>
     <string name="welcome_confirm">Não dependo apenas do %1$s: me certifico de que consigo fazer login em cada conta que uso com %1$s, mesmo sem este smartphone, por exemplo, com uma chave de acesso em outro dispositivo ou com códigos de recuperação guardados em um local seguro.</string>
-    <string name="welcome_confirmed_on">confirmado em %1$s</string>
+    <string name="welcome_confirmed_on">Confirmado em %1$s:</string>
     <string name="continue_button">Continuar</string>
     <string name="warning_accepted">Aceito</string>
     <string name="onboarding_setup_heading">Configuração</string>

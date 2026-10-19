@@ -42,7 +42,7 @@
     <string name="welcome_no_backup">There is no backup. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a passkey on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
     <string name="welcome_sync">If you want your passkeys synced, use your phone’s password manager instead. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key.</string>
     <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s even without this phone, for example with a passkey on another device or with recovery codes kept in a safe place.</string>
-    <string name="welcome_confirmed_on">confirmed on %1$s</string>
+    <string name="welcome_confirmed_on">Confirmed on %1$s:</string>
     <string name="continue_button">Continue</string>
     <string name="warning_accepted">Accepted</string>
     <string name="onboarding_setup_heading">Setup</string>

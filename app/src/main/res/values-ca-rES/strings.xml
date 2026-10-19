@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">No hi ha còpia de seguretat. Assegura’t de poder iniciar la sessió en cada compte que utilitzis amb %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés en un altre dispositiu o amb codis de recuperació guardats en un lloc segur. %1$s t’aporta comoditat en aquest telèfon, però mai no ha de ser la teva única manera d’iniciar la sessió.</string>
     <string name="welcome_sync">Si vols que les teves claus d’accés se sincronitzin, utilitza en lloc d’això el gestor de contrasenyes del telèfon. %1$s no comparteix mai claus de manera deliberada, amb l’objectiu d’oferir el mateix nivell de seguretat que una clau de seguretat física.</string>
     <string name="welcome_confirm">No depenc només de %1$s: m’asseguro de poder iniciar la sessió en cada compte que utilitzo amb %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés en un altre dispositiu o amb codis de recuperació guardats en un lloc segur.</string>
-    <string name="welcome_confirmed_on">confirmat el %1$s</string>
+    <string name="welcome_confirmed_on">Confirmat el %1$s:</string>
     <string name="continue_button">Continua</string>
     <string name="warning_accepted">Acceptat</string>
     <string name="onboarding_setup_heading">Configuració</string>

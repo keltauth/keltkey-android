@@ -41,7 +41,7 @@
     <string name="welcome_no_backup">Neexistuje žádná záloha. Ujistěte se, že se ke každému účtu, který s %1$s používáte, můžete přihlásit i bez tohoto telefonu, například pomocí přístupového klíče v jiném zařízení nebo kódů pro obnovení uložených na bezpečném místě. %1$s zvyšuje pohodlí na tomto telefonu, ale nikdy nesmí být vaším jediným způsobem přihlášení.</string>
     <string name="welcome_sync">Pokud chcete přístupové klíče synchronizovat, použijte místo toho správce hesel ve svém telefonu. %1$s záměrně nikdy klíče nesdílí a usiluje o stejnou úroveň zabezpečení jako fyzický bezpečnostní klíč.</string>
     <string name="welcome_confirm">Nespoléhám se jen na %1$s: ujišťuji se, že se ke každému účtu, který s %1$s používám, mohu přihlásit i bez tohoto telefonu, například pomocí přístupového klíče v jiném zařízení nebo kódů pro obnovení uložených na bezpečném místě.</string>
-    <string name="welcome_confirmed_on">potvrzeno %1$s</string>
+    <string name="welcome_confirmed_on">Potvrzeno %1$s:</string>
     <string name="continue_button">Pokračovat</string>
     <string name="warning_accepted">Přijato</string>
     <string name="onboarding_setup_heading">Konfigurace</string>

@@ -41,7 +41,7 @@
     <string name="welcome_no_backup">Nie ma kopii zapasowej. Upewnij się, że możesz zalogować się na każde konto, którego używasz z %1$s, nawet bez tego telefonu, na przykład za pomocą klucza dostępu na innym urządzeniu lub kodów odzyskiwania przechowywanych w bezpiecznym miejscu. %1$s zwiększa wygodę na tym telefonie, ale nigdy nie może być Twoim jedynym sposobem logowania.</string>
     <string name="welcome_sync">Jeśli chcesz synchronizować klucze dostępu, użyj zamiast tego menedżera haseł w Twoim telefonie. %1$s celowo nigdy nie udostępnia kluczy, aby zapewnić ten sam poziom bezpieczeństwa co fizyczny klucz bezpieczeństwa.</string>
     <string name="welcome_confirm">Nie polegam wyłącznie na %1$s: upewniam się, że mogę zalogować się na każde konto, którego używam z %1$s, nawet bez tego telefonu, na przykład za pomocą klucza dostępu na innym urządzeniu lub kodów odzyskiwania przechowywanych w bezpiecznym miejscu.</string>
-    <string name="welcome_confirmed_on">potwierdzono %1$s</string>
+    <string name="welcome_confirmed_on">Potwierdzono %1$s:</string>
     <string name="continue_button">Dalej</string>
     <string name="warning_accepted">Zaakceptowano</string>
     <string name="onboarding_setup_heading">Konfiguracja</string>

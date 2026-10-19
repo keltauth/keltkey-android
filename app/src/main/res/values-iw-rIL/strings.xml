@@ -46,7 +46,7 @@
     <string name="welcome_no_backup">אין גיבוי. חשוב לוודא שאפשר להיכנס לכל חשבון שבו משתמשים ב-%1$s, גם בלי הטלפון הזה, למשל עם מפתח גישה במכשיר אחר או עם קודי שחזור שנשמרים במקום בטוח. האפליקציה %1$s מוסיפה נוחות בטלפון הזה, אבל אסור שהיא תהיה אי פעם הדרך היחידה שלך להיכנס לחשבון.</string>
     <string name="welcome_sync">אם רוצים שמפתחות הגישה יסונכרנו, כדאי להשתמש במקום זאת במנהל הסיסמאות של הטלפון. האפליקציה %1$s אף פעם לא משתפת מפתחות, וזה מכוון: המטרה היא רמת אבטחה זהה לזו של מפתח אבטחה פיזי.</string>
     <string name="welcome_confirm">לא אסתמך רק על %1$s: אדאג שאוכל להיכנס לכל חשבון שבו אשתמש ב-%1$s, גם בלי הטלפון הזה, למשל עם מפתח גישה במכשיר אחר או עם קודי שחזור שנשמרים במקום בטוח.</string>
-    <string name="welcome_confirmed_on">אושר ב-%1$s</string>
+    <string name="welcome_confirmed_on">אושר ב-%1$s:</string>
     <string name="continue_button">המשך</string>
     <string name="warning_accepted">התקבל</string>
     <string name="onboarding_setup_heading">הגדרה</string>

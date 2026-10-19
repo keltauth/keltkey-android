@@ -41,7 +41,7 @@
     <string name="welcome_no_backup">Er is geen back-up. Zorg dat je ook zonder deze telefoon kunt inloggen bij elk account dat je met %1$s gebruikt, bijvoorbeeld met een toegangssleutel op een ander apparaat of met herstelcodes die je op een veilige plek bewaart. %1$s maakt inloggen op deze telefoon makkelijker, maar mag nooit je enige manier zijn om in te loggen.</string>
     <string name="welcome_sync">Als je wilt dat je toegangssleutels worden gesynchroniseerd, gebruik je in plaats daarvan de wachtwoordmanager van je telefoon. %1$s deelt bewust nooit sleutels en streeft naar hetzelfde beveiligingsniveau als een fysieke beveiligingssleutel.</string>
     <string name="welcome_confirm">Ik vertrouw niet alleen op %1$s: ik zorg dat ik ook zonder deze telefoon kan inloggen bij elk account dat ik met %1$s gebruik, bijvoorbeeld met een toegangssleutel op een ander apparaat of met herstelcodes die ik op een veilige plek bewaar.</string>
-    <string name="welcome_confirmed_on">bevestigd op %1$s</string>
+    <string name="welcome_confirmed_on">Bevestigd op %1$s:</string>
     <string name="continue_button">Doorgaan</string>
     <string name="warning_accepted">Geaccepteerd</string>
     <string name="onboarding_setup_heading">Instellen</string>

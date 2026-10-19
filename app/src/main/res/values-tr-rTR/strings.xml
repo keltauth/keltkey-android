@@ -40,7 +40,7 @@
     <string name="welcome_no_backup">Yedek yok. %1$s ile kullandığınız her hesapta, bu telefon olmadan da oturum açabildiğinizden emin olun, örneğin başka bir cihazdaki bir geçiş anahtarıyla veya güvenli bir yerde saklanan kurtarma kodlarıyla. %1$s bu telefonda kolaylık sağlar ancak hiçbir zaman oturum açmanın tek yolunuz olmamalıdır.</string>
     <string name="welcome_sync">Geçiş anahtarlarınızın senkronize edilmesini istiyorsanız bunun yerine telefonunuzun şifre yöneticisini kullanın. %1$s, fiziksel bir güvenlik anahtarıyla aynı güvenlik düzeyini hedeflediği için anahtarları bilerek hiçbir zaman paylaşmaz.</string>
     <string name="welcome_confirm">Yalnızca %1$s uygulamasına bel bağlamıyorum: %1$s ile kullandığım her hesapta, bu telefon olmadan da oturum açabildiğimden emin oluyorum, örneğin başka bir cihazdaki bir geçiş anahtarıyla veya güvenli bir yerde saklanan kurtarma kodlarıyla.</string>
-    <string name="welcome_confirmed_on">%1$s tarihinde onaylandı</string>
+    <string name="welcome_confirmed_on">%1$s tarihinde onaylandı:</string>
     <string name="continue_button">Devam</string>
     <string name="warning_accepted">Kabul edildi</string>
     <string name="onboarding_setup_heading">Kurulum</string>

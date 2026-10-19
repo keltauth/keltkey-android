@@ -31,6 +31,7 @@ import net.keltsch.keltkey.R
 import net.keltsch.keltkey.appContainer
 import net.keltsch.keltkey.authenticator.AuthenticatorException
 import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
+import net.keltsch.keltkey.data.Acceptance
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.FOREGROUND_TICK_MILLIS
 import net.keltsch.keltkey.data.displayUser
@@ -58,7 +59,7 @@ import net.keltsch.keltkey.ui.theme.KeltKeyTheme
  * blocking screen for phones without a Credential Manager.
  */
 class MainActivity : FragmentActivity() {
-    private var welcomeAcceptedAt by mutableStateOf<Long?>(null)
+    private var acceptance by mutableStateOf<Acceptance?>(null)
     private var providerState by mutableStateOf(ProviderState.Disabled)
     private var settingsFallbackShown by mutableStateOf(false)
     private var sendAttestation by mutableStateOf(true)
@@ -70,31 +71,31 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = appContainer
-        welcomeAcceptedAt = container.settings.welcomeAcceptedAt
+        acceptance = container.settings.welcomeAcceptance
         sendAttestation = container.settings.sendAttestation
         providerState = readProviderState()
         setContent {
             KeltKeyTheme {
-                val acceptedAt = welcomeAcceptedAt
+                val current = acceptance
                 // Computed only without saved state, i.e. on a fresh start (M16, T6); after a rotation or a
                 // process restore the saved request wins, filtered through shownScreen.
-                var requested by rememberSaveable { mutableStateOf(startScreen(acceptedAt != null, providerState)) }
-                val screen = shownScreen(requested, acceptedAt != null, providerState)
+                var requested by rememberSaveable { mutableStateOf(startScreen(current != null, providerState)) }
+                val screen = shownScreen(requested, current != null, providerState)
                 val back = backTarget(screen)
                 BackHandler(enabled = back != null) { back?.let { requested = it } }
                 when (screen) {
                     AppScreen.NO_CREDENTIAL_MANAGER -> NoCredentialManagerScreen()
-                    AppScreen.WELCOME -> WelcomeScreen(onContinue = {
-                        welcomeAcceptedAt = container.settings.acceptWelcome()
-                        Log.i(TAG, "MainActivity: welcome accepted")
+                    AppScreen.WELCOME -> WelcomeScreen(onContinue = { statement ->
+                        acceptance = container.settings.acceptWelcome(statement)
+                        Log.i(TAG, "MainActivity: welcome accepted (reference ${container.settings.welcomeReferenceHash})")
                         requested = AppScreen.INFO
                     })
                     AppScreen.INFO -> InfoScreen(
                         providerState = providerState,
                         settingsFallbackShown = settingsFallbackShown,
                         sendAttestation = sendAttestation,
-                        // shownScreen shows INFO only while accepted, i.e. while a moment is stored (T6).
-                        acceptedAtMillis = checkNotNull(acceptedAt) { "Info page shown without acceptance" },
+                        // shownScreen shows INFO only while a current acceptance exists (store-accepted-condition-text M4).
+                        acceptance = checkNotNull(current) { "Info page shown without acceptance" },
                         onSendAttestationChange = {
                             // One process, so the next registration reads the new value (R3.4).
                             container.settings.sendAttestation = it
@@ -188,7 +189,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        welcomeAcceptedAt = appContainer.settings.welcomeAcceptedAt
+        acceptance = appContainer.settings.welcomeAcceptance
         providerState = readProviderState()             // never changes `requested` (M16)
     }
 

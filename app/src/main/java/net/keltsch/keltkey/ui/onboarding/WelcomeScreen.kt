@@ -29,12 +29,15 @@ import net.keltsch.keltkey.R
 
 /**
  * The Welcome page (welcome-gate-info-page M2, M4): the intro, the backup warning, the checkbox and
- * Continue, enabled only while the box is ticked. The box is never persisted (T17).
+ * Continue, enabled only while the box is ticked. The box is never persisted (T17). Continue passes the
+ * checkbox statement as shown; a repeated visit looks exactly like the first (store-accepted-condition-text M5).
  */
 @Composable
-fun WelcomeScreen(onContinue: () -> Unit) {
+fun WelcomeScreen(onContinue: (String) -> Unit) {
     var checked by rememberSaveable { mutableStateOf(false) }
     val appName = stringResource(R.string.app_name)
+    // Resolved once: the label shown is exactly the text stored on Continue (store-accepted-condition-text T5).
+    val statement = stringResource(R.string.welcome_confirm, appName)
     Scaffold { padding ->
         Column(
             Modifier
@@ -60,9 +63,9 @@ fun WelcomeScreen(onContinue: () -> Unit) {
                 // The whole row is the control, so the Checkbox itself must not be separately clickable.
                 Checkbox(checked = checked, onCheckedChange = null)
                 Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.welcome_confirm, appName), Modifier.weight(1f))
+                Text(statement, Modifier.weight(1f))
             }
-            Button(onClick = onContinue, enabled = checked, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { onContinue(statement) }, enabled = checked, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.continue_button))
             }
         }
