@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dutch (Netherlands), catalog folder values-nl-rNL/ (nl-NL) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Informal "je", ‘…’ quotes (nested “…”), ’ apostrophes, spaced en dash.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Naamloos account</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Beveiligde hardware</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey maakt en bewaart de toegangssleutel in de beveiligde hardware van deze telefoon. Kopiëren, synchroniseren of een back-up maken is niet mogelijk. Zorg dat je ook zonder deze telefoon kunt inloggen bij dit account, bijvoorbeeld met een toegangssleutel op een ander apparaat.</string>
+    <string name="prompt_create_title">Toegangssleutel maken voor %1$s</string>
+    <string name="prompt_get_title">Inloggen bij %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">De app of website heeft een ongeldig verzoek voor een toegangssleutel gestuurd.</string>
+    <string name="error_unsupported_algorithm">Deze website accepteert het sleuteltype niet dat KeltKey gebruikt (ES256).</string>
+    <string name="error_credential_excluded">KeltKey heeft al een toegangssleutel voor dit account op deze website.</string>
+    <string name="error_caller_not_verified">KeltKey kon niet verifiëren dat de app die het verzoek doet bij deze website hoort en heeft het verzoek daarom geweigerd.</string>
+    <string name="error_asset_links_unavailable">KeltKey kon de app-links van de website niet controleren. Zorg dat je online bent en probeer het opnieuw.</string>
+    <string name="error_no_screen_lock">KeltKey heeft een schermvergrendeling nodig (pincode, patroon of wachtwoord). Stel er een in via Instellingen op de telefoon en probeer het opnieuw.</string>
+    <string name="error_not_allowed">De verificatie is mislukt of verlopen. Probeer het later opnieuw.</string>
+    <string name="error_strongbox_retry">Opslaan in de beveiligingschip (StrongBox) is mislukt op dit apparaat. Probeer het opnieuw; KeltKey gebruikt nu de vertrouwde uitvoeringsomgeving (TEE) van de telefoon.</string>
+    <string name="error_key_invalidated">Deze toegangssleutel is vernietigd toen de schermvergrendeling werd verwijderd. Verwijder hem in KeltKey en registreer een nieuwe.</string>
+    <string name="error_software_key_refused">Deze telefoon kon de privésleutel niet in beveiligde hardware opslaan, dus KeltKey heeft geweigerd de toegangssleutel te maken.</string>
+    <string name="error_key_generation_failed">KeltKey kon geen privésleutel maken in beveiligde hardware. Probeer het opnieuw.</string>
+    <string name="error_credential_not_found">Deze toegangssleutel is niet meer beschikbaar in KeltKey.</string>
+    <string name="error_welcome_not_accepted">Voordat je een toegangssleutel maakt, open je KeltKey en bevestig je dat je ook zonder deze telefoon kunt inloggen.</string>
+    <string name="error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey maakt van deze telefoon een beveiligingssleutel. Elke toegangssleutel wordt gemaakt in de beveiligde hardware van de telefoon (StrongBox of TEE) en kan er nooit uit worden gekopieerd – zelfs niet door KeltKey. Net als een hardwarebeveiligingssleutel wordt hij niet gesynchroniseerd en wordt er geen back-up van gemaakt.</string>
+    <string name="info_title">Info</string>
+    <string name="warning_heading">Waarschuwing: er is geen back-up</string>
+    <string name="welcome_lose_access">%1$s werkt als een fysieke beveiligingssleutel: als de app wordt gereset of de telefoon kwijtraakt, verlies je de toegang tot alle toegangssleutels erin.</string>
+    <string name="welcome_reset">Maar %1$s is makkelijker per ongeluk te resetten dan een fysieke sleutel. Het verwijderen van %1$s, ‘Opslag wissen’, het terugzetten van de fabrieksinstellingen, een reset door je apparaatbeheerder of het verwijderen van de schermvergrendeling vernietigt definitief alle toegangssleutels van %1$s.</string>
+    <string name="welcome_no_backup">Er is geen back-up. Zorg dat je ook zonder deze telefoon kunt inloggen bij elk account dat je met %1$s gebruikt, bijvoorbeeld met een toegangssleutel op een ander apparaat of met herstelcodes die je op een veilige plek bewaart. %1$s maakt inloggen op deze telefoon makkelijker, maar mag nooit je enige manier zijn om in te loggen.</string>
+    <string name="welcome_sync">Als je wilt dat je toegangssleutels worden gesynchroniseerd, gebruik je in plaats daarvan de wachtwoordmanager van je telefoon. %1$s deelt bewust nooit sleutels en streeft naar hetzelfde beveiligingsniveau als een fysieke beveiligingssleutel.</string>
+    <string name="welcome_confirm">Ik vertrouw niet alleen op %1$s: ik zorg dat ik ook zonder deze telefoon kan inloggen bij elk account dat ik met %1$s gebruik, bijvoorbeeld met een toegangssleutel op een ander apparaat of met herstelcodes die ik op een veilige plek bewaar.</string>
+    <string name="welcome_confirmed_on">bevestigd op %1$s</string>
+    <string name="continue_button">Doorgaan</string>
+    <string name="warning_accepted">Geaccepteerd</string>
+    <string name="onboarding_setup_heading">Instellen</string>
+    <string name="onboarding_setup_steps">1. Laat je wachtwoordmanager ingesteld als ‘Voorkeursservice’.\n2. Zet %1$s aan onder ‘Aanvullende services’.</string>
+    <string name="open_passkey_settings">Instellingen voor toegangssleutels openen</string>
+    <string name="settings_fallback">Open Instellingen › Wachtwoorden, toegangssleutels, accounts.</string>
+    <string name="status_enabled">%1$s staat aan</string>
+    <string name="status_disabled">Nog niet aangezet</string>
+    <string name="status_unknown">Status onbekend</string>
+    <string name="onboarding_service_limit">Android staat maar een beperkt aantal aangezette services toe (meestal 5, inclusief de voorkeursservice). Als je KeltKey niet kunt aanzetten, zet je een service uit die je niet gebruikt.</string>
+    <string name="onboarding_not_preferred">Maak %1$s niet je voorkeursservice: de app kan geen wachtwoorden invullen.</string>
+    <string name="onboarding_create_heading">Een toegangssleutel maken</string>
+    <string name="onboarding_create">1. Open in je browser een site die toegangssleutels ondersteunt en log in bij je account.\n2. Kies in de beveiligingsinstellingen van het account om een toegangssleutel toe te voegen.\n3. Android stelt eerst je voorkeursservice voor. Tik op ‘Op een andere manier opslaan’ → %1$s.</string>
+    <string name="onboarding_create_try">Gebruik voor een eerste test de demosite voor toegangssleutels webauthn.io: vul een willekeurige gebruikersnaam in en tik op ‘Register’.</string>
+    <string name="info_computer_heading">Een toegangssleutel maken vanaf een computer</string>
+    <string name="info_computer_summary">Scan een QR-code met deze telefoon</string>
+    <string name="info_computer_steps">1. Open de site in de browser van de computer, log in en kies ervoor een toegangssleutel toe te voegen. Als de browser aanbiedt een telefoon of ander apparaat te gebruiken, kies je die optie; de browser toont dan een QR-code.\n2. Scan de QR-code met de camera van deze telefoon. Op beide apparaten moet Bluetooth aanstaan.\n3. Kies op de telefoon %1$s (tik eerst op ‘Op een andere manier opslaan’ als de app niet in de lijst staat) en bevestig met je vingerafdruk, gezicht of schermvergrendeling.</string>
+    <string name="attestation_heading">Attestatie</string>
+    <string name="attestation_on">Aan</string>
+    <string name="attestation_off">Uit</string>
+    <string name="attestation_toggle">Attestatie sturen als een site erom vraagt</string>
+    <string name="attestation_explanation">Als deze optie aanstaat, bewijst %1$s aan een site dat je toegangssleutel is opgeslagen in de beveiligde hardware van je telefoon en er niet uit kan worden gekopieerd, net zoals een fysieke beveiligingssleutel dat doet. Hiervoor ondertekent je telefoon de registratie met een eigen certificaat, zoals elke beveiligingschip doet. Sites die de attestatie ontvangen, kunnen mogelijk zien dat er meerdere toegangssleutels op dezelfde telefoon zijn geregistreerd.</string>
+    <string name="attestation_explanation_turn_off">Als je dat niet wilt, zet je attestatie uit voordat je je bij een site registreert. %1$s werkt dan niet meer precies als een fysieke beveiligingssleutel, omdat de app geen attestatie meer biedt. Als een site de registratie daarom weigert, zet je attestatie aan en probeer je het opnieuw.</string>
+    <string name="show_passkeys">Toegangssleutels tonen</string>
+    <string name="no_credential_manager_heading">Credential Manager niet beschikbaar</string>
+    <string name="no_credential_manager">Deze telefoon biedt geen Credential Manager van Android, die %1$s nodig heeft om als provider van toegangssleutels te werken, dus %1$s kan op dit moment niet worden gebruikt.</string>
+    <string name="no_credential_manager_hint">Je kunt proberen de telefoon opnieuw op te starten. Als dat niet helpt, zoek je naar een Android-update of vraag je de fabrikant of de telefoon Credential Manager ondersteunt.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Nog geen toegangssleutels. Als je er een wilt maken, open je een website of app die toegangssleutels ondersteunt (bijvoorbeeld https://webauthn.io), registreer je je en kies je ‘Op een andere manier opslaan’ → %1$s.</string>
+    <string name="search_hint">Toegangssleutels filteren</string>
+    <string name="search_clear">Filter wissen</string>
+    <string name="search_no_match">Er komen geen toegangssleutels overeen met ‘%1$s’</string>
+    <string name="name_marker_a11y">%1$s, geattesteerd</string>
+    <string name="name_broken_a11y">%1$s, defect</string>
+    <string name="name_broken_attested_a11y">%1$s, geattesteerd, defect</string>
+    <string name="back">Terug</string>
+    <string name="label_created">Gemaakt:</string>
+    <string name="label_last_used">Laatst gebruikt:</string>
+    <string name="label_sign_counter">Ondertekeningsteller:</string>
+    <string name="label_attestation_tag">Attestatietype:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Geattesteerd</string>
+    <string name="broken_pill">Defect</string>
+    <string name="pill_a11y">%1$s. Tik om te zien wat dit betekent.</string>
+    <string name="explain_dismiss">sluiten</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">De privésleutel van deze toegangssleutel wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
+    <string name="explain_tee">De privésleutel van deze toegangssleutel wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
+    <string name="explain_unknown_secure">De privésleutel van deze toegangssleutel wordt bewaard in de beveiligde hardware van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen om welk soort beveiligde hardware het gaat.</string>
+    <string name="explain_attested">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de site geattesteerd dat de privésleutel ervan is opgeslagen in de beveiligde hardware van deze telefoon en er niet uit kan worden gekopieerd.</string>
+    <string name="explain_attested_via_client">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de browser geattesteerd dat de privésleutel ervan is opgeslagen in de beveiligde hardware van deze telefoon en er niet uit kan worden gekopieerd. Het is niet zeker of de browser dit aan de site heeft doorgegeven.</string>
+    <string name="explain_broken">Deze toegangssleutel staat nog in KeltKey, maar de privésleutel ervan in de beveiligde hardware van de telefoon is verdwenen, dus je kunt er niet meer mee inloggen.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Herstellen</string>
+    <string name="delete_now">Nu verwijderen</string>
+    <string name="prompt_delete_title">Toegangssleutel voor %1$s definitief verwijderen</string>
+    <string name="deleted_pill">Verwijderd</string>
+    <string name="explain_deleted">Wordt %1$s definitief verwijderd. Herstel de toegangssleutel om hem te behouden.</string>
+    <string name="explain_deleted_broken">Wordt %1$s gewist.</string>
+    <string name="label_scheduled_deletion">Geplande verwijdering:</string>
+    <string name="scheduled_deletion_none">geen</string>
+    <string name="ghost_row_a11y">verwijderd, wordt %1$s gewist</string>
+    <string name="countdown_under_an_hour">over minder dan een uur</string>
+    <plurals name="countdown_days">
+        <item quantity="one">over %d dag</item>
+        <item quantity="other">over %d dagen</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">over %d uur</item>
+        <item quantity="other">over %d uur</item>
+    </plurals>
+    <string name="recently_deleted_header">Onlangs verwijderd (%1$d)</string>
+    <string name="section_collapsed">samengevouwen</string>
+    <string name="section_expanded">uitgevouwen</string>
+    <string name="section_show">tonen</string>
+    <string name="section_hide">verbergen</string>
+    <string name="attestation_tag_none">geen</string>
+    <string name="attestation_tag_android_key_via_client">android-key (doorgegeven aan de browser)</string>
+    <string name="never">nooit</string>
+    <string name="delete">Verwijderen</string>
+    <string name="cancel">Annuleren</string>
+    <string name="edit_name">Naam bewerken</string>
+    <string name="edit_name_title">Naam bewerken</string>
+    <string name="edit_name_label">Naam</string>
+    <string name="save">Opslaan</string>
+    <string name="name_default">Standaard gebruiken</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Te lang: %1$d teken, maximaal %2$d.</item>
+        <item quantity="other">Te lang: %1$d tekens, maximaal %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Bevat een besturingsteken of onzichtbaar opmaakteken.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Websitepictogram vernieuwen</string>
+    <string name="refresh_icon_busy">Websitepictogram wordt vernieuwd</string>
+</resources>

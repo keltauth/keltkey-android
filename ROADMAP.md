@@ -75,3 +75,6 @@ Status markers: **✅** complete and device-verified · **◩** implemented, ver
    - ✅ **6a. Thirteen more language variants** — English (UK), German (Switzerland), French (France, Canada), Italian, Spanish (Spain, Latin America), Catalan, Portuguese (Portugal, Brazil), Norwegian Bokmål, Danish and Swedish, each a complete catalog folder with its registry row and offered in the per-app language picker.
 
      Implemented; the device test is **complete: all checks pass** (see the [device-test checklist](.kiro/specs/i18n-add-languages/device-test.md)).
+   - ✅ **6b. Twenty more language variants** — English (Canada), Dutch, Finnish, Polish, Czech, Slovak, Ukrainian, Romanian, Hungarian, Turkish, Greek, Japanese, Korean, Chinese (Simplified; Traditional, Taiwan; Traditional, Hong Kong), Indonesian, Vietnamese, Arabic and Hebrew, each a complete catalog folder with its registry row and offered in the per-app language picker. Arabic and Hebrew are laid out right to left.
+
+     Implemented; the device test is **complete: all checks pass** (checks 100–119, one short check per folder that Android picks it; see the [device-test checklist](.kiro/specs/i18n-more-languages/device-test.md)).

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean (South Korea), catalog folder values-ko-rKR/ (ko-KR) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Polite -세요 instructions and 합니다 statements, ‘…’ quotes (nested “…”), no batchim-dependent particle
+     directly after a placeholder.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">확인</string>
+    <string name="unnamed_account">이름 없는 계정</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">보안 하드웨어</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey는 이 휴대전화의 보안 하드웨어에서 패스키를 생성하고 저장합니다. 패스키는 복사, 동기화, 백업할 수 없습니다. 이 계정에, 예를 들어 다른 기기의 패스키를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요.</string>
+    <string name="prompt_create_title">%1$s의 패스키 생성</string>
+    <string name="prompt_get_title">%1$s에 로그인</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">앱 또는 웹사이트에서 잘못된 패스키 요청을 보냈습니다.</string>
+    <string name="error_unsupported_algorithm">이 웹사이트는 KeltKey에서 사용하는 키 유형(ES256)을 허용하지 않습니다.</string>
+    <string name="error_credential_excluded">KeltKey에 이 웹사이트의 이 계정에 대한 패스키가 이미 있습니다.</string>
+    <string name="error_caller_not_verified">요청한 앱이 이 웹사이트에 속하는지 KeltKey에서 확인할 수 없어 요청을 거부했습니다.</string>
+    <string name="error_asset_links_unavailable">KeltKey에서 웹사이트의 앱 링크를 확인할 수 없습니다. 온라인 상태인지 확인한 후 다시 시도하세요.</string>
+    <string name="error_no_screen_lock">KeltKey를 사용하려면 화면 잠금(PIN, 패턴 또는 비밀번호)이 필요합니다. 휴대전화의 설정에서 화면 잠금을 설정한 후 다시 시도하세요.</string>
+    <string name="error_not_allowed">인증에 실패했거나 시간이 초과되었습니다. 나중에 다시 시도하세요.</string>
+    <string name="error_strongbox_retry">이 기기에서 보안 칩(StrongBox)에 저장하지 못했습니다. 다시 시도하세요. 이제 KeltKey에서 휴대전화의 신뢰할 수 있는 실행 환경(TEE)을 사용합니다.</string>
+    <string name="error_key_invalidated">화면 잠금이 삭제되어 이 패스키가 파기되었습니다. KeltKey에서 이 패스키를 삭제하고 새 패스키를 등록하세요.</string>
+    <string name="error_software_key_refused">이 휴대전화에서 보안 하드웨어에 키를 저장할 수 없어 KeltKey에서 패스키 생성을 거부했습니다.</string>
+    <string name="error_key_generation_failed">KeltKey에서 보안 하드웨어에 키를 생성하지 못했습니다. 다시 시도하세요.</string>
+    <string name="error_credential_not_found">이 패스키는 더 이상 KeltKey에 없습니다.</string>
+    <string name="error_welcome_not_accepted">패스키를 만들기 전에 KeltKey를 열고 이 휴대전화 없이도 로그인할 수 있음을 확인하세요.</string>
+    <string name="error_internal">KeltKey에서 문제가 발생했습니다. 다시 시도하세요.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey는 이 휴대전화를 보안 키로 만들어 줍니다. 모든 패스키는 휴대전화의 보안 하드웨어(StrongBox 또는 TEE) 안에서 생성되며 외부로 복사할 수 없습니다. KeltKey도 복사할 수 없습니다. 하드웨어 보안 키와 마찬가지로 동기화되거나 백업되지 않습니다.</string>
+    <string name="info_title">정보</string>
+    <string name="warning_heading">경고: 백업이 없습니다</string>
+    <string name="welcome_lose_access">%1$s의 작동 방식은 물리적 보안 키와 같습니다. 초기화되거나 휴대전화를 분실하면 저장된 모든 패스키에 액세스할 수 없게 됩니다.</string>
+    <string name="welcome_reset">하지만 %1$s의 경우 물리적 키보다 실수로 초기화되기 쉽습니다. %1$s 제거, ‘저장용량 비우기’, 휴대전화 초기화, 기기 관리자에 의한 재설정 또는 화면 잠금 삭제는 %1$s의 모든 패스키를 영구적으로 파기합니다.</string>
+    <string name="welcome_no_backup">백업이 없습니다. %1$s에서 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요. %1$s 덕분에 이 휴대전화에서 더 편리하게 로그인할 수 있지만, 이것이 유일한 로그인 방법이 되어서는 절대 안 됩니다.</string>
+    <string name="welcome_sync">패스키를 동기화하려면 대신 휴대전화의 비밀번호 관리자를 사용하세요. %1$s에서는 물리적 보안 키와 같은 수준의 보안을 목표로 하므로 의도적으로 키를 공유하지 않습니다.</string>
+    <string name="welcome_confirm">%1$s에만 의존하지 않습니다: %1$s에서 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 합니다.</string>
+    <string name="welcome_confirmed_on">%1$s에 확인함</string>
+    <string name="continue_button">계속</string>
+    <string name="warning_accepted">동의함</string>
+    <string name="onboarding_setup_heading">설정 방법</string>
+    <string name="onboarding_setup_steps">1. 비밀번호 관리자를 ‘기본 서비스’로 유지하세요.\n2. ‘추가 서비스’에서 %1$s 사용을 설정하세요.</string>
+    <string name="open_passkey_settings">패스키 설정 열기</string>
+    <string name="settings_fallback">‘설정 › 비밀번호, 패스키, 계정’을 여세요.</string>
+    <string name="status_enabled">%1$s 사용 설정됨</string>
+    <string name="status_disabled">아직 사용 설정되지 않음</string>
+    <string name="status_unknown">상태 알 수 없음</string>
+    <string name="onboarding_service_limit">Android에서 사용 설정할 수 있는 서비스 수는 제한되어 있습니다(일반적으로 ‘기본 서비스’를 포함하여 5개). KeltKey를 사용 설정할 수 없다면 사용하지 않는 서비스를 사용 중지하세요.</string>
+    <string name="onboarding_not_preferred">%1$s에서는 비밀번호를 자동 완성할 수 없으므로 ‘기본 서비스’로 설정하지 마세요.</string>
+    <string name="onboarding_create_heading">패스키 만들기</string>
+    <string name="onboarding_create">1. 브라우저에서 패스키를 지원하는 사이트를 열고 계정에 로그인하세요.\n2. 계정의 보안 설정에서 패스키 추가를 선택하세요.\n3. Android에서 먼저 ‘기본 서비스’를 제안합니다. ‘다른 방법으로 저장하기’ → %1$s 순서로 탭하세요.</string>
+    <string name="onboarding_create_try">처음 사용해 보려면 패스키 데모 사이트 webauthn.io를 이용하세요. 아무 사용자 이름이나 입력하고 ‘Register’를 탭하세요.</string>
+    <string name="info_computer_heading">컴퓨터에서 패스키 만들기</string>
+    <string name="info_computer_summary">이 휴대전화로 QR 코드 스캔</string>
+    <string name="info_computer_steps">1. 컴퓨터의 브라우저에서 사이트에 로그인하고 패스키 추가를 선택하세요. 브라우저에서 휴대전화 또는 다른 기기를 사용하도록 제안하면 이를 선택하세요. QR 코드가 표시됩니다.\n2. 이 휴대전화의 카메라로 QR 코드를 스캔하세요. 두 기기 모두 Bluetooth가 켜져 있어야 합니다.\n3. 휴대전화에서 %1$s 항목을 선택하고(목록에 없으면 먼저 ‘다른 방법으로 저장하기’를 탭하세요) 지문, 얼굴 또는 화면 잠금으로 확인하세요.</string>
+    <string name="attestation_heading">증명</string>
+    <string name="attestation_on">사용</string>
+    <string name="attestation_off">사용 안함</string>
+    <string name="attestation_toggle">사이트에서 요청하면 증명 보내기</string>
+    <string name="attestation_explanation">사용 설정하면 %1$s에서 패스키가 휴대전화의 보안 하드웨어에 저장되어 있으며 외부로 복사할 수 없음을 물리적 보안 키와 마찬가지로 사이트에 증명합니다. 이를 위해 휴대전화는 다른 보안 칩과 마찬가지로 자체 인증서로 등록에 서명합니다. 증명을 받은 사이트에서는 여러 패스키가 같은 휴대전화에서 등록되었음을 알 수도 있습니다.</string>
+    <string name="attestation_explanation_turn_off">이를 원하지 않으면 사이트에 등록하기 전에 증명을 사용 중지하세요. 그러면 %1$s에서 더 이상 증명을 제공하지 않으므로 물리적 보안 키와 완전히 같은 방식으로 작동하지는 않습니다. 이 때문에 사이트에서 등록을 거부하면 증명을 사용 설정하고 다시 시도하세요.</string>
+    <string name="show_passkeys">패스키 표시</string>
+    <string name="no_credential_manager_heading">Credential Manager를 사용할 수 없음</string>
+    <string name="no_credential_manager">이 휴대전화에는 %1$s에서 패스키 제공업체로 작동하는 데 필요한 Android의 Credential Manager가 없으므로 현재 %1$s 사용이 불가능합니다.</string>
+    <string name="no_credential_manager_hint">휴대전화를 다시 시작해 보세요. 그래도 문제가 해결되지 않으면 Android 업데이트를 확인하거나 휴대전화 제조업체에 Credential Manager 지원 여부를 문의하세요.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">아직 패스키가 없습니다. 패스키를 만들려면 패스키를 지원하는 웹사이트나 앱(예: https://webauthn.io)을 열고 등록한 다음 ‘다른 방법으로 저장하기’ → %1$s 순서로 선택하세요.</string>
+    <string name="search_hint">패스키 필터링</string>
+    <string name="search_clear">필터 지우기</string>
+    <string name="search_no_match">‘%1$s’에 일치하는 패스키가 없습니다</string>
+    <string name="name_marker_a11y">%1$s, 증명됨</string>
+    <string name="name_broken_a11y">%1$s, 사용 불가</string>
+    <string name="name_broken_attested_a11y">%1$s, 증명됨, 사용 불가</string>
+    <string name="back">뒤로</string>
+    <string name="label_created">생성일:</string>
+    <string name="label_last_used">마지막 사용:</string>
+    <string name="label_sign_counter">서명 카운터:</string>
+    <string name="label_attestation_tag">증명 태그:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">증명됨</string>
+    <string name="broken_pill">사용 불가</string>
+    <string name="pill_a11y">%1$s. 탭하면 의미를 확인할 수 있습니다.</string>
+    <string name="explain_dismiss">설명 닫기</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">이 패스키의 비공개 키는 이 휴대전화의 별도 보안 칩(StrongBox)에 보관되며 외부로 복사할 수 없습니다. KeltKey도 복사할 수 없습니다.</string>
+    <string name="explain_tee">이 패스키의 비공개 키는 이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)에 보관되며 외부로 복사할 수 없습니다. KeltKey도 복사할 수 없습니다.</string>
+    <string name="explain_unknown_secure">이 패스키의 비공개 키는 이 휴대전화의 보안 하드웨어에 보관되며 외부로 복사할 수 없습니다. KeltKey도 복사할 수 없습니다. KeltKey에서 어떤 종류의 보안 하드웨어인지 확인할 수 없었습니다.</string>
+    <string name="explain_attested">이 패스키가 등록될 때 %1$s에서 비공개 키가 이 휴대전화의 보안 하드웨어에 저장되어 있으며 외부로 복사할 수 없음을 사이트에 증명했습니다.</string>
+    <string name="explain_attested_via_client">이 패스키가 등록될 때 %1$s에서 비공개 키가 이 휴대전화의 보안 하드웨어에 저장되어 있으며 외부로 복사할 수 없음을 브라우저에 증명했습니다. 브라우저에서 이를 사이트에 전달했는지는 알 수 없습니다.</string>
+    <string name="explain_broken">이 패스키는 KeltKey에 계속 표시되지만 휴대전화의 보안 하드웨어에 있던 비공개 키가 없어졌으므로 더 이상 로그인할 수 없습니다.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">복원</string>
+    <string name="delete_now">지금 삭제</string>
+    <string name="prompt_delete_title">%1$s의 패스키 영구 삭제</string>
+    <string name="deleted_pill">삭제됨</string>
+    <string name="explain_deleted">%1$s 영구적으로 삭제됩니다. 보관하려면 복원하세요.</string>
+    <string name="explain_deleted_broken">%1$s 삭제됩니다.</string>
+    <string name="label_scheduled_deletion">삭제 예정:</string>
+    <string name="scheduled_deletion_none">없음</string>
+    <string name="ghost_row_a11y">삭제됨, %1$s 삭제 예정</string>
+    <string name="countdown_under_an_hour">1시간 이내</string>
+    <plurals name="countdown_days">
+        <item quantity="other">%d일 후</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="other">%d시간 후</item>
+    </plurals>
+    <string name="recently_deleted_header">최근 삭제된 항목(%1$d)</string>
+    <string name="section_collapsed">접은 상태</string>
+    <string name="section_expanded">펼친 상태</string>
+    <string name="section_show">확장</string>
+    <string name="section_hide">축소</string>
+    <string name="attestation_tag_none">없음</string>
+    <string name="attestation_tag_android_key_via_client">android-key(브라우저에 전달됨)</string>
+    <string name="never">사용한 적 없음</string>
+    <string name="delete">삭제</string>
+    <string name="cancel">취소</string>
+    <string name="edit_name">이름 수정</string>
+    <string name="edit_name_title">이름 수정</string>
+    <string name="edit_name_label">이름</string>
+    <string name="save">저장</string>
+    <string name="name_default">기본값 사용</string>
+    <plurals name="name_error_too_long">
+        <item quantity="other">너무 깁니다: %1$d자(최대 %2$d자).</item>
+    </plurals>
+    <string name="name_error_forbidden">제어 문자 또는 보이지 않는 서식 문자가 포함되어 있습니다.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">사이트 아이콘 새로고침</string>
+    <string name="refresh_icon_busy">사이트 아이콘 새로고침 중</string>
+</resources>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finnish (Finland), catalog folder values-fi-rFI/ (fi-FI) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Informal 2nd person singular, ”…” quotes (nested ’…’), spaced en dash, no case ending on placeholders.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Nimetön tili</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Suojattu laitteisto</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey luo avainkoodin ja tallentaa sen tämän puhelimen suojattuun laitteistoon. Sitä ei voi kopioida, synkronoida eikä varmuuskopioida. Varmista, että voit kirjautua sisään tälle tilille myös ilman tätä puhelinta, esimerkiksi avainkoodilla toisella laitteella.</string>
+    <string name="prompt_create_title">Luo avainkoodi sivustolle %1$s</string>
+    <string name="prompt_get_title">Kirjaudu sisään sivustolle %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Sovellus tai sivusto lähetti virheellisen avainkoodipyynnön.</string>
+    <string name="error_unsupported_algorithm">Tämä sivusto ei hyväksy avaintyyppiä, jota KeltKey käyttää (ES256).</string>
+    <string name="error_credential_excluded">KeltKey-sovelluksessa on jo avainkoodi tälle tilille tällä sivustolla.</string>
+    <string name="error_caller_not_verified">KeltKey ei voinut varmistaa, että pyynnön lähettänyt sovellus kuuluu tälle sivustolle, joten se hylkäsi pyynnön.</string>
+    <string name="error_asset_links_unavailable">KeltKey ei voinut tarkistaa sivuston sovelluslinkkejä. Varmista, että olet verkossa, ja yritä uudelleen.</string>
+    <string name="error_no_screen_lock">KeltKey tarvitsee näytön lukituksen (PIN-koodi, kuvio tai salasana). Ota se käyttöön puhelimen Asetuksissa ja yritä uudelleen.</string>
+    <string name="error_not_allowed">Vahvistus epäonnistui tai aikakatkaistiin. Yritä myöhemmin uudelleen.</string>
+    <string name="error_strongbox_retry">Tallennus suojaussiruun (StrongBox) epäonnistui tällä laitteella. Yritä uudelleen; KeltKey käyttää nyt puhelimen luotettua suoritusympäristöä (TEE).</string>
+    <string name="error_key_invalidated">Tämä avainkoodi tuhoutui, kun näytön lukitus poistettiin. Poista se KeltKey-sovelluksesta ja rekisteröi uusi.</string>
+    <string name="error_software_key_refused">Tämä puhelin ei voinut tallentaa yksityistä avainta suojattuun laitteistoon, joten KeltKey kieltäytyi luomasta avainkoodia.</string>
+    <string name="error_key_generation_failed">KeltKey ei voinut luoda yksityistä avainta suojattuun laitteistoon. Yritä uudelleen.</string>
+    <string name="error_credential_not_found">Tämä avainkoodi ei ole enää saatavilla KeltKey-sovelluksessa.</string>
+    <string name="error_welcome_not_accepted">Ennen kuin luot avainkoodin, avaa KeltKey ja vahvista, että voit kirjautua sisään myös ilman tätä puhelinta.</string>
+    <string name="error_internal">KeltKey-sovelluksessa tapahtui virhe. Yritä uudelleen.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey tekee tästä puhelimesta suojausavaimen. Jokainen avainkoodi luodaan puhelimen suojatussa laitteistossa (StrongBox tai TEE), eikä sitä voi koskaan kopioida pois – ei edes KeltKey. Fyysisen suojausavaimen tavoin sitä ei synkronoida eikä varmuuskopioida.</string>
+    <string name="info_title">Tietoja</string>
+    <string name="warning_heading">Varoitus: varmuuskopiota ei ole</string>
+    <string name="welcome_lose_access">%1$s toimii kuin fyysinen suojausavain: jos sovellus nollataan tai puhelin katoaa, menetät pääsyn kaikkiin sen avainkoodeihin.</string>
+    <string name="welcome_reset">%1$s on kuitenkin helpompi nollata vahingossa kuin fyysinen avain. %1$s-sovelluksen poistaminen, ”Tyhjennä tallennustila”, tehdasasetusten palautus, laitteen järjestelmänvalvojan tekemä nollaus tai näytön lukituksen poistaminen tuhoaa pysyvästi kaikki %1$s-sovelluksen avainkoodit.</string>
+    <string name="welcome_no_backup">Varmuuskopiota ei ole. Varmista, että voit kirjautua sisään jokaiselle tilille, jota käytät %1$s-sovelluksella, myös ilman tätä puhelinta, esimerkiksi avainkoodilla toisella laitteella tai palautuskoodeilla, jotka säilytät turvallisessa paikassa. %1$s tekee kirjautumisesta tällä puhelimella kätevämpää, mutta se ei saa koskaan olla ainoa tapasi kirjautua sisään.</string>
+    <string name="welcome_sync">Jos haluat avainkoodien synkronoituvan, käytä sen sijaan puhelimesi salasanojen ylläpito-ohjelmaa. %1$s ei tarkoituksella koskaan jaa avaimia, ja sen tavoitteena on sama tietoturvan taso kuin fyysisellä suojausavaimella.</string>
+    <string name="welcome_confirm">En luota pelkästään %1$s-sovellukseen: varmistan, että voin kirjautua sisään jokaiselle tilille, jota käytän %1$s-sovelluksella, myös ilman tätä puhelinta, esimerkiksi avainkoodilla toisella laitteella tai palautuskoodeilla, jotka säilytän turvallisessa paikassa.</string>
+    <string name="welcome_confirmed_on">vahvistettu %1$s</string>
+    <string name="continue_button">Jatka</string>
+    <string name="warning_accepted">Hyväksytty</string>
+    <string name="onboarding_setup_heading">Käyttöönotto</string>
+    <string name="onboarding_setup_steps">1. Pidä salasanojen ylläpito-ohjelmasi ”Haluamasi palvelu” -kohdassa.\n2. Laita %1$s päälle ”Lisäpalvelut”-kohdassa.</string>
+    <string name="open_passkey_settings">Avaa avainkoodiasetukset</string>
+    <string name="settings_fallback">Avaa Asetukset › Salasanat, avainkoodit ja tilit.</string>
+    <string name="status_enabled">%1$s on päällä</string>
+    <string name="status_disabled">Ei vielä päällä</string>
+    <string name="status_unknown">Tila tuntematon</string>
+    <string name="onboarding_service_limit">Android sallii vain rajallisen määrän päällä olevia palveluita (yleensä 5, haluamasi palvelu mukaan lukien). Jos et voi laittaa KeltKey-sovellusta päälle, laita pois päältä jokin palvelu, jota et käytä.</string>
+    <string name="onboarding_not_preferred">Älä valitse %1$s-sovellusta haluamaksesi palveluksi: se ei voi täyttää salasanoja.</string>
+    <string name="onboarding_create_heading">Avainkoodin luominen</string>
+    <string name="onboarding_create">1. Avaa selaimessa sivusto, joka tukee avainkoodeja, ja kirjaudu sisään tilillesi.\n2. Valitse tilin tietoturva-asetuksista avainkoodin lisääminen.\n3. Android ehdottaa ensin haluamaasi palvelua. Napauta ”Tallenna eri tavalla” → %1$s.</string>
+    <string name="onboarding_create_try">Kokeile ensin avainkoodien esittelysivustoa webauthn.io: kirjoita mikä tahansa käyttäjänimi ja napauta ”Register”.</string>
+    <string name="info_computer_heading">Avainkoodin luominen tietokoneelta</string>
+    <string name="info_computer_summary">Skannaa QR-koodi tällä puhelimella</string>
+    <string name="info_computer_steps">1. Kirjaudu sisään sivustolle tietokoneen selaimessa ja valitse avainkoodin lisääminen. Kun selain tarjoaa puhelimen tai muun laitteen käyttöä, valitse se; selain näyttää QR-koodin.\n2. Skannaa QR-koodi tämän puhelimen kameralla. Bluetoothin täytyy olla päällä molemmissa laitteissa.\n3. Valitse puhelimella %1$s (jos sitä ei näy luettelossa, napauta ensin ”Tallenna eri tavalla”) ja vahvista sormenjäljellä, kasvoilla tai näytön lukituksella.</string>
+    <string name="attestation_heading">Attestointi</string>
+    <string name="attestation_on">Päällä</string>
+    <string name="attestation_off">Pois päältä</string>
+    <string name="attestation_toggle">Lähetä attestointi, kun sivusto pyytää sitä</string>
+    <string name="attestation_explanation">Kun asetus on päällä, %1$s todistaa sivustolle, että avainkoodisi on tallennettu puhelimesi suojattuun laitteistoon eikä sitä voi kopioida pois, aivan kuten fyysinen suojausavain tekee. Tätä varten puhelimesi allekirjoittaa rekisteröinnin omalla varmenteellaan, kuten mikä tahansa suojaussiru. Attestoinnin saavat sivustot voivat ehkä päätellä, että samalla puhelimella on rekisteröity useita avainkoodeja.</string>
+    <string name="attestation_explanation_turn_off">Jos et halua sitä, laita attestointi pois päältä ennen kuin rekisteröidyt sivustolle. %1$s ei silloin enää toimi täsmälleen kuin fyysinen suojausavain, koska se ei enää tarjoa attestointia. Jos sivusto hylkää rekisteröinnin tämän vuoksi, laita attestointi päälle ja yritä uudelleen.</string>
+    <string name="show_passkeys">Näytä avainkoodit</string>
+    <string name="no_credential_manager_heading">Credential Manager ei ole käytettävissä</string>
+    <string name="no_credential_manager">Tässä puhelimessa ei ole Androidin Credential Manager -palvelua, jota %1$s tarvitsee toimiakseen avainkoodien tarjoajana, joten %1$s ei ole tällä hetkellä käytettävissä.</string>
+    <string name="no_credential_manager_hint">Voit yrittää käynnistää puhelimen uudelleen. Jos se ei auta, tarkista, onko Android-päivitystä saatavilla, tai kysy puhelimen valmistajalta, tukeeko puhelin Credential Manager -palvelua.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Ei vielä avainkoodeja. Jos haluat luoda avainkoodin, avaa sivusto tai sovellus, joka tukee avainkoodeja (esimerkiksi https://webauthn.io), rekisteröidy ja valitse ”Tallenna eri tavalla” → %1$s.</string>
+    <string name="search_hint">Suodata avainkoodeja</string>
+    <string name="search_clear">Tyhjennä suodatin</string>
+    <string name="search_no_match">Mikään avainkoodi ei vastaa hakua ”%1$s”</string>
+    <string name="name_marker_a11y">%1$s, attestoitu</string>
+    <string name="name_broken_a11y">%1$s, viallinen</string>
+    <string name="name_broken_attested_a11y">%1$s, attestoitu, viallinen</string>
+    <string name="back">Takaisin</string>
+    <string name="label_created">Luotu:</string>
+    <string name="label_last_used">Viimeksi käytetty:</string>
+    <string name="label_sign_counter">Allekirjoituslaskuri:</string>
+    <string name="label_attestation_tag">Attestointityyppi:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Attestoitu</string>
+    <string name="broken_pill">Viallinen</string>
+    <string name="pill_a11y">%1$s. Napauta, niin näet, mitä tämä tarkoittaa.</string>
+    <string name="explain_dismiss">sulje selitys</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Tämän avainkoodin yksityistä avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
+    <string name="explain_tee">Tämän avainkoodin yksityistä avainta säilytetään puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
+    <string name="explain_unknown_secure">Tämän avainkoodin yksityistä avainta säilytetään puhelimen suojatussa laitteistossa, eikä sitä voi kopioida pois, ei edes KeltKey. KeltKey ei pystynyt selvittämään, millaisesta suojatusta laitteistosta on kyse.</string>
+    <string name="explain_attested">Kun tämä avainkoodi rekisteröitiin, %1$s todisti sivustolle, että sen yksityinen avain on tallennettu tämän puhelimen suojattuun laitteistoon eikä sitä voi kopioida pois.</string>
+    <string name="explain_attested_via_client">Kun tämä avainkoodi rekisteröitiin, %1$s todisti selaimelle, että sen yksityinen avain on tallennettu tämän puhelimen suojattuun laitteistoon eikä sitä voi kopioida pois. Selain on voinut välittää tiedon sivustolle tai jättää sen välittämättä.</string>
+    <string name="explain_broken">Tämä avainkoodi näkyy vielä KeltKey-sovelluksessa, mutta sen yksityinen avain on kadonnut puhelimen suojatusta laitteistosta, joten sillä ei voi enää kirjautua sisään.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Palauta</string>
+    <string name="delete_now">Poista nyt</string>
+    <string name="prompt_delete_title">Poista avainkoodi %1$s pysyvästi</string>
+    <string name="deleted_pill">Poistettu</string>
+    <string name="explain_deleted">Poistetaan pysyvästi %1$s. Palauta se, jos haluat säilyttää sen.</string>
+    <string name="explain_deleted_broken">Poistetaan %1$s.</string>
+    <string name="label_scheduled_deletion">Ajastettu poisto:</string>
+    <string name="scheduled_deletion_none">ei mitään</string>
+    <string name="ghost_row_a11y">poistettu, poistetaan %1$s</string>
+    <string name="countdown_under_an_hour">alle tunnin kuluttua</string>
+    <plurals name="countdown_days">
+        <item quantity="one">%d päivän kuluttua</item>
+        <item quantity="other">%d päivän kuluttua</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">%d tunnin kuluttua</item>
+        <item quantity="other">%d tunnin kuluttua</item>
+    </plurals>
+    <string name="recently_deleted_header">Äskettäin poistetut (%1$d)</string>
+    <string name="section_collapsed">tiivistetty</string>
+    <string name="section_expanded">laajennettu</string>
+    <string name="section_show">laajenna</string>
+    <string name="section_hide">tiivistä</string>
+    <string name="attestation_tag_none">ei attestointia</string>
+    <string name="attestation_tag_android_key_via_client">android-key (välitetty selaimelle)</string>
+    <string name="never">ei koskaan</string>
+    <string name="delete">Poista</string>
+    <string name="cancel">Peru</string>
+    <string name="edit_name">Muokkaa nimeä</string>
+    <string name="edit_name_title">Muokkaa nimeä</string>
+    <string name="edit_name_label">Nimi</string>
+    <string name="save">Tallenna</string>
+    <string name="name_default">Käytä oletusta</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Liian pitkä: %1$d merkki, enintään %2$d.</item>
+        <item quantity="other">Liian pitkä: %1$d merkkiä, enintään %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Sisältää ohjausmerkin tai näkymättömän muotoilumerkin.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Päivitä sivuston kuvake</string>
+    <string name="refresh_icon_busy">Päivitetään sivuston kuvaketta</string>
+</resources>

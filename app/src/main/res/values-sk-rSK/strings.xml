@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Slovak (Slovakia), catalog folder values-sk-rSK/ (sk-SK) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Formal "vy" (lowercase), „…“ quotes (nested ‚…‘), spaced en dash.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Účet bez názvu</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Zabezpečený hardvér</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey vytvára a ukladá prístupový kľúč v zabezpečenom hardvéri tohto telefónu. Nedá sa skopírovať, synchronizovať ani zálohovať. Uistite sa, že sa do tohto účtu môžete prihlásiť aj bez tohto telefónu, napríklad pomocou prístupového kľúča v inom zariadení.</string>
+    <string name="prompt_create_title">Vytvoriť prístupový kľúč pre %1$s</string>
+    <string name="prompt_get_title">Prihlásiť sa do %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Z aplikácie alebo webu prišla neplatná žiadosť o prístupový kľúč.</string>
+    <string name="error_unsupported_algorithm">Tento web neprijíma typ kľúča, ktorý KeltKey používa (ES256).</string>
+    <string name="error_credential_excluded">KeltKey už má pre tento účet na tomto webe prístupový kľúč.</string>
+    <string name="error_caller_not_verified">KeltKey nemohol overiť, že žiadajúca aplikácia patrí k tomuto webu, a preto žiadosť odmietol.</string>
+    <string name="error_asset_links_unavailable">KeltKey nemohol skontrolovať odkazy na aplikácie tohto webu. Skontrolujte pripojenie k internetu a skúste to znova.</string>
+    <string name="error_no_screen_lock">KeltKey potrebuje zámku obrazovky (PIN, vzor alebo heslo). Nastavte ju v Nastaveniach telefónu a skúste to znova.</string>
+    <string name="error_not_allowed">Overenie zlyhalo alebo vypršal časový limit. Skúste to neskôr.</string>
+    <string name="error_strongbox_retry">Uloženie do bezpečnostného čipu (StrongBox) v tomto zariadení zlyhalo. Skúste to znova; KeltKey teraz použije dôveryhodné prostredie na vykonávanie (TEE) telefónu.</string>
+    <string name="error_key_invalidated">Tento prístupový kľúč bol zničený, keď bola odstránená zámka obrazovky. Odstráňte ho v KeltKey a zaregistrujte nový.</string>
+    <string name="error_software_key_refused">Tento telefón nemohol uložiť kľúč do zabezpečeného hardvéru, a preto KeltKey odmietol vytvoriť prístupový kľúč.</string>
+    <string name="error_key_generation_failed">KeltKey nemohol vytvoriť kľúč v zabezpečenom hardvéri. Skúste to znova.</string>
+    <string name="error_credential_not_found">Tento prístupový kľúč už v KeltKey nie je k dispozícii.</string>
+    <string name="error_welcome_not_accepted">Skôr ako vytvoríte prístupový kľúč, otvorte KeltKey a potvrďte, že sa môžete prihlásiť aj bez tohto telefónu.</string>
+    <string name="error_internal">V KeltKey sa niečo pokazilo. Skúste to znova.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey zmení tento telefón na bezpečnostný kľúč. Každý prístupový kľúč sa vytvára v zabezpečenom hardvéri telefónu (StrongBox alebo TEE) a nikdy sa odtiaľ nedá skopírovať – nedokáže to ani KeltKey. Podobne ako hardvérový bezpečnostný kľúč sa nesynchronizuje ani nezálohuje.</string>
+    <string name="info_title">Informácie</string>
+    <string name="warning_heading">Upozornenie: neexistuje žiadna záloha</string>
+    <string name="welcome_lose_access">%1$s sa správa ako fyzický bezpečnostný kľúč: ak sa resetuje alebo sa telefón stratí, stratíte prístup ku všetkým prístupovým kľúčom, ktoré sú v ňom uložené.</string>
+    <string name="welcome_reset">%1$s sa však dá nechtiac resetovať ľahšie ako fyzický kľúč. Odinštalovanie aplikácie %1$s, „Vymazať obsah úložiska“, obnovenie výrobných nastavení, resetovanie správcom vášho zariadenia alebo odstránenie zámky obrazovky natrvalo zničí všetky prístupové kľúče v aplikácii %1$s.</string>
+    <string name="welcome_no_backup">Neexistuje žiadna záloha. Uistite sa, že sa do každého účtu, ktorý používate s %1$s, môžete prihlásiť aj bez tohto telefónu, napríklad pomocou prístupového kľúča v inom zariadení alebo kódov na obnovenie uložených na bezpečnom mieste. %1$s zvyšuje pohodlie na tomto telefóne, ale nikdy nesmie byť vaším jediným spôsobom prihlásenia.</string>
+    <string name="welcome_sync">Ak chcete prístupové kľúče synchronizovať, použite namiesto toho správcu hesiel vo svojom telefóne. %1$s zámerne nikdy nezdieľa kľúče a usiluje sa o rovnakú úroveň zabezpečenia ako fyzický bezpečnostný kľúč.</string>
+    <string name="welcome_confirm">Nespolieham sa len na %1$s: uisťujem sa, že sa do každého účtu, ktorý používam s %1$s, môžem prihlásiť aj bez tohto telefónu, napríklad pomocou prístupového kľúča v inom zariadení alebo kódov na obnovenie uložených na bezpečnom mieste.</string>
+    <string name="welcome_confirmed_on">potvrdené %1$s</string>
+    <string name="continue_button">Pokračovať</string>
+    <string name="warning_accepted">Prijaté</string>
+    <string name="onboarding_setup_heading">Úvodné nastavenie</string>
+    <string name="onboarding_setup_steps">1. V sekcii „Preferovaná služba“ ponechajte svojho správcu hesiel.\n2. V sekcii „Ďalšie služby“ zapnite %1$s.</string>
+    <string name="open_passkey_settings">Otvoriť nastavenia prístupových kľúčov</string>
+    <string name="settings_fallback">Otvorte Nastavenia › Heslá, prístupové kľúče a účty.</string>
+    <string name="status_enabled">%1$s je zapnutý</string>
+    <string name="status_disabled">Zatiaľ nie je zapnuté</string>
+    <string name="status_unknown">Stav neznámy</string>
+    <string name="onboarding_service_limit">Android umožňuje zapnúť iba obmedzený počet služieb (zvyčajne 5 vrátane preferovanej). Ak nemôžete zapnúť KeltKey, vypnite službu, ktorú nepoužívate.</string>
+    <string name="onboarding_not_preferred">Nenastavujte %1$s ako preferovanú službu: nevie vypĺňať heslá.</string>
+    <string name="onboarding_create_heading">Vytvorenie prístupového kľúča</string>
+    <string name="onboarding_create">1. V prehliadači otvorte web, ktorý podporuje prístupové kľúče, a prihláste sa do svojho účtu.\n2. V nastaveniach zabezpečenia účtu zvoľte pridanie prístupového kľúča.\n3. Android najprv ponúkne vašu preferovanú službu. Klepnite na „Uložiť inak“ → %1$s.</string>
+    <string name="onboarding_create_try">Na prvé vyskúšanie použite ukážkový web pre prístupové kľúče webauthn.io: zadajte ľubovoľné používateľské meno a klepnite na „Register“.</string>
+    <string name="info_computer_heading">Vytvorenie prístupového kľúča z počítača</string>
+    <string name="info_computer_summary">Naskenujte QR kód týmto telefónom</string>
+    <string name="info_computer_steps">1. V prehliadači na počítači sa prihláste na webe a zvoľte pridanie prístupového kľúča. Keď prehliadač ponúkne použitie telefónu alebo iného zariadenia, vyberte túto možnosť – zobrazí sa QR kód.\n2. Naskenujte QR kód fotoaparátom tohto telefónu. Obe zariadenia musia mať zapnutý Bluetooth.\n3. V telefóne zvoľte %1$s (ak nie je v zozname, najprv klepnite na „Uložiť inak“) a potvrďte to odtlačkom prsta, tvárou alebo zámkou obrazovky.</string>
+    <string name="attestation_heading">Atestácia</string>
+    <string name="attestation_on">Zapnuté</string>
+    <string name="attestation_off">Vypnuté</string>
+    <string name="attestation_toggle">Odosielať atestáciu, keď o ňu web požiada</string>
+    <string name="attestation_explanation">Keď je táto možnosť zapnutá, %1$s preukáže webu, že váš prístupový kľúč je uložený v zabezpečenom hardvéri vášho telefónu a nedá sa odtiaľ skopírovať, presne ako to robí fyzický bezpečnostný kľúč. Telefón na to podpíše registráciu vlastným certifikátom, ako to robí každý bezpečnostný čip. Weby, ktoré atestáciu dostanú, môžu zistiť, že v rovnakom telefóne bolo zaregistrovaných viacero prístupových kľúčov.</string>
+    <string name="attestation_explanation_turn_off">Ak to nechcete, pred registráciou na webe vypnite atestáciu. %1$s sa potom už nespráva presne ako fyzický bezpečnostný kľúč, pretože už neponúka atestáciu. Ak web z tohto dôvodu registráciu odmietne, zapnite atestáciu a skúste to znova.</string>
+    <string name="show_passkeys">Zobraziť prístupové kľúče</string>
+    <string name="no_credential_manager_heading">Služba Credential Manager nie je k dispozícii</string>
+    <string name="no_credential_manager">Tento telefón neposkytuje službu Credential Manager systému Android, ktorú %1$s potrebuje, aby mohol fungovať ako poskytovateľ prístupových kľúčov, a preto sa %1$s momentálne nedá používať.</string>
+    <string name="no_credential_manager_hint">Môžete skúsiť telefón reštartovať. Ak to nepomôže, skontrolujte, či je k dispozícii aktualizácia systému Android, alebo sa opýtajte výrobcu telefónu, či podporuje službu Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Zatiaľ tu nie sú žiadne prístupové kľúče. Ak chcete nejaký vytvoriť, otvorte web alebo aplikáciu, ktorá podporuje prístupové kľúče (napríklad https://webauthn.io), zaregistrujte sa a zvoľte „Uložiť inak“ → %1$s.</string>
+    <string name="search_hint">Filtrovať prístupové kľúče</string>
+    <string name="search_clear">Vymazať filter</string>
+    <string name="search_no_match">Filtru „%1$s“ nezodpovedajú žiadne prístupové kľúče</string>
+    <string name="name_marker_a11y">%1$s, atestovaný</string>
+    <string name="name_broken_a11y">%1$s, nefunkčný</string>
+    <string name="name_broken_attested_a11y">%1$s, atestovaný, nefunkčný</string>
+    <string name="back">Späť</string>
+    <string name="label_created">Vytvorené:</string>
+    <string name="label_last_used">Naposledy použité:</string>
+    <string name="label_sign_counter">Počítadlo podpisov:</string>
+    <string name="label_attestation_tag">Typ atestácie:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Atestovaný</string>
+    <string name="broken_pill">Nefunkčný</string>
+    <string name="pill_a11y">%1$s. Klepnutím zistíte, čo to znamená.</string>
+    <string name="explain_dismiss">zavrieť vysvetlenie</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Súkromný kľúč tohto prístupového kľúča je uložený v samostatnom bezpečnostnom čipe (StrongBox) tohto telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani KeltKey.</string>
+    <string name="explain_tee">Súkromný kľúč tohto prístupového kľúča je uložený v dôveryhodnom prostredí na vykonávanie (TEE) tohto telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani KeltKey.</string>
+    <string name="explain_unknown_secure">Súkromný kľúč tohto prístupového kľúča je uložený v zabezpečenom hardvéri tohto telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani KeltKey. KeltKey nedokázal zistiť, o aký druh zabezpečeného hardvéru ide.</string>
+    <string name="explain_attested">Pri registrácii tohto prístupového kľúča %1$s atestáciou potvrdil webu, že jeho súkromný kľúč je uložený v zabezpečenom hardvéri tohto telefónu a nedá sa odtiaľ skopírovať.</string>
+    <string name="explain_attested_via_client">Pri registrácii tohto prístupového kľúča %1$s atestáciou potvrdil prehliadaču, že jeho súkromný kľúč je uložený v zabezpečenom hardvéri tohto telefónu a nedá sa odtiaľ skopírovať. Prehliadač to mohol, ale nemusel odovzdať webu.</string>
+    <string name="explain_broken">Tento prístupový kľúč je v KeltKey stále uvedený, ale jeho súkromný kľúč v zabezpečenom hardvéri telefónu už neexistuje, takže sa ním už nedá prihlásiť.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Obnoviť</string>
+    <string name="delete_now">Odstrániť teraz</string>
+    <string name="prompt_delete_title">Natrvalo odstrániť prístupový kľúč pre %1$s</string>
+    <string name="deleted_pill">Odstránený</string>
+    <string name="explain_deleted">Bude natrvalo odstránený %1$s. Ak si ho chcete ponechať, obnovte ho.</string>
+    <string name="explain_deleted_broken">Bude vymazaný %1$s.</string>
+    <string name="label_scheduled_deletion">Plánované odstránenie:</string>
+    <string name="scheduled_deletion_none">žiadne</string>
+    <string name="ghost_row_a11y">odstránený, bude vymazaný %1$s</string>
+    <string name="countdown_under_an_hour">o menej ako hodinu</string>
+    <plurals name="countdown_days">
+        <item quantity="one">o %d deň</item>
+        <item quantity="few">o %d dni</item>
+        <item quantity="many">o %d dňa</item>
+        <item quantity="other">o %d dní</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">o %d hodinu</item>
+        <item quantity="few">o %d hodiny</item>
+        <item quantity="many">o %d hodiny</item>
+        <item quantity="other">o %d hodín</item>
+    </plurals>
+    <string name="recently_deleted_header">Nedávno odstránené (%1$d)</string>
+    <string name="section_collapsed">zbalené</string>
+    <string name="section_expanded">rozbalené</string>
+    <string name="section_show">rozbaliť</string>
+    <string name="section_hide">zbaliť</string>
+    <string name="attestation_tag_none">žiadny</string>
+    <string name="attestation_tag_android_key_via_client">android-key (odovzdané prehliadaču)</string>
+    <string name="never">nikdy</string>
+    <string name="delete">Odstrániť</string>
+    <string name="cancel">Zrušiť</string>
+    <string name="edit_name">Upraviť názov</string>
+    <string name="edit_name_title">Upraviť názov</string>
+    <string name="edit_name_label">Názov</string>
+    <string name="save">Uložiť</string>
+    <string name="name_default">Použiť predvolený</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Príliš dlhý názov: %1$d znak, najviac %2$d.</item>
+        <item quantity="few">Príliš dlhý názov: %1$d znaky, najviac %2$d.</item>
+        <item quantity="many">Príliš dlhý názov: %1$d znaku, najviac %2$d.</item>
+        <item quantity="other">Príliš dlhý názov: %1$d znakov, najviac %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Obsahuje riadiaci alebo neviditeľný formátovací znak.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Aktualizovať ikonu webu</string>
+    <string name="refresh_icon_busy">Aktualizuje sa ikona webu</string>
+</resources>

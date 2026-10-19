@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Romanian (Romania), catalog folder values-ro-rRO/ (ro-RO) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Cont fără nume</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Hardware securizat</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey creează și stochează cheia de acces în hardware-ul securizat al acestui telefon. Ea nu poate fi copiată, sincronizată sau inclusă într-o copie de rezervă. Asigură-te că te poți conecta la acest cont chiar și fără acest telefon, de exemplu cu o cheie de acces pe alt dispozitiv.</string>
+    <string name="prompt_create_title">Creează o cheie de acces pentru %1$s</string>
+    <string name="prompt_get_title">Conectează-te la %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Aplicația sau site-ul a trimis o solicitare de cheie de acces nevalidă.</string>
+    <string name="error_unsupported_algorithm">Acest site nu acceptă tipul de cheie folosit de KeltKey (ES256).</string>
+    <string name="error_credential_excluded">KeltKey are deja o cheie de acces pentru acest cont pe acest site.</string>
+    <string name="error_caller_not_verified">KeltKey nu a putut verifica dacă aplicația care a trimis solicitarea aparține acestui site, așa că a refuzat solicitarea.</string>
+    <string name="error_asset_links_unavailable">KeltKey nu a putut verifica linkurile către aplicații ale site-ului. Asigură-te că ești online și încearcă din nou.</string>
+    <string name="error_no_screen_lock">KeltKey are nevoie de blocarea ecranului (PIN, model sau parolă). Configureaz-o în Setările telefonului și încearcă din nou.</string>
+    <string name="error_not_allowed">Verificarea nu a reușit sau a expirat. Încearcă din nou mai târziu.</string>
+    <string name="error_strongbox_retry">Stocarea în cipul de securitate (StrongBox) nu a reușit pe acest dispozitiv. Încearcă din nou; KeltKey va folosi acum mediul de execuție de încredere (TEE) al telefonului.</string>
+    <string name="error_key_invalidated">Această cheie de acces a fost distrusă când a fost eliminată blocarea ecranului. Șterge-o în KeltKey și înregistrează una nouă.</string>
+    <string name="error_software_key_refused">Acest telefon nu a putut stoca cheia în hardware securizat, așa că KeltKey a refuzat să creeze cheia de acces.</string>
+    <string name="error_key_generation_failed">KeltKey nu a putut crea o cheie în hardware securizat. Încearcă din nou.</string>
+    <string name="error_credential_not_found">Această cheie de acces nu mai este disponibilă în KeltKey.</string>
+    <string name="error_welcome_not_accepted">Înainte să creezi o cheie de acces, deschide KeltKey și confirmă că te poți conecta chiar și fără acest telefon.</string>
+    <string name="error_internal">A apărut o eroare în KeltKey. Încearcă din nou.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey transformă acest telefon într-o cheie de securitate. Fiecare cheie de acces este creată în hardware-ul securizat al telefonului (StrongBox sau TEE) și nu poate fi niciodată copiată în exterior – nici măcar de KeltKey. La fel ca o cheie de securitate hardware, nu este sincronizată și nu este inclusă în copii de rezervă.</string>
+    <string name="info_title">Informații</string>
+    <string name="warning_heading">Atenție: nu există copie de rezervă</string>
+    <string name="welcome_lose_access">%1$s funcționează ca o cheie de securitate fizică: dacă aplicația este resetată sau telefonul este pierdut, pierzi accesul la toate cheile de acces stocate în ea.</string>
+    <string name="welcome_reset">Totuși, aplicația %1$s se resetează din greșeală mai ușor decât o cheie fizică. Dezinstalarea aplicației %1$s, „Șterge datele stocate”, revenirea la setările din fabrică, o resetare făcută de administratorul dispozitivului tău sau eliminarea blocării ecranului distrug definitiv toate cheile de acces din %1$s.</string>
+    <string name="welcome_no_backup">Nu există copie de rezervă. Asigură-te că te poți conecta la fiecare cont pe care îl folosești cu %1$s, chiar și fără acest telefon, de exemplu cu o cheie de acces pe alt dispozitiv sau cu coduri de recuperare păstrate într-un loc sigur. %1$s îți oferă comoditate pe acest telefon, dar nu trebuie să fie niciodată singura ta modalitate de conectare.</string>
+    <string name="welcome_sync">Dacă vrei ca cheile de acces să fie sincronizate, folosește în schimb managerul de parole al telefonului. %1$s nu partajează intenționat niciodată cheile, cu scopul de a oferi același nivel de securitate ca o cheie de securitate fizică.</string>
+    <string name="welcome_confirm">Nu mă bazez doar pe %1$s: mă asigur că mă pot conecta la fiecare cont pe care îl folosesc cu %1$s, chiar și fără acest telefon, de exemplu cu o cheie de acces pe alt dispozitiv sau cu coduri de recuperare păstrate într-un loc sigur.</string>
+    <string name="welcome_confirmed_on">confirmat pe %1$s</string>
+    <string name="continue_button">Continuă</string>
+    <string name="warning_accepted">Acceptat</string>
+    <string name="onboarding_setup_heading">Configurare</string>
+    <string name="onboarding_setup_steps">1. Păstrează managerul de parole ca „Serviciul preferat”.\n2. Activează %1$s la „Servicii suplimentare”.</string>
+    <string name="open_passkey_settings">Deschide setările cheilor de acces</string>
+    <string name="settings_fallback">Deschide Setări › Parole, chei de acces și conturi.</string>
+    <string name="status_enabled">Serviciul %1$s este activat</string>
+    <string name="status_disabled">Neactivat încă</string>
+    <string name="status_unknown">Stare necunoscută</string>
+    <string name="onboarding_service_limit">Android permite doar un număr limitat de servicii activate (de obicei 5, inclusiv cel preferat). Dacă nu poți activa KeltKey, dezactivează un serviciu pe care nu îl folosești.</string>
+    <string name="onboarding_not_preferred">Nu seta %1$s ca serviciu preferat: nu poate completa parole.</string>
+    <string name="onboarding_create_heading">Crearea unei chei de acces</string>
+    <string name="onboarding_create">1. În browser, deschide un site care acceptă chei de acces și conectează-te la cont.\n2. În setările de securitate ale contului, alege să adaugi o cheie de acces.\n3. Android îți sugerează mai întâi serviciul preferat. Atinge „Salvează altfel” → %1$s.</string>
+    <string name="onboarding_create_try">Pentru o primă încercare, folosește site-ul demonstrativ pentru chei de acces webauthn.io: introdu orice nume de utilizator și atinge „Register”.</string>
+    <string name="info_computer_heading">Crearea unei chei de acces de pe un computer</string>
+    <string name="info_computer_summary">Scanează un cod QR cu acest telefon</string>
+    <string name="info_computer_steps">1. În browserul computerului, conectează-te la site și alege să adaugi o cheie de acces. Când browserul îți oferă opțiunea de a folosi un telefon sau alt dispozitiv, alege-o; va afișa un cod QR.\n2. Scanează codul QR cu camera acestui telefon. Ambele dispozitive trebuie să aibă Bluetooth activat.\n3. Pe telefon, alege %1$s (dacă nu apare în listă, atinge mai întâi „Salvează altfel”) și confirmă cu amprenta, fața sau blocarea ecranului.</string>
+    <string name="attestation_heading">Atestare</string>
+    <string name="attestation_on">Activată</string>
+    <string name="attestation_off">Dezactivată</string>
+    <string name="attestation_toggle">Trimite atestarea când un site o solicită</string>
+    <string name="attestation_explanation">Când opțiunea este activată, %1$s îi dovedește unui site că cheia ta de acces este stocată în hardware-ul securizat al telefonului și nu poate fi copiată în exterior, la fel cum face o cheie de securitate fizică. Pentru aceasta, telefonul semnează înregistrarea cu propriul certificat, cum face orice cip de securitate. Site-urile care primesc atestarea ar putea să-și dea seama că mai multe chei de acces au fost înregistrate pe același telefon.</string>
+    <string name="attestation_explanation_turn_off">Dacă nu vrei acest lucru, dezactivează atestarea înainte de a te înregistra pe un site. Atunci %1$s nu se mai comportă exact ca o cheie de securitate fizică, deoarece nu mai oferă atestare. Dacă un site respinge înregistrarea din acest motiv, activează atestarea și încearcă din nou.</string>
+    <string name="show_passkeys">Afișează cheile de acces</string>
+    <string name="no_credential_manager_heading">Serviciul Credential Manager nu este disponibil</string>
+    <string name="no_credential_manager">Acest telefon nu oferă serviciul Credential Manager din Android, de care %1$s are nevoie ca să funcționeze ca furnizor de chei de acces, așa că deocamdată nu poți folosi %1$s.</string>
+    <string name="no_credential_manager_hint">Poți încerca să repornești telefonul. Dacă nu ajută, caută o actualizare Android sau întreabă producătorul telefonului dacă acceptă serviciul Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Nu există încă chei de acces. Ca să creezi una, deschide un site sau o aplicație care acceptă chei de acces (de exemplu, https://webauthn.io), înregistrează-te și alege „Salvează altfel” → %1$s.</string>
+    <string name="search_hint">Filtrează cheile de acces</string>
+    <string name="search_clear">Șterge filtrul</string>
+    <string name="search_no_match">Nicio cheie de acces nu corespunde cu „%1$s”</string>
+    <string name="name_marker_a11y">%1$s, atestată</string>
+    <string name="name_broken_a11y">%1$s, nefuncțională</string>
+    <string name="name_broken_attested_a11y">%1$s, atestată, nefuncțională</string>
+    <string name="back">Înapoi</string>
+    <string name="label_created">Creată:</string>
+    <string name="label_last_used">Folosită ultima dată:</string>
+    <string name="label_sign_counter">Contor de semnături:</string>
+    <string name="label_attestation_tag">Tip de atestare:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Atestată</string>
+    <string name="broken_pill">Nefuncțională</string>
+    <string name="pill_a11y">%1$s. Atinge ca să afli ce înseamnă.</string>
+    <string name="explain_dismiss">închide explicația</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Cheia privată a acestei chei de acces este păstrată în cipul de securitate separat (StrongBox) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
+    <string name="explain_tee">Cheia privată a acestei chei de acces este păstrată în mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
+    <string name="explain_unknown_secure">Cheia privată a acestei chei de acces este păstrată în hardware-ul securizat al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey. KeltKey nu a putut determina ce tip de hardware securizat este.</string>
+    <string name="explain_attested">Când a fost înregistrată această cheie de acces, %1$s i-a atestat site-ului că cheia ei privată este stocată în hardware-ul securizat al acestui telefon și nu poate fi copiată în exterior.</string>
+    <string name="explain_attested_via_client">Când a fost înregistrată această cheie de acces, %1$s i-a atestat browserului că cheia ei privată este stocată în hardware-ul securizat al acestui telefon și nu poate fi copiată în exterior. Browserul poate să fi transmis sau nu această informație site-ului.</string>
+    <string name="explain_broken">Această cheie de acces apare încă în KeltKey, dar cheia ei privată din hardware-ul securizat al telefonului nu mai există, așa că nu mai poate fi folosită pentru conectare.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Restabilește</string>
+    <string name="delete_now">Șterge acum</string>
+    <string name="prompt_delete_title">Șterge definitiv cheia de acces pentru %1$s</string>
+    <string name="deleted_pill">Ștearsă</string>
+    <string name="explain_deleted">Va fi ștearsă definitiv %1$s. Restabilește-o ca să o păstrezi.</string>
+    <string name="explain_deleted_broken">Va fi eliminată %1$s.</string>
+    <string name="label_scheduled_deletion">Ștergere programată:</string>
+    <string name="scheduled_deletion_none">niciuna</string>
+    <string name="ghost_row_a11y">ștearsă, va fi eliminată %1$s</string>
+    <string name="countdown_under_an_hour">în mai puțin de o oră</string>
+    <plurals name="countdown_days">
+        <item quantity="one">în %d zi</item>
+        <item quantity="few">în %d zile</item>
+        <item quantity="other">în %d de zile</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">în %d oră</item>
+        <item quantity="few">în %d ore</item>
+        <item quantity="other">în %d de ore</item>
+    </plurals>
+    <string name="recently_deleted_header">Șterse recent (%1$d)</string>
+    <string name="section_collapsed">restrâns</string>
+    <string name="section_expanded">extins</string>
+    <string name="section_show">extinde</string>
+    <string name="section_hide">restrânge</string>
+    <string name="attestation_tag_none">niciuna</string>
+    <string name="attestation_tag_android_key_via_client">android-key (transmisă browserului)</string>
+    <string name="never">niciodată</string>
+    <string name="delete">Șterge</string>
+    <string name="cancel">Anulează</string>
+    <string name="edit_name">Editează numele</string>
+    <string name="edit_name_title">Editează numele</string>
+    <string name="edit_name_label">Nume</string>
+    <string name="save">Salvează</string>
+    <string name="name_default">Folosește numele prestabilit</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Prea lung: %1$d caracter, maximum %2$d.</item>
+        <item quantity="few">Prea lung: %1$d caractere, maximum %2$d.</item>
+        <item quantity="other">Prea lung: %1$d de caractere, maximum %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Conține un caracter de control sau de formatare invizibil.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Actualizează pictograma site-ului</string>
+    <string name="refresh_icon_busy">Se actualizează pictograma site-ului</string>
+</resources>

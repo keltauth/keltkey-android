@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic, catalog folder values-ar/ (ar) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Region-less folder, as AOSP values-ar: every Arabic region resolves to it, never the ar-XB pseudolocale.
+     Right-to-left. Generic 2nd person masculine singular as Android's Arabic UI; «…» quotes (nested “…”);
+     Arabic comma, semicolon and question mark; "←" for "→". Direction marks only where the text needs them:
+     a leading U+200F before a paragraph that would start with a Latin word, U+2068/U+2069 around
+     user-editable text (search_no_match, prompt_delete_title).
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">حسنًا</string>
+    <string name="unnamed_account">حساب بلا اسم</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">أجهزة آمنة</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">يُنشئ KeltKey مفتاح المرور ويخزّنه في الأجهزة الآمنة لهذا الهاتف. ولا يمكن نسخه أو مزامنته أو الاحتفاظ بنسخة احتياطية منه. تأكَّد من أنّك تستطيع تسجيل الدخول إلى هذا الحساب، حتى بدون هذا الهاتف، مثلاً باستخدام مفتاح مرور على جهاز آخر.</string>
+    <string name="prompt_create_title">إنشاء مفتاح مرور للموقع %1$s</string>
+    <string name="prompt_get_title">تسجيل الدخول إلى %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">أرسل التطبيق أو الموقع الإلكتروني طلب مفتاح مرور غير صالح.</string>
+    <string name="error_unsupported_algorithm">لا يقبل هذا الموقع الإلكتروني نوع المفتاح ES256 الذي يستخدمه KeltKey.</string>
+    <string name="error_credential_excluded">يحتفظ KeltKey بالفعل بمفتاح مرور لهذا الحساب على هذا الموقع الإلكتروني.</string>
+    <string name="error_caller_not_verified">تعذّر على KeltKey التحقّق من أنّ التطبيق الذي أرسل الطلب يتبع هذا الموقع الإلكتروني، لذا رفض الطلب.</string>
+    <string name="error_asset_links_unavailable">تعذّر على KeltKey التحقّق من روابط التطبيقات الخاصة بالموقع الإلكتروني. تأكَّد من اتصالك بالإنترنت وحاول مرة أخرى.</string>
+    <string name="error_no_screen_lock">يحتاج KeltKey إلى قفل الشاشة (رقم التعريف الشخصي أو النقش أو كلمة المرور). اضبط قفل الشاشة في الإعدادات على الهاتف وحاول مرة أخرى.</string>
+    <string name="error_not_allowed">تعذّر التحقّق أو انتهت المهلة. يُرجى المحاولة مرة أخرى لاحقًا.</string>
+    <string name="error_strongbox_retry">تعذّر التخزين في شريحة الأمان (StrongBox) على هذا الجهاز. يُرجى المحاولة مرة أخرى؛ سيستخدم KeltKey الآن بيئة التنفيذ الموثوقة (TEE) في الهاتف.</string>
+    <string name="error_key_invalidated">تم إتلاف مفتاح المرور هذا عند إزالة قفل الشاشة. احذفه في KeltKey وسجِّل مفتاح مرور جديدًا.</string>
+    <string name="error_software_key_refused">تعذّر على هذا الهاتف تخزين المفتاح في أجهزة آمنة، لذا رفض KeltKey إنشاء مفتاح المرور.</string>
+    <string name="error_key_generation_failed">تعذّر على KeltKey إنشاء مفتاح في الأجهزة الآمنة. يُرجى المحاولة مرة أخرى.</string>
+    <string name="error_credential_not_found">لم يعُد مفتاح المرور هذا متاحًا في KeltKey.</string>
+    <string name="error_welcome_not_accepted">قبل أن تُنشئ مفتاح مرور، افتح KeltKey وأكِّد أنّك تستطيع تسجيل الدخول حتى بدون هذا الهاتف.</string>
+    <string name="error_internal">حدث خطأ في KeltKey. يُرجى المحاولة مرة أخرى.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">يحوّل KeltKey هذا الهاتف إلى مفتاح أمان. يتم إنشاء كل مفتاح مرور داخل الأجهزة الآمنة للهاتف (StrongBox أو TEE)، ولا يمكن نسخه إلى خارجها أبدًا، ولا حتى بواسطة KeltKey. ومثل مفتاح الأمان المادي، لا تتم مزامنته ولا الاحتفاظ بنسخة احتياطية منه.</string>
+    <string name="info_title">معلومات</string>
+    <string name="warning_heading">تحذير: لا توجد نسخة احتياطية</string>
+    <string name="welcome_lose_access">يعمل %1$s مثل مفتاح الأمان المادي: إذا تمت إعادة ضبطه أو فُقد الهاتف، ستفقد إمكانية الوصول إلى كل مفاتيح المرور المخزّنة فيه.</string>
+    <string name="welcome_reset">ولكن من الأسهل إعادة ضبط %1$s عن طريق الخطأ مقارنةً بالمفتاح المادي. فإلغاء تثبيت %1$s أو «محو مساحة التخزين» أو إعادة الضبط على الإعدادات الأصلية أو إعادة الضبط من قِبل مشرف جهازك أو إزالة قفل الشاشة يؤدي إلى إتلاف جميع مفاتيح مرور %1$s نهائيًا.</string>
+    <string name="welcome_no_backup">لا توجد نسخة احتياطية. تأكَّد من أنّك تستطيع تسجيل الدخول إلى كل حساب تستخدم فيه %1$s، حتى بدون هذا الهاتف، مثلاً باستخدام مفتاح مرور على جهاز آخر أو باستخدام رموز الاسترداد المحفوظة في مكان آمن. يوفّر %1$s الراحة على هذا الهاتف، ولكن يجب ألّا يكون أبدًا وسيلتك الوحيدة لتسجيل الدخول.</string>
+    <string name="welcome_sync">إذا أردت مزامنة مفاتيح المرور، فاستخدِم مدير كلمات المرور في هاتفك بدلاً من ذلك. لا يشارك %1$s المفاتيح أبدًا عن قصد، بهدف تحقيق مستوى الأمان نفسه الذي يوفّره مفتاح الأمان المادي.</string>
+    <string name="welcome_confirm">لا أعتمد على %1$s وحده: أتأكّد من أنّني أستطيع تسجيل الدخول إلى كل حساب أستخدم فيه %1$s، حتى بدون هذا الهاتف، مثلاً باستخدام مفتاح مرور على جهاز آخر أو باستخدام رموز الاسترداد المحفوظة في مكان آمن.</string>
+    <string name="welcome_confirmed_on">تم التأكيد بتاريخ %1$s</string>
+    <string name="continue_button">متابعة</string>
+    <string name="warning_accepted">تم القبول</string>
+    <string name="onboarding_setup_heading">الإعداد</string>
+    <string name="onboarding_setup_steps">1. أبقِ مدير كلمات المرور بصفته «الخدمة المفضَّلة».\n2. فعِّل %1$s ضمن «الخدمات الإضافية».</string>
+    <string name="open_passkey_settings">فتح إعدادات مفاتيح المرور</string>
+    <string name="settings_fallback">افتح الإعدادات › كلمات المرور ومفاتيح المرور والحسابات.</string>
+    <string name="status_enabled">تم تفعيل %1$s</string>
+    <string name="status_disabled">لم يتم التفعيل بعد</string>
+    <string name="status_unknown">الحالة غير معروفة</string>
+    <string name="onboarding_service_limit">لا يسمح Android إلا بعدد محدود من الخدمات المفعَّلة (عادةً 5، بما في ذلك الخدمة المفضَّلة). إذا تعذّر عليك تفعيل KeltKey، فأوقِف خدمة لا تستخدمها.</string>
+    <string name="onboarding_not_preferred">لا تجعل %1$s «الخدمة المفضَّلة»: فهو لا يستطيع ملء كلمات المرور.</string>
+    <string name="onboarding_create_heading">إنشاء مفتاح مرور</string>
+    <string name="onboarding_create">1. في متصفّحك، افتح موقعًا يتيح استخدام مفاتيح المرور وسجِّل الدخول إلى حسابك.\n2. في إعدادات الأمان للحساب، اختَر إضافة مفتاح مرور.\n3. يقترح Android الخدمة المفضَّلة لديك أولاً. انقر على «الحفظ بطريقة أخرى» ← %1$s.</string>
+    <string name="onboarding_create_try">لأول تجربة، استخدِم موقع العرض التوضيحي لمفاتيح المرور webauthn.io: أدخِل أي اسم مستخدم وانقر على «Register».</string>
+    <string name="info_computer_heading">إنشاء مفتاح مرور من جهاز كمبيوتر</string>
+    <string name="info_computer_summary">مسح رمز الاستجابة السريعة ضوئيًا باستخدام هذا الهاتف</string>
+    <string name="info_computer_steps">1. في متصفّح الكمبيوتر، سجِّل الدخول إلى الموقع واختَر إضافة مفتاح مرور. عندما يعرض المتصفّح استخدام هاتف أو جهاز آخر، اختَر ذلك، وسيعرض رمز الاستجابة السريعة.\n2. امسح رمز الاستجابة السريعة ضوئيًا باستخدام كاميرا هذا الهاتف. يجب تفعيل Bluetooth على كلا الجهازين.\n3. على الهاتف، اختَر %1$s (إذا لم يكن مُدرجًا، فانقر على «الحفظ بطريقة أخرى» أولاً) وأكِّد باستخدام بصمة الإصبع أو الوجه أو قفل الشاشة.</string>
+    <string name="attestation_heading">التوثيق</string>
+    <string name="attestation_on">مفعّل</string>
+    <string name="attestation_off">غير مفعّل</string>
+    <string name="attestation_toggle">إرسال التوثيق عندما يطلبه الموقع</string>
+    <string name="attestation_explanation">عند تفعيل هذا الخيار، يُثبت %1$s للموقع أنّ مفتاح المرور مخزّن في الأجهزة الآمنة لهاتفك ولا يمكن نسخه إلى خارجها، تمامًا كما يفعل مفتاح الأمان المادي. ولتحقيق ذلك، يوقّع هاتفك عملية التسجيل بشهادته الخاصة، كما تفعل أي شريحة أمان. وقد تتمكّن المواقع التي تتلقّى التوثيق من معرفة أنّه تم تسجيل عدة مفاتيح مرور على الهاتف نفسه.</string>
+    <string name="attestation_explanation_turn_off">إذا كنت لا تريد ذلك، فأوقِف التوثيق قبل التسجيل في أي موقع. وعندها لن يعمل %1$s تمامًا مثل مفتاح الأمان المادي، لأنّه لم يعُد يوفّر التوثيق. وإذا رفض أحد المواقع التسجيل لهذا السبب، ففعِّل التوثيق وحاول مرة أخرى.</string>
+    <string name="show_passkeys">عرض مفاتيح المرور</string>
+    <string name="no_credential_manager_heading">خدمة Credential Manager غير متاحة</string>
+    <string name="no_credential_manager">لا يوفّر هذا الهاتف خدمة Credential Manager من Android، التي يحتاجها %1$s للعمل كمقدّم لمفاتيح المرور، لذا لا يمكن استخدام %1$s حاليًا.</string>
+    <string name="no_credential_manager_hint">يمكنك محاولة إعادة تشغيل الهاتف. وإذا لم يُفلح ذلك، فتحقّق من توفّر تحديث لنظام Android أو اسأل الشركة المصنّعة للهاتف عمّا إذا كان يتوافق مع خدمة Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">لا توجد مفاتيح مرور بعد. لإنشاء مفتاح، افتح موقعًا إلكترونيًا أو تطبيقًا يتيح استخدام مفاتيح المرور (مثلاً https://webauthn.io)، وسجِّل فيه، واختَر «الحفظ بطريقة أخرى» ← %1$s.</string>
+    <string name="search_hint">تصفية مفاتيح المرور</string>
+    <string name="search_clear">محو التصفية</string>
+    <string name="search_no_match">لا تتطابق أي مفاتيح مرور مع «⁨%1$s⁩»</string>
+    <string name="name_marker_a11y">%1$s، موثَّق</string>
+    <string name="name_broken_a11y">%1$s، معطَّل</string>
+    <string name="name_broken_attested_a11y">%1$s، موثَّق، معطَّل</string>
+    <string name="back">رجوع</string>
+    <string name="label_created">تاريخ الإنشاء:</string>
+    <string name="label_last_used">آخر استخدام:</string>
+    <string name="label_sign_counter">عدّاد التوقيعات:</string>
+    <string name="label_attestation_tag">علامة التوثيق:</string>
+    <string name="label_url">عنوان URL:</string>
+    <string name="attestation_pill">موثَّق</string>
+    <string name="broken_pill">معطَّل</string>
+    <string name="pill_a11y">%1$s. انقر لمعرفة ما يعنيه ذلك.</string>
+    <string name="explain_dismiss">إغلاق الشرح</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في شريحة الأمان المنفصلة في هذا الهاتف (StrongBox)، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
+    <string name="explain_tee">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
+    <string name="explain_unknown_secure">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في الأجهزة الآمنة لهذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة نوع هذه الأجهزة الآمنة.</string>
+    <string name="explain_attested">عند تسجيل مفتاح المرور هذا، قدَّم %1$s للموقع توثيقًا بأنّ مفتاحه الخاص مخزّن في الأجهزة الآمنة لهذا الهاتف ولا يمكن نسخه إلى خارجها.</string>
+    <string name="explain_attested_via_client">عند تسجيل مفتاح المرور هذا، قدَّم %1$s للمتصفّح توثيقًا بأنّ مفتاحه الخاص مخزّن في الأجهزة الآمنة لهذا الهاتف ولا يمكن نسخه إلى خارجها. وقد يكون المتصفّح قد مرّر هذا التوثيق إلى الموقع أو لا.</string>
+    <string name="explain_broken">لا يزال مفتاح المرور هذا مُدرجًا في KeltKey، لكنّ مفتاحه الخاص في الأجهزة الآمنة للهاتف لم يعُد موجودًا، لذا لم يعُد بإمكانه تسجيل الدخول.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">استعادة</string>
+    <string name="delete_now">الحذف الآن</string>
+    <string name="prompt_delete_title">حذف مفتاح المرور ⁨%1$s⁩ نهائيًا</string>
+    <string name="deleted_pill">محذوف</string>
+    <string name="explain_deleted">سيتم حذفه نهائيًا %1$s. استعِده للاحتفاظ به.</string>
+    <string name="explain_deleted_broken">ستتم إزالته %1$s.</string>
+    <string name="label_scheduled_deletion">الحذف المُجدوَل:</string>
+    <string name="scheduled_deletion_none">لا يوجد</string>
+    <string name="ghost_row_a11y">محذوف، ستتم إزالته %1$s</string>
+    <string name="countdown_under_an_hour">خلال أقل من ساعة</string>
+    <plurals name="countdown_days">
+        <item quantity="zero">خلال %d يوم</item>
+        <item quantity="one">خلال %d يوم</item>
+        <item quantity="two">خلال %d يوم</item>
+        <item quantity="few">خلال %d أيام</item>
+        <item quantity="many">خلال %d يومًا</item>
+        <item quantity="other">خلال %d يوم</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="zero">خلال %d ساعة</item>
+        <item quantity="one">خلال %d ساعة</item>
+        <item quantity="two">خلال %d ساعة</item>
+        <item quantity="few">خلال %d ساعات</item>
+        <item quantity="many">خلال %d ساعة</item>
+        <item quantity="other">خلال %d ساعة</item>
+    </plurals>
+    <string name="recently_deleted_header">المحذوفة مؤخرًا (%1$d)</string>
+    <string name="section_collapsed">تم التصغير</string>
+    <string name="section_expanded">تم التوسيع</string>
+    <string name="section_show">توسيع</string>
+    <string name="section_hide">تصغير</string>
+    <string name="attestation_tag_none">لا توجد</string>
+    <string name="attestation_tag_android_key_via_client">‏android-key (تم تسليمه إلى المتصفّح)</string>
+    <string name="never">أبدًا</string>
+    <string name="delete">حذف</string>
+    <string name="cancel">إلغاء</string>
+    <string name="edit_name">تعديل الاسم</string>
+    <string name="edit_name_title">تعديل الاسم</string>
+    <string name="edit_name_label">الاسم</string>
+    <string name="save">حفظ</string>
+    <string name="name_default">استخدام الاسم التلقائي</string>
+    <plurals name="name_error_too_long">
+        <item quantity="zero">الاسم طويل جدًا: %1$d حرف، والحد الأقصى %2$d.</item>
+        <item quantity="one">الاسم طويل جدًا: %1$d حرف، والحد الأقصى %2$d.</item>
+        <item quantity="two">الاسم طويل جدًا: %1$d حرف، والحد الأقصى %2$d.</item>
+        <item quantity="few">الاسم طويل جدًا: %1$d أحرف، والحد الأقصى %2$d.</item>
+        <item quantity="many">الاسم طويل جدًا: %1$d حرفًا، والحد الأقصى %2$d.</item>
+        <item quantity="other">الاسم طويل جدًا: %1$d حرف، والحد الأقصى %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">يحتوي على حرف تحكّم أو حرف تنسيق غير مرئي.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">تحديث أيقونة الموقع</string>
+    <string name="refresh_icon_busy">جارٍ تحديث أيقونة الموقع</string>
+</resources>

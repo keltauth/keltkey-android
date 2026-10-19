@@ -10,10 +10,15 @@ description: Internationalization rules for KeltKey. Use when adding, changing, 
 
 - `app/src/main/res/values/strings.xml` — English (United States), the default and the source of every
   translation.
-- One **complete** `app/src/main/res/values-<lang>-r<REGION>/strings.xml` per maintained language variant
-  (currently `values-en-rGB/`, `values-de-rDE/`, `values-de-rCH/`, `values-fr-rFR/`, `values-fr-rCA/`,
-  `values-it-rIT/`, `values-es-rES/`, `values-es-rUS/`, `values-ca-rES/`, `values-pt-rPT/`, `values-pt-rBR/`,
-  `values-nb-rNO/`, `values-da-rDK/`, `values-sv-rSE/`). Never a partial regional delta folder.
+- One **complete** `app/src/main/res/values-<lang>-r<REGION>/strings.xml` (or a folder of step 1's two
+  Android-specific cases) per maintained language variant
+  (currently `values-en-rGB/`, `values-en-rCA/`, `values-de-rDE/`, `values-de-rCH/`, `values-fr-rFR/`,
+  `values-fr-rCA/`, `values-it-rIT/`, `values-es-rES/`, `values-es-rUS/`, `values-ca-rES/`, `values-pt-rPT/`,
+  `values-pt-rBR/`, `values-nb-rNO/`, `values-da-rDK/`, `values-sv-rSE/`, `values-nl-rNL/`, `values-fi-rFI/`,
+  `values-pl-rPL/`, `values-cs-rCZ/`, `values-sk-rSK/`, `values-uk-rUA/`, `values-ro-rRO/`, `values-hu-rHU/`,
+  `values-tr-rTR/`, `values-el-rGR/`, `values-ja-rJP/`, `values-ko-rKR/`, `values-zh-rCN/`, `values-zh-rTW/`,
+  `values-zh-rHK/`, `values-in-rID/`, `values-vi-rVN/`, `values-ar/`, `values-iw-rIL/`). Never a partial
+  regional delta folder.
 - `i18n/TRANSLATION_KEYS.md` — the message catalog: *key | English text | Context* for every translatable key,
   the *Terms* used by the contexts, and the *Non-translatable keys*.
 - `i18n/LANGUAGES.md` — the registry of catalog folders and the conventions of each (form of address, button
@@ -32,7 +37,12 @@ literal. Log and exception messages that are never shown are not translated.
 1. **Choose the folder.** Language + region: `values-<lang>-r<REGION>` (for example `values-fr-rFR`,
    `values-pt-rBR`); when a script is needed: `values-b+<lang>+<Script>+<REGION>`. The BCP-47 tag is
    `<lang>-<REGION>` (`fr-FR`). Always a complete folder, also for a regional variant of a language that
-   already has one (`values-de-rCH` next to `values-de-rDE`).
+   already has one (`values-de-rCH` next to `values-de-rDE`). Two Android-specific cases: a language with a
+   legacy code uses it in the folder, because Android requests `he`, `id` and `yi` as `iw`, `in` and `ji`
+   (`ResourcesImpl.adjustLanguageTag`): `values-iw-rIL` ↔ `he-IL`, `values-in-rID` ↔ `id-ID`, never
+   `values-he-…`, `values-id-…` or a `b+he`/`b+id` folder. A language written as one standard across its regions
+   and translated region-less by AOSP has a region-less folder, if `TranslationCatalogTest` lists it
+   (`values-ar` ↔ `ar`).
 2. **Copy** `values/strings.xml` into the new folder with every translatable `<string>` and `<plurals>`, in the
    same order and with the same section comments, and replace the header comment by one naming the folder.
    Leave out every `translatable="false"` entry.
@@ -43,8 +53,8 @@ literal. Log and exception messages that are never shown are not translated.
 5. **Add a row to `i18n/LANGUAGES.md`** (*Catalog folders*) with every column filled: folder, tag, *Resolves
    from*, *Register* (the form of address Android's own system UI uses in that language, checked against the
    localized Android UI now), button verb form, quotation marks, regional rules. If the language already has a
-   folder, check on a device which folder every remaining region resolves to and update *Resolves from* of both
-   rows; an unchecked entry is marked *expected*.
+   folder, derive which folder every region resolves to from Android's resource matching and update *Resolves
+   from* of both rows; an entry not confirmed on a device is marked *expected*.
 6. **Add the folder's tag to `locales_config.xml`.** Only that tag: the picker offers every region of a listed
    language, and those regions resolve to the folder (confirmed for German on a Pixel 7, device checks 84–85, and
    for the twelve further variants by device checks 87–98). There is no debug `locales_config.xml` to keep in sync;
@@ -52,9 +62,14 @@ literal. Log and exception messages that are never shown are not translated.
 7. **Add the language to the [Button Verb Forms](#button-verb-forms) table** below.
 8. **Add a term** to *Terms* in the catalog where a context was not enough to choose the right word.
 9. **Run the gate** (see [Validation](#validation)).
-10. **Record device checks** in the feature's `device-test.md`: the variant as system language, its bare
-    language (`adb shell cmd locale set-app-locales net.keltsch.keltkey.dev --locales <lang>`), the per-app
-    picker, and that quoted Android labels match the phone's UI in that language.
+10. **Record one device check per folder** in the feature's `device-test.md`. Set the language (as system
+    language, or `adb shell cmd locale set-app-locales net.keltsch.keltkey.dev --locales <tag>`), then verify
+    that KeltKey shows this folder's texts by one or two distinguishing criteria — a specific keyword or text,
+    or the quotation-mark style — each with the exact place in the UI where it is visible (for example "Info
+    page, heading below the introduction: reads '…'"). For a regional variant, the criterion differs from its
+    sibling and fallback folders, and the check states what those show instead. For a right-to-left language, a
+    further criterion is that the layout is mirrored (back arrow on the right). Android's locale fallback, the
+    per-app picker and the wording of quoted Android labels are trusted and not device-checked.
 
 ## Modifying Existing Translation Keys
 
@@ -126,6 +141,9 @@ cite an example string of that UI (an AOSP resource name and its text). Never mi
   Dienst hinzufügen kannst, …“). Pronouns lowercase ("du", "dich", "dir", "dein"); never "Sie/Ihr/Ihnen" for the
   user. Instructions use the du-imperative ("Tippe auf …", "Öffne …", "Wähle …"); buttons stay infinitive.
 - **English:** neutral "you".
+- **Hebrew:** gender-neutral impersonal forms, as Android's Hebrew UI ("לוחצים על …", "צריך …"); never a
+  gendered imperative. A first-person statement uses future forms, which are not gendered.
+- **Arabic:** the generic masculine singular, as Android's Arabic UI.
 - Regional variants that differ in address (for example European and Brazilian Portuguese) are separate
   folders, and each row records the form its own Android UI uses.
 
@@ -135,7 +153,9 @@ Each language uses one verb form for all button and action labels (visible butto
 never mix forms within a language. The one exception is a TalkBack click-action label (`explain_dismiss`,
 `section_show`, `section_hide`), which TalkBack speaks inside its own phrase "Double-tap to …": where the button form
 does not complete the localized phrase grammatically, all click-action labels of that language use the form that
-does (the lowercase infinitive in Italian, Catalan, Norwegian, Danish and Swedish), and the registry row records it.
+does (the lowercase infinitive in Italian, Catalan, Norwegian, Danish, Swedish, Dutch and Polish, the infinitive
+in Hebrew, the verbal noun in Czech, the dictionary-form verb in Japanese, the meN- verb in Indonesian), and the registry row
+records it.
 The table mirrors the registry's *Button verb form* column.
 
 | Language | Convention | Examples |
@@ -153,6 +173,25 @@ The table mirrors the registry's *Button verb form* column.
 | Norwegian Bokmål | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "Dobbelttrykk for å …" | Avbryt, Slett, Slett nå, Lagre, Gjenopprett, Fortsett; click actions: lukke forklaringen, vise, skjule |
 | Danish | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "Tryk to gange for at …" | Annuller, Slet, Slet nu, Gem, Gendan, Fortsæt; click actions: lukke forklaringen, udvide, skjule |
 | Swedish | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "… för att …" | Avbryt, Ta bort, Ta bort nu, Spara, Återställ, Fortsätt; click actions: stänga förklaringen, utöka, komprimera |
+| English (Canada) | As English | Cancel, Delete now, Show passkeys, Restore |
+| Dutch | Infinitive; OK. TalkBack click actions use a lowercase single infinitive that completes "Dubbeltik om te …" | Annuleren, Verwijderen, Nu verwijderen, Opslaan, Herstellen, Doorgaan; click actions: sluiten, tonen, verbergen |
+| Finnish | Imperative 2nd person singular; OK | Peru, Poista, Poista nyt, Tallenna, Palauta, Jatka |
+| Polish | Imperative 2nd person singular; OK. TalkBack click actions use the lowercase infinitive that completes "Kliknij dwukrotnie, aby …" | Anuluj, Usuń, Usuń teraz, Zapisz, Przywróć, Dalej; click actions: zamknąć objaśnienie, rozwinąć, zwinąć |
+| Czech | Infinitive; OK. TalkBack click actions use the lowercase verbal noun that completes "… provedete …" | Zrušit, Smazat, Smazat hned, Uložit, Obnovit, Pokračovat; click actions: zavření vysvětlení, rozbalení, sbalení |
+| Slovak | Infinitive; OK | Zrušiť, Odstrániť, Odstrániť teraz, Uložiť, Obnoviť, Pokračovať |
+| Ukrainian | Infinitive; OK | Скасувати, Видалити, Видалити зараз, Зберегти, Відновити, Продовжити |
+| Romanian | Imperative 2nd person singular; OK | Anulează, Șterge, Șterge acum, Salvează, Restabilește, Continuă |
+| Hungarian | Verbal noun; OK | Mégse, Törlés, Törlés most, Mentés, Visszaállítás, Folytatás |
+| Turkish | Bare-stem imperative or noun, as Android; Tamam | İptal, Sil, Şimdi sil, Kaydet, Geri yükle, Devam |
+| Greek | Verbal noun; OK | Ακύρωση, Διαγραφή, Διαγραφή τώρα, Αποθήκευση, Επαναφορά, Συνέχεια |
+| Japanese | Noun form; OK. TalkBack click actions use the dictionary-form verb phrase that completes "…には…します" | キャンセル, 削除, 今すぐ削除, 保存, 復元, 続行; click actions: 説明を閉じる, 展開する, 折りたたむ |
+| Korean | Noun form; 확인 | 취소, 삭제, 지금 삭제, 저장, 복원, 계속 |
+| Chinese (Simplified) | Verb; 确定 | 取消, 删除, 立即删除, 保存, 恢复, 继续 |
+| Chinese (Traditional, Taiwan), Chinese (Traditional, Hong Kong) | Verb; 確定 | 取消, 刪除, 立即刪除, 儲存, 還原, 繼續 |
+| Indonesian | Base imperative; Oke. TalkBack click actions use the lowercase meN- verb that completes "Ketuk dua kali untuk …" | Batal, Hapus, Hapus sekarang, Simpan, Pulihkan, Lanjutkan; click actions: menutup penjelasan, meluaskan, menciutkan |
+| Vietnamese | Verb; OK | Huỷ, Xoá, Xoá ngay, Lưu, Khôi phục, Tiếp tục |
+| Arabic | Masdar (verbal noun); حسنًا | إلغاء, حذف, الحذف الآن, حفظ, استعادة, متابعة |
+| Hebrew | Action noun; אישור. TalkBack click actions use the infinitive that completes "לחיצה כפולה כדי …" | ביטול, מחיקה, מחיקה עכשיו, שמירה, שחזור, המשך; click actions: לסגור את ההסבר, להרחיב, לכווץ |
 
 ## Pseudolocales
 
@@ -179,4 +218,4 @@ Run the gate per `keltkey-build-env.md`:
   A failure names the file and the offending keys.
 - **Human review:** form of address, button verb forms, quotation marks, terminology, quoted Android labels and
   the fit of composed texts cannot be checked mechanically. Review the translation against the registry row and
-  the catalog contexts, and check the texts on a device.
+  the catalog contexts; the device check (step 10) confirms only that Android picks the folder.

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turkish (Türkiye), catalog folder values-tr-rTR/ (tr-TR) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">Tamam</string>
+    <string name="unnamed_account">Adsız hesap</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Güvenli donanım</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey, geçiş anahtarını bu telefonun güvenli donanımında oluşturur ve saklar. Geçiş anahtarı kopyalanamaz, senkronize edilemez ve yedeklenemez. Bu hesapta bu telefon olmadan da oturum açabildiğinizden emin olun, örneğin başka bir cihazdaki bir geçiş anahtarıyla.</string>
+    <string name="prompt_create_title">%1$s için geçiş anahtarı oluştur</string>
+    <string name="prompt_get_title">%1$s sitesinde oturum aç</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Uygulama veya web sitesi geçersiz bir geçiş anahtarı isteği gönderdi.</string>
+    <string name="error_unsupported_algorithm">Bu web sitesi, KeltKey’in kullandığı anahtar türünü (ES256) kabul etmiyor.</string>
+    <string name="error_credential_excluded">KeltKey’de bu web sitesindeki bu hesap için zaten bir geçiş anahtarı var.</string>
+    <string name="error_caller_not_verified">KeltKey, isteği gönderen uygulamanın bu web sitesine ait olduğunu doğrulayamadığı için isteği reddetti.</string>
+    <string name="error_asset_links_unavailable">KeltKey, web sitesinin uygulama bağlantılarını kontrol edemedi. İnternete bağlı olduğunuzdan emin olun ve tekrar deneyin.</string>
+    <string name="error_no_screen_lock">KeltKey için bir ekran kilidi (PIN, desen veya şifre) gerekir. Telefonun Ayarlar bölümünden bir ekran kilidi ayarlayın ve tekrar deneyin.</string>
+    <string name="error_not_allowed">Doğrulama başarısız oldu veya zaman aşımına uğradı. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="error_strongbox_retry">Bu cihazda güvenlik çipinde (StrongBox) depolama başarısız oldu. Lütfen tekrar deneyin; KeltKey artık telefonun güvenilir yürütme ortamını (TEE) kullanacak.</string>
+    <string name="error_key_invalidated">Bu geçiş anahtarı, ekran kilidi kaldırıldığında yok edildi. Geçiş anahtarını KeltKey’de silin ve yeni bir tane kaydedin.</string>
+    <string name="error_software_key_refused">Bu telefon anahtarı güvenli donanımda saklayamadığı için KeltKey geçiş anahtarını oluşturmayı reddetti.</string>
+    <string name="error_key_generation_failed">KeltKey, güvenli donanımda anahtar oluşturamadı. Lütfen tekrar deneyin.</string>
+    <string name="error_credential_not_found">Bu geçiş anahtarı artık KeltKey’de mevcut değil.</string>
+    <string name="error_welcome_not_accepted">Geçiş anahtarı oluşturmadan önce KeltKey’i açın ve bu telefon olmadan da oturum açabildiğinizi onaylayın.</string>
+    <string name="error_internal">KeltKey’de bir sorun oluştu. Lütfen tekrar deneyin.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey bu telefonu bir güvenlik anahtarına dönüştürür. Her geçiş anahtarı telefonun güvenli donanımında (StrongBox veya TEE) oluşturulur ve hiçbir zaman dışarı kopyalanamaz – KeltKey tarafından bile. Bir donanım güvenlik anahtarı gibi senkronize edilmez ve yedeklenmez.</string>
+    <string name="info_title">Bilgi</string>
+    <string name="warning_heading">Uyarı: Yedek yok</string>
+    <string name="welcome_lose_access">%1$s fiziksel bir güvenlik anahtarı gibi çalışır: Sıfırlanırsa veya telefon kaybolursa içindeki tüm geçiş anahtarlarına erişiminizi kaybedersiniz.</string>
+    <string name="welcome_reset">Ancak %1$s, fiziksel bir anahtara göre yanlışlıkla daha kolay sıfırlanabilir. %1$s uygulamasını kaldırmak, “Depolama alanını temizle”, fabrika ayarlarına sıfırlama, cihaz yöneticinizin yaptığı bir sıfırlama veya ekran kilidinin kaldırılması tüm %1$s geçiş anahtarlarını kalıcı olarak yok eder.</string>
+    <string name="welcome_no_backup">Yedek yok. %1$s ile kullandığınız her hesapta, bu telefon olmadan da oturum açabildiğinizden emin olun, örneğin başka bir cihazdaki bir geçiş anahtarıyla veya güvenli bir yerde saklanan kurtarma kodlarıyla. %1$s bu telefonda kolaylık sağlar ancak hiçbir zaman oturum açmanın tek yolunuz olmamalıdır.</string>
+    <string name="welcome_sync">Geçiş anahtarlarınızın senkronize edilmesini istiyorsanız bunun yerine telefonunuzun şifre yöneticisini kullanın. %1$s, fiziksel bir güvenlik anahtarıyla aynı güvenlik düzeyini hedeflediği için anahtarları bilerek hiçbir zaman paylaşmaz.</string>
+    <string name="welcome_confirm">Yalnızca %1$s uygulamasına bel bağlamıyorum: %1$s ile kullandığım her hesapta, bu telefon olmadan da oturum açabildiğimden emin oluyorum, örneğin başka bir cihazdaki bir geçiş anahtarıyla veya güvenli bir yerde saklanan kurtarma kodlarıyla.</string>
+    <string name="welcome_confirmed_on">%1$s tarihinde onaylandı</string>
+    <string name="continue_button">Devam</string>
+    <string name="warning_accepted">Kabul edildi</string>
+    <string name="onboarding_setup_heading">Kurulum</string>
+    <string name="onboarding_setup_steps">1. Şifre yöneticinizi “Tercih edilen hizmet” olarak bırakın.\n2. %1$s uygulamasını “Ek hizmetler” bölümünde açın.</string>
+    <string name="open_passkey_settings">Geçiş anahtarı ayarlarını aç</string>
+    <string name="settings_fallback">Ayarlar › Şifreler, geçiş anahtarları ve hesaplar bölümünü açın.</string>
+    <string name="status_enabled">%1$s açık</string>
+    <string name="status_disabled">Henüz açılmadı</string>
+    <string name="status_unknown">Durum bilinmiyor</string>
+    <string name="onboarding_service_limit">Android yalnızca sınırlı sayıda etkin hizmete izin verir (genellikle tercih edilen hizmet dahil 5). KeltKey’i açamıyorsanız kullanmadığınız bir hizmeti kapatın.</string>
+    <string name="onboarding_not_preferred">%1$s uygulamasını “Tercih edilen hizmet” olarak ayarlamayın: Şifreleri dolduramaz.</string>
+    <string name="onboarding_create_heading">Geçiş anahtarı oluşturma</string>
+    <string name="onboarding_create">1. Tarayıcınızda geçiş anahtarlarını destekleyen bir site açın ve hesabınızda oturum açın.\n2. Hesabın güvenlik ayarlarında geçiş anahtarı eklemeyi seçin.\n3. Android önce tercih edilen hizmetinizi önerir. Şuna dokunun: “Başka şekilde kaydet” → %1$s.</string>
+    <string name="onboarding_create_try">İlk deneme için geçiş anahtarı demo sitesi webauthn.io’yu kullanın: Herhangi bir kullanıcı adı girin ve “Register” düğmesine dokunun.</string>
+    <string name="info_computer_heading">Bilgisayardan geçiş anahtarı oluşturma</string>
+    <string name="info_computer_summary">Bu telefonla bir QR kodu tarayın</string>
+    <string name="info_computer_steps">1. Bilgisayarın tarayıcısında sitede oturum açın ve geçiş anahtarı eklemeyi seçin. Tarayıcı bir telefon veya başka bir cihaz kullanmayı önerdiğinde bu seçeneği belirleyin; bir QR kodu gösterilir.\n2. QR kodunu bu telefonun kamerasıyla tarayın. Her iki cihazda da Bluetooth’un açık olması gerekir.\n3. Telefonda %1$s uygulamasını seçin (listede yoksa önce “Başka şekilde kaydet” seçeneğine dokunun) ve parmak izinizle, yüzünüzle veya ekran kilidinizle onaylayın.</string>
+    <string name="attestation_heading">Tasdik</string>
+    <string name="attestation_on">Açık</string>
+    <string name="attestation_off">Kapalı</string>
+    <string name="attestation_toggle">Bir site istediğinde tasdik gönder</string>
+    <string name="attestation_explanation">Bu ayar açıkken %1$s, geçiş anahtarınızın telefonunuzun güvenli donanımında saklandığını ve tıpkı fiziksel bir güvenlik anahtarında olduğu gibi dışarı kopyalanamayacağını siteye kanıtlar. Bunun için telefonunuz, her güvenlik çipinin yaptığı gibi kaydı kendi sertifikasıyla imzalar. Tasdiki alan siteler, birden fazla geçiş anahtarının aynı telefonda kaydedildiğini anlayabilir.</string>
+    <string name="attestation_explanation_turn_off">Bunu istemiyorsanız bir sitede kaydolmadan önce tasdiki kapatın. Bu durumda %1$s artık tasdik sunmadığı için tam olarak fiziksel bir güvenlik anahtarı gibi davranmaz. Bir site bu nedenle kaydı reddederse tasdiki açın ve tekrar deneyin.</string>
+    <string name="show_passkeys">Geçiş anahtarlarını göster</string>
+    <string name="no_credential_manager_heading">Credential Manager hizmeti kullanılamıyor</string>
+    <string name="no_credential_manager">Bu telefon, %1$s uygulamasının geçiş anahtarı sağlayıcısı olarak çalışmak için ihtiyaç duyduğu Android’in Credential Manager hizmetini sunmuyor. Bu nedenle %1$s şu anda kullanılamaz.</string>
+    <string name="no_credential_manager_hint">Telefonu yeniden başlatmayı deneyebilirsiniz. Bu işe yaramazsa bir Android güncellemesi olup olmadığını kontrol edin veya telefon üreticisine Credential Manager hizmetini destekleyip desteklemediğini sorun.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Henüz geçiş anahtarı yok. Oluşturmak için geçiş anahtarlarını destekleyen bir web sitesi veya uygulama açın (örneğin https://webauthn.io), kaydolun ve şunu seçin: “Başka şekilde kaydet” → %1$s.</string>
+    <string name="search_hint">Anahtarları filtrele</string>
+    <string name="search_clear">Filtreyi temizle</string>
+    <string name="search_no_match">“%1$s” ile eşleşen geçiş anahtarı yok</string>
+    <string name="name_marker_a11y">%1$s, tasdikli</string>
+    <string name="name_broken_a11y">%1$s, bozuk</string>
+    <string name="name_broken_attested_a11y">%1$s, tasdikli, bozuk</string>
+    <string name="back">Geri</string>
+    <string name="label_created">Oluşturuldu:</string>
+    <string name="label_last_used">Son kullanım:</string>
+    <string name="label_sign_counter">İmza sayacı:</string>
+    <string name="label_attestation_tag">Tasdik türü:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Tasdikli</string>
+    <string name="broken_pill">Bozuk</string>
+    <string name="pill_a11y">%1$s. Ne anlama geldiğini öğrenmek için dokunun.</string>
+    <string name="explain_dismiss">açıklamayı kapat</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Bu geçiş anahtarının özel anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
+    <string name="explain_tee">Bu geçiş anahtarının özel anahtarı, bu telefonun güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
+    <string name="explain_unknown_secure">Bu geçiş anahtarının özel anahtarı, bu telefonun güvenli donanımında saklanır ve KeltKey tarafından bile dışarı kopyalanamaz. KeltKey bunun ne tür bir güvenli donanım olduğunu belirleyemedi.</string>
+    <string name="explain_attested">Bu geçiş anahtarı kaydedilirken %1$s, özel anahtarının bu telefonun güvenli donanımında saklandığını ve dışarı kopyalanamayacağını siteye tasdik etti.</string>
+    <string name="explain_attested_via_client">Bu geçiş anahtarı kaydedilirken %1$s, özel anahtarının bu telefonun güvenli donanımında saklandığını ve dışarı kopyalanamayacağını tarayıcıya tasdik etti. Tarayıcı bu bilgiyi siteye iletmiş veya iletmemiş olabilir.</string>
+    <string name="explain_broken">Bu geçiş anahtarı KeltKey’de hâlâ listeleniyor ancak telefonun güvenli donanımındaki özel anahtarı artık yok. Bu nedenle artık oturum açmak için kullanılamaz.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Geri yükle</string>
+    <string name="delete_now">Şimdi sil</string>
+    <string name="prompt_delete_title">%1$s için geçiş anahtarını kalıcı olarak sil</string>
+    <string name="deleted_pill">Silindi</string>
+    <string name="explain_deleted">%1$s kalıcı olarak silinecek. Saklamak için geri yükleyin.</string>
+    <string name="explain_deleted_broken">%1$s kaldırılacak.</string>
+    <string name="label_scheduled_deletion">Planlanan silme:</string>
+    <string name="scheduled_deletion_none">yok</string>
+    <string name="ghost_row_a11y">silindi, %1$s kaldırılacak</string>
+    <string name="countdown_under_an_hour">bir saatten kısa süre içinde</string>
+    <plurals name="countdown_days">
+        <item quantity="one">%d gün içinde</item>
+        <item quantity="other">%d gün içinde</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">%d saat içinde</item>
+        <item quantity="other">%d saat içinde</item>
+    </plurals>
+    <string name="recently_deleted_header">Son silinenler (%1$d)</string>
+    <string name="section_collapsed">daraltıldı</string>
+    <string name="section_expanded">genişletildi</string>
+    <string name="section_show">genişlet</string>
+    <string name="section_hide">daralt</string>
+    <string name="attestation_tag_none">yok</string>
+    <string name="attestation_tag_android_key_via_client">android-key (tarayıcıya iletildi)</string>
+    <string name="never">hiçbir zaman</string>
+    <string name="delete">Sil</string>
+    <string name="cancel">İptal</string>
+    <string name="edit_name">Adı düzenle</string>
+    <string name="edit_name_title">Adı düzenle</string>
+    <string name="edit_name_label">Ad</string>
+    <string name="save">Kaydet</string>
+    <string name="name_default">Varsayılanı kullan</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Çok uzun: %1$d karakter, en fazla %2$d.</item>
+        <item quantity="other">Çok uzun: %1$d karakter, en fazla %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Bir kontrol karakteri veya görünmez biçimlendirme karakteri içeriyor.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Site simgesini yenile</string>
+    <string name="refresh_icon_busy">Site simgesi yenileniyor</string>
+</resources>

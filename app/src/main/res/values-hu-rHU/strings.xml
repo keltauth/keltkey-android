@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hungarian (Hungary), catalog folder values-hu-rHU/ (hu-HU) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Névtelen fiók</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Biztonságos hardver</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">A KeltKey e telefon biztonságos hardverében hozza létre és tárolja az azonosítókulcsot. Nem másolható, nem szinkronizálható, és nem kerül biztonsági mentésbe. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni ebbe a fiókba, pl. egy másik eszközön lévő azonosítókulccsal.</string>
+    <string name="prompt_create_title">Azonosítókulcs létrehozása ehhez: %1$s</string>
+    <string name="prompt_get_title">Bejelentkezés ide: %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Az alkalmazás vagy a webhely érvénytelen azonosítókulcs-kérést küldött.</string>
+    <string name="error_unsupported_algorithm">Ez a webhely nem fogadja el a KeltKey által használt kulcstípust (ES256).</string>
+    <string name="error_credential_excluded">A KeltKey már tárol azonosítókulcsot ehhez a fiókhoz ezen a webhelyen.</string>
+    <string name="error_caller_not_verified">A KeltKey nem tudta ellenőrizni, hogy a kérést küldő alkalmazás ehhez a webhelyhez tartozik-e, ezért elutasította a kérést.</string>
+    <string name="error_asset_links_unavailable">A KeltKey nem tudta ellenőrizni a webhely alkalmazáslinkjeit. Győződjön meg arról, hogy van internetkapcsolat, majd próbálja újra.</string>
+    <string name="error_no_screen_lock">A KeltKey működéséhez képernyőzár (PIN-kód, minta vagy jelszó) szükséges. Állítson be egyet a telefon Beállítások alkalmazásában, majd próbálja újra.</string>
+    <string name="error_not_allowed">Az ellenőrzés sikertelen volt, vagy túllépte az időkorlátot. Próbálja újra később.</string>
+    <string name="error_strongbox_retry">A biztonsági chipben (StrongBox) való tárolás nem sikerült ezen az eszközön. Próbálja újra; a KeltKey most a telefon megbízható végrehajtási környezetét (TEE) fogja használni.</string>
+    <string name="error_key_invalidated">Ez az azonosítókulcs megsemmisült, amikor eltávolították a képernyőzárat. Törölje a KeltKey alkalmazásban, és regisztráljon egy újat.</string>
+    <string name="error_software_key_refused">Ez a telefon nem tudta biztonságos hardverben tárolni a kulcsot, ezért a KeltKey megtagadta az azonosítókulcs létrehozását.</string>
+    <string name="error_key_generation_failed">A KeltKey nem tudott kulcsot létrehozni biztonságos hardverben. Próbálja újra.</string>
+    <string name="error_credential_not_found">Ez az azonosítókulcs már nem érhető el a KeltKey alkalmazásban.</string>
+    <string name="error_welcome_not_accepted">Mielőtt azonosítókulcsot hozna létre, nyissa meg a KeltKey alkalmazást, és erősítse meg, hogy e telefon nélkül is be tud jelentkezni.</string>
+    <string name="error_internal">Hiba történt a KeltKey alkalmazásban. Próbálja újra.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">A KeltKey biztonsági kulccsá alakítja ezt a telefont. Minden azonosítókulcs a telefon biztonságos hardverében (StrongBox vagy TEE) jön létre, és soha nem másolható ki – még a KeltKey sem tudja kimásolni. Egy hardveres biztonsági kulcshoz hasonlóan nincs szinkronizálva, és nem kerül biztonsági mentésbe.</string>
+    <string name="info_title">Információ</string>
+    <string name="warning_heading">Figyelem: nincs biztonsági mentés</string>
+    <string name="welcome_lose_access">A(z) %1$s alkalmazás úgy működik, mint egy fizikai biztonsági kulcs: ha alaphelyzetbe állítják, vagy a telefon elvész, Ön elveszíti a hozzáférést a benne lévő összes azonosítókulcshoz.</string>
+    <string name="welcome_reset">A(z) %1$s alkalmazást azonban véletlenül könnyebb alaphelyzetbe állítani, mint egy fizikai kulcsot. A(z) %1$s alkalmazás eltávolítása, a „Tárhely törlése”, a gyári beállítások visszaállítása, az eszköz rendszergazdája által végzett alaphelyzetbe állítás vagy a képernyőzár eltávolítása véglegesen megsemmisíti a(z) %1$s alkalmazás összes azonosítókulcsát.</string>
+    <string name="welcome_no_backup">Nincs biztonsági mentés. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni minden olyan fiókba, amelyet a(z) %1$s alkalmazással használ, például egy másik eszközön lévő azonosítókulccsal vagy biztonságos helyen tárolt helyreállítási kódokkal. A(z) %1$s alkalmazás kényelmesebbé teszi a bejelentkezést ezen a telefonon, de soha nem lehet ez az egyetlen bejelentkezési módja.</string>
+    <string name="welcome_sync">Ha szinkronizálni szeretné azonosítókulcsait, használja inkább a telefon jelszókezelőjét. A(z) %1$s alkalmazás szándékosan soha nem osztja meg a kulcsokat, hogy egy fizikai biztonsági kulccsal azonos szintű biztonságot nyújtson.</string>
+    <string name="welcome_confirm">Nem kizárólag a(z) %1$s alkalmazásra hagyatkozom: meggyőződöm arról, hogy e telefon nélkül is be tudok jelentkezni minden olyan fiókba, amelyet a(z) %1$s alkalmazással használok, például egy másik eszközön lévő azonosítókulccsal vagy biztonságos helyen tárolt helyreállítási kódokkal.</string>
+    <string name="welcome_confirmed_on">megerősítve: %1$s</string>
+    <string name="continue_button">Folytatás</string>
+    <string name="warning_accepted">Elfogadva</string>
+    <string name="onboarding_setup_heading">Kezdeti beállítás</string>
+    <string name="onboarding_setup_steps">1. Hagyja meg jelszókezelőjét az „Előnyben részesített szolgáltatás” helyén.\n2. Kapcsolja be a(z) %1$s alkalmazást a „Kiegészítő szolgáltatások” között.</string>
+    <string name="open_passkey_settings">Azonosítókulcs-beállítások megnyitása</string>
+    <string name="settings_fallback">Nyissa meg a Beállítások › Jelszavak, azonosítókulcsok és fiókok menüpontot.</string>
+    <string name="status_enabled">A(z) %1$s be van kapcsolva</string>
+    <string name="status_disabled">Még nincs bekapcsolva</string>
+    <string name="status_unknown">Ismeretlen állapot</string>
+    <string name="onboarding_service_limit">Az Android csak korlátozott számú szolgáltatás bekapcsolását engedélyezi (általában 5 szolgáltatást, az előnyben részesítettel együtt). Ha nem tudja bekapcsolni a KeltKey alkalmazást, kapcsoljon ki egy nem használt szolgáltatást.</string>
+    <string name="onboarding_not_preferred">Ne a(z) %1$s legyen az előnyben részesített szolgáltatás: nem tud jelszavakat kitölteni.</string>
+    <string name="onboarding_create_heading">Azonosítókulcs létrehozása</string>
+    <string name="onboarding_create">1. Nyisson meg a böngészőben egy azonosítókulcsokat támogató webhelyet, és jelentkezzen be a fiókjába.\n2. A fiók biztonsági beállításaiban válassza azonosítókulcs hozzáadását.\n3. Az Android először az előnyben részesített szolgáltatást javasolja. Koppintson a következőre: „Mentés más módon” → %1$s.</string>
+    <string name="onboarding_create_try">Első próbaként használja a webauthn.io azonosítókulcs-demóoldalt: adjon meg bármilyen felhasználónevet, és koppintson a „Register” gombra.</string>
+    <string name="info_computer_heading">Azonosítókulcs létrehozása számítógépről</string>
+    <string name="info_computer_summary">QR-kód beolvasása ezzel a telefonnal</string>
+    <string name="info_computer_steps">1. A számítógép böngészőjében jelentkezzen be a webhelyre, és válassza azonosítókulcs hozzáadását. Amikor a böngésző felajánlja egy telefon vagy más eszköz használatát, válassza ezt; ekkor egy QR-kód jelenik meg.\n2. Olvassa be a QR-kódot ennek a telefonnak a kamerájával. Mindkét eszközön legyen bekapcsolva a Bluetooth.\n3. A telefonon válassza a(z) %1$s lehetőséget (ha nem szerepel a listában, előbb koppintson a következőre: „Mentés más módon”), majd erősítse meg ujjlenyomattal, arccal vagy képernyőzárral.</string>
+    <string name="attestation_heading">Tanúsítás</string>
+    <string name="attestation_on">Bekapcsolva</string>
+    <string name="attestation_off">Kikapcsolva</string>
+    <string name="attestation_toggle">Tanúsítás küldése, ha egy webhely kéri</string>
+    <string name="attestation_explanation">Ha be van kapcsolva, a(z) %1$s igazolja a webhelynek, hogy az Ön azonosítókulcsát a telefon biztonságos hardvere tárolja, és nem másolható ki, ahogyan egy fizikai biztonsági kulcs is teszi. Ehhez a telefon saját tanúsítványával aláírja a regisztrációt, ahogy bármely biztonsági chip. A tanúsítást megkapó webhelyek megállapíthatják, hogy több azonosítókulcsot ugyanazon a telefonon regisztráltak.</string>
+    <string name="attestation_explanation_turn_off">Ha ezt nem szeretné, kapcsolja ki a tanúsítást, mielőtt regisztrál egy webhelyen. A(z) %1$s ekkor már nem pontosan úgy működik, mint egy fizikai biztonsági kulcs, mert nem kínál tanúsítást. Ha egy webhely emiatt elutasítja a regisztrációt, kapcsolja be a tanúsítást, és próbálja újra.</string>
+    <string name="show_passkeys">Azonosítókulcsok megjelenítése</string>
+    <string name="no_credential_manager_heading">A Credential Manager nem érhető el</string>
+    <string name="no_credential_manager">Ez a telefon nem biztosítja az Android Credential Manager szolgáltatását, amelyre a(z) %1$s alkalmazásnak szüksége van ahhoz, hogy azonosítókulcs-szolgáltatóként működjön, ezért a(z) %1$s jelenleg nem használható.</string>
+    <string name="no_credential_manager_hint">Megpróbálhatja újraindítani a telefont. Ha ez nem segít, keressen Android-frissítést, vagy kérdezze meg a telefon gyártóját, hogy támogatja-e a Credential Manager szolgáltatást.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Még nincsenek azonosítókulcsok. Létrehozáshoz nyisson meg egy azonosítókulcsokat támogató webhelyet vagy alkalmazást (például: https://webauthn.io), regisztráljon, és válassza a következőt: „Mentés más módon” → %1$s.</string>
+    <string name="search_hint">Azonosítókulcsok szűrése</string>
+    <string name="search_clear">Szűrő törlése</string>
+    <string name="search_no_match">Nincs a következőnek megfelelő azonosítókulcs: „%1$s”</string>
+    <string name="name_marker_a11y">%1$s, tanúsított</string>
+    <string name="name_broken_a11y">%1$s, hibás</string>
+    <string name="name_broken_attested_a11y">%1$s, tanúsított, hibás</string>
+    <string name="back">Vissza</string>
+    <string name="label_created">Létrehozva:</string>
+    <string name="label_last_used">Utoljára használva:</string>
+    <string name="label_sign_counter">Aláírásszámláló:</string>
+    <string name="label_attestation_tag">Tanúsítás típusa:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Tanúsított</string>
+    <string name="broken_pill">Hibás</string>
+    <string name="pill_a11y">%1$s. Koppintson rá, és megtudhatja, mit jelent.</string>
+    <string name="explain_dismiss">magyarázat bezárása</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Ennek az azonosítókulcsnak a titkos kulcsát a telefon különálló biztonsági chipje (StrongBox) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni.</string>
+    <string name="explain_tee">Ennek az azonosítókulcsnak a titkos kulcsát a telefon megbízható végrehajtási környezete (TEE) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni.</string>
+    <string name="explain_unknown_secure">Ennek az azonosítókulcsnak a titkos kulcsát a telefon biztonságos hardvere tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni. A KeltKey nem tudta megállapítani, milyen típusú biztonságos hardverről van szó.</string>
+    <string name="explain_attested">Az azonosítókulcs regisztrálásakor a(z) %1$s igazolta a webhelynek, hogy a titkos kulcsát a telefon biztonságos hardvere tárolja, és nem másolható ki.</string>
+    <string name="explain_attested_via_client">Az azonosítókulcs regisztrálásakor a(z) %1$s igazolta a böngészőnek, hogy a titkos kulcsát a telefon biztonságos hardvere tárolja, és nem másolható ki. A böngésző vagy továbbította ezt a webhelynek, vagy nem.</string>
+    <string name="explain_broken">Ez az azonosítókulcs még szerepel a KeltKey listájában, de a titkos kulcsa már nincs meg a telefon biztonságos hardverében, ezért többé nem lehet vele bejelentkezni.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Visszaállítás</string>
+    <string name="delete_now">Törlés most</string>
+    <string name="prompt_delete_title">Azonosítókulcs végleges törlése: %1$s</string>
+    <string name="deleted_pill">Törölve</string>
+    <string name="explain_deleted">A rendszer %1$s véglegesen törli. Állítsa vissza, ha meg szeretné tartani.</string>
+    <string name="explain_deleted_broken">A rendszer %1$s eltávolítja.</string>
+    <string name="label_scheduled_deletion">Ütemezett törlés:</string>
+    <string name="scheduled_deletion_none">nincs</string>
+    <string name="ghost_row_a11y">törölve, a rendszer %1$s eltávolítja</string>
+    <string name="countdown_under_an_hour">kevesebb mint egy óra múlva</string>
+    <plurals name="countdown_days">
+        <item quantity="one">%d nap múlva</item>
+        <item quantity="other">%d nap múlva</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">%d óra múlva</item>
+        <item quantity="other">%d óra múlva</item>
+    </plurals>
+    <string name="recently_deleted_header">Nemrég törölt (%1$d)</string>
+    <string name="section_collapsed">összecsukva</string>
+    <string name="section_expanded">kibontva</string>
+    <string name="section_show">kibontás</string>
+    <string name="section_hide">összecsukás</string>
+    <string name="attestation_tag_none">nincs</string>
+    <string name="attestation_tag_android_key_via_client">android-key (átadva a böngészőnek)</string>
+    <string name="never">soha</string>
+    <string name="delete">Törlés</string>
+    <string name="cancel">Mégse</string>
+    <string name="edit_name">Név szerkesztése</string>
+    <string name="edit_name_title">Név szerkesztése</string>
+    <string name="edit_name_label">Név</string>
+    <string name="save">Mentés</string>
+    <string name="name_default">Alapértelmezett használata</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Túl hosszú: %1$d karakter, legfeljebb %2$d.</item>
+        <item quantity="other">Túl hosszú: %1$d karakter, legfeljebb %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Vezérlőkaraktert vagy láthatatlan formázókaraktert tartalmaz.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Webhelyikon frissítése</string>
+    <string name="refresh_icon_busy">Webhelyikon frissítése folyamatban</string>
+</resources>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Greek (Greece), catalog folder values-el-rGR/ (el-GR) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Λογαριασμός χωρίς όνομα</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Ασφαλές υλικό</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">Το KeltKey δημιουργεί και φυλάσσει το κλειδί πρόσβασης στο ασφαλές υλικό του τηλεφώνου. Δεν αντιγράφεται, δεν συγχρονίζεται και δεν μπαίνει σε αντίγραφα ασφαλείας. Φροντίστε να μπορείτε να συνδεθείτε στον λογαριασμό αυτό ακόμη και χωρίς αυτό το τηλέφωνο, π.χ. με κλειδί πρόσβασης σε άλλη συσκευή.</string>
+    <string name="prompt_create_title">Δημιουργία κλειδιού πρόσβασης για %1$s</string>
+    <string name="prompt_get_title">Σύνδεση στο %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Η εφαρμογή ή ο ιστότοπος έστειλε μη έγκυρο αίτημα κλειδιού πρόσβασης.</string>
+    <string name="error_unsupported_algorithm">Αυτός ο ιστότοπος δεν δέχεται τον τύπο κλειδιού που χρησιμοποιεί το KeltKey (ES256).</string>
+    <string name="error_credential_excluded">Το KeltKey έχει ήδη κλειδί πρόσβασης για αυτόν τον λογαριασμό σε αυτόν τον ιστότοπο.</string>
+    <string name="error_caller_not_verified">Το KeltKey δεν μπόρεσε να επαληθεύσει ότι η εφαρμογή που υπέβαλε το αίτημα ανήκει σε αυτόν τον ιστότοπο, γι’ αυτό απέρριψε το αίτημα.</string>
+    <string name="error_asset_links_unavailable">Το KeltKey δεν μπόρεσε να ελέγξει τους συνδέσμους εφαρμογών του ιστότοπου. Βεβαιωθείτε ότι είστε συνδεδεμένοι στο διαδίκτυο και δοκιμάστε ξανά.</string>
+    <string name="error_no_screen_lock">Το KeltKey χρειάζεται κλείδωμα οθόνης (PIN, μοτίβο ή κωδικό πρόσβασης). Ορίστε ένα στις Ρυθμίσεις του τηλεφώνου και δοκιμάστε ξανά.</string>
+    <string name="error_not_allowed">Η επαλήθευση απέτυχε ή έληξε το χρονικό όριο. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="error_strongbox_retry">Η αποθήκευση στο τσιπ ασφαλείας (StrongBox) απέτυχε σε αυτήν τη συσκευή. Δοκιμάστε ξανά. Το KeltKey θα χρησιμοποιήσει τώρα το αξιόπιστο περιβάλλον εκτέλεσης (TEE) του τηλεφώνου.</string>
+    <string name="error_key_invalidated">Αυτό το κλειδί πρόσβασης καταστράφηκε όταν καταργήθηκε το κλείδωμα οθόνης. Διαγράψτε το στο KeltKey και καταχωρίστε ένα νέο.</string>
+    <string name="error_software_key_refused">Αυτό το τηλέφωνο δεν μπόρεσε να αποθηκεύσει το κλειδί σε ασφαλές υλικό, γι’ αυτό το KeltKey αρνήθηκε να δημιουργήσει το κλειδί πρόσβασης.</string>
+    <string name="error_key_generation_failed">Το KeltKey δεν μπόρεσε να δημιουργήσει κλειδί σε ασφαλές υλικό. Δοκιμάστε ξανά.</string>
+    <string name="error_credential_not_found">Αυτό το κλειδί πρόσβασης δεν είναι πλέον διαθέσιμο στο KeltKey.</string>
+    <string name="error_welcome_not_accepted">Πριν δημιουργήσετε κλειδί πρόσβασης, ανοίξτε το KeltKey και επιβεβαιώστε ότι μπορείτε να συνδεθείτε ακόμη και χωρίς αυτό το τηλέφωνο.</string>
+    <string name="error_internal">Παρουσιάστηκε πρόβλημα στο KeltKey. Δοκιμάστε ξανά.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">Το KeltKey μετατρέπει αυτό το τηλέφωνο σε κλειδί ασφαλείας. Κάθε κλειδί πρόσβασης δημιουργείται μέσα στο ασφαλές υλικό του τηλεφώνου (StrongBox ή TEE) και δεν μπορεί ποτέ να εξαχθεί – ούτε καν από το KeltKey. Όπως ένα κλειδί ασφαλείας υλικού, δεν συγχρονίζεται και δεν μπαίνει σε αντίγραφα ασφαλείας.</string>
+    <string name="info_title">Πληροφορίες</string>
+    <string name="warning_heading">Προειδοποίηση: δεν υπάρχει αντίγραφο ασφαλείας</string>
+    <string name="welcome_lose_access">Το %1$s συμπεριφέρεται σαν φυσικό κλειδί ασφαλείας: αν γίνει επαναφορά του ή χαθεί το τηλέφωνο, χάνετε την πρόσβαση σε όλα τα κλειδιά πρόσβασης που περιέχει.</string>
+    <string name="welcome_reset">Ωστόσο, το %1$s επαναφέρεται κατά λάθος πιο εύκολα από ένα φυσικό κλειδί. Η απεγκατάσταση του %1$s, η «Εκκαθάριση αποθηκευτικού χώρου», η επαναφορά εργοστασιακών ρυθμίσεων, η επαναφορά από τον διαχειριστή της συσκευής σας ή η κατάργηση του κλειδώματος οθόνης καταστρέφουν οριστικά όλα τα κλειδιά πρόσβασης του %1$s.</string>
+    <string name="welcome_no_backup">Δεν υπάρχει αντίγραφο ασφαλείας. Φροντίστε να μπορείτε να συνδεθείτε σε κάθε λογαριασμό που χρησιμοποιείτε με το %1$s, ακόμη και χωρίς αυτό το τηλέφωνο, για παράδειγμα με ένα κλειδί πρόσβασης σε άλλη συσκευή ή με κωδικούς ανάκτησης φυλαγμένους σε ασφαλές μέρος. Το %1$s προσφέρει ευκολία σε αυτό το τηλέφωνο, αλλά δεν πρέπει ποτέ να είναι ο μοναδικός σας τρόπος σύνδεσης.</string>
+    <string name="welcome_sync">Αν θέλετε να συγχρονίζονται τα κλειδιά πρόσβασης, χρησιμοποιήστε καλύτερα το πρόγραμμα διαχείρισης κωδικών πρόσβασης του τηλεφώνου σας. Το %1$s σκόπιμα δεν μοιράζεται ποτέ κλειδιά, με στόχο το ίδιο επίπεδο ασφάλειας με ένα φυσικό κλειδί ασφαλείας.</string>
+    <string name="welcome_confirm">Δεν βασίζομαι μόνο στο %1$s: φροντίζω να μπορώ να συνδεθώ σε κάθε λογαριασμό που χρησιμοποιώ με το %1$s, ακόμη και χωρίς αυτό το τηλέφωνο, για παράδειγμα με ένα κλειδί πρόσβασης σε άλλη συσκευή ή με κωδικούς ανάκτησης φυλαγμένους σε ασφαλές μέρος.</string>
+    <string name="welcome_confirmed_on">επιβεβαιώθηκε στις %1$s</string>
+    <string name="continue_button">Συνέχεια</string>
+    <string name="warning_accepted">Αποδεκτή</string>
+    <string name="onboarding_setup_heading">Ρύθμιση</string>
+    <string name="onboarding_setup_steps">1. Διατηρήστε το πρόγραμμα διαχείρισης κωδικών πρόσβασης ως «Προτιμώμενη υπηρεσία».\n2. Ενεργοποιήστε το %1$s στις «Πρόσθετες υπηρεσίες».</string>
+    <string name="open_passkey_settings">Άνοιγμα ρυθμίσεων κλειδιών πρόσβασης</string>
+    <string name="settings_fallback">Ανοίξτε τις Ρυθμίσεις › Κωδικοί/κλειδιά πρόσβασης, λογαριασμοί.</string>
+    <string name="status_enabled">Το %1$s είναι ενεργοποιημένο</string>
+    <string name="status_disabled">Δεν έχει ενεργοποιηθεί ακόμη</string>
+    <string name="status_unknown">Άγνωστη κατάσταση</string>
+    <string name="onboarding_service_limit">Το Android επιτρέπει μόνο περιορισμένο αριθμό ενεργών υπηρεσιών (συνήθως 5, μαζί με την προτιμώμενη). Αν δεν μπορείτε να ενεργοποιήσετε το KeltKey, απενεργοποιήστε μια υπηρεσία που δεν χρησιμοποιείτε.</string>
+    <string name="onboarding_not_preferred">Μην ορίσετε το %1$s ως «Προτιμώμενη υπηρεσία»: δεν μπορεί να συμπληρώνει κωδικούς πρόσβασης.</string>
+    <string name="onboarding_create_heading">Δημιουργία κλειδιού πρόσβασης</string>
+    <string name="onboarding_create">1. Στο πρόγραμμα περιήγησης, ανοίξτε έναν ιστότοπο που υποστηρίζει κλειδιά πρόσβασης και συνδεθείτε στον λογαριασμό σας.\n2. Στις ρυθμίσεις ασφαλείας του λογαριασμού, επιλέξτε την προσθήκη κλειδιού πρόσβασης.\n3. Το Android προτείνει πρώτα την προτιμώμενη υπηρεσία σας. Πατήστε «Αποθ. με άλλο τρόπο» → %1$s.</string>
+    <string name="onboarding_create_try">Για μια πρώτη δοκιμή, χρησιμοποιήστε τον ιστότοπο επίδειξης κλειδιών πρόσβασης webauthn.io: εισαγάγετε οποιοδήποτε όνομα χρήστη και πατήστε «Register».</string>
+    <string name="info_computer_heading">Δημιουργία κλειδιού πρόσβασης από υπολογιστή</string>
+    <string name="info_computer_summary">Σαρώστε έναν κωδικό QR με αυτό το τηλέφωνο</string>
+    <string name="info_computer_steps">1. Στο πρόγραμμα περιήγησης του υπολογιστή, συνδεθείτε στον ιστότοπο και επιλέξτε την προσθήκη κλειδιού πρόσβασης. Όταν το πρόγραμμα περιήγησης προτείνει τη χρήση τηλεφώνου ή άλλης συσκευής, επιλέξτε το. Θα εμφανιστεί ένας κωδικός QR.\n2. Σαρώστε τον κωδικό QR με την κάμερα αυτού του τηλεφώνου. Και οι δύο συσκευές πρέπει να έχουν ενεργό το Bluetooth.\n3. Στο τηλέφωνο, επιλέξτε το %1$s (αν δεν εμφανίζεται, πατήστε πρώτα «Αποθ. με άλλο τρόπο») και επιβεβαιώστε με το δακτυλικό σας αποτύπωμα, το πρόσωπο ή το κλείδωμα οθόνης.</string>
+    <string name="attestation_heading">Βεβαίωση</string>
+    <string name="attestation_on">Ενεργή</string>
+    <string name="attestation_off">Ανενεργή</string>
+    <string name="attestation_toggle">Αποστολή βεβαίωσης όταν τη ζητά ένας ιστότοπος</string>
+    <string name="attestation_explanation">Όταν είναι ενεργή, το %1$s αποδεικνύει σε έναν ιστότοπο ότι το κλειδί πρόσβασής σας είναι αποθηκευμένο στο ασφαλές υλικό του τηλεφώνου σας και δεν μπορεί να εξαχθεί, όπως ακριβώς κάνει ένα φυσικό κλειδί ασφαλείας. Για τον σκοπό αυτό, το τηλέφωνό σας υπογράφει την καταχώριση με το δικό του πιστοποιητικό, όπως κάνει κάθε τσιπ ασφαλείας. Οι ιστότοποι που τη λαμβάνουν ενδέχεται να μπορούν να καταλάβουν ότι πολλά κλειδιά πρόσβασης καταχωρίστηκαν στο ίδιο τηλέφωνο.</string>
+    <string name="attestation_explanation_turn_off">Αν δεν το θέλετε αυτό, απενεργοποιήστε τη βεβαίωση πριν από την καταχώριση σε έναν ιστότοπο. Τότε το %1$s δεν συμπεριφέρεται πλέον ακριβώς όπως ένα φυσικό κλειδί ασφαλείας, επειδή δεν προσφέρει πλέον βεβαίωση. Αν ένας ιστότοπος απορρίψει την καταχώριση για αυτόν τον λόγο, ενεργοποιήστε τη βεβαίωση και δοκιμάστε ξανά.</string>
+    <string name="show_passkeys">Εμφάνιση κλειδιών πρόσβασης</string>
+    <string name="no_credential_manager_heading">Η υπηρεσία Credential Manager δεν είναι διαθέσιμη</string>
+    <string name="no_credential_manager">Αυτό το τηλέφωνο δεν παρέχει την υπηρεσία Credential Manager του Android, την οποία χρειάζεται το %1$s για να λειτουργεί ως πάροχος κλειδιών πρόσβασης, επομένως το %1$s δεν μπορεί να χρησιμοποιηθεί αυτήν τη στιγμή.</string>
+    <string name="no_credential_manager_hint">Μπορείτε να δοκιμάσετε να επανεκκινήσετε το τηλέφωνο. Αν αυτό δεν βοηθήσει, ελέγξτε για ενημέρωση Android ή ρωτήστε τον κατασκευαστή του τηλεφώνου αν υποστηρίζει την υπηρεσία Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Δεν υπάρχουν ακόμη κλειδιά πρόσβασης. Για να δημιουργήσετε ένα, ανοίξτε έναν ιστότοπο ή μια εφαρμογή που υποστηρίζει κλειδιά πρόσβασης (για παράδειγμα https://webauthn.io), εγγραφείτε και επιλέξτε «Αποθ. με άλλο τρόπο» → %1$s.</string>
+    <string name="search_hint">Φιλτράρισμα κλειδιών</string>
+    <string name="search_clear">Διαγραφή φίλτρου</string>
+    <string name="search_no_match">Κανένα κλειδί πρόσβασης δεν ταιριάζει με «%1$s»</string>
+    <string name="name_marker_a11y">%1$s, βεβαιωμένο</string>
+    <string name="name_broken_a11y">%1$s, μη λειτουργικό</string>
+    <string name="name_broken_attested_a11y">%1$s, βεβαιωμένο, μη λειτουργικό</string>
+    <string name="back">Επιστροφή</string>
+    <string name="label_created">Δημιουργία:</string>
+    <string name="label_last_used">Τελευταία χρήση:</string>
+    <string name="label_sign_counter">Μετρητής υπογραφών:</string>
+    <string name="label_attestation_tag">Τύπος βεβαίωσης:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Βεβαιωμένο</string>
+    <string name="broken_pill">Μη λειτουργικό</string>
+    <string name="pill_a11y">%1$s. Πατήστε για να μάθετε τι σημαίνει.</string>
+    <string name="explain_dismiss">κλείσιμο επεξήγησης</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Το ιδιωτικό κλειδί αυτού του κλειδιού πρόσβασης φυλάσσεται στο ξεχωριστό τσιπ ασφαλείας (StrongBox) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
+    <string name="explain_tee">Το ιδιωτικό κλειδί αυτού του κλειδιού πρόσβασης φυλάσσεται στο αξιόπιστο περιβάλλον εκτέλεσης (TEE) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
+    <string name="explain_unknown_secure">Το ιδιωτικό κλειδί αυτού του κλειδιού πρόσβασης φυλάσσεται στο ασφαλές υλικό αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey. Το KeltKey δεν μπόρεσε να διαπιστώσει τι είδους ασφαλές υλικό είναι.</string>
+    <string name="explain_attested">Όταν καταχωρίστηκε αυτό το κλειδί πρόσβασης, το %1$s βεβαίωσε στον ιστότοπο ότι το ιδιωτικό του κλειδί είναι αποθηκευμένο στο ασφαλές υλικό αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί.</string>
+    <string name="explain_attested_via_client">Όταν καταχωρίστηκε αυτό το κλειδί πρόσβασης, το %1$s βεβαίωσε στο πρόγραμμα περιήγησης ότι το ιδιωτικό του κλειδί είναι αποθηκευμένο στο ασφαλές υλικό αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί. Το πρόγραμμα περιήγησης μπορεί να το έχει διαβιβάσει ή όχι στον ιστότοπο.</string>
+    <string name="explain_broken">Αυτό το κλειδί πρόσβασης εμφανίζεται ακόμη στο KeltKey, αλλά το ιδιωτικό του κλειδί στο ασφαλές υλικό του τηλεφώνου δεν υπάρχει πλέον, οπότε δεν μπορεί πια να χρησιμοποιηθεί για σύνδεση.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Επαναφορά</string>
+    <string name="delete_now">Διαγραφή τώρα</string>
+    <string name="prompt_delete_title">Οριστική διαγραφή κλειδιού πρόσβασης για %1$s</string>
+    <string name="deleted_pill">Διαγράφηκε</string>
+    <string name="explain_deleted">Θα διαγραφεί οριστικά %1$s. Επαναφέρετέ το για να το κρατήσετε.</string>
+    <string name="explain_deleted_broken">Θα αφαιρεθεί %1$s.</string>
+    <string name="label_scheduled_deletion">Προγραμματισμένη διαγραφή:</string>
+    <string name="scheduled_deletion_none">καμία</string>
+    <string name="ghost_row_a11y">διαγράφηκε, θα αφαιρεθεί %1$s</string>
+    <string name="countdown_under_an_hour">σε λιγότερο από μία ώρα</string>
+    <plurals name="countdown_days">
+        <item quantity="one">σε %d ημέρα</item>
+        <item quantity="other">σε %d ημέρες</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">σε %d ώρα</item>
+        <item quantity="other">σε %d ώρες</item>
+    </plurals>
+    <string name="recently_deleted_header">Πρόσφατα διαγραμμένα (%1$d)</string>
+    <string name="section_collapsed">συμπτύχθηκε</string>
+    <string name="section_expanded">αναπτύχθηκε</string>
+    <string name="section_show">ανάπτυξη</string>
+    <string name="section_hide">σύμπτυξη</string>
+    <string name="attestation_tag_none">καμία</string>
+    <string name="attestation_tag_android_key_via_client">android-key (δόθηκε στο πρόγραμμα περιήγησης)</string>
+    <string name="never">ποτέ</string>
+    <string name="delete">Διαγραφή</string>
+    <string name="cancel">Ακύρωση</string>
+    <string name="edit_name">Επεξεργασία ονόματος</string>
+    <string name="edit_name_title">Επεξεργασία ονόματος</string>
+    <string name="edit_name_label">Όνομα</string>
+    <string name="save">Αποθήκευση</string>
+    <string name="name_default">Χρήση προεπιλογής</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Πολύ μεγάλο: %1$d χαρακτήρας, έως %2$d.</item>
+        <item quantity="other">Πολύ μεγάλο: %1$d χαρακτήρες, έως %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Περιέχει χαρακτήρα ελέγχου ή αόρατο χαρακτήρα μορφοποίησης.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Ανανέωση εικονιδίου ιστότοπου</string>
+    <string name="refresh_icon_busy">Ανανεώνεται το εικονίδιο ιστότοπου</string>
+</resources>

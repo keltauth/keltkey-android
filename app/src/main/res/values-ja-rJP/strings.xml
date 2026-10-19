@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese (Japan), catalog folder values-ja-rJP/ (ja-JP) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Polite です/ます, requests 「〜してください」, 「…」 quotes (nested 『…』), full-width punctuation.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">名前のないアカウント</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">安全なハードウェア</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey は、このスマートフォンの安全なハードウェア内でパスキーを作成して保管します。パスキーはコピー、同期、バックアップできません。このアカウントに、たとえば別のデバイスのパスキーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
+    <string name="prompt_create_title">%1$s のパスキーを作成</string>
+    <string name="prompt_get_title">%1$s にログイン</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">アプリまたはウェブサイトから無効なパスキーのリクエストが送信されました。</string>
+    <string name="error_unsupported_algorithm">このウェブサイトは、KeltKey が使用する鍵の種類（ES256）に対応していません。</string>
+    <string name="error_credential_excluded">KeltKey には、このウェブサイトのこのアカウントのパスキーがすでに保存されています。</string>
+    <string name="error_caller_not_verified">リクエスト元のアプリがこのウェブサイトのものであることを KeltKey が確認できなかったため、リクエストを拒否しました。</string>
+    <string name="error_asset_links_unavailable">KeltKey はウェブサイトのアプリリンクを確認できませんでした。オンラインになっていることを確認して、もう一度お試しください。</string>
+    <string name="error_no_screen_lock">KeltKey には画面ロック（PIN、パターン、またはパスワード）が必要です。スマートフォンの「設定」で画面ロックを設定してから、もう一度お試しください。</string>
+    <string name="error_not_allowed">認証に失敗したか、タイムアウトしました。しばらくしてからもう一度お試しください。</string>
+    <string name="error_strongbox_retry">このデバイスではセキュリティ チップ（StrongBox）への保存に失敗しました。もう一度お試しください。次回から KeltKey はスマートフォンの Trusted Execution Environment（TEE）を使用します。</string>
+    <string name="error_key_invalidated">画面ロックが削除されたため、このパスキーは破棄されました。KeltKey でこのパスキーを削除し、新しいパスキーを登録してください。</string>
+    <string name="error_software_key_refused">このスマートフォンは安全なハードウェアに鍵を保存できなかったため、KeltKey はパスキーの作成を拒否しました。</string>
+    <string name="error_key_generation_failed">KeltKey は安全なハードウェアに鍵を作成できませんでした。もう一度お試しください。</string>
+    <string name="error_credential_not_found">このパスキーは KeltKey で利用できなくなりました。</string>
+    <string name="error_welcome_not_accepted">パスキーを作成する前に、KeltKey を開いて、このスマートフォンがなくてもログインできることを確認してください。</string>
+    <string name="error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey は、このスマートフォンをセキュリティ キーに変えます。すべてのパスキーはスマートフォンの安全なハードウェア（StrongBox または TEE）内で作成され、外部にコピーすることはできません（KeltKey でもできません）。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。</string>
+    <string name="info_title">情報</string>
+    <string name="warning_heading">警告：バックアップはありません</string>
+    <string name="welcome_lose_access">%1$s は物理的なセキュリティ キーと同じように動作します。リセットされたり、スマートフォンを紛失したりすると、保存されているすべてのパスキーにアクセスできなくなります。</string>
+    <string name="welcome_reset">ただし、%1$s は物理的なキーよりも誤ってリセットされやすくなっています。%1$s のアンインストール、「ストレージを消去」、初期設定へのリセット、デバイス管理者によるリセット、画面ロックの削除のいずれかを行うと、%1$s のパスキーはすべて完全に破棄されます。</string>
+    <string name="welcome_no_backup">バックアップはありません。%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしてください。%1$s はこのスマートフォンでのログインを便利にしますが、決してログインの唯一の手段にしないでください。</string>
+    <string name="welcome_sync">パスキーを同期したい場合は、代わりにスマートフォンのパスワード マネージャーを使用してください。%1$s は物理的なセキュリティ キーと同じレベルのセキュリティを目指しているため、意図的に鍵を共有しません。</string>
+    <string name="welcome_confirm">%1$s だけには頼りません：%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
+    <string name="welcome_confirmed_on">%1$s に確認済み</string>
+    <string name="continue_button">続行</string>
+    <string name="warning_accepted">同意済み</string>
+    <string name="onboarding_setup_heading">セットアップ</string>
+    <string name="onboarding_setup_steps">1. パスワード マネージャーを「優先するサービス」のままにしてください。\n2. 「その他のサービス」で %1$s を有効にしてください。</string>
+    <string name="open_passkey_settings">パスキーの設定を開く</string>
+    <string name="settings_fallback">「設定 › パスワードとアカウント」を開いてください。</string>
+    <string name="status_enabled">%1$s は有効になっています</string>
+    <string name="status_disabled">まだ有効になっていません</string>
+    <string name="status_unknown">状態不明</string>
+    <string name="onboarding_service_limit">Android で有効にできるサービスの数には上限があります（通常は「優先するサービス」を含めて 5 つ）。KeltKey を有効にできない場合は、使用していないサービスを無効にしてください。</string>
+    <string name="onboarding_not_preferred">%1$s を「優先するサービス」にしないでください。パスワードは自動入力できません。</string>
+    <string name="onboarding_create_heading">パスキーの作成</string>
+    <string name="onboarding_create">1. ブラウザで、パスキーに対応しているサイトを開き、アカウントにログインしてください。\n2. アカウントのセキュリティ設定で、パスキーの追加を選択してください。\n3. Android は最初に「優先するサービス」を提案します。「別の方法を保存」→ %1$s の順にタップしてください。</string>
+    <string name="onboarding_create_try">初めて試す場合は、パスキーのデモサイト webauthn.io を使用してください。任意のユーザー名を入力して、「Register」をタップしてください。</string>
+    <string name="info_computer_heading">パソコンからのパスキーの作成</string>
+    <string name="info_computer_summary">このスマートフォンで QR コードをスキャン</string>
+    <string name="info_computer_steps">1. パソコンのブラウザでサイトにログインし、パスキーの追加を選択してください。スマートフォンや別のデバイスを使用するオプションがブラウザに表示されたら、それを選択してください。QR コードが表示されます。\n2. このスマートフォンのカメラで QR コードをスキャンしてください。両方のデバイスで Bluetooth を ON にする必要があります。\n3. スマートフォンで %1$s を選択し（表示されない場合は、先に「別の方法を保存」をタップします）、指紋、顔、または画面ロックで確認してください。</string>
+    <string name="attestation_heading">構成証明</string>
+    <string name="attestation_on">ON</string>
+    <string name="attestation_off">OFF</string>
+    <string name="attestation_toggle">サイトから求められたときに構成証明を送信</string>
+    <string name="attestation_explanation">ON にすると、%1$s は、パスキーがスマートフォンの安全なハードウェアに保存されていて外部にコピーできないことを、物理的なセキュリティ キーと同じようにサイトに証明します。そのために、スマートフォンはセキュリティ チップと同様に、独自の証明書で登録に署名します。これを受け取ったサイトは、複数のパスキーが同じスマートフォンで登録されたことを判別できる場合があります。</string>
+    <string name="attestation_explanation_turn_off">それを望まない場合は、サイトに登録する前に構成証明を OFF にしてください。その場合、%1$s は構成証明を提供しなくなるため、物理的なセキュリティ キーとまったく同じ動作ではなくなります。これが原因でサイトが登録を拒否した場合は、構成証明を ON にしてもう一度お試しください。</string>
+    <string name="show_passkeys">パスキーを表示</string>
+    <string name="no_credential_manager_heading">Credential Manager を利用できません</string>
+    <string name="no_credential_manager">このスマートフォンには、%1$s がパスキー プロバイダとして動作するために必要な Android の Credential Manager がないため、現在 %1$s は使用できません。</string>
+    <string name="no_credential_manager_hint">スマートフォンを再起動してみてください。それでも解決しない場合は、Android のアップデートを確認するか、Credential Manager に対応しているかどうかをスマートフォンのメーカーにお問い合わせください。</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">パスキーはまだありません。パスキーを作成するには、パスキーに対応しているウェブサイトまたはアプリ（たとえば https://webauthn.io）を開いて登録し、「別の方法を保存」→ %1$s の順に選択してください。</string>
+    <string name="search_hint">パスキーを絞り込む</string>
+    <string name="search_clear">絞り込みをクリア</string>
+    <string name="search_no_match">「%1$s」に一致するパスキーはありません</string>
+    <string name="name_marker_a11y">%1$s、構成証明済み</string>
+    <string name="name_broken_a11y">%1$s、使用不可</string>
+    <string name="name_broken_attested_a11y">%1$s、構成証明済み、使用不可</string>
+    <string name="back">戻る</string>
+    <string name="label_created">作成日：</string>
+    <string name="label_last_used">最終使用日：</string>
+    <string name="label_sign_counter">署名カウンタ：</string>
+    <string name="label_attestation_tag">構成証明タグ：</string>
+    <string name="label_url">URL：</string>
+    <string name="attestation_pill">構成証明済み</string>
+    <string name="broken_pill">使用不可</string>
+    <string name="pill_a11y">%1$s。タップすると意味を確認できます。</string>
+    <string name="explain_dismiss">説明を閉じる</string>
+    <string name="explain_a11y">%1$s。%2$s</string>
+    <string name="explain_strongbox">このパスキーの秘密鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_tee">このパスキーの秘密鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_unknown_secure">このパスキーの秘密鍵は、このスマートフォンの安全なハードウェアに保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、それがどの種類の安全なハードウェアかを判別できませんでした。</string>
+    <string name="explain_attested">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの安全なハードウェアに保存されていて外部にコピーできないことをサイトに証明しました。</string>
+    <string name="explain_attested_via_client">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの安全なハードウェアに保存されていて外部にコピーできないことをブラウザに証明しました。ブラウザがこれをサイトに渡したかどうかはわかりません。</string>
+    <string name="explain_broken">このパスキーは KeltKey に表示されたままですが、スマートフォンの安全なハードウェア内の秘密鍵がなくなっているため、ログインには使用できなくなりました。</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">復元</string>
+    <string name="delete_now">今すぐ削除</string>
+    <string name="prompt_delete_title">%1$s のパスキーを完全に削除</string>
+    <string name="deleted_pill">削除済み</string>
+    <string name="explain_deleted">%1$sに完全に削除されます。残すには復元してください。</string>
+    <string name="explain_deleted_broken">%1$sに削除されます。</string>
+    <string name="label_scheduled_deletion">削除予定：</string>
+    <string name="scheduled_deletion_none">なし</string>
+    <string name="ghost_row_a11y">削除済み、%1$sに削除されます</string>
+    <string name="countdown_under_an_hour">1 時間以内</string>
+    <plurals name="countdown_days">
+        <item quantity="other">%d 日後</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="other">%d 時間後</item>
+    </plurals>
+    <string name="recently_deleted_header">最近削除した項目（%1$d）</string>
+    <string name="section_collapsed">閉じた状態</string>
+    <string name="section_expanded">開いた状態</string>
+    <string name="section_show">展開する</string>
+    <string name="section_hide">折りたたむ</string>
+    <string name="attestation_tag_none">なし</string>
+    <string name="attestation_tag_android_key_via_client">android-key（ブラウザに提供）</string>
+    <string name="never">未使用</string>
+    <string name="delete">削除</string>
+    <string name="cancel">キャンセル</string>
+    <string name="edit_name">名前を編集</string>
+    <string name="edit_name_title">名前の編集</string>
+    <string name="edit_name_label">名前</string>
+    <string name="save">保存</string>
+    <string name="name_default">デフォルトを使用</string>
+    <plurals name="name_error_too_long">
+        <item quantity="other">長すぎます：%1$d 文字（最大 %2$d 文字）。</item>
+    </plurals>
+    <string name="name_error_forbidden">制御文字または見えない書式設定文字が含まれています。</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">サイトのアイコンを更新</string>
+    <string name="refresh_icon_busy">サイトのアイコンを更新しています</string>
+</resources>

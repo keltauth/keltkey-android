@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chinese (Simplified, China), catalog folder values-zh-rCN/ (zh-CN) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Vocabulary as AOSP zh-rCN (通行密钥, 硬件, 点按, 登录, 账号, 这部手机), polite "您", “…” quotes (nested ‘…’),
+     full-width punctuation including （）, half-width space between Han and Latin or digits.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">确定</string>
+    <string name="unnamed_account">未命名的账号</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">安全硬件</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey 会在这部手机的安全硬件中创建并存储通行密钥。通行密钥无法复制、同步或备份。请确保即使没有这部手机也能登录此账号，例如使用其他设备上的通行密钥。</string>
+    <string name="prompt_create_title">为 %1$s 创建通行密钥</string>
+    <string name="prompt_get_title">登录 %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">应用或网站发送的通行密钥请求无效。</string>
+    <string name="error_unsupported_algorithm">此网站不接受 KeltKey 使用的密钥类型（ES256）。</string>
+    <string name="error_credential_excluded">KeltKey 中已存有此网站上此账号的通行密钥。</string>
+    <string name="error_caller_not_verified">KeltKey 无法验证发出请求的应用是否属于此网站，因此拒绝了该请求。</string>
+    <string name="error_asset_links_unavailable">KeltKey 无法检查此网站的应用链接。请确保您已联网，然后重试。</string>
+    <string name="error_no_screen_lock">KeltKey 需要屏幕锁定（PIN 码、图案或密码）。请在手机的“设置”中设置屏幕锁定，然后重试。</string>
+    <string name="error_not_allowed">验证失败或超时，请稍后重试。</string>
+    <string name="error_strongbox_retry">无法在此设备的安全芯片（StrongBox）中存储密钥。请重试；KeltKey 现在会改用手机的可信执行环境（TEE）。</string>
+    <string name="error_key_invalidated">由于屏幕锁定已被移除，此通行密钥已被销毁。请在 KeltKey 中删除它，然后注册一个新的通行密钥。</string>
+    <string name="error_software_key_refused">这部手机无法将密钥存储在安全硬件中，因此 KeltKey 拒绝创建通行密钥。</string>
+    <string name="error_key_generation_failed">KeltKey 无法在安全硬件中创建密钥，请重试。</string>
+    <string name="error_credential_not_found">KeltKey 中已不再有此通行密钥。</string>
+    <string name="error_welcome_not_accepted">创建通行密钥前，请先打开 KeltKey，并确认您即使没有这部手机也能登录。</string>
+    <string name="error_internal">KeltKey 出了点问题，请重试。</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey 可将这部手机变成安全密钥。每个通行密钥都在手机的安全硬件（StrongBox 或 TEE）中创建，永远无法被复制出来，即使 KeltKey 也不能。与硬件安全密钥一样，通行密钥不会同步，也不会备份。</string>
+    <string name="info_title">信息</string>
+    <string name="warning_heading">警告：没有备份</string>
+    <string name="welcome_lose_access">%1$s 的工作方式与实体安全密钥相同：如果应用被重置或手机丢失，您将无法再访问其中的任何通行密钥。</string>
+    <string name="welcome_reset">不过，与实体密钥相比，%1$s 更容易被意外重置。卸载 %1$s、“清空存储空间”、恢复出厂设置、由设备管理员执行的重置，或者移除屏幕锁定，都会永久销毁所有 %1$s 通行密钥。</string>
+    <string name="welcome_no_backup">没有任何备份。请确保即使没有这部手机也能登录您通过 %1$s 使用的每个账号，例如使用其他设备上的通行密钥，或妥善存放在安全位置的恢复代码。%1$s 让您在这部手机上使用更方便，但绝不能成为您唯一的登录方式。</string>
+    <string name="welcome_sync">如果您希望同步通行密钥，请改用手机的密码管理工具。%1$s 有意从不共享任何密钥，目标是达到与实体安全密钥相同的安全级别。</string>
+    <string name="welcome_confirm">我不会只依赖 %1$s：我会确保即使没有这部手机也能登录我通过 %1$s 使用的每个账号，例如使用其他设备上的通行密钥，或妥善存放在安全位置的恢复代码。</string>
+    <string name="welcome_confirmed_on">已于 %1$s 确认</string>
+    <string name="continue_button">继续</string>
+    <string name="warning_accepted">已接受</string>
+    <string name="onboarding_setup_heading">设置</string>
+    <string name="onboarding_setup_steps">1. 将您的密码管理工具保留为“首选服务”。\n2. 在“其他服务”下开启 %1$s。</string>
+    <string name="open_passkey_settings">打开通行密钥设置</string>
+    <string name="settings_fallback">请打开“设置”›“密码、通行密钥和账号”。</string>
+    <string name="status_enabled">%1$s 已开启</string>
+    <string name="status_disabled">尚未开启</string>
+    <string name="status_unknown">状态未知</string>
+    <string name="onboarding_service_limit">Android 只允许启用有限数量的服务（通常为 5 项，包括“首选服务”）。如果您无法开启 KeltKey，请关闭一项您不使用的服务。</string>
+    <string name="onboarding_not_preferred">请勿将 %1$s 设为“首选服务”：它无法填充密码。</string>
+    <string name="onboarding_create_heading">创建通行密钥</string>
+    <string name="onboarding_create">1. 在浏览器中打开支持通行密钥的网站，并登录您的账号。\n2. 在该账号的安全设置中，选择添加通行密钥。\n3. Android 会优先推荐您的“首选服务”。请点按“换一种方式保存”→ %1$s。</string>
+    <string name="onboarding_create_try">初次试用时，可以使用通行密钥演示网站 webauthn.io：输入任意用户名，然后点按“Register”。</string>
+    <string name="info_computer_heading">通过电脑创建通行密钥</string>
+    <string name="info_computer_summary">用这部手机扫描二维码</string>
+    <string name="info_computer_steps">1. 在电脑的浏览器中登录网站，然后选择添加通行密钥。当浏览器提供使用手机或其他设备的选项时，请选择该选项，屏幕上会显示一个二维码。\n2. 用这部手机的相机扫描二维码。两台设备都需要开启 Bluetooth。\n3. 在手机上选择 %1$s（如果列表中没有，请先点按“换一种方式保存”），然后使用指纹、人脸或屏幕锁定进行确认。</string>
+    <string name="attestation_heading">认证</string>
+    <string name="attestation_on">已开启</string>
+    <string name="attestation_off">已关闭</string>
+    <string name="attestation_toggle">网站请求时发送认证</string>
+    <string name="attestation_explanation">开启后，%1$s 会向网站证明您的通行密钥存储在手机的安全硬件中，且无法被复制出来，就像实体安全密钥一样。为此，手机会用自己的证书为注册信息签名，任何安全芯片都是这样做的。收到认证的网站或许能据此判断出多个通行密钥是在同一部手机上注册的。</string>
+    <string name="attestation_explanation_turn_off">如果您不希望这样，请在网站上注册前关闭认证。这样一来，%1$s 的工作方式就不再与实体安全密钥完全相同，因为它不再提供认证。如果网站因此拒绝注册，请开启认证，然后重试。</string>
+    <string name="show_passkeys">显示通行密钥</string>
+    <string name="no_credential_manager_heading">Credential Manager 不可用</string>
+    <string name="no_credential_manager">这部手机未提供 Android 的 Credential Manager，而 %1$s 需要它才能作为通行密钥提供方运行，因此目前无法使用 %1$s。</string>
+    <string name="no_credential_manager_hint">您可以尝试重启手机。如果仍无法解决，请检查是否有 Android 更新，或咨询手机制造商是否支持 Credential Manager。</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">还没有通行密钥。如需创建，请打开支持通行密钥的网站或应用（例如 https://webauthn.io），进行注册，然后选择“换一种方式保存”→ %1$s。</string>
+    <string name="search_hint">过滤通行密钥</string>
+    <string name="search_clear">清除过滤条件</string>
+    <string name="search_no_match">没有与“%1$s”匹配的通行密钥</string>
+    <string name="name_marker_a11y">%1$s，已认证</string>
+    <string name="name_broken_a11y">%1$s，已失效</string>
+    <string name="name_broken_attested_a11y">%1$s，已认证，已失效</string>
+    <string name="back">返回</string>
+    <string name="label_created">创建时间：</string>
+    <string name="label_last_used">上次使用时间：</string>
+    <string name="label_sign_counter">签名计数器：</string>
+    <string name="label_attestation_tag">认证标记：</string>
+    <string name="label_url">网址：</string>
+    <string name="attestation_pill">已认证</string>
+    <string name="broken_pill">已失效</string>
+    <string name="pill_a11y">%1$s。点按即可了解这是什么意思。</string>
+    <string name="explain_dismiss">关闭说明</string>
+    <string name="explain_a11y">%1$s。%2$s</string>
+    <string name="explain_strongbox">此通行密钥的私钥存放在这部手机独立的安全芯片（StrongBox）中，无法被复制出来，即使 KeltKey 也不能。</string>
+    <string name="explain_tee">此通行密钥的私钥存放在这部手机的可信执行环境（TEE）中，无法被复制出来，即使 KeltKey 也不能。</string>
+    <string name="explain_unknown_secure">此通行密钥的私钥存放在这部手机的安全硬件中，无法被复制出来，即使 KeltKey 也不能。KeltKey 无法判断这是哪种安全硬件。</string>
+    <string name="explain_attested">注册此通行密钥时，%1$s 已向网站证明其私钥存储在这部手机的安全硬件中，且无法被复制出来。</string>
+    <string name="explain_attested_via_client">注册此通行密钥时，%1$s 已向浏览器证明其私钥存储在这部手机的安全硬件中，且无法被复制出来。浏览器不一定会将此证明转交给网站。</string>
+    <string name="explain_broken">此通行密钥仍列在 KeltKey 中，但它在手机安全硬件中的私钥已不存在，因此无法再用于登录。</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">恢复</string>
+    <string name="delete_now">立即删除</string>
+    <string name="prompt_delete_title">永久删除 %1$s 的通行密钥</string>
+    <string name="deleted_pill">已删除</string>
+    <string name="explain_deleted">将于 %1$s永久删除。如需保留，请恢复此通行密钥。</string>
+    <string name="explain_deleted_broken">将于 %1$s移除。</string>
+    <string name="label_scheduled_deletion">计划删除时间：</string>
+    <string name="scheduled_deletion_none">无</string>
+    <string name="ghost_row_a11y">已删除，将于 %1$s移除</string>
+    <string name="countdown_under_an_hour">1 小时内</string>
+    <plurals name="countdown_days">
+        <item quantity="other">%d 天后</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="other">%d 小时后</item>
+    </plurals>
+    <string name="recently_deleted_header">最近删除（%1$d）</string>
+    <string name="section_collapsed">已收起</string>
+    <string name="section_expanded">已展开</string>
+    <string name="section_show">展开</string>
+    <string name="section_hide">收起</string>
+    <string name="attestation_tag_none">无</string>
+    <string name="attestation_tag_android_key_via_client">android-key（已交给浏览器）</string>
+    <string name="never">从未使用</string>
+    <string name="delete">删除</string>
+    <string name="cancel">取消</string>
+    <string name="edit_name">修改名称</string>
+    <string name="edit_name_title">修改名称</string>
+    <string name="edit_name_label">名称</string>
+    <string name="save">保存</string>
+    <string name="name_default">使用默认</string>
+    <plurals name="name_error_too_long">
+        <item quantity="other">名称过长：%1$d 个字符，最多 %2$d 个。</item>
+    </plurals>
+    <string name="name_error_forbidden">包含控制字符或不可见的格式字符。</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">刷新网站图标</string>
+    <string name="refresh_icon_busy">正在刷新网站图标</string>
+</resources>

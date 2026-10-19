@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chinese (Traditional, Hong Kong), catalog folder values-zh-rHK/ (zh-HK) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Hong Kong vocabulary as AOSP zh-rHK, not a copy of values-zh-rTW (密鑰, 硬件, 輕按, 網絡, 此手機, 亦), "你",
+     「…」 quotes (nested 『…』), full-width punctuation, half-width space between Han and Latin or digits,
+     half-width " (…)" as AOSP zh-rHK. Cantonese only where AOSP zh-rHK uses it (collapsed/expanded state words).
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">確定</string>
+    <string name="unnamed_account">未命名的帳戶</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">安全硬件</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey 會在此手機的安全硬件中建立並儲存密鑰。密鑰無法複製、同步或備份。請確保即使沒有此手機亦能登入此帳戶，例如使用其他裝置上的密鑰。</string>
+    <string name="prompt_create_title">為 %1$s 建立密鑰</string>
+    <string name="prompt_get_title">登入 %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">應用程式或網站傳送的密鑰要求無效。</string>
+    <string name="error_unsupported_algorithm">此網站不接受 KeltKey 使用的金鑰類型 (ES256)。</string>
+    <string name="error_credential_excluded">KeltKey 已存有此網站上此帳戶的密鑰。</string>
+    <string name="error_caller_not_verified">KeltKey 無法驗證提出要求的應用程式是否屬於此網站，因此拒絕了此要求。</string>
+    <string name="error_asset_links_unavailable">KeltKey 無法檢查此網站的應用程式連結。請確保你已連接網絡，然後再試一次。</string>
+    <string name="error_no_screen_lock">KeltKey 需要螢幕鎖定 (PIN、圖案或密碼)。請在手機的「設定」中設定螢幕鎖定，然後再試一次。</string>
+    <string name="error_not_allowed">驗證失敗或逾時，請稍後再試。</string>
+    <string name="error_strongbox_retry">此裝置無法將金鑰儲存至安全芯片 (StrongBox)。請再試一次；KeltKey 現在會改用手機的可信執行環境 (TEE)。</string>
+    <string name="error_key_invalidated">移除螢幕鎖定時，此密鑰已被銷毀。請在 KeltKey 中刪除此密鑰，然後註冊新的密鑰。</string>
+    <string name="error_software_key_refused">此手機無法將金鑰儲存在安全硬件中，因此 KeltKey 拒絕建立密鑰。</string>
+    <string name="error_key_generation_failed">KeltKey 無法在安全硬件中建立金鑰，請再試一次。</string>
+    <string name="error_credential_not_found">KeltKey 中已沒有此密鑰。</string>
+    <string name="error_welcome_not_accepted">建立密鑰前，請先開啟 KeltKey，並確認你即使沒有此手機亦能登入。</string>
+    <string name="error_internal">KeltKey 發生錯誤，請再試一次。</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey 能將此手機變成安全金鑰。每個密鑰都是在手機的安全硬件 (StrongBox 或 TEE) 中建立，而且永遠無法複製出來，連 KeltKey 亦不例外。就像硬件安全金鑰一樣，密鑰不會同步，亦不會備份。</string>
+    <string name="info_title">資料</string>
+    <string name="warning_heading">警告：沒有備份</string>
+    <string name="welcome_lose_access">%1$s 的運作方式就像實體安全金鑰：一旦應用程式被重設或手機遺失，你就無法再存取其中的任何密鑰。</string>
+    <string name="welcome_reset">不過，%1$s 比實體安全金鑰更容易意外被重設。解除安裝 %1$s、「清除儲存空間」、回復原廠設定、由裝置管理員執行的重設，或移除螢幕鎖定，都會永久銷毀所有 %1$s 密鑰。</string>
+    <string name="welcome_no_backup">沒有任何備份。請確保即使沒有此手機亦能登入你透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密鑰，或存放在安全地方的復原碼。%1$s 讓你在此手機上使用更方便，但絕不能是你唯一的登入方式。</string>
+    <string name="welcome_sync">如果你想同步密鑰，請改用手機的密碼管理工具。%1$s 刻意不分享任何金鑰，目標是達到與實體安全金鑰相同的安全級別。</string>
+    <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有此手機亦能登入我透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密鑰，或存放在安全地方的復原碼。</string>
+    <string name="welcome_confirmed_on">已於 %1$s 確認</string>
+    <string name="continue_button">繼續</string>
+    <string name="warning_accepted">已接受</string>
+    <string name="onboarding_setup_heading">設定</string>
+    <string name="onboarding_setup_steps">1. 將密碼管理工具保留為「偏好的服務」。\n2. 在「其他服務」下方開啟 %1$s。</string>
+    <string name="open_passkey_settings">開啟密鑰設定</string>
+    <string name="settings_fallback">請開啟「設定」›「密碼、密鑰及帳戶」。</string>
+    <string name="status_enabled">%1$s 已開啟</string>
+    <string name="status_disabled">尚未開啟</string>
+    <string name="status_unknown">狀態不明</string>
+    <string name="onboarding_service_limit">Android 只允許啟用有限數量的服務 (通常為 5 項，包括「偏好的服務」)。如果無法開啟 KeltKey，請關閉一項你不使用的服務。</string>
+    <string name="onboarding_not_preferred">請勿將 %1$s 設為「偏好的服務」：它無法填入密碼。</string>
+    <string name="onboarding_create_heading">建立密鑰</string>
+    <string name="onboarding_create">1. 在瀏覽器中開啟支援密鑰的網站，並登入你的帳戶。\n2. 在帳戶的安全性設定中，選擇新增密鑰。\n3. Android 會優先建議你的「偏好的服務」。請輕按「儲存其他方式」→ %1$s。</string>
+    <string name="onboarding_create_try">第一次試用時，可以使用密鑰示範網站 webauthn.io：輸入任意使用者名稱，然後輕按「Register」。</string>
+    <string name="info_computer_heading">透過電腦建立密鑰</string>
+    <string name="info_computer_summary">使用此手機掃瞄 QR 碼</string>
+    <string name="info_computer_steps">1. 在電腦的瀏覽器中登入網站，然後選擇新增密鑰。當瀏覽器提供使用手機或其他裝置的選項時，請選擇該選項，畫面上就會顯示 QR 碼。\n2. 使用此手機的相機掃瞄 QR 碼。兩部裝置均須開啟 Bluetooth。\n3. 在手機上選擇 %1$s (如果清單中沒有，請先輕按「儲存其他方式」)，然後使用指紋、面孔或螢幕鎖定確認。</string>
+    <string name="attestation_heading">認證</string>
+    <string name="attestation_on">開啟</string>
+    <string name="attestation_off">關閉</string>
+    <string name="attestation_toggle">網站要求時傳送認證</string>
+    <string name="attestation_explanation">開啟後，%1$s 會向網站證明你的密鑰儲存在手機的安全硬件中，且無法複製出來，就像實體安全金鑰一樣。為此，手機會使用自己的憑證簽署註冊資料，任何安全芯片都是這樣做的。收到認證的網站或許能藉此得知，有多個密鑰是在同一部手機上註冊的。</string>
+    <string name="attestation_explanation_turn_off">如果你不希望這樣，請在網站上註冊前關閉認證。如此一來，%1$s 的運作方式就不再完全等同實體安全金鑰，因為它不再提供認證。如果網站因此拒絕註冊，請開啟認證，然後再試一次。</string>
+    <string name="show_passkeys">顯示密鑰</string>
+    <string name="no_credential_manager_heading">無法使用 Credential Manager</string>
+    <string name="no_credential_manager">此手機未提供 Android 的 Credential Manager，而 %1$s 需要透過它才能作為密鑰供應商運作，因此目前無法使用 %1$s。</string>
+    <string name="no_credential_manager_hint">你可以嘗試重新啟動手機。如果問題仍未解決，請檢查是否有 Android 更新，或向手機製造商查詢是否支援 Credential Manager。</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">目前還沒有密鑰。如要建立密鑰，請開啟支援密鑰的網站或應用程式 (例如 https://webauthn.io) 並進行註冊，然後選擇「儲存其他方式」→ %1$s。</string>
+    <string name="search_hint">篩選密鑰</string>
+    <string name="search_clear">清除篩選條件</string>
+    <string name="search_no_match">沒有符合「%1$s」的密鑰</string>
+    <string name="name_marker_a11y">%1$s，已認證</string>
+    <string name="name_broken_a11y">%1$s，已失效</string>
+    <string name="name_broken_attested_a11y">%1$s，已認證，已失效</string>
+    <string name="back">返回</string>
+    <string name="label_created">建立時間：</string>
+    <string name="label_last_used">上次使用時間：</string>
+    <string name="label_sign_counter">簽署計數器：</string>
+    <string name="label_attestation_tag">認證標記：</string>
+    <string name="label_url">網址：</string>
+    <string name="attestation_pill">已認證</string>
+    <string name="broken_pill">已失效</string>
+    <string name="pill_a11y">%1$s。輕按即可瞭解其意思。</string>
+    <string name="explain_dismiss">關閉說明</string>
+    <string name="explain_a11y">%1$s。%2$s</string>
+    <string name="explain_strongbox">此密鑰的私密金鑰存放在此手機獨立的安全芯片 (StrongBox) 中，無法複製出來，連 KeltKey 亦不例外。</string>
+    <string name="explain_tee">此密鑰的私密金鑰存放在此手機的可信執行環境 (TEE) 中，無法複製出來，連 KeltKey 亦不例外。</string>
+    <string name="explain_unknown_secure">此密鑰的私密金鑰存放在此手機的安全硬件中，無法複製出來，連 KeltKey 亦不例外。KeltKey 無法判斷這是哪一種安全硬件。</string>
+    <string name="explain_attested">註冊此密鑰時，%1$s 已向網站證明其私密金鑰儲存在此手機的安全硬件中，且無法複製出來。</string>
+    <string name="explain_attested_via_client">註冊此密鑰時，%1$s 已向瀏覽器證明其私密金鑰儲存在此手機的安全硬件中，且無法複製出來。瀏覽器未必會將此證明轉交至網站。</string>
+    <string name="explain_broken">此密鑰仍列於 KeltKey 中，但它在手機安全硬件中的私密金鑰已不存在，因此無法再用來登入。</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">還原</string>
+    <string name="delete_now">立即刪除</string>
+    <string name="prompt_delete_title">永久刪除 %1$s 的密鑰</string>
+    <string name="deleted_pill">已刪除</string>
+    <string name="explain_deleted">將於 %1$s永久刪除。如要保留，請還原此密鑰。</string>
+    <string name="explain_deleted_broken">將於 %1$s移除。</string>
+    <string name="label_scheduled_deletion">預定刪除時間：</string>
+    <string name="scheduled_deletion_none">無</string>
+    <string name="ghost_row_a11y">已刪除，將於 %1$s移除</string>
+    <string name="countdown_under_an_hour">1 小時內</string>
+    <plurals name="countdown_days">
+        <item quantity="other">%d 天後</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="other">%d 小時後</item>
+    </plurals>
+    <string name="recently_deleted_header">最近刪除 (%1$d)</string>
+    <string name="section_collapsed">收埋咗</string>
+    <string name="section_expanded">打開咗</string>
+    <string name="section_show">展開</string>
+    <string name="section_hide">收合</string>
+    <string name="attestation_tag_none">無</string>
+    <string name="attestation_tag_android_key_via_client">android-key (已交給瀏覽器)</string>
+    <string name="never">從未使用</string>
+    <string name="delete">刪除</string>
+    <string name="cancel">取消</string>
+    <string name="edit_name">編輯名稱</string>
+    <string name="edit_name_title">編輯名稱</string>
+    <string name="edit_name_label">名稱</string>
+    <string name="save">儲存</string>
+    <string name="name_default">使用預設</string>
+    <plurals name="name_error_too_long">
+        <item quantity="other">名稱過長：%1$d 個字元，上限為 %2$d 個。</item>
+    </plurals>
+    <string name="name_error_forbidden">包含控制字元或隱藏的格式字元。</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">重新整理網站圖示</string>
+    <string name="refresh_icon_busy">正在重新整理網站圖示</string>
+</resources>

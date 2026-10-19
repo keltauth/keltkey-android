@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (Canada), catalog folder values-en-rCA/ (en-CA) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     US spelling as AOSP values-en-rCA/ shows (KeltKey has no word whose spelling differs); the typographic
+     “…” quotes (nested ‘…’) and ’ apostrophes of the registry's Apostrophes rule; em dash, serial comma, "Passwords, passkeys &amp; accounts".
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Unnamed account</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Secure hardware</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey creates and stores the passkey in this phone’s secure hardware. It cannot be copied, synced or backed up. Make sure you can sign in to this account even without this phone, for example with a passkey on another device.</string>
+    <string name="prompt_create_title">Create passkey for %1$s</string>
+    <string name="prompt_get_title">Sign in to %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">The app or website sent an invalid passkey request.</string>
+    <string name="error_unsupported_algorithm">This website does not accept the key type KeltKey uses (ES256).</string>
+    <string name="error_credential_excluded">KeltKey already holds a passkey for this account on this website.</string>
+    <string name="error_caller_not_verified">KeltKey could not verify that the requesting app belongs to this website, so it refused the request.</string>
+    <string name="error_asset_links_unavailable">KeltKey could not check the website’s app links. Make sure you are online and try again.</string>
+    <string name="error_no_screen_lock">KeltKey needs a screen lock (PIN, pattern or password). Set one in the phone’s Settings and try again.</string>
+    <string name="error_not_allowed">Verification failed or timed out. Please try again later.</string>
+    <string name="error_strongbox_retry">Secure-chip (StrongBox) storage failed on this device. Please try again; KeltKey will now use the phone’s trusted execution environment (TEE).</string>
+    <string name="error_key_invalidated">This passkey was destroyed when the screen lock was removed. Delete it in KeltKey and register a new one.</string>
+    <string name="error_software_key_refused">This phone could not store the key in secure hardware, so KeltKey refused to create the passkey.</string>
+    <string name="error_key_generation_failed">KeltKey could not create a key in secure hardware. Please try again.</string>
+    <string name="error_credential_not_found">This passkey is no longer available in KeltKey.</string>
+    <string name="error_welcome_not_accepted">Before you create a passkey, open KeltKey and confirm that you can sign in even without this phone.</string>
+    <string name="error_internal">Something went wrong in KeltKey. Please try again.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey turns this phone into a security key. Every passkey is created inside the phone’s secure hardware (StrongBox or TEE) and can never be copied out — not even by KeltKey. Like a hardware security key, it is not synced and not backed up.</string>
+    <string name="info_title">Info</string>
+    <string name="warning_heading">Warning: there is no backup</string>
+    <string name="welcome_lose_access">%1$s behaves like a physical security key: if it is reset or the phone is lost, you lose access to every passkey in it.</string>
+    <string name="welcome_reset">However, %1$s is easier to reset by accident than a physical key. Uninstalling %1$s, “Clear storage”, a factory reset, a reset by your device administrator, or removing the screen lock permanently destroys all %1$s passkeys.</string>
+    <string name="welcome_no_backup">There is no backup. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a passkey on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
+    <string name="welcome_sync">If you want your passkeys synced, use your phone’s password manager instead. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key.</string>
+    <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s even without this phone, for example with a passkey on another device or with recovery codes kept in a safe place.</string>
+    <string name="welcome_confirmed_on">confirmed on %1$s</string>
+    <string name="continue_button">Continue</string>
+    <string name="warning_accepted">Accepted</string>
+    <string name="onboarding_setup_heading">Setup</string>
+    <string name="onboarding_setup_steps">1. Keep your password manager as the Preferred service.\n2. Turn on %1$s under Additional services.</string>
+    <string name="open_passkey_settings">Open passkey settings</string>
+    <string name="settings_fallback">Open Settings › Passwords, passkeys &amp; accounts.</string>
+    <string name="status_enabled">%1$s is turned on</string>
+    <string name="status_disabled">Not turned on yet</string>
+    <string name="status_unknown">Status unknown</string>
+    <string name="onboarding_service_limit">Android allows only a limited number of enabled services (usually 5, including the Preferred one). If you cannot turn KeltKey on, turn off a service you do not use.</string>
+    <string name="onboarding_not_preferred">Don’t make %1$s your Preferred service: it cannot fill passwords.</string>
+    <string name="onboarding_create_heading">Creating a passkey</string>
+    <string name="onboarding_create">1. In your browser, open a site that supports passkeys and sign in to your account.\n2. In the account’s security settings, choose to add a passkey.\n3. Android suggests your Preferred service first. Tap “Save another way” → %1$s.</string>
+    <string name="onboarding_create_try">For a first try, use the passkey demo site webauthn.io: enter any user name and tap “Register”.</string>
+    <string name="info_computer_heading">Creating a passkey from a computer</string>
+    <string name="info_computer_summary">Scan a QR code with this phone</string>
+    <string name="info_computer_steps">1. In the computer’s browser, sign in to the site and choose to add a passkey. When the browser offers to use a phone or another device, pick it; it shows a QR code.\n2. Scan the QR code with this phone’s camera. Both devices need Bluetooth turned on.\n3. On the phone, choose %1$s (if it is not listed, tap “Save another way” first) and confirm with your fingerprint, face or screen lock.</string>
+    <string name="attestation_heading">Attestation</string>
+    <string name="attestation_on">On</string>
+    <string name="attestation_off">Off</string>
+    <string name="attestation_toggle">Send attestation when a site asks for it</string>
+    <string name="attestation_explanation">When on, %1$s proves to a site that your passkey is stored in your phone’s secure hardware and cannot be copied out, just like a physical security key does. To do this, your phone signs the registration with its own certificate, as any security chip does. Sites that receive it may be able to tell that several passkeys were registered on the same phone.</string>
+    <string name="attestation_explanation_turn_off">If you don’t want that, turn attestation off before registering with a site. %1$s then no longer behaves exactly like a physical security key, because it no longer offers attestation. If a site rejects the registration because of this, turn attestation on and try again.</string>
+    <string name="show_passkeys">Show passkeys</string>
+    <string name="no_credential_manager_heading">Credential Manager not available</string>
+    <string name="no_credential_manager">This phone does not provide Android’s Credential Manager, which %1$s needs to work as a passkey provider, so %1$s cannot be used at the moment.</string>
+    <string name="no_credential_manager_hint">You can try restarting the phone. If that does not help, check for an Android update or ask the phone’s manufacturer whether it supports Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">No passkeys yet. To create one, open a website or app that supports passkeys (for example https://webauthn.io), register, and choose “Save another way” → %1$s.</string>
+    <string name="search_hint">Filter passkeys</string>
+    <string name="search_clear">Clear filter</string>
+    <string name="search_no_match">No passkeys match “%1$s”</string>
+    <string name="name_marker_a11y">%1$s, attested</string>
+    <string name="name_broken_a11y">%1$s, broken</string>
+    <string name="name_broken_attested_a11y">%1$s, attested, broken</string>
+    <string name="back">Back</string>
+    <string name="label_created">Created:</string>
+    <string name="label_last_used">Last used:</string>
+    <string name="label_sign_counter">Sign counter:</string>
+    <string name="label_attestation_tag">Attestation tag:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Attested</string>
+    <string name="broken_pill">Broken</string>
+    <string name="pill_a11y">%1$s. Tap to learn what this means.</string>
+    <string name="explain_dismiss">Close explanation</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">This passkey’s key is kept in this phone’s separate security chip (StrongBox) and cannot be copied out, not even by KeltKey.</string>
+    <string name="explain_tee">This passkey’s key is kept in this phone’s trusted execution environment (TEE) and cannot be copied out, not even by KeltKey.</string>
+    <string name="explain_unknown_secure">This passkey’s key is kept in this phone’s secure hardware and cannot be copied out, not even by KeltKey. KeltKey could not tell which kind of secure hardware it is.</string>
+    <string name="explain_attested">When this passkey was registered, %1$s attested to the site that its key is stored in this phone’s secure hardware and cannot be copied out.</string>
+    <string name="explain_attested_via_client">When this passkey was registered, %1$s attested to the browser that its key is stored in this phone’s secure hardware and cannot be copied out. The browser may or may not have passed this on to the site.</string>
+    <string name="explain_broken">This passkey is still listed in KeltKey, but its key in the phone’s secure hardware is gone, so it can no longer sign in.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Restore</string>
+    <string name="delete_now">Delete now</string>
+    <string name="prompt_delete_title">Delete passkey for %1$s for good</string>
+    <string name="deleted_pill">Deleted</string>
+    <string name="explain_deleted">Will be deleted for good %1$s. Restore it to keep it.</string>
+    <string name="explain_deleted_broken">Will be removed %1$s.</string>
+    <string name="label_scheduled_deletion">Scheduled deletion:</string>
+    <string name="scheduled_deletion_none">none</string>
+    <string name="ghost_row_a11y">deleted, will be removed %1$s</string>
+    <string name="countdown_under_an_hour">in less than an hour</string>
+    <plurals name="countdown_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">in %d hour</item>
+        <item quantity="other">in %d hours</item>
+    </plurals>
+    <string name="recently_deleted_header">Recently deleted (%1$d)</string>
+    <string name="section_collapsed">collapsed</string>
+    <string name="section_expanded">expanded</string>
+    <string name="section_show">show</string>
+    <string name="section_hide">hide</string>
+    <string name="attestation_tag_none">none</string>
+    <string name="attestation_tag_android_key_via_client">android-key (handed to the browser)</string>
+    <string name="never">never</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="edit_name">Edit name</string>
+    <string name="edit_name_title">Edit name</string>
+    <string name="edit_name_label">Name</string>
+    <string name="save">Save</string>
+    <string name="name_default">Default</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Too long: %1$d character, at most %2$d.</item>
+        <item quantity="other">Too long: %1$d characters, at most %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Contains a control or invisible formatting character.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Refresh site icon</string>
+    <string name="refresh_icon_busy">Refreshing site icon</string>
+</resources>

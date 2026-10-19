@@ -17,6 +17,16 @@ import javax.xml.parsers.DocumentBuilderFactory
  */
 private const val CREATE_ENTRY_DESCRIPTION_MAX = 300
 
+/**
+ * Android's legacy language codes, by the BCP-47 code they stand for. `ResourcesImpl.adjustLanguageTag` rewrites
+ * a requested `he`, `id` or `yi` to `iw`, `in` or `ji` before resource matching, so the folder uses the legacy code
+ * (`values-iw-rIL`) and the tag the BCP-47 code (`he-IL`). A folder named with the BCP-47 code is never used.
+ */
+private val LEGACY_LANGUAGE = mapOf("iw" to "he", "in" to "id", "ji" to "yi")
+
+/** Languages written as one standard across their regions, whose folder has no region (as AOSP's `values-ar`). */
+private val REGIONLESS_LANGUAGES = setOf("ar")
+
 class TranslationCatalogTest {
 
     private class Res(val kind: String, val translatable: Boolean, val text: String, val items: Map<String, String>)
@@ -243,11 +253,24 @@ class TranslationCatalogTest {
 
     private fun registeredFolders() = registry.map(::folderOf).toSet()
 
-    private fun tagOf(folder: String): String = when {
-        folder == "values" -> "en-US"
-        folder.startsWith("values-b+") -> folder.removePrefix("values-b+").replace('+', '-')
-        else -> Regex("""values-([a-z]{2,3})-r([A-Z]{2}|\d{3})""").matchEntire(folder)
-            ?.let { "${it.groupValues[1]}-${it.groupValues[2]}" } ?: "?"
+    /**
+     * The BCP-47 tag of a catalog folder, or `"?"` for a folder Android would never use. A folder's language is
+     * written in Android's legacy code where one exists ([LEGACY_LANGUAGE]); a folder without a region is accepted
+     * only for [REGIONLESS_LANGUAGES].
+     */
+    private fun tagOf(folder: String): String {
+        if (folder == "values") return "en-US"
+        val subtags = if (folder.startsWith("values-b+")) {
+            folder.removePrefix("values-b+").split('+')
+        } else {
+            val m = Regex("""values-([a-z]{2,3})(?:-r([A-Z]{2}|\d{3}))?""").matchEntire(folder) ?: return "?"
+            val (language, region) = m.destructured
+            if (region.isEmpty() && language !in REGIONLESS_LANGUAGES) return "?"
+            listOf(language, region).filter { it.isNotEmpty() }
+        }
+        val language = subtags.first()
+        if (language in LEGACY_LANGUAGE.values) return "?"
+        return (listOf(LEGACY_LANGUAGE[language] ?: language) + subtags.drop(1)).joinToString("-")
     }
 
     private fun placeholders(text: String): Set<String> =
