@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian (Italy), catalog folder values-it-rIT/ (it-IT) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">Ok</string>
+    <string name="unnamed_account">Account senza nome</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Hardware sicuro</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey crea e conserva la passkey nell’hardware sicuro di questo telefono. Non può essere copiata, sincronizzata né inclusa in un backup. Assicurati di poter accedere a questo account anche senza questo telefono, ad esempio con una passkey su un altro dispositivo.</string>
+    <string name="prompt_create_title">Crea passkey per %1$s</string>
+    <string name="prompt_get_title">Accedi a %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">L’app o il sito web ha inviato una richiesta di passkey non valida.</string>
+    <string name="error_unsupported_algorithm">Questo sito web non accetta il tipo di chiave usato da KeltKey (ES256).</string>
+    <string name="error_credential_excluded">KeltKey ha già una passkey per questo account su questo sito web.</string>
+    <string name="error_caller_not_verified">KeltKey non ha potuto verificare che l’app richiedente appartenga a questo sito web, quindi ha rifiutato la richiesta.</string>
+    <string name="error_asset_links_unavailable">KeltKey non ha potuto controllare i link alle app del sito web. Assicurati di essere online e riprova.</string>
+    <string name="error_no_screen_lock">KeltKey richiede un blocco schermo (PIN, sequenza o password). Impostane uno nelle Impostazioni del telefono e riprova.</string>
+    <string name="error_not_allowed">La verifica non è riuscita o è scaduta. Riprova più tardi.</string>
+    <string name="error_strongbox_retry">L’archiviazione nel chip di sicurezza (StrongBox) non è riuscita su questo dispositivo. Riprova; ora KeltKey userà il Trusted Execution Environment (TEE) del telefono.</string>
+    <string name="error_key_invalidated">Questa passkey è stata distrutta quando è stato rimosso il blocco schermo. Eliminala in KeltKey e registrane una nuova.</string>
+    <string name="error_software_key_refused">Questo telefono non ha potuto archiviare la chiave in hardware sicuro, quindi KeltKey ha rifiutato di creare la passkey.</string>
+    <string name="error_key_generation_failed">KeltKey non ha potuto creare una chiave in hardware sicuro. Riprova.</string>
+    <string name="error_credential_not_found">Questa passkey non è più disponibile in KeltKey.</string>
+    <string name="error_welcome_not_accepted">Prima di creare una passkey, apri KeltKey e conferma di poter accedere anche senza questo telefono.</string>
+    <string name="error_internal">Si è verificato un errore in KeltKey. Riprova.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey trasforma questo telefono in un token di sicurezza. Ogni passkey viene creata nell’hardware sicuro del telefono (StrongBox o TEE) e non può mai essere copiata all’esterno – nemmeno da KeltKey. Come un token di sicurezza hardware, non viene sincronizzata né inclusa in un backup.</string>
+    <string name="info_title">Info</string>
+    <string name="warning_heading">Attenzione: non esiste alcun backup</string>
+    <string name="welcome_lose_access">%1$s si comporta come un token di sicurezza fisico: se viene ripristinato o il telefono va perso, perdi l’accesso a tutte le passkey che contiene.</string>
+    <string name="welcome_reset">Tuttavia, %1$s si ripristina per errore più facilmente di un token fisico. La disinstallazione di %1$s, «Cancella dati archiviati», il ripristino dei dati di fabbrica, un ripristino da parte dell’amministratore del tuo dispositivo o la rimozione del blocco schermo distruggono definitivamente tutte le passkey di %1$s.</string>
+    <string name="welcome_no_backup">Non esiste alcun backup. Assicurati di poter accedere a ogni account che usi con %1$s, anche senza questo telefono, ad esempio con una passkey su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro. %1$s rende più comodo l’uso di questo telefono, ma non deve mai essere il tuo unico modo per accedere.</string>
+    <string name="welcome_sync">Se vuoi che le tue passkey vengano sincronizzate, usa invece il gestore delle password del telefono. %1$s per scelta non condivide mai le chiavi e punta allo stesso livello di sicurezza di un token di sicurezza fisico.</string>
+    <string name="welcome_confirm">Non faccio affidamento solo su %1$s: mi assicuro di poter accedere a ogni account che uso con %1$s, anche senza questo telefono, ad esempio con una passkey su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro.</string>
+    <string name="welcome_confirmed_on">confermato il %1$s</string>
+    <string name="continue_button">Continua</string>
+    <string name="warning_accepted">Accettato</string>
+    <string name="onboarding_setup_heading">Configurazione</string>
+    <string name="onboarding_setup_steps">1. Mantieni il tuo gestore delle password come «Servizio preferito».\n2. Attiva %1$s in «Servizi aggiuntivi».</string>
+    <string name="open_passkey_settings">Apri impostazioni passkey</string>
+    <string name="settings_fallback">Apri Impostazioni › Password, passkey e account.</string>
+    <string name="status_enabled">%1$s è attivo</string>
+    <string name="status_disabled">Non ancora attivo</string>
+    <string name="status_unknown">Stato sconosciuto</string>
+    <string name="onboarding_service_limit">Android consente solo un numero limitato di servizi attivi (di solito 5, compreso il servizio preferito). Se non riesci ad attivare KeltKey, disattiva un servizio che non usi.</string>
+    <string name="onboarding_not_preferred">Non impostare %1$s come servizio preferito: non può compilare le password.</string>
+    <string name="onboarding_create_heading">Creare una passkey</string>
+    <string name="onboarding_create">1. Nel browser, apri un sito che supporta le passkey e accedi al tuo account.\n2. Nelle impostazioni di sicurezza dell’account, scegli di aggiungere una passkey.\n3. Android propone prima il tuo servizio preferito. Tocca «Salva in altro modo» → %1$s.</string>
+    <string name="onboarding_create_try">Per una prima prova, usa il sito dimostrativo di passkey webauthn.io: inserisci un nome utente qualsiasi e tocca «Register».</string>
+    <string name="info_computer_heading">Creare una passkey da un computer</string>
+    <string name="info_computer_summary">Scansiona un codice QR con questo telefono</string>
+    <string name="info_computer_steps">1. Nel browser del computer, accedi al sito e scegli di aggiungere una passkey. Quando il browser propone di usare un telefono o un altro dispositivo, seleziona questa opzione; verrà mostrato un codice QR.\n2. Scansiona il codice QR con la fotocamera di questo telefono. Il Bluetooth deve essere attivo su entrambi i dispositivi.\n3. Sul telefono, scegli %1$s (se non è nell’elenco, tocca prima «Salva in altro modo») e conferma con l’impronta, il volto o il blocco schermo.</string>
+    <string name="attestation_heading">Attestazione</string>
+    <string name="attestation_on">Attivata</string>
+    <string name="attestation_off">Disattivata</string>
+    <string name="attestation_toggle">Invia l’attestazione quando un sito la richiede</string>
+    <string name="attestation_explanation">Se l’opzione è attiva, %1$s dimostra a un sito che la tua passkey è archiviata nell’hardware sicuro del telefono e non può essere copiata all’esterno, proprio come fa un token di sicurezza fisico. Per farlo, il telefono firma la registrazione con il proprio certificato, come fa qualsiasi chip di sicurezza. I siti che ricevono l’attestazione potrebbero riuscire a capire che più passkey sono state registrate sullo stesso telefono.</string>
+    <string name="attestation_explanation_turn_off">Se non lo vuoi, disattiva l’attestazione prima di registrarti su un sito. In questo caso %1$s non si comporta più esattamente come un token di sicurezza fisico, perché non offre più l’attestazione. Se per questo motivo un sito rifiuta la registrazione, attiva l’attestazione e riprova.</string>
+    <string name="show_passkeys">Mostra passkey</string>
+    <string name="no_credential_manager_heading">Credential Manager non disponibile</string>
+    <string name="no_credential_manager">Questo telefono non fornisce il Credential Manager di Android, necessario a %1$s per funzionare come fornitore di passkey, quindi al momento non è possibile usare %1$s.</string>
+    <string name="no_credential_manager_hint">Puoi provare a riavviare il telefono. Se non funziona, verifica se è disponibile un aggiornamento di Android o chiedi al produttore del telefono se supporta il Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Ancora nessuna passkey. Per crearne una, apri un sito web o un’app che supporta le passkey (ad esempio https://webauthn.io), registrati e scegli «Salva in altro modo» → %1$s.</string>
+    <string name="search_hint">Filtra passkey</string>
+    <string name="search_clear">Cancella filtro</string>
+    <string name="search_no_match">Nessuna passkey corrisponde a «%1$s»</string>
+    <string name="name_marker_a11y">%1$s, attestata</string>
+    <string name="name_broken_a11y">%1$s, inutilizzabile</string>
+    <string name="name_broken_attested_a11y">%1$s, attestata, inutilizzabile</string>
+    <string name="back">Indietro</string>
+    <string name="label_created">Creata:</string>
+    <string name="label_last_used">Ultimo utilizzo:</string>
+    <string name="label_sign_counter">Contatore delle firme:</string>
+    <string name="label_attestation_tag">Tipo di attestazione:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Attestata</string>
+    <string name="broken_pill">Inutilizzabile</string>
+    <string name="pill_a11y">%1$s. Tocca per scoprire cosa significa.</string>
+    <string name="explain_dismiss">chiudere la spiegazione</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">La chiave di questa passkey è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere copiata all’esterno, nemmeno da KeltKey.</string>
+    <string name="explain_tee">La chiave di questa passkey è conservata nel Trusted Execution Environment (TEE) di questo telefono e non può essere copiata all’esterno, nemmeno da KeltKey.</string>
+    <string name="explain_unknown_secure">La chiave di questa passkey è conservata nell’hardware sicuro di questo telefono e non può essere copiata all’esterno, nemmeno da KeltKey. KeltKey non ha potuto determinare di che tipo di hardware sicuro si tratta.</string>
+    <string name="explain_attested">Quando questa passkey è stata registrata, %1$s ha attestato al sito che la sua chiave è archiviata nell’hardware sicuro di questo telefono e non può essere copiata all’esterno.</string>
+    <string name="explain_attested_via_client">Quando questa passkey è stata registrata, %1$s ha attestato al browser che la sua chiave è archiviata nell’hardware sicuro di questo telefono e non può essere copiata all’esterno. Il browser potrebbe aver trasmesso o meno questa informazione al sito.</string>
+    <string name="explain_broken">Questa passkey è ancora presente in KeltKey, ma la sua chiave nell’hardware sicuro del telefono non esiste più, quindi non può più essere usata per accedere.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Ripristina</string>
+    <string name="delete_now">Elimina ora</string>
+    <string name="prompt_delete_title">Elimina definitivamente la passkey per %1$s</string>
+    <string name="deleted_pill">Eliminata</string>
+    <string name="explain_deleted">Verrà eliminata definitivamente %1$s. Ripristinala per conservarla.</string>
+    <string name="explain_deleted_broken">Verrà rimossa %1$s.</string>
+    <string name="label_scheduled_deletion">Eliminazione programmata:</string>
+    <string name="scheduled_deletion_none">nessuna</string>
+    <string name="ghost_row_a11y">eliminata, verrà rimossa %1$s</string>
+    <string name="countdown_under_an_hour">tra meno di un’ora</string>
+    <plurals name="countdown_days">
+        <item quantity="one">tra %d giorno</item>
+        <item quantity="many">tra %d di giorni</item>
+        <item quantity="other">tra %d giorni</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">tra %d ora</item>
+        <item quantity="many">tra %d di ore</item>
+        <item quantity="other">tra %d ore</item>
+    </plurals>
+    <string name="recently_deleted_header">Eliminate di recente (%1$d)</string>
+    <string name="section_collapsed">compresso</string>
+    <string name="section_expanded">espanso</string>
+    <string name="section_show">espandere</string>
+    <string name="section_hide">comprimere</string>
+    <string name="attestation_tag_none">nessuno</string>
+    <string name="attestation_tag_android_key_via_client">android-key (inviata al browser)</string>
+    <string name="never">mai</string>
+    <string name="delete">Elimina</string>
+    <string name="cancel">Annulla</string>
+    <string name="edit_name">Modifica nome</string>
+    <string name="edit_name_title">Modifica nome</string>
+    <string name="edit_name_label">Nome</string>
+    <string name="save">Salva</string>
+    <string name="name_default">Usa predefinito</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Troppo lungo: %1$d carattere, massimo %2$d.</item>
+        <item quantity="many">Troppo lungo: %1$d di caratteri, massimo %2$d.</item>
+        <item quantity="other">Troppo lungo: %1$d caratteri, massimo %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Contiene un carattere di controllo o di formattazione invisibile.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Aggiorna icona del sito</string>
+    <string name="refresh_icon_busy">Aggiornamento dell’icona del sito in corso</string>
+</resources>

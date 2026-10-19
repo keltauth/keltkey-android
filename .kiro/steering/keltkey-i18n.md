@@ -11,7 +11,9 @@ description: Internationalization rules for KeltKey. Use when adding, changing, 
 - `app/src/main/res/values/strings.xml` — English (United States), the default and the source of every
   translation.
 - One **complete** `app/src/main/res/values-<lang>-r<REGION>/strings.xml` per maintained language variant
-  (currently `values-de-rDE/`). Never a partial regional delta folder.
+  (currently `values-en-rGB/`, `values-de-rDE/`, `values-de-rCH/`, `values-fr-rFR/`, `values-fr-rCA/`,
+  `values-it-rIT/`, `values-es-rES/`, `values-es-rUS/`, `values-ca-rES/`, `values-pt-rPT/`, `values-pt-rBR/`,
+  `values-nb-rNO/`, `values-da-rDK/`, `values-sv-rSE/`). Never a partial regional delta folder.
 - `i18n/TRANSLATION_KEYS.md` — the message catalog: *key | English text | Context* for every translatable key,
   the *Terms* used by the contexts, and the *Non-translatable keys*.
 - `i18n/LANGUAGES.md` — the registry of catalog folders and the conventions of each (form of address, button
@@ -44,8 +46,9 @@ literal. Log and exception messages that are never shown are not translated.
    folder, check on a device which folder every remaining region resolves to and update *Resolves from* of both
    rows; an unchecked entry is marked *expected*.
 6. **Add the folder's tag to `locales_config.xml`.** Only that tag: the picker offers every region of a listed
-   language, and those regions resolve to the folder (confirmed for German on a Pixel 7). There is no debug `locales_config.xml` to
-   keep in sync; never create one.
+   language, and those regions resolve to the folder (confirmed for German on a Pixel 7, device checks 84–85, and
+   for the twelve further variants by device checks 87–98). There is no debug `locales_config.xml` to keep in sync;
+   never create one.
 7. **Add the language to the [Button Verb Forms](#button-verb-forms) table** below.
 8. **Add a term** to *Terms* in the catalog where a context was not enough to choose the right word.
 9. **Run the gate** (see [Validation](#validation)).
@@ -90,11 +93,12 @@ LLM, use to produce correct translations; if it drifts from the code, translatio
   positional form; never drop or add one. In plurals, keep `%d` in every quantity.
 - **Keep emoji** unchanged.
 - **Never translate KeltKey, StrongBox, TEE, ES256.** Keep the other proper nouns the context names (Android,
-  Samsung, Bluetooth, webauthn.io, android-key; Credential Manager unless the language's Android UI has an
+  Bluetooth, webauthn.io, android-key; Credential Manager unless the language's Android UI has an
   established name). For TEE and StrongBox, translate the descriptive words around them with the term of the
   localized Android/AOSP documentation (German "vertrauenswürdige Ausführungsumgebung (TEE)").
 - **Quoted UI labels** (Android settings, the passkey sheet) use exactly the wording that UI shows in the target
-  language; webauthn.io's "Register" stays English.
+  language; webauthn.io's "Register" stays English. Menu paths and labels are the AOSP ones only, never an OEM
+  variant (see `keltkey-aosp-references.md`).
 - **Terminology** follows the localized Android/Google UI (German: "Passkey", "Sicherheitsschlüssel",
   "Displaysperre", "Passwortmanager", "Einstellungen"), one term per concept throughout.
 - **Plurals:** use the CLDR plural categories of the target language (German and English: `one`, `other`).
@@ -128,12 +132,27 @@ cite an example string of that UI (an AOSP resource name and its text). Never mi
 ### Button Verb Forms
 
 Each language uses one verb form for all button and action labels (visible buttons and TalkBack action labels);
-never mix forms within a language. The table mirrors the registry's *Button verb form* column.
+never mix forms within a language. The one exception is a TalkBack click-action label (`explain_dismiss`,
+`section_show`, `section_hide`), which TalkBack speaks inside its own phrase "Double-tap to …": where the button form
+does not complete the localized phrase grammatically, all click-action labels of that language use the form that
+does (the lowercase infinitive in Italian, Catalan, Norwegian, Danish and Swedish), and the registry row records it.
+The table mirrors the registry's *Button verb form* column.
 
 | Language | Convention | Examples |
 |---|---|---|
 | English | Base verb, sentence case | Cancel, Delete now, Show passkeys, Restore |
+| English (UK) | As English | Cancel, Delete now, Show passkeys, Restore |
 | German | Infinitive; the Android standard labels OK, Weiter, Zurück stay as Android uses them | Abbrechen, Löschen, Jetzt löschen, Speichern, Wiederherstellen, Passkeys anzeigen |
+| German (Switzerland) | As German | Abbrechen, Löschen, Jetzt löschen, Speichern, Wiederherstellen, Passkeys anzeigen |
+| French (France), French (Canada) | Infinitive; OK | Annuler, Supprimer, Supprimer maintenant, Enregistrer, Restaurer, Continuer, Afficher les clés d’accès |
+| Italian | Imperative 2nd person singular; Ok. TalkBack click actions (`explain_dismiss`, `section_show`, `section_hide`) use the lowercase infinitive that completes "Tocca due volte per …" | Annulla, Elimina, Elimina ora, Salva, Ripristina, Continua; click actions: chiudere la spiegazione, espandere, comprimere |
+| Spanish (Spain), Spanish (Latin America) | Infinitive; Aceptar | Cancelar, Eliminar, Eliminar ahora, Guardar, Restaurar, Continuar |
+| Catalan | Imperative 2nd person singular; D’acord. TalkBack click actions use the lowercase infinitive that completes "Fes doble toc per …" | Cancel·la, Suprimeix, Suprimeix ara, Desa, Restaura, Continua; click actions: tancar l’explicació, desplegar, replegar |
+| Portuguese (Portugal) | Infinitive; OK | Cancelar, Eliminar, Eliminar agora, Guardar, Restaurar, Continuar |
+| Portuguese (Brazil) | Infinitive; OK | Cancelar, Excluir, Excluir agora, Salvar, Restaurar, Continuar |
+| Norwegian Bokmål | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "Dobbelttrykk for å …" | Avbryt, Slett, Slett nå, Lagre, Gjenopprett, Fortsett; click actions: lukke forklaringen, vise, skjule |
+| Danish | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "Tryk to gange for at …" | Annuller, Slet, Slet nu, Gem, Gendan, Fortsæt; click actions: lukke forklaringen, udvide, skjule |
+| Swedish | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "… för att …" | Avbryt, Ta bort, Ta bort nu, Spara, Återställ, Fortsätt; click actions: stänga förklaringen, utöka, komprimera |
 
 ## Pseudolocales
 

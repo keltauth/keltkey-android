@@ -13,7 +13,7 @@
     <string name="security_level_unknown_secure">Secure hardware</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey creates and stores the passkey in this phone\'s secure hardware. It cannot be copied, synced or backed up. Be sure to also register a passkey on another device.</string>
+    <string name="create_entry_description">KeltKey creates and stores the passkey in this phone\'s secure hardware. It cannot be copied, synced or backed up. Make sure you can sign in to this account even without this phone, for example with a passkey on another device.</string>
     <string name="prompt_create_title">Create passkey for %1$s</string>
     <string name="prompt_get_title">Sign in to %1$s</string>
 
@@ -30,7 +30,7 @@
     <string name="error_software_key_refused">This phone could not store the key in secure hardware, so KeltKey refused to create the passkey.</string>
     <string name="error_key_generation_failed">KeltKey could not create a key in secure hardware. Please try again.</string>
     <string name="error_credential_not_found">This passkey is no longer available in KeltKey.</string>
-    <string name="error_welcome_not_accepted">Before you create a passkey, open KeltKey and confirm that you also register another security key.</string>
+    <string name="error_welcome_not_accepted">Before you create a passkey, open KeltKey and confirm that you can sign in even without this phone.</string>
     <string name="error_internal">Something went wrong in KeltKey. Please try again.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -39,16 +39,16 @@
     <string name="warning_heading">Warning: there is no backup</string>
     <string name="welcome_lose_access">%1$s behaves like a physical security key: if it is reset or the phone is lost, you lose access to every passkey in it.</string>
     <string name="welcome_reset">However, %1$s is easier to reset by accident than a physical key. Uninstalling %1$s, \"Clear storage\", a factory reset, a reset by your device administrator, or removing the screen lock permanently destroys all %1$s passkeys.</string>
-    <string name="welcome_no_backup">There is no backup. Only use %1$s if you also have a physical security key that does not depend on it. %1$s adds convenience on this phone; it does not replace your primary key.</string>
+    <string name="welcome_no_backup">There is no backup. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a passkey on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
     <string name="welcome_sync">If you want your passkeys synced, use your phone\'s password manager instead. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key.</string>
-    <string name="welcome_confirm">I register another security key with every app and website for which I use %1$s, and I do not rely on %1$s alone</string>
+    <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s even without this phone, for example with a passkey on another device or with recovery codes kept in a safe place.</string>
     <string name="welcome_confirmed_on">confirmed on %1$s</string>
     <string name="continue_button">Continue</string>
     <string name="warning_accepted">Accepted</string>
     <string name="onboarding_setup_heading">Setup</string>
     <string name="onboarding_setup_steps">1. Keep your password manager as the Preferred service.\n2. Turn on %1$s under Additional services.</string>
     <string name="open_passkey_settings">Open passkey settings</string>
-    <string name="settings_fallback">Open Settings › Passwords, passkeys &amp; accounts (Samsung: General management › Passwords, passkeys, and autofill).</string>
+    <string name="settings_fallback">Open Settings › Passwords, passkeys &amp; accounts.</string>
     <string name="status_enabled">%1$s is turned on</string>
     <string name="status_disabled">Not turned on yet</string>
     <string name="status_unknown">Status unknown</string>

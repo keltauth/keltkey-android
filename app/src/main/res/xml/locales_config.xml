@@ -5,6 +5,19 @@
      offers it only while Developer options are on. See .kiro/steering/keltkey-i18n.md. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en-US" />
+    <locale android:name="en-GB" />
     <locale android:name="de-DE" />
+    <locale android:name="de-CH" />
+    <locale android:name="fr-FR" />
+    <locale android:name="fr-CA" />
+    <locale android:name="it-IT" />
+    <locale android:name="es-ES" />
+    <locale android:name="es-US" />
+    <locale android:name="ca-ES" />
+    <locale android:name="pt-PT" />
+    <locale android:name="pt-BR" />
+    <locale android:name="nb-NO" />
+    <locale android:name="da-DK" />
+    <locale android:name="sv-SE" />
     <locale android:name="ar-XB" />
 </locale-config>

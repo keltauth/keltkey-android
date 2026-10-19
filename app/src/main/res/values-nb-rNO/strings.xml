@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Norwegian Bokmål (Norway), catalog folder values-nb-rNO/ (nb-NO) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Konto uten navn</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Sikker maskinvare</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey oppretter og lagrer passnøkkelen i den sikre maskinvaren på denne telefonen. Den kan ikke kopieres, synkroniseres eller sikkerhetskopieres. Sørg for at du kan logge på denne kontoen selv uten denne telefonen, for eksempel med en passnøkkel på en annen enhet.</string>
+    <string name="prompt_create_title">Opprett passnøkkel for %1$s</string>
+    <string name="prompt_get_title">Logg på %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Appen eller nettstedet sendte en ugyldig forespørsel om passnøkkel.</string>
+    <string name="error_unsupported_algorithm">Dette nettstedet godtar ikke nøkkeltypen KeltKey bruker (ES256).</string>
+    <string name="error_credential_excluded">KeltKey har allerede en passnøkkel for denne kontoen på dette nettstedet.</string>
+    <string name="error_caller_not_verified">KeltKey kunne ikke bekrefte at appen som sender forespørselen, hører til dette nettstedet, og avviste derfor forespørselen.</string>
+    <string name="error_asset_links_unavailable">KeltKey kunne ikke sjekke app-koblingene til nettstedet. Sørg for at du er koblet til internett, og prøv igjen.</string>
+    <string name="error_no_screen_lock">KeltKey krever en skjermlås (PIN-kode, mønster eller passord). Angi en i Innstillinger på telefonen, og prøv igjen.</string>
+    <string name="error_not_allowed">Bekreftelsen mislyktes eller tok for lang tid. Prøv igjen senere.</string>
+    <string name="error_strongbox_retry">Lagring i sikkerhetsbrikken (StrongBox) mislyktes på denne enheten. Prøv igjen; KeltKey bruker nå det pålitelige kjøremiljøet (TEE) på telefonen.</string>
+    <string name="error_key_invalidated">Denne passnøkkelen ble ødelagt da skjermlåsen ble fjernet. Slett den i KeltKey, og registrer en ny.</string>
+    <string name="error_software_key_refused">Denne telefonen kunne ikke lagre den private nøkkelen i sikker maskinvare, så KeltKey nektet å opprette passnøkkelen.</string>
+    <string name="error_key_generation_failed">KeltKey kunne ikke opprette en privat nøkkel i sikker maskinvare. Prøv igjen.</string>
+    <string name="error_credential_not_found">Denne passnøkkelen er ikke lenger tilgjengelig i KeltKey.</string>
+    <string name="error_welcome_not_accepted">Før du oppretter en passnøkkel, må du åpne KeltKey og bekrefte at du kan logge på selv uten denne telefonen.</string>
+    <string name="error_internal">Noe gikk galt i KeltKey. Prøv igjen.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey gjør denne telefonen til en sikkerhetsnøkkel. Hver passnøkkel opprettes i den sikre maskinvaren på telefonen (StrongBox eller TEE) og kan aldri kopieres ut – ikke engang av KeltKey. Akkurat som en fysisk sikkerhetsnøkkel blir den verken synkronisert eller sikkerhetskopiert.</string>
+    <string name="info_title">Info</string>
+    <string name="warning_heading">Advarsel: Det finnes ingen sikkerhetskopi</string>
+    <string name="welcome_lose_access">%1$s fungerer som en fysisk sikkerhetsnøkkel: Hvis den tilbakestilles eller telefonen går tapt, mister du tilgangen til alle passnøklene i den.</string>
+    <string name="welcome_reset">Men %1$s er lettere å tilbakestille ved et uhell enn en fysisk nøkkel. Avinstallering av %1$s, «Tøm lagring», tilbakestilling til fabrikkstandard, tilbakestilling utført av enhetsadministratoren din eller fjerning av skjermlåsen ødelegger alle passnøklene i %1$s for godt.</string>
+    <string name="welcome_no_backup">Det finnes ingen sikkerhetskopi. Sørg for at du kan logge på hver konto du bruker %1$s til, selv uten denne telefonen, for eksempel med en passnøkkel på en annen enhet eller med gjenopprettingskoder som du oppbevarer på et trygt sted. %1$s gjør det enklere å logge på med denne telefonen, men må aldri være din eneste måte å logge på.</string>
+    <string name="welcome_sync">Hvis du vil at passnøklene dine skal synkroniseres, bør du heller bruke verktøyet for passordlagring på telefonen. %1$s deler bevisst aldri nøkler og tar sikte på samme sikkerhetsnivå som en fysisk sikkerhetsnøkkel.</string>
+    <string name="welcome_confirm">Jeg stoler ikke på %1$s alene: Jeg sørger for at jeg kan logge på hver konto jeg bruker %1$s til, selv uten denne telefonen, for eksempel med en passnøkkel på en annen enhet eller med gjenopprettingskoder som jeg oppbevarer på et trygt sted.</string>
+    <string name="welcome_confirmed_on">bekreftet %1$s</string>
+    <string name="continue_button">Fortsett</string>
+    <string name="warning_accepted">Godtatt</string>
+    <string name="onboarding_setup_heading">Oppsett</string>
+    <string name="onboarding_setup_steps">1. Behold verktøyet ditt for passordlagring som «Foretrukket tjeneste».\n2. Slå på %1$s under «Tilleggstjenester».</string>
+    <string name="open_passkey_settings">Åpne innstillinger for passnøkler</string>
+    <string name="settings_fallback">Åpne Innstillinger › Passord, passnøkler og kontoer.</string>
+    <string name="status_enabled">%1$s er slått på</string>
+    <string name="status_disabled">Ikke slått på ennå</string>
+    <string name="status_unknown">Ukjent status</string>
+    <string name="onboarding_service_limit">Android tillater bare et begrenset antall aktiverte tjenester (vanligvis 5, inkludert den foretrukne tjenesten). Hvis du ikke får slått på KeltKey, kan du slå av en tjeneste du ikke bruker.</string>
+    <string name="onboarding_not_preferred">Ikke gjør %1$s til foretrukket tjeneste: Den kan ikke fylle ut passord.</string>
+    <string name="onboarding_create_heading">Slik oppretter du en passnøkkel</string>
+    <string name="onboarding_create">1. Åpne et nettsted som støtter passnøkler, i nettleseren din, og logg på kontoen din.\n2. Velg å legge til en passnøkkel i sikkerhetsinnstillingene for kontoen.\n3. Android foreslår den foretrukne tjenesten din først. Trykk på «Lagre annerledes» → %1$s.</string>
+    <string name="onboarding_create_try">For et første forsøk kan du bruke demonettstedet for passnøkler, webauthn.io: Skriv inn et hvilket som helst brukernavn, og trykk på «Register».</string>
+    <string name="info_computer_heading">Slik oppretter du en passnøkkel fra en datamaskin</string>
+    <string name="info_computer_summary">Skann en QR-kode med denne telefonen</string>
+    <string name="info_computer_steps">1. Logg på nettstedet i nettleseren på datamaskinen, og velg å legge til en passnøkkel. Når nettleseren tilbyr å bruke en telefon eller en annen enhet, velger du det. Da vises en QR-kode.\n2. Skann QR-koden med kameraet på denne telefonen. Begge enhetene må ha Bluetooth slått på.\n3. Velg %1$s på telefonen (hvis det ikke står oppført, trykker du først på «Lagre annerledes»), og bekreft med fingeravtrykket, ansiktet eller skjermlåsen din.</string>
+    <string name="attestation_heading">Attestering</string>
+    <string name="attestation_on">På</string>
+    <string name="attestation_off">Av</string>
+    <string name="attestation_toggle">Send attestering når et nettsted ber om det</string>
+    <string name="attestation_explanation">Når dette er slått på, beviser %1$s overfor et nettsted at passnøkkelen din er lagret i den sikre maskinvaren på telefonen og ikke kan kopieres ut, akkurat som en fysisk sikkerhetsnøkkel gjør. For å gjøre dette signerer telefonen registreringen med sitt eget sertifikat, slik enhver sikkerhetsbrikke gjør. Nettsteder som mottar attesteringen, kan kanskje se at flere passnøkler er registrert på samme telefon.</string>
+    <string name="attestation_explanation_turn_off">Hvis du ikke vil det, slår du av attestering før du registrerer deg på et nettsted. %1$s fungerer da ikke lenger helt som en fysisk sikkerhetsnøkkel, fordi den ikke lenger tilbyr attestering. Hvis et nettsted avviser registreringen på grunn av dette, slår du på attestering og prøver igjen.</string>
+    <string name="show_passkeys">Vis passnøkler</string>
+    <string name="no_credential_manager_heading">Credential Manager er ikke tilgjengelig</string>
+    <string name="no_credential_manager">Denne telefonen har ikke Credential Manager fra Android, som %1$s trenger for å fungere som leverandør av passnøkler. Derfor kan %1$s ikke brukes for øyeblikket.</string>
+    <string name="no_credential_manager_hint">Du kan prøve å starte telefonen på nytt. Hvis det ikke hjelper, kan du se etter en Android-oppdatering eller spørre produsenten av telefonen om den støtter Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Ingen passnøkler ennå. For å opprette en, åpne et nettsted eller en app som støtter passnøkler (for eksempel https://webauthn.io), registrer deg, og velg «Lagre annerledes» → %1$s.</string>
+    <string name="search_hint">Filtrer passnøkler</string>
+    <string name="search_clear">Fjern filteret</string>
+    <string name="search_no_match">Ingen passnøkler samsvarer med «%1$s»</string>
+    <string name="name_marker_a11y">%1$s, attestert</string>
+    <string name="name_broken_a11y">%1$s, defekt</string>
+    <string name="name_broken_attested_a11y">%1$s, attestert, defekt</string>
+    <string name="back">Tilbake</string>
+    <string name="label_created">Opprettet:</string>
+    <string name="label_last_used">Sist brukt:</string>
+    <string name="label_sign_counter">Signaturteller:</string>
+    <string name="label_attestation_tag">Attesteringstype:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Attestert</string>
+    <string name="broken_pill">Defekt</string>
+    <string name="pill_a11y">%1$s. Trykk for å se hva dette betyr.</string>
+    <string name="explain_dismiss">lukke forklaringen</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Den private nøkkelen til denne passnøkkelen ligger i den separate sikkerhetsbrikken (StrongBox) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
+    <string name="explain_tee">Den private nøkkelen til denne passnøkkelen ligger i det pålitelige kjøremiljøet (TEE) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
+    <string name="explain_unknown_secure">Den private nøkkelen til denne passnøkkelen ligger i den sikre maskinvaren på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey. KeltKey kunne ikke finne ut hvilken type sikker maskinvare det er.</string>
+    <string name="explain_attested">Da denne passnøkkelen ble registrert, attesterte %1$s overfor nettstedet at den private nøkkelen er lagret i den sikre maskinvaren på denne telefonen og ikke kan kopieres ut.</string>
+    <string name="explain_attested_via_client">Da denne passnøkkelen ble registrert, attesterte %1$s overfor nettleseren at den private nøkkelen er lagret i den sikre maskinvaren på denne telefonen og ikke kan kopieres ut. Det er usikkert om nettleseren har sendt dette videre til nettstedet.</string>
+    <string name="explain_broken">Denne passnøkkelen står fortsatt oppført i KeltKey, men den private nøkkelen i den sikre maskinvaren på telefonen er borte, så du kan ikke lenger logge på med den.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Gjenopprett</string>
+    <string name="delete_now">Slett nå</string>
+    <string name="prompt_delete_title">Slett passnøkkel for %1$s permanent</string>
+    <string name="deleted_pill">Slettet</string>
+    <string name="explain_deleted">Denne passnøkkelen slettes permanent %1$s. Gjenopprett den for å beholde den.</string>
+    <string name="explain_deleted_broken">Denne passnøkkelen fjernes %1$s.</string>
+    <string name="label_scheduled_deletion">Planlagt sletting:</string>
+    <string name="scheduled_deletion_none">ingen</string>
+    <string name="ghost_row_a11y">slettet, fjernes %1$s</string>
+    <string name="countdown_under_an_hour">om mindre enn én time</string>
+    <plurals name="countdown_days">
+        <item quantity="one">om %d dag</item>
+        <item quantity="other">om %d dager</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">om %d time</item>
+        <item quantity="other">om %d timer</item>
+    </plurals>
+    <string name="recently_deleted_header">Nylig slettet (%1$d)</string>
+    <string name="section_collapsed">skjult</string>
+    <string name="section_expanded">utvidet</string>
+    <string name="section_show">vise</string>
+    <string name="section_hide">skjule</string>
+    <string name="attestation_tag_none">ingen</string>
+    <string name="attestation_tag_android_key_via_client">android-key (overlevert til nettleseren)</string>
+    <string name="never">aldri</string>
+    <string name="delete">Slett</string>
+    <string name="cancel">Avbryt</string>
+    <string name="edit_name">Rediger navn</string>
+    <string name="edit_name_title">Rediger navn</string>
+    <string name="edit_name_label">Navn</string>
+    <string name="save">Lagre</string>
+    <string name="name_default">Bruk standard</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">For langt: %1$d tegn, høyst %2$d.</item>
+        <item quantity="other">For langt: %1$d tegn, høyst %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Inneholder et kontrolltegn eller et usynlig formateringstegn.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Oppdater nettstedsikonet</string>
+    <string name="refresh_icon_busy">Oppdaterer nettstedsikonet</string>
+</resources>

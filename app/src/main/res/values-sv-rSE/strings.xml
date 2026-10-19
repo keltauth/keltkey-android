@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Swedish (Sweden), catalog folder values-sv-rSE/ (sv-SE) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Namnlöst konto</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Säker maskinvara</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey skapar och sparar nyckeln i den här telefonens säkra maskinvara. Den kan inte kopieras, synkroniseras eller säkerhetskopieras. Se till att du kan logga in på det här kontot även utan den här telefonen, till exempel med en nyckel på en annan enhet.</string>
+    <string name="prompt_create_title">Skapa nyckel för %1$s</string>
+    <string name="prompt_get_title">Logga in på %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">Appen eller webbplatsen skickade en ogiltig begäran om nyckel.</string>
+    <string name="error_unsupported_algorithm">Den här webbplatsen accepterar inte den nyckeltyp som KeltKey använder (ES256).</string>
+    <string name="error_credential_excluded">KeltKey har redan en nyckel för det här kontot på den här webbplatsen.</string>
+    <string name="error_caller_not_verified">KeltKey kunde inte verifiera att appen som skickade begäran tillhör den här webbplatsen och avvisade därför begäran.</string>
+    <string name="error_asset_links_unavailable">KeltKey kunde inte kontrollera webbplatsens applänkar. Kontrollera att du är online och försök igen.</string>
+    <string name="error_no_screen_lock">KeltKey kräver ett skärmlås (PIN-kod, mönster eller lösenord). Ställ in ett i telefonens Inställningar och försök igen.</string>
+    <string name="error_not_allowed">Verifieringen misslyckades eller tog för lång tid. Försök igen senare.</string>
+    <string name="error_strongbox_retry">Det gick inte att spara i säkerhetschipet (StrongBox) på den här enheten. Försök igen; KeltKey använder nu telefonens betrodda körmiljö (TEE).</string>
+    <string name="error_key_invalidated">Den här nyckeln förstördes när skärmlåset togs bort. Ta bort den i KeltKey och registrera en ny.</string>
+    <string name="error_software_key_refused">Den här telefonen kunde inte lagra den privata nyckeln i säker maskinvara, så KeltKey vägrade att skapa nyckeln.</string>
+    <string name="error_key_generation_failed">KeltKey kunde inte skapa en privat nyckel i säker maskinvara. Försök igen.</string>
+    <string name="error_credential_not_found">Den här nyckeln är inte längre tillgänglig i KeltKey.</string>
+    <string name="error_welcome_not_accepted">Innan du skapar en nyckel måste du öppna KeltKey och bekräfta att du kan logga in även utan den här telefonen.</string>
+    <string name="error_internal">Något gick fel i KeltKey. Försök igen.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey gör den här telefonen till en säkerhetsnyckel. Varje nyckel skapas i telefonens säkra maskinvara (StrongBox eller TEE) och kan aldrig kopieras ut – inte ens av KeltKey. Precis som en fysisk säkerhetsnyckel synkroniseras den inte och säkerhetskopieras inte.</string>
+    <string name="info_title">Info</string>
+    <string name="warning_heading">Varning: Det finns ingen säkerhetskopia</string>
+    <string name="welcome_lose_access">%1$s fungerar som en fysisk säkerhetsnyckel: Om den återställs eller om telefonen försvinner förlorar du åtkomsten till alla nycklar i den.</string>
+    <string name="welcome_reset">Men %1$s är lättare att återställa av misstag än en fysisk säkerhetsnyckel. Att avinstallera %1$s, ”Rensa lagringsutrymme”, en återställning till standardinställningar, en återställning som görs av din enhetsadministratör eller att ta bort skärmlåset förstör alla nycklar i %1$s permanent.</string>
+    <string name="welcome_no_backup">Det finns ingen säkerhetskopia. Se till att du kan logga in på varje konto som du använder med %1$s, även utan den här telefonen, till exempel med en nyckel på en annan enhet eller med återställningskoder som du förvarar på ett säkert ställe. %1$s gör det bekvämare att logga in med den här telefonen men får aldrig vara ditt enda sätt att logga in.</string>
+    <string name="welcome_sync">Om du vill att dina nycklar ska synkroniseras använder du telefonens lösenordshanterare i stället. %1$s delar medvetet aldrig sina nycklar och strävar efter samma säkerhetsnivå som en fysisk säkerhetsnyckel.</string>
+    <string name="welcome_confirm">Jag förlitar mig inte enbart på %1$s: jag ser till att jag kan logga in på varje konto som jag använder med %1$s, även utan den här telefonen, till exempel med en nyckel på en annan enhet eller med återställningskoder som jag förvarar på ett säkert ställe.</string>
+    <string name="welcome_confirmed_on">bekräftat den %1$s</string>
+    <string name="continue_button">Fortsätt</string>
+    <string name="warning_accepted">Godkänd</string>
+    <string name="onboarding_setup_heading">Konfiguration</string>
+    <string name="onboarding_setup_steps">1. Behåll din lösenordshanterare som ”Föredragen tjänst”.\n2. Aktivera %1$s under ”Ytterligare tjänster”.</string>
+    <string name="open_passkey_settings">Öppna inställningar för nycklar</string>
+    <string name="settings_fallback">Öppna Inställningar › Lösenord, nycklar och konton.</string>
+    <string name="status_enabled">%1$s är aktiverad</string>
+    <string name="status_disabled">Inte aktiverad än</string>
+    <string name="status_unknown">Okänd status</string>
+    <string name="onboarding_service_limit">Android tillåter bara ett begränsat antal aktiverade tjänster (oftast 5, inklusive den föredragna tjänsten). Om du inte kan aktivera KeltKey inaktiverar du en tjänst som du inte använder.</string>
+    <string name="onboarding_not_preferred">Gör inte %1$s till din föredragna tjänst: Den kan inte fylla i lösenord.</string>
+    <string name="onboarding_create_heading">Så skapar du en nyckel</string>
+    <string name="onboarding_create">1. Öppna en webbplats som har stöd för nycklar i webbläsaren och logga in på ditt konto.\n2. Välj att lägga till en nyckel i kontots säkerhetsinställningar.\n3. Android föreslår din föredragna tjänst först. Tryck på ”Spara på ett annat sätt” → %1$s.</string>
+    <string name="onboarding_create_try">Om du vill testa för första gången kan du använda demowebbplatsen för nycklar, webauthn.io: Ange valfritt användarnamn och tryck på ”Register”.</string>
+    <string name="info_computer_heading">Så skapar du en nyckel från en dator</string>
+    <string name="info_computer_summary">Skanna en QR-kod med den här telefonen</string>
+    <string name="info_computer_steps">1. Logga in på webbplatsen i datorns webbläsare och välj att lägga till en nyckel. När webbläsaren erbjuder att använda en telefon eller en annan enhet väljer du det. Då visas en QR-kod.\n2. Skanna QR-koden med den här telefonens kamera. Bluetooth måste vara aktiverat på båda enheterna.\n3. Välj %1$s på telefonen (tryck först på ”Spara på ett annat sätt” om den inte visas) och bekräfta med ditt fingeravtryck, ditt ansikte eller ditt skärmlås.</string>
+    <string name="attestation_heading">Attestering</string>
+    <string name="attestation_on">På</string>
+    <string name="attestation_off">Av</string>
+    <string name="attestation_toggle">Skicka attestering när en webbplats begär det</string>
+    <string name="attestation_explanation">När inställningen är aktiverad bevisar %1$s för en webbplats att din nyckel lagras i telefonens säkra maskinvara och inte kan kopieras ut, precis som en fysisk säkerhetsnyckel gör. För att göra det signerar telefonen registreringen med sitt eget certifikat, på samma sätt som alla säkerhetschip gör. Webbplatser som tar emot attesteringen kan eventuellt se att flera nycklar har registrerats på samma telefon.</string>
+    <string name="attestation_explanation_turn_off">Om du inte vill det inaktiverar du attestering innan du registrerar dig på en webbplats. %1$s fungerar då inte längre exakt som en fysisk säkerhetsnyckel, eftersom attestering inte längre erbjuds. Om en webbplats avvisar registreringen på grund av detta aktiverar du attestering och försöker igen.</string>
+    <string name="show_passkeys">Visa nycklar</string>
+    <string name="no_credential_manager_heading">Credential Manager är inte tillgänglig</string>
+    <string name="no_credential_manager">Den här telefonen har inte Androids Credential Manager, som %1$s behöver för att fungera som leverantör av nycklar, så %1$s kan inte användas just nu.</string>
+    <string name="no_credential_manager_hint">Du kan försöka starta om telefonen. Om det inte hjälper kan du söka efter en Android-uppdatering eller fråga telefonens tillverkare om den har stöd för Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Inga nycklar än. Om du vill skapa en öppnar du en webbplats eller app som har stöd för nycklar (till exempel https://webauthn.io), registrerar dig och väljer ”Spara på ett annat sätt” → %1$s.</string>
+    <string name="search_hint">Filtrera nycklar</string>
+    <string name="search_clear">Rensa filter</string>
+    <string name="search_no_match">Inga nycklar matchar ”%1$s”</string>
+    <string name="name_marker_a11y">%1$s, attesterad</string>
+    <string name="name_broken_a11y">%1$s, trasig</string>
+    <string name="name_broken_attested_a11y">%1$s, attesterad, trasig</string>
+    <string name="back">Tillbaka</string>
+    <string name="label_created">Skapad:</string>
+    <string name="label_last_used">Senast använd:</string>
+    <string name="label_sign_counter">Signaturräknare:</string>
+    <string name="label_attestation_tag">Attesteringstyp:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Attesterad</string>
+    <string name="broken_pill">Trasig</string>
+    <string name="pill_a11y">%1$s. Tryck för att se vad det betyder.</string>
+    <string name="explain_dismiss">stänga förklaringen</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">Den här nyckelns privata nyckel finns i telefonens separata säkerhetschip (StrongBox) och kan inte kopieras ut, inte ens av KeltKey.</string>
+    <string name="explain_tee">Den här nyckelns privata nyckel finns i telefonens betrodda körmiljö (TEE) och kan inte kopieras ut, inte ens av KeltKey.</string>
+    <string name="explain_unknown_secure">Den här nyckelns privata nyckel finns i telefonens säkra maskinvara och kan inte kopieras ut, inte ens av KeltKey. KeltKey kunde inte avgöra vilken typ av säker maskinvara det är.</string>
+    <string name="explain_attested">När den här nyckeln registrerades attesterade %1$s för webbplatsen att dess privata nyckel lagras i telefonens säkra maskinvara och inte kan kopieras ut.</string>
+    <string name="explain_attested_via_client">När den här nyckeln registrerades attesterade %1$s för webbläsaren att dess privata nyckel lagras i telefonens säkra maskinvara och inte kan kopieras ut. Det är inte säkert att webbläsaren har vidarebefordrat detta till webbplatsen.</string>
+    <string name="explain_broken">Den här nyckeln visas fortfarande i KeltKey, men dess privata nyckel i telefonens säkra maskinvara är borta, så du kan inte längre logga in med den.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Återställ</string>
+    <string name="delete_now">Ta bort nu</string>
+    <string name="prompt_delete_title">Ta bort nyckel för %1$s permanent</string>
+    <string name="deleted_pill">Borttagen</string>
+    <string name="explain_deleted">Den här nyckeln tas bort permanent %1$s. Återställ den om du vill behålla den.</string>
+    <string name="explain_deleted_broken">Den här nyckeln tas bort %1$s.</string>
+    <string name="label_scheduled_deletion">Planerad borttagning:</string>
+    <string name="scheduled_deletion_none">ingen</string>
+    <string name="ghost_row_a11y">borttagen, tas bort %1$s</string>
+    <string name="countdown_under_an_hour">om mindre än en timme</string>
+    <plurals name="countdown_days">
+        <item quantity="one">om %d dag</item>
+        <item quantity="other">om %d dagar</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">om %d timme</item>
+        <item quantity="other">om %d timmar</item>
+    </plurals>
+    <string name="recently_deleted_header">Nyligen borttagna (%1$d)</string>
+    <string name="section_collapsed">komprimerad</string>
+    <string name="section_expanded">utökad</string>
+    <string name="section_show">utöka</string>
+    <string name="section_hide">komprimera</string>
+    <string name="attestation_tag_none">ingen</string>
+    <string name="attestation_tag_android_key_via_client">android-key (överlämnad till webbläsaren)</string>
+    <string name="never">aldrig</string>
+    <string name="delete">Ta bort</string>
+    <string name="cancel">Avbryt</string>
+    <string name="edit_name">Redigera namn</string>
+    <string name="edit_name_title">Redigera namn</string>
+    <string name="edit_name_label">Namn</string>
+    <string name="save">Spara</string>
+    <string name="name_default">Använd standard</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">För långt: %1$d tecken, högst %2$d.</item>
+        <item quantity="other">För långt: %1$d tecken, högst %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Innehåller ett kontrolltecken eller ett osynligt formateringstecken.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Uppdatera webbplatsikonen</string>
+    <string name="refresh_icon_busy">Uppdaterar webbplatsikonen</string>
+</resources>

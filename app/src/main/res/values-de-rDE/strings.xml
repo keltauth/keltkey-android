@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">Sichere Hardware</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey erzeugt und speichert den Passkey in der sicheren Hardware dieses Smartphones. Er lässt sich nicht kopieren, synchronisieren oder sichern. Registriere unbedingt auch einen Passkey auf einem weiteren Gerät.</string>
+    <string name="create_entry_description">KeltKey erzeugt und speichert den Passkey in der sicheren Hardware dieses Smartphones. Er lässt sich nicht kopieren, synchronisieren oder sichern. Stelle sicher, dass du dich bei diesem Konto auch ohne dieses Smartphone anmelden kannst, zum Beispiel mit einem Passkey auf einem weiteren Gerät.</string>
     <string name="prompt_create_title">Passkey für %1$s erstellen</string>
     <string name="prompt_get_title">Bei %1$s anmelden</string>
 
@@ -28,7 +28,7 @@
     <string name="error_software_key_refused">Dieses Smartphone konnte den Schlüssel nicht in sicherer Hardware speichern, deshalb hat KeltKey das Erstellen des Passkeys abgelehnt.</string>
     <string name="error_key_generation_failed">KeltKey konnte keinen Schlüssel in sicherer Hardware erstellen. Bitte versuche es noch einmal.</string>
     <string name="error_credential_not_found">Dieser Passkey ist in KeltKey nicht mehr verfügbar.</string>
-    <string name="error_welcome_not_accepted">Bevor du einen Passkey erstellst, öffne KeltKey und bestätige, dass du auch einen weiteren Sicherheitsschlüssel registrierst.</string>
+    <string name="error_welcome_not_accepted">Bevor du einen Passkey erstellst, öffne KeltKey und bestätige, dass du dich auch ohne dieses Smartphone anmelden kannst.</string>
     <string name="error_internal">In KeltKey ist ein Fehler aufgetreten. Bitte versuche es noch einmal.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -37,16 +37,16 @@
     <string name="warning_heading">Warnung: Es gibt keine Sicherung</string>
     <string name="welcome_lose_access">%1$s verhält sich wie ein physischer Sicherheitsschlüssel: Wird es zurückgesetzt oder geht das Smartphone verloren, verlierst du den Zugriff auf alle Passkeys darin.</string>
     <string name="welcome_reset">Dabei lässt sich %1$s leichter versehentlich zurücksetzen als ein physischer Schlüssel. Das Deinstallieren von %1$s, „Speicherinhalt löschen“, das Zurücksetzen auf die Werkseinstellungen, ein Zurücksetzen durch deinen Geräteadministrator oder das Entfernen der Displaysperre zerstört dauerhaft alle Passkeys von %1$s.</string>
-    <string name="welcome_no_backup">Es gibt keine Sicherung. Verwende %1$s nur, wenn du außerdem einen physischen Sicherheitsschlüssel hast, der nicht davon abhängt. %1$s macht die Anmeldung auf diesem Smartphone bequemer, ersetzt aber nicht deinen Hauptschlüssel.</string>
+    <string name="welcome_no_backup">Es gibt keine Sicherung. Stelle sicher, dass du dich bei jedem Konto, das du mit %1$s verwendest, auch ohne dieses Smartphone anmelden kannst, zum Beispiel mit einem Passkey auf einem weiteren Gerät oder mit Wiederherstellungscodes, die du an einem sicheren Ort aufbewahrst. %1$s macht die Anmeldung auf diesem Smartphone bequemer, darf aber nie deine einzige Möglichkeit sein, dich anzumelden.</string>
     <string name="welcome_sync">Wenn du deine Passkeys synchronisieren möchtest, verwende stattdessen den Passwortmanager deines Smartphones. %1$s gibt Schlüssel bewusst nie weiter und strebt dasselbe Sicherheitsniveau an wie ein physischer Sicherheitsschlüssel.</string>
-    <string name="welcome_confirm">Ich registriere bei allen Apps und Websites, für die ich %1$s verwende, auch einen weiteren Sicherheitsschlüssel und verlasse mich nicht allein auf %1$s</string>
+    <string name="welcome_confirm">Ich verlasse mich nicht allein auf %1$s: Ich stelle sicher, dass ich mich bei jedem Konto, das ich mit %1$s verwende, auch ohne dieses Smartphone anmelden kann, zum Beispiel mit einem Passkey auf einem weiteren Gerät oder mit Wiederherstellungscodes, die ich an einem sicheren Ort aufbewahre.</string>
     <string name="welcome_confirmed_on">bestätigt am %1$s</string>
     <string name="continue_button">Weiter</string>
     <string name="warning_accepted">Akzeptiert</string>
     <string name="onboarding_setup_heading">Einrichtung</string>
     <string name="onboarding_setup_steps">1. Lass deinen Passwortmanager als „Bevorzugter Dienst“ eingestellt.\n2. Aktiviere %1$s unter „Weitere Dienste“.</string>
     <string name="open_passkey_settings">Passkey-Einstellungen öffnen</string>
-    <string name="settings_fallback">Öffne Einstellungen › Passwörter, Passkeys &amp; Konten (Samsung: Allgemeine Verwaltung › Passwörter, Passkeys und Autofill).</string>
+    <string name="settings_fallback">Öffne Einstellungen › Passwörter, Passkeys &amp; Konten.</string>
     <string name="status_enabled">%1$s ist aktiviert</string>
     <string name="status_disabled">Noch nicht aktiviert</string>
     <string name="status_unknown">Status unbekannt</string>

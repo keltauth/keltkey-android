@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil), catalog folder values-pt-rBR/ (pt-BR) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Conta sem nome</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Hardware seguro</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey cria e armazena a chave de acesso no hardware seguro deste smartphone. Ela não pode ser copiada, sincronizada nem incluída em backups. Certifique-se de que você consegue fazer login nesta conta mesmo sem este smartphone, por exemplo, com uma chave de acesso em outro dispositivo.</string>
+    <string name="prompt_create_title">Criar chave de acesso para %1$s</string>
+    <string name="prompt_get_title">Fazer login em %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">O app ou site enviou uma solicitação de chave de acesso inválida.</string>
+    <string name="error_unsupported_algorithm">Este site não aceita o tipo de chave usado pelo KeltKey (ES256).</string>
+    <string name="error_credential_excluded">KeltKey já tem uma chave de acesso para esta conta neste site.</string>
+    <string name="error_caller_not_verified">KeltKey não conseguiu verificar se o app solicitante pertence a este site e, por isso, recusou a solicitação.</string>
+    <string name="error_asset_links_unavailable">KeltKey não conseguiu verificar os links de apps do site. Confira se você está on-line e tente novamente.</string>
+    <string name="error_no_screen_lock">KeltKey precisa de um bloqueio de tela (PIN, padrão ou senha). Defina um nas Configurações do smartphone e tente novamente.</string>
+    <string name="error_not_allowed">A verificação falhou ou o tempo limite foi atingido. Tente novamente mais tarde.</string>
+    <string name="error_strongbox_retry">Falha ao armazenar no chip de segurança (StrongBox) deste dispositivo. Tente novamente; agora KeltKey vai usar o ambiente de execução confiável (TEE) do smartphone.</string>
+    <string name="error_key_invalidated">Esta chave de acesso foi destruída quando o bloqueio de tela foi removido. Exclua a chave no app KeltKey e registre uma nova.</string>
+    <string name="error_software_key_refused">Este smartphone não conseguiu armazenar a chave privada em hardware seguro, por isso KeltKey se recusou a criar a chave de acesso.</string>
+    <string name="error_key_generation_failed">KeltKey não conseguiu criar uma chave privada em hardware seguro. Tente novamente.</string>
+    <string name="error_credential_not_found">Esta chave de acesso não está mais disponível no app KeltKey.</string>
+    <string name="error_welcome_not_accepted">Antes de criar uma chave de acesso, abra o app KeltKey e confirme que você consegue fazer login mesmo sem este smartphone.</string>
+    <string name="error_internal">Algo deu errado no app KeltKey. Tente novamente.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey transforma este smartphone em uma chave de segurança. Cada chave de acesso é criada no hardware seguro do smartphone (StrongBox ou TEE) e nunca pode ser extraída — nem mesmo pelo KeltKey. Assim como uma chave de segurança de hardware, ela não é sincronizada nem incluída em backups.</string>
+    <string name="info_title">Informações</string>
+    <string name="warning_heading">Aviso: não há backup</string>
+    <string name="welcome_lose_access">%1$s funciona como uma chave de segurança física: se ele for redefinido ou se você perder o smartphone, vai perder o acesso a todas as chaves de acesso armazenadas nele.</string>
+    <string name="welcome_reset">No entanto, é mais fácil redefinir %1$s por acidente do que uma chave física. A desinstalação do %1$s, “Limpar armazenamento”, uma redefinição para a configuração original, uma redefinição feita pelo administrador do dispositivo ou a remoção do bloqueio de tela destroem permanentemente todas as chaves de acesso do %1$s.</string>
+    <string name="welcome_no_backup">Não há backup. Certifique-se de que você consegue fazer login em cada conta que usa com %1$s, mesmo sem este smartphone, por exemplo, com uma chave de acesso em outro dispositivo ou com códigos de recuperação guardados em um local seguro. %1$s torna o uso deste smartphone mais cômodo, mas nunca deve ser sua única forma de fazer login.</string>
+    <string name="welcome_sync">Se você quiser sincronizar suas chaves de acesso, use o gerenciador de senhas do seu smartphone em vez disso. %1$s nunca compartilha chaves, de propósito, buscando oferecer o mesmo nível de segurança de uma chave de segurança física.</string>
+    <string name="welcome_confirm">Não dependo apenas do %1$s: me certifico de que consigo fazer login em cada conta que uso com %1$s, mesmo sem este smartphone, por exemplo, com uma chave de acesso em outro dispositivo ou com códigos de recuperação guardados em um local seguro.</string>
+    <string name="welcome_confirmed_on">confirmado em %1$s</string>
+    <string name="continue_button">Continuar</string>
+    <string name="warning_accepted">Aceito</string>
+    <string name="onboarding_setup_heading">Configuração</string>
+    <string name="onboarding_setup_steps">1. Mantenha seu gerenciador de senhas como “Serviço preferido”.\n2. Ative %1$s em “Serviços adicionais”.</string>
+    <string name="open_passkey_settings">Abrir configurações de chaves de acesso</string>
+    <string name="settings_fallback">Abra Configurações › Senhas, chaves de acesso e contas.</string>
+    <string name="status_enabled">%1$s está ativado</string>
+    <string name="status_disabled">Ainda não ativado</string>
+    <string name="status_unknown">Status desconhecido</string>
+    <string name="onboarding_service_limit">O Android permite apenas um número limitado de serviços ativados (geralmente 5, incluindo o preferido). Se você não conseguir ativar o KeltKey, desative um serviço que não usa.</string>
+    <string name="onboarding_not_preferred">Não defina %1$s como seu serviço preferido: ele não consegue preencher senhas.</string>
+    <string name="onboarding_create_heading">Criar uma chave de acesso</string>
+    <string name="onboarding_create">1. No navegador, abra um site compatível com chaves de acesso e faça login na sua conta.\n2. Nas configurações de segurança da conta, escolha adicionar uma chave de acesso.\n3. O Android sugere primeiro seu serviço preferido. Toque em “Salvar de outra forma” → %1$s.</string>
+    <string name="onboarding_create_try">Para fazer um primeiro teste, use o site de demonstração de chaves de acesso webauthn.io: digite qualquer nome de usuário e toque em “Register”.</string>
+    <string name="info_computer_heading">Criar uma chave de acesso pelo computador</string>
+    <string name="info_computer_summary">Ler um código QR com este smartphone</string>
+    <string name="info_computer_steps">1. No navegador do computador, faça login no site e escolha adicionar uma chave de acesso. Quando o navegador oferecer a opção de usar um smartphone ou outro dispositivo, selecione essa opção; um código QR vai aparecer.\n2. Leia o código QR com a câmera deste smartphone. O Bluetooth precisa estar ativado nos dois dispositivos.\n3. No smartphone, escolha %1$s (se ele não aparecer na lista, toque primeiro em “Salvar de outra forma”) e confirme com sua impressão digital, seu rosto ou o bloqueio de tela.</string>
+    <string name="attestation_heading">Atestação</string>
+    <string name="attestation_on">Ativada</string>
+    <string name="attestation_off">Desativada</string>
+    <string name="attestation_toggle">Enviar atestação quando um site solicitar</string>
+    <string name="attestation_explanation">Quando esta opção está ativada, %1$s comprova a um site que sua chave de acesso está armazenada no hardware seguro do seu smartphone e não pode ser extraída, assim como faz uma chave de segurança física. Para isso, o smartphone assina o registro com o próprio certificado, como qualquer chip de segurança. Os sites que recebem essa atestação talvez consigam perceber que várias chaves de acesso foram registradas no mesmo smartphone.</string>
+    <string name="attestation_explanation_turn_off">Se você não quiser isso, desative a atestação antes de se registrar em um site. Assim, %1$s deixa de se comportar exatamente como uma chave de segurança física, porque não oferece mais atestação. Se um site rejeitar o registro por esse motivo, ative a atestação e tente novamente.</string>
+    <string name="show_passkeys">Mostrar chaves de acesso</string>
+    <string name="no_credential_manager_heading">Credential Manager indisponível</string>
+    <string name="no_credential_manager">Este smartphone não oferece o Credential Manager do Android, de que %1$s precisa para funcionar como provedor de chaves de acesso. Por isso, não é possível usar %1$s no momento.</string>
+    <string name="no_credential_manager_hint">Você pode tentar reiniciar o smartphone. Se isso não resolver, verifique se há uma atualização do Android ou pergunte ao fabricante do smartphone se ele é compatível com o Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Ainda não há chaves de acesso. Para criar uma, abra um site ou app compatível com chaves de acesso (por exemplo, https://webauthn.io), registre-se e escolha “Salvar de outra forma” → %1$s.</string>
+    <string name="search_hint">Filtrar chaves de acesso</string>
+    <string name="search_clear">Limpar filtro</string>
+    <string name="search_no_match">Nenhuma chave de acesso corresponde a “%1$s”</string>
+    <string name="name_marker_a11y">%1$s, atestada</string>
+    <string name="name_broken_a11y">%1$s, danificada</string>
+    <string name="name_broken_attested_a11y">%1$s, atestada, danificada</string>
+    <string name="back">Voltar</string>
+    <string name="label_created">Criada:</string>
+    <string name="label_last_used">Último uso:</string>
+    <string name="label_sign_counter">Contador de assinaturas:</string>
+    <string name="label_attestation_tag">Tipo de atestação:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Atestada</string>
+    <string name="broken_pill">Danificada</string>
+    <string name="pill_a11y">%1$s. Toque para saber o que isso significa.</string>
+    <string name="explain_dismiss">Fechar explicação</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">A chave privada desta chave de acesso fica armazenada no chip de segurança separado (StrongBox) deste smartphone e não pode ser extraída, nem mesmo pelo KeltKey.</string>
+    <string name="explain_tee">A chave privada desta chave de acesso fica armazenada no ambiente de execução confiável (TEE) deste smartphone e não pode ser extraída, nem mesmo pelo KeltKey.</string>
+    <string name="explain_unknown_secure">A chave privada desta chave de acesso fica armazenada no hardware seguro deste smartphone e não pode ser extraída, nem mesmo pelo KeltKey. KeltKey não conseguiu identificar o tipo de hardware seguro.</string>
+    <string name="explain_attested">Quando esta chave de acesso foi registrada, %1$s atestou ao site que a chave privada dela está armazenada no hardware seguro deste smartphone e não pode ser extraída.</string>
+    <string name="explain_attested_via_client">Quando esta chave de acesso foi registrada, %1$s atestou ao navegador que a chave privada dela está armazenada no hardware seguro deste smartphone e não pode ser extraída. O navegador pode ou não ter repassado essa informação ao site.</string>
+    <string name="explain_broken">Esta chave de acesso ainda aparece no KeltKey, mas a chave privada dela não existe mais no hardware seguro do smartphone, por isso não é mais possível usá-la para fazer login.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Restaurar</string>
+    <string name="delete_now">Excluir agora</string>
+    <string name="prompt_delete_title">Excluir permanentemente a chave de acesso de %1$s</string>
+    <string name="deleted_pill">Excluída</string>
+    <string name="explain_deleted">Será excluída permanentemente %1$s. Restaure a chave para mantê-la.</string>
+    <string name="explain_deleted_broken">Será removida %1$s.</string>
+    <string name="label_scheduled_deletion">Exclusão programada:</string>
+    <string name="scheduled_deletion_none">nenhuma</string>
+    <string name="ghost_row_a11y">excluída, será removida %1$s</string>
+    <string name="countdown_under_an_hour">em menos de uma hora</string>
+    <plurals name="countdown_days">
+        <item quantity="one">em %d dia</item>
+        <item quantity="many">em %d de dias</item>
+        <item quantity="other">em %d dias</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">em %d hora</item>
+        <item quantity="many">em %d de horas</item>
+        <item quantity="other">em %d horas</item>
+    </plurals>
+    <string name="recently_deleted_header">Excluídas recentemente (%1$d)</string>
+    <string name="section_collapsed">fechado</string>
+    <string name="section_expanded">aberto</string>
+    <string name="section_show">abrir</string>
+    <string name="section_hide">fechar</string>
+    <string name="attestation_tag_none">nenhum</string>
+    <string name="attestation_tag_android_key_via_client">android-key (repassado ao navegador)</string>
+    <string name="never">nunca</string>
+    <string name="delete">Excluir</string>
+    <string name="cancel">Cancelar</string>
+    <string name="edit_name">Editar nome</string>
+    <string name="edit_name_title">Editar nome</string>
+    <string name="edit_name_label">Nome</string>
+    <string name="save">Salvar</string>
+    <string name="name_default">Usar padrão</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Muito longo: %1$d caractere, no máximo %2$d.</item>
+        <item quantity="many">Muito longo: %1$d de caracteres, no máximo %2$d.</item>
+        <item quantity="other">Muito longo: %1$d caracteres, no máximo %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Contém um caractere de controle ou de formatação invisível.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Atualizar ícone do site</string>
+    <string name="refresh_icon_busy">Atualizando ícone do site</string>
+</resources>

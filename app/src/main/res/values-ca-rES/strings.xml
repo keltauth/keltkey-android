@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalan (Spain), catalog folder values-ca-rES/ (ca-ES) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">D’acord</string>
+    <string name="unnamed_account">Compte sense nom</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Maquinari segur</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey crea i desa la clau d’accés al maquinari segur d’aquest telèfon. No es pot copiar, sincronitzar ni incloure en còpies de seguretat. Assegura’t de poder iniciar la sessió en aquest compte fins i tot sense aquest telèfon, per exemple, amb una clau d’accés en un altre dispositiu.</string>
+    <string name="prompt_create_title">Crea una clau d’accés per a %1$s</string>
+    <string name="prompt_get_title">Inicia la sessió a %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">L’aplicació o el lloc web ha enviat una sol·licitud de clau d’accés no vàlida.</string>
+    <string name="error_unsupported_algorithm">Aquest lloc web no accepta el tipus de clau que utilitza KeltKey (ES256).</string>
+    <string name="error_credential_excluded">KeltKey ja té una clau d’accés per a aquest compte en aquest lloc web.</string>
+    <string name="error_caller_not_verified">KeltKey no ha pogut verificar que l’aplicació que fa la sol·licitud pertanyi a aquest lloc web, de manera que ha rebutjat la sol·licitud.</string>
+    <string name="error_asset_links_unavailable">KeltKey no ha pogut comprovar els enllaços d’aplicacions del lloc web. Assegura’t que tens connexió a Internet i torna-ho a provar.</string>
+    <string name="error_no_screen_lock">KeltKey necessita un bloqueig de pantalla (PIN, patró o contrasenya). Configura’n un a la Configuració del telèfon i torna-ho a provar.</string>
+    <string name="error_not_allowed">La verificació ha fallat o s’ha esgotat el temps d’espera. Torna-ho a provar més tard.</string>
+    <string name="error_strongbox_retry">No s’ha pogut desar la clau al xip de seguretat (StrongBox) d’aquest dispositiu. Torna-ho a provar; ara KeltKey utilitzarà l’entorn d’execució de confiança (TEE) del telèfon.</string>
+    <string name="error_key_invalidated">Aquesta clau d’accés es va destruir quan es va treure el bloqueig de pantalla. Suprimeix-la a KeltKey i registra’n una de nova.</string>
+    <string name="error_software_key_refused">Aquest telèfon no ha pogut desar la clau en maquinari segur, de manera que KeltKey s’ha negat a crear la clau d’accés.</string>
+    <string name="error_key_generation_failed">KeltKey no ha pogut crear una clau en maquinari segur. Torna-ho a provar.</string>
+    <string name="error_credential_not_found">Aquesta clau d’accés ja no està disponible a KeltKey.</string>
+    <string name="error_welcome_not_accepted">Abans de crear una clau d’accés, obre KeltKey i confirma que pots iniciar la sessió fins i tot sense aquest telèfon.</string>
+    <string name="error_internal">S’ha produït un error a KeltKey. Torna-ho a provar.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey converteix aquest telèfon en una clau de seguretat. Cada clau d’accés es crea dins del maquinari segur del telèfon (StrongBox o TEE) i mai no es pot extreure – ni tan sols KeltKey pot fer-ho. Com una clau de seguretat física, no se sincronitza ni s’inclou en còpies de seguretat.</string>
+    <string name="info_title">Informació</string>
+    <string name="warning_heading">Advertiment: no hi ha còpia de seguretat</string>
+    <string name="welcome_lose_access">%1$s funciona com una clau de seguretat física: si es restableix o perds el telèfon, perds l’accés a totes les claus d’accés que conté.</string>
+    <string name="welcome_reset">Tanmateix, és més fàcil restablir %1$s per accident que una clau física. Desinstal·lar %1$s, «Esborra emmagatzematge», un restabliment de fàbrica, un restabliment fet per l’administrador del dispositiu o treure el bloqueig de pantalla destrueixen per sempre totes les claus d’accés de %1$s.</string>
+    <string name="welcome_no_backup">No hi ha còpia de seguretat. Assegura’t de poder iniciar la sessió en cada compte que utilitzis amb %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés en un altre dispositiu o amb codis de recuperació guardats en un lloc segur. %1$s t’aporta comoditat en aquest telèfon, però mai no ha de ser la teva única manera d’iniciar la sessió.</string>
+    <string name="welcome_sync">Si vols que les teves claus d’accés se sincronitzin, utilitza en lloc d’això el gestor de contrasenyes del telèfon. %1$s no comparteix mai claus de manera deliberada, amb l’objectiu d’oferir el mateix nivell de seguretat que una clau de seguretat física.</string>
+    <string name="welcome_confirm">No depenc només de %1$s: m’asseguro de poder iniciar la sessió en cada compte que utilitzo amb %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés en un altre dispositiu o amb codis de recuperació guardats en un lloc segur.</string>
+    <string name="welcome_confirmed_on">confirmat el %1$s</string>
+    <string name="continue_button">Continua</string>
+    <string name="warning_accepted">Acceptat</string>
+    <string name="onboarding_setup_heading">Configuració</string>
+    <string name="onboarding_setup_steps">1. Mantén el gestor de contrasenyes com a «Servei preferit».\n2. Activa %1$s a «Serveis addicionals».</string>
+    <string name="open_passkey_settings">Obre la configuració de claus d’accés</string>
+    <string name="settings_fallback">Obre Configuració › Contrasenyes, claus d’accés i comptes.</string>
+    <string name="status_enabled">%1$s està activat</string>
+    <string name="status_disabled">Encara no està activat</string>
+    <string name="status_unknown">Estat desconegut</string>
+    <string name="onboarding_service_limit">Android només permet un nombre limitat de serveis activats (normalment 5, inclòs el servei preferit). Si no pots activar KeltKey, desactiva algun servei que no utilitzis.</string>
+    <string name="onboarding_not_preferred">No defineixis %1$s com a servei preferit: no pot emplenar contrasenyes.</string>
+    <string name="onboarding_create_heading">Creació d’una clau d’accés</string>
+    <string name="onboarding_create">1. Al navegador, obre un lloc web que admeti claus d’accés i inicia la sessió al teu compte.\n2. A la configuració de seguretat del compte, tria afegir una clau d’accés.\n3. Android suggereix primer el teu servei preferit. Toca «Desa d’altra forma» → %1$s.</string>
+    <string name="onboarding_create_try">Per fer una primera prova, utilitza el lloc web de demostració de claus d’accés webauthn.io: introdueix qualsevol nom d’usuari i toca «Register».</string>
+    <string name="info_computer_heading">Creació d’una clau d’accés des d’un ordinador</string>
+    <string name="info_computer_summary">Escaneja un codi QR amb aquest telèfon</string>
+    <string name="info_computer_steps">1. Al navegador de l’ordinador, inicia la sessió al lloc web i tria afegir una clau d’accés. Quan el navegador t’ofereixi utilitzar un telèfon o un altre dispositiu, selecciona aquesta opció; es mostrarà un codi QR.\n2. Escaneja el codi QR amb la càmera d’aquest telèfon. Tots dos dispositius han de tenir el Bluetooth activat.\n3. Al telèfon, tria %1$s (si no apareix, toca primer «Desa d’altra forma») i confirma amb l’empremta digital, la cara o el bloqueig de pantalla.</string>
+    <string name="attestation_heading">Atestació</string>
+    <string name="attestation_on">Activada</string>
+    <string name="attestation_off">Desactivada</string>
+    <string name="attestation_toggle">Envia l’atestació quan un lloc web la sol·liciti</string>
+    <string name="attestation_explanation">Quan està activada, %1$s demostra a un lloc web que la teva clau d’accés està desada al maquinari segur del telèfon i que no es pot extreure, igual que fa una clau de seguretat física. Per fer-ho, el telèfon signa el registre amb el seu propi certificat, com fa qualsevol xip de seguretat. Els llocs web que rebin l’atestació podrien saber que s’han registrat diverses claus d’accés al mateix telèfon.</string>
+    <string name="attestation_explanation_turn_off">Si no ho vols, desactiva l’atestació abans de registrar-te en un lloc web. Aleshores %1$s ja no es comporta exactament com una clau de seguretat física, perquè ja no ofereix atestació. Si un lloc web rebutja el registre per aquest motiu, activa l’atestació i torna-ho a provar.</string>
+    <string name="show_passkeys">Mostra les claus d’accés</string>
+    <string name="no_credential_manager_heading">Credential Manager no disponible</string>
+    <string name="no_credential_manager">Aquest telèfon no inclou el Credential Manager d’Android, que %1$s necessita per funcionar com a proveïdor de claus d’accés, de manera que ara mateix no es pot utilitzar %1$s.</string>
+    <string name="no_credential_manager_hint">Pots provar de reiniciar el telèfon. Si no funciona, cerca actualitzacions d’Android o pregunta al fabricant del telèfon si és compatible amb el Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Encara no hi ha cap clau d’accés. Per crear-ne una, obre un lloc web o una aplicació que admeti claus d’accés (per exemple, https://webauthn.io), registra’t i tria «Desa d’altra forma» → %1$s.</string>
+    <string name="search_hint">Filtra les claus d’accés</string>
+    <string name="search_clear">Esborra el filtre</string>
+    <string name="search_no_match">Cap clau d’accés coincideix amb «%1$s»</string>
+    <string name="name_marker_a11y">%1$s, atestada</string>
+    <string name="name_broken_a11y">%1$s, defectuosa</string>
+    <string name="name_broken_attested_a11y">%1$s, atestada, defectuosa</string>
+    <string name="back">Enrere</string>
+    <string name="label_created">Creada:</string>
+    <string name="label_last_used">Últim ús:</string>
+    <string name="label_sign_counter">Comptador de signatures:</string>
+    <string name="label_attestation_tag">Etiqueta d’atestació:</string>
+    <string name="label_url">URL:</string>
+    <string name="attestation_pill">Atestada</string>
+    <string name="broken_pill">Defectuosa</string>
+    <string name="pill_a11y">%1$s. Toca per saber què vol dir.</string>
+    <string name="explain_dismiss">tancar l’explicació</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">La clau privada d’aquesta clau d’accés es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
+    <string name="explain_tee">La clau privada d’aquesta clau d’accés es desa a l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
+    <string name="explain_unknown_secure">La clau privada d’aquesta clau d’accés es desa al maquinari segur d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin tipus de maquinari segur és.</string>
+    <string name="explain_attested">Quan es va registrar aquesta clau d’accés, %1$s va atestar davant del lloc web que la seva clau privada està desada al maquinari segur d’aquest telèfon i que no es pot extreure.</string>
+    <string name="explain_attested_via_client">Quan es va registrar aquesta clau d’accés, %1$s va atestar davant del navegador que la seva clau privada està desada al maquinari segur d’aquest telèfon i que no es pot extreure. És possible que el navegador ho hagi transmès al lloc web o no.</string>
+    <string name="explain_broken">Aquesta clau d’accés encara apareix a KeltKey, però la seva clau privada ja no és al maquinari segur del telèfon, de manera que ja no es pot utilitzar per iniciar la sessió.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Restaura</string>
+    <string name="delete_now">Suprimeix ara</string>
+    <string name="prompt_delete_title">Suprimeix definitivament la clau d’accés de %1$s</string>
+    <string name="deleted_pill">Suprimida</string>
+    <string name="explain_deleted">Se suprimirà definitivament %1$s. Restaura-la per conservar-la.</string>
+    <string name="explain_deleted_broken">S’eliminarà %1$s.</string>
+    <string name="label_scheduled_deletion">Supressió programada:</string>
+    <string name="scheduled_deletion_none">cap</string>
+    <string name="ghost_row_a11y">suprimida, s’eliminarà %1$s</string>
+    <string name="countdown_under_an_hour">d’aquí a menys d’una hora</string>
+    <plurals name="countdown_days">
+        <item quantity="one">d’aquí a %d dia</item>
+        <item quantity="many">d’aquí a %d de dies</item>
+        <item quantity="other">d’aquí a %d dies</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">d’aquí a %d hora</item>
+        <item quantity="many">d’aquí a %d d’hores</item>
+        <item quantity="other">d’aquí a %d hores</item>
+    </plurals>
+    <string name="recently_deleted_header">Suprimides recentment (%1$d)</string>
+    <string name="section_collapsed">replegat</string>
+    <string name="section_expanded">desplegat</string>
+    <string name="section_show">desplegar</string>
+    <string name="section_hide">replegar</string>
+    <string name="attestation_tag_none">cap</string>
+    <string name="attestation_tag_android_key_via_client">android-key (lliurada al navegador)</string>
+    <string name="never">mai</string>
+    <string name="delete">Suprimeix</string>
+    <string name="cancel">Cancel·la</string>
+    <string name="edit_name">Edita el nom</string>
+    <string name="edit_name_title">Edita el nom</string>
+    <string name="edit_name_label">Nom</string>
+    <string name="save">Desa</string>
+    <string name="name_default">Usa el predeterminat</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Massa llarg: %1$d caràcter, com a màxim %2$d.</item>
+        <item quantity="many">Massa llarg: %1$d de caràcters, com a màxim %2$d.</item>
+        <item quantity="other">Massa llarg: %1$d caràcters, com a màxim %2$d.</item>
+    </plurals>
+    <string name="name_error_forbidden">Conté un caràcter de control o de format invisible.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Actualitza la icona del lloc web</string>
+    <string name="refresh_icon_busy">S’està actualitzant la icona del lloc web</string>
+</resources>

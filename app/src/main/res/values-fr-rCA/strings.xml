@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (Canada), catalog folder values-fr-rCA/ (fr-CA) of i18n/LANGUAGES.md. A complete translation of
+     values/strings.xml: exactly its translatable keys, in its order and with its section comments.
+     Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
+     remove a string: .kiro/steering/keltkey-i18n.md. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="unnamed_account">Compte sans nom</string>
+
+    <!-- Security levels -->
+    <string name="security_level_unknown_secure">Matériel sécurisé</string>
+
+    <!-- Provider -->
+    <string name="create_entry_description">KeltKey crée et stocke la clé d’accès dans le matériel sécurisé de ce téléphone. Elle ne peut être ni copiée, ni synchronisée, ni sauvegardée. Assurez-vous de pouvoir vous connecter à ce compte même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil.</string>
+    <string name="prompt_create_title">Créer une clé d’accès pour %1$s</string>
+    <string name="prompt_get_title">Se connecter à %1$s</string>
+
+    <!-- Provider errors -->
+    <string name="error_invalid_request">L’application ou le site Web a envoyé une demande de clé d’accès non valide.</string>
+    <string name="error_unsupported_algorithm">Ce site Web n’accepte pas le type de clé utilisé par KeltKey (ES256).</string>
+    <string name="error_credential_excluded">KeltKey dispose déjà d’une clé d’accès pour ce compte sur ce site Web.</string>
+    <string name="error_caller_not_verified">KeltKey n’a pas pu vérifier que l’application à l’origine de la demande appartient à ce site Web et a donc refusé la demande.</string>
+    <string name="error_asset_links_unavailable">KeltKey n’a pas pu vérifier les liens d’application du site Web. Vérifiez votre connexion Internet, puis réessayez.</string>
+    <string name="error_no_screen_lock">KeltKey nécessite un verrouillage de l’écran (code PIN, schéma ou mot de passe). Configurez-en un dans les Paramètres du téléphone, puis réessayez.</string>
+    <string name="error_not_allowed">La vérification a échoué ou le délai a expiré. Veuillez réessayer plus tard.</string>
+    <string name="error_strongbox_retry">L’enregistrement dans la puce de sécurité (StrongBox) a échoué sur cet appareil. Veuillez réessayer; KeltKey utilisera désormais l’environnement d’exécution sécurisé (TEE) du téléphone.</string>
+    <string name="error_key_invalidated">Cette clé d’accès a été détruite lors de la suppression du verrouillage de l’écran. Supprimez-la dans KeltKey et enregistrez-en une nouvelle.</string>
+    <string name="error_software_key_refused">Ce téléphone n’a pas pu stocker la clé dans du matériel sécurisé; KeltKey a donc refusé de créer la clé d’accès.</string>
+    <string name="error_key_generation_failed">KeltKey n’a pas pu créer de clé dans le matériel sécurisé. Veuillez réessayer.</string>
+    <string name="error_credential_not_found">Cette clé d’accès n’est plus disponible dans KeltKey.</string>
+    <string name="error_welcome_not_accepted">Avant de créer une clé d’accès, ouvrez KeltKey et confirmez que vous pouvez vous connecter même sans ce téléphone.</string>
+    <string name="error_internal">Un problème est survenu dans KeltKey. Veuillez réessayer.</string>
+
+    <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
+    <string name="onboarding_what">KeltKey transforme ce téléphone en clé de sécurité. Chaque clé d’accès est créée dans le matériel sécurisé du téléphone (StrongBox ou TEE) et ne peut jamais être copiée vers l’extérieur – pas même par KeltKey. Comme une clé de sécurité matérielle, elle n’est ni synchronisée ni sauvegardée.</string>
+    <string name="info_title">Renseignements</string>
+    <string name="warning_heading">Avertissement : il n’y a pas de sauvegarde</string>
+    <string name="welcome_lose_access">%1$s se comporte comme une clé de sécurité physique : s’il est réinitialisé ou si le téléphone est perdu, vous perdez l’accès à toutes les clés d’accès qu’il contient.</string>
+    <string name="welcome_reset">Cependant, %1$s se réinitialise plus facilement par accident qu’une clé physique. La désinstallation de %1$s, « Effacer l’espace de stockage », la réinitialisation des paramètres par défaut, une réinitialisation par l’administrateur de votre appareil ou la suppression du verrouillage de l’écran détruisent définitivement toutes les clés d’accès de %1$s.</string>
+    <string name="welcome_no_backup">Il n’y a aucune sauvegarde. Assurez-vous de pouvoir vous connecter à chaque compte que vous utilisez avec %1$s, même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil ou avec des codes de récupération conservés en lieu sûr. %1$s apporte du confort sur ce téléphone, mais ne doit jamais être votre seul moyen de vous connecter.</string>
+    <string name="welcome_sync">Si vous souhaitez que vos clés d’accès soient synchronisées, utilisez plutôt le gestionnaire de mots de passe de votre téléphone. %1$s ne partage délibérément jamais les clés, afin d’offrir le même niveau de sécurité qu’une clé de sécurité physique.</string>
+    <string name="welcome_confirm">Je ne compte pas uniquement sur %1$s : je m’assure de pouvoir me connecter à chaque compte que j’utilise avec %1$s, même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil ou avec des codes de récupération conservés en lieu sûr.</string>
+    <string name="welcome_confirmed_on">confirmé le %1$s</string>
+    <string name="continue_button">Continuer</string>
+    <string name="warning_accepted">Accepté</string>
+    <string name="onboarding_setup_heading">Configuration</string>
+    <string name="onboarding_setup_steps">1. Conservez votre gestionnaire de mots de passe comme « Service préféré ».\n2. Activez %1$s dans « Services supplémentaires ».</string>
+    <string name="open_passkey_settings">Ouvrir les paramètres des clés d’accès</string>
+    <string name="settings_fallback">Ouvrez Paramètres › Mots de passe, clés d’accès et comptes.</string>
+    <string name="status_enabled">%1$s est activé</string>
+    <string name="status_disabled">Pas encore activé</string>
+    <string name="status_unknown">État inconnu</string>
+    <string name="onboarding_service_limit">Android n’autorise qu’un nombre limité de services activés (généralement 5, y compris le service préféré). Si vous ne parvenez pas à activer KeltKey, désactivez un service que vous n’utilisez pas.</string>
+    <string name="onboarding_not_preferred">Ne définissez pas %1$s comme service préféré : il ne permet pas de remplir automatiquement les mots de passe.</string>
+    <string name="onboarding_create_heading">Créer une clé d’accès</string>
+    <string name="onboarding_create">1. Dans votre navigateur, ouvrez un site compatible avec les clés d’accès et connectez-vous à votre compte.\n2. Dans les paramètres de sécurité du compte, choisissez d’ajouter une clé d’accès.\n3. Android propose d’abord votre service préféré. Touchez « Enregistrer autrement » → %1$s.</string>
+    <string name="onboarding_create_try">Pour un premier essai, utilisez le site de démonstration des clés d’accès webauthn.io : entrez un nom d’utilisateur quelconque et touchez « Register ».</string>
+    <string name="info_computer_heading">Créer une clé d’accès depuis un ordinateur</string>
+    <string name="info_computer_summary">Balayer un code QR avec ce téléphone</string>
+    <string name="info_computer_steps">1. Dans le navigateur de l’ordinateur, connectez-vous au site et choisissez d’ajouter une clé d’accès. Lorsque le navigateur propose d’utiliser un téléphone ou un autre appareil, sélectionnez cette option; un code QR s’affiche.\n2. Balayez le code QR avec l’appareil photo de ce téléphone. Le Bluetooth doit être activé sur les deux appareils.\n3. Sur le téléphone, choisissez %1$s (s’il ne figure pas dans la liste, touchez d’abord « Enregistrer autrement »), puis confirmez avec votre empreinte digitale, votre visage ou le verrouillage de l’écran.</string>
+    <string name="attestation_heading">Attestation</string>
+    <string name="attestation_on">Activée</string>
+    <string name="attestation_off">Désactivée</string>
+    <string name="attestation_toggle">Envoyer l’attestation quand un site la demande</string>
+    <string name="attestation_explanation">Lorsque cette option est activée, %1$s prouve à un site que votre clé d’accès est stockée dans le matériel sécurisé de votre téléphone et ne peut pas être copiée vers l’extérieur, exactement comme le fait une clé de sécurité physique. Pour cela, votre téléphone signe l’enregistrement avec son propre certificat, comme le fait toute puce de sécurité. Les sites qui reçoivent cette attestation peuvent parfois déterminer que plusieurs clés d’accès ont été enregistrées sur le même téléphone.</string>
+    <string name="attestation_explanation_turn_off">Si vous ne le souhaitez pas, désactivez l’attestation avant de vous inscrire sur un site. %1$s ne se comporte alors plus exactement comme une clé de sécurité physique, car il ne propose plus d’attestation. Si un site refuse l’enregistrement pour cette raison, activez l’attestation et réessayez.</string>
+    <string name="show_passkeys">Afficher les clés d’accès</string>
+    <string name="no_credential_manager_heading">Credential Manager non disponible</string>
+    <string name="no_credential_manager">Ce téléphone ne fournit pas le Credential Manager d’Android, dont %1$s a besoin pour fonctionner comme fournisseur de clés d’accès; %1$s ne peut donc pas être utilisé pour le moment.</string>
+    <string name="no_credential_manager_hint">Vous pouvez essayer de redémarrer le téléphone. Si cela ne résout pas le problème, recherchez une mise à jour d’Android ou demandez au fabricant du téléphone si celui-ci est compatible avec le Credential Manager.</string>
+
+    <!-- Credential list -->
+    <string name="list_empty">Aucune clé d’accès pour l’instant. Pour en créer une, ouvrez un site Web ou une application compatible avec les clés d’accès (par exemple https://webauthn.io), inscrivez-vous et choisissez « Enregistrer autrement » → %1$s.</string>
+    <string name="search_hint">Filtrer les clés d’accès</string>
+    <string name="search_clear">Effacer le filtre</string>
+    <string name="search_no_match">Aucune clé d’accès ne correspond à « %1$s »</string>
+    <string name="name_marker_a11y">%1$s, attestée</string>
+    <string name="name_broken_a11y">%1$s, défectueuse</string>
+    <string name="name_broken_attested_a11y">%1$s, attestée, défectueuse</string>
+    <string name="back">Précédent</string>
+    <string name="label_created">Créée :</string>
+    <string name="label_last_used">Dernière utilisation :</string>
+    <string name="label_sign_counter">Compteur de signatures :</string>
+    <string name="label_attestation_tag">Type d’attestation :</string>
+    <string name="label_url">URL :</string>
+    <string name="attestation_pill">Attestée</string>
+    <string name="broken_pill">Défectueuse</string>
+    <string name="pill_a11y">%1$s. Touchez pour savoir ce que cela signifie.</string>
+    <string name="explain_dismiss">Fermer l’explication</string>
+    <string name="explain_a11y">%1$s. %2$s</string>
+    <string name="explain_strongbox">La clé cryptographique de cette clé d’accès est conservée dans la puce de sécurité distincte (StrongBox) de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey.</string>
+    <string name="explain_tee">La clé cryptographique de cette clé d’accès est conservée dans l’environnement d’exécution sécurisé (TEE) de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey.</string>
+    <string name="explain_unknown_secure">La clé cryptographique de cette clé d’accès est conservée dans le matériel sécurisé de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey. KeltKey n’a pas pu déterminer de quel type de matériel sécurisé il s’agit.</string>
+    <string name="explain_attested">Lors de l’enregistrement de cette clé d’accès, %1$s a attesté auprès du site que sa clé cryptographique est stockée dans le matériel sécurisé de ce téléphone et ne peut pas être copiée vers l’extérieur.</string>
+    <string name="explain_attested_via_client">Lors de l’enregistrement de cette clé d’accès, %1$s a attesté auprès du navigateur que sa clé cryptographique est stockée dans le matériel sécurisé de ce téléphone et ne peut pas être copiée vers l’extérieur. Le navigateur peut avoir transmis ou non cette information au site.</string>
+    <string name="explain_broken">Cette clé d’accès figure toujours dans KeltKey, mais sa clé cryptographique dans le matériel sécurisé du téléphone a disparu; elle ne permet donc plus de se connecter.</string>
+    <!-- Passkey trash (passkey-trash §8.3) -->
+    <string name="restore">Restaurer</string>
+    <string name="delete_now">Supprimer maintenant</string>
+    <string name="prompt_delete_title">Supprimer définitivement la clé d’accès pour %1$s</string>
+    <string name="deleted_pill">Supprimée</string>
+    <string name="explain_deleted">Cette clé d’accès sera supprimée définitivement %1$s. Restaurez-la pour la conserver.</string>
+    <string name="explain_deleted_broken">Cette clé d’accès sera retirée %1$s.</string>
+    <string name="label_scheduled_deletion">Suppression prévue :</string>
+    <string name="scheduled_deletion_none">aucune</string>
+    <string name="ghost_row_a11y">supprimée, sera retirée %1$s</string>
+    <string name="countdown_under_an_hour">dans moins d’une heure</string>
+    <plurals name="countdown_days">
+        <item quantity="one">dans %d jour</item>
+        <item quantity="many">dans %d de jours</item>
+        <item quantity="other">dans %d jours</item>
+    </plurals>
+    <plurals name="countdown_hours">
+        <item quantity="one">dans %d heure</item>
+        <item quantity="many">dans %d d’heures</item>
+        <item quantity="other">dans %d heures</item>
+    </plurals>
+    <string name="recently_deleted_header">Supprimées récemment (%1$d)</string>
+    <string name="section_collapsed">réduit</string>
+    <string name="section_expanded">développé</string>
+    <string name="section_show">développer</string>
+    <string name="section_hide">réduire</string>
+    <string name="attestation_tag_none">aucun</string>
+    <string name="attestation_tag_android_key_via_client">android-key (transmise au navigateur)</string>
+    <string name="never">jamais</string>
+    <string name="delete">Supprimer</string>
+    <string name="cancel">Annuler</string>
+    <string name="edit_name">Modifier le nom</string>
+    <string name="edit_name_title">Modifier le nom</string>
+    <string name="edit_name_label">Nom</string>
+    <string name="save">Enregistrer</string>
+    <string name="name_default">Rétablir</string>
+    <plurals name="name_error_too_long">
+        <item quantity="one">Trop long : %1$d caractère, %2$d au maximum.</item>
+        <item quantity="many">Trop long : %1$d de caractères, %2$d au maximum.</item>
+        <item quantity="other">Trop long : %1$d caractères, %2$d au maximum.</item>
+    </plurals>
+    <string name="name_error_forbidden">Contient un caractère de contrôle ou de mise en forme invisible.</string>
+    <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
+    <string name="refresh_icon">Actualiser l’icône du site</string>
+    <string name="refresh_icon_busy">Actualisation de l’icône du site en cours</string>
+</resources>
