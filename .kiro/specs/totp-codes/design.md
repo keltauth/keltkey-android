@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) · [spec conventions](../../steering/keltkey-specs.md) · [passkey trash design](../passkey-trash/design.md) ("G1f-M*n*"/"G1f-T*n*") · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g-M*n*")
 
-**Citation style.** This spec's maintainer decisions are **M1–M33**, its technical decisions **T1**. Decisions of earlier specs are always qualified (`G1f-M21`).
+**Citation style.** This spec's maintainer decisions are **M1–M36**, its technical decisions **T1**. Decisions of earlier specs are always qualified (`G1f-M21`).
 
 ## 0. Decision log (authority)
 
@@ -11,7 +11,7 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | # | Decision | Overrules |
 |---|---|---|
 | M1 | **TOTP only** (RFC 6238), SHA-1, SHA-256 and SHA-512, digits and period from the source, RFC defaults otherwise. **No HOTP**: HOTP URIs and HOTP entries of an import are rejected with a message; the rest of an import still goes in. | — |
-| M2 | **Three ways to add:** scan an `otpauth://totp/…` QR code, type a Base32 secret (with issuer, account, algorithm, digits, period), import a Google Authenticator export (`otpauth-migration://`, including batches over several QR codes). | — |
+| M2 | **Three ways to add:** scan an `otpauth://totp/…` QR code, type a Base32 secret (with issuer, username, algorithm, digits, period), import a Google Authenticator export (`otpauth-migration://`, including batches over several QR codes). | — |
 | M3 | **Origin is recorded and always tagged:** QR, typed or imported. | — |
 | M4 | **The secret lives only as bytes in memory** from decoding until the hardware import(s), then is zeroed. Never stored, logged or put on the clipboard. | — |
 | M5 | **Scanned or typed: import into StrongBox and the TEE at once**, under temporary aliases, then zero the secret before the check screen. StrongBox is tried for every algorithm unless stopped for it (M9). | — |
@@ -21,7 +21,7 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | M9 | **StrongBox failure counter per hash algorithm**, persisted: up on every *Code rejected, retry*, reset only by *Code accepted* on a StrongBox key of that algorithm. At three, offer **Stop using StrongBox for ‹algorithm›** / **Keep trying**. The stop is undone per algorithm (M27). | — |
 | M10 | **Key authentication identical to passkeys:** per use (timeout 0), `AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL`, `setInvalidatedByBiometricEnrollment(false)`. Neither passkeys nor TOTP keys may be invalidated by enrolling a biometric or changing the PIN, pattern or password. (Removing the screen lock entirely still deletes every key; Android does that.) | — |
 | M11 | **Startup cleanup:** temporary aliases without a database row are deleted at app start. | — |
-| M12 | **Bottom navigation bar** with **TOTP** and **Passkeys**; the app opens on TOTP; no swiping between views; (i) stays Info and holds the *Try StrongBox again* entries (M27). | — |
+| M12 | **Bottom navigation bar** with **TOTP** and **Passkeys**; the app opens on TOTP; no swiping between views; (i) stays Info and holds the *Try StrongBox again* entries (M27). | **G1g M16** (an accepted, turned-on or unknown-status fresh start opens the passkey list) |
 | M13 | **One search field per view**, each with its own placeholder ("Search codes", "Search passkeys") and its own text, kept while the app runs (configuration changes and view switches included), empty after a fresh start. | — |
 | M14 | **Tap a row → biometric prompt → the row opens:** it keeps its icon, shows the code in large type and the name in small type at the row's top-start edge. At most one open row. Another row: closes the current, opens the other. The copy control: copies, row stays open. Anywhere else, the open row itself included: closes it. | — |
 | M15 | **An open row closes when its code expires**, and every open row closes when the app goes to the background. | — |
@@ -38,11 +38,14 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | M26 | **The Welcome gate applies to TOTP:** no TOTP entry is added before the Welcome page is accepted, and the confirmed statement (`welcome_confirm`) names TOTP codes as well as passkeys. | — |
 | M27 | **No control may destroy keys in bulk.** The app offers no control that deletes several keys at once or resets StrongBox or the TEE. A stopped algorithm (M9) is undone by **Try StrongBox again for ‹algorithm›** in the Info menu, shown only for stopped algorithms; it only makes new entries try StrongBox again and resets the counter, and touches no key. | — |
 | M28 | **Each view has its own Recently deleted section.** | — |
-| M29 | **Management screen:** the icon with the manual refresh, the editable name (same rename rules as passkeys), the origin, the creation date, the last use (the last time a code was shown), the optional domain and the time to deletion. Same-named entries show their name followed by the creation date in italics. | — |
+| M29 | **Management screen:** the icon with the manual refresh, the editable name (same rename rules as passkeys), the username, the origin, the security level (StrongBox or TEE) as a pill, the algorithm with digits and period, the creation date, the last use (the last time a code was shown), the optional domain and the time to deletion. **Same name:** of entries with the same name, every one except the oldest shows its name followed by its creation date in italics. | — |
 | M30 | **Optional domain per entry; icons exactly as for passkeys.** With a domain, the favicon fetch and the manual refresh work as for passkeys; without a domain or icon, the KeltKey icon is shown. | — |
-| M31 | **Imports take every account** of the export; the user deletes unwanted ones afterwards. **Duplicates are added anyway** (same issuer and account). | — |
+| M31 | **Imports take every account** of the export; the user deletes unwanted ones afterwards. **Duplicates are added anyway** (same issuer and username). | — |
 | M32 | **The camera permission is asked only when scanning** (QR or import), never for passkeys. If refused, typing a secret still works. | — |
 | M33 | **The TOTP list is sorted alphabetically by name.** | — |
+| M34 | **TOTP list rows have the passkey row format:** two lines, the site name on the first and the username below it. | — |
+| M35 | **The add control is a floating "+" button** at the bottom end, above the navigation bar, in the TOTP view only. It opens the scan screen directly: camera preview, a text field to type a secret, an **Import** button, and the message of M25. The camera permission is asked when this screen opens; if refused, the screen offers typing only, with a hint to the app's settings. | — |
+| M36 | **The Welcome acceptance has a version.** The app carries the current acceptance version; whenever it is increased, the user must accept again, and the new text, the acceptance date and the version are stored. This spec increases it, because the confirmed statement now names TOTP codes (M26). | **G1h M1** (the stored record without a version) |
 
 ### 0.2 Consequences recorded explicitly
 
