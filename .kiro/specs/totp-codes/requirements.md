@@ -59,7 +59,9 @@ The maintainer's decisions **M1–M37** are recorded in the [design's decision l
    |---|---|---|---|
    | not granted | the camera screen | the camera screen | requests the permission |
    | granted | the camera screen | the camera screen | shows the preview |
-   | permanently denied | the text screen | the camera screen | shows a button that opens KeltKey's app settings |
+   | permanently denied | the text screen | the camera screen | shows an **Open camera settings** button |
+
+   THE **Open camera settings** button SHALL have the same style as the Info page's *Open passkey settings* button and SHALL open Android's App info screen for KeltKey (`ACTION_APPLICATION_DETAILS_SETTINGS`). THE Info page SHALL NOT get a camera button.
 
    *[design]* Android does not report "never asked" apart from "permanently denied", so the app has to track whether it has asked. When the user returns from the settings with the permission granted, the camera screen shows the preview.
 9. *[design]* The default name of a new entry is derived from the issuer, falling back to the username.
