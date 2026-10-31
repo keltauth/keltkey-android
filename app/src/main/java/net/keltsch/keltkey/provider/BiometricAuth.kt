@@ -9,6 +9,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import net.keltsch.keltkey.authenticator.AuthenticatorException
 import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
 import java.security.Signature
+import javax.crypto.Mac
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -16,8 +17,9 @@ import kotlin.coroutines.resumeWithException
 class UserConfirmed internal constructor(val credentialId: String)
 
 /**
- * BiometricPrompt, either bound to a key operation through a CryptoObject (design §4, [authenticate])
- * or as an auth-only confirmation ([confirm], passkey-trash M5). Call on the main thread.
+ * BiometricPrompt, either bound to a key operation through a CryptoObject (design §4: [authenticate]
+ * for a passkey's Signature, [authenticateMac] for a TOTP code's Mac, totp-codes T7, T27) or as an
+ * auth-only confirmation ([confirm], passkey-trash M5). All share one prompt. Call on the main thread.
  */
 object BiometricAuth {
     suspend fun authenticate(
@@ -27,6 +29,16 @@ object BiometricAuth {
         subtitle: String,
     ): Signature = prompt(activity, title, subtitle, crypto) { result ->
         result.cryptoObject?.signature ?: throw AuthenticatorException(Reason.Internal, "prompt returned no CryptoObject")
+    }
+
+    /** A TOTP code's prompt: [crypto] wraps a `Mac` initialised with the entry's key (totp-codes T7). */
+    suspend fun authenticateMac(
+        activity: FragmentActivity,
+        crypto: BiometricPrompt.CryptoObject,
+        title: String,
+        subtitle: String,
+    ): Mac = prompt(activity, title, subtitle, crypto) { result ->
+        result.cryptoObject?.mac ?: throw AuthenticatorException(Reason.Internal, "prompt returned no CryptoObject")
     }
 
     /** Auth-only prompt (no CryptoObject: the key to be deleted cannot be bound). Same authenticators as [authenticate]. */

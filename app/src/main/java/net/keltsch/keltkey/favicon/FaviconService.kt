@@ -10,8 +10,10 @@ import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.data.CredentialRepository
 
 /**
- * The one background favicon attempt after a registration (favicon-display-name D9, T3, design §6.8).
- * Never throws into the caller; logs hosts only, never paths or queries.
+ * The background favicon attempts after a registration or a code's domain change, and the manual
+ * refreshes (favicon-display-name D9, T3, design §6.8; totp-codes T20). The write is a parameter,
+ * so passkeys and TOTP codes share one attempt. Never throws into the caller; logs hosts only,
+ * never paths or queries.
  */
 class FaviconService(
     private val fetcher: FaviconFetcher,
@@ -20,41 +22,56 @@ class FaviconService(
 ) {
     /** Returns at once; the fetch runs on [scope]. */
     fun fetchAfterRegistration(credentialId: String, rpId: String) {
-        scope.launch { attempt(credentialId, rpId, REGISTRATION) }
+        fetchOnce(rpId, REGISTRATION) { repository.setIcon(credentialId, it) }
     }
 
     /**
      * One manual refresh of a passkey's icon (favicon-manual-refresh M1, T3). Suspends until the
      * attempt is over, so the caller can show a spinner for exactly that long; never throws into the
      * caller; reports the outcome only to logcat, like the registration path (M5).
+     */
+    suspend fun refresh(credentialId: String, rpId: String) {
+        refresh(rpId, REFRESH) { repository.setIcon(credentialId, it) }
+    }
+
+    /**
+     * One background attempt for [host]; [store] writes a found icon and returns the updated row
+     * count (0 = the entry is gone). Returns at once; the fetch runs on [scope].
+     */
+    fun fetchOnce(host: String, label: String, store: suspend (ByteArray) -> Int) {
+        scope.launch { attempt(host, label, store) }
+    }
+
+    /**
+     * One manual refresh for [host], written by [store]. Suspends until the attempt is over.
      *
      * NonCancellable: [FaviconFetcher.fetch] is blocking and not cooperatively cancellable, so
      * cancelling the caller would not stop the network work — it would only throw away an icon that
      * may already be decoded. The write therefore always happens, and the icon shows up the next time
-     * the passkey is displayed (T3).
+     * the entry is displayed (T3).
      */
-    suspend fun refresh(credentialId: String, rpId: String) {
-        withContext(Dispatchers.IO + NonCancellable) { attempt(credentialId, rpId, REFRESH) }
+    suspend fun refresh(host: String, label: String, store: suspend (ByteArray) -> Int) {
+        withContext(Dispatchers.IO + NonCancellable) { attempt(host, label, store) }
     }
 
     /** Fetch, store a Found, log the outcome. [label] names the path in logcat (T4). */
-    private suspend fun attempt(credentialId: String, rpId: String, label: String) {
+    private suspend fun attempt(host: String, label: String, store: suspend (ByteArray) -> Int) {
         try {
-            when (val o = fetcher.fetch(rpId)) {
+            when (val o = fetcher.fetch(host)) {
                 is FaviconOutcome.Found ->
-                    if (repository.setIcon(credentialId, o.icon.png) == 0) {
-                        Log.i(TAG, "$label: ${credentialId.take(8)} gone; icon for $rpId discarded")
+                    if (store(o.icon.png) == 0) {
+                        Log.i(TAG, "$label: entry gone; icon for $host discarded")
                     } else {
-                        Log.i(TAG, "$label: $rpId from ${o.source}, ${o.icon.width}x${o.icon.height}, ${o.icon.png.size} B")
+                        Log.i(TAG, "$label: $host from ${o.source}, ${o.icon.width}x${o.icon.height}, ${o.icon.png.size} B")
                     }
                 // No write, ever: a failed attempt leaves the stored icon untouched (M7, T11).
                 is FaviconOutcome.NotFound ->
-                    Log.i(TAG, "$label: none for $rpId: " + o.attempts.joinToString { "${it.source}@${it.host}: ${it.reason}" })
+                    Log.i(TAG, "$label: none for $host: " + o.attempts.joinToString { "${it.source}@${it.host}: ${it.reason}" })
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "$label: fetch for $rpId failed", e)
+            Log.w(TAG, "$label: fetch for $host failed", e)
         }
     }
 

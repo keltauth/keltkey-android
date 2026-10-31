@@ -1,6 +1,7 @@
 package net.keltsch.keltkey
 
 import android.content.Context
+import android.content.pm.PackageManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,7 +16,11 @@ import net.keltsch.keltkey.favicon.FaviconFetcher
 import net.keltsch.keltkey.favicon.FaviconService
 import net.keltsch.keltkey.favicon.UrlConnectionHttpsGetter
 import net.keltsch.keltkey.keystore.HardwareKeyStore
+import net.keltsch.keltkey.totp.CodeClipboard
+import net.keltsch.keltkey.totp.TotpImporter
+import net.keltsch.keltkey.totp.TotpKeyCleanup
 import net.keltsch.keltkey.totp.TotpKeyStore
+import net.keltsch.keltkey.totp.TotpSettings
 import net.keltsch.keltkey.verification.CallerVerifier
 import net.keltsch.keltkey.verification.DigitalAssetLinks
 import net.keltsch.keltkey.verification.PrivilegedAllowlist
@@ -34,11 +39,26 @@ class AppContainer(context: Context) {
     val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks() }
     val callerVerifier: CallerVerifier by lazy { CallerVerifier(allowlist, assetLinks) }
 
-    /** App-lifetime background work (favicon fetch, trash purge). Never cancelled; dies with the process. */
+    /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup). Never cancelled; dies with the process. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val faviconService: FaviconService by lazy {
         FaviconService(FaviconFetcher(UrlConnectionHttpsGetter(), BitmapIconDecoder()), repository, appScope)
     }
     val trashPurge: TrashPurge by lazy { TrashPurge(repository, totpRepository, appScope) }
+    val totpSettings: TotpSettings by lazy { TotpSettings(appContext) }
+    val totpKeyCleanup: TotpKeyCleanup by lazy { TotpKeyCleanup(totpKeyStore, totpRepository, appScope) }
+    val totpImporter: TotpImporter by lazy {
+        TotpImporter(
+            totpKeyStore,
+            totpRepository,
+            settings,
+            totpSettings,
+            totpKeyCleanup,
+            hasStrongBox = appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE),
+        )
+    }
+    val codeClipboard: CodeClipboard by lazy {
+        CodeClipboard(appContext, appContext.getSharedPreferences("clipboard", Context.MODE_PRIVATE))
+    }
     val authenticator: Authenticator by lazy { Authenticator(appContext, keyStore, repository, settings, faviconService) }
 }
