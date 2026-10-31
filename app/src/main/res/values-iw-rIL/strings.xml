@@ -221,4 +221,9 @@
         <item quantity="other">%d ספרות</item>
     </plurals>
     <string name="code_period">%1$d שנ׳</string>
+    <string name="code_prompt_title">הצגת הקוד עבור ⁨%1$s⁩</string>
+    <string name="code_ghost_warning">נמחק. יש להשבית עכשיו את האימות הדו-שלבי (2FA) ב-⁨%1$s⁩, אחרת הגישה עלולה להיחסם.</string>
+    <string name="code_key_destroyed">המפתח הושמד</string>
+    <string name="code_a11y">קוד %1$s</string>
+    <string name="code_show_a11y">להציג את הקוד</string>
 </resources>

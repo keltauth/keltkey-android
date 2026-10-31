@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.biometric.BiometricPrompt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -34,9 +35,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.appContainer
 import net.keltsch.keltkey.authenticator.AuthenticatorException
@@ -49,9 +52,11 @@ import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.provider.BiometricAuth
 import net.keltsch.keltkey.provider.KeltKeyCredentialProviderService
 import net.keltsch.keltkey.provider.ProviderErrors
+import net.keltsch.keltkey.totp.TotpKeyException
 import net.keltsch.keltkey.ui.codes.CodeItem
 import net.keltsch.keltkey.ui.codes.CodesRoute
 import net.keltsch.keltkey.ui.codes.CodesViewModel
+import net.keltsch.keltkey.ui.codes.TapResult
 import net.keltsch.keltkey.ui.credentials.CredentialItem
 import net.keltsch.keltkey.ui.credentials.CredentialListViewModel
 import net.keltsch.keltkey.ui.credentials.CredentialsRoute
@@ -158,10 +163,13 @@ class MainActivity : FragmentActivity() {
                     AppScreen.MAIN -> if (view == MainView.CODES) {
                         val codeItems by codesVm.items.collectAsStateWithLifecycle()
                         val codesRefreshing by codesVm.refreshing.collectAsStateWithLifecycle()
+                        val open by codesVm.open.collectAsStateWithLifecycle()
                         // As for passkeys below: re-read on every list emission, never older than a deleted_at.
                         val shownNow = remember(codeItems, now) { System.currentTimeMillis() }
                         // After the list is shown, so a confirmed row is gone before its mark is (T23).
                         LaunchedEffect(codeItems) { codeItems?.let(codesVm::forgetGoneDeleteNows) }
+                        // The open entry trashed, restored, broken or gone closes its row (§8.2).
+                        LaunchedEffect(codeItems) { codeItems?.let(codesVm::closeOnChange) }
                         CodesRoute(
                             codeItems,
                             now = shownNow,
@@ -170,6 +178,15 @@ class MainActivity : FragmentActivity() {
                             trashExpanded = codesTrashExpanded,
                             onToggleTrash = { codesTrashExpanded = !codesTrashExpanded },
                             onAction = { item, action -> performCode(codesVm, item, action) },
+                            open = open,
+                            onTap = ::tapCode,
+                            onClaimTap = { codesVm.tapClaimed = true },
+                            onGestureEnded = codesVm::gestureEnded,
+                            onExpired = codesVm::closeExpired,
+                            onCloseOpen = codesVm::closeOpen,
+                            // Every close rule that reacts to the activity ignores a configuration change, so
+                            // a rotation keeps the open row and its countdown (T15, §8.2).
+                            onLeave = { if (!isChangingConfigurations) codesVm.closeOpen() },
                             awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
                             onRename = codesVm::setDisplayName,
                             onSetDomain = codesVm::setDomain,
@@ -312,6 +329,59 @@ class MainActivity : FragmentActivity() {
             vm.deleteNowEnded(id, PromptOutcome.SUCCEEDED)
             vm.deleteForGood(entity, confirmed)
         }
+    }
+
+    /**
+     * A tap on a code row (§8.2): [CodesViewModel.onRowTap] closes the tapped open row or opens a broken
+     * one; otherwise the code's prompt follows.
+     */
+    private fun tapCode(item: CodeItem) {
+        if (codesVm.onRowTap(item) is TapResult.Prompt) promptCode(item)
+    }
+
+    /**
+     * Shows [item]'s code behind its biometric prompt (M14, T7), under the same single [confirming] guard
+     * as the *Delete now* prompts (T27). The open row closes first; the `Mac` is initialised on IO and
+     * bound to the prompt; the code is computed only after the prompt succeeded. A missing key makes the
+     * entry broken at once and opens its row as destroyed (T26). Cancel or failure leave the row closed.
+     */
+    private fun promptCode(item: CodeItem) {
+        if (confirming?.isActive == true) return                        // one prompt at a time
+        val entity = item.entity
+        codesVm.closeOpen()
+        confirming = lifecycleScope.launch {
+            val mac = try {
+                withContext(Dispatchers.IO) { appContainer.totpKeyStore.initMac(entity.keystoreAlias) }
+            } catch (e: TotpKeyException) {
+                // TotpKeyStore logged it (WARN for a missing key, ERROR otherwise).
+                if (e.reason == TotpKeyException.Reason.KEY_MISSING) codesVm.keyMissing(entity.id)
+                return@launch
+            }
+            val name = entity.displayName.ifBlank { getString(R.string.code_unnamed) }
+            val authorized = try {
+                BiometricAuth.authenticateMac(
+                    this@MainActivity,
+                    BiometricPrompt.CryptoObject(mac),
+                    title = getString(R.string.code_prompt_title, name),
+                    subtitle = entity.userName.ifBlank { getString(R.string.code_unnamed_account) },
+                )
+            } catch (e: AuthenticatorException) {
+                ProviderErrors.log("MainActivity", e)                    // cancel → DEBUG; the row stays closed
+                return@launch
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "code prompt failed", e))
+                return@launch
+            }
+            codesVm.codeShown(item, authorized)
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The background closes every open row (M15); a rotation does not (§8.2).
+        if (!isChangingConfigurations) codesVm.closeOpen()
     }
 
     override fun onResume() {

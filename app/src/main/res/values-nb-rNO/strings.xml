@@ -208,4 +208,9 @@
         <item quantity="other">%d sifre</item>
     </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Vis kode for %1$s</string>
+    <string name="code_ghost_warning">Slettet. Slå av 2FA hos %1$s nå, ellers kan du miste tilgangen.</string>
+    <string name="code_key_destroyed">Nøkkel ødelagt</string>
+    <string name="code_a11y">Kode %1$s</string>
+    <string name="code_show_a11y">vise koden</string>
 </resources>

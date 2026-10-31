@@ -209,4 +209,9 @@
         <item quantity="other">%d cijfers</item>
     </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Code voor %1$s tonen</string>
+    <string name="code_ghost_warning">Verwijderd. Schakel nu 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>
+    <string name="code_key_destroyed">Sleutel vernietigd</string>
+    <string name="code_a11y">Code %1$s</string>
+    <string name="code_show_a11y">tonen</string>
 </resources>

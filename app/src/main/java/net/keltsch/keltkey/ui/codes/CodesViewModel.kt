@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.data.DisplayNameCheck
 import net.keltsch.keltkey.data.DisplayNameRules
 import net.keltsch.keltkey.data.TotpEntity
@@ -30,9 +32,14 @@ import net.keltsch.keltkey.provider.UserConfirmed
 import net.keltsch.keltkey.totp.DomainCheck
 import net.keltsch.keltkey.totp.EntryText
 import net.keltsch.keltkey.totp.TotpKeyStore
+import net.keltsch.keltkey.totp.counterBytes
+import net.keltsch.keltkey.totp.expiresAt
+import net.keltsch.keltkey.totp.timeStep
+import net.keltsch.keltkey.totp.truncate
 import net.keltsch.keltkey.ui.credentials.PromptOutcome
 import net.keltsch.keltkey.ui.credentials.deleteNowMarksAfter
 import net.keltsch.keltkey.ui.credentials.deleteNowMarksListed
+import javax.crypto.Mac
 
 /**
  * The Codes view's state (totp-codes §8, §10), activity-scoped: `MainActivity` creates it with
@@ -77,6 +84,114 @@ class CodesViewModel(
             rows.map { CodeItem(it.entity, hasKey = it.hasKey && it.entity.id !in lost, icon = it.icon) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _open = MutableStateFlow<OpenRow?>(null)
+
+    /**
+     * The one open row (M14, T15), or null. Kept across a configuration change, because this view model
+     * is activity-scoped (§8.2); never saved state, so a process death closes it.
+     */
+    val open: StateFlow<OpenRow?> = _open.asStateFlow()
+
+    /**
+     * Set by a row's click and long click and by the copy and "…" controls (T15); read and reset by
+     * [gestureEnded] at the end of every gesture on the Codes list. Main thread only.
+     */
+    var tapClaimed: Boolean = false
+
+    /**
+     * A tap on [item]'s row (§8.2): closes the open row when it is the tapped one, opens a broken row
+     * at once as *Key destroyed* (no prompt, no last use, no clipboard change, R14.5), and otherwise
+     * returns [TapResult.Prompt] for `MainActivity` to show the prompt.
+     */
+    fun onRowTap(item: CodeItem): TapResult {
+        val result = onRowTap(_open.value, item)
+        when (result) {
+            TapResult.Close -> closeOpen()
+            is TapResult.OpenDestroyed -> openDestroyed(result.id)
+            is TapResult.Prompt -> Unit
+        }
+        return result
+    }
+
+    /**
+     * The prompt for [item] succeeded with [mac] (T7): reads the wall clock now, after the prompt, computes
+     * the code of the current time step, zeroes the HMAC output, opens the row and stores the last use
+     * (R7.6). Returns false, with the row closed, when no code could be computed or the entry vanished
+     * during the prompt. Main thread.
+     */
+    suspend fun codeShown(item: CodeItem, mac: Mac): Boolean {
+        val id = item.entity.id
+        val current = items.value?.firstOrNull { it.entity.id == id } ?: item
+        val entity = current.entity
+        val now = wallClock()
+        val step = timeStep(now, entity.periodSeconds)
+        val code = try {
+            withContext(Dispatchers.IO) {
+                val hmac = mac.doFinal(counterBytes(step))
+                try {
+                    truncate(hmac, entity.digits)
+                } finally {
+                    hmac.fill(0)
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "TOTP: code computation for ${id.take(8)} failed (${e.javaClass.simpleName})")
+            return false
+        }
+        _open.value = OpenRow.Code(
+            id,
+            code,
+            expiresAt = expiresAt(step, entity.periodSeconds),
+            periodMillis = entity.periodSeconds * 1000L,
+            ghost = current.state.isGhost,
+        )
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.touch(id, now)
+            } catch (e: Exception) {
+                Log.w(TAG, "TOTP: last use of ${id.take(8)} not stored", e)     // the code still shows
+            }
+        }
+        return true
+    }
+
+    /** Opens [id]'s row as *Key destroyed* (M37): nothing is computed, touched or cleared. */
+    fun openDestroyed(id: String) {
+        _open.value = OpenRow.Destroyed(id)
+    }
+
+    /** `initMac` found no key for [id] (T26): broken at once, and its row opens as destroyed. */
+    fun keyMissing(id: String) {
+        lostKeys.update { it + id }
+        openDestroyed(id)
+    }
+
+    /** Closes the open row, if any. */
+    fun closeOpen() {
+        _open.value = null
+    }
+
+    /** The expiry of [expired] (M15): closes it unless another row has opened since. */
+    fun closeExpired(expired: OpenRow) {
+        if (_open.value === expired) closeOpen()
+    }
+
+    /**
+     * The end of a gesture on the Codes list (T15): a [tap] (within touch slop) that no control claimed
+     * closes the open row. The claim is always reset.
+     */
+    fun gestureEnded(tap: Boolean) {
+        if (tap && !tapClaimed) closeOpen()
+        tapClaimed = false
+    }
+
+    /** Closes the open row when its entry changed its state or vanished; called with every list emission. */
+    fun closeOnChange(items: List<CodeItem>) {
+        if (closesOnChange(_open.value, items)) closeOpen()
+    }
 
     /** Makes the code a ghost (M20); its key stays. A ghost keeps its first clock. */
     fun moveToTrash(entity: TotpEntity) {

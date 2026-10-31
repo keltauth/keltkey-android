@@ -203,4 +203,9 @@
         <item quantity="other">%d 位數</item>
     </plurals>
     <string name="code_period">%1$d 秒</string>
+    <string name="code_prompt_title">顯示 %1$s 的驗證碼</string>
+    <string name="code_ghost_warning">已刪除。請立即在 %1$s 關閉 2FA，否則你可能會無法存取帳戶。</string>
+    <string name="code_key_destroyed">金鑰已銷毀</string>
+    <string name="code_a11y">驗證碼 %1$s</string>
+    <string name="code_show_a11y">顯示驗證碼</string>
 </resources>

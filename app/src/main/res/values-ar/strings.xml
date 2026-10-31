@@ -241,4 +241,9 @@
         <item quantity="other">%d رقم</item>
     </plurals>
     <string name="code_period">%1$d ث</string>
+    <string name="code_prompt_title">عرض رمز ⁨%1$s⁩</string>
+    <string name="code_ghost_warning">محذوف. أوقف المصادقة الثنائية (2FA) في ⁨%1$s⁩ الآن، وإلا فقد تفقد إمكانية الوصول.</string>
+    <string name="code_key_destroyed">تم إتلاف المفتاح</string>
+    <string name="code_a11y">الرمز %1$s</string>
+    <string name="code_show_a11y">عرض الرمز</string>
 </resources>

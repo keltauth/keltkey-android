@@ -203,4 +203,9 @@
         <item quantity="other">%d chữ số</item>
     </plurals>
     <string name="code_period">%1$d giây</string>
+    <string name="code_prompt_title">Hiện mã cho %1$s</string>
+    <string name="code_ghost_warning">Đã xoá. Hãy tắt 2FA tại %1$s ngay, nếu không bạn có thể mất quyền truy cập.</string>
+    <string name="code_key_destroyed">Khoá đã bị huỷ</string>
+    <string name="code_a11y">Mã %1$s</string>
+    <string name="code_show_a11y">hiện mã</string>
 </resources>

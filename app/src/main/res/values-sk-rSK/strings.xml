@@ -223,4 +223,9 @@
         <item quantity="other">%d číslic</item>
     </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Zobraziť kód pre %1$s</string>
+    <string name="code_ghost_warning">Odstránený. Vypnite teraz 2FA na %1$s, inak môžete prísť o prístup.</string>
+    <string name="code_key_destroyed">Kľúč zničený</string>
+    <string name="code_a11y">Kód %1$s</string>
+    <string name="code_show_a11y">zobraziť kód</string>
 </resources>

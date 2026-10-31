@@ -25,7 +25,8 @@ import net.keltsch.keltkey.ui.credentials.trashSectionExpanded
  * The Codes area (totp-codes §7.1, §8, §10.3): the Codes list and the management screen of the
  * selected code. No navigation library, as `CredentialsRoute`: the state-driven composition shows one
  * [CodesScreen] at a time ([CodesScreen.LIST], [CodesScreen.DETAIL]); the selected id is kept here
- * (G1). The search text and the trash expansion come from `MainActivity` (M13, T13).
+ * (G1). The search text and the trash expansion come from `MainActivity` (M13, T13), the open row from
+ * `CodesViewModel` (§8.2).
  */
 @Composable
 fun CodesRoute(
@@ -36,6 +37,17 @@ fun CodesRoute(
     trashExpanded: Boolean,
     onToggleTrash: () -> Unit,
     onAction: (CodeItem, PasskeyAction) -> Unit,
+    /** The one open row of the Codes list (M14), or null. */
+    open: OpenRow?,
+    /** A tap on a row (§8.2); the row has claimed the tap already. */
+    onTap: (CodeItem) -> Unit,
+    onClaimTap: () -> Unit,
+    onGestureEnded: (tap: Boolean) -> Unit,
+    onExpired: (OpenRow) -> Unit,
+    /** Closes the open row: focusing the search field (§8.2). */
+    onCloseOpen: () -> Unit,
+    /** The Codes list leaves the composition (§8.2); `MainActivity` ignores a configuration change. */
+    onLeave: () -> Unit,
     /** Returns once the entry's *Delete now* is no longer in progress (G1f-M28). */
     awaitDeleteNowEnded: suspend (String) -> Unit,
     onRename: (TotpEntity, String) -> Unit,
@@ -92,14 +104,19 @@ fun CodesRoute(
                 onQueryChange(it)
                 scope.launch { listState.scrollToItem(0) }
             },
-            onSearchFocused = {},
+            onSearchFocused = onCloseOpen,
             listState = listState,
             now = now,
             trashExpanded = trashSectionExpanded(trashExpanded, query),
             trashToggles = trashHeaderToggles(query),
             onToggleTrash = onToggleTrash,
-            onTap = {},                                          // a row tap shows nothing yet (G5)
+            open = open,
+            onTap = onTap,
             onManage = { selectedId = it.entity.id; screen = CodesScreen.DETAIL },
+            onClaimTap = onClaimTap,
+            onGestureEnded = onGestureEnded,
+            onExpired = onExpired,
+            onLeave = onLeave,
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
             onOpenInfo = onOpenInfo,

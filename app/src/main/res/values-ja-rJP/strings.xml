@@ -202,4 +202,9 @@
         <item quantity="other">%d 桁</item>
     </plurals>
     <string name="code_period">%1$d 秒</string>
+    <string name="code_prompt_title">%1$s のコードを表示</string>
+    <string name="code_ghost_warning">削除済みです。今すぐ %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
+    <string name="code_key_destroyed">鍵は破棄されました</string>
+    <string name="code_a11y">コード %1$s</string>
+    <string name="code_show_a11y">コードを表示する</string>
 </resources>

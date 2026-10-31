@@ -260,9 +260,12 @@ private fun RefreshBadge(chip: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** [broken] is the same signal the name line uses (`!hasKey`); [texts] gives the refresh words (T29). */
+/**
+ * [broken] is the same signal the name line uses (`!hasKey`); [texts] gives the refresh words (T29).
+ * Also the icon column of an open code row (totp-codes §8.3).
+ */
 @Composable
-private fun HeaderIcon(icon: ImageBitmap?, broken: Boolean, action: IconAction, texts: EntryTexts) {
+internal fun HeaderIcon(icon: ImageBitmap?, broken: Boolean, action: IconAction, texts: EntryTexts) {
     val size = headerIconSize()
     val refresh = action as? IconAction.Refresh                 // bound once; null for a list row
     val busy = refresh?.refreshing == true

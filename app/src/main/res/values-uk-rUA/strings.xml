@@ -222,4 +222,9 @@
         <item quantity="other">%d цифри</item>
     </plurals>
     <string name="code_period">%1$d с</string>
+    <string name="code_prompt_title">Показати код для %1$s</string>
+    <string name="code_ghost_warning">Видалений. Вимкніть 2FA на %1$s зараз, інакше ви можете втратити доступ.</string>
+    <string name="code_key_destroyed">Ключ знищено</string>
+    <string name="code_a11y">Код %1$s</string>
+    <string name="code_show_a11y">показати код</string>
 </resources>

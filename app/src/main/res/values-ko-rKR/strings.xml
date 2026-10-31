@@ -203,4 +203,9 @@
         <item quantity="other">%d자리</item>
     </plurals>
     <string name="code_period">%1$d초</string>
+    <string name="code_prompt_title">%1$s의 코드 표시</string>
+    <string name="code_ghost_warning">삭제됨. 지금 %1$s에서 2FA를 사용 중지하세요. 그러지 않으면 액세스 권한을 잃을 수 있습니다.</string>
+    <string name="code_key_destroyed">키가 파기됨</string>
+    <string name="code_a11y">코드 %1$s</string>
+    <string name="code_show_a11y">코드 표시</string>
 </resources>

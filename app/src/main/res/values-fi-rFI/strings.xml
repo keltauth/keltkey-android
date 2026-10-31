@@ -209,4 +209,9 @@
         <item quantity="other">%d numeroa</item>
     </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Näytä palvelun %1$s koodi</string>
+    <string name="code_ghost_warning">Poistettu. Poista 2FA nyt käytöstä palvelussa %1$s, muuten voit menettää pääsyn.</string>
+    <string name="code_key_destroyed">Avain tuhottu</string>
+    <string name="code_a11y">Koodi %1$s</string>
+    <string name="code_show_a11y">näytä koodi</string>
 </resources>

@@ -133,7 +133,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
 
 ### Showing a code
 
-- [ ] 11. **Showing a code: prompt, open row, countdown, close rules** (§8.2, §8.3, T7, T15, T26, T27, M14, M15, M16, M21, M37). Depends on task 10.
+- [x] 11. **Showing a code: prompt, open row, countdown, close rules** (§8.2, §8.3, T7, T15, T26, T27, M14, M15, M16, M21, M37). Depends on task 10.
   - `CodesViewModel`: `open: StateFlow<OpenRow?>`, `onRowTap`, `codeShown(item, mac)` (wall clock read after the prompt, HMAC zeroed, `touch`), `openDestroyed`, `closeOpen`, `tapClaimed`, expiry; closes when `closesOnChange`.
   - `MainActivity`: the code prompt under `confirming` (`initMac` on IO, `authenticateMac` with `code_prompt_title`, `KEY_MISSING` → `lostKeys`, `Destroyed`); `onStop` without a configuration change closes the open row; `onLeave` for `CodeListScreen` (§8.2).
   - New `ui/codes/CountdownBar.kt`. `CodeRow`: the three open variants of §8.3's table (working, ghost on `errorContainer` with `code_ghost_warning`, destroyed on `error` with `code_key_destroyed`), `code_a11y`, the click label `code_show_a11y`. `CodeListScreen`: the `PointerEventPass.Final` observer around the whole `Scaffold` (T15); the "…" control and the row claim the tap.

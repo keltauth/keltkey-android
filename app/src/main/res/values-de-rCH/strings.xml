@@ -209,4 +209,9 @@
         <item quantity="other">%d Ziffern</item>
     </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Code für %1$s anzeigen</string>
+    <string name="code_ghost_warning">Gelöscht. Deaktiviere jetzt 2FA bei %1$s, sonst verlierst du womöglich den Zugang.</string>
+    <string name="code_key_destroyed">Schlüssel zerstört</string>
+    <string name="code_a11y">Code %1$s</string>
+    <string name="code_show_a11y">Code anzeigen</string>
 </resources>

@@ -215,4 +215,9 @@
         <item quantity="other">%d de cifre</item>
     </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Afișează codul pentru %1$s</string>
+    <string name="code_ghost_warning">Șters. Dezactivează acum 2FA pe %1$s, altfel poți pierde accesul.</string>
+    <string name="code_key_destroyed">Cheie distrusă</string>
+    <string name="code_a11y">Cod %1$s</string>
+    <string name="code_show_a11y">afișează codul</string>
 </resources>

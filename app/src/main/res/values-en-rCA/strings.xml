@@ -210,4 +210,9 @@
         <item quantity="other">%d digits</item>
     </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Show code for %1$s</string>
+    <string name="code_ghost_warning">Deleted. Turn off 2FA at %1$s now, or you may lose access.</string>
+    <string name="code_key_destroyed">Key destroyed</string>
+    <string name="code_a11y">Code %1$s</string>
+    <string name="code_show_a11y">show code</string>
 </resources>

@@ -1,6 +1,8 @@
 package net.keltsch.keltkey.ui.codes
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,11 +24,18 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.totp.TotpAlgorithm
 import net.keltsch.keltkey.ui.credentials.CODE_TEXTS
@@ -40,7 +49,8 @@ import net.keltsch.keltkey.ui.credentials.RecentlyDeletedHeader
  * is every entry in `sortCodes` order (null while loading); [sections] is what the query keeps, split
  * into the main list and the Recently deleted section; [sameNameDates] are the rows that show their
  * creation date. The search field sits outside the `LazyColumn`, pinned under the top bar. The bottom
- * navigation bar is this `Scaffold`'s slot (T14).
+ * navigation bar is this `Scaffold`'s slot (T14). The open row closes on an unclaimed tap anywhere on
+ * this screen, at its expiry and when this screen leaves the composition (§8.2).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,8 +66,18 @@ fun CodeListScreen(
     trashExpanded: Boolean,
     trashToggles: Boolean,
     onToggleTrash: () -> Unit,
+    /** The one open row (M14), or null. */
+    open: OpenRow?,
     onTap: (CodeItem) -> Unit,
     onManage: (CodeItem) -> Unit,
+    /** A row or one of its controls claims the current tap (T15). */
+    onClaimTap: () -> Unit,
+    /** Every gesture's end anywhere on this screen; [tap] when it stayed within touch slop (T15). */
+    onGestureEnded: (tap: Boolean) -> Unit,
+    /** [open]'s code expired (M15). */
+    onExpired: (OpenRow) -> Unit,
+    /** This screen leaves the composition (§8.2); the caller ignores a configuration change. */
+    onLeave: () -> Unit,
     onAction: (CodeItem, PasskeyAction) -> Unit,
     awaitDeleteNowEnded: suspend (String) -> Unit,
     onOpenInfo: () -> Unit,
@@ -65,7 +85,31 @@ fun CodeListScreen(
     onTryStrongBox: (TotpAlgorithm) -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
+    val currentOnLeave by rememberUpdatedState(onLeave)
+    val currentOnGestureEnded by rememberUpdatedState(onGestureEnded)
+    DisposableEffect(Unit) { onDispose { currentOnLeave() } }
+    LaunchedEffect(open) {
+        val code = open as? OpenRow.Code ?: return@LaunchedEffect
+        delay(code.expiresAt - System.currentTimeMillis())       // wall clock, as the code's time step
+        onExpired(code)
+    }
     Scaffold(
+        // Around the whole Scaffold (top bar, search field, list, navigation bar): an unclaimed tap
+        // anywhere closes the open row (M14, T15). It observes in the Final pass and never consumes.
+        modifier = Modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+                var tap = true
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Final)
+                    val change = event.changes.firstOrNull { it.id == down.id }
+                    if (change == null) { tap = false; break }
+                    if (!change.pressed) break
+                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) tap = false
+                }
+                currentOnGestureEnded(tap)
+            }
+        },
         topBar = {
             TopAppBar(
                 // In the title row rather than navigationIcon, so the logo gets no touch target.
@@ -120,8 +164,10 @@ fun CodeListScreen(
                                 it,
                                 showsDate = it.entity.id in sameNameDates,
                                 now = now,
+                                open = open?.takeIf { o -> o.id == it.entity.id },
                                 onTap = { onTap(it) },
                                 onManage = { onManage(it) },
+                                onClaim = onClaimTap,
                                 onAction = { action -> onAction(it, action) },
                                 awaitDeleteNowEnded = awaitDeleteNowEnded,
                             )
@@ -140,8 +186,10 @@ fun CodeListScreen(
                                     it,
                                     showsDate = it.entity.id in sameNameDates,
                                     now = now,
+                                    open = open?.takeIf { o -> o.id == it.entity.id },
                                     onTap = { onTap(it) },
                                     onManage = { onManage(it) },
+                                    onClaim = onClaimTap,
                                     onAction = { action -> onAction(it, action) },
                                     awaitDeleteNowEnded = awaitDeleteNowEnded,
                                 )

@@ -215,4 +215,9 @@
         <item quantity="other">%d chiffres</item>
     </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Afficher le code pour %1$s</string>
+    <string name="code_ghost_warning">Supprimé. Désactivez maintenant la 2FA sur %1$s, sinon vous risquez de perdre l’accès.</string>
+    <string name="code_key_destroyed">Clé détruite</string>
+    <string name="code_a11y">Code %1$s</string>
+    <string name="code_show_a11y">Afficher le code</string>
 </resources>
