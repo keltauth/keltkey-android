@@ -12,7 +12,7 @@ A site also keeps the secret, and a secret that was typed or imported has been s
 
 The app gains a bottom navigation bar with **Codes** and **Passkeys** views and opens on Codes, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M37** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+The maintainer's decisions **M1–M38** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 
@@ -132,9 +132,9 @@ The maintainer's decisions **M1–M37** are recorded in the [design's decision l
 ### Requirement 9: Copying (M17, M23)
 
 1. THE copy control SHALL put the code on the clipboard marked as sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`).
-2. ONE period after the copied code expires, THE app SHALL clear KeltKey's clip from the clipboard. *[design]* This also has to happen while the app is in the background.
+2. ONE period after the copied code expires, THE app SHALL clear KeltKey's clip from the clipboard. Android lets an app read the clipboard only while it has window focus, so THE app SHALL clear at that time if it has focus, and otherwise as soon as KeltKey has focus again, in both cases only if the clip still carries KeltKey's marker. Android's own auto-clear, one hour after the copy or the last paste, is the fallback.
 3. WHEN the user shows a new code after a successful prompt (an open row, the check screen or a trashed entry), THE app SHALL clear KeltKey's earlier clip at once.
-4. THE app SHALL clear the clipboard only while it still holds KeltKey's clip, and SHALL leave any other content alone.
+4. THE app SHALL clear the clipboard only while it still holds KeltKey's clip, recognised by a marker that KeltKey puts on each copy, and SHALL leave any other content alone.
 
 ### Requirement 10: Trash (M20, M21, M22, M28)
 
