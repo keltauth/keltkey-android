@@ -206,4 +206,19 @@
     <string name="try_strongbox_again">ניסיון חוזר של StrongBox עבור %1$s</string>
     <string name="prompt_delete_code_title">מחיקה לצמיתות של הקוד עבור ⁨%1$s⁩</string>
     <string name="prompt_delete_code_subtitle">יש להשבית קודם את האימות הדו-שלבי (2FA) ב-⁨%1$s⁩, אחרת הגישה עלולה להיחסם.</string>
+    <string name="label_origin">מקור:</string>
+    <string name="label_parameters">אלגוריתם:</string>
+    <string name="label_domain">דומיין:</string>
+    <string name="domain_none">אין</string>
+    <string name="edit_domain">עריכת הדומיין</string>
+    <string name="edit_domain_title">הדומיין של האתר</string>
+    <string name="edit_domain_label">דומיין</string>
+    <string name="domain_error_invalid">יש להזין דומיין, למשל example.com.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d ספרה</item>
+        <item quantity="two">%d ספרות</item>
+        <item quantity="other">%d ספרות</item>
+    </plurals>
+    <string name="code_period">%1$d שנ׳</string>
 </resources>

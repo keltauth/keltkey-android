@@ -190,4 +190,17 @@
     <string name="try_strongbox_again">针对 %1$s 重新尝试使用 StrongBox</string>
     <string name="prompt_delete_code_title">永久删除 %1$s 的验证码</string>
     <string name="prompt_delete_code_subtitle">请先在 %1$s 关闭 2FA，否则您可能会失去访问权限。</string>
+    <string name="label_origin">来源：</string>
+    <string name="label_parameters">算法：</string>
+    <string name="label_domain">域名：</string>
+    <string name="domain_none">无</string>
+    <string name="edit_domain">修改域名</string>
+    <string name="edit_domain_title">网站域名</string>
+    <string name="edit_domain_label">域名</string>
+    <string name="domain_error_invalid">请输入域名，例如 example.com。</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="other">%d 位</item>
+    </plurals>
+    <string name="code_period">%1$d 秒</string>
 </resources>

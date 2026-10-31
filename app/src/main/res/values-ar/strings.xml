@@ -223,4 +223,22 @@
     <string name="try_strongbox_again">إعادة تجربة StrongBox مع %1$s</string>
     <string name="prompt_delete_code_title">حذف رمز ⁨%1$s⁩ نهائيًا</string>
     <string name="prompt_delete_code_subtitle">أوقف المصادقة الثنائية (2FA) في ⁨%1$s⁩ أولًا، وإلا فقد تفقد إمكانية الوصول.</string>
+    <string name="label_origin">المصدر:</string>
+    <string name="label_parameters">الخوارزمية:</string>
+    <string name="label_domain">النطاق:</string>
+    <string name="domain_none">لا يوجد</string>
+    <string name="edit_domain">تعديل النطاق</string>
+    <string name="edit_domain_title">نطاق الموقع</string>
+    <string name="edit_domain_label">النطاق</string>
+    <string name="domain_error_invalid">أدخل نطاقًا مثل example.com.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="zero">%d رقم</item>
+        <item quantity="one">%d رقم</item>
+        <item quantity="two">%d رقم</item>
+        <item quantity="few">%d أرقام</item>
+        <item quantity="many">%d رقمًا</item>
+        <item quantity="other">%d رقم</item>
+    </plurals>
+    <string name="code_period">%1$d ث</string>
 </resources>

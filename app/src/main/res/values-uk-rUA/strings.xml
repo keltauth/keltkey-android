@@ -206,4 +206,20 @@
     <string name="try_strongbox_again">Спробувати StrongBox знову для %1$s</string>
     <string name="prompt_delete_code_title">Остаточно видалити код для %1$s</string>
     <string name="prompt_delete_code_subtitle">Спершу вимкніть 2FA на %1$s, інакше ви можете втратити доступ.</string>
+    <string name="label_origin">Походження:</string>
+    <string name="label_parameters">Алгоритм:</string>
+    <string name="label_domain">Домен:</string>
+    <string name="domain_none">немає</string>
+    <string name="edit_domain">Змінити домен</string>
+    <string name="edit_domain_title">Домен сайту</string>
+    <string name="edit_domain_label">Домен</string>
+    <string name="domain_error_invalid">Введіть домен, наприклад example.com.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d цифра</item>
+        <item quantity="few">%d цифри</item>
+        <item quantity="many">%d цифр</item>
+        <item quantity="other">%d цифри</item>
+    </plurals>
+    <string name="code_period">%1$d с</string>
 </resources>

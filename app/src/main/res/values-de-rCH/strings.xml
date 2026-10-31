@@ -195,4 +195,18 @@
     <string name="try_strongbox_again">StrongBox für %1$s erneut versuchen</string>
     <string name="prompt_delete_code_title">Code für %1$s endgültig löschen</string>
     <string name="prompt_delete_code_subtitle">Deaktiviere zuerst 2FA bei %1$s, sonst verlierst du womöglich den Zugang.</string>
+    <string name="label_origin">Herkunft:</string>
+    <string name="label_parameters">Algorithmus:</string>
+    <string name="label_domain">Domain:</string>
+    <string name="domain_none">keine</string>
+    <string name="edit_domain">Domain bearbeiten</string>
+    <string name="edit_domain_title">Domain der Website</string>
+    <string name="edit_domain_label">Domain</string>
+    <string name="domain_error_invalid">Gib eine Domain wie example.com ein.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d Ziffer</item>
+        <item quantity="other">%d Ziffern</item>
+    </plurals>
+    <string name="code_period">%1$d s</string>
 </resources>

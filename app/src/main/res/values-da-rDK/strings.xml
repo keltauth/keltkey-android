@@ -194,4 +194,18 @@
     <string name="try_strongbox_again">Prøv StrongBox igen for %1$s</string>
     <string name="prompt_delete_code_title">Slet kode til %1$s permanent</string>
     <string name="prompt_delete_code_subtitle">Slå 2FA fra hos %1$s først, ellers kan du miste adgangen.</string>
+    <string name="label_origin">Oprindelse:</string>
+    <string name="label_parameters">Algoritme:</string>
+    <string name="label_domain">Domæne:</string>
+    <string name="domain_none">intet</string>
+    <string name="edit_domain">Rediger domæne</string>
+    <string name="edit_domain_title">Websitets domæne</string>
+    <string name="edit_domain_label">Domæne</string>
+    <string name="domain_error_invalid">Angiv et domæne, f.eks. example.com.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d ciffer</item>
+        <item quantity="other">%d cifre</item>
+    </plurals>
+    <string name="code_period">%1$d s</string>
 </resources>

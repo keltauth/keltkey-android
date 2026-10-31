@@ -191,4 +191,17 @@
     <string name="try_strongbox_again">為 %1$s 再次嘗試使用 StrongBox</string>
     <string name="prompt_delete_code_title">永久刪除 %1$s 的驗證碼</string>
     <string name="prompt_delete_code_subtitle">請先在 %1$s 關閉 2FA，否則你可能無法再存取帳戶。</string>
+    <string name="label_origin">來源：</string>
+    <string name="label_parameters">演算法：</string>
+    <string name="label_domain">網域：</string>
+    <string name="domain_none">無</string>
+    <string name="edit_domain">編輯網域</string>
+    <string name="edit_domain_title">網站網域</string>
+    <string name="edit_domain_label">網域</string>
+    <string name="domain_error_invalid">請輸入網域，例如 example.com。</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="other">%d 位數</item>
+    </plurals>
+    <string name="code_period">%1$d 秒</string>
 </resources>

@@ -194,4 +194,18 @@
     <string name="try_strongbox_again">%1$s için StrongBox kullanmayı yeniden dene</string>
     <string name="prompt_delete_code_title">%1$s için kodu kalıcı olarak sil</string>
     <string name="prompt_delete_code_subtitle">Önce %1$s üzerinde 2FA’yı kapatın, aksi takdirde erişimi kaybedebilirsiniz.</string>
+    <string name="label_origin">Kaynak:</string>
+    <string name="label_parameters">Algoritma:</string>
+    <string name="label_domain">Alan adı:</string>
+    <string name="domain_none">yok</string>
+    <string name="edit_domain">Alan adını düzenle</string>
+    <string name="edit_domain_title">Site alan adı</string>
+    <string name="edit_domain_label">Alan adı</string>
+    <string name="domain_error_invalid">example.com gibi bir alan adı girin.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d basamak</item>
+        <item quantity="other">%d basamak</item>
+    </plurals>
+    <string name="code_period">%1$d sn</string>
 </resources>

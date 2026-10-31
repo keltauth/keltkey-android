@@ -86,7 +86,7 @@ class MainActivity : FragmentActivity() {
 
     /** Activity-scoped (totp-codes §11.1), so prompts and lifecycle callbacks reach the instance the composition reads. */
     private val codesVm: CodesViewModel by viewModels {
-        viewModelFactory { initializer { CodesViewModel(appContainer.totpRepository, appContainer.totpKeyStore) } }
+        viewModelFactory { initializer { CodesViewModel(appContainer.totpRepository, appContainer.totpKeyStore, appContainer.faviconService) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -157,6 +157,7 @@ class MainActivity : FragmentActivity() {
                     )
                     AppScreen.MAIN -> if (view == MainView.CODES) {
                         val codeItems by codesVm.items.collectAsStateWithLifecycle()
+                        val codesRefreshing by codesVm.refreshing.collectAsStateWithLifecycle()
                         // As for passkeys below: re-read on every list emission, never older than a deleted_at.
                         val shownNow = remember(codeItems, now) { System.currentTimeMillis() }
                         // After the list is shown, so a confirmed row is gone before its mark is (T23).
@@ -170,6 +171,10 @@ class MainActivity : FragmentActivity() {
                             onToggleTrash = { codesTrashExpanded = !codesTrashExpanded },
                             onAction = { item, action -> performCode(codesVm, item, action) },
                             awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
+                            onRename = codesVm::setDisplayName,
+                            onSetDomain = codesVm::setDomain,
+                            onRefreshIcon = codesVm::refreshIcon,
+                            refreshing = codesRefreshing,
                             onOpenInfo = { requested = AppScreen.INFO },
                             stoppedAlgorithms = stopped,
                             onTryStrongBox = container.totpSettings::restart,

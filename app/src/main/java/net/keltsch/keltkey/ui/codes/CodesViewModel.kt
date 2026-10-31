@@ -7,9 +7,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -17,9 +19,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import net.keltsch.keltkey.data.DisplayNameCheck
+import net.keltsch.keltkey.data.DisplayNameRules
 import net.keltsch.keltkey.data.TotpEntity
 import net.keltsch.keltkey.data.TotpRepository
+import net.keltsch.keltkey.favicon.FaviconService
+import net.keltsch.keltkey.favicon.minSpinRemaining
+import net.keltsch.keltkey.favicon.monotonicMillis
 import net.keltsch.keltkey.provider.UserConfirmed
+import net.keltsch.keltkey.totp.DomainCheck
+import net.keltsch.keltkey.totp.EntryText
 import net.keltsch.keltkey.totp.TotpKeyStore
 import net.keltsch.keltkey.ui.credentials.PromptOutcome
 import net.keltsch.keltkey.ui.credentials.deleteNowMarksAfter
@@ -32,6 +41,9 @@ import net.keltsch.keltkey.ui.credentials.deleteNowMarksListed
 class CodesViewModel(
     private val repository: TotpRepository,
     private val keyStore: TotpKeyStore,
+    private val favicons: FaviconService,
+    /** Monotonic clock of the refresh spinner's minimum spin. */
+    private val clock: () -> Long = monotonicMillis,
     /** Wall clock for deleted_at, as `CredentialListViewModel`'s (passkey-trash §0.2). */
     private val wallClock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
@@ -47,6 +59,11 @@ class CodesViewModel(
      * prompt is open, or it was confirmed and the code is not yet gone from the list. Never saved state.
      */
     private val deletingNow = MutableStateFlow(emptySet<String>())
+
+    private val _refreshing = MutableStateFlow(emptySet<String>())
+
+    /** Ids whose manual icon refresh is in flight: the management header's spinner (§10.4). */
+    val refreshing: StateFlow<Set<String>> = _refreshing.asStateFlow()
 
     /**
      * Every TOTP entry, null while loading: as `CredentialListViewModel.items`, the key check
@@ -159,11 +176,96 @@ class CodesViewModel(
         deletingNow.first { id !in it }
     }
 
+    /**
+     * The only write path for a code's user-entered name (M29, §10.3). [input] is the raw field text; it
+     * is re-checked here and never logged. An empty name takes the default (`defaultCodeName`).
+     */
+    fun setDisplayName(entity: TotpEntity, input: String) {
+        val id8 = entity.id.take(8)
+        viewModelScope.launch(Dispatchers.IO) {
+            if (entity.deletedAt != null) {
+                Log.w(TAG, "rename refused: code is in the trash")    // R12.3, below the UI
+                return@launch
+            }
+            val name = when (val c = DisplayNameRules.check(input)) {
+                DisplayNameCheck.UseDefault -> EntryText.defaultCodeName(entity.issuer, entity.userName)
+                is DisplayNameCheck.Valid -> c.name
+                else -> {
+                    Log.w(TAG, "rename refused: input violates the name rules")
+                    return@launch
+                }
+            }
+            try {
+                if (repository.setDisplayName(entity.id, name) == 0) {
+                    Log.i(TAG, "rename: code $id8 gone")
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "rename of code $id8 failed", e)
+            }
+        }
+    }
+
+    /**
+     * Sets or removes the code's domain (M30, §10.4): re-checked here with [EntryText.domain], refused
+     * for a ghost; the write clears the icon, and a remaining domain gets one background favicon fetch.
+     * [input] is never logged.
+     */
+    fun setDomain(entity: TotpEntity, input: String) {
+        val id = entity.id
+        val id8 = id.take(8)
+        viewModelScope.launch(Dispatchers.IO) {
+            if (entity.deletedAt != null) {
+                Log.w(TAG, "domain refused: code is in the trash")    // R12.3, below the UI
+                return@launch
+            }
+            val host = when (val c = EntryText.domain(input)) {
+                DomainCheck.None -> null
+                is DomainCheck.Valid -> c.host
+                DomainCheck.Invalid -> {
+                    Log.w(TAG, "domain refused: input violates the domain rules")
+                    return@launch
+                }
+            }
+            try {
+                if (repository.setDomain(id, host) == 0) {
+                    Log.i(TAG, "domain: code $id8 gone or in the trash")
+                    return@launch
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "domain of code $id8 failed", e)
+                return@launch
+            }
+            host?.let { favicons.fetchOnce(it, FAVICON_LABEL) { png -> repository.setIcon(id, png) } }
+        }
+    }
+
+    /**
+     * One manual refresh of a code's icon, as `CredentialListViewModel.refreshIcon` (§10.4), called on the
+     * main thread by the management header. Needs a domain; a tap while the same code is in flight is
+     * ignored, and the spinner shows at least its minimum time.
+     */
+    fun refreshIcon(entity: TotpEntity) {
+        val id = entity.id
+        val host = entity.domain ?: return
+        if (id in _refreshing.value) return                    // main thread
+        _refreshing.update { it + id }
+        viewModelScope.launch(Dispatchers.IO) {
+            val started = clock()
+            try {
+                favicons.refresh(host, FAVICON_LABEL) { png -> repository.setIcon(id, png) } // never throws
+            } finally {
+                delay(minSpinRemaining(clock() - started))
+                _refreshing.update { it - id }
+            }
+        }
+    }
+
     /** One row before [lostKeys] applies. */
     private class Checked(val entity: TotpEntity, val hasKey: Boolean, val icon: ImageBitmap?)
 
     private companion object {
         const val TAG = "KeltKey"
+        const val FAVICON_LABEL = "Favicon code"
     }
 }
 

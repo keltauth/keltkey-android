@@ -122,7 +122,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: codes trash with restore and biometric delete-now; broken codes delete at once`.
   - _Requirements: R10.1–R10.4, R10.6, R14.1–R14.3_
 
-- [ ] 10. **Management screen, rename, domain and site icons** (§10.3, §10.4, T20, M19, M29, M30). Depends on task 9.
+- [x] 10. **Management screen, rename, domain and site icons** (§10.3, §10.4, T20, M19, M29, M30). Depends on task 9.
   - New `ui/codes/CodeDetailScreen.kt` (§10.3: top bar with `cardButtons` via `TopBarIcon(look, CODE_TEXTS)`, `EntryHeader` card, pills via `ofCode` / `CODE_BROKEN` / `ofCodeTrash`, the explanation dialog as on the passkey card, the property table) and `ui/codes/DomainDialog.kt`. `CodesRoute`: `DETAIL(id)` from long press and "…", back to `LIST`, the vanish effect as `CredentialsRoute`'s.
   - `CodesViewModel`: `setDisplayName` (refuses a ghost; `UseDefault` → `defaultCodeName`), `setDomain` (re-checks with `EntryText.domain`, refuses a ghost, writes domain and clears the icon, then `faviconService.fetchOnce(host, "Favicon code") { totpRepository.setIcon(id, it) }`), `refreshIcon` and `refreshing` with the 450 ms minimum spin.
   - `AndroidManifest.xml`: the INTERNET comment names the favicon fetch for a code's domain (§3).

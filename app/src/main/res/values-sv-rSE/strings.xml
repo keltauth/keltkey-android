@@ -194,4 +194,18 @@
     <string name="try_strongbox_again">Försök med StrongBox igen för %1$s</string>
     <string name="prompt_delete_code_title">Ta bort kod för %1$s permanent</string>
     <string name="prompt_delete_code_subtitle">Stäng av 2FA hos %1$s först, annars kan du förlora åtkomsten.</string>
+    <string name="label_origin">Ursprung:</string>
+    <string name="label_parameters">Algoritm:</string>
+    <string name="label_domain">Domän:</string>
+    <string name="domain_none">ingen</string>
+    <string name="edit_domain">Redigera domän</string>
+    <string name="edit_domain_title">Webbplatsens domän</string>
+    <string name="edit_domain_label">Domän</string>
+    <string name="domain_error_invalid">Ange en domän, till exempel example.com.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d siffra</item>
+        <item quantity="other">%d siffror</item>
+    </plurals>
+    <string name="code_period">%1$d s</string>
 </resources>

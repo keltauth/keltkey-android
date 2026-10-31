@@ -195,4 +195,18 @@
     <string name="try_strongbox_again">Try StrongBox again for %1$s</string>
     <string name="prompt_delete_code_title">Delete code for %1$s for good</string>
     <string name="prompt_delete_code_subtitle">Turn off 2FA at %1$s first, or you may lose access.</string>
+    <string name="label_origin">Origin:</string>
+    <string name="label_parameters">Algorithm:</string>
+    <string name="label_domain">Domain:</string>
+    <string name="domain_none">none</string>
+    <string name="edit_domain">Edit domain</string>
+    <string name="edit_domain_title">Site domain</string>
+    <string name="edit_domain_label">Domain</string>
+    <string name="domain_error_invalid">Enter a domain such as example.com.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d digit</item>
+        <item quantity="other">%d digits</item>
+    </plurals>
+    <string name="code_period">%1$d s</string>
 </resources>

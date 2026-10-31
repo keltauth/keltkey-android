@@ -1,0 +1,305 @@
+package net.keltsch.keltkey.ui.codes
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import net.keltsch.keltkey.R
+import net.keltsch.keltkey.data.scheduledDeletion
+import net.keltsch.keltkey.ui.credentials.CODE_TEXTS
+import net.keltsch.keltkey.ui.credentials.DisplayNameDialog
+import net.keltsch.keltkey.ui.credentials.EntryHeader
+import net.keltsch.keltkey.ui.credentials.EntryHeaderData
+import net.keltsch.keltkey.ui.credentials.HEADER_GAP
+import net.keltsch.keltkey.ui.credentials.HeaderTrailing
+import net.keltsch.keltkey.ui.credentials.IconAction
+import net.keltsch.keltkey.ui.credentials.PasskeyAction
+import net.keltsch.keltkey.ui.credentials.PillExplanation
+import net.keltsch.keltkey.ui.credentials.TopBarIcon
+import net.keltsch.keltkey.ui.credentials.canEditName
+import net.keltsch.keltkey.ui.credentials.cardButtons
+import net.keltsch.keltkey.ui.credentials.countdownText
+import net.keltsch.keltkey.ui.credentials.headerIconColumnWidth
+import java.text.DateFormat
+import java.util.Date
+
+/**
+ * One TOTP code's management screen (totp-codes §10.3, M19, M29, M30), as `CredentialDetailScreen`: the
+ * top bar with the name and the per-state actions (`cardButtons`), the shared header with the rename
+ * pencil and the icon refresh, the status pills and the label/value table, every text from [CODE_TEXTS]
+ * or a code key. A ghost shows no pencil and no *Edit domain* (R12.3); the refresh appears only with a
+ * key and a domain.
+ */
+@OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar, BasicAlertDialog
+@Composable
+fun CodeDetailScreen(
+    item: CodeItem,
+    now: Long,
+    onBack: () -> Unit,
+    onAction: (PasskeyAction) -> Unit,
+    onRename: (String) -> Unit,
+    onSetDomain: (String) -> Unit,
+    refreshing: Boolean,
+    onRefreshIcon: () -> Unit,
+) {
+    val texts = CODE_TEXTS
+    val entity = item.entity
+    var explain by remember { mutableStateOf<PillExplanation?>(null) }
+    var editingName by rememberSaveable { mutableStateOf(false) }
+    var editingDomain by rememberSaveable { mutableStateOf(false) }
+    val codeState = item.state
+    val editable = canEditName(codeState)                   // not a ghost
+    val countdownWords = scheduledDeletion(entity.deletedAt, now)?.let { countdownText(it, texts) }
+    val iconAction =
+        if (item.hasKey && entity.domain != null) IconAction.Refresh(refreshing, onRefreshIcon) else IconAction.None
+    val name = shownName(item, stringResource(R.string.code_unnamed))
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                // Never struck through, as on the passkey card: the broken cue lives in the header only.
+                title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                    }
+                },
+                actions = {
+                    // Moving to the trash goes back at once; a deletion for good returns through the
+                    // route's vanish effect, as on the passkey card.
+                    cardButtons(codeState).forEach { b ->
+                        IconButton(onClick = { onAction(b.action); if (b.action == PasskeyAction.MOVE_TO_TRASH) onBack() }) {
+                            TopBarIcon(b.look, texts)
+                        }
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+        ) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    EntryHeader(
+                        EntryHeaderData(
+                            name = name,
+                            nameSuffix = null,
+                            tag = stringResource(originLabel(entity.origin)),
+                            user = entity.userName.ifBlank { stringResource(texts.unnamedAccount) },
+                            icon = item.icon,
+                            broken = !item.hasKey,
+                            attested = false,                       // a code is never attested
+                        ),
+                        texts,
+                        if (editable) HeaderTrailing.Edit { editingName = true } else HeaderTrailing.None,
+                        iconAction,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Column(
+                        Modifier.padding(start = headerIconColumnWidth(iconAction) + HEADER_GAP),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Pills(item, countdownWords, onExplain = { explain = it })
+                        PropertyTable(item, countdownWords, onEditDomain = if (editable) ({ editingDomain = true }) else null)
+                    }
+                }
+            }
+        }
+    }
+
+    if (editingName && editable) {
+        DisplayNameDialog(
+            current = entity.displayName,
+            texts = texts,
+            onDismiss = { editingName = false },
+            onConfirm = { onRename(it); editingName = false },
+        )
+    }
+
+    if (editingDomain && editable) {
+        DomainDialog(
+            current = entity.domain,
+            onDismiss = { editingDomain = false },
+            onConfirm = { onSetDomain(it); editingDomain = false },
+        )
+    }
+
+    explain?.let { state ->
+        if (state.takesCountdown && countdownWords == null) {
+            // The code stopped being a ghost while its explanation was open: never show a raw %1$s.
+            LaunchedEffect(Unit) { explain = null }
+        } else {
+            val title = stringResource(state.title)
+            val body = if (state.takesCountdown) stringResource(state.body, countdownWords!!) else stringResource(state.body)
+            val a11y = stringResource(R.string.explain_a11y, title, body)
+            BasicAlertDialog(onDismissRequest = { explain = null }) {
+                Surface(
+                    shape = AlertDialogDefaults.shape,
+                    color = AlertDialogDefaults.containerColor,
+                    tonalElevation = AlertDialogDefaults.TonalElevation,
+                    modifier = Modifier
+                        .clickable(
+                            onClick = { explain = null },
+                            onClickLabel = stringResource(R.string.explain_dismiss),
+                        )
+                        .semantics(mergeDescendants = true) { contentDescription = a11y },
+                ) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(title, style = MaterialTheme.typography.titleLarge)
+                        Text(body, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Status pills, never action chips: every `onClick` is `onExplain(…)`, as on the passkey card. With a
+ * key the level pill (`ofCode`), without it *Broken* (M37); a ghost adds *Deleted* (`ofCodeTrash`).
+ */
+@OptIn(ExperimentalLayoutApi::class)                                           // FlowRow
+@Composable
+private fun Pills(item: CodeItem, countdownWords: String?, onExplain: (PillExplanation) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (item.hasKey) {
+            Pill(PillExplanation.ofCode(item.entity.securityLevel), error = false, onExplain)
+        } else {
+            Pill(PillExplanation.CODE_BROKEN, error = true, onExplain)
+        }
+        if (countdownWords != null) Pill(PillExplanation.ofCodeTrash(item.hasKey), error = false, onExplain)
+    }
+}
+
+/** One pill: its title as the label, `code_pill_a11y` for TalkBack, error colours for *Broken*. */
+@Composable
+private fun Pill(state: PillExplanation, error: Boolean, onExplain: (PillExplanation) -> Unit) {
+    val label = stringResource(state.title)
+    val desc = stringResource(CODE_TEXTS.pillA11y, label)
+    AssistChip(
+        onClick = { onExplain(state) },
+        label = { Text(label) },
+        colors = if (error) {
+            AssistChipDefaults.assistChipColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                labelColor = MaterialTheme.colorScheme.onErrorContainer,
+            )
+        } else {
+            AssistChipDefaults.assistChipColors()
+        },
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .semantics(mergeDescendants = true) { contentDescription = desc },
+    )
+}
+
+/**
+ * The six properties of §10.3 as the passkey card's two-column table: one measured label width, so
+ * every value starts at the same x. The domain row ends with the *Edit domain* button unless
+ * [onEditDomain] is null (a ghost).
+ */
+@Composable
+private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain: (() -> Unit)?) {
+    val e = item.entity
+    val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
+    val parameters = stringResource(
+        R.string.code_parameters,
+        stringResource(e.algorithm.labelRes),
+        pluralStringResource(R.plurals.code_digits, e.digits, e.digits),
+        stringResource(R.string.code_period, e.periodSeconds),
+    )
+    val rows = listOf(
+        PropertyRow(stringResource(R.string.label_origin), stringResource(originLabel(e.origin))),
+        PropertyRow(stringResource(R.string.label_parameters), parameters),
+        PropertyRow(stringResource(CODE_TEXTS.labelCreated), dateFormat.format(Date(e.createdAt))),
+        PropertyRow(
+            stringResource(CODE_TEXTS.labelLastUsed),
+            e.lastUsedAt?.let { dateFormat.format(Date(it)) } ?: stringResource(CODE_TEXTS.never),
+        ),
+        PropertyRow(stringResource(R.string.label_domain), e.domain ?: stringResource(R.string.domain_none), isDomain = true),
+        PropertyRow(
+            stringResource(CODE_TEXTS.labelScheduledDeletion),
+            countdownWords ?: stringResource(CODE_TEXTS.scheduledDeletionNone),
+        ),
+    )
+    val style = MaterialTheme.typography.bodySmall
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints {
+        val widest = remember(rows, style, density) {
+            with(density) { rows.maxOf { measurer.measure(it.label, style).size.width }.toDp() }
+        }
+        val labelWidth = minOf(widest, maxWidth / 2)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            rows.forEach { row ->
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        row.label,
+                        Modifier.width(labelWidth),
+                        style = style,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(row.value, Modifier.weight(1f), style = style)
+                    if (row.isDomain && onEditDomain != null) {
+                        IconButton(onClick = onEditDomain) {
+                            Icon(Icons.Filled.Edit, stringResource(R.string.edit_domain))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One label/value row; [isDomain] marks the row that carries the *Edit domain* button. */
+private data class PropertyRow(val label: String, val value: String, val isDomain: Boolean = false)

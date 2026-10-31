@@ -200,4 +200,19 @@
     <string name="try_strongbox_again">Încearcă din nou StrongBox pentru %1$s</string>
     <string name="prompt_delete_code_title">Șterge definitiv codul pentru %1$s</string>
     <string name="prompt_delete_code_subtitle">Dezactivează mai întâi 2FA pe %1$s, altfel poți pierde accesul.</string>
+    <string name="label_origin">Origine:</string>
+    <string name="label_parameters">Algoritm:</string>
+    <string name="label_domain">Domeniu:</string>
+    <string name="domain_none">niciunul</string>
+    <string name="edit_domain">Editează domeniul</string>
+    <string name="edit_domain_title">Domeniul site-ului</string>
+    <string name="edit_domain_label">Domeniu</string>
+    <string name="domain_error_invalid">Introdu un domeniu, de exemplu example.com.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d cifră</item>
+        <item quantity="few">%d cifre</item>
+        <item quantity="other">%d de cifre</item>
+    </plurals>
+    <string name="code_period">%1$d s</string>
 </resources>

@@ -189,4 +189,17 @@
     <string name="try_strongbox_again">%1$s で StrongBox を再試行</string>
     <string name="prompt_delete_code_title">%1$s のコードを完全に削除</string>
     <string name="prompt_delete_code_subtitle">先に %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
+    <string name="label_origin">追加方法：</string>
+    <string name="label_parameters">アルゴリズム：</string>
+    <string name="label_domain">ドメイン：</string>
+    <string name="domain_none">なし</string>
+    <string name="edit_domain">ドメインを編集</string>
+    <string name="edit_domain_title">サイトのドメイン</string>
+    <string name="edit_domain_label">ドメイン</string>
+    <string name="domain_error_invalid">example.com のようなドメインを入力してください。</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="other">%d 桁</item>
+    </plurals>
+    <string name="code_period">%1$d 秒</string>
 </resources>

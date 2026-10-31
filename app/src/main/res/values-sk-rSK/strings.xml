@@ -207,4 +207,20 @@
     <string name="try_strongbox_again">Skúsiť znova StrongBox pre %1$s</string>
     <string name="prompt_delete_code_title">Natrvalo odstrániť kód pre %1$s</string>
     <string name="prompt_delete_code_subtitle">Najprv vypnite 2FA na %1$s, inak môžete prísť o prístup.</string>
+    <string name="label_origin">Pôvod:</string>
+    <string name="label_parameters">Algoritmus:</string>
+    <string name="label_domain">Doména:</string>
+    <string name="domain_none">žiadna</string>
+    <string name="edit_domain">Upraviť doménu</string>
+    <string name="edit_domain_title">Doména webu</string>
+    <string name="edit_domain_label">Doména</string>
+    <string name="domain_error_invalid">Zadajte doménu, napríklad example.com.</string>
+    <string name="code_parameters">%1$s · %2$s · %3$s</string>
+    <plurals name="code_digits">
+        <item quantity="one">%d číslica</item>
+        <item quantity="few">%d číslice</item>
+        <item quantity="many">%d číslice</item>
+        <item quantity="other">%d číslic</item>
+    </plurals>
+    <string name="code_period">%1$d s</string>
 </resources>
