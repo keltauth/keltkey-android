@@ -188,4 +188,6 @@
     <string name="origin_imported">Diimpor</string>
     <string name="code_manage">Kelola kode</string>
     <string name="try_strongbox_again">Coba StrongBox lagi untuk %1$s</string>
+    <string name="prompt_delete_code_title">Hapus kode untuk %1$s secara permanen</string>
+    <string name="prompt_delete_code_subtitle">Nonaktifkan 2FA di %1$s terlebih dahulu, atau Anda mungkin kehilangan akses.</string>
 </resources>

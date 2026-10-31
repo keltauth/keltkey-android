@@ -187,4 +187,6 @@
     <string name="origin_imported">インポート</string>
     <string name="code_manage">コードを管理</string>
     <string name="try_strongbox_again">%1$s で StrongBox を再試行</string>
+    <string name="prompt_delete_code_title">%1$s のコードを完全に削除</string>
+    <string name="prompt_delete_code_subtitle">先に %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
 </resources>

@@ -189,4 +189,6 @@
     <string name="origin_imported">已匯入</string>
     <string name="code_manage">管理驗證碼</string>
     <string name="try_strongbox_again">為 %1$s 再次嘗試使用 StrongBox</string>
+    <string name="prompt_delete_code_title">永久刪除 %1$s 的驗證碼</string>
+    <string name="prompt_delete_code_subtitle">請先在 %1$s 關閉 2FA，否則你可能無法再存取帳戶。</string>
 </resources>

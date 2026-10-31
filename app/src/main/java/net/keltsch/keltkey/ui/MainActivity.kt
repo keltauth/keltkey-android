@@ -44,10 +44,12 @@ import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
 import net.keltsch.keltkey.data.Acceptance
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.FOREGROUND_TICK_MILLIS
+import net.keltsch.keltkey.data.TotpEntity
 import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.provider.BiometricAuth
 import net.keltsch.keltkey.provider.KeltKeyCredentialProviderService
 import net.keltsch.keltkey.provider.ProviderErrors
+import net.keltsch.keltkey.ui.codes.CodeItem
 import net.keltsch.keltkey.ui.codes.CodesRoute
 import net.keltsch.keltkey.ui.codes.CodesViewModel
 import net.keltsch.keltkey.ui.credentials.CredentialItem
@@ -157,6 +159,8 @@ class MainActivity : FragmentActivity() {
                         val codeItems by codesVm.items.collectAsStateWithLifecycle()
                         // As for passkeys below: re-read on every list emission, never older than a deleted_at.
                         val shownNow = remember(codeItems, now) { System.currentTimeMillis() }
+                        // After the list is shown, so a confirmed row is gone before its mark is (T23).
+                        LaunchedEffect(codeItems) { codeItems?.let(codesVm::forgetGoneDeleteNows) }
                         CodesRoute(
                             codeItems,
                             now = shownNow,
@@ -164,8 +168,8 @@ class MainActivity : FragmentActivity() {
                             onQueryChange = { codesQuery = it },
                             trashExpanded = codesTrashExpanded,
                             onToggleTrash = { codesTrashExpanded = !codesTrashExpanded },
-                            onAction = { _, _ -> },                              // no trash actions on codes yet
-                            awaitDeleteNowEnded = {},
+                            onAction = { item, action -> performCode(codesVm, item, action) },
+                            awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
                             onOpenInfo = { requested = AppScreen.INFO },
                             stoppedAlgorithms = stopped,
                             onTryStrongBox = container.totpSettings::restart,
@@ -252,6 +256,51 @@ class MainActivity : FragmentActivity() {
                 // PromptInfo.Builder.build() / BiometricPrompt.authenticate reject an invalid configuration
                 // with IllegalArgumentException / IllegalStateException; never let that crash the activity.
                 ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "delete-now prompt failed", e))
+                vm.deleteNowEnded(id, PromptOutcome.ERROR)
+                return@launch
+            }
+            vm.deleteNowEnded(id, PromptOutcome.SUCCEEDED)
+            vm.deleteForGood(entity, confirmed)
+        }
+    }
+
+    /** The one dispatcher of trash actions on codes, as [perform] (totp-codes §10.1). */
+    private fun performCode(vm: CodesViewModel, item: CodeItem, action: PasskeyAction) {
+        when (action) {
+            PasskeyAction.MOVE_TO_TRASH -> vm.moveToTrash(item.entity)
+            PasskeyAction.RESTORE -> vm.restore(item.entity)
+            PasskeyAction.DELETE_FOR_GOOD ->
+                if (requiresBiometric(action, item.hasKey)) confirmThenDeleteCode(vm, item.entity)
+                else vm.removeLeftover(item.entity)
+        }
+    }
+
+    /**
+     * *Delete now* for a code with a key (M22): under the same single [confirming] guard as the passkey
+     * prompt and the code prompts (T27), so only one prompt is ever open.
+     */
+    private fun confirmThenDeleteCode(vm: CodesViewModel, entity: TotpEntity) {
+        if (confirming?.isActive == true) return                        // one prompt at a time
+        val id = entity.id
+        val name = entity.displayName.ifBlank { getString(R.string.code_unnamed) }
+        vm.deleteNowStarted(id)                                         // a swiped row stays out (G1f-M28)
+        confirming = lifecycleScope.launch {
+            val confirmed = try {
+                BiometricAuth.confirm(
+                    this@MainActivity,
+                    title = getString(R.string.prompt_delete_code_title, name),
+                    subtitle = getString(R.string.prompt_delete_code_subtitle, entity.issuer.ifBlank { name }),
+                    credentialId = id,
+                )
+            } catch (e: AuthenticatorException) {
+                ProviderErrors.log("MainActivity", e)                    // cancel → DEBUG; the ghost stays
+                vm.deleteNowEnded(id, PromptOutcome.ERROR)
+                return@launch
+            } catch (e: CancellationException) {
+                vm.deleteNowEnded(id, PromptOutcome.ERROR)              // the activity is destroyed (rotation)
+                throw e
+            } catch (e: Exception) {
+                ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "code delete-now prompt failed", e))
                 vm.deleteNowEnded(id, PromptOutcome.ERROR)
                 return@launch
             }

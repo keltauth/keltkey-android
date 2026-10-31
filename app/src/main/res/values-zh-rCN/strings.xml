@@ -188,4 +188,6 @@
     <string name="origin_imported">已导入</string>
     <string name="code_manage">管理验证码</string>
     <string name="try_strongbox_again">针对 %1$s 重新尝试使用 StrongBox</string>
+    <string name="prompt_delete_code_title">永久删除 %1$s 的验证码</string>
+    <string name="prompt_delete_code_subtitle">请先在 %1$s 关闭 2FA，否则您可能会失去访问权限。</string>
 </resources>

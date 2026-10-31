@@ -204,4 +204,6 @@
     <string name="origin_imported">Імпортований</string>
     <string name="code_manage">Керувати кодом</string>
     <string name="try_strongbox_again">Спробувати StrongBox знову для %1$s</string>
+    <string name="prompt_delete_code_title">Остаточно видалити код для %1$s</string>
+    <string name="prompt_delete_code_subtitle">Спершу вимкніть 2FA на %1$s, інакше ви можете втратити доступ.</string>
 </resources>

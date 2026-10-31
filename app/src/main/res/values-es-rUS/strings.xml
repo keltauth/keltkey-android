@@ -198,4 +198,6 @@
     <string name="origin_imported">Importado</string>
     <string name="code_manage">Administrar código</string>
     <string name="try_strongbox_again">Volver a probar StrongBox para %1$s</string>
+    <string name="prompt_delete_code_title">Eliminar definitivamente el código de %1$s</string>
+    <string name="prompt_delete_code_subtitle">Desactiva primero la 2FA en %1$s o podrías perder el acceso.</string>
 </resources>

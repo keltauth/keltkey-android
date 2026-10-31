@@ -1,6 +1,7 @@
 package net.keltsch.keltkey.ui.codes
 
 import android.graphics.BitmapFactory
+import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
@@ -10,20 +11,29 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import net.keltsch.keltkey.data.TotpEntity
 import net.keltsch.keltkey.data.TotpRepository
+import net.keltsch.keltkey.provider.UserConfirmed
 import net.keltsch.keltkey.totp.TotpKeyStore
+import net.keltsch.keltkey.ui.credentials.PromptOutcome
+import net.keltsch.keltkey.ui.credentials.deleteNowMarksAfter
+import net.keltsch.keltkey.ui.credentials.deleteNowMarksListed
 
 /**
  * The Codes view's state (totp-codes §8, §10), activity-scoped: `MainActivity` creates it with
  * `by viewModels`, so its prompts and lifecycle callbacks reach the same instance the composition reads.
  */
 class CodesViewModel(
-    repository: TotpRepository,
+    private val repository: TotpRepository,
     private val keyStore: TotpKeyStore,
+    /** Wall clock for deleted_at, as `CredentialListViewModel`'s (passkey-trash §0.2). */
+    private val wallClock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     /**
@@ -31,6 +41,12 @@ class CodesViewModel(
      * emission re-checks the Keystore.
      */
     private val lostKeys = MutableStateFlow(emptySet<String>())
+
+    /**
+     * Ids with a *Delete now* in progress (G1f-M28, T23), as `CredentialListViewModel.deletingNow`: the
+     * prompt is open, or it was confirmed and the code is not yet gone from the list. Never saved state.
+     */
+    private val deletingNow = MutableStateFlow(emptySet<String>())
 
     /**
      * Every TOTP entry, null while loading: as `CredentialListViewModel.items`, the key check
@@ -45,8 +61,110 @@ class CodesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Makes the code a ghost (M20); its key stays. A ghost keeps its first clock. */
+    fun moveToTrash(entity: TotpEntity) {
+        val id8 = entity.id.take(8)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (repository.moveToTrash(entity.id, wallClock()) == 0) {
+                    Log.i(TAG, "Trash: code $id8 gone or already in the trash")
+                } else {
+                    Log.i(TAG, "Trash: code $id8 moved to the trash")
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Trash: code move to trash of $id8 failed", e)
+            }
+        }
+    }
+
+    /** Takes the code out of the trash. */
+    fun restore(entity: TotpEntity) {
+        val id8 = entity.id.take(8)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (repository.restore(entity.id) == 0) {
+                    Log.i(TAG, "Trash: code $id8 gone")
+                } else {
+                    Log.i(TAG, "Trash: code $id8 restored")
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Trash: code restore of $id8 failed", e)
+            }
+        }
+    }
+
+    /**
+     * Removes a broken code's leftover row without a confirmation (M37). Refuses while the key exists:
+     * a working key is deleted for good only through [deleteForGood] (M22).
+     */
+    fun removeLeftover(entity: TotpEntity) {
+        val id8 = entity.id.take(8)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (keyStore.containsAlias(entity.keystoreAlias)) {
+                    Log.w(TAG, "Trash: code $id8 still has its key; not deleted without confirmation")
+                    return@launch
+                }
+                if (repository.delete(entity) == 0) {
+                    Log.i(TAG, "Trash: code $id8 already gone")
+                } else {
+                    Log.i(TAG, "Trash: code $id8 leftover removed")
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Trash: code leftover removal of $id8 failed", e)
+            }
+        }
+    }
+
+    /** Deletes the key and the row for good, given the user's confirmation for this very code (M22). */
+    fun deleteForGood(entity: TotpEntity, confirmed: UserConfirmed) {
+        val id8 = entity.id.take(8)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (confirmed.credentialId != entity.id) {
+                    Log.e(TAG, "Trash: confirmation for another code; refused")
+                    deletingNow.update { it - entity.id }
+                    return@launch
+                }
+                // A code purged during the prompt is gone already; its mark goes with it.
+                if (repository.delete(entity) == 0) {
+                    Log.i(TAG, "Trash: code $id8 already gone")
+                } else {
+                    Log.i(TAG, "Trash: code $id8 deleted for good")
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Trash: code deletion of $id8 failed", e)
+                deletingNow.update { it - entity.id }           // the ghost stays: its row goes back to rest
+            }
+        }
+    }
+
+    /** A *Delete now* prompt for [id] opens (G1f-M28). Main thread, before the prompt. */
+    fun deleteNowStarted(id: String) {
+        deletingNow.update { it + id }
+    }
+
+    /** [id]'s prompt ended; a confirmed deletion keeps its mark until the code is gone. */
+    fun deleteNowEnded(id: String, outcome: PromptOutcome) {
+        deletingNow.update { deleteNowMarksAfter(it, id, outcome) }
+    }
+
+    /** Drops the marks of codes no longer listed (T23); called with every list the screen shows. */
+    fun forgetGoneDeleteNows(items: List<CodeItem>) {
+        deletingNow.update { marks -> deleteNowMarksListed(marks, items.mapTo(HashSet()) { it.entity.id }) }
+    }
+
+    /** Suspends while [id] is marked; returns at once if it is not (G1f-M28). */
+    suspend fun awaitDeleteNowEnded(id: String) {
+        deletingNow.first { id !in it }
+    }
+
     /** One row before [lostKeys] applies. */
     private class Checked(val entity: TotpEntity, val hasKey: Boolean, val icon: ImageBitmap?)
+
+    private companion object {
+        const val TAG = "KeltKey"
+    }
 }
 
 /** A corrupt blob gives null (KeltKey chip); not logged, because it would repeat on every emission. */

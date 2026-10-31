@@ -194,4 +194,6 @@
     <string name="origin_imported">Imported</string>
     <string name="code_manage">Manage code</string>
     <string name="try_strongbox_again">Try StrongBox again for %1$s</string>
+    <string name="prompt_delete_code_title">Delete code for %1$s for good</string>
+    <string name="prompt_delete_code_subtitle">Turn off 2FA at %1$s first, or you may lose access.</string>
 </resources>

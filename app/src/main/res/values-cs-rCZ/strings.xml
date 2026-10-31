@@ -205,4 +205,6 @@
     <string name="origin_imported">Importovaný</string>
     <string name="code_manage">Spravovat kód</string>
     <string name="try_strongbox_again">Zkusit znovu StrongBox pro %1$s</string>
+    <string name="prompt_delete_code_title">Trvale smazat kód pro %1$s</string>
+    <string name="prompt_delete_code_subtitle">Nejdříve vypněte 2FA na %1$s, jinak můžete přijít o přístup.</string>
 </resources>

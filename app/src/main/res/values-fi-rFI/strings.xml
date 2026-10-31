@@ -193,4 +193,6 @@
     <string name="origin_imported">Tuotu</string>
     <string name="code_manage">Hallinnoi koodia</string>
     <string name="try_strongbox_again">Kokeile StrongBox-sirua uudelleen: %1$s</string>
+    <string name="prompt_delete_code_title">Poista palvelun %1$s koodi pysyvästi</string>
+    <string name="prompt_delete_code_subtitle">Poista ensin 2FA käytöstä palvelussa %1$s, muuten voit menettää pääsyn.</string>
 </resources>

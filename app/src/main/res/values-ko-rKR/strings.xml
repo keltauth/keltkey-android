@@ -188,4 +188,6 @@
     <string name="origin_imported">가져옴</string>
     <string name="code_manage">코드 관리</string>
     <string name="try_strongbox_again">%1$s에 StrongBox 다시 시도</string>
+    <string name="prompt_delete_code_title">%1$s의 코드 영구 삭제</string>
+    <string name="prompt_delete_code_subtitle">먼저 %1$s에서 2FA를 사용 중지하세요. 그러지 않으면 액세스 권한을 잃을 수 있습니다.</string>
 </resources>

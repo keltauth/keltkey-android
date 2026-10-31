@@ -205,4 +205,6 @@
     <string name="origin_imported">Zaimportowany</string>
     <string name="code_manage">Zarządzaj kodem</string>
     <string name="try_strongbox_again">Spróbuj ponownie użyć StrongBox dla %1$s</string>
+    <string name="prompt_delete_code_title">Trwale usuń kod dla %1$s</string>
+    <string name="prompt_delete_code_subtitle">Najpierw wyłącz 2FA w %1$s, w przeciwnym razie możesz stracić dostęp.</string>
 </resources>

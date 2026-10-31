@@ -192,4 +192,6 @@
     <string name="origin_imported">Importert</string>
     <string name="code_manage">Administrer kode</string>
     <string name="try_strongbox_again">Prøv StrongBox igjen for %1$s</string>
+    <string name="prompt_delete_code_title">Slett kode for %1$s permanent</string>
+    <string name="prompt_delete_code_subtitle">Slå av 2FA hos %1$s først, ellers kan du miste tilgangen.</string>
 </resources>

@@ -17,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.TotpOrigin
@@ -30,6 +33,8 @@ import net.keltsch.keltkey.ui.credentials.IconAction
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
 import net.keltsch.keltkey.ui.credentials.SwipeRow
 import net.keltsch.keltkey.ui.credentials.countdownText
+import net.keltsch.keltkey.ui.credentials.listRowActions
+import net.keltsch.keltkey.ui.credentials.lookLabel
 import java.text.DateFormat
 import java.util.Date
 
@@ -38,7 +43,9 @@ import java.util.Date
  * [EntryHeader] with [CODE_TEXTS], the origin tag after the name and, for a repeated name ([showsDate],
  * M33), the creation date in italics; a ghost's header is dimmed and its `auto_delete` marker stays at
  * full opacity (G1f-M7). The "…" control at the row's end and a long press open management (M19). The
- * row sits in the shared [SwipeRow].
+ * row sits in the shared [SwipeRow]: its swipes, the held *Delete now* swipe (G1f-M28) and the custom
+ * accessibility actions come from `PasskeyActions.kt` with the code texts, exactly as `CredentialRow`'s
+ * (totp-codes §10.1, §10.2, T18); no state rule is written here.
  */
 @Composable
 fun CodeRow(
@@ -63,12 +70,16 @@ fun CodeRow(
     )
     val countdown = scheduledDeletion(entity.deletedAt, now)
     val ghostWords = countdown?.let { stringResource(CODE_TEXTS.ghostRowA11y, countdownText(it, CODE_TEXTS)) }
+    val a11yActions = listRowActions(item.state).map { b ->
+        CustomAccessibilityAction(stringResource(lookLabel(b.look, CODE_TEXTS))) { onAction(b.action); true }
+    }
 
     SwipeRow(item.state, item.hasKey, entity.id, onAction, awaitDeleteNowEnded) {
         Card(Modifier.fillMaxWidth()) {
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .semantics { customActions = a11yActions }
                     .combinedClickable(onClick = onTap, onLongClick = onManage)
                     .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,

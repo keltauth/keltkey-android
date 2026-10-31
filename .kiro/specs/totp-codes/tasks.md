@@ -113,7 +113,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
 
 ### Codes trash, broken entries and management
 
-- [ ] 9. **Trash and broken codes** (§10.1, §10.2, T18, T27, M20, M22, M28, M37). Depends on task 8.
+- [x] 9. **Trash and broken codes** (§10.1, §10.2, T18, T27, M20, M22, M28, M37). Depends on task 8.
   - `CodesViewModel`: `moveToTrash`, `restore`, `removeLeftover`, `deleteForGood(entity, confirmed)`, `deleteNowStarted`, `deleteNowEnded`, `forgetGoneDeleteNows`, `awaitDeleteNowEnded`, mirroring `CredentialListViewModel` with `Trash: code …` lines.
   - `CodeRow`: `swipeEndToStart(state)`, `swipeStartToEnd(state)`, `listRowActions(state)` with `lookLabel(look, CODE_TEXTS)`, the *Delete now* hold (G1f-M28) and `SwipeDispatch`, exactly as `CredentialRow`.
   - `MainActivity`: `performCode(vm, item, action)` and `confirmThenDeleteCode` (§10.1) under the shared `confirming` guard (T27); `LaunchedEffect(codeItems)` calls `forgetGoneDeleteNows`.
