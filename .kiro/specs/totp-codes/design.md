@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) · [spec conventions](../../steering/keltkey-specs.md) · [passkey trash design](../passkey-trash/design.md) ("G1f-M*n*"/"G1f-T*n*") · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g-M*n*")
 
-**Citation style.** This spec's maintainer decisions are **M1–M25**. Decisions of earlier specs are always qualified (`G1f-M21`).
+**Citation style.** This spec's maintainer decisions are **M1–M33**, its technical decisions **T1**. Decisions of earlier specs are always qualified (`G1f-M21`).
 
 ## 0. Decision log (authority)
 
@@ -18,23 +18,31 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | M6 | **Imported entries go straight into the TEE**, without a check screen. | — |
 | M7 | **Actual security level is checked and recorded** (`KeyInfo.securityLevel`); a key that landed in software is deleted and the entry refused. | — |
 | M8 | **Check screen before saving (scanned or typed only).** Nothing is saved before confirmation. StrongBox import failed → TEE code with **Code accepted** / **Code rejected, cancel**. StrongBox import succeeded → StrongBox code with **Code accepted** (delete the TEE alias, save, reset the counter) / **Code rejected, retry** (subtext "KeltKey will store the key differently"; delete the StrongBox alias, count up, show the TEE code after a new prompt). An expired code offers **Show new code**. Cancel, background or process death discards both aliases. | — |
-| M9 | **StrongBox failure counter per hash algorithm**, persisted: up on every *Code rejected, retry*, reset only by *Code accepted* on a StrongBox key of that algorithm. At three, offer **Stop using StrongBox for ‹algorithm›** / **Keep trying**. The stop is undone by a reset entry in the Info menu. | — |
+| M9 | **StrongBox failure counter per hash algorithm**, persisted: up on every *Code rejected, retry*, reset only by *Code accepted* on a StrongBox key of that algorithm. At three, offer **Stop using StrongBox for ‹algorithm›** / **Keep trying**. The stop is undone per algorithm (M27). | — |
 | M10 | **Key authentication identical to passkeys:** per use (timeout 0), `AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL`, `setInvalidatedByBiometricEnrollment(false)`. Neither passkeys nor TOTP keys may be invalidated by enrolling a biometric or changing the PIN, pattern or password. (Removing the screen lock entirely still deletes every key; Android does that.) | — |
 | M11 | **Startup cleanup:** temporary aliases without a database row are deleted at app start. | — |
-| M12 | **Bottom navigation bar** with **TOTP** and **Passkeys**; the app opens on TOTP; no swiping between views; (i) stays Info and holds the StrongBox reset. | — |
+| M12 | **Bottom navigation bar** with **TOTP** and **Passkeys**; the app opens on TOTP; no swiping between views; (i) stays Info and holds the *Try StrongBox again* entries (M27). | — |
 | M13 | **One search field per view**, each with its own placeholder ("Search codes", "Search passkeys") and its own text, kept while the app runs (configuration changes and view switches included), empty after a fresh start. | — |
-| M14 | **Tap a row → biometric prompt → the row shows the code instead of the name.** At most one open row. Another row: closes the current, opens the other. The copy control: copies, row stays open. Anywhere else, the open row itself included: closes it. | — |
+| M14 | **Tap a row → biometric prompt → the row opens:** it keeps its icon, shows the code in large type and the name in small type at the row's top-start edge. At most one open row. Another row: closes the current, opens the other. The copy control: copies, row stays open. Anywhere else, the open row itself included: closes it. | — |
 | M15 | **An open row closes when its code expires**, and every open row closes when the app goes to the background. | — |
 | M16 | **Countdown:** a thin bar along the open row's bottom edge, shrinking from full to empty over the period, no numbers. | — |
 | M17 | **Copy:** the clip is marked sensitive (`EXTRA_IS_SENSITIVE`) and the clipboard is cleared when the code expires. | — |
 | M18 | **`FLAG_SECURE` only while a code is shown** (an open row or the check screen). | — |
-| M19 | **Management** by a long press or the "…" control at the row's end. | — |
+| M19 | **Management** by a long press or the "…" control at the row's end. The open row has room for both the copy control and "…". | — |
 | M20 | **Swipe end-to-start moves an entry to the trash; swipe start-to-end restores a ghost.** The TOTP trash is the passkey trash's twin: same handling, same expandable *Recently deleted (N)* header, identical look and feel. | — |
 | M21 | **A trashed entry can still show its code** behind the same prompt. Closed ghost rows look exactly like passkey ghost rows; an open ghost row gets the red `errorContainer` background and the warning "Deleted. Turn off 2FA at ‹issuer› now, or you may lose access." above the code. No flashing. | — |
 | M22 | ***Delete now*** asks for the biometric prompt titled with the entry's name, with a warning to turn off 2FA at the site first. | — |
 | M23 | **No autofill.** Android allows a single autofill service, and Credential Manager has no OTP credential type; copying is the way to hand a code over. | — |
 | M24 | **The Info page's backup note** is adjusted to cover TOTP codes as well. | — |
 | M25 | **The add control shows a message**, in the role of the passkey sheet's `create_entry_description`: KeltKey cannot export the code; also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes. | — |
+| M26 | **The Welcome gate applies to TOTP:** no TOTP entry is added before the Welcome page is accepted, and the confirmed statement (`welcome_confirm`) names TOTP codes as well as passkeys. | — |
+| M27 | **No control may destroy keys in bulk.** The app offers no control that deletes several keys at once or resets StrongBox or the TEE. A stopped algorithm (M9) is undone by **Try StrongBox again for ‹algorithm›** in the Info menu, shown only for stopped algorithms; it only makes new entries try StrongBox again and resets the counter, and touches no key. | — |
+| M28 | **Each view has its own Recently deleted section.** | — |
+| M29 | **Management screen:** the icon with the manual refresh, the editable name (same rename rules as passkeys), the origin, the creation date, the last use (the last time a code was shown), the optional domain and the time to deletion. Same-named entries show their name followed by the creation date in italics. | — |
+| M30 | **Optional domain per entry; icons exactly as for passkeys.** With a domain, the favicon fetch and the manual refresh work as for passkeys; without a domain or icon, the KeltKey icon is shown. | — |
+| M31 | **Imports take every account** of the export; the user deletes unwanted ones afterwards. **Duplicates are added anyway** (same issuer and account). | — |
+| M32 | **The camera permission is asked only when scanning** (QR or import), never for passkeys. If refused, typing a secret still works. | — |
+| M33 | **The TOTP list is sorted alphabetically by name.** | — |
 
 ### 0.2 Consequences recorded explicitly
 
@@ -43,4 +51,11 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 - **Every code costs one biometric prompt**, on the check screen as in the list (M10).
 - **Most entries will live in the TEE.** StrongBox is only required to support HMAC-SHA256, and most sites use SHA-1; StrongBox support for SHA-1 and SHA-512 differs by device, which is why it is tried for every algorithm (M5) and why M9 exists.
 - **A rejected code is not always StrongBox's fault.** A typo at the site, a wrong account or a wrong device clock also produce "Code rejected"; resetting the counter only on a StrongBox success (M9) keeps such errors from piling up.
+- **A scanned secret leaves traces the app cannot wipe.** The camera's own frame buffers are reused by the camera system, not wiped, and the decoded URI exists once as an immutable Java `String` until garbage collection. Every scanner library shares both limits (T1).
 - **Codes depend on the device clock.** A clock that is off by more than the site's tolerance produces rejected codes.
+
+### 0.3 Design decisions (technical, made here)
+
+| # | Decision | Overrules |
+|---|---|---|
+| T1 | **QR scanning with ZXing core on CameraX `ImageAnalysis`**, not ML Kit. ZXing is plain Java, open source, without network access or downloaded models, so every buffer it reads is one the app owns: each frame's luminance is copied into an app-owned array and zeroed after each decode attempt; after the first successful decode the camera is unbound and the result's raw bytes are zeroed. ML Kit decodes in closed native code whose internal buffers the app cannot reach or zero. | — |

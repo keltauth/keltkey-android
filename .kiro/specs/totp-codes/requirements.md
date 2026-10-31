@@ -1,6 +1,6 @@
 # Requirements: KeltKey TOTP codes in secure hardware
 
-Related: [design](design.md) · [spec conventions](../../steering/keltkey-specs.md) · [passkey trash requirements](../passkey-trash/requirements.md) ("G1f-R*n*", decisions "G1f-M*n*") · [welcome gate and Info page requirements](../welcome-gate-info-page/requirements.md) ("G1g-R*n*") · [on-device passkeys requirements](../on-device-passkeys/requirements.md) ("G1-R*n*")
+Related: [design](design.md) · [spec conventions](../../steering/keltkey-specs.md) · [passkey trash requirements](../passkey-trash/requirements.md) ("G1f-R*n*", decisions "G1f-M*n*") · [welcome gate and Info page requirements](../welcome-gate-info-page/requirements.md) ("G1g-R*n*") · [site icon and display name requirements](../favicon-display-name/requirements.md) ("G1d-R*n*") · [manual favicon refresh requirements](../favicon-manual-refresh/requirements.md) ("G1e-R*n*") · [on-device passkeys requirements](../on-device-passkeys/requirements.md) ("G1-R*n*")
 
 ## Introduction
 
@@ -10,21 +10,25 @@ The TOTP secret is known to the app only for the moment between scanning the QR 
 
 A site also keeps the secret, and a secret that was typed or imported has been somewhere else before. TOTP codes are therefore not device-bound the way a passkey is. Every entry is tagged with how it was added, so the user can see which ones were also known elsewhere.
 
-The app gains a bottom navigation bar with **TOTP** and **Passkeys** views and opens on TOTP, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys.
+The app gains a bottom navigation bar with **TOTP** and **Passkeys** views and opens on TOTP, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M25** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes. [Open points](#open-points) still need a maintainer decision.
+The maintainer's decisions **M1–M33** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes. [Open points](#open-points) still need a maintainer decision.
 
 ## Glossary
 
 - **TOTP entry:** one stored TOTP account: its metadata row and its hardware key.
 - **Secret:** the shared TOTP key from the `otpauth://` URI, the typed text or the import, as bytes.
 - **Code:** the current one-time password of an entry.
-- **Period:** the validity window of a code (from the URI; default 30 s).
+- **Period:** the validity window of a code (from the source; default 30 s).
+- **Issuer, account:** the two parts of an `otpauth://` label (`Issuer:account`) or of an import entry; typed in by hand for a typed entry.
+- **Name:** the entry's editable display name.
+- **Domain:** an optional site domain of an entry, used only for its site icon.
 - **Origin:** how an entry was added: **QR** (scanned `otpauth://totp/…` QR code), **typed** (secret entered by hand) or **imported** (Google Authenticator export, `otpauth-migration://`).
 - **Temporary alias:** a Keystore alias created during the check screen, not yet backed by a database row.
 - **Check screen:** the screen after scanning or typing that shows a code for the user to verify at the site before the entry is saved.
 - **StrongBox failure counter:** a per-hash-algorithm count of "Code rejected, retry" choices.
-- **Open row:** a TOTP list row that currently shows its code instead of its name.
+- **Stopped algorithm:** a hash algorithm for which the user chose not to try StrongBox any more (R5.3).
+- **Open row:** a TOTP list row that currently shows its code.
 - **Ghost, trash, Recently deleted section, grace period, purge, Delete now:** as in the passkey trash (G1f glossary), applied to TOTP entries.
 - **Swipe end-to-start / start-to-end:** as in G1f; in a left-to-right layout end-to-start is a swipe to the left.
 
@@ -36,23 +40,29 @@ The maintainer's decisions **M1–M25** are recorded in the [design's decision l
 2. THE app SHALL NOT support HOTP (RFC 4226). WHEN an `otpauth://hotp/…` URI is scanned, or an import contains an HOTP entry, THE app SHALL reject that entry with a message saying that counter-based codes are not supported. Other entries of the same import SHALL still be imported.
 3. THE app SHALL NOT offer TOTP codes through autofill. Copying (R9) is the only way to hand a code to another app.
 
-### Requirement 2: Adding an entry (M2, M3, M25)
+### Requirement 2: Adding an entry (M2, M3, M25, M26, M30, M31, M32)
 
 1. THE TOTP view SHALL offer a control to add an entry, with three ways: scan a QR code, type a secret, import a Google Authenticator export.
 2. THE add control SHALL show a message, in the same role as the passkey sheet's description (`create_entry_description`), saying that KeltKey cannot export the code and that the user should also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes.
-3. Typing SHALL accept the Base32 secret plus issuer and account name, and SHALL let the user choose algorithm, digits and period, preset to the RFC defaults.
-4. Importing SHALL accept `otpauth-migration://` QR codes, including exports split over several QR codes (batches), and SHALL collect every QR code of a batch before importing.
-5. EVERY entry SHALL store its origin (QR, typed, imported) and SHALL show it as a tag, for all three origins.
+3. WHILE the Welcome page has not been accepted (G1g), THE app SHALL NOT add a TOTP entry, as it refuses to create a passkey.
+4. Typing SHALL accept the Base32 secret, the issuer, the account and an optional domain, and SHALL let the user choose algorithm, digits and period, preset to the RFC defaults.
+5. Importing SHALL accept `otpauth-migration://` QR codes, including exports split over several QR codes (batches), SHALL collect every QR code of a batch, and SHALL import every account of the export. The user deletes unwanted entries afterwards.
+6. EVERY entry SHALL store its origin (QR, typed, imported) and SHALL show it as a tag, for all three origins.
+7. WHEN an entry with the same issuer and account already exists, THE app SHALL add the new entry anyway (R12.4).
+8. THE app SHALL request the `CAMERA` permission only when the user chooses to scan (QR or import), never at start and never for passkeys. IF the permission is refused, THEN scanning and importing SHALL be unavailable with a hint to the app's settings, and typing a secret SHALL keep working.
+9. *[design]* The default name of a new entry is derived from issuer and account.
 
-### Requirement 3: Secret handling (M4, M5, M6, M7)
+### Requirement 3: Secret handling (M4, M5, M6, M7, M11, M27, T1)
 
 1. THE secret SHALL exist in app memory only as bytes, from the moment it is decoded until the hardware imports of R3.2 or R3.3 are done, and SHALL then be overwritten with zeros. It SHALL never be written to storage, logs or the clipboard. *[design]* Avoid holding it in a `String` wherever the decoding allows it.
 2. FOR a scanned or typed entry, THE app SHALL import the secret as an HMAC key into StrongBox **and** into the TEE at the same time, under two temporary aliases, and SHALL zero the secret right after both imports, before the check screen is shown.
 3. FOR an imported entry, THE app SHALL import the key into the TEE only, with no check screen, and SHALL save the entry directly.
-4. THE StrongBox import SHALL be tried for every hash algorithm, unless the user has stopped StrongBox for that algorithm (R5.3).
+4. THE StrongBox import SHALL be tried for every hash algorithm, unless that algorithm is stopped (R5.3).
 5. AFTER an import, THE app SHALL read the key's actual security level (`KeyInfo.securityLevel`). IF a key landed in software, THEN the app SHALL delete it and refuse the entry with a message. THE app SHALL record the actual security level of every saved entry.
 6. EVERY TOTP key SHALL require user authentication for every single use (timeout 0) with `AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL`, and SHALL be created with `setInvalidatedByBiometricEnrollment(false)`, identical to passkeys (M10).
 7. AT app start, THE app SHALL delete every temporary alias that has no database row.
+8. THE app SHALL NOT offer any control that deletes several keys at once, neither TOTP keys nor passkeys, nor any control that resets or clears StrongBox or the TEE. Keys are deleted one entry at a time, through the trash (R10).
+9. THE QR scanner SHALL decode on the device only, SHALL copy each camera frame into a buffer owned by the app and zero it after each decode attempt, and SHALL stop the camera and zero the decoder's raw result right after the first successful decode (T1).
 
 ### Requirement 4: The check screen (M8)
 
@@ -66,24 +76,24 @@ The maintainer's decisions **M1–M25** are recorded in the [design's decision l
 6. WHEN the shown code expires on the check screen, THE screen SHALL offer **Show new code**, which asks for the biometric prompt again.
 7. WHEN the user cancels the check screen, the app goes to the background, or the app process ends, THE app SHALL discard both temporary aliases (in the last case at the next start, R3.7).
 
-### Requirement 5: StrongBox failure counter (M9)
+### Requirement 5: StrongBox failure counter (M9, M27)
 
 1. THE app SHALL keep one StrongBox failure counter per hash algorithm, persisted across app starts.
 2. THE counter SHALL increase by one on every **Code rejected, retry** for that algorithm, and SHALL be reset only by **Code accepted** on a StrongBox key of that algorithm.
-3. WHEN a counter reaches three, THE app SHALL offer **Stop using StrongBox for ‹algorithm›** and **Keep trying**. AFTER **Stop using StrongBox…**, new entries of that algorithm SHALL be imported into the TEE only, and the check screen SHALL behave as in R4.3.
-4. THE Info menu SHALL offer an entry that resets every stopped algorithm and every counter.
+3. WHEN a counter reaches three, THE app SHALL offer **Stop using StrongBox for ‹algorithm›** and **Keep trying**. AFTER **Stop using StrongBox…**, the algorithm is stopped: new entries of that algorithm SHALL be imported into the TEE only, and the check screen SHALL behave as in R4.3.
+4. FOR each stopped algorithm, THE Info menu SHALL offer **Try StrongBox again for ‹algorithm›**, which only makes new entries of that algorithm try StrongBox again and resets its counter. It SHALL NOT delete, move or change any key. With no stopped algorithm, no such entry SHALL be shown.
 
 ### Requirement 6: Navigation and search (M12, M13)
 
 1. THE app SHALL show a bottom navigation bar (Material 3 `NavigationBar`) with the destinations **TOTP** and **Passkeys**.
 2. ON every fresh start, THE app SHALL open on the TOTP view.
 3. THE views SHALL NOT be switched by a horizontal swipe, because row swipes delete and restore.
-4. THE (i) control SHALL stay the Info entry and SHALL hold the reset of R5.4.
+4. THE (i) control SHALL stay the Info entry and SHALL hold the entries of R5.4.
 5. EACH view SHALL have its own search field with its own placeholder ("Search codes", "Search passkeys"). Each field SHALL keep its text while the app runs, including across configuration changes and switching views, and SHALL start empty after a fresh start.
 
 ### Requirement 7: Showing a code (M14, M15, M18)
 
-1. WHEN the user taps a closed TOTP row, THE app SHALL show the biometric prompt, compute the code in hardware and show the code in the row instead of the name. IF the prompt is cancelled or fails, THEN the row SHALL stay closed.
+1. WHEN the user taps a closed TOTP row, THE app SHALL show the biometric prompt, compute the code in hardware and open the row (R8.2). IF the prompt is cancelled or fails, THEN the row SHALL stay closed.
 2. AT most one row SHALL be open. WHILE a row is open:
    1. a tap on another row SHALL close the open row and open the tapped one (R7.1);
    2. a tap on the open row's copy control SHALL copy the code (R9) and leave the row open;
@@ -91,42 +101,54 @@ The maintainer's decisions **M1–M25** are recorded in the [design's decision l
 3. WHEN the open row's code expires, THE row SHALL close.
 4. WHEN the app goes to the background, EVERY open row SHALL close.
 5. WHILE a code is shown (an open row, or the check screen), THE window SHALL have `FLAG_SECURE` set, and SHALL NOT have it otherwise.
+6. EACH time a code is shown, THE app SHALL store that moment as the entry's last use.
 
-### Requirement 8: The TOTP list row (M16, M19, M20)
+### Requirement 8: The TOTP list (M14, M16, M19, M20, M33)
 
-1. A closed row SHALL show the entry's name and its origin tag (R2.5).
-2. An open row SHALL show the code, a copy control and the countdown bar.
+1. A closed row SHALL show the entry's icon (R11), its name and its origin tag (R2.6).
+2. An open row SHALL keep the icon, SHALL show the code in large type and the name in small type at the row's top-start edge, and SHALL show a copy control, the "…" control and the countdown bar.
 3. THE countdown bar SHALL be a thin bar along the row's bottom edge that shrinks from full to empty over the period, with no numbers.
-4. A long press on a row, or the "…" control at the row's end (right in a left-to-right layout), SHALL open the entry's management screen.
+4. A long press on a row, or the "…" control at the row's end (right in a left-to-right layout), SHALL open the entry's management screen (R12).
 5. A swipe end-to-start on a row SHALL move the entry to the trash (R10).
+6. THE list SHALL be sorted alphabetically by name. *[design]* Locale-aware and case-insensitive, ties by creation date.
 
 ### Requirement 9: Copying (M17, M23)
 
 1. THE copy control SHALL put the code on the clipboard marked as sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`).
 2. WHEN the copied code expires, THE app SHALL clear the clipboard. *[design]* Clear it only if it still holds KeltKey's clip.
 
-### Requirement 10: Trash (M20, M21, M22)
+### Requirement 10: Trash (M20, M21, M22, M28)
 
 1. THE TOTP trash SHALL behave as the passkey trash (G1f): the same 30-day grace period, the same purge, the same collapsible **Recently deleted (N)** section, the same order, and an identical look and feel.
-2. A swipe start-to-end on a ghost SHALL restore it, as for passkeys.
-3. A closed ghost row SHALL look exactly like a passkey ghost row.
-4. A tap on a ghost SHALL show its code behind the same biometric prompt as R7.1. AN open ghost row SHALL have the red `errorContainer` background and, above the code, the warning "Deleted. Turn off 2FA at ‹issuer› now, or you may lose access." It SHALL NOT flash or animate for attention.
-5. *Delete now* on a ghost SHALL show the biometric prompt titled with the entry's name and carrying a warning to turn off 2FA at the site first. IF the prompt is cancelled or fails, THEN the ghost SHALL stay unchanged.
+2. EACH view SHALL have its own Recently deleted section: TOTP ghosts in the TOTP view, passkey ghosts in the Passkeys view.
+3. A swipe start-to-end on a ghost SHALL restore it, as for passkeys.
+4. A closed ghost row SHALL look exactly like a passkey ghost row.
+5. A tap on a ghost SHALL show its code behind the same biometric prompt as R7.1. AN open ghost row SHALL have the red `errorContainer` background and, above the code, the warning "Deleted. Turn off 2FA at ‹issuer› now, or you may lose access." It SHALL NOT flash or animate for attention.
+6. *Delete now* on a ghost SHALL show the biometric prompt titled with the entry's name and carrying a warning to turn off 2FA at the site first. IF the prompt is cancelled or fails, THEN the ghost SHALL stay unchanged.
 
-### Requirement 11: Texts on the Info page (M24)
+### Requirement 11: Site icons (M30)
+
+1. AN entry with a domain SHALL get its site icon exactly as a passkey does (G1d, G1e): one HTTPS fetch after the domain is set or changed, the manual refresh on the management screen, and the same display rules.
+2. AN entry without a domain, or without a fetched icon, SHALL show the KeltKey icon.
+
+### Requirement 12: The management screen (M19, M29, M30)
+
+1. THE management screen SHALL show the entry's icon with the manual refresh (R11.1), the name with the same rename dialog and rules as passkeys (G1d), the origin, the creation date, the last use (R7.6), the optional domain (editable) and the time to deletion (`Scheduled deletion:` as in G1f).
+2. *[design]* The domain is checked with the same URL rules as the favicon fetch; an invalid domain is refused with a message.
+3. A ghost's management screen SHALL offer *Restore* and *Delete now*, and SHALL NOT allow renaming or changing the domain, as for passkeys (G1f).
+4. WHEN two or more entries have the same name, EACH of them SHALL show its name followed by its creation date in italics, in the list and on the management screen.
+
+### Requirement 13: Texts (M24, M26)
 
 1. THE backup note on the Info page SHALL be adjusted so that it covers TOTP codes as well as passkeys, including that removing the screen lock deletes every key.
-2. Every new or changed text SHALL follow `keltkey-i18n.md`: catalog, contexts and every catalog folder in the same change.
+2. THE confirmed Welcome statement (`welcome_confirm`) SHALL name TOTP codes as well as passkeys.
+3. Every new or changed text SHALL follow `keltkey-i18n.md`: catalog, contexts and every catalog folder in the same change.
 
 ## Open points
 
 These need a maintainer decision before the design is final.
 
-1. **Welcome gate.** Creating a passkey is refused until the Welcome page is accepted (G1g). Does the same apply to adding a TOTP entry? Does the confirmed statement (`welcome_confirm`) change to name TOTP codes, given that 1h stores the accepted text and its hash?
-2. **Management screen.** Which fields does it show (for example issuer, account, algorithm, digits, period, security level, origin, created), and can the name be edited as for passkeys?
-3. **Icons.** Should TOTP rows show a site icon? The issuer is a name, not a domain, so the passkey favicon fetch does not apply directly.
-4. **Duplicates.** What happens when an entry with the same issuer and account already exists?
-5. **Import selection.** Does a Google Authenticator import take every account in the export, or does the user pick?
-6. **Trash sections.** Does each view have its own Recently deleted section (TOTP ghosts in the TOTP view, passkey ghosts in the Passkeys view)?
-7. **List order.** In which order are TOTP entries listed?
-8. **QR scanning.** Which scanner (for example ZXing or ML Kit's bundled model), given the new `CAMERA` permission and that no image may leave the device?
+1. **Existing acceptances.** The confirmed Welcome statement changes (R13.2), and 1h stores the accepted text and its hash. Does an acceptance of the old statement still count, or must the user accept the new one?
+2. **More properties on the management screen.** Should it also show the security level (StrongBox or TEE) as a pill, the algorithm, digits and period, and the account separately from the name?
+3. **The add control.** Proposed: a floating "+" button at the bottom end, above the navigation bar, in the TOTP view only, opening a bottom sheet with the message of R2.2 and the three ways (*Scan QR code*, *Type secret*, *Import from Google Authenticator*).
+4. **Same name, date shown.** R12.4 shows the creation date on every entry of a same-named group. Or should only the newer entries show it?
