@@ -58,7 +58,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: pure rules for StrongBox, clipboard clearing, camera permission and the check screen`.
   - _Requirements: R2.8, R4.1–R4.7, R5.1–R5.3, R9.2–R9.4_
 
-- [ ] 4. **Data layer and the shared purge** (§4, §10.1, T3, T28, M38). Depends on task 2.
+- [x] 4. **Data layer and the shared purge** (§4, §10.1, T3, T28, M38). Depends on task 2.
   - `data/TotpEntity.kt`: the entity exactly as §4.1 prints it, next to `TotpOrigin`. New `data/TotpDao.kt` with §4.2's queries. `data/KeltKeyDatabase.kt`: `entities = [CredentialEntity::class, TotpEntity::class]`, `abstract fun totpDao(): TotpDao`, §4.1's KDoc; `version = 1`; no migration, `autoMigrations` or fallback.
   - New `totp/TotpKeyException.kt` (`TotpKeyException(reason)` with `SOFTWARE`, `STRONGBOX_FAILED`, `IMPORT_FAILED`, `KEY_MISSING`, `INTERNAL`, `WELCOME_NOT_ACCEPTED`) and `totp/TotpKeyStore.kt` (§5.2, T5: `import`, `initMac`, `containsAlias`, `delete`, `aliases(prefix)`; the error log in the style of `HardwareKeyStore.code()`).
   - New `data/TotpRepository.kt(db, totpKeyStore)` (§4.2: one-to-one wrappers, `delete` key first then row, `purgeExpired` with `isExpired` from `data/Trash.kt`, `insertImported`, `insertChecked(entity, discardAlias)`, `setIcon`, `setDomain`).
