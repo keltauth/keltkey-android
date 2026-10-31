@@ -42,11 +42,11 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 
 ### Requirement 2: Adding an entry (M2, M3, M25, M26, M30, M31, M32, M35)
 
-1. THE TOTP view, and only the TOTP view, SHALL offer a floating "+" button at the bottom end, above the navigation bar. It SHALL open the scan screen directly, which offers all three ways at once: the camera preview for scanning, a text field to type a secret, and an **Import** button for a Google Authenticator export.
+1. THE TOTP view, and only the TOTP view, SHALL offer a floating "+" button at the bottom end, above the navigation bar. It SHALL open the scan screen directly, which offers all three ways at once: the camera preview scans both an `otpauth://totp/…` code and a Google Authenticator export, recognising which one it is, and a text field lets the user type a secret. There SHALL be no separate import button.
 2. THE scan screen SHALL show a message, in the same role as the passkey sheet's description (`create_entry_description`), saying that KeltKey cannot export the code and that the user should also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes.
 3. WHILE the Welcome page has not been accepted (G1g), THE app SHALL NOT add a TOTP entry, as it refuses to create a passkey.
 4. Typing SHALL accept the Base32 secret, the issuer, the username and an optional domain, and SHALL let the user choose algorithm, digits and period, preset to the RFC defaults.
-5. Importing SHALL accept `otpauth-migration://` QR codes, including exports split over several QR codes (batches), SHALL collect every QR code of a batch, and SHALL import every account of the export. The user deletes unwanted entries afterwards.
+5. Importing SHALL accept `otpauth-migration://` QR codes from the same scanner, including exports split over several QR codes (batches), SHALL collect every QR code of a batch, and SHALL import every account of the export. The user deletes unwanted entries afterwards.
 6. EVERY entry SHALL store its origin (QR, typed, imported) and SHALL show it as a tag, for all three origins.
 7. WHEN an entry with the same issuer and username already exists, THE app SHALL add the new entry anyway (R12.4).
 8. THE app SHALL request the `CAMERA` permission only when the scan screen opens, never at start and never for passkeys. IF the permission is refused, THEN the scan screen SHALL offer typing only, with a hint to the app's settings.
@@ -83,13 +83,15 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 3. WHEN a counter reaches three, THE app SHALL offer **Stop using StrongBox for ‹algorithm›** and **Keep trying**. AFTER **Stop using StrongBox…**, the algorithm is stopped: new entries of that algorithm SHALL be imported into the TEE only, and the check screen SHALL behave as in R4.3.
 4. FOR each stopped algorithm, THE Info menu SHALL offer **Try StrongBox again for ‹algorithm›**, which only makes new entries of that algorithm try StrongBox again and resets its counter. It SHALL NOT delete, move or change any key. With no stopped algorithm, no such entry SHALL be shown.
 
-### Requirement 6: Navigation and search (M12, M13)
+### Requirement 6: Navigation, Info page and search (M12, M13, M36)
 
 1. THE app SHALL show a bottom navigation bar (Material 3 `NavigationBar`) with the destinations **TOTP** and **Passkeys**.
-2. ON every fresh start, THE app SHALL open on the TOTP view.
+2. ON a fresh start, THE app SHALL open on the TOTP view wherever it opened the passkey list before. The other start screens stay: the Welcome page while not accepted, and the Info page at Setup while KeltKey is turned off (G1g M16).
 3. THE views SHALL NOT be switched by a horizontal swipe, because row swipes delete and restore.
 4. THE (i) control SHALL stay the Info entry and SHALL hold the entries of R5.4.
 5. EACH view SHALL have its own search field with its own placeholder ("Search codes", "Search passkeys"). Each field SHALL keep its text while the app runs, including across configuration changes and switching views, and SHALL start empty after a fresh start.
+6. THE Info page's back arrow and system back SHALL return to the view the Info page was opened from, or to the TOTP view when it was not opened from a view.
+7. THE Info page's *Show passkeys* button SHALL be replaced by two buttons in the order of the navigation bar: **Show codes**, which opens the TOTP view, and **Show passkeys**.
 
 ### Requirement 7: Showing a code (M14, M15, M18)
 
@@ -111,6 +113,7 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 4. A long press on a row, or the "…" control at the row's end (right in a left-to-right layout), SHALL open the entry's management screen (R12).
 5. A swipe end-to-start on a row SHALL move the entry to the trash (R10).
 6. THE list SHALL be sorted alphabetically by name. *[design]* Locale-aware and case-insensitive, ties by creation date.
+7. WHEN two or more entries have the same name, EVERY one of them except the oldest SHALL show, in the list, its name followed by its creation date in italics.
 
 ### Requirement 9: Copying (M17, M23)
 
@@ -133,23 +136,19 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 
 ### Requirement 12: The management screen (M19, M29, M30)
 
-1. THE management screen SHALL show the entry's icon with the manual refresh (R11.1), the name with the same rename dialog and rules as passkeys (G1d), the username, the origin, the security level (StrongBox or TEE) as a pill, the algorithm with digits and period (for example "SHA-1 · 6 digits · 30 s"), the creation date, the last use (R7.6), the optional domain (editable) and the time to deletion (`Scheduled deletion:` as in G1f).
+1. THE management screen SHALL show the entry's icon with the manual refresh (R11.1), the plain name with the same rename dialog and rules as passkeys (G1d), the username, the origin, the security level (StrongBox or TEE) as a pill, the algorithm with digits and period (for example "SHA-1 · 6 digits · 30 s"), the creation date, the last use (R7.6), the optional domain (editable) and the time to deletion (`Scheduled deletion:` as in G1f).
 2. *[design]* The domain is checked with the same URL rules as the favicon fetch; an invalid domain is refused with a message.
 3. A ghost's management screen SHALL offer *Restore* and *Delete now*, and SHALL NOT allow renaming or changing the domain, as for passkeys (G1f).
-4. WHEN two or more entries have the same name, EVERY one of them except the oldest SHALL show its name followed by its creation date in italics, in the list and on the management screen.
 
-### Requirement 13: Texts and acceptance (M24, M26, M36)
+### Requirement 13: Texts and acceptance (M24, M26)
 
 1. THE backup note on the Info page SHALL be adjusted so that it covers TOTP codes as well as passkeys, including that removing the screen lock deletes every key.
 2. THE confirmed Welcome statement (`welcome_confirm`) SHALL name TOTP codes as well as passkeys.
-3. THE Welcome acceptance SHALL carry a version. THE app SHALL hold the current acceptance version; WHILE the stored version is lower, THE gate SHALL ask for acceptance again, and a new acceptance SHALL store the new text, the acceptance date and the version. This spec SHALL increase the version.
+3. BECAUSE the en_US statement changes, THE existing gate (G1h M4) SHALL ask every user to accept again and SHALL store the new text and date. No version counter SHALL be added.
 4. Every new or changed text SHALL follow `keltkey-i18n.md`: catalog, contexts and every catalog folder in the same change.
 
 ## Open points
 
 These need a maintainer decision before the design is final.
 
-1. **Version and hash.** Today the gate already asks again whenever the en_US statement changes, typo fixes included, by comparing a stored hash (G1h M4). Does the version replace that check, so that only a version increase asks again, or do both apply?
-2. **The Import button.** The scanner can tell a normal `otpauth://totp/…` code from a Google Authenticator export by itself, batches included. Is the separate Import button still wanted, or does scanning cover both?
-3. **Start screen while KeltKey is turned off.** Today an accepted fresh start with KeltKey turned off as a passkey provider opens the Info page at Setup (G1g M16). Does that stay, or does the app always open on TOTP, since TOTP codes do not need the provider?
-4. **Info page exits.** The Info page's back arrow and its *Show passkeys* button lead to the passkey list (G1g M6, M20). Should back return to the view the user came from, and does *Show passkeys* stay, change, or go?
+1. **Navigation label.** The bar's first destination is called **TOTP**, while the Info button says *Show codes* and the search says *Search codes*. Should the destination be called **Codes**?
