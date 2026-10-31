@@ -178,20 +178,20 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: the Welcome statement and the backup note cover TOTP codes`.
   - _Requirements: R13.1–R13.4_
 
-- [ ] 16. **Catalog completeness** (§12). Depends on task 15.
+- [x] 16. **Catalog completeness** (§12). Depends on task 15.
   - Check that every key of §12 *Added* and the 31 twins exist in `values/strings.xml`, in `TRANSLATION_KEYS.md` and in each of the 34 folders; that the catalog's count line reads 228 / 218 / 10 / 9; and that each folder's twins use that folder's word for a code (spot-read French, Spanish and German `explain_code_deleted` and `code_ghost_row_a11y`).
   - Verify: the gate passes, `TranslationCatalogTest` included.
   - Commit only if something was fixed: `fix(i18n): complete the TOTP code strings`.
   - _Requirements: R13.4_
 
-- [ ] 17. **README and ROADMAP** (§16). Depends on task 16.
+- [x] 17. **README and ROADMAP** (§16). Depends on task 16.
   - `README.md`: every change of §16 (tagline, *Why*, *Backups*, *Turning KeltKey on* step 1 with the new `welcome_confirm`, *Status*, the Info-page and passkey-list bullets, *Requirements*, the "TOTP codes" paragraph, *How you can lose your passkeys and TOTP codes*, *Security model and limitations*, the upgrade note in *Dev and release builds*, the italic notes on checks 1, 69, 70, 73, 80 and 82, checks 128–153 all ⬜ with titles equal to `device-test.md`, the checks paragraph sentence "Checks 128–153 for TOTP codes (details in the [TOTP codes device test](.kiro/specs/totp-codes/device-test.md)) have not been run yet.", and *License* naming the four icons, ZXing and CameraX).
   - `ROADMAP.md` goal 7: "…; open points remain." becomes §16's sentence.
   - Verify: the gate passes. README checks run 1–153 without gaps; every title of 128–153 matches `device-test.md`; `git diff --stat` touches only `README.md` and `ROADMAP.md`.
   - Commit `docs: TOTP codes in the README and the roadmap; device checks 128-153`.
   - _Requirements: R13.1 (README backup text)_
 
-- [ ] 18. **Final gate and diff review** (no code change). Depends on tasks 2–17.
+- [x] 18. **Final gate and diff review** (no code change). Depends on tasks 2–17.
   - Fill check 152's table in `device-test.md` from the committed `values-*/strings.xml` (G6).
   - Run the gate from clean: `./gradlew --no-daemon clean assembleDebug testDebugUnitTest lintDebug`. Compare with task 1's baseline: the new test classes of §15, 0 lint errors, new warnings limited to the recorded ones.
   - Review `git diff 1f44da8..HEAD`: the *Not changed* files and the earlier spec folders have an empty diff; `versionCode` and `version = 1` are unchanged; no `Migration`; `.kiro/specs/totp-codes/` holds exactly the four files; nothing under `.agents/` is tracked; `grep -rn "Log\.[diwe](.*\(secret\|code\b\|issuer\|userName\|marker\)" app/src/main/java/net/keltsch/keltkey/totp app/src/main/java/net/keltsch/keltkey/ui/codes` shows no line that logs one of these values.

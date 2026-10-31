@@ -124,7 +124,40 @@ No line may contain a secret, a code, an issuer, a username or the clipboard mar
 
   | Folder | Tag | `nav_codes` | `codes_search_hint` |
   |---|---|---|---|
-  | *(filled in by tasks.md task 18 from the committed `strings.xml` files)* | | | |
+  | `values-en-rGB/` | `en-GB` | Codes | Search codes |
+  | `values-de-rDE/` | `de-DE` | Codes | Codes suchen |
+  | `values-de-rCH/` | `de-CH` | Codes | Codes suchen |
+  | `values-fr-rFR/` | `fr-FR` | Codes | Rechercher des codes |
+  | `values-fr-rCA/` | `fr-CA` | Codes | Rechercher des codes |
+  | `values-it-rIT/` | `it-IT` | Codici | Cerca codici |
+  | `values-es-rES/` | `es-ES` | Códigos | Buscar códigos |
+  | `values-es-rUS/` | `es-US` | Códigos | Buscar códigos |
+  | `values-ca-rES/` | `ca-ES` | Codis | Cerca codis |
+  | `values-pt-rPT/` | `pt-PT` | Códigos | Pesquisar códigos |
+  | `values-pt-rBR/` | `pt-BR` | Códigos | Pesquisar códigos |
+  | `values-nb-rNO/` | `nb-NO` | Koder | Søk i koder |
+  | `values-da-rDK/` | `da-DK` | Koder | Søg i koder |
+  | `values-sv-rSE/` | `sv-SE` | Koder | Sök efter koder |
+  | `values-en-rCA/` | `en-CA` | Codes | Search codes |
+  | `values-nl-rNL/` | `nl-NL` | Codes | Codes zoeken |
+  | `values-fi-rFI/` | `fi-FI` | Koodit | Hae koodeja |
+  | `values-pl-rPL/` | `pl-PL` | Kody | Szukaj kodów |
+  | `values-cs-rCZ/` | `cs-CZ` | Kódy | Hledat kódy |
+  | `values-sk-rSK/` | `sk-SK` | Kódy | Hľadať kódy |
+  | `values-uk-rUA/` | `uk-UA` | Коди | Шукати коди |
+  | `values-ro-rRO/` | `ro-RO` | Coduri | Caută coduri |
+  | `values-hu-rHU/` | `hu-HU` | Kódok | Kódok keresése |
+  | `values-tr-rTR/` | `tr-TR` | Kodlar | Kodlarda ara |
+  | `values-el-rGR/` | `el-GR` | Κωδικοί | Αναζήτηση κωδικών |
+  | `values-ja-rJP/` | `ja-JP` | コード | コードを検索 |
+  | `values-ko-rKR/` | `ko-KR` | 코드 | 코드 검색 |
+  | `values-zh-rCN/` | `zh-CN` | 验证码 | 搜索验证码 |
+  | `values-zh-rTW/` | `zh-TW` | 驗證碼 | 搜尋驗證碼 |
+  | `values-zh-rHK/` | `zh-HK` | 驗證碼 | 搜尋驗證碼 |
+  | `values-in-rID/` | `id-ID` | Kode | Telusuri kode |
+  | `values-vi-rVN/` | `vi-VN` | Mã | Tìm mã |
+  | `values-ar/` | `ar` | الرموز | البحث في الرموز |
+  | `values-iw-rIL/` | `he-IL` | קודים | חיפוש קודים |
 
 - [ ] **153. Code grammar in French, Spanish and German.** Under `fr-FR`, `es-ES` and `de-DE`, open a trashed code's management screen and tap the *Deleted* pill; open a trashed code row with TalkBack on.
   *Expected:* the pill's explanation and the row's TalkBack words agree with that language's word for a code (French and Spanish masculine "code" / "código", German without "Passkey"), not with the word for a passkey; the passkey card's *Deleted* explanation still reads as before.
