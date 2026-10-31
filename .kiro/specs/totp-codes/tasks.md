@@ -51,7 +51,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: pure TOTP parsers, Base32, code computation and name cleaning`.
   - _Requirements: R1.1, R1.2, R2.4, R2.5, R2.9, R3.1, R8.3 (expiry)_
 
-- [ ] 3. **Pure flow rules and their tests** (§7.2, §7.5, §7.6, §9, T11, T12, T17, T21, M8, M9, M17, M35). Depends on task 2.
+- [x] 3. **Pure flow rules and their tests** (§7.2, §7.5, §7.6, §9, T11, T12, T17, T21, M8, M9, M17, M35). Depends on task 2.
   - New `totp/StrongBoxRules.kt` (§7.5), `totp/ClipRules.kt` (`Pending(marker, clearAt)`, `ClipDecision`, `decide`, §9), `ui/codes/CameraRules.kt` (`CameraPermission`, `cameraPermission`, `plusTarget`, `useCameraTarget`, `launchOnEntry` as §7.2 prints them, and `CodesScreen` per G1), `ui/codes/CheckFlow.kt` (the state and every transition of §7.6's table as pure functions, including `codeShownForKey`, `autoPromptDone`, the stop offer, and `isStale(started, current)`).
   - Tests: `totp/StrongBoxRulesTest`, `totp/ClipRulesTest`, `ui/codes/CameraRulesTest`, `ui/codes/CheckFlowTest`, exactly §15's cases.
   - Verify: the four test classes pass; the gate passes.
