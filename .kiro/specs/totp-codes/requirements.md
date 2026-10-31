@@ -12,7 +12,7 @@ A site also keeps the secret, and a secret that was typed or imported has been s
 
 The app gains a bottom navigation bar with **Codes** and **Passkeys** views and opens on Codes, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M36** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+The maintainer's decisions **M1–M37** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 
@@ -28,6 +28,7 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 - **Check screen:** the screen after scanning or typing that shows a code for the user to verify at the site before the entry is saved.
 - **StrongBox failure counter:** a per-hash-algorithm count of "Code rejected, retry" choices.
 - **Stopped algorithm:** a hash algorithm for which the user chose not to try StrongBox any more (R5.3).
+- **Broken entry:** a TOTP entry whose Keystore key is gone, the same meaning as a broken passkey (G1b glossary).
 - **Codes view, Passkeys view:** the two destinations of the bottom navigation bar; the Codes view lists the TOTP entries.
 - **Open row:** a TOTP list row that currently shows its code.
 - **Ghost, trash, Recently deleted section, grace period, purge, Delete now:** as in the passkey trash (G1f glossary), applied to TOTP entries.
@@ -149,3 +150,10 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 2. THE confirmed Welcome statement (`welcome_confirm`) SHALL name TOTP codes as well as passkeys.
 3. BECAUSE the en_US statement changes, THE existing gate (G1h M4) SHALL ask every user to accept again and SHALL store the new text and date. No version counter SHALL be added.
 4. Every new or changed text SHALL follow `keltkey-i18n.md`: catalog, contexts and every catalog folder in the same change.
+
+### Requirement 14: Broken entries (M37)
+
+1. A TOTP entry whose Keystore key is gone SHALL be broken, detected the same way as a broken passkey.
+2. A broken entry SHALL be presented exactly like a broken passkey, in the list and on the management screen: struck-through name, the red prohibition sign on its icon, the *Broken* pill with its explanation instead of the security-level pill, and no icon refresh.
+3. A broken entry SHALL be deleted exactly like a broken passkey: a swipe end-to-start or *Delete* deletes it for good without a prompt; a broken ghost offers no restore, and its *Delete now* needs no prompt.
+4. A tap on a broken entry SHALL NOT show the biometric prompt or a code; it SHALL open the entry's management screen.

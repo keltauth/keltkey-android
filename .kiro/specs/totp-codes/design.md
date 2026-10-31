@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) · [spec conventions](../../steering/keltkey-specs.md) · [passkey trash design](../passkey-trash/design.md) ("G1f-M*n*"/"G1f-T*n*") · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g-M*n*")
 
-**Citation style.** This spec's maintainer decisions are **M1–M36**, its technical decisions **T1**. Decisions of earlier specs are always qualified (`G1f-M21`).
+**Citation style.** This spec's maintainer decisions are **M1–M37**, its technical decisions **T1**. Decisions of earlier specs are always qualified (`G1f-M21`).
 
 ## 0. Decision log (authority)
 
@@ -46,6 +46,7 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | M34 | **TOTP list rows have the passkey row format:** two lines, the site name on the first and the username below it. | — |
 | M35 | **The add control is a floating "+" button** at the bottom end, above the navigation bar, in the Codes view only. It opens the scan screen directly: camera preview, a text field to type a secret, and the message of M25. The scanner recognises an `otpauth://totp/…` code and a Google Authenticator export (batches included) by itself; there is no separate import button. The camera permission is asked when this screen opens; if refused, the screen offers typing only, with a hint to the app's settings. | — |
 | M36 | **Info page exits.** The back arrow and system back return to the view the Info page was opened from; with no such view (a fresh start that opened the Info page) they go to the Codes view. The *Show passkeys* button is replaced by two buttons in the order of the navigation bar: **Show codes** and **Show passkeys**. | **G1g M6** (back shows the passkey list), **G1g M20** (one *Show passkeys* button) |
+| M37 | **Broken TOTP entries are handled exactly like broken passkeys.** An entry whose key is gone (for example after the screen lock was removed) is *broken*: struck-through name, red prohibition sign on the icon, *Broken* pill instead of the security-level pill, no icon refresh, swipe end-to-start deletes it for good without a prompt, a broken ghost has no restore and *Delete now* needs no prompt (G1b M8, M9, M11, M13; G1e M8, M10, M11; G1f M3, M5, M9). A broken entry shows no code: a tap opens its management screen instead. | — |
 
 ### 0.2 Consequences recorded explicitly
 
