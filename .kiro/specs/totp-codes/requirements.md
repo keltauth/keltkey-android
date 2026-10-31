@@ -119,7 +119,9 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 ### Requirement 9: Copying (M17, M23)
 
 1. THE copy control SHALL put the code on the clipboard marked as sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`).
-2. WHEN the copied code expires, THE app SHALL clear the clipboard. *[design]* Clear it only if it still holds KeltKey's clip.
+2. ONE period after the copied code expires, THE app SHALL clear KeltKey's clip from the clipboard. *[design]* This also has to happen while the app is in the background.
+3. WHEN the user shows a new code after a successful prompt (an open row, the check screen or a trashed entry), THE app SHALL clear KeltKey's earlier clip at once.
+4. THE app SHALL clear the clipboard only while it still holds KeltKey's clip, and SHALL leave any other content alone.
 
 ### Requirement 10: Trash (M20, M21, M22, M28)
 

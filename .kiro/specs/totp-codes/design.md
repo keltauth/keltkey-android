@@ -26,7 +26,7 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | M14 | **Tap a row → biometric prompt → the row opens:** it keeps its icon, shows the code in large type and the name in small type at the row's top-start edge. At most one open row. Another row: closes the current, opens the other. The copy control: copies, row stays open. Anywhere else, the open row itself included: closes it. | — |
 | M15 | **An open row closes when its code expires**, and every open row closes when the app goes to the background. | — |
 | M16 | **Countdown:** a thin bar along the open row's bottom edge, shrinking from full to empty over the period, no numbers. | — |
-| M17 | **Copy:** the clip is marked sensitive (`EXTRA_IS_SENSITIVE`) and the clipboard is cleared when the code expires. | — |
+| M17 | **Copy:** the clip is marked sensitive (`EXTRA_IS_SENSITIVE`). KeltKey's clip is cleared **one period after the code expires** (most sites accept ±1 time step, RFC 6238 §5.2), and earlier, **as soon as the user shows any new code** after a successful prompt: in the list, on the check screen or on a trashed entry. Only KeltKey's own clip is ever cleared; anything else on the clipboard is left alone. | — |
 | M18 | **`FLAG_SECURE` only while a code is shown** (an open row or the check screen). | — |
 | M19 | **Management** by a long press or the "…" control at the row's end. The open row has room for both the copy control and "…". | — |
 | M20 | **Swipe end-to-start moves an entry to the trash; swipe start-to-end restores a ghost.** The TOTP trash is the passkey trash's twin: same handling, same expandable *Recently deleted (N)* header, identical look and feel. | — |
