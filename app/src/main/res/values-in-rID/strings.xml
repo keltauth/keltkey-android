@@ -135,4 +135,45 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Muat ulang ikon situs</string>
     <string name="refresh_icon_busy">Memuat ulang ikon situs</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Kunci dari kode ini disimpan di chip keamanan terpisah (StrongBox) di ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey.</string>
+    <string name="explain_code_tee">Kunci dari kode ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey.</string>
+    <string name="explain_code_unknown_secure">Kunci dari kode ini disimpan di hardware aman ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey. KeltKey tidak dapat mengetahui jenis hardware aman tersebut.</string>
+    <string name="explain_code_broken">Kode ini masih tercantum di KeltKey, tetapi kuncinya di hardware aman ponsel sudah tidak ada, sehingga tidak dapat lagi menampilkan kode.</string>
+    <string name="code_deleted_pill">Dihapus</string>
+    <string name="code_broken_pill">Rusak</string>
+    <string name="explain_code_deleted">Akan dihapus secara permanen %1$s. Pulihkan agar tetap tersimpan.</string>
+    <string name="explain_code_deleted_broken">Akan dibuang %1$s.</string>
+    <string name="code_ghost_row_a11y">dihapus, akan dibuang %1$s</string>
+    <string name="codes_recently_deleted_header">Baru saja dihapus (%1$d)</string>
+    <string name="code_label_created">Dibuat:</string>
+    <string name="code_label_last_used">Terakhir digunakan:</string>
+    <string name="code_label_scheduled_deletion">Jadwal penghapusan:</string>
+    <string name="code_scheduled_deletion_none">tidak ada</string>
+    <string name="code_never">tidak pernah</string>
+    <string name="code_unnamed_account">Akun tanpa nama</string>
+    <string name="code_restore">Pulihkan</string>
+    <string name="code_delete">Hapus</string>
+    <string name="code_delete_now">Hapus sekarang</string>
+    <string name="code_countdown_under_an_hour">dalam waktu kurang dari satu jam</string>
+    <plurals name="code_countdown_days">
+        <item quantity="other">dalam %d hari</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="other">dalam %d jam</item>
+    </plurals>
+    <string name="code_edit_name">Edit nama</string>
+    <string name="code_edit_name_title">Edit nama</string>
+    <string name="code_edit_name_label">Nama</string>
+    <string name="code_name_default">Gunakan default</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="other">Terlalu panjang: %1$d karakter, maksimum %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Berisi karakter kontrol atau karakter format yang tidak terlihat.</string>
+    <string name="code_name_broken_a11y">%1$s, rusak</string>
+    <string name="code_pill_a11y">%1$s. Ketuk untuk mempelajari artinya.</string>
+    <string name="code_refresh_icon">Muat ulang ikon situs</string>
+    <string name="code_refresh_icon_busy">Memuat ulang ikon situs</string>
+    <string name="codes_search_clear">Hapus filter</string>
+    <string name="code_security_level_unknown_secure">Hardware aman</string>
 </resources>

@@ -134,4 +134,45 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">サイトのアイコンを更新</string>
     <string name="refresh_icon_busy">サイトのアイコンを更新しています</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">このコードの鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_code_tee">このコードの鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_code_unknown_secure">このコードの鍵は、このスマートフォンの安全なハードウェアに保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、それがどの種類の安全なハードウェアかを判別できませんでした。</string>
+    <string name="explain_code_broken">このコードは KeltKey に表示されたままですが、スマートフォンの安全なハードウェア内の鍵がなくなっているため、コードを表示できなくなりました。</string>
+    <string name="code_deleted_pill">削除済み</string>
+    <string name="code_broken_pill">使用不可</string>
+    <string name="explain_code_deleted">%1$sに完全に削除されます。残すには復元してください。</string>
+    <string name="explain_code_deleted_broken">%1$sに削除されます。</string>
+    <string name="code_ghost_row_a11y">削除済み、%1$sに削除されます</string>
+    <string name="codes_recently_deleted_header">最近削除した項目（%1$d）</string>
+    <string name="code_label_created">作成日：</string>
+    <string name="code_label_last_used">最終使用日：</string>
+    <string name="code_label_scheduled_deletion">削除予定：</string>
+    <string name="code_scheduled_deletion_none">なし</string>
+    <string name="code_never">未使用</string>
+    <string name="code_unnamed_account">名前のないアカウント</string>
+    <string name="code_restore">復元</string>
+    <string name="code_delete">削除</string>
+    <string name="code_delete_now">今すぐ削除</string>
+    <string name="code_countdown_under_an_hour">1 時間以内</string>
+    <plurals name="code_countdown_days">
+        <item quantity="other">%d 日後</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="other">%d 時間後</item>
+    </plurals>
+    <string name="code_edit_name">名前を編集</string>
+    <string name="code_edit_name_title">名前の編集</string>
+    <string name="code_edit_name_label">名前</string>
+    <string name="code_name_default">デフォルトを使用</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="other">長すぎます：%1$d 文字（最大 %2$d 文字）。</item>
+    </plurals>
+    <string name="code_name_error_forbidden">制御文字または見えない書式設定文字が含まれています。</string>
+    <string name="code_name_broken_a11y">%1$s、使用不可</string>
+    <string name="code_pill_a11y">%1$s。タップすると意味を確認できます。</string>
+    <string name="code_refresh_icon">サイトのアイコンを更新</string>
+    <string name="code_refresh_icon_busy">サイトのアイコンを更新しています</string>
+    <string name="codes_search_clear">絞り込みをクリア</string>
+    <string name="code_security_level_unknown_secure">安全なハードウェア</string>
 </resources>

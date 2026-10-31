@@ -8,6 +8,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -22,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -181,11 +184,14 @@ private fun BrokenChipOverlay(chip: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** Words for the two visual cues; null when the plain name already says everything. */
+/**
+ * Words for the two visual cues; null when the plain name already says everything. The broken word
+ * comes from [texts] (T29); the attested variants stay passkey keys, because a code is never attested.
+ */
 @Composable
-private fun nameA11y(name: String, attested: Boolean, broken: Boolean): String? = when {
+private fun nameA11y(name: String, attested: Boolean, broken: Boolean, texts: EntryTexts): String? = when {
     attested && broken -> stringResource(R.string.name_broken_attested_a11y, name)  // "<name>, attested, broken"
-    broken -> stringResource(R.string.name_broken_a11y, name)                       // "<name>, broken"
+    broken -> stringResource(texts.nameBrokenA11y, name)                            // "<name>, broken"
     attested -> stringResource(R.string.name_marker_a11y, name)                     // "<name>, attested"
     else -> null                                                                    // no override needed
 }
@@ -254,14 +260,14 @@ private fun RefreshBadge(chip: Dp, modifier: Modifier = Modifier) {
     }
 }
 
+/** [broken] is the same signal the name line uses (`!hasKey`); [texts] gives the refresh words (T29). */
 @Composable
-private fun HeaderIcon(item: CredentialItem, action: IconAction) {
+private fun HeaderIcon(icon: ImageBitmap?, broken: Boolean, action: IconAction, texts: EntryTexts) {
     val size = headerIconSize()
-    val broken = !item.hasKey                                   // the same signal the name line uses
     val refresh = action as? IconAction.Refresh                 // bound once; null for a list row
     val busy = refresh?.refreshing == true
     val desc = refresh?.let {
-        stringResource(if (it.refreshing) R.string.refresh_icon_busy else R.string.refresh_icon)
+        stringResource(if (it.refreshing) texts.refreshIconBusy else texts.refreshIcon)
     }
     Box(
         Modifier
@@ -283,7 +289,7 @@ private fun HeaderIcon(item: CredentialItem, action: IconAction) {
                 // Replaces the chip's content for the duration of the fetch (M4).
                 CircularProgressIndicator(Modifier.size(size))
             } else {
-                CredentialIconChip(item.icon, size)             // unchanged: full size, unclipped (G1d-D19)
+                CredentialIconChip(icon, size)                  // unchanged: full size, unclipped (G1d-D19)
                 // Data-driven, both hosts (M10, §7.4).
                 if (broken) BrokenChipOverlay(size)
                 else if (refresh != null) RefreshBadge(size, Modifier.align(Alignment.BottomEnd))
@@ -293,8 +299,24 @@ private fun HeaderIcon(item: CredentialItem, action: IconAction) {
 }
 
 /**
+ * What the shared header shows (totp-codes §8.4, T19). [user] arrives with its fallback already
+ * applied; [nameSuffix] (a code's creation date when its name repeats, M33) is drawn italic after the
+ * name and never struck through; [tag] (a code's origin, M3) follows it in a small surface.
+ */
+class EntryHeaderData(
+    val name: String,
+    val nameSuffix: String?,
+    val tag: String?,
+    val user: String,
+    val icon: ImageBitmap?,
+    val broken: Boolean,
+    val attested: Boolean,
+)
+
+/**
  * The two-line passkey block: site icon · stored display name (struck through when broken) + marker /
- * username · trailing control. The only copy — the list row and the detail header both use it (M4).
+ * username · trailing control. The list row and the detail header both use it (M4); it maps the
+ * passkey onto [EntryHeader] with [PASSKEY_TEXTS], so it renders and reads exactly as before (T19).
  */
 @Composable
 fun CredentialHeader(
@@ -304,37 +326,88 @@ fun CredentialHeader(
     modifier: Modifier = Modifier,
 ) {
     val entity = item.entity
-    val name = entity.displayName                           // stored (favicon-display-name D4)
-    val attested = entity.attestation.isAttested            // §7
-    val broken = !item.hasKey                               // the same signal the list already computes
-    val cue = brokenCue(MaterialTheme.typography.titleMedium, broken, attested)   // §8.5 — the one place for the name line (the chip's cue is BrokenChipOverlay, T12)
-    val nameForA11y = nameA11y(name, attested, broken)      // §8.5 — words, never a style
+    val data = EntryHeaderData(
+        name = entity.displayName,                          // stored (favicon-display-name D4)
+        nameSuffix = null,
+        tag = null,
+        user = entity.displayUser(stringResource(PASSKEY_TEXTS.unnamedAccount)),
+        icon = item.icon,
+        broken = !item.hasKey,                              // the same signal the list already computes
+        attested = entity.attestation.isAttested,           // §7
+    )
+    EntryHeader(data, PASSKEY_TEXTS, trailing, iconAction, modifier)
+}
+
+/**
+ * The two-line block of either kind of entry (totp-codes T19): icon · name (struck through when broken)
+ * + marker, italic suffix and tag / username · trailing control. [texts] supplies the broken name's
+ * TalkBack words, the pencil's and the refresh button's descriptions (T29). TalkBack reads a list row
+ * as one element, with the broken word from `nameA11y`.
+ */
+@Composable
+fun EntryHeader(
+    data: EntryHeaderData,
+    texts: EntryTexts,
+    trailing: HeaderTrailing,
+    iconAction: IconAction,
+    modifier: Modifier = Modifier,
+) {
+    val cue = brokenCue(MaterialTheme.typography.titleMedium, data.broken, data.attested)   // §8.5 — the one place for the name line (the chip's cue is BrokenChipOverlay, T12)
+    val nameForA11y = nameA11y(data.name, data.attested, data.broken, texts)               // §8.5 — words, never a style
 
     Row(modifier, verticalAlignment = Alignment.Top) {
-        HeaderIcon(item, iconAction)
+        HeaderIcon(data.icon, data.broken, iconAction, texts)
         Spacer(Modifier.width(HEADER_GAP))
         Column(Modifier.weight(1f)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                // Not a merge boundary: merges into the row (passkey-trash §8.1), so a list row stays one TalkBack element.
-                modifier = if (nameForA11y != null) Modifier.clearAndSetSemantics {
-                    contentDescription = nameForA11y       // "<name>, attested", "<name>, broken", or both
-                } else Modifier,
-            ) {
-                Text(
-                    name,
-                    Modifier.weight(1f, fill = false),      // shrinks before the marker does
-                    style = cue.nameStyle,                  // LineThrough iff broken
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                cue.markers.forEach { marker ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    // Not a merge boundary: merges into the row (passkey-trash §8.1), so a list row stays one
+                    // TalkBack element. Shrinks before the suffix and the tag do.
+                    modifier = Modifier.weight(1f, fill = false).then(
+                        if (nameForA11y != null) Modifier.clearAndSetSemantics {
+                            contentDescription = nameForA11y       // "<name>, attested", "<name>, broken", or both
+                        } else Modifier,
+                    ),
+                ) {
+                    Text(
+                        data.name,
+                        Modifier.weight(1f, fill = false),      // shrinks before the marker does
+                        style = cue.nameStyle,                  // LineThrough iff broken
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    cue.markers.forEach { marker ->
+                        Spacer(Modifier.width(4.dp))
+                        Text(marker, style = MaterialTheme.typography.titleMedium)   // never struck (D22)
+                    }
+                }
+                data.nameSuffix?.let { suffix ->
                     Spacer(Modifier.width(4.dp))
-                    Text(marker, style = MaterialTheme.typography.titleMedium)   // never struck (D22)
+                    Text(
+                        suffix,
+                        style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic),  // never struck
+                        maxLines = 1,
+                    )
+                }
+                data.tag?.let { tag ->
+                    Spacer(Modifier.width(6.dp))
+                    Surface(
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ) {
+                        Text(
+                            tag,
+                            Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
             Text(
-                entity.displayUser(stringResource(R.string.unnamed_account)),
+                data.user,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -344,7 +417,7 @@ fun CredentialHeader(
             HeaderTrailing.None -> Unit
             // IconButton gives the 48 dp target.
             is HeaderTrailing.Edit -> IconButton(trailing.onClick, Modifier.align(Alignment.CenterVertically)) {
-                Icon(Icons.Filled.Edit, stringResource(R.string.edit_name))
+                Icon(Icons.Filled.Edit, stringResource(texts.editName))
             }
         }
     }

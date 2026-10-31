@@ -137,4 +137,48 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Päivitä sivuston kuvake</string>
     <string name="refresh_icon_busy">Päivitetään sivuston kuvaketta</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Tämän koodin avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
+    <string name="explain_code_tee">Tämän koodin avainta säilytetään puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
+    <string name="explain_code_unknown_secure">Tämän koodin avainta säilytetään puhelimen suojatussa laitteistossa, eikä sitä voi kopioida pois, ei edes KeltKey. KeltKey ei pystynyt selvittämään, millaisesta suojatusta laitteistosta on kyse.</string>
+    <string name="explain_code_broken">Tämä koodi näkyy vielä KeltKey-sovelluksessa, mutta sen avain on kadonnut puhelimen suojatusta laitteistosta, joten se ei voi enää näyttää koodeja.</string>
+    <string name="code_deleted_pill">Poistettu</string>
+    <string name="code_broken_pill">Viallinen</string>
+    <string name="explain_code_deleted">Poistetaan pysyvästi %1$s. Palauta se, jos haluat säilyttää sen.</string>
+    <string name="explain_code_deleted_broken">Poistetaan %1$s.</string>
+    <string name="code_ghost_row_a11y">poistettu, poistetaan %1$s</string>
+    <string name="codes_recently_deleted_header">Äskettäin poistetut (%1$d)</string>
+    <string name="code_label_created">Luotu:</string>
+    <string name="code_label_last_used">Viimeksi käytetty:</string>
+    <string name="code_label_scheduled_deletion">Ajastettu poisto:</string>
+    <string name="code_scheduled_deletion_none">ei mitään</string>
+    <string name="code_never">ei koskaan</string>
+    <string name="code_unnamed_account">Nimetön tili</string>
+    <string name="code_restore">Palauta</string>
+    <string name="code_delete">Poista</string>
+    <string name="code_delete_now">Poista nyt</string>
+    <string name="code_countdown_under_an_hour">alle tunnin kuluttua</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">%d päivän kuluttua</item>
+        <item quantity="other">%d päivän kuluttua</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">%d tunnin kuluttua</item>
+        <item quantity="other">%d tunnin kuluttua</item>
+    </plurals>
+    <string name="code_edit_name">Muokkaa nimeä</string>
+    <string name="code_edit_name_title">Muokkaa nimeä</string>
+    <string name="code_edit_name_label">Nimi</string>
+    <string name="code_name_default">Käytä oletusta</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Liian pitkä: %1$d merkki, enintään %2$d.</item>
+        <item quantity="other">Liian pitkä: %1$d merkkiä, enintään %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Sisältää ohjausmerkin tai näkymättömän muotoilumerkin.</string>
+    <string name="code_name_broken_a11y">%1$s, viallinen</string>
+    <string name="code_pill_a11y">%1$s. Napauta, niin näet, mitä tämä tarkoittaa.</string>
+    <string name="code_refresh_icon">Päivitä sivuston kuvake</string>
+    <string name="code_refresh_icon_busy">Päivitetään sivuston kuvaketta</string>
+    <string name="codes_search_clear">Tyhjennä suodatin</string>
+    <string name="code_security_level_unknown_secure">Suojattu laitteisto</string>
 </resources>

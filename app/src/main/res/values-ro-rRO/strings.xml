@@ -139,4 +139,51 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Actualizează pictograma site-ului</string>
     <string name="refresh_icon_busy">Se actualizează pictograma site-ului</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Cheia acestui cod este păstrată în cipul de securitate separat (StrongBox) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
+    <string name="explain_code_tee">Cheia acestui cod este păstrată în mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
+    <string name="explain_code_unknown_secure">Cheia acestui cod este păstrată în hardware-ul securizat al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey. KeltKey nu a putut determina ce tip de hardware securizat este.</string>
+    <string name="explain_code_broken">Acest cod apare încă în KeltKey, dar cheia lui din hardware-ul securizat al telefonului nu mai există, așa că nu mai poate afișa coduri.</string>
+    <string name="code_deleted_pill">Șters</string>
+    <string name="code_broken_pill">Nefuncțional</string>
+    <string name="explain_code_deleted">Va fi șters definitiv %1$s. Restabilește-l ca să-l păstrezi.</string>
+    <string name="explain_code_deleted_broken">Va fi eliminat %1$s.</string>
+    <string name="code_ghost_row_a11y">șters, va fi eliminat %1$s</string>
+    <string name="codes_recently_deleted_header">Șterse recent (%1$d)</string>
+    <string name="code_label_created">Creat:</string>
+    <string name="code_label_last_used">Folosită ultima dată:</string>
+    <string name="code_label_scheduled_deletion">Ștergere programată:</string>
+    <string name="code_scheduled_deletion_none">niciuna</string>
+    <string name="code_never">niciodată</string>
+    <string name="code_unnamed_account">Cont fără nume</string>
+    <string name="code_restore">Restabilește</string>
+    <string name="code_delete">Șterge</string>
+    <string name="code_delete_now">Șterge acum</string>
+    <string name="code_countdown_under_an_hour">în mai puțin de o oră</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">în %d zi</item>
+        <item quantity="few">în %d zile</item>
+        <item quantity="other">în %d de zile</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">în %d oră</item>
+        <item quantity="few">în %d ore</item>
+        <item quantity="other">în %d de ore</item>
+    </plurals>
+    <string name="code_edit_name">Editează numele</string>
+    <string name="code_edit_name_title">Editează numele</string>
+    <string name="code_edit_name_label">Nume</string>
+    <string name="code_name_default">Folosește numele prestabilit</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Prea lung: %1$d caracter, maximum %2$d.</item>
+        <item quantity="few">Prea lung: %1$d caractere, maximum %2$d.</item>
+        <item quantity="other">Prea lung: %1$d de caractere, maximum %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Conține un caracter de control sau de formatare invizibil.</string>
+    <string name="code_name_broken_a11y">%1$s, nefuncțional</string>
+    <string name="code_pill_a11y">%1$s. Atinge ca să afli ce înseamnă.</string>
+    <string name="code_refresh_icon">Actualizează pictograma site-ului</string>
+    <string name="code_refresh_icon_busy">Se actualizează pictograma site-ului</string>
+    <string name="codes_search_clear">Șterge filtrul</string>
+    <string name="code_security_level_unknown_secure">Hardware securizat</string>
 </resources>

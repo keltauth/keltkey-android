@@ -136,4 +136,48 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Oppdater nettstedsikonet</string>
     <string name="refresh_icon_busy">Oppdaterer nettstedsikonet</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Nøkkelen til denne koden ligger i den separate sikkerhetsbrikken (StrongBox) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
+    <string name="explain_code_tee">Nøkkelen til denne koden ligger i det pålitelige kjøremiljøet (TEE) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
+    <string name="explain_code_unknown_secure">Nøkkelen til denne koden ligger i den sikre maskinvaren på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey. KeltKey kunne ikke finne ut hvilken type sikker maskinvare det er.</string>
+    <string name="explain_code_broken">Denne koden står fortsatt oppført i KeltKey, men nøkkelen i den sikre maskinvaren på telefonen er borte, så den kan ikke lenger vise koder.</string>
+    <string name="code_deleted_pill">Slettet</string>
+    <string name="code_broken_pill">Defekt</string>
+    <string name="explain_code_deleted">Denne koden slettes permanent %1$s. Gjenopprett den for å beholde den.</string>
+    <string name="explain_code_deleted_broken">Denne koden fjernes %1$s.</string>
+    <string name="code_ghost_row_a11y">slettet, fjernes %1$s</string>
+    <string name="codes_recently_deleted_header">Nylig slettet (%1$d)</string>
+    <string name="code_label_created">Opprettet:</string>
+    <string name="code_label_last_used">Sist brukt:</string>
+    <string name="code_label_scheduled_deletion">Planlagt sletting:</string>
+    <string name="code_scheduled_deletion_none">ingen</string>
+    <string name="code_never">aldri</string>
+    <string name="code_unnamed_account">Konto uten navn</string>
+    <string name="code_restore">Gjenopprett</string>
+    <string name="code_delete">Slett</string>
+    <string name="code_delete_now">Slett nå</string>
+    <string name="code_countdown_under_an_hour">om mindre enn én time</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">om %d dag</item>
+        <item quantity="other">om %d dager</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">om %d time</item>
+        <item quantity="other">om %d timer</item>
+    </plurals>
+    <string name="code_edit_name">Rediger navn</string>
+    <string name="code_edit_name_title">Rediger navn</string>
+    <string name="code_edit_name_label">Navn</string>
+    <string name="code_name_default">Bruk standard</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">For langt: %1$d tegn, høyst %2$d.</item>
+        <item quantity="other">For langt: %1$d tegn, høyst %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Inneholder et kontrolltegn eller et usynlig formateringstegn.</string>
+    <string name="code_name_broken_a11y">%1$s, defekt</string>
+    <string name="code_pill_a11y">%1$s. Trykk for å se hva dette betyr.</string>
+    <string name="code_refresh_icon">Oppdater nettstedsikonet</string>
+    <string name="code_refresh_icon_busy">Oppdaterer nettstedsikonet</string>
+    <string name="codes_search_clear">Fjern filteret</string>
+    <string name="code_security_level_unknown_secure">Sikker maskinvare</string>
 </resources>

@@ -1,7 +1,9 @@
 package net.keltsch.keltkey.ui.credentials
 
+import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.data.isAttested
+import net.keltsch.keltkey.keystore.SecurityLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -46,8 +48,8 @@ class PillExplanationTest {
     }
 
     @Test
-    fun thereAreEightStatesWithEightDistinctTexts() {
-        assertEquals(8, PillExplanation.entries.size)
+    fun thereAreFourteenStatesWithFourteenDistinctTexts() {
+        assertEquals(14, PillExplanation.entries.size)
         val bodies = PillExplanation.entries.map { it.body }
         assertEquals("every pill state needs its own text", bodies.size, bodies.distinct().size)
     }
@@ -61,7 +63,12 @@ class PillExplanationTest {
     @Test
     fun onlyTheDeletedSentencesTakeTheCountdown() {
         assertEquals(
-            setOf(PillExplanation.DELETED, PillExplanation.DELETED_BROKEN),
+            setOf(
+                PillExplanation.DELETED,
+                PillExplanation.DELETED_BROKEN,
+                PillExplanation.CODE_DELETED,
+                PillExplanation.CODE_DELETED_BROKEN,
+            ),
             PillExplanation.entries.filter { it.takesCountdown }.toSet(),
         )
     }
@@ -83,5 +90,64 @@ class PillExplanationTest {
     @Test
     fun theTwoDeletedVariantsShareTheirLabel() {
         assertEquals(PillExplanation.DELETED.title, PillExplanation.DELETED_BROKEN.title)
+    }
+
+    @Test
+    fun ofCodeMapsEachLevelToItsCodeState() {
+        assertEquals(PillExplanation.CODE_STRONGBOX, PillExplanation.ofCode(SecurityLevel.STRONGBOX))
+        assertEquals(PillExplanation.CODE_TEE, PillExplanation.ofCode(SecurityLevel.TRUSTED_ENVIRONMENT))
+        assertEquals(PillExplanation.CODE_SECURE_HARDWARE, PillExplanation.ofCode(SecurityLevel.UNKNOWN_SECURE))
+    }
+
+    @Test
+    fun ofCodeTrashPicksTheCodeGhostOrTheBrokenCodeGhostSentence() {
+        assertEquals(PillExplanation.CODE_DELETED, PillExplanation.ofCodeTrash(hasKey = true))
+        assertEquals(PillExplanation.CODE_DELETED_BROKEN, PillExplanation.ofCodeTrash(hasKey = false))
+    }
+
+    @Test
+    fun theCodeStrongBoxAndTeePillsTakeTheNonTranslatableLevelNames() {
+        assertEquals(R.string.security_level_strongbox, PillExplanation.CODE_STRONGBOX.title)
+        assertEquals(R.string.security_level_tee, PillExplanation.CODE_TEE.title)
+    }
+
+    @Test
+    fun theCodeEntriesUseTheCodeTwinsNeverThePasskeyKeys() {
+        assertEquals(R.string.code_deleted_pill, PillExplanation.CODE_DELETED.title)
+        assertEquals(R.string.explain_code_deleted, PillExplanation.CODE_DELETED.body)
+        assertEquals(R.string.code_deleted_pill, PillExplanation.CODE_DELETED_BROKEN.title)
+        assertEquals(R.string.explain_code_deleted_broken, PillExplanation.CODE_DELETED_BROKEN.body)
+        assertEquals(R.string.code_broken_pill, PillExplanation.CODE_BROKEN.title)
+        assertEquals(R.string.explain_code_broken, PillExplanation.CODE_BROKEN.body)
+        assertEquals(R.string.code_security_level_unknown_secure, PillExplanation.CODE_SECURE_HARDWARE.title)
+        assertEquals(R.string.explain_code_unknown_secure, PillExplanation.CODE_SECURE_HARDWARE.body)
+        assertEquals(R.string.explain_code_strongbox, PillExplanation.CODE_STRONGBOX.body)
+        assertEquals(R.string.explain_code_tee, PillExplanation.CODE_TEE.body)
+    }
+
+    @Test
+    fun noCodeEntryUsesAPasskeyText() {
+        val passkeyKeys = setOf(
+            R.string.deleted_pill,
+            R.string.explain_deleted,
+            R.string.explain_deleted_broken,
+            R.string.broken_pill,
+            R.string.explain_broken,
+            R.string.security_level_unknown_secure,
+            R.string.explain_strongbox,
+            R.string.explain_tee,
+            R.string.explain_unknown_secure,
+        )
+        val codeEntries = PillExplanation.entries.filter { it.name.startsWith("CODE_") }
+        assertEquals(6, codeEntries.size)
+        for (e in codeEntries) {
+            assertTrue("${e.name} uses a passkey title", e.title !in passkeyKeys)
+            assertTrue("${e.name} uses a passkey body", e.body !in passkeyKeys)
+        }
+    }
+
+    @Test
+    fun theTwoCodeDeletedVariantsShareTheirLabel() {
+        assertEquals(PillExplanation.CODE_DELETED.title, PillExplanation.CODE_DELETED_BROKEN.title)
     }
 }

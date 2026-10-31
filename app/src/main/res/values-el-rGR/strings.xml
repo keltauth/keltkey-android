@@ -136,4 +136,48 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Ανανέωση εικονιδίου ιστότοπου</string>
     <string name="refresh_icon_busy">Ανανεώνεται το εικονίδιο ιστότοπου</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Το κλειδί αυτού του κωδικού φυλάσσεται στο ξεχωριστό τσιπ ασφαλείας (StrongBox) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
+    <string name="explain_code_tee">Το κλειδί αυτού του κωδικού φυλάσσεται στο αξιόπιστο περιβάλλον εκτέλεσης (TEE) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
+    <string name="explain_code_unknown_secure">Το κλειδί αυτού του κωδικού φυλάσσεται στο ασφαλές υλικό αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey. Το KeltKey δεν μπόρεσε να διαπιστώσει τι είδους ασφαλές υλικό είναι.</string>
+    <string name="explain_code_broken">Αυτός ο κωδικός εμφανίζεται ακόμη στο KeltKey, αλλά το κλειδί του στο ασφαλές υλικό του τηλεφώνου δεν υπάρχει πλέον, οπότε δεν μπορεί πια να εμφανίζει κωδικούς.</string>
+    <string name="code_deleted_pill">Διαγράφηκε</string>
+    <string name="code_broken_pill">Μη λειτουργικός</string>
+    <string name="explain_code_deleted">Θα διαγραφεί οριστικά %1$s. Επαναφέρετέ τον για να τον κρατήσετε.</string>
+    <string name="explain_code_deleted_broken">Θα αφαιρεθεί %1$s.</string>
+    <string name="code_ghost_row_a11y">διαγράφηκε, θα αφαιρεθεί %1$s</string>
+    <string name="codes_recently_deleted_header">Πρόσφατα διαγραμμένοι (%1$d)</string>
+    <string name="code_label_created">Δημιουργία:</string>
+    <string name="code_label_last_used">Τελευταία χρήση:</string>
+    <string name="code_label_scheduled_deletion">Προγραμματισμένη διαγραφή:</string>
+    <string name="code_scheduled_deletion_none">καμία</string>
+    <string name="code_never">ποτέ</string>
+    <string name="code_unnamed_account">Λογαριασμός χωρίς όνομα</string>
+    <string name="code_restore">Επαναφορά</string>
+    <string name="code_delete">Διαγραφή</string>
+    <string name="code_delete_now">Διαγραφή τώρα</string>
+    <string name="code_countdown_under_an_hour">σε λιγότερο από μία ώρα</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">σε %d ημέρα</item>
+        <item quantity="other">σε %d ημέρες</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">σε %d ώρα</item>
+        <item quantity="other">σε %d ώρες</item>
+    </plurals>
+    <string name="code_edit_name">Επεξεργασία ονόματος</string>
+    <string name="code_edit_name_title">Επεξεργασία ονόματος</string>
+    <string name="code_edit_name_label">Όνομα</string>
+    <string name="code_name_default">Χρήση προεπιλογής</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Πολύ μεγάλο: %1$d χαρακτήρας, έως %2$d.</item>
+        <item quantity="other">Πολύ μεγάλο: %1$d χαρακτήρες, έως %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Περιέχει χαρακτήρα ελέγχου ή αόρατο χαρακτήρα μορφοποίησης.</string>
+    <string name="code_name_broken_a11y">%1$s, μη λειτουργικός</string>
+    <string name="code_pill_a11y">%1$s. Πατήστε για να μάθετε τι σημαίνει.</string>
+    <string name="code_refresh_icon">Ανανέωση εικονιδίου ιστότοπου</string>
+    <string name="code_refresh_icon_busy">Ανανεώνεται το εικονίδιο ιστότοπου</string>
+    <string name="codes_search_clear">Διαγραφή φίλτρου</string>
+    <string name="code_security_level_unknown_secure">Ασφαλές υλικό</string>
 </resources>

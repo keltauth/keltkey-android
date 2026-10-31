@@ -143,4 +143,54 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Odśwież ikonę strony</string>
     <string name="refresh_icon_busy">Odświeżanie ikony strony</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Klucz tego kodu jest przechowywany w osobnym układzie zabezpieczeń (StrongBox) tego telefonu i nie można go stamtąd skopiować – nie może tego zrobić nawet KeltKey.</string>
+    <string name="explain_code_tee">Klucz tego kodu jest przechowywany w zaufanym środowisku wykonawczym (TEE) tego telefonu i nie można go stamtąd skopiować – nie może tego zrobić nawet KeltKey.</string>
+    <string name="explain_code_unknown_secure">Klucz tego kodu jest przechowywany w bezpiecznym sprzęcie tego telefonu i nie można go stamtąd skopiować – nie może tego zrobić nawet KeltKey. KeltKey nie mógł ustalić, jakiego rodzaju jest to bezpieczny sprzęt.</string>
+    <string name="explain_code_broken">Ten kod nadal widnieje w KeltKey, ale jego klucz w bezpiecznym sprzęcie telefonu już nie istnieje, więc nie może już wyświetlać kodów.</string>
+    <string name="code_deleted_pill">Usunięty</string>
+    <string name="code_broken_pill">Uszkodzony</string>
+    <string name="explain_code_deleted">Zostanie trwale usunięty %1$s. Przywróć go, aby go zachować.</string>
+    <string name="explain_code_deleted_broken">Zostanie wymazany %1$s.</string>
+    <string name="code_ghost_row_a11y">usunięty, zostanie wymazany %1$s</string>
+    <string name="codes_recently_deleted_header">Ostatnio usunięte (%1$d)</string>
+    <string name="code_label_created">Utworzono:</string>
+    <string name="code_label_last_used">Ostatnio użyto:</string>
+    <string name="code_label_scheduled_deletion">Zaplanowane usunięcie:</string>
+    <string name="code_scheduled_deletion_none">brak</string>
+    <string name="code_never">nigdy</string>
+    <string name="code_unnamed_account">Konto bez nazwy</string>
+    <string name="code_restore">Przywróć</string>
+    <string name="code_delete">Usuń</string>
+    <string name="code_delete_now">Usuń teraz</string>
+    <string name="code_countdown_under_an_hour">za mniej niż godzinę</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">za %d dzień</item>
+        <item quantity="few">za %d dni</item>
+        <item quantity="many">za %d dni</item>
+        <item quantity="other">za %d dnia</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">za %d godzinę</item>
+        <item quantity="few">za %d godziny</item>
+        <item quantity="many">za %d godzin</item>
+        <item quantity="other">za %d godziny</item>
+    </plurals>
+    <string name="code_edit_name">Edytuj nazwę</string>
+    <string name="code_edit_name_title">Edytuj nazwę</string>
+    <string name="code_edit_name_label">Nazwa</string>
+    <string name="code_name_default">Użyj domyślnej</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Za długa: %1$d znak, maksymalnie %2$d.</item>
+        <item quantity="few">Za długa: %1$d znaki, maksymalnie %2$d.</item>
+        <item quantity="many">Za długa: %1$d znaków, maksymalnie %2$d.</item>
+        <item quantity="other">Za długa: %1$d znaku, maksymalnie %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Zawiera znak sterujący lub niewidoczny znak formatowania.</string>
+    <string name="code_name_broken_a11y">%1$s, uszkodzony</string>
+    <string name="code_pill_a11y">%1$s. Kliknij, aby dowiedzieć się, co to oznacza.</string>
+    <string name="code_refresh_icon">Odśwież ikonę strony</string>
+    <string name="code_refresh_icon_busy">Odświeżanie ikony strony</string>
+    <string name="codes_search_clear">Wyczyść filtr</string>
+    <string name="code_security_level_unknown_secure">Bezpieczny sprzęt</string>
 </resources>

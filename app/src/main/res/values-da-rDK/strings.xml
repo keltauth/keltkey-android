@@ -136,4 +136,48 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Opdater websitets ikon</string>
     <string name="refresh_icon_busy">Opdaterer websitets ikon</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Denne kodes nøgle opbevares i telefonens separate sikkerhedschip (StrongBox) og kan ikke kopieres ud, heller ikke af KeltKey.</string>
+    <string name="explain_code_tee">Denne kodes nøgle opbevares i telefonens pålidelige eksekveringsmiljø (TEE) og kan ikke kopieres ud, heller ikke af KeltKey.</string>
+    <string name="explain_code_unknown_secure">Denne kodes nøgle opbevares i telefonens sikre hardware og kan ikke kopieres ud, heller ikke af KeltKey. KeltKey kunne ikke afgøre, hvilken slags sikker hardware det er.</string>
+    <string name="explain_code_broken">Denne kode vises stadig i KeltKey, men dens nøgle i telefonens sikre hardware er væk, så den kan ikke længere vise koder.</string>
+    <string name="code_deleted_pill">Slettet</string>
+    <string name="code_broken_pill">Defekt</string>
+    <string name="explain_code_deleted">Denne kode slettes permanent %1$s. Gendan den for at beholde den.</string>
+    <string name="explain_code_deleted_broken">Denne kode fjernes %1$s.</string>
+    <string name="code_ghost_row_a11y">slettet, fjernes %1$s</string>
+    <string name="codes_recently_deleted_header">Slettet for nylig (%1$d)</string>
+    <string name="code_label_created">Oprettet:</string>
+    <string name="code_label_last_used">Sidst brugt:</string>
+    <string name="code_label_scheduled_deletion">Planlagt sletning:</string>
+    <string name="code_scheduled_deletion_none">ingen</string>
+    <string name="code_never">aldrig</string>
+    <string name="code_unnamed_account">Unavngiven konto</string>
+    <string name="code_restore">Gendan</string>
+    <string name="code_delete">Slet</string>
+    <string name="code_delete_now">Slet nu</string>
+    <string name="code_countdown_under_an_hour">om mindre end en time</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">om %d dag</item>
+        <item quantity="other">om %d dage</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">om %d time</item>
+        <item quantity="other">om %d timer</item>
+    </plurals>
+    <string name="code_edit_name">Rediger navn</string>
+    <string name="code_edit_name_title">Rediger navn</string>
+    <string name="code_edit_name_label">Navn</string>
+    <string name="code_name_default">Brug standard</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">For langt: %1$d tegn, højst %2$d.</item>
+        <item quantity="other">For langt: %1$d tegn, højst %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Indeholder et kontroltegn eller et usynligt formateringstegn.</string>
+    <string name="code_name_broken_a11y">%1$s, defekt</string>
+    <string name="code_pill_a11y">%1$s. Tryk for at se, hvad det betyder.</string>
+    <string name="code_refresh_icon">Opdater websitets ikon</string>
+    <string name="code_refresh_icon_busy">Opdaterer websitets ikon</string>
+    <string name="codes_search_clear">Ryd filter</string>
+    <string name="code_security_level_unknown_secure">Sikker hardware</string>
 </resources>

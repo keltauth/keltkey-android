@@ -143,4 +143,54 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Aktualizovať ikonu webu</string>
     <string name="refresh_icon_busy">Aktualizuje sa ikona webu</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Kľúč tohto kódu je uložený v samostatnom bezpečnostnom čipe (StrongBox) tohto telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani KeltKey.</string>
+    <string name="explain_code_tee">Kľúč tohto kódu je uložený v dôveryhodnom prostredí na vykonávanie (TEE) tohto telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani KeltKey.</string>
+    <string name="explain_code_unknown_secure">Kľúč tohto kódu je uložený v zabezpečenom hardvéri tohto telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani KeltKey. KeltKey nedokázal zistiť, o aký druh zabezpečeného hardvéru ide.</string>
+    <string name="explain_code_broken">Tento kód je v KeltKey stále uvedený, ale jeho kľúč v zabezpečenom hardvéri telefónu už neexistuje, takže už nemôže zobrazovať kódy.</string>
+    <string name="code_deleted_pill">Odstránený</string>
+    <string name="code_broken_pill">Nefunkčný</string>
+    <string name="explain_code_deleted">Bude natrvalo odstránený %1$s. Ak si ho chcete ponechať, obnovte ho.</string>
+    <string name="explain_code_deleted_broken">Bude vymazaný %1$s.</string>
+    <string name="code_ghost_row_a11y">odstránený, bude vymazaný %1$s</string>
+    <string name="codes_recently_deleted_header">Nedávno odstránené (%1$d)</string>
+    <string name="code_label_created">Vytvorené:</string>
+    <string name="code_label_last_used">Naposledy použité:</string>
+    <string name="code_label_scheduled_deletion">Plánované odstránenie:</string>
+    <string name="code_scheduled_deletion_none">žiadne</string>
+    <string name="code_never">nikdy</string>
+    <string name="code_unnamed_account">Účet bez názvu</string>
+    <string name="code_restore">Obnoviť</string>
+    <string name="code_delete">Odstrániť</string>
+    <string name="code_delete_now">Odstrániť teraz</string>
+    <string name="code_countdown_under_an_hour">o menej ako hodinu</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">o %d deň</item>
+        <item quantity="few">o %d dni</item>
+        <item quantity="many">o %d dňa</item>
+        <item quantity="other">o %d dní</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">o %d hodinu</item>
+        <item quantity="few">o %d hodiny</item>
+        <item quantity="many">o %d hodiny</item>
+        <item quantity="other">o %d hodín</item>
+    </plurals>
+    <string name="code_edit_name">Upraviť názov</string>
+    <string name="code_edit_name_title">Upraviť názov</string>
+    <string name="code_edit_name_label">Názov</string>
+    <string name="code_name_default">Použiť predvolený</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Príliš dlhý názov: %1$d znak, najviac %2$d.</item>
+        <item quantity="few">Príliš dlhý názov: %1$d znaky, najviac %2$d.</item>
+        <item quantity="many">Príliš dlhý názov: %1$d znaku, najviac %2$d.</item>
+        <item quantity="other">Príliš dlhý názov: %1$d znakov, najviac %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Obsahuje riadiaci alebo neviditeľný formátovací znak.</string>
+    <string name="code_name_broken_a11y">%1$s, nefunkčný</string>
+    <string name="code_pill_a11y">%1$s. Klepnutím zistíte, čo to znamená.</string>
+    <string name="code_refresh_icon">Aktualizovať ikonu webu</string>
+    <string name="code_refresh_icon_busy">Aktualizuje sa ikona webu</string>
+    <string name="codes_search_clear">Vymazať filter</string>
+    <string name="code_security_level_unknown_secure">Zabezpečený hardvér</string>
 </resources>

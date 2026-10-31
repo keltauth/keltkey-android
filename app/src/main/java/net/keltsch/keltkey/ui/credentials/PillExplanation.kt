@@ -6,8 +6,9 @@ import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.keystore.SecurityLevel
 
 /**
- * The eight pill states and their short explanations (design §12.1). Each explanation
- * describes only the state its pill shows, never the other possible states (R5.2).
+ * The fourteen pill states and their short explanations (design §12.1; the six `CODE_*` states,
+ * totp-codes §10.3). Each explanation describes only the state its pill shows, never the other
+ * possible states (R5.2). The code states use the code twins, never the passkey keys (T29).
  *
  * In the UI package because `keystore/SecurityLevel.kt` does not change (AC22). The title is the
  * pill's own label resource, reused, so a renamed pill cannot disagree with its explanation title.
@@ -28,6 +29,12 @@ enum class PillExplanation(
     BROKEN(R.string.broken_pill, R.string.explain_broken),
     DELETED(R.string.deleted_pill, R.string.explain_deleted, takesCountdown = true),
     DELETED_BROKEN(R.string.deleted_pill, R.string.explain_deleted_broken, takesCountdown = true),
+    CODE_STRONGBOX(R.string.security_level_strongbox, R.string.explain_code_strongbox),
+    CODE_TEE(R.string.security_level_tee, R.string.explain_code_tee),
+    CODE_SECURE_HARDWARE(R.string.code_security_level_unknown_secure, R.string.explain_code_unknown_secure),
+    CODE_BROKEN(R.string.code_broken_pill, R.string.explain_code_broken),
+    CODE_DELETED(R.string.code_deleted_pill, R.string.explain_code_deleted, takesCountdown = true),
+    CODE_DELETED_BROKEN(R.string.code_deleted_pill, R.string.explain_code_deleted_broken, takesCountdown = true),
     ;
 
     companion object {
@@ -59,5 +66,15 @@ enum class PillExplanation(
 
         /** The Deleted pill's sentence: a broken ghost cannot be restored (M9). */
         fun ofTrash(hasKey: Boolean): PillExplanation = if (hasKey) DELETED else DELETED_BROKEN
+
+        /** A TOTP code's level pill (totp-codes §10.3); [CODE_BROKEN] is selected by `!hasKey`, as [BROKEN]. */
+        fun ofCode(level: SecurityLevel): PillExplanation = when (level) {
+            SecurityLevel.STRONGBOX -> CODE_STRONGBOX
+            SecurityLevel.TRUSTED_ENVIRONMENT -> CODE_TEE
+            SecurityLevel.UNKNOWN_SECURE -> CODE_SECURE_HARDWARE
+        }
+
+        /** A trashed code's Deleted pill: a broken ghost cannot be restored (totp-codes M37). */
+        fun ofCodeTrash(hasKey: Boolean): PillExplanation = if (hasKey) CODE_DELETED else CODE_DELETED_BROKEN
     }
 }

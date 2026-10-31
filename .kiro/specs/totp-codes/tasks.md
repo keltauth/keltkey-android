@@ -87,7 +87,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
 
 ### Shared list parts and navigation
 
-- [ ] 7. **Shared parts take their texts; code twins and pill entries** (§8.1, §8.4, §10.3, §12, T18, T19, T29). Depends on task 6. The passkey screens must render and read exactly as before.
+- [x] 7. **Shared parts take their texts; code twins and pill entries** (§8.1, §8.4, §10.3, §12, T18, T19, T29). Depends on task 6. The passkey screens must render and read exactly as before.
   - New `ui/credentials/EntryTexts.kt`: `EntryTexts` with the 27 fields of §12, `PASSKEY_TEXTS` (the existing keys), `CODE_TEXTS` (the twins).
   - New `ui/credentials/ListParts.kt`: move `SwipeRow` (the row's swipe wrapper), `RecentlyDeletedHeader` (header text as a parameter), `SwipeBackground`, `ListSearchField` (placeholder, clear text and `onFocused` as parameters), `lookLabel(look, texts)`, `GHOST_ALPHA` and `InfoAction(stopped, onOpenInfo, onTryStrongBox)` (T23) out of `CredentialListScreen.kt`, which uses them with `PASSKEY_TEXTS`.
   - `CredentialHeader.kt`: `EntryHeaderData`, `EntryHeader(data, texts, trailing, iconAction, modifier)` per §8.4; `HeaderIcon(icon, broken, action, texts)`; `CredentialHeader(item, …)` delegates with `PASSKEY_TEXTS`. `brokenCue` and `BrokenChipOverlay` stay the only broken cues.

@@ -139,4 +139,51 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Actualitza la icona del lloc web</string>
     <string name="refresh_icon_busy">S’està actualitzant la icona del lloc web</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">La clau d’aquest codi es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
+    <string name="explain_code_tee">La clau d’aquest codi es desa a l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
+    <string name="explain_code_unknown_secure">La clau d’aquest codi es desa al maquinari segur d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin tipus de maquinari segur és.</string>
+    <string name="explain_code_broken">Aquest codi encara apareix a KeltKey, però la seva clau ja no és al maquinari segur del telèfon, de manera que ja no pot mostrar codis.</string>
+    <string name="code_deleted_pill">Suprimit</string>
+    <string name="code_broken_pill">Defectuós</string>
+    <string name="explain_code_deleted">Se suprimirà definitivament %1$s. Restaura’l per conservar-lo.</string>
+    <string name="explain_code_deleted_broken">S’eliminarà %1$s.</string>
+    <string name="code_ghost_row_a11y">suprimit, s’eliminarà %1$s</string>
+    <string name="codes_recently_deleted_header">Suprimits recentment (%1$d)</string>
+    <string name="code_label_created">Creat:</string>
+    <string name="code_label_last_used">Últim ús:</string>
+    <string name="code_label_scheduled_deletion">Supressió programada:</string>
+    <string name="code_scheduled_deletion_none">cap</string>
+    <string name="code_never">mai</string>
+    <string name="code_unnamed_account">Compte sense nom</string>
+    <string name="code_restore">Restaura</string>
+    <string name="code_delete">Suprimeix</string>
+    <string name="code_delete_now">Suprimeix ara</string>
+    <string name="code_countdown_under_an_hour">d’aquí a menys d’una hora</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">d’aquí a %d dia</item>
+        <item quantity="many">d’aquí a %d de dies</item>
+        <item quantity="other">d’aquí a %d dies</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">d’aquí a %d hora</item>
+        <item quantity="many">d’aquí a %d d’hores</item>
+        <item quantity="other">d’aquí a %d hores</item>
+    </plurals>
+    <string name="code_edit_name">Edita el nom</string>
+    <string name="code_edit_name_title">Edita el nom</string>
+    <string name="code_edit_name_label">Nom</string>
+    <string name="code_name_default">Usa el predeterminat</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Massa llarg: %1$d caràcter, com a màxim %2$d.</item>
+        <item quantity="many">Massa llarg: %1$d de caràcters, com a màxim %2$d.</item>
+        <item quantity="other">Massa llarg: %1$d caràcters, com a màxim %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Conté un caràcter de control o de format invisible.</string>
+    <string name="code_name_broken_a11y">%1$s, defectuós</string>
+    <string name="code_pill_a11y">%1$s. Toca per saber què vol dir.</string>
+    <string name="code_refresh_icon">Actualitza la icona del lloc web</string>
+    <string name="code_refresh_icon_busy">S’està actualitzant la icona del lloc web</string>
+    <string name="codes_search_clear">Esborra el filtre</string>
+    <string name="code_security_level_unknown_secure">Maquinari segur</string>
 </resources>

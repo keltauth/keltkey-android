@@ -153,4 +153,60 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">تحديث أيقونة الموقع</string>
     <string name="refresh_icon_busy">جارٍ تحديث أيقونة الموقع</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">يتم الاحتفاظ بمفتاح هذا الرمز في شريحة الأمان المنفصلة في هذا الهاتف (StrongBox)، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
+    <string name="explain_code_tee">يتم الاحتفاظ بمفتاح هذا الرمز في بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
+    <string name="explain_code_unknown_secure">يتم الاحتفاظ بمفتاح هذا الرمز في الأجهزة الآمنة لهذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة نوع هذه الأجهزة الآمنة.</string>
+    <string name="explain_code_broken">لا يزال هذا الرمز مُدرجًا في KeltKey، لكنّ مفتاحه في الأجهزة الآمنة للهاتف لم يعُد موجودًا، لذا لم يعُد بإمكانه عرض الرموز.</string>
+    <string name="code_deleted_pill">محذوف</string>
+    <string name="code_broken_pill">معطَّل</string>
+    <string name="explain_code_deleted">سيتم حذفه نهائيًا %1$s. استعِده للاحتفاظ به.</string>
+    <string name="explain_code_deleted_broken">ستتم إزالته %1$s.</string>
+    <string name="code_ghost_row_a11y">محذوف، ستتم إزالته %1$s</string>
+    <string name="codes_recently_deleted_header">المحذوفة مؤخرًا (%1$d)</string>
+    <string name="code_label_created">تاريخ الإنشاء:</string>
+    <string name="code_label_last_used">آخر استخدام:</string>
+    <string name="code_label_scheduled_deletion">الحذف المُجدوَل:</string>
+    <string name="code_scheduled_deletion_none">لا يوجد</string>
+    <string name="code_never">أبدًا</string>
+    <string name="code_unnamed_account">حساب بلا اسم</string>
+    <string name="code_restore">استعادة</string>
+    <string name="code_delete">حذف</string>
+    <string name="code_delete_now">الحذف الآن</string>
+    <string name="code_countdown_under_an_hour">خلال أقل من ساعة</string>
+    <plurals name="code_countdown_days">
+        <item quantity="zero">خلال %d يوم</item>
+        <item quantity="one">خلال %d يوم</item>
+        <item quantity="two">خلال %d يوم</item>
+        <item quantity="few">خلال %d أيام</item>
+        <item quantity="many">خلال %d يومًا</item>
+        <item quantity="other">خلال %d يوم</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="zero">خلال %d ساعة</item>
+        <item quantity="one">خلال %d ساعة</item>
+        <item quantity="two">خلال %d ساعة</item>
+        <item quantity="few">خلال %d ساعات</item>
+        <item quantity="many">خلال %d ساعة</item>
+        <item quantity="other">خلال %d ساعة</item>
+    </plurals>
+    <string name="code_edit_name">تعديل الاسم</string>
+    <string name="code_edit_name_title">تعديل الاسم</string>
+    <string name="code_edit_name_label">الاسم</string>
+    <string name="code_name_default">استخدام الاسم التلقائي</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="zero">الاسم طويل جدًا: %1$d حرف، والحد الأقصى %2$d.</item>
+        <item quantity="one">الاسم طويل جدًا: %1$d حرف، والحد الأقصى %2$d.</item>
+        <item quantity="two">الاسم طويل جدًا: %1$d حرف، والحد الأقصى %2$d.</item>
+        <item quantity="few">الاسم طويل جدًا: %1$d أحرف، والحد الأقصى %2$d.</item>
+        <item quantity="many">الاسم طويل جدًا: %1$d حرفًا، والحد الأقصى %2$d.</item>
+        <item quantity="other">الاسم طويل جدًا: %1$d حرف، والحد الأقصى %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">يحتوي على حرف تحكّم أو حرف تنسيق غير مرئي.</string>
+    <string name="code_name_broken_a11y">%1$s، معطَّل</string>
+    <string name="code_pill_a11y">%1$s. انقر لمعرفة ما يعنيه ذلك.</string>
+    <string name="code_refresh_icon">تحديث أيقونة الموقع</string>
+    <string name="code_refresh_icon_busy">جارٍ تحديث أيقونة الموقع</string>
+    <string name="codes_search_clear">محو التصفية</string>
+    <string name="code_security_level_unknown_secure">أجهزة آمنة</string>
 </resources>

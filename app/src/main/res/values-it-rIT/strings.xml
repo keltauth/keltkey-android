@@ -139,4 +139,51 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Aggiorna icona del sito</string>
     <string name="refresh_icon_busy">Aggiornamento dell’icona del sito in corso</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">La chiave di questo codice è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere copiata all’esterno, nemmeno da KeltKey.</string>
+    <string name="explain_code_tee">La chiave di questo codice è conservata nel Trusted Execution Environment (TEE) di questo telefono e non può essere copiata all’esterno, nemmeno da KeltKey.</string>
+    <string name="explain_code_unknown_secure">La chiave di questo codice è conservata nell’hardware sicuro di questo telefono e non può essere copiata all’esterno, nemmeno da KeltKey. KeltKey non ha potuto determinare di che tipo di hardware sicuro si tratta.</string>
+    <string name="explain_code_broken">Questo codice è ancora presente in KeltKey, ma la sua chiave nell’hardware sicuro del telefono non esiste più, quindi non può più mostrare codici.</string>
+    <string name="code_deleted_pill">Eliminato</string>
+    <string name="code_broken_pill">Inutilizzabile</string>
+    <string name="explain_code_deleted">Verrà eliminato definitivamente %1$s. Ripristinalo per conservarlo.</string>
+    <string name="explain_code_deleted_broken">Verrà rimosso %1$s.</string>
+    <string name="code_ghost_row_a11y">eliminato, verrà rimosso %1$s</string>
+    <string name="codes_recently_deleted_header">Eliminati di recente (%1$d)</string>
+    <string name="code_label_created">Creato:</string>
+    <string name="code_label_last_used">Ultimo utilizzo:</string>
+    <string name="code_label_scheduled_deletion">Eliminazione programmata:</string>
+    <string name="code_scheduled_deletion_none">nessuna</string>
+    <string name="code_never">mai</string>
+    <string name="code_unnamed_account">Account senza nome</string>
+    <string name="code_restore">Ripristina</string>
+    <string name="code_delete">Elimina</string>
+    <string name="code_delete_now">Elimina ora</string>
+    <string name="code_countdown_under_an_hour">tra meno di un’ora</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">tra %d giorno</item>
+        <item quantity="many">tra %d di giorni</item>
+        <item quantity="other">tra %d giorni</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">tra %d ora</item>
+        <item quantity="many">tra %d di ore</item>
+        <item quantity="other">tra %d ore</item>
+    </plurals>
+    <string name="code_edit_name">Modifica nome</string>
+    <string name="code_edit_name_title">Modifica nome</string>
+    <string name="code_edit_name_label">Nome</string>
+    <string name="code_name_default">Usa predefinito</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Troppo lungo: %1$d carattere, massimo %2$d.</item>
+        <item quantity="many">Troppo lungo: %1$d di caratteri, massimo %2$d.</item>
+        <item quantity="other">Troppo lungo: %1$d caratteri, massimo %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Contiene un carattere di controllo o di formattazione invisibile.</string>
+    <string name="code_name_broken_a11y">%1$s, inutilizzabile</string>
+    <string name="code_pill_a11y">%1$s. Tocca per scoprire cosa significa.</string>
+    <string name="code_refresh_icon">Aggiorna icona del sito</string>
+    <string name="code_refresh_icon_busy">Aggiornamento dell’icona del sito in corso</string>
+    <string name="codes_search_clear">Cancella filtro</string>
+    <string name="code_security_level_unknown_secure">Hardware sicuro</string>
 </resources>

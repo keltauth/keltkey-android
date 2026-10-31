@@ -135,4 +135,45 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">刷新网站图标</string>
     <string name="refresh_icon_busy">正在刷新网站图标</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">此验证码的密钥存放在这部手机独立的安全芯片（StrongBox）中，无法被复制出来，即使 KeltKey 也不能。</string>
+    <string name="explain_code_tee">此验证码的密钥存放在这部手机的可信执行环境（TEE）中，无法被复制出来，即使 KeltKey 也不能。</string>
+    <string name="explain_code_unknown_secure">此验证码的密钥存放在这部手机的安全硬件中，无法被复制出来，即使 KeltKey 也不能。KeltKey 无法判断这是哪种安全硬件。</string>
+    <string name="explain_code_broken">此验证码仍列在 KeltKey 中，但它在手机安全硬件中的密钥已不存在，因此无法再显示验证码。</string>
+    <string name="code_deleted_pill">已删除</string>
+    <string name="code_broken_pill">已失效</string>
+    <string name="explain_code_deleted">将于 %1$s永久删除。如需保留，请恢复此验证码。</string>
+    <string name="explain_code_deleted_broken">将于 %1$s移除。</string>
+    <string name="code_ghost_row_a11y">已删除，将于 %1$s移除</string>
+    <string name="codes_recently_deleted_header">最近删除（%1$d）</string>
+    <string name="code_label_created">创建时间：</string>
+    <string name="code_label_last_used">上次使用时间：</string>
+    <string name="code_label_scheduled_deletion">计划删除时间：</string>
+    <string name="code_scheduled_deletion_none">无</string>
+    <string name="code_never">从未使用</string>
+    <string name="code_unnamed_account">未命名的账号</string>
+    <string name="code_restore">恢复</string>
+    <string name="code_delete">删除</string>
+    <string name="code_delete_now">立即删除</string>
+    <string name="code_countdown_under_an_hour">1 小时内</string>
+    <plurals name="code_countdown_days">
+        <item quantity="other">%d 天后</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="other">%d 小时后</item>
+    </plurals>
+    <string name="code_edit_name">修改名称</string>
+    <string name="code_edit_name_title">修改名称</string>
+    <string name="code_edit_name_label">名称</string>
+    <string name="code_name_default">使用默认</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="other">名称过长：%1$d 个字符，最多 %2$d 个。</item>
+    </plurals>
+    <string name="code_name_error_forbidden">包含控制字符或不可见的格式字符。</string>
+    <string name="code_name_broken_a11y">%1$s，已失效</string>
+    <string name="code_pill_a11y">%1$s。点按即可了解这是什么意思。</string>
+    <string name="code_refresh_icon">刷新网站图标</string>
+    <string name="code_refresh_icon_busy">正在刷新网站图标</string>
+    <string name="codes_search_clear">清除过滤条件</string>
+    <string name="code_security_level_unknown_secure">安全硬件</string>
 </resources>

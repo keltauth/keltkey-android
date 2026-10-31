@@ -145,4 +145,51 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">רענון סמל האתר</string>
     <string name="refresh_icon_busy">מתבצע רענון של סמל האתר</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">המפתח של הקוד הזה שמור בשבב האבטחה הנפרד של הטלפון הזה (StrongBox), ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey.</string>
+    <string name="explain_code_tee">המפתח של הקוד הזה שמור בסביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey.</string>
+    <string name="explain_code_unknown_secure">המפתח של הקוד הזה שמור בחומרה המאובטחת של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה סוג של חומרה מאובטחת זה.</string>
+    <string name="explain_code_broken">הקוד הזה עדיין מופיע ב-KeltKey, אבל המפתח שלו בחומרה המאובטחת של הטלפון כבר לא קיים, ולכן הוא כבר לא יכול להציג קודים.</string>
+    <string name="code_deleted_pill">נמחק</string>
+    <string name="code_broken_pill">פגום</string>
+    <string name="explain_code_deleted">יימחק לצמיתות %1$s. כדי לשמור אותו, צריך לשחזר אותו.</string>
+    <string name="explain_code_deleted_broken">יוסר %1$s.</string>
+    <string name="code_ghost_row_a11y">נמחק, יוסר %1$s</string>
+    <string name="codes_recently_deleted_header">נמחקו לאחרונה (%1$d)</string>
+    <string name="code_label_created">תאריך יצירה:</string>
+    <string name="code_label_last_used">שימוש אחרון:</string>
+    <string name="code_label_scheduled_deletion">מחיקה מתוזמנת:</string>
+    <string name="code_scheduled_deletion_none">אין</string>
+    <string name="code_never">אף פעם</string>
+    <string name="code_unnamed_account">חשבון ללא שם</string>
+    <string name="code_restore">שחזור</string>
+    <string name="code_delete">מחיקה</string>
+    <string name="code_delete_now">מחיקה עכשיו</string>
+    <string name="code_countdown_under_an_hour">בעוד פחות משעה</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">בעוד %d יום</item>
+        <item quantity="two">בעוד %d ימים</item>
+        <item quantity="other">בעוד %d ימים</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">בעוד %d שעה</item>
+        <item quantity="two">בעוד %d שעות</item>
+        <item quantity="other">בעוד %d שעות</item>
+    </plurals>
+    <string name="code_edit_name">עריכת השם</string>
+    <string name="code_edit_name_title">עריכת השם</string>
+    <string name="code_edit_name_label">שם</string>
+    <string name="code_name_default">שימוש בברירת המחדל</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">ארוך מדי: %1$d תו, לכל היותר %2$d.</item>
+        <item quantity="two">ארוך מדי: %1$d תווים, לכל היותר %2$d.</item>
+        <item quantity="other">ארוך מדי: %1$d תווים, לכל היותר %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">מכיל תו בקרה או תו עיצוב בלתי נראה.</string>
+    <string name="code_name_broken_a11y">%1$s, פגום</string>
+    <string name="code_pill_a11y">%1$s. אפשר ללחוץ כדי להבין מה זה אומר.</string>
+    <string name="code_refresh_icon">רענון סמל האתר</string>
+    <string name="code_refresh_icon_busy">מתבצע רענון של סמל האתר</string>
+    <string name="codes_search_clear">ניקוי הסינון</string>
+    <string name="code_security_level_unknown_secure">חומרה מאובטחת</string>
 </resources>

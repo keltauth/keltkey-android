@@ -136,4 +136,48 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Site simgesini yenile</string>
     <string name="refresh_icon_busy">Site simgesi yenileniyor</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Bu kodun anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
+    <string name="explain_code_tee">Bu kodun anahtarı, bu telefonun güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
+    <string name="explain_code_unknown_secure">Bu kodun anahtarı, bu telefonun güvenli donanımında saklanır ve KeltKey tarafından bile dışarı kopyalanamaz. KeltKey bunun ne tür bir güvenli donanım olduğunu belirleyemedi.</string>
+    <string name="explain_code_broken">Bu kod KeltKey’de hâlâ listeleniyor ancak telefonun güvenli donanımındaki anahtarı artık yok. Bu nedenle artık kod gösteremez.</string>
+    <string name="code_deleted_pill">Silindi</string>
+    <string name="code_broken_pill">Bozuk</string>
+    <string name="explain_code_deleted">%1$s kalıcı olarak silinecek. Saklamak için geri yükleyin.</string>
+    <string name="explain_code_deleted_broken">%1$s kaldırılacak.</string>
+    <string name="code_ghost_row_a11y">silindi, %1$s kaldırılacak</string>
+    <string name="codes_recently_deleted_header">Son silinenler (%1$d)</string>
+    <string name="code_label_created">Oluşturuldu:</string>
+    <string name="code_label_last_used">Son kullanım:</string>
+    <string name="code_label_scheduled_deletion">Planlanan silme:</string>
+    <string name="code_scheduled_deletion_none">yok</string>
+    <string name="code_never">hiçbir zaman</string>
+    <string name="code_unnamed_account">Adsız hesap</string>
+    <string name="code_restore">Geri yükle</string>
+    <string name="code_delete">Sil</string>
+    <string name="code_delete_now">Şimdi sil</string>
+    <string name="code_countdown_under_an_hour">bir saatten kısa süre içinde</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">%d gün içinde</item>
+        <item quantity="other">%d gün içinde</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">%d saat içinde</item>
+        <item quantity="other">%d saat içinde</item>
+    </plurals>
+    <string name="code_edit_name">Adı düzenle</string>
+    <string name="code_edit_name_title">Adı düzenle</string>
+    <string name="code_edit_name_label">Ad</string>
+    <string name="code_name_default">Varsayılanı kullan</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Çok uzun: %1$d karakter, en fazla %2$d.</item>
+        <item quantity="other">Çok uzun: %1$d karakter, en fazla %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Bir kontrol karakteri veya görünmez biçimlendirme karakteri içeriyor.</string>
+    <string name="code_name_broken_a11y">%1$s, bozuk</string>
+    <string name="code_pill_a11y">%1$s. Ne anlama geldiğini öğrenmek için dokunun.</string>
+    <string name="code_refresh_icon">Site simgesini yenile</string>
+    <string name="code_refresh_icon_busy">Site simgesi yenileniyor</string>
+    <string name="codes_search_clear">Filtreyi temizle</string>
+    <string name="code_security_level_unknown_secure">Güvenli donanım</string>
 </resources>

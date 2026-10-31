@@ -137,4 +137,48 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Refresh site icon</string>
     <string name="refresh_icon_busy">Refreshing site icon</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">This code’s key is kept in this phone’s separate security chip (StrongBox) and cannot be copied out, not even by KeltKey.</string>
+    <string name="explain_code_tee">This code’s key is kept in this phone’s trusted execution environment (TEE) and cannot be copied out, not even by KeltKey.</string>
+    <string name="explain_code_unknown_secure">This code’s key is kept in this phone’s secure hardware and cannot be copied out, not even by KeltKey. KeltKey could not tell which kind of secure hardware it is.</string>
+    <string name="explain_code_broken">This code is still listed in KeltKey, but its key in the phone’s secure hardware is gone, so it can no longer show codes.</string>
+    <string name="code_deleted_pill">Deleted</string>
+    <string name="code_broken_pill">Broken</string>
+    <string name="explain_code_deleted">Will be deleted for good %1$s. Restore it to keep it.</string>
+    <string name="explain_code_deleted_broken">Will be removed %1$s.</string>
+    <string name="code_ghost_row_a11y">deleted, will be removed %1$s</string>
+    <string name="codes_recently_deleted_header">Recently deleted (%1$d)</string>
+    <string name="code_label_created">Created:</string>
+    <string name="code_label_last_used">Last used:</string>
+    <string name="code_label_scheduled_deletion">Scheduled deletion:</string>
+    <string name="code_scheduled_deletion_none">none</string>
+    <string name="code_never">never</string>
+    <string name="code_unnamed_account">Unnamed account</string>
+    <string name="code_restore">Restore</string>
+    <string name="code_delete">Delete</string>
+    <string name="code_delete_now">Delete now</string>
+    <string name="code_countdown_under_an_hour">in less than an hour</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">in %d hour</item>
+        <item quantity="other">in %d hours</item>
+    </plurals>
+    <string name="code_edit_name">Edit name</string>
+    <string name="code_edit_name_title">Edit name</string>
+    <string name="code_edit_name_label">Name</string>
+    <string name="code_name_default">Default</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Too long: %1$d character, at most %2$d.</item>
+        <item quantity="other">Too long: %1$d characters, at most %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Contains a control or invisible formatting character.</string>
+    <string name="code_name_broken_a11y">%1$s, broken</string>
+    <string name="code_pill_a11y">%1$s. Tap to learn what this means.</string>
+    <string name="code_refresh_icon">Refresh site icon</string>
+    <string name="code_refresh_icon_busy">Refreshing site icon</string>
+    <string name="codes_search_clear">Clear filter</string>
+    <string name="code_security_level_unknown_secure">Secure hardware</string>
 </resources>

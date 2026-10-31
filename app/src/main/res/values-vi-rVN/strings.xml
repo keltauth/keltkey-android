@@ -135,4 +135,45 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Làm mới biểu tượng trang web</string>
     <string name="refresh_icon_busy">Đang làm mới biểu tượng trang web</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Khoá của mã này được giữ trong chip bảo mật riêng biệt (StrongBox) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể.</string>
+    <string name="explain_code_tee">Khoá của mã này được giữ trong môi trường thực thi đáng tin cậy (TEE) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể.</string>
+    <string name="explain_code_unknown_secure">Khoá của mã này được giữ trong phần cứng bảo mật của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể. KeltKey không xác định được đây là loại phần cứng bảo mật nào.</string>
+    <string name="explain_code_broken">Mã này vẫn có trong danh sách của KeltKey, nhưng khoá của nó trong phần cứng bảo mật của điện thoại không còn nữa, nên không thể hiển thị mã được nữa.</string>
+    <string name="code_deleted_pill">Đã xoá</string>
+    <string name="code_broken_pill">Bị hỏng</string>
+    <string name="explain_code_deleted">Sẽ bị xoá vĩnh viễn %1$s. Hãy khôi phục nếu bạn muốn giữ lại.</string>
+    <string name="explain_code_deleted_broken">Sẽ bị loại bỏ %1$s.</string>
+    <string name="code_ghost_row_a11y">đã xoá, sẽ bị loại bỏ %1$s</string>
+    <string name="codes_recently_deleted_header">Đã xoá gần đây (%1$d)</string>
+    <string name="code_label_created">Ngày tạo:</string>
+    <string name="code_label_last_used">Lần dùng gần nhất:</string>
+    <string name="code_label_scheduled_deletion">Lịch xoá:</string>
+    <string name="code_scheduled_deletion_none">không có</string>
+    <string name="code_never">chưa bao giờ</string>
+    <string name="code_unnamed_account">Tài khoản không có tên</string>
+    <string name="code_restore">Khôi phục</string>
+    <string name="code_delete">Xoá</string>
+    <string name="code_delete_now">Xoá ngay</string>
+    <string name="code_countdown_under_an_hour">trong chưa đầy một giờ nữa</string>
+    <plurals name="code_countdown_days">
+        <item quantity="other">sau %d ngày</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="other">sau %d giờ</item>
+    </plurals>
+    <string name="code_edit_name">Sửa tên</string>
+    <string name="code_edit_name_title">Sửa tên</string>
+    <string name="code_edit_name_label">Tên</string>
+    <string name="code_name_default">Dùng mặc định</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="other">Quá dài: %1$d ký tự, tối đa %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Chứa ký tự điều khiển hoặc ký tự định dạng ẩn.</string>
+    <string name="code_name_broken_a11y">%1$s, bị hỏng</string>
+    <string name="code_pill_a11y">%1$s. Nhấn để tìm hiểu ý nghĩa.</string>
+    <string name="code_refresh_icon">Làm mới biểu tượng trang web</string>
+    <string name="code_refresh_icon_busy">Đang làm mới biểu tượng trang web</string>
+    <string name="codes_search_clear">Xoá bộ lọc</string>
+    <string name="code_security_level_unknown_secure">Phần cứng bảo mật</string>
 </resources>

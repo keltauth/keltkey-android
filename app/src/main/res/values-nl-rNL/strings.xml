@@ -137,4 +137,48 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Websitepictogram vernieuwen</string>
     <string name="refresh_icon_busy">Websitepictogram wordt vernieuwd</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">De sleutel van deze code wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
+    <string name="explain_code_tee">De sleutel van deze code wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
+    <string name="explain_code_unknown_secure">De sleutel van deze code wordt bewaard in de beveiligde hardware van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen om welk soort beveiligde hardware het gaat.</string>
+    <string name="explain_code_broken">Deze code staat nog in KeltKey, maar de sleutel ervan in de beveiligde hardware van de telefoon is verdwenen, dus hij kan geen codes meer tonen.</string>
+    <string name="code_deleted_pill">Verwijderd</string>
+    <string name="code_broken_pill">Defect</string>
+    <string name="explain_code_deleted">Wordt %1$s definitief verwijderd. Herstel de code om hem te behouden.</string>
+    <string name="explain_code_deleted_broken">Wordt %1$s gewist.</string>
+    <string name="code_ghost_row_a11y">verwijderd, wordt %1$s gewist</string>
+    <string name="codes_recently_deleted_header">Onlangs verwijderd (%1$d)</string>
+    <string name="code_label_created">Gemaakt:</string>
+    <string name="code_label_last_used">Laatst gebruikt:</string>
+    <string name="code_label_scheduled_deletion">Geplande verwijdering:</string>
+    <string name="code_scheduled_deletion_none">geen</string>
+    <string name="code_never">nooit</string>
+    <string name="code_unnamed_account">Naamloos account</string>
+    <string name="code_restore">Herstellen</string>
+    <string name="code_delete">Verwijderen</string>
+    <string name="code_delete_now">Nu verwijderen</string>
+    <string name="code_countdown_under_an_hour">over minder dan een uur</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">over %d dag</item>
+        <item quantity="other">over %d dagen</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">over %d uur</item>
+        <item quantity="other">over %d uur</item>
+    </plurals>
+    <string name="code_edit_name">Naam bewerken</string>
+    <string name="code_edit_name_title">Naam bewerken</string>
+    <string name="code_edit_name_label">Naam</string>
+    <string name="code_name_default">Standaard gebruiken</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Te lang: %1$d teken, maximaal %2$d.</item>
+        <item quantity="other">Te lang: %1$d tekens, maximaal %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Bevat een besturingsteken of onzichtbaar opmaakteken.</string>
+    <string name="code_name_broken_a11y">%1$s, defect</string>
+    <string name="code_pill_a11y">%1$s. Tik om te zien wat dit betekent.</string>
+    <string name="code_refresh_icon">Websitepictogram vernieuwen</string>
+    <string name="code_refresh_icon_busy">Websitepictogram wordt vernieuwd</string>
+    <string name="codes_search_clear">Filter wissen</string>
+    <string name="code_security_level_unknown_secure">Beveiligde hardware</string>
 </resources>

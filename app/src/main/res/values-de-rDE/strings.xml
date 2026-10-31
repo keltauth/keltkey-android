@@ -136,4 +136,48 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Websitesymbol aktualisieren</string>
     <string name="refresh_icon_busy">Websitesymbol wird aktualisiert</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Der Schlüssel dieses Codes liegt im separaten Sicherheitschip (StrongBox) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
+    <string name="explain_code_tee">Der Schlüssel dieses Codes liegt in der vertrauenswürdigen Ausführungsumgebung (TEE) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
+    <string name="explain_code_unknown_secure">Der Schlüssel dieses Codes liegt in der sicheren Hardware dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey. Um welche Art von sicherer Hardware es sich handelt, konnte KeltKey nicht feststellen.</string>
+    <string name="explain_code_broken">Dieser Code ist noch in KeltKey aufgeführt, aber sein Schlüssel in der sicheren Hardware des Smartphones ist nicht mehr vorhanden, sodass er keine Codes mehr anzeigen kann.</string>
+    <string name="code_deleted_pill">Gelöscht</string>
+    <string name="code_broken_pill">Defekt</string>
+    <string name="explain_code_deleted">Dieser Code wird %1$s endgültig gelöscht. Stelle ihn wieder her, um ihn zu behalten.</string>
+    <string name="explain_code_deleted_broken">Dieser Code wird %1$s entfernt.</string>
+    <string name="code_ghost_row_a11y">gelöscht, wird %1$s entfernt</string>
+    <string name="codes_recently_deleted_header">Kürzlich gelöscht (%1$d)</string>
+    <string name="code_label_created">Erstellt:</string>
+    <string name="code_label_last_used">Zuletzt verwendet:</string>
+    <string name="code_label_scheduled_deletion">Geplante Löschung:</string>
+    <string name="code_scheduled_deletion_none">keine</string>
+    <string name="code_never">nie</string>
+    <string name="code_unnamed_account">Unbenanntes Konto</string>
+    <string name="code_restore">Wiederherstellen</string>
+    <string name="code_delete">Löschen</string>
+    <string name="code_delete_now">Jetzt löschen</string>
+    <string name="code_countdown_under_an_hour">in weniger als einer Stunde</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">in %d Tag</item>
+        <item quantity="other">in %d Tagen</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">in %d Stunde</item>
+        <item quantity="other">in %d Stunden</item>
+    </plurals>
+    <string name="code_edit_name">Namen bearbeiten</string>
+    <string name="code_edit_name_title">Namen bearbeiten</string>
+    <string name="code_edit_name_label">Name</string>
+    <string name="code_name_default">Standard verwenden</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Zu lang: %1$d Zeichen, höchstens %2$d.</item>
+        <item quantity="other">Zu lang: %1$d Zeichen, höchstens %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Enthält ein Steuerzeichen oder ein unsichtbares Formatierungszeichen.</string>
+    <string name="code_name_broken_a11y">%1$s, defekt</string>
+    <string name="code_pill_a11y">%1$s. Tippe, um zu erfahren, was das bedeutet.</string>
+    <string name="code_refresh_icon">Websitesymbol aktualisieren</string>
+    <string name="code_refresh_icon_busy">Websitesymbol wird aktualisiert</string>
+    <string name="codes_search_clear">Filter löschen</string>
+    <string name="code_security_level_unknown_secure">Sichere Hardware</string>
 </resources>
