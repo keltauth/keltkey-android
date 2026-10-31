@@ -147,6 +147,9 @@
     <string name="explain_code_tee">Ключ цього коду зберігається в довіреному середовищі виконання (TEE) цього телефона, і його неможливо скопіювати назовні – цього не може зробити навіть KeltKey.</string>
     <string name="explain_code_unknown_secure">Ключ цього коду зберігається в захищеному обладнанні цього телефона, і його неможливо скопіювати назовні – цього не може зробити навіть KeltKey. KeltKey не вдалося визначити, яке це захищене обладнання.</string>
     <string name="explain_code_broken">Цей код досі є в списку KeltKey, але його ключа в захищеному обладнанні телефона більше немає, тому він уже не може показувати коди.</string>
+    <string name="explain_code_sha1">Цей код обчислюється за допомогою SHA-1 – алгоритму, який використовує більшість сайтів. Відомі слабкі місця SHA-1 не впливають на таке використання.</string>
+    <string name="explain_code_sha256">Цей код обчислюється за допомогою SHA-256 – новішого алгоритму, який сайт вибрав для нього.</string>
+    <string name="explain_code_sha512">Цей код обчислюється за допомогою SHA-512 – новішого алгоритму, який сайт вибрав для нього.</string>
     <string name="code_deleted_pill">Видалений</string>
     <string name="code_broken_pill">Несправний</string>
     <string name="explain_code_deleted">Буде остаточно видалено %1$s. Відновіть його, щоб зберегти.</string>
@@ -207,20 +210,15 @@
     <string name="prompt_delete_code_title">Остаточно видалити код для %1$s</string>
     <string name="prompt_delete_code_subtitle">Спершу вимкніть 2FA на %1$s, інакше ви можете втратити доступ.</string>
     <string name="label_origin">Походження:</string>
-    <string name="label_parameters">Алгоритм:</string>
+    <string name="label_algorithm">Алгоритм:</string>
+    <string name="label_digits">Цифри:</string>
+    <string name="label_period">Період:</string>
     <string name="label_domain">Домен:</string>
     <string name="domain_none">немає</string>
     <string name="edit_domain">Змінити домен</string>
     <string name="edit_domain_title">Домен сайту</string>
     <string name="edit_domain_label">Домен</string>
     <string name="domain_error_invalid">Введіть домен, наприклад example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d цифра</item>
-        <item quantity="few">%d цифри</item>
-        <item quantity="many">%d цифр</item>
-        <item quantity="other">%d цифри</item>
-    </plurals>
     <string name="code_period">%1$d с</string>
     <string name="code_prompt_title">Показати код для %1$s</string>
     <string name="code_ghost_warning">Видалений. Вимкніть 2FA на %1$s зараз, інакше ви можете втратити доступ.</string>

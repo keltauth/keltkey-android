@@ -140,6 +140,9 @@
     <string name="explain_code_tee">此验证码的密钥存放在这部手机的可信执行环境（TEE）中，无法被复制出来，即使 KeltKey 也不能。</string>
     <string name="explain_code_unknown_secure">此验证码的密钥存放在这部手机的安全硬件中，无法被复制出来，即使 KeltKey 也不能。KeltKey 无法判断这是哪种安全硬件。</string>
     <string name="explain_code_broken">此验证码仍列在 KeltKey 中，但它在手机安全硬件中的密钥已不存在，因此无法再显示验证码。</string>
+    <string name="explain_code_sha1">此验证码使用 SHA-1 计算，这是大多数网站使用的算法。SHA-1 的已知弱点不影响这种用法。</string>
+    <string name="explain_code_sha256">此验证码使用 SHA-256 计算，这是网站为它选择的一种较新的算法。</string>
+    <string name="explain_code_sha512">此验证码使用 SHA-512 计算，这是网站为它选择的一种较新的算法。</string>
     <string name="code_deleted_pill">已删除</string>
     <string name="code_broken_pill">已失效</string>
     <string name="explain_code_deleted">将于 %1$s永久删除。如需保留，请恢复此验证码。</string>
@@ -191,17 +194,15 @@
     <string name="prompt_delete_code_title">永久删除 %1$s 的验证码</string>
     <string name="prompt_delete_code_subtitle">请先在 %1$s 关闭 2FA，否则您可能会失去访问权限。</string>
     <string name="label_origin">来源：</string>
-    <string name="label_parameters">算法：</string>
+    <string name="label_algorithm">算法：</string>
+    <string name="label_digits">位数：</string>
+    <string name="label_period">周期：</string>
     <string name="label_domain">域名：</string>
     <string name="domain_none">无</string>
     <string name="edit_domain">修改域名</string>
     <string name="edit_domain_title">网站域名</string>
     <string name="edit_domain_label">域名</string>
     <string name="domain_error_invalid">请输入域名，例如 example.com。</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="other">%d 位</item>
-    </plurals>
     <string name="code_period">%1$d 秒</string>
     <string name="code_prompt_title">显示 %1$s 的验证码</string>
     <string name="code_ghost_warning">已删除。请立即在 %1$s 关闭 2FA，否则您可能会失去访问权限。</string>

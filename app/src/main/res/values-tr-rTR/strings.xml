@@ -141,6 +141,9 @@
     <string name="explain_code_tee">Bu kodun anahtarı, bu telefonun güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
     <string name="explain_code_unknown_secure">Bu kodun anahtarı, bu telefonun güvenli donanımında saklanır ve KeltKey tarafından bile dışarı kopyalanamaz. KeltKey bunun ne tür bir güvenli donanım olduğunu belirleyemedi.</string>
     <string name="explain_code_broken">Bu kod KeltKey’de hâlâ listeleniyor ancak telefonun güvenli donanımındaki anahtarı artık yok. Bu nedenle artık kod gösteremez.</string>
+    <string name="explain_code_sha1">Bu kod, çoğu sitenin kullandığı algoritma olan SHA-1 ile hesaplanır. SHA-1’in bilinen zayıflıkları bu kullanımı etkilemez.</string>
+    <string name="explain_code_sha256">Bu kod, sitenin bunun için seçtiği daha yeni bir algoritma olan SHA-256 ile hesaplanır.</string>
+    <string name="explain_code_sha512">Bu kod, sitenin bunun için seçtiği daha yeni bir algoritma olan SHA-512 ile hesaplanır.</string>
     <string name="code_deleted_pill">Silindi</string>
     <string name="code_broken_pill">Bozuk</string>
     <string name="explain_code_deleted">%1$s kalıcı olarak silinecek. Saklamak için geri yükleyin.</string>
@@ -195,18 +198,15 @@
     <string name="prompt_delete_code_title">%1$s için kodu kalıcı olarak sil</string>
     <string name="prompt_delete_code_subtitle">Önce %1$s üzerinde 2FA’yı kapatın, aksi takdirde erişimi kaybedebilirsiniz.</string>
     <string name="label_origin">Kaynak:</string>
-    <string name="label_parameters">Algoritma:</string>
+    <string name="label_algorithm">Algoritma:</string>
+    <string name="label_digits">Basamak sayısı:</string>
+    <string name="label_period">Süre:</string>
     <string name="label_domain">Alan adı:</string>
     <string name="domain_none">yok</string>
     <string name="edit_domain">Alan adını düzenle</string>
     <string name="edit_domain_title">Site alan adı</string>
     <string name="edit_domain_label">Alan adı</string>
     <string name="domain_error_invalid">example.com gibi bir alan adı girin.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d basamak</item>
-        <item quantity="other">%d basamak</item>
-    </plurals>
     <string name="code_period">%1$d sn</string>
     <string name="code_prompt_title">%1$s için kodu göster</string>
     <string name="code_ghost_warning">Silindi. %1$s üzerinde 2FA’yı şimdi kapatın, aksi takdirde erişimi kaybedebilirsiniz.</string>

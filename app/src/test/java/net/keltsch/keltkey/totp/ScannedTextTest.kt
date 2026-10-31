@@ -24,7 +24,7 @@ class ScannedTextTest {
 
     @Test
     fun aBrokenOtpauthUriIsInvalidTotp() {
-        assertEquals(ScannedText.InvalidTotp, ScannedText.classify("otpauth://totp/alice?secret=$secret&digits=7"))
+        assertEquals(ScannedText.InvalidTotp, ScannedText.classify("otpauth://totp/alice?secret=$secret&digits=9"))
         assertEquals(ScannedText.InvalidTotp, ScannedText.classify("otpauth://totp/alice"))
     }
 

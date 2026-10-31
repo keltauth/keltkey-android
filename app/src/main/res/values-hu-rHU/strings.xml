@@ -141,6 +141,9 @@
     <string name="explain_code_tee">Ennek a kódnak a kulcsát a telefon megbízható végrehajtási környezete (TEE) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni.</string>
     <string name="explain_code_unknown_secure">Ennek a kódnak a kulcsát a telefon biztonságos hardvere tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni. A KeltKey nem tudta megállapítani, milyen típusú biztonságos hardverről van szó.</string>
     <string name="explain_code_broken">Ez a kód még szerepel a KeltKey listájában, de a kulcsa már nincs meg a telefon biztonságos hardverében, ezért többé nem tud kódokat megjeleníteni.</string>
+    <string name="explain_code_sha1">Ez a kód az SHA-1 algoritmussal készül, amelyet a legtöbb webhely használ. Az SHA-1 ismert gyengeségei nem érintik ezt a felhasználást.</string>
+    <string name="explain_code_sha256">Ez a kód az SHA-256 algoritmussal készül, egy újabb algoritmussal, amelyet a webhely választott hozzá.</string>
+    <string name="explain_code_sha512">Ez a kód az SHA-512 algoritmussal készül, egy újabb algoritmussal, amelyet a webhely választott hozzá.</string>
     <string name="code_deleted_pill">Törölve</string>
     <string name="code_broken_pill">Hibás</string>
     <string name="explain_code_deleted">A rendszer %1$s véglegesen törli. Állítsa vissza, ha meg szeretné tartani.</string>
@@ -195,18 +198,15 @@
     <string name="prompt_delete_code_title">Kód végleges törlése: %1$s</string>
     <string name="prompt_delete_code_subtitle">Először kapcsolja ki a 2FA-t itt: %1$s, különben elveszítheti a hozzáférést.</string>
     <string name="label_origin">Eredet:</string>
-    <string name="label_parameters">Algoritmus:</string>
+    <string name="label_algorithm">Algoritmus:</string>
+    <string name="label_digits">Számjegyek:</string>
+    <string name="label_period">Időtartam:</string>
     <string name="label_domain">Domain:</string>
     <string name="domain_none">nincs</string>
     <string name="edit_domain">Domain szerkesztése</string>
     <string name="edit_domain_title">Webhely domainje</string>
     <string name="edit_domain_label">Domain</string>
     <string name="domain_error_invalid">Adjon meg egy domaint, például example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d számjegy</item>
-        <item quantity="other">%d számjegy</item>
-    </plurals>
     <string name="code_period">%1$d mp</string>
     <string name="code_prompt_title">Kód megjelenítése: %1$s</string>
     <string name="code_ghost_warning">Törölve. Most kapcsolja ki a 2FA-t itt: %1$s, különben elveszítheti a hozzáférést.</string>

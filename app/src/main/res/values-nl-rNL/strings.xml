@@ -142,6 +142,9 @@
     <string name="explain_code_tee">De sleutel van deze code wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
     <string name="explain_code_unknown_secure">De sleutel van deze code wordt bewaard in de beveiligde hardware van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen om welk soort beveiligde hardware het gaat.</string>
     <string name="explain_code_broken">Deze code staat nog in KeltKey, maar de sleutel ervan in de beveiligde hardware van de telefoon is verdwenen, dus hij kan geen codes meer tonen.</string>
+    <string name="explain_code_sha1">Deze code wordt berekend met SHA-1, het algoritme dat de meeste sites gebruiken. De bekende zwakheden van SHA-1 hebben geen invloed op dit gebruik.</string>
+    <string name="explain_code_sha256">Deze code wordt berekend met SHA-256, een nieuwer algoritme dat de site ervoor heeft gekozen.</string>
+    <string name="explain_code_sha512">Deze code wordt berekend met SHA-512, een nieuwer algoritme dat de site ervoor heeft gekozen.</string>
     <string name="code_deleted_pill">Verwijderd</string>
     <string name="code_broken_pill">Defect</string>
     <string name="explain_code_deleted">Wordt %1$s definitief verwijderd. Herstel de code om hem te behouden.</string>
@@ -196,18 +199,15 @@
     <string name="prompt_delete_code_title">Code voor %1$s definitief verwijderen</string>
     <string name="prompt_delete_code_subtitle">Schakel eerst 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>
     <string name="label_origin">Herkomst:</string>
-    <string name="label_parameters">Algoritme:</string>
+    <string name="label_algorithm">Algoritme:</string>
+    <string name="label_digits">Cijfers:</string>
+    <string name="label_period">Periode:</string>
     <string name="label_domain">Domein:</string>
     <string name="domain_none">geen</string>
     <string name="edit_domain">Domein bewerken</string>
     <string name="edit_domain_title">Domein van de site</string>
     <string name="edit_domain_label">Domein</string>
     <string name="domain_error_invalid">Voer een domein in, zoals example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d cijfer</item>
-        <item quantity="other">%d cijfers</item>
-    </plurals>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Code voor %1$s tonen</string>
     <string name="code_ghost_warning">Verwijderd. Schakel nu 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>

@@ -4,6 +4,7 @@ import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.data.isAttested
 import net.keltsch.keltkey.keystore.SecurityLevel
+import net.keltsch.keltkey.totp.TotpAlgorithm
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -49,7 +50,7 @@ class PillExplanationTest {
 
     @Test
     fun thereAreFourteenStatesWithFourteenDistinctTexts() {
-        assertEquals(14, PillExplanation.entries.size)
+        assertEquals(17, PillExplanation.entries.size)
         val bodies = PillExplanation.entries.map { it.body }
         assertEquals("every pill state needs its own text", bodies.size, bodies.distinct().size)
     }
@@ -139,11 +140,22 @@ class PillExplanationTest {
             R.string.explain_unknown_secure,
         )
         val codeEntries = PillExplanation.entries.filter { it.name.startsWith("CODE_") }
-        assertEquals(6, codeEntries.size)
+        assertEquals(9, codeEntries.size)
         for (e in codeEntries) {
             assertTrue("${e.name} uses a passkey title", e.title !in passkeyKeys)
             assertTrue("${e.name} uses a passkey body", e.body !in passkeyKeys)
         }
+    }
+
+    @Test
+    fun ofAlgorithmMapsEachAlgorithmToItsPillTitledWithItsLabel() {
+        for (a in TotpAlgorithm.entries) {
+            val pill = PillExplanation.ofAlgorithm(a)
+            assertEquals(a.labelRes, pill.title)
+        }
+        assertEquals(R.string.explain_code_sha1, PillExplanation.CODE_SHA1.body)
+        assertEquals(R.string.explain_code_sha256, PillExplanation.CODE_SHA256.body)
+        assertEquals(R.string.explain_code_sha512, PillExplanation.CODE_SHA512.body)
     }
 
     @Test

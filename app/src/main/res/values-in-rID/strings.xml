@@ -140,6 +140,9 @@
     <string name="explain_code_tee">Kunci dari kode ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey.</string>
     <string name="explain_code_unknown_secure">Kunci dari kode ini disimpan di hardware aman ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey. KeltKey tidak dapat mengetahui jenis hardware aman tersebut.</string>
     <string name="explain_code_broken">Kode ini masih tercantum di KeltKey, tetapi kuncinya di hardware aman ponsel sudah tidak ada, sehingga tidak dapat lagi menampilkan kode.</string>
+    <string name="explain_code_sha1">Kode ini dihitung dengan SHA-1, algoritme yang digunakan sebagian besar situs. Kelemahan SHA-1 yang sudah diketahui tidak memengaruhi penggunaan ini.</string>
+    <string name="explain_code_sha256">Kode ini dihitung dengan SHA-256, algoritme yang lebih baru yang dipilih situs untuk kode ini.</string>
+    <string name="explain_code_sha512">Kode ini dihitung dengan SHA-512, algoritme yang lebih baru yang dipilih situs untuk kode ini.</string>
     <string name="code_deleted_pill">Dihapus</string>
     <string name="code_broken_pill">Rusak</string>
     <string name="explain_code_deleted">Akan dihapus secara permanen %1$s. Pulihkan agar tetap tersimpan.</string>
@@ -191,17 +194,15 @@
     <string name="prompt_delete_code_title">Hapus kode untuk %1$s secara permanen</string>
     <string name="prompt_delete_code_subtitle">Nonaktifkan 2FA di %1$s terlebih dahulu, atau Anda mungkin kehilangan akses.</string>
     <string name="label_origin">Asal:</string>
-    <string name="label_parameters">Algoritma:</string>
+    <string name="label_algorithm">Algoritma:</string>
+    <string name="label_digits">Digit:</string>
+    <string name="label_period">Periode:</string>
     <string name="label_domain">Domain:</string>
     <string name="domain_none">tidak ada</string>
     <string name="edit_domain">Edit domain</string>
     <string name="edit_domain_title">Domain situs</string>
     <string name="edit_domain_label">Domain</string>
     <string name="domain_error_invalid">Masukkan domain seperti example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="other">%d digit</item>
-    </plurals>
     <string name="code_period">%1$d dtk</string>
     <string name="code_prompt_title">Tampilkan kode untuk %1$s</string>
     <string name="code_ghost_warning">Dihapus. Nonaktifkan 2FA di %1$s sekarang, atau Anda mungkin kehilangan akses.</string>

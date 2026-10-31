@@ -141,6 +141,9 @@
     <string name="explain_code_tee">此驗證碼的金鑰存放在此手機的可信執行環境 (TEE) 中，無法複製出來，連 KeltKey 亦不例外。</string>
     <string name="explain_code_unknown_secure">此驗證碼的金鑰存放在此手機的安全硬件中，無法複製出來，連 KeltKey 亦不例外。KeltKey 無法判斷這是哪一種安全硬件。</string>
     <string name="explain_code_broken">此驗證碼仍列於 KeltKey 中，但它在手機安全硬件中的金鑰已不存在，因此無法再顯示驗證碼。</string>
+    <string name="explain_code_sha1">此驗證碼使用 SHA-1 計算，這是大多數網站使用的演算法。SHA-1 的已知弱點不會影響這種用途。</string>
+    <string name="explain_code_sha256">此驗證碼使用 SHA-256 計算，這是網站為它選擇的一種較新的演算法。</string>
+    <string name="explain_code_sha512">此驗證碼使用 SHA-512 計算，這是網站為它選擇的一種較新的演算法。</string>
     <string name="code_deleted_pill">已刪除</string>
     <string name="code_broken_pill">已失效</string>
     <string name="explain_code_deleted">將於 %1$s永久刪除。如要保留，請還原此驗證碼。</string>
@@ -192,17 +195,15 @@
     <string name="prompt_delete_code_title">永久刪除 %1$s 的驗證碼</string>
     <string name="prompt_delete_code_subtitle">請先在 %1$s 關閉 2FA，否則你可能無法再存取帳戶。</string>
     <string name="label_origin">來源：</string>
-    <string name="label_parameters">演算法：</string>
+    <string name="label_algorithm">演算法：</string>
+    <string name="label_digits">位數：</string>
+    <string name="label_period">週期：</string>
     <string name="label_domain">網域：</string>
     <string name="domain_none">無</string>
     <string name="edit_domain">編輯網域</string>
     <string name="edit_domain_title">網站網域</string>
     <string name="edit_domain_label">網域</string>
     <string name="domain_error_invalid">請輸入網域，例如 example.com。</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="other">%d 位數</item>
-    </plurals>
     <string name="code_period">%1$d 秒</string>
     <string name="code_prompt_title">顯示 %1$s 的驗證碼</string>
     <string name="code_ghost_warning">已刪除。請立即在 %1$s 關閉 2FA，否則你可能無法再存取帳戶。</string>

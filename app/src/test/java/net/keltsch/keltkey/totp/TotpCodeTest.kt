@@ -51,6 +51,7 @@ class TotpCodeTest {
     fun truncateFollowsRfc4226Section54() {
         val hmac = hex("1f8698690e02ca16618550ef7f19da8e945b555a")
         assertEquals("872921", truncate(hmac, 6))
+        assertEquals("7872921", truncate(hmac, 7))
         assertEquals("57872921", truncate(hmac, 8))
     }
 
@@ -91,6 +92,7 @@ class TotpCodeTest {
     @Test
     fun groupedSplitsTheCodeInHalves() {
         assertEquals("123 456", grouped("123456"))
+        assertEquals("123 4567", grouped("1234567"))
         assertEquals("1234 5678", grouped("12345678"))
         assertEquals("000 001", grouped("000001"))
     }

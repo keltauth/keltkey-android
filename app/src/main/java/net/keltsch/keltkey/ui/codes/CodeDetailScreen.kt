@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -202,7 +201,8 @@ fun CodeDetailScreen(
 
 /**
  * Status pills, never action chips: every `onClick` is `onExplain(…)`, as on the passkey card. With a
- * key the level pill (`ofCode`), without it *Broken* (M37); a ghost adds *Deleted* (`ofCodeTrash`).
+ * key the level pill (`ofCode`), without it *Broken* (M37); then the algorithm pill (`ofAlgorithm`), as a
+ * passkey's attestation pill; a ghost adds *Deleted* (`ofCodeTrash`).
  */
 @OptIn(ExperimentalLayoutApi::class)                                           // FlowRow
 @Composable
@@ -213,6 +213,7 @@ private fun Pills(item: CodeItem, countdownWords: String?, onExplain: (PillExpla
         } else {
             Pill(PillExplanation.CODE_BROKEN, error = true, onExplain)
         }
+        Pill(PillExplanation.ofAlgorithm(item.entity.algorithm), error = false, onExplain)
         if (countdownWords != null) Pill(PillExplanation.ofCodeTrash(item.hasKey), error = false, onExplain)
     }
 }
@@ -248,15 +249,11 @@ private fun Pill(state: PillExplanation, error: Boolean, onExplain: (PillExplana
 private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain: (() -> Unit)?) {
     val e = item.entity
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
-    val parameters = stringResource(
-        R.string.code_parameters,
-        stringResource(e.algorithm.labelRes),
-        pluralStringResource(R.plurals.code_digits, e.digits, e.digits),
-        stringResource(R.string.code_period, e.periodSeconds),
-    )
     val rows = listOf(
         PropertyRow(stringResource(R.string.label_origin), stringResource(originLabel(e.origin))),
-        PropertyRow(stringResource(R.string.label_parameters), parameters),
+        PropertyRow(stringResource(R.string.label_algorithm), stringResource(e.algorithm.labelRes)),
+        PropertyRow(stringResource(R.string.label_digits), stringResource(R.string.code_digit_count, e.digits)),
+        PropertyRow(stringResource(R.string.label_period), stringResource(R.string.code_period, e.periodSeconds)),
         PropertyRow(stringResource(CODE_TEXTS.labelCreated), dateFormat.format(Date(e.createdAt))),
         PropertyRow(
             stringResource(CODE_TEXTS.labelLastUsed),

@@ -144,6 +144,9 @@
     <string name="explain_code_tee">Cheia acestui cod este păstrată în mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
     <string name="explain_code_unknown_secure">Cheia acestui cod este păstrată în hardware-ul securizat al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey. KeltKey nu a putut determina ce tip de hardware securizat este.</string>
     <string name="explain_code_broken">Acest cod apare încă în KeltKey, dar cheia lui din hardware-ul securizat al telefonului nu mai există, așa că nu mai poate afișa coduri.</string>
+    <string name="explain_code_sha1">Acest cod este calculat cu SHA-1, algoritmul folosit de majoritatea site-urilor. Punctele slabe cunoscute ale SHA-1 nu afectează această utilizare.</string>
+    <string name="explain_code_sha256">Acest cod este calculat cu SHA-256, un algoritm mai nou pe care site-ul l-a ales pentru el.</string>
+    <string name="explain_code_sha512">Acest cod este calculat cu SHA-512, un algoritm mai nou pe care site-ul l-a ales pentru el.</string>
     <string name="code_deleted_pill">Șters</string>
     <string name="code_broken_pill">Nefuncțional</string>
     <string name="explain_code_deleted">Va fi șters definitiv %1$s. Restabilește-l ca să-l păstrezi.</string>
@@ -201,19 +204,15 @@
     <string name="prompt_delete_code_title">Șterge definitiv codul pentru %1$s</string>
     <string name="prompt_delete_code_subtitle">Dezactivează mai întâi 2FA pe %1$s, altfel poți pierde accesul.</string>
     <string name="label_origin">Origine:</string>
-    <string name="label_parameters">Algoritm:</string>
+    <string name="label_algorithm">Algoritm:</string>
+    <string name="label_digits">Cifre:</string>
+    <string name="label_period">Perioadă:</string>
     <string name="label_domain">Domeniu:</string>
     <string name="domain_none">niciunul</string>
     <string name="edit_domain">Editează domeniul</string>
     <string name="edit_domain_title">Domeniul site-ului</string>
     <string name="edit_domain_label">Domeniu</string>
     <string name="domain_error_invalid">Introdu un domeniu, de exemplu example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d cifră</item>
-        <item quantity="few">%d cifre</item>
-        <item quantity="other">%d de cifre</item>
-    </plurals>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Afișează codul pentru %1$s</string>
     <string name="code_ghost_warning">Șters. Dezactivează acum 2FA pe %1$s, altfel poți pierde accesul.</string>

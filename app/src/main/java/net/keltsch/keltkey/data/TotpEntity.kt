@@ -23,7 +23,7 @@ class TotpEntity(
     @ColumnInfo(name = "user_name") val userName: String,                   // cleaned (T25), may be ""
     @ColumnInfo(name = "display_name") val displayName: String,             // may be "" (shown as "Unnamed code")
     @ColumnInfo(name = "algorithm") val algorithm: TotpAlgorithm,
-    @ColumnInfo(name = "digits") val digits: Int,                           // 6 or 8
+    @ColumnInfo(name = "digits") val digits: Int,                           // 6, 7 or 8
     @ColumnInfo(name = "period_seconds") val periodSeconds: Int,            // 10..300
     @ColumnInfo(name = "origin") val origin: TotpOrigin,                    // QR, TYPED, IMPORTED
     @ColumnInfo(name = "security_level") val securityLevel: SecurityLevel,

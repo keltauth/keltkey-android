@@ -140,6 +140,9 @@
     <string name="explain_code_tee">Khoá của mã này được giữ trong môi trường thực thi đáng tin cậy (TEE) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể.</string>
     <string name="explain_code_unknown_secure">Khoá của mã này được giữ trong phần cứng bảo mật của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể. KeltKey không xác định được đây là loại phần cứng bảo mật nào.</string>
     <string name="explain_code_broken">Mã này vẫn có trong danh sách của KeltKey, nhưng khoá của nó trong phần cứng bảo mật của điện thoại không còn nữa, nên không thể hiển thị mã được nữa.</string>
+    <string name="explain_code_sha1">Mã này được tính bằng SHA-1, thuật toán mà hầu hết các trang web sử dụng. Những điểm yếu đã biết của SHA-1 không ảnh hưởng đến cách dùng này.</string>
+    <string name="explain_code_sha256">Mã này được tính bằng SHA-256, một thuật toán mới hơn mà trang web đã chọn cho mã này.</string>
+    <string name="explain_code_sha512">Mã này được tính bằng SHA-512, một thuật toán mới hơn mà trang web đã chọn cho mã này.</string>
     <string name="code_deleted_pill">Đã xoá</string>
     <string name="code_broken_pill">Bị hỏng</string>
     <string name="explain_code_deleted">Sẽ bị xoá vĩnh viễn %1$s. Hãy khôi phục nếu bạn muốn giữ lại.</string>
@@ -191,17 +194,15 @@
     <string name="prompt_delete_code_title">Xoá vĩnh viễn mã cho %1$s</string>
     <string name="prompt_delete_code_subtitle">Hãy tắt 2FA tại %1$s trước, nếu không bạn có thể mất quyền truy cập.</string>
     <string name="label_origin">Nguồn gốc:</string>
-    <string name="label_parameters">Thuật toán:</string>
+    <string name="label_algorithm">Thuật toán:</string>
+    <string name="label_digits">Số chữ số:</string>
+    <string name="label_period">Chu kỳ:</string>
     <string name="label_domain">Miền:</string>
     <string name="domain_none">không có</string>
     <string name="edit_domain">Chỉnh sửa miền</string>
     <string name="edit_domain_title">Miền của trang web</string>
     <string name="edit_domain_label">Miền</string>
     <string name="domain_error_invalid">Hãy nhập một miền, chẳng hạn example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="other">%d chữ số</item>
-    </plurals>
     <string name="code_period">%1$d giây</string>
     <string name="code_prompt_title">Hiện mã cho %1$s</string>
     <string name="code_ghost_warning">Đã xoá. Hãy tắt 2FA tại %1$s ngay, nếu không bạn có thể mất quyền truy cập.</string>

@@ -139,6 +139,9 @@
     <string name="explain_code_tee">このコードの鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
     <string name="explain_code_unknown_secure">このコードの鍵は、このスマートフォンの安全なハードウェアに保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、それがどの種類の安全なハードウェアかを判別できませんでした。</string>
     <string name="explain_code_broken">このコードは KeltKey に表示されたままですが、スマートフォンの安全なハードウェア内の鍵がなくなっているため、コードを表示できなくなりました。</string>
+    <string name="explain_code_sha1">このコードは、ほとんどのサイトが使用しているアルゴリズム SHA-1 で計算されます。SHA-1 の既知の弱点は、この用途には影響しません。</string>
+    <string name="explain_code_sha256">このコードは、サイトが選んだより新しいアルゴリズム SHA-256 で計算されます。</string>
+    <string name="explain_code_sha512">このコードは、サイトが選んだより新しいアルゴリズム SHA-512 で計算されます。</string>
     <string name="code_deleted_pill">削除済み</string>
     <string name="code_broken_pill">使用不可</string>
     <string name="explain_code_deleted">%1$sに完全に削除されます。残すには復元してください。</string>
@@ -190,17 +193,15 @@
     <string name="prompt_delete_code_title">%1$s のコードを完全に削除</string>
     <string name="prompt_delete_code_subtitle">先に %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
     <string name="label_origin">追加方法：</string>
-    <string name="label_parameters">アルゴリズム：</string>
+    <string name="label_algorithm">アルゴリズム：</string>
+    <string name="label_digits">桁数：</string>
+    <string name="label_period">期間：</string>
     <string name="label_domain">ドメイン：</string>
     <string name="domain_none">なし</string>
     <string name="edit_domain">ドメインを編集</string>
     <string name="edit_domain_title">サイトのドメイン</string>
     <string name="edit_domain_label">ドメイン</string>
     <string name="domain_error_invalid">example.com のようなドメインを入力してください。</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="other">%d 桁</item>
-    </plurals>
     <string name="code_period">%1$d 秒</string>
     <string name="code_prompt_title">%1$s のコードを表示</string>
     <string name="code_ghost_warning">削除済みです。今すぐ %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>

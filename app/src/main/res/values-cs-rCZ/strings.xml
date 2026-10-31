@@ -148,6 +148,9 @@
     <string name="explain_code_tee">Klíč tohoto kódu je uložen v důvěryhodném prostředí pro spouštění (TEE) tohoto telefonu a nelze ho odtud zkopírovat – nedokáže to ani KeltKey.</string>
     <string name="explain_code_unknown_secure">Klíč tohoto kódu je uložen v zabezpečeném hardwaru tohoto telefonu a nelze ho odtud zkopírovat – nedokáže to ani KeltKey. KeltKey nedokázal zjistit, o jaký druh zabezpečeného hardwaru jde.</string>
     <string name="explain_code_broken">Tento kód je v KeltKey stále uveden, ale jeho klíč v zabezpečeném hardwaru telefonu už neexistuje, takže už nemůže zobrazovat kódy.</string>
+    <string name="explain_code_sha1">Tento kód se počítá pomocí SHA-1, algoritmu, který používá většina webů. Známé slabiny SHA-1 se tohoto použití netýkají.</string>
+    <string name="explain_code_sha256">Tento kód se počítá pomocí SHA-256, novějšího algoritmu, který pro něj zvolil web.</string>
+    <string name="explain_code_sha512">Tento kód se počítá pomocí SHA-512, novějšího algoritmu, který pro něj zvolil web.</string>
     <string name="code_deleted_pill">Smazaný</string>
     <string name="code_broken_pill">Nefunkční</string>
     <string name="explain_code_deleted">Bude trvale smazán %1$s. Pokud si ho chcete ponechat, obnovte ho.</string>
@@ -208,20 +211,15 @@
     <string name="prompt_delete_code_title">Trvale smazat kód pro %1$s</string>
     <string name="prompt_delete_code_subtitle">Nejdříve vypněte 2FA na %1$s, jinak můžete přijít o přístup.</string>
     <string name="label_origin">Původ:</string>
-    <string name="label_parameters">Algoritmus:</string>
+    <string name="label_algorithm">Algoritmus:</string>
+    <string name="label_digits">Číslice:</string>
+    <string name="label_period">Perioda:</string>
     <string name="label_domain">Doména:</string>
     <string name="domain_none">žádná</string>
     <string name="edit_domain">Upravit doménu</string>
     <string name="edit_domain_title">Doména webu</string>
     <string name="edit_domain_label">Doména</string>
     <string name="domain_error_invalid">Zadejte doménu, například example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d číslice</item>
-        <item quantity="few">%d číslice</item>
-        <item quantity="many">%d číslice</item>
-        <item quantity="other">%d číslic</item>
-    </plurals>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Zobrazit kód pro %1$s</string>
     <string name="code_ghost_warning">Smazaný. Vypněte teď 2FA na %1$s, jinak můžete přijít o přístup.</string>

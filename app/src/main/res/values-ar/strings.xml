@@ -158,6 +158,9 @@
     <string name="explain_code_tee">يتم الاحتفاظ بمفتاح هذا الرمز في بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
     <string name="explain_code_unknown_secure">يتم الاحتفاظ بمفتاح هذا الرمز في الأجهزة الآمنة لهذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة نوع هذه الأجهزة الآمنة.</string>
     <string name="explain_code_broken">لا يزال هذا الرمز مُدرجًا في KeltKey، لكنّ مفتاحه في الأجهزة الآمنة للهاتف لم يعُد موجودًا، لذا لم يعُد بإمكانه عرض الرموز.</string>
+    <string name="explain_code_sha1">يُحسب هذا الرمز باستخدام SHA-1، وهي الخوارزمية التي تستخدمها معظم المواقع. ولا تؤثر نقاط الضعف المعروفة في SHA-1 على استخدامها هنا.</string>
+    <string name="explain_code_sha256">يُحسب هذا الرمز باستخدام SHA-256، وهي خوارزمية أحدث اختارها الموقع لهذا الرمز.</string>
+    <string name="explain_code_sha512">يُحسب هذا الرمز باستخدام SHA-512، وهي خوارزمية أحدث اختارها الموقع لهذا الرمز.</string>
     <string name="code_deleted_pill">محذوف</string>
     <string name="code_broken_pill">معطَّل</string>
     <string name="explain_code_deleted">سيتم حذفه نهائيًا %1$s. استعِده للاحتفاظ به.</string>
@@ -224,22 +227,15 @@
     <string name="prompt_delete_code_title">حذف رمز ⁨%1$s⁩ نهائيًا</string>
     <string name="prompt_delete_code_subtitle">أوقف المصادقة الثنائية (2FA) في ⁨%1$s⁩ أولًا، وإلا فقد تفقد إمكانية الوصول.</string>
     <string name="label_origin">المصدر:</string>
-    <string name="label_parameters">الخوارزمية:</string>
+    <string name="label_algorithm">الخوارزمية:</string>
+    <string name="label_digits">عدد الأرقام:</string>
+    <string name="label_period">المدة:</string>
     <string name="label_domain">النطاق:</string>
     <string name="domain_none">لا يوجد</string>
     <string name="edit_domain">تعديل النطاق</string>
     <string name="edit_domain_title">نطاق الموقع</string>
     <string name="edit_domain_label">النطاق</string>
     <string name="domain_error_invalid">أدخل نطاقًا مثل example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="zero">%d رقم</item>
-        <item quantity="one">%d رقم</item>
-        <item quantity="two">%d رقم</item>
-        <item quantity="few">%d أرقام</item>
-        <item quantity="many">%d رقمًا</item>
-        <item quantity="other">%d رقم</item>
-    </plurals>
     <string name="code_period">%1$d ث</string>
     <string name="code_prompt_title">عرض رمز ⁨%1$s⁩</string>
     <string name="code_ghost_warning">محذوف. أوقف المصادقة الثنائية (2FA) في ⁨%1$s⁩ الآن، وإلا فقد تفقد إمكانية الوصول.</string>

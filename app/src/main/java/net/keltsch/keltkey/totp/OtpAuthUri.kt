@@ -74,6 +74,7 @@ object OtpAuthUri {
         val digits = when (val d = params["digits"]?.let { text.substring(it) }) {
             null -> DEFAULT_DIGITS
             "6" -> 6
+            "7" -> 7
             "8" -> 8
             else -> return ParsedUri.Invalid("digits")
         }

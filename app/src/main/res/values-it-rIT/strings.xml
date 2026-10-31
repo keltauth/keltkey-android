@@ -144,6 +144,9 @@
     <string name="explain_code_tee">La chiave di questo codice è conservata nel Trusted Execution Environment (TEE) di questo telefono e non può essere copiata all’esterno, nemmeno da KeltKey.</string>
     <string name="explain_code_unknown_secure">La chiave di questo codice è conservata nell’hardware sicuro di questo telefono e non può essere copiata all’esterno, nemmeno da KeltKey. KeltKey non ha potuto determinare di che tipo di hardware sicuro si tratta.</string>
     <string name="explain_code_broken">Questo codice è ancora presente in KeltKey, ma la sua chiave nell’hardware sicuro del telefono non esiste più, quindi non può più mostrare codici.</string>
+    <string name="explain_code_sha1">Questo codice viene calcolato con SHA-1, l’algoritmo usato dalla maggior parte dei siti. I punti deboli noti di SHA-1 non riguardano questo uso.</string>
+    <string name="explain_code_sha256">Questo codice viene calcolato con SHA-256, un algoritmo più recente scelto dal sito per questo codice.</string>
+    <string name="explain_code_sha512">Questo codice viene calcolato con SHA-512, un algoritmo più recente scelto dal sito per questo codice.</string>
     <string name="code_deleted_pill">Eliminato</string>
     <string name="code_broken_pill">Inutilizzabile</string>
     <string name="explain_code_deleted">Verrà eliminato definitivamente %1$s. Ripristinalo per conservarlo.</string>
@@ -201,19 +204,15 @@
     <string name="prompt_delete_code_title">Elimina definitivamente il codice per %1$s</string>
     <string name="prompt_delete_code_subtitle">Disattiva prima la 2FA su %1$s, altrimenti potresti perdere l’accesso.</string>
     <string name="label_origin">Origine:</string>
-    <string name="label_parameters">Algoritmo:</string>
+    <string name="label_algorithm">Algoritmo:</string>
+    <string name="label_digits">Cifre:</string>
+    <string name="label_period">Periodo:</string>
     <string name="label_domain">Dominio:</string>
     <string name="domain_none">nessuno</string>
     <string name="edit_domain">Modifica dominio</string>
     <string name="edit_domain_title">Dominio del sito</string>
     <string name="edit_domain_label">Dominio</string>
     <string name="domain_error_invalid">Inserisci un dominio come example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d cifra</item>
-        <item quantity="many">%d di cifre</item>
-        <item quantity="other">%d cifre</item>
-    </plurals>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Mostra il codice per %1$s</string>
     <string name="code_ghost_warning">Eliminato. Disattiva ora la 2FA su %1$s, altrimenti potresti perdere l’accesso.</string>

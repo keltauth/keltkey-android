@@ -4,7 +4,7 @@ Related: [design](design.md) · [spec conventions](../../steering/keltkey-specs.
 
 ## Introduction
 
-KeltKey keeps passkeys in the phone's secure hardware, where they can never be copied out. This spec adds **TOTP codes** (time-based one-time passwords, RFC 6238), the six- or eight-digit codes that sites ask for as a second factor, with nearly the same protection.
+KeltKey keeps passkeys in the phone's secure hardware, where they can never be copied out. This spec adds **TOTP codes** (time-based one-time passwords, RFC 6238), the six- to eight-digit codes that sites ask for as a second factor, with nearly the same protection.
 
 The TOTP secret is known to the app only for the moment between scanning the QR code (or typing or importing the secret) and importing it into secure hardware as a non-extractable HMAC key. From then on each code is computed inside the hardware, after a biometric or screen-lock confirmation for every single code. StrongBox is tried for every hash algorithm; when it fails or the user reports that its code was rejected, the key lives in the TEE.
 
@@ -38,7 +38,7 @@ The maintainer's decisions **M1–M38** are recorded in the [design's decision l
 
 ### Requirement 1: Scope (M1, M23)
 
-1. THE app SHALL support TOTP per RFC 6238 with the hash algorithms SHA-1, SHA-256 and SHA-512, the digits (6 or 8) and the period given by the source, and the RFC defaults (SHA-1, 6 digits, 30 s) where the source gives none.
+1. THE app SHALL support TOTP per RFC 6238 with the hash algorithms SHA-1, SHA-256 and SHA-512, the digits (6, 7 or 8, as RFC 4226 §5.3 allows) and the period given by the source, and the RFC defaults (SHA-1, 6 digits, 30 s) where the source gives none.
 2. THE app SHALL NOT support HOTP (RFC 4226). WHEN an `otpauth://hotp/…` URI is scanned, or an import contains an HOTP entry, THE app SHALL reject that entry with a message saying that counter-based codes are not supported. Other entries of the same import SHALL still be imported.
 3. THE app SHALL NOT offer TOTP codes through autofill. Copying (R9) is the only way to hand a code to another app.
 
@@ -152,7 +152,7 @@ The maintainer's decisions **M1–M38** are recorded in the [design's decision l
 
 ### Requirement 12: The management screen (M19, M29, M30)
 
-1. THE management screen SHALL show the entry's icon with the manual refresh (R11.1), the plain name with the same rename dialog and rules as passkeys (G1d), the username, the origin, the security level (StrongBox or TEE) as a pill, the algorithm with digits and period (for example "SHA-1 · 6 digits · 30 s"), the creation date, the last use (R7.6), the optional domain (editable) and the time to deletion (`Scheduled deletion:` as in G1f).
+1. THE management screen SHALL show the entry's icon with the manual refresh (R11.1), the plain name with the same rename dialog and rules as passkeys (G1d), the username, the origin, the security level (StrongBox or TEE) as a pill, the algorithm (SHA-1, SHA-256 or SHA-512) both as a pill with a one-sentence explanation and as a table row, the digits and the period each as a table row of their own (for example "Digits: 6", "Period: 30 s"; no digits pill), the creation date, the last use (R7.6), the optional domain (editable) and the time to deletion (`Scheduled deletion:` as in G1f).
 2. *[design]* The domain is checked with the same URL rules as the favicon fetch; an invalid domain is refused with a message.
 3. A ghost's management screen SHALL offer *Restore* and *Delete now*, and SHALL NOT allow renaming or changing the domain, as for passkeys (G1f).
 

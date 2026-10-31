@@ -244,6 +244,6 @@ fun TextScreen(
     }
 }
 
-private val DIGIT_CHOICES = listOf(6, 8)
+private val DIGIT_CHOICES = listOf(6, 7, 8)
 
 private fun errorText(@StringRes text: Int?): (@Composable () -> Unit)? = text?.let { { Text(stringResource(it)) } }

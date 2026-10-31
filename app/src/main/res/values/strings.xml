@@ -150,6 +150,9 @@
     <string name="explain_code_tee">This code\'s key is kept in this phone\'s trusted execution environment (TEE) and cannot be copied out, not even by KeltKey.</string>
     <string name="explain_code_unknown_secure">This code\'s key is kept in this phone\'s secure hardware and cannot be copied out, not even by KeltKey. KeltKey could not tell which kind of secure hardware it is.</string>
     <string name="explain_code_broken">This code is still listed in KeltKey, but its key in the phone\'s secure hardware is gone, so it can no longer show codes.</string>
+    <string name="explain_code_sha1">This code is computed with SHA-1, the algorithm most sites use. The known weaknesses of SHA-1 do not affect its use here.</string>
+    <string name="explain_code_sha256">This code is computed with SHA-256, a newer algorithm that the site chose for it.</string>
+    <string name="explain_code_sha512">This code is computed with SHA-512, a newer algorithm that the site chose for it.</string>
     <string name="code_deleted_pill">Deleted</string>
     <string name="code_broken_pill">Broken</string>
     <string name="explain_code_deleted">Will be deleted for good %1$s. Restore it to keep it.</string>
@@ -204,19 +207,17 @@
     <string name="prompt_delete_code_title">Delete code for %1$s for good</string>
     <string name="prompt_delete_code_subtitle">Turn off 2FA at %1$s first, or you may lose access.</string>
     <string name="label_origin">Origin:</string>
-    <string name="label_parameters">Algorithm:</string>
+    <string name="label_algorithm">Algorithm:</string>
+    <string name="label_digits">Digits:</string>
+    <string name="label_period">Period:</string>
     <string name="label_domain">Domain:</string>
     <string name="domain_none">none</string>
     <string name="edit_domain">Edit domain</string>
     <string name="edit_domain_title">Site domain</string>
     <string name="edit_domain_label">Domain</string>
     <string name="domain_error_invalid">Enter a domain such as example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d digit</item>
-        <item quantity="other">%d digits</item>
-    </plurals>
     <string name="code_period">%1$d s</string>
+    <string name="code_digit_count" translatable="false">%1$d</string>
     <string name="code_prompt_title">Show code for %1$s</string>
     <string name="code_ghost_warning">Deleted. Turn off 2FA at %1$s now, or you may lose access.</string>
     <string name="code_key_destroyed">Key destroyed</string>

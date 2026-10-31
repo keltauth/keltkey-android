@@ -150,6 +150,9 @@
     <string name="explain_code_tee">המפתח של הקוד הזה שמור בסביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey.</string>
     <string name="explain_code_unknown_secure">המפתח של הקוד הזה שמור בחומרה המאובטחת של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה סוג של חומרה מאובטחת זה.</string>
     <string name="explain_code_broken">הקוד הזה עדיין מופיע ב-KeltKey, אבל המפתח שלו בחומרה המאובטחת של הטלפון כבר לא קיים, ולכן הוא כבר לא יכול להציג קודים.</string>
+    <string name="explain_code_sha1">הקוד הזה מחושב באמצעות SHA-1, האלגוריתם שרוב האתרים משתמשים בו. החולשות הידועות של SHA-1 לא משפיעות על השימוש הזה.</string>
+    <string name="explain_code_sha256">הקוד הזה מחושב באמצעות SHA-256, אלגוריתם חדש יותר שהאתר בחר עבורו.</string>
+    <string name="explain_code_sha512">הקוד הזה מחושב באמצעות SHA-512, אלגוריתם חדש יותר שהאתר בחר עבורו.</string>
     <string name="code_deleted_pill">נמחק</string>
     <string name="code_broken_pill">פגום</string>
     <string name="explain_code_deleted">יימחק לצמיתות %1$s. כדי לשמור אותו, צריך לשחזר אותו.</string>
@@ -207,19 +210,15 @@
     <string name="prompt_delete_code_title">מחיקה לצמיתות של הקוד עבור ⁨%1$s⁩</string>
     <string name="prompt_delete_code_subtitle">יש להשבית קודם את האימות הדו-שלבי (2FA) ב-⁨%1$s⁩, אחרת הגישה עלולה להיחסם.</string>
     <string name="label_origin">מקור:</string>
-    <string name="label_parameters">אלגוריתם:</string>
+    <string name="label_algorithm">אלגוריתם:</string>
+    <string name="label_digits">ספרות:</string>
+    <string name="label_period">פרק זמן:</string>
     <string name="label_domain">דומיין:</string>
     <string name="domain_none">אין</string>
     <string name="edit_domain">עריכת הדומיין</string>
     <string name="edit_domain_title">הדומיין של האתר</string>
     <string name="edit_domain_label">דומיין</string>
     <string name="domain_error_invalid">יש להזין דומיין, למשל example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d ספרה</item>
-        <item quantity="two">%d ספרות</item>
-        <item quantity="other">%d ספרות</item>
-    </plurals>
     <string name="code_period">%1$d שנ׳</string>
     <string name="code_prompt_title">הצגת הקוד עבור ⁨%1$s⁩</string>
     <string name="code_ghost_warning">נמחק. יש להשבית עכשיו את האימות הדו-שלבי (2FA) ב-⁨%1$s⁩, אחרת הגישה עלולה להיחסם.</string>

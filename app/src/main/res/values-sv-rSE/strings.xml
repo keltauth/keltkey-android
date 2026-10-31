@@ -141,6 +141,9 @@
     <string name="explain_code_tee">Den här kodens nyckel finns i telefonens betrodda körmiljö (TEE) och kan inte kopieras ut, inte ens av KeltKey.</string>
     <string name="explain_code_unknown_secure">Den här kodens nyckel finns i telefonens säkra maskinvara och kan inte kopieras ut, inte ens av KeltKey. KeltKey kunde inte avgöra vilken typ av säker maskinvara det är.</string>
     <string name="explain_code_broken">Den här koden visas fortfarande i KeltKey, men dess nyckel i telefonens säkra maskinvara är borta, så den kan inte längre visa koder.</string>
+    <string name="explain_code_sha1">Den här koden beräknas med SHA-1, den algoritm som de flesta webbplatser använder. De kända svagheterna i SHA-1 påverkar inte den här användningen.</string>
+    <string name="explain_code_sha256">Den här koden beräknas med SHA-256, en nyare algoritm som webbplatsen har valt för den.</string>
+    <string name="explain_code_sha512">Den här koden beräknas med SHA-512, en nyare algoritm som webbplatsen har valt för den.</string>
     <string name="code_deleted_pill">Borttagen</string>
     <string name="code_broken_pill">Trasig</string>
     <string name="explain_code_deleted">Den här koden tas bort permanent %1$s. Återställ den om du vill behålla den.</string>
@@ -195,18 +198,15 @@
     <string name="prompt_delete_code_title">Ta bort kod för %1$s permanent</string>
     <string name="prompt_delete_code_subtitle">Stäng av 2FA hos %1$s först, annars kan du förlora åtkomsten.</string>
     <string name="label_origin">Ursprung:</string>
-    <string name="label_parameters">Algoritm:</string>
+    <string name="label_algorithm">Algoritm:</string>
+    <string name="label_digits">Siffror:</string>
+    <string name="label_period">Period:</string>
     <string name="label_domain">Domän:</string>
     <string name="domain_none">ingen</string>
     <string name="edit_domain">Redigera domän</string>
     <string name="edit_domain_title">Webbplatsens domän</string>
     <string name="edit_domain_label">Domän</string>
     <string name="domain_error_invalid">Ange en domän, till exempel example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d siffra</item>
-        <item quantity="other">%d siffror</item>
-    </plurals>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Visa kod för %1$s</string>
     <string name="code_ghost_warning">Borttagen. Stäng av 2FA hos %1$s nu, annars kan du förlora åtkomsten.</string>

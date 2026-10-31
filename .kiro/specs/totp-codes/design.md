@@ -10,7 +10,7 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 
 | # | Decision | Overrules |
 |---|---|---|
-| M1 | **TOTP only** (RFC 6238), SHA-1, SHA-256 and SHA-512, digits and period from the source, RFC defaults otherwise. **No HOTP**: HOTP URIs and HOTP entries of an import are rejected with a message; the rest of an import still goes in. | — |
+| M1 | **TOTP only** (RFC 6238), SHA-1, SHA-256 and SHA-512, 6, 7 or 8 digits (RFC 4226 §5.3), digits and period from the source, RFC defaults otherwise. **No HOTP**: HOTP URIs and HOTP entries of an import are rejected with a message; the rest of an import still goes in. | — |
 | M2 | **Three ways to add:** scan an `otpauth://totp/…` QR code, type a Base32 secret (with issuer, username, algorithm, digits, period), import a Google Authenticator export (`otpauth-migration://`, including batches over several QR codes). | — |
 | M3 | **Origin is recorded and always tagged:** QR, typed or imported. | — |
 | M4 | **The secret lives only as bytes in memory** from decoding until the hardware import(s), then is zeroed. Never stored, logged or put on the clipboard. | — |
@@ -38,7 +38,7 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | M26 | **The Welcome gate applies to TOTP:** no TOTP entry is added before the Welcome page is accepted, and the confirmed statement (`welcome_confirm`) names TOTP codes as well as passkeys. | — |
 | M27 | **No control may destroy keys in bulk.** The app offers no control that deletes several keys at once or resets StrongBox or the TEE. A stopped algorithm (M9) is undone by **Try StrongBox again for ‹algorithm›** in the Info menu, shown only for stopped algorithms; it only makes new entries try StrongBox again and resets the counter, and touches no key. | — |
 | M28 | **Each view has its own Recently deleted section.** | — |
-| M29 | **Management screen:** the icon with the manual refresh, the editable name (same rename rules as passkeys), the username, the origin, the security level (StrongBox or TEE) as a pill, the algorithm with digits and period, the creation date, the last use (the last time a code was shown), the optional domain and the time to deletion. The name is shown plain. | — |
+| M29 | **Management screen:** the icon with the manual refresh, the editable name (same rename rules as passkeys), the username, the origin, the security level (StrongBox or TEE) as a pill, the algorithm (SHA-1, SHA-256 or SHA-512) as a pill with a one-sentence explanation and as a table row, the digits and the period as table rows of their own (no digits pill), the creation date, the last use (the last time a code was shown), the optional domain and the time to deletion. The name is shown plain. | — |
 | M30 | **Optional domain per entry; icons exactly as for passkeys.** With a domain, the favicon fetch and the manual refresh work as for passkeys; without a domain or icon, the KeltKey icon is shown. | — |
 | M31 | **Imports take every account** of the export; the user deletes unwanted ones afterwards. **Duplicates are added anyway** (same issuer and username). | — |
 | M32 | **The camera permission is asked only by the camera screen** (M35), never for passkeys. Typing a secret works without it. | — |
@@ -72,7 +72,7 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | T5 | **Hardware import with `KeyStore.setEntry(alias, SecretKeyEntry(secret), KeyProtection)`** into `AndroidKeyStore` with `PURPOSE_SIGN`, the algorithm's single digest, `setUserAuthenticationRequired(true)`, `setUserAuthenticationParameters(0, AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL)`, `setInvalidatedByBiometricEnrollment(false)` and `setIsStrongBoxBacked(…)`. The level is read with `SecretKeyFactory.getInstance(alg, "AndroidKeyStore").getKeySpec(key, KeyInfo::class.java)`. Aliases are `kt_<id>_sb` and `kt_<id>_tee`; a row names the one it keeps. | — |
 | T6 | **When StrongBox is tried:** exactly when the phone reports `FEATURE_STRONGBOX_KEYSTORE`, the entry is scanned or typed, and its algorithm is not stopped (M9). The passkeys' `strongbox_disabled` flag is not consulted for TOTP. | — |
 | T7 | **A code is an HMAC in hardware, bound to the prompt:** a `Mac` initialised with the entry's key is the prompt's `CryptoObject`; the time step is read **after** the prompt succeeds, so the code shown is the current one. Truncation, formatting and expiry are pure (`totp/TotpCode.kt`). | — |
-| T8 | **Parsers are pure Kotlin, JVM-tested:** `Base32`, `OtpAuthUri` (`otpauth://`), `MigrationPayload` (a hand-written reader for the fields of `MigrationPayload` and `OtpParameters` listed in §6.3) and the classification of a scanned text. Limits: a secret of 8–64 bytes, 6 or 8 digits, a period of 10–300 s, issuer up to 64 and username up to 128 characters after cleaning. | — |
+| T8 | **Parsers are pure Kotlin, JVM-tested:** `Base32`, `OtpAuthUri` (`otpauth://`), `MigrationPayload` (a hand-written reader for the fields of `MigrationPayload` and `OtpParameters` listed in §6.3) and the classification of a scanned text. Limits: a secret of 8–64 bytes, 6, 7 or 8 digits, a period of 10–300 s, issuer up to 64 and username up to 128 characters after cleaning. | — |
 | T9 | **Each QR code of an export is imported as soon as it is decoded.** Its accounts go into the TEE and are saved before the next code is scanned, so no secret waits in memory for a later scan (M4). The camera screen tracks the batch (`batch_id`, `batch_size`, the indices done) and asks for the missing codes; a code already done is ignored. | — |
 | T10 | **Startup cleanup is `TotpKeyCleanup`, started once per process by `MainActivity.onCreate`** on the app scope. It deletes every `kt_` alias that no `totp_entries` row names. `TotpImporter` awaits it before it creates an alias, so it never deletes a key of an import in progress. | — |
 | T11 | **StrongBox counters and stops live in `TotpSettings`** (SharedPreferences file `totp_settings`, keys `sb_failures_<ALG>` and `sb_stopped_<ALG>`), with the rules in the pure `StrongBoxRules`. They are not backed up, like `app_settings`. | — |
@@ -186,7 +186,7 @@ class TotpEntity(
     @ColumnInfo(name = "user_name") val userName: String,                   // cleaned (T25), may be ""
     @ColumnInfo(name = "display_name") val displayName: String,             // may be "" (shown as "Unnamed code")
     @ColumnInfo(name = "algorithm") val algorithm: TotpAlgorithm,
-    @ColumnInfo(name = "digits") val digits: Int,                           // 6 or 8
+    @ColumnInfo(name = "digits") val digits: Int,                           // 6, 7 or 8
     @ColumnInfo(name = "period_seconds") val periodSeconds: Int,            // 10..300
     @ColumnInfo(name = "origin") val origin: TotpOrigin,                    // QR, TYPED, IMPORTED
     @ColumnInfo(name = "security_level") val securityLevel: SecurityLevel,
@@ -223,7 +223,7 @@ class TotpSecret(private val bytes: ByteArray, private val algorithm: TotpAlgori
 inline fun <R> TotpSecret.use(block: (TotpSecret) -> R): R = try { block(this) } finally { destroy() }
 ```
 
-The parsers return the decoded secret as a fresh `ByteArray` that only a `TotpSecret` takes over. `AndroidKeyStoreSpi.setSecretKeyEntry` calls `getEncoded()` once per import and sends the array to keystore2; the copy in the binder parcel belongs to the system and is outside the app's reach. `TotpAlgorithm` maps `SHA1` → (`HmacSHA1`, `DIGEST_SHA1`, `R.string.algorithm_sha1`), `SHA256` → (`HmacSHA256`, `DIGEST_SHA256`, `R.string.algorithm_sha256`), `SHA512` → (`HmacSHA512`, `DIGEST_SHA512`, `R.string.algorithm_sha512`); the third value is `@StringRes val labelRes`. These non-translatable resources ("SHA-1", "SHA-256", "SHA-512", §12) are the only source of an algorithm's label: the text screen's segmented buttons, `code_parameters`, `strongbox_stop_body`, `strongbox_stop` and `try_strongbox_again` all use `stringResource(alg.labelRes)`. Log lines use the enum name (`SHA1`).
+The parsers return the decoded secret as a fresh `ByteArray` that only a `TotpSecret` takes over. `AndroidKeyStoreSpi.setSecretKeyEntry` calls `getEncoded()` once per import and sends the array to keystore2; the copy in the binder parcel belongs to the system and is outside the app's reach. `TotpAlgorithm` maps `SHA1` → (`HmacSHA1`, `DIGEST_SHA1`, `R.string.algorithm_sha1`), `SHA256` → (`HmacSHA256`, `DIGEST_SHA256`, `R.string.algorithm_sha256`), `SHA512` → (`HmacSHA512`, `DIGEST_SHA512`, `R.string.algorithm_sha512`); the third value is `@StringRes val labelRes`. These non-translatable resources ("SHA-1", "SHA-256", "SHA-512", §12) are the only source of an algorithm's label: the text screen's segmented buttons, the management screen's algorithm pill and `label_algorithm` row, `strongbox_stop_body`, `strongbox_stop` and `try_strongbox_again` all use `stringResource(alg.labelRes)`. Log lines use the enum name (`SHA1`).
 
 A typed secret necessarily passes through the text field's `String`. The text screen sets that field to `""` right after the import, so it is gone from the composition; the `String` itself stays in memory until garbage collection. This is the typed counterpart of the scanned URI in §0.2.
 
@@ -268,7 +268,7 @@ All functions block and run on `Dispatchers.IO`.
 | secret length | 8 to 64 bytes | `Invalid` |
 | `issuer` | optional, percent-decoded, `+` → space; wins over the label prefix | — |
 | `algorithm` | `SHA1`, `SHA256`, `SHA512`, case-insensitive; default `SHA1` | other → `Invalid` |
-| `digits` | `6` or `8`; default 6 | other → `Invalid` |
+| `digits` | `6`, `7` or `8`; default 6 | other → `Invalid` |
 | `period` | integer 10–300; default 30 | other → `Invalid` |
 | other parameters, repeated parameters | ignored; the first occurrence wins | — |
 
@@ -364,7 +364,7 @@ Fields, all single-line `OutlinedTextField`s, plus two segmented button rows:
 | Username | no | cleaned (T25) | — |
 | Domain | no | §10.4 | `domain_error_invalid` |
 | Algorithm | preset SHA-1 | SHA-1, SHA-256, SHA-512 | — |
-| Digits | preset 6 | 6 or 8 | — |
+| Digits | preset 6 | 6, 7 or 8 | — |
 | Period (seconds) | preset 30 | integer 10–300 | `period_error` |
 
 The errors appear under their field when *Continue* is tapped; no import happens while one is shown. *Continue* validates every non-secret field first and decodes the secret last, only when all other fields are valid; a decoded secret that does not reach `importForCheck` is destroyed in `finally`. *Continue* then runs `importForCheck` with origin `TYPED`, clears the secret field, and opens `CHECK`.
@@ -507,13 +507,15 @@ The state comes from `PasskeyState.of(hasKey, deletedAt)`, so swipes, buttons an
 | Label | Value |
 |---|---|
 | `label_origin` | `origin_qr` / `origin_typed` / `origin_imported` |
-| `label_parameters` | `code_parameters`(algorithm label, `code_digits` plural, `code_period`) → "SHA-1 · 6 digits · 30 s" |
+| `label_algorithm` | the algorithm label (`alg.labelRes`) → "SHA-1" |
+| `label_digits` | `code_digit_count`(digits) → "6" |
+| `label_period` | `code_period`(seconds) → "30 s" |
 | `code_label_created` | date |
 | `code_label_last_used` | date or `code_never` |
 | `label_domain` | the domain or `domain_none`; an *Edit domain* `IconButton` at the row's end unless a ghost |
 | `code_label_scheduled_deletion` | `countdownText(c, CODE_TEXTS)` or `code_scheduled_deletion_none` |
 
-The username is the header's second line, as on the passkey card. Pills: with a key `PillExplanation.ofCode(level)` (`CODE_STRONGBOX`, `CODE_TEE`, `CODE_SECURE_HARDWARE`), without `CODE_BROKEN`; a ghost adds the *Deleted* pill `PillExplanation.ofCodeTrash(hasKey)`: `CODE_DELETED` (title `code_deleted_pill`, body `explain_code_deleted`, `takesCountdown`) with a key, `CODE_DELETED_BROKEN` (`code_deleted_pill`, `explain_code_deleted_broken`, `takesCountdown`) without. `CODE_STRONGBOX` and `CODE_TEE` take the non-translatable `security_level_strongbox` and `security_level_tee` as titles, `CODE_SECURE_HARDWARE` takes `code_security_level_unknown_secure`. The countdown in a body is `countdownText(c, CODE_TEXTS)`, each pill's TalkBack text is `code_pill_a11y`(title), and the top-bar actions are `TopBarIcon(look, CODE_TEXTS)`. The header's pencil says `code_edit_name` and the refresh `code_refresh_icon` / `code_refresh_icon_busy`. Rename: `DisplayNameDialog(current, CODE_TEXTS, …)` (title `code_edit_name_title`, field `code_edit_name_label`, `code_name_default`, `code_name_error_too_long`, `code_name_error_forbidden`; *Save* and *Cancel* stay shared), then `codesVm.setDisplayName(entity, input)`, which refuses a ghost and resolves `DisplayNameRules.check(input)`: `UseDefault` → `defaultCodeName(issuer, userName)`, `Valid` → the name, otherwise refused (logged WARN, never the input). Domain: `DomainDialog` (field `edit_domain_label`, *Save*, *Cancel*, inline `domain_error_invalid`); an empty field removes the domain.
+The username is the header's second line, as on the passkey card. Pills: with a key `PillExplanation.ofCode(level)` (`CODE_STRONGBOX`, `CODE_TEE`, `CODE_SECURE_HARDWARE`), without `CODE_BROKEN`; then always the algorithm pill `PillExplanation.ofAlgorithm(alg)` (`CODE_SHA1`, `CODE_SHA256`, `CODE_SHA512`: title `algorithm_sha1` etc., the same `labelRes`, body `explain_code_sha1` etc.), in the place of a passkey's attestation pill; a ghost adds the *Deleted* pill `PillExplanation.ofCodeTrash(hasKey)`: `CODE_DELETED` (title `code_deleted_pill`, body `explain_code_deleted`, `takesCountdown`) with a key, `CODE_DELETED_BROKEN` (`code_deleted_pill`, `explain_code_deleted_broken`, `takesCountdown`) without. `CODE_STRONGBOX` and `CODE_TEE` take the non-translatable `security_level_strongbox` and `security_level_tee` as titles, `CODE_SECURE_HARDWARE` takes `code_security_level_unknown_secure`. The countdown in a body is `countdownText(c, CODE_TEXTS)`, each pill's TalkBack text is `code_pill_a11y`(title), and the top-bar actions are `TopBarIcon(look, CODE_TEXTS)`. The header's pencil says `code_edit_name` and the refresh `code_refresh_icon` / `code_refresh_icon_busy`. Rename: `DisplayNameDialog(current, CODE_TEXTS, …)` (title `code_edit_name_title`, field `code_edit_name_label`, `code_name_default`, `code_name_error_too_long`, `code_name_error_forbidden`; *Save* and *Cancel* stay shared), then `codesVm.setDisplayName(entity, input)`, which refuses a ghost and resolves `DisplayNameRules.check(input)`: `UseDefault` → `defaultCodeName(issuer, userName)`, `Valid` → the name, otherwise refused (logged WARN, never the input). Domain: `DomainDialog` (field `edit_domain_label`, *Save*, *Cancel*, inline `domain_error_invalid`); an empty field removes the domain.
 
 ### 10.4 Domain and icons (M30, R11, T20)
 
@@ -550,7 +552,7 @@ fun backTarget(shown) = … AppScreen.INFO -> AppScreen.MAIN; AppScreen.MAIN -> 
 
 ## 12. Strings
 
-Every key below is added to `values/strings.xml` in a new section `<!-- TOTP codes (totp-codes §12) -->` (changed keys stay where they are), to `i18n/TRANSLATION_KEYS.md` with a context, and translated in every catalog folder of `i18n/LANGUAGES.md` in the same change. The catalog's *never translated* list gains TOTP, HOTP, QR, SHA-1, SHA-256 and SHA-512; *Terms* gains "TOTP code" (a time-based one-time password; use the localized Google Authenticator / Android term, often "code" or "verification code") and "2FA". `algorithm_sha1`, `algorithm_sha256` and `algorithm_sha512` ("SHA-1", "SHA-256", "SHA-512") are `translatable="false"`, the only source of the algorithm labels (§5.1). They are added to the *Non-translatable keys* table of `TRANSLATION_KEYS.md` (reason: hash algorithm name, a technical identifier, as `security_level_strongbox`) and appear in no catalog folder, which `TranslationCatalogTest.catalogListsExactlyTheNonTranslatableKeys` checks. The catalog header becomes "Currently 228 translatable keys (218 `<string>`, 10 `<plurals>`) and 9 non-translatable keys": 111 + 86 added + 31 code twins translatable, of which 3 + 4 + 3 plurals, and 6 + 3 non-translatable.
+Every key below is added to `values/strings.xml` in a new section `<!-- TOTP codes (totp-codes §12) -->` (changed keys stay where they are), to `i18n/TRANSLATION_KEYS.md` with a context, and translated in every catalog folder of `i18n/LANGUAGES.md` in the same change. The catalog's *never translated* list gains TOTP, HOTP, QR, SHA-1, SHA-256 and SHA-512; *Terms* gains "TOTP code" (a time-based one-time password; use the localized Google Authenticator / Android term, often "code" or "verification code") and "2FA". `algorithm_sha1`, `algorithm_sha256` and `algorithm_sha512` ("SHA-1", "SHA-256", "SHA-512") are `translatable="false"`, the only source of the algorithm labels (§5.1); so is `code_digit_count` ("%1$d", the `label_digits` value, a lone placeholder). They are added to the *Non-translatable keys* table of `TRANSLATION_KEYS.md` (reason: hash algorithm name, a technical identifier, as `security_level_strongbox`) and appear in no catalog folder, which `TranslationCatalogTest.catalogListsExactlyTheNonTranslatableKeys` checks. The catalog header becomes "Currently 231 translatable keys (222 `<string>`, 9 `<plurals>`) and 10 non-translatable keys": 111 + 89 added + 31 code twins translatable, of which 3 + 3 + 3 plurals, and 6 + 4 non-translatable.
 
 **Changed:**
 
@@ -639,19 +641,22 @@ Every key below is added to `values/strings.xml` in a new section `<!-- TOTP cod
 | `origin_typed` | Typed |
 | `origin_imported` | Imported |
 | `label_origin` | Origin: |
-| `label_parameters` | Algorithm: |
+| `label_algorithm` | Algorithm: |
+| `label_digits` | Digits: |
+| `label_period` | Period: |
 | `label_domain` | Domain: |
 | `domain_none` | none |
 | `edit_domain` | Edit domain |
 | `edit_domain_title` | Site domain |
 | `edit_domain_label` | Domain |
-| `code_parameters` | %1$s · %2$s · %3$s |
-| `code_digits` (plurals) | one: %d digit <br>other: %d digits |
 | `code_period` | %1$d s |
 | `explain_code_strongbox` | This code's key is kept in this phone's separate security chip (StrongBox) and cannot be copied out, not even by KeltKey. |
 | `explain_code_tee` | This code's key is kept in this phone's trusted execution environment (TEE) and cannot be copied out, not even by KeltKey. |
 | `explain_code_unknown_secure` | This code's key is kept in this phone's secure hardware and cannot be copied out, not even by KeltKey. KeltKey could not tell which kind of secure hardware it is. |
 | `explain_code_broken` | This code is still listed in KeltKey, but its key in the phone's secure hardware is gone, so it can no longer show codes. |
+| `explain_code_sha1` | This code is computed with SHA-1, the algorithm most sites use. The known weaknesses of SHA-1 do not affect its use here. |
+| `explain_code_sha256` | This code is computed with SHA-256, a newer algorithm that the site chose for it. |
+| `explain_code_sha512` | This code is computed with SHA-512, a newer algorithm that the site chose for it. |
 
 **Added, code twins (T29).** Each twin has the English text of the passkey key it replaces on the TOTP side, its own row in a new catalog subsection *TOTP codes* with a context that names TOTP codes and says where it appears, and a translation in every catalog folder with the grammar of that folder's word for a TOTP code (for example French "code" and Spanish "código", masculine, where `explain_deleted` agrees with "clé d’accès" and "llave de acceso"; German without "Passkey"). The passkey keys keep their texts and translations.
 
@@ -750,7 +755,7 @@ JVM unit tests (JUnit 4, no Android runtime):
 
 - `totp/Base32Test`: RFC 4648 vectors ("" … "foobar"), lower case, spaces and hyphens, padding, `BadCharacter`, `BadLength` for 1, 3 and 6 modulo 8.
 - `totp/TotpCodeTest`: the RFC 6238 Appendix B vectors for SHA-1, SHA-256 and SHA-512 at T = 59, 1111111109, 1111111111, 1234567890, 2000000000, 20000000000 (8 digits), computed with `javax.crypto.Mac` in the test and passed to `truncate`; `timeStep` at period boundaries; `expiresAt`, `clearAt`, `grouped`.
-- `totp/OtpAuthUriTest`: every row of §6.2's table, issuer parameter over prefix, percent and `+` handling, HOTP before secret decoding, limits at 7/8/64/65 bytes, digits 6/7/8, periods 9/10/300/301; a `TotpSecret` passed to a `use { }` block that throws is `isDestroyed` afterwards.
+- `totp/OtpAuthUriTest`: every row of §6.2's table, issuer parameter over prefix, percent and `+` handling, HOTP before secret decoding, limits at 7/8/64/65 bytes, digits 5/6/7/8/9, periods 9/10/300/301; a `TotpSecret` passed to a `use { }` block that throws is `isDestroyed` afterwards.
 - `totp/MigrationPayloadTest`: a hand-built payload with two accounts, HOTP, MD5, unspecified values, unknown fields, truncation, batch fields, the `issuer:` prefix, base64 with spaces and missing padding; the copied secret of an account rejected for its length is zeroed.
 - `totp/ScannedTextTest`, `totp/EntryTextTest` (cleaning: "Example Corp" keeps its space, ZWJ and ZWNJ kept, U+2028 removed, whitespace runs collapsed, a cut at 64 that would split a surrogate pair backs off one unit; default name; domain rules incl. IDN, IP literals, ports and paths).
 - `totp/StrongBoxRulesTest`, `totp/ClipRulesTest` (every branch; a pending clear is kept however late focus returns).

@@ -161,10 +161,12 @@ class OtpAuthUriTest {
     }
 
     @Test
-    fun digitsAreSixOrEight() {
+    fun digitsAreSixSevenOrEight() {
+        assertInvalid("otpauth://totp/a?secret=$secret&digits=5")
         assertEquals(6, totp("otpauth://totp/a?secret=$secret&digits=6").digits)
-        assertInvalid("otpauth://totp/a?secret=$secret&digits=7")
+        assertEquals(7, totp("otpauth://totp/a?secret=$secret&digits=7").digits)
         assertEquals(8, totp("otpauth://totp/a?secret=$secret&digits=8").digits)
+        assertInvalid("otpauth://totp/a?secret=$secret&digits=9")
         assertInvalid("otpauth://totp/a?secret=$secret&digits=")
     }
 

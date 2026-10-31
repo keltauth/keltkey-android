@@ -141,6 +141,9 @@
     <string name="explain_code_tee">Το κλειδί αυτού του κωδικού φυλάσσεται στο αξιόπιστο περιβάλλον εκτέλεσης (TEE) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
     <string name="explain_code_unknown_secure">Το κλειδί αυτού του κωδικού φυλάσσεται στο ασφαλές υλικό αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey. Το KeltKey δεν μπόρεσε να διαπιστώσει τι είδους ασφαλές υλικό είναι.</string>
     <string name="explain_code_broken">Αυτός ο κωδικός εμφανίζεται ακόμη στο KeltKey, αλλά το κλειδί του στο ασφαλές υλικό του τηλεφώνου δεν υπάρχει πλέον, οπότε δεν μπορεί πια να εμφανίζει κωδικούς.</string>
+    <string name="explain_code_sha1">Αυτός ο κωδικός υπολογίζεται με τον SHA-1, τον αλγόριθμο που χρησιμοποιούν οι περισσότεροι ιστότοποι. Οι γνωστές αδυναμίες του SHA-1 δεν επηρεάζουν αυτή τη χρήση.</string>
+    <string name="explain_code_sha256">Αυτός ο κωδικός υπολογίζεται με τον SHA-256, έναν νεότερο αλγόριθμο που επέλεξε ο ιστότοπος για αυτόν.</string>
+    <string name="explain_code_sha512">Αυτός ο κωδικός υπολογίζεται με τον SHA-512, έναν νεότερο αλγόριθμο που επέλεξε ο ιστότοπος για αυτόν.</string>
     <string name="code_deleted_pill">Διαγράφηκε</string>
     <string name="code_broken_pill">Μη λειτουργικός</string>
     <string name="explain_code_deleted">Θα διαγραφεί οριστικά %1$s. Επαναφέρετέ τον για να τον κρατήσετε.</string>
@@ -195,18 +198,15 @@
     <string name="prompt_delete_code_title">Οριστική διαγραφή κωδικού για %1$s</string>
     <string name="prompt_delete_code_subtitle">Απενεργοποιήστε πρώτα το 2FA στο %1$s, διαφορετικά μπορεί να χάσετε την πρόσβαση.</string>
     <string name="label_origin">Προέλευση:</string>
-    <string name="label_parameters">Αλγόριθμος:</string>
+    <string name="label_algorithm">Αλγόριθμος:</string>
+    <string name="label_digits">Ψηφία:</string>
+    <string name="label_period">Περίοδος:</string>
     <string name="label_domain">Τομέας:</string>
     <string name="domain_none">κανένας</string>
     <string name="edit_domain">Επεξεργασία τομέα</string>
     <string name="edit_domain_title">Τομέας ιστοτόπου</string>
     <string name="edit_domain_label">Τομέας</string>
     <string name="domain_error_invalid">Εισαγάγετε έναν τομέα, όπως example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d ψηφίο</item>
-        <item quantity="other">%d ψηφία</item>
-    </plurals>
     <string name="code_period">%1$d δ</string>
     <string name="code_prompt_title">Εμφάνιση κωδικού για %1$s</string>
     <string name="code_ghost_warning">Διαγράφηκε. Απενεργοποιήστε τώρα το 2FA στο %1$s, διαφορετικά μπορεί να χάσετε την πρόσβαση.</string>

@@ -92,9 +92,9 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - New `ui/credentials/ListParts.kt`: move `SwipeRow` (the row's swipe wrapper), `RecentlyDeletedHeader` (header text as a parameter), `SwipeBackground`, `ListSearchField` (placeholder, clear text and `onFocused` as parameters), `lookLabel(look, texts)`, `GHOST_ALPHA` and `InfoAction(stopped, onOpenInfo, onTryStrongBox)` (T23) out of `CredentialListScreen.kt`, which uses them with `PASSKEY_TEXTS`.
   - `CredentialHeader.kt`: `EntryHeaderData`, `EntryHeader(data, texts, trailing, iconAction, modifier)` per §8.4; `HeaderIcon(icon, broken, action, texts)`; `CredentialHeader(item, …)` delegates with `PASSKEY_TEXTS`. `brokenCue` and `BrokenChipOverlay` stay the only broken cues.
   - `TrashText.kt`: `countdownText(c, texts)`. `DisplayNameDialog.kt`: `texts: EntryTexts` parameter. `CredentialDetailScreen.kt`: `TopBarIcon(look, texts)` becomes `internal`, pill descriptions use `texts.pillA11y`, the screen passes `PASSKEY_TEXTS`.
-  - `PillExplanation.kt`: the six code entries, `ofCode`, `ofCodeTrash` (§10.3); KDoc "fourteen".
+  - `PillExplanation.kt`: the nine code entries, `ofCode`, `ofCodeTrash`, `ofAlgorithm` (§10.3); KDoc "seventeen".
   - Strings: the 30 code twins of §12 except `code_error_internal` (task 13), and `explain_code_strongbox`, `explain_code_tee`, `explain_code_unknown_secure`, `explain_code_broken`, with translations in every folder (code grammar, §12). `TRANSLATION_KEYS.md`: the subsection *TOTP codes*; *never translated* gains TOTP, HOTP, QR, SHA-1, SHA-256, SHA-512; *Terms* gains "TOTP code" and "2FA" (§12); the contexts of the shared keys (`back`, `cancel`, `save`, `info_title`, `explain_dismiss`, `explain_a11y`, `section_*`) name the TOTP screens.
-  - Tests: new `ui/credentials/EntryTextsTest` (§15); `PillExplanationTest`: 14 states, `ofCode`, `ofCodeTrash`, code entries never use the passkey keys.
+  - Tests: new `ui/credentials/EntryTextsTest` (§15); `PillExplanationTest`: 17 states, `ofCode`, `ofCodeTrash`, `ofAlgorithm`, code entries never use the passkey keys.
   - Verify: the gate passes with no new lint warning and no Kotlin warning. Read `CredentialListScreen.kt`, `CredentialHeader.kt`, `CredentialDetailScreen.kt`: every passkey text still comes from the same key as before (`PASSKEY_TEXTS`).
   - Commit `refactor: shared list, header and management parts take their texts; code twins of the passkey texts`.
   - _Requirements: R8.1, R10.4, R13.4, R14.2_
@@ -123,10 +123,10 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - _Requirements: R10.1–R10.4, R10.6, R14.1–R14.3_
 
 - [x] 10. **Management screen, rename, domain and site icons** (§10.3, §10.4, T20, M19, M29, M30). Depends on task 9.
-  - New `ui/codes/CodeDetailScreen.kt` (§10.3: top bar with `cardButtons` via `TopBarIcon(look, CODE_TEXTS)`, `EntryHeader` card, pills via `ofCode` / `CODE_BROKEN` / `ofCodeTrash`, the explanation dialog as on the passkey card, the property table) and `ui/codes/DomainDialog.kt`. `CodesRoute`: `DETAIL(id)` from long press and "…", back to `LIST`, the vanish effect as `CredentialsRoute`'s.
+  - New `ui/codes/CodeDetailScreen.kt` (§10.3: top bar with `cardButtons` via `TopBarIcon(look, CODE_TEXTS)`, `EntryHeader` card, pills via `ofCode` / `CODE_BROKEN` / `ofAlgorithm` / `ofCodeTrash`, the explanation dialog as on the passkey card, the property table) and `ui/codes/DomainDialog.kt`. `CodesRoute`: `DETAIL(id)` from long press and "…", back to `LIST`, the vanish effect as `CredentialsRoute`'s.
   - `CodesViewModel`: `setDisplayName` (refuses a ghost; `UseDefault` → `defaultCodeName`), `setDomain` (re-checks with `EntryText.domain`, refuses a ghost, writes domain and clears the icon, then `faviconService.fetchOnce(host, "Favicon code") { totpRepository.setIcon(id, it) }`), `refreshIcon` and `refreshing` with the 450 ms minimum spin.
   - `AndroidManifest.xml`: the INTERNET comment names the favicon fetch for a code's domain (§3).
-  - Strings: `label_origin`, `label_parameters`, `label_domain`, `domain_none`, `edit_domain`, `edit_domain_title`, `edit_domain_label`, `domain_error_invalid`, `code_parameters`, `code_digits` (plurals), `code_period`.
+  - Strings: `label_origin`, `label_algorithm`, `label_digits`, `label_period`, `label_domain`, `domain_none`, `edit_domain`, `edit_domain_title`, `edit_domain_label`, `domain_error_invalid`, `code_period`, `code_digit_count` (non-translatable), `explain_code_sha1`, `explain_code_sha256`, `explain_code_sha512`.
   - Verify: the gate passes with no `UnusedResources`. Read `CodeDetailScreen`: a ghost shows no pencil and no *Edit domain*; refresh appears only with a key and a domain.
   - Commit `feat: code management screen with rename, domain and site icon`.
   - _Requirements: R8.4, R11.1, R11.2, R12.1–R12.3, R14.2_

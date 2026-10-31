@@ -141,6 +141,9 @@
     <string name="explain_code_tee">Nøkkelen til denne koden ligger i det pålitelige kjøremiljøet (TEE) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
     <string name="explain_code_unknown_secure">Nøkkelen til denne koden ligger i den sikre maskinvaren på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey. KeltKey kunne ikke finne ut hvilken type sikker maskinvare det er.</string>
     <string name="explain_code_broken">Denne koden står fortsatt oppført i KeltKey, men nøkkelen i den sikre maskinvaren på telefonen er borte, så den kan ikke lenger vise koder.</string>
+    <string name="explain_code_sha1">Denne koden beregnes med SHA-1, algoritmen de fleste nettsteder bruker. De kjente svakhetene ved SHA-1 påvirker ikke denne bruken.</string>
+    <string name="explain_code_sha256">Denne koden beregnes med SHA-256, en nyere algoritme som nettstedet har valgt for den.</string>
+    <string name="explain_code_sha512">Denne koden beregnes med SHA-512, en nyere algoritme som nettstedet har valgt for den.</string>
     <string name="code_deleted_pill">Slettet</string>
     <string name="code_broken_pill">Defekt</string>
     <string name="explain_code_deleted">Denne koden slettes permanent %1$s. Gjenopprett den for å beholde den.</string>
@@ -195,18 +198,15 @@
     <string name="prompt_delete_code_title">Slett kode for %1$s permanent</string>
     <string name="prompt_delete_code_subtitle">Slå av 2FA hos %1$s først, ellers kan du miste tilgangen.</string>
     <string name="label_origin">Opprinnelse:</string>
-    <string name="label_parameters">Algoritme:</string>
+    <string name="label_algorithm">Algoritme:</string>
+    <string name="label_digits">Sifre:</string>
+    <string name="label_period">Periode:</string>
     <string name="label_domain">Domene:</string>
     <string name="domain_none">ingen</string>
     <string name="edit_domain">Endre domene</string>
     <string name="edit_domain_title">Nettstedsdomene</string>
     <string name="edit_domain_label">Domene</string>
     <string name="domain_error_invalid">Skriv inn et domene, for eksempel example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d siffer</item>
-        <item quantity="other">%d sifre</item>
-    </plurals>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Vis kode for %1$s</string>
     <string name="code_ghost_warning">Slettet. Slå av 2FA hos %1$s nå, ellers kan du miste tilgangen.</string>

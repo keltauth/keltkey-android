@@ -142,6 +142,9 @@
     <string name="explain_code_tee">Tämän koodin avainta säilytetään puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
     <string name="explain_code_unknown_secure">Tämän koodin avainta säilytetään puhelimen suojatussa laitteistossa, eikä sitä voi kopioida pois, ei edes KeltKey. KeltKey ei pystynyt selvittämään, millaisesta suojatusta laitteistosta on kyse.</string>
     <string name="explain_code_broken">Tämä koodi näkyy vielä KeltKey-sovelluksessa, mutta sen avain on kadonnut puhelimen suojatusta laitteistosta, joten se ei voi enää näyttää koodeja.</string>
+    <string name="explain_code_sha1">Tämä koodi lasketaan SHA-1:llä, algoritmilla, jota useimmat sivustot käyttävät. SHA-1:n tunnetut heikkoudet eivät vaikuta tähän käyttöön.</string>
+    <string name="explain_code_sha256">Tämä koodi lasketaan SHA-256:lla, uudemmalla algoritmilla, jonka sivusto on valinnut sille.</string>
+    <string name="explain_code_sha512">Tämä koodi lasketaan SHA-512:lla, uudemmalla algoritmilla, jonka sivusto on valinnut sille.</string>
     <string name="code_deleted_pill">Poistettu</string>
     <string name="code_broken_pill">Viallinen</string>
     <string name="explain_code_deleted">Poistetaan pysyvästi %1$s. Palauta se, jos haluat säilyttää sen.</string>
@@ -196,18 +199,15 @@
     <string name="prompt_delete_code_title">Poista palvelun %1$s koodi pysyvästi</string>
     <string name="prompt_delete_code_subtitle">Poista ensin 2FA käytöstä palvelussa %1$s, muuten voit menettää pääsyn.</string>
     <string name="label_origin">Alkuperä:</string>
-    <string name="label_parameters">Algoritmi:</string>
+    <string name="label_algorithm">Algoritmi:</string>
+    <string name="label_digits">Numerot:</string>
+    <string name="label_period">Jakso:</string>
     <string name="label_domain">Verkkotunnus:</string>
     <string name="domain_none">ei mitään</string>
     <string name="edit_domain">Muokkaa verkkotunnusta</string>
     <string name="edit_domain_title">Sivuston verkkotunnus</string>
     <string name="edit_domain_label">Verkkotunnus</string>
     <string name="domain_error_invalid">Anna verkkotunnus, esimerkiksi example.com.</string>
-    <string name="code_parameters">%1$s · %2$s · %3$s</string>
-    <plurals name="code_digits">
-        <item quantity="one">%d numero</item>
-        <item quantity="other">%d numeroa</item>
-    </plurals>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Näytä palvelun %1$s koodi</string>
     <string name="code_ghost_warning">Poistettu. Poista 2FA nyt käytöstä palvelussa %1$s, muuten voit menettää pääsyn.</string>

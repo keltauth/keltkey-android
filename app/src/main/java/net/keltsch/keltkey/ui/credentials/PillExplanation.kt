@@ -4,9 +4,10 @@ import androidx.annotation.StringRes
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.keystore.SecurityLevel
+import net.keltsch.keltkey.totp.TotpAlgorithm
 
 /**
- * The fourteen pill states and their short explanations (design §12.1; the six `CODE_*` states,
+ * The seventeen pill states and their short explanations (design §12.1; the nine `CODE_*` states,
  * totp-codes §10.3). Each explanation describes only the state its pill shows, never the other
  * possible states (R5.2). The code states use the code twins, never the passkey keys (T29).
  *
@@ -35,6 +36,9 @@ enum class PillExplanation(
     CODE_BROKEN(R.string.code_broken_pill, R.string.explain_code_broken),
     CODE_DELETED(R.string.code_deleted_pill, R.string.explain_code_deleted, takesCountdown = true),
     CODE_DELETED_BROKEN(R.string.code_deleted_pill, R.string.explain_code_deleted_broken, takesCountdown = true),
+    CODE_SHA1(R.string.algorithm_sha1, R.string.explain_code_sha1),
+    CODE_SHA256(R.string.algorithm_sha256, R.string.explain_code_sha256),
+    CODE_SHA512(R.string.algorithm_sha512, R.string.explain_code_sha512),
     ;
 
     companion object {
@@ -76,5 +80,12 @@ enum class PillExplanation(
 
         /** A trashed code's Deleted pill: a broken ghost cannot be restored (totp-codes M37). */
         fun ofCodeTrash(hasKey: Boolean): PillExplanation = if (hasKey) CODE_DELETED else CODE_DELETED_BROKEN
+
+        /** A TOTP code's algorithm pill: its title is the algorithm's own label (`TotpAlgorithm.labelRes`). */
+        fun ofAlgorithm(algorithm: TotpAlgorithm): PillExplanation = when (algorithm) {
+            TotpAlgorithm.SHA1 -> CODE_SHA1
+            TotpAlgorithm.SHA256 -> CODE_SHA256
+            TotpAlgorithm.SHA512 -> CODE_SHA512
+        }
     }
 }
