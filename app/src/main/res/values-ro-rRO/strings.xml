@@ -220,4 +220,5 @@
     <string name="code_key_destroyed">Cheie distrusă</string>
     <string name="code_a11y">Cod %1$s</string>
     <string name="code_show_a11y">afișează codul</string>
+    <string name="copy_code">Copiază codul</string>
 </resources>

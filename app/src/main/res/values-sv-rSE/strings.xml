@@ -213,4 +213,5 @@
     <string name="code_key_destroyed">Nyckel förstörd</string>
     <string name="code_a11y">Kod %1$s</string>
     <string name="code_show_a11y">visa koden</string>
+    <string name="copy_code">Kopiera kod</string>
 </resources>

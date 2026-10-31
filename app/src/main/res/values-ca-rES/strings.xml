@@ -220,4 +220,5 @@
     <string name="code_key_destroyed">Clau destruïda</string>
     <string name="code_a11y">Codi %1$s</string>
     <string name="code_show_a11y">mostrar el codi</string>
+    <string name="copy_code">Copia el codi</string>
 </resources>

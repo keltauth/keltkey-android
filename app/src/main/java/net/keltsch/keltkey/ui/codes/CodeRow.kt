@@ -55,11 +55,13 @@ import java.util.Date
  * name ([showsDate], M33), the creation date in italics; a ghost's header is dimmed and its
  * `auto_delete` marker stays at full opacity (G1f-M7). Open ([open] is this row's, §8.3): the icon, the
  * name in small type at the top-start edge and the code in large type, or *Key destroyed* for a broken
- * entry (M37), on the background of §8.3's table, with the countdown bar along the bottom edge.
+ * entry (M37), on the background of §8.3's table, with the copy control (not for a destroyed row) and
+ * the countdown bar along the bottom edge.
  *
  * The "…" control at the row's end and a long press open management (M19). The row's click and long
- * click and the "…" control claim the tap ([onClaim], T15), so the Codes list's observer does not close
- * the open row for them. The row sits in the shared [SwipeRow]: its swipes, the held *Delete now* swipe
+ * click and the copy and "…" controls claim the tap ([onClaim], T15), so the Codes list's observer
+ * does not close the open row for them. The row sits in the shared [SwipeRow]: its swipes, the held
+ * *Delete now* swipe
  * (G1f-M28) and the custom accessibility actions come from `PasskeyActions.kt` with the code texts,
  * exactly as `CredentialRow`'s (totp-codes §10.1, §10.2, T18); no state rule is written here.
  */
@@ -72,6 +74,8 @@ fun CodeRow(
     open: OpenRow?,
     onTap: () -> Unit,
     onManage: () -> Unit,
+    /** Copies the open row's code; the row stays open (M14). */
+    onCopy: () -> Unit,
     onClaim: () -> Unit,
     onAction: (PasskeyAction) -> Unit,
     awaitDeleteNowEnded: suspend (String) -> Unit,
@@ -105,6 +109,11 @@ fun CodeRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (open == null) ClosedContent(item, showsDate, now) else OpenContent(item, open)
+                if (open is OpenRow.Code) {
+                    IconButton(onClick = { onClaim(); onCopy() }) {
+                        Icon(painterResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.copy_code))
+                    }
+                }
                 IconButton(onClick = { onClaim(); onManage() }) {
                     Icon(painterResource(R.drawable.ic_more_horiz), contentDescription = stringResource(R.string.code_manage))
                 }

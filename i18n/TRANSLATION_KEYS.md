@@ -13,7 +13,7 @@ Short labels get the most context: a one-word English label is often ambiguous (
   translatable keys of `values/strings.xml`; *Non-translatable keys* lists exactly its `translatable="false"` keys;
   each catalog folder (for example `values-de-rDE/`) contains exactly the translatable keys.
 
-Currently 175 translatable keys (168 `<string>`, 7 `<plurals>`) and 9 non-translatable keys.
+Currently 176 translatable keys (169 `<string>`, 7 `<plurals>`) and 9 non-translatable keys.
 
 **Columns.** *key*: the resource name (`R.string.<key>` / `R.plurals.<key>`). *English text*: the resource text after
 XML decoding, with Android's escaping backslashes removed; `\n` stands for a line break and `\|` for a literal `|`;
@@ -286,6 +286,7 @@ a term, use that term; otherwise choose one plain term and use it consistently.
 | `code_key_destroyed` | Key destroyed | Status text saying that the TOTP code's key no longer exists, so no code can be shown. Shown in large type in place of the code when the user taps a row of the Codes list (the list of TOTP codes) whose code is broken (its key in the phone's secure hardware is gone, for example after the screen lock was removed), on the solid red (error) background. "Key" = the code's secret key in secure hardware, the same word as in `explain_code_broken`; "destroyed" = permanently gone, not "damaged". Short status, no final period. |
 | `code_a11y` | Code %1$s | Spoken form of the TOTP code shown in an open row. TalkBack-only description of the large code text of an open row of the Codes list (on screen it reads "123 456"). `%1$s` is the code's digits separated by spaces, e.g. "1 2 3 4 5 6", so that TalkBack reads them one by one. "Code" = the one-time code (the folder's word for a TOTP code, see Terms), a noun label followed by the digits. Never shown on screen. |
 | `code_show_a11y` | show code | Spoken name of the action that shows a TOTP code. TalkBack click-action label of a closed a row of the Codes list (the list of TOTP codes); TalkBack announces it as "Double-tap to show code", and double-tapping opens the biometric prompt (`code_prompt_title`) and then shows the code. A TalkBack click-action label like `section_show` and `explain_dismiss`: the button verb form of `LANGUAGES.md`, or the verb form that completes TalkBack's localized "Double-tap to …" phrase where the language's row records that click-action exception (then lowercase, like `section_show`). The folder's word for a TOTP code (see Terms). Never shown on screen. |
+| `copy_code` | Copy code | Spoken label of the button that copies the shown TOTP code to the clipboard. TalkBack label (contentDescription) of the two-sheets copy icon button in an open row of the Codes list (the list of TOTP codes), before the "…" button; tapping it copies the digits and leaves the row open, and KeltKey clears its copy from the clipboard shortly after the code expires. Imperative verb phrase per `LANGUAGES.md` button verb form, the folder's word for a TOTP code (see Terms); same form as `code_manage`. Never shown as text. |
 
 ## Non-translatable keys
 

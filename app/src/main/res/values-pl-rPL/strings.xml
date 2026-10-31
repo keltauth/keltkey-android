@@ -228,4 +228,5 @@
     <string name="code_key_destroyed">Klucz zniszczony</string>
     <string name="code_a11y">Kod %1$s</string>
     <string name="code_show_a11y">pokazać kod</string>
+    <string name="copy_code">Kopiuj kod</string>
 </resources>

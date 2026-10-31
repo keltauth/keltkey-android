@@ -41,6 +41,8 @@ fun CodesRoute(
     open: OpenRow?,
     /** A tap on a row (§8.2); the row has claimed the tap already. */
     onTap: (CodeItem) -> Unit,
+    /** The open row's copy control (§9). */
+    onCopy: (OpenRow.Code) -> Unit,
     onClaimTap: () -> Unit,
     onGestureEnded: (tap: Boolean) -> Unit,
     onExpired: (OpenRow) -> Unit,
@@ -112,6 +114,7 @@ fun CodesRoute(
             onToggleTrash = onToggleTrash,
             open = open,
             onTap = onTap,
+            onCopy = onCopy,
             onManage = { selectedId = it.entity.id; screen = CodesScreen.DETAIL },
             onClaimTap = onClaimTap,
             onGestureEnded = onGestureEnded,

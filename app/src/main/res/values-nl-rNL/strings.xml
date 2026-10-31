@@ -214,4 +214,5 @@
     <string name="code_key_destroyed">Sleutel vernietigd</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">tonen</string>
+    <string name="copy_code">Code kopiëren</string>
 </resources>

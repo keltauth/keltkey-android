@@ -208,4 +208,5 @@
     <string name="code_key_destroyed">Khoá đã bị huỷ</string>
     <string name="code_a11y">Mã %1$s</string>
     <string name="code_show_a11y">hiện mã</string>
+    <string name="copy_code">Sao chép mã</string>
 </resources>

@@ -142,7 +142,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: show a code after a biometric prompt in an open row with a countdown bar`.
   - _Requirements: R7.1–R7.4, R7.6, R8.2, R8.3, R10.5, R14.4, R14.5_
 
-- [ ] 12. **Copy, clipboard clearing and `FLAG_SECURE`** (§9, T16, T17, M17, M18). Depends on task 11.
+- [x] 12. **Copy, clipboard clearing and `FLAG_SECURE`** (§9, T16, T17, M17, M18). Depends on task 11.
   - Icon `content_copy`. `CodeRow`: the copy `IconButton` (`copy_code`) claims the tap and calls `codeClipboard.copy`.
   - `MainActivity`: `windowFocused` state and `onWindowFocusChanged` → `tryClear`; the `LaunchedEffect(windowFocused, pending?.clearAt)` of §9; `codeShown` calls `clearSoon()`; the `FLAG_SECURE` `DisposableEffect` on T16's expression (`addVm` part arrives in task 13: until then the expression is the codes part only).
   - Strings: `copy_code`.

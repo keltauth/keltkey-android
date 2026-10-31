@@ -208,4 +208,5 @@
     <string name="code_key_destroyed">金鑰已銷毀</string>
     <string name="code_a11y">驗證碼 %1$s</string>
     <string name="code_show_a11y">顯示驗證碼</string>
+    <string name="copy_code">複製驗證碼</string>
 </resources>

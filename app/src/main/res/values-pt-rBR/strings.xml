@@ -220,4 +220,5 @@
     <string name="code_key_destroyed">Chave destruída</string>
     <string name="code_a11y">Código %1$s</string>
     <string name="code_show_a11y">Mostrar código</string>
+    <string name="copy_code">Copiar código</string>
 </resources>

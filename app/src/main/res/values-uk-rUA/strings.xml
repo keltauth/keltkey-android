@@ -227,4 +227,5 @@
     <string name="code_key_destroyed">Ключ знищено</string>
     <string name="code_a11y">Код %1$s</string>
     <string name="code_show_a11y">показати код</string>
+    <string name="copy_code">Копіювати код</string>
 </resources>

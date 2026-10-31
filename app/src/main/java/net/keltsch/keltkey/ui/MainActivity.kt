@@ -7,6 +7,7 @@ import android.credentials.CredentialManager
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -16,6 +17,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -89,6 +91,12 @@ class MainActivity : FragmentActivity() {
     private var now by mutableLongStateOf(System.currentTimeMillis())
     private var confirming: Job? = null
 
+    /**
+     * Whether the window has focus: KeltKey can read the clip description, and so clear its own clip,
+     * only then (totp-codes T17, §9). Set in [onWindowFocusChanged] before it calls `tryClear`.
+     */
+    private var windowFocused by mutableStateOf(false)
+
     /** Activity-scoped (totp-codes §11.1), so prompts and lifecycle callbacks reach the instance the composition reads. */
     private val codesVm: CodesViewModel by viewModels {
         viewModelFactory { initializer { CodesViewModel(appContainer.totpRepository, appContainer.totpKeyStore, appContainer.faviconService) } }
@@ -118,6 +126,23 @@ class MainActivity : FragmentActivity() {
                 val stopped by container.totpSettings.stopped.collectAsStateWithLifecycle()
                 val screen = shownScreen(requested, current != null, providerState)
                 val back = backTarget(screen)
+                // FLAG_SECURE exactly while a code is shown (M18, T16): one derived boolean. The check
+                // screen's part arrives with the add screens.
+                val codeShows by codesVm.showsCode.collectAsStateWithLifecycle()
+                val secure = screen == AppScreen.MAIN && view == MainView.CODES && codeShows
+                DisposableEffect(secure) {
+                    if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    onDispose { if (secure) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+                }
+                // KeltKey's clip is cleared at its clear time while the window has focus, else at the next
+                // focus gain (onWindowFocusChanged), and only if it is still ours (M17, §9).
+                val clipPending by container.codeClipboard.pending.collectAsStateWithLifecycle()
+                LaunchedEffect(windowFocused, clipPending?.clearAt) {
+                    val clearAt = clipPending?.clearAt ?: return@LaunchedEffect
+                    if (!windowFocused) return@LaunchedEffect
+                    delay(clearAt - System.currentTimeMillis())
+                    container.codeClipboard.tryClear(System.currentTimeMillis(), windowFocused)
+                }
                 BackHandler(enabled = back != null) { back?.let { requested = it } }
                 // A slot of the two list Scaffolds only (T14); no pager, no swipe between the views (M12).
                 val navigationBar: @Composable () -> Unit = {
@@ -180,6 +205,7 @@ class MainActivity : FragmentActivity() {
                             onAction = { item, action -> performCode(codesVm, item, action) },
                             open = open,
                             onTap = ::tapCode,
+                            onCopy = { container.codeClipboard.copy(it.code, it.expiresAt, (it.periodMillis / 1000).toInt()) },
                             onClaimTap = { codesVm.tapClaimed = true },
                             onGestureEnded = codesVm::gestureEnded,
                             onExpired = codesVm::closeExpired,
@@ -374,8 +400,15 @@ class MainActivity : FragmentActivity() {
                 ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "code prompt failed", e))
                 return@launch
             }
-            codesVm.codeShown(item, authorized)
+            // A new code is shown: an earlier copied code is cleared now (M17, R9.3), once focus is back.
+            if (codesVm.codeShown(item, authorized)) appContainer.codeClipboard.clearSoon()
         }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        windowFocused = hasFocus
+        if (hasFocus) appContainer.codeClipboard.tryClear(System.currentTimeMillis(), focused = true)
     }
 
     override fun onStop() {

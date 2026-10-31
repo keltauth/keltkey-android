@@ -213,4 +213,5 @@
     <string name="code_key_destroyed">Nøgle ødelagt</string>
     <string name="code_a11y">Kode %1$s</string>
     <string name="code_show_a11y">vise koden</string>
+    <string name="copy_code">Kopiér kode</string>
 </resources>

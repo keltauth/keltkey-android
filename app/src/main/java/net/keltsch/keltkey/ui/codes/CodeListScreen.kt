@@ -70,6 +70,8 @@ fun CodeListScreen(
     open: OpenRow?,
     onTap: (CodeItem) -> Unit,
     onManage: (CodeItem) -> Unit,
+    /** The copy control of the open row (M14, §9). */
+    onCopy: (OpenRow.Code) -> Unit,
     /** A row or one of its controls claims the current tap (T15). */
     onClaimTap: () -> Unit,
     /** Every gesture's end anywhere on this screen; [tap] when it stayed within touch slop (T15). */
@@ -165,6 +167,7 @@ fun CodeListScreen(
                                 showsDate = it.entity.id in sameNameDates,
                                 now = now,
                                 open = open?.takeIf { o -> o.id == it.entity.id },
+                                onCopy = { (open as? OpenRow.Code)?.let(onCopy) },
                                 onTap = { onTap(it) },
                                 onManage = { onManage(it) },
                                 onClaim = onClaimTap,
@@ -187,6 +190,7 @@ fun CodeListScreen(
                                     showsDate = it.entity.id in sameNameDates,
                                     now = now,
                                     open = open?.takeIf { o -> o.id == it.entity.id },
+                                    onCopy = { (open as? OpenRow.Code)?.let(onCopy) },
                                     onTap = { onTap(it) },
                                     onManage = { onManage(it) },
                                     onClaim = onClaimTap,

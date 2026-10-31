@@ -93,6 +93,10 @@ class CodesViewModel(
      */
     val open: StateFlow<OpenRow?> = _open.asStateFlow()
 
+    /** Whether a code is shown in the list (T16): an open row with a code; a destroyed row does not count. */
+    val showsCode: StateFlow<Boolean> = _open.map { it is OpenRow.Code }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     /**
      * Set by a row's click and long click and by the copy and "…" controls (T15); read and reset by
      * [gestureEnded] at the end of every gesture on the Codes list. Main thread only.
