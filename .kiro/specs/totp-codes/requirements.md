@@ -44,14 +44,24 @@ The maintainer's decisions **M1–M37** are recorded in the [design's decision l
 
 ### Requirement 2: Adding an entry (M2, M3, M25, M26, M30, M31, M32, M35)
 
-1. THE Codes view, and only the Codes view, SHALL offer a floating "+" button at the bottom end, above the navigation bar. It SHALL open the scan screen directly, which offers all three ways at once: the camera preview scans both an `otpauth://totp/…` code and a Google Authenticator export, recognising which one it is, and a text field lets the user type a secret. There SHALL be no separate import button.
-2. THE scan screen SHALL show a message, in the same role as the passkey sheet's description (`create_entry_description`), saying that KeltKey cannot export the code and that the user should also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes.
+1. THE Codes view, and only the Codes view, SHALL offer a floating "+" button at the bottom end, above the navigation bar. Adding SHALL have two screens:
+   1. the **camera screen**: the camera preview, which scans both an `otpauth://totp/…` code and a Google Authenticator export, recognising which one it is, and a **Use text instead** button that opens the text screen. There SHALL be no separate import button;
+   2. the **text screen**: the typing form of R2.4 and a **Use camera instead** button that opens the camera screen.
+2. BOTH screens SHALL show a message, in the same role as the passkey sheet's description (`create_entry_description`), saying that KeltKey cannot export the code and that the user should also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes.
 3. WHILE the Welcome page has not been accepted (G1g), THE app SHALL NOT add a TOTP entry, as it refuses to create a passkey.
 4. Typing SHALL accept the Base32 secret, the issuer, the username and an optional domain, and SHALL let the user choose algorithm, digits and period, preset to the RFC defaults.
 5. Importing SHALL accept `otpauth-migration://` QR codes from the same scanner, including exports split over several QR codes (batches), SHALL collect every QR code of a batch, and SHALL import every account of the export. The user deletes unwanted entries afterwards.
 6. EVERY entry SHALL store its origin (QR, typed, imported) and SHALL show it as a tag, for all three origins.
 7. WHEN an entry with the same issuer and username already exists, THE app SHALL add the new entry anyway (R12.4).
-8. THE app SHALL request the `CAMERA` permission only when the scan screen opens, never at start and never for passkeys. IF the permission is refused, THEN the scan screen SHALL offer typing only, with a hint to the app's settings.
+8. THE app SHALL request the `CAMERA` permission only on the camera screen, never at start and never for passkeys. The screens SHALL depend on the permission state as follows, where *not granted* means it can still be requested and *permanently denied* means Android no longer shows the request:
+
+   | Permission | "+" opens | *Use camera instead* opens | The camera screen |
+   |---|---|---|---|
+   | not granted | the camera screen | the camera screen | requests the permission |
+   | granted | the camera screen | the camera screen | shows the preview |
+   | permanently denied | the text screen | the camera screen | shows a button that opens KeltKey's app settings |
+
+   *[design]* Android does not report "never asked" apart from "permanently denied", so the app has to track whether it has asked. When the user returns from the settings with the permission granted, the camera screen shows the preview.
 9. *[design]* The default name of a new entry is derived from the issuer, falling back to the username.
 
 ### Requirement 3: Secret handling (M4, M5, M6, M7, M11, M27, T1)
