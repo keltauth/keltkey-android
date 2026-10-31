@@ -13,7 +13,7 @@ Short labels get the most context: a one-word English label is often ambiguous (
   translatable keys of `values/strings.xml`; *Non-translatable keys* lists exactly its `translatable="false"` keys;
   each catalog folder (for example `values-de-rDE/`) contains exactly the translatable keys.
 
-Currently 111 translatable keys (108 `<string>`, 3 `<plurals>`) and 6 non-translatable keys.
+Currently 111 translatable keys (108 `<string>`, 3 `<plurals>`) and 9 non-translatable keys.
 
 **Columns.** *key*: the resource name (`R.string.<key>` / `R.plurals.<key>`). *English text*: the resource text after
 XML decoding, with Android's escaping backslashes removed; `\n` stands for a line break and `\|` for a literal `|`;
@@ -231,3 +231,6 @@ a natural-language word and is translated.
 | `attestation_marker` | `🪪` | Emoji only (shown after an attested passkey's name). |
 | `attestation_tag_marked` | `🪪 %1$s` | Emoji followed by a placeholder (an attestation tag); no words. |
 | `attestation_tag_android_key` | `android-key` | WebAuthn attestation statement format identifier, shown verbatim. |
+| `algorithm_sha1` | `SHA-1` | Hash algorithm name of a TOTP code (its label on the text screen and the management screen); a technical identifier, never translated, as `security_level_strongbox`. |
+| `algorithm_sha256` | `SHA-256` | Hash algorithm name of a TOTP code; a technical identifier, never translated, as `security_level_strongbox`. |
+| `algorithm_sha512` | `SHA-512` | Hash algorithm name of a TOTP code; a technical identifier, never translated, as `security_level_strongbox`. |
