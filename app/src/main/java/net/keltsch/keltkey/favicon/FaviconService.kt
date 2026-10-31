@@ -22,7 +22,7 @@ class FaviconService(
 ) {
     /** Returns at once; the fetch runs on [scope]. */
     fun fetchAfterRegistration(credentialId: String, rpId: String) {
-        fetchOnce(rpId, REGISTRATION) { repository.setIcon(credentialId, it) }
+        fetchOnce(rpId, credentialId, REGISTRATION) { repository.setIcon(credentialId, it) }
     }
 
     /**
@@ -31,36 +31,37 @@ class FaviconService(
      * caller; reports the outcome only to logcat, like the registration path (M5).
      */
     suspend fun refresh(credentialId: String, rpId: String) {
-        refresh(rpId, REFRESH) { repository.setIcon(credentialId, it) }
+        refresh(rpId, credentialId, REFRESH) { repository.setIcon(credentialId, it) }
     }
 
     /**
-     * One background attempt for [host]; [store] writes a found icon and returns the updated row
+     * One background attempt for [host] on behalf of the entry [entryId] (logged by its first 8
+     * characters); [store] writes a found icon and returns the updated row
      * count (0 = the entry is gone). Returns at once; the fetch runs on [scope].
      */
-    fun fetchOnce(host: String, label: String, store: suspend (ByteArray) -> Int) {
-        scope.launch { attempt(host, label, store) }
+    fun fetchOnce(host: String, entryId: String, label: String, store: suspend (ByteArray) -> Int) {
+        scope.launch { attempt(host, entryId, label, store) }
     }
 
     /**
-     * One manual refresh for [host], written by [store]. Suspends until the attempt is over.
+     * One manual refresh for [host] on behalf of [entryId], written by [store]. Suspends until the attempt is over.
      *
      * NonCancellable: [FaviconFetcher.fetch] is blocking and not cooperatively cancellable, so
      * cancelling the caller would not stop the network work — it would only throw away an icon that
      * may already be decoded. The write therefore always happens, and the icon shows up the next time
      * the entry is displayed (T3).
      */
-    suspend fun refresh(host: String, label: String, store: suspend (ByteArray) -> Int) {
-        withContext(Dispatchers.IO + NonCancellable) { attempt(host, label, store) }
+    suspend fun refresh(host: String, entryId: String, label: String, store: suspend (ByteArray) -> Int) {
+        withContext(Dispatchers.IO + NonCancellable) { attempt(host, entryId, label, store) }
     }
 
     /** Fetch, store a Found, log the outcome. [label] names the path in logcat (T4). */
-    private suspend fun attempt(host: String, label: String, store: suspend (ByteArray) -> Int) {
+    private suspend fun attempt(host: String, entryId: String, label: String, store: suspend (ByteArray) -> Int) {
         try {
             when (val o = fetcher.fetch(host)) {
                 is FaviconOutcome.Found ->
                     if (store(o.icon.png) == 0) {
-                        Log.i(TAG, "$label: entry gone; icon for $host discarded")
+                        Log.i(TAG, "$label: ${entryId.take(8)} gone; icon for $host discarded")
                     } else {
                         Log.i(TAG, "$label: $host from ${o.source}, ${o.icon.width}x${o.icon.height}, ${o.icon.png.size} B")
                     }

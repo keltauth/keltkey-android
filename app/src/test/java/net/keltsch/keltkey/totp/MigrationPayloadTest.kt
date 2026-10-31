@@ -2,6 +2,7 @@ package net.keltsch.keltkey.totp
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -122,6 +123,14 @@ class MigrationPayloadTest {
         val outside = parse(payload(account(secretA), batchSize = 3, batchIndex = 3, batchId = 9))
         assertEquals(1, outside.batchSize)
         assertEquals(0, outside.batchIndex)
+    }
+
+    @Test
+    fun onlyAPartWithABatchIdOrSeveralCodesIsTrackable() {
+        assertFalse(parse(payload(account(secretA), batchSize = 1, batchIndex = 0, batchId = 0)).isTrackable)
+        assertTrue(parse(payload(account(secretA), batchSize = 1, batchIndex = 0, batchId = 9)).isTrackable)
+        assertTrue(parse(payload(account(secretA), batchSize = 2, batchIndex = 1, batchId = 0)).isTrackable)
+        assertFalse(parse(payload(account(secretA), batchSize = 0, batchIndex = 0, batchId = 0)).isTrackable)
     }
 
     @Test

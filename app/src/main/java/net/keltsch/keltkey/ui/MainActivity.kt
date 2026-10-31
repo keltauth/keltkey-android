@@ -353,7 +353,9 @@ class MainActivity : FragmentActivity() {
             PasskeyAction.RESTORE -> vm.restore(item.entity)
             PasskeyAction.DELETE_FOR_GOOD ->
                 if (requiresBiometric(action, item.hasKey)) confirmThenDeleteCode(vm, item.entity)
-                else vm.removeLeftover(item.entity)
+                // A code shown broken whose alias still exists (T26: the key could not be loaded) is
+                // deleted for good only after the confirmation, never silently refused.
+                else vm.removeLeftover(item.entity, onKeyPresent = { confirmThenDeleteCode(vm, item.entity) })
         }
     }
 
@@ -560,7 +562,7 @@ class MainActivity : FragmentActivity() {
         /** A saved typed entry with a domain gets its site icon fetched once (§7.4, §10.4). */
         fun fetchTypedIcon(container: AppContainer, saved: PendingEntry) {
             val host = saved.domain ?: return
-            container.faviconService.fetchOnce(host, "Favicon code") { container.totpRepository.setIcon(saved.id, it) }
+            container.faviconService.fetchOnce(host, saved.id, "Favicon code") { container.totpRepository.setIcon(saved.id, it) }
         }
     }
 }

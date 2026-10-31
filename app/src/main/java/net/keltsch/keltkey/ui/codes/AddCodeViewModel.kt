@@ -198,11 +198,15 @@ class AddCodeViewModel(
      * One QR code of an export (§7.3, T9): imported at once into the TEE and saved; a part of the
      * tracked batch that is already done imports nothing; a part of another batch replaces the tracked
      * one. A stale result keeps its saved entries and shows no report. The tracked batch lives until
-     * *Done*, another batch, or the end of the process.
+     * *Done*, another batch, or the end of the process. A part that is not [MigrationPart.isTrackable]
+     * ends any tracked batch and is imported without being tracked.
      */
     private fun importPart(part: MigrationPart) {
-        val tracked = batch?.takeIf { it.id == part.batchId && it.size == part.batchSize }
-            ?: Batch(part.batchId, part.batchSize).also { batch = it }
+        val tracked = when {
+            !part.isTrackable -> Batch(part.batchId, part.batchSize).also { batch = null }
+            else -> batch?.takeIf { it.id == part.batchId && it.size == part.batchSize }
+                ?: Batch(part.batchId, part.batchSize).also { batch = it }
+        }
         if (part.batchIndex in tracked.done) {
             part.entries.forEach { it.secret?.destroy() }
             _scan.value = ScanState.Duplicate(tracked.done.size, tracked.size)

@@ -56,8 +56,9 @@ class CodesViewModel(
 ) : ViewModel() {
 
     /**
-     * Ids whose key was found missing at use (T26): they show as broken at once, before the list's next
-     * emission re-checks the Keystore.
+     * Ids whose key was found missing or unloadable at use (T26): they show as broken at once and stay
+     * broken for the lifetime of this view model, also where `containsAlias` still finds the alias (a key
+     * that could not be loaded). Deleting such a code goes through the confirmation ([removeLeftover]).
      */
     private val lostKeys = MutableStateFlow(emptySet<String>())
 
@@ -126,7 +127,11 @@ class CodesViewModel(
      */
     suspend fun codeShown(item: CodeItem, mac: Mac): Boolean {
         val id = item.entity.id
-        val current = items.value?.firstOrNull { it.entity.id == id } ?: item
+        val current = items.value?.firstOrNull { it.entity.id == id } ?: run {
+            Log.i(TAG, "TOTP: code ${id.take(8)} gone during its prompt; nothing shown")
+            closeOpen()
+            return false
+        }
         val entity = current.entity
         val now = wallClock()
         val step = timeStep(now, entity.periodSeconds)
@@ -231,14 +236,17 @@ class CodesViewModel(
 
     /**
      * Removes a broken code's leftover row without a confirmation (M37). Refuses while the key exists:
-     * a working key is deleted for good only through [deleteForGood] (M22).
+     * a key is deleted for good only through [deleteForGood] (M22). That happens for a code shown broken
+     * by [lostKeys] whose alias is still there (T26); [onKeyPresent] then runs on the main thread, so the
+     * caller can ask for the confirmation instead.
      */
-    fun removeLeftover(entity: TotpEntity) {
+    fun removeLeftover(entity: TotpEntity, onKeyPresent: () -> Unit = {}) {
         val id8 = entity.id.take(8)
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 if (keyStore.containsAlias(entity.keystoreAlias)) {
-                    Log.w(TAG, "Trash: code $id8 still has its key; not deleted without confirmation")
+                    Log.i(TAG, "Trash: code $id8 still has its key; deleting it needs the confirmation")
+                    withContext(Dispatchers.Main) { onKeyPresent() }
                     return@launch
                 }
                 if (repository.delete(entity) == 0) {
@@ -354,7 +362,7 @@ class CodesViewModel(
                 Log.w(TAG, "domain of code $id8 failed", e)
                 return@launch
             }
-            host?.let { favicons.fetchOnce(it, FAVICON_LABEL) { png -> repository.setIcon(id, png) } }
+            host?.let { favicons.fetchOnce(it, id, FAVICON_LABEL) { png -> repository.setIcon(id, png) } }
         }
     }
 
@@ -371,7 +379,7 @@ class CodesViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val started = clock()
             try {
-                favicons.refresh(host, FAVICON_LABEL) { png -> repository.setIcon(id, png) } // never throws
+                favicons.refresh(host, id, FAVICON_LABEL) { png -> repository.setIcon(id, png) } // never throws
             } finally {
                 delay(minSpinRemaining(clock() - started))
                 _refreshing.update { it - id }

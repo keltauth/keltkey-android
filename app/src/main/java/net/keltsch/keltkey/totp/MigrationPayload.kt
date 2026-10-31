@@ -21,7 +21,14 @@ class MigrationEntry(
 }
 
 /** One QR code of an export: its accounts and its place in the batch (a single code: size 1, index 0). */
-class MigrationPart(val entries: List<MigrationEntry>, val batchSize: Int, val batchIndex: Int, val batchId: Int)
+class MigrationPart(val entries: List<MigrationEntry>, val batchSize: Int, val batchIndex: Int, val batchId: Int) {
+    /**
+     * Whether this part identifies a batch that can be tracked (§7.3): it has a `batch_id` or belongs to
+     * several codes. A single code without a `batch_id` (0, the protobuf default) cannot be told apart
+     * from any other such export, so tracking it would report every later one as a duplicate.
+     */
+    val isTrackable: Boolean get() = batchId != 0 || batchSize > 1
+}
 
 /**
  * Reader of `otpauth-migration://offline?data=…` (totp-codes §6.3): a hand-written protobuf reader
