@@ -10,9 +10,9 @@ The TOTP secret is known to the app only for the moment between scanning the QR 
 
 A site also keeps the secret, and a secret that was typed or imported has been somewhere else before. TOTP codes are therefore not device-bound the way a passkey is. Every entry is tagged with how it was added, so the user can see which ones were also known elsewhere.
 
-The app gains a bottom navigation bar with **TOTP** and **Passkeys** views and opens on TOTP, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
+The app gains a bottom navigation bar with **Codes** and **Passkeys** views and opens on Codes, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M36** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes. [Open points](#open-points) still need a maintainer decision.
+The maintainer's decisions **M1–M36** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 
@@ -28,6 +28,7 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 - **Check screen:** the screen after scanning or typing that shows a code for the user to verify at the site before the entry is saved.
 - **StrongBox failure counter:** a per-hash-algorithm count of "Code rejected, retry" choices.
 - **Stopped algorithm:** a hash algorithm for which the user chose not to try StrongBox any more (R5.3).
+- **Codes view, Passkeys view:** the two destinations of the bottom navigation bar; the Codes view lists the TOTP entries.
 - **Open row:** a TOTP list row that currently shows its code.
 - **Ghost, trash, Recently deleted section, grace period, purge, Delete now:** as in the passkey trash (G1f glossary), applied to TOTP entries.
 - **Swipe end-to-start / start-to-end:** as in G1f; in a left-to-right layout end-to-start is a swipe to the left.
@@ -42,7 +43,7 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 
 ### Requirement 2: Adding an entry (M2, M3, M25, M26, M30, M31, M32, M35)
 
-1. THE TOTP view, and only the TOTP view, SHALL offer a floating "+" button at the bottom end, above the navigation bar. It SHALL open the scan screen directly, which offers all three ways at once: the camera preview scans both an `otpauth://totp/…` code and a Google Authenticator export, recognising which one it is, and a text field lets the user type a secret. There SHALL be no separate import button.
+1. THE Codes view, and only the Codes view, SHALL offer a floating "+" button at the bottom end, above the navigation bar. It SHALL open the scan screen directly, which offers all three ways at once: the camera preview scans both an `otpauth://totp/…` code and a Google Authenticator export, recognising which one it is, and a text field lets the user type a secret. There SHALL be no separate import button.
 2. THE scan screen SHALL show a message, in the same role as the passkey sheet's description (`create_entry_description`), saying that KeltKey cannot export the code and that the user should also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes.
 3. WHILE the Welcome page has not been accepted (G1g), THE app SHALL NOT add a TOTP entry, as it refuses to create a passkey.
 4. Typing SHALL accept the Base32 secret, the issuer, the username and an optional domain, and SHALL let the user choose algorithm, digits and period, preset to the RFC defaults.
@@ -85,13 +86,13 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 
 ### Requirement 6: Navigation, Info page and search (M12, M13, M36)
 
-1. THE app SHALL show a bottom navigation bar (Material 3 `NavigationBar`) with the destinations **TOTP** and **Passkeys**.
-2. ON a fresh start, THE app SHALL open on the TOTP view wherever it opened the passkey list before. The other start screens stay: the Welcome page while not accepted, and the Info page at Setup while KeltKey is turned off (G1g M16).
+1. THE app SHALL show a bottom navigation bar (Material 3 `NavigationBar`) with the destinations **Codes** (TOTP entries) and **Passkeys**.
+2. ON a fresh start, THE app SHALL open on the Codes view wherever it opened the passkey list before. The other start screens stay: the Welcome page while not accepted, and the Info page at Setup while KeltKey is turned off (G1g M16).
 3. THE views SHALL NOT be switched by a horizontal swipe, because row swipes delete and restore.
 4. THE (i) control SHALL stay the Info entry and SHALL hold the entries of R5.4.
 5. EACH view SHALL have its own search field with its own placeholder ("Search codes", "Search passkeys"). Each field SHALL keep its text while the app runs, including across configuration changes and switching views, and SHALL start empty after a fresh start.
-6. THE Info page's back arrow and system back SHALL return to the view the Info page was opened from, or to the TOTP view when it was not opened from a view.
-7. THE Info page's *Show passkeys* button SHALL be replaced by two buttons in the order of the navigation bar: **Show codes**, which opens the TOTP view, and **Show passkeys**.
+6. THE Info page's back arrow and system back SHALL return to the view the Info page was opened from, or to the Codes view when it was not opened from a view.
+7. THE Info page's *Show passkeys* button SHALL be replaced by two buttons in the order of the navigation bar: **Show codes**, which opens the Codes view, and **Show passkeys**.
 
 ### Requirement 7: Showing a code (M14, M15, M18)
 
@@ -123,7 +124,7 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 ### Requirement 10: Trash (M20, M21, M22, M28)
 
 1. THE TOTP trash SHALL behave as the passkey trash (G1f): the same 30-day grace period, the same purge, the same collapsible **Recently deleted (N)** section, the same order, and an identical look and feel.
-2. EACH view SHALL have its own Recently deleted section: TOTP ghosts in the TOTP view, passkey ghosts in the Passkeys view.
+2. EACH view SHALL have its own Recently deleted section: TOTP ghosts in the Codes view, passkey ghosts in the Passkeys view.
 3. A swipe start-to-end on a ghost SHALL restore it, as for passkeys.
 4. A closed ghost row SHALL look exactly like a passkey ghost row.
 5. A tap on a ghost SHALL show its code behind the same biometric prompt as R7.1. AN open ghost row SHALL have the red `errorContainer` background and, above the code, the warning "Deleted. Turn off 2FA at ‹issuer› now, or you may lose access." It SHALL NOT flash or animate for attention.
@@ -146,9 +147,3 @@ The maintainer's decisions **M1–M36** are recorded in the [design's decision l
 2. THE confirmed Welcome statement (`welcome_confirm`) SHALL name TOTP codes as well as passkeys.
 3. BECAUSE the en_US statement changes, THE existing gate (G1h M4) SHALL ask every user to accept again and SHALL store the new text and date. No version counter SHALL be added.
 4. Every new or changed text SHALL follow `keltkey-i18n.md`: catalog, contexts and every catalog folder in the same change.
-
-## Open points
-
-These need a maintainer decision before the design is final.
-
-1. **Navigation label.** The bar's first destination is called **TOTP**, while the Info button says *Show codes* and the search says *Search codes*. Should the destination be called **Codes**?
