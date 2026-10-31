@@ -77,7 +77,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">אין עדיין מפתחות גישה. כדי ליצור מפתח, פותחים אתר או אפליקציה שתומכים במפתחות גישה (למשל https://webauthn.io), נרשמים ובוחרים \"שמירה בדרך אחרת\" ← %1$s.</string>
-    <string name="search_hint">סינון מפתחות הגישה</string>
+    <string name="search_hint">חיפוש מפתחות גישה</string>
     <string name="search_clear">ניקוי הסינון</string>
     <string name="search_no_match">אין מפתחות גישה שתואמים לחיפוש \"⁨%1$s⁩\"</string>
     <string name="name_marker_a11y">%1$s, עבר אטסטציה</string>
@@ -192,4 +192,16 @@
     <string name="code_refresh_icon_busy">מתבצע רענון של סמל האתר</string>
     <string name="codes_search_clear">ניקוי הסינון</string>
     <string name="code_security_level_unknown_secure">חומרה מאובטחת</string>
+    <string name="nav_codes">קודים</string>
+    <string name="nav_passkeys">מפתחות גישה</string>
+    <string name="show_codes">הצגת הקודים</string>
+    <string name="codes_search_hint">חיפוש קודים</string>
+    <string name="codes_search_no_match">אין קודים שתואמים לחיפוש \"⁨%1$s⁩\"</string>
+    <string name="codes_empty">אין עדיין קודים. כדי להוסיף קוד, לוחצים על +.</string>
+    <string name="code_unnamed">קוד ללא שם</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">הוקלד</string>
+    <string name="origin_imported">יובא</string>
+    <string name="code_manage">ניהול הקוד</string>
+    <string name="try_strongbox_again">ניסיון חוזר של StrongBox עבור %1$s</string>
 </resources>

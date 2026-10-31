@@ -99,7 +99,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `refactor: shared list, header and management parts take their texts; code twins of the passkey texts`.
   - _Requirements: R8.1, R10.4, R13.4, R14.2_
 
-- [ ] 8. **Codes list, navigation bar and Info exits** (§8.1, §11.1–§11.3, T13, T14, T23, T24, M12, M13, M36). Depends on tasks 5 and 7.
+- [x] 8. **Codes list, navigation bar and Info exits** (§8.1, §11.1–§11.3, T13, T14, T23, T24, M12, M13, M36). Depends on tasks 5 and 7.
   - Icons `pin`, `passkey`, `more_horiz` (Conventions).
   - New `ui/codes/CodesViewModel.kt` (activity-scoped; `items` as `CredentialListViewModel.items` does, with `lostKeys`), `ui/codes/CodeRow.kt` (the closed row of §8.1: `EntryHeader` with origin tag and italic same-name date, ghost dimming and `auto_delete` marker, "…" control, `combinedClickable` long press, `SwipeRow` without actions yet), `ui/codes/CodeListScreen.kt` (`Scaffold` with top bar, `InfoAction`, `ListSearchField(codes_search_hint, onFocused)`, sections, `codes_empty`, `codes_search_no_match`, `navigationBar` slot), `ui/codes/CodesRoute.kt` (only `LIST` in this task; tasks 10, 13 and 14 add the other screens).
   - `ui/onboarding/InfoRules.kt`: `AppScreen.MAIN`, `MainView`, `startScreen`, `backTarget` (§11.1). `InfoRulesTest`: `LIST` → `MAIN`, `backTarget(INFO) == MAIN`.

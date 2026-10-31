@@ -9,6 +9,12 @@ import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -16,12 +22,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -38,6 +48,8 @@ import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.provider.BiometricAuth
 import net.keltsch.keltkey.provider.KeltKeyCredentialProviderService
 import net.keltsch.keltkey.provider.ProviderErrors
+import net.keltsch.keltkey.ui.codes.CodesRoute
+import net.keltsch.keltkey.ui.codes.CodesViewModel
 import net.keltsch.keltkey.ui.credentials.CredentialItem
 import net.keltsch.keltkey.ui.credentials.CredentialListViewModel
 import net.keltsch.keltkey.ui.credentials.CredentialsRoute
@@ -46,6 +58,7 @@ import net.keltsch.keltkey.ui.credentials.PromptOutcome
 import net.keltsch.keltkey.ui.credentials.requiresBiometric
 import net.keltsch.keltkey.ui.onboarding.AppScreen
 import net.keltsch.keltkey.ui.onboarding.InfoScreen
+import net.keltsch.keltkey.ui.onboarding.MainView
 import net.keltsch.keltkey.ui.onboarding.NoCredentialManagerScreen
 import net.keltsch.keltkey.ui.onboarding.ProviderState
 import net.keltsch.keltkey.ui.onboarding.WelcomeScreen
@@ -55,8 +68,9 @@ import net.keltsch.keltkey.ui.onboarding.startScreen
 import net.keltsch.keltkey.ui.theme.KeltKeyTheme
 
 /**
- * Launcher and provider settings activity: the Welcome gate, the Info page, the credential list, and the
- * blocking screen for phones without a Credential Manager.
+ * Launcher and provider settings activity: the Welcome gate, the Info page, the main screen with its
+ * Codes and Passkeys views and their bottom navigation bar (totp-codes M12, T13, T14), and the blocking
+ * screen for phones without a Credential Manager.
  */
 class MainActivity : FragmentActivity() {
     private var acceptance by mutableStateOf<Acceptance?>(null)
@@ -68,21 +82,53 @@ class MainActivity : FragmentActivity() {
     private var now by mutableLongStateOf(System.currentTimeMillis())
     private var confirming: Job? = null
 
+    /** Activity-scoped (totp-codes §11.1), so prompts and lifecycle callbacks reach the instance the composition reads. */
+    private val codesVm: CodesViewModel by viewModels {
+        viewModelFactory { initializer { CodesViewModel(appContainer.totpRepository, appContainer.totpKeyStore) } }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = appContainer
         acceptance = container.settings.welcomeAcceptance
         sendAttestation = container.settings.sendAttestation
         providerState = readProviderState()
+        container.totpKeyCleanup.start()                // once per process (totp-codes T10)
         setContent {
             KeltKeyTheme {
                 val current = acceptance
                 // Computed only without saved state, i.e. on a fresh start (M16, T6); after a rotation or a
                 // process restore the saved request wins, filtered through shownScreen.
                 var requested by rememberSaveable { mutableStateOf(startScreen(current != null, providerState)) }
+                // Above the screen switch, so a view switch and the Info round trip keep them; saveable, so a
+                // rotation keeps them; never persisted, so a fresh start opens Codes, empty and collapsed
+                // (totp-codes M13, M36, T13).
+                var view by rememberSaveable { mutableStateOf(MainView.CODES) }
+                var codesQuery by rememberSaveable { mutableStateOf("") }
+                var passkeysQuery by rememberSaveable { mutableStateOf("") }
+                var codesTrashExpanded by rememberSaveable { mutableStateOf(false) }
+                var passkeysTrashExpanded by rememberSaveable { mutableStateOf(false) }
+                val stopped by container.totpSettings.stopped.collectAsStateWithLifecycle()
                 val screen = shownScreen(requested, current != null, providerState)
                 val back = backTarget(screen)
                 BackHandler(enabled = back != null) { back?.let { requested = it } }
+                // A slot of the two list Scaffolds only (T14); no pager, no swipe between the views (M12).
+                val navigationBar: @Composable () -> Unit = {
+                    NavigationBar {
+                        NavigationBarItem(
+                            selected = view == MainView.CODES,
+                            onClick = { view = MainView.CODES },
+                            icon = { Icon(painterResource(R.drawable.ic_pin), contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_codes)) },
+                        )
+                        NavigationBarItem(
+                            selected = view == MainView.PASSKEYS,
+                            onClick = { view = MainView.PASSKEYS },
+                            icon = { Icon(painterResource(R.drawable.ic_passkey), contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_passkeys)) },
+                        )
+                    }
+                }
                 when (screen) {
                     AppScreen.NO_CREDENTIAL_MANAGER -> NoCredentialManagerScreen()
                     AppScreen.WELCOME -> WelcomeScreen(onContinue = { statement ->
@@ -102,10 +148,30 @@ class MainActivity : FragmentActivity() {
                             sendAttestation = it
                         },
                         onOpenSettings = ::openProviderSettings,
-                        onBack = { requested = AppScreen.LIST },
-                        onShowPasskeys = { requested = AppScreen.LIST },
+                        // Back returns to the view the page was opened from, or Codes after a fresh start (M36).
+                        onBack = { requested = AppScreen.MAIN },
+                        onShowCodes = { view = MainView.CODES; requested = AppScreen.MAIN },
+                        onShowPasskeys = { view = MainView.PASSKEYS; requested = AppScreen.MAIN },
                     )
-                    AppScreen.LIST -> {
+                    AppScreen.MAIN -> if (view == MainView.CODES) {
+                        val codeItems by codesVm.items.collectAsStateWithLifecycle()
+                        // As for passkeys below: re-read on every list emission, never older than a deleted_at.
+                        val shownNow = remember(codeItems, now) { System.currentTimeMillis() }
+                        CodesRoute(
+                            codeItems,
+                            now = shownNow,
+                            query = codesQuery,
+                            onQueryChange = { codesQuery = it },
+                            trashExpanded = codesTrashExpanded,
+                            onToggleTrash = { codesTrashExpanded = !codesTrashExpanded },
+                            onAction = { _, _ -> },                              // no trash actions on codes yet
+                            awaitDeleteNowEnded = {},
+                            onOpenInfo = { requested = AppScreen.INFO },
+                            stoppedAlgorithms = stopped,
+                            onTryStrongBox = container.totpSettings::restart,
+                            navigationBar = navigationBar,
+                        )
+                    } else {
                         val vm = viewModel {
                             CredentialListViewModel(container.repository, container.keyStore, container.faviconService)
                         }
@@ -127,6 +193,13 @@ class MainActivity : FragmentActivity() {
                             onRefreshIcon = vm::refreshIcon,
                             refreshing = refreshing,
                             onOpenInfo = { requested = AppScreen.INFO },
+                            query = passkeysQuery,
+                            onQueryChange = { passkeysQuery = it },
+                            trashExpanded = passkeysTrashExpanded,
+                            onToggleTrash = { passkeysTrashExpanded = !passkeysTrashExpanded },
+                            stoppedAlgorithms = stopped,
+                            onTryStrongBox = container.totpSettings::restart,
+                            navigationBar = navigationBar,
                         )
                     }
                 }

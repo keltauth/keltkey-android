@@ -73,7 +73,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Belum ada kunci sandi. Untuk membuatnya, buka situs atau aplikasi yang mendukung kunci sandi (misalnya https://webauthn.io), daftar, lalu pilih “Simpan dengan cara lain” → %1$s.</string>
-    <string name="search_hint">Filter kunci sandi</string>
+    <string name="search_hint">Telusuri kunci sandi</string>
     <string name="search_clear">Hapus filter</string>
     <string name="search_no_match">Tidak ada kunci sandi yang cocok dengan “%1$s”</string>
     <string name="name_marker_a11y">%1$s, diatestasi</string>
@@ -176,4 +176,16 @@
     <string name="code_refresh_icon_busy">Memuat ulang ikon situs</string>
     <string name="codes_search_clear">Hapus filter</string>
     <string name="code_security_level_unknown_secure">Hardware aman</string>
+    <string name="nav_codes">Kode</string>
+    <string name="nav_passkeys">Kunci sandi</string>
+    <string name="show_codes">Tampilkan kode</string>
+    <string name="codes_search_hint">Telusuri kode</string>
+    <string name="codes_search_no_match">Tidak ada kode yang cocok dengan “%1$s”</string>
+    <string name="codes_empty">Belum ada kode. Ketuk + untuk menambahkan kode.</string>
+    <string name="code_unnamed">Kode tanpa nama</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Diketik</string>
+    <string name="origin_imported">Diimpor</string>
+    <string name="code_manage">Kelola kode</string>
+    <string name="try_strongbox_again">Coba StrongBox lagi untuk %1$s</string>
 </resources>

@@ -72,7 +72,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">パスキーはまだありません。パスキーを作成するには、パスキーに対応しているウェブサイトまたはアプリ（たとえば https://webauthn.io）を開いて登録し、「別の方法を保存」→ %1$s の順に選択してください。</string>
-    <string name="search_hint">パスキーを絞り込む</string>
+    <string name="search_hint">パスキーを検索</string>
     <string name="search_clear">絞り込みをクリア</string>
     <string name="search_no_match">「%1$s」に一致するパスキーはありません</string>
     <string name="name_marker_a11y">%1$s、構成証明済み</string>
@@ -175,4 +175,16 @@
     <string name="code_refresh_icon_busy">サイトのアイコンを更新しています</string>
     <string name="codes_search_clear">絞り込みをクリア</string>
     <string name="code_security_level_unknown_secure">安全なハードウェア</string>
+    <string name="nav_codes">コード</string>
+    <string name="nav_passkeys">パスキー</string>
+    <string name="show_codes">コードを表示</string>
+    <string name="codes_search_hint">コードを検索</string>
+    <string name="codes_search_no_match">「%1$s」に一致するコードはありません</string>
+    <string name="codes_empty">コードはまだありません。+ をタップして追加してください。</string>
+    <string name="code_unnamed">名前のないコード</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">手入力</string>
+    <string name="origin_imported">インポート</string>
+    <string name="code_manage">コードを管理</string>
+    <string name="try_strongbox_again">%1$s で StrongBox を再試行</string>
 </resources>

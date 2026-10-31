@@ -12,19 +12,25 @@ import java.util.Locale
  */
 enum class ProviderState { Enabled, Disabled, Unknown, NoCredentialManager }
 
-/** The main activity's destinations (welcome-gate-info-page T6). */
-enum class AppScreen { NO_CREDENTIAL_MANAGER, WELCOME, INFO, LIST }
+/**
+ * The main activity's destinations (welcome-gate-info-page T6). [MAIN] is the Codes or the Passkeys
+ * view, chosen by a separate [MainView] (totp-codes T13).
+ */
+enum class AppScreen { NO_CREDENTIAL_MANAGER, WELCOME, INFO, MAIN }
+
+/** The two views of [AppScreen.MAIN], switched by the navigation bar (totp-codes M12, T13); initially [CODES]. */
+enum class MainView { CODES, PASSKEYS }
 
 /**
  * Where a fresh start of the activity opens (M16): the blocking screen without a Credential
  * Manager (M12), the Welcome page before acceptance, the Info page while KeltKey is turned off, and
- * the passkey list while it is turned on or its status is unknown (M13).
+ * the main screen (its Codes view, totp-codes M12) while it is turned on or its status is unknown (M13).
  */
 fun startScreen(accepted: Boolean, provider: ProviderState): AppScreen = when {
     provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
     !accepted -> AppScreen.WELCOME
     provider == ProviderState.Disabled -> AppScreen.INFO
-    else -> AppScreen.LIST
+    else -> AppScreen.MAIN
 }
 
 /**
@@ -44,8 +50,8 @@ fun shownScreen(requested: AppScreen, accepted: Boolean, provider: ProviderState
 fun backTarget(shown: AppScreen): AppScreen? = when (shown) {
     AppScreen.NO_CREDENTIAL_MANAGER -> null
     AppScreen.WELCOME -> null
-    AppScreen.INFO -> AppScreen.LIST
-    AppScreen.LIST -> null
+    AppScreen.INFO -> AppScreen.MAIN                      // the view it was opened from (totp-codes M36)
+    AppScreen.MAIN -> null
 }
 
 /** Setup is open unless KeltKey is known to be turned on (M10). */

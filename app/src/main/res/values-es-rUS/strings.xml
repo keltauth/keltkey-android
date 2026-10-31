@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Aún no hay llaves de acceso. Para crear una, abre un sitio web o una app que admita llaves de acceso (por ejemplo, https://webauthn.io), regístrate y elige “Guardar de otra forma” → %1$s.</string>
-    <string name="search_hint">Filtrar llaves de acceso</string>
+    <string name="search_hint">Buscar llaves de acceso</string>
     <string name="search_clear">Borrar filtro</string>
     <string name="search_no_match">Ninguna llave de acceso coincide con “%1$s”</string>
     <string name="name_marker_a11y">%1$s, atestada</string>
@@ -186,4 +186,16 @@
     <string name="code_refresh_icon_busy">Actualizando ícono del sitio web</string>
     <string name="codes_search_clear">Borrar filtro</string>
     <string name="code_security_level_unknown_secure">Hardware seguro</string>
+    <string name="nav_codes">Códigos</string>
+    <string name="nav_passkeys">Llaves de acceso</string>
+    <string name="show_codes">Ver códigos</string>
+    <string name="codes_search_hint">Buscar códigos</string>
+    <string name="codes_search_no_match">Ningún código coincide con “%1$s”</string>
+    <string name="codes_empty">Aún no hay códigos. Presiona + para agregar uno.</string>
+    <string name="code_unnamed">Código sin nombre</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Ingresado</string>
+    <string name="origin_imported">Importado</string>
+    <string name="code_manage">Administrar código</string>
+    <string name="try_strongbox_again">Volver a probar StrongBox para %1$s</string>
 </resources>

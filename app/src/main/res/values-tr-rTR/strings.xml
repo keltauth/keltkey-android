@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Henüz geçiş anahtarı yok. Oluşturmak için geçiş anahtarlarını destekleyen bir web sitesi veya uygulama açın (örneğin https://webauthn.io), kaydolun ve şunu seçin: “Başka şekilde kaydet” → %1$s.</string>
-    <string name="search_hint">Anahtarları filtrele</string>
+    <string name="search_hint">Anahtarlarda ara</string>
     <string name="search_clear">Filtreyi temizle</string>
     <string name="search_no_match">“%1$s” ile eşleşen geçiş anahtarı yok</string>
     <string name="name_marker_a11y">%1$s, tasdikli</string>
@@ -180,4 +180,16 @@
     <string name="code_refresh_icon_busy">Site simgesi yenileniyor</string>
     <string name="codes_search_clear">Filtreyi temizle</string>
     <string name="code_security_level_unknown_secure">Güvenli donanım</string>
+    <string name="nav_codes">Kodlar</string>
+    <string name="nav_passkeys">Geçiş anahtarları</string>
+    <string name="show_codes">Kodları göster</string>
+    <string name="codes_search_hint">Kodlarda ara</string>
+    <string name="codes_search_no_match">“%1$s” ile eşleşen kod yok</string>
+    <string name="codes_empty">Henüz kod yok. Eklemek için + simgesine dokunun.</string>
+    <string name="code_unnamed">Adsız kod</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Elle girildi</string>
+    <string name="origin_imported">İçe aktarıldı</string>
+    <string name="code_manage">Kodu yönet</string>
+    <string name="try_strongbox_again">%1$s için StrongBox kullanmayı yeniden dene</string>
 </resources>

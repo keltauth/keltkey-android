@@ -72,7 +72,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Ei vielä avainkoodeja. Jos haluat luoda avainkoodin, avaa sivusto tai sovellus, joka tukee avainkoodeja (esimerkiksi https://webauthn.io), rekisteröidy ja valitse ”Tallenna eri tavalla” → %1$s.</string>
-    <string name="search_hint">Suodata avainkoodeja</string>
+    <string name="search_hint">Hae avainkoodeja</string>
     <string name="search_clear">Tyhjennä suodatin</string>
     <string name="search_no_match">Mikään avainkoodi ei vastaa hakua ”%1$s”</string>
     <string name="name_marker_a11y">%1$s, attestoitu</string>
@@ -181,4 +181,16 @@
     <string name="code_refresh_icon_busy">Päivitetään sivuston kuvaketta</string>
     <string name="codes_search_clear">Tyhjennä suodatin</string>
     <string name="code_security_level_unknown_secure">Suojattu laitteisto</string>
+    <string name="nav_codes">Koodit</string>
+    <string name="nav_passkeys">Avainkoodit</string>
+    <string name="show_codes">Näytä koodit</string>
+    <string name="codes_search_hint">Hae koodeja</string>
+    <string name="codes_search_no_match">Mikään koodi ei vastaa hakua ”%1$s”</string>
+    <string name="codes_empty">Ei vielä koodeja. Lisää koodi napauttamalla +.</string>
+    <string name="code_unnamed">Nimetön koodi</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Kirjoitettu</string>
+    <string name="origin_imported">Tuotu</string>
+    <string name="code_manage">Hallinnoi koodia</string>
+    <string name="try_strongbox_again">Kokeile StrongBox-sirua uudelleen: %1$s</string>
 </resources>

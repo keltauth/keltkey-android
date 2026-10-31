@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Még nincsenek azonosítókulcsok. Létrehozáshoz nyisson meg egy azonosítókulcsokat támogató webhelyet vagy alkalmazást (például: https://webauthn.io), regisztráljon, és válassza a következőt: „Mentés más módon” → %1$s.</string>
-    <string name="search_hint">Azonosítókulcsok szűrése</string>
+    <string name="search_hint">Azonosítókulcsok keresése</string>
     <string name="search_clear">Szűrő törlése</string>
     <string name="search_no_match">Nincs a következőnek megfelelő azonosítókulcs: „%1$s”</string>
     <string name="name_marker_a11y">%1$s, tanúsított</string>
@@ -180,4 +180,16 @@
     <string name="code_refresh_icon_busy">Webhelyikon frissítése folyamatban</string>
     <string name="codes_search_clear">Szűrő törlése</string>
     <string name="code_security_level_unknown_secure">Biztonságos hardver</string>
+    <string name="nav_codes">Kódok</string>
+    <string name="nav_passkeys">Azonosítókulcsok</string>
+    <string name="show_codes">Kódok megjelenítése</string>
+    <string name="codes_search_hint">Kódok keresése</string>
+    <string name="codes_search_no_match">Nincs a következőnek megfelelő kód: „%1$s”</string>
+    <string name="codes_empty">Még nincsenek kódok. Új kód hozzáadásához koppintson a + gombra.</string>
+    <string name="code_unnamed">Névtelen kód</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Begépelt</string>
+    <string name="origin_imported">Importált</string>
+    <string name="code_manage">Kód kezelése</string>
+    <string name="try_strongbox_again">StrongBox újbóli kipróbálása a következőhöz: %1$s</string>
 </resources>

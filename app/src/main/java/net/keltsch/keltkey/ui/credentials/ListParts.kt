@@ -15,10 +15,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,9 +33,11 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,11 +53,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.keltsch.keltkey.R
+import net.keltsch.keltkey.totp.TotpAlgorithm
 
 /**
  * The parts the passkey list and the Codes list share (totp-codes T18): the swipe wrapper, the
- * Recently deleted header, the swipe background and the search field. Each list passes its own texts
- * (T29); the state rules stay in `PasskeyActions.kt`.
+ * Recently deleted header, the swipe background, the search field and the (i) control. Each list
+ * passes its own texts (T29); the state rules stay in `PasskeyActions.kt`.
  */
 
 /** The dimming of a ghost row's header (passkey-trash M7); its `auto_delete` marker stays at full opacity. */
@@ -189,6 +195,37 @@ fun ListSearchField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
     )
+}
+
+/**
+ * The (i) control of both list top bars (totp-codes T23, M27): the Info button as before while no hash
+ * algorithm has StrongBox stopped; otherwise the same button opens a menu with *Info* and one *Try
+ * StrongBox again for ‹algorithm›* item per stopped algorithm, in [stopped]'s order.
+ */
+@Composable
+fun InfoAction(stopped: List<TotpAlgorithm>, onOpenInfo: () -> Unit, onTryStrongBox: (TotpAlgorithm) -> Unit) {
+    val info = stringResource(R.string.info_title)
+    if (stopped.isEmpty()) {
+        IconButton(onClick = onOpenInfo) {
+            Icon(Icons.Filled.Info, contentDescription = info)
+        }
+    } else {
+        var menuOpen by remember { mutableStateOf(false) }
+        Box {
+            IconButton(onClick = { menuOpen = true }) {
+                Icon(Icons.Filled.Info, contentDescription = info)
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(text = { Text(info) }, onClick = { menuOpen = false; onOpenInfo() })
+                stopped.forEach { alg ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.try_strongbox_again, stringResource(alg.labelRes))) },
+                        onClick = { menuOpen = false; onTryStrongBox(alg) },
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** The words of a custom action; the same strings as the card's top-bar actions (T20), from [texts]. */

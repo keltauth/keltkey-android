@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Encara no hi ha cap clau d’accés. Per crear-ne una, obre un lloc web o una aplicació que admeti claus d’accés (per exemple, https://webauthn.io), registra’t i tria «Desa d’altra forma» → %1$s.</string>
-    <string name="search_hint">Filtra les claus d’accés</string>
+    <string name="search_hint">Cerca claus d’accés</string>
     <string name="search_clear">Esborra el filtre</string>
     <string name="search_no_match">Cap clau d’accés coincideix amb «%1$s»</string>
     <string name="name_marker_a11y">%1$s, atestada</string>
@@ -186,4 +186,16 @@
     <string name="code_refresh_icon_busy">S’està actualitzant la icona del lloc web</string>
     <string name="codes_search_clear">Esborra el filtre</string>
     <string name="code_security_level_unknown_secure">Maquinari segur</string>
+    <string name="nav_codes">Codis</string>
+    <string name="nav_passkeys">Claus d’accés</string>
+    <string name="show_codes">Mostra els codis</string>
+    <string name="codes_search_hint">Cerca codis</string>
+    <string name="codes_search_no_match">Cap codi coincideix amb «%1$s»</string>
+    <string name="codes_empty">Encara no hi ha cap codi. Toca + per afegir-ne un.</string>
+    <string name="code_unnamed">Codi sense nom</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Introduït</string>
+    <string name="origin_imported">Importat</string>
+    <string name="code_manage">Gestiona el codi</string>
+    <string name="try_strongbox_again">Torna a provar StrongBox per a %1$s</string>
 </resources>

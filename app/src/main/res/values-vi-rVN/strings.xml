@@ -73,7 +73,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Chưa có khoá truy cập nào. Để tạo khoá truy cập, hãy mở một trang web hoặc ứng dụng hỗ trợ khoá truy cập (ví dụ https://webauthn.io), đăng ký rồi chọn “Lưu theo cách khác” → %1$s.</string>
-    <string name="search_hint">Lọc khoá truy cập</string>
+    <string name="search_hint">Tìm khoá truy cập</string>
     <string name="search_clear">Xoá bộ lọc</string>
     <string name="search_no_match">Không có khoá truy cập nào khớp với “%1$s”</string>
     <string name="name_marker_a11y">%1$s, đã chứng thực</string>
@@ -176,4 +176,16 @@
     <string name="code_refresh_icon_busy">Đang làm mới biểu tượng trang web</string>
     <string name="codes_search_clear">Xoá bộ lọc</string>
     <string name="code_security_level_unknown_secure">Phần cứng bảo mật</string>
+    <string name="nav_codes">Mã</string>
+    <string name="nav_passkeys">Khoá truy cập</string>
+    <string name="show_codes">Hiện mã</string>
+    <string name="codes_search_hint">Tìm mã</string>
+    <string name="codes_search_no_match">Không có mã nào khớp với “%1$s”</string>
+    <string name="codes_empty">Chưa có mã nào. Nhấn vào + để thêm mã.</string>
+    <string name="code_unnamed">Mã chưa đặt tên</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Thủ công</string>
+    <string name="origin_imported">Đã nhập</string>
+    <string name="code_manage">Quản lý mã</string>
+    <string name="try_strongbox_again">Thử lại StrongBox cho %1$s</string>
 </resources>

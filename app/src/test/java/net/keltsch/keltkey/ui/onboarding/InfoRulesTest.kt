@@ -35,13 +35,13 @@ class InfoRulesTest {
     }
 
     @Test
-    fun anAcceptedStartWhileKeltKeyIsOnOpensThePasskeyList() {
-        assertEquals(AppScreen.LIST, startScreen(accepted = true, ProviderState.Enabled))
+    fun anAcceptedStartWhileKeltKeyIsOnOpensTheMainScreen() {
+        assertEquals(AppScreen.MAIN, startScreen(accepted = true, ProviderState.Enabled))
     }
 
     @Test
-    fun anAcceptedStartWithAnUnknownStatusOpensThePasskeyList() {
-        assertEquals(AppScreen.LIST, startScreen(accepted = true, ProviderState.Unknown))
+    fun anAcceptedStartWithAnUnknownStatusOpensTheMainScreen() {
+        assertEquals(AppScreen.MAIN, startScreen(accepted = true, ProviderState.Unknown))
     }
 
     @Test
@@ -84,8 +84,8 @@ class InfoRulesTest {
 
     @Test
     fun aRestoredBlockingScreenWithACredentialManagerStartsAfresh() {
-        assertEquals(AppScreen.LIST, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Enabled))
-        assertEquals(AppScreen.LIST, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Unknown))
+        assertEquals(AppScreen.MAIN, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Enabled))
+        assertEquals(AppScreen.MAIN, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Unknown))
         assertEquals(AppScreen.INFO, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Disabled))
         assertEquals(AppScreen.WELCOME, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = false, ProviderState.Enabled))
     }
@@ -99,7 +99,7 @@ class InfoRulesTest {
 
     @Test
     fun afterAcceptanceEveryOtherScreenIsShownAsRequested() {
-        for (requested in listOf(AppScreen.INFO, AppScreen.LIST)) {
+        for (requested in listOf(AppScreen.INFO, AppScreen.MAIN)) {
             for (provider in present) {
                 assertEquals("$requested $provider", requested, shownScreen(requested, accepted = true, provider))
             }
@@ -117,13 +117,13 @@ class InfoRulesTest {
     }
 
     @Test
-    fun backOnTheInfoPageShowsThePasskeyList() {
-        assertEquals(AppScreen.LIST, backTarget(AppScreen.INFO))
+    fun backOnTheInfoPageShowsTheMainScreen() {
+        assertEquals(AppScreen.MAIN, backTarget(AppScreen.INFO))
     }
 
     @Test
-    fun backOnThePasskeyListIsLeftToTheRoute() {
-        assertNull(backTarget(AppScreen.LIST))
+    fun backOnTheMainScreenIsLeftToTheRoute() {
+        assertNull(backTarget(AppScreen.MAIN))
     }
 
     @Test

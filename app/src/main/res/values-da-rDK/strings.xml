@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Ingen adgangsnøgler endnu. Hvis du vil oprette en, skal du åbne et website eller en app, der understøtter adgangsnøgler (f.eks. https://webauthn.io), registrere dig og vælge »Gem på en anden måde« → %1$s.</string>
-    <string name="search_hint">Filtrer adgangsnøgler</string>
+    <string name="search_hint">Søg i adgangsnøgler</string>
     <string name="search_clear">Ryd filter</string>
     <string name="search_no_match">Ingen adgangsnøgler matcher »%1$s«</string>
     <string name="name_marker_a11y">%1$s, attesteret</string>
@@ -180,4 +180,16 @@
     <string name="code_refresh_icon_busy">Opdaterer websitets ikon</string>
     <string name="codes_search_clear">Ryd filter</string>
     <string name="code_security_level_unknown_secure">Sikker hardware</string>
+    <string name="nav_codes">Koder</string>
+    <string name="nav_passkeys">Adgangsnøgler</string>
+    <string name="show_codes">Vis koder</string>
+    <string name="codes_search_hint">Søg i koder</string>
+    <string name="codes_search_no_match">Ingen koder matcher »%1$s«</string>
+    <string name="codes_empty">Ingen koder endnu. Tryk på + for at tilføje en.</string>
+    <string name="code_unnamed">Kode uden navn</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Indtastet</string>
+    <string name="origin_imported">Importeret</string>
+    <string name="code_manage">Administrer kode</string>
+    <string name="try_strongbox_again">Prøv StrongBox igen for %1$s</string>
 </resources>

@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Nu există încă chei de acces. Ca să creezi una, deschide un site sau o aplicație care acceptă chei de acces (de exemplu, https://webauthn.io), înregistrează-te și alege „Salvează altfel” → %1$s.</string>
-    <string name="search_hint">Filtrează cheile de acces</string>
+    <string name="search_hint">Caută chei de acces</string>
     <string name="search_clear">Șterge filtrul</string>
     <string name="search_no_match">Nicio cheie de acces nu corespunde cu „%1$s”</string>
     <string name="name_marker_a11y">%1$s, atestată</string>
@@ -186,4 +186,16 @@
     <string name="code_refresh_icon_busy">Se actualizează pictograma site-ului</string>
     <string name="codes_search_clear">Șterge filtrul</string>
     <string name="code_security_level_unknown_secure">Hardware securizat</string>
+    <string name="nav_codes">Coduri</string>
+    <string name="nav_passkeys">Chei de acces</string>
+    <string name="show_codes">Afișează codurile</string>
+    <string name="codes_search_hint">Caută coduri</string>
+    <string name="codes_search_no_match">Niciun cod nu corespunde cu „%1$s”</string>
+    <string name="codes_empty">Încă nu există coduri. Atinge + ca să adaugi unul.</string>
+    <string name="code_unnamed">Cod fără nume</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Introdus</string>
+    <string name="origin_imported">Importat</string>
+    <string name="code_manage">Gestionează codul</string>
+    <string name="try_strongbox_again">Încearcă din nou StrongBox pentru %1$s</string>
 </resources>

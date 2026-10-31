@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Inga nycklar än. Om du vill skapa en öppnar du en webbplats eller app som har stöd för nycklar (till exempel https://webauthn.io), registrerar dig och väljer ”Spara på ett annat sätt” → %1$s.</string>
-    <string name="search_hint">Filtrera nycklar</string>
+    <string name="search_hint">Sök efter nycklar</string>
     <string name="search_clear">Rensa filter</string>
     <string name="search_no_match">Inga nycklar matchar ”%1$s”</string>
     <string name="name_marker_a11y">%1$s, attesterad</string>
@@ -180,4 +180,16 @@
     <string name="code_refresh_icon_busy">Uppdaterar webbplatsikonen</string>
     <string name="codes_search_clear">Rensa filter</string>
     <string name="code_security_level_unknown_secure">Säker maskinvara</string>
+    <string name="nav_codes">Koder</string>
+    <string name="nav_passkeys">Nycklar</string>
+    <string name="show_codes">Visa koder</string>
+    <string name="codes_search_hint">Sök efter koder</string>
+    <string name="codes_search_no_match">Inga koder matchar ”%1$s”</string>
+    <string name="codes_empty">Inga koder än. Tryck på + för att lägga till en.</string>
+    <string name="code_unnamed">Namnlös kod</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Inskriven</string>
+    <string name="origin_imported">Importerad</string>
+    <string name="code_manage">Hantera kod</string>
+    <string name="try_strongbox_again">Försök med StrongBox igen för %1$s</string>
 </resources>

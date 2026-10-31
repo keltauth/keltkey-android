@@ -73,7 +73,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">No passkeys yet. To create one, open a website or app that supports passkeys (for example https://webauthn.io), register, and choose \"Save another way\" → %1$s.</string>
-    <string name="search_hint">Filter passkeys</string>
+    <string name="search_hint">Search passkeys</string>
     <string name="search_clear">Clear filter</string>
     <string name="search_no_match">No passkeys match \"%1$s\"</string>
     <string name="attestation_marker" translatable="false">🪪</string>
@@ -189,4 +189,16 @@
     <string name="code_refresh_icon_busy">Refreshing site icon</string>
     <string name="codes_search_clear">Clear filter</string>
     <string name="code_security_level_unknown_secure">Secure hardware</string>
+    <string name="nav_codes">Codes</string>
+    <string name="nav_passkeys">Passkeys</string>
+    <string name="show_codes">Show codes</string>
+    <string name="codes_search_hint">Search codes</string>
+    <string name="codes_search_no_match">No codes match \"%1$s\"</string>
+    <string name="codes_empty">No codes yet. Tap + to add one.</string>
+    <string name="code_unnamed">Unnamed code</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Typed</string>
+    <string name="origin_imported">Imported</string>
+    <string name="code_manage">Manage code</string>
+    <string name="try_strongbox_again">Try StrongBox again for %1$s</string>
 </resources>

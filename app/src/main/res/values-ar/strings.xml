@@ -76,7 +76,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">لا توجد مفاتيح مرور بعد. لإنشاء مفتاح، افتح موقعًا إلكترونيًا أو تطبيقًا يتيح استخدام مفاتيح المرور (مثلاً https://webauthn.io)، وسجِّل فيه، واختَر «الحفظ بطريقة أخرى» ← %1$s.</string>
-    <string name="search_hint">تصفية مفاتيح المرور</string>
+    <string name="search_hint">البحث في مفاتيح المرور</string>
     <string name="search_clear">محو التصفية</string>
     <string name="search_no_match">لا تتطابق أي مفاتيح مرور مع «⁨%1$s⁩»</string>
     <string name="name_marker_a11y">%1$s، موثَّق</string>
@@ -209,4 +209,16 @@
     <string name="code_refresh_icon_busy">جارٍ تحديث أيقونة الموقع</string>
     <string name="codes_search_clear">محو التصفية</string>
     <string name="code_security_level_unknown_secure">أجهزة آمنة</string>
+    <string name="nav_codes">الرموز</string>
+    <string name="nav_passkeys">مفاتيح المرور</string>
+    <string name="show_codes">عرض الرموز</string>
+    <string name="codes_search_hint">البحث في الرموز</string>
+    <string name="codes_search_no_match">لا تتطابق أي رموز مع «⁨%1$s⁩»</string>
+    <string name="codes_empty">لا توجد رموز بعد. انقر على + لإضافة رمز.</string>
+    <string name="code_unnamed">رمز بلا اسم</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">مُدخَل يدويًا</string>
+    <string name="origin_imported">مستورَد</string>
+    <string name="code_manage">إدارة الرمز</string>
+    <string name="try_strongbox_again">إعادة تجربة StrongBox مع %1$s</string>
 </resources>

@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Δεν υπάρχουν ακόμη κλειδιά πρόσβασης. Για να δημιουργήσετε ένα, ανοίξτε έναν ιστότοπο ή μια εφαρμογή που υποστηρίζει κλειδιά πρόσβασης (για παράδειγμα https://webauthn.io), εγγραφείτε και επιλέξτε «Αποθ. με άλλο τρόπο» → %1$s.</string>
-    <string name="search_hint">Φιλτράρισμα κλειδιών</string>
+    <string name="search_hint">Αναζήτηση κλειδιών</string>
     <string name="search_clear">Διαγραφή φίλτρου</string>
     <string name="search_no_match">Κανένα κλειδί πρόσβασης δεν ταιριάζει με «%1$s»</string>
     <string name="name_marker_a11y">%1$s, βεβαιωμένο</string>
@@ -180,4 +180,16 @@
     <string name="code_refresh_icon_busy">Ανανεώνεται το εικονίδιο ιστότοπου</string>
     <string name="codes_search_clear">Διαγραφή φίλτρου</string>
     <string name="code_security_level_unknown_secure">Ασφαλές υλικό</string>
+    <string name="nav_codes">Κωδικοί</string>
+    <string name="nav_passkeys">Κλειδιά πρόσβασης</string>
+    <string name="show_codes">Εμφάνιση κωδικών</string>
+    <string name="codes_search_hint">Αναζήτηση κωδικών</string>
+    <string name="codes_search_no_match">Κανένας κωδικός δεν ταιριάζει με «%1$s»</string>
+    <string name="codes_empty">Δεν υπάρχουν ακόμη κωδικοί. Πατήστε + για να προσθέσετε έναν.</string>
+    <string name="code_unnamed">Κωδικός χωρίς όνομα</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Πληκτρολογημένος</string>
+    <string name="origin_imported">Εισηγμένος</string>
+    <string name="code_manage">Διαχείριση κωδικού</string>
+    <string name="try_strongbox_again">Νέα δοκιμή StrongBox για %1$s</string>
 </resources>

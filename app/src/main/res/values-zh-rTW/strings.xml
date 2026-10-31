@@ -73,7 +73,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">目前還沒有密碼金鑰。如要建立密碼金鑰，請開啟支援密碼金鑰的網站或應用程式 (例如 https://webauthn.io) 並進行註冊，然後選擇「儲存其他方式」→ %1$s。</string>
-    <string name="search_hint">篩選密碼金鑰</string>
+    <string name="search_hint">搜尋密碼金鑰</string>
     <string name="search_clear">清除篩選條件</string>
     <string name="search_no_match">沒有符合「%1$s」的密碼金鑰</string>
     <string name="name_marker_a11y">%1$s，已認證</string>
@@ -176,4 +176,16 @@
     <string name="code_refresh_icon_busy">正在重新整理網站圖示</string>
     <string name="codes_search_clear">清除篩選條件</string>
     <string name="code_security_level_unknown_secure">安全硬體</string>
+    <string name="nav_codes">驗證碼</string>
+    <string name="nav_passkeys">密碼金鑰</string>
+    <string name="show_codes">顯示驗證碼</string>
+    <string name="codes_search_hint">搜尋驗證碼</string>
+    <string name="codes_search_no_match">沒有符合「%1$s」的驗證碼</string>
+    <string name="codes_empty">尚無驗證碼。輕觸 + 即可新增。</string>
+    <string name="code_unnamed">未命名的驗證碼</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">手動輸入</string>
+    <string name="origin_imported">已匯入</string>
+    <string name="code_manage">管理驗證碼</string>
+    <string name="try_strongbox_again">為 %1$s 重新嘗試使用 StrongBox</string>
 </resources>

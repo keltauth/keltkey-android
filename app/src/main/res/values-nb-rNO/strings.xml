@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Ingen passnøkler ennå. For å opprette en, åpne et nettsted eller en app som støtter passnøkler (for eksempel https://webauthn.io), registrer deg, og velg «Lagre annerledes» → %1$s.</string>
-    <string name="search_hint">Filtrer passnøkler</string>
+    <string name="search_hint">Søk i passnøkler</string>
     <string name="search_clear">Fjern filteret</string>
     <string name="search_no_match">Ingen passnøkler samsvarer med «%1$s»</string>
     <string name="name_marker_a11y">%1$s, attestert</string>
@@ -180,4 +180,16 @@
     <string name="code_refresh_icon_busy">Oppdaterer nettstedsikonet</string>
     <string name="codes_search_clear">Fjern filteret</string>
     <string name="code_security_level_unknown_secure">Sikker maskinvare</string>
+    <string name="nav_codes">Koder</string>
+    <string name="nav_passkeys">Passnøkler</string>
+    <string name="show_codes">Vis koder</string>
+    <string name="codes_search_hint">Søk i koder</string>
+    <string name="codes_search_no_match">Ingen koder samsvarer med «%1$s»</string>
+    <string name="codes_empty">Ingen koder ennå. Trykk på + for å legge til en.</string>
+    <string name="code_unnamed">Kode uten navn</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Skrevet inn</string>
+    <string name="origin_imported">Importert</string>
+    <string name="code_manage">Administrer kode</string>
+    <string name="try_strongbox_again">Prøv StrongBox igjen for %1$s</string>
 </resources>

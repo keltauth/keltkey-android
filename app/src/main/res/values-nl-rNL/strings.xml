@@ -72,7 +72,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Nog geen toegangssleutels. Als je er een wilt maken, open je een website of app die toegangssleutels ondersteunt (bijvoorbeeld https://webauthn.io), registreer je je en kies je ‘Op een andere manier opslaan’ → %1$s.</string>
-    <string name="search_hint">Toegangssleutels filteren</string>
+    <string name="search_hint">Toegangssleutels zoeken</string>
     <string name="search_clear">Filter wissen</string>
     <string name="search_no_match">Er komen geen toegangssleutels overeen met ‘%1$s’</string>
     <string name="name_marker_a11y">%1$s, geattesteerd</string>
@@ -181,4 +181,16 @@
     <string name="code_refresh_icon_busy">Websitepictogram wordt vernieuwd</string>
     <string name="codes_search_clear">Filter wissen</string>
     <string name="code_security_level_unknown_secure">Beveiligde hardware</string>
+    <string name="nav_codes">Codes</string>
+    <string name="nav_passkeys">Toegangssleutels</string>
+    <string name="show_codes">Codes tonen</string>
+    <string name="codes_search_hint">Codes zoeken</string>
+    <string name="codes_search_no_match">Er komen geen codes overeen met ‘%1$s’</string>
+    <string name="codes_empty">Nog geen codes. Tik op + om er een toe te voegen.</string>
+    <string name="code_unnamed">Naamloze code</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Getypt</string>
+    <string name="origin_imported">Geïmporteerd</string>
+    <string name="code_manage">Code beheren</string>
+    <string name="try_strongbox_again">StrongBox opnieuw proberen voor %1$s</string>
 </resources>

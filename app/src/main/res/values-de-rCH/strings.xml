@@ -72,7 +72,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Noch keine Passkeys. Um einen zu erstellen, öffne eine Website oder App, die Passkeys unterstützt (zum Beispiel https://webauthn.io), registriere dich und wähle «Anders speichern» → %1$s.</string>
-    <string name="search_hint">Passkeys filtern</string>
+    <string name="search_hint">Passkeys suchen</string>
     <string name="search_clear">Filter löschen</string>
     <string name="search_no_match">Keine Passkeys für «%1$s» gefunden</string>
     <string name="name_marker_a11y">%1$s, attestiert</string>
@@ -181,4 +181,16 @@
     <string name="code_refresh_icon_busy">Websitesymbol wird aktualisiert</string>
     <string name="codes_search_clear">Filter löschen</string>
     <string name="code_security_level_unknown_secure">Sichere Hardware</string>
+    <string name="nav_codes">Codes</string>
+    <string name="nav_passkeys">Passkeys</string>
+    <string name="show_codes">Codes anzeigen</string>
+    <string name="codes_search_hint">Codes suchen</string>
+    <string name="codes_search_no_match">Keine Codes für «%1$s» gefunden</string>
+    <string name="codes_empty">Noch keine Codes. Tippe auf +, um einen hinzuzufügen.</string>
+    <string name="code_unnamed">Unbenannter Code</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Eingegeben</string>
+    <string name="origin_imported">Importiert</string>
+    <string name="code_manage">Code verwalten</string>
+    <string name="try_strongbox_again">StrongBox für %1$s erneut versuchen</string>
 </resources>

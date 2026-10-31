@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.CredentialEntity
+import net.keltsch.keltkey.totp.TotpAlgorithm
 
 /**
  * The credentials area: the list, and the detail screen of the selected passkey (design §10.1).
@@ -31,13 +32,21 @@ fun CredentialsRoute(
     onRefreshIcon: (CredentialEntity) -> Unit,
     refreshing: Set<String>,
     onOpenInfo: () -> Unit,
+    /**
+     * The search text and the trash section's expansion, hoisted into `MainActivity` above its screen
+     * switch, so a view switch and the Info page keep them; saveable there, never persisted, so a fresh
+     * app start is empty and collapsed (M23, T19; totp-codes M13, T13).
+     */
+    query: String,
+    onQueryChange: (String) -> Unit,
+    trashExpanded: Boolean,
+    onToggleTrash: () -> Unit,
+    stoppedAlgorithms: List<TotpAlgorithm>,
+    onTryStrongBox: (TotpAlgorithm) -> Unit,
+    navigationBar: @Composable () -> Unit,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
-    // Saveable (rotation, detail round-trip) but never persisted: a fresh app start is empty.
-    var query by rememberSaveable { mutableStateOf("") }
-    // Collapsed by default; survives rotation and a detail round trip, never an app start (M23, T19).
-    var trashExpanded by rememberSaveable { mutableStateOf(false) }
     val unnamed = stringResource(R.string.unnamed_account)
     val locale = LocalConfiguration.current.locales[0]
     val collator = remember(locale) { listCollator(locale) }
@@ -72,18 +81,21 @@ fun CredentialsRoute(
             sections,
             query,
             onQueryChange = {
-                query = it
+                onQueryChange(it)
                 scope.launch { listState.scrollToItem(0) }
             },
             listState = listState,
             now = now,
             trashExpanded = trashSectionExpanded(trashExpanded, query),
             trashToggles = trashHeaderToggles(query),
-            onToggleTrash = { trashExpanded = !trashExpanded },
+            onToggleTrash = onToggleTrash,
             onOpen = { selectedId = it.entity.credentialId },
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
             onOpenInfo = onOpenInfo,
+            stoppedAlgorithms = stoppedAlgorithms,
+            onTryStrongBox = onTryStrongBox,
+            navigationBar = navigationBar,
         )
     }
 }

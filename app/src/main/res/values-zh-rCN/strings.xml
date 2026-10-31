@@ -73,7 +73,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">还没有通行密钥。如需创建，请打开支持通行密钥的网站或应用（例如 https://webauthn.io），进行注册，然后选择“换一种方式保存”→ %1$s。</string>
-    <string name="search_hint">过滤通行密钥</string>
+    <string name="search_hint">搜索通行密钥</string>
     <string name="search_clear">清除过滤条件</string>
     <string name="search_no_match">没有与“%1$s”匹配的通行密钥</string>
     <string name="name_marker_a11y">%1$s，已认证</string>
@@ -176,4 +176,16 @@
     <string name="code_refresh_icon_busy">正在刷新网站图标</string>
     <string name="codes_search_clear">清除过滤条件</string>
     <string name="code_security_level_unknown_secure">安全硬件</string>
+    <string name="nav_codes">验证码</string>
+    <string name="nav_passkeys">通行密钥</string>
+    <string name="show_codes">显示验证码</string>
+    <string name="codes_search_hint">搜索验证码</string>
+    <string name="codes_search_no_match">没有与“%1$s”匹配的验证码</string>
+    <string name="codes_empty">还没有验证码。点按 + 即可添加。</string>
+    <string name="code_unnamed">未命名验证码</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">手动输入</string>
+    <string name="origin_imported">已导入</string>
+    <string name="code_manage">管理验证码</string>
+    <string name="try_strongbox_again">针对 %1$s 重新尝试使用 StrongBox</string>
 </resources>

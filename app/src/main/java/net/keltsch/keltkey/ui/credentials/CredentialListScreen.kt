@@ -16,14 +16,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.scheduledDeletion
+import net.keltsch.keltkey.totp.TotpAlgorithm
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,8 +55,14 @@ fun CredentialListScreen(
     onAction: (CredentialItem, PasskeyAction) -> Unit,
     awaitDeleteNowEnded: suspend (String) -> Unit,
     onOpenInfo: () -> Unit,
+    /** Hash algorithms with StrongBox stopped: the (i) control becomes a menu (totp-codes T23). */
+    stoppedAlgorithms: List<TotpAlgorithm>,
+    onTryStrongBox: (TotpAlgorithm) -> Unit,
+    /** The bottom navigation bar (totp-codes T14): only the two list screens show it. */
+    navigationBar: @Composable () -> Unit,
 ) {
     Scaffold(
+        bottomBar = navigationBar,
         topBar = {
             TopAppBar(
                 // In the title row rather than navigationIcon, so the logo gets no touch target.
@@ -73,11 +77,7 @@ fun CredentialListScreen(
                         Text(stringResource(R.string.app_name))
                     }
                 },
-                actions = {
-                    IconButton(onClick = onOpenInfo) {
-                        Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.info_title))
-                    }
-                },
+                actions = { InfoAction(stoppedAlgorithms, onOpenInfo, onTryStrongBox) },
             )
         },
     ) { padding ->

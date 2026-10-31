@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Aucune clé d’accès pour l’instant. Pour en créer une, ouvrez un site Web ou une application compatible avec les clés d’accès (par exemple https://webauthn.io), inscrivez-vous et choisissez « Autre option » → %1$s.</string>
-    <string name="search_hint">Filtrer les clés d’accès</string>
+    <string name="search_hint">Rechercher des clés d’accès</string>
     <string name="search_clear">Effacer le filtre</string>
     <string name="search_no_match">Aucune clé d’accès ne correspond à « %1$s »</string>
     <string name="name_marker_a11y">%1$s, attestée</string>
@@ -186,4 +186,16 @@
     <string name="code_refresh_icon_busy">Actualisation de l’icône du site en cours</string>
     <string name="codes_search_clear">Effacer le filtre</string>
     <string name="code_security_level_unknown_secure">Matériel sécurisé</string>
+    <string name="nav_codes">Codes</string>
+    <string name="nav_passkeys">Clés d’accès</string>
+    <string name="show_codes">Afficher les codes</string>
+    <string name="codes_search_hint">Rechercher des codes</string>
+    <string name="codes_search_no_match">Aucun code ne correspond à « %1$s »</string>
+    <string name="codes_empty">Aucun code pour l’instant. Appuyez sur + pour en ajouter un.</string>
+    <string name="code_unnamed">Code sans nom</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Saisi</string>
+    <string name="origin_imported">Importé</string>
+    <string name="code_manage">Gérer le code</string>
+    <string name="try_strongbox_again">Réessayer StrongBox pour %1$s</string>
 </resources>

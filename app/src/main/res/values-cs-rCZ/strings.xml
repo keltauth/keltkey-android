@@ -72,7 +72,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Zatím tu nejsou žádné přístupové klíče. Pokud chcete nějaký vytvořit, otevřete web nebo aplikaci, která přístupové klíče podporuje (například https://webauthn.io), zaregistrujte se a zvolte „Uložit jinak“ → %1$s.</string>
-    <string name="search_hint">Filtrovat přístupové klíče</string>
+    <string name="search_hint">Hledat přístupové klíče</string>
     <string name="search_clear">Vymazat filtr</string>
     <string name="search_no_match">Filtru „%1$s“ neodpovídají žádné přístupové klíče</string>
     <string name="name_marker_a11y">%1$s, atestovaný</string>
@@ -193,4 +193,16 @@
     <string name="code_refresh_icon_busy">Aktualizace ikony webu</string>
     <string name="codes_search_clear">Vymazat filtr</string>
     <string name="code_security_level_unknown_secure">Zabezpečený hardware</string>
+    <string name="nav_codes">Kódy</string>
+    <string name="nav_passkeys">Přístupové klíče</string>
+    <string name="show_codes">Zobrazit kódy</string>
+    <string name="codes_search_hint">Hledat kódy</string>
+    <string name="codes_search_no_match">Hledání „%1$s“ neodpovídají žádné kódy</string>
+    <string name="codes_empty">Zatím žádné kódy. Klepnutím na + nějaký přidáte.</string>
+    <string name="code_unnamed">Kód bez názvu</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Zadaný</string>
+    <string name="origin_imported">Importovaný</string>
+    <string name="code_manage">Spravovat kód</string>
+    <string name="try_strongbox_again">Zkusit znovu StrongBox pro %1$s</string>
 </resources>

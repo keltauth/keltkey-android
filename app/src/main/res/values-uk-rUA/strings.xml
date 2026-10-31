@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Ключів доступу ще немає. Щоб створити ключ, відкрийте веб-сайт або додаток, що підтримує ключі доступу (наприклад https://webauthn.io), зареєструйтеся й виберіть «Зберегти інший спосіб» → %1$s.</string>
-    <string name="search_hint">Фільтрувати ключі доступу</string>
+    <string name="search_hint">Шукати ключі доступу</string>
     <string name="search_clear">Очистити фільтр</string>
     <string name="search_no_match">Немає ключів доступу, що відповідають «%1$s»</string>
     <string name="name_marker_a11y">%1$s, атестований</string>
@@ -192,4 +192,16 @@
     <string name="code_refresh_icon_busy">Оновлення значка сайту</string>
     <string name="codes_search_clear">Очистити фільтр</string>
     <string name="code_security_level_unknown_secure">Захищене обладнання</string>
+    <string name="nav_codes">Коди</string>
+    <string name="nav_passkeys">Ключі доступу</string>
+    <string name="show_codes">Показати коди</string>
+    <string name="codes_search_hint">Шукати коди</string>
+    <string name="codes_search_no_match">Немає кодів, що відповідають «%1$s»</string>
+    <string name="codes_empty">Кодів ще немає. Натисніть +, щоб додати код.</string>
+    <string name="code_unnamed">Код без назви</string>
+    <string name="origin_qr">QR</string>
+    <string name="origin_typed">Введений</string>
+    <string name="origin_imported">Імпортований</string>
+    <string name="code_manage">Керувати кодом</string>
+    <string name="try_strongbox_again">Спробувати StrongBox знову для %1$s</string>
 </resources>
