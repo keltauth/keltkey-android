@@ -42,6 +42,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.keltsch.keltkey.AppContainer
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.appContainer
 import net.keltsch.keltkey.authenticator.AuthenticatorException
@@ -54,11 +55,14 @@ import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.provider.BiometricAuth
 import net.keltsch.keltkey.provider.KeltKeyCredentialProviderService
 import net.keltsch.keltkey.provider.ProviderErrors
+import net.keltsch.keltkey.totp.PendingEntry
 import net.keltsch.keltkey.totp.TotpKeyException
+import net.keltsch.keltkey.ui.codes.AddCodeViewModel
 import net.keltsch.keltkey.ui.codes.CodeItem
 import net.keltsch.keltkey.ui.codes.CodesRoute
 import net.keltsch.keltkey.ui.codes.CodesViewModel
 import net.keltsch.keltkey.ui.codes.TapResult
+import net.keltsch.keltkey.ui.codes.pendingName
 import net.keltsch.keltkey.ui.credentials.CredentialItem
 import net.keltsch.keltkey.ui.credentials.CredentialListViewModel
 import net.keltsch.keltkey.ui.credentials.CredentialsRoute
@@ -102,6 +106,17 @@ class MainActivity : FragmentActivity() {
         viewModelFactory { initializer { CodesViewModel(appContainer.totpRepository, appContainer.totpKeyStore, appContainer.faviconService) } }
     }
 
+    /** Activity-scoped as [codesVm] (§11.1): `onStop`, the check prompt and `FLAG_SECURE` reach it. */
+    private val addVm: AddCodeViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                // The container, not the activity, so the view model never holds a destroyed activity.
+                val container = appContainer
+                AddCodeViewModel(container.totpImporter, container.totpSettings, onSaved = { fetchTypedIcon(container, it) })
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = appContainer
@@ -126,10 +141,10 @@ class MainActivity : FragmentActivity() {
                 val stopped by container.totpSettings.stopped.collectAsStateWithLifecycle()
                 val screen = shownScreen(requested, current != null, providerState)
                 val back = backTarget(screen)
-                // FLAG_SECURE exactly while a code is shown (M18, T16): one derived boolean. The check
-                // screen's part arrives with the add screens.
+                // FLAG_SECURE exactly while a code is shown (M18, T16): one derived boolean.
                 val codeShows by codesVm.showsCode.collectAsStateWithLifecycle()
-                val secure = screen == AppScreen.MAIN && view == MainView.CODES && codeShows
+                val checkCodeShows by addVm.showsCode.collectAsStateWithLifecycle()
+                val secure = (screen == AppScreen.MAIN && view == MainView.CODES && codeShows) || checkCodeShows
                 DisposableEffect(secure) {
                     if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     onDispose { if (secure) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
@@ -221,6 +236,9 @@ class MainActivity : FragmentActivity() {
                             onOpenInfo = { requested = AppScreen.INFO },
                             stoppedAlgorithms = stopped,
                             onTryStrongBox = container.totpSettings::restart,
+                            addVm = addVm,
+                            onCheckPrompt = ::promptCheck,
+                            onCopyCheck = { container.codeClipboard.copy(it.code, it.expiresAt, (it.periodMillis / 1000).toInt()) },
                             navigationBar = navigationBar,
                         )
                     } else {
@@ -405,6 +423,50 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /**
+     * The check screen's prompt for its current key (§7.6, T7), under the same single [confirming] guard
+     * as every other prompt (T27). The `Mac` is initialised on IO and bound to the prompt; the code is
+     * computed after the prompt succeeded, and is dropped if the user left the check screen meanwhile. A
+     * missing key ends the check with `code_error_import` (§13); cancel or failure offer *Show code*.
+     */
+    private fun promptCheck() {
+        if (confirming?.isActive == true) return                        // one prompt at a time
+        val pending = addVm.pending.value ?: return
+        val alias = addVm.checkAlias() ?: return
+        val started = addVm.generation
+        confirming = lifecycleScope.launch {
+            val mac = try {
+                withContext(Dispatchers.IO) { appContainer.totpKeyStore.initMac(alias) }
+            } catch (e: TotpKeyException) {
+                // TotpKeyStore logged it (WARN for a missing key, ERROR otherwise).
+                if (addVm.generation != started) return@launch
+                if (e.reason == TotpKeyException.Reason.KEY_MISSING) addVm.checkKeyMissing() else addVm.promptFailed()
+                return@launch
+            }
+            val name = pendingName(pending, getString(R.string.code_unnamed))
+            val authorized = try {
+                BiometricAuth.authenticateMac(
+                    this@MainActivity,
+                    BiometricPrompt.CryptoObject(mac),
+                    title = getString(R.string.code_prompt_title, name),
+                    subtitle = pending.userName.ifBlank { getString(R.string.code_unnamed_account) },
+                )
+            } catch (e: AuthenticatorException) {
+                ProviderErrors.log("MainActivity", e)                    // cancel → DEBUG; *Show code* follows
+                addVm.promptFailed()
+                return@launch
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "check prompt failed", e))
+                addVm.promptFailed()
+                return@launch
+            }
+            // A new code is shown: an earlier copied code is cleared now (M17, R9.3), once focus is back.
+            if (addVm.codeShown(alias, started, authorized)) appContainer.codeClipboard.clearSoon()
+        }
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         windowFocused = hasFocus
@@ -413,8 +475,12 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // The background closes every open row (M15); a rotation does not (§8.2).
-        if (!isChangingConfigurations) codesVm.closeOpen()
+        // The background closes every open row (M15) and discards a pending entry (M8, T12); a rotation
+        // does neither (§8.2).
+        if (!isChangingConfigurations) {
+            codesVm.closeOpen()
+            addVm.onBackground()
+        }
     }
 
     override fun onResume() {
@@ -453,5 +519,11 @@ class MainActivity : FragmentActivity() {
 
     private companion object {
         const val TAG = "KeltKey"
+
+        /** A saved typed entry with a domain gets its site icon fetched once (§7.4, §10.4). */
+        fun fetchTypedIcon(container: AppContainer, saved: PendingEntry) {
+            val host = saved.domain ?: return
+            container.faviconService.fetchOnce(host, "Favicon code") { container.totpRepository.setIcon(saved.id, it) }
+        }
     }
 }

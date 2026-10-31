@@ -17,10 +17,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -49,7 +55,8 @@ import net.keltsch.keltkey.ui.credentials.RecentlyDeletedHeader
  * is every entry in `sortCodes` order (null while loading); [sections] is what the query keeps, split
  * into the main list and the Recently deleted section; [sameNameDates] are the rows that show their
  * creation date. The search field sits outside the `LazyColumn`, pinned under the top bar. The bottom
- * navigation bar is this `Scaffold`'s slot (T14). The open row closes on an unclaimed tap anywhere on
+ * navigation bar is this `Scaffold`'s slot (T14), and so is the "+" button that opens the add screens
+ * (M35). The open row closes on an unclaimed tap anywhere on
  * this screen, at its expiry and when this screen leaves the composition (§8.2).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,6 +92,10 @@ fun CodeListScreen(
     onOpenInfo: () -> Unit,
     stoppedAlgorithms: List<TotpAlgorithm>,
     onTryStrongBox: (TotpAlgorithm) -> Unit,
+    /** The "+" button (M35). */
+    onAdd: () -> Unit,
+    /** Messages of the add screens that end on this list (§13). */
+    snackbarHostState: SnackbarHostState,
     navigationBar: @Composable () -> Unit,
 ) {
     val currentOnLeave by rememberUpdatedState(onLeave)
@@ -130,6 +141,12 @@ fun CodeListScreen(
             )
         },
         bottomBar = navigationBar,
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAdd) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_code))
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         when {
             items == null -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {

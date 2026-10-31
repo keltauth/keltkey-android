@@ -2,6 +2,8 @@ package net.keltsch.keltkey.ui.codes
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,7 +13,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.TotpEntity
@@ -22,11 +26,13 @@ import net.keltsch.keltkey.ui.credentials.trashHeaderToggles
 import net.keltsch.keltkey.ui.credentials.trashSectionExpanded
 
 /**
- * The Codes area (totp-codes §7.1, §8, §10.3): the Codes list and the management screen of the
- * selected code. No navigation library, as `CredentialsRoute`: the state-driven composition shows one
- * [CodesScreen] at a time ([CodesScreen.LIST], [CodesScreen.DETAIL]); the selected id is kept here
- * (G1). The search text and the trash expansion come from `MainActivity` (M13, T13), the open row from
- * `CodesViewModel` (§8.2).
+ * The Codes area (totp-codes §7.1, §8, §10.3): the Codes list, the management screen of the selected
+ * code, the text screen and the check screen. No navigation library, as `CredentialsRoute`: the
+ * state-driven composition shows one [CodesScreen] at a time; the selected id is kept here (G1). The
+ * search text and the trash expansion come from `MainActivity` (M13, T13), the open row from
+ * `CodesViewModel` (§8.2), the pending entry and the check state from [addVm] (§7). [CodesScreen.CHECK]
+ * shows only while [AddCodeViewModel.pending] is set, so after a save, a discard or a process restore it
+ * falls back to the list. Until the camera screen exists, "+" opens the text screen (G4).
  */
 @Composable
 fun CodesRoute(
@@ -59,6 +65,11 @@ fun CodesRoute(
     onOpenInfo: () -> Unit,
     stoppedAlgorithms: List<TotpAlgorithm>,
     onTryStrongBox: (TotpAlgorithm) -> Unit,
+    addVm: AddCodeViewModel,
+    /** The check screen's prompt for the current key (§7.6); `MainActivity` runs it under its one-prompt guard. */
+    onCheckPrompt: () -> Unit,
+    /** The check screen's copy control (§9). */
+    onCopyCheck: (ShownCode) -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -85,6 +96,31 @@ fun CodesRoute(
     val shown = selected?.takeIf { screen == CodesScreen.DETAIL }
     BackHandler(enabled = shown != null) { screen = CodesScreen.LIST; selectedId = null }
 
+    val pending by addVm.pending.collectAsStateWithLifecycle()
+    val check by addVm.check.collectAsStateWithLifecycle()
+    val addBusy by addVm.busy.collectAsStateWithLifecycle()
+    val addError by addVm.error.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    // A finished import opens the check screen; a saved, discarded or lost pending entry leaves it (§7.1).
+    LaunchedEffect(screen, pending) {
+        if (pending != null && screen == CodesScreen.TEXT) screen = CodesScreen.CHECK
+        if (pending == null && screen == CodesScreen.CHECK) screen = CodesScreen.LIST
+    }
+    // Each message once, on the screen it belongs to, or on the list when it ends the adding (§13). The
+    // snackbar runs in the route's scope, so clearing the message does not cancel it.
+    LaunchedEffect(addError) {
+        val e = addError ?: return@LaunchedEffect
+        if (e.toList && (screen == CodesScreen.TEXT || screen == CodesScreen.CHECK)) screen = CodesScreen.LIST
+        val text = resources.getString(e.text)
+        scope.launch { snackbarHostState.showSnackbar(text, duration = SnackbarDuration.Long) }
+        addVm.errorShown()
+    }
+    val leaveAdd = { addVm.leave(); screen = CodesScreen.LIST }
+    BackHandler(enabled = screen == CodesScreen.TEXT || screen == CodesScreen.CHECK) { leaveAdd() }
+    val checkPending = pending?.takeIf { screen == CodesScreen.CHECK }
+    val checkState = check
+
     if (shown != null) {
         CodeDetailScreen(
             shown,
@@ -95,6 +131,31 @@ fun CodesRoute(
             onSetDomain = { onSetDomain(shown.entity, it) },
             refreshing = shown.entity.id in refreshing,
             onRefreshIcon = { onRefreshIcon(shown.entity) },
+        )
+    } else if (screen == CodesScreen.TEXT) {
+        TextScreen(
+            secret = addVm.secretText,
+            onSecretChange = { addVm.secretText = it },
+            busy = addBusy,
+            snackbarHostState = snackbarHostState,
+            onBack = leaveAdd,
+            onContinue = addVm::startTyped,
+        )
+    } else if (checkPending != null && checkState != null) {
+        CheckScreen(
+            checkPending,
+            checkState,
+            busy = addBusy,
+            snackbarHostState = snackbarHostState,
+            onBack = leaveAdd,
+            onAutoPrompt = { addVm.autoPromptStarted(); onCheckPrompt() },
+            onPrompt = onCheckPrompt,
+            onCopy = onCopyCheck,
+            onExpired = addVm::codeExpired,
+            onAccept = addVm::accept,
+            onRetry = addVm::rejectRetry,
+            onCancel = addVm::rejectCancel,
+            onStopAnswered = addVm::stopOfferAnswered,
         )
     } else {
         CodeListScreen(
@@ -125,6 +186,8 @@ fun CodesRoute(
             onOpenInfo = onOpenInfo,
             stoppedAlgorithms = stoppedAlgorithms,
             onTryStrongBox = onTryStrongBox,
+            onAdd = { screen = CodesScreen.TEXT },
+            snackbarHostState = snackbarHostState,
             navigationBar = navigationBar,
         )
     }
