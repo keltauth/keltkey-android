@@ -248,4 +248,32 @@
     <string name="code_error_import">KeltKey kon de sleutel niet in beveiligde hardware opslaan. Probeer het opnieuw.</string>
     <string name="code_error_save">KeltKey kon de code niet opslaan. Probeer het opnieuw.</string>
     <string name="code_error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
+    <string name="camera_title">QR-code scannen</string>
+    <string name="use_text_instead">In plaats daarvan tekst gebruiken</string>
+    <string name="use_camera_instead">In plaats daarvan camera gebruiken</string>
+    <string name="camera_permission_needed">KeltKey heeft de camera nodig om de QR-code te scannen.</string>
+    <string name="camera_allow">Camera toestaan</string>
+    <string name="camera_permission_denied">Cameratoegang staat uit voor KeltKey.</string>
+    <string name="open_camera_settings">Camera-instellingen openen</string>
+    <string name="camera_unavailable">De camera kan nu niet worden gebruikt.</string>
+    <string name="scan_again">Opnieuw scannen</string>
+    <string name="scan_next">Volgende code scannen</string>
+    <string name="done">Klaar</string>
+    <string name="hotp_unsupported">Codes op basis van een teller (HOTP) worden niet ondersteund. KeltKey voegt alleen tijdgebaseerde codes (TOTP) toe.</string>
+    <string name="qr_not_totp">Deze QR-code bevat geen TOTP-code.</string>
+    <string name="qr_invalid_code">Deze QR-code bevat een TOTP-code die KeltKey niet kan gebruiken.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d code geïmporteerd.</item>
+        <item quantity="other">%d codes geïmporteerd.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d code op basis van een teller (HOTP) overgeslagen: niet ondersteund.</item>
+        <item quantity="other">%d codes op basis van een teller (HOTP) overgeslagen: niet ondersteund.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d code overgeslagen: KeltKey kan deze niet gebruiken.</item>
+        <item quantity="other">%d codes overgeslagen: KeltKey kan deze niet gebruiken.</item>
+    </plurals>
+    <string name="import_batch_progress">QR-code %1$d van %2$d gescand. Scan de volgende QR-code van de export.</string>
+    <string name="import_batch_duplicate">Deze QR-code is al gescand.</string>
 </resources>

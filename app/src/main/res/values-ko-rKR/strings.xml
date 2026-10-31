@@ -242,4 +242,29 @@
     <string name="code_error_import">KeltKey에서 보안 하드웨어에 키를 저장하지 못했습니다. 다시 시도하세요.</string>
     <string name="code_error_save">KeltKey에서 코드를 저장하지 못했습니다. 다시 시도하세요.</string>
     <string name="code_error_internal">KeltKey에서 문제가 발생했습니다. 다시 시도하세요.</string>
+    <string name="camera_title">QR 코드 스캔</string>
+    <string name="use_text_instead">대신 텍스트 사용</string>
+    <string name="use_camera_instead">대신 카메라 사용</string>
+    <string name="camera_permission_needed">QR 코드를 스캔하려면 KeltKey에 카메라가 필요합니다.</string>
+    <string name="camera_allow">카메라 허용</string>
+    <string name="camera_permission_denied">KeltKey의 카메라 액세스가 사용 중지되어 있습니다.</string>
+    <string name="open_camera_settings">카메라 설정 열기</string>
+    <string name="camera_unavailable">지금은 카메라를 사용할 수 없습니다.</string>
+    <string name="scan_again">다시 스캔</string>
+    <string name="scan_next">다음 코드 스캔</string>
+    <string name="done">완료</string>
+    <string name="hotp_unsupported">카운터 기반 코드(HOTP)는 지원되지 않습니다. KeltKey는 시간 기반 코드(TOTP)만 추가합니다.</string>
+    <string name="qr_not_totp">이 QR 코드에는 TOTP 코드가 없습니다.</string>
+    <string name="qr_invalid_code">이 QR 코드에는 KeltKey에서 사용할 수 없는 TOTP 코드가 있습니다.</string>
+    <plurals name="import_done">
+        <item quantity="other">코드 %d개를 가져왔습니다.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="other">카운터 기반 코드(HOTP) %d개를 건너뛰었습니다: 지원되지 않음.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="other">코드 %d개를 건너뛰었습니다: KeltKey에서 사용할 수 없음.</item>
+    </plurals>
+    <string name="import_batch_progress">QR 코드 %2$d개 중 %1$d개를 스캔했습니다. 내보내기의 다음 QR 코드를 스캔하세요.</string>
+    <string name="import_batch_duplicate">이미 스캔한 QR 코드입니다.</string>
 </resources>

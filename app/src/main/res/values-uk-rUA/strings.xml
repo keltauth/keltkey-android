@@ -261,4 +261,38 @@
     <string name="code_error_import">KeltKey не вдалося зберегти ключ у захищеному обладнанні. Повторіть спробу.</string>
     <string name="code_error_save">KeltKey не вдалося зберегти код. Повторіть спробу.</string>
     <string name="code_error_internal">У KeltKey сталася помилка. Повторіть спробу.</string>
+    <string name="camera_title">Сканувати QR-код</string>
+    <string name="use_text_instead">Натомість використати текст</string>
+    <string name="use_camera_instead">Натомість використати камеру</string>
+    <string name="camera_permission_needed">KeltKey потрібна камера, щоб відсканувати QR-код.</string>
+    <string name="camera_allow">Дозволити камеру</string>
+    <string name="camera_permission_denied">Доступ до камери для KeltKey вимкнено.</string>
+    <string name="open_camera_settings">Відкрити налаштування камери</string>
+    <string name="camera_unavailable">Зараз не вдається використати камеру.</string>
+    <string name="scan_again">Сканувати знову</string>
+    <string name="scan_next">Сканувати наступний код</string>
+    <string name="done">Готово</string>
+    <string name="hotp_unsupported">Коди на основі лічильника (HOTP) не підтримуються. KeltKey додає лише коди на основі часу (TOTP).</string>
+    <string name="qr_not_totp">Цей QR-код не містить коду TOTP.</string>
+    <string name="qr_invalid_code">Цей QR-код містить код TOTP, який KeltKey не може використати.</string>
+    <plurals name="import_done">
+        <item quantity="one">Імпортовано %d код.</item>
+        <item quantity="few">Імпортовано %d коди.</item>
+        <item quantity="many">Імпортовано %d кодів.</item>
+        <item quantity="other">Імпортовано %d коду.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">Пропущено %d код на основі лічильника (HOTP): не підтримується.</item>
+        <item quantity="few">Пропущено %d коди на основі лічильника (HOTP): не підтримуються.</item>
+        <item quantity="many">Пропущено %d кодів на основі лічильника (HOTP): не підтримуються.</item>
+        <item quantity="other">Пропущено %d коду на основі лічильника (HOTP): не підтримуються.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">Пропущено %d код: KeltKey не може його використати.</item>
+        <item quantity="few">Пропущено %d коди: KeltKey не може їх використати.</item>
+        <item quantity="many">Пропущено %d кодів: KeltKey не може їх використати.</item>
+        <item quantity="other">Пропущено %d коду: KeltKey не може їх використати.</item>
+    </plurals>
+    <string name="import_batch_progress">Відскановано QR-код %1$d з %2$d. Відскануйте наступний QR-код експорту.</string>
+    <string name="import_batch_duplicate">Цей QR-код уже відскановано.</string>
 </resources>

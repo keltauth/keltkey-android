@@ -254,4 +254,35 @@
     <string name="code_error_import">KeltKey não conseguiu guardar a chave em hardware seguro. Tente novamente.</string>
     <string name="code_error_save">KeltKey não conseguiu guardar o código. Tente novamente.</string>
     <string name="code_error_internal">Ocorreu um erro na app KeltKey. Tente novamente.</string>
+    <string name="camera_title">Ler código QR</string>
+    <string name="use_text_instead">Usar texto em alternativa</string>
+    <string name="use_camera_instead">Usar a câmara em alternativa</string>
+    <string name="camera_permission_needed">KeltKey precisa da câmara para ler o código QR.</string>
+    <string name="camera_allow">Permitir câmara</string>
+    <string name="camera_permission_denied">O acesso à câmara está desativado para KeltKey.</string>
+    <string name="open_camera_settings">Abrir definições da câmara</string>
+    <string name="camera_unavailable">Não é possível usar a câmara neste momento.</string>
+    <string name="scan_again">Ler novamente</string>
+    <string name="scan_next">Ler o código seguinte</string>
+    <string name="done">Concluir</string>
+    <string name="hotp_unsupported">Os códigos baseados em contador (HOTP) não são suportados. KeltKey só adiciona códigos baseados no tempo (TOTP).</string>
+    <string name="qr_not_totp">Este código QR não contém um código TOTP.</string>
+    <string name="qr_invalid_code">Este código QR contém um código TOTP que KeltKey não consegue usar.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d código importado.</item>
+        <item quantity="many">%d de códigos importados.</item>
+        <item quantity="other">%d códigos importados.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d código baseado em contador (HOTP) ignorado: não suportado.</item>
+        <item quantity="many">%d de códigos baseados em contador (HOTP) ignorados: não suportados.</item>
+        <item quantity="other">%d códigos baseados em contador (HOTP) ignorados: não suportados.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d código ignorado: KeltKey não o consegue usar.</item>
+        <item quantity="many">%d de códigos ignorados: KeltKey não os consegue usar.</item>
+        <item quantity="other">%d códigos ignorados: KeltKey não os consegue usar.</item>
+    </plurals>
+    <string name="import_batch_progress">Código QR %1$d de %2$d lido. Leia o código QR seguinte da exportação.</string>
+    <string name="import_batch_duplicate">Este código QR já foi lido.</string>
 </resources>

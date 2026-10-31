@@ -254,4 +254,35 @@
     <string name="code_error_import">KeltKey no pudo guardar la clave en hardware seguro. Vuelve a intentarlo.</string>
     <string name="code_error_save">KeltKey no pudo guardar el código. Vuelve a intentarlo.</string>
     <string name="code_error_internal">Se produjo un error en KeltKey. Vuelve a intentarlo.</string>
+    <string name="camera_title">Escanear código QR</string>
+    <string name="use_text_instead">Usar texto en su lugar</string>
+    <string name="use_camera_instead">Usar la cámara en su lugar</string>
+    <string name="camera_permission_needed">KeltKey necesita la cámara para escanear el código QR.</string>
+    <string name="camera_allow">Permitir la cámara</string>
+    <string name="camera_permission_denied">El acceso a la cámara está desactivado para KeltKey.</string>
+    <string name="open_camera_settings">Abrir configuración de la cámara</string>
+    <string name="camera_unavailable">No se puede usar la cámara en este momento.</string>
+    <string name="scan_again">Volver a escanear</string>
+    <string name="scan_next">Escanear el siguiente código</string>
+    <string name="done">Listo</string>
+    <string name="hotp_unsupported">Los códigos basados en contador (HOTP) no se admiten. KeltKey solo agrega códigos basados en el tiempo (TOTP).</string>
+    <string name="qr_not_totp">Este código QR no contiene un código TOTP.</string>
+    <string name="qr_invalid_code">Este código QR contiene un código TOTP que KeltKey no puede usar.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d código importado.</item>
+        <item quantity="many">%d de códigos importados.</item>
+        <item quantity="other">%d códigos importados.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d código basado en contador (HOTP) omitido: no se admite.</item>
+        <item quantity="many">%d de códigos basados en contador (HOTP) omitidos: no se admiten.</item>
+        <item quantity="other">%d códigos basados en contador (HOTP) omitidos: no se admiten.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d código omitido: KeltKey no puede usarlo.</item>
+        <item quantity="many">%d de códigos omitidos: KeltKey no puede usarlos.</item>
+        <item quantity="other">%d códigos omitidos: KeltKey no puede usarlos.</item>
+    </plurals>
+    <string name="import_batch_progress">Código QR %1$d de %2$d escaneado. Escanea el siguiente código QR de la exportación.</string>
+    <string name="import_batch_duplicate">Este código QR ya se escaneó.</string>
 </resources>

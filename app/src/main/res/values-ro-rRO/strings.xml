@@ -254,4 +254,35 @@
     <string name="code_error_import">KeltKey nu a putut stoca cheia în hardware securizat. Încearcă din nou.</string>
     <string name="code_error_save">KeltKey nu a putut salva codul. Încearcă din nou.</string>
     <string name="code_error_internal">A apărut o eroare în KeltKey. Încearcă din nou.</string>
+    <string name="camera_title">Scanează codul QR</string>
+    <string name="use_text_instead">Folosește text în schimb</string>
+    <string name="use_camera_instead">Folosește camera în schimb</string>
+    <string name="camera_permission_needed">KeltKey are nevoie de cameră pentru a scana codul QR.</string>
+    <string name="camera_allow">Permite camera</string>
+    <string name="camera_permission_denied">Accesul la cameră este dezactivat pentru KeltKey.</string>
+    <string name="open_camera_settings">Deschide setările camerei</string>
+    <string name="camera_unavailable">Camera nu poate fi folosită acum.</string>
+    <string name="scan_again">Scanează din nou</string>
+    <string name="scan_next">Scanează codul următor</string>
+    <string name="done">Gata</string>
+    <string name="hotp_unsupported">Codurile bazate pe contor (HOTP) nu sunt acceptate. KeltKey adaugă doar coduri bazate pe timp (TOTP).</string>
+    <string name="qr_not_totp">Acest cod QR nu conține un cod TOTP.</string>
+    <string name="qr_invalid_code">Acest cod QR conține un cod TOTP pe care KeltKey nu îl poate folosi.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d cod importat.</item>
+        <item quantity="few">%d coduri importate.</item>
+        <item quantity="other">%d de coduri importate.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d cod bazat pe contor (HOTP) omis: nu este acceptat.</item>
+        <item quantity="few">%d coduri bazate pe contor (HOTP) omise: nu sunt acceptate.</item>
+        <item quantity="other">%d de coduri bazate pe contor (HOTP) omise: nu sunt acceptate.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d cod omis: KeltKey nu îl poate folosi.</item>
+        <item quantity="few">%d coduri omise: KeltKey nu le poate folosi.</item>
+        <item quantity="other">%d de coduri omise: KeltKey nu le poate folosi.</item>
+    </plurals>
+    <string name="import_batch_progress">Codul QR %1$d din %2$d a fost scanat. Scanează următorul cod QR al exportului.</string>
+    <string name="import_batch_duplicate">Acest cod QR a fost deja scanat.</string>
 </resources>

@@ -248,4 +248,32 @@
     <string name="code_error_import">KeltKey konnte den Schlüssel nicht in sicherer Hardware speichern. Bitte versuche es noch einmal.</string>
     <string name="code_error_save">KeltKey konnte den Code nicht speichern. Bitte versuche es noch einmal.</string>
     <string name="code_error_internal">In KeltKey ist ein Fehler aufgetreten. Bitte versuche es noch einmal.</string>
+    <string name="camera_title">QR-Code scannen</string>
+    <string name="use_text_instead">Stattdessen Text verwenden</string>
+    <string name="use_camera_instead">Stattdessen Kamera verwenden</string>
+    <string name="camera_permission_needed">KeltKey benötigt die Kamera, um den QR-Code zu scannen.</string>
+    <string name="camera_allow">Kamera zulassen</string>
+    <string name="camera_permission_denied">Der Kamerazugriff ist für KeltKey deaktiviert.</string>
+    <string name="open_camera_settings">Kameraeinstellungen öffnen</string>
+    <string name="camera_unavailable">Die Kamera kann gerade nicht verwendet werden.</string>
+    <string name="scan_again">Erneut scannen</string>
+    <string name="scan_next">Nächsten Code scannen</string>
+    <string name="done">Fertig</string>
+    <string name="hotp_unsupported">Zählerbasierte Codes (HOTP) werden nicht unterstützt. KeltKey fügt nur zeitbasierte Codes (TOTP) hinzu.</string>
+    <string name="qr_not_totp">Dieser QR-Code enthält keinen TOTP-Code.</string>
+    <string name="qr_invalid_code">Dieser QR-Code enthält einen TOTP-Code, den KeltKey nicht verwenden kann.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d Code importiert.</item>
+        <item quantity="other">%d Codes importiert.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d zählerbasierter Code (HOTP) übersprungen: nicht unterstützt.</item>
+        <item quantity="other">%d zählerbasierte Codes (HOTP) übersprungen: nicht unterstützt.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d Code übersprungen: KeltKey kann ihn nicht verwenden.</item>
+        <item quantity="other">%d Codes übersprungen: KeltKey kann sie nicht verwenden.</item>
+    </plurals>
+    <string name="import_batch_progress">QR-Code %1$d von %2$d gescannt. Scanne den nächsten QR-Code des Exports.</string>
+    <string name="import_batch_duplicate">Dieser QR-Code wurde bereits gescannt.</string>
 </resources>

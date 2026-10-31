@@ -254,4 +254,35 @@
     <string name="code_error_import">KeltKey non ha potuto archiviare la chiave in hardware sicuro. Riprova.</string>
     <string name="code_error_save">KeltKey non ha potuto salvare il codice. Riprova.</string>
     <string name="code_error_internal">Si è verificato un errore in KeltKey. Riprova.</string>
+    <string name="camera_title">Scansiona il codice QR</string>
+    <string name="use_text_instead">Usa invece il testo</string>
+    <string name="use_camera_instead">Usa invece la fotocamera</string>
+    <string name="camera_permission_needed">KeltKey ha bisogno della fotocamera per scansionare il codice QR.</string>
+    <string name="camera_allow">Consenti la fotocamera</string>
+    <string name="camera_permission_denied">L’accesso alla fotocamera è disattivato per KeltKey.</string>
+    <string name="open_camera_settings">Apri impostazioni fotocamera</string>
+    <string name="camera_unavailable">Al momento non è possibile usare la fotocamera.</string>
+    <string name="scan_again">Scansiona di nuovo</string>
+    <string name="scan_next">Scansiona il codice successivo</string>
+    <string name="done">Fine</string>
+    <string name="hotp_unsupported">I codici basati su contatore (HOTP) non sono supportati. KeltKey aggiunge solo codici basati sul tempo (TOTP).</string>
+    <string name="qr_not_totp">Questo codice QR non contiene un codice TOTP.</string>
+    <string name="qr_invalid_code">Questo codice QR contiene un codice TOTP che KeltKey non può usare.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d codice importato.</item>
+        <item quantity="many">%d di codici importati.</item>
+        <item quantity="other">%d codici importati.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d codice basato su contatore (HOTP) saltato: non supportato.</item>
+        <item quantity="many">%d di codici basati su contatore (HOTP) saltati: non supportati.</item>
+        <item quantity="other">%d codici basati su contatore (HOTP) saltati: non supportati.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d codice saltato: KeltKey non può usarlo.</item>
+        <item quantity="many">%d di codici saltati: KeltKey non può usarli.</item>
+        <item quantity="other">%d codici saltati: KeltKey non può usarli.</item>
+    </plurals>
+    <string name="import_batch_progress">Codice QR %1$d di %2$d scansionato. Scansiona il codice QR successivo dell’esportazione.</string>
+    <string name="import_batch_duplicate">Questo codice QR è già stato scansionato.</string>
 </resources>

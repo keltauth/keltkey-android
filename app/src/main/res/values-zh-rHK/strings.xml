@@ -243,4 +243,29 @@
     <string name="code_error_import">KeltKey 無法將金鑰儲存在安全硬件中，請再試一次。</string>
     <string name="code_error_save">KeltKey 無法儲存驗證碼，請再試一次。</string>
     <string name="code_error_internal">KeltKey 發生錯誤，請再試一次。</string>
+    <string name="camera_title">掃瞄 QR 碼</string>
+    <string name="use_text_instead">改用文字</string>
+    <string name="use_camera_instead">改用相機</string>
+    <string name="camera_permission_needed">KeltKey 需要使用相機才能掃瞄 QR 碼。</string>
+    <string name="camera_allow">允許使用相機</string>
+    <string name="camera_permission_denied">KeltKey 的相機存取權已關閉。</string>
+    <string name="open_camera_settings">開啟相機設定</string>
+    <string name="camera_unavailable">目前無法使用相機。</string>
+    <string name="scan_again">重新掃瞄</string>
+    <string name="scan_next">掃瞄下一個 QR 碼</string>
+    <string name="done">完成</string>
+    <string name="hotp_unsupported">不支援以計數器為基礎的驗證碼 (HOTP)。KeltKey 只會新增以時間為基礎的驗證碼 (TOTP)。</string>
+    <string name="qr_not_totp">此 QR 碼不含 TOTP 驗證碼。</string>
+    <string name="qr_invalid_code">此 QR 碼含有 KeltKey 無法使用的 TOTP 驗證碼。</string>
+    <plurals name="import_done">
+        <item quantity="other">已匯入 %d 個驗證碼。</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="other">已略過 %d 個以計數器為基礎的驗證碼 (HOTP)：不支援。</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="other">已略過 %d 個驗證碼：KeltKey 無法使用。</item>
+    </plurals>
+    <string name="import_batch_progress">已掃瞄第 %1$d 個 QR 碼 (共 %2$d 個)。請掃瞄匯出內容的下一個 QR 碼。</string>
+    <string name="import_batch_duplicate">此 QR 碼已掃瞄過。</string>
 </resources>

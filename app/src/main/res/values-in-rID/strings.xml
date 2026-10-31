@@ -242,4 +242,29 @@
     <string name="code_error_import">KeltKey tidak dapat menyimpan kunci di hardware aman. Coba lagi.</string>
     <string name="code_error_save">KeltKey tidak dapat menyimpan kode. Coba lagi.</string>
     <string name="code_error_internal">Terjadi masalah di KeltKey. Coba lagi.</string>
+    <string name="camera_title">Pindai kode QR</string>
+    <string name="use_text_instead">Gunakan teks saja</string>
+    <string name="use_camera_instead">Gunakan kamera saja</string>
+    <string name="camera_permission_needed">KeltKey memerlukan kamera untuk memindai kode QR.</string>
+    <string name="camera_allow">Izinkan kamera</string>
+    <string name="camera_permission_denied">Akses kamera dinonaktifkan untuk KeltKey.</string>
+    <string name="open_camera_settings">Buka setelan kamera</string>
+    <string name="camera_unavailable">Kamera tidak dapat digunakan saat ini.</string>
+    <string name="scan_again">Pindai lagi</string>
+    <string name="scan_next">Pindai kode berikutnya</string>
+    <string name="done">Selesai</string>
+    <string name="hotp_unsupported">Kode berbasis penghitung (HOTP) tidak didukung. KeltKey hanya menambahkan kode berbasis waktu (TOTP).</string>
+    <string name="qr_not_totp">Kode QR ini tidak berisi kode TOTP.</string>
+    <string name="qr_invalid_code">Kode QR ini berisi kode TOTP yang tidak dapat digunakan KeltKey.</string>
+    <plurals name="import_done">
+        <item quantity="other">%d kode diimpor.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="other">%d kode berbasis penghitung (HOTP) dilewati: tidak didukung.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="other">%d kode dilewati: KeltKey tidak dapat menggunakannya.</item>
+    </plurals>
+    <string name="import_batch_progress">Kode QR %1$d dari %2$d dipindai. Pindai kode QR berikutnya dari ekspor.</string>
+    <string name="import_batch_duplicate">Kode QR ini sudah dipindai.</string>
 </resources>

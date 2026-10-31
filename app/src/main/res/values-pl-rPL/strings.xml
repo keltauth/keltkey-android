@@ -262,4 +262,38 @@
     <string name="code_error_import">KeltKey nie mógł zapisać klucza w bezpiecznym sprzęcie. Spróbuj ponownie.</string>
     <string name="code_error_save">KeltKey nie mógł zapisać kodu. Spróbuj ponownie.</string>
     <string name="code_error_internal">W KeltKey coś poszło nie tak. Spróbuj ponownie.</string>
+    <string name="camera_title">Zeskanuj kod QR</string>
+    <string name="use_text_instead">Zamiast tego użyj tekstu</string>
+    <string name="use_camera_instead">Zamiast tego użyj aparatu</string>
+    <string name="camera_permission_needed">KeltKey potrzebuje aparatu, aby zeskanować kod QR.</string>
+    <string name="camera_allow">Zezwól na aparat</string>
+    <string name="camera_permission_denied">Dostęp do aparatu jest wyłączony dla KeltKey.</string>
+    <string name="open_camera_settings">Otwórz ustawienia aparatu</string>
+    <string name="camera_unavailable">Nie można teraz użyć aparatu.</string>
+    <string name="scan_again">Zeskanuj ponownie</string>
+    <string name="scan_next">Zeskanuj następny kod</string>
+    <string name="done">Gotowe</string>
+    <string name="hotp_unsupported">Kody oparte na liczniku (HOTP) nie są obsługiwane. KeltKey dodaje tylko kody oparte na czasie (TOTP).</string>
+    <string name="qr_not_totp">Ten kod QR nie zawiera kodu TOTP.</string>
+    <string name="qr_invalid_code">Ten kod QR zawiera kod TOTP, którego KeltKey nie może użyć.</string>
+    <plurals name="import_done">
+        <item quantity="one">Zaimportowano %d kod.</item>
+        <item quantity="few">Zaimportowano %d kody.</item>
+        <item quantity="many">Zaimportowano %d kodów.</item>
+        <item quantity="other">Zaimportowano %d kodu.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">Pominięto %d kod oparty na liczniku (HOTP): nieobsługiwany.</item>
+        <item quantity="few">Pominięto %d kody oparte na liczniku (HOTP): nieobsługiwane.</item>
+        <item quantity="many">Pominięto %d kodów opartych na liczniku (HOTP): nieobsługiwane.</item>
+        <item quantity="other">Pominięto %d kodu opartego na liczniku (HOTP): nieobsługiwane.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">Pominięto %d kod: KeltKey nie może go użyć.</item>
+        <item quantity="few">Pominięto %d kody: KeltKey nie może ich użyć.</item>
+        <item quantity="many">Pominięto %d kodów: KeltKey nie może ich użyć.</item>
+        <item quantity="other">Pominięto %d kodu: KeltKey nie może ich użyć.</item>
+    </plurals>
+    <string name="import_batch_progress">Zeskanowano kod QR %1$d z %2$d. Zeskanuj następny kod QR eksportu.</string>
+    <string name="import_batch_duplicate">Ten kod QR został już zeskanowany.</string>
 </resources>

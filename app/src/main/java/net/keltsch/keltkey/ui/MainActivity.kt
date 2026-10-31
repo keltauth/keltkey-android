@@ -1,8 +1,10 @@
 package net.keltsch.keltkey.ui
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.credentials.CredentialManager
 import android.os.Bundle
 import android.provider.Settings
@@ -58,10 +60,12 @@ import net.keltsch.keltkey.provider.ProviderErrors
 import net.keltsch.keltkey.totp.PendingEntry
 import net.keltsch.keltkey.totp.TotpKeyException
 import net.keltsch.keltkey.ui.codes.AddCodeViewModel
+import net.keltsch.keltkey.ui.codes.CameraPermission
 import net.keltsch.keltkey.ui.codes.CodeItem
 import net.keltsch.keltkey.ui.codes.CodesRoute
 import net.keltsch.keltkey.ui.codes.CodesViewModel
 import net.keltsch.keltkey.ui.codes.TapResult
+import net.keltsch.keltkey.ui.codes.cameraPermission
 import net.keltsch.keltkey.ui.codes.pendingName
 import net.keltsch.keltkey.ui.credentials.CredentialItem
 import net.keltsch.keltkey.ui.credentials.CredentialListViewModel
@@ -100,6 +104,13 @@ class MainActivity : FragmentActivity() {
      * only then (totp-codes T17, §9). Set in [onWindowFocusChanged] before it calls `tryClear`.
      */
     private var windowFocused by mutableStateOf(false)
+
+    /**
+     * The camera permission as the camera screen sees it (totp-codes T21): computed at each "+" and
+     * *Use camera instead*, in [onResume] (a return from the settings) and when a request's result
+     * arrives, so the camera screen never waits for an `onResume` after the dialog.
+     */
+    private var camera by mutableStateOf(CameraPermission.NOT_GRANTED)
 
     /** Activity-scoped (totp-codes §11.1), so prompts and lifecycle callbacks reach the instance the composition reads. */
     private val codesVm: CodesViewModel by viewModels {
@@ -239,6 +250,11 @@ class MainActivity : FragmentActivity() {
                             addVm = addVm,
                             onCheckPrompt = ::promptCheck,
                             onCopyCheck = { container.codeClipboard.copy(it.code, it.expiresAt, (it.periodMillis / 1000).toInt()) },
+                            cameraPermission = camera,
+                            checkCamera = ::readCameraPermission,
+                            // Set just before each request, so a later "never asked" and "permanently denied" differ (T21).
+                            onCameraRequesting = { container.totpSettings.cameraAsked = true },
+                            onOpenCameraSettings = ::openCameraSettings,
                             navigationBar = navigationBar,
                         )
                     } else {
@@ -487,6 +503,27 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         acceptance = appContainer.settings.welcomeAcceptance
         providerState = readProviderState()             // never changes `requested` (M16)
+        readCameraPermission()                          // a return from the settings shows the preview
+    }
+
+    private fun readCameraPermission(): CameraPermission {
+        val state = cameraPermission(
+            granted = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED,
+            asked = appContainer.totpSettings.cameraAsked,
+            showRationale = shouldShowRequestPermissionRationale(Manifest.permission.CAMERA),
+        )
+        camera = state
+        return state
+    }
+
+    /** *Open camera settings* (M35): Android's App info screen for KeltKey, else the Settings app. */
+    private fun openCameraSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "MainActivity: no App info screen; opening Settings")
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
     }
 
     private fun readProviderState(): ProviderState {

@@ -262,4 +262,38 @@
     <string name="code_error_import">KeltKey nemohl uložit klíč do zabezpečeného hardwaru. Zkuste to prosím znovu.</string>
     <string name="code_error_save">KeltKey nemohl kód uložit. Zkuste to prosím znovu.</string>
     <string name="code_error_internal">V KeltKey se něco pokazilo. Zkuste to prosím znovu.</string>
+    <string name="camera_title">Naskenovat QR kód</string>
+    <string name="use_text_instead">Použít místo toho text</string>
+    <string name="use_camera_instead">Použít místo toho fotoaparát</string>
+    <string name="camera_permission_needed">KeltKey potřebuje fotoaparát k naskenování QR kódu.</string>
+    <string name="camera_allow">Povolit fotoaparát</string>
+    <string name="camera_permission_denied">Přístup k fotoaparátu je pro KeltKey vypnutý.</string>
+    <string name="open_camera_settings">Otevřít nastavení fotoaparátu</string>
+    <string name="camera_unavailable">Fotoaparát teď nelze použít.</string>
+    <string name="scan_again">Naskenovat znovu</string>
+    <string name="scan_next">Naskenovat další kód</string>
+    <string name="done">Hotovo</string>
+    <string name="hotp_unsupported">Kódy založené na počítadle (HOTP) nejsou podporovány. KeltKey přidává jen časově založené kódy (TOTP).</string>
+    <string name="qr_not_totp">Tento QR kód neobsahuje kód TOTP.</string>
+    <string name="qr_invalid_code">Tento QR kód obsahuje kód TOTP, který KeltKey nemůže použít.</string>
+    <plurals name="import_done">
+        <item quantity="one">Importován %d kód.</item>
+        <item quantity="few">Importovány %d kódy.</item>
+        <item quantity="many">Importováno %d kódu.</item>
+        <item quantity="other">Importováno %d kódů.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">Přeskočen %d kód založený na počítadle (HOTP): není podporován.</item>
+        <item quantity="few">Přeskočeny %d kódy založené na počítadle (HOTP): nejsou podporovány.</item>
+        <item quantity="many">Přeskočeno %d kódu založeného na počítadle (HOTP): nejsou podporovány.</item>
+        <item quantity="other">Přeskočeno %d kódů založených na počítadle (HOTP): nejsou podporovány.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">Přeskočen %d kód: KeltKey ho nemůže použít.</item>
+        <item quantity="few">Přeskočeny %d kódy: KeltKey je nemůže použít.</item>
+        <item quantity="many">Přeskočeno %d kódu: KeltKey je nemůže použít.</item>
+        <item quantity="other">Přeskočeno %d kódů: KeltKey je nemůže použít.</item>
+    </plurals>
+    <string name="import_batch_progress">Naskenován QR kód %1$d z %2$d. Naskenujte další QR kód exportu.</string>
+    <string name="import_batch_duplicate">Tento QR kód už byl naskenován.</string>
 </resources>

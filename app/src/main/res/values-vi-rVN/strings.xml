@@ -242,4 +242,29 @@
     <string name="code_error_import">KeltKey không thể lưu trữ khoá trong phần cứng bảo mật. Vui lòng thử lại.</string>
     <string name="code_error_save">KeltKey không thể lưu mã. Vui lòng thử lại.</string>
     <string name="code_error_internal">Đã xảy ra lỗi trong KeltKey. Vui lòng thử lại.</string>
+    <string name="camera_title">Quét mã QR</string>
+    <string name="use_text_instead">Dùng văn bản thay thế</string>
+    <string name="use_camera_instead">Dùng máy ảnh thay thế</string>
+    <string name="camera_permission_needed">KeltKey cần máy ảnh để quét mã QR.</string>
+    <string name="camera_allow">Cho phép dùng máy ảnh</string>
+    <string name="camera_permission_denied">Quyền truy cập máy ảnh đã bị tắt cho KeltKey.</string>
+    <string name="open_camera_settings">Mở cài đặt máy ảnh</string>
+    <string name="camera_unavailable">Hiện không thể dùng máy ảnh.</string>
+    <string name="scan_again">Quét lại</string>
+    <string name="scan_next">Quét mã tiếp theo</string>
+    <string name="done">Xong</string>
+    <string name="hotp_unsupported">Không hỗ trợ mã dựa trên bộ đếm (HOTP). KeltKey chỉ thêm mã dựa trên thời gian (TOTP).</string>
+    <string name="qr_not_totp">Mã QR này không chứa mã TOTP.</string>
+    <string name="qr_invalid_code">Mã QR này chứa mã TOTP mà KeltKey không thể dùng.</string>
+    <plurals name="import_done">
+        <item quantity="other">Đã nhập %d mã.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="other">Đã bỏ qua %d mã dựa trên bộ đếm (HOTP): không được hỗ trợ.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="other">Đã bỏ qua %d mã: KeltKey không thể dùng.</item>
+    </plurals>
+    <string name="import_batch_progress">Đã quét mã QR %1$d/%2$d. Hãy quét mã QR tiếp theo của bản xuất.</string>
+    <string name="import_batch_duplicate">Mã QR này đã được quét.</string>
 </resources>

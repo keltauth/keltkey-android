@@ -247,4 +247,32 @@
     <string name="code_error_import">KeltKey kunne ikke gemme nøglen i sikker hardware. Prøv igen.</string>
     <string name="code_error_save">KeltKey kunne ikke gemme koden. Prøv igen.</string>
     <string name="code_error_internal">Der opstod en fejl i KeltKey. Prøv igen.</string>
+    <string name="camera_title">Scan QR-kode</string>
+    <string name="use_text_instead">Brug tekst i stedet</string>
+    <string name="use_camera_instead">Brug kamera i stedet</string>
+    <string name="camera_permission_needed">KeltKey skal bruge kameraet for at scanne QR-koden.</string>
+    <string name="camera_allow">Tillad kamera</string>
+    <string name="camera_permission_denied">Kameraadgang er slået fra for KeltKey.</string>
+    <string name="open_camera_settings">Åbn kameraindstillinger</string>
+    <string name="camera_unavailable">Kameraet kan ikke bruges lige nu.</string>
+    <string name="scan_again">Scan igen</string>
+    <string name="scan_next">Scan næste kode</string>
+    <string name="done">Udfør</string>
+    <string name="hotp_unsupported">Tællerbaserede koder (HOTP) understøttes ikke. KeltKey tilføjer kun tidsbaserede koder (TOTP).</string>
+    <string name="qr_not_totp">Denne QR-kode indeholder ingen TOTP-kode.</string>
+    <string name="qr_invalid_code">Denne QR-kode indeholder en TOTP-kode, som KeltKey ikke kan bruge.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d kode importeret.</item>
+        <item quantity="other">%d koder importeret.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d tællerbaseret kode (HOTP) sprunget over: understøttes ikke.</item>
+        <item quantity="other">%d tællerbaserede koder (HOTP) sprunget over: understøttes ikke.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d kode sprunget over: KeltKey kan ikke bruge den.</item>
+        <item quantity="other">%d koder sprunget over: KeltKey kan ikke bruge dem.</item>
+    </plurals>
+    <string name="import_batch_progress">QR-kode %1$d af %2$d er scannet. Scan den næste QR-kode i eksporten.</string>
+    <string name="import_batch_duplicate">Denne QR-kode er allerede scannet.</string>
 </resources>

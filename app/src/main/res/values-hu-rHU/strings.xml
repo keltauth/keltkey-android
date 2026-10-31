@@ -247,4 +247,32 @@
     <string name="code_error_import">A KeltKey nem tudta biztonságos hardverben tárolni a kulcsot. Próbálja újra.</string>
     <string name="code_error_save">A KeltKey nem tudta menteni a kódot. Próbálja újra.</string>
     <string name="code_error_internal">Hiba történt a KeltKey alkalmazásban. Próbálja újra.</string>
+    <string name="camera_title">QR-kód beolvasása</string>
+    <string name="use_text_instead">Szöveg használata helyette</string>
+    <string name="use_camera_instead">Kamera használata helyette</string>
+    <string name="camera_permission_needed">A KeltKey alkalmazásnak szüksége van a kamerára a QR-kód beolvasásához.</string>
+    <string name="camera_allow">Kamera engedélyezése</string>
+    <string name="camera_permission_denied">A kamerahozzáférés ki van kapcsolva a KeltKey számára.</string>
+    <string name="open_camera_settings">Kamerabeállítások megnyitása</string>
+    <string name="camera_unavailable">A kamera jelenleg nem használható.</string>
+    <string name="scan_again">Újbóli beolvasás</string>
+    <string name="scan_next">Következő kód beolvasása</string>
+    <string name="done">Kész</string>
+    <string name="hotp_unsupported">A számlálóalapú kódok (HOTP) nem támogatottak. A KeltKey csak időalapú kódokat (TOTP) ad hozzá.</string>
+    <string name="qr_not_totp">Ez a QR-kód nem tartalmaz TOTP-kódot.</string>
+    <string name="qr_invalid_code">Ez a QR-kód olyan TOTP-kódot tartalmaz, amelyet a KeltKey nem tud használni.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d kód importálva.</item>
+        <item quantity="other">%d kód importálva.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d számlálóalapú kód (HOTP) kihagyva: nem támogatott.</item>
+        <item quantity="other">%d számlálóalapú kód (HOTP) kihagyva: nem támogatott.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d kód kihagyva: a KeltKey nem tudja használni.</item>
+        <item quantity="other">%d kód kihagyva: a KeltKey nem tudja használni őket.</item>
+    </plurals>
+    <string name="import_batch_progress">%2$d QR-kódból %1$d beolvasva. Olvassa be az exportálás következő QR-kódját.</string>
+    <string name="import_batch_duplicate">Ezt a QR-kódot már beolvasta.</string>
 </resources>

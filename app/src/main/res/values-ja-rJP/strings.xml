@@ -241,4 +241,29 @@
     <string name="code_error_import">KeltKey は安全なハードウェアに鍵を保存できませんでした。もう一度お試しください。</string>
     <string name="code_error_save">KeltKey はコードを保存できませんでした。もう一度お試しください。</string>
     <string name="code_error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
+    <string name="camera_title">QR コードをスキャン</string>
+    <string name="use_text_instead">代わりにテキストを使用</string>
+    <string name="use_camera_instead">代わりにカメラを使用</string>
+    <string name="camera_permission_needed">QR コードをスキャンするには、KeltKey にカメラへのアクセスが必要です。</string>
+    <string name="camera_allow">カメラを許可</string>
+    <string name="camera_permission_denied">KeltKey のカメラへのアクセスはオフになっています。</string>
+    <string name="open_camera_settings">カメラの設定を開く</string>
+    <string name="camera_unavailable">現在カメラを使用できません。</string>
+    <string name="scan_again">再スキャン</string>
+    <string name="scan_next">次のコードをスキャン</string>
+    <string name="done">完了</string>
+    <string name="hotp_unsupported">カウンタベースのコード（HOTP）はサポートされていません。KeltKey が追加できるのは時間ベースのコード（TOTP）のみです。</string>
+    <string name="qr_not_totp">この QR コードには TOTP コードが含まれていません。</string>
+    <string name="qr_invalid_code">この QR コードには、KeltKey で使用できない TOTP コードが含まれています。</string>
+    <plurals name="import_done">
+        <item quantity="other">%d 個のコードをインポートしました。</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="other">カウンタベースのコード（HOTP）%d 個をスキップしました（サポートされていません）。</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="other">%d 個のコードをスキップしました（KeltKey で使用できません）。</item>
+    </plurals>
+    <string name="import_batch_progress">QR コード %1$d / %2$d をスキャンしました。エクスポートの次の QR コードをスキャンしてください。</string>
+    <string name="import_batch_duplicate">この QR コードはすでにスキャンされています。</string>
 </resources>

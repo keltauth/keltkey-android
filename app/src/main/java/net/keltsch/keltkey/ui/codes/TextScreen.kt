@@ -19,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -57,7 +58,8 @@ import net.keltsch.keltkey.totp.TotpSecret
 import net.keltsch.keltkey.totp.TotpSource
 
 /**
- * The text screen (totp-codes §7.4, M35, R2.4): the typing form with the M25 message above it. The
+ * The text screen (totp-codes §7.4, M35, R2.4): the typing form with the M25 message above it and
+ * *Use camera instead* below it. The
  * errors appear under their fields when *Continue* is tapped, and an edit clears its field's error.
  * *Continue* checks every other field first and decodes the secret last, only when they are all valid;
  * a decoded secret that does not reach [onContinue] is zeroed here. The secret field is masked by
@@ -74,6 +76,8 @@ fun TextScreen(
     onBack: () -> Unit,
     /** A valid entry: [TotpSource] owns its secret from here on; the domain is a checked host or null. */
     onContinue: (TotpSource, String?) -> Unit,
+    /** *Use camera instead*: always the camera screen (M35). */
+    onUseCamera: () -> Unit,
 ) {
     var issuer by rememberSaveable { mutableStateOf("") }
     var userName by rememberSaveable { mutableStateOf("") }
@@ -232,6 +236,9 @@ fun TextScreen(
                 } else {
                     Text(stringResource(R.string.continue_add))
                 }
+            }
+            OutlinedButton(onClick = onUseCamera, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.use_camera_instead))
             }
         }
     }

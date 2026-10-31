@@ -254,4 +254,35 @@
     <string name="code_error_import">KeltKey n’a pas pu stocker la clé dans le matériel sécurisé. Veuillez réessayer.</string>
     <string name="code_error_save">KeltKey n’a pas pu enregistrer le code. Veuillez réessayer.</string>
     <string name="code_error_internal">Un problème est survenu dans KeltKey. Veuillez réessayer.</string>
+    <string name="camera_title">Scanner le code QR</string>
+    <string name="use_text_instead">Utiliser du texte à la place</string>
+    <string name="use_camera_instead">Utiliser l’appareil photo à la place</string>
+    <string name="camera_permission_needed">KeltKey a besoin de l’appareil photo pour scanner le code QR.</string>
+    <string name="camera_allow">Autoriser l’appareil photo</string>
+    <string name="camera_permission_denied">L’accès à l’appareil photo est désactivé pour KeltKey.</string>
+    <string name="open_camera_settings">Ouvrir les paramètres de l’appareil photo</string>
+    <string name="camera_unavailable">L’appareil photo ne peut pas être utilisé pour le moment.</string>
+    <string name="scan_again">Scanner à nouveau</string>
+    <string name="scan_next">Scanner le code suivant</string>
+    <string name="done">Terminer</string>
+    <string name="hotp_unsupported">Les codes basés sur un compteur (HOTP) ne sont pas pris en charge. KeltKey n’ajoute que des codes basés sur le temps (TOTP).</string>
+    <string name="qr_not_totp">Ce code QR ne contient pas de code TOTP.</string>
+    <string name="qr_invalid_code">Ce code QR contient un code TOTP que KeltKey ne peut pas utiliser.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d code importé.</item>
+        <item quantity="many">%d de codes importés.</item>
+        <item quantity="other">%d codes importés.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d code basé sur un compteur (HOTP) ignoré : non pris en charge.</item>
+        <item quantity="many">%d de codes basés sur un compteur (HOTP) ignorés : non pris en charge.</item>
+        <item quantity="other">%d codes basés sur un compteur (HOTP) ignorés : non pris en charge.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d code ignoré : KeltKey ne peut pas l’utiliser.</item>
+        <item quantity="many">%d de codes ignorés : KeltKey ne peut pas les utiliser.</item>
+        <item quantity="other">%d codes ignorés : KeltKey ne peut pas les utiliser.</item>
+    </plurals>
+    <string name="import_batch_progress">Code QR %1$d sur %2$d scanné. Scannez le code QR suivant de l’exportation.</string>
+    <string name="import_batch_duplicate">Ce code QR a déjà été scanné.</string>
 </resources>

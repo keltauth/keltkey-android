@@ -21,7 +21,9 @@ import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.totp.EntryText
 import net.keltsch.keltkey.totp.KeptKey
+import net.keltsch.keltkey.totp.MigrationPart
 import net.keltsch.keltkey.totp.PendingEntry
+import net.keltsch.keltkey.totp.ScannedText
 import net.keltsch.keltkey.totp.TotpImporter
 import net.keltsch.keltkey.totp.TotpKeyException
 import net.keltsch.keltkey.totp.TotpSettings
@@ -81,6 +83,17 @@ class AddCodeViewModel(
     /** An import or a save is running: the progress indicator, and the buttons that would start another. */
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
+    private val _scan = MutableStateFlow<ScanState?>(null)
+
+    /** The camera screen's result (§7.3); null while it scans. Reset when the camera screen is left. */
+    val scan: StateFlow<ScanState?> = _scan.asStateFlow()
+
+    /**
+     * The export batch being collected (§7.3): a plain field, not saved state. Leaving the camera
+     * screen, the background and a stale result keep it; *Done* and a part of another batch end it.
+     */
+    private var batch: Batch? = null
+
     /** A *Code accepted* save is running; [leave] then leaves its aliases to it. Main thread. */
     private var saving = false
 
@@ -110,6 +123,15 @@ class AddCodeViewModel(
             source.secret.destroy()
             return
         }
+        importForCheck(source, domain) { _error.value = it }
+        secretText = ""
+    }
+
+    /**
+     * Imports a scanned or typed [source] for the check screen in a job of its own (§7.3); a result of
+     * an older [generation] is discarded. [onFailed] gets the message of a failure that still applies.
+     */
+    private fun importForCheck(source: TotpSource, domain: String?, onFailed: (AddError) -> Unit) {
         val started = generation
         _busy.value = true
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -119,7 +141,7 @@ class AddCodeViewModel(
                 // TotpKeyStore and TotpImporter logged the cause.
                 if (!CheckFlow.isStale(started, generation)) {
                     _busy.value = false
-                    _error.value = importError(e.reason)
+                    onFailed(importError(e.reason))
                 }
                 return@launch
             } catch (e: CancellationException) {
@@ -128,7 +150,7 @@ class AddCodeViewModel(
                 Log.e(TAG, "TOTP: import for the check screen failed (${e.javaClass.simpleName})")
                 if (!CheckFlow.isStale(started, generation)) {
                     _busy.value = false
-                    _error.value = AddError(R.string.code_error_import, toList = false)
+                    onFailed(AddError(R.string.code_error_import, toList = false))
                 }
                 return@launch
             }
@@ -138,10 +160,106 @@ class AddCodeViewModel(
                 return@launch
             }
             _busy.value = false
+            _scan.value = null
             _pending.value = result
             _check.value = CheckFlow.enter(result.strongBoxSucceeded)
         }
-        secretText = ""
+    }
+
+    /**
+     * A QR text from the camera screen (§7.3), dispatched by [ScannedText.classify]: a TOTP code goes
+     * to the check screen, an export part is imported at once (T9), anything else is a message with
+     * *Scan again*. The text is never logged or kept.
+     */
+    fun onScanned(text: String) {
+        if (_scan.value != null || _busy.value) return
+        val scanned = ScannedText.classify(text)
+        Log.i(TAG, "TOTP: scanned ${scanned.javaClass.simpleName}")
+        when (scanned) {
+            is ScannedText.Totp -> {
+                _scan.value = ScanState.Importing
+                importForCheck(scanned.source, domain = null) { e ->
+                    if (e.toList) {
+                        _scan.value = null
+                        _error.value = e
+                    } else {
+                        _scan.value = ScanState.Message(e.text)
+                    }
+                }
+            }
+            is ScannedText.Migration -> importPart(scanned.part)
+            ScannedText.Hotp -> _scan.value = ScanState.Message(R.string.hotp_unsupported)
+            ScannedText.InvalidTotp -> _scan.value = ScanState.Message(R.string.qr_invalid_code)
+            ScannedText.NotTotp -> _scan.value = ScanState.Message(R.string.qr_not_totp)
+        }
+    }
+
+    /**
+     * One QR code of an export (§7.3, T9): imported at once into the TEE and saved; a part of the
+     * tracked batch that is already done imports nothing; a part of another batch replaces the tracked
+     * one. A stale result keeps its saved entries and shows no report. The tracked batch lives until
+     * *Done*, another batch, or the end of the process.
+     */
+    private fun importPart(part: MigrationPart) {
+        val tracked = batch?.takeIf { it.id == part.batchId && it.size == part.batchSize }
+            ?: Batch(part.batchId, part.batchSize).also { batch = it }
+        if (part.batchIndex in tracked.done) {
+            part.entries.forEach { it.secret?.destroy() }
+            _scan.value = ScanState.Duplicate(tracked.done.size, tracked.size)
+            return
+        }
+        val started = generation
+        _busy.value = true
+        _scan.value = ScanState.Importing
+        // Marked at once, so a rescan of this part while it imports (after leaving and returning) is a
+        // duplicate; a failed import unmarks it.
+        tracked.done += part.batchIndex
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val report = try {
+                importer.importExported(part)
+            } catch (e: TotpKeyException) {
+                tracked.done -= part.batchIndex
+                if (!CheckFlow.isStale(started, generation)) {
+                    _busy.value = false
+                    if (e.reason == TotpKeyException.Reason.WELCOME_NOT_ACCEPTED) {
+                        _scan.value = null
+                        _error.value = importError(e.reason)
+                    } else {
+                        _scan.value = ScanState.Message(R.string.code_error_import)
+                    }
+                }
+                return@launch
+            } catch (e: CancellationException) {
+                tracked.done -= part.batchIndex
+                throw e
+            } catch (e: Exception) {
+                tracked.done -= part.batchIndex
+                Log.e(TAG, "TOTP: export import failed (${e.javaClass.simpleName})")
+                if (!CheckFlow.isStale(started, generation)) {
+                    _busy.value = false
+                    _scan.value = ScanState.Message(R.string.code_error_import)
+                }
+                return@launch
+            }
+            if (CheckFlow.isStale(started, generation)) {
+                Log.i(TAG, "TOTP: export part finished after the user left; no report")
+                return@launch
+            }
+            _busy.value = false
+            _scan.value = ScanState.Report(report.saved, report.hotp, report.invalid, tracked.done.size, tracked.size)
+        }
+    }
+
+    /** *Scan again* / *Scan next code*: the camera screen scans with a fresh analyzer. */
+    fun scanAgain() {
+        if (_scan.value is ScanState.Importing) return
+        _scan.value = null
+    }
+
+    /** *Done* after the last part of an export: the batch is complete and no longer tracked. */
+    fun batchDone() {
+        batch = null
+        leave()
     }
 
     private fun importError(reason: TotpKeyException.Reason) = when (reason) {
@@ -296,6 +414,7 @@ class AddCodeViewModel(
     fun leave() {
         generation++
         _busy.value = false
+        _scan.value = null
         secretText = ""
         val p = _pending.value
         _pending.value = null
@@ -331,6 +450,28 @@ class AddCodeViewModel(
     private companion object {
         const val TAG = "KeltKey"
     }
+}
+
+/** The camera screen's state after a scan (§7.3). */
+sealed interface ScanState {
+    /** An import runs: the progress indicator. */
+    data object Importing : ScanState
+
+    /** A message ([text]) with *Scan again*: HOTP, not a TOTP code, an unusable code, a failed import. */
+    class Message(@param:StringRes val text: Int) : ScanState
+
+    /** An export part was imported: the counts, and the batch's progress ([done] of [size] parts). */
+    class Report(val saved: Int, val hotp: Int, val invalid: Int, val done: Int, val size: Int) : ScanState {
+        val complete: Boolean get() = done >= size
+    }
+
+    /** A part of the tracked batch that was already imported: nothing is imported again. */
+    class Duplicate(val done: Int, val size: Int) : ScanState
+}
+
+/** The tracked export batch (§7.3): its id, its size and the indices already imported. */
+private class Batch(val id: Int, val size: Int) {
+    val done = HashSet<Int>()
 }
 
 /** The shown name of a pending entry: its default name (T25), or [unnamed]. */

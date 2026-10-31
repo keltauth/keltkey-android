@@ -260,4 +260,35 @@
     <string name="code_error_import">האפליקציה KeltKey לא הצליחה לשמור את המפתח בחומרה מאובטחת. צריך לנסות שוב.</string>
     <string name="code_error_save">האפליקציה KeltKey לא הצליחה לשמור את הקוד. צריך לנסות שוב.</string>
     <string name="code_error_internal">משהו השתבש ב-KeltKey. צריך לנסות שוב.</string>
+    <string name="camera_title">סריקת קוד QR</string>
+    <string name="use_text_instead">שימוש בטקסט במקום</string>
+    <string name="use_camera_instead">שימוש במצלמה במקום</string>
+    <string name="camera_permission_needed">האפליקציה KeltKey צריכה גישה למצלמה כדי לסרוק את קוד ה-QR.</string>
+    <string name="camera_allow">מתן הרשאה למצלמה</string>
+    <string name="camera_permission_denied">הגישה למצלמה מושבתת עבור KeltKey.</string>
+    <string name="open_camera_settings">פתיחת הגדרות המצלמה</string>
+    <string name="camera_unavailable">אי אפשר להשתמש במצלמה כרגע.</string>
+    <string name="scan_again">סריקה חוזרת</string>
+    <string name="scan_next">סריקת הקוד הבא</string>
+    <string name="done">סיום</string>
+    <string name="hotp_unsupported">אין תמיכה בקודים מבוססי מונה (HOTP). האפליקציה KeltKey מוסיפה רק קודים מבוססי זמן (TOTP).</string>
+    <string name="qr_not_totp">קוד ה-QR הזה לא מכיל קוד TOTP.</string>
+    <string name="qr_invalid_code">קוד ה-QR הזה מכיל קוד TOTP שהאפליקציה KeltKey לא יכולה להשתמש בו.</string>
+    <plurals name="import_done">
+        <item quantity="one">קודים שיובאו: %d.</item>
+        <item quantity="two">קודים שיובאו: %d.</item>
+        <item quantity="other">קודים שיובאו: %d.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">קודים מבוססי מונה (HOTP) שדולגו כי אין בהם תמיכה: %d.</item>
+        <item quantity="two">קודים מבוססי מונה (HOTP) שדולגו כי אין בהם תמיכה: %d.</item>
+        <item quantity="other">קודים מבוססי מונה (HOTP) שדולגו כי אין בהם תמיכה: %d.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">קודים שדולגו כי האפליקציה KeltKey לא יכולה להשתמש בהם: %d.</item>
+        <item quantity="two">קודים שדולגו כי האפליקציה KeltKey לא יכולה להשתמש בהם: %d.</item>
+        <item quantity="other">קודים שדולגו כי האפליקציה KeltKey לא יכולה להשתמש בהם: %d.</item>
+    </plurals>
+    <string name="import_batch_progress">נסרק קוד QR %1$d מתוך %2$d. עכשיו צריך לסרוק את קוד ה-QR הבא של הייצוא.</string>
+    <string name="import_batch_duplicate">קוד ה-QR הזה כבר נסרק.</string>
 </resources>

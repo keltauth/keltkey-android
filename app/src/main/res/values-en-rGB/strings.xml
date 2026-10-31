@@ -4,7 +4,7 @@
      British spelling, ‘…’ quotes (nested “…”), ’ apostrophes, spaced en dash, no serial comma.
      Context of every message: i18n/TRANSLATION_KEYS.md. How to translate and how to add, change or
      remove a string: .kiro/steering/keltkey-i18n.md. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="ok">OK</string>
     <string name="unnamed_account">Unnamed account</string>
 
@@ -248,4 +248,32 @@
     <string name="code_error_import">KeltKey could not store the key in secure hardware. Please try again.</string>
     <string name="code_error_save">KeltKey could not save the code. Please try again.</string>
     <string name="code_error_internal">Something went wrong in KeltKey. Please try again.</string>
+    <string name="camera_title">Scan QR code</string>
+    <string name="use_text_instead">Use text instead</string>
+    <string name="use_camera_instead">Use camera instead</string>
+    <string name="camera_permission_needed">KeltKey needs the camera to scan the QR code.</string>
+    <string name="camera_allow">Allow camera</string>
+    <string name="camera_permission_denied">Camera access is turned off for KeltKey.</string>
+    <string name="open_camera_settings">Open camera settings</string>
+    <string name="camera_unavailable">The camera cannot be used right now.</string>
+    <string name="scan_again">Scan again</string>
+    <string name="scan_next">Scan next code</string>
+    <string name="done">Done</string>
+    <string name="hotp_unsupported">Counter-based codes (HOTP) are not supported. KeltKey only adds time-based codes (TOTP).</string>
+    <string name="qr_not_totp">This QR code does not contain a TOTP code.</string>
+    <string name="qr_invalid_code">This QR code contains a TOTP code that KeltKey cannot use.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d code imported.</item>
+        <item quantity="other">%d codes imported.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d counter-based code (HOTP) skipped: not supported.</item>
+        <item quantity="other">%d counter-based codes (HOTP) skipped: not supported.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d code skipped: KeltKey cannot use it.</item>
+        <item quantity="other">%d codes skipped: KeltKey cannot use them.</item>
+    </plurals>
+    <string name="import_batch_progress" tools:ignore="PluralsCandidate">Code %1$d of %2$d scanned. Scan the next QR code of the export.</string>
+    <string name="import_batch_duplicate">This QR code was already scanned.</string>
 </resources>

@@ -32,7 +32,8 @@ import net.keltsch.keltkey.ui.credentials.trashSectionExpanded
  * search text and the trash expansion come from `MainActivity` (M13, T13), the open row from
  * `CodesViewModel` (§8.2), the pending entry and the check state from [addVm] (§7). [CodesScreen.CHECK]
  * shows only while [AddCodeViewModel.pending] is set, so after a save, a discard or a process restore it
- * falls back to the list. Until the camera screen exists, "+" opens the text screen (G4).
+ * falls back to the list. "+" goes by [plusTarget], *Use camera instead* by [useCameraTarget], with the
+ * camera permission state `MainActivity` computes at each tap ([checkCamera], M35, T21).
  */
 @Composable
 fun CodesRoute(
@@ -70,6 +71,13 @@ fun CodesRoute(
     onCheckPrompt: () -> Unit,
     /** The check screen's copy control (§9). */
     onCopyCheck: (ShownCode) -> Unit,
+    /** The camera permission state, as last computed by `MainActivity` (T21). */
+    cameraPermission: CameraPermission,
+    /** Computes the camera permission state now, and returns it (at each "+" and *Use camera instead*). */
+    checkCamera: () -> CameraPermission,
+    /** Just before each permission request (T21). */
+    onCameraRequesting: () -> Unit,
+    onOpenCameraSettings: () -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -98,26 +106,27 @@ fun CodesRoute(
 
     val pending by addVm.pending.collectAsStateWithLifecycle()
     val check by addVm.check.collectAsStateWithLifecycle()
+    val scan by addVm.scan.collectAsStateWithLifecycle()
     val addBusy by addVm.busy.collectAsStateWithLifecycle()
     val addError by addVm.error.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
     // A finished import opens the check screen; a saved, discarded or lost pending entry leaves it (§7.1).
     LaunchedEffect(screen, pending) {
-        if (pending != null && screen == CodesScreen.TEXT) screen = CodesScreen.CHECK
+        if (pending != null && (screen == CodesScreen.TEXT || screen == CodesScreen.CAMERA)) screen = CodesScreen.CHECK
         if (pending == null && screen == CodesScreen.CHECK) screen = CodesScreen.LIST
     }
     // Each message once, on the screen it belongs to, or on the list when it ends the adding (§13). The
     // snackbar runs in the route's scope, so clearing the message does not cancel it.
     LaunchedEffect(addError) {
         val e = addError ?: return@LaunchedEffect
-        if (e.toList && (screen == CodesScreen.TEXT || screen == CodesScreen.CHECK)) screen = CodesScreen.LIST
+        if (e.toList && screen in ADD_SCREENS) screen = CodesScreen.LIST
         val text = resources.getString(e.text)
         scope.launch { snackbarHostState.showSnackbar(text, duration = SnackbarDuration.Long) }
         addVm.errorShown()
     }
     val leaveAdd = { addVm.leave(); screen = CodesScreen.LIST }
-    BackHandler(enabled = screen == CodesScreen.TEXT || screen == CodesScreen.CHECK) { leaveAdd() }
+    BackHandler(enabled = screen in ADD_SCREENS) { leaveAdd() }
     val checkPending = pending?.takeIf { screen == CodesScreen.CHECK }
     val checkState = check
 
@@ -140,6 +149,21 @@ fun CodesRoute(
             snackbarHostState = snackbarHostState,
             onBack = leaveAdd,
             onContinue = addVm::startTyped,
+            onUseCamera = { addVm.leave(); screen = useCameraTarget(checkCamera()) },
+        )
+    } else if (screen == CodesScreen.CAMERA) {
+        CameraScreen(
+            cameraPermission,
+            scan,
+            snackbarHostState = snackbarHostState,
+            onBack = leaveAdd,
+            onRequesting = onCameraRequesting,
+            onPermissionResult = { checkCamera() },
+            onOpenSettings = onOpenCameraSettings,
+            onUseText = { addVm.leave(); screen = CodesScreen.TEXT },
+            onText = addVm::onScanned,
+            onScanAgain = addVm::scanAgain,
+            onDone = { addVm.batchDone(); screen = CodesScreen.LIST },
         )
     } else if (checkPending != null && checkState != null) {
         CheckScreen(
@@ -186,9 +210,11 @@ fun CodesRoute(
             onOpenInfo = onOpenInfo,
             stoppedAlgorithms = stoppedAlgorithms,
             onTryStrongBox = onTryStrongBox,
-            onAdd = { screen = CodesScreen.TEXT },
+            onAdd = { screen = plusTarget(checkCamera()) },
             snackbarHostState = snackbarHostState,
             navigationBar = navigationBar,
         )
     }
 }
+
+private val ADD_SCREENS = setOf(CodesScreen.TEXT, CodesScreen.CAMERA, CodesScreen.CHECK)

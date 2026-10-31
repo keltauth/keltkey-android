@@ -160,7 +160,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: add a code by typing, with a check screen before saving and the StrongBox stop offer`.
   - _Requirements: R2.1 (text screen), R2.2–R2.4, R2.6, R2.7, R3.2, R4.1–R4.7, R5.2, R5.3_
 
-- [ ] 14. **Camera screen, permission and scanning** (§6.5, §7.2, §7.3, T1, T2, T9, T21, T22, M32, M35, G4). Depends on task 13.
+- [x] 14. **Camera screen, permission and scanning** (§6.5, §7.2, §7.3, T1, T2, T9, T21, T22, M32, M35, G4). Depends on task 13.
   - `gradle/libs.versions.toml` (`camerax = "1.6.2"`, `zxing = "3.5.4"`, the five libraries) and `app/build.gradle.kts` (`implementation` of each). `AndroidManifest.xml`: `CAMERA` and `<uses-feature android:name="android.hardware.camera" android:required="false"/>`.
   - New `totp/QrAnalyzer.kt` (§6.5, T22) and `ui/codes/CameraScreen.kt` (§6.5, §7.2: the visit flag, automatic request, *Allow camera*, *Open camera settings* as a filled `Button` with the `Settings.ACTION_SETTINGS` fallback, *Use text instead*, `camera_unavailable`, the scan results and the export report of §7.3).
   - `AddCodeViewModel`: scan dispatch by `ScannedText.classify`, `importExported`, the batch state and its lifetime (§7.3). `MainActivity`: the camera state at each "+", in `onResume` and in the launcher result; `cameraAsked` set before each request. `CodesRoute`: `CAMERA`; "+" → `plusTarget`; *Use camera instead* on the text screen → `useCameraTarget`.

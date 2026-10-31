@@ -254,4 +254,35 @@
     <string name="code_error_import">KeltKey no ha pogut desar la clau en maquinari segur. Torna-ho a provar.</string>
     <string name="code_error_save">KeltKey no ha pogut desar el codi. Torna-ho a provar.</string>
     <string name="code_error_internal">S’ha produït un error a KeltKey. Torna-ho a provar.</string>
+    <string name="camera_title">Escaneja el codi QR</string>
+    <string name="use_text_instead">Utilitza text en lloc seu</string>
+    <string name="use_camera_instead">Utilitza la càmera en lloc seu</string>
+    <string name="camera_permission_needed">KeltKey necessita la càmera per escanejar el codi QR.</string>
+    <string name="camera_allow">Permet la càmera</string>
+    <string name="camera_permission_denied">L’accés a la càmera està desactivat per a KeltKey.</string>
+    <string name="open_camera_settings">Obre la configuració de la càmera</string>
+    <string name="camera_unavailable">Ara mateix no es pot fer servir la càmera.</string>
+    <string name="scan_again">Torna a escanejar</string>
+    <string name="scan_next">Escaneja el codi següent</string>
+    <string name="done">Fet</string>
+    <string name="hotp_unsupported">Els codis basats en un comptador (HOTP) no s’admeten. KeltKey només afegeix codis basats en el temps (TOTP).</string>
+    <string name="qr_not_totp">Aquest codi QR no conté cap codi TOTP.</string>
+    <string name="qr_invalid_code">Aquest codi QR conté un codi TOTP que KeltKey no pot fer servir.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d codi importat.</item>
+        <item quantity="many">%d de codis importats.</item>
+        <item quantity="other">%d codis importats.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d codi basat en un comptador (HOTP) omès: no s’admet.</item>
+        <item quantity="many">%d de codis basats en un comptador (HOTP) omesos: no s’admeten.</item>
+        <item quantity="other">%d codis basats en un comptador (HOTP) omesos: no s’admeten.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d codi omès: KeltKey no el pot fer servir.</item>
+        <item quantity="many">%d de codis omesos: KeltKey no els pot fer servir.</item>
+        <item quantity="other">%d codis omesos: KeltKey no els pot fer servir.</item>
+    </plurals>
+    <string name="import_batch_progress">Codi QR %1$d de %2$d escanejat. Escaneja el codi QR següent de l’exportació.</string>
+    <string name="import_batch_duplicate">Aquest codi QR ja s’ha escanejat.</string>
 </resources>

@@ -248,4 +248,32 @@
     <string name="code_error_import">KeltKey ei voinut tallentaa avainta suojattuun laitteistoon. Yritä uudelleen.</string>
     <string name="code_error_save">KeltKey ei voinut tallentaa koodia. Yritä uudelleen.</string>
     <string name="code_error_internal">KeltKey-sovelluksessa tapahtui virhe. Yritä uudelleen.</string>
+    <string name="camera_title">Skannaa QR-koodi</string>
+    <string name="use_text_instead">Käytä sen sijaan tekstiä</string>
+    <string name="use_camera_instead">Käytä sen sijaan kameraa</string>
+    <string name="camera_permission_needed">KeltKey tarvitsee kameran QR-koodin skannaamiseen.</string>
+    <string name="camera_allow">Salli kamera</string>
+    <string name="camera_permission_denied">KeltKeyn kameran käyttöoikeus on pois päältä.</string>
+    <string name="open_camera_settings">Avaa kameran asetukset</string>
+    <string name="camera_unavailable">Kameraa ei voi käyttää juuri nyt.</string>
+    <string name="scan_again">Skannaa uudelleen</string>
+    <string name="scan_next">Skannaa seuraava koodi</string>
+    <string name="done">Valmis</string>
+    <string name="hotp_unsupported">Laskuripohjaisia koodeja (HOTP) ei tueta. KeltKey lisää vain aikapohjaisia koodeja (TOTP).</string>
+    <string name="qr_not_totp">Tämä QR-koodi ei sisällä TOTP-koodia.</string>
+    <string name="qr_invalid_code">Tämä QR-koodi sisältää TOTP-koodin, jota KeltKey ei voi käyttää.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d koodi tuotu.</item>
+        <item quantity="other">%d koodia tuotu.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d laskuripohjainen koodi (HOTP) ohitettu: ei tuettu.</item>
+        <item quantity="other">%d laskuripohjaista koodia (HOTP) ohitettu: ei tuettu.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d koodi ohitettu: KeltKey ei voi käyttää sitä.</item>
+        <item quantity="other">%d koodia ohitettu: KeltKey ei voi käyttää niitä.</item>
+    </plurals>
+    <string name="import_batch_progress">QR-koodi %1$d/%2$d skannattu. Skannaa viennin seuraava QR-koodi.</string>
+    <string name="import_batch_duplicate">Tämä QR-koodi on jo skannattu.</string>
 </resources>

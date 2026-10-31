@@ -4,6 +4,14 @@
     <!-- Used for (1) the Digital Asset Links check of native-app callers and (2) one favicon fetch after each registration, and the favicon fetch for a TOTP code's domain after the domain is set or changed: the phone contacts the site over HTTPS (and any redirect or icon host it names), which reveals the phone's IP address and the time of the registration or domain change to those hosts. No third-party service. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Requested only by the camera screen for adding a TOTP code, never at start and never for passkeys (totp-codes M32, M35). Frames are decoded on the phone and never stored or sent. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Not required: phones without a camera install KeltKey and add codes on the text screen (totp-codes §7.2). -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
     <application
         android:name=".KeltKeyApplication"
         android:allowBackup="false"

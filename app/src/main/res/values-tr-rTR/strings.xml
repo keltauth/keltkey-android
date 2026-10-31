@@ -247,4 +247,32 @@
     <string name="code_error_import">KeltKey, anahtarı güvenli donanımda saklayamadı. Lütfen tekrar deneyin.</string>
     <string name="code_error_save">KeltKey, kodu kaydedemedi. Lütfen tekrar deneyin.</string>
     <string name="code_error_internal">KeltKey’de bir sorun oluştu. Lütfen tekrar deneyin.</string>
+    <string name="camera_title">QR kodunu tara</string>
+    <string name="use_text_instead">Bunun yerine metin kullan</string>
+    <string name="use_camera_instead">Bunun yerine kamera kullan</string>
+    <string name="camera_permission_needed">KeltKey’in QR kodunu tarayabilmesi için kamera gerekiyor.</string>
+    <string name="camera_allow">Kameraya izin ver</string>
+    <string name="camera_permission_denied">KeltKey için kamera erişimi kapalı.</string>
+    <string name="open_camera_settings">Kamera ayarlarını aç</string>
+    <string name="camera_unavailable">Kamera şu anda kullanılamıyor.</string>
+    <string name="scan_again">Tekrar tara</string>
+    <string name="scan_next">Sonraki kodu tara</string>
+    <string name="done">Bitti</string>
+    <string name="hotp_unsupported">Sayaç tabanlı kodlar (HOTP) desteklenmez. KeltKey yalnızca zaman tabanlı kodlar (TOTP) ekler.</string>
+    <string name="qr_not_totp">Bu QR kodu bir TOTP kodu içermiyor.</string>
+    <string name="qr_invalid_code">Bu QR kodu, KeltKey’in kullanamadığı bir TOTP kodu içeriyor.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d kod içe aktarıldı.</item>
+        <item quantity="other">%d kod içe aktarıldı.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d sayaç tabanlı kod (HOTP) atlandı: desteklenmiyor.</item>
+        <item quantity="other">%d sayaç tabanlı kod (HOTP) atlandı: desteklenmiyor.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d kod atlandı: KeltKey bunu kullanamıyor.</item>
+        <item quantity="other">%d kod atlandı: KeltKey bunları kullanamıyor.</item>
+    </plurals>
+    <string name="import_batch_progress">%2$d QR kodundan %1$d tanesi tarandı. Dışa aktarmanın sonraki QR kodunu tarayın.</string>
+    <string name="import_batch_duplicate">Bu QR kodu zaten tarandı.</string>
 </resources>
