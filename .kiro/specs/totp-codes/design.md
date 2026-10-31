@@ -1,0 +1,46 @@
+# KeltKey — Design: TOTP codes in secure hardware
+
+Related: [requirements](requirements.md) · [spec conventions](../../steering/keltkey-specs.md) · [passkey trash design](../passkey-trash/design.md) ("G1f-M*n*"/"G1f-T*n*") · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g-M*n*")
+
+**Citation style.** This spec's maintainer decisions are **M1–M25**. Decisions of earlier specs are always qualified (`G1f-M21`).
+
+## 0. Decision log (authority)
+
+### 0.1 Maintainer decisions (settled)
+
+| # | Decision | Overrules |
+|---|---|---|
+| M1 | **TOTP only** (RFC 6238), SHA-1, SHA-256 and SHA-512, digits and period from the source, RFC defaults otherwise. **No HOTP**: HOTP URIs and HOTP entries of an import are rejected with a message; the rest of an import still goes in. | — |
+| M2 | **Three ways to add:** scan an `otpauth://totp/…` QR code, type a Base32 secret (with issuer, account, algorithm, digits, period), import a Google Authenticator export (`otpauth-migration://`, including batches over several QR codes). | — |
+| M3 | **Origin is recorded and always tagged:** QR, typed or imported. | — |
+| M4 | **The secret lives only as bytes in memory** from decoding until the hardware import(s), then is zeroed. Never stored, logged or put on the clipboard. | — |
+| M5 | **Scanned or typed: import into StrongBox and the TEE at once**, under temporary aliases, then zero the secret before the check screen. StrongBox is tried for every algorithm unless stopped for it (M9). | — |
+| M6 | **Imported entries go straight into the TEE**, without a check screen. | — |
+| M7 | **Actual security level is checked and recorded** (`KeyInfo.securityLevel`); a key that landed in software is deleted and the entry refused. | — |
+| M8 | **Check screen before saving (scanned or typed only).** Nothing is saved before confirmation. StrongBox import failed → TEE code with **Code accepted** / **Code rejected, cancel**. StrongBox import succeeded → StrongBox code with **Code accepted** (delete the TEE alias, save, reset the counter) / **Code rejected, retry** (subtext "KeltKey will store the key differently"; delete the StrongBox alias, count up, show the TEE code after a new prompt). An expired code offers **Show new code**. Cancel, background or process death discards both aliases. | — |
+| M9 | **StrongBox failure counter per hash algorithm**, persisted: up on every *Code rejected, retry*, reset only by *Code accepted* on a StrongBox key of that algorithm. At three, offer **Stop using StrongBox for ‹algorithm›** / **Keep trying**. The stop is undone by a reset entry in the Info menu. | — |
+| M10 | **Key authentication identical to passkeys:** per use (timeout 0), `AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL`, `setInvalidatedByBiometricEnrollment(false)`. Neither passkeys nor TOTP keys may be invalidated by enrolling a biometric or changing the PIN, pattern or password. (Removing the screen lock entirely still deletes every key; Android does that.) | — |
+| M11 | **Startup cleanup:** temporary aliases without a database row are deleted at app start. | — |
+| M12 | **Bottom navigation bar** with **TOTP** and **Passkeys**; the app opens on TOTP; no swiping between views; (i) stays Info and holds the StrongBox reset. | — |
+| M13 | **One search field per view**, each with its own placeholder ("Search codes", "Search passkeys") and its own text, kept while the app runs (configuration changes and view switches included), empty after a fresh start. | — |
+| M14 | **Tap a row → biometric prompt → the row shows the code instead of the name.** At most one open row. Another row: closes the current, opens the other. The copy control: copies, row stays open. Anywhere else, the open row itself included: closes it. | — |
+| M15 | **An open row closes when its code expires**, and every open row closes when the app goes to the background. | — |
+| M16 | **Countdown:** a thin bar along the open row's bottom edge, shrinking from full to empty over the period, no numbers. | — |
+| M17 | **Copy:** the clip is marked sensitive (`EXTRA_IS_SENSITIVE`) and the clipboard is cleared when the code expires. | — |
+| M18 | **`FLAG_SECURE` only while a code is shown** (an open row or the check screen). | — |
+| M19 | **Management** by a long press or the "…" control at the row's end. | — |
+| M20 | **Swipe end-to-start moves an entry to the trash; swipe start-to-end restores a ghost.** The TOTP trash is the passkey trash's twin: same handling, same expandable *Recently deleted (N)* header, identical look and feel. | — |
+| M21 | **A trashed entry can still show its code** behind the same prompt. Closed ghost rows look exactly like passkey ghost rows; an open ghost row gets the red `errorContainer` background and the warning "Deleted. Turn off 2FA at ‹issuer› now, or you may lose access." above the code. No flashing. | — |
+| M22 | ***Delete now*** asks for the biometric prompt titled with the entry's name, with a warning to turn off 2FA at the site first. | — |
+| M23 | **No autofill.** Android allows a single autofill service, and Credential Manager has no OTP credential type; copying is the way to hand a code over. | — |
+| M24 | **The Info page's backup note** is adjusted to cover TOTP codes as well. | — |
+| M25 | **The add control shows a message**, in the role of the passkey sheet's `create_entry_description`: KeltKey cannot export the code; also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes. | — |
+
+### 0.2 Consequences recorded explicitly
+
+- **TOTP keys are not device-bound like passkeys.** The site keeps the secret; a typed or imported secret was known elsewhere before. The origin tag (M3) shows this.
+- **There is no backup or export.** A lost or reset phone loses every TOTP entry; the user depends on a second device (M25) or the site's recovery codes.
+- **Every code costs one biometric prompt**, on the check screen as in the list (M10).
+- **Most entries will live in the TEE.** StrongBox is only required to support HMAC-SHA256, and most sites use SHA-1; StrongBox support for SHA-1 and SHA-512 differs by device, which is why it is tried for every algorithm (M5) and why M9 exists.
+- **A rejected code is not always StrongBox's fault.** A typo at the site, a wrong account or a wrong device clock also produce "Code rejected"; resetting the counter only on a StrongBox success (M9) keeps such errors from piling up.
+- **Codes depend on the device clock.** A clock that is off by more than the site's tolerance produces rejected codes.
