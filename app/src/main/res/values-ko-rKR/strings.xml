@@ -37,11 +37,11 @@
     <string name="onboarding_what">KeltKey는 이 휴대전화를 보안 키로 만들어 줍니다. 모든 패스키는 휴대전화의 보안 하드웨어(StrongBox 또는 TEE) 안에서 생성되며 외부로 복사할 수 없습니다. KeltKey도 복사할 수 없습니다. 하드웨어 보안 키와 마찬가지로 동기화되거나 백업되지 않습니다.</string>
     <string name="info_title">정보</string>
     <string name="warning_heading">경고: 백업이 없습니다</string>
-    <string name="welcome_lose_access">%1$s의 작동 방식은 물리적 보안 키와 같습니다. 초기화되거나 휴대전화를 분실하면 저장된 모든 패스키에 액세스할 수 없게 됩니다.</string>
-    <string name="welcome_reset">하지만 %1$s의 경우 물리적 키보다 실수로 초기화되기 쉽습니다. %1$s 제거, ‘저장용량 비우기’, 휴대전화 초기화, 기기 관리자에 의한 재설정 또는 화면 잠금 삭제는 %1$s의 모든 패스키를 영구적으로 파기합니다.</string>
-    <string name="welcome_no_backup">백업이 없습니다. %1$s에서 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요. %1$s 덕분에 이 휴대전화에서 더 편리하게 로그인할 수 있지만, 이것이 유일한 로그인 방법이 되어서는 절대 안 됩니다.</string>
+    <string name="welcome_lose_access">%1$s의 작동 방식은 물리적 보안 키와 같습니다. 초기화되거나 휴대전화를 분실하면 저장된 모든 패스키와 TOTP 코드에 액세스할 수 없게 됩니다.</string>
+    <string name="welcome_reset">하지만 %1$s의 경우 물리적 키보다 실수로 초기화되기 쉽습니다. %1$s 제거, ‘저장용량 비우기’, 휴대전화 초기화, 기기 관리자에 의한 재설정 또는 화면 잠금 삭제는 %1$s의 모든 패스키와 TOTP 코드를 영구적으로 파기합니다.</string>
+    <string name="welcome_no_backup">백업이 없습니다. %1$s에서 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 TOTP 코드 또는 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요. %1$s 덕분에 이 휴대전화에서 더 편리하게 로그인할 수 있지만, 이것이 유일한 로그인 방법이 되어서는 절대 안 됩니다.</string>
     <string name="welcome_sync">패스키를 동기화하려면 대신 휴대전화의 비밀번호 관리자를 사용하세요. %1$s에서는 물리적 보안 키와 같은 수준의 보안을 목표로 하므로 의도적으로 키를 공유하지 않습니다.</string>
-    <string name="welcome_confirm">%1$s에만 의존하지 않습니다: %1$s에서 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 합니다.</string>
+    <string name="welcome_confirm">%1$s에만 의존하지 않습니다: %1$s 패스키나 TOTP 코드를 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 TOTP 코드 또는 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 합니다.</string>
     <string name="welcome_confirmed_on">%1$s에 확인함:</string>
     <string name="continue_button">계속</string>
     <string name="warning_accepted">동의함</string>

@@ -37,11 +37,11 @@
     <string name="onboarding_what">KeltKey 能將這支手機變成安全金鑰。每個密碼金鑰都是在手機的安全硬體 (StrongBox 或 TEE) 中建立，而且永遠無法複製出來，連 KeltKey 也不例外。就像硬體安全金鑰一樣，密碼金鑰不會同步處理，也不會備份。</string>
     <string name="info_title">資訊</string>
     <string name="warning_heading">警告：沒有備份</string>
-    <string name="welcome_lose_access">%1$s 的運作方式就像實體安全金鑰：一旦應用程式遭到重設或手機遺失，你就無法再存取其中的任何密碼金鑰。</string>
-    <string name="welcome_reset">不過，%1$s 比實體金鑰更容易意外遭到重設。解除安裝 %1$s、「清除儲存空間」、恢復原廠設定、由裝置管理員執行的重設，或是移除螢幕鎖定，都會永久銷毀所有 %1$s 密碼金鑰。</string>
-    <string name="welcome_no_backup">沒有任何備份。請確保即使沒有這支手機也能登入你透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密碼金鑰，或存放在安全地方的復原碼。%1$s 讓你在這支手機上使用更方便，但絕不能是你唯一的登入方式。</string>
+    <string name="welcome_lose_access">%1$s 的運作方式就像實體安全金鑰：一旦應用程式遭到重設或手機遺失，你就無法再存取其中的任何密碼金鑰和 TOTP 驗證碼。</string>
+    <string name="welcome_reset">不過，%1$s 比實體金鑰更容易意外遭到重設。解除安裝 %1$s、「清除儲存空間」、恢復原廠設定、由裝置管理員執行的重設，或是移除螢幕鎖定，都會永久銷毀所有 %1$s 密碼金鑰和 TOTP 驗證碼。</string>
+    <string name="welcome_no_backup">沒有任何備份。請確保即使沒有這支手機也能登入你透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密碼金鑰或 TOTP 驗證碼，或存放在安全地方的復原碼。%1$s 讓你在這支手機上使用更方便，但絕不能是你唯一的登入方式。</string>
     <string name="welcome_sync">如果你想同步處理密碼金鑰，請改用手機的密碼管理工具。%1$s 刻意不分享任何金鑰，目標是達到與實體安全金鑰相同的安全等級。</string>
-    <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有這支手機也能登入我透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密碼金鑰，或存放在安全地方的復原碼。</string>
+    <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有這支手機也能登入我使用 %1$s 密碼金鑰或 TOTP 驗證碼的每個帳戶，例如使用其他裝置上的密碼金鑰或 TOTP 驗證碼，或存放在安全地方的復原碼。</string>
     <string name="welcome_confirmed_on">已於 %1$s 確認：</string>
     <string name="continue_button">繼續</string>
     <string name="warning_accepted">已接受</string>

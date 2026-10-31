@@ -171,7 +171,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
 
 ### Texts, documentation and hand-over
 
-- [ ] 15. **Welcome statement and backup note** (§11.4, §12 *Changed*, M24, M26). Independent of tasks 2–14; run after task 14.
+- [x] 15. **Welcome statement and backup note** (§11.4, §12 *Changed*, M24, M26). Independent of tasks 2–14; run after task 14.
   - Strings: `welcome_lose_access`, `welcome_reset`, `welcome_no_backup`, `welcome_confirm` get §12's English texts; re-translate each in every folder; update their catalog rows and contexts.
   - `ConditionReferenceHashPinTest`: set both constants to the values its failure message prints.
   - Verify: the gate passes; `ConditionReferenceHashPinTest` and `WelcomeAcceptanceTest` pass. `git diff` of `data/WelcomeAcceptance.kt` and `data/AppSettings.kt` is empty.

@@ -37,11 +37,11 @@
     <string name="onboarding_what">KeltKey 可将这部手机变成安全密钥。每个通行密钥都在手机的安全硬件（StrongBox 或 TEE）中创建，永远无法被复制出来，即使 KeltKey 也不能。与硬件安全密钥一样，通行密钥不会同步，也不会备份。</string>
     <string name="info_title">信息</string>
     <string name="warning_heading">警告：没有备份</string>
-    <string name="welcome_lose_access">%1$s 的工作方式与实体安全密钥相同：如果应用被重置或手机丢失，您将无法再访问其中的任何通行密钥。</string>
-    <string name="welcome_reset">不过，与实体密钥相比，%1$s 更容易被意外重置。卸载 %1$s、“清空存储空间”、恢复出厂设置、由设备管理员执行的重置，或者移除屏幕锁定，都会永久销毁所有 %1$s 通行密钥。</string>
-    <string name="welcome_no_backup">没有任何备份。请确保即使没有这部手机也能登录您通过 %1$s 使用的每个账号，例如使用其他设备上的通行密钥，或妥善存放在安全位置的恢复代码。%1$s 让您在这部手机上使用更方便，但绝不能成为您唯一的登录方式。</string>
+    <string name="welcome_lose_access">%1$s 的工作方式与实体安全密钥相同：如果应用被重置或手机丢失，您将无法再访问其中的任何通行密钥和 TOTP 验证码。</string>
+    <string name="welcome_reset">不过，与实体密钥相比，%1$s 更容易被意外重置。卸载 %1$s、“清空存储空间”、恢复出厂设置、由设备管理员执行的重置，或者移除屏幕锁定，都会永久销毁所有 %1$s 通行密钥和 TOTP 验证码。</string>
+    <string name="welcome_no_backup">没有任何备份。请确保即使没有这部手机也能登录您通过 %1$s 使用的每个账号，例如使用其他设备上的通行密钥或 TOTP 验证码，或妥善存放在安全位置的恢复代码。%1$s 让您在这部手机上使用更方便，但绝不能成为您唯一的登录方式。</string>
     <string name="welcome_sync">如果您希望同步通行密钥，请改用手机的密码管理工具。%1$s 有意从不共享任何密钥，目标是达到与实体安全密钥相同的安全级别。</string>
-    <string name="welcome_confirm">我不会只依赖 %1$s：我会确保即使没有这部手机也能登录我通过 %1$s 使用的每个账号，例如使用其他设备上的通行密钥，或妥善存放在安全位置的恢复代码。</string>
+    <string name="welcome_confirm">我不会只依赖 %1$s：我会确保即使没有这部手机也能登录我使用 %1$s 通行密钥或 TOTP 验证码的每个账号，例如使用其他设备上的通行密钥或 TOTP 验证码，或妥善存放在安全位置的恢复代码。</string>
     <string name="welcome_confirmed_on">已于 %1$s 确认：</string>
     <string name="continue_button">继续</string>
     <string name="warning_accepted">已接受</string>

@@ -37,11 +37,11 @@
     <string name="onboarding_what">KeltKey turns this phone into a security key. Every passkey is created inside the phone’s secure hardware (StrongBox or TEE) and can never be copied out — not even by KeltKey. Like a hardware security key, it is not synced and not backed up.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Warning: there is no backup</string>
-    <string name="welcome_lose_access">%1$s behaves like a physical security key: if it is reset or the phone is lost, you lose access to every passkey in it.</string>
-    <string name="welcome_reset">However, %1$s is easier to reset by accident than a physical key. Uninstalling %1$s, “Clear storage”, a factory reset, a reset by your device administrator, or removing the screen lock permanently destroys all %1$s passkeys.</string>
-    <string name="welcome_no_backup">There is no backup. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a passkey on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
+    <string name="welcome_lose_access">%1$s behaves like a physical security key: if it is reset or the phone is lost, you lose access to every passkey and TOTP code in it.</string>
+    <string name="welcome_reset">However, %1$s is easier to reset by accident than a physical key. Uninstalling %1$s, “Clear storage”, a factory reset, a reset by your device administrator, or removing the screen lock permanently destroys all %1$s passkeys and TOTP codes.</string>
+    <string name="welcome_no_backup">There is no backup. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a passkey or TOTP code on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
     <string name="welcome_sync">If you want your passkeys synced, use your phone’s password manager instead. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key.</string>
-    <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s even without this phone, for example with a passkey on another device or with recovery codes kept in a safe place.</string>
+    <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s passkeys or TOTP codes even without this phone, for example with a passkey or TOTP code on another device or with recovery codes kept in a safe place.</string>
     <string name="welcome_confirmed_on">Confirmed on %1$s:</string>
     <string name="continue_button">Continue</string>
     <string name="warning_accepted">Accepted</string>
