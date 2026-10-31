@@ -64,7 +64,7 @@ The maintainer's decisions **M1–M37** are recorded in the [design's decision l
 6. EVERY TOTP key SHALL require user authentication for every single use (timeout 0) with `AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL`, and SHALL be created with `setInvalidatedByBiometricEnrollment(false)`, identical to passkeys (M10).
 7. AT app start, THE app SHALL delete every temporary alias that has no database row.
 8. THE app SHALL NOT offer any control that deletes several keys at once, neither TOTP keys nor passkeys, nor any control that resets or clears StrongBox or the TEE. Keys are deleted one entry at a time, through the trash (R10).
-9. THE QR scanner SHALL decode on the device only, SHALL copy each camera frame into a buffer owned by the app and zero it after each decode attempt, and SHALL stop the camera and zero the decoder's raw result right after the first successful decode (T1).
+9. THE QR scanner SHALL decode on the device only, SHALL copy each camera frame into a buffer owned by the app and zero it after each decode attempt, and SHALL stop the camera and zero the decoder's raw result right after the first successful decode (T1). The decoder's internal copies are left to garbage collection.
 
 ### Requirement 4: The check screen (M8)
 
