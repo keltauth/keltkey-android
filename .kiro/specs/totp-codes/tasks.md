@@ -78,7 +78,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: TOTP importer, startup cleanup, StrongBox settings, code clipboard; favicon writes and Mac prompts for codes`.
   - _Requirements: R3.1–R3.7, R5.1–R5.4, R9.1–R9.4, R11.1, R13.3 (gate)_
 
-- [ ] 6. **Pure list rules for codes and their tests** (§8.1, §8.2, T15, T26, M33). Depends on task 4.
+- [x] 6. **Pure list rules for codes and their tests** (§8.1, §8.2, T15, T26, M33). Depends on task 4.
   - New `ui/codes/CodeItem.kt` (`class CodeItem(entity: TotpEntity, hasKey: Boolean, icon: ImageBitmap?)` with `state = PasskeyState.of(hasKey, entity.deletedAt)`, a plain class like `CredentialItem`), `ui/codes/CodeListOrder.kt` (`sortCodes`, `sameNameDates`, `filterCodes`, reusing `listCollator` and `searchKey`), `ui/codes/CodeListSections.kt` (`CodeSections`, `codeSections`, `codeRowKey` with `§deleted/<id>` for ghosts and the `§empty` / `§recently-deleted` keys), `ui/codes/OpenRowRules.kt` (`OpenRow`, `TapResult`, `onRowTap` as §8.2 prints them, and `closesOnChange(open, items)` for "the open entry changing its state or vanishing").
   - Tests: `ui/codes/CodeListOrderTest`, `ui/codes/CodeListSectionsTest`, `ui/codes/OpenRowRulesTest`, exactly §15's cases.
   - Verify: the three test classes pass; the gate passes.
