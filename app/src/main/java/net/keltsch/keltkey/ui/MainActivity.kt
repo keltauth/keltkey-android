@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.credentials.CredentialManager
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
@@ -52,6 +53,7 @@ import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
 import net.keltsch.keltkey.data.Acceptance
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.FOREGROUND_TICK_MILLIS
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.TotpEntity
 import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.provider.BiometricAuth
@@ -141,6 +143,9 @@ class MainActivity : FragmentActivity() {
         sendAttestation = container.settings.sendAttestation
         providerState = readProviderState()
         container.totpKeyCleanup.start()                // once per process (totp-codes T10)
+        // After acceptance and providerState are read, so a share on a fresh start is not dropped as "Welcome
+        // not accepted"; never after a rotation or a process restore, which would read the intent again (§7.7).
+        if (savedInstanceState == null) handleIncoming(intent)
         setContent {
             KeltKeyTheme {
                 val current = acceptance
@@ -155,6 +160,16 @@ class MainActivity : FragmentActivity() {
                 var passkeysQuery by rememberSaveable { mutableStateOf("") }
                 var codesTrashExpanded by rememberSaveable { mutableStateOf(false) }
                 var passkeysTrashExpanded by rememberSaveable { mutableStateOf(false) }
+                // Received pictures or links show the Codes view's result or check screen (§7.7). Keyed on
+                // pending as well, for a single code whose import ends before CodesRoute is first composed.
+                val received by addVm.received.collectAsStateWithLifecycle()
+                val pending by addVm.pending.collectAsStateWithLifecycle()
+                LaunchedEffect(received != null || pending != null) {
+                    if (received != null || pending != null) {
+                        requested = AppScreen.MAIN
+                        view = MainView.CODES
+                    }
+                }
                 val stopped by container.totpSettings.stopped.collectAsStateWithLifecycle()
                 val screen = shownScreen(requested, current != null, providerState)
                 val back = backTarget(screen)
@@ -488,6 +503,50 @@ class MainActivity : FragmentActivity() {
             }
             // A new code is shown: an earlier copied code is cleared now (M17, R9.3), once focus is back.
             if (addVm.codeShown(alias, started, authorized)) appContainer.codeClipboard.clearSoon()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIncoming(intent)
+    }
+
+    /**
+     * A share of pictures (§7.7, T32): read only when the main screen may show, i.e. the Welcome is
+     * accepted and the phone has a Credential Manager (M26); otherwise it is dropped and nothing is read.
+     * A relaunch from the recents screen repeats an old base intent and is ignored. The URIs are never logged.
+     */
+    private fun handleIncoming(intent: Intent) {
+        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+        when (intent.action) {
+            Intent.ACTION_SEND -> {
+                val uris = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let { listOf(it) }
+                    ?: clipUris(intent)
+                if (mayReceive()) addVm.receivePictures(uris, TotpChannel.SHARED_IMAGE)
+            }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                val uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) ?: clipUris(intent)
+                if (mayReceive()) addVm.receivePictures(uris, TotpChannel.SHARED_IMAGE)
+            }
+        }
+    }
+
+    /** The URIs of [intent]'s clip data, for a share without [Intent.EXTRA_STREAM]. */
+    private fun clipUris(intent: Intent): List<Uri> {
+        val clip = intent.clipData ?: return emptyList()
+        return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+    }
+
+    /** Whether received input may be read (M26): only when [shownScreen] would show the main screen. */
+    private fun mayReceive(): Boolean = when (shownScreen(AppScreen.MAIN, acceptance != null, providerState)) {
+        AppScreen.MAIN -> true
+        AppScreen.NO_CREDENTIAL_MANAGER -> {
+            Log.i(TAG, "Receive: dropped (no Credential Manager)")
+            false
+        }
+        else -> {
+            Log.i(TAG, "Receive: dropped (Welcome not accepted)")
+            false
         }
     }
 

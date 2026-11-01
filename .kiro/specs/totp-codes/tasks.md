@@ -243,7 +243,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: add TOTP codes and exports from gallery pictures, with a reminder to delete the picture`.
   - _Requirements: R2.1, R2.2, R2.5, R15.1, R15.3, R15.4, R15.8, R15.9_
 
-- [ ] 24. **Shared images** (§7.7, §11.1, T32, M40, M26). Depends on task 23.
+- [x] 24. **Shared images** (§7.7, §11.1, T32, M40, M26). Depends on task 23.
   - `AndroidManifest.xml`: `MainActivity` gets `android:launchMode="singleTask"` and the `SEND` and `SEND_MULTIPLE` filters for `image/*`, with their comment (§7.7).
   - `MainActivity`: `handleIncoming(intent)` for `SEND` and `SEND_MULTIPLE` (from `onCreate` without saved state, after `acceptance` and `providerState` are read, and from `onNewIntent`; `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY` ignored; the Welcome and Credential Manager drop), `addVm.receivePictures(uris, SHARED_IMAGE)`; the composition's `LaunchedEffect(received != null || pending != null)` that sets `requested = MAIN` and `view = CODES`.
   - Verify: the gate passes, ≤ 20 lint warnings, no Kotlin warning. `aapt2 dump xmltree` (or the merged manifest in `app/build/intermediates/merged_manifests/debug/`) shows the two filters and `singleTask`. Read `handleIncoming`: nothing reaches `addVm` before the acceptance check; in `onCreate` it runs after `acceptance` and `providerState` are set; no URI is logged.
