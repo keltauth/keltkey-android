@@ -8,24 +8,30 @@ KeltKey keeps passkeys in the phone's secure hardware, where they can never be c
 
 The TOTP secret is known to the app only for the moment between scanning the QR code (or typing or importing the secret) and importing it into secure hardware as a non-extractable HMAC key. From then on each code is computed inside the hardware, after a biometric or screen-lock confirmation for every single code. StrongBox is tried for every hash algorithm; when it fails or the user reports that its code was rejected, the key lives in the TEE.
 
-A site also keeps the secret, and a secret that was typed or imported has been somewhere else before. TOTP codes are therefore not device-bound the way a passkey is. Every entry is tagged with how it was added, so the user can see which ones were also known elsewhere.
+A code can be added with the camera, by typing, from a picture in the gallery, from an image another app shares, or from an `otpauth://` link. A site also keeps the secret, and a secret that was typed, imported or read from a picture has been somewhere else before. TOTP codes are therefore not device-bound the way a passkey is. Every entry records how it was added and whether it was imported, and shows it with an icon, so the user can see which ones were also known elsewhere. The same kind of icon, `verified`, replaces the `🪪` emoji of attested passkeys.
 
 The app gains a bottom navigation bar with **Codes** and **Passkeys** views and opens on Codes, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M38** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+The maintainer's decisions **M1–M44** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 
 - **TOTP entry:** one stored TOTP account: its metadata row and its hardware key.
-- **Secret:** the shared TOTP key from the `otpauth://` URI, the typed text or the import, as bytes.
+- **Secret:** the shared TOTP key from the `otpauth://` URI (scanned, read from a picture or opened as a link), the typed text or the import, as bytes.
 - **Code:** the current one-time password of an entry.
 - **Period:** the validity window of a code (from the source; default 30 s).
 - **Issuer, username:** the two parts of an `otpauth://` label (`Issuer:username`, the URI calls the second part *account*) or of an import entry; typed in by hand for a typed entry.
 - **Name:** the entry's editable display name.
 - **Domain:** an optional site domain of an entry, used only for its site icon.
-- **Origin:** how an entry was added: **QR** (scanned `otpauth://totp/…` QR code), **typed** (secret entered by hand) or **imported** (Google Authenticator export, `otpauth-migration://`).
+- **Channel:** how an entry reached KeltKey: **camera** (a QR code scanned with the camera), **gallery** (a picture picked in the photo picker), **shared image** (a picture another app shared with KeltKey), **shared link** (an `otpauth://` or `otpauth-migration://` link KeltKey opened) or **typed** (secret entered by hand).
+- **Imported:** whether an entry came from a Google Authenticator export (`otpauth-migration://`), through any channel but typing.
+- **Origin (shown):** what the UI shows for an entry: **Imported** for every imported entry; otherwise its channel, with shared image and shared link both shown as **Shared**. So there are five shown origins: Camera, Gallery, Shared, Typed, Imported.
+- **Photo picker:** Android's system picture picker (`MediaStore.ACTION_PICK_IMAGES`), which needs no permission.
+- **Result screen:** the screen that shows the outcome of reading pictures or a link.
+- **Delete reminder:** the note asking the user to delete a picture KeltKey read a code or an export from.
+- **Verified icon:** the Material Symbols `verified` icon shown after an attested passkey's name.
 - **Temporary alias:** a Keystore alias created during the check screen, not yet backed by a database row.
-- **Check screen:** the screen after scanning or typing that shows a code for the user to verify at the site before the entry is saved.
+- **Check screen:** the screen after a single code was scanned, typed, or read from a picture or a link, that shows a code for the user to verify at the site before the entry is saved.
 - **StrongBox failure counter:** a per-hash-algorithm count of "Code rejected, retry" choices.
 - **Stopped algorithm:** a hash algorithm for which the user chose not to try StrongBox any more (R5.3).
 - **Broken entry:** a TOTP entry whose Keystore key is gone, the same meaning as a broken passkey (G1b glossary).
@@ -39,21 +45,23 @@ The maintainer's decisions **M1–M38** are recorded in the [design's decision l
 ### Requirement 1: Scope (M1, M23)
 
 1. THE app SHALL support TOTP per RFC 6238 with the hash algorithms SHA-1, SHA-256 and SHA-512, the digits (6, 7 or 8, as RFC 4226 §5.3 allows) and the period given by the source, and the RFC defaults (SHA-1, 6 digits, 30 s) where the source gives none.
-2. THE app SHALL NOT support HOTP (RFC 4226). WHEN an `otpauth://hotp/…` URI is scanned, or an import contains an HOTP entry, THE app SHALL reject that entry with a message saying that counter-based codes are not supported. Other entries of the same import SHALL still be imported.
+2. THE app SHALL NOT support HOTP (RFC 4226). WHEN an `otpauth://hotp/…` URI is scanned, read from a picture or opened as a link, or an import contains an HOTP entry, THE app SHALL reject that entry with a message saying that counter-based codes are not supported. Other entries of the same import SHALL still be imported.
 3. THE app SHALL NOT offer TOTP codes through autofill. Copying (R9) is the only way to hand a code to another app.
 
 ### Requirement 2: Adding an entry (M2, M3, M25, M26, M30, M31, M32, M35)
 
-1. THE Codes view, and only the Codes view, SHALL offer a floating "+" button at the bottom end, above the navigation bar. Adding SHALL have two screens:
+1. THE Codes view, and only the Codes view, SHALL offer a floating "+" button at the bottom end, above the navigation bar. Adding by camera or by typing SHALL have two screens:
    1. the **camera screen**: the camera preview, which scans both an `otpauth://totp/…` code and a Google Authenticator export, recognising which one it is, and a **Use text instead** button that opens the text screen. There SHALL be no separate import button;
    2. the **text screen**: the typing form of R2.4 and a **Use camera instead** button that opens the camera screen.
-2. BOTH screens SHALL show a message, in the same role as the passkey sheet's description (`create_entry_description`), saying that KeltKey cannot export the code and that the user should also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes.
+
+   *[design]* Both screens also have a **Use a picture instead** button that opens the photo picker (R15).
+2. THE camera screen, the text screen and the result screen SHALL show a message, in the same role as the passkey sheet's description (`create_entry_description`), saying that KeltKey cannot export the code and that the user should also scan the QR code with another device running KeltKey, or make sure the site provides recovery codes.
 3. WHILE the Welcome page has not been accepted (G1g), THE app SHALL NOT add a TOTP entry, as it refuses to create a passkey.
 4. Typing SHALL accept the Base32 secret, the issuer, the username and an optional domain, and SHALL let the user choose algorithm, digits and period, preset to the RFC defaults.
-5. Importing SHALL accept `otpauth-migration://` QR codes from the same scanner, including exports split over several QR codes (batches), SHALL collect every QR code of a batch, and SHALL import every account of the export. The user deletes unwanted entries afterwards.
-6. EVERY entry SHALL store its origin (QR, typed, imported) and SHALL show it as a tag, for all three origins.
+5. Importing SHALL accept `otpauth-migration://` QR codes from the camera, from pictures (R15) and as links (R16), including exports split over several QR codes (batches), SHALL collect every QR code of a batch, also across several pictures and across camera and pictures, and SHALL import every account of the export. The user deletes unwanted entries afterwards.
+6. EVERY entry SHALL store two separate fields: its **channel** (camera, gallery, shared image, shared link, typed) and whether it was **imported**. THE app SHALL show every entry's origin (R17): **Imported** for every imported entry whatever its channel, otherwise the channel, with shared image and shared link both shown as **Shared**.
 7. WHEN an entry with the same issuer and username already exists, THE app SHALL add the new entry anyway (R12.4).
-8. THE app SHALL request the `CAMERA` permission only on the camera screen, never at start and never for passkeys. The screens SHALL depend on the permission state as follows, where *not granted* means it can still be requested and *permanently denied* means Android no longer shows the request:
+8. THE app SHALL request the `CAMERA` permission only on the camera screen, never at start, never for passkeys, and never for pictures or links, which need no permission. The screens SHALL depend on the permission state as follows, where *not granted* means it can still be requested and *permanently denied* means Android no longer shows the request:
 
    | Permission | "+" opens | *Use camera instead* opens | The camera screen |
    |---|---|---|---|
@@ -69,7 +77,7 @@ The maintainer's decisions **M1–M38** are recorded in the [design's decision l
 ### Requirement 3: Secret handling (M4, M5, M6, M7, M11, M27, T1)
 
 1. THE secret SHALL exist in app memory only as bytes, from the moment it is decoded until the hardware imports of R3.2 or R3.3 are done, and SHALL then be overwritten with zeros. It SHALL never be written to storage, logs or the clipboard. *[design]* Avoid holding it in a `String` wherever the decoding allows it.
-2. FOR a scanned or typed entry, THE app SHALL import the secret as an HMAC key into StrongBox **and** into the TEE at the same time, under two temporary aliases, and SHALL zero the secret right after both imports, before the check screen is shown.
+2. FOR a single code (scanned, typed, or read from a picture or a link), THE app SHALL import the secret as an HMAC key into StrongBox **and** into the TEE at the same time, under two temporary aliases, and SHALL zero the secret right after both imports, before the check screen is shown.
 3. FOR an imported entry, THE app SHALL import the key into the TEE only, with no check screen, and SHALL save the entry directly.
 4. THE StrongBox import SHALL be tried for every hash algorithm, unless that algorithm is stopped (R5.3).
 5. AFTER an import, THE app SHALL read the key's actual security level (`KeyInfo.securityLevel`). IF a key landed in software, THEN the app SHALL delete it and refuse the entry with a message. THE app SHALL record the actual security level of every saved entry.
@@ -77,10 +85,11 @@ The maintainer's decisions **M1–M38** are recorded in the [design's decision l
 7. AT app start, THE app SHALL delete every temporary alias that has no database row.
 8. THE app SHALL NOT offer any control that deletes several keys at once, neither TOTP keys nor passkeys, nor any control that resets or clears StrongBox or the TEE. Keys are deleted one entry at a time, through the trash (R10).
 9. THE QR scanner SHALL decode on the device only, SHALL copy each camera frame into a buffer owned by the app and zero it after each decode attempt, and SHALL stop the camera and zero the decoder's raw result right after the first successful decode (T1). The decoder's internal copies are left to garbage collection.
+10. A picture SHALL be decoded on the device only, with the same QR decoder (ZXing). THE app SHALL copy its pixels into buffers owned by the app, SHALL zero those buffers and the decoder's raw result after decoding, and SHALL erase the decoded bitmap. It SHALL NOT store, send or log a picture, its address or its text. *[design]* T30.
 
 ### Requirement 4: The check screen (M8)
 
-1. AFTER scanning or typing, THE app SHALL show the check screen with a code, the countdown bar (R8.3) and the hint "Enter this code at ‹issuer› to finish setup." Showing each code SHALL require the biometric prompt (R3.6).
+1. AFTER a single code was scanned, typed, or read from a picture or a link, THE app SHALL show the check screen with a code, the countdown bar (R8.3) and the hint "Enter this code at ‹issuer› to finish setup." Showing each code SHALL require the biometric prompt (R3.6).
 2. NOTHING SHALL be saved until the user confirms on the check screen.
 3. IF the StrongBox import failed, THEN the check screen SHALL show the TEE key's code with the buttons **Code accepted** and **Code rejected, cancel**.
 4. IF the StrongBox import succeeded, THEN the check screen SHALL show the StrongBox key's code with the buttons **Code accepted** and **Code rejected, retry**, the latter with the subtext "KeltKey will store the key differently".
@@ -121,7 +130,7 @@ The maintainer's decisions **M1–M38** are recorded in the [design's decision l
 
 ### Requirement 8: The TOTP list (M14, M16, M19, M20, M33, M34)
 
-1. A closed row SHALL have the passkey row format: the entry's icon (R11), its name on the first line with its origin tag (R2.6), and its username on the second line.
+1. A closed row SHALL have the passkey row format: the entry's icon (R11), its name on the first line followed by its origin icon (R17), and its username on the second line.
 2. An open row SHALL keep the icon, SHALL show the code in large type and the name in small type at the row's top-start edge, and SHALL show a copy control, the "…" control and the countdown bar.
 3. THE countdown bar SHALL be a thin bar along the row's bottom edge that shrinks from full to empty over the period, with no numbers.
 4. A long press on a row, or the "…" control at the row's end (right in a left-to-right layout), SHALL open the entry's management screen (R12).
@@ -152,7 +161,7 @@ The maintainer's decisions **M1–M38** are recorded in the [design's decision l
 
 ### Requirement 12: The management screen (M19, M29, M30)
 
-1. THE management screen SHALL show the entry's icon with the manual refresh (R11.1), the plain name with the same rename dialog and rules as passkeys (G1d), the username, the origin, the security level (StrongBox or TEE) as a pill, the algorithm (SHA-1, SHA-256 or SHA-512) both as a pill with a one-sentence explanation and as a table row, the digits and the period each as a table row of their own (for example "Digits: 6", "Period: 30 s"; no digits pill), the creation date, the last use (R7.6), the optional domain (editable) and the time to deletion (`Scheduled deletion:` as in G1f).
+1. THE management screen SHALL show the entry's icon with the manual refresh (R11.1), the plain name with the same rename dialog and rules as passkeys (G1d), the username, the origin as R17.2 places it, the security level (StrongBox or TEE) as a pill, the algorithm (SHA-1, SHA-256 or SHA-512) both as a pill with a one-sentence explanation and as a table row, the digits and the period each as a table row of their own (for example "Digits: 6", "Period: 30 s"; no digits pill), the creation date, the last use (R7.6), the optional domain (editable) and the time to deletion (`Scheduled deletion:` as in G1f).
 2. *[design]* The domain is checked with the same URL rules as the favicon fetch; an invalid domain is refused with a message.
 3. A ghost's management screen SHALL offer *Restore* and *Delete now*, and SHALL NOT allow renaming or changing the domain, as for passkeys (G1f).
 
@@ -170,3 +179,38 @@ The maintainer's decisions **M1–M38** are recorded in the [design's decision l
 3. A broken entry SHALL be deleted exactly like a broken passkey: a swipe end-to-start or *Delete* deletes it for good without a prompt; a broken ghost offers no restore, and its *Delete now* needs no prompt.
 4. A tap on a broken entry SHALL open its row without a biometric prompt. INSTEAD of a code, the open row SHALL show **Key destroyed**, with no copy control and no countdown bar, on the solid red `error` background with `onError` text, one level stronger than an open ghost row (R10.5). This SHALL apply to broken ghosts too.
 5. EVERYTHING else SHALL be as for any open row: the open and close rules of R7.2 and R7.4, the icon, the name in small type and the "…" control. Opening a broken row SHALL NOT change the last use, SHALL NOT set `FLAG_SECURE` and SHALL NOT clear the clipboard, because no code is shown.
+
+### Requirement 15: Pictures from the gallery and shared images (M2, M39, M40, M42, M26)
+
+1. THE camera screen and the text screen SHALL open Android's photo picker, which needs no permission, for pictures only. It opens on its Photos tab, newest first; THE app SHALL NOT ask for a storage or media permission. *[design]* The user can pick up to 20 pictures at once (T31). Android offers no way to open the Screenshots album directly.
+2. KeltKey SHALL be a share target for images, for one image and for several images in one share.
+3. EVERY picture SHALL be decoded with the same QR decoder as the camera (R3.10), and its text SHALL go through the same parsers and the same recognition as a camera scan (R1, R2.5): a single TOTP code goes to the check screen (R4); an export part is imported straight into the TEE (R3.3); HOTP is rejected (R1.2).
+4. WHEN several pictures arrive at once, THE app SHALL treat them as one export: it SHALL import the export part of each picture, one picture after the other, and SHALL report the pictures it skipped, those holding a single code and those without a new export QR code. *[design]* A single code is added from one picture at a time (T34).
+5. WHEN a share arrives, THE app SHALL show its outcome on the result screen of the Codes view, from any screen it was on.
+6. WHILE the Welcome page has not been accepted, or the phone has no Credential Manager, THE app SHALL NOT read a shared picture; it SHALL show the Welcome page or the blocking screen as usual (M26).
+7. A shared picture SHALL be read only from a `content://` address of another app. *[design]* More than 20 shared pictures are refused as a whole, with a message (T34).
+8. AFTER a single code was read from a picture, THE check screen SHALL remind the user to delete that picture. AFTER an export was read from pictures, THE result screen SHALL remind the user more emphatically to delete every picture of the export, because they hold every account. There SHALL be no reminder after the camera, typing or a link. KeltKey SHALL NOT delete a picture itself.
+9. THE entry's channel SHALL be *gallery* for a picture from the photo picker and *shared image* for a shared picture, imported or not (R2.6).
+
+### Requirement 16: Links (M2, M41, M26)
+
+1. KeltKey SHALL open `otpauth://` and `otpauth-migration://` links, for example a link on a web page.
+2. THE link's text SHALL go through the same parsers and the same recognition as a camera scan: a single TOTP code goes to the check screen, an export part is imported straight into the TEE, HOTP is rejected. The outcome SHALL show on the result screen of the Codes view.
+3. THE Welcome gate of R15.6 SHALL apply to links.
+4. THE app SHALL NOT put the link's text into any intent it creates, and SHALL NOT log it. *[design]* T33.
+5. THE entry's channel SHALL be *shared link*, imported or not (R2.6).
+
+### Requirement 17: Origin and attestation icons (M3, M43, M44)
+
+1. THE symbols for origin and attestation SHALL be Material Symbols Outlined icons copied into the app as vector drawables, never emoji and never the `material-icons-extended` library: *Camera* `photo_camera`, *Gallery* `photo_library`, *Shared* `share`, *Typed* `keyboard`, *Imported* `sync_alt`, attested passkey `verified`.
+2. FOR codes and passkeys alike: the list row SHALL show the icon after the name; the management screen SHALL show the icon after the name in its header, a tappable text pill whose tap shows a one-sentence explanation, and the property as plain text in the property table. Each of the five shown origins (Camera, Gallery, Shared, Typed, Imported) SHALL have its own explanation.
+3. AN attested passkey SHALL show the `verified` icon wherever it showed the `🪪` emoji: after its name in the list row and in the detail header. ITS *Attested* pill SHALL stay unchanged. THE *Attestation tag:* value SHALL be the plain display string, without an emoji prefix ("android-key", "android-key (handed to the browser)", "none").
+4. TalkBack: an icon SHALL be decorative where the spoken sentence of its row already says what it means, and SHALL have a spoken label otherwise. *[design]* The `verified` icon stays silent, because the passkey row already says "attested"; a code row's origin icon speaks its label ("Camera"); on the management screen the origin icon is silent, because its pill and its table row say it (§8.4).
+5. A broken entry SHALL keep its origin or `verified` icon; the icon SHALL NOT be struck through.
+
+## Out of scope
+
+- Sharing text (`text/plain`) to KeltKey; links are opened, not shared as text.
+- Deleting a picture from KeltKey (R15.8), and opening the photo picker on a particular album (M39).
+- Reading more than one QR code from one picture, and more than 20 pictures at once.
+- Telling *shared image* and *shared link* apart in the UI, or showing the channel of an imported entry; both are stored for later versions (M3).
