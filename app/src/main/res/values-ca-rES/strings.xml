@@ -206,6 +206,30 @@
     <string name="explain_origin_shared">Aquest codi es va afegir a partir d’una imatge o un enllaç que una altra aplicació ha compartit amb KeltKey.</string>
     <string name="explain_origin_typed">Aquest codi es va afegir escrivint la seva clau secreta, de manera que la clau també es va mostrar en un altre lloc.</string>
     <string name="explain_origin_imported">Aquest codi es va importar d’una exportació de Google Authenticator, de manera que una altra aplicació encara en conserva una còpia.</string>
+    <string name="use_picture_instead">Utilitza una imatge en lloc seu</string>
+    <string name="received_title">Afegeix un codi</string>
+    <string name="picture_no_qr">KeltKey no ha trobat cap codi QR en aquesta imatge.</string>
+    <string name="picture_unreadable">KeltKey no pot obrir aquesta imatge.</string>
+    <string name="link_invalid_code">Aquest enllaç no conté cap codi TOTP que KeltKey pugui fer servir.</string>
+    <string name="received_nothing">KeltKey no ha trobat cap imatge en el contingut compartit.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey llegeix com a màxim %d imatge alhora.</item>
+        <item quantity="many">KeltKey llegeix com a màxim %d d’imatges alhora.</item>
+        <item quantity="other">KeltKey llegeix com a màxim %d imatges alhora.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d imatge omesa: conté un sol codi. Afegeix-lo per separat.</item>
+        <item quantity="many">%d d’imatges omeses: cadascuna conté un sol codi. Afegeix-los un per un.</item>
+        <item quantity="other">%d imatges omeses: cadascuna conté un sol codi. Afegeix-los un per un.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d imatge omesa: no conté cap codi QR nou de l’exportació.</item>
+        <item quantity="many">%d d’imatges omeses: no contenen cap codi QR nou de l’exportació.</item>
+        <item quantity="other">%d imatges omeses: no contenen cap codi QR nou de l’exportació.</item>
+    </plurals>
+    <string name="received_batch_progress">Codis QR de l’exportació importats: %1$d de %2$d. Afegeix els que falten amb la càmera o des d’imatges.</string>
+    <string name="picture_delete_code">Suprimeix la imatge d’aquest codi QR quan el codi estigui configurat: conté la clau secreta.</string>
+    <string name="picture_delete_export">Ara suprimeix totes les imatges d’aquesta exportació: juntes contenen les claus secretes de tots els seus comptes, i qualsevol que les obtingui pot generar els mateixos codis.</string>
     <string name="code_manage">Gestiona el codi</string>
     <string name="try_strongbox_again">Torna a provar StrongBox per a %1$s</string>
     <string name="prompt_delete_code_title">Suprimeix definitivament el codi de %1$s</string>

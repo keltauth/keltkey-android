@@ -49,7 +49,8 @@ import net.keltsch.keltkey.totp.grouped
  * *Code accepted* and *Code rejected, retry* are enabled only once a code of the current key was shown;
  * *Code rejected, cancel* and back always are. The automatic prompt starts once per key, after the stop
  * dialog is answered; the stop dialog (M9) comes after the third *Code rejected, retry* of an algorithm.
- * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps.
+ * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps. A code read from
+ * a picture shows the `picture_delete_code` card above the hint for the whole check (M42).
  */
 @OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar
 @Composable
@@ -118,6 +119,8 @@ fun CheckScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // A code from a picture (GALLERY, SHARED_IMAGE): delete the picture once it is set up (M42).
+            PictureReminder(reminder(pending.channel, exportRead = false, codeRead = true))
             Text(
                 stringResource(R.string.check_hint, pending.issuer.ifBlank { name }),
                 style = MaterialTheme.typography.bodyLarge,

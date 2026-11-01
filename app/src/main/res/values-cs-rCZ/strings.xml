@@ -213,6 +213,33 @@
     <string name="explain_origin_shared">Tento kód byl přidán z obrázku nebo odkazu, který s KeltKey sdílela jiná aplikace.</string>
     <string name="explain_origin_typed">Tento kód byl přidán zadáním jeho tajného klíče, takže klíč byl zobrazen i jinde.</string>
     <string name="explain_origin_imported">Tento kód byl importován z exportu Google Authenticator, takže jeho kopii má stále jiná aplikace.</string>
+    <string name="use_picture_instead">Použít místo toho obrázek</string>
+    <string name="received_title">Přidat kód</string>
+    <string name="picture_no_qr">KeltKey na tomto obrázku nenašel žádný QR kód.</string>
+    <string name="picture_unreadable">KeltKey nemůže tento obrázek otevřít.</string>
+    <string name="link_invalid_code">Tento odkaz neobsahuje kód TOTP, který může KeltKey použít.</string>
+    <string name="received_nothing">KeltKey ve sdíleném obsahu nenašel žádný obrázek.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey načte najednou nejvýše %d obrázek.</item>
+        <item quantity="few">KeltKey načte najednou nejvýše %d obrázky.</item>
+        <item quantity="many">KeltKey načte najednou nejvýše %d obrázku.</item>
+        <item quantity="other">KeltKey načte najednou nejvýše %d obrázků.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">Přeskočen %d obrázek: obsahuje jeden samostatný kód. Přidejte ho zvlášť.</item>
+        <item quantity="few">Přeskočeny %d obrázky: každý obsahuje jeden samostatný kód. Přidejte každý zvlášť.</item>
+        <item quantity="many">Přeskočeno %d obrázku: každý obsahuje jeden samostatný kód. Přidejte každý zvlášť.</item>
+        <item quantity="other">Přeskočeno %d obrázků: každý obsahuje jeden samostatný kód. Přidejte každý zvlášť.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">Přeskočen %d obrázek: neobsahuje žádný nový QR kód exportu.</item>
+        <item quantity="few">Přeskočeny %d obrázky: neobsahují žádný nový QR kód exportu.</item>
+        <item quantity="many">Přeskočeno %d obrázku: neobsahují žádný nový QR kód exportu.</item>
+        <item quantity="other">Přeskočeno %d obrázků: neobsahují žádný nový QR kód exportu.</item>
+    </plurals>
+    <string name="received_batch_progress">Importované QR kódy exportu: %1$d z %2$d. Chybějící přidejte fotoaparátem nebo z obrázků.</string>
+    <string name="picture_delete_code">Jakmile bude kód nastaven, smažte obrázek tohoto QR kódu: obsahuje tajný klíč.</string>
+    <string name="picture_delete_export">Nyní smažte všechny obrázky tohoto exportu: dohromady obsahují tajné klíče všech jeho účtů a kdokoli je získá, může vytvářet stejné kódy.</string>
     <string name="code_manage">Spravovat kód</string>
     <string name="try_strongbox_again">Zkusit znovu StrongBox pro %1$s</string>
     <string name="prompt_delete_code_title">Trvale smazat kód pro %1$s</string>

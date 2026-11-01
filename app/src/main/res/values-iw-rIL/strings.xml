@@ -212,6 +212,30 @@
     <string name="explain_origin_shared">הקוד הזה נוסף מתמונה או מקישור שאפליקציה אחרת שיתפה עם KeltKey.</string>
     <string name="explain_origin_typed">הקוד הזה נוסף בהקלדת המפתח הסודי שלו, כך שהמפתח הוצג גם במקום אחר.</string>
     <string name="explain_origin_imported">הקוד הזה יובא מייצוא של Google Authenticator, כך שעדיין יש עותק שלו באפליקציה אחרת.</string>
+    <string name="use_picture_instead">שימוש בתמונה במקום</string>
+    <string name="received_title">הוספת קוד</string>
+    <string name="picture_no_qr">האפליקציה KeltKey לא מצאה קוד QR בתמונה הזו.</string>
+    <string name="picture_unreadable">האפליקציה KeltKey לא יכולה לפתוח את התמונה הזו.</string>
+    <string name="link_invalid_code">הקישור הזה לא מכיל קוד TOTP שהאפליקציה KeltKey יכולה להשתמש בו.</string>
+    <string name="received_nothing">האפליקציה KeltKey לא מצאה תמונה בתוכן ששותף.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">מספר התמונות המרבי שהאפליקציה KeltKey קוראת בבת אחת: %d.</item>
+        <item quantity="two">מספר התמונות המרבי שהאפליקציה KeltKey קוראת בבת אחת: %d.</item>
+        <item quantity="other">מספר התמונות המרבי שהאפליקציה KeltKey קוראת בבת אחת: %d.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">תמונות שדולגו כי כל אחת מהן מכילה קוד יחיד: %d. צריך להוסיף כל קוד בנפרד.</item>
+        <item quantity="two">תמונות שדולגו כי כל אחת מהן מכילה קוד יחיד: %d. צריך להוסיף כל קוד בנפרד.</item>
+        <item quantity="other">תמונות שדולגו כי כל אחת מהן מכילה קוד יחיד: %d. צריך להוסיף כל קוד בנפרד.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">תמונות שדולגו כי אין בהן קוד QR חדש של הייצוא: %d.</item>
+        <item quantity="two">תמונות שדולגו כי אין בהן קוד QR חדש של הייצוא: %d.</item>
+        <item quantity="other">תמונות שדולגו כי אין בהן קוד QR חדש של הייצוא: %d.</item>
+    </plurals>
+    <string name="received_batch_progress">יובאו %1$d מתוך %2$d קודי ה-QR של הייצוא. אפשר להוסיף את החסרים בעזרת המצלמה או מתמונות.</string>
+    <string name="picture_delete_code">אחרי שהקוד מוגדר, צריך למחוק את התמונה של קוד ה-QR הזה: היא מכילה את המפתח הסודי.</string>
+    <string name="picture_delete_export">עכשיו צריך למחוק כל תמונה של הייצוא הזה: יחד הן מכילות את המפתחות הסודיים של כל החשבונות שבו, וכל מי שמשיג אותן יכול ליצור את אותם קודים.</string>
     <string name="code_manage">ניהול הקוד</string>
     <string name="try_strongbox_again">ניסיון חוזר של StrongBox עבור %1$s</string>
     <string name="prompt_delete_code_title">מחיקה לצמיתות של הקוד עבור ⁨%1$s⁩</string>

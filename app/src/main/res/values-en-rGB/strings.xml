@@ -201,6 +201,27 @@
     <string name="explain_origin_shared">This code was added from a picture or a link that another app shared with KeltKey.</string>
     <string name="explain_origin_typed">This code was added by typing its secret key, so the key was also shown somewhere else.</string>
     <string name="explain_origin_imported">This code was imported from a Google Authenticator export, so another app still holds a copy of it.</string>
+    <string name="use_picture_instead">Use a picture instead</string>
+    <string name="received_title">Add code</string>
+    <string name="picture_no_qr">KeltKey found no QR code in this picture.</string>
+    <string name="picture_unreadable">KeltKey cannot open this picture.</string>
+    <string name="link_invalid_code">This link does not contain a TOTP code that KeltKey can use.</string>
+    <string name="received_nothing">KeltKey found no picture in what was shared.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey reads at most %d picture at once.</item>
+        <item quantity="other">KeltKey reads at most %d pictures at once.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d picture skipped: it holds a single code. Add it on its own.</item>
+        <item quantity="other">%d pictures skipped: each holds a single code. Add each on its own.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d picture skipped: no new export QR code in it.</item>
+        <item quantity="other">%d pictures skipped: no new export QR code in them.</item>
+    </plurals>
+    <string name="received_batch_progress" tools:ignore="PluralsCandidate">%1$d of %2$d QR codes of the export are imported. Add the missing ones with the camera or from pictures.</string>
+    <string name="picture_delete_code">Delete the picture of this QR code once the code is set up: it holds the secret key.</string>
+    <string name="picture_delete_export">Now delete every picture of this export: together they hold the secret keys of all its accounts, and anyone who gets them can create the same codes.</string>
     <string name="code_manage">Manage code</string>
     <string name="try_strongbox_again">Try StrongBox again for %1$s</string>
     <string name="prompt_delete_code_title">Delete code for %1$s for good</string>

@@ -197,6 +197,24 @@
     <string name="explain_origin_shared">此驗證碼是從其他應用程式分享給 KeltKey 的圖片或連結新增的。</string>
     <string name="explain_origin_typed">此驗證碼是透過輸入其秘密金鑰新增的，因此該金鑰亦曾在其他地方顯示過。</string>
     <string name="explain_origin_imported">此驗證碼是從 Google Authenticator 匯出內容匯入的，因此其他應用程式仍保留著它的副本。</string>
+    <string name="use_picture_instead">改用圖片</string>
+    <string name="received_title">新增驗證碼</string>
+    <string name="picture_no_qr">KeltKey 在此圖片中找不到 QR 碼。</string>
+    <string name="picture_unreadable">KeltKey 無法開啟此圖片。</string>
+    <string name="link_invalid_code">此連結不含 KeltKey 可以使用的 TOTP 驗證碼。</string>
+    <string name="received_nothing">KeltKey 在分享的內容中找不到圖片。</string>
+    <plurals name="received_too_many">
+        <item quantity="other">KeltKey 一次最多讀取 %d 張圖片。</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="other">已略過 %d 張圖片：每張都只含單一驗證碼。請逐一個別新增。</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="other">已略過 %d 張圖片：當中沒有匯出內容的新 QR 碼。</item>
+    </plurals>
+    <string name="received_batch_progress">已匯入匯出內容的 %1$d 個 QR 碼 (共 %2$d 個)。請使用相機或從圖片新增缺少的 QR 碼。</string>
+    <string name="picture_delete_code">驗證碼設定完成後，請刪除此 QR 碼的圖片：當中含有秘密金鑰。</string>
+    <string name="picture_delete_export">請立即刪除此匯出內容的所有圖片：這些圖片合起來含有當中所有帳戶的秘密金鑰，任何取得圖片的人都能產生相同的驗證碼。</string>
     <string name="code_manage">管理驗證碼</string>
     <string name="try_strongbox_again">為 %1$s 再次嘗試使用 StrongBox</string>
     <string name="prompt_delete_code_title">永久刪除 %1$s 的驗證碼</string>

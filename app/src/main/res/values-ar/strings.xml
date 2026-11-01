@@ -229,6 +229,39 @@
     <string name="explain_origin_shared">أُضيف هذا الرمز من صورة أو رابط شاركه تطبيق آخر مع KeltKey.</string>
     <string name="explain_origin_typed">أُضيف هذا الرمز بكتابة مفتاحه السري، لذا عُرض المفتاح أيضًا في مكان آخر.</string>
     <string name="explain_origin_imported">استُورد هذا الرمز من ملف مصدَّر من Google Authenticator، لذا لا يزال تطبيق آخر يحتفظ بنسخة منه.</string>
+    <string name="use_picture_instead">استخدام صورة بدلاً من ذلك</string>
+    <string name="received_title">إضافة رمز</string>
+    <string name="picture_no_qr">لم يعثر KeltKey على أي رمز QR في هذه الصورة.</string>
+    <string name="picture_unreadable">يتعذّر على KeltKey فتح هذه الصورة.</string>
+    <string name="link_invalid_code">لا يحتوي هذا الرابط على رمز TOTP يمكن لتطبيق KeltKey استخدامه.</string>
+    <string name="received_nothing">لم يعثر KeltKey على أي صورة في المحتوى الذي تمت مشاركته.</string>
+    <plurals name="received_too_many">
+        <item quantity="zero">الحد الأقصى لعدد الصور التي يقرأها KeltKey في المرة الواحدة: %d.</item>
+        <item quantity="one">الحد الأقصى لعدد الصور التي يقرأها KeltKey في المرة الواحدة: %d.</item>
+        <item quantity="two">الحد الأقصى لعدد الصور التي يقرأها KeltKey في المرة الواحدة: %d.</item>
+        <item quantity="few">الحد الأقصى لعدد الصور التي يقرأها KeltKey في المرة الواحدة: %d.</item>
+        <item quantity="many">الحد الأقصى لعدد الصور التي يقرأها KeltKey في المرة الواحدة: %d.</item>
+        <item quantity="other">الحد الأقصى لعدد الصور التي يقرأها KeltKey في المرة الواحدة: %d.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="zero">عدد الصور التي تم تخطّيها لأنّ كلاً منها يحتوي على رمز واحد فقط: %d. أضِف كل رمز على حدة.</item>
+        <item quantity="one">عدد الصور التي تم تخطّيها لأنّ كلاً منها يحتوي على رمز واحد فقط: %d. أضِف كل رمز على حدة.</item>
+        <item quantity="two">عدد الصور التي تم تخطّيها لأنّ كلاً منها يحتوي على رمز واحد فقط: %d. أضِف كل رمز على حدة.</item>
+        <item quantity="few">عدد الصور التي تم تخطّيها لأنّ كلاً منها يحتوي على رمز واحد فقط: %d. أضِف كل رمز على حدة.</item>
+        <item quantity="many">عدد الصور التي تم تخطّيها لأنّ كلاً منها يحتوي على رمز واحد فقط: %d. أضِف كل رمز على حدة.</item>
+        <item quantity="other">عدد الصور التي تم تخطّيها لأنّ كلاً منها يحتوي على رمز واحد فقط: %d. أضِف كل رمز على حدة.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="zero">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
+        <item quantity="one">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
+        <item quantity="two">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
+        <item quantity="few">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
+        <item quantity="many">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
+        <item quantity="other">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
+    </plurals>
+    <string name="received_batch_progress">تم استيراد %1$d من %2$d من رموز QR في الملف المصدَّر. أضِف الرموز الناقصة باستخدام الكاميرا أو من الصور.</string>
+    <string name="picture_delete_code">احذف صورة رمز QR هذا بعد إعداد الرمز، فهي تحتوي على المفتاح السري.</string>
+    <string name="picture_delete_export">احذف الآن كل صور هذا الملف المصدَّر، فهي معًا تحتوي على المفاتيح السرية لكل حساباته، ويمكن لأي شخص يحصل عليها إنشاء الرموز نفسها.</string>
     <string name="code_manage">إدارة الرمز</string>
     <string name="try_strongbox_again">إعادة تجربة StrongBox مع %1$s</string>
     <string name="prompt_delete_code_title">حذف رمز ⁨%1$s⁩ نهائيًا</string>

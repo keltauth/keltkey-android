@@ -200,6 +200,27 @@
     <string name="explain_origin_shared">Den här koden lades till från en bild eller länk som en annan app delade med KeltKey.</string>
     <string name="explain_origin_typed">Den här koden lades till genom att dess hemliga nyckel skrevs in, så nyckeln visades även någon annanstans.</string>
     <string name="explain_origin_imported">Den här koden importerades från en export från Google Authenticator, så en annan app har fortfarande en kopia av den.</string>
+    <string name="use_picture_instead">Använd en bild i stället</string>
+    <string name="received_title">Lägg till kod</string>
+    <string name="picture_no_qr">KeltKey hittade ingen QR-kod i den här bilden.</string>
+    <string name="picture_unreadable">KeltKey kan inte öppna den här bilden.</string>
+    <string name="link_invalid_code">Den här länken innehåller ingen TOTP-kod som KeltKey kan använda.</string>
+    <string name="received_nothing">KeltKey hittade ingen bild i det som delades.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey läser högst %d bild åt gången.</item>
+        <item quantity="other">KeltKey läser högst %d bilder åt gången.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d bild hoppades över: den innehåller en enda kod. Lägg till den separat.</item>
+        <item quantity="other">%d bilder hoppades över: var och en innehåller en enda kod. Lägg till var och en separat.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d bild hoppades över: den innehåller ingen ny QR-kod från exporten.</item>
+        <item quantity="other">%d bilder hoppades över: de innehåller ingen ny QR-kod från exporten.</item>
+    </plurals>
+    <string name="received_batch_progress">%1$d av %2$d QR-koder i exporten har importerats. Lägg till de som saknas med kameran eller från bilder.</string>
+    <string name="picture_delete_code">Ta bort bilden av den här QR-koden när koden har konfigurerats: den innehåller den hemliga nyckeln.</string>
+    <string name="picture_delete_export">Ta nu bort alla bilder av den här exporten: tillsammans innehåller bilderna de hemliga nycklarna för alla dess konton, och alla som får tag i dem kan skapa samma koder.</string>
     <string name="code_manage">Hantera kod</string>
     <string name="try_strongbox_again">Försök med StrongBox igen för %1$s</string>
     <string name="prompt_delete_code_title">Ta bort kod för %1$s permanent</string>

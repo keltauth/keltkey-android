@@ -1,5 +1,6 @@
 package net.keltsch.keltkey.ui.codes
 
+import android.net.Uri
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
@@ -21,9 +22,11 @@ import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.totp.EntryText
+import net.keltsch.keltkey.totp.ImportReport
 import net.keltsch.keltkey.totp.KeptKey
 import net.keltsch.keltkey.totp.MigrationPart
 import net.keltsch.keltkey.totp.PendingEntry
+import net.keltsch.keltkey.totp.PictureText
 import net.keltsch.keltkey.totp.ScannedText
 import net.keltsch.keltkey.totp.TotpImporter
 import net.keltsch.keltkey.totp.TotpKeyException
@@ -56,6 +59,10 @@ class AddError(@param:StringRes val text: Int, val toList: Boolean)
 class AddCodeViewModel(
     private val importer: TotpImporter,
     private val totpSettings: TotpSettings,
+    /** Reads one received picture (§6.6): `QrImageReader.read`. */
+    private val readPicture: suspend (Uri) -> PictureText,
+    /** KeltKey's package name: a picture URI of KeltKey's own authorities is never opened (§7.7). */
+    private val ownPackage: String,
     /** After *Code accepted* saved [PendingEntry]: `MainActivity` fetches a typed entry's site icon (§10.4). */
     private val onSaved: (PendingEntry) -> Unit,
     private val wallClock: () -> Long = System::currentTimeMillis,
@@ -88,6 +95,11 @@ class AddCodeViewModel(
 
     /** The camera screen's result (§7.3); null while it scans. Reset when the camera screen is left. */
     val scan: StateFlow<ScanState?> = _scan.asStateFlow()
+
+    private val _received = MutableStateFlow<Received?>(null)
+
+    /** The result screen's state after received pictures or a link (§7.7); the result screen shows only while it is set. */
+    val received: StateFlow<Received?> = _received.asStateFlow()
 
     /**
      * The export batch being collected (§7.3): a plain field, not saved state. Leaving the camera
@@ -162,47 +174,60 @@ class AddCodeViewModel(
             }
             _busy.value = false
             _scan.value = null
+            _received.value = null
             _pending.value = result
             _check.value = CheckFlow.enter(result.strongBoxSucceeded)
         }
     }
 
     /**
-     * A QR text from the camera screen (§7.3), dispatched by [ScannedText.classify]: a TOTP code goes
-     * to the check screen, an export part is imported at once (T9), anything else is a message with
-     * *Scan again*. The text is never logged or kept.
+     * A QR text from the camera screen (§7.3), through [dispatch] with the channel `CAMERA`. Ignored
+     * while a result shows or an import runs. The text is never logged or kept.
      */
     fun onScanned(text: String) {
         if (_scan.value != null || _busy.value) return
-        val scanned = ScannedText.classify(text, TotpChannel.CAMERA)
+        dispatch(text, TotpChannel.CAMERA) { _scan.value = it }
+    }
+
+    /**
+     * The one dispatcher for a camera scan, a decoded picture and a link (§7.3, §7.7), by
+     * [ScannedText.classify]: a TOTP code goes to the check screen, an export part is imported at once
+     * (T9), anything else is a message. [sink] is the screen state it writes: the camera's [scan], or
+     * [received] for pictures and links. The text is never logged or kept.
+     */
+    private fun dispatch(text: String, channel: TotpChannel, sink: (ScanState?) -> Unit) {
+        val scanned = ScannedText.classify(text, channel)
         Log.i(TAG, "TOTP: scanned ${scanned.javaClass.simpleName}")
+        val link = channel == TotpChannel.SHARED_LINK
         when (scanned) {
             is ScannedText.Totp -> {
-                _scan.value = ScanState.Importing
+                sink(ScanState.Importing)
                 importForCheck(scanned.source, domain = null) { e ->
                     if (e.toList) {
-                        _scan.value = null
+                        sink(null)
                         _error.value = e
                     } else {
-                        _scan.value = ScanState.Message(e.text)
+                        sink(ScanState.Message(e.text))
                     }
                 }
             }
-            is ScannedText.Migration -> importPart(scanned.part)
-            ScannedText.Hotp -> _scan.value = ScanState.Message(R.string.hotp_unsupported)
-            ScannedText.InvalidTotp -> _scan.value = ScanState.Message(R.string.qr_invalid_code)
-            ScannedText.NotTotp -> _scan.value = ScanState.Message(R.string.qr_not_totp)
+            is ScannedText.Migration ->
+                importPart(scanned.part, channel, sink, reminder(channel, exportRead = true, codeRead = false))
+            ScannedText.Hotp -> sink(ScanState.Message(R.string.hotp_unsupported))
+            ScannedText.InvalidTotp -> sink(ScanState.Message(if (link) R.string.link_invalid_code else R.string.qr_invalid_code))
+            ScannedText.NotTotp -> sink(ScanState.Message(if (link) R.string.link_invalid_code else R.string.qr_not_totp))
         }
     }
 
     /**
-     * One QR code of an export (§7.3, T9): imported at once into the TEE and saved; a part of the
-     * tracked batch that is already done imports nothing; a part of another batch replaces the tracked
-     * one. A stale result keeps its saved entries and shows no report. The tracked batch lives until
-     * *Done*, another batch, or the end of the process. A part that is not [MigrationPart.isTrackable]
-     * ends any tracked batch and is imported without being tracked.
+     * One QR code of an export (§7.3, T9), with the batch rules and without touching any screen state:
+     * imported at once into the TEE and saved; a part of the tracked batch that is already done
+     * destroys its secrets and imports nothing; a part of another batch replaces the tracked one. The
+     * tracked batch lives until *Done*, another batch, or the end of the process. A part that is not
+     * [MigrationPart.isTrackable] ends any tracked batch and is imported without being tracked. Never
+     * reads or writes [generation], [busy], [scan], [received] or [error].
      */
-    private fun importPart(part: MigrationPart) {
+    private suspend fun importPartAwait(part: MigrationPart, channel: TotpChannel): PartResult {
         val tracked = when {
             !part.isTrackable -> Batch(part.batchId, part.batchSize).also { batch = null }
             else -> batch?.takeIf { it.id == part.batchId && it.size == part.batchSize }
@@ -210,49 +235,172 @@ class AddCodeViewModel(
         }
         if (part.batchIndex in tracked.done) {
             part.entries.forEach { it.secret?.destroy() }
-            _scan.value = ScanState.Duplicate(tracked.done.size, tracked.size)
-            return
+            return PartResult.Duplicate(tracked.done.size, tracked.size)
         }
-        val started = generation
-        _busy.value = true
-        _scan.value = ScanState.Importing
         // Marked at once, so a rescan of this part while it imports (after leaving and returning) is a
         // duplicate; a failed import unmarks it.
         tracked.done += part.batchIndex
+        val report = try {
+            importer.importExported(part, channel)
+        } catch (e: TotpKeyException) {
+            tracked.done -= part.batchIndex
+            return PartResult.Failed(e.reason)                  // TotpKeyStore and TotpImporter logged the cause
+        } catch (e: CancellationException) {
+            tracked.done -= part.batchIndex
+            throw e
+        } catch (e: Exception) {
+            tracked.done -= part.batchIndex
+            Log.e(TAG, "TOTP: export import failed (${e.javaClass.simpleName})")
+            return PartResult.Failed(null)
+        }
+        return PartResult.Imported(report, tracked.done.size, tracked.size)
+    }
+
+    /**
+     * One export part with its screen state (§7.3, §7.7): the progress indicator in [sink], then in a
+     * job of its own the part's report, a duplicate or a message, each with [reminder]. A stale result
+     * keeps its saved entries and shows no report.
+     */
+    private fun importPart(part: MigrationPart, channel: TotpChannel, sink: (ScanState?) -> Unit, reminder: Reminder) {
+        val started = generation
+        _busy.value = true
+        sink(ScanState.Importing)
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val report = try {
-                importer.importExported(part, TotpChannel.CAMERA)
-            } catch (e: TotpKeyException) {
-                tracked.done -= part.batchIndex
-                if (!CheckFlow.isStale(started, generation)) {
-                    _busy.value = false
-                    if (e.reason == TotpKeyException.Reason.WELCOME_NOT_ACCEPTED) {
-                        _scan.value = null
-                        _error.value = importError(e.reason)
-                    } else {
-                        _scan.value = ScanState.Message(R.string.code_error_import)
-                    }
-                }
-                return@launch
-            } catch (e: CancellationException) {
-                tracked.done -= part.batchIndex
-                throw e
-            } catch (e: Exception) {
-                tracked.done -= part.batchIndex
-                Log.e(TAG, "TOTP: export import failed (${e.javaClass.simpleName})")
-                if (!CheckFlow.isStale(started, generation)) {
-                    _busy.value = false
-                    _scan.value = ScanState.Message(R.string.code_error_import)
-                }
-                return@launch
-            }
+            val result = importPartAwait(part, channel)
             if (CheckFlow.isStale(started, generation)) {
                 Log.i(TAG, "TOTP: export part finished after the user left; no report")
                 return@launch
             }
             _busy.value = false
-            _scan.value = ScanState.Report(report.saved, report.hotp, report.invalid, tracked.done.size, tracked.size)
+            when (result) {
+                is PartResult.Imported -> sink(
+                    ScanState.Report(result.report.saved, result.report.hotp, result.report.invalid, result.done, result.size, reminder),
+                )
+                is PartResult.Duplicate -> sink(ScanState.Duplicate(result.done, result.size, reminder))
+                is PartResult.Failed -> if (result.reason == TotpKeyException.Reason.WELCOME_NOT_ACCEPTED) {
+                    sink(null)
+                    _error.value = importError(result.reason)
+                } else {
+                    sink(ScanState.Message(R.string.code_error_import, reminder))
+                }
+            }
         }
+    }
+
+    /**
+     * Pictures from the photo picker (`GALLERY`) or a share (`SHARED_IMAGE`) (§7.7, T34): first [leave],
+     * then none, too many, one picture (handled as one camera scan) or several (taken as an export,
+     * strictly one picture at a time). A URI that fails [acceptsShareUri] is never opened. The URIs and
+     * the decoded texts are never logged.
+     */
+    fun receivePictures(uris: List<Uri>, channel: TotpChannel) {
+        leave()
+        Log.i(TAG, "Receive: ${uris.size} pictures (${channel.name})")
+        val sink: (ScanState?) -> Unit = { _received.value = it?.let { s -> Received(channel, s) } }
+        when (pictureCount(uris.size)) {
+            PictureCount.NONE -> sink(ScanState.Message(R.string.received_nothing))
+            PictureCount.TOO_MANY -> sink(ScanState.TooMany(MAX_PICTURES))
+            PictureCount.ONE -> receiveOne(uris[0], channel, sink)
+            PictureCount.SEVERAL -> receiveSeveral(uris, channel, sink)
+        }
+    }
+
+    /** One picture (§7.7): its text goes through [dispatch], as one camera scan. */
+    private fun receiveOne(uri: Uri, channel: TotpChannel, sink: (ScanState?) -> Unit) {
+        val started = generation
+        sink(ScanState.Importing)
+        viewModelScope.launch {
+            val picture = readAccepted(uri)
+            if (CheckFlow.isStale(started, generation)) {
+                Log.i(TAG, "Receive: left; the picture's result is not shown")
+                return@launch
+            }
+            when (picture) {
+                is PictureText.Text -> dispatch(picture.text, channel, sink)
+                PictureText.NoQr -> sink(ScanState.Message(R.string.picture_no_qr))
+                PictureText.Unreadable -> sink(ScanState.Message(R.string.picture_unreadable))
+            }
+        }
+    }
+
+    /**
+     * Several pictures (§7.7, T9, T34): one at a time, in the order received; each export part is
+     * imported and saved through [importPartAwait] before the next picture is read. A single code's
+     * secret is destroyed at once and the picture counted as skipped. Before each picture and before
+     * anything is shown, a stale generation stops the loop and shows nothing; entries already saved
+     * stay in every case.
+     */
+    private fun receiveSeveral(uris: List<Uri>, channel: TotpChannel, sink: (ScanState?) -> Unit) {
+        val started = generation
+        sink(ScanState.Importing)
+        viewModelScope.launch {
+            val reports = mutableListOf<ImportReport>()
+            val outcomes = mutableListOf<PictureOutcome>()
+            var exportRead = false
+            for ((i, uri) in uris.withIndex()) {
+                if (CheckFlow.isStale(started, generation)) {
+                    Log.i(TAG, "Receive: left; ${uris.size - i} pictures not read")
+                    return@launch
+                }
+                val picture = readAccepted(uri)
+                val outcome = if (picture !is PictureText.Text) {
+                    PictureOutcome.OTHER
+                } else {
+                    when (val scanned = ScannedText.classify(picture.text, channel)) {
+                        is ScannedText.Totp -> {
+                            scanned.source.secret.destroy()
+                            PictureOutcome.SINGLE_CODE
+                        }
+                        is ScannedText.Migration -> {
+                            exportRead = true
+                            when (val result = importPartAwait(scanned.part, channel)) {
+                                is PartResult.Imported -> {
+                                    reports += result.report
+                                    PictureOutcome.IMPORTED
+                                }
+                                is PartResult.Duplicate -> PictureOutcome.OTHER
+                                is PartResult.Failed -> {
+                                    if (CheckFlow.isStale(started, generation)) {
+                                        Log.i(TAG, "Receive: left; ${uris.size - i - 1} pictures not read")
+                                    } else if (result.reason == TotpKeyException.Reason.WELCOME_NOT_ACCEPTED) {
+                                        _received.value = null
+                                        _error.value = importError(result.reason)
+                                    } else {
+                                        sink(ScanState.Message(R.string.code_error_import, reminder(channel, exportRead = true, codeRead = false)))
+                                    }
+                                    return@launch
+                                }
+                            }
+                        }
+                        ScannedText.Hotp, ScannedText.InvalidTotp, ScannedText.NotTotp -> PictureOutcome.OTHER
+                    }
+                }
+                outcomes += outcome
+            }
+            if (CheckFlow.isStale(started, generation)) {
+                Log.i(TAG, "Receive: left; 0 pictures not read")
+                return@launch
+            }
+            val tracked = batch
+            sink(
+                severalReport(
+                    reports,
+                    outcomes,
+                    tracked?.done?.size ?: 0,
+                    tracked?.size ?: 0,
+                    reminder(channel, exportRead, codeRead = false),
+                ),
+            )
+        }
+    }
+
+    /** Reads [uri] with [readPicture], or gives `Unreadable` without opening it when it fails [acceptsShareUri]. */
+    private suspend fun readAccepted(uri: Uri): PictureText {
+        if (!acceptsShareUri(uri.scheme, uri.authority, ownPackage)) {
+            Log.i(TAG, "Receive: picture URI refused")
+            return PictureText.Unreadable
+        }
+        return readPicture(uri)
     }
 
     /** *Scan again* / *Scan next code*: the camera screen scans with a fresh analyzer. */
@@ -413,13 +561,15 @@ class AddCodeViewModel(
     }
 
     /**
-     * Back on an add or check screen (§7.1, §7.3): a running import becomes stale (it is not cancelled),
-     * a pending entry is discarded, and the secret field is cleared.
+     * Back on an add, check or result screen (§7.1, §7.3): a running import or picture loop becomes
+     * stale (it is not cancelled), a pending entry is discarded, the result is cleared, and the secret
+     * field is cleared.
      */
     fun leave() {
         generation++
         _busy.value = false
         _scan.value = null
+        _received.value = null
         secretText = ""
         val p = _pending.value
         _pending.value = null
@@ -491,6 +641,21 @@ sealed interface ScanState {
 
     /** More than [max] pictures were received: none is read. */
     class TooMany(val max: Int) : ScanState
+}
+
+/** What received pictures or a link gave (§7.7): their [channel] and the result screen's [state]. */
+class Received(val channel: TotpChannel, val state: ScanState)
+
+/** The outcome of one export part's import, without any screen state (§7.7). */
+private sealed interface PartResult {
+    /** Imported: its report, and [done] of [size] parts of its batch, as §7.3's report shows them. */
+    class Imported(val report: ImportReport, val done: Int, val size: Int) : PartResult
+
+    /** A part of the tracked batch that was already imported. */
+    class Duplicate(val done: Int, val size: Int) : PartResult
+
+    /** The import failed: a [TotpKeyException]'s reason, or null for any other exception. */
+    class Failed(val reason: TotpKeyException.Reason?) : PartResult
 }
 
 /** The tracked export batch (§7.3): its id, its size and the indices already imported. */

@@ -200,6 +200,27 @@
     <string name="explain_origin_shared">Ezt a kódot egy olyan képből vagy linkből adták hozzá, amelyet egy másik alkalmazás osztott meg a KeltKey alkalmazással.</string>
     <string name="explain_origin_typed">Ezt a kódot a titkos kulcsa begépelésével adták hozzá, így a kulcs máshol is megjelent.</string>
     <string name="explain_origin_imported">Ezt a kódot egy Google Authenticator-exportból importálták, így egy másik alkalmazásban még mindig megvan a másolata.</string>
+    <string name="use_picture_instead">Kép használata helyette</string>
+    <string name="received_title">Kód hozzáadása</string>
+    <string name="picture_no_qr">A KeltKey nem talált QR-kódot ezen a képen.</string>
+    <string name="picture_unreadable">A KeltKey nem tudja megnyitni ezt a képet.</string>
+    <string name="link_invalid_code">Ez a link nem tartalmaz olyan TOTP-kódot, amelyet a KeltKey használni tud.</string>
+    <string name="received_nothing">A KeltKey nem talált képet a megosztott tartalomban.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">A KeltKey egyszerre legfeljebb %d képet olvas be.</item>
+        <item quantity="other">A KeltKey egyszerre legfeljebb %d képet olvas be.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d kép kihagyva: egyetlen kódot tartalmaz. Adja hozzá külön.</item>
+        <item quantity="other">%d kép kihagyva: mindegyik egyetlen kódot tartalmaz. Mindegyiket külön adja hozzá.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d kép kihagyva: nincs benne új QR-kód az exportálásból.</item>
+        <item quantity="other">%d kép kihagyva: nincs bennük új QR-kód az exportálásból.</item>
+    </plurals>
+    <string name="received_batch_progress">Az exportálás %2$d QR-kódjából %1$d importálva. A hiányzókat a kamerával vagy képekből adja hozzá.</string>
+    <string name="picture_delete_code">Törölje a QR-kódról készült képet, amint a kód be van állítva: a titkos kulcsot tartalmazza.</string>
+    <string name="picture_delete_export">Most törölje ennek az exportálásnak az összes képét: együtt tartalmazzák az összes fiókjának titkos kulcsait, és bárki, aki megszerzi őket, ugyanazokat a kódokat hozhatja létre.</string>
     <string name="code_manage">Kód kezelése</string>
     <string name="try_strongbox_again">StrongBox újbóli kipróbálása a következőhöz: %1$s</string>
     <string name="prompt_delete_code_title">Kód végleges törlése: %1$s</string>

@@ -200,6 +200,27 @@
     <string name="explain_origin_shared">Bu kod, başka bir uygulamanın KeltKey ile paylaştığı bir görüntüden veya bağlantıdan eklendi.</string>
     <string name="explain_origin_typed">Bu kod, gizli anahtarı yazılarak eklendi; bu nedenle anahtar başka bir yerde de gösterildi.</string>
     <string name="explain_origin_imported">Bu kod bir Google Authenticator dışa aktarmasından içe aktarıldı; bu nedenle başka bir uygulamada hâlâ bir kopyası var.</string>
+    <string name="use_picture_instead">Bunun yerine görüntü kullan</string>
+    <string name="received_title">Kod ekle</string>
+    <string name="picture_no_qr">KeltKey bu görüntüde QR kodu bulamadı.</string>
+    <string name="picture_unreadable">KeltKey bu görüntüyü açamıyor.</string>
+    <string name="link_invalid_code">Bu bağlantı, KeltKey’in kullanabileceği bir TOTP kodu içermiyor.</string>
+    <string name="received_nothing">KeltKey paylaşılan içerikte görüntü bulamadı.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey aynı anda en fazla %d görüntü okur.</item>
+        <item quantity="other">KeltKey aynı anda en fazla %d görüntü okur.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d görüntü atlandı: tek bir kod içeriyor. Bunu ayrı olarak ekleyin.</item>
+        <item quantity="other">%d görüntü atlandı: her biri tek bir kod içeriyor. Her birini ayrı olarak ekleyin.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d görüntü atlandı: dışa aktarmanın yeni bir QR kodunu içermiyor.</item>
+        <item quantity="other">%d görüntü atlandı: dışa aktarmanın yeni bir QR kodunu içermiyorlar.</item>
+    </plurals>
+    <string name="received_batch_progress">Dışa aktarmanın %2$d QR kodundan %1$d tanesi içe aktarıldı. Eksik olanları kamerayla veya görüntülerden ekleyin.</string>
+    <string name="picture_delete_code">Kod ayarlandıktan sonra bu QR kodunun görüntüsünü silin: gizli anahtarı içeriyor.</string>
+    <string name="picture_delete_export">Şimdi bu dışa aktarmanın tüm görüntülerini silin: birlikte tüm hesaplarının gizli anahtarlarını içerirler ve bunları ele geçiren herkes aynı kodları oluşturabilir.</string>
     <string name="code_manage">Kodu yönet</string>
     <string name="try_strongbox_again">%1$s için StrongBox kullanmayı yeniden dene</string>
     <string name="prompt_delete_code_title">%1$s için kodu kalıcı olarak sil</string>

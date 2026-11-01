@@ -206,6 +206,30 @@
     <string name="explain_origin_shared">Acest cod a fost adăugat dintr-o imagine sau dintr-un link distribuit către KeltKey de o altă aplicație.</string>
     <string name="explain_origin_typed">Acest cod a fost adăugat prin introducerea cheii sale secrete, deci cheia a fost afișată și în altă parte.</string>
     <string name="explain_origin_imported">Acest cod a fost importat dintr-un export Google Authenticator, deci o altă aplicație are încă o copie a lui.</string>
+    <string name="use_picture_instead">Folosește o imagine în schimb</string>
+    <string name="received_title">Adaugă cod</string>
+    <string name="picture_no_qr">KeltKey nu a găsit niciun cod QR în această imagine.</string>
+    <string name="picture_unreadable">KeltKey nu poate deschide această imagine.</string>
+    <string name="link_invalid_code">Acest link nu conține un cod TOTP pe care KeltKey să-l poată folosi.</string>
+    <string name="received_nothing">KeltKey nu a găsit nicio imagine în conținutul distribuit.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey citește cel mult %d imagine o dată.</item>
+        <item quantity="few">KeltKey citește cel mult %d imagini o dată.</item>
+        <item quantity="other">KeltKey citește cel mult %d de imagini o dată.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d imagine omisă: conține un singur cod. Adaugă-l separat.</item>
+        <item quantity="few">%d imagini omise: fiecare conține un singur cod. Adaugă fiecare cod separat.</item>
+        <item quantity="other">%d de imagini omise: fiecare conține un singur cod. Adaugă fiecare cod separat.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d imagine omisă: nu conține niciun cod QR nou al exportului.</item>
+        <item quantity="few">%d imagini omise: nu conțin niciun cod QR nou al exportului.</item>
+        <item quantity="other">%d de imagini omise: nu conțin niciun cod QR nou al exportului.</item>
+    </plurals>
+    <string name="received_batch_progress">Coduri QR importate din export: %1$d din %2$d. Adaugă-le pe cele lipsă cu camera sau din imagini.</string>
+    <string name="picture_delete_code">Șterge imaginea acestui cod QR după ce codul este configurat: conține cheia secretă.</string>
+    <string name="picture_delete_export">Acum șterge toate imaginile acestui export: împreună conțin cheile secrete ale tuturor conturilor sale și oricine le obține poate genera aceleași coduri.</string>
     <string name="code_manage">Gestionează codul</string>
     <string name="try_strongbox_again">Încearcă din nou StrongBox pentru %1$s</string>
     <string name="prompt_delete_code_title">Șterge definitiv codul pentru %1$s</string>

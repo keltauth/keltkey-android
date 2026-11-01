@@ -59,7 +59,7 @@ import net.keltsch.keltkey.totp.TotpSource
 
 /**
  * The text screen (totp-codes §7.4, M35, R2.4): the typing form with the M25 message above it and
- * *Use camera instead* below it. The
+ * *Use camera instead* and *Use a picture instead* below it. The
  * errors appear under their fields when *Continue* is tapped, and an edit clears its field's error.
  * *Continue* checks every other field first and decodes the secret last, only when they are all valid;
  * a decoded secret that does not reach [onContinue] is zeroed here. The secret field is masked by
@@ -78,6 +78,8 @@ fun TextScreen(
     onContinue: (TotpSource, String?) -> Unit,
     /** *Use camera instead*: always the camera screen (M35). */
     onUseCamera: () -> Unit,
+    /** *Use a picture instead*: the photo picker (§7.1, T31); a cancelled picker leaves the form as it was. */
+    onUsePicture: () -> Unit,
 ) {
     var issuer by rememberSaveable { mutableStateOf("") }
     var userName by rememberSaveable { mutableStateOf("") }
@@ -239,6 +241,9 @@ fun TextScreen(
             }
             OutlinedButton(onClick = onUseCamera, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.use_camera_instead))
+            }
+            OutlinedButton(onClick = onUsePicture, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.use_picture_instead))
             }
         }
     }

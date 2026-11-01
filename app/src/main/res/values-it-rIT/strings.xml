@@ -206,6 +206,30 @@
     <string name="explain_origin_shared">Questo codice è stato aggiunto da un’immagine o da un link che un’altra app ha condiviso con KeltKey.</string>
     <string name="explain_origin_typed">Questo codice è stato aggiunto digitando la sua chiave segreta, quindi la chiave è stata mostrata anche altrove.</string>
     <string name="explain_origin_imported">Questo codice è stato importato da un’esportazione di Google Authenticator, quindi un’altra app ne conserva ancora una copia.</string>
+    <string name="use_picture_instead">Usa invece un’immagine</string>
+    <string name="received_title">Aggiungi codice</string>
+    <string name="picture_no_qr">KeltKey non ha trovato alcun codice QR in questa immagine.</string>
+    <string name="picture_unreadable">KeltKey non riesce ad aprire questa immagine.</string>
+    <string name="link_invalid_code">Questo link non contiene un codice TOTP che KeltKey può usare.</string>
+    <string name="received_nothing">KeltKey non ha trovato alcuna immagine nei contenuti condivisi.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey legge al massimo %d immagine alla volta.</item>
+        <item quantity="many">KeltKey legge al massimo %d di immagini alla volta.</item>
+        <item quantity="other">KeltKey legge al massimo %d immagini alla volta.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d immagine saltata: contiene un solo codice. Aggiungilo da solo.</item>
+        <item quantity="many">%d di immagini saltate: ognuna contiene un solo codice. Aggiungili uno alla volta.</item>
+        <item quantity="other">%d immagini saltate: ognuna contiene un solo codice. Aggiungili uno alla volta.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d immagine saltata: non contiene alcun nuovo codice QR dell’esportazione.</item>
+        <item quantity="many">%d di immagini saltate: non contengono alcun nuovo codice QR dell’esportazione.</item>
+        <item quantity="other">%d immagini saltate: non contengono alcun nuovo codice QR dell’esportazione.</item>
+    </plurals>
+    <string name="received_batch_progress">Codici QR dell’esportazione importati: %1$d di %2$d. Aggiungi quelli mancanti con la fotocamera o da immagini.</string>
+    <string name="picture_delete_code">Elimina l’immagine di questo codice QR quando il codice è configurato: contiene la chiave segreta.</string>
+    <string name="picture_delete_export">Ora elimina tutte le immagini di questa esportazione: insieme contengono le chiavi segrete di tutti i suoi account e chiunque le ottenga può generare gli stessi codici.</string>
     <string name="code_manage">Gestisci codice</string>
     <string name="try_strongbox_again">Riprova StrongBox per %1$s</string>
     <string name="prompt_delete_code_title">Elimina definitivamente il codice per %1$s</string>

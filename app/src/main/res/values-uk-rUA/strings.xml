@@ -212,6 +212,33 @@
     <string name="explain_origin_shared">Цей код додано із зображення або посилання, яким інший додаток поділився з KeltKey.</string>
     <string name="explain_origin_typed">Цей код додано введенням його секретного ключа, тому ключ також показувався деінде.</string>
     <string name="explain_origin_imported">Цей код імпортовано з експорту Google Authenticator, тому інший додаток досі зберігає його копію.</string>
+    <string name="use_picture_instead">Натомість використати зображення</string>
+    <string name="received_title">Додати код</string>
+    <string name="picture_no_qr">KeltKey не знайшов QR-коду на цьому зображенні.</string>
+    <string name="picture_unreadable">KeltKey не може відкрити це зображення.</string>
+    <string name="link_invalid_code">Це посилання не містить коду TOTP, який KeltKey може використати.</string>
+    <string name="received_nothing">KeltKey не знайшов зображення у вмісті, яким поділилися.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey читає щонайбільше %d зображення за раз.</item>
+        <item quantity="few">KeltKey читає щонайбільше %d зображення за раз.</item>
+        <item quantity="many">KeltKey читає щонайбільше %d зображень за раз.</item>
+        <item quantity="other">KeltKey читає щонайбільше %d зображення за раз.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">Пропущено %d зображення: воно містить окремий код. Додайте його окремо.</item>
+        <item quantity="few">Пропущено %d зображення: кожне містить окремий код. Додайте кожен окремо.</item>
+        <item quantity="many">Пропущено %d зображень: кожне містить окремий код. Додайте кожен окремо.</item>
+        <item quantity="other">Пропущено %d зображення: кожне містить окремий код. Додайте кожен окремо.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">Пропущено %d зображення: у ньому немає нового QR-коду експорту.</item>
+        <item quantity="few">Пропущено %d зображення: у них немає нового QR-коду експорту.</item>
+        <item quantity="many">Пропущено %d зображень: у них немає нового QR-коду експорту.</item>
+        <item quantity="other">Пропущено %d зображення: у них немає нового QR-коду експорту.</item>
+    </plurals>
+    <string name="received_batch_progress">Імпортовано QR-кодів експорту: %1$d з %2$d. Додайте відсутні за допомогою камери або із зображень.</string>
+    <string name="picture_delete_code">Коли код буде налаштовано, видаліть зображення цього QR-коду: воно містить секретний ключ.</string>
+    <string name="picture_delete_export">Тепер видаліть усі зображення цього експорту: разом вони містять секретні ключі всіх його облікових записів, і будь-хто, хто їх отримає, зможе створювати ті самі коди.</string>
     <string name="code_manage">Керувати кодом</string>
     <string name="try_strongbox_again">Спробувати StrongBox знову для %1$s</string>
     <string name="prompt_delete_code_title">Остаточно видалити код для %1$s</string>

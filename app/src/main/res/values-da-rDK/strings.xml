@@ -200,6 +200,27 @@
     <string name="explain_origin_shared">Denne kode blev tilføjet fra et billede eller et link, som en anden app delte med KeltKey.</string>
     <string name="explain_origin_typed">Denne kode blev tilføjet ved at indtaste dens hemmelige nøgle, så nøglen blev også vist et andet sted.</string>
     <string name="explain_origin_imported">Denne kode blev importeret fra en eksport fra Google Authenticator, så en anden app har stadig en kopi af den.</string>
+    <string name="use_picture_instead">Brug et billede i stedet</string>
+    <string name="received_title">Tilføj kode</string>
+    <string name="picture_no_qr">KeltKey fandt ingen QR-kode i dette billede.</string>
+    <string name="picture_unreadable">KeltKey kan ikke åbne dette billede.</string>
+    <string name="link_invalid_code">Dette link indeholder ingen TOTP-kode, som KeltKey kan bruge.</string>
+    <string name="received_nothing">KeltKey fandt intet billede i det delte indhold.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey læser højst %d billede ad gangen.</item>
+        <item quantity="other">KeltKey læser højst %d billeder ad gangen.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d billede sprunget over: det indeholder en enkelt kode. Tilføj den for sig.</item>
+        <item quantity="other">%d billeder sprunget over: hvert indeholder en enkelt kode. Tilføj hver kode for sig.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d billede sprunget over: det indeholder ingen ny QR-kode fra eksporten.</item>
+        <item quantity="other">%d billeder sprunget over: de indeholder ingen ny QR-kode fra eksporten.</item>
+    </plurals>
+    <string name="received_batch_progress">%1$d af %2$d QR-koder fra eksporten er importeret. Tilføj de manglende med kameraet eller fra billeder.</string>
+    <string name="picture_delete_code">Slet billedet af denne QR-kode, når koden er konfigureret: det indeholder den hemmelige nøgle.</string>
+    <string name="picture_delete_export">Slet nu alle billeder af denne eksport: tilsammen indeholder billederne de hemmelige nøgler til alle dens konti, og alle, der får fat i dem, kan oprette de samme koder.</string>
     <string name="code_manage">Administrer kode</string>
     <string name="try_strongbox_again">Prøv StrongBox igen for %1$s</string>
     <string name="prompt_delete_code_title">Slet kode til %1$s permanent</string>

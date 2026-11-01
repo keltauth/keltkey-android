@@ -200,6 +200,27 @@
     <string name="explain_origin_shared">Αυτός ο κωδικός προστέθηκε από μια εικόνα ή έναν σύνδεσμο που κοινοποίησε μια άλλη εφαρμογή στο KeltKey.</string>
     <string name="explain_origin_typed">Αυτός ο κωδικός προστέθηκε με πληκτρολόγηση του μυστικού κλειδιού του, επομένως το κλειδί εμφανίστηκε και κάπου αλλού.</string>
     <string name="explain_origin_imported">Αυτός ο κωδικός εισήχθη από μια εξαγωγή του Google Authenticator, επομένως μια άλλη εφαρμογή εξακολουθεί να διατηρεί ένα αντίγραφό του.</string>
+    <string name="use_picture_instead">Χρήση εικόνας αντί αυτού</string>
+    <string name="received_title">Προσθήκη κωδικού</string>
+    <string name="picture_no_qr">Το KeltKey δεν βρήκε κωδικό QR σε αυτήν την εικόνα.</string>
+    <string name="picture_unreadable">Το KeltKey δεν μπορεί να ανοίξει αυτήν την εικόνα.</string>
+    <string name="link_invalid_code">Αυτός ο σύνδεσμος δεν περιέχει κωδικό TOTP που μπορεί να χρησιμοποιήσει το KeltKey.</string>
+    <string name="received_nothing">Το KeltKey δεν βρήκε καμία εικόνα σε αυτό που κοινοποιήθηκε.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">Το KeltKey διαβάζει έως %d εικόνα κάθε φορά.</item>
+        <item quantity="other">Το KeltKey διαβάζει έως %d εικόνες κάθε φορά.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">Παραλείφθηκε %d εικόνα: περιέχει έναν μεμονωμένο κωδικό. Προσθέστε τον ξεχωριστά.</item>
+        <item quantity="other">Παραλείφθηκαν %d εικόνες: η καθεμία περιέχει έναν μεμονωμένο κωδικό. Προσθέστε τον καθένα ξεχωριστά.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">Παραλείφθηκε %d εικόνα: δεν περιέχει νέο κωδικό QR της εξαγωγής.</item>
+        <item quantity="other">Παραλείφθηκαν %d εικόνες: δεν περιέχουν νέο κωδικό QR της εξαγωγής.</item>
+    </plurals>
+    <string name="received_batch_progress">Κωδικοί QR της εξαγωγής που εισήχθησαν: %1$d από %2$d. Προσθέστε όσους λείπουν με την κάμερα ή από εικόνες.</string>
+    <string name="picture_delete_code">Διαγράψτε την εικόνα αυτού του κωδικού QR μόλις ρυθμιστεί ο κωδικός: περιέχει το μυστικό κλειδί.</string>
+    <string name="picture_delete_export">Διαγράψτε τώρα όλες τις εικόνες αυτής της εξαγωγής: μαζί περιέχουν τα μυστικά κλειδιά όλων των λογαριασμών της και οποιοσδήποτε τις αποκτήσει μπορεί να δημιουργήσει τους ίδιους κωδικούς.</string>
     <string name="code_manage">Διαχείριση κωδικού</string>
     <string name="try_strongbox_again">Νέα δοκιμή StrongBox για %1$s</string>
     <string name="prompt_delete_code_title">Οριστική διαγραφή κωδικού για %1$s</string>

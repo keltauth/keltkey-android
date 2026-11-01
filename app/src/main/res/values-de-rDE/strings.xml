@@ -200,6 +200,27 @@
     <string name="explain_origin_shared">Dieser Code wurde hinzugefügt, nachdem eine andere App ein Bild oder einen Link mit KeltKey geteilt hat.</string>
     <string name="explain_origin_typed">Dieser Code wurde durch Eingabe seines geheimen Schlüssels hinzugefügt, daher wurde der Schlüssel auch anderswo angezeigt.</string>
     <string name="explain_origin_imported">Dieser Code wurde aus einem Export von Google Authenticator importiert, daher hat eine andere App noch eine Kopie davon.</string>
+    <string name="use_picture_instead">Stattdessen Bild verwenden</string>
+    <string name="received_title">Code hinzufügen</string>
+    <string name="picture_no_qr">KeltKey hat in diesem Bild keinen QR-Code gefunden.</string>
+    <string name="picture_unreadable">KeltKey kann dieses Bild nicht öffnen.</string>
+    <string name="link_invalid_code">Dieser Link enthält keinen TOTP-Code, den KeltKey verwenden kann.</string>
+    <string name="received_nothing">KeltKey hat in den geteilten Inhalten kein Bild gefunden.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey liest höchstens %d Bild auf einmal.</item>
+        <item quantity="other">KeltKey liest höchstens %d Bilder auf einmal.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d Bild übersprungen: Es enthält einen einzelnen Code. Füge ihn einzeln hinzu.</item>
+        <item quantity="other">%d Bilder übersprungen: Jedes enthält einen einzelnen Code. Füge jeden einzeln hinzu.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d Bild übersprungen: Es enthält keinen neuen QR-Code des Exports.</item>
+        <item quantity="other">%d Bilder übersprungen: Sie enthalten keinen neuen QR-Code des Exports.</item>
+    </plurals>
+    <string name="received_batch_progress">%1$d von %2$d QR-Codes des Exports sind importiert. Füge die fehlenden mit der Kamera oder aus Bildern hinzu.</string>
+    <string name="picture_delete_code">Lösche das Bild dieses QR-Codes, sobald der Code eingerichtet ist: Es enthält den geheimen Schlüssel.</string>
+    <string name="picture_delete_export">Lösche jetzt alle Bilder dieses Exports: Zusammen enthalten sie die geheimen Schlüssel aller seiner Konten, und jeder, der sie bekommt, kann dieselben Codes erzeugen.</string>
     <string name="code_manage">Code verwalten</string>
     <string name="try_strongbox_again">StrongBox für %1$s erneut versuchen</string>
     <string name="prompt_delete_code_title">Code für %1$s endgültig löschen</string>

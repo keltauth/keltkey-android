@@ -201,6 +201,27 @@
     <string name="explain_origin_shared">Deze code is toegevoegd vanuit een afbeelding of link die een andere app met KeltKey heeft gedeeld.</string>
     <string name="explain_origin_typed">Deze code is toegevoegd door de geheime sleutel ervan te typen, dus de sleutel is ook ergens anders getoond.</string>
     <string name="explain_origin_imported">Deze code is geïmporteerd uit een export van Google Authenticator, dus een andere app heeft er nog een kopie van.</string>
+    <string name="use_picture_instead">In plaats daarvan afbeelding gebruiken</string>
+    <string name="received_title">Code toevoegen</string>
+    <string name="picture_no_qr">KeltKey heeft geen QR-code gevonden in deze afbeelding.</string>
+    <string name="picture_unreadable">KeltKey kan deze afbeelding niet openen.</string>
+    <string name="link_invalid_code">Deze link bevat geen TOTP-code die KeltKey kan gebruiken.</string>
+    <string name="received_nothing">KeltKey heeft geen afbeelding gevonden in wat is gedeeld.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey leest maximaal %d afbeelding tegelijk.</item>
+        <item quantity="other">KeltKey leest maximaal %d afbeeldingen tegelijk.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d afbeelding overgeslagen: deze bevat één losse code. Voeg die apart toe.</item>
+        <item quantity="other">%d afbeeldingen overgeslagen: elke afbeelding bevat één losse code. Voeg elke code apart toe.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d afbeelding overgeslagen: deze bevat geen nieuwe QR-code van de export.</item>
+        <item quantity="other">%d afbeeldingen overgeslagen: deze bevatten geen nieuwe QR-code van de export.</item>
+    </plurals>
+    <string name="received_batch_progress">%1$d van %2$d QR-codes van de export zijn geïmporteerd. Voeg de ontbrekende toe met de camera of vanuit afbeeldingen.</string>
+    <string name="picture_delete_code">Verwijder de afbeelding van deze QR-code zodra de code is ingesteld: deze bevat de geheime sleutel.</string>
+    <string name="picture_delete_export">Verwijder nu alle afbeeldingen van deze export: samen bevatten ze de geheime sleutels van al zijn accounts, en iedereen die ze in handen krijgt, kan dezelfde codes maken.</string>
     <string name="code_manage">Code beheren</string>
     <string name="try_strongbox_again">StrongBox opnieuw proberen voor %1$s</string>
     <string name="prompt_delete_code_title">Code voor %1$s definitief verwijderen</string>

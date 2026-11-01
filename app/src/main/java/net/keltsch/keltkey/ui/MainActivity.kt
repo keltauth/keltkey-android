@@ -123,7 +123,13 @@ class MainActivity : FragmentActivity() {
             initializer {
                 // The container, not the activity, so the view model never holds a destroyed activity.
                 val container = appContainer
-                AddCodeViewModel(container.totpImporter, container.totpSettings, onSaved = { fetchTypedIcon(container, it) })
+                AddCodeViewModel(
+                    container.totpImporter,
+                    container.totpSettings,
+                    readPicture = container.qrImageReader::read,
+                    ownPackage = packageName,
+                    onSaved = { fetchTypedIcon(container, it) },
+                )
             }
         }
     }
