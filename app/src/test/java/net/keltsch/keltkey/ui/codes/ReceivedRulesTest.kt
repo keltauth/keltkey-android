@@ -69,6 +69,18 @@ class ReceivedRulesTest {
     }
 
     @Test
+    fun aUserPrefixDoesNotHideKeltKeysOwnAuthority() {
+        assertFalse(acceptsShareUri("content", "0@$own", own))
+        assertFalse(acceptsShareUri("content", "10@$own.androidx-startup", own))
+        assertFalse(acceptsShareUri("content", "0@", own))
+    }
+
+    @Test
+    fun anotherProfilesProviderIsAccepted() {
+        assertTrue(acceptsShareUri("content", "10@media", own))
+    }
+
+    @Test
     fun aLinkOf8192CharactersIsAccepted() {
         val link = "otpauth://totp/x?secret=" + "A".repeat(8192 - "otpauth://totp/x?secret=".length)
         assertEquals(8192, link.length)

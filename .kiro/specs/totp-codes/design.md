@@ -335,7 +335,7 @@ sealed interface PictureText { class Text(val text: String) : PictureText; data 
 class QrImageReader(private val resolver: ContentResolver) { suspend fun read(uri: Uri): PictureText }   // on Dispatchers.IO
 object QrResults {
     fun takeText(result: Result): String        // zeroes result.rawBytes and every BYTE_SEGMENTS array, returns result.text
-    fun luminance(argb: Int): Byte               // (r + 2g + b) / 4, as ZXing's RGBLuminanceSource
+    fun luminance(argb: Int): Byte               // blended onto white, then (r + 2g + b) / 4, as ZXing's RGBLuminanceSource
 }
 const val MAX_PICTURE_SIDE = 2560
 ```
@@ -533,7 +533,7 @@ const val MAX_PICTURES = 20
 const val MAX_LINK_LENGTH = 8192
 enum class PictureCount { NONE, ONE, SEVERAL, TOO_MANY }
 fun pictureCount(n: Int): PictureCount                          // 0, 1, 2..20, more
-fun acceptsShareUri(scheme: String?, authority: String?, ownPackage: String): Boolean
+fun acceptsShareUri(scheme: String?, authority: String?, ownPackage: String): Boolean   // a leading user prefix (`10@`) is ignored for the own-package comparison
     // scheme == "content" (case-insensitive) and authority neither null nor ownPackage nor starting with "$ownPackage."
 fun acceptsLink(text: String): Boolean                          // length <= 8192, starts with otpauth:// or otpauth-migration:// (case-insensitive)
 enum class PictureOutcome { IMPORTED, SINGLE_CODE, OTHER }      // IMPORTED carries no counts; the counts come from the ImportReports
@@ -944,7 +944,8 @@ Each twin's English text equals its passkey key's in `values/strings.xml`. `Entr
 | Shared images | no URI | yes | `received_nothing` with *Done* | INFO |
 | Shared images | more than 20 | yes | `received_too_many` with *Done*; nothing read | INFO |
 | Picture URI | not `content`, no authority, KeltKey's own authority | yes | that picture `Unreadable` | INFO |
-| Picture read | `IOException`, `DecodeException`, `SecurityException`, `IllegalArgumentException`, `OutOfMemoryError` | yes | one picture: `picture_unreadable` with *Done*; several: counted in `pictures_skipped_other` | WARN, class name only |
+| Picture read | `IOException`, `DecodeException`, `SecurityException`, `OutOfMemoryError`, any other `RuntimeException` from the sender's provider (cancellation is rethrown) | yes | one picture: `picture_unreadable` with *Done*; several: counted in `pictures_skipped_other` | WARN, class name only |
+| Share extras | `BadParcelableException` or another `RuntimeException` while reading `EXTRA_STREAM` or the clip data | yes | treated as a share without pictures: `received_nothing` | WARN, class name only |
 | Picture read | no QR code | yes | one picture: `picture_no_qr`; several: `pictures_skipped_other` | — |
 | Several pictures | a single code among them | yes | its secret destroyed; counted in `pictures_skipped_single` | — |
 | Several pictures | a part import fails (not the gate) | yes, earlier parts stay | `code_error_import` with *Done* and the reminder | WARN (from the import) |
@@ -1010,8 +1011,8 @@ JVM unit tests (JUnit 4, no Android runtime):
 - `ui/codes/CodeListOrderTest`, `CodeListSectionsTest`: collator order, ties by creation, same-name dates over ghosts, filter fields, sections and keys.
 - `PillExplanationTest`: the code entries, `ofCode`, `ofCodeTrash`, `ofAlgorithm` and `ofOrigin`; `CODE_DELETED`, `CODE_DELETED_BROKEN`, `CODE_BROKEN` and `CODE_SECURE_HARDWARE` use the code twins, never `deleted_pill`, `explain_deleted`, `explain_deleted_broken`, `broken_pill` or `security_level_unknown_secure`; each `CODE_ORIGIN_*` title is its `ShownOrigin.label` and its body the matching `explain_origin_*`; 22 states.
 - `ui/codes/OriginRulesTest`: `shownOrigin` for all ten pairs of five channels and `imported` (every imported pair → `IMPORTED`; `SHARED_IMAGE` and `SHARED_LINK` → `SHARED`); each `ShownOrigin`'s icon and label resource.
-- `ui/codes/ReceivedRulesTest`: `pictureCount` at 0, 1, 2, 20, 21; `acceptsShareUri` for `content` (also `CONTENT`), `file`, `null` scheme, `null` authority, KeltKey's package and a sub-authority of it, another app's authority; `acceptsLink` at 8192 and 8193 characters, both prefixes in any case, `https://`; `reminder` for all five channels with each combination of `exportRead` and `codeRead`; `severalReport` sums, skip counts, and a report without a tracked batch counts as complete.
-- `totp/QrResultsTest`: `luminance` for black, white, pure red, green and blue; `takeText` zeroes `rawBytes` and every `BYTE_SEGMENTS` array of a `Result` built in the test.
+- `ui/codes/ReceivedRulesTest`: `pictureCount` at 0, 1, 2, 20, 21; `acceptsShareUri` for `content` (also `CONTENT`), `file`, `null` scheme, `null` authority, KeltKey's package and a sub-authority of it, both with a user prefix (`0@…`), another app's authority with and without a user prefix (`10@media`); `acceptsLink` at 8192 and 8193 characters, both prefixes in any case, `https://`; `reminder` for all five channels with each combination of `exportRead` and `codeRead`; `severalReport` sums, skip counts, and a report without a tracked batch counts as complete.
+- `totp/QrResultsTest`: `luminance` for black, white, pure red, green and blue, fully transparent pixels (white) and half-transparent black; `takeText` zeroes `rawBytes` and every `BYTE_SEGMENTS` array of a `Result` built in the test.
 - `totp/ScannedTextTest`, `totp/OtpAuthUriTest`: the channel given to `classify` and `parse` reaches `TotpSource.channel`, for each of `CAMERA`, `GALLERY`, `SHARED_IMAGE`, `SHARED_LINK`.
 - `ui/credentials/EntryTextsTest`: no field of `CODE_TEXTS` equals the same field of `PASSKEY_TEXTS`, and `PASSKEY_TEXTS` names exactly the keys the passkey screens used before.
 - `totp/TotpAlgorithmTest`: each `labelRes` is the matching `algorithm_sha*` resource.

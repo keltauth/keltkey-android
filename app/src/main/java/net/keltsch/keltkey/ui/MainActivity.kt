@@ -521,12 +521,13 @@ class MainActivity : FragmentActivity() {
         if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
         when (intent.action) {
             Intent.ACTION_SEND -> {
-                val uris = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let { listOf(it) }
-                    ?: clipUris(intent)
+                val uris = sharedUris(intent) {
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let { listOf(it) }
+                }
                 if (mayReceive()) addVm.receivePictures(uris, TotpChannel.SHARED_IMAGE)
             }
             Intent.ACTION_SEND_MULTIPLE -> {
-                val uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) ?: clipUris(intent)
+                val uris = sharedUris(intent) { intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) }
                 if (mayReceive()) addVm.receivePictures(uris, TotpChannel.SHARED_IMAGE)
             }
             ACTION_RECEIVED_LINK -> {
@@ -536,6 +537,19 @@ class MainActivity : FragmentActivity() {
             }
         }
     }
+
+    /**
+     * The URIs of a share: [stream] (the [Intent.EXTRA_STREAM] read), else the clip data. The share comes
+     * from another app and is untrusted: unparcelling its extras can throw (an unknown `Parcelable` gives
+     * `BadParcelableException`), and such a share counts as one without pictures instead of crashing KeltKey.
+     */
+    private fun sharedUris(intent: Intent, stream: () -> List<Uri>?): List<Uri> =
+        try {
+            stream() ?: clipUris(intent)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Receive: share extras unreadable (${e.javaClass.simpleName})")
+            emptyList()
+        }
 
     /** The URIs of [intent]'s clip data, for a share without [Intent.EXTRA_STREAM]. */
     private fun clipUris(intent: Intent): List<Uri> {

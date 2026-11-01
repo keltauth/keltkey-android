@@ -21,6 +21,17 @@ class QrResultsTest {
     }
 
     @Test
+    fun transparentPixelsReadAsWhite() {
+        assertEquals(255.toByte(), QrResults.luminance(0x00000000))
+        assertEquals(255.toByte(), QrResults.luminance(0x00FFFFFF))
+    }
+
+    @Test
+    fun halfTransparentBlackIsMidGrey() {
+        assertEquals(127.toByte(), QrResults.luminance(0x80000000.toInt()))
+    }
+
+    @Test
     fun pureRedCountsOnce() {
         assertEquals((255 / 4).toByte(), QrResults.luminance(0xFFFF0000.toInt()))
     }

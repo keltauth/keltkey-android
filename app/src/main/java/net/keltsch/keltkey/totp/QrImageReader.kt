@@ -14,6 +14,7 @@ import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -61,6 +62,10 @@ class QrImageReader(private val resolver: ContentResolver) {
         } catch (e: IllegalArgumentException) {
             unreadable(e)
         } catch (e: OutOfMemoryError) {
+            unreadable(e)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {                               // anything a foreign provider throws
             unreadable(e)
         }
     }

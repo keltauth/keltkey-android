@@ -25,13 +25,18 @@ fun pictureCount(n: Int): PictureCount = when {
 
 /**
  * Whether a received picture's URI may be opened: scheme `content` (in any case), and an authority that
- * is neither missing nor [ownPackage] nor one of its sub-authorities (`"$ownPackage."…`).
+ * is neither missing nor [ownPackage] nor one of its sub-authorities (`"$ownPackage."…`). A user prefix
+ * (`10@media`, as Android writes cross-profile URIs) is ignored for the comparison, so `0@<ownPackage>…`
+ * is refused like `<ownPackage>…` while another profile's provider stays accepted.
  */
-fun acceptsShareUri(scheme: String?, authority: String?, ownPackage: String): Boolean =
-    scheme.equals("content", ignoreCase = true) &&
-        authority != null &&
-        authority != ownPackage &&
-        !authority.startsWith("$ownPackage.")
+fun acceptsShareUri(scheme: String?, authority: String?, ownPackage: String): Boolean {
+    if (!scheme.equals("content", ignoreCase = true) || authority == null) return false
+    val host = authority.replaceFirst(USER_PREFIX, "")
+    return host.isNotEmpty() && host != ownPackage && !host.startsWith("$ownPackage.")
+}
+
+/** The `<userId>@` prefix of a content authority. */
+private val USER_PREFIX = Regex("^\\d+@")
 
 /** Whether a link is read at all: at most [MAX_LINK_LENGTH] characters, `otpauth://` or `otpauth-migration://` in any case. */
 fun acceptsLink(text: String): Boolean =

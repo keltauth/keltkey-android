@@ -17,11 +17,20 @@ object QrResults {
         return text
     }
 
-    /** The luminance of an ARGB pixel, `(r + 2g + b) / 4`, as ZXing's `RGBLuminanceSource` computes it. */
+    /**
+     * The luminance of a non-premultiplied ARGB pixel (as `Bitmap.getPixels` returns them), `(r + 2g + b) / 4`
+     * as ZXing's `RGBLuminanceSource` computes it, after blending the pixel onto white: a transparent
+     * background then reads as white, so a dark QR code on a transparent picture decodes. Opaque pixels
+     * are unchanged.
+     */
     fun luminance(argb: Int): Byte {
-        val r = (argb shr 16) and 0xff
-        val g = (argb shr 8) and 0xff
-        val b = argb and 0xff
+        val a = (argb ushr 24) and 0xff
+        val r = onWhite((argb shr 16) and 0xff, a)
+        val g = onWhite((argb shr 8) and 0xff, a)
+        val b = onWhite(argb and 0xff, a)
         return ((r + 2 * g + b) / 4).toByte()
     }
+
+    /** [c] at opacity [a] over white. */
+    private fun onWhite(c: Int, a: Int): Int = (c * a + 255 * (255 - a) + 127) / 255
 }
