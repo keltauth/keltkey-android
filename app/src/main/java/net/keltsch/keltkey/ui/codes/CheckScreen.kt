@@ -119,8 +119,6 @@ fun CheckScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // A code from a picture (GALLERY, SHARED_IMAGE): delete the picture once it is set up (M42).
-            PictureReminder(reminder(pending.channel, exportRead = false, codeRead = true))
             Text(
                 stringResource(R.string.check_hint, pending.issuer.ifBlank { name }),
                 style = MaterialTheme.typography.bodyLarge,

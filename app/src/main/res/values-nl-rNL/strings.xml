@@ -221,6 +221,7 @@
     </plurals>
     <string name="received_batch_progress">%1$d van %2$d QR-codes van de export zijn geïmporteerd. Voeg de ontbrekende toe met de camera of vanuit afbeeldingen.</string>
     <string name="picture_delete_code">Verwijder de afbeelding van deze QR-code zodra de code is ingesteld: deze bevat de geheime sleutel.</string>
+    <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Verwijder nu alle afbeeldingen van deze export: samen bevatten ze de geheime sleutels van al zijn accounts, en iedereen die ze in handen krijgt, kan dezelfde codes maken.</string>
     <string name="code_manage">Code beheren</string>
     <string name="try_strongbox_again">StrongBox opnieuw proberen voor %1$s</string>

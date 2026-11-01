@@ -51,8 +51,7 @@ class AddError(@param:StringRes val text: Int, val toList: Boolean)
  * state, and `onStop`, the check prompt and the `FLAG_SECURE` expression reach this instance. Never
  * saved state: a process death loses the pending entry, and the next start removes its aliases (M11).
  *
- * **Leaving while an import runs (§7.3, R4.7).** Each import is its own [viewModelScope] job. Back and
- * [onBackground] increment [generation] and never cancel a running import, because cancelling would
+ * **Leaving while an import runs (§7.3, R4.7).** Each import is its own [viewModelScope] job. Back increments [generation] and never cancel a running import, because cancelling would
  * leave the Keystore call half done. An import that returns under an older generation is stale: its
  * pending entry goes straight to `discard` and never becomes [pending].
  */
@@ -68,7 +67,7 @@ class AddCodeViewModel(
     private val wallClock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
-    /** Incremented by back and [onBackground]; an import started under an older value is stale. Main thread. */
+    /** Incremented by back; an import started under an older value is stale. Main thread. */
     var generation: Int = 0
         private set
 
@@ -109,6 +108,30 @@ class AddCodeViewModel(
 
     /** A *Code accepted* save is running; [leave] then leaves its aliases to it. Main thread. */
     private var saving = false
+
+    private val _openAfterSave = MutableStateFlow<String?>(null)
+
+    /**
+     * The id of a code saved straight from a link (M45), whose management screen opens as the feedback;
+     * [openedAfterSave] clears it once the screen is shown.
+     */
+    val openAfterSave: StateFlow<String?> = _openAfterSave.asStateFlow()
+
+    private val _savedReminder = MutableStateFlow(Reminder.NONE)
+
+    /**
+     * The delete-the-picture reminder after a code from a picture was saved (M42): a dialog that stays
+     * until [reminderAcknowledged], across app switches and rotations.
+     */
+    val savedReminder: StateFlow<Reminder> = _savedReminder.asStateFlow()
+
+    fun openedAfterSave() {
+        _openAfterSave.value = null
+    }
+
+    fun reminderAcknowledged() {
+        _savedReminder.value = Reminder.NONE
+    }
 
     private val _error = MutableStateFlow<AddError?>(null)
 
@@ -200,7 +223,9 @@ class AddCodeViewModel(
         Log.i(TAG, "TOTP: scanned ${scanned.javaClass.simpleName}")
         val link = channel == TotpChannel.SHARED_LINK
         when (scanned) {
-            is ScannedText.Totp -> {
+            is ScannedText.Totp -> if (link) {
+                importDirect(scanned.source, sink)
+            } else {
                 sink(ScanState.Importing)
                 importForCheck(scanned.source, domain = null) { e ->
                     if (e.toList) {
@@ -216,6 +241,46 @@ class AddCodeViewModel(
             ScannedText.Hotp -> sink(ScanState.Message(R.string.hotp_unsupported))
             ScannedText.InvalidTotp -> sink(ScanState.Message(if (link) R.string.link_invalid_code else R.string.qr_invalid_code))
             ScannedText.NotTotp -> sink(ScanState.Message(if (link) R.string.link_invalid_code else R.string.qr_not_totp))
+        }
+    }
+
+    /**
+     * A single code from a link (M45): saved at once into the TEE without the check screen; then its
+     * management screen opens ([openAfterSave]). A failure is a message on the result screen.
+     */
+    private fun importDirect(source: TotpSource, sink: (ScanState?) -> Unit) {
+        val started = generation
+        _busy.value = true
+        sink(ScanState.Importing)
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val id = try {
+                importer.importDirect(source)
+            } catch (e: TotpKeyException) {
+                if (!CheckFlow.isStale(started, generation)) {
+                    _busy.value = false
+                    val error = importError(e.reason)
+                    if (error.toList) {
+                        sink(null)
+                        _error.value = error
+                    } else {
+                        sink(ScanState.Message(error.text))
+                    }
+                }
+                return@launch
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "TOTP: direct import failed (${e.javaClass.simpleName})")
+                if (!CheckFlow.isStale(started, generation)) {
+                    _busy.value = false
+                    sink(ScanState.Message(R.string.code_error_import))
+                }
+                return@launch
+            }
+            if (CheckFlow.isStale(started, generation)) return@launch    // saved; the user went elsewhere
+            _busy.value = false
+            sink(null)
+            _openAfterSave.value = id
         }
     }
 
@@ -536,6 +601,8 @@ class AddCodeViewModel(
                 _pending.value = null
                 _check.value = null
             }
+            // A code from a picture: the reminder to delete the picture comes after the save (M42).
+            _savedReminder.value = reminder(p.channel, exportRead = false, codeRead = true)
             onSaved(p)
         }
     }
@@ -589,16 +656,6 @@ class AddCodeViewModel(
         _check.value = null
         // A running save is not undone: it keeps its key, or discards both aliases itself if it fails.
         if (p != null && !saving) viewModelScope.launch { importer.discard(p) }
-    }
-
-    /**
-     * The app went to the background (`onStop`, not a configuration change; M8, T12): as back, but the
-     * secret field keeps its text, so the user can fetch the next value from another app.
-     */
-    fun onBackground() {
-        val secret = secretText
-        leave()
-        secretText = secret
     }
 
     private fun withoutStrongBox(p: PendingEntry) = PendingEntry(

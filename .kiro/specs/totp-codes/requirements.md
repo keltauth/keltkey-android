@@ -12,7 +12,7 @@ A code can be added with the camera, by typing, from a picture in the gallery, f
 
 The app gains a bottom navigation bar with **Codes** and **Passkeys** views and opens on Codes, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M44** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+The maintainer's decisions **M1–M45** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 
@@ -87,9 +87,9 @@ The maintainer's decisions **M1–M44** are recorded in the [design's decision l
 9. THE QR scanner SHALL decode on the device only, SHALL copy each camera frame into a buffer owned by the app and zero it after each decode attempt, and SHALL stop the camera and zero the decoder's raw result right after the first successful decode (T1). The decoder's internal copies are left to garbage collection.
 10. A picture SHALL be decoded on the device only, with the same QR decoder (ZXing). THE app SHALL copy its pixels into buffers owned by the app, SHALL zero those buffers and the decoder's raw result after decoding, and SHALL erase the decoded bitmap. It SHALL NOT store, send or log a picture, its address or its text. *[design]* T30.
 
-### Requirement 4: The check screen (M8)
+### Requirement 4: The check screen (M8, M42, M45)
 
-1. AFTER a single code was scanned, typed, or read from a picture or a link, THE app SHALL show the check screen with a code, the countdown bar (R8.3) and the hint "Enter this code at ‹issuer› to finish setup." Showing each code SHALL require the biometric prompt (R3.6).
+1. AFTER a single code was scanned, typed, or read from a picture, THE app SHALL show the check screen with a code, the countdown bar (R8.3) and the hint "Enter this code at ‹issuer› to finish setup." Showing each code SHALL require the biometric prompt (R3.6).
 2. NOTHING SHALL be saved until the user confirms on the check screen.
 3. IF the StrongBox import failed, THEN the check screen SHALL show the TEE key's code with the buttons **Code accepted** and **Code rejected, cancel**.
 4. IF the StrongBox import succeeded, THEN the check screen SHALL show the StrongBox key's code with the buttons **Code accepted** and **Code rejected, retry**, the latter with the subtext "KeltKey will store the key differently".
@@ -97,7 +97,8 @@ The maintainer's decisions **M1–M44** are recorded in the [design's decision l
    2. ON **Code rejected, retry**, THE app SHALL delete the StrongBox alias, increase that algorithm's counter, and show the TEE key's code (after a new biometric prompt) as in R4.3.
 5. ON **Code accepted** for a TEE key, THE app SHALL delete any remaining temporary alias and save the entry with the TEE key. ON **Code rejected, cancel**, THE app SHALL delete every temporary alias and save nothing.
 6. WHEN the shown code expires on the check screen, THE screen SHALL offer **Show new code**, which asks for the biometric prompt again.
-7. WHEN the user cancels the check screen, the app goes to the background, or the app process ends, THE app SHALL discard both temporary aliases (in the last case at the next start, R3.7).
+7. WHEN the user cancels the check screen, or the app process ends, THE app SHALL discard both temporary aliases (in the last case at the next start, R3.7).
+8. WHEN the app goes to the background while the check screen shows, THE check screen SHALL stay, with its keys, so that the user can enter the code in another app on the same phone and come back to confirm it.
 
 ### Requirement 5: StrongBox failure counter (M9, M27)
 
@@ -189,13 +190,13 @@ The maintainer's decisions **M1–M44** are recorded in the [design's decision l
 5. WHEN a share arrives, THE app SHALL show its outcome on the result screen of the Codes view, from any screen it was on.
 6. WHILE the Welcome page has not been accepted, or the phone has no Credential Manager, THE app SHALL NOT read a shared picture; it SHALL show the Welcome page or the blocking screen as usual (M26).
 7. A shared picture SHALL be read only from a `content://` address of another app. *[design]* More than 20 shared pictures are refused as a whole, with a message (T34).
-8. AFTER a single code was read from a picture, THE check screen SHALL remind the user to delete that picture. AFTER an export was read from pictures, THE result screen SHALL remind the user more emphatically to delete every picture of the export, because they hold every account. There SHALL be no reminder after the camera, typing or a link. KeltKey SHALL NOT delete a picture itself.
+8. AFTER a single code read from a picture was saved (*Code accepted*), THE app SHALL remind the user in a dialog to delete that picture; the dialog SHALL stay until its **OK** is tapped, also across app switches, and SHALL NOT appear on the check screen. AFTER an export was read from pictures, THE result screen SHALL remind the user more emphatically to delete every picture of the export, because they hold every account. There SHALL be no reminder after the camera, typing or a link. KeltKey SHALL NOT delete a picture itself.
 9. THE entry's channel SHALL be *gallery* for a picture from the photo picker and *shared image* for a shared picture, imported or not (R2.6).
 
-### Requirement 16: Links (M2, M41, M26)
+### Requirement 16: Links (M2, M41, M45, M26)
 
 1. KeltKey SHALL open `otpauth://` and `otpauth-migration://` links, for example a link on a web page.
-2. THE link's text SHALL go through the same parsers and the same recognition as a camera scan: a single TOTP code goes to the check screen, an export part is imported straight into the TEE, HOTP is rejected. The outcome SHALL show on the result screen of the Codes view.
+2. THE link's text SHALL go through the same parsers and the same recognition as a camera scan. A single TOTP code SHALL be saved at once into the TEE, without the check screen (M45), and its management screen SHALL open as the feedback; an export part is imported straight into the TEE, HOTP is rejected, and those outcomes show on the result screen of the Codes view.
 3. THE Welcome gate of R15.6 SHALL apply to links.
 4. THE app SHALL NOT put the link's text into any intent it creates, and SHALL NOT log it. *[design]* T33.
 5. THE entry's channel SHALL be *shared link*, imported or not (R2.6).

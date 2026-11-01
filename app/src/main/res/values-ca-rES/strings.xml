@@ -229,6 +229,7 @@
     </plurals>
     <string name="received_batch_progress">Codis QR de l’exportació importats: %1$d de %2$d. Afegeix els que falten amb la càmera o des d’imatges.</string>
     <string name="picture_delete_code">Suprimeix la imatge d’aquest codi QR quan el codi estigui configurat: conté la clau secreta.</string>
+    <string name="picture_reminder_ok">D’acord</string>
     <string name="picture_delete_export">Ara suprimeix totes les imatges d’aquesta exportació: juntes contenen les claus secretes de tots els seus comptes, i qualsevol que les obtingui pot generar els mateixos codis.</string>
     <string name="code_manage">Gestiona el codi</string>
     <string name="try_strongbox_again">Torna a provar StrongBox per a %1$s</string>

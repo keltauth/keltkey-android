@@ -104,6 +104,33 @@ class TotpImporter(
     }
 
     /**
+     * A single code from an `otpauth://` link (M45): no check screen, so it goes into the TEE only and
+     * is saved at once, as an export entry (M6), with [TotpSource.channel] and `imported = false`. The
+     * whole body runs inside `source.secret.use { }`, so every exit zeroes the secret. Returns the new
+     * entry's id; a failure deletes the alias and rethrows.
+     */
+    suspend fun importDirect(source: TotpSource): String = source.secret.use { secret ->
+        withContext(Dispatchers.IO) {
+            requireWelcome()
+            cleanup.done.await()
+            val id = newId()
+            val alias = TotpKeyStore.teeAlias(id)
+            try {
+                val level = keyStore.import(alias, secret, strongBox = false)
+                repository.insertImported(
+                    entity(id, alias, level, source.issuer, source.userName, source.algorithm, source.digits,
+                        source.periodSeconds, source.channel, imported = false, domain = null, lastUsedAt = null),
+                )
+                Log.i(TAG, "TOTP: saved ${id.take(8)} (${source.channel.name}, direct, ${level.name})")
+                id
+            } catch (e: Throwable) {
+                keyStore.delete(alias)
+                throw e
+            }
+        }
+    }
+
+    /**
      * One part of an export (M6, T9): every TOTP account goes into the TEE only and is saved at
      * once with [channel] and `imported = true` (M3). One account's failure does not stop the
      * others; it is counted as invalid. The `finally` zeroes every secret of the part, also when

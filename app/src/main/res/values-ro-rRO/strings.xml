@@ -229,6 +229,7 @@
     </plurals>
     <string name="received_batch_progress">Coduri QR importate din export: %1$d din %2$d. Adaugă-le pe cele lipsă cu camera sau din imagini.</string>
     <string name="picture_delete_code">Șterge imaginea acestui cod QR după ce codul este configurat: conține cheia secretă.</string>
+    <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Acum șterge toate imaginile acestui export: împreună conțin cheile secrete ale tuturor conturilor sale și oricine le obține poate genera aceleași coduri.</string>
     <string name="code_manage">Gestionează codul</string>
     <string name="try_strongbox_again">Încearcă din nou StrongBox pentru %1$s</string>

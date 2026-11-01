@@ -261,6 +261,7 @@
     </plurals>
     <string name="received_batch_progress">تم استيراد %1$d من %2$d من رموز QR في الملف المصدَّر. أضِف الرموز الناقصة باستخدام الكاميرا أو من الصور.</string>
     <string name="picture_delete_code">احذف صورة رمز QR هذا بعد إعداد الرمز، فهي تحتوي على المفتاح السري.</string>
+    <string name="picture_reminder_ok">حسنًا</string>
     <string name="picture_delete_export">احذف الآن كل صور هذا الملف المصدَّر، فهي معًا تحتوي على المفاتيح السرية لكل حساباته، ويمكن لأي شخص يحصل عليها إنشاء الرموز نفسها.</string>
     <string name="code_manage">إدارة الرمز</string>
     <string name="try_strongbox_again">إعادة تجربة StrongBox مع %1$s</string>

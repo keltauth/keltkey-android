@@ -164,8 +164,9 @@ class MainActivity : FragmentActivity() {
                 // pending as well, for a single code whose import ends before CodesRoute is first composed.
                 val received by addVm.received.collectAsStateWithLifecycle()
                 val pending by addVm.pending.collectAsStateWithLifecycle()
-                LaunchedEffect(received != null || pending != null) {
-                    if (received != null || pending != null) {
+                val openAfterSave by addVm.openAfterSave.collectAsStateWithLifecycle()
+                LaunchedEffect(received != null || pending != null || openAfterSave != null) {
+                    if (received != null || pending != null || openAfterSave != null) {
                         requested = AppScreen.MAIN
                         view = MainView.CODES
                     }
@@ -578,12 +579,9 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // The background closes every open row (M15) and discards a pending entry (M8, T12); a rotation
-        // does neither (§8.2).
-        if (!isChangingConfigurations) {
-            codesVm.closeOpen()
-            addVm.onBackground()
-        }
+        // The background closes every open row (M15); a rotation does not (§8.2). The add, check and
+        // result screens stay, so the user can enter the code at the site and come back (M8).
+        if (!isChangingConfigurations) codesVm.closeOpen()
     }
 
     override fun onResume() {

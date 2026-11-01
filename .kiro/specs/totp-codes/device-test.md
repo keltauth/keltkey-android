@@ -239,6 +239,10 @@ No line may contain a secret, a code, an issuer, a username, the clipboard marke
   | `values-ar/` | `ar` | استخدام صورة بدلاً من ذلك | الكاميرا |
   | `values-iw-rIL/` | `he-IL` | שימוש בתמונה במקום | מצלמה |
 
+- [ ] **165. Same-phone check screen, reminder after the save, link without a check.** (a) Add a code by camera or typing for a site opened in Chrome on the same phone; on the check screen show the code, switch to Chrome, enter it there, and switch back. (b) Add a code from a screenshot in the gallery and tap *Code accepted*; switch to the gallery and back. (c) Tap an `otpauth://totp/…` link in Chrome.
+  *Expected:* (a) the check screen is still there with *Code accepted* (the code may have expired: *Show new code*); confirming saves the code. (b) the check screen shows no reminder; after *Code accepted* a dialog "Delete the picture of this QR code …" appears and stays after the app switch until *OK*. (c) no check screen: the code's management screen opens with the *Shared* origin and the *TEE* pill; logcat `TOTP: saved … (SHARED_LINK, direct, TRUSTED_ENVIRONMENT)`.
+  **Result:**
+
 ## Findings
 
 None yet.

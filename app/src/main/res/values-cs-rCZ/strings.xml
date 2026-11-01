@@ -239,6 +239,7 @@
     </plurals>
     <string name="received_batch_progress">Importované QR kódy exportu: %1$d z %2$d. Chybějící přidejte fotoaparátem nebo z obrázků.</string>
     <string name="picture_delete_code">Jakmile bude kód nastaven, smažte obrázek tohoto QR kódu: obsahuje tajný klíč.</string>
+    <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Nyní smažte všechny obrázky tohoto exportu: dohromady obsahují tajné klíče všech jeho účtů a kdokoli je získá, může vytvářet stejné kódy.</string>
     <string name="code_manage">Spravovat kód</string>
     <string name="try_strongbox_again">Zkusit znovu StrongBox pro %1$s</string>

@@ -220,6 +220,7 @@
     </plurals>
     <string name="received_batch_progress">%1$d af %2$d QR-koder fra eksporten er importeret. Tilføj de manglende med kameraet eller fra billeder.</string>
     <string name="picture_delete_code">Slet billedet af denne QR-kode, når koden er konfigureret: det indeholder den hemmelige nøgle.</string>
+    <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Slet nu alle billeder af denne eksport: tilsammen indeholder billederne de hemmelige nøgler til alle dens konti, og alle, der får fat i dem, kan oprette de samme koder.</string>
     <string name="code_manage">Administrer kode</string>
     <string name="try_strongbox_again">Prøv StrongBox igen for %1$s</string>

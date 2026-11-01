@@ -213,6 +213,7 @@
     </plurals>
     <string name="received_batch_progress">已导入导出内容的 %1$d 个 QR 码（共 %2$d 个）。请使用相机或从图片添加缺少的 QR 码。</string>
     <string name="picture_delete_code">验证码设置完成后，请删除此 QR 码的图片：其中包含密钥。</string>
+    <string name="picture_reminder_ok">确定</string>
     <string name="picture_delete_export">请立即删除此导出内容的所有图片：这些图片合在一起包含其中所有账号的密钥，任何获得它们的人都能生成相同的验证码。</string>
     <string name="code_manage">管理验证码</string>
     <string name="try_strongbox_again">针对 %1$s 重新尝试使用 StrongBox</string>

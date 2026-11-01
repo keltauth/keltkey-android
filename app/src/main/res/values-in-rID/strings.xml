@@ -213,6 +213,7 @@
     </plurals>
     <string name="received_batch_progress">%1$d dari %2$d kode QR ekspor telah diimpor. Tambahkan yang belum ada dengan kamera atau dari gambar.</string>
     <string name="picture_delete_code">Hapus gambar kode QR ini setelah kode disiapkan: gambar itu berisi kunci rahasia.</string>
+    <string name="picture_reminder_ok">Oke</string>
     <string name="picture_delete_export">Sekarang hapus setiap gambar dari ekspor ini: bersama-sama, gambar-gambar itu berisi kunci rahasia semua akunnya, dan siapa pun yang mendapatkannya dapat membuat kode yang sama.</string>
     <string name="code_manage">Kelola kode</string>
     <string name="try_strongbox_again">Coba StrongBox lagi untuk %1$s</string>
