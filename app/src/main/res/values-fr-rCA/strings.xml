@@ -201,6 +201,11 @@
     <string name="origin_shared">Partagé</string>
     <string name="origin_typed">Saisi</string>
     <string name="origin_imported">Importé</string>
+    <string name="explain_origin_camera">Ce code a été ajouté en scannant son code QR avec l’appareil photo.</string>
+    <string name="explain_origin_gallery">Ce code a été ajouté à partir d’une image de son code QR dans la galerie.</string>
+    <string name="explain_origin_shared">Ce code a été ajouté à partir d’une image ou d’un lien qu’une autre application a partagé avec KeltKey.</string>
+    <string name="explain_origin_typed">Ce code a été ajouté en saisissant sa clé secrète, la clé a donc aussi été affichée ailleurs.</string>
+    <string name="explain_origin_imported">Ce code a été importé depuis une exportation de Google Authenticator, une autre application en conserve donc encore une copie.</string>
     <string name="code_manage">Gérer le code</string>
     <string name="try_strongbox_again">Réessayer StrongBox pour %1$s</string>
     <string name="prompt_delete_code_title">Supprimer définitivement le code pour %1$s</string>

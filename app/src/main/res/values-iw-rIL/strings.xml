@@ -207,6 +207,11 @@
     <string name="origin_shared">שותף</string>
     <string name="origin_typed">הוקלד</string>
     <string name="origin_imported">יובא</string>
+    <string name="explain_origin_camera">הקוד הזה נוסף בסריקת קוד ה-QR שלו במצלמה.</string>
+    <string name="explain_origin_gallery">הקוד הזה נוסף מתמונה של קוד ה-QR שלו בגלריה.</string>
+    <string name="explain_origin_shared">הקוד הזה נוסף מתמונה או מקישור שאפליקציה אחרת שיתפה עם KeltKey.</string>
+    <string name="explain_origin_typed">הקוד הזה נוסף בהקלדת המפתח הסודי שלו, כך שהמפתח הוצג גם במקום אחר.</string>
+    <string name="explain_origin_imported">הקוד הזה יובא מייצוא של Google Authenticator, כך שעדיין יש עותק שלו באפליקציה אחרת.</string>
     <string name="code_manage">ניהול הקוד</string>
     <string name="try_strongbox_again">ניסיון חוזר של StrongBox עבור %1$s</string>
     <string name="prompt_delete_code_title">מחיקה לצמיתות של הקוד עבור ⁨%1$s⁩</string>

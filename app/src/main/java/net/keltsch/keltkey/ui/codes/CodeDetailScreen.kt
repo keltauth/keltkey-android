@@ -57,6 +57,7 @@ import net.keltsch.keltkey.ui.credentials.EntryHeaderData
 import net.keltsch.keltkey.ui.credentials.HEADER_GAP
 import net.keltsch.keltkey.ui.credentials.HeaderTrailing
 import net.keltsch.keltkey.ui.credentials.IconAction
+import net.keltsch.keltkey.ui.credentials.OriginMarker
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
 import net.keltsch.keltkey.ui.credentials.PillExplanation
 import net.keltsch.keltkey.ui.credentials.TopBarIcon
@@ -125,11 +126,12 @@ fun CodeDetailScreen(
         ) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
+                    val origin = shownOrigin(entity.channel, entity.imported)
                     EntryHeader(
                         EntryHeaderData(
                             name = name,
                             nameSuffix = null,
-                            tag = stringResource(shownOrigin(entity.channel, entity.imported).label),
+                            origin = OriginMarker(origin.icon, stringResource(origin.label), spoken = false),  // the pill and the row say it
                             user = entity.userName.ifBlank { stringResource(texts.unnamedAccount) },
                             icon = item.icon,
                             broken = !item.hasKey,
@@ -202,7 +204,7 @@ fun CodeDetailScreen(
 /**
  * Status pills, never action chips: every `onClick` is `onExplain(…)`, as on the passkey card. With a
  * key the level pill (`ofCode`), without it *Broken* (M37); then the algorithm pill (`ofAlgorithm`), as a
- * passkey's attestation pill; a ghost adds *Deleted* (`ofCodeTrash`).
+ * passkey's attestation pill; then the origin pill (`ofOrigin`, M44); a ghost adds *Deleted* (`ofCodeTrash`).
  */
 @OptIn(ExperimentalLayoutApi::class)                                           // FlowRow
 @Composable
@@ -214,6 +216,7 @@ private fun Pills(item: CodeItem, countdownWords: String?, onExplain: (PillExpla
             Pill(PillExplanation.CODE_BROKEN, error = true, onExplain)
         }
         Pill(PillExplanation.ofAlgorithm(item.entity.algorithm), error = false, onExplain)
+        Pill(PillExplanation.ofOrigin(shownOrigin(item.entity.channel, item.entity.imported)), error = false, onExplain)
         if (countdownWords != null) Pill(PillExplanation.ofCodeTrash(item.hasKey), error = false, onExplain)
     }
 }

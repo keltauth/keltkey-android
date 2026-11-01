@@ -191,6 +191,11 @@
     <string name="origin_shared">공유됨</string>
     <string name="origin_typed">직접 입력</string>
     <string name="origin_imported">가져옴</string>
+    <string name="explain_origin_camera">이 코드는 카메라로 QR 코드를 스캔하여 추가되었습니다.</string>
+    <string name="explain_origin_gallery">이 코드는 갤러리에 있는 QR 코드 사진에서 추가되었습니다.</string>
+    <string name="explain_origin_shared">이 코드는 다른 앱이 KeltKey와 공유한 사진 또는 링크에서 추가되었습니다.</string>
+    <string name="explain_origin_typed">이 코드는 비밀 키를 입력하여 추가되었으므로 이 키는 다른 곳에도 표시되었습니다.</string>
+    <string name="explain_origin_imported">이 코드는 Google Authenticator 내보내기에서 가져온 것이므로 다른 앱에도 아직 사본이 있습니다.</string>
     <string name="code_manage">코드 관리</string>
     <string name="try_strongbox_again">%1$s에 StrongBox 다시 시도</string>
     <string name="prompt_delete_code_title">%1$s의 코드 영구 삭제</string>

@@ -39,6 +39,7 @@ import net.keltsch.keltkey.ui.credentials.HEADER_GAP
 import net.keltsch.keltkey.ui.credentials.HeaderIcon
 import net.keltsch.keltkey.ui.credentials.HeaderTrailing
 import net.keltsch.keltkey.ui.credentials.IconAction
+import net.keltsch.keltkey.ui.credentials.OriginMarker
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
 import net.keltsch.keltkey.ui.credentials.SwipeRow
 import net.keltsch.keltkey.ui.credentials.countdownText
@@ -49,8 +50,8 @@ import java.util.Date
 
 /**
  * A row of the Codes list (totp-codes M34, §8.1), closed or open. Closed: the passkey row's format
- * through the shared [EntryHeader] with [CODE_TEXTS], the origin tag after the name and, for a repeated
- * name ([showsDate], M33), the creation date in italics; a ghost's header is dimmed and its
+ * through the shared [EntryHeader] with [CODE_TEXTS], the origin icon after the name (spoken, M44)
+ * and, for a repeated name ([showsDate], M33), the creation date in italics; a ghost's header is dimmed and its
  * `auto_delete` marker stays at full opacity (G1f-M7). Open ([open] is this row's, §8.3): the icon, the
  * name in small type at the top-start edge and the code in large type, or *Key destroyed* for a broken
  * entry (M37), on the background of §8.3's table, with the copy control (not for a destroyed row) and
@@ -127,10 +128,11 @@ fun CodeRow(
 private fun RowScope.ClosedContent(item: CodeItem, showsDate: Boolean, now: Long) {
     val entity = item.entity
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
+    val origin = shownOrigin(entity.channel, entity.imported)
     val data = EntryHeaderData(
         name = shownName(item, stringResource(R.string.code_unnamed)),
         nameSuffix = if (showsDate) dateFormat.format(Date(entity.createdAt)) else null,
-        tag = stringResource(shownOrigin(entity.channel, entity.imported).label),
+        origin = OriginMarker(origin.icon, stringResource(origin.label), spoken = true),
         user = entity.userName.ifBlank { stringResource(CODE_TEXTS.unnamedAccount) },
         icon = item.icon,
         broken = !item.hasKey,

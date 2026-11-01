@@ -52,7 +52,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.AttestationTag
-import net.keltsch.keltkey.data.isAttested
 import net.keltsch.keltkey.data.scheduledDeletion
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -323,12 +322,9 @@ private fun PropertyTable(item: CredentialItem, countdownWords: String?, texts: 
     }
 }
 
-/** The `Attestation tag:` value: `🪪 ` prefixed only where the tag is attested (R4.2). */
+/** The `Attestation tag:` value: the plain display string (totp-codes M43); the `verified` icon is the header's. */
 @Composable
-private fun tagValue(tag: AttestationTag): String {
-    val label = stringResource(tag.label())
-    return if (tag.isAttested) stringResource(R.string.attestation_tag_marked, label) else label
-}
+private fun tagValue(tag: AttestationTag): String = stringResource(tag.label())
 
 /** The display string of a stored tag (design §8.1). Display strings live only in strings.xml. */
 @StringRes

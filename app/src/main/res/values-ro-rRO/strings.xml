@@ -201,6 +201,11 @@
     <string name="origin_shared">Distribuit</string>
     <string name="origin_typed">Introdus</string>
     <string name="origin_imported">Importat</string>
+    <string name="explain_origin_camera">Acest cod a fost adăugat prin scanarea codului său QR cu camera.</string>
+    <string name="explain_origin_gallery">Acest cod a fost adăugat dintr-o imagine a codului său QR din galerie.</string>
+    <string name="explain_origin_shared">Acest cod a fost adăugat dintr-o imagine sau dintr-un link distribuit către KeltKey de o altă aplicație.</string>
+    <string name="explain_origin_typed">Acest cod a fost adăugat prin introducerea cheii sale secrete, deci cheia a fost afișată și în altă parte.</string>
+    <string name="explain_origin_imported">Acest cod a fost importat dintr-un export Google Authenticator, deci o altă aplicație are încă o copie a lui.</string>
     <string name="code_manage">Gestionează codul</string>
     <string name="try_strongbox_again">Încearcă din nou StrongBox pentru %1$s</string>
     <string name="prompt_delete_code_title">Șterge definitiv codul pentru %1$s</string>

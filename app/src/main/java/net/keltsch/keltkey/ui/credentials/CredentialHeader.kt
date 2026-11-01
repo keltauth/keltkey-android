@@ -1,5 +1,6 @@
 package net.keltsch.keltkey.ui.credentials
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,7 +9,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -129,8 +128,8 @@ fun headerIconSize(): Dp {
     }
 }
 
-/** What the top line looks like: the name's style, plus the markers appended after it. */
-private data class NameCue(val nameStyle: TextStyle, val markers: List<String>)
+/** What the top line looks like: the name's style. */
+private data class NameCue(val nameStyle: TextStyle)
 
 /**
  * The single place for the broken state's presentation on the **name line** (M9, D21).
@@ -138,16 +137,13 @@ private data class NameCue(val nameStyle: TextStyle, val markers: List<String>)
  * lives in these two functions (favicon-manual-refresh M9, M10, T12).
  *
  * To flip to the `❌` variant (M9 says the maintainer may): delete the `textDecoration`
- * line and uncomment the `broken` marker line. That is still a one-line change here, but no
- * longer the only broken-state edit in the codebase: the chip's cue is [BrokenChipOverlay]'s.
+ * line and draw a `broken_marker` text after the name in [EntryHeader]. That is no longer the
+ * only broken-state edit in the codebase: the chip's cue is [BrokenChipOverlay]'s. The attested
+ * passkey's `verified` icon is drawn by [EntryHeader] itself (totp-codes §8.4, M43).
  */
 @Composable
-private fun brokenCue(base: TextStyle, broken: Boolean, attested: Boolean): NameCue = NameCue(
+private fun brokenCue(base: TextStyle, broken: Boolean): NameCue = NameCue(
     nameStyle = if (broken) base.copy(textDecoration = TextDecoration.LineThrough) else base,
-    markers = buildList {
-        if (attested) add(stringResource(R.string.attestation_marker))
-        // `❌` variant: if (broken) add(stringResource(R.string.broken_marker))
-    },
 )
 
 /** The prohibition sign's stroke, as a fraction of the chip: ≈4.4 dp at a 44 dp chip. */
@@ -301,15 +297,18 @@ internal fun HeaderIcon(icon: ImageBitmap?, broken: Boolean, action: IconAction,
     }
 }
 
+/** A code's origin icon after the name; [spoken] gives it [label] as its TalkBack text, else it is decorative. */
+class OriginMarker(@param:DrawableRes val icon: Int, val label: String, val spoken: Boolean)
+
 /**
  * What the shared header shows (totp-codes §8.4, T19). [user] arrives with its fallback already
  * applied; [nameSuffix] (a code's creation date when its name repeats, M33) is drawn italic after the
- * name and never struck through; [tag] (a code's origin, M3) follows it in a small surface.
+ * name and never struck through; [origin] (a code's origin icon, M3, M44) follows it.
  */
 class EntryHeaderData(
     val name: String,
     val nameSuffix: String?,
-    val tag: String?,
+    val origin: OriginMarker?,
     val user: String,
     val icon: ImageBitmap?,
     val broken: Boolean,
@@ -317,7 +316,7 @@ class EntryHeaderData(
 )
 
 /**
- * The two-line passkey block: site icon · stored display name (struck through when broken) + marker /
+ * The two-line passkey block: site icon · stored display name (struck through when broken) + `verified` icon /
  * username · trailing control. The list row and the detail header both use it (M4); it maps the
  * passkey onto [EntryHeader] with [PASSKEY_TEXTS], so it renders and reads exactly as before (T19).
  */
@@ -332,7 +331,7 @@ fun CredentialHeader(
     val data = EntryHeaderData(
         name = entity.displayName,                          // stored (favicon-display-name D4)
         nameSuffix = null,
-        tag = null,
+        origin = null,
         user = entity.displayUser(stringResource(PASSKEY_TEXTS.unnamedAccount)),
         icon = item.icon,
         broken = !item.hasKey,                              // the same signal the list already computes
@@ -342,8 +341,8 @@ fun CredentialHeader(
 }
 
 /**
- * The two-line block of either kind of entry (totp-codes T19): icon · name (struck through when broken)
- * + marker, italic suffix and tag / username · trailing control. [texts] supplies the broken name's
+ * The two-line block of either kind of entry (totp-codes T19, §8.4): icon · name (struck through when
+ * broken) + `verified` icon when attested, italic suffix and origin icon / username · trailing control. [texts] supplies the broken name's
  * TalkBack words, the pencil's and the refresh button's descriptions (T29). TalkBack reads a list row
  * as one element, with the broken word from `nameA11y`.
  */
@@ -355,8 +354,11 @@ fun EntryHeader(
     iconAction: IconAction,
     modifier: Modifier = Modifier,
 ) {
-    val cue = brokenCue(MaterialTheme.typography.titleMedium, data.broken, data.attested)   // §8.5 — the one place for the name line (the chip's cue is BrokenChipOverlay, T12)
+    val cue = brokenCue(MaterialTheme.typography.titleMedium, data.broken)                  // §8.5 — the one place for the name line (the chip's cue is BrokenChipOverlay, T12)
     val nameForA11y = nameA11y(data.name, data.attested, data.broken, texts)               // §8.5 — words, never a style
+
+    // The icons after the name scale with the name line's font, as the emoji did (§8.4).
+    val nameIconSize = with(LocalDensity.current) { MaterialTheme.typography.titleMedium.fontSize.toDp() }
 
     Row(modifier, verticalAlignment = Alignment.Top) {
         HeaderIcon(data.icon, data.broken, iconAction, texts)
@@ -366,7 +368,7 @@ fun EntryHeader(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     // Not a merge boundary: merges into the row (passkey-trash §8.1), so a list row stays one
-                    // TalkBack element. Shrinks before the suffix and the tag do.
+                    // TalkBack element. Shrinks before the suffix and the origin icon do.
                     modifier = Modifier.weight(1f, fill = false).then(
                         if (nameForA11y != null) Modifier.clearAndSetSemantics {
                             contentDescription = nameForA11y       // "<name>, attested", "<name>, broken", or both
@@ -375,14 +377,20 @@ fun EntryHeader(
                 ) {
                     Text(
                         data.name,
-                        Modifier.weight(1f, fill = false),      // shrinks before the marker does
+                        Modifier.weight(1f, fill = false),      // shrinks before the icon does
                         style = cue.nameStyle,                  // LineThrough iff broken
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    cue.markers.forEach { marker ->
+                    if (data.attested) {
                         Spacer(Modifier.width(4.dp))
-                        Text(marker, style = MaterialTheme.typography.titleMedium)   // never struck (D22)
+                        // Decorative: inside the node nameA11y sets, which says "attested" in words (M43).
+                        Icon(
+                            painterResource(R.drawable.ic_verified),
+                            contentDescription = null,
+                            modifier = Modifier.size(nameIconSize),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
                     }
                 }
                 data.nameSuffix?.let { suffix ->
@@ -393,20 +401,15 @@ fun EntryHeader(
                         maxLines = 1,
                     )
                 }
-                data.tag?.let { tag ->
-                    Spacer(Modifier.width(6.dp))
-                    Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ) {
-                        Text(
-                            tag,
-                            Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                        )
-                    }
+                data.origin?.let { origin ->
+                    Spacer(Modifier.width(4.dp))
+                    // Outside the name's node: a broken row reads "<name>, broken", then the origin (M44).
+                    Icon(
+                        painterResource(origin.icon),
+                        contentDescription = if (origin.spoken) origin.label else null,
+                        modifier = Modifier.size(nameIconSize),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             Text(

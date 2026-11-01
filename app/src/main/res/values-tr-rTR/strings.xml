@@ -195,6 +195,11 @@
     <string name="origin_shared">Paylaşıldı</string>
     <string name="origin_typed">Elle girildi</string>
     <string name="origin_imported">İçe aktarıldı</string>
+    <string name="explain_origin_camera">Bu kod, QR kodu kamerayla taranarak eklendi.</string>
+    <string name="explain_origin_gallery">Bu kod, galerideki QR kodu görüntüsünden eklendi.</string>
+    <string name="explain_origin_shared">Bu kod, başka bir uygulamanın KeltKey ile paylaştığı bir görüntüden veya bağlantıdan eklendi.</string>
+    <string name="explain_origin_typed">Bu kod, gizli anahtarı yazılarak eklendi; bu nedenle anahtar başka bir yerde de gösterildi.</string>
+    <string name="explain_origin_imported">Bu kod bir Google Authenticator dışa aktarmasından içe aktarıldı; bu nedenle başka bir uygulamada hâlâ bir kopyası var.</string>
     <string name="code_manage">Kodu yönet</string>
     <string name="try_strongbox_again">%1$s için StrongBox kullanmayı yeniden dene</string>
     <string name="prompt_delete_code_title">%1$s için kodu kalıcı olarak sil</string>

@@ -208,6 +208,11 @@
     <string name="origin_shared">Sdílený</string>
     <string name="origin_typed">Zadaný</string>
     <string name="origin_imported">Importovaný</string>
+    <string name="explain_origin_camera">Tento kód byl přidán naskenováním jeho QR kódu fotoaparátem.</string>
+    <string name="explain_origin_gallery">Tento kód byl přidán z obrázku jeho QR kódu v galerii.</string>
+    <string name="explain_origin_shared">Tento kód byl přidán z obrázku nebo odkazu, který s KeltKey sdílela jiná aplikace.</string>
+    <string name="explain_origin_typed">Tento kód byl přidán zadáním jeho tajného klíče, takže klíč byl zobrazen i jinde.</string>
+    <string name="explain_origin_imported">Tento kód byl importován z exportu Google Authenticator, takže jeho kopii má stále jiná aplikace.</string>
     <string name="code_manage">Spravovat kód</string>
     <string name="try_strongbox_again">Zkusit znovu StrongBox pro %1$s</string>
     <string name="prompt_delete_code_title">Trvale smazat kód pro %1$s</string>

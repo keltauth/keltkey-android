@@ -191,6 +191,11 @@
     <string name="origin_shared">已分享</string>
     <string name="origin_typed">手动输入</string>
     <string name="origin_imported">已导入</string>
+    <string name="explain_origin_camera">此验证码是用相机扫描其 QR 码添加的。</string>
+    <string name="explain_origin_gallery">此验证码是从图库中其 QR 码的图片添加的。</string>
+    <string name="explain_origin_shared">此验证码是从其他应用分享给 KeltKey 的图片或链接添加的。</string>
+    <string name="explain_origin_typed">此验证码是通过输入其密钥添加的，因此该密钥也曾在其他地方显示过。</string>
+    <string name="explain_origin_imported">此验证码是从 Google Authenticator 导出内容导入的，因此其他应用仍保留着它的副本。</string>
     <string name="code_manage">管理验证码</string>
     <string name="try_strongbox_again">针对 %1$s 重新尝试使用 StrongBox</string>
     <string name="prompt_delete_code_title">永久删除 %1$s 的验证码</string>

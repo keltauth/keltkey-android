@@ -207,6 +207,11 @@
     <string name="origin_shared">Поширений</string>
     <string name="origin_typed">Введений</string>
     <string name="origin_imported">Імпортований</string>
+    <string name="explain_origin_camera">Цей код додано скануванням його QR-коду камерою.</string>
+    <string name="explain_origin_gallery">Цей код додано із зображення його QR-коду в галереї.</string>
+    <string name="explain_origin_shared">Цей код додано із зображення або посилання, яким інший додаток поділився з KeltKey.</string>
+    <string name="explain_origin_typed">Цей код додано введенням його секретного ключа, тому ключ також показувався деінде.</string>
+    <string name="explain_origin_imported">Цей код імпортовано з експорту Google Authenticator, тому інший додаток досі зберігає його копію.</string>
     <string name="code_manage">Керувати кодом</string>
     <string name="try_strongbox_again">Спробувати StrongBox знову для %1$s</string>
     <string name="prompt_delete_code_title">Остаточно видалити код для %1$s</string>

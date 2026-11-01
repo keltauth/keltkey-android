@@ -5,6 +5,7 @@ import net.keltsch.keltkey.data.AttestationTag
 import net.keltsch.keltkey.data.isAttested
 import net.keltsch.keltkey.keystore.SecurityLevel
 import net.keltsch.keltkey.totp.TotpAlgorithm
+import net.keltsch.keltkey.ui.codes.ShownOrigin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -41,16 +42,17 @@ class PillExplanationTest {
 
     @Test
     fun theAttestedPillAppearsExactlyWhereIsAttestedSaysSo() {
-        // The presence rule stays tied to the shared predicate that also drives the `🪪` row
-        // marker (R2.3), so the pill cannot drift away from the marker.
+        // The presence rule stays tied to the shared predicate that also drives the `verified` icon
+        // after the name (R2.3, totp-codes M43), so the pill cannot drift away from the icon; the
+        // *Attestation tag:* row shows the plain tag value.
         for (tag in AttestationTag.entries) {
             assertEquals(tag.toString(), tag.isAttested, PillExplanation.ofAttested(tag) != null)
         }
     }
 
     @Test
-    fun thereAreFourteenStatesWithFourteenDistinctTexts() {
-        assertEquals(17, PillExplanation.entries.size)
+    fun thereAreTwentyTwoStatesWithTwentyTwoDistinctTexts() {
+        assertEquals(22, PillExplanation.entries.size)
         val bodies = PillExplanation.entries.map { it.body }
         assertEquals("every pill state needs its own text", bodies.size, bodies.distinct().size)
     }
@@ -140,7 +142,7 @@ class PillExplanationTest {
             R.string.explain_unknown_secure,
         )
         val codeEntries = PillExplanation.entries.filter { it.name.startsWith("CODE_") }
-        assertEquals(9, codeEntries.size)
+        assertEquals(14, codeEntries.size)
         for (e in codeEntries) {
             assertTrue("${e.name} uses a passkey title", e.title !in passkeyKeys)
             assertTrue("${e.name} uses a passkey body", e.body !in passkeyKeys)
@@ -156,6 +158,24 @@ class PillExplanationTest {
         assertEquals(R.string.explain_code_sha1, PillExplanation.CODE_SHA1.body)
         assertEquals(R.string.explain_code_sha256, PillExplanation.CODE_SHA256.body)
         assertEquals(R.string.explain_code_sha512, PillExplanation.CODE_SHA512.body)
+    }
+
+    @Test
+    fun ofOriginMapsEachShownOriginToItsPillTitledWithItsLabel() {
+        val bodies = mapOf(
+            ShownOrigin.CAMERA to R.string.explain_origin_camera,
+            ShownOrigin.GALLERY to R.string.explain_origin_gallery,
+            ShownOrigin.SHARED to R.string.explain_origin_shared,
+            ShownOrigin.TYPED to R.string.explain_origin_typed,
+            ShownOrigin.IMPORTED to R.string.explain_origin_imported,
+        )
+        for (o in ShownOrigin.entries) {
+            val pill = PillExplanation.ofOrigin(o)
+            assertTrue("${pill.name} is not an origin state", pill.name.startsWith("CODE_ORIGIN_"))
+            assertEquals(o.label, pill.title)
+            assertEquals(bodies.getValue(o), pill.body)
+        }
+        assertEquals(5, ShownOrigin.entries.map { PillExplanation.ofOrigin(it) }.distinct().size)
     }
 
     @Test

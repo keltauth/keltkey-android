@@ -190,6 +190,11 @@
     <string name="origin_shared">共有</string>
     <string name="origin_typed">手入力</string>
     <string name="origin_imported">インポート</string>
+    <string name="explain_origin_camera">このコードは、カメラで QR コードをスキャンして追加されました。</string>
+    <string name="explain_origin_gallery">このコードは、ギャラリーにある QR コードの画像から追加されました。</string>
+    <string name="explain_origin_shared">このコードは、別のアプリが KeltKey と共有した画像またはリンクから追加されました。</string>
+    <string name="explain_origin_typed">このコードは秘密鍵を入力して追加されたため、その鍵は別の場所にも表示されていました。</string>
+    <string name="explain_origin_imported">このコードは Google Authenticator のエクスポートからインポートされたため、別のアプリにもまだコピーが残っています。</string>
     <string name="code_manage">コードを管理</string>
     <string name="try_strongbox_again">%1$s で StrongBox を再試行</string>
     <string name="prompt_delete_code_title">%1$s のコードを完全に削除</string>

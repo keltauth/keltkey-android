@@ -201,6 +201,11 @@
     <string name="origin_shared">Compartit</string>
     <string name="origin_typed">Introduït</string>
     <string name="origin_imported">Importat</string>
+    <string name="explain_origin_camera">Aquest codi es va afegir escanejant el seu codi QR amb la càmera.</string>
+    <string name="explain_origin_gallery">Aquest codi es va afegir a partir d’una imatge del seu codi QR de la galeria.</string>
+    <string name="explain_origin_shared">Aquest codi es va afegir a partir d’una imatge o un enllaç que una altra aplicació ha compartit amb KeltKey.</string>
+    <string name="explain_origin_typed">Aquest codi es va afegir escrivint la seva clau secreta, de manera que la clau també es va mostrar en un altre lloc.</string>
+    <string name="explain_origin_imported">Aquest codi es va importar d’una exportació de Google Authenticator, de manera que una altra aplicació encara en conserva una còpia.</string>
     <string name="code_manage">Gestiona el codi</string>
     <string name="try_strongbox_again">Torna a provar StrongBox per a %1$s</string>
     <string name="prompt_delete_code_title">Suprimeix definitivament el codi de %1$s</string>

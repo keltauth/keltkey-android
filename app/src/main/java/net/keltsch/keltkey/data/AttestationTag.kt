@@ -23,7 +23,7 @@ enum class AttestationTag {
     ANDROID_KEY_VIA_CLIENT,
 }
 
-/** Whether a passkey was registered with an attestation statement — the `🪪` marker rule (R2.3). */
+/** Whether a passkey was registered with an attestation statement — the rule for the `verified` icon after its name (R2.3, totp-codes M43). */
 val AttestationTag.isAttested: Boolean
     get() = when (this) {
         AttestationTag.ANDROID_KEY, AttestationTag.ANDROID_KEY_VIA_CLIENT -> true

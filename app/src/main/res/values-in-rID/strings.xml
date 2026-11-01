@@ -191,6 +191,11 @@
     <string name="origin_shared">Dibagikan</string>
     <string name="origin_typed">Diketik</string>
     <string name="origin_imported">Diimpor</string>
+    <string name="explain_origin_camera">Kode ini ditambahkan dengan memindai kode QR-nya menggunakan kamera.</string>
+    <string name="explain_origin_gallery">Kode ini ditambahkan dari gambar kode QR-nya di galeri.</string>
+    <string name="explain_origin_shared">Kode ini ditambahkan dari gambar atau tautan yang dibagikan aplikasi lain ke KeltKey.</string>
+    <string name="explain_origin_typed">Kode ini ditambahkan dengan mengetik kunci rahasianya, jadi kunci itu juga pernah ditampilkan di tempat lain.</string>
+    <string name="explain_origin_imported">Kode ini diimpor dari ekspor Google Authenticator, jadi aplikasi lain masih menyimpan salinannya.</string>
     <string name="code_manage">Kelola kode</string>
     <string name="try_strongbox_again">Coba StrongBox lagi untuk %1$s</string>
     <string name="prompt_delete_code_title">Hapus kode untuk %1$s secara permanen</string>

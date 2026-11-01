@@ -195,6 +195,11 @@
     <string name="origin_shared">Delad</string>
     <string name="origin_typed">Inskriven</string>
     <string name="origin_imported">Importerad</string>
+    <string name="explain_origin_camera">Den här koden lades till genom att dess QR-kod skannades med kameran.</string>
+    <string name="explain_origin_gallery">Den här koden lades till från en bild av dess QR-kod i galleriet.</string>
+    <string name="explain_origin_shared">Den här koden lades till från en bild eller länk som en annan app delade med KeltKey.</string>
+    <string name="explain_origin_typed">Den här koden lades till genom att dess hemliga nyckel skrevs in, så nyckeln visades även någon annanstans.</string>
+    <string name="explain_origin_imported">Den här koden importerades från en export från Google Authenticator, så en annan app har fortfarande en kopia av den.</string>
     <string name="code_manage">Hantera kod</string>
     <string name="try_strongbox_again">Försök med StrongBox igen för %1$s</string>
     <string name="prompt_delete_code_title">Ta bort kod för %1$s permanent</string>

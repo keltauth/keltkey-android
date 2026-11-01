@@ -195,6 +195,11 @@
     <string name="origin_shared">Megosztott</string>
     <string name="origin_typed">Begépelt</string>
     <string name="origin_imported">Importált</string>
+    <string name="explain_origin_camera">Ezt a kódot a QR-kódja kamerával történő beolvasásával adták hozzá.</string>
+    <string name="explain_origin_gallery">Ezt a kódot a galériában lévő, a QR-kódját ábrázoló képből adták hozzá.</string>
+    <string name="explain_origin_shared">Ezt a kódot egy olyan képből vagy linkből adták hozzá, amelyet egy másik alkalmazás osztott meg a KeltKey alkalmazással.</string>
+    <string name="explain_origin_typed">Ezt a kódot a titkos kulcsa begépelésével adták hozzá, így a kulcs máshol is megjelent.</string>
+    <string name="explain_origin_imported">Ezt a kódot egy Google Authenticator-exportból importálták, így egy másik alkalmazásban még mindig megvan a másolata.</string>
     <string name="code_manage">Kód kezelése</string>
     <string name="try_strongbox_again">StrongBox újbóli kipróbálása a következőhöz: %1$s</string>
     <string name="prompt_delete_code_title">Kód végleges törlése: %1$s</string>
