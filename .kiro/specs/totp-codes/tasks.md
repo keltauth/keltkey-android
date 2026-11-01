@@ -257,19 +257,19 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: open otpauth and otpauth-migration links`.
   - _Requirements: R16.1–R16.5_
 
-- [ ] 26. **Catalog completeness for the new texts** (§12). Depends on task 25.
+- [x] 26. **Catalog completeness for the new texts** (§12). Depends on task 25.
   - Check that every key added or changed in tasks 20–25 exists in `values/strings.xml`, in `TRANSLATION_KEYS.md` with its context and in each of the 34 folders; that `attestation_marker` and `attestation_tag_marked` exist nowhere; spot-read `picture_delete_export`, `explain_origin_imported` and `origin_shared` in German, French, Japanese and Arabic against their contexts.
   - Verify: the gate passes, `TranslationCatalogTest` included.
   - Commit only if something was fixed: `fix(i18n): complete the picture, link and origin strings`.
   - _Requirements: R13.4_
 
-- [ ] 27. **README** (§16). Depends on task 26.
+- [x] 27. **README** (§16). Depends on task 26.
   - `README.md`: the feature paragraph names the gallery, shared images, links, the delete reminder and the origin icons; the passkey-list bullet names the `verified` icon and the plain tag; *Security model and limitations* gains the pictures-and-links bullet; the italic notes on checks 29, 35, 36 and 43; check 133's line; checks 154–164 all ⬜ with titles equal to `device-test.md`; the checks paragraph says "Checks 128–164"; *License* names the ten icons.
   - Verify: the gate passes. README checks run 1–164 without gaps; every title of 128–164 matches `device-test.md`; `git diff --stat` touches only `README.md`.
   - Commit `docs: TOTP codes from pictures, shares and links in the README; device checks 154-164`.
   - _Requirements: R15, R16, R17_
 
-- [ ] 28. **Final gate and diff review** (no code change). Depends on tasks 20–27.
+- [x] 28. **Final gate and diff review** (no code change). Depends on tasks 20–27.
   - Fill check 164's table in `device-test.md` from the committed `values-*/strings.xml` (G6).
   - Run the gate from clean: `./gradlew --no-daemon clean assembleDebug testDebugUnitTest lintDebug`. Compare with task 19's baseline: the new test classes of §15, 0 lint errors, at most 20 lint warnings, no Kotlin warning.
   - Review `git diff d23a4be..HEAD`: the *Not changed* files and the earlier spec folders have an empty diff; `versionCode` and `version = 1` are unchanged; no `Migration`; `.kiro/specs/totp-codes/` holds exactly the four files; nothing under `.agents/` is tracked; no `Log` call in `ui/codes`, `ui/LinkActivity.kt`, `ui/MainActivity.kt` or `totp/QrImageReader.kt` logs a URI, a link or a decoded text.

@@ -204,40 +204,40 @@ No line may contain a secret, a code, an issuer, a username, the clipboard marke
 
   | Folder | Tag | `use_picture_instead` | `origin_camera` |
   |---|---|---|---|
-  | `values-en-rGB/` | `en-GB` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-de-rDE/` | `de-DE` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-de-rCH/` | `de-CH` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-fr-rFR/` | `fr-FR` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-fr-rCA/` | `fr-CA` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-it-rIT/` | `it-IT` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-es-rES/` | `es-ES` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-es-rUS/` | `es-US` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-ca-rES/` | `ca-ES` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-pt-rPT/` | `pt-PT` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-pt-rBR/` | `pt-BR` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-nb-rNO/` | `nb-NO` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-da-rDK/` | `da-DK` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-sv-rSE/` | `sv-SE` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-en-rCA/` | `en-CA` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-nl-rNL/` | `nl-NL` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-fi-rFI/` | `fi-FI` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-pl-rPL/` | `pl-PL` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-cs-rCZ/` | `cs-CZ` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-sk-rSK/` | `sk-SK` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-uk-rUA/` | `uk-UA` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-ro-rRO/` | `ro-RO` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-hu-rHU/` | `hu-HU` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-tr-rTR/` | `tr-TR` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-el-rGR/` | `el-GR` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-ja-rJP/` | `ja-JP` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-ko-rKR/` | `ko-KR` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-zh-rCN/` | `zh-CN` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-zh-rTW/` | `zh-TW` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-zh-rHK/` | `zh-HK` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-in-rID/` | `id-ID` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-vi-rVN/` | `vi-VN` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-ar/` | `ar` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
-  | `values-iw-rIL/` | `he-IL` | *(filled from the committed `strings.xml`, task 28)* | *(task 28)* |
+  | `values-en-rGB/` | `en-GB` | Use a picture instead | Camera |
+  | `values-de-rDE/` | `de-DE` | Stattdessen Bild verwenden | Kamera |
+  | `values-de-rCH/` | `de-CH` | Stattdessen Bild verwenden | Kamera |
+  | `values-fr-rFR/` | `fr-FR` | Utiliser une image à la place | Appareil photo |
+  | `values-fr-rCA/` | `fr-CA` | Utiliser une image à la place | Appareil photo |
+  | `values-it-rIT/` | `it-IT` | Usa invece un’immagine | Fotocamera |
+  | `values-es-rES/` | `es-ES` | Usar una imagen en su lugar | Cámara |
+  | `values-es-rUS/` | `es-US` | Usar una imagen en su lugar | Cámara |
+  | `values-ca-rES/` | `ca-ES` | Utilitza una imatge en lloc seu | Càmera |
+  | `values-pt-rPT/` | `pt-PT` | Usar uma imagem em alternativa | Câmara |
+  | `values-pt-rBR/` | `pt-BR` | Usar uma imagem em vez disso | Câmera |
+  | `values-nb-rNO/` | `nb-NO` | Bruk et bilde i stedet | Kamera |
+  | `values-da-rDK/` | `da-DK` | Brug et billede i stedet | Kamera |
+  | `values-sv-rSE/` | `sv-SE` | Använd en bild i stället | Kamera |
+  | `values-en-rCA/` | `en-CA` | Use a picture instead | Camera |
+  | `values-nl-rNL/` | `nl-NL` | In plaats daarvan afbeelding gebruiken | Camera |
+  | `values-fi-rFI/` | `fi-FI` | Käytä sen sijaan kuvaa | Kamera |
+  | `values-pl-rPL/` | `pl-PL` | Zamiast tego użyj obrazu | Aparat |
+  | `values-cs-rCZ/` | `cs-CZ` | Použít místo toho obrázek | Fotoaparát |
+  | `values-sk-rSK/` | `sk-SK` | Použiť namiesto toho obrázok | Fotoaparát |
+  | `values-uk-rUA/` | `uk-UA` | Натомість використати зображення | Камера |
+  | `values-ro-rRO/` | `ro-RO` | Folosește o imagine în schimb | Cameră |
+  | `values-hu-rHU/` | `hu-HU` | Kép használata helyette | Kamera |
+  | `values-tr-rTR/` | `tr-TR` | Bunun yerine görüntü kullan | Kamera |
+  | `values-el-rGR/` | `el-GR` | Χρήση εικόνας αντί αυτού | Κάμερα |
+  | `values-ja-rJP/` | `ja-JP` | 代わりに画像を使用 | カメラ |
+  | `values-ko-rKR/` | `ko-KR` | 대신 사진 사용 | 카메라 |
+  | `values-zh-rCN/` | `zh-CN` | 改用图片 | 相机 |
+  | `values-zh-rTW/` | `zh-TW` | 改用圖片 | 相機 |
+  | `values-zh-rHK/` | `zh-HK` | 改用圖片 | 相機 |
+  | `values-in-rID/` | `id-ID` | Gunakan gambar saja | Kamera |
+  | `values-vi-rVN/` | `vi-VN` | Dùng hình ảnh thay thế | Máy ảnh |
+  | `values-ar/` | `ar` | استخدام صورة بدلاً من ذلك | الكاميرا |
+  | `values-iw-rIL/` | `he-IL` | שימוש בתמונה במקום | מצלמה |
 
 ## Findings
 
