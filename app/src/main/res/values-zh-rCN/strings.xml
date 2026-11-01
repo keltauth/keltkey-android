@@ -186,7 +186,9 @@
     <string name="codes_search_no_match">没有与“%1$s”匹配的验证码</string>
     <string name="codes_empty">还没有验证码。点按 + 即可添加。</string>
     <string name="code_unnamed">未命名验证码</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">相机</string>
+    <string name="origin_gallery">图库</string>
+    <string name="origin_shared">已分享</string>
     <string name="origin_typed">手动输入</string>
     <string name="origin_imported">已导入</string>
     <string name="code_manage">管理验证码</string>

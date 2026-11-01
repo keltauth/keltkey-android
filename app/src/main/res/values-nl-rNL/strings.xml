@@ -191,7 +191,9 @@
     <string name="codes_search_no_match">Er komen geen codes overeen met ‘%1$s’</string>
     <string name="codes_empty">Nog geen codes. Tik op + om er een toe te voegen.</string>
     <string name="code_unnamed">Naamloze code</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Camera</string>
+    <string name="origin_gallery">Galerij</string>
+    <string name="origin_shared">Gedeeld</string>
     <string name="origin_typed">Getypt</string>
     <string name="origin_imported">Geïmporteerd</string>
     <string name="code_manage">Code beheren</string>

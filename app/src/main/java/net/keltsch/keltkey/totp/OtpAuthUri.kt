@@ -1,6 +1,6 @@
 package net.keltsch.keltkey.totp
 
-import net.keltsch.keltkey.data.TotpOrigin
+import net.keltsch.keltkey.data.TotpChannel
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.CharBuffer
@@ -15,7 +15,7 @@ class TotpSource(
     val algorithm: TotpAlgorithm,
     val digits: Int,
     val periodSeconds: Int,
-    val origin: TotpOrigin,
+    val channel: TotpChannel,
 )
 
 /** Result of [OtpAuthUri.parse]. */
@@ -44,8 +44,8 @@ object OtpAuthUri {
 
     private const val SCHEME = "otpauth://"
 
-    /** [text] must start with `otpauth://` (case-insensitive); the result's origin is [TotpOrigin.QR]. */
-    fun parse(text: String): ParsedUri {
+    /** [text] must start with `otpauth://` (case-insensitive); the result's channel is [channel]. */
+    fun parse(text: String, channel: TotpChannel): ParsedUri {
         if (!text.startsWith(SCHEME, ignoreCase = true)) return ParsedUri.Invalid("not otpauth")
         val typeEnd = text.indexOf('/', SCHEME.length)
         if (typeEnd < 0) return ParsedUri.Invalid("no type")
@@ -92,7 +92,7 @@ object OtpAuthUri {
             return ParsedUri.Invalid("secret length")
         }
         return ParsedUri.Totp(
-            TotpSource(TotpSecret(bytes, algorithm), issuer, userName, algorithm, digits, period, TotpOrigin.QR),
+            TotpSource(TotpSecret(bytes, algorithm), issuer, userName, algorithm, digits, period, channel),
         )
     }
 

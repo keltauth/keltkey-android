@@ -190,7 +190,9 @@
     <string name="codes_search_no_match">“%1$s” ile eşleşen kod yok</string>
     <string name="codes_empty">Henüz kod yok. Eklemek için + simgesine dokunun.</string>
     <string name="code_unnamed">Adsız kod</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Kamera</string>
+    <string name="origin_gallery">Galeri</string>
+    <string name="origin_shared">Paylaşıldı</string>
     <string name="origin_typed">Elle girildi</string>
     <string name="origin_imported">İçe aktarıldı</string>
     <string name="code_manage">Kodu yönet</string>

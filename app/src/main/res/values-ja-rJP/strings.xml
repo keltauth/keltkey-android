@@ -185,7 +185,9 @@
     <string name="codes_search_no_match">「%1$s」に一致するコードはありません</string>
     <string name="codes_empty">コードはまだありません。+ をタップして追加してください。</string>
     <string name="code_unnamed">名前のないコード</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">カメラ</string>
+    <string name="origin_gallery">ギャラリー</string>
+    <string name="origin_shared">共有</string>
     <string name="origin_typed">手入力</string>
     <string name="origin_imported">インポート</string>
     <string name="code_manage">コードを管理</string>

@@ -196,7 +196,9 @@
     <string name="codes_search_no_match">Nessun codice corrisponde a «%1$s»</string>
     <string name="codes_empty">Ancora nessun codice. Tocca + per aggiungerne uno.</string>
     <string name="code_unnamed">Codice senza nome</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Fotocamera</string>
+    <string name="origin_gallery">Galleria</string>
+    <string name="origin_shared">Condiviso</string>
     <string name="origin_typed">Digitato</string>
     <string name="origin_imported">Importato</string>
     <string name="code_manage">Gestisci codice</string>

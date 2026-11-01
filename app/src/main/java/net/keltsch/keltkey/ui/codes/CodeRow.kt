@@ -1,6 +1,5 @@
 package net.keltsch.keltkey.ui.codes
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +29,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
-import net.keltsch.keltkey.data.TotpOrigin
 import net.keltsch.keltkey.data.scheduledDeletion
 import net.keltsch.keltkey.totp.grouped
 import net.keltsch.keltkey.ui.credentials.CODE_TEXTS
@@ -132,7 +130,7 @@ private fun RowScope.ClosedContent(item: CodeItem, showsDate: Boolean, now: Long
     val data = EntryHeaderData(
         name = shownName(item, stringResource(R.string.code_unnamed)),
         nameSuffix = if (showsDate) dateFormat.format(Date(entity.createdAt)) else null,
-        tag = stringResource(originLabel(entity.origin)),
+        tag = stringResource(shownOrigin(entity.channel, entity.imported).label),
         user = entity.userName.ifBlank { stringResource(CODE_TEXTS.unnamedAccount) },
         icon = item.icon,
         broken = !item.hasKey,
@@ -182,12 +180,4 @@ private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
             }
         }
     }
-}
-
-/** The origin tag's text (M3). */
-@StringRes
-fun originLabel(origin: TotpOrigin): Int = when (origin) {
-    TotpOrigin.QR -> R.string.origin_qr
-    TotpOrigin.TYPED -> R.string.origin_typed
-    TotpOrigin.IMPORTED -> R.string.origin_imported
 }

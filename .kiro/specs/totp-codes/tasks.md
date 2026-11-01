@@ -208,7 +208,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Verify: the gate passes; `git ls-files .kiro/specs/totp-codes` lists exactly the four files; nothing under `.agents/` is tracked.
   - Commit `docs(spec): TOTP codes from pictures, shared images and links; origin channel and imported; Material Symbols icons`.
 
-- [ ] 20. **Origin as channel plus imported** (§4.1, §5.3, §6.2, §6.4, §8.1, T3, T35, M3, M38). Depends on task 19.
+- [x] 20. **Origin as channel plus imported** (§4.1, §5.3, §6.2, §6.4, §8.1, T3, T35, M3, M38). Depends on task 19.
   - `data/TotpEntity.kt`: `TotpChannel { CAMERA, GALLERY, SHARED_IMAGE, SHARED_LINK, TYPED }` replaces `TotpOrigin`; the `origin` column becomes `channel` and `imported` exactly as §4.1 prints them. `KeltKeyDatabase` stays at `version = 1` with no migration; the build regenerates `1.json`.
   - `totp/OtpAuthUri.kt`: `TotpSource.channel`; `parse(text, channel)`. `totp/ScannedText.kt`: `classify(text, channel)`. `totp/TotpImporter.kt`: `PendingEntry.channel`; `save` stores `imported = false`; `importExported(part, channel)` with `require(channel != TotpChannel.TYPED)` and `imported = true`; the `saved` log lines of G3. `ui/codes/AddCodeViewModel.kt`: the camera classifies with `CAMERA` and imports parts with `CAMERA`. `ui/codes/TextScreen.kt`: `TYPED`.
   - Icons `photo_camera`, `photo_library`, `share`, `keyboard`, `sync_alt` (Conventions). New `ui/codes/OriginRules.kt` (`ShownOrigin`, `shownOrigin`, as §8.1 prints them). `CodeRow` and `CodeDetailScreen` take the tag text and the *Origin:* value from `shownOrigin(…).label` (the icon follows in task 21); `originLabel` is removed.

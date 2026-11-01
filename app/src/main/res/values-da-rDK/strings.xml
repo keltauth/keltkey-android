@@ -190,7 +190,9 @@
     <string name="codes_search_no_match">Ingen koder matcher »%1$s«</string>
     <string name="codes_empty">Ingen koder endnu. Tryk på + for at tilføje en.</string>
     <string name="code_unnamed">Kode uden navn</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Kamera</string>
+    <string name="origin_gallery">Galleri</string>
+    <string name="origin_shared">Delt</string>
     <string name="origin_typed">Indtastet</string>
     <string name="origin_imported">Importeret</string>
     <string name="code_manage">Administrer kode</string>

@@ -190,7 +190,9 @@
     <string name="codes_search_no_match">Inga koder matchar ”%1$s”</string>
     <string name="codes_empty">Inga koder än. Tryck på + för att lägga till en.</string>
     <string name="code_unnamed">Namnlös kod</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Kamera</string>
+    <string name="origin_gallery">Galleri</string>
+    <string name="origin_shared">Delad</string>
     <string name="origin_typed">Inskriven</string>
     <string name="origin_imported">Importerad</string>
     <string name="code_manage">Hantera kod</string>

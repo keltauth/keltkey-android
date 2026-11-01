@@ -186,7 +186,9 @@
     <string name="codes_search_no_match">‘%1$s’에 일치하는 코드가 없습니다</string>
     <string name="codes_empty">아직 코드가 없습니다. +를 탭하여 추가하세요.</string>
     <string name="code_unnamed">이름 없는 코드</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">카메라</string>
+    <string name="origin_gallery">갤러리</string>
+    <string name="origin_shared">공유됨</string>
     <string name="origin_typed">직접 입력</string>
     <string name="origin_imported">가져옴</string>
     <string name="code_manage">코드 관리</string>

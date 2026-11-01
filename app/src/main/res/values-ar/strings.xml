@@ -219,7 +219,9 @@
     <string name="codes_search_no_match">لا تتطابق أي رموز مع «⁨%1$s⁩»</string>
     <string name="codes_empty">لا توجد رموز بعد. انقر على + لإضافة رمز.</string>
     <string name="code_unnamed">رمز بلا اسم</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">الكاميرا</string>
+    <string name="origin_gallery">المعرض</string>
+    <string name="origin_shared">مُشارَك</string>
     <string name="origin_typed">مُدخَل يدويًا</string>
     <string name="origin_imported">مستورَد</string>
     <string name="code_manage">إدارة الرمز</string>

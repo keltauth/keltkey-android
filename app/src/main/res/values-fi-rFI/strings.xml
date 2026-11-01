@@ -191,7 +191,9 @@
     <string name="codes_search_no_match">Mikään koodi ei vastaa hakua ”%1$s”</string>
     <string name="codes_empty">Ei vielä koodeja. Lisää koodi napauttamalla +.</string>
     <string name="code_unnamed">Nimetön koodi</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Kamera</string>
+    <string name="origin_gallery">Galleria</string>
+    <string name="origin_shared">Jaettu</string>
     <string name="origin_typed">Kirjoitettu</string>
     <string name="origin_imported">Tuotu</string>
     <string name="code_manage">Hallinnoi koodia</string>

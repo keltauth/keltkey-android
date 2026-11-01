@@ -129,7 +129,7 @@ fun CodeDetailScreen(
                         EntryHeaderData(
                             name = name,
                             nameSuffix = null,
-                            tag = stringResource(originLabel(entity.origin)),
+                            tag = stringResource(shownOrigin(entity.channel, entity.imported).label),
                             user = entity.userName.ifBlank { stringResource(texts.unnamedAccount) },
                             icon = item.icon,
                             broken = !item.hasKey,
@@ -250,7 +250,7 @@ private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain:
     val e = item.entity
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     val rows = listOf(
-        PropertyRow(stringResource(R.string.label_origin), stringResource(originLabel(e.origin))),
+        PropertyRow(stringResource(R.string.label_origin), stringResource(shownOrigin(e.channel, e.imported).label)),
         PropertyRow(stringResource(R.string.label_algorithm), stringResource(e.algorithm.labelRes)),
         PropertyRow(stringResource(R.string.label_digits), stringResource(R.string.code_digit_count, e.digits)),
         PropertyRow(stringResource(R.string.label_period), stringResource(R.string.code_period, e.periodSeconds)),

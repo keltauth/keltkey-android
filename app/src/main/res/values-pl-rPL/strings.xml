@@ -203,7 +203,9 @@
     <string name="codes_search_no_match">Żaden kod nie pasuje do „%1$s”</string>
     <string name="codes_empty">Nie ma jeszcze kodów. Kliknij +, aby dodać kod.</string>
     <string name="code_unnamed">Kod bez nazwy</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Aparat</string>
+    <string name="origin_gallery">Galeria</string>
+    <string name="origin_shared">Udostępniony</string>
     <string name="origin_typed">Wpisany</string>
     <string name="origin_imported">Zaimportowany</string>
     <string name="code_manage">Zarządzaj kodem</string>

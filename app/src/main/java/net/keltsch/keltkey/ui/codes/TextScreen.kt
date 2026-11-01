@@ -47,7 +47,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
-import net.keltsch.keltkey.data.TotpOrigin
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.totp.Base32
 import net.keltsch.keltkey.totp.Base32Result
 import net.keltsch.keltkey.totp.DomainCheck
@@ -117,7 +117,7 @@ fun TextScreen(
                 algorithm = algorithm,
                 digits = digits,
                 periodSeconds = seconds,
-                origin = TotpOrigin.TYPED,
+                channel = TotpChannel.TYPED,
             )
             handed = true
             onContinue(source, (host as? DomainCheck.Valid)?.host)

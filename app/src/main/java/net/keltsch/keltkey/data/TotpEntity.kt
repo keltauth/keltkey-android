@@ -7,8 +7,11 @@ import androidx.room.PrimaryKey
 import net.keltsch.keltkey.keystore.SecurityLevel
 import net.keltsch.keltkey.totp.TotpAlgorithm
 
-/** How a TOTP entry was added (totp-codes M3); always shown as a tag. Stored by name. */
-enum class TotpOrigin { QR, TYPED, IMPORTED }
+/**
+ * Which way a TOTP entry reached KeltKey (totp-codes §4.1, M3, T35). Stored by name. Whether it came
+ * from a Google Authenticator export is the separate [TotpEntity.imported]; [TYPED] is never imported.
+ */
+enum class TotpChannel { CAMERA, GALLERY, SHARED_IMAGE, SHARED_LINK, TYPED }
 
 /**
  * Metadata of one TOTP entry (totp-codes §4.1, T3). The secret itself lives only as an HMAC key in
@@ -25,7 +28,8 @@ class TotpEntity(
     @ColumnInfo(name = "algorithm") val algorithm: TotpAlgorithm,
     @ColumnInfo(name = "digits") val digits: Int,                           // 6, 7 or 8
     @ColumnInfo(name = "period_seconds") val periodSeconds: Int,            // 10..300
-    @ColumnInfo(name = "origin") val origin: TotpOrigin,                    // QR, TYPED, IMPORTED
+    @ColumnInfo(name = "channel") val channel: TotpChannel,                 // CAMERA, GALLERY, SHARED_IMAGE, SHARED_LINK, TYPED
+    @ColumnInfo(name = "imported") val imported: Boolean,                   // from a Google Authenticator export (M3)
     @ColumnInfo(name = "security_level") val securityLevel: SecurityLevel,
     @ColumnInfo(name = "domain") val domain: String?,                       // ASCII host or null (§10.4)
     @ColumnInfo(name = "icon") val icon: ByteArray?,                        // PNG as for passkeys, null = KeltKey icon

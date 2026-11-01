@@ -202,7 +202,9 @@
     <string name="codes_search_no_match">אין קודים שתואמים לחיפוש \"⁨%1$s⁩\"</string>
     <string name="codes_empty">אין עדיין קודים. כדי להוסיף קוד, לוחצים על +.</string>
     <string name="code_unnamed">קוד ללא שם</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">מצלמה</string>
+    <string name="origin_gallery">גלריה</string>
+    <string name="origin_shared">שותף</string>
     <string name="origin_typed">הוקלד</string>
     <string name="origin_imported">יובא</string>
     <string name="code_manage">ניהול הקוד</string>

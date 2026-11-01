@@ -186,7 +186,9 @@
     <string name="codes_search_no_match">Không có mã nào khớp với “%1$s”</string>
     <string name="codes_empty">Chưa có mã nào. Nhấn vào + để thêm mã.</string>
     <string name="code_unnamed">Mã chưa đặt tên</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Máy ảnh</string>
+    <string name="origin_gallery">Thư viện ảnh</string>
+    <string name="origin_shared">Được chia sẻ</string>
     <string name="origin_typed">Thủ công</string>
     <string name="origin_imported">Đã nhập</string>
     <string name="code_manage">Quản lý mã</string>

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.R
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.totp.EntryText
 import net.keltsch.keltkey.totp.KeptKey
 import net.keltsch.keltkey.totp.MigrationPart
@@ -173,7 +174,7 @@ class AddCodeViewModel(
      */
     fun onScanned(text: String) {
         if (_scan.value != null || _busy.value) return
-        val scanned = ScannedText.classify(text)
+        val scanned = ScannedText.classify(text, TotpChannel.CAMERA)
         Log.i(TAG, "TOTP: scanned ${scanned.javaClass.simpleName}")
         when (scanned) {
             is ScannedText.Totp -> {
@@ -220,7 +221,7 @@ class AddCodeViewModel(
         tracked.done += part.batchIndex
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val report = try {
-                importer.importExported(part)
+                importer.importExported(part, TotpChannel.CAMERA)
             } catch (e: TotpKeyException) {
                 tracked.done -= part.batchIndex
                 if (!CheckFlow.isStale(started, generation)) {
@@ -447,7 +448,7 @@ class AddCodeViewModel(
         algorithm = p.algorithm,
         digits = p.digits,
         periodSeconds = p.periodSeconds,
-        origin = p.origin,
+        channel = p.channel,
         domain = p.domain,
     )
 

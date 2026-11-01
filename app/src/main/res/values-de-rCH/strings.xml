@@ -191,7 +191,9 @@
     <string name="codes_search_no_match">Keine Codes für «%1$s» gefunden</string>
     <string name="codes_empty">Noch keine Codes. Tippe auf +, um einen hinzuzufügen.</string>
     <string name="code_unnamed">Unbenannter Code</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Kamera</string>
+    <string name="origin_gallery">Galerie</string>
+    <string name="origin_shared">Geteilt</string>
     <string name="origin_typed">Eingegeben</string>
     <string name="origin_imported">Importiert</string>
     <string name="code_manage">Code verwalten</string>

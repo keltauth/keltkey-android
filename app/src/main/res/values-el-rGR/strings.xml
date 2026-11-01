@@ -190,7 +190,9 @@
     <string name="codes_search_no_match">Κανένας κωδικός δεν ταιριάζει με «%1$s»</string>
     <string name="codes_empty">Δεν υπάρχουν ακόμη κωδικοί. Πατήστε + για να προσθέσετε έναν.</string>
     <string name="code_unnamed">Κωδικός χωρίς όνομα</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Κάμερα</string>
+    <string name="origin_gallery">Συλλογή</string>
+    <string name="origin_shared">Κοινοποιημένος</string>
     <string name="origin_typed">Πληκτρολογημένος</string>
     <string name="origin_imported">Εισηγμένος</string>
     <string name="code_manage">Διαχείριση κωδικού</string>

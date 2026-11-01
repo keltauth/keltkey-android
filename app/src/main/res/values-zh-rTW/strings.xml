@@ -186,7 +186,9 @@
     <string name="codes_search_no_match">沒有符合「%1$s」的驗證碼</string>
     <string name="codes_empty">尚無驗證碼。輕觸 + 即可新增。</string>
     <string name="code_unnamed">未命名的驗證碼</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">相機</string>
+    <string name="origin_gallery">相簿</string>
+    <string name="origin_shared">已分享</string>
     <string name="origin_typed">手動輸入</string>
     <string name="origin_imported">已匯入</string>
     <string name="code_manage">管理驗證碼</string>

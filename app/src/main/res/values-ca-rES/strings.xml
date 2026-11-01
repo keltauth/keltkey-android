@@ -196,7 +196,9 @@
     <string name="codes_search_no_match">Cap codi coincideix amb «%1$s»</string>
     <string name="codes_empty">Encara no hi ha cap codi. Toca + per afegir-ne un.</string>
     <string name="code_unnamed">Codi sense nom</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Càmera</string>
+    <string name="origin_gallery">Galeria</string>
+    <string name="origin_shared">Compartit</string>
     <string name="origin_typed">Introduït</string>
     <string name="origin_imported">Importat</string>
     <string name="code_manage">Gestiona el codi</string>

@@ -203,7 +203,9 @@
     <string name="codes_search_no_match">Hľadaniu „%1$s“ nezodpovedajú žiadne kódy</string>
     <string name="codes_empty">Zatiaľ žiadne kódy. Klepnutím na + nejaký pridáte.</string>
     <string name="code_unnamed">Kód bez názvu</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Fotoaparát</string>
+    <string name="origin_gallery">Galéria</string>
+    <string name="origin_shared">Zdieľaný</string>
     <string name="origin_typed">Zadaný</string>
     <string name="origin_imported">Importovaný</string>
     <string name="code_manage">Spravovať kód</string>

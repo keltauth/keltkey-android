@@ -1,6 +1,6 @@
 package net.keltsch.keltkey.totp
 
-import net.keltsch.keltkey.data.TotpOrigin
+import net.keltsch.keltkey.data.TotpChannel
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,13 +15,13 @@ class OtpAuthUriTest {
     private val secretBytes = byteArrayOf(0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x21, 0xde.toByte(), 0xad.toByte(), 0xbe.toByte(), 0xef.toByte())
 
     private fun totp(uri: String): TotpSource {
-        val r = OtpAuthUri.parse(uri)
+        val r = OtpAuthUri.parse(uri, TotpChannel.CAMERA)
         if (r !is ParsedUri.Totp) fail("expected Totp for $uri, got $r")
         return (r as ParsedUri.Totp).source
     }
 
     private fun assertInvalid(uri: String) {
-        val r = OtpAuthUri.parse(uri)
+        val r = OtpAuthUri.parse(uri, TotpChannel.CAMERA)
         assertTrue("expected Invalid for $uri, got $r", r is ParsedUri.Invalid)
     }
 
@@ -35,7 +35,15 @@ class OtpAuthUriTest {
         assertEquals("HmacSHA256", s.secret.algorithm)
         assertEquals(8, s.digits)
         assertEquals(60, s.periodSeconds)
-        assertEquals(TotpOrigin.QR, s.origin)
+        assertEquals(TotpChannel.CAMERA, s.channel)
+    }
+
+    @Test
+    fun theGivenChannelReachesTheSource() {
+        for (channel in listOf(TotpChannel.CAMERA, TotpChannel.GALLERY, TotpChannel.SHARED_IMAGE, TotpChannel.SHARED_LINK)) {
+            val r = OtpAuthUri.parse("otpauth://totp/alice?secret=$secret", channel)
+            assertEquals(channel, (r as ParsedUri.Totp).source.channel)
+        }
     }
 
     @Test
@@ -61,9 +69,9 @@ class OtpAuthUriTest {
 
     @Test
     fun hotpIsReportedBeforeTheSecretIsDecoded() {
-        assertEquals(ParsedUri.Hotp, OtpAuthUri.parse("otpauth://hotp/alice?secret=$secret&counter=1"))
-        assertEquals(ParsedUri.Hotp, OtpAuthUri.parse("otpauth://HOTP/alice?secret=not*base32"))
-        assertEquals(ParsedUri.Hotp, OtpAuthUri.parse("otpauth://hotp/alice"))
+        assertEquals(ParsedUri.Hotp, OtpAuthUri.parse("otpauth://hotp/alice?secret=$secret&counter=1", TotpChannel.CAMERA))
+        assertEquals(ParsedUri.Hotp, OtpAuthUri.parse("otpauth://HOTP/alice?secret=not*base32", TotpChannel.CAMERA))
+        assertEquals(ParsedUri.Hotp, OtpAuthUri.parse("otpauth://hotp/alice", TotpChannel.CAMERA))
     }
 
     @Test

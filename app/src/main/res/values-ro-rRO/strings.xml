@@ -196,7 +196,9 @@
     <string name="codes_search_no_match">Niciun cod nu corespunde cu „%1$s”</string>
     <string name="codes_empty">Încă nu există coduri. Atinge + ca să adaugi unul.</string>
     <string name="code_unnamed">Cod fără nume</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Cameră</string>
+    <string name="origin_gallery">Galerie</string>
+    <string name="origin_shared">Distribuit</string>
     <string name="origin_typed">Introdus</string>
     <string name="origin_imported">Importat</string>
     <string name="code_manage">Gestionează codul</string>
