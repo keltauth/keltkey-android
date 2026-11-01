@@ -191,6 +191,7 @@ private fun ScanResult(scan: ScanState, onScanAgain: () -> Unit, onDone: () -> U
                 }
             }
         }
+        is ScanState.TooMany -> Unit                            // received pictures only; the camera never produces it
     }
 }
 

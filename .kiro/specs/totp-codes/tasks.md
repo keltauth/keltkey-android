@@ -227,7 +227,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: Material Symbols icons for a code's origin and an attested passkey; origin pill; plain attestation tag`.
   - _Requirements: R8.1, R12.1, R17.1–R17.5_
 
-- [ ] 22. **Still-picture decoding and the pure receive rules** (§6.6, §7.7 *ReceivedRules*, T30). Depends on task 20.
+- [x] 22. **Still-picture decoding and the pure receive rules** (§6.6, §7.7 *ReceivedRules*, T30). Depends on task 20.
   - New `totp/QrResults.kt` (`takeText`, `luminance`); `QrAnalyzer` uses `takeText`. New `totp/QrImageReader.kt` exactly as §6.6 describes (`PictureText`, `MAX_PICTURE_SIDE`, the header listener, the row copy, the zeroing, the exceptions). `AppContainer`: `qrImageReader`.
   - New `ui/codes/ReceivedRules.kt` as §7.7 prints it (`MAX_PICTURES`, `MAX_LINK_LENGTH`, `PictureCount`, `pictureCount`, `acceptsShareUri`, `acceptsLink`, `PictureOutcome`, `Reminder`, `reminder`, `severalReport`). `ScanState` gains `TooMany` and the `reminder`, `skippedSingle` and `skippedOther` fields of §7.7 (defaults keep the camera unchanged).
   - Tests: new `totp/QrResultsTest`, `ui/codes/ReceivedRulesTest` (§15).

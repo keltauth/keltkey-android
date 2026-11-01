@@ -457,21 +457,40 @@ class AddCodeViewModel(
     }
 }
 
-/** The camera screen's state after a scan (§7.3). */
+/**
+ * The state after a scan (§7.3), or after received pictures or a link (§7.7). The camera passes the
+ * defaults of [Reminder], `skippedSingle` and `skippedOther` and never produces [TooMany].
+ */
 sealed interface ScanState {
     /** An import runs: the progress indicator. */
     data object Importing : ScanState
 
     /** A message ([text]) with *Scan again*: HOTP, not a TOTP code, an unusable code, a failed import. */
-    class Message(@param:StringRes val text: Int) : ScanState
+    class Message(@param:StringRes val text: Int, val reminder: Reminder = Reminder.NONE) : ScanState
 
-    /** An export part was imported: the counts, and the batch's progress ([done] of [size] parts). */
-    class Report(val saved: Int, val hotp: Int, val invalid: Int, val done: Int, val size: Int) : ScanState {
+    /**
+     * An export part was imported: the counts, and the batch's progress ([done] of [size] parts). For
+     * several pictures also the pictures skipped with a single code ([skippedSingle]) or for any other
+     * reason ([skippedOther]).
+     */
+    class Report(
+        val saved: Int,
+        val hotp: Int,
+        val invalid: Int,
+        val done: Int,
+        val size: Int,
+        val reminder: Reminder = Reminder.NONE,
+        val skippedSingle: Int = 0,
+        val skippedOther: Int = 0,
+    ) : ScanState {
         val complete: Boolean get() = done >= size
     }
 
     /** A part of the tracked batch that was already imported: nothing is imported again. */
-    class Duplicate(val done: Int, val size: Int) : ScanState
+    class Duplicate(val done: Int, val size: Int, val reminder: Reminder = Reminder.NONE) : ScanState
+
+    /** More than [max] pictures were received: none is read. */
+    class TooMany(val max: Int) : ScanState
 }
 
 /** The tracked export batch (§7.3): its id, its size and the indices already imported. */

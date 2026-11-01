@@ -11,7 +11,6 @@ import com.google.zxing.DecodeHintType
 import com.google.zxing.FormatException
 import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
-import com.google.zxing.ResultMetadataType
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import java.util.concurrent.atomic.AtomicBoolean
@@ -19,8 +18,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * The QR decoder on CameraX frames (totp-codes §6.5, T1, T22, R3.9), on the device only, with ZXing
  * core. Each frame's Y plane is copied row by row into one app-owned array, decoded, and the array is
- * zeroed in `finally`. After the first decode the result's raw bytes and byte segments are zeroed and
- * the text goes to [onText] once, on the main thread; every later frame is closed unread. ZXing's
+ * zeroed in `finally`. After the first decode the result's raw bytes and byte segments are zeroed
+ * ([QrResults.takeText]) and the text goes to [onText] once, on the main thread; every later frame is closed unread. ZXing's
  * internal copies (the binarized bit matrix) cannot be zeroed and are left to garbage collection. QR
  * codes are orientation-free, so frames are not rotated.
  */
@@ -58,10 +57,7 @@ class QrAnalyzer(private val onText: (String) -> Unit) : ImageAnalysis.Analyzer 
                 null
             }
             if (result != null && delivered.compareAndSet(false, true)) {
-                val text = result.text
-                result.rawBytes?.fill(0)
-                (result.resultMetadata?.get(ResultMetadataType.BYTE_SEGMENTS) as? List<*>)
-                    ?.forEach { (it as? ByteArray)?.fill(0) }
+                val text = QrResults.takeText(result)
                 main.post { onText(text) }
             }
         } finally {
