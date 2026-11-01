@@ -403,6 +403,19 @@ class AddCodeViewModel(
         return readPicture(uri)
     }
 
+    /**
+     * An `otpauth://` or `otpauth-migration://` link (§7.7, T33): first [leave], then through [dispatch]
+     * with the channel `SHARED_LINK`, as one camera scan; a link that fails [acceptsLink] is
+     * `link_invalid_code`. The link is never logged or kept.
+     */
+    fun receiveLink(text: String) {
+        leave()
+        Log.i(TAG, "Receive: link")
+        val sink: (ScanState?) -> Unit = { _received.value = it?.let { s -> Received(TotpChannel.SHARED_LINK, s) } }
+        if (acceptsLink(text)) dispatch(text, TotpChannel.SHARED_LINK, sink)
+        else sink(ScanState.Message(R.string.link_invalid_code))
+    }
+
     /** *Scan again* / *Scan next code*: the camera screen scans with a fresh analyzer. */
     fun scanAgain() {
         if (_scan.value is ScanState.Importing) return

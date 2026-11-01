@@ -22,6 +22,7 @@ import net.keltsch.keltkey.totp.TotpImporter
 import net.keltsch.keltkey.totp.TotpKeyCleanup
 import net.keltsch.keltkey.totp.TotpKeyStore
 import net.keltsch.keltkey.totp.TotpSettings
+import net.keltsch.keltkey.ui.ReceivedInbox
 import net.keltsch.keltkey.verification.CallerVerifier
 import net.keltsch.keltkey.verification.DigitalAssetLinks
 import net.keltsch.keltkey.verification.PrivilegedAllowlist
@@ -59,6 +60,7 @@ class AppContainer(context: Context) {
         )
     }
     val qrImageReader: QrImageReader by lazy { QrImageReader(appContext.contentResolver) }
+    val receivedInbox: ReceivedInbox by lazy { ReceivedInbox() }
     val codeClipboard: CodeClipboard by lazy {
         CodeClipboard(appContext, appContext.getSharedPreferences("clipboard", Context.MODE_PRIVATE))
     }

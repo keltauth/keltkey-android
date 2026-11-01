@@ -250,7 +250,7 @@ Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [dev
   - Commit `feat: KeltKey is a share target for images with TOTP QR codes and exports`.
   - _Requirements: R15.2, R15.5, R15.6, R15.7_
 
-- [ ] 25. **Links** (§7.7, T33, M41). Depends on task 24.
+- [x] 25. **Links** (§7.7, T33, M41). Depends on task 24.
   - New `ui/ReceivedInbox.kt` (`ReceivedInbox`, `ACTION_RECEIVED_LINK`) and `ui/LinkActivity.kt` (§7.7). `AppContainer`: `receivedInbox`. `AndroidManifest.xml`: `LinkActivity` with its attributes (`autoRemoveFromRecents` included), filter and comment (§7.7).
   - `MainActivity.handleIncoming`: `ACTION_RECEIVED_LINK` takes the inbox's link and calls `addVm.receiveLink(text)`. `AddCodeViewModel.receiveLink` (§7.7), which uses `link_invalid_code` from task 23.
   - Verify: the gate passes, ≤ 20 lint warnings, no Kotlin warning. Read `LinkActivity`: it finishes in `onCreate` on every path and starts `MainActivity` with an intent without data or extras; `grep -rn "dataString" app/src/main` finds only `LinkActivity`. The catalog line reads 250 / 238 / 12 / 8.

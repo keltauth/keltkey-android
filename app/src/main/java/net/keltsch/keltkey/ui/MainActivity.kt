@@ -512,9 +512,10 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * A share of pictures (§7.7, T32): read only when the main screen may show, i.e. the Welcome is
-     * accepted and the phone has a Credential Manager (M26); otherwise it is dropped and nothing is read.
-     * A relaunch from the recents screen repeats an old base intent and is ignored. The URIs are never logged.
+     * A share of pictures (§7.7, T32) or a link handed over by [LinkActivity] through the [ReceivedInbox]
+     * (T33): read only when the main screen may show, i.e. the Welcome is accepted and the phone has a
+     * Credential Manager (M26); otherwise it is dropped and nothing is read. A relaunch from the recents
+     * screen repeats an old base intent and is ignored. The URIs and the link are never logged.
      */
     private fun handleIncoming(intent: Intent) {
         if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
@@ -527,6 +528,11 @@ class MainActivity : FragmentActivity() {
             Intent.ACTION_SEND_MULTIPLE -> {
                 val uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) ?: clipUris(intent)
                 if (mayReceive()) addVm.receivePictures(uris, TotpChannel.SHARED_IMAGE)
+            }
+            ACTION_RECEIVED_LINK -> {
+                // Only LinkActivity fills the inbox, so this action from another app finds nothing.
+                val text = appContainer.receivedInbox.takeLink() ?: return
+                if (mayReceive()) addVm.receiveLink(text)
             }
         }
     }

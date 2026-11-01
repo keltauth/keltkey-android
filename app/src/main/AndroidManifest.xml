@@ -44,6 +44,24 @@
             </intent-filter>
         </activity>
 
+        <!-- Trampoline for otpauth:// and otpauth-migration:// links, without UI: it hands the link to MainActivity in-process and starts it with an intent without data or extras, so the link (secret included) stays out of every intent KeltKey creates and out of the recents screen (totp-codes T33). -->
+        <activity
+            android:name=".ui.LinkActivity"
+            android:autoRemoveFromRecents="true"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="otpauth" />
+                <data android:scheme="otpauth-migration" />
+            </intent-filter>
+        </activity>
+
         <!-- Credential Manager provider: passkeys only (see res/xml/provider.xml). -->
         <service
             android:name=".provider.KeltKeyCredentialProviderService"
