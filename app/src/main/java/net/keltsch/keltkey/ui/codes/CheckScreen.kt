@@ -158,6 +158,8 @@ fun CheckScreen(
                     }
                 }
             }
+            // In the reading path to the button, while the site usually still shows the QR code (M49).
+            BackupReminder()
             Button(onClick = onAccept, enabled = verdicts, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.code_accepted))
             }
@@ -173,5 +175,21 @@ fun CheckScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * The backup reminder (totp-codes M49): a warning sign and one sentence, directly above *Code accepted*
+ * and at the top of a link's after-save dialog. The sign is decorative; the sentence says it.
+ */
+@Composable
+internal fun BackupReminder() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(
+            painterResource(R.drawable.ic_warning),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+        )
+        Text(stringResource(R.string.code_backup_reminder), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
     }
 }

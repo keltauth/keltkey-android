@@ -280,8 +280,8 @@
     <string name="code_show_a11y">להציג את הקוד</string>
     <string name="copy_code">העתקת הקוד</string>
     <string name="add_code">הוספת קוד</string>
-    <string name="code_add_description">‏KeltKey שומרת את המפתח של הקוד הזה בהגנת החומרה המאובטחת של הטלפון. אי אפשר יהיה להעתיק אותו החוצה מאוחר יותר, אפילו לא לגיבוי. לכן כדאי לסרוק את קוד ה-QR גם במכשיר אחר עם KeltKey, או לוודא שהאתר מספק קודי שחזור.</string>
-    <string name="code_import_description">‏KeltKey שומרת את הקודים המיובאים בהגנת החומרה המאובטחת של הטלפון. אי אפשר יהיה לייצא אותם שוב מאוחר יותר, אפילו לא לגיבוי. לכן כדאי לשמור אותם גם באפליקציית האימות האחרת, או לוודא שהאתרים מספקים קודי שחזור.</string>
+    <string name="code_backup_reminder">לא לשכוח להוסיף את הקוד הזה גם למכשיר אחר עם KeltKey, או לשמור את קודי השחזור של האתר.</string>
+    <string name="code_import_description">‏KeltKey שומרת את הקודים המיובאים בהגנת החומרה המאובטחת של הטלפון. אי אפשר יהיה לייצא אותם שוב מאוחר יותר. כדי לשמור גיבוי, אפשר להשאיר אותם באפליקציית האימות האחרת, להוסיף אותם למכשיר אחר עם KeltKey או לשמור את קודי השחזור של האתרים.</string>
     <string name="text_title">הזנת פרטי הקוד</string>
     <string name="secret_label">מפתח סודי</string>
     <string name="issuer_label">מנפיק</string>

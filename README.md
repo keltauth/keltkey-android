@@ -338,6 +338,7 @@ No emulator or StrongBox device was available during development, so these are c
 165. ⬜ **Same-phone check screen, reminder after the save, link without a check** — the check screen survives a switch to the browser; the delete-the-picture reminder appears after *Code accepted* and stays until *OK*; a single code from a link is saved without a check screen and its management screen opens.
 166. ⬜ **Origin pills, table texts and the copies box** — each origin pill shows its icon before its word, *Origin:* spells the origin out, and the collapsed *Where copies of this key may exist* box lists the copies for that origin.
 167. ⬜ **Site icon offer** — a code with an `image` parameter (created on [verifyr.com](https://www.verifyr.com/en/otp/check)) or a domain-like issuer offers *Download the icon* and *Set the domain to …* after the save, both unticked; only what is ticked happens.
+168. ⬜ **Where the advice appears** — no advice text on the camera and text screens; the backup reminder with a warning sign sits directly above *Code accepted* and at the top of a link code's dialog; an import report is followed by its advice.
 
 ## License
 

@@ -38,6 +38,7 @@ fun AfterSaveDialog(afterSave: AfterSave, onOk: (download: Boolean, setDomain: B
         title = offer?.let { { Text(stringResource(R.string.icon_offer_title)) } },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (afterSave.backup) BackupReminder()
                 if (afterSave.reminder != Reminder.NONE) {
                     Text(stringResource(R.string.picture_delete_code), style = MaterialTheme.typography.bodyMedium)
                 }

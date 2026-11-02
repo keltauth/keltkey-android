@@ -258,8 +258,8 @@
     <string name="code_show_a11y">코드 표시</string>
     <string name="copy_code">코드 복사</string>
     <string name="add_code">코드 추가</string>
-    <string name="code_add_description">KeltKey는 이 코드의 키를 휴대전화의 보안 하드웨어로 보호하여 보관합니다. 나중에 백업용으로도 외부로 복사할 수 없습니다. 따라서 KeltKey가 있는 다른 기기로도 QR 코드를 스캔하거나 사이트에서 복구 코드를 받아 두세요.</string>
-    <string name="code_import_description">KeltKey는 가져온 코드를 휴대전화의 보안 하드웨어로 보호하여 보관합니다. 나중에 백업용으로도 다시 내보낼 수 없습니다. 따라서 다른 인증 앱에도 남겨 두거나 사이트에서 복구 코드를 받아 두세요.</string>
+    <string name="code_backup_reminder">이 코드를 KeltKey가 있는 다른 기기에도 추가하거나 사이트의 복구 코드를 저장해 두세요.</string>
+    <string name="code_import_description">KeltKey는 가져온 코드를 휴대전화의 보안 하드웨어로 보호하여 보관합니다. 나중에 다시 내보낼 수 없습니다. 백업을 남기려면 다른 인증 앱에 그대로 두거나, KeltKey가 있는 다른 기기에도 추가하거나, 사이트의 복구 코드를 저장하세요.</string>
     <string name="text_title">코드 세부정보 입력</string>
     <string name="secret_label">비밀 키</string>
     <string name="issuer_label">발급자</string>

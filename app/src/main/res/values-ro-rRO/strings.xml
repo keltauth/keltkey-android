@@ -274,8 +274,8 @@
     <string name="code_show_a11y">afișează codul</string>
     <string name="copy_code">Copiază codul</string>
     <string name="add_code">Adaugă cod</string>
-    <string name="code_add_description">KeltKey păstrează cheia acestui cod protejată de hardware-ul securizat al telefonului. Mai târziu nu va putea fi copiată, nici măcar pentru o copie de rezervă. Așa că scanează codul QR și cu alt dispozitiv cu KeltKey sau asigură-te că site-ul îți oferă coduri de recuperare.</string>
-    <string name="code_import_description">KeltKey păstrează codurile importate protejate de hardware-ul securizat al telefonului. Mai târziu nu vor putea fi exportate din nou, nici măcar pentru o copie de rezervă. Păstrează-le și în cealaltă aplicație de autentificare sau asigură-te că site-urile îți oferă coduri de recuperare.</string>
+    <string name="code_backup_reminder">Nu uita să adaugi acest cod și pe alt dispozitiv cu KeltKey sau să salvezi codurile de recuperare ale site-ului.</string>
+    <string name="code_import_description">KeltKey păstrează codurile importate protejate de hardware-ul securizat al telefonului. Mai târziu nu vor putea fi exportate din nou. Pentru o copie de rezervă, păstrează-le în cealaltă aplicație de autentificare, adaugă-le pe alt dispozitiv cu KeltKey sau salvează codurile de recuperare ale site-urilor.</string>
     <string name="text_title">Introdu detaliile codului</string>
     <string name="secret_label">Cheie secretă</string>
     <string name="issuer_label">Emitent</string>

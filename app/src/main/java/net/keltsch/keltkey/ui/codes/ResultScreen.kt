@@ -71,10 +71,7 @@ fun ResultScreen(
             Card(Modifier.fillMaxWidth()) {
                 ScanResult(state, R.string.received_batch_progress)
             }
-            Text(
-                stringResource(if (state is ScanState.Report) R.string.code_import_description else R.string.code_add_description),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (state is ScanState.Report) Text(stringResource(R.string.code_import_description), style = MaterialTheme.typography.bodyMedium)
             PictureReminder(reminderOf(state))
             when (state) {
                 ScanState.Importing -> Unit                      // back leaves (§7.3)

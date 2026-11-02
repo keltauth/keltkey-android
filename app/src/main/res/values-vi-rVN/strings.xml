@@ -258,8 +258,8 @@
     <string name="code_show_a11y">hiện mã</string>
     <string name="copy_code">Sao chép mã</string>
     <string name="add_code">Thêm mã</string>
-    <string name="code_add_description">KeltKey giữ khoá của mã này được bảo vệ bởi phần cứng bảo mật của điện thoại. Sau này không thể sao chép khoá ra ngoài, kể cả để sao lưu. Vì vậy, hãy quét mã QR bằng một thiết bị khác có KeltKey, hoặc đảm bảo trang web cung cấp mã khôi phục cho bạn.</string>
-    <string name="code_import_description">KeltKey giữ các mã đã nhập được bảo vệ bởi phần cứng bảo mật của điện thoại. Sau này không thể xuất lại các mã đó, kể cả để sao lưu. Vì vậy, hãy giữ chúng cả trong ứng dụng xác thực khác của bạn, hoặc đảm bảo các trang web cung cấp mã khôi phục cho bạn.</string>
+    <string name="code_backup_reminder">Hãy nhớ thêm mã này vào một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của trang web.</string>
+    <string name="code_import_description">KeltKey giữ các mã đã nhập được bảo vệ bởi phần cứng bảo mật của điện thoại. Sau này không thể xuất lại các mã đó. Để có bản sao lưu, hãy giữ chúng trong ứng dụng xác thực khác của bạn, thêm chúng vào một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của các trang web.</string>
     <string name="text_title">Nhập thông tin mã</string>
     <string name="secret_label">Khoá bí mật</string>
     <string name="issuer_label">Nhà phát hành</string>

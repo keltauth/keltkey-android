@@ -306,8 +306,8 @@
     <string name="code_show_a11y">عرض الرمز</string>
     <string name="copy_code">نسخ الرمز</string>
     <string name="add_code">إضافة رمز</string>
-    <string name="code_add_description">يحتفظ KeltKey بمفتاح هذا الرمز محميًا بالأجهزة الآمنة في هاتفك. ولا يمكن نسخه إلى الخارج لاحقًا، ولا حتى لإنشاء نسخة احتياطية. لذا امسح رمز QR أيضًا بجهاز آخر يعمل عليه KeltKey، أو تأكد من أن الموقع يمنحك رموز استرداد.</string>
-    <string name="code_import_description">يحتفظ KeltKey بالرموز المستوردة محمية بالأجهزة الآمنة في هاتفك. ولا يمكن تصديرها مرة أخرى لاحقًا، ولا حتى لإنشاء نسخة احتياطية. لذا احتفظ بها أيضًا في تطبيق المصادقة الآخر، أو تأكد من أن المواقع تمنحك رموز استرداد.</string>
+    <string name="code_backup_reminder">تذكّر أن تضيف هذا الرمز أيضًا إلى جهاز آخر يعمل عليه KeltKey، أو أن تحفظ رموز الاسترداد الخاصة بالموقع.</string>
+    <string name="code_import_description">يحتفظ KeltKey بالرموز المستوردة محمية بالأجهزة الآمنة في هاتفك. ولا يمكن تصديرها مرة أخرى لاحقًا. للاحتفاظ بنسخة احتياطية، اتركها في تطبيق المصادقة الآخر، أو أضفها إلى جهاز آخر يعمل عليه KeltKey، أو احفظ رموز الاسترداد الخاصة بالمواقع.</string>
     <string name="text_title">إدخال تفاصيل الرمز</string>
     <string name="secret_label">المفتاح السري</string>
     <string name="issuer_label">الجهة المُصدِرة</string>

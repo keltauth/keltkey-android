@@ -145,7 +145,6 @@ fun TextScreen(
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.code_add_description), style = MaterialTheme.typography.bodyMedium)
             OutlinedTextField(
                 value = secret,
                 onValueChange = {

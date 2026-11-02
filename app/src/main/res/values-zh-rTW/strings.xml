@@ -258,8 +258,8 @@
     <string name="code_show_a11y">顯示驗證碼</string>
     <string name="copy_code">複製驗證碼</string>
     <string name="add_code">新增驗證碼</string>
-    <string name="code_add_description">KeltKey 會在手機安全硬體的保護下保存這個驗證碼的金鑰。之後無法將其複製出來，即使用於備份也不行。因此，請同時用另一部裝有 KeltKey 的裝置掃描這個 QR 圖碼，或確認網站會提供復原碼給你。</string>
-    <string name="code_import_description">KeltKey 會在手機安全硬體的保護下保存匯入的驗證碼。之後無法再次匯出，即使用於備份也不行。因此，請同時在你的其他驗證器應用程式中保留它們，或確認網站會提供復原碼給你。</string>
+    <string name="code_backup_reminder">記得也在另一部裝有 KeltKey 的裝置上新增這個驗證碼，或儲存網站的復原碼。</string>
+    <string name="code_import_description">KeltKey 會在手機安全硬體的保護下保存匯入的驗證碼。之後無法再次匯出。如需備份，請將它們保留在你的其他驗證器應用程式中、新增到另一部裝有 KeltKey 的裝置上，或儲存網站的復原碼。</string>
     <string name="text_title">輸入驗證碼詳細資料</string>
     <string name="secret_label">秘密金鑰</string>
     <string name="issuer_label">發行者</string>

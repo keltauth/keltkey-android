@@ -142,8 +142,8 @@ class AddCodeViewModel(
         if (download || (setDomain && offer.domain != null)) applyIconOffer(offer, download, setDomain && offer.domain != null)
     }
 
-    private fun showAfterSave(id: String, reminder: Reminder, offer: IconOffer?) {
-        if (reminder != Reminder.NONE || offer != null) _afterSave.value = AfterSave(id, reminder, offer)
+    private fun showAfterSave(id: String, reminder: Reminder, offer: IconOffer?, backup: Boolean = false) {
+        if (backup || reminder != Reminder.NONE || offer != null) _afterSave.value = AfterSave(id, reminder, offer, backup)
     }
 
     private val _error = MutableStateFlow<AddError?>(null)
@@ -297,7 +297,7 @@ class AddCodeViewModel(
             _busy.value = false
             sink(null)
             _openAfterSave.value = id
-            showAfterSave(id, Reminder.NONE, offer)
+            showAfterSave(id, Reminder.NONE, offer, backup = true)   // a link had no check screen (M49)
         }
     }
 

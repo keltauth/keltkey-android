@@ -257,8 +257,8 @@
     <string name="code_show_a11y">コードを表示する</string>
     <string name="copy_code">コードをコピー</string>
     <string name="add_code">コードを追加</string>
-    <string name="code_add_description">KeltKey は、このコードの鍵をスマートフォンの安全なハードウェアで保護して保管します。後から外部にコピーすることはできず、バックアップのためでもできません。そのため、KeltKey を入れた別のデバイスでも QR コードをスキャンするか、サイトから復元コードを受け取ってください。</string>
-    <string name="code_import_description">KeltKey は、インポートしたコードをスマートフォンの安全なハードウェアで保護して保管します。後から再度エクスポートすることはできず、バックアップのためでもできません。そのため、別の認証システム アプリにも残しておくか、サイトから復元コードを受け取ってください。</string>
+    <string name="code_backup_reminder">このコードを KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存しておいてください。</string>
+    <string name="code_import_description">KeltKey は、インポートしたコードをスマートフォンの安全なハードウェアで保護して保管します。後から再度エクスポートすることはできません。バックアップを残すには、別の認証システム アプリにも残しておくか、KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存してください。</string>
     <string name="text_title">コードの詳細を入力</string>
     <string name="secret_label">秘密鍵</string>
     <string name="issuer_label">発行元</string>

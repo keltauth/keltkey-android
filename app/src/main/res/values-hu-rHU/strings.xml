@@ -265,8 +265,8 @@
     <string name="code_show_a11y">kód megjelenítése</string>
     <string name="copy_code">Kód másolása</string>
     <string name="add_code">Kód hozzáadása</string>
-    <string name="code_add_description">A KeltKey a kód kulcsát a telefon biztonságos hardverének védelmével tárolja. Később nem másolható ki, biztonsági mentéshez sem. Ezért a QR-kódot olvassa be egy másik, KeltKeyt futtató eszközzel is, vagy gondoskodjon arról, hogy a webhely helyreállítási kódokat adjon.</string>
-    <string name="code_import_description">A KeltKey az importált kódokat a telefon biztonságos hardverének védelmével tárolja. Később nem exportálhatók újra, biztonsági mentéshez sem. Ezért tartsa meg őket a másik hitelesítő alkalmazásában is, vagy gondoskodjon arról, hogy a webhelyek helyreállítási kódokat adjanak.</string>
+    <string name="code_backup_reminder">Ne felejtse el ezt a kódot egy másik, KeltKeyt futtató eszközön is hozzáadni, vagy menteni a webhely helyreállítási kódjait.</string>
+    <string name="code_import_description">A KeltKey az importált kódokat a telefon biztonságos hardverének védelmével tárolja. Később nem exportálhatók újra. Ha biztonsági mentést szeretne, hagyja meg őket a másik hitelesítő alkalmazásában, adja hozzá őket egy másik, KeltKeyt futtató eszközön, vagy mentse a webhelyek helyreállítási kódjait.</string>
     <string name="text_title">Kódadatok megadása</string>
     <string name="secret_label">Titkos kulcs</string>
     <string name="issuer_label">Kibocsátó</string>

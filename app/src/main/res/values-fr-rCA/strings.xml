@@ -274,8 +274,8 @@
     <string name="code_show_a11y">Afficher le code</string>
     <string name="copy_code">Copier le code</string>
     <string name="add_code">Ajouter un code</string>
-    <string name="code_add_description">KeltKey conserve la clé de ce code sous la protection du matériel sécurisé de votre téléphone. Elle ne pourra pas être copiée plus tard, pas même pour une sauvegarde. Scannez donc aussi le code QR avec un autre appareil équipé de KeltKey, ou assurez-vous que le site vous fournit des codes de récupération.</string>
-    <string name="code_import_description">KeltKey conserve les codes importés sous la protection du matériel sécurisé de votre téléphone. Ils ne pourront pas être exportés à nouveau plus tard, pas même pour une sauvegarde. Conservez-les aussi dans votre autre application d’authentification, ou assurez-vous que les sites vous fournissent des codes de récupération.</string>
+    <string name="code_backup_reminder">Pensez à ajouter aussi ce code sur un autre appareil équipé de KeltKey, ou à enregistrer les codes de récupération du site.</string>
+    <string name="code_import_description">KeltKey conserve les codes importés sous la protection du matériel sécurisé de votre téléphone. Ils ne pourront pas être exportés à nouveau plus tard. Pour garder une sauvegarde, laissez-les dans votre autre application d’authentification, ajoutez-les sur un autre appareil équipé de KeltKey ou enregistrez les codes de récupération des sites.</string>
     <string name="text_title">Saisir les informations du code</string>
     <string name="secret_label">Clé secrète</string>
     <string name="issuer_label">Émetteur</string>

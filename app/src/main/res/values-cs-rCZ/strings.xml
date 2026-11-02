@@ -284,8 +284,8 @@
     <string name="code_show_a11y">zobrazení kódu</string>
     <string name="copy_code">Kopírovat kód</string>
     <string name="add_code">Přidat kód</string>
-    <string name="code_add_description">KeltKey uchovává klíč tohoto kódu chráněný zabezpečeným hardwarem telefonu. Později ho nelze zkopírovat, ani kvůli záloze. Proto naskenujte QR kód také jiným zařízením s KeltKey nebo se ujistěte, že vám web poskytne kódy pro obnovení.</string>
-    <string name="code_import_description">KeltKey uchovává importované kódy chráněné zabezpečeným hardwarem telefonu. Později je nelze znovu exportovat, ani kvůli záloze. Proto si je ponechte i v jiné ověřovací aplikaci nebo se ujistěte, že vám weby poskytnou kódy pro obnovení.</string>
+    <string name="code_backup_reminder">Nezapomeňte tento kód přidat také do jiného zařízení s KeltKey nebo si uložit kódy pro obnovení webu.</string>
+    <string name="code_import_description">KeltKey uchovává importované kódy chráněné zabezpečeným hardwarem telefonu. Později je nelze znovu exportovat. Pokud chcete zálohu, ponechte je v jiné ověřovací aplikaci, přidejte je do jiného zařízení s KeltKey nebo si uložte kódy pro obnovení webů.</string>
     <string name="text_title">Zadat údaje kódu</string>
     <string name="secret_label">Tajný klíč</string>
     <string name="issuer_label">Vydavatel</string>
