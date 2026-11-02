@@ -203,6 +203,7 @@
     <string name="origin_detail_imported">다른 인증 앱에서 가져옴</string>
     <string name="copies_title">이 키의 사본이 있을 수 있는 곳</string>
     <string name="copies_keltkey">KeltKey는 이 키를 보안 하드웨어에 보관합니다. KeltKey에서 외부로 복사할 수 없습니다.</string>
+    <string name="copies_however">하지만 키가 아직 다른 곳에도 있을 수 있습니다.</string>
     <string name="copies_imported">이 키는 다른 인증 앱에서 가져왔으며, 그 앱에는 키가 아직 남아 있고 다시 내보낼 수 있습니다.</string>
     <string name="copies_camera">QR 코드가 화면에 표시되었습니다. 다른 기기에서 스캔했을 수 있으며, 스크린샷이나 사진이 덜 보호된 곳에 아직 남아 있을 수 있습니다.</string>
     <string name="copies_gallery">QR 코드는 이미지 파일에서 읽었습니다. 클라우드 동기화, 갤러리 휴지통, 백업을 포함해 모든 곳에서 이미지를 삭제하지 않으면 이미지에서 키를 복사할 수 있습니다.</string>
@@ -258,7 +259,8 @@
     <string name="code_show_a11y">코드 표시</string>
     <string name="copy_code">코드 복사</string>
     <string name="add_code">코드 추가</string>
-    <string name="code_backup_reminder">이 코드를 KeltKey가 있는 다른 기기에도 추가하거나 사이트의 복구 코드를 저장해 두세요.</string>
+    <string name="code_backup_reminder">KeltKey가 있는 다른 기기에서도 QR 코드를 스캔하거나 비밀 키를 입력하고, 아니면 사이트의 복구 코드를 저장해 두세요.</string>
+    <string name="backup_heading">백업 마련</string>
     <string name="code_import_description">KeltKey는 가져온 코드를 휴대전화의 보안 하드웨어로 보호하여 보관합니다. 나중에 다시 내보낼 수 없습니다. 백업을 남기려면 다른 인증 앱에 그대로 두거나, KeltKey가 있는 다른 기기에도 추가하거나, 사이트의 복구 코드를 저장하세요.</string>
     <string name="text_title">코드 세부정보 입력</string>
     <string name="secret_label">비밀 키</string>

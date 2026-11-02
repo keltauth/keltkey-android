@@ -207,6 +207,7 @@
     <string name="origin_detail_imported">Importert fra en annen autentiseringsapp</string>
     <string name="copies_title">Hvor kopier av denne nøkkelen kan finnes</string>
     <string name="copies_keltkey">KeltKey oppbevarer denne nøkkelen i sikker maskinvare. Den kan ikke kopieres ut av KeltKey.</string>
+    <string name="copies_however">Nøkkelen kan likevel fortsatt finnes andre steder:</string>
     <string name="copies_imported">Nøkkelen ble importert fra en annen autentiseringsapp, som fortsatt har den og kan eksportere den på nytt.</string>
     <string name="copies_camera">QR-koden ble vist på en skjerm. Andre enheter kan ha skannet den, og en skjermdump eller et bilde av den kan fortsatt ligge et mindre beskyttet sted.</string>
     <string name="copies_gallery">QR-koden kom fra en bildefil. Med mindre bildet er slettet overalt, også fra skysynkronisering, galleriets papirkurv og sikkerhetskopier, kan nøkkelen fortsatt kopieres fra det.</string>
@@ -265,7 +266,8 @@
     <string name="code_show_a11y">vise koden</string>
     <string name="copy_code">Kopier kode</string>
     <string name="add_code">Legg til kode</string>
-    <string name="code_backup_reminder">Husk også å legge til denne koden på en annen enhet med KeltKey, eller å lagre gjenopprettingskodene til nettstedet.</string>
+    <string name="code_backup_reminder">Husk også å skanne QR-koden eller skrive inn den hemmelige nøkkelen på en annen enhet med KeltKey, eller å lagre gjenopprettingskodene til nettstedet.</string>
+    <string name="backup_heading">Ha en sikkerhetskopi</string>
     <string name="code_import_description">KeltKey oppbevarer de importerte kodene beskyttet av den sikre maskinvaren på telefonen. De kan ikke eksporteres på nytt senere. Hvis du vil ha en sikkerhetskopi, behold dem i den andre autentiseringsappen din, legg dem til på en annen enhet med KeltKey, eller lagre gjenopprettingskodene til nettstedene.</string>
     <string name="text_title">Skriv inn kodeopplysninger</string>
     <string name="secret_label">Hemmelig nøkkel</string>

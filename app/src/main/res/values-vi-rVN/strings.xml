@@ -203,6 +203,7 @@
     <string name="origin_detail_imported">Được nhập từ một ứng dụng xác thực khác</string>
     <string name="copies_title">Những nơi có thể có bản sao của khoá này</string>
     <string name="copies_keltkey">KeltKey giữ khoá này trong phần cứng bảo mật. Không thể sao chép khoá ra khỏi KeltKey.</string>
+    <string name="copies_however">Tuy nhiên, khoá có thể vẫn còn ở nơi khác:</string>
     <string name="copies_imported">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại.</string>
     <string name="copies_camera">Mã QR đã được hiển thị trên một màn hình. Các thiết bị khác có thể đã quét mã, và ảnh chụp màn hình hoặc ảnh chụp mã có thể vẫn còn ở một nơi kém an toàn hơn.</string>
     <string name="copies_gallery">Mã QR đến từ một tệp hình ảnh. Nếu hình ảnh chưa bị xoá ở mọi nơi, kể cả bản đồng bộ trên đám mây, thùng rác của thư viện và các bản sao lưu, thì vẫn có thể sao chép khoá từ hình ảnh đó.</string>
@@ -258,7 +259,8 @@
     <string name="code_show_a11y">hiện mã</string>
     <string name="copy_code">Sao chép mã</string>
     <string name="add_code">Thêm mã</string>
-    <string name="code_backup_reminder">Hãy nhớ thêm mã này vào một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của trang web.</string>
+    <string name="code_backup_reminder">Hãy nhớ quét mã QR hoặc nhập khoá bí mật trên một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của trang web.</string>
+    <string name="backup_heading">Giữ bản sao lưu</string>
     <string name="code_import_description">KeltKey giữ các mã đã nhập được bảo vệ bởi phần cứng bảo mật của điện thoại. Sau này không thể xuất lại các mã đó. Để có bản sao lưu, hãy giữ chúng trong ứng dụng xác thực khác của bạn, thêm chúng vào một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của các trang web.</string>
     <string name="text_title">Nhập thông tin mã</string>
     <string name="secret_label">Khoá bí mật</string>

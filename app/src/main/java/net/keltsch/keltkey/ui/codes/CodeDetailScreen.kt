@@ -49,6 +49,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -342,7 +343,14 @@ private fun CopiesBox(channel: TotpChannel, imported: Boolean) {
                     Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    copiesSentences(channel, imported).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+                    copiesSentences(channel, imported).forEach {
+                        val emphasized = it == R.string.copies_however
+                        Text(
+                            stringResource(it),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (emphasized) FontWeight.SemiBold else null,
+                        )
+                    }
                 }
             }
         }

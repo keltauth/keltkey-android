@@ -219,6 +219,7 @@
     <string name="origin_detail_imported">יובא מאפליקציית אימות אחרת</string>
     <string name="copies_title">איפה עשויים להיות עותקים של המפתח הזה</string>
     <string name="copies_keltkey">המפתח הזה שמור ב-KeltKey בחומרה מאובטחת. אי אפשר להעתיק אותו החוצה מ-KeltKey.</string>
+    <string name="copies_however">עם זאת, ייתכן שהמפתח עדיין קיים במקומות אחרים:</string>
     <string name="copies_imported">המפתח יובא מאפליקציית אימות אחרת, שעדיין שומרת אותו ויכולה לייצא אותו שוב.</string>
     <string name="copies_camera">קוד ה-QR הוצג על מסך. ייתכן שמכשירים אחרים סרקו אותו, וייתכן שצילום מסך או תמונה שלו עדיין שמורים במקום פחות מוגן.</string>
     <string name="copies_gallery">קוד ה-QR הגיע מקובץ תמונה. כל עוד התמונה לא נמחקה מכל מקום, כולל סנכרון בענן, האשפה של הגלריה והגיבויים, עדיין אפשר להעתיק ממנה את המפתח.</string>
@@ -280,7 +281,8 @@
     <string name="code_show_a11y">להציג את הקוד</string>
     <string name="copy_code">העתקת הקוד</string>
     <string name="add_code">הוספת קוד</string>
-    <string name="code_backup_reminder">לא לשכוח להוסיף את הקוד הזה גם למכשיר אחר עם KeltKey, או לשמור את קודי השחזור של האתר.</string>
+    <string name="code_backup_reminder">לא לשכוח לסרוק את קוד ה-QR או להזין את המפתח הסודי גם במכשיר אחר עם KeltKey, או לשמור את קודי השחזור של האתר.</string>
+    <string name="backup_heading">שמירת גיבוי</string>
     <string name="code_import_description">‏KeltKey שומרת את הקודים המיובאים בהגנת החומרה המאובטחת של הטלפון. אי אפשר יהיה לייצא אותם שוב מאוחר יותר. כדי לשמור גיבוי, אפשר להשאיר אותם באפליקציית האימות האחרת, להוסיף אותם למכשיר אחר עם KeltKey או לשמור את קודי השחזור של האתרים.</string>
     <string name="text_title">הזנת פרטי הקוד</string>
     <string name="secret_label">מפתח סודי</string>

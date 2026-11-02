@@ -236,6 +236,7 @@
     <string name="origin_detail_imported">مستورد من تطبيق مصادقة آخر</string>
     <string name="copies_title">أماكن قد توجد فيها نُسخ من هذا المفتاح</string>
     <string name="copies_keltkey">يحتفظ KeltKey بهذا المفتاح في أجهزة آمنة، ولا يمكن نسخه إلى خارج KeltKey.</string>
+    <string name="copies_however">ومع ذلك، قد يظل المفتاح موجودًا في أماكن أخرى:</string>
     <string name="copies_imported">استُورد المفتاح من تطبيق مصادقة آخر لا يزال يحتفظ به ويمكنه تصديره مرة أخرى.</string>
     <string name="copies_camera">عُرض رمز QR على شاشة. ربما مسحته أجهزة أخرى، وقد تظل لقطة شاشة أو صورة له موجودة في مكان أقل حماية.</string>
     <string name="copies_gallery">جاء رمز QR من ملف صورة. ما لم تُحذف الصورة من كل مكان، بما في ذلك المزامنة السحابية وسلة مهملات المعرض والنسخ الاحتياطية، يظل من الممكن نسخ المفتاح منها.</string>
@@ -306,7 +307,8 @@
     <string name="code_show_a11y">عرض الرمز</string>
     <string name="copy_code">نسخ الرمز</string>
     <string name="add_code">إضافة رمز</string>
-    <string name="code_backup_reminder">تذكّر أن تضيف هذا الرمز أيضًا إلى جهاز آخر يعمل عليه KeltKey، أو أن تحفظ رموز الاسترداد الخاصة بالموقع.</string>
+    <string name="code_backup_reminder">تذكّر أن تمسح رمز QR أو تُدخل المفتاح السري أيضًا على جهاز آخر يعمل عليه KeltKey، أو أن تحفظ رموز الاسترداد الخاصة بالموقع.</string>
+    <string name="backup_heading">احتفظ بنسخة احتياطية</string>
     <string name="code_import_description">يحتفظ KeltKey بالرموز المستوردة محمية بالأجهزة الآمنة في هاتفك. ولا يمكن تصديرها مرة أخرى لاحقًا. للاحتفاظ بنسخة احتياطية، اتركها في تطبيق المصادقة الآخر، أو أضفها إلى جهاز آخر يعمل عليه KeltKey، أو احفظ رموز الاسترداد الخاصة بالمواقع.</string>
     <string name="text_title">إدخال تفاصيل الرمز</string>
     <string name="secret_label">المفتاح السري</string>

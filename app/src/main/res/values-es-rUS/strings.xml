@@ -213,6 +213,7 @@
     <string name="origin_detail_imported">Importado desde otra app de autenticación</string>
     <string name="copies_title">Dónde puede haber copias de esta clave</string>
     <string name="copies_keltkey">KeltKey guarda esta clave en hardware seguro. No se puede extraer de KeltKey.</string>
+    <string name="copies_however">Sin embargo, es posible que la clave aún exista en otros lugares:</string>
     <string name="copies_imported">La clave se importó desde otra app de autenticación, que todavía la conserva y puede volver a exportarla.</string>
     <string name="copies_camera">El código QR se mostró en una pantalla. Otros dispositivos podrían haberlo escaneado, y podría seguir existiendo una captura de pantalla o una foto en algún lugar menos protegido.</string>
     <string name="copies_gallery">El código QR provenía de un archivo de imagen. Mientras la imagen no se haya borrado de todas partes, incluida la sincronización en la nube, la papelera de la galería y las copias de seguridad, todavía se puede copiar la clave de ella.</string>
@@ -274,7 +275,8 @@
     <string name="code_show_a11y">Ver código</string>
     <string name="copy_code">Copiar código</string>
     <string name="add_code">Agregar código</string>
-    <string name="code_backup_reminder">Recuerda agregar también este código en otro dispositivo que tenga KeltKey o guardar los códigos de recuperación del sitio web.</string>
+    <string name="code_backup_reminder">Recuerda escanear también el código QR o ingresar la clave secreta en otro dispositivo que tenga KeltKey, o guardar los códigos de recuperación del sitio web.</string>
+    <string name="backup_heading">Ten una copia de seguridad</string>
     <string name="code_import_description">KeltKey guarda los códigos importados protegidos por el hardware seguro de tu teléfono. No se podrán volver a exportar más adelante. Para tener una copia de seguridad, déjalos en tu otra app de autenticación, agrégalos en otro dispositivo que tenga KeltKey o guarda los códigos de recuperación de los sitios web.</string>
     <string name="text_title">Ingresar los datos del código</string>
     <string name="secret_label">Clave secreta</string>

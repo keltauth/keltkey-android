@@ -208,6 +208,7 @@
     <string name="origin_detail_imported">Imported from another authenticator app</string>
     <string name="copies_title">Where copies of this key may exist</string>
     <string name="copies_keltkey">KeltKey keeps this key in secure hardware. It cannot be copied out of KeltKey.</string>
+    <string name="copies_however">However, the key may still exist elsewhere:</string>
     <string name="copies_imported">The key was imported from another authenticator app, which still holds it and can export it again.</string>
     <string name="copies_camera">The QR code was shown on a screen. Other devices may have scanned it, and a screenshot or photo of it may still exist somewhere less protected.</string>
     <string name="copies_gallery">The QR code came from a picture file. Unless the picture has been deleted everywhere, including cloud sync, the gallery’s trash and backups, the key can still be copied from it.</string>
@@ -266,7 +267,8 @@
     <string name="code_show_a11y">show code</string>
     <string name="copy_code">Copy code</string>
     <string name="add_code">Add code</string>
-    <string name="code_backup_reminder">Remember to also add this code to another device running KeltKey, or save the site’s recovery codes.</string>
+    <string name="code_backup_reminder">Remember to also scan the QR code or enter the secret key on another device running KeltKey, or save the site’s recovery codes.</string>
+    <string name="backup_heading">Keep a backup</string>
     <string name="code_import_description">KeltKey keeps the imported codes protected by your phone’s secure hardware. They cannot be exported again later. To keep a backup, leave them in your other authenticator app, add them to another device running KeltKey, or save the sites’ recovery codes.</string>
     <string name="text_title">Enter code details</string>
     <string name="secret_label">Secret key</string>

@@ -202,6 +202,7 @@
     <string name="origin_detail_imported">別の認証システム アプリからインポート</string>
     <string name="copies_title">この鍵のコピーが存在しうる場所</string>
     <string name="copies_keltkey">KeltKey はこの鍵を安全なハードウェアに保管しています。KeltKey から外部にコピーすることはできません。</string>
+    <string name="copies_however">ただし、鍵はほかの場所にもまだ存在する可能性があります。</string>
     <string name="copies_imported">この鍵は別の認証システム アプリからインポートされました。そのアプリには鍵がまだ残っており、再度エクスポートできます。</string>
     <string name="copies_camera">QR コードは画面に表示されていました。他のデバイスがスキャンした可能性があり、そのスクリーンショットや写真が保護の弱い場所にまだ残っているかもしれません。</string>
     <string name="copies_gallery">QR コードは画像ファイルから読み取られました。クラウド同期、ギャラリーのゴミ箱、バックアップを含め、すべての場所から画像を削除しない限り、そこから鍵をコピーできます。</string>
@@ -257,7 +258,8 @@
     <string name="code_show_a11y">コードを表示する</string>
     <string name="copy_code">コードをコピー</string>
     <string name="add_code">コードを追加</string>
-    <string name="code_backup_reminder">このコードを KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存しておいてください。</string>
+    <string name="code_backup_reminder">KeltKey を入れた別のデバイスでも QR コードをスキャンするか秘密鍵を入力する、またはサイトの復元コードを保存しておいてください。</string>
+    <string name="backup_heading">バックアップを用意</string>
     <string name="code_import_description">KeltKey は、インポートしたコードをスマートフォンの安全なハードウェアで保護して保管します。後から再度エクスポートすることはできません。バックアップを残すには、別の認証システム アプリにも残しておくか、KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存してください。</string>
     <string name="text_title">コードの詳細を入力</string>
     <string name="secret_label">秘密鍵</string>

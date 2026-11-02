@@ -213,6 +213,7 @@
     <string name="origin_detail_imported">Importat din altă aplicație de autentificare</string>
     <string name="copies_title">Unde pot exista copii ale acestei chei</string>
     <string name="copies_keltkey">KeltKey păstrează această cheie în hardware securizat. Nu poate fi copiată din KeltKey.</string>
+    <string name="copies_however">Totuși, cheia poate exista încă în alte locuri:</string>
     <string name="copies_imported">Cheia a fost importată din altă aplicație de autentificare, care încă o păstrează și o poate exporta din nou.</string>
     <string name="copies_camera">Codul QR a fost afișat pe un ecran. Alte dispozitive l-ar fi putut scana, iar o captură de ecran sau o fotografie a lui ar putea exista încă într-un loc mai puțin protejat.</string>
     <string name="copies_gallery">Codul QR provenea dintr-un fișier imagine. Cât timp imaginea nu a fost ștearsă de peste tot, inclusiv din sincronizarea în cloud, din coșul galeriei și din copiile de rezervă, cheia poate fi încă copiată din ea.</string>
@@ -274,7 +275,8 @@
     <string name="code_show_a11y">afișează codul</string>
     <string name="copy_code">Copiază codul</string>
     <string name="add_code">Adaugă cod</string>
-    <string name="code_backup_reminder">Nu uita să adaugi acest cod și pe alt dispozitiv cu KeltKey sau să salvezi codurile de recuperare ale site-ului.</string>
+    <string name="code_backup_reminder">Nu uita să scanezi și codul QR sau să introduci cheia secretă pe alt dispozitiv cu KeltKey ori să salvezi codurile de recuperare ale site-ului.</string>
+    <string name="backup_heading">Păstrează o copie de rezervă</string>
     <string name="code_import_description">KeltKey păstrează codurile importate protejate de hardware-ul securizat al telefonului. Mai târziu nu vor putea fi exportate din nou. Pentru o copie de rezervă, păstrează-le în cealaltă aplicație de autentificare, adaugă-le pe alt dispozitiv cu KeltKey sau salvează codurile de recuperare ale site-urilor.</string>
     <string name="text_title">Introdu detaliile codului</string>
     <string name="secret_label">Cheie secretă</string>

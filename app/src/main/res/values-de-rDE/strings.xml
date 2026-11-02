@@ -207,6 +207,7 @@
     <string name="origin_detail_imported">Aus einer anderen Authenticator-App importiert</string>
     <string name="copies_title">Wo Kopien dieses Schlüssels existieren können</string>
     <string name="copies_keltkey">KeltKey bewahrt diesen Schlüssel in sicherer Hardware auf. Er lässt sich nicht aus KeltKey herauskopieren.</string>
+    <string name="copies_however">Der Schlüssel kann aber noch an anderen Orten existieren:</string>
     <string name="copies_imported">Der Schlüssel wurde aus einer anderen Authenticator-App importiert, die ihn weiterhin enthält und erneut exportieren kann.</string>
     <string name="copies_camera">Der QR-Code wurde auf einem Bildschirm angezeigt. Andere Geräte könnten ihn gescannt haben, und ein Screenshot oder Foto davon könnte noch an einem weniger geschützten Ort liegen.</string>
     <string name="copies_gallery">Der QR-Code stammt aus einer Bilddatei. Solange das Bild nicht überall gelöscht ist, auch in der Cloud-Synchronisierung, im Papierkorb der Galerie und in Backups, lässt sich der Schlüssel noch daraus kopieren.</string>
@@ -265,7 +266,8 @@
     <string name="code_show_a11y">Code anzeigen</string>
     <string name="copy_code">Code kopieren</string>
     <string name="add_code">Code hinzufügen</string>
-    <string name="code_backup_reminder">Denk daran, diesen Code auch auf einem anderen Gerät mit KeltKey hinzuzufügen oder die Wiederherstellungscodes der Website zu speichern.</string>
+    <string name="code_backup_reminder">Denk daran, den QR-Code auch auf einem anderen Gerät mit KeltKey zu scannen oder den geheimen Schlüssel dort einzugeben, oder die Wiederherstellungscodes der Website zu speichern.</string>
+    <string name="backup_heading">Sicherung anlegen</string>
     <string name="code_import_description">KeltKey bewahrt die importierten Codes geschützt durch die sichere Hardware deines Smartphones auf. Sie lassen sich später nicht erneut exportieren. Für eine Sicherung behalte sie in deiner anderen Authenticator-App, füge sie auf einem anderen Gerät mit KeltKey hinzu oder speichere die Wiederherstellungscodes der Websites.</string>
     <string name="text_title">Codedaten eingeben</string>
     <string name="secret_label">Geheimer Schlüssel</string>

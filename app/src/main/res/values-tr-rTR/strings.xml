@@ -207,6 +207,7 @@
     <string name="origin_detail_imported">Başka bir kimlik doğrulama uygulamasından içe aktarıldı</string>
     <string name="copies_title">Bu anahtarın kopyalarının bulunabileceği yerler</string>
     <string name="copies_keltkey">KeltKey bu anahtarı güvenli donanımda saklar. Anahtar KeltKey’den dışarı kopyalanamaz.</string>
+    <string name="copies_however">Ancak anahtar hâlâ başka yerlerde bulunabilir:</string>
     <string name="copies_imported">Anahtar, hâlâ onu saklayan ve yeniden dışa aktarabilen başka bir kimlik doğrulama uygulamasından içe aktarıldı.</string>
     <string name="copies_camera">QR kodu bir ekranda gösterildi. Başka cihazlar onu taramış olabilir ve ekran görüntüsü veya fotoğrafı daha az korunan bir yerde hâlâ bulunabilir.</string>
     <string name="copies_gallery">QR kodu bir görüntü dosyasından geldi. Görüntü, bulut eşitleme, galerinin çöp kutusu ve yedekler dahil her yerden silinmedikçe anahtar hâlâ ondan kopyalanabilir.</string>
@@ -265,7 +266,8 @@
     <string name="code_show_a11y">kodu göster</string>
     <string name="copy_code">Kodu kopyala</string>
     <string name="add_code">Kod ekle</string>
-    <string name="code_backup_reminder">Bu kodu KeltKey yüklü başka bir cihaza da eklemeyi veya sitenin kurtarma kodlarını kaydetmeyi unutmayın.</string>
+    <string name="code_backup_reminder">QR kodunu KeltKey yüklü başka bir cihazla da taramayı veya gizli anahtarı orada da girmeyi ya da sitenin kurtarma kodlarını kaydetmeyi unutmayın.</string>
+    <string name="backup_heading">Yedek bulundurun</string>
     <string name="code_import_description">KeltKey içe aktarılan kodları telefonunuzun güvenli donanımıyla korunarak saklar. Bu kodlar daha sonra yeniden dışa aktarılamaz. Yedek tutmak için bunları diğer kimlik doğrulama uygulamanızda bırakın, KeltKey yüklü başka bir cihaza ekleyin veya sitelerin kurtarma kodlarını kaydedin.</string>
     <string name="text_title">Kod bilgilerini girin</string>
     <string name="secret_label">Gizli anahtar</string>

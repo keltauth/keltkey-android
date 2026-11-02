@@ -219,6 +219,7 @@
     <string name="origin_detail_imported">Імпортовано з іншого додатка автентифікації</string>
     <string name="copies_title">Де можуть бути копії цього ключа</string>
     <string name="copies_keltkey">KeltKey зберігає цей ключ у захищеному обладнанні. Його неможливо скопіювати з KeltKey.</string>
+    <string name="copies_however">Однак ключ може досі існувати деінде:</string>
     <string name="copies_imported">Ключ імпортовано з іншого додатка автентифікації, який досі зберігає його й може експортувати знову.</string>
     <string name="copies_camera">QR-код показували на екрані. Інші пристрої могли його відсканувати, а знімок екрана чи фото можуть досі бути в менш захищеному місці.</string>
     <string name="copies_gallery">QR-код узято з файлу зображення. Поки зображення не видалено звідусіль, зокрема з хмарної синхронізації, кошика галереї та резервних копій, з нього досі можна скопіювати ключ.</string>
@@ -283,7 +284,8 @@
     <string name="code_show_a11y">показати код</string>
     <string name="copy_code">Копіювати код</string>
     <string name="add_code">Додати код</string>
-    <string name="code_backup_reminder">Не забудьте також додати цей код на інший пристрій із KeltKey або зберегти коди відновлення сайту.</string>
+    <string name="code_backup_reminder">Не забудьте також відсканувати QR-код або ввести секретний ключ на іншому пристрої з KeltKey чи зберегти коди відновлення сайту.</string>
+    <string name="backup_heading">Майте резервну копію</string>
     <string name="code_import_description">KeltKey зберігає імпортовані коди під захистом захищеного обладнання вашого телефона. Пізніше їх неможливо буде знову експортувати. Щоб мати резервну копію, залиште їх в іншому додатку автентифікації, додайте на інший пристрій із KeltKey або збережіть коди відновлення сайтів.</string>
     <string name="text_title">Ввести дані коду</string>
     <string name="secret_label">Секретний ключ</string>

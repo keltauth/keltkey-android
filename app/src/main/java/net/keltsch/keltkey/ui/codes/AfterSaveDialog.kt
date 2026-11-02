@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 
@@ -35,14 +37,18 @@ fun AfterSaveDialog(afterSave: AfterSave, onOk: (download: Boolean, setDomain: B
     var setDomain by rememberSaveable(afterSave.id) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = {},
-        title = offer?.let { { Text(stringResource(R.string.icon_offer_title)) } },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (afterSave.backup) BackupReminder()
+                // Each part has its own heading (M48, M49); the delete reminder starts with its instruction.
+                if (afterSave.backup) {
+                    SectionHeading(stringResource(R.string.backup_heading))
+                    BackupReminder()
+                }
                 if (afterSave.reminder != Reminder.NONE) {
                     Text(stringResource(R.string.picture_delete_code), style = MaterialTheme.typography.bodyMedium)
                 }
                 if (offer != null) {
+                    SectionHeading(stringResource(R.string.icon_offer_title))
                     if (offer.imageUrl != null) {
                         Text(stringResource(R.string.icon_offer_image, offer.iconHost), style = MaterialTheme.typography.bodyMedium)
                     }
@@ -61,6 +67,12 @@ fun AfterSaveDialog(afterSave: AfterSave, onOk: (download: Boolean, setDomain: B
             TextButton(onClick = { onOk(download, setDomain) }) { Text(stringResource(R.string.picture_reminder_ok)) }
         },
     )
+}
+
+/** A part's heading inside the dialog; a heading for TalkBack. */
+@Composable
+private fun SectionHeading(text: String) {
+    Text(text, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
 }
 
 /** One opt-in line: the whole row toggles the checkbox, and TalkBack reads it as one checkbox. */

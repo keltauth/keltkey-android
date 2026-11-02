@@ -1,12 +1,15 @@
 package net.keltsch.keltkey.ui.codes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -184,12 +188,19 @@ fun CheckScreen(
  */
 @Composable
 internal fun BackupReminder() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(
-            painterResource(R.drawable.ic_warning),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-        )
-        Text(stringResource(R.string.code_backup_reminder), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    val style = MaterialTheme.typography.bodyMedium
+    // The sign sits in a box one text line high, so it is centred on the first line in every script and
+    // at every font scale; wrapped lines keep their indent.
+    val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.height(lineHeight), contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(R.drawable.ic_warning),
+                contentDescription = null,
+                modifier = Modifier.size(minOf(lineHeight, 24.dp)),
+                tint = MaterialTheme.colorScheme.error,
+            )
+        }
+        Text(stringResource(R.string.code_backup_reminder), Modifier.weight(1f), style = style)
     }
 }

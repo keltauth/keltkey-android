@@ -208,6 +208,7 @@
     <string name="origin_detail_imported">Geïmporteerd uit een andere authenticator-app</string>
     <string name="copies_title">Waar kopieën van deze sleutel kunnen bestaan</string>
     <string name="copies_keltkey">KeltKey bewaart deze sleutel in beveiligde hardware. Hij kan niet uit KeltKey worden gekopieerd.</string>
+    <string name="copies_however">De sleutel kan echter nog op andere plekken bestaan:</string>
     <string name="copies_imported">De sleutel is geïmporteerd uit een andere authenticator-app, die hem nog bewaart en opnieuw kan exporteren.</string>
     <string name="copies_camera">De QR-code werd op een scherm getoond. Andere apparaten kunnen hem hebben gescand, en een screenshot of foto ervan kan nog op een minder beveiligde plek staan.</string>
     <string name="copies_gallery">De QR-code kwam uit een afbeeldingsbestand. Zolang de afbeelding niet overal is verwijderd, ook uit cloudsynchronisatie, de prullenbak van de galerij en back-ups, kan de sleutel er nog uit worden gekopieerd.</string>
@@ -266,7 +267,8 @@
     <string name="code_show_a11y">tonen</string>
     <string name="copy_code">Code kopiëren</string>
     <string name="add_code">Code toevoegen</string>
-    <string name="code_backup_reminder">Vergeet niet deze code ook toe te voegen op een ander apparaat met KeltKey, of de herstelcodes van de site op te slaan.</string>
+    <string name="code_backup_reminder">Vergeet niet de QR-code ook te scannen of de geheime sleutel in te voeren op een ander apparaat met KeltKey, of de herstelcodes van de site op te slaan.</string>
+    <string name="backup_heading">Zorg voor een back-up</string>
     <string name="code_import_description">KeltKey bewaart de geïmporteerde codes beschermd door de beveiligde hardware van je telefoon. Ze kunnen later niet opnieuw worden geëxporteerd. Wil je een back-up, laat ze dan in je andere authenticator-app staan, voeg ze toe op een ander apparaat met KeltKey of sla de herstelcodes van de sites op.</string>
     <string name="text_title">Codegegevens invoeren</string>
     <string name="secret_label">Geheime sleutel</string>

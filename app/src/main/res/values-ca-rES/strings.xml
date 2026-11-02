@@ -213,6 +213,7 @@
     <string name="origin_detail_imported">Importat d’una altra aplicació d’autenticació</string>
     <string name="copies_title">On hi pot haver còpies d’aquesta clau</string>
     <string name="copies_keltkey">KeltKey desa aquesta clau en maquinari segur. No es pot extreure de KeltKey.</string>
+    <string name="copies_however">Tanmateix, la clau encara pot existir en altres llocs:</string>
     <string name="copies_imported">La clau es va importar d’una altra aplicació d’autenticació, que encara la conserva i la pot tornar a exportar.</string>
     <string name="copies_camera">El codi QR es va mostrar en una pantalla. Altres dispositius el podrien haver escanejat, i encara podria haver-hi una captura de pantalla o una foto en algun lloc menys protegit.</string>
     <string name="copies_gallery">El codi QR provenia d’un fitxer d’imatge. Mentre la imatge no s’hagi suprimit de tot arreu, inclosa la sincronització al núvol, la paperera de la galeria i les còpies de seguretat, encara se’n pot copiar la clau.</string>
@@ -274,7 +275,8 @@
     <string name="code_show_a11y">mostrar el codi</string>
     <string name="copy_code">Copia el codi</string>
     <string name="add_code">Afegeix un codi</string>
-    <string name="code_backup_reminder">Recorda afegir aquest codi també en un altre dispositiu que tingui KeltKey o desar els codis de recuperació del lloc web.</string>
+    <string name="code_backup_reminder">Recorda escanejar també el codi QR o introduir la clau secreta en un altre dispositiu que tingui KeltKey, o desar els codis de recuperació del lloc web.</string>
+    <string name="backup_heading">Tingues una còpia de seguretat</string>
     <string name="code_import_description">KeltKey desa els codis importats protegits pel maquinari segur del teu telèfon. Més endavant no es podran tornar a exportar. Per tenir una còpia de seguretat, deixa’ls a la teva altra aplicació d’autenticació, afegeix-los en un altre dispositiu que tingui KeltKey o desa els codis de recuperació dels llocs web.</string>
     <string name="text_title">Introdueix les dades del codi</string>
     <string name="secret_label">Clau secreta</string>

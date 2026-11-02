@@ -208,6 +208,7 @@
     <string name="origin_detail_imported">Tuotu toisesta todennussovelluksesta</string>
     <string name="copies_title">Missä tämän avaimen kopioita voi olla</string>
     <string name="copies_keltkey">KeltKey säilyttää tätä avainta suojatussa laitteistossa. Sitä ei voi kopioida pois KeltKeystä.</string>
+    <string name="copies_however">Avain voi kuitenkin olla yhä muuallakin:</string>
     <string name="copies_imported">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen.</string>
     <string name="copies_camera">QR-koodi näytettiin näytöllä. Muut laitteet ovat voineet skannata sen, ja siitä otettu kuvakaappaus tai valokuva voi yhä olla jossain heikommin suojatussa paikassa.</string>
     <string name="copies_gallery">QR-koodi oli peräisin kuvatiedostosta. Ellei kuvaa ole poistettu kaikkialta, myös pilvisynkronoinnista, gallerian roskakorista ja varmuuskopioista, avaimen voi yhä kopioida siitä.</string>
@@ -266,7 +267,8 @@
     <string name="code_show_a11y">näytä koodi</string>
     <string name="copy_code">Kopioi koodi</string>
     <string name="add_code">Lisää koodi</string>
-    <string name="code_backup_reminder">Muista lisätä tämä koodi myös toiseen laitteeseen, jossa on KeltKey, tai tallentaa sivuston palautuskoodit.</string>
+    <string name="code_backup_reminder">Muista skannata QR-koodi tai kirjoittaa salainen avain myös toiseen laitteeseen, jossa on KeltKey, tai tallentaa sivuston palautuskoodit.</string>
+    <string name="backup_heading">Pidä varmuuskopio</string>
     <string name="code_import_description">KeltKey säilyttää tuodut koodit puhelimen suojatun laitteiston suojaamina. Niitä ei voi viedä uudelleen myöhemmin. Jos haluat varmuuskopion, pidä ne toisessa todennussovelluksessasi, lisää ne toiseen laitteeseen, jossa on KeltKey, tai tallenna sivustojen palautuskoodit.</string>
     <string name="text_title">Anna koodin tiedot</string>
     <string name="secret_label">Salainen avain</string>

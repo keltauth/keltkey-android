@@ -213,6 +213,7 @@
     <string name="origin_detail_imported">Importado de outro app autenticador</string>
     <string name="copies_title">Onde podem existir cópias desta chave</string>
     <string name="copies_keltkey">O KeltKey guarda esta chave em hardware seguro. Ela não pode ser extraída do KeltKey.</string>
+    <string name="copies_however">No entanto, a chave ainda pode existir em outros lugares:</string>
     <string name="copies_imported">A chave foi importada de outro app autenticador, que ainda a guarda e pode exportá-la novamente.</string>
     <string name="copies_camera">O QR code foi mostrado em uma tela. Outros dispositivos podem tê-lo lido, e uma captura de tela ou uma foto pode ainda existir em algum lugar menos protegido.</string>
     <string name="copies_gallery">O QR code veio de um arquivo de imagem. Enquanto a imagem não for excluída de todos os lugares, incluindo a sincronização na nuvem, a lixeira da galeria e os backups, a chave ainda pode ser copiada dela.</string>
@@ -274,7 +275,8 @@
     <string name="code_show_a11y">Mostrar código</string>
     <string name="copy_code">Copiar código</string>
     <string name="add_code">Adicionar código</string>
-    <string name="code_backup_reminder">Lembre-se de adicionar também este código em outro dispositivo com o KeltKey ou de salvar os códigos de recuperação do site.</string>
+    <string name="code_backup_reminder">Lembre-se de ler também o QR code ou digitar a chave secreta em outro dispositivo com o KeltKey, ou de salvar os códigos de recuperação do site.</string>
+    <string name="backup_heading">Mantenha um backup</string>
     <string name="code_import_description">O KeltKey guarda os códigos importados protegidos pelo hardware seguro do seu smartphone. Mais tarde, eles não poderão ser exportados de novo. Para ter um backup, mantenha-os no seu outro app autenticador, adicione-os em outro dispositivo com o KeltKey ou salve os códigos de recuperação dos sites.</string>
     <string name="text_title">Inserir os dados do código</string>
     <string name="secret_label">Chave secreta</string>

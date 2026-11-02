@@ -213,6 +213,7 @@
     <string name="origin_detail_imported">Importato da un’altra app di autenticazione</string>
     <string name="copies_title">Dove possono esistere copie di questa chiave</string>
     <string name="copies_keltkey">KeltKey conserva questa chiave in hardware sicuro. Non può essere copiata fuori da KeltKey.</string>
+    <string name="copies_however">Tuttavia, la chiave potrebbe esistere ancora altrove:</string>
     <string name="copies_imported">La chiave è stata importata da un’altra app di autenticazione, che la conserva ancora e può esportarla di nuovo.</string>
     <string name="copies_camera">Il codice QR è stato mostrato su uno schermo. Altri dispositivi potrebbero averlo scansionato, e uno screenshot o una foto potrebbe trovarsi ancora in un luogo meno protetto.</string>
     <string name="copies_gallery">Il codice QR proveniva da un file immagine. Finché l’immagine non è stata eliminata ovunque, compresi la sincronizzazione nel cloud, il cestino della galleria e i backup, la chiave può ancora esserne copiata.</string>
@@ -274,7 +275,8 @@
     <string name="code_show_a11y">mostrare il codice</string>
     <string name="copy_code">Copia codice</string>
     <string name="add_code">Aggiungi codice</string>
-    <string name="code_backup_reminder">Ricorda di aggiungere questo codice anche su un altro dispositivo con KeltKey o di salvare i codici di recupero del sito.</string>
+    <string name="code_backup_reminder">Ricorda di scansionare il codice QR o di inserire la chiave segreta anche su un altro dispositivo con KeltKey, oppure di salvare i codici di recupero del sito.</string>
+    <string name="backup_heading">Conserva un backup</string>
     <string name="code_import_description">KeltKey conserva i codici importati protetti dall’hardware sicuro del tuo telefono. In seguito non potranno essere esportati di nuovo. Per avere un backup, lasciali nella tua altra app di autenticazione, aggiungili su un altro dispositivo con KeltKey o salva i codici di recupero dei siti.</string>
     <string name="text_title">Inserisci i dati del codice</string>
     <string name="secret_label">Chiave segreta</string>

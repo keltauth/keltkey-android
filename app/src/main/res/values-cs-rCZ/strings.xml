@@ -220,6 +220,7 @@
     <string name="origin_detail_imported">Importováno z jiné ověřovací aplikace</string>
     <string name="copies_title">Kde mohou existovat kopie tohoto klíče</string>
     <string name="copies_keltkey">KeltKey uchovává tento klíč v zabezpečeném hardwaru. Z KeltKey ho nelze zkopírovat.</string>
+    <string name="copies_however">Klíč však může stále existovat i jinde:</string>
     <string name="copies_imported">Klíč byl importován z jiné ověřovací aplikace, která ho stále má a může ho znovu exportovat.</string>
     <string name="copies_camera">QR kód byl zobrazen na obrazovce. Jiná zařízení ho mohla naskenovat a jeho snímek obrazovky nebo fotografie může stále existovat na méně chráněném místě.</string>
     <string name="copies_gallery">QR kód pocházel ze souboru obrázku. Dokud obrázek nebude smazán všude, včetně cloudové synchronizace, koše galerie a záloh, lze z něj klíč stále zkopírovat.</string>
@@ -284,7 +285,8 @@
     <string name="code_show_a11y">zobrazení kódu</string>
     <string name="copy_code">Kopírovat kód</string>
     <string name="add_code">Přidat kód</string>
-    <string name="code_backup_reminder">Nezapomeňte tento kód přidat také do jiného zařízení s KeltKey nebo si uložit kódy pro obnovení webu.</string>
+    <string name="code_backup_reminder">Nezapomeňte QR kód naskenovat nebo zadat tajný klíč také na jiném zařízení s KeltKey, případně si uložte kódy pro obnovení webu.</string>
+    <string name="backup_heading">Mějte zálohu</string>
     <string name="code_import_description">KeltKey uchovává importované kódy chráněné zabezpečeným hardwarem telefonu. Později je nelze znovu exportovat. Pokud chcete zálohu, ponechte je v jiné ověřovací aplikaci, přidejte je do jiného zařízení s KeltKey nebo si uložte kódy pro obnovení webů.</string>
     <string name="text_title">Zadat údaje kódu</string>
     <string name="secret_label">Tajný klíč</string>

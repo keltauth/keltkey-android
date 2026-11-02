@@ -207,6 +207,7 @@
     <string name="origin_detail_imported">Egy másik hitelesítő alkalmazásból importálva</string>
     <string name="copies_title">Hol létezhetnek másolatok erről a kulcsról</string>
     <string name="copies_keltkey">A KeltKey ezt a kulcsot biztonságos hardverben tárolja. A KeltKeyből nem másolható ki.</string>
+    <string name="copies_however">A kulcs azonban máshol is létezhet még:</string>
     <string name="copies_imported">A kulcsot egy másik hitelesítő alkalmazásból importálták, amely még mindig tárolja, és újra exportálhatja.</string>
     <string name="copies_camera">A QR-kód egy képernyőn jelent meg. Más eszközök is beolvashatták, és egy róla készült képernyőkép vagy fénykép még mindig lehet egy kevésbé védett helyen.</string>
     <string name="copies_gallery">A QR-kód egy képfájlból származott. Amíg a képet nem törölték mindenhonnan, a felhőszinkronizálást, a galéria kukáját és a biztonsági mentéseket is beleértve, a kulcs még kimásolható belőle.</string>
@@ -265,7 +266,8 @@
     <string name="code_show_a11y">kód megjelenítése</string>
     <string name="copy_code">Kód másolása</string>
     <string name="add_code">Kód hozzáadása</string>
-    <string name="code_backup_reminder">Ne felejtse el ezt a kódot egy másik, KeltKeyt futtató eszközön is hozzáadni, vagy menteni a webhely helyreállítási kódjait.</string>
+    <string name="code_backup_reminder">Ne felejtse el a QR-kódot egy másik, KeltKeyt futtató eszközzel is beolvasni vagy ott a titkos kulcsot megadni, illetve menteni a webhely helyreállítási kódjait.</string>
+    <string name="backup_heading">Legyen biztonsági mentés</string>
     <string name="code_import_description">A KeltKey az importált kódokat a telefon biztonságos hardverének védelmével tárolja. Később nem exportálhatók újra. Ha biztonsági mentést szeretne, hagyja meg őket a másik hitelesítő alkalmazásában, adja hozzá őket egy másik, KeltKeyt futtató eszközön, vagy mentse a webhelyek helyreállítási kódjait.</string>
     <string name="text_title">Kódadatok megadása</string>
     <string name="secret_label">Titkos kulcs</string>

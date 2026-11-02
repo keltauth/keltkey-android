@@ -203,6 +203,7 @@
     <string name="origin_detail_imported">Diimpor dari aplikasi autentikator lain</string>
     <string name="copies_title">Tempat salinan kunci ini mungkin ada</string>
     <string name="copies_keltkey">KeltKey menyimpan kunci ini di hardware aman. Kunci tidak dapat disalin keluar dari KeltKey.</string>
+    <string name="copies_however">Namun, kunci mungkin masih ada di tempat lain:</string>
     <string name="copies_imported">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi.</string>
     <string name="copies_camera">Kode QR ditampilkan di layar. Perangkat lain mungkin telah memindainya, dan screenshot atau fotonya mungkin masih ada di tempat yang kurang terlindungi.</string>
     <string name="copies_gallery">Kode QR berasal dari file gambar. Selama gambar belum dihapus di mana pun, termasuk sinkronisasi cloud, sampah galeri, dan cadangan, kunci masih dapat disalin darinya.</string>
@@ -258,7 +259,8 @@
     <string name="code_show_a11y">menampilkan kode</string>
     <string name="copy_code">Salin kode</string>
     <string name="add_code">Tambahkan kode</string>
-    <string name="code_backup_reminder">Jangan lupa tambahkan juga kode ini di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
+    <string name="code_backup_reminder">Jangan lupa pindai juga kode QR atau masukkan kunci rahasia di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
+    <string name="backup_heading">Simpan cadangan</string>
     <string name="code_import_description">KeltKey menyimpan kode yang diimpor dengan perlindungan hardware aman ponsel Anda. Kode tidak dapat diekspor lagi nanti. Untuk menyimpan cadangan, biarkan kode di aplikasi autentikator lain Anda, tambahkan di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
     <string name="text_title">Masukkan detail kode</string>
     <string name="secret_label">Kunci rahasia</string>

@@ -33,12 +33,14 @@ fun originDetail(channel: TotpChannel, imported: Boolean): Int = when {
 
 /**
  * The sentences of the management screen's *Where copies of this key may exist* box (M47), in order:
- * KeltKey's own copy, then for an import the export app's copy and the channel it arrived through, then
- * the channel (typed adds the clipboard), then the site, then the remedy. Full sentences only, so each
- * translates on its own.
+ * KeltKey's own copy; the emphasized turn [R.string.copies_however], so the reader does not stop at
+ * "cannot be copied out"; for an import the export app's copy; the channel the key arrived through
+ * (typed adds the clipboard); the remedy; and last the site, whose copy the remedy does not remove.
+ * Full sentences only, so each translates on its own.
  */
 fun copiesSentences(channel: TotpChannel, imported: Boolean): List<Int> = buildList {
     add(R.string.copies_keltkey)
+    add(R.string.copies_however)
     if (imported) add(R.string.copies_imported)
     when (channel) {
         TotpChannel.CAMERA -> add(R.string.copies_camera)
@@ -50,8 +52,8 @@ fun copiesSentences(channel: TotpChannel, imported: Boolean): List<Int> = buildL
             add(R.string.copies_typed_clipboard)
         }
     }
-    add(R.string.copies_site)
     add(R.string.copies_remedy)
+    add(R.string.copies_site)
 }
 
 /** An imported code shows [ShownOrigin.IMPORTED] whatever its channel; a shared picture and a shared link both show [ShownOrigin.SHARED]. */

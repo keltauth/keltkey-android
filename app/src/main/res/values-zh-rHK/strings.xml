@@ -204,6 +204,7 @@
     <string name="origin_detail_imported">從其他驗證器應用程式匯入</string>
     <string name="copies_title">此金鑰的副本可能存在的位置</string>
     <string name="copies_keltkey">KeltKey 將此金鑰存放在安全硬件中，無法從 KeltKey 複製出來。</string>
+    <string name="copies_however">不過，此金鑰可能仍存在於其他位置：</string>
     <string name="copies_imported">此金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。</string>
     <string name="copies_camera">QR 碼曾顯示在螢幕上。其他裝置可能已掃描過它，它的螢幕截圖或相片可能仍存放在保護較弱的地方。</string>
     <string name="copies_gallery">QR 碼來自一個圖片檔案。除非已在所有位置刪除該圖片（包括雲端同步、圖庫的垃圾桶和備份），否則仍可從中複製出金鑰。</string>
@@ -259,7 +260,8 @@
     <string name="code_show_a11y">顯示驗證碼</string>
     <string name="copy_code">複製驗證碼</string>
     <string name="add_code">新增驗證碼</string>
-    <string name="code_backup_reminder">記得亦在另一部裝有 KeltKey 的裝置上新增此驗證碼，或儲存網站的復原碼。</string>
+    <string name="code_backup_reminder">記得亦在另一部裝有 KeltKey 的裝置上掃描此 QR 碼或輸入秘密金鑰，或儲存網站的復原碼。</string>
+    <string name="backup_heading">保留備份</string>
     <string name="code_import_description">KeltKey 會在手機安全硬件的保護下保存匯入的驗證碼。之後無法再次匯出。如需備份，請將它們保留在你的其他驗證器應用程式中、新增到另一部裝有 KeltKey 的裝置上，或儲存網站的復原碼。</string>
     <string name="text_title">輸入驗證碼詳情</string>
     <string name="secret_label">秘密金鑰</string>

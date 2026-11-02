@@ -203,6 +203,7 @@
     <string name="origin_detail_imported">从其他身份验证器应用导入</string>
     <string name="copies_title">此密钥的副本可能存在的位置</string>
     <string name="copies_keltkey">KeltKey 将此密钥存放在安全硬件中，无法从 KeltKey 中复制出来。</string>
+    <string name="copies_however">但是，此密钥可能仍存在于其他位置：</string>
     <string name="copies_imported">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。</string>
     <string name="copies_camera">二维码曾显示在屏幕上。其他设备可能已扫描过它，其屏幕截图或照片可能仍保存在保护较弱的地方。</string>
     <string name="copies_gallery">二维码来自一个图片文件。除非已在所有位置删除该图片（包括云同步、图库回收站和备份），否则仍可从中复制出密钥。</string>
@@ -258,7 +259,8 @@
     <string name="code_show_a11y">显示验证码</string>
     <string name="copy_code">复制验证码</string>
     <string name="add_code">添加验证码</string>
-    <string name="code_backup_reminder">记得也在另一台装有 KeltKey 的设备上添加此验证码，或保存网站的恢复码。</string>
+    <string name="code_backup_reminder">记得也在另一台装有 KeltKey 的设备上扫描此二维码或输入密钥，或保存网站的恢复码。</string>
+    <string name="backup_heading">保留备份</string>
     <string name="code_import_description">KeltKey 会在手机安全硬件的保护下保存导入的验证码。之后无法再次导出。如需备份，请将它们保留在你的其他身份验证器应用中、添加到另一台装有 KeltKey 的设备上，或保存网站的恢复码。</string>
     <string name="text_title">输入验证码详细信息</string>
     <string name="secret_label">密钥</string>
