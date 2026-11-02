@@ -171,8 +171,8 @@ class MainActivity : FragmentActivity() {
         setContent {
             KeltKeyTheme {
                 val current = acceptance
-                // Computed only without saved state, i.e. on a fresh start (M16, T6); after a rotation or a
-                // process restore the saved request wins, filtered through shownScreen.
+                // Computed only without saved state, i.e. on a fresh start (setup-settings-info-tabs M4, T2);
+                // after a rotation or a process restore the saved request wins, filtered through shownScreen.
                 var requested by rememberSaveable { mutableStateOf(startScreen(current != null, providerState, setupDone)) }
                 // Above the screen switch, so a view switch and the Info round trip keep them; saveable, so a
                 // rotation keeps them; never persisted, so a fresh start opens Codes, empty and collapsed
@@ -383,7 +383,7 @@ class MainActivity : FragmentActivity() {
                             onOpenSettings = ::openProviderSettings,
                             sendAttestation = sendAttestation,
                             onSendAttestationChange = {
-                                // One process, so the next registration reads the new value (R3.4).
+                                // One process, so the next registration reads the new value (setup-settings-info-tabs R4.2).
                                 container.settings.sendAttestation = it
                                 sendAttestation = it
                             },
@@ -642,7 +642,7 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * Whether received input may be read (M26): only when [shownScreen] would show the main screen; while
+     * Whether received input may be read (totp-codes M26): only when [shownScreen] would show the main screen; while
      * setup is pending it is dropped (setup-settings-info-tabs T5).
      */
     private fun mayReceive(): Boolean = when (shownScreen(AppScreen.MAIN, acceptance != null, providerState, setupDone)) {
@@ -677,7 +677,7 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         acceptance = appContainer.settings.welcomeAcceptance
-        providerState = readProviderState()             // never changes `requested` (M16)
+        providerState = readProviderState()             // never changes `requested` (setup-settings-info-tabs M4)
         noteSetup()
         readCameraPermission()                          // a return from the settings shows the preview
     }

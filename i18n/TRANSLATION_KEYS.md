@@ -13,7 +13,7 @@ Short labels get the most context: a one-word English label is often ambiguous (
   translatable keys of `values/strings.xml`; *Non-translatable keys* lists exactly its `translatable="false"` keys;
   each catalog folder (for example `values-de-rDE/`) contains exactly the translatable keys.
 
-Currently 290 translatable keys (278 `<string>`, 12 `<plurals>`) and 8 non-translatable keys.
+Currently 288 translatable keys (276 `<string>`, 12 `<plurals>`) and 8 non-translatable keys.
 
 **Columns.** *key*: the resource name (`R.string.<key>` / `R.plurals.<key>`). *English text*: the resource text after
 XML decoding, with Android's escaping backslashes removed; `\n` stands for a line break and `\|` for a literal `|`;

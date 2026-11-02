@@ -35,7 +35,7 @@ class TotpSettings(context: Context) {
         _stopped = MutableStateFlow(currentStops())
     }
 
-    /** The algorithms new entries import into the TEE only (M9), in enum order; read by the (i) menu (T23). */
+    /** The algorithms new entries import into the TEE only (M9), in enum order; read by the Settings tab (setup-settings-info-tabs M5). */
     val stopped: StateFlow<List<TotpAlgorithm>> = _stopped.asStateFlow()
 
     fun failures(alg: TotpAlgorithm): Int = synchronized(lock) { failures.getValue(alg) }
