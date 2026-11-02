@@ -8,10 +8,10 @@
     <string name="unnamed_account">Compte sans nom</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">Matériel sécurisé</string>
+    <string name="security_level_unknown_secure">StrongBox ou TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey crée et stocke la clé d’accès dans le matériel sécurisé de ce téléphone. Elle ne peut être ni copiée, ni synchronisée, ni sauvegardée. Assurez-vous de pouvoir vous connecter à ce compte même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil.</string>
+    <string name="create_entry_description">KeltKey crée et stocke la clé d’accès dans la StrongBox ou le TEE de ce téléphone. Elle ne peut être ni copiée, ni synchronisée, ni sauvegardée. Assurez-vous de pouvoir vous connecter à ce compte même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil.</string>
     <string name="prompt_create_title">Créer une clé d’accès pour %1$s</string>
     <string name="prompt_get_title">Se connecter à %1$s</string>
 
@@ -25,21 +25,21 @@
     <string name="error_not_allowed">La vérification a échoué ou le délai a expiré. Veuillez réessayer plus tard.</string>
     <string name="error_strongbox_retry">L’enregistrement dans la puce de sécurité (StrongBox) a échoué sur cet appareil. Veuillez réessayer; KeltKey utilisera désormais l’environnement d’exécution sécurisé (TEE) du téléphone.</string>
     <string name="error_key_invalidated">Cette clé d’accès a été détruite lors de la suppression du verrouillage de l’écran. Supprimez-la dans KeltKey et enregistrez-en une nouvelle.</string>
-    <string name="error_software_key_refused">Ce téléphone n’a pas pu stocker la clé dans du matériel sécurisé; KeltKey a donc refusé de créer la clé d’accès.</string>
-    <string name="error_key_generation_failed">KeltKey n’a pas pu créer de clé dans le matériel sécurisé. Veuillez réessayer.</string>
+    <string name="error_software_key_refused">Ce téléphone n’a pas pu stocker la clé dans la StrongBox ou le TEE; KeltKey a donc refusé de créer la clé d’accès.</string>
+    <string name="error_key_generation_failed">KeltKey n’a pas pu créer de clé dans la StrongBox ou le TEE. Veuillez réessayer.</string>
     <string name="error_credential_not_found">Cette clé d’accès n’est plus disponible dans KeltKey.</string>
     <string name="error_welcome_not_accepted">Avant de créer une clé d’accès, ouvrez KeltKey et confirmez que vous pouvez vous connecter même sans ce téléphone.</string>
     <string name="error_internal">Un problème est survenu dans KeltKey. Veuillez réessayer.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey transforme ce téléphone en clé de sécurité. Chaque clé d’accès est créée dans le matériel sécurisé du téléphone (StrongBox ou TEE) et ne peut jamais être copiée vers l’extérieur – pas même par KeltKey. Comme une clé de sécurité matérielle, elle n’est ni synchronisée ni sauvegardée.</string>
+    <string name="onboarding_what">KeltKey transforme ce téléphone en clé de sécurité. Chaque clé d’accès est créée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) du téléphone et ne peut jamais être copiée vers l’extérieur – pas même par KeltKey. Comme une clé de sécurité matérielle, elle n’est ni synchronisée ni sauvegardée.</string>
     <string name="info_title">Renseignements</string>
     <string name="warning_heading">Avertissement : il n’y a pas de sauvegarde</string>
-    <string name="welcome_lose_access">%1$s se comporte comme une clé de sécurité physique : s’il est réinitialisé ou si le téléphone est perdu, vous perdez l’accès à toutes les clés d’accès qu’il contient.</string>
-    <string name="welcome_reset">Cependant, %1$s se réinitialise plus facilement par accident qu’une clé physique. La désinstallation de %1$s, « Effacer l’espace de stockage », la réinitialisation des paramètres par défaut, une réinitialisation par l’administrateur de votre appareil ou la suppression du verrouillage de l’écran détruisent définitivement toutes les clés d’accès de %1$s.</string>
-    <string name="welcome_no_backup">Il n’y a aucune sauvegarde. Assurez-vous de pouvoir vous connecter à chaque compte que vous utilisez avec %1$s, même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil ou avec des codes de récupération conservés en lieu sûr. %1$s apporte du confort sur ce téléphone, mais ne doit jamais être votre seul moyen de vous connecter.</string>
+    <string name="welcome_lose_access">%1$s se comporte comme une clé de sécurité physique : s’il est réinitialisé ou si le téléphone est perdu, vous perdez l’accès à toutes les clés d’accès et à tous les codes TOTP qu’il contient.</string>
+    <string name="welcome_reset">Cependant, %1$s se réinitialise plus facilement par accident qu’une clé physique. La désinstallation de %1$s, « Effacer l’espace de stockage », la réinitialisation des paramètres par défaut, une réinitialisation par l’administrateur de votre appareil ou la suppression du verrouillage de l’écran détruisent définitivement toutes les clés d’accès et tous les codes TOTP de %1$s.</string>
+    <string name="welcome_no_backup">Il n’y a aucune sauvegarde. Assurez-vous de pouvoir vous connecter à chaque compte que vous utilisez avec %1$s, même sans ce téléphone, par exemple avec une clé d’accès ou un code TOTP sur un autre appareil ou avec des codes de récupération conservés en lieu sûr. %1$s apporte du confort sur ce téléphone, mais ne doit jamais être votre seul moyen de vous connecter.</string>
     <string name="welcome_sync">Si vous souhaitez que vos clés d’accès soient synchronisées, utilisez plutôt le gestionnaire de mots de passe de votre téléphone. %1$s ne partage délibérément jamais les clés, afin d’offrir le même niveau de sécurité qu’une clé de sécurité physique.</string>
-    <string name="welcome_confirm">Je ne compte pas uniquement sur %1$s : je m’assure de pouvoir me connecter à chaque compte que j’utilise avec %1$s, même sans ce téléphone, par exemple avec une clé d’accès sur un autre appareil ou avec des codes de récupération conservés en lieu sûr.</string>
+    <string name="welcome_confirm">Je ne compte pas uniquement sur %1$s : je m’assure de pouvoir me connecter à chaque compte pour lequel j’utilise des clés d’accès ou des codes TOTP de %1$s, même sans ce téléphone, par exemple avec une clé d’accès ou un code TOTP sur un autre appareil ou avec des codes de récupération conservés en lieu sûr.</string>
     <string name="welcome_confirmed_on">Confirmé le %1$s :</string>
     <string name="continue_button">Continuer</string>
     <string name="warning_accepted">Accepté</string>
@@ -62,7 +62,7 @@
     <string name="attestation_on">Activée</string>
     <string name="attestation_off">Désactivée</string>
     <string name="attestation_toggle">Envoyer l’attestation quand un site la demande</string>
-    <string name="attestation_explanation">Lorsque cette option est activée, %1$s prouve à un site que votre clé d’accès est stockée dans le matériel sécurisé de votre téléphone et ne peut pas être copiée vers l’extérieur, exactement comme le fait une clé de sécurité physique. Pour cela, votre téléphone signe l’enregistrement avec son propre certificat, comme le fait toute puce de sécurité. Les sites qui reçoivent cette attestation peuvent parfois déterminer que plusieurs clés d’accès ont été enregistrées sur le même téléphone.</string>
+    <string name="attestation_explanation">Lorsque cette option est activée, %1$s prouve à un site que votre clé d’accès est stockée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) de votre téléphone et ne peut pas être copiée vers l’extérieur, exactement comme le fait une clé de sécurité physique. Pour cela, votre téléphone signe l’enregistrement avec son propre certificat, comme le fait toute puce de sécurité. Les sites qui reçoivent cette attestation peuvent parfois déterminer que plusieurs clés d’accès ont été enregistrées sur le même téléphone.</string>
     <string name="attestation_explanation_turn_off">Si vous ne le souhaitez pas, désactivez l’attestation avant de vous inscrire sur un site. %1$s ne se comporte alors plus exactement comme une clé de sécurité physique, car il ne propose plus d’attestation. Si un site refuse l’enregistrement pour cette raison, activez l’attestation et réessayez.</string>
     <string name="show_passkeys">Afficher les clés d’accès</string>
     <string name="no_credential_manager_heading">Credential Manager non disponible</string>
@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Aucune clé d’accès pour l’instant. Pour en créer une, ouvrez un site Web ou une application compatible avec les clés d’accès (par exemple https://webauthn.io), inscrivez-vous et choisissez « Enregistrer autrement » → %1$s.</string>
-    <string name="search_hint">Filtrer les clés d’accès</string>
+    <string name="search_hint">Rechercher des clés d’accès</string>
     <string name="search_clear">Effacer le filtre</string>
     <string name="search_no_match">Aucune clé d’accès ne correspond à « %1$s »</string>
     <string name="name_marker_a11y">%1$s, attestée</string>
@@ -90,10 +90,10 @@
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">La clé cryptographique de cette clé d’accès est conservée dans la puce de sécurité distincte (StrongBox) de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey.</string>
     <string name="explain_tee">La clé cryptographique de cette clé d’accès est conservée dans l’environnement d’exécution sécurisé (TEE) de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey.</string>
-    <string name="explain_unknown_secure">La clé cryptographique de cette clé d’accès est conservée dans le matériel sécurisé de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey. KeltKey n’a pas pu déterminer de quel type de matériel sécurisé il s’agit.</string>
-    <string name="explain_attested">Lors de l’enregistrement de cette clé d’accès, %1$s a attesté auprès du site que sa clé cryptographique est stockée dans le matériel sécurisé de ce téléphone et ne peut pas être copiée vers l’extérieur.</string>
-    <string name="explain_attested_via_client">Lors de l’enregistrement de cette clé d’accès, %1$s a attesté auprès du navigateur que sa clé cryptographique est stockée dans le matériel sécurisé de ce téléphone et ne peut pas être copiée vers l’extérieur. Le navigateur peut avoir transmis ou non cette information au site.</string>
-    <string name="explain_broken">Cette clé d’accès figure toujours dans KeltKey, mais sa clé cryptographique dans le matériel sécurisé du téléphone a disparu; elle ne permet donc plus de se connecter.</string>
+    <string name="explain_unknown_secure">La clé cryptographique de cette clé d’accès est conservée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey. KeltKey n’a pas pu déterminer lequel des deux.</string>
+    <string name="explain_attested">Lors de l’enregistrement de cette clé d’accès, %1$s a attesté auprès du site que sa clé cryptographique est stockée dans la StrongBox ou le TEE de ce téléphone et ne peut pas être copiée vers l’extérieur.</string>
+    <string name="explain_attested_via_client">Lors de l’enregistrement de cette clé d’accès, %1$s a attesté auprès du navigateur que sa clé cryptographique est stockée dans la StrongBox ou le TEE de ce téléphone et ne peut pas être copiée vers l’extérieur. Le navigateur peut avoir transmis ou non cette information au site.</string>
+    <string name="explain_broken">Cette clé d’accès figure toujours dans KeltKey, mais sa clé cryptographique dans la StrongBox ou le TEE du téléphone a disparu; elle ne permet donc plus de se connecter.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Restaurer</string>
     <string name="delete_now">Supprimer maintenant</string>
@@ -139,4 +139,208 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Actualiser l’icône du site</string>
     <string name="refresh_icon_busy">Actualisation de l’icône du site en cours</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">La clé de ce code est conservée dans la puce de sécurité distincte (StrongBox) de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey.</string>
+    <string name="explain_code_tee">La clé de ce code est conservée dans l’environnement d’exécution sécurisé (TEE) de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey.</string>
+    <string name="explain_code_unknown_secure">La clé de ce code est conservée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) de ce téléphone et ne peut pas être copiée vers l’extérieur, pas même par KeltKey. KeltKey n’a pas pu déterminer lequel des deux.</string>
+    <string name="explain_code_broken">Ce code figure toujours dans KeltKey, mais sa clé dans la StrongBox ou le TEE du téléphone a disparu; il ne peut donc plus afficher de codes.</string>
+    <string name="explain_code_sha1">Le site utilise SHA-1 pour ses codes, comme la plupart des sites. Les faiblesses connues de SHA-1 n’affectent pas cet usage.</string>
+    <string name="explain_code_sha256">Le site utilise SHA-256 pour ses codes. Cet algorithme est plus récent que SHA-1, qu’utilisent la plupart des sites.</string>
+    <string name="explain_code_sha512">Le site utilise SHA-512 pour ses codes. Cet algorithme est plus récent que SHA-1, qu’utilisent la plupart des sites.</string>
+    <string name="code_deleted_pill">Supprimé</string>
+    <string name="code_broken_pill">Défectueux</string>
+    <string name="explain_code_deleted">Ce code sera supprimé définitivement %1$s. Restaurez-le pour le conserver.</string>
+    <string name="explain_code_deleted_broken">Ce code sera retiré %1$s.</string>
+    <string name="code_ghost_row_a11y">supprimé, sera retiré %1$s</string>
+    <string name="codes_recently_deleted_header">Supprimés récemment (%1$d)</string>
+    <string name="code_label_created">Créé :</string>
+    <string name="code_label_last_used">Dernière utilisation :</string>
+    <string name="code_label_scheduled_deletion">Suppression prévue :</string>
+    <string name="code_scheduled_deletion_none">aucune</string>
+    <string name="code_never">jamais</string>
+    <string name="code_unnamed_account">Compte sans nom</string>
+    <string name="code_restore">Restaurer</string>
+    <string name="code_delete">Supprimer</string>
+    <string name="code_delete_now">Supprimer maintenant</string>
+    <string name="code_countdown_under_an_hour">dans moins d’une heure</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">dans %d jour</item>
+        <item quantity="many">dans %d de jours</item>
+        <item quantity="other">dans %d jours</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">dans %d heure</item>
+        <item quantity="many">dans %d d’heures</item>
+        <item quantity="other">dans %d heures</item>
+    </plurals>
+    <string name="code_edit_name">Modifier le nom</string>
+    <string name="code_edit_name_title">Modifier le nom</string>
+    <string name="code_edit_name_label">Nom</string>
+    <string name="code_name_default">Rétablir</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Trop long : %1$d caractère, %2$d au maximum.</item>
+        <item quantity="many">Trop long : %1$d de caractères, %2$d au maximum.</item>
+        <item quantity="other">Trop long : %1$d caractères, %2$d au maximum.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Contient un caractère de contrôle ou de mise en forme invisible.</string>
+    <string name="code_name_broken_a11y">%1$s, défectueux</string>
+    <string name="code_pill_a11y">%1$s. Touchez pour savoir ce que cela signifie.</string>
+    <string name="code_refresh_icon">Actualiser l’icône du site</string>
+    <string name="code_refresh_icon_busy">Actualisation de l’icône du site en cours</string>
+    <string name="codes_search_clear">Effacer le filtre</string>
+    <string name="code_security_level_unknown_secure">StrongBox ou TEE</string>
+    <string name="nav_codes">Codes</string>
+    <string name="nav_passkeys">Clés d’accès</string>
+    <string name="show_codes">Afficher les codes</string>
+    <string name="codes_search_hint">Rechercher des codes</string>
+    <string name="codes_search_no_match">Aucun code ne correspond à « %1$s »</string>
+    <string name="codes_empty">Aucun code pour l’instant. Touchez + pour en ajouter un.</string>
+    <string name="code_unnamed">Code sans nom</string>
+    <string name="origin_camera">Appareil photo</string>
+    <string name="origin_gallery">Galerie</string>
+    <string name="origin_shared">Partagé</string>
+    <string name="origin_typed">Saisi</string>
+    <string name="origin_imported">Importé</string>
+    <string name="explain_origin_camera">Ce code a été ajouté en scannant son code QR avec l’appareil photo.</string>
+    <string name="explain_origin_gallery">Ce code a été ajouté à partir d’une image de son code QR dans la galerie.</string>
+    <string name="explain_origin_shared">Ce code a été ajouté à partir d’une image ou d’un lien qu’une autre application a transmis à KeltKey.</string>
+    <string name="explain_origin_typed">Ce code a été ajouté en saisissant sa clé secrète.</string>
+    <string name="explain_origin_imported">Ce code a été importé depuis une exportation d’une autre application d’authentification.</string>
+    <string name="origin_detail_gallery">Image de la galerie</string>
+    <string name="origin_detail_shared_image">Image transmise à KeltKey par une autre application</string>
+    <string name="origin_detail_shared_link">Lien transmis à KeltKey par une autre application</string>
+    <string name="origin_detail_typed">Saisi à la main</string>
+    <string name="origin_detail_imported">Importé depuis une autre application d’authentification</string>
+    <string name="copies_title">Où des copies de cette clé peuvent exister</string>
+    <string name="copies_keltkey">KeltKey conserve cette clé dans la StrongBox ou le TEE. Elle ne peut pas être copiée hors de KeltKey.</string>
+    <string name="copies_however">Cependant, la clé peut encore exister ailleurs :</string>
+    <string name="copies_imported_camera">La clé a été importée depuis une autre application d’authentification, qui la conserve encore et peut l’exporter à nouveau. Le code QR de l’exportation a été affiché sur un écran ; une capture d’écran ou une photo peut donc encore exister.</string>
+    <string name="copies_imported_gallery">La clé a été importée depuis une autre application d’authentification, qui la conserve encore et peut l’exporter à nouveau. L’exportation est arrivée sous forme de fichier image : tant qu’il n’a pas été supprimé partout, y compris de la synchronisation dans le cloud, de la corbeille de la galerie et des sauvegardes, les clés de tous ses comptes peuvent encore en être copiées.</string>
+    <string name="copies_imported_shared_image">La clé a été importée depuis une autre application d’authentification, qui la conserve encore et peut l’exporter à nouveau. L’exportation est arrivée sous forme d’image transmise à KeltKey par une autre application ; cette application, ou la page d’où elle venait, peut encore la contenir, avec les clés de tous ses comptes.</string>
+    <string name="copies_imported_shared_link">La clé a été importée depuis une autre application d’authentification, qui la conserve encore et peut l’exporter à nouveau. L’exportation est arrivée sous forme de lien transmis à KeltKey par une autre application ; le lien contient les clés de tous ses comptes : partout où il a été enregistré ou envoyé, elles peuvent encore être copiées.</string>
+    <string name="copies_camera">Le code QR a été affiché sur un écran. D’autres appareils ont pu le scanner, et une capture d’écran ou une photo peut encore se trouver dans un endroit moins protégé.</string>
+    <string name="copies_gallery">Le code QR provient d’un fichier image. Tant que l’image n’a pas été supprimée partout, y compris de la synchronisation dans le cloud, de la corbeille de la galerie et des sauvegardes, la clé peut encore en être copiée.</string>
+    <string name="copies_shared_image">Le code QR provient d’une image qu’une autre application a transmise à KeltKey. Cette application, ou la page d’où l’image venait, peut encore la contenir.</string>
+    <string name="copies_shared_link">La clé provient d’un lien qu’une autre application a transmis à KeltKey. Le lien contient la clé : partout où il a été enregistré ou envoyé, la clé peut encore en être copiée.</string>
+    <string name="copies_typed">La clé a été saisie à la main ; elle provient donc d’une source extérieure à KeltKey, comme la page de configuration du site, une note ou le presse-papiers. Cette source peut encore la contenir.</string>
+    <string name="copies_typed_clipboard">Si vous l’avez collée, l’historique du presse-papiers de votre clavier peut encore la contenir.</string>
+    <string name="copies_site">Le site connaît aussi cette clé. KeltKey ne peut pas savoir avec quel soin le site la protège.</string>
+    <string name="copies_remedy">En cas de doute, configurez à nouveau le code sur le site : cela crée une nouvelle clé et rend inutile toute ancienne copie.</string>
+    <string name="use_picture_instead">Utiliser une image à la place</string>
+    <string name="received_title">Ajouter un code</string>
+    <string name="picture_no_qr">KeltKey n’a trouvé aucun code QR dans cette image.</string>
+    <string name="picture_unreadable">KeltKey ne peut pas ouvrir cette image.</string>
+    <string name="link_invalid_code">Ce lien ne contient aucun code TOTP que KeltKey peut utiliser.</string>
+    <string name="received_nothing">KeltKey n’a trouvé aucune image dans le contenu partagé.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey lit au maximum %d image à la fois.</item>
+        <item quantity="many">KeltKey lit au maximum %d d’images à la fois.</item>
+        <item quantity="other">KeltKey lit au maximum %d images à la fois.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d image ignorée : elle contient un seul code. Ajoutez-le séparément.</item>
+        <item quantity="many">%d d’images ignorées : chacune contient un seul code. Ajoutez-les un par un.</item>
+        <item quantity="other">%d images ignorées : chacune contient un seul code. Ajoutez-les un par un.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d image ignorée : elle ne contient aucun nouveau code QR de l’exportation.</item>
+        <item quantity="many">%d d’images ignorées : elles ne contiennent aucun nouveau code QR de l’exportation.</item>
+        <item quantity="other">%d images ignorées : elles ne contiennent aucun nouveau code QR de l’exportation.</item>
+    </plurals>
+    <string name="received_batch_progress">Codes QR de l’exportation importés : %1$d sur %2$d. Ajoutez ceux qui manquent avec l’appareil photo ou à partir d’images.</string>
+    <string name="picture_delete_code">Supprimez maintenant l’image de ce code QR : elle contient la clé secrète.</string>
+    <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Icône du site</string>
+    <string name="icon_offer_image">Ce code indique une image sur %1$s comme icône.</string>
+    <string name="icon_offer_download">Télécharger l’icône</string>
+    <string name="icon_offer_download_of">Télécharger l’icône de %1$s</string>
+    <string name="icon_offer_set_domain">Définir le domaine sur %1$s</string>
+    <string name="picture_delete_export">Supprimez maintenant toutes les images de cette exportation : ensemble, elles contiennent les clés secrètes de tous ses comptes, et toute personne qui les obtient peut générer les mêmes codes.</string>
+    <string name="code_manage">Gérer le code</string>
+    <string name="try_strongbox_again">Réessayer StrongBox pour %1$s</string>
+    <string name="prompt_delete_code_title">Supprimer définitivement le code pour %1$s</string>
+    <string name="prompt_delete_code_subtitle">Désactivez d’abord la 2FA sur %1$s, sinon vous risquez de perdre l’accès.</string>
+    <string name="label_origin">Origine :</string>
+    <string name="label_algorithm">Algorithme :</string>
+    <string name="label_digits">Chiffres :</string>
+    <string name="label_period">Période :</string>
+    <string name="label_domain">Domaine :</string>
+    <string name="domain_none">aucun</string>
+    <string name="edit_domain">Modifier le domaine</string>
+    <string name="edit_domain_title">Domaine du site</string>
+    <string name="edit_domain_label">Domaine</string>
+    <string name="domain_error_invalid">Entrez un domaine, par exemple example.com.</string>
+    <string name="code_period">%1$d s</string>
+    <string name="code_prompt_title">Afficher le code pour %1$s</string>
+    <string name="code_ghost_warning">Supprimé. Désactivez maintenant la 2FA sur %1$s, sinon vous risquez de perdre l’accès.</string>
+    <string name="code_key_destroyed">Clé détruite</string>
+    <string name="code_a11y">Code %1$s</string>
+    <string name="code_show_a11y">Afficher le code</string>
+    <string name="copy_code">Copier le code</string>
+    <string name="add_code">Ajouter un code</string>
+    <string name="code_backup_reminder">Pensez à scanner aussi le code QR ou à saisir la clé secrète sur un autre appareil équipé de KeltKey, ou à enregistrer les codes de récupération du site.</string>
+    <string name="backup_heading">Conserver une sauvegarde</string>
+    <string name="code_import_description">KeltKey conserve les codes importés dans la StrongBox ou le TEE de votre téléphone. Ils ne pourront pas être exportés à nouveau plus tard. Pour garder une sauvegarde, laissez-les dans votre autre application d’authentification, ajoutez-les sur un autre appareil équipé de KeltKey ou enregistrez les codes de récupération des sites.</string>
+    <string name="text_title">Saisir les informations du code</string>
+    <string name="secret_label">Clé secrète</string>
+    <string name="issuer_label">Émetteur</string>
+    <string name="username_label">Nom d’utilisateur</string>
+    <string name="domain_optional_label">Domaine (facultatif)</string>
+    <string name="algorithm_label">Algorithme</string>
+    <string name="digits_label">Chiffres</string>
+    <string name="period_label">Période (secondes)</string>
+    <string name="continue_add">Continuer</string>
+    <string name="secret_error_empty">Saisissez la clé secrète.</string>
+    <string name="secret_error_invalid">Utilisez uniquement les lettres A à Z et les chiffres 2 à 7.</string>
+    <string name="secret_error_length">La clé secrète doit comporter entre 13 et 103 caractères.</string>
+    <string name="secret_show">Afficher</string>
+    <string name="secret_hide">Masquer</string>
+    <string name="period_error">Saisissez un nombre entre 10 et 300.</string>
+    <string name="check_title">Vérifier le code</string>
+    <string name="check_hint">Saisissez ce code sur %1$s pour terminer la configuration.</string>
+    <string name="show_code">Afficher le code</string>
+    <string name="show_new_code">Afficher un nouveau code</string>
+    <string name="code_accepted">Code accepté</string>
+    <string name="code_rejected_retry">Code refusé, réessayer</string>
+    <string name="code_rejected_retry_subtext">KeltKey stockera la clé autrement</string>
+    <string name="code_rejected_cancel">Code refusé, annuler</string>
+    <string name="strongbox_stop_title">StrongBox échoue à répétition</string>
+    <string name="strongbox_stop_body">Les codes issus de clés StrongBox pour %1$s ont été refusés au moins trois fois de suite. KeltKey peut stocker les nouveaux codes %1$s uniquement dans le TEE.</string>
+    <string name="strongbox_stop">Ne plus utiliser StrongBox pour %1$s</string>
+    <string name="strongbox_keep">Continuer d’essayer</string>
+    <string name="code_error_software">Ce téléphone n’a pas pu stocker la clé dans la StrongBox ou le TEE; KeltKey a donc refusé le code.</string>
+    <string name="code_error_import">KeltKey n’a pas pu stocker la clé dans la StrongBox ou le TEE. Veuillez réessayer.</string>
+    <string name="code_error_save">KeltKey n’a pas pu enregistrer le code. Veuillez réessayer.</string>
+    <string name="code_error_internal">Un problème est survenu dans KeltKey. Veuillez réessayer.</string>
+    <string name="camera_title">Scanner le code QR</string>
+    <string name="use_text_instead">Utiliser du texte à la place</string>
+    <string name="use_camera_instead">Utiliser l’appareil photo à la place</string>
+    <string name="camera_permission_needed">KeltKey a besoin de l’appareil photo pour scanner le code QR.</string>
+    <string name="camera_allow">Autoriser l’appareil photo</string>
+    <string name="camera_permission_denied">L’accès à l’appareil photo est désactivé pour KeltKey.</string>
+    <string name="open_camera_settings">Ouvrir les paramètres de l’appareil photo</string>
+    <string name="camera_unavailable">L’appareil photo ne peut pas être utilisé pour le moment.</string>
+    <string name="scan_again">Scanner à nouveau</string>
+    <string name="scan_next">Scanner le code suivant</string>
+    <string name="done">Terminer</string>
+    <string name="hotp_unsupported">Les codes basés sur un compteur (HOTP) ne sont pas pris en charge. KeltKey n’ajoute que des codes basés sur le temps (TOTP).</string>
+    <string name="qr_not_totp">Ce code QR ne contient pas de code TOTP.</string>
+    <string name="qr_invalid_code">Ce code QR contient un code TOTP que KeltKey ne peut pas utiliser.</string>
+    <plurals name="import_done">
+        <item quantity="one">%d code importé.</item>
+        <item quantity="many">%d de codes importés.</item>
+        <item quantity="other">%d codes importés.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">%d code basé sur un compteur (HOTP) ignoré : non pris en charge.</item>
+        <item quantity="many">%d de codes basés sur un compteur (HOTP) ignorés : non pris en charge.</item>
+        <item quantity="other">%d codes basés sur un compteur (HOTP) ignorés : non pris en charge.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">%d code ignoré : KeltKey ne peut pas l’utiliser.</item>
+        <item quantity="many">%d de codes ignorés : KeltKey ne peut pas les utiliser.</item>
+        <item quantity="other">%d codes ignorés : KeltKey ne peut pas les utiliser.</item>
+    </plurals>
+    <string name="import_batch_progress">Code QR %1$d sur %2$d scanné. Scannez le code QR suivant de l’exportation.</string>
+    <string name="import_batch_duplicate">Ce code QR a déjà été scanné.</string>
 </resources>

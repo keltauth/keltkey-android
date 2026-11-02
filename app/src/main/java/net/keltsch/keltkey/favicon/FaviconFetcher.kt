@@ -3,7 +3,7 @@ package net.keltsch.keltkey.favicon
 import net.keltsch.keltkey.data.registrableDomain
 import java.net.URI
 
-enum class Source { FAVICON_ICO, HTML_LINK, REGISTRABLE_ICO }
+enum class Source { FAVICON_ICO, HTML_LINK, REGISTRABLE_ICO, IMAGE_URL }
 
 /** One failed try. Hosts only, never paths or queries (they may carry nonces). */
 class Attempt(val source: Source, val host: String, val reason: String)
@@ -25,6 +25,17 @@ class FaviconFetcher(
 ) {
     /** Blocking. Never throws for network or content reasons. */
     fun fetch(rpId: String): FaviconOutcome = Run(clock() + BUDGET_MS).fetch(rpId)
+
+    /**
+     * One picture at [url], the `image` address of a TOTP code (totp-codes M48): the same URL rules,
+     * redirect loop, time budget and decoder as a favicon, with a larger byte cap. Blocking; never throws
+     * for network or content reasons.
+     */
+    fun fetchImage(url: URI): FaviconOutcome {
+        val run = Run(clock() + BUDGET_MS)
+        return run.tryIcon(Source.IMAGE_URL, url, IMAGE_MAX)?.let { FaviconOutcome.Found(it, Source.IMAGE_URL) }
+            ?: FaviconOutcome.NotFound(run.attempts.toList())
+    }
 
     private sealed interface Fetched {
         /** [url] is the final URL after redirects: the base for links. */
@@ -62,13 +73,13 @@ class FaviconFetcher(
             return FaviconOutcome.NotFound(attempts.toList())
         }
 
-        fun tryIcon(source: Source, url: URI): DecodedIcon? {
+        fun tryIcon(source: Source, url: URI, maxBytes: Int = ICON_MAX): DecodedIcon? {
             val host = url.host.orEmpty()
             if (!tried.add(url.toString())) {
                 attempts += Attempt(source, host, "already tried")
                 return null
             }
-            return when (val r = follow(url, ICON_MAX, truncate = false)) {
+            return when (val r = follow(url, maxBytes, truncate = false)) {
                 is Fetched.Body -> decoder.decode(r.bytes).also { if (it == null) attempts += Attempt(source, host, "undecodable") }
                 is Fetched.Failed -> {
                     attempts += Attempt(source, host, r.reason)
@@ -106,6 +117,7 @@ class FaviconFetcher(
         const val MAX_REDIRECTS = 5
         const val HTML_MAX = 64 * 1024
         const val ICON_MAX = 32 * 1024
+        const val IMAGE_MAX = 256 * 1024
         const val MAX_LINK_CANDIDATES = 3
     }
 }

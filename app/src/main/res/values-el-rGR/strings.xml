@@ -8,10 +8,10 @@
     <string name="unnamed_account">Λογαριασμός χωρίς όνομα</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">Ασφαλές υλικό</string>
+    <string name="security_level_unknown_secure">StrongBox ή TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">Το KeltKey δημιουργεί και φυλάσσει το κλειδί πρόσβασης στο ασφαλές υλικό του τηλεφώνου. Δεν αντιγράφεται, δεν συγχρονίζεται και δεν μπαίνει σε αντίγραφα ασφαλείας. Φροντίστε να μπορείτε να συνδεθείτε στον λογαριασμό αυτό ακόμη και χωρίς αυτό το τηλέφωνο, π.χ. με κλειδί πρόσβασης σε άλλη συσκευή.</string>
+    <string name="create_entry_description">Το KeltKey δημιουργεί και φυλάσσει το κλειδί πρόσβασης στο StrongBox ή TEE του τηλεφώνου. Δεν αντιγράφεται, δεν συγχρονίζεται και δεν μπαίνει σε αντίγραφα ασφαλείας. Φροντίστε να μπορείτε να συνδεθείτε στον λογαριασμό αυτό ακόμη και χωρίς αυτό το τηλέφωνο, π.χ. με κλειδί πρόσβασης σε άλλη συσκευή.</string>
     <string name="prompt_create_title">Δημιουργία κλειδιού πρόσβασης για %1$s</string>
     <string name="prompt_get_title">Σύνδεση στο %1$s</string>
 
@@ -25,21 +25,21 @@
     <string name="error_not_allowed">Η επαλήθευση απέτυχε ή έληξε το χρονικό όριο. Δοκιμάστε ξανά αργότερα.</string>
     <string name="error_strongbox_retry">Η αποθήκευση στο τσιπ ασφαλείας (StrongBox) απέτυχε σε αυτήν τη συσκευή. Δοκιμάστε ξανά. Το KeltKey θα χρησιμοποιήσει τώρα το αξιόπιστο περιβάλλον εκτέλεσης (TEE) του τηλεφώνου.</string>
     <string name="error_key_invalidated">Αυτό το κλειδί πρόσβασης καταστράφηκε όταν καταργήθηκε το κλείδωμα οθόνης. Διαγράψτε το στο KeltKey και καταχωρίστε ένα νέο.</string>
-    <string name="error_software_key_refused">Αυτό το τηλέφωνο δεν μπόρεσε να αποθηκεύσει το κλειδί σε ασφαλές υλικό, γι’ αυτό το KeltKey αρνήθηκε να δημιουργήσει το κλειδί πρόσβασης.</string>
-    <string name="error_key_generation_failed">Το KeltKey δεν μπόρεσε να δημιουργήσει κλειδί σε ασφαλές υλικό. Δοκιμάστε ξανά.</string>
+    <string name="error_software_key_refused">Αυτό το τηλέφωνο δεν μπόρεσε να αποθηκεύσει το κλειδί στο StrongBox ή στο TEE, γι’ αυτό το KeltKey αρνήθηκε να δημιουργήσει το κλειδί πρόσβασης.</string>
+    <string name="error_key_generation_failed">Το KeltKey δεν μπόρεσε να δημιουργήσει κλειδί στο StrongBox ή στο TEE. Δοκιμάστε ξανά.</string>
     <string name="error_credential_not_found">Αυτό το κλειδί πρόσβασης δεν είναι πλέον διαθέσιμο στο KeltKey.</string>
     <string name="error_welcome_not_accepted">Πριν δημιουργήσετε κλειδί πρόσβασης, ανοίξτε το KeltKey και επιβεβαιώστε ότι μπορείτε να συνδεθείτε ακόμη και χωρίς αυτό το τηλέφωνο.</string>
     <string name="error_internal">Παρουσιάστηκε πρόβλημα στο KeltKey. Δοκιμάστε ξανά.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">Το KeltKey μετατρέπει αυτό το τηλέφωνο σε κλειδί ασφαλείας. Κάθε κλειδί πρόσβασης δημιουργείται μέσα στο ασφαλές υλικό του τηλεφώνου (StrongBox ή TEE) και δεν μπορεί ποτέ να εξαχθεί – ούτε καν από το KeltKey. Όπως ένα κλειδί ασφαλείας υλικού, δεν συγχρονίζεται και δεν μπαίνει σε αντίγραφα ασφαλείας.</string>
+    <string name="onboarding_what">Το KeltKey μετατρέπει αυτό το τηλέφωνο σε κλειδί ασφαλείας. Κάθε κλειδί πρόσβασης δημιουργείται μέσα στο StrongBox (τσιπ ασφαλείας) ή στο TEE (αξιόπιστο περιβάλλον εκτέλεσης) του τηλεφώνου και δεν μπορεί ποτέ να εξαχθεί – ούτε καν από το KeltKey. Όπως ένα κλειδί ασφαλείας υλικού, δεν συγχρονίζεται και δεν μπαίνει σε αντίγραφα ασφαλείας.</string>
     <string name="info_title">Πληροφορίες</string>
     <string name="warning_heading">Προειδοποίηση: δεν υπάρχει αντίγραφο ασφαλείας</string>
-    <string name="welcome_lose_access">Το %1$s συμπεριφέρεται σαν φυσικό κλειδί ασφαλείας: αν γίνει επαναφορά του ή χαθεί το τηλέφωνο, χάνετε την πρόσβαση σε όλα τα κλειδιά πρόσβασης που περιέχει.</string>
-    <string name="welcome_reset">Ωστόσο, το %1$s επαναφέρεται κατά λάθος πιο εύκολα από ένα φυσικό κλειδί. Η απεγκατάσταση του %1$s, η «Εκκαθάριση αποθηκευτικού χώρου», η επαναφορά εργοστασιακών ρυθμίσεων, η επαναφορά από τον διαχειριστή της συσκευής σας ή η κατάργηση του κλειδώματος οθόνης καταστρέφουν οριστικά όλα τα κλειδιά πρόσβασης του %1$s.</string>
-    <string name="welcome_no_backup">Δεν υπάρχει αντίγραφο ασφαλείας. Φροντίστε να μπορείτε να συνδεθείτε σε κάθε λογαριασμό που χρησιμοποιείτε με το %1$s, ακόμη και χωρίς αυτό το τηλέφωνο, για παράδειγμα με ένα κλειδί πρόσβασης σε άλλη συσκευή ή με κωδικούς ανάκτησης φυλαγμένους σε ασφαλές μέρος. Το %1$s προσφέρει ευκολία σε αυτό το τηλέφωνο, αλλά δεν πρέπει ποτέ να είναι ο μοναδικός σας τρόπος σύνδεσης.</string>
+    <string name="welcome_lose_access">Το %1$s συμπεριφέρεται σαν φυσικό κλειδί ασφαλείας: αν γίνει επαναφορά του ή χαθεί το τηλέφωνο, χάνετε την πρόσβαση σε όλα τα κλειδιά πρόσβασης και σε όλους τους κωδικούς TOTP που περιέχει.</string>
+    <string name="welcome_reset">Ωστόσο, το %1$s επαναφέρεται κατά λάθος πιο εύκολα από ένα φυσικό κλειδί. Η απεγκατάσταση του %1$s, η «Εκκαθάριση αποθηκευτικού χώρου», η επαναφορά εργοστασιακών ρυθμίσεων, η επαναφορά από τον διαχειριστή της συσκευής σας ή η κατάργηση του κλειδώματος οθόνης καταστρέφουν οριστικά όλα τα κλειδιά πρόσβασης και όλους τους κωδικούς TOTP του %1$s.</string>
+    <string name="welcome_no_backup">Δεν υπάρχει αντίγραφο ασφαλείας. Φροντίστε να μπορείτε να συνδεθείτε σε κάθε λογαριασμό που χρησιμοποιείτε με το %1$s, ακόμη και χωρίς αυτό το τηλέφωνο, για παράδειγμα με ένα κλειδί πρόσβασης ή έναν κωδικό TOTP σε άλλη συσκευή ή με κωδικούς ανάκτησης φυλαγμένους σε ασφαλές μέρος. Το %1$s προσφέρει ευκολία σε αυτό το τηλέφωνο, αλλά δεν πρέπει ποτέ να είναι ο μοναδικός σας τρόπος σύνδεσης.</string>
     <string name="welcome_sync">Αν θέλετε να συγχρονίζονται τα κλειδιά πρόσβασης, χρησιμοποιήστε καλύτερα το πρόγραμμα διαχείρισης κωδικών πρόσβασης του τηλεφώνου σας. Το %1$s σκόπιμα δεν μοιράζεται ποτέ κλειδιά, με στόχο το ίδιο επίπεδο ασφάλειας με ένα φυσικό κλειδί ασφαλείας.</string>
-    <string name="welcome_confirm">Δεν βασίζομαι μόνο στο %1$s: φροντίζω να μπορώ να συνδεθώ σε κάθε λογαριασμό που χρησιμοποιώ με το %1$s, ακόμη και χωρίς αυτό το τηλέφωνο, για παράδειγμα με ένα κλειδί πρόσβασης σε άλλη συσκευή ή με κωδικούς ανάκτησης φυλαγμένους σε ασφαλές μέρος.</string>
+    <string name="welcome_confirm">Δεν βασίζομαι μόνο στο %1$s: φροντίζω να μπορώ να συνδεθώ σε κάθε λογαριασμό για τον οποίο χρησιμοποιώ κλειδιά πρόσβασης ή κωδικούς TOTP του %1$s, ακόμη και χωρίς αυτό το τηλέφωνο, για παράδειγμα με ένα κλειδί πρόσβασης ή έναν κωδικό TOTP σε άλλη συσκευή ή με κωδικούς ανάκτησης φυλαγμένους σε ασφαλές μέρος.</string>
     <string name="welcome_confirmed_on">Επιβεβαιώθηκε στις %1$s:</string>
     <string name="continue_button">Συνέχεια</string>
     <string name="warning_accepted">Αποδεκτή</string>
@@ -62,7 +62,7 @@
     <string name="attestation_on">Ενεργή</string>
     <string name="attestation_off">Ανενεργή</string>
     <string name="attestation_toggle">Αποστολή βεβαίωσης όταν τη ζητά ένας ιστότοπος</string>
-    <string name="attestation_explanation">Όταν είναι ενεργή, το %1$s αποδεικνύει σε έναν ιστότοπο ότι το κλειδί πρόσβασής σας είναι αποθηκευμένο στο ασφαλές υλικό του τηλεφώνου σας και δεν μπορεί να εξαχθεί, όπως ακριβώς κάνει ένα φυσικό κλειδί ασφαλείας. Για τον σκοπό αυτό, το τηλέφωνό σας υπογράφει την καταχώριση με το δικό του πιστοποιητικό, όπως κάνει κάθε τσιπ ασφαλείας. Οι ιστότοποι που τη λαμβάνουν ενδέχεται να μπορούν να καταλάβουν ότι πολλά κλειδιά πρόσβασης καταχωρίστηκαν στο ίδιο τηλέφωνο.</string>
+    <string name="attestation_explanation">Όταν είναι ενεργή, το %1$s αποδεικνύει σε έναν ιστότοπο ότι το κλειδί πρόσβασής σας είναι αποθηκευμένο στο StrongBox (τσιπ ασφαλείας) ή στο TEE (αξιόπιστο περιβάλλον εκτέλεσης) του τηλεφώνου σας και δεν μπορεί να εξαχθεί, όπως ακριβώς κάνει ένα φυσικό κλειδί ασφαλείας. Για τον σκοπό αυτό, το τηλέφωνό σας υπογράφει την καταχώριση με το δικό του πιστοποιητικό, όπως κάνει κάθε τσιπ ασφαλείας. Οι ιστότοποι που τη λαμβάνουν ενδέχεται να μπορούν να καταλάβουν ότι πολλά κλειδιά πρόσβασης καταχωρίστηκαν στο ίδιο τηλέφωνο.</string>
     <string name="attestation_explanation_turn_off">Αν δεν το θέλετε αυτό, απενεργοποιήστε τη βεβαίωση πριν από την καταχώριση σε έναν ιστότοπο. Τότε το %1$s δεν συμπεριφέρεται πλέον ακριβώς όπως ένα φυσικό κλειδί ασφαλείας, επειδή δεν προσφέρει πλέον βεβαίωση. Αν ένας ιστότοπος απορρίψει την καταχώριση για αυτόν τον λόγο, ενεργοποιήστε τη βεβαίωση και δοκιμάστε ξανά.</string>
     <string name="show_passkeys">Εμφάνιση κλειδιών πρόσβασης</string>
     <string name="no_credential_manager_heading">Η υπηρεσία Credential Manager δεν είναι διαθέσιμη</string>
@@ -71,7 +71,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Δεν υπάρχουν ακόμη κλειδιά πρόσβασης. Για να δημιουργήσετε ένα, ανοίξτε έναν ιστότοπο ή μια εφαρμογή που υποστηρίζει κλειδιά πρόσβασης (για παράδειγμα https://webauthn.io), εγγραφείτε και επιλέξτε «Αποθ. με άλλο τρόπο» → %1$s.</string>
-    <string name="search_hint">Φιλτράρισμα κλειδιών</string>
+    <string name="search_hint">Αναζήτηση κλειδιών</string>
     <string name="search_clear">Διαγραφή φίλτρου</string>
     <string name="search_no_match">Κανένα κλειδί πρόσβασης δεν ταιριάζει με «%1$s»</string>
     <string name="name_marker_a11y">%1$s, βεβαιωμένο</string>
@@ -90,10 +90,10 @@
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">Το ιδιωτικό κλειδί αυτού του κλειδιού πρόσβασης φυλάσσεται στο ξεχωριστό τσιπ ασφαλείας (StrongBox) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
     <string name="explain_tee">Το ιδιωτικό κλειδί αυτού του κλειδιού πρόσβασης φυλάσσεται στο αξιόπιστο περιβάλλον εκτέλεσης (TEE) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
-    <string name="explain_unknown_secure">Το ιδιωτικό κλειδί αυτού του κλειδιού πρόσβασης φυλάσσεται στο ασφαλές υλικό αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey. Το KeltKey δεν μπόρεσε να διαπιστώσει τι είδους ασφαλές υλικό είναι.</string>
-    <string name="explain_attested">Όταν καταχωρίστηκε αυτό το κλειδί πρόσβασης, το %1$s βεβαίωσε στον ιστότοπο ότι το ιδιωτικό του κλειδί είναι αποθηκευμένο στο ασφαλές υλικό αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί.</string>
-    <string name="explain_attested_via_client">Όταν καταχωρίστηκε αυτό το κλειδί πρόσβασης, το %1$s βεβαίωσε στο πρόγραμμα περιήγησης ότι το ιδιωτικό του κλειδί είναι αποθηκευμένο στο ασφαλές υλικό αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί. Το πρόγραμμα περιήγησης μπορεί να το έχει διαβιβάσει ή όχι στον ιστότοπο.</string>
-    <string name="explain_broken">Αυτό το κλειδί πρόσβασης εμφανίζεται ακόμη στο KeltKey, αλλά το ιδιωτικό του κλειδί στο ασφαλές υλικό του τηλεφώνου δεν υπάρχει πλέον, οπότε δεν μπορεί πια να χρησιμοποιηθεί για σύνδεση.</string>
+    <string name="explain_unknown_secure">Το ιδιωτικό κλειδί αυτού του κλειδιού πρόσβασης φυλάσσεται στο StrongBox (τσιπ ασφαλείας) ή στο TEE (αξιόπιστο περιβάλλον εκτέλεσης) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey. Το KeltKey δεν μπόρεσε να διαπιστώσει ποιο από τα δύο είναι.</string>
+    <string name="explain_attested">Όταν καταχωρίστηκε αυτό το κλειδί πρόσβασης, το %1$s βεβαίωσε στον ιστότοπο ότι το ιδιωτικό του κλειδί είναι αποθηκευμένο στο StrongBox ή στο TEE αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί.</string>
+    <string name="explain_attested_via_client">Όταν καταχωρίστηκε αυτό το κλειδί πρόσβασης, το %1$s βεβαίωσε στο πρόγραμμα περιήγησης ότι το ιδιωτικό του κλειδί είναι αποθηκευμένο στο StrongBox ή στο TEE αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί. Το πρόγραμμα περιήγησης μπορεί να το έχει διαβιβάσει ή όχι στον ιστότοπο.</string>
+    <string name="explain_broken">Αυτό το κλειδί πρόσβασης εμφανίζεται ακόμη στο KeltKey, αλλά το ιδιωτικό του κλειδί στο StrongBox ή στο TEE του τηλεφώνου δεν υπάρχει πλέον, οπότε δεν μπορεί πια να χρησιμοποιηθεί για σύνδεση.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Επαναφορά</string>
     <string name="delete_now">Διαγραφή τώρα</string>
@@ -136,4 +136,199 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Ανανέωση εικονιδίου ιστότοπου</string>
     <string name="refresh_icon_busy">Ανανεώνεται το εικονίδιο ιστότοπου</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Το κλειδί αυτού του κωδικού φυλάσσεται στο ξεχωριστό τσιπ ασφαλείας (StrongBox) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
+    <string name="explain_code_tee">Το κλειδί αυτού του κωδικού φυλάσσεται στο αξιόπιστο περιβάλλον εκτέλεσης (TEE) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey.</string>
+    <string name="explain_code_unknown_secure">Το κλειδί αυτού του κωδικού φυλάσσεται στο StrongBox (τσιπ ασφαλείας) ή στο TEE (αξιόπιστο περιβάλλον εκτέλεσης) αυτού του τηλεφώνου και δεν μπορεί να εξαχθεί, ούτε καν από το KeltKey. Το KeltKey δεν μπόρεσε να διαπιστώσει ποιο από τα δύο είναι.</string>
+    <string name="explain_code_broken">Αυτός ο κωδικός εμφανίζεται ακόμη στο KeltKey, αλλά το κλειδί του στο StrongBox ή στο TEE του τηλεφώνου δεν υπάρχει πλέον, οπότε δεν μπορεί πια να εμφανίζει κωδικούς.</string>
+    <string name="explain_code_sha1">Ο ιστότοπος χρησιμοποιεί τον SHA-1 για τους κωδικούς του, όπως οι περισσότεροι ιστότοποι. Οι γνωστές αδυναμίες του SHA-1 δεν επηρεάζουν αυτή τη χρήση.</string>
+    <string name="explain_code_sha256">Ο ιστότοπος χρησιμοποιεί τον SHA-256 για τους κωδικούς του. Είναι νεότερος από τον SHA-1, που χρησιμοποιούν οι περισσότεροι ιστότοποι.</string>
+    <string name="explain_code_sha512">Ο ιστότοπος χρησιμοποιεί τον SHA-512 για τους κωδικούς του. Είναι νεότερος από τον SHA-1, που χρησιμοποιούν οι περισσότεροι ιστότοποι.</string>
+    <string name="code_deleted_pill">Διαγράφηκε</string>
+    <string name="code_broken_pill">Μη λειτουργικός</string>
+    <string name="explain_code_deleted">Θα διαγραφεί οριστικά %1$s. Επαναφέρετέ τον για να τον κρατήσετε.</string>
+    <string name="explain_code_deleted_broken">Θα αφαιρεθεί %1$s.</string>
+    <string name="code_ghost_row_a11y">διαγράφηκε, θα αφαιρεθεί %1$s</string>
+    <string name="codes_recently_deleted_header">Πρόσφατα διαγραμμένοι (%1$d)</string>
+    <string name="code_label_created">Δημιουργία:</string>
+    <string name="code_label_last_used">Τελευταία χρήση:</string>
+    <string name="code_label_scheduled_deletion">Προγραμματισμένη διαγραφή:</string>
+    <string name="code_scheduled_deletion_none">καμία</string>
+    <string name="code_never">ποτέ</string>
+    <string name="code_unnamed_account">Λογαριασμός χωρίς όνομα</string>
+    <string name="code_restore">Επαναφορά</string>
+    <string name="code_delete">Διαγραφή</string>
+    <string name="code_delete_now">Διαγραφή τώρα</string>
+    <string name="code_countdown_under_an_hour">σε λιγότερο από μία ώρα</string>
+    <plurals name="code_countdown_days">
+        <item quantity="one">σε %d ημέρα</item>
+        <item quantity="other">σε %d ημέρες</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="one">σε %d ώρα</item>
+        <item quantity="other">σε %d ώρες</item>
+    </plurals>
+    <string name="code_edit_name">Επεξεργασία ονόματος</string>
+    <string name="code_edit_name_title">Επεξεργασία ονόματος</string>
+    <string name="code_edit_name_label">Όνομα</string>
+    <string name="code_name_default">Χρήση προεπιλογής</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="one">Πολύ μεγάλο: %1$d χαρακτήρας, έως %2$d.</item>
+        <item quantity="other">Πολύ μεγάλο: %1$d χαρακτήρες, έως %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Περιέχει χαρακτήρα ελέγχου ή αόρατο χαρακτήρα μορφοποίησης.</string>
+    <string name="code_name_broken_a11y">%1$s, μη λειτουργικός</string>
+    <string name="code_pill_a11y">%1$s. Πατήστε για να μάθετε τι σημαίνει.</string>
+    <string name="code_refresh_icon">Ανανέωση εικονιδίου ιστότοπου</string>
+    <string name="code_refresh_icon_busy">Ανανεώνεται το εικονίδιο ιστότοπου</string>
+    <string name="codes_search_clear">Διαγραφή φίλτρου</string>
+    <string name="code_security_level_unknown_secure">StrongBox ή TEE</string>
+    <string name="nav_codes">Κωδικοί</string>
+    <string name="nav_passkeys">Κλειδιά πρόσβασης</string>
+    <string name="show_codes">Εμφάνιση κωδικών</string>
+    <string name="codes_search_hint">Αναζήτηση κωδικών</string>
+    <string name="codes_search_no_match">Κανένας κωδικός δεν ταιριάζει με «%1$s»</string>
+    <string name="codes_empty">Δεν υπάρχουν ακόμη κωδικοί. Πατήστε + για να προσθέσετε έναν.</string>
+    <string name="code_unnamed">Κωδικός χωρίς όνομα</string>
+    <string name="origin_camera">Κάμερα</string>
+    <string name="origin_gallery">Συλλογή</string>
+    <string name="origin_shared">Κοινοποιημένος</string>
+    <string name="origin_typed">Πληκτρολογημένος</string>
+    <string name="origin_imported">Εισηγμένος</string>
+    <string name="explain_origin_camera">Αυτός ο κωδικός προστέθηκε με σάρωση του κωδικού QR του με την κάμερα.</string>
+    <string name="explain_origin_gallery">Αυτός ο κωδικός προστέθηκε από μια εικόνα του κωδικού QR του στη συλλογή.</string>
+    <string name="explain_origin_shared">Αυτός ο κωδικός προστέθηκε από μια εικόνα ή έναν σύνδεσμο που μεταβίβασε στο KeltKey μια άλλη εφαρμογή.</string>
+    <string name="explain_origin_typed">Αυτός ο κωδικός προστέθηκε με πληκτρολόγηση του μυστικού κλειδιού του.</string>
+    <string name="explain_origin_imported">Αυτός ο κωδικός εισήχθη από μια εξαγωγή άλλης εφαρμογής ελέγχου ταυτότητας.</string>
+    <string name="origin_detail_gallery">Εικόνα από τη συλλογή</string>
+    <string name="origin_detail_shared_image">Εικόνα που μεταβίβασε στο KeltKey μια άλλη εφαρμογή</string>
+    <string name="origin_detail_shared_link">Σύνδεσμος που μεταβίβασε στο KeltKey μια άλλη εφαρμογή</string>
+    <string name="origin_detail_typed">Πληκτρολογήθηκε χειροκίνητα</string>
+    <string name="origin_detail_imported">Εισήχθη από άλλη εφαρμογή ελέγχου ταυτότητας</string>
+    <string name="copies_title">Πού μπορεί να υπάρχουν αντίγραφα αυτού του κλειδιού</string>
+    <string name="copies_keltkey">Το KeltKey φυλάσσει αυτό το κλειδί στο StrongBox ή στο TEE. Δεν μπορεί να εξαχθεί από το KeltKey.</string>
+    <string name="copies_however">Ωστόσο, το κλειδί μπορεί να υπάρχει ακόμη και αλλού:</string>
+    <string name="copies_imported_camera">Το κλειδί εισήχθη από άλλη εφαρμογή ελέγχου ταυτότητας, η οποία εξακολουθεί να το διατηρεί και μπορεί να το εξαγάγει ξανά. Ο κωδικός QR της εξαγωγής εμφανίστηκε σε μια οθόνη, οπότε μπορεί να υπάρχει ακόμη στιγμιότυπο οθόνης ή φωτογραφία του.</string>
+    <string name="copies_imported_gallery">Το κλειδί εισήχθη από άλλη εφαρμογή ελέγχου ταυτότητας, η οποία εξακολουθεί να το διατηρεί και μπορεί να το εξαγάγει ξανά. Η εξαγωγή ήρθε ως αρχείο εικόνας: αν δεν έχει διαγραφεί παντού, μαζί με τον συγχρονισμό στο cloud, τον κάδο της συλλογής και τα αντίγραφα ασφαλείας, τα κλειδιά όλων των λογαριασμών της μπορούν ακόμη να αντιγραφούν από αυτό.</string>
+    <string name="copies_imported_shared_image">Το κλειδί εισήχθη από άλλη εφαρμογή ελέγχου ταυτότητας, η οποία εξακολουθεί να το διατηρεί και μπορεί να το εξαγάγει ξανά. Η εξαγωγή ήρθε ως εικόνα που μεταβίβασε στο KeltKey μια άλλη εφαρμογή· αυτή η εφαρμογή, ή η σελίδα από την οποία προήλθε, μπορεί να τη διατηρεί ακόμη, μαζί με τα κλειδιά όλων των λογαριασμών της.</string>
+    <string name="copies_imported_shared_link">Το κλειδί εισήχθη από άλλη εφαρμογή ελέγχου ταυτότητας, η οποία εξακολουθεί να το διατηρεί και μπορεί να το εξαγάγει ξανά. Η εξαγωγή ήρθε ως σύνδεσμος που μεταβίβασε στο KeltKey μια άλλη εφαρμογή· ο σύνδεσμος περιέχει τα κλειδιά όλων των λογαριασμών της, οπότε όπου κι αν αποθηκεύτηκε ή στάλθηκε, μπορούν ακόμη να αντιγραφούν.</string>
+    <string name="copies_camera">Ο κωδικός QR εμφανίστηκε σε μια οθόνη. Άλλες συσκευές μπορεί να τον σάρωσαν, και ένα στιγμιότυπο οθόνης ή μια φωτογραφία του μπορεί να υπάρχει ακόμη κάπου λιγότερο προστατευμένα.</string>
+    <string name="copies_gallery">Ο κωδικός QR προήλθε από ένα αρχείο εικόνας. Αν η εικόνα δεν έχει διαγραφεί παντού, μαζί με τον συγχρονισμό στο cloud, τον κάδο της συλλογής και τα αντίγραφα ασφαλείας, το κλειδί μπορεί ακόμη να αντιγραφεί από αυτήν.</string>
+    <string name="copies_shared_image">Ο κωδικός QR προήλθε από μια εικόνα που μεταβίβασε στο KeltKey μια άλλη εφαρμογή. Αυτή η εφαρμογή, ή η σελίδα από την οποία προήλθε, μπορεί να διατηρεί ακόμη την εικόνα.</string>
+    <string name="copies_shared_link">Το κλειδί προήλθε από έναν σύνδεσμο που μεταβίβασε στο KeltKey μια άλλη εφαρμογή. Ο σύνδεσμος περιέχει το κλειδί, οπότε όπου κι αν αποθηκεύτηκε ή στάλθηκε, το κλειδί μπορεί ακόμη να αντιγραφεί.</string>
+    <string name="copies_typed">Το κλειδί πληκτρολογήθηκε χειροκίνητα, άρα προήλθε από μια πηγή εκτός KeltKey, όπως η σελίδα ρύθμισης του ιστοτόπου, μια σημείωση ή το πρόχειρο. Αυτή η πηγή μπορεί να το διατηρεί ακόμη.</string>
+    <string name="copies_typed_clipboard">Αν το επικολλήσατε, το ιστορικό προχείρου του πληκτρολογίου σας μπορεί να το διατηρεί ακόμη.</string>
+    <string name="copies_site">Ο ιστότοπος γνωρίζει επίσης αυτό το κλειδί. Το KeltKey δεν μπορεί να ξέρει πόσο καλά το προστατεύει.</string>
+    <string name="copies_remedy">Αν έχετε αμφιβολίες, ρυθμίστε ξανά τον κωδικό στον ιστότοπο: έτσι δημιουργείται νέο κλειδί και κάθε παλιό αντίγραφο γίνεται άχρηστο.</string>
+    <string name="use_picture_instead">Χρήση εικόνας αντί αυτού</string>
+    <string name="received_title">Προσθήκη κωδικού</string>
+    <string name="picture_no_qr">Το KeltKey δεν βρήκε κωδικό QR σε αυτήν την εικόνα.</string>
+    <string name="picture_unreadable">Το KeltKey δεν μπορεί να ανοίξει αυτήν την εικόνα.</string>
+    <string name="link_invalid_code">Αυτός ο σύνδεσμος δεν περιέχει κωδικό TOTP που μπορεί να χρησιμοποιήσει το KeltKey.</string>
+    <string name="received_nothing">Το KeltKey δεν βρήκε καμία εικόνα σε αυτό που κοινοποιήθηκε.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">Το KeltKey διαβάζει έως %d εικόνα κάθε φορά.</item>
+        <item quantity="other">Το KeltKey διαβάζει έως %d εικόνες κάθε φορά.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">Παραλείφθηκε %d εικόνα: περιέχει έναν μεμονωμένο κωδικό. Προσθέστε τον ξεχωριστά.</item>
+        <item quantity="other">Παραλείφθηκαν %d εικόνες: η καθεμία περιέχει έναν μεμονωμένο κωδικό. Προσθέστε τον καθένα ξεχωριστά.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">Παραλείφθηκε %d εικόνα: δεν περιέχει νέο κωδικό QR της εξαγωγής.</item>
+        <item quantity="other">Παραλείφθηκαν %d εικόνες: δεν περιέχουν νέο κωδικό QR της εξαγωγής.</item>
+    </plurals>
+    <string name="received_batch_progress">Κωδικοί QR της εξαγωγής που εισήχθησαν: %1$d από %2$d. Προσθέστε όσους λείπουν με την κάμερα ή από εικόνες.</string>
+    <string name="picture_delete_code">Διαγράψτε τώρα την εικόνα αυτού του κωδικού QR: περιέχει το μυστικό κλειδί.</string>
+    <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Εικονίδιο ιστοτόπου</string>
+    <string name="icon_offer_image">Αυτός ο κωδικός ορίζει ως εικονίδιό του μια εικόνα στο %1$s.</string>
+    <string name="icon_offer_download">Λήψη του εικονιδίου</string>
+    <string name="icon_offer_download_of">Λήψη του εικονιδίου του %1$s</string>
+    <string name="icon_offer_set_domain">Ορισμός τομέα σε %1$s</string>
+    <string name="picture_delete_export">Διαγράψτε τώρα όλες τις εικόνες αυτής της εξαγωγής: μαζί περιέχουν τα μυστικά κλειδιά όλων των λογαριασμών της και οποιοσδήποτε τις αποκτήσει μπορεί να δημιουργήσει τους ίδιους κωδικούς.</string>
+    <string name="code_manage">Διαχείριση κωδικού</string>
+    <string name="try_strongbox_again">Νέα δοκιμή StrongBox για %1$s</string>
+    <string name="prompt_delete_code_title">Οριστική διαγραφή κωδικού για %1$s</string>
+    <string name="prompt_delete_code_subtitle">Απενεργοποιήστε πρώτα το 2FA στο %1$s, διαφορετικά μπορεί να χάσετε την πρόσβαση.</string>
+    <string name="label_origin">Προέλευση:</string>
+    <string name="label_algorithm">Αλγόριθμος:</string>
+    <string name="label_digits">Ψηφία:</string>
+    <string name="label_period">Περίοδος:</string>
+    <string name="label_domain">Τομέας:</string>
+    <string name="domain_none">κανένας</string>
+    <string name="edit_domain">Επεξεργασία τομέα</string>
+    <string name="edit_domain_title">Τομέας ιστοτόπου</string>
+    <string name="edit_domain_label">Τομέας</string>
+    <string name="domain_error_invalid">Εισαγάγετε έναν τομέα, όπως example.com.</string>
+    <string name="code_period">%1$d δ</string>
+    <string name="code_prompt_title">Εμφάνιση κωδικού για %1$s</string>
+    <string name="code_ghost_warning">Διαγράφηκε. Απενεργοποιήστε τώρα το 2FA στο %1$s, διαφορετικά μπορεί να χάσετε την πρόσβαση.</string>
+    <string name="code_key_destroyed">Το κλειδί καταστράφηκε</string>
+    <string name="code_a11y">Κωδικός %1$s</string>
+    <string name="code_show_a11y">εμφάνιση κωδικού</string>
+    <string name="copy_code">Αντιγραφή κωδικού</string>
+    <string name="add_code">Προσθήκη κωδικού</string>
+    <string name="code_backup_reminder">Θυμηθείτε να σαρώσετε τον κωδικό QR ή να εισαγάγετε το μυστικό κλειδί και σε άλλη συσκευή με το KeltKey ή να αποθηκεύσετε τους κωδικούς ανάκτησης του ιστοτόπου.</string>
+    <string name="backup_heading">Κρατήστε αντίγραφο ασφαλείας</string>
+    <string name="code_import_description">Το KeltKey φυλάσσει τους εισαγόμενους κωδικούς στο StrongBox ή στο TEE του τηλεφώνου σας. Αργότερα δεν μπορούν να εξαχθούν ξανά. Για αντίγραφο ασφαλείας, κρατήστε τους στην άλλη εφαρμογή ελέγχου ταυτότητας, προσθέστε τους σε άλλη συσκευή με το KeltKey ή αποθηκεύστε τους κωδικούς ανάκτησης των ιστοτόπων.</string>
+    <string name="text_title">Εισαγωγή στοιχείων κωδικού</string>
+    <string name="secret_label">Μυστικό κλειδί</string>
+    <string name="issuer_label">Εκδότης</string>
+    <string name="username_label">Όνομα χρήστη</string>
+    <string name="domain_optional_label">Τομέας (προαιρετικό)</string>
+    <string name="algorithm_label">Αλγόριθμος</string>
+    <string name="digits_label">Ψηφία</string>
+    <string name="period_label">Περίοδος (δευτερόλεπτα)</string>
+    <string name="continue_add">Συνέχεια</string>
+    <string name="secret_error_empty">Εισαγάγετε το μυστικό κλειδί.</string>
+    <string name="secret_error_invalid">Χρησιμοποιήστε μόνο τα γράμματα A–Z και τα ψηφία 2–7.</string>
+    <string name="secret_error_length">Το μυστικό κλειδί πρέπει να έχει από 13 έως 103 χαρακτήρες.</string>
+    <string name="secret_show">Εμφάνιση</string>
+    <string name="secret_hide">Απόκρυψη</string>
+    <string name="period_error">Εισαγάγετε έναν αριθμό από 10 έως 300.</string>
+    <string name="check_title">Έλεγχος κωδικού</string>
+    <string name="check_hint">Εισαγάγετε αυτόν τον κωδικό στο %1$s για να ολοκληρώσετε τη ρύθμιση.</string>
+    <string name="show_code">Εμφάνιση κωδικού</string>
+    <string name="show_new_code">Εμφάνιση νέου κωδικού</string>
+    <string name="code_accepted">Ο κωδικός έγινε αποδεκτός</string>
+    <string name="code_rejected_retry">Ο κωδικός απορρίφθηκε, νέα δοκιμή</string>
+    <string name="code_rejected_retry_subtext">Το KeltKey θα αποθηκεύσει το κλειδί διαφορετικά</string>
+    <string name="code_rejected_cancel">Ο κωδικός απορρίφθηκε, ακύρωση</string>
+    <string name="strongbox_stop_title">Το StrongBox αποτυγχάνει συνεχώς</string>
+    <string name="strongbox_stop_body">Οι κωδικοί από κλειδιά StrongBox για %1$s απορρίφθηκαν τουλάχιστον τρεις φορές στη σειρά. Το KeltKey μπορεί να αποθηκεύει νέους κωδικούς %1$s μόνο στο TEE.</string>
+    <string name="strongbox_stop">Διακοπή χρήσης του StrongBox για %1$s</string>
+    <string name="strongbox_keep">Συνέχιση προσπαθειών</string>
+    <string name="code_error_software">Αυτό το τηλέφωνο δεν μπόρεσε να αποθηκεύσει το κλειδί στο StrongBox ή στο TEE, γι’ αυτό το KeltKey απέρριψε τον κωδικό.</string>
+    <string name="code_error_import">Το KeltKey δεν μπόρεσε να αποθηκεύσει το κλειδί στο StrongBox ή στο TEE. Δοκιμάστε ξανά.</string>
+    <string name="code_error_save">Το KeltKey δεν μπόρεσε να αποθηκεύσει τον κωδικό. Δοκιμάστε ξανά.</string>
+    <string name="code_error_internal">Παρουσιάστηκε πρόβλημα στο KeltKey. Δοκιμάστε ξανά.</string>
+    <string name="camera_title">Σάρωση κωδικού QR</string>
+    <string name="use_text_instead">Χρήση κειμένου αντί αυτού</string>
+    <string name="use_camera_instead">Χρήση κάμερας αντί αυτού</string>
+    <string name="camera_permission_needed">Το KeltKey χρειάζεται την κάμερα για να σαρώσει τον κωδικό QR.</string>
+    <string name="camera_allow">Άδεια χρήσης κάμερας</string>
+    <string name="camera_permission_denied">Η πρόσβαση στην κάμερα είναι απενεργοποιημένη για το KeltKey.</string>
+    <string name="open_camera_settings">Άνοιγμα ρυθμίσεων κάμερας</string>
+    <string name="camera_unavailable">Δεν είναι δυνατή η χρήση της κάμερας αυτήν τη στιγμή.</string>
+    <string name="scan_again">Νέα σάρωση</string>
+    <string name="scan_next">Σάρωση επόμενου κωδικού</string>
+    <string name="done">Τέλος</string>
+    <string name="hotp_unsupported">Οι κωδικοί που βασίζονται σε μετρητή (HOTP) δεν υποστηρίζονται. Το KeltKey προσθέτει μόνο κωδικούς που βασίζονται στον χρόνο (TOTP).</string>
+    <string name="qr_not_totp">Αυτός ο κωδικός QR δεν περιέχει κωδικό TOTP.</string>
+    <string name="qr_invalid_code">Αυτός ο κωδικός QR περιέχει κωδικό TOTP που το KeltKey δεν μπορεί να χρησιμοποιήσει.</string>
+    <plurals name="import_done">
+        <item quantity="one">Εισήχθη %d κωδικός.</item>
+        <item quantity="other">Εισήχθησαν %d κωδικοί.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="one">Παραλείφθηκε %d κωδικός που βασίζεται σε μετρητή (HOTP): δεν υποστηρίζεται.</item>
+        <item quantity="other">Παραλείφθηκαν %d κωδικοί που βασίζονται σε μετρητή (HOTP): δεν υποστηρίζονται.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="one">Παραλείφθηκε %d κωδικός: το KeltKey δεν μπορεί να τον χρησιμοποιήσει.</item>
+        <item quantity="other">Παραλείφθηκαν %d κωδικοί: το KeltKey δεν μπορεί να τους χρησιμοποιήσει.</item>
+    </plurals>
+    <string name="import_batch_progress">Σαρώθηκε ο κωδικός QR %1$d από %2$d. Σαρώστε τον επόμενο κωδικό QR της εξαγωγής.</string>
+    <string name="import_batch_duplicate">Αυτός ο κωδικός QR έχει ήδη σαρωθεί.</string>
 </resources>

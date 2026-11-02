@@ -6,8 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The marker rule behind the `🪪` on the name line, the "Attested" pill and the `🪪 ` prefix of
- * the `Attestation tag:` value (design §7) — one predicate read by all three, so they cannot drift.
+ * The marker rule behind the `verified` icon after the name and the "Attested" pill (design §7,
+ * totp-codes M43) — one predicate read by both, so they cannot drift. The `Attestation tag:` value
+ * is the plain tag.
  */
 class AttestationTagTest {
 

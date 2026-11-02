@@ -10,10 +10,10 @@
     <string name="unnamed_account">Akun tanpa nama</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">Hardware aman</string>
+    <string name="security_level_unknown_secure">StrongBox atau TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey membuat dan menyimpan kunci sandi di hardware aman ponsel ini. Kunci sandi ini tidak dapat disalin, disinkronkan, atau dicadangkan. Pastikan Anda tetap dapat login ke akun ini meskipun tanpa ponsel ini, misalnya dengan kunci sandi di perangkat lain.</string>
+    <string name="create_entry_description">KeltKey membuat dan menyimpan kunci sandi di StrongBox atau TEE ponsel ini. Kunci sandi ini tidak dapat disalin, disinkronkan, atau dicadangkan. Pastikan Anda tetap dapat login ke akun ini meskipun tanpa ponsel ini, misalnya dengan kunci sandi di perangkat lain.</string>
     <string name="prompt_create_title">Buat kunci sandi untuk %1$s</string>
     <string name="prompt_get_title">Login ke %1$s</string>
 
@@ -27,21 +27,21 @@
     <string name="error_not_allowed">Verifikasi gagal atau waktu habis. Coba lagi nanti.</string>
     <string name="error_strongbox_retry">Penyimpanan di chip keamanan (StrongBox) gagal di perangkat ini. Coba lagi; KeltKey sekarang akan menggunakan Trusted Execution Environment (TEE) ponsel.</string>
     <string name="error_key_invalidated">Kunci sandi ini dimusnahkan saat kunci layar dihapus. Hapus kunci sandi ini di KeltKey dan daftarkan kunci sandi baru.</string>
-    <string name="error_software_key_refused">Ponsel ini tidak dapat menyimpan kunci di hardware aman, sehingga KeltKey menolak membuat kunci sandi.</string>
-    <string name="error_key_generation_failed">KeltKey tidak dapat membuat kunci di hardware aman. Coba lagi.</string>
+    <string name="error_software_key_refused">Ponsel ini tidak dapat menyimpan kunci di StrongBox atau TEE, sehingga KeltKey menolak membuat kunci sandi.</string>
+    <string name="error_key_generation_failed">KeltKey tidak dapat membuat kunci di StrongBox atau TEE. Coba lagi.</string>
     <string name="error_credential_not_found">Kunci sandi ini tidak lagi tersedia di KeltKey.</string>
     <string name="error_welcome_not_accepted">Sebelum membuat kunci sandi, buka KeltKey dan konfirmasi bahwa Anda tetap dapat login meskipun tanpa ponsel ini.</string>
     <string name="error_internal">Terjadi masalah di KeltKey. Coba lagi.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey mengubah ponsel ini menjadi kunci keamanan. Setiap kunci sandi dibuat di dalam hardware aman ponsel (StrongBox atau TEE) dan tidak akan pernah dapat disalin keluar – bahkan oleh KeltKey sekalipun. Seperti kunci keamanan hardware, kunci sandi tidak disinkronkan dan tidak dicadangkan.</string>
+    <string name="onboarding_what">KeltKey mengubah ponsel ini menjadi kunci keamanan. Setiap kunci sandi dibuat di dalam StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel dan tidak akan pernah dapat disalin keluar – bahkan oleh KeltKey sekalipun. Seperti kunci keamanan hardware, kunci sandi tidak disinkronkan dan tidak dicadangkan.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Peringatan: tidak ada cadangan</string>
-    <string name="welcome_lose_access">%1$s berfungsi seperti kunci keamanan fisik: jika aplikasi ini direset atau ponsel hilang, Anda kehilangan akses ke semua kunci sandi di dalamnya.</string>
-    <string name="welcome_reset">Namun, %1$s lebih mudah direset secara tidak sengaja dibandingkan kunci fisik. Meng-uninstal %1$s, “Hapus penyimpanan”, reset ke setelan pabrik, reset oleh administrator perangkat Anda, atau menghapus kunci layar akan memusnahkan semua kunci sandi %1$s secara permanen.</string>
-    <string name="welcome_no_backup">Tidak ada cadangan. Pastikan Anda tetap dapat login ke setiap akun yang Anda gunakan dengan %1$s, meskipun tanpa ponsel ini, misalnya dengan kunci sandi di perangkat lain atau dengan kode pemulihan yang disimpan di tempat yang aman. %1$s menambah kemudahan di ponsel ini, tetapi tidak boleh menjadi satu-satunya cara Anda untuk login.</string>
+    <string name="welcome_lose_access">%1$s berfungsi seperti kunci keamanan fisik: jika aplikasi ini direset atau ponsel hilang, Anda kehilangan akses ke semua kunci sandi dan kode TOTP di dalamnya.</string>
+    <string name="welcome_reset">Namun, %1$s lebih mudah direset secara tidak sengaja dibandingkan kunci fisik. Meng-uninstal %1$s, “Hapus penyimpanan”, reset ke setelan pabrik, reset oleh administrator perangkat Anda, atau menghapus kunci layar akan memusnahkan semua kunci sandi dan kode TOTP %1$s secara permanen.</string>
+    <string name="welcome_no_backup">Tidak ada cadangan. Pastikan Anda tetap dapat login ke setiap akun yang Anda gunakan dengan %1$s, meskipun tanpa ponsel ini, misalnya dengan kunci sandi atau kode TOTP di perangkat lain atau dengan kode pemulihan yang disimpan di tempat yang aman. %1$s menambah kemudahan di ponsel ini, tetapi tidak boleh menjadi satu-satunya cara Anda untuk login.</string>
     <string name="welcome_sync">Jika Anda ingin kunci sandi disinkronkan, gunakan pengelola sandi ponsel Anda sebagai gantinya. %1$s sengaja tidak pernah membagikan kunci, dengan tujuan mencapai tingkat keamanan yang sama seperti kunci keamanan fisik.</string>
-    <string name="welcome_confirm">Saya tidak mengandalkan %1$s saja: saya memastikan bahwa saya tetap dapat login ke setiap akun yang saya gunakan dengan %1$s, meskipun tanpa ponsel ini, misalnya dengan kunci sandi di perangkat lain atau dengan kode pemulihan yang disimpan di tempat yang aman.</string>
+    <string name="welcome_confirm">Saya tidak mengandalkan %1$s saja: saya memastikan bahwa saya tetap dapat login ke setiap akun tempat saya menggunakan kunci sandi atau kode TOTP %1$s, meskipun tanpa ponsel ini, misalnya dengan kunci sandi atau kode TOTP di perangkat lain atau dengan kode pemulihan yang disimpan di tempat yang aman.</string>
     <string name="welcome_confirmed_on">Dikonfirmasi pada %1$s:</string>
     <string name="continue_button">Lanjutkan</string>
     <string name="warning_accepted">Diterima</string>
@@ -64,7 +64,7 @@
     <string name="attestation_on">Aktif</string>
     <string name="attestation_off">Nonaktif</string>
     <string name="attestation_toggle">Kirim atestasi saat situs memintanya</string>
-    <string name="attestation_explanation">Jika aktif, %1$s membuktikan kepada situs bahwa kunci sandi Anda disimpan di hardware aman ponsel Anda dan tidak dapat disalin keluar, sama seperti kunci keamanan fisik. Untuk melakukannya, ponsel Anda menandatangani pendaftaran dengan sertifikatnya sendiri, seperti yang dilakukan setiap chip keamanan. Situs yang menerimanya mungkin dapat mengetahui bahwa beberapa kunci sandi didaftarkan di ponsel yang sama.</string>
+    <string name="attestation_explanation">Jika aktif, %1$s membuktikan kepada situs bahwa kunci sandi Anda disimpan di StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel Anda dan tidak dapat disalin keluar, sama seperti kunci keamanan fisik. Untuk melakukannya, ponsel Anda menandatangani pendaftaran dengan sertifikatnya sendiri, seperti yang dilakukan setiap chip keamanan. Situs yang menerimanya mungkin dapat mengetahui bahwa beberapa kunci sandi didaftarkan di ponsel yang sama.</string>
     <string name="attestation_explanation_turn_off">Jika Anda tidak menginginkannya, nonaktifkan atestasi sebelum mendaftar di situs. %1$s kemudian tidak lagi berfungsi persis seperti kunci keamanan fisik, karena tidak lagi menawarkan atestasi. Jika situs menolak pendaftaran karena hal ini, aktifkan atestasi, lalu coba lagi.</string>
     <string name="show_passkeys">Tampilkan kunci sandi</string>
     <string name="no_credential_manager_heading">Credential Manager tidak tersedia</string>
@@ -73,7 +73,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Belum ada kunci sandi. Untuk membuatnya, buka situs atau aplikasi yang mendukung kunci sandi (misalnya https://webauthn.io), daftar, lalu pilih “Simpan dengan cara lain” → %1$s.</string>
-    <string name="search_hint">Filter kunci sandi</string>
+    <string name="search_hint">Telusuri kunci sandi</string>
     <string name="search_clear">Hapus filter</string>
     <string name="search_no_match">Tidak ada kunci sandi yang cocok dengan “%1$s”</string>
     <string name="name_marker_a11y">%1$s, diatestasi</string>
@@ -92,10 +92,10 @@
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">Kunci pribadi dari kunci sandi ini disimpan di chip keamanan terpisah (StrongBox) di ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey.</string>
     <string name="explain_tee">Kunci pribadi dari kunci sandi ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey.</string>
-    <string name="explain_unknown_secure">Kunci pribadi dari kunci sandi ini disimpan di hardware aman ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey. KeltKey tidak dapat mengetahui jenis hardware aman tersebut.</string>
-    <string name="explain_attested">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada situs bahwa kunci pribadinya disimpan di hardware aman ponsel ini dan tidak dapat disalin keluar.</string>
-    <string name="explain_attested_via_client">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada browser bahwa kunci pribadinya disimpan di hardware aman ponsel ini dan tidak dapat disalin keluar. Browser mungkin meneruskan informasi ini ke situs, mungkin juga tidak.</string>
-    <string name="explain_broken">Kunci sandi ini masih tercantum di KeltKey, tetapi kunci pribadinya di hardware aman ponsel sudah tidak ada, sehingga kunci sandi ini tidak dapat lagi digunakan untuk login.</string>
+    <string name="explain_unknown_secure">Kunci pribadi dari kunci sandi ini disimpan di StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey. KeltKey tidak dapat mengetahui yang mana di antara keduanya.</string>
+    <string name="explain_attested">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada situs bahwa kunci pribadinya disimpan di StrongBox atau TEE ponsel ini dan tidak dapat disalin keluar.</string>
+    <string name="explain_attested_via_client">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada browser bahwa kunci pribadinya disimpan di StrongBox atau TEE ponsel ini dan tidak dapat disalin keluar. Browser mungkin meneruskan informasi ini ke situs, mungkin juga tidak.</string>
+    <string name="explain_broken">Kunci sandi ini masih tercantum di KeltKey, tetapi kunci pribadinya di StrongBox atau TEE ponsel sudah tidak ada, sehingga kunci sandi ini tidak dapat lagi digunakan untuk login.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Pulihkan</string>
     <string name="delete_now">Hapus sekarang</string>
@@ -135,4 +135,190 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Muat ulang ikon situs</string>
     <string name="refresh_icon_busy">Memuat ulang ikon situs</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Kunci dari kode ini disimpan di chip keamanan terpisah (StrongBox) di ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey.</string>
+    <string name="explain_code_tee">Kunci dari kode ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey.</string>
+    <string name="explain_code_unknown_secure">Kunci dari kode ini disimpan di StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey. KeltKey tidak dapat mengetahui yang mana di antara keduanya.</string>
+    <string name="explain_code_broken">Kode ini masih tercantum di KeltKey, tetapi kuncinya di StrongBox atau TEE ponsel sudah tidak ada, sehingga tidak dapat lagi menampilkan kode.</string>
+    <string name="explain_code_sha1">Situs ini menggunakan SHA-1 untuk kodenya, seperti sebagian besar situs. Kelemahan SHA-1 yang sudah diketahui tidak memengaruhi penggunaan ini.</string>
+    <string name="explain_code_sha256">Situs ini menggunakan SHA-256 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
+    <string name="explain_code_sha512">Situs ini menggunakan SHA-512 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
+    <string name="code_deleted_pill">Dihapus</string>
+    <string name="code_broken_pill">Rusak</string>
+    <string name="explain_code_deleted">Akan dihapus secara permanen %1$s. Pulihkan agar tetap tersimpan.</string>
+    <string name="explain_code_deleted_broken">Akan dibuang %1$s.</string>
+    <string name="code_ghost_row_a11y">dihapus, akan dibuang %1$s</string>
+    <string name="codes_recently_deleted_header">Baru saja dihapus (%1$d)</string>
+    <string name="code_label_created">Dibuat:</string>
+    <string name="code_label_last_used">Terakhir digunakan:</string>
+    <string name="code_label_scheduled_deletion">Jadwal penghapusan:</string>
+    <string name="code_scheduled_deletion_none">tidak ada</string>
+    <string name="code_never">tidak pernah</string>
+    <string name="code_unnamed_account">Akun tanpa nama</string>
+    <string name="code_restore">Pulihkan</string>
+    <string name="code_delete">Hapus</string>
+    <string name="code_delete_now">Hapus sekarang</string>
+    <string name="code_countdown_under_an_hour">dalam waktu kurang dari satu jam</string>
+    <plurals name="code_countdown_days">
+        <item quantity="other">dalam %d hari</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="other">dalam %d jam</item>
+    </plurals>
+    <string name="code_edit_name">Edit nama</string>
+    <string name="code_edit_name_title">Edit nama</string>
+    <string name="code_edit_name_label">Nama</string>
+    <string name="code_name_default">Gunakan default</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="other">Terlalu panjang: %1$d karakter, maksimum %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Berisi karakter kontrol atau karakter format yang tidak terlihat.</string>
+    <string name="code_name_broken_a11y">%1$s, rusak</string>
+    <string name="code_pill_a11y">%1$s. Ketuk untuk mempelajari artinya.</string>
+    <string name="code_refresh_icon">Muat ulang ikon situs</string>
+    <string name="code_refresh_icon_busy">Memuat ulang ikon situs</string>
+    <string name="codes_search_clear">Hapus filter</string>
+    <string name="code_security_level_unknown_secure">StrongBox atau TEE</string>
+    <string name="nav_codes">Kode</string>
+    <string name="nav_passkeys">Kunci sandi</string>
+    <string name="show_codes">Tampilkan kode</string>
+    <string name="codes_search_hint">Telusuri kode</string>
+    <string name="codes_search_no_match">Tidak ada kode yang cocok dengan “%1$s”</string>
+    <string name="codes_empty">Belum ada kode. Ketuk + untuk menambahkan kode.</string>
+    <string name="code_unnamed">Kode tanpa nama</string>
+    <string name="origin_camera">Kamera</string>
+    <string name="origin_gallery">Galeri</string>
+    <string name="origin_shared">Dibagikan</string>
+    <string name="origin_typed">Diketik</string>
+    <string name="origin_imported">Diimpor</string>
+    <string name="explain_origin_camera">Kode ini ditambahkan dengan memindai kode QR-nya menggunakan kamera.</string>
+    <string name="explain_origin_gallery">Kode ini ditambahkan dari gambar kode QR-nya di galeri.</string>
+    <string name="explain_origin_shared">Kode ini ditambahkan dari gambar atau link yang diteruskan aplikasi lain ke KeltKey.</string>
+    <string name="explain_origin_typed">Kode ini ditambahkan dengan mengetik kunci rahasianya.</string>
+    <string name="explain_origin_imported">Kode ini diimpor dari ekspor aplikasi autentikator lain.</string>
+    <string name="origin_detail_gallery">Gambar dari galeri</string>
+    <string name="origin_detail_shared_image">Gambar yang diteruskan aplikasi lain ke KeltKey</string>
+    <string name="origin_detail_shared_link">Link yang diteruskan aplikasi lain ke KeltKey</string>
+    <string name="origin_detail_typed">Diketik secara manual</string>
+    <string name="origin_detail_imported">Diimpor dari aplikasi autentikator lain</string>
+    <string name="copies_title">Tempat salinan kunci ini mungkin ada</string>
+    <string name="copies_keltkey">KeltKey menyimpan kunci ini di StrongBox atau TEE. Kunci tidak dapat disalin keluar dari KeltKey.</string>
+    <string name="copies_however">Namun, kunci mungkin masih ada di tempat lain:</string>
+    <string name="copies_imported_camera">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Kode QR ekspor ditampilkan di layar, jadi screenshot atau fotonya mungkin masih ada.</string>
+    <string name="copies_imported_gallery">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Ekspor datang sebagai file gambar: selama file belum dihapus di mana pun, termasuk sinkronisasi cloud, sampah galeri, dan cadangan, kunci semua akunnya masih dapat disalin darinya.</string>
+    <string name="copies_imported_shared_image">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Ekspor datang sebagai gambar yang diteruskan aplikasi lain ke KeltKey; aplikasi itu, atau halaman asalnya, mungkin masih menyimpannya beserta kunci semua akunnya.</string>
+    <string name="copies_imported_shared_link">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Ekspor datang sebagai link yang diteruskan aplikasi lain ke KeltKey; link berisi kunci semua akunnya, jadi di mana pun link disimpan atau dikirim, kunci itu masih dapat disalin.</string>
+    <string name="copies_camera">Kode QR ditampilkan di layar. Perangkat lain mungkin telah memindainya, dan screenshot atau fotonya mungkin masih ada di tempat yang kurang terlindungi.</string>
+    <string name="copies_gallery">Kode QR berasal dari file gambar. Selama gambar belum dihapus di mana pun, termasuk sinkronisasi cloud, sampah galeri, dan cadangan, kunci masih dapat disalin darinya.</string>
+    <string name="copies_shared_image">Kode QR berasal dari gambar yang diteruskan aplikasi lain ke KeltKey. Aplikasi itu, atau halaman asal gambar, mungkin masih menyimpan gambarnya.</string>
+    <string name="copies_shared_link">Kunci berasal dari link yang diteruskan aplikasi lain ke KeltKey. Link berisi kunci, jadi di mana pun link disimpan atau dikirim, kunci masih dapat disalin.</string>
+    <string name="copies_typed">Kunci diketik secara manual, jadi kunci berasal dari sumber di luar KeltKey, seperti halaman penyiapan situs, catatan, atau papan klip. Sumber itu mungkin masih menyimpannya.</string>
+    <string name="copies_typed_clipboard">Jika Anda menempelkannya, histori papan klip keyboard Anda mungkin masih menyimpannya.</string>
+    <string name="copies_site">Situs juga mengetahui kunci ini. KeltKey tidak dapat mengetahui seberapa baik situs melindunginya.</string>
+    <string name="copies_remedy">Jika ragu, siapkan ulang kode di situs: tindakan ini membuat kunci baru dan membuat setiap salinan lama tidak berguna.</string>
+    <string name="use_picture_instead">Gunakan gambar saja</string>
+    <string name="received_title">Tambahkan kode</string>
+    <string name="picture_no_qr">KeltKey tidak menemukan kode QR di gambar ini.</string>
+    <string name="picture_unreadable">KeltKey tidak dapat membuka gambar ini.</string>
+    <string name="link_invalid_code">Link ini tidak berisi kode TOTP yang dapat digunakan KeltKey.</string>
+    <string name="received_nothing">KeltKey tidak menemukan gambar dalam konten yang dibagikan.</string>
+    <plurals name="received_too_many">
+        <item quantity="other">KeltKey membaca maksimal %d gambar sekaligus.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="other">%d gambar dilewati: masing-masing berisi satu kode. Tambahkan masing-masing secara terpisah.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="other">%d gambar dilewati: tidak ada kode QR baru dari ekspor di dalamnya.</item>
+    </plurals>
+    <string name="received_batch_progress">%1$d dari %2$d kode QR ekspor telah diimpor. Tambahkan yang belum ada dengan kamera atau dari gambar.</string>
+    <string name="picture_delete_code">Hapus gambar kode QR ini sekarang: gambar itu berisi kunci rahasia.</string>
+    <string name="picture_reminder_ok">Oke</string>
+    <string name="icon_offer_title">Ikon situs</string>
+    <string name="icon_offer_image">Kode ini menyebut gambar di %1$s sebagai ikonnya.</string>
+    <string name="icon_offer_download">Download ikon</string>
+    <string name="icon_offer_download_of">Download ikon dari %1$s</string>
+    <string name="icon_offer_set_domain">Setel domain ke %1$s</string>
+    <string name="picture_delete_export">Sekarang hapus setiap gambar dari ekspor ini: bersama-sama, gambar-gambar itu berisi kunci rahasia semua akunnya, dan siapa pun yang mendapatkannya dapat membuat kode yang sama.</string>
+    <string name="code_manage">Kelola kode</string>
+    <string name="try_strongbox_again">Coba StrongBox lagi untuk %1$s</string>
+    <string name="prompt_delete_code_title">Hapus kode untuk %1$s secara permanen</string>
+    <string name="prompt_delete_code_subtitle">Nonaktifkan 2FA di %1$s terlebih dahulu, atau Anda mungkin kehilangan akses.</string>
+    <string name="label_origin">Asal:</string>
+    <string name="label_algorithm">Algoritma:</string>
+    <string name="label_digits">Digit:</string>
+    <string name="label_period">Periode:</string>
+    <string name="label_domain">Domain:</string>
+    <string name="domain_none">tidak ada</string>
+    <string name="edit_domain">Edit domain</string>
+    <string name="edit_domain_title">Domain situs</string>
+    <string name="edit_domain_label">Domain</string>
+    <string name="domain_error_invalid">Masukkan domain seperti example.com.</string>
+    <string name="code_period">%1$d dtk</string>
+    <string name="code_prompt_title">Tampilkan kode untuk %1$s</string>
+    <string name="code_ghost_warning">Dihapus. Nonaktifkan 2FA di %1$s sekarang, atau Anda mungkin kehilangan akses.</string>
+    <string name="code_key_destroyed">Kunci dihancurkan</string>
+    <string name="code_a11y">Kode %1$s</string>
+    <string name="code_show_a11y">menampilkan kode</string>
+    <string name="copy_code">Salin kode</string>
+    <string name="add_code">Tambahkan kode</string>
+    <string name="code_backup_reminder">Jangan lupa pindai juga kode QR atau masukkan kunci rahasia di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
+    <string name="backup_heading">Simpan cadangan</string>
+    <string name="code_import_description">KeltKey menyimpan kode yang diimpor di StrongBox atau TEE ponsel Anda. Kode tidak dapat diekspor lagi nanti. Untuk menyimpan cadangan, biarkan kode di aplikasi autentikator lain Anda, tambahkan di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
+    <string name="text_title">Masukkan detail kode</string>
+    <string name="secret_label">Kunci rahasia</string>
+    <string name="issuer_label">Penerbit</string>
+    <string name="username_label">Nama pengguna</string>
+    <string name="domain_optional_label">Domain (opsional)</string>
+    <string name="algorithm_label">Algoritma</string>
+    <string name="digits_label">Digit</string>
+    <string name="period_label">Periode (detik)</string>
+    <string name="continue_add">Lanjutkan</string>
+    <string name="secret_error_empty">Masukkan kunci rahasia.</string>
+    <string name="secret_error_invalid">Gunakan hanya huruf A–Z dan angka 2–7.</string>
+    <string name="secret_error_length">Kunci rahasia harus terdiri dari 13 hingga 103 karakter.</string>
+    <string name="secret_show">Tampilkan</string>
+    <string name="secret_hide">Sembunyikan</string>
+    <string name="period_error">Masukkan angka dari 10 hingga 300.</string>
+    <string name="check_title">Periksa kode</string>
+    <string name="check_hint">Masukkan kode ini di %1$s untuk menyelesaikan penyiapan.</string>
+    <string name="show_code">Tampilkan kode</string>
+    <string name="show_new_code">Tampilkan kode baru</string>
+    <string name="code_accepted">Kode diterima</string>
+    <string name="code_rejected_retry">Kode ditolak, coba lagi</string>
+    <string name="code_rejected_retry_subtext">KeltKey akan menyimpan kunci dengan cara lain</string>
+    <string name="code_rejected_cancel">Kode ditolak, batal</string>
+    <string name="strongbox_stop_title">StrongBox terus gagal</string>
+    <string name="strongbox_stop_body">Kode dari kunci StrongBox untuk %1$s ditolak setidaknya tiga kali berturut-turut. KeltKey hanya dapat menyimpan kode %1$s baru di TEE.</string>
+    <string name="strongbox_stop">Berhenti menggunakan StrongBox untuk %1$s</string>
+    <string name="strongbox_keep">Terus coba</string>
+    <string name="code_error_software">Ponsel ini tidak dapat menyimpan kunci di StrongBox atau TEE, sehingga KeltKey menolak kode tersebut.</string>
+    <string name="code_error_import">KeltKey tidak dapat menyimpan kunci di StrongBox atau TEE. Coba lagi.</string>
+    <string name="code_error_save">KeltKey tidak dapat menyimpan kode. Coba lagi.</string>
+    <string name="code_error_internal">Terjadi masalah di KeltKey. Coba lagi.</string>
+    <string name="camera_title">Pindai kode QR</string>
+    <string name="use_text_instead">Gunakan teks saja</string>
+    <string name="use_camera_instead">Gunakan kamera saja</string>
+    <string name="camera_permission_needed">KeltKey memerlukan kamera untuk memindai kode QR.</string>
+    <string name="camera_allow">Izinkan kamera</string>
+    <string name="camera_permission_denied">Akses kamera dinonaktifkan untuk KeltKey.</string>
+    <string name="open_camera_settings">Buka setelan kamera</string>
+    <string name="camera_unavailable">Kamera tidak dapat digunakan saat ini.</string>
+    <string name="scan_again">Pindai lagi</string>
+    <string name="scan_next">Pindai kode berikutnya</string>
+    <string name="done">Selesai</string>
+    <string name="hotp_unsupported">Kode berbasis penghitung (HOTP) tidak didukung. KeltKey hanya menambahkan kode berbasis waktu (TOTP).</string>
+    <string name="qr_not_totp">Kode QR ini tidak berisi kode TOTP.</string>
+    <string name="qr_invalid_code">Kode QR ini berisi kode TOTP yang tidak dapat digunakan KeltKey.</string>
+    <plurals name="import_done">
+        <item quantity="other">%d kode diimpor.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="other">%d kode berbasis penghitung (HOTP) dilewati: tidak didukung.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="other">%d kode dilewati: KeltKey tidak dapat menggunakannya.</item>
+    </plurals>
+    <string name="import_batch_progress">Kode QR %1$d dari %2$d dipindai. Pindai kode QR berikutnya dari ekspor.</string>
+    <string name="import_batch_duplicate">Kode QR ini sudah dipindai.</string>
 </resources>

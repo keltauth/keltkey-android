@@ -9,10 +9,10 @@
     <string name="unnamed_account">名前のないアカウント</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">安全なハードウェア</string>
+    <string name="security_level_unknown_secure">StrongBox または TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey は、このスマートフォンの安全なハードウェア内でパスキーを作成して保管します。パスキーはコピー、同期、バックアップできません。このアカウントに、たとえば別のデバイスのパスキーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
+    <string name="create_entry_description">KeltKey は、このスマートフォンの StrongBox または TEE 内でパスキーを作成して保管します。パスキーはコピー、同期、バックアップできません。このアカウントに、たとえば別のデバイスのパスキーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
     <string name="prompt_create_title">%1$s のパスキーを作成</string>
     <string name="prompt_get_title">%1$s にログイン</string>
 
@@ -26,21 +26,21 @@
     <string name="error_not_allowed">認証に失敗したか、タイムアウトしました。しばらくしてからもう一度お試しください。</string>
     <string name="error_strongbox_retry">このデバイスではセキュリティ チップ（StrongBox）への保存に失敗しました。もう一度お試しください。次回から KeltKey はスマートフォンの Trusted Execution Environment（TEE）を使用します。</string>
     <string name="error_key_invalidated">画面ロックが削除されたため、このパスキーは破棄されました。KeltKey でこのパスキーを削除し、新しいパスキーを登録してください。</string>
-    <string name="error_software_key_refused">このスマートフォンは安全なハードウェアに鍵を保存できなかったため、KeltKey はパスキーの作成を拒否しました。</string>
-    <string name="error_key_generation_failed">KeltKey は安全なハードウェアに鍵を作成できませんでした。もう一度お試しください。</string>
+    <string name="error_software_key_refused">このスマートフォンは StrongBox または TEE に鍵を保存できなかったため、KeltKey はパスキーの作成を拒否しました。</string>
+    <string name="error_key_generation_failed">KeltKey は StrongBox または TEE に鍵を作成できませんでした。もう一度お試しください。</string>
     <string name="error_credential_not_found">このパスキーは KeltKey で利用できなくなりました。</string>
     <string name="error_welcome_not_accepted">パスキーを作成する前に、KeltKey を開いて、このスマートフォンがなくてもログインできることを確認してください。</string>
     <string name="error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey は、このスマートフォンをセキュリティ キーに変えます。すべてのパスキーはスマートフォンの安全なハードウェア（StrongBox または TEE）内で作成され、外部にコピーすることはできません（KeltKey でもできません）。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。</string>
+    <string name="onboarding_what">KeltKey は、このスマートフォンをセキュリティ キーに変えます。すべてのパスキーはスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）内で作成され、外部にコピーすることはできません（KeltKey でもできません）。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。</string>
     <string name="info_title">情報</string>
     <string name="warning_heading">警告：バックアップはありません</string>
-    <string name="welcome_lose_access">%1$s は物理的なセキュリティ キーと同じように動作します。リセットされたり、スマートフォンを紛失したりすると、保存されているすべてのパスキーにアクセスできなくなります。</string>
-    <string name="welcome_reset">ただし、%1$s は物理的なキーよりも誤ってリセットされやすくなっています。%1$s のアンインストール、「ストレージを消去」、初期設定へのリセット、デバイス管理者によるリセット、画面ロックの削除のいずれかを行うと、%1$s のパスキーはすべて完全に破棄されます。</string>
-    <string name="welcome_no_backup">バックアップはありません。%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしてください。%1$s はこのスマートフォンでのログインを便利にしますが、決してログインの唯一の手段にしないでください。</string>
+    <string name="welcome_lose_access">%1$s は物理的なセキュリティ キーと同じように動作します。リセットされたり、スマートフォンを紛失したりすると、保存されているすべてのパスキーと TOTP コードにアクセスできなくなります。</string>
+    <string name="welcome_reset">ただし、%1$s は物理的なキーよりも誤ってリセットされやすくなっています。%1$s のアンインストール、「ストレージを消去」、初期設定へのリセット、デバイス管理者によるリセット、画面ロックの削除のいずれかを行うと、%1$s のパスキーと TOTP コードはすべて完全に破棄されます。</string>
+    <string name="welcome_no_backup">バックアップはありません。%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや TOTP コード、安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしてください。%1$s はこのスマートフォンでのログインを便利にしますが、決してログインの唯一の手段にしないでください。</string>
     <string name="welcome_sync">パスキーを同期したい場合は、代わりにスマートフォンのパスワード マネージャーを使用してください。%1$s は物理的なセキュリティ キーと同じレベルのセキュリティを目指しているため、意図的に鍵を共有しません。</string>
-    <string name="welcome_confirm">%1$s だけには頼りません：%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
+    <string name="welcome_confirm">%1$s だけには頼りません：%1$s のパスキーや TOTP コードを使用するすべてのアカウントに、たとえば別のデバイスのパスキーや TOTP コード、安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
     <string name="welcome_confirmed_on">%1$s に確認済み：</string>
     <string name="continue_button">続行</string>
     <string name="warning_accepted">同意済み</string>
@@ -63,7 +63,7 @@
     <string name="attestation_on">ON</string>
     <string name="attestation_off">OFF</string>
     <string name="attestation_toggle">サイトから求められたときに構成証明を送信</string>
-    <string name="attestation_explanation">ON にすると、%1$s は、パスキーがスマートフォンの安全なハードウェアに保存されていて外部にコピーできないことを、物理的なセキュリティ キーと同じようにサイトに証明します。そのために、スマートフォンはセキュリティ チップと同様に、独自の証明書で登録に署名します。これを受け取ったサイトは、複数のパスキーが同じスマートフォンで登録されたことを判別できる場合があります。</string>
+    <string name="attestation_explanation">ON にすると、%1$s は、パスキーがスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）に保存されていて外部にコピーできないことを、物理的なセキュリティ キーと同じようにサイトに証明します。そのために、スマートフォンはセキュリティ チップと同様に、独自の証明書で登録に署名します。これを受け取ったサイトは、複数のパスキーが同じスマートフォンで登録されたことを判別できる場合があります。</string>
     <string name="attestation_explanation_turn_off">それを望まない場合は、サイトに登録する前に構成証明を OFF にしてください。その場合、%1$s は構成証明を提供しなくなるため、物理的なセキュリティ キーとまったく同じ動作ではなくなります。これが原因でサイトが登録を拒否した場合は、構成証明を ON にしてもう一度お試しください。</string>
     <string name="show_passkeys">パスキーを表示</string>
     <string name="no_credential_manager_heading">Credential Manager を利用できません</string>
@@ -72,7 +72,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">パスキーはまだありません。パスキーを作成するには、パスキーに対応しているウェブサイトまたはアプリ（たとえば https://webauthn.io）を開いて登録し、「別の方法を保存」→ %1$s の順に選択してください。</string>
-    <string name="search_hint">パスキーを絞り込む</string>
+    <string name="search_hint">パスキーを検索</string>
     <string name="search_clear">絞り込みをクリア</string>
     <string name="search_no_match">「%1$s」に一致するパスキーはありません</string>
     <string name="name_marker_a11y">%1$s、構成証明済み</string>
@@ -91,10 +91,10 @@
     <string name="explain_a11y">%1$s。%2$s</string>
     <string name="explain_strongbox">このパスキーの秘密鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
     <string name="explain_tee">このパスキーの秘密鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
-    <string name="explain_unknown_secure">このパスキーの秘密鍵は、このスマートフォンの安全なハードウェアに保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、それがどの種類の安全なハードウェアかを判別できませんでした。</string>
-    <string name="explain_attested">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの安全なハードウェアに保存されていて外部にコピーできないことをサイトに証明しました。</string>
-    <string name="explain_attested_via_client">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの安全なハードウェアに保存されていて外部にコピーできないことをブラウザに証明しました。ブラウザがこれをサイトに渡したかどうかはわかりません。</string>
-    <string name="explain_broken">このパスキーは KeltKey に表示されたままですが、スマートフォンの安全なハードウェア内の秘密鍵がなくなっているため、ログインには使用できなくなりました。</string>
+    <string name="explain_unknown_secure">このパスキーの秘密鍵は、このスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、そのどちらかを判別できませんでした。</string>
+    <string name="explain_attested">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの StrongBox または TEE に保存されていて外部にコピーできないことをサイトに証明しました。</string>
+    <string name="explain_attested_via_client">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの StrongBox または TEE に保存されていて外部にコピーできないことをブラウザに証明しました。ブラウザがこれをサイトに渡したかどうかはわかりません。</string>
+    <string name="explain_broken">このパスキーは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE 内の秘密鍵がなくなっているため、ログインには使用できなくなりました。</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">復元</string>
     <string name="delete_now">今すぐ削除</string>
@@ -134,4 +134,190 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">サイトのアイコンを更新</string>
     <string name="refresh_icon_busy">サイトのアイコンを更新しています</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">このコードの鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_code_tee">このコードの鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_code_unknown_secure">このコードの鍵は、このスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、そのどちらかを判別できませんでした。</string>
+    <string name="explain_code_broken">このコードは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE 内の鍵がなくなっているため、コードを表示できなくなりました。</string>
+    <string name="explain_code_sha1">このサイトは、多くのサイトと同じく SHA-1 でコードを生成しています。SHA-1 の既知の弱点は、この用途には影響しません。</string>
+    <string name="explain_code_sha256">このサイトは SHA-256 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
+    <string name="explain_code_sha512">このサイトは SHA-512 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
+    <string name="code_deleted_pill">削除済み</string>
+    <string name="code_broken_pill">使用不可</string>
+    <string name="explain_code_deleted">%1$sに完全に削除されます。残すには復元してください。</string>
+    <string name="explain_code_deleted_broken">%1$sに削除されます。</string>
+    <string name="code_ghost_row_a11y">削除済み、%1$sに削除されます</string>
+    <string name="codes_recently_deleted_header">最近削除した項目（%1$d）</string>
+    <string name="code_label_created">作成日：</string>
+    <string name="code_label_last_used">最終使用日：</string>
+    <string name="code_label_scheduled_deletion">削除予定：</string>
+    <string name="code_scheduled_deletion_none">なし</string>
+    <string name="code_never">未使用</string>
+    <string name="code_unnamed_account">名前のないアカウント</string>
+    <string name="code_restore">復元</string>
+    <string name="code_delete">削除</string>
+    <string name="code_delete_now">今すぐ削除</string>
+    <string name="code_countdown_under_an_hour">1 時間以内</string>
+    <plurals name="code_countdown_days">
+        <item quantity="other">%d 日後</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="other">%d 時間後</item>
+    </plurals>
+    <string name="code_edit_name">名前を編集</string>
+    <string name="code_edit_name_title">名前の編集</string>
+    <string name="code_edit_name_label">名前</string>
+    <string name="code_name_default">デフォルトを使用</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="other">長すぎます：%1$d 文字（最大 %2$d 文字）。</item>
+    </plurals>
+    <string name="code_name_error_forbidden">制御文字または見えない書式設定文字が含まれています。</string>
+    <string name="code_name_broken_a11y">%1$s、使用不可</string>
+    <string name="code_pill_a11y">%1$s。タップすると意味を確認できます。</string>
+    <string name="code_refresh_icon">サイトのアイコンを更新</string>
+    <string name="code_refresh_icon_busy">サイトのアイコンを更新しています</string>
+    <string name="codes_search_clear">絞り込みをクリア</string>
+    <string name="code_security_level_unknown_secure">StrongBox または TEE</string>
+    <string name="nav_codes">コード</string>
+    <string name="nav_passkeys">パスキー</string>
+    <string name="show_codes">コードを表示</string>
+    <string name="codes_search_hint">コードを検索</string>
+    <string name="codes_search_no_match">「%1$s」に一致するコードはありません</string>
+    <string name="codes_empty">コードはまだありません。+ をタップして追加してください。</string>
+    <string name="code_unnamed">名前のないコード</string>
+    <string name="origin_camera">カメラ</string>
+    <string name="origin_gallery">ギャラリー</string>
+    <string name="origin_shared">共有</string>
+    <string name="origin_typed">手入力</string>
+    <string name="origin_imported">インポート</string>
+    <string name="explain_origin_camera">このコードは、カメラで QR コードをスキャンして追加されました。</string>
+    <string name="explain_origin_gallery">このコードは、ギャラリーにある QR コードの画像から追加されました。</string>
+    <string name="explain_origin_shared">このコードは、別のアプリから KeltKey に渡された画像またはリンクから追加されました。</string>
+    <string name="explain_origin_typed">このコードは秘密鍵を入力して追加されました。</string>
+    <string name="explain_origin_imported">このコードは、別の認証システム アプリのエクスポートからインポートされました。</string>
+    <string name="origin_detail_gallery">ギャラリーの画像</string>
+    <string name="origin_detail_shared_image">別のアプリから KeltKey に渡された画像</string>
+    <string name="origin_detail_shared_link">別のアプリから KeltKey に渡されたリンク</string>
+    <string name="origin_detail_typed">手入力</string>
+    <string name="origin_detail_imported">別の認証システム アプリからインポート</string>
+    <string name="copies_title">この鍵のコピーが存在しうる場所</string>
+    <string name="copies_keltkey">KeltKey はこの鍵を StrongBox または TEE に保管しています。KeltKey から外部にコピーすることはできません。</string>
+    <string name="copies_however">ただし、鍵はほかの場所にもまだ存在する可能性があります。</string>
+    <string name="copies_imported_camera">この鍵は別の認証システム アプリからインポートされました。そのアプリには鍵がまだ残っており、再度エクスポートできます。エクスポートの QR コードは画面に表示されていたため、そのスクリーンショットや写真がまだ残っているかもしれません。</string>
+    <string name="copies_imported_gallery">この鍵は別の認証システム アプリからインポートされました。そのアプリには鍵がまだ残っており、再度エクスポートできます。エクスポートは画像ファイルとして届きました。クラウド同期、ギャラリーのゴミ箱、バックアップを含め、すべての場所から削除しない限り、そこからすべてのアカウントの鍵をコピーできます。</string>
+    <string name="copies_imported_shared_image">この鍵は別の認証システム アプリからインポートされました。そのアプリには鍵がまだ残っており、再度エクスポートできます。エクスポートは、別のアプリから KeltKey に渡された画像として届きました。そのアプリや画像の元のページに、すべてのアカウントの鍵を含む画像がまだ残っているかもしれません。</string>
+    <string name="copies_imported_shared_link">この鍵は別の認証システム アプリからインポートされました。そのアプリには鍵がまだ残っており、再度エクスポートできます。エクスポートは、別のアプリから KeltKey に渡されたリンクとして届きました。リンクにはすべてのアカウントの鍵が含まれているため、リンクが保存または送信された場所からは、まだコピーできます。</string>
+    <string name="copies_camera">QR コードは画面に表示されていました。他のデバイスがスキャンした可能性があり、そのスクリーンショットや写真が保護の弱い場所にまだ残っているかもしれません。</string>
+    <string name="copies_gallery">QR コードは画像ファイルから読み取られました。クラウド同期、ギャラリーのゴミ箱、バックアップを含め、すべての場所から画像を削除しない限り、そこから鍵をコピーできます。</string>
+    <string name="copies_shared_image">QR コードは、別のアプリから KeltKey に渡された画像から読み取られました。そのアプリや画像の元のページに、画像がまだ残っているかもしれません。</string>
+    <string name="copies_shared_link">鍵は、別のアプリから KeltKey に渡されたリンクから読み取られました。リンクには鍵が含まれているため、リンクが保存または送信された場所からは、鍵をまだコピーできます。</string>
+    <string name="copies_typed">鍵は手入力されたため、サイトの設定ページ、メモ、クリップボードなど KeltKey の外部にある入力元から来ています。その入力元に鍵がまだ残っているかもしれません。</string>
+    <string name="copies_typed_clipboard">貼り付けた場合は、キーボードのクリップボード履歴に鍵がまだ残っているかもしれません。</string>
+    <string name="copies_site">サイトもこの鍵を知っています。サイトが鍵をどの程度保護しているかは、KeltKey には判断できません。</string>
+    <string name="copies_remedy">不安な場合は、サイトでコードを設定し直してください。新しい鍵が作成され、古いコピーはすべて無効になります。</string>
+    <string name="use_picture_instead">代わりに画像を使用</string>
+    <string name="received_title">コードを追加</string>
+    <string name="picture_no_qr">KeltKey はこの画像に QR コードを見つけられませんでした。</string>
+    <string name="picture_unreadable">KeltKey はこの画像を開けません。</string>
+    <string name="link_invalid_code">このリンクには、KeltKey で使用できる TOTP コードが含まれていません。</string>
+    <string name="received_nothing">KeltKey は共有された内容に画像を見つけられませんでした。</string>
+    <plurals name="received_too_many">
+        <item quantity="other">KeltKey が一度に読み取れる画像は %d 枚までです。</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="other">%d 枚の画像をスキップしました（それぞれに単一のコードが含まれています）。1 つずつ個別に追加してください。</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="other">%d 枚の画像をスキップしました（エクスポートの新しい QR コードが含まれていません）。</item>
+    </plurals>
+    <string name="received_batch_progress">エクスポートの QR コード %2$d 個中 %1$d 個をインポートしました。不足しているものはカメラまたは画像から追加してください。</string>
+    <string name="picture_delete_code">この QR コードの画像を今すぐ削除してください。画像には秘密鍵が含まれています。</string>
+    <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">サイトのアイコン</string>
+    <string name="icon_offer_image">このコードは %1$s にある画像をアイコンとして指定しています。</string>
+    <string name="icon_offer_download">アイコンをダウンロード</string>
+    <string name="icon_offer_download_of">%1$s のアイコンをダウンロード</string>
+    <string name="icon_offer_set_domain">ドメインを %1$s に設定</string>
+    <string name="picture_delete_export">今すぐこのエクスポートの画像をすべて削除してください。これらの画像を合わせるとエクスポート内のすべてのアカウントの秘密鍵が含まれ、入手した人は誰でも同じコードを生成できます。</string>
+    <string name="code_manage">コードを管理</string>
+    <string name="try_strongbox_again">%1$s で StrongBox を再試行</string>
+    <string name="prompt_delete_code_title">%1$s のコードを完全に削除</string>
+    <string name="prompt_delete_code_subtitle">先に %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
+    <string name="label_origin">追加方法：</string>
+    <string name="label_algorithm">アルゴリズム：</string>
+    <string name="label_digits">桁数：</string>
+    <string name="label_period">期間：</string>
+    <string name="label_domain">ドメイン：</string>
+    <string name="domain_none">なし</string>
+    <string name="edit_domain">ドメインを編集</string>
+    <string name="edit_domain_title">サイトのドメイン</string>
+    <string name="edit_domain_label">ドメイン</string>
+    <string name="domain_error_invalid">example.com のようなドメインを入力してください。</string>
+    <string name="code_period">%1$d 秒</string>
+    <string name="code_prompt_title">%1$s のコードを表示</string>
+    <string name="code_ghost_warning">削除済みです。今すぐ %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
+    <string name="code_key_destroyed">鍵は破棄されました</string>
+    <string name="code_a11y">コード %1$s</string>
+    <string name="code_show_a11y">コードを表示する</string>
+    <string name="copy_code">コードをコピー</string>
+    <string name="add_code">コードを追加</string>
+    <string name="code_backup_reminder">KeltKey を入れた別のデバイスでも QR コードをスキャンするか秘密鍵を入力する、またはサイトの復元コードを保存しておいてください。</string>
+    <string name="backup_heading">バックアップを用意</string>
+    <string name="code_import_description">KeltKey は、インポートしたコードをスマートフォンの StrongBox または TEE に保管します。後から再度エクスポートすることはできません。バックアップを残すには、別の認証システム アプリにも残しておくか、KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存してください。</string>
+    <string name="text_title">コードの詳細を入力</string>
+    <string name="secret_label">秘密鍵</string>
+    <string name="issuer_label">発行元</string>
+    <string name="username_label">ユーザー名</string>
+    <string name="domain_optional_label">ドメイン（省略可）</string>
+    <string name="algorithm_label">アルゴリズム</string>
+    <string name="digits_label">桁数</string>
+    <string name="period_label">期間（秒）</string>
+    <string name="continue_add">続行</string>
+    <string name="secret_error_empty">秘密鍵を入力してください。</string>
+    <string name="secret_error_invalid">A～Z の英字と 2～7 の数字のみを使用してください。</string>
+    <string name="secret_error_length">秘密鍵は 13～103 文字で入力してください。</string>
+    <string name="secret_show">表示</string>
+    <string name="secret_hide">非表示</string>
+    <string name="period_error">10～300 の数値を入力してください。</string>
+    <string name="check_title">コードの確認</string>
+    <string name="check_hint">%1$s でこのコードを入力して設定を完了してください。</string>
+    <string name="show_code">コードを表示</string>
+    <string name="show_new_code">新しいコードを表示</string>
+    <string name="code_accepted">コード承認済み</string>
+    <string name="code_rejected_retry">コード拒否、再試行</string>
+    <string name="code_rejected_retry_subtext">KeltKey は鍵を別の方法で保存します</string>
+    <string name="code_rejected_cancel">コード拒否、キャンセル</string>
+    <string name="strongbox_stop_title">StrongBox で失敗が続いています</string>
+    <string name="strongbox_stop_body">%1$s の StrongBox 鍵のコードが 3 回以上続けて拒否されました。KeltKey は新しい %1$s コードを TEE にのみ保存できます。</string>
+    <string name="strongbox_stop">%1$s で StrongBox の使用を停止</string>
+    <string name="strongbox_keep">試行を続行</string>
+    <string name="code_error_software">このスマートフォンは StrongBox または TEE に鍵を保存できなかったため、KeltKey はコードを拒否しました。</string>
+    <string name="code_error_import">KeltKey は StrongBox または TEE に鍵を保存できませんでした。もう一度お試しください。</string>
+    <string name="code_error_save">KeltKey はコードを保存できませんでした。もう一度お試しください。</string>
+    <string name="code_error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
+    <string name="camera_title">QR コードをスキャン</string>
+    <string name="use_text_instead">代わりにテキストを使用</string>
+    <string name="use_camera_instead">代わりにカメラを使用</string>
+    <string name="camera_permission_needed">QR コードをスキャンするには、KeltKey にカメラへのアクセスが必要です。</string>
+    <string name="camera_allow">カメラを許可</string>
+    <string name="camera_permission_denied">KeltKey のカメラへのアクセスはオフになっています。</string>
+    <string name="open_camera_settings">カメラの設定を開く</string>
+    <string name="camera_unavailable">現在カメラを使用できません。</string>
+    <string name="scan_again">再スキャン</string>
+    <string name="scan_next">次のコードをスキャン</string>
+    <string name="done">完了</string>
+    <string name="hotp_unsupported">カウンタベースのコード（HOTP）はサポートされていません。KeltKey が追加できるのは時間ベースのコード（TOTP）のみです。</string>
+    <string name="qr_not_totp">この QR コードには TOTP コードが含まれていません。</string>
+    <string name="qr_invalid_code">この QR コードには、KeltKey で使用できない TOTP コードが含まれています。</string>
+    <plurals name="import_done">
+        <item quantity="other">%d 個のコードをインポートしました。</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="other">カウンタベースのコード（HOTP）%d 個をスキップしました（サポートされていません）。</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="other">%d 個のコードをスキップしました（KeltKey で使用できません）。</item>
+    </plurals>
+    <string name="import_batch_progress">QR コード %1$d / %2$d をスキャンしました。エクスポートの次の QR コードをスキャンしてください。</string>
+    <string name="import_batch_duplicate">この QR コードはすでにスキャンされています。</string>
 </resources>

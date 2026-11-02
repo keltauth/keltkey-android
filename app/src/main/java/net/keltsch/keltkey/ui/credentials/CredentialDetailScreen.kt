@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -52,7 +53,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.AttestationTag
-import net.keltsch.keltkey.data.isAttested
 import net.keltsch.keltkey.data.scheduledDeletion
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -75,11 +75,12 @@ fun CredentialDetailScreen(
     refreshing: Boolean,
     onRefreshIcon: () -> Unit,
 ) {
+    val texts = PASSKEY_TEXTS                               // the passkey keys, unchanged (totp-codes T29)
     var explain by remember { mutableStateOf<PillExplanation?>(null) }
     var editing by rememberSaveable { mutableStateOf(false) }
     // Not `state`: the explanation dialog below already names its PillExplanation that.
     val passkeyState = item.state
-    val countdownWords = scheduledDeletion(item.entity.deletedAt, now)?.let { countdownText(it) }
+    val countdownWords = scheduledDeletion(item.entity.deletedAt, now)?.let { countdownText(it, texts) }
     // Broken passkeys are excluded from refresh (M8): no badge, no click. The prohibition sign is
     // not decided here — it follows !item.hasKey inside the header, in the list too (M10).
     val iconAction = if (item.hasKey) IconAction.Refresh(refreshing, onRefreshIcon) else IconAction.None
@@ -109,7 +110,7 @@ fun CredentialDetailScreen(
                     // stays; a deletion for good returns through the route's vanish effect (T15).
                     cardButtons(passkeyState).forEach { b ->
                         IconButton(onClick = { onAction(b.action); if (b.action == PasskeyAction.MOVE_TO_TRASH) onBack() }) {
-                            TopBarIcon(b.look)
+                            TopBarIcon(b.look, texts)
                         }
                     }
                 },
@@ -131,8 +132,8 @@ fun CredentialDetailScreen(
                         Modifier.padding(start = headerIconColumnWidth(iconAction) + HEADER_GAP),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Pills(item, countdownWords, onExplain = { explain = it })
-                        PropertyTable(item, countdownWords)
+                        Pills(item, countdownWords, texts, onExplain = { explain = it })
+                        PropertyTable(item, countdownWords, texts)
                     }
                 }
             }
@@ -142,6 +143,7 @@ fun CredentialDetailScreen(
     if (editing && canEditName(passkeyState)) {
         DisplayNameDialog(
             current = item.entity.displayName,
+            texts = texts,
             onDismiss = { editing = false },
             onConfirm = { onRename(it); editing = false },
         )
@@ -193,12 +195,12 @@ fun CredentialDetailScreen(
  */
 @OptIn(ExperimentalLayoutApi::class)                                           // FlowRow
 @Composable
-private fun Pills(item: CredentialItem, countdownWords: String?, onExplain: (PillExplanation) -> Unit) {
+private fun Pills(item: CredentialItem, countdownWords: String?, texts: EntryTexts, onExplain: (PillExplanation) -> Unit) {
     val e = item.entity
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (item.hasKey) {
             val levelLabel = stringResource(e.securityLevel.label)
-            val levelDesc = stringResource(R.string.pill_a11y, levelLabel)
+            val levelDesc = stringResource(texts.pillA11y, levelLabel)
             AssistChip(
                 onClick = { onExplain(PillExplanation.of(e.securityLevel)) },
                 label = { Text(levelLabel) },
@@ -209,8 +211,8 @@ private fun Pills(item: CredentialItem, countdownWords: String?, onExplain: (Pil
         } else {
             // A status pill: it explains the state and neither deletes nor opens the delete
             // confirmation, which lives in the top app bar (M13, D13). Error colours unchanged.
-            val brokenLabel = stringResource(R.string.broken_pill)
-            val brokenDesc = stringResource(R.string.pill_a11y, brokenLabel)
+            val brokenLabel = stringResource(texts.brokenPill)
+            val brokenDesc = stringResource(texts.pillA11y, brokenLabel)
             AssistChip(
                 onClick = { onExplain(PillExplanation.BROKEN) },
                 label = { Text(brokenLabel) },
@@ -228,10 +230,19 @@ private fun Pills(item: CredentialItem, countdownWords: String?, onExplain: (Pil
         // "Attested" pill, two explanations (M16).
         PillExplanation.ofAttested(e.attestation)?.let { attested ->
             val attestedLabel = stringResource(R.string.attestation_pill)
-            val attestedDesc = stringResource(R.string.pill_a11y, attestedLabel)
+            val attestedDesc = stringResource(texts.pillA11y, attestedLabel)
             AssistChip(
                 onClick = { onExplain(attested) },
                 label = { Text(attestedLabel) },
+                // The `verified` icon after the name, explained by the word next to it (totp-codes M46).
+                leadingIcon = {
+                    Icon(
+                        painterResource(R.drawable.ic_verified),
+                        contentDescription = null,
+                        Modifier.size(AssistChipDefaults.IconSize),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                },
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .semantics(mergeDescendants = true) { contentDescription = attestedDesc },
@@ -239,8 +250,8 @@ private fun Pills(item: CredentialItem, countdownWords: String?, onExplain: (Pil
         }
         // The card's only ghost cue (passkey-trash M8, T16): default colours, as Broken keeps the error ones.
         if (countdownWords != null) {
-            val deletedLabel = stringResource(R.string.deleted_pill)
-            val deletedDesc = stringResource(R.string.pill_a11y, deletedLabel)
+            val deletedLabel = stringResource(texts.deletedPill)
+            val deletedDesc = stringResource(texts.pillA11y, deletedLabel)
             AssistChip(
                 onClick = { onExplain(PillExplanation.ofTrash(item.hasKey)) },
                 label = { Text(deletedLabel) },
@@ -252,22 +263,25 @@ private fun Pills(item: CredentialItem, countdownWords: String?, onExplain: (Pil
     }
 }
 
-/** A top-bar action's icon and words (passkey-trash M6); the action itself comes from `cardButtons`. */
+/**
+ * A top-bar action's icon and words (passkey-trash M6); the action itself comes from `cardButtons`, the
+ * words from the entry kind's [texts] (totp-codes T29). Shared with the code management screen.
+ */
 @Composable
-private fun TopBarIcon(look: ButtonLook) {
+internal fun TopBarIcon(look: ButtonLook, texts: EntryTexts) {
     when (look) {
         // `error` is the destructive role in both of Theme.kt's dynamic schemes,
         // so one expression is tone-correct in light and dark (M17). A literal red
         // would be wrong: colors.xml is generator-owned (D10).
         ButtonLook.DELETE -> Icon(
             Icons.Filled.Delete,
-            stringResource(R.string.delete),
+            stringResource(texts.delete),
             tint = MaterialTheme.colorScheme.error,
         )
-        ButtonLook.RESTORE -> Icon(painterResource(R.drawable.ic_restore_from_trash), stringResource(R.string.restore))
+        ButtonLook.RESTORE -> Icon(painterResource(R.drawable.ic_restore_from_trash), stringResource(texts.restore))
         ButtonLook.DELETE_NOW -> Icon(
             painterResource(R.drawable.ic_delete_forever),
-            stringResource(R.string.delete_now),
+            stringResource(texts.deleteNow),
             tint = MaterialTheme.colorScheme.error,
         )
     }
@@ -278,21 +292,21 @@ private fun TopBarIcon(look: ButtonLook) {
  * so all values start at the same x and a long one — typically `URL:` — wraps in its own column.
  */
 @Composable
-private fun PropertyTable(item: CredentialItem, countdownWords: String?) {
+private fun PropertyTable(item: CredentialItem, countdownWords: String?, texts: EntryTexts) {
     val e = item.entity
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     val locale = LocalConfiguration.current.locales[0]
     val numberFormat = remember(locale) { NumberFormat.getIntegerInstance(locale) } // "1,234" / "1.234"
     val rows = listOf(
-        stringResource(R.string.label_created) to dateFormat.format(Date(e.createdAt)),
-        stringResource(R.string.label_last_used) to
-            (e.lastUsedAt?.let { dateFormat.format(Date(it)) } ?: stringResource(R.string.never)),
+        stringResource(texts.labelCreated) to dateFormat.format(Date(e.createdAt)),
+        stringResource(texts.labelLastUsed) to
+            (e.lastUsedAt?.let { dateFormat.format(Date(it)) } ?: stringResource(texts.never)),
         stringResource(R.string.label_sign_counter) to numberFormat.format(e.signCount),
         stringResource(R.string.label_attestation_tag) to tagValue(e.attestation),
         // The real rpId, verbatim — never the normalized name (R4.8).
         stringResource(R.string.label_url) to e.rpId,
-        stringResource(R.string.label_scheduled_deletion) to
-            (countdownWords ?: stringResource(R.string.scheduled_deletion_none)),
+        stringResource(texts.labelScheduledDeletion) to
+            (countdownWords ?: stringResource(texts.scheduledDeletionNone)),
     )
     val style = MaterialTheme.typography.bodySmall
     val measurer = rememberTextMeasurer()
@@ -318,12 +332,9 @@ private fun PropertyTable(item: CredentialItem, countdownWords: String?) {
     }
 }
 
-/** The `Attestation tag:` value: `🪪 ` prefixed only where the tag is attested (R4.2). */
+/** The `Attestation tag:` value: the plain display string (totp-codes M43); the `verified` icon is the header's. */
 @Composable
-private fun tagValue(tag: AttestationTag): String {
-    val label = stringResource(tag.label())
-    return if (tag.isAttested) stringResource(R.string.attestation_tag_marked, label) else label
-}
+private fun tagValue(tag: AttestationTag): String = stringResource(tag.label())
 
 /** The display string of a stored tag (design §8.1). Display strings live only in strings.xml. */
 @StringRes

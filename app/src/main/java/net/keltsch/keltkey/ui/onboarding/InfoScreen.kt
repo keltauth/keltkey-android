@@ -53,7 +53,8 @@ import net.keltsch.keltkey.data.Acceptance
  * The Info page behind "← Info" (welcome-gate-info-page M6–M10, M13–M15, M17, M19, M20): the intro,
  * the "Creating a passkey" steps, the collapsed "Creating a passkey from a computer" section, a
  * collapsible Setup section with the provider status in its header, the collapsed Attestation section,
- * the red collapsed Warning section with the confirmed statement and its date, and "Show passkeys".
+ * the red collapsed Warning section with the confirmed statement and its date, and "Show codes" and
+ * "Show passkeys" (totp-codes M36, in the order of the navigation bar).
  * Opened while KeltKey is turned off, it scrolls Setup's top to the top once; turning KeltKey on
  * scrolls it back to the top. Coexistence model: the password manager stays the Preferred service,
  * KeltKey is an Additional service. Never links to the autofill service picker.
@@ -68,6 +69,7 @@ fun InfoScreen(
     onSendAttestationChange: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
     onBack: () -> Unit,
+    onShowCodes: () -> Unit,
     onShowPasskeys: () -> Unit,
 ) {
     val appName = stringResource(R.string.app_name)
@@ -232,6 +234,9 @@ fun InfoScreen(
                 )
             }
 
+            OutlinedButton(onClick = onShowCodes, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.show_codes))
+            }
             OutlinedButton(
                 onClick = onShowPasskeys,
                 modifier = Modifier

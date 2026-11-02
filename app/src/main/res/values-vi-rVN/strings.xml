@@ -10,10 +10,10 @@
     <string name="unnamed_account">Tài khoản không có tên</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">Phần cứng bảo mật</string>
+    <string name="security_level_unknown_secure">StrongBox hoặc TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey tạo và lưu trữ khoá truy cập trong phần cứng bảo mật của điện thoại này. Khoá này không thể được sao chép, đồng bộ hoá hoặc sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập vào tài khoản này ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập trên thiết bị khác.</string>
+    <string name="create_entry_description">KeltKey tạo và lưu trữ khoá truy cập trong StrongBox hoặc TEE của điện thoại này. Khoá này không thể được sao chép, đồng bộ hoá hoặc sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập vào tài khoản này ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập trên thiết bị khác.</string>
     <string name="prompt_create_title">Tạo khoá truy cập cho %1$s</string>
     <string name="prompt_get_title">Đăng nhập vào %1$s</string>
 
@@ -27,21 +27,21 @@
     <string name="error_not_allowed">Quá trình xác minh không thành công hoặc đã hết thời gian chờ. Vui lòng thử lại sau.</string>
     <string name="error_strongbox_retry">Không lưu trữ được trong chip bảo mật (StrongBox) trên thiết bị này. Vui lòng thử lại; giờ đây KeltKey sẽ dùng môi trường thực thi đáng tin cậy (TEE) của điện thoại.</string>
     <string name="error_key_invalidated">Khoá truy cập này đã bị huỷ khi khoá màn hình bị gỡ bỏ. Hãy xoá khoá truy cập này trong KeltKey và đăng ký một khoá truy cập mới.</string>
-    <string name="error_software_key_refused">Điện thoại này không thể lưu trữ khoá trong phần cứng bảo mật, vì vậy KeltKey đã từ chối tạo khoá truy cập.</string>
-    <string name="error_key_generation_failed">KeltKey không thể tạo khoá trong phần cứng bảo mật. Vui lòng thử lại.</string>
+    <string name="error_software_key_refused">Điện thoại này không thể lưu trữ khoá trong StrongBox hoặc TEE, vì vậy KeltKey đã từ chối tạo khoá truy cập.</string>
+    <string name="error_key_generation_failed">KeltKey không thể tạo khoá trong StrongBox hoặc TEE. Vui lòng thử lại.</string>
     <string name="error_credential_not_found">Khoá truy cập này không còn trong KeltKey.</string>
     <string name="error_welcome_not_accepted">Trước khi tạo khoá truy cập, hãy mở KeltKey và xác nhận rằng bạn vẫn có thể đăng nhập ngay cả khi không có điện thoại này.</string>
     <string name="error_internal">Đã xảy ra lỗi trong KeltKey. Vui lòng thử lại.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey biến điện thoại này thành một khoá bảo mật. Mọi khoá truy cập đều được tạo bên trong phần cứng bảo mật của điện thoại (StrongBox hoặc TEE) và không bao giờ có thể được sao chép ra ngoài – ngay cả KeltKey cũng không thể. Giống như khoá bảo mật phần cứng, khoá truy cập không được đồng bộ hoá và không được sao lưu.</string>
+    <string name="onboarding_what">KeltKey biến điện thoại này thành một khoá bảo mật. Mọi khoá truy cập đều được tạo bên trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không bao giờ có thể được sao chép ra ngoài – ngay cả KeltKey cũng không thể. Giống như khoá bảo mật phần cứng, khoá truy cập không được đồng bộ hoá và không được sao lưu.</string>
     <string name="info_title">Thông tin</string>
     <string name="warning_heading">Cảnh báo: không có bản sao lưu</string>
-    <string name="welcome_lose_access">%1$s hoạt động như một khoá bảo mật vật lý: nếu ứng dụng bị đặt lại hoặc điện thoại bị mất, bạn sẽ mất quyền truy cập vào mọi khoá truy cập trong ứng dụng.</string>
-    <string name="welcome_reset">Tuy nhiên, %1$s dễ bị vô tình đặt lại hơn so với khoá vật lý. Việc gỡ cài đặt %1$s, “Xóa bộ nhớ”, đặt lại về trạng thái ban đầu, việc đặt lại do quản trị viên thiết bị của bạn thực hiện hoặc việc gỡ bỏ khoá màn hình đều huỷ vĩnh viễn mọi khoá truy cập của %1$s.</string>
-    <string name="welcome_no_backup">Không có bản sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập vào mọi tài khoản mà bạn dùng với %1$s, ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập trên thiết bị khác hoặc bằng mã khôi phục được cất giữ ở nơi an toàn. %1$s giúp bạn sử dụng thuận tiện hơn trên điện thoại này, nhưng không bao giờ được là cách duy nhất để bạn đăng nhập.</string>
+    <string name="welcome_lose_access">%1$s hoạt động như một khoá bảo mật vật lý: nếu ứng dụng bị đặt lại hoặc điện thoại bị mất, bạn sẽ mất quyền truy cập vào mọi khoá truy cập và mã TOTP trong ứng dụng.</string>
+    <string name="welcome_reset">Tuy nhiên, %1$s dễ bị vô tình đặt lại hơn so với khoá vật lý. Việc gỡ cài đặt %1$s, “Xóa bộ nhớ”, đặt lại về trạng thái ban đầu, việc đặt lại do quản trị viên thiết bị của bạn thực hiện hoặc việc gỡ bỏ khoá màn hình đều huỷ vĩnh viễn mọi khoá truy cập và mã TOTP của %1$s.</string>
+    <string name="welcome_no_backup">Không có bản sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập vào mọi tài khoản mà bạn dùng với %1$s, ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập hoặc mã TOTP trên thiết bị khác hoặc bằng mã khôi phục được cất giữ ở nơi an toàn. %1$s giúp bạn sử dụng thuận tiện hơn trên điện thoại này, nhưng không bao giờ được là cách duy nhất để bạn đăng nhập.</string>
     <string name="welcome_sync">Nếu bạn muốn khoá truy cập được đồng bộ hoá, thay vào đó hãy dùng trình quản lý mật khẩu của điện thoại. %1$s cố ý không bao giờ chia sẻ khoá, nhằm đạt mức độ bảo mật tương đương với khoá bảo mật vật lý.</string>
-    <string name="welcome_confirm">Tôi không chỉ dựa vào %1$s: tôi đảm bảo tôi vẫn có thể đăng nhập vào mọi tài khoản mà tôi dùng với %1$s, ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập trên thiết bị khác hoặc bằng mã khôi phục được cất giữ ở nơi an toàn.</string>
+    <string name="welcome_confirm">Tôi không chỉ dựa vào %1$s: tôi đảm bảo tôi vẫn có thể đăng nhập vào mọi tài khoản mà tôi dùng khoá truy cập hoặc mã TOTP của %1$s, ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập hoặc mã TOTP trên thiết bị khác hoặc bằng mã khôi phục được cất giữ ở nơi an toàn.</string>
     <string name="welcome_confirmed_on">Đã xác nhận vào ngày %1$s:</string>
     <string name="continue_button">Tiếp tục</string>
     <string name="warning_accepted">Đã chấp nhận</string>
@@ -64,7 +64,7 @@
     <string name="attestation_on">Bật</string>
     <string name="attestation_off">Tắt</string>
     <string name="attestation_toggle">Gửi chứng thực khi trang web yêu cầu</string>
-    <string name="attestation_explanation">Khi bật, %1$s chứng minh với trang web rằng khoá truy cập của bạn được lưu trữ trong phần cứng bảo mật của điện thoại và không thể được sao chép ra ngoài, giống hệt như một khoá bảo mật vật lý. Để làm việc này, điện thoại sẽ ký quá trình đăng ký bằng chứng chỉ riêng của nó, như mọi chip bảo mật vẫn làm. Các trang web nhận được chứng thực này có thể biết được rằng nhiều khoá truy cập đã được đăng ký trên cùng một điện thoại.</string>
+    <string name="attestation_explanation">Khi bật, %1$s chứng minh với trang web rằng khoá truy cập của bạn được lưu trữ trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không thể được sao chép ra ngoài, giống hệt như một khoá bảo mật vật lý. Để làm việc này, điện thoại sẽ ký quá trình đăng ký bằng chứng chỉ riêng của nó, như mọi chip bảo mật vẫn làm. Các trang web nhận được chứng thực này có thể biết được rằng nhiều khoá truy cập đã được đăng ký trên cùng một điện thoại.</string>
     <string name="attestation_explanation_turn_off">Nếu không muốn điều đó, hãy tắt chứng thực trước khi đăng ký trên một trang web. Khi đó, %1$s không còn hoạt động giống hệt như một khoá bảo mật vật lý nữa, vì ứng dụng không còn cung cấp chứng thực. Nếu trang web từ chối đăng ký vì lý do này, hãy bật chứng thực rồi thử lại.</string>
     <string name="show_passkeys">Hiện khoá truy cập</string>
     <string name="no_credential_manager_heading">Không có Credential Manager</string>
@@ -73,7 +73,7 @@
 
     <!-- Credential list -->
     <string name="list_empty">Chưa có khoá truy cập nào. Để tạo khoá truy cập, hãy mở một trang web hoặc ứng dụng hỗ trợ khoá truy cập (ví dụ https://webauthn.io), đăng ký rồi chọn “Lưu theo cách khác” → %1$s.</string>
-    <string name="search_hint">Lọc khoá truy cập</string>
+    <string name="search_hint">Tìm khoá truy cập</string>
     <string name="search_clear">Xoá bộ lọc</string>
     <string name="search_no_match">Không có khoá truy cập nào khớp với “%1$s”</string>
     <string name="name_marker_a11y">%1$s, đã chứng thực</string>
@@ -92,10 +92,10 @@
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">Khoá riêng tư của khoá truy cập này được giữ trong chip bảo mật riêng biệt (StrongBox) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể.</string>
     <string name="explain_tee">Khoá riêng tư của khoá truy cập này được giữ trong môi trường thực thi đáng tin cậy (TEE) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể.</string>
-    <string name="explain_unknown_secure">Khoá riêng tư của khoá truy cập này được giữ trong phần cứng bảo mật của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể. KeltKey không xác định được đây là loại phần cứng bảo mật nào.</string>
-    <string name="explain_attested">Khi khoá truy cập này được đăng ký, %1$s đã chứng thực với trang web rằng khoá riêng tư của nó được lưu trữ trong phần cứng bảo mật của điện thoại này và không thể được sao chép ra ngoài.</string>
-    <string name="explain_attested_via_client">Khi khoá truy cập này được đăng ký, %1$s đã chứng thực với trình duyệt rằng khoá riêng tư của nó được lưu trữ trong phần cứng bảo mật của điện thoại này và không thể được sao chép ra ngoài. Trình duyệt có thể đã hoặc chưa chuyển thông tin này cho trang web.</string>
-    <string name="explain_broken">Khoá truy cập này vẫn có trong danh sách của KeltKey, nhưng khoá riêng tư của nó trong phần cứng bảo mật của điện thoại không còn nữa, nên không thể dùng để đăng nhập được nữa.</string>
+    <string name="explain_unknown_secure">Khoá riêng tư của khoá truy cập này được giữ trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể. KeltKey không xác định được đó là cái nào trong hai.</string>
+    <string name="explain_attested">Khi khoá truy cập này được đăng ký, %1$s đã chứng thực với trang web rằng khoá riêng tư của nó được lưu trữ trong StrongBox hoặc TEE của điện thoại này và không thể được sao chép ra ngoài.</string>
+    <string name="explain_attested_via_client">Khi khoá truy cập này được đăng ký, %1$s đã chứng thực với trình duyệt rằng khoá riêng tư của nó được lưu trữ trong StrongBox hoặc TEE của điện thoại này và không thể được sao chép ra ngoài. Trình duyệt có thể đã hoặc chưa chuyển thông tin này cho trang web.</string>
+    <string name="explain_broken">Khoá truy cập này vẫn có trong danh sách của KeltKey, nhưng khoá riêng tư của nó trong StrongBox hoặc TEE của điện thoại không còn nữa, nên không thể dùng để đăng nhập được nữa.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Khôi phục</string>
     <string name="delete_now">Xoá ngay</string>
@@ -135,4 +135,190 @@
     <!-- Manual favicon refresh (favicon-manual-refresh R1.4) -->
     <string name="refresh_icon">Làm mới biểu tượng trang web</string>
     <string name="refresh_icon_busy">Đang làm mới biểu tượng trang web</string>
+    <!-- TOTP codes (totp-codes §12) -->
+    <string name="explain_code_strongbox">Khoá của mã này được giữ trong chip bảo mật riêng biệt (StrongBox) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể.</string>
+    <string name="explain_code_tee">Khoá của mã này được giữ trong môi trường thực thi đáng tin cậy (TEE) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể.</string>
+    <string name="explain_code_unknown_secure">Khoá của mã này được giữ trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể. KeltKey không xác định được đó là cái nào trong hai.</string>
+    <string name="explain_code_broken">Mã này vẫn có trong danh sách của KeltKey, nhưng khoá của nó trong StrongBox hoặc TEE của điện thoại không còn nữa, nên không thể hiển thị mã được nữa.</string>
+    <string name="explain_code_sha1">Trang web này dùng SHA-1 cho các mã của mình, như hầu hết các trang web. Những điểm yếu đã biết của SHA-1 không ảnh hưởng đến cách dùng này.</string>
+    <string name="explain_code_sha256">Trang web này dùng SHA-256 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>
+    <string name="explain_code_sha512">Trang web này dùng SHA-512 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>
+    <string name="code_deleted_pill">Đã xoá</string>
+    <string name="code_broken_pill">Bị hỏng</string>
+    <string name="explain_code_deleted">Sẽ bị xoá vĩnh viễn %1$s. Hãy khôi phục nếu bạn muốn giữ lại.</string>
+    <string name="explain_code_deleted_broken">Sẽ bị loại bỏ %1$s.</string>
+    <string name="code_ghost_row_a11y">đã xoá, sẽ bị loại bỏ %1$s</string>
+    <string name="codes_recently_deleted_header">Đã xoá gần đây (%1$d)</string>
+    <string name="code_label_created">Ngày tạo:</string>
+    <string name="code_label_last_used">Lần dùng gần nhất:</string>
+    <string name="code_label_scheduled_deletion">Lịch xoá:</string>
+    <string name="code_scheduled_deletion_none">không có</string>
+    <string name="code_never">chưa bao giờ</string>
+    <string name="code_unnamed_account">Tài khoản không có tên</string>
+    <string name="code_restore">Khôi phục</string>
+    <string name="code_delete">Xoá</string>
+    <string name="code_delete_now">Xoá ngay</string>
+    <string name="code_countdown_under_an_hour">trong chưa đầy một giờ nữa</string>
+    <plurals name="code_countdown_days">
+        <item quantity="other">sau %d ngày</item>
+    </plurals>
+    <plurals name="code_countdown_hours">
+        <item quantity="other">sau %d giờ</item>
+    </plurals>
+    <string name="code_edit_name">Sửa tên</string>
+    <string name="code_edit_name_title">Sửa tên</string>
+    <string name="code_edit_name_label">Tên</string>
+    <string name="code_name_default">Dùng mặc định</string>
+    <plurals name="code_name_error_too_long">
+        <item quantity="other">Quá dài: %1$d ký tự, tối đa %2$d.</item>
+    </plurals>
+    <string name="code_name_error_forbidden">Chứa ký tự điều khiển hoặc ký tự định dạng ẩn.</string>
+    <string name="code_name_broken_a11y">%1$s, bị hỏng</string>
+    <string name="code_pill_a11y">%1$s. Nhấn để tìm hiểu ý nghĩa.</string>
+    <string name="code_refresh_icon">Làm mới biểu tượng trang web</string>
+    <string name="code_refresh_icon_busy">Đang làm mới biểu tượng trang web</string>
+    <string name="codes_search_clear">Xoá bộ lọc</string>
+    <string name="code_security_level_unknown_secure">StrongBox hoặc TEE</string>
+    <string name="nav_codes">Mã</string>
+    <string name="nav_passkeys">Khoá truy cập</string>
+    <string name="show_codes">Hiện mã</string>
+    <string name="codes_search_hint">Tìm mã</string>
+    <string name="codes_search_no_match">Không có mã nào khớp với “%1$s”</string>
+    <string name="codes_empty">Chưa có mã nào. Nhấn vào + để thêm mã.</string>
+    <string name="code_unnamed">Mã chưa đặt tên</string>
+    <string name="origin_camera">Máy ảnh</string>
+    <string name="origin_gallery">Thư viện ảnh</string>
+    <string name="origin_shared">Được chia sẻ</string>
+    <string name="origin_typed">Thủ công</string>
+    <string name="origin_imported">Đã nhập</string>
+    <string name="explain_origin_camera">Mã này được thêm bằng cách dùng máy ảnh quét mã QR của nó.</string>
+    <string name="explain_origin_gallery">Mã này được thêm từ một hình ảnh mã QR của nó trong thư viện ảnh.</string>
+    <string name="explain_origin_shared">Mã này được thêm từ một hình ảnh hoặc đường liên kết do một ứng dụng khác chuyển cho KeltKey.</string>
+    <string name="explain_origin_typed">Mã này được thêm bằng cách nhập khoá bí mật của nó.</string>
+    <string name="explain_origin_imported">Mã này được nhập từ bản xuất của một ứng dụng xác thực khác.</string>
+    <string name="origin_detail_gallery">Hình ảnh từ thư viện</string>
+    <string name="origin_detail_shared_image">Hình ảnh do một ứng dụng khác chuyển cho KeltKey</string>
+    <string name="origin_detail_shared_link">Đường liên kết do một ứng dụng khác chuyển cho KeltKey</string>
+    <string name="origin_detail_typed">Nhập thủ công</string>
+    <string name="origin_detail_imported">Được nhập từ một ứng dụng xác thực khác</string>
+    <string name="copies_title">Những nơi có thể có bản sao của khoá này</string>
+    <string name="copies_keltkey">KeltKey giữ khoá này trong StrongBox hoặc TEE. Không thể sao chép khoá ra khỏi KeltKey.</string>
+    <string name="copies_however">Tuy nhiên, khoá có thể vẫn còn ở nơi khác:</string>
+    <string name="copies_imported_camera">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại. Mã QR của bản xuất đã được hiển thị trên một màn hình, nên ảnh chụp màn hình hoặc ảnh chụp mã có thể vẫn còn.</string>
+    <string name="copies_imported_gallery">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại. Bản xuất đến dưới dạng tệp hình ảnh: nếu tệp chưa bị xoá ở mọi nơi, kể cả bản đồng bộ trên đám mây, thùng rác của thư viện và các bản sao lưu, thì vẫn có thể sao chép khoá của tất cả tài khoản trong đó từ tệp này.</string>
+    <string name="copies_imported_shared_image">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại. Bản xuất đến dưới dạng hình ảnh do ứng dụng khác chuyển cho KeltKey; ứng dụng đó, hoặc trang mà hình ảnh đến từ đó, có thể vẫn giữ hình ảnh cùng khoá của tất cả tài khoản trong đó.</string>
+    <string name="copies_imported_shared_link">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại. Bản xuất đến dưới dạng đường liên kết do ứng dụng khác chuyển cho KeltKey; đường liên kết chứa khoá của tất cả tài khoản trong đó, nên ở bất kỳ nơi nào đường liên kết được lưu hoặc gửi đến, vẫn có thể sao chép các khoá này.</string>
+    <string name="copies_camera">Mã QR đã được hiển thị trên một màn hình. Các thiết bị khác có thể đã quét mã, và ảnh chụp màn hình hoặc ảnh chụp mã có thể vẫn còn ở một nơi kém an toàn hơn.</string>
+    <string name="copies_gallery">Mã QR đến từ một tệp hình ảnh. Nếu hình ảnh chưa bị xoá ở mọi nơi, kể cả bản đồng bộ trên đám mây, thùng rác của thư viện và các bản sao lưu, thì vẫn có thể sao chép khoá từ hình ảnh đó.</string>
+    <string name="copies_shared_image">Mã QR đến từ một hình ảnh do ứng dụng khác chuyển cho KeltKey. Ứng dụng đó, hoặc trang mà hình ảnh đến từ đó, có thể vẫn giữ hình ảnh.</string>
+    <string name="copies_shared_link">Khoá đến từ một đường liên kết do ứng dụng khác chuyển cho KeltKey. Đường liên kết chứa khoá, nên ở bất kỳ nơi nào đường liên kết được lưu hoặc gửi đến, vẫn có thể sao chép khoá.</string>
+    <string name="copies_typed">Khoá được nhập thủ công, nên khoá đến từ một nguồn bên ngoài KeltKey, chẳng hạn như trang thiết lập của trang web, một ghi chú hoặc bảng nhớ tạm. Nguồn đó có thể vẫn giữ khoá.</string>
+    <string name="copies_typed_clipboard">Nếu bạn đã dán khoá, lịch sử bảng nhớ tạm của bàn phím có thể vẫn giữ khoá.</string>
+    <string name="copies_site">Trang web cũng biết khoá này. KeltKey không thể biết trang web bảo vệ khoá tốt đến đâu.</string>
+    <string name="copies_remedy">Nếu bạn không chắc, hãy thiết lập lại mã trên trang web: việc này tạo khoá mới và khiến mọi bản sao cũ trở nên vô dụng.</string>
+    <string name="use_picture_instead">Dùng hình ảnh thay thế</string>
+    <string name="received_title">Thêm mã</string>
+    <string name="picture_no_qr">KeltKey không tìm thấy mã QR nào trong hình ảnh này.</string>
+    <string name="picture_unreadable">KeltKey không thể mở hình ảnh này.</string>
+    <string name="link_invalid_code">Đường liên kết này không chứa mã TOTP nào mà KeltKey có thể dùng.</string>
+    <string name="received_nothing">KeltKey không tìm thấy hình ảnh nào trong nội dung được chia sẻ.</string>
+    <plurals name="received_too_many">
+        <item quantity="other">KeltKey chỉ đọc tối đa %d hình ảnh mỗi lần.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="other">Đã bỏ qua %d hình ảnh: mỗi hình ảnh chứa một mã riêng lẻ. Hãy thêm từng mã riêng.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="other">Đã bỏ qua %d hình ảnh: không có mã QR mới nào của bản xuất trong đó.</item>
+    </plurals>
+    <string name="received_batch_progress">Đã nhập %1$d/%2$d mã QR của bản xuất. Hãy thêm các mã còn thiếu bằng máy ảnh hoặc từ hình ảnh.</string>
+    <string name="picture_delete_code">Hãy xoá hình ảnh của mã QR này ngay: hình ảnh đó chứa khoá bí mật.</string>
+    <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Biểu tượng trang web</string>
+    <string name="icon_offer_image">Mã này chỉ định một hình ảnh trên %1$s làm biểu tượng.</string>
+    <string name="icon_offer_download">Tải biểu tượng xuống</string>
+    <string name="icon_offer_download_of">Tải biểu tượng của %1$s xuống</string>
+    <string name="icon_offer_set_domain">Đặt miền thành %1$s</string>
+    <string name="picture_delete_export">Bây giờ, hãy xoá mọi hình ảnh của bản xuất này: gộp lại, chúng chứa khoá bí mật của tất cả tài khoản trong đó, và bất kỳ ai có được chúng đều có thể tạo ra các mã giống hệt.</string>
+    <string name="code_manage">Quản lý mã</string>
+    <string name="try_strongbox_again">Thử lại StrongBox cho %1$s</string>
+    <string name="prompt_delete_code_title">Xoá vĩnh viễn mã cho %1$s</string>
+    <string name="prompt_delete_code_subtitle">Hãy tắt 2FA tại %1$s trước, nếu không bạn có thể mất quyền truy cập.</string>
+    <string name="label_origin">Nguồn gốc:</string>
+    <string name="label_algorithm">Thuật toán:</string>
+    <string name="label_digits">Số chữ số:</string>
+    <string name="label_period">Chu kỳ:</string>
+    <string name="label_domain">Miền:</string>
+    <string name="domain_none">không có</string>
+    <string name="edit_domain">Chỉnh sửa miền</string>
+    <string name="edit_domain_title">Miền của trang web</string>
+    <string name="edit_domain_label">Miền</string>
+    <string name="domain_error_invalid">Hãy nhập một miền, chẳng hạn example.com.</string>
+    <string name="code_period">%1$d giây</string>
+    <string name="code_prompt_title">Hiện mã cho %1$s</string>
+    <string name="code_ghost_warning">Đã xoá. Hãy tắt 2FA tại %1$s ngay, nếu không bạn có thể mất quyền truy cập.</string>
+    <string name="code_key_destroyed">Khoá đã bị huỷ</string>
+    <string name="code_a11y">Mã %1$s</string>
+    <string name="code_show_a11y">hiện mã</string>
+    <string name="copy_code">Sao chép mã</string>
+    <string name="add_code">Thêm mã</string>
+    <string name="code_backup_reminder">Hãy nhớ quét mã QR hoặc nhập khoá bí mật trên một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của trang web.</string>
+    <string name="backup_heading">Giữ bản sao lưu</string>
+    <string name="code_import_description">KeltKey giữ các mã đã nhập trong StrongBox hoặc TEE của điện thoại. Sau này không thể xuất lại các mã đó. Để có bản sao lưu, hãy giữ chúng trong ứng dụng xác thực khác của bạn, thêm chúng vào một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của các trang web.</string>
+    <string name="text_title">Nhập thông tin mã</string>
+    <string name="secret_label">Khoá bí mật</string>
+    <string name="issuer_label">Nhà phát hành</string>
+    <string name="username_label">Tên người dùng</string>
+    <string name="domain_optional_label">Miền (không bắt buộc)</string>
+    <string name="algorithm_label">Thuật toán</string>
+    <string name="digits_label">Số chữ số</string>
+    <string name="period_label">Chu kỳ (giây)</string>
+    <string name="continue_add">Tiếp tục</string>
+    <string name="secret_error_empty">Hãy nhập khoá bí mật.</string>
+    <string name="secret_error_invalid">Chỉ dùng các chữ cái A–Z và chữ số 2–7.</string>
+    <string name="secret_error_length">Khoá bí mật phải dài từ 13 đến 103 ký tự.</string>
+    <string name="secret_show">Hiện</string>
+    <string name="secret_hide">Ẩn</string>
+    <string name="period_error">Hãy nhập một số từ 10 đến 300.</string>
+    <string name="check_title">Kiểm tra mã</string>
+    <string name="check_hint">Hãy nhập mã này tại %1$s để hoàn tất thiết lập.</string>
+    <string name="show_code">Hiện mã</string>
+    <string name="show_new_code">Hiện mã mới</string>
+    <string name="code_accepted">Mã được chấp nhận</string>
+    <string name="code_rejected_retry">Mã bị từ chối, thử lại</string>
+    <string name="code_rejected_retry_subtext">KeltKey sẽ lưu trữ khoá theo cách khác</string>
+    <string name="code_rejected_cancel">Mã bị từ chối, huỷ</string>
+    <string name="strongbox_stop_title">StrongBox liên tục gặp lỗi</string>
+    <string name="strongbox_stop_body">Mã từ khoá StrongBox cho %1$s đã bị từ chối ít nhất ba lần liên tiếp. KeltKey chỉ có thể lưu trữ mã %1$s mới trong TEE.</string>
+    <string name="strongbox_stop">Ngừng dùng StrongBox cho %1$s</string>
+    <string name="strongbox_keep">Tiếp tục thử</string>
+    <string name="code_error_software">Điện thoại này không thể lưu trữ khoá trong StrongBox hoặc TEE, vì vậy KeltKey đã từ chối mã.</string>
+    <string name="code_error_import">KeltKey không thể lưu trữ khoá trong StrongBox hoặc TEE. Vui lòng thử lại.</string>
+    <string name="code_error_save">KeltKey không thể lưu mã. Vui lòng thử lại.</string>
+    <string name="code_error_internal">Đã xảy ra lỗi trong KeltKey. Vui lòng thử lại.</string>
+    <string name="camera_title">Quét mã QR</string>
+    <string name="use_text_instead">Dùng văn bản thay thế</string>
+    <string name="use_camera_instead">Dùng máy ảnh thay thế</string>
+    <string name="camera_permission_needed">KeltKey cần máy ảnh để quét mã QR.</string>
+    <string name="camera_allow">Cho phép dùng máy ảnh</string>
+    <string name="camera_permission_denied">Quyền truy cập máy ảnh đã bị tắt cho KeltKey.</string>
+    <string name="open_camera_settings">Mở cài đặt máy ảnh</string>
+    <string name="camera_unavailable">Hiện không thể dùng máy ảnh.</string>
+    <string name="scan_again">Quét lại</string>
+    <string name="scan_next">Quét mã tiếp theo</string>
+    <string name="done">Xong</string>
+    <string name="hotp_unsupported">Không hỗ trợ mã dựa trên bộ đếm (HOTP). KeltKey chỉ thêm mã dựa trên thời gian (TOTP).</string>
+    <string name="qr_not_totp">Mã QR này không chứa mã TOTP.</string>
+    <string name="qr_invalid_code">Mã QR này chứa mã TOTP mà KeltKey không thể dùng.</string>
+    <plurals name="import_done">
+        <item quantity="other">Đã nhập %d mã.</item>
+    </plurals>
+    <plurals name="import_skipped_hotp">
+        <item quantity="other">Đã bỏ qua %d mã dựa trên bộ đếm (HOTP): không được hỗ trợ.</item>
+    </plurals>
+    <plurals name="import_skipped_invalid">
+        <item quantity="other">Đã bỏ qua %d mã: KeltKey không thể dùng.</item>
+    </plurals>
+    <string name="import_batch_progress">Đã quét mã QR %1$d/%2$d. Hãy quét mã QR tiếp theo của bản xuất.</string>
+    <string name="import_batch_duplicate">Mã QR này đã được quét.</string>
 </resources>
