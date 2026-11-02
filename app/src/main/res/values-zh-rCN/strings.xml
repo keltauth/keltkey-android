@@ -140,9 +140,9 @@
     <string name="explain_code_tee">此验证码的密钥存放在这部手机的可信执行环境（TEE）中，无法被复制出来，即使 KeltKey 也不能。</string>
     <string name="explain_code_unknown_secure">此验证码的密钥存放在这部手机的安全硬件中，无法被复制出来，即使 KeltKey 也不能。KeltKey 无法判断这是哪种安全硬件。</string>
     <string name="explain_code_broken">此验证码仍列在 KeltKey 中，但它在手机安全硬件中的密钥已不存在，因此无法再显示验证码。</string>
-    <string name="explain_code_sha1">此验证码使用 SHA-1 计算，这是大多数网站使用的算法。SHA-1 的已知弱点不影响这种用法。</string>
-    <string name="explain_code_sha256">此验证码使用 SHA-256 计算，这是网站为它选择的一种较新的算法。</string>
-    <string name="explain_code_sha512">此验证码使用 SHA-512 计算，这是网站为它选择的一种较新的算法。</string>
+    <string name="explain_code_sha1">该网站与大多数网站一样，使用 SHA-1 生成验证码。SHA-1 的已知弱点不影响这种用法。</string>
+    <string name="explain_code_sha256">该网站使用 SHA-256 生成验证码。它比大多数网站使用的 SHA-1 更新。</string>
+    <string name="explain_code_sha512">该网站使用 SHA-512 生成验证码。它比大多数网站使用的 SHA-1 更新。</string>
     <string name="code_deleted_pill">已删除</string>
     <string name="code_broken_pill">已失效</string>
     <string name="explain_code_deleted">将于 %1$s永久删除。如需保留，请恢复此验证码。</string>

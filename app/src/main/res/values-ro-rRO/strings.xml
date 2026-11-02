@@ -144,9 +144,9 @@
     <string name="explain_code_tee">Cheia acestui cod este păstrată în mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
     <string name="explain_code_unknown_secure">Cheia acestui cod este păstrată în hardware-ul securizat al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey. KeltKey nu a putut determina ce tip de hardware securizat este.</string>
     <string name="explain_code_broken">Acest cod apare încă în KeltKey, dar cheia lui din hardware-ul securizat al telefonului nu mai există, așa că nu mai poate afișa coduri.</string>
-    <string name="explain_code_sha1">Acest cod este calculat cu SHA-1, algoritmul folosit de majoritatea site-urilor. Punctele slabe cunoscute ale SHA-1 nu afectează această utilizare.</string>
-    <string name="explain_code_sha256">Acest cod este calculat cu SHA-256, un algoritm mai nou pe care site-ul l-a ales pentru el.</string>
-    <string name="explain_code_sha512">Acest cod este calculat cu SHA-512, un algoritm mai nou pe care site-ul l-a ales pentru el.</string>
+    <string name="explain_code_sha1">Site-ul folosește SHA-1 pentru codurile sale, ca majoritatea site-urilor. Punctele slabe cunoscute ale SHA-1 nu afectează această utilizare.</string>
+    <string name="explain_code_sha256">Site-ul folosește SHA-256 pentru codurile sale. Este un algoritm mai nou decât SHA-1, pe care îl folosesc majoritatea site-urilor.</string>
+    <string name="explain_code_sha512">Site-ul folosește SHA-512 pentru codurile sale. Este un algoritm mai nou decât SHA-1, pe care îl folosesc majoritatea site-urilor.</string>
     <string name="code_deleted_pill">Șters</string>
     <string name="code_broken_pill">Nefuncțional</string>
     <string name="explain_code_deleted">Va fi șters definitiv %1$s. Restabilește-l ca să-l păstrezi.</string>

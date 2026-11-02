@@ -141,9 +141,9 @@
     <string name="explain_code_tee">Der Schlüssel dieses Codes liegt in der vertrauenswürdigen Ausführungsumgebung (TEE) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
     <string name="explain_code_unknown_secure">Der Schlüssel dieses Codes liegt in der sicheren Hardware dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey. Um welche Art von sicherer Hardware es sich handelt, konnte KeltKey nicht feststellen.</string>
     <string name="explain_code_broken">Dieser Code ist noch in KeltKey aufgeführt, aber sein Schlüssel in der sicheren Hardware des Smartphones ist nicht mehr vorhanden, sodass er keine Codes mehr anzeigen kann.</string>
-    <string name="explain_code_sha1">Dieser Code wird mit SHA-1 berechnet, dem Algorithmus, den die meisten Websites verwenden. Die bekannten Schwächen von SHA-1 betreffen diese Verwendung nicht.</string>
-    <string name="explain_code_sha256">Dieser Code wird mit SHA-256 berechnet, einem neueren Algorithmus, den die Website dafür gewählt hat.</string>
-    <string name="explain_code_sha512">Dieser Code wird mit SHA-512 berechnet, einem neueren Algorithmus, den die Website dafür gewählt hat.</string>
+    <string name="explain_code_sha1">Die Website verwendet für ihre Codes SHA-1, wie die meisten Websites. Die bekannten Schwächen von SHA-1 betreffen diese Verwendung nicht.</string>
+    <string name="explain_code_sha256">Die Website verwendet für ihre Codes SHA-256. Es ist neuer als SHA-1, das die meisten Websites verwenden.</string>
+    <string name="explain_code_sha512">Die Website verwendet für ihre Codes SHA-512. Es ist neuer als SHA-1, das die meisten Websites verwenden.</string>
     <string name="code_deleted_pill">Gelöscht</string>
     <string name="code_broken_pill">Defekt</string>
     <string name="explain_code_deleted">Dieser Code wird %1$s endgültig gelöscht. Stelle ihn wieder her, um ihn zu behalten.</string>

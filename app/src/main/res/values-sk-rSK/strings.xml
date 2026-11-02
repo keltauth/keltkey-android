@@ -148,9 +148,9 @@
     <string name="explain_code_tee">Kľúč tohto kódu je uložený v dôveryhodnom prostredí na vykonávanie (TEE) tohto telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani KeltKey.</string>
     <string name="explain_code_unknown_secure">Kľúč tohto kódu je uložený v zabezpečenom hardvéri tohto telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani KeltKey. KeltKey nedokázal zistiť, o aký druh zabezpečeného hardvéru ide.</string>
     <string name="explain_code_broken">Tento kód je v KeltKey stále uvedený, ale jeho kľúč v zabezpečenom hardvéri telefónu už neexistuje, takže už nemôže zobrazovať kódy.</string>
-    <string name="explain_code_sha1">Tento kód sa počíta pomocou SHA-1, algoritmu, ktorý používa väčšina webov. Známe slabiny SHA-1 sa tohto použitia netýkajú.</string>
-    <string name="explain_code_sha256">Tento kód sa počíta pomocou SHA-256, novšieho algoritmu, ktorý preň zvolil web.</string>
-    <string name="explain_code_sha512">Tento kód sa počíta pomocou SHA-512, novšieho algoritmu, ktorý preň zvolil web.</string>
+    <string name="explain_code_sha1">Web používa pre svoje kódy SHA-1, rovnako ako väčšina webov. Známe slabiny SHA-1 sa tohto použitia netýkajú.</string>
+    <string name="explain_code_sha256">Web používa pre svoje kódy SHA-256. Je to novší algoritmus než SHA-1, ktorý používa väčšina webov.</string>
+    <string name="explain_code_sha512">Web používa pre svoje kódy SHA-512. Je to novší algoritmus než SHA-1, ktorý používa väčšina webov.</string>
     <string name="code_deleted_pill">Odstránený</string>
     <string name="code_broken_pill">Nefunkčný</string>
     <string name="explain_code_deleted">Bude natrvalo odstránený %1$s. Ak si ho chcete ponechať, obnovte ho.</string>

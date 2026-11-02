@@ -141,9 +141,9 @@
     <string name="explain_code_tee">Ennek a kódnak a kulcsát a telefon megbízható végrehajtási környezete (TEE) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni.</string>
     <string name="explain_code_unknown_secure">Ennek a kódnak a kulcsát a telefon biztonságos hardvere tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni. A KeltKey nem tudta megállapítani, milyen típusú biztonságos hardverről van szó.</string>
     <string name="explain_code_broken">Ez a kód még szerepel a KeltKey listájában, de a kulcsa már nincs meg a telefon biztonságos hardverében, ezért többé nem tud kódokat megjeleníteni.</string>
-    <string name="explain_code_sha1">Ez a kód az SHA-1 algoritmussal készül, amelyet a legtöbb webhely használ. Az SHA-1 ismert gyengeségei nem érintik ezt a felhasználást.</string>
-    <string name="explain_code_sha256">Ez a kód az SHA-256 algoritmussal készül, egy újabb algoritmussal, amelyet a webhely választott hozzá.</string>
-    <string name="explain_code_sha512">Ez a kód az SHA-512 algoritmussal készül, egy újabb algoritmussal, amelyet a webhely választott hozzá.</string>
+    <string name="explain_code_sha1">A webhely az SHA-1 algoritmust használja a kódjaihoz, ahogy a legtöbb webhely. Az SHA-1 ismert gyengeségei nem érintik ezt a felhasználást.</string>
+    <string name="explain_code_sha256">A webhely az SHA-256 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>
+    <string name="explain_code_sha512">A webhely az SHA-512 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>
     <string name="code_deleted_pill">Törölve</string>
     <string name="code_broken_pill">Hibás</string>
     <string name="explain_code_deleted">A rendszer %1$s véglegesen törli. Állítsa vissza, ha meg szeretné tartani.</string>

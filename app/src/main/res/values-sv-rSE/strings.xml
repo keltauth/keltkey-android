@@ -141,9 +141,9 @@
     <string name="explain_code_tee">Den här kodens nyckel finns i telefonens betrodda körmiljö (TEE) och kan inte kopieras ut, inte ens av KeltKey.</string>
     <string name="explain_code_unknown_secure">Den här kodens nyckel finns i telefonens säkra maskinvara och kan inte kopieras ut, inte ens av KeltKey. KeltKey kunde inte avgöra vilken typ av säker maskinvara det är.</string>
     <string name="explain_code_broken">Den här koden visas fortfarande i KeltKey, men dess nyckel i telefonens säkra maskinvara är borta, så den kan inte längre visa koder.</string>
-    <string name="explain_code_sha1">Den här koden beräknas med SHA-1, den algoritm som de flesta webbplatser använder. De kända svagheterna i SHA-1 påverkar inte den här användningen.</string>
-    <string name="explain_code_sha256">Den här koden beräknas med SHA-256, en nyare algoritm som webbplatsen har valt för den.</string>
-    <string name="explain_code_sha512">Den här koden beräknas med SHA-512, en nyare algoritm som webbplatsen har valt för den.</string>
+    <string name="explain_code_sha1">Webbplatsen använder SHA-1 för sina koder, liksom de flesta webbplatser. De kända svagheterna i SHA-1 påverkar inte den här användningen.</string>
+    <string name="explain_code_sha256">Webbplatsen använder SHA-256 för sina koder. Den är nyare än SHA-1, som de flesta webbplatser använder.</string>
+    <string name="explain_code_sha512">Webbplatsen använder SHA-512 för sina koder. Den är nyare än SHA-1, som de flesta webbplatser använder.</string>
     <string name="code_deleted_pill">Borttagen</string>
     <string name="code_broken_pill">Trasig</string>
     <string name="explain_code_deleted">Den här koden tas bort permanent %1$s. Återställ den om du vill behålla den.</string>

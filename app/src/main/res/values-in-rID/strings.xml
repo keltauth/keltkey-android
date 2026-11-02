@@ -140,9 +140,9 @@
     <string name="explain_code_tee">Kunci dari kode ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey.</string>
     <string name="explain_code_unknown_secure">Kunci dari kode ini disimpan di hardware aman ponsel ini dan tidak dapat disalin keluar, bahkan oleh KeltKey. KeltKey tidak dapat mengetahui jenis hardware aman tersebut.</string>
     <string name="explain_code_broken">Kode ini masih tercantum di KeltKey, tetapi kuncinya di hardware aman ponsel sudah tidak ada, sehingga tidak dapat lagi menampilkan kode.</string>
-    <string name="explain_code_sha1">Kode ini dihitung dengan SHA-1, algoritme yang digunakan sebagian besar situs. Kelemahan SHA-1 yang sudah diketahui tidak memengaruhi penggunaan ini.</string>
-    <string name="explain_code_sha256">Kode ini dihitung dengan SHA-256, algoritme yang lebih baru yang dipilih situs untuk kode ini.</string>
-    <string name="explain_code_sha512">Kode ini dihitung dengan SHA-512, algoritme yang lebih baru yang dipilih situs untuk kode ini.</string>
+    <string name="explain_code_sha1">Situs ini menggunakan SHA-1 untuk kodenya, seperti sebagian besar situs. Kelemahan SHA-1 yang sudah diketahui tidak memengaruhi penggunaan ini.</string>
+    <string name="explain_code_sha256">Situs ini menggunakan SHA-256 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
+    <string name="explain_code_sha512">Situs ini menggunakan SHA-512 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
     <string name="code_deleted_pill">Dihapus</string>
     <string name="code_broken_pill">Rusak</string>
     <string name="explain_code_deleted">Akan dihapus secara permanen %1$s. Pulihkan agar tetap tersimpan.</string>

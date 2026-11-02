@@ -143,9 +143,9 @@
     <string name="explain_code_tee">This code’s key is kept in this phone’s trusted execution environment (TEE) and cannot be copied out, not even by KeltKey.</string>
     <string name="explain_code_unknown_secure">This code’s key is kept in this phone’s secure hardware and cannot be copied out, not even by KeltKey. KeltKey could not tell which kind of secure hardware it is.</string>
     <string name="explain_code_broken">This code is still listed in KeltKey, but its key in the phone’s secure hardware is gone, so it can no longer show codes.</string>
-    <string name="explain_code_sha1">This code is computed with SHA-1, the algorithm most sites use. The known weaknesses of SHA-1 do not affect its use here.</string>
-    <string name="explain_code_sha256">This code is computed with SHA-256, a newer algorithm that the site chose for it.</string>
-    <string name="explain_code_sha512">This code is computed with SHA-512, a newer algorithm that the site chose for it.</string>
+    <string name="explain_code_sha1">The site uses SHA-1 for its codes, as most sites do. The known weaknesses of SHA-1 do not affect this use.</string>
+    <string name="explain_code_sha256">The site uses SHA-256 for its codes. It is newer than SHA-1, which most sites use.</string>
+    <string name="explain_code_sha512">The site uses SHA-512 for its codes. It is newer than SHA-1, which most sites use.</string>
     <string name="code_deleted_pill">Deleted</string>
     <string name="code_broken_pill">Broken</string>
     <string name="explain_code_deleted">Will be deleted for good %1$s. Restore it to keep it.</string>

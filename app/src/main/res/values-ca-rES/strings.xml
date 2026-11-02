@@ -144,9 +144,9 @@
     <string name="explain_code_tee">La clau d’aquest codi es desa a l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
     <string name="explain_code_unknown_secure">La clau d’aquest codi es desa al maquinari segur d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin tipus de maquinari segur és.</string>
     <string name="explain_code_broken">Aquest codi encara apareix a KeltKey, però la seva clau ja no és al maquinari segur del telèfon, de manera que ja no pot mostrar codis.</string>
-    <string name="explain_code_sha1">Aquest codi es calcula amb SHA-1, l’algorisme que fan servir la majoria de llocs web. Els punts febles coneguts de SHA-1 no afecten aquest ús.</string>
-    <string name="explain_code_sha256">Aquest codi es calcula amb SHA-256, un algorisme més recent que el lloc web ha triat per a aquest codi.</string>
-    <string name="explain_code_sha512">Aquest codi es calcula amb SHA-512, un algorisme més recent que el lloc web ha triat per a aquest codi.</string>
+    <string name="explain_code_sha1">El lloc web fa servir SHA-1 per als seus codis, com la majoria de llocs web. Els punts febles coneguts de SHA-1 no afecten aquest ús.</string>
+    <string name="explain_code_sha256">El lloc web fa servir SHA-256 per als seus codis. És més recent que SHA-1, que fan servir la majoria de llocs web.</string>
+    <string name="explain_code_sha512">El lloc web fa servir SHA-512 per als seus codis. És més recent que SHA-1, que fan servir la majoria de llocs web.</string>
     <string name="code_deleted_pill">Suprimit</string>
     <string name="code_broken_pill">Defectuós</string>
     <string name="explain_code_deleted">Se suprimirà definitivament %1$s. Restaura’l per conservar-lo.</string>

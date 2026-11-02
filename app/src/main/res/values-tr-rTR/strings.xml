@@ -141,9 +141,9 @@
     <string name="explain_code_tee">Bu kodun anahtarı, bu telefonun güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
     <string name="explain_code_unknown_secure">Bu kodun anahtarı, bu telefonun güvenli donanımında saklanır ve KeltKey tarafından bile dışarı kopyalanamaz. KeltKey bunun ne tür bir güvenli donanım olduğunu belirleyemedi.</string>
     <string name="explain_code_broken">Bu kod KeltKey’de hâlâ listeleniyor ancak telefonun güvenli donanımındaki anahtarı artık yok. Bu nedenle artık kod gösteremez.</string>
-    <string name="explain_code_sha1">Bu kod, çoğu sitenin kullandığı algoritma olan SHA-1 ile hesaplanır. SHA-1’in bilinen zayıflıkları bu kullanımı etkilemez.</string>
-    <string name="explain_code_sha256">Bu kod, sitenin bunun için seçtiği daha yeni bir algoritma olan SHA-256 ile hesaplanır.</string>
-    <string name="explain_code_sha512">Bu kod, sitenin bunun için seçtiği daha yeni bir algoritma olan SHA-512 ile hesaplanır.</string>
+    <string name="explain_code_sha1">Site, çoğu site gibi kodları için SHA-1 kullanıyor. SHA-1’in bilinen zayıflıkları bu kullanımı etkilemez.</string>
+    <string name="explain_code_sha256">Site, kodları için SHA-256 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>
+    <string name="explain_code_sha512">Site, kodları için SHA-512 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>
     <string name="code_deleted_pill">Silindi</string>
     <string name="code_broken_pill">Bozuk</string>
     <string name="explain_code_deleted">%1$s kalıcı olarak silinecek. Saklamak için geri yükleyin.</string>

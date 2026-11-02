@@ -158,9 +158,9 @@
     <string name="explain_code_tee">يتم الاحتفاظ بمفتاح هذا الرمز في بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
     <string name="explain_code_unknown_secure">يتم الاحتفاظ بمفتاح هذا الرمز في الأجهزة الآمنة لهذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة نوع هذه الأجهزة الآمنة.</string>
     <string name="explain_code_broken">لا يزال هذا الرمز مُدرجًا في KeltKey، لكنّ مفتاحه في الأجهزة الآمنة للهاتف لم يعُد موجودًا، لذا لم يعُد بإمكانه عرض الرموز.</string>
-    <string name="explain_code_sha1">يُحسب هذا الرمز باستخدام SHA-1، وهي الخوارزمية التي تستخدمها معظم المواقع. ولا تؤثر نقاط الضعف المعروفة في SHA-1 على استخدامها هنا.</string>
-    <string name="explain_code_sha256">يُحسب هذا الرمز باستخدام SHA-256، وهي خوارزمية أحدث اختارها الموقع لهذا الرمز.</string>
-    <string name="explain_code_sha512">يُحسب هذا الرمز باستخدام SHA-512، وهي خوارزمية أحدث اختارها الموقع لهذا الرمز.</string>
+    <string name="explain_code_sha1">يستخدم الموقع SHA-1 لرموزه، مثل معظم المواقع. ولا تؤثر نقاط الضعف المعروفة في SHA-1 على هذا الاستخدام.</string>
+    <string name="explain_code_sha256">يستخدم الموقع SHA-256 لرموزه، وهي خوارزمية أحدث من SHA-1 التي تستخدمها معظم المواقع.</string>
+    <string name="explain_code_sha512">يستخدم الموقع SHA-512 لرموزه، وهي خوارزمية أحدث من SHA-1 التي تستخدمها معظم المواقع.</string>
     <string name="code_deleted_pill">محذوف</string>
     <string name="code_broken_pill">معطَّل</string>
     <string name="explain_code_deleted">سيتم حذفه نهائيًا %1$s. استعِده للاحتفاظ به.</string>

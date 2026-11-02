@@ -139,9 +139,9 @@
     <string name="explain_code_tee">このコードの鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
     <string name="explain_code_unknown_secure">このコードの鍵は、このスマートフォンの安全なハードウェアに保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、それがどの種類の安全なハードウェアかを判別できませんでした。</string>
     <string name="explain_code_broken">このコードは KeltKey に表示されたままですが、スマートフォンの安全なハードウェア内の鍵がなくなっているため、コードを表示できなくなりました。</string>
-    <string name="explain_code_sha1">このコードは、ほとんどのサイトが使用しているアルゴリズム SHA-1 で計算されます。SHA-1 の既知の弱点は、この用途には影響しません。</string>
-    <string name="explain_code_sha256">このコードは、サイトが選んだより新しいアルゴリズム SHA-256 で計算されます。</string>
-    <string name="explain_code_sha512">このコードは、サイトが選んだより新しいアルゴリズム SHA-512 で計算されます。</string>
+    <string name="explain_code_sha1">このサイトは、多くのサイトと同じく SHA-1 でコードを生成しています。SHA-1 の既知の弱点は、この用途には影響しません。</string>
+    <string name="explain_code_sha256">このサイトは SHA-256 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
+    <string name="explain_code_sha512">このサイトは SHA-512 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
     <string name="code_deleted_pill">削除済み</string>
     <string name="code_broken_pill">使用不可</string>
     <string name="explain_code_deleted">%1$sに完全に削除されます。残すには復元してください。</string>

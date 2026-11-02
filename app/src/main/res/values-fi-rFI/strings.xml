@@ -142,9 +142,9 @@
     <string name="explain_code_tee">Tämän koodin avainta säilytetään puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
     <string name="explain_code_unknown_secure">Tämän koodin avainta säilytetään puhelimen suojatussa laitteistossa, eikä sitä voi kopioida pois, ei edes KeltKey. KeltKey ei pystynyt selvittämään, millaisesta suojatusta laitteistosta on kyse.</string>
     <string name="explain_code_broken">Tämä koodi näkyy vielä KeltKey-sovelluksessa, mutta sen avain on kadonnut puhelimen suojatusta laitteistosta, joten se ei voi enää näyttää koodeja.</string>
-    <string name="explain_code_sha1">Tämä koodi lasketaan SHA-1:llä, algoritmilla, jota useimmat sivustot käyttävät. SHA-1:n tunnetut heikkoudet eivät vaikuta tähän käyttöön.</string>
-    <string name="explain_code_sha256">Tämä koodi lasketaan SHA-256:lla, uudemmalla algoritmilla, jonka sivusto on valinnut sille.</string>
-    <string name="explain_code_sha512">Tämä koodi lasketaan SHA-512:lla, uudemmalla algoritmilla, jonka sivusto on valinnut sille.</string>
+    <string name="explain_code_sha1">Sivusto käyttää koodeissaan SHA-1:tä, kuten useimmat sivustot. SHA-1:n tunnetut heikkoudet eivät vaikuta tähän käyttöön.</string>
+    <string name="explain_code_sha256">Sivusto käyttää koodeissaan SHA-256:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>
+    <string name="explain_code_sha512">Sivusto käyttää koodeissaan SHA-512:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>
     <string name="code_deleted_pill">Poistettu</string>
     <string name="code_broken_pill">Viallinen</string>
     <string name="explain_code_deleted">Poistetaan pysyvästi %1$s. Palauta se, jos haluat säilyttää sen.</string>

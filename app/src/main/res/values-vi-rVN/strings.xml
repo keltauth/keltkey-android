@@ -140,9 +140,9 @@
     <string name="explain_code_tee">Khoá của mã này được giữ trong môi trường thực thi đáng tin cậy (TEE) của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể.</string>
     <string name="explain_code_unknown_secure">Khoá của mã này được giữ trong phần cứng bảo mật của điện thoại này và không thể được sao chép ra ngoài, ngay cả KeltKey cũng không thể. KeltKey không xác định được đây là loại phần cứng bảo mật nào.</string>
     <string name="explain_code_broken">Mã này vẫn có trong danh sách của KeltKey, nhưng khoá của nó trong phần cứng bảo mật của điện thoại không còn nữa, nên không thể hiển thị mã được nữa.</string>
-    <string name="explain_code_sha1">Mã này được tính bằng SHA-1, thuật toán mà hầu hết các trang web sử dụng. Những điểm yếu đã biết của SHA-1 không ảnh hưởng đến cách dùng này.</string>
-    <string name="explain_code_sha256">Mã này được tính bằng SHA-256, một thuật toán mới hơn mà trang web đã chọn cho mã này.</string>
-    <string name="explain_code_sha512">Mã này được tính bằng SHA-512, một thuật toán mới hơn mà trang web đã chọn cho mã này.</string>
+    <string name="explain_code_sha1">Trang web này dùng SHA-1 cho các mã của mình, như hầu hết các trang web. Những điểm yếu đã biết của SHA-1 không ảnh hưởng đến cách dùng này.</string>
+    <string name="explain_code_sha256">Trang web này dùng SHA-256 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>
+    <string name="explain_code_sha512">Trang web này dùng SHA-512 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>
     <string name="code_deleted_pill">Đã xoá</string>
     <string name="code_broken_pill">Bị hỏng</string>
     <string name="explain_code_deleted">Sẽ bị xoá vĩnh viễn %1$s. Hãy khôi phục nếu bạn muốn giữ lại.</string>

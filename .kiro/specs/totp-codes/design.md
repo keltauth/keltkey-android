@@ -869,9 +869,9 @@ Every key below is added to `values/strings.xml` in a new section `<!-- TOTP cod
 | `explain_code_tee` | This code's key is kept in this phone's trusted execution environment (TEE) and cannot be copied out, not even by KeltKey. |
 | `explain_code_unknown_secure` | This code's key is kept in this phone's secure hardware and cannot be copied out, not even by KeltKey. KeltKey could not tell which kind of secure hardware it is. |
 | `explain_code_broken` | This code is still listed in KeltKey, but its key in the phone's secure hardware is gone, so it can no longer show codes. |
-| `explain_code_sha1` | This code is computed with SHA-1, the algorithm most sites use. The known weaknesses of SHA-1 do not affect its use here. |
-| `explain_code_sha256` | This code is computed with SHA-256, a newer algorithm that the site chose for it. |
-| `explain_code_sha512` | This code is computed with SHA-512, a newer algorithm that the site chose for it. |
+| `explain_code_sha1` | The site uses SHA-1 for its codes, as most sites do. The known weaknesses of SHA-1 do not affect this use. |
+| `explain_code_sha256` | The site uses SHA-256 for its codes. It is newer than SHA-1, which most sites use. |
+| `explain_code_sha512` | The site uses SHA-512 for its codes. It is newer than SHA-1, which most sites use. |
 
 `received_batch_progress` carries `tools:ignore="PluralsCandidate"` in `values/`, `values-en-rGB/` and `values-en-rCA/`, as `import_batch_progress` does: `%1$d of %2$d` counts positions, not a quantity, and a plural would need two numbers.
 

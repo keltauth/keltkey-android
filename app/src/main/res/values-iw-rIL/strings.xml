@@ -150,9 +150,9 @@
     <string name="explain_code_tee">המפתח של הקוד הזה שמור בסביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey.</string>
     <string name="explain_code_unknown_secure">המפתח של הקוד הזה שמור בחומרה המאובטחת של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה סוג של חומרה מאובטחת זה.</string>
     <string name="explain_code_broken">הקוד הזה עדיין מופיע ב-KeltKey, אבל המפתח שלו בחומרה המאובטחת של הטלפון כבר לא קיים, ולכן הוא כבר לא יכול להציג קודים.</string>
-    <string name="explain_code_sha1">הקוד הזה מחושב באמצעות SHA-1, האלגוריתם שרוב האתרים משתמשים בו. החולשות הידועות של SHA-1 לא משפיעות על השימוש הזה.</string>
-    <string name="explain_code_sha256">הקוד הזה מחושב באמצעות SHA-256, אלגוריתם חדש יותר שהאתר בחר עבורו.</string>
-    <string name="explain_code_sha512">הקוד הזה מחושב באמצעות SHA-512, אלגוריתם חדש יותר שהאתר בחר עבורו.</string>
+    <string name="explain_code_sha1">האתר משתמש ב-SHA-1 לקודים שלו, כמו רוב האתרים. החולשות הידועות של SHA-1 לא משפיעות על השימוש הזה.</string>
+    <string name="explain_code_sha256">האתר משתמש ב-SHA-256 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>
+    <string name="explain_code_sha512">האתר משתמש ב-SHA-512 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>
     <string name="code_deleted_pill">נמחק</string>
     <string name="code_broken_pill">פגום</string>
     <string name="explain_code_deleted">יימחק לצמיתות %1$s. כדי לשמור אותו, צריך לשחזר אותו.</string>

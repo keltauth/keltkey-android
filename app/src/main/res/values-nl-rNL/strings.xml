@@ -142,9 +142,9 @@
     <string name="explain_code_tee">De sleutel van deze code wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
     <string name="explain_code_unknown_secure">De sleutel van deze code wordt bewaard in de beveiligde hardware van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen om welk soort beveiligde hardware het gaat.</string>
     <string name="explain_code_broken">Deze code staat nog in KeltKey, maar de sleutel ervan in de beveiligde hardware van de telefoon is verdwenen, dus hij kan geen codes meer tonen.</string>
-    <string name="explain_code_sha1">Deze code wordt berekend met SHA-1, het algoritme dat de meeste sites gebruiken. De bekende zwakheden van SHA-1 hebben geen invloed op dit gebruik.</string>
-    <string name="explain_code_sha256">Deze code wordt berekend met SHA-256, een nieuwer algoritme dat de site ervoor heeft gekozen.</string>
-    <string name="explain_code_sha512">Deze code wordt berekend met SHA-512, een nieuwer algoritme dat de site ervoor heeft gekozen.</string>
+    <string name="explain_code_sha1">De site gebruikt SHA-1 voor zijn codes, zoals de meeste sites. De bekende zwakheden van SHA-1 hebben geen invloed op dit gebruik.</string>
+    <string name="explain_code_sha256">De site gebruikt SHA-256 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
+    <string name="explain_code_sha512">De site gebruikt SHA-512 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
     <string name="code_deleted_pill">Verwijderd</string>
     <string name="code_broken_pill">Defect</string>
     <string name="explain_code_deleted">Wordt %1$s definitief verwijderd. Herstel de code om hem te behouden.</string>
