@@ -42,7 +42,7 @@ class OriginRulesTest {
         assertEquals(R.drawable.ic_photo_library, ShownOrigin.GALLERY.icon)
         assertEquals(R.drawable.ic_share, ShownOrigin.SHARED.icon)
         assertEquals(R.drawable.ic_keyboard, ShownOrigin.TYPED.icon)
-        assertEquals(R.drawable.ic_sync_alt, ShownOrigin.IMPORTED.icon)
+        assertEquals(R.drawable.ic_install_mobile, ShownOrigin.IMPORTED.icon)
     }
 
     @Test

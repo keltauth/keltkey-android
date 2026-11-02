@@ -200,6 +200,22 @@
     <string name="explain_origin_shared">Bu kod, başka bir uygulamanın KeltKey ile paylaştığı bir görüntüden veya bağlantıdan eklendi.</string>
     <string name="explain_origin_typed">Bu kod, gizli anahtarı yazılarak eklendi; bu nedenle anahtar başka bir yerde de gösterildi.</string>
     <string name="explain_origin_imported">Bu kod bir Google Authenticator dışa aktarmasından içe aktarıldı; bu nedenle başka bir uygulamada hâlâ bir kopyası var.</string>
+    <string name="origin_detail_gallery">Galeriden görüntü</string>
+    <string name="origin_detail_shared_image">Başka bir uygulamanın KeltKey’e aktardığı görüntü</string>
+    <string name="origin_detail_shared_link">Başka bir uygulamanın KeltKey’e aktardığı bağlantı</string>
+    <string name="origin_detail_typed">Elle yazıldı</string>
+    <string name="origin_detail_imported">Başka bir kimlik doğrulama uygulamasından içe aktarıldı</string>
+    <string name="copies_title">Bu anahtarın kopyalarının bulunabileceği yerler</string>
+    <string name="copies_keltkey">KeltKey bu anahtarı güvenli donanımda saklar. Anahtar KeltKey’den dışarı kopyalanamaz.</string>
+    <string name="copies_imported">Anahtar, hâlâ onu saklayan ve yeniden dışa aktarabilen başka bir kimlik doğrulama uygulamasından içe aktarıldı.</string>
+    <string name="copies_camera">QR kodu bir ekranda gösterildi. Başka cihazlar onu taramış olabilir ve ekran görüntüsü veya fotoğrafı daha az korunan bir yerde hâlâ bulunabilir.</string>
+    <string name="copies_gallery">QR kodu bir görüntü dosyasından geldi. Görüntü, bulut eşitleme, galerinin çöp kutusu ve yedekler dahil her yerden silinmedikçe anahtar hâlâ ondan kopyalanabilir.</string>
+    <string name="copies_shared_image">QR kodu, başka bir uygulamanın KeltKey’e aktardığı bir görüntüden geldi. O uygulama veya görüntünün geldiği sayfa görüntüyü hâlâ saklıyor olabilir.</string>
+    <string name="copies_shared_link">Anahtar, başka bir uygulamanın KeltKey’e aktardığı bir bağlantıdan geldi. Bağlantı anahtarı içerir; bu nedenle bağlantının kaydedildiği veya gönderildiği her yerden anahtar hâlâ kopyalanabilir.</string>
+    <string name="copies_typed">Anahtar elle yazıldı; yani sitenin kurulum sayfası, bir not veya pano gibi KeltKey dışındaki bir kaynaktan geldi. Bu kaynak onu hâlâ saklıyor olabilir.</string>
+    <string name="copies_typed_clipboard">Anahtarı yapıştırdıysanız klavyenizin pano geçmişi onu hâlâ saklıyor olabilir.</string>
+    <string name="copies_site">Site de bu anahtarı bilir. KeltKey, sitenin onu ne kadar iyi koruduğunu bilemez.</string>
+    <string name="copies_remedy">Emin değilseniz kodu sitede yeniden kurun: Bu, yeni bir anahtar oluşturur ve tüm eski kopyaları işe yaramaz hâle getirir.</string>
     <string name="use_picture_instead">Bunun yerine görüntü kullan</string>
     <string name="received_title">Kod ekle</string>
     <string name="picture_no_qr">KeltKey bu görüntüde QR kodu bulamadı.</string>
@@ -219,7 +235,7 @@
         <item quantity="other">%d görüntü atlandı: dışa aktarmanın yeni bir QR kodunu içermiyorlar.</item>
     </plurals>
     <string name="received_batch_progress">Dışa aktarmanın %2$d QR kodundan %1$d tanesi içe aktarıldı. Eksik olanları kamerayla veya görüntülerden ekleyin.</string>
-    <string name="picture_delete_code">Kod ayarlandıktan sonra bu QR kodunun görüntüsünü silin: gizli anahtarı içeriyor.</string>
+    <string name="picture_delete_code">Bu QR kodunun görüntüsünü şimdi silin: Gizli anahtarı içeriyor.</string>
     <string name="picture_reminder_ok">Tamam</string>
     <string name="picture_delete_export">Şimdi bu dışa aktarmanın tüm görüntülerini silin: birlikte tüm hesaplarının gizli anahtarlarını içerirler ve bunları ele geçiren herkes aynı kodları oluşturabilir.</string>
     <string name="code_manage">Kodu yönet</string>

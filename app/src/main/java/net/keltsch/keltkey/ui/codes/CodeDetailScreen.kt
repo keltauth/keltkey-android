@@ -1,5 +1,6 @@
 package net.keltsch.keltkey.ui.codes
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +25,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,13 +45,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.scheduledDeletion
 import net.keltsch.keltkey.ui.credentials.CODE_TEXTS
 import net.keltsch.keltkey.ui.credentials.DisplayNameDialog
@@ -151,6 +157,8 @@ fun CodeDetailScreen(
                     }
                 }
             }
+            Spacer(Modifier.height(16.dp))
+            CopiesBox(entity.channel, entity.imported)
         }
     }
 
@@ -216,19 +224,26 @@ private fun Pills(item: CodeItem, countdownWords: String?, onExplain: (PillExpla
             Pill(PillExplanation.CODE_BROKEN, error = true, onExplain)
         }
         Pill(PillExplanation.ofAlgorithm(item.entity.algorithm), error = false, onExplain)
-        Pill(PillExplanation.ofOrigin(shownOrigin(item.entity.channel, item.entity.imported)), error = false, onExplain)
+        val origin = shownOrigin(item.entity.channel, item.entity.imported)
+        Pill(PillExplanation.ofOrigin(origin), error = false, onExplain, icon = origin.icon)
         if (countdownWords != null) Pill(PillExplanation.ofCodeTrash(item.hasKey), error = false, onExplain)
     }
 }
 
-/** One pill: its title as the label, `code_pill_a11y` for TalkBack, error colours for *Broken*. */
+/**
+ * One pill: its title as the label, `code_pill_a11y` for TalkBack, error colours for *Broken*. [icon], if
+ * set, leads the label, so the icon after the name is explained by the word next to it (M46).
+ */
 @Composable
-private fun Pill(state: PillExplanation, error: Boolean, onExplain: (PillExplanation) -> Unit) {
+private fun Pill(state: PillExplanation, error: Boolean, onExplain: (PillExplanation) -> Unit, @DrawableRes icon: Int? = null) {
     val label = stringResource(state.title)
     val desc = stringResource(CODE_TEXTS.pillA11y, label)
     AssistChip(
         onClick = { onExplain(state) },
         label = { Text(label) },
+        leadingIcon = icon?.let {
+            { Icon(painterResource(it), contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) }
+        },
         colors = if (error) {
             AssistChipDefaults.assistChipColors(
                 containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -253,7 +268,7 @@ private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain:
     val e = item.entity
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     val rows = listOf(
-        PropertyRow(stringResource(R.string.label_origin), stringResource(shownOrigin(e.channel, e.imported).label)),
+        PropertyRow(stringResource(R.string.label_origin), stringResource(originDetail(e.channel, e.imported))),
         PropertyRow(stringResource(R.string.label_algorithm), stringResource(e.algorithm.labelRes)),
         PropertyRow(stringResource(R.string.label_digits), stringResource(R.string.code_digit_count, e.digits)),
         PropertyRow(stringResource(R.string.label_period), stringResource(R.string.code_period, e.periodSeconds)),
@@ -297,6 +312,28 @@ private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain:
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Where copies of this code's key may exist (M47): a neutral information box, not an error, because
+ * every code shows it. One paragraph per sentence of [copiesSentences].
+ */
+@Composable
+private fun CopiesBox(channel: TotpChannel, imported: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colors.secondaryContainer, contentColor = colors.onSecondaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.copies_title),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleSmall,
+            )
+            copiesSentences(channel, imported).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }

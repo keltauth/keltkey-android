@@ -200,6 +200,22 @@
     <string name="explain_origin_shared">Denne kode blev tilføjet fra et billede eller et link, som en anden app delte med KeltKey.</string>
     <string name="explain_origin_typed">Denne kode blev tilføjet ved at indtaste dens hemmelige nøgle, så nøglen blev også vist et andet sted.</string>
     <string name="explain_origin_imported">Denne kode blev importeret fra en eksport fra Google Authenticator, så en anden app har stadig en kopi af den.</string>
+    <string name="origin_detail_gallery">Billede fra galleriet</string>
+    <string name="origin_detail_shared_image">Billede, som en anden app har givet videre til KeltKey</string>
+    <string name="origin_detail_shared_link">Link, som en anden app har givet videre til KeltKey</string>
+    <string name="origin_detail_typed">Indtastet manuelt</string>
+    <string name="origin_detail_imported">Importeret fra en anden godkendelsesapp</string>
+    <string name="copies_title">Hvor der kan findes kopier af denne nøgle</string>
+    <string name="copies_keltkey">KeltKey opbevarer denne nøgle i sikker hardware. Den kan ikke kopieres ud af KeltKey.</string>
+    <string name="copies_imported">Nøglen blev importeret fra en anden godkendelsesapp, som stadig har den og kan eksportere den igen.</string>
+    <string name="copies_camera">QR-koden blev vist på en skærm. Andre enheder kan have scannet den, og et screenshot eller et foto af den kan stadig findes et mindre beskyttet sted.</string>
+    <string name="copies_gallery">QR-koden kom fra en billedfil. Medmindre billedet er slettet alle steder, også fra cloudsynkronisering, galleriets papirkurv og sikkerhedskopier, kan nøglen stadig kopieres fra det.</string>
+    <string name="copies_shared_image">QR-koden kom fra et billede, som en anden app har givet videre til KeltKey. Den app eller den side, billedet kom fra, kan stadig have billedet.</string>
+    <string name="copies_shared_link">Nøglen kom fra et link, som en anden app har givet videre til KeltKey. Linket indeholder nøglen, så alle steder, hvor det er gemt eller sendt hen, kan nøglen stadig kopieres.</string>
+    <string name="copies_typed">Nøglen blev indtastet manuelt, så den kom fra en kilde uden for KeltKey, f.eks. websitets opsætningsside, en note eller udklipsholderen. Den kilde kan stadig have den.</string>
+    <string name="copies_typed_clipboard">Hvis du indsatte den, kan dit tastaturs udklipshistorik stadig have den.</string>
+    <string name="copies_site">Websitet kender også denne nøgle. KeltKey kan ikke se, hvor godt websitet beskytter den.</string>
+    <string name="copies_remedy">Hvis du er i tvivl, så konfigurer koden igen på websitet: Det opretter en ny nøgle og gør alle gamle kopier ubrugelige.</string>
     <string name="use_picture_instead">Brug et billede i stedet</string>
     <string name="received_title">Tilføj kode</string>
     <string name="picture_no_qr">KeltKey fandt ingen QR-kode i dette billede.</string>
@@ -219,7 +235,7 @@
         <item quantity="other">%d billeder sprunget over: de indeholder ingen ny QR-kode fra eksporten.</item>
     </plurals>
     <string name="received_batch_progress">%1$d af %2$d QR-koder fra eksporten er importeret. Tilføj de manglende med kameraet eller fra billeder.</string>
-    <string name="picture_delete_code">Slet billedet af denne QR-kode, når koden er konfigureret: det indeholder den hemmelige nøgle.</string>
+    <string name="picture_delete_code">Slet billedet af denne QR-kode nu: Det indeholder den hemmelige nøgle.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Slet nu alle billeder af denne eksport: tilsammen indeholder billederne de hemmelige nøgler til alle dens konti, og alle, der får fat i dem, kan oprette de samme koder.</string>
     <string name="code_manage">Administrer kode</string>

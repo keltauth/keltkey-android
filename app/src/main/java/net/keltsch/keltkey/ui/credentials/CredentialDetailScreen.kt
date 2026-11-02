@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -233,6 +234,15 @@ private fun Pills(item: CredentialItem, countdownWords: String?, texts: EntryTex
             AssistChip(
                 onClick = { onExplain(attested) },
                 label = { Text(attestedLabel) },
+                // The `verified` icon after the name, explained by the word next to it (totp-codes M46).
+                leadingIcon = {
+                    Icon(
+                        painterResource(R.drawable.ic_verified),
+                        contentDescription = null,
+                        Modifier.size(AssistChipDefaults.IconSize),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                },
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .semantics(mergeDescendants = true) { contentDescription = attestedDesc },

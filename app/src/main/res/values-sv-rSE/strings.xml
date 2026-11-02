@@ -200,6 +200,22 @@
     <string name="explain_origin_shared">Den här koden lades till från en bild eller länk som en annan app delade med KeltKey.</string>
     <string name="explain_origin_typed">Den här koden lades till genom att dess hemliga nyckel skrevs in, så nyckeln visades även någon annanstans.</string>
     <string name="explain_origin_imported">Den här koden importerades från en export från Google Authenticator, så en annan app har fortfarande en kopia av den.</string>
+    <string name="origin_detail_gallery">Bild från galleriet</string>
+    <string name="origin_detail_shared_image">Bild som en annan app har skickat vidare till KeltKey</string>
+    <string name="origin_detail_shared_link">Länk som en annan app har skickat vidare till KeltKey</string>
+    <string name="origin_detail_typed">Inskriven för hand</string>
+    <string name="origin_detail_imported">Importerad från en annan autentiseringsapp</string>
+    <string name="copies_title">Var kopior av den här nyckeln kan finnas</string>
+    <string name="copies_keltkey">KeltKey förvarar den här nyckeln i säker maskinvara. Den kan inte kopieras ut ur KeltKey.</string>
+    <string name="copies_imported">Nyckeln importerades från en annan autentiseringsapp, som fortfarande har den och kan exportera den igen.</string>
+    <string name="copies_camera">QR-koden visades på en skärm. Andra enheter kan ha skannat den, och en skärmbild eller ett foto av den kan fortfarande finnas på en mindre skyddad plats.</string>
+    <string name="copies_gallery">QR-koden kom från en bildfil. Så länge bilden inte har tagits bort överallt, även från molnsynkronisering, galleriets papperskorg och säkerhetskopior, kan nyckeln fortfarande kopieras från den.</string>
+    <string name="copies_shared_image">QR-koden kom från en bild som en annan app har skickat vidare till KeltKey. Den appen, eller sidan den kom från, kan fortfarande ha bilden.</string>
+    <string name="copies_shared_link">Nyckeln kom från en länk som en annan app har skickat vidare till KeltKey. Länken innehåller nyckeln, så överallt där den har sparats eller skickats kan nyckeln fortfarande kopieras.</string>
+    <string name="copies_typed">Nyckeln skrevs in för hand, så den kom från en källa utanför KeltKey, till exempel webbplatsens konfigurationssida, en anteckning eller urklipp. Den källan kan fortfarande ha den.</string>
+    <string name="copies_typed_clipboard">Om du klistrade in den kan tangentbordets urklippshistorik fortfarande ha den.</string>
+    <string name="copies_site">Webbplatsen känner också till den här nyckeln. KeltKey kan inte avgöra hur väl webbplatsen skyddar den.</string>
+    <string name="copies_remedy">Om du är osäker kan du konfigurera koden på nytt hos webbplatsen: då skapas en ny nyckel och alla gamla kopior blir värdelösa.</string>
     <string name="use_picture_instead">Använd en bild i stället</string>
     <string name="received_title">Lägg till kod</string>
     <string name="picture_no_qr">KeltKey hittade ingen QR-kod i den här bilden.</string>
@@ -219,7 +235,7 @@
         <item quantity="other">%d bilder hoppades över: de innehåller ingen ny QR-kod från exporten.</item>
     </plurals>
     <string name="received_batch_progress">%1$d av %2$d QR-koder i exporten har importerats. Lägg till de som saknas med kameran eller från bilder.</string>
-    <string name="picture_delete_code">Ta bort bilden av den här QR-koden när koden har konfigurerats: den innehåller den hemliga nyckeln.</string>
+    <string name="picture_delete_code">Ta bort bilden av den här QR-koden nu: den innehåller den hemliga nyckeln.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Ta nu bort alla bilder av den här exporten: tillsammans innehåller bilderna de hemliga nycklarna för alla dess konton, och alla som får tag i dem kan skapa samma koder.</string>
     <string name="code_manage">Hantera kod</string>

@@ -206,6 +206,22 @@
     <string name="explain_origin_shared">Acest cod a fost adăugat dintr-o imagine sau dintr-un link distribuit către KeltKey de o altă aplicație.</string>
     <string name="explain_origin_typed">Acest cod a fost adăugat prin introducerea cheii sale secrete, deci cheia a fost afișată și în altă parte.</string>
     <string name="explain_origin_imported">Acest cod a fost importat dintr-un export Google Authenticator, deci o altă aplicație are încă o copie a lui.</string>
+    <string name="origin_detail_gallery">Imagine din galerie</string>
+    <string name="origin_detail_shared_image">Imagine transmisă către KeltKey de altă aplicație</string>
+    <string name="origin_detail_shared_link">Link transmis către KeltKey de altă aplicație</string>
+    <string name="origin_detail_typed">Introdus manual</string>
+    <string name="origin_detail_imported">Importat din altă aplicație de autentificare</string>
+    <string name="copies_title">Unde pot exista copii ale acestei chei</string>
+    <string name="copies_keltkey">KeltKey păstrează această cheie în hardware securizat. Nu poate fi copiată din KeltKey.</string>
+    <string name="copies_imported">Cheia a fost importată din altă aplicație de autentificare, care încă o păstrează și o poate exporta din nou.</string>
+    <string name="copies_camera">Codul QR a fost afișat pe un ecran. Alte dispozitive l-ar fi putut scana, iar o captură de ecran sau o fotografie a lui ar putea exista încă într-un loc mai puțin protejat.</string>
+    <string name="copies_gallery">Codul QR provenea dintr-un fișier imagine. Cât timp imaginea nu a fost ștearsă de peste tot, inclusiv din sincronizarea în cloud, din coșul galeriei și din copiile de rezervă, cheia poate fi încă copiată din ea.</string>
+    <string name="copies_shared_image">Codul QR provenea dintr-o imagine pe care altă aplicație a transmis-o către KeltKey. Acea aplicație sau pagina de unde provenea ar putea încă păstra imaginea.</string>
+    <string name="copies_shared_link">Cheia provenea dintr-un link pe care altă aplicație l-a transmis către KeltKey. Linkul conține cheia, așa că oriunde a fost salvat sau trimis, cheia poate fi încă copiată.</string>
+    <string name="copies_typed">Cheia a fost introdusă manual, deci provenea dintr-o sursă din afara KeltKey, cum ar fi pagina de configurare a site-ului, o notă sau clipboardul. Acea sursă ar putea încă s-o păstreze.</string>
+    <string name="copies_typed_clipboard">Dacă ai lipit-o, istoricul clipboardului tastaturii tale ar putea încă s-o păstreze.</string>
+    <string name="copies_site">Și site-ul cunoaște această cheie. KeltKey nu poate ști cât de bine o protejează site-ul.</string>
+    <string name="copies_remedy">Dacă nu ești sigur, configurează din nou codul pe site: astfel se creează o cheie nouă și orice copie veche devine inutilă.</string>
     <string name="use_picture_instead">Folosește o imagine în schimb</string>
     <string name="received_title">Adaugă cod</string>
     <string name="picture_no_qr">KeltKey nu a găsit niciun cod QR în această imagine.</string>
@@ -228,7 +244,7 @@
         <item quantity="other">%d de imagini omise: nu conțin niciun cod QR nou al exportului.</item>
     </plurals>
     <string name="received_batch_progress">Coduri QR importate din export: %1$d din %2$d. Adaugă-le pe cele lipsă cu camera sau din imagini.</string>
-    <string name="picture_delete_code">Șterge imaginea acestui cod QR după ce codul este configurat: conține cheia secretă.</string>
+    <string name="picture_delete_code">Șterge acum imaginea acestui cod QR: conține cheia secretă.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Acum șterge toate imaginile acestui export: împreună conțin cheile secrete ale tuturor conturilor sale și oricine le obține poate genera aceleași coduri.</string>
     <string name="code_manage">Gestionează codul</string>

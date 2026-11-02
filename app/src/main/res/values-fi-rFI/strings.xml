@@ -201,6 +201,22 @@
     <string name="explain_origin_shared">Tämä koodi lisättiin kuvasta tai linkistä, jonka toinen sovellus jakoi KeltKey-sovellukselle.</string>
     <string name="explain_origin_typed">Tämä koodi lisättiin kirjoittamalla sen salainen avain, joten avain näytettiin myös jossain muualla.</string>
     <string name="explain_origin_imported">Tämä koodi tuotiin Google Authenticatorin viennistä, joten toisella sovelluksella on yhä siitä kopio.</string>
+    <string name="origin_detail_gallery">Kuva galleriasta</string>
+    <string name="origin_detail_shared_image">Kuva, jonka toinen sovellus välitti KeltKeylle</string>
+    <string name="origin_detail_shared_link">Linkki, jonka toinen sovellus välitti KeltKeylle</string>
+    <string name="origin_detail_typed">Kirjoitettu käsin</string>
+    <string name="origin_detail_imported">Tuotu toisesta todennussovelluksesta</string>
+    <string name="copies_title">Missä tämän avaimen kopioita voi olla</string>
+    <string name="copies_keltkey">KeltKey säilyttää tätä avainta suojatussa laitteistossa. Sitä ei voi kopioida pois KeltKeystä.</string>
+    <string name="copies_imported">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen.</string>
+    <string name="copies_camera">QR-koodi näytettiin näytöllä. Muut laitteet ovat voineet skannata sen, ja siitä otettu kuvakaappaus tai valokuva voi yhä olla jossain heikommin suojatussa paikassa.</string>
+    <string name="copies_gallery">QR-koodi oli peräisin kuvatiedostosta. Ellei kuvaa ole poistettu kaikkialta, myös pilvisynkronoinnista, gallerian roskakorista ja varmuuskopioista, avaimen voi yhä kopioida siitä.</string>
+    <string name="copies_shared_image">QR-koodi oli peräisin kuvasta, jonka toinen sovellus välitti KeltKeylle. Kyseisessä sovelluksessa tai sivulla, jolta kuva tuli, kuva voi yhä olla.</string>
+    <string name="copies_shared_link">Avain oli peräisin linkistä, jonka toinen sovellus välitti KeltKeylle. Linkki sisältää avaimen, joten kaikkialta, minne linkki on tallennettu tai lähetetty, avaimen voi yhä kopioida.</string>
+    <string name="copies_typed">Avain kirjoitettiin käsin, joten se oli peräisin KeltKeyn ulkopuolisesta lähteestä, kuten sivuston käyttöönottosivulta, muistiinpanosta tai leikepöydältä. Lähteessä se voi yhä olla.</string>
+    <string name="copies_typed_clipboard">Jos liitit sen, se voi yhä olla näppäimistösi leikepöytähistoriassa.</string>
+    <string name="copies_site">Myös sivusto tuntee tämän avaimen. KeltKey ei voi tietää, kuinka hyvin sivusto suojaa sitä.</string>
+    <string name="copies_remedy">Jos olet epävarma, ota koodi uudelleen käyttöön sivustolla: silloin syntyy uusi avain ja jokainen vanha kopio muuttuu hyödyttömäksi.</string>
     <string name="use_picture_instead">Käytä sen sijaan kuvaa</string>
     <string name="received_title">Lisää koodi</string>
     <string name="picture_no_qr">KeltKey ei löytänyt tästä kuvasta QR-koodia.</string>
@@ -220,7 +236,7 @@
         <item quantity="other">%d kuvaa ohitettu: niissä ei ole viennin uutta QR-koodia.</item>
     </plurals>
     <string name="received_batch_progress">Viennin QR-koodeja tuotu: %1$d/%2$d. Lisää puuttuvat kameralla tai kuvista.</string>
-    <string name="picture_delete_code">Poista tämän QR-koodin kuva, kun koodi on otettu käyttöön: siinä on salainen avain.</string>
+    <string name="picture_delete_code">Poista tämän QR-koodin kuva nyt: siinä on salainen avain.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Poista nyt kaikki tämän viennin kuvat: yhdessä niissä ovat sen kaikkien tilien salaiset avaimet, ja kuka tahansa, joka saa ne, voi luoda samat koodit.</string>
     <string name="code_manage">Hallinnoi koodia</string>

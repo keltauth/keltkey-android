@@ -206,6 +206,22 @@
     <string name="explain_origin_shared">Questo codice è stato aggiunto da un’immagine o da un link che un’altra app ha condiviso con KeltKey.</string>
     <string name="explain_origin_typed">Questo codice è stato aggiunto digitando la sua chiave segreta, quindi la chiave è stata mostrata anche altrove.</string>
     <string name="explain_origin_imported">Questo codice è stato importato da un’esportazione di Google Authenticator, quindi un’altra app ne conserva ancora una copia.</string>
+    <string name="origin_detail_gallery">Immagine dalla galleria</string>
+    <string name="origin_detail_shared_image">Immagine passata a KeltKey da un’altra app</string>
+    <string name="origin_detail_shared_link">Link passato a KeltKey da un’altra app</string>
+    <string name="origin_detail_typed">Digitato a mano</string>
+    <string name="origin_detail_imported">Importato da un’altra app di autenticazione</string>
+    <string name="copies_title">Dove possono esistere copie di questa chiave</string>
+    <string name="copies_keltkey">KeltKey conserva questa chiave in hardware sicuro. Non può essere copiata fuori da KeltKey.</string>
+    <string name="copies_imported">La chiave è stata importata da un’altra app di autenticazione, che la conserva ancora e può esportarla di nuovo.</string>
+    <string name="copies_camera">Il codice QR è stato mostrato su uno schermo. Altri dispositivi potrebbero averlo scansionato, e uno screenshot o una foto potrebbe trovarsi ancora in un luogo meno protetto.</string>
+    <string name="copies_gallery">Il codice QR proveniva da un file immagine. Finché l’immagine non è stata eliminata ovunque, compresi la sincronizzazione nel cloud, il cestino della galleria e i backup, la chiave può ancora esserne copiata.</string>
+    <string name="copies_shared_image">Il codice QR proveniva da un’immagine che un’altra app ha passato a KeltKey. Quell’app, o la pagina da cui proveniva, potrebbe conservare ancora l’immagine.</string>
+    <string name="copies_shared_link">La chiave proveniva da un link che un’altra app ha passato a KeltKey. Il link contiene la chiave, quindi ovunque sia stato salvato o inviato, la chiave può ancora esserne copiata.</string>
+    <string name="copies_typed">La chiave è stata digitata a mano, quindi proveniva da una fonte esterna a KeltKey, come la pagina di configurazione del sito, una nota o gli appunti. Quella fonte potrebbe conservarla ancora.</string>
+    <string name="copies_typed_clipboard">Se l’hai incollata, la cronologia degli appunti della tastiera potrebbe conservarla ancora.</string>
+    <string name="copies_site">Anche il sito conosce questa chiave. KeltKey non può sapere quanto bene il sito la protegga.</string>
+    <string name="copies_remedy">Se hai dubbi, configura di nuovo il codice sul sito: così si crea una nuova chiave e ogni vecchia copia diventa inutile.</string>
     <string name="use_picture_instead">Usa invece un’immagine</string>
     <string name="received_title">Aggiungi codice</string>
     <string name="picture_no_qr">KeltKey non ha trovato alcun codice QR in questa immagine.</string>
@@ -228,7 +244,7 @@
         <item quantity="other">%d immagini saltate: non contengono alcun nuovo codice QR dell’esportazione.</item>
     </plurals>
     <string name="received_batch_progress">Codici QR dell’esportazione importati: %1$d di %2$d. Aggiungi quelli mancanti con la fotocamera o da immagini.</string>
-    <string name="picture_delete_code">Elimina l’immagine di questo codice QR quando il codice è configurato: contiene la chiave segreta.</string>
+    <string name="picture_delete_code">Elimina ora l’immagine di questo codice QR: contiene la chiave segreta.</string>
     <string name="picture_reminder_ok">Ok</string>
     <string name="picture_delete_export">Ora elimina tutte le immagini di questa esportazione: insieme contengono le chiavi segrete di tutti i suoi account e chiunque le ottenga può generare gli stessi codici.</string>
     <string name="code_manage">Gestisci codice</string>

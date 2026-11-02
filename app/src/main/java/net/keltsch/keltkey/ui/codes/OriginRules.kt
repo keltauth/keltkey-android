@@ -14,7 +14,44 @@ enum class ShownOrigin(@param:DrawableRes val icon: Int, @param:StringRes val la
     GALLERY(R.drawable.ic_photo_library, R.string.origin_gallery),
     SHARED(R.drawable.ic_share, R.string.origin_shared),
     TYPED(R.drawable.ic_keyboard, R.string.origin_typed),
-    IMPORTED(R.drawable.ic_sync_alt, R.string.origin_imported),
+    IMPORTED(R.drawable.ic_install_mobile, R.string.origin_imported),
+}
+
+/**
+ * The *Origin:* row's plain text (totp-codes M46): longer than the pill's word, so it reads correctly
+ * without context, and it tells a shared picture from a shared link.
+ */
+@StringRes
+fun originDetail(channel: TotpChannel, imported: Boolean): Int = when {
+    imported -> R.string.origin_detail_imported
+    channel == TotpChannel.CAMERA -> R.string.origin_camera
+    channel == TotpChannel.GALLERY -> R.string.origin_detail_gallery
+    channel == TotpChannel.SHARED_IMAGE -> R.string.origin_detail_shared_image
+    channel == TotpChannel.SHARED_LINK -> R.string.origin_detail_shared_link
+    else -> R.string.origin_detail_typed
+}
+
+/**
+ * The sentences of the management screen's *Where copies of this key may exist* box (M47), in order:
+ * KeltKey's own copy, then for an import the export app's copy and the channel it arrived through, then
+ * the channel (typed adds the clipboard), then the site, then the remedy. Full sentences only, so each
+ * translates on its own.
+ */
+fun copiesSentences(channel: TotpChannel, imported: Boolean): List<Int> = buildList {
+    add(R.string.copies_keltkey)
+    if (imported) add(R.string.copies_imported)
+    when (channel) {
+        TotpChannel.CAMERA -> add(R.string.copies_camera)
+        TotpChannel.GALLERY -> add(R.string.copies_gallery)
+        TotpChannel.SHARED_IMAGE -> add(R.string.copies_shared_image)
+        TotpChannel.SHARED_LINK -> add(R.string.copies_shared_link)
+        TotpChannel.TYPED -> {
+            add(R.string.copies_typed)
+            add(R.string.copies_typed_clipboard)
+        }
+    }
+    add(R.string.copies_site)
+    add(R.string.copies_remedy)
 }
 
 /** An imported code shows [ShownOrigin.IMPORTED] whatever its channel; a shared picture and a shared link both show [ShownOrigin.SHARED]. */

@@ -213,6 +213,22 @@
     <string name="explain_origin_shared">Tento kód bol pridaný z obrázka alebo odkazu, ktorý s KeltKey zdieľala iná aplikácia.</string>
     <string name="explain_origin_typed">Tento kód bol pridaný zadaním jeho tajného kľúča, takže kľúč bol zobrazený aj inde.</string>
     <string name="explain_origin_imported">Tento kód bol importovaný z exportu Google Authenticator, takže jeho kópiu má stále iná aplikácia.</string>
+    <string name="origin_detail_gallery">Obrázok z galérie</string>
+    <string name="origin_detail_shared_image">Obrázok, ktorý do KeltKey odovzdala iná aplikácia</string>
+    <string name="origin_detail_shared_link">Odkaz, ktorý do KeltKey odovzdala iná aplikácia</string>
+    <string name="origin_detail_typed">Zadané ručne</string>
+    <string name="origin_detail_imported">Importované z inej overovacej aplikácie</string>
+    <string name="copies_title">Kde môžu existovať kópie tohto kľúča</string>
+    <string name="copies_keltkey">KeltKey uchováva tento kľúč v zabezpečenom hardvéri. Z KeltKey sa nedá skopírovať.</string>
+    <string name="copies_imported">Kľúč bol importovaný z inej overovacej aplikácie, ktorá ho stále má a môže ho znova exportovať.</string>
+    <string name="copies_camera">QR kód bol zobrazený na obrazovke. Iné zariadenia ho mohli naskenovať a jeho snímka obrazovky alebo fotografia môže stále existovať na menej chránenom mieste.</string>
+    <string name="copies_gallery">QR kód pochádzal zo súboru obrázka. Kým obrázok nebude odstránený všade vrátane cloudovej synchronizácie, koša galérie a záloh, dá sa z neho kľúč stále skopírovať.</string>
+    <string name="copies_shared_image">QR kód pochádzal z obrázka, ktorý do KeltKey odovzdala iná aplikácia. Táto aplikácia alebo stránka, z ktorej pochádzal, môže obrázok stále mať.</string>
+    <string name="copies_shared_link">Kľúč pochádzal z odkazu, ktorý do KeltKey odovzdala iná aplikácia. Odkaz kľúč obsahuje, takže všade, kde bol uložený alebo kam bol odoslaný, sa dá kľúč stále skopírovať.</string>
+    <string name="copies_typed">Kľúč bol zadaný ručne, takže pochádzal zo zdroja mimo KeltKey, napríklad zo stránky nastavenia webu, z poznámky alebo zo schránky. Tento zdroj ho môže stále obsahovať.</string>
+    <string name="copies_typed_clipboard">Ak ste ho vložili, môže ho stále obsahovať história schránky vašej klávesnice.</string>
+    <string name="copies_site">Kľúč pozná aj web. KeltKey nemôže zistiť, ako dobre ho web chráni.</string>
+    <string name="copies_remedy">Ak si nie ste istí, nastavte kód na webe znova: vznikne tak nový kľúč a všetky staré kópie budú nanič.</string>
     <string name="use_picture_instead">Použiť namiesto toho obrázok</string>
     <string name="received_title">Pridať kód</string>
     <string name="picture_no_qr">KeltKey na tomto obrázku nenašiel žiadny QR kód.</string>
@@ -238,7 +254,7 @@
         <item quantity="other">Preskočených %d obrázkov: neobsahujú žiadny nový QR kód exportu.</item>
     </plurals>
     <string name="received_batch_progress">Importované QR kódy exportu: %1$d z %2$d. Chýbajúce pridajte fotoaparátom alebo z obrázkov.</string>
-    <string name="picture_delete_code">Keď bude kód nastavený, odstráňte obrázok tohto QR kódu: obsahuje tajný kľúč.</string>
+    <string name="picture_delete_code">Teraz odstráňte obrázok tohto QR kódu: obsahuje tajný kľúč.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Teraz odstráňte všetky obrázky tohto exportu: spolu obsahujú tajné kľúče všetkých jeho účtov a ktokoľvek ich získa, môže vytvárať rovnaké kódy.</string>
     <string name="code_manage">Spravovať kód</string>

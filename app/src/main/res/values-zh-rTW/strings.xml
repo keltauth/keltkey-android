@@ -196,6 +196,22 @@
     <string name="explain_origin_shared">這個驗證碼是從其他應用程式分享給 KeltKey 的圖片或連結新增的。</string>
     <string name="explain_origin_typed">這個驗證碼是透過輸入其秘密金鑰新增的，因此該金鑰也曾在其他地方顯示過。</string>
     <string name="explain_origin_imported">這個驗證碼是從 Google Authenticator 匯出內容匯入的，因此其他應用程式仍保留著它的副本。</string>
+    <string name="origin_detail_gallery">相簿中的圖片</string>
+    <string name="origin_detail_shared_image">其他應用程式傳給 KeltKey 的圖片</string>
+    <string name="origin_detail_shared_link">其他應用程式傳給 KeltKey 的連結</string>
+    <string name="origin_detail_typed">手動輸入</string>
+    <string name="origin_detail_imported">從其他驗證器應用程式匯入</string>
+    <string name="copies_title">這個金鑰的副本可能存在的位置</string>
+    <string name="copies_keltkey">KeltKey 將這個金鑰存放在安全硬體中，無法從 KeltKey 複製出來。</string>
+    <string name="copies_imported">這個金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。</string>
+    <string name="copies_camera">QR 圖碼曾顯示在螢幕上。其他裝置可能已掃描過它，它的螢幕截圖或相片可能仍存放在保護較弱的地方。</string>
+    <string name="copies_gallery">QR 圖碼來自一個圖片檔案。除非已在所有位置刪除該圖片（包括雲端同步、相簿的垃圾桶和備份），否則仍可從中複製出金鑰。</string>
+    <string name="copies_shared_image">QR 圖碼來自其他應用程式傳給 KeltKey 的圖片。該應用程式或圖片來源頁面可能仍保留著這張圖片。</string>
+    <string name="copies_shared_link">金鑰來自其他應用程式傳給 KeltKey 的連結。連結中含有金鑰，因此在儲存或傳送過該連結的任何地方，都仍可複製出金鑰。</string>
+    <string name="copies_typed">金鑰是手動輸入的，因此來自 KeltKey 以外的來源，例如網站的設定頁面、記事或剪貼簿。該來源可能仍保留著它。</string>
+    <string name="copies_typed_clipboard">如果你貼上過它，鍵盤的剪貼簿記錄中可能仍保留著它。</string>
+    <string name="copies_site">網站也知道這個金鑰。KeltKey 無法判斷網站對它的保護程度。</string>
+    <string name="copies_remedy">如果不確定，請在網站上重新設定驗證碼：這會產生新的金鑰，所有舊副本都會失效。</string>
     <string name="use_picture_instead">改用圖片</string>
     <string name="received_title">新增驗證碼</string>
     <string name="picture_no_qr">KeltKey 在這張圖片中找不到 QR 圖碼。</string>
@@ -212,7 +228,7 @@
         <item quantity="other">已略過 %d 張圖片：其中沒有匯出內容的新 QR 圖碼。</item>
     </plurals>
     <string name="received_batch_progress">已匯入匯出內容的 %1$d 個 QR 圖碼 (共 %2$d 個)。請使用相機或從圖片新增缺少的 QR 圖碼。</string>
-    <string name="picture_delete_code">驗證碼設定完成後，請刪除這個 QR 圖碼的圖片：其中含有秘密金鑰。</string>
+    <string name="picture_delete_code">請立即刪除這個 QR 圖碼的圖片：其中含有秘密金鑰。</string>
     <string name="picture_reminder_ok">確定</string>
     <string name="picture_delete_export">請立即刪除這個匯出內容的所有圖片：這些圖片合起來含有其中所有帳戶的秘密金鑰，任何取得圖片的人都能產生相同的驗證碼。</string>
     <string name="code_manage">管理驗證碼</string>

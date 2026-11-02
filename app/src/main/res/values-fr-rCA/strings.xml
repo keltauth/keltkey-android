@@ -206,6 +206,22 @@
     <string name="explain_origin_shared">Ce code a été ajouté à partir d’une image ou d’un lien qu’une autre application a partagé avec KeltKey.</string>
     <string name="explain_origin_typed">Ce code a été ajouté en saisissant sa clé secrète, la clé a donc aussi été affichée ailleurs.</string>
     <string name="explain_origin_imported">Ce code a été importé depuis une exportation de Google Authenticator, une autre application en conserve donc encore une copie.</string>
+    <string name="origin_detail_gallery">Image de la galerie</string>
+    <string name="origin_detail_shared_image">Image transmise à KeltKey par une autre application</string>
+    <string name="origin_detail_shared_link">Lien transmis à KeltKey par une autre application</string>
+    <string name="origin_detail_typed">Saisi à la main</string>
+    <string name="origin_detail_imported">Importé depuis une autre application d’authentification</string>
+    <string name="copies_title">Où des copies de cette clé peuvent exister</string>
+    <string name="copies_keltkey">KeltKey conserve cette clé dans du matériel sécurisé. Elle ne peut pas être copiée hors de KeltKey.</string>
+    <string name="copies_imported">La clé a été importée depuis une autre application d’authentification, qui la conserve encore et peut l’exporter à nouveau.</string>
+    <string name="copies_camera">Le code QR a été affiché sur un écran. D’autres appareils ont pu le scanner, et une capture d’écran ou une photo peut encore se trouver dans un endroit moins protégé.</string>
+    <string name="copies_gallery">Le code QR provient d’un fichier image. Tant que l’image n’a pas été supprimée partout, y compris de la synchronisation dans le cloud, de la corbeille de la galerie et des sauvegardes, la clé peut encore en être copiée.</string>
+    <string name="copies_shared_image">Le code QR provient d’une image qu’une autre application a transmise à KeltKey. Cette application, ou la page d’où l’image venait, peut encore la contenir.</string>
+    <string name="copies_shared_link">La clé provient d’un lien qu’une autre application a transmis à KeltKey. Le lien contient la clé : partout où il a été enregistré ou envoyé, la clé peut encore en être copiée.</string>
+    <string name="copies_typed">La clé a été saisie à la main ; elle provient donc d’une source extérieure à KeltKey, comme la page de configuration du site, une note ou le presse-papiers. Cette source peut encore la contenir.</string>
+    <string name="copies_typed_clipboard">Si vous l’avez collée, l’historique du presse-papiers de votre clavier peut encore la contenir.</string>
+    <string name="copies_site">Le site connaît aussi cette clé. KeltKey ne peut pas savoir avec quel soin le site la protège.</string>
+    <string name="copies_remedy">En cas de doute, configurez à nouveau le code sur le site : cela crée une nouvelle clé et rend inutile toute ancienne copie.</string>
     <string name="use_picture_instead">Utiliser une image à la place</string>
     <string name="received_title">Ajouter un code</string>
     <string name="picture_no_qr">KeltKey n’a trouvé aucun code QR dans cette image.</string>
@@ -228,7 +244,7 @@
         <item quantity="other">%d images ignorées : elles ne contiennent aucun nouveau code QR de l’exportation.</item>
     </plurals>
     <string name="received_batch_progress">Codes QR de l’exportation importés : %1$d sur %2$d. Ajoutez ceux qui manquent avec l’appareil photo ou à partir d’images.</string>
-    <string name="picture_delete_code">Supprimez l’image de ce code QR une fois le code configuré : elle contient la clé secrète.</string>
+    <string name="picture_delete_code">Supprimez maintenant l’image de ce code QR : elle contient la clé secrète.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Supprimez maintenant toutes les images de cette exportation : ensemble, elles contiennent les clés secrètes de tous ses comptes, et toute personne qui les obtient peut générer les mêmes codes.</string>
     <string name="code_manage">Gérer le code</string>

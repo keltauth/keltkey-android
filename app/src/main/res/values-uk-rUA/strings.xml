@@ -212,6 +212,22 @@
     <string name="explain_origin_shared">Цей код додано із зображення або посилання, яким інший додаток поділився з KeltKey.</string>
     <string name="explain_origin_typed">Цей код додано введенням його секретного ключа, тому ключ також показувався деінде.</string>
     <string name="explain_origin_imported">Цей код імпортовано з експорту Google Authenticator, тому інший додаток досі зберігає його копію.</string>
+    <string name="origin_detail_gallery">Зображення з галереї</string>
+    <string name="origin_detail_shared_image">Зображення, яке інший додаток передав у KeltKey</string>
+    <string name="origin_detail_shared_link">Посилання, яке інший додаток передав у KeltKey</string>
+    <string name="origin_detail_typed">Введено вручну</string>
+    <string name="origin_detail_imported">Імпортовано з іншого додатка автентифікації</string>
+    <string name="copies_title">Де можуть бути копії цього ключа</string>
+    <string name="copies_keltkey">KeltKey зберігає цей ключ у захищеному обладнанні. Його неможливо скопіювати з KeltKey.</string>
+    <string name="copies_imported">Ключ імпортовано з іншого додатка автентифікації, який досі зберігає його й може експортувати знову.</string>
+    <string name="copies_camera">QR-код показували на екрані. Інші пристрої могли його відсканувати, а знімок екрана чи фото можуть досі бути в менш захищеному місці.</string>
+    <string name="copies_gallery">QR-код узято з файлу зображення. Поки зображення не видалено звідусіль, зокрема з хмарної синхронізації, кошика галереї та резервних копій, з нього досі можна скопіювати ключ.</string>
+    <string name="copies_shared_image">QR-код узято із зображення, яке інший додаток передав у KeltKey. Цей додаток або сторінка, звідки воно надійшло, можуть досі зберігати зображення.</string>
+    <string name="copies_shared_link">Ключ узято з посилання, яке інший додаток передав у KeltKey. Посилання містить ключ, тож усюди, де його збережено чи куди надіслано, ключ досі можна скопіювати.</string>
+    <string name="copies_typed">Ключ введено вручну, тож він надійшов із джерела поза KeltKey, наприклад зі сторінки налаштування сайту, нотатки чи буфера обміну. Це джерело може досі його містити.</string>
+    <string name="copies_typed_clipboard">Якщо ви його вставили, історія буфера обміну вашої клавіатури може досі його містити.</string>
+    <string name="copies_site">Сайт також знає цей ключ. KeltKey не може визначити, наскільки добре сайт його захищає.</string>
+    <string name="copies_remedy">Якщо сумніваєтеся, налаштуйте код на сайті заново: так буде створено новий ключ, а всі старі копії стануть непридатними.</string>
     <string name="use_picture_instead">Натомість використати зображення</string>
     <string name="received_title">Додати код</string>
     <string name="picture_no_qr">KeltKey не знайшов QR-коду на цьому зображенні.</string>
@@ -237,7 +253,7 @@
         <item quantity="other">Пропущено %d зображення: у них немає нового QR-коду експорту.</item>
     </plurals>
     <string name="received_batch_progress">Імпортовано QR-кодів експорту: %1$d з %2$d. Додайте відсутні за допомогою камери або із зображень.</string>
-    <string name="picture_delete_code">Коли код буде налаштовано, видаліть зображення цього QR-коду: воно містить секретний ключ.</string>
+    <string name="picture_delete_code">Видаліть зображення цього QR-коду зараз: воно містить секретний ключ.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Тепер видаліть усі зображення цього експорту: разом вони містять секретні ключі всіх його облікових записів, і будь-хто, хто їх отримає, зможе створювати ті самі коди.</string>
     <string name="code_manage">Керувати кодом</string>

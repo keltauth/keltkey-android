@@ -206,6 +206,22 @@
     <string name="explain_origin_shared">Aquest codi es va afegir a partir d’una imatge o un enllaç que una altra aplicació ha compartit amb KeltKey.</string>
     <string name="explain_origin_typed">Aquest codi es va afegir escrivint la seva clau secreta, de manera que la clau també es va mostrar en un altre lloc.</string>
     <string name="explain_origin_imported">Aquest codi es va importar d’una exportació de Google Authenticator, de manera que una altra aplicació encara en conserva una còpia.</string>
+    <string name="origin_detail_gallery">Imatge de la galeria</string>
+    <string name="origin_detail_shared_image">Imatge que una altra aplicació ha passat a KeltKey</string>
+    <string name="origin_detail_shared_link">Enllaç que una altra aplicació ha passat a KeltKey</string>
+    <string name="origin_detail_typed">Escrit a mà</string>
+    <string name="origin_detail_imported">Importat d’una altra aplicació d’autenticació</string>
+    <string name="copies_title">On hi pot haver còpies d’aquesta clau</string>
+    <string name="copies_keltkey">KeltKey desa aquesta clau en maquinari segur. No es pot extreure de KeltKey.</string>
+    <string name="copies_imported">La clau es va importar d’una altra aplicació d’autenticació, que encara la conserva i la pot tornar a exportar.</string>
+    <string name="copies_camera">El codi QR es va mostrar en una pantalla. Altres dispositius el podrien haver escanejat, i encara podria haver-hi una captura de pantalla o una foto en algun lloc menys protegit.</string>
+    <string name="copies_gallery">El codi QR provenia d’un fitxer d’imatge. Mentre la imatge no s’hagi suprimit de tot arreu, inclosa la sincronització al núvol, la paperera de la galeria i les còpies de seguretat, encara se’n pot copiar la clau.</string>
+    <string name="copies_shared_image">El codi QR provenia d’una imatge que una altra aplicació ha passat a KeltKey. Aquesta aplicació, o la pàgina d’on provenia, encara podria conservar la imatge.</string>
+    <string name="copies_shared_link">La clau provenia d’un enllaç que una altra aplicació ha passat a KeltKey. L’enllaç conté la clau, de manera que, allà on s’hagi desat o enviat, encara se’n pot copiar.</string>
+    <string name="copies_typed">La clau es va escriure a mà, de manera que provenia d’una font aliena a KeltKey, com la pàgina de configuració del lloc web, una nota o el porta-retalls. Aquesta font encara la podria conservar.</string>
+    <string name="copies_typed_clipboard">Si la vas enganxar, l’historial del porta-retalls del teclat encara la podria conservar.</string>
+    <string name="copies_site">El lloc web també coneix aquesta clau. KeltKey no pot saber com de bé la protegeix.</string>
+    <string name="copies_remedy">Si tens dubtes, torna a configurar el codi al lloc web: així es crea una clau nova i qualsevol còpia antiga deixa de servir.</string>
     <string name="use_picture_instead">Utilitza una imatge en lloc seu</string>
     <string name="received_title">Afegeix un codi</string>
     <string name="picture_no_qr">KeltKey no ha trobat cap codi QR en aquesta imatge.</string>
@@ -228,7 +244,7 @@
         <item quantity="other">%d imatges omeses: no contenen cap codi QR nou de l’exportació.</item>
     </plurals>
     <string name="received_batch_progress">Codis QR de l’exportació importats: %1$d de %2$d. Afegeix els que falten amb la càmera o des d’imatges.</string>
-    <string name="picture_delete_code">Suprimeix la imatge d’aquest codi QR quan el codi estigui configurat: conté la clau secreta.</string>
+    <string name="picture_delete_code">Suprimeix ara la imatge d’aquest codi QR: conté la clau secreta.</string>
     <string name="picture_reminder_ok">D’acord</string>
     <string name="picture_delete_export">Ara suprimeix totes les imatges d’aquesta exportació: juntes contenen les claus secretes de tots els seus comptes, i qualsevol que les obtingui pot generar els mateixos codis.</string>
     <string name="code_manage">Gestiona el codi</string>

@@ -195,6 +195,22 @@
     <string name="explain_origin_shared">このコードは、別のアプリが KeltKey と共有した画像またはリンクから追加されました。</string>
     <string name="explain_origin_typed">このコードは秘密鍵を入力して追加されたため、その鍵は別の場所にも表示されていました。</string>
     <string name="explain_origin_imported">このコードは Google Authenticator のエクスポートからインポートされたため、別のアプリにもまだコピーが残っています。</string>
+    <string name="origin_detail_gallery">ギャラリーの画像</string>
+    <string name="origin_detail_shared_image">別のアプリから KeltKey に渡された画像</string>
+    <string name="origin_detail_shared_link">別のアプリから KeltKey に渡されたリンク</string>
+    <string name="origin_detail_typed">手入力</string>
+    <string name="origin_detail_imported">別の認証システム アプリからインポート</string>
+    <string name="copies_title">この鍵のコピーが存在しうる場所</string>
+    <string name="copies_keltkey">KeltKey はこの鍵を安全なハードウェアに保管しています。KeltKey から外部にコピーすることはできません。</string>
+    <string name="copies_imported">この鍵は別の認証システム アプリからインポートされました。そのアプリには鍵がまだ残っており、再度エクスポートできます。</string>
+    <string name="copies_camera">QR コードは画面に表示されていました。他のデバイスがスキャンした可能性があり、そのスクリーンショットや写真が保護の弱い場所にまだ残っているかもしれません。</string>
+    <string name="copies_gallery">QR コードは画像ファイルから読み取られました。クラウド同期、ギャラリーのゴミ箱、バックアップを含め、すべての場所から画像を削除しない限り、そこから鍵をコピーできます。</string>
+    <string name="copies_shared_image">QR コードは、別のアプリから KeltKey に渡された画像から読み取られました。そのアプリや画像の元のページに、画像がまだ残っているかもしれません。</string>
+    <string name="copies_shared_link">鍵は、別のアプリから KeltKey に渡されたリンクから読み取られました。リンクには鍵が含まれているため、リンクが保存または送信された場所からは、鍵をまだコピーできます。</string>
+    <string name="copies_typed">鍵は手入力されたため、サイトの設定ページ、メモ、クリップボードなど KeltKey の外部にある入力元から来ています。その入力元に鍵がまだ残っているかもしれません。</string>
+    <string name="copies_typed_clipboard">貼り付けた場合は、キーボードのクリップボード履歴に鍵がまだ残っているかもしれません。</string>
+    <string name="copies_site">サイトもこの鍵を知っています。サイトが鍵をどの程度保護しているかは、KeltKey には判断できません。</string>
+    <string name="copies_remedy">不安な場合は、サイトでコードを設定し直してください。新しい鍵が作成され、古いコピーはすべて無効になります。</string>
     <string name="use_picture_instead">代わりに画像を使用</string>
     <string name="received_title">コードを追加</string>
     <string name="picture_no_qr">KeltKey はこの画像に QR コードを見つけられませんでした。</string>
@@ -211,7 +227,7 @@
         <item quantity="other">%d 枚の画像をスキップしました（エクスポートの新しい QR コードが含まれていません）。</item>
     </plurals>
     <string name="received_batch_progress">エクスポートの QR コード %2$d 個中 %1$d 個をインポートしました。不足しているものはカメラまたは画像から追加してください。</string>
-    <string name="picture_delete_code">コードの設定が終わったら、この QR コードの画像を削除してください。画像には秘密鍵が含まれています。</string>
+    <string name="picture_delete_code">この QR コードの画像を今すぐ削除してください。画像には秘密鍵が含まれています。</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">今すぐこのエクスポートの画像をすべて削除してください。これらの画像を合わせるとエクスポート内のすべてのアカウントの秘密鍵が含まれ、入手した人は誰でも同じコードを生成できます。</string>
     <string name="code_manage">コードを管理</string>

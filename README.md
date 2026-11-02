@@ -331,7 +331,7 @@ No emulator or StrongBox device was available during development, so these are c
 158. ⬜ **Several shared images** — an export shared from the Files app is imported as from the gallery; 21 pictures give "KeltKey reads at most 20 pictures at once." and none is read; a rotation keeps the result.
 159. ⬜ **Links** — `otpauth://` and `otpauth-migration://` links open KeltKey: a code reaches the check screen, an export is imported, HOTP and an invalid link show their message; logcat never shows the link, and the recents screen shows no extra KeltKey entry.
 160. ⬜ **The Welcome gate for shares and links** — before acceptance a share or a link shows the Welcome page, and nothing is read or saved.
-161. ⬜ **The five origins in the list and on the management screen** — each entry shows its origin icon after its name (camera, gallery, share, keyboard, and `sync_alt` for every imported entry) and the matching pill and *Origin* row; TalkBack reads name, origin and username, for example "Alpha, Camera, alice@example.com".
+161. ⬜ **The five origins in the list and on the management screen** — each entry shows its origin icon after its name (camera, gallery, share, keyboard, and `install_mobile` for every imported entry) and the matching pill and *Origin* row; TalkBack reads name, origin and username, for example "Alpha, Camera, alice@example.com".
 162. ⬜ **The passkey `verified` icon** — an attested passkey shows the `verified` icon after its name in the list and the detail header, no 🪪 appears anywhere, *Attestation tag:* shows the plain tag, and TalkBack still says "attested".
 163. ⬜ **Icons in both themes and in RTL** — every icon is clearly visible in the light and the dark theme and about as tall as the name's letters; under ar-XB the icons sit to the left of the name and are not mirrored.
 164. ⬜ **Translations of the new texts** — in every catalog folder the *Use a picture instead* button and the *Camera* origin pill show that folder's texts (table in the device test).
@@ -340,7 +340,7 @@ No emulator or StrongBox device was available during development, so these are c
 
 [MIT](LICENSE) © 2026 Joachim Keltsch
 
-The trash icons (`app/src/main/res/drawable/ic_auto_delete.xml`, `ic_delete_forever.xml`, `ic_restore_from_trash.xml`) and the ten icons for TOTP codes and passkeys (`ic_pin.xml`, `ic_passkey.xml`, `ic_content_copy.xml`, `ic_more_horiz.xml`, `ic_photo_camera.xml`, `ic_photo_library.xml`, `ic_share.xml`, `ic_keyboard.xml`, `ic_sync_alt.xml`, `ic_verified.xml`) are [Material Symbols](https://github.com/google/material-design-icons) by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+The trash icons (`app/src/main/res/drawable/ic_auto_delete.xml`, `ic_delete_forever.xml`, `ic_restore_from_trash.xml`) and the ten icons for TOTP codes and passkeys (`ic_pin.xml`, `ic_passkey.xml`, `ic_content_copy.xml`, `ic_more_horiz.xml`, `ic_photo_camera.xml`, `ic_photo_library.xml`, `ic_share.xml`, `ic_keyboard.xml`, `ic_install_mobile.xml`, `ic_verified.xml`) are [Material Symbols](https://github.com/google/material-design-icons) by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 QR codes are decoded with [ZXing](https://github.com/zxing/zxing) (`com.google.zxing:core`) and the camera is driven by [CameraX](https://developer.android.com/jetpack/androidx/releases/camera), both under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 

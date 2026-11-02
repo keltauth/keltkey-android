@@ -200,6 +200,22 @@
     <string name="explain_origin_shared">Ezt a kódot egy olyan képből vagy linkből adták hozzá, amelyet egy másik alkalmazás osztott meg a KeltKey alkalmazással.</string>
     <string name="explain_origin_typed">Ezt a kódot a titkos kulcsa begépelésével adták hozzá, így a kulcs máshol is megjelent.</string>
     <string name="explain_origin_imported">Ezt a kódot egy Google Authenticator-exportból importálták, így egy másik alkalmazásban még mindig megvan a másolata.</string>
+    <string name="origin_detail_gallery">Kép a galériából</string>
+    <string name="origin_detail_shared_image">Egy másik alkalmazás által a KeltKeynek átadott kép</string>
+    <string name="origin_detail_shared_link">Egy másik alkalmazás által a KeltKeynek átadott link</string>
+    <string name="origin_detail_typed">Kézzel beírva</string>
+    <string name="origin_detail_imported">Egy másik hitelesítő alkalmazásból importálva</string>
+    <string name="copies_title">Hol létezhetnek másolatok erről a kulcsról</string>
+    <string name="copies_keltkey">A KeltKey ezt a kulcsot biztonságos hardverben tárolja. A KeltKeyből nem másolható ki.</string>
+    <string name="copies_imported">A kulcsot egy másik hitelesítő alkalmazásból importálták, amely még mindig tárolja, és újra exportálhatja.</string>
+    <string name="copies_camera">A QR-kód egy képernyőn jelent meg. Más eszközök is beolvashatták, és egy róla készült képernyőkép vagy fénykép még mindig lehet egy kevésbé védett helyen.</string>
+    <string name="copies_gallery">A QR-kód egy képfájlból származott. Amíg a képet nem törölték mindenhonnan, a felhőszinkronizálást, a galéria kukáját és a biztonsági mentéseket is beleértve, a kulcs még kimásolható belőle.</string>
+    <string name="copies_shared_image">A QR-kód egy olyan képből származott, amelyet egy másik alkalmazás adott át a KeltKeynek. Az az alkalmazás, vagy az oldal, ahonnan a kép jött, még tárolhatja a képet.</string>
+    <string name="copies_shared_link">A kulcs egy olyan linkből származott, amelyet egy másik alkalmazás adott át a KeltKeynek. A link tartalmazza a kulcsot, így bárhol, ahová mentették vagy elküldték, a kulcs még kimásolható.</string>
+    <string name="copies_typed">A kulcsot kézzel írták be, így a KeltKeyen kívüli forrásból származott, például a webhely beállítási oldaláról, egy jegyzetből vagy a vágólapról. Ez a forrás még tárolhatja.</string>
+    <string name="copies_typed_clipboard">Ha beillesztette, a billentyűzet vágólapelőzményei még tárolhatják.</string>
+    <string name="copies_site">A webhely is ismeri ezt a kulcsot. A KeltKey nem tudja megállapítani, mennyire jól védi a webhely.</string>
+    <string name="copies_remedy">Ha bizonytalan, állítsa be újra a kódot a webhelyen: így új kulcs jön létre, és minden régi másolat használhatatlanná válik.</string>
     <string name="use_picture_instead">Kép használata helyette</string>
     <string name="received_title">Kód hozzáadása</string>
     <string name="picture_no_qr">A KeltKey nem talált QR-kódot ezen a képen.</string>
@@ -219,7 +235,7 @@
         <item quantity="other">%d kép kihagyva: nincs bennük új QR-kód az exportálásból.</item>
     </plurals>
     <string name="received_batch_progress">Az exportálás %2$d QR-kódjából %1$d importálva. A hiányzókat a kamerával vagy képekből adja hozzá.</string>
-    <string name="picture_delete_code">Törölje a QR-kódról készült képet, amint a kód be van állítva: a titkos kulcsot tartalmazza.</string>
+    <string name="picture_delete_code">Most törölje ennek a QR-kódnak a képét: tartalmazza a titkos kulcsot.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Most törölje ennek az exportálásnak az összes képét: együtt tartalmazzák az összes fiókjának titkos kulcsait, és bárki, aki megszerzi őket, ugyanazokat a kódokat hozhatja létre.</string>
     <string name="code_manage">Kód kezelése</string>

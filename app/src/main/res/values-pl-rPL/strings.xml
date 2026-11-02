@@ -213,6 +213,22 @@
     <string name="explain_origin_shared">Ten kod został dodany z obrazu lub linku, który inna aplikacja udostępniła KeltKey.</string>
     <string name="explain_origin_typed">Ten kod został dodany przez wpisanie jego tajnego klucza, więc klucz był wyświetlany również gdzie indziej.</string>
     <string name="explain_origin_imported">Ten kod został zaimportowany z eksportu Google Authenticator, więc inna aplikacja nadal ma jego kopię.</string>
+    <string name="origin_detail_gallery">Obraz z galerii</string>
+    <string name="origin_detail_shared_image">Obraz przekazany do KeltKey przez inną aplikację</string>
+    <string name="origin_detail_shared_link">Link przekazany do KeltKey przez inną aplikację</string>
+    <string name="origin_detail_typed">Wpisany ręcznie</string>
+    <string name="origin_detail_imported">Zaimportowany z innej aplikacji uwierzytelniającej</string>
+    <string name="copies_title">Gdzie mogą istnieć kopie tego klucza</string>
+    <string name="copies_keltkey">KeltKey przechowuje ten klucz w bezpiecznym sprzęcie. Nie można go skopiować z KeltKey.</string>
+    <string name="copies_imported">Klucz został zaimportowany z innej aplikacji uwierzytelniającej, która nadal go przechowuje i może go ponownie wyeksportować.</string>
+    <string name="copies_camera">Kod QR był wyświetlany na ekranie. Inne urządzenia mogły go zeskanować, a zrzut ekranu lub zdjęcie mogą nadal istnieć w mniej chronionym miejscu.</string>
+    <string name="copies_gallery">Kod QR pochodził z pliku obrazu. Dopóki obraz nie zostanie usunięty wszędzie, także z synchronizacji w chmurze, kosza galerii i kopii zapasowych, nadal można z niego skopiować klucz.</string>
+    <string name="copies_shared_image">Kod QR pochodził z obrazu, który inna aplikacja przekazała do KeltKey. Ta aplikacja lub strona, z której pochodził, może nadal przechowywać obraz.</string>
+    <string name="copies_shared_link">Klucz pochodził z linku, który inna aplikacja przekazała do KeltKey. Link zawiera klucz, więc wszędzie tam, gdzie został zapisany lub wysłany, nadal można skopiować klucz.</string>
+    <string name="copies_typed">Klucz został wpisany ręcznie, więc pochodził ze źródła spoza KeltKey, np. ze strony konfiguracji witryny, notatki lub schowka. To źródło może go nadal przechowywać.</string>
+    <string name="copies_typed_clipboard">Jeśli go wklejono, historia schowka klawiatury może go nadal przechowywać.</string>
+    <string name="copies_site">Witryna również zna ten klucz. KeltKey nie może ocenić, jak dobrze witryna go chroni.</string>
+    <string name="copies_remedy">W razie wątpliwości skonfiguruj kod ponownie w witrynie: powstanie wtedy nowy klucz, a każda stara kopia stanie się bezużyteczna.</string>
     <string name="use_picture_instead">Zamiast tego użyj obrazu</string>
     <string name="received_title">Dodaj kod</string>
     <string name="picture_no_qr">KeltKey nie znalazł kodu QR na tym obrazie.</string>
@@ -238,7 +254,7 @@
         <item quantity="other">Pominięto %d obrazu: nie zawierają nowego kodu QR eksportu.</item>
     </plurals>
     <string name="received_batch_progress">Zaimportowane kody QR eksportu: %1$d z %2$d. Dodaj brakujące aparatem lub z obrazów.</string>
-    <string name="picture_delete_code">Usuń obraz tego kodu QR, gdy kod zostanie skonfigurowany: zawiera tajny klucz.</string>
+    <string name="picture_delete_code">Usuń teraz obraz tego kodu QR: zawiera tajny klucz.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Teraz usuń wszystkie obrazy tego eksportu: razem zawierają tajne klucze wszystkich jego kont, a każdy, kto je zdobędzie, może generować te same kody.</string>
     <string name="code_manage">Zarządzaj kodem</string>

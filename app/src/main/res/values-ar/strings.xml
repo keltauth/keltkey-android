@@ -229,6 +229,22 @@
     <string name="explain_origin_shared">أُضيف هذا الرمز من صورة أو رابط شاركه تطبيق آخر مع KeltKey.</string>
     <string name="explain_origin_typed">أُضيف هذا الرمز بكتابة مفتاحه السري، لذا عُرض المفتاح أيضًا في مكان آخر.</string>
     <string name="explain_origin_imported">استُورد هذا الرمز من ملف مصدَّر من Google Authenticator، لذا لا يزال تطبيق آخر يحتفظ بنسخة منه.</string>
+    <string name="origin_detail_gallery">صورة من المعرض</string>
+    <string name="origin_detail_shared_image">صورة مرّرها تطبيق آخر إلى KeltKey</string>
+    <string name="origin_detail_shared_link">رابط مرّره تطبيق آخر إلى KeltKey</string>
+    <string name="origin_detail_typed">مكتوب يدويًا</string>
+    <string name="origin_detail_imported">مستورد من تطبيق مصادقة آخر</string>
+    <string name="copies_title">أماكن قد توجد فيها نُسخ من هذا المفتاح</string>
+    <string name="copies_keltkey">يحتفظ KeltKey بهذا المفتاح في أجهزة آمنة، ولا يمكن نسخه إلى خارج KeltKey.</string>
+    <string name="copies_imported">استُورد المفتاح من تطبيق مصادقة آخر لا يزال يحتفظ به ويمكنه تصديره مرة أخرى.</string>
+    <string name="copies_camera">عُرض رمز QR على شاشة. ربما مسحته أجهزة أخرى، وقد تظل لقطة شاشة أو صورة له موجودة في مكان أقل حماية.</string>
+    <string name="copies_gallery">جاء رمز QR من ملف صورة. ما لم تُحذف الصورة من كل مكان، بما في ذلك المزامنة السحابية وسلة مهملات المعرض والنسخ الاحتياطية، يظل من الممكن نسخ المفتاح منها.</string>
+    <string name="copies_shared_image">جاء رمز QR من صورة مرّرها تطبيق آخر إلى KeltKey. قد يظل ذلك التطبيق، أو الصفحة التي جاءت منها الصورة، محتفظًا بها.</string>
+    <string name="copies_shared_link">جاء المفتاح من رابط مرّره تطبيق آخر إلى KeltKey. يحتوي الرابط على المفتاح، لذا يظل من الممكن نسخ المفتاح من أي مكان حُفظ فيه الرابط أو أُرسل إليه.</string>
+    <string name="copies_typed">كُتب المفتاح يدويًا، لذا جاء من مصدر خارج KeltKey، مثل صفحة الإعداد في الموقع أو ملاحظة أو الحافظة. قد يظل ذلك المصدر محتفظًا به.</string>
+    <string name="copies_typed_clipboard">إذا لصقته، فقد يظل سجل الحافظة في لوحة المفاتيح محتفظًا به.</string>
+    <string name="copies_site">يعرف الموقع هذا المفتاح أيضًا، ولا يمكن لـ KeltKey معرفة مدى حماية الموقع له.</string>
+    <string name="copies_remedy">إذا لم تكن متأكدًا، فأعِد إعداد الرمز في الموقع: يؤدي ذلك إلى إنشاء مفتاح جديد ويجعل كل نسخة قديمة عديمة الفائدة.</string>
     <string name="use_picture_instead">استخدام صورة بدلاً من ذلك</string>
     <string name="received_title">إضافة رمز</string>
     <string name="picture_no_qr">لم يعثر KeltKey على أي رمز QR في هذه الصورة.</string>
@@ -260,7 +276,7 @@
         <item quantity="other">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
     </plurals>
     <string name="received_batch_progress">تم استيراد %1$d من %2$d من رموز QR في الملف المصدَّر. أضِف الرموز الناقصة باستخدام الكاميرا أو من الصور.</string>
-    <string name="picture_delete_code">احذف صورة رمز QR هذا بعد إعداد الرمز، فهي تحتوي على المفتاح السري.</string>
+    <string name="picture_delete_code">احذف صورة رمز QR هذا الآن، فهي تحتوي على المفتاح السري.</string>
     <string name="picture_reminder_ok">حسنًا</string>
     <string name="picture_delete_export">احذف الآن كل صور هذا الملف المصدَّر، فهي معًا تحتوي على المفاتيح السرية لكل حساباته، ويمكن لأي شخص يحصل عليها إنشاء الرموز نفسها.</string>
     <string name="code_manage">إدارة الرمز</string>

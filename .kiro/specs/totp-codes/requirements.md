@@ -12,7 +12,7 @@ A code can be added with the camera, by typing, from a picture in the gallery, f
 
 The app gains a bottom navigation bar with **Codes** and **Passkeys** views and opens on Codes, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M45** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+The maintainer's decisions **M1–M47** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 
@@ -201,13 +201,15 @@ The maintainer's decisions **M1–M45** are recorded in the [design's decision l
 4. THE app SHALL NOT put the link's text into any intent it creates, and SHALL NOT log it. *[design]* T33.
 5. THE entry's channel SHALL be *shared link*, imported or not (R2.6).
 
-### Requirement 17: Origin and attestation icons (M3, M43, M44)
+### Requirement 17: Origin and attestation icons (M3, M43, M44, M46, M47)
 
-1. THE symbols for origin and attestation SHALL be Material Symbols Outlined icons copied into the app as vector drawables, never emoji and never the `material-icons-extended` library: *Camera* `photo_camera`, *Gallery* `photo_library`, *Shared* `share`, *Typed* `keyboard`, *Imported* `sync_alt`, attested passkey `verified`.
+1. THE symbols for origin and attestation SHALL be Material Symbols Outlined icons copied into the app as vector drawables, never emoji and never the `material-icons-extended` library: *Camera* `photo_camera`, *Gallery* `photo_library`, *Shared* `share`, *Typed* `keyboard`, *Imported* `install_mobile`, attested passkey `verified`.
 2. FOR codes and passkeys alike: the list row SHALL show the icon after the name; the management screen SHALL show the icon after the name in its header, a tappable text pill whose tap shows a one-sentence explanation, and the property as plain text in the property table. Each of the five shown origins (Camera, Gallery, Shared, Typed, Imported) SHALL have its own explanation.
-3. AN attested passkey SHALL show the `verified` icon wherever it showed the `🪪` emoji: after its name in the list row and in the detail header. ITS *Attested* pill SHALL stay unchanged. THE *Attestation tag:* value SHALL be the plain display string, without an emoji prefix ("android-key", "android-key (handed to the browser)", "none").
+3. AN attested passkey SHALL show the `verified` icon wherever it showed the `🪪` emoji: after its name in the list row and in the detail header. ITS *Attested* pill SHALL show the `verified` icon in front of its word. THE *Attestation tag:* value SHALL be the plain display string, without an emoji prefix ("android-key", "android-key (handed to the browser)", "none").
 4. TalkBack: an icon SHALL be decorative where the spoken sentence of its row already says what it means, and SHALL have a spoken label otherwise. *[design]* The `verified` icon stays silent, because the passkey row already says "attested"; a code row's origin icon speaks its label ("Camera"); on the management screen the origin icon is silent, because its pill and its table row say it (§8.4).
 5. A broken entry SHALL keep its origin or `verified` icon; the icon SHALL NOT be struck through.
+6. EACH origin pill SHALL show the origin's icon in front of its word, so the icon after the name is explained. THE *Origin:* row of the property table SHALL spell the origin out so that it reads correctly without context: *Camera*, *Picture from the gallery*, *Picture passed to KeltKey by another app*, *Link passed to KeltKey by another app*, *Typed in by hand*, *Imported from another authenticator app*.
+7. BELOW the property table, EVERY code's management screen SHALL show a neutral information box *Where copies of this key may exist*: that KeltKey's copy cannot be copied out; for an imported code, that the export app still holds the key; where else the key may exist for its channel (camera, gallery, shared image, shared link, typed, the last with the keyboard's clipboard history); that the site also knows the key and KeltKey cannot tell how well it is protected; and that setting the code up again at the site makes every old copy useless.
 
 ## Out of scope
 

@@ -201,6 +201,22 @@
     <string name="explain_origin_shared">Dieser Code wurde hinzugefügt, nachdem eine andere App ein Bild oder einen Link mit KeltKey geteilt hat.</string>
     <string name="explain_origin_typed">Dieser Code wurde durch Eingabe seines geheimen Schlüssels hinzugefügt, daher wurde der Schlüssel auch anderswo angezeigt.</string>
     <string name="explain_origin_imported">Dieser Code wurde aus einem Export von Google Authenticator importiert, daher hat eine andere App noch eine Kopie davon.</string>
+    <string name="origin_detail_gallery">Bild aus der Galerie</string>
+    <string name="origin_detail_shared_image">Bild, das eine andere App an KeltKey übergeben hat</string>
+    <string name="origin_detail_shared_link">Link, den eine andere App an KeltKey übergeben hat</string>
+    <string name="origin_detail_typed">Von Hand eingegeben</string>
+    <string name="origin_detail_imported">Aus einer anderen Authenticator-App importiert</string>
+    <string name="copies_title">Wo Kopien dieses Schlüssels existieren können</string>
+    <string name="copies_keltkey">KeltKey bewahrt diesen Schlüssel in sicherer Hardware auf. Er lässt sich nicht aus KeltKey herauskopieren.</string>
+    <string name="copies_imported">Der Schlüssel wurde aus einer anderen Authenticator-App importiert, die ihn weiterhin enthält und erneut exportieren kann.</string>
+    <string name="copies_camera">Der QR-Code wurde auf einem Bildschirm angezeigt. Andere Geräte könnten ihn gescannt haben, und ein Screenshot oder Foto davon könnte noch an einem weniger geschützten Ort liegen.</string>
+    <string name="copies_gallery">Der QR-Code stammt aus einer Bilddatei. Solange das Bild nicht überall gelöscht ist, auch in der Cloud-Synchronisierung, im Papierkorb der Galerie und in Backups, lässt sich der Schlüssel noch daraus kopieren.</string>
+    <string name="copies_shared_image">Der QR-Code stammt aus einem Bild, das eine andere App an KeltKey übergeben hat. Diese App oder die Seite, von der es kam, könnte das Bild noch enthalten.</string>
+    <string name="copies_shared_link">Der Schlüssel stammt aus einem Link, den eine andere App an KeltKey übergeben hat. Der Link enthält den Schlüssel, er lässt sich also überall dort noch kopieren, wo der Link gespeichert oder hingeschickt wurde.</string>
+    <string name="copies_typed">Der Schlüssel wurde von Hand eingegeben, er stammt also aus einer anderen Quelle als KeltKey, etwa der Einrichtungsseite der Website, einer Notiz oder der Zwischenablage. Diese Quelle könnte ihn noch enthalten.</string>
+    <string name="copies_typed_clipboard">Falls du ihn eingefügt hast, könnte ihn der Zwischenablage-Verlauf deiner Tastatur noch enthalten.</string>
+    <string name="copies_site">Auch die Website kennt diesen Schlüssel. Wie gut sie ihn schützt, kann KeltKey nicht feststellen.</string>
+    <string name="copies_remedy">Wenn du unsicher bist, richte den Code bei der Website neu ein: Dabei entsteht ein neuer Schlüssel, und jede alte Kopie wird nutzlos.</string>
     <string name="use_picture_instead">Stattdessen Bild verwenden</string>
     <string name="received_title">Code hinzufügen</string>
     <string name="picture_no_qr">KeltKey hat in diesem Bild keinen QR-Code gefunden.</string>
@@ -220,7 +236,7 @@
         <item quantity="other">%d Bilder übersprungen: Sie enthalten keinen neuen QR-Code des Exports.</item>
     </plurals>
     <string name="received_batch_progress">%1$d von %2$d QR-Codes des Exports sind importiert. Füge die fehlenden mit der Kamera oder aus Bildern hinzu.</string>
-    <string name="picture_delete_code">Lösche das Bild dieses QR-Codes, sobald der Code eingerichtet ist: Es enthält den geheimen Schlüssel.</string>
+    <string name="picture_delete_code">Lösche das Bild dieses QR-Codes jetzt: Es enthält den geheimen Schlüssel.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Lösche jetzt alle Bilder dieses Exports: Zusammen enthalten sie die geheimen Schlüssel aller seiner Konten, und jeder, der sie bekommt, kann dieselben Codes erzeugen.</string>
     <string name="code_manage">Code verwalten</string>

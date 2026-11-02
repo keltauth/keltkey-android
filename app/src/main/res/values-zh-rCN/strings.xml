@@ -196,6 +196,22 @@
     <string name="explain_origin_shared">此验证码是从其他应用分享给 KeltKey 的图片或链接添加的。</string>
     <string name="explain_origin_typed">此验证码是通过输入其密钥添加的，因此该密钥也曾在其他地方显示过。</string>
     <string name="explain_origin_imported">此验证码是从 Google Authenticator 导出内容导入的，因此其他应用仍保留着它的副本。</string>
+    <string name="origin_detail_gallery">图库中的图片</string>
+    <string name="origin_detail_shared_image">其他应用传给 KeltKey 的图片</string>
+    <string name="origin_detail_shared_link">其他应用传给 KeltKey 的链接</string>
+    <string name="origin_detail_typed">手动输入</string>
+    <string name="origin_detail_imported">从其他身份验证器应用导入</string>
+    <string name="copies_title">此密钥的副本可能存在的位置</string>
+    <string name="copies_keltkey">KeltKey 将此密钥存放在安全硬件中，无法从 KeltKey 中复制出来。</string>
+    <string name="copies_imported">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。</string>
+    <string name="copies_camera">二维码曾显示在屏幕上。其他设备可能已扫描过它，其屏幕截图或照片可能仍保存在保护较弱的地方。</string>
+    <string name="copies_gallery">二维码来自一个图片文件。除非已在所有位置删除该图片（包括云同步、图库回收站和备份），否则仍可从中复制出密钥。</string>
+    <string name="copies_shared_image">二维码来自其他应用传给 KeltKey 的图片。该应用或图片来源页面可能仍保留着这张图片。</string>
+    <string name="copies_shared_link">密钥来自其他应用传给 KeltKey 的链接。链接中包含密钥，因此在保存或发送过该链接的任何地方，都仍可复制出密钥。</string>
+    <string name="copies_typed">密钥是手动输入的，因此来自 KeltKey 之外的来源，例如网站的设置页面、笔记或剪贴板。该来源可能仍保留着它。</string>
+    <string name="copies_typed_clipboard">如果你粘贴过它，键盘的剪贴板历史记录中可能仍保留着它。</string>
+    <string name="copies_site">网站也知道此密钥。KeltKey 无法判断网站对它的保护程度。</string>
+    <string name="copies_remedy">如果不确定，请在网站上重新设置验证码：这会生成新的密钥，所有旧副本都将失效。</string>
     <string name="use_picture_instead">改用图片</string>
     <string name="received_title">添加验证码</string>
     <string name="picture_no_qr">KeltKey 在此图片中未找到 QR 码。</string>
@@ -212,7 +228,7 @@
         <item quantity="other">已跳过 %d 张图片：其中没有导出内容的新 QR 码。</item>
     </plurals>
     <string name="received_batch_progress">已导入导出内容的 %1$d 个 QR 码（共 %2$d 个）。请使用相机或从图片添加缺少的 QR 码。</string>
-    <string name="picture_delete_code">验证码设置完成后，请删除此 QR 码的图片：其中包含密钥。</string>
+    <string name="picture_delete_code">请立即删除此二维码的图片：其中包含密钥。</string>
     <string name="picture_reminder_ok">确定</string>
     <string name="picture_delete_export">请立即删除此导出内容的所有图片：这些图片合在一起包含其中所有账号的密钥，任何获得它们的人都能生成相同的验证码。</string>
     <string name="code_manage">管理验证码</string>

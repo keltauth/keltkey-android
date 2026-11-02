@@ -196,6 +196,22 @@
     <string name="explain_origin_shared">Mã này được thêm từ một hình ảnh hoặc đường liên kết mà một ứng dụng khác đã chia sẻ với KeltKey.</string>
     <string name="explain_origin_typed">Mã này được thêm bằng cách nhập khoá bí mật của nó, vì vậy khoá này cũng đã hiển thị ở nơi khác.</string>
     <string name="explain_origin_imported">Mã này được nhập từ một bản xuất của Google Authenticator, vì vậy một ứng dụng khác vẫn giữ một bản sao của mã.</string>
+    <string name="origin_detail_gallery">Hình ảnh từ thư viện</string>
+    <string name="origin_detail_shared_image">Hình ảnh do một ứng dụng khác chuyển cho KeltKey</string>
+    <string name="origin_detail_shared_link">Đường liên kết do một ứng dụng khác chuyển cho KeltKey</string>
+    <string name="origin_detail_typed">Nhập thủ công</string>
+    <string name="origin_detail_imported">Được nhập từ một ứng dụng xác thực khác</string>
+    <string name="copies_title">Những nơi có thể có bản sao của khoá này</string>
+    <string name="copies_keltkey">KeltKey giữ khoá này trong phần cứng bảo mật. Không thể sao chép khoá ra khỏi KeltKey.</string>
+    <string name="copies_imported">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại.</string>
+    <string name="copies_camera">Mã QR đã được hiển thị trên một màn hình. Các thiết bị khác có thể đã quét mã, và ảnh chụp màn hình hoặc ảnh chụp mã có thể vẫn còn ở một nơi kém an toàn hơn.</string>
+    <string name="copies_gallery">Mã QR đến từ một tệp hình ảnh. Nếu hình ảnh chưa bị xoá ở mọi nơi, kể cả bản đồng bộ trên đám mây, thùng rác của thư viện và các bản sao lưu, thì vẫn có thể sao chép khoá từ hình ảnh đó.</string>
+    <string name="copies_shared_image">Mã QR đến từ một hình ảnh do ứng dụng khác chuyển cho KeltKey. Ứng dụng đó, hoặc trang mà hình ảnh đến từ đó, có thể vẫn giữ hình ảnh.</string>
+    <string name="copies_shared_link">Khoá đến từ một đường liên kết do ứng dụng khác chuyển cho KeltKey. Đường liên kết chứa khoá, nên ở bất kỳ nơi nào đường liên kết được lưu hoặc gửi đến, vẫn có thể sao chép khoá.</string>
+    <string name="copies_typed">Khoá được nhập thủ công, nên khoá đến từ một nguồn bên ngoài KeltKey, chẳng hạn như trang thiết lập của trang web, một ghi chú hoặc bảng nhớ tạm. Nguồn đó có thể vẫn giữ khoá.</string>
+    <string name="copies_typed_clipboard">Nếu bạn đã dán khoá, lịch sử bảng nhớ tạm của bàn phím có thể vẫn giữ khoá.</string>
+    <string name="copies_site">Trang web cũng biết khoá này. KeltKey không thể biết trang web bảo vệ khoá tốt đến đâu.</string>
+    <string name="copies_remedy">Nếu bạn không chắc, hãy thiết lập lại mã trên trang web: việc này tạo khoá mới và khiến mọi bản sao cũ trở nên vô dụng.</string>
     <string name="use_picture_instead">Dùng hình ảnh thay thế</string>
     <string name="received_title">Thêm mã</string>
     <string name="picture_no_qr">KeltKey không tìm thấy mã QR nào trong hình ảnh này.</string>
@@ -212,7 +228,7 @@
         <item quantity="other">Đã bỏ qua %d hình ảnh: không có mã QR mới nào của bản xuất trong đó.</item>
     </plurals>
     <string name="received_batch_progress">Đã nhập %1$d/%2$d mã QR của bản xuất. Hãy thêm các mã còn thiếu bằng máy ảnh hoặc từ hình ảnh.</string>
-    <string name="picture_delete_code">Hãy xoá hình ảnh của mã QR này sau khi thiết lập xong mã: hình ảnh đó chứa khoá bí mật.</string>
+    <string name="picture_delete_code">Hãy xoá hình ảnh của mã QR này ngay: hình ảnh đó chứa khoá bí mật.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="picture_delete_export">Bây giờ, hãy xoá mọi hình ảnh của bản xuất này: gộp lại, chúng chứa khoá bí mật của tất cả tài khoản trong đó, và bất kỳ ai có được chúng đều có thể tạo ra các mã giống hệt.</string>
     <string name="code_manage">Quản lý mã</string>
