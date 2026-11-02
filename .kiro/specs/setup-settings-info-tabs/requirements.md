@@ -10,7 +10,7 @@ This change:
 
 - adds a **setup step** after the Welcome page, which stays until KeltKey is turned on as a passkey provider;
 - adds a **Settings tab** as the third item of the bottom navigation bar, holding the passkey provider setup, the attestation toggle and *Try StrongBox again*;
-- turns the **Info page** into help only, with top tabs *Passkeys* and *Codes*, each ending with the backup warning;
+- turns the **Info page** into help only, with top tabs *Codes* and *Passkeys*, each ending with the backup warning and the *Show codes* / *Show passkeys* buttons;
 - shows a **badge** on the Settings tab and a **dismissible card** on the Codes and Passkeys lists while KeltKey is turned off after the first setup;
 - adjusts the Welcome page's intro and sync paragraph to cover codes.
 
@@ -54,7 +54,7 @@ Passkeys are the main use case; codes are secondary. There is no codes-only use.
 2. THE *Codes* tab SHALL show, in this order: the logo, the app name and the codes intro; *Adding a code*; the collapsed red Warning section with the accepted statement and its date; *Show codes* and *Show passkeys*.
 3. THE *Passkeys* tab SHALL show, in this order: the logo, the app name and the intro; *Creating a passkey*; the collapsed *Creating a passkey from a computer* section; the collapsed red Warning section with the accepted statement and its date; *Show codes* and *Show passkeys*.
 4. Both Warning sections SHALL show the same content as today (G1g M19, G1h M7, M10): the Welcome page's four paragraphs, then the date line and the stored statement.
-5. THE Info page SHALL contain no setting, no status, no Setup section, no Attestation section, or other settings. It SHALL NOT scroll on its own.
+5. THE Info page SHALL contain no setting, no status, no Setup section and no Attestation section. It SHALL NOT scroll on its own.
 6. *Show codes* and *Show passkeys* SHALL switch to that main tab, as today (G7 M36).
 7. Each tab SHALL keep its own scroll position and section expansion while the page is shown and across a rotation.
 
