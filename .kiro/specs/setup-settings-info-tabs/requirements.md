@@ -50,12 +50,13 @@ Passkeys are the main use case; codes are secondary. There is no codes-only use.
 
 ### R3 Info page
 
-1. THE Info page SHALL have the top app bar "← Info" and below it two tabs, *Passkeys* then *Codes*. Switching tabs SHALL NOT change the main tab back returns to.
-2. THE *Passkeys* tab SHALL show, in this order: the logo, the app name and the intro; *Creating a passkey*; the collapsed *Creating a passkey from a computer* section; the collapsed red Warning section with the accepted statement and its date.
-3. THE *Codes* tab SHALL show, in this order: the logo, the app name and the codes intro; *Adding a code*; the collapsed red Warning section with the accepted statement and its date.
+1. THE Info page SHALL have the top app bar "← Info" and below it two tabs, *Codes* then *Passkeys*, in the order of the navigation bar. Switching tabs SHALL NOT change the main tab back returns to.
+2. THE *Codes* tab SHALL show, in this order: the logo, the app name and the codes intro; *Adding a code*; the collapsed red Warning section with the accepted statement and its date; *Show codes* and *Show passkeys*.
+3. THE *Passkeys* tab SHALL show, in this order: the logo, the app name and the intro; *Creating a passkey*; the collapsed *Creating a passkey from a computer* section; the collapsed red Warning section with the accepted statement and its date; *Show codes* and *Show passkeys*.
 4. Both Warning sections SHALL show the same content as today (G1g M19, G1h M7, M10): the Welcome page's four paragraphs, then the date line and the stored statement.
-5. THE Info page SHALL contain no setting, no status, no Setup section, no Attestation section, and no *Show codes* or *Show passkeys* button. It SHALL NOT scroll on its own.
-6. Each tab SHALL keep its own scroll position and section expansion while the page is shown and across a rotation.
+5. THE Info page SHALL contain no setting, no status, no Setup section, no Attestation section, or other settings. It SHALL NOT scroll on its own.
+6. *Show codes* and *Show passkeys* SHALL switch to that main tab, as today (G7 M36).
+7. Each tab SHALL keep its own scroll position and section expansion while the page is shown and across a rotation.
 
 ### R4 Settings tab
 
@@ -97,7 +98,7 @@ Passkeys are the main use case; codes are secondary. There is no codes-only use.
 2. After that, turning KeltKey off and restarting the app opens *Codes* with the card above the list and a badge on *Settings*; *Show settings* opens the Settings tab; closing the card hides it on *Codes* and *Passkeys* until the app is started fresh.
 3. The Info page has the two tabs with the content of R3 and none of the items R3.5 excludes.
 4. The Settings tab has the sections of R4; the attestation switch and *Try StrongBox again* work as before.
-5. `grep -rn "InfoScroll\|infoScrollTarget\|bottomFill\|setupScrollOffset\|setupExpandedByDefault\|show_codes\|show_passkeys" app/src` finds nothing.
+5. `grep -rn "InfoScroll\|infoScrollTarget\|bottomFill\|setupScrollOffset\|setupExpandedByDefault\|attestation_on\|attestation_off" app/src` finds nothing.
 6. The device checks of [device-test.md](device-test.md) pass, except those recorded as not producible, and the gate passes.
 
 ## Out of scope

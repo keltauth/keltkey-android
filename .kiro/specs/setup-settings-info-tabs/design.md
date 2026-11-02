@@ -15,7 +15,7 @@ Related: [requirements](requirements.md) · [tasks](tasks.md) · [device test](d
 | M5 | **A Settings tab is the third item of the bottom navigation bar:** *Codes*, *Passkeys*, *Settings*. It holds the passkey provider setup, the attestation toggle with its explanation, and *Try StrongBox again*. | **G7 M12** (a navigation bar with *Codes* and *Passkeys*; (i) holds the *Try StrongBox again* entries); **G7 M27** (*Try StrongBox again* in the Info menu); **G1g M10** (Setup is a collapsible section of the Info page); **G1g M17** (Attestation is a collapsible section of the Info page) |
 | M6 | **The attestation explanation stands only on the Settings tab**, next to the toggle. | **G1g M7** as far as it places Attestation on the Info page |
 | M7 | **Every main tab has the same top app bar: logo, app name and the (i) button.** (i) always opens the Info page directly. | **G7 T23** ((i) becomes a menu while an algorithm is stopped) |
-| M8 | **The Info page is help only, with top tabs *Passkeys* and *Codes*.** It opens on the tab of the view it was opened from. Each tab ends with the red Warning section and the accepted statement. No settings, no status, no buttons to the lists. | **G1g M7** (one page: intro → Creating a passkey → computer → Setup → Attestation → Warning → *Show passkeys*); **G1g M19** as far as the Warning section stands before *Show passkeys*; **G1g M20** and **G7 M36** (*Show codes* / *Show passkeys* buttons) |
+| M8 | **The Info page is help only, with top tabs *Codes* and *Passkeys*, in the order of the navigation bar.** It opens on the tab of the view it was opened from. Each tab ends with the red Warning section and the accepted statement, then the *Show codes* and *Show passkeys* buttons (G7 M36). No settings, no status. | **G1g M7** (one page: intro → Creating a passkey → computer → Setup → Attestation → Warning → buttons) |
 | M9 | **While KeltKey is turned off after setup, the *Settings* item shows a badge on every main tab**, and the *Codes* and *Passkeys* tabs show a card whose button opens the Settings tab. The Settings tab shows no card. | — |
 | M10 | **The card is dismissible until the next fresh start.** Nothing is stored. | — |
 | M11 | **The Welcome page's intro adds one sentence about codes, and its sync paragraph also covers codes.** The layout and the checkbox statement stay as they are. | **G1g M2** (the unchanged intro `onboarding_what`, and the fourth paragraph's wording) |
@@ -28,7 +28,7 @@ Related: [requirements](requirements.md) · [tasks](tasks.md) · [device test](d
 | T1 | **`setup done` is a stored `Boolean` in `app_settings`** (key `provider_setup_done`), set by `MainActivity` whenever it reads `Enabled` while a current acceptance exists, and by the setup step's *Continue* while the status is `Unknown` (M12). It is never cleared by the app; *Clear storage* clears it. | — | §2 |
 | T2 | **`AppScreen` gains `SETUP`; it is only ever shown, never requested.** `shownScreen` maps every request to `SETUP` while setup is pending. While `SETUP` is shown, `MainActivity` sets `requested = INFO` and `infoTab = PASSKEYS`, so the Info page on *Passkeys* follows as soon as setup is done, without a separate transition rule. | **G1g T6** (the destinations and the rules of `startScreen` / `shownScreen`) | §3 |
 | T3 | **`MainView` gains `SETTINGS`.** The bottom bar sets `view`; `MAIN` shows `CodesRoute`, `CredentialsRoute` or `SettingsScreen` by `view`. | **G7 T13** (`MainView` has two values) | §3, §6 |
-| T4 | **The Info tab is a saveable `InfoTab { PASSKEYS, CODES }` in `MainActivity`**, set from `view` by `infoTabFor(view)` when (i) opens the page, and to `PASSKEYS` after Continue and by the setup step. Switching the tab does not change `view`. | — | §3, §7 |
+| T4 | **The Info tab is a saveable `InfoTab { CODES, PASSKEYS }` in `MainActivity`**, set from `view` by `infoTabFor(view)` when (i) opens the page, and to `PASSKEYS` after Continue and by the setup step. Switching the tab does not change `view`. | — | §3, §7 |
 | T5 | **A share or a link received while setup is pending is dropped** by `mayReceive()`, logged INFO `Receive: dropped (setup not finished)`. It follows from `shownScreen(MAIN, …) == SETUP`. | **G7 T34** (a share or link with an acceptance switches to the Codes result screen at once) for the setup-pending case | §3 |
 | T6 | **The card's dismissal is a `rememberSaveable` Boolean in `MainActivity`'s composition**, next to `view`. It survives a rotation and a process restore and is `false` after a fresh start, as `view` and the search texts (G7 T13). | — | §3 |
 | T7 | **The scroll machinery of the Info page is removed:** `InfoScroll`, `infoScrollTarget`, `setupScrollOffset`, `bottomFill`, `setupExpandedByDefault`, the `onPlaced` measurements and the bottom fill, with their tests. | **G1g T23**, **G1g T24**, **G1g T25** | §7 |
@@ -71,7 +71,7 @@ private fun noteSetup() {
 ```kotlin
 enum class AppScreen { NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
 enum class MainView { CODES, PASSKEYS, SETTINGS }
-enum class InfoTab { PASSKEYS, CODES }
+enum class InfoTab { CODES, PASSKEYS }   // the order of the Info tabs and the navigation bar
 
 /** Setup is pending while KeltKey is not known to be on and setup was never done after acceptance (R1.1, M12). */
 fun setupPending(accepted: Boolean, provider: ProviderState, setupDone: Boolean): Boolean =
@@ -248,16 +248,24 @@ A `Scaffold` with `topBar = { KeltKeyTopBar(onOpenInfo) }` and `bottomBar = navi
 
 ```kotlin
 @Composable
-fun InfoScreen(tab: InfoTab, onTabChange: (InfoTab) -> Unit, acceptance: Acceptance, onBack: () -> Unit)
+fun InfoScreen(
+    tab: InfoTab,
+    onTabChange: (InfoTab) -> Unit,
+    acceptance: Acceptance,
+    onBack: () -> Unit,
+    onShowCodes: () -> Unit,
+    onShowPasskeys: () -> Unit,
+)
 ```
 
-- `Scaffold` with the existing `TopAppBar` "← Info". Below it, inside the content, a `PrimaryTabRow(selectedTabIndex = tab.ordinal)` with two `Tab`s: `nav_passkeys`, then `nav_codes`, the same labels as the navigation bar.
+- `Scaffold` with the existing `TopAppBar` "← Info". Below it, inside the content, a `PrimaryTabRow(selectedTabIndex = tab.ordinal)` with two `Tab`s: `nav_codes`, then `nav_passkeys`, the same labels and order as the navigation bar.
 - Each tab's content is its own scrolling `Column` (20 dp padding, 16 dp spacing). Its `ScrollState` is `rememberScrollState()` held per tab at the top of `InfoScreen`, so each tab keeps its position. Its expansion states are `rememberSaveable` per tab.
-- **Passkeys tab:** `AppIntro()`; the *Creating a passkey* block (heading, `onboarding_create`, `onboarding_create_try`) unchanged; the collapsed `InfoSection` *Creating a passkey from a computer* unchanged; the collapsed red Warning `InfoSection` with `WarningParagraphs()` and `AcceptedStatement(...)` unchanged.
+- **Both tabs end with** the two full-width `OutlinedButton`s *Show codes* then *Show passkeys*, below the Warning section, as today (G7 M36).
 - **Codes tab:** `AppHeader()` and `info_codes_intro`; a plain *Adding a code* block, styled like *Creating a passkey* (heading `info_codes_add_heading` with `heading()` semantics, then `info_codes_add`); the same collapsed red Warning section.
-- Removed from the page: the Setup and Attestation sections, the two buttons, every scroll decision, the `onPlaced` measurements and the bottom fill (T7). The parameters `providerState`, `settingsFallbackShown`, `sendAttestation`, `onSendAttestationChange`, `onOpenSettings`, `onShowCodes` and `onShowPasskeys` go.
+- **Passkeys tab:** `AppIntro()`; the *Creating a passkey* block (heading, `onboarding_create`, `onboarding_create_try`) unchanged; the collapsed `InfoSection` *Creating a passkey from a computer* unchanged; the collapsed red Warning `InfoSection` with `WarningParagraphs()` and `AcceptedStatement(...)` unchanged.
+- Removed from the page: the Setup and Attestation sections, every scroll decision, the `onPlaced` measurements and the bottom fill (T7). The parameters `providerState`, `settingsFallbackShown`, `sendAttestation`, `onSendAttestationChange` and `onOpenSettings` go.
 
-`MainActivity` passes `tab = infoTab`, `onTabChange = { infoTab = it }`, `onBack = { requested = AppScreen.MAIN }`.
+`MainActivity` passes `tab = infoTab`, `onTabChange = { infoTab = it }`, `onBack = { requested = AppScreen.MAIN }`, `onShowCodes = { view = MainView.CODES; requested = AppScreen.MAIN }` and `onShowPasskeys = { view = MainView.PASSKEYS; requested = AppScreen.MAIN }`, as today.
 
 ## 8. Texts
 
@@ -291,7 +299,7 @@ English texts in `values/strings.xml`. Each change is applied to `i18n/TRANSLATI
 
 The quoted labels in `info_codes_add` are the keys `use_text_instead` and `use_picture_instead`; translations quote their own translations of those keys, with the language's quotation marks.
 
-**Removed:** `show_codes`, `show_passkeys`, `attestation_on`, `attestation_off` (only the collapsed Attestation header used the last two).
+**Removed:** `attestation_on`, `attestation_off` (only the collapsed Attestation header used them).
 
 `welcome_confirm` is unchanged, so the reference hash and the pin test stay as they are (G1h M9).
 
