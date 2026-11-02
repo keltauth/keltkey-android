@@ -19,12 +19,13 @@ Related: [requirements](requirements.md) · [tasks](tasks.md) · [device test](d
 | M9 | **While KeltKey is turned off after setup, the *Settings* item shows a badge on every main tab**, and the *Codes* and *Passkeys* tabs show a card whose button opens the Settings tab. The Settings tab shows no card. | — |
 | M10 | **The card is dismissible until the next fresh start.** Nothing is stored. | — |
 | M11 | **The Welcome page's intro adds one sentence about codes, and its sync paragraph also covers codes.** The layout and the checkbox statement stay as they are. | **G1g M2** (the unchanged intro `onboarding_what`, and the fourth paragraph's wording) |
+| M12 | **An unknown provider status before setup is done shows the setup step**, because setup is most likely still needed. Once the user has opened Android's passkey settings from it and returned, a *Continue* button lets them go on while the status stays unknown; that stores *setup done*. | **G1g M13** (an accepted user with an unknown status starts on the passkey list) for the case that setup is not done |
 
 ### 0.2 Design decisions
 
 | # | Decision | Overrules | § |
 |---|---|---|---|
-| T1 | **`setup done` is a stored `Boolean` in `app_settings`** (key `provider_setup_done`), set by `MainActivity` whenever it reads `Enabled` while a current acceptance exists. It is never cleared by the app; *Clear storage* clears it. | — | §2 |
+| T1 | **`setup done` is a stored `Boolean` in `app_settings`** (key `provider_setup_done`), set by `MainActivity` whenever it reads `Enabled` while a current acceptance exists, and by the setup step's *Continue* while the status is `Unknown` (M12). It is never cleared by the app; *Clear storage* clears it. | — | §2 |
 | T2 | **`AppScreen` gains `SETUP`; it is only ever shown, never requested.** `shownScreen` maps every request to `SETUP` while setup is pending. While `SETUP` is shown, `MainActivity` sets `requested = INFO` and `infoTab = PASSKEYS`, so the Info page on *Passkeys* follows as soon as setup is done, without a separate transition rule. | **G1g T6** (the destinations and the rules of `startScreen` / `shownScreen`) | §3 |
 | T3 | **`MainView` gains `SETTINGS`.** The bottom bar sets `view`; `MAIN` shows `CodesRoute`, `CredentialsRoute` or `SettingsScreen` by `view`. | **G7 T13** (`MainView` has two values) | §3, §6 |
 | T4 | **The Info tab is a saveable `InfoTab { PASSKEYS, CODES }` in `MainActivity`**, set from `view` by `infoTabFor(view)` when (i) opens the page, and to `PASSKEYS` after Continue and by the setup step. Switching the tab does not change `view`. | — | §3, §7 |
@@ -72,9 +73,13 @@ enum class AppScreen { NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
 enum class MainView { CODES, PASSKEYS, SETTINGS }
 enum class InfoTab { PASSKEYS, CODES }
 
-/** Setup is pending while KeltKey is known to be off and was never seen on after acceptance (R1.1, R1.6). */
+/** Setup is pending while KeltKey is not known to be on and setup was never done after acceptance (R1.1, M12). */
 fun setupPending(accepted: Boolean, provider: ProviderState, setupDone: Boolean): Boolean =
-    accepted && provider == ProviderState.Disabled && !setupDone
+    accepted && !setupDone && (provider == ProviderState.Disabled || provider == ProviderState.Unknown)
+
+/** The setup step's Continue: only while the status is unknown and after the user opened the passkey settings (M12). */
+fun setupContinueShown(provider: ProviderState, settingsOpened: Boolean): Boolean =
+    provider == ProviderState.Unknown && settingsOpened
 
 fun startScreen(accepted: Boolean, provider: ProviderState, setupDone: Boolean): AppScreen = when {
     provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
@@ -208,7 +213,9 @@ fun providerStatusText(state: ProviderState): String
 
 `providerStatusText` returns `status_enabled`, `status_disabled` (both with `app_name`) or `status_unknown`, as the Setup header did.
 
-`SetupScreen.kt` (new): `SetupScreen(providerState, settingsFallbackShown, onOpenSettings)`, a `Scaffold` without a top bar, like `WelcomeScreen`. A scrolling `Column` with 20 dp padding and 16 dp spacing: `AppHeader()`, the heading `onboarding_setup_heading` (`titleLarge`, `heading()` semantics), `setup_step_intro`, `providerStatusText(providerState)` in `bodyMedium`, then `ProviderSetup(...)` inside a `Column` with 12 dp spacing. No `BackHandler`: `backTarget(SETUP) = null` leaves the app.
+`SetupScreen.kt` (new): `SetupScreen(providerState, settingsFallbackShown, onOpenSettings, onContinue)`, a `Scaffold` without a top bar, like `WelcomeScreen`. A scrolling `Column` with 20 dp padding and 16 dp spacing: `AppHeader()`, the heading `onboarding_setup_heading` (`titleLarge`, `heading()` semantics), `setup_step_intro`, `providerStatusText(providerState)` in `bodyMedium`, then `ProviderSetup(...)` inside a `Column` with 12 dp spacing. No `BackHandler`: `backTarget(SETUP) = null` leaves the app.
+
+`SetupScreen` holds `var settingsOpened by rememberSaveable { mutableStateOf(false) }`, set to `true` when *Open passkey settings* is tapped, before `onOpenSettings()`. While `setupContinueShown(providerState, settingsOpened)`, a full-width `Button` *Continue* (`continue_button`) follows the hints. `MainActivity`'s `onContinue` stores `providerSetupDone = true`, sets `setupDone = true` and logs INFO `MainActivity: provider setup done (status unknown, continued by the user)`; `shownScreen` then shows the Info page on *Passkeys* (T2). With `Disabled` the button is never shown; with `Enabled` the step is gone before it could be.
 
 `settingsFallbackShown` and `openProviderSettings()` stay in `MainActivity` as they are.
 
@@ -292,14 +299,15 @@ The quoted labels in `info_codes_add` are the keys `use_text_instead` and `use_p
 
 `InfoRulesTest` is rewritten for §3:
 
-- `startScreen`: blocking screen without a Credential Manager for every input; Welcome without acceptance; `INFO` while setup is pending; `MAIN` while accepted and `Enabled`, `Unknown`, or `Disabled` with setup done.
-- `shownScreen`: `SETUP` for every requested screen while setup is pending; never `SETUP` while `Unknown` or setup done; `INFO` for a requested `WELCOME` or `SETUP` after setup; the existing blocking-screen and Welcome rules.
+- `startScreen`: blocking screen without a Credential Manager for every input; Welcome without acceptance; `INFO` while setup is pending (`Disabled` or `Unknown` without setup done); `MAIN` while accepted and `Enabled`, or `Disabled` or `Unknown` with setup done.
+- `shownScreen`: `SETUP` for every requested screen while setup is pending; never `SETUP` while `Enabled` or once setup is done; `INFO` for a requested `WELCOME` or `SETUP` after setup; the existing blocking-screen and Welcome rules.
 - `backTarget`: `null` for `SETUP`, `MAIN` for `INFO`.
+- `setupContinueShown`: only `Unknown` with `settingsOpened`.
 - `infoTabFor`: `CODES` → `CODES`; `PASSKEYS` and `SETTINGS` → `PASSKEYS`.
 - `showOffBadge` / `showOffCard`: only `Disabled` with setup done; the card never on `SETTINGS` and never once dismissed.
 - The scroll, offset and fill tests are deleted with the functions (T7). The `acceptanceDate` tests stay.
 
 ## 10. README and ROADMAP
 
-- README: the first-start description (Welcome → setup step), the Info page bullet (two tabs, help only), a Settings tab bullet (provider, attestation, StrongBox), the attestation setting's location ("on the Settings tab"), the badge and card, and the *Maintainer-verified checks* 170–181 of [device-test.md](device-test.md), marked not run.
+- README: the first-start description (Welcome → setup step), the Info page bullet (two tabs, help only), a Settings tab bullet (provider, attestation, StrongBox), the attestation setting's location ("on the Settings tab"), the badge and card, and the *Maintainer-verified checks* 170–182 of [device-test.md](device-test.md), marked not run.
 - ROADMAP: a new item **1i. Setup step, Settings tab and Info tabs** after item 1h, with its device checks not run yet. Item 1g and 1h stay as they are.

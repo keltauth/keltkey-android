@@ -1,6 +1,6 @@
 # Setup step, Settings tab and Info tabs: real-device checklist
 
-Manual checks for the setup step, the Settings tab and the Info tabs ([design](design.md)). They are README maintainer checks **170–181**, with the same numbers and titles. Run them on a Pixel 7 (Android 14 or later) with the debug build `net.keltsch.keltkey.dev` (app name "KeltKey Dev").
+Manual checks for the setup step, the Settings tab and the Info tabs ([design](design.md)). They are README maintainer checks **170–182**, with the same numbers and titles. Run them on a Pixel 7 (Android 14 or later) with the debug build `net.keltsch.keltkey.dev` (app name "KeltKey Dev").
 
 **Result:** not run yet.
 
@@ -47,6 +47,8 @@ Manual checks for the setup step, the Settings tab and the Info tabs ([design](d
 
 - [ ] **181. TalkBack** — with TalkBack on and KeltKey Dev turned off after setup, move through the navigation bar, the card and the Info tabs.
   *Expected:* the Settings item reads "Settings" with "KeltKey Dev is turned off" and its selection state; the close button reads "Dismiss"; the Info tabs read as tabs "Passkeys" and "Codes" with their selection state; the setup step's and the Settings tab's headings are announced as headings.
+
+- [ ] **182. Unknown status before setup** — not producible on Android 17, as G1g check 82: the status query does not fail on demand. If a phone answers with an unknown status: after acceptance the setup step shows "Status unknown" and no *Continue*; after *Open passkey settings* and returning, *Continue* appears and leads to the Info page on *Passkeys*, and a later fresh start with the status still unknown opens *Codes* without badge or card.
 
 ## Findings
 

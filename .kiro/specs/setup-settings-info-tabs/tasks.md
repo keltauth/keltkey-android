@@ -4,10 +4,10 @@ Related: [requirements](requirements.md) · [design](design.md) · [device test]
 
 Every Gradle command runs with `ANDROID_HOME=/projects/sandbox/.android-sdk ANDROID_USER_HOME=/projects/sandbox/.android GRADLE_USER_HOME=/projects/sandbox/.gradle` (steering `keltkey-build-env.md`).
 
-- [ ] 1. **Rules** — in `ui/onboarding/InfoRules.kt`: `AppScreen.SETUP`, `MainView.SETTINGS`, `InfoTab`, `setupPending`, the new `startScreen` / `shownScreen` / `backTarget`, `infoTabFor`, `showOffBadge`, `showOffCard`, exactly as design §3; delete `InfoScroll`, `infoScrollTarget`, `setupScrollOffset`, `bottomFill`, `setupExpandedByDefault`; update the KDocs to this spec's ids. (M2, M4, M9, M10; T2, T3, T4, T7)
+- [ ] 1. **Rules** — in `ui/onboarding/InfoRules.kt`: `AppScreen.SETUP`, `MainView.SETTINGS`, `InfoTab`, `setupPending`, the new `startScreen` / `shownScreen` / `backTarget`, `setupContinueShown`, `infoTabFor`, `showOffBadge`, `showOffCard`, exactly as design §3; delete `InfoScroll`, `infoScrollTarget`, `setupScrollOffset`, `bottomFill`, `setupExpandedByDefault`; update the KDocs to this spec's ids. (M2, M4, M9, M10; T2, T3, T4, T7)
 - [ ] 2. **Rule tests** — rewrite `InfoRulesTest` as design §9; keep the `acceptanceDate` tests. (NFR 2)
 - [ ] 3. **Setup flag** — `AppSettings.providerSetupDone` (design §2); in `MainActivity` the `setupDone` state, `noteSetup()` after every provider-status read and after Continue. (T1)
-- [ ] 4. **Shared setup content and setup step** — `ProviderSetup.kt` (`ProviderSetup`, `providerStatusText`) and `SetupScreen.kt` as design §5. (M2, M3; R1)
+- [ ] 4. **Shared setup content and setup step** — `ProviderSetup.kt` (`ProviderSetup`, `providerStatusText`) and `SetupScreen.kt` with its *Continue* for an unknown status, as design §5. (M2, M3, M12; R1)
 - [ ] 5. **Top bar, (i) and card** — `KeltKeyTopBar`, the plain `InfoAction`, `ProviderOffCard` in `ListParts.kt`; both list screens and routes use the top bar, lose `stoppedAlgorithms` / `onTryStrongBox`, and get the `offCard` slot above the list content, outside the `LazyColumn` (design §4). (M7, M9; T8)
 - [ ] 6. **Settings tab** — `ui/settings/SettingsScreen.kt` as design §6, with the attestation row moved from `InfoScreen` unchanged. (M5, M6; R4)
 - [ ] 7. **Info page** — `InfoScreen(tab, onTabChange, acceptance, onBack)` with the `PrimaryTabRow` and the two tabs of design §7; remove the Setup and Attestation sections, the buttons and the scroll logic. (M8; T7; R3)

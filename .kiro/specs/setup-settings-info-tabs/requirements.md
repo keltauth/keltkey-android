@@ -20,7 +20,7 @@ Passkeys are the main use case; codes are secondary. There is no codes-only use.
 
 - **Provider status:** `ProviderState` as read by `MainActivity.readProviderState()` (G1g M11): `Enabled`, `Disabled`, `Unknown`, `NoCredentialManager`.
 - **Setup done:** a stored flag in `app_settings`, set the first time the provider status is `Enabled` while a current acceptance exists. It is never cleared by the app.
-- **Setup pending:** a current acceptance exists, the provider status is `Disabled`, and setup is not done.
+- **Setup pending:** a current acceptance exists, setup is not done, and the provider status is `Disabled` or `Unknown`.
 - **Turned off after setup:** the provider status is `Disabled` and setup is done.
 - **Fresh start:** a start of `MainActivity` without saved instance state (G1g M16).
 - **Main tabs:** the three items of the bottom navigation bar: *Codes*, *Passkeys*, *Settings*.
@@ -34,7 +34,7 @@ Passkeys are the main use case; codes are secondary. There is no codes-only use.
 3. THE setup step SHALL offer no way to skip it and no back arrow. System back SHALL leave the app, as on the Welcome page.
 4. WHEN the provider status becomes `Enabled` while a current acceptance exists, THE app SHALL store *setup done* before anything else reads it.
 5. WHEN setup stops being pending while the setup step is shown (typically on returning from Android's passkey settings), THE app SHALL show the Info page on its *Passkeys* tab without user action.
-6. WHILE the provider status is `Unknown`, setup SHALL NOT be pending: the app behaves as before this change for an unknown status and SHALL NOT set *setup done*.
+6. WHILE the provider status is `Unknown` and setup is not done, setup SHALL be pending. After the user has tapped *Open passkey settings* on the setup step and returned, THE setup step SHALL show a *Continue* button while the status is still `Unknown`; tapping it SHALL store *setup done*. After setup is done, an `Unknown` status SHALL NOT bring back the setup step.
 7. WHILE setup is pending, a shared picture or a link SHALL be dropped as before acceptance (G7 M26), with an INFO log naming the reason.
 
 ### R2 Start and navigation
@@ -98,7 +98,7 @@ Passkeys are the main use case; codes are secondary. There is no codes-only use.
 3. The Info page has the two tabs with the content of R3 and none of the items R3.5 excludes.
 4. The Settings tab has the sections of R4; the attestation switch and *Try StrongBox again* work as before.
 5. `grep -rn "InfoScroll\|infoScrollTarget\|bottomFill\|setupScrollOffset\|setupExpandedByDefault\|show_codes\|show_passkeys" app/src` finds nothing.
-6. The device checks of [device-test.md](device-test.md) pass, and the gate passes.
+6. The device checks of [device-test.md](device-test.md) pass, except those recorded as not producible, and the gate passes.
 
 ## Out of scope
 
