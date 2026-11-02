@@ -198,9 +198,9 @@
     <string name="origin_imported">Tuotu</string>
     <string name="explain_origin_camera">Tämä koodi lisättiin skannaamalla sen QR-koodi kameralla.</string>
     <string name="explain_origin_gallery">Tämä koodi lisättiin galleriasta valitusta kuvasta, jossa on sen QR-koodi.</string>
-    <string name="explain_origin_shared">Tämä koodi lisättiin kuvasta tai linkistä, jonka toinen sovellus jakoi KeltKey-sovellukselle.</string>
-    <string name="explain_origin_typed">Tämä koodi lisättiin kirjoittamalla sen salainen avain, joten avain näytettiin myös jossain muualla.</string>
-    <string name="explain_origin_imported">Tämä koodi tuotiin Google Authenticatorin viennistä, joten toisella sovelluksella on yhä siitä kopio.</string>
+    <string name="explain_origin_shared">Tämä koodi lisättiin kuvasta tai linkistä, jonka toinen sovellus välitti KeltKeylle.</string>
+    <string name="explain_origin_typed">Tämä koodi lisättiin kirjoittamalla sen salainen avain.</string>
+    <string name="explain_origin_imported">Tämä koodi tuotiin toisen todennussovelluksen viennistä.</string>
     <string name="origin_detail_gallery">Kuva galleriasta</string>
     <string name="origin_detail_shared_image">Kuva, jonka toinen sovellus välitti KeltKeylle</string>
     <string name="origin_detail_shared_link">Linkki, jonka toinen sovellus välitti KeltKeylle</string>

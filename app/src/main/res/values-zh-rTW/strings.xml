@@ -193,9 +193,9 @@
     <string name="origin_imported">已匯入</string>
     <string name="explain_origin_camera">這個驗證碼是用相機掃描其 QR 圖碼新增的。</string>
     <string name="explain_origin_gallery">這個驗證碼是從相簿中其 QR 圖碼的圖片新增的。</string>
-    <string name="explain_origin_shared">這個驗證碼是從其他應用程式分享給 KeltKey 的圖片或連結新增的。</string>
-    <string name="explain_origin_typed">這個驗證碼是透過輸入其秘密金鑰新增的，因此該金鑰也曾在其他地方顯示過。</string>
-    <string name="explain_origin_imported">這個驗證碼是從 Google Authenticator 匯出內容匯入的，因此其他應用程式仍保留著它的副本。</string>
+    <string name="explain_origin_shared">這個驗證碼是從其他應用程式傳給 KeltKey 的圖片或連結新增的。</string>
+    <string name="explain_origin_typed">這個驗證碼是透過輸入其秘密金鑰新增的。</string>
+    <string name="explain_origin_imported">這個驗證碼是從其他驗證器應用程式的匯出內容匯入的。</string>
     <string name="origin_detail_gallery">相簿中的圖片</string>
     <string name="origin_detail_shared_image">其他應用程式傳給 KeltKey 的圖片</string>
     <string name="origin_detail_shared_link">其他應用程式傳給 KeltKey 的連結</string>

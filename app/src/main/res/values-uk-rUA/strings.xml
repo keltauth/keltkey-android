@@ -209,9 +209,9 @@
     <string name="origin_imported">Імпортований</string>
     <string name="explain_origin_camera">Цей код додано скануванням його QR-коду камерою.</string>
     <string name="explain_origin_gallery">Цей код додано із зображення його QR-коду в галереї.</string>
-    <string name="explain_origin_shared">Цей код додано із зображення або посилання, яким інший додаток поділився з KeltKey.</string>
-    <string name="explain_origin_typed">Цей код додано введенням його секретного ключа, тому ключ також показувався деінде.</string>
-    <string name="explain_origin_imported">Цей код імпортовано з експорту Google Authenticator, тому інший додаток досі зберігає його копію.</string>
+    <string name="explain_origin_shared">Цей код додано із зображення або посилання, яке інший додаток передав у KeltKey.</string>
+    <string name="explain_origin_typed">Цей код додано введенням його секретного ключа.</string>
+    <string name="explain_origin_imported">Цей код імпортовано з експорту іншого додатка автентифікації.</string>
     <string name="origin_detail_gallery">Зображення з галереї</string>
     <string name="origin_detail_shared_image">Зображення, яке інший додаток передав у KeltKey</string>
     <string name="origin_detail_shared_link">Посилання, яке інший додаток передав у KeltKey</string>

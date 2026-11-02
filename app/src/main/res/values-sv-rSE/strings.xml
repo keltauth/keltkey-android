@@ -197,9 +197,9 @@
     <string name="origin_imported">Importerad</string>
     <string name="explain_origin_camera">Den här koden lades till genom att dess QR-kod skannades med kameran.</string>
     <string name="explain_origin_gallery">Den här koden lades till från en bild av dess QR-kod i galleriet.</string>
-    <string name="explain_origin_shared">Den här koden lades till från en bild eller länk som en annan app delade med KeltKey.</string>
-    <string name="explain_origin_typed">Den här koden lades till genom att dess hemliga nyckel skrevs in, så nyckeln visades även någon annanstans.</string>
-    <string name="explain_origin_imported">Den här koden importerades från en export från Google Authenticator, så en annan app har fortfarande en kopia av den.</string>
+    <string name="explain_origin_shared">Den här koden lades till från en bild eller länk som en annan app skickade vidare till KeltKey.</string>
+    <string name="explain_origin_typed">Den här koden lades till genom att dess hemliga nyckel skrevs in.</string>
+    <string name="explain_origin_imported">Den här koden importerades från en export från en annan autentiseringsapp.</string>
     <string name="origin_detail_gallery">Bild från galleriet</string>
     <string name="origin_detail_shared_image">Bild som en annan app har skickat vidare till KeltKey</string>
     <string name="origin_detail_shared_link">Länk som en annan app har skickat vidare till KeltKey</string>

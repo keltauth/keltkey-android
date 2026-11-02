@@ -197,9 +197,9 @@
     <string name="origin_imported">Importált</string>
     <string name="explain_origin_camera">Ezt a kódot a QR-kódja kamerával történő beolvasásával adták hozzá.</string>
     <string name="explain_origin_gallery">Ezt a kódot a galériában lévő, a QR-kódját ábrázoló képből adták hozzá.</string>
-    <string name="explain_origin_shared">Ezt a kódot egy olyan képből vagy linkből adták hozzá, amelyet egy másik alkalmazás osztott meg a KeltKey alkalmazással.</string>
-    <string name="explain_origin_typed">Ezt a kódot a titkos kulcsa begépelésével adták hozzá, így a kulcs máshol is megjelent.</string>
-    <string name="explain_origin_imported">Ezt a kódot egy Google Authenticator-exportból importálták, így egy másik alkalmazásban még mindig megvan a másolata.</string>
+    <string name="explain_origin_shared">Ezt a kódot egy olyan képből vagy linkből adták hozzá, amelyet egy másik alkalmazás adott át a KeltKeynek.</string>
+    <string name="explain_origin_typed">Ezt a kódot a titkos kulcsa begépelésével adták hozzá.</string>
+    <string name="explain_origin_imported">Ezt a kódot egy másik hitelesítő alkalmazás exportjából importálták.</string>
     <string name="origin_detail_gallery">Kép a galériából</string>
     <string name="origin_detail_shared_image">Egy másik alkalmazás által a KeltKeynek átadott kép</string>
     <string name="origin_detail_shared_link">Egy másik alkalmazás által a KeltKeynek átadott link</string>

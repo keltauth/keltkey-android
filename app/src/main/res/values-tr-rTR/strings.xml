@@ -197,9 +197,9 @@
     <string name="origin_imported">İçe aktarıldı</string>
     <string name="explain_origin_camera">Bu kod, QR kodu kamerayla taranarak eklendi.</string>
     <string name="explain_origin_gallery">Bu kod, galerideki QR kodu görüntüsünden eklendi.</string>
-    <string name="explain_origin_shared">Bu kod, başka bir uygulamanın KeltKey ile paylaştığı bir görüntüden veya bağlantıdan eklendi.</string>
-    <string name="explain_origin_typed">Bu kod, gizli anahtarı yazılarak eklendi; bu nedenle anahtar başka bir yerde de gösterildi.</string>
-    <string name="explain_origin_imported">Bu kod bir Google Authenticator dışa aktarmasından içe aktarıldı; bu nedenle başka bir uygulamada hâlâ bir kopyası var.</string>
+    <string name="explain_origin_shared">Bu kod, başka bir uygulamanın KeltKey’e aktardığı bir görüntüden veya bağlantıdan eklendi.</string>
+    <string name="explain_origin_typed">Bu kod, gizli anahtarı yazılarak eklendi.</string>
+    <string name="explain_origin_imported">Bu kod, başka bir kimlik doğrulama uygulamasının dışa aktarmasından içe aktarıldı.</string>
     <string name="origin_detail_gallery">Galeriden görüntü</string>
     <string name="origin_detail_shared_image">Başka bir uygulamanın KeltKey’e aktardığı görüntü</string>
     <string name="origin_detail_shared_link">Başka bir uygulamanın KeltKey’e aktardığı bağlantı</string>

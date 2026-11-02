@@ -203,9 +203,9 @@
     <string name="origin_imported">Importado</string>
     <string name="explain_origin_camera">Este código foi adicionado ao ler o respetivo código QR com a câmara.</string>
     <string name="explain_origin_gallery">Este código foi adicionado a partir de uma imagem do respetivo código QR na galeria.</string>
-    <string name="explain_origin_shared">Este código foi adicionado a partir de uma imagem ou de uma ligação que outra app partilhou com o KeltKey.</string>
-    <string name="explain_origin_typed">Este código foi adicionado ao introduzir a respetiva chave secreta, pelo que a chave também foi mostrada noutro local.</string>
-    <string name="explain_origin_imported">Este código foi importado de uma exportação do Google Authenticator, pelo que outra app ainda guarda uma cópia do mesmo.</string>
+    <string name="explain_origin_shared">Este código foi adicionado a partir de uma imagem ou de um link que outra app passou ao KeltKey.</string>
+    <string name="explain_origin_typed">Este código foi adicionado ao introduzir a respetiva chave secreta.</string>
+    <string name="explain_origin_imported">Este código foi importado de uma exportação de outra app de autenticação.</string>
     <string name="origin_detail_gallery">Imagem da galeria</string>
     <string name="origin_detail_shared_image">Imagem passada ao KeltKey por outra app</string>
     <string name="origin_detail_shared_link">Link passado ao KeltKey por outra app</string>

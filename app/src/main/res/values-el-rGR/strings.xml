@@ -197,9 +197,9 @@
     <string name="origin_imported">Εισηγμένος</string>
     <string name="explain_origin_camera">Αυτός ο κωδικός προστέθηκε με σάρωση του κωδικού QR του με την κάμερα.</string>
     <string name="explain_origin_gallery">Αυτός ο κωδικός προστέθηκε από μια εικόνα του κωδικού QR του στη συλλογή.</string>
-    <string name="explain_origin_shared">Αυτός ο κωδικός προστέθηκε από μια εικόνα ή έναν σύνδεσμο που κοινοποίησε μια άλλη εφαρμογή στο KeltKey.</string>
-    <string name="explain_origin_typed">Αυτός ο κωδικός προστέθηκε με πληκτρολόγηση του μυστικού κλειδιού του, επομένως το κλειδί εμφανίστηκε και κάπου αλλού.</string>
-    <string name="explain_origin_imported">Αυτός ο κωδικός εισήχθη από μια εξαγωγή του Google Authenticator, επομένως μια άλλη εφαρμογή εξακολουθεί να διατηρεί ένα αντίγραφό του.</string>
+    <string name="explain_origin_shared">Αυτός ο κωδικός προστέθηκε από μια εικόνα ή έναν σύνδεσμο που μεταβίβασε στο KeltKey μια άλλη εφαρμογή.</string>
+    <string name="explain_origin_typed">Αυτός ο κωδικός προστέθηκε με πληκτρολόγηση του μυστικού κλειδιού του.</string>
+    <string name="explain_origin_imported">Αυτός ο κωδικός εισήχθη από μια εξαγωγή άλλης εφαρμογής ελέγχου ταυτότητας.</string>
     <string name="origin_detail_gallery">Εικόνα από τη συλλογή</string>
     <string name="origin_detail_shared_image">Εικόνα που μεταβίβασε στο KeltKey μια άλλη εφαρμογή</string>
     <string name="origin_detail_shared_link">Σύνδεσμος που μεταβίβασε στο KeltKey μια άλλη εφαρμογή</string>

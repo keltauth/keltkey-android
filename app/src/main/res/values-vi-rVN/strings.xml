@@ -193,9 +193,9 @@
     <string name="origin_imported">Đã nhập</string>
     <string name="explain_origin_camera">Mã này được thêm bằng cách dùng máy ảnh quét mã QR của nó.</string>
     <string name="explain_origin_gallery">Mã này được thêm từ một hình ảnh mã QR của nó trong thư viện ảnh.</string>
-    <string name="explain_origin_shared">Mã này được thêm từ một hình ảnh hoặc đường liên kết mà một ứng dụng khác đã chia sẻ với KeltKey.</string>
-    <string name="explain_origin_typed">Mã này được thêm bằng cách nhập khoá bí mật của nó, vì vậy khoá này cũng đã hiển thị ở nơi khác.</string>
-    <string name="explain_origin_imported">Mã này được nhập từ một bản xuất của Google Authenticator, vì vậy một ứng dụng khác vẫn giữ một bản sao của mã.</string>
+    <string name="explain_origin_shared">Mã này được thêm từ một hình ảnh hoặc đường liên kết do một ứng dụng khác chuyển cho KeltKey.</string>
+    <string name="explain_origin_typed">Mã này được thêm bằng cách nhập khoá bí mật của nó.</string>
+    <string name="explain_origin_imported">Mã này được nhập từ bản xuất của một ứng dụng xác thực khác.</string>
     <string name="origin_detail_gallery">Hình ảnh từ thư viện</string>
     <string name="origin_detail_shared_image">Hình ảnh do một ứng dụng khác chuyển cho KeltKey</string>
     <string name="origin_detail_shared_link">Đường liên kết do một ứng dụng khác chuyển cho KeltKey</string>

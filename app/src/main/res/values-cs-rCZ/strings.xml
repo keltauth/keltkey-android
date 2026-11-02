@@ -210,9 +210,9 @@
     <string name="origin_imported">Importovaný</string>
     <string name="explain_origin_camera">Tento kód byl přidán naskenováním jeho QR kódu fotoaparátem.</string>
     <string name="explain_origin_gallery">Tento kód byl přidán z obrázku jeho QR kódu v galerii.</string>
-    <string name="explain_origin_shared">Tento kód byl přidán z obrázku nebo odkazu, který s KeltKey sdílela jiná aplikace.</string>
-    <string name="explain_origin_typed">Tento kód byl přidán zadáním jeho tajného klíče, takže klíč byl zobrazen i jinde.</string>
-    <string name="explain_origin_imported">Tento kód byl importován z exportu Google Authenticator, takže jeho kopii má stále jiná aplikace.</string>
+    <string name="explain_origin_shared">Tento kód byl přidán z obrázku nebo odkazu, který do KeltKey předala jiná aplikace.</string>
+    <string name="explain_origin_typed">Tento kód byl přidán zadáním jeho tajného klíče.</string>
+    <string name="explain_origin_imported">Tento kód byl importován z exportu jiné ověřovací aplikace.</string>
     <string name="origin_detail_gallery">Obrázek z galerie</string>
     <string name="origin_detail_shared_image">Obrázek, který do KeltKey předala jiná aplikace</string>
     <string name="origin_detail_shared_link">Odkaz, který do KeltKey předala jiná aplikace</string>

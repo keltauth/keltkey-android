@@ -226,9 +226,9 @@
     <string name="origin_imported">مستورَد</string>
     <string name="explain_origin_camera">أُضيف هذا الرمز بمسح رمز QR الخاص به باستخدام الكاميرا.</string>
     <string name="explain_origin_gallery">أُضيف هذا الرمز من صورة لرمز QR الخاص به في المعرض.</string>
-    <string name="explain_origin_shared">أُضيف هذا الرمز من صورة أو رابط شاركه تطبيق آخر مع KeltKey.</string>
-    <string name="explain_origin_typed">أُضيف هذا الرمز بكتابة مفتاحه السري، لذا عُرض المفتاح أيضًا في مكان آخر.</string>
-    <string name="explain_origin_imported">استُورد هذا الرمز من ملف مصدَّر من Google Authenticator، لذا لا يزال تطبيق آخر يحتفظ بنسخة منه.</string>
+    <string name="explain_origin_shared">أُضيف هذا الرمز من صورة أو رابط مرّره تطبيق آخر إلى KeltKey.</string>
+    <string name="explain_origin_typed">أُضيف هذا الرمز بكتابة مفتاحه السري.</string>
+    <string name="explain_origin_imported">استُورد هذا الرمز من ملف مصدَّر من تطبيق مصادقة آخر.</string>
     <string name="origin_detail_gallery">صورة من المعرض</string>
     <string name="origin_detail_shared_image">صورة مرّرها تطبيق آخر إلى KeltKey</string>
     <string name="origin_detail_shared_link">رابط مرّره تطبيق آخر إلى KeltKey</string>

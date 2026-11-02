@@ -192,9 +192,9 @@
     <string name="origin_imported">インポート</string>
     <string name="explain_origin_camera">このコードは、カメラで QR コードをスキャンして追加されました。</string>
     <string name="explain_origin_gallery">このコードは、ギャラリーにある QR コードの画像から追加されました。</string>
-    <string name="explain_origin_shared">このコードは、別のアプリが KeltKey と共有した画像またはリンクから追加されました。</string>
-    <string name="explain_origin_typed">このコードは秘密鍵を入力して追加されたため、その鍵は別の場所にも表示されていました。</string>
-    <string name="explain_origin_imported">このコードは Google Authenticator のエクスポートからインポートされたため、別のアプリにもまだコピーが残っています。</string>
+    <string name="explain_origin_shared">このコードは、別のアプリから KeltKey に渡された画像またはリンクから追加されました。</string>
+    <string name="explain_origin_typed">このコードは秘密鍵を入力して追加されました。</string>
+    <string name="explain_origin_imported">このコードは、別の認証システム アプリのエクスポートからインポートされました。</string>
     <string name="origin_detail_gallery">ギャラリーの画像</string>
     <string name="origin_detail_shared_image">別のアプリから KeltKey に渡された画像</string>
     <string name="origin_detail_shared_link">別のアプリから KeltKey に渡されたリンク</string>

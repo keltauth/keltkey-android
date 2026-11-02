@@ -48,7 +48,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +65,7 @@ import net.keltsch.keltkey.ui.credentials.IconAction
 import net.keltsch.keltkey.ui.credentials.OriginMarker
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
 import net.keltsch.keltkey.ui.credentials.PillExplanation
+import net.keltsch.keltkey.ui.credentials.RecentlyDeletedHeader
 import net.keltsch.keltkey.ui.credentials.TopBarIcon
 import net.keltsch.keltkey.ui.credentials.canEditName
 import net.keltsch.keltkey.ui.credentials.cardButtons
@@ -318,22 +318,33 @@ private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain:
 
 /**
  * Where copies of this code's key may exist (M47): a neutral information box, not an error, because
- * every code shows it. One paragraph per sentence of [copiesSentences].
+ * every code shows it. Collapsed whenever the screen opens; the header toggles it with the same
+ * header as the *Recently deleted* section (expanded/collapsed for TalkBack), and a rotation keeps it.
+ * One paragraph per sentence of [copiesSentences].
  */
 @Composable
 private fun CopiesBox(channel: TotpChannel, imported: Boolean) {
     val colors = MaterialTheme.colorScheme
+    var expanded by rememberSaveable { mutableStateOf(false) }
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = colors.secondaryContainer, contentColor = colors.onSecondaryContainer),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+            RecentlyDeletedHeader(
                 stringResource(R.string.copies_title),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleSmall,
+                expanded = expanded,
+                toggles = true,
+                onToggle = { expanded = !expanded },
             )
-            copiesSentences(channel, imported).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+            if (expanded) {
+                Column(
+                    Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    copiesSentences(channel, imported).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
         }
     }
 }
