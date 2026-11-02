@@ -266,7 +266,8 @@
     <string name="code_show_a11y">näytä koodi</string>
     <string name="copy_code">Kopioi koodi</string>
     <string name="add_code">Lisää koodi</string>
-    <string name="code_add_description">KeltKey ei voi viedä tätä koodia. Skannaa QR-koodi myös toisella laitteella, jossa on KeltKey, tai varmista, että palvelu antaa sinulle palautuskoodit.</string>
+    <string name="code_add_description">KeltKey säilyttää tämän koodin avainta puhelimen suojatun laitteiston suojaamana. Sitä ei voi kopioida pois myöhemmin, ei edes varmuuskopiota varten. Skannaa siksi QR-koodi myös toisella laitteella, jossa on KeltKey, tai varmista, että sivusto antaa sinulle palautuskoodit.</string>
+    <string name="code_import_description">KeltKey säilyttää tuodut koodit puhelimen suojatun laitteiston suojaamina. Niitä ei voi viedä uudelleen myöhemmin, ei edes varmuuskopiota varten. Pidä ne siksi myös toisessa todennussovelluksessasi, tai varmista, että sivustot antavat sinulle palautuskoodit.</string>
     <string name="text_title">Anna koodin tiedot</string>
     <string name="secret_label">Salainen avain</string>
     <string name="issuer_label">Myöntäjä</string>

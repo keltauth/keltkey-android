@@ -67,10 +67,14 @@ fun ResultScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.code_add_description), style = MaterialTheme.typography.bodyMedium)
+            // The result first, then the advice: the import text after an import report (M49).
             Card(Modifier.fillMaxWidth()) {
                 ScanResult(state, R.string.received_batch_progress)
             }
+            Text(
+                stringResource(if (state is ScanState.Report) R.string.code_import_description else R.string.code_add_description),
+                style = MaterialTheme.typography.bodyMedium,
+            )
             PictureReminder(reminderOf(state))
             when (state) {
                 ScanState.Importing -> Unit                      // back leaves (§7.3)

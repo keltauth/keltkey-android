@@ -265,7 +265,8 @@
     <string name="code_show_a11y">vise koden</string>
     <string name="copy_code">Kopiér kode</string>
     <string name="add_code">Tilføj kode</string>
-    <string name="code_add_description">KeltKey kan ikke eksportere denne kode. Scan også QR-koden med en anden enhed, der kører KeltKey, eller sørg for, at websitet giver dig genoprettelseskoder.</string>
+    <string name="code_add_description">KeltKey opbevarer denne kodes nøgle beskyttet af telefonens sikre hardware. Den kan ikke kopieres ud senere, heller ikke til en sikkerhedskopi. Scan derfor også QR-koden med en anden enhed med KeltKey, eller sørg for, at websitet giver dig gendannelseskoder.</string>
+    <string name="code_import_description">KeltKey opbevarer de importerede koder beskyttet af telefonens sikre hardware. De kan ikke eksporteres igen senere, heller ikke til en sikkerhedskopi. Behold dem derfor også i din anden godkendelsesapp, eller sørg for, at websitene giver dig gendannelseskoder.</string>
     <string name="text_title">Angiv kodeoplysninger</string>
     <string name="secret_label">Hemmelig nøgle</string>
     <string name="issuer_label">Udsteder</string>

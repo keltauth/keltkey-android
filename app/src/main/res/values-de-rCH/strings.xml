@@ -266,7 +266,8 @@
     <string name="code_show_a11y">Code anzeigen</string>
     <string name="copy_code">Code kopieren</string>
     <string name="add_code">Code hinzufügen</string>
-    <string name="code_add_description">KeltKey kann diesen Code nicht exportieren. Scanne den QR-Code zusätzlich mit einem weiteren Gerät, auf dem KeltKey läuft, oder stelle sicher, dass dir die Website Wiederherstellungscodes gibt.</string>
+    <string name="code_add_description">KeltKey bewahrt den Schlüssel dieses Codes geschützt durch die sichere Hardware deines Smartphones auf. Er lässt sich später nicht herauskopieren, auch nicht für ein Backup. Scanne den QR-Code deshalb auch mit einem anderen Gerät mit KeltKey oder sorge dafür, dass dir die Website Wiederherstellungscodes gibt.</string>
+    <string name="code_import_description">KeltKey bewahrt die importierten Codes geschützt durch die sichere Hardware deines Smartphones auf. Sie lassen sich später nicht erneut exportieren, auch nicht für ein Backup. Behalte sie deshalb auch in deiner anderen Authenticator-App oder sorge dafür, dass dir die Websites Wiederherstellungscodes geben.</string>
     <string name="text_title">Codedaten eingeben</string>
     <string name="secret_label">Geheimer Schlüssel</string>
     <string name="issuer_label">Aussteller</string>

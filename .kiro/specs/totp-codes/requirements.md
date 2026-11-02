@@ -12,7 +12,7 @@ A code can be added with the camera, by typing, from a picture in the gallery, f
 
 The app gains a bottom navigation bar with **Codes** and **Passkeys** views and opens on Codes, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M48** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+The maintainer's decisions **M1–M49** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 

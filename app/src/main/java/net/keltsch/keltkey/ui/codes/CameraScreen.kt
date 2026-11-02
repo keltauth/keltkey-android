@@ -125,7 +125,9 @@ fun CameraScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.code_add_description), style = MaterialTheme.typography.bodyMedium)
+            // Before a scan the advice comes first; after an import report it follows the report (M49).
+            val imported = scan is ScanState.Report
+            if (!imported) Text(stringResource(R.string.code_add_description), style = MaterialTheme.typography.bodyMedium)
             Card(Modifier.fillMaxWidth()) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1f).clipToBounds(), contentAlignment = Alignment.Center) {
                     when {
@@ -142,6 +144,7 @@ fun CameraScreen(
                     }
                 }
             }
+            if (imported) Text(stringResource(R.string.code_import_description), style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = onUseText, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.use_text_instead))
             }

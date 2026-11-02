@@ -265,7 +265,8 @@
     <string name="code_show_a11y">visa koden</string>
     <string name="copy_code">Kopiera kod</string>
     <string name="add_code">Lägg till kod</string>
-    <string name="code_add_description">KeltKey kan inte exportera den här koden. Skanna även QR-koden med en annan enhet som kör KeltKey, eller se till att webbplatsen ger dig återställningskoder.</string>
+    <string name="code_add_description">KeltKey förvarar nyckeln till den här koden skyddad av telefonens säkra maskinvara. Den kan inte kopieras ut senare, inte ens för en säkerhetskopia. Skanna därför också QR-koden med en annan enhet med KeltKey, eller se till att webbplatsen ger dig återställningskoder.</string>
+    <string name="code_import_description">KeltKey förvarar de importerade koderna skyddade av telefonens säkra maskinvara. De kan inte exporteras igen senare, inte ens för en säkerhetskopia. Behåll dem därför också i din andra autentiseringsapp, eller se till att webbplatserna ger dig återställningskoder.</string>
     <string name="text_title">Ange koduppgifter</string>
     <string name="secret_label">Hemlig nyckel</string>
     <string name="issuer_label">Utfärdare</string>
