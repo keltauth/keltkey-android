@@ -7,9 +7,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -142,17 +139,9 @@ fun CodesRoute(
             addVm.openedAfterSave()
         }
     }
-    // The delete-the-picture reminder after a code from a picture was saved (M42), until acknowledged.
-    val savedReminder by addVm.savedReminder.collectAsStateWithLifecycle()
-    if (savedReminder != Reminder.NONE) {
-        AlertDialog(
-            onDismissRequest = {},
-            text = { Text(stringResource(R.string.picture_delete_code)) },
-            confirmButton = {
-                TextButton(onClick = addVm::reminderAcknowledged) { Text(stringResource(R.string.picture_reminder_ok)) }
-            },
-        )
-    }
+    // After a save: the delete-the-picture reminder (M42) and the opt-in icon offer (M48), until OK.
+    val afterSave by addVm.afterSave.collectAsStateWithLifecycle()
+    afterSave?.let { AfterSaveDialog(it, addVm::afterSaveAnswered) }
     // The photo picker (§7.1, T31): a non-empty pick goes to receivePictures, whose leave() clears the
     // screen it was opened from; an empty one (cancelled) changes nothing.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICTURES)) { uris ->

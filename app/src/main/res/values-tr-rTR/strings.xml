@@ -237,6 +237,11 @@
     <string name="received_batch_progress">Dışa aktarmanın %2$d QR kodundan %1$d tanesi içe aktarıldı. Eksik olanları kamerayla veya görüntülerden ekleyin.</string>
     <string name="picture_delete_code">Bu QR kodunun görüntüsünü şimdi silin: Gizli anahtarı içeriyor.</string>
     <string name="picture_reminder_ok">Tamam</string>
+    <string name="icon_offer_title">Site simgesi</string>
+    <string name="icon_offer_image">Bu kod, simgesi olarak %1$s üzerindeki bir görüntüyü belirtiyor.</string>
+    <string name="icon_offer_download">Simgeyi indir</string>
+    <string name="icon_offer_download_of">%1$s simgesini indir</string>
+    <string name="icon_offer_set_domain">Alan adını %1$s olarak ayarla</string>
     <string name="picture_delete_export">Şimdi bu dışa aktarmanın tüm görüntülerini silin: birlikte tüm hesaplarının gizli anahtarlarını içerirler ve bunları ele geçiren herkes aynı kodları oluşturabilir.</string>
     <string name="code_manage">Kodu yönet</string>
     <string name="try_strongbox_again">%1$s için StrongBox kullanmayı yeniden dene</string>

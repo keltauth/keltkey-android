@@ -256,6 +256,11 @@
     <string name="received_batch_progress">Zaimportowane kody QR eksportu: %1$d z %2$d. Dodaj brakujące aparatem lub z obrazów.</string>
     <string name="picture_delete_code">Usuń teraz obraz tego kodu QR: zawiera tajny klucz.</string>
     <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Ikona witryny</string>
+    <string name="icon_offer_image">Ten kod wskazuje jako swoją ikonę obraz w domenie %1$s.</string>
+    <string name="icon_offer_download">Pobierz ikonę</string>
+    <string name="icon_offer_download_of">Pobierz ikonę z %1$s</string>
+    <string name="icon_offer_set_domain">Ustaw domenę na %1$s</string>
     <string name="picture_delete_export">Teraz usuń wszystkie obrazy tego eksportu: razem zawierają tajne klucze wszystkich jego kont, a każdy, kto je zdobędzie, może generować te same kody.</string>
     <string name="code_manage">Zarządzaj kodem</string>
     <string name="try_strongbox_again">Spróbuj ponownie użyć StrongBox dla %1$s</string>

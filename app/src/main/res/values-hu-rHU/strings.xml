@@ -237,6 +237,11 @@
     <string name="received_batch_progress">Az exportálás %2$d QR-kódjából %1$d importálva. A hiányzókat a kamerával vagy képekből adja hozzá.</string>
     <string name="picture_delete_code">Most törölje ennek a QR-kódnak a képét: tartalmazza a titkos kulcsot.</string>
     <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Webhely ikonja</string>
+    <string name="icon_offer_image">Ez a kód ikonként egy képet ad meg itt: %1$s.</string>
+    <string name="icon_offer_download">Ikon letöltése</string>
+    <string name="icon_offer_download_of">Ikon letöltése innen: %1$s</string>
+    <string name="icon_offer_set_domain">Domain beállítása erre: %1$s</string>
     <string name="picture_delete_export">Most törölje ennek az exportálásnak az összes képét: együtt tartalmazzák az összes fiókjának titkos kulcsait, és bárki, aki megszerzi őket, ugyanazokat a kódokat hozhatja létre.</string>
     <string name="code_manage">Kód kezelése</string>
     <string name="try_strongbox_again">StrongBox újbóli kipróbálása a következőhöz: %1$s</string>

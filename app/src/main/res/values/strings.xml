@@ -244,6 +244,11 @@
     <string name="received_batch_progress" tools:ignore="PluralsCandidate">%1$d of %2$d QR codes of the export are imported. Add the missing ones with the camera or from pictures.</string>
     <string name="picture_delete_code">Delete the picture of this QR code now: it holds the secret key.</string>
     <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Site icon</string>
+    <string name="icon_offer_image">This code names a picture at %1$s as its icon.</string>
+    <string name="icon_offer_download">Download the icon</string>
+    <string name="icon_offer_download_of">Download the icon of %1$s</string>
+    <string name="icon_offer_set_domain">Set the domain to %1$s</string>
     <string name="picture_delete_export">Now delete every picture of this export: together they hold the secret keys of all its accounts, and anyone who gets them can create the same codes.</string>
     <string name="code_manage">Manage code</string>
     <string name="try_strongbox_again">Try StrongBox again for %1$s</string>

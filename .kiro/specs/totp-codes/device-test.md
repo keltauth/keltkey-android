@@ -1,6 +1,6 @@
 # TOTP codes: real-device checklist
 
-These are the manual checks for TOTP codes that cannot run in CI ([requirements](requirements.md), [design](design.md) §15, §17). They are README maintainer checks **128–164**, with the same numbers and titles. The maintainer runs them on a Pixel 7 (StrongBox) with the debug build `net.keltsch.keltkey.dev` (app name "KeltKey Dev").
+These are the manual checks for TOTP codes that cannot run in CI ([requirements](requirements.md), [design](design.md) §15, §17). They are README maintainer checks **128–167**, with the same numbers and titles. The maintainer runs them on a Pixel 7 (StrongBox) with the debug build `net.keltsch.keltkey.dev` (app name "KeltKey Dev").
 
 *Not run yet.*
 
@@ -41,6 +41,8 @@ KeltKey  I  Receive: <n> pictures (GALLERY | SHARED_IMAGE)
 KeltKey  I  Receive: link
 KeltKey  I  Receive: dropped (Welcome not accepted)
 KeltKey  I  Receive: left; <k> pictures not read
+KeltKey  I  Icon offer: image from <host>, <w>x<h>, <n> B | no image from <host>: <reasons>
+KeltKey  I  Icon offer: <host> from <SOURCE>, …   (issuer favicon)
 KeltKey  I  Clipboard: cleared
 KeltKey  I  Clipboard: not ours; left alone
 KeltKey  E  …                                  (any ERROR line: record it verbatim)
@@ -51,6 +53,8 @@ No line may contain a secret, a code, an issuer, a username, the clipboard marke
 **Reading the clipboard.** Paste by a long press in a text field of another app (for example a new note) and *Paste*. Do not use the keyboard's clipboard history: keyboards may keep their own copy, which KeltKey cannot remove (§0.2).
 
 **General rule:** any deviation from an *Expected* line is a defect in this PR; leave the check ⬜ and record it under *Findings*. These are **not** defects, because they are settled decisions: every code needs its own prompt, also on the check screen (M10); there is no backup, no export and no autofill (M23, §0.2); an import has no check screen and goes into the TEE only (M6); duplicates are added (M31); a code copied just before KeltKey loses focus stays on the clipboard until KeltKey has focus again or Android's own one-hour clear (M17); the views do not switch by a horizontal swipe (M12); under TalkBack, controls that keep the Codes list on screen leave an open row open until it expires (T15); a scanned secret leaves traces in memory until garbage collection (§0.2); the photo picker cannot open the Screenshots album (M39); KeltKey reminds the user to delete a picture but cannot delete it (M42); an export from a picture or a link is saved without a check screen (M6); several pictures are read as an export, so a single code among them is skipped (T34); a share before the Welcome acceptance is dropped (M26).
+
+**Test codes:** [verifyr.com's OTP check](https://www.verifyr.com/en/otp/check) creates TOTP secrets with a chosen label, issuer, algorithm, period and digits, shows them as a QR code and an `otpauth://` URL (optionally with the FreeOTP `image` parameter), and checks a generated code. Use it for codes from the camera, a screenshot, a shared image and a link.
 
 ## Checks
 
@@ -245,6 +249,10 @@ No line may contain a secret, a code, an issuer, a username, the clipboard marke
 
 - [ ] **166. Origin pills, table texts and the copies box.** Open the management screen of one code of each origin (camera, gallery, shared picture, shared link, typed, imported) and of an attested passkey.
   *Expected:* the origin pill shows its icon before its word (the imported icon is `install_mobile`, a phone with a down arrow); the passkey's *Attested* pill shows `verified` before its word. *Origin:* reads *Camera*, *Picture from the gallery*, *Picture passed to KeltKey by another app*, *Link passed to KeltKey by another app*, *Typed in by hand* or *Imported from another authenticator app*. Tapping the pill shows only how the code was added (Shared: "…another app passed to KeltKey.", Typed: "This code was added by typing its secret key.", Imported: "…an export of another authenticator app."). Below the table, a box in a neutral (not red) colour, *Where copies of this key may exist*, collapsed on every opening of the screen; tapping its header expands it (TalkBack: "collapsed"/"expanded"), and a rotation keeps it expanded. Expanded it shows first "KeltKey keeps this key in secure hardware. …", then for the imported code the export-app sentence, then the channel's sentence (typed adds the clipboard history sentence), then "The site also knows this key. …" and last "If you are unsure, set up the code again at the site: …".
+  **Result:**
+
+- [ ] **167. Site icon offer.** On verifyr.com create a TOTP code with issuer "Example", label "alice" and an `image` URL of an HTTPS picture (for example `https://www.google.com/favicon.ico`); add it (a) by camera and (b) by tapping its `otpauth://` link. Repeat (a) once with nothing ticked, once with only *Set the domain*, once with both. Then create one without `image` and with issuer "github.com", and one with `image=http://…`.
+  *Expected:* (a) after *Code accepted*, (b) right after the save over the management screen: a dialog *Site icon*, "This code names a picture at www.google.com as its icon.", two unticked checkboxes *Download the icon* and *Set the domain to google.com*, and *OK*. Nothing ticked: no icon, Domain "none", logcat shows no `Icon offer` fetch. Only the domain: Domain "google.com", no icon until a manual refresh. Both: Domain "google.com" and the downloaded picture as the icon (logcat `Icon offer: image from www.google.com`). The issuer "github.com" code shows the dialog with *Download the icon of github.com* and *Set the domain to github.com*. The `http://` image code shows no dialog (camera, no picture) and is saved normally. For a screenshot code the delete-the-picture sentence is in the same dialog.
   **Result:**
 
 ## Findings

@@ -252,6 +252,11 @@
     <string name="received_batch_progress">יובאו %1$d מתוך %2$d קודי ה-QR של הייצוא. אפשר להוסיף את החסרים בעזרת המצלמה או מתמונות.</string>
     <string name="picture_delete_code">צריך למחוק עכשיו את התמונה של קוד ה-QR הזה: היא מכילה את המפתח הסודי.</string>
     <string name="picture_reminder_ok">אישור</string>
+    <string name="icon_offer_title">סמל האתר</string>
+    <string name="icon_offer_image">הקוד הזה מציין תמונה ב-⁨%1$s⁩ כסמל שלו.</string>
+    <string name="icon_offer_download">הורדת הסמל</string>
+    <string name="icon_offer_download_of">הורדת הסמל של ⁨%1$s⁩</string>
+    <string name="icon_offer_set_domain">הגדרת הדומיין ל-⁨%1$s⁩</string>
     <string name="picture_delete_export">עכשיו צריך למחוק כל תמונה של הייצוא הזה: יחד הן מכילות את המפתחות הסודיים של כל החשבונות שבו, וכל מי שמשיג אותן יכול ליצור את אותם קודים.</string>
     <string name="code_manage">ניהול הקוד</string>
     <string name="try_strongbox_again">ניסיון חוזר של StrongBox עבור %1$s</string>

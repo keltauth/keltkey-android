@@ -12,7 +12,7 @@ A code can be added with the camera, by typing, from a picture in the gallery, f
 
 The app gains a bottom navigation bar with **Codes** and **Passkeys** views and opens on Codes, because passkeys are used through Android's passkey sheet and their view is needed only for management. TOTP entries are deleted into the same kind of trash as passkeys, and get site icons the same way as passkeys once the user gives them a domain.
 
-The maintainer's decisions **M1–M47** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+The maintainer's decisions **M1–M48** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 
@@ -210,6 +210,15 @@ The maintainer's decisions **M1–M47** are recorded in the [design's decision l
 5. A broken entry SHALL keep its origin or `verified` icon; the icon SHALL NOT be struck through.
 6. EACH origin pill SHALL show the origin's icon in front of its word, so the icon after the name is explained. THE *Origin:* row of the property table SHALL spell the origin out so that it reads correctly without context: *Camera*, *Picture from the gallery*, *Picture passed to KeltKey by another app*, *Link passed to KeltKey by another app*, *Typed in by hand*, *Imported from another authenticator app*.
 7. BELOW the property table, EVERY code's management screen SHALL show a neutral, collapsible information box *Where copies of this key may exist*, collapsed whenever the screen opens: that KeltKey's copy cannot be copied out; for an imported code, that the export app still holds the key; where else the key may exist for its channel (camera, gallery, shared image, shared link, typed, the last with the keyboard's clipboard history); that the site also knows the key and KeltKey cannot tell how well it is protected; and that setting the code up again at the site makes every old copy useless.
+
+### Requirement 18: Site icon offer (M48)
+
+1. THE parser SHALL read the `image` parameter of an `otpauth://totp` URI and SHALL keep it only if it is an HTTPS address that passes the favicon URL rules (at most 2048 characters); otherwise it SHALL ignore it and still accept the code. THE address SHALL NOT be stored.
+2. RIGHT after a single code from the camera, a picture or a link was saved, IF it had an image address, THE app SHALL show a dialog *Site icon* that names the image's host and offers two checkboxes, both unticked: *Download the icon* and *Set the domain to ‹registrable domain of the image's host›*, and one **OK** button.
+3. IF the code had no image address, no domain yet, and its issuer is a usable domain, THE same dialog SHALL offer *Download the icon of ‹issuer›* and *Set the domain to ‹issuer›*.
+4. ON **OK**, THE app SHALL do only what is ticked: write the domain first, then download the picture (or the issuer's favicon) once and store it as the icon. With both ticked, the downloaded picture SHALL win over the new domain's favicon. NOTHING SHALL be fetched or written when nothing is ticked.
+5. THE domain field SHALL NOT be filled without the user ticking it. THE manual icon refresh SHALL still need a domain (R11.1). A domain set by hand later SHALL replace the icon with its favicon.
+6. FOR a code from a picture, THE delete-the-picture reminder (R15.8) SHALL be shown in the same dialog.
 
 ## Out of scope
 

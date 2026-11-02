@@ -34,6 +34,8 @@ class PendingEntry(
     val periodSeconds: Int,
     val channel: TotpChannel,
     val domain: String?,
+    /** The checked `image` address of the scanned code (M48), kept in memory only until the icon dialog. */
+    val imageUrl: String? = null,
 ) {
     val strongBoxSucceeded: Boolean get() = strongBoxAlias != null
 }
@@ -94,6 +96,7 @@ class TotpImporter(
                     periodSeconds = source.periodSeconds,
                     channel = source.channel,
                     domain = domain,
+                    imageUrl = source.imageUrl,
                 )
             } catch (e: Throwable) {
                 keyStore.delete(sbAlias)

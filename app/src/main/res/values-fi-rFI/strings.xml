@@ -238,6 +238,11 @@
     <string name="received_batch_progress">Viennin QR-koodeja tuotu: %1$d/%2$d. Lisää puuttuvat kameralla tai kuvista.</string>
     <string name="picture_delete_code">Poista tämän QR-koodin kuva nyt: siinä on salainen avain.</string>
     <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Sivuston kuvake</string>
+    <string name="icon_offer_image">Tämä koodi ilmoittaa kuvakkeekseen kuvan osoitteessa %1$s.</string>
+    <string name="icon_offer_download">Lataa kuvake</string>
+    <string name="icon_offer_download_of">Lataa kuvake: %1$s</string>
+    <string name="icon_offer_set_domain">Aseta verkkotunnukseksi %1$s</string>
     <string name="picture_delete_export">Poista nyt kaikki tämän viennin kuvat: yhdessä niissä ovat sen kaikkien tilien salaiset avaimet, ja kuka tahansa, joka saa ne, voi luoda samat koodit.</string>
     <string name="code_manage">Hallinnoi koodia</string>
     <string name="try_strongbox_again">Kokeile StrongBox-sirua uudelleen: %1$s</string>

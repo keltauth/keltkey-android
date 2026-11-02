@@ -16,6 +16,11 @@ class TotpSource(
     val digits: Int,
     val periodSeconds: Int,
     val channel: TotpChannel,
+    /**
+     * The FreeOTP `image` parameter (totp-codes M48): an HTTPS address that passes the favicon URL
+     * rules, else null. Never fetched without the user's consent, never stored.
+     */
+    val imageUrl: String? = null,
 )
 
 /** Result of [OtpAuthUri.parse]. */
@@ -85,6 +90,9 @@ object OtpAuthUri {
         val issuer = EntryText.clean(issuerParam ?: "", EntryText.MAX_ISSUER)
             .ifEmpty { EntryText.clean(labelIssuer, EntryText.MAX_ISSUER) }
         val userName = EntryText.clean(labelUser, EntryText.MAX_USER_NAME)
+        // An unusable image address is ignored, never a reason to refuse the code (M48).
+        val imageUrl = params["image"]?.let { percentDecode(text, it.first, it.last + 1, plusIsSpace = false) }
+            ?.trim()?.let(::imageAddress)
 
         val bytes = decodeSecret(text, secretRange.first, secretRange.last + 1) ?: return ParsedUri.Invalid("secret")
         if (bytes.size !in MIN_SECRET_BYTES..MAX_SECRET_BYTES) {
@@ -92,8 +100,22 @@ object OtpAuthUri {
             return ParsedUri.Invalid("secret length")
         }
         return ParsedUri.Totp(
-            TotpSource(TotpSecret(bytes, algorithm), issuer, userName, algorithm, digits, period, channel),
+            TotpSource(TotpSecret(bytes, algorithm), issuer, userName, algorithm, digits, period, channel, imageUrl),
         )
+    }
+
+    /** At most this long; a longer `image` value is ignored. */
+    const val MAX_IMAGE_URL = 2048
+
+    /** [value] if it is an address the favicon fetcher may open (HTTPS, a DNS host, §10.4), else null. */
+    internal fun imageAddress(value: String): String? {
+        if (value.isEmpty() || value.length > MAX_IMAGE_URL) return null
+        val uri = try {
+            java.net.URI(value)
+        } catch (e: java.net.URISyntaxException) {
+            return null
+        }
+        return if (net.keltsch.keltkey.favicon.UrlPolicy.allowed(uri)) uri.toString() else null
     }
 
     /** First occurrence of each parameter name, as the index range of its raw value. */

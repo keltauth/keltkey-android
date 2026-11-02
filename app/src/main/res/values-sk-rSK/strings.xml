@@ -256,6 +256,11 @@
     <string name="received_batch_progress">Importované QR kódy exportu: %1$d z %2$d. Chýbajúce pridajte fotoaparátom alebo z obrázkov.</string>
     <string name="picture_delete_code">Teraz odstráňte obrázok tohto QR kódu: obsahuje tajný kľúč.</string>
     <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Ikona webu</string>
+    <string name="icon_offer_image">Tento kód uvádza ako svoju ikonu obrázok na %1$s.</string>
+    <string name="icon_offer_download">Stiahnuť ikonu</string>
+    <string name="icon_offer_download_of">Stiahnuť ikonu z %1$s</string>
+    <string name="icon_offer_set_domain">Nastaviť doménu na %1$s</string>
     <string name="picture_delete_export">Teraz odstráňte všetky obrázky tohto exportu: spolu obsahujú tajné kľúče všetkých jeho účtov a ktokoľvek ich získa, môže vytvárať rovnaké kódy.</string>
     <string name="code_manage">Spravovať kód</string>
     <string name="try_strongbox_again">Skúsiť znova StrongBox pre %1$s</string>

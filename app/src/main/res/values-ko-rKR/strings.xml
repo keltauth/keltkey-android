@@ -230,6 +230,11 @@
     <string name="received_batch_progress">내보내기의 QR 코드 %2$d개 중 %1$d개를 가져왔습니다. 누락된 코드는 카메라나 사진으로 추가하세요.</string>
     <string name="picture_delete_code">지금 이 QR 코드의 사진을 삭제하세요: 사진에 비밀 키가 들어 있습니다.</string>
     <string name="picture_reminder_ok">확인</string>
+    <string name="icon_offer_title">사이트 아이콘</string>
+    <string name="icon_offer_image">이 코드는 %1$s의 이미지를 아이콘으로 지정합니다.</string>
+    <string name="icon_offer_download">아이콘 다운로드</string>
+    <string name="icon_offer_download_of">%1$s의 아이콘 다운로드</string>
+    <string name="icon_offer_set_domain">도메인을 %1$s(으)로 설정</string>
     <string name="picture_delete_export">지금 이 내보내기의 사진을 모두 삭제하세요: 사진들을 합치면 모든 계정의 비밀 키가 들어 있어, 사진을 손에 넣은 사람은 누구나 같은 코드를 생성할 수 있습니다.</string>
     <string name="code_manage">코드 관리</string>
     <string name="try_strongbox_again">%1$s에 StrongBox 다시 시도</string>

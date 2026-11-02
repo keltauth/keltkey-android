@@ -65,6 +65,7 @@ import net.keltsch.keltkey.ui.codes.AddCodeViewModel
 import net.keltsch.keltkey.ui.codes.CameraPermission
 import net.keltsch.keltkey.ui.codes.CodeItem
 import net.keltsch.keltkey.ui.codes.CodesRoute
+import net.keltsch.keltkey.ui.codes.IconOffer
 import net.keltsch.keltkey.ui.codes.CodesViewModel
 import net.keltsch.keltkey.ui.codes.TapResult
 import net.keltsch.keltkey.ui.codes.cameraPermission
@@ -131,6 +132,7 @@ class MainActivity : FragmentActivity() {
                     readPicture = container.qrImageReader::read,
                     ownPackage = packageName,
                     onSaved = { fetchTypedIcon(container, it) },
+                    applyIconOffer = { offer, download, setDomain -> applyIconOffer(container, offer, download, setDomain) },
                 )
             }
         }
@@ -641,6 +643,19 @@ class MainActivity : FragmentActivity() {
 
     private companion object {
         const val TAG = "KeltKey"
+
+        /** The ticked choices of a code's icon offer (M48): domain first, then the one download. */
+        fun applyIconOffer(container: AppContainer, offer: IconOffer, download: Boolean, setDomain: Boolean) {
+            val domain = offer.domain?.takeIf { setDomain }
+            container.faviconService.applyCodeIconOffer(
+                entryId = offer.id,
+                imageUrl = offer.imageUrl,
+                iconHost = offer.iconHost,
+                download = download,
+                setDomain = domain?.let { d -> suspend { container.totpRepository.setDomain(offer.id, d) } },
+                store = { container.totpRepository.setIcon(offer.id, it) },
+            )
+        }
 
         /** A saved typed entry with a domain gets its site icon fetched once (§7.4, §10.4). */
         fun fetchTypedIcon(container: AppContainer, saved: PendingEntry) {

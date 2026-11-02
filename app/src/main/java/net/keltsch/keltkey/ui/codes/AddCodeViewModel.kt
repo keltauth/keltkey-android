@@ -64,6 +64,8 @@ class AddCodeViewModel(
     private val ownPackage: String,
     /** After *Code accepted* saved [PendingEntry]: `MainActivity` fetches a typed entry's site icon (§10.4). */
     private val onSaved: (PendingEntry) -> Unit,
+    /** The user's ticked choices of an icon offer (M48): `MainActivity` hands them to `FaviconService`. */
+    private val applyIconOffer: (IconOffer, download: Boolean, setDomain: Boolean) -> Unit,
     private val wallClock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -117,20 +119,31 @@ class AddCodeViewModel(
      */
     val openAfterSave: StateFlow<String?> = _openAfterSave.asStateFlow()
 
-    private val _savedReminder = MutableStateFlow(Reminder.NONE)
+    private val _afterSave = MutableStateFlow<AfterSave?>(null)
 
     /**
-     * The delete-the-picture reminder after a code from a picture was saved (M42): a dialog that stays
-     * until [reminderAcknowledged], across app switches and rotations.
+     * The dialog after a code was saved (M42, M48): the delete-the-picture reminder and the icon offer.
+     * It stays until [afterSaveAnswered], across app switches and rotations; never saved state.
      */
-    val savedReminder: StateFlow<Reminder> = _savedReminder.asStateFlow()
+    val afterSave: StateFlow<AfterSave?> = _afterSave.asStateFlow()
 
     fun openedAfterSave() {
         _openAfterSave.value = null
     }
 
-    fun reminderAcknowledged() {
-        _savedReminder.value = Reminder.NONE
+    /**
+     * *OK* in the after-save dialog: applies the ticked choices of the icon offer (M48); nothing
+     * ticked fetches and writes nothing.
+     */
+    fun afterSaveAnswered(download: Boolean, setDomain: Boolean) {
+        val a = _afterSave.value ?: return
+        _afterSave.value = null
+        val offer = a.offer ?: return
+        if (download || (setDomain && offer.domain != null)) applyIconOffer(offer, download, setDomain && offer.domain != null)
+    }
+
+    private fun showAfterSave(id: String, reminder: Reminder, offer: IconOffer?) {
+        if (reminder != Reminder.NONE || offer != null) _afterSave.value = AfterSave(id, reminder, offer)
     }
 
     private val _error = MutableStateFlow<AddError?>(null)
@@ -250,6 +263,8 @@ class AddCodeViewModel(
      */
     private fun importDirect(source: TotpSource, sink: (ScanState?) -> Unit) {
         val started = generation
+        val issuer = source.issuer
+        val imageUrl = source.imageUrl
         _busy.value = true
         sink(ScanState.Importing)
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -277,10 +292,12 @@ class AddCodeViewModel(
                 }
                 return@launch
             }
+            val offer = iconOffer(id, imageUrl, issuer, domain = null)
             if (CheckFlow.isStale(started, generation)) return@launch    // saved; the user went elsewhere
             _busy.value = false
             sink(null)
             _openAfterSave.value = id
+            showAfterSave(id, Reminder.NONE, offer)
         }
     }
 
@@ -601,8 +618,13 @@ class AddCodeViewModel(
                 _pending.value = null
                 _check.value = null
             }
-            // A code from a picture: the reminder to delete the picture comes after the save (M42).
-            _savedReminder.value = reminder(p.channel, exportRead = false, codeRead = true)
+            // A code from a picture: the reminder to delete the picture comes after the save (M42), with
+            // the icon offer of an image address or a domain-like issuer (M48).
+            showAfterSave(
+                p.id,
+                reminder(p.channel, exportRead = false, codeRead = true),
+                iconOffer(p.id, p.imageUrl, p.issuer, p.domain),
+            )
             onSaved(p)
         }
     }
@@ -670,6 +692,7 @@ class AddCodeViewModel(
         periodSeconds = p.periodSeconds,
         channel = p.channel,
         domain = p.domain,
+        imageUrl = p.imageUrl,
     )
 
     private companion object {

@@ -335,6 +335,9 @@ No emulator or StrongBox device was available during development, so these are c
 162. ⬜ **The passkey `verified` icon** — an attested passkey shows the `verified` icon after its name in the list and the detail header, no 🪪 appears anywhere, *Attestation tag:* shows the plain tag, and TalkBack still says "attested".
 163. ⬜ **Icons in both themes and in RTL** — every icon is clearly visible in the light and the dark theme and about as tall as the name's letters; under ar-XB the icons sit to the left of the name and are not mirrored.
 164. ⬜ **Translations of the new texts** — in every catalog folder the *Use a picture instead* button and the *Camera* origin pill show that folder's texts (table in the device test).
+165. ⬜ **Same-phone check screen, reminder after the save, link without a check** — the check screen survives a switch to the browser; the delete-the-picture reminder appears after *Code accepted* and stays until *OK*; a single code from a link is saved without a check screen and its management screen opens.
+166. ⬜ **Origin pills, table texts and the copies box** — each origin pill shows its icon before its word, *Origin:* spells the origin out, and the collapsed *Where copies of this key may exist* box lists the copies for that origin.
+167. ⬜ **Site icon offer** — a code with an `image` parameter (created on [verifyr.com](https://www.verifyr.com/en/otp/check)) or a domain-like issuer offers *Download the icon* and *Set the domain to …* after the save, both unticked; only what is ticked happens.
 
 ## License
 

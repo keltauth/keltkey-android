@@ -246,6 +246,11 @@
     <string name="received_batch_progress">Códigos QR de la exportación importados: %1$d de %2$d. Añade los que faltan con la cámara o desde imágenes.</string>
     <string name="picture_delete_code">Elimina ahora la imagen de este código QR: contiene la clave secreta.</string>
     <string name="picture_reminder_ok">Aceptar</string>
+    <string name="icon_offer_title">Icono del sitio web</string>
+    <string name="icon_offer_image">Este código indica una imagen en %1$s como su icono.</string>
+    <string name="icon_offer_download">Descargar el icono</string>
+    <string name="icon_offer_download_of">Descargar el icono de %1$s</string>
+    <string name="icon_offer_set_domain">Establecer el dominio en %1$s</string>
     <string name="picture_delete_export">Ahora elimina todas las imágenes de esta exportación: juntas contienen las claves secretas de todas sus cuentas, y cualquiera que las consiga puede generar los mismos códigos.</string>
     <string name="code_manage">Gestionar código</string>
     <string name="try_strongbox_again">Volver a probar StrongBox para %1$s</string>

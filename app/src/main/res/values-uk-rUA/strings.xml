@@ -255,6 +255,11 @@
     <string name="received_batch_progress">Імпортовано QR-кодів експорту: %1$d з %2$d. Додайте відсутні за допомогою камери або із зображень.</string>
     <string name="picture_delete_code">Видаліть зображення цього QR-коду зараз: воно містить секретний ключ.</string>
     <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Значок сайту</string>
+    <string name="icon_offer_image">Цей код указує як свій значок зображення на %1$s.</string>
+    <string name="icon_offer_download">Завантажити значок</string>
+    <string name="icon_offer_download_of">Завантажити значок із %1$s</string>
+    <string name="icon_offer_set_domain">Установити домен %1$s</string>
     <string name="picture_delete_export">Тепер видаліть усі зображення цього експорту: разом вони містять секретні ключі всіх його облікових записів, і будь-хто, хто їх отримає, зможе створювати ті самі коди.</string>
     <string name="code_manage">Керувати кодом</string>
     <string name="try_strongbox_again">Спробувати StrongBox знову для %1$s</string>
