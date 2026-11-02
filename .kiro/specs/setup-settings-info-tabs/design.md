@@ -46,11 +46,16 @@ No data in Room changes. The only new stored value is `provider_setup_done` in `
 ```kotlin
 /** Set once KeltKey was seen turned on after acceptance (setup-settings-info-tabs T1); never cleared by the app. */
 var providerSetupDone: Boolean
-    get() = prefs.getBoolean(KEY_PROVIDER_SETUP_DONE, false)
+    get() = try {
+        prefs.getBoolean(KEY_PROVIDER_SETUP_DONE, false)
+    } catch (e: ClassCastException) {
+        Log.w(TAG, "AppSettings: provider_setup_done unreadable; treating as not done", e)
+        false
+    }
     set(value) { prefs.edit().putBoolean(KEY_PROVIDER_SETUP_DONE, value).apply() }
-
-private const val KEY_PROVIDER_SETUP_DONE = "provider_setup_done"
 ```
+
+`KEY_PROVIDER_SETUP_DONE = "provider_setup_done"` joins `KEY_SEND_ATTESTATION` in `AppSettings`' `private companion object`. A value of another type, for example from a hand-edited file, reads as *not done*, as `sendAttestation` does, so it cannot crash `onCreate`; the setup step is shown and the next `Enabled` read overwrites the value.
 
 `MainActivity` keeps `setupDone` as a `mutableStateOf` property, read in `onCreate` and `onResume` together with `acceptance` and `providerState`. A helper runs after every read of the provider status and after Continue:
 
@@ -90,9 +95,9 @@ fun startScreen(accepted: Boolean, provider: ProviderState, setupDone: Boolean):
 
 fun shownScreen(requested: AppScreen, accepted: Boolean, provider: ProviderState, setupDone: Boolean): AppScreen = when {
     provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
-    requested == AppScreen.NO_CREDENTIAL_MANAGER -> startScreen(accepted, provider, setupDone)
     !accepted -> AppScreen.WELCOME
     setupPending(accepted, provider, setupDone) -> AppScreen.SETUP
+    requested == AppScreen.NO_CREDENTIAL_MANAGER -> startScreen(accepted, provider, setupDone)
     requested == AppScreen.WELCOME || requested == AppScreen.SETUP -> AppScreen.INFO
     else -> requested
 }
@@ -146,17 +151,19 @@ NavigationBar {
         selected = view == MainView.SETTINGS,
         onClick = { view = MainView.SETTINGS },
         icon = {
-            val off = stringResource(R.string.status_disabled, appName)
-            BadgedBox(badge = { if (showOffBadge(providerState, setupDone)) Badge(Modifier.semantics { contentDescription = off }) }) {
-                Icon(Icons.Filled.Settings, contentDescription = null)
-            }
+            // Visual only: NavigationBarItem clears the icon slot's semantics when it has a label.
+            BadgedBox(badge = { if (offBadge) Badge() }) { Icon(Icons.Filled.Settings, contentDescription = null) }
         },
-        label = { Text(stringResource(R.string.nav_settings)) },
+        label = {
+            val settings = stringResource(R.string.nav_settings)
+            val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.app_name))
+            Text(settings, Modifier.semantics { if (offBadge) contentDescription = spoken })
+        },
     )
 }
 ```
 
-`Badge()` without content is the small dot, in the theme's error colour. `NavigationBarItem` merges its descendants, so TalkBack reads "Settings, ‹app name› is turned off" plus the tab's selected state (R5.1). `Icons.Filled.Settings` comes from `material-icons-core`, already used for `Icons.Filled.Info`.
+with `val offBadge = showOffBadge(providerState, setupDone)` above the `NavigationBar`. `Badge()` without content is the small dot, in the theme's error colour. In material3 1.4.0 (BOM 2026.09.00), `NavigationBarItem` wraps the icon slot in `clearAndSetSemantics {}` whenever the item has a label and `alwaysShowLabel` is `true` (the default), so the badge carries no semantics and the label carries the announcement: TalkBack reads `nav_settings_off`, "Settings, ‹app name› is turned off", while the badge is shown and "Settings" otherwise (R5.1). The item's `selectable(role = Role.Tab)` adds the tab role and the selected state. The announcement is one localizable string because Arabic, Chinese and Japanese use other commas. `Icons.Filled.Settings` comes from `material-icons-core`, already used for `Icons.Filled.Info`.
 
 ## 4. Top bar and card (`ui/credentials/ListParts.kt`)
 
@@ -177,7 +184,7 @@ fun InfoAction(onOpenInfo: () -> Unit) {
 }
 ```
 
-`CodeListScreen` and `CredentialListScreen` use `KeltKeyTopBar` and drop `stoppedAlgorithms` and `onTryStrongBox` from their parameters (and so do `CodesRoute` and `CredentialsRoute`). Both list screens get a slot `offCard: @Composable () -> Unit`, placed in the `Scaffold` content above the existing list content, outside the `LazyColumn`, so the list's indices and `LazyListState` are unaffected. `MainActivity` passes the same lambda to both:
+`CodeListScreen` and `CredentialListScreen` use `KeltKeyTopBar` and drop `stoppedAlgorithms` and `onTryStrongBox` from their parameters (and so do `CodesRoute` and `CredentialsRoute`). Both list screens get a slot `offCard: @Composable () -> Unit` and wrap their whole `Scaffold` content in `Column(Modifier.fillMaxSize().padding(padding)) { offCard(); Box(Modifier.weight(1f).fillMaxWidth()) { /* the existing when */ } }`. The branches of the `when` drop their own `.padding(padding)`, and the loading and empty boxes use `fillMaxSize()` inside the `Box`. The card is therefore shown above the search field, also while the list is loading or empty, and it never enters the `LazyColumn`, so the list's indices and `LazyListState` are unaffected. `MainActivity` passes the same lambda to both:
 
 ```kotlin
 @Composable
@@ -259,7 +266,7 @@ fun InfoScreen(
 ```
 
 - `Scaffold` with the existing `TopAppBar` "← Info". Below it, inside the content, a `PrimaryTabRow(selectedTabIndex = tab.ordinal)` with two `Tab`s: `nav_codes`, then `nav_passkeys`, the same labels and order as the navigation bar.
-- Each tab's content is its own scrolling `Column` (20 dp padding, 16 dp spacing). Its `ScrollState` is `rememberScrollState()` held per tab at the top of `InfoScreen`, so each tab keeps its position. Its expansion states are `rememberSaveable` per tab.
+- Each tab's content is its own scrolling `Column` (20 dp padding, 16 dp spacing). Its `ScrollState` is `rememberScrollState()` held per tab at the top of `InfoScreen`, so each tab keeps its position. All expansion states are declared at the top of `InfoScreen`, next to the two `ScrollState`s, as `rememberSaveable` Booleans: `codesWarningExpanded`, `computerExpanded` and `passkeysWarningExpanded`, all initially `false`. They are passed into the tab content, so switching tabs keeps them.
 - **Both tabs end with** the two full-width `OutlinedButton`s *Show codes* then *Show passkeys*, below the Warning section, as today (G7 M36).
 - **Codes tab:** `AppHeader()` and `info_codes_intro`; a plain *Adding a code* block, styled like *Creating a passkey* (heading `info_codes_add_heading` with `heading()` semantics, then `info_codes_add`); the same collapsed red Warning section.
 - **Passkeys tab:** `AppIntro()`; the *Creating a passkey* block (heading, `onboarding_create`, `onboarding_create_try`) unchanged; the collapsed `InfoSection` *Creating a passkey from a computer* unchanged; the collapsed red Warning `InfoSection` with `WarningParagraphs()` and `AcceptedStatement(...)` unchanged.
@@ -286,16 +293,19 @@ English texts in `values/strings.xml`. Each change is applied to `i18n/TRANSLATI
 | Key | English text | Where |
 |---|---|---|
 | `nav_settings` | Settings | Third navigation bar item |
+| `nav_settings_off` | Settings, %1$s is turned off | TalkBack text (contentDescription) of the Settings navigation item while the badge is shown |
 | `setup_step_intro` | Turn on %1$s as a passkey provider to finish the setup. Until then, %1$s cannot create passkeys. | Setup step, below the heading |
 | `settings_provider_heading` | Passkey provider | Settings tab, first heading |
 | `settings_strongbox_heading` | StrongBox | Settings tab, third heading |
 | `settings_strongbox_stopped` | %1$s has stopped using StrongBox for the algorithms below and stores their new codes in the TEE only. Trying StrongBox again affects only new codes; existing codes stay as they are. | Settings tab, StrongBox section |
 | `provider_off_card` | %1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys. | Card on the Codes and Passkeys tabs |
 | `provider_off_card_settings` | Show settings | The card's button |
-| `provider_off_card_dismiss` | Dismiss | TalkBack label of the card's close button |
+| `provider_off_card_dismiss` | Dismiss | TalkBack label (contentDescription) of the card's close icon button; a button label in the language's button verb form, not a click-action label like `explain_dismiss` |
 | `info_codes_intro` | %1$s also keeps TOTP codes, the one-time codes many sites ask for when you sign in. Each code's key is imported into the phone's StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out — not even by %1$s. Every code is shown only after you confirm with your fingerprint, face or screen lock. | Info page, Codes tab, below the app name |
 | `info_codes_add_heading` | Adding a code | Info page, Codes tab, heading |
 | `info_codes_add` | 1. When a site shows a QR code for an authenticator app, tap + in %1$s's Codes view and scan it.\n2. Instead of scanning, you can tap "Use text instead" to type the secret key, or "Use a picture instead" to pick a picture of the QR code.\n3. To move codes from Google Authenticator, scan its export QR codes the same way. | Info page, Codes tab, below its heading |
+
+The added keys go in a new group `<!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->` at the end of `values/strings.xml` and of every catalog folder, with a matching `### Setup step, Settings tab and Info tabs` section at the end of the catalog's *Messages*. Changed keys stay where they are.
 
 The quoted labels in `info_codes_add` are the keys `use_text_instead` and `use_picture_instead`; translations quote their own translations of those keys, with the language's quotation marks.
 

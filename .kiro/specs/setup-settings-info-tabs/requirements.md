@@ -34,7 +34,7 @@ Passkeys are the main use case; codes are secondary. There is no codes-only use.
 3. THE setup step SHALL offer no way to skip it and no back arrow. System back SHALL leave the app, as on the Welcome page.
 4. WHEN the provider status becomes `Enabled` while a current acceptance exists, THE app SHALL store *setup done* before anything else reads it.
 5. WHEN setup stops being pending while the setup step is shown (typically on returning from Android's passkey settings), THE app SHALL show the Info page on its *Passkeys* tab without user action.
-6. WHILE the provider status is `Unknown` and setup is not done, setup SHALL be pending. After the user has tapped *Open passkey settings* on the setup step and returned, THE setup step SHALL show a *Continue* button while the status is still `Unknown`; tapping it SHALL store *setup done*. After setup is done, an `Unknown` status SHALL NOT bring back the setup step.
+6. WHILE the provider status is `Unknown` and setup is not done, setup SHALL be pending. Once the user has tapped *Open passkey settings* on the setup step, THE setup step SHALL show a *Continue* button while the status is still `Unknown`; tapping it SHALL store *setup done*. After setup is done, an `Unknown` status SHALL NOT bring back the setup step.
 7. WHILE setup is pending, a shared picture or a link SHALL be dropped as before acceptance (G7 M26), with an INFO log naming the reason.
 
 ### R2 Start and navigation
