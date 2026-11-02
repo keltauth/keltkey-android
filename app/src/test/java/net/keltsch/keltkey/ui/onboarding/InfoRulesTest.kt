@@ -1,9 +1,8 @@
 package net.keltsch.keltkey.ui.onboarding
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
@@ -14,49 +13,80 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
- * The main activity's navigation rules, the Setup default, the Info page's scroll decision and the
- * acceptance date (welcome-gate-info-page §6.1, T6, T16, T23). What this pins is the gate: without a
- * Credential Manager nothing but the blocking screen is shown (M12), without acceptance nothing but
- * the Welcome page, whatever screen was requested; a fresh start opens the Info page only while
- * KeltKey is turned off (M16), the passkey list while it is turned on or its status is unknown (M13);
- * Setup opens expanded unless KeltKey is known to be turned on (M10); where the Info page scrolls
- * (M14, M15, T24, T25); and the acceptance date (M19).
+ * The main activity's navigation rules, the setup step's Continue, the Info tab, the "turned off"
+ * badge and card, and the acceptance date (setup-settings-info-tabs §3, §9). What this pins is the
+ * gate: without a Credential Manager nothing but the blocking screen is shown (welcome-gate-info-page
+ * M12), without acceptance nothing but the Welcome page, while setup is pending nothing but the setup
+ * step, whatever screen was requested (M2, M12, T2); once setup is done a fresh start opens the main
+ * screen (M4); (i) opens the Info tab of the view it came from (T4); the badge and the card show only
+ * while KeltKey is turned off after setup, the card never on Settings and never once dismissed (M9,
+ * M10); and the acceptance date (welcome-gate-info-page M19).
  */
 class InfoRulesTest {
 
     /** Every provider status that comes with a Credential Manager. */
     private val present = ProviderState.entries - ProviderState.NoCredentialManager
 
+    /** The statuses under which setup is pending until it is done (M12). */
+    private val notOn = listOf(ProviderState.Disabled, ProviderState.Unknown)
+
+    private val booleans = listOf(false, true)
+
+    @Test
+    fun withoutACredentialManagerTheStartIsTheBlockingScreen() {
+        for (accepted in booleans) {
+            for (setupDone in booleans) {
+                assertEquals(
+                    "$accepted $setupDone",
+                    AppScreen.NO_CREDENTIAL_MANAGER,
+                    startScreen(accepted, ProviderState.NoCredentialManager, setupDone),
+                )
+            }
+        }
+    }
+
     @Test
     fun aNotAcceptedStartOpensTheWelcomePage() {
         for (provider in present) {
-            assertEquals(provider.toString(), AppScreen.WELCOME, startScreen(accepted = false, provider))
+            for (setupDone in booleans) {
+                assertEquals("$provider $setupDone", AppScreen.WELCOME, startScreen(accepted = false, provider, setupDone))
+            }
+        }
+    }
+
+    @Test
+    fun anAcceptedStartWhileSetupIsPendingOpensTheInfoPage() {
+        for (provider in notOn) {
+            assertEquals(provider.toString(), AppScreen.INFO, startScreen(accepted = true, provider, setupDone = false))
         }
     }
 
     @Test
     fun anAcceptedStartWhileKeltKeyIsOnOpensTheMainScreen() {
-        assertEquals(AppScreen.MAIN, startScreen(accepted = true, ProviderState.Enabled))
+        for (setupDone in booleans) {
+            assertEquals(setupDone.toString(), AppScreen.MAIN, startScreen(accepted = true, ProviderState.Enabled, setupDone))
+        }
     }
 
     @Test
-    fun anAcceptedStartWithAnUnknownStatusOpensTheMainScreen() {
-        assertEquals(AppScreen.MAIN, startScreen(accepted = true, ProviderState.Unknown))
+    fun anAcceptedStartAfterSetupOpensTheMainScreen() {
+        for (provider in notOn) {
+            assertEquals(provider.toString(), AppScreen.MAIN, startScreen(accepted = true, provider, setupDone = true))
+        }
     }
 
     @Test
-    fun anAcceptedStartWhileKeltKeyIsOffOpensTheInfoPage() {
-        assertEquals(AppScreen.INFO, startScreen(accepted = true, ProviderState.Disabled))
-    }
-
-    @Test
-    fun withoutACredentialManagerTheStartIsTheBlockingScreen() {
-        for (accepted in listOf(false, true)) {
-            assertEquals(
-                accepted.toString(),
-                AppScreen.NO_CREDENTIAL_MANAGER,
-                startScreen(accepted, ProviderState.NoCredentialManager),
-            )
+    fun withoutACredentialManagerEveryScreenShowsTheBlockingScreen() {
+        for (requested in AppScreen.entries) {
+            for (accepted in booleans) {
+                for (setupDone in booleans) {
+                    assertEquals(
+                        "$requested $accepted $setupDone",
+                        AppScreen.NO_CREDENTIAL_MANAGER,
+                        shownScreen(requested, accepted, ProviderState.NoCredentialManager, setupDone),
+                    )
+                }
+            }
         }
     }
 
@@ -64,56 +94,88 @@ class InfoRulesTest {
     fun withoutAcceptanceEveryRequestedScreenShowsTheWelcomePage() {
         for (requested in AppScreen.entries) {
             for (provider in present) {
-                assertEquals("$requested $provider", AppScreen.WELCOME, shownScreen(requested, accepted = false, provider))
+                for (setupDone in booleans) {
+                    assertEquals(
+                        "$requested $provider $setupDone",
+                        AppScreen.WELCOME,
+                        shownScreen(requested, accepted = false, provider, setupDone),
+                    )
+                }
             }
         }
     }
 
     @Test
-    fun withoutACredentialManagerEveryScreenShowsTheBlockingScreen() {
+    fun whileSetupIsPendingEveryRequestedScreenShowsTheSetupStep() {
         for (requested in AppScreen.entries) {
-            for (accepted in listOf(false, true)) {
+            for (provider in notOn) {
                 assertEquals(
-                    "$requested $accepted",
-                    AppScreen.NO_CREDENTIAL_MANAGER,
-                    shownScreen(requested, accepted, ProviderState.NoCredentialManager),
+                    "$requested $provider",
+                    AppScreen.SETUP,
+                    shownScreen(requested, accepted = true, provider, setupDone = false),
                 )
             }
         }
     }
 
     @Test
-    fun aRestoredBlockingScreenWithACredentialManagerStartsAfresh() {
-        assertEquals(AppScreen.MAIN, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Enabled))
-        assertEquals(AppScreen.MAIN, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Unknown))
-        assertEquals(AppScreen.INFO, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Disabled))
-        assertEquals(AppScreen.WELCOME, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = false, ProviderState.Enabled))
-    }
-
-    @Test
-    fun aWelcomePageRequestedAfterAcceptanceShowsTheInfoPage() {
-        for (provider in present) {
-            assertEquals(provider.toString(), AppScreen.INFO, shownScreen(AppScreen.WELCOME, accepted = true, provider))
-        }
-    }
-
-    @Test
-    fun afterAcceptanceEveryOtherScreenIsShownAsRequested() {
-        for (requested in listOf(AppScreen.INFO, AppScreen.MAIN)) {
+    fun theSetupStepIsNeverShownWhileKeltKeyIsOnOrOnceSetupIsDone() {
+        for (requested in AppScreen.entries) {
             for (provider in present) {
-                assertEquals("$requested $provider", requested, shownScreen(requested, accepted = true, provider))
+                for (setupDone in booleans) {
+                    if (provider != ProviderState.Enabled && !setupDone) continue
+                    assertNotEquals(
+                        "$requested $provider $setupDone",
+                        AppScreen.SETUP,
+                        shownScreen(requested, accepted = true, provider, setupDone),
+                    )
+                }
             }
         }
     }
 
     @Test
-    fun backOnTheBlockingScreenLeavesTheApp() {
-        assertNull(backTarget(AppScreen.NO_CREDENTIAL_MANAGER))
+    fun aWelcomePageOrSetupStepRequestedAfterSetupShowsTheInfoPage() {
+        for (requested in listOf(AppScreen.WELCOME, AppScreen.SETUP)) {
+            for (provider in present) {
+                assertEquals("$requested $provider", AppScreen.INFO, shownScreen(requested, accepted = true, provider, setupDone = true))
+            }
+            assertEquals(requested.toString(), AppScreen.INFO, shownScreen(requested, accepted = true, ProviderState.Enabled, setupDone = false))
+        }
     }
 
     @Test
-    fun backOnTheWelcomePageTakesTheDefaultPath() {
+    fun aRestoredBlockingScreenWithACredentialManagerStartsAfresh() {
+        for (setupDone in booleans) {
+            assertEquals(AppScreen.MAIN, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Enabled, setupDone))
+            assertEquals(AppScreen.WELCOME, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = false, ProviderState.Enabled, setupDone))
+        }
+        for (provider in notOn) {
+            assertEquals(AppScreen.MAIN, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, provider, setupDone = true))
+        }
+    }
+
+    @Test
+    fun afterSetupTheInfoPageAndTheMainScreenAreShownAsRequested() {
+        for (requested in listOf(AppScreen.INFO, AppScreen.MAIN)) {
+            for (provider in present) {
+                for (setupDone in booleans) {
+                    if (provider != ProviderState.Enabled && !setupDone) continue
+                    assertEquals(
+                        "$requested $provider $setupDone",
+                        requested,
+                        shownScreen(requested, accepted = true, provider, setupDone),
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun backOnTheBlockingScreenTheWelcomePageAndTheSetupStepLeavesTheApp() {
+        assertNull(backTarget(AppScreen.NO_CREDENTIAL_MANAGER))
         assertNull(backTarget(AppScreen.WELCOME))
+        assertNull(backTarget(AppScreen.SETUP))
     }
 
     @Test
@@ -127,75 +189,53 @@ class InfoRulesTest {
     }
 
     @Test
-    fun setupIsCollapsedByDefaultWhenKeltKeyIsTurnedOn() {
-        assertFalse(setupExpandedByDefault(ProviderState.Enabled))
-    }
-
-    @Test
-    fun setupIsExpandedByDefaultWhenKeltKeyIsTurnedOff() {
-        assertTrue(setupExpandedByDefault(ProviderState.Disabled))
-    }
-
-    @Test
-    fun setupIsExpandedByDefaultWhenTheStatusIsUnknown() {
-        assertTrue(setupExpandedByDefault(ProviderState.Unknown))
-    }
-
-    @Test
-    fun anOpeningWhileKeltKeyIsOffScrollsToSetup() {
-        assertEquals(InfoScroll.SETUP, infoScrollTarget(null, ProviderState.Disabled))
-    }
-
-    @Test
-    fun anOpeningWhileKeltKeyIsOnDoesNotScroll() {
-        assertEquals(InfoScroll.NONE, infoScrollTarget(null, ProviderState.Enabled))
-    }
-
-    @Test
-    fun anOpeningWithAnUnknownStatusDoesNotScroll() {
-        assertEquals(InfoScroll.NONE, infoScrollTarget(null, ProviderState.Unknown))
-    }
-
-    @Test
-    fun anUnchangedStatusNeverScrolls() {
-        for (state in ProviderState.entries) {
-            assertEquals(state.toString(), InfoScroll.NONE, infoScrollTarget(state, state))
+    fun continueIsShownOnlyForAnUnknownStatusAfterTheSettingsWereOpened() {
+        for (provider in ProviderState.entries) {
+            for (settingsOpened in booleans) {
+                assertEquals(
+                    "$provider $settingsOpened",
+                    provider == ProviderState.Unknown && settingsOpened,
+                    setupContinueShown(provider, settingsOpened),
+                )
+            }
         }
     }
 
     @Test
-    fun turningKeltKeyOnScrollsToTheTop() {
-        assertEquals(InfoScroll.TOP, infoScrollTarget(ProviderState.Disabled, ProviderState.Enabled))
-        assertEquals(InfoScroll.TOP, infoScrollTarget(ProviderState.Unknown, ProviderState.Enabled))
+    fun infoOpensOnTheTabOfTheView() {
+        assertEquals(InfoTab.CODES, infoTabFor(MainView.CODES))
+        assertEquals(InfoTab.PASSKEYS, infoTabFor(MainView.PASSKEYS))
+        assertEquals(InfoTab.PASSKEYS, infoTabFor(MainView.SETTINGS))
     }
 
     @Test
-    fun aChangeBetweenOffAndUnknownKeepsThePosition() {
-        assertEquals(InfoScroll.NONE, infoScrollTarget(ProviderState.Disabled, ProviderState.Unknown))
-        assertEquals(InfoScroll.NONE, infoScrollTarget(ProviderState.Unknown, ProviderState.Disabled))
+    fun theBadgeShowsOnlyWhileKeltKeyIsOffAfterSetup() {
+        for (provider in ProviderState.entries) {
+            for (setupDone in booleans) {
+                assertEquals(
+                    "$provider $setupDone",
+                    provider == ProviderState.Disabled && setupDone,
+                    showOffBadge(provider, setupDone),
+                )
+            }
+        }
     }
 
     @Test
-    fun turningKeltKeyOffKeepsThePosition() {
-        assertEquals(InfoScroll.NONE, infoScrollTarget(ProviderState.Enabled, ProviderState.Disabled))
-        assertEquals(InfoScroll.NONE, infoScrollTarget(ProviderState.Enabled, ProviderState.Unknown))
-    }
-
-    @Test
-    fun theSetupOffsetIncludesTheTopPadding() {
-        assertEquals(955, setupScrollOffset(topPadding = 55, setupY = 900))
-    }
-
-    @Test
-    fun aShortRestGetsTheMissingHeightAsFill() {
-        // 2000 − (2200 + 55 − 900)
-        assertEquals(645, bottomFill(viewport = 2000, setupY = 900, lastBottom = 2200, bottomPadding = 55))
-    }
-
-    @Test
-    fun aLongEnoughRestGetsNoFill() {
-        assertEquals(0, bottomFill(viewport = 2000, setupY = 900, lastBottom = 3000, bottomPadding = 55))
-        assertEquals(0, bottomFill(viewport = 2000, setupY = 900, lastBottom = 2845, bottomPadding = 55))  // exactly one viewport
+    fun theCardShowsOnlyWhileKeltKeyIsOffAfterSetupOffSettingsAndNotDismissed() {
+        for (provider in ProviderState.entries) {
+            for (setupDone in booleans) {
+                for (view in MainView.entries) {
+                    for (dismissed in booleans) {
+                        assertEquals(
+                            "$provider $setupDone $view $dismissed",
+                            provider == ProviderState.Disabled && setupDone && view != MainView.SETTINGS && !dismissed,
+                            showOffCard(provider, setupDone, view, dismissed),
+                        )
+                    }
+                }
+            }
+        }
     }
 
     @Test

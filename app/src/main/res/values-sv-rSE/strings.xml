@@ -59,8 +59,6 @@
     <string name="info_computer_summary">Skanna en QR-kod med den här telefonen</string>
     <string name="info_computer_steps">1. Logga in på webbplatsen i datorns webbläsare och välj att lägga till en nyckel. När webbläsaren erbjuder att använda en telefon eller en annan enhet väljer du det. Då visas en QR-kod.\n2. Skanna QR-koden med den här telefonens kamera. Bluetooth måste vara aktiverat på båda enheterna.\n3. Välj %1$s på telefonen (tryck först på ”Spara på ett annat sätt” om den inte visas) och bekräfta med ditt fingeravtryck, ditt ansikte eller ditt skärmlås.</string>
     <string name="attestation_heading">Attestering</string>
-    <string name="attestation_on">På</string>
-    <string name="attestation_off">Av</string>
     <string name="attestation_toggle">Skicka attestering när en webbplats begär det</string>
     <string name="attestation_explanation">När inställningen är aktiverad bevisar %1$s för en webbplats att din nyckel lagras i telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och inte kan kopieras ut, precis som en fysisk säkerhetsnyckel gör. För att göra det signerar telefonen registreringen med sitt eget certifikat, på samma sätt som alla säkerhetschip gör. Webbplatser som tar emot attesteringen kan eventuellt se att flera nycklar har registrerats på samma telefon.</string>
     <string name="attestation_explanation_turn_off">Om du inte vill det inaktiverar du attestering innan du registrerar dig på en webbplats. %1$s fungerar då inte längre exakt som en fysisk säkerhetsnyckel, eftersom attestering inte längre erbjuds. Om en webbplats avvisar registreringen på grund av detta aktiverar du attestering och försöker igen.</string>

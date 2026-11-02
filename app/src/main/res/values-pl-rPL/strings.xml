@@ -60,8 +60,6 @@
     <string name="info_computer_summary">Zeskanuj kod QR tym telefonem</string>
     <string name="info_computer_steps">1. W przeglądarce na komputerze zaloguj się na stronie i wybierz dodanie klucza dostępu. Gdy przeglądarka zaproponuje użycie telefonu lub innego urządzenia, wybierz tę opcję – wyświetli się kod QR.\n2. Zeskanuj kod QR aparatem tego telefonu. Na obu urządzeniach musi być włączony Bluetooth.\n3. Na telefonie wybierz %1$s (jeśli nie ma go na liście, najpierw kliknij „Zapisz w inny sposób”) i potwierdź odciskiem palca, twarzą lub blokadą ekranu.</string>
     <string name="attestation_heading">Atestacja</string>
-    <string name="attestation_on">Włączona</string>
-    <string name="attestation_off">Wyłączona</string>
     <string name="attestation_toggle">Wysyłaj atestację, gdy strona o nią poprosi</string>
     <string name="attestation_explanation">Gdy ta opcja jest włączona, %1$s udowadnia stronie, że Twój klucz dostępu jest przechowywany w module StrongBox (układ zabezpieczeń) lub TEE (zaufane środowisko wykonawcze) Twojego telefonu i nie można go stamtąd skopiować, tak jak robi to fizyczny klucz bezpieczeństwa. W tym celu telefon podpisuje rejestrację własnym certyfikatem, jak każdy układ zabezpieczeń. Strony, które otrzymają atestację, mogą rozpoznać, że kilka kluczy dostępu zarejestrowano na tym samym telefonie.</string>
     <string name="attestation_explanation_turn_off">Jeśli tego nie chcesz, wyłącz atestację przed rejestracją na stronie. %1$s nie działa wtedy dokładnie jak fizyczny klucz bezpieczeństwa, bo nie oferuje już atestacji. Jeśli strona z tego powodu odrzuci rejestrację, włącz atestację i spróbuj ponownie.</string>

@@ -60,8 +60,6 @@
     <string name="info_computer_summary">このスマートフォンで QR コードをスキャン</string>
     <string name="info_computer_steps">1. パソコンのブラウザでサイトにログインし、パスキーの追加を選択してください。スマートフォンや別のデバイスを使用するオプションがブラウザに表示されたら、それを選択してください。QR コードが表示されます。\n2. このスマートフォンのカメラで QR コードをスキャンしてください。両方のデバイスで Bluetooth を ON にする必要があります。\n3. スマートフォンで %1$s を選択し（表示されない場合は、先に「別の方法を保存」をタップします）、指紋、顔、または画面ロックで確認してください。</string>
     <string name="attestation_heading">構成証明</string>
-    <string name="attestation_on">ON</string>
-    <string name="attestation_off">OFF</string>
     <string name="attestation_toggle">サイトから求められたときに構成証明を送信</string>
     <string name="attestation_explanation">ON にすると、%1$s は、パスキーがスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）に保存されていて外部にコピーできないことを、物理的なセキュリティ キーと同じようにサイトに証明します。そのために、スマートフォンはセキュリティ チップと同様に、独自の証明書で登録に署名します。これを受け取ったサイトは、複数のパスキーが同じスマートフォンで登録されたことを判別できる場合があります。</string>
     <string name="attestation_explanation_turn_off">それを望まない場合は、サイトに登録する前に構成証明を OFF にしてください。その場合、%1$s は構成証明を提供しなくなるため、物理的なセキュリティ キーとまったく同じ動作ではなくなります。これが原因でサイトが登録を拒否した場合は、構成証明を ON にしてもう一度お試しください。</string>

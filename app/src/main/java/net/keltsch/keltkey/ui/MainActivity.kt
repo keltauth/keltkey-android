@@ -15,6 +15,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.biometric.BiometricPrompt
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -28,8 +32,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -74,27 +81,38 @@ import net.keltsch.keltkey.ui.credentials.CredentialItem
 import net.keltsch.keltkey.ui.credentials.CredentialListViewModel
 import net.keltsch.keltkey.ui.credentials.CredentialsRoute
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
+import net.keltsch.keltkey.ui.credentials.ProviderOffCard
 import net.keltsch.keltkey.ui.credentials.PromptOutcome
 import net.keltsch.keltkey.ui.credentials.requiresBiometric
 import net.keltsch.keltkey.ui.onboarding.AppScreen
 import net.keltsch.keltkey.ui.onboarding.InfoScreen
+import net.keltsch.keltkey.ui.onboarding.InfoTab
 import net.keltsch.keltkey.ui.onboarding.MainView
 import net.keltsch.keltkey.ui.onboarding.NoCredentialManagerScreen
 import net.keltsch.keltkey.ui.onboarding.ProviderState
+import net.keltsch.keltkey.ui.onboarding.SetupScreen
 import net.keltsch.keltkey.ui.onboarding.WelcomeScreen
 import net.keltsch.keltkey.ui.onboarding.backTarget
+import net.keltsch.keltkey.ui.onboarding.infoTabFor
+import net.keltsch.keltkey.ui.onboarding.showOffBadge
+import net.keltsch.keltkey.ui.onboarding.showOffCard
 import net.keltsch.keltkey.ui.onboarding.shownScreen
 import net.keltsch.keltkey.ui.onboarding.startScreen
+import net.keltsch.keltkey.ui.settings.SettingsScreen
 import net.keltsch.keltkey.ui.theme.KeltKeyTheme
 
 /**
- * Launcher and provider settings activity: the Welcome gate, the Info page, the main screen with its
- * Codes and Passkeys views and their bottom navigation bar (totp-codes M12, T13, T14), and the blocking
- * screen for phones without a Credential Manager.
+ * Launcher and provider settings activity: the Welcome gate, the setup step, the Info page, the main
+ * screen with its Codes, Passkeys and Settings tabs and their bottom navigation bar
+ * (setup-settings-info-tabs M2, M5, T3; totp-codes T14), and the blocking screen for phones without a
+ * Credential Manager.
  */
 class MainActivity : FragmentActivity() {
     private var acceptance by mutableStateOf<Acceptance?>(null)
     private var providerState by mutableStateOf(ProviderState.Disabled)
+
+    /** Whether setup was done (setup-settings-info-tabs T1): read in [onCreate], set by [noteSetup] and the setup step's Continue. */
+    private var setupDone by mutableStateOf(false)
     private var settingsFallbackShown by mutableStateOf(false)
     private var sendAttestation by mutableStateOf(true)
 
@@ -143,7 +161,9 @@ class MainActivity : FragmentActivity() {
         val container = appContainer
         acceptance = container.settings.welcomeAcceptance
         sendAttestation = container.settings.sendAttestation
+        setupDone = container.settings.providerSetupDone
         providerState = readProviderState()
+        noteSetup()                                     // before mayReceive and startScreen read it (R1.4)
         container.totpKeyCleanup.start()                // once per process (totp-codes T10)
         // After acceptance and providerState are read, so a share on a fresh start is not dropped as "Welcome
         // not accepted"; never after a rotation or a process restore, which would read the intent again (§7.7).
@@ -153,7 +173,7 @@ class MainActivity : FragmentActivity() {
                 val current = acceptance
                 // Computed only without saved state, i.e. on a fresh start (M16, T6); after a rotation or a
                 // process restore the saved request wins, filtered through shownScreen.
-                var requested by rememberSaveable { mutableStateOf(startScreen(current != null, providerState)) }
+                var requested by rememberSaveable { mutableStateOf(startScreen(current != null, providerState, setupDone)) }
                 // Above the screen switch, so a view switch and the Info round trip keep them; saveable, so a
                 // rotation keeps them; never persisted, so a fresh start opens Codes, empty and collapsed
                 // (totp-codes M13, M36, T13).
@@ -162,6 +182,9 @@ class MainActivity : FragmentActivity() {
                 var passkeysQuery by rememberSaveable { mutableStateOf("") }
                 var codesTrashExpanded by rememberSaveable { mutableStateOf(false) }
                 var passkeysTrashExpanded by rememberSaveable { mutableStateOf(false) }
+                // The Info tab (setup-settings-info-tabs T4) and the card's dismissal until the next fresh start (M10, T6).
+                var infoTab by rememberSaveable { mutableStateOf(InfoTab.PASSKEYS) }
+                var offCardDismissed by rememberSaveable { mutableStateOf(false) }
                 // Received pictures or links show the Codes view's result or check screen (§7.7). Keyed on
                 // pending as well, for a single code whose import ends before CodesRoute is first composed.
                 val received by addVm.received.collectAsStateWithLifecycle()
@@ -174,7 +197,14 @@ class MainActivity : FragmentActivity() {
                     }
                 }
                 val stopped by container.totpSettings.stopped.collectAsStateWithLifecycle()
-                val screen = shownScreen(requested, current != null, providerState)
+                val screen = shownScreen(requested, current != null, providerState, setupDone)
+                // While the setup step is shown, the Info page on Passkeys is what follows it (T2, R1.5).
+                LaunchedEffect(screen) {
+                    if (screen == AppScreen.SETUP) {
+                        requested = AppScreen.INFO
+                        infoTab = InfoTab.PASSKEYS
+                    }
+                }
                 val back = backTarget(screen)
                 // FLAG_SECURE exactly while a code is shown (M18, T16): one derived boolean.
                 val codeShows by codesVm.showsCode.collectAsStateWithLifecycle()
@@ -194,7 +224,8 @@ class MainActivity : FragmentActivity() {
                     container.codeClipboard.tryClear(System.currentTimeMillis(), windowFocused)
                 }
                 BackHandler(enabled = back != null) { back?.let { requested = it } }
-                // A slot of the two list Scaffolds only (T14); no pager, no swipe between the views (M12).
+                // A slot of the three main tabs only (T14); no pager, no swipe between the tabs (totp-codes M12).
+                val offBadge = showOffBadge(providerState, setupDone)
                 val navigationBar: @Composable () -> Unit = {
                     NavigationBar {
                         NavigationBarItem(
@@ -209,106 +240,156 @@ class MainActivity : FragmentActivity() {
                             icon = { Icon(painterResource(R.drawable.ic_passkey), contentDescription = null) },
                             label = { Text(stringResource(R.string.nav_passkeys)) },
                         )
+                        NavigationBarItem(
+                            selected = view == MainView.SETTINGS,
+                            onClick = { view = MainView.SETTINGS },
+                            icon = {
+                                // Visual only: NavigationBarItem clears the icon slot's semantics when it has a label.
+                                BadgedBox(badge = { if (offBadge) Badge() }) {
+                                    Icon(Icons.Filled.Settings, contentDescription = null)
+                                }
+                            },
+                            label = {
+                                val settings = stringResource(R.string.nav_settings)
+                                val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.app_name))
+                                // The badge's announcement (setup-settings-info-tabs M9, R5.1).
+                                Text(settings, Modifier.semantics { if (offBadge) contentDescription = spoken })
+                            },
+                        )
                     }
+                }
+                // The card above the Codes and Passkeys lists (M9, M10, §4).
+                val offCard: @Composable () -> Unit = {
+                    if (showOffCard(providerState, setupDone, view, offCardDismissed)) {
+                        ProviderOffCard(onShowSettings = { view = MainView.SETTINGS }, onDismiss = { offCardDismissed = true })
+                    }
+                }
+                // (i) on every main tab opens the Info tab of the view (T4, R2.6).
+                val openInfo = {
+                    infoTab = infoTabFor(view)
+                    requested = AppScreen.INFO
                 }
                 when (screen) {
                     AppScreen.NO_CREDENTIAL_MANAGER -> NoCredentialManagerScreen()
                     AppScreen.WELCOME -> WelcomeScreen(onContinue = { statement ->
                         acceptance = container.settings.acceptWelcome(statement)
                         Log.i(TAG, "MainActivity: welcome accepted (reference ${container.settings.welcomeReferenceHash})")
+                        noteSetup()
+                        // While setup is pending, shownScreen shows the setup step first (R2.2).
+                        infoTab = InfoTab.PASSKEYS
                         requested = AppScreen.INFO
                     })
-                    AppScreen.INFO -> InfoScreen(
+                    AppScreen.SETUP -> SetupScreen(
                         providerState = providerState,
                         settingsFallbackShown = settingsFallbackShown,
-                        sendAttestation = sendAttestation,
+                        onOpenSettings = ::openProviderSettings,
+                        onContinue = {
+                            // Only offered while the status is unknown (setup-settings-info-tabs M12).
+                            container.settings.providerSetupDone = true
+                            setupDone = true
+                            Log.i(TAG, "MainActivity: provider setup done (status unknown, continued by the user)")
+                        },
+                    )
+                    AppScreen.INFO -> InfoScreen(
+                        tab = infoTab,
+                        onTabChange = { infoTab = it },
                         // shownScreen shows INFO only while a current acceptance exists (store-accepted-condition-text M4).
                         acceptance = checkNotNull(current) { "Info page shown without acceptance" },
-                        onSendAttestationChange = {
-                            // One process, so the next registration reads the new value (R3.4).
-                            container.settings.sendAttestation = it
-                            sendAttestation = it
-                        },
-                        onOpenSettings = ::openProviderSettings,
                         // Back returns to the view the page was opened from, or Codes after a fresh start (M36).
                         onBack = { requested = AppScreen.MAIN },
                         onShowCodes = { view = MainView.CODES; requested = AppScreen.MAIN },
                         onShowPasskeys = { view = MainView.PASSKEYS; requested = AppScreen.MAIN },
                     )
-                    AppScreen.MAIN -> if (view == MainView.CODES) {
-                        val codeItems by codesVm.items.collectAsStateWithLifecycle()
-                        val codesRefreshing by codesVm.refreshing.collectAsStateWithLifecycle()
-                        val open by codesVm.open.collectAsStateWithLifecycle()
-                        // As for passkeys below: re-read on every list emission, never older than a deleted_at.
-                        val shownNow = remember(codeItems, now) { System.currentTimeMillis() }
-                        // After the list is shown, so a confirmed row is gone before its mark is (T23).
-                        LaunchedEffect(codeItems) { codeItems?.let(codesVm::forgetGoneDeleteNows) }
-                        // The open entry trashed, restored, broken or gone closes its row (§8.2).
-                        LaunchedEffect(codeItems) { codeItems?.let(codesVm::closeOnChange) }
-                        CodesRoute(
-                            codeItems,
-                            now = shownNow,
-                            query = codesQuery,
-                            onQueryChange = { codesQuery = it },
-                            trashExpanded = codesTrashExpanded,
-                            onToggleTrash = { codesTrashExpanded = !codesTrashExpanded },
-                            onAction = { item, action -> performCode(codesVm, item, action) },
-                            open = open,
-                            onTap = ::tapCode,
-                            onCopy = { container.codeClipboard.copy(it.code, it.expiresAt, (it.periodMillis / 1000).toInt()) },
-                            onClaimTap = { codesVm.tapClaimed = true },
-                            onGestureEnded = codesVm::gestureEnded,
-                            onExpired = codesVm::closeExpired,
-                            onCloseOpen = codesVm::closeOpen,
-                            // Every close rule that reacts to the activity ignores a configuration change, so
-                            // a rotation keeps the open row and its countdown (T15, §8.2).
-                            onLeave = { if (!isChangingConfigurations) codesVm.closeOpen() },
-                            awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
-                            onRename = codesVm::setDisplayName,
-                            onSetDomain = codesVm::setDomain,
-                            onRefreshIcon = codesVm::refreshIcon,
-                            refreshing = codesRefreshing,
-                            onOpenInfo = { requested = AppScreen.INFO },
-                            stoppedAlgorithms = stopped,
-                            onTryStrongBox = container.totpSettings::restart,
-                            addVm = addVm,
-                            onCheckPrompt = ::promptCheck,
-                            onCopyCheck = { container.codeClipboard.copy(it.code, it.expiresAt, (it.periodMillis / 1000).toInt()) },
-                            cameraPermission = camera,
-                            checkCamera = ::readCameraPermission,
-                            // Set just before each request, so a later "never asked" and "permanently denied" differ (T21).
-                            onCameraRequesting = { container.totpSettings.cameraAsked = true },
-                            onOpenCameraSettings = ::openCameraSettings,
-                            navigationBar = navigationBar,
-                        )
-                    } else {
-                        val vm = viewModel {
-                            CredentialListViewModel(container.repository, container.keyStore, container.faviconService)
+                    AppScreen.MAIN -> when (view) {
+                        MainView.CODES -> {
+                            val codeItems by codesVm.items.collectAsStateWithLifecycle()
+                            val codesRefreshing by codesVm.refreshing.collectAsStateWithLifecycle()
+                            val open by codesVm.open.collectAsStateWithLifecycle()
+                            // As for passkeys below: re-read on every list emission, never older than a deleted_at.
+                            val shownNow = remember(codeItems, now) { System.currentTimeMillis() }
+                            // After the list is shown, so a confirmed row is gone before its mark is (T23).
+                            LaunchedEffect(codeItems) { codeItems?.let(codesVm::forgetGoneDeleteNows) }
+                            // The open entry trashed, restored, broken or gone closes its row (§8.2).
+                            LaunchedEffect(codeItems) { codeItems?.let(codesVm::closeOnChange) }
+                            CodesRoute(
+                                codeItems,
+                                now = shownNow,
+                                query = codesQuery,
+                                onQueryChange = { codesQuery = it },
+                                trashExpanded = codesTrashExpanded,
+                                onToggleTrash = { codesTrashExpanded = !codesTrashExpanded },
+                                onAction = { item, action -> performCode(codesVm, item, action) },
+                                open = open,
+                                onTap = ::tapCode,
+                                onCopy = { container.codeClipboard.copy(it.code, it.expiresAt, (it.periodMillis / 1000).toInt()) },
+                                onClaimTap = { codesVm.tapClaimed = true },
+                                onGestureEnded = codesVm::gestureEnded,
+                                onExpired = codesVm::closeExpired,
+                                onCloseOpen = codesVm::closeOpen,
+                                // Every close rule that reacts to the activity ignores a configuration change, so
+                                // a rotation keeps the open row and its countdown (T15, §8.2).
+                                onLeave = { if (!isChangingConfigurations) codesVm.closeOpen() },
+                                awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
+                                onRename = codesVm::setDisplayName,
+                                onSetDomain = codesVm::setDomain,
+                                onRefreshIcon = codesVm::refreshIcon,
+                                refreshing = codesRefreshing,
+                                onOpenInfo = openInfo,
+                                addVm = addVm,
+                                onCheckPrompt = ::promptCheck,
+                                onCopyCheck = { container.codeClipboard.copy(it.code, it.expiresAt, (it.periodMillis / 1000).toInt()) },
+                                cameraPermission = camera,
+                                checkCamera = ::readCameraPermission,
+                                // Set just before each request, so a later "never asked" and "permanently denied" differ (T21).
+                                onCameraRequesting = { container.totpSettings.cameraAsked = true },
+                                onOpenCameraSettings = ::openCameraSettings,
+                                offCard = offCard,
+                                navigationBar = navigationBar,
+                            )
                         }
-                        val items by vm.items.collectAsStateWithLifecycle()
-                        val refreshing by vm.refreshing.collectAsStateWithLifecycle()
-                        // `items` is a StateFlow of new `CredentialItem` instances on every Room re-query
-                        // (identity equality), and every committed trash write invalidates `credentials`, so
-                        // `shownNow` is re-read. Do not give `CredentialItem` content equality without keeping
-                        // this property (passkey-trash §5.2): the shown time is never older than a deleted_at.
-                        val shownNow = remember(items, now) { System.currentTimeMillis() }
-                        // After the list is shown, so a confirmed row is gone before its mark is (T23).
-                        LaunchedEffect(items) { items?.let(vm::forgetGoneDeleteNows) }
-                        CredentialsRoute(
-                            items,
-                            now = shownNow,
-                            onAction = { item, action -> perform(vm, item, action) },
-                            awaitDeleteNowEnded = vm::awaitDeleteNowEnded,
-                            onRename = vm::setDisplayName,
-                            onRefreshIcon = vm::refreshIcon,
-                            refreshing = refreshing,
-                            onOpenInfo = { requested = AppScreen.INFO },
-                            query = passkeysQuery,
-                            onQueryChange = { passkeysQuery = it },
-                            trashExpanded = passkeysTrashExpanded,
-                            onToggleTrash = { passkeysTrashExpanded = !passkeysTrashExpanded },
+                        MainView.PASSKEYS -> {
+                            val vm = viewModel {
+                                CredentialListViewModel(container.repository, container.keyStore, container.faviconService)
+                            }
+                            val items by vm.items.collectAsStateWithLifecycle()
+                            val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+                            // `items` is a StateFlow of new `CredentialItem` instances on every Room re-query
+                            // (identity equality), and every committed trash write invalidates `credentials`, so
+                            // `shownNow` is re-read. Do not give `CredentialItem` content equality without keeping
+                            // this property (passkey-trash §5.2): the shown time is never older than a deleted_at.
+                            val shownNow = remember(items, now) { System.currentTimeMillis() }
+                            // After the list is shown, so a confirmed row is gone before its mark is (T23).
+                            LaunchedEffect(items) { items?.let(vm::forgetGoneDeleteNows) }
+                            CredentialsRoute(
+                                items,
+                                now = shownNow,
+                                onAction = { item, action -> perform(vm, item, action) },
+                                awaitDeleteNowEnded = vm::awaitDeleteNowEnded,
+                                onRename = vm::setDisplayName,
+                                onRefreshIcon = vm::refreshIcon,
+                                refreshing = refreshing,
+                                onOpenInfo = openInfo,
+                                query = passkeysQuery,
+                                onQueryChange = { passkeysQuery = it },
+                                trashExpanded = passkeysTrashExpanded,
+                                onToggleTrash = { passkeysTrashExpanded = !passkeysTrashExpanded },
+                                offCard = offCard,
+                                navigationBar = navigationBar,
+                            )
+                        }
+                        MainView.SETTINGS -> SettingsScreen(
+                            providerState = providerState,
+                            settingsFallbackShown = settingsFallbackShown,
+                            onOpenSettings = ::openProviderSettings,
+                            sendAttestation = sendAttestation,
+                            onSendAttestationChange = {
+                                // One process, so the next registration reads the new value (R3.4).
+                                container.settings.sendAttestation = it
+                                sendAttestation = it
+                            },
                             stoppedAlgorithms = stopped,
                             onTryStrongBox = container.totpSettings::restart,
+                            onOpenInfo = openInfo,
                             navigationBar = navigationBar,
                         )
                     }
@@ -560,11 +641,18 @@ class MainActivity : FragmentActivity() {
         return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
     }
 
-    /** Whether received input may be read (M26): only when [shownScreen] would show the main screen. */
-    private fun mayReceive(): Boolean = when (shownScreen(AppScreen.MAIN, acceptance != null, providerState)) {
+    /**
+     * Whether received input may be read (M26): only when [shownScreen] would show the main screen; while
+     * setup is pending it is dropped (setup-settings-info-tabs T5).
+     */
+    private fun mayReceive(): Boolean = when (shownScreen(AppScreen.MAIN, acceptance != null, providerState, setupDone)) {
         AppScreen.MAIN -> true
         AppScreen.NO_CREDENTIAL_MANAGER -> {
             Log.i(TAG, "Receive: dropped (no Credential Manager)")
+            false
+        }
+        AppScreen.SETUP -> {
+            Log.i(TAG, "Receive: dropped (setup not finished)")
             false
         }
         else -> {
@@ -590,7 +678,20 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         acceptance = appContainer.settings.welcomeAcceptance
         providerState = readProviderState()             // never changes `requested` (M16)
+        noteSetup()
         readCameraPermission()                          // a return from the settings shows the preview
+    }
+
+    /**
+     * Stores *setup done* once KeltKey is seen turned on while a current acceptance exists
+     * (setup-settings-info-tabs T1, R1.4); runs after every read of the provider status.
+     */
+    private fun noteSetup() {
+        if (!setupDone && acceptance != null && providerState == ProviderState.Enabled) {
+            appContainer.settings.providerSetupDone = true
+            setupDone = true
+            Log.i(TAG, "MainActivity: provider setup done")
+        }
     }
 
     private fun readCameraPermission(): CameraPermission {

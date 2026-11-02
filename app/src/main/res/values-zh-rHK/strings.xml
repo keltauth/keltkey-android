@@ -62,8 +62,6 @@
     <string name="info_computer_summary">使用此手機掃瞄 QR 碼</string>
     <string name="info_computer_steps">1. 在電腦的瀏覽器中登入網站，然後選擇新增密鑰。當瀏覽器提供使用手機或其他裝置的選項時，請選擇該選項，畫面上就會顯示 QR 碼。\n2. 使用此手機的相機掃瞄 QR 碼。兩部裝置均須開啟 Bluetooth。\n3. 在手機上選擇 %1$s (如果清單中沒有，請先輕按「儲存其他方式」)，然後使用指紋、面孔或螢幕鎖定確認。</string>
     <string name="attestation_heading">認證</string>
-    <string name="attestation_on">開啟</string>
-    <string name="attestation_off">關閉</string>
     <string name="attestation_toggle">網站要求時傳送認證</string>
     <string name="attestation_explanation">開啟後，%1$s 會向網站證明你的密鑰儲存在手機的 StrongBox (安全芯片) 或 TEE (可信執行環境)中，且無法複製出來，就像實體安全金鑰一樣。為此，手機會使用自己的憑證簽署註冊資料，任何安全芯片都是這樣做的。收到認證的網站或許能藉此得知，有多個密鑰是在同一部手機上註冊的。</string>
     <string name="attestation_explanation_turn_off">如果你不希望這樣，請在網站上註冊前關閉認證。如此一來，%1$s 的運作方式就不再完全等同實體安全金鑰，因為它不再提供認證。如果網站因此拒絕註冊，請開啟認證，然後再試一次。</string>

@@ -61,8 +61,6 @@
     <string name="info_computer_summary">Quét mã QR bằng điện thoại này</string>
     <string name="info_computer_steps">1. Trong trình duyệt trên máy tính, hãy đăng nhập vào trang web và chọn thêm khoá truy cập. Khi trình duyệt đề xuất dùng điện thoại hoặc thiết bị khác, hãy chọn tuỳ chọn đó; trình duyệt sẽ hiển thị một mã QR.\n2. Quét mã QR bằng máy ảnh của điện thoại này. Cả hai thiết bị cần bật Bluetooth.\n3. Trên điện thoại, hãy chọn %1$s (nếu không thấy trong danh sách, trước tiên hãy nhấn vào “Lưu theo cách khác”) rồi xác nhận bằng vân tay, khuôn mặt hoặc khoá màn hình.</string>
     <string name="attestation_heading">Chứng thực</string>
-    <string name="attestation_on">Bật</string>
-    <string name="attestation_off">Tắt</string>
     <string name="attestation_toggle">Gửi chứng thực khi trang web yêu cầu</string>
     <string name="attestation_explanation">Khi bật, %1$s chứng minh với trang web rằng khoá truy cập của bạn được lưu trữ trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không thể được sao chép ra ngoài, giống hệt như một khoá bảo mật vật lý. Để làm việc này, điện thoại sẽ ký quá trình đăng ký bằng chứng chỉ riêng của nó, như mọi chip bảo mật vẫn làm. Các trang web nhận được chứng thực này có thể biết được rằng nhiều khoá truy cập đã được đăng ký trên cùng một điện thoại.</string>
     <string name="attestation_explanation_turn_off">Nếu không muốn điều đó, hãy tắt chứng thực trước khi đăng ký trên một trang web. Khi đó, %1$s không còn hoạt động giống hệt như một khoá bảo mật vật lý nữa, vì ứng dụng không còn cung cấp chứng thực. Nếu trang web từ chối đăng ký vì lý do này, hãy bật chứng thực rồi thử lại.</string>

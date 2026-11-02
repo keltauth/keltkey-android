@@ -61,8 +61,6 @@
     <string name="info_computer_summary">Pindai kode QR dengan ponsel ini</string>
     <string name="info_computer_steps">1. Di browser komputer, login ke situs dan pilih untuk menambahkan kunci sandi. Saat browser menawarkan untuk menggunakan ponsel atau perangkat lain, pilih opsi tersebut; browser akan menampilkan kode QR.\n2. Pindai kode QR dengan kamera ponsel ini. Bluetooth harus diaktifkan di kedua perangkat.\n3. Di ponsel, pilih %1$s (jika tidak tercantum, ketuk “Simpan dengan cara lain” terlebih dahulu) dan konfirmasi dengan sidik jari, wajah, atau kunci layar.</string>
     <string name="attestation_heading">Atestasi</string>
-    <string name="attestation_on">Aktif</string>
-    <string name="attestation_off">Nonaktif</string>
     <string name="attestation_toggle">Kirim atestasi saat situs memintanya</string>
     <string name="attestation_explanation">Jika aktif, %1$s membuktikan kepada situs bahwa kunci sandi Anda disimpan di StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel Anda dan tidak dapat disalin keluar, sama seperti kunci keamanan fisik. Untuk melakukannya, ponsel Anda menandatangani pendaftaran dengan sertifikatnya sendiri, seperti yang dilakukan setiap chip keamanan. Situs yang menerimanya mungkin dapat mengetahui bahwa beberapa kunci sandi didaftarkan di ponsel yang sama.</string>
     <string name="attestation_explanation_turn_off">Jika Anda tidak menginginkannya, nonaktifkan atestasi sebelum mendaftar di situs. %1$s kemudian tidak lagi berfungsi persis seperti kunci keamanan fisik, karena tidak lagi menawarkan atestasi. Jika situs menolak pendaftaran karena hal ini, aktifkan atestasi, lalu coba lagi.</string>

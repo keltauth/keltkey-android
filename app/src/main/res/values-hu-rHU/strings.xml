@@ -59,8 +59,6 @@
     <string name="info_computer_summary">QR-kód beolvasása ezzel a telefonnal</string>
     <string name="info_computer_steps">1. A számítógép böngészőjében jelentkezzen be a webhelyre, és válassza azonosítókulcs hozzáadását. Amikor a böngésző felajánlja egy telefon vagy más eszköz használatát, válassza ezt; ekkor egy QR-kód jelenik meg.\n2. Olvassa be a QR-kódot ennek a telefonnak a kamerájával. Mindkét eszközön legyen bekapcsolva a Bluetooth.\n3. A telefonon válassza a(z) %1$s lehetőséget (ha nem szerepel a listában, előbb koppintson a következőre: „Mentés más módon”), majd erősítse meg ujjlenyomattal, arccal vagy képernyőzárral.</string>
     <string name="attestation_heading">Tanúsítás</string>
-    <string name="attestation_on">Bekapcsolva</string>
-    <string name="attestation_off">Kikapcsolva</string>
     <string name="attestation_toggle">Tanúsítás küldése, ha egy webhely kéri</string>
     <string name="attestation_explanation">Ha be van kapcsolva, a(z) %1$s igazolja a webhelynek, hogy az Ön azonosítókulcsát a telefon StrongBoxa (biztonsági chip) vagy TEE-je (megbízható végrehajtási környezet) tárolja, és nem másolható ki, ahogyan egy fizikai biztonsági kulcs is teszi. Ehhez a telefon saját tanúsítványával aláírja a regisztrációt, ahogy bármely biztonsági chip. A tanúsítást megkapó webhelyek megállapíthatják, hogy több azonosítókulcsot ugyanazon a telefonon regisztráltak.</string>
     <string name="attestation_explanation_turn_off">Ha ezt nem szeretné, kapcsolja ki a tanúsítást, mielőtt regisztrál egy webhelyen. A(z) %1$s ekkor már nem pontosan úgy működik, mint egy fizikai biztonsági kulcs, mert nem kínál tanúsítást. Ha egy webhely emiatt elutasítja a regisztrációt, kapcsolja be a tanúsítást, és próbálja újra.</string>

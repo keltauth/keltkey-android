@@ -60,8 +60,6 @@
     <string name="info_computer_summary">Scan a QR code with this phone</string>
     <string name="info_computer_steps">1. In the computer’s browser, sign in to the site and choose to add a passkey. When the browser offers to use a phone or another device, pick it; it shows a QR code.\n2. Scan the QR code with this phone’s camera. Both devices need Bluetooth turned on.\n3. On the phone, choose %1$s (if it is not listed, tap ‘Save another way’ first) and confirm with your fingerprint, face or screen lock.</string>
     <string name="attestation_heading">Attestation</string>
-    <string name="attestation_on">On</string>
-    <string name="attestation_off">Off</string>
     <string name="attestation_toggle">Send attestation when a site asks for it</string>
     <string name="attestation_explanation">When on, %1$s proves to a site that your passkey is stored in your phone’s StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out, just like a physical security key does. To do this, your phone signs the registration with its own certificate, as any security chip does. Sites that receive it may be able to tell that several passkeys were registered on the same phone.</string>
     <string name="attestation_explanation_turn_off">If you don’t want that, turn attestation off before registering with a site. %1$s then no longer behaves exactly like a physical security key, because it no longer offers attestation. If a site rejects the registration because of this, turn attestation on and try again.</string>

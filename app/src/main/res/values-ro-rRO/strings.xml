@@ -59,8 +59,6 @@
     <string name="info_computer_summary">Scanează un cod QR cu acest telefon</string>
     <string name="info_computer_steps">1. În browserul computerului, conectează-te la site și alege să adaugi o cheie de acces. Când browserul îți oferă opțiunea de a folosi un telefon sau alt dispozitiv, alege-o; va afișa un cod QR.\n2. Scanează codul QR cu camera acestui telefon. Ambele dispozitive trebuie să aibă Bluetooth activat.\n3. Pe telefon, alege %1$s (dacă nu apare în listă, atinge mai întâi „Salvează altfel”) și confirmă cu amprenta, fața sau blocarea ecranului.</string>
     <string name="attestation_heading">Atestare</string>
-    <string name="attestation_on">Activată</string>
-    <string name="attestation_off">Dezactivată</string>
     <string name="attestation_toggle">Trimite atestarea când un site o solicită</string>
     <string name="attestation_explanation">Când opțiunea este activată, %1$s îi dovedește unui site că cheia ta de acces este stocată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi copiată în exterior, la fel cum face o cheie de securitate fizică. Pentru aceasta, telefonul semnează înregistrarea cu propriul certificat, cum face orice cip de securitate. Site-urile care primesc atestarea ar putea să-și dea seama că mai multe chei de acces au fost înregistrate pe același telefon.</string>
     <string name="attestation_explanation_turn_off">Dacă nu vrei acest lucru, dezactivează atestarea înainte de a te înregistra pe un site. Atunci %1$s nu se mai comportă exact ca o cheie de securitate fizică, deoarece nu mai oferă atestare. Dacă un site respinge înregistrarea din acest motiv, activează atestarea și încearcă din nou.</string>

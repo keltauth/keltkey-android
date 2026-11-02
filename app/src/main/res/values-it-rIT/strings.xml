@@ -59,8 +59,6 @@
     <string name="info_computer_summary">Scansiona un codice QR con questo telefono</string>
     <string name="info_computer_steps">1. Nel browser del computer, accedi al sito e scegli di aggiungere una passkey. Quando il browser propone di usare un telefono o un altro dispositivo, seleziona questa opzione; verrà mostrato un codice QR.\n2. Scansiona il codice QR con la fotocamera di questo telefono. Il Bluetooth deve essere attivo su entrambi i dispositivi.\n3. Sul telefono, scegli %1$s (se non è nell’elenco, tocca prima «Salva in altro modo») e conferma con l’impronta, il volto o il blocco schermo.</string>
     <string name="attestation_heading">Attestazione</string>
-    <string name="attestation_on">Attivata</string>
-    <string name="attestation_off">Disattivata</string>
     <string name="attestation_toggle">Invia l’attestazione quando un sito la richiede</string>
     <string name="attestation_explanation">Se l’opzione è attiva, %1$s dimostra a un sito che la tua passkey è archiviata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può essere copiata all’esterno, proprio come fa un token di sicurezza fisico. Per farlo, il telefono firma la registrazione con il proprio certificato, come fa qualsiasi chip di sicurezza. I siti che ricevono l’attestazione potrebbero riuscire a capire che più passkey sono state registrate sullo stesso telefono.</string>
     <string name="attestation_explanation_turn_off">Se non lo vuoi, disattiva l’attestazione prima di registrarti su un sito. In questo caso %1$s non si comporta più esattamente come un token di sicurezza fisico, perché non offre più l’attestazione. Se per questo motivo un sito rifiuta la registrazione, attiva l’attestazione e riprova.</string>

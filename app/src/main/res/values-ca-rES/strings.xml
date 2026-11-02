@@ -59,8 +59,6 @@
     <string name="info_computer_summary">Escaneja un codi QR amb aquest telèfon</string>
     <string name="info_computer_steps">1. Al navegador de l’ordinador, inicia la sessió al lloc web i tria afegir una clau d’accés. Quan el navegador t’ofereixi utilitzar un telèfon o un altre dispositiu, selecciona aquesta opció; es mostrarà un codi QR.\n2. Escaneja el codi QR amb la càmera d’aquest telèfon. Tots dos dispositius han de tenir el Bluetooth activat.\n3. Al telèfon, tria %1$s (si no apareix, toca primer «Desa d’altra forma») i confirma amb l’empremta digital, la cara o el bloqueig de pantalla.</string>
     <string name="attestation_heading">Atestació</string>
-    <string name="attestation_on">Activada</string>
-    <string name="attestation_off">Desactivada</string>
     <string name="attestation_toggle">Envia l’atestació quan un lloc web la sol·liciti</string>
     <string name="attestation_explanation">Quan està activada, %1$s demostra a un lloc web que la teva clau d’accés està desada al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) del telèfon i que no es pot extreure, igual que fa una clau de seguretat física. Per fer-ho, el telèfon signa el registre amb el seu propi certificat, com fa qualsevol xip de seguretat. Els llocs web que rebin l’atestació podrien saber que s’han registrat diverses claus d’accés al mateix telèfon.</string>
     <string name="attestation_explanation_turn_off">Si no ho vols, desactiva l’atestació abans de registrar-te en un lloc web. Aleshores %1$s ja no es comporta exactament com una clau de seguretat física, perquè ja no ofereix atestació. Si un lloc web rebutja el registre per aquest motiu, activa l’atestació i torna-ho a provar.</string>

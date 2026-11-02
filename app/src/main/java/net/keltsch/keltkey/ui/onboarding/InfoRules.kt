@@ -13,79 +13,77 @@ import java.util.Locale
 enum class ProviderState { Enabled, Disabled, Unknown, NoCredentialManager }
 
 /**
- * The main activity's destinations (welcome-gate-info-page T6). [MAIN] is the Codes or the Passkeys
- * view, chosen by a separate [MainView] (totp-codes T13).
+ * The main activity's destinations (setup-settings-info-tabs T2). [SETUP] is only ever shown, never
+ * requested. [MAIN] is the Codes, the Passkeys or the Settings tab, chosen by a separate [MainView].
  */
-enum class AppScreen { NO_CREDENTIAL_MANAGER, WELCOME, INFO, MAIN }
+enum class AppScreen { NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
 
-/** The two views of [AppScreen.MAIN], switched by the navigation bar (totp-codes M12, T13); initially [CODES]. */
-enum class MainView { CODES, PASSKEYS }
+/** The three tabs of [AppScreen.MAIN], switched by the navigation bar (setup-settings-info-tabs M5, T3); initially [CODES]. */
+enum class MainView { CODES, PASSKEYS, SETTINGS }
+
+/** The tabs of the Info page (setup-settings-info-tabs M8, T4), in the order of the navigation bar. */
+enum class InfoTab { CODES, PASSKEYS }
 
 /**
- * Where a fresh start of the activity opens (M16): the blocking screen without a Credential
- * Manager (M12), the Welcome page before acceptance, the Info page while KeltKey is turned off, and
- * the main screen (its Codes view, totp-codes M12) while it is turned on or its status is unknown (M13).
+ * Setup is pending while KeltKey is not known to be on and setup was never done after acceptance
+ * (setup-settings-info-tabs M2, M12, R1.1).
  */
-fun startScreen(accepted: Boolean, provider: ProviderState): AppScreen = when {
+fun setupPending(accepted: Boolean, provider: ProviderState, setupDone: Boolean): Boolean =
+    accepted && !setupDone && (provider == ProviderState.Disabled || provider == ProviderState.Unknown)
+
+/**
+ * The setup step's Continue: only while the status is unknown and after the user opened the passkey
+ * settings from it (setup-settings-info-tabs M12).
+ */
+fun setupContinueShown(provider: ProviderState, settingsOpened: Boolean): Boolean =
+    provider == ProviderState.Unknown && settingsOpened
+
+/**
+ * Where a fresh start of the activity opens (setup-settings-info-tabs M2, M4, M12, T2): the blocking
+ * screen without a Credential Manager (welcome-gate-info-page M12), the Welcome page before acceptance
+ * (store-accepted-condition-text M4), the Info page while setup is pending (shown as the setup step
+ * until setup is done), and the main screen, its Codes tab, otherwise.
+ */
+fun startScreen(accepted: Boolean, provider: ProviderState, setupDone: Boolean): AppScreen = when {
     provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
     !accepted -> AppScreen.WELCOME
-    provider == ProviderState.Disabled -> AppScreen.INFO
+    setupPending(accepted, provider, setupDone) -> AppScreen.INFO   // shown as SETUP until setup is done
     else -> AppScreen.MAIN
 }
 
 /**
- * What is shown for a requested screen (R2.2, T6). Without a Credential Manager only the blocking
- * screen; without acceptance only Welcome. A restored request for the blocking screen on a phone
- * that has a Credential Manager starts afresh.
+ * What is shown for a requested screen (setup-settings-info-tabs M2, M4, M12, T2). Without a Credential
+ * Manager only the blocking screen (welcome-gate-info-page M12); without acceptance only Welcome
+ * (store-accepted-condition-text M4); while setup is pending only the setup step. A restored request
+ * for the blocking screen on a phone that has a Credential Manager starts afresh; a requested Welcome
+ * page or setup step after setup shows the Info page.
  */
-fun shownScreen(requested: AppScreen, accepted: Boolean, provider: ProviderState): AppScreen = when {
+fun shownScreen(requested: AppScreen, accepted: Boolean, provider: ProviderState, setupDone: Boolean): AppScreen = when {
     provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
-    requested == AppScreen.NO_CREDENTIAL_MANAGER -> startScreen(accepted, provider)
     !accepted -> AppScreen.WELCOME
-    requested == AppScreen.WELCOME -> AppScreen.INFO      // accepted elsewhere: the page after Continue
+    setupPending(accepted, provider, setupDone) -> AppScreen.SETUP
+    requested == AppScreen.NO_CREDENTIAL_MANAGER -> startScreen(accepted, provider, setupDone)
+    requested == AppScreen.WELCOME || requested == AppScreen.SETUP -> AppScreen.INFO
     else -> requested
 }
 
 /** The target of system back, or null for the default (leave the app / the route's own handler). */
 fun backTarget(shown: AppScreen): AppScreen? = when (shown) {
-    AppScreen.NO_CREDENTIAL_MANAGER -> null
-    AppScreen.WELCOME -> null
-    AppScreen.INFO -> AppScreen.MAIN                      // the view it was opened from (totp-codes M36)
+    AppScreen.NO_CREDENTIAL_MANAGER, AppScreen.WELCOME, AppScreen.SETUP -> null   // leave the app (setup-settings-info-tabs M2)
+    AppScreen.INFO -> AppScreen.MAIN                      // the tab it was opened from (totp-codes M36)
     AppScreen.MAIN -> null
 }
 
-/** Setup is open unless KeltKey is known to be turned on (M10). */
-fun setupExpandedByDefault(state: ProviderState): Boolean = state != ProviderState.Enabled
+/** The Info tab (i) opens on from [view] (setup-settings-info-tabs M8, T4, R2.6). */
+fun infoTabFor(view: MainView): InfoTab = if (view == MainView.CODES) InfoTab.CODES else InfoTab.PASSKEYS
 
-/** Where the Info page scrolls (welcome-gate-info-page M14, M15, T23). */
-enum class InfoScroll { SETUP, TOP, NONE }
+/** The badge on the Settings item (setup-settings-info-tabs M9, R5.1); `Disabled` in MAIN implies setup done. */
+fun showOffBadge(provider: ProviderState, setupDone: Boolean): Boolean =
+    provider == ProviderState.Disabled && setupDone
 
-/**
- * The scroll for the provider status [current], given the status this opening of the Info page last
- * acted on ([handled], null if none yet): an opening scrolls to Setup exactly while KeltKey is turned
- * off (M14), not while the status is unknown (M13); turning KeltKey on while the page is shown
- * scrolls to the top (M15); anything else keeps the position.
- */
-fun infoScrollTarget(handled: ProviderState?, current: ProviderState): InfoScroll = when {
-    handled == null -> if (current == ProviderState.Disabled) InfoScroll.SETUP else InfoScroll.NONE
-    handled == current -> InfoScroll.NONE
-    current == ProviderState.Enabled -> InfoScroll.TOP
-    else -> InfoScroll.NONE
-}
-
-/**
- * The scroll value that puts Setup's top at the top of the visible area (T24): [setupY] is Setup's
- * offset inside the scrolling column, below its [topPadding]; both in px.
- */
-fun setupScrollOffset(topPadding: Int, setupY: Int): Int = topPadding + setupY
-
-/**
- * The extra bottom padding, in px, that lets [setupScrollOffset] be reached (T25): the content from
- * Setup's top ([setupY]) to the end of the column (the last child's bottom [lastBottom] plus
- * [bottomPadding]) must be at least one [viewport] high. Zero when it already is.
- */
-fun bottomFill(viewport: Int, setupY: Int, lastBottom: Int, bottomPadding: Int): Int =
-    maxOf(0, viewport - (lastBottom + bottomPadding - setupY))
+/** The card above the Codes and Passkeys lists (setup-settings-info-tabs M9, M10, R5.2, R5.4, R4.4). */
+fun showOffCard(provider: ProviderState, setupDone: Boolean, view: MainView, dismissed: Boolean): Boolean =
+    showOffBadge(provider, setupDone) && view != MainView.SETTINGS && !dismissed
 
 /**
  * The day of the acceptance moment [millis] in [zone], formatted for [locale] without a time

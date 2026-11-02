@@ -59,8 +59,6 @@
     <string name="info_computer_summary">Skann en QR-kode med denne telefonen</string>
     <string name="info_computer_steps">1. Logg på nettstedet i nettleseren på datamaskinen, og velg å legge til en passnøkkel. Når nettleseren tilbyr å bruke en telefon eller en annen enhet, velger du det. Da vises en QR-kode.\n2. Skann QR-koden med kameraet på denne telefonen. Begge enhetene må ha Bluetooth slått på.\n3. Velg %1$s på telefonen (hvis det ikke står oppført, trykker du først på «Lagre annerledes»), og bekreft med fingeravtrykket, ansiktet eller skjermlåsen din.</string>
     <string name="attestation_heading">Attestering</string>
-    <string name="attestation_on">På</string>
-    <string name="attestation_off">Av</string>
     <string name="attestation_toggle">Send attestering når et nettsted ber om det</string>
     <string name="attestation_explanation">Når dette er slått på, beviser %1$s overfor et nettsted at passnøkkelen din er lagret i StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og ikke kan kopieres ut, akkurat som en fysisk sikkerhetsnøkkel gjør. For å gjøre dette signerer telefonen registreringen med sitt eget sertifikat, slik enhver sikkerhetsbrikke gjør. Nettsteder som mottar attesteringen, kan kanskje se at flere passnøkler er registrert på samme telefon.</string>
     <string name="attestation_explanation_turn_off">Hvis du ikke vil det, slår du av attestering før du registrerer deg på et nettsted. %1$s fungerer da ikke lenger helt som en fysisk sikkerhetsnøkkel, fordi den ikke lenger tilbyr attestering. Hvis et nettsted avviser registreringen på grunn av dette, slår du på attestering og prøver igjen.</string>

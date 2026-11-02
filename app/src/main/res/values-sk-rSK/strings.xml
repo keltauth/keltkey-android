@@ -60,8 +60,6 @@
     <string name="info_computer_summary">Naskenujte QR kód týmto telefónom</string>
     <string name="info_computer_steps">1. V prehliadači na počítači sa prihláste na webe a zvoľte pridanie prístupového kľúča. Keď prehliadač ponúkne použitie telefónu alebo iného zariadenia, vyberte túto možnosť – zobrazí sa QR kód.\n2. Naskenujte QR kód fotoaparátom tohto telefónu. Obe zariadenia musia mať zapnutý Bluetooth.\n3. V telefóne zvoľte %1$s (ak nie je v zozname, najprv klepnite na „Uložiť inak“) a potvrďte to odtlačkom prsta, tvárou alebo zámkou obrazovky.</string>
     <string name="attestation_heading">Atestácia</string>
-    <string name="attestation_on">Zapnuté</string>
-    <string name="attestation_off">Vypnuté</string>
     <string name="attestation_toggle">Odosielať atestáciu, keď o ňu web požiada</string>
     <string name="attestation_explanation">Keď je táto možnosť zapnutá, %1$s preukáže webu, že váš prístupový kľúč je uložený v module StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) vášho telefónu a nedá sa odtiaľ skopírovať, presne ako to robí fyzický bezpečnostný kľúč. Telefón na to podpíše registráciu vlastným certifikátom, ako to robí každý bezpečnostný čip. Weby, ktoré atestáciu dostanú, môžu zistiť, že v rovnakom telefóne bolo zaregistrovaných viacero prístupových kľúčov.</string>
     <string name="attestation_explanation_turn_off">Ak to nechcete, pred registráciou na webe vypnite atestáciu. %1$s sa potom už nespráva presne ako fyzický bezpečnostný kľúč, pretože už neponúka atestáciu. Ak web z tohto dôvodu registráciu odmietne, zapnite atestáciu a skúste to znova.</string>

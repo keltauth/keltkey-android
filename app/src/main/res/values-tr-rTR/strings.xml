@@ -59,8 +59,6 @@
     <string name="info_computer_summary">Bu telefonla bir QR kodu tarayın</string>
     <string name="info_computer_steps">1. Bilgisayarın tarayıcısında sitede oturum açın ve geçiş anahtarı eklemeyi seçin. Tarayıcı bir telefon veya başka bir cihaz kullanmayı önerdiğinde bu seçeneği belirleyin; bir QR kodu gösterilir.\n2. QR kodunu bu telefonun kamerasıyla tarayın. Her iki cihazda da Bluetooth’un açık olması gerekir.\n3. Telefonda %1$s uygulamasını seçin (listede yoksa önce “Başka şekilde kaydet” seçeneğine dokunun) ve parmak izinizle, yüzünüzle veya ekran kilidinizle onaylayın.</string>
     <string name="attestation_heading">Tasdik</string>
-    <string name="attestation_on">Açık</string>
-    <string name="attestation_off">Kapalı</string>
     <string name="attestation_toggle">Bir site istediğinde tasdik gönder</string>
     <string name="attestation_explanation">Bu ayar açıkken %1$s, geçiş anahtarınızın telefonunuzun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) saklandığını ve tıpkı fiziksel bir güvenlik anahtarında olduğu gibi dışarı kopyalanamayacağını siteye kanıtlar. Bunun için telefonunuz, her güvenlik çipinin yaptığı gibi kaydı kendi sertifikasıyla imzalar. Tasdiki alan siteler, birden fazla geçiş anahtarının aynı telefonda kaydedildiğini anlayabilir.</string>
     <string name="attestation_explanation_turn_off">Bunu istemiyorsanız bir sitede kaydolmadan önce tasdiki kapatın. Bu durumda %1$s artık tasdik sunmadığı için tam olarak fiziksel bir güvenlik anahtarı gibi davranmaz. Bir site bu nedenle kaydı reddederse tasdiki açın ve tekrar deneyin.</string>

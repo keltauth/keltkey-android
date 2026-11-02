@@ -35,6 +35,16 @@ class AppSettings(context: Context) {
             }
         }
 
+    /** Set once KeltKey was seen turned on after acceptance (setup-settings-info-tabs T1); never cleared by the app. */
+    var providerSetupDone: Boolean
+        get() = try {
+            prefs.getBoolean(KEY_PROVIDER_SETUP_DONE, false)
+        } catch (e: ClassCastException) {
+            Log.w(TAG, "AppSettings: provider_setup_done unreadable; treating as not done", e)
+            false
+        }
+        set(value) { prefs.edit().putBoolean(KEY_PROVIDER_SETUP_DONE, value).apply() }
+
     /** The reference hash of this build's en_US condition text (store-accepted-condition-text M3, T6); computed once. */
     private val referenceHash: String by lazy { conditionReferenceHash(referenceConditionText()) }
 
@@ -92,5 +102,6 @@ class AppSettings(context: Context) {
     private companion object {
         const val TAG = "KeltKey"
         const val KEY_SEND_ATTESTATION = "send_attestation"
+        const val KEY_PROVIDER_SETUP_DONE = "provider_setup_done"
     }
 }

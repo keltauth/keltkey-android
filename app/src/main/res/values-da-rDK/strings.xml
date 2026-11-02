@@ -59,8 +59,6 @@
     <string name="info_computer_summary">Scan en QR-kode med denne telefon</string>
     <string name="info_computer_steps">1. Log ind på websitet i computerens browser, og vælg at tilføje en adgangsnøgle. Når browseren tilbyder at bruge en telefon eller en anden enhed, skal du vælge det. Browseren viser så en QR-kode.\n2. Scan QR-koden med denne telefons kamera. Bluetooth skal være aktiveret på begge enheder.\n3. Vælg %1$s på telefonen (hvis den ikke vises, skal du først trykke på »Gem på en anden måde«), og bekræft med dit fingeraftryk, dit ansigt eller din skærmlås.</string>
     <string name="attestation_heading">Attestering</string>
-    <string name="attestation_on">Til</string>
-    <string name="attestation_off">Fra</string>
     <string name="attestation_toggle">Send attestering, når et website beder om det</string>
     <string name="attestation_explanation">Når indstillingen er aktiveret, beviser %1$s over for et website, at din adgangsnøgle er gemt i telefonens StrongBox (sikkerhedschip) eller TEE (pålideligt eksekveringsmiljø) og ikke kan kopieres ud, præcis som en fysisk sikkerhedsnøgle gør. For at gøre dette signerer telefonen registreringen med sit eget certifikat, som enhver sikkerhedschip gør. Websites, der modtager attesteringen, kan muligvis se, at flere adgangsnøgler er registreret på samme telefon.</string>
     <string name="attestation_explanation_turn_off">Hvis du ikke ønsker det, skal du deaktivere attestering, før du registrerer dig på et website. %1$s fungerer så ikke længere helt som en fysisk sikkerhedsnøgle, fordi den ikke længere tilbyder attestering. Hvis et website afviser registreringen af den grund, skal du aktivere attestering og prøve igen.</string>
