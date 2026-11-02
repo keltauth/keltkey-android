@@ -204,7 +204,10 @@
     <string name="copies_title">Những nơi có thể có bản sao của khoá này</string>
     <string name="copies_keltkey">KeltKey giữ khoá này trong phần cứng bảo mật. Không thể sao chép khoá ra khỏi KeltKey.</string>
     <string name="copies_however">Tuy nhiên, khoá có thể vẫn còn ở nơi khác:</string>
-    <string name="copies_imported">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại.</string>
+    <string name="copies_imported_camera">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại. Mã QR của bản xuất đã được hiển thị trên một màn hình, nên ảnh chụp màn hình hoặc ảnh chụp mã có thể vẫn còn.</string>
+    <string name="copies_imported_gallery">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại. Bản xuất đến dưới dạng tệp hình ảnh: nếu tệp chưa bị xoá ở mọi nơi, kể cả bản đồng bộ trên đám mây, thùng rác của thư viện và các bản sao lưu, thì vẫn có thể sao chép khoá của tất cả tài khoản trong đó từ tệp này.</string>
+    <string name="copies_imported_shared_image">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại. Bản xuất đến dưới dạng hình ảnh do ứng dụng khác chuyển cho KeltKey; ứng dụng đó, hoặc trang mà hình ảnh đến từ đó, có thể vẫn giữ hình ảnh cùng khoá của tất cả tài khoản trong đó.</string>
+    <string name="copies_imported_shared_link">Khoá được nhập từ một ứng dụng xác thực khác, ứng dụng đó vẫn giữ khoá và có thể xuất lại. Bản xuất đến dưới dạng đường liên kết do ứng dụng khác chuyển cho KeltKey; đường liên kết chứa khoá của tất cả tài khoản trong đó, nên ở bất kỳ nơi nào đường liên kết được lưu hoặc gửi đến, vẫn có thể sao chép các khoá này.</string>
     <string name="copies_camera">Mã QR đã được hiển thị trên một màn hình. Các thiết bị khác có thể đã quét mã, và ảnh chụp màn hình hoặc ảnh chụp mã có thể vẫn còn ở một nơi kém an toàn hơn.</string>
     <string name="copies_gallery">Mã QR đến từ một tệp hình ảnh. Nếu hình ảnh chưa bị xoá ở mọi nơi, kể cả bản đồng bộ trên đám mây, thùng rác của thư viện và các bản sao lưu, thì vẫn có thể sao chép khoá từ hình ảnh đó.</string>
     <string name="copies_shared_image">Mã QR đến từ một hình ảnh do ứng dụng khác chuyển cho KeltKey. Ứng dụng đó, hoặc trang mà hình ảnh đến từ đó, có thể vẫn giữ hình ảnh.</string>

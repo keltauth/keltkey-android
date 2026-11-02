@@ -204,7 +204,10 @@
     <string name="copies_title">這個金鑰的副本可能存在的位置</string>
     <string name="copies_keltkey">KeltKey 將這個金鑰存放在安全硬體中，無法從 KeltKey 複製出來。</string>
     <string name="copies_however">不過，這個金鑰可能仍存在於其他位置：</string>
-    <string name="copies_imported">這個金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。</string>
+    <string name="copies_imported_camera">這個金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。匯出內容的 QR 圖碼曾顯示在螢幕上，因此它的螢幕截圖或相片可能仍然存在。</string>
+    <string name="copies_imported_gallery">這個金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。匯出內容是以圖片檔案的形式傳來的：除非已在所有位置刪除該檔案（包括雲端同步、相簿的垃圾桶和備份），否則仍可從中複製出其中所有帳戶的金鑰。</string>
+    <string name="copies_imported_shared_image">這個金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。匯出內容是以其他應用程式傳給 KeltKey 的圖片的形式傳來的；該應用程式或圖片來源頁面可能仍保留著它，以及其中所有帳戶的金鑰。</string>
+    <string name="copies_imported_shared_link">這個金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。匯出內容是以其他應用程式傳給 KeltKey 的連結的形式傳來的；連結中含有其中所有帳戶的金鑰，因此在儲存或傳送過該連結的任何地方，都仍可複製出這些金鑰。</string>
     <string name="copies_camera">QR 圖碼曾顯示在螢幕上。其他裝置可能已掃描過它，它的螢幕截圖或相片可能仍存放在保護較弱的地方。</string>
     <string name="copies_gallery">QR 圖碼來自一個圖片檔案。除非已在所有位置刪除該圖片（包括雲端同步、相簿的垃圾桶和備份），否則仍可從中複製出金鑰。</string>
     <string name="copies_shared_image">QR 圖碼來自其他應用程式傳給 KeltKey 的圖片。該應用程式或圖片來源頁面可能仍保留著這張圖片。</string>

@@ -204,7 +204,10 @@
     <string name="copies_title">Tempat salinan kunci ini mungkin ada</string>
     <string name="copies_keltkey">KeltKey menyimpan kunci ini di hardware aman. Kunci tidak dapat disalin keluar dari KeltKey.</string>
     <string name="copies_however">Namun, kunci mungkin masih ada di tempat lain:</string>
-    <string name="copies_imported">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi.</string>
+    <string name="copies_imported_camera">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Kode QR ekspor ditampilkan di layar, jadi screenshot atau fotonya mungkin masih ada.</string>
+    <string name="copies_imported_gallery">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Ekspor datang sebagai file gambar: selama file belum dihapus di mana pun, termasuk sinkronisasi cloud, sampah galeri, dan cadangan, kunci semua akunnya masih dapat disalin darinya.</string>
+    <string name="copies_imported_shared_image">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Ekspor datang sebagai gambar yang diteruskan aplikasi lain ke KeltKey; aplikasi itu, atau halaman asalnya, mungkin masih menyimpannya beserta kunci semua akunnya.</string>
+    <string name="copies_imported_shared_link">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Ekspor datang sebagai link yang diteruskan aplikasi lain ke KeltKey; link berisi kunci semua akunnya, jadi di mana pun link disimpan atau dikirim, kunci itu masih dapat disalin.</string>
     <string name="copies_camera">Kode QR ditampilkan di layar. Perangkat lain mungkin telah memindainya, dan screenshot atau fotonya mungkin masih ada di tempat yang kurang terlindungi.</string>
     <string name="copies_gallery">Kode QR berasal dari file gambar. Selama gambar belum dihapus di mana pun, termasuk sinkronisasi cloud, sampah galeri, dan cadangan, kunci masih dapat disalin darinya.</string>
     <string name="copies_shared_image">Kode QR berasal dari gambar yang diteruskan aplikasi lain ke KeltKey. Aplikasi itu, atau halaman asal gambar, mungkin masih menyimpan gambarnya.</string>

@@ -209,7 +209,10 @@
     <string name="copies_title">Missä tämän avaimen kopioita voi olla</string>
     <string name="copies_keltkey">KeltKey säilyttää tätä avainta suojatussa laitteistossa. Sitä ei voi kopioida pois KeltKeystä.</string>
     <string name="copies_however">Avain voi kuitenkin olla yhä muuallakin:</string>
-    <string name="copies_imported">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen.</string>
+    <string name="copies_imported_camera">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen. Viennin QR-koodi näytettiin näytöllä, joten siitä voi yhä olla kuvakaappaus tai valokuva.</string>
+    <string name="copies_imported_gallery">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen. Vienti tuli kuvatiedostona: ellei sitä ole poistettu kaikkialta, myös pilvisynkronoinnista, gallerian roskakorista ja varmuuskopioista, sen kaikkien tilien avaimet voi yhä kopioida siitä.</string>
+    <string name="copies_imported_shared_image">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen. Vienti tuli kuvana, jonka toinen sovellus välitti KeltKeylle; kyseisessä sovelluksessa tai sivulla, jolta kuva tuli, se voi yhä olla kaikkien tilien avaimineen.</string>
+    <string name="copies_imported_shared_link">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen. Vienti tuli linkkinä, jonka toinen sovellus välitti KeltKeylle; linkki sisältää sen kaikkien tilien avaimet, joten kaikkialta, minne linkki on tallennettu tai lähetetty, ne voi yhä kopioida.</string>
     <string name="copies_camera">QR-koodi näytettiin näytöllä. Muut laitteet ovat voineet skannata sen, ja siitä otettu kuvakaappaus tai valokuva voi yhä olla jossain heikommin suojatussa paikassa.</string>
     <string name="copies_gallery">QR-koodi oli peräisin kuvatiedostosta. Ellei kuvaa ole poistettu kaikkialta, myös pilvisynkronoinnista, gallerian roskakorista ja varmuuskopioista, avaimen voi yhä kopioida siitä.</string>
     <string name="copies_shared_image">QR-koodi oli peräisin kuvasta, jonka toinen sovellus välitti KeltKeylle. Kyseisessä sovelluksessa tai sivulla, jolta kuva tuli, kuva voi yhä olla.</string>

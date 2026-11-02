@@ -221,7 +221,10 @@
     <string name="copies_title">Kde mohou existovat kopie tohoto klíče</string>
     <string name="copies_keltkey">KeltKey uchovává tento klíč v zabezpečeném hardwaru. Z KeltKey ho nelze zkopírovat.</string>
     <string name="copies_however">Klíč však může stále existovat i jinde:</string>
-    <string name="copies_imported">Klíč byl importován z jiné ověřovací aplikace, která ho stále má a může ho znovu exportovat.</string>
+    <string name="copies_imported_camera">Klíč byl importován z jiné ověřovací aplikace, která ho stále má a může ho znovu exportovat. QR kód exportu byl zobrazen na obrazovce, takže může stále existovat jeho snímek obrazovky nebo fotografie.</string>
+    <string name="copies_imported_gallery">Klíč byl importován z jiné ověřovací aplikace, která ho stále má a může ho znovu exportovat. Export přišel jako soubor obrázku: dokud nebude smazán všude, včetně cloudové synchronizace, koše galerie a záloh, lze z něj stále zkopírovat klíče všech jeho účtů.</string>
+    <string name="copies_imported_shared_image">Klíč byl importován z jiné ověřovací aplikace, která ho stále má a může ho znovu exportovat. Export přišel jako obrázek, který do KeltKey předala jiná aplikace; tato aplikace nebo stránka, ze které pocházel, ho může stále mít, i s klíči všech jeho účtů.</string>
+    <string name="copies_imported_shared_link">Klíč byl importován z jiné ověřovací aplikace, která ho stále má a může ho znovu exportovat. Export přišel jako odkaz, který do KeltKey předala jiná aplikace; odkaz obsahuje klíče všech jeho účtů, takže všude, kde byl uložen nebo kam byl odeslán, je lze stále zkopírovat.</string>
     <string name="copies_camera">QR kód byl zobrazen na obrazovce. Jiná zařízení ho mohla naskenovat a jeho snímek obrazovky nebo fotografie může stále existovat na méně chráněném místě.</string>
     <string name="copies_gallery">QR kód pocházel ze souboru obrázku. Dokud obrázek nebude smazán všude, včetně cloudové synchronizace, koše galerie a záloh, lze z něj klíč stále zkopírovat.</string>
     <string name="copies_shared_image">QR kód pocházel z obrázku, který do KeltKey předala jiná aplikace. Tato aplikace nebo stránka, ze které pocházel, může obrázek stále mít.</string>

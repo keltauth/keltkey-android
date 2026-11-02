@@ -210,7 +210,10 @@
     <string name="copies_title">Where copies of this key may exist</string>
     <string name="copies_keltkey">KeltKey keeps this key in secure hardware. It cannot be copied out of KeltKey.</string>
     <string name="copies_however">However, the key may still exist elsewhere:</string>
-    <string name="copies_imported">The key was imported from another authenticator app, which still holds it and can export it again.</string>
+    <string name="copies_imported_camera">The key was imported from another authenticator app, which still holds it and can export it again. The export’s QR code was shown on a screen, so a screenshot or photo of it may still exist.</string>
+    <string name="copies_imported_gallery">The key was imported from another authenticator app, which still holds it and can export it again. The export came as a picture file: unless it has been deleted everywhere, including cloud sync, the gallery’s trash and backups, the keys of all its accounts can still be copied from it.</string>
+    <string name="copies_imported_shared_image">The key was imported from another authenticator app, which still holds it and can export it again. The export came as a picture that another app passed to KeltKey; that app, or the page it came from, may still hold it, with the keys of all its accounts.</string>
+    <string name="copies_imported_shared_link">The key was imported from another authenticator app, which still holds it and can export it again. The export came as a link that another app passed to KeltKey; the link contains the keys of all its accounts, so wherever it was stored or sent, they can still be copied from it.</string>
     <string name="copies_camera">The QR code was shown on a screen. Other devices may have scanned it, and a screenshot or photo of it may still exist somewhere less protected.</string>
     <string name="copies_gallery">The QR code came from a picture file. Unless the picture has been deleted everywhere, including cloud sync, the gallery’s trash and backups, the key can still be copied from it.</string>
     <string name="copies_shared_image">The QR code came from a picture that another app passed to KeltKey. That app, or the page it came from, may still hold the picture.</string>

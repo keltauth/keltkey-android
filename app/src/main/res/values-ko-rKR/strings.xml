@@ -204,7 +204,10 @@
     <string name="copies_title">이 키의 사본이 있을 수 있는 곳</string>
     <string name="copies_keltkey">KeltKey는 이 키를 보안 하드웨어에 보관합니다. KeltKey에서 외부로 복사할 수 없습니다.</string>
     <string name="copies_however">하지만 키가 아직 다른 곳에도 있을 수 있습니다.</string>
-    <string name="copies_imported">이 키는 다른 인증 앱에서 가져왔으며, 그 앱에는 키가 아직 남아 있고 다시 내보낼 수 있습니다.</string>
+    <string name="copies_imported_camera">이 키는 다른 인증 앱에서 가져왔으며, 그 앱에는 키가 아직 남아 있고 다시 내보낼 수 있습니다. 내보내기의 QR 코드가 화면에 표시되었으므로 스크린샷이나 사진이 아직 남아 있을 수 있습니다.</string>
+    <string name="copies_imported_gallery">이 키는 다른 인증 앱에서 가져왔으며, 그 앱에는 키가 아직 남아 있고 다시 내보낼 수 있습니다. 내보내기는 이미지 파일로 왔습니다. 클라우드 동기화, 갤러리 휴지통, 백업을 포함해 모든 곳에서 삭제하지 않으면 그 파일에서 모든 계정의 키를 복사할 수 있습니다.</string>
+    <string name="copies_imported_shared_image">이 키는 다른 인증 앱에서 가져왔으며, 그 앱에는 키가 아직 남아 있고 다시 내보낼 수 있습니다. 내보내기는 다른 앱이 KeltKey에 전달한 사진으로 왔습니다. 그 앱이나 사진이 나온 페이지에 모든 계정의 키가 담긴 사진이 아직 남아 있을 수 있습니다.</string>
+    <string name="copies_imported_shared_link">이 키는 다른 인증 앱에서 가져왔으며, 그 앱에는 키가 아직 남아 있고 다시 내보낼 수 있습니다. 내보내기는 다른 앱이 KeltKey에 전달한 링크로 왔습니다. 링크에 모든 계정의 키가 들어 있으므로 링크가 저장되거나 전송된 곳에서는 키를 복사할 수 있습니다.</string>
     <string name="copies_camera">QR 코드가 화면에 표시되었습니다. 다른 기기에서 스캔했을 수 있으며, 스크린샷이나 사진이 덜 보호된 곳에 아직 남아 있을 수 있습니다.</string>
     <string name="copies_gallery">QR 코드는 이미지 파일에서 읽었습니다. 클라우드 동기화, 갤러리 휴지통, 백업을 포함해 모든 곳에서 이미지를 삭제하지 않으면 이미지에서 키를 복사할 수 있습니다.</string>
     <string name="copies_shared_image">QR 코드는 다른 앱이 KeltKey에 전달한 사진에서 읽었습니다. 그 앱이나 사진이 나온 페이지에 사진이 아직 남아 있을 수 있습니다.</string>

@@ -204,7 +204,10 @@
     <string name="copies_title">此密钥的副本可能存在的位置</string>
     <string name="copies_keltkey">KeltKey 将此密钥存放在安全硬件中，无法从 KeltKey 中复制出来。</string>
     <string name="copies_however">但是，此密钥可能仍存在于其他位置：</string>
-    <string name="copies_imported">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。</string>
+    <string name="copies_imported_camera">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。导出内容的二维码曾显示在屏幕上，因此其屏幕截图或照片可能仍然存在。</string>
+    <string name="copies_imported_gallery">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。导出内容是以图片文件的形式传来的：除非已在所有位置删除该文件（包括云同步、图库回收站和备份），否则仍可从中复制出其中所有账号的密钥。</string>
+    <string name="copies_imported_shared_image">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。导出内容是以其他应用传给 KeltKey 的图片的形式传来的；该应用或图片来源页面可能仍保留着它，以及其中所有账号的密钥。</string>
+    <string name="copies_imported_shared_link">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。导出内容是以其他应用传给 KeltKey 的链接的形式传来的；链接中包含其中所有账号的密钥，因此在保存或发送过该链接的任何地方，都仍可复制出这些密钥。</string>
     <string name="copies_camera">二维码曾显示在屏幕上。其他设备可能已扫描过它，其屏幕截图或照片可能仍保存在保护较弱的地方。</string>
     <string name="copies_gallery">二维码来自一个图片文件。除非已在所有位置删除该图片（包括云同步、图库回收站和备份），否则仍可从中复制出密钥。</string>
     <string name="copies_shared_image">二维码来自其他应用传给 KeltKey 的图片。该应用或图片来源页面可能仍保留着这张图片。</string>

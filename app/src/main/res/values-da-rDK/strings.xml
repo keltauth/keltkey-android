@@ -208,7 +208,10 @@
     <string name="copies_title">Hvor der kan findes kopier af denne nøgle</string>
     <string name="copies_keltkey">KeltKey opbevarer denne nøgle i sikker hardware. Den kan ikke kopieres ud af KeltKey.</string>
     <string name="copies_however">Nøglen kan dog stadig findes andre steder:</string>
-    <string name="copies_imported">Nøglen blev importeret fra en anden godkendelsesapp, som stadig har den og kan eksportere den igen.</string>
+    <string name="copies_imported_camera">Nøglen blev importeret fra en anden godkendelsesapp, som stadig har den og kan eksportere den igen. Eksportens QR-kode blev vist på en skærm, så der kan stadig findes et screenshot eller et foto af den.</string>
+    <string name="copies_imported_gallery">Nøglen blev importeret fra en anden godkendelsesapp, som stadig har den og kan eksportere den igen. Eksporten kom som en billedfil: medmindre den er slettet alle steder, også fra cloudsynkronisering, galleriets papirkurv og sikkerhedskopier, kan nøglerne til alle dens konti stadig kopieres fra den.</string>
+    <string name="copies_imported_shared_image">Nøglen blev importeret fra en anden godkendelsesapp, som stadig har den og kan eksportere den igen. Eksporten kom som et billede, som en anden app har givet videre til KeltKey; den app eller den side, billedet kom fra, kan stadig have det, med nøglerne til alle dens konti.</string>
+    <string name="copies_imported_shared_link">Nøglen blev importeret fra en anden godkendelsesapp, som stadig har den og kan eksportere den igen. Eksporten kom som et link, som en anden app har givet videre til KeltKey; linket indeholder nøglerne til alle dens konti, så alle steder, hvor det er gemt eller sendt hen, kan de stadig kopieres.</string>
     <string name="copies_camera">QR-koden blev vist på en skærm. Andre enheder kan have scannet den, og et screenshot eller et foto af den kan stadig findes et mindre beskyttet sted.</string>
     <string name="copies_gallery">QR-koden kom fra en billedfil. Medmindre billedet er slettet alle steder, også fra cloudsynkronisering, galleriets papirkurv og sikkerhedskopier, kan nøglen stadig kopieres fra det.</string>
     <string name="copies_shared_image">QR-koden kom fra et billede, som en anden app har givet videre til KeltKey. Den app eller den side, billedet kom fra, kan stadig have billedet.</string>
