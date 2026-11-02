@@ -1,12 +1,15 @@
 package net.keltsch.keltkey.ui.codes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -49,7 +53,8 @@ import net.keltsch.keltkey.totp.grouped
  * *Code accepted* and *Code rejected, retry* are enabled only once a code of the current key was shown;
  * *Code rejected, cancel* and back always are. The automatic prompt starts once per key, after the stop
  * dialog is answered; the stop dialog (M9) comes after the third *Code rejected, retry* of an algorithm.
- * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps.
+ * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps. A code read from
+ * a picture shows the `picture_delete_code` card above the hint for the whole check (M42).
  */
 @OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar
 @Composable
@@ -157,6 +162,8 @@ fun CheckScreen(
                     }
                 }
             }
+            // In the reading path to the button, while the site usually still shows the QR code (M49).
+            BackupReminder()
             Button(onClick = onAccept, enabled = verdicts, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.code_accepted))
             }
@@ -172,5 +179,28 @@ fun CheckScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * The backup reminder (totp-codes M49): a warning sign and one sentence, directly above *Code accepted*
+ * and at the top of a link's after-save dialog. The sign is decorative; the sentence says it.
+ */
+@Composable
+internal fun BackupReminder() {
+    val style = MaterialTheme.typography.bodyMedium
+    // The sign sits in a box one text line high, so it is centred on the first line in every script and
+    // at every font scale; wrapped lines keep their indent.
+    val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.height(lineHeight), contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(R.drawable.ic_warning),
+                contentDescription = null,
+                modifier = Modifier.size(minOf(lineHeight, 24.dp)),
+                tint = MaterialTheme.colorScheme.error,
+            )
+        }
+        Text(stringResource(R.string.code_backup_reminder), Modifier.weight(1f), style = style)
     }
 }

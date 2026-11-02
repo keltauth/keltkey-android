@@ -47,7 +47,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
-import net.keltsch.keltkey.data.TotpOrigin
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.totp.Base32
 import net.keltsch.keltkey.totp.Base32Result
 import net.keltsch.keltkey.totp.DomainCheck
@@ -59,7 +59,7 @@ import net.keltsch.keltkey.totp.TotpSource
 
 /**
  * The text screen (totp-codes §7.4, M35, R2.4): the typing form with the M25 message above it and
- * *Use camera instead* below it. The
+ * *Use camera instead* and *Use a picture instead* below it. The
  * errors appear under their fields when *Continue* is tapped, and an edit clears its field's error.
  * *Continue* checks every other field first and decodes the secret last, only when they are all valid;
  * a decoded secret that does not reach [onContinue] is zeroed here. The secret field is masked by
@@ -78,6 +78,8 @@ fun TextScreen(
     onContinue: (TotpSource, String?) -> Unit,
     /** *Use camera instead*: always the camera screen (M35). */
     onUseCamera: () -> Unit,
+    /** *Use a picture instead*: the photo picker (§7.1, T31); a cancelled picker leaves the form as it was. */
+    onUsePicture: () -> Unit,
 ) {
     var issuer by rememberSaveable { mutableStateOf("") }
     var userName by rememberSaveable { mutableStateOf("") }
@@ -117,7 +119,7 @@ fun TextScreen(
                 algorithm = algorithm,
                 digits = digits,
                 periodSeconds = seconds,
-                origin = TotpOrigin.TYPED,
+                channel = TotpChannel.TYPED,
             )
             handed = true
             onContinue(source, (host as? DomainCheck.Valid)?.host)
@@ -143,7 +145,6 @@ fun TextScreen(
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.code_add_description), style = MaterialTheme.typography.bodyMedium)
             OutlinedTextField(
                 value = secret,
                 onValueChange = {
@@ -239,6 +240,9 @@ fun TextScreen(
             }
             OutlinedButton(onClick = onUseCamera, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.use_camera_instead))
+            }
+            OutlinedButton(onClick = onUsePicture, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.use_picture_instead))
             }
         }
     }

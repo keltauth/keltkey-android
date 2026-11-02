@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.credentials.CredentialManager
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
@@ -52,6 +53,7 @@ import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
 import net.keltsch.keltkey.data.Acceptance
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.FOREGROUND_TICK_MILLIS
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.TotpEntity
 import net.keltsch.keltkey.data.displayUser
 import net.keltsch.keltkey.provider.BiometricAuth
@@ -63,6 +65,7 @@ import net.keltsch.keltkey.ui.codes.AddCodeViewModel
 import net.keltsch.keltkey.ui.codes.CameraPermission
 import net.keltsch.keltkey.ui.codes.CodeItem
 import net.keltsch.keltkey.ui.codes.CodesRoute
+import net.keltsch.keltkey.ui.codes.IconOffer
 import net.keltsch.keltkey.ui.codes.CodesViewModel
 import net.keltsch.keltkey.ui.codes.TapResult
 import net.keltsch.keltkey.ui.codes.cameraPermission
@@ -123,7 +126,14 @@ class MainActivity : FragmentActivity() {
             initializer {
                 // The container, not the activity, so the view model never holds a destroyed activity.
                 val container = appContainer
-                AddCodeViewModel(container.totpImporter, container.totpSettings, onSaved = { fetchTypedIcon(container, it) })
+                AddCodeViewModel(
+                    container.totpImporter,
+                    container.totpSettings,
+                    readPicture = container.qrImageReader::read,
+                    ownPackage = packageName,
+                    onSaved = { fetchTypedIcon(container, it) },
+                    applyIconOffer = { offer, download, setDomain -> applyIconOffer(container, offer, download, setDomain) },
+                )
             }
         }
     }
@@ -135,6 +145,9 @@ class MainActivity : FragmentActivity() {
         sendAttestation = container.settings.sendAttestation
         providerState = readProviderState()
         container.totpKeyCleanup.start()                // once per process (totp-codes T10)
+        // After acceptance and providerState are read, so a share on a fresh start is not dropped as "Welcome
+        // not accepted"; never after a rotation or a process restore, which would read the intent again (§7.7).
+        if (savedInstanceState == null) handleIncoming(intent)
         setContent {
             KeltKeyTheme {
                 val current = acceptance
@@ -149,6 +162,17 @@ class MainActivity : FragmentActivity() {
                 var passkeysQuery by rememberSaveable { mutableStateOf("") }
                 var codesTrashExpanded by rememberSaveable { mutableStateOf(false) }
                 var passkeysTrashExpanded by rememberSaveable { mutableStateOf(false) }
+                // Received pictures or links show the Codes view's result or check screen (§7.7). Keyed on
+                // pending as well, for a single code whose import ends before CodesRoute is first composed.
+                val received by addVm.received.collectAsStateWithLifecycle()
+                val pending by addVm.pending.collectAsStateWithLifecycle()
+                val openAfterSave by addVm.openAfterSave.collectAsStateWithLifecycle()
+                LaunchedEffect(received != null || pending != null || openAfterSave != null) {
+                    if (received != null || pending != null || openAfterSave != null) {
+                        requested = AppScreen.MAIN
+                        view = MainView.CODES
+                    }
+                }
                 val stopped by container.totpSettings.stopped.collectAsStateWithLifecycle()
                 val screen = shownScreen(requested, current != null, providerState)
                 val back = backTarget(screen)
@@ -485,6 +509,70 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIncoming(intent)
+    }
+
+    /**
+     * A share of pictures (§7.7, T32) or a link handed over by [LinkActivity] through the [ReceivedInbox]
+     * (T33): read only when the main screen may show, i.e. the Welcome is accepted and the phone has a
+     * Credential Manager (M26); otherwise it is dropped and nothing is read. A relaunch from the recents
+     * screen repeats an old base intent and is ignored. The URIs and the link are never logged.
+     */
+    private fun handleIncoming(intent: Intent) {
+        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+        when (intent.action) {
+            Intent.ACTION_SEND -> {
+                val uris = sharedUris(intent) {
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let { listOf(it) }
+                }
+                if (mayReceive()) addVm.receivePictures(uris, TotpChannel.SHARED_IMAGE)
+            }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                val uris = sharedUris(intent) { intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) }
+                if (mayReceive()) addVm.receivePictures(uris, TotpChannel.SHARED_IMAGE)
+            }
+            ACTION_RECEIVED_LINK -> {
+                // Only LinkActivity fills the inbox, so this action from another app finds nothing.
+                val text = appContainer.receivedInbox.takeLink() ?: return
+                if (mayReceive()) addVm.receiveLink(text)
+            }
+        }
+    }
+
+    /**
+     * The URIs of a share: [stream] (the [Intent.EXTRA_STREAM] read), else the clip data. The share comes
+     * from another app and is untrusted: unparcelling its extras can throw (an unknown `Parcelable` gives
+     * `BadParcelableException`), and such a share counts as one without pictures instead of crashing KeltKey.
+     */
+    private fun sharedUris(intent: Intent, stream: () -> List<Uri>?): List<Uri> =
+        try {
+            stream() ?: clipUris(intent)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Receive: share extras unreadable (${e.javaClass.simpleName})")
+            emptyList()
+        }
+
+    /** The URIs of [intent]'s clip data, for a share without [Intent.EXTRA_STREAM]. */
+    private fun clipUris(intent: Intent): List<Uri> {
+        val clip = intent.clipData ?: return emptyList()
+        return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+    }
+
+    /** Whether received input may be read (M26): only when [shownScreen] would show the main screen. */
+    private fun mayReceive(): Boolean = when (shownScreen(AppScreen.MAIN, acceptance != null, providerState)) {
+        AppScreen.MAIN -> true
+        AppScreen.NO_CREDENTIAL_MANAGER -> {
+            Log.i(TAG, "Receive: dropped (no Credential Manager)")
+            false
+        }
+        else -> {
+            Log.i(TAG, "Receive: dropped (Welcome not accepted)")
+            false
+        }
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         windowFocused = hasFocus
@@ -493,12 +581,9 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // The background closes every open row (M15) and discards a pending entry (M8, T12); a rotation
-        // does neither (§8.2).
-        if (!isChangingConfigurations) {
-            codesVm.closeOpen()
-            addVm.onBackground()
-        }
+        // The background closes every open row (M15); a rotation does not (§8.2). The add, check and
+        // result screens stay, so the user can enter the code at the site and come back (M8).
+        if (!isChangingConfigurations) codesVm.closeOpen()
     }
 
     override fun onResume() {
@@ -558,6 +643,19 @@ class MainActivity : FragmentActivity() {
 
     private companion object {
         const val TAG = "KeltKey"
+
+        /** The ticked choices of a code's icon offer (M48): domain first, then the one download. */
+        fun applyIconOffer(container: AppContainer, offer: IconOffer, download: Boolean, setDomain: Boolean) {
+            val domain = offer.domain?.takeIf { setDomain }
+            container.faviconService.applyCodeIconOffer(
+                entryId = offer.id,
+                imageUrl = offer.imageUrl,
+                iconHost = offer.iconHost,
+                download = download,
+                setDomain = domain?.let { d -> suspend { container.totpRepository.setDomain(offer.id, d) } },
+                store = { container.totpRepository.setIcon(offer.id, it) },
+            )
+        }
 
         /** A saved typed entry with a domain gets its site icon fetched once (§7.4, §10.4). */
         fun fetchTypedIcon(container: AppContainer, saved: PendingEntry) {

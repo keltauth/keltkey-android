@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -52,7 +53,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.AttestationTag
-import net.keltsch.keltkey.data.isAttested
 import net.keltsch.keltkey.data.scheduledDeletion
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -234,6 +234,15 @@ private fun Pills(item: CredentialItem, countdownWords: String?, texts: EntryTex
             AssistChip(
                 onClick = { onExplain(attested) },
                 label = { Text(attestedLabel) },
+                // The `verified` icon after the name, explained by the word next to it (totp-codes M46).
+                leadingIcon = {
+                    Icon(
+                        painterResource(R.drawable.ic_verified),
+                        contentDescription = null,
+                        Modifier.size(AssistChipDefaults.IconSize),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                },
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .semantics(mergeDescendants = true) { contentDescription = attestedDesc },
@@ -323,12 +332,9 @@ private fun PropertyTable(item: CredentialItem, countdownWords: String?, texts: 
     }
 }
 
-/** The `Attestation tag:` value: `🪪 ` prefixed only where the tag is attested (R4.2). */
+/** The `Attestation tag:` value: the plain display string (totp-codes M43); the `verified` icon is the header's. */
 @Composable
-private fun tagValue(tag: AttestationTag): String {
-    val label = stringResource(tag.label())
-    return if (tag.isAttested) stringResource(R.string.attestation_tag_marked, label) else label
-}
+private fun tagValue(tag: AttestationTag): String = stringResource(tag.label())
 
 /** The display string of a stored tag (design §8.1). Display strings live only in strings.xml. */
 @StringRes

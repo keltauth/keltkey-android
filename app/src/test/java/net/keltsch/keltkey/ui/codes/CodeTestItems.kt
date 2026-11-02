@@ -1,7 +1,7 @@
 package net.keltsch.keltkey.ui.codes
 
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.TotpEntity
-import net.keltsch.keltkey.data.TotpOrigin
 import net.keltsch.keltkey.keystore.SecurityLevel
 import net.keltsch.keltkey.totp.TotpAlgorithm
 
@@ -27,7 +27,8 @@ internal fun code(
         algorithm = TotpAlgorithm.SHA1,
         digits = 6,
         periodSeconds = 30,
-        origin = TotpOrigin.QR,
+        channel = TotpChannel.CAMERA,
+        imported = false,
         securityLevel = SecurityLevel.TRUSTED_ENVIRONMENT,
         domain = domain,
         icon = null,

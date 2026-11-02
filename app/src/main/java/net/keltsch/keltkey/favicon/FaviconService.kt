@@ -55,6 +55,58 @@ class FaviconService(
         withContext(Dispatchers.IO + NonCancellable) { attempt(host, entryId, label, store) }
     }
 
+    /**
+     * The user's answer to a TOTP code's icon dialog (totp-codes M48), in one job, in this order: first
+     * [setDomain] writes the domain (which clears the icon), then, if [download], the picture at
+     * [imageUrl] or else [iconHost]'s favicon is fetched once and written by [store]. So the downloaded
+     * image wins over the new domain; a later manual refresh uses the domain.
+     */
+    fun applyCodeIconOffer(
+        entryId: String,
+        imageUrl: String?,
+        iconHost: String,
+        download: Boolean,
+        setDomain: (suspend () -> Int)?,
+        store: suspend (ByteArray) -> Int,
+    ) {
+        scope.launch {
+            try {
+                setDomain?.invoke()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "$CODE_OFFER: domain of ${entryId.take(8)} not set", e)
+            }
+            if (!download) return@launch
+            if (imageUrl == null) {
+                attempt(iconHost, entryId, CODE_OFFER, store)
+            } else {
+                attemptImage(java.net.URI(imageUrl), entryId, store)
+            }
+        }
+    }
+
+    /** As [attempt], for one picture address. */
+    private suspend fun attemptImage(url: java.net.URI, entryId: String, store: suspend (ByteArray) -> Int) {
+        val host = url.host.orEmpty()
+        try {
+            when (val o = withContext(Dispatchers.IO) { fetcher.fetchImage(url) }) {
+                is FaviconOutcome.Found ->
+                    if (store(o.icon.png) == 0) {
+                        Log.i(TAG, "$CODE_OFFER: ${entryId.take(8)} gone; image from $host discarded")
+                    } else {
+                        Log.i(TAG, "$CODE_OFFER: image from $host, ${o.icon.width}x${o.icon.height}, ${o.icon.png.size} B")
+                    }
+                is FaviconOutcome.NotFound ->
+                    Log.i(TAG, "$CODE_OFFER: no image from $host: " + o.attempts.joinToString { it.reason })
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "$CODE_OFFER: image fetch from $host failed", e)
+        }
+    }
+
     /** Fetch, store a Found, log the outcome. [label] names the path in logcat (T4). */
     private suspend fun attempt(host: String, entryId: String, label: String, store: suspend (ByteArray) -> Int) {
         try {
@@ -80,5 +132,6 @@ class FaviconService(
         const val TAG = "KeltKey"
         const val REGISTRATION = "Favicon"
         const val REFRESH = "Favicon refresh"
+        const val CODE_OFFER = "Icon offer"
     }
 }

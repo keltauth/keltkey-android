@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "bb387324922a83fa3de4bdfd46b21ad8",
+    "identityHash": "ad0c26cdc5439634ede336d44770961e",
     "entities": [
       {
         "tableName": "credentials",
@@ -132,7 +132,7 @@
       },
       {
         "tableName": "totp_entries",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `keystore_alias` TEXT NOT NULL, `issuer` TEXT NOT NULL, `user_name` TEXT NOT NULL, `display_name` TEXT NOT NULL, `algorithm` TEXT NOT NULL, `digits` INTEGER NOT NULL, `period_seconds` INTEGER NOT NULL, `origin` TEXT NOT NULL, `security_level` TEXT NOT NULL, `domain` TEXT, `icon` BLOB, `created_at` INTEGER NOT NULL, `last_used_at` INTEGER, `deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `keystore_alias` TEXT NOT NULL, `issuer` TEXT NOT NULL, `user_name` TEXT NOT NULL, `display_name` TEXT NOT NULL, `algorithm` TEXT NOT NULL, `digits` INTEGER NOT NULL, `period_seconds` INTEGER NOT NULL, `channel` TEXT NOT NULL, `imported` INTEGER NOT NULL, `security_level` TEXT NOT NULL, `domain` TEXT, `icon` BLOB, `created_at` INTEGER NOT NULL, `last_used_at` INTEGER, `deleted_at` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -183,9 +183,15 @@
             "notNull": true
           },
           {
-            "fieldPath": "origin",
-            "columnName": "origin",
+            "fieldPath": "channel",
+            "columnName": "channel",
             "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "imported",
+            "columnName": "imported",
+            "affinity": "INTEGER",
             "notNull": true
           },
           {
@@ -242,7 +248,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bb387324922a83fa3de4bdfd46b21ad8')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ad0c26cdc5439634ede336d44770961e')"
     ]
   }
 }

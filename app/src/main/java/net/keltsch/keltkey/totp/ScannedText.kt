@@ -1,5 +1,7 @@
 package net.keltsch.keltkey.totp
 
+import net.keltsch.keltkey.data.TotpChannel
+
 /** What a scanned QR text is (totp-codes §6.4). The text itself is never logged or shown. */
 sealed interface ScannedText {
     class Totp(val source: TotpSource) : ScannedText
@@ -15,8 +17,9 @@ sealed interface ScannedText {
     data object NotTotp : ScannedText
 
     companion object {
-        fun classify(text: String): ScannedText = when {
-            text.startsWith("otpauth://", ignoreCase = true) -> when (val p = OtpAuthUri.parse(text)) {
+        /** The same rules for a camera scan, a decoded picture and a link; [channel] only reaches [TotpSource]. */
+        fun classify(text: String, channel: TotpChannel): ScannedText = when {
+            text.startsWith("otpauth://", ignoreCase = true) -> when (val p = OtpAuthUri.parse(text, channel)) {
                 is ParsedUri.Totp -> Totp(p.source)
                 ParsedUri.Hotp -> Hotp
                 is ParsedUri.Invalid -> InvalidTotp

@@ -7,7 +7,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.data.AppSettings
 import net.keltsch.keltkey.data.TotpEntity
-import net.keltsch.keltkey.data.TotpOrigin
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.TotpRepository
 import net.keltsch.keltkey.keystore.SecurityLevel
 import net.keltsch.keltkey.totp.TotpKeyException.Reason
@@ -32,8 +32,10 @@ class PendingEntry(
     val algorithm: TotpAlgorithm,
     val digits: Int,
     val periodSeconds: Int,
-    val origin: TotpOrigin,
+    val channel: TotpChannel,
     val domain: String?,
+    /** The checked `image` address of the scanned code (M48), kept in memory only until the icon dialog. */
+    val imageUrl: String? = null,
 ) {
     val strongBoxSucceeded: Boolean get() = strongBoxAlias != null
 }
@@ -92,8 +94,9 @@ class TotpImporter(
                     algorithm = source.algorithm,
                     digits = source.digits,
                     periodSeconds = source.periodSeconds,
-                    origin = source.origin,
+                    channel = source.channel,
                     domain = domain,
+                    imageUrl = source.imageUrl,
                 )
             } catch (e: Throwable) {
                 keyStore.delete(sbAlias)
@@ -104,12 +107,41 @@ class TotpImporter(
     }
 
     /**
-     * One part of an export (M6, T9): every TOTP account goes into the TEE only and is saved at
-     * once with origin IMPORTED. One account's failure does not stop the others; it is counted as
-     * invalid. The `finally` zeroes every secret of the part, also when the gate refuses.
+     * A single code from an `otpauth://` link (M45): no check screen, so it goes into the TEE only and
+     * is saved at once, as an export entry (M6), with [TotpSource.channel] and `imported = false`. The
+     * whole body runs inside `source.secret.use { }`, so every exit zeroes the secret. Returns the new
+     * entry's id; a failure deletes the alias and rethrows.
      */
-    suspend fun importExported(part: MigrationPart): ImportReport {
+    suspend fun importDirect(source: TotpSource): String = source.secret.use { secret ->
+        withContext(Dispatchers.IO) {
+            requireWelcome()
+            cleanup.done.await()
+            val id = newId()
+            val alias = TotpKeyStore.teeAlias(id)
+            try {
+                val level = keyStore.import(alias, secret, strongBox = false)
+                repository.insertImported(
+                    entity(id, alias, level, source.issuer, source.userName, source.algorithm, source.digits,
+                        source.periodSeconds, source.channel, imported = false, domain = null, lastUsedAt = null),
+                )
+                Log.i(TAG, "TOTP: saved ${id.take(8)} (${source.channel.name}, direct, ${level.name})")
+                id
+            } catch (e: Throwable) {
+                keyStore.delete(alias)
+                throw e
+            }
+        }
+    }
+
+    /**
+     * One part of an export (M6, T9): every TOTP account goes into the TEE only and is saved at
+     * once with [channel] and `imported = true` (M3). One account's failure does not stop the
+     * others; it is counted as invalid. The `finally` zeroes every secret of the part, also when
+     * the gate refuses or [channel] is [TotpChannel.TYPED] (a programming error, T35).
+     */
+    suspend fun importExported(part: MigrationPart, channel: TotpChannel): ImportReport {
         try {
+            require(channel != TotpChannel.TYPED) { "an export is never typed" }
             return withContext(Dispatchers.IO) {
                 requireWelcome()
                 cleanup.done.await()
@@ -121,7 +153,7 @@ class TotpImporter(
                     when {
                         entry.kind == MigrationEntry.Kind.HOTP -> hotp++
                         entry.kind != MigrationEntry.Kind.TOTP || secret == null -> invalid++
-                        importOne(entry, secret) -> saved++
+                        importOne(entry, secret, channel) -> saved++
                         else -> invalid++
                     }
                 }
@@ -133,16 +165,16 @@ class TotpImporter(
         }
     }
 
-    private suspend fun importOne(entry: MigrationEntry, secret: TotpSecret): Boolean {
+    private suspend fun importOne(entry: MigrationEntry, secret: TotpSecret, channel: TotpChannel): Boolean {
         val id = newId()
         val alias = TotpKeyStore.teeAlias(id)
         return try {
             val level = secret.use { keyStore.import(alias, it, strongBox = false) }
             repository.insertImported(
                 entity(id, alias, level, entry.issuer, entry.userName, entry.algorithm, entry.digits,
-                    entry.periodSeconds, TotpOrigin.IMPORTED, domain = null, lastUsedAt = null),
+                    entry.periodSeconds, channel, imported = true, domain = null, lastUsedAt = null),
             )
-            Log.i(TAG, "TOTP: saved ${id.take(8)} (${TotpOrigin.IMPORTED.name}, ${level.name})")
+            Log.i(TAG, "TOTP: saved ${id.take(8)} (${channel.name}, IMPORTED, ${level.name})")
             true
         } catch (e: CancellationException) {
             keyStore.delete(alias)
@@ -171,10 +203,10 @@ class TotpImporter(
         }
         repository.insertChecked(
             entity(pending.id, alias, level, pending.issuer, pending.userName, pending.algorithm, pending.digits,
-                pending.periodSeconds, pending.origin, pending.domain, lastShownAt),
+                pending.periodSeconds, pending.channel, imported = false, pending.domain, lastShownAt),
             discardAlias = other,
         )
-        Log.i(TAG, "TOTP: saved ${pending.id.take(8)} (${pending.origin.name}, ${level.name})")
+        Log.i(TAG, "TOTP: saved ${pending.id.take(8)} (${pending.channel.name}, ${level.name})")
     }
 
     /** *Code rejected, retry* (M8): deletes the StrongBox alias; the TEE alias stays. Never throws. */
@@ -219,7 +251,8 @@ class TotpImporter(
         algorithm: TotpAlgorithm,
         digits: Int,
         periodSeconds: Int,
-        origin: TotpOrigin,
+        channel: TotpChannel,
+        imported: Boolean,
         domain: String?,
         lastUsedAt: Long?,
     ) = TotpEntity(
@@ -231,7 +264,8 @@ class TotpImporter(
         algorithm = algorithm,
         digits = digits,
         periodSeconds = periodSeconds,
-        origin = origin,
+        channel = channel,
+        imported = imported,
         securityLevel = level,
         domain = domain,
         icon = null,

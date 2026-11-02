@@ -1,5 +1,6 @@
 package net.keltsch.keltkey.ui.codes
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +25,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,13 +45,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.scheduledDeletion
 import net.keltsch.keltkey.ui.credentials.CODE_TEXTS
 import net.keltsch.keltkey.ui.credentials.DisplayNameDialog
@@ -57,8 +63,10 @@ import net.keltsch.keltkey.ui.credentials.EntryHeaderData
 import net.keltsch.keltkey.ui.credentials.HEADER_GAP
 import net.keltsch.keltkey.ui.credentials.HeaderTrailing
 import net.keltsch.keltkey.ui.credentials.IconAction
+import net.keltsch.keltkey.ui.credentials.OriginMarker
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
 import net.keltsch.keltkey.ui.credentials.PillExplanation
+import net.keltsch.keltkey.ui.credentials.RecentlyDeletedHeader
 import net.keltsch.keltkey.ui.credentials.TopBarIcon
 import net.keltsch.keltkey.ui.credentials.canEditName
 import net.keltsch.keltkey.ui.credentials.cardButtons
@@ -125,11 +133,12 @@ fun CodeDetailScreen(
         ) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
+                    val origin = shownOrigin(entity.channel, entity.imported)
                     EntryHeader(
                         EntryHeaderData(
                             name = name,
                             nameSuffix = null,
-                            tag = stringResource(originLabel(entity.origin)),
+                            origin = OriginMarker(origin.icon, stringResource(origin.label), spoken = false),  // the pill and the row say it
                             user = entity.userName.ifBlank { stringResource(texts.unnamedAccount) },
                             icon = item.icon,
                             broken = !item.hasKey,
@@ -149,6 +158,8 @@ fun CodeDetailScreen(
                     }
                 }
             }
+            Spacer(Modifier.height(16.dp))
+            CopiesBox(entity.channel, entity.imported)
         }
     }
 
@@ -202,7 +213,7 @@ fun CodeDetailScreen(
 /**
  * Status pills, never action chips: every `onClick` is `onExplain(…)`, as on the passkey card. With a
  * key the level pill (`ofCode`), without it *Broken* (M37); then the algorithm pill (`ofAlgorithm`), as a
- * passkey's attestation pill; a ghost adds *Deleted* (`ofCodeTrash`).
+ * passkey's attestation pill; then the origin pill (`ofOrigin`, M44); a ghost adds *Deleted* (`ofCodeTrash`).
  */
 @OptIn(ExperimentalLayoutApi::class)                                           // FlowRow
 @Composable
@@ -214,18 +225,26 @@ private fun Pills(item: CodeItem, countdownWords: String?, onExplain: (PillExpla
             Pill(PillExplanation.CODE_BROKEN, error = true, onExplain)
         }
         Pill(PillExplanation.ofAlgorithm(item.entity.algorithm), error = false, onExplain)
+        val origin = shownOrigin(item.entity.channel, item.entity.imported)
+        Pill(PillExplanation.ofOrigin(origin), error = false, onExplain, icon = origin.icon)
         if (countdownWords != null) Pill(PillExplanation.ofCodeTrash(item.hasKey), error = false, onExplain)
     }
 }
 
-/** One pill: its title as the label, `code_pill_a11y` for TalkBack, error colours for *Broken*. */
+/**
+ * One pill: its title as the label, `code_pill_a11y` for TalkBack, error colours for *Broken*. [icon], if
+ * set, leads the label, so the icon after the name is explained by the word next to it (M46).
+ */
 @Composable
-private fun Pill(state: PillExplanation, error: Boolean, onExplain: (PillExplanation) -> Unit) {
+private fun Pill(state: PillExplanation, error: Boolean, onExplain: (PillExplanation) -> Unit, @DrawableRes icon: Int? = null) {
     val label = stringResource(state.title)
     val desc = stringResource(CODE_TEXTS.pillA11y, label)
     AssistChip(
         onClick = { onExplain(state) },
         label = { Text(label) },
+        leadingIcon = icon?.let {
+            { Icon(painterResource(it), contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) }
+        },
         colors = if (error) {
             AssistChipDefaults.assistChipColors(
                 containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -250,7 +269,7 @@ private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain:
     val e = item.entity
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     val rows = listOf(
-        PropertyRow(stringResource(R.string.label_origin), stringResource(originLabel(e.origin))),
+        PropertyRow(stringResource(R.string.label_origin), stringResource(originDetail(e.channel, e.imported))),
         PropertyRow(stringResource(R.string.label_algorithm), stringResource(e.algorithm.labelRes)),
         PropertyRow(stringResource(R.string.label_digits), stringResource(R.string.code_digit_count, e.digits)),
         PropertyRow(stringResource(R.string.label_period), stringResource(R.string.code_period, e.periodSeconds)),
@@ -291,6 +310,46 @@ private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain:
                         IconButton(onClick = onEditDomain) {
                             Icon(Icons.Filled.Edit, stringResource(R.string.edit_domain))
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Where copies of this code's key may exist (M47): a neutral information box, not an error, because
+ * every code shows it. Collapsed whenever the screen opens; the header toggles it with the same
+ * header as the *Recently deleted* section (expanded/collapsed for TalkBack), and a rotation keeps it.
+ * One paragraph per sentence of [copiesSentences].
+ */
+@Composable
+private fun CopiesBox(channel: TotpChannel, imported: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colors.secondaryContainer, contentColor = colors.onSecondaryContainer),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+            RecentlyDeletedHeader(
+                stringResource(R.string.copies_title),
+                expanded = expanded,
+                toggles = true,
+                onToggle = { expanded = !expanded },
+            )
+            if (expanded) {
+                Column(
+                    Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    copiesSentences(channel, imported).forEach {
+                        val emphasized = it == R.string.copies_however
+                        Text(
+                            stringResource(it),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (emphasized) FontWeight.SemiBold else null,
+                        )
                     }
                 }
             }

@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Observer
@@ -66,7 +64,7 @@ import java.util.concurrent.Executors
 /**
  * The camera screen (totp-codes §6.5, §7.2, §7.3, M32, M35, T21, T22): the M25 message, then by the
  * permission state the preview and scanner, the request with *Allow camera*, or *Open camera
- * settings*, then *Use text instead* in every state. It is the only place that requests the camera
+ * settings*, then *Use text instead* and *Use a picture instead* in every state. It is the only place that requests the camera
  * permission. One automatic request per visit, also while [permission] is
  * [CameraPermission.PERMANENTLY_DENIED] (the classification cannot tell a dismissed dialog from a
  * permanent denial); the visit flag is saveable, so a rotation does not request a second time while
@@ -86,6 +84,8 @@ fun CameraScreen(
     onPermissionResult: () -> Unit,
     onOpenSettings: () -> Unit,
     onUseText: () -> Unit,
+    /** *Use a picture instead*: the photo picker (§7.1, T31). */
+    onUsePicture: () -> Unit,
     onText: (String) -> Unit,
     onScanAgain: () -> Unit,
     onDone: () -> Unit,
@@ -125,11 +125,12 @@ fun CameraScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.code_add_description), style = MaterialTheme.typography.bodyMedium)
+            // No advice before a scan (M49); after an import report the import advice follows it.
+            val imported = scan is ScanState.Report
             Card(Modifier.fillMaxWidth()) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1f).clipToBounds(), contentAlignment = Alignment.Center) {
                     when {
-                        scan != null -> ScanResult(scan, onScanAgain, onDone)
+                        scan != null -> CameraResult(scan, onScanAgain, onDone)
                         permission == CameraPermission.GRANTED && unavailable -> Notice(stringResource(R.string.camera_unavailable))
                         permission == CameraPermission.GRANTED -> Scanner(onText, onUnavailable = { unavailable = true })
                         permission == CameraPermission.PERMANENTLY_DENIED -> Notice(stringResource(R.string.camera_permission_denied)) {
@@ -142,54 +143,30 @@ fun CameraScreen(
                     }
                 }
             }
+            if (imported) Text(stringResource(R.string.code_import_description), style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = onUseText, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.use_text_instead))
             }
+            OutlinedButton(onClick = onUsePicture, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.use_picture_instead))
+            }
         }
     }
 }
 
-/** A text and, optionally, its button, centred in the camera area. */
+/** §7.3's results with the camera's buttons: *Scan again* after a message, *Scan next code* or *Done* after a part. */
 @Composable
-private fun Notice(text: String, button: @Composable () -> Unit = {}) {
-    Column(
-        Modifier.fillMaxWidth().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(text, style = MaterialTheme.typography.bodyLarge)
-        button()
-    }
-}
-
-/** §7.3's results: a message with *Scan again*, an export's report, or the progress indicator. */
-@Composable
-private fun ScanResult(scan: ScanState, onScanAgain: () -> Unit, onDone: () -> Unit) {
-    when (scan) {
-        ScanState.Importing -> CircularProgressIndicator()
-        is ScanState.Message -> Notice(stringResource(scan.text)) {
-            Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_again)) }
-        }
-        is ScanState.Duplicate -> Notice(
-            stringResource(R.string.import_batch_duplicate) + "\n" +
-                stringResource(R.string.import_batch_progress, scan.done, scan.size),
-        ) {
-            Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_next)) }
-        }
-        is ScanState.Report -> {
-            val lines = buildList {
-                add(pluralStringResource(R.plurals.import_done, scan.saved, scan.saved))
-                if (scan.hotp > 0) add(pluralStringResource(R.plurals.import_skipped_hotp, scan.hotp, scan.hotp))
-                if (scan.invalid > 0) add(pluralStringResource(R.plurals.import_skipped_invalid, scan.invalid, scan.invalid))
-                if (!scan.complete) add(stringResource(R.string.import_batch_progress, scan.done, scan.size))
+private fun CameraResult(scan: ScanState, onScanAgain: () -> Unit, onDone: () -> Unit) {
+    ScanResult(scan, R.string.import_batch_progress) {
+        when (scan) {
+            is ScanState.Message -> Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_again)) }
+            is ScanState.Duplicate -> Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_next)) }
+            is ScanState.Report -> if (scan.complete) {
+                Button(onClick = onDone) { Text(stringResource(R.string.done)) }
+            } else {
+                Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_next)) }
             }
-            Notice(lines.joinToString("\n")) {
-                if (scan.complete) {
-                    Button(onClick = onDone) { Text(stringResource(R.string.done)) }
-                } else {
-                    Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_next)) }
-                }
-            }
+            ScanState.Importing, is ScanState.TooMany -> Unit  // the camera never produces TooMany
         }
     }
 }

@@ -8,10 +8,10 @@
     <string name="unnamed_account">Namnlöst konto</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">Säker maskinvara</string>
+    <string name="security_level_unknown_secure">StrongBox eller TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey skapar och sparar nyckeln i den här telefonens säkra maskinvara. Den kan inte kopieras, synkroniseras eller säkerhetskopieras. Se till att du kan logga in på det här kontot även utan den här telefonen, till exempel med en nyckel på en annan enhet.</string>
+    <string name="create_entry_description">KeltKey skapar och sparar nyckeln i den här telefonens StrongBox eller TEE. Den kan inte kopieras, synkroniseras eller säkerhetskopieras. Se till att du kan logga in på det här kontot även utan den här telefonen, till exempel med en nyckel på en annan enhet.</string>
     <string name="prompt_create_title">Skapa nyckel för %1$s</string>
     <string name="prompt_get_title">Logga in på %1$s</string>
 
@@ -25,14 +25,14 @@
     <string name="error_not_allowed">Verifieringen misslyckades eller tog för lång tid. Försök igen senare.</string>
     <string name="error_strongbox_retry">Det gick inte att spara i säkerhetschipet (StrongBox) på den här enheten. Försök igen; KeltKey använder nu telefonens betrodda körmiljö (TEE).</string>
     <string name="error_key_invalidated">Den här nyckeln förstördes när skärmlåset togs bort. Ta bort den i KeltKey och registrera en ny.</string>
-    <string name="error_software_key_refused">Den här telefonen kunde inte lagra den privata nyckeln i säker maskinvara, så KeltKey vägrade att skapa nyckeln.</string>
-    <string name="error_key_generation_failed">KeltKey kunde inte skapa en privat nyckel i säker maskinvara. Försök igen.</string>
+    <string name="error_software_key_refused">Den här telefonen kunde inte lagra den privata nyckeln i StrongBox eller TEE, så KeltKey vägrade att skapa nyckeln.</string>
+    <string name="error_key_generation_failed">KeltKey kunde inte skapa en privat nyckel i StrongBox eller TEE. Försök igen.</string>
     <string name="error_credential_not_found">Den här nyckeln är inte längre tillgänglig i KeltKey.</string>
     <string name="error_welcome_not_accepted">Innan du skapar en nyckel måste du öppna KeltKey och bekräfta att du kan logga in även utan den här telefonen.</string>
     <string name="error_internal">Något gick fel i KeltKey. Försök igen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey gör den här telefonen till en säkerhetsnyckel. Varje nyckel skapas i telefonens säkra maskinvara (StrongBox eller TEE) och kan aldrig kopieras ut – inte ens av KeltKey. Precis som en fysisk säkerhetsnyckel synkroniseras den inte och säkerhetskopieras inte.</string>
+    <string name="onboarding_what">KeltKey gör den här telefonen till en säkerhetsnyckel. Varje nyckel skapas i telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och kan aldrig kopieras ut – inte ens av KeltKey. Precis som en fysisk säkerhetsnyckel synkroniseras den inte och säkerhetskopieras inte.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Varning: Det finns ingen säkerhetskopia</string>
     <string name="welcome_lose_access">%1$s fungerar som en fysisk säkerhetsnyckel: Om den återställs eller om telefonen försvinner förlorar du åtkomsten till alla nycklar och TOTP-koder i den.</string>
@@ -62,7 +62,7 @@
     <string name="attestation_on">På</string>
     <string name="attestation_off">Av</string>
     <string name="attestation_toggle">Skicka attestering när en webbplats begär det</string>
-    <string name="attestation_explanation">När inställningen är aktiverad bevisar %1$s för en webbplats att din nyckel lagras i telefonens säkra maskinvara och inte kan kopieras ut, precis som en fysisk säkerhetsnyckel gör. För att göra det signerar telefonen registreringen med sitt eget certifikat, på samma sätt som alla säkerhetschip gör. Webbplatser som tar emot attesteringen kan eventuellt se att flera nycklar har registrerats på samma telefon.</string>
+    <string name="attestation_explanation">När inställningen är aktiverad bevisar %1$s för en webbplats att din nyckel lagras i telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och inte kan kopieras ut, precis som en fysisk säkerhetsnyckel gör. För att göra det signerar telefonen registreringen med sitt eget certifikat, på samma sätt som alla säkerhetschip gör. Webbplatser som tar emot attesteringen kan eventuellt se att flera nycklar har registrerats på samma telefon.</string>
     <string name="attestation_explanation_turn_off">Om du inte vill det inaktiverar du attestering innan du registrerar dig på en webbplats. %1$s fungerar då inte längre exakt som en fysisk säkerhetsnyckel, eftersom attestering inte längre erbjuds. Om en webbplats avvisar registreringen på grund av detta aktiverar du attestering och försöker igen.</string>
     <string name="show_passkeys">Visa nycklar</string>
     <string name="no_credential_manager_heading">Credential Manager är inte tillgänglig</string>
@@ -90,10 +90,10 @@
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">Den här nyckelns privata nyckel finns i telefonens separata säkerhetschip (StrongBox) och kan inte kopieras ut, inte ens av KeltKey.</string>
     <string name="explain_tee">Den här nyckelns privata nyckel finns i telefonens betrodda körmiljö (TEE) och kan inte kopieras ut, inte ens av KeltKey.</string>
-    <string name="explain_unknown_secure">Den här nyckelns privata nyckel finns i telefonens säkra maskinvara och kan inte kopieras ut, inte ens av KeltKey. KeltKey kunde inte avgöra vilken typ av säker maskinvara det är.</string>
-    <string name="explain_attested">När den här nyckeln registrerades attesterade %1$s för webbplatsen att dess privata nyckel lagras i telefonens säkra maskinvara och inte kan kopieras ut.</string>
-    <string name="explain_attested_via_client">När den här nyckeln registrerades attesterade %1$s för webbläsaren att dess privata nyckel lagras i telefonens säkra maskinvara och inte kan kopieras ut. Det är inte säkert att webbläsaren har vidarebefordrat detta till webbplatsen.</string>
-    <string name="explain_broken">Den här nyckeln visas fortfarande i KeltKey, men dess privata nyckel i telefonens säkra maskinvara är borta, så du kan inte längre logga in med den.</string>
+    <string name="explain_unknown_secure">Den här nyckelns privata nyckel finns i telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och kan inte kopieras ut, inte ens av KeltKey. KeltKey kunde inte avgöra vilken av de två det är.</string>
+    <string name="explain_attested">När den här nyckeln registrerades attesterade %1$s för webbplatsen att dess privata nyckel lagras i telefonens StrongBox eller TEE och inte kan kopieras ut.</string>
+    <string name="explain_attested_via_client">När den här nyckeln registrerades attesterade %1$s för webbläsaren att dess privata nyckel lagras i telefonens StrongBox eller TEE och inte kan kopieras ut. Det är inte säkert att webbläsaren har vidarebefordrat detta till webbplatsen.</string>
+    <string name="explain_broken">Den här nyckeln visas fortfarande i KeltKey, men dess privata nyckel i telefonens StrongBox eller TEE är borta, så du kan inte längre logga in med den.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Återställ</string>
     <string name="delete_now">Ta bort nu</string>
@@ -139,11 +139,11 @@
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">Den här kodens nyckel finns i telefonens separata säkerhetschip (StrongBox) och kan inte kopieras ut, inte ens av KeltKey.</string>
     <string name="explain_code_tee">Den här kodens nyckel finns i telefonens betrodda körmiljö (TEE) och kan inte kopieras ut, inte ens av KeltKey.</string>
-    <string name="explain_code_unknown_secure">Den här kodens nyckel finns i telefonens säkra maskinvara och kan inte kopieras ut, inte ens av KeltKey. KeltKey kunde inte avgöra vilken typ av säker maskinvara det är.</string>
-    <string name="explain_code_broken">Den här koden visas fortfarande i KeltKey, men dess nyckel i telefonens säkra maskinvara är borta, så den kan inte längre visa koder.</string>
-    <string name="explain_code_sha1">Den här koden beräknas med SHA-1, den algoritm som de flesta webbplatser använder. De kända svagheterna i SHA-1 påverkar inte den här användningen.</string>
-    <string name="explain_code_sha256">Den här koden beräknas med SHA-256, en nyare algoritm som webbplatsen har valt för den.</string>
-    <string name="explain_code_sha512">Den här koden beräknas med SHA-512, en nyare algoritm som webbplatsen har valt för den.</string>
+    <string name="explain_code_unknown_secure">Den här kodens nyckel finns i telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och kan inte kopieras ut, inte ens av KeltKey. KeltKey kunde inte avgöra vilken av de två det är.</string>
+    <string name="explain_code_broken">Den här koden visas fortfarande i KeltKey, men dess nyckel i telefonens StrongBox eller TEE är borta, så den kan inte längre visa koder.</string>
+    <string name="explain_code_sha1">Webbplatsen använder SHA-1 för sina koder, liksom de flesta webbplatser. De kända svagheterna i SHA-1 påverkar inte den här användningen.</string>
+    <string name="explain_code_sha256">Webbplatsen använder SHA-256 för sina koder. Den är nyare än SHA-1, som de flesta webbplatser använder.</string>
+    <string name="explain_code_sha512">Webbplatsen använder SHA-512 för sina koder. Den är nyare än SHA-1, som de flesta webbplatser använder.</string>
     <string name="code_deleted_pill">Borttagen</string>
     <string name="code_broken_pill">Trasig</string>
     <string name="explain_code_deleted">Den här koden tas bort permanent %1$s. Återställ den om du vill behålla den.</string>
@@ -182,7 +182,7 @@
     <string name="code_refresh_icon">Uppdatera webbplatsikonen</string>
     <string name="code_refresh_icon_busy">Uppdaterar webbplatsikonen</string>
     <string name="codes_search_clear">Rensa filter</string>
-    <string name="code_security_level_unknown_secure">Säker maskinvara</string>
+    <string name="code_security_level_unknown_secure">StrongBox eller TEE</string>
     <string name="nav_codes">Koder</string>
     <string name="nav_passkeys">Nycklar</string>
     <string name="show_codes">Visa koder</string>
@@ -190,9 +190,63 @@
     <string name="codes_search_no_match">Inga koder matchar ”%1$s”</string>
     <string name="codes_empty">Inga koder än. Tryck på + för att lägga till en.</string>
     <string name="code_unnamed">Namnlös kod</string>
-    <string name="origin_qr">QR</string>
+    <string name="origin_camera">Kamera</string>
+    <string name="origin_gallery">Galleri</string>
+    <string name="origin_shared">Delad</string>
     <string name="origin_typed">Inskriven</string>
     <string name="origin_imported">Importerad</string>
+    <string name="explain_origin_camera">Den här koden lades till genom att dess QR-kod skannades med kameran.</string>
+    <string name="explain_origin_gallery">Den här koden lades till från en bild av dess QR-kod i galleriet.</string>
+    <string name="explain_origin_shared">Den här koden lades till från en bild eller länk som en annan app skickade vidare till KeltKey.</string>
+    <string name="explain_origin_typed">Den här koden lades till genom att dess hemliga nyckel skrevs in.</string>
+    <string name="explain_origin_imported">Den här koden importerades från en export från en annan autentiseringsapp.</string>
+    <string name="origin_detail_gallery">Bild från galleriet</string>
+    <string name="origin_detail_shared_image">Bild som en annan app har skickat vidare till KeltKey</string>
+    <string name="origin_detail_shared_link">Länk som en annan app har skickat vidare till KeltKey</string>
+    <string name="origin_detail_typed">Inskriven för hand</string>
+    <string name="origin_detail_imported">Importerad från en annan autentiseringsapp</string>
+    <string name="copies_title">Var kopior av den här nyckeln kan finnas</string>
+    <string name="copies_keltkey">KeltKey förvarar den här nyckeln i StrongBox eller TEE. Den kan inte kopieras ut ur KeltKey.</string>
+    <string name="copies_however">Nyckeln kan dock fortfarande finnas på andra ställen:</string>
+    <string name="copies_imported_camera">Nyckeln importerades från en annan autentiseringsapp, som fortfarande har den och kan exportera den igen. Exportens QR-kod visades på en skärm, så en skärmbild eller ett foto av den kan fortfarande finnas.</string>
+    <string name="copies_imported_gallery">Nyckeln importerades från en annan autentiseringsapp, som fortfarande har den och kan exportera den igen. Exporten kom som en bildfil: så länge den inte har tagits bort överallt, även från molnsynkronisering, galleriets papperskorg och säkerhetskopior, kan nycklarna för alla dess konton fortfarande kopieras från den.</string>
+    <string name="copies_imported_shared_image">Nyckeln importerades från en annan autentiseringsapp, som fortfarande har den och kan exportera den igen. Exporten kom som en bild som en annan app har skickat vidare till KeltKey; den appen, eller sidan den kom från, kan fortfarande ha den, med nycklarna för alla dess konton.</string>
+    <string name="copies_imported_shared_link">Nyckeln importerades från en annan autentiseringsapp, som fortfarande har den och kan exportera den igen. Exporten kom som en länk som en annan app har skickat vidare till KeltKey; länken innehåller nycklarna för alla dess konton, så överallt där den har sparats eller skickats kan de fortfarande kopieras.</string>
+    <string name="copies_camera">QR-koden visades på en skärm. Andra enheter kan ha skannat den, och en skärmbild eller ett foto av den kan fortfarande finnas på en mindre skyddad plats.</string>
+    <string name="copies_gallery">QR-koden kom från en bildfil. Så länge bilden inte har tagits bort överallt, även från molnsynkronisering, galleriets papperskorg och säkerhetskopior, kan nyckeln fortfarande kopieras från den.</string>
+    <string name="copies_shared_image">QR-koden kom från en bild som en annan app har skickat vidare till KeltKey. Den appen, eller sidan den kom från, kan fortfarande ha bilden.</string>
+    <string name="copies_shared_link">Nyckeln kom från en länk som en annan app har skickat vidare till KeltKey. Länken innehåller nyckeln, så överallt där den har sparats eller skickats kan nyckeln fortfarande kopieras.</string>
+    <string name="copies_typed">Nyckeln skrevs in för hand, så den kom från en källa utanför KeltKey, till exempel webbplatsens konfigurationssida, en anteckning eller urklipp. Den källan kan fortfarande ha den.</string>
+    <string name="copies_typed_clipboard">Om du klistrade in den kan tangentbordets urklippshistorik fortfarande ha den.</string>
+    <string name="copies_site">Webbplatsen känner också till den här nyckeln. KeltKey kan inte avgöra hur väl webbplatsen skyddar den.</string>
+    <string name="copies_remedy">Om du är osäker kan du konfigurera koden på nytt hos webbplatsen: då skapas en ny nyckel och alla gamla kopior blir värdelösa.</string>
+    <string name="use_picture_instead">Använd en bild i stället</string>
+    <string name="received_title">Lägg till kod</string>
+    <string name="picture_no_qr">KeltKey hittade ingen QR-kod i den här bilden.</string>
+    <string name="picture_unreadable">KeltKey kan inte öppna den här bilden.</string>
+    <string name="link_invalid_code">Den här länken innehåller ingen TOTP-kod som KeltKey kan använda.</string>
+    <string name="received_nothing">KeltKey hittade ingen bild i det som delades.</string>
+    <plurals name="received_too_many">
+        <item quantity="one">KeltKey läser högst %d bild åt gången.</item>
+        <item quantity="other">KeltKey läser högst %d bilder åt gången.</item>
+    </plurals>
+    <plurals name="pictures_skipped_single">
+        <item quantity="one">%d bild hoppades över: den innehåller en enda kod. Lägg till den separat.</item>
+        <item quantity="other">%d bilder hoppades över: var och en innehåller en enda kod. Lägg till var och en separat.</item>
+    </plurals>
+    <plurals name="pictures_skipped_other">
+        <item quantity="one">%d bild hoppades över: den innehåller ingen ny QR-kod från exporten.</item>
+        <item quantity="other">%d bilder hoppades över: de innehåller ingen ny QR-kod från exporten.</item>
+    </plurals>
+    <string name="received_batch_progress">%1$d av %2$d QR-koder i exporten har importerats. Lägg till de som saknas med kameran eller från bilder.</string>
+    <string name="picture_delete_code">Ta bort bilden av den här QR-koden nu: den innehåller den hemliga nyckeln.</string>
+    <string name="picture_reminder_ok">OK</string>
+    <string name="icon_offer_title">Webbplatsikon</string>
+    <string name="icon_offer_image">Den här koden anger en bild på %1$s som sin ikon.</string>
+    <string name="icon_offer_download">Ladda ned ikonen</string>
+    <string name="icon_offer_download_of">Ladda ned ikonen från %1$s</string>
+    <string name="icon_offer_set_domain">Ange domänen till %1$s</string>
+    <string name="picture_delete_export">Ta nu bort alla bilder av den här exporten: tillsammans innehåller bilderna de hemliga nycklarna för alla dess konton, och alla som får tag i dem kan skapa samma koder.</string>
     <string name="code_manage">Hantera kod</string>
     <string name="try_strongbox_again">Försök med StrongBox igen för %1$s</string>
     <string name="prompt_delete_code_title">Ta bort kod för %1$s permanent</string>
@@ -215,7 +269,9 @@
     <string name="code_show_a11y">visa koden</string>
     <string name="copy_code">Kopiera kod</string>
     <string name="add_code">Lägg till kod</string>
-    <string name="code_add_description">KeltKey kan inte exportera den här koden. Skanna även QR-koden med en annan enhet som kör KeltKey, eller se till att webbplatsen ger dig återställningskoder.</string>
+    <string name="code_backup_reminder">Kom ihåg att även skanna QR-koden eller ange den hemliga nyckeln på en annan enhet med KeltKey, eller att spara webbplatsens återställningskoder.</string>
+    <string name="backup_heading">Ha en säkerhetskopia</string>
+    <string name="code_import_description">KeltKey förvarar de importerade koderna i telefonens StrongBox eller TEE. De kan inte exporteras igen senare. Om du vill ha en säkerhetskopia kan du behålla dem i din andra autentiseringsapp, lägga till dem på en annan enhet med KeltKey eller spara webbplatsernas återställningskoder.</string>
     <string name="text_title">Ange koduppgifter</string>
     <string name="secret_label">Hemlig nyckel</string>
     <string name="issuer_label">Utfärdare</string>
@@ -243,8 +299,8 @@
     <string name="strongbox_stop_body">Koder från StrongBox-nycklar för %1$s har avvisats minst tre gånger i rad. KeltKey kan bara lagra nya %1$s-koder i TEE.</string>
     <string name="strongbox_stop">Sluta använda StrongBox för %1$s</string>
     <string name="strongbox_keep">Fortsätt försöka</string>
-    <string name="code_error_software">Den här telefonen kunde inte lagra nyckeln i säker maskinvara, så KeltKey avvisade koden.</string>
-    <string name="code_error_import">KeltKey kunde inte lagra nyckeln i säker maskinvara. Försök igen.</string>
+    <string name="code_error_software">Den här telefonen kunde inte lagra nyckeln i StrongBox eller TEE, så KeltKey avvisade koden.</string>
+    <string name="code_error_import">KeltKey kunde inte lagra nyckeln i StrongBox eller TEE. Försök igen.</string>
     <string name="code_error_save">KeltKey kunde inte spara koden. Försök igen.</string>
     <string name="code_error_internal">Något gick fel i KeltKey. Försök igen.</string>
     <string name="camera_title">Skanna QR-kod</string>

@@ -1,6 +1,11 @@
 package net.keltsch.keltkey.ui.codes
 
+import android.content.ActivityNotFoundException
+import android.util.Log
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -18,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import net.keltsch.keltkey.R
+import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.TotpEntity
 import net.keltsch.keltkey.totp.TotpAlgorithm
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
@@ -27,12 +33,13 @@ import net.keltsch.keltkey.ui.credentials.trashSectionExpanded
 
 /**
  * The Codes area (totp-codes §7.1, §8, §10.3): the Codes list, the management screen of the selected
- * code, the text screen and the check screen. No navigation library, as `CredentialsRoute`: the
+ * code, the camera, text, check and result screens. No navigation library, as `CredentialsRoute`: the
  * state-driven composition shows one [CodesScreen] at a time; the selected id is kept here (G1). The
  * search text and the trash expansion come from `MainActivity` (M13, T13), the open row from
- * `CodesViewModel` (§8.2), the pending entry and the check state from [addVm] (§7). [CodesScreen.CHECK]
- * shows only while [AddCodeViewModel.pending] is set, so after a save, a discard or a process restore it
- * falls back to the list. "+" goes by [plusTarget], *Use camera instead* by [useCameraTarget], with the
+ * `CodesViewModel` (§8.2), the pending entry, the check state and the received result from [addVm] (§7).
+ * [CodesScreen.CHECK] shows only while [AddCodeViewModel.pending] is set and [CodesScreen.RESULT] only
+ * while [AddCodeViewModel.received] is set, so after a save, a discard or a process restore they fall
+ * back to the list. The photo picker is registered here (T31). "+" goes by [plusTarget], *Use camera instead* by [useCameraTarget], with the
  * camera permission state `MainActivity` computes at each tap ([checkCamera], M35, T21).
  */
 @Composable
@@ -107,14 +114,47 @@ fun CodesRoute(
     val pending by addVm.pending.collectAsStateWithLifecycle()
     val check by addVm.check.collectAsStateWithLifecycle()
     val scan by addVm.scan.collectAsStateWithLifecycle()
+    val received by addVm.received.collectAsStateWithLifecycle()
     val addBusy by addVm.busy.collectAsStateWithLifecycle()
     val addError by addVm.error.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
-    // A finished import opens the check screen; a saved, discarded or lost pending entry leaves it (§7.1).
-    LaunchedEffect(screen, pending) {
-        if (pending != null && (screen == CodesScreen.TEXT || screen == CodesScreen.CAMERA)) screen = CodesScreen.CHECK
-        if (pending == null && screen == CodesScreen.CHECK) screen = CodesScreen.LIST
+    // One effect derives the add screen from both states, whatever the order in which they arrive: a
+    // pending entry opens the check screen, a received result the result screen; without them, both
+    // fall back to the list (§7.1).
+    LaunchedEffect(screen, pending, received) {
+        when {
+            pending != null -> if (screen != CodesScreen.CHECK) { screen = CodesScreen.CHECK; selectedId = null }
+            received != null -> if (screen != CodesScreen.RESULT) { screen = CodesScreen.RESULT; selectedId = null }
+            screen == CodesScreen.CHECK || screen == CodesScreen.RESULT -> screen = CodesScreen.LIST
+        }
+    }
+    // A code saved straight from a link (M45): its management screen opens once the list holds it.
+    val openAfterSave by addVm.openAfterSave.collectAsStateWithLifecycle()
+    LaunchedEffect(openAfterSave, items) {
+        val id = openAfterSave ?: return@LaunchedEffect
+        if (items?.any { it.entity.id == id } == true) {
+            selectedId = id
+            screen = CodesScreen.DETAIL
+            addVm.openedAfterSave()
+        }
+    }
+    // After a save: the delete-the-picture reminder (M42) and the opt-in icon offer (M48), until OK.
+    val afterSave by addVm.afterSave.collectAsStateWithLifecycle()
+    afterSave?.let { AfterSaveDialog(it, addVm::afterSaveAnswered) }
+    // The photo picker (§7.1, T31): a non-empty pick goes to receivePictures, whose leave() clears the
+    // screen it was opened from; an empty one (cancelled) changes nothing.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICTURES)) { uris ->
+        if (uris.isNotEmpty()) addVm.receivePictures(uris, TotpChannel.GALLERY)
+    }
+    val pickPicture: () -> Unit = {
+        try {
+            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "Receive: no photo picker (${e.javaClass.simpleName})")
+            val text = resources.getString(R.string.code_error_internal)
+            scope.launch { snackbarHostState.showSnackbar(text, duration = SnackbarDuration.Long) }
+        }
     }
     // Each message once, on the screen it belongs to, or on the list when it ends the adding (§13). The
     // snackbar runs in the route's scope, so clearing the message does not cancel it.
@@ -129,6 +169,7 @@ fun CodesRoute(
     BackHandler(enabled = screen in ADD_SCREENS) { leaveAdd() }
     val checkPending = pending?.takeIf { screen == CodesScreen.CHECK }
     val checkState = check
+    val resultShown = received?.takeIf { screen == CodesScreen.RESULT }
 
     if (shown != null) {
         CodeDetailScreen(
@@ -150,6 +191,7 @@ fun CodesRoute(
             onBack = leaveAdd,
             onContinue = addVm::startTyped,
             onUseCamera = { addVm.leave(); screen = useCameraTarget(checkCamera()) },
+            onUsePicture = pickPicture,
         )
     } else if (screen == CodesScreen.CAMERA) {
         CameraScreen(
@@ -161,6 +203,7 @@ fun CodesRoute(
             onPermissionResult = { checkCamera() },
             onOpenSettings = onOpenCameraSettings,
             onUseText = { addVm.leave(); screen = CodesScreen.TEXT },
+            onUsePicture = pickPicture,
             onText = addVm::onScanned,
             onScanAgain = addVm::scanAgain,
             onDone = { addVm.batchDone(); screen = CodesScreen.LIST },
@@ -180,6 +223,16 @@ fun CodesRoute(
             onRetry = addVm::rejectRetry,
             onCancel = addVm::rejectCancel,
             onStopAnswered = addVm::stopOfferAnswered,
+        )
+    } else if (resultShown != null) {
+        ResultScreen(
+            resultShown,
+            snackbarHostState = snackbarHostState,
+            onBack = leaveAdd,
+            onDone = leaveAdd,
+            onBatchDone = { addVm.batchDone(); screen = CodesScreen.LIST },
+            onScanNext = { addVm.leave(); screen = useCameraTarget(checkCamera()) },
+            onUsePicture = pickPicture,
         )
     } else {
         CodeListScreen(
@@ -217,4 +270,6 @@ fun CodesRoute(
     }
 }
 
-private val ADD_SCREENS = setOf(CodesScreen.TEXT, CodesScreen.CAMERA, CodesScreen.CHECK)
+private val ADD_SCREENS = setOf(CodesScreen.TEXT, CodesScreen.CAMERA, CodesScreen.CHECK, CodesScreen.RESULT)
+
+private const val TAG = "KeltKey"
