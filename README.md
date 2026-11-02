@@ -4,17 +4,17 @@
 
 # KeltKey
 
-**A FIDO2 security key and TOTP authenticator for Android — passkeys and TOTP keys that are kept in your phone's secure hardware and never leave it.**
+**A FIDO2 security key and TOTP authenticator for Android — passkeys and TOTP keys that are kept in your phone's StrongBox or TEE and never leave it.**
 
 ## Why
 
 Synced passkeys (e.g. Google Password Manager, iCloud Keychain) are convenient, but the private keys can be copied to other devices and live in a cloud account. KeltKey takes the opposite approach and behaves like a physical security key:
 
-- Passkeys are generated inside the phone's secure hardware (Android Keystore, backed by **StrongBox** where available, otherwise the **TEE**).
+- Passkeys are generated in the phone's **StrongBox** (security chip) where available, otherwise in its **TEE** (trusted execution environment), through Android Keystore.
 - Private keys are **non-extractable** — no export, no cloud sync, no backup file.
 - Lose the phone, lose the keys.
 
-KeltKey also shows TOTP codes for sites that offer no passkey: the secret key of each code is imported into the same secure hardware and never leaves it.
+KeltKey also shows TOTP codes for sites that offer no passkey: the secret key of each code is imported into the same StrongBox or TEE and never leaves it.
 
 ## Backups
 
@@ -94,7 +94,7 @@ Tested by the maintainer on a **Pixel 7**:
 ## Security model and limitations
 
 - Each passkey is a new **EC P-256 (ES256)** key in StrongBox or the TEE. Keys in software are refused.
-- Every use needs user verification (strong biometric or screen lock), enforced by the secure hardware.
+- Every use needs user verification (strong biometric or screen lock), enforced by the StrongBox or TEE.
 - Credentials are **device-bound**: backup flags are always BE=0, BS=0. Nothing is synced or backed up; app backup and device transfer are disabled.
 - Attestation: `none` by default. When a site asks for attestation (`indirect`, `direct` or `enterprise`), KeltKey answers with `android-key`: the Android Keystore certificate chain proves that the key was made in, and cannot leave, the phone's StrongBox or TEE. It does not prove that KeltKey is a FIDO-certified authenticator. If the phone cannot attest the key, KeltKey answers `none` and the registration still works. KeltKey includes `android-key` in its answer when a WebAuthn client's request carries no attestation preference. For QR registration this is now confirmed on a Pixel 7 at demo.yubico.com: the statement reached the computer's browser, and a site that asked for attestation received and verified it. KeltKey cannot tell whether the site then receives it, and for a site that asks for `none` the computer's browser drops it — also confirmed at demo.yubico.com.
 - The setting **Send attestation when a site asks for it** in the *Attestation* section of KeltKey's Info page is on by default. When it is off, KeltKey answers `none` for every request and tags every new passkey *none*.
@@ -339,6 +339,7 @@ No emulator or StrongBox device was available during development, so these are c
 166. ⬜ **Origin pills, table texts and the copies box** — each origin pill shows its icon before its word, *Origin:* spells the origin out, and the collapsed *Where copies of this key may exist* box lists the copies for that origin.
 167. ⬜ **Site icon offer** — a code with an `image` parameter (created on [verifyr.com](https://www.verifyr.com/en/otp/check)) or a domain-like issuer offers *Download the icon* and *Set the domain to …* after the save, both unticked; only what is ticked happens.
 168. ⬜ **Where the advice appears** — no advice text on the camera and text screens; the backup reminder with a warning sign sits directly above *Code accepted* and at the top of a link code's dialog; an import report is followed by its advice.
+169. ⬜ **StrongBox or TEE instead of "secure hardware"** — every text that said "secure hardware" names the phone's StrongBox or TEE, with the long forms where there is room; the unknown-level pill reads *StrongBox or TEE*.
 
 ## License
 

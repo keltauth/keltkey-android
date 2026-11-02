@@ -8,10 +8,10 @@
     <string name="unnamed_account">Konto uten navn</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">Sikker maskinvare</string>
+    <string name="security_level_unknown_secure">StrongBox eller TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey oppretter og lagrer passnøkkelen i den sikre maskinvaren på denne telefonen. Den kan ikke kopieres, synkroniseres eller sikkerhetskopieres. Sørg for at du kan logge på denne kontoen selv uten denne telefonen, for eksempel med en passnøkkel på en annen enhet.</string>
+    <string name="create_entry_description">KeltKey oppretter og lagrer passnøkkelen i StrongBox eller TEE på denne telefonen. Den kan ikke kopieres, synkroniseres eller sikkerhetskopieres. Sørg for at du kan logge på denne kontoen selv uten denne telefonen, for eksempel med en passnøkkel på en annen enhet.</string>
     <string name="prompt_create_title">Opprett passnøkkel for %1$s</string>
     <string name="prompt_get_title">Logg på %1$s</string>
 
@@ -25,14 +25,14 @@
     <string name="error_not_allowed">Bekreftelsen mislyktes eller tok for lang tid. Prøv igjen senere.</string>
     <string name="error_strongbox_retry">Lagring i sikkerhetsbrikken (StrongBox) mislyktes på denne enheten. Prøv igjen; KeltKey bruker nå det pålitelige kjøremiljøet (TEE) på telefonen.</string>
     <string name="error_key_invalidated">Denne passnøkkelen ble ødelagt da skjermlåsen ble fjernet. Slett den i KeltKey, og registrer en ny.</string>
-    <string name="error_software_key_refused">Denne telefonen kunne ikke lagre den private nøkkelen i sikker maskinvare, så KeltKey nektet å opprette passnøkkelen.</string>
-    <string name="error_key_generation_failed">KeltKey kunne ikke opprette en privat nøkkel i sikker maskinvare. Prøv igjen.</string>
+    <string name="error_software_key_refused">Denne telefonen kunne ikke lagre den private nøkkelen i StrongBox eller TEE, så KeltKey nektet å opprette passnøkkelen.</string>
+    <string name="error_key_generation_failed">KeltKey kunne ikke opprette en privat nøkkel i StrongBox eller TEE. Prøv igjen.</string>
     <string name="error_credential_not_found">Denne passnøkkelen er ikke lenger tilgjengelig i KeltKey.</string>
     <string name="error_welcome_not_accepted">Før du oppretter en passnøkkel, må du åpne KeltKey og bekrefte at du kan logge på selv uten denne telefonen.</string>
     <string name="error_internal">Noe gikk galt i KeltKey. Prøv igjen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey gjør denne telefonen til en sikkerhetsnøkkel. Hver passnøkkel opprettes i den sikre maskinvaren på telefonen (StrongBox eller TEE) og kan aldri kopieres ut – ikke engang av KeltKey. Akkurat som en fysisk sikkerhetsnøkkel blir den verken synkronisert eller sikkerhetskopiert.</string>
+    <string name="onboarding_what">KeltKey gjør denne telefonen til en sikkerhetsnøkkel. Hver passnøkkel opprettes i StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og kan aldri kopieres ut – ikke engang av KeltKey. Akkurat som en fysisk sikkerhetsnøkkel blir den verken synkronisert eller sikkerhetskopiert.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Advarsel: Det finnes ingen sikkerhetskopi</string>
     <string name="welcome_lose_access">%1$s fungerer som en fysisk sikkerhetsnøkkel: Hvis den tilbakestilles eller telefonen går tapt, mister du tilgangen til alle passnøklene og TOTP-kodene i den.</string>
@@ -62,7 +62,7 @@
     <string name="attestation_on">På</string>
     <string name="attestation_off">Av</string>
     <string name="attestation_toggle">Send attestering når et nettsted ber om det</string>
-    <string name="attestation_explanation">Når dette er slått på, beviser %1$s overfor et nettsted at passnøkkelen din er lagret i den sikre maskinvaren på telefonen og ikke kan kopieres ut, akkurat som en fysisk sikkerhetsnøkkel gjør. For å gjøre dette signerer telefonen registreringen med sitt eget sertifikat, slik enhver sikkerhetsbrikke gjør. Nettsteder som mottar attesteringen, kan kanskje se at flere passnøkler er registrert på samme telefon.</string>
+    <string name="attestation_explanation">Når dette er slått på, beviser %1$s overfor et nettsted at passnøkkelen din er lagret i StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og ikke kan kopieres ut, akkurat som en fysisk sikkerhetsnøkkel gjør. For å gjøre dette signerer telefonen registreringen med sitt eget sertifikat, slik enhver sikkerhetsbrikke gjør. Nettsteder som mottar attesteringen, kan kanskje se at flere passnøkler er registrert på samme telefon.</string>
     <string name="attestation_explanation_turn_off">Hvis du ikke vil det, slår du av attestering før du registrerer deg på et nettsted. %1$s fungerer da ikke lenger helt som en fysisk sikkerhetsnøkkel, fordi den ikke lenger tilbyr attestering. Hvis et nettsted avviser registreringen på grunn av dette, slår du på attestering og prøver igjen.</string>
     <string name="show_passkeys">Vis passnøkler</string>
     <string name="no_credential_manager_heading">Credential Manager er ikke tilgjengelig</string>
@@ -90,10 +90,10 @@
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">Den private nøkkelen til denne passnøkkelen ligger i den separate sikkerhetsbrikken (StrongBox) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
     <string name="explain_tee">Den private nøkkelen til denne passnøkkelen ligger i det pålitelige kjøremiljøet (TEE) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
-    <string name="explain_unknown_secure">Den private nøkkelen til denne passnøkkelen ligger i den sikre maskinvaren på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey. KeltKey kunne ikke finne ut hvilken type sikker maskinvare det er.</string>
-    <string name="explain_attested">Da denne passnøkkelen ble registrert, attesterte %1$s overfor nettstedet at den private nøkkelen er lagret i den sikre maskinvaren på denne telefonen og ikke kan kopieres ut.</string>
-    <string name="explain_attested_via_client">Da denne passnøkkelen ble registrert, attesterte %1$s overfor nettleseren at den private nøkkelen er lagret i den sikre maskinvaren på denne telefonen og ikke kan kopieres ut. Det er usikkert om nettleseren har sendt dette videre til nettstedet.</string>
-    <string name="explain_broken">Denne passnøkkelen står fortsatt oppført i KeltKey, men den private nøkkelen i den sikre maskinvaren på telefonen er borte, så du kan ikke lenger logge på med den.</string>
+    <string name="explain_unknown_secure">Den private nøkkelen til denne passnøkkelen ligger i StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey. KeltKey kunne ikke finne ut hvilken av de to det er.</string>
+    <string name="explain_attested">Da denne passnøkkelen ble registrert, attesterte %1$s overfor nettstedet at den private nøkkelen er lagret i StrongBox eller TEE på denne telefonen og ikke kan kopieres ut.</string>
+    <string name="explain_attested_via_client">Da denne passnøkkelen ble registrert, attesterte %1$s overfor nettleseren at den private nøkkelen er lagret i StrongBox eller TEE på denne telefonen og ikke kan kopieres ut. Det er usikkert om nettleseren har sendt dette videre til nettstedet.</string>
+    <string name="explain_broken">Denne passnøkkelen står fortsatt oppført i KeltKey, men den private nøkkelen i StrongBox eller TEE på telefonen er borte, så du kan ikke lenger logge på med den.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Gjenopprett</string>
     <string name="delete_now">Slett nå</string>
@@ -139,8 +139,8 @@
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">Nøkkelen til denne koden ligger i den separate sikkerhetsbrikken (StrongBox) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
     <string name="explain_code_tee">Nøkkelen til denne koden ligger i det pålitelige kjøremiljøet (TEE) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey.</string>
-    <string name="explain_code_unknown_secure">Nøkkelen til denne koden ligger i den sikre maskinvaren på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey. KeltKey kunne ikke finne ut hvilken type sikker maskinvare det er.</string>
-    <string name="explain_code_broken">Denne koden står fortsatt oppført i KeltKey, men nøkkelen i den sikre maskinvaren på telefonen er borte, så den kan ikke lenger vise koder.</string>
+    <string name="explain_code_unknown_secure">Nøkkelen til denne koden ligger i StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på denne telefonen og kan ikke kopieres ut, ikke engang av KeltKey. KeltKey kunne ikke finne ut hvilken av de to det er.</string>
+    <string name="explain_code_broken">Denne koden står fortsatt oppført i KeltKey, men nøkkelen i StrongBox eller TEE på telefonen er borte, så den kan ikke lenger vise koder.</string>
     <string name="explain_code_sha1">Nettstedet bruker SHA-1 for kodene sine, som de fleste nettsteder. De kjente svakhetene ved SHA-1 påvirker ikke denne bruken.</string>
     <string name="explain_code_sha256">Nettstedet bruker SHA-256 for kodene sine. Den er nyere enn SHA-1, som de fleste nettsteder bruker.</string>
     <string name="explain_code_sha512">Nettstedet bruker SHA-512 for kodene sine. Den er nyere enn SHA-1, som de fleste nettsteder bruker.</string>
@@ -182,7 +182,7 @@
     <string name="code_refresh_icon">Oppdater nettstedsikonet</string>
     <string name="code_refresh_icon_busy">Oppdaterer nettstedsikonet</string>
     <string name="codes_search_clear">Fjern filteret</string>
-    <string name="code_security_level_unknown_secure">Sikker maskinvare</string>
+    <string name="code_security_level_unknown_secure">StrongBox eller TEE</string>
     <string name="nav_codes">Koder</string>
     <string name="nav_passkeys">Passnøkler</string>
     <string name="show_codes">Vis koder</string>
@@ -206,7 +206,7 @@
     <string name="origin_detail_typed">Skrevet inn for hånd</string>
     <string name="origin_detail_imported">Importert fra en annen autentiseringsapp</string>
     <string name="copies_title">Hvor kopier av denne nøkkelen kan finnes</string>
-    <string name="copies_keltkey">KeltKey oppbevarer denne nøkkelen i sikker maskinvare. Den kan ikke kopieres ut av KeltKey.</string>
+    <string name="copies_keltkey">KeltKey oppbevarer denne nøkkelen i StrongBox eller TEE. Den kan ikke kopieres ut av KeltKey.</string>
     <string name="copies_however">Nøkkelen kan likevel fortsatt finnes andre steder:</string>
     <string name="copies_imported_camera">Nøkkelen ble importert fra en annen autentiseringsapp, som fortsatt har den og kan eksportere den på nytt. QR-koden til eksporten ble vist på en skjerm, så det kan fortsatt finnes en skjermdump eller et bilde av den.</string>
     <string name="copies_imported_gallery">Nøkkelen ble importert fra en annen autentiseringsapp, som fortsatt har den og kan eksportere den på nytt. Eksporten kom som en bildefil: med mindre den er slettet overalt, også fra skysynkronisering, galleriets papirkurv og sikkerhetskopier, kan nøklene til alle kontoene i den fortsatt kopieres fra den.</string>
@@ -271,7 +271,7 @@
     <string name="add_code">Legg til kode</string>
     <string name="code_backup_reminder">Husk også å skanne QR-koden eller skrive inn den hemmelige nøkkelen på en annen enhet med KeltKey, eller å lagre gjenopprettingskodene til nettstedet.</string>
     <string name="backup_heading">Ha en sikkerhetskopi</string>
-    <string name="code_import_description">KeltKey oppbevarer de importerte kodene beskyttet av den sikre maskinvaren på telefonen. De kan ikke eksporteres på nytt senere. Hvis du vil ha en sikkerhetskopi, behold dem i den andre autentiseringsappen din, legg dem til på en annen enhet med KeltKey, eller lagre gjenopprettingskodene til nettstedene.</string>
+    <string name="code_import_description">KeltKey oppbevarer de importerte kodene i StrongBox eller TEE på telefonen. De kan ikke eksporteres på nytt senere. Hvis du vil ha en sikkerhetskopi, behold dem i den andre autentiseringsappen din, legg dem til på en annen enhet med KeltKey, eller lagre gjenopprettingskodene til nettstedene.</string>
     <string name="text_title">Skriv inn kodeopplysninger</string>
     <string name="secret_label">Hemmelig nøkkel</string>
     <string name="issuer_label">Utsteder</string>
@@ -299,8 +299,8 @@
     <string name="strongbox_stop_body">Koder fra StrongBox-nøkler for %1$s ble avvist minst tre ganger på rad. KeltKey kan bare lagre nye %1$s-koder i TEE.</string>
     <string name="strongbox_stop">Slutt å bruke StrongBox for %1$s</string>
     <string name="strongbox_keep">Fortsett å prøve</string>
-    <string name="code_error_software">Denne telefonen kunne ikke lagre nøkkelen i sikker maskinvare, så KeltKey avviste koden.</string>
-    <string name="code_error_import">KeltKey kunne ikke lagre nøkkelen i sikker maskinvare. Prøv igjen.</string>
+    <string name="code_error_software">Denne telefonen kunne ikke lagre nøkkelen i StrongBox eller TEE, så KeltKey avviste koden.</string>
+    <string name="code_error_import">KeltKey kunne ikke lagre nøkkelen i StrongBox eller TEE. Prøv igjen.</string>
     <string name="code_error_save">KeltKey kunne ikke lagre koden. Prøv igjen.</string>
     <string name="code_error_internal">Noe gikk galt i KeltKey. Prøv igjen.</string>
     <string name="camera_title">Skann QR-kode</string>

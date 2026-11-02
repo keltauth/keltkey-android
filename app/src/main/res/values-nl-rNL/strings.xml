@@ -9,10 +9,10 @@
     <string name="unnamed_account">Naamloos account</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">Beveiligde hardware</string>
+    <string name="security_level_unknown_secure">StrongBox of TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey maakt en bewaart de toegangssleutel in de beveiligde hardware van deze telefoon. Kopiëren, synchroniseren of een back-up maken is niet mogelijk. Zorg dat je ook zonder deze telefoon kunt inloggen bij dit account, bijvoorbeeld met een toegangssleutel op een ander apparaat.</string>
+    <string name="create_entry_description">KeltKey maakt en bewaart de toegangssleutel in de StrongBox of TEE van deze telefoon. Kopiëren, synchroniseren of een back-up maken is niet mogelijk. Zorg dat je ook zonder deze telefoon kunt inloggen bij dit account, bijvoorbeeld met een toegangssleutel op een ander apparaat.</string>
     <string name="prompt_create_title">Toegangssleutel maken voor %1$s</string>
     <string name="prompt_get_title">Inloggen bij %1$s</string>
 
@@ -26,14 +26,14 @@
     <string name="error_not_allowed">De verificatie is mislukt of verlopen. Probeer het later opnieuw.</string>
     <string name="error_strongbox_retry">Opslaan in de beveiligingschip (StrongBox) is mislukt op dit apparaat. Probeer het opnieuw; KeltKey gebruikt nu de vertrouwde uitvoeringsomgeving (TEE) van de telefoon.</string>
     <string name="error_key_invalidated">Deze toegangssleutel is vernietigd toen de schermvergrendeling werd verwijderd. Verwijder hem in KeltKey en registreer een nieuwe.</string>
-    <string name="error_software_key_refused">Deze telefoon kon de privésleutel niet in beveiligde hardware opslaan, dus KeltKey heeft geweigerd de toegangssleutel te maken.</string>
-    <string name="error_key_generation_failed">KeltKey kon geen privésleutel maken in beveiligde hardware. Probeer het opnieuw.</string>
+    <string name="error_software_key_refused">Deze telefoon kon de privésleutel niet in de StrongBox of TEE opslaan, dus KeltKey heeft geweigerd de toegangssleutel te maken.</string>
+    <string name="error_key_generation_failed">KeltKey kon geen privésleutel maken in de StrongBox of TEE. Probeer het opnieuw.</string>
     <string name="error_credential_not_found">Deze toegangssleutel is niet meer beschikbaar in KeltKey.</string>
     <string name="error_welcome_not_accepted">Voordat je een toegangssleutel maakt, open je KeltKey en bevestig je dat je ook zonder deze telefoon kunt inloggen.</string>
     <string name="error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey maakt van deze telefoon een beveiligingssleutel. Elke toegangssleutel wordt gemaakt in de beveiligde hardware van de telefoon (StrongBox of TEE) en kan er nooit uit worden gekopieerd – zelfs niet door KeltKey. Net als een hardwarebeveiligingssleutel wordt hij niet gesynchroniseerd en wordt er geen back-up van gemaakt.</string>
+    <string name="onboarding_what">KeltKey maakt van deze telefoon een beveiligingssleutel. Elke toegangssleutel wordt gemaakt in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van de telefoon en kan er nooit uit worden gekopieerd – zelfs niet door KeltKey. Net als een hardwarebeveiligingssleutel wordt hij niet gesynchroniseerd en wordt er geen back-up van gemaakt.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Waarschuwing: er is geen back-up</string>
     <string name="welcome_lose_access">%1$s werkt als een fysieke beveiligingssleutel: als de app wordt gereset of de telefoon kwijtraakt, verlies je de toegang tot alle toegangssleutels en TOTP-codes erin.</string>
@@ -63,7 +63,7 @@
     <string name="attestation_on">Aan</string>
     <string name="attestation_off">Uit</string>
     <string name="attestation_toggle">Attestatie sturen als een site erom vraagt</string>
-    <string name="attestation_explanation">Als deze optie aanstaat, bewijst %1$s aan een site dat je toegangssleutel is opgeslagen in de beveiligde hardware van je telefoon en er niet uit kan worden gekopieerd, net zoals een fysieke beveiligingssleutel dat doet. Hiervoor ondertekent je telefoon de registratie met een eigen certificaat, zoals elke beveiligingschip doet. Sites die de attestatie ontvangen, kunnen mogelijk zien dat er meerdere toegangssleutels op dezelfde telefoon zijn geregistreerd.</string>
+    <string name="attestation_explanation">Als deze optie aanstaat, bewijst %1$s aan een site dat je toegangssleutel is opgeslagen in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van je telefoon en er niet uit kan worden gekopieerd, net zoals een fysieke beveiligingssleutel dat doet. Hiervoor ondertekent je telefoon de registratie met een eigen certificaat, zoals elke beveiligingschip doet. Sites die de attestatie ontvangen, kunnen mogelijk zien dat er meerdere toegangssleutels op dezelfde telefoon zijn geregistreerd.</string>
     <string name="attestation_explanation_turn_off">Als je dat niet wilt, zet je attestatie uit voordat je je bij een site registreert. %1$s werkt dan niet meer precies als een fysieke beveiligingssleutel, omdat de app geen attestatie meer biedt. Als een site de registratie daarom weigert, zet je attestatie aan en probeer je het opnieuw.</string>
     <string name="show_passkeys">Toegangssleutels tonen</string>
     <string name="no_credential_manager_heading">Credential Manager niet beschikbaar</string>
@@ -91,10 +91,10 @@
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">De privésleutel van deze toegangssleutel wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
     <string name="explain_tee">De privésleutel van deze toegangssleutel wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
-    <string name="explain_unknown_secure">De privésleutel van deze toegangssleutel wordt bewaard in de beveiligde hardware van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen om welk soort beveiligde hardware het gaat.</string>
-    <string name="explain_attested">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de site geattesteerd dat de privésleutel ervan is opgeslagen in de beveiligde hardware van deze telefoon en er niet uit kan worden gekopieerd.</string>
-    <string name="explain_attested_via_client">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de browser geattesteerd dat de privésleutel ervan is opgeslagen in de beveiligde hardware van deze telefoon en er niet uit kan worden gekopieerd. Het is niet zeker of de browser dit aan de site heeft doorgegeven.</string>
-    <string name="explain_broken">Deze toegangssleutel staat nog in KeltKey, maar de privésleutel ervan in de beveiligde hardware van de telefoon is verdwenen, dus je kunt er niet meer mee inloggen.</string>
+    <string name="explain_unknown_secure">De privésleutel van deze toegangssleutel wordt bewaard in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen welke van de twee het is.</string>
+    <string name="explain_attested">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de site geattesteerd dat de privésleutel ervan is opgeslagen in de StrongBox of TEE van deze telefoon en er niet uit kan worden gekopieerd.</string>
+    <string name="explain_attested_via_client">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de browser geattesteerd dat de privésleutel ervan is opgeslagen in de StrongBox of TEE van deze telefoon en er niet uit kan worden gekopieerd. Het is niet zeker of de browser dit aan de site heeft doorgegeven.</string>
+    <string name="explain_broken">Deze toegangssleutel staat nog in KeltKey, maar de privésleutel ervan in de StrongBox of TEE van de telefoon is verdwenen, dus je kunt er niet meer mee inloggen.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Herstellen</string>
     <string name="delete_now">Nu verwijderen</string>
@@ -140,8 +140,8 @@
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">De sleutel van deze code wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
     <string name="explain_code_tee">De sleutel van deze code wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
-    <string name="explain_code_unknown_secure">De sleutel van deze code wordt bewaard in de beveiligde hardware van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen om welk soort beveiligde hardware het gaat.</string>
-    <string name="explain_code_broken">Deze code staat nog in KeltKey, maar de sleutel ervan in de beveiligde hardware van de telefoon is verdwenen, dus hij kan geen codes meer tonen.</string>
+    <string name="explain_code_unknown_secure">De sleutel van deze code wordt bewaard in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen welke van de twee het is.</string>
+    <string name="explain_code_broken">Deze code staat nog in KeltKey, maar de sleutel ervan in de StrongBox of TEE van de telefoon is verdwenen, dus hij kan geen codes meer tonen.</string>
     <string name="explain_code_sha1">De site gebruikt SHA-1 voor zijn codes, zoals de meeste sites. De bekende zwakheden van SHA-1 hebben geen invloed op dit gebruik.</string>
     <string name="explain_code_sha256">De site gebruikt SHA-256 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
     <string name="explain_code_sha512">De site gebruikt SHA-512 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
@@ -183,7 +183,7 @@
     <string name="code_refresh_icon">Websitepictogram vernieuwen</string>
     <string name="code_refresh_icon_busy">Websitepictogram wordt vernieuwd</string>
     <string name="codes_search_clear">Filter wissen</string>
-    <string name="code_security_level_unknown_secure">Beveiligde hardware</string>
+    <string name="code_security_level_unknown_secure">StrongBox of TEE</string>
     <string name="nav_codes">Codes</string>
     <string name="nav_passkeys">Toegangssleutels</string>
     <string name="show_codes">Codes tonen</string>
@@ -207,7 +207,7 @@
     <string name="origin_detail_typed">Met de hand ingevoerd</string>
     <string name="origin_detail_imported">Geïmporteerd uit een andere authenticator-app</string>
     <string name="copies_title">Waar kopieën van deze sleutel kunnen bestaan</string>
-    <string name="copies_keltkey">KeltKey bewaart deze sleutel in beveiligde hardware. Hij kan niet uit KeltKey worden gekopieerd.</string>
+    <string name="copies_keltkey">KeltKey bewaart deze sleutel in de StrongBox of TEE. Hij kan niet uit KeltKey worden gekopieerd.</string>
     <string name="copies_however">De sleutel kan echter nog op andere plekken bestaan:</string>
     <string name="copies_imported_camera">De sleutel is geïmporteerd uit een andere authenticator-app, die hem nog bewaart en opnieuw kan exporteren. De QR-code van de export werd op een scherm getoond, dus er kan nog een screenshot of foto van bestaan.</string>
     <string name="copies_imported_gallery">De sleutel is geïmporteerd uit een andere authenticator-app, die hem nog bewaart en opnieuw kan exporteren. De export kwam als afbeeldingsbestand: zolang dat niet overal is verwijderd, ook uit cloudsynchronisatie, de prullenbak van de galerij en back-ups, kunnen de sleutels van al zijn accounts er nog uit worden gekopieerd.</string>
@@ -272,7 +272,7 @@
     <string name="add_code">Code toevoegen</string>
     <string name="code_backup_reminder">Vergeet niet de QR-code ook te scannen of de geheime sleutel in te voeren op een ander apparaat met KeltKey, of de herstelcodes van de site op te slaan.</string>
     <string name="backup_heading">Zorg voor een back-up</string>
-    <string name="code_import_description">KeltKey bewaart de geïmporteerde codes beschermd door de beveiligde hardware van je telefoon. Ze kunnen later niet opnieuw worden geëxporteerd. Wil je een back-up, laat ze dan in je andere authenticator-app staan, voeg ze toe op een ander apparaat met KeltKey of sla de herstelcodes van de sites op.</string>
+    <string name="code_import_description">KeltKey bewaart de geïmporteerde codes in de StrongBox of TEE van je telefoon. Ze kunnen later niet opnieuw worden geëxporteerd. Wil je een back-up, laat ze dan in je andere authenticator-app staan, voeg ze toe op een ander apparaat met KeltKey of sla de herstelcodes van de sites op.</string>
     <string name="text_title">Codegegevens invoeren</string>
     <string name="secret_label">Geheime sleutel</string>
     <string name="issuer_label">Uitgever</string>
@@ -300,8 +300,8 @@
     <string name="strongbox_stop_body">Codes van StrongBox-sleutels voor %1$s zijn minstens drie keer achter elkaar geweigerd. KeltKey kan nieuwe %1$s-codes alleen in de TEE opslaan.</string>
     <string name="strongbox_stop">StrongBox niet meer gebruiken voor %1$s</string>
     <string name="strongbox_keep">Blijven proberen</string>
-    <string name="code_error_software">Deze telefoon kon de sleutel niet in beveiligde hardware opslaan, dus KeltKey heeft de code geweigerd.</string>
-    <string name="code_error_import">KeltKey kon de sleutel niet in beveiligde hardware opslaan. Probeer het opnieuw.</string>
+    <string name="code_error_software">Deze telefoon kon de sleutel niet in de StrongBox of TEE opslaan, dus KeltKey heeft de code geweigerd.</string>
+    <string name="code_error_import">KeltKey kon de sleutel niet in de StrongBox of TEE opslaan. Probeer het opnieuw.</string>
     <string name="code_error_save">KeltKey kon de code niet opslaan. Probeer het opnieuw.</string>
     <string name="code_error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
     <string name="camera_title">QR-code scannen</string>

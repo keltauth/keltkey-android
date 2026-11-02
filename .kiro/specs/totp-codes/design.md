@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) · [spec conventions](../../steering/keltkey-specs.md) · [passkey trash design](../passkey-trash/design.md) ("G1f-M*n*"/"G1f-T*n*") · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g-M*n*") · [passkey-list polish requirements](../passkey-list-polish/requirements.md) ("G1b R*n*", decisions "G1b-D*n*") · [site icon and display name spec](../favicon-display-name/design.md) ("G1d R*n*", decisions "G1d-D*n*") · [internationalisation spec](../i18n/design.md) ("i18n R*n*", decisions "i18n T*n*") · [attestation state design](../ctap2-attestation-state/design.md) ("G3a decision *n*")
 
-**Citation style.** This spec's maintainer decisions are **M1–M49**, its technical decisions **T1–T35**. Decisions of earlier specs are always qualified (`G1f-M21`).
+**Citation style.** This spec's maintainer decisions are **M1–M50**, its technical decisions **T1–T35**. Decisions of earlier specs are always qualified (`G1f-M21`).
 
 ## 0. Decision log (authority)
 
@@ -58,7 +58,8 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | M46 | **The origin icons are explained by their pills, and the table spells the origin out.** Each origin pill, and a passkey's *Attested* pill, shows its icon in front of its word, so the icon after the name in the list row and the header is explained once. The *Origin:* row of the property table is longer plain text that reads correctly without context: *Camera*, *Picture from the gallery*, *Picture passed to KeltKey by another app*, *Link passed to KeltKey by another app*, *Typed in by hand*, *Imported from another authenticator app*; the pill keeps the short word (*Shared* for both shared channels). The imported icon is `install_mobile`. | — |
 | M47 | **A *Where copies of this key may exist* box below the property table**, on every code's management screen, in a neutral information colour (`secondaryContainer`), not error red. **Collapsible and collapsed by default:** its header (the *Recently deleted* header's look, expanded/collapsed for TalkBack) toggles it; it is collapsed whenever a management screen opens and keeps its state across a rotation. The origin pills' explanations say only how the code was added (*Shared*: "…another app passed to KeltKey.", *Typed*: "This code was added by typing its secret key.", *Imported*: "This code was imported from an export of another authenticator app."); where copies may exist is the box's job. Full sentences only, each its own string: always KeltKey's own copy first; then, emphasized, "However, the key may still exist elsewhere:", so the reader does not stop after the reassurance; for an import one paragraph that names the export app, which still holds the key, and the way the export arrived (camera, gallery, shared image, shared link), stressing that a picture or link of an export holds the keys of all its accounts; otherwise the sentence of the channel (camera, gallery, shared image, shared link, typed; typed adds the keyboard's clipboard history); the remedy, setting the code up again at the site; and last the site's copy, which the remedy does not remove. | — |
 | M48 | **Site icon offer after a save, opt-in only.** A scanned or linked `otpauth://` code may carry the FreeOTP `image` parameter (no RFC defines `otpauth://`; draft-andesco-otpauth-uri-00 §3.4.7 lets producers add parameters and consumers ignore them). An `image` value that is not an HTTPS address under the favicon URL rules is ignored; a valid one is kept in memory only until the dialog, never stored. Right after the save (after *Code accepted*, or after a link's direct save, M45) a dialog without a title shows, under the heading *Site icon*, the image's host and offers two unticked checkboxes, *Download the icon* and *Set the domain to ‹registrable domain of the image host›*, and one **OK**. Without an image, a code whose issuer is a usable domain gets the same dialog with *Download the icon of ‹issuer›* and *Set the domain to ‹issuer›*. Nothing is fetched or written unless ticked; neither path fills the domain field by itself. Both ticked: the domain is written first, then the image (or the issuer's favicon) is downloaded, so the image wins; a later manual refresh, which still needs a domain, uses the domain. A code that already has a domain (typed) gets no domain offer, and without an image no dialog. The delete-the-picture reminder of M42 is shown in the same dialog. Exports have no image and get no dialog. | — |
-| M49 | **Import report first, then its own advice.** On the result screen and on the camera screen after an export part, the import report comes first and is followed by `code_import_description`, which names the three ways to keep a backup: leave the codes in the other authenticator app, add them to another device running KeltKey, or save the sites' recovery codes. It says *protected by* the phone's secure hardware rather than *in* it, because a TEE key is used inside the TEE but stored encrypted outside it. The other texts that say *in* stay as they are for now. Without an import, the result screen shows no advice. | — |
+| M49 | **Import report first, then its own advice.** On the result screen and on the camera screen after an export part, the import report comes first and is followed by `code_import_description`, which names the three ways to keep a backup: leave the codes in the other authenticator app, add them to another device running KeltKey, or save the sites' recovery codes. It names the phone's StrongBox or TEE (M50). Without an import, the result screen shows no advice. | — |
+| M50 | **Name StrongBox and the TEE instead of "secure hardware".** A key is "in" StrongBox, and "in" the TEE, but a TEE key is stored encrypted outside the TEE, so "in secure hardware" is not accurate for both. Every text that said "secure hardware" (passkeys and codes alike: the passkey sheet, the Welcome and Info intro, the attestation texts, the unknown-level and broken explanations, the copies box, the import advice and the error messages) now says "in the phone's StrongBox or TEE"; where the sentence has room (the intro, the attestation explanation, the unknown-level explanations) with the long forms "StrongBox (security chip) or TEE (trusted execution environment)". The unknown-level pill reads *StrongBox or TEE*. The StrongBox and TEE explanations already named their place and are unchanged. | **G1b** and **G1-R** texts that said "secure hardware" (the pill label *Secure hardware* and its explanation, the attested explanations), **G1g** `onboarding_what` |
 
 ### 0.2 Consequences recorded explicitly
 
@@ -772,7 +773,7 @@ Every key below is added to `values/strings.xml` in a new section `<!-- TOTP cod
 | `code_backup_reminder` | Remember to also scan the QR code or enter the secret key on another device running KeltKey, or save the site's recovery codes. |
 | `backup_heading` | Keep a backup |
 | `copies_however` | However, the key may still exist elsewhere: |
-| `code_import_description` | KeltKey keeps the imported codes protected by your phone's secure hardware. They cannot be exported again later. To keep a backup, leave them in your other authenticator app, add them to another device running KeltKey, or save the sites' recovery codes. |
+| `code_import_description` | KeltKey keeps the imported codes in your phone's StrongBox or TEE. They cannot be exported again later. To keep a backup, leave them in your other authenticator app, add them to another device running KeltKey, or save the sites' recovery codes. |
 | `camera_title` | Scan QR code |
 | `text_title` | Enter code details |
 | `use_text_instead` | Use text instead |
@@ -793,8 +794,8 @@ Every key below is added to `values/strings.xml` in a new section `<!-- TOTP cod
 | `import_skipped_invalid` (plurals) | one: %d code skipped: KeltKey cannot use it. <br>other: %d codes skipped: KeltKey cannot use them. |
 | `import_batch_progress` | Code %1$d of %2$d scanned. Scan the next QR code of the export. |
 | `import_batch_duplicate` | This QR code was already scanned. |
-| `code_error_software` | This phone could not store the key in secure hardware, so KeltKey refused the code. |
-| `code_error_import` | KeltKey could not store the key in secure hardware. Please try again. |
+| `code_error_software` | This phone could not store the key in StrongBox or the TEE, so KeltKey refused the code. |
+| `code_error_import` | KeltKey could not store the key in StrongBox or the TEE. Please try again. |
 | `code_error_save` | KeltKey could not save the code. Please try again. |
 | `secret_label` | Secret key |
 | `issuer_label` | Issuer |
@@ -867,8 +868,8 @@ Every key below is added to `values/strings.xml` in a new section `<!-- TOTP cod
 | `code_period` | %1$d s |
 | `explain_code_strongbox` | This code's key is kept in this phone's separate security chip (StrongBox) and cannot be copied out, not even by KeltKey. |
 | `explain_code_tee` | This code's key is kept in this phone's trusted execution environment (TEE) and cannot be copied out, not even by KeltKey. |
-| `explain_code_unknown_secure` | This code's key is kept in this phone's secure hardware and cannot be copied out, not even by KeltKey. KeltKey could not tell which kind of secure hardware it is. |
-| `explain_code_broken` | This code is still listed in KeltKey, but its key in the phone's secure hardware is gone, so it can no longer show codes. |
+| `explain_code_unknown_secure` | This code's key is kept in this phone's StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out, not even by KeltKey. KeltKey could not tell which one. |
+| `explain_code_broken` | This code is still listed in KeltKey, but its key in the phone's StrongBox or TEE is gone, so it can no longer show codes. |
 | `explain_code_sha1` | The site uses SHA-1 for its codes, as most sites do. The known weaknesses of SHA-1 do not affect this use. |
 | `explain_code_sha256` | The site uses SHA-256 for its codes. It is newer than SHA-1, which most sites use. |
 | `explain_code_sha512` | The site uses SHA-512 for its codes. It is newer than SHA-1, which most sites use. |
@@ -908,7 +909,7 @@ Every key below is added to `values/strings.xml` in a new section `<!-- TOTP cod
 | `code_refresh_icon` | Refresh site icon | `refresh_icon` |
 | `code_refresh_icon_busy` | Refreshing site icon | `refresh_icon_busy` |
 | `codes_search_clear` | Clear filter | `search_clear` |
-| `code_security_level_unknown_secure` | Secure hardware | `security_level_unknown_secure` |
+| `code_security_level_unknown_secure` | StrongBox or TEE | `security_level_unknown_secure` |
 | `code_error_internal` | Something went wrong in KeltKey. Please try again. | `error_internal` |
 
 Each twin's English text equals its passkey key's in `values/strings.xml`. `EntryTexts` holds one field per row of this table that a shared part uses (`deletedPill`, `brokenPill`, `ghostRowA11y`, `recentlyDeletedHeader`, `labelCreated`, `labelLastUsed`, `labelScheduledDeletion`, `scheduledDeletionNone`, `never`, `unnamedAccount`, `restore`, `delete`, `deleteNow`, `countdownUnderAnHour`, `countdownDays`, `countdownHours`, `editName`, `editNameTitle`, `editNameLabel`, `nameDefault`, `nameErrorTooLong`, `nameErrorForbidden`, `nameBrokenA11y`, `pillA11y`, `refreshIcon`, `refreshIconBusy`, `searchClear`); `PASSKEY_TEXTS` names the passkey keys, `CODE_TEXTS` the twins.

@@ -13,10 +13,10 @@
     <string name="unnamed_account">حساب بلا اسم</string>
 
     <!-- Security levels -->
-    <string name="security_level_unknown_secure">أجهزة آمنة</string>
+    <string name="security_level_unknown_secure">StrongBox أو TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">يُنشئ KeltKey مفتاح المرور ويخزّنه في الأجهزة الآمنة لهذا الهاتف. ولا يمكن نسخه أو مزامنته أو الاحتفاظ بنسخة احتياطية منه. تأكَّد من أنّك تستطيع تسجيل الدخول إلى هذا الحساب، حتى بدون هذا الهاتف، مثلاً باستخدام مفتاح مرور على جهاز آخر.</string>
+    <string name="create_entry_description">يُنشئ KeltKey مفتاح المرور ويخزّنه في StrongBox أو TEE في هذا الهاتف. ولا يمكن نسخه أو مزامنته أو الاحتفاظ بنسخة احتياطية منه. تأكَّد من أنّك تستطيع تسجيل الدخول إلى هذا الحساب، حتى بدون هذا الهاتف، مثلاً باستخدام مفتاح مرور على جهاز آخر.</string>
     <string name="prompt_create_title">إنشاء مفتاح مرور للموقع %1$s</string>
     <string name="prompt_get_title">تسجيل الدخول إلى %1$s</string>
 
@@ -30,14 +30,14 @@
     <string name="error_not_allowed">تعذّر التحقّق أو انتهت المهلة. يُرجى المحاولة مرة أخرى لاحقًا.</string>
     <string name="error_strongbox_retry">تعذّر التخزين في شريحة الأمان (StrongBox) على هذا الجهاز. يُرجى المحاولة مرة أخرى؛ سيستخدم KeltKey الآن بيئة التنفيذ الموثوقة (TEE) في الهاتف.</string>
     <string name="error_key_invalidated">تم إتلاف مفتاح المرور هذا عند إزالة قفل الشاشة. احذفه في KeltKey وسجِّل مفتاح مرور جديدًا.</string>
-    <string name="error_software_key_refused">تعذّر على هذا الهاتف تخزين المفتاح في أجهزة آمنة، لذا رفض KeltKey إنشاء مفتاح المرور.</string>
-    <string name="error_key_generation_failed">تعذّر على KeltKey إنشاء مفتاح في الأجهزة الآمنة. يُرجى المحاولة مرة أخرى.</string>
+    <string name="error_software_key_refused">تعذّر على هذا الهاتف تخزين المفتاح في StrongBox أو TEE، لذا رفض KeltKey إنشاء مفتاح المرور.</string>
+    <string name="error_key_generation_failed">تعذّر على KeltKey إنشاء مفتاح في StrongBox أو TEE. يُرجى المحاولة مرة أخرى.</string>
     <string name="error_credential_not_found">لم يعُد مفتاح المرور هذا متاحًا في KeltKey.</string>
     <string name="error_welcome_not_accepted">قبل أن تُنشئ مفتاح مرور، افتح KeltKey وأكِّد أنّك تستطيع تسجيل الدخول حتى بدون هذا الهاتف.</string>
     <string name="error_internal">حدث خطأ في KeltKey. يُرجى المحاولة مرة أخرى.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">يحوّل KeltKey هذا الهاتف إلى مفتاح أمان. يتم إنشاء كل مفتاح مرور داخل الأجهزة الآمنة للهاتف (StrongBox أو TEE)، ولا يمكن نسخه إلى خارجها أبدًا، ولا حتى بواسطة KeltKey. ومثل مفتاح الأمان المادي، لا تتم مزامنته ولا الاحتفاظ بنسخة احتياطية منه.</string>
+    <string name="onboarding_what">يحوّل KeltKey هذا الهاتف إلى مفتاح أمان. يتم إنشاء كل مفتاح مرور داخل StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج أبدًا، ولا حتى بواسطة KeltKey. ومثل مفتاح الأمان المادي، لا تتم مزامنته ولا الاحتفاظ بنسخة احتياطية منه.</string>
     <string name="info_title">معلومات</string>
     <string name="warning_heading">تحذير: لا توجد نسخة احتياطية</string>
     <string name="welcome_lose_access">يعمل %1$s مثل مفتاح الأمان المادي: إذا تمت إعادة ضبطه أو فُقد الهاتف، ستفقد إمكانية الوصول إلى كل مفاتيح المرور ورموز TOTP المخزّنة فيه.</string>
@@ -67,7 +67,7 @@
     <string name="attestation_on">مفعّل</string>
     <string name="attestation_off">غير مفعّل</string>
     <string name="attestation_toggle">إرسال التوثيق عندما يطلبه الموقع</string>
-    <string name="attestation_explanation">عند تفعيل هذا الخيار، يُثبت %1$s للموقع أنّ مفتاح المرور مخزّن في الأجهزة الآمنة لهاتفك ولا يمكن نسخه إلى خارجها، تمامًا كما يفعل مفتاح الأمان المادي. ولتحقيق ذلك، يوقّع هاتفك عملية التسجيل بشهادته الخاصة، كما تفعل أي شريحة أمان. وقد تتمكّن المواقع التي تتلقّى التوثيق من معرفة أنّه تم تسجيل عدة مفاتيح مرور على الهاتف نفسه.</string>
+    <string name="attestation_explanation">عند تفعيل هذا الخيار، يُثبت %1$s للموقع أنّ مفتاح المرور مخزّن في StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في هاتفك ولا يمكن نسخه إلى الخارج، تمامًا كما يفعل مفتاح الأمان المادي. ولتحقيق ذلك، يوقّع هاتفك عملية التسجيل بشهادته الخاصة، كما تفعل أي شريحة أمان. وقد تتمكّن المواقع التي تتلقّى التوثيق من معرفة أنّه تم تسجيل عدة مفاتيح مرور على الهاتف نفسه.</string>
     <string name="attestation_explanation_turn_off">إذا كنت لا تريد ذلك، فأوقِف التوثيق قبل التسجيل في أي موقع. وعندها لن يعمل %1$s تمامًا مثل مفتاح الأمان المادي، لأنّه لم يعُد يوفّر التوثيق. وإذا رفض أحد المواقع التسجيل لهذا السبب، ففعِّل التوثيق وحاول مرة أخرى.</string>
     <string name="show_passkeys">عرض مفاتيح المرور</string>
     <string name="no_credential_manager_heading">خدمة Credential Manager غير متاحة</string>
@@ -95,10 +95,10 @@
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في شريحة الأمان المنفصلة في هذا الهاتف (StrongBox)، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
     <string name="explain_tee">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
-    <string name="explain_unknown_secure">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في الأجهزة الآمنة لهذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة نوع هذه الأجهزة الآمنة.</string>
-    <string name="explain_attested">عند تسجيل مفتاح المرور هذا، قدَّم %1$s للموقع توثيقًا بأنّ مفتاحه الخاص مخزّن في الأجهزة الآمنة لهذا الهاتف ولا يمكن نسخه إلى خارجها.</string>
-    <string name="explain_attested_via_client">عند تسجيل مفتاح المرور هذا، قدَّم %1$s للمتصفّح توثيقًا بأنّ مفتاحه الخاص مخزّن في الأجهزة الآمنة لهذا الهاتف ولا يمكن نسخه إلى خارجها. وقد يكون المتصفّح قد مرّر هذا التوثيق إلى الموقع أو لا.</string>
-    <string name="explain_broken">لا يزال مفتاح المرور هذا مُدرجًا في KeltKey، لكنّ مفتاحه الخاص في الأجهزة الآمنة للهاتف لم يعُد موجودًا، لذا لم يعُد بإمكانه تسجيل الدخول.</string>
+    <string name="explain_unknown_secure">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في هذا الهاتف، ولا يمكن نسخه إلى الخارج، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة أيّهما.</string>
+    <string name="explain_attested">عند تسجيل مفتاح المرور هذا، قدَّم %1$s للموقع توثيقًا بأنّ مفتاحه الخاص مخزّن في StrongBox أو TEE في هذا الهاتف ولا يمكن نسخه إلى الخارج.</string>
+    <string name="explain_attested_via_client">عند تسجيل مفتاح المرور هذا، قدَّم %1$s للمتصفّح توثيقًا بأنّ مفتاحه الخاص مخزّن في StrongBox أو TEE في هذا الهاتف ولا يمكن نسخه إلى الخارج. وقد يكون المتصفّح قد مرّر هذا التوثيق إلى الموقع أو لا.</string>
+    <string name="explain_broken">لا يزال مفتاح المرور هذا مُدرجًا في KeltKey، لكنّ مفتاحه الخاص في StrongBox أو TEE في الهاتف لم يعُد موجودًا، لذا لم يعُد بإمكانه تسجيل الدخول.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">استعادة</string>
     <string name="delete_now">الحذف الآن</string>
@@ -156,8 +156,8 @@
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">يتم الاحتفاظ بمفتاح هذا الرمز في شريحة الأمان المنفصلة في هذا الهاتف (StrongBox)، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
     <string name="explain_code_tee">يتم الاحتفاظ بمفتاح هذا الرمز في بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey.</string>
-    <string name="explain_code_unknown_secure">يتم الاحتفاظ بمفتاح هذا الرمز في الأجهزة الآمنة لهذا الهاتف، ولا يمكن نسخه إلى خارجها، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة نوع هذه الأجهزة الآمنة.</string>
-    <string name="explain_code_broken">لا يزال هذا الرمز مُدرجًا في KeltKey، لكنّ مفتاحه في الأجهزة الآمنة للهاتف لم يعُد موجودًا، لذا لم يعُد بإمكانه عرض الرموز.</string>
+    <string name="explain_code_unknown_secure">يتم الاحتفاظ بمفتاح هذا الرمز في StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في هذا الهاتف، ولا يمكن نسخه إلى الخارج، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة أيّهما.</string>
+    <string name="explain_code_broken">لا يزال هذا الرمز مُدرجًا في KeltKey، لكنّ مفتاحه في StrongBox أو TEE في الهاتف لم يعُد موجودًا، لذا لم يعُد بإمكانه عرض الرموز.</string>
     <string name="explain_code_sha1">يستخدم الموقع SHA-1 لرموزه، مثل معظم المواقع. ولا تؤثر نقاط الضعف المعروفة في SHA-1 على هذا الاستخدام.</string>
     <string name="explain_code_sha256">يستخدم الموقع SHA-256 لرموزه، وهي خوارزمية أحدث من SHA-1 التي تستخدمها معظم المواقع.</string>
     <string name="explain_code_sha512">يستخدم الموقع SHA-512 لرموزه، وهي خوارزمية أحدث من SHA-1 التي تستخدمها معظم المواقع.</string>
@@ -211,7 +211,7 @@
     <string name="code_refresh_icon">تحديث أيقونة الموقع</string>
     <string name="code_refresh_icon_busy">جارٍ تحديث أيقونة الموقع</string>
     <string name="codes_search_clear">محو التصفية</string>
-    <string name="code_security_level_unknown_secure">أجهزة آمنة</string>
+    <string name="code_security_level_unknown_secure">StrongBox أو TEE</string>
     <string name="nav_codes">الرموز</string>
     <string name="nav_passkeys">مفاتيح المرور</string>
     <string name="show_codes">عرض الرموز</string>
@@ -235,7 +235,7 @@
     <string name="origin_detail_typed">مكتوب يدويًا</string>
     <string name="origin_detail_imported">مستورد من تطبيق مصادقة آخر</string>
     <string name="copies_title">أماكن قد توجد فيها نُسخ من هذا المفتاح</string>
-    <string name="copies_keltkey">يحتفظ KeltKey بهذا المفتاح في أجهزة آمنة، ولا يمكن نسخه إلى خارج KeltKey.</string>
+    <string name="copies_keltkey">يحتفظ KeltKey بهذا المفتاح في StrongBox أو TEE، ولا يمكن نسخه إلى خارج KeltKey.</string>
     <string name="copies_however">ومع ذلك، قد يظل المفتاح موجودًا في أماكن أخرى:</string>
     <string name="copies_imported_camera">استُورد المفتاح من تطبيق مصادقة آخر لا يزال يحتفظ به ويمكنه تصديره مرة أخرى. عُرض رمز QR الخاص بالتصدير على شاشة، لذا قد تظل لقطة شاشة أو صورة له موجودة.</string>
     <string name="copies_imported_gallery">استُورد المفتاح من تطبيق مصادقة آخر لا يزال يحتفظ به ويمكنه تصديره مرة أخرى. وصل التصدير على شكل ملف صورة: ما لم يُحذف من كل مكان، بما في ذلك المزامنة السحابية وسلة مهملات المعرض والنسخ الاحتياطية، يظل من الممكن نسخ مفاتيح كل حساباته منه.</string>
@@ -312,7 +312,7 @@
     <string name="add_code">إضافة رمز</string>
     <string name="code_backup_reminder">تذكّر أن تمسح رمز QR أو تُدخل المفتاح السري أيضًا على جهاز آخر يعمل عليه KeltKey، أو أن تحفظ رموز الاسترداد الخاصة بالموقع.</string>
     <string name="backup_heading">احتفظ بنسخة احتياطية</string>
-    <string name="code_import_description">يحتفظ KeltKey بالرموز المستوردة محمية بالأجهزة الآمنة في هاتفك. ولا يمكن تصديرها مرة أخرى لاحقًا. للاحتفاظ بنسخة احتياطية، اتركها في تطبيق المصادقة الآخر، أو أضفها إلى جهاز آخر يعمل عليه KeltKey، أو احفظ رموز الاسترداد الخاصة بالمواقع.</string>
+    <string name="code_import_description">يحتفظ KeltKey بالرموز المستوردة في StrongBox أو TEE في هاتفك. ولا يمكن تصديرها مرة أخرى لاحقًا. للاحتفاظ بنسخة احتياطية، اتركها في تطبيق المصادقة الآخر، أو أضفها إلى جهاز آخر يعمل عليه KeltKey، أو احفظ رموز الاسترداد الخاصة بالمواقع.</string>
     <string name="text_title">إدخال تفاصيل الرمز</string>
     <string name="secret_label">المفتاح السري</string>
     <string name="issuer_label">الجهة المُصدِرة</string>
@@ -340,8 +340,8 @@
     <string name="strongbox_stop_body">تم رفض الرموز الصادرة عن مفاتيح StrongBox لـ %1$s ثلاث مرات متتالية على الأقل. لا يمكن لـ KeltKey تخزين رموز %1$s الجديدة إلا في TEE.</string>
     <string name="strongbox_stop">إيقاف استخدام StrongBox مع %1$s</string>
     <string name="strongbox_keep">مواصلة المحاولة</string>
-    <string name="code_error_software">تعذّر على هذا الهاتف تخزين المفتاح في أجهزة آمنة، لذا رفض KeltKey الرمز.</string>
-    <string name="code_error_import">تعذّر على KeltKey تخزين المفتاح في الأجهزة الآمنة. يُرجى المحاولة مرة أخرى.</string>
+    <string name="code_error_software">تعذّر على هذا الهاتف تخزين المفتاح في StrongBox أو TEE، لذا رفض KeltKey الرمز.</string>
+    <string name="code_error_import">تعذّر على KeltKey تخزين المفتاح في StrongBox أو TEE. يُرجى المحاولة مرة أخرى.</string>
     <string name="code_error_save">تعذّر على KeltKey حفظ الرمز. يُرجى المحاولة مرة أخرى.</string>
     <string name="code_error_internal">حدث خطأ في KeltKey. يُرجى المحاولة مرة أخرى.</string>
     <string name="camera_title">مسح رمز QR ضوئيًا</string>

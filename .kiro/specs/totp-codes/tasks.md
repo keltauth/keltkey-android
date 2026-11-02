@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [design](design.md) · [device test](device-test.md). "§N" is a section of design.md. Follow it literally: it prints the entity, the DAO, the secret, the Keystore calls, the parsers' rules, the pure rules, the screens, the strings, the test list and the documentation.
 
-**Authority.** [Design §0](design.md#0-decision-log-authority) holds the settled maintainer decisions **M1–M49** and the technical decisions **T1–T35**. It is the authority. Do not reopen a settled decision during implementation. Earlier specs are cited qualified (`G1f-M21`, `G1g-T6`). A bare id in a source comment that this feature did not write (for example `M28`, `T23` in `MainActivity`'s trash code) belongs to the spec that wrote it; leave it alone. "T*n*" always means a **design** decision, never a task.
+**Authority.** [Design §0](design.md#0-decision-log-authority) holds the settled maintainer decisions **M1–M50** and the technical decisions **T1–T35**. It is the authority. Do not reopen a settled decision during implementation. Earlier specs are cited qualified (`G1f-M21`, `G1g-T6`). A bare id in a source comment that this feature did not write (for example `M28`, `T23` in `MainActivity`'s trash code) belongs to the spec that wrote it; leave it alone. "T*n*" always means a **design** decision, never a task.
 
 **Gaps the design leaves, resolved here.** None of them changes a decision.
 
