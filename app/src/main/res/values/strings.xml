@@ -34,13 +34,13 @@
     <string name="error_internal">Something went wrong in KeltKey. Please try again.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey turns this phone into a security key. Every passkey is created in the phone\'s StrongBox (security chip) or TEE (trusted execution environment) and can never be copied out — not even by KeltKey. Like a hardware security key, it is not synced and not backed up.</string>
+    <string name="onboarding_what">KeltKey turns this phone into a security key. Every passkey is created in the phone\'s StrongBox (security chip) or TEE (trusted execution environment) and can never be copied out — not even by KeltKey. Like a hardware security key, it is not synced and not backed up. KeltKey also keeps TOTP codes, the one-time codes many sites ask for when you sign in, with their keys in the same StrongBox or TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Warning: there is no backup</string>
     <string name="welcome_lose_access">%1$s behaves like a physical security key: if it is reset or the phone is lost, you lose access to every passkey and TOTP code in it.</string>
     <string name="welcome_reset">However, %1$s is easier to reset by accident than a physical key. Uninstalling %1$s, \"Clear storage\", a factory reset, a reset by your device administrator, or removing the screen lock permanently destroys all %1$s passkeys and TOTP codes.</string>
     <string name="welcome_no_backup">There is no backup. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a passkey or TOTP code on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
-    <string name="welcome_sync">If you want your passkeys synced, use your phone\'s password manager instead. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key.</string>
+    <string name="welcome_sync">If you want your passkeys synced, use your phone\'s password manager instead, and for synced TOTP codes an authenticator app that syncs. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key.</string>
     <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s passkeys or TOTP codes even without this phone, for example with a passkey or TOTP code on another device or with recovery codes kept in a safe place.</string>
     <string name="welcome_confirmed_on">Confirmed on %1$s:</string>
     <string name="continue_button">Continue</string>
@@ -50,7 +50,7 @@
     <string name="open_passkey_settings">Open passkey settings</string>
     <string name="settings_fallback">Open Settings › Passwords, passkeys &amp; accounts.</string>
     <string name="status_enabled">%1$s is turned on</string>
-    <string name="status_disabled">Not turned on yet</string>
+    <string name="status_disabled">%1$s is turned off</string>
     <string name="status_unknown">Status unknown</string>
     <string name="onboarding_service_limit">Android allows only a limited number of enabled services (usually 5, including the Preferred one). If you cannot turn KeltKey on, turn off a service you do not use.</string>
     <string name="onboarding_not_preferred">Don\'t make %1$s your Preferred service: it cannot fill passwords.</string>
@@ -339,4 +339,18 @@
     </plurals>
     <string name="import_batch_progress" tools:ignore="PluralsCandidate">Code %1$d of %2$d scanned. Scan the next QR code of the export.</string>
     <string name="import_batch_duplicate">This QR code was already scanned.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Settings</string>
+    <string name="nav_settings_off">Settings, %1$s is turned off</string>
+    <string name="setup_step_intro">Turn on %1$s as a passkey provider to finish the setup. Until then, %1$s cannot create passkeys.</string>
+    <string name="settings_provider_heading">Passkey provider</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s has stopped using StrongBox for the algorithms below and stores their new codes in the TEE only. Trying StrongBox again affects only new codes; existing codes stay as they are.</string>
+    <string name="provider_off_card">%1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys.</string>
+    <string name="provider_off_card_settings">Show settings</string>
+    <string name="provider_off_card_dismiss">Dismiss</string>
+    <string name="info_codes_intro">%1$s also keeps TOTP codes, the one-time codes many sites ask for when you sign in. Each code\'s key is imported into the phone\'s StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out — not even by %1$s. Every code is shown only after you confirm with your fingerprint, face or screen lock.</string>
+    <string name="info_codes_add_heading">Adding a code</string>
+    <string name="info_codes_add">1. When a site shows a QR code for an authenticator app, tap + in %1$s\'s Codes view and scan it.\n2. Instead of scanning, you can tap \"Use text instead\" to type the secret key, or \"Use a picture instead\" to pick a picture of the QR code.\n3. To move codes from Google Authenticator, scan its export QR codes the same way.</string>
 </resources>

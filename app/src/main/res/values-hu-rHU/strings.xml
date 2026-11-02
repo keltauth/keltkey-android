@@ -32,13 +32,13 @@
     <string name="error_internal">Hiba történt a KeltKey alkalmazásban. Próbálja újra.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">A KeltKey biztonsági kulccsá alakítja ezt a telefont. Minden azonosítókulcs a telefon StrongBoxában (biztonsági chip) vagy TEE-jében (megbízható végrehajtási környezet) jön létre, és soha nem másolható ki – még a KeltKey sem tudja kimásolni. Egy hardveres biztonsági kulcshoz hasonlóan nincs szinkronizálva, és nem kerül biztonsági mentésbe.</string>
+    <string name="onboarding_what">A KeltKey biztonsági kulccsá alakítja ezt a telefont. Minden azonosítókulcs a telefon StrongBoxában (biztonsági chip) vagy TEE-jében (megbízható végrehajtási környezet) jön létre, és soha nem másolható ki – még a KeltKey sem tudja kimásolni. Egy hardveres biztonsági kulcshoz hasonlóan nincs szinkronizálva, és nem kerül biztonsági mentésbe. A KeltKey TOTP-kódokat is tárol, vagyis olyan egyszer használatos kódokat, amelyeket sok webhely kér bejelentkezéskor, és ezek kulcsait is ugyanabban a StrongBoxban vagy TEE-ben tartja.</string>
     <string name="info_title">Információ</string>
     <string name="warning_heading">Figyelem: nincs biztonsági mentés</string>
     <string name="welcome_lose_access">A(z) %1$s alkalmazás úgy működik, mint egy fizikai biztonsági kulcs: ha alaphelyzetbe állítják, vagy a telefon elvész, Ön elveszíti a hozzáférést a benne lévő összes azonosítókulcshoz és TOTP-kódhoz.</string>
     <string name="welcome_reset">A(z) %1$s alkalmazást azonban véletlenül könnyebb alaphelyzetbe állítani, mint egy fizikai kulcsot. A(z) %1$s alkalmazás eltávolítása, a „Tárhely törlése”, a gyári beállítások visszaállítása, az eszköz rendszergazdája által végzett alaphelyzetbe állítás vagy a képernyőzár eltávolítása véglegesen megsemmisíti a(z) %1$s alkalmazás összes azonosítókulcsát és TOTP-kódját.</string>
     <string name="welcome_no_backup">Nincs biztonsági mentés. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni minden olyan fiókba, amelyet a(z) %1$s alkalmazással használ, például egy másik eszközön lévő azonosítókulccsal vagy TOTP-kóddal, illetve biztonságos helyen tárolt helyreállítási kódokkal. A(z) %1$s alkalmazás kényelmesebbé teszi a bejelentkezést ezen a telefonon, de soha nem lehet ez az egyetlen bejelentkezési módja.</string>
-    <string name="welcome_sync">Ha szinkronizálni szeretné azonosítókulcsait, használja inkább a telefon jelszókezelőjét. A(z) %1$s alkalmazás szándékosan soha nem osztja meg a kulcsokat, hogy egy fizikai biztonsági kulccsal azonos szintű biztonságot nyújtson.</string>
+    <string name="welcome_sync">Ha szinkronizálni szeretné azonosítókulcsait, használja inkább a telefon jelszókezelőjét, a szinkronizált TOTP-kódokhoz pedig egy szinkronizáló hitelesítő alkalmazást. A(z) %1$s alkalmazás szándékosan soha nem osztja meg a kulcsokat, hogy egy fizikai biztonsági kulccsal azonos szintű biztonságot nyújtson.</string>
     <string name="welcome_confirm">Nem kizárólag a(z) %1$s alkalmazásra hagyatkozom: meggyőződöm arról, hogy e telefon nélkül is be tudok jelentkezni minden olyan fiókba, amelyhez a(z) %1$s alkalmazás azonosítókulcsait vagy TOTP-kódjait használom, például egy másik eszközön lévő azonosítókulccsal vagy TOTP-kóddal, illetve biztonságos helyen tárolt helyreállítási kódokkal.</string>
     <string name="welcome_confirmed_on">Megerősítve %1$s:</string>
     <string name="continue_button">Folytatás</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Azonosítókulcs-beállítások megnyitása</string>
     <string name="settings_fallback">Nyissa meg a Beállítások › Jelszavak, azonosítókulcsok és fiókok menüpontot.</string>
     <string name="status_enabled">A(z) %1$s be van kapcsolva</string>
-    <string name="status_disabled">Még nincs bekapcsolva</string>
+    <string name="status_disabled">A(z) %1$s ki van kapcsolva</string>
     <string name="status_unknown">Ismeretlen állapot</string>
     <string name="onboarding_service_limit">Az Android csak korlátozott számú szolgáltatás bekapcsolását engedélyezi (általában 5 szolgáltatást, az előnyben részesítettel együtt). Ha nem tudja bekapcsolni a KeltKey alkalmazást, kapcsoljon ki egy nem használt szolgáltatást.</string>
     <string name="onboarding_not_preferred">Ne a(z) %1$s legyen az előnyben részesített szolgáltatás: nem tud jelszavakat kitölteni.</string>
@@ -331,4 +331,18 @@
     </plurals>
     <string name="import_batch_progress">%2$d QR-kódból %1$d beolvasva. Olvassa be az exportálás következő QR-kódját.</string>
     <string name="import_batch_duplicate">Ezt a QR-kódot már beolvasta.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Beállítások</string>
+    <string name="nav_settings_off">Beállítások, a(z) %1$s ki van kapcsolva</string>
+    <string name="setup_step_intro">A beállítás befejezéséhez kapcsolja be a(z) %1$s alkalmazást azonosítókulcs-szolgáltatóként. Addig a(z) %1$s alkalmazás nem tud azonosítókulcsokat létrehozni.</string>
+    <string name="settings_provider_heading">Azonosítókulcs-szolgáltató</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">A(z) %1$s alkalmazás már nem használja a StrongBoxot az alábbi algoritmusokhoz, és az új kódjaikat csak a TEE-ben tárolja. A StrongBox újbóli kipróbálása csak az új kódokat érinti; a meglévő kódok változatlanok maradnak.</string>
+    <string name="provider_off_card">A(z) %1$s alkalmazás ki van kapcsolva azonosítókulcs-szolgáltatóként, ezért a webhelyek nem használhatják a(z) %1$s alkalmazásban tárolt azonosítókulcsait.</string>
+    <string name="provider_off_card_settings">Beállítások megjelenítése</string>
+    <string name="provider_off_card_dismiss">Bezárás</string>
+    <string name="info_codes_intro">A(z) %1$s alkalmazás TOTP-kódokat is tárol, vagyis olyan egyszer használatos kódokat, amelyeket sok webhely kér bejelentkezéskor. Minden kód kulcsa a telefon StrongBoxába (biztonsági chip) vagy TEE-jébe (megbízható végrehajtási környezet) kerül importálásra, és nem másolható ki – még a(z) %1$s alkalmazás sem tudja kimásolni. Egy kód csak azután jelenik meg, hogy ujjlenyomattal, arccal vagy képernyőzárral megerősítette a műveletet.</string>
+    <string name="info_codes_add_heading">Kód hozzáadása</string>
+    <string name="info_codes_add">1. Ha egy webhely QR-kódot jelenít meg egy hitelesítő alkalmazáshoz, koppintson a + gombra a(z) %1$s alkalmazás Kódok nézetében, és olvassa be a kódot.\n2. A beolvasás helyett a „Szöveg használata helyette” lehetőségre koppintva beírhatja a titkos kulcsot, a „Kép használata helyette” lehetőségre koppintva pedig kiválaszthatja a QR-kód képét.\n3. Ha kódokat szeretne áthozni a Google Authenticatorból, ugyanígy olvassa be annak exportálási QR-kódjait.</string>
 </resources>

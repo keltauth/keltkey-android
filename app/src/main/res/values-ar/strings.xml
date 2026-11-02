@@ -37,13 +37,13 @@
     <string name="error_internal">حدث خطأ في KeltKey. يُرجى المحاولة مرة أخرى.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">يحوّل KeltKey هذا الهاتف إلى مفتاح أمان. يتم إنشاء كل مفتاح مرور داخل StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج أبدًا، ولا حتى بواسطة KeltKey. ومثل مفتاح الأمان المادي، لا تتم مزامنته ولا الاحتفاظ بنسخة احتياطية منه.</string>
+    <string name="onboarding_what">يحوّل KeltKey هذا الهاتف إلى مفتاح أمان. يتم إنشاء كل مفتاح مرور داخل StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج أبدًا، ولا حتى بواسطة KeltKey. ومثل مفتاح الأمان المادي، لا تتم مزامنته ولا الاحتفاظ بنسخة احتياطية منه. ويحتفظ KeltKey أيضًا برموز TOTP، وهي الرموز التي تُستخدم مرة واحدة وتطلبها مواقع كثيرة عند تسجيل الدخول، مع مفاتيحها في StrongBox أو TEE نفسه.</string>
     <string name="info_title">معلومات</string>
     <string name="warning_heading">تحذير: لا توجد نسخة احتياطية</string>
     <string name="welcome_lose_access">يعمل %1$s مثل مفتاح الأمان المادي: إذا تمت إعادة ضبطه أو فُقد الهاتف، ستفقد إمكانية الوصول إلى كل مفاتيح المرور ورموز TOTP المخزّنة فيه.</string>
     <string name="welcome_reset">ولكن من الأسهل إعادة ضبط %1$s عن طريق الخطأ مقارنةً بالمفتاح المادي. فإلغاء تثبيت %1$s أو «محو مساحة التخزين» أو إعادة الضبط على الإعدادات الأصلية أو إعادة الضبط من قِبل مشرف جهازك أو إزالة قفل الشاشة يؤدي إلى إتلاف جميع مفاتيح المرور ورموز TOTP في %1$s نهائيًا.</string>
     <string name="welcome_no_backup">لا توجد نسخة احتياطية. تأكَّد من أنّك تستطيع تسجيل الدخول إلى كل حساب تستخدم فيه %1$s، حتى بدون هذا الهاتف، مثلاً باستخدام مفتاح مرور أو رمز TOTP على جهاز آخر أو باستخدام رموز الاسترداد المحفوظة في مكان آمن. يوفّر %1$s الراحة على هذا الهاتف، ولكن يجب ألّا يكون أبدًا وسيلتك الوحيدة لتسجيل الدخول.</string>
-    <string name="welcome_sync">إذا أردت مزامنة مفاتيح المرور، فاستخدِم مدير كلمات المرور في هاتفك بدلاً من ذلك. لا يشارك %1$s المفاتيح أبدًا عن قصد، بهدف تحقيق مستوى الأمان نفسه الذي يوفّره مفتاح الأمان المادي.</string>
+    <string name="welcome_sync">إذا أردت مزامنة مفاتيح المرور، فاستخدِم مدير كلمات المرور في هاتفك بدلاً من ذلك، وإذا أردت مزامنة رموز TOTP، فاستخدِم تطبيق مصادقة يتيح المزامنة. لا يشارك %1$s المفاتيح أبدًا عن قصد، بهدف تحقيق مستوى الأمان نفسه الذي يوفّره مفتاح الأمان المادي.</string>
     <string name="welcome_confirm">لا أعتمد على %1$s وحده: أتأكّد من أنّني أستطيع تسجيل الدخول إلى كل حساب أستخدم فيه مفاتيح المرور أو رموز TOTP من %1$s، حتى بدون هذا الهاتف، مثلاً باستخدام مفتاح مرور أو رمز TOTP على جهاز آخر أو باستخدام رموز الاسترداد المحفوظة في مكان آمن.</string>
     <string name="welcome_confirmed_on">تم التأكيد بتاريخ %1$s:</string>
     <string name="continue_button">متابعة</string>
@@ -53,7 +53,7 @@
     <string name="open_passkey_settings">فتح إعدادات مفاتيح المرور</string>
     <string name="settings_fallback">افتح الإعدادات › كلمات المرور ومفاتيح المرور والحسابات.</string>
     <string name="status_enabled">تم تفعيل %1$s</string>
-    <string name="status_disabled">لم يتم التفعيل بعد</string>
+    <string name="status_disabled">تم إيقاف %1$s</string>
     <string name="status_unknown">الحالة غير معروفة</string>
     <string name="onboarding_service_limit">لا يسمح Android إلا بعدد محدود من الخدمات المفعَّلة (عادةً 5، بما في ذلك الخدمة المفضَّلة). إذا تعذّر عليك تفعيل KeltKey، فأوقِف خدمة لا تستخدمها.</string>
     <string name="onboarding_not_preferred">لا تجعل %1$s «الخدمة المفضَّلة»: فهو لا يستطيع ملء كلمات المرور.</string>
@@ -384,4 +384,18 @@
     </plurals>
     <string name="import_batch_progress">تم مسح رمز QR رقم %1$d من %2$d. امسح رمز QR التالي من الملف المصدَّر.</string>
     <string name="import_batch_duplicate">سبق أن تم مسح رمز QR هذا.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_settings_off">الإعدادات، تم إيقاف %1$s</string>
+    <string name="setup_step_intro">فعِّل %1$s كمقدّم لمفاتيح المرور لإكمال الإعداد. لن يتمكّن %1$s من إنشاء مفاتيح مرور حتى ذلك الحين.</string>
+    <string name="settings_provider_heading">مقدّم مفاتيح المرور</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">توقّف %1$s عن استخدام StrongBox للخوارزميات أدناه، ولم يعد يخزّن رموزها الجديدة إلا في TEE. لا تؤثّر إعادة تجربة StrongBox إلا على الرموز الجديدة، وتبقى الرموز الحالية كما هي.</string>
+    <string name="provider_off_card">تم إيقاف %1$s كمقدّم لمفاتيح المرور، لذا لا يمكن للمواقع استخدام مفاتيح المرور الخاصة بك في %1$s.</string>
+    <string name="provider_off_card_settings">عرض الإعدادات</string>
+    <string name="provider_off_card_dismiss">إغلاق</string>
+    <string name="info_codes_intro">يحتفظ %1$s أيضًا برموز TOTP، وهي الرموز التي تُستخدم مرة واحدة وتطلبها مواقع كثيرة عند تسجيل الدخول. يتم استيراد مفتاح كل رمز إلى StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج، ولا حتى بواسطة %1$s. لا يظهر أي رمز إلا بعد التأكيد باستخدام بصمة الإصبع أو الوجه أو قفل الشاشة.</string>
+    <string name="info_codes_add_heading">إضافة رمز</string>
+    <string name="info_codes_add">1. عندما يعرض موقع رمز QR لتطبيق مصادقة، انقر على + في عرض الرموز في %1$s وامسحه ضوئيًا.\n2. بدلاً من المسح، يمكنك النقر على «استخدام النص بدلاً من ذلك» لكتابة المفتاح السري، أو على «استخدام صورة بدلاً من ذلك» لاختيار صورة لرمز QR.\n3. لنقل الرموز من Google Authenticator، امسح رموز QR الخاصة بالتصدير منه بالطريقة نفسها.</string>
 </resources>

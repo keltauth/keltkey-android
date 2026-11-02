@@ -32,13 +32,13 @@
     <string name="error_internal">Si è verificato un errore in KeltKey. Riprova.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey trasforma questo telefono in un token di sicurezza. Ogni passkey viene creata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può mai essere copiata all’esterno – nemmeno da KeltKey. Come un token di sicurezza hardware, non viene sincronizzata né inclusa in un backup.</string>
+    <string name="onboarding_what">KeltKey trasforma questo telefono in un token di sicurezza. Ogni passkey viene creata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può mai essere copiata all’esterno – nemmeno da KeltKey. Come un token di sicurezza hardware, non viene sincronizzata né inclusa in un backup. KeltKey conserva anche i codici TOTP, i codici monouso che molti siti chiedono quando accedi, con le relative chiavi nello stesso StrongBox o TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Attenzione: non esiste alcun backup</string>
     <string name="welcome_lose_access">%1$s si comporta come un token di sicurezza fisico: se viene ripristinato o il telefono va perso, perdi l’accesso a tutte le passkey e a tutti i codici TOTP che contiene.</string>
     <string name="welcome_reset">Tuttavia, %1$s si ripristina per errore più facilmente di un token fisico. La disinstallazione di %1$s, «Cancella dati archiviati», il ripristino dei dati di fabbrica, un ripristino da parte dell’amministratore del tuo dispositivo o la rimozione del blocco schermo distruggono definitivamente tutte le passkey e tutti i codici TOTP di %1$s.</string>
     <string name="welcome_no_backup">Non esiste alcun backup. Assicurati di poter accedere a ogni account che usi con %1$s, anche senza questo telefono, ad esempio con una passkey o un codice TOTP su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro. %1$s rende più comodo l’uso di questo telefono, ma non deve mai essere il tuo unico modo per accedere.</string>
-    <string name="welcome_sync">Se vuoi che le tue passkey vengano sincronizzate, usa invece il gestore delle password del telefono. %1$s per scelta non condivide mai le chiavi e punta allo stesso livello di sicurezza di un token di sicurezza fisico.</string>
+    <string name="welcome_sync">Se vuoi che le tue passkey vengano sincronizzate, usa invece il gestore delle password del telefono e, per codici TOTP sincronizzati, un’app di autenticazione che li sincronizzi. %1$s per scelta non condivide mai le chiavi e punta allo stesso livello di sicurezza di un token di sicurezza fisico.</string>
     <string name="welcome_confirm">Non faccio affidamento solo su %1$s: mi assicuro di poter accedere a ogni account per cui uso passkey o codici TOTP di %1$s, anche senza questo telefono, ad esempio con una passkey o un codice TOTP su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro.</string>
     <string name="welcome_confirmed_on">Confermato il %1$s:</string>
     <string name="continue_button">Continua</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Apri impostazioni passkey</string>
     <string name="settings_fallback">Apri Impostazioni › Password, passkey e account.</string>
     <string name="status_enabled">%1$s è attivo</string>
-    <string name="status_disabled">Non ancora attivo</string>
+    <string name="status_disabled">%1$s non è attivo</string>
     <string name="status_unknown">Stato sconosciuto</string>
     <string name="onboarding_service_limit">Android consente solo un numero limitato di servizi attivi (di solito 5, compreso il servizio preferito). Se non riesci ad attivare KeltKey, disattiva un servizio che non usi.</string>
     <string name="onboarding_not_preferred">Non impostare %1$s come servizio preferito: non può compilare le password.</string>
@@ -343,4 +343,18 @@
     </plurals>
     <string name="import_batch_progress">Codice QR %1$d di %2$d scansionato. Scansiona il codice QR successivo dell’esportazione.</string>
     <string name="import_batch_duplicate">Questo codice QR è già stato scansionato.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Impostazioni</string>
+    <string name="nav_settings_off">Impostazioni, %1$s non è attivo</string>
+    <string name="setup_step_intro">Attiva %1$s come fornitore di passkey per completare la configurazione. Fino ad allora, %1$s non può creare passkey.</string>
+    <string name="settings_provider_heading">Fornitore di passkey</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s ha smesso di usare StrongBox per gli algoritmi seguenti e archivia i loro nuovi codici solo nel TEE. Riprovare StrongBox riguarda solo i nuovi codici; i codici esistenti restano invariati.</string>
+    <string name="provider_off_card">%1$s non è attivo come fornitore di passkey, quindi i siti non possono usare le tue passkey di %1$s.</string>
+    <string name="provider_off_card_settings">Mostra impostazioni</string>
+    <string name="provider_off_card_dismiss">Chiudi</string>
+    <string name="info_codes_intro">%1$s conserva anche i codici TOTP, i codici monouso che molti siti chiedono quando accedi. La chiave di ogni codice viene importata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può essere copiata all’esterno – nemmeno da %1$s. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo.</string>
+    <string name="info_codes_add_heading">Aggiungere un codice</string>
+    <string name="info_codes_add">1. Quando un sito mostra un codice QR per un’app di autenticazione, tocca + nella vista Codici di %1$s e scansionalo.\n2. Invece di scansionare, puoi toccare «Usa invece il testo» per digitare la chiave segreta, oppure «Usa invece un’immagine» per scegliere un’immagine del codice QR.\n3. Per trasferire i codici da Google Authenticator, scansiona allo stesso modo i suoi codici QR di esportazione.</string>
 </resources>

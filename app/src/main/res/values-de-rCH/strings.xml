@@ -33,13 +33,13 @@
     <string name="error_internal">In KeltKey ist ein Fehler aufgetreten. Bitte versuche es noch einmal.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey macht dieses Smartphone zu einem Sicherheitsschlüssel. Jeder Passkey wird in der StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) des Smartphones erstellt und kann nie herauskopiert werden – nicht einmal von KeltKey. Wie bei einem Hardware-Sicherheitsschlüssel wird er weder synchronisiert noch gesichert.</string>
+    <string name="onboarding_what">KeltKey macht dieses Smartphone zu einem Sicherheitsschlüssel. Jeder Passkey wird in der StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) des Smartphones erstellt und kann nie herauskopiert werden – nicht einmal von KeltKey. Wie bei einem Hardware-Sicherheitsschlüssel wird er weder synchronisiert noch gesichert. KeltKey speichert auch TOTP-Codes, die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen, mit ihren Schlüsseln in derselben StrongBox oder TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Warnung: Es gibt keine Sicherung</string>
     <string name="welcome_lose_access">%1$s verhält sich wie ein physischer Sicherheitsschlüssel: Wird es zurückgesetzt oder geht das Smartphone verloren, verlierst du den Zugriff auf alle Passkeys und TOTP-Codes darin.</string>
     <string name="welcome_reset">Dabei lässt sich %1$s leichter versehentlich zurücksetzen als ein physischer Schlüssel. Das Deinstallieren von %1$s, «Speicherinhalt löschen», das Zurücksetzen auf die Werkseinstellungen, ein Zurücksetzen durch deinen Geräteadministrator oder das Entfernen der Displaysperre zerstört dauerhaft alle Passkeys und TOTP-Codes von %1$s.</string>
     <string name="welcome_no_backup">Es gibt keine Sicherung. Stelle sicher, dass du dich bei jedem Konto, das du mit %1$s verwendest, auch ohne dieses Smartphone anmelden kannst, zum Beispiel mit einem Passkey oder TOTP-Code auf einem weiteren Gerät oder mit Wiederherstellungscodes, die du an einem sicheren Ort aufbewahrst. %1$s macht die Anmeldung auf diesem Smartphone bequemer, darf aber nie deine einzige Möglichkeit sein, dich anzumelden.</string>
-    <string name="welcome_sync">Wenn du deine Passkeys synchronisieren möchtest, verwende stattdessen den Passwortmanager deines Smartphones. %1$s gibt Schlüssel bewusst nie weiter und strebt dasselbe Sicherheitsniveau an wie ein physischer Sicherheitsschlüssel.</string>
+    <string name="welcome_sync">Wenn du deine Passkeys synchronisieren möchtest, verwende stattdessen den Passwortmanager deines Smartphones und für synchronisierte TOTP-Codes eine Authenticator-App, die synchronisiert. %1$s gibt Schlüssel bewusst nie weiter und strebt dasselbe Sicherheitsniveau an wie ein physischer Sicherheitsschlüssel.</string>
     <string name="welcome_confirm">Ich verlasse mich nicht allein auf %1$s: Ich stelle sicher, dass ich mich bei jedem Konto, für das ich Passkeys oder TOTP-Codes von %1$s verwende, auch ohne dieses Smartphone anmelden kann, zum Beispiel mit einem Passkey oder TOTP-Code auf einem weiteren Gerät oder mit Wiederherstellungscodes, die ich an einem sicheren Ort aufbewahre.</string>
     <string name="welcome_confirmed_on">Bestätigt am %1$s:</string>
     <string name="continue_button">Weiter</string>
@@ -49,7 +49,7 @@
     <string name="open_passkey_settings">Passkey-Einstellungen öffnen</string>
     <string name="settings_fallback">Öffne Einstellungen › Passwörter, Passkeys &amp; Konten.</string>
     <string name="status_enabled">%1$s ist aktiviert</string>
-    <string name="status_disabled">Noch nicht aktiviert</string>
+    <string name="status_disabled">%1$s ist deaktiviert</string>
     <string name="status_unknown">Status unbekannt</string>
     <string name="onboarding_service_limit">Android erlaubt nur eine begrenzte Anzahl aktivierter Dienste (meist 5, einschliesslich des bevorzugten Dienstes). Wenn du KeltKey nicht aktivieren kannst, deaktiviere einen Dienst, den du nicht verwendest.</string>
     <string name="onboarding_not_preferred">Lege %1$s nicht als bevorzugten Dienst fest: Damit lassen sich keine Passwörter ausfüllen.</string>
@@ -332,4 +332,18 @@
     </plurals>
     <string name="import_batch_progress">QR-Code %1$d von %2$d gescannt. Scanne den nächsten QR-Code des Exports.</string>
     <string name="import_batch_duplicate">Dieser QR-Code wurde bereits gescannt.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_settings_off">Einstellungen, %1$s ist deaktiviert</string>
+    <string name="setup_step_intro">Aktiviere %1$s als Passkey-Anbieter, um die Einrichtung abzuschliessen. Bis dahin kann %1$s keine Passkeys erstellen.</string>
+    <string name="settings_provider_heading">Passkey-Anbieter</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s verwendet StrongBox für die folgenden Algorithmen nicht mehr und speichert deren neue Codes nur noch in der TEE. Ein erneuter Versuch mit StrongBox betrifft nur neue Codes; vorhandene Codes bleiben unverändert.</string>
+    <string name="provider_off_card">%1$s ist als Passkey-Anbieter deaktiviert, daher können Websites deine %1$s-Passkeys nicht verwenden.</string>
+    <string name="provider_off_card_settings">Einstellungen anzeigen</string>
+    <string name="provider_off_card_dismiss">Schliessen</string>
+    <string name="info_codes_intro">%1$s speichert auch TOTP-Codes, die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen. Der Schlüssel jedes Codes wird in die StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) des Smartphones importiert und kann nicht herauskopiert werden – nicht einmal von %1$s. Jeder Code wird erst angezeigt, nachdem du mit deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre bestätigt hast.</string>
+    <string name="info_codes_add_heading">Code hinzufügen</string>
+    <string name="info_codes_add">1. Wenn eine Website einen QR-Code für eine Authenticator-App anzeigt, tippe in der Codes-Ansicht von %1$s auf + und scanne ihn.\n2. Statt zu scannen, kannst du auf «Stattdessen Text verwenden» tippen, um den geheimen Schlüssel einzugeben, oder auf «Stattdessen Bild verwenden», um ein Bild des QR-Codes auszuwählen.\n3. Um Codes aus Google Authenticator zu übertragen, scanne dessen Export-QR-Codes auf dieselbe Weise.</string>
 </resources>

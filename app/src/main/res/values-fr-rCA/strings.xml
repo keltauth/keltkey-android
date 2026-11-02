@@ -32,13 +32,13 @@
     <string name="error_internal">Un problème est survenu dans KeltKey. Veuillez réessayer.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey transforme ce téléphone en clé de sécurité. Chaque clé d’accès est créée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) du téléphone et ne peut jamais être copiée vers l’extérieur – pas même par KeltKey. Comme une clé de sécurité matérielle, elle n’est ni synchronisée ni sauvegardée.</string>
+    <string name="onboarding_what">KeltKey transforme ce téléphone en clé de sécurité. Chaque clé d’accès est créée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) du téléphone et ne peut jamais être copiée vers l’extérieur – pas même par KeltKey. Comme une clé de sécurité matérielle, elle n’est ni synchronisée ni sauvegardée. KeltKey conserve aussi des codes TOTP, les codes à usage unique que de nombreux sites demandent lors de la connexion, avec leurs clés dans la même StrongBox ou le même TEE.</string>
     <string name="info_title">Renseignements</string>
     <string name="warning_heading">Avertissement : il n’y a pas de sauvegarde</string>
     <string name="welcome_lose_access">%1$s se comporte comme une clé de sécurité physique : s’il est réinitialisé ou si le téléphone est perdu, vous perdez l’accès à toutes les clés d’accès et à tous les codes TOTP qu’il contient.</string>
     <string name="welcome_reset">Cependant, %1$s se réinitialise plus facilement par accident qu’une clé physique. La désinstallation de %1$s, « Effacer l’espace de stockage », la réinitialisation des paramètres par défaut, une réinitialisation par l’administrateur de votre appareil ou la suppression du verrouillage de l’écran détruisent définitivement toutes les clés d’accès et tous les codes TOTP de %1$s.</string>
     <string name="welcome_no_backup">Il n’y a aucune sauvegarde. Assurez-vous de pouvoir vous connecter à chaque compte que vous utilisez avec %1$s, même sans ce téléphone, par exemple avec une clé d’accès ou un code TOTP sur un autre appareil ou avec des codes de récupération conservés en lieu sûr. %1$s apporte du confort sur ce téléphone, mais ne doit jamais être votre seul moyen de vous connecter.</string>
-    <string name="welcome_sync">Si vous souhaitez que vos clés d’accès soient synchronisées, utilisez plutôt le gestionnaire de mots de passe de votre téléphone. %1$s ne partage délibérément jamais les clés, afin d’offrir le même niveau de sécurité qu’une clé de sécurité physique.</string>
+    <string name="welcome_sync">Si vous souhaitez que vos clés d’accès soient synchronisées, utilisez plutôt le gestionnaire de mots de passe de votre téléphone et, pour des codes TOTP synchronisés, une application d’authentification qui les synchronise. %1$s ne partage délibérément jamais les clés, afin d’offrir le même niveau de sécurité qu’une clé de sécurité physique.</string>
     <string name="welcome_confirm">Je ne compte pas uniquement sur %1$s : je m’assure de pouvoir me connecter à chaque compte pour lequel j’utilise des clés d’accès ou des codes TOTP de %1$s, même sans ce téléphone, par exemple avec une clé d’accès ou un code TOTP sur un autre appareil ou avec des codes de récupération conservés en lieu sûr.</string>
     <string name="welcome_confirmed_on">Confirmé le %1$s :</string>
     <string name="continue_button">Continuer</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Ouvrir les paramètres des clés d’accès</string>
     <string name="settings_fallback">Ouvrez Paramètres › Mots de passe, clés d’accès et comptes.</string>
     <string name="status_enabled">%1$s est activé</string>
-    <string name="status_disabled">Pas encore activé</string>
+    <string name="status_disabled">%1$s est désactivé</string>
     <string name="status_unknown">État inconnu</string>
     <string name="onboarding_service_limit">Android n’autorise qu’un nombre limité de services activés (généralement 5, y compris le service préféré). Si vous ne parvenez pas à activer KeltKey, désactivez un service que vous n’utilisez pas.</string>
     <string name="onboarding_not_preferred">Ne définissez pas %1$s comme service préféré : il ne permet pas de remplir automatiquement les mots de passe.</string>
@@ -343,4 +343,18 @@
     </plurals>
     <string name="import_batch_progress">Code QR %1$d sur %2$d scanné. Scannez le code QR suivant de l’exportation.</string>
     <string name="import_batch_duplicate">Ce code QR a déjà été scanné.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Paramètres</string>
+    <string name="nav_settings_off">Paramètres, %1$s est désactivé</string>
+    <string name="setup_step_intro">Activez %1$s comme fournisseur de clés d’accès pour terminer la configuration. D’ici là, %1$s ne peut pas créer de clés d’accès.</string>
+    <string name="settings_provider_heading">Fournisseur de clés d’accès</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s n’utilise plus StrongBox pour les algorithmes ci-dessous et stocke leurs nouveaux codes uniquement dans le TEE. Réessayer StrongBox ne concerne que les nouveaux codes; les codes existants restent inchangés.</string>
+    <string name="provider_off_card">%1$s est désactivé comme fournisseur de clés d’accès, donc les sites ne peuvent pas utiliser vos clés d’accès %1$s.</string>
+    <string name="provider_off_card_settings">Afficher les paramètres</string>
+    <string name="provider_off_card_dismiss">Fermer</string>
+    <string name="info_codes_intro">%1$s conserve aussi des codes TOTP, les codes à usage unique que de nombreux sites demandent lors de la connexion. La clé de chaque code est importée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) du téléphone et ne peut pas être copiée vers l’extérieur – pas même par %1$s. Chaque code ne s’affiche qu’après confirmation avec votre empreinte digitale, votre visage ou le verrouillage de l’écran.</string>
+    <string name="info_codes_add_heading">Ajouter un code</string>
+    <string name="info_codes_add">1. Lorsqu’un site affiche un code QR pour une application d’authentification, touchez + dans la vue Codes de %1$s et scannez-le.\n2. Au lieu de scanner, vous pouvez toucher « Utiliser du texte à la place » pour entrer la clé secrète, ou « Utiliser une image à la place » pour choisir une image du code QR.\n3. Pour transférer des codes depuis Google Authenticator, scannez ses codes QR d’exportation de la même façon.</string>
 </resources>

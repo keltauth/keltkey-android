@@ -32,13 +32,13 @@
     <string name="error_internal">Något gick fel i KeltKey. Försök igen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey gör den här telefonen till en säkerhetsnyckel. Varje nyckel skapas i telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och kan aldrig kopieras ut – inte ens av KeltKey. Precis som en fysisk säkerhetsnyckel synkroniseras den inte och säkerhetskopieras inte.</string>
+    <string name="onboarding_what">KeltKey gör den här telefonen till en säkerhetsnyckel. Varje nyckel skapas i telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och kan aldrig kopieras ut – inte ens av KeltKey. Precis som en fysisk säkerhetsnyckel synkroniseras den inte och säkerhetskopieras inte. KeltKey lagrar också TOTP-koder, engångskoderna som många webbplatser frågar efter när du loggar in, med deras hemliga nycklar i samma StrongBox eller TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Varning: Det finns ingen säkerhetskopia</string>
     <string name="welcome_lose_access">%1$s fungerar som en fysisk säkerhetsnyckel: Om den återställs eller om telefonen försvinner förlorar du åtkomsten till alla nycklar och TOTP-koder i den.</string>
     <string name="welcome_reset">Men %1$s är lättare att återställa av misstag än en fysisk säkerhetsnyckel. Att avinstallera %1$s, ”Rensa lagringsutrymme”, en återställning till standardinställningar, en återställning som görs av din enhetsadministratör eller att ta bort skärmlåset förstör alla nycklar och TOTP-koder i %1$s permanent.</string>
     <string name="welcome_no_backup">Det finns ingen säkerhetskopia. Se till att du kan logga in på varje konto som du använder med %1$s, även utan den här telefonen, till exempel med en nyckel eller TOTP-kod på en annan enhet eller med återställningskoder som du förvarar på ett säkert ställe. %1$s gör det bekvämare att logga in med den här telefonen men får aldrig vara ditt enda sätt att logga in.</string>
-    <string name="welcome_sync">Om du vill att dina nycklar ska synkroniseras använder du telefonens lösenordshanterare i stället. %1$s delar medvetet aldrig sina nycklar och strävar efter samma säkerhetsnivå som en fysisk säkerhetsnyckel.</string>
+    <string name="welcome_sync">Om du vill att dina nycklar ska synkroniseras använder du telefonens lösenordshanterare i stället, och för synkroniserade TOTP-koder en autentiseringsapp som synkroniserar. %1$s delar medvetet aldrig sina nycklar och strävar efter samma säkerhetsnivå som en fysisk säkerhetsnyckel.</string>
     <string name="welcome_confirm">Jag förlitar mig inte enbart på %1$s: jag ser till att jag kan logga in på varje konto där jag använder nycklar eller TOTP-koder från %1$s, även utan den här telefonen, till exempel med en nyckel eller TOTP-kod på en annan enhet eller med återställningskoder som jag förvarar på ett säkert ställe.</string>
     <string name="welcome_confirmed_on">Bekräftat den %1$s:</string>
     <string name="continue_button">Fortsätt</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Öppna inställningar för nycklar</string>
     <string name="settings_fallback">Öppna Inställningar › Lösenord, nycklar och konton.</string>
     <string name="status_enabled">%1$s är aktiverad</string>
-    <string name="status_disabled">Inte aktiverad än</string>
+    <string name="status_disabled">%1$s är inaktiverad</string>
     <string name="status_unknown">Okänd status</string>
     <string name="onboarding_service_limit">Android tillåter bara ett begränsat antal aktiverade tjänster (oftast 5, inklusive den föredragna tjänsten). Om du inte kan aktivera KeltKey inaktiverar du en tjänst som du inte använder.</string>
     <string name="onboarding_not_preferred">Gör inte %1$s till din föredragna tjänst: Den kan inte fylla i lösenord.</string>
@@ -331,4 +331,18 @@
     </plurals>
     <string name="import_batch_progress">QR-kod %1$d av %2$d har skannats. Skanna nästa QR-kod i exporten.</string>
     <string name="import_batch_duplicate">Den här QR-koden har redan skannats.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Inställningar</string>
+    <string name="nav_settings_off">Inställningar, %1$s är inaktiverad</string>
+    <string name="setup_step_intro">Aktivera %1$s som leverantör av nycklar för att slutföra konfigurationen. Till dess kan %1$s inte skapa nycklar.</string>
+    <string name="settings_provider_heading">Leverantör av nycklar</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s har slutat använda StrongBox för algoritmerna nedan och lagrar deras nya koder endast i TEE. Att försöka med StrongBox igen påverkar bara nya koder; befintliga koder förblir som de är.</string>
+    <string name="provider_off_card">%1$s är inaktiverad som leverantör av nycklar, så webbplatser kan inte använda dina %1$s-nycklar.</string>
+    <string name="provider_off_card_settings">Visa inställningar</string>
+    <string name="provider_off_card_dismiss">Stäng</string>
+    <string name="info_codes_intro">%1$s lagrar också TOTP-koder, engångskoderna som många webbplatser frågar efter när du loggar in. Varje kods hemliga nyckel importeras till telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och kan inte kopieras ut – inte ens av %1$s. Varje kod visas först efter att du har bekräftat med ditt fingeravtryck, ditt ansikte eller ditt skärmlås.</string>
+    <string name="info_codes_add_heading">Så lägger du till en kod</string>
+    <string name="info_codes_add">1. När en webbplats visar en QR-kod för en autentiseringsapp trycker du på + i vyn Koder i %1$s och skannar den.\n2. I stället för att skanna kan du trycka på ”Använd text i stället” för att skriva in den hemliga nyckeln, eller på ”Använd en bild i stället” för att välja en bild av QR-koden.\n3. Om du vill flytta koder från Google Authenticator skannar du dess export-QR-koder på samma sätt.</string>
 </resources>

@@ -32,13 +32,13 @@
     <string name="error_internal">S’ha produït un error a KeltKey. Torna-ho a provar.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey converteix aquest telèfon en una clau de seguretat. Cada clau d’accés es crea dins del StrongBox (xip de seguretat) o del TEE (entorn d’execució de confiança) del telèfon i mai no es pot extreure – ni tan sols KeltKey pot fer-ho. Com una clau de seguretat física, no se sincronitza ni s’inclou en còpies de seguretat.</string>
+    <string name="onboarding_what">KeltKey converteix aquest telèfon en una clau de seguretat. Cada clau d’accés es crea dins del StrongBox (xip de seguretat) o del TEE (entorn d’execució de confiança) del telèfon i mai no es pot extreure – ni tan sols KeltKey pot fer-ho. Com una clau de seguretat física, no se sincronitza ni s’inclou en còpies de seguretat. KeltKey també desa codis TOTP, els codis d’un sol ús que molts llocs web demanen quan inicies la sessió, amb les seves claus al mateix StrongBox o TEE.</string>
     <string name="info_title">Informació</string>
     <string name="warning_heading">Advertiment: no hi ha còpia de seguretat</string>
     <string name="welcome_lose_access">%1$s funciona com una clau de seguretat física: si es restableix o perds el telèfon, perds l’accés a totes les claus d’accés i tots els codis TOTP que conté.</string>
     <string name="welcome_reset">Tanmateix, és més fàcil restablir %1$s per accident que una clau física. Desinstal·lar %1$s, «Esborra emmagatzematge», un restabliment de fàbrica, un restabliment fet per l’administrador del dispositiu o treure el bloqueig de pantalla destrueixen per sempre totes les claus d’accés i tots els codis TOTP de %1$s.</string>
     <string name="welcome_no_backup">No hi ha còpia de seguretat. Assegura’t de poder iniciar la sessió en cada compte que utilitzis amb %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés o un codi TOTP en un altre dispositiu o amb codis de recuperació guardats en un lloc segur. %1$s t’aporta comoditat en aquest telèfon, però mai no ha de ser la teva única manera d’iniciar la sessió.</string>
-    <string name="welcome_sync">Si vols que les teves claus d’accés se sincronitzin, utilitza en lloc d’això el gestor de contrasenyes del telèfon. %1$s no comparteix mai claus de manera deliberada, amb l’objectiu d’oferir el mateix nivell de seguretat que una clau de seguretat física.</string>
+    <string name="welcome_sync">Si vols que les teves claus d’accés se sincronitzin, utilitza en lloc d’això el gestor de contrasenyes del telèfon i, per a codis TOTP sincronitzats, una aplicació d’autenticació que els sincronitzi. %1$s no comparteix mai claus de manera deliberada, amb l’objectiu d’oferir el mateix nivell de seguretat que una clau de seguretat física.</string>
     <string name="welcome_confirm">No depenc només de %1$s: m’asseguro de poder iniciar la sessió en cada compte en què utilitzo claus d’accés o codis TOTP de %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés o un codi TOTP en un altre dispositiu o amb codis de recuperació guardats en un lloc segur.</string>
     <string name="welcome_confirmed_on">Confirmat el %1$s:</string>
     <string name="continue_button">Continua</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Obre la configuració de claus d’accés</string>
     <string name="settings_fallback">Obre Configuració › Contrasenyes, claus d’accés i comptes.</string>
     <string name="status_enabled">%1$s està activat</string>
-    <string name="status_disabled">Encara no està activat</string>
+    <string name="status_disabled">%1$s està desactivat</string>
     <string name="status_unknown">Estat desconegut</string>
     <string name="onboarding_service_limit">Android només permet un nombre limitat de serveis activats (normalment 5, inclòs el servei preferit). Si no pots activar KeltKey, desactiva algun servei que no utilitzis.</string>
     <string name="onboarding_not_preferred">No defineixis %1$s com a servei preferit: no pot emplenar contrasenyes.</string>
@@ -343,4 +343,18 @@
     </plurals>
     <string name="import_batch_progress">Codi QR %1$d de %2$d escanejat. Escaneja el codi QR següent de l’exportació.</string>
     <string name="import_batch_duplicate">Aquest codi QR ja s’ha escanejat.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Configuració</string>
+    <string name="nav_settings_off">Configuració, %1$s està desactivat</string>
+    <string name="setup_step_intro">Activa %1$s com a proveïdor de claus d’accés per completar la configuració. Fins aleshores, %1$s no pot crear claus d’accés.</string>
+    <string name="settings_provider_heading">Proveïdor de claus d’accés</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s ha deixat d’utilitzar StrongBox per als algoritmes següents i desa els seus codis nous només al TEE. Tornar a provar StrongBox només afecta els codis nous; els codis existents no canvien.</string>
+    <string name="provider_off_card">%1$s està desactivat com a proveïdor de claus d’accés, de manera que els llocs web no poden utilitzar les teves claus d’accés de %1$s.</string>
+    <string name="provider_off_card_settings">Mostra la configuració</string>
+    <string name="provider_off_card_dismiss">Tanca</string>
+    <string name="info_codes_intro">%1$s també desa codis TOTP, els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. La clau de cada codi s’importa al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) del telèfon i no es pot extreure – ni tan sols %1$s pot fer-ho. Cada codi només es mostra després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla.</string>
+    <string name="info_codes_add_heading">Addició d’un codi</string>
+    <string name="info_codes_add">1. Quan un lloc web mostri un codi QR per a una aplicació d’autenticació, toca + a la vista Codis de %1$s i escaneja’l.\n2. En lloc d’escanejar-lo, pots tocar «Utilitza text en lloc seu» per escriure la clau secreta, o «Utilitza una imatge en lloc seu» per triar una imatge del codi QR.\n3. Per traslladar codis des de Google Authenticator, escaneja els seus codis QR d’exportació de la mateixa manera.</string>
 </resources>

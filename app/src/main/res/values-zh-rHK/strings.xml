@@ -35,13 +35,13 @@
     <string name="error_internal">KeltKey 發生錯誤，請再試一次。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey 能將此手機變成安全金鑰。每個密鑰都是在手機的 StrongBox (安全芯片) 或 TEE (可信執行環境) 中建立，而且永遠無法複製出來，連 KeltKey 亦不例外。就像硬件安全金鑰一樣，密鑰不會同步，亦不會備份。</string>
+    <string name="onboarding_what">KeltKey 能將此手機變成安全金鑰。每個密鑰都是在手機的 StrongBox (安全芯片) 或 TEE (可信執行環境) 中建立，而且永遠無法複製出來，連 KeltKey 亦不例外。就像硬件安全金鑰一樣，密鑰不會同步，亦不會備份。KeltKey 亦會儲存 TOTP 驗證碼 (許多網站在登入時要求輸入的一次性驗證碼)，其金鑰同樣存放在 StrongBox 或 TEE 中。</string>
     <string name="info_title">資料</string>
     <string name="warning_heading">警告：沒有備份</string>
     <string name="welcome_lose_access">%1$s 的運作方式就像實體安全金鑰：一旦應用程式被重設或手機遺失，你就無法再存取其中的任何密鑰和 TOTP 驗證碼。</string>
     <string name="welcome_reset">不過，%1$s 比實體安全金鑰更容易意外被重設。解除安裝 %1$s、「清除儲存空間」、回復原廠設定、由裝置管理員執行的重設，或移除螢幕鎖定，都會永久銷毀所有 %1$s 密鑰和 TOTP 驗證碼。</string>
     <string name="welcome_no_backup">沒有任何備份。請確保即使沒有此手機亦能登入你透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密鑰或 TOTP 驗證碼，或存放在安全地方的復原碼。%1$s 讓你在此手機上使用更方便，但絕不能是你唯一的登入方式。</string>
-    <string name="welcome_sync">如果你想同步密鑰，請改用手機的密碼管理工具。%1$s 刻意不分享任何金鑰，目標是達到與實體安全金鑰相同的安全級別。</string>
+    <string name="welcome_sync">如果你想同步密鑰，請改用手機的密碼管理工具；如果想同步 TOTP 驗證碼，請使用支援同步的驗證器應用程式。%1$s 刻意不分享任何金鑰，目標是達到與實體安全金鑰相同的安全級別。</string>
     <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有此手機亦能登入我使用 %1$s 密鑰或 TOTP 驗證碼的每個帳戶，例如使用其他裝置上的密鑰或 TOTP 驗證碼，或存放在安全地方的復原碼。</string>
     <string name="welcome_confirmed_on">已於 %1$s 確認：</string>
     <string name="continue_button">繼續</string>
@@ -51,7 +51,7 @@
     <string name="open_passkey_settings">開啟密鑰設定</string>
     <string name="settings_fallback">請開啟「設定」›「密碼、密鑰及帳戶」。</string>
     <string name="status_enabled">%1$s 已開啟</string>
-    <string name="status_disabled">尚未開啟</string>
+    <string name="status_disabled">%1$s 已關閉</string>
     <string name="status_unknown">狀態不明</string>
     <string name="onboarding_service_limit">Android 只允許啟用有限數量的服務 (通常為 5 項，包括「偏好的服務」)。如果無法開啟 KeltKey，請關閉一項你不使用的服務。</string>
     <string name="onboarding_not_preferred">請勿將 %1$s 設為「偏好的服務」：它無法填入密碼。</string>
@@ -322,4 +322,18 @@
     </plurals>
     <string name="import_batch_progress">已掃瞄第 %1$d 個 QR 碼 (共 %2$d 個)。請掃瞄匯出內容的下一個 QR 碼。</string>
     <string name="import_batch_duplicate">此 QR 碼已掃瞄過。</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">設定</string>
+    <string name="nav_settings_off">設定，%1$s 已關閉</string>
+    <string name="setup_step_intro">請將 %1$s 開啟為密鑰供應商，以完成設定。在此之前，%1$s 無法建立密鑰。</string>
+    <string name="settings_provider_heading">密鑰供應商</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s 已停止為下列演算法使用 StrongBox，並只會將這些演算法的新驗證碼儲存在 TEE 中。再次嘗試使用 StrongBox 只會影響新的驗證碼；現有的驗證碼維持不變。</string>
+    <string name="provider_off_card">%1$s 的密鑰供應商功能已關閉，因此網站無法使用你在 %1$s 中的密鑰。</string>
+    <string name="provider_off_card_settings">顯示設定</string>
+    <string name="provider_off_card_dismiss">關閉</string>
+    <string name="info_codes_intro">%1$s 亦會儲存 TOTP 驗證碼，即許多網站在登入時要求輸入的一次性驗證碼。每個驗證碼的金鑰都會匯入手機的 StrongBox (安全芯片) 或 TEE (可信執行環境)，而且無法複製出來，連 %1$s 亦不例外。每個驗證碼只會在你使用指紋、面孔或螢幕鎖定確認後顯示。</string>
+    <string name="info_codes_add_heading">新增驗證碼</string>
+    <string name="info_codes_add">1. 當網站顯示供驗證器應用程式使用的 QR 碼時，請在 %1$s 的「驗證碼」檢視畫面中輕按 + 並掃瞄該 QR 碼。\n2. 除了掃瞄，你亦可以輕按「改用文字」輸入秘密金鑰，或輕按「改用圖片」選擇 QR 碼的圖片。\n3. 如要從 Google Authenticator 轉移驗證碼，請以相同方式掃瞄其匯出 QR 碼。</string>
 </resources>

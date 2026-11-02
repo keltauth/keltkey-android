@@ -33,13 +33,13 @@
     <string name="error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey は、このスマートフォンをセキュリティ キーに変えます。すべてのパスキーはスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）内で作成され、外部にコピーすることはできません（KeltKey でもできません）。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。</string>
+    <string name="onboarding_what">KeltKey は、このスマートフォンをセキュリティ キーに変えます。すべてのパスキーはスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）内で作成され、外部にコピーすることはできません（KeltKey でもできません）。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。また、KeltKey は TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）も保存し、その鍵も同じ StrongBox または TEE に保管します。</string>
     <string name="info_title">情報</string>
     <string name="warning_heading">警告：バックアップはありません</string>
     <string name="welcome_lose_access">%1$s は物理的なセキュリティ キーと同じように動作します。リセットされたり、スマートフォンを紛失したりすると、保存されているすべてのパスキーと TOTP コードにアクセスできなくなります。</string>
     <string name="welcome_reset">ただし、%1$s は物理的なキーよりも誤ってリセットされやすくなっています。%1$s のアンインストール、「ストレージを消去」、初期設定へのリセット、デバイス管理者によるリセット、画面ロックの削除のいずれかを行うと、%1$s のパスキーと TOTP コードはすべて完全に破棄されます。</string>
     <string name="welcome_no_backup">バックアップはありません。%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや TOTP コード、安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしてください。%1$s はこのスマートフォンでのログインを便利にしますが、決してログインの唯一の手段にしないでください。</string>
-    <string name="welcome_sync">パスキーを同期したい場合は、代わりにスマートフォンのパスワード マネージャーを使用してください。%1$s は物理的なセキュリティ キーと同じレベルのセキュリティを目指しているため、意図的に鍵を共有しません。</string>
+    <string name="welcome_sync">パスキーを同期したい場合は、代わりにスマートフォンのパスワード マネージャーを、TOTP コードを同期したい場合は同期に対応した認証システム アプリを使用してください。%1$s は物理的なセキュリティ キーと同じレベルのセキュリティを目指しているため、意図的に鍵を共有しません。</string>
     <string name="welcome_confirm">%1$s だけには頼りません：%1$s のパスキーや TOTP コードを使用するすべてのアカウントに、たとえば別のデバイスのパスキーや TOTP コード、安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
     <string name="welcome_confirmed_on">%1$s に確認済み：</string>
     <string name="continue_button">続行</string>
@@ -49,7 +49,7 @@
     <string name="open_passkey_settings">パスキーの設定を開く</string>
     <string name="settings_fallback">「設定 › パスワードとアカウント」を開いてください。</string>
     <string name="status_enabled">%1$s は有効になっています</string>
-    <string name="status_disabled">まだ有効になっていません</string>
+    <string name="status_disabled">%1$s は無効になっています</string>
     <string name="status_unknown">状態不明</string>
     <string name="onboarding_service_limit">Android で有効にできるサービスの数には上限があります（通常は「優先するサービス」を含めて 5 つ）。KeltKey を有効にできない場合は、使用していないサービスを無効にしてください。</string>
     <string name="onboarding_not_preferred">%1$s を「優先するサービス」にしないでください。パスワードは自動入力できません。</string>
@@ -320,4 +320,18 @@
     </plurals>
     <string name="import_batch_progress">QR コード %1$d / %2$d をスキャンしました。エクスポートの次の QR コードをスキャンしてください。</string>
     <string name="import_batch_duplicate">この QR コードはすでにスキャンされています。</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">設定</string>
+    <string name="nav_settings_off">設定、%1$s は無効になっています</string>
+    <string name="setup_step_intro">セットアップを完了するには、%1$s をパスキー プロバイダとして有効にしてください。有効にするまで、%1$s ではパスキーを作成できません。</string>
+    <string name="settings_provider_heading">パスキー プロバイダ</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s は以下のアルゴリズムで StrongBox の使用を停止し、新しいコードを TEE にのみ保存しています。StrongBox を再試行しても影響するのは新しいコードだけで、既存のコードはそのままです。</string>
+    <string name="provider_off_card">%1$s はパスキー プロバイダとして無効になっているため、サイトは %1$s のパスキーを使用できません。</string>
+    <string name="provider_off_card_settings">設定を表示</string>
+    <string name="provider_off_card_dismiss">非表示</string>
+    <string name="info_codes_intro">%1$s は TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）も保存します。各コードの鍵はスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）にインポートされ、外部にコピーすることはできません（%1$s でもできません）。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。</string>
+    <string name="info_codes_add_heading">コードの追加</string>
+    <string name="info_codes_add">1. サイトに認証システム アプリ用の QR コードが表示されたら、%1$s の「コード」ビューで + をタップしてスキャンします。\n2. スキャンする代わりに、「代わりにテキストを使用」をタップして秘密鍵を入力するか、「代わりに画像を使用」をタップして QR コードの画像を選択することもできます。\n3. Google Authenticator からコードを移行するには、そのエクスポート QR コードを同じ方法でスキャンします。</string>
 </resources>

@@ -32,13 +32,13 @@
     <string name="error_internal">KeltKey’de bir sorun oluştu. Lütfen tekrar deneyin.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey bu telefonu bir güvenlik anahtarına dönüştürür. Her geçiş anahtarı telefonun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) oluşturulur ve hiçbir zaman dışarı kopyalanamaz – KeltKey tarafından bile. Bir donanım güvenlik anahtarı gibi senkronize edilmez ve yedeklenmez.</string>
+    <string name="onboarding_what">KeltKey bu telefonu bir güvenlik anahtarına dönüştürür. Her geçiş anahtarı telefonun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) oluşturulur ve hiçbir zaman dışarı kopyalanamaz – KeltKey tarafından bile. Bir donanım güvenlik anahtarı gibi senkronize edilmez ve yedeklenmez. KeltKey, birçok sitenin oturum açarken istediği tek kullanımlık kodlar olan TOTP kodlarını da saklar ve bunların anahtarlarını aynı StrongBox’ta veya TEE’de tutar.</string>
     <string name="info_title">Bilgi</string>
     <string name="warning_heading">Uyarı: Yedek yok</string>
     <string name="welcome_lose_access">%1$s fiziksel bir güvenlik anahtarı gibi çalışır: Sıfırlanırsa veya telefon kaybolursa içindeki tüm geçiş anahtarlarına ve TOTP kodlarına erişiminizi kaybedersiniz.</string>
     <string name="welcome_reset">Ancak %1$s, fiziksel bir anahtara göre yanlışlıkla daha kolay sıfırlanabilir. %1$s uygulamasını kaldırmak, “Depolama alanını temizle”, fabrika ayarlarına sıfırlama, cihaz yöneticinizin yaptığı bir sıfırlama veya ekran kilidinin kaldırılması tüm %1$s geçiş anahtarlarını ve TOTP kodlarını kalıcı olarak yok eder.</string>
     <string name="welcome_no_backup">Yedek yok. %1$s ile kullandığınız her hesapta, bu telefon olmadan da oturum açabildiğinizden emin olun, örneğin başka bir cihazdaki bir geçiş anahtarı veya TOTP koduyla ya da güvenli bir yerde saklanan kurtarma kodlarıyla. %1$s bu telefonda kolaylık sağlar ancak hiçbir zaman oturum açmanın tek yolunuz olmamalıdır.</string>
-    <string name="welcome_sync">Geçiş anahtarlarınızın senkronize edilmesini istiyorsanız bunun yerine telefonunuzun şifre yöneticisini kullanın. %1$s, fiziksel bir güvenlik anahtarıyla aynı güvenlik düzeyini hedeflediği için anahtarları bilerek hiçbir zaman paylaşmaz.</string>
+    <string name="welcome_sync">Geçiş anahtarlarınızın senkronize edilmesini istiyorsanız bunun yerine telefonunuzun şifre yöneticisini, senkronize edilen TOTP kodları için de senkronizasyon yapan bir kimlik doğrulama uygulamasını kullanın. %1$s, fiziksel bir güvenlik anahtarıyla aynı güvenlik düzeyini hedeflediği için anahtarları bilerek hiçbir zaman paylaşmaz.</string>
     <string name="welcome_confirm">Yalnızca %1$s uygulamasına bel bağlamıyorum: %1$s geçiş anahtarlarını veya TOTP kodlarını kullandığım her hesapta, bu telefon olmadan da oturum açabildiğimden emin oluyorum, örneğin başka bir cihazdaki bir geçiş anahtarı veya TOTP koduyla ya da güvenli bir yerde saklanan kurtarma kodlarıyla.</string>
     <string name="welcome_confirmed_on">%1$s tarihinde onaylandı:</string>
     <string name="continue_button">Devam</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Geçiş anahtarı ayarlarını aç</string>
     <string name="settings_fallback">Ayarlar › Şifreler, geçiş anahtarları ve hesaplar bölümünü açın.</string>
     <string name="status_enabled">%1$s açık</string>
-    <string name="status_disabled">Henüz açılmadı</string>
+    <string name="status_disabled">%1$s kapalı</string>
     <string name="status_unknown">Durum bilinmiyor</string>
     <string name="onboarding_service_limit">Android yalnızca sınırlı sayıda etkin hizmete izin verir (genellikle tercih edilen hizmet dahil 5). KeltKey’i açamıyorsanız kullanmadığınız bir hizmeti kapatın.</string>
     <string name="onboarding_not_preferred">%1$s uygulamasını “Tercih edilen hizmet” olarak ayarlamayın: Şifreleri dolduramaz.</string>
@@ -331,4 +331,18 @@
     </plurals>
     <string name="import_batch_progress">%2$d QR kodundan %1$d tanesi tarandı. Dışa aktarmanın sonraki QR kodunu tarayın.</string>
     <string name="import_batch_duplicate">Bu QR kodu zaten tarandı.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Ayarlar</string>
+    <string name="nav_settings_off">Ayarlar, %1$s kapalı</string>
+    <string name="setup_step_intro">Kurulumu tamamlamak için %1$s uygulamasını geçiş anahtarı sağlayıcısı olarak açın. O zamana kadar %1$s geçiş anahtarı oluşturamaz.</string>
+    <string name="settings_provider_heading">Geçiş anahtarı sağlayıcısı</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s, aşağıdaki algoritmalar için StrongBox kullanmayı bıraktı ve bunların yeni kodlarını yalnızca TEE’de saklıyor. StrongBox’ı yeniden denemek yalnızca yeni kodları etkiler; mevcut kodlar olduğu gibi kalır.</string>
+    <string name="provider_off_card">%1$s, geçiş anahtarı sağlayıcısı olarak kapalı. Bu nedenle siteler %1$s uygulamasındaki geçiş anahtarlarınızı kullanamaz.</string>
+    <string name="provider_off_card_settings">Ayarları göster</string>
+    <string name="provider_off_card_dismiss">Kapat</string>
+    <string name="info_codes_intro">%1$s, birçok sitenin oturum açarken istediği tek kullanımlık kodlar olan TOTP kodlarını da saklar. Her kodun anahtarı telefonun StrongBox’ına (güvenlik çipi) veya TEE’sine (güvenilir yürütme ortamı) aktarılır ve dışarı kopyalanamaz – %1$s tarafından bile. Her kod, ancak parmak izinizle, yüzünüzle veya ekran kilidinizle onayladıktan sonra gösterilir.</string>
+    <string name="info_codes_add_heading">Kod ekleme</string>
+    <string name="info_codes_add">1. Bir site, kimlik doğrulama uygulaması için QR kodu gösterdiğinde %1$s uygulamasının Kodlar görünümünde + simgesine dokunun ve kodu tarayın.\n2. Taramak yerine gizli anahtarı yazmak için “Bunun yerine metin kullan” seçeneğine, QR kodunun bir görüntüsünü seçmek için “Bunun yerine görüntü kullan” seçeneğine dokunabilirsiniz.\n3. Kodları Google Authenticator’dan taşımak için dışa aktarma QR kodlarını aynı şekilde tarayın.</string>
 </resources>

@@ -32,13 +32,13 @@
     <string name="error_internal">A apărut o eroare în KeltKey. Încearcă din nou.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey transformă acest telefon într-o cheie de securitate. Fiecare cheie de acces este creată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi niciodată copiată în exterior – nici măcar de KeltKey. La fel ca o cheie de securitate hardware, nu este sincronizată și nu este inclusă în copii de rezervă.</string>
+    <string name="onboarding_what">KeltKey transformă acest telefon într-o cheie de securitate. Fiecare cheie de acces este creată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi niciodată copiată în exterior – nici măcar de KeltKey. La fel ca o cheie de securitate hardware, nu este sincronizată și nu este inclusă în copii de rezervă. KeltKey păstrează și coduri TOTP, codurile de unică folosință pe care multe site-uri le cer la conectare, cu cheile lor în același StrongBox sau TEE.</string>
     <string name="info_title">Informații</string>
     <string name="warning_heading">Atenție: nu există copie de rezervă</string>
     <string name="welcome_lose_access">%1$s funcționează ca o cheie de securitate fizică: dacă aplicația este resetată sau telefonul este pierdut, pierzi accesul la toate cheile de acces și codurile TOTP stocate în ea.</string>
     <string name="welcome_reset">Totuși, aplicația %1$s se resetează din greșeală mai ușor decât o cheie fizică. Dezinstalarea aplicației %1$s, „Șterge datele stocate”, revenirea la setările din fabrică, o resetare făcută de administratorul dispozitivului tău sau eliminarea blocării ecranului distrug definitiv toate cheile de acces și codurile TOTP din %1$s.</string>
     <string name="welcome_no_backup">Nu există copie de rezervă. Asigură-te că te poți conecta la fiecare cont pe care îl folosești cu %1$s, chiar și fără acest telefon, de exemplu cu o cheie de acces sau un cod TOTP pe alt dispozitiv sau cu coduri de recuperare păstrate într-un loc sigur. %1$s îți oferă comoditate pe acest telefon, dar nu trebuie să fie niciodată singura ta modalitate de conectare.</string>
-    <string name="welcome_sync">Dacă vrei ca cheile de acces să fie sincronizate, folosește în schimb managerul de parole al telefonului. %1$s nu partajează intenționat niciodată cheile, cu scopul de a oferi același nivel de securitate ca o cheie de securitate fizică.</string>
+    <string name="welcome_sync">Dacă vrei ca cheile de acces să fie sincronizate, folosește în schimb managerul de parole al telefonului, iar pentru coduri TOTP sincronizate, o aplicație de autentificare care le sincronizează. %1$s nu partajează intenționat niciodată cheile, cu scopul de a oferi același nivel de securitate ca o cheie de securitate fizică.</string>
     <string name="welcome_confirm">Nu mă bazez doar pe %1$s: mă asigur că mă pot conecta la fiecare cont pentru care folosesc chei de acces sau coduri TOTP din %1$s, chiar și fără acest telefon, de exemplu cu o cheie de acces sau un cod TOTP pe alt dispozitiv sau cu coduri de recuperare păstrate într-un loc sigur.</string>
     <string name="welcome_confirmed_on">Confirmat pe %1$s:</string>
     <string name="continue_button">Continuă</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Deschide setările cheilor de acces</string>
     <string name="settings_fallback">Deschide Setări › Parole, chei de acces și conturi.</string>
     <string name="status_enabled">Serviciul %1$s este activat</string>
-    <string name="status_disabled">Neactivat încă</string>
+    <string name="status_disabled">Serviciul %1$s este dezactivat</string>
     <string name="status_unknown">Stare necunoscută</string>
     <string name="onboarding_service_limit">Android permite doar un număr limitat de servicii activate (de obicei 5, inclusiv cel preferat). Dacă nu poți activa KeltKey, dezactivează un serviciu pe care nu îl folosești.</string>
     <string name="onboarding_not_preferred">Nu seta %1$s ca serviciu preferat: nu poate completa parole.</string>
@@ -343,4 +343,18 @@
     </plurals>
     <string name="import_batch_progress">Codul QR %1$d din %2$d a fost scanat. Scanează următorul cod QR al exportului.</string>
     <string name="import_batch_duplicate">Acest cod QR a fost deja scanat.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Setări</string>
+    <string name="nav_settings_off">Setări, serviciul %1$s este dezactivat</string>
+    <string name="setup_step_intro">Activează %1$s ca furnizor de chei de acces ca să finalizezi configurarea. Până atunci, %1$s nu poate crea chei de acces.</string>
+    <string name="settings_provider_heading">Furnizor de chei de acces</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s nu mai folosește StrongBox pentru algoritmii de mai jos și stochează codurile lor noi doar în TEE. O nouă încercare cu StrongBox afectează doar codurile noi; codurile existente rămân neschimbate.</string>
+    <string name="provider_off_card">Serviciul %1$s este dezactivat ca furnizor de chei de acces, așa că site-urile nu pot folosi cheile tale de acces din %1$s.</string>
+    <string name="provider_off_card_settings">Afișează setările</string>
+    <string name="provider_off_card_dismiss">Închide</string>
+    <string name="info_codes_intro">%1$s păstrează și coduri TOTP, codurile de unică folosință pe care multe site-uri le cer la conectare. Cheia fiecărui cod este importată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi copiată în exterior – nici măcar de %1$s. Fiecare cod este afișat doar după ce confirmi cu amprenta, fața sau blocarea ecranului.</string>
+    <string name="info_codes_add_heading">Adăugarea unui cod</string>
+    <string name="info_codes_add">1. Când un site afișează un cod QR pentru o aplicație de autentificare, atinge + în secțiunea Coduri din %1$s și scanează-l.\n2. În loc să scanezi, poți atinge „Folosește text în schimb” ca să introduci cheia secretă sau „Folosește o imagine în schimb” ca să alegi o imagine cu codul QR.\n3. Ca să muți coduri din Google Authenticator, scanează în același mod codurile QR de export ale acestuia.</string>
 </resources>

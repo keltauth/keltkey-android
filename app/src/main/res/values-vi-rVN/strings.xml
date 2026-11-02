@@ -34,13 +34,13 @@
     <string name="error_internal">Đã xảy ra lỗi trong KeltKey. Vui lòng thử lại.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey biến điện thoại này thành một khoá bảo mật. Mọi khoá truy cập đều được tạo bên trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không bao giờ có thể được sao chép ra ngoài – ngay cả KeltKey cũng không thể. Giống như khoá bảo mật phần cứng, khoá truy cập không được đồng bộ hoá và không được sao lưu.</string>
+    <string name="onboarding_what">KeltKey biến điện thoại này thành một khoá bảo mật. Mọi khoá truy cập đều được tạo bên trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không bao giờ có thể được sao chép ra ngoài – ngay cả KeltKey cũng không thể. Giống như khoá bảo mật phần cứng, khoá truy cập không được đồng bộ hoá và không được sao lưu. KeltKey cũng lưu giữ mã TOTP, tức là mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập, cùng với khoá của các mã đó trong cùng StrongBox hoặc TEE.</string>
     <string name="info_title">Thông tin</string>
     <string name="warning_heading">Cảnh báo: không có bản sao lưu</string>
     <string name="welcome_lose_access">%1$s hoạt động như một khoá bảo mật vật lý: nếu ứng dụng bị đặt lại hoặc điện thoại bị mất, bạn sẽ mất quyền truy cập vào mọi khoá truy cập và mã TOTP trong ứng dụng.</string>
     <string name="welcome_reset">Tuy nhiên, %1$s dễ bị vô tình đặt lại hơn so với khoá vật lý. Việc gỡ cài đặt %1$s, “Xóa bộ nhớ”, đặt lại về trạng thái ban đầu, việc đặt lại do quản trị viên thiết bị của bạn thực hiện hoặc việc gỡ bỏ khoá màn hình đều huỷ vĩnh viễn mọi khoá truy cập và mã TOTP của %1$s.</string>
     <string name="welcome_no_backup">Không có bản sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập vào mọi tài khoản mà bạn dùng với %1$s, ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập hoặc mã TOTP trên thiết bị khác hoặc bằng mã khôi phục được cất giữ ở nơi an toàn. %1$s giúp bạn sử dụng thuận tiện hơn trên điện thoại này, nhưng không bao giờ được là cách duy nhất để bạn đăng nhập.</string>
-    <string name="welcome_sync">Nếu bạn muốn khoá truy cập được đồng bộ hoá, thay vào đó hãy dùng trình quản lý mật khẩu của điện thoại. %1$s cố ý không bao giờ chia sẻ khoá, nhằm đạt mức độ bảo mật tương đương với khoá bảo mật vật lý.</string>
+    <string name="welcome_sync">Nếu bạn muốn khoá truy cập được đồng bộ hoá, thay vào đó hãy dùng trình quản lý mật khẩu của điện thoại, và với mã TOTP được đồng bộ hoá, hãy dùng một ứng dụng xác thực có tính năng đồng bộ hoá. %1$s cố ý không bao giờ chia sẻ khoá, nhằm đạt mức độ bảo mật tương đương với khoá bảo mật vật lý.</string>
     <string name="welcome_confirm">Tôi không chỉ dựa vào %1$s: tôi đảm bảo tôi vẫn có thể đăng nhập vào mọi tài khoản mà tôi dùng khoá truy cập hoặc mã TOTP của %1$s, ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập hoặc mã TOTP trên thiết bị khác hoặc bằng mã khôi phục được cất giữ ở nơi an toàn.</string>
     <string name="welcome_confirmed_on">Đã xác nhận vào ngày %1$s:</string>
     <string name="continue_button">Tiếp tục</string>
@@ -50,7 +50,7 @@
     <string name="open_passkey_settings">Mở cài đặt khoá truy cập</string>
     <string name="settings_fallback">Mở Cài đặt › Mật khẩu, khoá truy cập và tài khoản.</string>
     <string name="status_enabled">%1$s đang bật</string>
-    <string name="status_disabled">Chưa bật</string>
+    <string name="status_disabled">%1$s đang tắt</string>
     <string name="status_unknown">Trạng thái không xác định</string>
     <string name="onboarding_service_limit">Android chỉ cho phép bật một số lượng dịch vụ có hạn (thường là 5, bao gồm cả Dịch vụ ưu tiên). Nếu bạn không bật được KeltKey, hãy tắt một dịch vụ mà bạn không dùng.</string>
     <string name="onboarding_not_preferred">Đừng đặt %1$s làm Dịch vụ ưu tiên: ứng dụng này không thể điền mật khẩu.</string>
@@ -321,4 +321,18 @@
     </plurals>
     <string name="import_batch_progress">Đã quét mã QR %1$d/%2$d. Hãy quét mã QR tiếp theo của bản xuất.</string>
     <string name="import_batch_duplicate">Mã QR này đã được quét.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Cài đặt</string>
+    <string name="nav_settings_off">Cài đặt, %1$s đang tắt</string>
+    <string name="setup_step_intro">Hãy bật %1$s làm trình cung cấp khoá truy cập để hoàn tất thiết lập. Cho đến lúc đó, %1$s không thể tạo khoá truy cập.</string>
+    <string name="settings_provider_heading">Trình cung cấp khoá truy cập</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s đã ngừng dùng StrongBox cho các thuật toán dưới đây và chỉ lưu trữ mã mới của các thuật toán đó trong TEE. Việc thử lại StrongBox chỉ ảnh hưởng đến mã mới; các mã hiện có vẫn giữ nguyên.</string>
+    <string name="provider_off_card">%1$s đang tắt với vai trò trình cung cấp khoá truy cập, vì vậy các trang web không thể dùng khoá truy cập %1$s của bạn.</string>
+    <string name="provider_off_card_settings">Hiện cài đặt</string>
+    <string name="provider_off_card_dismiss">Đóng</string>
+    <string name="info_codes_intro">%1$s cũng lưu giữ mã TOTP, tức là mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập. Khoá của mỗi mã được nhập vào StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không thể được sao chép ra ngoài – ngay cả %1$s cũng không thể. Mỗi mã chỉ hiện sau khi bạn xác nhận bằng vân tay, khuôn mặt hoặc khoá màn hình.</string>
+    <string name="info_codes_add_heading">Thêm mã</string>
+    <string name="info_codes_add">1. Khi một trang web hiện mã QR cho ứng dụng xác thực, hãy nhấn vào + trong chế độ xem Mã của %1$s rồi quét mã đó.\n2. Thay vì quét, bạn có thể nhấn vào “Dùng văn bản thay thế” để nhập khoá bí mật, hoặc “Dùng hình ảnh thay thế” để chọn hình ảnh của mã QR.\n3. Để chuyển mã từ Google Authenticator, hãy quét các mã QR xuất của ứng dụng đó theo cách tương tự.</string>
 </resources>

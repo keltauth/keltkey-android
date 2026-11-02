@@ -34,13 +34,13 @@
     <string name="error_internal">KeltKey에서 문제가 발생했습니다. 다시 시도하세요.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey는 이 휴대전화를 보안 키로 만들어 줍니다. 모든 패스키는 휴대전화의 StrongBox(보안 칩) 또는 TEE(신뢰할 수 있는 실행 환경) 안에서 생성되며 외부로 복사할 수 없습니다. KeltKey도 복사할 수 없습니다. 하드웨어 보안 키와 마찬가지로 동기화되거나 백업되지 않습니다.</string>
+    <string name="onboarding_what">KeltKey는 이 휴대전화를 보안 키로 만들어 줍니다. 모든 패스키는 휴대전화의 StrongBox(보안 칩) 또는 TEE(신뢰할 수 있는 실행 환경) 안에서 생성되며 외부로 복사할 수 없습니다. KeltKey도 복사할 수 없습니다. 하드웨어 보안 키와 마찬가지로 동기화되거나 백업되지 않습니다. KeltKey는 많은 사이트에서 로그인할 때 요청하는 일회용 코드인 TOTP 코드도 저장하며, 그 키는 같은 StrongBox 또는 TEE에 보관합니다.</string>
     <string name="info_title">정보</string>
     <string name="warning_heading">경고: 백업이 없습니다</string>
     <string name="welcome_lose_access">%1$s의 작동 방식은 물리적 보안 키와 같습니다. 초기화되거나 휴대전화를 분실하면 저장된 모든 패스키와 TOTP 코드에 액세스할 수 없게 됩니다.</string>
     <string name="welcome_reset">하지만 %1$s의 경우 물리적 키보다 실수로 초기화되기 쉽습니다. %1$s 제거, ‘저장용량 비우기’, 휴대전화 초기화, 기기 관리자에 의한 재설정 또는 화면 잠금 삭제는 %1$s의 모든 패스키와 TOTP 코드를 영구적으로 파기합니다.</string>
     <string name="welcome_no_backup">백업이 없습니다. %1$s에서 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 TOTP 코드 또는 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요. %1$s 덕분에 이 휴대전화에서 더 편리하게 로그인할 수 있지만, 이것이 유일한 로그인 방법이 되어서는 절대 안 됩니다.</string>
-    <string name="welcome_sync">패스키를 동기화하려면 대신 휴대전화의 비밀번호 관리자를 사용하세요. %1$s에서는 물리적 보안 키와 같은 수준의 보안을 목표로 하므로 의도적으로 키를 공유하지 않습니다.</string>
+    <string name="welcome_sync">패스키를 동기화하려면 대신 휴대전화의 비밀번호 관리자를 사용하고, TOTP 코드를 동기화하려면 동기화를 지원하는 인증 앱을 사용하세요. %1$s에서는 물리적 보안 키와 같은 수준의 보안을 목표로 하므로 의도적으로 키를 공유하지 않습니다.</string>
     <string name="welcome_confirm">%1$s에만 의존하지 않습니다: %1$s 패스키나 TOTP 코드를 사용하는 모든 계정에, 예를 들어 다른 기기의 패스키나 TOTP 코드 또는 안전한 곳에 보관한 복구 코드를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 합니다.</string>
     <string name="welcome_confirmed_on">%1$s에 확인함:</string>
     <string name="continue_button">계속</string>
@@ -50,7 +50,7 @@
     <string name="open_passkey_settings">패스키 설정 열기</string>
     <string name="settings_fallback">‘설정 › 비밀번호, 패스키, 계정’을 여세요.</string>
     <string name="status_enabled">%1$s 사용 설정됨</string>
-    <string name="status_disabled">아직 사용 설정되지 않음</string>
+    <string name="status_disabled">%1$s 사용 중지됨</string>
     <string name="status_unknown">상태 알 수 없음</string>
     <string name="onboarding_service_limit">Android에서 사용 설정할 수 있는 서비스 수는 제한되어 있습니다(일반적으로 ‘기본 서비스’를 포함하여 5개). KeltKey를 사용 설정할 수 없다면 사용하지 않는 서비스를 사용 중지하세요.</string>
     <string name="onboarding_not_preferred">%1$s에서는 비밀번호를 자동 완성할 수 없으므로 ‘기본 서비스’로 설정하지 마세요.</string>
@@ -321,4 +321,18 @@
     </plurals>
     <string name="import_batch_progress">QR 코드 %2$d개 중 %1$d개를 스캔했습니다. 내보내기의 다음 QR 코드를 스캔하세요.</string>
     <string name="import_batch_duplicate">이미 스캔한 QR 코드입니다.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">설정</string>
+    <string name="nav_settings_off">설정, %1$s 사용 중지됨</string>
+    <string name="setup_step_intro">설정을 완료하려면 %1$s 앱을 패스키 제공업체로 사용 설정하세요. 그전까지는 %1$s에서 패스키를 만들 수 없습니다.</string>
+    <string name="settings_provider_heading">패스키 제공업체</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s에서 아래 알고리즘에 대해 StrongBox 사용을 중지했으며, 새 코드를 TEE에만 저장합니다. StrongBox를 다시 시도해도 새 코드에만 적용되며, 기존 코드는 그대로 유지됩니다.</string>
+    <string name="provider_off_card">%1$s 앱이 패스키 제공업체로 사용 중지되어 사이트에서 %1$s의 패스키를 사용할 수 없습니다.</string>
+    <string name="provider_off_card_settings">설정 표시</string>
+    <string name="provider_off_card_dismiss">닫기</string>
+    <string name="info_codes_intro">%1$s 앱은 많은 사이트에서 로그인할 때 요청하는 일회용 코드인 TOTP 코드도 저장합니다. 각 코드의 키는 휴대전화의 StrongBox(보안 칩) 또는 TEE(신뢰할 수 있는 실행 환경)로 가져오며 외부로 복사할 수 없습니다. %1$s도 복사할 수 없습니다. 각 코드는 지문, 얼굴 또는 화면 잠금으로 확인한 후에만 표시됩니다.</string>
+    <string name="info_codes_add_heading">코드 추가</string>
+    <string name="info_codes_add">1. 사이트에 인증 앱용 QR 코드가 표시되면 %1$s의 코드 보기에서 +를 탭하고 스캔하세요.\n2. 스캔하는 대신 ‘대신 텍스트 사용’을 탭하여 비밀 키를 입력하거나 ‘대신 사진 사용’을 탭하여 QR 코드 사진을 선택할 수 있습니다.\n3. Google Authenticator에서 코드를 옮기려면 내보내기 QR 코드를 같은 방법으로 스캔하세요.</string>
 </resources>

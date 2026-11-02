@@ -32,13 +32,13 @@
     <string name="error_internal">Der opstod en fejl i KeltKey. Prøv igen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey gør denne telefon til en sikkerhedsnøgle. Hver adgangsnøgle oprettes i telefonens StrongBox (sikkerhedschip) eller TEE (pålideligt eksekveringsmiljø) og kan aldrig kopieres ud – heller ikke af KeltKey. Ligesom en fysisk sikkerhedsnøgle bliver den hverken synkroniseret eller sikkerhedskopieret.</string>
+    <string name="onboarding_what">KeltKey gør denne telefon til en sikkerhedsnøgle. Hver adgangsnøgle oprettes i telefonens StrongBox (sikkerhedschip) eller TEE (pålideligt eksekveringsmiljø) og kan aldrig kopieres ud – heller ikke af KeltKey. Ligesom en fysisk sikkerhedsnøgle bliver den hverken synkroniseret eller sikkerhedskopieret. KeltKey gemmer også TOTP-koder, de engangskoder, som mange websites beder om, når du logger ind, med deres nøgler i samme StrongBox eller TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Advarsel: Der er ingen sikkerhedskopi</string>
     <string name="welcome_lose_access">%1$s fungerer som en fysisk sikkerhedsnøgle: Hvis den nulstilles, eller telefonen bliver væk, mister du adgangen til alle adgangsnøglerne og TOTP-koderne i den.</string>
     <string name="welcome_reset">Men %1$s er nemmere at nulstille ved et uheld end en fysisk nøgle. Afinstallation af %1$s, »Ryd lagerplads«, gendannelse af fabriksindstillinger, nulstilling foretaget af din enhedsadministrator eller fjernelse af skærmlåsen ødelægger permanent alle adgangsnøgler og TOTP-koder i %1$s.</string>
     <string name="welcome_no_backup">Der er ingen sikkerhedskopi. Sørg for, at du kan logge ind på hver konto, du bruger med %1$s, selv uden denne telefon, for eksempel med en adgangsnøgle eller TOTP-kode på en anden enhed eller med genoprettelseskoder, som du opbevarer et sikkert sted. %1$s gør det nemmere at logge ind med denne telefon, men må aldrig være din eneste måde at logge ind på.</string>
-    <string name="welcome_sync">Hvis du vil have dine adgangsnøgler synkroniseret, skal du i stedet bruge telefonens adgangskodeadministrator. %1$s deler bevidst aldrig nøgler og sigter mod samme sikkerhedsniveau som en fysisk sikkerhedsnøgle.</string>
+    <string name="welcome_sync">Hvis du vil have dine adgangsnøgler synkroniseret, skal du i stedet bruge telefonens adgangskodeadministrator og til synkroniserede TOTP-koder en godkendelsesapp, der synkroniserer. %1$s deler bevidst aldrig nøgler og sigter mod samme sikkerhedsniveau som en fysisk sikkerhedsnøgle.</string>
     <string name="welcome_confirm">Jeg forlader mig ikke på %1$s alene: Jeg sørger for, at jeg kan logge ind på hver konto, hvor jeg bruger adgangsnøgler eller TOTP-koder fra %1$s, selv uden denne telefon, for eksempel med en adgangsnøgle eller TOTP-kode på en anden enhed eller med genoprettelseskoder, som jeg opbevarer et sikkert sted.</string>
     <string name="welcome_confirmed_on">Bekræftet den %1$s:</string>
     <string name="continue_button">Fortsæt</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Åbn indstillinger for adgangsnøgler</string>
     <string name="settings_fallback">Åbn Indstillinger › Adgangskoder, adgangsnøgler og konti.</string>
     <string name="status_enabled">%1$s er aktiveret</string>
-    <string name="status_disabled">Ikke aktiveret endnu</string>
+    <string name="status_disabled">%1$s er deaktiveret</string>
     <string name="status_unknown">Status ukendt</string>
     <string name="onboarding_service_limit">Android tillader kun et begrænset antal aktiverede tjenester (normalt 5, inklusive den foretrukne tjeneste). Hvis du ikke kan aktivere KeltKey, skal du deaktivere en tjeneste, du ikke bruger.</string>
     <string name="onboarding_not_preferred">Gør ikke %1$s til din foretrukne tjeneste: Den kan ikke udfylde adgangskoder.</string>
@@ -331,4 +331,18 @@
     </plurals>
     <string name="import_batch_progress">QR-kode %1$d af %2$d er scannet. Scan den næste QR-kode i eksporten.</string>
     <string name="import_batch_duplicate">Denne QR-kode er allerede scannet.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Indstillinger</string>
+    <string name="nav_settings_off">Indstillinger, %1$s er deaktiveret</string>
+    <string name="setup_step_intro">Aktivér %1$s som udbyder af adgangsnøgler for at fuldføre konfigurationen. Indtil da kan %1$s ikke oprette adgangsnøgler.</string>
+    <string name="settings_provider_heading">Udbyder af adgangsnøgler</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s er holdt op med at bruge StrongBox til algoritmerne nedenfor og gemmer kun deres nye koder i TEE. Hvis du prøver StrongBox igen, påvirker det kun nye koder; eksisterende koder forbliver uændrede.</string>
+    <string name="provider_off_card">%1$s er deaktiveret som udbyder af adgangsnøgler, så websites kan ikke bruge dine %1$s-adgangsnøgler.</string>
+    <string name="provider_off_card_settings">Vis indstillinger</string>
+    <string name="provider_off_card_dismiss">Luk</string>
+    <string name="info_codes_intro">%1$s gemmer også TOTP-koder, de engangskoder, som mange websites beder om, når du logger ind. Nøglen til hver kode importeres til telefonens StrongBox (sikkerhedschip) eller TEE (pålideligt eksekveringsmiljø) og kan ikke kopieres ud – heller ikke af %1$s. Hver kode vises først, når du har bekræftet med dit fingeraftryk, dit ansigt eller din skærmlås.</string>
+    <string name="info_codes_add_heading">Sådan tilføjer du en kode</string>
+    <string name="info_codes_add">1. Når et website viser en QR-kode til en godkendelsesapp, skal du trykke på + i visningen Koder i %1$s og scanne den.\n2. I stedet for at scanne kan du trykke på »Brug tekst i stedet« for at indtaste den hemmelige nøgle eller på »Brug et billede i stedet« for at vælge et billede af QR-koden.\n3. Hvis du vil flytte koder fra Google Authenticator, skal du scanne dens eksport-QR-koder på samme måde.</string>
 </resources>

@@ -33,13 +33,13 @@
     <string name="error_internal">V KeltKey sa niečo pokazilo. Skúste to znova.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey zmení tento telefón na bezpečnostný kľúč. Každý prístupový kľúč sa vytvára v module StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) telefónu a nikdy sa odtiaľ nedá skopírovať – nedokáže to ani KeltKey. Podobne ako hardvérový bezpečnostný kľúč sa nesynchronizuje ani nezálohuje.</string>
+    <string name="onboarding_what">KeltKey zmení tento telefón na bezpečnostný kľúč. Každý prístupový kľúč sa vytvára v module StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) telefónu a nikdy sa odtiaľ nedá skopírovať – nedokáže to ani KeltKey. Podobne ako hardvérový bezpečnostný kľúč sa nesynchronizuje ani nezálohuje. KeltKey uchováva aj kódy TOTP, teda jednorazové kódy, ktoré mnohé weby vyžadujú pri prihlasovaní, a ich kľúče ukladá do toho istého modulu StrongBox alebo TEE.</string>
     <string name="info_title">Informácie</string>
     <string name="warning_heading">Upozornenie: neexistuje žiadna záloha</string>
     <string name="welcome_lose_access">%1$s sa správa ako fyzický bezpečnostný kľúč: ak sa resetuje alebo sa telefón stratí, stratíte prístup ku všetkým prístupovým kľúčom a kódom TOTP, ktoré sú v ňom uložené.</string>
     <string name="welcome_reset">%1$s sa však dá nechtiac resetovať ľahšie ako fyzický kľúč. Odinštalovanie aplikácie %1$s, „Vymazať obsah úložiska“, obnovenie výrobných nastavení, resetovanie správcom vášho zariadenia alebo odstránenie zámky obrazovky natrvalo zničí všetky prístupové kľúče a kódy TOTP v aplikácii %1$s.</string>
     <string name="welcome_no_backup">Neexistuje žiadna záloha. Uistite sa, že sa do každého účtu, ktorý používate s %1$s, môžete prihlásiť aj bez tohto telefónu, napríklad pomocou prístupového kľúča alebo kódu TOTP v inom zariadení alebo kódov na obnovenie uložených na bezpečnom mieste. %1$s zvyšuje pohodlie na tomto telefóne, ale nikdy nesmie byť vaším jediným spôsobom prihlásenia.</string>
-    <string name="welcome_sync">Ak chcete prístupové kľúče synchronizovať, použite namiesto toho správcu hesiel vo svojom telefóne. %1$s zámerne nikdy nezdieľa kľúče a usiluje sa o rovnakú úroveň zabezpečenia ako fyzický bezpečnostný kľúč.</string>
+    <string name="welcome_sync">Ak chcete prístupové kľúče synchronizovať, použite namiesto toho správcu hesiel vo svojom telefóne a pre synchronizované kódy TOTP overovaciu aplikáciu, ktorá ich synchronizuje. %1$s zámerne nikdy nezdieľa kľúče a usiluje sa o rovnakú úroveň zabezpečenia ako fyzický bezpečnostný kľúč.</string>
     <string name="welcome_confirm">Nespolieham sa len na %1$s: uisťujem sa, že sa do každého účtu, pre ktorý používam prístupové kľúče alebo kódy TOTP z aplikácie %1$s, môžem prihlásiť aj bez tohto telefónu, napríklad pomocou prístupového kľúča alebo kódu TOTP v inom zariadení alebo kódov na obnovenie uložených na bezpečnom mieste.</string>
     <string name="welcome_confirmed_on">Potvrdené %1$s:</string>
     <string name="continue_button">Pokračovať</string>
@@ -49,7 +49,7 @@
     <string name="open_passkey_settings">Otvoriť nastavenia prístupových kľúčov</string>
     <string name="settings_fallback">Otvorte Nastavenia › Heslá, prístupové kľúče a účty.</string>
     <string name="status_enabled">%1$s je zapnutý</string>
-    <string name="status_disabled">Zatiaľ nie je zapnuté</string>
+    <string name="status_disabled">%1$s je vypnutý</string>
     <string name="status_unknown">Stav neznámy</string>
     <string name="onboarding_service_limit">Android umožňuje zapnúť iba obmedzený počet služieb (zvyčajne 5 vrátane preferovanej). Ak nemôžete zapnúť KeltKey, vypnite službu, ktorú nepoužívate.</string>
     <string name="onboarding_not_preferred">Nenastavujte %1$s ako preferovanú službu: nevie vypĺňať heslá.</string>
@@ -356,4 +356,18 @@
     </plurals>
     <string name="import_batch_progress">Naskenovaný QR kód %1$d z %2$d. Naskenujte ďalší QR kód exportu.</string>
     <string name="import_batch_duplicate">Tento QR kód už bol naskenovaný.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Nastavenia</string>
+    <string name="nav_settings_off">Nastavenia, %1$s je vypnutý</string>
+    <string name="setup_step_intro">Zapnite %1$s ako poskytovateľa prístupových kľúčov, aby ste dokončili úvodné nastavenie. Dovtedy %1$s nemôže vytvárať prístupové kľúče.</string>
+    <string name="settings_provider_heading">Poskytovateľ prístupových kľúčov</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s prestal pre nižšie uvedené algoritmy používať StrongBox a ich nové kódy ukladá iba do TEE. Opätovný pokus o StrongBox sa týka iba nových kódov; existujúce kódy zostanú bez zmeny.</string>
+    <string name="provider_off_card">%1$s je vypnutý ako poskytovateľ prístupových kľúčov, takže weby nemôžu používať vaše prístupové kľúče z aplikácie %1$s.</string>
+    <string name="provider_off_card_settings">Zobraziť nastavenia</string>
+    <string name="provider_off_card_dismiss">Zavrieť</string>
+    <string name="info_codes_intro">%1$s uchováva aj kódy TOTP, teda jednorazové kódy, ktoré mnohé weby vyžadujú pri prihlasovaní. Kľúč každého kódu sa importuje do modulu StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani %1$s. Každý kód sa zobrazí až potom, ako akciu potvrdíte odtlačkom prsta, tvárou alebo zámkou obrazovky.</string>
+    <string name="info_codes_add_heading">Pridanie kódu</string>
+    <string name="info_codes_add">1. Keď web zobrazí QR kód pre overovaciu aplikáciu, klepnite v zobrazení Kódy v aplikácii %1$s na + a naskenujte ho.\n2. Namiesto skenovania môžete klepnúť na „Použiť namiesto toho text“ a zadať tajný kľúč, alebo na „Použiť namiesto toho obrázok“ a vybrať obrázok QR kódu.\n3. Ak chcete preniesť kódy z Google Authenticatora, naskenujte rovnakým spôsobom jeho exportné QR kódy.</string>
 </resources>

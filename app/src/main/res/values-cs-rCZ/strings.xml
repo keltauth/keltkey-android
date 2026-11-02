@@ -33,13 +33,13 @@
     <string name="error_internal">V KeltKey se něco pokazilo. Zkuste to prosím znovu.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey z tohoto telefonu udělá bezpečnostní klíč. Každý přístupový klíč se vytváří v modulu StrongBox (bezpečnostní čip) nebo TEE (důvěryhodné prostředí pro spouštění) telefonu a nikdy ho odtud nelze zkopírovat – nedokáže to ani KeltKey. Stejně jako hardwarový bezpečnostní klíč se nesynchronizuje ani nezálohuje.</string>
+    <string name="onboarding_what">KeltKey z tohoto telefonu udělá bezpečnostní klíč. Každý přístupový klíč se vytváří v modulu StrongBox (bezpečnostní čip) nebo TEE (důvěryhodné prostředí pro spouštění) telefonu a nikdy ho odtud nelze zkopírovat – nedokáže to ani KeltKey. Stejně jako hardwarový bezpečnostní klíč se nesynchronizuje ani nezálohuje. KeltKey uchovává také kódy TOTP, tedy jednorázové kódy, které mnoho webů vyžaduje při přihlašování, a jejich klíče ukládá do stejného modulu StrongBox nebo TEE.</string>
     <string name="info_title">Informace</string>
     <string name="warning_heading">Upozornění: neexistuje žádná záloha</string>
     <string name="welcome_lose_access">%1$s se chová jako fyzický bezpečnostní klíč: pokud dojde k jeho resetování nebo ke ztrátě telefonu, ztratíte přístup ke všem přístupovým klíčům a kódům TOTP, které jsou v něm uložené.</string>
     <string name="welcome_reset">%1$s však lze nechtěně resetovat snadněji než fyzický klíč. Odinstalování aplikace %1$s, „Vymazat úložiště“, tovární reset, resetování správcem vašeho zařízení nebo odstranění zámku obrazovky trvale zničí všechny přístupové klíče a kódy TOTP v aplikaci %1$s.</string>
     <string name="welcome_no_backup">Neexistuje žádná záloha. Ujistěte se, že se ke každému účtu, který s %1$s používáte, můžete přihlásit i bez tohoto telefonu, například pomocí přístupového klíče nebo kódu TOTP v jiném zařízení nebo kódů pro obnovení uložených na bezpečném místě. %1$s zvyšuje pohodlí na tomto telefonu, ale nikdy nesmí být vaším jediným způsobem přihlášení.</string>
-    <string name="welcome_sync">Pokud chcete přístupové klíče synchronizovat, použijte místo toho správce hesel ve svém telefonu. %1$s záměrně nikdy klíče nesdílí a usiluje o stejnou úroveň zabezpečení jako fyzický bezpečnostní klíč.</string>
+    <string name="welcome_sync">Pokud chcete přístupové klíče synchronizovat, použijte místo toho správce hesel ve svém telefonu a pro synchronizované kódy TOTP ověřovací aplikaci, která je synchronizuje. %1$s záměrně nikdy klíče nesdílí a usiluje o stejnou úroveň zabezpečení jako fyzický bezpečnostní klíč.</string>
     <string name="welcome_confirm">Nespoléhám se jen na %1$s: ujišťuji se, že se ke každému účtu, pro který používám přístupové klíče nebo kódy TOTP z aplikace %1$s, mohu přihlásit i bez tohoto telefonu, například pomocí přístupového klíče nebo kódu TOTP v jiném zařízení nebo kódů pro obnovení uložených na bezpečném místě.</string>
     <string name="welcome_confirmed_on">Potvrzeno %1$s:</string>
     <string name="continue_button">Pokračovat</string>
@@ -49,7 +49,7 @@
     <string name="open_passkey_settings">Otevřít nastavení přístupových klíčů</string>
     <string name="settings_fallback">Otevřete Nastavení › Hesla, přístupové klíče a účty.</string>
     <string name="status_enabled">%1$s je zapnutý</string>
-    <string name="status_disabled">Zatím není zapnuto</string>
+    <string name="status_disabled">%1$s je vypnutý</string>
     <string name="status_unknown">Stav neznámý</string>
     <string name="onboarding_service_limit">Android umožňuje zapnout jen omezený počet služeb (obvykle 5, včetně preferované). Pokud KeltKey nemůžete zapnout, vypněte službu, kterou nepoužíváte.</string>
     <string name="onboarding_not_preferred">Nenastavujte %1$s jako preferovanou službu: neumí vyplňovat hesla.</string>
@@ -356,4 +356,18 @@
     </plurals>
     <string name="import_batch_progress">Naskenován QR kód %1$d z %2$d. Naskenujte další QR kód exportu.</string>
     <string name="import_batch_duplicate">Tento QR kód už byl naskenován.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Nastavení</string>
+    <string name="nav_settings_off">Nastavení, %1$s je vypnutý</string>
+    <string name="setup_step_intro">Zapněte %1$s jako poskytovatele přístupových klíčů, abyste dokončili konfiguraci. Do té doby %1$s nemůže vytvářet přístupové klíče.</string>
+    <string name="settings_provider_heading">Poskytovatel přístupových klíčů</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s přestal pro níže uvedené algoritmy používat StrongBox a jejich nové kódy ukládá jen do TEE. Opětovný pokus o StrongBox se týká jen nových kódů; stávající kódy zůstanou beze změny.</string>
+    <string name="provider_off_card">%1$s je vypnutý jako poskytovatel přístupových klíčů, takže weby nemohou používat vaše přístupové klíče z aplikace %1$s.</string>
+    <string name="provider_off_card_settings">Zobrazit nastavení</string>
+    <string name="provider_off_card_dismiss">Zavřít</string>
+    <string name="info_codes_intro">%1$s uchovává také kódy TOTP, tedy jednorázové kódy, které mnoho webů vyžaduje při přihlašování. Klíč každého kódu se importuje do modulu StrongBox (bezpečnostní čip) nebo TEE (důvěryhodné prostředí pro spouštění) telefonu a nelze ho odtud zkopírovat – nedokáže to ani %1$s. Každý kód se zobrazí až poté, co akci potvrdíte otiskem prstu, obličejem nebo zámkem obrazovky.</string>
+    <string name="info_codes_add_heading">Přidání kódu</string>
+    <string name="info_codes_add">1. Když web zobrazí QR kód pro ověřovací aplikaci, klepněte v zobrazení Kódy v aplikaci %1$s na + a naskenujte ho.\n2. Místo skenování můžete klepnout na „Použít místo toho text“ a zadat tajný klíč, nebo na „Použít místo toho obrázek“ a vybrat obrázek QR kódu.\n3. Chcete-li přenést kódy z Google Authenticatoru, naskenujte stejným způsobem jeho exportní QR kódy.</string>
 </resources>

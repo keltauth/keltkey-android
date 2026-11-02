@@ -38,13 +38,13 @@
     <string name="error_internal">משהו השתבש ב-KeltKey. צריך לנסות שוב.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">האפליקציה KeltKey הופכת את הטלפון הזה למפתח אבטחה. כל מפתח גישה נוצר ב-StrongBox (שבב האבטחה) או ב-TEE (סביבת המחשוב האמינה) של הטלפון, ואי אפשר להעתיק אותו החוצה אף פעם – אפילו לא ב-KeltKey. כמו מפתח אבטחה פיזי, הוא לא מסונכרן ולא מגובה.</string>
+    <string name="onboarding_what">האפליקציה KeltKey הופכת את הטלפון הזה למפתח אבטחה. כל מפתח גישה נוצר ב-StrongBox (שבב האבטחה) או ב-TEE (סביבת המחשוב האמינה) של הטלפון, ואי אפשר להעתיק אותו החוצה אף פעם – אפילו לא ב-KeltKey. כמו מפתח אבטחה פיזי, הוא לא מסונכרן ולא מגובה. האפליקציה KeltKey שומרת גם קודי TOTP, הקודים החד-פעמיים שאתרים רבים מבקשים בכניסה לחשבון, והמפתחות שלהם נמצאים באותו StrongBox או TEE.</string>
     <string name="info_title">מידע</string>
     <string name="warning_heading">אזהרה: אין גיבוי</string>
     <string name="welcome_lose_access">האפליקציה %1$s מתנהגת כמו מפתח אבטחה פיזי: אם מאפסים אותה או אם הטלפון הולך לאיבוד, מאבדים את הגישה לכל מפתחות הגישה וקודי ה-TOTP שבה.</string>
     <string name="welcome_reset">עם זאת, קל יותר לאפס את %1$s בטעות מאשר מפתח פיזי. הסרת ההתקנה של %1$s, \"מחיקת כל הנתונים מהאחסון\", איפוס להגדרות המקוריות, איפוס על ידי מנהל המכשיר או הסרת נעילת המסך משמידים לצמיתות את כל מפתחות הגישה וקודי ה-TOTP של %1$s.</string>
     <string name="welcome_no_backup">אין גיבוי. חשוב לוודא שאפשר להיכנס לכל חשבון שבו משתמשים ב-%1$s, גם בלי הטלפון הזה, למשל עם מפתח גישה או קוד TOTP במכשיר אחר או עם קודי שחזור שנשמרים במקום בטוח. האפליקציה %1$s מוסיפה נוחות בטלפון הזה, אבל אסור שהיא תהיה אי פעם הדרך היחידה שלך להיכנס לחשבון.</string>
-    <string name="welcome_sync">אם רוצים שמפתחות הגישה יסונכרנו, כדאי להשתמש במקום זאת במנהל הסיסמאות של הטלפון. האפליקציה %1$s אף פעם לא משתפת מפתחות, וזה מכוון: המטרה היא רמת אבטחה זהה לזו של מפתח אבטחה פיזי.</string>
+    <string name="welcome_sync">אם רוצים שמפתחות הגישה יסונכרנו, כדאי להשתמש במקום זאת במנהל הסיסמאות של הטלפון, ולקודי TOTP מסונכרנים – באפליקציית אימות שמסנכרנת. האפליקציה %1$s אף פעם לא משתפת מפתחות, וזה מכוון: המטרה היא רמת אבטחה זהה לזו של מפתח אבטחה פיזי.</string>
     <string name="welcome_confirm">לא אסתמך רק על %1$s: אדאג שאוכל להיכנס לכל חשבון שבו אשתמש במפתחות גישה או בקודי TOTP של %1$s, גם בלי הטלפון הזה, למשל עם מפתח גישה או קוד TOTP במכשיר אחר או עם קודי שחזור שנשמרים במקום בטוח.</string>
     <string name="welcome_confirmed_on">אושר ב-%1$s:</string>
     <string name="continue_button">המשך</string>
@@ -54,7 +54,7 @@
     <string name="open_passkey_settings">פתיחת ההגדרות של מפתחות הגישה</string>
     <string name="settings_fallback">פותחים את הגדרות › סיסמאות, מפתחות גישה וחשבונות.</string>
     <string name="status_enabled">האפליקציה %1$s מופעלת</string>
-    <string name="status_disabled">עדיין לא הופעלה</string>
+    <string name="status_disabled">האפליקציה %1$s מושבתת</string>
     <string name="status_unknown">הסטטוס לא ידוע</string>
     <string name="onboarding_service_limit">מערכת Android מאפשרת רק מספר מוגבל של שירותים מופעלים (בדרך כלל 5, כולל השירות הרצוי). אם אי אפשר להפעיל את KeltKey, צריך להשבית שירות שלא משתמשים בו.</string>
     <string name="onboarding_not_preferred">אין להגדיר את %1$s בתור \"השירות הרצוי\": האפליקציה לא יכולה למלא סיסמאות.</string>
@@ -349,4 +349,18 @@
     </plurals>
     <string name="import_batch_progress">נסרק קוד QR %1$d מתוך %2$d. עכשיו צריך לסרוק את קוד ה-QR הבא של הייצוא.</string>
     <string name="import_batch_duplicate">קוד ה-QR הזה כבר נסרק.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">הגדרות</string>
+    <string name="nav_settings_off">הגדרות, האפליקציה %1$s מושבתת</string>
+    <string name="setup_step_intro">כדי לסיים את ההגדרה, צריך להפעיל את %1$s כספק של מפתחות גישה. עד אז, האפליקציה %1$s לא יכולה ליצור מפתחות גישה.</string>
+    <string name="settings_provider_heading">ספק של מפתחות גישה</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">האפליקציה %1$s הפסיקה להשתמש ב-StrongBox עבור האלגוריתמים שבהמשך, והיא שומרת את הקודים החדשים שלהם רק ב-TEE. ניסיון חוזר של StrongBox משפיע רק על קודים חדשים; קודים קיימים נשארים כמו שהם.</string>
+    <string name="provider_off_card">האפליקציה %1$s מושבתת כספק של מפתחות גישה, ולכן אתרים לא יכולים להשתמש במפתחות הגישה שנשמרו ב-%1$s.</string>
+    <string name="provider_off_card_settings">הצגת ההגדרות</string>
+    <string name="provider_off_card_dismiss">סגירה</string>
+    <string name="info_codes_intro">האפליקציה %1$s שומרת גם קודי TOTP, הקודים החד-פעמיים שאתרים רבים מבקשים בכניסה לחשבון. המפתח של כל קוד מיובא ל-StrongBox (שבב האבטחה) או ל-TEE (סביבת המחשוב האמינה) של הטלפון, ואי אפשר להעתיק אותו החוצה – אפילו לא ב-%1$s. כל קוד מוצג רק אחרי אישור בטביעת אצבע, בזיהוי פנים או בנעילת המסך.</string>
+    <string name="info_codes_add_heading">הוספת קוד</string>
+    <string name="info_codes_add">1. כשאתר מציג קוד QR לאפליקציית אימות, לוחצים על + בתצוגה \"קודים\" באפליקציה %1$s וסורקים אותו.\n2. במקום לסרוק, אפשר ללחוץ על \"שימוש בטקסט במקום\" כדי להקליד את המפתח הסודי, או על \"שימוש בתמונה במקום\" כדי לבחור תמונה של קוד ה-QR.\n3. כדי להעביר קודים מ-Google Authenticator, סורקים באותה דרך את קודי ה-QR של הייצוא ממנה.</string>
 </resources>

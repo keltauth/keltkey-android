@@ -179,7 +179,7 @@ fun InfoScreen(
                 stringResource(R.string.onboarding_setup_heading),
                 when (providerState) {
                     ProviderState.Enabled -> stringResource(R.string.status_enabled, appName)
-                    ProviderState.Disabled -> stringResource(R.string.status_disabled)
+                    ProviderState.Disabled -> stringResource(R.string.status_disabled, appName)
                     // NoCredentialManager never reaches the Info page (shownScreen, T6); grouped to keep the when total.
                     ProviderState.Unknown, ProviderState.NoCredentialManager -> stringResource(R.string.status_unknown)
                 },

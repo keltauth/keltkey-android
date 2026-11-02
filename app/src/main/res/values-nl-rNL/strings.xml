@@ -33,13 +33,13 @@
     <string name="error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey maakt van deze telefoon een beveiligingssleutel. Elke toegangssleutel wordt gemaakt in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van de telefoon en kan er nooit uit worden gekopieerd – zelfs niet door KeltKey. Net als een hardwarebeveiligingssleutel wordt hij niet gesynchroniseerd en wordt er geen back-up van gemaakt.</string>
+    <string name="onboarding_what">KeltKey maakt van deze telefoon een beveiligingssleutel. Elke toegangssleutel wordt gemaakt in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van de telefoon en kan er nooit uit worden gekopieerd – zelfs niet door KeltKey. Net als een hardwarebeveiligingssleutel wordt hij niet gesynchroniseerd en wordt er geen back-up van gemaakt. KeltKey bewaart ook TOTP-codes, de eenmalige codes waar veel sites om vragen als je inlogt, met hun sleutels in dezelfde StrongBox of TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Waarschuwing: er is geen back-up</string>
     <string name="welcome_lose_access">%1$s werkt als een fysieke beveiligingssleutel: als de app wordt gereset of de telefoon kwijtraakt, verlies je de toegang tot alle toegangssleutels en TOTP-codes erin.</string>
     <string name="welcome_reset">Maar %1$s is makkelijker per ongeluk te resetten dan een fysieke sleutel. Het verwijderen van %1$s, ‘Opslag wissen’, het terugzetten van de fabrieksinstellingen, een reset door je apparaatbeheerder of het verwijderen van de schermvergrendeling vernietigt definitief alle toegangssleutels en TOTP-codes van %1$s.</string>
     <string name="welcome_no_backup">Er is geen back-up. Zorg dat je ook zonder deze telefoon kunt inloggen bij elk account dat je met %1$s gebruikt, bijvoorbeeld met een toegangssleutel of TOTP-code op een ander apparaat of met herstelcodes die je op een veilige plek bewaart. %1$s maakt inloggen op deze telefoon makkelijker, maar mag nooit je enige manier zijn om in te loggen.</string>
-    <string name="welcome_sync">Als je wilt dat je toegangssleutels worden gesynchroniseerd, gebruik je in plaats daarvan de wachtwoordmanager van je telefoon. %1$s deelt bewust nooit sleutels en streeft naar hetzelfde beveiligingsniveau als een fysieke beveiligingssleutel.</string>
+    <string name="welcome_sync">Als je wilt dat je toegangssleutels worden gesynchroniseerd, gebruik je in plaats daarvan de wachtwoordmanager van je telefoon, en voor gesynchroniseerde TOTP-codes een authenticator-app die synchroniseert. %1$s deelt bewust nooit sleutels en streeft naar hetzelfde beveiligingsniveau als een fysieke beveiligingssleutel.</string>
     <string name="welcome_confirm">Ik vertrouw niet alleen op %1$s: ik zorg dat ik ook zonder deze telefoon kan inloggen bij elk account waarvoor ik toegangssleutels of TOTP-codes van %1$s gebruik, bijvoorbeeld met een toegangssleutel of TOTP-code op een ander apparaat of met herstelcodes die ik op een veilige plek bewaar.</string>
     <string name="welcome_confirmed_on">Bevestigd op %1$s:</string>
     <string name="continue_button">Doorgaan</string>
@@ -49,7 +49,7 @@
     <string name="open_passkey_settings">Instellingen voor toegangssleutels openen</string>
     <string name="settings_fallback">Open Instellingen › Wachtwoorden, toegangssleutels, accounts.</string>
     <string name="status_enabled">%1$s staat aan</string>
-    <string name="status_disabled">Nog niet aangezet</string>
+    <string name="status_disabled">%1$s staat uit</string>
     <string name="status_unknown">Status onbekend</string>
     <string name="onboarding_service_limit">Android staat maar een beperkt aantal aangezette services toe (meestal 5, inclusief de voorkeursservice). Als je KeltKey niet kunt aanzetten, zet je een service uit die je niet gebruikt.</string>
     <string name="onboarding_not_preferred">Maak %1$s niet je voorkeursservice: de app kan geen wachtwoorden invullen.</string>
@@ -332,4 +332,18 @@
     </plurals>
     <string name="import_batch_progress">QR-code %1$d van %2$d gescand. Scan de volgende QR-code van de export.</string>
     <string name="import_batch_duplicate">Deze QR-code is al gescand.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Instellingen</string>
+    <string name="nav_settings_off">Instellingen, %1$s staat uit</string>
+    <string name="setup_step_intro">Zet %1$s aan als provider van toegangssleutels om het instellen af te ronden. Tot die tijd kan %1$s geen toegangssleutels maken.</string>
+    <string name="settings_provider_heading">Provider van toegangssleutels</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s gebruikt StrongBox niet meer voor de onderstaande algoritmen en slaat hun nieuwe codes alleen in de TEE op. StrongBox opnieuw proberen geldt alleen voor nieuwe codes; bestaande codes blijven zoals ze zijn.</string>
+    <string name="provider_off_card">%1$s staat uit als provider van toegangssleutels, dus sites kunnen je %1$s-toegangssleutels niet gebruiken.</string>
+    <string name="provider_off_card_settings">Instellingen tonen</string>
+    <string name="provider_off_card_dismiss">Sluiten</string>
+    <string name="info_codes_intro">%1$s bewaart ook TOTP-codes, de eenmalige codes waar veel sites om vragen als je inlogt. De geheime sleutel van elke code wordt geïmporteerd in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van de telefoon en kan er niet uit worden gekopieerd – zelfs niet door %1$s. Elke code wordt pas getoond nadat je hebt bevestigd met je vingerafdruk, gezicht of schermvergrendeling.</string>
+    <string name="info_codes_add_heading">Een code toevoegen</string>
+    <string name="info_codes_add">1. Als een site een QR-code voor een authenticator-app toont, tik je op + in de weergave Codes van %1$s en scan je de code.\n2. In plaats van te scannen kun je op ‘In plaats daarvan tekst gebruiken’ tikken om de geheime sleutel te typen, of op ‘In plaats daarvan afbeelding gebruiken’ om een afbeelding van de QR-code te kiezen.\n3. Als je codes uit Google Authenticator wilt overzetten, scan je de export-QR-codes daarvan op dezelfde manier.</string>
 </resources>

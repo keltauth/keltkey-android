@@ -32,13 +32,13 @@
     <string name="error_internal">Algo deu errado no app KeltKey. Tente novamente.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey transforma este smartphone em uma chave de segurança. Cada chave de acesso é criada no StrongBox (chip de segurança) ou no TEE (ambiente de execução confiável) do smartphone e nunca pode ser extraída — nem mesmo pelo KeltKey. Assim como uma chave de segurança de hardware, ela não é sincronizada nem incluída em backups.</string>
+    <string name="onboarding_what">KeltKey transforma este smartphone em uma chave de segurança. Cada chave de acesso é criada no StrongBox (chip de segurança) ou no TEE (ambiente de execução confiável) do smartphone e nunca pode ser extraída — nem mesmo pelo KeltKey. Assim como uma chave de segurança de hardware, ela não é sincronizada nem incluída em backups. KeltKey também guarda códigos TOTP, os códigos de uso único que muitos sites pedem ao fazer login, com as chaves deles no mesmo StrongBox ou TEE.</string>
     <string name="info_title">Informações</string>
     <string name="warning_heading">Aviso: não há backup</string>
     <string name="welcome_lose_access">%1$s funciona como uma chave de segurança física: se ele for redefinido ou se você perder o smartphone, vai perder o acesso a todas as chaves de acesso e a todos os códigos TOTP armazenados nele.</string>
     <string name="welcome_reset">No entanto, é mais fácil redefinir %1$s por acidente do que uma chave física. A desinstalação do %1$s, “Limpar armazenamento”, uma redefinição para a configuração original, uma redefinição feita pelo administrador do dispositivo ou a remoção do bloqueio de tela destroem permanentemente todas as chaves de acesso e todos os códigos TOTP do %1$s.</string>
     <string name="welcome_no_backup">Não há backup. Certifique-se de que você consegue fazer login em cada conta que usa com %1$s, mesmo sem este smartphone, por exemplo, com uma chave de acesso ou um código TOTP em outro dispositivo ou com códigos de recuperação guardados em um local seguro. %1$s torna o uso deste smartphone mais cômodo, mas nunca deve ser sua única forma de fazer login.</string>
-    <string name="welcome_sync">Se você quiser sincronizar suas chaves de acesso, use o gerenciador de senhas do seu smartphone em vez disso. %1$s nunca compartilha chaves, de propósito, buscando oferecer o mesmo nível de segurança de uma chave de segurança física.</string>
+    <string name="welcome_sync">Se você quiser sincronizar suas chaves de acesso, use o gerenciador de senhas do seu smartphone em vez disso e, para códigos TOTP sincronizados, um app autenticador que sincronize. %1$s nunca compartilha chaves, de propósito, buscando oferecer o mesmo nível de segurança de uma chave de segurança física.</string>
     <string name="welcome_confirm">Não dependo apenas do %1$s: me certifico de que consigo fazer login em cada conta em que uso chaves de acesso ou códigos TOTP do %1$s, mesmo sem este smartphone, por exemplo, com uma chave de acesso ou um código TOTP em outro dispositivo ou com códigos de recuperação guardados em um local seguro.</string>
     <string name="welcome_confirmed_on">Confirmado em %1$s:</string>
     <string name="continue_button">Continuar</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Abrir configurações de chaves de acesso</string>
     <string name="settings_fallback">Abra Configurações › Senhas, chaves de acesso e contas.</string>
     <string name="status_enabled">%1$s está ativado</string>
-    <string name="status_disabled">Ainda não ativado</string>
+    <string name="status_disabled">%1$s está desativado</string>
     <string name="status_unknown">Status desconhecido</string>
     <string name="onboarding_service_limit">O Android permite apenas um número limitado de serviços ativados (geralmente 5, incluindo o preferido). Se você não conseguir ativar o KeltKey, desative um serviço que não usa.</string>
     <string name="onboarding_not_preferred">Não defina %1$s como seu serviço preferido: ele não consegue preencher senhas.</string>
@@ -343,4 +343,18 @@
     </plurals>
     <string name="import_batch_progress">QR code %1$d de %2$d lido. Leia o próximo QR code da exportação.</string>
     <string name="import_batch_duplicate">Este QR code já foi lido.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Configurações</string>
+    <string name="nav_settings_off">Configurações, %1$s está desativado</string>
+    <string name="setup_step_intro">Ative %1$s como provedor de chaves de acesso para concluir a configuração. Até lá, %1$s não pode criar chaves de acesso.</string>
+    <string name="settings_provider_heading">Provedor de chaves de acesso</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s parou de usar o StrongBox para os algoritmos abaixo e armazena os novos códigos deles apenas no TEE. Tentar o StrongBox novamente afeta apenas os códigos novos; os códigos existentes continuam como estão.</string>
+    <string name="provider_off_card">%1$s está desativado como provedor de chaves de acesso, então os sites não podem usar suas chaves de acesso do %1$s.</string>
+    <string name="provider_off_card_settings">Mostrar configurações</string>
+    <string name="provider_off_card_dismiss">Fechar</string>
+    <string name="info_codes_intro">%1$s também guarda códigos TOTP, os códigos de uso único que muitos sites pedem ao fazer login. A chave de cada código é importada para o StrongBox (chip de segurança) ou o TEE (ambiente de execução confiável) do smartphone e não pode ser extraída — nem mesmo pelo %1$s. Cada código só é mostrado depois que você confirma com sua impressão digital, seu rosto ou o bloqueio de tela.</string>
+    <string name="info_codes_add_heading">Adicionar um código</string>
+    <string name="info_codes_add">1. Quando um site mostrar um QR code para um app autenticador, toque em + na visualização Códigos do %1$s e leia o código.\n2. Em vez de ler, você pode tocar em “Usar texto em vez disso” para digitar a chave secreta ou em “Usar uma imagem em vez disso” para escolher uma imagem do QR code.\n3. Para transferir códigos do Google Authenticator, leia os QR codes de exportação dele da mesma forma.</string>
 </resources>

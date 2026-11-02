@@ -34,13 +34,13 @@
     <string name="error_internal">KeltKey 出了点问题，请重试。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey 可将这部手机变成安全密钥。每个通行密钥都在手机的 StrongBox（安全芯片）或 TEE（可信执行环境）中创建，永远无法被复制出来，即使 KeltKey 也不能。与硬件安全密钥一样，通行密钥不会同步，也不会备份。</string>
+    <string name="onboarding_what">KeltKey 可将这部手机变成安全密钥。每个通行密钥都在手机的 StrongBox（安全芯片）或 TEE（可信执行环境）中创建，永远无法被复制出来，即使 KeltKey 也不能。与硬件安全密钥一样，通行密钥不会同步，也不会备份。KeltKey 还会保存 TOTP 验证码（即许多网站在登录时要求输入的一次性验证码），其密钥同样存放在 StrongBox 或 TEE 中。</string>
     <string name="info_title">信息</string>
     <string name="warning_heading">警告：没有备份</string>
     <string name="welcome_lose_access">%1$s 的工作方式与实体安全密钥相同：如果应用被重置或手机丢失，您将无法再访问其中的任何通行密钥和 TOTP 验证码。</string>
     <string name="welcome_reset">不过，与实体密钥相比，%1$s 更容易被意外重置。卸载 %1$s、“清空存储空间”、恢复出厂设置、由设备管理员执行的重置，或者移除屏幕锁定，都会永久销毁所有 %1$s 通行密钥和 TOTP 验证码。</string>
     <string name="welcome_no_backup">没有任何备份。请确保即使没有这部手机也能登录您通过 %1$s 使用的每个账号，例如使用其他设备上的通行密钥或 TOTP 验证码，或妥善存放在安全位置的恢复代码。%1$s 让您在这部手机上使用更方便，但绝不能成为您唯一的登录方式。</string>
-    <string name="welcome_sync">如果您希望同步通行密钥，请改用手机的密码管理工具。%1$s 有意从不共享任何密钥，目标是达到与实体安全密钥相同的安全级别。</string>
+    <string name="welcome_sync">如果您希望同步通行密钥，请改用手机的密码管理工具；如果希望同步 TOTP 验证码，请使用支持同步的身份验证器应用。%1$s 有意从不共享任何密钥，目标是达到与实体安全密钥相同的安全级别。</string>
     <string name="welcome_confirm">我不会只依赖 %1$s：我会确保即使没有这部手机也能登录我使用 %1$s 通行密钥或 TOTP 验证码的每个账号，例如使用其他设备上的通行密钥或 TOTP 验证码，或妥善存放在安全位置的恢复代码。</string>
     <string name="welcome_confirmed_on">已于 %1$s 确认：</string>
     <string name="continue_button">继续</string>
@@ -50,7 +50,7 @@
     <string name="open_passkey_settings">打开通行密钥设置</string>
     <string name="settings_fallback">请打开“设置”›“密码、通行密钥和账号”。</string>
     <string name="status_enabled">%1$s 已开启</string>
-    <string name="status_disabled">尚未开启</string>
+    <string name="status_disabled">%1$s 已关闭</string>
     <string name="status_unknown">状态未知</string>
     <string name="onboarding_service_limit">Android 只允许启用有限数量的服务（通常为 5 项，包括“首选服务”）。如果您无法开启 KeltKey，请关闭一项您不使用的服务。</string>
     <string name="onboarding_not_preferred">请勿将 %1$s 设为“首选服务”：它无法填充密码。</string>
@@ -321,4 +321,18 @@
     </plurals>
     <string name="import_batch_progress">已扫描第 %1$d 个 QR 码（共 %2$d 个）。请扫描导出内容的下一个 QR 码。</string>
     <string name="import_batch_duplicate">此 QR 码已扫描过。</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">设置</string>
+    <string name="nav_settings_off">设置，%1$s 已关闭</string>
+    <string name="setup_step_intro">请将 %1$s 开启为通行密钥提供方，以完成设置。在此之前，%1$s 无法创建通行密钥。</string>
+    <string name="settings_provider_heading">通行密钥提供方</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s 已停止对以下算法使用 StrongBox，并只将这些算法的新验证码存储在 TEE 中。重新尝试使用 StrongBox 只会影响新验证码；现有验证码保持不变。</string>
+    <string name="provider_off_card">%1$s 作为通行密钥提供方已关闭，因此网站无法使用您在 %1$s 中的通行密钥。</string>
+    <string name="provider_off_card_settings">显示设置</string>
+    <string name="provider_off_card_dismiss">关闭</string>
+    <string name="info_codes_intro">%1$s 还会保存 TOTP 验证码，即许多网站在登录时要求输入的一次性验证码。每个验证码的密钥都会导入手机的 StrongBox（安全芯片）或 TEE（可信执行环境），无法被复制出来，即使 %1$s 也不能。每个验证码只有在您使用指纹、人脸或屏幕锁定确认后才会显示。</string>
+    <string name="info_codes_add_heading">添加验证码</string>
+    <string name="info_codes_add">1. 当网站显示用于身份验证器应用的 QR 码时，在 %1$s 的“验证码”视图中点按 + 并扫描该 QR 码。\n2. 除了扫描，您也可以点按“改用文本”来输入密钥，或点按“改用图片”来选择 QR 码的图片。\n3. 如需从 Google Authenticator 迁移验证码，请以同样的方式扫描其导出 QR 码。</string>
 </resources>

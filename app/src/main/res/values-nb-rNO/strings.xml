@@ -32,13 +32,13 @@
     <string name="error_internal">Noe gikk galt i KeltKey. Prøv igjen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey gjør denne telefonen til en sikkerhetsnøkkel. Hver passnøkkel opprettes i StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og kan aldri kopieres ut – ikke engang av KeltKey. Akkurat som en fysisk sikkerhetsnøkkel blir den verken synkronisert eller sikkerhetskopiert.</string>
+    <string name="onboarding_what">KeltKey gjør denne telefonen til en sikkerhetsnøkkel. Hver passnøkkel opprettes i StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og kan aldri kopieres ut – ikke engang av KeltKey. Akkurat som en fysisk sikkerhetsnøkkel blir den verken synkronisert eller sikkerhetskopiert. KeltKey lagrer også TOTP-koder, engangskodene mange nettsteder ber om når du logger på, med nøklene sine i samme StrongBox eller TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Advarsel: Det finnes ingen sikkerhetskopi</string>
     <string name="welcome_lose_access">%1$s fungerer som en fysisk sikkerhetsnøkkel: Hvis den tilbakestilles eller telefonen går tapt, mister du tilgangen til alle passnøklene og TOTP-kodene i den.</string>
     <string name="welcome_reset">Men %1$s er lettere å tilbakestille ved et uhell enn en fysisk nøkkel. Avinstallering av %1$s, «Tøm lagring», tilbakestilling til fabrikkstandard, tilbakestilling utført av enhetsadministratoren din eller fjerning av skjermlåsen ødelegger alle passnøklene og TOTP-kodene i %1$s for godt.</string>
     <string name="welcome_no_backup">Det finnes ingen sikkerhetskopi. Sørg for at du kan logge på hver konto du bruker %1$s til, selv uten denne telefonen, for eksempel med en passnøkkel eller TOTP-kode på en annen enhet eller med gjenopprettingskoder som du oppbevarer på et trygt sted. %1$s gjør det enklere å logge på med denne telefonen, men må aldri være din eneste måte å logge på.</string>
-    <string name="welcome_sync">Hvis du vil at passnøklene dine skal synkroniseres, bør du heller bruke verktøyet for passordlagring på telefonen. %1$s deler bevisst aldri nøkler og tar sikte på samme sikkerhetsnivå som en fysisk sikkerhetsnøkkel.</string>
+    <string name="welcome_sync">Hvis du vil at passnøklene dine skal synkroniseres, bør du heller bruke verktøyet for passordlagring på telefonen, og for synkroniserte TOTP-koder en autentiseringsapp som synkroniserer. %1$s deler bevisst aldri nøkler og tar sikte på samme sikkerhetsnivå som en fysisk sikkerhetsnøkkel.</string>
     <string name="welcome_confirm">Jeg stoler ikke på %1$s alene: Jeg sørger for at jeg kan logge på hver konto jeg bruker passnøkler eller TOTP-koder fra %1$s til, selv uten denne telefonen, for eksempel med en passnøkkel eller TOTP-kode på en annen enhet eller med gjenopprettingskoder som jeg oppbevarer på et trygt sted.</string>
     <string name="welcome_confirmed_on">Bekreftet %1$s:</string>
     <string name="continue_button">Fortsett</string>
@@ -48,7 +48,7 @@
     <string name="open_passkey_settings">Åpne innstillinger for passnøkler</string>
     <string name="settings_fallback">Åpne Innstillinger › Passord, passnøkler og kontoer.</string>
     <string name="status_enabled">%1$s er slått på</string>
-    <string name="status_disabled">Ikke slått på ennå</string>
+    <string name="status_disabled">%1$s er slått av</string>
     <string name="status_unknown">Ukjent status</string>
     <string name="onboarding_service_limit">Android tillater bare et begrenset antall aktiverte tjenester (vanligvis 5, inkludert den foretrukne tjenesten). Hvis du ikke får slått på KeltKey, kan du slå av en tjeneste du ikke bruker.</string>
     <string name="onboarding_not_preferred">Ikke gjør %1$s til foretrukket tjeneste: Den kan ikke fylle ut passord.</string>
@@ -331,4 +331,18 @@
     </plurals>
     <string name="import_batch_progress">QR-kode %1$d av %2$d er skannet. Skann den neste QR-koden i eksporten.</string>
     <string name="import_batch_duplicate">Denne QR-koden er allerede skannet.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Innstillinger</string>
+    <string name="nav_settings_off">Innstillinger, %1$s er slått av</string>
+    <string name="setup_step_intro">Slå på %1$s som leverandør av passnøkler for å fullføre oppsettet. Inntil da kan ikke %1$s opprette passnøkler.</string>
+    <string name="settings_provider_heading">Leverandør av passnøkler</string>
+    <string name="settings_strongbox_heading">StrongBox</string>
+    <string name="settings_strongbox_stopped">%1$s har sluttet å bruke StrongBox for algoritmene nedenfor og lagrer nye koder for dem bare i TEE. Å prøve StrongBox igjen gjelder bare nye koder; eksisterende koder forblir uendret.</string>
+    <string name="provider_off_card">%1$s er slått av som leverandør av passnøkler, så nettsteder kan ikke bruke %1$s-passnøklene dine.</string>
+    <string name="provider_off_card_settings">Vis innstillinger</string>
+    <string name="provider_off_card_dismiss">Lukk</string>
+    <string name="info_codes_intro">%1$s lagrer også TOTP-koder, engangskodene mange nettsteder ber om når du logger på. Nøkkelen til hver kode importeres til StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og kan ikke kopieres ut – ikke engang av %1$s. Hver kode vises først etter at du har bekreftet med fingeravtrykket, ansiktet eller skjermlåsen din.</string>
+    <string name="info_codes_add_heading">Slik legger du til en kode</string>
+    <string name="info_codes_add">1. Når et nettsted viser en QR-kode for en autentiseringsapp, trykker du på + i Koder-visningen i %1$s og skanner den.\n2. I stedet for å skanne kan du trykke på «Bruk tekst i stedet» for å skrive inn den hemmelige nøkkelen, eller på «Bruk et bilde i stedet» for å velge et bilde av QR-koden.\n3. For å flytte koder fra Google Authenticator skanner du eksport-QR-kodene derfra på samme måte.</string>
 </resources>
