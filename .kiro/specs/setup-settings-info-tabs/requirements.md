@@ -80,7 +80,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 3. *Attestation:* the explanation SHALL hold `attestation_explanation` and `attestation_explanation_turn_off`; the control SHALL be the *Send attestation when a site asks for it* switch, which behaves as before: the next registration reads the new value (G3a).
 4. *TOTP codes:* a very brief explanation; the *Enable TOTP codes in KeltKey* switch; then a collapsed subsection with an explanation of the StrongBox switches, the three switches *Use StrongBox for SHA-1*, *Use StrongBox for SHA-256*, *Use StrongBox for SHA-512*, and the start-view control, a segmented button *Passkeys | Codes*.
 5. WHILE TOTP codes are off, the three StrongBox switches and the start-view control SHALL be shown disabled.
-6. Every expansion SHALL survive a tab switch and a rotation and be collapsed after a fresh start.
+6. Every expansion SHALL survive a tab switch, the Info page and a rotation, and be collapsed after a fresh start.
 7. THE Settings tab SHALL show no "turned off" card.
 
 ### R6 TOTP codes on and off
@@ -95,7 +95,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 1. A switch that is on SHALL make new codes of its algorithm try StrongBox; off, they SHALL go into the TEE only. All three switches SHALL be on after installation; an algorithm stopped by an earlier version SHALL read as off.
 2. The user SHALL be able to turn any switch on or off at any time. Turning it on SHALL change nothing else.
 3. WHEN a StrongBox import of an algorithm fails, THE app SHALL turn that switch off at once.
-4. WHEN *Code rejected, retry* on StrongBox keys of an algorithm happens three times in a row, counted as before (up on every such rejection, reset by *Code accepted* on a StrongBox key), THE app SHALL turn that switch off.
+4. WHEN *Code rejected, retry* on StrongBox keys of an algorithm happens three times in a row, counted as before (up on every such rejection, reset by *Code accepted* on a StrongBox key) and also reset by every change of the switch, THE app SHALL turn that switch off.
 5. In both cases THE check screen SHALL tell the user in an inline panel, not in a dialog; the TEE key's code SHALL follow without a further question. The *Stop using StrongBox / Keep trying* dialog SHALL be gone.
 6. No switch change SHALL touch an existing key.
 
@@ -114,7 +114,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 ### R10 Product name and app name
 
 1. A non-translatable `product_name` "KeltKey" SHALL be defined once; `app_name` SHALL be derived from it ("KeltKey" in release builds, `product_name` + " Dev" in debug builds) without writing "KeltKey" a second time.
-2. `app_name` SHALL be used only for the launcher and service label, the small and the large logo heading, the texts that quote what Android shows (design §8.1) and KeltKey's entries in the system passkey sheet. Every other text SHALL use `product_name`.
+2. `app_name` SHALL be used only for the launcher and service label, the small and the large logo heading, the texts that quote what Android shows (design §8.1) and KeltKey's entries in the system passkey sheet. Every other text SHALL show the product name "KeltKey": through a `product_name` placeholder, or as the literal "KeltKey" in texts that already write it.
 3. Installing the new debug build over the previous debug build SHALL keep every passkey, code, key and setting: the applicationId, the database name, the SharedPreferences file names and the Keystore alias prefixes SHALL NOT change. The debug build SHALL ask for acceptance once more, because its condition text changes.
 
 ### R11 Splash screen
@@ -125,7 +125,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 1. Every added, changed or removed string SHALL follow `keltkey-i18n.md`: the catalog `i18n/TRANSLATION_KEYS.md` and all 34 catalog folders change in the same change, following each registry row's register, button verb form and quotation marks, and lint and `TranslationCatalogTest` pass.
 2. THE README SHALL contain a section with Mermaid flow graphs of the screens: start and gates; the main navigation (tabs, (i), Info buttons, the "turned off" card, back); the add-code screens (camera, text, check, result, and the picture, share and link paths).
-3. THE README SHALL describe the screen-lock gate, the setup step, the start view, the tabs, the Settings tab, the Info tabs, the badge and the card, and list this spec's device checks as not run yet, consistently with [device-test.md](device-test.md).
+3. THE README SHALL describe the screen-lock gate, the setup step, the start view, the tabs, the Settings tab, the Info tabs, the badge and the card, and list this spec's device checks as not run yet, consistently with [device-test.md](device-test.md). Every "Since 1i" note under an earlier README check SHALL describe the final behaviour and cite the final check numbers (design §11).
 4. `ROADMAP.md` SHALL record this change as item **1i** after item 1h; earlier items stay as they are.
 
 ## Non-functional requirements
