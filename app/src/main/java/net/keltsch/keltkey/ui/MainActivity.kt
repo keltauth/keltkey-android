@@ -111,7 +111,7 @@ class MainActivity : FragmentActivity() {
     private var acceptance by mutableStateOf<Acceptance?>(null)
     private var providerState by mutableStateOf(ProviderState.Disabled)
 
-    /** Whether setup was done (setup-settings-info-tabs T1): read in [onCreate], set by [noteSetup] and the setup step's Continue. */
+    /** Whether setup was done (setup-settings-info-tabs T1): read in [onCreate] and [onResume], set by [noteSetup] and the setup step's Continue. */
     private var setupDone by mutableStateOf(false)
     private var settingsFallbackShown by mutableStateOf(false)
     private var sendAttestation by mutableStateOf(true)
@@ -163,7 +163,7 @@ class MainActivity : FragmentActivity() {
         sendAttestation = container.settings.sendAttestation
         setupDone = container.settings.providerSetupDone
         providerState = readProviderState()
-        noteSetup()                                     // before mayReceive and startScreen read it (R1.4)
+        noteSetup()                                     // before mayReceive and startScreen read it (setup-settings-info-tabs R1.4)
         container.totpKeyCleanup.start()                // once per process (totp-codes T10)
         // After acceptance and providerState are read, so a share on a fresh start is not dropped as "Welcome
         // not accepted"; never after a rotation or a process restore, which would read the intent again (§7.7).
@@ -198,7 +198,7 @@ class MainActivity : FragmentActivity() {
                 }
                 val stopped by container.totpSettings.stopped.collectAsStateWithLifecycle()
                 val screen = shownScreen(requested, current != null, providerState, setupDone)
-                // While the setup step is shown, the Info page on Passkeys is what follows it (T2, R1.5).
+                // While the setup step is shown, the Info page on Passkeys is what follows it (setup-settings-info-tabs T2, R1.5).
                 LaunchedEffect(screen) {
                     if (screen == AppScreen.SETUP) {
                         requested = AppScreen.INFO
@@ -258,13 +258,13 @@ class MainActivity : FragmentActivity() {
                         )
                     }
                 }
-                // The card above the Codes and Passkeys lists (M9, M10, §4).
+                // The card above the Codes and Passkeys lists (setup-settings-info-tabs M9, M10, §4).
                 val offCard: @Composable () -> Unit = {
                     if (showOffCard(providerState, setupDone, view, offCardDismissed)) {
                         ProviderOffCard(onShowSettings = { view = MainView.SETTINGS }, onDismiss = { offCardDismissed = true })
                     }
                 }
-                // (i) on every main tab opens the Info tab of the view (T4, R2.6).
+                // (i) on every main tab opens the Info tab of the view (setup-settings-info-tabs T4, R2.6).
                 val openInfo = {
                     infoTab = infoTabFor(view)
                     requested = AppScreen.INFO
@@ -275,7 +275,7 @@ class MainActivity : FragmentActivity() {
                         acceptance = container.settings.acceptWelcome(statement)
                         Log.i(TAG, "MainActivity: welcome accepted (reference ${container.settings.welcomeReferenceHash})")
                         noteSetup()
-                        // While setup is pending, shownScreen shows the setup step first (R2.2).
+                        // While setup is pending, shownScreen shows the setup step first (setup-settings-info-tabs R2.2).
                         infoTab = InfoTab.PASSKEYS
                         requested = AppScreen.INFO
                     })
@@ -677,6 +677,7 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         acceptance = appContainer.settings.welcomeAcceptance
+        setupDone = appContainer.settings.providerSetupDone
         providerState = readProviderState()             // never changes `requested` (setup-settings-info-tabs M4)
         noteSetup()
         readCameraPermission()                          // a return from the settings shows the preview
