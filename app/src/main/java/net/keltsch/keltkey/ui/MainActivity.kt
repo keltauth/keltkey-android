@@ -1,6 +1,8 @@
 package net.keltsch.keltkey.ui
 
 import android.Manifest
+import android.app.KeyguardManager
+import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
@@ -60,6 +62,7 @@ import net.keltsch.keltkey.authenticator.AuthenticatorException.Reason
 import net.keltsch.keltkey.data.Acceptance
 import net.keltsch.keltkey.data.CredentialEntity
 import net.keltsch.keltkey.data.FOREGROUND_TICK_MILLIS
+import net.keltsch.keltkey.data.StartView
 import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.TotpEntity
 import net.keltsch.keltkey.data.displayUser
@@ -85,27 +88,34 @@ import net.keltsch.keltkey.ui.credentials.ProviderOffCard
 import net.keltsch.keltkey.ui.credentials.PromptOutcome
 import net.keltsch.keltkey.ui.credentials.requiresBiometric
 import net.keltsch.keltkey.ui.onboarding.AppScreen
+import net.keltsch.keltkey.ui.onboarding.Gates
 import net.keltsch.keltkey.ui.onboarding.InfoScreen
 import net.keltsch.keltkey.ui.onboarding.InfoTab
 import net.keltsch.keltkey.ui.onboarding.MainView
 import net.keltsch.keltkey.ui.onboarding.NoCredentialManagerScreen
 import net.keltsch.keltkey.ui.onboarding.ProviderState
+import net.keltsch.keltkey.ui.onboarding.ScreenLockScreen
 import net.keltsch.keltkey.ui.onboarding.SetupScreen
 import net.keltsch.keltkey.ui.onboarding.WelcomeScreen
 import net.keltsch.keltkey.ui.onboarding.backTarget
+import net.keltsch.keltkey.ui.onboarding.gateScreen
 import net.keltsch.keltkey.ui.onboarding.infoTabFor
+import net.keltsch.keltkey.ui.onboarding.isGate
+import net.keltsch.keltkey.ui.onboarding.navigationViews
 import net.keltsch.keltkey.ui.onboarding.showOffBadge
 import net.keltsch.keltkey.ui.onboarding.showOffCard
 import net.keltsch.keltkey.ui.onboarding.shownScreen
+import net.keltsch.keltkey.ui.onboarding.shownView
 import net.keltsch.keltkey.ui.onboarding.startScreen
+import net.keltsch.keltkey.ui.onboarding.startView
 import net.keltsch.keltkey.ui.settings.SettingsScreen
 import net.keltsch.keltkey.ui.theme.KeltKeyTheme
 
 /**
- * Launcher and provider settings activity: the Welcome gate, the setup step, the Info page, the main
- * screen with its Codes, Passkeys and Settings tabs and their bottom navigation bar
- * (setup-settings-info-tabs M2, M5, T3; totp-codes T14), and the blocking screen for phones without a
- * Credential Manager.
+ * Launcher and provider settings activity: the gates in the order screen lock, blocking screen for
+ * phones without a Credential Manager, Welcome, setup step (setup-settings-info-tabs M2, T2), then the
+ * main screen with its Passkeys, Codes and Settings tabs and their bottom navigation bar, opened on the
+ * start view (M6, M7, M19, T3; totp-codes T14), and the Info page.
  */
 class MainActivity : FragmentActivity() {
     private var acceptance by mutableStateOf<Acceptance?>(null)
@@ -115,6 +125,22 @@ class MainActivity : FragmentActivity() {
     private var setupDone by mutableStateOf(false)
     private var settingsFallbackShown by mutableStateOf(false)
     private var sendAttestation by mutableStateOf(true)
+
+    /** Whether the phone has a screen lock (setup-settings-info-tabs M3, §3.1): read in [onCreate], [onResume] and [handleIncoming]. */
+    private var deviceSecure by mutableStateOf(true)
+
+    /** Whether any passkey or TOTP code entry is stored, read while [deviceSecure] is false (setup-settings-info-tabs M3, T10). */
+    private var entriesExist by mutableStateOf(false)
+
+    /** Whether TOTP codes are turned on (setup-settings-info-tabs M17, T11): read in [onCreate], changed only by the Settings tab. */
+    private var totpEnabled by mutableStateOf(true)
+
+    /** The chosen start view (setup-settings-info-tabs M19, T11): read in [onCreate], changed only by the Settings tab. */
+    private var startViewChoice by mutableStateOf(StartView.PASSKEYS)
+
+    /** What the gates depend on (setup-settings-info-tabs M2, T2). */
+    private val gates: Gates
+        get() = Gates(deviceSecure, acceptance != null, providerState, setupDone)
 
     /** The foreground loop's wall-clock tick (passkey-trash T5). */
     private var now by mutableLongStateOf(System.currentTimeMillis())
@@ -159,32 +185,42 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = appContainer
+        readScreenLock()                                // first: the screen-lock gate comes before all others (setup-settings-info-tabs M2)
         acceptance = container.settings.welcomeAcceptance
         sendAttestation = container.settings.sendAttestation
         setupDone = container.settings.providerSetupDone
+        totpEnabled = container.settings.totpEnabled
+        startViewChoice = container.settings.startView
         providerState = readProviderState()
-        noteSetup()                                     // before mayReceive and startScreen read it (setup-settings-info-tabs R1.4)
+        noteSetup()                                     // before mayReceive and startScreen read it (setup-settings-info-tabs T1)
         container.totpKeyCleanup.start()                // once per process (totp-codes T10)
-        // After acceptance and providerState are read, so a share on a fresh start is not dropped as "Welcome
-        // not accepted"; never after a rotation or a process restore, which would read the intent again (§7.7).
+        // After the gates' inputs and totpEnabled are read, so a share on a fresh start is not dropped wrongly
+        // (setup-settings-info-tabs §3.1); never after a rotation or a process restore, which would read the
+        // intent again (totp-codes §7.7).
         if (savedInstanceState == null) handleIncoming(intent)
         setContent {
             KeltKeyTheme {
                 val current = acceptance
-                // Computed only without saved state, i.e. on a fresh start (setup-settings-info-tabs M4, T2);
+                // Computed only without saved state, i.e. on a fresh start (setup-settings-info-tabs M6, T2);
                 // after a rotation or a process restore the saved request wins, filtered through shownScreen.
-                var requested by rememberSaveable { mutableStateOf(startScreen(current != null, providerState, setupDone)) }
+                var requested by rememberSaveable { mutableStateOf(startScreen(gates)) }
                 // Above the screen switch, so a view switch and the Info round trip keep them; saveable, so a
-                // rotation keeps them; never persisted, so a fresh start opens Codes, empty and collapsed
-                // (totp-codes M13, M36, T13).
-                var view by rememberSaveable { mutableStateOf(MainView.CODES) }
+                // rotation keeps them; never persisted, so a fresh start opens the start view, empty and
+                // collapsed (setup-settings-info-tabs M6, M19, T3; totp-codes M13, T13).
+                var view by rememberSaveable { mutableStateOf(startView(totpEnabled, startViewChoice)) }
                 var codesQuery by rememberSaveable { mutableStateOf("") }
                 var passkeysQuery by rememberSaveable { mutableStateOf("") }
                 var codesTrashExpanded by rememberSaveable { mutableStateOf(false) }
                 var passkeysTrashExpanded by rememberSaveable { mutableStateOf(false) }
-                // The Info tab (setup-settings-info-tabs T4) and the card's dismissal until the next fresh start (M10, T6).
+                // The Info tab (setup-settings-info-tabs T4) and the card's dismissal until the next fresh start (M13, T6).
                 var infoTab by rememberSaveable { mutableStateOf(InfoTab.PASSKEYS) }
                 var offCardDismissed by rememberSaveable { mutableStateOf(false) }
+                // The Settings tab's expansions (setup-settings-info-tabs R5.6, §6): above the screen switch, so a
+                // tab switch and the Info round trip keep them.
+                var providerExplained by rememberSaveable { mutableStateOf(false) }
+                var attestationExplained by rememberSaveable { mutableStateOf(false) }
+                var totpExplained by rememberSaveable { mutableStateOf(false) }
+                var totpOptionsExpanded by rememberSaveable { mutableStateOf(false) }
                 // Received pictures or links show the Codes view's result or check screen (§7.7). Keyed on
                 // pending as well, for a single code whose import ends before CodesRoute is first composed.
                 val received by addVm.received.collectAsStateWithLifecycle()
@@ -197,19 +233,23 @@ class MainActivity : FragmentActivity() {
                     }
                 }
                 val useStrongBox by container.totpSettings.useStrongBox.collectAsStateWithLifecycle()
-                val screen = shownScreen(requested, current != null, providerState, setupDone)
-                // While the setup step is shown, the Info page on Passkeys is what follows it (setup-settings-info-tabs T2, R1.5).
+                val screen = shownScreen(requested, gates)
+                // The only way the main screen reads view: never Codes while TOTP codes are off (setup-settings-info-tabs M17, T3).
+                val shown = shownView(view, totpEnabled)
+                // While a gate is shown, the start view is what follows the last gate, also when the screen-lock
+                // gate interrupts a session (setup-settings-info-tabs M6, T2).
                 LaunchedEffect(screen) {
-                    if (screen == AppScreen.SETUP) {
-                        requested = AppScreen.INFO
-                        infoTab = InfoTab.PASSKEYS
+                    if (isGate(screen)) {
+                        requested = AppScreen.MAIN
+                        view = startView(totpEnabled, startViewChoice)
+                        if (screen == AppScreen.SCREEN_LOCK) addVm.leave()   // no add screen outlives the gate
                     }
                 }
                 val back = backTarget(screen)
-                // FLAG_SECURE exactly while a code is shown (M18, T16): one derived boolean.
+                // FLAG_SECURE exactly while a code is shown (totp-codes M18, T16): one derived boolean.
                 val codeShows by codesVm.showsCode.collectAsStateWithLifecycle()
                 val checkCodeShows by addVm.showsCode.collectAsStateWithLifecycle()
-                val secure = (screen == AppScreen.MAIN && view == MainView.CODES && codeShows) || checkCodeShows
+                val secure = (screen == AppScreen.MAIN && shown == MainView.CODES && codeShows) || checkCodeShows
                 DisposableEffect(secure) {
                     if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     onDispose { if (secure) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
@@ -224,67 +264,72 @@ class MainActivity : FragmentActivity() {
                     container.codeClipboard.tryClear(System.currentTimeMillis(), windowFocused)
                 }
                 BackHandler(enabled = back != null) { back?.let { requested = it } }
-                // A slot of the three main tabs only (T14); no pager, no swipe between the tabs (totp-codes M12).
+                // A slot of the three main tabs only (totp-codes T14); no pager, no swipe between the tabs (totp-codes M12).
+                // Its items and their order come from navigationViews (setup-settings-info-tabs M7, M17, §3.2).
                 val offBadge = showOffBadge(providerState, setupDone)
                 val navigationBar: @Composable () -> Unit = {
                     NavigationBar {
-                        NavigationBarItem(
-                            selected = view == MainView.CODES,
-                            onClick = { view = MainView.CODES },
-                            icon = { Icon(painterResource(R.drawable.ic_pin), contentDescription = null) },
-                            label = { Text(stringResource(R.string.nav_codes)) },
-                        )
-                        NavigationBarItem(
-                            selected = view == MainView.PASSKEYS,
-                            onClick = { view = MainView.PASSKEYS },
-                            icon = { Icon(painterResource(R.drawable.ic_passkey), contentDescription = null) },
-                            label = { Text(stringResource(R.string.nav_passkeys)) },
-                        )
-                        NavigationBarItem(
-                            selected = view == MainView.SETTINGS,
-                            onClick = { view = MainView.SETTINGS },
-                            icon = {
-                                // Visual only: NavigationBarItem clears the icon slot's semantics when it has a label.
-                                BadgedBox(badge = { if (offBadge) Badge() }) {
-                                    Icon(Icons.Filled.Settings, contentDescription = null)
-                                }
-                            },
-                            label = {
-                                val settings = stringResource(R.string.nav_settings)
-                                val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.product_name))
-                                // The badge's announcement (setup-settings-info-tabs M9, R5.1).
-                                Text(settings, Modifier.semantics { if (offBadge) contentDescription = spoken })
-                            },
-                        )
+                        navigationViews(totpEnabled).forEach { item ->
+                            when (item) {
+                                MainView.PASSKEYS -> NavigationBarItem(
+                                    selected = shown == MainView.PASSKEYS,
+                                    onClick = { view = MainView.PASSKEYS },
+                                    icon = { Icon(painterResource(R.drawable.ic_passkey), contentDescription = null) },
+                                    label = { Text(stringResource(R.string.nav_passkeys)) },
+                                )
+                                MainView.CODES -> NavigationBarItem(
+                                    selected = shown == MainView.CODES,
+                                    onClick = { view = MainView.CODES },
+                                    icon = { Icon(painterResource(R.drawable.ic_pin), contentDescription = null) },
+                                    label = { Text(stringResource(R.string.nav_codes)) },
+                                )
+                                MainView.SETTINGS -> NavigationBarItem(
+                                    selected = shown == MainView.SETTINGS,
+                                    onClick = { view = MainView.SETTINGS },
+                                    icon = {
+                                        // Visual only: NavigationBarItem clears the icon slot's semantics when it has a label.
+                                        BadgedBox(badge = { if (offBadge) Badge() }) {
+                                            Icon(Icons.Filled.Settings, contentDescription = null)
+                                        }
+                                    },
+                                    label = {
+                                        val settings = stringResource(R.string.nav_settings)
+                                        val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.product_name))
+                                        // The badge's announcement (setup-settings-info-tabs M12, §3.2).
+                                        Text(settings, Modifier.semantics { if (offBadge) contentDescription = spoken })
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
-                // The card above the Codes and Passkeys lists (setup-settings-info-tabs M9, M10, §4).
+                // The card above the Passkeys and Codes lists (setup-settings-info-tabs M12, M13, §4).
                 val offCard: @Composable () -> Unit = {
-                    if (showOffCard(providerState, setupDone, view, offCardDismissed)) {
+                    if (showOffCard(providerState, setupDone, shown, offCardDismissed)) {
                         ProviderOffCard(onShowSettings = { view = MainView.SETTINGS }, onDismiss = { offCardDismissed = true })
                     }
                 }
-                // (i) on every main tab opens the Info tab of the view (setup-settings-info-tabs T4, R2.6).
+                // (i) on every main tab opens the Info tab of the shown view (setup-settings-info-tabs M9, M10, T4).
                 val openInfo = {
-                    infoTab = infoTabFor(view)
+                    infoTab = infoTabFor(shown)
                     requested = AppScreen.INFO
                 }
                 when (screen) {
+                    AppScreen.SCREEN_LOCK -> ScreenLockScreen(keysDestroyed = entriesExist, onSetScreenLock = ::openScreenLockSettings)
                     AppScreen.NO_CREDENTIAL_MANAGER -> NoCredentialManagerScreen()
                     AppScreen.WELCOME -> WelcomeScreen(onContinue = { statement ->
                         acceptance = container.settings.acceptWelcome(statement)
                         Log.i(TAG, "MainActivity: welcome accepted (reference ${container.settings.welcomeReferenceHash})")
+                        // Nothing else: the gate effect already set requested and view, so shownScreen shows the
+                        // setup step or the start view next (setup-settings-info-tabs M6, §3.1).
                         noteSetup()
-                        // While setup is pending, shownScreen shows the setup step first (setup-settings-info-tabs R2.2).
-                        infoTab = InfoTab.PASSKEYS
-                        requested = AppScreen.INFO
                     })
                     AppScreen.SETUP -> SetupScreen(
                         providerState = providerState,
                         settingsFallbackShown = settingsFallbackShown,
                         onOpenSettings = ::openProviderSettings,
                         onContinue = {
-                            // Only offered while the status is unknown (setup-settings-info-tabs M12).
+                            // Only offered while the status is unknown (setup-settings-info-tabs M15).
                             container.settings.providerSetupDone = true
                             setupDone = true
                             Log.i(TAG, "MainActivity: provider setup done (status unknown, continued by the user)")
@@ -295,12 +340,13 @@ class MainActivity : FragmentActivity() {
                         onTabChange = { infoTab = it },
                         // shownScreen shows INFO only while a current acceptance exists (store-accepted-condition-text M4).
                         acceptance = checkNotNull(current) { "Info page shown without acceptance" },
-                        // Back returns to the view the page was opened from, or Codes after a fresh start (M36).
+                        showCodesButton = totpEnabled,
+                        // Back returns to the tab the page was opened from (setup-settings-info-tabs M10, §3.1).
                         onBack = { requested = AppScreen.MAIN },
-                        onShowCodes = { view = MainView.CODES; requested = AppScreen.MAIN },
                         onShowPasskeys = { view = MainView.PASSKEYS; requested = AppScreen.MAIN },
+                        onShowCodes = { view = MainView.CODES; requested = AppScreen.MAIN },
                     )
-                    AppScreen.MAIN -> when (view) {
+                    AppScreen.MAIN -> when (shown) {
                         MainView.CODES -> {
                             val codeItems by codesVm.items.collectAsStateWithLifecycle()
                             val codesRefreshing by codesVm.refreshing.collectAsStateWithLifecycle()
@@ -387,8 +433,29 @@ class MainActivity : FragmentActivity() {
                                 container.settings.sendAttestation = it
                                 sendAttestation = it
                             },
+                            totpEnabled = totpEnabled,
+                            onTotpEnabledChange = {
+                                // Neither switch changes view: the user is on the Settings tab (setup-settings-info-tabs M17, §3.1).
+                                container.settings.totpEnabled = it
+                                totpEnabled = it
+                                Log.i(TAG, "Settings: TOTP codes turned ${if (it) "on" else "off"}")
+                            },
                             useStrongBox = useStrongBox,
                             onUseStrongBoxChange = { alg, on -> container.totpSettings.setUseStrongBox(alg, on) },
+                            startView = startViewChoice,
+                            onStartViewChange = {
+                                container.settings.startView = it
+                                startViewChoice = it
+                                Log.i(TAG, "Settings: start view ${it.name}")
+                            },
+                            providerExplained = providerExplained,
+                            onToggleProviderExplained = { providerExplained = !providerExplained },
+                            attestationExplained = attestationExplained,
+                            onToggleAttestationExplained = { attestationExplained = !attestationExplained },
+                            totpExplained = totpExplained,
+                            onToggleTotpExplained = { totpExplained = !totpExplained },
+                            totpOptionsExpanded = totpOptionsExpanded,
+                            onToggleTotpOptions = { totpOptionsExpanded = !totpOptionsExpanded },
                             onOpenInfo = openInfo,
                             navigationBar = navigationBar,
                         )
@@ -596,13 +663,15 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * A share of pictures (§7.7, T32) or a link handed over by [LinkActivity] through the [ReceivedInbox]
-     * (T33): read only when the main screen may show, i.e. the Welcome is accepted and the phone has a
-     * Credential Manager (M26); otherwise it is dropped and nothing is read. A relaunch from the recents
-     * screen repeats an old base intent and is ignored. The URIs and the link are never logged.
+     * A share of pictures (totp-codes §7.7, T32) or a link handed over by [LinkActivity] through the
+     * [ReceivedInbox] (T33): read only when [mayReceive] allows it, i.e. no gate would be shown and TOTP
+     * codes are on (setup-settings-info-tabs T5); otherwise it is dropped and nothing is read. A relaunch
+     * from the recents screen repeats an old base intent and is ignored. The URIs and the link are never logged.
      */
     private fun handleIncoming(intent: Intent) {
         if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+        // onNewIntent runs before onResume, so a share right after the lock was removed is dropped (§3.1).
+        deviceSecure = readDeviceSecure()
         when (intent.action) {
             Intent.ACTION_SEND -> {
                 val uris = sharedUris(intent) {
@@ -642,23 +711,19 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * Whether received input may be read (totp-codes M26): only when [shownScreen] would show the main screen; while
-     * setup is pending it is dropped (setup-settings-info-tabs T5).
+     * Whether received input may be read (totp-codes M26): dropped while a gate screen would be shown or
+     * TOTP codes are off, each with an INFO log naming the reason (setup-settings-info-tabs T5, §3.1).
      */
-    private fun mayReceive(): Boolean = when (shownScreen(AppScreen.MAIN, acceptance != null, providerState, setupDone)) {
-        AppScreen.MAIN -> true
-        AppScreen.NO_CREDENTIAL_MANAGER -> {
-            Log.i(TAG, "Receive: dropped (no Credential Manager)")
-            false
+    private fun mayReceive(): Boolean {
+        val reason = when (gateScreen(gates)) {
+            AppScreen.SCREEN_LOCK -> "no screen lock"
+            AppScreen.NO_CREDENTIAL_MANAGER -> "no Credential Manager"
+            AppScreen.WELCOME -> "Welcome not accepted"
+            AppScreen.SETUP -> "setup not finished"
+            else -> if (totpEnabled) null else "TOTP codes turned off"
         }
-        AppScreen.SETUP -> {
-            Log.i(TAG, "Receive: dropped (setup not finished)")
-            false
-        }
-        else -> {
-            Log.i(TAG, "Receive: dropped (Welcome not accepted)")
-            false
-        }
+        if (reason != null) Log.i(TAG, "Receive: dropped ($reason)")
+        return reason == null
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -676,11 +741,67 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        readScreenLock()                                // a return from the screen-lock settings (setup-settings-info-tabs M3)
         acceptance = appContainer.settings.welcomeAcceptance
         setupDone = appContainer.settings.providerSetupDone
-        providerState = readProviderState()             // never changes `requested` (setup-settings-info-tabs M4)
+        providerState = readProviderState()             // never changes `requested` itself; the gate effect does (T2)
         noteSetup()
         readCameraPermission()                          // a return from the settings shows the preview
+    }
+
+    /**
+     * Reads [deviceSecure] and, only while it is false, whether any entry is stored, for the screen-lock
+     * gate's keys-destroyed note (setup-settings-info-tabs M3, T10, §5.1). Trashed entries count, because
+     * their keys are destroyed too. A failed read shows no note; the gate still is.
+     */
+    private fun readScreenLock() {
+        deviceSecure = readDeviceSecure()
+        if (deviceSecure) return
+        val container = appContainer
+        lifecycleScope.launch {
+            entriesExist = try {
+                withContext(Dispatchers.IO) { container.repository.hasAny() || container.totpRepository.hasAny() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "MainActivity: cannot read whether entries exist (${e.javaClass.simpleName})")
+                false
+            }
+        }
+    }
+
+    /**
+     * Whether the phone has a screen lock (setup-settings-info-tabs M3, §3.1). Without a KeyguardManager
+     * it counts as set, so such a phone is not locked out; the Keystore still refuses keys without a lock.
+     * A change against [deviceSecure] is logged.
+     */
+    private fun readDeviceSecure(): Boolean {
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        val secure = if (keyguard == null) {
+            Log.e(TAG, "MainActivity: no KeyguardManager; assuming a screen lock")
+            true
+        } else {
+            keyguard.isDeviceSecure
+        }
+        if (secure != deviceSecure) Log.i(TAG, if (secure) "MainActivity: screen lock set" else "MainActivity: no screen lock")
+        return secure
+    }
+
+    /**
+     * *Set screen lock* (setup-settings-info-tabs M3, §5.1): Android's screen-lock picker, else the
+     * security settings. Both failures are recoverable: the gate stays and its text says what is needed.
+     */
+    private fun openScreenLockSettings() {
+        try {
+            startActivity(Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD))
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "MainActivity: no screen-lock picker; opening the security settings")
+            try {
+                startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+            } catch (e2: ActivityNotFoundException) {
+                Log.e(TAG, "MainActivity: no security settings either")   // the gate stays; its text says what is needed
+            }
+        }
     }
 
     /**

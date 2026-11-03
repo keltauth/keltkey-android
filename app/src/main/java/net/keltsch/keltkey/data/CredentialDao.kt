@@ -51,6 +51,10 @@ interface CredentialDao {
     @Query("SELECT * FROM credentials WHERE deleted_at IS NOT NULL")
     suspend fun findInTrash(): List<CredentialEntity>
 
+    /** Whether any row exists, trashed rows included (setup-settings-info-tabs T10). */
+    @Query("SELECT EXISTS(SELECT 1 FROM credentials)")
+    suspend fun any(): Boolean
+
     @Query("SELECT * FROM credentials ORDER BY rp_id, created_at")
     fun observeAll(): Flow<List<CredentialEntity>>
 }
