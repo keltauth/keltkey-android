@@ -1,6 +1,6 @@
 # KeltKey — Design: setup step, Settings tab and Info tabs
 
-Related: [requirements](requirements.md) · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [i18n rules](../../steering/keltkey-i18n.md) · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g M*n*", "G1g T*n*") · [stored acceptance design](../store-accepted-condition-text/design.md) ("G1h M*n*") · [TOTP codes design](../totp-codes/design.md) ("G7 M*n*", "G7 T*n*")
+Related: [requirements](requirements.md) · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [i18n rules](../../steering/keltkey-i18n.md) · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g M*n*", "G1g T*n*") · [stored acceptance design](../store-accepted-condition-text/design.md) ("G1h M*n*", "G1h T*n*") · [TOTP codes design](../totp-codes/design.md) ("G7 M*n*", "G7 T*n*") · [i18n design](../i18n/design.md) ("I18n M*n*", "I18n T*n*")
 
 ## 0. Decision log
 
@@ -8,40 +8,61 @@ Related: [requirements](requirements.md) · [tasks](tasks.md) · [device test](d
 
 | # | Decision | Overrules |
 |---|---|---|
-| M1 | **Passkeys are the main use case; codes are secondary.** There is no codes-only use, so nothing in the app lets the user finish onboarding without turning KeltKey on as a passkey provider. | — |
-| M2 | **A setup step follows the Welcome page while KeltKey has never been turned on.** It has no skip, no *Later* and no back arrow; system back leaves the app. The app is not usable before setup is finished. | **G1g M4** (Continue replaces the Welcome page by the Info page) for the case that KeltKey is turned off |
-| M3 | **The setup step and the Settings tab share their setup content**, so the texts and the layout cannot drift. | — |
-| M4 | **Once setup is done, the app never opens Setup, Settings or Info on its own.** A fresh start opens *Codes*. | **G1g M16** (accepted and turned off → the Info page at Setup); **G1g M14** (every opening of the Info page while turned off scrolls to Setup); **G1g M15** (turning on scrolls the Info page to the top) |
-| M5 | **A Settings tab is the third item of the bottom navigation bar:** *Codes*, *Passkeys*, *Settings*. It holds the passkey provider setup, the attestation toggle with its explanation, and *Try StrongBox again*. | **G7 M12** (a navigation bar with *Codes* and *Passkeys*; (i) holds the *Try StrongBox again* entries); **G7 M27** (*Try StrongBox again* in the Info menu); **G1g M10** (Setup is a collapsible section of the Info page); **G1g M17** (Attestation is a collapsible section of the Info page) |
-| M6 | **The attestation explanation stands only on the Settings tab**, next to the toggle. | **G1g M7** as far as it places Attestation on the Info page |
-| M7 | **Every main tab has the same top app bar: logo, app name and the (i) button.** (i) always opens the Info page directly. | **G7 T23** ((i) becomes a menu while an algorithm is stopped) |
-| M8 | **The Info page is help only, with top tabs *Codes* and *Passkeys*, in the order of the navigation bar.** It opens on the tab of the view it was opened from. Each tab ends with the red Warning section and the accepted statement, then the *Show codes* and *Show passkeys* buttons (G7 M36). No settings, no status. | **G1g M7** (one page: intro → Creating a passkey → computer → Setup → Attestation → Warning → buttons) |
-| M9 | **While KeltKey is turned off after setup, the *Settings* item shows a badge on every main tab**, and the *Codes* and *Passkeys* tabs show a card whose button opens the Settings tab. The Settings tab shows no card. | — |
-| M10 | **The card is dismissible until the next fresh start.** Nothing is stored. | — |
-| M11 | **The Welcome page's intro adds one sentence about codes, and its sync paragraph also covers codes.** The layout and the checkbox statement stay as they are. | **G1g M2** (the unchanged intro `onboarding_what`, and the fourth paragraph's wording) |
-| M12 | **An unknown provider status before setup is done shows the setup step**, because setup is most likely still needed. Once the user has opened Android's passkey settings from it and returned, a *Continue* button lets them go on while the status stays unknown; that stores *setup done*. | **G1g M13** (an accepted user with an unknown status starts on the passkey list) for the case that setup is not done |
+| M1 | **Passkeys are the main use case; codes are secondary.** There is no codes-only use, so nothing in the app lets the user finish onboarding without turning KeltKey on as a passkey provider. TOTP codes can be turned off (M17); passkeys cannot. | — |
+| M2 | **The gates come in this order: screen-lock gate → blocking screen without a Credential Manager → Welcome page → setup step → main tabs.** Each gate is shown instead of everything after it. | **G1g M12** (the blocking screen comes before anything else) as far as the screen-lock gate now comes first |
+| M3 | **A screen-lock gate is shown while the phone has no screen lock** (`KeyguardManager.isDeviceSecure()` is false), checked on every start and every return to KeltKey (`onResume`). Its layout is the large header (logo and app name, `AppHeader`), a heading and a text saying that KeltKey stores all keys in the phone's StrongBox or TEE and that they require a screen lock, and a button that opens Android's screen-lock settings (`DevicePolicyManager.ACTION_SET_NEW_PASSWORD`, else `Settings.ACTION_SECURITY_SETTINGS`). On return with a lock set, startup continues with the next gate; without one, the gate stays. While the database holds any passkey or TOTP code entry, the gate adds a red note that Android has destroyed all KeltKey keys, so existing passkeys and codes no longer work. No stored flag is involved. | — |
+| M4 | **A setup step follows the Welcome page while KeltKey has never been turned on.** It has no skip, no *Later* and no back arrow; system back leaves the app. The app is not usable before setup is finished. | — |
+| M5 | **The setup step and the Settings tab share their setup content**, so the texts cannot drift. The setup step shows the steps and hints expanded; the Settings tab shows the same steps and hints in its collapsed explanation (M16). | — |
+| M6 | **After all gates, the app opens the start view** (M19): *Passkeys* or *Codes* as chosen on the Settings tab, *Passkeys* while TOTP codes are off. This applies to every fresh start, after Welcome *Continue* and when the setup step is finished. The app never opens the setup step after setup, the Settings tab or the Info page on its own. | **G1g M4** (Continue replaces the Welcome page by the Info page); **G1g M16** (accepted and turned off → the Info page at Setup); **G1g M14** (opening the Info page while turned off scrolls to Setup); **G1g M15** (turning on scrolls the Info page to the top); **G7 M12** as far as the app opens on Codes; **G7 M36** as far as back after a fresh start goes to Codes |
+| M7 | **The bottom navigation bar has *Passkeys*, *Codes* (only while TOTP codes are on) and *Settings*, in this order.** The Settings tab holds the passkey provider setup, the attestation switch and the TOTP code settings. | **G7 M12** (a bar with *Codes* and *Passkeys*; (i) holds the *Try StrongBox again* entries); **G7 M27** as far as it puts *Try StrongBox again* in the Info menu; **G1g M10** (Setup is a collapsible section of the Info page); **G1g M17** (Attestation is a collapsible section of the Info page) |
+| M8 | **The attestation explanation stands only on the Settings tab**, in the Attestation section's collapsed explanation. | **G1g M7** as far as it places Attestation on the Info page |
+| M9 | **Every main tab has the same top app bar: logo, app name and the (i) button.** (i) always opens the Info page directly. | **G7 T23** ((i) becomes a menu while an algorithm is stopped) |
+| M10 | **The Info page is help only, with top tabs *Passkeys* and *Codes*, in this order.** It opens on the tab of the view it was opened from (*Passkeys* from Settings). The logo and the app name stay inside each tab's scrolling content. Each tab ends with the red Warning section and the accepted statement, then *Show passkeys* and *Show codes*; *Show codes* is hidden while TOTP codes are off. The *Codes* tab stays while TOTP codes are off. No settings, no status. | **G1g M7** (one page: intro → Creating a passkey → computer → Setup → Attestation → Warning → buttons); **G7 M36** as far as it orders the buttons *Show codes*, *Show passkeys* |
+| M11 | **The two Info intros are symmetric.** The *Passkeys* tab has its own intro (`info_passkeys_intro`), which does not mention codes; the *Codes* tab's intro (`info_codes_intro`) starts the same way, mentions that codes work only if they are turned on in Settings, and neither says "also". Both say that the key cannot be copied out, not even by KeltKey, and that this protects it from theft because copying it would mean tampering with the phone's hardware. The Welcome page keeps `onboarding_what`. The texts are in §8. | — |
+| M12 | **While KeltKey is turned off after setup, the *Settings* item shows a badge on every main tab**, and the *Passkeys* and *Codes* tabs show a card whose button opens the Settings tab. The Settings tab shows no card. | — |
+| M13 | **The card is dismissible until the next fresh start.** Nothing is stored. | — |
+| M14 | **The Welcome page's intro adds one sentence about codes, and its sync paragraph also covers codes.** The layout and the checkbox statement's text stay as they are. | **G1g M2** (the unchanged intro `onboarding_what`, and the fourth paragraph's wording) |
+| M15 | **An unknown provider status before setup is done shows the setup step**, because setup is most likely still needed. Once the user has opened Android's passkey settings from it and returned, a *Continue* button lets them go on while the status stays unknown; that stores *setup done*. | **G1g M13** (an accepted user with an unknown status starts on the passkey list) for the case that setup is not done |
+| M16 | **The Settings tab has one look for every section: a heading, a collapsed explanation that can be expanded, then the control.** *Passkey provider*: the explanation holds the setup steps and hints (M5); the control is, while KeltKey is turned on, a Material 3 check-circle icon in the theme's primary colour with "KeltKey is turned on" (no custom colour), otherwise the status text and *Open passkey settings*. *Attestation*: the explanation holds the two attestation paragraphs; the control is the *Send attestation when a site asks for it* switch. *TOTP codes*: a very brief explanation; the *Enable TOTP codes in KeltKey* switch; then a collapsed subsection with the three StrongBox switches (M18) and the start-view control (M19). | — |
+| M17 | **A Settings switch *Enable TOTP codes in KeltKey*, on after installation, stored in `app_settings`.** While it is off: the *Codes* tab is not in the navigation bar; stored codes and their keys stay untouched; shared pictures and `otpauth://` / `otpauth-migration://` links are dropped with an INFO log; the Info page's *Show codes* button is hidden; the Info page's *Codes* tab stays; the StrongBox switches and the start-view control are shown disabled. The "turned off" card needs no change of its own: it is never seen on a hidden tab. | **G7 T34** (a share or link with an acceptance switches to the Codes result screen at once) while TOTP codes are off |
+| M18 | **Three switches *Use StrongBox for SHA-1*, *… SHA-256*, *… SHA-512*, always all three shown.** A switch that is on means that new codes of that algorithm try StrongBox; off means they go into the TEE only. A stopped algorithm of an earlier version reads as off. The user can turn any switch on or off at any time; turning it on changes nothing else, and the same rules turn it off again. KeltKey turns a switch off by itself (a) at once when a StrongBox import of that algorithm fails, and (b) after three consecutive *Code rejected, retry* on StrongBox keys of that algorithm, counted as before. In both cases the check screen tells the user with an inline panel, never a dialog; the *Stop using StrongBox / Keep trying* dialog is removed. No switch ever touches an existing key. | **G7 M9** (at three, offer *Stop using StrongBox* / *Keep trying*); **G7 M27** as far as a stop is undone by *Try StrongBox again for ‹algorithm›* (no control destroys keys in bulk still holds); **G7 T6** (StrongBox is tried while the algorithm is not stopped) |
+| M19 | **A start-view control, a two-option segmented button *Passkeys \| Codes*, default *Passkeys*,** in the TOTP codes subsection. | — |
+| M20 | **The product name and the app name are separate.** A non-translatable `product_name` "KeltKey" is defined once; `app_name` is derived from it: "KeltKey" in release builds and `product_name` + " Dev" ("KeltKey Dev") in debug builds, without writing the literal twice. `app_name` is used only for the launcher and service label, the small and the large logo heading, texts that quote what Android itself shows ("Save another way → KeltKey Dev", "Turn on KeltKey Dev under Additional services", "choose KeltKey Dev"), and KeltKey's entries in the system passkey sheet. Every other text passes `product_name`. The debug reference hash of `welcome_confirm` changes, so the debug build asks for acceptance once more. | **G1h M2** (the condition text is `welcome_confirm` with `app_name`); **G1g T22** (the attested explanations are formatted with `app_name`); **I18n M5** as far as the debug build overrides `app_name` in a `strings.xml` |
+| M21 | **Installing the new KeltKey Dev over the previous KeltKey Dev keeps all its data.** The applicationId, the database name, the SharedPreferences file names and the Keystore alias prefixes do not change; this is checked in `tasks.md` and on the device. | — |
+| M22 | **The platform splash screen has a black background in the dark theme**, set by a `values-night` theme (`windowSplashScreenBackground`). The light theme is unchanged. | — |
+| M23 | **The README gets a section with Mermaid flow graphs of the screens:** start and gates; the main navigation (tabs, (i), Info buttons, the "turned off" card, back); the add-code screens (camera, text, check, result, and the picture, share and link paths). | — |
 
 ### 0.2 Design decisions
 
 | # | Decision | Overrules | § |
 |---|---|---|---|
-| T1 | **`setup done` is a stored `Boolean` in `app_settings`** (key `provider_setup_done`), set by `MainActivity` whenever it reads `Enabled` while a current acceptance exists, and by the setup step's *Continue* while the status is `Unknown` (M12). It is never cleared by the app; *Clear storage* clears it. | — | §2 |
-| T2 | **`AppScreen` gains `SETUP`; it is only ever shown, never requested.** `shownScreen` maps every request to `SETUP` while setup is pending. While `SETUP` is shown, `MainActivity` sets `requested = INFO` and `infoTab = PASSKEYS`, so the Info page on *Passkeys* follows as soon as setup is done, without a separate transition rule. | **G1g T6** (the destinations and the rules of `startScreen` / `shownScreen`) | §3 |
-| T3 | **`MainView` gains `SETTINGS`.** The bottom bar sets `view`; `MAIN` shows `CodesRoute`, `CredentialsRoute` or `SettingsScreen` by `view`. | **G7 T13** (`MainView` has two values) | §3, §6 |
-| T4 | **The Info tab is a saveable `InfoTab { CODES, PASSKEYS }` in `MainActivity`**, set from `view` by `infoTabFor(view)` when (i) opens the page, and to `PASSKEYS` after Continue and by the setup step. Switching the tab does not change `view`. | — | §3, §7 |
-| T5 | **A share or a link received while setup is pending is dropped** by `mayReceive()`, logged INFO `Receive: dropped (setup not finished)`. It follows from `shownScreen(MAIN, …) == SETUP`. | **G7 T34** (a share or link with an acceptance switches to the Codes result screen at once) for the setup-pending case | §3 |
-| T6 | **The card's dismissal is a `rememberSaveable` Boolean in `MainActivity`'s composition**, next to `view`. It survives a rotation and a process restore and is `false` after a fresh start, as `view` and the search texts (G7 T13). | — | §3 |
+| T1 | **`setup done` is a stored `Boolean` in `app_settings`** (key `provider_setup_done`), set by `MainActivity` whenever it reads `Enabled` while a current acceptance exists, and by the setup step's *Continue* while the status is `Unknown` (M15). It is never cleared by the app; *Clear storage* clears it. | — | §2 |
+| T2 | **The gates are one pure function, `gateScreen(gates)`,** over `Gates(deviceSecure, accepted, provider, setupDone)`. `AppScreen` gains `SCREEN_LOCK` and `SETUP`; gate screens are shown, never requested for their own sake. While a gate screen is shown, `MainActivity` sets `requested = MAIN` and `view = startView(…)`, so the start view follows once the last gate is passed, also when the screen-lock gate interrupts a session. | **G1g T6** (the destinations and the rules of `startScreen` / `shownScreen`) | §3 |
+| T3 | **`MainView` is `PASSKEYS, CODES, SETTINGS`,** initially `startView(totpEnabled, startView)`. `shownView(view, totpEnabled)` is the only way the main screen reads `view`, so *Codes* is never shown while TOTP codes are off. | **G7 T13** (`MainView` is `CODES, PASSKEYS`, initially `CODES`) | §3 |
+| T4 | **The Info tab is a saveable `InfoTab { PASSKEYS, CODES }` in `MainActivity`**, set by `infoTabFor(view)` when (i) opens the page. Switching the tab does not change `view`. | — | §3, §7 |
+| T5 | **`mayReceive()` drops a share or a link while a gate screen would be shown or TOTP codes are off,** each with an INFO log naming the reason. It is the only entry point for received input. | **G7 T34** for the gate and TOTP-off cases | §3.1 |
+| T6 | **The card's dismissal is a `rememberSaveable` Boolean in `MainActivity`'s composition**, next to `view`. It survives a rotation and a process restore and is `false` after a fresh start. | — | §3.1 |
 | T7 | **The scroll machinery of the Info page is removed:** `InfoScroll`, `infoScrollTarget`, `setupScrollOffset`, `bottomFill`, `setupExpandedByDefault`, the `onPlaced` measurements and the bottom fill, with their tests. | **G1g T23**, **G1g T24**, **G1g T25** | §7 |
-| T8 | **One `KeltKeyTopBar(onOpenInfo)` composable** replaces the two hand-built list top bars and is used by the Settings tab. `InfoAction` becomes a plain `IconButton`; its `stopped` and `onTryStrongBox` parameters go. | **G7 T23** | §4 |
-| T9 | **`status_disabled` reads "%1$s is turned off"**, because after setup is mandatory the status is shown only to someone who has turned KeltKey on before, or on the setup step, where the sentence reads correctly too. | **G1g M10** ("Not turned on yet") | §8 |
+| T8 | **One `KeltKeyTopBar(onOpenInfo)` composable** is the top bar of all three main tabs. `InfoAction` is a plain `IconButton`. | **G7 T23** | §4 |
+| T9 | **`status_disabled` reads "%1$s is turned off"**, because the status is shown only on the setup step and the Settings tab, where the sentence reads correctly. | **G1g M10** ("Not turned on yet") | §8 |
+| T10 | **The keys-destroyed note reads two `EXISTS` queries**, one on `credentials` and one on `totp_entries`, trashed rows included, on `Dispatchers.IO` whenever the screen-lock gate is shown. New DAO queries, no schema change. | — | §5.1 |
+| T11 | **`totp_enabled` (Boolean, default `true`) and `start_view` (`"PASSKEYS"` or `"CODES"`, default `"PASSKEYS"`) live in `AppSettings`**, written with `commit()`. | — | §2 |
+| T12 | **The StrongBox switches keep `TotpSettings`' existing keys:** a switch is on exactly while `sb_stopped_<ALG>` is `false`, so existing stops read as off and nothing is migrated. Every switch change, by the user or by KeltKey, sets `sb_failures_<ALG>` to 0 in the same commit. The rules are in `StrongBoxRules`; `TotpImporter` turns a switch off on a failed StrongBox import, `TotpSettings.recordRetry` at the third rejection. | — | §6.2 |
+| T13 | **The check screen's StrongBox message is an inline panel,** chosen over a snackbar because the automatic fingerprint prompt covers the screen right after the check screen opens, and a snackbar would time out under it. It is `CheckState.strongBoxNotice` and stays while that entry's check screen is shown. The TEE key's automatic prompt follows a third rejection without waiting for an answer. | — | §6.3 |
+| T14 | **`app_name` is generated by Gradle (`resValue`) from `product_name`,** which `app/build.gradle.kts` reads from `values/strings.xml`. `app/src/debug/res/values/strings.xml` is deleted. The pin test pins one reference hash, because release and debug now format `welcome_confirm` with the same `product_name`. | **G1h T8** (one pinned constant per build); **I18n T3** as far as `app_name` is a key of `values/strings.xml` | §9.1 |
+| T15 | **`Theme.KeltKey` gets a parent `Base.Theme.KeltKey`** holding the splash icon; `values-night/themes.xml` redefines only `Theme.KeltKey` with the black splash background. | — | §9.2 |
 
 ## 1. Overview
 
-The navigation stays state-driven (G1g T6): `MainActivity` holds a saveable `requested: AppScreen`, and the pure functions in `ui/onboarding/InfoRules.kt` decide what is shown. This change adds one input to those functions (*setup done*), one shown-only destination (`SETUP`), one main view (`SETTINGS`) and one piece of Info state (`InfoTab`). The setup content moves from `InfoScreen` into a shared `ProviderSetup` composable used by `SetupScreen` and `SettingsScreen`; the attestation block moves to `SettingsScreen`; `InfoScreen` becomes two tabs of plain help.
+The navigation stays state-driven (G1g T6): `MainActivity` holds a saveable `requested: AppScreen` and a saveable `view: MainView`, and the pure functions in `ui/onboarding/InfoRules.kt` decide what is shown. This change adds a gate (the screen lock) in front of the existing ones, puts all gates into one function, replaces the fixed start on *Codes* by a configurable start view, lets TOTP codes be turned off, turns the stopped-algorithm concept into three switches, splits the product name from the app name, and darkens the splash screen in the dark theme.
 
-No data in Room changes. The only new stored value is `provider_setup_done` in `app_settings`.
+The stack is unchanged and locked: Kotlin, Jetpack Compose with Material 3 (BOM 2026.09.00, material3 1.4.0), `material-icons-core`, Room, SharedPreferences through `AppSettings` and `TotpSettings`, AGP 9.4.1 with the Gradle Kotlin DSL. No new dependency.
+
+No database schema change: the two new DAO queries (§5.1) are reads. The only new stored values are `totp_enabled` and `start_view` in `app_settings`; `provider_setup_done` is in `app_settings` too.
 
 ## 2. `AppSettings`
+
+`providerSetupDone` (T1):
 
 ```kotlin
 /** Set once KeltKey was seen turned on after acceptance (setup-settings-info-tabs T1); never cleared by the app. */
@@ -55,9 +76,48 @@ var providerSetupDone: Boolean
     set(value) { prefs.edit().putBoolean(KEY_PROVIDER_SETUP_DONE, value).apply() }
 ```
 
-`KEY_PROVIDER_SETUP_DONE = "provider_setup_done"` joins `KEY_SEND_ATTESTATION` in `AppSettings`' `private companion object`. A value of another type, for example from a hand-edited file, reads as *not done*, as `sendAttestation` does, so it cannot crash `onCreate`; the setup step is shown and the next `Enabled` read overwrites the value.
+A value of another type reads as *not done*, so it cannot crash `onCreate`; the next `Enabled` read overwrites it. `apply()` is enough: losing the disk write in a crash only means the flag is set again on the next start, because the status is still `Enabled`.
 
-`MainActivity` keeps `setupDone` as a `mutableStateOf` property, read in `onCreate` and `onResume` together with `acceptance` and `providerState`. A helper runs after every read of the provider status and after Continue:
+The TOTP settings (T11), in `data/AppSettings.kt`, with the enum next to the class:
+
+```kotlin
+/** The view the main screen opens on after the gates (setup-settings-info-tabs M19). */
+enum class StartView { PASSKEYS, CODES }
+
+/** Whether TOTP codes are turned on (M17). Default on; an unreadable value counts as on. */
+var totpEnabled: Boolean
+    get() = try {
+        prefs.getBoolean(KEY_TOTP_ENABLED, true)
+    } catch (e: ClassCastException) {
+        Log.w(TAG, "AppSettings: totp_enabled unreadable; treating as on", e)
+        true
+    }
+    set(value) {
+        if (!prefs.edit().putBoolean(KEY_TOTP_ENABLED, value).commit()) Log.w(TAG, "AppSettings: cannot save totp_enabled")
+    }
+
+/** The chosen start view (M19). Default Passkeys; a missing, unknown or unreadable value counts as Passkeys. */
+var startView: StartView
+    get() {
+        val raw = try {
+            prefs.getString(KEY_START_VIEW, null)
+        } catch (e: ClassCastException) {
+            Log.w(TAG, "AppSettings: start_view unreadable; treating as PASSKEYS", e)
+            null
+        } ?: return StartView.PASSKEYS
+        return StartView.entries.firstOrNull { it.name == raw }
+            ?: StartView.PASSKEYS.also { Log.w(TAG, "AppSettings: start_view unknown; treating as PASSKEYS") }
+    }
+    set(value) {
+        if (!prefs.edit().putString(KEY_START_VIEW, value.name).commit()) Log.w(TAG, "AppSettings: cannot save start_view")
+    }
+```
+
+`KEY_TOTP_ENABLED = "totp_enabled"` and `KEY_START_VIEW = "start_view"` join the `private companion object`. A failed `commit()` is recoverable: `MainActivity` keeps the new value in its state for the rest of the run, and the next start reads the old one. The value is never logged beyond the key name.
+
+`referenceConditionText()` formats `welcome_confirm` with `R.string.product_name` (M20).
+
+`MainActivity` keeps `setupDone`, `totpEnabled` and `startViewChoice` as `mutableStateOf` properties. `setupDone` is read in `onCreate` and `onResume` with `acceptance` and `providerState`; `totpEnabled` and `startViewChoice` are read in `onCreate` only, because only the Settings tab changes them. `noteSetup()` runs after every read of the provider status and after Continue:
 
 ```kotlin
 private fun noteSetup() {
@@ -69,101 +129,149 @@ private fun noteSetup() {
 }
 ```
 
-`apply()` is enough: the in-memory value is updated at once, and losing the disk write in a crash only means the flag is set again on the next start, because the status is still `Enabled`.
-
 ## 3. Rules (`ui/onboarding/InfoRules.kt`)
 
 ```kotlin
-enum class AppScreen { NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
-enum class MainView { CODES, PASSKEYS, SETTINGS }
-enum class InfoTab { CODES, PASSKEYS }   // the order of the Info tabs and the navigation bar
+enum class AppScreen { SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
+enum class MainView { PASSKEYS, CODES, SETTINGS }    // the order of the navigation bar (M7)
+enum class InfoTab { PASSKEYS, CODES }               // the order of the Info tabs (M10)
 
-/** Setup is pending while KeltKey is not known to be on and setup was never done after acceptance (R1.1, M12). */
-fun setupPending(accepted: Boolean, provider: ProviderState, setupDone: Boolean): Boolean =
-    accepted && !setupDone && (provider == ProviderState.Disabled || provider == ProviderState.Unknown)
+/** What the gates depend on (M2). */
+data class Gates(val deviceSecure: Boolean, val accepted: Boolean, val provider: ProviderState, val setupDone: Boolean)
 
-/** The setup step's Continue: only while the status is unknown and after the user opened the passkey settings (M12). */
+/** Setup is pending while KeltKey is not known to be on and setup was never done after acceptance (M4, M15). */
+fun setupPending(g: Gates): Boolean =
+    g.accepted && !g.setupDone && (g.provider == ProviderState.Disabled || g.provider == ProviderState.Unknown)
+
+/** The first gate that applies, in the order of M2, or null once all are passed. */
+fun gateScreen(g: Gates): AppScreen? = when {
+    !g.deviceSecure -> AppScreen.SCREEN_LOCK
+    g.provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
+    !g.accepted -> AppScreen.WELCOME
+    setupPending(g) -> AppScreen.SETUP
+    else -> null
+}
+
+fun isGate(screen: AppScreen): Boolean = screen != AppScreen.INFO && screen != AppScreen.MAIN
+
+/** Where a fresh start opens (M6): the first gate, else the main screen. Never INFO. */
+fun startScreen(g: Gates): AppScreen = gateScreen(g) ?: AppScreen.MAIN
+
+/** What is shown for [requested] (M2, M6): a gate while one applies; a requested gate once passed shows MAIN. */
+fun shownScreen(requested: AppScreen, g: Gates): AppScreen =
+    gateScreen(g) ?: if (isGate(requested)) AppScreen.MAIN else requested
+
+fun backTarget(shown: AppScreen): AppScreen? = when (shown) {
+    AppScreen.INFO -> AppScreen.MAIN                 // the tab it was opened from
+    else -> null                                     // a gate or MAIN: leave the app
+}
+
+/** The view after the gates (M6, M19). */
+fun startView(totpEnabled: Boolean, choice: StartView): MainView =
+    if (totpEnabled && choice == StartView.CODES) MainView.CODES else MainView.PASSKEYS
+
+/** The view the main screen shows for [view] (M17): never CODES while TOTP codes are off. */
+fun shownView(view: MainView, totpEnabled: Boolean): MainView =
+    if (!totpEnabled && view == MainView.CODES) MainView.PASSKEYS else view
+
+/** The navigation bar's items, in order (M7). */
+fun navigationViews(totpEnabled: Boolean): List<MainView> =
+    listOfNotNull(MainView.PASSKEYS, MainView.CODES.takeIf { totpEnabled }, MainView.SETTINGS)
+
+/** The setup step's Continue: only while the status is unknown and after the user opened the passkey settings (M15). */
 fun setupContinueShown(provider: ProviderState, settingsOpened: Boolean): Boolean =
     provider == ProviderState.Unknown && settingsOpened
 
-fun startScreen(accepted: Boolean, provider: ProviderState, setupDone: Boolean): AppScreen = when {
-    provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
-    !accepted -> AppScreen.WELCOME
-    setupPending(accepted, provider, setupDone) -> AppScreen.INFO   // shown as SETUP until setup is done
-    else -> AppScreen.MAIN
-}
-
-fun shownScreen(requested: AppScreen, accepted: Boolean, provider: ProviderState, setupDone: Boolean): AppScreen = when {
-    provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
-    !accepted -> AppScreen.WELCOME
-    setupPending(accepted, provider, setupDone) -> AppScreen.SETUP
-    requested == AppScreen.NO_CREDENTIAL_MANAGER -> startScreen(accepted, provider, setupDone)
-    requested == AppScreen.WELCOME || requested == AppScreen.SETUP -> AppScreen.INFO
-    else -> requested
-}
-
-fun backTarget(shown: AppScreen): AppScreen? = when (shown) {
-    AppScreen.NO_CREDENTIAL_MANAGER, AppScreen.WELCOME, AppScreen.SETUP -> null   // leave the app
-    AppScreen.INFO -> AppScreen.MAIN
-    AppScreen.MAIN -> null
-}
-
-/** The Info tab (i) opens from [view] (R2.6). */
+/** The Info tab (i) opens on from [view] (M10). */
 fun infoTabFor(view: MainView): InfoTab = if (view == MainView.CODES) InfoTab.CODES else InfoTab.PASSKEYS
 
-/** The badge on the Settings item (R5.1); `Disabled` in MAIN implies setup done. */
+/** The badge on the Settings item (M12); `Disabled` in MAIN implies setup done. */
 fun showOffBadge(provider: ProviderState, setupDone: Boolean): Boolean =
     provider == ProviderState.Disabled && setupDone
 
-/** The card above the Codes and Passkeys lists (R5.2, R5.4, R4.4). */
+/** The card above the Passkeys and Codes lists (M12, M13). */
 fun showOffCard(provider: ProviderState, setupDone: Boolean, view: MainView, dismissed: Boolean): Boolean =
     showOffBadge(provider, setupDone) && view != MainView.SETTINGS && !dismissed
 ```
 
-`requested == SETUP` never happens in `MainActivity`, but the rule keeps `shownScreen` total. `acceptanceDate` stays in this file unchanged.
+`StartView` is imported from `net.keltsch.keltkey.data`. `acceptanceDate` stays in this file unchanged. The gate order, the never-Info start and the never-Codes-while-off rule are owned by these functions, because they are pure and unit-tested; `MainActivity` only feeds them and applies their results.
 
 ### 3.1 `MainActivity`
 
-Above the `when`, next to `view` and the search texts:
+State, besides the existing ones: `deviceSecure`, `entriesExist`, `totpEnabled` and `startViewChoice` as `mutableStateOf` properties, and `gates` as a computed property `Gates(deviceSecure, acceptance != null, providerState, setupDone)`.
 
-```kotlin
-var infoTab by rememberSaveable { mutableStateOf(InfoTab.PASSKEYS) }
-var offCardDismissed by rememberSaveable { mutableStateOf(false) }
-```
+- `deviceSecure` is read in `onCreate` and `onResume`, before `providerState`, by `readDeviceSecure()`: `getSystemService(KeyguardManager::class.java)?.isDeviceSecure`. A `null` manager is logged ERROR `MainActivity: no KeyguardManager; assuming a screen lock` and counts as secure, so a phone without the service is not locked out; the Keystore still refuses keys without a lock (`error_no_screen_lock`). A change of the value is logged INFO `MainActivity: screen lock set` / `MainActivity: no screen lock`.
+- In the composition, above the `when` and next to the search texts:
 
-- `requested`'s initial value is `startScreen(current != null, providerState, setupDone)`.
-- `screen = shownScreen(requested, current != null, providerState, setupDone)`.
-- `LaunchedEffect(screen) { if (screen == AppScreen.SETUP) { requested = AppScreen.INFO; infoTab = InfoTab.PASSKEYS } }` (T2).
-- Welcome *Continue*: store the acceptance, call `noteSetup()`, then `infoTab = PASSKEYS; requested = INFO`. While setup is pending, `shownScreen` shows `SETUP` first.
-- (i) on any main tab: `infoTab = infoTabFor(view); requested = INFO`.
-- Info back and system back: `requested = MAIN`; `view` is unchanged, so back returns to the tab it was opened from, or *Codes* after a fresh start.
-- `mayReceive()` gets a `SETUP` branch: `false`, logged INFO `Receive: dropped (setup not finished)` (T5).
-- The received-share `LaunchedEffect` (`requested = MAIN; view = CODES`) is unchanged; it cannot fire while setup is pending, because `mayReceive()` dropped the input.
-- `FLAG_SECURE` is unchanged (`view == CODES` and a code shown).
+  ```kotlin
+  var requested by rememberSaveable { mutableStateOf(startScreen(gates)) }
+  var view by rememberSaveable { mutableStateOf(startView(totpEnabled, startViewChoice)) }
+  var infoTab by rememberSaveable { mutableStateOf(InfoTab.PASSKEYS) }
+  var offCardDismissed by rememberSaveable { mutableStateOf(false) }
+  val screen = shownScreen(requested, gates)
+  val shown = shownView(view, totpEnabled)
+  LaunchedEffect(screen) {
+      if (isGate(screen)) {
+          requested = AppScreen.MAIN
+          view = startView(totpEnabled, startViewChoice)
+          if (screen == AppScreen.SCREEN_LOCK) addVm.leave()   // no add screen outlives the gate
+      }
+  }
+  ```
+
+- Welcome *Continue*: store the acceptance, log it as today, call `noteSetup()`. Nothing else: the effect above already set `requested` and `view`, and `shownScreen` shows the setup step or the start view next.
+- The setup step's *Continue* (M15): `providerSetupDone = true`, `setupDone = true`, INFO `MainActivity: provider setup done (status unknown, continued by the user)`.
+- (i) on any main tab: `infoTab = infoTabFor(shown); requested = INFO`.
+- Info back and system back: `requested = MAIN`; `view` is unchanged, so back returns to the tab (i) was tapped on.
+- `MAIN` shows `CredentialsRoute`, `CodesRoute` or `SettingsScreen` by `shown`. `FLAG_SECURE` uses `screen == MAIN && shown == CODES && codeShows || checkCodeShows`.
+- The received-share `LaunchedEffect` (`requested = MAIN; view = CODES`) stays; it cannot fire while TOTP codes are off, because `mayReceive()` dropped the input, and `shownView` would show *Passkeys* even if it did.
+- The Settings tab's TOTP switch: `container.settings.totpEnabled = it; totpEnabled = it`, INFO `Settings: TOTP codes turned on` / `… off`. The start-view control: `container.settings.startView = it; startViewChoice = it`, INFO `Settings: start view ${it.name}`. Neither changes `view`: the user is on the Settings tab.
+- `mayReceive()` (T5):
+
+  ```kotlin
+  private fun mayReceive(): Boolean {
+      val reason = when (gateScreen(gates)) {
+          AppScreen.SCREEN_LOCK -> "no screen lock"
+          AppScreen.NO_CREDENTIAL_MANAGER -> "no Credential Manager"
+          AppScreen.WELCOME -> "Welcome not accepted"
+          AppScreen.SETUP -> "setup not finished"
+          else -> if (totpEnabled) null else "TOTP codes turned off"
+      }
+      if (reason != null) Log.i(TAG, "Receive: dropped ($reason)")
+      return reason == null
+  }
+  ```
+
+  In `onCreate`, `deviceSecure`, `acceptance`, `providerState`, `setupDone` and `totpEnabled` are all read before `handleIncoming(intent)`.
 
 ### 3.2 Navigation bar
 
 ```kotlin
+val offBadge = showOffBadge(providerState, setupDone)
 NavigationBar {
-    NavigationBarItem(/* Codes, ic_pin, nav_codes */)
-    NavigationBarItem(/* Passkeys, ic_passkey, nav_passkeys */)
-    NavigationBarItem(
-        selected = view == MainView.SETTINGS,
-        onClick = { view = MainView.SETTINGS },
-        icon = {
-            // Visual only: NavigationBarItem clears the icon slot's semantics when it has a label.
-            BadgedBox(badge = { if (offBadge) Badge() }) { Icon(Icons.Filled.Settings, contentDescription = null) }
-        },
-        label = {
-            val settings = stringResource(R.string.nav_settings)
-            val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.app_name))
-            Text(settings, Modifier.semantics { if (offBadge) contentDescription = spoken })
-        },
-    )
+    navigationViews(totpEnabled).forEach { item ->
+        when (item) {
+            MainView.PASSKEYS -> NavigationBarItem(/* selected = shown == PASSKEYS, ic_passkey, nav_passkeys */)
+            MainView.CODES -> NavigationBarItem(/* selected = shown == CODES, ic_pin, nav_codes */)
+            MainView.SETTINGS -> NavigationBarItem(
+                selected = shown == MainView.SETTINGS,
+                onClick = { view = MainView.SETTINGS },
+                icon = {
+                    // Visual only: NavigationBarItem clears the icon slot's semantics when it has a label.
+                    BadgedBox(badge = { if (offBadge) Badge() }) { Icon(Icons.Filled.Settings, contentDescription = null) }
+                },
+                label = {
+                    val settings = stringResource(R.string.nav_settings)
+                    val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.product_name))
+                    Text(settings, Modifier.semantics { if (offBadge) contentDescription = spoken })
+                },
+            )
+        }
+    }
 }
 ```
 
-with `val offBadge = showOffBadge(providerState, setupDone)` above the `NavigationBar`. `Badge()` without content is the small dot, in the theme's error colour. In material3 1.4.0 (BOM 2026.09.00), `NavigationBarItem` wraps the icon slot in `clearAndSetSemantics {}` whenever the item has a label and `alwaysShowLabel` is `true` (the default), so the badge carries no semantics and the label carries the announcement: TalkBack reads `nav_settings_off`, "Settings, ‹app name› is turned off", while the badge is shown and "Settings" otherwise (R5.1). The item's `selectable(role = Role.Tab)` adds the tab role and the selected state. The announcement is one localizable string because Arabic, Chinese and Japanese use other commas. `Icons.Filled.Settings` comes from `material-icons-core`, already used for `Icons.Filled.Info`.
+`Badge()` without content is the small dot in the theme's error colour. In material3 1.4.0, `NavigationBarItem` wraps the icon slot in `clearAndSetSemantics {}` whenever the item has a label and `alwaysShowLabel` is `true` (the default), so the label carries the announcement: TalkBack reads `nav_settings_off`, "Settings, KeltKey is turned off", while the badge is shown and "Settings" otherwise. The item's `selectable(role = Role.Tab)` adds the role and the selected state.
 
 ## 4. Top bar and card (`ui/credentials/ListParts.kt`)
 
@@ -184,7 +292,7 @@ fun InfoAction(onOpenInfo: () -> Unit) {
 }
 ```
 
-`CodeListScreen` and `CredentialListScreen` use `KeltKeyTopBar` and drop `stoppedAlgorithms` and `onTryStrongBox` from their parameters (and so do `CodesRoute` and `CredentialsRoute`). Both list screens get a slot `offCard: @Composable () -> Unit` and wrap their whole `Scaffold` content in `Column(Modifier.fillMaxSize().padding(padding)) { offCard(); Box(Modifier.weight(1f).fillMaxWidth()) { /* the existing when */ } }`. The branches of the `when` drop their own `.padding(padding)`, and the loading and empty boxes use `fillMaxSize()` inside the `Box`. The card is therefore shown above the search field, also while the list is loading or empty, and it never enters the `LazyColumn`, so the list's indices and `LazyListState` are unaffected. `MainActivity` passes the same lambda to both:
+The top bar's title is the small logo heading and keeps `app_name` (M20). `CodeListScreen`, `CredentialListScreen` and `SettingsScreen` use it. Both list screens have the slot `offCard: @Composable () -> Unit` and wrap their whole `Scaffold` content in `Column(Modifier.fillMaxSize().padding(padding)) { offCard(); Box(Modifier.weight(1f).fillMaxWidth()) { /* the list's when */ } }`, so the card is above the search field in every state, including loading and empty, and never enters the `LazyColumn`.
 
 ```kotlin
 @Composable
@@ -192,41 +300,88 @@ fun ProviderOffCard(onShowSettings: () -> Unit, onDismiss: () -> Unit)
 ```
 
 - Full-width `Card` with `errorContainer` / `onErrorContainer` colours (as `WarningCard`), 16 dp outer padding at the sides and the top.
-- A row: the text `provider_off_card` (weight 1), then an `IconButton` with `Icons.Filled.Close` and `contentDescription = provider_off_card_dismiss`.
+- A row: the text `provider_off_card` with `product_name` (weight 1), then an `IconButton` with `Icons.Filled.Close` and `contentDescription = provider_off_card_dismiss`.
 - Below, a `TextButton` *Show settings* (`provider_off_card_settings`), aligned to the end.
-- `onShowSettings = { view = MainView.SETTINGS }`, `onDismiss = { offCardDismissed = true }`.
-- The lambda draws the card only while `showOffCard(providerState, setupDone, view, offCardDismissed)`.
+- `MainActivity` passes `onShowSettings = { view = MainView.SETTINGS }`, `onDismiss = { offCardDismissed = true }`, and draws the card only while `showOffCard(providerState, setupDone, shown, offCardDismissed)`.
 
-## 5. Setup content and setup step (`ui/onboarding/`)
+## 5. Gate screens (`ui/onboarding/`)
 
-`ProviderSetup.kt` (new):
+### 5.1 Screen-lock gate (`ScreenLockScreen.kt`, new)
 
 ```kotlin
-/** The setup content shared by the setup step and the Settings tab (setup-settings-info-tabs M3). */
 @Composable
-fun ColumnScope.ProviderSetup(settingsFallbackShown: Boolean, onOpenSettings: () -> Unit) {
-    val appName = stringResource(R.string.app_name)
-    Text(stringResource(R.string.onboarding_setup_steps, appName))
-    Button(onClick = onOpenSettings) { Text(stringResource(R.string.open_passkey_settings)) }
-    if (settingsFallbackShown) Text(stringResource(R.string.settings_fallback))
+fun ScreenLockScreen(keysDestroyed: Boolean, onSetScreenLock: () -> Unit)
+```
+
+A `Scaffold` without a top bar, like `NoCredentialManagerScreen`. A scrolling `Column` with 20 dp padding and 16 dp spacing: `AppHeader()`; the heading `screen_lock_heading` (`titleLarge`, `heading()` semantics); `screen_lock_text` with `product_name`; while `keysDestroyed`, a `WarningCard(screen_lock_destroyed_heading)` with `screen_lock_destroyed` (`product_name`); a full-width `Button` `screen_lock_button`. No `BackHandler`: `backTarget(SCREEN_LOCK) = null` leaves the app.
+
+`MainActivity.openScreenLockSettings()`:
+
+```kotlin
+private fun openScreenLockSettings() {
+    try {
+        startActivity(Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD))
+    } catch (e: ActivityNotFoundException) {
+        Log.w(TAG, "MainActivity: no screen-lock picker; opening the security settings")
+        try {
+            startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+        } catch (e2: ActivityNotFoundException) {
+            Log.e(TAG, "MainActivity: no security settings either")   // the gate stays; its text says what is needed
+        }
+    }
+}
+```
+
+Both failures are recoverable: the gate stays and nothing crashes. A `SecurityException` is not expected for these public actions and is not caught.
+
+The keys-destroyed note (T10): `CredentialDao` gets `@Query("SELECT EXISTS(SELECT 1 FROM credentials)") suspend fun any(): Boolean`, `TotpDao` the same on `totp_entries`; `CredentialRepository.hasAny()` and `TotpRepository.hasAny()` call them. In `onCreate` and `onResume`, after `deviceSecure` is read and only while it is `false`, `MainActivity` launches in `lifecycleScope`:
+
+```kotlin
+entriesExist = try {
+    withContext(Dispatchers.IO) { container.repository.hasAny() || container.totpRepository.hasAny() }
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Log.w(TAG, "MainActivity: cannot read whether entries exist (${e.javaClass.simpleName})")
+    false
+}
+```
+
+A failed read is recoverable: the note is not shown, the gate still is. Trashed entries count, because their keys are destroyed too. The gate passes `keysDestroyed = entriesExist`.
+
+### 5.2 Setup step (`SetupScreen.kt`) and the shared setup content (`ProviderSetup.kt`)
+
+`ProviderSetup.kt` holds the content shared with the Settings tab (M5):
+
+```kotlin
+/** The two setup steps (setup-settings-info-tabs M5); the second quotes Android's list, so it names app_name. */
+@Composable
+fun ProviderSetupSteps() { Text(stringResource(R.string.onboarding_setup_steps, stringResource(R.string.app_name))) }
+
+/** The service-limit hint and the "not Preferred" hint (M5). */
+@Composable
+fun ProviderSetupHints() {
     Text(stringResource(R.string.onboarding_service_limit))
-    Text(stringResource(R.string.onboarding_not_preferred, appName))
+    Text(stringResource(R.string.onboarding_not_preferred, stringResource(R.string.product_name)))
 }
 
-/** The provider status line (G1g M11); NoCredentialManager never reaches these screens. */
+/** *Open passkey settings*, and the fallback hint after a failed attempt. */
+@Composable
+fun OpenPasskeySettings(settingsFallbackShown: Boolean, onOpenSettings: () -> Unit) {
+    Button(onClick = onOpenSettings) { Text(stringResource(R.string.open_passkey_settings)) }
+    if (settingsFallbackShown) Text(stringResource(R.string.settings_fallback))
+}
+
+/** The provider status line (G1g M11) with product_name; NoCredentialManager never reaches these screens. */
 @Composable
 fun providerStatusText(state: ProviderState): String
 ```
 
-`providerStatusText` returns `status_enabled`, `status_disabled` (both with `app_name`) or `status_unknown`, as the Setup header did.
+`SetupScreen(providerState, settingsFallbackShown, onOpenSettings, onContinue)`: a `Scaffold` without a top bar. A scrolling `Column` with 20 dp padding and 16 dp spacing: `AppHeader()`, the heading `onboarding_setup_heading`, `setup_step_intro` (`product_name`), `providerStatusText(providerState)` in `bodyMedium`, then a `Column` with 12 dp spacing holding `ProviderSetupSteps()`, `OpenPasskeySettings(…)` and `ProviderSetupHints()`, in this order. `settingsOpened` is a `rememberSaveable` Boolean set before `onOpenSettings()`; while `setupContinueShown(providerState, settingsOpened)`, a full-width *Continue* (`continue_button`) follows. No `BackHandler`.
 
-`SetupScreen.kt` (new): `SetupScreen(providerState, settingsFallbackShown, onOpenSettings, onContinue)`, a `Scaffold` without a top bar, like `WelcomeScreen`. A scrolling `Column` with 20 dp padding and 16 dp spacing: `AppHeader()`, the heading `onboarding_setup_heading` (`titleLarge`, `heading()` semantics), `setup_step_intro`, `providerStatusText(providerState)` in `bodyMedium`, then `ProviderSetup(...)` inside a `Column` with 12 dp spacing. No `BackHandler`: `backTarget(SETUP) = null` leaves the app.
+`NoCredentialManagerScreen` and `WelcomeScreen` are unchanged except that their texts pass `product_name` (§8.1).
 
-`SetupScreen` holds `var settingsOpened by rememberSaveable { mutableStateOf(false) }`, set to `true` when *Open passkey settings* is tapped, before `onOpenSettings()`. While `setupContinueShown(providerState, settingsOpened)`, a full-width `Button` *Continue* (`continue_button`) follows the hints. `MainActivity`'s `onContinue` stores `providerSetupDone = true`, sets `setupDone = true` and logs INFO `MainActivity: provider setup done (status unknown, continued by the user)`; `shownScreen` then shows the Info page on *Passkeys* (T2). With `Disabled` the button is never shown; with `Enabled` the step is gone before it could be.
-
-`settingsFallbackShown` and `openProviderSettings()` stay in `MainActivity` as they are.
-
-## 6. Settings tab (`ui/settings/SettingsScreen.kt`, new)
+## 6. Settings tab (`ui/settings/SettingsScreen.kt`)
 
 ```kotlin
 @Composable
@@ -236,20 +391,85 @@ fun SettingsScreen(
     onOpenSettings: () -> Unit,
     sendAttestation: Boolean,
     onSendAttestationChange: (Boolean) -> Unit,
-    stoppedAlgorithms: List<TotpAlgorithm>,
-    onTryStrongBox: (TotpAlgorithm) -> Unit,
+    totpEnabled: Boolean,
+    onTotpEnabledChange: (Boolean) -> Unit,
+    useStrongBox: Map<TotpAlgorithm, Boolean>,
+    onUseStrongBoxChange: (TotpAlgorithm, Boolean) -> Unit,
+    startView: StartView,
+    onStartViewChange: (StartView) -> Unit,
     onOpenInfo: () -> Unit,
     navigationBar: @Composable () -> Unit,
 )
 ```
 
-A `Scaffold` with `topBar = { KeltKeyTopBar(onOpenInfo) }` and `bottomBar = navigationBar`. The content is a scrolling `Column` with 20 dp padding and 24 dp spacing between the sections. Each section is a `Column` with 12 dp spacing, headed by a `titleLarge` text with `heading()` semantics. No section is collapsible.
+A `Scaffold` with `topBar = { KeltKeyTopBar(onOpenInfo) }` and `bottomBar = navigationBar`. The content is a scrolling `Column` with 20 dp padding and 24 dp spacing between the sections. Each section is a `Column` with 12 dp spacing: the `titleLarge` heading with `heading()` semantics, then `SettingsExplanation`, then the control. The expansion states `providerExplained`, `attestationExplained`, `totpExplained` and `totpOptionsExpanded` are `rememberSaveable` Booleans at the top of `SettingsScreen`, all `false` initially, so a tab switch and a rotation keep them and a fresh start collapses them.
 
-1. **Passkey provider** (`settings_provider_heading`): `providerStatusText(providerState)`, then `ProviderSetup(settingsFallbackShown, onOpenSettings)`.
-2. **Attestation** (`attestation_heading`): `attestation_explanation`, `attestation_explanation_turn_off`, then the switch row moved unchanged from `InfoScreen` (the whole row `toggleable` with `Role.Switch`, the `Switch` with `onCheckedChange = null`).
-3. **StrongBox** (`settings_strongbox_heading`), only while `stoppedAlgorithms` is not empty: `settings_strongbox_stopped`, then one full-width `OutlinedButton` per algorithm with `try_strongbox_again(stringResource(alg.labelRes))`, calling `onTryStrongBox(alg)`.
+### 6.1 Sections
 
-`MainActivity` passes `container.totpSettings::restart` as `onTryStrongBox` and the existing attestation lambda (`container.settings.sendAttestation = it; sendAttestation = it`).
+```kotlin
+/** A section's collapsed explanation (M16): a 48 dp row "Explanation" with a chevron, then [content] while expanded. */
+@Composable
+private fun SettingsExplanation(expanded: Boolean, onToggle: () -> Unit, content: @Composable ColumnScope.() -> Unit)
+```
+
+The row is `clickable(onClickLabel = section_show / section_hide)` with `semantics(mergeDescendants = true) { stateDescription = section_expanded / section_collapsed }`, the text `settings_explanation` in `labelLarge` and the theme's primary colour, and `KeyboardArrowDown` / `KeyboardArrowUp` (decorative). Expanded, the content follows in a `Column` with 12 dp spacing. No animation, as `InfoSection`.
+
+1. **Passkey provider** (`settings_provider_heading`). Explanation: `ProviderSetupSteps()`, `ProviderSetupHints()`. Control: while `providerState == Enabled`, a `Row` with `Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)`, 12 dp gap, `providerStatusText(Enabled)`; otherwise `providerStatusText(providerState)` and `OpenPasskeySettings(settingsFallbackShown, onOpenSettings)`.
+2. **Attestation** (`attestation_heading`). Explanation: `attestation_explanation`, `attestation_explanation_turn_off` (both `product_name`). Control: the switch row (the whole row `toggleable` with `Role.Switch`, the label `attestation_toggle` with weight 1, the `Switch` with `onCheckedChange = null`).
+3. **TOTP codes** (`settings_totp_heading`). Explanation: `settings_totp_explanation` (`product_name`). Control: the switch row `settings_totp_toggle` (`product_name`) for `totpEnabled`. Below it, `InfoSection(settings_totp_options_heading, settings_totp_options_summary, totpOptionsExpanded, …)` holding:
+   - `settings_strongbox_explanation` (`product_name`);
+   - one switch row per `TotpAlgorithm.entries` (SHA-1, SHA-256, SHA-512), labelled `settings_use_strongbox` with `stringResource(alg.labelRes)`, checked `useStrongBox.getValue(alg)`, calling `onUseStrongBoxChange(alg, it)`;
+   - the label `settings_start_view` (`product_name`), then a `SingleChoiceSegmentedButtonRow` (full width) with two `SegmentedButton`s, `nav_passkeys` then `nav_codes`, `selected = startView == …`, `onClick = { onStartViewChange(…) }`, `shape = SegmentedButtonDefaults.itemShape(index, 2)`.
+
+   While `!totpEnabled`, every switch row of the subsection has `toggleable(enabled = false)` and `Switch(enabled = false)`, and both `SegmentedButton`s `enabled = false`; the subsection can still be expanded, so the disabled controls stay visible. The *Enable TOTP codes* switch itself is always enabled.
+
+The Settings tab shows no "turned off" card.
+
+`MainActivity` passes the existing attestation lambda, the TOTP lambdas of §3.1, `useStrongBox` collected from `container.totpSettings.useStrongBox`, and `onUseStrongBoxChange = { alg, on -> container.totpSettings.setUseStrongBox(alg, on) }`.
+
+### 6.2 `TotpSettings` and `StrongBoxRules` (T12)
+
+```kotlin
+object StrongBoxRules {
+    const val TURN_OFF_AT = 3
+    fun tryStrongBox(hasStrongBox: Boolean, useStrongBox: Boolean) = hasStrongBox && useStrongBox
+    fun afterRetry(failures: Int) = failures + 1
+    fun turnsOff(failures: Int) = failures >= TURN_OFF_AT
+    fun afterStrongBoxAccepted() = 0
+}
+```
+
+`TotpSettings` replaces `stops`, `stopped`, `isStopped`, `stop` and `restart` by:
+
+```kotlin
+/** Per algorithm, whether new codes try StrongBox (M18), in enum order; read by the Settings tab. */
+val useStrongBox: StateFlow<Map<TotpAlgorithm, Boolean>>
+
+fun usesStrongBox(alg: TotpAlgorithm): Boolean
+
+/** The user's switch (M18): writes the switch and counter 0 in one commit; touches no key. */
+fun setUseStrongBox(alg: TotpAlgorithm, on: Boolean)
+
+/** A StrongBox import of [alg] failed (M18 a): switch off, counter 0. */
+fun strongBoxImportFailed(alg: TotpAlgorithm)
+
+/** *Code rejected, retry* on a StrongBox key: counts up; at [StrongBoxRules.TURN_OFF_AT] the switch goes off and the counter to 0 (M18 b). Returns whether it turned the switch off. */
+fun recordRetry(alg: TotpAlgorithm): Boolean
+```
+
+`failures(alg)` and `recordStrongBoxAccepted(alg)` stay. All of them run under the existing `lock` and write with `commit()`; a failed write is logged WARN and the in-memory value holds for the run (G7 §7.5). Each switch change is logged INFO `TotpSettings: StrongBox for ${alg.name} on|off (user|import failed|rejected three times)`. The storage keys stay `sb_stopped_<ALG>` (switch on ⇔ `false`) and `sb_failures_<ALG>`, so an earlier stop reads as off, a counter at three or more with the switch on turns it off at the next rejection, and no data is migrated. Nothing in `TotpSettings` touches the Keystore.
+
+`TotpImporter.importForCheck` tries StrongBox when `StrongBoxRules.tryStrongBox(hasStrongBox, totpSettings.usesStrongBox(source.algorithm))`. On `Reason.STRONGBOX_FAILED` it logs WARN as today, calls `totpSettings.strongBoxImportFailed(source.algorithm)` and goes on with the TEE; the returned `PendingEntry` gets the new field `strongBoxFailed = true`. Every other `PendingEntry` has `false`. On a phone without StrongBox the switches are shown and stored, but StrongBox is never tried.
+
+### 6.3 Check screen notice (T13)
+
+`CheckState.stopOffer` is replaced by `strongBoxNotice: StrongBoxNotice?`, with `enum class StrongBoxNotice { IMPORT_FAILED, REJECTED }` in `CheckFlow.kt`:
+
+- `CheckFlow.enter(strongBoxSucceeded, strongBoxFailed)`: `strongBoxNotice = if (strongBoxFailed) IMPORT_FAILED else null`.
+- `CheckFlow.rejectedRetry(s, failures)`: `strongBoxNotice = if (StrongBoxRules.turnsOff(next)) REJECTED else s.strongBoxNotice`.
+- `startsAutoPrompt(s) = !s.autoPromptDone && s.code == null`; `stopOfferAnswered` is deleted.
+
+`AddCodeViewModel.rejectRetry` calls `totpSettings.recordRetry(p.algorithm)` as today; `stopOfferAnswered` is deleted. `withoutStrongBox(p)` copies `strongBoxFailed`. `CheckScreen` loses `onStopAnswered` and the `AlertDialog`, and the prompt button is always enabled. While `state.strongBoxNotice != null`, a full-width `Card` with `secondaryContainer` / `onSecondaryContainer` colours and 16 dp padding stands directly below the `check_hint` text: `strongbox_off_import_failed` or `strongbox_off_rejected`, each with the algorithm label and `product_name`. It is plain text in the reading order, so TalkBack reads it after the hint.
 
 ## 7. Info page (`ui/onboarding/InfoScreen.kt`)
 
@@ -259,26 +479,28 @@ fun InfoScreen(
     tab: InfoTab,
     onTabChange: (InfoTab) -> Unit,
     acceptance: Acceptance,
+    showCodesButton: Boolean,
     onBack: () -> Unit,
-    onShowCodes: () -> Unit,
     onShowPasskeys: () -> Unit,
+    onShowCodes: () -> Unit,
 )
 ```
 
-- `Scaffold` with the existing `TopAppBar` "← Info". Below it, inside the content, a `PrimaryTabRow(selectedTabIndex = tab.ordinal)` with two `Tab`s: `nav_codes`, then `nav_passkeys`, the same labels and order as the navigation bar.
-- Each tab's content is its own scrolling `Column` (20 dp padding, 16 dp spacing). Its `ScrollState` is `rememberScrollState()` held per tab at the top of `InfoScreen`, so each tab keeps its position. All expansion states are declared at the top of `InfoScreen`, next to the two `ScrollState`s, as `rememberSaveable` Booleans: `codesWarningExpanded`, `computerExpanded` and `passkeysWarningExpanded`, all initially `false`. They are passed into the tab content, so switching tabs keeps them.
-- **Both tabs end with** the two full-width `OutlinedButton`s *Show codes* then *Show passkeys*, below the Warning section, as today (G7 M36).
-- **Codes tab:** `AppHeader()` and `info_codes_intro`; a plain *Adding a code* block, styled like *Creating a passkey* (heading `info_codes_add_heading` with `heading()` semantics, then `info_codes_add`); the same collapsed red Warning section.
-- **Passkeys tab:** `AppIntro()`; the *Creating a passkey* block (heading, `onboarding_create`, `onboarding_create_try`) unchanged; the collapsed `InfoSection` *Creating a passkey from a computer* unchanged; the collapsed red Warning `InfoSection` with `WarningParagraphs()` and `AcceptedStatement(...)` unchanged.
-- Removed from the page: the Setup and Attestation sections, every scroll decision, the `onPlaced` measurements and the bottom fill (T7). The parameters `providerState`, `settingsFallbackShown`, `sendAttestation`, `onSendAttestationChange` and `onOpenSettings` go.
+- `Scaffold` with the `TopAppBar` "← Info". Below it, a `PrimaryTabRow(selectedTabIndex = tab.ordinal)` with two `Tab`s: `nav_passkeys`, then `nav_codes`.
+- Each tab's content is its own scrolling `Column` (20 dp padding, 16 dp spacing) with its own `rememberScrollState()` held at the top of `InfoScreen`. The expansion states `passkeysWarningExpanded`, `computerExpanded` and `codesWarningExpanded` are `rememberSaveable` Booleans next to them, all `false` initially. The logo and the app name (`AppHeader()`) are the first item of each tab's content and scroll with it.
+- **Passkeys tab:** `AppHeader()`, `info_passkeys_intro` (`product_name`); the *Creating a passkey* block (heading, `onboarding_create` with `app_name`, `onboarding_create_try`); the collapsed `InfoSection` *Creating a passkey from a computer* (`info_computer_steps` with `app_name`); the collapsed red Warning section.
+- **Codes tab:** `AppHeader()`, `info_codes_intro` (`product_name`); the *Adding a code* block (heading `info_codes_add_heading`, `info_codes_add` with `product_name`); the collapsed red Warning section.
+- The Warning section is `InfoSection(warning_heading, warning_accepted, …, warning = true)` with `WarningParagraphs()` and `AcceptedStatement(…)`.
+- **Both tabs end with** the full-width `OutlinedButton`s *Show passkeys* then, while `showCodesButton`, *Show codes*.
+- `AppIntro()` stays for the Welcome page only.
 
-`MainActivity` passes `tab = infoTab`, `onTabChange = { infoTab = it }`, `onBack = { requested = AppScreen.MAIN }`, `onShowCodes = { view = MainView.CODES; requested = AppScreen.MAIN }` and `onShowPasskeys = { view = MainView.PASSKEYS; requested = AppScreen.MAIN }`, as today.
+`MainActivity` passes `tab = infoTab`, `onTabChange = { infoTab = it }`, `showCodesButton = totpEnabled`, `onBack = { requested = AppScreen.MAIN }`, `onShowPasskeys = { view = MainView.PASSKEYS; requested = AppScreen.MAIN }` and `onShowCodes = { view = MainView.CODES; requested = AppScreen.MAIN }`.
 
 ## 8. Texts
 
-English texts in `values/strings.xml`. Each change is applied to `i18n/TRANSLATION_KEYS.md` and all 34 catalog folders per `keltkey-i18n.md`.
+English texts in `values/strings.xml`. Each change is applied to `i18n/TRANSLATION_KEYS.md` and all 34 catalog folders per `keltkey-i18n.md`, following each registry row's register, button verb form and quotation marks. "Settings" inside a text means the app's Settings tab: translations use their own `nav_settings`.
 
-**Changed**
+**Changed** (compared with `main`)
 
 | Key | New English text |
 |---|---|
@@ -286,46 +508,110 @@ English texts in `values/strings.xml`. Each change is applied to `i18n/TRANSLATI
 | `welcome_sync` | If you want your passkeys synced, use your phone's password manager instead, and for synced TOTP codes an authenticator app that syncs. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key. |
 | `status_disabled` | %1$s is turned off |
 
-`status_disabled` gains the `%1$s` placeholder (`app_name`); every caller passes it.
+`status_disabled` gains the `%1$s` placeholder (`product_name`).
 
 **Added**
 
 | Key | English text | Where |
 |---|---|---|
+| `product_name` | KeltKey | Non-translatable (`translatable="false"`), first entry of `values/strings.xml` (§9.1) |
 | `nav_settings` | Settings | Third navigation bar item |
-| `nav_settings_off` | Settings, %1$s is turned off | TalkBack text (contentDescription) of the Settings navigation item while the badge is shown |
+| `nav_settings_off` | Settings, %1$s is turned off | TalkBack text of the Settings item while the badge is shown |
+| `screen_lock_heading` | Screen lock needed | Screen-lock gate, heading |
+| `screen_lock_text` | %1$s stores all keys in the phone's StrongBox or TEE, and they require a screen lock. Set a screen lock to use %1$s. | Screen-lock gate, below the heading |
+| `screen_lock_destroyed_heading` | Keys destroyed | Screen-lock gate, heading of the red note |
+| `screen_lock_destroyed` | When the screen lock was removed, Android destroyed all %1$s keys. Your existing %1$s passkeys and TOTP codes no longer work. | Screen-lock gate, red note |
+| `screen_lock_button` | Set screen lock | Screen-lock gate, button |
 | `setup_step_intro` | Turn on %1$s as a passkey provider to finish the setup. Until then, %1$s cannot create passkeys. | Setup step, below the heading |
 | `settings_provider_heading` | Passkey provider | Settings tab, first heading |
-| `settings_strongbox_heading` | StrongBox | Settings tab, third heading |
-| `settings_strongbox_stopped` | %1$s has stopped using StrongBox for the algorithms below and stores their new codes in the TEE only. Trying StrongBox again affects only new codes; existing codes stay as they are. | Settings tab, StrongBox section |
-| `provider_off_card` | %1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys. | Card on the Codes and Passkeys tabs |
+| `settings_explanation` | Explanation | Settings tab, the row that expands a section's explanation |
+| `settings_totp_heading` | TOTP codes | Settings tab, third heading |
+| `settings_totp_explanation` | %1$s can also keep TOTP codes, the one-time codes many sites ask for when you sign in. Turned off, the Codes tab is hidden and your codes stay stored. | Settings tab, TOTP codes explanation |
+| `settings_totp_toggle` | Enable TOTP codes in %1$s | Settings tab, switch label |
+| `settings_totp_options_heading` | StrongBox and start view | Settings tab, collapsible subsection title |
+| `settings_totp_options_summary` | Where new codes are kept, and the first tab | Settings tab, subsection summary below the title |
+| `settings_strongbox_explanation` | While a switch is on, %1$s first tries StrongBox for new codes of that algorithm and otherwise uses the TEE. %1$s turns a switch off when StrongBox fails for that algorithm; you can turn it on again at any time. Existing codes always stay where they are. | Settings tab, subsection, above the switches |
+| `settings_use_strongbox` | Use StrongBox for %1$s | Settings tab, switch label; `%1$s` is `algorithm_sha1`, `algorithm_sha256` or `algorithm_sha512` |
+| `settings_start_view` | Tab shown when %1$s opens | Settings tab, label above the segmented button |
+| `strongbox_off_import_failed` | StrongBox failed for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can turn this on again in Settings. | Check screen panel; `%1$s` algorithm label, `%2$s` `product_name` |
+| `strongbox_off_rejected` | Codes from StrongBox were rejected three times in a row for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can turn this on again in Settings. | Check screen panel; placeholders as above |
+| `provider_off_card` | %1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys. | Card on the Passkeys and Codes tabs |
 | `provider_off_card_settings` | Show settings | The card's button |
-| `provider_off_card_dismiss` | Dismiss | TalkBack label (contentDescription) of the card's close icon button; a button label in the language's button verb form, not a click-action label like `explain_dismiss` |
-| `info_codes_intro` | %1$s also keeps TOTP codes, the one-time codes many sites ask for when you sign in. Each code's key is imported into the phone's StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out — not even by %1$s. Every code is shown only after you confirm with your fingerprint, face or screen lock. | Info page, Codes tab, below the app name |
+| `provider_off_card_dismiss` | Dismiss | TalkBack label of the card's close icon button; a button label in the language's button verb form, not a click-action label like `explain_dismiss` |
+| `info_passkeys_intro` | %1$s keeps passkeys, which let you sign in to sites without a password. Each passkey is created in the phone's StrongBox (security chip) or TEE (trusted execution environment) and can never be copied out, not even by %1$s. This protects it from theft: copying it would mean tampering with the phone's hardware. Like a hardware security key, it is not synced and not backed up. | Info page, Passkeys tab, below the app name |
+| `info_codes_intro` | %1$s keeps TOTP codes, the one-time codes many sites ask for when you sign in, if they are turned on in Settings. Each code's key is imported into the phone's StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out again, not even by %1$s. This protects it from theft: copying it would mean tampering with the phone's hardware. Every code is shown only after you confirm with your fingerprint, face or screen lock. | Info page, Codes tab, below the app name |
 | `info_codes_add_heading` | Adding a code | Info page, Codes tab, heading |
 | `info_codes_add` | 1. When a site shows a QR code for an authenticator app, tap + in %1$s's Codes view and scan it.\n2. Instead of scanning, you can tap "Use text instead" to type the secret key, or "Use a picture instead" to pick a picture of the QR code.\n3. To move codes from Google Authenticator, scan its export QR codes the same way. | Info page, Codes tab, below its heading |
 
-The added keys go in a new group `<!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->` at the end of `values/strings.xml` and of every catalog folder, with a matching `### Setup step, Settings tab and Info tabs` section at the end of the catalog's *Messages*. Changed keys stay where they are.
+The added translatable keys go in the group `<!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->` at the end of `values/strings.xml` and of every catalog folder, with the matching `### Setup step, Settings tab and Info tabs` section at the end of the catalog's *Messages*. `product_name` replaces `app_name` as the first entry and in the catalog's *Non-translatable keys*. The quoted labels in `info_codes_add` are `use_text_instead` and `use_picture_instead`; translations quote their own translations of those keys.
 
-The quoted labels in `info_codes_add` are the keys `use_text_instead` and `use_picture_instead`; translations quote their own translations of those keys, with the language's quotation marks.
+**Removed** (compared with `main`): `attestation_on`, `attestation_off`, `try_strongbox_again`, `strongbox_stop_title`, `strongbox_stop_body`, `strongbox_stop`, `strongbox_keep`, and `app_name` from `values/strings.xml` and `src/debug/res/values/strings.xml` (it is generated, §9.1).
 
-**Removed:** `attestation_on`, `attestation_off` (only the collapsed Attestation header used them).
+`welcome_confirm`'s text is unchanged.
 
-`welcome_confirm` is unchanged, so the reference hash and the pin test stay as they are (G1h M9).
+### 8.1 Which name each text gets (M20)
 
-## 9. Tests
+| Filled with `app_name` | Filled with `product_name` |
+|---|---|
+| launcher label and the credential provider service label (`AndroidManifest.xml`); `KeltKeyTopBar`'s title; `AppHeader`'s title; `CreateEntry` in `KeltKeyCredentialProviderService`; `onboarding_setup_steps`; `onboarding_create`; `info_computer_steps`; `list_empty` | `welcome_lose_access`, `welcome_reset`, `welcome_no_backup`, `welcome_sync`, `welcome_confirm` (Welcome page and `AppSettings.referenceConditionText`), `status_enabled`, `status_disabled`, `setup_step_intro`, `onboarding_not_preferred`, `attestation_explanation`, `attestation_explanation_turn_off`, `no_credential_manager`, `explain_attested`, `explain_attested_via_client` (`PillExplanation.takesAppName` is renamed `takesProductName`), `nav_settings_off`, `provider_off_card`, `info_passkeys_intro`, `info_codes_intro`, `info_codes_add`, every new key of §8 with a name; the `ProviderStatusScreen` error dialog's title; the `CodeClipboard` clip label |
 
-`InfoRulesTest` is rewritten for §3:
+The catalog's *Placeholders* paragraph and the *app name vs. KeltKey* term say that a name placeholder is `product_name` ("KeltKey" in every build) except in the four texts that quote Android's lists, where it is `app_name` ("KeltKey" or "KeltKey Dev"). Each key's context names the key that fills its placeholder.
 
-- `startScreen`: blocking screen without a Credential Manager for every input; Welcome without acceptance; `INFO` while setup is pending (`Disabled` or `Unknown` without setup done); `MAIN` while accepted and `Enabled`, or `Disabled` or `Unknown` with setup done.
-- `shownScreen`: `SETUP` for every requested screen while setup is pending; never `SETUP` while `Enabled` or once setup is done; `INFO` for a requested `WELCOME` or `SETUP` after setup; the existing blocking-screen and Welcome rules.
-- `backTarget`: `null` for `SETUP`, `MAIN` for `INFO`.
-- `setupContinueShown`: only `Unknown` with `settingsOpened`.
-- `infoTabFor`: `CODES` → `CODES`; `PASSKEYS` and `SETTINGS` → `PASSKEYS`.
-- `showOffBadge` / `showOffCard`: only `Disabled` with setup done; the card never on `SETTINGS` and never once dismissed.
-- The scroll, offset and fill tests are deleted with the functions (T7). The `acceptanceDate` tests stay.
+## 9. Build
 
-## 10. README and ROADMAP
+### 9.1 `product_name` and `app_name` (T14)
 
-- README: the first-start description (Welcome → setup step), the Info page bullet (two tabs, help only), a Settings tab bullet (provider, attestation, StrongBox), the attestation setting's location ("on the Settings tab"), the badge and card, and the *Maintainer-verified checks* 170–182 of [device-test.md](device-test.md), marked not run.
-- ROADMAP: a new item **1i. Setup step, Settings tab and Info tabs** after item 1h, with its device checks not run yet. Item 1g and 1h stay as they are.
+`values/strings.xml` starts with `<string name="product_name" translatable="false">KeltKey</string>`. `app/build.gradle.kts`, above `android { }`:
+
+```kotlin
+// The product name is defined once, in values/strings.xml; app_name derives from it (setup-settings-info-tabs M20, T14).
+val productName: String = providers
+    .fileContents(layout.projectDirectory.file("src/main/res/values/strings.xml")).asText.get()
+    .let { Regex("""<string name="product_name" translatable="false">([A-Za-z0-9 ]+)</string>""").find(it)?.groupValues?.get(1) }
+    ?: throw GradleException("values/strings.xml needs <string name=\"product_name\" translatable=\"false\"> with letters, digits and spaces only.")
+```
+
+Inside `android { }`: `buildFeatures { compose = true; resValues = true }`; `buildTypes { debug { resValue("string", "app_name", "$productName Dev"); … } release { resValue("string", "app_name", productName) } }`. AGP 9.4.1's `ResValueGenerator` writes `translatable="false"` on every generated string, so lint's `MissingTranslation` does not apply. The value is a build input; anything but letters, digits and spaces fails the build at configuration, so no XML escaping question arises. `app/src/debug/res/values/strings.xml` is deleted; the manifest keeps `@string/app_name`.
+
+`ConditionReferenceHashPinTest` formats the en_US `welcome_confirm` with `product_name` from `values/strings.xml` and pins one constant, `REFERENCE_HASH = "c8c7d88c47f2e750"` (the release value, unchanged). The debug test and `DEBUG_STRINGS` go. The debug build's hash changes from `2f36899581e63419` to this value, so a debug install asks once for acceptance again (G1h M4).
+
+Data retention (M21): `applicationId = "net.keltsch.keltkey"` and `applicationIdSuffix = ".dev"`, the database name `keltkey.db`, the SharedPreferences files `app_settings`, `totp_settings`, `clipboard` and `keystore_prefs`, and the Keystore alias prefixes `kk_` (passkeys) and `kt_` (TOTP) stay exactly as they are. `tasks.md` verifies this on the diff and on the built APK.
+
+### 9.2 Splash screen (T15)
+
+`values/themes.xml`:
+
+```xml
+<style name="Base.Theme.KeltKey" parent="android:Theme.Material.Light.NoActionBar">
+  <!-- Splash screen: the logo without the icon's white background. -->
+  <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+</style>
+<style name="Theme.KeltKey" parent="Base.Theme.KeltKey"/>
+<style name="Theme.KeltKey.Transparent" parent="android:Theme.Translucent.NoTitleBar"/>
+```
+
+`values-night/themes.xml` (new): `<style name="Theme.KeltKey" parent="Base.Theme.KeltKey"><item name="android:windowSplashScreenBackground">@android:color/black</item></style>`. The platform splash screen (minSdk 34) reads the attribute from the launch activity's theme; the light theme keeps the default background.
+
+## 10. Tests
+
+`InfoRulesTest` covers §3:
+
+- `gateScreen` / `startScreen`: `SCREEN_LOCK` without a screen lock for every other input; then the blocking screen, Welcome and `SETUP` in the order of M2; `MAIN` once all are passed; `startScreen` never returns `INFO`.
+- `shownScreen`: the gate for every requested screen while one applies; `MAIN` for a requested gate screen once all are passed; `INFO` and `MAIN` as requested otherwise.
+- `isGate` for every `AppScreen`; `backTarget`: `MAIN` for `INFO`, `null` for every other screen.
+- `startView`: `CODES` only with TOTP codes on and the choice `CODES`. `shownView`: `CODES` becomes `PASSKEYS` while off, nothing else changes. `navigationViews`: the order *Passkeys*, *Codes*, *Settings*, without *Codes* while off.
+- `setupContinueShown`, `infoTabFor`, `showOffBadge` / `showOffCard` as before; the `acceptanceDate` tests stay.
+
+`StrongBoxRulesTest` covers `tryStrongBox` with the switch and `turnsOff` at 0, 2, 3, 4. `CheckFlowTest` covers the notice on `enter` with a failed import, on the third `rejectedRetry` (and its absence before), and that `startsAutoPrompt` holds right after the third retry. `ConditionReferenceHashPinTest` pins the one constant. `TranslationCatalogTest` checks the catalog and the folders.
+
+`TotpSettings`, `AppSettings`, `MainActivity` and the composables need Android and have no unit tests (no Robolectric, no instrumented tests); the device checks of [device-test.md](device-test.md) cover them.
+
+## 11. README and ROADMAP
+
+- **README, new section `## Screens`**, after *TOTP codes*, with three Mermaid `flowchart TD` graphs, each with a one-sentence lead. Node and edge labels are quoted strings. The graphs show:
+  1. *Start and gates:* KeltKey opens → "Screen lock set?" (no → screen-lock gate, which returns to the check after *Set screen lock*) → "Credential Manager?" (no → blocking screen) → "Welcome accepted?" (no → Welcome page → *Continue*) → "Setup done or turned on?" (no → setup step → turned on, or *Continue* with an unknown status) → "Start view" → *Passkeys* tab (also while TOTP codes are off) or *Codes* tab. A note node: back on a gate screen leaves the app.
+  2. *Main navigation:* the bar *Passkeys* · *Codes* (only while TOTP codes are on) · *Settings*; (i) from *Passkeys* and *Settings* → Info *Passkeys* tab, from *Codes* → Info *Codes* tab; the two Info tabs switch between each other; Info back → the tab (i) was tapped on; *Show passkeys* → *Passkeys*; *Show codes* (only while TOTP codes are on) → *Codes*; the "turned off" card on *Passkeys* and *Codes*: *Show settings* → *Settings*, close → hidden until the next fresh start; a passkey row → passkey detail → back; a code's long press or "…" → code management → back; back on a tab → leave the app.
+  3. *Adding a code:* Codes list "+" → camera screen ("+" → text screen while the camera is permanently denied); camera ↔ text (*Use text instead* / *Use camera instead*); *Use a picture instead* → Android's photo picker; a scanned or typed single code → check screen; a scanned export part → saved at once, next part or *Done* → list; picked or shared pictures (*Share* › KeltKey) and an `otpauth-migration://` link → result screen (a single code from one picture → check screen); an `otpauth://` link → saved at once into the TEE → code management; check screen: *Code accepted* → reminder or icon offer → list; *Code rejected, retry* on the StrongBox key → check screen with the TEE key; *Code rejected, cancel* → list; back on any add screen → list. A note node: shares and links are dropped while a gate is shown or TOTP codes are off.
+- **README text:** *Turning KeltKey on* (the screen-lock gate first; after setup the start view opens, not the Info page); *TOTP codes* (the bar *Passkeys*, *Codes*, *Settings*; the start view; turning TOTP codes off; the StrongBox switches and their automatic switch-off with the check screen's panel instead of the stop offer); *Security model and limitations* (the Info bullet: tabs *Passkeys*, *Codes*, buttons *Show passkeys*, *Show codes*; the Settings bullet: three sections with collapsed explanations; the screen-lock gate); *Dev and release builds* (`app_name` derives from `product_name`; texts say "KeltKey" also in the dev build except where they quote Android; installing a new KeltKey Dev over an older one keeps its data and asks for acceptance once).
+- **README *Maintainer-verified checks*:** the summary paragraph names checks 170–194 of [device-test.md](device-test.md) as not run yet; the list replaces the entries 170–182 by 170–194 with the titles of device-test.md; the notes under checks 129, 131 and 135 name the 1i change with the current wording and the new check numbers: 129 "*(Since 1i, the bar reads *Passkeys*, *Codes*, *Settings*, KeltKey opens on the start view, *Passkeys* by default, and with KeltKey turned off a fresh start opens the setup step until setup is done; see checks 176, 177 and 178.)*", 131 "*(Since 1i, each Info tab ends with *Show passkeys* above *Show codes*; see check 179.)*", 135 "*(Since 1i, there is no stop offer: the third rejection turns *Use StrongBox for SHA-1* off on the Settings tab and the check screen says so; see checks 185 and 186.)*".
+- **ROADMAP:** item **1i** describes the final state (screen-lock gate, setup step, start view, Settings tab with TOTP codes on/off, StrongBox switches and start view, Info tabs *Passkeys* / *Codes*, badge and card, product name, dark splash screen, screen graphs) with device checks 170–194 not run yet. Items 1g and 1h stay as they are.
