@@ -265,7 +265,6 @@
     <string name="icon_offer_set_domain">Nastavit doménu na %1$s</string>
     <string name="picture_delete_export">Nyní smažte všechny obrázky tohoto exportu: dohromady obsahují tajné klíče všech jeho účtů a kdokoli je získá, může vytvářet stejné kódy.</string>
     <string name="code_manage">Spravovat kód</string>
-    <string name="try_strongbox_again">Zkusit znovu StrongBox pro %1$s</string>
     <string name="prompt_delete_code_title">Trvale smazat kód pro %1$s</string>
     <string name="prompt_delete_code_subtitle">Nejdříve vypněte 2FA na %1$s, jinak můžete přijít o přístup.</string>
     <string name="label_origin">Původ:</string>
@@ -312,10 +311,6 @@
     <string name="code_rejected_retry">Kód odmítnut, zkusit znovu</string>
     <string name="code_rejected_retry_subtext">KeltKey uloží klíč jinak</string>
     <string name="code_rejected_cancel">Kód odmítnut, zrušit</string>
-    <string name="strongbox_stop_title">StrongBox opakovaně selhává</string>
-    <string name="strongbox_stop_body">Kódy z klíčů StrongBox pro %1$s byly nejméně třikrát po sobě odmítnuty. KeltKey může nové kódy %1$s ukládat jen do TEE.</string>
-    <string name="strongbox_stop">Přestat používat StrongBox pro %1$s</string>
-    <string name="strongbox_keep">Zkoušet dál</string>
     <string name="code_error_software">Tento telefon nemohl uložit klíč do modulu StrongBox nebo TEE, a proto KeltKey kód odmítl.</string>
     <string name="code_error_import">KeltKey nemohl uložit klíč do modulu StrongBox nebo TEE. Zkuste to prosím znovu.</string>
     <string name="code_error_save">KeltKey nemohl kód uložit. Zkuste to prosím znovu.</string>
@@ -360,8 +355,6 @@
     <string name="nav_settings_off">Nastavení, %1$s je vypnutý</string>
     <string name="setup_step_intro">Zapněte %1$s jako poskytovatele přístupových klíčů, abyste dokončili konfiguraci. Do té doby %1$s nemůže vytvářet přístupové klíče.</string>
     <string name="settings_provider_heading">Poskytovatel přístupových klíčů</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s přestal pro níže uvedené algoritmy používat StrongBox a jejich nové kódy ukládá jen do TEE. Opětovný pokus o StrongBox se týká jen nových kódů; stávající kódy zůstanou beze změny.</string>
     <string name="provider_off_card">%1$s je vypnutý jako poskytovatel přístupových klíčů, takže weby nemohou používat vaše přístupové klíče z aplikace %1$s.</string>
     <string name="provider_off_card_settings">Zobrazit nastavení</string>
     <string name="provider_off_card_dismiss">Zavřít</string>

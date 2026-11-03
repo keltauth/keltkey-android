@@ -255,7 +255,6 @@
     <string name="icon_offer_set_domain">Setează domeniul la %1$s</string>
     <string name="picture_delete_export">Acum șterge toate imaginile acestui export: împreună conțin cheile secrete ale tuturor conturilor sale și oricine le obține poate genera aceleași coduri.</string>
     <string name="code_manage">Gestionează codul</string>
-    <string name="try_strongbox_again">Încearcă din nou StrongBox pentru %1$s</string>
     <string name="prompt_delete_code_title">Șterge definitiv codul pentru %1$s</string>
     <string name="prompt_delete_code_subtitle">Dezactivează mai întâi 2FA pe %1$s, altfel poți pierde accesul.</string>
     <string name="label_origin">Origine:</string>
@@ -302,10 +301,6 @@
     <string name="code_rejected_retry">Cod respins, reîncearcă</string>
     <string name="code_rejected_retry_subtext">KeltKey va stoca cheia altfel</string>
     <string name="code_rejected_cancel">Cod respins, anulează</string>
-    <string name="strongbox_stop_title">StrongBox eșuează în continuare</string>
-    <string name="strongbox_stop_body">Codurile din cheile StrongBox pentru %1$s au fost respinse de cel puțin trei ori la rând. KeltKey poate stoca noile coduri %1$s doar în TEE.</string>
-    <string name="strongbox_stop">Nu mai folosi StrongBox pentru %1$s</string>
-    <string name="strongbox_keep">Încearcă în continuare</string>
     <string name="code_error_software">Acest telefon nu a putut stoca cheia în StrongBox sau TEE, așa că KeltKey a refuzat codul.</string>
     <string name="code_error_import">KeltKey nu a putut stoca cheia în StrongBox sau TEE. Încearcă din nou.</string>
     <string name="code_error_save">KeltKey nu a putut salva codul. Încearcă din nou.</string>
@@ -347,8 +342,6 @@
     <string name="nav_settings_off">Setări, serviciul %1$s este dezactivat</string>
     <string name="setup_step_intro">Activează %1$s ca furnizor de chei de acces ca să finalizezi configurarea. Până atunci, %1$s nu poate crea chei de acces.</string>
     <string name="settings_provider_heading">Furnizor de chei de acces</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s nu mai folosește StrongBox pentru algoritmii de mai jos și stochează codurile lor noi doar în TEE. O nouă încercare cu StrongBox afectează doar codurile noi; codurile existente rămân neschimbate.</string>
     <string name="provider_off_card">Serviciul %1$s este dezactivat ca furnizor de chei de acces, așa că site-urile nu pot folosi cheile tale de acces din %1$s.</string>
     <string name="provider_off_card_settings">Afișează setările</string>
     <string name="provider_off_card_dismiss">Închide</string>

@@ -253,7 +253,6 @@
     <string name="icon_offer_set_domain">Set the domain to %1$s</string>
     <string name="picture_delete_export">Now delete every picture of this export: together they hold the secret keys of all its accounts, and anyone who gets them can create the same codes.</string>
     <string name="code_manage">Manage code</string>
-    <string name="try_strongbox_again">Try StrongBox again for %1$s</string>
     <string name="prompt_delete_code_title">Delete code for %1$s for good</string>
     <string name="prompt_delete_code_subtitle">Turn off 2FA at %1$s first, or you may lose access.</string>
     <string name="label_origin">Origin:</string>
@@ -301,10 +300,6 @@
     <string name="code_rejected_retry">Code rejected, retry</string>
     <string name="code_rejected_retry_subtext">KeltKey will store the key differently</string>
     <string name="code_rejected_cancel">Code rejected, cancel</string>
-    <string name="strongbox_stop_title">StrongBox keeps failing</string>
-    <string name="strongbox_stop_body">Codes from StrongBox keys for %1$s were rejected at least three times in a row. KeltKey can store new %1$s codes in the TEE only.</string>
-    <string name="strongbox_stop">Stop using StrongBox for %1$s</string>
-    <string name="strongbox_keep">Keep trying</string>
     <string name="code_error_software">This phone could not store the key in StrongBox or the TEE, so KeltKey refused the code.</string>
     <string name="code_error_import">KeltKey could not store the key in StrongBox or the TEE. Please try again.</string>
     <string name="code_error_save">KeltKey could not save the code. Please try again.</string>
@@ -343,8 +338,6 @@
     <string name="nav_settings_off">Settings, %1$s is turned off</string>
     <string name="setup_step_intro">Turn on %1$s as a passkey provider to finish the setup. Until then, %1$s cannot create passkeys.</string>
     <string name="settings_provider_heading">Passkey provider</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s has stopped using StrongBox for the algorithms below and stores their new codes in the TEE only. Trying StrongBox again affects only new codes; existing codes stay as they are.</string>
     <string name="provider_off_card">%1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys.</string>
     <string name="provider_off_card_settings">Show settings</string>
     <string name="provider_off_card_dismiss">Dismiss</string>

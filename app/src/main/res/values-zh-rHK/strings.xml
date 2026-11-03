@@ -240,7 +240,6 @@
     <string name="icon_offer_set_domain">將網域設為 %1$s</string>
     <string name="picture_delete_export">請立即刪除此匯出內容的所有圖片：這些圖片合起來含有當中所有帳戶的秘密金鑰，任何取得圖片的人都能產生相同的驗證碼。</string>
     <string name="code_manage">管理驗證碼</string>
-    <string name="try_strongbox_again">為 %1$s 再次嘗試使用 StrongBox</string>
     <string name="prompt_delete_code_title">永久刪除 %1$s 的驗證碼</string>
     <string name="prompt_delete_code_subtitle">請先在 %1$s 關閉 2FA，否則你可能無法再存取帳戶。</string>
     <string name="label_origin">來源：</string>
@@ -287,10 +286,6 @@
     <string name="code_rejected_retry">驗證碼被拒，重試</string>
     <string name="code_rejected_retry_subtext">KeltKey 將改用其他方式儲存金鑰</string>
     <string name="code_rejected_cancel">驗證碼被拒，取消</string>
-    <string name="strongbox_stop_title">StrongBox 屢次失敗</string>
-    <string name="strongbox_stop_body">來自 %1$s StrongBox 金鑰的驗證碼已連續被拒至少三次。KeltKey 只可將新的 %1$s 驗證碼儲存在 TEE 中。</string>
-    <string name="strongbox_stop">停止為 %1$s 使用 StrongBox</string>
-    <string name="strongbox_keep">繼續嘗試</string>
     <string name="code_error_software">此手機無法將金鑰儲存在 StrongBox 或 TEE 中，因此 KeltKey 拒絕了此驗證碼。</string>
     <string name="code_error_import">KeltKey 無法將金鑰儲存在 StrongBox 或 TEE 中，請再試一次。</string>
     <string name="code_error_save">KeltKey 無法儲存驗證碼，請再試一次。</string>
@@ -326,8 +321,6 @@
     <string name="nav_settings_off">設定，%1$s 已關閉</string>
     <string name="setup_step_intro">請將 %1$s 開啟為密鑰供應商，以完成設定。在此之前，%1$s 無法建立密鑰。</string>
     <string name="settings_provider_heading">密鑰供應商</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s 已停止為下列演算法使用 StrongBox，並只會將這些演算法的新驗證碼儲存在 TEE 中。再次嘗試使用 StrongBox 只會影響新的驗證碼；現有的驗證碼維持不變。</string>
     <string name="provider_off_card">%1$s 的密鑰供應商功能已關閉，因此網站無法使用你在 %1$s 中的密鑰。</string>
     <string name="provider_off_card_settings">顯示設定</string>
     <string name="provider_off_card_dismiss">關閉</string>

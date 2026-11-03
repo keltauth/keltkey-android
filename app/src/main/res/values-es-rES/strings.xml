@@ -255,7 +255,6 @@
     <string name="icon_offer_set_domain">Establecer el dominio en %1$s</string>
     <string name="picture_delete_export">Ahora elimina todas las imágenes de esta exportación: juntas contienen las claves secretas de todas sus cuentas, y cualquiera que las consiga puede generar los mismos códigos.</string>
     <string name="code_manage">Gestionar código</string>
-    <string name="try_strongbox_again">Volver a probar StrongBox para %1$s</string>
     <string name="prompt_delete_code_title">Eliminar definitivamente el código de %1$s</string>
     <string name="prompt_delete_code_subtitle">Desactiva primero la 2FA en %1$s o podrías perder el acceso.</string>
     <string name="label_origin">Origen:</string>
@@ -302,10 +301,6 @@
     <string name="code_rejected_retry">Código rechazado, reintentar</string>
     <string name="code_rejected_retry_subtext">KeltKey guardará la clave de otra forma</string>
     <string name="code_rejected_cancel">Código rechazado, cancelar</string>
-    <string name="strongbox_stop_title">StrongBox sigue fallando</string>
-    <string name="strongbox_stop_body">Los códigos de claves StrongBox para %1$s se han rechazado al menos tres veces seguidas. KeltKey puede guardar los nuevos códigos %1$s solo en el TEE.</string>
-    <string name="strongbox_stop">Dejar de usar StrongBox para %1$s</string>
-    <string name="strongbox_keep">Seguir intentándolo</string>
     <string name="code_error_software">Este teléfono no ha podido guardar la clave en el StrongBox o el TEE, así que KeltKey ha rechazado el código.</string>
     <string name="code_error_import">KeltKey no ha podido guardar la clave en el StrongBox o el TEE. Vuelve a intentarlo.</string>
     <string name="code_error_save">KeltKey no ha podido guardar el código. Vuelve a intentarlo.</string>
@@ -347,8 +342,6 @@
     <string name="nav_settings_off">Ajustes, %1$s está desactivado</string>
     <string name="setup_step_intro">Activa %1$s como proveedor de llaves de acceso para completar la configuración. Hasta entonces, %1$s no puede crear llaves de acceso.</string>
     <string name="settings_provider_heading">Proveedor de llaves de acceso</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s ha dejado de usar StrongBox para los algoritmos siguientes y guarda sus nuevos códigos solo en el TEE. Volver a probar StrongBox solo afecta a los códigos nuevos; los códigos existentes no cambian.</string>
     <string name="provider_off_card">%1$s está desactivado como proveedor de llaves de acceso, así que los sitios web no pueden usar tus llaves de acceso de %1$s.</string>
     <string name="provider_off_card_settings">Ver ajustes</string>
     <string name="provider_off_card_dismiss">Cerrar</string>

@@ -212,7 +212,7 @@ class AddCodeViewModel(
             _scan.value = null
             _received.value = null
             _pending.value = result
-            _check.value = CheckFlow.enter(result.strongBoxSucceeded)
+            _check.value = CheckFlow.enter(result.strongBoxSucceeded, result.strongBoxFailed)
         }
     }
 
@@ -631,8 +631,10 @@ class AddCodeViewModel(
 
     /**
      * *Code rejected, retry* on the StrongBox key (M8, M9): the StrongBox alias goes, the algorithm's
-     * counter counts up, and the TEE key's code follows after a new prompt; at three the stop dialog
-     * comes first (`CheckState.stopOffer`).
+     * counter counts up, and the TEE key's code follows after a new prompt. At the third rejection
+     * KeltKey turns the algorithm's StrongBox switch off and the check screen shows an inline panel,
+     * no dialog (setup-settings-info-tabs M18 b, T13): [CheckFlow.rejectedRetry] decides the panel
+     * and [TotpSettings.recordRetry] the switch, both from the same stored count.
      */
     fun rejectRetry() {
         val s = _check.value ?: return
@@ -645,14 +647,6 @@ class AddCodeViewModel(
             importer.discardStrongBox(p)
             withContext(Dispatchers.IO) { totpSettings.recordRetry(p.algorithm) }
         }
-    }
-
-    /** The stop dialog was answered: [stop] stops StrongBox for the entry's algorithm (M9); the TEE code follows. */
-    fun stopOfferAnswered(stop: Boolean) {
-        val s = _check.value ?: return
-        val p = _pending.value ?: return
-        if (stop) viewModelScope.launch(Dispatchers.IO) { totpSettings.stop(p.algorithm) }
-        _check.value = CheckFlow.stopOfferAnswered(s)
     }
 
     /** *Code rejected, cancel* on the TEE key: both aliases go, nothing is saved (R4.5). */
@@ -693,6 +687,7 @@ class AddCodeViewModel(
         channel = p.channel,
         domain = p.domain,
         imageUrl = p.imageUrl,
+        strongBoxFailed = p.strongBoxFailed,
     )
 
     private companion object {

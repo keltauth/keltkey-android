@@ -246,7 +246,6 @@
     <string name="icon_offer_set_domain">Alan adını %1$s olarak ayarla</string>
     <string name="picture_delete_export">Şimdi bu dışa aktarmanın tüm görüntülerini silin: birlikte tüm hesaplarının gizli anahtarlarını içerirler ve bunları ele geçiren herkes aynı kodları oluşturabilir.</string>
     <string name="code_manage">Kodu yönet</string>
-    <string name="try_strongbox_again">%1$s için StrongBox kullanmayı yeniden dene</string>
     <string name="prompt_delete_code_title">%1$s için kodu kalıcı olarak sil</string>
     <string name="prompt_delete_code_subtitle">Önce %1$s üzerinde 2FA’yı kapatın, aksi takdirde erişimi kaybedebilirsiniz.</string>
     <string name="label_origin">Kaynak:</string>
@@ -293,10 +292,6 @@
     <string name="code_rejected_retry">Kod reddedildi, tekrar dene</string>
     <string name="code_rejected_retry_subtext">KeltKey anahtarı farklı bir şekilde saklayacak</string>
     <string name="code_rejected_cancel">Kod reddedildi, iptal</string>
-    <string name="strongbox_stop_title">StrongBox sürekli başarısız oluyor</string>
-    <string name="strongbox_stop_body">%1$s için StrongBox anahtarlarından gelen kodlar art arda en az üç kez reddedildi. KeltKey yeni %1$s kodlarını yalnızca TEE’de saklayabilir.</string>
-    <string name="strongbox_stop">%1$s için StrongBox kullanmayı bırak</string>
-    <string name="strongbox_keep">Denemeye devam et</string>
     <string name="code_error_software">Bu telefon anahtarı StrongBox’ta veya TEE’de saklayamadığı için KeltKey kodu reddetti.</string>
     <string name="code_error_import">KeltKey, anahtarı StrongBox’ta veya TEE’de saklayamadı. Lütfen tekrar deneyin.</string>
     <string name="code_error_save">KeltKey, kodu kaydedemedi. Lütfen tekrar deneyin.</string>
@@ -335,8 +330,6 @@
     <string name="nav_settings_off">Ayarlar, %1$s kapalı</string>
     <string name="setup_step_intro">Kurulumu tamamlamak için %1$s uygulamasını geçiş anahtarı sağlayıcısı olarak açın. O zamana kadar %1$s geçiş anahtarı oluşturamaz.</string>
     <string name="settings_provider_heading">Geçiş anahtarı sağlayıcısı</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s, aşağıdaki algoritmalar için StrongBox kullanmayı bıraktı ve bunların yeni kodlarını yalnızca TEE’de saklıyor. StrongBox’ı yeniden denemek yalnızca yeni kodları etkiler; mevcut kodlar olduğu gibi kalır.</string>
     <string name="provider_off_card">%1$s, geçiş anahtarı sağlayıcısı olarak kapalı. Bu nedenle siteler %1$s uygulamasındaki geçiş anahtarlarınızı kullanamaz.</string>
     <string name="provider_off_card_settings">Ayarları göster</string>
     <string name="provider_off_card_dismiss">Kapat</string>

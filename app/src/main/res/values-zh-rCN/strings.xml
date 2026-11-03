@@ -239,7 +239,6 @@
     <string name="icon_offer_set_domain">将网域设为 %1$s</string>
     <string name="picture_delete_export">请立即删除此导出内容的所有图片：这些图片合在一起包含其中所有账号的密钥，任何获得它们的人都能生成相同的验证码。</string>
     <string name="code_manage">管理验证码</string>
-    <string name="try_strongbox_again">针对 %1$s 重新尝试使用 StrongBox</string>
     <string name="prompt_delete_code_title">永久删除 %1$s 的验证码</string>
     <string name="prompt_delete_code_subtitle">请先在 %1$s 关闭 2FA，否则您可能会失去访问权限。</string>
     <string name="label_origin">来源：</string>
@@ -286,10 +285,6 @@
     <string name="code_rejected_retry">验证码被拒绝，重试</string>
     <string name="code_rejected_retry_subtext">KeltKey 将以其他方式存储密钥</string>
     <string name="code_rejected_cancel">验证码被拒绝，取消</string>
-    <string name="strongbox_stop_title">StrongBox 屡次失败</string>
-    <string name="strongbox_stop_body">来自 %1$s StrongBox 密钥的验证码已连续至少三次被拒绝。KeltKey 只能将新的 %1$s 验证码存储在 TEE 中。</string>
-    <string name="strongbox_stop">针对 %1$s 停止使用 StrongBox</string>
-    <string name="strongbox_keep">继续尝试</string>
     <string name="code_error_software">这部手机无法将密钥存储在 StrongBox 或 TEE 中，因此 KeltKey 拒绝了该验证码。</string>
     <string name="code_error_import">KeltKey 无法将密钥存储在 StrongBox 或 TEE 中，请重试。</string>
     <string name="code_error_save">KeltKey 无法保存验证码，请重试。</string>
@@ -325,8 +320,6 @@
     <string name="nav_settings_off">设置，%1$s 已关闭</string>
     <string name="setup_step_intro">请将 %1$s 开启为通行密钥提供方，以完成设置。在此之前，%1$s 无法创建通行密钥。</string>
     <string name="settings_provider_heading">通行密钥提供方</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s 已停止对以下算法使用 StrongBox，并只将这些算法的新验证码存储在 TEE 中。重新尝试使用 StrongBox 只会影响新验证码；现有验证码保持不变。</string>
     <string name="provider_off_card">%1$s 作为通行密钥提供方已关闭，因此网站无法使用您在 %1$s 中的通行密钥。</string>
     <string name="provider_off_card_settings">显示设置</string>
     <string name="provider_off_card_dismiss">关闭</string>

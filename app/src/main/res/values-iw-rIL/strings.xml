@@ -261,7 +261,6 @@
     <string name="icon_offer_set_domain">הגדרת הדומיין ל-⁨%1$s⁩</string>
     <string name="picture_delete_export">עכשיו צריך למחוק כל תמונה של הייצוא הזה: יחד הן מכילות את המפתחות הסודיים של כל החשבונות שבו, וכל מי שמשיג אותן יכול ליצור את אותם קודים.</string>
     <string name="code_manage">ניהול הקוד</string>
-    <string name="try_strongbox_again">ניסיון חוזר של StrongBox עבור %1$s</string>
     <string name="prompt_delete_code_title">מחיקה לצמיתות של הקוד עבור ⁨%1$s⁩</string>
     <string name="prompt_delete_code_subtitle">יש להשבית קודם את האימות הדו-שלבי (2FA) ב-⁨%1$s⁩, אחרת הגישה עלולה להיחסם.</string>
     <string name="label_origin">מקור:</string>
@@ -308,10 +307,6 @@
     <string name="code_rejected_retry">הקוד נדחה, ניסיון חוזר</string>
     <string name="code_rejected_retry_subtext">האפליקציה KeltKey תשמור את המפתח בדרך אחרת</string>
     <string name="code_rejected_cancel">הקוד נדחה, ביטול</string>
-    <string name="strongbox_stop_title">StrongBox ממשיך להיכשל</string>
-    <string name="strongbox_stop_body">קודים ממפתחות StrongBox עבור %1$s נדחו לפחות שלוש פעמים ברציפות. האפליקציה KeltKey יכולה לשמור קודים חדשים של %1$s רק ב-TEE.</string>
-    <string name="strongbox_stop">הפסקת השימוש ב-StrongBox עבור %1$s</string>
-    <string name="strongbox_keep">המשך ניסיונות</string>
     <string name="code_error_software">הטלפון הזה לא הצליח לשמור את המפתח ב-StrongBox או ב-TEE, ולכן האפליקציה KeltKey דחתה את הקוד.</string>
     <string name="code_error_import">האפליקציה KeltKey לא הצליחה לשמור את המפתח ב-StrongBox או ב-TEE. צריך לנסות שוב.</string>
     <string name="code_error_save">האפליקציה KeltKey לא הצליחה לשמור את הקוד. צריך לנסות שוב.</string>
@@ -353,8 +348,6 @@
     <string name="nav_settings_off">הגדרות, האפליקציה %1$s מושבתת</string>
     <string name="setup_step_intro">כדי לסיים את ההגדרה, צריך להפעיל את %1$s כספק של מפתחות גישה. עד אז, האפליקציה %1$s לא יכולה ליצור מפתחות גישה.</string>
     <string name="settings_provider_heading">ספק של מפתחות גישה</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">האפליקציה %1$s הפסיקה להשתמש ב-StrongBox עבור האלגוריתמים שבהמשך, והיא שומרת את הקודים החדשים שלהם רק ב-TEE. ניסיון חוזר של StrongBox משפיע רק על קודים חדשים; קודים קיימים נשארים כמו שהם.</string>
     <string name="provider_off_card">האפליקציה %1$s מושבתת כספק של מפתחות גישה, ולכן אתרים לא יכולים להשתמש במפתחות הגישה שנשמרו ב-%1$s.</string>
     <string name="provider_off_card_settings">הצגת ההגדרות</string>
     <string name="provider_off_card_dismiss">סגירה</string>

@@ -246,7 +246,6 @@
     <string name="icon_offer_set_domain">Ορισμός τομέα σε %1$s</string>
     <string name="picture_delete_export">Διαγράψτε τώρα όλες τις εικόνες αυτής της εξαγωγής: μαζί περιέχουν τα μυστικά κλειδιά όλων των λογαριασμών της και οποιοσδήποτε τις αποκτήσει μπορεί να δημιουργήσει τους ίδιους κωδικούς.</string>
     <string name="code_manage">Διαχείριση κωδικού</string>
-    <string name="try_strongbox_again">Νέα δοκιμή StrongBox για %1$s</string>
     <string name="prompt_delete_code_title">Οριστική διαγραφή κωδικού για %1$s</string>
     <string name="prompt_delete_code_subtitle">Απενεργοποιήστε πρώτα το 2FA στο %1$s, διαφορετικά μπορεί να χάσετε την πρόσβαση.</string>
     <string name="label_origin">Προέλευση:</string>
@@ -293,10 +292,6 @@
     <string name="code_rejected_retry">Ο κωδικός απορρίφθηκε, νέα δοκιμή</string>
     <string name="code_rejected_retry_subtext">Το KeltKey θα αποθηκεύσει το κλειδί διαφορετικά</string>
     <string name="code_rejected_cancel">Ο κωδικός απορρίφθηκε, ακύρωση</string>
-    <string name="strongbox_stop_title">Το StrongBox αποτυγχάνει συνεχώς</string>
-    <string name="strongbox_stop_body">Οι κωδικοί από κλειδιά StrongBox για %1$s απορρίφθηκαν τουλάχιστον τρεις φορές στη σειρά. Το KeltKey μπορεί να αποθηκεύει νέους κωδικούς %1$s μόνο στο TEE.</string>
-    <string name="strongbox_stop">Διακοπή χρήσης του StrongBox για %1$s</string>
-    <string name="strongbox_keep">Συνέχιση προσπαθειών</string>
     <string name="code_error_software">Αυτό το τηλέφωνο δεν μπόρεσε να αποθηκεύσει το κλειδί στο StrongBox ή στο TEE, γι’ αυτό το KeltKey απέρριψε τον κωδικό.</string>
     <string name="code_error_import">Το KeltKey δεν μπόρεσε να αποθηκεύσει το κλειδί στο StrongBox ή στο TEE. Δοκιμάστε ξανά.</string>
     <string name="code_error_save">Το KeltKey δεν μπόρεσε να αποθηκεύσει τον κωδικό. Δοκιμάστε ξανά.</string>
@@ -335,8 +330,6 @@
     <string name="nav_settings_off">Ρυθμίσεις, το %1$s είναι απενεργοποιημένο</string>
     <string name="setup_step_intro">Ενεργοποιήστε το %1$s ως πάροχο κλειδιών πρόσβασης για να ολοκληρώσετε τη ρύθμιση. Μέχρι τότε, το %1$s δεν μπορεί να δημιουργεί κλειδιά πρόσβασης.</string>
     <string name="settings_provider_heading">Πάροχος κλειδιών πρόσβασης</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">Το %1$s σταμάτησε να χρησιμοποιεί το StrongBox για τους παρακάτω αλγορίθμους και αποθηκεύει τους νέους κωδικούς τους μόνο στο TEE. Μια νέα δοκιμή του StrongBox επηρεάζει μόνο τους νέους κωδικούς, ενώ οι υπάρχοντες κωδικοί παραμένουν ως έχουν.</string>
     <string name="provider_off_card">Το %1$s είναι απενεργοποιημένο ως πάροχος κλειδιών πρόσβασης, επομένως οι ιστότοποι δεν μπορούν να χρησιμοποιήσουν τα κλειδιά πρόσβασής σας στο %1$s.</string>
     <string name="provider_off_card_settings">Εμφάνιση ρυθμίσεων</string>
     <string name="provider_off_card_dismiss">Κλείσιμο</string>

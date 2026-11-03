@@ -264,7 +264,6 @@
     <string name="icon_offer_set_domain">Установити домен %1$s</string>
     <string name="picture_delete_export">Тепер видаліть усі зображення цього експорту: разом вони містять секретні ключі всіх його облікових записів, і будь-хто, хто їх отримає, зможе створювати ті самі коди.</string>
     <string name="code_manage">Керувати кодом</string>
-    <string name="try_strongbox_again">Спробувати StrongBox знову для %1$s</string>
     <string name="prompt_delete_code_title">Остаточно видалити код для %1$s</string>
     <string name="prompt_delete_code_subtitle">Спершу вимкніть 2FA на %1$s, інакше ви можете втратити доступ.</string>
     <string name="label_origin">Походження:</string>
@@ -311,10 +310,6 @@
     <string name="code_rejected_retry">Код відхилено, повторити</string>
     <string name="code_rejected_retry_subtext">KeltKey збереже ключ інакше</string>
     <string name="code_rejected_cancel">Код відхилено, скасувати</string>
-    <string name="strongbox_stop_title">StrongBox постійно не працює</string>
-    <string name="strongbox_stop_body">Коди з ключів StrongBox для %1$s відхилено щонайменше тричі поспіль. KeltKey може зберігати нові коди %1$s лише в TEE.</string>
-    <string name="strongbox_stop">Більше не використовувати StrongBox для %1$s</string>
-    <string name="strongbox_keep">Пробувати далі</string>
     <string name="code_error_software">Цьому телефону не вдалося зберегти ключ у StrongBox або TEE, тому KeltKey відхилив код.</string>
     <string name="code_error_import">KeltKey не вдалося зберегти ключ у StrongBox або TEE. Повторіть спробу.</string>
     <string name="code_error_save">KeltKey не вдалося зберегти код. Повторіть спробу.</string>
@@ -359,8 +354,6 @@
     <string name="nav_settings_off">Налаштування, %1$s вимкнено</string>
     <string name="setup_step_intro">Увімкніть %1$s як постачальника ключів доступу, щоб завершити початкове налаштування. Доти %1$s не може створювати ключі доступу.</string>
     <string name="settings_provider_heading">Постачальник ключів доступу</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s більше не використовує StrongBox для наведених нижче алгоритмів і зберігає їхні нові коди лише в TEE. Повторна спроба StrongBox стосується лише нових кодів; наявні коди залишаються без змін.</string>
     <string name="provider_off_card">%1$s вимкнено як постачальника ключів доступу, тому сайти не можуть використовувати ваші ключі доступу в %1$s.</string>
     <string name="provider_off_card_settings">Показати налаштування</string>
     <string name="provider_off_card_dismiss">Закрити</string>

@@ -255,7 +255,6 @@
     <string name="icon_offer_set_domain">Defineix el domini com a %1$s</string>
     <string name="picture_delete_export">Ara suprimeix totes les imatges d’aquesta exportació: juntes contenen les claus secretes de tots els seus comptes, i qualsevol que les obtingui pot generar els mateixos codis.</string>
     <string name="code_manage">Gestiona el codi</string>
-    <string name="try_strongbox_again">Torna a provar StrongBox per a %1$s</string>
     <string name="prompt_delete_code_title">Suprimeix definitivament el codi de %1$s</string>
     <string name="prompt_delete_code_subtitle">Desactiva primer la 2FA a %1$s o podries perdre l’accés.</string>
     <string name="label_origin">Origen:</string>
@@ -302,10 +301,6 @@
     <string name="code_rejected_retry">Codi rebutjat, torna-ho a provar</string>
     <string name="code_rejected_retry_subtext">KeltKey desarà la clau d’una altra manera</string>
     <string name="code_rejected_cancel">Codi rebutjat, cancel·la</string>
-    <string name="strongbox_stop_title">StrongBox continua fallant</string>
-    <string name="strongbox_stop_body">Els codis de claus StrongBox per a %1$s s’han rebutjat almenys tres vegades seguides. KeltKey només pot desar els codis %1$s nous al TEE.</string>
-    <string name="strongbox_stop">Deixa d’utilitzar StrongBox per a %1$s</string>
-    <string name="strongbox_keep">Continua provant-ho</string>
     <string name="code_error_software">Aquest telèfon no ha pogut desar la clau al StrongBox o al TEE, de manera que KeltKey ha rebutjat el codi.</string>
     <string name="code_error_import">KeltKey no ha pogut desar la clau al StrongBox o al TEE. Torna-ho a provar.</string>
     <string name="code_error_save">KeltKey no ha pogut desar el codi. Torna-ho a provar.</string>
@@ -347,8 +342,6 @@
     <string name="nav_settings_off">Configuració, %1$s està desactivat</string>
     <string name="setup_step_intro">Activa %1$s com a proveïdor de claus d’accés per completar la configuració. Fins aleshores, %1$s no pot crear claus d’accés.</string>
     <string name="settings_provider_heading">Proveïdor de claus d’accés</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s ha deixat d’utilitzar StrongBox per als algoritmes següents i desa els seus codis nous només al TEE. Tornar a provar StrongBox només afecta els codis nous; els codis existents no canvien.</string>
     <string name="provider_off_card">%1$s està desactivat com a proveïdor de claus d’accés, de manera que els llocs web no poden utilitzar les teves claus d’accés de %1$s.</string>
     <string name="provider_off_card_settings">Mostra la configuració</string>
     <string name="provider_off_card_dismiss">Tanca</string>

@@ -287,7 +287,6 @@
     <string name="icon_offer_set_domain">ضبط النطاق على ⁨%1$s⁩</string>
     <string name="picture_delete_export">احذف الآن كل صور هذا الملف المصدَّر، فهي معًا تحتوي على المفاتيح السرية لكل حساباته، ويمكن لأي شخص يحصل عليها إنشاء الرموز نفسها.</string>
     <string name="code_manage">إدارة الرمز</string>
-    <string name="try_strongbox_again">إعادة تجربة StrongBox مع %1$s</string>
     <string name="prompt_delete_code_title">حذف رمز ⁨%1$s⁩ نهائيًا</string>
     <string name="prompt_delete_code_subtitle">أوقف المصادقة الثنائية (2FA) في ⁨%1$s⁩ أولًا، وإلا فقد تفقد إمكانية الوصول.</string>
     <string name="label_origin">المصدر:</string>
@@ -334,10 +333,6 @@
     <string name="code_rejected_retry">تم رفض الرمز، إعادة المحاولة</string>
     <string name="code_rejected_retry_subtext">سيخزّن KeltKey المفتاح بطريقة مختلفة</string>
     <string name="code_rejected_cancel">تم رفض الرمز، إلغاء</string>
-    <string name="strongbox_stop_title">يستمر StrongBox في الفشل</string>
-    <string name="strongbox_stop_body">تم رفض الرموز الصادرة عن مفاتيح StrongBox لـ %1$s ثلاث مرات متتالية على الأقل. لا يمكن لـ KeltKey تخزين رموز %1$s الجديدة إلا في TEE.</string>
-    <string name="strongbox_stop">إيقاف استخدام StrongBox مع %1$s</string>
-    <string name="strongbox_keep">مواصلة المحاولة</string>
     <string name="code_error_software">تعذّر على هذا الهاتف تخزين المفتاح في StrongBox أو TEE، لذا رفض KeltKey الرمز.</string>
     <string name="code_error_import">تعذّر على KeltKey تخزين المفتاح في StrongBox أو TEE. يُرجى المحاولة مرة أخرى.</string>
     <string name="code_error_save">تعذّر على KeltKey حفظ الرمز. يُرجى المحاولة مرة أخرى.</string>
@@ -388,8 +383,6 @@
     <string name="nav_settings_off">الإعدادات، تم إيقاف %1$s</string>
     <string name="setup_step_intro">فعِّل %1$s كمقدّم لمفاتيح المرور لإكمال الإعداد. لن يتمكّن %1$s من إنشاء مفاتيح مرور حتى ذلك الحين.</string>
     <string name="settings_provider_heading">مقدّم مفاتيح المرور</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">توقّف %1$s عن استخدام StrongBox للخوارزميات أدناه، ولم يعد يخزّن رموزها الجديدة إلا في TEE. لا تؤثّر إعادة تجربة StrongBox إلا على الرموز الجديدة، وتبقى الرموز الحالية كما هي.</string>
     <string name="provider_off_card">تم إيقاف %1$s كمقدّم لمفاتيح المرور، لذا لا يمكن للمواقع استخدام مفاتيح المرور الخاصة بك في %1$s.</string>
     <string name="provider_off_card_settings">عرض الإعدادات</string>
     <string name="provider_off_card_dismiss">إغلاق</string>

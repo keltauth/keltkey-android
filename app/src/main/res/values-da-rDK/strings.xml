@@ -246,7 +246,6 @@
     <string name="icon_offer_set_domain">Angiv domænet til %1$s</string>
     <string name="picture_delete_export">Slet nu alle billeder af denne eksport: tilsammen indeholder billederne de hemmelige nøgler til alle dens konti, og alle, der får fat i dem, kan oprette de samme koder.</string>
     <string name="code_manage">Administrer kode</string>
-    <string name="try_strongbox_again">Prøv StrongBox igen for %1$s</string>
     <string name="prompt_delete_code_title">Slet kode til %1$s permanent</string>
     <string name="prompt_delete_code_subtitle">Slå 2FA fra hos %1$s først, ellers kan du miste adgangen.</string>
     <string name="label_origin">Oprindelse:</string>
@@ -293,10 +292,6 @@
     <string name="code_rejected_retry">Koden blev afvist, prøv igen</string>
     <string name="code_rejected_retry_subtext">KeltKey gemmer nøglen på en anden måde</string>
     <string name="code_rejected_cancel">Koden blev afvist, annuller</string>
-    <string name="strongbox_stop_title">StrongBox mislykkes igen og igen</string>
-    <string name="strongbox_stop_body">Koder fra StrongBox-nøgler til %1$s er blevet afvist mindst tre gange i træk. KeltKey kan kun gemme nye %1$s-koder i TEE.</string>
-    <string name="strongbox_stop">Stop med at bruge StrongBox til %1$s</string>
-    <string name="strongbox_keep">Bliv ved med at prøve</string>
     <string name="code_error_software">Denne telefon kunne ikke gemme nøglen i StrongBox eller TEE, så KeltKey afviste koden.</string>
     <string name="code_error_import">KeltKey kunne ikke gemme nøglen i StrongBox eller TEE. Prøv igen.</string>
     <string name="code_error_save">KeltKey kunne ikke gemme koden. Prøv igen.</string>
@@ -335,8 +330,6 @@
     <string name="nav_settings_off">Indstillinger, %1$s er deaktiveret</string>
     <string name="setup_step_intro">Aktivér %1$s som udbyder af adgangsnøgler for at fuldføre konfigurationen. Indtil da kan %1$s ikke oprette adgangsnøgler.</string>
     <string name="settings_provider_heading">Udbyder af adgangsnøgler</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s er holdt op med at bruge StrongBox til algoritmerne nedenfor og gemmer kun deres nye koder i TEE. Hvis du prøver StrongBox igen, påvirker det kun nye koder; eksisterende koder forbliver uændrede.</string>
     <string name="provider_off_card">%1$s er deaktiveret som udbyder af adgangsnøgler, så websites kan ikke bruge dine %1$s-adgangsnøgler.</string>
     <string name="provider_off_card_settings">Vis indstillinger</string>
     <string name="provider_off_card_dismiss">Luk</string>

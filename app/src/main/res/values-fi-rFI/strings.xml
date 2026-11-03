@@ -247,7 +247,6 @@
     <string name="icon_offer_set_domain">Aseta verkkotunnukseksi %1$s</string>
     <string name="picture_delete_export">Poista nyt kaikki tämän viennin kuvat: yhdessä niissä ovat sen kaikkien tilien salaiset avaimet, ja kuka tahansa, joka saa ne, voi luoda samat koodit.</string>
     <string name="code_manage">Hallinnoi koodia</string>
-    <string name="try_strongbox_again">Kokeile StrongBox-sirua uudelleen: %1$s</string>
     <string name="prompt_delete_code_title">Poista palvelun %1$s koodi pysyvästi</string>
     <string name="prompt_delete_code_subtitle">Poista ensin 2FA käytöstä palvelussa %1$s, muuten voit menettää pääsyn.</string>
     <string name="label_origin">Alkuperä:</string>
@@ -294,10 +293,6 @@
     <string name="code_rejected_retry">Koodi hylättiin, yritä uudelleen</string>
     <string name="code_rejected_retry_subtext">KeltKey tallentaa avaimen toisella tavalla</string>
     <string name="code_rejected_cancel">Koodi hylättiin, peru</string>
-    <string name="strongbox_stop_title">StrongBox epäonnistuu toistuvasti</string>
-    <string name="strongbox_stop_body">StrongBox-avainten %1$s-koodit on hylätty vähintään kolme kertaa peräkkäin. KeltKey voi tallentaa uudet %1$s-koodit vain TEE-ympäristöön.</string>
-    <string name="strongbox_stop">Lopeta StrongBox-sirun käyttö: %1$s</string>
-    <string name="strongbox_keep">Yritä edelleen</string>
     <string name="code_error_software">Tämä puhelin ei voinut tallentaa avainta StrongBoxiin tai TEE:hen, joten KeltKey hylkäsi koodin.</string>
     <string name="code_error_import">KeltKey ei voinut tallentaa avainta StrongBoxiin tai TEE:hen. Yritä uudelleen.</string>
     <string name="code_error_save">KeltKey ei voinut tallentaa koodia. Yritä uudelleen.</string>
@@ -336,8 +331,6 @@
     <string name="nav_settings_off">Asetukset, %1$s on pois päältä</string>
     <string name="setup_step_intro">Laita %1$s-sovellus päälle avainkoodien tarjoajaksi viimeistelläksesi käyttöönoton. Siihen asti %1$s ei voi luoda avainkoodeja.</string>
     <string name="settings_provider_heading">Avainkoodien tarjoaja</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s on lopettanut StrongBoxin käytön alla olevilla algoritmeilla ja tallentaa niiden uudet koodit vain TEE-ympäristöön. StrongBoxin uusi kokeilu koskee vain uusia koodeja; nykyiset koodit pysyvät ennallaan.</string>
     <string name="provider_off_card">%1$s on pois päältä avainkoodien tarjoajana, joten sivustot eivät voi käyttää %1$s-sovelluksen avainkoodejasi.</string>
     <string name="provider_off_card_settings">Näytä asetukset</string>
     <string name="provider_off_card_dismiss">Sulje</string>

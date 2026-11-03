@@ -239,7 +239,6 @@
     <string name="icon_offer_set_domain">도메인을 %1$s(으)로 설정</string>
     <string name="picture_delete_export">지금 이 내보내기의 사진을 모두 삭제하세요: 사진들을 합치면 모든 계정의 비밀 키가 들어 있어, 사진을 손에 넣은 사람은 누구나 같은 코드를 생성할 수 있습니다.</string>
     <string name="code_manage">코드 관리</string>
-    <string name="try_strongbox_again">%1$s에 StrongBox 다시 시도</string>
     <string name="prompt_delete_code_title">%1$s의 코드 영구 삭제</string>
     <string name="prompt_delete_code_subtitle">먼저 %1$s에서 2FA를 사용 중지하세요. 그러지 않으면 액세스 권한을 잃을 수 있습니다.</string>
     <string name="label_origin">출처:</string>
@@ -286,10 +285,6 @@
     <string name="code_rejected_retry">코드 거부됨, 다시 시도</string>
     <string name="code_rejected_retry_subtext">KeltKey가 키를 다른 방식으로 저장합니다</string>
     <string name="code_rejected_cancel">코드 거부됨, 취소</string>
-    <string name="strongbox_stop_title">StrongBox가 계속 실패함</string>
-    <string name="strongbox_stop_body">%1$s용 StrongBox 키의 코드가 연속으로 3회 이상 거부되었습니다. KeltKey는 새 %1$s 코드를 TEE에만 저장할 수 있습니다.</string>
-    <string name="strongbox_stop">%1$s에 StrongBox 사용 중지</string>
-    <string name="strongbox_keep">계속 시도</string>
     <string name="code_error_software">이 휴대전화에서 StrongBox 또는 TEE에 키를 저장할 수 없어 KeltKey에서 코드를 거부했습니다.</string>
     <string name="code_error_import">KeltKey에서 StrongBox 또는 TEE에 키를 저장하지 못했습니다. 다시 시도하세요.</string>
     <string name="code_error_save">KeltKey에서 코드를 저장하지 못했습니다. 다시 시도하세요.</string>
@@ -325,8 +320,6 @@
     <string name="nav_settings_off">설정, %1$s 사용 중지됨</string>
     <string name="setup_step_intro">설정을 완료하려면 %1$s 앱을 패스키 제공업체로 사용 설정하세요. 그전까지는 %1$s에서 패스키를 만들 수 없습니다.</string>
     <string name="settings_provider_heading">패스키 제공업체</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s에서 아래 알고리즘에 대해 StrongBox 사용을 중지했으며, 새 코드를 TEE에만 저장합니다. StrongBox를 다시 시도해도 새 코드에만 적용되며, 기존 코드는 그대로 유지됩니다.</string>
     <string name="provider_off_card">%1$s 앱이 패스키 제공업체로 사용 중지되어 사이트에서 %1$s의 패스키를 사용할 수 없습니다.</string>
     <string name="provider_off_card_settings">설정 표시</string>
     <string name="provider_off_card_dismiss">닫기</string>

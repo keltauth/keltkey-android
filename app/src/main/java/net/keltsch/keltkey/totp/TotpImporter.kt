@@ -36,6 +36,8 @@ class PendingEntry(
     val domain: String?,
     /** The checked `image` address of the scanned code (M48), kept in memory only until the icon dialog. */
     val imageUrl: String? = null,
+    /** StrongBox was tried and its import failed, so KeltKey turned the switch off (setup-settings-info-tabs M18 a). */
+    val strongBoxFailed: Boolean = false,
 ) {
     val strongBoxSucceeded: Boolean get() = strongBoxAlias != null
 }
@@ -73,14 +75,17 @@ class TotpImporter(
             val sbAlias = TotpKeyStore.strongBoxAlias(id)
             val teeAlias = TotpKeyStore.teeAlias(id)
             var strongBox = false
+            var strongBoxFailed = false
             try {
-                if (StrongBoxRules.tryStrongBox(hasStrongBox, totpSettings.isStopped(source.algorithm))) {
+                if (StrongBoxRules.tryStrongBox(hasStrongBox, totpSettings.usesStrongBox(source.algorithm))) {
                     try {
                         keyStore.import(sbAlias, secret, strongBox = true)
                         strongBox = true
                     } catch (e: TotpKeyException) {
                         if (e.reason != Reason.STRONGBOX_FAILED) throw e
                         Log.w(TAG, "TOTP: StrongBox import failed for ${source.algorithm.name}")
+                        totpSettings.strongBoxImportFailed(source.algorithm)
+                        strongBoxFailed = true
                     }
                 }
                 val level = keyStore.import(teeAlias, secret, strongBox = false)
@@ -97,6 +102,7 @@ class TotpImporter(
                     channel = source.channel,
                     domain = domain,
                     imageUrl = source.imageUrl,
+                    strongBoxFailed = strongBoxFailed,
                 )
             } catch (e: Throwable) {
                 keyStore.delete(sbAlias)

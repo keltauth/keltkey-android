@@ -238,7 +238,6 @@
     <string name="icon_offer_set_domain">ドメインを %1$s に設定</string>
     <string name="picture_delete_export">今すぐこのエクスポートの画像をすべて削除してください。これらの画像を合わせるとエクスポート内のすべてのアカウントの秘密鍵が含まれ、入手した人は誰でも同じコードを生成できます。</string>
     <string name="code_manage">コードを管理</string>
-    <string name="try_strongbox_again">%1$s で StrongBox を再試行</string>
     <string name="prompt_delete_code_title">%1$s のコードを完全に削除</string>
     <string name="prompt_delete_code_subtitle">先に %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
     <string name="label_origin">追加方法：</string>
@@ -285,10 +284,6 @@
     <string name="code_rejected_retry">コード拒否、再試行</string>
     <string name="code_rejected_retry_subtext">KeltKey は鍵を別の方法で保存します</string>
     <string name="code_rejected_cancel">コード拒否、キャンセル</string>
-    <string name="strongbox_stop_title">StrongBox で失敗が続いています</string>
-    <string name="strongbox_stop_body">%1$s の StrongBox 鍵のコードが 3 回以上続けて拒否されました。KeltKey は新しい %1$s コードを TEE にのみ保存できます。</string>
-    <string name="strongbox_stop">%1$s で StrongBox の使用を停止</string>
-    <string name="strongbox_keep">試行を続行</string>
     <string name="code_error_software">このスマートフォンは StrongBox または TEE に鍵を保存できなかったため、KeltKey はコードを拒否しました。</string>
     <string name="code_error_import">KeltKey は StrongBox または TEE に鍵を保存できませんでした。もう一度お試しください。</string>
     <string name="code_error_save">KeltKey はコードを保存できませんでした。もう一度お試しください。</string>
@@ -324,8 +319,6 @@
     <string name="nav_settings_off">設定、%1$s は無効になっています</string>
     <string name="setup_step_intro">セットアップを完了するには、%1$s をパスキー プロバイダとして有効にしてください。有効にするまで、%1$s ではパスキーを作成できません。</string>
     <string name="settings_provider_heading">パスキー プロバイダ</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s は以下のアルゴリズムで StrongBox の使用を停止し、新しいコードを TEE にのみ保存しています。StrongBox を再試行しても影響するのは新しいコードだけで、既存のコードはそのままです。</string>
     <string name="provider_off_card">%1$s はパスキー プロバイダとして無効になっているため、サイトは %1$s のパスキーを使用できません。</string>
     <string name="provider_off_card_settings">設定を表示</string>
     <string name="provider_off_card_dismiss">非表示</string>

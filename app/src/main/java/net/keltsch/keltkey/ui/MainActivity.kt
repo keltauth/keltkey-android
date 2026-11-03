@@ -196,7 +196,7 @@ class MainActivity : FragmentActivity() {
                         view = MainView.CODES
                     }
                 }
-                val stopped by container.totpSettings.stopped.collectAsStateWithLifecycle()
+                val useStrongBox by container.totpSettings.useStrongBox.collectAsStateWithLifecycle()
                 val screen = shownScreen(requested, current != null, providerState, setupDone)
                 // While the setup step is shown, the Info page on Passkeys is what follows it (setup-settings-info-tabs T2, R1.5).
                 LaunchedEffect(screen) {
@@ -387,8 +387,8 @@ class MainActivity : FragmentActivity() {
                                 container.settings.sendAttestation = it
                                 sendAttestation = it
                             },
-                            stoppedAlgorithms = stopped,
-                            onTryStrongBox = container.totpSettings::restart,
+                            useStrongBox = useStrongBox,
+                            onUseStrongBoxChange = { alg, on -> container.totpSettings.setUseStrongBox(alg, on) },
                             onOpenInfo = openInfo,
                             navigationBar = navigationBar,
                         )

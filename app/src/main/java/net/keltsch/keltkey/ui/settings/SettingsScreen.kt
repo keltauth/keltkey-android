@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -32,8 +31,8 @@ import net.keltsch.keltkey.ui.onboarding.providerStatusText
 
 /**
  * The Settings tab, the third main tab (setup-settings-info-tabs M5, M6, §6): the passkey provider
- * status with the shared setup content (M3), the attestation explanation and switch, and, while a hash
- * algorithm has StrongBox stopped, one *Try StrongBox again* button per algorithm (totp-codes M27).
+ * status with the shared setup content (M3), the attestation explanation and switch, and the TOTP
+ * section with one *Use StrongBox for ‹algorithm›* switch per algorithm (M18).
  * No section is collapsible; no "turned off" card (R4.4).
  */
 @Composable
@@ -43,8 +42,8 @@ fun SettingsScreen(
     onOpenSettings: () -> Unit,
     sendAttestation: Boolean,
     onSendAttestationChange: (Boolean) -> Unit,
-    stoppedAlgorithms: List<TotpAlgorithm>,
-    onTryStrongBox: (TotpAlgorithm) -> Unit,
+    useStrongBox: Map<TotpAlgorithm, Boolean>,
+    onUseStrongBoxChange: (TotpAlgorithm, Boolean) -> Unit,
     onOpenInfo: () -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
@@ -83,13 +82,25 @@ fun SettingsScreen(
                     Switch(checked = sendAttestation, onCheckedChange = null)
                 }
             }
-            if (stoppedAlgorithms.isNotEmpty()) {
-                SettingsSection(stringResource(R.string.settings_strongbox_heading)) {
-                    Text(stringResource(R.string.settings_strongbox_stopped, productName))
-                    stoppedAlgorithms.forEach { alg ->
-                        OutlinedButton(onClick = { onTryStrongBox(alg) }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.try_strongbox_again, stringResource(alg.labelRes)))
-                        }
+            SettingsSection(stringResource(R.string.settings_totp_heading)) {
+                Text(stringResource(R.string.settings_strongbox_explanation, productName))
+                TotpAlgorithm.entries.forEach { alg ->
+                    val on = useStrongBox[alg] ?: true
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = on,
+                                role = Role.Switch,
+                                onValueChange = { onUseStrongBoxChange(alg, it) },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.settings_use_strongbox, stringResource(alg.labelRes)),
+                            Modifier.weight(1f),
+                        )
+                        Switch(checked = on, onCheckedChange = null)
                     }
                 }
             }

@@ -221,7 +221,6 @@ fun CodesRoute(
             onAccept = addVm::accept,
             onRetry = addVm::rejectRetry,
             onCancel = addVm::rejectCancel,
-            onStopAnswered = addVm::stopOfferAnswered,
         )
     } else if (resultShown != null) {
         ResultScreen(

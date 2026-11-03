@@ -255,7 +255,6 @@
     <string name="icon_offer_set_domain">Imposta il dominio su %1$s</string>
     <string name="picture_delete_export">Ora elimina tutte le immagini di questa esportazione: insieme contengono le chiavi segrete di tutti i suoi account e chiunque le ottenga può generare gli stessi codici.</string>
     <string name="code_manage">Gestisci codice</string>
-    <string name="try_strongbox_again">Riprova StrongBox per %1$s</string>
     <string name="prompt_delete_code_title">Elimina definitivamente il codice per %1$s</string>
     <string name="prompt_delete_code_subtitle">Disattiva prima la 2FA su %1$s, altrimenti potresti perdere l’accesso.</string>
     <string name="label_origin">Origine:</string>
@@ -302,10 +301,6 @@
     <string name="code_rejected_retry">Codice rifiutato, riprova</string>
     <string name="code_rejected_retry_subtext">KeltKey memorizzerà la chiave in modo diverso</string>
     <string name="code_rejected_cancel">Codice rifiutato, annulla</string>
-    <string name="strongbox_stop_title">StrongBox continua a non funzionare</string>
-    <string name="strongbox_stop_body">I codici delle chiavi StrongBox per %1$s sono stati rifiutati almeno tre volte di seguito. KeltKey può archiviare i nuovi codici %1$s solo nel TEE.</string>
-    <string name="strongbox_stop">Non usare più StrongBox per %1$s</string>
-    <string name="strongbox_keep">Continua a provare</string>
     <string name="code_error_software">Questo telefono non ha potuto archiviare la chiave nello StrongBox o nel TEE, quindi KeltKey ha rifiutato il codice.</string>
     <string name="code_error_import">KeltKey non ha potuto archiviare la chiave nello StrongBox o nel TEE. Riprova.</string>
     <string name="code_error_save">KeltKey non ha potuto salvare il codice. Riprova.</string>
@@ -347,8 +342,6 @@
     <string name="nav_settings_off">Impostazioni, %1$s non è attivo</string>
     <string name="setup_step_intro">Attiva %1$s come fornitore di passkey per completare la configurazione. Fino ad allora, %1$s non può creare passkey.</string>
     <string name="settings_provider_heading">Fornitore di passkey</string>
-    <string name="settings_strongbox_heading">StrongBox</string>
-    <string name="settings_strongbox_stopped">%1$s ha smesso di usare StrongBox per gli algoritmi seguenti e archivia i loro nuovi codici solo nel TEE. Riprovare StrongBox riguarda solo i nuovi codici; i codici esistenti restano invariati.</string>
     <string name="provider_off_card">%1$s non è attivo come fornitore di passkey, quindi i siti non possono usare le tue passkey di %1$s.</string>
     <string name="provider_off_card_settings">Mostra impostazioni</string>
     <string name="provider_off_card_dismiss">Chiudi</string>
