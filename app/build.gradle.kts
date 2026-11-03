@@ -28,6 +28,12 @@ if (useDevKeystore && !file(devKeystore.getValue("KELTKEY_DEV_KEYSTORE_FILE")!!)
     throw GradleException("The file named by KELTKEY_DEV_KEYSTORE_FILE does not exist.")
 }
 
+// The product name is defined once, in values/strings.xml; app_name derives from it (setup-settings-info-tabs M20, T14).
+val productName: String = providers
+    .fileContents(layout.projectDirectory.file("src/main/res/values/strings.xml")).asText.get()
+    .let { Regex("""<string name="product_name" translatable="false">([A-Za-z0-9 ]+)</string>""").find(it)?.groupValues?.get(1) }
+    ?: throw GradleException("values/strings.xml needs <string name=\"product_name\" translatable=\"false\"> with letters, digits and spaces only.")
+
 android {
     namespace = "net.keltsch.keltkey"
     compileSdk = 37
@@ -54,6 +60,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "$productName Dev")
             signingConfigs.findByName("dev")?.let { signingConfig = it }
             // Pseudolocales for layout/i18n testing: en-XA (accented, expanded text) and
             // ar-XB (RTL, mirrored text), generated for debug builds only. Both are selectable as
@@ -61,7 +68,9 @@ android {
             // picker (it is listed in res/xml/locales_config.xml).
             isPseudoLocalesEnabled = true
         }
-        // release keeps the defaults: no signing config.
+        release {
+            resValue("string", "app_name", productName)
+        }
     }
 
     compileOptions {
@@ -71,6 +80,7 @@ android {
 
     buildFeatures {
         compose = true
+        resValues = true
     }
 }
 

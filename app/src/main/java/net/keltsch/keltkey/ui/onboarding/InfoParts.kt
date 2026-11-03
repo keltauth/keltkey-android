@@ -88,11 +88,11 @@ fun WarningCard(heading: String, content: @Composable ColumnScope.() -> Unit) {
  */
 @Composable
 fun WarningParagraphs() {
-    val appName = stringResource(R.string.app_name)
-    Text(stringResource(R.string.welcome_lose_access, appName))
-    Text(stringResource(R.string.welcome_reset, appName))
-    Text(stringResource(R.string.welcome_no_backup, appName))
-    Text(stringResource(R.string.welcome_sync, appName))
+    val productName = stringResource(R.string.product_name)
+    Text(stringResource(R.string.welcome_lose_access, productName))
+    Text(stringResource(R.string.welcome_reset, productName))
+    Text(stringResource(R.string.welcome_no_backup, productName))
+    Text(stringResource(R.string.welcome_sync, productName))
 }
 
 private val CheckSize = 24.dp

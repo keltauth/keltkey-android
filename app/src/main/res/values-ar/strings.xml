@@ -393,7 +393,24 @@
     <string name="provider_off_card">تم إيقاف %1$s كمقدّم لمفاتيح المرور، لذا لا يمكن للمواقع استخدام مفاتيح المرور الخاصة بك في %1$s.</string>
     <string name="provider_off_card_settings">عرض الإعدادات</string>
     <string name="provider_off_card_dismiss">إغلاق</string>
-    <string name="info_codes_intro">يحتفظ %1$s أيضًا برموز TOTP، وهي الرموز التي تُستخدم مرة واحدة وتطلبها مواقع كثيرة عند تسجيل الدخول. يتم استيراد مفتاح كل رمز إلى StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج، ولا حتى بواسطة %1$s. لا يظهر أي رمز إلا بعد التأكيد باستخدام بصمة الإصبع أو الوجه أو قفل الشاشة.</string>
+    <string name="info_codes_intro">يحتفظ %1$s برموز TOTP إذا كانت مفعّلة في الإعدادات: وهي الرموز التي تُستخدم مرة واحدة وتطلبها مواقع كثيرة عند تسجيل الدخول. يتم استيراد مفتاح كل رمز إلى StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج بعد ذلك، ولا حتى بواسطة %1$s. وهذا يحميه من السرقة: فنسخه يتطلّب العبث بأجهزة الهاتف المادية. لا يظهر أي رمز إلا بعد التأكيد باستخدام بصمة الإصبع أو الوجه أو قفل الشاشة.</string>
     <string name="info_codes_add_heading">إضافة رمز</string>
     <string name="info_codes_add">1. عندما يعرض موقع رمز QR لتطبيق مصادقة، انقر على + في عرض الرموز في %1$s وامسحه ضوئيًا.\n2. بدلاً من المسح، يمكنك النقر على «استخدام النص بدلاً من ذلك» لكتابة المفتاح السري، أو على «استخدام صورة بدلاً من ذلك» لاختيار صورة لرمز QR.\n3. لنقل الرموز من Google Authenticator، امسح رموز QR الخاصة بالتصدير منه بالطريقة نفسها.</string>
+    <string name="screen_lock_heading">يلزم قفل الشاشة</string>
+    <string name="screen_lock_text">يخزّن %1$s جميع المفاتيح في StrongBox أو TEE في الهاتف، وتتطلّب هذه المفاتيح قفل الشاشة. اضبط قفل الشاشة لاستخدام %1$s.</string>
+    <string name="screen_lock_destroyed_heading">تم إتلاف المفاتيح</string>
+    <string name="screen_lock_destroyed">عند إزالة قفل الشاشة، أتلف Android جميع مفاتيح %1$s. لم تعد مفاتيح المرور ورموز TOTP الحالية في %1$s تعمل.</string>
+    <string name="screen_lock_button">ضبط قفل الشاشة</string>
+    <string name="settings_explanation">شرح</string>
+    <string name="settings_totp_heading">رموز TOTP</string>
+    <string name="settings_totp_explanation">يمكن أن يحتفظ %1$s أيضًا برموز TOTP، وهي الرموز التي تُستخدم مرة واحدة وتطلبها مواقع كثيرة عند تسجيل الدخول. عند إيقاف هذه الميزة، يتم إخفاء علامة التبويب «الرموز» وتبقى رموزك محفوظة.</string>
+    <string name="settings_totp_toggle">تفعيل رموز TOTP في %1$s</string>
+    <string name="settings_totp_options_heading">خيارات StrongBox وطريقة العرض عند البدء</string>
+    <string name="settings_totp_options_summary">مكان حفظ الرموز الجديدة، وعلامة التبويب الأولى</string>
+    <string name="settings_strongbox_explanation">ما دام الخيار مفعّلاً، يجرّب %1$s أولاً StrongBox للرموز الجديدة لتلك الخوارزمية، وإلا فإنه يستخدم TEE. يوقف %1$s الخيار عندما يفشل StrongBox مع تلك الخوارزمية؛ ويمكنك تفعيله مرة أخرى في أي وقت. تبقى الرموز الحالية دائمًا حيث هي.</string>
+    <string name="settings_use_strongbox">استخدام StrongBox لـ %1$s</string>
+    <string name="settings_start_view">علامة التبويب التي تظهر عند فتح %1$s</string>
+    <string name="strongbox_off_import_failed">فشل StrongBox مع %1$s، لذا يستخدم هذا الرمز TEE. لم يعد %2$s يجرّب StrongBox لرموز %1$s الجديدة؛ ويمكنك تفعيل ذلك مرة أخرى في الإعدادات.</string>
+    <string name="strongbox_off_rejected">تم رفض الرموز من StrongBox ثلاث مرات متتالية مع %1$s، لذا يستخدم هذا الرمز TEE. لم يعد %2$s يجرّب StrongBox لرموز %1$s الجديدة؛ ويمكنك تفعيل ذلك مرة أخرى في الإعدادات.</string>
+    <string name="info_passkeys_intro">يحتفظ %1$s بمفاتيح المرور التي تتيح لك تسجيل الدخول إلى المواقع بدون كلمة مرور. يتم إنشاء كل مفتاح مرور داخل StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج أبدًا، ولا حتى بواسطة %1$s. وهذا يحميه من السرقة: فنسخه يتطلّب العبث بأجهزة الهاتف المادية. ومثل مفتاح الأمان المادي، لا تتم مزامنته ولا الاحتفاظ بنسخة احتياطية منه.</string>
 </resources>

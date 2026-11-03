@@ -340,7 +340,24 @@
     <string name="provider_off_card">%1$s ist als Passkey-Anbieter deaktiviert, daher können Websites deine %1$s-Passkeys nicht verwenden.</string>
     <string name="provider_off_card_settings">Einstellungen anzeigen</string>
     <string name="provider_off_card_dismiss">Schließen</string>
-    <string name="info_codes_intro">%1$s speichert auch TOTP-Codes, die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen. Der Schlüssel jedes Codes wird in die StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) des Smartphones importiert und kann nicht herauskopiert werden – nicht einmal von %1$s. Jeder Code wird erst angezeigt, nachdem du mit deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre bestätigt hast.</string>
+    <string name="info_codes_intro">%1$s speichert TOTP-Codes, sofern sie in den Einstellungen aktiviert sind: die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen. Der Schlüssel jedes Codes wird in die StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) des Smartphones importiert und kann nicht wieder herauskopiert werden, nicht einmal von %1$s. Das schützt ihn vor Diebstahl: Um ihn zu kopieren, müsste man die Hardware des Smartphones manipulieren. Jeder Code wird erst angezeigt, nachdem du mit deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre bestätigt hast.</string>
     <string name="info_codes_add_heading">Code hinzufügen</string>
     <string name="info_codes_add">1. Wenn eine Website einen QR-Code für eine Authenticator-App anzeigt, tippe in der Codes-Ansicht von %1$s auf + und scanne ihn.\n2. Statt zu scannen, kannst du auf „Stattdessen Text verwenden“ tippen, um den geheimen Schlüssel einzugeben, oder auf „Stattdessen Bild verwenden“, um ein Bild des QR-Codes auszuwählen.\n3. Um Codes aus Google Authenticator zu übertragen, scanne dessen Export-QR-Codes auf dieselbe Weise.</string>
+    <string name="screen_lock_heading">Displaysperre erforderlich</string>
+    <string name="screen_lock_text">%1$s speichert alle Schlüssel in der StrongBox oder TEE des Smartphones, und diese erfordern eine Displaysperre. Richte eine Displaysperre ein, um %1$s zu verwenden.</string>
+    <string name="screen_lock_destroyed_heading">Schlüssel zerstört</string>
+    <string name="screen_lock_destroyed">Beim Entfernen der Displaysperre hat Android alle Schlüssel von %1$s zerstört. Deine vorhandenen Passkeys und TOTP-Codes in %1$s funktionieren nicht mehr.</string>
+    <string name="screen_lock_button">Displaysperre einrichten</string>
+    <string name="settings_explanation">Erklärung</string>
+    <string name="settings_totp_heading">TOTP-Codes</string>
+    <string name="settings_totp_explanation">%1$s kann auch TOTP-Codes speichern, die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen. Ist diese Funktion deaktiviert, wird der Tab „Codes“ ausgeblendet und deine Codes bleiben gespeichert.</string>
+    <string name="settings_totp_toggle">TOTP-Codes in %1$s aktivieren</string>
+    <string name="settings_totp_options_heading">StrongBox und Startansicht</string>
+    <string name="settings_totp_options_summary">Wo neue Codes gespeichert werden, und der erste Tab</string>
+    <string name="settings_strongbox_explanation">Solange ein Schalter aktiviert ist, versucht %1$s für neue Codes dieses Algorithmus zuerst StrongBox und verwendet sonst die TEE. %1$s deaktiviert einen Schalter, wenn StrongBox für diesen Algorithmus fehlschlägt; du kannst ihn jederzeit wieder aktivieren. Vorhandene Codes bleiben immer, wo sie sind.</string>
+    <string name="settings_use_strongbox">StrongBox für %1$s verwenden</string>
+    <string name="settings_start_view">Tab, der beim Öffnen von %1$s angezeigt wird</string>
+    <string name="strongbox_off_import_failed">StrongBox ist für %1$s fehlgeschlagen, daher verwendet dieser Code die TEE. %2$s versucht für neue %1$s-Codes StrongBox nicht mehr; du kannst das in den Einstellungen wieder aktivieren.</string>
+    <string name="strongbox_off_rejected">Codes aus StrongBox wurden für %1$s dreimal hintereinander abgelehnt, daher verwendet dieser Code die TEE. %2$s versucht für neue %1$s-Codes StrongBox nicht mehr; du kannst das in den Einstellungen wieder aktivieren.</string>
+    <string name="info_passkeys_intro">%1$s speichert Passkeys, mit denen du dich ohne Passwort bei Websites anmeldest. Jeder Passkey wird in der StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) des Smartphones erstellt und kann nie herauskopiert werden, nicht einmal von %1$s. Das schützt ihn vor Diebstahl: Um ihn zu kopieren, müsste man die Hardware des Smartphones manipulieren. Wie bei einem Hardware-Sicherheitsschlüssel wird er weder synchronisiert noch gesichert.</string>
 </resources>

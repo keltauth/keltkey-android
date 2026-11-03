@@ -55,7 +55,9 @@ fun InfoScreen(
     onShowCodes: () -> Unit,
     onShowPasskeys: () -> Unit,
 ) {
+    // onboarding_create and info_computer_steps quote Android's lists, so they take app_name; the rest takes product_name (setup-settings-info-tabs §8.1).
     val appName = stringResource(R.string.app_name)
+    val productName = stringResource(R.string.product_name)
     // Per tab and above the tab switch, so switching tabs keeps each position and expansion (R3.7).
     val codesScroll = rememberScrollState()
     val passkeysScroll = rememberScrollState()
@@ -90,14 +92,14 @@ fun InfoScreen(
             when (tab) {
                 InfoTab.CODES -> InfoTabColumn(codesScroll) {
                     AppHeader()
-                    Text(stringResource(R.string.info_codes_intro, appName))
+                    Text(stringResource(R.string.info_codes_intro, productName))
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             stringResource(R.string.info_codes_add_heading),
                             Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleLarge,
                         )
-                        Text(stringResource(R.string.info_codes_add, appName))
+                        Text(stringResource(R.string.info_codes_add, productName))
                     }
                     WarningSection(acceptance, codesWarningExpanded) { codesWarningExpanded = !codesWarningExpanded }
                     ShowButtons(onShowCodes, onShowPasskeys)

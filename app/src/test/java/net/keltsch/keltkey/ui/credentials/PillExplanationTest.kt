@@ -80,14 +80,14 @@ class PillExplanationTest {
     fun onlyTheAttestedSentencesTakeTheAppName() {
         assertEquals(
             setOf(PillExplanation.ATTESTED, PillExplanation.ATTESTED_VIA_CLIENT),
-            PillExplanation.entries.filter { it.takesAppName }.toSet(),
+            PillExplanation.entries.filter { it.takesProductName }.toSet(),
         )
     }
 
     @Test
     fun noSentenceTakesBothTheAppNameAndTheCountdown() {
         // The detail screen formats a body with one argument; two would leave a raw %1$s or a wrong one.
-        assertTrue(PillExplanation.entries.none { it.takesAppName && it.takesCountdown })
+        assertTrue(PillExplanation.entries.none { it.takesProductName && it.takesCountdown })
     }
 
     @Test

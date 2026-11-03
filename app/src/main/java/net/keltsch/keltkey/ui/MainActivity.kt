@@ -251,7 +251,7 @@ class MainActivity : FragmentActivity() {
                             },
                             label = {
                                 val settings = stringResource(R.string.nav_settings)
-                                val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.app_name))
+                                val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.product_name))
                                 // The badge's announcement (setup-settings-info-tabs M9, R5.1).
                                 Text(settings, Modifier.semantics { if (offBadge) contentDescription = spoken })
                             },

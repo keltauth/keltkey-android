@@ -352,7 +352,24 @@
     <string name="provider_off_card">%1$s está desativado como fornecedor de chaves de acesso, pelo que os Websites não podem utilizar as suas chaves de acesso do %1$s.</string>
     <string name="provider_off_card_settings">Mostrar definições</string>
     <string name="provider_off_card_dismiss">Fechar</string>
-    <string name="info_codes_intro">%1$s também guarda códigos TOTP, os códigos de utilização única que muitos Websites pedem ao iniciar sessão. A chave de cada código é importada para o StrongBox (chip de segurança) ou o TEE (ambiente de execução fidedigno) do telemóvel e não pode ser extraída – nem sequer pelo %1$s. Cada código só é mostrado depois de confirmar com a sua impressão digital, o seu rosto ou o bloqueio de ecrã.</string>
+    <string name="info_codes_intro">%1$s guarda códigos TOTP, se estiverem ativados nas Definições: os códigos de utilização única que muitos Websites pedem ao iniciar sessão. A chave de cada código é importada para o StrongBox (chip de segurança) ou o TEE (ambiente de execução fidedigno) do telemóvel e não pode voltar a ser extraída, nem sequer pelo %1$s. Isto protege-a contra roubo: copiá-la exigiria adulterar o hardware do telemóvel. Cada código só é mostrado depois de confirmar com a sua impressão digital, o seu rosto ou o bloqueio de ecrã.</string>
     <string name="info_codes_add_heading">Adicionar um código</string>
     <string name="info_codes_add">1. Quando um Website mostrar um código QR para uma app de autenticação, toque em + na vista Códigos do %1$s e leia-o.\n2. Em vez de o ler, pode tocar em «Usar texto em alternativa» para escrever a chave secreta ou em «Usar uma imagem em alternativa» para escolher uma imagem do código QR.\n3. Para transferir códigos do Google Authenticator, leia os respetivos códigos QR de exportação da mesma forma.</string>
+    <string name="screen_lock_heading">Bloqueio de ecrã necessário</string>
+    <string name="screen_lock_text">%1$s guarda todas as chaves no StrongBox ou no TEE do telemóvel, e estas requerem um bloqueio de ecrã. Configure um bloqueio de ecrã para utilizar %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Chaves destruídas</string>
+    <string name="screen_lock_destroyed">Quando o bloqueio de ecrã foi removido, o Android destruiu todas as chaves de %1$s. As suas chaves de acesso e códigos TOTP existentes de %1$s deixaram de funcionar.</string>
+    <string name="screen_lock_button">Configurar bloqueio de ecrã</string>
+    <string name="settings_explanation">Explicação</string>
+    <string name="settings_totp_heading">Códigos TOTP</string>
+    <string name="settings_totp_explanation">%1$s também pode guardar códigos TOTP, os códigos de utilização única que muitos Websites pedem ao iniciar sessão. Se estiver desativado, o separador Códigos fica oculto e os seus códigos continuam guardados.</string>
+    <string name="settings_totp_toggle">Ativar códigos TOTP em %1$s</string>
+    <string name="settings_totp_options_heading">StrongBox e vista inicial</string>
+    <string name="settings_totp_options_summary">Onde os códigos novos são guardados e o primeiro separador</string>
+    <string name="settings_strongbox_explanation">Enquanto um interruptor estiver ativado, %1$s tenta primeiro o StrongBox para os códigos novos desse algoritmo e, caso contrário, utiliza o TEE. %1$s desativa um interruptor quando o StrongBox falha para esse algoritmo; pode ativá-lo novamente em qualquer altura. Os códigos existentes ficam sempre onde estão.</string>
+    <string name="settings_use_strongbox">Utilizar o StrongBox para %1$s</string>
+    <string name="settings_start_view">Separador apresentado ao abrir %1$s</string>
+    <string name="strongbox_off_import_failed">O StrongBox falhou para %1$s, pelo que este código utiliza o TEE. %2$s deixou de tentar o StrongBox para códigos %1$s novos; pode ativá-lo novamente nas Definições.</string>
+    <string name="strongbox_off_rejected">Os códigos do StrongBox foram rejeitados três vezes seguidas para %1$s, pelo que este código utiliza o TEE. %2$s deixou de tentar o StrongBox para códigos %1$s novos; pode ativá-lo novamente nas Definições.</string>
+    <string name="info_passkeys_intro">%1$s guarda chaves de acesso, que lhe permitem iniciar sessão em Websites sem palavra-passe. Cada chave de acesso é criada no StrongBox (chip de segurança) ou no TEE (ambiente de execução fidedigno) do telemóvel e nunca pode ser extraída, nem sequer pelo %1$s. Isto protege-a contra roubo: copiá-la exigiria adulterar o hardware do telemóvel. Tal como uma chave de segurança de hardware, não é sincronizada nem incluída em cópias de segurança.</string>
 </resources>

@@ -1,7 +1,8 @@
 <resources>
-  <style name="Theme.KeltKey" parent="android:Theme.Material.Light.NoActionBar">
+  <style name="Base.Theme.KeltKey" parent="android:Theme.Material.Light.NoActionBar">
     <!-- Splash screen: the logo without the icon's white background. -->
     <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
   </style>
+  <style name="Theme.KeltKey" parent="Base.Theme.KeltKey"/>
   <style name="Theme.KeltKey.Transparent" parent="android:Theme.Translucent.NoTitleBar"/>
 </resources>

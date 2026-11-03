@@ -341,7 +341,24 @@
     <string name="provider_off_card">%1$s on pois päältä avainkoodien tarjoajana, joten sivustot eivät voi käyttää %1$s-sovelluksen avainkoodejasi.</string>
     <string name="provider_off_card_settings">Näytä asetukset</string>
     <string name="provider_off_card_dismiss">Sulje</string>
-    <string name="info_codes_intro">%1$s säilyttää myös TOTP-koodit eli kertakäyttökoodit, joita monet sivustot pyytävät kirjautuessasi. Jokaisen koodin avain tuodaan puhelimen StrongBoxiin (suojaussiru) tai TEE:hen (luotettu suoritusympäristö), eikä sitä voi kopioida pois – ei edes %1$s. Jokainen koodi näytetään vasta, kun olet vahvistanut sormenjäljellä, kasvoilla tai näytön lukituksella.</string>
+    <string name="info_codes_intro">%1$s-sovellus säilyttää TOTP-koodeja, jos ne ovat päällä Asetuksissa: kertakäyttökoodeja, joita monet sivustot pyytävät kirjautuessasi. Jokaisen koodin avain tuodaan puhelimen StrongBoxiin (suojaussiru) tai TEE:hen (luotettu suoritusympäristö), eikä sitä voi enää kopioida pois, ei edes %1$s. Tämä suojaa sitä varkaudelta: sen kopioiminen vaatisi puhelimen laitteiston peukalointia. Jokainen koodi näytetään vasta, kun olet vahvistanut sormenjäljellä, kasvoilla tai näytön lukituksella.</string>
     <string name="info_codes_add_heading">Koodin lisääminen</string>
     <string name="info_codes_add">1. Kun sivusto näyttää QR-koodin todennussovellusta varten, napauta + %1$s-sovelluksen Koodit-näkymässä ja skannaa koodi.\n2. Skannauksen sijaan voit napauttaa ”Käytä sen sijaan tekstiä” -vaihtoehtoa ja kirjoittaa salaisen avaimen tai napauttaa ”Käytä sen sijaan kuvaa” -vaihtoehtoa ja valita kuvan QR-koodista.\n3. Jos haluat siirtää koodeja Google Authenticatorista, skannaa sen vienti-QR-koodit samalla tavalla.</string>
+    <string name="screen_lock_heading">Näytön lukitus tarvitaan</string>
+    <string name="screen_lock_text">%1$s-sovellus tallentaa kaikki avaimet puhelimen StrongBoxiin tai TEE:hen, ja ne edellyttävät näytön lukitusta. Ota näytön lukitus käyttöön, jotta voit käyttää %1$s-sovellusta.</string>
+    <string name="screen_lock_destroyed_heading">Avaimet tuhottu</string>
+    <string name="screen_lock_destroyed">Kun näytön lukitus poistettiin, Android tuhosi kaikki %1$s-sovelluksen avaimet. Nykyiset %1$s-sovelluksen avainkoodit ja TOTP-koodit eivät enää toimi.</string>
+    <string name="screen_lock_button">Ota näytön lukitus käyttöön</string>
+    <string name="settings_explanation">Selitys</string>
+    <string name="settings_totp_heading">TOTP-koodit</string>
+    <string name="settings_totp_explanation">%1$s-sovellus voi säilyttää myös TOTP-koodeja eli kertakäyttökoodeja, joita monet sivustot pyytävät kirjautuessasi. Kun toiminto on pois päältä, Koodit-välilehti piilotetaan ja koodisi pysyvät tallessa.</string>
+    <string name="settings_totp_toggle">Ota TOTP-koodit käyttöön %1$s-sovelluksessa</string>
+    <string name="settings_totp_options_heading">StrongBox ja aloitusnäkymä</string>
+    <string name="settings_totp_options_summary">Mihin uudet koodit tallennetaan, ja ensimmäinen välilehti</string>
+    <string name="settings_strongbox_explanation">Kun kytkin on päällä, %1$s-sovellus kokeilee kyseisen algoritmin uusille koodeille ensin StrongBoxia ja käyttää muuten TEE:tä. %1$s-sovellus kytkee kytkimen pois päältä, kun StrongBox epäonnistuu kyseisellä algoritmilla; voit kytkeä sen takaisin päälle milloin tahansa. Nykyiset koodit pysyvät aina siellä, missä ne ovat.</string>
+    <string name="settings_use_strongbox">Käytä StrongBoxia %1$s-koodeille</string>
+    <string name="settings_start_view">Välilehti, joka näytetään, kun %1$s-sovellus avataan</string>
+    <string name="strongbox_off_import_failed">StrongBox epäonnistui (%1$s), joten tämä koodi käyttää TEE:tä. %2$s-sovellus ei enää kokeile StrongBoxia uusille %1$s-koodeille; voit ottaa tämän uudelleen käyttöön Asetuksissa.</string>
+    <string name="strongbox_off_rejected">StrongBoxin koodit hylättiin kolme kertaa peräkkäin (%1$s), joten tämä koodi käyttää TEE:tä. %2$s-sovellus ei enää kokeile StrongBoxia uusille %1$s-koodeille; voit ottaa tämän uudelleen käyttöön Asetuksissa.</string>
+    <string name="info_passkeys_intro">%1$s-sovellus säilyttää avainkoodeja, joiden avulla voit kirjautua sivustoille ilman salasanaa. Jokainen avainkoodi luodaan puhelimen StrongBoxissa (suojaussiru) tai TEE:ssä (luotettu suoritusympäristö), eikä sitä voi koskaan kopioida pois, ei edes %1$s. Tämä suojaa sitä varkaudelta: sen kopioiminen vaatisi puhelimen laitteiston peukalointia. Fyysisen suojausavaimen tavoin sitä ei synkronoida eikä varmuuskopioida.</string>
 </resources>

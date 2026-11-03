@@ -20,7 +20,7 @@ import net.keltsch.keltkey.R
  */
 @Composable
 fun NoCredentialManagerScreen() {
-    val appName = stringResource(R.string.app_name)
+    val productName = stringResource(R.string.product_name)
     Scaffold { padding ->
         Column(
             Modifier
@@ -32,7 +32,7 @@ fun NoCredentialManagerScreen() {
         ) {
             AppHeader()
             WarningCard(stringResource(R.string.no_credential_manager_heading)) {
-                Text(stringResource(R.string.no_credential_manager, appName))
+                Text(stringResource(R.string.no_credential_manager, productName))
                 Text(stringResource(R.string.no_credential_manager_hint))
             }
         }

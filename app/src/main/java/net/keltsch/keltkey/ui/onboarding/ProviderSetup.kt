@@ -20,16 +20,16 @@ fun ColumnScope.ProviderSetup(settingsFallbackShown: Boolean, onOpenSettings: ()
     Button(onClick = onOpenSettings) { Text(stringResource(R.string.open_passkey_settings)) }
     if (settingsFallbackShown) Text(stringResource(R.string.settings_fallback))
     Text(stringResource(R.string.onboarding_service_limit))
-    Text(stringResource(R.string.onboarding_not_preferred, appName))
+    Text(stringResource(R.string.onboarding_not_preferred, stringResource(R.string.product_name)))
 }
 
 /** The provider status line of the setup step and the Settings tab (welcome-gate-info-page M11). */
 @Composable
 fun providerStatusText(state: ProviderState): String {
-    val appName = stringResource(R.string.app_name)
+    val productName = stringResource(R.string.product_name)
     return when (state) {
-        ProviderState.Enabled -> stringResource(R.string.status_enabled, appName)
-        ProviderState.Disabled -> stringResource(R.string.status_disabled, appName)
+        ProviderState.Enabled -> stringResource(R.string.status_enabled, productName)
+        ProviderState.Disabled -> stringResource(R.string.status_disabled, productName)
         // NoCredentialManager never reaches these screens (shownScreen); grouped to keep the when total.
         ProviderState.Unknown, ProviderState.NoCredentialManager -> stringResource(R.string.status_unknown)
     }

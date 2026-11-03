@@ -37,7 +37,7 @@ fun SetupScreen(
     onContinue: () -> Unit,
 ) {
     var settingsOpened by rememberSaveable { mutableStateOf(false) }
-    val appName = stringResource(R.string.app_name)
+    val productName = stringResource(R.string.product_name)
     Scaffold { padding ->
         Column(
             Modifier
@@ -53,7 +53,7 @@ fun SetupScreen(
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            Text(stringResource(R.string.setup_step_intro, appName))
+            Text(stringResource(R.string.setup_step_intro, productName))
             Text(providerStatusText(providerState), style = MaterialTheme.typography.bodyMedium)
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ProviderSetup(settingsFallbackShown) {

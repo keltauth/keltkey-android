@@ -352,7 +352,24 @@
     <string name="provider_off_card">%1$s est désactivé comme fournisseur de clés d’accès, donc les sites ne peuvent pas utiliser vos clés d’accès %1$s.</string>
     <string name="provider_off_card_settings">Afficher les paramètres</string>
     <string name="provider_off_card_dismiss">Fermer</string>
-    <string name="info_codes_intro">%1$s conserve aussi des codes TOTP, les codes à usage unique que de nombreux sites demandent lors de la connexion. La clé de chaque code est importée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) du téléphone et ne peut pas être copiée vers l’extérieur – pas même par %1$s. Chaque code ne s’affiche qu’après confirmation avec votre empreinte digitale, votre visage ou le verrouillage de l’écran.</string>
+    <string name="info_codes_intro">%1$s conserve des codes TOTP, si cette fonction est activée dans les Paramètres : les codes à usage unique que de nombreux sites demandent lors de la connexion. La clé de chaque code est importée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) du téléphone et ne peut plus être copiée vers l’extérieur, pas même par %1$s. Cela la protège contre le vol : la copier nécessiterait de manipuler le matériel du téléphone. Chaque code ne s’affiche qu’après confirmation avec votre empreinte digitale, votre visage ou le verrouillage de l’écran.</string>
     <string name="info_codes_add_heading">Ajouter un code</string>
     <string name="info_codes_add">1. Lorsqu’un site affiche un code QR pour une application d’authentification, touchez + dans la vue Codes de %1$s et scannez-le.\n2. Au lieu de scanner, vous pouvez toucher « Utiliser du texte à la place » pour entrer la clé secrète, ou « Utiliser une image à la place » pour choisir une image du code QR.\n3. Pour transférer des codes depuis Google Authenticator, scannez ses codes QR d’exportation de la même façon.</string>
+    <string name="screen_lock_heading">Verrouillage de l’écran requis</string>
+    <string name="screen_lock_text">%1$s stocke toutes les clés dans la StrongBox ou le TEE du téléphone, et elles nécessitent un verrouillage de l’écran. Configurez un verrouillage de l’écran pour utiliser %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Clés détruites</string>
+    <string name="screen_lock_destroyed">Lors de la suppression du verrouillage de l’écran, Android a détruit toutes les clés de %1$s. Vos clés d’accès et codes TOTP existants dans %1$s ne fonctionnent plus.</string>
+    <string name="screen_lock_button">Configurer le verrouillage de l’écran</string>
+    <string name="settings_explanation">Explication</string>
+    <string name="settings_totp_heading">Codes TOTP</string>
+    <string name="settings_totp_explanation">%1$s peut aussi conserver des codes TOTP, les codes à usage unique que de nombreux sites demandent lors de la connexion. Si cette option est désactivée, l’onglet Codes est masqué et vos codes restent enregistrés.</string>
+    <string name="settings_totp_toggle">Activer les codes TOTP dans %1$s</string>
+    <string name="settings_totp_options_heading">StrongBox et vue de démarrage</string>
+    <string name="settings_totp_options_summary">Où les nouveaux codes sont conservés, et le premier onglet</string>
+    <string name="settings_strongbox_explanation">Lorsqu’une option est activée, %1$s essaie d’abord StrongBox pour les nouveaux codes de cet algorithme et utilise sinon le TEE. %1$s désactive une option lorsque StrongBox échoue pour cet algorithme; vous pouvez la réactiver à tout moment. Les codes existants restent toujours là où ils sont.</string>
+    <string name="settings_use_strongbox">Utiliser StrongBox pour %1$s</string>
+    <string name="settings_start_view">Onglet affiché à l’ouverture de %1$s</string>
+    <string name="strongbox_off_import_failed">StrongBox a échoué pour %1$s, ce code utilise donc le TEE. %2$s n’essaie plus StrongBox pour les nouveaux codes %1$s; vous pouvez réactiver cette option dans les Paramètres.</string>
+    <string name="strongbox_off_rejected">Les codes issus de StrongBox ont été refusés trois fois de suite pour %1$s, ce code utilise donc le TEE. %2$s n’essaie plus StrongBox pour les nouveaux codes %1$s; vous pouvez réactiver cette option dans les Paramètres.</string>
+    <string name="info_passkeys_intro">%1$s conserve des clés d’accès, qui vous permettent de vous connecter à des sites sans mot de passe. Chaque clé d’accès est créée dans la StrongBox (puce de sécurité) ou le TEE (environnement d’exécution sécurisé) du téléphone et ne peut jamais être copiée vers l’extérieur, pas même par %1$s. Cela la protège contre le vol : la copier nécessiterait de manipuler le matériel du téléphone. Comme une clé de sécurité matérielle, elle n’est ni synchronisée ni sauvegardée.</string>
 </resources>

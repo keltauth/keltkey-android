@@ -352,7 +352,24 @@
     <string name="provider_off_card">%1$s està desactivat com a proveïdor de claus d’accés, de manera que els llocs web no poden utilitzar les teves claus d’accés de %1$s.</string>
     <string name="provider_off_card_settings">Mostra la configuració</string>
     <string name="provider_off_card_dismiss">Tanca</string>
-    <string name="info_codes_intro">%1$s també desa codis TOTP, els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. La clau de cada codi s’importa al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) del telèfon i no es pot extreure – ni tan sols %1$s pot fer-ho. Cada codi només es mostra després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla.</string>
+    <string name="info_codes_intro">%1$s desa codis TOTP, si estan activats a Configuració: els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. La clau de cada codi s’importa al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) del telèfon i ja no es pot extreure, ni tan sols %1$s pot fer-ho. Això la protegeix del robatori: copiar-la requeriria manipular el maquinari del telèfon. Cada codi només es mostra després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla.</string>
     <string name="info_codes_add_heading">Addició d’un codi</string>
     <string name="info_codes_add">1. Quan un lloc web mostri un codi QR per a una aplicació d’autenticació, toca + a la vista Codis de %1$s i escaneja’l.\n2. En lloc d’escanejar-lo, pots tocar «Utilitza text en lloc seu» per escriure la clau secreta, o «Utilitza una imatge en lloc seu» per triar una imatge del codi QR.\n3. Per traslladar codis des de Google Authenticator, escaneja els seus codis QR d’exportació de la mateixa manera.</string>
+    <string name="screen_lock_heading">Cal un bloqueig de pantalla</string>
+    <string name="screen_lock_text">%1$s desa totes les claus al StrongBox o al TEE del telèfon, i aquestes requereixen un bloqueig de pantalla. Configura un bloqueig de pantalla per utilitzar %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Claus destruïdes</string>
+    <string name="screen_lock_destroyed">En treure el bloqueig de pantalla, Android ha destruït totes les claus de %1$s. Les teves claus d’accés i els teus codis TOTP de %1$s ja no funcionen.</string>
+    <string name="screen_lock_button">Configura el bloqueig de pantalla</string>
+    <string name="settings_explanation">Explicació</string>
+    <string name="settings_totp_heading">Codis TOTP</string>
+    <string name="settings_totp_explanation">%1$s també pot desar codis TOTP, els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. Si està desactivat, la pestanya Codis s’amaga i els teus codis continuen desats.</string>
+    <string name="settings_totp_toggle">Activa els codis TOTP a %1$s</string>
+    <string name="settings_totp_options_heading">StrongBox i vista inicial</string>
+    <string name="settings_totp_options_summary">On es desen els codis nous i la primera pestanya</string>
+    <string name="settings_strongbox_explanation">Mentre un interruptor està activat, %1$s prova primer StrongBox per als codis nous d’aquell algoritme i, si no, utilitza el TEE. %1$s desactiva un interruptor quan StrongBox falla per a aquell algoritme; el pots tornar a activar en qualsevol moment. Els codis existents sempre es queden on són.</string>
+    <string name="settings_use_strongbox">Utilitza StrongBox per a %1$s</string>
+    <string name="settings_start_view">Pestanya que es mostra en obrir %1$s</string>
+    <string name="strongbox_off_import_failed">StrongBox ha fallat per a %1$s, així que aquest codi utilitza el TEE. %2$s ja no prova StrongBox per als codis %1$s nous; ho pots tornar a activar a Configuració.</string>
+    <string name="strongbox_off_rejected">Els codis de StrongBox s’han rebutjat tres vegades seguides per a %1$s, així que aquest codi utilitza el TEE. %2$s ja no prova StrongBox per als codis %1$s nous; ho pots tornar a activar a Configuració.</string>
+    <string name="info_passkeys_intro">%1$s desa claus d’accés, que et permeten iniciar la sessió en llocs web sense contrasenya. Cada clau d’accés es crea dins del StrongBox (xip de seguretat) o del TEE (entorn d’execució de confiança) del telèfon i mai no es pot extreure, ni tan sols %1$s pot fer-ho. Això la protegeix del robatori: copiar-la requeriria manipular el maquinari del telèfon. Com una clau de seguretat física, no se sincronitza ni s’inclou en còpies de seguretat.</string>
 </resources>

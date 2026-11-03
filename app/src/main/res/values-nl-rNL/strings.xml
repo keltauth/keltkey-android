@@ -341,7 +341,24 @@
     <string name="provider_off_card">%1$s staat uit als provider van toegangssleutels, dus sites kunnen je %1$s-toegangssleutels niet gebruiken.</string>
     <string name="provider_off_card_settings">Instellingen tonen</string>
     <string name="provider_off_card_dismiss">Sluiten</string>
-    <string name="info_codes_intro">%1$s bewaart ook TOTP-codes, de eenmalige codes waar veel sites om vragen als je inlogt. De geheime sleutel van elke code wordt geïmporteerd in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van de telefoon en kan er niet uit worden gekopieerd – zelfs niet door %1$s. Elke code wordt pas getoond nadat je hebt bevestigd met je vingerafdruk, gezicht of schermvergrendeling.</string>
+    <string name="info_codes_intro">%1$s bewaart TOTP-codes als ze in Instellingen aanstaan: de eenmalige codes waar veel sites om vragen als je inlogt. De geheime sleutel van elke code wordt geïmporteerd in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van de telefoon en kan er niet meer uit worden gekopieerd, zelfs niet door %1$s. Dat beschermt hem tegen diefstal: om hem te kopiëren, zou je met de hardware van de telefoon moeten knoeien. Elke code wordt pas getoond nadat je hebt bevestigd met je vingerafdruk, gezicht of schermvergrendeling.</string>
     <string name="info_codes_add_heading">Een code toevoegen</string>
     <string name="info_codes_add">1. Als een site een QR-code voor een authenticator-app toont, tik je op + in de weergave Codes van %1$s en scan je de code.\n2. In plaats van te scannen kun je op ‘In plaats daarvan tekst gebruiken’ tikken om de geheime sleutel te typen, of op ‘In plaats daarvan afbeelding gebruiken’ om een afbeelding van de QR-code te kiezen.\n3. Als je codes uit Google Authenticator wilt overzetten, scan je de export-QR-codes daarvan op dezelfde manier.</string>
+    <string name="screen_lock_heading">Schermvergrendeling nodig</string>
+    <string name="screen_lock_text">%1$s slaat alle sleutels op in de StrongBox of TEE van de telefoon, en daarvoor is een schermvergrendeling vereist. Stel een schermvergrendeling in om %1$s te gebruiken.</string>
+    <string name="screen_lock_destroyed_heading">Sleutels vernietigd</string>
+    <string name="screen_lock_destroyed">Toen de schermvergrendeling werd verwijderd, heeft Android alle sleutels van %1$s vernietigd. Je bestaande toegangssleutels en TOTP-codes van %1$s werken niet meer.</string>
+    <string name="screen_lock_button">Schermvergrendeling instellen</string>
+    <string name="settings_explanation">Uitleg</string>
+    <string name="settings_totp_heading">TOTP-codes</string>
+    <string name="settings_totp_explanation">%1$s kan ook TOTP-codes bewaren, de eenmalige codes waar veel sites om vragen als je inlogt. Als dit uitstaat, wordt het tabblad Codes verborgen en blijven je codes bewaard.</string>
+    <string name="settings_totp_toggle">TOTP-codes in %1$s aanzetten</string>
+    <string name="settings_totp_options_heading">StrongBox en startweergave</string>
+    <string name="settings_totp_options_summary">Waar nieuwe codes worden bewaard, en het eerste tabblad</string>
+    <string name="settings_strongbox_explanation">Zolang een schakelaar aanstaat, probeert %1$s voor nieuwe codes met dat algoritme eerst StrongBox en gebruikt anders de TEE. %1$s zet een schakelaar uit als StrongBox voor dat algoritme mislukt; je kunt hem altijd weer aanzetten. Bestaande codes blijven altijd waar ze zijn.</string>
+    <string name="settings_use_strongbox">StrongBox gebruiken voor %1$s</string>
+    <string name="settings_start_view">Tabblad dat wordt getoond als %1$s opent</string>
+    <string name="strongbox_off_import_failed">StrongBox is mislukt voor %1$s, dus deze code gebruikt de TEE. %2$s probeert StrongBox niet meer voor nieuwe %1$s-codes; je kunt dit weer aanzetten in Instellingen.</string>
+    <string name="strongbox_off_rejected">Codes uit StrongBox zijn drie keer achter elkaar geweigerd voor %1$s, dus deze code gebruikt de TEE. %2$s probeert StrongBox niet meer voor nieuwe %1$s-codes; je kunt dit weer aanzetten in Instellingen.</string>
+    <string name="info_passkeys_intro">%1$s bewaart toegangssleutels, waarmee je zonder wachtwoord bij sites inlogt. Elke toegangssleutel wordt gemaakt in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van de telefoon en kan er nooit uit worden gekopieerd, zelfs niet door %1$s. Dat beschermt hem tegen diefstal: om hem te kopiëren, zou je met de hardware van de telefoon moeten knoeien. Net als een hardwarebeveiligingssleutel wordt hij niet gesynchroniseerd en wordt er geen back-up van gemaakt.</string>
 </resources>

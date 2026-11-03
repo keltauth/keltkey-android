@@ -34,7 +34,7 @@ class CodeClipboard(
     /** Puts [code] (digits only) on the clipboard and schedules its clear, replacing any earlier one. */
     fun copy(code: String, expiresAt: Long, periodSeconds: Int) {
         val marker = UUID.randomUUID().toString()
-        val clip = ClipData.newPlainText(context.getString(R.string.app_name), code)
+        val clip = ClipData.newPlainText(context.getString(R.string.product_name), code)
         clip.description.extras = PersistableBundle().apply {
             putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
             putString(CLIP_MARKER, marker)

@@ -340,7 +340,24 @@
     <string name="provider_off_card">A(z) %1$s alkalmazás ki van kapcsolva azonosítókulcs-szolgáltatóként, ezért a webhelyek nem használhatják a(z) %1$s alkalmazásban tárolt azonosítókulcsait.</string>
     <string name="provider_off_card_settings">Beállítások megjelenítése</string>
     <string name="provider_off_card_dismiss">Bezárás</string>
-    <string name="info_codes_intro">A(z) %1$s alkalmazás TOTP-kódokat is tárol, vagyis olyan egyszer használatos kódokat, amelyeket sok webhely kér bejelentkezéskor. Minden kód kulcsa a telefon StrongBoxába (biztonsági chip) vagy TEE-jébe (megbízható végrehajtási környezet) kerül importálásra, és nem másolható ki – még a(z) %1$s alkalmazás sem tudja kimásolni. Egy kód csak azután jelenik meg, hogy ujjlenyomattal, arccal vagy képernyőzárral megerősítette a műveletet.</string>
+    <string name="info_codes_intro">A(z) %1$s alkalmazás TOTP-kódokat tárol, ha ezek be vannak kapcsolva a Beállításokban: olyan egyszer használatos kódokat, amelyeket sok webhely kér bejelentkezéskor. Minden kód kulcsa a telefon StrongBoxába (biztonsági chip) vagy TEE-jébe (megbízható végrehajtási környezet) kerül importálásra, és többé nem másolható ki, még a(z) %1$s alkalmazás sem tudja kimásolni. Ez védi a lopás ellen: a kimásolásához a telefon hardverét kellene manipulálni. Egy kód csak azután jelenik meg, hogy ujjlenyomattal, arccal vagy képernyőzárral megerősítette a műveletet.</string>
     <string name="info_codes_add_heading">Kód hozzáadása</string>
     <string name="info_codes_add">1. Ha egy webhely QR-kódot jelenít meg egy hitelesítő alkalmazáshoz, koppintson a + gombra a(z) %1$s alkalmazás Kódok nézetében, és olvassa be a kódot.\n2. A beolvasás helyett a „Szöveg használata helyette” lehetőségre koppintva beírhatja a titkos kulcsot, a „Kép használata helyette” lehetőségre koppintva pedig kiválaszthatja a QR-kód képét.\n3. Ha kódokat szeretne áthozni a Google Authenticatorból, ugyanígy olvassa be annak exportálási QR-kódjait.</string>
+    <string name="screen_lock_heading">Képernyőzár szükséges</string>
+    <string name="screen_lock_text">A(z) %1$s alkalmazás minden kulcsot a telefon StrongBoxában vagy TEE-jében tárol, és ezekhez képernyőzár szükséges. A(z) %1$s alkalmazás használatához állítson be képernyőzárat.</string>
+    <string name="screen_lock_destroyed_heading">Kulcsok megsemmisítve</string>
+    <string name="screen_lock_destroyed">A képernyőzár eltávolításakor az Android megsemmisítette a(z) %1$s alkalmazás összes kulcsát. A(z) %1$s alkalmazás meglévő azonosítókulcsai és TOTP-kódjai már nem működnek.</string>
+    <string name="screen_lock_button">Képernyőzár beállítása</string>
+    <string name="settings_explanation">Magyarázat</string>
+    <string name="settings_totp_heading">TOTP-kódok</string>
+    <string name="settings_totp_explanation">A(z) %1$s alkalmazás TOTP-kódokat is tárolhat, vagyis olyan egyszer használatos kódokat, amelyeket sok webhely kér bejelentkezéskor. Kikapcsolt állapotban a Kódok lap el van rejtve, a kódjai pedig tárolva maradnak.</string>
+    <string name="settings_totp_toggle">TOTP-kódok engedélyezése a(z) %1$s alkalmazásban</string>
+    <string name="settings_totp_options_heading">StrongBox és kezdőnézet</string>
+    <string name="settings_totp_options_summary">Hová kerülnek az új kódok, és az első lap</string>
+    <string name="settings_strongbox_explanation">Amíg egy kapcsoló be van kapcsolva, a(z) %1$s alkalmazás az adott algoritmusú új kódokhoz először a StrongBoxot próbálja, különben a TEE-t használja. A(z) %1$s alkalmazás kikapcsol egy kapcsolót, ha a StrongBox az adott algoritmusnál sikertelen; bármikor újra bekapcsolhatja. A meglévő kódok mindig ott maradnak, ahol vannak.</string>
+    <string name="settings_use_strongbox">StrongBox használata a következőhöz: %1$s</string>
+    <string name="settings_start_view">A(z) %1$s alkalmazás megnyitásakor megjelenő lap</string>
+    <string name="strongbox_off_import_failed">A StrongBox sikertelen volt a következőnél: %1$s, ezért ez a kód a TEE-t használja. A(z) %2$s alkalmazás már nem próbálja a StrongBoxot az új %1$s kódokhoz; a Beállításokban újra bekapcsolhatja.</string>
+    <string name="strongbox_off_rejected">A StrongBoxból származó kódokat háromszor egymás után elutasították a következőnél: %1$s, ezért ez a kód a TEE-t használja. A(z) %2$s alkalmazás már nem próbálja a StrongBoxot az új %1$s kódokhoz; a Beállításokban újra bekapcsolhatja.</string>
+    <string name="info_passkeys_intro">A(z) %1$s alkalmazás azonosítókulcsokat tárol, amelyekkel jelszó nélkül jelentkezhet be webhelyekre. Minden azonosítókulcs a telefon StrongBoxában (biztonsági chip) vagy TEE-jében (megbízható végrehajtási környezet) jön létre, és soha nem másolható ki, még a(z) %1$s alkalmazás sem tudja kimásolni. Ez védi a lopás ellen: a kimásolásához a telefon hardverét kellene manipulálni. Egy hardveres biztonsági kulcshoz hasonlóan nincs szinkronizálva, és nem kerül biztonsági mentésbe.</string>
 </resources>

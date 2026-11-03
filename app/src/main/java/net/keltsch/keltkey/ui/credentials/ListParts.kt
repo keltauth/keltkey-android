@@ -252,7 +252,7 @@ fun ProviderOffCard(onShowSettings: () -> Unit, onDismiss: () -> Unit) {
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.provider_off_card, stringResource(R.string.app_name)), Modifier.weight(1f))
+                Text(stringResource(R.string.provider_off_card, stringResource(R.string.product_name)), Modifier.weight(1f))
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.provider_off_card_dismiss))
                 }

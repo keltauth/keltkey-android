@@ -365,7 +365,24 @@
     <string name="provider_off_card">%1$s je vypnutý ako poskytovateľ prístupových kľúčov, takže weby nemôžu používať vaše prístupové kľúče z aplikácie %1$s.</string>
     <string name="provider_off_card_settings">Zobraziť nastavenia</string>
     <string name="provider_off_card_dismiss">Zavrieť</string>
-    <string name="info_codes_intro">%1$s uchováva aj kódy TOTP, teda jednorazové kódy, ktoré mnohé weby vyžadujú pri prihlasovaní. Kľúč každého kódu sa importuje do modulu StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) telefónu a nedá sa odtiaľ skopírovať – nedokáže to ani %1$s. Každý kód sa zobrazí až potom, ako akciu potvrdíte odtlačkom prsta, tvárou alebo zámkou obrazovky.</string>
+    <string name="info_codes_intro">%1$s uchováva kódy TOTP, ak sú zapnuté v Nastaveniach: jednorazové kódy, ktoré mnohé weby vyžadujú pri prihlasovaní. Kľúč každého kódu sa importuje do modulu StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) telefónu a už sa odtiaľ nedá skopírovať, nedokáže to ani %1$s. To ho chráni pred krádežou: jeho skopírovanie by vyžadovalo zásah do hardvéru telefónu. Každý kód sa zobrazí až potom, ako akciu potvrdíte odtlačkom prsta, tvárou alebo zámkou obrazovky.</string>
     <string name="info_codes_add_heading">Pridanie kódu</string>
     <string name="info_codes_add">1. Keď web zobrazí QR kód pre overovaciu aplikáciu, klepnite v zobrazení Kódy v aplikácii %1$s na + a naskenujte ho.\n2. Namiesto skenovania môžete klepnúť na „Použiť namiesto toho text“ a zadať tajný kľúč, alebo na „Použiť namiesto toho obrázok“ a vybrať obrázok QR kódu.\n3. Ak chcete preniesť kódy z Google Authenticatora, naskenujte rovnakým spôsobom jeho exportné QR kódy.</string>
+    <string name="screen_lock_heading">Vyžaduje sa zámka obrazovky</string>
+    <string name="screen_lock_text">%1$s ukladá všetky kľúče do modulu StrongBox alebo TEE telefónu a tie vyžadujú zámku obrazovky. Ak chcete používať %1$s, nastavte zámku obrazovky.</string>
+    <string name="screen_lock_destroyed_heading">Kľúče zničené</string>
+    <string name="screen_lock_destroyed">Pri odstránení zámky obrazovky Android zničil všetky kľúče aplikácie %1$s. Vaše existujúce prístupové kľúče a kódy TOTP v aplikácii %1$s už nefungujú.</string>
+    <string name="screen_lock_button">Nastaviť zámku obrazovky</string>
+    <string name="settings_explanation">Vysvetlenie</string>
+    <string name="settings_totp_heading">Kódy TOTP</string>
+    <string name="settings_totp_explanation">%1$s môže uchovávať aj kódy TOTP, teda jednorazové kódy, ktoré mnohé weby vyžadujú pri prihlasovaní. Keď je táto funkcia vypnutá, karta Kódy je skrytá a vaše kódy zostanú uložené.</string>
+    <string name="settings_totp_toggle">Povoliť kódy TOTP v aplikácii %1$s</string>
+    <string name="settings_totp_options_heading">StrongBox a úvodné zobrazenie</string>
+    <string name="settings_totp_options_summary">Kam sa ukladajú nové kódy a prvá karta</string>
+    <string name="settings_strongbox_explanation">Keď je prepínač zapnutý, %1$s pre nové kódy s týmto algoritmom najprv skúsi StrongBox a inak použije TEE. %1$s prepínač vypne, keď StrongBox pre tento algoritmus zlyhá; kedykoľvek ho môžete znova zapnúť. Existujúce kódy vždy zostanú tam, kde sú.</string>
+    <string name="settings_use_strongbox">Používať StrongBox pre %1$s</string>
+    <string name="settings_start_view">Karta zobrazená pri otvorení aplikácie %1$s</string>
+    <string name="strongbox_off_import_failed">StrongBox pre %1$s zlyhal, a preto tento kód používa TEE. %2$s už pre nové kódy %1$s StrongBox neskúša; v Nastaveniach to môžete znova zapnúť.</string>
+    <string name="strongbox_off_rejected">Kódy zo StrongBoxu boli pre %1$s trikrát za sebou odmietnuté, a preto tento kód používa TEE. %2$s už pre nové kódy %1$s StrongBox neskúša; v Nastaveniach to môžete znova zapnúť.</string>
+    <string name="info_passkeys_intro">%1$s uchováva prístupové kľúče, s ktorými sa môžete prihlasovať na weby bez hesla. Každý prístupový kľúč sa vytvára v module StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) telefónu a nikdy sa odtiaľ nedá skopírovať, nedokáže to ani %1$s. To ho chráni pred krádežou: jeho skopírovanie by vyžadovalo zásah do hardvéru telefónu. Podobne ako hardvérový bezpečnostný kľúč sa nesynchronizuje ani nezálohuje.</string>
 </resources>

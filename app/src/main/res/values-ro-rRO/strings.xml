@@ -352,7 +352,24 @@
     <string name="provider_off_card">Serviciul %1$s este dezactivat ca furnizor de chei de acces, așa că site-urile nu pot folosi cheile tale de acces din %1$s.</string>
     <string name="provider_off_card_settings">Afișează setările</string>
     <string name="provider_off_card_dismiss">Închide</string>
-    <string name="info_codes_intro">%1$s păstrează și coduri TOTP, codurile de unică folosință pe care multe site-uri le cer la conectare. Cheia fiecărui cod este importată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi copiată în exterior – nici măcar de %1$s. Fiecare cod este afișat doar după ce confirmi cu amprenta, fața sau blocarea ecranului.</string>
+    <string name="info_codes_intro">Aplicația %1$s păstrează coduri TOTP, dacă sunt activate în Setări: codurile de unică folosință pe care multe site-uri le cer la conectare. Cheia fiecărui cod este importată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu mai poate fi copiată în exterior, nici măcar de aplicația %1$s. Astfel este protejată împotriva furtului: copierea ei ar necesita modificarea fizică a hardware-ului telefonului. Fiecare cod este afișat doar după ce confirmi cu amprenta, fața sau blocarea ecranului.</string>
     <string name="info_codes_add_heading">Adăugarea unui cod</string>
     <string name="info_codes_add">1. Când un site afișează un cod QR pentru o aplicație de autentificare, atinge + în secțiunea Coduri din %1$s și scanează-l.\n2. În loc să scanezi, poți atinge „Folosește text în schimb” ca să introduci cheia secretă sau „Folosește o imagine în schimb” ca să alegi o imagine cu codul QR.\n3. Ca să muți coduri din Google Authenticator, scanează în același mod codurile QR de export ale acestuia.</string>
+    <string name="screen_lock_heading">Este necesară blocarea ecranului</string>
+    <string name="screen_lock_text">Aplicația %1$s stochează toate cheile în StrongBox-ul sau TEE-ul telefonului, iar acestea necesită blocarea ecranului. Configurează blocarea ecranului pentru a folosi aplicația %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Chei distruse</string>
+    <string name="screen_lock_destroyed">Când blocarea ecranului a fost eliminată, Android a distrus toate cheile din %1$s. Cheile de acces și codurile TOTP existente din %1$s nu mai funcționează.</string>
+    <string name="screen_lock_button">Configurează blocarea ecranului</string>
+    <string name="settings_explanation">Explicație</string>
+    <string name="settings_totp_heading">Coduri TOTP</string>
+    <string name="settings_totp_explanation">Aplicația %1$s poate păstra și coduri TOTP, codurile de unică folosință pe care multe site-uri le cer la conectare. Când funcția este dezactivată, fila Coduri este ascunsă, iar codurile tale rămân stocate.</string>
+    <string name="settings_totp_toggle">Activează codurile TOTP în %1$s</string>
+    <string name="settings_totp_options_heading">StrongBox și ecranul de pornire</string>
+    <string name="settings_totp_options_summary">Unde sunt păstrate codurile noi și prima filă</string>
+    <string name="settings_strongbox_explanation">Cât timp un comutator este activat, aplicația %1$s încearcă mai întâi StrongBox pentru codurile noi cu acel algoritm și altfel folosește TEE. Aplicația %1$s dezactivează un comutator când StrongBox eșuează pentru acel algoritm; îl poți reactiva oricând. Codurile existente rămân întotdeauna unde sunt.</string>
+    <string name="settings_use_strongbox">Folosește StrongBox pentru %1$s</string>
+    <string name="settings_start_view">Fila afișată la deschiderea aplicației %1$s</string>
+    <string name="strongbox_off_import_failed">StrongBox a eșuat pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reactiva opțiunea în Setări.</string>
+    <string name="strongbox_off_rejected">Codurile din StrongBox au fost respinse de trei ori la rând pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reactiva opțiunea în Setări.</string>
+    <string name="info_passkeys_intro">Aplicația %1$s păstrează chei de acces, cu care te poți conecta la site-uri fără parolă. Fiecare cheie de acces este creată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi niciodată copiată în exterior, nici măcar de aplicația %1$s. Astfel este protejată împotriva furtului: copierea ei ar necesita modificarea fizică a hardware-ului telefonului. La fel ca o cheie de securitate hardware, nu este sincronizată și nu este inclusă în copii de rezervă.</string>
 </resources>

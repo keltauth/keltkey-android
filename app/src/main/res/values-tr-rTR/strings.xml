@@ -340,7 +340,24 @@
     <string name="provider_off_card">%1$s, geçiş anahtarı sağlayıcısı olarak kapalı. Bu nedenle siteler %1$s uygulamasındaki geçiş anahtarlarınızı kullanamaz.</string>
     <string name="provider_off_card_settings">Ayarları göster</string>
     <string name="provider_off_card_dismiss">Kapat</string>
-    <string name="info_codes_intro">%1$s, birçok sitenin oturum açarken istediği tek kullanımlık kodlar olan TOTP kodlarını da saklar. Her kodun anahtarı telefonun StrongBox’ına (güvenlik çipi) veya TEE’sine (güvenilir yürütme ortamı) aktarılır ve dışarı kopyalanamaz – %1$s tarafından bile. Her kod, ancak parmak izinizle, yüzünüzle veya ekran kilidinizle onayladıktan sonra gösterilir.</string>
+    <string name="info_codes_intro">%1$s uygulaması, Ayarlar’da açıksa TOTP kodlarını saklar: birçok sitenin oturum açarken istediği tek kullanımlık kodlar. Her kodun anahtarı telefonun StrongBox’ına (güvenlik çipi) veya TEE’sine (güvenilir yürütme ortamı) aktarılır ve artık dışarı kopyalanamaz, %1$s uygulaması tarafından bile. Bu, onu hırsızlığa karşı korur: Kopyalamak için telefonun donanımına müdahale etmek gerekirdi. Her kod, ancak parmak izinizle, yüzünüzle veya ekran kilidinizle onayladıktan sonra gösterilir.</string>
     <string name="info_codes_add_heading">Kod ekleme</string>
     <string name="info_codes_add">1. Bir site, kimlik doğrulama uygulaması için QR kodu gösterdiğinde %1$s uygulamasının Kodlar görünümünde + simgesine dokunun ve kodu tarayın.\n2. Taramak yerine gizli anahtarı yazmak için “Bunun yerine metin kullan” seçeneğine, QR kodunun bir görüntüsünü seçmek için “Bunun yerine görüntü kullan” seçeneğine dokunabilirsiniz.\n3. Kodları Google Authenticator’dan taşımak için dışa aktarma QR kodlarını aynı şekilde tarayın.</string>
+    <string name="screen_lock_heading">Ekran kilidi gerekli</string>
+    <string name="screen_lock_text">%1$s uygulaması tüm anahtarları telefonun StrongBox’ında veya TEE’sinde saklar ve bunlar bir ekran kilidi gerektirir. %1$s uygulamasını kullanmak için bir ekran kilidi ayarlayın.</string>
+    <string name="screen_lock_destroyed_heading">Anahtarlar yok edildi</string>
+    <string name="screen_lock_destroyed">Ekran kilidi kaldırıldığında Android tüm %1$s anahtarlarını yok etti. Mevcut %1$s geçiş anahtarlarınız ve TOTP kodlarınız artık çalışmıyor.</string>
+    <string name="screen_lock_button">Ekran kilidi ayarla</string>
+    <string name="settings_explanation">Açıklama</string>
+    <string name="settings_totp_heading">TOTP kodları</string>
+    <string name="settings_totp_explanation">%1$s uygulaması, birçok sitenin oturum açarken istediği tek kullanımlık kodlar olan TOTP kodlarını da saklayabilir. Kapalıyken Kodlar sekmesi gizlenir ve kodlarınız saklanmaya devam eder.</string>
+    <string name="settings_totp_toggle">%1$s uygulamasında TOTP kodlarını etkinleştir</string>
+    <string name="settings_totp_options_heading">StrongBox ve başlangıç görünümü</string>
+    <string name="settings_totp_options_summary">Yeni kodların saklandığı yer ve ilk sekme</string>
+    <string name="settings_strongbox_explanation">Bir seçenek açıkken %1$s uygulaması o algoritmanın yeni kodları için önce StrongBox’ı dener, aksi halde TEE’yi kullanır. StrongBox o algoritma için başarısız olduğunda %1$s uygulaması seçeneği kapatır; seçeneği istediğiniz zaman yeniden açabilirsiniz. Mevcut kodlar her zaman bulundukları yerde kalır.</string>
+    <string name="settings_use_strongbox">%1$s için StrongBox kullan</string>
+    <string name="settings_start_view">%1$s uygulaması açıldığında gösterilen sekme</string>
+    <string name="strongbox_off_import_failed">StrongBox, %1$s için başarısız oldu, bu nedenle bu kod TEE’yi kullanıyor. %2$s uygulaması yeni %1$s kodları için artık StrongBox’ı denemiyor; bunu Ayarlar’da yeniden açabilirsiniz.</string>
+    <string name="strongbox_off_rejected">StrongBox’tan gelen kodlar %1$s için art arda üç kez reddedildi, bu nedenle bu kod TEE’yi kullanıyor. %2$s uygulaması yeni %1$s kodları için artık StrongBox’ı denemiyor; bunu Ayarlar’da yeniden açabilirsiniz.</string>
+    <string name="info_passkeys_intro">%1$s uygulaması, sitelerde şifre olmadan oturum açmanızı sağlayan geçiş anahtarlarını saklar. Her geçiş anahtarı telefonun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) oluşturulur ve hiçbir zaman dışarı kopyalanamaz, %1$s uygulaması tarafından bile. Bu, onu hırsızlığa karşı korur: Kopyalamak için telefonun donanımına müdahale etmek gerekirdi. Bir donanım güvenlik anahtarı gibi senkronize edilmez ve yedeklenmez.</string>
 </resources>

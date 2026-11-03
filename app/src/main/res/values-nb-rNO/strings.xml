@@ -340,7 +340,24 @@
     <string name="provider_off_card">%1$s er slått av som leverandør av passnøkler, så nettsteder kan ikke bruke %1$s-passnøklene dine.</string>
     <string name="provider_off_card_settings">Vis innstillinger</string>
     <string name="provider_off_card_dismiss">Lukk</string>
-    <string name="info_codes_intro">%1$s lagrer også TOTP-koder, engangskodene mange nettsteder ber om når du logger på. Nøkkelen til hver kode importeres til StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og kan ikke kopieres ut – ikke engang av %1$s. Hver kode vises først etter at du har bekreftet med fingeravtrykket, ansiktet eller skjermlåsen din.</string>
+    <string name="info_codes_intro">%1$s lagrer TOTP-koder hvis de er slått på i Innstillinger: engangskodene mange nettsteder ber om når du logger på. Nøkkelen til hver kode importeres til StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og kan ikke kopieres ut igjen, ikke engang av %1$s. Dette beskytter den mot tyveri: Å kopiere den ville kreve at noen manipulerer maskinvaren i telefonen. Hver kode vises først etter at du har bekreftet med fingeravtrykket, ansiktet eller skjermlåsen din.</string>
     <string name="info_codes_add_heading">Slik legger du til en kode</string>
     <string name="info_codes_add">1. Når et nettsted viser en QR-kode for en autentiseringsapp, trykker du på + i Koder-visningen i %1$s og skanner den.\n2. I stedet for å skanne kan du trykke på «Bruk tekst i stedet» for å skrive inn den hemmelige nøkkelen, eller på «Bruk et bilde i stedet» for å velge et bilde av QR-koden.\n3. For å flytte koder fra Google Authenticator skanner du eksport-QR-kodene derfra på samme måte.</string>
+    <string name="screen_lock_heading">Skjermlås kreves</string>
+    <string name="screen_lock_text">%1$s lagrer alle nøkler i StrongBox eller TEE på telefonen, og de krever en skjermlås. Angi en skjermlås for å bruke %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Nøkler ødelagt</string>
+    <string name="screen_lock_destroyed">Da skjermlåsen ble fjernet, ødela Android alle nøklene i %1$s. De eksisterende passnøklene og TOTP-kodene dine i %1$s fungerer ikke lenger.</string>
+    <string name="screen_lock_button">Angi skjermlås</string>
+    <string name="settings_explanation">Forklaring</string>
+    <string name="settings_totp_heading">TOTP-koder</string>
+    <string name="settings_totp_explanation">%1$s kan også lagre TOTP-koder, engangskodene mange nettsteder ber om når du logger på. Når dette er slått av, skjules Koder-fanen, og kodene dine forblir lagret.</string>
+    <string name="settings_totp_toggle">Slå på TOTP-koder i %1$s</string>
+    <string name="settings_totp_options_heading">StrongBox og startvisning</string>
+    <string name="settings_totp_options_summary">Hvor nye koder lagres, og den første fanen</string>
+    <string name="settings_strongbox_explanation">Mens en bryter er på, prøver %1$s først StrongBox for nye koder med den algoritmen og bruker ellers TEE. %1$s slår av en bryter når StrongBox mislykkes for den algoritmen; du kan slå den på igjen når som helst. Eksisterende koder blir alltid der de er.</string>
+    <string name="settings_use_strongbox">Bruk StrongBox for %1$s</string>
+    <string name="settings_start_view">Fanen som vises når %1$s åpnes</string>
+    <string name="strongbox_off_import_failed">StrongBox mislyktes for %1$s, så denne koden bruker TEE. %2$s prøver ikke lenger StrongBox for nye %1$s-koder; du kan slå dette på igjen i Innstillinger.</string>
+    <string name="strongbox_off_rejected">Koder fra StrongBox ble avvist tre ganger på rad for %1$s, så denne koden bruker TEE. %2$s prøver ikke lenger StrongBox for nye %1$s-koder; du kan slå dette på igjen i Innstillinger.</string>
+    <string name="info_passkeys_intro">%1$s lagrer passnøkler, som lar deg logge på nettsteder uten passord. Hver passnøkkel opprettes i StrongBox (sikkerhetsbrikke) eller TEE (pålitelig kjøremiljø) på telefonen og kan aldri kopieres ut, ikke engang av %1$s. Dette beskytter den mot tyveri: Å kopiere den ville kreve at noen manipulerer maskinvaren i telefonen. Akkurat som en fysisk sikkerhetsnøkkel blir den verken synkronisert eller sikkerhetskopiert.</string>
 </resources>

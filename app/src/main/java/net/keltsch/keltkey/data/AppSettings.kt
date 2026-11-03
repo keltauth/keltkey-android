@@ -96,7 +96,7 @@ class AppSettings(context: Context) {
     private fun referenceConditionText(): String {
         val config = Configuration(appContext.resources.configuration).apply { setLocale(Locale.US) }
         val us = appContext.createConfigurationContext(config)
-        return us.getString(R.string.welcome_confirm, us.getString(R.string.app_name))
+        return us.getString(R.string.welcome_confirm, us.getString(R.string.product_name))
     }
 
     private companion object {

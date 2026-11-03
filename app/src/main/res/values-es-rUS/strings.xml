@@ -352,7 +352,24 @@
     <string name="provider_off_card">%1$s está desactivado como proveedor de llaves de acceso, así que los sitios web no pueden usar tus llaves de acceso de %1$s.</string>
     <string name="provider_off_card_settings">Ver configuración</string>
     <string name="provider_off_card_dismiss">Cerrar</string>
-    <string name="info_codes_intro">%1$s también guarda códigos TOTP, los códigos de un solo uso que muchos sitios web piden al acceder. La clave de cada código se importa al StrongBox (chip de seguridad) o al TEE (entorno de ejecución confiable) del teléfono y no se puede extraer —ni siquiera %1$s puede hacerlo—. Cada código solo se muestra después de que confirmes con tu huella dactilar, tu rostro o el bloqueo de pantalla.</string>
+    <string name="info_codes_intro">%1$s guarda códigos TOTP, si están activados en Configuración: los códigos de un solo uso que muchos sitios web piden al acceder. La clave de cada código se importa al StrongBox (chip de seguridad) o al TEE (entorno de ejecución confiable) del teléfono y ya no se puede extraer, ni siquiera %1$s puede hacerlo. Esto la protege contra el robo: copiarla requeriría manipular el hardware del teléfono. Cada código solo se muestra después de que confirmes con tu huella dactilar, tu rostro o el bloqueo de pantalla.</string>
     <string name="info_codes_add_heading">Agregar un código</string>
     <string name="info_codes_add">1. Cuando un sitio web muestre un código QR para una app de autenticación, presiona + en la vista Códigos de %1$s y escanéalo.\n2. En lugar de escanearlo, puedes presionar “Usar texto en su lugar” para ingresar la clave secreta, o “Usar una imagen en su lugar” para elegir una imagen del código QR.\n3. Para trasladar códigos desde Google Authenticator, escanea sus códigos QR de exportación de la misma forma.</string>
+    <string name="screen_lock_heading">Se necesita un bloqueo de pantalla</string>
+    <string name="screen_lock_text">%1$s guarda todas las claves en el StrongBox o el TEE del teléfono, y estas requieren un bloqueo de pantalla. Establece un bloqueo de pantalla para usar %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Claves destruidas</string>
+    <string name="screen_lock_destroyed">Al quitar el bloqueo de pantalla, Android destruyó todas las claves de %1$s. Tus llaves de acceso y códigos TOTP de %1$s ya no funcionan.</string>
+    <string name="screen_lock_button">Establecer bloqueo de pantalla</string>
+    <string name="settings_explanation">Explicación</string>
+    <string name="settings_totp_heading">Códigos TOTP</string>
+    <string name="settings_totp_explanation">%1$s también puede guardar códigos TOTP, los códigos de un solo uso que muchos sitios web piden al acceder. Si está desactivado, la pestaña Códigos se oculta y tus códigos siguen guardados.</string>
+    <string name="settings_totp_toggle">Habilitar códigos TOTP en %1$s</string>
+    <string name="settings_totp_options_heading">StrongBox y vista inicial</string>
+    <string name="settings_totp_options_summary">Dónde se guardan los códigos nuevos y la primera pestaña</string>
+    <string name="settings_strongbox_explanation">Mientras un interruptor esté activado, %1$s prueba primero StrongBox para los códigos nuevos de ese algoritmo y, si no, usa el TEE. %1$s desactiva un interruptor cuando StrongBox falla para ese algoritmo; puedes volver a activarlo en cualquier momento. Los códigos existentes siempre se quedan donde están.</string>
+    <string name="settings_use_strongbox">Usar StrongBox para %1$s</string>
+    <string name="settings_start_view">Pestaña que se muestra al abrir %1$s</string>
+    <string name="strongbox_off_import_failed">StrongBox falló para %1$s, así que este código usa el TEE. %2$s ya no prueba StrongBox para los códigos %1$s nuevos; puedes volver a activarlo en Configuración.</string>
+    <string name="strongbox_off_rejected">Los códigos de StrongBox se rechazaron tres veces seguidas para %1$s, así que este código usa el TEE. %2$s ya no prueba StrongBox para los códigos %1$s nuevos; puedes volver a activarlo en Configuración.</string>
+    <string name="info_passkeys_intro">%1$s guarda llaves de acceso, que te permiten acceder a sitios web sin contraseña. Cada llave de acceso se crea dentro del StrongBox (chip de seguridad) o el TEE (entorno de ejecución confiable) del teléfono y nunca se puede extraer, ni siquiera %1$s puede hacerlo. Esto la protege contra el robo: copiarla requeriría manipular el hardware del teléfono. Al igual que una llave de seguridad física, no se sincroniza ni se incluye en copias de seguridad.</string>
 </resources>

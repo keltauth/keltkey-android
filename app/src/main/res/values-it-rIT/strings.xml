@@ -352,7 +352,24 @@
     <string name="provider_off_card">%1$s non è attivo come fornitore di passkey, quindi i siti non possono usare le tue passkey di %1$s.</string>
     <string name="provider_off_card_settings">Mostra impostazioni</string>
     <string name="provider_off_card_dismiss">Chiudi</string>
-    <string name="info_codes_intro">%1$s conserva anche i codici TOTP, i codici monouso che molti siti chiedono quando accedi. La chiave di ogni codice viene importata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può essere copiata all’esterno – nemmeno da %1$s. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo.</string>
+    <string name="info_codes_intro">%1$s conserva i codici TOTP, se sono attivati nelle Impostazioni: i codici monouso che molti siti chiedono quando accedi. La chiave di ogni codice viene importata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può più essere copiata all’esterno, nemmeno da %1$s. Questo la protegge dal furto: copiarla richiederebbe di manomettere l’hardware del telefono. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo.</string>
     <string name="info_codes_add_heading">Aggiungere un codice</string>
     <string name="info_codes_add">1. Quando un sito mostra un codice QR per un’app di autenticazione, tocca + nella vista Codici di %1$s e scansionalo.\n2. Invece di scansionare, puoi toccare «Usa invece il testo» per digitare la chiave segreta, oppure «Usa invece un’immagine» per scegliere un’immagine del codice QR.\n3. Per trasferire i codici da Google Authenticator, scansiona allo stesso modo i suoi codici QR di esportazione.</string>
+    <string name="screen_lock_heading">Blocco schermo necessario</string>
+    <string name="screen_lock_text">%1$s archivia tutte le chiavi nello StrongBox o nel TEE del telefono, e queste richiedono un blocco schermo. Imposta un blocco schermo per usare %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Chiavi distrutte</string>
+    <string name="screen_lock_destroyed">Quando il blocco schermo è stato rimosso, Android ha distrutto tutte le chiavi di %1$s. Le tue passkey e i tuoi codici TOTP esistenti in %1$s non funzionano più.</string>
+    <string name="screen_lock_button">Imposta blocco schermo</string>
+    <string name="settings_explanation">Spiegazione</string>
+    <string name="settings_totp_heading">Codici TOTP</string>
+    <string name="settings_totp_explanation">%1$s può anche conservare i codici TOTP, i codici monouso che molti siti chiedono quando accedi. Se l’opzione è disattivata, la scheda Codici viene nascosta e i tuoi codici restano memorizzati.</string>
+    <string name="settings_totp_toggle">Attiva i codici TOTP in %1$s</string>
+    <string name="settings_totp_options_heading">StrongBox e vista iniziale</string>
+    <string name="settings_totp_options_summary">Dove vengono conservati i nuovi codici e la prima scheda</string>
+    <string name="settings_strongbox_explanation">Finché un’opzione è attiva, %1$s prova prima StrongBox per i nuovi codici di quell’algoritmo e altrimenti usa il TEE. %1$s disattiva un’opzione quando StrongBox non funziona per quell’algoritmo; puoi riattivarla in qualsiasi momento. I codici esistenti restano sempre dove sono.</string>
+    <string name="settings_use_strongbox">Usa StrongBox per %1$s</string>
+    <string name="settings_start_view">Scheda mostrata all’apertura di %1$s</string>
+    <string name="strongbox_off_import_failed">StrongBox non ha funzionato per %1$s, quindi questo codice usa il TEE. %2$s non prova più StrongBox per i nuovi codici %1$s; puoi riattivare l’opzione nelle Impostazioni.</string>
+    <string name="strongbox_off_rejected">I codici da StrongBox sono stati rifiutati tre volte di seguito per %1$s, quindi questo codice usa il TEE. %2$s non prova più StrongBox per i nuovi codici %1$s; puoi riattivare l’opzione nelle Impostazioni.</string>
+    <string name="info_passkeys_intro">%1$s conserva le passkey, che ti permettono di accedere ai siti senza password. Ogni passkey viene creata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può mai essere copiata all’esterno, nemmeno da %1$s. Questo la protegge dal furto: copiarla richiederebbe di manomettere l’hardware del telefono. Come un token di sicurezza hardware, non viene sincronizzata né inclusa in un backup.</string>
 </resources>

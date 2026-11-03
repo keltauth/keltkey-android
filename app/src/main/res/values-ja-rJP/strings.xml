@@ -329,7 +329,24 @@
     <string name="provider_off_card">%1$s はパスキー プロバイダとして無効になっているため、サイトは %1$s のパスキーを使用できません。</string>
     <string name="provider_off_card_settings">設定を表示</string>
     <string name="provider_off_card_dismiss">非表示</string>
-    <string name="info_codes_intro">%1$s は TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）も保存します。各コードの鍵はスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）にインポートされ、外部にコピーすることはできません（%1$s でもできません）。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。</string>
+    <string name="info_codes_intro">%1$s は、「設定」で有効にしている場合、TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）を保存します。各コードの鍵はスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）にインポートされ、その後は外部にコピーすることはできません（%1$s でもできません）。これにより盗難から保護されます。コピーするには、スマートフォンのハードウェアを改ざんする必要があるためです。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。</string>
     <string name="info_codes_add_heading">コードの追加</string>
     <string name="info_codes_add">1. サイトに認証システム アプリ用の QR コードが表示されたら、%1$s の「コード」ビューで + をタップしてスキャンします。\n2. スキャンする代わりに、「代わりにテキストを使用」をタップして秘密鍵を入力するか、「代わりに画像を使用」をタップして QR コードの画像を選択することもできます。\n3. Google Authenticator からコードを移行するには、そのエクスポート QR コードを同じ方法でスキャンします。</string>
+    <string name="screen_lock_heading">画面ロックが必要です</string>
+    <string name="screen_lock_text">%1$s はすべての鍵をスマートフォンの StrongBox または TEE に保存し、これらの鍵には画面ロックが必要です。%1$s を使用するには、画面ロックを設定してください。</string>
+    <string name="screen_lock_destroyed_heading">鍵が破棄されました</string>
+    <string name="screen_lock_destroyed">画面ロックが解除されたときに、Android により %1$s のすべての鍵が破棄されました。既存の %1$s のパスキーと TOTP コードは使用できなくなりました。</string>
+    <string name="screen_lock_button">画面ロックを設定</string>
+    <string name="settings_explanation">説明</string>
+    <string name="settings_totp_heading">TOTP コード</string>
+    <string name="settings_totp_explanation">%1$s は TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）も保存できます。オフにすると「コード」タブは非表示になり、コードは保存されたままになります。</string>
+    <string name="settings_totp_toggle">%1$s で TOTP コードを有効にする</string>
+    <string name="settings_totp_options_heading">StrongBox と起動時のタブ</string>
+    <string name="settings_totp_options_summary">新しいコードの保存先と最初に表示するタブ</string>
+    <string name="settings_strongbox_explanation">スイッチがオンの間、%1$s はそのアルゴリズムの新しいコードにまず StrongBox を試し、使用できない場合は TEE を使用します。そのアルゴリズムで StrongBox が失敗すると、%1$s はスイッチをオフにします。スイッチはいつでもオンに戻せます。既存のコードは常に元の場所に残ります。</string>
+    <string name="settings_use_strongbox">%1$s で StrongBox を使用</string>
+    <string name="settings_start_view">%1$s を開いたときに表示するタブ</string>
+    <string name="strongbox_off_import_failed">%1$s で StrongBox が失敗したため、このコードは TEE を使用します。%2$s は新しい %1$s コードで StrongBox を試さなくなりました。この設定は「設定」でいつでもオンに戻せます。</string>
+    <string name="strongbox_off_rejected">%1$s で StrongBox のコードが 3 回連続で拒否されたため、このコードは TEE を使用します。%2$s は新しい %1$s コードで StrongBox を試さなくなりました。この設定は「設定」でいつでもオンに戻せます。</string>
+    <string name="info_passkeys_intro">%1$s はパスキーを保存します。パスキーを使うと、パスワードなしでサイトにログインできます。各パスキーはスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）内で作成され、外部にコピーすることはできません（%1$s でもできません）。これにより盗難から保護されます。コピーするには、スマートフォンのハードウェアを改ざんする必要があるためです。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。</string>
 </resources>

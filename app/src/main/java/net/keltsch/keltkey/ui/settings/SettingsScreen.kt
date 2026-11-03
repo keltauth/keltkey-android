@@ -48,7 +48,7 @@ fun SettingsScreen(
     onOpenInfo: () -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
-    val appName = stringResource(R.string.app_name)
+    val productName = stringResource(R.string.product_name)
     Scaffold(
         topBar = { KeltKeyTopBar(onOpenInfo) },
         bottomBar = navigationBar,
@@ -66,8 +66,8 @@ fun SettingsScreen(
                 ProviderSetup(settingsFallbackShown, onOpenSettings)
             }
             SettingsSection(stringResource(R.string.attestation_heading)) {
-                Text(stringResource(R.string.attestation_explanation, appName))
-                Text(stringResource(R.string.attestation_explanation_turn_off, appName))
+                Text(stringResource(R.string.attestation_explanation, productName))
+                Text(stringResource(R.string.attestation_explanation_turn_off, productName))
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -85,7 +85,7 @@ fun SettingsScreen(
             }
             if (stoppedAlgorithms.isNotEmpty()) {
                 SettingsSection(stringResource(R.string.settings_strongbox_heading)) {
-                    Text(stringResource(R.string.settings_strongbox_stopped, appName))
+                    Text(stringResource(R.string.settings_strongbox_stopped, productName))
                     stoppedAlgorithms.forEach { alg ->
                         OutlinedButton(onClick = { onTryStrongBox(alg) }, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.try_strongbox_again, stringResource(alg.labelRes)))
