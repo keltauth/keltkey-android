@@ -429,7 +429,7 @@ class MainActivity : FragmentActivity() {
                             onOpenSettings = ::openProviderSettings,
                             sendAttestation = sendAttestation,
                             onSendAttestationChange = {
-                                // One process, so the next registration reads the new value (setup-settings-info-tabs R4.2).
+                                // One process, so the next registration reads the new value (setup-settings-info-tabs R5.3).
                                 container.settings.sendAttestation = it
                                 sendAttestation = it
                             },
@@ -806,7 +806,7 @@ class MainActivity : FragmentActivity() {
 
     /**
      * Stores *setup done* once KeltKey is seen turned on while a current acceptance exists
-     * (setup-settings-info-tabs T1, R1.4); runs after every read of the provider status.
+     * (setup-settings-info-tabs T1, R2.3); runs after every read of the provider status.
      */
     private fun noteSetup() {
         if (!setupDone && acceptance != null && providerState == ProviderState.Enabled) {

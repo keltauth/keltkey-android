@@ -39,7 +39,7 @@ import net.keltsch.keltkey.R
 
 /**
  * The logo and the app name at the top of the Welcome page, the setup step, the Info page and the
- * blocking screen (welcome-gate-info-page T11; setup-settings-info-tabs R1.2).
+ * blocking screen (welcome-gate-info-page T11; setup-settings-info-tabs R2.1).
  */
 @Composable
 fun ColumnScope.AppHeader() {
