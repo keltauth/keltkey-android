@@ -384,7 +384,6 @@
     <string name="setup_step_intro">فعِّل %1$s كمقدّم لمفاتيح المرور لإكمال الإعداد. لن يتمكّن %1$s من إنشاء مفاتيح مرور حتى ذلك الحين.</string>
     <string name="settings_provider_heading">مقدّم مفاتيح المرور</string>
     <string name="provider_off_card">تم إيقاف %1$s كمقدّم لمفاتيح المرور، لذا لا يمكن للمواقع استخدام مفاتيح المرور الخاصة بك في %1$s.</string>
-    <string name="provider_off_card_settings">عرض الإعدادات</string>
     <string name="provider_off_card_dismiss">إغلاق</string>
     <string name="info_codes_intro">يحتفظ %1$s برموز TOTP إذا كانت مفعّلة في الإعدادات: وهي الرموز التي تُستخدم مرة واحدة وتطلبها مواقع كثيرة عند تسجيل الدخول. يتم استيراد مفتاح كل رمز إلى StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج بعد ذلك، ولا حتى بواسطة %1$s. وهذا يحميه من السرقة: فنسخه يتطلّب العبث بأجهزة الهاتف المادية. لا يظهر أي رمز إلا بعد التأكيد باستخدام بصمة الإصبع أو الوجه أو قفل الشاشة.</string>
     <string name="info_codes_add_heading">إضافة رمز</string>
@@ -394,16 +393,14 @@
     <string name="screen_lock_destroyed_heading">تم إتلاف المفاتيح</string>
     <string name="screen_lock_destroyed">عند إزالة قفل الشاشة، أتلف Android جميع مفاتيح %1$s. لم تعد مفاتيح المرور ورموز TOTP الحالية في %1$s تعمل.</string>
     <string name="screen_lock_button">ضبط قفل الشاشة</string>
-    <string name="settings_explanation">شرح</string>
     <string name="settings_totp_heading">رموز TOTP</string>
     <string name="settings_totp_explanation">يمكن أن يحتفظ %1$s أيضًا برموز TOTP، وهي الرموز التي تُستخدم مرة واحدة وتطلبها مواقع كثيرة عند تسجيل الدخول. عند إيقاف هذه الميزة، يتم إخفاء علامة التبويب «الرموز» وتبقى رموزك محفوظة.</string>
     <string name="settings_totp_toggle">تفعيل رموز TOTP في %1$s</string>
-    <string name="settings_totp_options_heading">خيارات StrongBox وطريقة العرض عند البدء</string>
-    <string name="settings_totp_options_summary">مكان حفظ الرموز الجديدة، وعلامة التبويب الأولى</string>
-    <string name="settings_strongbox_explanation">ما دام الخيار مفعّلاً، يجرّب %1$s أولاً StrongBox للرموز الجديدة لتلك الخوارزمية، وإلا فإنه يستخدم TEE. يوقف %1$s الخيار عندما يفشل StrongBox مع تلك الخوارزمية؛ ويمكنك تفعيله مرة أخرى في أي وقت. تبقى الرموز الحالية دائمًا حيث هي.</string>
-    <string name="settings_use_strongbox">استخدام StrongBox لـ %1$s</string>
-    <string name="settings_start_view">علامة التبويب التي تظهر عند فتح %1$s</string>
-    <string name="strongbox_off_import_failed">فشل StrongBox مع %1$s، لذا يستخدم هذا الرمز TEE. لم يعد %2$s يجرّب StrongBox لرموز %1$s الجديدة؛ ويمكنك تفعيل ذلك مرة أخرى في الإعدادات.</string>
-    <string name="strongbox_off_rejected">تم رفض الرموز من StrongBox ثلاث مرات متتالية مع %1$s، لذا يستخدم هذا الرمز TEE. لم يعد %2$s يجرّب StrongBox لرموز %1$s الجديدة؛ ويمكنك تفعيل ذلك مرة أخرى في الإعدادات.</string>
+    <string name="settings_key_storage_heading">تخزين مفاتيح الرموز</string>
+    <string name="settings_strongbox_explanation">اختر لكل خوارزمية المكان الذي يحفظ فيه %1$s مفاتيح الرموز الجديدة. مع StrongBox، يجرّب %1$s أولاً StrongBox ويستخدم TEE إذا فشل. ينقل %1$s الخوارزمية إلى TEE من تلقاء نفسه عندما يفشل StrongBox معها: عندما يرفض StrongBox مفتاحًا، أو عندما تُرفض الرموز من StrongBox ثلاث مرات متتالية. يمكنك التبديل مرة أخرى في أي وقت. لا تتغير الرموز الحالية.</string>
+    <string name="settings_start_view_heading">العرض عند البدء</string>
+    <string name="settings_start_view">علامة التبويب التي يعرضها %1$s عند فتحه. ما دامت رموز TOTP غير مفعّلة، يفتح %1$s دائمًا على علامة التبويب «مفاتيح المرور».</string>
+    <string name="strongbox_off_import_failed">فشل StrongBox مع %1$s، لذا يستخدم هذا الرمز TEE. لم يعد %2$s يجرّب StrongBox لرموز %1$s الجديدة؛ ويمكنك العودة إلى StrongBox في الإعدادات.</string>
+    <string name="strongbox_off_rejected">تم رفض الرموز من StrongBox ثلاث مرات متتالية مع %1$s، لذا يستخدم هذا الرمز TEE. لم يعد %2$s يجرّب StrongBox لرموز %1$s الجديدة؛ ويمكنك العودة إلى StrongBox في الإعدادات.</string>
     <string name="info_passkeys_intro">يحتفظ %1$s بمفاتيح المرور التي تتيح لك تسجيل الدخول إلى المواقع بدون كلمة مرور. يتم إنشاء كل مفتاح مرور داخل StrongBox (شريحة الأمان) أو TEE (بيئة التنفيذ الموثوقة) في الهاتف، ولا يمكن نسخه إلى الخارج أبدًا، ولا حتى بواسطة %1$s. وهذا يحميه من السرقة: فنسخه يتطلّب العبث بأجهزة الهاتف المادية. ومثل مفتاح الأمان المادي، لا تتم مزامنته ولا الاحتفاظ بنسخة احتياطية منه.</string>
 </resources>

@@ -331,7 +331,6 @@
     <string name="setup_step_intro">Aktivera %1$s som leverantör av nycklar för att slutföra konfigurationen. Till dess kan %1$s inte skapa nycklar.</string>
     <string name="settings_provider_heading">Leverantör av nycklar</string>
     <string name="provider_off_card">%1$s är inaktiverad som leverantör av nycklar, så webbplatser kan inte använda dina %1$s-nycklar.</string>
-    <string name="provider_off_card_settings">Visa inställningar</string>
     <string name="provider_off_card_dismiss">Stäng</string>
     <string name="info_codes_intro">%1$s lagrar TOTP-koder om de är aktiverade i Inställningar: engångskoderna som många webbplatser frågar efter när du loggar in. Varje kods hemliga nyckel importeras till telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och kan inte kopieras ut igen, inte ens av %1$s. Det skyddar den mot stöld: att kopiera den skulle kräva att någon manipulerar telefonens hårdvara. Varje kod visas först efter att du har bekräftat med ditt fingeravtryck, ditt ansikte eller ditt skärmlås.</string>
     <string name="info_codes_add_heading">Så lägger du till en kod</string>
@@ -341,16 +340,14 @@
     <string name="screen_lock_destroyed_heading">Nycklar förstörda</string>
     <string name="screen_lock_destroyed">När skärmlåset togs bort förstörde Android alla nycklar i %1$s. Dina befintliga nycklar och TOTP-koder i %1$s fungerar inte längre.</string>
     <string name="screen_lock_button">Ställ in skärmlås</string>
-    <string name="settings_explanation">Förklaring</string>
     <string name="settings_totp_heading">TOTP-koder</string>
     <string name="settings_totp_explanation">%1$s kan också lagra TOTP-koder, engångskoderna som många webbplatser frågar efter när du loggar in. När funktionen är avstängd döljs fliken Koder och dina koder finns kvar.</string>
     <string name="settings_totp_toggle">Aktivera TOTP-koder i %1$s</string>
-    <string name="settings_totp_options_heading">StrongBox och startvy</string>
-    <string name="settings_totp_options_summary">Var nya koder lagras och den första fliken</string>
-    <string name="settings_strongbox_explanation">Medan ett reglage är på försöker %1$s först med StrongBox för nya koder med den algoritmen och använder annars TEE. %1$s stänger av ett reglage när StrongBox misslyckas för den algoritmen; du kan slå på det igen när som helst. Befintliga koder stannar alltid där de är.</string>
-    <string name="settings_use_strongbox">Använd StrongBox för %1$s</string>
-    <string name="settings_start_view">Flik som visas när %1$s öppnas</string>
-    <string name="strongbox_off_import_failed">StrongBox misslyckades för %1$s, så den här koden använder TEE. %2$s försöker inte längre med StrongBox för nya %1$s-koder; du kan slå på det igen i Inställningar.</string>
-    <string name="strongbox_off_rejected">Koder från StrongBox avvisades tre gånger i rad för %1$s, så den här koden använder TEE. %2$s försöker inte längre med StrongBox för nya %1$s-koder; du kan slå på det igen i Inställningar.</string>
+    <string name="settings_key_storage_heading">Nyckellagring för koder</string>
+    <string name="settings_strongbox_explanation">Välj för varje algoritm var %1$s sparar nycklarna för nya koder. Med StrongBox försöker %1$s först med StrongBox och använder TEE om det misslyckas. %1$s byter själv en algoritm till TEE när StrongBox misslyckas för den: när StrongBox avvisar en nyckel, eller när koder från StrongBox avvisas tre gånger i rad. Du kan byta tillbaka när som helst. Befintliga koder ändras inte.</string>
+    <string name="settings_start_view_heading">Startvy</string>
+    <string name="settings_start_view">Fliken som %1$s visar när appen öppnas. Så länge TOTP-koder är avstängda öppnas %1$s alltid på Nycklar.</string>
+    <string name="strongbox_off_import_failed">StrongBox misslyckades för %1$s, så den här koden använder TEE. %2$s försöker inte längre med StrongBox för nya %1$s-koder; du kan byta tillbaka till StrongBox i Inställningar.</string>
+    <string name="strongbox_off_rejected">Koder från StrongBox avvisades tre gånger i rad för %1$s, så den här koden använder TEE. %2$s försöker inte längre med StrongBox för nya %1$s-koder; du kan byta tillbaka till StrongBox i Inställningar.</string>
     <string name="info_passkeys_intro">%1$s lagrar nycklar som du kan använda för att logga in på webbplatser utan lösenord. Varje nyckel skapas i telefonens StrongBox (säkerhetschip) eller TEE (betrodd körmiljö) och kan aldrig kopieras ut, inte ens av %1$s. Det skyddar den mot stöld: att kopiera den skulle kräva att någon manipulerar telefonens hårdvara. Precis som en fysisk säkerhetsnyckel synkroniseras den inte och säkerhetskopieras inte.</string>
 </resources>

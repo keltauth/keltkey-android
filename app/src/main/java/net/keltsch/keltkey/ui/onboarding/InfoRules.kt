@@ -37,12 +37,12 @@ fun setupPending(g: Gates): Boolean =
     g.accepted && !g.setupDone && (g.provider == ProviderState.Disabled || g.provider == ProviderState.Unknown)
 
 /**
- * The first gate that applies, in the order of setup-settings-info-tabs M2 (screen lock, Credential
- * Manager, Welcome, setup), or null once all are passed (T2).
+ * The first gate that applies, in the order of setup-settings-info-tabs M2 (Credential Manager,
+ * screen lock, Welcome, setup), or null once all are passed (T2).
  */
 fun gateScreen(g: Gates): AppScreen? = when {
-    !g.deviceSecure -> AppScreen.SCREEN_LOCK
     g.provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
+    !g.deviceSecure -> AppScreen.SCREEN_LOCK
     !g.accepted -> AppScreen.WELCOME
     setupPending(g) -> AppScreen.SETUP
     else -> null

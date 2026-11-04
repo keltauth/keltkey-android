@@ -356,7 +356,6 @@
     <string name="setup_step_intro">Włącz %1$s jako dostawcę kluczy dostępu, aby dokończyć konfigurację. Do tego czasu %1$s nie może tworzyć kluczy dostępu.</string>
     <string name="settings_provider_heading">Dostawca kluczy dostępu</string>
     <string name="provider_off_card">%1$s jest wyłączony jako dostawca kluczy dostępu, więc strony nie mogą używać Twoich kluczy dostępu z aplikacji %1$s.</string>
-    <string name="provider_off_card_settings">Pokaż ustawienia</string>
     <string name="provider_off_card_dismiss">Zamknij</string>
     <string name="info_codes_intro">Aplikacja %1$s przechowuje kody TOTP, jeśli są włączone w Ustawieniach: kody jednorazowe, o które wiele stron prosi przy logowaniu. Klucz każdego kodu jest importowany do modułu StrongBox (układ zabezpieczeń) lub TEE (zaufane środowisko wykonawcze) telefonu i nie można go już stamtąd skopiować, nie może tego zrobić nawet aplikacja %1$s. Chroni go to przed kradzieżą: skopiowanie go wymagałoby ingerencji w sprzęt telefonu. Każdy kod jest wyświetlany dopiero po potwierdzeniu odciskiem palca, twarzą lub blokadą ekranu.</string>
     <string name="info_codes_add_heading">Dodawanie kodu</string>
@@ -366,16 +365,14 @@
     <string name="screen_lock_destroyed_heading">Klucze zniszczone</string>
     <string name="screen_lock_destroyed">Po usunięciu blokady ekranu Android zniszczył wszystkie klucze aplikacji %1$s. Twoje istniejące klucze dostępu i kody TOTP w aplikacji %1$s już nie działają.</string>
     <string name="screen_lock_button">Ustaw blokadę ekranu</string>
-    <string name="settings_explanation">Objaśnienie</string>
     <string name="settings_totp_heading">Kody TOTP</string>
     <string name="settings_totp_explanation">Aplikacja %1$s może też przechowywać kody TOTP, czyli kody jednorazowe, o które wiele stron prosi przy logowaniu. Gdy ta funkcja jest wyłączona, karta Kody jest ukryta, a Twoje kody pozostają zapisane.</string>
     <string name="settings_totp_toggle">Włącz kody TOTP w aplikacji %1$s</string>
-    <string name="settings_totp_options_heading">StrongBox i widok startowy</string>
-    <string name="settings_totp_options_summary">Gdzie są przechowywane nowe kody i pierwsza karta</string>
-    <string name="settings_strongbox_explanation">Gdy przełącznik jest włączony, aplikacja %1$s najpierw próbuje użyć modułu StrongBox dla nowych kodów z tym algorytmem, a w przeciwnym razie używa TEE. Aplikacja %1$s wyłącza przełącznik, gdy StrongBox zawiedzie dla tego algorytmu; możesz go włączyć ponownie w dowolnym momencie. Istniejące kody zawsze pozostają tam, gdzie są.</string>
-    <string name="settings_use_strongbox">Używaj modułu StrongBox dla %1$s</string>
-    <string name="settings_start_view">Karta wyświetlana po otwarciu aplikacji %1$s</string>
-    <string name="strongbox_off_import_failed">StrongBox zawiódł dla %1$s, więc ten kod używa TEE. Aplikacja %2$s nie próbuje już używać modułu StrongBox dla nowych kodów %1$s; możesz to ponownie włączyć w Ustawieniach.</string>
-    <string name="strongbox_off_rejected">Kody z modułu StrongBox zostały odrzucone trzy razy z rzędu dla %1$s, więc ten kod używa TEE. Aplikacja %2$s nie próbuje już używać modułu StrongBox dla nowych kodów %1$s; możesz to ponownie włączyć w Ustawieniach.</string>
+    <string name="settings_key_storage_heading">Przechowywanie kluczy kodów</string>
+    <string name="settings_strongbox_explanation">Wybierz dla każdego algorytmu, gdzie aplikacja %1$s przechowuje klucze nowych kodów. Przy wyborze StrongBox aplikacja %1$s najpierw próbuje użyć modułu StrongBox, a jeśli to się nie uda, używa TEE. Aplikacja %1$s sama przełącza algorytm na TEE, gdy StrongBox dla niego zawiedzie: gdy StrongBox odrzuci klucz albo gdy kody z modułu StrongBox zostaną odrzucone trzy razy z rzędu. Możesz w każdej chwili przełączyć z powrotem. Istniejące kody nie są zmieniane.</string>
+    <string name="settings_start_view_heading">Widok startowy</string>
+    <string name="settings_start_view">Karta, którą aplikacja %1$s pokazuje po otwarciu. Dopóki kody TOTP są wyłączone, aplikacja %1$s zawsze otwiera się na karcie Klucze dostępu.</string>
+    <string name="strongbox_off_import_failed">StrongBox zawiódł dla %1$s, więc ten kod używa TEE. Aplikacja %2$s nie próbuje już używać modułu StrongBox dla nowych kodów %1$s; możesz w Ustawieniach przełączyć z powrotem na StrongBox.</string>
+    <string name="strongbox_off_rejected">Kody z modułu StrongBox zostały odrzucone trzy razy z rzędu dla %1$s, więc ten kod używa TEE. Aplikacja %2$s nie próbuje już używać modułu StrongBox dla nowych kodów %1$s; możesz w Ustawieniach przełączyć z powrotem na StrongBox.</string>
     <string name="info_passkeys_intro">Aplikacja %1$s przechowuje klucze dostępu, które pozwalają logować się na stronach bez hasła. Każdy klucz dostępu jest tworzony w module StrongBox (układ zabezpieczeń) lub TEE (zaufane środowisko wykonawcze) telefonu i nigdy nie można go stamtąd skopiować, nie może tego zrobić nawet aplikacja %1$s. Chroni go to przed kradzieżą: skopiowanie go wymagałoby ingerencji w sprzęt telefonu. Tak jak sprzętowy klucz bezpieczeństwa nie jest synchronizowany ani zapisywany w kopii zapasowej.</string>
 </resources>

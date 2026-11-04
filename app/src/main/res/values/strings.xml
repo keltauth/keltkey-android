@@ -339,7 +339,6 @@
     <string name="setup_step_intro">Turn on %1$s as a passkey provider to finish the setup. Until then, %1$s cannot create passkeys.</string>
     <string name="settings_provider_heading">Passkey provider</string>
     <string name="provider_off_card">%1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys.</string>
-    <string name="provider_off_card_settings">Show settings</string>
     <string name="provider_off_card_dismiss">Dismiss</string>
     <string name="info_codes_intro">%1$s keeps TOTP codes, the one-time codes many sites ask for when you sign in, if they are turned on in Settings. Each code\'s key is imported into the phone\'s StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out again, not even by %1$s. This protects it from theft: copying it would mean tampering with the phone\'s hardware. Every code is shown only after you confirm with your fingerprint, face or screen lock.</string>
     <string name="info_codes_add_heading">Adding a code</string>
@@ -349,16 +348,14 @@
     <string name="screen_lock_destroyed_heading">Keys destroyed</string>
     <string name="screen_lock_destroyed">When the screen lock was removed, Android destroyed all %1$s keys. Your existing %1$s passkeys and TOTP codes no longer work.</string>
     <string name="screen_lock_button">Set screen lock</string>
-    <string name="settings_explanation">Explanation</string>
     <string name="settings_totp_heading">TOTP codes</string>
     <string name="settings_totp_explanation">%1$s can also keep TOTP codes, the one-time codes many sites ask for when you sign in. Turned off, the Codes tab is hidden and your codes stay stored.</string>
     <string name="settings_totp_toggle">Enable TOTP codes in %1$s</string>
-    <string name="settings_totp_options_heading">StrongBox and start view</string>
-    <string name="settings_totp_options_summary">Where new codes are kept, and the first tab</string>
-    <string name="settings_strongbox_explanation">While a switch is on, %1$s first tries StrongBox for new codes of that algorithm and otherwise uses the TEE. %1$s turns a switch off when StrongBox fails for that algorithm; you can turn it on again at any time. Existing codes always stay where they are.</string>
-    <string name="settings_use_strongbox">Use StrongBox for %1$s</string>
-    <string name="settings_start_view">Tab shown when %1$s opens</string>
-    <string name="strongbox_off_import_failed">StrongBox failed for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can turn this on again in Settings.</string>
-    <string name="strongbox_off_rejected">Codes from StrongBox were rejected three times in a row for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can turn this on again in Settings.</string>
+    <string name="settings_key_storage_heading">Key storage for codes</string>
+    <string name="settings_strongbox_explanation">Choose per algorithm where %1$s keeps the keys of new codes. With StrongBox, %1$s tries StrongBox first and uses the TEE if that fails. %1$s switches an algorithm to TEE by itself when StrongBox fails for it: when StrongBox refuses a key, or when codes from StrongBox are rejected three times in a row. You can switch it back at any time. Existing codes are not changed.</string>
+    <string name="settings_start_view_heading">Start view</string>
+    <string name="settings_start_view">The tab %1$s shows when it opens. While TOTP codes are turned off, %1$s always opens on Passkeys.</string>
+    <string name="strongbox_off_import_failed">StrongBox failed for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
+    <string name="strongbox_off_rejected">Codes from StrongBox were rejected three times in a row for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
     <string name="info_passkeys_intro">%1$s keeps passkeys, which let you sign in to sites without a password. Each passkey is created in the phone\'s StrongBox (security chip) or TEE (trusted execution environment) and can never be copied out, not even by %1$s. This protects it from theft: copying it would mean tampering with the phone\'s hardware. Like a hardware security key, it is not synced and not backed up.</string>
 </resources>

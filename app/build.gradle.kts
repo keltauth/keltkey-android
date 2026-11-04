@@ -60,7 +60,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "$productName Dev")
+            resValue("string", "app_name", "$productName Beta")
             signingConfigs.findByName("dev")?.let { signingConfig = it }
             // Pseudolocales for layout/i18n testing: en-XA (accented, expanded text) and
             // ar-XB (RTL, mirrored text), generated for debug builds only. Both are selectable as

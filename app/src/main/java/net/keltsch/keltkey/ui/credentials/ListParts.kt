@@ -236,11 +236,12 @@ fun InfoAction(onOpenInfo: () -> Unit) {
 }
 
 /**
- * The red "turned off" card above the Codes and Passkeys lists (setup-settings-info-tabs M9, M10, §4):
- * the text, a close button and *Show settings*, which opens the Settings tab.
+ * The red "turned off" card above the Codes and Passkeys lists (setup-settings-info-tabs M12, M13, §4):
+ * the text, a close button and *Open passkey settings*, which opens Android's passkey settings (M12), with
+ * the fallback hint after a failed attempt.
  */
 @Composable
-fun ProviderOffCard(onShowSettings: () -> Unit, onDismiss: () -> Unit) {
+fun ProviderOffCard(settingsFallbackShown: Boolean, onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
     Card(
         Modifier
             .fillMaxWidth()
@@ -257,9 +258,10 @@ fun ProviderOffCard(onShowSettings: () -> Unit, onDismiss: () -> Unit) {
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.provider_off_card_dismiss))
                 }
             }
-            TextButton(onClick = onShowSettings, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.provider_off_card_settings))
+            TextButton(onClick = onOpenSettings, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.open_passkey_settings))
             }
+            if (settingsFallbackShown) Text(stringResource(R.string.settings_fallback))
         }
     }
 }

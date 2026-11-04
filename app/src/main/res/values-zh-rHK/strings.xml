@@ -322,7 +322,6 @@
     <string name="setup_step_intro">請將 %1$s 開啟為密鑰供應商，以完成設定。在此之前，%1$s 無法建立密鑰。</string>
     <string name="settings_provider_heading">密鑰供應商</string>
     <string name="provider_off_card">%1$s 的密鑰供應商功能已關閉，因此網站無法使用你在 %1$s 中的密鑰。</string>
-    <string name="provider_off_card_settings">顯示設定</string>
     <string name="provider_off_card_dismiss">關閉</string>
     <string name="info_codes_intro">如果在「設定」中開啟了 TOTP 驗證碼，%1$s 就會儲存這些驗證碼，即許多網站在登入時要求輸入的一次性驗證碼。每個驗證碼的金鑰都會匯入手機的 StrongBox (安全芯片) 或 TEE (可信執行環境)，之後就無法再複製出來，連 %1$s 亦不例外。這能防止金鑰被盜：要複製它，就必須篡改手機的硬件。每個驗證碼只會在你使用指紋、面孔或螢幕鎖定確認後顯示。</string>
     <string name="info_codes_add_heading">新增驗證碼</string>
@@ -332,16 +331,14 @@
     <string name="screen_lock_destroyed_heading">金鑰已銷毀</string>
     <string name="screen_lock_destroyed">移除螢幕鎖定時，Android 已銷毀 %1$s 的所有金鑰。你在 %1$s 中現有的密鑰和 TOTP 驗證碼已無法使用。</string>
     <string name="screen_lock_button">設定螢幕鎖定</string>
-    <string name="settings_explanation">說明</string>
     <string name="settings_totp_heading">TOTP 驗證碼</string>
     <string name="settings_totp_explanation">%1$s 亦可以儲存 TOTP 驗證碼，即許多網站在登入時要求輸入的一次性驗證碼。關閉後，「驗證碼」分頁會隱藏，你的驗證碼仍會保留。</string>
     <string name="settings_totp_toggle">在 %1$s 中啟用 TOTP 驗證碼</string>
-    <string name="settings_totp_options_heading">StrongBox 和啟動畫面</string>
-    <string name="settings_totp_options_summary">新驗證碼的儲存位置和第一個分頁</string>
-    <string name="settings_strongbox_explanation">開關開啟時，%1$s 會先為該演算法的新驗證碼嘗試使用 StrongBox，否則使用 TEE。當 StrongBox 對該演算法失敗時，%1$s 會關閉對應的開關；你隨時可以重新開啟。現有的驗證碼一律保留在原處。</string>
-    <string name="settings_use_strongbox">為 %1$s 使用 StrongBox</string>
-    <string name="settings_start_view">開啟 %1$s 時顯示的分頁</string>
-    <string name="strongbox_off_import_failed">StrongBox 對 %1$s 失敗，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中重新開啟。</string>
-    <string name="strongbox_off_rejected">來自 StrongBox 的驗證碼對 %1$s 連續三次被拒絕，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中重新開啟。</string>
+    <string name="settings_key_storage_heading">驗證碼金鑰儲存</string>
+    <string name="settings_strongbox_explanation">為每種演算法選擇 %1$s 儲存新驗證碼金鑰的位置。選擇 StrongBox 時，%1$s 會先嘗試使用 StrongBox，失敗時使用 TEE。當 StrongBox 對某種演算法失敗時，%1$s 會自動將該演算法切換為 TEE：StrongBox 拒絕金鑰時，或來自 StrongBox 的驗證碼連續三次被拒絕時。你隨時可以切換回來。現有的驗證碼不會改變。</string>
+    <string name="settings_start_view_heading">啟動畫面</string>
+    <string name="settings_start_view">%1$s 開啟時顯示的分頁。TOTP 驗證碼關閉期間，%1$s 一律在「密鑰」分頁開啟。</string>
+    <string name="strongbox_off_import_failed">StrongBox 對 %1$s 失敗，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
+    <string name="strongbox_off_rejected">來自 StrongBox 的驗證碼對 %1$s 連續三次被拒絕，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
     <string name="info_passkeys_intro">%1$s 會儲存密鑰，讓你無需輸入密碼即可登入網站。每個密鑰都是在手機的 StrongBox (安全芯片) 或 TEE (可信執行環境) 中建立，而且永遠無法複製出來，連 %1$s 亦不例外。這能防止密鑰被盜：要複製它，就必須篡改手機的硬件。就像硬件安全金鑰一樣，密鑰不會同步，亦不會備份。</string>
 </resources>

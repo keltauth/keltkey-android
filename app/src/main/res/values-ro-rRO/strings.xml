@@ -343,7 +343,6 @@
     <string name="setup_step_intro">Activează %1$s ca furnizor de chei de acces ca să finalizezi configurarea. Până atunci, %1$s nu poate crea chei de acces.</string>
     <string name="settings_provider_heading">Furnizor de chei de acces</string>
     <string name="provider_off_card">Serviciul %1$s este dezactivat ca furnizor de chei de acces, așa că site-urile nu pot folosi cheile tale de acces din %1$s.</string>
-    <string name="provider_off_card_settings">Afișează setările</string>
     <string name="provider_off_card_dismiss">Închide</string>
     <string name="info_codes_intro">Aplicația %1$s păstrează coduri TOTP, dacă sunt activate în Setări: codurile de unică folosință pe care multe site-uri le cer la conectare. Cheia fiecărui cod este importată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu mai poate fi copiată în exterior, nici măcar de aplicația %1$s. Astfel este protejată împotriva furtului: copierea ei ar necesita modificarea fizică a hardware-ului telefonului. Fiecare cod este afișat doar după ce confirmi cu amprenta, fața sau blocarea ecranului.</string>
     <string name="info_codes_add_heading">Adăugarea unui cod</string>
@@ -353,16 +352,14 @@
     <string name="screen_lock_destroyed_heading">Chei distruse</string>
     <string name="screen_lock_destroyed">Când blocarea ecranului a fost eliminată, Android a distrus toate cheile din %1$s. Cheile de acces și codurile TOTP existente din %1$s nu mai funcționează.</string>
     <string name="screen_lock_button">Configurează blocarea ecranului</string>
-    <string name="settings_explanation">Explicație</string>
     <string name="settings_totp_heading">Coduri TOTP</string>
     <string name="settings_totp_explanation">Aplicația %1$s poate păstra și coduri TOTP, codurile de unică folosință pe care multe site-uri le cer la conectare. Când funcția este dezactivată, fila Coduri este ascunsă, iar codurile tale rămân stocate.</string>
     <string name="settings_totp_toggle">Activează codurile TOTP în %1$s</string>
-    <string name="settings_totp_options_heading">StrongBox și ecranul de pornire</string>
-    <string name="settings_totp_options_summary">Unde sunt păstrate codurile noi și prima filă</string>
-    <string name="settings_strongbox_explanation">Cât timp un comutator este activat, aplicația %1$s încearcă mai întâi StrongBox pentru codurile noi cu acel algoritm și altfel folosește TEE. Aplicația %1$s dezactivează un comutator când StrongBox eșuează pentru acel algoritm; îl poți reactiva oricând. Codurile existente rămân întotdeauna unde sunt.</string>
-    <string name="settings_use_strongbox">Folosește StrongBox pentru %1$s</string>
-    <string name="settings_start_view">Fila afișată la deschiderea aplicației %1$s</string>
-    <string name="strongbox_off_import_failed">StrongBox a eșuat pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reactiva opțiunea în Setări.</string>
-    <string name="strongbox_off_rejected">Codurile din StrongBox au fost respinse de trei ori la rând pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reactiva opțiunea în Setări.</string>
+    <string name="settings_key_storage_heading">Stocarea cheilor pentru coduri</string>
+    <string name="settings_strongbox_explanation">Alege pentru fiecare algoritm unde păstrează aplicația %1$s cheile codurilor noi. Cu StrongBox, aplicația %1$s încearcă mai întâi StrongBox și folosește TEE dacă nu reușește. Aplicația %1$s trece singură un algoritm la TEE când StrongBox eșuează pentru acesta: când StrongBox refuză o cheie sau când codurile din StrongBox sunt respinse de trei ori la rând. Poți reveni oricând. Codurile existente nu se modifică.</string>
+    <string name="settings_start_view_heading">Vizualizare inițială</string>
+    <string name="settings_start_view">Fila pe care aplicația %1$s o afișează la deschidere. Cât timp codurile TOTP sunt dezactivate, aplicația %1$s se deschide întotdeauna la Chei de acces.</string>
+    <string name="strongbox_off_import_failed">StrongBox a eșuat pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reveni la StrongBox în Setări.</string>
+    <string name="strongbox_off_rejected">Codurile din StrongBox au fost respinse de trei ori la rând pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reveni la StrongBox în Setări.</string>
     <string name="info_passkeys_intro">Aplicația %1$s păstrează chei de acces, cu care te poți conecta la site-uri fără parolă. Fiecare cheie de acces este creată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi niciodată copiată în exterior, nici măcar de aplicația %1$s. Astfel este protejată împotriva furtului: copierea ei ar necesita modificarea fizică a hardware-ului telefonului. La fel ca o cheie de securitate hardware, nu este sincronizată și nu este inclusă în copii de rezervă.</string>
 </resources>

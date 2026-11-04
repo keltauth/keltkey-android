@@ -321,7 +321,6 @@
     <string name="setup_step_intro">설정을 완료하려면 %1$s 앱을 패스키 제공업체로 사용 설정하세요. 그전까지는 %1$s에서 패스키를 만들 수 없습니다.</string>
     <string name="settings_provider_heading">패스키 제공업체</string>
     <string name="provider_off_card">%1$s 앱이 패스키 제공업체로 사용 중지되어 사이트에서 %1$s의 패스키를 사용할 수 없습니다.</string>
-    <string name="provider_off_card_settings">설정 표시</string>
     <string name="provider_off_card_dismiss">닫기</string>
     <string name="info_codes_intro">%1$s 앱은 설정에서 사용 설정한 경우 많은 사이트에서 로그인할 때 요청하는 일회용 코드인 TOTP 코드를 저장합니다. 각 코드의 키는 휴대전화의 StrongBox(보안 칩) 또는 TEE(신뢰할 수 있는 실행 환경)로 가져오며 다시 외부로 복사할 수 없습니다. %1$s도 복사할 수 없습니다. 따라서 도난으로부터 보호됩니다. 복사하려면 휴대전화의 하드웨어를 조작해야 하기 때문입니다. 각 코드는 지문, 얼굴 또는 화면 잠금으로 확인한 후에만 표시됩니다.</string>
     <string name="info_codes_add_heading">코드 추가</string>
@@ -331,16 +330,14 @@
     <string name="screen_lock_destroyed_heading">키가 파기됨</string>
     <string name="screen_lock_destroyed">화면 잠금이 삭제되었을 때 Android가 %1$s의 모든 키를 파기했습니다. 기존 %1$s 패스키와 TOTP 코드는 더 이상 작동하지 않습니다.</string>
     <string name="screen_lock_button">화면 잠금 설정</string>
-    <string name="settings_explanation">설명</string>
     <string name="settings_totp_heading">TOTP 코드</string>
     <string name="settings_totp_explanation">%1$s 앱은 많은 사이트에서 로그인할 때 요청하는 일회용 코드인 TOTP 코드도 저장할 수 있습니다. 사용 중지하면 코드 탭이 숨겨지며 코드는 그대로 저장됩니다.</string>
     <string name="settings_totp_toggle">%1$s에서 TOTP 코드 사용</string>
-    <string name="settings_totp_options_heading">StrongBox 및 시작 화면</string>
-    <string name="settings_totp_options_summary">새 코드의 저장 위치 및 첫 번째 탭</string>
-    <string name="settings_strongbox_explanation">스위치가 켜져 있는 동안 %1$s 앱은 해당 알고리즘의 새 코드에 먼저 StrongBox를 시도하고, 그렇지 않으면 TEE를 사용합니다. 해당 알고리즘에서 StrongBox가 실패하면 %1$s 앱이 스위치를 끕니다. 스위치는 언제든지 다시 켤 수 있습니다. 기존 코드는 항상 현재 위치에 그대로 유지됩니다.</string>
-    <string name="settings_use_strongbox">%1$s에 StrongBox 사용</string>
-    <string name="settings_start_view">%1$s 앱을 열 때 표시되는 탭</string>
-    <string name="strongbox_off_import_failed">%1$s에서 StrongBox가 실패하여 이 코드는 TEE를 사용합니다. %2$s 앱은 더 이상 새 %1$s 코드에 StrongBox를 시도하지 않습니다. 설정에서 다시 켤 수 있습니다.</string>
-    <string name="strongbox_off_rejected">%1$s에서 StrongBox의 코드가 연속 3회 거부되어 이 코드는 TEE를 사용합니다. %2$s 앱은 더 이상 새 %1$s 코드에 StrongBox를 시도하지 않습니다. 설정에서 다시 켤 수 있습니다.</string>
+    <string name="settings_key_storage_heading">코드 키 저장 위치</string>
+    <string name="settings_strongbox_explanation">알고리즘별로 %1$s 앱이 새 코드의 키를 저장할 위치를 선택합니다. StrongBox를 선택하면 %1$s 앱은 먼저 StrongBox를 시도하고 실패하면 TEE를 사용합니다. 해당 알고리즘에서 StrongBox가 실패하면 %1$s 앱이 자동으로 TEE로 전환합니다. StrongBox가 키를 거부하거나 StrongBox의 코드가 연속 3회 거부된 경우입니다. 언제든지 다시 전환할 수 있습니다. 기존 코드는 변경되지 않습니다.</string>
+    <string name="settings_start_view_heading">시작 화면</string>
+    <string name="settings_start_view">%1$s 앱을 열 때 표시되는 탭입니다. TOTP 코드가 꺼져 있는 동안에는 %1$s 앱이 항상 패스키 탭으로 열립니다.</string>
+    <string name="strongbox_off_import_failed">%1$s에서 StrongBox가 실패하여 이 코드는 TEE를 사용합니다. %2$s 앱은 더 이상 새 %1$s 코드에 StrongBox를 시도하지 않습니다. 설정에서 StrongBox로 다시 전환할 수 있습니다.</string>
+    <string name="strongbox_off_rejected">%1$s에서 StrongBox의 코드가 연속 3회 거부되어 이 코드는 TEE를 사용합니다. %2$s 앱은 더 이상 새 %1$s 코드에 StrongBox를 시도하지 않습니다. 설정에서 StrongBox로 다시 전환할 수 있습니다.</string>
     <string name="info_passkeys_intro">%1$s 앱은 비밀번호 없이 사이트에 로그인할 수 있게 해 주는 패스키를 저장합니다. 각 패스키는 휴대전화의 StrongBox(보안 칩) 또는 TEE(신뢰할 수 있는 실행 환경) 안에서 생성되며 외부로 복사할 수 없습니다. %1$s도 복사할 수 없습니다. 따라서 도난으로부터 보호됩니다. 복사하려면 휴대전화의 하드웨어를 조작해야 하기 때문입니다. 하드웨어 보안 키와 마찬가지로 동기화되거나 백업되지 않습니다.</string>
 </resources>

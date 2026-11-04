@@ -112,8 +112,8 @@ import net.keltsch.keltkey.ui.settings.SettingsScreen
 import net.keltsch.keltkey.ui.theme.KeltKeyTheme
 
 /**
- * Launcher and provider settings activity: the gates in the order screen lock, blocking screen for
- * phones without a Credential Manager, Welcome, setup step (setup-settings-info-tabs M2, T2), then the
+ * Launcher and provider settings activity: the gates in the order blocking screen for phones
+ * without a Credential Manager, screen lock, Welcome, setup step (setup-settings-info-tabs M2, T2), then the
  * main screen with its Passkeys, Codes and Settings tabs and their bottom navigation bar, opened on the
  * start view (M6, M7, M19, T3; totp-codes T14), and the Info page.
  */
@@ -185,7 +185,7 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = appContainer
-        readScreenLock()                                // first: the screen-lock gate comes before all others (setup-settings-info-tabs M2)
+        readScreenLock()                                // before the gates are computed (setup-settings-info-tabs M2)
         acceptance = container.settings.welcomeAcceptance
         sendAttestation = container.settings.sendAttestation
         setupDone = container.settings.providerSetupDone
@@ -215,12 +215,13 @@ class MainActivity : FragmentActivity() {
                 // The Info tab (setup-settings-info-tabs T4) and the card's dismissal until the next fresh start (M13, T6).
                 var infoTab by rememberSaveable { mutableStateOf(InfoTab.PASSKEYS) }
                 var offCardDismissed by rememberSaveable { mutableStateOf(false) }
-                // The Settings tab's expansions (setup-settings-info-tabs R5.6, §6): above the screen switch, so a
+                // The Settings tab's expansions (setup-settings-info-tabs R5.8, §6): above the screen switch, so a
                 // tab switch and the Info round trip keep them.
                 var providerExplained by rememberSaveable { mutableStateOf(false) }
                 var attestationExplained by rememberSaveable { mutableStateOf(false) }
                 var totpExplained by rememberSaveable { mutableStateOf(false) }
-                var totpOptionsExpanded by rememberSaveable { mutableStateOf(false) }
+                var keyStorageExplained by rememberSaveable { mutableStateOf(false) }
+                var startViewExplained by rememberSaveable { mutableStateOf(false) }
                 // Received pictures or links show the Codes view's result or check screen (§7.7). Keyed on
                 // pending as well, for a single code whose import ends before CodesRoute is first composed.
                 val received by addVm.received.collectAsStateWithLifecycle()
@@ -306,7 +307,11 @@ class MainActivity : FragmentActivity() {
                 // The card above the Passkeys and Codes lists (setup-settings-info-tabs M12, M13, §4).
                 val offCard: @Composable () -> Unit = {
                     if (showOffCard(providerState, setupDone, shown, offCardDismissed)) {
-                        ProviderOffCard(onShowSettings = { view = MainView.SETTINGS }, onDismiss = { offCardDismissed = true })
+                        ProviderOffCard(
+                            settingsFallbackShown = settingsFallbackShown,
+                            onOpenSettings = ::openProviderSettings,
+                            onDismiss = { offCardDismissed = true },
+                        )
                     }
                 }
                 // (i) on every main tab opens the Info tab of the shown view (setup-settings-info-tabs M9, M10, T4).
@@ -454,8 +459,10 @@ class MainActivity : FragmentActivity() {
                             onToggleAttestationExplained = { attestationExplained = !attestationExplained },
                             totpExplained = totpExplained,
                             onToggleTotpExplained = { totpExplained = !totpExplained },
-                            totpOptionsExpanded = totpOptionsExpanded,
-                            onToggleTotpOptions = { totpOptionsExpanded = !totpOptionsExpanded },
+                            keyStorageExplained = keyStorageExplained,
+                            onToggleKeyStorageExplained = { keyStorageExplained = !keyStorageExplained },
+                            startViewExplained = startViewExplained,
+                            onToggleStartViewExplained = { startViewExplained = !startViewExplained },
                             onOpenInfo = openInfo,
                             navigationBar = navigationBar,
                         )
@@ -716,8 +723,8 @@ class MainActivity : FragmentActivity() {
      */
     private fun mayReceive(): Boolean {
         val reason = when (gateScreen(gates)) {
-            AppScreen.SCREEN_LOCK -> "no screen lock"
             AppScreen.NO_CREDENTIAL_MANAGER -> "no Credential Manager"
+            AppScreen.SCREEN_LOCK -> "no screen lock"
             AppScreen.WELCOME -> "Welcome not accepted"
             AppScreen.SETUP -> "setup not finished"
             else -> if (totpEnabled) null else "TOTP codes turned off"

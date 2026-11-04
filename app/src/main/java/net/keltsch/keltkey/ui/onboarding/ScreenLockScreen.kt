@@ -20,8 +20,8 @@ import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 
 /**
- * The screen-lock gate, the first gate (setup-settings-info-tabs M2, M3, §5.1): shown while the phone
- * has no screen lock. The large header, the heading, the text that KeltKey's keys require a screen
+ * The screen-lock gate, after the blocking screen without a Credential Manager (setup-settings-info-tabs
+ * M2, M3, §5.1): shown while the phone has no screen lock. The large header, the heading, the text that KeltKey's keys require a screen
  * lock, the red keys-destroyed note while [keysDestroyed] (any passkey or TOTP code entry is stored,
  * T10), and *Set screen lock*. No back arrow; system back leaves the app (`backTarget(SCREEN_LOCK)` is null).
  */

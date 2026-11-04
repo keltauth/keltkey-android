@@ -321,7 +321,6 @@
     <string name="setup_step_intro">Hãy bật %1$s làm trình cung cấp khoá truy cập để hoàn tất thiết lập. Cho đến lúc đó, %1$s không thể tạo khoá truy cập.</string>
     <string name="settings_provider_heading">Trình cung cấp khoá truy cập</string>
     <string name="provider_off_card">%1$s đang tắt với vai trò trình cung cấp khoá truy cập, vì vậy các trang web không thể dùng khoá truy cập %1$s của bạn.</string>
-    <string name="provider_off_card_settings">Hiện cài đặt</string>
     <string name="provider_off_card_dismiss">Đóng</string>
     <string name="info_codes_intro">%1$s lưu giữ mã TOTP nếu tính năng này được bật trong Cài đặt: mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập. Khoá của mỗi mã được nhập vào StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không thể được sao chép ra ngoài nữa, ngay cả %1$s cũng không thể. Điều này bảo vệ khoá khỏi bị đánh cắp: muốn sao chép khoá thì phải can thiệp vào phần cứng của điện thoại. Mỗi mã chỉ hiện sau khi bạn xác nhận bằng vân tay, khuôn mặt hoặc khoá màn hình.</string>
     <string name="info_codes_add_heading">Thêm mã</string>
@@ -331,16 +330,14 @@
     <string name="screen_lock_destroyed_heading">Khoá đã bị huỷ</string>
     <string name="screen_lock_destroyed">Khi khoá màn hình bị gỡ bỏ, Android đã huỷ mọi khoá của %1$s. Các khoá truy cập và mã TOTP hiện có của bạn trong %1$s không còn hoạt động nữa.</string>
     <string name="screen_lock_button">Thiết lập khoá màn hình</string>
-    <string name="settings_explanation">Giải thích</string>
     <string name="settings_totp_heading">Mã TOTP</string>
     <string name="settings_totp_explanation">%1$s cũng có thể lưu giữ mã TOTP, tức là mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập. Khi tắt, thẻ Mã sẽ bị ẩn và các mã của bạn vẫn được lưu trữ.</string>
     <string name="settings_totp_toggle">Bật mã TOTP trong %1$s</string>
-    <string name="settings_totp_options_heading">StrongBox và chế độ xem khi khởi động</string>
-    <string name="settings_totp_options_summary">Nơi lưu giữ mã mới và thẻ đầu tiên</string>
-    <string name="settings_strongbox_explanation">Khi một nút chuyển đang bật, %1$s sẽ thử StrongBox trước cho các mã mới của thuật toán đó, nếu không thì dùng TEE. %1$s sẽ tắt một nút chuyển khi StrongBox không hoạt động với thuật toán đó; bạn có thể bật lại bất cứ lúc nào. Các mã hiện có luôn ở nguyên chỗ cũ.</string>
-    <string name="settings_use_strongbox">Dùng StrongBox cho %1$s</string>
-    <string name="settings_start_view">Thẻ hiển thị khi mở %1$s</string>
-    <string name="strongbox_off_import_failed">StrongBox không hoạt động với %1$s, vì vậy mã này dùng TEE. %2$s không còn thử StrongBox cho các mã %1$s mới; bạn có thể bật lại tuỳ chọn này trong Cài đặt.</string>
-    <string name="strongbox_off_rejected">Các mã từ StrongBox đã bị từ chối ba lần liên tiếp với %1$s, vì vậy mã này dùng TEE. %2$s không còn thử StrongBox cho các mã %1$s mới; bạn có thể bật lại tuỳ chọn này trong Cài đặt.</string>
+    <string name="settings_key_storage_heading">Nơi lưu khoá của mã</string>
+    <string name="settings_strongbox_explanation">Chọn cho từng thuật toán nơi %1$s lưu khoá của các mã mới. Với StrongBox, %1$s thử StrongBox trước và dùng TEE nếu không thành công. %1$s tự chuyển một thuật toán sang TEE khi StrongBox không hoạt động với thuật toán đó: khi StrongBox từ chối một khoá, hoặc khi các mã từ StrongBox bị từ chối ba lần liên tiếp. Bạn có thể chuyển lại bất cứ lúc nào. Các mã hiện có không bị thay đổi.</string>
+    <string name="settings_start_view_heading">Màn hình khởi động</string>
+    <string name="settings_start_view">Thẻ mà %1$s hiển thị khi mở. Khi mã TOTP đang tắt, %1$s luôn mở ở thẻ Khoá truy cập.</string>
+    <string name="strongbox_off_import_failed">StrongBox không hoạt động với %1$s, vì vậy mã này dùng TEE. %2$s không còn thử StrongBox cho các mã %1$s mới; bạn có thể chuyển lại sang StrongBox trong Cài đặt.</string>
+    <string name="strongbox_off_rejected">Các mã từ StrongBox đã bị từ chối ba lần liên tiếp với %1$s, vì vậy mã này dùng TEE. %2$s không còn thử StrongBox cho các mã %1$s mới; bạn có thể chuyển lại sang StrongBox trong Cài đặt.</string>
     <string name="info_passkeys_intro">%1$s lưu giữ khoá truy cập, giúp bạn đăng nhập vào trang web mà không cần mật khẩu. Mỗi khoá truy cập được tạo bên trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không bao giờ có thể được sao chép ra ngoài, ngay cả %1$s cũng không thể. Điều này bảo vệ khoá khỏi bị đánh cắp: muốn sao chép khoá thì phải can thiệp vào phần cứng của điện thoại. Giống như khoá bảo mật phần cứng, khoá truy cập không được đồng bộ hoá và không được sao lưu.</string>
 </resources>

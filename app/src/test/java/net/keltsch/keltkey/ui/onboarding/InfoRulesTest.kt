@@ -16,7 +16,7 @@ import java.util.Locale
 /**
  * The main activity's navigation rules, the setup step's Continue, the Info tab, the "turned off"
  * badge and card, and the acceptance date (setup-settings-info-tabs §3, §10). What this pins is the
- * gate order screen lock → blocking screen → Welcome → setup step, each shown instead of everything
+ * gate order blocking screen without a Credential Manager → screen lock → Welcome → setup step, each shown instead of everything
  * after it whatever screen was requested (M2, T2); a fresh start never opens the Info page (M6); the
  * start view is Codes only while TOTP codes are on and chosen, and Codes is never shown or in the
  * navigation bar while they are off (M7, M17, M19, T3); (i) opens the Info tab of the view it came
@@ -47,21 +47,18 @@ class InfoRulesTest {
     private val passed = allGates.filter { gateScreen(it) == null }
 
     @Test
-    fun withoutAScreenLockTheGateIsTheScreenLockGate() {
-        for (g in allGates.filter { !it.deviceSecure }) {
-            assertEquals(g.toString(), AppScreen.SCREEN_LOCK, gateScreen(g))
-            assertEquals(g.toString(), AppScreen.SCREEN_LOCK, startScreen(g))
+    fun withoutACredentialManagerTheGateIsTheBlockingScreen() {
+        for (g in allGates.filter { it.provider == ProviderState.NoCredentialManager }) {
+            assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, gateScreen(g))
+            assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, startScreen(g))
         }
     }
 
     @Test
-    fun withAScreenLockButNoCredentialManagerTheGateIsTheBlockingScreen() {
-        for (accepted in booleans) {
-            for (setupDone in booleans) {
-                val g = Gates(deviceSecure = true, accepted, ProviderState.NoCredentialManager, setupDone)
-                assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, gateScreen(g))
-                assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, startScreen(g))
-            }
+    fun withACredentialManagerButNoScreenLockTheGateIsTheScreenLockGate() {
+        for (g in allGates.filter { !it.deviceSecure && it.provider != ProviderState.NoCredentialManager }) {
+            assertEquals(g.toString(), AppScreen.SCREEN_LOCK, gateScreen(g))
+            assertEquals(g.toString(), AppScreen.SCREEN_LOCK, startScreen(g))
         }
     }
 

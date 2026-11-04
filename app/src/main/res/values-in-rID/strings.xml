@@ -321,7 +321,6 @@
     <string name="setup_step_intro">Aktifkan %1$s sebagai penyedia kunci sandi untuk menyelesaikan penyiapan. Sampai saat itu, %1$s tidak dapat membuat kunci sandi.</string>
     <string name="settings_provider_heading">Penyedia kunci sandi</string>
     <string name="provider_off_card">%1$s dinonaktifkan sebagai penyedia kunci sandi, sehingga situs tidak dapat menggunakan kunci sandi %1$s Anda.</string>
-    <string name="provider_off_card_settings">Tampilkan setelan</string>
     <string name="provider_off_card_dismiss">Tutup</string>
     <string name="info_codes_intro">%1$s menyimpan kode TOTP jika diaktifkan di Setelan: kode sekali pakai yang diminta banyak situs saat Anda login. Kunci setiap kode diimpor ke StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel dan tidak dapat lagi disalin keluar, bahkan oleh %1$s sekalipun. Hal ini melindunginya dari pencurian: menyalinnya berarti harus merusak hardware ponsel. Setiap kode hanya ditampilkan setelah Anda mengonfirmasi dengan sidik jari, wajah, atau kunci layar.</string>
     <string name="info_codes_add_heading">Menambahkan kode</string>
@@ -331,16 +330,14 @@
     <string name="screen_lock_destroyed_heading">Kunci dimusnahkan</string>
     <string name="screen_lock_destroyed">Saat kunci layar dihapus, Android memusnahkan semua kunci %1$s. Kunci sandi dan kode TOTP %1$s yang sudah ada tidak berfungsi lagi.</string>
     <string name="screen_lock_button">Setel kunci layar</string>
-    <string name="settings_explanation">Penjelasan</string>
     <string name="settings_totp_heading">Kode TOTP</string>
     <string name="settings_totp_explanation">%1$s juga dapat menyimpan kode TOTP, yaitu kode sekali pakai yang diminta banyak situs saat Anda login. Jika dinonaktifkan, tab Kode disembunyikan dan kode Anda tetap tersimpan.</string>
     <string name="settings_totp_toggle">Aktifkan kode TOTP di %1$s</string>
-    <string name="settings_totp_options_heading">StrongBox dan tampilan awal</string>
-    <string name="settings_totp_options_summary">Tempat kode baru disimpan, dan tab pertama</string>
-    <string name="settings_strongbox_explanation">Selama tombol diaktifkan, %1$s mencoba StrongBox terlebih dahulu untuk kode baru dengan algoritma tersebut dan jika tidak berhasil, menggunakan TEE. %1$s menonaktifkan tombol saat StrongBox gagal untuk algoritma tersebut; Anda dapat mengaktifkannya lagi kapan saja. Kode yang sudah ada selalu tetap di tempatnya.</string>
-    <string name="settings_use_strongbox">Gunakan StrongBox untuk %1$s</string>
-    <string name="settings_start_view">Tab yang ditampilkan saat %1$s dibuka</string>
-    <string name="strongbox_off_import_failed">StrongBox gagal untuk %1$s, jadi kode ini menggunakan TEE. %2$s tidak lagi mencoba StrongBox untuk kode %1$s baru; Anda dapat mengaktifkannya lagi di Setelan.</string>
-    <string name="strongbox_off_rejected">Kode dari StrongBox ditolak tiga kali berturut-turut untuk %1$s, jadi kode ini menggunakan TEE. %2$s tidak lagi mencoba StrongBox untuk kode %1$s baru; Anda dapat mengaktifkannya lagi di Setelan.</string>
+    <string name="settings_key_storage_heading">Penyimpanan kunci untuk kode</string>
+    <string name="settings_strongbox_explanation">Pilih untuk setiap algoritma tempat %1$s menyimpan kunci kode baru. Dengan StrongBox, %1$s mencoba StrongBox terlebih dahulu dan menggunakan TEE jika gagal. %1$s mengalihkan algoritma ke TEE secara otomatis saat StrongBox gagal untuk algoritma tersebut: saat StrongBox menolak kunci, atau saat kode dari StrongBox ditolak tiga kali berturut-turut. Anda dapat mengalihkannya kembali kapan saja. Kode yang sudah ada tidak diubah.</string>
+    <string name="settings_start_view_heading">Tampilan awal</string>
+    <string name="settings_start_view">Tab yang ditampilkan %1$s saat dibuka. Selama kode TOTP dinonaktifkan, %1$s selalu terbuka di tab Kunci sandi.</string>
+    <string name="strongbox_off_import_failed">StrongBox gagal untuk %1$s, jadi kode ini menggunakan TEE. %2$s tidak lagi mencoba StrongBox untuk kode %1$s baru; Anda dapat beralih kembali ke StrongBox di Setelan.</string>
+    <string name="strongbox_off_rejected">Kode dari StrongBox ditolak tiga kali berturut-turut untuk %1$s, jadi kode ini menggunakan TEE. %2$s tidak lagi mencoba StrongBox untuk kode %1$s baru; Anda dapat beralih kembali ke StrongBox di Setelan.</string>
     <string name="info_passkeys_intro">%1$s menyimpan kunci sandi, yang memungkinkan Anda login ke situs tanpa sandi. Setiap kunci sandi dibuat di dalam StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel dan tidak akan pernah dapat disalin keluar, bahkan oleh %1$s sekalipun. Hal ini melindunginya dari pencurian: menyalinnya berarti harus merusak hardware ponsel. Seperti kunci keamanan hardware, kunci sandi tidak disinkronkan dan tidak dicadangkan.</string>
 </resources>
