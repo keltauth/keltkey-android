@@ -8,12 +8,12 @@ The Welcome page and the Info page were written for a passkey-only app. Since TO
 
 This change:
 
-- adds a **screen-lock gate** in front of everything else, and a **setup step** after the Welcome page that stays until KeltKey is turned on as a passkey provider;
+- adds a **screen-lock gate** after the blocking screen without a Credential Manager and before the Welcome page, and a **setup step** after the Welcome page that stays until KeltKey is turned on as a passkey provider;
 - opens the **start view** (*Passkeys* by default, or *Codes*) after the gates, never the Info page or the Settings tab;
-- adds a **Settings tab** as the third item of the bottom navigation bar (*Passkeys*, *Codes*, *Settings*), with one look for every section: the passkey provider, attestation, and TOTP codes with an on/off switch, three *Use StrongBox for ‹algorithm›* switches and the start-view control;
+- adds a **Settings tab** as the third item of the bottom navigation bar (*Passkeys*, *Codes*, *Settings*), with one look for every section (a collapsible header with the section heading, its controls below): the passkey provider, attestation, TOTP codes with an on/off switch, *Key storage for codes* with a *TEE | StrongBox* choice per algorithm, and *Start view*;
 - turns the **Info page** into help only, with top tabs *Passkeys* and *Codes* and symmetric intros;
 - shows a **badge** on the Settings tab and a **dismissible card** on the Passkeys and Codes lists while KeltKey is turned off after the first setup;
-- separates the **product name** "KeltKey" from the **app name** ("KeltKey Dev" in debug builds) in all texts;
+- separates the **product name** "KeltKey" from the **app name** ("KeltKey Beta" in debug builds, formerly "KeltKey Dev") in all texts;
 - gives the splash screen a black background in the dark theme, and adds **flow graphs** of the screens to the README.
 
 Passkeys are the main use case; codes are secondary. The maintainer's decisions are recorded in the [design's decision log](design.md#0-decision-log), which is the authority.
@@ -24,19 +24,20 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 - **Screen lock set:** `KeyguardManager.isDeviceSecure()` is true.
 - **Setup done:** a stored flag in `app_settings`, set the first time the provider status is `Enabled` while a current acceptance exists. It is never cleared by the app.
 - **Setup pending:** a current acceptance exists, setup is not done, and the provider status is `Disabled` or `Unknown`.
-- **Gates:** in this order, the screen-lock gate, the blocking screen without a Credential Manager, the Welcome page and the setup step (design M2).
+- **Gates:** in this order, the blocking screen without a Credential Manager, the screen-lock gate, the Welcome page and the setup step (design M2).
+- **Key-storage choice:** per algorithm (SHA-1, SHA-256, SHA-512), *TEE* or *StrongBox* for the keys of new codes, stored as `TotpSettings`' per-algorithm `useStrongBox` (*StrongBox* = `true`).
 - **Turned off after setup:** the provider status is `Disabled` and setup is done.
 - **TOTP codes on / off:** the Settings switch *Enable TOTP codes in KeltKey*.
 - **Start view:** *Passkeys* or *Codes* as chosen on the Settings tab; *Passkeys* while TOTP codes are off.
 - **Fresh start:** a start of `MainActivity` without saved instance state.
 - **Main tabs:** the items of the bottom navigation bar: *Passkeys*, *Codes* (while TOTP codes are on), *Settings*.
-- **Product name / app name:** `product_name` is "KeltKey" in every build; `app_name` is "KeltKey" in release builds and "KeltKey Dev" in debug builds.
+- **Product name / app name:** `product_name` is "KeltKey" in every build; `app_name` is "KeltKey" in release builds and "KeltKey Beta" in debug builds. The debug build's package stays `net.keltsch.keltkey.dev`.
 
 ## Functional requirements
 
 ### R1 Gates and start
 
-1. THE app SHALL show the first gate that applies, in this order, instead of every later gate and the main tabs: the screen-lock gate while no screen lock is set; the blocking screen without a Credential Manager; the Welcome page without a current acceptance; the setup step while setup is pending.
+1. THE app SHALL show the first gate that applies, in this order, instead of every later gate and the main tabs: the blocking screen without a Credential Manager; the screen-lock gate while no screen lock is set; the Welcome page without a current acceptance; the setup step while setup is pending.
 2. THE app SHALL check whether a screen lock is set on every start and every return to KeltKey.
 3. THE screen-lock gate SHALL show the logo and app name, a heading, a text saying that KeltKey stores all keys in the phone's StrongBox or TEE and that they require a screen lock, and a button that opens Android's screen-lock settings (`DevicePolicyManager.ACTION_SET_NEW_PASSWORD`, else `Settings.ACTION_SECURITY_SETTINGS`).
 4. WHILE the database holds any passkey or TOTP code entry, trashed ones included, THE screen-lock gate SHALL also show a red note that Android has destroyed all KeltKey keys, so existing passkeys and codes no longer work.
@@ -75,13 +76,19 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 ### R5 Settings tab
 
-1. THE Settings tab SHALL show three sections in this order, each as a heading, then a collapsed explanation that a tap expands, then the control: *Passkey provider*, *Attestation*, *TOTP codes*.
-2. *Passkey provider:* the explanation SHALL hold the setup steps and both hints of R2.1. WHILE the provider status is `Enabled`, the control SHALL be a check-circle icon in the theme's primary colour with "KeltKey is turned on"; otherwise the status text and *Open passkey settings*, with the fallback hint after a failed attempt.
+1. THE Settings tab SHALL show five sections in this order: *Passkey provider*, *Attestation*, *TOTP codes*, *Key storage for codes*, *Start view*. Each section SHALL be one collapsible header row showing the section heading with a chevron, announced as a heading with its expanded or collapsed state and a show / hide action; a tap SHALL expand or collapse the section's explanation below the header. The section's controls SHALL follow below, shown whether the explanation is expanded or not. There SHALL be no separate heading line and no *Explanation* row.
+2. *Passkey provider:* the explanation SHALL hold the setup steps and both hints of R2.1. Below the header, by provider status:
+   - `Unknown`: no status text, then *Open passkey settings* with the fallback hint after a failed attempt;
+   - `Disabled`: a status line with an error-coloured warning icon and "KeltKey is turned off", then *Open passkey settings* with the fallback hint after a failed attempt;
+   - `Enabled`: a status line with a check-circle icon in the theme's primary colour and "KeltKey is turned on", and no button; *Open passkey settings* with the fallback hint SHALL be the last item of the explanation, hidden while it is collapsed.
+   In the `Unknown` and `Disabled` cases the explanation SHALL hold no button. The setup step (R2.1) SHALL stay as it is.
 3. *Attestation:* the explanation SHALL hold `attestation_explanation` and `attestation_explanation_turn_off`; the control SHALL be the *Send attestation when a site asks for it* switch, which behaves as before: the next registration reads the new value (G3a).
-4. *TOTP codes:* a very brief explanation; the *Enable TOTP codes in KeltKey* switch; then a collapsed subsection with an explanation of the StrongBox switches, the three switches *Use StrongBox for SHA-1*, *Use StrongBox for SHA-256*, *Use StrongBox for SHA-512*, and the start-view control, a segmented button *Passkeys | Codes*.
-5. WHILE TOTP codes are off, the three StrongBox switches and the start-view control SHALL be shown disabled.
-6. Every expansion SHALL survive a tab switch, the Info page and a rotation, and be collapsed after a fresh start.
-7. THE Settings tab SHALL show no "turned off" card.
+4. *TOTP codes:* a very brief explanation; the control SHALL be the *Enable TOTP codes in KeltKey* switch.
+5. *Key storage for codes:* the explanation SHALL say that new codes' keys are kept per algorithm, that with StrongBox KeltKey tries StrongBox first and uses the TEE if it fails, when KeltKey switches an algorithm to TEE by itself (R7.3, R7.4), that the user can switch it back at any time, and that existing codes are not changed. The controls SHALL be, for SHA-1, SHA-256 and SHA-512 in this order, the algorithm name and a two-option segmented button *TEE | StrongBox* showing the key-storage choice.
+6. *Start view:* the explanation SHALL say which tab KeltKey shows when it opens; the control SHALL be a segmented button *Passkeys | Codes*.
+7. WHILE TOTP codes are off, the controls of *Key storage for codes* and *Start view* SHALL be shown disabled, and both headers SHALL still expand and collapse.
+8. Every section's expansion SHALL survive a tab switch, the Info page and a rotation, and be collapsed after a fresh start.
+9. THE Settings tab SHALL show no "turned off" card.
 
 ### R6 TOTP codes on and off
 
@@ -90,19 +97,19 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 3. Turning TOTP codes on again SHALL show the *Codes* tab with the stored codes unchanged.
 4. THE start view SHALL default to *Passkeys*, be stored in `app_settings`, and be *Passkeys* while TOTP codes are off, whatever was chosen.
 
-### R7 StrongBox switches
+### R7 Key-storage choice
 
-1. A switch that is on SHALL make new codes of its algorithm try StrongBox; off, they SHALL go into the TEE only. All three switches SHALL be on after installation; an algorithm stopped by an earlier version SHALL read as off.
-2. The user SHALL be able to turn any switch on or off at any time. Turning it on SHALL change nothing else.
-3. WHEN a StrongBox import of an algorithm fails, THE app SHALL turn that switch off at once.
-4. WHEN *Code rejected, retry* on StrongBox keys of an algorithm happens three times in a row, counted as before (up on every such rejection, reset by *Code accepted* on a StrongBox key) and also reset by every change of the switch, THE app SHALL turn that switch off.
-5. In both cases THE check screen SHALL tell the user in an inline panel, not in a dialog; the TEE key's code SHALL follow without a further question. The *Stop using StrongBox / Keep trying* dialog SHALL be gone.
-6. No switch change SHALL touch an existing key.
+1. *StrongBox* SHALL make new codes of its algorithm try StrongBox first and use the TEE if it fails; *TEE* SHALL put them into the TEE only. All three algorithms SHALL be on *StrongBox* after installation; an algorithm stopped by an earlier version SHALL read as *TEE*.
+2. The user SHALL be able to choose either option for any algorithm at any time. Choosing *StrongBox* SHALL change nothing else. Tapping the option already selected SHALL change nothing.
+3. WHEN a StrongBox import of an algorithm fails, THE app SHALL switch that algorithm to *TEE* at once.
+4. WHEN *Code rejected, retry* on StrongBox keys of an algorithm happens three times in a row, counted as before (up on every such rejection, reset by *Code accepted* on a StrongBox key) and also reset by every change of the choice, THE app SHALL switch that algorithm to *TEE*.
+5. In both cases THE check screen SHALL tell the user in an inline panel, not in a dialog, that they can switch back to StrongBox in Settings; the TEE key's code SHALL follow without a further question. The *Stop using StrongBox / Keep trying* dialog SHALL be gone.
+6. No change of the choice SHALL touch an existing key.
 
 ### R8 "Turned off" badge and card
 
 1. WHILE KeltKey is turned off after setup, THE *Settings* item of the navigation bar SHALL show a badge, on every main tab. TalkBack SHALL read the item as "Settings" followed by "KeltKey is turned off".
-2. WHILE KeltKey is turned off after setup and the card was not dismissed since the last fresh start, THE *Passkeys* and *Codes* tabs SHALL show a card above their list: the text of design §8, a *Show settings* button that switches to the Settings tab, and a close button.
+2. WHILE KeltKey is turned off after setup and the card was not dismissed since the last fresh start, THE *Passkeys* and *Codes* tabs SHALL show a card above their list: the text of design §8, an *Open passkey settings* button that opens Android's passkey settings directly, as *Open passkey settings* on the setup step does (with the same fallback to Android's settings and the fallback hint after a failed attempt), and a close button.
 3. Closing the card SHALL hide it on both tabs until the next fresh start. Nothing SHALL be stored. A rotation or a process restore SHALL keep it hidden.
 4. WHILE the provider status is `Enabled` or `Unknown`, neither the badge nor the card SHALL be shown.
 
@@ -113,9 +120,9 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 ### R10 Product name and app name
 
-1. A non-translatable `product_name` "KeltKey" SHALL be defined once; `app_name` SHALL be derived from it ("KeltKey" in release builds, `product_name` + " Dev" in debug builds) without writing "KeltKey" a second time.
+1. A non-translatable `product_name` "KeltKey" SHALL be defined once; `app_name` SHALL be derived from it ("KeltKey" in release builds, `product_name` + " Beta" in debug builds) without writing "KeltKey" a second time.
 2. `app_name` SHALL be used only for the launcher and service label, the small and the large logo heading, the texts that quote what Android shows (design §8.1) and KeltKey's entries in the system passkey sheet. Every other text SHALL show the product name "KeltKey": through a `product_name` placeholder, or as the literal "KeltKey" in texts that already write it.
-3. Installing the new debug build over the previous debug build SHALL keep every passkey, code, key and setting: the applicationId, the database name, the SharedPreferences file names and the Keystore alias prefixes SHALL NOT change. The debug build SHALL ask for acceptance once more, because its condition text changes.
+3. Installing the new debug build (KeltKey Beta) over the previous debug build (KeltKey Dev) SHALL keep every passkey, code, key and setting: the applicationId (`net.keltsch.keltkey.dev` for debug builds), the database name, the SharedPreferences file names and the Keystore alias prefixes SHALL NOT change. The debug build SHALL ask for acceptance once more, because its condition text changes.
 
 ### R11 Splash screen
 
@@ -130,22 +137,22 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 ## Non-functional requirements
 
-1. No database schema change. New stored values live in the `app_settings` SharedPreferences file, read and written only through `AppSettings`; the StrongBox switches keep `TotpSettings`' existing keys.
-2. JVM unit tests SHALL cover `gateScreen`, `startScreen`, `shownScreen`, `backTarget`, `isGate`, `startView`, `shownView`, `navigationViews`, `infoTabFor`, `setupContinueShown`, the badge and card rules, the StrongBox switch-off rule and the check screen's notice, for every combination of their inputs that the rules distinguish.
+1. No database schema change. New stored values live in the `app_settings` SharedPreferences file, read and written only through `AppSettings`; the key-storage choices keep `TotpSettings`' existing keys.
+2. JVM unit tests SHALL cover `gateScreen`, `startScreen`, `shownScreen`, `backTarget`, `isGate`, `startView`, `shownView`, `navigationViews`, `infoTabFor`, `setupContinueShown`, the badge and card rules, the rule that switches an algorithm to *TEE* and the check screen's notice, for every combination of their inputs that the rules distinguish.
 3. THE gate `./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug` SHALL pass.
 
 ## Acceptance criteria
 
-1. On a phone without a screen lock, a fresh install shows only the screen-lock gate; after setting a lock and returning, the Welcome page follows.
+1. On a phone with a Credential Manager but without a screen lock, a fresh install shows only the screen-lock gate; on a phone without a Credential Manager, only the blocking screen, whether a screen lock is set or not; after setting a lock and returning, the Welcome page follows.
 2. After removing the screen lock with passkeys or codes stored, returning to KeltKey shows the gate with the keys-destroyed note.
 3. After a fresh install with KeltKey turned off: Welcome, then the setup step with no way past it except turning KeltKey on; after turning it on and returning, the *Passkeys* tab.
 4. A later fresh start opens the start view: *Passkeys* by default, *Codes* once chosen, *Passkeys* while TOTP codes are off.
 5. The navigation bar reads *Passkeys*, *Codes*, *Settings*; with TOTP codes off it reads *Passkeys*, *Settings*, the Info page has no *Show codes*, and shared pictures and links are ignored.
 6. The Info page has the tabs *Passkeys*, *Codes* with the content of R4 and the intros of design §8.
-7. The Settings tab has the three sections of R5, each with a collapsed explanation; the StrongBox switches and the start-view control are disabled while TOTP codes are off.
-8. Three *Code rejected, retry* on SHA-1 StrongBox keys turn *Use StrongBox for SHA-1* off with a panel on the check screen and no dialog; the next SHA-1 code goes into the TEE only; turning the switch on makes the next one try StrongBox again.
-9. Turning KeltKey off after setup shows the badge and the card; closing the card hides it until a fresh start.
-10. In the debug build, only the launcher label, the logo headings, the texts quoting Android and the system passkey sheet say "KeltKey Dev"; every other text says "KeltKey". Installing it over the previous debug build keeps all passkeys and codes.
+7. The Settings tab has the five sections of R5, each a collapsible header reading its heading (no *Explanation* row) with its controls below; *Passkey provider* shows the controls of R5.2 for `Enabled` and `Disabled`; the controls of *Key storage for codes* and *Start view* are disabled while TOTP codes are off, and their headers still expand.
+8. Three *Code rejected, retry* on SHA-1 StrongBox keys switch SHA-1 to *TEE* with a panel on the check screen and no dialog; the next SHA-1 code goes into the TEE only; switching SHA-1 back to *StrongBox* makes the next one try StrongBox again.
+9. Turning KeltKey off after setup shows the badge and the card; the card's *Open passkey settings* opens Android's passkey settings; closing the card hides it until a fresh start.
+10. In the debug build, only the launcher label, the logo headings, the texts quoting Android and the system passkey sheet say "KeltKey Beta"; every other text says "KeltKey". Installing it over the previous debug build (KeltKey Dev) keeps all passkeys and codes, and the launcher then reads "KeltKey Beta".
 11. In the dark theme the splash screen is black.
 12. The README shows the three flow graphs.
 13. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
