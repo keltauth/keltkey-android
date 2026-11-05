@@ -62,7 +62,6 @@
     <string name="attestation_toggle">Send attestering, når et website beder om det</string>
     <string name="attestation_explanation">Når indstillingen er aktiveret, beviser %1$s over for et website, at din adgangsnøgle er gemt i telefonens StrongBox (sikkerhedschip) eller TEE (pålideligt eksekveringsmiljø) og ikke kan kopieres ud, præcis som en fysisk sikkerhedsnøgle gør. For at gøre dette signerer telefonen registreringen med sit eget certifikat, som enhver sikkerhedschip gør. Websites, der modtager attesteringen, kan muligvis se, at flere adgangsnøgler er registreret på samme telefon.</string>
     <string name="attestation_explanation_turn_off">Hvis du ikke ønsker det, skal du deaktivere attestering, før du registrerer dig på et website. %1$s fungerer så ikke længere helt som en fysisk sikkerhedsnøgle, fordi den ikke længere tilbyder attestering. Hvis et website afviser registreringen af den grund, skal du aktivere attestering og prøve igen.</string>
-    <string name="show_passkeys">Vis adgangsnøgler</string>
     <string name="no_credential_manager_heading">Credential Manager er ikke tilgængelig</string>
     <string name="no_credential_manager">Denne telefon har ikke Androids Credential Manager, som %1$s skal bruge for at fungere som udbyder af adgangsnøgler, så %1$s kan ikke bruges i øjeblikket.</string>
     <string name="no_credential_manager_hint">Du kan prøve at genstarte telefonen. Hvis det ikke hjælper, kan du søge efter en Android-opdatering eller spørge telefonens producent, om den understøtter Credential Manager.</string>
@@ -183,7 +182,6 @@
     <string name="code_security_level_unknown_secure">StrongBox eller TEE</string>
     <string name="nav_codes">Koder</string>
     <string name="nav_passkeys">Adgangsnøgler</string>
-    <string name="show_codes">Vis koder</string>
     <string name="codes_search_hint">Søg i koder</string>
     <string name="codes_search_no_match">Ingen koder matcher »%1$s«</string>
     <string name="codes_empty">Ingen koder endnu. Tryk på + for at tilføje en.</string>
@@ -332,7 +330,7 @@
     <string name="settings_provider_heading">Udbyder af adgangsnøgler</string>
     <string name="provider_off_card">%1$s er deaktiveret som udbyder af adgangsnøgler, så websites kan ikke bruge dine %1$s-adgangsnøgler.</string>
     <string name="provider_off_card_dismiss">Luk</string>
-    <string name="info_codes_intro">%1$s gemmer TOTP-koder, hvis de er aktiveret i Indstillinger: de engangskoder, som mange websites beder om, når du logger ind. Nøglen til hver kode importeres til telefonens StrongBox (sikkerhedschip) eller TEE (pålideligt eksekveringsmiljø) og kan ikke kopieres ud igen, heller ikke af %1$s. Det beskytter den mod tyveri: Hvis den skulle kopieres, ville det kræve, at man manipulerer telefonens hardware. Hver kode vises først, når du har bekræftet med dit fingeraftryk, dit ansigt eller din skærmlås.</string>
+    <string name="info_codes_intro">TOTP-koder er de engangskoder, som mange websites beder om, når du logger ind. %1$s gemmer dem, hvis de er aktiveret i Indstillinger. Hver kode vises først, når du har bekræftet med dit fingeraftryk, dit ansigt eller din skærmlås. Ligesom med en fysisk kodenøgle kan hemmeligheden i en kode i %1$s ikke eksporteres fra din telefons hardware, så den kan hverken synkroniseres eller sikkerhedskopieres.</string>
     <string name="info_codes_add_heading">Sådan tilføjer du en kode</string>
     <string name="info_codes_add">1. Når et website viser en QR-kode til en godkendelsesapp, skal du trykke på + i visningen Koder i %1$s og scanne den.\n2. I stedet for at scanne kan du trykke på »Brug tekst i stedet« for at indtaste den hemmelige nøgle eller på »Brug et billede i stedet« for at vælge et billede af QR-koden.\n3. Hvis du vil flytte koder fra Google Authenticator, skal du scanne dens eksport-QR-koder på samme måde.</string>
     <string name="screen_lock_heading">Skærmlås påkrævet</string>
@@ -349,5 +347,9 @@
     <string name="settings_start_view">Den fane, %1$s viser, når appen åbnes. Så længe TOTP-koder er deaktiveret, åbner %1$s altid på Adgangsnøgler.</string>
     <string name="strongbox_off_import_failed">StrongBox mislykkedes for %1$s, så denne kode bruger TEE. %2$s prøver ikke længere StrongBox til nye %1$s-koder; du kan skifte tilbage til StrongBox i Indstillinger.</string>
     <string name="strongbox_off_rejected">Koder fra StrongBox blev afvist tre gange i træk for %1$s, så denne kode bruger TEE. %2$s prøver ikke længere StrongBox til nye %1$s-koder; du kan skifte tilbage til StrongBox i Indstillinger.</string>
-    <string name="info_passkeys_intro">%1$s gemmer adgangsnøgler, som giver dig mulighed for at logge ind på websites uden adgangskode. Hver adgangsnøgle oprettes i telefonens StrongBox (sikkerhedschip) eller TEE (pålideligt eksekveringsmiljø) og kan aldrig kopieres ud, heller ikke af %1$s. Det beskytter den mod tyveri: Hvis den skulle kopieres, ville det kræve, at man manipulerer telefonens hardware. Ligesom en fysisk sikkerhedsnøgle bliver den hverken synkroniseret eller sikkerhedskopieret.</string>
+    <string name="info_passkeys_intro">Med adgangsnøgler kan du logge ind på websites uden adgangskode. En adgangsnøgle i %1$s kan ikke eksporteres fra din telefons hardware, så ligesom en fysisk sikkerhedsnøgle kan den hverken synkroniseres eller sikkerhedskopieres.</string>
+    <string name="info_keltkey_intro">%1$s opbevarer de hemmelige nøgler til dine adgangsnøgler, og eventuelt til TOTP-koder, beskyttet af telefonens hardware. Hvor det er muligt, opbevares en nøgle i telefonens sikkerhedschip (StrongBox); ellers er den beskyttet af telefonens pålidelige eksekveringsmiljø (TEE). Under alle omstændigheder kan nøglen ikke eksporteres fra telefonen, heller ikke af %1$s. For at stjæle den skulle man manipulere telefonens hardware, hvilket højst sandsynligt ville blive opdaget.</string>
+    <string name="info_keltkey_passkeys">En adgangsnøgles private nøgle er beskyttet af telefonens StrongBox eller TEE, fra det øjeblik den oprettes, så den har aldrig eksisteret andre steder. Da den ikke kan eksporteres, er den lige så sikker, som din telefons hardware kan holde den.</string>
+    <string name="info_keltkey_codes">Nøglen til en TOTP-kode kommer udefra, for eksempel fra websitets QR-kode, en hemmelighed, du har indtastet, eller en anden godkendelsesapp, og importeres, så den er beskyttet af telefonens StrongBox eller TEE. Fra da af kan den heller ikke eksporteres fra din telefon, og for at stjæle den skulle man manipulere hardwaren. Men der findes kopier andre steder: Websitet skal også kende nøglen, fordi den er en delt hemmelighed, og den kilde, den kom fra, kan stadig have den. Din telefon kan kun garantere, at nøglen ikke kan stjæles fra selve telefonen.</string>
+    <string name="info_open_tab">åbne fanen</string>
 </resources>

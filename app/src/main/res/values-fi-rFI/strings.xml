@@ -63,7 +63,6 @@
     <string name="attestation_toggle">Lähetä attestointi, kun sivusto pyytää sitä</string>
     <string name="attestation_explanation">Kun asetus on päällä, %1$s todistaa sivustolle, että avainkoodisi on tallennettu puhelimesi StrongBoxiin (suojaussiru) tai TEE:hen (luotettu suoritusympäristö) eikä sitä voi kopioida pois, aivan kuten fyysinen suojausavain tekee. Tätä varten puhelimesi allekirjoittaa rekisteröinnin omalla varmenteellaan, kuten mikä tahansa suojaussiru. Attestoinnin saavat sivustot voivat ehkä päätellä, että samalla puhelimella on rekisteröity useita avainkoodeja.</string>
     <string name="attestation_explanation_turn_off">Jos et halua sitä, laita attestointi pois päältä ennen kuin rekisteröidyt sivustolle. %1$s ei silloin enää toimi täsmälleen kuin fyysinen suojausavain, koska se ei enää tarjoa attestointia. Jos sivusto hylkää rekisteröinnin tämän vuoksi, laita attestointi päälle ja yritä uudelleen.</string>
-    <string name="show_passkeys">Näytä avainkoodit</string>
     <string name="no_credential_manager_heading">Credential Manager ei ole käytettävissä</string>
     <string name="no_credential_manager">Tässä puhelimessa ei ole Androidin Credential Manager -palvelua, jota %1$s tarvitsee toimiakseen avainkoodien tarjoajana, joten %1$s ei ole tällä hetkellä käytettävissä.</string>
     <string name="no_credential_manager_hint">Voit yrittää käynnistää puhelimen uudelleen. Jos se ei auta, tarkista, onko Android-päivitystä saatavilla, tai kysy puhelimen valmistajalta, tukeeko puhelin Credential Manager -palvelua.</string>
@@ -184,7 +183,6 @@
     <string name="code_security_level_unknown_secure">StrongBox tai TEE</string>
     <string name="nav_codes">Koodit</string>
     <string name="nav_passkeys">Avainkoodit</string>
-    <string name="show_codes">Näytä koodit</string>
     <string name="codes_search_hint">Hae koodeja</string>
     <string name="codes_search_no_match">Mikään koodi ei vastaa hakua ”%1$s”</string>
     <string name="codes_empty">Ei vielä koodeja. Lisää koodi napauttamalla +.</string>
@@ -333,7 +331,7 @@
     <string name="settings_provider_heading">Avainkoodien tarjoaja</string>
     <string name="provider_off_card">%1$s on pois päältä avainkoodien tarjoajana, joten sivustot eivät voi käyttää %1$s-sovelluksen avainkoodejasi.</string>
     <string name="provider_off_card_dismiss">Sulje</string>
-    <string name="info_codes_intro">%1$s-sovellus säilyttää TOTP-koodeja, jos ne ovat päällä Asetuksissa: kertakäyttökoodeja, joita monet sivustot pyytävät kirjautuessasi. Jokaisen koodin avain tuodaan puhelimen StrongBoxiin (suojaussiru) tai TEE:hen (luotettu suoritusympäristö), eikä sitä voi enää kopioida pois, ei edes %1$s. Tämä suojaa sitä varkaudelta: sen kopioiminen vaatisi puhelimen laitteiston peukalointia. Jokainen koodi näytetään vasta, kun olet vahvistanut sormenjäljellä, kasvoilla tai näytön lukituksella.</string>
+    <string name="info_codes_intro">TOTP-koodit ovat kertakäyttökoodeja, joita monet sivustot pyytävät kirjautuessasi. %1$s-sovellus säilyttää niitä, jos ne ovat päällä Asetuksissa. Jokainen koodi näytetään vasta, kun olet vahvistanut sormenjäljellä, kasvoilla tai näytön lukituksella. Fyysisen koodinäyttimen tavoin koodin salaisuutta ei voi viedä puhelimesi laitteistosta %1$s-sovelluksessa, joten sitä ei voi synkronoida eikä varmuuskopioida.</string>
     <string name="info_codes_add_heading">Koodin lisääminen</string>
     <string name="info_codes_add">1. Kun sivusto näyttää QR-koodin todennussovellusta varten, napauta + %1$s-sovelluksen Koodit-näkymässä ja skannaa koodi.\n2. Skannauksen sijaan voit napauttaa ”Käytä sen sijaan tekstiä” -vaihtoehtoa ja kirjoittaa salaisen avaimen tai napauttaa ”Käytä sen sijaan kuvaa” -vaihtoehtoa ja valita kuvan QR-koodista.\n3. Jos haluat siirtää koodeja Google Authenticatorista, skannaa sen vienti-QR-koodit samalla tavalla.</string>
     <string name="screen_lock_heading">Näytön lukitus tarvitaan</string>
@@ -350,5 +348,9 @@
     <string name="settings_start_view">Välilehti, jonka %1$s-sovellus näyttää avautuessaan. Kun TOTP-koodit ovat pois päältä, %1$s-sovellus avautuu aina Avainkoodit-välilehdelle.</string>
     <string name="strongbox_off_import_failed">StrongBox epäonnistui (%1$s), joten tämä koodi käyttää TEE:tä. %2$s-sovellus ei enää kokeile StrongBoxia uusille %1$s-koodeille; voit vaihtaa takaisin StrongBoxiin Asetuksissa.</string>
     <string name="strongbox_off_rejected">StrongBoxin koodit hylättiin kolme kertaa peräkkäin (%1$s), joten tämä koodi käyttää TEE:tä. %2$s-sovellus ei enää kokeile StrongBoxia uusille %1$s-koodeille; voit vaihtaa takaisin StrongBoxiin Asetuksissa.</string>
-    <string name="info_passkeys_intro">%1$s-sovellus säilyttää avainkoodeja, joiden avulla voit kirjautua sivustoille ilman salasanaa. Jokainen avainkoodi luodaan puhelimen StrongBoxissa (suojaussiru) tai TEE:ssä (luotettu suoritusympäristö), eikä sitä voi koskaan kopioida pois, ei edes %1$s. Tämä suojaa sitä varkaudelta: sen kopioiminen vaatisi puhelimen laitteiston peukalointia. Fyysisen suojausavaimen tavoin sitä ei synkronoida eikä varmuuskopioida.</string>
+    <string name="info_passkeys_intro">Avainkoodien avulla voit kirjautua sivustoille ilman salasanaa. Avainkoodia ei voi viedä puhelimesi laitteistosta %1$s-sovelluksessa, joten fyysisen suojausavaimen tavoin sitä ei voi synkronoida eikä varmuuskopioida.</string>
+    <string name="info_keltkey_intro">%1$s-sovellus säilyttää avainkoodiesi ja halutessasi myös TOTP-koodien salaiset avaimet puhelimesi laitteiston suojaamina. Aina kun mahdollista, avainta säilytetään puhelimen suojaussirussa (StrongBox); muuten se on puhelimen luotetun suoritusympäristön (TEE) suojaama. Kummassakin tapauksessa avainta ei voi viedä puhelimesta, ei edes %1$s-sovellus. Sen varastaminen vaatisi puhelimen laitteiston peukalointia, mikä todennäköisesti huomattaisiin.</string>
+    <string name="info_keltkey_passkeys">Avainkoodin yksityinen avain on puhelimen StrongBoxin tai TEE:n suojaama siitä hetkestä lähtien, kun se luodaan, joten se ei ole koskaan ollut olemassa missään muualla. Koska sitä ei voi viedä, se on niin turvassa kuin puhelimesi laitteisto pystyy sen pitämään.</string>
+    <string name="info_keltkey_codes">TOTP-koodin avain tulee ulkopuolelta, esimerkiksi sivuston QR-koodista, kirjoitetusta salaisuudesta tai toisesta todennussovelluksesta, ja se tuodaan niin, että se on puhelimen StrongBoxin tai TEE:n suojaama. Siitä lähtien sitäkään ei voi viedä puhelimestasi, ja sen varastaminen vaatisi laitteiston peukalointia. Avaimesta on kuitenkin kopioita muualla: sivuston täytyy myös tuntea avain, koska se on jaettu salaisuus, ja lähde, josta se tuli, voi yhä säilyttää sitä. Puhelimesi voi taata vain sen, ettei avainta voi varastaa itse puhelimesta.</string>
+    <string name="info_open_tab">avaa välilehti</string>
 </resources>

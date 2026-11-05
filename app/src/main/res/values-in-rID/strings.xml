@@ -64,7 +64,6 @@
     <string name="attestation_toggle">Kirim atestasi saat situs memintanya</string>
     <string name="attestation_explanation">Jika aktif, %1$s membuktikan kepada situs bahwa kunci sandi Anda disimpan di StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel Anda dan tidak dapat disalin keluar, sama seperti kunci keamanan fisik. Untuk melakukannya, ponsel Anda menandatangani pendaftaran dengan sertifikatnya sendiri, seperti yang dilakukan setiap chip keamanan. Situs yang menerimanya mungkin dapat mengetahui bahwa beberapa kunci sandi didaftarkan di ponsel yang sama.</string>
     <string name="attestation_explanation_turn_off">Jika Anda tidak menginginkannya, nonaktifkan atestasi sebelum mendaftar di situs. %1$s kemudian tidak lagi berfungsi persis seperti kunci keamanan fisik, karena tidak lagi menawarkan atestasi. Jika situs menolak pendaftaran karena hal ini, aktifkan atestasi, lalu coba lagi.</string>
-    <string name="show_passkeys">Tampilkan kunci sandi</string>
     <string name="no_credential_manager_heading">Credential Manager tidak tersedia</string>
     <string name="no_credential_manager">Ponsel ini tidak menyediakan Credential Manager Android, yang diperlukan %1$s agar dapat berfungsi sebagai penyedia kunci sandi, sehingga %1$s tidak dapat digunakan untuk saat ini.</string>
     <string name="no_credential_manager_hint">Anda dapat mencoba memulai ulang ponsel. Jika tidak berhasil, periksa update Android atau tanyakan kepada produsen ponsel apakah ponsel mendukung Credential Manager.</string>
@@ -179,7 +178,6 @@
     <string name="code_security_level_unknown_secure">StrongBox atau TEE</string>
     <string name="nav_codes">Kode</string>
     <string name="nav_passkeys">Kunci sandi</string>
-    <string name="show_codes">Tampilkan kode</string>
     <string name="codes_search_hint">Telusuri kode</string>
     <string name="codes_search_no_match">Tidak ada kode yang cocok dengan “%1$s”</string>
     <string name="codes_empty">Belum ada kode. Ketuk + untuk menambahkan kode.</string>
@@ -322,7 +320,7 @@
     <string name="settings_provider_heading">Penyedia kunci sandi</string>
     <string name="provider_off_card">%1$s dinonaktifkan sebagai penyedia kunci sandi, sehingga situs tidak dapat menggunakan kunci sandi %1$s Anda.</string>
     <string name="provider_off_card_dismiss">Tutup</string>
-    <string name="info_codes_intro">%1$s menyimpan kode TOTP jika diaktifkan di Setelan: kode sekali pakai yang diminta banyak situs saat Anda login. Kunci setiap kode diimpor ke StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel dan tidak dapat lagi disalin keluar, bahkan oleh %1$s sekalipun. Hal ini melindunginya dari pencurian: menyalinnya berarti harus merusak hardware ponsel. Setiap kode hanya ditampilkan setelah Anda mengonfirmasi dengan sidik jari, wajah, atau kunci layar.</string>
+    <string name="info_codes_intro">Kode TOTP adalah kode sekali pakai yang diminta banyak situs saat Anda login. %1$s menyimpannya jika diaktifkan di Setelan. Setiap kode hanya ditampilkan setelah Anda mengonfirmasi dengan sidik jari, wajah, atau kunci layar. Seperti token keamanan hardware, rahasia kode %1$s tidak dapat diekspor dari hardware ponsel Anda, sehingga tidak dapat disinkronkan maupun dicadangkan.</string>
     <string name="info_codes_add_heading">Menambahkan kode</string>
     <string name="info_codes_add">1. Saat situs menampilkan kode QR untuk aplikasi autentikator, ketuk + di tampilan Kode %1$s, lalu pindai kode tersebut.\n2. Selain memindai, Anda dapat mengetuk “Gunakan teks saja” untuk mengetik kunci rahasia, atau “Gunakan gambar saja” untuk memilih gambar kode QR.\n3. Untuk memindahkan kode dari Google Authenticator, pindai kode QR ekspornya dengan cara yang sama.</string>
     <string name="screen_lock_heading">Kunci layar diperlukan</string>
@@ -339,5 +337,9 @@
     <string name="settings_start_view">Tab yang ditampilkan %1$s saat dibuka. Selama kode TOTP dinonaktifkan, %1$s selalu terbuka di tab Kunci sandi.</string>
     <string name="strongbox_off_import_failed">StrongBox gagal untuk %1$s, jadi kode ini menggunakan TEE. %2$s tidak lagi mencoba StrongBox untuk kode %1$s baru; Anda dapat beralih kembali ke StrongBox di Setelan.</string>
     <string name="strongbox_off_rejected">Kode dari StrongBox ditolak tiga kali berturut-turut untuk %1$s, jadi kode ini menggunakan TEE. %2$s tidak lagi mencoba StrongBox untuk kode %1$s baru; Anda dapat beralih kembali ke StrongBox di Setelan.</string>
-    <string name="info_passkeys_intro">%1$s menyimpan kunci sandi, yang memungkinkan Anda login ke situs tanpa sandi. Setiap kunci sandi dibuat di dalam StrongBox (chip keamanan) atau TEE (Trusted Execution Environment) ponsel dan tidak akan pernah dapat disalin keluar, bahkan oleh %1$s sekalipun. Hal ini melindunginya dari pencurian: menyalinnya berarti harus merusak hardware ponsel. Seperti kunci keamanan hardware, kunci sandi tidak disinkronkan dan tidak dicadangkan.</string>
+    <string name="info_passkeys_intro">Kunci sandi memungkinkan Anda login ke situs tanpa sandi. Kunci sandi %1$s tidak dapat diekspor dari hardware ponsel Anda, sehingga, seperti kunci keamanan hardware, kunci sandi tidak dapat disinkronkan maupun dicadangkan.</string>
+    <string name="info_keltkey_intro">%1$s menyimpan kunci rahasia kunci sandi Anda, dan secara opsional kode TOTP, dalam keadaan dilindungi oleh hardware ponsel Anda. Jika memungkinkan, kunci disimpan di chip keamanan (StrongBox) ponsel; jika tidak, kunci dilindungi oleh Trusted Execution Environment (TEE) ponsel. Dalam kedua kasus, kunci tidak dapat diekspor dari ponsel, bahkan oleh %1$s sekalipun. Mencurinya berarti harus merusak hardware ponsel, yang kemungkinan besar akan ketahuan.</string>
+    <string name="info_keltkey_passkeys">Kunci pribadi kunci sandi dilindungi oleh StrongBox atau TEE ponsel sejak dibuat, sehingga tidak pernah ada di tempat lain. Karena tidak dapat diekspor, kunci ini seaman yang dapat dijaga oleh hardware ponsel Anda.</string>
+    <string name="info_keltkey_codes">Kunci kode TOTP berasal dari luar, misalnya dari kode QR situs, rahasia yang diketik, atau aplikasi autentikator lain, dan diimpor sedemikian rupa sehingga dilindungi oleh StrongBox atau TEE ponsel. Sejak saat itu, kunci ini juga tidak dapat diekspor dari ponsel Anda, dan mencurinya berarti harus merusak hardware. Namun, salinannya ada di tempat lain: situs juga harus mengetahui kunci tersebut karena merupakan rahasia bersama, dan sumber asalnya mungkin masih menyimpannya. Ponsel Anda hanya dapat menjamin bahwa kunci tidak dapat dicuri dari ponsel itu sendiri.</string>
+    <string name="info_open_tab">membuka tab</string>
 </resources>

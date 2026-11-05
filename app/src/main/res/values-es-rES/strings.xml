@@ -62,7 +62,6 @@
     <string name="attestation_toggle">Enviar atestación cuando un sitio web la solicite</string>
     <string name="attestation_explanation">Si está activada, %1$s demuestra a un sitio web que tu llave de acceso está guardada en el StrongBox (chip de seguridad) o el TEE (entorno de ejecución confiable) de tu teléfono y que no se puede extraer, igual que hace una llave de seguridad física. Para ello, tu teléfono firma el registro con su propio certificado, como hace cualquier chip de seguridad. Los sitios web que reciban la atestación podrían saber que se han registrado varias llaves de acceso en el mismo teléfono.</string>
     <string name="attestation_explanation_turn_off">Si no quieres que esto ocurra, desactiva la atestación antes de registrarte en un sitio web. En ese caso, %1$s ya no se comporta exactamente como una llave de seguridad física, porque ya no ofrece atestación. Si un sitio web rechaza el registro por este motivo, activa la atestación y vuelve a intentarlo.</string>
-    <string name="show_passkeys">Ver llaves de acceso</string>
     <string name="no_credential_manager_heading">Credential Manager no disponible</string>
     <string name="no_credential_manager">Este teléfono no incluye el Credential Manager de Android, que %1$s necesita para funcionar como proveedor de llaves de acceso, así que %1$s no se puede usar por ahora.</string>
     <string name="no_credential_manager_hint">Puedes probar a reiniciar el teléfono. Si eso no funciona, busca actualizaciones de Android o pregunta al fabricante del teléfono si es compatible con el Credential Manager.</string>
@@ -189,7 +188,6 @@
     <string name="code_security_level_unknown_secure">StrongBox o TEE</string>
     <string name="nav_codes">Códigos</string>
     <string name="nav_passkeys">Llaves de acceso</string>
-    <string name="show_codes">Ver códigos</string>
     <string name="codes_search_hint">Buscar códigos</string>
     <string name="codes_search_no_match">Ningún código coincide con «%1$s»</string>
     <string name="codes_empty">Aún no hay códigos. Toca + para añadir uno.</string>
@@ -344,7 +342,7 @@
     <string name="settings_provider_heading">Proveedor de llaves de acceso</string>
     <string name="provider_off_card">%1$s está desactivado como proveedor de llaves de acceso, así que los sitios web no pueden usar tus llaves de acceso de %1$s.</string>
     <string name="provider_off_card_dismiss">Cerrar</string>
-    <string name="info_codes_intro">%1$s guarda códigos TOTP, si están activados en Ajustes: los códigos de un solo uso que muchos sitios web piden al iniciar sesión. La clave de cada código se importa al StrongBox (chip de seguridad) o al TEE (entorno de ejecución confiable) del teléfono y ya no se puede extraer, ni siquiera %1$s puede hacerlo. Esto la protege contra el robo: copiarla requeriría manipular el hardware del teléfono. Cada código solo se muestra después de que confirmes con tu huella digital, tu cara o el bloqueo de pantalla.</string>
+    <string name="info_codes_intro">Los códigos TOTP son los códigos de un solo uso que muchos sitios web piden al iniciar sesión. %1$s los guarda si están activados en Ajustes. Cada código solo se muestra después de que confirmes con tu huella digital, tu cara o el bloqueo de pantalla. Al igual que en un token de seguridad físico, el secreto de un código de %1$s no se puede exportar del hardware de tu teléfono, así que no se puede sincronizar ni incluir en copias de seguridad.</string>
     <string name="info_codes_add_heading">Añadir un código</string>
     <string name="info_codes_add">1. Cuando un sitio web muestre un código QR para una aplicación de autenticación, toca + en la vista Códigos de %1$s y escanéalo.\n2. En lugar de escanearlo, puedes tocar «Usar texto en su lugar» para escribir la clave secreta, o «Usar una imagen en su lugar» para elegir una imagen del código QR.\n3. Para trasladar códigos desde Google Authenticator, escanea sus códigos QR de exportación de la misma forma.</string>
     <string name="screen_lock_heading">Se necesita un bloqueo de pantalla</string>
@@ -361,5 +359,9 @@
     <string name="settings_start_view">La pestaña que muestra %1$s al abrirse. Mientras los códigos TOTP estén desactivados, %1$s siempre se abre en Llaves de acceso.</string>
     <string name="strongbox_off_import_failed">StrongBox ha fallado para %1$s, así que este código usa el TEE. %2$s ya no prueba StrongBox para los códigos %1$s nuevos; puedes volver a StrongBox en Ajustes.</string>
     <string name="strongbox_off_rejected">Los códigos de StrongBox se han rechazado tres veces seguidas para %1$s, así que este código usa el TEE. %2$s ya no prueba StrongBox para los códigos %1$s nuevos; puedes volver a StrongBox en Ajustes.</string>
-    <string name="info_passkeys_intro">%1$s guarda llaves de acceso, que te permiten iniciar sesión en sitios web sin contraseña. Cada llave de acceso se crea dentro del StrongBox (chip de seguridad) o el TEE (entorno de ejecución confiable) del teléfono y nunca se puede extraer, ni siquiera %1$s puede hacerlo. Esto la protege contra el robo: copiarla requeriría manipular el hardware del teléfono. Al igual que una llave de seguridad física, no se sincroniza ni se incluye en copias de seguridad.</string>
+    <string name="info_passkeys_intro">Las llaves de acceso te permiten iniciar sesión en sitios web sin contraseña. Una llave de acceso de %1$s no se puede exportar del hardware de tu teléfono, así que, al igual que una llave de seguridad física, no se puede sincronizar ni incluir en copias de seguridad.</string>
+    <string name="info_keltkey_intro">%1$s guarda las claves secretas de tus llaves de acceso y, si quieres, de tus códigos TOTP, protegidas por el hardware de tu teléfono. Siempre que es posible, una clave se guarda en el chip de seguridad (StrongBox) del teléfono; si no, está protegida por el entorno de ejecución confiable (TEE) del teléfono. En ambos casos, la clave no se puede exportar del teléfono, ni siquiera %1$s puede hacerlo. Robarla requeriría manipular el hardware del teléfono, lo que muy probablemente se notaría.</string>
+    <string name="info_keltkey_passkeys">La clave privada de una llave de acceso está protegida por el StrongBox o el TEE del teléfono desde el momento en que se crea, así que nunca ha existido en ningún otro sitio. Como no se puede exportar, está tan segura como el hardware de tu teléfono pueda mantenerla.</string>
+    <string name="info_keltkey_codes">La clave de un código TOTP viene de fuera, por ejemplo, del código QR del sitio web, de un secreto introducido a mano o de otra aplicación de autenticación, y se importa de forma que quede protegida por el StrongBox o el TEE del teléfono. A partir de ese momento, tampoco se puede exportar de tu teléfono, y robarla requeriría manipular el hardware. Pero existen copias en otros lugares: el sitio web también tiene que conocer la clave, porque es un secreto compartido, y la fuente de la que procede puede que aún la tenga. Tu teléfono solo puede garantizar que la clave no se pueda robar del propio teléfono.</string>
+    <string name="info_open_tab">abrir la pestaña</string>
 </resources>

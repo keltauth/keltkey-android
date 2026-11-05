@@ -64,7 +64,6 @@
     <string name="attestation_toggle">사이트에서 요청하면 증명 보내기</string>
     <string name="attestation_explanation">사용 설정하면 %1$s에서 패스키가 휴대전화의 StrongBox(보안 칩) 또는 TEE(신뢰할 수 있는 실행 환경)에 저장되어 있으며 외부로 복사할 수 없음을 물리적 보안 키와 마찬가지로 사이트에 증명합니다. 이를 위해 휴대전화는 다른 보안 칩과 마찬가지로 자체 인증서로 등록에 서명합니다. 증명을 받은 사이트에서는 여러 패스키가 같은 휴대전화에서 등록되었음을 알 수도 있습니다.</string>
     <string name="attestation_explanation_turn_off">이를 원하지 않으면 사이트에 등록하기 전에 증명을 사용 중지하세요. 그러면 %1$s에서 더 이상 증명을 제공하지 않으므로 물리적 보안 키와 완전히 같은 방식으로 작동하지는 않습니다. 이 때문에 사이트에서 등록을 거부하면 증명을 사용 설정하고 다시 시도하세요.</string>
-    <string name="show_passkeys">패스키 표시</string>
     <string name="no_credential_manager_heading">Credential Manager를 사용할 수 없음</string>
     <string name="no_credential_manager">이 휴대전화에는 %1$s에서 패스키 제공업체로 작동하는 데 필요한 Android의 Credential Manager가 없으므로 현재 %1$s 사용이 불가능합니다.</string>
     <string name="no_credential_manager_hint">휴대전화를 다시 시작해 보세요. 그래도 문제가 해결되지 않으면 Android 업데이트를 확인하거나 휴대전화 제조업체에 Credential Manager 지원 여부를 문의하세요.</string>
@@ -179,7 +178,6 @@
     <string name="code_security_level_unknown_secure">StrongBox 또는 TEE</string>
     <string name="nav_codes">코드</string>
     <string name="nav_passkeys">패스키</string>
-    <string name="show_codes">코드 표시</string>
     <string name="codes_search_hint">코드 검색</string>
     <string name="codes_search_no_match">‘%1$s’에 일치하는 코드가 없습니다</string>
     <string name="codes_empty">아직 코드가 없습니다. +를 탭하여 추가하세요.</string>
@@ -322,7 +320,7 @@
     <string name="settings_provider_heading">패스키 제공업체</string>
     <string name="provider_off_card">%1$s 앱이 패스키 제공업체로 사용 중지되어 사이트에서 %1$s의 패스키를 사용할 수 없습니다.</string>
     <string name="provider_off_card_dismiss">닫기</string>
-    <string name="info_codes_intro">%1$s 앱은 설정에서 사용 설정한 경우 많은 사이트에서 로그인할 때 요청하는 일회용 코드인 TOTP 코드를 저장합니다. 각 코드의 키는 휴대전화의 StrongBox(보안 칩) 또는 TEE(신뢰할 수 있는 실행 환경)로 가져오며 다시 외부로 복사할 수 없습니다. %1$s도 복사할 수 없습니다. 따라서 도난으로부터 보호됩니다. 복사하려면 휴대전화의 하드웨어를 조작해야 하기 때문입니다. 각 코드는 지문, 얼굴 또는 화면 잠금으로 확인한 후에만 표시됩니다.</string>
+    <string name="info_codes_intro">TOTP 코드는 많은 사이트에서 로그인할 때 요청하는 일회용 코드입니다. %1$s 앱은 설정에서 사용 설정한 경우 이 코드를 저장합니다. 각 코드는 지문, 얼굴 또는 화면 잠금으로 확인한 후에만 표시됩니다. 하드웨어 보안 토큰과 마찬가지로 %1$s 앱에 있는 코드의 비밀 키는 휴대전화의 하드웨어에서 내보낼 수 없으므로 동기화하거나 백업할 수 없습니다.</string>
     <string name="info_codes_add_heading">코드 추가</string>
     <string name="info_codes_add">1. 사이트에 인증 앱용 QR 코드가 표시되면 %1$s의 코드 보기에서 +를 탭하고 스캔하세요.\n2. 스캔하는 대신 ‘대신 텍스트 사용’을 탭하여 비밀 키를 입력하거나 ‘대신 사진 사용’을 탭하여 QR 코드 사진을 선택할 수 있습니다.\n3. Google Authenticator에서 코드를 옮기려면 내보내기 QR 코드를 같은 방법으로 스캔하세요.</string>
     <string name="screen_lock_heading">화면 잠금 필요</string>
@@ -339,5 +337,9 @@
     <string name="settings_start_view">%1$s 앱을 열 때 표시되는 탭입니다. TOTP 코드가 꺼져 있는 동안에는 %1$s 앱이 항상 패스키 탭으로 열립니다.</string>
     <string name="strongbox_off_import_failed">%1$s에서 StrongBox가 실패하여 이 코드는 TEE를 사용합니다. %2$s 앱은 더 이상 새 %1$s 코드에 StrongBox를 시도하지 않습니다. 설정에서 StrongBox로 다시 전환할 수 있습니다.</string>
     <string name="strongbox_off_rejected">%1$s에서 StrongBox의 코드가 연속 3회 거부되어 이 코드는 TEE를 사용합니다. %2$s 앱은 더 이상 새 %1$s 코드에 StrongBox를 시도하지 않습니다. 설정에서 StrongBox로 다시 전환할 수 있습니다.</string>
-    <string name="info_passkeys_intro">%1$s 앱은 비밀번호 없이 사이트에 로그인할 수 있게 해 주는 패스키를 저장합니다. 각 패스키는 휴대전화의 StrongBox(보안 칩) 또는 TEE(신뢰할 수 있는 실행 환경) 안에서 생성되며 외부로 복사할 수 없습니다. %1$s도 복사할 수 없습니다. 따라서 도난으로부터 보호됩니다. 복사하려면 휴대전화의 하드웨어를 조작해야 하기 때문입니다. 하드웨어 보안 키와 마찬가지로 동기화되거나 백업되지 않습니다.</string>
+    <string name="info_passkeys_intro">패스키를 사용하면 비밀번호 없이 사이트에 로그인할 수 있습니다. %1$s 앱의 패스키는 휴대전화의 하드웨어에서 내보낼 수 없으므로 하드웨어 보안 키와 마찬가지로 동기화하거나 백업할 수 없습니다.</string>
+    <string name="info_keltkey_intro">%1$s 앱은 패스키와, 원하는 경우 TOTP 코드의 비밀 키를 휴대전화의 하드웨어로 보호된 상태로 보관합니다. 가능한 경우 키는 휴대전화의 보안 칩(StrongBox)에 보관되며, 그렇지 않으면 휴대전화의 신뢰할 수 있는 실행 환경(TEE)에 의해 보호됩니다. 어느 경우든 키는 휴대전화에서 내보낼 수 없으며 %1$s도 내보낼 수 없습니다. 키를 훔치려면 휴대전화의 하드웨어를 조작해야 하며, 이는 거의 확실히 눈에 띄게 됩니다.</string>
+    <string name="info_keltkey_passkeys">패스키의 비공개 키는 생성된 순간부터 휴대전화의 StrongBox 또는 TEE에 의해 보호되므로 다른 곳에 존재한 적이 없습니다. 내보낼 수 없으므로 휴대전화의 하드웨어가 지킬 수 있는 만큼 안전합니다.</string>
+    <string name="info_keltkey_codes">TOTP 코드의 키는 사이트의 QR 코드, 직접 입력한 비밀 키 또는 다른 인증 앱 등 외부에서 오며, 휴대전화의 StrongBox 또는 TEE에 의해 보호되도록 가져옵니다. 그 이후로는 이 키도 휴대전화에서 내보낼 수 없으며, 훔치려면 하드웨어를 조작해야 합니다. 하지만 사본은 다른 곳에도 있습니다. 공유 비밀이므로 사이트도 키를 알아야 하며, 키를 가져온 출처에도 아직 남아 있을 수 있습니다. 휴대전화가 보장할 수 있는 것은 휴대전화 자체에서 키를 훔칠 수 없다는 것뿐입니다.</string>
+    <string name="info_open_tab">탭 열기</string>
 </resources>

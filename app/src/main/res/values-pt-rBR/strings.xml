@@ -62,7 +62,6 @@
     <string name="attestation_toggle">Enviar atestação quando um site solicitar</string>
     <string name="attestation_explanation">Quando esta opção está ativada, %1$s comprova a um site que sua chave de acesso está armazenada no StrongBox (chip de segurança) ou no TEE (ambiente de execução confiável) do seu smartphone e não pode ser extraída, assim como faz uma chave de segurança física. Para isso, o smartphone assina o registro com o próprio certificado, como qualquer chip de segurança. Os sites que recebem essa atestação talvez consigam perceber que várias chaves de acesso foram registradas no mesmo smartphone.</string>
     <string name="attestation_explanation_turn_off">Se você não quiser isso, desative a atestação antes de se registrar em um site. Assim, %1$s deixa de se comportar exatamente como uma chave de segurança física, porque não oferece mais atestação. Se um site rejeitar o registro por esse motivo, ative a atestação e tente novamente.</string>
-    <string name="show_passkeys">Mostrar chaves de acesso</string>
     <string name="no_credential_manager_heading">Credential Manager indisponível</string>
     <string name="no_credential_manager">Este smartphone não oferece o Credential Manager do Android, de que %1$s precisa para funcionar como provedor de chaves de acesso. Por isso, não é possível usar %1$s no momento.</string>
     <string name="no_credential_manager_hint">Você pode tentar reiniciar o smartphone. Se isso não resolver, verifique se há uma atualização do Android ou pergunte ao fabricante do smartphone se ele é compatível com o Credential Manager.</string>
@@ -189,7 +188,6 @@
     <string name="code_security_level_unknown_secure">StrongBox ou TEE</string>
     <string name="nav_codes">Códigos</string>
     <string name="nav_passkeys">Chaves de acesso</string>
-    <string name="show_codes">Mostrar códigos</string>
     <string name="codes_search_hint">Pesquisar códigos</string>
     <string name="codes_search_no_match">Nenhum código corresponde a “%1$s”</string>
     <string name="codes_empty">Ainda não há códigos. Toque em + para adicionar um.</string>
@@ -344,7 +342,7 @@
     <string name="settings_provider_heading">Provedor de chaves de acesso</string>
     <string name="provider_off_card">%1$s está desativado como provedor de chaves de acesso, então os sites não podem usar suas chaves de acesso do %1$s.</string>
     <string name="provider_off_card_dismiss">Fechar</string>
-    <string name="info_codes_intro">%1$s guarda códigos TOTP, se eles estiverem ativados em Configurações: os códigos de uso único que muitos sites pedem ao fazer login. A chave de cada código é importada para o StrongBox (chip de segurança) ou o TEE (ambiente de execução confiável) do smartphone e não pode ser extraída novamente, nem mesmo pelo %1$s. Isso a protege contra roubo: copiá-la exigiria adulterar o hardware do smartphone. Cada código só é mostrado depois que você confirma com sua impressão digital, seu rosto ou o bloqueio de tela.</string>
+    <string name="info_codes_intro">Os códigos TOTP são os códigos de uso único que muitos sites pedem ao fazer login. %1$s guarda esses códigos se eles estiverem ativados em Configurações. Cada código só é mostrado depois que você confirma com sua impressão digital, seu rosto ou o bloqueio de tela. Assim como em um token de segurança de hardware, o segredo de um código do %1$s não pode ser exportado do hardware do seu smartphone, por isso ele não pode ser sincronizado nem incluído em backups.</string>
     <string name="info_codes_add_heading">Adicionar um código</string>
     <string name="info_codes_add">1. Quando um site mostrar um QR code para um app autenticador, toque em + na visualização Códigos do %1$s e leia o código.\n2. Em vez de ler, você pode tocar em “Usar texto em vez disso” para digitar a chave secreta ou em “Usar uma imagem em vez disso” para escolher uma imagem do QR code.\n3. Para transferir códigos do Google Authenticator, leia os QR codes de exportação dele da mesma forma.</string>
     <string name="screen_lock_heading">Bloqueio de tela necessário</string>
@@ -361,5 +359,9 @@
     <string name="settings_start_view">A guia que o %1$s mostra ao ser aberto. Enquanto os códigos TOTP estiverem desativados, o %1$s sempre abre em Chaves de acesso.</string>
     <string name="strongbox_off_import_failed">O StrongBox falhou para %1$s, então este código usa o TEE. O %2$s não tenta mais o StrongBox para novos códigos %1$s; você pode voltar ao StrongBox em Configurações.</string>
     <string name="strongbox_off_rejected">Os códigos do StrongBox foram rejeitados três vezes seguidas para %1$s, então este código usa o TEE. O %2$s não tenta mais o StrongBox para novos códigos %1$s; você pode voltar ao StrongBox em Configurações.</string>
-    <string name="info_passkeys_intro">%1$s guarda chaves de acesso, que permitem fazer login em sites sem senha. Cada chave de acesso é criada no StrongBox (chip de segurança) ou no TEE (ambiente de execução confiável) do smartphone e nunca pode ser extraída, nem mesmo pelo %1$s. Isso a protege contra roubo: copiá-la exigiria adulterar o hardware do smartphone. Assim como uma chave de segurança de hardware, ela não é sincronizada nem incluída em backups.</string>
+    <string name="info_passkeys_intro">As chaves de acesso permitem fazer login em sites sem senha. Uma chave de acesso do %1$s não pode ser exportada do hardware do seu smartphone, por isso, assim como uma chave de segurança de hardware, ela não pode ser sincronizada nem incluída em backups.</string>
+    <string name="info_keltkey_intro">%1$s guarda as chaves secretas das suas chaves de acesso e, opcionalmente, dos códigos TOTP, protegidas pelo hardware do seu smartphone. Sempre que possível, uma chave fica armazenada no chip de segurança (StrongBox) do smartphone; caso contrário, ela fica protegida pelo ambiente de execução confiável (TEE) do smartphone. Em ambos os casos, a chave não pode ser exportada do smartphone, nem mesmo pelo %1$s. Roubá-la exigiria adulterar o hardware do smartphone, o que muito provavelmente seria notado.</string>
+    <string name="info_keltkey_passkeys">A chave privada de uma chave de acesso fica protegida pelo StrongBox ou pelo TEE do smartphone desde o momento em que é criada, por isso nunca existiu em nenhum outro lugar. Como ela não pode ser exportada, está tão segura quanto o hardware do seu smartphone consegue mantê-la.</string>
+    <string name="info_keltkey_codes">A chave de um código TOTP vem de fora, por exemplo, do QR code do site, de um segredo digitado ou de outro app autenticador, e é importada de forma a ficar protegida pelo StrongBox ou pelo TEE do smartphone. A partir daí, ela também não pode ser exportada do seu smartphone, e roubá-la exigiria adulterar o hardware. Mas existem cópias em outros lugares: o site também precisa conhecer a chave, porque ela é um segredo compartilhado, e a origem de onde ela veio talvez ainda a tenha. Seu smartphone só pode garantir que a chave não seja roubada do próprio smartphone.</string>
+    <string name="info_open_tab">abrir a guia</string>
 </resources>

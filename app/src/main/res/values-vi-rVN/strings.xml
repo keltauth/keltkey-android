@@ -64,7 +64,6 @@
     <string name="attestation_toggle">Gửi chứng thực khi trang web yêu cầu</string>
     <string name="attestation_explanation">Khi bật, %1$s chứng minh với trang web rằng khoá truy cập của bạn được lưu trữ trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không thể được sao chép ra ngoài, giống hệt như một khoá bảo mật vật lý. Để làm việc này, điện thoại sẽ ký quá trình đăng ký bằng chứng chỉ riêng của nó, như mọi chip bảo mật vẫn làm. Các trang web nhận được chứng thực này có thể biết được rằng nhiều khoá truy cập đã được đăng ký trên cùng một điện thoại.</string>
     <string name="attestation_explanation_turn_off">Nếu không muốn điều đó, hãy tắt chứng thực trước khi đăng ký trên một trang web. Khi đó, %1$s không còn hoạt động giống hệt như một khoá bảo mật vật lý nữa, vì ứng dụng không còn cung cấp chứng thực. Nếu trang web từ chối đăng ký vì lý do này, hãy bật chứng thực rồi thử lại.</string>
-    <string name="show_passkeys">Hiện khoá truy cập</string>
     <string name="no_credential_manager_heading">Không có Credential Manager</string>
     <string name="no_credential_manager">Điện thoại này không cung cấp Credential Manager của Android, dịch vụ mà %1$s cần để hoạt động như một trình cung cấp khoá truy cập, vì vậy hiện không thể dùng %1$s.</string>
     <string name="no_credential_manager_hint">Bạn có thể thử khởi động lại điện thoại. Nếu cách đó không hiệu quả, hãy kiểm tra bản cập nhật Android hoặc hỏi nhà sản xuất điện thoại xem điện thoại có hỗ trợ Credential Manager không.</string>
@@ -179,7 +178,6 @@
     <string name="code_security_level_unknown_secure">StrongBox hoặc TEE</string>
     <string name="nav_codes">Mã</string>
     <string name="nav_passkeys">Khoá truy cập</string>
-    <string name="show_codes">Hiện mã</string>
     <string name="codes_search_hint">Tìm mã</string>
     <string name="codes_search_no_match">Không có mã nào khớp với “%1$s”</string>
     <string name="codes_empty">Chưa có mã nào. Nhấn vào + để thêm mã.</string>
@@ -322,7 +320,7 @@
     <string name="settings_provider_heading">Trình cung cấp khoá truy cập</string>
     <string name="provider_off_card">%1$s đang tắt với vai trò trình cung cấp khoá truy cập, vì vậy các trang web không thể dùng khoá truy cập %1$s của bạn.</string>
     <string name="provider_off_card_dismiss">Đóng</string>
-    <string name="info_codes_intro">%1$s lưu giữ mã TOTP nếu tính năng này được bật trong Cài đặt: mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập. Khoá của mỗi mã được nhập vào StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không thể được sao chép ra ngoài nữa, ngay cả %1$s cũng không thể. Điều này bảo vệ khoá khỏi bị đánh cắp: muốn sao chép khoá thì phải can thiệp vào phần cứng của điện thoại. Mỗi mã chỉ hiện sau khi bạn xác nhận bằng vân tay, khuôn mặt hoặc khoá màn hình.</string>
+    <string name="info_codes_intro">Mã TOTP là mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập. %1$s lưu giữ các mã này nếu tính năng này được bật trong Cài đặt. Mỗi mã chỉ hiện sau khi bạn xác nhận bằng vân tay, khuôn mặt hoặc khoá màn hình. Giống như token bảo mật phần cứng, khoá bí mật của mã trong %1$s không thể xuất ra khỏi phần cứng điện thoại của bạn, nên không thể được đồng bộ hoá hay sao lưu.</string>
     <string name="info_codes_add_heading">Thêm mã</string>
     <string name="info_codes_add">1. Khi một trang web hiện mã QR cho ứng dụng xác thực, hãy nhấn vào + trong chế độ xem Mã của %1$s rồi quét mã đó.\n2. Thay vì quét, bạn có thể nhấn vào “Dùng văn bản thay thế” để nhập khoá bí mật, hoặc “Dùng hình ảnh thay thế” để chọn hình ảnh của mã QR.\n3. Để chuyển mã từ Google Authenticator, hãy quét các mã QR xuất của ứng dụng đó theo cách tương tự.</string>
     <string name="screen_lock_heading">Cần có khoá màn hình</string>
@@ -339,5 +337,9 @@
     <string name="settings_start_view">Thẻ mà %1$s hiển thị khi mở. Khi mã TOTP đang tắt, %1$s luôn mở ở thẻ Khoá truy cập.</string>
     <string name="strongbox_off_import_failed">StrongBox không hoạt động với %1$s, vì vậy mã này dùng TEE. %2$s không còn thử StrongBox cho các mã %1$s mới; bạn có thể chuyển lại sang StrongBox trong Cài đặt.</string>
     <string name="strongbox_off_rejected">Các mã từ StrongBox đã bị từ chối ba lần liên tiếp với %1$s, vì vậy mã này dùng TEE. %2$s không còn thử StrongBox cho các mã %1$s mới; bạn có thể chuyển lại sang StrongBox trong Cài đặt.</string>
-    <string name="info_passkeys_intro">%1$s lưu giữ khoá truy cập, giúp bạn đăng nhập vào trang web mà không cần mật khẩu. Mỗi khoá truy cập được tạo bên trong StrongBox (chip bảo mật) hoặc TEE (môi trường thực thi đáng tin cậy) của điện thoại và không bao giờ có thể được sao chép ra ngoài, ngay cả %1$s cũng không thể. Điều này bảo vệ khoá khỏi bị đánh cắp: muốn sao chép khoá thì phải can thiệp vào phần cứng của điện thoại. Giống như khoá bảo mật phần cứng, khoá truy cập không được đồng bộ hoá và không được sao lưu.</string>
+    <string name="info_passkeys_intro">Khoá truy cập giúp bạn đăng nhập vào trang web mà không cần mật khẩu. Khoá truy cập của %1$s không thể xuất ra khỏi phần cứng điện thoại của bạn, nên giống như khoá bảo mật phần cứng, khoá không thể được đồng bộ hoá hay sao lưu.</string>
+    <string name="info_keltkey_intro">%1$s giữ các khoá bí mật của khoá truy cập và, nếu muốn, của mã TOTP, được bảo vệ bởi phần cứng điện thoại của bạn. Khi có thể, khoá được giữ trong chip bảo mật (StrongBox) của điện thoại; nếu không, khoá được bảo vệ bởi môi trường thực thi đáng tin cậy (TEE) của điện thoại. Dù theo cách nào, khoá cũng không thể xuất ra khỏi điện thoại, ngay cả %1$s cũng không thể. Muốn đánh cắp khoá thì phải can thiệp vào phần cứng của điện thoại, điều mà rất có thể sẽ bị phát hiện.</string>
+    <string name="info_keltkey_passkeys">Khoá riêng tư của khoá truy cập được bảo vệ bởi StrongBox hoặc TEE của điện thoại ngay từ khi được tạo, nên chưa bao giờ tồn tại ở nơi nào khác. Vì không thể xuất, khoá an toàn đúng như mức phần cứng điện thoại của bạn có thể bảo vệ.</string>
+    <string name="info_keltkey_codes">Khoá của mã TOTP đến từ bên ngoài, ví dụ từ mã QR của trang web, một khoá bí mật được nhập tay hoặc một ứng dụng xác thực khác, và được nhập sao cho được bảo vệ bởi StrongBox hoặc TEE của điện thoại. Từ đó, khoá này cũng không thể xuất ra khỏi điện thoại của bạn, và muốn đánh cắp khoá thì phải can thiệp vào phần cứng. Nhưng vẫn có bản sao ở nơi khác: trang web cũng phải biết khoá này vì đó là bí mật dùng chung, và nguồn cung cấp khoá có thể vẫn còn giữ nó. Điện thoại của bạn chỉ có thể đảm bảo rằng khoá không thể bị đánh cắp từ chính điện thoại.</string>
+    <string name="info_open_tab">mở thẻ</string>
 </resources>

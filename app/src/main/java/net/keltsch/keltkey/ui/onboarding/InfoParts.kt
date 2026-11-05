@@ -100,8 +100,8 @@ private val CheckGap = 12.dp
 
 /**
  * The date the Welcome statement was confirmed on, then the confirmed statement, checkmarked, at the
- * end of the Info page's Warning section (store-accepted-condition-text M10, T9); one TalkBack element
- * read as "Confirmed on …: Accepted, …". [statement] is the stored text as accepted, never the current
+ * end of the Warning section of each Info tab (store-accepted-condition-text M10, T9; setup-settings-info-tabs
+ * §7); one TalkBack element read as "Confirmed on …: Accepted, …", the only place `warning_accepted` is used. [statement] is the stored text as accepted, never the current
  * resource (store-accepted-condition-text M7).
  */
 @Composable
@@ -125,13 +125,14 @@ fun AcceptedStatement(statement: String, confirmedOn: String) {
 
 /**
  * A collapsible section (welcome-gate-info-page T9); [warning] gives the red Warning variant. The
- * header is one TalkBack heading with [title], [summary] and its expansion state, toggled by "show" /
- * "hide", as the Recently deleted header. No animation.
+ * header is one TalkBack heading with [title], [summary] if any (setup-settings-info-tabs §7: the Warning
+ * section has none) and its expansion state, toggled by "show" / "hide", as the Recently deleted header.
+ * No animation.
  */
 @Composable
 fun InfoSection(
     title: String,
-    summary: String,
+    summary: String?,
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
@@ -163,7 +164,7 @@ fun InfoSection(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleLarge)
-                Text(summary, style = MaterialTheme.typography.bodyMedium)
+                if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium)
             }
             Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
         }

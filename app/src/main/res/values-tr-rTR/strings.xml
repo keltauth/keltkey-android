@@ -62,7 +62,6 @@
     <string name="attestation_toggle">Bir site istediğinde tasdik gönder</string>
     <string name="attestation_explanation">Bu ayar açıkken %1$s, geçiş anahtarınızın telefonunuzun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) saklandığını ve tıpkı fiziksel bir güvenlik anahtarında olduğu gibi dışarı kopyalanamayacağını siteye kanıtlar. Bunun için telefonunuz, her güvenlik çipinin yaptığı gibi kaydı kendi sertifikasıyla imzalar. Tasdiki alan siteler, birden fazla geçiş anahtarının aynı telefonda kaydedildiğini anlayabilir.</string>
     <string name="attestation_explanation_turn_off">Bunu istemiyorsanız bir sitede kaydolmadan önce tasdiki kapatın. Bu durumda %1$s artık tasdik sunmadığı için tam olarak fiziksel bir güvenlik anahtarı gibi davranmaz. Bir site bu nedenle kaydı reddederse tasdiki açın ve tekrar deneyin.</string>
-    <string name="show_passkeys">Geçiş anahtarlarını göster</string>
     <string name="no_credential_manager_heading">Credential Manager hizmeti kullanılamıyor</string>
     <string name="no_credential_manager">Bu telefon, %1$s uygulamasının geçiş anahtarı sağlayıcısı olarak çalışmak için ihtiyaç duyduğu Android’in Credential Manager hizmetini sunmuyor. Bu nedenle %1$s şu anda kullanılamaz.</string>
     <string name="no_credential_manager_hint">Telefonu yeniden başlatmayı deneyebilirsiniz. Bu işe yaramazsa bir Android güncellemesi olup olmadığını kontrol edin veya telefon üreticisine Credential Manager hizmetini destekleyip desteklemediğini sorun.</string>
@@ -183,7 +182,6 @@
     <string name="code_security_level_unknown_secure">StrongBox veya TEE</string>
     <string name="nav_codes">Kodlar</string>
     <string name="nav_passkeys">Geçiş anahtarları</string>
-    <string name="show_codes">Kodları göster</string>
     <string name="codes_search_hint">Kodlarda ara</string>
     <string name="codes_search_no_match">“%1$s” ile eşleşen kod yok</string>
     <string name="codes_empty">Henüz kod yok. Eklemek için + simgesine dokunun.</string>
@@ -332,7 +330,7 @@
     <string name="settings_provider_heading">Geçiş anahtarı sağlayıcısı</string>
     <string name="provider_off_card">%1$s, geçiş anahtarı sağlayıcısı olarak kapalı. Bu nedenle siteler %1$s uygulamasındaki geçiş anahtarlarınızı kullanamaz.</string>
     <string name="provider_off_card_dismiss">Kapat</string>
-    <string name="info_codes_intro">%1$s uygulaması, Ayarlar’da açıksa TOTP kodlarını saklar: birçok sitenin oturum açarken istediği tek kullanımlık kodlar. Her kodun anahtarı telefonun StrongBox’ına (güvenlik çipi) veya TEE’sine (güvenilir yürütme ortamı) aktarılır ve artık dışarı kopyalanamaz, %1$s uygulaması tarafından bile. Bu, onu hırsızlığa karşı korur: Kopyalamak için telefonun donanımına müdahale etmek gerekirdi. Her kod, ancak parmak izinizle, yüzünüzle veya ekran kilidinizle onayladıktan sonra gösterilir.</string>
+    <string name="info_codes_intro">TOTP kodları, birçok sitenin oturum açarken istediği tek kullanımlık kodlardır. %1$s uygulaması, Ayarlar’da açıksa bunları saklar. Her kod, ancak parmak izinizle, yüzünüzle veya ekran kilidinizle onayladıktan sonra gösterilir. Bir donanım güvenlik tokenı gibi, %1$s uygulamasındaki bir kodun gizli anahtarı telefonunuzun donanımından dışa aktarılamaz; bu nedenle senkronize edilemez ve yedeklenemez.</string>
     <string name="info_codes_add_heading">Kod ekleme</string>
     <string name="info_codes_add">1. Bir site, kimlik doğrulama uygulaması için QR kodu gösterdiğinde %1$s uygulamasının Kodlar görünümünde + simgesine dokunun ve kodu tarayın.\n2. Taramak yerine gizli anahtarı yazmak için “Bunun yerine metin kullan” seçeneğine, QR kodunun bir görüntüsünü seçmek için “Bunun yerine görüntü kullan” seçeneğine dokunabilirsiniz.\n3. Kodları Google Authenticator’dan taşımak için dışa aktarma QR kodlarını aynı şekilde tarayın.</string>
     <string name="screen_lock_heading">Ekran kilidi gerekli</string>
@@ -349,5 +347,9 @@
     <string name="settings_start_view">%1$s uygulamasının açıldığında gösterdiği sekme. TOTP kodları kapalıyken %1$s uygulaması her zaman Geçiş anahtarları sekmesinde açılır.</string>
     <string name="strongbox_off_import_failed">StrongBox, %1$s için başarısız oldu, bu nedenle bu kod TEE’yi kullanıyor. %2$s uygulaması yeni %1$s kodları için artık StrongBox’ı denemiyor; Ayarlar’da StrongBox’a geri geçebilirsiniz.</string>
     <string name="strongbox_off_rejected">StrongBox’tan gelen kodlar %1$s için art arda üç kez reddedildi, bu nedenle bu kod TEE’yi kullanıyor. %2$s uygulaması yeni %1$s kodları için artık StrongBox’ı denemiyor; Ayarlar’da StrongBox’a geri geçebilirsiniz.</string>
-    <string name="info_passkeys_intro">%1$s uygulaması, sitelerde şifre olmadan oturum açmanızı sağlayan geçiş anahtarlarını saklar. Her geçiş anahtarı telefonun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) oluşturulur ve hiçbir zaman dışarı kopyalanamaz, %1$s uygulaması tarafından bile. Bu, onu hırsızlığa karşı korur: Kopyalamak için telefonun donanımına müdahale etmek gerekirdi. Bir donanım güvenlik anahtarı gibi senkronize edilmez ve yedeklenmez.</string>
+    <string name="info_passkeys_intro">Geçiş anahtarları, sitelerde şifre olmadan oturum açmanızı sağlar. %1$s uygulamasındaki bir geçiş anahtarı telefonunuzun donanımından dışa aktarılamaz; bu nedenle bir donanım güvenlik anahtarı gibi senkronize edilemez ve yedeklenemez.</string>
+    <string name="info_keltkey_intro">%1$s uygulaması, geçiş anahtarlarınızın ve isteğe bağlı olarak TOTP kodlarınızın gizli anahtarlarını telefonunuzun donanımı tarafından korunan şekilde saklar. Mümkün olduğunda anahtar, telefonun güvenlik çipinde (StrongBox) saklanır; aksi takdirde telefonun güvenilir yürütme ortamı (TEE) tarafından korunur. Her iki durumda da anahtar, %1$s uygulaması tarafından bile telefondan dışa aktarılamaz. Anahtarı çalmak için telefonun donanımına müdahale etmek gerekirdi ve bu büyük olasılıkla fark edilirdi.</string>
+    <string name="info_keltkey_passkeys">Bir geçiş anahtarının özel anahtarı, oluşturulduğu andan itibaren telefonun StrongBox’ı veya TEE’si tarafından korunur; bu nedenle hiçbir zaman başka bir yerde var olmamıştır. Dışa aktarılamadığı için telefonunuzun donanımının koruyabildiği kadar güvendedir.</string>
+    <string name="info_keltkey_codes">Bir TOTP kodunun anahtarı dışarıdan, örneğin sitenin QR kodundan, yazılan bir gizli anahtardan veya başka bir kimlik doğrulama uygulamasından gelir ve telefonun StrongBox’ı veya TEE’si tarafından korunacak şekilde içe aktarılır. O andan itibaren o da telefonunuzdan dışa aktarılamaz ve onu çalmak için donanıma müdahale etmek gerekirdi. Ancak başka yerlerde kopyaları vardır: Ortak bir sır olduğu için site de anahtarı bilmek zorundadır ve geldiği kaynak da onu hâlâ tutuyor olabilir. Telefonunuz yalnızca anahtarın telefonun kendisinden çalınamayacağını garanti edebilir.</string>
+    <string name="info_open_tab">sekmeyi aç</string>
 </resources>

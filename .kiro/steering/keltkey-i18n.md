@@ -151,7 +151,7 @@ cite an example string of that UI (an AOSP resource name and its text). Never mi
 
 Each language uses one verb form for all button and action labels (visible buttons and TalkBack action labels);
 never mix forms within a language. The one exception is a TalkBack click-action label (`explain_dismiss`,
-`section_show`, `section_hide`), which TalkBack speaks inside its own phrase "Double-tap to …": where the button form
+`section_show`, `section_hide`, `info_open_tab`), which TalkBack speaks inside its own phrase "Double-tap to …": where the button form
 does not complete the localized phrase grammatically, all click-action labels of that language use the form that
 does (the lowercase infinitive in Italian, Catalan, Norwegian, Danish, Swedish, Dutch and Polish, the infinitive
 in Hebrew, the verbal noun in Czech, the dictionary-form verb in Japanese, the meN- verb in Indonesian), and the registry row
@@ -165,33 +165,33 @@ The table mirrors the registry's *Button verb form* column.
 | German | Infinitive; the Android standard labels OK, Weiter, Zurück stay as Android uses them | Abbrechen, Löschen, Jetzt löschen, Speichern, Wiederherstellen, Passkeys anzeigen |
 | German (Switzerland) | As German | Abbrechen, Löschen, Jetzt löschen, Speichern, Wiederherstellen, Passkeys anzeigen |
 | French (France), French (Canada) | Infinitive; OK | Annuler, Supprimer, Supprimer maintenant, Enregistrer, Restaurer, Continuer, Afficher les clés d’accès |
-| Italian | Imperative 2nd person singular; Ok. TalkBack click actions (`explain_dismiss`, `section_show`, `section_hide`) use the lowercase infinitive that completes "Tocca due volte per …" | Annulla, Elimina, Elimina ora, Salva, Ripristina, Continua; click actions: chiudere la spiegazione, espandere, comprimere |
+| Italian | Imperative 2nd person singular; Ok. TalkBack click actions (`explain_dismiss`, `section_show`, `section_hide`, `info_open_tab`) use the lowercase infinitive that completes "Tocca due volte per …" | Annulla, Elimina, Elimina ora, Salva, Ripristina, Continua; click actions: chiudere la spiegazione, espandere, comprimere, aprire la scheda |
 | Spanish (Spain), Spanish (Latin America) | Infinitive; Aceptar | Cancelar, Eliminar, Eliminar ahora, Guardar, Restaurar, Continuar |
-| Catalan | Imperative 2nd person singular; D’acord. TalkBack click actions use the lowercase infinitive that completes "Fes doble toc per …" | Cancel·la, Suprimeix, Suprimeix ara, Desa, Restaura, Continua; click actions: tancar l’explicació, desplegar, replegar |
+| Catalan | Imperative 2nd person singular; D’acord. TalkBack click actions use the lowercase infinitive that completes "Fes doble toc per …" | Cancel·la, Suprimeix, Suprimeix ara, Desa, Restaura, Continua; click actions: tancar l’explicació, desplegar, replegar, obrir la pestanya |
 | Portuguese (Portugal) | Infinitive; OK | Cancelar, Eliminar, Eliminar agora, Guardar, Restaurar, Continuar |
 | Portuguese (Brazil) | Infinitive; OK | Cancelar, Excluir, Excluir agora, Salvar, Restaurar, Continuar |
-| Norwegian Bokmål | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "Dobbelttrykk for å …" | Avbryt, Slett, Slett nå, Lagre, Gjenopprett, Fortsett; click actions: lukke forklaringen, vise, skjule |
-| Danish | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "Tryk to gange for at …" | Annuller, Slet, Slet nu, Gem, Gendan, Fortsæt; click actions: lukke forklaringen, udvide, skjule |
-| Swedish | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "… för att …" | Avbryt, Ta bort, Ta bort nu, Spara, Återställ, Fortsätt; click actions: stänga förklaringen, utöka, komprimera |
+| Norwegian Bokmål | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "Dobbelttrykk for å …" | Avbryt, Slett, Slett nå, Lagre, Gjenopprett, Fortsett; click actions: lukke forklaringen, vise, skjule, åpne fanen |
+| Danish | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "Tryk to gange for at …" | Annuller, Slet, Slet nu, Gem, Gendan, Fortsæt; click actions: lukke forklaringen, udvide, skjule, åbne fanen |
+| Swedish | Imperative; OK. TalkBack click actions use the lowercase infinitive that completes "… för att …" | Avbryt, Ta bort, Ta bort nu, Spara, Återställ, Fortsätt; click actions: stänga förklaringen, utöka, komprimera, öppna fliken |
 | English (Canada) | As English | Cancel, Delete now, Show passkeys, Restore |
-| Dutch | Infinitive; OK. TalkBack click actions use a lowercase single infinitive that completes "Dubbeltik om te …" | Annuleren, Verwijderen, Nu verwijderen, Opslaan, Herstellen, Doorgaan; click actions: sluiten, tonen, verbergen |
+| Dutch | Infinitive; OK. TalkBack click actions use a lowercase single infinitive that completes "Dubbeltik om te …" | Annuleren, Verwijderen, Nu verwijderen, Opslaan, Herstellen, Doorgaan; click actions: sluiten, tonen, verbergen, openen |
 | Finnish | Imperative 2nd person singular; OK | Peru, Poista, Poista nyt, Tallenna, Palauta, Jatka |
-| Polish | Imperative 2nd person singular; OK. TalkBack click actions use the lowercase infinitive that completes "Kliknij dwukrotnie, aby …" | Anuluj, Usuń, Usuń teraz, Zapisz, Przywróć, Dalej; click actions: zamknąć objaśnienie, rozwinąć, zwinąć |
-| Czech | Infinitive; OK. TalkBack click actions use the lowercase verbal noun that completes "… provedete …" | Zrušit, Smazat, Smazat hned, Uložit, Obnovit, Pokračovat; click actions: zavření vysvětlení, rozbalení, sbalení |
+| Polish | Imperative 2nd person singular; OK. TalkBack click actions use the lowercase infinitive that completes "Kliknij dwukrotnie, aby …" | Anuluj, Usuń, Usuń teraz, Zapisz, Przywróć, Dalej; click actions: zamknąć objaśnienie, rozwinąć, zwinąć, otworzyć kartę |
+| Czech | Infinitive; OK. TalkBack click actions use the lowercase verbal noun that completes "… provedete …" | Zrušit, Smazat, Smazat hned, Uložit, Obnovit, Pokračovat; click actions: zavření vysvětlení, rozbalení, sbalení, otevření karty |
 | Slovak | Infinitive; OK | Zrušiť, Odstrániť, Odstrániť teraz, Uložiť, Obnoviť, Pokračovať |
 | Ukrainian | Infinitive; OK | Скасувати, Видалити, Видалити зараз, Зберегти, Відновити, Продовжити |
 | Romanian | Imperative 2nd person singular; OK | Anulează, Șterge, Șterge acum, Salvează, Restabilește, Continuă |
 | Hungarian | Verbal noun; OK | Mégse, Törlés, Törlés most, Mentés, Visszaállítás, Folytatás |
 | Turkish | Bare-stem imperative or noun, as Android; Tamam | İptal, Sil, Şimdi sil, Kaydet, Geri yükle, Devam |
 | Greek | Verbal noun; OK | Ακύρωση, Διαγραφή, Διαγραφή τώρα, Αποθήκευση, Επαναφορά, Συνέχεια |
-| Japanese | Noun form; OK. TalkBack click actions use the dictionary-form verb phrase that completes "…には…します" | キャンセル, 削除, 今すぐ削除, 保存, 復元, 続行; click actions: 説明を閉じる, 展開する, 折りたたむ |
+| Japanese | Noun form; OK. TalkBack click actions use the dictionary-form verb phrase that completes "…には…します" | キャンセル, 削除, 今すぐ削除, 保存, 復元, 続行; click actions: 説明を閉じる, 展開する, 折りたたむ, タブを開く |
 | Korean | Noun form; 확인 | 취소, 삭제, 지금 삭제, 저장, 복원, 계속 |
 | Chinese (Simplified) | Verb; 确定 | 取消, 删除, 立即删除, 保存, 恢复, 继续 |
 | Chinese (Traditional, Taiwan), Chinese (Traditional, Hong Kong) | Verb; 確定 | 取消, 刪除, 立即刪除, 儲存, 還原, 繼續 |
-| Indonesian | Base imperative; Oke. TalkBack click actions use the lowercase meN- verb that completes "Ketuk dua kali untuk …" | Batal, Hapus, Hapus sekarang, Simpan, Pulihkan, Lanjutkan; click actions: menutup penjelasan, meluaskan, menciutkan |
+| Indonesian | Base imperative; Oke. TalkBack click actions use the lowercase meN- verb that completes "Ketuk dua kali untuk …" | Batal, Hapus, Hapus sekarang, Simpan, Pulihkan, Lanjutkan; click actions: menutup penjelasan, meluaskan, menciutkan, membuka tab |
 | Vietnamese | Verb; OK | Huỷ, Xoá, Xoá ngay, Lưu, Khôi phục, Tiếp tục |
 | Arabic | Masdar (verbal noun); حسنًا | إلغاء, حذف, الحذف الآن, حفظ, استعادة, متابعة |
-| Hebrew | Action noun; אישור. TalkBack click actions use the infinitive that completes "לחיצה כפולה כדי …" | ביטול, מחיקה, מחיקה עכשיו, שמירה, שחזור, המשך; click actions: לסגור את ההסבר, להרחיב, לכווץ |
+| Hebrew | Action noun; אישור. TalkBack click actions use the infinitive that completes "לחיצה כפולה כדי …" | ביטול, מחיקה, מחיקה עכשיו, שמירה, שחזור, המשך; click actions: לסגור את ההסבר, להרחיב, לכווץ, לפתוח את הכרטיסייה |
 
 ## Pseudolocales
 

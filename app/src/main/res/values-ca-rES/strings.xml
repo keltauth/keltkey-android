@@ -62,7 +62,6 @@
     <string name="attestation_toggle">Envia l’atestació quan un lloc web la sol·liciti</string>
     <string name="attestation_explanation">Quan està activada, %1$s demostra a un lloc web que la teva clau d’accés està desada al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) del telèfon i que no es pot extreure, igual que fa una clau de seguretat física. Per fer-ho, el telèfon signa el registre amb el seu propi certificat, com fa qualsevol xip de seguretat. Els llocs web que rebin l’atestació podrien saber que s’han registrat diverses claus d’accés al mateix telèfon.</string>
     <string name="attestation_explanation_turn_off">Si no ho vols, desactiva l’atestació abans de registrar-te en un lloc web. Aleshores %1$s ja no es comporta exactament com una clau de seguretat física, perquè ja no ofereix atestació. Si un lloc web rebutja el registre per aquest motiu, activa l’atestació i torna-ho a provar.</string>
-    <string name="show_passkeys">Mostra les claus d’accés</string>
     <string name="no_credential_manager_heading">Credential Manager no disponible</string>
     <string name="no_credential_manager">Aquest telèfon no inclou el Credential Manager d’Android, que %1$s necessita per funcionar com a proveïdor de claus d’accés, de manera que ara mateix no es pot utilitzar %1$s.</string>
     <string name="no_credential_manager_hint">Pots provar de reiniciar el telèfon. Si no funciona, cerca actualitzacions d’Android o pregunta al fabricant del telèfon si és compatible amb el Credential Manager.</string>
@@ -189,7 +188,6 @@
     <string name="code_security_level_unknown_secure">StrongBox o TEE</string>
     <string name="nav_codes">Codis</string>
     <string name="nav_passkeys">Claus d’accés</string>
-    <string name="show_codes">Mostra els codis</string>
     <string name="codes_search_hint">Cerca codis</string>
     <string name="codes_search_no_match">Cap codi coincideix amb «%1$s»</string>
     <string name="codes_empty">Encara no hi ha cap codi. Toca + per afegir-ne un.</string>
@@ -344,7 +342,7 @@
     <string name="settings_provider_heading">Proveïdor de claus d’accés</string>
     <string name="provider_off_card">%1$s està desactivat com a proveïdor de claus d’accés, de manera que els llocs web no poden utilitzar les teves claus d’accés de %1$s.</string>
     <string name="provider_off_card_dismiss">Tanca</string>
-    <string name="info_codes_intro">%1$s desa codis TOTP, si estan activats a Configuració: els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. La clau de cada codi s’importa al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) del telèfon i ja no es pot extreure, ni tan sols %1$s pot fer-ho. Això la protegeix del robatori: copiar-la requeriria manipular el maquinari del telèfon. Cada codi només es mostra després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla.</string>
+    <string name="info_codes_intro">Els codis TOTP són els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. %1$s els desa si estan activats a Configuració. Cada codi només es mostra després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla. Com en un testimoni de seguretat físic, el secret d’un codi de %1$s no es pot exportar del maquinari del teu telèfon, de manera que no es pot sincronitzar ni incloure en còpies de seguretat.</string>
     <string name="info_codes_add_heading">Addició d’un codi</string>
     <string name="info_codes_add">1. Quan un lloc web mostri un codi QR per a una aplicació d’autenticació, toca + a la vista Codis de %1$s i escaneja’l.\n2. En lloc d’escanejar-lo, pots tocar «Utilitza text en lloc seu» per escriure la clau secreta, o «Utilitza una imatge en lloc seu» per triar una imatge del codi QR.\n3. Per traslladar codis des de Google Authenticator, escaneja els seus codis QR d’exportació de la mateixa manera.</string>
     <string name="screen_lock_heading">Cal un bloqueig de pantalla</string>
@@ -361,5 +359,9 @@
     <string name="settings_start_view">La pestanya que mostra %1$s en obrir-se. Mentre els codis TOTP estan desactivats, %1$s sempre s’obre a Claus d’accés.</string>
     <string name="strongbox_off_import_failed">StrongBox ha fallat per a %1$s, així que aquest codi utilitza el TEE. %2$s ja no prova StrongBox per als codis %1$s nous; pots tornar a StrongBox a Configuració.</string>
     <string name="strongbox_off_rejected">Els codis de StrongBox s’han rebutjat tres vegades seguides per a %1$s, així que aquest codi utilitza el TEE. %2$s ja no prova StrongBox per als codis %1$s nous; pots tornar a StrongBox a Configuració.</string>
-    <string name="info_passkeys_intro">%1$s desa claus d’accés, que et permeten iniciar la sessió en llocs web sense contrasenya. Cada clau d’accés es crea dins del StrongBox (xip de seguretat) o del TEE (entorn d’execució de confiança) del telèfon i mai no es pot extreure, ni tan sols %1$s pot fer-ho. Això la protegeix del robatori: copiar-la requeriria manipular el maquinari del telèfon. Com una clau de seguretat física, no se sincronitza ni s’inclou en còpies de seguretat.</string>
+    <string name="info_passkeys_intro">Les claus d’accés et permeten iniciar la sessió en llocs web sense contrasenya. Una clau d’accés de %1$s no es pot exportar del maquinari del teu telèfon, de manera que, com una clau de seguretat física, no es pot sincronitzar ni incloure en còpies de seguretat.</string>
+    <string name="info_keltkey_intro">%1$s desa les claus secretes de les teves claus d’accés i, opcionalment, dels codis TOTP, protegides pel maquinari del teu telèfon. Sempre que és possible, una clau es desa al xip de seguretat (StrongBox) del telèfon; si no, està protegida per l’entorn d’execució de confiança (TEE) del telèfon. En tots dos casos, la clau no es pot exportar del telèfon, ni tan sols %1$s pot fer-ho. Robar-la requeriria manipular el maquinari del telèfon, cosa que molt probablement es notaria.</string>
+    <string name="info_keltkey_passkeys">La clau privada d’una clau d’accés està protegida pel StrongBox o el TEE del telèfon des del moment en què es crea, de manera que mai no ha existit enlloc més. Com que no es pot exportar, és tan segura com el maquinari del teu telèfon la pugui mantenir.</string>
+    <string name="info_keltkey_codes">La clau d’un codi TOTP ve de fora, per exemple, del codi QR del lloc web, d’un secret escrit a mà o d’una altra aplicació d’autenticació, i s’importa de manera que quedi protegida pel StrongBox o el TEE del telèfon. A partir d’aquell moment, tampoc no es pot exportar del teu telèfon, i robar-la requeriria manipular el maquinari. Però n’hi ha còpies en altres llocs: el lloc web també ha de conèixer la clau, perquè és un secret compartit, i la font d’on prové potser encara la té. El teu telèfon només pot garantir que la clau no es pugui robar del mateix telèfon.</string>
+    <string name="info_open_tab">obrir la pestanya</string>
 </resources>

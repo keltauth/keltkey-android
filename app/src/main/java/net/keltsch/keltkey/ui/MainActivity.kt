@@ -99,7 +99,6 @@ import net.keltsch.keltkey.ui.onboarding.SetupScreen
 import net.keltsch.keltkey.ui.onboarding.WelcomeScreen
 import net.keltsch.keltkey.ui.onboarding.backTarget
 import net.keltsch.keltkey.ui.onboarding.gateScreen
-import net.keltsch.keltkey.ui.onboarding.infoTabFor
 import net.keltsch.keltkey.ui.onboarding.isGate
 import net.keltsch.keltkey.ui.onboarding.navigationViews
 import net.keltsch.keltkey.ui.onboarding.showOffBadge
@@ -213,7 +212,7 @@ class MainActivity : FragmentActivity() {
                 var codesTrashExpanded by rememberSaveable { mutableStateOf(false) }
                 var passkeysTrashExpanded by rememberSaveable { mutableStateOf(false) }
                 // The Info tab (setup-settings-info-tabs T4) and the card's dismissal until the next fresh start (M13, T6).
-                var infoTab by rememberSaveable { mutableStateOf(InfoTab.PASSKEYS) }
+                var infoTab by rememberSaveable { mutableStateOf(InfoTab.KELTKEY) }
                 var offCardDismissed by rememberSaveable { mutableStateOf(false) }
                 // The Settings tab's expansions (setup-settings-info-tabs R5.8, §6): above the screen switch, so a
                 // tab switch and the Info round trip keep them.
@@ -314,9 +313,9 @@ class MainActivity : FragmentActivity() {
                         )
                     }
                 }
-                // (i) on every main tab opens the Info tab of the shown view (setup-settings-info-tabs M9, M10, T4).
+                // (i) on every main tab always opens the Info page's KeltKey tab (setup-settings-info-tabs M9, M10, T4).
                 val openInfo = {
-                    infoTab = infoTabFor(shown)
+                    infoTab = InfoTab.KELTKEY
                     requested = AppScreen.INFO
                 }
                 when (screen) {
@@ -345,11 +344,8 @@ class MainActivity : FragmentActivity() {
                         onTabChange = { infoTab = it },
                         // shownScreen shows INFO only while a current acceptance exists (store-accepted-condition-text M4).
                         acceptance = checkNotNull(current) { "Info page shown without acceptance" },
-                        showCodesButton = totpEnabled,
                         // Back returns to the tab the page was opened from (setup-settings-info-tabs M10, §3.1).
                         onBack = { requested = AppScreen.MAIN },
-                        onShowPasskeys = { view = MainView.PASSKEYS; requested = AppScreen.MAIN },
-                        onShowCodes = { view = MainView.CODES; requested = AppScreen.MAIN },
                     )
                     AppScreen.MAIN -> when (shown) {
                         MainView.CODES -> {

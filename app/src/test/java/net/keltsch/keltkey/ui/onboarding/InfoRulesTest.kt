@@ -181,13 +181,6 @@ class InfoRulesTest {
     }
 
     @Test
-    fun infoOpensOnTheTabOfTheView() {
-        assertEquals(InfoTab.PASSKEYS, infoTabFor(MainView.PASSKEYS))
-        assertEquals(InfoTab.CODES, infoTabFor(MainView.CODES))
-        assertEquals(InfoTab.PASSKEYS, infoTabFor(MainView.SETTINGS))
-    }
-
-    @Test
     fun theBadgeShowsOnlyWhileKeltKeyIsOffAfterSetup() {
         for (provider in ProviderState.entries) {
             for (setupDone in booleans) {

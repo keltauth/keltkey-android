@@ -63,7 +63,6 @@
     <string name="attestation_toggle">Odosielať atestáciu, keď o ňu web požiada</string>
     <string name="attestation_explanation">Keď je táto možnosť zapnutá, %1$s preukáže webu, že váš prístupový kľúč je uložený v module StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) vášho telefónu a nedá sa odtiaľ skopírovať, presne ako to robí fyzický bezpečnostný kľúč. Telefón na to podpíše registráciu vlastným certifikátom, ako to robí každý bezpečnostný čip. Weby, ktoré atestáciu dostanú, môžu zistiť, že v rovnakom telefóne bolo zaregistrovaných viacero prístupových kľúčov.</string>
     <string name="attestation_explanation_turn_off">Ak to nechcete, pred registráciou na webe vypnite atestáciu. %1$s sa potom už nespráva presne ako fyzický bezpečnostný kľúč, pretože už neponúka atestáciu. Ak web z tohto dôvodu registráciu odmietne, zapnite atestáciu a skúste to znova.</string>
-    <string name="show_passkeys">Zobraziť prístupové kľúče</string>
     <string name="no_credential_manager_heading">Služba Credential Manager nie je k dispozícii</string>
     <string name="no_credential_manager">Tento telefón neposkytuje službu Credential Manager systému Android, ktorú %1$s potrebuje, aby mohol fungovať ako poskytovateľ prístupových kľúčov, a preto sa %1$s momentálne nedá používať.</string>
     <string name="no_credential_manager_hint">Môžete skúsiť telefón reštartovať. Ak to nepomôže, skontrolujte, či je k dispozícii aktualizácia systému Android, alebo sa opýtajte výrobcu telefónu, či podporuje službu Credential Manager.</string>
@@ -196,7 +195,6 @@
     <string name="code_security_level_unknown_secure">StrongBox alebo TEE</string>
     <string name="nav_codes">Kódy</string>
     <string name="nav_passkeys">Prístupové kľúče</string>
-    <string name="show_codes">Zobraziť kódy</string>
     <string name="codes_search_hint">Hľadať kódy</string>
     <string name="codes_search_no_match">Hľadaniu „%1$s“ nezodpovedajú žiadne kódy</string>
     <string name="codes_empty">Zatiaľ žiadne kódy. Klepnutím na + nejaký pridáte.</string>
@@ -357,7 +355,7 @@
     <string name="settings_provider_heading">Poskytovateľ prístupových kľúčov</string>
     <string name="provider_off_card">%1$s je vypnutý ako poskytovateľ prístupových kľúčov, takže weby nemôžu používať vaše prístupové kľúče z aplikácie %1$s.</string>
     <string name="provider_off_card_dismiss">Zavrieť</string>
-    <string name="info_codes_intro">%1$s uchováva kódy TOTP, ak sú zapnuté v Nastaveniach: jednorazové kódy, ktoré mnohé weby vyžadujú pri prihlasovaní. Kľúč každého kódu sa importuje do modulu StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) telefónu a už sa odtiaľ nedá skopírovať, nedokáže to ani %1$s. To ho chráni pred krádežou: jeho skopírovanie by vyžadovalo zásah do hardvéru telefónu. Každý kód sa zobrazí až potom, ako akciu potvrdíte odtlačkom prsta, tvárou alebo zámkou obrazovky.</string>
+    <string name="info_codes_intro">Kódy TOTP sú jednorazové kódy, ktoré mnohé weby vyžadujú pri prihlasovaní. %1$s ich uchováva, ak sú zapnuté v Nastaveniach. Každý kód sa zobrazí až potom, ako akciu potvrdíte odtlačkom prsta, tvárou alebo zámkou obrazovky. Podobne ako pri hardvérovom tokene sa tajomstvo kódu v aplikácii %1$s nedá exportovať z hardvéru vášho telefónu, takže ho nie je možné synchronizovať ani zálohovať.</string>
     <string name="info_codes_add_heading">Pridanie kódu</string>
     <string name="info_codes_add">1. Keď web zobrazí QR kód pre overovaciu aplikáciu, klepnite v zobrazení Kódy v aplikácii %1$s na + a naskenujte ho.\n2. Namiesto skenovania môžete klepnúť na „Použiť namiesto toho text“ a zadať tajný kľúč, alebo na „Použiť namiesto toho obrázok“ a vybrať obrázok QR kódu.\n3. Ak chcete preniesť kódy z Google Authenticatora, naskenujte rovnakým spôsobom jeho exportné QR kódy.</string>
     <string name="screen_lock_heading">Vyžaduje sa zámka obrazovky</string>
@@ -374,5 +372,9 @@
     <string name="settings_start_view">Karta, ktorú %1$s zobrazí po otvorení. Kým sú kódy TOTP vypnuté, %1$s sa vždy otvorí na karte Prístupové kľúče.</string>
     <string name="strongbox_off_import_failed">StrongBox pre %1$s zlyhal, a preto tento kód používa TEE. %2$s už pre nové kódy %1$s StrongBox neskúša; v Nastaveniach môžete prepnúť späť na StrongBox.</string>
     <string name="strongbox_off_rejected">Kódy zo StrongBoxu boli pre %1$s trikrát za sebou odmietnuté, a preto tento kód používa TEE. %2$s už pre nové kódy %1$s StrongBox neskúša; v Nastaveniach môžete prepnúť späť na StrongBox.</string>
-    <string name="info_passkeys_intro">%1$s uchováva prístupové kľúče, s ktorými sa môžete prihlasovať na weby bez hesla. Každý prístupový kľúč sa vytvára v module StrongBox (bezpečnostný čip) alebo TEE (dôveryhodné prostredie na vykonávanie) telefónu a nikdy sa odtiaľ nedá skopírovať, nedokáže to ani %1$s. To ho chráni pred krádežou: jeho skopírovanie by vyžadovalo zásah do hardvéru telefónu. Podobne ako hardvérový bezpečnostný kľúč sa nesynchronizuje ani nezálohuje.</string>
+    <string name="info_passkeys_intro">Prístupové kľúče umožňujú prihlasovať sa na weby bez hesla. Prístupový kľúč v aplikácii %1$s sa nedá exportovať z hardvéru vášho telefónu, takže ho podobne ako hardvérový bezpečnostný kľúč nie je možné synchronizovať ani zálohovať.</string>
+    <string name="info_keltkey_intro">%1$s uchováva tajné kľúče vašich prístupových kľúčov a voliteľne aj kódov TOTP chránené hardvérom vášho telefónu. Kde je to možné, je kľúč uložený v bezpečnostnom čipe (StrongBox) telefónu; inak je chránený dôveryhodným prostredím na vykonávanie (TEE) telefónu. V oboch prípadoch sa kľúč nedá z telefónu exportovať, nedokáže to ani %1$s. Jeho krádež by vyžadovala zásah do hardvéru telefónu, čo by sa s najväčšou pravdepodobnosťou zistilo.</string>
+    <string name="info_keltkey_passkeys">Súkromný kľúč prístupového kľúča je od okamihu vytvorenia chránený modulom StrongBox alebo TEE telefónu, takže nikdy neexistoval nikde inde. Keďže sa nedá exportovať, je v takom bezpečí, aké mu hardvér vášho telefónu dokáže zaistiť.</string>
+    <string name="info_keltkey_codes">Kľúč kódu TOTP pochádza zvonku, napríklad z QR kódu webu, z ručne zadaného tajomstva alebo z inej overovacej aplikácie, a importuje sa tak, aby bol chránený modulom StrongBox alebo TEE telefónu. Odvtedy sa ani on nedá z vášho telefónu exportovať a jeho krádež by vyžadovala zásah do hardvéru. Jeho kópie však existujú aj inde: web musí kľúč poznať tiež, pretože ide o zdieľané tajomstvo, a zdroj, z ktorého pochádza, ho môže stále mať. Váš telefón môže zaručiť len to, že kľúč sa nedá ukradnúť zo samotného telefónu.</string>
+    <string name="info_open_tab">otvoriť kartu</string>
 </resources>

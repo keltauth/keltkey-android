@@ -63,7 +63,6 @@
     <string name="attestation_toggle">サイトから求められたときに構成証明を送信</string>
     <string name="attestation_explanation">ON にすると、%1$s は、パスキーがスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）に保存されていて外部にコピーできないことを、物理的なセキュリティ キーと同じようにサイトに証明します。そのために、スマートフォンはセキュリティ チップと同様に、独自の証明書で登録に署名します。これを受け取ったサイトは、複数のパスキーが同じスマートフォンで登録されたことを判別できる場合があります。</string>
     <string name="attestation_explanation_turn_off">それを望まない場合は、サイトに登録する前に構成証明を OFF にしてください。その場合、%1$s は構成証明を提供しなくなるため、物理的なセキュリティ キーとまったく同じ動作ではなくなります。これが原因でサイトが登録を拒否した場合は、構成証明を ON にしてもう一度お試しください。</string>
-    <string name="show_passkeys">パスキーを表示</string>
     <string name="no_credential_manager_heading">Credential Manager を利用できません</string>
     <string name="no_credential_manager">このスマートフォンには、%1$s がパスキー プロバイダとして動作するために必要な Android の Credential Manager がないため、現在 %1$s は使用できません。</string>
     <string name="no_credential_manager_hint">スマートフォンを再起動してみてください。それでも解決しない場合は、Android のアップデートを確認するか、Credential Manager に対応しているかどうかをスマートフォンのメーカーにお問い合わせください。</string>
@@ -178,7 +177,6 @@
     <string name="code_security_level_unknown_secure">StrongBox または TEE</string>
     <string name="nav_codes">コード</string>
     <string name="nav_passkeys">パスキー</string>
-    <string name="show_codes">コードを表示</string>
     <string name="codes_search_hint">コードを検索</string>
     <string name="codes_search_no_match">「%1$s」に一致するコードはありません</string>
     <string name="codes_empty">コードはまだありません。+ をタップして追加してください。</string>
@@ -321,7 +319,7 @@
     <string name="settings_provider_heading">パスキー プロバイダ</string>
     <string name="provider_off_card">%1$s はパスキー プロバイダとして無効になっているため、サイトは %1$s のパスキーを使用できません。</string>
     <string name="provider_off_card_dismiss">非表示</string>
-    <string name="info_codes_intro">%1$s は、「設定」で有効にしている場合、TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）を保存します。各コードの鍵はスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）にインポートされ、その後は外部にコピーすることはできません（%1$s でもできません）。これにより盗難から保護されます。コピーするには、スマートフォンのハードウェアを改ざんする必要があるためです。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。</string>
+    <string name="info_codes_intro">TOTP コードは、多くのサイトがログイン時に求めるワンタイム コードです。%1$s は、「設定」で有効にしている場合にこれを保存します。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。ハードウェア トークンと同じように、%1$s のコードのシークレットはスマートフォンのハードウェアからエクスポートできないため、同期もバックアップもできません。</string>
     <string name="info_codes_add_heading">コードの追加</string>
     <string name="info_codes_add">1. サイトに認証システム アプリ用の QR コードが表示されたら、%1$s の「コード」ビューで + をタップしてスキャンします。\n2. スキャンする代わりに、「代わりにテキストを使用」をタップして秘密鍵を入力するか、「代わりに画像を使用」をタップして QR コードの画像を選択することもできます。\n3. Google Authenticator からコードを移行するには、そのエクスポート QR コードを同じ方法でスキャンします。</string>
     <string name="screen_lock_heading">画面ロックが必要です</string>
@@ -338,5 +336,9 @@
     <string name="settings_start_view">%1$s を開いたときに表示するタブです。TOTP コードがオフの間は、%1$s は常に「パスキー」タブで開きます。</string>
     <string name="strongbox_off_import_failed">%1$s で StrongBox が失敗したため、このコードは TEE を使用します。%2$s は新しい %1$s コードで StrongBox を試さなくなりました。「設定」でいつでも StrongBox に戻せます。</string>
     <string name="strongbox_off_rejected">%1$s で StrongBox のコードが 3 回連続で拒否されたため、このコードは TEE を使用します。%2$s は新しい %1$s コードで StrongBox を試さなくなりました。「設定」でいつでも StrongBox に戻せます。</string>
-    <string name="info_passkeys_intro">%1$s はパスキーを保存します。パスキーを使うと、パスワードなしでサイトにログインできます。各パスキーはスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）内で作成され、外部にコピーすることはできません（%1$s でもできません）。これにより盗難から保護されます。コピーするには、スマートフォンのハードウェアを改ざんする必要があるためです。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。</string>
+    <string name="info_passkeys_intro">パスキーを使うと、パスワードなしでサイトにログインできます。%1$s のパスキーはスマートフォンのハードウェアからエクスポートできないため、ハードウェア セキュリティ キーと同じように、同期もバックアップもできません。</string>
+    <string name="info_keltkey_intro">%1$s は、パスキーと、必要に応じて TOTP コードの秘密鍵を、スマートフォンのハードウェアによって保護された状態で保管します。可能な場合、鍵はスマートフォンのセキュリティ チップ（StrongBox）に保管され、そうでない場合はスマートフォンの Trusted Execution Environment（TEE）によって保護されます。いずれの場合も、鍵をスマートフォンからエクスポートすることはできません（%1$s でもできません）。鍵を盗むにはスマートフォンのハードウェアを改ざんする必要があり、その場合はほぼ確実に気付かれます。</string>
+    <string name="info_keltkey_passkeys">パスキーの秘密鍵は、作成された時点からスマートフォンの StrongBox または TEE によって保護されているため、ほかの場所に存在したことはありません。エクスポートできないため、スマートフォンのハードウェアが守れる限り安全です。</string>
+    <string name="info_keltkey_codes">TOTP コードの鍵は、サイトの QR コード、入力したシークレット、別の認証システム アプリなど外部から取り込まれ、スマートフォンの StrongBox または TEE によって保護されるようにインポートされます。それ以降は、この鍵もスマートフォンからエクスポートできず、盗むにはハードウェアを改ざんする必要があります。ただし、コピーはほかの場所にも存在します。共有シークレットであるためサイトも鍵を知っている必要があり、取り込み元にもまだ残っている可能性があります。スマートフォンが保証できるのは、スマートフォン自体から鍵が盗まれないことだけです。</string>
+    <string name="info_open_tab">タブを開く</string>
 </resources>

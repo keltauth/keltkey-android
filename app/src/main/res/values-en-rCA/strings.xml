@@ -64,7 +64,6 @@
     <string name="attestation_toggle">Send attestation when a site asks for it</string>
     <string name="attestation_explanation">When on, %1$s proves to a site that your passkey is stored in your phone’s StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out, just like a physical security key does. To do this, your phone signs the registration with its own certificate, as any security chip does. Sites that receive it may be able to tell that several passkeys were registered on the same phone.</string>
     <string name="attestation_explanation_turn_off">If you don’t want that, turn attestation off before registering with a site. %1$s then no longer behaves exactly like a physical security key, because it no longer offers attestation. If a site rejects the registration because of this, turn attestation on and try again.</string>
-    <string name="show_passkeys">Show passkeys</string>
     <string name="no_credential_manager_heading">Credential Manager not available</string>
     <string name="no_credential_manager">This phone does not provide Android’s Credential Manager, which %1$s needs to work as a passkey provider, so %1$s cannot be used at the moment.</string>
     <string name="no_credential_manager_hint">You can try restarting the phone. If that does not help, check for an Android update or ask the phone’s manufacturer whether it supports Credential Manager.</string>
@@ -185,7 +184,6 @@
     <string name="code_security_level_unknown_secure">StrongBox or TEE</string>
     <string name="nav_codes">Codes</string>
     <string name="nav_passkeys">Passkeys</string>
-    <string name="show_codes">Show codes</string>
     <string name="codes_search_hint">Search codes</string>
     <string name="codes_search_no_match">No codes match “%1$s”</string>
     <string name="codes_empty">No codes yet. Tap + to add one.</string>
@@ -334,7 +332,7 @@
     <string name="settings_provider_heading">Passkey provider</string>
     <string name="provider_off_card">%1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys.</string>
     <string name="provider_off_card_dismiss">Dismiss</string>
-    <string name="info_codes_intro">%1$s keeps TOTP codes, the one-time codes many sites ask for when you sign in, if they are turned on in Settings. Each code’s key is imported into the phone’s StrongBox (security chip) or TEE (trusted execution environment) and cannot be copied out again, not even by %1$s. This protects it from theft: copying it would mean tampering with the phone’s hardware. Every code is shown only after you confirm with your fingerprint, face or screen lock.</string>
+    <string name="info_codes_intro">TOTP codes are the one-time codes many sites ask for when you sign in. %1$s keeps them if they are turned on in Settings. Every code is shown only after you confirm with your fingerprint, face or screen lock. Like a hardware security token, a %1$s code’s secret cannot be exported from your phone’s hardware, so it can be neither synced nor backed up.</string>
     <string name="info_codes_add_heading">Adding a code</string>
     <string name="info_codes_add">1. When a site shows a QR code for an authenticator app, tap + in %1$s’s Codes view and scan it.\n2. Instead of scanning, you can tap “Use text instead” to type the secret key, or “Use a picture instead” to pick a picture of the QR code.\n3. To move codes from Google Authenticator, scan its export QR codes the same way.</string>
     <string name="screen_lock_heading">Screen lock needed</string>
@@ -351,5 +349,9 @@
     <string name="settings_start_view">The tab %1$s shows when it opens. While TOTP codes are turned off, %1$s always opens on Passkeys.</string>
     <string name="strongbox_off_import_failed">StrongBox failed for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
     <string name="strongbox_off_rejected">Codes from StrongBox were rejected three times in a row for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
-    <string name="info_passkeys_intro">%1$s keeps passkeys, which let you sign in to sites without a password. Each passkey is created in the phone’s StrongBox (security chip) or TEE (trusted execution environment) and can never be copied out, not even by %1$s. This protects it from theft: copying it would mean tampering with the phone’s hardware. Like a hardware security key, it is not synced and not backed up.</string>
+    <string name="info_passkeys_intro">Passkeys let you sign in to sites without a password. A %1$s passkey cannot be exported from your phone’s hardware, so, like a hardware security key, it can be neither synced nor backed up.</string>
+    <string name="info_keltkey_intro">%1$s keeps the secret keys of your passkeys, and optionally of TOTP codes, protected by your phone’s hardware. Where possible, a key is kept in the phone’s security chip (StrongBox); otherwise it is protected by the phone’s trusted execution environment (TEE). Either way, the key cannot be exported from the phone, not even by %1$s. Stealing it would mean tampering with the phone’s hardware, which would most likely be noticed.</string>
+    <string name="info_keltkey_passkeys">A passkey’s key is protected by the phone’s StrongBox or TEE from the moment it is created, so it has never existed anywhere else. Because it cannot be exported, it is as safe as your phone’s hardware can keep it.</string>
+    <string name="info_keltkey_codes">A TOTP code’s key comes from outside, for example from the site’s QR code, a typed secret or another authenticator app, and is imported so that it is protected by the phone’s StrongBox or TEE. From then on it cannot be exported from your phone either, and stealing it would mean tampering with the hardware. But copies exist elsewhere: the site must know the key too, because it is a shared secret, and the source it came from may still hold it. Your phone can only guarantee that the key cannot be stolen from the phone itself.</string>
+    <string name="info_open_tab">open tab</string>
 </resources>

@@ -62,7 +62,6 @@
     <string name="attestation_toggle">Invia l’attestazione quando un sito la richiede</string>
     <string name="attestation_explanation">Se l’opzione è attiva, %1$s dimostra a un sito che la tua passkey è archiviata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può essere copiata all’esterno, proprio come fa un token di sicurezza fisico. Per farlo, il telefono firma la registrazione con il proprio certificato, come fa qualsiasi chip di sicurezza. I siti che ricevono l’attestazione potrebbero riuscire a capire che più passkey sono state registrate sullo stesso telefono.</string>
     <string name="attestation_explanation_turn_off">Se non lo vuoi, disattiva l’attestazione prima di registrarti su un sito. In questo caso %1$s non si comporta più esattamente come un token di sicurezza fisico, perché non offre più l’attestazione. Se per questo motivo un sito rifiuta la registrazione, attiva l’attestazione e riprova.</string>
-    <string name="show_passkeys">Mostra passkey</string>
     <string name="no_credential_manager_heading">Credential Manager non disponibile</string>
     <string name="no_credential_manager">Questo telefono non fornisce il Credential Manager di Android, necessario a %1$s per funzionare come fornitore di passkey, quindi al momento non è possibile usare %1$s.</string>
     <string name="no_credential_manager_hint">Puoi provare a riavviare il telefono. Se non funziona, verifica se è disponibile un aggiornamento di Android o chiedi al produttore del telefono se supporta il Credential Manager.</string>
@@ -189,7 +188,6 @@
     <string name="code_security_level_unknown_secure">StrongBox o TEE</string>
     <string name="nav_codes">Codici</string>
     <string name="nav_passkeys">Passkey</string>
-    <string name="show_codes">Mostra codici</string>
     <string name="codes_search_hint">Cerca codici</string>
     <string name="codes_search_no_match">Nessun codice corrisponde a «%1$s»</string>
     <string name="codes_empty">Ancora nessun codice. Tocca + per aggiungerne uno.</string>
@@ -344,7 +342,7 @@
     <string name="settings_provider_heading">Fornitore di passkey</string>
     <string name="provider_off_card">%1$s non è attivo come fornitore di passkey, quindi i siti non possono usare le tue passkey di %1$s.</string>
     <string name="provider_off_card_dismiss">Chiudi</string>
-    <string name="info_codes_intro">%1$s conserva i codici TOTP, se sono attivati nelle Impostazioni: i codici monouso che molti siti chiedono quando accedi. La chiave di ogni codice viene importata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può più essere copiata all’esterno, nemmeno da %1$s. Questo la protegge dal furto: copiarla richiederebbe di manomettere l’hardware del telefono. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo.</string>
+    <string name="info_codes_intro">I codici TOTP sono i codici monouso che molti siti chiedono quando accedi. %1$s li conserva se sono attivati nelle Impostazioni. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo. Come per un token OTP hardware, il segreto di un codice di %1$s non può essere esportato dall’hardware del tuo telefono, quindi non può essere né sincronizzato né incluso in un backup.</string>
     <string name="info_codes_add_heading">Aggiungere un codice</string>
     <string name="info_codes_add">1. Quando un sito mostra un codice QR per un’app di autenticazione, tocca + nella vista Codici di %1$s e scansionalo.\n2. Invece di scansionare, puoi toccare «Usa invece il testo» per digitare la chiave segreta, oppure «Usa invece un’immagine» per scegliere un’immagine del codice QR.\n3. Per trasferire i codici da Google Authenticator, scansiona allo stesso modo i suoi codici QR di esportazione.</string>
     <string name="screen_lock_heading">Blocco schermo necessario</string>
@@ -361,5 +359,9 @@
     <string name="settings_start_view">La scheda che %1$s mostra all’apertura. Finché i codici TOTP sono disattivati, %1$s si apre sempre su Passkey.</string>
     <string name="strongbox_off_import_failed">StrongBox non ha funzionato per %1$s, quindi questo codice usa il TEE. %2$s non prova più StrongBox per i nuovi codici %1$s; puoi tornare a StrongBox nelle Impostazioni.</string>
     <string name="strongbox_off_rejected">I codici da StrongBox sono stati rifiutati tre volte di seguito per %1$s, quindi questo codice usa il TEE. %2$s non prova più StrongBox per i nuovi codici %1$s; puoi tornare a StrongBox nelle Impostazioni.</string>
-    <string name="info_passkeys_intro">%1$s conserva le passkey, che ti permettono di accedere ai siti senza password. Ogni passkey viene creata nello StrongBox (chip di sicurezza) o nel TEE (Trusted Execution Environment) del telefono e non può mai essere copiata all’esterno, nemmeno da %1$s. Questo la protegge dal furto: copiarla richiederebbe di manomettere l’hardware del telefono. Come un token di sicurezza hardware, non viene sincronizzata né inclusa in un backup.</string>
+    <string name="info_passkeys_intro">Le passkey ti permettono di accedere ai siti senza password. Una passkey di %1$s non può essere esportata dall’hardware del tuo telefono, quindi, come un token di sicurezza hardware, non può essere né sincronizzata né inclusa in un backup.</string>
+    <string name="info_keltkey_intro">%1$s conserva le chiavi segrete delle tue passkey, e facoltativamente dei codici TOTP, protette dall’hardware del tuo telefono. Quando possibile, una chiave è conservata nel chip di sicurezza (StrongBox) del telefono; altrimenti è protetta dal Trusted Execution Environment (TEE) del telefono. In entrambi i casi la chiave non può essere esportata dal telefono, nemmeno da %1$s. Rubarla richiederebbe di manomettere l’hardware del telefono, cosa che molto probabilmente verrebbe notata.</string>
+    <string name="info_keltkey_passkeys">La chiave di una passkey è protetta dallo StrongBox o dal TEE del telefono fin dal momento in cui viene creata, quindi non è mai esistita altrove. Poiché non può essere esportata, è al sicuro quanto l’hardware del tuo telefono riesce a custodirla.</string>
+    <string name="info_keltkey_codes">La chiave di un codice TOTP arriva dall’esterno, ad esempio dal codice QR del sito, da un segreto digitato o da un’altra app di autenticazione, e viene importata in modo da essere protetta dallo StrongBox o dal TEE del telefono. Da quel momento non può essere esportata nemmeno lei dal tuo telefono, e rubarla richiederebbe di manomettere l’hardware. Ma ne esistono copie altrove: anche il sito deve conoscere la chiave, perché è un segreto condiviso, e la fonte da cui proviene potrebbe averla ancora. Il tuo telefono può solo garantire che la chiave non possa essere rubata dal telefono stesso.</string>
+    <string name="info_open_tab">aprire la scheda</string>
 </resources>

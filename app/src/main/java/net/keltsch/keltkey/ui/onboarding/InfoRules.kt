@@ -24,7 +24,7 @@ enum class AppScreen { SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO,
 enum class MainView { PASSKEYS, CODES, SETTINGS }
 
 /** The tabs of the Info page, in their order (setup-settings-info-tabs M10, T4). */
-enum class InfoTab { PASSKEYS, CODES }
+enum class InfoTab { KELTKEY, PASSKEYS, CODES }
 
 /** What the gates depend on (setup-settings-info-tabs M2, T2). */
 data class Gates(val deviceSecure: Boolean, val accepted: Boolean, val provider: ProviderState, val setupDone: Boolean)
@@ -85,9 +85,6 @@ fun navigationViews(totpEnabled: Boolean): List<MainView> =
  */
 fun setupContinueShown(provider: ProviderState, settingsOpened: Boolean): Boolean =
     provider == ProviderState.Unknown && settingsOpened
-
-/** The Info tab (i) opens on from [view] (setup-settings-info-tabs M10, T4): Passkeys from Settings. */
-fun infoTabFor(view: MainView): InfoTab = if (view == MainView.CODES) InfoTab.CODES else InfoTab.PASSKEYS
 
 /** The badge on the Settings item (setup-settings-info-tabs M12); `Disabled` in MAIN implies setup done. */
 fun showOffBadge(provider: ProviderState, setupDone: Boolean): Boolean =

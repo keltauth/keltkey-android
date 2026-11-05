@@ -65,7 +65,6 @@
     <string name="attestation_toggle">網站要求時傳送認證</string>
     <string name="attestation_explanation">開啟後，%1$s 會向網站證明你的密鑰儲存在手機的 StrongBox (安全芯片) 或 TEE (可信執行環境)中，且無法複製出來，就像實體安全金鑰一樣。為此，手機會使用自己的憑證簽署註冊資料，任何安全芯片都是這樣做的。收到認證的網站或許能藉此得知，有多個密鑰是在同一部手機上註冊的。</string>
     <string name="attestation_explanation_turn_off">如果你不希望這樣，請在網站上註冊前關閉認證。如此一來，%1$s 的運作方式就不再完全等同實體安全金鑰，因為它不再提供認證。如果網站因此拒絕註冊，請開啟認證，然後再試一次。</string>
-    <string name="show_passkeys">顯示密鑰</string>
     <string name="no_credential_manager_heading">無法使用 Credential Manager</string>
     <string name="no_credential_manager">此手機未提供 Android 的 Credential Manager，而 %1$s 需要透過它才能作為密鑰供應商運作，因此目前無法使用 %1$s。</string>
     <string name="no_credential_manager_hint">你可以嘗試重新啟動手機。如果問題仍未解決，請檢查是否有 Android 更新，或向手機製造商查詢是否支援 Credential Manager。</string>
@@ -180,7 +179,6 @@
     <string name="code_security_level_unknown_secure">StrongBox 或 TEE</string>
     <string name="nav_codes">驗證碼</string>
     <string name="nav_passkeys">密鑰</string>
-    <string name="show_codes">顯示驗證碼</string>
     <string name="codes_search_hint">搜尋驗證碼</string>
     <string name="codes_search_no_match">沒有符合「%1$s」的驗證碼</string>
     <string name="codes_empty">尚未有驗證碼。輕按 + 即可新增。</string>
@@ -323,7 +321,7 @@
     <string name="settings_provider_heading">密鑰供應商</string>
     <string name="provider_off_card">%1$s 的密鑰供應商功能已關閉，因此網站無法使用你在 %1$s 中的密鑰。</string>
     <string name="provider_off_card_dismiss">關閉</string>
-    <string name="info_codes_intro">如果在「設定」中開啟了 TOTP 驗證碼，%1$s 就會儲存這些驗證碼，即許多網站在登入時要求輸入的一次性驗證碼。每個驗證碼的金鑰都會匯入手機的 StrongBox (安全芯片) 或 TEE (可信執行環境)，之後就無法再複製出來，連 %1$s 亦不例外。這能防止金鑰被盜：要複製它，就必須篡改手機的硬件。每個驗證碼只會在你使用指紋、面孔或螢幕鎖定確認後顯示。</string>
+    <string name="info_codes_intro">TOTP 驗證碼是許多網站在登入時要求輸入的一次性驗證碼。如果在「設定」中開啟了 TOTP 驗證碼，%1$s 就會儲存這些驗證碼。每個驗證碼只會在你使用指紋、面孔或螢幕鎖定確認後顯示。就像硬件權杖一樣，%1$s 中驗證碼的金鑰無法從你手機的硬件匯出，因此既無法同步，亦無法備份。</string>
     <string name="info_codes_add_heading">新增驗證碼</string>
     <string name="info_codes_add">1. 當網站顯示供驗證器應用程式使用的 QR 碼時，請在 %1$s 的「驗證碼」檢視畫面中輕按 + 並掃瞄該 QR 碼。\n2. 除了掃瞄，你亦可以輕按「改用文字」輸入秘密金鑰，或輕按「改用圖片」選擇 QR 碼的圖片。\n3. 如要從 Google Authenticator 轉移驗證碼，請以相同方式掃瞄其匯出 QR 碼。</string>
     <string name="screen_lock_heading">需要設定螢幕鎖定</string>
@@ -340,5 +338,9 @@
     <string name="settings_start_view">%1$s 開啟時顯示的分頁。TOTP 驗證碼關閉期間，%1$s 一律在「密鑰」分頁開啟。</string>
     <string name="strongbox_off_import_failed">StrongBox 對 %1$s 失敗，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
     <string name="strongbox_off_rejected">來自 StrongBox 的驗證碼對 %1$s 連續三次被拒絕，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
-    <string name="info_passkeys_intro">%1$s 會儲存密鑰，讓你無需輸入密碼即可登入網站。每個密鑰都是在手機的 StrongBox (安全芯片) 或 TEE (可信執行環境) 中建立，而且永遠無法複製出來，連 %1$s 亦不例外。這能防止密鑰被盜：要複製它，就必須篡改手機的硬件。就像硬件安全金鑰一樣，密鑰不會同步，亦不會備份。</string>
+    <string name="info_passkeys_intro">密鑰可讓你不必輸入密碼就能登入網站。%1$s 中的密鑰無法從你手機的硬件匯出，因此就像硬件安全金鑰一樣，既無法同步，亦無法備份。</string>
+    <string name="info_keltkey_intro">%1$s 會將你的密鑰以及 (選用) TOTP 驗證碼的私密金鑰，保存在受手機硬件保護的環境中。在可能的情況下，金鑰會存放在手機的安全芯片 (StrongBox) 中；否則，金鑰會受手機的可信執行環境 (TEE) 保護。無論是哪一種，金鑰都無法從手機匯出，連 %1$s 亦不例外。要竊取金鑰，就必須篡改手機的硬件，而這極有可能被察覺。</string>
+    <string name="info_keltkey_passkeys">密鑰的私密金鑰從建立的那一刻起就受手機的 StrongBox 或 TEE 保護，因此從未存在於其他地方。由於無法匯出，它的安全程度取決於你手機硬件的保護能力。</string>
+    <string name="info_keltkey_codes">TOTP 驗證碼的金鑰來自外部，例如網站的 QR 圖碼、手動輸入的金鑰或其他驗證器應用程式，並以受手機 StrongBox 或 TEE 保護的方式匯入。從那時起，它同樣無法從你的手機匯出，要竊取它就必須篡改硬件。不過其他地方也有副本：網站也必須知道此金鑰，因為它是共用的秘密，而金鑰的來源可能仍保有它。你的手機只能保證無法從手機本身竊取此金鑰。</string>
+    <string name="info_open_tab">開啟分頁</string>
 </resources>
