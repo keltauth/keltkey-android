@@ -152,7 +152,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 1. THE TalkBack label of a working entry's trash-can icon and its TalkBack custom action SHALL read *Move to trash*, for passkeys and codes.
 2. Each list's trash section header SHALL read *Trash (N)*; the pill of an entry in the trash SHALL read *In trash*; a ghost row's TalkBack note SHALL read "moved to trash, will be removed …"; an open code ghost's warning SHALL start "Moved to trash." (design §8.3).
-3. A broken entry's trash-can icon and its custom action, which delete it for good, SHALL read *Delete now*, as on a ghost; the icon SHALL stay as it is.
+3. A broken entry's top-bar action and its custom action, which delete it for good, SHALL look and read as *Delete now* on a ghost: the delete-forever icon in the error colour, the TalkBack label and the custom action *Delete now*, for passkeys and codes.
 4. Texts about a real deletion or about something else (design §8.3, *Unchanged*) SHALL keep their wording.
 5. Every catalog folder SHALL use the localized Android term for the trash in these texts, stated in the catalog's *Terms*.
 6. THE README's current-state texts SHALL use the same wording; the entries of earlier specs' checks stay as they are.
@@ -177,7 +177,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 10. In the debug build, only the launcher label, the logo headings, the texts quoting Android and the system passkey sheet say "KeltKey Beta"; every other text says "KeltKey". Installing it over the previous debug build (KeltKey Dev) keeps all passkeys and codes, and the launcher then reads "KeltKey Beta".
 11. In the dark theme the splash screen is black.
 12. The README shows the three flow graphs.
-13. TalkBack reads a working entry's trash-can icon as "Move to trash" and a broken entry's as "Delete now"; the trash section header reads "Trash (N)" and the pill "In trash", in English and in the folder's Android term for the trash.
+13. TalkBack reads a working entry's trash-can icon as "Move to trash"; a broken entry shows the delete-forever icon, read as "Delete now"; the trash section header reads "Trash (N)" and the pill "In trash", in English and in the folder's Android term for the trash.
 14. On the Welcome page, in a TEE pill's explanation and in KeltKey's entry of the system passkey sheet, in English and in one other language, the key is "kept in" StrongBox or "protected by" the TEE (or both), and "cannot be exported"; no text says "copied out" or that a key is in the TEE.
 15. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
 
