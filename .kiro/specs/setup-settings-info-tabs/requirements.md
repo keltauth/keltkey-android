@@ -11,7 +11,7 @@ This change:
 - adds a **screen-lock gate** after the blocking screen without a Credential Manager and before the Welcome page, and a **setup step** after the Welcome page that stays until KeltKey is turned on as a passkey provider;
 - opens the **start view** (*Passkeys* by default, or *Codes*) after the gates, never the Info page or the Settings tab;
 - adds a **Settings tab** as the third item of the bottom navigation bar (*Passkeys*, *Codes*, *Settings*), with one look for every section (a collapsible header with the section heading, its controls below): the passkey provider, attestation, TOTP codes with an on/off switch, *Key storage for codes* with a *TEE | StrongBox* choice per algorithm, and *Start view*;
-- turns the **Info page** into help only, with top tabs *Passkeys* and *Codes* and symmetric intros;
+- turns the **Info page** into help only, with top tabs *KeltKey*, *Passkeys* and *Codes*: (i) always opens the *KeltKey* tab, which explains how KeltKey protects the keys and links to the other two; every tab shows the backup warning directly below its intro, and the *Show passkeys* / *Show codes* buttons are gone;
 - shows a **badge** on the Settings tab and a **dismissible card** on the Passkeys and Codes lists while KeltKey is turned off after the first setup;
 - separates the **product name** "KeltKey" from the **app name** ("KeltKey Beta" in debug builds, formerly "KeltKey Dev") in all texts;
 - gives the splash screen a black background in the dark theme, and adds **flow graphs** of the screens to the README.
@@ -31,6 +31,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 - **Start view:** *Passkeys* or *Codes* as chosen on the Settings tab; *Passkeys* while TOTP codes are off.
 - **Fresh start:** a start of `MainActivity` without saved instance state.
 - **Main tabs:** the items of the bottom navigation bar: *Passkeys*, *Codes* (while TOTP codes are on), *Settings*.
+- **Info tabs:** the top tabs of the Info page: *KeltKey* (labelled with `product_name`), *Passkeys*, *Codes*.
 - **Product name / app name:** `product_name` is "KeltKey" in every build; `app_name` is "KeltKey" in release builds and "KeltKey Beta" in debug builds. The debug build's package stays `net.keltsch.keltkey.dev`.
 
 ## Functional requirements
@@ -57,22 +58,23 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 1. THE bottom navigation bar SHALL have the items *Passkeys*, *Codes* and *Settings* in this order, *Codes* only while TOTP codes are on. It SHALL be shown on the main tabs and on no other screen.
 2. Every main tab SHALL have the same top app bar: the logo, the app name and the (i) button. The (i) button SHALL always open the Info page directly.
-3. (i) SHALL open the Info page on the *Codes* tab from *Codes* and on the *Passkeys* tab from *Passkeys* and from *Settings*.
+3. (i) SHALL open the Info page on the *KeltKey* tab, from every main tab.
 4. The Info page's back arrow and system back SHALL return to the main tab it was opened from.
 5. A main tab's search text and trash expansion SHALL survive switching tabs, the Info page and a rotation, as before (G7 M13).
 6. WHILE TOTP codes are off, THE *Codes* tab SHALL never be shown.
 
 ### R4 Info page
 
-1. THE Info page SHALL have the top app bar "← Info" and below it two tabs, *Passkeys* then *Codes*. Switching tabs SHALL NOT change the main tab back returns to. The *Codes* tab SHALL also be there while TOTP codes are off.
-2. THE *Passkeys* tab SHALL show, in this order: the logo and app name, the passkeys intro; *Creating a passkey*; the collapsed *Creating a passkey from a computer* section; the collapsed red Warning section with the accepted statement and its date; *Show passkeys*, *Show codes*.
-3. THE *Codes* tab SHALL show, in this order: the logo and app name, the codes intro; *Adding a code*; the collapsed red Warning section with the accepted statement and its date; *Show passkeys*, *Show codes*.
-4. THE logo and the app name SHALL scroll with each tab's content.
-5. THE two intros SHALL be the texts of design §8 (`info_passkeys_intro`, `info_codes_intro`): symmetric, neither saying "also", the passkeys intro not mentioning codes, the codes intro saying that codes work if they are turned on in Settings.
-6. Both Warning sections SHALL show the same content as before (G1g M19, G1h M7, M10): the Welcome page's four paragraphs, then the date line and the stored statement.
-7. THE Info page SHALL contain no setting, no status, no Setup section and no Attestation section, and SHALL NOT scroll on its own.
-8. *Show passkeys* and *Show codes* SHALL switch to that main tab. WHILE TOTP codes are off, *Show codes* SHALL be hidden.
-9. Each tab SHALL keep its own scroll position and section expansion while the page is shown and across a rotation.
+1. THE Info page SHALL have the top app bar "← Info" and below it three tabs, in this order: *KeltKey* (the product name), *Passkeys*, *Codes*. Switching tabs SHALL NOT change the main tab back returns to. All three tabs SHALL also be there while TOTP codes are off.
+2. Every Info tab SHALL show, in this order: the logo and app name; the tab's intro; the collapsed red Warning section with the accepted statement and its date; then the tab's further content (R4.3 to R4.5).
+3. THE *KeltKey* tab's further content SHALL be the heading *Passkeys* with `info_keltkey_passkeys`, then the heading *Codes* with `info_keltkey_codes`. Tapping a heading SHALL switch to the Info tab it names; TalkBack SHALL read each as a heading with a click action. WHILE TOTP codes are off, the *Codes* heading and its text SHALL still be shown, and the heading SHALL still switch to the *Codes* tab.
+4. THE *Passkeys* tab's further content SHALL be *Creating a passkey*, then the collapsed *Creating a passkey from a computer* section.
+5. THE *Codes* tab's further content SHALL be *Adding a code*.
+6. THE logo and the app name SHALL scroll with each tab's content.
+7. THE three intros SHALL be the texts of design §8 (`info_keltkey_intro`, `info_passkeys_intro`, `info_codes_intro`): the *KeltKey* intro explains StrongBox, the TEE and that a key cannot be exported, not even by KeltKey; the *Passkeys* and *Codes* intros are short, neither says "also", the passkeys intro does not mention codes, and the codes intro says that KeltKey keeps codes if they are turned on in Settings.
+8. Every Warning section's header SHALL show only the heading *Warning: there is no backup* and the chevron, without the summary line *Accepted*. Expanded, it SHALL show the same content as before (G1g M19, G1h M7, M10): the Welcome page's four paragraphs, then the date line and the stored statement, read by TalkBack as "Confirmed on …: Accepted, …".
+9. THE Info page SHALL contain no setting, no status, no Setup section, no Attestation section and no *Show passkeys* or *Show codes* button, and SHALL NOT scroll on its own.
+10. Each tab SHALL keep its own scroll position and section expansion while the page is shown and across a rotation.
 
 ### R5 Settings tab
 
@@ -93,7 +95,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 ### R6 TOTP codes on and off
 
 1. TOTP codes SHALL be on after installation; the choice SHALL be stored in `app_settings`.
-2. WHILE TOTP codes are off: the *Codes* tab is not in the navigation bar; stored codes and their keys are not changed; a shared picture, an `otpauth://` link or an `otpauth-migration://` link is dropped with an INFO log; the Info page's *Show codes* is hidden.
+2. WHILE TOTP codes are off: the *Codes* tab is not in the navigation bar; stored codes and their keys are not changed; a shared picture, an `otpauth://` link or an `otpauth-migration://` link is dropped with an INFO log; the Info page keeps its *Codes* tab, and the *KeltKey* tab's *Codes* heading still switches to it.
 3. Turning TOTP codes on again SHALL show the *Codes* tab with the stored codes unchanged.
 4. THE start view SHALL default to *Passkeys*, be stored in `app_settings`, and be *Passkeys* while TOTP codes are off, whatever was chosen.
 
@@ -131,14 +133,14 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 ### R12 Texts and documentation
 
 1. Every added, changed or removed string SHALL follow `keltkey-i18n.md`: the catalog `i18n/TRANSLATION_KEYS.md` and all 34 catalog folders change in the same change, following each registry row's register, button verb form and quotation marks, and lint and `TranslationCatalogTest` pass.
-2. THE README SHALL contain a section with Mermaid flow graphs of the screens: start and gates; the main navigation (tabs, (i), Info buttons, the "turned off" card, back); the add-code screens (camera, text, check, result, and the picture, share and link paths).
+2. THE README SHALL contain a section with Mermaid flow graphs of the screens: start and gates; the main navigation (tabs, (i), the Info tabs and the *KeltKey* tab's headings, the "turned off" card, back); the add-code screens (camera, text, check, result, and the picture, share and link paths).
 3. THE README SHALL describe the screen-lock gate, the setup step, the start view, the tabs, the Settings tab, the Info tabs, the badge and the card, and list this spec's device checks as not run yet, consistently with [device-test.md](device-test.md). Every "Since 1i" note under an earlier README check SHALL describe the final behaviour and cite the final check numbers (design §11).
 4. `ROADMAP.md` SHALL record this change as item **1i** after item 1h; earlier items stay as they are.
 
 ## Non-functional requirements
 
 1. No database schema change. New stored values live in the `app_settings` SharedPreferences file, read and written only through `AppSettings`; the key-storage choices keep `TotpSettings`' existing keys.
-2. JVM unit tests SHALL cover `gateScreen`, `startScreen`, `shownScreen`, `backTarget`, `isGate`, `startView`, `shownView`, `navigationViews`, `infoTabFor`, `setupContinueShown`, the badge and card rules, the rule that switches an algorithm to *TEE* and the check screen's notice, for every combination of their inputs that the rules distinguish.
+2. JVM unit tests SHALL cover `gateScreen`, `startScreen`, `shownScreen`, `backTarget`, `isGate`, `startView`, `shownView`, `navigationViews`, `setupContinueShown`, the badge and card rules, the rule that switches an algorithm to *TEE* and the check screen's notice, for every combination of their inputs that the rules distinguish.
 3. THE gate `./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug` SHALL pass.
 
 ## Acceptance criteria
@@ -147,8 +149,8 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 2. After removing the screen lock with passkeys or codes stored, returning to KeltKey shows the gate with the keys-destroyed note.
 3. After a fresh install with KeltKey turned off: Welcome, then the setup step with no way past it except turning KeltKey on; after turning it on and returning, the *Passkeys* tab.
 4. A later fresh start opens the start view: *Passkeys* by default, *Codes* once chosen, *Passkeys* while TOTP codes are off.
-5. The navigation bar reads *Passkeys*, *Codes*, *Settings*; with TOTP codes off it reads *Passkeys*, *Settings*, the Info page has no *Show codes*, and shared pictures and links are ignored.
-6. The Info page has the tabs *Passkeys*, *Codes* with the content of R4 and the intros of design §8.
+5. The navigation bar reads *Passkeys*, *Codes*, *Settings*; with TOTP codes off it reads *Passkeys*, *Settings*, the Info page still has its *Codes* tab and the *KeltKey* tab's *Codes* heading still opens it, and shared pictures and links are ignored.
+6. (i) opens the Info page on the *KeltKey* tab from every main tab; the page has the tabs *KeltKey*, *Passkeys*, *Codes* with the content of R4 and the intros of design §8, the Warning section directly below each intro with only its heading in the header (no "Accepted"), and no *Show passkeys* or *Show codes* button; tapping the *KeltKey* tab's *Passkeys* or *Codes* heading switches to that tab, and back returns to the main tab (i) was tapped on.
 7. The Settings tab has the five sections of R5, each a collapsible header reading its heading (no *Explanation* row) with its controls below; *Passkey provider* shows the controls of R5.2 for `Enabled` and `Disabled`; the controls of *Key storage for codes* and *Start view* are disabled while TOTP codes are off, and their headers still expand.
 8. Three *Code rejected, retry* on SHA-1 StrongBox keys switch SHA-1 to *TEE* with a panel on the check screen and no dialog; the next SHA-1 code goes into the TEE only; switching SHA-1 back to *StrongBox* makes the next one try StrongBox again.
 9. Turning KeltKey off after setup shows the badge and the card; the card's *Open passkey settings* opens Android's passkey settings; closing the card hides it until a fresh start.
