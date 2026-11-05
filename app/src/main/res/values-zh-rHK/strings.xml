@@ -98,12 +98,12 @@
     <string name="restore">還原</string>
     <string name="delete_now">立即刪除</string>
     <string name="prompt_delete_title">永久刪除 %1$s 的密鑰</string>
-    <string name="deleted_pill">已刪除</string>
+    <string name="deleted_pill">在垃圾桶中</string>
     <string name="explain_deleted">將於 %1$s永久刪除。如要保留，請還原此密鑰。</string>
     <string name="explain_deleted_broken">將於 %1$s移除。</string>
     <string name="label_scheduled_deletion">預定刪除時間：</string>
     <string name="scheduled_deletion_none">無</string>
-    <string name="ghost_row_a11y">已刪除，將於 %1$s移除</string>
+    <string name="ghost_row_a11y">已移至垃圾桶，將於 %1$s移除</string>
     <string name="countdown_under_an_hour">1 小時內</string>
     <plurals name="countdown_days">
         <item quantity="other">%d 天後</item>
@@ -111,7 +111,7 @@
     <plurals name="countdown_hours">
         <item quantity="other">%d 小時後</item>
     </plurals>
-    <string name="recently_deleted_header">最近刪除 (%1$d)</string>
+    <string name="recently_deleted_header">垃圾桶 (%1$d)</string>
     <string name="section_collapsed">收埋咗</string>
     <string name="section_expanded">打開咗</string>
     <string name="section_show">展開</string>
@@ -119,7 +119,7 @@
     <string name="attestation_tag_none">無</string>
     <string name="attestation_tag_android_key_via_client">android-key (已交給瀏覽器)</string>
     <string name="never">從未使用</string>
-    <string name="delete">刪除</string>
+    <string name="delete">移至垃圾桶</string>
     <string name="cancel">取消</string>
     <string name="edit_name">編輯名稱</string>
     <string name="edit_name_title">編輯名稱</string>
@@ -141,12 +141,12 @@
     <string name="explain_code_sha1">此網站和大多數網站一樣，使用 SHA-1 產生驗證碼。SHA-1 的已知弱點不會影響這種用途。</string>
     <string name="explain_code_sha256">此網站使用 SHA-256 產生驗證碼。它比大多數網站使用的 SHA-1 更新。</string>
     <string name="explain_code_sha512">此網站使用 SHA-512 產生驗證碼。它比大多數網站使用的 SHA-1 更新。</string>
-    <string name="code_deleted_pill">已刪除</string>
+    <string name="code_deleted_pill">在垃圾桶中</string>
     <string name="code_broken_pill">已失效</string>
     <string name="explain_code_deleted">將於 %1$s永久刪除。如要保留，請還原此驗證碼。</string>
     <string name="explain_code_deleted_broken">將於 %1$s移除。</string>
-    <string name="code_ghost_row_a11y">已刪除，將於 %1$s移除</string>
-    <string name="codes_recently_deleted_header">最近刪除 (%1$d)</string>
+    <string name="code_ghost_row_a11y">已移至垃圾桶，將於 %1$s移除</string>
+    <string name="codes_recently_deleted_header">垃圾桶 (%1$d)</string>
     <string name="code_label_created">建立時間：</string>
     <string name="code_label_last_used">上次使用時間：</string>
     <string name="code_label_scheduled_deletion">預定刪除時間：</string>
@@ -154,7 +154,7 @@
     <string name="code_never">從未使用</string>
     <string name="code_unnamed_account">未命名的帳戶</string>
     <string name="code_restore">還原</string>
-    <string name="code_delete">刪除</string>
+    <string name="code_delete">移至垃圾桶</string>
     <string name="code_delete_now">立即刪除</string>
     <string name="code_countdown_under_an_hour">1 小時內</string>
     <plurals name="code_countdown_days">
@@ -252,7 +252,7 @@
     <string name="domain_error_invalid">請輸入網域，例如 example.com。</string>
     <string name="code_period">%1$d 秒</string>
     <string name="code_prompt_title">顯示 %1$s 的驗證碼</string>
-    <string name="code_ghost_warning">已刪除。請立即在 %1$s 關閉 2FA，否則你可能無法再存取帳戶。</string>
+    <string name="code_ghost_warning">已移至垃圾桶。請立即在 %1$s 關閉 2FA，否則你可能無法再存取帳戶。</string>
     <string name="code_key_destroyed">金鑰已銷毀</string>
     <string name="code_a11y">驗證碼 %1$s</string>
     <string name="code_show_a11y">顯示驗證碼</string>

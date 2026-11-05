@@ -95,12 +95,12 @@
     <string name="restore">Geri yükle</string>
     <string name="delete_now">Şimdi sil</string>
     <string name="prompt_delete_title">%1$s için geçiş anahtarını kalıcı olarak sil</string>
-    <string name="deleted_pill">Silindi</string>
+    <string name="deleted_pill">Çöp kutusunda</string>
     <string name="explain_deleted">%1$s kalıcı olarak silinecek. Saklamak için geri yükleyin.</string>
     <string name="explain_deleted_broken">%1$s kaldırılacak.</string>
     <string name="label_scheduled_deletion">Planlanan silme:</string>
     <string name="scheduled_deletion_none">yok</string>
-    <string name="ghost_row_a11y">silindi, %1$s kaldırılacak</string>
+    <string name="ghost_row_a11y">çöp kutusuna taşındı, %1$s kaldırılacak</string>
     <string name="countdown_under_an_hour">bir saatten kısa süre içinde</string>
     <plurals name="countdown_days">
         <item quantity="one">%d gün içinde</item>
@@ -110,7 +110,7 @@
         <item quantity="one">%d saat içinde</item>
         <item quantity="other">%d saat içinde</item>
     </plurals>
-    <string name="recently_deleted_header">Son silinenler (%1$d)</string>
+    <string name="recently_deleted_header">Çöp kutusu (%1$d)</string>
     <string name="section_collapsed">daraltıldı</string>
     <string name="section_expanded">genişletildi</string>
     <string name="section_show">genişlet</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">yok</string>
     <string name="attestation_tag_android_key_via_client">android-key (tarayıcıya iletildi)</string>
     <string name="never">hiçbir zaman</string>
-    <string name="delete">Sil</string>
+    <string name="delete">Çöp kutusuna taşı</string>
     <string name="cancel">İptal</string>
     <string name="edit_name">Adı düzenle</string>
     <string name="edit_name_title">Adı düzenle</string>
@@ -141,12 +141,12 @@
     <string name="explain_code_sha1">Site, çoğu site gibi kodları için SHA-1 kullanıyor. SHA-1’in bilinen zayıflıkları bu kullanımı etkilemez.</string>
     <string name="explain_code_sha256">Site, kodları için SHA-256 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>
     <string name="explain_code_sha512">Site, kodları için SHA-512 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>
-    <string name="code_deleted_pill">Silindi</string>
+    <string name="code_deleted_pill">Çöp kutusunda</string>
     <string name="code_broken_pill">Bozuk</string>
     <string name="explain_code_deleted">%1$s kalıcı olarak silinecek. Saklamak için geri yükleyin.</string>
     <string name="explain_code_deleted_broken">%1$s kaldırılacak.</string>
-    <string name="code_ghost_row_a11y">silindi, %1$s kaldırılacak</string>
-    <string name="codes_recently_deleted_header">Son silinenler (%1$d)</string>
+    <string name="code_ghost_row_a11y">çöp kutusuna taşındı, %1$s kaldırılacak</string>
+    <string name="codes_recently_deleted_header">Çöp kutusu (%1$d)</string>
     <string name="code_label_created">Oluşturuldu:</string>
     <string name="code_label_last_used">Son kullanım:</string>
     <string name="code_label_scheduled_deletion">Planlanan silme:</string>
@@ -154,7 +154,7 @@
     <string name="code_never">hiçbir zaman</string>
     <string name="code_unnamed_account">Adsız hesap</string>
     <string name="code_restore">Geri yükle</string>
-    <string name="code_delete">Sil</string>
+    <string name="code_delete">Çöp kutusuna taşı</string>
     <string name="code_delete_now">Şimdi sil</string>
     <string name="code_countdown_under_an_hour">bir saatten kısa süre içinde</string>
     <plurals name="code_countdown_days">
@@ -258,7 +258,7 @@
     <string name="domain_error_invalid">example.com gibi bir alan adı girin.</string>
     <string name="code_period">%1$d sn</string>
     <string name="code_prompt_title">%1$s için kodu göster</string>
-    <string name="code_ghost_warning">Silindi. %1$s üzerinde 2FA’yı şimdi kapatın, aksi takdirde erişimi kaybedebilirsiniz.</string>
+    <string name="code_ghost_warning">Çöp kutusuna taşındı. %1$s üzerinde 2FA’yı şimdi kapatın, aksi takdirde erişimi kaybedebilirsiniz.</string>
     <string name="code_key_destroyed">Anahtar yok edildi</string>
     <string name="code_a11y">Kod %1$s</string>
     <string name="code_show_a11y">kodu göster</string>

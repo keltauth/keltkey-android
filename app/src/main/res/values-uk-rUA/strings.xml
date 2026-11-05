@@ -95,12 +95,12 @@
     <string name="restore">Відновити</string>
     <string name="delete_now">Видалити зараз</string>
     <string name="prompt_delete_title">Остаточно видалити ключ доступу для %1$s</string>
-    <string name="deleted_pill">Видалений</string>
+    <string name="deleted_pill">У кошику</string>
     <string name="explain_deleted">Буде остаточно видалено %1$s. Відновіть його, щоб зберегти.</string>
     <string name="explain_deleted_broken">Буде вилучено %1$s.</string>
     <string name="label_scheduled_deletion">Заплановане видалення:</string>
     <string name="scheduled_deletion_none">немає</string>
-    <string name="ghost_row_a11y">видалено, буде вилучено %1$s</string>
+    <string name="ghost_row_a11y">переміщено в кошик, буде вилучено %1$s</string>
     <string name="countdown_under_an_hour">менш ніж за годину</string>
     <plurals name="countdown_days">
         <item quantity="one">через %d день</item>
@@ -114,7 +114,7 @@
         <item quantity="many">через %d годин</item>
         <item quantity="other">через %d години</item>
     </plurals>
-    <string name="recently_deleted_header">Нещодавно видалені (%1$d)</string>
+    <string name="recently_deleted_header">Кошик (%1$d)</string>
     <string name="section_collapsed">згорнуто</string>
     <string name="section_expanded">розгорнуто</string>
     <string name="section_show">розгорнути</string>
@@ -122,7 +122,7 @@
     <string name="attestation_tag_none">немає</string>
     <string name="attestation_tag_android_key_via_client">android-key (передано браузеру)</string>
     <string name="never">ніколи</string>
-    <string name="delete">Видалити</string>
+    <string name="delete">Перемістити в кошик</string>
     <string name="cancel">Скасувати</string>
     <string name="edit_name">Змінити назву</string>
     <string name="edit_name_title">Змінити назву</string>
@@ -147,12 +147,12 @@
     <string name="explain_code_sha1">Сайт використовує для своїх кодів SHA-1, як і більшість сайтів. Відомі слабкі місця SHA-1 не впливають на таке використання.</string>
     <string name="explain_code_sha256">Сайт використовує для своїх кодів SHA-256. Це новіший алгоритм, ніж SHA-1, який використовує більшість сайтів.</string>
     <string name="explain_code_sha512">Сайт використовує для своїх кодів SHA-512. Це новіший алгоритм, ніж SHA-1, який використовує більшість сайтів.</string>
-    <string name="code_deleted_pill">Видалений</string>
+    <string name="code_deleted_pill">У кошику</string>
     <string name="code_broken_pill">Несправний</string>
     <string name="explain_code_deleted">Буде остаточно видалено %1$s. Відновіть його, щоб зберегти.</string>
     <string name="explain_code_deleted_broken">Буде вилучено %1$s.</string>
-    <string name="code_ghost_row_a11y">видалено, буде вилучено %1$s</string>
-    <string name="codes_recently_deleted_header">Нещодавно видалені (%1$d)</string>
+    <string name="code_ghost_row_a11y">переміщено в кошик, буде вилучено %1$s</string>
+    <string name="codes_recently_deleted_header">Кошик (%1$d)</string>
     <string name="code_label_created">Створено:</string>
     <string name="code_label_last_used">Останнє використання:</string>
     <string name="code_label_scheduled_deletion">Заплановане видалення:</string>
@@ -160,7 +160,7 @@
     <string name="code_never">ніколи</string>
     <string name="code_unnamed_account">Обліковий запис без назви</string>
     <string name="code_restore">Відновити</string>
-    <string name="code_delete">Видалити</string>
+    <string name="code_delete">Перемістити в кошик</string>
     <string name="code_delete_now">Видалити зараз</string>
     <string name="code_countdown_under_an_hour">менш ніж за годину</string>
     <plurals name="code_countdown_days">
@@ -276,7 +276,7 @@
     <string name="domain_error_invalid">Введіть домен, наприклад example.com.</string>
     <string name="code_period">%1$d с</string>
     <string name="code_prompt_title">Показати код для %1$s</string>
-    <string name="code_ghost_warning">Видалений. Вимкніть 2FA на %1$s зараз, інакше ви можете втратити доступ.</string>
+    <string name="code_ghost_warning">Переміщено в кошик. Вимкніть 2FA на %1$s зараз, інакше ви можете втратити доступ.</string>
     <string name="code_key_destroyed">Ключ знищено</string>
     <string name="code_a11y">Код %1$s</string>
     <string name="code_show_a11y">показати код</string>

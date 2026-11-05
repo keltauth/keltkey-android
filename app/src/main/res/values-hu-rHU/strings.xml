@@ -95,12 +95,12 @@
     <string name="restore">Visszaállítás</string>
     <string name="delete_now">Törlés most</string>
     <string name="prompt_delete_title">Azonosítókulcs végleges törlése: %1$s</string>
-    <string name="deleted_pill">Törölve</string>
+    <string name="deleted_pill">A kukában</string>
     <string name="explain_deleted">A rendszer %1$s véglegesen törli. Állítsa vissza, ha meg szeretné tartani.</string>
     <string name="explain_deleted_broken">A rendszer %1$s eltávolítja.</string>
     <string name="label_scheduled_deletion">Ütemezett törlés:</string>
     <string name="scheduled_deletion_none">nincs</string>
-    <string name="ghost_row_a11y">törölve, a rendszer %1$s eltávolítja</string>
+    <string name="ghost_row_a11y">kukába helyezve, a rendszer %1$s eltávolítja</string>
     <string name="countdown_under_an_hour">kevesebb mint egy óra múlva</string>
     <plurals name="countdown_days">
         <item quantity="one">%d nap múlva</item>
@@ -110,7 +110,7 @@
         <item quantity="one">%d óra múlva</item>
         <item quantity="other">%d óra múlva</item>
     </plurals>
-    <string name="recently_deleted_header">Nemrég törölt (%1$d)</string>
+    <string name="recently_deleted_header">Kuka (%1$d)</string>
     <string name="section_collapsed">összecsukva</string>
     <string name="section_expanded">kibontva</string>
     <string name="section_show">kibontás</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">nincs</string>
     <string name="attestation_tag_android_key_via_client">android-key (átadva a böngészőnek)</string>
     <string name="never">soha</string>
-    <string name="delete">Törlés</string>
+    <string name="delete">Áthelyezés a kukába</string>
     <string name="cancel">Mégse</string>
     <string name="edit_name">Név szerkesztése</string>
     <string name="edit_name_title">Név szerkesztése</string>
@@ -141,12 +141,12 @@
     <string name="explain_code_sha1">A webhely az SHA-1 algoritmust használja a kódjaihoz, ahogy a legtöbb webhely. Az SHA-1 ismert gyengeségei nem érintik ezt a felhasználást.</string>
     <string name="explain_code_sha256">A webhely az SHA-256 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>
     <string name="explain_code_sha512">A webhely az SHA-512 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>
-    <string name="code_deleted_pill">Törölve</string>
+    <string name="code_deleted_pill">A kukában</string>
     <string name="code_broken_pill">Hibás</string>
     <string name="explain_code_deleted">A rendszer %1$s véglegesen törli. Állítsa vissza, ha meg szeretné tartani.</string>
     <string name="explain_code_deleted_broken">A rendszer %1$s eltávolítja.</string>
-    <string name="code_ghost_row_a11y">törölve, a rendszer %1$s eltávolítja</string>
-    <string name="codes_recently_deleted_header">Nemrég törölt (%1$d)</string>
+    <string name="code_ghost_row_a11y">kukába helyezve, a rendszer %1$s eltávolítja</string>
+    <string name="codes_recently_deleted_header">Kuka (%1$d)</string>
     <string name="code_label_created">Létrehozva:</string>
     <string name="code_label_last_used">Utoljára használva:</string>
     <string name="code_label_scheduled_deletion">Ütemezett törlés:</string>
@@ -154,7 +154,7 @@
     <string name="code_never">soha</string>
     <string name="code_unnamed_account">Névtelen fiók</string>
     <string name="code_restore">Visszaállítás</string>
-    <string name="code_delete">Törlés</string>
+    <string name="code_delete">Áthelyezés a kukába</string>
     <string name="code_delete_now">Törlés most</string>
     <string name="code_countdown_under_an_hour">kevesebb mint egy óra múlva</string>
     <plurals name="code_countdown_days">
@@ -258,7 +258,7 @@
     <string name="domain_error_invalid">Adjon meg egy domaint, például example.com.</string>
     <string name="code_period">%1$d mp</string>
     <string name="code_prompt_title">Kód megjelenítése: %1$s</string>
-    <string name="code_ghost_warning">Törölve. Most kapcsolja ki a 2FA-t itt: %1$s, különben elveszítheti a hozzáférést.</string>
+    <string name="code_ghost_warning">Kukába helyezve. Most kapcsolja ki a 2FA-t itt: %1$s, különben elveszítheti a hozzáférést.</string>
     <string name="code_key_destroyed">A kulcs megsemmisült</string>
     <string name="code_a11y">Kód: %1$s</string>
     <string name="code_show_a11y">kód megjelenítése</string>

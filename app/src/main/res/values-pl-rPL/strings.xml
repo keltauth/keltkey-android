@@ -96,12 +96,12 @@
     <string name="restore">Przywróć</string>
     <string name="delete_now">Usuń teraz</string>
     <string name="prompt_delete_title">Trwale usuń klucz dostępu dla %1$s</string>
-    <string name="deleted_pill">Usunięty</string>
+    <string name="deleted_pill">W koszu</string>
     <string name="explain_deleted">Zostanie trwale usunięty %1$s. Przywróć go, aby go zachować.</string>
     <string name="explain_deleted_broken">Zostanie wymazany %1$s.</string>
     <string name="label_scheduled_deletion">Zaplanowane usunięcie:</string>
     <string name="scheduled_deletion_none">brak</string>
-    <string name="ghost_row_a11y">usunięty, zostanie wymazany %1$s</string>
+    <string name="ghost_row_a11y">przeniesiony do kosza, zostanie wymazany %1$s</string>
     <string name="countdown_under_an_hour">za mniej niż godzinę</string>
     <plurals name="countdown_days">
         <item quantity="one">za %d dzień</item>
@@ -115,7 +115,7 @@
         <item quantity="many">za %d godzin</item>
         <item quantity="other">za %d godziny</item>
     </plurals>
-    <string name="recently_deleted_header">Ostatnio usunięte (%1$d)</string>
+    <string name="recently_deleted_header">Kosz (%1$d)</string>
     <string name="section_collapsed">zwinięto</string>
     <string name="section_expanded">rozwinięto</string>
     <string name="section_show">rozwinąć</string>
@@ -123,7 +123,7 @@
     <string name="attestation_tag_none">brak</string>
     <string name="attestation_tag_android_key_via_client">android-key (przekazany przeglądarce)</string>
     <string name="never">nigdy</string>
-    <string name="delete">Usuń</string>
+    <string name="delete">Przenieś do kosza</string>
     <string name="cancel">Anuluj</string>
     <string name="edit_name">Edytuj nazwę</string>
     <string name="edit_name_title">Edytuj nazwę</string>
@@ -148,12 +148,12 @@
     <string name="explain_code_sha1">Witryna używa SHA-1 do swoich kodów, jak większość witryn. Znane słabości SHA-1 nie mają wpływu na to zastosowanie.</string>
     <string name="explain_code_sha256">Witryna używa SHA-256 do swoich kodów. Jest to algorytm nowszy niż SHA-1, którego używa większość witryn.</string>
     <string name="explain_code_sha512">Witryna używa SHA-512 do swoich kodów. Jest to algorytm nowszy niż SHA-1, którego używa większość witryn.</string>
-    <string name="code_deleted_pill">Usunięty</string>
+    <string name="code_deleted_pill">W koszu</string>
     <string name="code_broken_pill">Uszkodzony</string>
     <string name="explain_code_deleted">Zostanie trwale usunięty %1$s. Przywróć go, aby go zachować.</string>
     <string name="explain_code_deleted_broken">Zostanie wymazany %1$s.</string>
-    <string name="code_ghost_row_a11y">usunięty, zostanie wymazany %1$s</string>
-    <string name="codes_recently_deleted_header">Ostatnio usunięte (%1$d)</string>
+    <string name="code_ghost_row_a11y">przeniesiony do kosza, zostanie wymazany %1$s</string>
+    <string name="codes_recently_deleted_header">Kosz (%1$d)</string>
     <string name="code_label_created">Utworzono:</string>
     <string name="code_label_last_used">Ostatnio użyto:</string>
     <string name="code_label_scheduled_deletion">Zaplanowane usunięcie:</string>
@@ -161,7 +161,7 @@
     <string name="code_never">nigdy</string>
     <string name="code_unnamed_account">Konto bez nazwy</string>
     <string name="code_restore">Przywróć</string>
-    <string name="code_delete">Usuń</string>
+    <string name="code_delete">Przenieś do kosza</string>
     <string name="code_delete_now">Usuń teraz</string>
     <string name="code_countdown_under_an_hour">za mniej niż godzinę</string>
     <plurals name="code_countdown_days">
@@ -277,7 +277,7 @@
     <string name="domain_error_invalid">Wpisz domenę, np. example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Pokaż kod dla %1$s</string>
-    <string name="code_ghost_warning">Usunięty. Wyłącz teraz 2FA w %1$s, w przeciwnym razie możesz stracić dostęp.</string>
+    <string name="code_ghost_warning">Przeniesiony do kosza. Wyłącz teraz 2FA w %1$s, w przeciwnym razie możesz stracić dostęp.</string>
     <string name="code_key_destroyed">Klucz zniszczony</string>
     <string name="code_a11y">Kod %1$s</string>
     <string name="code_show_a11y">pokazać kod</string>

@@ -20,7 +20,11 @@ enum class PasskeyState {
 
 enum class PasskeyAction { MOVE_TO_TRASH, RESTORE, DELETE_FOR_GOOD }
 
-/** What a top-bar button looks like; the action is separate because two looks share it. */
+/**
+ * What a top-bar button looks like; the action is separate because two looks share it. Every deletion
+ * for good looks [DELETE_NOW], also on a broken entry outside the trash, so its icon, colour and words
+ * follow from the look (setup-settings-info-tabs M25, T16).
+ */
 enum class ButtonLook { DELETE, RESTORE, DELETE_NOW }
 
 data class CardButton(val look: ButtonLook, val action: PasskeyAction)
@@ -37,21 +41,25 @@ fun swipeStartToEnd(state: PasskeyState): PasskeyAction? =
 
 /**
  * The row's TalkBack custom actions (M20, T20): exactly its swipes, start-to-end first, each with the
- * look the card uses for the same action. Equals [cardButtons] for every state (M3's symmetry).
+ * look the card uses for the same action. Equals [cardButtons] for every state (M3's symmetry); every
+ * deletion for good looks Delete now (setup-settings-info-tabs M25, T16).
  */
 fun listRowActions(state: PasskeyState): List<CardButton> =
-    listOfNotNull(swipeStartToEnd(state), swipeEndToStart(state)).map { CardButton(lookOf(state, it), it) }
+    listOfNotNull(swipeStartToEnd(state), swipeEndToStart(state)).map { CardButton(lookOf(it), it) }
 
-private fun lookOf(state: PasskeyState, action: PasskeyAction): ButtonLook = when (action) {
+private fun lookOf(action: PasskeyAction): ButtonLook = when (action) {
     PasskeyAction.MOVE_TO_TRASH -> ButtonLook.DELETE
     PasskeyAction.RESTORE -> ButtonLook.RESTORE
-    PasskeyAction.DELETE_FOR_GOOD -> if (state.isGhost) ButtonLook.DELETE_NOW else ButtonLook.DELETE
+    PasskeyAction.DELETE_FOR_GOOD -> ButtonLook.DELETE_NOW
 }
 
-/** The detail top bar's actions, in display order (the last one sits at the end). */
+/**
+ * The detail top bar's actions, in display order (the last one sits at the end). Every deletion for
+ * good looks Delete now, also on a broken entry outside the trash (setup-settings-info-tabs M25, T16).
+ */
 fun cardButtons(state: PasskeyState): List<CardButton> = when (state) {
     PasskeyState.WORKING -> listOf(CardButton(ButtonLook.DELETE, PasskeyAction.MOVE_TO_TRASH))
-    PasskeyState.BROKEN -> listOf(CardButton(ButtonLook.DELETE, PasskeyAction.DELETE_FOR_GOOD))
+    PasskeyState.BROKEN -> listOf(CardButton(ButtonLook.DELETE_NOW, PasskeyAction.DELETE_FOR_GOOD))
     PasskeyState.GHOST -> listOf(
         CardButton(ButtonLook.RESTORE, PasskeyAction.RESTORE),
         CardButton(ButtonLook.DELETE_NOW, PasskeyAction.DELETE_FOR_GOOD),

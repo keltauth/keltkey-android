@@ -50,8 +50,8 @@ class PasskeyActionsTest {
     }
 
     @Test
-    fun brokenCardOffersDeleteThatDeletesForGood() {
-        assertEquals(listOf(CardButton(DELETE, DELETE_FOR_GOOD)), cardButtons(BROKEN))
+    fun brokenCardOffersDeleteNow() {
+        assertEquals(listOf(CardButton(DELETE_NOW, DELETE_FOR_GOOD)), cardButtons(BROKEN))
     }
 
     @Test
@@ -73,8 +73,8 @@ class PasskeyActionsTest {
     }
 
     @Test
-    fun brokenRowOffersDelete() {
-        assertEquals(listOf(CardButton(DELETE, DELETE_FOR_GOOD)), listRowActions(BROKEN))
+    fun brokenRowOffersDeleteNow() {
+        assertEquals(listOf(CardButton(DELETE_NOW, DELETE_FOR_GOOD)), listRowActions(BROKEN))
     }
 
     @Test

@@ -96,12 +96,12 @@
     <string name="restore">Palauta</string>
     <string name="delete_now">Poista nyt</string>
     <string name="prompt_delete_title">Poista avainkoodi %1$s pysyvästi</string>
-    <string name="deleted_pill">Poistettu</string>
+    <string name="deleted_pill">Roskakorissa</string>
     <string name="explain_deleted">Poistetaan pysyvästi %1$s. Palauta se, jos haluat säilyttää sen.</string>
     <string name="explain_deleted_broken">Poistetaan %1$s.</string>
     <string name="label_scheduled_deletion">Ajastettu poisto:</string>
     <string name="scheduled_deletion_none">ei mitään</string>
-    <string name="ghost_row_a11y">poistettu, poistetaan %1$s</string>
+    <string name="ghost_row_a11y">siirretty roskakoriin, poistetaan %1$s</string>
     <string name="countdown_under_an_hour">alle tunnin kuluttua</string>
     <plurals name="countdown_days">
         <item quantity="one">%d päivän kuluttua</item>
@@ -111,7 +111,7 @@
         <item quantity="one">%d tunnin kuluttua</item>
         <item quantity="other">%d tunnin kuluttua</item>
     </plurals>
-    <string name="recently_deleted_header">Äskettäin poistetut (%1$d)</string>
+    <string name="recently_deleted_header">Roskakori (%1$d)</string>
     <string name="section_collapsed">tiivistetty</string>
     <string name="section_expanded">laajennettu</string>
     <string name="section_show">laajenna</string>
@@ -119,7 +119,7 @@
     <string name="attestation_tag_none">ei attestointia</string>
     <string name="attestation_tag_android_key_via_client">android-key (välitetty selaimelle)</string>
     <string name="never">ei koskaan</string>
-    <string name="delete">Poista</string>
+    <string name="delete">Siirrä roskakoriin</string>
     <string name="cancel">Peru</string>
     <string name="edit_name">Muokkaa nimeä</string>
     <string name="edit_name_title">Muokkaa nimeä</string>
@@ -142,12 +142,12 @@
     <string name="explain_code_sha1">Sivusto käyttää koodeissaan SHA-1:tä, kuten useimmat sivustot. SHA-1:n tunnetut heikkoudet eivät vaikuta tähän käyttöön.</string>
     <string name="explain_code_sha256">Sivusto käyttää koodeissaan SHA-256:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>
     <string name="explain_code_sha512">Sivusto käyttää koodeissaan SHA-512:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>
-    <string name="code_deleted_pill">Poistettu</string>
+    <string name="code_deleted_pill">Roskakorissa</string>
     <string name="code_broken_pill">Viallinen</string>
     <string name="explain_code_deleted">Poistetaan pysyvästi %1$s. Palauta se, jos haluat säilyttää sen.</string>
     <string name="explain_code_deleted_broken">Poistetaan %1$s.</string>
-    <string name="code_ghost_row_a11y">poistettu, poistetaan %1$s</string>
-    <string name="codes_recently_deleted_header">Äskettäin poistetut (%1$d)</string>
+    <string name="code_ghost_row_a11y">siirretty roskakoriin, poistetaan %1$s</string>
+    <string name="codes_recently_deleted_header">Roskakori (%1$d)</string>
     <string name="code_label_created">Luotu:</string>
     <string name="code_label_last_used">Viimeksi käytetty:</string>
     <string name="code_label_scheduled_deletion">Ajastettu poisto:</string>
@@ -155,7 +155,7 @@
     <string name="code_never">ei koskaan</string>
     <string name="code_unnamed_account">Nimetön tili</string>
     <string name="code_restore">Palauta</string>
-    <string name="code_delete">Poista</string>
+    <string name="code_delete">Siirrä roskakoriin</string>
     <string name="code_delete_now">Poista nyt</string>
     <string name="code_countdown_under_an_hour">alle tunnin kuluttua</string>
     <plurals name="code_countdown_days">
@@ -259,7 +259,7 @@
     <string name="domain_error_invalid">Anna verkkotunnus, esimerkiksi example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Näytä palvelun %1$s koodi</string>
-    <string name="code_ghost_warning">Poistettu. Poista 2FA nyt käytöstä palvelussa %1$s, muuten voit menettää pääsyn.</string>
+    <string name="code_ghost_warning">Siirretty roskakoriin. Poista 2FA nyt käytöstä palvelussa %1$s, muuten voit menettää pääsyn.</string>
     <string name="code_key_destroyed">Avain tuhottu</string>
     <string name="code_a11y">Koodi %1$s</string>
     <string name="code_show_a11y">näytä koodi</string>

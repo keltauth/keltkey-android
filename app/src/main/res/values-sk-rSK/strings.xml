@@ -96,12 +96,12 @@
     <string name="restore">Obnoviť</string>
     <string name="delete_now">Odstrániť teraz</string>
     <string name="prompt_delete_title">Natrvalo odstrániť prístupový kľúč pre %1$s</string>
-    <string name="deleted_pill">Odstránený</string>
+    <string name="deleted_pill">V koši</string>
     <string name="explain_deleted">Bude natrvalo odstránený %1$s. Ak si ho chcete ponechať, obnovte ho.</string>
     <string name="explain_deleted_broken">Bude vymazaný %1$s.</string>
     <string name="label_scheduled_deletion">Plánované odstránenie:</string>
     <string name="scheduled_deletion_none">žiadne</string>
-    <string name="ghost_row_a11y">odstránený, bude vymazaný %1$s</string>
+    <string name="ghost_row_a11y">presunutý do koša, bude vymazaný %1$s</string>
     <string name="countdown_under_an_hour">o menej ako hodinu</string>
     <plurals name="countdown_days">
         <item quantity="one">o %d deň</item>
@@ -115,7 +115,7 @@
         <item quantity="many">o %d hodiny</item>
         <item quantity="other">o %d hodín</item>
     </plurals>
-    <string name="recently_deleted_header">Nedávno odstránené (%1$d)</string>
+    <string name="recently_deleted_header">Kôš (%1$d)</string>
     <string name="section_collapsed">zbalené</string>
     <string name="section_expanded">rozbalené</string>
     <string name="section_show">rozbaliť</string>
@@ -123,7 +123,7 @@
     <string name="attestation_tag_none">žiadny</string>
     <string name="attestation_tag_android_key_via_client">android-key (odovzdané prehliadaču)</string>
     <string name="never">nikdy</string>
-    <string name="delete">Odstrániť</string>
+    <string name="delete">Presunúť do koša</string>
     <string name="cancel">Zrušiť</string>
     <string name="edit_name">Upraviť názov</string>
     <string name="edit_name_title">Upraviť názov</string>
@@ -148,12 +148,12 @@
     <string name="explain_code_sha1">Web používa pre svoje kódy SHA-1, rovnako ako väčšina webov. Známe slabiny SHA-1 sa tohto použitia netýkajú.</string>
     <string name="explain_code_sha256">Web používa pre svoje kódy SHA-256. Je to novší algoritmus než SHA-1, ktorý používa väčšina webov.</string>
     <string name="explain_code_sha512">Web používa pre svoje kódy SHA-512. Je to novší algoritmus než SHA-1, ktorý používa väčšina webov.</string>
-    <string name="code_deleted_pill">Odstránený</string>
+    <string name="code_deleted_pill">V koši</string>
     <string name="code_broken_pill">Nefunkčný</string>
     <string name="explain_code_deleted">Bude natrvalo odstránený %1$s. Ak si ho chcete ponechať, obnovte ho.</string>
     <string name="explain_code_deleted_broken">Bude vymazaný %1$s.</string>
-    <string name="code_ghost_row_a11y">odstránený, bude vymazaný %1$s</string>
-    <string name="codes_recently_deleted_header">Nedávno odstránené (%1$d)</string>
+    <string name="code_ghost_row_a11y">presunutý do koša, bude vymazaný %1$s</string>
+    <string name="codes_recently_deleted_header">Kôš (%1$d)</string>
     <string name="code_label_created">Vytvorené:</string>
     <string name="code_label_last_used">Naposledy použité:</string>
     <string name="code_label_scheduled_deletion">Plánované odstránenie:</string>
@@ -161,7 +161,7 @@
     <string name="code_never">nikdy</string>
     <string name="code_unnamed_account">Účet bez názvu</string>
     <string name="code_restore">Obnoviť</string>
-    <string name="code_delete">Odstrániť</string>
+    <string name="code_delete">Presunúť do koša</string>
     <string name="code_delete_now">Odstrániť teraz</string>
     <string name="code_countdown_under_an_hour">o menej ako hodinu</string>
     <plurals name="code_countdown_days">
@@ -277,7 +277,7 @@
     <string name="domain_error_invalid">Zadajte doménu, napríklad example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Zobraziť kód pre %1$s</string>
-    <string name="code_ghost_warning">Odstránený. Vypnite teraz 2FA na %1$s, inak môžete prísť o prístup.</string>
+    <string name="code_ghost_warning">Presunutý do koša. Vypnite teraz 2FA na %1$s, inak môžete prísť o prístup.</string>
     <string name="code_key_destroyed">Kľúč zničený</string>
     <string name="code_a11y">Kód %1$s</string>
     <string name="code_show_a11y">zobraziť kód</string>

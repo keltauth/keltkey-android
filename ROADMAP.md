@@ -60,11 +60,12 @@ Status markers: **✅** complete and device-verified · **◩** implemented, ver
      - while KeltKey is turned off after the first setup, the Settings tab shows a **badge** and the Passkeys and Codes lists show a **dismissible card** with *Open passkey settings*, which opens Android's passkey settings, hidden until the next fresh start once closed;
      - the Welcome page's intro and sync paragraph cover codes;
      - every text uses one **key-storage vocabulary**: a key is kept in StrongBox or protected by the TEE, and it cannot be exported;
+     - the trash is named *Trash*: *Move to trash*, a *Trash (N)* section and an *In trash* pill, with *Delete now* only for a deletion for good, also on a broken entry;
      - the **product name** "KeltKey" is used in every running text, and the app name derives from it; the debug build is shown as "KeltKey Beta", with its package `net.keltsch.keltkey.dev` and its data unchanged;
      - the splash screen has a **black background in the dark theme**;
      - the README shows the **screen graphs** of the start, the navigation and adding a code.
 
-     Implemented in code; the Pixel 7 device checks 170–196 have not been run yet (see the [device-test checklist](.kiro/specs/setup-settings-info-tabs/device-test.md)).
+     Implemented in code; the Pixel 7 device checks 170–197 have not been run yet (see the [device-test checklist](.kiro/specs/setup-settings-info-tabs/device-test.md)).
 2. ✅ **Android key attestation** — support the WebAuthn `android-key` attestation format. This comes directly after 1a, before any other goal.
    Implemented: KeltKey answers `android-key` when a site asks for attestation (`indirect`, `direct` or `enterprise`) and `none` otherwise; if the phone cannot attest the key it falls back to `none`. Verified on a Pixel 7 with webauthn.io (StrongBox, also offline; see the [device test](.kiro/specs/android-key-attestation/device-test.md)). A QR-code registration from a computer still gets `none`, because CTAP2 does not pass the attestation preference on.
 3. ✅ **Security key for a computer** — use the phone as a FIDO2 authenticator for other devices via hybrid/caBLE (QR code + Bluetooth).

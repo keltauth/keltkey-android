@@ -96,12 +96,12 @@
     <string name="restore">Herstellen</string>
     <string name="delete_now">Nu verwijderen</string>
     <string name="prompt_delete_title">Toegangssleutel voor %1$s definitief verwijderen</string>
-    <string name="deleted_pill">Verwijderd</string>
+    <string name="deleted_pill">In prullenbak</string>
     <string name="explain_deleted">Wordt %1$s definitief verwijderd. Herstel de toegangssleutel om hem te behouden.</string>
     <string name="explain_deleted_broken">Wordt %1$s gewist.</string>
     <string name="label_scheduled_deletion">Geplande verwijdering:</string>
     <string name="scheduled_deletion_none">geen</string>
-    <string name="ghost_row_a11y">verwijderd, wordt %1$s gewist</string>
+    <string name="ghost_row_a11y">naar prullenbak verplaatst, wordt %1$s gewist</string>
     <string name="countdown_under_an_hour">over minder dan een uur</string>
     <plurals name="countdown_days">
         <item quantity="one">over %d dag</item>
@@ -111,7 +111,7 @@
         <item quantity="one">over %d uur</item>
         <item quantity="other">over %d uur</item>
     </plurals>
-    <string name="recently_deleted_header">Onlangs verwijderd (%1$d)</string>
+    <string name="recently_deleted_header">Prullenbak (%1$d)</string>
     <string name="section_collapsed">samengevouwen</string>
     <string name="section_expanded">uitgevouwen</string>
     <string name="section_show">tonen</string>
@@ -119,7 +119,7 @@
     <string name="attestation_tag_none">geen</string>
     <string name="attestation_tag_android_key_via_client">android-key (doorgegeven aan de browser)</string>
     <string name="never">nooit</string>
-    <string name="delete">Verwijderen</string>
+    <string name="delete">Naar prullenbak verplaatsen</string>
     <string name="cancel">Annuleren</string>
     <string name="edit_name">Naam bewerken</string>
     <string name="edit_name_title">Naam bewerken</string>
@@ -142,12 +142,12 @@
     <string name="explain_code_sha1">De site gebruikt SHA-1 voor zijn codes, zoals de meeste sites. De bekende zwakheden van SHA-1 hebben geen invloed op dit gebruik.</string>
     <string name="explain_code_sha256">De site gebruikt SHA-256 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
     <string name="explain_code_sha512">De site gebruikt SHA-512 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
-    <string name="code_deleted_pill">Verwijderd</string>
+    <string name="code_deleted_pill">In prullenbak</string>
     <string name="code_broken_pill">Defect</string>
     <string name="explain_code_deleted">Wordt %1$s definitief verwijderd. Herstel de code om hem te behouden.</string>
     <string name="explain_code_deleted_broken">Wordt %1$s gewist.</string>
-    <string name="code_ghost_row_a11y">verwijderd, wordt %1$s gewist</string>
-    <string name="codes_recently_deleted_header">Onlangs verwijderd (%1$d)</string>
+    <string name="code_ghost_row_a11y">naar prullenbak verplaatst, wordt %1$s gewist</string>
+    <string name="codes_recently_deleted_header">Prullenbak (%1$d)</string>
     <string name="code_label_created">Gemaakt:</string>
     <string name="code_label_last_used">Laatst gebruikt:</string>
     <string name="code_label_scheduled_deletion">Geplande verwijdering:</string>
@@ -155,7 +155,7 @@
     <string name="code_never">nooit</string>
     <string name="code_unnamed_account">Naamloos account</string>
     <string name="code_restore">Herstellen</string>
-    <string name="code_delete">Verwijderen</string>
+    <string name="code_delete">Naar prullenbak verplaatsen</string>
     <string name="code_delete_now">Nu verwijderen</string>
     <string name="code_countdown_under_an_hour">over minder dan een uur</string>
     <plurals name="code_countdown_days">
@@ -259,7 +259,7 @@
     <string name="domain_error_invalid">Voer een domein in, zoals example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Code voor %1$s tonen</string>
-    <string name="code_ghost_warning">Verwijderd. Schakel nu 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>
+    <string name="code_ghost_warning">Naar prullenbak verplaatst. Schakel nu 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>
     <string name="code_key_destroyed">Sleutel vernietigd</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">tonen</string>

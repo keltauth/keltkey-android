@@ -100,12 +100,12 @@
     <string name="restore">استعادة</string>
     <string name="delete_now">الحذف الآن</string>
     <string name="prompt_delete_title">حذف مفتاح المرور ⁨%1$s⁩ نهائيًا</string>
-    <string name="deleted_pill">محذوف</string>
+    <string name="deleted_pill">في المهملات</string>
     <string name="explain_deleted">سيتم حذفه نهائيًا %1$s. استعِده للاحتفاظ به.</string>
     <string name="explain_deleted_broken">ستتم إزالته %1$s.</string>
     <string name="label_scheduled_deletion">الحذف المُجدوَل:</string>
     <string name="scheduled_deletion_none">لا يوجد</string>
-    <string name="ghost_row_a11y">محذوف، ستتم إزالته %1$s</string>
+    <string name="ghost_row_a11y">تم نقله إلى المهملات، ستتم إزالته %1$s</string>
     <string name="countdown_under_an_hour">خلال أقل من ساعة</string>
     <plurals name="countdown_days">
         <item quantity="zero">خلال %d يوم</item>
@@ -123,7 +123,7 @@
         <item quantity="many">خلال %d ساعة</item>
         <item quantity="other">خلال %d ساعة</item>
     </plurals>
-    <string name="recently_deleted_header">المحذوفة مؤخرًا (%1$d)</string>
+    <string name="recently_deleted_header">المهملات (%1$d)</string>
     <string name="section_collapsed">تم التصغير</string>
     <string name="section_expanded">تم التوسيع</string>
     <string name="section_show">توسيع</string>
@@ -131,7 +131,7 @@
     <string name="attestation_tag_none">لا توجد</string>
     <string name="attestation_tag_android_key_via_client">‏android-key (تم تسليمه إلى المتصفّح)</string>
     <string name="never">أبدًا</string>
-    <string name="delete">حذف</string>
+    <string name="delete">نقل إلى المهملات</string>
     <string name="cancel">إلغاء</string>
     <string name="edit_name">تعديل الاسم</string>
     <string name="edit_name_title">تعديل الاسم</string>
@@ -158,12 +158,12 @@
     <string name="explain_code_sha1">يستخدم الموقع SHA-1 لرموزه، مثل معظم المواقع. ولا تؤثر نقاط الضعف المعروفة في SHA-1 على هذا الاستخدام.</string>
     <string name="explain_code_sha256">يستخدم الموقع SHA-256 لرموزه، وهي خوارزمية أحدث من SHA-1 التي تستخدمها معظم المواقع.</string>
     <string name="explain_code_sha512">يستخدم الموقع SHA-512 لرموزه، وهي خوارزمية أحدث من SHA-1 التي تستخدمها معظم المواقع.</string>
-    <string name="code_deleted_pill">محذوف</string>
+    <string name="code_deleted_pill">في المهملات</string>
     <string name="code_broken_pill">معطَّل</string>
     <string name="explain_code_deleted">سيتم حذفه نهائيًا %1$s. استعِده للاحتفاظ به.</string>
     <string name="explain_code_deleted_broken">ستتم إزالته %1$s.</string>
-    <string name="code_ghost_row_a11y">محذوف، ستتم إزالته %1$s</string>
-    <string name="codes_recently_deleted_header">المحذوفة مؤخرًا (%1$d)</string>
+    <string name="code_ghost_row_a11y">تم نقله إلى المهملات، ستتم إزالته %1$s</string>
+    <string name="codes_recently_deleted_header">المهملات (%1$d)</string>
     <string name="code_label_created">تاريخ الإنشاء:</string>
     <string name="code_label_last_used">آخر استخدام:</string>
     <string name="code_label_scheduled_deletion">الحذف المُجدوَل:</string>
@@ -171,7 +171,7 @@
     <string name="code_never">أبدًا</string>
     <string name="code_unnamed_account">حساب بلا اسم</string>
     <string name="code_restore">استعادة</string>
-    <string name="code_delete">حذف</string>
+    <string name="code_delete">نقل إلى المهملات</string>
     <string name="code_delete_now">الحذف الآن</string>
     <string name="code_countdown_under_an_hour">خلال أقل من ساعة</string>
     <plurals name="code_countdown_days">
@@ -299,7 +299,7 @@
     <string name="domain_error_invalid">أدخل نطاقًا مثل example.com.</string>
     <string name="code_period">%1$d ث</string>
     <string name="code_prompt_title">عرض رمز ⁨%1$s⁩</string>
-    <string name="code_ghost_warning">محذوف. أوقف المصادقة الثنائية (2FA) في ⁨%1$s⁩ الآن، وإلا فقد تفقد إمكانية الوصول.</string>
+    <string name="code_ghost_warning">تم نقله إلى المهملات. أوقف المصادقة الثنائية (2FA) في %1$s الآن، وإلا فقد تفقد إمكانية الوصول.</string>
     <string name="code_key_destroyed">تم إتلاف المفتاح</string>
     <string name="code_a11y">الرمز %1$s</string>
     <string name="code_show_a11y">عرض الرمز</string>

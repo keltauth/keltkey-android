@@ -95,12 +95,12 @@
     <string name="restore">Restabilește</string>
     <string name="delete_now">Șterge acum</string>
     <string name="prompt_delete_title">Șterge definitiv cheia de acces pentru %1$s</string>
-    <string name="deleted_pill">Ștearsă</string>
+    <string name="deleted_pill">În coșul de gunoi</string>
     <string name="explain_deleted">Va fi ștearsă definitiv %1$s. Restabilește-o ca să o păstrezi.</string>
     <string name="explain_deleted_broken">Va fi eliminată %1$s.</string>
     <string name="label_scheduled_deletion">Ștergere programată:</string>
     <string name="scheduled_deletion_none">niciuna</string>
-    <string name="ghost_row_a11y">ștearsă, va fi eliminată %1$s</string>
+    <string name="ghost_row_a11y">mutată în coșul de gunoi, va fi eliminată %1$s</string>
     <string name="countdown_under_an_hour">în mai puțin de o oră</string>
     <plurals name="countdown_days">
         <item quantity="one">în %d zi</item>
@@ -112,7 +112,7 @@
         <item quantity="few">în %d ore</item>
         <item quantity="other">în %d de ore</item>
     </plurals>
-    <string name="recently_deleted_header">Șterse recent (%1$d)</string>
+    <string name="recently_deleted_header">Coș de gunoi (%1$d)</string>
     <string name="section_collapsed">restrâns</string>
     <string name="section_expanded">extins</string>
     <string name="section_show">extinde</string>
@@ -120,7 +120,7 @@
     <string name="attestation_tag_none">niciuna</string>
     <string name="attestation_tag_android_key_via_client">android-key (transmisă browserului)</string>
     <string name="never">niciodată</string>
-    <string name="delete">Șterge</string>
+    <string name="delete">Mută în coșul de gunoi</string>
     <string name="cancel">Anulează</string>
     <string name="edit_name">Editează numele</string>
     <string name="edit_name_title">Editează numele</string>
@@ -144,12 +144,12 @@
     <string name="explain_code_sha1">Site-ul folosește SHA-1 pentru codurile sale, ca majoritatea site-urilor. Punctele slabe cunoscute ale SHA-1 nu afectează această utilizare.</string>
     <string name="explain_code_sha256">Site-ul folosește SHA-256 pentru codurile sale. Este un algoritm mai nou decât SHA-1, pe care îl folosesc majoritatea site-urilor.</string>
     <string name="explain_code_sha512">Site-ul folosește SHA-512 pentru codurile sale. Este un algoritm mai nou decât SHA-1, pe care îl folosesc majoritatea site-urilor.</string>
-    <string name="code_deleted_pill">Șters</string>
+    <string name="code_deleted_pill">În coșul de gunoi</string>
     <string name="code_broken_pill">Nefuncțional</string>
     <string name="explain_code_deleted">Va fi șters definitiv %1$s. Restabilește-l ca să-l păstrezi.</string>
     <string name="explain_code_deleted_broken">Va fi eliminat %1$s.</string>
-    <string name="code_ghost_row_a11y">șters, va fi eliminat %1$s</string>
-    <string name="codes_recently_deleted_header">Șterse recent (%1$d)</string>
+    <string name="code_ghost_row_a11y">mutat în coșul de gunoi, va fi eliminat %1$s</string>
+    <string name="codes_recently_deleted_header">Coș de gunoi (%1$d)</string>
     <string name="code_label_created">Creat:</string>
     <string name="code_label_last_used">Folosită ultima dată:</string>
     <string name="code_label_scheduled_deletion">Ștergere programată:</string>
@@ -157,7 +157,7 @@
     <string name="code_never">niciodată</string>
     <string name="code_unnamed_account">Cont fără nume</string>
     <string name="code_restore">Restabilește</string>
-    <string name="code_delete">Șterge</string>
+    <string name="code_delete">Mută în coșul de gunoi</string>
     <string name="code_delete_now">Șterge acum</string>
     <string name="code_countdown_under_an_hour">în mai puțin de o oră</string>
     <plurals name="code_countdown_days">
@@ -267,7 +267,7 @@
     <string name="domain_error_invalid">Introdu un domeniu, de exemplu example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Afișează codul pentru %1$s</string>
-    <string name="code_ghost_warning">Șters. Dezactivează acum 2FA pe %1$s, altfel poți pierde accesul.</string>
+    <string name="code_ghost_warning">Mutat în coșul de gunoi. Dezactivează acum 2FA pe %1$s, altfel poți pierde accesul.</string>
     <string name="code_key_destroyed">Cheie distrusă</string>
     <string name="code_a11y">Cod %1$s</string>
     <string name="code_show_a11y">afișează codul</string>

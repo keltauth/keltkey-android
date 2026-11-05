@@ -97,12 +97,12 @@
     <string name="restore">恢复</string>
     <string name="delete_now">立即删除</string>
     <string name="prompt_delete_title">永久删除 %1$s 的通行密钥</string>
-    <string name="deleted_pill">已删除</string>
+    <string name="deleted_pill">在回收站中</string>
     <string name="explain_deleted">将于 %1$s永久删除。如需保留，请恢复此通行密钥。</string>
     <string name="explain_deleted_broken">将于 %1$s移除。</string>
     <string name="label_scheduled_deletion">计划删除时间：</string>
     <string name="scheduled_deletion_none">无</string>
-    <string name="ghost_row_a11y">已删除，将于 %1$s移除</string>
+    <string name="ghost_row_a11y">已移至回收站，将于 %1$s移除</string>
     <string name="countdown_under_an_hour">1 小时内</string>
     <plurals name="countdown_days">
         <item quantity="other">%d 天后</item>
@@ -110,7 +110,7 @@
     <plurals name="countdown_hours">
         <item quantity="other">%d 小时后</item>
     </plurals>
-    <string name="recently_deleted_header">最近删除（%1$d）</string>
+    <string name="recently_deleted_header">回收站（%1$d）</string>
     <string name="section_collapsed">已收起</string>
     <string name="section_expanded">已展开</string>
     <string name="section_show">展开</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">无</string>
     <string name="attestation_tag_android_key_via_client">android-key（已交给浏览器）</string>
     <string name="never">从未使用</string>
-    <string name="delete">删除</string>
+    <string name="delete">移至回收站</string>
     <string name="cancel">取消</string>
     <string name="edit_name">修改名称</string>
     <string name="edit_name_title">修改名称</string>
@@ -140,12 +140,12 @@
     <string name="explain_code_sha1">该网站与大多数网站一样，使用 SHA-1 生成验证码。SHA-1 的已知弱点不影响这种用法。</string>
     <string name="explain_code_sha256">该网站使用 SHA-256 生成验证码。它比大多数网站使用的 SHA-1 更新。</string>
     <string name="explain_code_sha512">该网站使用 SHA-512 生成验证码。它比大多数网站使用的 SHA-1 更新。</string>
-    <string name="code_deleted_pill">已删除</string>
+    <string name="code_deleted_pill">在回收站中</string>
     <string name="code_broken_pill">已失效</string>
     <string name="explain_code_deleted">将于 %1$s永久删除。如需保留，请恢复此验证码。</string>
     <string name="explain_code_deleted_broken">将于 %1$s移除。</string>
-    <string name="code_ghost_row_a11y">已删除，将于 %1$s移除</string>
-    <string name="codes_recently_deleted_header">最近删除（%1$d）</string>
+    <string name="code_ghost_row_a11y">已移至回收站，将于 %1$s移除</string>
+    <string name="codes_recently_deleted_header">回收站（%1$d）</string>
     <string name="code_label_created">创建时间：</string>
     <string name="code_label_last_used">上次使用时间：</string>
     <string name="code_label_scheduled_deletion">计划删除时间：</string>
@@ -153,7 +153,7 @@
     <string name="code_never">从未使用</string>
     <string name="code_unnamed_account">未命名的账号</string>
     <string name="code_restore">恢复</string>
-    <string name="code_delete">删除</string>
+    <string name="code_delete">移至回收站</string>
     <string name="code_delete_now">立即删除</string>
     <string name="code_countdown_under_an_hour">1 小时内</string>
     <plurals name="code_countdown_days">
@@ -251,7 +251,7 @@
     <string name="domain_error_invalid">请输入域名，例如 example.com。</string>
     <string name="code_period">%1$d 秒</string>
     <string name="code_prompt_title">显示 %1$s 的验证码</string>
-    <string name="code_ghost_warning">已删除。请立即在 %1$s 关闭 2FA，否则您可能会失去访问权限。</string>
+    <string name="code_ghost_warning">已移至回收站。请立即在 %1$s 关闭 2FA，否则您可能会失去访问权限。</string>
     <string name="code_key_destroyed">密钥已销毁</string>
     <string name="code_a11y">验证码 %1$s</string>
     <string name="code_show_a11y">显示验证码</string>

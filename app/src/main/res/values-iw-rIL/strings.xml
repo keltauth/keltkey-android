@@ -101,12 +101,12 @@
     <string name="restore">שחזור</string>
     <string name="delete_now">מחיקה עכשיו</string>
     <string name="prompt_delete_title">מחיקה לצמיתות של מפתח הגישה ⁨%1$s⁩</string>
-    <string name="deleted_pill">נמחק</string>
+    <string name="deleted_pill">באשפה</string>
     <string name="explain_deleted">יימחק לצמיתות %1$s. כדי לשמור אותו, צריך לשחזר אותו.</string>
     <string name="explain_deleted_broken">יוסר %1$s.</string>
     <string name="label_scheduled_deletion">מחיקה מתוזמנת:</string>
     <string name="scheduled_deletion_none">אין</string>
-    <string name="ghost_row_a11y">נמחק, יוסר %1$s</string>
+    <string name="ghost_row_a11y">הועבר לאשפה, יוסר %1$s</string>
     <string name="countdown_under_an_hour">בעוד פחות משעה</string>
     <plurals name="countdown_days">
         <item quantity="one">בעוד %d יום</item>
@@ -118,7 +118,7 @@
         <item quantity="two">בעוד %d שעות</item>
         <item quantity="other">בעוד %d שעות</item>
     </plurals>
-    <string name="recently_deleted_header">נמחקו לאחרונה (%1$d)</string>
+    <string name="recently_deleted_header">אשפה (%1$d)</string>
     <string name="section_collapsed">בוצע כיווץ</string>
     <string name="section_expanded">בוצעה הרחבה</string>
     <string name="section_show">להרחיב</string>
@@ -126,7 +126,7 @@
     <string name="attestation_tag_none">אין</string>
     <string name="attestation_tag_android_key_via_client">‏android-key (נמסר לדפדפן)</string>
     <string name="never">אף פעם</string>
-    <string name="delete">מחיקה</string>
+    <string name="delete">העברה לאשפה</string>
     <string name="cancel">ביטול</string>
     <string name="edit_name">עריכת השם</string>
     <string name="edit_name_title">עריכת השם</string>
@@ -150,12 +150,12 @@
     <string name="explain_code_sha1">האתר משתמש ב-SHA-1 לקודים שלו, כמו רוב האתרים. החולשות הידועות של SHA-1 לא משפיעות על השימוש הזה.</string>
     <string name="explain_code_sha256">האתר משתמש ב-SHA-256 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>
     <string name="explain_code_sha512">האתר משתמש ב-SHA-512 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>
-    <string name="code_deleted_pill">נמחק</string>
+    <string name="code_deleted_pill">באשפה</string>
     <string name="code_broken_pill">פגום</string>
     <string name="explain_code_deleted">יימחק לצמיתות %1$s. כדי לשמור אותו, צריך לשחזר אותו.</string>
     <string name="explain_code_deleted_broken">יוסר %1$s.</string>
-    <string name="code_ghost_row_a11y">נמחק, יוסר %1$s</string>
-    <string name="codes_recently_deleted_header">נמחקו לאחרונה (%1$d)</string>
+    <string name="code_ghost_row_a11y">הועבר לאשפה, יוסר %1$s</string>
+    <string name="codes_recently_deleted_header">אשפה (%1$d)</string>
     <string name="code_label_created">תאריך יצירה:</string>
     <string name="code_label_last_used">שימוש אחרון:</string>
     <string name="code_label_scheduled_deletion">מחיקה מתוזמנת:</string>
@@ -163,7 +163,7 @@
     <string name="code_never">אף פעם</string>
     <string name="code_unnamed_account">חשבון ללא שם</string>
     <string name="code_restore">שחזור</string>
-    <string name="code_delete">מחיקה</string>
+    <string name="code_delete">העברה לאשפה</string>
     <string name="code_delete_now">מחיקה עכשיו</string>
     <string name="code_countdown_under_an_hour">בעוד פחות משעה</string>
     <plurals name="code_countdown_days">
@@ -273,7 +273,7 @@
     <string name="domain_error_invalid">יש להזין דומיין, למשל example.com.</string>
     <string name="code_period">%1$d שנ׳</string>
     <string name="code_prompt_title">הצגת הקוד עבור ⁨%1$s⁩</string>
-    <string name="code_ghost_warning">נמחק. יש להשבית עכשיו את האימות הדו-שלבי (2FA) ב-⁨%1$s⁩, אחרת הגישה עלולה להיחסם.</string>
+    <string name="code_ghost_warning">הועבר לאשפה. יש להשבית עכשיו את האימות הדו-שלבי (2FA) ב-%1$s, אחרת הגישה עלולה להיחסם.</string>
     <string name="code_key_destroyed">המפתח הושמד</string>
     <string name="code_a11y">קוד %1$s</string>
     <string name="code_show_a11y">להציג את הקוד</string>

@@ -95,12 +95,12 @@
     <string name="restore">Wiederherstellen</string>
     <string name="delete_now">Jetzt löschen</string>
     <string name="prompt_delete_title">Passkey für %1$s endgültig löschen</string>
-    <string name="deleted_pill">Gelöscht</string>
+    <string name="deleted_pill">Im Papierkorb</string>
     <string name="explain_deleted">Dieser Passkey wird %1$s endgültig gelöscht. Stelle ihn wieder her, um ihn zu behalten.</string>
     <string name="explain_deleted_broken">Dieser Passkey wird %1$s entfernt.</string>
     <string name="label_scheduled_deletion">Geplante Löschung:</string>
     <string name="scheduled_deletion_none">keine</string>
-    <string name="ghost_row_a11y">gelöscht, wird %1$s entfernt</string>
+    <string name="ghost_row_a11y">in den Papierkorb verschoben, wird %1$s entfernt</string>
     <string name="countdown_under_an_hour">in weniger als einer Stunde</string>
     <plurals name="countdown_days">
         <item quantity="one">in %d Tag</item>
@@ -110,7 +110,7 @@
         <item quantity="one">in %d Stunde</item>
         <item quantity="other">in %d Stunden</item>
     </plurals>
-    <string name="recently_deleted_header">Kürzlich gelöscht (%1$d)</string>
+    <string name="recently_deleted_header">Papierkorb (%1$d)</string>
     <string name="section_collapsed">minimiert</string>
     <string name="section_expanded">maximiert</string>
     <string name="section_show">maximieren</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">keine</string>
     <string name="attestation_tag_android_key_via_client">android-key (an den Browser übergeben)</string>
     <string name="never">nie</string>
-    <string name="delete">Löschen</string>
+    <string name="delete">In den Papierkorb verschieben</string>
     <string name="cancel">Abbrechen</string>
     <string name="edit_name">Namen bearbeiten</string>
     <string name="edit_name_title">Namen bearbeiten</string>
@@ -141,12 +141,12 @@
     <string name="explain_code_sha1">Die Website verwendet für ihre Codes SHA-1, wie die meisten Websites. Die bekannten Schwächen von SHA-1 betreffen diese Verwendung nicht.</string>
     <string name="explain_code_sha256">Die Website verwendet für ihre Codes SHA-256. Es ist neuer als SHA-1, das die meisten Websites verwenden.</string>
     <string name="explain_code_sha512">Die Website verwendet für ihre Codes SHA-512. Es ist neuer als SHA-1, das die meisten Websites verwenden.</string>
-    <string name="code_deleted_pill">Gelöscht</string>
+    <string name="code_deleted_pill">Im Papierkorb</string>
     <string name="code_broken_pill">Defekt</string>
     <string name="explain_code_deleted">Dieser Code wird %1$s endgültig gelöscht. Stelle ihn wieder her, um ihn zu behalten.</string>
     <string name="explain_code_deleted_broken">Dieser Code wird %1$s entfernt.</string>
-    <string name="code_ghost_row_a11y">gelöscht, wird %1$s entfernt</string>
-    <string name="codes_recently_deleted_header">Kürzlich gelöscht (%1$d)</string>
+    <string name="code_ghost_row_a11y">in den Papierkorb verschoben, wird %1$s entfernt</string>
+    <string name="codes_recently_deleted_header">Papierkorb (%1$d)</string>
     <string name="code_label_created">Erstellt:</string>
     <string name="code_label_last_used">Zuletzt verwendet:</string>
     <string name="code_label_scheduled_deletion">Geplante Löschung:</string>
@@ -154,7 +154,7 @@
     <string name="code_never">nie</string>
     <string name="code_unnamed_account">Unbenanntes Konto</string>
     <string name="code_restore">Wiederherstellen</string>
-    <string name="code_delete">Löschen</string>
+    <string name="code_delete">In den Papierkorb verschieben</string>
     <string name="code_delete_now">Jetzt löschen</string>
     <string name="code_countdown_under_an_hour">in weniger als einer Stunde</string>
     <plurals name="code_countdown_days">
@@ -258,7 +258,7 @@
     <string name="domain_error_invalid">Gib eine Domain wie example.com ein.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Code für %1$s anzeigen</string>
-    <string name="code_ghost_warning">Gelöscht. Deaktiviere jetzt 2FA bei %1$s, sonst verlierst du womöglich den Zugang.</string>
+    <string name="code_ghost_warning">In den Papierkorb verschoben. Deaktiviere jetzt 2FA bei %1$s, sonst verlierst du womöglich den Zugang.</string>
     <string name="code_key_destroyed">Schlüssel zerstört</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">Code anzeigen</string>

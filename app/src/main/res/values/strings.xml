@@ -97,12 +97,12 @@
     <string name="restore">Restore</string>
     <string name="delete_now">Delete now</string>
     <string name="prompt_delete_title">Delete passkey for %1$s for good</string>
-    <string name="deleted_pill">Deleted</string>
+    <string name="deleted_pill">In trash</string>
     <string name="explain_deleted">Will be deleted for good %1$s. Restore it to keep it.</string>
     <string name="explain_deleted_broken">Will be removed %1$s.</string>
     <string name="label_scheduled_deletion">Scheduled deletion:</string>
     <string name="scheduled_deletion_none">none</string>
-    <string name="ghost_row_a11y">deleted, will be removed %1$s</string>
+    <string name="ghost_row_a11y">moved to trash, will be removed %1$s</string>
     <string name="countdown_under_an_hour">in less than an hour</string>
     <plurals name="countdown_days">
         <item quantity="one">in %d day</item>
@@ -112,7 +112,7 @@
         <item quantity="one">in %d hour</item>
         <item quantity="other">in %d hours</item>
     </plurals>
-    <string name="recently_deleted_header">Recently deleted (%1$d)</string>
+    <string name="recently_deleted_header">Trash (%1$d)</string>
     <string name="section_collapsed">collapsed</string>
     <string name="section_expanded">expanded</string>
     <string name="section_show">show</string>
@@ -121,7 +121,7 @@
     <string name="attestation_tag_none">none</string>
     <string name="attestation_tag_android_key_via_client">android-key (handed to the browser)</string>
     <string name="never">never</string>
-    <string name="delete">Delete</string>
+    <string name="delete">Move to trash</string>
     <string name="cancel">Cancel</string>
     <string name="edit_name">Edit name</string>
     <string name="edit_name_title">Edit name</string>
@@ -148,12 +148,12 @@
     <string name="explain_code_sha1">The site uses SHA-1 for its codes, as most sites do. The known weaknesses of SHA-1 do not affect this use.</string>
     <string name="explain_code_sha256">The site uses SHA-256 for its codes. It is newer than SHA-1, which most sites use.</string>
     <string name="explain_code_sha512">The site uses SHA-512 for its codes. It is newer than SHA-1, which most sites use.</string>
-    <string name="code_deleted_pill">Deleted</string>
+    <string name="code_deleted_pill">In trash</string>
     <string name="code_broken_pill">Broken</string>
     <string name="explain_code_deleted">Will be deleted for good %1$s. Restore it to keep it.</string>
     <string name="explain_code_deleted_broken">Will be removed %1$s.</string>
-    <string name="code_ghost_row_a11y">deleted, will be removed %1$s</string>
-    <string name="codes_recently_deleted_header">Recently deleted (%1$d)</string>
+    <string name="code_ghost_row_a11y">moved to trash, will be removed %1$s</string>
+    <string name="codes_recently_deleted_header">Trash (%1$d)</string>
     <string name="code_label_created">Created:</string>
     <string name="code_label_last_used">Last used:</string>
     <string name="code_label_scheduled_deletion">Scheduled deletion:</string>
@@ -161,7 +161,7 @@
     <string name="code_never">never</string>
     <string name="code_unnamed_account">Unnamed account</string>
     <string name="code_restore">Restore</string>
-    <string name="code_delete">Delete</string>
+    <string name="code_delete">Move to trash</string>
     <string name="code_delete_now">Delete now</string>
     <string name="code_countdown_under_an_hour">in less than an hour</string>
     <plurals name="code_countdown_days">
@@ -266,7 +266,7 @@
     <string name="code_period">%1$d s</string>
     <string name="code_digit_count" translatable="false">%1$d</string>
     <string name="code_prompt_title">Show code for %1$s</string>
-    <string name="code_ghost_warning">Deleted. Turn off 2FA at %1$s now, or you may lose access.</string>
+    <string name="code_ghost_warning">Moved to trash. Turn off 2FA at %1$s now, or you may lose access.</string>
     <string name="code_key_destroyed">Key destroyed</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">show code</string>

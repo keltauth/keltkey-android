@@ -97,12 +97,12 @@
     <string name="restore">복원</string>
     <string name="delete_now">지금 삭제</string>
     <string name="prompt_delete_title">%1$s의 패스키 영구 삭제</string>
-    <string name="deleted_pill">삭제됨</string>
+    <string name="deleted_pill">휴지통에 있음</string>
     <string name="explain_deleted">%1$s 영구적으로 삭제됩니다. 보관하려면 복원하세요.</string>
     <string name="explain_deleted_broken">%1$s 삭제됩니다.</string>
     <string name="label_scheduled_deletion">삭제 예정:</string>
     <string name="scheduled_deletion_none">없음</string>
-    <string name="ghost_row_a11y">삭제됨, %1$s 삭제 예정</string>
+    <string name="ghost_row_a11y">휴지통으로 이동됨, %1$s 삭제 예정</string>
     <string name="countdown_under_an_hour">1시간 이내</string>
     <plurals name="countdown_days">
         <item quantity="other">%d일 후</item>
@@ -110,7 +110,7 @@
     <plurals name="countdown_hours">
         <item quantity="other">%d시간 후</item>
     </plurals>
-    <string name="recently_deleted_header">최근 삭제된 항목(%1$d)</string>
+    <string name="recently_deleted_header">휴지통(%1$d)</string>
     <string name="section_collapsed">접은 상태</string>
     <string name="section_expanded">펼친 상태</string>
     <string name="section_show">확장</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">없음</string>
     <string name="attestation_tag_android_key_via_client">android-key(브라우저에 전달됨)</string>
     <string name="never">사용한 적 없음</string>
-    <string name="delete">삭제</string>
+    <string name="delete">휴지통으로 이동</string>
     <string name="cancel">취소</string>
     <string name="edit_name">이름 수정</string>
     <string name="edit_name_title">이름 수정</string>
@@ -140,12 +140,12 @@
     <string name="explain_code_sha1">이 사이트는 대부분의 사이트처럼 코드에 SHA-1을 사용합니다. SHA-1의 알려진 약점은 이 용도에 영향을 주지 않습니다.</string>
     <string name="explain_code_sha256">이 사이트는 코드에 SHA-256을 사용합니다. 이는 대부분의 사이트가 사용하는 SHA-1보다 새로운 알고리즘입니다.</string>
     <string name="explain_code_sha512">이 사이트는 코드에 SHA-512를 사용합니다. 이는 대부분의 사이트가 사용하는 SHA-1보다 새로운 알고리즘입니다.</string>
-    <string name="code_deleted_pill">삭제됨</string>
+    <string name="code_deleted_pill">휴지통에 있음</string>
     <string name="code_broken_pill">사용 불가</string>
     <string name="explain_code_deleted">%1$s 영구적으로 삭제됩니다. 보관하려면 복원하세요.</string>
     <string name="explain_code_deleted_broken">%1$s 삭제됩니다.</string>
-    <string name="code_ghost_row_a11y">삭제됨, %1$s 삭제 예정</string>
-    <string name="codes_recently_deleted_header">최근 삭제된 항목(%1$d)</string>
+    <string name="code_ghost_row_a11y">휴지통으로 이동됨, %1$s 삭제 예정</string>
+    <string name="codes_recently_deleted_header">휴지통(%1$d)</string>
     <string name="code_label_created">생성일:</string>
     <string name="code_label_last_used">마지막 사용:</string>
     <string name="code_label_scheduled_deletion">삭제 예정:</string>
@@ -153,7 +153,7 @@
     <string name="code_never">사용한 적 없음</string>
     <string name="code_unnamed_account">이름 없는 계정</string>
     <string name="code_restore">복원</string>
-    <string name="code_delete">삭제</string>
+    <string name="code_delete">휴지통으로 이동</string>
     <string name="code_delete_now">지금 삭제</string>
     <string name="code_countdown_under_an_hour">1시간 이내</string>
     <plurals name="code_countdown_days">
@@ -251,7 +251,7 @@
     <string name="domain_error_invalid">example.com과 같은 도메인을 입력하세요.</string>
     <string name="code_period">%1$d초</string>
     <string name="code_prompt_title">%1$s의 코드 표시</string>
-    <string name="code_ghost_warning">삭제됨. 지금 %1$s에서 2FA를 사용 중지하세요. 그러지 않으면 액세스 권한을 잃을 수 있습니다.</string>
+    <string name="code_ghost_warning">휴지통으로 이동됨. 지금 %1$s에서 2FA를 사용 중지하세요. 그러지 않으면 액세스 권한을 잃을 수 있습니다.</string>
     <string name="code_key_destroyed">키가 파기됨</string>
     <string name="code_a11y">코드 %1$s</string>
     <string name="code_show_a11y">코드 표시</string>

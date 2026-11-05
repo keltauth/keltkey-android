@@ -97,12 +97,12 @@
     <string name="restore">Khôi phục</string>
     <string name="delete_now">Xoá ngay</string>
     <string name="prompt_delete_title">Xoá vĩnh viễn khoá truy cập cho %1$s</string>
-    <string name="deleted_pill">Đã xoá</string>
+    <string name="deleted_pill">Trong thùng rác</string>
     <string name="explain_deleted">Sẽ bị xoá vĩnh viễn %1$s. Hãy khôi phục nếu bạn muốn giữ lại.</string>
     <string name="explain_deleted_broken">Sẽ bị loại bỏ %1$s.</string>
     <string name="label_scheduled_deletion">Lịch xoá:</string>
     <string name="scheduled_deletion_none">không có</string>
-    <string name="ghost_row_a11y">đã xoá, sẽ bị loại bỏ %1$s</string>
+    <string name="ghost_row_a11y">đã chuyển vào thùng rác, sẽ bị loại bỏ %1$s</string>
     <string name="countdown_under_an_hour">trong chưa đầy một giờ nữa</string>
     <plurals name="countdown_days">
         <item quantity="other">sau %d ngày</item>
@@ -110,7 +110,7 @@
     <plurals name="countdown_hours">
         <item quantity="other">sau %d giờ</item>
     </plurals>
-    <string name="recently_deleted_header">Đã xoá gần đây (%1$d)</string>
+    <string name="recently_deleted_header">Thùng rác (%1$d)</string>
     <string name="section_collapsed">đã thu gọn</string>
     <string name="section_expanded">đã mở rộng</string>
     <string name="section_show">mở rộng</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">không có</string>
     <string name="attestation_tag_android_key_via_client">android-key (đã chuyển cho trình duyệt)</string>
     <string name="never">chưa bao giờ</string>
-    <string name="delete">Xoá</string>
+    <string name="delete">Chuyển vào thùng rác</string>
     <string name="cancel">Huỷ</string>
     <string name="edit_name">Sửa tên</string>
     <string name="edit_name_title">Sửa tên</string>
@@ -140,12 +140,12 @@
     <string name="explain_code_sha1">Trang web này dùng SHA-1 cho các mã của mình, như hầu hết các trang web. Những điểm yếu đã biết của SHA-1 không ảnh hưởng đến cách dùng này.</string>
     <string name="explain_code_sha256">Trang web này dùng SHA-256 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>
     <string name="explain_code_sha512">Trang web này dùng SHA-512 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>
-    <string name="code_deleted_pill">Đã xoá</string>
+    <string name="code_deleted_pill">Trong thùng rác</string>
     <string name="code_broken_pill">Bị hỏng</string>
     <string name="explain_code_deleted">Sẽ bị xoá vĩnh viễn %1$s. Hãy khôi phục nếu bạn muốn giữ lại.</string>
     <string name="explain_code_deleted_broken">Sẽ bị loại bỏ %1$s.</string>
-    <string name="code_ghost_row_a11y">đã xoá, sẽ bị loại bỏ %1$s</string>
-    <string name="codes_recently_deleted_header">Đã xoá gần đây (%1$d)</string>
+    <string name="code_ghost_row_a11y">đã chuyển vào thùng rác, sẽ bị loại bỏ %1$s</string>
+    <string name="codes_recently_deleted_header">Thùng rác (%1$d)</string>
     <string name="code_label_created">Ngày tạo:</string>
     <string name="code_label_last_used">Lần dùng gần nhất:</string>
     <string name="code_label_scheduled_deletion">Lịch xoá:</string>
@@ -153,7 +153,7 @@
     <string name="code_never">chưa bao giờ</string>
     <string name="code_unnamed_account">Tài khoản không có tên</string>
     <string name="code_restore">Khôi phục</string>
-    <string name="code_delete">Xoá</string>
+    <string name="code_delete">Chuyển vào thùng rác</string>
     <string name="code_delete_now">Xoá ngay</string>
     <string name="code_countdown_under_an_hour">trong chưa đầy một giờ nữa</string>
     <plurals name="code_countdown_days">
@@ -251,7 +251,7 @@
     <string name="domain_error_invalid">Hãy nhập một miền, chẳng hạn example.com.</string>
     <string name="code_period">%1$d giây</string>
     <string name="code_prompt_title">Hiện mã cho %1$s</string>
-    <string name="code_ghost_warning">Đã xoá. Hãy tắt 2FA tại %1$s ngay, nếu không bạn có thể mất quyền truy cập.</string>
+    <string name="code_ghost_warning">Đã chuyển vào thùng rác. Hãy tắt 2FA tại %1$s ngay, nếu không bạn có thể mất quyền truy cập.</string>
     <string name="code_key_destroyed">Khoá đã bị huỷ</string>
     <string name="code_a11y">Mã %1$s</string>
     <string name="code_show_a11y">hiện mã</string>

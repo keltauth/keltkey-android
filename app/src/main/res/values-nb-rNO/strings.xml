@@ -95,12 +95,12 @@
     <string name="restore">Gjenopprett</string>
     <string name="delete_now">Slett nå</string>
     <string name="prompt_delete_title">Slett passnøkkel for %1$s permanent</string>
-    <string name="deleted_pill">Slettet</string>
+    <string name="deleted_pill">I papirkurven</string>
     <string name="explain_deleted">Denne passnøkkelen slettes permanent %1$s. Gjenopprett den for å beholde den.</string>
     <string name="explain_deleted_broken">Denne passnøkkelen fjernes %1$s.</string>
     <string name="label_scheduled_deletion">Planlagt sletting:</string>
     <string name="scheduled_deletion_none">ingen</string>
-    <string name="ghost_row_a11y">slettet, fjernes %1$s</string>
+    <string name="ghost_row_a11y">flyttet til papirkurven, fjernes %1$s</string>
     <string name="countdown_under_an_hour">om mindre enn én time</string>
     <plurals name="countdown_days">
         <item quantity="one">om %d dag</item>
@@ -110,7 +110,7 @@
         <item quantity="one">om %d time</item>
         <item quantity="other">om %d timer</item>
     </plurals>
-    <string name="recently_deleted_header">Nylig slettet (%1$d)</string>
+    <string name="recently_deleted_header">Papirkurv (%1$d)</string>
     <string name="section_collapsed">skjult</string>
     <string name="section_expanded">utvidet</string>
     <string name="section_show">vise</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">ingen</string>
     <string name="attestation_tag_android_key_via_client">android-key (overlevert til nettleseren)</string>
     <string name="never">aldri</string>
-    <string name="delete">Slett</string>
+    <string name="delete">Flytt til papirkurven</string>
     <string name="cancel">Avbryt</string>
     <string name="edit_name">Rediger navn</string>
     <string name="edit_name_title">Rediger navn</string>
@@ -141,12 +141,12 @@
     <string name="explain_code_sha1">Nettstedet bruker SHA-1 for kodene sine, som de fleste nettsteder. De kjente svakhetene ved SHA-1 påvirker ikke denne bruken.</string>
     <string name="explain_code_sha256">Nettstedet bruker SHA-256 for kodene sine. Den er nyere enn SHA-1, som de fleste nettsteder bruker.</string>
     <string name="explain_code_sha512">Nettstedet bruker SHA-512 for kodene sine. Den er nyere enn SHA-1, som de fleste nettsteder bruker.</string>
-    <string name="code_deleted_pill">Slettet</string>
+    <string name="code_deleted_pill">I papirkurven</string>
     <string name="code_broken_pill">Defekt</string>
     <string name="explain_code_deleted">Denne koden slettes permanent %1$s. Gjenopprett den for å beholde den.</string>
     <string name="explain_code_deleted_broken">Denne koden fjernes %1$s.</string>
-    <string name="code_ghost_row_a11y">slettet, fjernes %1$s</string>
-    <string name="codes_recently_deleted_header">Nylig slettet (%1$d)</string>
+    <string name="code_ghost_row_a11y">flyttet til papirkurven, fjernes %1$s</string>
+    <string name="codes_recently_deleted_header">Papirkurv (%1$d)</string>
     <string name="code_label_created">Opprettet:</string>
     <string name="code_label_last_used">Sist brukt:</string>
     <string name="code_label_scheduled_deletion">Planlagt sletting:</string>
@@ -154,7 +154,7 @@
     <string name="code_never">aldri</string>
     <string name="code_unnamed_account">Konto uten navn</string>
     <string name="code_restore">Gjenopprett</string>
-    <string name="code_delete">Slett</string>
+    <string name="code_delete">Flytt til papirkurven</string>
     <string name="code_delete_now">Slett nå</string>
     <string name="code_countdown_under_an_hour">om mindre enn én time</string>
     <plurals name="code_countdown_days">
@@ -258,7 +258,7 @@
     <string name="domain_error_invalid">Skriv inn et domene, for eksempel example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Vis kode for %1$s</string>
-    <string name="code_ghost_warning">Slettet. Slå av 2FA hos %1$s nå, ellers kan du miste tilgangen.</string>
+    <string name="code_ghost_warning">Flyttet til papirkurven. Slå av 2FA hos %1$s nå, ellers kan du miste tilgangen.</string>
     <string name="code_key_destroyed">Nøkkel ødelagt</string>
     <string name="code_a11y">Kode %1$s</string>
     <string name="code_show_a11y">vise koden</string>

@@ -95,12 +95,12 @@
     <string name="restore">Återställ</string>
     <string name="delete_now">Ta bort nu</string>
     <string name="prompt_delete_title">Ta bort nyckel för %1$s permanent</string>
-    <string name="deleted_pill">Borttagen</string>
+    <string name="deleted_pill">I papperskorgen</string>
     <string name="explain_deleted">Den här nyckeln tas bort permanent %1$s. Återställ den om du vill behålla den.</string>
     <string name="explain_deleted_broken">Den här nyckeln tas bort %1$s.</string>
     <string name="label_scheduled_deletion">Planerad borttagning:</string>
     <string name="scheduled_deletion_none">ingen</string>
-    <string name="ghost_row_a11y">borttagen, tas bort %1$s</string>
+    <string name="ghost_row_a11y">flyttad till papperskorgen, tas bort %1$s</string>
     <string name="countdown_under_an_hour">om mindre än en timme</string>
     <plurals name="countdown_days">
         <item quantity="one">om %d dag</item>
@@ -110,7 +110,7 @@
         <item quantity="one">om %d timme</item>
         <item quantity="other">om %d timmar</item>
     </plurals>
-    <string name="recently_deleted_header">Nyligen borttagna (%1$d)</string>
+    <string name="recently_deleted_header">Papperskorg (%1$d)</string>
     <string name="section_collapsed">komprimerad</string>
     <string name="section_expanded">utökad</string>
     <string name="section_show">utöka</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">ingen</string>
     <string name="attestation_tag_android_key_via_client">android-key (överlämnad till webbläsaren)</string>
     <string name="never">aldrig</string>
-    <string name="delete">Ta bort</string>
+    <string name="delete">Flytta till papperskorgen</string>
     <string name="cancel">Avbryt</string>
     <string name="edit_name">Redigera namn</string>
     <string name="edit_name_title">Redigera namn</string>
@@ -141,12 +141,12 @@
     <string name="explain_code_sha1">Webbplatsen använder SHA-1 för sina koder, liksom de flesta webbplatser. De kända svagheterna i SHA-1 påverkar inte den här användningen.</string>
     <string name="explain_code_sha256">Webbplatsen använder SHA-256 för sina koder. Den är nyare än SHA-1, som de flesta webbplatser använder.</string>
     <string name="explain_code_sha512">Webbplatsen använder SHA-512 för sina koder. Den är nyare än SHA-1, som de flesta webbplatser använder.</string>
-    <string name="code_deleted_pill">Borttagen</string>
+    <string name="code_deleted_pill">I papperskorgen</string>
     <string name="code_broken_pill">Trasig</string>
     <string name="explain_code_deleted">Den här koden tas bort permanent %1$s. Återställ den om du vill behålla den.</string>
     <string name="explain_code_deleted_broken">Den här koden tas bort %1$s.</string>
-    <string name="code_ghost_row_a11y">borttagen, tas bort %1$s</string>
-    <string name="codes_recently_deleted_header">Nyligen borttagna (%1$d)</string>
+    <string name="code_ghost_row_a11y">flyttad till papperskorgen, tas bort %1$s</string>
+    <string name="codes_recently_deleted_header">Papperskorg (%1$d)</string>
     <string name="code_label_created">Skapad:</string>
     <string name="code_label_last_used">Senast använd:</string>
     <string name="code_label_scheduled_deletion">Planerad borttagning:</string>
@@ -154,7 +154,7 @@
     <string name="code_never">aldrig</string>
     <string name="code_unnamed_account">Namnlöst konto</string>
     <string name="code_restore">Återställ</string>
-    <string name="code_delete">Ta bort</string>
+    <string name="code_delete">Flytta till papperskorgen</string>
     <string name="code_delete_now">Ta bort nu</string>
     <string name="code_countdown_under_an_hour">om mindre än en timme</string>
     <plurals name="code_countdown_days">
@@ -258,7 +258,7 @@
     <string name="domain_error_invalid">Ange en domän, till exempel example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Visa kod för %1$s</string>
-    <string name="code_ghost_warning">Borttagen. Stäng av 2FA hos %1$s nu, annars kan du förlora åtkomsten.</string>
+    <string name="code_ghost_warning">Flyttad till papperskorgen. Stäng av 2FA hos %1$s nu, annars kan du förlora åtkomsten.</string>
     <string name="code_key_destroyed">Nyckel förstörd</string>
     <string name="code_a11y">Kod %1$s</string>
     <string name="code_show_a11y">visa koden</string>

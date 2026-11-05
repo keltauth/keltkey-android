@@ -95,12 +95,12 @@
     <string name="restore">Ripristina</string>
     <string name="delete_now">Elimina ora</string>
     <string name="prompt_delete_title">Elimina definitivamente la passkey per %1$s</string>
-    <string name="deleted_pill">Eliminata</string>
+    <string name="deleted_pill">Nel cestino</string>
     <string name="explain_deleted">Verrà eliminata definitivamente %1$s. Ripristinala per conservarla.</string>
     <string name="explain_deleted_broken">Verrà rimossa %1$s.</string>
     <string name="label_scheduled_deletion">Eliminazione programmata:</string>
     <string name="scheduled_deletion_none">nessuna</string>
-    <string name="ghost_row_a11y">eliminata, verrà rimossa %1$s</string>
+    <string name="ghost_row_a11y">spostata nel cestino, verrà rimossa %1$s</string>
     <string name="countdown_under_an_hour">tra meno di un’ora</string>
     <plurals name="countdown_days">
         <item quantity="one">tra %d giorno</item>
@@ -112,7 +112,7 @@
         <item quantity="many">tra %d di ore</item>
         <item quantity="other">tra %d ore</item>
     </plurals>
-    <string name="recently_deleted_header">Eliminate di recente (%1$d)</string>
+    <string name="recently_deleted_header">Cestino (%1$d)</string>
     <string name="section_collapsed">compresso</string>
     <string name="section_expanded">espanso</string>
     <string name="section_show">espandere</string>
@@ -120,7 +120,7 @@
     <string name="attestation_tag_none">nessuno</string>
     <string name="attestation_tag_android_key_via_client">android-key (inviata al browser)</string>
     <string name="never">mai</string>
-    <string name="delete">Elimina</string>
+    <string name="delete">Sposta nel cestino</string>
     <string name="cancel">Annulla</string>
     <string name="edit_name">Modifica nome</string>
     <string name="edit_name_title">Modifica nome</string>
@@ -144,12 +144,12 @@
     <string name="explain_code_sha1">Il sito usa SHA-1 per i suoi codici, come la maggior parte dei siti. I punti deboli noti di SHA-1 non riguardano questo uso.</string>
     <string name="explain_code_sha256">Il sito usa SHA-256 per i suoi codici. È più recente di SHA-1, usato dalla maggior parte dei siti.</string>
     <string name="explain_code_sha512">Il sito usa SHA-512 per i suoi codici. È più recente di SHA-1, usato dalla maggior parte dei siti.</string>
-    <string name="code_deleted_pill">Eliminato</string>
+    <string name="code_deleted_pill">Nel cestino</string>
     <string name="code_broken_pill">Inutilizzabile</string>
     <string name="explain_code_deleted">Verrà eliminato definitivamente %1$s. Ripristinalo per conservarlo.</string>
     <string name="explain_code_deleted_broken">Verrà rimosso %1$s.</string>
-    <string name="code_ghost_row_a11y">eliminato, verrà rimosso %1$s</string>
-    <string name="codes_recently_deleted_header">Eliminati di recente (%1$d)</string>
+    <string name="code_ghost_row_a11y">spostato nel cestino, verrà rimosso %1$s</string>
+    <string name="codes_recently_deleted_header">Cestino (%1$d)</string>
     <string name="code_label_created">Creato:</string>
     <string name="code_label_last_used">Ultimo utilizzo:</string>
     <string name="code_label_scheduled_deletion">Eliminazione programmata:</string>
@@ -157,7 +157,7 @@
     <string name="code_never">mai</string>
     <string name="code_unnamed_account">Account senza nome</string>
     <string name="code_restore">Ripristina</string>
-    <string name="code_delete">Elimina</string>
+    <string name="code_delete">Sposta nel cestino</string>
     <string name="code_delete_now">Elimina ora</string>
     <string name="code_countdown_under_an_hour">tra meno di un’ora</string>
     <plurals name="code_countdown_days">
@@ -267,7 +267,7 @@
     <string name="domain_error_invalid">Inserisci un dominio come example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Mostra il codice per %1$s</string>
-    <string name="code_ghost_warning">Eliminato. Disattiva ora la 2FA su %1$s, altrimenti potresti perdere l’accesso.</string>
+    <string name="code_ghost_warning">Spostato nel cestino. Disattiva ora la 2FA su %1$s, altrimenti potresti perdere l’accesso.</string>
     <string name="code_key_destroyed">Chiave distrutta</string>
     <string name="code_a11y">Codice %1$s</string>
     <string name="code_show_a11y">mostrare il codice</string>

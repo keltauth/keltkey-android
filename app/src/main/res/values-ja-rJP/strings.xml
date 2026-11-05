@@ -96,12 +96,12 @@
     <string name="restore">復元</string>
     <string name="delete_now">今すぐ削除</string>
     <string name="prompt_delete_title">%1$s のパスキーを完全に削除</string>
-    <string name="deleted_pill">削除済み</string>
+    <string name="deleted_pill">ゴミ箱内</string>
     <string name="explain_deleted">%1$sに完全に削除されます。残すには復元してください。</string>
     <string name="explain_deleted_broken">%1$sに削除されます。</string>
     <string name="label_scheduled_deletion">削除予定：</string>
     <string name="scheduled_deletion_none">なし</string>
-    <string name="ghost_row_a11y">削除済み、%1$sに削除されます</string>
+    <string name="ghost_row_a11y">ゴミ箱に移動済み、%1$sに削除されます</string>
     <string name="countdown_under_an_hour">1 時間以内</string>
     <plurals name="countdown_days">
         <item quantity="other">%d 日後</item>
@@ -109,7 +109,7 @@
     <plurals name="countdown_hours">
         <item quantity="other">%d 時間後</item>
     </plurals>
-    <string name="recently_deleted_header">最近削除した項目（%1$d）</string>
+    <string name="recently_deleted_header">ゴミ箱（%1$d）</string>
     <string name="section_collapsed">閉じた状態</string>
     <string name="section_expanded">開いた状態</string>
     <string name="section_show">展開する</string>
@@ -117,7 +117,7 @@
     <string name="attestation_tag_none">なし</string>
     <string name="attestation_tag_android_key_via_client">android-key（ブラウザに提供）</string>
     <string name="never">未使用</string>
-    <string name="delete">削除</string>
+    <string name="delete">ゴミ箱に移動</string>
     <string name="cancel">キャンセル</string>
     <string name="edit_name">名前を編集</string>
     <string name="edit_name_title">名前の編集</string>
@@ -139,12 +139,12 @@
     <string name="explain_code_sha1">このサイトは、多くのサイトと同じく SHA-1 でコードを生成しています。SHA-1 の既知の弱点は、この用途には影響しません。</string>
     <string name="explain_code_sha256">このサイトは SHA-256 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
     <string name="explain_code_sha512">このサイトは SHA-512 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
-    <string name="code_deleted_pill">削除済み</string>
+    <string name="code_deleted_pill">ゴミ箱内</string>
     <string name="code_broken_pill">使用不可</string>
     <string name="explain_code_deleted">%1$sに完全に削除されます。残すには復元してください。</string>
     <string name="explain_code_deleted_broken">%1$sに削除されます。</string>
-    <string name="code_ghost_row_a11y">削除済み、%1$sに削除されます</string>
-    <string name="codes_recently_deleted_header">最近削除した項目（%1$d）</string>
+    <string name="code_ghost_row_a11y">ゴミ箱に移動済み、%1$sに削除されます</string>
+    <string name="codes_recently_deleted_header">ゴミ箱（%1$d）</string>
     <string name="code_label_created">作成日：</string>
     <string name="code_label_last_used">最終使用日：</string>
     <string name="code_label_scheduled_deletion">削除予定：</string>
@@ -152,7 +152,7 @@
     <string name="code_never">未使用</string>
     <string name="code_unnamed_account">名前のないアカウント</string>
     <string name="code_restore">復元</string>
-    <string name="code_delete">削除</string>
+    <string name="code_delete">ゴミ箱に移動</string>
     <string name="code_delete_now">今すぐ削除</string>
     <string name="code_countdown_under_an_hour">1 時間以内</string>
     <plurals name="code_countdown_days">
@@ -250,7 +250,7 @@
     <string name="domain_error_invalid">example.com のようなドメインを入力してください。</string>
     <string name="code_period">%1$d 秒</string>
     <string name="code_prompt_title">%1$s のコードを表示</string>
-    <string name="code_ghost_warning">削除済みです。今すぐ %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
+    <string name="code_ghost_warning">ゴミ箱に移動しました。今すぐ %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
     <string name="code_key_destroyed">鍵は破棄されました</string>
     <string name="code_a11y">コード %1$s</string>
     <string name="code_show_a11y">コードを表示する</string>

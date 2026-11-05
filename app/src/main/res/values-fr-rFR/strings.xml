@@ -95,12 +95,12 @@
     <string name="restore">Restaurer</string>
     <string name="delete_now">Supprimer maintenant</string>
     <string name="prompt_delete_title">Supprimer définitivement la clé d’accès pour %1$s</string>
-    <string name="deleted_pill">Supprimée</string>
+    <string name="deleted_pill">Dans la corbeille</string>
     <string name="explain_deleted">Cette clé d’accès sera supprimée définitivement %1$s. Restaurez-la pour la conserver.</string>
     <string name="explain_deleted_broken">Cette clé d’accès sera retirée %1$s.</string>
     <string name="label_scheduled_deletion">Suppression prévue :</string>
     <string name="scheduled_deletion_none">aucune</string>
-    <string name="ghost_row_a11y">supprimée, sera retirée %1$s</string>
+    <string name="ghost_row_a11y">placée dans la corbeille, sera retirée %1$s</string>
     <string name="countdown_under_an_hour">dans moins d’une heure</string>
     <plurals name="countdown_days">
         <item quantity="one">dans %d jour</item>
@@ -112,7 +112,7 @@
         <item quantity="many">dans %d d’heures</item>
         <item quantity="other">dans %d heures</item>
     </plurals>
-    <string name="recently_deleted_header">Supprimées récemment (%1$d)</string>
+    <string name="recently_deleted_header">Corbeille (%1$d)</string>
     <string name="section_collapsed">réduit</string>
     <string name="section_expanded">développé</string>
     <string name="section_show">développer</string>
@@ -120,7 +120,7 @@
     <string name="attestation_tag_none">aucun</string>
     <string name="attestation_tag_android_key_via_client">android-key (transmise au navigateur)</string>
     <string name="never">jamais</string>
-    <string name="delete">Supprimer</string>
+    <string name="delete">Placer dans la corbeille</string>
     <string name="cancel">Annuler</string>
     <string name="edit_name">Modifier le nom</string>
     <string name="edit_name_title">Modifier le nom</string>
@@ -144,12 +144,12 @@
     <string name="explain_code_sha1">Le site utilise SHA-1 pour ses codes, comme la plupart des sites. Les faiblesses connues de SHA-1 n’affectent pas cet usage.</string>
     <string name="explain_code_sha256">Le site utilise SHA-256 pour ses codes. Cet algorithme est plus récent que SHA-1, qu’utilisent la plupart des sites.</string>
     <string name="explain_code_sha512">Le site utilise SHA-512 pour ses codes. Cet algorithme est plus récent que SHA-1, qu’utilisent la plupart des sites.</string>
-    <string name="code_deleted_pill">Supprimé</string>
+    <string name="code_deleted_pill">Dans la corbeille</string>
     <string name="code_broken_pill">Défectueux</string>
     <string name="explain_code_deleted">Ce code sera supprimé définitivement %1$s. Restaurez-le pour le conserver.</string>
     <string name="explain_code_deleted_broken">Ce code sera retiré %1$s.</string>
-    <string name="code_ghost_row_a11y">supprimé, sera retiré %1$s</string>
-    <string name="codes_recently_deleted_header">Supprimés récemment (%1$d)</string>
+    <string name="code_ghost_row_a11y">placé dans la corbeille, sera retiré %1$s</string>
+    <string name="codes_recently_deleted_header">Corbeille (%1$d)</string>
     <string name="code_label_created">Créé :</string>
     <string name="code_label_last_used">Dernière utilisation :</string>
     <string name="code_label_scheduled_deletion">Suppression prévue :</string>
@@ -157,7 +157,7 @@
     <string name="code_never">jamais</string>
     <string name="code_unnamed_account">Compte sans nom</string>
     <string name="code_restore">Restaurer</string>
-    <string name="code_delete">Supprimer</string>
+    <string name="code_delete">Placer dans la corbeille</string>
     <string name="code_delete_now">Supprimer maintenant</string>
     <string name="code_countdown_under_an_hour">dans moins d’une heure</string>
     <plurals name="code_countdown_days">
@@ -267,7 +267,7 @@
     <string name="domain_error_invalid">Saisissez un domaine, par exemple example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Afficher le code pour %1$s</string>
-    <string name="code_ghost_warning">Supprimé. Désactivez maintenant la 2FA sur %1$s, sinon vous risquez de perdre l’accès.</string>
+    <string name="code_ghost_warning">Placé dans la corbeille. Désactivez maintenant la 2FA sur %1$s, sinon vous risquez de perdre l’accès.</string>
     <string name="code_key_destroyed">Clé détruite</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">Afficher le code</string>

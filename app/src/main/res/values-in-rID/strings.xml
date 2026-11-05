@@ -97,12 +97,12 @@
     <string name="restore">Pulihkan</string>
     <string name="delete_now">Hapus sekarang</string>
     <string name="prompt_delete_title">Hapus kunci sandi untuk %1$s secara permanen</string>
-    <string name="deleted_pill">Dihapus</string>
+    <string name="deleted_pill">Di sampah</string>
     <string name="explain_deleted">Akan dihapus secara permanen %1$s. Pulihkan agar tetap tersimpan.</string>
     <string name="explain_deleted_broken">Akan dibuang %1$s.</string>
     <string name="label_scheduled_deletion">Jadwal penghapusan:</string>
     <string name="scheduled_deletion_none">tidak ada</string>
-    <string name="ghost_row_a11y">dihapus, akan dibuang %1$s</string>
+    <string name="ghost_row_a11y">dipindahkan ke sampah, akan dibuang %1$s</string>
     <string name="countdown_under_an_hour">dalam waktu kurang dari satu jam</string>
     <plurals name="countdown_days">
         <item quantity="other">dalam %d hari</item>
@@ -110,7 +110,7 @@
     <plurals name="countdown_hours">
         <item quantity="other">dalam %d jam</item>
     </plurals>
-    <string name="recently_deleted_header">Baru saja dihapus (%1$d)</string>
+    <string name="recently_deleted_header">Sampah (%1$d)</string>
     <string name="section_collapsed">diciutkan</string>
     <string name="section_expanded">diluaskan</string>
     <string name="section_show">meluaskan</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">tidak ada</string>
     <string name="attestation_tag_android_key_via_client">android-key (diserahkan ke browser)</string>
     <string name="never">tidak pernah</string>
-    <string name="delete">Hapus</string>
+    <string name="delete">Pindahkan ke sampah</string>
     <string name="cancel">Batal</string>
     <string name="edit_name">Edit nama</string>
     <string name="edit_name_title">Edit nama</string>
@@ -140,12 +140,12 @@
     <string name="explain_code_sha1">Situs ini menggunakan SHA-1 untuk kodenya, seperti sebagian besar situs. Kelemahan SHA-1 yang sudah diketahui tidak memengaruhi penggunaan ini.</string>
     <string name="explain_code_sha256">Situs ini menggunakan SHA-256 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
     <string name="explain_code_sha512">Situs ini menggunakan SHA-512 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
-    <string name="code_deleted_pill">Dihapus</string>
+    <string name="code_deleted_pill">Di sampah</string>
     <string name="code_broken_pill">Rusak</string>
     <string name="explain_code_deleted">Akan dihapus secara permanen %1$s. Pulihkan agar tetap tersimpan.</string>
     <string name="explain_code_deleted_broken">Akan dibuang %1$s.</string>
-    <string name="code_ghost_row_a11y">dihapus, akan dibuang %1$s</string>
-    <string name="codes_recently_deleted_header">Baru saja dihapus (%1$d)</string>
+    <string name="code_ghost_row_a11y">dipindahkan ke sampah, akan dibuang %1$s</string>
+    <string name="codes_recently_deleted_header">Sampah (%1$d)</string>
     <string name="code_label_created">Dibuat:</string>
     <string name="code_label_last_used">Terakhir digunakan:</string>
     <string name="code_label_scheduled_deletion">Jadwal penghapusan:</string>
@@ -153,7 +153,7 @@
     <string name="code_never">tidak pernah</string>
     <string name="code_unnamed_account">Akun tanpa nama</string>
     <string name="code_restore">Pulihkan</string>
-    <string name="code_delete">Hapus</string>
+    <string name="code_delete">Pindahkan ke sampah</string>
     <string name="code_delete_now">Hapus sekarang</string>
     <string name="code_countdown_under_an_hour">dalam waktu kurang dari satu jam</string>
     <plurals name="code_countdown_days">
@@ -251,7 +251,7 @@
     <string name="domain_error_invalid">Masukkan domain seperti example.com.</string>
     <string name="code_period">%1$d dtk</string>
     <string name="code_prompt_title">Tampilkan kode untuk %1$s</string>
-    <string name="code_ghost_warning">Dihapus. Nonaktifkan 2FA di %1$s sekarang, atau Anda mungkin kehilangan akses.</string>
+    <string name="code_ghost_warning">Dipindahkan ke sampah. Nonaktifkan 2FA di %1$s sekarang, atau Anda mungkin kehilangan akses.</string>
     <string name="code_key_destroyed">Kunci dihancurkan</string>
     <string name="code_a11y">Kode %1$s</string>
     <string name="code_show_a11y">menampilkan kode</string>

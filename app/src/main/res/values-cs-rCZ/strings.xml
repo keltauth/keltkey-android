@@ -96,12 +96,12 @@
     <string name="restore">Obnovit</string>
     <string name="delete_now">Smazat hned</string>
     <string name="prompt_delete_title">Trvale smazat přístupový klíč pro %1$s</string>
-    <string name="deleted_pill">Smazaný</string>
+    <string name="deleted_pill">V koši</string>
     <string name="explain_deleted">Bude trvale smazán %1$s. Pokud si ho chcete ponechat, obnovte ho.</string>
     <string name="explain_deleted_broken">Bude odstraněn %1$s.</string>
     <string name="label_scheduled_deletion">Plánované smazání:</string>
     <string name="scheduled_deletion_none">žádné</string>
-    <string name="ghost_row_a11y">smazaný, bude odstraněn %1$s</string>
+    <string name="ghost_row_a11y">přesunutý do koše, bude odstraněn %1$s</string>
     <string name="countdown_under_an_hour">za méně než hodinu</string>
     <plurals name="countdown_days">
         <item quantity="one">za %d den</item>
@@ -115,7 +115,7 @@
         <item quantity="many">za %d hodiny</item>
         <item quantity="other">za %d hodin</item>
     </plurals>
-    <string name="recently_deleted_header">Nedávno smazané (%1$d)</string>
+    <string name="recently_deleted_header">Koš (%1$d)</string>
     <string name="section_collapsed">sbaleno</string>
     <string name="section_expanded">rozbaleno</string>
     <string name="section_show">rozbalení</string>
@@ -123,7 +123,7 @@
     <string name="attestation_tag_none">žádný</string>
     <string name="attestation_tag_android_key_via_client">android-key (předáno prohlížeči)</string>
     <string name="never">nikdy</string>
-    <string name="delete">Smazat</string>
+    <string name="delete">Přesunout do koše</string>
     <string name="cancel">Zrušit</string>
     <string name="edit_name">Upravit název</string>
     <string name="edit_name_title">Upravit název</string>
@@ -148,12 +148,12 @@
     <string name="explain_code_sha1">Web používá pro své kódy SHA-1, stejně jako většina webů. Známé slabiny SHA-1 se tohoto použití netýkají.</string>
     <string name="explain_code_sha256">Web používá pro své kódy SHA-256. Je to novější algoritmus než SHA-1, který používá většina webů.</string>
     <string name="explain_code_sha512">Web používá pro své kódy SHA-512. Je to novější algoritmus než SHA-1, který používá většina webů.</string>
-    <string name="code_deleted_pill">Smazaný</string>
+    <string name="code_deleted_pill">V koši</string>
     <string name="code_broken_pill">Nefunkční</string>
     <string name="explain_code_deleted">Bude trvale smazán %1$s. Pokud si ho chcete ponechat, obnovte ho.</string>
     <string name="explain_code_deleted_broken">Bude odstraněn %1$s.</string>
-    <string name="code_ghost_row_a11y">smazaný, bude odstraněn %1$s</string>
-    <string name="codes_recently_deleted_header">Nedávno smazané (%1$d)</string>
+    <string name="code_ghost_row_a11y">přesunutý do koše, bude odstraněn %1$s</string>
+    <string name="codes_recently_deleted_header">Koš (%1$d)</string>
     <string name="code_label_created">Vytvořeno:</string>
     <string name="code_label_last_used">Naposledy použito:</string>
     <string name="code_label_scheduled_deletion">Plánované smazání:</string>
@@ -161,7 +161,7 @@
     <string name="code_never">nikdy</string>
     <string name="code_unnamed_account">Účet bez názvu</string>
     <string name="code_restore">Obnovit</string>
-    <string name="code_delete">Smazat</string>
+    <string name="code_delete">Přesunout do koše</string>
     <string name="code_delete_now">Smazat hned</string>
     <string name="code_countdown_under_an_hour">za méně než hodinu</string>
     <plurals name="code_countdown_days">
@@ -277,7 +277,7 @@
     <string name="domain_error_invalid">Zadejte doménu, například example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Zobrazit kód pro %1$s</string>
-    <string name="code_ghost_warning">Smazaný. Vypněte teď 2FA na %1$s, jinak můžete přijít o přístup.</string>
+    <string name="code_ghost_warning">Přesunutý do koše. Vypněte teď 2FA na %1$s, jinak můžete přijít o přístup.</string>
     <string name="code_key_destroyed">Klíč zničen</string>
     <string name="code_a11y">Kód %1$s</string>
     <string name="code_show_a11y">zobrazení kódu</string>

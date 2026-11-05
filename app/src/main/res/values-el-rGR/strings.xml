@@ -95,12 +95,12 @@
     <string name="restore">Επαναφορά</string>
     <string name="delete_now">Διαγραφή τώρα</string>
     <string name="prompt_delete_title">Οριστική διαγραφή κλειδιού πρόσβασης για %1$s</string>
-    <string name="deleted_pill">Διαγράφηκε</string>
+    <string name="deleted_pill">Στον κάδο</string>
     <string name="explain_deleted">Θα διαγραφεί οριστικά %1$s. Επαναφέρετέ το για να το κρατήσετε.</string>
     <string name="explain_deleted_broken">Θα αφαιρεθεί %1$s.</string>
     <string name="label_scheduled_deletion">Προγραμματισμένη διαγραφή:</string>
     <string name="scheduled_deletion_none">καμία</string>
-    <string name="ghost_row_a11y">διαγράφηκε, θα αφαιρεθεί %1$s</string>
+    <string name="ghost_row_a11y">μετακινήθηκε στον κάδο, θα αφαιρεθεί %1$s</string>
     <string name="countdown_under_an_hour">σε λιγότερο από μία ώρα</string>
     <plurals name="countdown_days">
         <item quantity="one">σε %d ημέρα</item>
@@ -110,7 +110,7 @@
         <item quantity="one">σε %d ώρα</item>
         <item quantity="other">σε %d ώρες</item>
     </plurals>
-    <string name="recently_deleted_header">Πρόσφατα διαγραμμένα (%1$d)</string>
+    <string name="recently_deleted_header">Κάδος απορριμμάτων (%1$d)</string>
     <string name="section_collapsed">συμπτύχθηκε</string>
     <string name="section_expanded">αναπτύχθηκε</string>
     <string name="section_show">ανάπτυξη</string>
@@ -118,7 +118,7 @@
     <string name="attestation_tag_none">καμία</string>
     <string name="attestation_tag_android_key_via_client">android-key (δόθηκε στο πρόγραμμα περιήγησης)</string>
     <string name="never">ποτέ</string>
-    <string name="delete">Διαγραφή</string>
+    <string name="delete">Μετακίνηση στον κάδο</string>
     <string name="cancel">Ακύρωση</string>
     <string name="edit_name">Επεξεργασία ονόματος</string>
     <string name="edit_name_title">Επεξεργασία ονόματος</string>
@@ -141,12 +141,12 @@
     <string name="explain_code_sha1">Ο ιστότοπος χρησιμοποιεί τον SHA-1 για τους κωδικούς του, όπως οι περισσότεροι ιστότοποι. Οι γνωστές αδυναμίες του SHA-1 δεν επηρεάζουν αυτή τη χρήση.</string>
     <string name="explain_code_sha256">Ο ιστότοπος χρησιμοποιεί τον SHA-256 για τους κωδικούς του. Είναι νεότερος από τον SHA-1, που χρησιμοποιούν οι περισσότεροι ιστότοποι.</string>
     <string name="explain_code_sha512">Ο ιστότοπος χρησιμοποιεί τον SHA-512 για τους κωδικούς του. Είναι νεότερος από τον SHA-1, που χρησιμοποιούν οι περισσότεροι ιστότοποι.</string>
-    <string name="code_deleted_pill">Διαγράφηκε</string>
+    <string name="code_deleted_pill">Στον κάδο</string>
     <string name="code_broken_pill">Μη λειτουργικός</string>
     <string name="explain_code_deleted">Θα διαγραφεί οριστικά %1$s. Επαναφέρετέ τον για να τον κρατήσετε.</string>
     <string name="explain_code_deleted_broken">Θα αφαιρεθεί %1$s.</string>
-    <string name="code_ghost_row_a11y">διαγράφηκε, θα αφαιρεθεί %1$s</string>
-    <string name="codes_recently_deleted_header">Πρόσφατα διαγραμμένοι (%1$d)</string>
+    <string name="code_ghost_row_a11y">μετακινήθηκε στον κάδο, θα αφαιρεθεί %1$s</string>
+    <string name="codes_recently_deleted_header">Κάδος απορριμμάτων (%1$d)</string>
     <string name="code_label_created">Δημιουργία:</string>
     <string name="code_label_last_used">Τελευταία χρήση:</string>
     <string name="code_label_scheduled_deletion">Προγραμματισμένη διαγραφή:</string>
@@ -154,7 +154,7 @@
     <string name="code_never">ποτέ</string>
     <string name="code_unnamed_account">Λογαριασμός χωρίς όνομα</string>
     <string name="code_restore">Επαναφορά</string>
-    <string name="code_delete">Διαγραφή</string>
+    <string name="code_delete">Μετακίνηση στον κάδο</string>
     <string name="code_delete_now">Διαγραφή τώρα</string>
     <string name="code_countdown_under_an_hour">σε λιγότερο από μία ώρα</string>
     <plurals name="code_countdown_days">
@@ -258,7 +258,7 @@
     <string name="domain_error_invalid">Εισαγάγετε έναν τομέα, όπως example.com.</string>
     <string name="code_period">%1$d δ</string>
     <string name="code_prompt_title">Εμφάνιση κωδικού για %1$s</string>
-    <string name="code_ghost_warning">Διαγράφηκε. Απενεργοποιήστε τώρα το 2FA στο %1$s, διαφορετικά μπορεί να χάσετε την πρόσβαση.</string>
+    <string name="code_ghost_warning">Μετακινήθηκε στον κάδο. Απενεργοποιήστε τώρα το 2FA στο %1$s, διαφορετικά μπορεί να χάσετε την πρόσβαση.</string>
     <string name="code_key_destroyed">Το κλειδί καταστράφηκε</string>
     <string name="code_a11y">Κωδικός %1$s</string>
     <string name="code_show_a11y">εμφάνιση κωδικού</string>
