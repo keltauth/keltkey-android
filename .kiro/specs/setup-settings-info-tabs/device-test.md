@@ -1,6 +1,6 @@
 # Setup step, Settings tab and Info tabs: real-device checklist
 
-Manual checks for the screen-lock gate, the setup step, the start view, the Settings tab, the Info tabs, the key-storage choice, the product name and the dark splash screen ([design](design.md)). They are README maintainer checks **170–196**, with the same numbers and titles. Run them on a Pixel 7 (Android 14 or later) with the debug build `net.keltsch.keltkey.dev` (app name "KeltKey Beta").
+Manual checks for the screen-lock gate, the setup step, the start view, the Settings tab, the Info tabs, the key-storage choice, the product name and the dark splash screen ([design](design.md)). They are README maintainer checks **170–197**, with the same numbers and titles. Run them on a Pixel 7 (Android 14 or later) with the debug build `net.keltsch.keltkey.dev` (app name "KeltKey Beta").
 
 **Result:** not run yet.
 
@@ -36,7 +36,7 @@ Manual checks for the screen-lock gate, the setup step, the start view, the Sett
 - [ ] **177. Start once set up** — force-stop and open KeltKey, with KeltKey Beta turned on, then with it turned off.
   *Expected:* the *Passkeys* tab both times (the default start view), never the setup step, the Info page or the Settings tab.
 
-- [ ] **178. Tabs and one top bar** — switch between the tabs; with a search text and an expanded *Recently deleted* on both lists, switch tabs, open Info and rotate.
+- [ ] **178. Tabs and one top bar** — switch between the tabs; with a search text and an expanded *Trash* section on both lists, switch tabs, open Info and rotate.
   *Expected:* the bar shows *Passkeys*, *Codes*, *Settings* in that order on all three tabs; each tab has the same top bar with the logo, "KeltKey Beta" and (i); (i) opens the Info page directly, never a menu. Search texts and expansions survive the tab switches, Info and the rotation.
 
 - [ ] **179. Info tabs** — open (i) from *Passkeys*, from *Codes* and from *Settings*; also open it from *Codes* after leaving the Info page on its *Codes* tab. On the Info page switch tabs with the tab row, scroll, expand sections, rotate; then go back.
@@ -90,6 +90,9 @@ Manual checks for the screen-lock gate, the setup step, the start view, the Sett
 
 - [ ] **196. Key-storage vocabulary** — uninstall KeltKey Beta, `installDebug`, open KeltKey and read the Welcome page's intro; set German (`adb shell cmd locale set-app-locales net.keltsch.keltkey.dev --locales de-DE`), read it again, set English again (`--locales en-US`), then accept and finish setup. On a TEE code's management screen tap the *TEE* pill (on a Pixel 7, set SHA-1 to *TEE* in *Key storage for codes* and add a SHA-1 code); on webauthn.io register a passkey, tap *Save another way* and read KeltKey Beta's entry in the system passkey sheet. Then set German again and repeat the pill and the sheet (if the sheet stays English, also set the phone's system language to German).
   *Expected:* English: the Welcome intro reads "… Every passkey is kept in the phone's security chip (StrongBox) or protected by its trusted execution environment (TEE) and can never be exported — not even by KeltKey. … with their keys protected by the same StrongBox or TEE."; the TEE pill's explanation reads "This code's key is protected by this phone's trusted execution environment (TEE) and cannot be exported, not even by KeltKey."; the sheet entry reads "KeltKey keeps the passkey protected by this phone's StrongBox or TEE. It cannot be exported, synced or backed up. …", in full, not cut off. German: the same three texts in German, using the same German phrase for "kept in", the same for "protected by" and the same for "exported" in all three, and the same phrases as the *KeltKey* Info tab (check 195); "herauskopieren" appears in none of them. No text in either language says "copied out" or that a key is stored in the TEE.
+
+- [ ] **197. Trash wording** — with TalkBack on, open a working passkey's detail card and focus the red trash-can icon; on the list, open the row's custom actions; move it to the trash, expand the *Trash* section, focus the ghost row and open its card; repeat with a code (also tap the ghost row and show its code); with a broken passkey or code (for example after check 172), focus its trash-can icon and open its row's custom actions. Then set German (`adb shell cmd locale set-app-locales net.keltsch.keltkey.dev --locales de-DE`) and repeat the working entry, the header and the pill; set English again.
+  *Expected:* English: the working entry's icon reads "Move to trash" and its row's custom action is "Move to trash"; the section header reads "Trash (1)"; the ghost row reads its name with "moved to trash, will be removed in 30 days" (or 29); the card's pill reads *In trash* and its top bar still offers *Restore* and *Delete now*; the open code ghost's warning reads "Moved to trash. Turn off 2FA at … now, or you may lose access."; the broken entry's icon is the same red trash can and reads "Delete now", and its row's custom action is "Delete now", never "Move to trash"; *Delete now* on a ghost still asks for confirmation as before. German: the same texts with "Papierkorb" ("In den Papierkorb verschieben", "Papierkorb (1)"), and no text for moving to the trash uses "Löschen". No list, card or TalkBack text says "Recently deleted" or "Deleted" for an entry in the trash.
 
 ## Findings
 

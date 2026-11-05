@@ -1,6 +1,6 @@
 # Requirements: setup step, Settings tab and Info tabs
 
-Related: [design](design.md) · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [i18n rules](../../steering/keltkey-i18n.md) · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g M*n*", "G1g T*n*") · [stored acceptance design](../store-accepted-condition-text/design.md) ("G1h M*n*") · [TOTP codes design](../totp-codes/design.md) ("G7 M*n*", "G7 T*n*")
+Related: [design](design.md) · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [i18n rules](../../steering/keltkey-i18n.md) · [welcome gate and Info page design](../welcome-gate-info-page/design.md) ("G1g M*n*", "G1g T*n*") · [stored acceptance design](../store-accepted-condition-text/design.md) ("G1h M*n*") · [passkey trash design](../passkey-trash/design.md) ("G1f M*n*") · [TOTP codes design](../totp-codes/design.md) ("G7 M*n*", "G7 T*n*")
 
 ## Summary
 
@@ -14,6 +14,7 @@ This change:
 - turns the **Info page** into help only, with top tabs *KeltKey*, *Passkeys* and *Codes*: (i) always opens the *KeltKey* tab, which explains how KeltKey protects the keys and links to the other two; every tab shows the backup warning directly below its intro, and the *Show passkeys* / *Show codes* buttons are gone;
 - shows a **badge** on the Settings tab and a **dismissible card** on the Passkeys and Codes lists while KeltKey is turned off after the first setup;
 - uses one **key-storage vocabulary** in every text: a key is kept in the phone's security chip (StrongBox) or protected by its trusted execution environment (TEE), and it cannot be exported;
+- names the **trash** as such: *Move to trash*, *Trash (N)* and *In trash* instead of *Delete*, *Recently deleted (N)* and *Deleted*, keeping "delete" only for a deletion for good;
 - separates the **product name** "KeltKey" from the **app name** ("KeltKey Beta" in debug builds, formerly "KeltKey Dev") in all texts;
 - gives the splash screen a black background in the dark theme, and adds **flow graphs** of the screens to the README.
 
@@ -147,6 +148,15 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 5. `create_entry_description` SHALL stay within Android's 300-character limit in every catalog folder.
 6. THE README texts that repeat the place or leaving wording SHALL use the same vocabulary (design §8.2).
 
+### R14 Trash wording
+
+1. THE TalkBack label of a working entry's trash-can icon and its TalkBack custom action SHALL read *Move to trash*, for passkeys and codes.
+2. Each list's trash section header SHALL read *Trash (N)*; the pill of an entry in the trash SHALL read *In trash*; a ghost row's TalkBack note SHALL read "moved to trash, will be removed …"; an open code ghost's warning SHALL start "Moved to trash." (design §8.3).
+3. A broken entry's trash-can icon and its custom action, which delete it for good, SHALL read *Delete now*, as on a ghost; the icon SHALL stay as it is.
+4. Texts about a real deletion or about something else (design §8.3, *Unchanged*) SHALL keep their wording.
+5. Every catalog folder SHALL use the localized Android term for the trash in these texts, stated in the catalog's *Terms*.
+6. THE README's current-state texts SHALL use the same wording; the entries of earlier specs' checks stay as they are.
+
 ## Non-functional requirements
 
 1. No database schema change. New stored values live in the `app_settings` SharedPreferences file, read and written only through `AppSettings`; the key-storage choices keep `TotpSettings`' existing keys.
@@ -167,8 +177,9 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 10. In the debug build, only the launcher label, the logo headings, the texts quoting Android and the system passkey sheet say "KeltKey Beta"; every other text says "KeltKey". Installing it over the previous debug build (KeltKey Dev) keeps all passkeys and codes, and the launcher then reads "KeltKey Beta".
 11. In the dark theme the splash screen is black.
 12. The README shows the three flow graphs.
-13. On the Welcome page, in a TEE pill's explanation and in KeltKey's entry of the system passkey sheet, in English and in one other language, the key is "kept in" StrongBox or "protected by" the TEE (or both), and "cannot be exported"; no text says "copied out" or that a key is in the TEE.
-14. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
+13. TalkBack reads a working entry's trash-can icon as "Move to trash" and a broken entry's as "Delete now"; the trash section header reads "Trash (N)" and the pill "In trash", in English and in the folder's Android term for the trash.
+14. On the Welcome page, in a TEE pill's explanation and in KeltKey's entry of the system passkey sheet, in English and in one other language, the key is "kept in" StrongBox or "protected by" the TEE (or both), and "cannot be exported"; no text says "copied out" or that a key is in the TEE.
+15. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
 
 ## Out of scope
 
@@ -176,7 +187,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 - Gating the credential provider service and its activities on the screen lock: they keep their own `error_no_screen_lock` handling.
 - Telling apart who turned KeltKey off or who removed the screen lock.
 - Where the system's settings gear next to KeltKey in *Additional services* opens: it starts `MainActivity` as before and follows R1.
-- Deleting codes or keys when TOTP codes are turned off; the 30-day purge of codes already in *Recently deleted* runs as before.
+- Deleting codes or keys when TOTP codes are turned off; the 30-day purge of codes already in the trash runs as before.
 - Changing the text of `welcome_confirm`, the stored acceptance format or the hash function.
 - Further settings (themes, language, lock options).
 - Rewording texts about copies outside KeltKey, the pill labels, or the entries of earlier specs' device checks in the README.
