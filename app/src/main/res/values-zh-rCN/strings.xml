@@ -13,7 +13,7 @@
     <string name="security_level_unknown_secure">StrongBox 或 TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey 会在这部手机的 StrongBox 或 TEE 中创建并存储通行密钥。通行密钥无法复制、同步或备份。请确保即使没有这部手机也能登录此账号，例如使用其他设备上的通行密钥。</string>
+    <string name="create_entry_description">KeltKey 会将通行密钥保存在受这部手机的 StrongBox 或 TEE 保护的环境中。通行密钥无法导出、同步或备份。请确保即使没有这部手机也能登录此账号，例如使用其他设备上的通行密钥。</string>
     <string name="prompt_create_title">为 %1$s 创建通行密钥</string>
     <string name="prompt_get_title">登录 %1$s</string>
 
@@ -27,14 +27,14 @@
     <string name="error_not_allowed">验证失败或超时，请稍后重试。</string>
     <string name="error_strongbox_retry">无法在此设备的安全芯片（StrongBox）中存储密钥。请重试；KeltKey 现在会改用手机的可信执行环境（TEE）。</string>
     <string name="error_key_invalidated">由于屏幕锁定已被移除，此通行密钥已被销毁。请在 KeltKey 中删除它，然后注册一个新的通行密钥。</string>
-    <string name="error_software_key_refused">这部手机无法将密钥存储在 StrongBox 或 TEE 中，因此 KeltKey 拒绝创建通行密钥。</string>
-    <string name="error_key_generation_failed">KeltKey 无法在 StrongBox 或 TEE 中创建密钥，请重试。</string>
+    <string name="error_software_key_refused">该密钥无法受手机的 StrongBox 或 TEE 保护，因此 KeltKey 拒绝创建通行密钥。</string>
+    <string name="error_key_generation_failed">KeltKey 无法创建受手机的 StrongBox 或 TEE 保护的密钥。请重试。</string>
     <string name="error_credential_not_found">KeltKey 中已不再有此通行密钥。</string>
     <string name="error_welcome_not_accepted">创建通行密钥前，请先打开 KeltKey，并确认您即使没有这部手机也能登录。</string>
     <string name="error_internal">KeltKey 出了点问题，请重试。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey 可将这部手机变成安全密钥。每个通行密钥都在手机的 StrongBox（安全芯片）或 TEE（可信执行环境）中创建，永远无法被复制出来，即使 KeltKey 也不能。与硬件安全密钥一样，通行密钥不会同步，也不会备份。KeltKey 还会保存 TOTP 验证码（即许多网站在登录时要求输入的一次性验证码），其密钥同样存放在 StrongBox 或 TEE 中。</string>
+    <string name="onboarding_what">KeltKey 可将这部手机变成安全密钥。每个通行密钥都存放在手机的安全芯片（StrongBox）中，或受手机的可信执行环境（TEE）保护，永远无法导出，即使 KeltKey 也不能。与硬件安全密钥一样，通行密钥不会同步，也不会备份。KeltKey 还会保存 TOTP 验证码（即许多网站在登录时要求输入的一次性验证码），其密钥同样受该 StrongBox 或 TEE 保护。</string>
     <string name="info_title">信息</string>
     <string name="warning_heading">警告：没有备份</string>
     <string name="welcome_lose_access">%1$s 的工作方式与实体安全密钥相同：如果应用被重置或手机丢失，您将无法再访问其中的任何通行密钥和 TOTP 验证码。</string>
@@ -62,7 +62,7 @@
     <string name="info_computer_steps">1. 在电脑的浏览器中登录网站，然后选择添加通行密钥。当浏览器提供使用手机或其他设备的选项时，请选择该选项，屏幕上会显示一个二维码。\n2. 用这部手机的相机扫描二维码。两台设备都需要开启 Bluetooth。\n3. 在手机上选择 %1$s（如果列表中没有，请先点按“换一种方式保存”），然后使用指纹、人脸或屏幕锁定进行确认。</string>
     <string name="attestation_heading">认证</string>
     <string name="attestation_toggle">网站请求时发送认证</string>
-    <string name="attestation_explanation">开启后，%1$s 会向网站证明您的通行密钥存储在手机的 StrongBox（安全芯片）或 TEE（可信执行环境）中，且无法被复制出来，就像实体安全密钥一样。为此，手机会用自己的证书为注册信息签名，任何安全芯片都是这样做的。收到认证的网站或许能据此判断出多个通行密钥是在同一部手机上注册的。</string>
+    <string name="attestation_explanation">开启后，%1$s 会向网站证明您的通行密钥存放在手机的安全芯片（StrongBox）中，或受手机的可信执行环境（TEE）保护，且无法导出，就像实体安全密钥一样。为此，手机会用自己的证书为注册信息签名，任何安全芯片都是这样做的。收到认证的网站或许能据此判断出多个通行密钥是在同一部手机上注册的。</string>
     <string name="attestation_explanation_turn_off">如果您不希望这样，请在网站上注册前关闭认证。这样一来，%1$s 的工作方式就不再与实体安全密钥完全相同，因为它不再提供认证。如果网站因此拒绝注册，请开启认证，然后重试。</string>
     <string name="no_credential_manager_heading">Credential Manager 不可用</string>
     <string name="no_credential_manager">这部手机未提供 Android 的 Credential Manager，而 %1$s 需要它才能作为通行密钥提供方运行，因此目前无法使用 %1$s。</string>
@@ -87,12 +87,12 @@
     <string name="pill_a11y">%1$s。点按即可了解这是什么意思。</string>
     <string name="explain_dismiss">关闭说明</string>
     <string name="explain_a11y">%1$s。%2$s</string>
-    <string name="explain_strongbox">此通行密钥的私钥存放在这部手机独立的安全芯片（StrongBox）中，无法被复制出来，即使 KeltKey 也不能。</string>
-    <string name="explain_tee">此通行密钥的私钥存放在这部手机的可信执行环境（TEE）中，无法被复制出来，即使 KeltKey 也不能。</string>
-    <string name="explain_unknown_secure">此通行密钥的私钥存放在这部手机的 StrongBox（安全芯片）或 TEE（可信执行环境）中，无法被复制出来，即使 KeltKey 也不能。KeltKey 无法判断是其中哪一个。</string>
-    <string name="explain_attested">注册此通行密钥时，%1$s 已向网站证明其私钥存储在这部手机的 StrongBox 或 TEE 中，且无法被复制出来。</string>
-    <string name="explain_attested_via_client">注册此通行密钥时，%1$s 已向浏览器证明其私钥存储在这部手机的 StrongBox 或 TEE 中，且无法被复制出来。浏览器不一定会将此证明转交给网站。</string>
-    <string name="explain_broken">此通行密钥仍列在 KeltKey 中，但它在手机 StrongBox 或 TEE 中的私钥已不存在，因此无法再用于登录。</string>
+    <string name="explain_strongbox">此通行密钥的私钥存放在这部手机独立的安全芯片（StrongBox）中，无法导出，即使 KeltKey 也不能。</string>
+    <string name="explain_tee">此通行密钥的私钥受这部手机的可信执行环境（TEE）保护，无法导出，即使 KeltKey 也不能。</string>
+    <string name="explain_unknown_secure">此通行密钥的私钥存放在这部手机的安全芯片（StrongBox）中，或受手机的可信执行环境（TEE）保护，无法导出，即使 KeltKey 也不能。KeltKey 无法确定是哪一种。</string>
+    <string name="explain_attested">注册此通行密钥时，%1$s 已向网站证明其私钥受这部手机的 StrongBox 或 TEE 保护，且无法导出。</string>
+    <string name="explain_attested_via_client">注册此通行密钥时，%1$s 已向浏览器证明其私钥受这部手机的 StrongBox 或 TEE 保护，且无法导出。浏览器不一定会将此证明转交给网站。</string>
+    <string name="explain_broken">此通行密钥仍列在 KeltKey 中，但它原先受手机 StrongBox 或 TEE 保护的私钥已不存在，因此无法再用于登录。</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">恢复</string>
     <string name="delete_now">立即删除</string>
@@ -133,10 +133,10 @@
     <string name="refresh_icon">刷新网站图标</string>
     <string name="refresh_icon_busy">正在刷新网站图标</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">此验证码的密钥存放在这部手机独立的安全芯片（StrongBox）中，无法被复制出来，即使 KeltKey 也不能。</string>
-    <string name="explain_code_tee">此验证码的密钥存放在这部手机的可信执行环境（TEE）中，无法被复制出来，即使 KeltKey 也不能。</string>
-    <string name="explain_code_unknown_secure">此验证码的密钥存放在这部手机的 StrongBox（安全芯片）或 TEE（可信执行环境）中，无法被复制出来，即使 KeltKey 也不能。KeltKey 无法判断是其中哪一个。</string>
-    <string name="explain_code_broken">此验证码仍列在 KeltKey 中，但它在手机 StrongBox 或 TEE 中的密钥已不存在，因此无法再显示验证码。</string>
+    <string name="explain_code_strongbox">此验证码的密钥存放在这部手机独立的安全芯片（StrongBox）中，无法导出，即使 KeltKey 也不能。</string>
+    <string name="explain_code_tee">此验证码的密钥受这部手机的可信执行环境（TEE）保护，无法导出，即使 KeltKey 也不能。</string>
+    <string name="explain_code_unknown_secure">此验证码的密钥存放在这部手机的安全芯片（StrongBox）中，或受手机的可信执行环境（TEE）保护，无法导出，即使 KeltKey 也不能。KeltKey 无法确定是哪一种。</string>
+    <string name="explain_code_broken">此验证码仍列在 KeltKey 中，但它原先受手机 StrongBox 或 TEE 保护的密钥已不存在，因此无法再显示验证码。</string>
     <string name="explain_code_sha1">该网站与大多数网站一样，使用 SHA-1 生成验证码。SHA-1 的已知弱点不影响这种用法。</string>
     <string name="explain_code_sha256">该网站使用 SHA-256 生成验证码。它比大多数网站使用的 SHA-1 更新。</string>
     <string name="explain_code_sha512">该网站使用 SHA-512 生成验证码。它比大多数网站使用的 SHA-1 更新。</string>
@@ -198,7 +198,7 @@
     <string name="origin_detail_typed">手动输入</string>
     <string name="origin_detail_imported">从其他身份验证器应用导入</string>
     <string name="copies_title">此密钥的副本可能存在的位置</string>
-    <string name="copies_keltkey">KeltKey 将此密钥存放在 StrongBox 或 TEE 中，无法从 KeltKey 中复制出来。</string>
+    <string name="copies_keltkey">KeltKey 会将此密钥保存在受手机的 StrongBox 或 TEE 保护的环境中。它无法导出，即使 KeltKey 也不能。</string>
     <string name="copies_however">但是，此密钥可能仍存在于其他位置：</string>
     <string name="copies_imported_camera">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。导出内容的二维码曾显示在屏幕上，因此其屏幕截图或照片可能仍然存在。</string>
     <string name="copies_imported_gallery">此密钥是从其他身份验证器应用导入的，该应用仍保留着它，并且可以再次导出。导出内容是以图片文件的形式传来的：除非已在所有位置删除该文件（包括云同步、图库回收站和备份），否则仍可从中复制出其中所有账号的密钥。</string>
@@ -259,7 +259,7 @@
     <string name="add_code">添加验证码</string>
     <string name="code_backup_reminder">记得也在另一台装有 KeltKey 的设备上扫描此二维码或输入密钥，或保存网站的恢复码。</string>
     <string name="backup_heading">保留备份</string>
-    <string name="code_import_description">KeltKey 会在手机的 StrongBox 或 TEE 中保存导入的验证码。之后无法再次导出。如需备份，请将它们保留在你的其他身份验证器应用中、添加到另一台装有 KeltKey 的设备上，或保存网站的恢复码。</string>
+    <string name="code_import_description">KeltKey 会将导入的验证码保存在受手机的 StrongBox 或 TEE 保护的环境中。之后无法再次导出。如需备份，请将它们保留在您的其他身份验证器应用中、添加到另一台装有 KeltKey 的设备上，或保存网站的恢复码。</string>
     <string name="text_title">输入验证码详细信息</string>
     <string name="secret_label">密钥</string>
     <string name="issuer_label">发行方</string>
@@ -283,8 +283,8 @@
     <string name="code_rejected_retry">验证码被拒绝，重试</string>
     <string name="code_rejected_retry_subtext">KeltKey 将以其他方式存储密钥</string>
     <string name="code_rejected_cancel">验证码被拒绝，取消</string>
-    <string name="code_error_software">这部手机无法将密钥存储在 StrongBox 或 TEE 中，因此 KeltKey 拒绝了该验证码。</string>
-    <string name="code_error_import">KeltKey 无法将密钥存储在 StrongBox 或 TEE 中，请重试。</string>
+    <string name="code_error_software">该密钥无法受手机的 StrongBox 或 TEE 保护，因此 KeltKey 拒绝了此验证码。</string>
+    <string name="code_error_import">KeltKey 无法以受手机的 StrongBox 或 TEE 保护的方式导入该密钥。请重试。</string>
     <string name="code_error_save">KeltKey 无法保存验证码，请重试。</string>
     <string name="code_error_internal">KeltKey 出了点问题，请重试。</string>
     <string name="camera_title">扫描 QR 码</string>
@@ -324,7 +324,7 @@
     <string name="info_codes_add_heading">添加验证码</string>
     <string name="info_codes_add">1. 当网站显示用于身份验证器应用的 QR 码时，在 %1$s 的“验证码”视图中点按 + 并扫描该 QR 码。\n2. 除了扫描，您也可以点按“改用文本”来输入密钥，或点按“改用图片”来选择 QR 码的图片。\n3. 如需从 Google Authenticator 迁移验证码，请以同样的方式扫描其导出 QR 码。</string>
     <string name="screen_lock_heading">需要屏幕锁定</string>
-    <string name="screen_lock_text">%1$s 将所有密钥存储在手机的 StrongBox 或 TEE 中，这些密钥需要屏幕锁定。要使用 %1$s，请设置屏幕锁定。</string>
+    <string name="screen_lock_text">%1$s 的所有密钥都受手机的 StrongBox 或 TEE 保护，这些密钥需要屏幕锁定。要使用 %1$s，请设置屏幕锁定。</string>
     <string name="screen_lock_destroyed_heading">密钥已销毁</string>
     <string name="screen_lock_destroyed">移除屏幕锁定时，Android 销毁了 %1$s 的所有密钥。您在 %1$s 中现有的通行密钥和 TOTP 验证码已无法使用。</string>
     <string name="screen_lock_button">设置屏幕锁定</string>

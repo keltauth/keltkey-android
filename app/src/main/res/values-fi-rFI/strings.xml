@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox tai TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey luo avainkoodin ja tallentaa sen tämän puhelimen StrongBoxiin tai TEE:hen. Sitä ei voi kopioida, synkronoida eikä varmuuskopioida. Varmista, että voit kirjautua sisään tälle tilille myös ilman tätä puhelinta, esimerkiksi avainkoodilla toisella laitteella.</string>
+    <string name="create_entry_description">KeltKey säilyttää avainkoodin tämän puhelimen StrongBoxin tai TEE:n suojaamana. Sitä ei voi viedä, synkronoida eikä varmuuskopioida. Varmista, että voit kirjautua sisään tälle tilille myös ilman tätä puhelinta, esimerkiksi avainkoodilla toisella laitteella.</string>
     <string name="prompt_create_title">Luo avainkoodi sivustolle %1$s</string>
     <string name="prompt_get_title">Kirjaudu sisään sivustolle %1$s</string>
 
@@ -26,14 +26,14 @@
     <string name="error_not_allowed">Vahvistus epäonnistui tai aikakatkaistiin. Yritä myöhemmin uudelleen.</string>
     <string name="error_strongbox_retry">Tallennus suojaussiruun (StrongBox) epäonnistui tällä laitteella. Yritä uudelleen; KeltKey käyttää nyt puhelimen luotettua suoritusympäristöä (TEE).</string>
     <string name="error_key_invalidated">Tämä avainkoodi tuhoutui, kun näytön lukitus poistettiin. Poista se KeltKey-sovelluksesta ja rekisteröi uusi.</string>
-    <string name="error_software_key_refused">Tämä puhelin ei voinut tallentaa yksityistä avainta StrongBoxiin tai TEE:hen, joten KeltKey kieltäytyi luomasta avainkoodia.</string>
-    <string name="error_key_generation_failed">KeltKey ei voinut luoda yksityistä avainta StrongBoxiin tai TEE:hen. Yritä uudelleen.</string>
+    <string name="error_software_key_refused">Yksityistä avainta ei saatu puhelimen StrongBoxin tai TEE:n suojaamaksi, joten KeltKey kieltäytyi luomasta avainkoodia.</string>
+    <string name="error_key_generation_failed">KeltKey ei voinut luoda puhelimen StrongBoxin tai TEE:n suojaamaa avainta. Yritä uudelleen.</string>
     <string name="error_credential_not_found">Tämä avainkoodi ei ole enää saatavilla KeltKey-sovelluksessa.</string>
     <string name="error_welcome_not_accepted">Ennen kuin luot avainkoodin, avaa KeltKey ja vahvista, että voit kirjautua sisään myös ilman tätä puhelinta.</string>
     <string name="error_internal">KeltKey-sovelluksessa tapahtui virhe. Yritä uudelleen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey tekee tästä puhelimesta suojausavaimen. Jokainen avainkoodi luodaan puhelimen StrongBoxissa (suojaussiru) tai TEE:ssä (luotettu suoritusympäristö), eikä sitä voi koskaan kopioida pois – ei edes KeltKey. Fyysisen suojausavaimen tavoin sitä ei synkronoida eikä varmuuskopioida. KeltKey säilyttää myös TOTP-koodit eli kertakäyttökoodit, joita monet sivustot pyytävät kirjautuessasi, ja niiden avaimet samassa StrongBoxissa tai TEE:ssä.</string>
+    <string name="onboarding_what">KeltKey tekee tästä puhelimesta suojausavaimen. Jokaista avainkoodia säilytetään puhelimen suojaussirussa (StrongBox) tai se on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi koskaan viedä – ei edes KeltKey. Fyysisen suojausavaimen tavoin sitä ei synkronoida eikä varmuuskopioida. KeltKey säilyttää myös TOTP-koodit eli kertakäyttökoodit, joita monet sivustot pyytävät kirjautuessasi, ja niiden avaimet ovat saman StrongBoxin tai TEE:n suojaamia.</string>
     <string name="info_title">Tietoja</string>
     <string name="warning_heading">Varoitus: varmuuskopiota ei ole</string>
     <string name="welcome_lose_access">%1$s toimii kuin fyysinen suojausavain: jos sovellus nollataan tai puhelin katoaa, menetät pääsyn kaikkiin sen avainkoodeihin ja TOTP-koodeihin.</string>
@@ -61,7 +61,7 @@
     <string name="info_computer_steps">1. Kirjaudu sisään sivustolle tietokoneen selaimessa ja valitse avainkoodin lisääminen. Kun selain tarjoaa puhelimen tai muun laitteen käyttöä, valitse se; selain näyttää QR-koodin.\n2. Skannaa QR-koodi tämän puhelimen kameralla. Bluetoothin täytyy olla päällä molemmissa laitteissa.\n3. Valitse puhelimella %1$s (jos sitä ei näy luettelossa, napauta ensin ”Tallenna eri tavalla”) ja vahvista sormenjäljellä, kasvoilla tai näytön lukituksella.</string>
     <string name="attestation_heading">Attestointi</string>
     <string name="attestation_toggle">Lähetä attestointi, kun sivusto pyytää sitä</string>
-    <string name="attestation_explanation">Kun asetus on päällä, %1$s todistaa sivustolle, että avainkoodisi on tallennettu puhelimesi StrongBoxiin (suojaussiru) tai TEE:hen (luotettu suoritusympäristö) eikä sitä voi kopioida pois, aivan kuten fyysinen suojausavain tekee. Tätä varten puhelimesi allekirjoittaa rekisteröinnin omalla varmenteellaan, kuten mikä tahansa suojaussiru. Attestoinnin saavat sivustot voivat ehkä päätellä, että samalla puhelimella on rekisteröity useita avainkoodeja.</string>
+    <string name="attestation_explanation">Kun asetus on päällä, %1$s todistaa sivustolle, että avainkoodiasi säilytetään puhelimesi suojaussirussa (StrongBox) tai se on puhelimen luotetun suoritusympäristön (TEE) suojaama eikä sitä voi viedä, aivan kuten fyysinen suojausavain tekee. Tätä varten puhelimesi allekirjoittaa rekisteröinnin omalla varmenteellaan, kuten mikä tahansa suojaussiru. Attestoinnin saavat sivustot voivat ehkä päätellä, että samalla puhelimella on rekisteröity useita avainkoodeja.</string>
     <string name="attestation_explanation_turn_off">Jos et halua sitä, laita attestointi pois päältä ennen kuin rekisteröidyt sivustolle. %1$s ei silloin enää toimi täsmälleen kuin fyysinen suojausavain, koska se ei enää tarjoa attestointia. Jos sivusto hylkää rekisteröinnin tämän vuoksi, laita attestointi päälle ja yritä uudelleen.</string>
     <string name="no_credential_manager_heading">Credential Manager ei ole käytettävissä</string>
     <string name="no_credential_manager">Tässä puhelimessa ei ole Androidin Credential Manager -palvelua, jota %1$s tarvitsee toimiakseen avainkoodien tarjoajana, joten %1$s ei ole tällä hetkellä käytettävissä.</string>
@@ -86,12 +86,12 @@
     <string name="pill_a11y">%1$s. Napauta, niin näet, mitä tämä tarkoittaa.</string>
     <string name="explain_dismiss">sulje selitys</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">Tämän avainkoodin yksityistä avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
-    <string name="explain_tee">Tämän avainkoodin yksityistä avainta säilytetään puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
-    <string name="explain_unknown_secure">Tämän avainkoodin yksityistä avainta säilytetään puhelimen StrongBoxissa (suojaussiru) tai TEE:ssä (luotettu suoritusympäristö), eikä sitä voi kopioida pois, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kummasta on kyse.</string>
-    <string name="explain_attested">Kun tämä avainkoodi rekisteröitiin, %1$s todisti sivustolle, että sen yksityinen avain on tallennettu tämän puhelimen StrongBoxiin tai TEE:hen eikä sitä voi kopioida pois.</string>
-    <string name="explain_attested_via_client">Kun tämä avainkoodi rekisteröitiin, %1$s todisti selaimelle, että sen yksityinen avain on tallennettu tämän puhelimen StrongBoxiin tai TEE:hen eikä sitä voi kopioida pois. Selain on voinut välittää tiedon sivustolle tai jättää sen välittämättä.</string>
-    <string name="explain_broken">Tämä avainkoodi näkyy vielä KeltKey-sovelluksessa, mutta sen yksityinen avain on kadonnut puhelimen StrongBoxista tai TEE:stä, joten sillä ei voi enää kirjautua sisään.</string>
+    <string name="explain_strongbox">Tämän avainkoodin yksityistä avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey.</string>
+    <string name="explain_tee">Tämän avainkoodin yksityinen avain on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey.</string>
+    <string name="explain_unknown_secure">Tämän avainkoodin yksityistä avainta säilytetään puhelimen suojaussirussa (StrongBox) tai se on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kumpi.</string>
+    <string name="explain_attested">Kun tämä avainkoodi rekisteröitiin, %1$s todisti sivustolle, että sen yksityinen avain on tämän puhelimen StrongBoxin tai TEE:n suojaama eikä sitä voi viedä.</string>
+    <string name="explain_attested_via_client">Kun tämä avainkoodi rekisteröitiin, %1$s todisti selaimelle, että sen yksityinen avain on tämän puhelimen StrongBoxin tai TEE:n suojaama eikä sitä voi viedä. Selain on voinut välittää tiedon sivustolle tai jättää sen välittämättä.</string>
+    <string name="explain_broken">Tämä avainkoodi näkyy vielä KeltKey-sovelluksessa, mutta sen yksityinen avain, joka oli puhelimen StrongBoxin tai TEE:n suojaama, on kadonnut, joten sillä ei voi enää kirjautua sisään.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Palauta</string>
     <string name="delete_now">Poista nyt</string>
@@ -135,10 +135,10 @@
     <string name="refresh_icon">Päivitä sivuston kuvake</string>
     <string name="refresh_icon_busy">Päivitetään sivuston kuvaketta</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">Tämän koodin avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
-    <string name="explain_code_tee">Tämän koodin avainta säilytetään puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi kopioida pois, ei edes KeltKey.</string>
-    <string name="explain_code_unknown_secure">Tämän koodin avainta säilytetään puhelimen StrongBoxissa (suojaussiru) tai TEE:ssä (luotettu suoritusympäristö), eikä sitä voi kopioida pois, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kummasta on kyse.</string>
-    <string name="explain_code_broken">Tämä koodi näkyy vielä KeltKey-sovelluksessa, mutta sen avain on kadonnut puhelimen StrongBoxista tai TEE:stä, joten se ei voi enää näyttää koodeja.</string>
+    <string name="explain_code_strongbox">Tämän koodin avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey.</string>
+    <string name="explain_code_tee">Tämän koodin avain on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey.</string>
+    <string name="explain_code_unknown_secure">Tämän koodin avainta säilytetään puhelimen suojaussirussa (StrongBox) tai se on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kumpi.</string>
+    <string name="explain_code_broken">Tämä koodi näkyy vielä KeltKey-sovelluksessa, mutta sen avain, joka oli puhelimen StrongBoxin tai TEE:n suojaama, on kadonnut, joten se ei voi enää näyttää koodeja.</string>
     <string name="explain_code_sha1">Sivusto käyttää koodeissaan SHA-1:tä, kuten useimmat sivustot. SHA-1:n tunnetut heikkoudet eivät vaikuta tähän käyttöön.</string>
     <string name="explain_code_sha256">Sivusto käyttää koodeissaan SHA-256:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>
     <string name="explain_code_sha512">Sivusto käyttää koodeissaan SHA-512:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>
@@ -203,7 +203,7 @@
     <string name="origin_detail_typed">Kirjoitettu käsin</string>
     <string name="origin_detail_imported">Tuotu toisesta todennussovelluksesta</string>
     <string name="copies_title">Missä tämän avaimen kopioita voi olla</string>
-    <string name="copies_keltkey">KeltKey säilyttää tätä avainta puhelimen StrongBoxissa tai TEE:ssä. Sitä ei voi kopioida pois KeltKeystä.</string>
+    <string name="copies_keltkey">KeltKey säilyttää tämän avaimen puhelimen StrongBoxin tai TEE:n suojaamana. Sitä ei voi viedä, ei edes KeltKey.</string>
     <string name="copies_however">Avain voi kuitenkin olla yhä muuallakin:</string>
     <string name="copies_imported_camera">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen. Viennin QR-koodi näytettiin näytöllä, joten siitä voi yhä olla kuvakaappaus tai valokuva.</string>
     <string name="copies_imported_gallery">Avain tuotiin toisesta todennussovelluksesta, jossa se on yhä ja joka voi viedä sen uudelleen. Vienti tuli kuvatiedostona: ellei sitä ole poistettu kaikkialta, myös pilvisynkronoinnista, gallerian roskakorista ja varmuuskopioista, sen kaikkien tilien avaimet voi yhä kopioida siitä.</string>
@@ -267,7 +267,7 @@
     <string name="add_code">Lisää koodi</string>
     <string name="code_backup_reminder">Muista skannata QR-koodi tai kirjoittaa salainen avain myös toiseen laitteeseen, jossa on KeltKey, tai tallentaa sivuston palautuskoodit.</string>
     <string name="backup_heading">Pidä varmuuskopio</string>
-    <string name="code_import_description">KeltKey säilyttää tuodut koodit puhelimen StrongBoxissa tai TEE:ssä. Niitä ei voi viedä uudelleen myöhemmin. Jos haluat varmuuskopion, pidä ne toisessa todennussovelluksessasi, lisää ne toiseen laitteeseen, jossa on KeltKey, tai tallenna sivustojen palautuskoodit.</string>
+    <string name="code_import_description">KeltKey säilyttää tuodut koodit puhelimen StrongBoxin tai TEE:n suojaamina. Niitä ei voi viedä uudelleen myöhemmin. Jos haluat varmuuskopion, pidä ne toisessa todennussovelluksessasi, lisää ne toiseen laitteeseen, jossa on KeltKey, tai tallenna sivustojen palautuskoodit.</string>
     <string name="text_title">Anna koodin tiedot</string>
     <string name="secret_label">Salainen avain</string>
     <string name="issuer_label">Myöntäjä</string>
@@ -291,8 +291,8 @@
     <string name="code_rejected_retry">Koodi hylättiin, yritä uudelleen</string>
     <string name="code_rejected_retry_subtext">KeltKey tallentaa avaimen toisella tavalla</string>
     <string name="code_rejected_cancel">Koodi hylättiin, peru</string>
-    <string name="code_error_software">Tämä puhelin ei voinut tallentaa avainta StrongBoxiin tai TEE:hen, joten KeltKey hylkäsi koodin.</string>
-    <string name="code_error_import">KeltKey ei voinut tallentaa avainta StrongBoxiin tai TEE:hen. Yritä uudelleen.</string>
+    <string name="code_error_software">Avainta ei saatu puhelimen StrongBoxin tai TEE:n suojaamaksi, joten KeltKey hylkäsi koodin.</string>
+    <string name="code_error_import">KeltKey ei voinut tuoda avainta niin, että se olisi puhelimen StrongBoxin tai TEE:n suojaama. Yritä uudelleen.</string>
     <string name="code_error_save">KeltKey ei voinut tallentaa koodia. Yritä uudelleen.</string>
     <string name="code_error_internal">KeltKey-sovelluksessa tapahtui virhe. Yritä uudelleen.</string>
     <string name="camera_title">Skannaa QR-koodi</string>
@@ -335,7 +335,7 @@
     <string name="info_codes_add_heading">Koodin lisääminen</string>
     <string name="info_codes_add">1. Kun sivusto näyttää QR-koodin todennussovellusta varten, napauta + %1$s-sovelluksen Koodit-näkymässä ja skannaa koodi.\n2. Skannauksen sijaan voit napauttaa ”Käytä sen sijaan tekstiä” -vaihtoehtoa ja kirjoittaa salaisen avaimen tai napauttaa ”Käytä sen sijaan kuvaa” -vaihtoehtoa ja valita kuvan QR-koodista.\n3. Jos haluat siirtää koodeja Google Authenticatorista, skannaa sen vienti-QR-koodit samalla tavalla.</string>
     <string name="screen_lock_heading">Näytön lukitus tarvitaan</string>
-    <string name="screen_lock_text">%1$s-sovellus tallentaa kaikki avaimet puhelimen StrongBoxiin tai TEE:hen, ja ne edellyttävät näytön lukitusta. Ota näytön lukitus käyttöön, jotta voit käyttää %1$s-sovellusta.</string>
+    <string name="screen_lock_text">Kaikki %1$s-sovelluksen avaimet ovat puhelimen StrongBoxin tai TEE:n suojaamia, ja ne edellyttävät näytön lukitusta. Ota näytön lukitus käyttöön, jotta voit käyttää %1$s-sovellusta.</string>
     <string name="screen_lock_destroyed_heading">Avaimet tuhottu</string>
     <string name="screen_lock_destroyed">Kun näytön lukitus poistettiin, Android tuhosi kaikki %1$s-sovelluksen avaimet. Nykyiset %1$s-sovelluksen avainkoodit ja TOTP-koodit eivät enää toimi.</string>
     <string name="screen_lock_button">Ota näytön lukitus käyttöön</string>

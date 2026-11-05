@@ -19,8 +19,10 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -199,7 +201,8 @@ fun SettingsScreen(
  * A Settings section (setup-settings-info-tabs M16, §6.1): the header row [title] with a chevron, a
  * heading with its expansion state and a show / hide click label, as [net.keltsch.keltkey.ui.onboarding.InfoSection]'s
  * header; while [explained], [explanation]; then [controls], shown whether the explanation is expanded
- * or not. No animation.
+ * or not; all inside one outlined card, the frame of InfoSection without its warning colours, with 16 dp
+ * padding on every side (M16, §6.1). No animation.
  */
 @Composable
 private fun SettingsSection(
@@ -211,7 +214,7 @@ private fun SettingsSection(
 ) {
     val stateWords = stringResource(if (explained) R.string.section_expanded else R.string.section_collapsed)
     val clickLabel = stringResource(if (explained) R.string.section_hide else R.string.section_show)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    OutlinedCard(Modifier.fillMaxWidth(), colors = CardDefaults.outlinedCardColors(), border = CardDefaults.outlinedCardBorder()) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -220,16 +223,22 @@ private fun SettingsSection(
                 .semantics(mergeDescendants = true) {
                     heading()
                     stateDescription = stateWords
-                },
+                }
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             Icon(if (explained) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
         }
-        if (explained) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), content = explanation)
+        Column(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (explained) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), content = explanation)
+            }
+            controls()
         }
-        controls()
     }
 }
 

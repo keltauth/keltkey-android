@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox veya TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey, geçiş anahtarını bu telefonun StrongBox’ında veya TEE’sinde oluşturur ve saklar. Geçiş anahtarı kopyalanamaz, senkronize edilemez ve yedeklenemez. Bu hesapta bu telefon olmadan da oturum açabildiğinizden emin olun, örneğin başka bir cihazdaki bir geçiş anahtarıyla.</string>
+    <string name="create_entry_description">KeltKey, geçiş anahtarını bu telefonun StrongBox’ı veya TEE’si tarafından korunan şekilde saklar. Geçiş anahtarı dışa aktarılamaz, senkronize edilemez ve yedeklenemez. Bu hesapta bu telefon olmadan da oturum açabildiğinizden emin olun, örneğin başka bir cihazdaki bir geçiş anahtarıyla.</string>
     <string name="prompt_create_title">%1$s için geçiş anahtarı oluştur</string>
     <string name="prompt_get_title">%1$s sitesinde oturum aç</string>
 
@@ -25,14 +25,14 @@
     <string name="error_not_allowed">Doğrulama başarısız oldu veya zaman aşımına uğradı. Lütfen daha sonra tekrar deneyin.</string>
     <string name="error_strongbox_retry">Bu cihazda güvenlik çipinde (StrongBox) depolama başarısız oldu. Lütfen tekrar deneyin; KeltKey artık telefonun güvenilir yürütme ortamını (TEE) kullanacak.</string>
     <string name="error_key_invalidated">Bu geçiş anahtarı, ekran kilidi kaldırıldığında yok edildi. Geçiş anahtarını KeltKey’de silin ve yeni bir tane kaydedin.</string>
-    <string name="error_software_key_refused">Bu telefon anahtarı StrongBox’ta veya TEE’de saklayamadığı için KeltKey geçiş anahtarını oluşturmayı reddetti.</string>
-    <string name="error_key_generation_failed">KeltKey, StrongBox’ta veya TEE’de anahtar oluşturamadı. Lütfen tekrar deneyin.</string>
+    <string name="error_software_key_refused">Anahtar, telefonun StrongBox’ı veya TEE’si tarafından korunamadığı için KeltKey geçiş anahtarını oluşturmayı reddetti.</string>
+    <string name="error_key_generation_failed">KeltKey, telefonun StrongBox’ı veya TEE’si tarafından korunan bir anahtar oluşturamadı. Lütfen tekrar deneyin.</string>
     <string name="error_credential_not_found">Bu geçiş anahtarı artık KeltKey’de mevcut değil.</string>
     <string name="error_welcome_not_accepted">Geçiş anahtarı oluşturmadan önce KeltKey’i açın ve bu telefon olmadan da oturum açabildiğinizi onaylayın.</string>
     <string name="error_internal">KeltKey’de bir sorun oluştu. Lütfen tekrar deneyin.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey bu telefonu bir güvenlik anahtarına dönüştürür. Her geçiş anahtarı telefonun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) oluşturulur ve hiçbir zaman dışarı kopyalanamaz – KeltKey tarafından bile. Bir donanım güvenlik anahtarı gibi senkronize edilmez ve yedeklenmez. KeltKey, birçok sitenin oturum açarken istediği tek kullanımlık kodlar olan TOTP kodlarını da saklar ve bunların anahtarlarını aynı StrongBox’ta veya TEE’de tutar.</string>
+    <string name="onboarding_what">KeltKey bu telefonu bir güvenlik anahtarına dönüştürür. Her geçiş anahtarı telefonun güvenlik çipinde (StrongBox) saklanır veya telefonun güvenilir yürütme ortamı (TEE) tarafından korunur ve hiçbir zaman dışa aktarılamaz – KeltKey tarafından bile. Bir donanım güvenlik anahtarı gibi senkronize edilmez ve yedeklenmez. KeltKey, birçok sitenin oturum açarken istediği tek kullanımlık kodlar olan TOTP kodlarını da saklar ve bunların anahtarları aynı StrongBox veya TEE tarafından korunur.</string>
     <string name="info_title">Bilgi</string>
     <string name="warning_heading">Uyarı: Yedek yok</string>
     <string name="welcome_lose_access">%1$s fiziksel bir güvenlik anahtarı gibi çalışır: Sıfırlanırsa veya telefon kaybolursa içindeki tüm geçiş anahtarlarına ve TOTP kodlarına erişiminizi kaybedersiniz.</string>
@@ -60,7 +60,7 @@
     <string name="info_computer_steps">1. Bilgisayarın tarayıcısında sitede oturum açın ve geçiş anahtarı eklemeyi seçin. Tarayıcı bir telefon veya başka bir cihaz kullanmayı önerdiğinde bu seçeneği belirleyin; bir QR kodu gösterilir.\n2. QR kodunu bu telefonun kamerasıyla tarayın. Her iki cihazda da Bluetooth’un açık olması gerekir.\n3. Telefonda %1$s uygulamasını seçin (listede yoksa önce “Başka şekilde kaydet” seçeneğine dokunun) ve parmak izinizle, yüzünüzle veya ekran kilidinizle onaylayın.</string>
     <string name="attestation_heading">Tasdik</string>
     <string name="attestation_toggle">Bir site istediğinde tasdik gönder</string>
-    <string name="attestation_explanation">Bu ayar açıkken %1$s, geçiş anahtarınızın telefonunuzun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) saklandığını ve tıpkı fiziksel bir güvenlik anahtarında olduğu gibi dışarı kopyalanamayacağını siteye kanıtlar. Bunun için telefonunuz, her güvenlik çipinin yaptığı gibi kaydı kendi sertifikasıyla imzalar. Tasdiki alan siteler, birden fazla geçiş anahtarının aynı telefonda kaydedildiğini anlayabilir.</string>
+    <string name="attestation_explanation">Bu ayar açıkken %1$s, geçiş anahtarınızın telefonunuzun güvenlik çipinde (StrongBox) saklandığını veya telefonun güvenilir yürütme ortamı (TEE) tarafından korunduğunu ve tıpkı fiziksel bir güvenlik anahtarında olduğu gibi dışa aktarılamayacağını siteye kanıtlar. Bunun için telefonunuz, her güvenlik çipinin yaptığı gibi kaydı kendi sertifikasıyla imzalar. Tasdiki alan siteler, birden fazla geçiş anahtarının aynı telefonda kaydedildiğini anlayabilir.</string>
     <string name="attestation_explanation_turn_off">Bunu istemiyorsanız bir sitede kaydolmadan önce tasdiki kapatın. Bu durumda %1$s artık tasdik sunmadığı için tam olarak fiziksel bir güvenlik anahtarı gibi davranmaz. Bir site bu nedenle kaydı reddederse tasdiki açın ve tekrar deneyin.</string>
     <string name="no_credential_manager_heading">Credential Manager hizmeti kullanılamıyor</string>
     <string name="no_credential_manager">Bu telefon, %1$s uygulamasının geçiş anahtarı sağlayıcısı olarak çalışmak için ihtiyaç duyduğu Android’in Credential Manager hizmetini sunmuyor. Bu nedenle %1$s şu anda kullanılamaz.</string>
@@ -85,12 +85,12 @@
     <string name="pill_a11y">%1$s. Ne anlama geldiğini öğrenmek için dokunun.</string>
     <string name="explain_dismiss">açıklamayı kapat</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">Bu geçiş anahtarının özel anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
-    <string name="explain_tee">Bu geçiş anahtarının özel anahtarı, bu telefonun güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
-    <string name="explain_unknown_secure">Bu geçiş anahtarının özel anahtarı, bu telefonun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz. KeltKey bunun hangisi olduğunu belirleyemedi.</string>
-    <string name="explain_attested">Bu geçiş anahtarı kaydedilirken %1$s, özel anahtarının bu telefonun StrongBox’ında veya TEE’sinde saklandığını ve dışarı kopyalanamayacağını siteye tasdik etti.</string>
-    <string name="explain_attested_via_client">Bu geçiş anahtarı kaydedilirken %1$s, özel anahtarının bu telefonun StrongBox’ında veya TEE’sinde saklandığını ve dışarı kopyalanamayacağını tarayıcıya tasdik etti. Tarayıcı bu bilgiyi siteye iletmiş veya iletmemiş olabilir.</string>
-    <string name="explain_broken">Bu geçiş anahtarı KeltKey’de hâlâ listeleniyor ancak telefonun StrongBox’ındaki veya TEE’sindeki özel anahtarı artık yok. Bu nedenle artık oturum açmak için kullanılamaz.</string>
+    <string name="explain_strongbox">Bu geçiş anahtarının özel anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışa aktarılamaz.</string>
+    <string name="explain_tee">Bu geçiş anahtarının özel anahtarı, bu telefonun güvenilir yürütme ortamı (TEE) tarafından korunur ve KeltKey tarafından bile dışa aktarılamaz.</string>
+    <string name="explain_unknown_secure">Bu geçiş anahtarının özel anahtarı, bu telefonun güvenlik çipinde (StrongBox) saklanır veya telefonun güvenilir yürütme ortamı (TEE) tarafından korunur ve KeltKey tarafından bile dışa aktarılamaz. KeltKey hangisi olduğunu belirleyemedi.</string>
+    <string name="explain_attested">Bu geçiş anahtarı kaydedilirken %1$s, özel anahtarının bu telefonun StrongBox’ı veya TEE’si tarafından korunduğunu ve dışa aktarılamayacağını siteye tasdik etti.</string>
+    <string name="explain_attested_via_client">Bu geçiş anahtarı kaydedilirken %1$s, özel anahtarının bu telefonun StrongBox’ı veya TEE’si tarafından korunduğunu ve dışa aktarılamayacağını tarayıcıya tasdik etti. Tarayıcı bu bilgiyi siteye iletmiş veya iletmemiş olabilir.</string>
+    <string name="explain_broken">Bu geçiş anahtarı KeltKey’de hâlâ listeleniyor ancak telefonun StrongBox’ı veya TEE’si tarafından korunan özel anahtarı artık yok. Bu nedenle artık oturum açmak için kullanılamaz.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Geri yükle</string>
     <string name="delete_now">Şimdi sil</string>
@@ -134,10 +134,10 @@
     <string name="refresh_icon">Site simgesini yenile</string>
     <string name="refresh_icon_busy">Site simgesi yenileniyor</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">Bu kodun anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
-    <string name="explain_code_tee">Bu kodun anahtarı, bu telefonun güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz.</string>
-    <string name="explain_code_unknown_secure">Bu kodun anahtarı, bu telefonun StrongBox’ında (güvenlik çipi) veya TEE’sinde (güvenilir yürütme ortamı) saklanır ve KeltKey tarafından bile dışarı kopyalanamaz. KeltKey bunun hangisi olduğunu belirleyemedi.</string>
-    <string name="explain_code_broken">Bu kod KeltKey’de hâlâ listeleniyor ancak telefonun StrongBox’ındaki veya TEE’sindeki anahtarı artık yok. Bu nedenle artık kod gösteremez.</string>
+    <string name="explain_code_strongbox">Bu kodun anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışa aktarılamaz.</string>
+    <string name="explain_code_tee">Bu kodun anahtarı, bu telefonun güvenilir yürütme ortamı (TEE) tarafından korunur ve KeltKey tarafından bile dışa aktarılamaz.</string>
+    <string name="explain_code_unknown_secure">Bu kodun anahtarı, bu telefonun güvenlik çipinde (StrongBox) saklanır veya telefonun güvenilir yürütme ortamı (TEE) tarafından korunur ve KeltKey tarafından bile dışa aktarılamaz. KeltKey hangisi olduğunu belirleyemedi.</string>
+    <string name="explain_code_broken">Bu kod KeltKey’de hâlâ listeleniyor ancak telefonun StrongBox’ı veya TEE’si tarafından korunan anahtarı artık yok. Bu nedenle artık kod gösteremez.</string>
     <string name="explain_code_sha1">Site, çoğu site gibi kodları için SHA-1 kullanıyor. SHA-1’in bilinen zayıflıkları bu kullanımı etkilemez.</string>
     <string name="explain_code_sha256">Site, kodları için SHA-256 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>
     <string name="explain_code_sha512">Site, kodları için SHA-512 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>
@@ -202,7 +202,7 @@
     <string name="origin_detail_typed">Elle yazıldı</string>
     <string name="origin_detail_imported">Başka bir kimlik doğrulama uygulamasından içe aktarıldı</string>
     <string name="copies_title">Bu anahtarın kopyalarının bulunabileceği yerler</string>
-    <string name="copies_keltkey">KeltKey bu anahtarı telefonun StrongBox’ında veya TEE’sinde saklar. Anahtar KeltKey’den dışarı kopyalanamaz.</string>
+    <string name="copies_keltkey">KeltKey bu anahtarı telefonun StrongBox’ı veya TEE’si tarafından korunan şekilde saklar. Anahtar, KeltKey tarafından bile dışa aktarılamaz.</string>
     <string name="copies_however">Ancak anahtar hâlâ başka yerlerde bulunabilir:</string>
     <string name="copies_imported_camera">Anahtar, hâlâ onu saklayan ve yeniden dışa aktarabilen başka bir kimlik doğrulama uygulamasından içe aktarıldı. Dışa aktarmanın QR kodu bir ekranda gösterildi; bu nedenle ekran görüntüsü veya fotoğrafı hâlâ bulunabilir.</string>
     <string name="copies_imported_gallery">Anahtar, hâlâ onu saklayan ve yeniden dışa aktarabilen başka bir kimlik doğrulama uygulamasından içe aktarıldı. Dışa aktarma bir görüntü dosyası olarak geldi: bulut eşitleme, galerinin çöp kutusu ve yedekler dahil her yerden silinmedikçe tüm hesaplarının anahtarları hâlâ ondan kopyalanabilir.</string>
@@ -266,7 +266,7 @@
     <string name="add_code">Kod ekle</string>
     <string name="code_backup_reminder">QR kodunu KeltKey yüklü başka bir cihazla da taramayı veya gizli anahtarı orada da girmeyi ya da sitenin kurtarma kodlarını kaydetmeyi unutmayın.</string>
     <string name="backup_heading">Yedek bulundurun</string>
-    <string name="code_import_description">KeltKey içe aktarılan kodları telefonunuzun StrongBox’ında veya TEE’sinde saklar. Bu kodlar daha sonra yeniden dışa aktarılamaz. Yedek tutmak için bunları diğer kimlik doğrulama uygulamanızda bırakın, KeltKey yüklü başka bir cihaza ekleyin veya sitelerin kurtarma kodlarını kaydedin.</string>
+    <string name="code_import_description">KeltKey içe aktarılan kodları telefonunuzun StrongBox’ı veya TEE’si tarafından korunan şekilde saklar. Bu kodlar daha sonra yeniden dışa aktarılamaz. Yedek tutmak için bunları diğer kimlik doğrulama uygulamanızda bırakın, KeltKey yüklü başka bir cihaza ekleyin veya sitelerin kurtarma kodlarını kaydedin.</string>
     <string name="text_title">Kod bilgilerini girin</string>
     <string name="secret_label">Gizli anahtar</string>
     <string name="issuer_label">Sağlayıcı</string>
@@ -290,8 +290,8 @@
     <string name="code_rejected_retry">Kod reddedildi, tekrar dene</string>
     <string name="code_rejected_retry_subtext">KeltKey anahtarı farklı bir şekilde saklayacak</string>
     <string name="code_rejected_cancel">Kod reddedildi, iptal</string>
-    <string name="code_error_software">Bu telefon anahtarı StrongBox’ta veya TEE’de saklayamadığı için KeltKey kodu reddetti.</string>
-    <string name="code_error_import">KeltKey, anahtarı StrongBox’ta veya TEE’de saklayamadı. Lütfen tekrar deneyin.</string>
+    <string name="code_error_software">Anahtar, telefonun StrongBox’ı veya TEE’si tarafından korunamadığı için KeltKey kodu reddetti.</string>
+    <string name="code_error_import">KeltKey anahtarı, telefonun StrongBox’ı veya TEE’si tarafından korunacak şekilde içe aktaramadı. Lütfen tekrar deneyin.</string>
     <string name="code_error_save">KeltKey, kodu kaydedemedi. Lütfen tekrar deneyin.</string>
     <string name="code_error_internal">KeltKey’de bir sorun oluştu. Lütfen tekrar deneyin.</string>
     <string name="camera_title">QR kodunu tara</string>
@@ -334,7 +334,7 @@
     <string name="info_codes_add_heading">Kod ekleme</string>
     <string name="info_codes_add">1. Bir site, kimlik doğrulama uygulaması için QR kodu gösterdiğinde %1$s uygulamasının Kodlar görünümünde + simgesine dokunun ve kodu tarayın.\n2. Taramak yerine gizli anahtarı yazmak için “Bunun yerine metin kullan” seçeneğine, QR kodunun bir görüntüsünü seçmek için “Bunun yerine görüntü kullan” seçeneğine dokunabilirsiniz.\n3. Kodları Google Authenticator’dan taşımak için dışa aktarma QR kodlarını aynı şekilde tarayın.</string>
     <string name="screen_lock_heading">Ekran kilidi gerekli</string>
-    <string name="screen_lock_text">%1$s uygulaması tüm anahtarları telefonun StrongBox’ında veya TEE’sinde saklar ve bunlar bir ekran kilidi gerektirir. %1$s uygulamasını kullanmak için bir ekran kilidi ayarlayın.</string>
+    <string name="screen_lock_text">%1$s uygulamasının tüm anahtarları telefonun StrongBox’ı veya TEE’si tarafından korunur ve bunlar bir ekran kilidi gerektirir. %1$s uygulamasını kullanmak için bir ekran kilidi ayarlayın.</string>
     <string name="screen_lock_destroyed_heading">Anahtarlar yok edildi</string>
     <string name="screen_lock_destroyed">Ekran kilidi kaldırıldığında Android tüm %1$s anahtarlarını yok etti. Mevcut %1$s geçiş anahtarlarınız ve TOTP kodlarınız artık çalışmıyor.</string>
     <string name="screen_lock_button">Ekran kilidi ayarla</string>

@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox sau TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey creează și stochează cheia de acces în StrongBox-ul sau TEE-ul acestui telefon. Ea nu poate fi copiată, sincronizată sau inclusă într-o copie de rezervă. Asigură-te că te poți conecta la acest cont chiar și fără acest telefon, de exemplu cu o cheie de acces pe alt dispozitiv.</string>
+    <string name="create_entry_description">KeltKey păstrează cheia de acces protejată de StrongBox-ul sau TEE-ul acestui telefon. Ea nu poate fi exportată, sincronizată sau inclusă într-o copie de rezervă. Asigură-te că te poți conecta la acest cont chiar și fără acest telefon, de exemplu cu o cheie de acces pe alt dispozitiv.</string>
     <string name="prompt_create_title">Creează o cheie de acces pentru %1$s</string>
     <string name="prompt_get_title">Conectează-te la %1$s</string>
 
@@ -25,14 +25,14 @@
     <string name="error_not_allowed">Verificarea nu a reușit sau a expirat. Încearcă din nou mai târziu.</string>
     <string name="error_strongbox_retry">Stocarea în cipul de securitate (StrongBox) nu a reușit pe acest dispozitiv. Încearcă din nou; KeltKey va folosi acum mediul de execuție de încredere (TEE) al telefonului.</string>
     <string name="error_key_invalidated">Această cheie de acces a fost distrusă când a fost eliminată blocarea ecranului. Șterge-o în KeltKey și înregistrează una nouă.</string>
-    <string name="error_software_key_refused">Acest telefon nu a putut stoca cheia în StrongBox sau TEE, așa că KeltKey a refuzat să creeze cheia de acces.</string>
-    <string name="error_key_generation_failed">KeltKey nu a putut crea o cheie în StrongBox sau TEE. Încearcă din nou.</string>
+    <string name="error_software_key_refused">Cheia nu a putut fi protejată de StrongBox-ul sau TEE-ul telefonului, așa că KeltKey a refuzat să creeze cheia de acces.</string>
+    <string name="error_key_generation_failed">KeltKey nu a putut crea o cheie protejată de StrongBox-ul sau TEE-ul telefonului. Încearcă din nou.</string>
     <string name="error_credential_not_found">Această cheie de acces nu mai este disponibilă în KeltKey.</string>
     <string name="error_welcome_not_accepted">Înainte să creezi o cheie de acces, deschide KeltKey și confirmă că te poți conecta chiar și fără acest telefon.</string>
     <string name="error_internal">A apărut o eroare în KeltKey. Încearcă din nou.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey transformă acest telefon într-o cheie de securitate. Fiecare cheie de acces este creată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi niciodată copiată în exterior – nici măcar de KeltKey. La fel ca o cheie de securitate hardware, nu este sincronizată și nu este inclusă în copii de rezervă. KeltKey păstrează și coduri TOTP, codurile de unică folosință pe care multe site-uri le cer la conectare, cu cheile lor în același StrongBox sau TEE.</string>
+    <string name="onboarding_what">KeltKey transformă acest telefon într-o cheie de securitate. Fiecare cheie de acces este păstrată în cipul de securitate (StrongBox) al telefonului sau protejată de mediul său de execuție de încredere (TEE) și nu poate fi niciodată exportată – nici măcar de KeltKey. La fel ca o cheie de securitate hardware, nu este sincronizată și nu este inclusă în copii de rezervă. KeltKey păstrează și coduri TOTP, codurile de unică folosință pe care multe site-uri le cer la conectare, cu cheile lor protejate de același StrongBox sau TEE.</string>
     <string name="info_title">Informații</string>
     <string name="warning_heading">Atenție: nu există copie de rezervă</string>
     <string name="welcome_lose_access">%1$s funcționează ca o cheie de securitate fizică: dacă aplicația este resetată sau telefonul este pierdut, pierzi accesul la toate cheile de acces și codurile TOTP stocate în ea.</string>
@@ -60,7 +60,7 @@
     <string name="info_computer_steps">1. În browserul computerului, conectează-te la site și alege să adaugi o cheie de acces. Când browserul îți oferă opțiunea de a folosi un telefon sau alt dispozitiv, alege-o; va afișa un cod QR.\n2. Scanează codul QR cu camera acestui telefon. Ambele dispozitive trebuie să aibă Bluetooth activat.\n3. Pe telefon, alege %1$s (dacă nu apare în listă, atinge mai întâi „Salvează altfel”) și confirmă cu amprenta, fața sau blocarea ecranului.</string>
     <string name="attestation_heading">Atestare</string>
     <string name="attestation_toggle">Trimite atestarea când un site o solicită</string>
-    <string name="attestation_explanation">Când opțiunea este activată, %1$s îi dovedește unui site că cheia ta de acces este stocată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) telefonului și nu poate fi copiată în exterior, la fel cum face o cheie de securitate fizică. Pentru aceasta, telefonul semnează înregistrarea cu propriul certificat, cum face orice cip de securitate. Site-urile care primesc atestarea ar putea să-și dea seama că mai multe chei de acces au fost înregistrate pe același telefon.</string>
+    <string name="attestation_explanation">Când opțiunea este activată, %1$s îi dovedește unui site că cheia ta de acces este păstrată în cipul de securitate (StrongBox) al telefonului sau protejată de mediul său de execuție de încredere (TEE) și nu poate fi exportată, la fel cum face o cheie de securitate fizică. Pentru aceasta, telefonul semnează înregistrarea cu propriul certificat, cum face orice cip de securitate. Site-urile care primesc atestarea ar putea să-și dea seama că mai multe chei de acces au fost înregistrate pe același telefon.</string>
     <string name="attestation_explanation_turn_off">Dacă nu vrei acest lucru, dezactivează atestarea înainte de a te înregistra pe un site. Atunci %1$s nu se mai comportă exact ca o cheie de securitate fizică, deoarece nu mai oferă atestare. Dacă un site respinge înregistrarea din acest motiv, activează atestarea și încearcă din nou.</string>
     <string name="no_credential_manager_heading">Serviciul Credential Manager nu este disponibil</string>
     <string name="no_credential_manager">Acest telefon nu oferă serviciul Credential Manager din Android, de care %1$s are nevoie ca să funcționeze ca furnizor de chei de acces, așa că deocamdată nu poți folosi %1$s.</string>
@@ -85,12 +85,12 @@
     <string name="pill_a11y">%1$s. Atinge ca să afli ce înseamnă.</string>
     <string name="explain_dismiss">închide explicația</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">Cheia privată a acestei chei de acces este păstrată în cipul de securitate separat (StrongBox) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
-    <string name="explain_tee">Cheia privată a acestei chei de acces este păstrată în mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
-    <string name="explain_unknown_secure">Cheia privată a acestei chei de acces este păstrată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey. KeltKey nu a putut determina care dintre ele este.</string>
-    <string name="explain_attested">Când a fost înregistrată această cheie de acces, %1$s i-a atestat site-ului că cheia ei privată este stocată în StrongBox-ul sau TEE-ul acestui telefon și nu poate fi copiată în exterior.</string>
-    <string name="explain_attested_via_client">Când a fost înregistrată această cheie de acces, %1$s i-a atestat browserului că cheia ei privată este stocată în StrongBox-ul sau TEE-ul acestui telefon și nu poate fi copiată în exterior. Browserul poate să fi transmis sau nu această informație site-ului.</string>
-    <string name="explain_broken">Această cheie de acces apare încă în KeltKey, dar cheia ei privată din StrongBox-ul sau TEE-ul telefonului nu mai există, așa că nu mai poate fi folosită pentru conectare.</string>
+    <string name="explain_strongbox">Cheia privată a acestei chei de acces este păstrată în cipul de securitate separat (StrongBox) al acestui telefon și nu poate fi exportată, nici măcar de KeltKey.</string>
+    <string name="explain_tee">Cheia privată a acestei chei de acces este protejată de mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi exportată, nici măcar de KeltKey.</string>
+    <string name="explain_unknown_secure">Cheia privată a acestei chei de acces este păstrată în cipul de securitate (StrongBox) al acestui telefon sau protejată de mediul său de execuție de încredere (TEE) și nu poate fi exportată, nici măcar de KeltKey. KeltKey nu a putut stabili care dintre ele.</string>
+    <string name="explain_attested">Când a fost înregistrată această cheie de acces, %1$s i-a atestat site-ului că cheia ei privată este protejată de StrongBox-ul sau TEE-ul acestui telefon și nu poate fi exportată.</string>
+    <string name="explain_attested_via_client">Când a fost înregistrată această cheie de acces, %1$s i-a atestat browserului că cheia ei privată este protejată de StrongBox-ul sau TEE-ul acestui telefon și nu poate fi exportată. Browserul poate să fi transmis sau nu această informație site-ului.</string>
+    <string name="explain_broken">Această cheie de acces apare încă în KeltKey, dar cheia ei privată, care era protejată de StrongBox-ul sau TEE-ul telefonului, nu mai există, așa că nu mai poate fi folosită pentru conectare.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Restabilește</string>
     <string name="delete_now">Șterge acum</string>
@@ -137,10 +137,10 @@
     <string name="refresh_icon">Actualizează pictograma site-ului</string>
     <string name="refresh_icon_busy">Se actualizează pictograma site-ului</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">Cheia acestui cod este păstrată în cipul de securitate separat (StrongBox) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
-    <string name="explain_code_tee">Cheia acestui cod este păstrată în mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey.</string>
-    <string name="explain_code_unknown_secure">Cheia acestui cod este păstrată în StrongBox-ul (cip de securitate) sau TEE-ul (mediu de execuție de încredere) acestui telefon și nu poate fi copiată în exterior, nici măcar de KeltKey. KeltKey nu a putut determina care dintre ele este.</string>
-    <string name="explain_code_broken">Acest cod apare încă în KeltKey, dar cheia lui din StrongBox-ul sau TEE-ul telefonului nu mai există, așa că nu mai poate afișa coduri.</string>
+    <string name="explain_code_strongbox">Cheia acestui cod este păstrată în cipul de securitate separat (StrongBox) al acestui telefon și nu poate fi exportată, nici măcar de KeltKey.</string>
+    <string name="explain_code_tee">Cheia acestui cod este protejată de mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi exportată, nici măcar de KeltKey.</string>
+    <string name="explain_code_unknown_secure">Cheia acestui cod este păstrată în cipul de securitate (StrongBox) al acestui telefon sau protejată de mediul său de execuție de încredere (TEE) și nu poate fi exportată, nici măcar de KeltKey. KeltKey nu a putut stabili care dintre ele.</string>
+    <string name="explain_code_broken">Acest cod apare încă în KeltKey, dar cheia lui, care era protejată de StrongBox-ul sau TEE-ul telefonului, nu mai există, așa că nu mai poate afișa coduri.</string>
     <string name="explain_code_sha1">Site-ul folosește SHA-1 pentru codurile sale, ca majoritatea site-urilor. Punctele slabe cunoscute ale SHA-1 nu afectează această utilizare.</string>
     <string name="explain_code_sha256">Site-ul folosește SHA-256 pentru codurile sale. Este un algoritm mai nou decât SHA-1, pe care îl folosesc majoritatea site-urilor.</string>
     <string name="explain_code_sha512">Site-ul folosește SHA-512 pentru codurile sale. Este un algoritm mai nou decât SHA-1, pe care îl folosesc majoritatea site-urilor.</string>
@@ -208,7 +208,7 @@
     <string name="origin_detail_typed">Introdus manual</string>
     <string name="origin_detail_imported">Importat din altă aplicație de autentificare</string>
     <string name="copies_title">Unde pot exista copii ale acestei chei</string>
-    <string name="copies_keltkey">KeltKey păstrează această cheie în StrongBox sau TEE. Nu poate fi copiată din KeltKey.</string>
+    <string name="copies_keltkey">KeltKey păstrează această cheie protejată de StrongBox-ul sau TEE-ul telefonului. Ea nu poate fi exportată, nici măcar de KeltKey.</string>
     <string name="copies_however">Totuși, cheia poate exista încă în alte locuri:</string>
     <string name="copies_imported_camera">Cheia a fost importată din altă aplicație de autentificare, care încă o păstrează și o poate exporta din nou. Codul QR al exportului a fost afișat pe un ecran, așa că ar putea exista încă o captură de ecran sau o fotografie a lui.</string>
     <string name="copies_imported_gallery">Cheia a fost importată din altă aplicație de autentificare, care încă o păstrează și o poate exporta din nou. Exportul a venit ca fișier imagine: cât timp nu a fost șters de peste tot, inclusiv din sincronizarea în cloud, din coșul galeriei și din copiile de rezervă, cheile tuturor conturilor sale pot fi încă copiate din el.</string>
@@ -275,7 +275,7 @@
     <string name="add_code">Adaugă cod</string>
     <string name="code_backup_reminder">Nu uita să scanezi și codul QR sau să introduci cheia secretă pe alt dispozitiv cu KeltKey ori să salvezi codurile de recuperare ale site-ului.</string>
     <string name="backup_heading">Păstrează o copie de rezervă</string>
-    <string name="code_import_description">KeltKey păstrează codurile importate în StrongBox-ul sau TEE-ul telefonului. Mai târziu nu vor putea fi exportate din nou. Pentru o copie de rezervă, păstrează-le în cealaltă aplicație de autentificare, adaugă-le pe alt dispozitiv cu KeltKey sau salvează codurile de recuperare ale site-urilor.</string>
+    <string name="code_import_description">KeltKey păstrează codurile importate protejate de StrongBox-ul sau TEE-ul telefonului. Mai târziu nu vor putea fi exportate din nou. Pentru o copie de rezervă, păstrează-le în cealaltă aplicație de autentificare, adaugă-le pe alt dispozitiv cu KeltKey sau salvează codurile de recuperare ale site-urilor.</string>
     <string name="text_title">Introdu detaliile codului</string>
     <string name="secret_label">Cheie secretă</string>
     <string name="issuer_label">Emitent</string>
@@ -299,8 +299,8 @@
     <string name="code_rejected_retry">Cod respins, reîncearcă</string>
     <string name="code_rejected_retry_subtext">KeltKey va stoca cheia altfel</string>
     <string name="code_rejected_cancel">Cod respins, anulează</string>
-    <string name="code_error_software">Acest telefon nu a putut stoca cheia în StrongBox sau TEE, așa că KeltKey a refuzat codul.</string>
-    <string name="code_error_import">KeltKey nu a putut stoca cheia în StrongBox sau TEE. Încearcă din nou.</string>
+    <string name="code_error_software">Cheia nu a putut fi protejată de StrongBox-ul sau TEE-ul telefonului, așa că KeltKey a refuzat codul.</string>
+    <string name="code_error_import">KeltKey nu a putut importa cheia astfel încât să fie protejată de StrongBox-ul sau TEE-ul telefonului. Încearcă din nou.</string>
     <string name="code_error_save">KeltKey nu a putut salva codul. Încearcă din nou.</string>
     <string name="code_error_internal">A apărut o eroare în KeltKey. Încearcă din nou.</string>
     <string name="camera_title">Scanează codul QR</string>
@@ -346,7 +346,7 @@
     <string name="info_codes_add_heading">Adăugarea unui cod</string>
     <string name="info_codes_add">1. Când un site afișează un cod QR pentru o aplicație de autentificare, atinge + în secțiunea Coduri din %1$s și scanează-l.\n2. În loc să scanezi, poți atinge „Folosește text în schimb” ca să introduci cheia secretă sau „Folosește o imagine în schimb” ca să alegi o imagine cu codul QR.\n3. Ca să muți coduri din Google Authenticator, scanează în același mod codurile QR de export ale acestuia.</string>
     <string name="screen_lock_heading">Este necesară blocarea ecranului</string>
-    <string name="screen_lock_text">Aplicația %1$s stochează toate cheile în StrongBox-ul sau TEE-ul telefonului, iar acestea necesită blocarea ecranului. Configurează blocarea ecranului pentru a folosi aplicația %1$s.</string>
+    <string name="screen_lock_text">Toate cheile aplicației %1$s sunt protejate de StrongBox-ul sau TEE-ul telefonului, iar acestea necesită blocarea ecranului. Configurează blocarea ecranului pentru a folosi aplicația %1$s.</string>
     <string name="screen_lock_destroyed_heading">Chei distruse</string>
     <string name="screen_lock_destroyed">Când blocarea ecranului a fost eliminată, Android a distrus toate cheile din %1$s. Cheile de acces și codurile TOTP existente din %1$s nu mai funcționează.</string>
     <string name="screen_lock_button">Configurează blocarea ecranului</string>

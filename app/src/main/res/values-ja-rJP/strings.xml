@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox または TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey は、このスマートフォンの StrongBox または TEE 内でパスキーを作成して保管します。パスキーはコピー、同期、バックアップできません。このアカウントに、たとえば別のデバイスのパスキーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
+    <string name="create_entry_description">KeltKey は、このスマートフォンの StrongBox または TEE によって保護された状態でパスキーを保管します。パスキーはエクスポート、同期、バックアップできません。このアカウントに、たとえば別のデバイスのパスキーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
     <string name="prompt_create_title">%1$s のパスキーを作成</string>
     <string name="prompt_get_title">%1$s にログイン</string>
 
@@ -26,14 +26,14 @@
     <string name="error_not_allowed">認証に失敗したか、タイムアウトしました。しばらくしてからもう一度お試しください。</string>
     <string name="error_strongbox_retry">このデバイスではセキュリティ チップ（StrongBox）への保存に失敗しました。もう一度お試しください。次回から KeltKey はスマートフォンの Trusted Execution Environment（TEE）を使用します。</string>
     <string name="error_key_invalidated">画面ロックが削除されたため、このパスキーは破棄されました。KeltKey でこのパスキーを削除し、新しいパスキーを登録してください。</string>
-    <string name="error_software_key_refused">このスマートフォンは StrongBox または TEE に鍵を保存できなかったため、KeltKey はパスキーの作成を拒否しました。</string>
-    <string name="error_key_generation_failed">KeltKey は StrongBox または TEE に鍵を作成できませんでした。もう一度お試しください。</string>
+    <string name="error_software_key_refused">鍵をスマートフォンの StrongBox または TEE によって保護できなかったため、KeltKey はパスキーの作成を拒否しました。</string>
+    <string name="error_key_generation_failed">KeltKey は、スマートフォンの StrongBox または TEE によって保護された鍵を作成できませんでした。もう一度お試しください。</string>
     <string name="error_credential_not_found">このパスキーは KeltKey で利用できなくなりました。</string>
     <string name="error_welcome_not_accepted">パスキーを作成する前に、KeltKey を開いて、このスマートフォンがなくてもログインできることを確認してください。</string>
     <string name="error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey は、このスマートフォンをセキュリティ キーに変えます。すべてのパスキーはスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）内で作成され、外部にコピーすることはできません（KeltKey でもできません）。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。また、KeltKey は TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）も保存し、その鍵も同じ StrongBox または TEE に保管します。</string>
+    <string name="onboarding_what">KeltKey は、このスマートフォンをセキュリティ キーに変えます。すべてのパスキーはスマートフォンのセキュリティ チップ（StrongBox）に保管されるか、その Trusted Execution Environment（TEE）によって保護され、エクスポートすることはできません（KeltKey でもできません）。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。また、KeltKey は TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）も保存し、その鍵も同じ StrongBox または TEE によって保護されます。</string>
     <string name="info_title">情報</string>
     <string name="warning_heading">警告：バックアップはありません</string>
     <string name="welcome_lose_access">%1$s は物理的なセキュリティ キーと同じように動作します。リセットされたり、スマートフォンを紛失したりすると、保存されているすべてのパスキーと TOTP コードにアクセスできなくなります。</string>
@@ -61,7 +61,7 @@
     <string name="info_computer_steps">1. パソコンのブラウザでサイトにログインし、パスキーの追加を選択してください。スマートフォンや別のデバイスを使用するオプションがブラウザに表示されたら、それを選択してください。QR コードが表示されます。\n2. このスマートフォンのカメラで QR コードをスキャンしてください。両方のデバイスで Bluetooth を ON にする必要があります。\n3. スマートフォンで %1$s を選択し（表示されない場合は、先に「別の方法を保存」をタップします）、指紋、顔、または画面ロックで確認してください。</string>
     <string name="attestation_heading">構成証明</string>
     <string name="attestation_toggle">サイトから求められたときに構成証明を送信</string>
-    <string name="attestation_explanation">ON にすると、%1$s は、パスキーがスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）に保存されていて外部にコピーできないことを、物理的なセキュリティ キーと同じようにサイトに証明します。そのために、スマートフォンはセキュリティ チップと同様に、独自の証明書で登録に署名します。これを受け取ったサイトは、複数のパスキーが同じスマートフォンで登録されたことを判別できる場合があります。</string>
+    <string name="attestation_explanation">ON にすると、%1$s は、パスキーがスマートフォンのセキュリティ チップ（StrongBox）に保管されているか、その Trusted Execution Environment（TEE）によって保護されていて、エクスポートできないことを、物理的なセキュリティ キーと同じようにサイトに証明します。そのために、スマートフォンはセキュリティ チップと同様に、独自の証明書で登録に署名します。これを受け取ったサイトは、複数のパスキーが同じスマートフォンで登録されたことを判別できる場合があります。</string>
     <string name="attestation_explanation_turn_off">それを望まない場合は、サイトに登録する前に構成証明を OFF にしてください。その場合、%1$s は構成証明を提供しなくなるため、物理的なセキュリティ キーとまったく同じ動作ではなくなります。これが原因でサイトが登録を拒否した場合は、構成証明を ON にしてもう一度お試しください。</string>
     <string name="no_credential_manager_heading">Credential Manager を利用できません</string>
     <string name="no_credential_manager">このスマートフォンには、%1$s がパスキー プロバイダとして動作するために必要な Android の Credential Manager がないため、現在 %1$s は使用できません。</string>
@@ -86,12 +86,12 @@
     <string name="pill_a11y">%1$s。タップすると意味を確認できます。</string>
     <string name="explain_dismiss">説明を閉じる</string>
     <string name="explain_a11y">%1$s。%2$s</string>
-    <string name="explain_strongbox">このパスキーの秘密鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
-    <string name="explain_tee">このパスキーの秘密鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
-    <string name="explain_unknown_secure">このパスキーの秘密鍵は、このスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、そのどちらかを判別できませんでした。</string>
-    <string name="explain_attested">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの StrongBox または TEE に保存されていて外部にコピーできないことをサイトに証明しました。</string>
-    <string name="explain_attested_via_client">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの StrongBox または TEE に保存されていて外部にコピーできないことをブラウザに証明しました。ブラウザがこれをサイトに渡したかどうかはわかりません。</string>
-    <string name="explain_broken">このパスキーは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE 内の秘密鍵がなくなっているため、ログインには使用できなくなりました。</string>
+    <string name="explain_strongbox">このパスキーの秘密鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、エクスポートすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_tee">このパスキーの秘密鍵は、このスマートフォンの Trusted Execution Environment（TEE）によって保護されており、エクスポートすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_unknown_secure">このパスキーの秘密鍵は、このスマートフォンのセキュリティ チップ（StrongBox）に保管されているか、その Trusted Execution Environment（TEE）によって保護されており、エクスポートすることはできません（KeltKey でもできません）。KeltKey はどちらかを判別できませんでした。</string>
+    <string name="explain_attested">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの StrongBox または TEE によって保護されていてエクスポートできないことをサイトに証明しました。</string>
+    <string name="explain_attested_via_client">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの StrongBox または TEE によって保護されていてエクスポートできないことをブラウザに証明しました。ブラウザがこれをサイトに渡したかどうかはわかりません。</string>
+    <string name="explain_broken">このパスキーは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE によって保護されていた秘密鍵がなくなっているため、ログインには使用できなくなりました。</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">復元</string>
     <string name="delete_now">今すぐ削除</string>
@@ -132,10 +132,10 @@
     <string name="refresh_icon">サイトのアイコンを更新</string>
     <string name="refresh_icon_busy">サイトのアイコンを更新しています</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">このコードの鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
-    <string name="explain_code_tee">このコードの鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。</string>
-    <string name="explain_code_unknown_secure">このコードの鍵は、このスマートフォンの StrongBox（セキュリティ チップ）または TEE（Trusted Execution Environment）に保管されており、外部にコピーすることはできません（KeltKey でもできません）。KeltKey は、そのどちらかを判別できませんでした。</string>
-    <string name="explain_code_broken">このコードは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE 内の鍵がなくなっているため、コードを表示できなくなりました。</string>
+    <string name="explain_code_strongbox">このコードの鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、エクスポートすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_code_tee">このコードの鍵は、このスマートフォンの Trusted Execution Environment（TEE）によって保護されており、エクスポートすることはできません（KeltKey でもできません）。</string>
+    <string name="explain_code_unknown_secure">このコードの鍵は、このスマートフォンのセキュリティ チップ（StrongBox）に保管されているか、その Trusted Execution Environment（TEE）によって保護されており、エクスポートすることはできません（KeltKey でもできません）。KeltKey はどちらかを判別できませんでした。</string>
+    <string name="explain_code_broken">このコードは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE によって保護されていた鍵がなくなっているため、コードを表示できなくなりました。</string>
     <string name="explain_code_sha1">このサイトは、多くのサイトと同じく SHA-1 でコードを生成しています。SHA-1 の既知の弱点は、この用途には影響しません。</string>
     <string name="explain_code_sha256">このサイトは SHA-256 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
     <string name="explain_code_sha512">このサイトは SHA-512 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
@@ -197,7 +197,7 @@
     <string name="origin_detail_typed">手入力</string>
     <string name="origin_detail_imported">別の認証システム アプリからインポート</string>
     <string name="copies_title">この鍵のコピーが存在しうる場所</string>
-    <string name="copies_keltkey">KeltKey はこの鍵を StrongBox または TEE に保管しています。KeltKey から外部にコピーすることはできません。</string>
+    <string name="copies_keltkey">KeltKey は、この鍵をスマートフォンの StrongBox または TEE によって保護された状態で保管します。エクスポートすることはできません（KeltKey でもできません）。</string>
     <string name="copies_however">ただし、鍵はほかの場所にもまだ存在する可能性があります。</string>
     <string name="copies_imported_camera">この鍵は別の認証システム アプリからインポートされました。そのアプリには鍵がまだ残っており、再度エクスポートできます。エクスポートの QR コードは画面に表示されていたため、そのスクリーンショットや写真がまだ残っているかもしれません。</string>
     <string name="copies_imported_gallery">この鍵は別の認証システム アプリからインポートされました。そのアプリには鍵がまだ残っており、再度エクスポートできます。エクスポートは画像ファイルとして届きました。クラウド同期、ギャラリーのゴミ箱、バックアップを含め、すべての場所から削除しない限り、そこからすべてのアカウントの鍵をコピーできます。</string>
@@ -258,7 +258,7 @@
     <string name="add_code">コードを追加</string>
     <string name="code_backup_reminder">KeltKey を入れた別のデバイスでも QR コードをスキャンするか秘密鍵を入力する、またはサイトの復元コードを保存しておいてください。</string>
     <string name="backup_heading">バックアップを用意</string>
-    <string name="code_import_description">KeltKey は、インポートしたコードをスマートフォンの StrongBox または TEE に保管します。後から再度エクスポートすることはできません。バックアップを残すには、別の認証システム アプリにも残しておくか、KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存してください。</string>
+    <string name="code_import_description">KeltKey は、インポートしたコードをスマートフォンの StrongBox または TEE によって保護された状態で保管します。後から再度エクスポートすることはできません。バックアップを残すには、別の認証システム アプリにも残しておくか、KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存してください。</string>
     <string name="text_title">コードの詳細を入力</string>
     <string name="secret_label">秘密鍵</string>
     <string name="issuer_label">発行元</string>
@@ -282,8 +282,8 @@
     <string name="code_rejected_retry">コード拒否、再試行</string>
     <string name="code_rejected_retry_subtext">KeltKey は鍵を別の方法で保存します</string>
     <string name="code_rejected_cancel">コード拒否、キャンセル</string>
-    <string name="code_error_software">このスマートフォンは StrongBox または TEE に鍵を保存できなかったため、KeltKey はコードを拒否しました。</string>
-    <string name="code_error_import">KeltKey は StrongBox または TEE に鍵を保存できませんでした。もう一度お試しください。</string>
+    <string name="code_error_software">鍵をスマートフォンの StrongBox または TEE によって保護できなかったため、KeltKey はコードを拒否しました。</string>
+    <string name="code_error_import">KeltKey は、スマートフォンの StrongBox または TEE によって保護されるように鍵をインポートできませんでした。もう一度お試しください。</string>
     <string name="code_error_save">KeltKey はコードを保存できませんでした。もう一度お試しください。</string>
     <string name="code_error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
     <string name="camera_title">QR コードをスキャン</string>
@@ -323,7 +323,7 @@
     <string name="info_codes_add_heading">コードの追加</string>
     <string name="info_codes_add">1. サイトに認証システム アプリ用の QR コードが表示されたら、%1$s の「コード」ビューで + をタップしてスキャンします。\n2. スキャンする代わりに、「代わりにテキストを使用」をタップして秘密鍵を入力するか、「代わりに画像を使用」をタップして QR コードの画像を選択することもできます。\n3. Google Authenticator からコードを移行するには、そのエクスポート QR コードを同じ方法でスキャンします。</string>
     <string name="screen_lock_heading">画面ロックが必要です</string>
-    <string name="screen_lock_text">%1$s はすべての鍵をスマートフォンの StrongBox または TEE に保存し、これらの鍵には画面ロックが必要です。%1$s を使用するには、画面ロックを設定してください。</string>
+    <string name="screen_lock_text">%1$s のすべての鍵はスマートフォンの StrongBox または TEE によって保護されており、これらの鍵には画面ロックが必要です。%1$s を使用するには、画面ロックを設定してください。</string>
     <string name="screen_lock_destroyed_heading">鍵が破棄されました</string>
     <string name="screen_lock_destroyed">画面ロックが解除されたときに、Android により %1$s のすべての鍵が破棄されました。既存の %1$s のパスキーと TOTP コードは使用できなくなりました。</string>
     <string name="screen_lock_button">画面ロックを設定</string>
