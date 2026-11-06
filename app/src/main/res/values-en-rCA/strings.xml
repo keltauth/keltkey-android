@@ -360,9 +360,9 @@
     <string name="info_codes_settings_link">Settings</string>
     <string name="recovery_heading">Recovering this passkey</string>
     <string name="recovery_intro">The key of this passkey is gone, so it can no longer sign in. To recover:</string>
-    <string name="recovery_steps">1. Sign in to the site with the passkey on your other device, or with a recovery code you keep in a safe place.\n2. In the account’s security settings, remove the old passkey of this device if the site lists it, and add a new one with %1$s.\n3. Delete this entry.</string>
+    <string name="recovery_steps">1. Sign in to the site with the passkey on your other device, or with a recovery code you keep in a safe place.\n2. In the account’s security settings, remove only this phone’s old passkey if the site lists it, and add a new one with %1$s. Be sure not to remove the passkey of your other device by mistake: it still works, and sites often list passkeys only by the name of the app that stores them.\n3. Delete this entry.</string>
     <string name="recovery_other_devices">Your passkeys on other devices keep working: each passkey has its own key.</string>
     <string name="code_recovery_heading">Recovering this code</string>
     <string name="code_recovery_intro">The key of this code is gone, so %1$s can no longer show its codes. To recover:</string>
-    <string name="code_recovery_steps">1. Sign in to the site with the code on your other device or app, or with a recovery code you keep in a safe place.\n2. In the account’s security settings, set up the authenticator app again. This creates a new key.\n3. Scan the new QR code with %1$s and with every other device or app that should show codes for this account: the new key makes all old codes useless.\n4. Delete this entry.</string>
+    <string name="code_recovery_steps">1. Sign in to the site with the code on your other device or app, or with a recovery code you keep in a safe place.\n2. In the account’s security settings, set up the authenticator app again. This creates a new key.\n3. Be sure to scan the new QR code with %1$s and with every other device or app that should show codes for this account: the new key makes all old codes useless.\n4. Delete this entry.</string>
 </resources>

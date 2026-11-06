@@ -348,9 +348,9 @@
     <string name="info_codes_settings_link">“设置”</string>
     <string name="recovery_heading">恢复此通行密钥</string>
     <string name="recovery_intro">此通行密钥的私钥已不存在，因此无法再用于登录。恢复方法如下：</string>
-    <string name="recovery_steps">1. 使用您其他设备上的通行密钥，或妥善存放在安全位置的恢复代码登录该网站。\n2. 在该账号的安全设置中，如果网站列出了此设备的旧通行密钥，请将其移除，然后使用 %1$s 添加新的通行密钥。\n3. 删除此条目。</string>
+    <string name="recovery_steps">1. 使用您其他设备上的通行密钥，或妥善存放在安全位置的恢复代码登录该网站。\n2. 在该账号的安全设置中，如果网站列出了这部手机的旧通行密钥，请仅移除该密钥，然后使用 %1$s 添加新的通行密钥。注意不要误删您另一台设备的通行密钥：它仍然有效，而且网站通常只按存储通行密钥的应用名称列出它们。\n3. 删除此条目。</string>
     <string name="recovery_other_devices">您其他设备上的通行密钥仍可继续使用：每个通行密钥都有自己的私钥。</string>
     <string name="code_recovery_heading">恢复此验证码</string>
     <string name="code_recovery_intro">此验证码的密钥已不存在，因此 %1$s 无法再显示它的验证码。恢复方法如下：</string>
-    <string name="code_recovery_steps">1. 使用您其他设备或应用上的验证码，或妥善存放在安全位置的恢复代码登录该网站。\n2. 在该账号的安全设置中，重新设置身份验证器应用。这会生成新的密钥。\n3. 使用 %1$s 以及其他所有需要显示此账号验证码的设备或应用扫描新的 QR 码：新的密钥会使所有旧验证码失效。\n4. 删除此条目。</string>
+    <string name="code_recovery_steps">1. 使用您其他设备或应用上的验证码，或妥善存放在安全位置的恢复代码登录该网站。\n2. 在该账号的安全设置中，重新设置身份验证器应用。这会生成新的密钥。\n3. 请务必使用 %1$s 以及其他所有需要显示此账号验证码的设备或应用扫描新的 QR 码：新的密钥会使所有旧验证码失效。\n4. 删除此条目。</string>
 </resources>
