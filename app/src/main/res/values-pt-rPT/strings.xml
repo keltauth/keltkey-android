@@ -139,7 +139,7 @@
     <string name="explain_code_strongbox">A chave deste código está guardada no chip de segurança separado (StrongBox) deste telemóvel e não pode ser exportada, nem sequer pelo KeltKey. Para a extrair, seria preciso, por exemplo, lixar o chip até o abrir e sondá-lo com lasers.</string>
     <string name="explain_code_tee">A chave deste código está protegida pelo ambiente de execução fidedigno (TEE) deste telemóvel e não pode ser exportada, nem sequer pelo KeltKey.</string>
     <string name="explain_code_unknown_secure">A chave deste código está guardada no chip de segurança (StrongBox) deste telemóvel ou protegida pelo respetivo ambiente de execução fidedigno (TEE) e não pode ser exportada, nem sequer pelo KeltKey. KeltKey não conseguiu determinar qual dos dois.</string>
-    <string name="explain_code_broken">Este código ainda aparece no KeltKey, mas a respetiva chave, que estava protegida pelo StrongBox ou pelo TEE do telemóvel, já não existe, pelo que já não pode mostrar códigos.</string>
+    <string name="explain_code_broken">Esta entrada ainda aparece no KeltKey, mas a respetiva chave, que estava protegida pelo StrongBox ou pelo TEE do telemóvel, já não existe, pelo que o KeltKey já não pode mostrar os respetivos códigos.</string>
     <string name="explain_code_sha1">O site utiliza SHA-1 para os seus códigos, como a maioria dos sites. As fragilidades conhecidas do SHA-1 não afetam esta utilização.</string>
     <string name="explain_code_sha256">O site utiliza SHA-256 para os seus códigos. É mais recente do que o SHA-1, que a maioria dos sites utiliza.</string>
     <string name="explain_code_sha512">O site utiliza SHA-512 para os seus códigos. É mais recente do que o SHA-1, que a maioria dos sites utiliza.</string>

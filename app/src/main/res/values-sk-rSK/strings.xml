@@ -143,7 +143,7 @@
     <string name="explain_code_strongbox">Kľúč tohto kódu je uložený v samostatnom bezpečnostnom čipe (StrongBox) tohto telefónu a nedá sa exportovať – nedokáže to ani KeltKey. Dostať ho von by vyžadovalo napríklad obrúsiť čip a skúmať ho lasermi.</string>
     <string name="explain_code_tee">Kľúč tohto kódu je chránený dôveryhodným prostredím na vykonávanie (TEE) tohto telefónu a nedá sa exportovať – nedokáže to ani KeltKey.</string>
     <string name="explain_code_unknown_secure">Kľúč tohto kódu je uložený v bezpečnostnom čipe (StrongBox) tohto telefónu alebo chránený jeho dôveryhodným prostredím na vykonávanie (TEE) a nedá sa exportovať – nedokáže to ani KeltKey. KeltKey nedokázal zistiť, o ktoré z nich ide.</string>
-    <string name="explain_code_broken">Tento kód je v KeltKey stále uvedený, ale jeho kľúč, ktorý bol chránený modulom StrongBox alebo TEE telefónu, už neexistuje, takže už nemôže zobrazovať kódy.</string>
+    <string name="explain_code_broken">Tento záznam je v KeltKey stále uvedený, ale jeho kľúč, ktorý bol chránený modulom StrongBox alebo TEE telefónu, už neexistuje, takže KeltKey už nemôže zobrazovať jeho kódy.</string>
     <string name="explain_code_sha1">Web používa pre svoje kódy SHA-1, rovnako ako väčšina webov. Známe slabiny SHA-1 sa tohto použitia netýkajú.</string>
     <string name="explain_code_sha256">Web používa pre svoje kódy SHA-256. Je to novší algoritmus než SHA-1, ktorý používa väčšina webov.</string>
     <string name="explain_code_sha512">Web používa pre svoje kódy SHA-512. Je to novší algoritmus než SHA-1, ktorý používa väčšina webov.</string>

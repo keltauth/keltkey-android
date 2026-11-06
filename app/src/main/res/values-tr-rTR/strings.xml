@@ -136,7 +136,7 @@
     <string name="explain_code_strongbox">Bu kodun anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışa aktarılamaz. Onu çıkarmak için örneğin çipi aşındırarak açmak ve lazerlerle incelemek gerekirdi.</string>
     <string name="explain_code_tee">Bu kodun anahtarı, bu telefonun güvenilir yürütme ortamı (TEE) tarafından korunur ve KeltKey tarafından bile dışa aktarılamaz.</string>
     <string name="explain_code_unknown_secure">Bu kodun anahtarı, bu telefonun güvenlik çipinde (StrongBox) saklanır veya telefonun güvenilir yürütme ortamı (TEE) tarafından korunur ve KeltKey tarafından bile dışa aktarılamaz. KeltKey hangisi olduğunu belirleyemedi.</string>
-    <string name="explain_code_broken">Bu kod KeltKey’de hâlâ listeleniyor ancak telefonun StrongBox’ı veya TEE’si tarafından korunan anahtarı artık yok. Bu nedenle artık kod gösteremez.</string>
+    <string name="explain_code_broken">Bu kayıt KeltKey’de hâlâ listeleniyor ancak telefonun StrongBox’ı veya TEE’si tarafından korunan anahtarı artık yok. Bu nedenle KeltKey artık bu kaydın kodlarını gösteremez.</string>
     <string name="explain_code_sha1">Site, çoğu site gibi kodları için SHA-1 kullanıyor. SHA-1’in bilinen zayıflıkları bu kullanımı etkilemez.</string>
     <string name="explain_code_sha256">Site, kodları için SHA-256 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>
     <string name="explain_code_sha512">Site, kodları için SHA-512 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>

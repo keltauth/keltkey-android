@@ -139,7 +139,7 @@
     <string name="explain_code_strongbox">La clau d’aquest codi es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho. Per extreure-la caldria, per exemple, obrir el xip polint-lo i sondejar-lo amb làsers.</string>
     <string name="explain_code_tee">La clau d’aquest codi està protegida per l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho.</string>
     <string name="explain_code_unknown_secure">La clau d’aquest codi es desa al xip de seguretat (StrongBox) d’aquest telèfon o està protegida pel seu entorn d’execució de confiança (TEE) i no es pot exportar; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin dels dos.</string>
-    <string name="explain_code_broken">Aquest codi encara apareix a KeltKey, però la seva clau, que estava protegida pel StrongBox o el TEE del telèfon, ja no existeix, de manera que ja no pot mostrar codis.</string>
+    <string name="explain_code_broken">Aquesta entrada encara apareix a KeltKey, però la seva clau, que estava protegida pel StrongBox o el TEE del telèfon, ja no existeix, de manera que KeltKey ja no en pot mostrar els codis.</string>
     <string name="explain_code_sha1">El lloc web fa servir SHA-1 per als seus codis, com la majoria de llocs web. Els punts febles coneguts de SHA-1 no afecten aquest ús.</string>
     <string name="explain_code_sha256">El lloc web fa servir SHA-256 per als seus codis. És més recent que SHA-1, que fan servir la majoria de llocs web.</string>
     <string name="explain_code_sha512">El lloc web fa servir SHA-512 per als seus codis. És més recent que SHA-1, que fan servir la majoria de llocs web.</string>

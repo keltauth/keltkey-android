@@ -143,7 +143,7 @@
     <string name="explain_code_strongbox">Klucz tego kodu jest przechowywany w osobnym układzie zabezpieczeń (StrongBox) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. Wydobycie go wymagałoby na przykład rozszlifowania układu i badania go laserami.</string>
     <string name="explain_code_tee">Klucz tego kodu jest chroniony przez zaufane środowisko wykonawcze (TEE) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey.</string>
     <string name="explain_code_unknown_secure">Klucz tego kodu jest przechowywany w układzie zabezpieczeń (StrongBox) tego telefonu lub chroniony przez jego zaufane środowisko wykonawcze (TEE) i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. KeltKey nie udało się ustalić, które z nich.</string>
-    <string name="explain_code_broken">Ten kod nadal widnieje w KeltKey, ale jego klucz, który był chroniony przez moduł StrongBox lub TEE telefonu, już nie istnieje, więc nie może już wyświetlać kodów.</string>
+    <string name="explain_code_broken">Ten wpis nadal widnieje w KeltKey, ale jego klucz, który był chroniony przez moduł StrongBox lub TEE telefonu, już nie istnieje, więc KeltKey nie może już wyświetlać jego kodów.</string>
     <string name="explain_code_sha1">Witryna używa SHA-1 do swoich kodów, jak większość witryn. Znane słabości SHA-1 nie mają wpływu na to zastosowanie.</string>
     <string name="explain_code_sha256">Witryna używa SHA-256 do swoich kodów. Jest to algorytm nowszy niż SHA-1, którego używa większość witryn.</string>
     <string name="explain_code_sha512">Witryna używa SHA-512 do swoich kodów. Jest to algorytm nowszy niż SHA-1, którego używa większość witryn.</string>

@@ -135,7 +135,7 @@
     <string name="explain_code_strongbox">這個驗證碼的金鑰存放在這支手機獨立的安全晶片 (StrongBox) 中，無法匯出，連 KeltKey 也不例外。要取出金鑰，需要類似將晶片磨開並用雷射探測的手段。</string>
     <string name="explain_code_tee">這個驗證碼的金鑰受這支手機的受信任的執行環境 (TEE) 保護，無法匯出，連 KeltKey 也不例外。</string>
     <string name="explain_code_unknown_secure">這個驗證碼的金鑰存放在這支手機的安全晶片 (StrongBox) 中，或受手機的受信任的執行環境 (TEE) 保護，無法匯出，連 KeltKey 也不例外。KeltKey 無法判斷是哪一種。</string>
-    <string name="explain_code_broken">這個驗證碼仍列在 KeltKey 中，但它原本受手機 StrongBox 或 TEE 保護的金鑰已不存在，因此無法再顯示驗證碼。</string>
+    <string name="explain_code_broken">這個項目仍列在 KeltKey 中，但它原本受手機 StrongBox 或 TEE 保護的金鑰已不存在，因此 KeltKey 無法再顯示這個項目的驗證碼。</string>
     <string name="explain_code_sha1">這個網站和大多數網站一樣，使用 SHA-1 產生驗證碼。SHA-1 的已知弱點不會影響這種用途。</string>
     <string name="explain_code_sha256">這個網站使用 SHA-256 產生驗證碼。它比大多數網站使用的 SHA-1 更新。</string>
     <string name="explain_code_sha512">這個網站使用 SHA-512 產生驗證碼。它比大多數網站使用的 SHA-1 更新。</string>

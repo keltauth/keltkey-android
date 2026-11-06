@@ -135,7 +135,7 @@
     <string name="explain_code_strongbox">Khoá của mã này được giữ trong chip bảo mật riêng biệt (StrongBox) của điện thoại này và không thể xuất ra, ngay cả KeltKey cũng không thể. Muốn lấy khoá ra thì phải làm những việc như mài mở con chip và dò bằng tia laser.</string>
     <string name="explain_code_tee">Khoá của mã này được bảo vệ bởi môi trường thực thi đáng tin cậy (TEE) của điện thoại này và không thể xuất ra, ngay cả KeltKey cũng không thể.</string>
     <string name="explain_code_unknown_secure">Khoá của mã này được giữ trong chip bảo mật (StrongBox) của điện thoại này hoặc được bảo vệ bởi môi trường thực thi đáng tin cậy (TEE) của điện thoại và không thể xuất ra, ngay cả KeltKey cũng không thể. KeltKey không xác định được là loại nào.</string>
-    <string name="explain_code_broken">Mã này vẫn có trong danh sách của KeltKey, nhưng khoá của nó, vốn được bảo vệ bởi StrongBox hoặc TEE của điện thoại, không còn nữa, nên không thể hiển thị mã được nữa.</string>
+    <string name="explain_code_broken">Mục này vẫn có trong danh sách của KeltKey, nhưng khoá của nó, vốn được bảo vệ bởi StrongBox hoặc TEE của điện thoại, không còn nữa, nên KeltKey không thể hiển thị mã của mục này được nữa.</string>
     <string name="explain_code_sha1">Trang web này dùng SHA-1 cho các mã của mình, như hầu hết các trang web. Những điểm yếu đã biết của SHA-1 không ảnh hưởng đến cách dùng này.</string>
     <string name="explain_code_sha256">Trang web này dùng SHA-256 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>
     <string name="explain_code_sha512">Trang web này dùng SHA-512 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>

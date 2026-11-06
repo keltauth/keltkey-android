@@ -145,7 +145,7 @@
     <string name="explain_code_strongbox">המפתח של הקוד הזה שמור בשבב האבטחה הנפרד של הטלפון הזה (StrongBox), ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. כדי להוציא אותו, היה צריך למשל לשייף את השבב עד שייפתח ולבדוק אותו בלייזרים.</string>
     <string name="explain_code_tee">המפתח של הקוד הזה מוגן על ידי סביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey.</string>
     <string name="explain_code_unknown_secure">המפתח של הקוד הזה שמור בשבב האבטחה (StrongBox) של הטלפון הזה או מוגן על ידי סביבת המחשוב האמינה (TEE) שלו, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה מהשניים זה.</string>
-    <string name="explain_code_broken">הקוד הזה עדיין מופיע ב-KeltKey, אבל המפתח שלו, שהיה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון, כבר לא קיים, ולכן הוא כבר לא יכול להציג קודים.</string>
+    <string name="explain_code_broken">הרשומה הזו עדיין מופיעה ב-KeltKey, אבל המפתח שלה, שהיה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון, כבר לא קיים, ולכן KeltKey כבר לא יכולה להציג את הקודים של הרשומה.</string>
     <string name="explain_code_sha1">האתר משתמש ב-SHA-1 לקודים שלו, כמו רוב האתרים. החולשות הידועות של SHA-1 לא משפיעות על השימוש הזה.</string>
     <string name="explain_code_sha256">האתר משתמש ב-SHA-256 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>
     <string name="explain_code_sha512">האתר משתמש ב-SHA-512 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>

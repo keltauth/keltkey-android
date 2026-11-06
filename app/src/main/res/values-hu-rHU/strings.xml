@@ -136,7 +136,7 @@
     <string name="explain_code_strongbox">Ennek a kódnak a kulcsa a telefon különálló biztonsági chipjében (StrongBox) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni. A kinyeréséhez például fel kellene csiszolni a chipet, és lézerekkel kellene vizsgálni.</string>
     <string name="explain_code_tee">Ennek a kódnak a kulcsát a telefon megbízható végrehajtási környezete (TEE) védi, és nem exportálható – még a KeltKey sem tudja exportálni.</string>
     <string name="explain_code_unknown_secure">Ennek a kódnak a kulcsa a telefon biztonsági chipjében (StrongBox) tárolódik, vagy a telefon megbízható végrehajtási környezete (TEE) védi, és nem exportálható – még a KeltKey sem tudja exportálni. A KeltKey nem tudta megállapítani, melyik.</string>
-    <string name="explain_code_broken">Ez a kód még szerepel a KeltKey listájában, de a kulcsa, amelyet a telefon StrongBoxa vagy TEE-je védett, már nincs meg, ezért többé nem tud kódokat megjeleníteni.</string>
+    <string name="explain_code_broken">Ez a bejegyzés még szerepel a KeltKey listájában, de a kulcsa, amelyet a telefon StrongBoxa vagy TEE-je védett, már nincs meg, ezért a KeltKey többé nem tud kódokat megjeleníteni hozzá.</string>
     <string name="explain_code_sha1">A webhely az SHA-1 algoritmust használja a kódjaihoz, ahogy a legtöbb webhely. Az SHA-1 ismert gyengeségei nem érintik ezt a felhasználást.</string>
     <string name="explain_code_sha256">A webhely az SHA-256 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>
     <string name="explain_code_sha512">A webhely az SHA-512 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>

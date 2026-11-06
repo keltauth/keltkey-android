@@ -136,7 +136,7 @@
     <string name="explain_code_strongbox">Nøkkelen til denne koden ligger i den separate sikkerhetsbrikken (StrongBox) på denne telefonen og kan ikke eksporteres, ikke engang av KeltKey. For å få den ut måtte man for eksempel slipe opp brikken og undersøke den med lasere.</string>
     <string name="explain_code_tee">Nøkkelen til denne koden er beskyttet av det pålitelige kjøremiljøet (TEE) på denne telefonen og kan ikke eksporteres, ikke engang av KeltKey.</string>
     <string name="explain_code_unknown_secure">Nøkkelen til denne koden ligger i sikkerhetsbrikken (StrongBox) på denne telefonen eller er beskyttet av det pålitelige kjøremiljøet (TEE) på den, og kan ikke eksporteres, ikke engang av KeltKey. KeltKey kunne ikke fastslå hvilken av dem.</string>
-    <string name="explain_code_broken">Denne koden står fortsatt oppført i KeltKey, men nøkkelen, som var beskyttet av StrongBox eller TEE på telefonen, er borte, så den kan ikke lenger vise koder.</string>
+    <string name="explain_code_broken">Denne oppføringen vises fortsatt i KeltKey, men nøkkelen til den, som var beskyttet av StrongBox eller TEE på telefonen, er borte, så KeltKey kan ikke lenger vise kodene for den.</string>
     <string name="explain_code_sha1">Nettstedet bruker SHA-1 for kodene sine, som de fleste nettsteder. De kjente svakhetene ved SHA-1 påvirker ikke denne bruken.</string>
     <string name="explain_code_sha256">Nettstedet bruker SHA-256 for kodene sine. Den er nyere enn SHA-1, som de fleste nettsteder bruker.</string>
     <string name="explain_code_sha512">Nettstedet bruker SHA-512 for kodene sine. Den er nyere enn SHA-1, som de fleste nettsteder bruker.</string>

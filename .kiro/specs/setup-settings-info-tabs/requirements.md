@@ -187,7 +187,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 1. WHILE a code's key is gone, outside the trash or in it, its management screen SHALL show the box *Recovering this code* in place of *Where copies of this key may exist*; a code with a key SHALL keep the copies box unchanged.
 2. WHILE a passkey's key is gone, outside the trash or in it, its detail screen SHALL show the box *Recovering this passkey* below the detail card.
 3. Each box SHALL be a neutral information box in the card style of the copies box, always open, without a chevron or toggle, with its heading (read by TalkBack as a heading) and the texts of design §8: why the entry no longer works, then the numbered recovery steps, of which step 1 (signing in with the other sign-in method) is the same in both boxes.
-4. THE pill explanations of a broken passkey and a broken code (`explain_broken`, `explain_code_broken`) SHALL stay unchanged.
+4. THE pill explanation of a broken passkey (`explain_broken`) SHALL stay unchanged; that of a broken code (`explain_code_broken`) SHALL name the entry and KeltKey without an ambiguous pronoun (design §8.2).
 
 ## Non-functional requirements
 

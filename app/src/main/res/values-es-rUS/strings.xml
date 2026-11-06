@@ -139,7 +139,7 @@
     <string name="explain_code_strongbox">La clave de este código se guarda en el chip de seguridad independiente (StrongBox) de este teléfono y no se puede exportar; ni siquiera KeltKey puede hacerlo. Para extraerla habría que hacer algo como abrir el chip puliéndolo y sondearlo con láseres.</string>
     <string name="explain_code_tee">La clave de este código está protegida por el entorno de ejecución confiable (TEE) de este teléfono y no se puede exportar; ni siquiera KeltKey puede hacerlo.</string>
     <string name="explain_code_unknown_secure">La clave de este código se guarda en el chip de seguridad (StrongBox) de este teléfono o está protegida por su entorno de ejecución confiable (TEE) y no se puede exportar; ni siquiera KeltKey puede hacerlo. KeltKey no pudo determinar cuál de los dos.</string>
-    <string name="explain_code_broken">Este código sigue apareciendo en KeltKey, pero su clave, que estaba protegida por el StrongBox o el TEE del teléfono, ya no existe, así que ya no puede mostrar códigos.</string>
+    <string name="explain_code_broken">Esta entrada sigue apareciendo en KeltKey, pero su clave, que estaba protegida por el StrongBox o el TEE del teléfono, ya no existe, así que KeltKey ya no puede mostrar los códigos de esta entrada.</string>
     <string name="explain_code_sha1">El sitio web usa SHA-1 para sus códigos, como la mayoría de los sitios web. Los puntos débiles conocidos de SHA-1 no afectan este uso.</string>
     <string name="explain_code_sha256">El sitio web usa SHA-256 para sus códigos. Es más reciente que SHA-1, que usa la mayoría de los sitios web.</string>
     <string name="explain_code_sha512">El sitio web usa SHA-512 para sus códigos. Es más reciente que SHA-1, que usa la mayoría de los sitios web.</string>

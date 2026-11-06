@@ -137,7 +137,7 @@
     <string name="explain_code_strongbox">Tämän koodin avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey. Sen saaminen ulos vaatisi esimerkiksi sirun hiomista auki ja sen tutkimista lasereilla.</string>
     <string name="explain_code_tee">Tämän koodin avain on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey.</string>
     <string name="explain_code_unknown_secure">Tämän koodin avainta säilytetään puhelimen suojaussirussa (StrongBox) tai se on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kumpi.</string>
-    <string name="explain_code_broken">Tämä koodi näkyy vielä KeltKey-sovelluksessa, mutta sen avain, joka oli puhelimen StrongBoxin tai TEE:n suojaama, on kadonnut, joten se ei voi enää näyttää koodeja.</string>
+    <string name="explain_code_broken">Tämä merkintä näkyy vielä KeltKey-sovelluksessa, mutta sen avain, joka oli puhelimen StrongBoxin tai TEE:n suojaama, on kadonnut, joten KeltKey-sovellus ei voi enää näyttää sen koodeja.</string>
     <string name="explain_code_sha1">Sivusto käyttää koodeissaan SHA-1:tä, kuten useimmat sivustot. SHA-1:n tunnetut heikkoudet eivät vaikuta tähän käyttöön.</string>
     <string name="explain_code_sha256">Sivusto käyttää koodeissaan SHA-256:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>
     <string name="explain_code_sha512">Sivusto käyttää koodeissaan SHA-512:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>

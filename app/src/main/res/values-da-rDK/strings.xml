@@ -136,7 +136,7 @@
     <string name="explain_code_strongbox">Denne kodes nøgle opbevares i telefonens separate sikkerhedschip (StrongBox) og kan ikke eksporteres, heller ikke af KeltKey. For at få den ud skulle man for eksempel slibe chippen op og undersøge den med lasere.</string>
     <string name="explain_code_tee">Denne kodes nøgle er beskyttet af telefonens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey.</string>
     <string name="explain_code_unknown_secure">Denne kodes nøgle opbevares i telefonens sikkerhedschip (StrongBox) eller er beskyttet af dens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey. KeltKey kunne ikke afgøre hvilken.</string>
-    <string name="explain_code_broken">Denne kode vises stadig i KeltKey, men dens nøgle, som var beskyttet af telefonens StrongBox eller TEE, er væk, så den kan ikke længere vise koder.</string>
+    <string name="explain_code_broken">Denne post vises stadig i KeltKey, men dens nøgle, som var beskyttet af telefonens StrongBox eller TEE, er væk, så KeltKey kan ikke længere vise dens koder.</string>
     <string name="explain_code_sha1">Websitet bruger SHA-1 til sine koder, som de fleste websites. De kendte svagheder ved SHA-1 påvirker ikke denne brug.</string>
     <string name="explain_code_sha256">Websitet bruger SHA-256 til sine koder. Den er nyere end SHA-1, som de fleste websites bruger.</string>
     <string name="explain_code_sha512">Websitet bruger SHA-512 til sine koder. Den er nyere end SHA-1, som de fleste websites bruger.</string>

@@ -139,7 +139,7 @@
     <string name="explain_code_strongbox">Cheia acestui cod este păstrată în cipul de securitate separat (StrongBox) al acestui telefon și nu poate fi exportată, nici măcar de KeltKey. Pentru a o scoate, ar fi nevoie, de exemplu, de deschiderea cipului prin șlefuire și de examinarea lui cu lasere.</string>
     <string name="explain_code_tee">Cheia acestui cod este protejată de mediul de execuție de încredere (TEE) al acestui telefon și nu poate fi exportată, nici măcar de KeltKey.</string>
     <string name="explain_code_unknown_secure">Cheia acestui cod este păstrată în cipul de securitate (StrongBox) al acestui telefon sau protejată de mediul său de execuție de încredere (TEE) și nu poate fi exportată, nici măcar de KeltKey. KeltKey nu a putut stabili care dintre ele.</string>
-    <string name="explain_code_broken">Acest cod apare încă în KeltKey, dar cheia lui, care era protejată de StrongBox-ul sau TEE-ul telefonului, nu mai există, așa că nu mai poate afișa coduri.</string>
+    <string name="explain_code_broken">Această intrare apare încă în KeltKey, dar cheia ei, care era protejată de StrongBox-ul sau TEE-ul telefonului, nu mai există, așa că KeltKey nu mai poate afișa codurile ei.</string>
     <string name="explain_code_sha1">Site-ul folosește SHA-1 pentru codurile sale, ca majoritatea site-urilor. Punctele slabe cunoscute ale SHA-1 nu afectează această utilizare.</string>
     <string name="explain_code_sha256">Site-ul folosește SHA-256 pentru codurile sale. Este un algoritm mai nou decât SHA-1, pe care îl folosesc majoritatea site-urilor.</string>
     <string name="explain_code_sha512">Site-ul folosește SHA-512 pentru codurile sale. Este un algoritm mai nou decât SHA-1, pe care îl folosesc majoritatea site-urilor.</string>

@@ -134,7 +134,7 @@
     <string name="explain_code_strongbox">このコードの鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、エクスポートすることはできません（KeltKey でもできません）。鍵を取り出すには、チップを削って開き、レーザーで探るといった作業が必要になります。</string>
     <string name="explain_code_tee">このコードの鍵は、このスマートフォンの Trusted Execution Environment（TEE）によって保護されており、エクスポートすることはできません（KeltKey でもできません）。</string>
     <string name="explain_code_unknown_secure">このコードの鍵は、このスマートフォンのセキュリティ チップ（StrongBox）に保管されているか、その Trusted Execution Environment（TEE）によって保護されており、エクスポートすることはできません（KeltKey でもできません）。KeltKey はどちらかを判別できませんでした。</string>
-    <string name="explain_code_broken">このコードは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE によって保護されていた鍵がなくなっているため、コードを表示できなくなりました。</string>
+    <string name="explain_code_broken">このエントリは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE によって保護されていた鍵がなくなっているため、KeltKey ではこのエントリのコードを表示できなくなりました。</string>
     <string name="explain_code_sha1">このサイトは、多くのサイトと同じく SHA-1 でコードを生成しています。SHA-1 の既知の弱点は、この用途には影響しません。</string>
     <string name="explain_code_sha256">このサイトは SHA-256 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
     <string name="explain_code_sha512">このサイトは SHA-512 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
