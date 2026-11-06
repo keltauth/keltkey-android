@@ -13,8 +13,9 @@ This change:
 - adds a **Settings tab** as the third item of the bottom navigation bar (*Passkeys*, *Codes*, *Settings*), with one look for every section (an outlined card holding a collapsible header with the section heading and its controls below): the passkey provider, attestation, TOTP codes with an on/off switch, *Key storage for codes* with a *TEE | StrongBox* choice per algorithm, and *Start view*;
 - turns the **Info page** into help only, with top tabs *KeltKey*, *Passkeys* and *Codes*: (i) always opens the *KeltKey* tab, which explains how KeltKey protects the keys and links to the other two; every tab shows the backup warning directly below its intro, the *Passkeys* tab's two how-to blocks are plain text with headings, and the *Show passkeys* / *Show codes* buttons are gone;
 - shows KeltKey's **copyright and the open-source licenses** of every part it ships at the bottom of the Info page's *KeltKey* tab, generated at build time without any runtime library;
+- shows the passkey provider status as one **status row**, an icon and a line that states the status and how to resolve it, on the setup step and the Settings tab;
 - shows a **badge** on the Settings tab and a **dismissible card** on the Passkeys and Codes lists while KeltKey is turned off after the first setup;
-- uses one **key-storage vocabulary** in every text: a key is kept in the phone's security chip (StrongBox) or protected by its trusted execution environment (TEE), and it cannot be exported;
+- uses one **key-storage vocabulary** in every text: a key is kept in the phone's security chip (StrongBox) or protected by its trusted execution environment (TEE), and it cannot be exported; the Welcome warning gives this as the reason why there is no backup, and stealing a key is described as an attack on the phone's hardware or its security software;
 - names the **trash** as such: *Move to trash*, *Trash (N)* and *In trash* instead of *Delete*, *Recently deleted (N)* and *Deleted*, keeping "delete" only for a deletion for good;
 - separates the **product name** "KeltKey" from the **app name** ("KeltKey Beta" in debug builds, formerly "KeltKey Dev") in all texts;
 - gives the splash screen a black background in the dark theme, and adds **flow graphs** of the screens to the README.
@@ -52,7 +53,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 ### R2 Setup step
 
-1. THE setup step SHALL show the logo and app name, the heading *Setup*, a one-sentence intro, the provider status, the setup steps, *Open passkey settings*, the settings fallback hint after a failed attempt, the service-limit hint and the "not Preferred" hint, all expanded.
+1. THE setup step SHALL show the logo and app name, the heading *Setup*, a one-sentence intro, the provider status row (R5.10), the setup steps, *Open passkey settings*, the settings fallback hint after a failed attempt, the service-limit hint and the "not Preferred" hint, all expanded.
 2. THE setup step SHALL offer no way to skip it and no back arrow.
 3. WHEN the provider status becomes `Enabled` while a current acceptance exists, THE app SHALL store *setup done* before anything else reads it.
 4. WHILE the provider status is `Unknown` and setup is not done, setup SHALL be pending. Once the user has tapped *Open passkey settings* on the setup step, THE setup step SHALL show a *Continue* button while the status is still `Unknown`; tapping it SHALL store *setup done*. After setup is done, an `Unknown` status SHALL NOT bring back the setup step.
@@ -74,7 +75,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 4. THE *Passkeys* tab's further content SHALL be the heading *Creating a passkey on this phone* with its steps and the webauthn.io tip, then the heading *Creating a passkey from a computer* with its steps. Both SHALL look alike: a heading announced by TalkBack as a heading, then plain text, without a card, a chevron, a summary line or a click action.
 5. THE *Codes* tab's further content SHALL be *Adding a code*.
 6. THE logo and the app name SHALL scroll with each tab's content.
-7. THE three intros SHALL be the texts of design §8 (`info_keltkey_intro`, `info_passkeys_intro`, `info_codes_intro`): the *KeltKey* intro explains StrongBox, the TEE and that a key cannot be exported, not even by KeltKey; the *Passkeys* and *Codes* intros are short, neither says "also", the passkeys intro does not mention codes, and the codes intro says that KeltKey keeps codes if they are turned on in Settings.
+7. THE three intros SHALL be the texts of design §8 (`info_keltkey_intro`, `info_passkeys_intro`, `info_codes_intro`): the *KeltKey* intro explains StrongBox, the TEE and that a key cannot be exported, not even by KeltKey, and ends with "Stealing it would take an attack on the phone's hardware or its security software.", with no claim that such an attack would be noticed; `info_keltkey_codes` says the same of a code's key in the same words; the *Passkeys* and *Codes* intros are short, neither says "also", the passkeys intro does not mention codes, and the codes intro says that KeltKey keeps codes if they are turned on in Settings.
 8. Every Warning section's header SHALL show only the heading *Warning: there is no backup* and the chevron, without the summary line *Accepted*. Expanded, it SHALL show the same content as before (G1g M19, G1h M7, M10): the Welcome page's four paragraphs, then the date line and the stored statement, read by TalkBack as "Confirmed on …: Accepted, …".
 9. THE Info page SHALL contain no setting, no status, no Setup section, no Attestation section and no *Show passkeys* or *Show codes* button, and SHALL NOT scroll on its own.
 10. Each tab SHALL keep its own scroll position and section expansion while the page is shown and across a rotation.
@@ -83,10 +84,10 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 1. THE Settings tab SHALL show five sections in this order: *Passkey provider*, *Attestation*, *TOTP codes*, *Key storage for codes*, *Start view*. Each section SHALL be one collapsible header row showing the section heading with a chevron, announced as a heading with its expanded or collapsed state and a show / hide action; a tap SHALL expand or collapse the section's explanation below the header. The section's controls SHALL follow below, shown whether the explanation is expanded or not. There SHALL be no separate heading line and no *Explanation* row. Each section SHALL be drawn inside one frame with the look of the Info page's collapsible sections without the Warning's red, as *Open-source licenses* (a full-width outlined card with 16 dp padding), surrounding the header, the explanation while expanded and the controls, also while collapsed; the sections SHALL be separated by the tab's existing spacing.
 2. *Passkey provider:* the explanation SHALL hold, in this order, the intro `settings_provider_intro` (design §8), the setup steps and the service-limit hint of R2.1, and SHALL NOT hold the "not Preferred" hint. Below the header, by provider status:
-   - `Unknown`: no status text, then *Open passkey settings* with the fallback hint after a failed attempt;
-   - `Disabled`: a status line with an error-coloured warning icon and "KeltKey is turned off", then *Open passkey settings* with the fallback hint after a failed attempt;
-   - `Enabled`: a status line with a check-circle icon in the theme's primary colour and "KeltKey is turned on", and no button; *Open passkey settings* with the fallback hint SHALL be the last item of the explanation, hidden while it is collapsed.
-   In the `Unknown` and `Disabled` cases the explanation SHALL hold no button. The setup step (R2.1) SHALL stay as it is.
+   - `Unknown`: the provider status row (R5.10), then *Open passkey settings* with the fallback hint after a failed attempt;
+   - `Disabled`: the provider status row, then *Open passkey settings* with the fallback hint after a failed attempt;
+   - `Enabled`: the provider status row and no button; *Open passkey settings* with the fallback hint SHALL be the last item of the explanation, hidden while it is collapsed.
+   In the `Unknown` and `Disabled` cases the explanation SHALL hold no button. The setup step (R2.1) SHALL keep its own layout.
 3. *Attestation:* the explanation SHALL hold `attestation_explanation` and `attestation_explanation_turn_off`; the control SHALL be the *Send attestation when a site asks for it* switch, which behaves as before: the next registration reads the new value (G3a).
 4. *TOTP codes:* a very brief explanation; the control SHALL be the *Enable TOTP codes in KeltKey* switch.
 5. *Key storage for codes:* the explanation SHALL say that new codes' keys are kept per algorithm, that with StrongBox KeltKey tries StrongBox first and uses the TEE if it fails, when KeltKey switches an algorithm to TEE by itself (R7.3, R7.4), that the user can switch it back at any time, and that existing codes are not changed. The controls SHALL be, for SHA-1, SHA-256 and SHA-512 in this order, the algorithm name and a two-option segmented button *TEE | StrongBox* showing the key-storage choice.
@@ -94,6 +95,11 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 7. WHILE TOTP codes are off, the controls of *Key storage for codes* and *Start view* SHALL be shown disabled, and both headers SHALL still expand and collapse.
 8. Every section's expansion SHALL survive a tab switch, the Info page and a rotation, and be collapsed after a fresh start.
 9. THE Settings tab SHALL show no "turned off" card.
+10. THE provider status row SHALL be one row, an icon followed by the status line, the same on the setup step and on the Settings tab:
+    - `Enabled`: a check-circle icon in the theme's primary colour and "Turned on.";
+    - `Disabled`: a warning icon in the error colour and "Turned off. Turn on ‹app name› in Android's passkey settings.";
+    - `Unknown`: a question-mark-circle icon in the `onSurfaceVariant` colour and "Status unknown: make sure ‹app name› is turned on in Android's passkey settings."
+    The icon SHALL be decorative (TalkBack reads only the text). ‹app name› is `app_name`, the name Android lists in its passkey settings (R10.2). The setup step shows only the `Disabled` and `Unknown` rows, because turning KeltKey on closes it.
 
 ### R6 TOTP codes on and off
 
@@ -122,11 +128,12 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 1. THE Welcome page's layout and the text of its checkbox statement (`welcome_confirm`) SHALL stay unchanged.
 2. Its intro (`onboarding_what`) SHALL keep the passkey text's meaning, in the vocabulary of R13, and add one sentence about TOTP codes; its fourth warning paragraph (`welcome_sync`) SHALL also name syncing for codes (design §8).
+3. Its third warning paragraph (`welcome_no_backup`) SHALL start with the reason why there is no backup, "Because the keys are protected by the phone's StrongBox or TEE and cannot be exported, they cannot be backed up.", followed by its other two sentences unchanged. The Warning heading (`warning_heading`) SHALL stay unchanged.
 
 ### R10 Product name and app name
 
 1. A non-translatable `product_name` "KeltKey" SHALL be defined once; `app_name` SHALL be derived from it ("KeltKey" in release builds, `product_name` + " Beta" in debug builds) without writing "KeltKey" a second time.
-2. `app_name` SHALL be used only for the launcher and service label, the small and the large logo heading, the texts that quote what Android shows (design §8.1) and KeltKey's entries in the system passkey sheet. Every other text SHALL show the product name "KeltKey": through a `product_name` placeholder, or as the literal "KeltKey" in texts that already write it.
+2. `app_name` SHALL be used only for the launcher and service label, the small and the large logo heading, the texts that quote what Android shows (design §8.1, among them the status lines of R5.10 for `Disabled` and `Unknown`) and KeltKey's entries in the system passkey sheet. Every other text SHALL show the product name "KeltKey": through a `product_name` placeholder, or as the literal "KeltKey" in texts that already write it.
 3. Installing the new debug build (KeltKey Beta) over the previous debug build (KeltKey Dev) SHALL keep every passkey, code, key and setting: the applicationId (`net.keltsch.keltkey.dev` for debug builds), the database name, the SharedPreferences file names and the Keystore alias prefixes SHALL NOT change. The debug build SHALL ask for acceptance once more, because its condition text changes.
 
 ### R11 Splash screen
@@ -144,10 +151,11 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 1. Every user-visible text that says where a KeltKey key lives SHALL say that it is kept in the phone's security chip (StrongBox) or protected by the phone's trusted execution environment (TEE): in the long form "kept in the phone's security chip (StrongBox) or protected by its trusted execution environment (TEE)" where the sentence has room (the intros, the attestation explanation, the unknown-level explanations), and in the short form "protected by the phone's StrongBox or TEE" in short texts (errors, the passkey sheet line, the copies box, the import advice, the screen-lock gate). No text SHALL say that a key is created, stored, kept or imported in the TEE.
 2. Every user-visible text that says a KeltKey key cannot leave the phone SHALL say that it cannot be exported ("not even by KeltKey" where the text names who), never "copied out" or "copied".
-3. The changed texts SHALL keep their meaning, placeholders and number of sentences (design §8.2). Texts about copies outside KeltKey (site, source, pictures, links, another app's export), the pill labels *StrongBox or TEE* and `settings_totp_explanation` SHALL stay unchanged.
+3. The changed texts SHALL keep their meaning, placeholders and number of sentences (design §8.2), except the StrongBox pill explanations of R13.7. Texts about copies outside KeltKey (site, source, pictures, links, another app's export), the pill labels *StrongBox or TEE* and `settings_totp_explanation` SHALL stay unchanged.
 4. THE catalog's *Terms* SHALL state this vocabulary, and each catalog folder SHALL use one fixed phrase for "kept in", "protected by" and "export" in every key that names them.
 5. `create_entry_description` SHALL stay within Android's 300-character limit in every catalog folder.
 6. THE README texts that repeat the place or leaving wording SHALL use the same vocabulary (design §8.2).
+7. THE explanations of the StrongBox pills (`explain_strongbox`, `explain_code_strongbox`) SHALL end with "Getting it out would take something like grinding the chip open and probing it with lasers."; the TEE and unknown-level pill explanations SHALL NOT.
 
 ### R14 Trash wording
 
@@ -195,7 +203,9 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 15. The Info page's *KeltKey* tab ends with "© 2026 Joachim Keltsch · MIT License" and the collapsed *Open-source licenses* section; expanded, it shows directly below the header "MIT License · KeltKey" with KeltKey's MIT text, the Apache License 2.0 text once and "BSD 3-Clause License · libyuv (in Camera Core)" with libyuv's text, then *Included components* with every shipped part with its version and license, including "Camera Core 1.6.2 · Apache License 2.0", "libyuv (in Camera Core) · BSD 3-Clause License" and "Material Symbols · Apache License 2.0" and no line for KeltKey, then *Notices* with the NOTICE of `jakarta.inject-api`, in English also in German except the translated subheadings; `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` lists no `com.mikepenz` artifact.
 16. The Info page's *Passkeys* tab shows *Creating a passkey on this phone* and *Creating a passkey from a computer* as two plain heading blocks, neither collapsible.
 17. The Settings tab's expanded *Passkey provider* section starts with "Apps and browsers can use your KeltKey passkeys only while KeltKey is turned on as a passkey provider in Android's settings. …", followed by the steps and the service-limit hint, without the "not Preferred" hint, which the setup step still shows.
-18. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
+18. The setup step with KeltKey Beta turned off shows a warning icon in the error colour with "Turned off. Turn on KeltKey Beta in Android's passkey settings."; the Settings tab shows the same row, then *Open passkey settings*; turned on, it shows a check circle with "Turned on."; with an unknown status (where producible), both screens show a question-mark circle with "Status unknown: make sure KeltKey Beta is turned on in Android's passkey settings.", and the Settings tab shows *Open passkey settings* below it.
+19. The Welcome page's third warning paragraph starts "Because the keys are protected by the phone's StrongBox or TEE and cannot be exported, they cannot be backed up."; the *KeltKey* Info tab's intro and *Codes* text say that stealing a key would take an attack on the phone's hardware or its security software, and neither says "tampering" or "noticed"; the StrongBox pills of a passkey and of a code end with the grinding-and-lasers sentence, and the TEE pills do not; `grep -n "most likely be noticed\|There is no backup\.\|Status unknown<" app/src/main/res/values/strings.xml` finds nothing.
+20. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
 
 ## Out of scope
 
