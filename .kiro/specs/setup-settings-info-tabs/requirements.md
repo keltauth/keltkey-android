@@ -18,6 +18,9 @@ This change:
 - uses one **key-storage vocabulary** in every text: a key is kept in the phone's security chip (StrongBox) or protected by its trusted execution environment (TEE), and it cannot be exported; the Welcome warning gives this as the reason why there is no backup, and stealing a key is described as an attack on the phone's hardware or its TEE;
 - names the **trash** as such: *Move to trash*, *Trash (N)* and *In trash* instead of *Delete*, *Recently deleted (N)* and *Deleted*, keeping "delete" only for a deletion for good;
 - separates the **product name** "KeltKey" from the **app name** ("KeltKey Beta" in debug builds, formerly "KeltKey Dev") in all texts;
+- records a **StrongBox import** of a code's key as StrongBox once Android accepts it, without reading the key's properties, which the Pixel 7's StrongBox cannot report for an imported HMAC key;
+- makes "Settings" in the Info *Codes* tab's intro a **link** to the Settings tab;
+- shows a **recovery box** with the steps to set up a broken passkey or code again on its detail screen;
 - gives the splash screen a black background in the dark theme, and adds **flow graphs** of the screens to the README.
 
 Passkeys are the main use case; codes are secondary. The maintainer's decisions are recorded in the [design's decision log](design.md#0-decision-log), which is the authority.
@@ -79,6 +82,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 8. Every Warning section's header SHALL show only the heading *Warning: there is no backup* and the chevron, without the summary line *Accepted*. Expanded, it SHALL show the same content as before (G1g M19, G1h M7, M10): the Welcome page's four paragraphs, then the date line and the stored statement, read by TalkBack as "Confirmed on …: Accepted, …".
 9. THE Info page SHALL contain no setting, no status, no Setup section, no Attestation section and no *Show passkeys* or *Show codes* button, and SHALL NOT scroll on its own.
 10. Each tab SHALL keep its own scroll position and section expansion while the page is shown and across a rotation.
+11. In the *Codes* tab's intro, the word "Settings" of "… keeps them if they are turned on in Settings." SHALL be a text link. Tapping it SHALL leave the Info page and show KeltKey's *Settings* tab, also while TOTP codes are off; TalkBack SHALL announce it as a link. Every catalog folder SHALL mark the words of its translation that form the link (design M34, T22).
 
 ### R5 Settings tab
 
@@ -116,6 +120,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 4. WHEN *Code rejected, retry* on StrongBox keys of an algorithm happens three times in a row, counted as before (up on every such rejection, reset by *Code accepted* on a StrongBox key) and also reset by every change of the choice, THE app SHALL switch that algorithm to *TEE*.
 5. In both cases THE check screen SHALL tell the user in an inline panel, not in a dialog, that they can switch back to StrongBox in Settings; the TEE key's code SHALL follow without a further question. The *Stop using StrongBox / Keep trying* dialog SHALL be gone.
 6. No change of the choice SHALL touch an existing key.
+7. WHEN Android accepts a StrongBox import of a code's key, THE app SHALL record its security level as StrongBox without reading the key's properties, and log `TOTP: imported kt_… into STRONGBOX`. Only an exception from the import itself SHALL count as a failed StrongBox import (R7.3). A TEE import SHALL still read the key's properties, refuse a key outside secure hardware and record the level read. Passkeys SHALL be unaffected (design M33).
 
 ### R8 "Turned off" badge and card
 
@@ -144,7 +149,7 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 1. Every added, changed or removed string SHALL follow `keltkey-i18n.md`: the catalog `i18n/TRANSLATION_KEYS.md` and all 34 catalog folders change in the same change, following each registry row's register, button verb form and quotation marks, and lint and `TranslationCatalogTest` pass.
 2. THE README SHALL contain a section with Mermaid flow graphs of the screens: start and gates; the main navigation (tabs, (i), the Info tabs and the *KeltKey* tab's headings, the "turned off" card, back); the add-code screens (camera, text, check, result, and the picture, share and link paths).
-3. THE README SHALL describe the screen-lock gate, the setup step, the start view, the tabs, the Settings tab, the Info tabs, the badge and the card, and list this spec's device checks as not run yet, consistently with [device-test.md](device-test.md). Every "Since 1i" note under an earlier README check SHALL describe the final behaviour and cite the final check numbers (design §11).
+3. THE README SHALL describe the screen-lock gate, the setup step, the start view, the tabs, the Settings tab, the Info tabs, the badge and the card, the Settings link and the recovery boxes, and list this spec's device checks with the results recorded in [device-test.md](device-test.md). Every "Since 1i" note under an earlier README check SHALL describe the final behaviour and cite the final check numbers (design §11).
 4. `ROADMAP.md` SHALL record this change as item **1i** after item 1h; earlier items stay as they are.
 5. In every catalog folder, a text that says a key cannot be backed up or that speaks of a backup SHALL use the localized Android term for a backup, preferably the noun, and never a verb that also means "secure", "protect" or "safeguard"; "synced" SHALL use the localized Android term for sync (design M32).
 
@@ -177,10 +182,17 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 6. IF the license data cannot be read, THE section SHALL show only the line "MIT License · KeltKey", and the Info page SHALL keep working.
 7. THE section's expansion SHALL survive a tab switch on the Info page and a rotation, and be collapsed whenever the Info page is opened.
 
+### R16 Recovery boxes for broken entries
+
+1. WHILE a code's key is gone, outside the trash or in it, its management screen SHALL show the box *Recovering this code* in place of *Where copies of this key may exist*; a code with a key SHALL keep the copies box unchanged.
+2. WHILE a passkey's key is gone, outside the trash or in it, its detail screen SHALL show the box *Recovering this passkey* below the detail card.
+3. Each box SHALL be a neutral information box in the card style of the copies box, always open, without a chevron or toggle, with its heading (read by TalkBack as a heading) and the texts of design §8: why the entry no longer works, the numbered recovery steps and, for a passkey, that passkeys on other devices keep working.
+4. THE pill explanations of a broken passkey and a broken code (`explain_broken`, `explain_code_broken`) SHALL stay unchanged.
+
 ## Non-functional requirements
 
 1. No database schema change. New stored values live in the `app_settings` SharedPreferences file, read and written only through `AppSettings`; the key-storage choices keep `TotpSettings`' existing keys.
-2. JVM unit tests SHALL cover `gateScreen`, `startScreen`, `shownScreen`, `backTarget`, `isGate`, `startView`, `shownView`, `navigationViews`, `setupContinueShown`, the badge and card rules, the rule that switches an algorithm to *TEE* and the check screen's notice, for every combination of their inputs that the rules distinguish, and the parsing of the license data (design §7.1).
+2. JVM unit tests SHALL cover `gateScreen`, `startScreen`, `shownScreen`, `backTarget`, `isGate`, `startView`, `shownView`, `navigationViews`, `setupContinueShown`, the badge and card rules, the rule that switches an algorithm to *TEE* and the check screen's notice, for every combination of their inputs that the rules distinguish, the parsing of the license data (design §7.1), and the split of the *Codes* intro around its link (design §7.2).
 3. THE gate `./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug` SHALL pass.
 4. A unit test SHALL fail the gate if a dependency declared with `implementation(libs.…)` in `app/build.gradle.kts` is missing from the generated license data, if a license named by an entry has no text, if the Apache License 2.0 text or KeltKey's MIT text is missing, if the Material Symbols entry is missing, if a license text other than the Apache License 2.0 does not belong to exactly one component that its heading names, if the BSD 3-Clause License is not credited by `androidx.camera:camera-core` and shown as the libyuv line, if the Camera Core line names it, if KeltKey has a line in the component list, or if an AboutLibraries artifact is listed (design §10).
 5. THE build SHALL generate the license data without network access (the plugin's offline mode; the license texts are checked in).
@@ -206,7 +218,10 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 17. The Settings tab's expanded *Passkey provider* section starts with "Apps and browsers can use your KeltKey passkeys only while KeltKey is turned on as a passkey provider in Android's settings. …", followed by the steps and the service-limit hint, without the "not Preferred" hint, which the setup step still shows.
 18. The setup step with KeltKey Beta turned off shows a warning icon in the error colour with "Turned off. Turn on KeltKey Beta in Android's passkey settings."; the Settings tab shows the same row, then *Open passkey settings*; turned on, it shows a check circle with "Turned on."; with an unknown status (where producible), both screens show a question-mark circle with "Status unknown: make sure KeltKey Beta is turned on in Android's passkey settings.", and the Settings tab shows *Open passkey settings* below it.
 19. The Welcome page's third warning paragraph starts "Because the keys are protected by the phone's StrongBox or TEE and cannot be exported, they can be neither synced to other devices nor backed up. So make sure you can sign in …"; the *KeltKey* Info tab's intro and *Codes* text say that stealing a key would take an attack on the phone's hardware or its TEE, and neither says "tampering" or "noticed"; the StrongBox pills of a passkey and of a code end with the grinding-and-lasers sentence, and the TEE pills do not; `grep -n "most likely be noticed\|There is no backup\.\|Status unknown<\|security software" app/src/main/res/values/strings.xml` finds nothing; in German the Welcome page and the *Passkeys* and *Codes* Info tabs speak of a "Sicherung" and never say "gesichert", and in French they speak of a "sauvegarde" and never say "sauvegardé(e)".
-20. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
+20. On a Pixel 7 with SHA-256 on *StrongBox*, a new SHA-256 code is imported into StrongBox: the check screen shows no StrongBox panel, the log shows `TOTP: imported kt_… into STRONGBOX`, SHA-256 stays on *StrongBox*, and the saved code's pill reads *StrongBox*.
+21. Tapping "Settings" in the Info *Codes* tab's intro shows the Settings tab; TalkBack announces "Settings" there as a link; in another language the link covers the translated words for the Settings tab.
+22. A broken code's management screen shows *Recovering this code* with its four steps and no copies box; a broken passkey's detail screen shows *Recovering this passkey* with its three steps and the sentence on passkeys on other devices; both boxes are open, without a chevron, also for a broken entry in the trash; a working code still shows the collapsed copies box.
+23. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
 
 ## Out of scope
 
@@ -218,4 +233,6 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 - Changing the text of `welcome_confirm`, the stored acceptance format or the hash function.
 - Further settings (themes, language, lock options).
 - Rewording texts about copies outside KeltKey, the pill labels, or the entries of earlier specs' device checks in the README.
+- Switching an algorithm back to *StrongBox* by itself after a failed StrongBox import of an earlier build: it stays on *TEE* until the user switches it back (R7.2, R7.6).
+- Links in other texts that mention Settings (`strongbox_off_import_failed`, `strongbox_off_rejected`), a recovery action or button in the recovery boxes, and any change to passkey key generation.
 - An AboutLibraries runtime library or its ready-made screens, links in the license section, translated license or NOTICE texts, and a credit for the KeltKey logo (the maintainer's own work).
