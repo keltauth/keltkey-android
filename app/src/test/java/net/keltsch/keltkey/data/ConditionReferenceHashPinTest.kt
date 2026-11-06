@@ -11,23 +11,19 @@ import org.w3c.dom.Node
 /**
  * Pins the reference hash of the en_US condition text (store-accepted-condition-text M9, T8).
  *
- * Changing the en_US `welcome_confirm` or `app_name` asks every user to accept again
- * (store-accepted-condition-text M4). If this fails, make sure that is intended, then update the
- * constant to the value in the failure message.
+ * Debug and release builds both format `welcome_confirm` with `product_name` ("KeltKey"), so one
+ * constant covers both (setup-settings-info-tabs T14). Changing the en_US `welcome_confirm` or
+ * `product_name` asks every user to accept again (store-accepted-condition-text M4). If this fails,
+ * make sure that is intended, then update the constant to the value in the failure message.
  */
 class ConditionReferenceHashPinTest {
 
     @Test
-    fun theReleaseConditionTextIsPinned() = assertPinned(RELEASE_REFERENCE_HASH, MAIN_STRINGS)
-
-    @Test
-    fun theDebugConditionTextIsPinned() = assertPinned(DEBUG_REFERENCE_HASH, DEBUG_STRINGS)
-
-    private fun assertPinned(expected: String, appNameFile: File) {
+    fun theConditionTextIsPinned() {
         val template = resolve(string(MAIN_STRINGS, "welcome_confirm"))
-        val appName = resolve(string(appNameFile, "app_name"))
-        val actual = conditionReferenceHash(String.format(Locale.US, template, appName))
-        assertEquals("reference hash of the en_US welcome_confirm with app_name from ${appNameFile.path}: $actual", expected, actual)
+        val productName = resolve(string(MAIN_STRINGS, "product_name"))
+        val actual = conditionReferenceHash(String.format(Locale.US, template, productName))
+        assertEquals("reference hash of the en_US welcome_confirm with product_name: $actual", REFERENCE_HASH, actual)
     }
 
     private fun string(file: File, name: String): Element {
@@ -79,11 +75,9 @@ class ConditionReferenceHashPinTest {
         throw AssertionError("welcome_confirm uses resource syntax this test does not resolve; extend the test")
 
     private companion object {
-        const val RELEASE_REFERENCE_HASH = "c8c7d88c47f2e750"
-        const val DEBUG_REFERENCE_HASH = "2f36899581e63419"
+        const val REFERENCE_HASH = "c8c7d88c47f2e750"
 
         // Relative to app/, the Gradle test working directory.
         val MAIN_STRINGS = File("src/main/res/values/strings.xml")
-        val DEBUG_STRINGS = File("src/debug/res/values/strings.xml")
     }
 }

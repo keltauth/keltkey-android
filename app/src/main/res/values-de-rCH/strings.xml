@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox oder TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey erzeugt und speichert den Passkey in der StrongBox oder TEE dieses Smartphones. Er lässt sich nicht kopieren, synchronisieren oder sichern. Stelle sicher, dass du dich bei diesem Konto auch ohne dieses Smartphone anmelden kannst, zum Beispiel mit einem Passkey auf einem weiteren Gerät.</string>
+    <string name="create_entry_description">KeltKey bewahrt den Passkey geschützt durch die StrongBox oder TEE dieses Smartphones auf. Export, Synchronisierung und Sicherung sind nicht möglich. Stelle sicher, dass du dich bei diesem Konto auch ohne dieses Smartphone anmelden kannst, etwa mit einem Passkey auf einem weiteren Gerät.</string>
     <string name="prompt_create_title">Passkey für %1$s erstellen</string>
     <string name="prompt_get_title">Bei %1$s anmelden</string>
 
@@ -26,20 +26,20 @@
     <string name="error_not_allowed">Die Überprüfung ist fehlgeschlagen oder hat zu lange gedauert. Bitte versuche es später noch einmal.</string>
     <string name="error_strongbox_retry">Das Speichern im Sicherheitschip (StrongBox) ist auf diesem Gerät fehlgeschlagen. Bitte versuche es noch einmal; KeltKey verwendet jetzt die vertrauenswürdige Ausführungsumgebung (TEE) des Smartphones.</string>
     <string name="error_key_invalidated">Dieser Passkey wurde zerstört, als die Displaysperre entfernt wurde. Lösche ihn in KeltKey und registriere einen neuen.</string>
-    <string name="error_software_key_refused">Dieses Smartphone konnte den Schlüssel nicht in der StrongBox oder TEE speichern, deshalb hat KeltKey das Erstellen des Passkeys abgelehnt.</string>
-    <string name="error_key_generation_failed">KeltKey konnte keinen Schlüssel in der StrongBox oder TEE erstellen. Bitte versuche es noch einmal.</string>
+    <string name="error_software_key_refused">Der Schlüssel konnte nicht durch die StrongBox oder TEE des Smartphones geschützt werden, deshalb hat KeltKey das Erstellen des Passkeys abgelehnt.</string>
+    <string name="error_key_generation_failed">KeltKey konnte keinen durch die StrongBox oder TEE des Smartphones geschützten Schlüssel erstellen. Bitte versuche es noch einmal.</string>
     <string name="error_credential_not_found">Dieser Passkey ist in KeltKey nicht mehr verfügbar.</string>
     <string name="error_welcome_not_accepted">Bevor du einen Passkey erstellst, öffne KeltKey und bestätige, dass du dich auch ohne dieses Smartphone anmelden kannst.</string>
     <string name="error_internal">In KeltKey ist ein Fehler aufgetreten. Bitte versuche es noch einmal.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey macht dieses Smartphone zu einem Sicherheitsschlüssel. Jeder Passkey wird in der StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) des Smartphones erstellt und kann nie herauskopiert werden – nicht einmal von KeltKey. Wie bei einem Hardware-Sicherheitsschlüssel wird er weder synchronisiert noch gesichert.</string>
+    <string name="onboarding_what">KeltKey macht dieses Smartphone zu einem Sicherheitsschlüssel. Jeder Passkey liegt im Sicherheitschip (StrongBox) des Smartphones oder ist durch seine vertrauenswürdige Ausführungsumgebung (TEE) geschützt und kann nie exportiert werden – nicht einmal von KeltKey. Wie bei einem Hardware-Sicherheitsschlüssel wird er weder synchronisiert noch in eine Sicherung aufgenommen. KeltKey speichert auch TOTP-Codes, die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen, mit ihren Schlüsseln geschützt durch dieselbe StrongBox oder TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Warnung: Es gibt keine Sicherung</string>
     <string name="welcome_lose_access">%1$s verhält sich wie ein physischer Sicherheitsschlüssel: Wird es zurückgesetzt oder geht das Smartphone verloren, verlierst du den Zugriff auf alle Passkeys und TOTP-Codes darin.</string>
     <string name="welcome_reset">Dabei lässt sich %1$s leichter versehentlich zurücksetzen als ein physischer Schlüssel. Das Deinstallieren von %1$s, «Speicherinhalt löschen», das Zurücksetzen auf die Werkseinstellungen, ein Zurücksetzen durch deinen Geräteadministrator oder das Entfernen der Displaysperre zerstört dauerhaft alle Passkeys und TOTP-Codes von %1$s.</string>
-    <string name="welcome_no_backup">Es gibt keine Sicherung. Stelle sicher, dass du dich bei jedem Konto, das du mit %1$s verwendest, auch ohne dieses Smartphone anmelden kannst, zum Beispiel mit einem Passkey oder TOTP-Code auf einem weiteren Gerät oder mit Wiederherstellungscodes, die du an einem sicheren Ort aufbewahrst. %1$s macht die Anmeldung auf diesem Smartphone bequemer, darf aber nie deine einzige Möglichkeit sein, dich anzumelden.</string>
-    <string name="welcome_sync">Wenn du deine Passkeys synchronisieren möchtest, verwende stattdessen den Passwortmanager deines Smartphones. %1$s gibt Schlüssel bewusst nie weiter und strebt dasselbe Sicherheitsniveau an wie ein physischer Sicherheitsschlüssel.</string>
+    <string name="welcome_no_backup">Weil die Schlüssel durch die StrongBox oder TEE des Smartphones geschützt sind und sich nicht exportieren lassen, können sie weder mit anderen Geräten synchronisiert noch in eine Sicherung aufgenommen werden. Stelle also sicher, dass du dich bei jedem Konto, das du mit %1$s verwendest, auch ohne dieses Smartphone anmelden kannst, zum Beispiel mit einem Passkey oder TOTP-Code auf einem weiteren Gerät oder mit Wiederherstellungscodes, die du an einem sicheren Ort aufbewahrst. %1$s macht die Anmeldung auf diesem Smartphone bequemer, darf aber nie deine einzige Möglichkeit sein, dich anzumelden.</string>
+    <string name="welcome_sync">Wenn du deine Passkeys synchronisieren möchtest, verwende stattdessen den Passwortmanager deines Smartphones und für synchronisierte TOTP-Codes eine Authenticator-App, die synchronisiert. %1$s gibt Schlüssel bewusst nie weiter und strebt dasselbe Sicherheitsniveau an wie ein physischer Sicherheitsschlüssel.</string>
     <string name="welcome_confirm">Ich verlasse mich nicht allein auf %1$s: Ich stelle sicher, dass ich mich bei jedem Konto, für das ich Passkeys oder TOTP-Codes von %1$s verwende, auch ohne dieses Smartphone anmelden kann, zum Beispiel mit einem Passkey oder TOTP-Code auf einem weiteren Gerät oder mit Wiederherstellungscodes, die ich an einem sicheren Ort aufbewahre.</string>
     <string name="welcome_confirmed_on">Bestätigt am %1$s:</string>
     <string name="continue_button">Weiter</string>
@@ -48,24 +48,20 @@
     <string name="onboarding_setup_steps">1. Lass deinen Passwortmanager als «Bevorzugter Dienst» eingestellt.\n2. Aktiviere %1$s unter «Weitere Dienste».</string>
     <string name="open_passkey_settings">Passkey-Einstellungen öffnen</string>
     <string name="settings_fallback">Öffne Einstellungen › Passwörter, Passkeys &amp; Konten.</string>
-    <string name="status_enabled">%1$s ist aktiviert</string>
-    <string name="status_disabled">Noch nicht aktiviert</string>
-    <string name="status_unknown">Status unbekannt</string>
+    <string name="status_enabled">Aktiviert.</string>
+    <string name="status_disabled">Deaktiviert. Aktiviere %1$s in den Passkey-Einstellungen von Android.</string>
+    <string name="status_unknown">Status unbekannt: Stelle sicher, dass %1$s in den Passkey-Einstellungen von Android aktiviert ist.</string>
     <string name="onboarding_service_limit">Android erlaubt nur eine begrenzte Anzahl aktivierter Dienste (meist 5, einschliesslich des bevorzugten Dienstes). Wenn du KeltKey nicht aktivieren kannst, deaktiviere einen Dienst, den du nicht verwendest.</string>
     <string name="onboarding_not_preferred">Lege %1$s nicht als bevorzugten Dienst fest: Damit lassen sich keine Passwörter ausfüllen.</string>
-    <string name="onboarding_create_heading">Passkey erstellen</string>
+    <string name="onboarding_create_heading">Passkey auf diesem Smartphone erstellen</string>
     <string name="onboarding_create">1. Öffne in deinem Browser eine Website, die Passkeys unterstützt, und melde dich in deinem Konto an.\n2. Wähle in den Sicherheitseinstellungen des Kontos aus, dass du einen Passkey hinzufügen möchtest.\n3. Android schlägt zuerst deinen bevorzugten Dienst vor. Tippe auf «Anders speichern» → %1$s.</string>
     <string name="onboarding_create_try">Zum ersten Ausprobieren eignet sich die Passkey-Demo-Website webauthn.io: Gib einen beliebigen Nutzernamen ein und tippe auf «Register».</string>
     <string name="info_computer_heading">Passkey über einen Computer erstellen</string>
-    <string name="info_computer_summary">QR-Code mit diesem Smartphone scannen</string>
     <string name="info_computer_steps">1. Melde dich im Browser des Computers auf der Website an und wähle aus, dass du einen Passkey hinzufügen möchtest. Wenn der Browser anbietet, ein Smartphone oder ein anderes Gerät zu verwenden, wähle diese Option; er zeigt dann einen QR-Code an.\n2. Scanne den QR-Code mit der Kamera dieses Smartphones. Auf beiden Geräten muss Bluetooth aktiviert sein.\n3. Wähle auf dem Smartphone %1$s aus (wenn es nicht aufgeführt ist, tippe zuerst auf «Anders speichern») und bestätige mit deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre.</string>
     <string name="attestation_heading">Attestierung</string>
-    <string name="attestation_on">An</string>
-    <string name="attestation_off">Aus</string>
     <string name="attestation_toggle">Attestierung senden, wenn eine Website danach fragt</string>
-    <string name="attestation_explanation">Wenn diese Einstellung aktiviert ist, weist %1$s einer Website nach, dass dein Passkey in der StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) deines Smartphones gespeichert ist und nicht herauskopiert werden kann, genau wie ein physischer Sicherheitsschlüssel. Dazu signiert dein Smartphone die Registrierung mit seinem eigenen Zertifikat, wie es jeder Sicherheitschip tut. Websites, die die Attestierung erhalten, können unter Umständen erkennen, dass mehrere Passkeys auf demselben Smartphone registriert wurden.</string>
+    <string name="attestation_explanation">Wenn diese Einstellung aktiviert ist, weist %1$s einer Website nach, dass dein Passkey im Sicherheitschip (StrongBox) deines Smartphones liegt oder durch seine vertrauenswürdige Ausführungsumgebung (TEE) geschützt ist und nicht exportiert werden kann, genau wie ein physischer Sicherheitsschlüssel. Dazu signiert dein Smartphone die Registrierung mit seinem eigenen Zertifikat, wie es jeder Sicherheitschip tut. Websites, die die Attestierung erhalten, können unter Umständen erkennen, dass mehrere Passkeys auf demselben Smartphone registriert wurden.</string>
     <string name="attestation_explanation_turn_off">Wenn du das nicht möchtest, deaktiviere die Attestierung, bevor du dich bei einer Website registrierst. %1$s verhält sich dann nicht mehr genau wie ein physischer Sicherheitsschlüssel, weil es keine Attestierung mehr anbietet. Lehnt eine Website deshalb die Registrierung ab, aktiviere die Attestierung und versuche es noch einmal.</string>
-    <string name="show_passkeys">Passkeys anzeigen</string>
     <string name="no_credential_manager_heading">Credential Manager nicht verfügbar</string>
     <string name="no_credential_manager">Dieses Smartphone bietet den Credential Manager von Android nicht, den %1$s benötigt, um als Passkey-Anbieter zu funktionieren. Deshalb kann %1$s derzeit nicht verwendet werden.</string>
     <string name="no_credential_manager_hint">Du kannst versuchen, das Smartphone neu zu starten. Wenn das nicht hilft, suche nach einem Android-Update oder frage den Hersteller des Smartphones, ob es den Credential Manager unterstützt.</string>
@@ -89,22 +85,22 @@
     <string name="pill_a11y">%1$s. Tippe, um zu erfahren, was das bedeutet.</string>
     <string name="explain_dismiss">Erklärung schliessen</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">Der Schlüssel dieses Passkeys liegt im separaten Sicherheitschip (StrongBox) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
-    <string name="explain_tee">Der Schlüssel dieses Passkeys liegt in der vertrauenswürdigen Ausführungsumgebung (TEE) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
-    <string name="explain_unknown_secure">Der Schlüssel dieses Passkeys liegt in der StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey. Welche von beiden es ist, konnte KeltKey nicht feststellen.</string>
-    <string name="explain_attested">Bei der Registrierung dieses Passkeys hat %1$s der Website attestiert, dass sein Schlüssel in der StrongBox oder TEE dieses Smartphones gespeichert ist und nicht herauskopiert werden kann.</string>
-    <string name="explain_attested_via_client">Bei der Registrierung dieses Passkeys hat %1$s dem Browser attestiert, dass sein Schlüssel in der StrongBox oder TEE dieses Smartphones gespeichert ist und nicht herauskopiert werden kann. Ob der Browser das an die Website weitergegeben hat, ist offen.</string>
-    <string name="explain_broken">Dieser Passkey ist noch in KeltKey aufgeführt, aber sein Schlüssel in der StrongBox oder TEE des Smartphones ist nicht mehr vorhanden, sodass du dich damit nicht mehr anmelden kannst.</string>
+    <string name="explain_strongbox">Der Schlüssel dieses Passkeys liegt im separaten Sicherheitschip (StrongBox) dieses Smartphones und lässt sich nicht exportieren, auch nicht von KeltKey. Um ihn herauszuholen, müsste man etwa den Chip aufschleifen und mit Lasern abtasten.</string>
+    <string name="explain_tee">Der Schlüssel dieses Passkeys ist durch die vertrauenswürdige Ausführungsumgebung (TEE) dieses Smartphones geschützt und lässt sich nicht exportieren, auch nicht von KeltKey.</string>
+    <string name="explain_unknown_secure">Der Schlüssel dieses Passkeys liegt im Sicherheitschip (StrongBox) dieses Smartphones oder ist durch seine vertrauenswürdige Ausführungsumgebung (TEE) geschützt und lässt sich nicht exportieren, auch nicht von KeltKey. Welche von beiden es ist, konnte KeltKey nicht feststellen.</string>
+    <string name="explain_attested">Bei der Registrierung dieses Passkeys hat %1$s der Website attestiert, dass sein Schlüssel durch die StrongBox oder TEE dieses Smartphones geschützt ist und nicht exportiert werden kann.</string>
+    <string name="explain_attested_via_client">Bei der Registrierung dieses Passkeys hat %1$s dem Browser attestiert, dass sein Schlüssel durch die StrongBox oder TEE dieses Smartphones geschützt ist und nicht exportiert werden kann. Ob der Browser das an die Website weitergegeben hat, ist offen.</string>
+    <string name="explain_broken">Dieser Passkey ist noch in KeltKey aufgeführt, aber sein Schlüssel, der durch die StrongBox oder TEE des Smartphones geschützt war, ist nicht mehr vorhanden, sodass du dich damit nicht mehr anmelden kannst.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Wiederherstellen</string>
     <string name="delete_now">Jetzt löschen</string>
     <string name="prompt_delete_title">Passkey für %1$s endgültig löschen</string>
-    <string name="deleted_pill">Gelöscht</string>
+    <string name="deleted_pill">Im Papierkorb</string>
     <string name="explain_deleted">Dieser Passkey wird %1$s endgültig gelöscht. Stelle ihn wieder her, um ihn zu behalten.</string>
     <string name="explain_deleted_broken">Dieser Passkey wird %1$s entfernt.</string>
     <string name="label_scheduled_deletion">Geplante Löschung:</string>
     <string name="scheduled_deletion_none">keine</string>
-    <string name="ghost_row_a11y">gelöscht, wird %1$s entfernt</string>
+    <string name="ghost_row_a11y">in den Papierkorb verschoben, wird %1$s entfernt</string>
     <string name="countdown_under_an_hour">in weniger als einer Stunde</string>
     <plurals name="countdown_days">
         <item quantity="one">in %d Tag</item>
@@ -114,7 +110,7 @@
         <item quantity="one">in %d Stunde</item>
         <item quantity="other">in %d Stunden</item>
     </plurals>
-    <string name="recently_deleted_header">Kürzlich gelöscht (%1$d)</string>
+    <string name="recently_deleted_header">Papierkorb (%1$d)</string>
     <string name="section_collapsed">minimiert</string>
     <string name="section_expanded">maximiert</string>
     <string name="section_show">maximieren</string>
@@ -122,7 +118,7 @@
     <string name="attestation_tag_none">keine</string>
     <string name="attestation_tag_android_key_via_client">android-key (an den Browser übergeben)</string>
     <string name="never">nie</string>
-    <string name="delete">Löschen</string>
+    <string name="delete">In den Papierkorb verschieben</string>
     <string name="cancel">Abbrechen</string>
     <string name="edit_name">Namen bearbeiten</string>
     <string name="edit_name_title">Namen bearbeiten</string>
@@ -138,19 +134,19 @@
     <string name="refresh_icon">Websitesymbol aktualisieren</string>
     <string name="refresh_icon_busy">Websitesymbol wird aktualisiert</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">Der Schlüssel dieses Codes liegt im separaten Sicherheitschip (StrongBox) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
-    <string name="explain_code_tee">Der Schlüssel dieses Codes liegt in der vertrauenswürdigen Ausführungsumgebung (TEE) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey.</string>
-    <string name="explain_code_unknown_secure">Der Schlüssel dieses Codes liegt in der StrongBox (Sicherheitschip) oder TEE (vertrauenswürdige Ausführungsumgebung) dieses Smartphones und lässt sich nicht herauskopieren, auch nicht von KeltKey. Welche von beiden es ist, konnte KeltKey nicht feststellen.</string>
-    <string name="explain_code_broken">Dieser Code ist noch in KeltKey aufgeführt, aber sein Schlüssel in der StrongBox oder TEE des Smartphones ist nicht mehr vorhanden, sodass er keine Codes mehr anzeigen kann.</string>
+    <string name="explain_code_strongbox">Der Schlüssel dieses Codes liegt im separaten Sicherheitschip (StrongBox) dieses Smartphones und lässt sich nicht exportieren, auch nicht von KeltKey. Um ihn herauszuholen, müsste man etwa den Chip aufschleifen und mit Lasern abtasten.</string>
+    <string name="explain_code_tee">Der Schlüssel dieses Codes ist durch die vertrauenswürdige Ausführungsumgebung (TEE) dieses Smartphones geschützt und lässt sich nicht exportieren, auch nicht von KeltKey.</string>
+    <string name="explain_code_unknown_secure">Der Schlüssel dieses Codes liegt im Sicherheitschip (StrongBox) dieses Smartphones oder ist durch seine vertrauenswürdige Ausführungsumgebung (TEE) geschützt und lässt sich nicht exportieren, auch nicht von KeltKey. Welche von beiden es ist, konnte KeltKey nicht feststellen.</string>
+    <string name="explain_code_broken">Dieser Eintrag ist noch in KeltKey aufgeführt, aber sein Schlüssel, der durch die StrongBox oder TEE des Smartphones geschützt war, ist nicht mehr vorhanden, sodass KeltKey keine Codes mehr dafür anzeigen kann.</string>
     <string name="explain_code_sha1">Die Website verwendet für ihre Codes SHA-1, wie die meisten Websites. Die bekannten Schwächen von SHA-1 betreffen diese Verwendung nicht.</string>
     <string name="explain_code_sha256">Die Website verwendet für ihre Codes SHA-256. Es ist neuer als SHA-1, das die meisten Websites verwenden.</string>
     <string name="explain_code_sha512">Die Website verwendet für ihre Codes SHA-512. Es ist neuer als SHA-1, das die meisten Websites verwenden.</string>
-    <string name="code_deleted_pill">Gelöscht</string>
+    <string name="code_deleted_pill">Im Papierkorb</string>
     <string name="code_broken_pill">Defekt</string>
     <string name="explain_code_deleted">Dieser Code wird %1$s endgültig gelöscht. Stelle ihn wieder her, um ihn zu behalten.</string>
     <string name="explain_code_deleted_broken">Dieser Code wird %1$s entfernt.</string>
-    <string name="code_ghost_row_a11y">gelöscht, wird %1$s entfernt</string>
-    <string name="codes_recently_deleted_header">Kürzlich gelöscht (%1$d)</string>
+    <string name="code_ghost_row_a11y">in den Papierkorb verschoben, wird %1$s entfernt</string>
+    <string name="codes_recently_deleted_header">Papierkorb (%1$d)</string>
     <string name="code_label_created">Erstellt:</string>
     <string name="code_label_last_used">Zuletzt verwendet:</string>
     <string name="code_label_scheduled_deletion">Geplante Löschung:</string>
@@ -158,7 +154,7 @@
     <string name="code_never">nie</string>
     <string name="code_unnamed_account">Unbenanntes Konto</string>
     <string name="code_restore">Wiederherstellen</string>
-    <string name="code_delete">Löschen</string>
+    <string name="code_delete">In den Papierkorb verschieben</string>
     <string name="code_delete_now">Jetzt löschen</string>
     <string name="code_countdown_under_an_hour">in weniger als einer Stunde</string>
     <plurals name="code_countdown_days">
@@ -186,7 +182,6 @@
     <string name="code_security_level_unknown_secure">StrongBox oder TEE</string>
     <string name="nav_codes">Codes</string>
     <string name="nav_passkeys">Passkeys</string>
-    <string name="show_codes">Codes anzeigen</string>
     <string name="codes_search_hint">Codes suchen</string>
     <string name="codes_search_no_match">Keine Codes für «%1$s» gefunden</string>
     <string name="codes_empty">Noch keine Codes. Tippe auf +, um einen hinzuzufügen.</string>
@@ -207,14 +202,14 @@
     <string name="origin_detail_typed">Von Hand eingegeben</string>
     <string name="origin_detail_imported">Aus einer anderen Authenticator-App importiert</string>
     <string name="copies_title">Wo Kopien dieses Schlüssels existieren können</string>
-    <string name="copies_keltkey">KeltKey bewahrt diesen Schlüssel in der StrongBox oder TEE des Smartphones auf. Er lässt sich nicht aus KeltKey herauskopieren.</string>
+    <string name="copies_keltkey">KeltKey bewahrt diesen Schlüssel geschützt durch die StrongBox oder TEE des Smartphones auf. Er lässt sich nicht exportieren, auch nicht von KeltKey.</string>
     <string name="copies_however">Der Schlüssel kann aber noch an anderen Orten existieren:</string>
     <string name="copies_imported_camera">Der Schlüssel wurde aus einer anderen Authenticator-App importiert, die ihn weiterhin enthält und erneut exportieren kann. Der QR-Code des Exports wurde auf einem Bildschirm angezeigt, daher könnte noch ein Screenshot oder Foto davon existieren.</string>
-    <string name="copies_imported_gallery">Der Schlüssel wurde aus einer anderen Authenticator-App importiert, die ihn weiterhin enthält und erneut exportieren kann. Der Export kam als Bilddatei: Solange sie nicht überall gelöscht ist, auch in der Cloud-Synchronisierung, im Papierkorb der Galerie und in Backups, lassen sich daraus noch die Schlüssel aller seiner Konten kopieren.</string>
+    <string name="copies_imported_gallery">Der Schlüssel wurde aus einer anderen Authenticator-App importiert, die ihn weiterhin enthält und erneut exportieren kann. Der Export kam als Bilddatei: Solange sie nicht überall gelöscht ist, auch in der Cloud-Synchronisierung, im Papierkorb der Galerie und in Sicherungen, lassen sich daraus noch die Schlüssel aller seiner Konten kopieren.</string>
     <string name="copies_imported_shared_image">Der Schlüssel wurde aus einer anderen Authenticator-App importiert, die ihn weiterhin enthält und erneut exportieren kann. Der Export kam als Bild, das eine andere App an KeltKey übergeben hat; diese App oder die Seite, von der es kam, könnte es noch enthalten, mit den Schlüsseln aller seiner Konten.</string>
     <string name="copies_imported_shared_link">Der Schlüssel wurde aus einer anderen Authenticator-App importiert, die ihn weiterhin enthält und erneut exportieren kann. Der Export kam als Link, den eine andere App an KeltKey übergeben hat; der Link enthält die Schlüssel aller seiner Konten, sie lassen sich also überall dort noch kopieren, wo er gespeichert oder hingeschickt wurde.</string>
     <string name="copies_camera">Der QR-Code wurde auf einem Bildschirm angezeigt. Andere Geräte könnten ihn gescannt haben, und ein Screenshot oder Foto davon könnte noch an einem weniger geschützten Ort liegen.</string>
-    <string name="copies_gallery">Der QR-Code stammt aus einer Bilddatei. Solange das Bild nicht überall gelöscht ist, auch in der Cloud-Synchronisierung, im Papierkorb der Galerie und in Backups, lässt sich der Schlüssel noch daraus kopieren.</string>
+    <string name="copies_gallery">Der QR-Code stammt aus einer Bilddatei. Solange das Bild nicht überall gelöscht ist, auch in der Cloud-Synchronisierung, im Papierkorb der Galerie und in Sicherungen, lässt sich der Schlüssel noch daraus kopieren.</string>
     <string name="copies_shared_image">Der QR-Code stammt aus einem Bild, das eine andere App an KeltKey übergeben hat. Diese App oder die Seite, von der es kam, könnte das Bild noch enthalten.</string>
     <string name="copies_shared_link">Der Schlüssel stammt aus einem Link, den eine andere App an KeltKey übergeben hat. Der Link enthält den Schlüssel, er lässt sich also überall dort noch kopieren, wo der Link gespeichert oder hingeschickt wurde.</string>
     <string name="copies_typed">Der Schlüssel wurde von Hand eingegeben, er stammt also aus einer anderen Quelle als KeltKey, etwa der Einrichtungsseite der Website, einer Notiz oder der Zwischenablage. Diese Quelle könnte ihn noch enthalten.</string>
@@ -249,7 +244,6 @@
     <string name="icon_offer_set_domain">Domain auf %1$s setzen</string>
     <string name="picture_delete_export">Lösche jetzt alle Bilder dieses Exports: Zusammen enthalten sie die geheimen Schlüssel aller seiner Konten, und jeder, der sie bekommt, kann dieselben Codes erzeugen.</string>
     <string name="code_manage">Code verwalten</string>
-    <string name="try_strongbox_again">StrongBox für %1$s erneut versuchen</string>
     <string name="prompt_delete_code_title">Code für %1$s endgültig löschen</string>
     <string name="prompt_delete_code_subtitle">Deaktiviere zuerst 2FA bei %1$s, sonst verlierst du womöglich den Zugang.</string>
     <string name="label_origin">Herkunft:</string>
@@ -264,7 +258,7 @@
     <string name="domain_error_invalid">Gib eine Domain wie example.com ein.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Code für %1$s anzeigen</string>
-    <string name="code_ghost_warning">Gelöscht. Deaktiviere jetzt 2FA bei %1$s, sonst verlierst du womöglich den Zugang.</string>
+    <string name="code_ghost_warning">In den Papierkorb verschoben. Deaktiviere jetzt 2FA bei %1$s, sonst verlierst du womöglich den Zugang.</string>
     <string name="code_key_destroyed">Schlüssel zerstört</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">Code anzeigen</string>
@@ -272,7 +266,7 @@
     <string name="add_code">Code hinzufügen</string>
     <string name="code_backup_reminder">Denk daran, den QR-Code auch auf einem anderen Gerät mit KeltKey zu scannen oder den geheimen Schlüssel dort einzugeben, oder die Wiederherstellungscodes der Website zu speichern.</string>
     <string name="backup_heading">Sicherung anlegen</string>
-    <string name="code_import_description">KeltKey bewahrt die importierten Codes in der StrongBox oder TEE deines Smartphones auf. Sie lassen sich später nicht erneut exportieren. Für eine Sicherung behalte sie in deiner anderen Authenticator-App, füge sie auf einem anderen Gerät mit KeltKey hinzu oder speichere die Wiederherstellungscodes der Websites.</string>
+    <string name="code_import_description">KeltKey bewahrt die importierten Codes geschützt durch die StrongBox oder TEE deines Smartphones auf. Sie lassen sich später nicht erneut exportieren. Für eine Sicherung behalte sie in deiner anderen Authenticator-App, füge sie auf einem anderen Gerät mit KeltKey hinzu oder speichere die Wiederherstellungscodes der Websites.</string>
     <string name="text_title">Codedaten eingeben</string>
     <string name="secret_label">Geheimer Schlüssel</string>
     <string name="issuer_label">Aussteller</string>
@@ -296,12 +290,8 @@
     <string name="code_rejected_retry">Code abgelehnt, erneut versuchen</string>
     <string name="code_rejected_retry_subtext">KeltKey speichert den Schlüssel dann anders</string>
     <string name="code_rejected_cancel">Code abgelehnt, abbrechen</string>
-    <string name="strongbox_stop_title">StrongBox schlägt immer wieder fehl</string>
-    <string name="strongbox_stop_body">Codes von StrongBox-Schlüsseln für %1$s wurden mindestens dreimal hintereinander abgelehnt. KeltKey kann neue %1$s-Codes nur noch in der TEE speichern.</string>
-    <string name="strongbox_stop">StrongBox für %1$s nicht mehr verwenden</string>
-    <string name="strongbox_keep">Weiter versuchen</string>
-    <string name="code_error_software">Dieses Smartphone konnte den Schlüssel nicht in der StrongBox oder TEE speichern, deshalb hat KeltKey den Code abgelehnt.</string>
-    <string name="code_error_import">KeltKey konnte den Schlüssel nicht in der StrongBox oder TEE speichern. Bitte versuche es noch einmal.</string>
+    <string name="code_error_software">Der Schlüssel konnte nicht durch die StrongBox oder TEE des Smartphones geschützt werden, deshalb hat KeltKey den Code abgelehnt.</string>
+    <string name="code_error_import">KeltKey konnte den Schlüssel nicht so importieren, dass er durch die StrongBox oder TEE des Smartphones geschützt ist. Bitte versuche es noch einmal.</string>
     <string name="code_error_save">KeltKey konnte den Code nicht speichern. Bitte versuche es noch einmal.</string>
     <string name="code_error_internal">In KeltKey ist ein Fehler aufgetreten. Bitte versuche es noch einmal.</string>
     <string name="camera_title">QR-Code scannen</string>
@@ -332,4 +322,46 @@
     </plurals>
     <string name="import_batch_progress">QR-Code %1$d von %2$d gescannt. Scanne den nächsten QR-Code des Exports.</string>
     <string name="import_batch_duplicate">Dieser QR-Code wurde bereits gescannt.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_settings_off">Einstellungen, %1$s ist deaktiviert</string>
+    <string name="setup_step_intro">Aktiviere %1$s als Passkey-Anbieter, um die Einrichtung abzuschliessen. Bis dahin kann %1$s keine Passkeys erstellen.</string>
+    <string name="settings_provider_heading">Passkey-Anbieter</string>
+    <string name="provider_off_card">%1$s ist als Passkey-Anbieter deaktiviert, daher können Websites deine %1$s-Passkeys nicht verwenden.</string>
+    <string name="provider_off_card_dismiss">Schliessen</string>
+    <string name="info_codes_intro">TOTP-Codes sind die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen. %1$s speichert sie, wenn sie in den %2$s aktiviert sind. Jeder Code wird erst angezeigt, nachdem du mit deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre bestätigt hast. Wie bei einem Hardware-Sicherheitstoken lässt sich der geheime Schlüssel eines Codes in %1$s nicht aus der Hardware deines Smartphones exportieren und kann daher weder synchronisiert noch in eine Sicherung aufgenommen werden.</string>
+    <string name="info_codes_add_heading">Code hinzufügen</string>
+    <string name="info_codes_add">1. Wenn eine Website einen QR-Code für eine Authenticator-App anzeigt, tippe in der Codes-Ansicht von %1$s auf + und scanne ihn.\n2. Statt zu scannen, kannst du auf «Stattdessen Text verwenden» tippen, um den geheimen Schlüssel einzugeben, oder auf «Stattdessen Bild verwenden», um ein Bild des QR-Codes auszuwählen.\n3. Um Codes aus Google Authenticator zu übertragen, scanne dessen Export-QR-Codes auf dieselbe Weise.</string>
+    <string name="screen_lock_heading">Displaysperre erforderlich</string>
+    <string name="screen_lock_text">Alle Schlüssel von %1$s sind durch die StrongBox oder TEE des Smartphones geschützt und erfordern eine Displaysperre. Richte eine Displaysperre ein, um %1$s zu verwenden.</string>
+    <string name="screen_lock_destroyed_heading">Schlüssel zerstört</string>
+    <string name="screen_lock_destroyed">Beim Entfernen der Displaysperre hat Android alle Schlüssel von %1$s zerstört. Deine vorhandenen Passkeys und TOTP-Codes in %1$s funktionieren nicht mehr.</string>
+    <string name="screen_lock_button">Displaysperre einrichten</string>
+    <string name="settings_totp_heading">TOTP-Codes</string>
+    <string name="settings_totp_explanation">%1$s kann auch TOTP-Codes speichern, die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen. Ist diese Funktion deaktiviert, wird der Tab «Codes» ausgeblendet und deine Codes bleiben gespeichert.</string>
+    <string name="settings_totp_toggle">TOTP-Codes in %1$s aktivieren</string>
+    <string name="settings_key_storage_heading">Schlüsselspeicher für Codes</string>
+    <string name="settings_strongbox_explanation">Wähle pro Algorithmus, wo %1$s die Schlüssel neuer Codes speichert. Mit StrongBox versucht %1$s zuerst StrongBox und verwendet die TEE, wenn das fehlschlägt. %1$s stellt einen Algorithmus selbst auf TEE um, wenn StrongBox dafür fehlschlägt: wenn StrongBox einen Schlüssel ablehnt oder wenn Codes aus StrongBox dreimal hintereinander abgelehnt werden. Du kannst jederzeit zurückwechseln. Vorhandene Codes werden nicht geändert.</string>
+    <string name="settings_start_view_heading">Startansicht</string>
+    <string name="settings_start_view">Der Tab, den %1$s beim Öffnen zeigt. Solange TOTP-Codes deaktiviert sind, öffnet %1$s immer mit dem Tab «Passkeys».</string>
+    <string name="strongbox_off_import_failed">StrongBox ist für %1$s fehlgeschlagen, daher verwendet dieser Code die TEE. %2$s versucht für neue %1$s-Codes StrongBox nicht mehr; du kannst in den Einstellungen wieder zu StrongBox wechseln.</string>
+    <string name="strongbox_off_rejected">Codes aus StrongBox wurden für %1$s dreimal hintereinander abgelehnt, daher verwendet dieser Code die TEE. %2$s versucht für neue %1$s-Codes StrongBox nicht mehr; du kannst in den Einstellungen wieder zu StrongBox wechseln.</string>
+    <string name="info_passkeys_intro">Mit Passkeys meldest du dich ohne Passwort bei Websites an. Ein Passkey in %1$s lässt sich nicht aus der Hardware deines Smartphones exportieren und kann daher, wie ein Hardware-Sicherheitsschlüssel, weder synchronisiert noch in eine Sicherung aufgenommen werden.</string>
+    <string name="info_keltkey_intro">%1$s bewahrt die geheimen Schlüssel deiner Passkeys und optional deiner TOTP-Codes geschützt durch die Hardware deines Smartphones auf. Wo möglich, liegt ein Schlüssel im Sicherheitschip (StrongBox) des Smartphones; andernfalls ist er durch die vertrauenswürdige Ausführungsumgebung (TEE) des Smartphones geschützt. In beiden Fällen lässt sich der Schlüssel nicht aus dem Smartphone exportieren, auch nicht von %1$s. Um ihn zu stehlen, bräuchte es einen Angriff auf die Hardware oder die TEE des Smartphones.</string>
+    <string name="info_keltkey_passkeys">Der Schlüssel eines Passkeys ist vom Moment seiner Erstellung an durch die StrongBox oder TEE des Smartphones geschützt und hat daher nie anderswo existiert. Da er sich nicht exportieren lässt, ist er so sicher, wie es die Hardware deines Smartphones zulässt.</string>
+    <string name="info_keltkey_codes">Der Schlüssel eines TOTP-Codes kommt von aussen, zum Beispiel aus dem QR-Code der Website, aus einem eingetippten geheimen Schlüssel oder aus einer anderen Authenticator-App, und wird so importiert, dass er durch die StrongBox oder TEE des Smartphones geschützt ist. Ab dann lässt auch er sich nicht aus deinem Smartphone exportieren, und um ihn zu stehlen, bräuchte es einen Angriff auf die Hardware oder die TEE des Smartphones. Es gibt aber Kopien an anderer Stelle: Die Website muss den Schlüssel ebenfalls kennen, weil er ein gemeinsames Geheimnis ist, und die Quelle, aus der er stammt, hat ihn womöglich noch. Dein Smartphone kann nur garantieren, dass der Schlüssel nicht aus dem Smartphone selbst gestohlen werden kann.</string>
+    <string name="info_open_tab">Tab öffnen</string>
+    <string name="settings_provider_intro">Apps und Browser können deine %1$s-Passkeys nur verwenden, solange %1$s in den Android-Einstellungen als Passkey-Anbieter aktiviert ist. %1$s arbeitet neben deinem Passwortmanager, der weiterhin deine Passwörter ausfüllt:</string>
+    <string name="info_licenses_heading">Open-Source-Lizenzen</string>
+    <string name="info_notices_heading">Hinweise</string>
+    <string name="info_components_heading">Enthaltene Komponenten</string>
+    <string name="info_codes_settings_link">Einstellungen</string>
+    <string name="recovery_heading">Diesen Passkey wiederherstellen</string>
+    <string name="recovery_intro">Der Schlüssel dieses Passkeys ist nicht mehr vorhanden, sodass du dich damit nicht mehr anmelden kannst. So stellst du ihn wieder her:</string>
+    <string name="recovery_step_sign_in">1. Melde dich bei der Website mit der anderen Anmeldemethode an, die du dafür eingerichtet hast: mit %1$s auf einem anderen Gerät, einem physischen Sicherheitsschlüssel, einer Authenticator-App auf einem anderen Gerät oder einem Wiederherstellungscode, den du an einem sicheren Ort aufbewahrt hast.</string>
+    <string name="recovery_steps">2. Entferne in den Sicherheitseinstellungen des Kontos den alten Passkey dieses Smartphones aus der Passkey-Liste der Website, falls er dort aufgeführt ist, und füge mit %1$s einen neuen hinzu. Achte darauf, nicht versehentlich die Einträge deiner anderen Geräte oder Sicherheitsschlüssel aus dieser Liste zu entfernen: Diese Passkeys funktionieren weiterhin, aber Websites benennen die Einträge oft nur nach dem Anbieter, der den Passkey speichert.\n3. Lösche diesen defekten Eintrag aus %1$s.</string>
+    <string name="code_recovery_heading">Diesen Code wiederherstellen</string>
+    <string name="code_recovery_intro">Der Schlüssel dieses Codes ist nicht mehr vorhanden, sodass %1$s keine Codes mehr dafür anzeigen kann. So stellst du ihn wieder her:</string>
+    <string name="code_recovery_steps">2. Richte in den Sicherheitseinstellungen des Kontos erneut eine Authenticator-App ein. Dabei entsteht ein neuer Schlüssel.\n3. Achte darauf, den neuen QR-Code mit %1$s und mit jedem anderen Gerät und jeder anderen App zu scannen, die bisher Codes für dieses Konto angezeigt haben: Der neue Schlüssel macht deren alte Codes nutzlos.\n4. Lösche diesen defekten Eintrag aus %1$s.</string>
 </resources>

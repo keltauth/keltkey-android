@@ -14,9 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,7 +26,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,8 +50,9 @@ import net.keltsch.keltkey.totp.grouped
  * The check screen (totp-codes §7.6, M8, R4): the hint, then the code with its countdown bar and copy
  * control as on an open row (§8.3), or *Show code* / *Show new code* in its place, then the verdicts.
  * *Code accepted* and *Code rejected, retry* are enabled only once a code of the current key was shown;
- * *Code rejected, cancel* and back always are. The automatic prompt starts once per key, after the stop
- * dialog is answered; the stop dialog (M9) comes after the third *Code rejected, retry* of an algorithm.
+ * *Code rejected, cancel* and back always are. The automatic prompt starts once per key. When KeltKey
+ * turned the algorithm's StrongBox switch off, an inline panel below the hint says so, never a dialog
+ * (setup-settings-info-tabs M18, T13).
  * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps. A code read from
  * a picture shows the `picture_delete_code` card above the hint for the whole check (M42).
  */
@@ -73,8 +73,6 @@ fun CheckScreen(
     onAccept: () -> Unit,
     onRetry: () -> Unit,
     onCancel: () -> Unit,
-    /** The stop dialog's answer: true for *Stop using StrongBox for ‹algorithm›*. */
-    onStopAnswered: (Boolean) -> Unit,
 ) {
     val currentOnAutoPrompt by rememberUpdatedState(onAutoPrompt)
     val currentOnExpired by rememberUpdatedState(onExpired)
@@ -91,20 +89,6 @@ fun CheckScreen(
     val name = pendingName(pending, unnamed)
     val algorithm = stringResource(pending.algorithm.labelRes)
     val verdicts = CheckFlow.verdictsEnabled(state) && !busy
-
-    if (state.stopOffer) {
-        AlertDialog(
-            onDismissRequest = { onStopAnswered(false) },
-            title = { Text(stringResource(R.string.strongbox_stop_title)) },
-            text = { Text(stringResource(R.string.strongbox_stop_body, algorithm)) },
-            confirmButton = {
-                TextButton(onClick = { onStopAnswered(true) }) { Text(stringResource(R.string.strongbox_stop, algorithm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { onStopAnswered(false) }) { Text(stringResource(R.string.strongbox_keep)) }
-            },
-        )
-    }
 
     Scaffold(
         topBar = {
@@ -127,6 +111,24 @@ fun CheckScreen(
                 stringResource(R.string.check_hint, pending.issuer.ifBlank { name }),
                 style = MaterialTheme.typography.bodyLarge,
             )
+            state.strongBoxNotice?.let { notice ->
+                val text = when (notice) {
+                    StrongBoxNotice.IMPORT_FAILED -> R.string.strongbox_off_import_failed
+                    StrongBoxNotice.REJECTED -> R.string.strongbox_off_rejected
+                }
+                Card(
+                    Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                ) {
+                    Text(
+                        stringResource(text, algorithm, stringResource(R.string.product_name)),
+                        Modifier.padding(16.dp),
+                    )
+                }
+            }
             Card(Modifier.fillMaxWidth()) {
                 if (code != null) {
                     Row(
@@ -158,7 +160,7 @@ fun CheckScreen(
                             PromptButton.SHOW_NEW_CODE -> R.string.show_new_code
                             else -> R.string.show_code
                         }
-                        Button(onClick = onPrompt, enabled = !state.stopOffer) { Text(stringResource(label)) }
+                        Button(onClick = onPrompt) { Text(stringResource(label)) }
                     }
                 }
             }

@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox vagy TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">A KeltKey e telefon StrongBoxában vagy TEE-jében hozza létre és tárolja az azonosítókulcsot. Nem másolható, nem szinkronizálható, és nem kerül biztonsági mentésbe. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni ebbe a fiókba, pl. egy másik eszközön lévő azonosítókulccsal.</string>
+    <string name="create_entry_description">A KeltKey az azonosítókulcsot e telefon StrongBoxa vagy TEE-je által védve tárolja. Nem exportálható, nem szinkronizálható, és nem kerül biztonsági mentésbe. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni ebbe a fiókba, pl. egy másik eszközön lévő azonosítókulccsal.</string>
     <string name="prompt_create_title">Azonosítókulcs létrehozása ehhez: %1$s</string>
     <string name="prompt_get_title">Bejelentkezés ide: %1$s</string>
 
@@ -25,20 +25,20 @@
     <string name="error_not_allowed">Az ellenőrzés sikertelen volt, vagy túllépte az időkorlátot. Próbálja újra később.</string>
     <string name="error_strongbox_retry">A biztonsági chipben (StrongBox) való tárolás nem sikerült ezen az eszközön. Próbálja újra; a KeltKey most a telefon megbízható végrehajtási környezetét (TEE) fogja használni.</string>
     <string name="error_key_invalidated">Ez az azonosítókulcs megsemmisült, amikor eltávolították a képernyőzárat. Törölje a KeltKey alkalmazásban, és regisztráljon egy újat.</string>
-    <string name="error_software_key_refused">Ez a telefon nem tudta StrongBoxban vagy TEE-ben tárolni a kulcsot, ezért a KeltKey megtagadta az azonosítókulcs létrehozását.</string>
-    <string name="error_key_generation_failed">A KeltKey nem tudott kulcsot létrehozni StrongBoxban vagy TEE-ben. Próbálja újra.</string>
+    <string name="error_software_key_refused">A kulcsot nem lehetett a telefon StrongBoxa vagy TEE-je által védetté tenni, ezért a KeltKey megtagadta az azonosítókulcs létrehozását.</string>
+    <string name="error_key_generation_failed">A KeltKey nem tudott a telefon StrongBoxa vagy TEE-je által védett kulcsot létrehozni. Próbálja újra.</string>
     <string name="error_credential_not_found">Ez az azonosítókulcs már nem érhető el a KeltKey alkalmazásban.</string>
     <string name="error_welcome_not_accepted">Mielőtt azonosítókulcsot hozna létre, nyissa meg a KeltKey alkalmazást, és erősítse meg, hogy e telefon nélkül is be tud jelentkezni.</string>
     <string name="error_internal">Hiba történt a KeltKey alkalmazásban. Próbálja újra.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">A KeltKey biztonsági kulccsá alakítja ezt a telefont. Minden azonosítókulcs a telefon StrongBoxában (biztonsági chip) vagy TEE-jében (megbízható végrehajtási környezet) jön létre, és soha nem másolható ki – még a KeltKey sem tudja kimásolni. Egy hardveres biztonsági kulcshoz hasonlóan nincs szinkronizálva, és nem kerül biztonsági mentésbe.</string>
+    <string name="onboarding_what">A KeltKey biztonsági kulccsá alakítja ezt a telefont. Minden azonosítókulcs a telefon biztonsági chipjében (StrongBox) tárolódik, vagy a telefon megbízható végrehajtási környezete (TEE) védi, és soha nem exportálható – még a KeltKey sem tudja exportálni. Egy hardveres biztonsági kulcshoz hasonlóan nincs szinkronizálva, és nem kerül biztonsági mentésbe. A KeltKey TOTP-kódokat is tárol, vagyis olyan egyszer használatos kódokat, amelyeket sok webhely kér bejelentkezéskor, és ezek kulcsait is ugyanaz a StrongBox vagy TEE védi.</string>
     <string name="info_title">Információ</string>
     <string name="warning_heading">Figyelem: nincs biztonsági mentés</string>
     <string name="welcome_lose_access">A(z) %1$s alkalmazás úgy működik, mint egy fizikai biztonsági kulcs: ha alaphelyzetbe állítják, vagy a telefon elvész, Ön elveszíti a hozzáférést a benne lévő összes azonosítókulcshoz és TOTP-kódhoz.</string>
     <string name="welcome_reset">A(z) %1$s alkalmazást azonban véletlenül könnyebb alaphelyzetbe állítani, mint egy fizikai kulcsot. A(z) %1$s alkalmazás eltávolítása, a „Tárhely törlése”, a gyári beállítások visszaállítása, az eszköz rendszergazdája által végzett alaphelyzetbe állítás vagy a képernyőzár eltávolítása véglegesen megsemmisíti a(z) %1$s alkalmazás összes azonosítókulcsát és TOTP-kódját.</string>
-    <string name="welcome_no_backup">Nincs biztonsági mentés. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni minden olyan fiókba, amelyet a(z) %1$s alkalmazással használ, például egy másik eszközön lévő azonosítókulccsal vagy TOTP-kóddal, illetve biztonságos helyen tárolt helyreállítási kódokkal. A(z) %1$s alkalmazás kényelmesebbé teszi a bejelentkezést ezen a telefonon, de soha nem lehet ez az egyetlen bejelentkezési módja.</string>
-    <string name="welcome_sync">Ha szinkronizálni szeretné azonosítókulcsait, használja inkább a telefon jelszókezelőjét. A(z) %1$s alkalmazás szándékosan soha nem osztja meg a kulcsokat, hogy egy fizikai biztonsági kulccsal azonos szintű biztonságot nyújtson.</string>
+    <string name="welcome_no_backup">Mivel a kulcsokat a telefon StrongBoxa vagy TEE-je védi, és nem exportálhatók, nem lehet őket más eszközökkel szinkronizálni, és biztonsági mentést sem lehet készíteni róluk. Ezért győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni minden olyan fiókba, amelyet a(z) %1$s alkalmazással használ, például egy másik eszközön lévő azonosítókulccsal vagy TOTP-kóddal, illetve biztonságos helyen tárolt helyreállítási kódokkal. A(z) %1$s alkalmazás kényelmesebbé teszi a bejelentkezést ezen a telefonon, de soha nem lehet ez az egyetlen bejelentkezési módja.</string>
+    <string name="welcome_sync">Ha szinkronizálni szeretné azonosítókulcsait, használja inkább a telefon jelszókezelőjét, a szinkronizált TOTP-kódokhoz pedig egy szinkronizáló hitelesítő alkalmazást. A(z) %1$s alkalmazás szándékosan soha nem osztja meg a kulcsokat, hogy egy fizikai biztonsági kulccsal azonos szintű biztonságot nyújtson.</string>
     <string name="welcome_confirm">Nem kizárólag a(z) %1$s alkalmazásra hagyatkozom: meggyőződöm arról, hogy e telefon nélkül is be tudok jelentkezni minden olyan fiókba, amelyhez a(z) %1$s alkalmazás azonosítókulcsait vagy TOTP-kódjait használom, például egy másik eszközön lévő azonosítókulccsal vagy TOTP-kóddal, illetve biztonságos helyen tárolt helyreállítási kódokkal.</string>
     <string name="welcome_confirmed_on">Megerősítve %1$s:</string>
     <string name="continue_button">Folytatás</string>
@@ -47,24 +47,20 @@
     <string name="onboarding_setup_steps">1. Hagyja meg jelszókezelőjét az „Előnyben részesített szolgáltatás” helyén.\n2. Kapcsolja be a(z) %1$s alkalmazást a „Kiegészítő szolgáltatások” között.</string>
     <string name="open_passkey_settings">Azonosítókulcs-beállítások megnyitása</string>
     <string name="settings_fallback">Nyissa meg a Beállítások › Jelszavak, azonosítókulcsok és fiókok menüpontot.</string>
-    <string name="status_enabled">A(z) %1$s be van kapcsolva</string>
-    <string name="status_disabled">Még nincs bekapcsolva</string>
-    <string name="status_unknown">Ismeretlen állapot</string>
+    <string name="status_enabled">Bekapcsolva.</string>
+    <string name="status_disabled">Kikapcsolva. Kapcsolja be a(z) %1$s alkalmazást az Android azonosítókulcs-beállításaiban.</string>
+    <string name="status_unknown">Ismeretlen állapot: győződjön meg arról, hogy a(z) %1$s alkalmazás be van kapcsolva az Android azonosítókulcs-beállításaiban.</string>
     <string name="onboarding_service_limit">Az Android csak korlátozott számú szolgáltatás bekapcsolását engedélyezi (általában 5 szolgáltatást, az előnyben részesítettel együtt). Ha nem tudja bekapcsolni a KeltKey alkalmazást, kapcsoljon ki egy nem használt szolgáltatást.</string>
     <string name="onboarding_not_preferred">Ne a(z) %1$s legyen az előnyben részesített szolgáltatás: nem tud jelszavakat kitölteni.</string>
-    <string name="onboarding_create_heading">Azonosítókulcs létrehozása</string>
+    <string name="onboarding_create_heading">Azonosítókulcs létrehozása ezen a telefonon</string>
     <string name="onboarding_create">1. Nyisson meg a böngészőben egy azonosítókulcsokat támogató webhelyet, és jelentkezzen be a fiókjába.\n2. A fiók biztonsági beállításaiban válassza azonosítókulcs hozzáadását.\n3. Az Android először az előnyben részesített szolgáltatást javasolja. Koppintson a következőre: „Mentés más módon” → %1$s.</string>
     <string name="onboarding_create_try">Első próbaként használja a webauthn.io azonosítókulcs-demóoldalt: adjon meg bármilyen felhasználónevet, és koppintson a „Register” gombra.</string>
     <string name="info_computer_heading">Azonosítókulcs létrehozása számítógépről</string>
-    <string name="info_computer_summary">QR-kód beolvasása ezzel a telefonnal</string>
     <string name="info_computer_steps">1. A számítógép böngészőjében jelentkezzen be a webhelyre, és válassza azonosítókulcs hozzáadását. Amikor a böngésző felajánlja egy telefon vagy más eszköz használatát, válassza ezt; ekkor egy QR-kód jelenik meg.\n2. Olvassa be a QR-kódot ennek a telefonnak a kamerájával. Mindkét eszközön legyen bekapcsolva a Bluetooth.\n3. A telefonon válassza a(z) %1$s lehetőséget (ha nem szerepel a listában, előbb koppintson a következőre: „Mentés más módon”), majd erősítse meg ujjlenyomattal, arccal vagy képernyőzárral.</string>
     <string name="attestation_heading">Tanúsítás</string>
-    <string name="attestation_on">Bekapcsolva</string>
-    <string name="attestation_off">Kikapcsolva</string>
     <string name="attestation_toggle">Tanúsítás küldése, ha egy webhely kéri</string>
-    <string name="attestation_explanation">Ha be van kapcsolva, a(z) %1$s igazolja a webhelynek, hogy az Ön azonosítókulcsát a telefon StrongBoxa (biztonsági chip) vagy TEE-je (megbízható végrehajtási környezet) tárolja, és nem másolható ki, ahogyan egy fizikai biztonsági kulcs is teszi. Ehhez a telefon saját tanúsítványával aláírja a regisztrációt, ahogy bármely biztonsági chip. A tanúsítást megkapó webhelyek megállapíthatják, hogy több azonosítókulcsot ugyanazon a telefonon regisztráltak.</string>
+    <string name="attestation_explanation">Ha be van kapcsolva, a(z) %1$s igazolja a webhelynek, hogy az Ön azonosítókulcsa a telefon biztonsági chipjében (StrongBox) tárolódik, vagy a telefon megbízható végrehajtási környezete (TEE) védi, és nem exportálható, ahogyan egy fizikai biztonsági kulcs is teszi. Ehhez a telefon saját tanúsítványával aláírja a regisztrációt, ahogy bármely biztonsági chip. A tanúsítást megkapó webhelyek megállapíthatják, hogy több azonosítókulcsot ugyanazon a telefonon regisztráltak.</string>
     <string name="attestation_explanation_turn_off">Ha ezt nem szeretné, kapcsolja ki a tanúsítást, mielőtt regisztrál egy webhelyen. A(z) %1$s ekkor már nem pontosan úgy működik, mint egy fizikai biztonsági kulcs, mert nem kínál tanúsítást. Ha egy webhely emiatt elutasítja a regisztrációt, kapcsolja be a tanúsítást, és próbálja újra.</string>
-    <string name="show_passkeys">Azonosítókulcsok megjelenítése</string>
     <string name="no_credential_manager_heading">A Credential Manager nem érhető el</string>
     <string name="no_credential_manager">Ez a telefon nem biztosítja az Android Credential Manager szolgáltatását, amelyre a(z) %1$s alkalmazásnak szüksége van ahhoz, hogy azonosítókulcs-szolgáltatóként működjön, ezért a(z) %1$s jelenleg nem használható.</string>
     <string name="no_credential_manager_hint">Megpróbálhatja újraindítani a telefont. Ha ez nem segít, keressen Android-frissítést, vagy kérdezze meg a telefon gyártóját, hogy támogatja-e a Credential Manager szolgáltatást.</string>
@@ -88,22 +84,22 @@
     <string name="pill_a11y">%1$s. Koppintson rá, és megtudhatja, mit jelent.</string>
     <string name="explain_dismiss">magyarázat bezárása</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">Ennek az azonosítókulcsnak a titkos kulcsát a telefon különálló biztonsági chipje (StrongBox) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni.</string>
-    <string name="explain_tee">Ennek az azonosítókulcsnak a titkos kulcsát a telefon megbízható végrehajtási környezete (TEE) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni.</string>
-    <string name="explain_unknown_secure">Ennek az azonosítókulcsnak a titkos kulcsát a telefon StrongBoxa (biztonsági chip) vagy TEE-je (megbízható végrehajtási környezet) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni. A KeltKey nem tudta megállapítani, melyikről van szó.</string>
-    <string name="explain_attested">Az azonosítókulcs regisztrálásakor a(z) %1$s igazolta a webhelynek, hogy a titkos kulcsát a telefon StrongBoxa vagy TEE-je tárolja, és nem másolható ki.</string>
-    <string name="explain_attested_via_client">Az azonosítókulcs regisztrálásakor a(z) %1$s igazolta a böngészőnek, hogy a titkos kulcsát a telefon StrongBoxa vagy TEE-je tárolja, és nem másolható ki. A böngésző vagy továbbította ezt a webhelynek, vagy nem.</string>
-    <string name="explain_broken">Ez az azonosítókulcs még szerepel a KeltKey listájában, de a titkos kulcsa már nincs meg a telefon StrongBoxában vagy TEE-jében, ezért többé nem lehet vele bejelentkezni.</string>
+    <string name="explain_strongbox">Ennek az azonosítókulcsnak a titkos kulcsa a telefon különálló biztonsági chipjében (StrongBox) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni. A kinyeréséhez például fel kellene csiszolni a chipet, és lézerekkel kellene vizsgálni.</string>
+    <string name="explain_tee">Ennek az azonosítókulcsnak a titkos kulcsát a telefon megbízható végrehajtási környezete (TEE) védi, és nem exportálható – még a KeltKey sem tudja exportálni.</string>
+    <string name="explain_unknown_secure">Ennek az azonosítókulcsnak a titkos kulcsa a telefon biztonsági chipjében (StrongBox) tárolódik, vagy a telefon megbízható végrehajtási környezete (TEE) védi, és nem exportálható – még a KeltKey sem tudja exportálni. A KeltKey nem tudta megállapítani, melyik.</string>
+    <string name="explain_attested">Az azonosítókulcs regisztrálásakor a(z) %1$s igazolta a webhelynek, hogy a titkos kulcsát a telefon StrongBoxa vagy TEE-je védi, és nem exportálható.</string>
+    <string name="explain_attested_via_client">Az azonosítókulcs regisztrálásakor a(z) %1$s igazolta a böngészőnek, hogy a titkos kulcsát a telefon StrongBoxa vagy TEE-je védi, és nem exportálható. A böngésző vagy továbbította ezt a webhelynek, vagy nem.</string>
+    <string name="explain_broken">Ez az azonosítókulcs még szerepel a KeltKey listájában, de a titkos kulcsa, amelyet a telefon StrongBoxa vagy TEE-je védett, már nincs meg, ezért többé nem lehet vele bejelentkezni.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Visszaállítás</string>
     <string name="delete_now">Törlés most</string>
     <string name="prompt_delete_title">Azonosítókulcs végleges törlése: %1$s</string>
-    <string name="deleted_pill">Törölve</string>
+    <string name="deleted_pill">A kukában</string>
     <string name="explain_deleted">A rendszer %1$s véglegesen törli. Állítsa vissza, ha meg szeretné tartani.</string>
     <string name="explain_deleted_broken">A rendszer %1$s eltávolítja.</string>
     <string name="label_scheduled_deletion">Ütemezett törlés:</string>
     <string name="scheduled_deletion_none">nincs</string>
-    <string name="ghost_row_a11y">törölve, a rendszer %1$s eltávolítja</string>
+    <string name="ghost_row_a11y">kukába helyezve, a rendszer %1$s eltávolítja</string>
     <string name="countdown_under_an_hour">kevesebb mint egy óra múlva</string>
     <plurals name="countdown_days">
         <item quantity="one">%d nap múlva</item>
@@ -113,7 +109,7 @@
         <item quantity="one">%d óra múlva</item>
         <item quantity="other">%d óra múlva</item>
     </plurals>
-    <string name="recently_deleted_header">Nemrég törölt (%1$d)</string>
+    <string name="recently_deleted_header">Kuka (%1$d)</string>
     <string name="section_collapsed">összecsukva</string>
     <string name="section_expanded">kibontva</string>
     <string name="section_show">kibontás</string>
@@ -121,7 +117,7 @@
     <string name="attestation_tag_none">nincs</string>
     <string name="attestation_tag_android_key_via_client">android-key (átadva a böngészőnek)</string>
     <string name="never">soha</string>
-    <string name="delete">Törlés</string>
+    <string name="delete">Áthelyezés a kukába</string>
     <string name="cancel">Mégse</string>
     <string name="edit_name">Név szerkesztése</string>
     <string name="edit_name_title">Név szerkesztése</string>
@@ -137,19 +133,19 @@
     <string name="refresh_icon">Webhelyikon frissítése</string>
     <string name="refresh_icon_busy">Webhelyikon frissítése folyamatban</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">Ennek a kódnak a kulcsát a telefon különálló biztonsági chipje (StrongBox) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni.</string>
-    <string name="explain_code_tee">Ennek a kódnak a kulcsát a telefon megbízható végrehajtási környezete (TEE) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni.</string>
-    <string name="explain_code_unknown_secure">Ennek a kódnak a kulcsát a telefon StrongBoxa (biztonsági chip) vagy TEE-je (megbízható végrehajtási környezet) tárolja, és nem másolható ki – még a KeltKey sem tudja kimásolni. A KeltKey nem tudta megállapítani, melyikről van szó.</string>
-    <string name="explain_code_broken">Ez a kód még szerepel a KeltKey listájában, de a kulcsa már nincs meg a telefon StrongBoxában vagy TEE-jében, ezért többé nem tud kódokat megjeleníteni.</string>
+    <string name="explain_code_strongbox">Ennek a kódnak a kulcsa a telefon különálló biztonsági chipjében (StrongBox) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni. A kinyeréséhez például fel kellene csiszolni a chipet, és lézerekkel kellene vizsgálni.</string>
+    <string name="explain_code_tee">Ennek a kódnak a kulcsát a telefon megbízható végrehajtási környezete (TEE) védi, és nem exportálható – még a KeltKey sem tudja exportálni.</string>
+    <string name="explain_code_unknown_secure">Ennek a kódnak a kulcsa a telefon biztonsági chipjében (StrongBox) tárolódik, vagy a telefon megbízható végrehajtási környezete (TEE) védi, és nem exportálható – még a KeltKey sem tudja exportálni. A KeltKey nem tudta megállapítani, melyik.</string>
+    <string name="explain_code_broken">Ez a bejegyzés még szerepel a KeltKey listájában, de a kulcsa, amelyet a telefon StrongBoxa vagy TEE-je védett, már nincs meg, ezért a KeltKey többé nem tud kódokat megjeleníteni hozzá.</string>
     <string name="explain_code_sha1">A webhely az SHA-1 algoritmust használja a kódjaihoz, ahogy a legtöbb webhely. Az SHA-1 ismert gyengeségei nem érintik ezt a felhasználást.</string>
     <string name="explain_code_sha256">A webhely az SHA-256 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>
     <string name="explain_code_sha512">A webhely az SHA-512 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>
-    <string name="code_deleted_pill">Törölve</string>
+    <string name="code_deleted_pill">A kukában</string>
     <string name="code_broken_pill">Hibás</string>
     <string name="explain_code_deleted">A rendszer %1$s véglegesen törli. Állítsa vissza, ha meg szeretné tartani.</string>
     <string name="explain_code_deleted_broken">A rendszer %1$s eltávolítja.</string>
-    <string name="code_ghost_row_a11y">törölve, a rendszer %1$s eltávolítja</string>
-    <string name="codes_recently_deleted_header">Nemrég törölt (%1$d)</string>
+    <string name="code_ghost_row_a11y">kukába helyezve, a rendszer %1$s eltávolítja</string>
+    <string name="codes_recently_deleted_header">Kuka (%1$d)</string>
     <string name="code_label_created">Létrehozva:</string>
     <string name="code_label_last_used">Utoljára használva:</string>
     <string name="code_label_scheduled_deletion">Ütemezett törlés:</string>
@@ -157,7 +153,7 @@
     <string name="code_never">soha</string>
     <string name="code_unnamed_account">Névtelen fiók</string>
     <string name="code_restore">Visszaállítás</string>
-    <string name="code_delete">Törlés</string>
+    <string name="code_delete">Áthelyezés a kukába</string>
     <string name="code_delete_now">Törlés most</string>
     <string name="code_countdown_under_an_hour">kevesebb mint egy óra múlva</string>
     <plurals name="code_countdown_days">
@@ -185,7 +181,6 @@
     <string name="code_security_level_unknown_secure">StrongBox vagy TEE</string>
     <string name="nav_codes">Kódok</string>
     <string name="nav_passkeys">Azonosítókulcsok</string>
-    <string name="show_codes">Kódok megjelenítése</string>
     <string name="codes_search_hint">Kódok keresése</string>
     <string name="codes_search_no_match">Nincs a következőnek megfelelő kód: „%1$s”</string>
     <string name="codes_empty">Még nincsenek kódok. Új kód hozzáadásához koppintson a + gombra.</string>
@@ -206,7 +201,7 @@
     <string name="origin_detail_typed">Kézzel beírva</string>
     <string name="origin_detail_imported">Egy másik hitelesítő alkalmazásból importálva</string>
     <string name="copies_title">Hol létezhetnek másolatok erről a kulcsról</string>
-    <string name="copies_keltkey">A KeltKey ezt a kulcsot a telefon StrongBoxában vagy TEE-jében tárolja. A KeltKeyből nem másolható ki.</string>
+    <string name="copies_keltkey">A KeltKey ezt a kulcsot a telefon StrongBoxa vagy TEE-je által védve tárolja. Nem exportálható – még a KeltKey sem tudja exportálni.</string>
     <string name="copies_however">A kulcs azonban máshol is létezhet még:</string>
     <string name="copies_imported_camera">A kulcsot egy másik hitelesítő alkalmazásból importálták, amely még mindig tárolja, és újra exportálhatja. Az export QR-kódja egy képernyőn jelent meg, így még létezhet róla képernyőkép vagy fénykép.</string>
     <string name="copies_imported_gallery">A kulcsot egy másik hitelesítő alkalmazásból importálták, amely még mindig tárolja, és újra exportálhatja. Az export képfájlként érkezett: amíg nem törölték mindenhonnan, a felhőszinkronizálást, a galéria kukáját és a biztonsági mentéseket is beleértve, az összes fiókjának kulcsa még kimásolható belőle.</string>
@@ -248,7 +243,6 @@
     <string name="icon_offer_set_domain">Domain beállítása erre: %1$s</string>
     <string name="picture_delete_export">Most törölje ennek az exportálásnak az összes képét: együtt tartalmazzák az összes fiókjának titkos kulcsait, és bárki, aki megszerzi őket, ugyanazokat a kódokat hozhatja létre.</string>
     <string name="code_manage">Kód kezelése</string>
-    <string name="try_strongbox_again">StrongBox újbóli kipróbálása a következőhöz: %1$s</string>
     <string name="prompt_delete_code_title">Kód végleges törlése: %1$s</string>
     <string name="prompt_delete_code_subtitle">Először kapcsolja ki a 2FA-t itt: %1$s, különben elveszítheti a hozzáférést.</string>
     <string name="label_origin">Eredet:</string>
@@ -263,7 +257,7 @@
     <string name="domain_error_invalid">Adjon meg egy domaint, például example.com.</string>
     <string name="code_period">%1$d mp</string>
     <string name="code_prompt_title">Kód megjelenítése: %1$s</string>
-    <string name="code_ghost_warning">Törölve. Most kapcsolja ki a 2FA-t itt: %1$s, különben elveszítheti a hozzáférést.</string>
+    <string name="code_ghost_warning">Kukába helyezve. Most kapcsolja ki a 2FA-t itt: %1$s, különben elveszítheti a hozzáférést.</string>
     <string name="code_key_destroyed">A kulcs megsemmisült</string>
     <string name="code_a11y">Kód: %1$s</string>
     <string name="code_show_a11y">kód megjelenítése</string>
@@ -271,7 +265,7 @@
     <string name="add_code">Kód hozzáadása</string>
     <string name="code_backup_reminder">Ne felejtse el a QR-kódot egy másik, KeltKeyt futtató eszközzel is beolvasni vagy ott a titkos kulcsot megadni, illetve menteni a webhely helyreállítási kódjait.</string>
     <string name="backup_heading">Legyen biztonsági mentés</string>
-    <string name="code_import_description">A KeltKey az importált kódokat a telefon StrongBoxában vagy TEE-jében tárolja. Később nem exportálhatók újra. Ha biztonsági mentést szeretne, hagyja meg őket a másik hitelesítő alkalmazásában, adja hozzá őket egy másik, KeltKeyt futtató eszközön, vagy mentse a webhelyek helyreállítási kódjait.</string>
+    <string name="code_import_description">A KeltKey az importált kódokat a telefon StrongBoxa vagy TEE-je által védve tárolja. Később nem exportálhatók újra. Ha biztonsági mentést szeretne, hagyja meg őket a másik hitelesítő alkalmazásában, adja hozzá őket egy másik, KeltKeyt futtató eszközön, vagy mentse a webhelyek helyreállítási kódjait.</string>
     <string name="text_title">Kódadatok megadása</string>
     <string name="secret_label">Titkos kulcs</string>
     <string name="issuer_label">Kibocsátó</string>
@@ -295,12 +289,8 @@
     <string name="code_rejected_retry">Kód elutasítva, újrapróbálás</string>
     <string name="code_rejected_retry_subtext">A KeltKey másképp tárolja majd a kulcsot</string>
     <string name="code_rejected_cancel">Kód elutasítva, mégse</string>
-    <string name="strongbox_stop_title">A StrongBox ismételten hibát jelez</string>
-    <string name="strongbox_stop_body">A StrongBox-kulcsokból származó %1$s-kódokat legalább háromszor egymás után elutasították. A KeltKey az új %1$s-kódokat csak a TEE-ben tudja tárolni.</string>
-    <string name="strongbox_stop">StrongBox használatának leállítása a következőhöz: %1$s</string>
-    <string name="strongbox_keep">További próbálkozás</string>
-    <string name="code_error_software">Ez a telefon nem tudta StrongBoxban vagy TEE-ben tárolni a kulcsot, ezért a KeltKey elutasította a kódot.</string>
-    <string name="code_error_import">A KeltKey nem tudta StrongBoxban vagy TEE-ben tárolni a kulcsot. Próbálja újra.</string>
+    <string name="code_error_software">A kulcsot nem lehetett a telefon StrongBoxa vagy TEE-je által védetté tenni, ezért a KeltKey elutasította a kódot.</string>
+    <string name="code_error_import">A KeltKey nem tudta úgy importálni a kulcsot, hogy a telefon StrongBoxa vagy TEE-je védje. Próbálja újra.</string>
     <string name="code_error_save">A KeltKey nem tudta menteni a kódot. Próbálja újra.</string>
     <string name="code_error_internal">Hiba történt a KeltKey alkalmazásban. Próbálja újra.</string>
     <string name="camera_title">QR-kód beolvasása</string>
@@ -331,4 +321,46 @@
     </plurals>
     <string name="import_batch_progress">%2$d QR-kódból %1$d beolvasva. Olvassa be az exportálás következő QR-kódját.</string>
     <string name="import_batch_duplicate">Ezt a QR-kódot már beolvasta.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Beállítások</string>
+    <string name="nav_settings_off">Beállítások, a(z) %1$s ki van kapcsolva</string>
+    <string name="setup_step_intro">A beállítás befejezéséhez kapcsolja be a(z) %1$s alkalmazást azonosítókulcs-szolgáltatóként. Addig a(z) %1$s alkalmazás nem tud azonosítókulcsokat létrehozni.</string>
+    <string name="settings_provider_heading">Azonosítókulcs-szolgáltató</string>
+    <string name="provider_off_card">A(z) %1$s alkalmazás ki van kapcsolva azonosítókulcs-szolgáltatóként, ezért a webhelyek nem használhatják a(z) %1$s alkalmazásban tárolt azonosítókulcsait.</string>
+    <string name="provider_off_card_dismiss">Bezárás</string>
+    <string name="info_codes_intro">A TOTP-kódok azok az egyszer használatos kódok, amelyeket sok webhely kér bejelentkezéskor. A(z) %1$s alkalmazás tárolja őket, ha be vannak kapcsolva a %2$s. Egy kód csak azután jelenik meg, hogy ujjlenyomattal, arccal vagy képernyőzárral megerősítette a műveletet. Egy hardveres biztonsági tokenhez hasonlóan a(z) %1$s alkalmazás kódjainak titka nem exportálható a telefon hardveréből, így sem szinkronizálni, sem biztonsági mentésbe tenni nem lehet.</string>
+    <string name="info_codes_add_heading">Kód hozzáadása</string>
+    <string name="info_codes_add">1. Ha egy webhely QR-kódot jelenít meg egy hitelesítő alkalmazáshoz, koppintson a + gombra a(z) %1$s alkalmazás Kódok nézetében, és olvassa be a kódot.\n2. A beolvasás helyett a „Szöveg használata helyette” lehetőségre koppintva beírhatja a titkos kulcsot, a „Kép használata helyette” lehetőségre koppintva pedig kiválaszthatja a QR-kód képét.\n3. Ha kódokat szeretne áthozni a Google Authenticatorból, ugyanígy olvassa be annak exportálási QR-kódjait.</string>
+    <string name="screen_lock_heading">Képernyőzár szükséges</string>
+    <string name="screen_lock_text">A(z) %1$s alkalmazás minden kulcsát a telefon StrongBoxa vagy TEE-je védi, és ezekhez képernyőzár szükséges. A(z) %1$s alkalmazás használatához állítson be képernyőzárat.</string>
+    <string name="screen_lock_destroyed_heading">Kulcsok megsemmisítve</string>
+    <string name="screen_lock_destroyed">A képernyőzár eltávolításakor az Android megsemmisítette a(z) %1$s alkalmazás összes kulcsát. A(z) %1$s alkalmazás meglévő azonosítókulcsai és TOTP-kódjai már nem működnek.</string>
+    <string name="screen_lock_button">Képernyőzár beállítása</string>
+    <string name="settings_totp_heading">TOTP-kódok</string>
+    <string name="settings_totp_explanation">A(z) %1$s alkalmazás TOTP-kódokat is tárolhat, vagyis olyan egyszer használatos kódokat, amelyeket sok webhely kér bejelentkezéskor. Kikapcsolt állapotban a Kódok lap el van rejtve, a kódjai pedig tárolva maradnak.</string>
+    <string name="settings_totp_toggle">TOTP-kódok engedélyezése a(z) %1$s alkalmazásban</string>
+    <string name="settings_key_storage_heading">Kódok kulcstárolása</string>
+    <string name="settings_strongbox_explanation">Válassza ki algoritmusonként, hol tárolja a(z) %1$s alkalmazás az új kódok kulcsait. StrongBox választása esetén a(z) %1$s alkalmazás először a StrongBoxot próbálja, és ha ez sikertelen, a TEE-t használja. A(z) %1$s alkalmazás magától TEE-re állít egy algoritmust, ha a StrongBox annál sikertelen: ha a StrongBox elutasít egy kulcsot, vagy ha a StrongBoxból származó kódokat háromszor egymás után elutasítják. Bármikor visszaválthat. A meglévő kódok nem változnak.</string>
+    <string name="settings_start_view_heading">Kezdőnézet</string>
+    <string name="settings_start_view">Az a lap, amelyet a(z) %1$s alkalmazás megnyitáskor mutat. Amíg a TOTP-kódok ki vannak kapcsolva, a(z) %1$s alkalmazás mindig az Azonosítókulcsok lapon nyílik meg.</string>
+    <string name="strongbox_off_import_failed">A StrongBox sikertelen volt a következőnél: %1$s, ezért ez a kód a TEE-t használja. A(z) %2$s alkalmazás már nem próbálja a StrongBoxot az új %1$s kódokhoz; a Beállításokban visszaválthat a StrongBoxra.</string>
+    <string name="strongbox_off_rejected">A StrongBoxból származó kódokat háromszor egymás után elutasították a következőnél: %1$s, ezért ez a kód a TEE-t használja. A(z) %2$s alkalmazás már nem próbálja a StrongBoxot az új %1$s kódokhoz; a Beállításokban visszaválthat a StrongBoxra.</string>
+    <string name="info_passkeys_intro">Az azonosítókulcsokkal jelszó nélkül jelentkezhet be webhelyekre. A(z) %1$s alkalmazás azonosítókulcsa nem exportálható a telefon hardveréből, így egy hardveres biztonsági kulcshoz hasonlóan sem szinkronizálni, sem biztonsági mentésbe tenni nem lehet.</string>
+    <string name="info_keltkey_intro">A(z) %1$s alkalmazás az Ön azonosítókulcsainak és igény szerint a TOTP-kódoknak a titkos kulcsait a telefon hardvere által védve tárolja. Ahol lehetséges, a kulcs a telefon biztonsági chipjében (StrongBox) tárolódik; egyébként a telefon megbízható végrehajtási környezete (TEE) védi. A kulcs mindkét esetben nem exportálható a telefonról, még a(z) %1$s alkalmazás sem tudja exportálni. Az ellopásához a telefon hardvere vagy TEE-je elleni támadásra lenne szükség.</string>
+    <string name="info_keltkey_passkeys">Az azonosítókulcs titkos kulcsát a létrehozása pillanatától a telefon StrongBoxa vagy TEE-je védi, így soha nem létezett máshol. Mivel nem exportálható, olyan biztonságban van, amennyire a telefon hardvere lehetővé teszi.</string>
+    <string name="info_keltkey_codes">A TOTP-kód kulcsa kívülről érkezik, például a webhely QR-kódjából, egy begépelt titokból vagy egy másik hitelesítő alkalmazásból, és úgy kerül importálásra, hogy a telefon StrongBoxa vagy TEE-je védje. Ettől kezdve ez sem exportálható a telefonról, és az ellopásához a telefon hardvere vagy TEE-je elleni támadásra lenne szükség. Máshol azonban léteznek másolatai: a webhelynek is ismernie kell a kulcsot, mert közös titokról van szó, és a forrás, ahonnan származik, még őrizheti. A telefon csak azt tudja garantálni, hogy a kulcsot magáról a telefonról ne lehessen ellopni.</string>
+    <string name="info_open_tab">lap megnyitása</string>
+    <string name="settings_provider_intro">Az alkalmazások és a böngészők csak akkor használhatják a(z) %1$s azonosítókulcsait, ha a(z) %1$s be van kapcsolva azonosítókulcs-szolgáltatóként az Android beállításaiban. A(z) %1$s a jelszókezelője mellett működik, amely továbbra is kitölti a jelszavait:</string>
+    <string name="info_licenses_heading">Nyílt forráskódú licencek</string>
+    <string name="info_notices_heading">Jogi közlemények</string>
+    <string name="info_components_heading">Beépített összetevők</string>
+    <string name="info_codes_settings_link">Beállításokban</string>
+    <string name="recovery_heading">Az azonosítókulcs helyreállítása</string>
+    <string name="recovery_intro">Ennek az azonosítókulcsnak a titkos kulcsa már nincs meg, ezért többé nem lehet vele bejelentkezni. A helyreállítás lépései:</string>
+    <string name="recovery_step_sign_in">1. Jelentkezzen be a webhelyre azzal a másik bejelentkezési módszerrel, amelyet beállított hozzá: a(z) %1$s alkalmazással egy másik eszközön, egy fizikai biztonsági kulccsal, egy hitelesítő alkalmazással egy másik eszközön vagy egy helyreállítási kóddal, amelyet biztonságos helyre tett el.</string>
+    <string name="recovery_steps">2. A fiók biztonsági beállításaiban távolítsa el ennek a telefonnak a régi azonosítókulcsát a webhely azonosítókulcs-listájából, ha szerepel benne, és adjon hozzá egy újat a(z) %1$s alkalmazással. Ügyeljen arra, hogy véletlenül ne távolítsa el ebből a listából a többi eszköze vagy biztonsági kulcsa bejegyzéseit: azok az azonosítókulcsok továbbra is működnek, de a webhelyek a bejegyzéseket gyakran csak az azonosítókulcsot tároló szolgáltató nevével jelölik.\n3. Törölje ezt a hibás bejegyzést a(z) %1$s alkalmazásból.</string>
+    <string name="code_recovery_heading">A kód helyreállítása</string>
+    <string name="code_recovery_intro">Ennek a kódnak a kulcsa már nincs meg, ezért a(z) %1$s alkalmazás többé nem tud kódokat megjeleníteni hozzá. A helyreállítás lépései:</string>
+    <string name="code_recovery_steps">2. A fiók biztonsági beállításaiban állítson be újra egy hitelesítő alkalmazást. Ezzel új kulcs jön létre.\n3. Feltétlenül olvassa be az új QR-kódot a(z) %1$s alkalmazással és minden más eszközzel vagy alkalmazással, amely eddig kódokat jelenített meg ehhez a fiókhoz: az új kulcs ezek régi kódjait használhatatlanná teszi.\n4. Törölje ezt a hibás bejegyzést a(z) %1$s alkalmazásból.</string>
 </resources>

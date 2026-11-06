@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox o TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey crea i desa la clau d’accés al StrongBox o al TEE d’aquest telèfon. No es pot copiar, sincronitzar ni incloure en còpies de seguretat. Assegura’t de poder iniciar la sessió en aquest compte fins i tot sense aquest telèfon, per exemple, amb una clau d’accés en un altre dispositiu.</string>
+    <string name="create_entry_description">KeltKey desa la clau d’accés protegida pel StrongBox o el TEE d’aquest telèfon. No es pot exportar, sincronitzar ni incloure en còpies de seguretat. Assegura’t de poder iniciar la sessió en aquest compte fins i tot sense aquest telèfon, per exemple, amb una clau d’accés en un altre dispositiu.</string>
     <string name="prompt_create_title">Crea una clau d’accés per a %1$s</string>
     <string name="prompt_get_title">Inicia la sessió a %1$s</string>
 
@@ -25,20 +25,20 @@
     <string name="error_not_allowed">La verificació ha fallat o s’ha esgotat el temps d’espera. Torna-ho a provar més tard.</string>
     <string name="error_strongbox_retry">No s’ha pogut desar la clau al xip de seguretat (StrongBox) d’aquest dispositiu. Torna-ho a provar; ara KeltKey utilitzarà l’entorn d’execució de confiança (TEE) del telèfon.</string>
     <string name="error_key_invalidated">Aquesta clau d’accés es va destruir quan es va treure el bloqueig de pantalla. Suprimeix-la a KeltKey i registra’n una de nova.</string>
-    <string name="error_software_key_refused">Aquest telèfon no ha pogut desar la clau al StrongBox o al TEE, de manera que KeltKey s’ha negat a crear la clau d’accés.</string>
-    <string name="error_key_generation_failed">KeltKey no ha pogut crear una clau al StrongBox o al TEE. Torna-ho a provar.</string>
+    <string name="error_software_key_refused">La clau no s’ha pogut deixar protegida pel StrongBox o el TEE del telèfon, de manera que KeltKey s’ha negat a crear la clau d’accés.</string>
+    <string name="error_key_generation_failed">KeltKey no ha pogut crear una clau protegida pel StrongBox o el TEE del telèfon. Torna-ho a provar.</string>
     <string name="error_credential_not_found">Aquesta clau d’accés ja no està disponible a KeltKey.</string>
     <string name="error_welcome_not_accepted">Abans de crear una clau d’accés, obre KeltKey i confirma que pots iniciar la sessió fins i tot sense aquest telèfon.</string>
     <string name="error_internal">S’ha produït un error a KeltKey. Torna-ho a provar.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey converteix aquest telèfon en una clau de seguretat. Cada clau d’accés es crea dins del StrongBox (xip de seguretat) o del TEE (entorn d’execució de confiança) del telèfon i mai no es pot extreure – ni tan sols KeltKey pot fer-ho. Com una clau de seguretat física, no se sincronitza ni s’inclou en còpies de seguretat.</string>
+    <string name="onboarding_what">KeltKey converteix aquest telèfon en una clau de seguretat. Cada clau d’accés es desa al xip de seguretat (StrongBox) del telèfon o està protegida pel seu entorn d’execució de confiança (TEE) i mai no es pot exportar – ni tan sols KeltKey pot fer-ho. Com una clau de seguretat física, no se sincronitza ni s’inclou en còpies de seguretat. KeltKey també desa codis TOTP, els codis d’un sol ús que molts llocs web demanen quan inicies la sessió, amb les seves claus protegides pel mateix StrongBox o TEE.</string>
     <string name="info_title">Informació</string>
     <string name="warning_heading">Advertiment: no hi ha còpia de seguretat</string>
     <string name="welcome_lose_access">%1$s funciona com una clau de seguretat física: si es restableix o perds el telèfon, perds l’accés a totes les claus d’accés i tots els codis TOTP que conté.</string>
     <string name="welcome_reset">Tanmateix, és més fàcil restablir %1$s per accident que una clau física. Desinstal·lar %1$s, «Esborra emmagatzematge», un restabliment de fàbrica, un restabliment fet per l’administrador del dispositiu o treure el bloqueig de pantalla destrueixen per sempre totes les claus d’accés i tots els codis TOTP de %1$s.</string>
-    <string name="welcome_no_backup">No hi ha còpia de seguretat. Assegura’t de poder iniciar la sessió en cada compte que utilitzis amb %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés o un codi TOTP en un altre dispositiu o amb codis de recuperació guardats en un lloc segur. %1$s t’aporta comoditat en aquest telèfon, però mai no ha de ser la teva única manera d’iniciar la sessió.</string>
-    <string name="welcome_sync">Si vols que les teves claus d’accés se sincronitzin, utilitza en lloc d’això el gestor de contrasenyes del telèfon. %1$s no comparteix mai claus de manera deliberada, amb l’objectiu d’oferir el mateix nivell de seguretat que una clau de seguretat física.</string>
+    <string name="welcome_no_backup">Com que les claus estan protegides pel StrongBox o el TEE del telèfon i no es poden exportar, no es poden sincronitzar amb altres dispositius ni incloure en còpies de seguretat. Així que assegura’t de poder iniciar la sessió en cada compte que utilitzis amb %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés o un codi TOTP en un altre dispositiu o amb codis de recuperació guardats en un lloc segur. %1$s t’aporta comoditat en aquest telèfon, però mai no ha de ser la teva única manera d’iniciar la sessió.</string>
+    <string name="welcome_sync">Si vols que les teves claus d’accés se sincronitzin, utilitza en lloc d’això el gestor de contrasenyes del telèfon i, per a codis TOTP sincronitzats, una aplicació d’autenticació que els sincronitzi. %1$s no comparteix mai claus de manera deliberada, amb l’objectiu d’oferir el mateix nivell de seguretat que una clau de seguretat física.</string>
     <string name="welcome_confirm">No depenc només de %1$s: m’asseguro de poder iniciar la sessió en cada compte en què utilitzo claus d’accés o codis TOTP de %1$s, fins i tot sense aquest telèfon, per exemple, amb una clau d’accés o un codi TOTP en un altre dispositiu o amb codis de recuperació guardats en un lloc segur.</string>
     <string name="welcome_confirmed_on">Confirmat el %1$s:</string>
     <string name="continue_button">Continua</string>
@@ -47,24 +47,20 @@
     <string name="onboarding_setup_steps">1. Mantén el gestor de contrasenyes com a «Servei preferit».\n2. Activa %1$s a «Serveis addicionals».</string>
     <string name="open_passkey_settings">Obre la configuració de claus d’accés</string>
     <string name="settings_fallback">Obre Configuració › Contrasenyes, claus d’accés i comptes.</string>
-    <string name="status_enabled">%1$s està activat</string>
-    <string name="status_disabled">Encara no està activat</string>
-    <string name="status_unknown">Estat desconegut</string>
+    <string name="status_enabled">Activat.</string>
+    <string name="status_disabled">Desactivat. Activa %1$s a la configuració de claus d’accés d’Android.</string>
+    <string name="status_unknown">Estat desconegut: assegura’t que %1$s estigui activat a la configuració de claus d’accés d’Android.</string>
     <string name="onboarding_service_limit">Android només permet un nombre limitat de serveis activats (normalment 5, inclòs el servei preferit). Si no pots activar KeltKey, desactiva algun servei que no utilitzis.</string>
     <string name="onboarding_not_preferred">No defineixis %1$s com a servei preferit: no pot emplenar contrasenyes.</string>
-    <string name="onboarding_create_heading">Creació d’una clau d’accés</string>
+    <string name="onboarding_create_heading">Creació d’una clau d’accés en aquest telèfon</string>
     <string name="onboarding_create">1. Al navegador, obre un lloc web que admeti claus d’accés i inicia la sessió al teu compte.\n2. A la configuració de seguretat del compte, tria afegir una clau d’accés.\n3. Android suggereix primer el teu servei preferit. Toca «Desa d’altra forma» → %1$s.</string>
     <string name="onboarding_create_try">Per fer una primera prova, utilitza el lloc web de demostració de claus d’accés webauthn.io: introdueix qualsevol nom d’usuari i toca «Register».</string>
     <string name="info_computer_heading">Creació d’una clau d’accés des d’un ordinador</string>
-    <string name="info_computer_summary">Escaneja un codi QR amb aquest telèfon</string>
     <string name="info_computer_steps">1. Al navegador de l’ordinador, inicia la sessió al lloc web i tria afegir una clau d’accés. Quan el navegador t’ofereixi utilitzar un telèfon o un altre dispositiu, selecciona aquesta opció; es mostrarà un codi QR.\n2. Escaneja el codi QR amb la càmera d’aquest telèfon. Tots dos dispositius han de tenir el Bluetooth activat.\n3. Al telèfon, tria %1$s (si no apareix, toca primer «Desa d’altra forma») i confirma amb l’empremta digital, la cara o el bloqueig de pantalla.</string>
     <string name="attestation_heading">Atestació</string>
-    <string name="attestation_on">Activada</string>
-    <string name="attestation_off">Desactivada</string>
     <string name="attestation_toggle">Envia l’atestació quan un lloc web la sol·liciti</string>
-    <string name="attestation_explanation">Quan està activada, %1$s demostra a un lloc web que la teva clau d’accés està desada al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) del telèfon i que no es pot extreure, igual que fa una clau de seguretat física. Per fer-ho, el telèfon signa el registre amb el seu propi certificat, com fa qualsevol xip de seguretat. Els llocs web que rebin l’atestació podrien saber que s’han registrat diverses claus d’accés al mateix telèfon.</string>
+    <string name="attestation_explanation">Quan està activada, %1$s demostra a un lloc web que la teva clau d’accés es desa al xip de seguretat (StrongBox) del telèfon o està protegida pel seu entorn d’execució de confiança (TEE) i que no es pot exportar, igual que fa una clau de seguretat física. Per fer-ho, el telèfon signa el registre amb el seu propi certificat, com fa qualsevol xip de seguretat. Els llocs web que rebin l’atestació podrien saber que s’han registrat diverses claus d’accés al mateix telèfon.</string>
     <string name="attestation_explanation_turn_off">Si no ho vols, desactiva l’atestació abans de registrar-te en un lloc web. Aleshores %1$s ja no es comporta exactament com una clau de seguretat física, perquè ja no ofereix atestació. Si un lloc web rebutja el registre per aquest motiu, activa l’atestació i torna-ho a provar.</string>
-    <string name="show_passkeys">Mostra les claus d’accés</string>
     <string name="no_credential_manager_heading">Credential Manager no disponible</string>
     <string name="no_credential_manager">Aquest telèfon no inclou el Credential Manager d’Android, que %1$s necessita per funcionar com a proveïdor de claus d’accés, de manera que ara mateix no es pot utilitzar %1$s.</string>
     <string name="no_credential_manager_hint">Pots provar de reiniciar el telèfon. Si no funciona, cerca actualitzacions d’Android o pregunta al fabricant del telèfon si és compatible amb el Credential Manager.</string>
@@ -88,22 +84,22 @@
     <string name="pill_a11y">%1$s. Toca per saber què vol dir.</string>
     <string name="explain_dismiss">tancar l’explicació</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">La clau privada d’aquesta clau d’accés es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
-    <string name="explain_tee">La clau privada d’aquesta clau d’accés es desa a l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
-    <string name="explain_unknown_secure">La clau privada d’aquesta clau d’accés es desa al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin dels dos és.</string>
-    <string name="explain_attested">Quan es va registrar aquesta clau d’accés, %1$s va atestar davant del lloc web que la seva clau privada està desada al StrongBox o al TEE d’aquest telèfon i que no es pot extreure.</string>
-    <string name="explain_attested_via_client">Quan es va registrar aquesta clau d’accés, %1$s va atestar davant del navegador que la seva clau privada està desada al StrongBox o al TEE d’aquest telèfon i que no es pot extreure. És possible que el navegador ho hagi transmès al lloc web o no.</string>
-    <string name="explain_broken">Aquesta clau d’accés encara apareix a KeltKey, però la seva clau privada ja no és al StrongBox o al TEE del telèfon, de manera que ja no es pot utilitzar per iniciar la sessió.</string>
+    <string name="explain_strongbox">La clau privada d’aquesta clau d’accés es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho. Per extreure-la caldria, per exemple, obrir el xip polint-lo i sondejar-lo amb làsers.</string>
+    <string name="explain_tee">La clau privada d’aquesta clau d’accés està protegida per l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho.</string>
+    <string name="explain_unknown_secure">La clau privada d’aquesta clau d’accés es desa al xip de seguretat (StrongBox) d’aquest telèfon o està protegida pel seu entorn d’execució de confiança (TEE) i no es pot exportar; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin dels dos.</string>
+    <string name="explain_attested">Quan es va registrar aquesta clau d’accés, %1$s va atestar davant del lloc web que la seva clau privada està protegida pel StrongBox o el TEE d’aquest telèfon i que no es pot exportar.</string>
+    <string name="explain_attested_via_client">Quan es va registrar aquesta clau d’accés, %1$s va atestar davant del navegador que la seva clau privada està protegida pel StrongBox o el TEE d’aquest telèfon i que no es pot exportar. És possible que el navegador ho hagi transmès al lloc web o no.</string>
+    <string name="explain_broken">Aquesta clau d’accés encara apareix a KeltKey, però la seva clau privada, que estava protegida pel StrongBox o el TEE del telèfon, ja no existeix, de manera que ja no es pot utilitzar per iniciar la sessió.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Restaura</string>
     <string name="delete_now">Suprimeix ara</string>
     <string name="prompt_delete_title">Suprimeix definitivament la clau d’accés de %1$s</string>
-    <string name="deleted_pill">Suprimida</string>
+    <string name="deleted_pill">A la paperera</string>
     <string name="explain_deleted">Se suprimirà definitivament %1$s. Restaura-la per conservar-la.</string>
     <string name="explain_deleted_broken">S’eliminarà %1$s.</string>
     <string name="label_scheduled_deletion">Supressió programada:</string>
     <string name="scheduled_deletion_none">cap</string>
-    <string name="ghost_row_a11y">suprimida, s’eliminarà %1$s</string>
+    <string name="ghost_row_a11y">moguda a la paperera, s’eliminarà %1$s</string>
     <string name="countdown_under_an_hour">d’aquí a menys d’una hora</string>
     <plurals name="countdown_days">
         <item quantity="one">d’aquí a %d dia</item>
@@ -115,7 +111,7 @@
         <item quantity="many">d’aquí a %d d’hores</item>
         <item quantity="other">d’aquí a %d hores</item>
     </plurals>
-    <string name="recently_deleted_header">Suprimides recentment (%1$d)</string>
+    <string name="recently_deleted_header">Paperera (%1$d)</string>
     <string name="section_collapsed">replegat</string>
     <string name="section_expanded">desplegat</string>
     <string name="section_show">desplegar</string>
@@ -123,7 +119,7 @@
     <string name="attestation_tag_none">cap</string>
     <string name="attestation_tag_android_key_via_client">android-key (lliurada al navegador)</string>
     <string name="never">mai</string>
-    <string name="delete">Suprimeix</string>
+    <string name="delete">Mou a la paperera</string>
     <string name="cancel">Cancel·la</string>
     <string name="edit_name">Edita el nom</string>
     <string name="edit_name_title">Edita el nom</string>
@@ -140,19 +136,19 @@
     <string name="refresh_icon">Actualitza la icona del lloc web</string>
     <string name="refresh_icon_busy">S’està actualitzant la icona del lloc web</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">La clau d’aquest codi es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
-    <string name="explain_code_tee">La clau d’aquest codi es desa a l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho.</string>
-    <string name="explain_code_unknown_secure">La clau d’aquest codi es desa al StrongBox (xip de seguretat) o al TEE (entorn d’execució de confiança) d’aquest telèfon i no es pot extreure; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin dels dos és.</string>
-    <string name="explain_code_broken">Aquest codi encara apareix a KeltKey, però la seva clau ja no és al StrongBox o al TEE del telèfon, de manera que ja no pot mostrar codis.</string>
+    <string name="explain_code_strongbox">La clau d’aquest codi es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho. Per extreure-la caldria, per exemple, obrir el xip polint-lo i sondejar-lo amb làsers.</string>
+    <string name="explain_code_tee">La clau d’aquest codi està protegida per l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho.</string>
+    <string name="explain_code_unknown_secure">La clau d’aquest codi es desa al xip de seguretat (StrongBox) d’aquest telèfon o està protegida pel seu entorn d’execució de confiança (TEE) i no es pot exportar; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin dels dos.</string>
+    <string name="explain_code_broken">Aquesta entrada encara apareix a KeltKey, però la seva clau, que estava protegida pel StrongBox o el TEE del telèfon, ja no existeix, de manera que KeltKey ja no en pot mostrar els codis.</string>
     <string name="explain_code_sha1">El lloc web fa servir SHA-1 per als seus codis, com la majoria de llocs web. Els punts febles coneguts de SHA-1 no afecten aquest ús.</string>
     <string name="explain_code_sha256">El lloc web fa servir SHA-256 per als seus codis. És més recent que SHA-1, que fan servir la majoria de llocs web.</string>
     <string name="explain_code_sha512">El lloc web fa servir SHA-512 per als seus codis. És més recent que SHA-1, que fan servir la majoria de llocs web.</string>
-    <string name="code_deleted_pill">Suprimit</string>
+    <string name="code_deleted_pill">A la paperera</string>
     <string name="code_broken_pill">Defectuós</string>
     <string name="explain_code_deleted">Se suprimirà definitivament %1$s. Restaura’l per conservar-lo.</string>
     <string name="explain_code_deleted_broken">S’eliminarà %1$s.</string>
-    <string name="code_ghost_row_a11y">suprimit, s’eliminarà %1$s</string>
-    <string name="codes_recently_deleted_header">Suprimits recentment (%1$d)</string>
+    <string name="code_ghost_row_a11y">mogut a la paperera, s’eliminarà %1$s</string>
+    <string name="codes_recently_deleted_header">Paperera (%1$d)</string>
     <string name="code_label_created">Creat:</string>
     <string name="code_label_last_used">Últim ús:</string>
     <string name="code_label_scheduled_deletion">Supressió programada:</string>
@@ -160,7 +156,7 @@
     <string name="code_never">mai</string>
     <string name="code_unnamed_account">Compte sense nom</string>
     <string name="code_restore">Restaura</string>
-    <string name="code_delete">Suprimeix</string>
+    <string name="code_delete">Mou a la paperera</string>
     <string name="code_delete_now">Suprimeix ara</string>
     <string name="code_countdown_under_an_hour">d’aquí a menys d’una hora</string>
     <plurals name="code_countdown_days">
@@ -191,7 +187,6 @@
     <string name="code_security_level_unknown_secure">StrongBox o TEE</string>
     <string name="nav_codes">Codis</string>
     <string name="nav_passkeys">Claus d’accés</string>
-    <string name="show_codes">Mostra els codis</string>
     <string name="codes_search_hint">Cerca codis</string>
     <string name="codes_search_no_match">Cap codi coincideix amb «%1$s»</string>
     <string name="codes_empty">Encara no hi ha cap codi. Toca + per afegir-ne un.</string>
@@ -212,7 +207,7 @@
     <string name="origin_detail_typed">Escrit a mà</string>
     <string name="origin_detail_imported">Importat d’una altra aplicació d’autenticació</string>
     <string name="copies_title">On hi pot haver còpies d’aquesta clau</string>
-    <string name="copies_keltkey">KeltKey desa aquesta clau al StrongBox o al TEE. No es pot extreure de KeltKey.</string>
+    <string name="copies_keltkey">KeltKey desa aquesta clau protegida pel StrongBox o el TEE del telèfon. No es pot exportar; ni tan sols KeltKey pot fer-ho.</string>
     <string name="copies_however">Tanmateix, la clau encara pot existir en altres llocs:</string>
     <string name="copies_imported_camera">La clau es va importar d’una altra aplicació d’autenticació, que encara la conserva i la pot tornar a exportar. El codi QR de l’exportació es va mostrar en una pantalla, de manera que encara podria haver-hi una captura de pantalla o una foto.</string>
     <string name="copies_imported_gallery">La clau es va importar d’una altra aplicació d’autenticació, que encara la conserva i la pot tornar a exportar. L’exportació va arribar com a fitxer d’imatge: mentre no s’hagi suprimit de tot arreu, inclosa la sincronització al núvol, la paperera de la galeria i les còpies de seguretat, encara se’n poden copiar les claus de tots els seus comptes.</string>
@@ -257,7 +252,6 @@
     <string name="icon_offer_set_domain">Defineix el domini com a %1$s</string>
     <string name="picture_delete_export">Ara suprimeix totes les imatges d’aquesta exportació: juntes contenen les claus secretes de tots els seus comptes, i qualsevol que les obtingui pot generar els mateixos codis.</string>
     <string name="code_manage">Gestiona el codi</string>
-    <string name="try_strongbox_again">Torna a provar StrongBox per a %1$s</string>
     <string name="prompt_delete_code_title">Suprimeix definitivament el codi de %1$s</string>
     <string name="prompt_delete_code_subtitle">Desactiva primer la 2FA a %1$s o podries perdre l’accés.</string>
     <string name="label_origin">Origen:</string>
@@ -272,7 +266,7 @@
     <string name="domain_error_invalid">Introdueix un domini com ara example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Mostra el codi de %1$s</string>
-    <string name="code_ghost_warning">Suprimit. Desactiva ara la 2FA a %1$s o podries perdre l’accés.</string>
+    <string name="code_ghost_warning">Mogut a la paperera. Desactiva ara la 2FA a %1$s o podries perdre l’accés.</string>
     <string name="code_key_destroyed">Clau destruïda</string>
     <string name="code_a11y">Codi %1$s</string>
     <string name="code_show_a11y">mostrar el codi</string>
@@ -280,7 +274,7 @@
     <string name="add_code">Afegeix un codi</string>
     <string name="code_backup_reminder">Recorda escanejar també el codi QR o introduir la clau secreta en un altre dispositiu que tingui KeltKey, o desar els codis de recuperació del lloc web.</string>
     <string name="backup_heading">Tingues una còpia de seguretat</string>
-    <string name="code_import_description">KeltKey desa els codis importats al StrongBox o al TEE del teu telèfon. Més endavant no es podran tornar a exportar. Per tenir una còpia de seguretat, deixa’ls a la teva altra aplicació d’autenticació, afegeix-los en un altre dispositiu que tingui KeltKey o desa els codis de recuperació dels llocs web.</string>
+    <string name="code_import_description">KeltKey desa els codis importats protegits pel StrongBox o el TEE del teu telèfon. Més endavant no es podran tornar a exportar. Per tenir una còpia de seguretat, deixa’ls a la teva altra aplicació d’autenticació, afegeix-los en un altre dispositiu que tingui KeltKey o desa els codis de recuperació dels llocs web.</string>
     <string name="text_title">Introdueix les dades del codi</string>
     <string name="secret_label">Clau secreta</string>
     <string name="issuer_label">Emissor</string>
@@ -304,12 +298,8 @@
     <string name="code_rejected_retry">Codi rebutjat, torna-ho a provar</string>
     <string name="code_rejected_retry_subtext">KeltKey desarà la clau d’una altra manera</string>
     <string name="code_rejected_cancel">Codi rebutjat, cancel·la</string>
-    <string name="strongbox_stop_title">StrongBox continua fallant</string>
-    <string name="strongbox_stop_body">Els codis de claus StrongBox per a %1$s s’han rebutjat almenys tres vegades seguides. KeltKey només pot desar els codis %1$s nous al TEE.</string>
-    <string name="strongbox_stop">Deixa d’utilitzar StrongBox per a %1$s</string>
-    <string name="strongbox_keep">Continua provant-ho</string>
-    <string name="code_error_software">Aquest telèfon no ha pogut desar la clau al StrongBox o al TEE, de manera que KeltKey ha rebutjat el codi.</string>
-    <string name="code_error_import">KeltKey no ha pogut desar la clau al StrongBox o al TEE. Torna-ho a provar.</string>
+    <string name="code_error_software">La clau no s’ha pogut deixar protegida pel StrongBox o el TEE del telèfon, de manera que KeltKey ha rebutjat el codi.</string>
+    <string name="code_error_import">KeltKey no ha pogut importar la clau de manera que quedi protegida pel StrongBox o el TEE del telèfon. Torna-ho a provar.</string>
     <string name="code_error_save">KeltKey no ha pogut desar el codi. Torna-ho a provar.</string>
     <string name="code_error_internal">S’ha produït un error a KeltKey. Torna-ho a provar.</string>
     <string name="camera_title">Escaneja el codi QR</string>
@@ -343,4 +333,46 @@
     </plurals>
     <string name="import_batch_progress">Codi QR %1$d de %2$d escanejat. Escaneja el codi QR següent de l’exportació.</string>
     <string name="import_batch_duplicate">Aquest codi QR ja s’ha escanejat.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Configuració</string>
+    <string name="nav_settings_off">Configuració, %1$s està desactivat</string>
+    <string name="setup_step_intro">Activa %1$s com a proveïdor de claus d’accés per completar la configuració. Fins aleshores, %1$s no pot crear claus d’accés.</string>
+    <string name="settings_provider_heading">Proveïdor de claus d’accés</string>
+    <string name="provider_off_card">%1$s està desactivat com a proveïdor de claus d’accés, de manera que els llocs web no poden utilitzar les teves claus d’accés de %1$s.</string>
+    <string name="provider_off_card_dismiss">Tanca</string>
+    <string name="info_codes_intro">Els codis TOTP són els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. %1$s els desa si estan activats a %2$s. Cada codi només es mostra després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla. Com en un testimoni de seguretat físic, el secret d’un codi de %1$s no es pot exportar del maquinari del teu telèfon, de manera que no es pot sincronitzar ni incloure en còpies de seguretat.</string>
+    <string name="info_codes_add_heading">Addició d’un codi</string>
+    <string name="info_codes_add">1. Quan un lloc web mostri un codi QR per a una aplicació d’autenticació, toca + a la vista Codis de %1$s i escaneja’l.\n2. En lloc d’escanejar-lo, pots tocar «Utilitza text en lloc seu» per escriure la clau secreta, o «Utilitza una imatge en lloc seu» per triar una imatge del codi QR.\n3. Per traslladar codis des de Google Authenticator, escaneja els seus codis QR d’exportació de la mateixa manera.</string>
+    <string name="screen_lock_heading">Cal un bloqueig de pantalla</string>
+    <string name="screen_lock_text">Totes les claus de %1$s estan protegides pel StrongBox o el TEE del telèfon, i requereixen un bloqueig de pantalla. Configura un bloqueig de pantalla per utilitzar %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Claus destruïdes</string>
+    <string name="screen_lock_destroyed">En treure el bloqueig de pantalla, Android ha destruït totes les claus de %1$s. Les teves claus d’accés i els teus codis TOTP de %1$s ja no funcionen.</string>
+    <string name="screen_lock_button">Configura el bloqueig de pantalla</string>
+    <string name="settings_totp_heading">Codis TOTP</string>
+    <string name="settings_totp_explanation">%1$s també pot desar codis TOTP, els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. Si està desactivat, la pestanya Codis s’amaga i els teus codis continuen desats.</string>
+    <string name="settings_totp_toggle">Activa els codis TOTP a %1$s</string>
+    <string name="settings_key_storage_heading">Emmagatzematge de claus dels codis</string>
+    <string name="settings_strongbox_explanation">Tria per a cada algoritme on desa %1$s les claus dels codis nous. Amb StrongBox, %1$s prova primer StrongBox i, si falla, utilitza el TEE. %1$s passa un algoritme a TEE per si mateix quan StrongBox hi falla: quan StrongBox rebutja una clau o quan els codis de StrongBox es rebutgen tres vegades seguides. Hi pots tornar en qualsevol moment. Els codis existents no canvien.</string>
+    <string name="settings_start_view_heading">Vista inicial</string>
+    <string name="settings_start_view">La pestanya que mostra %1$s en obrir-se. Mentre els codis TOTP estan desactivats, %1$s sempre s’obre a Claus d’accés.</string>
+    <string name="strongbox_off_import_failed">StrongBox ha fallat per a %1$s, així que aquest codi utilitza el TEE. %2$s ja no prova StrongBox per als codis %1$s nous; pots tornar a StrongBox a Configuració.</string>
+    <string name="strongbox_off_rejected">Els codis de StrongBox s’han rebutjat tres vegades seguides per a %1$s, així que aquest codi utilitza el TEE. %2$s ja no prova StrongBox per als codis %1$s nous; pots tornar a StrongBox a Configuració.</string>
+    <string name="info_passkeys_intro">Les claus d’accés et permeten iniciar la sessió en llocs web sense contrasenya. Una clau d’accés de %1$s no es pot exportar del maquinari del teu telèfon, de manera que, com una clau de seguretat física, no es pot sincronitzar ni incloure en còpies de seguretat.</string>
+    <string name="info_keltkey_intro">%1$s desa les claus secretes de les teves claus d’accés i, opcionalment, dels codis TOTP, protegides pel maquinari del teu telèfon. Sempre que és possible, una clau es desa al xip de seguretat (StrongBox) del telèfon; si no, està protegida per l’entorn d’execució de confiança (TEE) del telèfon. En tots dos casos, la clau no es pot exportar del telèfon, ni tan sols %1$s pot fer-ho. Robar-la requeriria un atac al maquinari del telèfon o al seu TEE.</string>
+    <string name="info_keltkey_passkeys">La clau privada d’una clau d’accés està protegida pel StrongBox o el TEE del telèfon des del moment en què es crea, de manera que mai no ha existit enlloc més. Com que no es pot exportar, és tan segura com permet el maquinari del teu telèfon.</string>
+    <string name="info_keltkey_codes">La clau d’un codi TOTP ve de fora, per exemple, del codi QR del lloc web, d’un secret escrit a mà o d’una altra aplicació d’autenticació, i s’importa de manera que quedi protegida pel StrongBox o el TEE del telèfon. A partir d’aquell moment, tampoc no es pot exportar del teu telèfon, i robar-la requeriria un atac al maquinari del telèfon o al seu TEE. Però n’hi ha còpies en altres llocs: el lloc web també ha de conèixer la clau, perquè és un secret compartit, i la font d’on prové potser encara la té. El teu telèfon només pot garantir que la clau no es pugui robar del mateix telèfon.</string>
+    <string name="info_open_tab">obrir la pestanya</string>
+    <string name="settings_provider_intro">Les aplicacions i els navegadors només poden utilitzar les teves claus d’accés de %1$s mentre %1$s estigui activat com a proveïdor de claus d’accés a la configuració d’Android. %1$s funciona juntament amb el teu gestor de contrasenyes, que continua emplenant les teves contrasenyes:</string>
+    <string name="info_licenses_heading">Llicències de codi obert</string>
+    <string name="info_notices_heading">Avisos legals</string>
+    <string name="info_components_heading">Components inclosos</string>
+    <string name="info_codes_settings_link">Configuració</string>
+    <string name="recovery_heading">Recuperar aquesta clau d’accés</string>
+    <string name="recovery_intro">La clau privada d’aquesta clau d’accés ja no existeix, de manera que ja no es pot utilitzar per iniciar la sessió. Per recuperar-la:</string>
+    <string name="recovery_step_sign_in">1. Inicia la sessió al lloc web amb l’altre mètode d’inici de sessió que hi vas configurar: %1$s en un altre dispositiu, una clau de seguretat física, una aplicació d’autenticació en un altre dispositiu o un codi de recuperació que vas guardar en un lloc segur.</string>
+    <string name="recovery_steps">2. A la configuració de seguretat del compte, suprimeix la clau d’accés antiga d’aquest telèfon de la llista de claus d’accés del lloc web, si hi apareix, i afegeix-ne una de nova amb %1$s. Vigila de no suprimir per error d’aquesta llista les entrades dels teus altres dispositius o claus de seguretat: aquestes claus d’accés continuen funcionant, però sovint els llocs web només anomenen les entrades pel proveïdor que desa la clau d’accés.\n3. Suprimeix aquesta entrada defectuosa de %1$s.</string>
+    <string name="code_recovery_heading">Recuperar aquest codi</string>
+    <string name="code_recovery_intro">La clau d’aquest codi ja no existeix, de manera que %1$s ja no en pot mostrar els codis. Per recuperar-lo:</string>
+    <string name="code_recovery_steps">2. A la configuració de seguretat del compte, torna a configurar una aplicació d’autenticació. Així es crea una clau nova.\n3. Assegura’t d’escanejar el codi QR nou amb %1$s i amb qualsevol altre dispositiu o aplicació que fins ara mostrava codis d’aquest compte: la clau nova fa que els seus codis antics deixin de servir.\n4. Suprimeix aquesta entrada defectuosa de %1$s.</string>
 </resources>

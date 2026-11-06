@@ -1,0 +1,6 @@
+<resources>
+  <!-- Dark theme: the splash screen gets a black background (setup-settings-info-tabs M22, T15). -->
+  <style name="Theme.KeltKey" parent="Base.Theme.KeltKey">
+    <item name="android:windowSplashScreenBackground">@android:color/black</item>
+  </style>
+</resources>

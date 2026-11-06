@@ -15,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.CredentialEntity
-import net.keltsch.keltkey.totp.TotpAlgorithm
 
 /**
  * The credentials area: the list, and the detail screen of the selected passkey (design §10.1).
@@ -41,8 +40,8 @@ fun CredentialsRoute(
     onQueryChange: (String) -> Unit,
     trashExpanded: Boolean,
     onToggleTrash: () -> Unit,
-    stoppedAlgorithms: List<TotpAlgorithm>,
-    onTryStrongBox: (TotpAlgorithm) -> Unit,
+    /** The "turned off" card of the list (setup-settings-info-tabs §4). */
+    offCard: @Composable () -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -93,8 +92,7 @@ fun CredentialsRoute(
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
             onOpenInfo = onOpenInfo,
-            stoppedAlgorithms = stoppedAlgorithms,
-            onTryStrongBox = onTryStrongBox,
+            offCard = offCard,
             navigationBar = navigationBar,
         )
     }

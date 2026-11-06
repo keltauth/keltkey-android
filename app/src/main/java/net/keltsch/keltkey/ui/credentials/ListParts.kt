@@ -1,27 +1,33 @@
 package net.keltsch.keltkey.ui.credentials
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,13 +37,13 @@ import androidx.compose.material3.SwipeToDismissBoxDefaults
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,11 +59,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.keltsch.keltkey.R
-import net.keltsch.keltkey.totp.TotpAlgorithm
 
 /**
  * The parts the passkey list and the Codes list share (totp-codes T18): the swipe wrapper, the
- * Recently deleted header, the swipe background, the search field and the (i) control. Each list
+ * Recently deleted header, the swipe background and the search field; plus the top bar with the (i)
+ * button of every main tab and the "turned off" card (setup-settings-info-tabs T8, §4). Each list
  * passes its own texts (T29); the state rules stay in `PasskeyActions.kt`.
  */
 
@@ -198,32 +204,64 @@ fun ListSearchField(
 }
 
 /**
- * The (i) control of both list top bars (totp-codes T23, M27): the Info button as before while no hash
- * algorithm has StrongBox stopped; otherwise the same button opens a menu with *Info* and one *Try
- * StrongBox again for ‹algorithm›* item per stopped algorithm, in [stopped]'s order.
+ * The top app bar of every main tab (setup-settings-info-tabs M7, T8): the logo, the app name and the
+ * (i) button.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KeltKeyTopBar(onOpenInfo: () -> Unit) {
+    TopAppBar(
+        // In the title row rather than navigationIcon, so the logo gets no touch target.
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painterResource(R.drawable.ic_logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(52.dp, 32.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.app_name))
+            }
+        },
+        actions = { InfoAction(onOpenInfo) },
+    )
+}
+
+/** The (i) button: always opens the Info page directly (setup-settings-info-tabs M7, T8). */
+@Composable
+fun InfoAction(onOpenInfo: () -> Unit) {
+    IconButton(onClick = onOpenInfo) {
+        Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.info_title))
+    }
+}
+
+/**
+ * The red "turned off" card above the Codes and Passkeys lists (setup-settings-info-tabs M12, M13, §4):
+ * the text, a close button and *Open passkey settings*, which opens Android's passkey settings (M12), with
+ * the fallback hint after a failed attempt.
  */
 @Composable
-fun InfoAction(stopped: List<TotpAlgorithm>, onOpenInfo: () -> Unit, onTryStrongBox: (TotpAlgorithm) -> Unit) {
-    val info = stringResource(R.string.info_title)
-    if (stopped.isEmpty()) {
-        IconButton(onClick = onOpenInfo) {
-            Icon(Icons.Filled.Info, contentDescription = info)
-        }
-    } else {
-        var menuOpen by remember { mutableStateOf(false) }
-        Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Filled.Info, contentDescription = info)
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(text = { Text(info) }, onClick = { menuOpen = false; onOpenInfo() })
-                stopped.forEach { alg ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.try_strongbox_again, stringResource(alg.labelRes))) },
-                        onClick = { menuOpen = false; onTryStrongBox(alg) },
-                    )
+fun ProviderOffCard(settingsFallbackShown: Boolean, onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.provider_off_card, stringResource(R.string.product_name)), Modifier.weight(1f))
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.provider_off_card_dismiss))
                 }
             }
+            TextButton(onClick = onOpenSettings, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.open_passkey_settings))
+            }
+            if (settingsFallbackShown) Text(stringResource(R.string.settings_fallback))
         }
     }
 }

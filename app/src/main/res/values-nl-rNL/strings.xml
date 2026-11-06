@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox of TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey maakt en bewaart de toegangssleutel in de StrongBox of TEE van deze telefoon. Kopiëren, synchroniseren of een back-up maken is niet mogelijk. Zorg dat je ook zonder deze telefoon kunt inloggen bij dit account, bijvoorbeeld met een toegangssleutel op een ander apparaat.</string>
+    <string name="create_entry_description">KeltKey bewaart de toegangssleutel beschermd door de StrongBox of TEE van deze telefoon. Exporteren, synchroniseren of een back-up maken is niet mogelijk. Zorg dat je ook zonder deze telefoon kunt inloggen bij dit account, bijvoorbeeld met een toegangssleutel op een ander apparaat.</string>
     <string name="prompt_create_title">Toegangssleutel maken voor %1$s</string>
     <string name="prompt_get_title">Inloggen bij %1$s</string>
 
@@ -26,20 +26,20 @@
     <string name="error_not_allowed">De verificatie is mislukt of verlopen. Probeer het later opnieuw.</string>
     <string name="error_strongbox_retry">Opslaan in de beveiligingschip (StrongBox) is mislukt op dit apparaat. Probeer het opnieuw; KeltKey gebruikt nu de vertrouwde uitvoeringsomgeving (TEE) van de telefoon.</string>
     <string name="error_key_invalidated">Deze toegangssleutel is vernietigd toen de schermvergrendeling werd verwijderd. Verwijder hem in KeltKey en registreer een nieuwe.</string>
-    <string name="error_software_key_refused">Deze telefoon kon de privésleutel niet in de StrongBox of TEE opslaan, dus KeltKey heeft geweigerd de toegangssleutel te maken.</string>
-    <string name="error_key_generation_failed">KeltKey kon geen privésleutel maken in de StrongBox of TEE. Probeer het opnieuw.</string>
+    <string name="error_software_key_refused">De privésleutel kon niet worden beschermd door de StrongBox of TEE van de telefoon, dus KeltKey heeft geweigerd de toegangssleutel te maken.</string>
+    <string name="error_key_generation_failed">KeltKey kon geen sleutel maken die wordt beschermd door de StrongBox of TEE van de telefoon. Probeer het opnieuw.</string>
     <string name="error_credential_not_found">Deze toegangssleutel is niet meer beschikbaar in KeltKey.</string>
     <string name="error_welcome_not_accepted">Voordat je een toegangssleutel maakt, open je KeltKey en bevestig je dat je ook zonder deze telefoon kunt inloggen.</string>
     <string name="error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey maakt van deze telefoon een beveiligingssleutel. Elke toegangssleutel wordt gemaakt in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van de telefoon en kan er nooit uit worden gekopieerd – zelfs niet door KeltKey. Net als een hardwarebeveiligingssleutel wordt hij niet gesynchroniseerd en wordt er geen back-up van gemaakt.</string>
+    <string name="onboarding_what">KeltKey maakt van deze telefoon een beveiligingssleutel. Elke toegangssleutel wordt bewaard in de beveiligingschip (StrongBox) van de telefoon of beschermd door de vertrouwde uitvoeringsomgeving (TEE) ervan en kan nooit worden geëxporteerd – zelfs niet door KeltKey. Net als een hardwarebeveiligingssleutel wordt hij niet gesynchroniseerd en wordt er geen back-up van gemaakt. KeltKey bewaart ook TOTP-codes, de eenmalige codes waar veel sites om vragen als je inlogt, met hun sleutels beschermd door dezelfde StrongBox of TEE.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Waarschuwing: er is geen back-up</string>
     <string name="welcome_lose_access">%1$s werkt als een fysieke beveiligingssleutel: als de app wordt gereset of de telefoon kwijtraakt, verlies je de toegang tot alle toegangssleutels en TOTP-codes erin.</string>
     <string name="welcome_reset">Maar %1$s is makkelijker per ongeluk te resetten dan een fysieke sleutel. Het verwijderen van %1$s, ‘Opslag wissen’, het terugzetten van de fabrieksinstellingen, een reset door je apparaatbeheerder of het verwijderen van de schermvergrendeling vernietigt definitief alle toegangssleutels en TOTP-codes van %1$s.</string>
-    <string name="welcome_no_backup">Er is geen back-up. Zorg dat je ook zonder deze telefoon kunt inloggen bij elk account dat je met %1$s gebruikt, bijvoorbeeld met een toegangssleutel of TOTP-code op een ander apparaat of met herstelcodes die je op een veilige plek bewaart. %1$s maakt inloggen op deze telefoon makkelijker, maar mag nooit je enige manier zijn om in te loggen.</string>
-    <string name="welcome_sync">Als je wilt dat je toegangssleutels worden gesynchroniseerd, gebruik je in plaats daarvan de wachtwoordmanager van je telefoon. %1$s deelt bewust nooit sleutels en streeft naar hetzelfde beveiligingsniveau als een fysieke beveiligingssleutel.</string>
+    <string name="welcome_no_backup">Omdat de sleutels worden beschermd door de StrongBox of TEE van de telefoon en niet kunnen worden geëxporteerd, kunnen ze niet met andere apparaten worden gesynchroniseerd en kan er geen back-up van worden gemaakt. Zorg dus dat je ook zonder deze telefoon kunt inloggen bij elk account dat je met %1$s gebruikt, bijvoorbeeld met een toegangssleutel of TOTP-code op een ander apparaat of met herstelcodes die je op een veilige plek bewaart. %1$s maakt inloggen op deze telefoon makkelijker, maar mag nooit je enige manier zijn om in te loggen.</string>
+    <string name="welcome_sync">Als je wilt dat je toegangssleutels worden gesynchroniseerd, gebruik je in plaats daarvan de wachtwoordmanager van je telefoon, en voor gesynchroniseerde TOTP-codes een authenticator-app die synchroniseert. %1$s deelt bewust nooit sleutels en streeft naar hetzelfde beveiligingsniveau als een fysieke beveiligingssleutel.</string>
     <string name="welcome_confirm">Ik vertrouw niet alleen op %1$s: ik zorg dat ik ook zonder deze telefoon kan inloggen bij elk account waarvoor ik toegangssleutels of TOTP-codes van %1$s gebruik, bijvoorbeeld met een toegangssleutel of TOTP-code op een ander apparaat of met herstelcodes die ik op een veilige plek bewaar.</string>
     <string name="welcome_confirmed_on">Bevestigd op %1$s:</string>
     <string name="continue_button">Doorgaan</string>
@@ -48,24 +48,20 @@
     <string name="onboarding_setup_steps">1. Laat je wachtwoordmanager ingesteld als ‘Voorkeursservice’.\n2. Zet %1$s aan onder ‘Aanvullende services’.</string>
     <string name="open_passkey_settings">Instellingen voor toegangssleutels openen</string>
     <string name="settings_fallback">Open Instellingen › Wachtwoorden, toegangssleutels, accounts.</string>
-    <string name="status_enabled">%1$s staat aan</string>
-    <string name="status_disabled">Nog niet aangezet</string>
-    <string name="status_unknown">Status onbekend</string>
+    <string name="status_enabled">Staat aan.</string>
+    <string name="status_disabled">Staat uit. Zet %1$s aan in de instellingen voor toegangssleutels van Android.</string>
+    <string name="status_unknown">Status onbekend: zorg dat %1$s aanstaat in de instellingen voor toegangssleutels van Android.</string>
     <string name="onboarding_service_limit">Android staat maar een beperkt aantal aangezette services toe (meestal 5, inclusief de voorkeursservice). Als je KeltKey niet kunt aanzetten, zet je een service uit die je niet gebruikt.</string>
     <string name="onboarding_not_preferred">Maak %1$s niet je voorkeursservice: de app kan geen wachtwoorden invullen.</string>
-    <string name="onboarding_create_heading">Een toegangssleutel maken</string>
+    <string name="onboarding_create_heading">Een toegangssleutel maken op deze telefoon</string>
     <string name="onboarding_create">1. Open in je browser een site die toegangssleutels ondersteunt en log in bij je account.\n2. Kies in de beveiligingsinstellingen van het account om een toegangssleutel toe te voegen.\n3. Android stelt eerst je voorkeursservice voor. Tik op ‘Op een andere manier opslaan’ → %1$s.</string>
     <string name="onboarding_create_try">Gebruik voor een eerste test de demosite voor toegangssleutels webauthn.io: vul een willekeurige gebruikersnaam in en tik op ‘Register’.</string>
     <string name="info_computer_heading">Een toegangssleutel maken vanaf een computer</string>
-    <string name="info_computer_summary">Scan een QR-code met deze telefoon</string>
     <string name="info_computer_steps">1. Open de site in de browser van de computer, log in en kies ervoor een toegangssleutel toe te voegen. Als de browser aanbiedt een telefoon of ander apparaat te gebruiken, kies je die optie; de browser toont dan een QR-code.\n2. Scan de QR-code met de camera van deze telefoon. Op beide apparaten moet Bluetooth aanstaan.\n3. Kies op de telefoon %1$s (tik eerst op ‘Op een andere manier opslaan’ als de app niet in de lijst staat) en bevestig met je vingerafdruk, gezicht of schermvergrendeling.</string>
     <string name="attestation_heading">Attestatie</string>
-    <string name="attestation_on">Aan</string>
-    <string name="attestation_off">Uit</string>
     <string name="attestation_toggle">Attestatie sturen als een site erom vraagt</string>
-    <string name="attestation_explanation">Als deze optie aanstaat, bewijst %1$s aan een site dat je toegangssleutel is opgeslagen in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van je telefoon en er niet uit kan worden gekopieerd, net zoals een fysieke beveiligingssleutel dat doet. Hiervoor ondertekent je telefoon de registratie met een eigen certificaat, zoals elke beveiligingschip doet. Sites die de attestatie ontvangen, kunnen mogelijk zien dat er meerdere toegangssleutels op dezelfde telefoon zijn geregistreerd.</string>
+    <string name="attestation_explanation">Als deze optie aanstaat, bewijst %1$s aan een site dat je toegangssleutel wordt bewaard in de beveiligingschip (StrongBox) van je telefoon of beschermd door de vertrouwde uitvoeringsomgeving (TEE) ervan en niet kan worden geëxporteerd, net zoals een fysieke beveiligingssleutel dat doet. Hiervoor ondertekent je telefoon de registratie met een eigen certificaat, zoals elke beveiligingschip doet. Sites die de attestatie ontvangen, kunnen mogelijk zien dat er meerdere toegangssleutels op dezelfde telefoon zijn geregistreerd.</string>
     <string name="attestation_explanation_turn_off">Als je dat niet wilt, zet je attestatie uit voordat je je bij een site registreert. %1$s werkt dan niet meer precies als een fysieke beveiligingssleutel, omdat de app geen attestatie meer biedt. Als een site de registratie daarom weigert, zet je attestatie aan en probeer je het opnieuw.</string>
-    <string name="show_passkeys">Toegangssleutels tonen</string>
     <string name="no_credential_manager_heading">Credential Manager niet beschikbaar</string>
     <string name="no_credential_manager">Deze telefoon biedt geen Credential Manager van Android, die %1$s nodig heeft om als provider van toegangssleutels te werken, dus %1$s kan op dit moment niet worden gebruikt.</string>
     <string name="no_credential_manager_hint">Je kunt proberen de telefoon opnieuw op te starten. Als dat niet helpt, zoek je naar een Android-update of vraag je de fabrikant of de telefoon Credential Manager ondersteunt.</string>
@@ -89,22 +85,22 @@
     <string name="pill_a11y">%1$s. Tik om te zien wat dit betekent.</string>
     <string name="explain_dismiss">sluiten</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">De privésleutel van deze toegangssleutel wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
-    <string name="explain_tee">De privésleutel van deze toegangssleutel wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
-    <string name="explain_unknown_secure">De privésleutel van deze toegangssleutel wordt bewaard in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen welke van de twee het is.</string>
-    <string name="explain_attested">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de site geattesteerd dat de privésleutel ervan is opgeslagen in de StrongBox of TEE van deze telefoon en er niet uit kan worden gekopieerd.</string>
-    <string name="explain_attested_via_client">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de browser geattesteerd dat de privésleutel ervan is opgeslagen in de StrongBox of TEE van deze telefoon en er niet uit kan worden gekopieerd. Het is niet zeker of de browser dit aan de site heeft doorgegeven.</string>
-    <string name="explain_broken">Deze toegangssleutel staat nog in KeltKey, maar de privésleutel ervan in de StrongBox of TEE van de telefoon is verdwenen, dus je kunt er niet meer mee inloggen.</string>
+    <string name="explain_strongbox">De privésleutel van deze toegangssleutel wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan niet worden geëxporteerd, zelfs niet door KeltKey. Om hem eruit te krijgen, zou je bijvoorbeeld de chip open moeten slijpen en met lasers moeten aftasten.</string>
+    <string name="explain_tee">De privésleutel van deze toegangssleutel wordt beschermd door de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan niet worden geëxporteerd, zelfs niet door KeltKey.</string>
+    <string name="explain_unknown_secure">De privésleutel van deze toegangssleutel wordt bewaard in de beveiligingschip (StrongBox) van deze telefoon of beschermd door de vertrouwde uitvoeringsomgeving (TEE) ervan en kan niet worden geëxporteerd, zelfs niet door KeltKey. KeltKey kon niet vaststellen welke van de twee.</string>
+    <string name="explain_attested">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de site geattesteerd dat de privésleutel ervan wordt beschermd door de StrongBox of TEE van deze telefoon en niet kan worden geëxporteerd.</string>
+    <string name="explain_attested_via_client">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de browser geattesteerd dat de privésleutel ervan wordt beschermd door de StrongBox of TEE van deze telefoon en niet kan worden geëxporteerd. Het is niet zeker of de browser dit aan de site heeft doorgegeven.</string>
+    <string name="explain_broken">Deze toegangssleutel staat nog in KeltKey, maar de privésleutel ervan, die werd beschermd door de StrongBox of TEE van de telefoon, is verdwenen, dus je kunt er niet meer mee inloggen.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Herstellen</string>
     <string name="delete_now">Nu verwijderen</string>
     <string name="prompt_delete_title">Toegangssleutel voor %1$s definitief verwijderen</string>
-    <string name="deleted_pill">Verwijderd</string>
+    <string name="deleted_pill">In prullenbak</string>
     <string name="explain_deleted">Wordt %1$s definitief verwijderd. Herstel de toegangssleutel om hem te behouden.</string>
     <string name="explain_deleted_broken">Wordt %1$s gewist.</string>
     <string name="label_scheduled_deletion">Geplande verwijdering:</string>
     <string name="scheduled_deletion_none">geen</string>
-    <string name="ghost_row_a11y">verwijderd, wordt %1$s gewist</string>
+    <string name="ghost_row_a11y">naar prullenbak verplaatst, wordt %1$s gewist</string>
     <string name="countdown_under_an_hour">over minder dan een uur</string>
     <plurals name="countdown_days">
         <item quantity="one">over %d dag</item>
@@ -114,7 +110,7 @@
         <item quantity="one">over %d uur</item>
         <item quantity="other">over %d uur</item>
     </plurals>
-    <string name="recently_deleted_header">Onlangs verwijderd (%1$d)</string>
+    <string name="recently_deleted_header">Prullenbak (%1$d)</string>
     <string name="section_collapsed">samengevouwen</string>
     <string name="section_expanded">uitgevouwen</string>
     <string name="section_show">tonen</string>
@@ -122,7 +118,7 @@
     <string name="attestation_tag_none">geen</string>
     <string name="attestation_tag_android_key_via_client">android-key (doorgegeven aan de browser)</string>
     <string name="never">nooit</string>
-    <string name="delete">Verwijderen</string>
+    <string name="delete">Naar prullenbak verplaatsen</string>
     <string name="cancel">Annuleren</string>
     <string name="edit_name">Naam bewerken</string>
     <string name="edit_name_title">Naam bewerken</string>
@@ -138,19 +134,19 @@
     <string name="refresh_icon">Websitepictogram vernieuwen</string>
     <string name="refresh_icon_busy">Websitepictogram wordt vernieuwd</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">De sleutel van deze code wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
-    <string name="explain_code_tee">De sleutel van deze code wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey.</string>
-    <string name="explain_code_unknown_secure">De sleutel van deze code wordt bewaard in de StrongBox (beveiligingschip) of TEE (vertrouwde uitvoeringsomgeving) van deze telefoon en kan er niet uit worden gekopieerd, zelfs niet door KeltKey. KeltKey kon niet bepalen welke van de twee het is.</string>
-    <string name="explain_code_broken">Deze code staat nog in KeltKey, maar de sleutel ervan in de StrongBox of TEE van de telefoon is verdwenen, dus hij kan geen codes meer tonen.</string>
+    <string name="explain_code_strongbox">De sleutel van deze code wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan niet worden geëxporteerd, zelfs niet door KeltKey. Om hem eruit te krijgen, zou je bijvoorbeeld de chip open moeten slijpen en met lasers moeten aftasten.</string>
+    <string name="explain_code_tee">De sleutel van deze code wordt beschermd door de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan niet worden geëxporteerd, zelfs niet door KeltKey.</string>
+    <string name="explain_code_unknown_secure">De sleutel van deze code wordt bewaard in de beveiligingschip (StrongBox) van deze telefoon of beschermd door de vertrouwde uitvoeringsomgeving (TEE) ervan en kan niet worden geëxporteerd, zelfs niet door KeltKey. KeltKey kon niet vaststellen welke van de twee.</string>
+    <string name="explain_code_broken">Dit item staat nog in KeltKey, maar de sleutel ervan, die werd beschermd door de StrongBox of TEE van de telefoon, is verdwenen, dus KeltKey kan er geen codes meer voor tonen.</string>
     <string name="explain_code_sha1">De site gebruikt SHA-1 voor zijn codes, zoals de meeste sites. De bekende zwakheden van SHA-1 hebben geen invloed op dit gebruik.</string>
     <string name="explain_code_sha256">De site gebruikt SHA-256 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
     <string name="explain_code_sha512">De site gebruikt SHA-512 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
-    <string name="code_deleted_pill">Verwijderd</string>
+    <string name="code_deleted_pill">In prullenbak</string>
     <string name="code_broken_pill">Defect</string>
     <string name="explain_code_deleted">Wordt %1$s definitief verwijderd. Herstel de code om hem te behouden.</string>
     <string name="explain_code_deleted_broken">Wordt %1$s gewist.</string>
-    <string name="code_ghost_row_a11y">verwijderd, wordt %1$s gewist</string>
-    <string name="codes_recently_deleted_header">Onlangs verwijderd (%1$d)</string>
+    <string name="code_ghost_row_a11y">naar prullenbak verplaatst, wordt %1$s gewist</string>
+    <string name="codes_recently_deleted_header">Prullenbak (%1$d)</string>
     <string name="code_label_created">Gemaakt:</string>
     <string name="code_label_last_used">Laatst gebruikt:</string>
     <string name="code_label_scheduled_deletion">Geplande verwijdering:</string>
@@ -158,7 +154,7 @@
     <string name="code_never">nooit</string>
     <string name="code_unnamed_account">Naamloos account</string>
     <string name="code_restore">Herstellen</string>
-    <string name="code_delete">Verwijderen</string>
+    <string name="code_delete">Naar prullenbak verplaatsen</string>
     <string name="code_delete_now">Nu verwijderen</string>
     <string name="code_countdown_under_an_hour">over minder dan een uur</string>
     <plurals name="code_countdown_days">
@@ -186,7 +182,6 @@
     <string name="code_security_level_unknown_secure">StrongBox of TEE</string>
     <string name="nav_codes">Codes</string>
     <string name="nav_passkeys">Toegangssleutels</string>
-    <string name="show_codes">Codes tonen</string>
     <string name="codes_search_hint">Codes zoeken</string>
     <string name="codes_search_no_match">Er komen geen codes overeen met ‘%1$s’</string>
     <string name="codes_empty">Nog geen codes. Tik op + om er een toe te voegen.</string>
@@ -207,7 +202,7 @@
     <string name="origin_detail_typed">Met de hand ingevoerd</string>
     <string name="origin_detail_imported">Geïmporteerd uit een andere authenticator-app</string>
     <string name="copies_title">Waar kopieën van deze sleutel kunnen bestaan</string>
-    <string name="copies_keltkey">KeltKey bewaart deze sleutel in de StrongBox of TEE. Hij kan niet uit KeltKey worden gekopieerd.</string>
+    <string name="copies_keltkey">KeltKey bewaart deze sleutel beschermd door de StrongBox of TEE van de telefoon. Hij kan niet worden geëxporteerd, zelfs niet door KeltKey.</string>
     <string name="copies_however">De sleutel kan echter nog op andere plekken bestaan:</string>
     <string name="copies_imported_camera">De sleutel is geïmporteerd uit een andere authenticator-app, die hem nog bewaart en opnieuw kan exporteren. De QR-code van de export werd op een scherm getoond, dus er kan nog een screenshot of foto van bestaan.</string>
     <string name="copies_imported_gallery">De sleutel is geïmporteerd uit een andere authenticator-app, die hem nog bewaart en opnieuw kan exporteren. De export kwam als afbeeldingsbestand: zolang dat niet overal is verwijderd, ook uit cloudsynchronisatie, de prullenbak van de galerij en back-ups, kunnen de sleutels van al zijn accounts er nog uit worden gekopieerd.</string>
@@ -249,7 +244,6 @@
     <string name="icon_offer_set_domain">Domein instellen op %1$s</string>
     <string name="picture_delete_export">Verwijder nu alle afbeeldingen van deze export: samen bevatten ze de geheime sleutels van al zijn accounts, en iedereen die ze in handen krijgt, kan dezelfde codes maken.</string>
     <string name="code_manage">Code beheren</string>
-    <string name="try_strongbox_again">StrongBox opnieuw proberen voor %1$s</string>
     <string name="prompt_delete_code_title">Code voor %1$s definitief verwijderen</string>
     <string name="prompt_delete_code_subtitle">Schakel eerst 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>
     <string name="label_origin">Herkomst:</string>
@@ -264,7 +258,7 @@
     <string name="domain_error_invalid">Voer een domein in, zoals example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Code voor %1$s tonen</string>
-    <string name="code_ghost_warning">Verwijderd. Schakel nu 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>
+    <string name="code_ghost_warning">Naar prullenbak verplaatst. Schakel nu 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>
     <string name="code_key_destroyed">Sleutel vernietigd</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">tonen</string>
@@ -272,7 +266,7 @@
     <string name="add_code">Code toevoegen</string>
     <string name="code_backup_reminder">Vergeet niet de QR-code ook te scannen of de geheime sleutel in te voeren op een ander apparaat met KeltKey, of de herstelcodes van de site op te slaan.</string>
     <string name="backup_heading">Zorg voor een back-up</string>
-    <string name="code_import_description">KeltKey bewaart de geïmporteerde codes in de StrongBox of TEE van je telefoon. Ze kunnen later niet opnieuw worden geëxporteerd. Wil je een back-up, laat ze dan in je andere authenticator-app staan, voeg ze toe op een ander apparaat met KeltKey of sla de herstelcodes van de sites op.</string>
+    <string name="code_import_description">KeltKey bewaart de geïmporteerde codes beschermd door de StrongBox of TEE van je telefoon. Ze kunnen later niet opnieuw worden geëxporteerd. Wil je een back-up, laat ze dan in je andere authenticator-app staan, voeg ze toe op een ander apparaat met KeltKey of sla de herstelcodes van de sites op.</string>
     <string name="text_title">Codegegevens invoeren</string>
     <string name="secret_label">Geheime sleutel</string>
     <string name="issuer_label">Uitgever</string>
@@ -296,12 +290,8 @@
     <string name="code_rejected_retry">Code geweigerd, opnieuw proberen</string>
     <string name="code_rejected_retry_subtext">KeltKey slaat de sleutel anders op</string>
     <string name="code_rejected_cancel">Code geweigerd, annuleren</string>
-    <string name="strongbox_stop_title">StrongBox blijft mislukken</string>
-    <string name="strongbox_stop_body">Codes van StrongBox-sleutels voor %1$s zijn minstens drie keer achter elkaar geweigerd. KeltKey kan nieuwe %1$s-codes alleen in de TEE opslaan.</string>
-    <string name="strongbox_stop">StrongBox niet meer gebruiken voor %1$s</string>
-    <string name="strongbox_keep">Blijven proberen</string>
-    <string name="code_error_software">Deze telefoon kon de sleutel niet in de StrongBox of TEE opslaan, dus KeltKey heeft de code geweigerd.</string>
-    <string name="code_error_import">KeltKey kon de sleutel niet in de StrongBox of TEE opslaan. Probeer het opnieuw.</string>
+    <string name="code_error_software">De sleutel kon niet worden beschermd door de StrongBox of TEE van de telefoon, dus KeltKey heeft de code geweigerd.</string>
+    <string name="code_error_import">KeltKey kon de sleutel niet zo importeren dat hij wordt beschermd door de StrongBox of TEE van de telefoon. Probeer het opnieuw.</string>
     <string name="code_error_save">KeltKey kon de code niet opslaan. Probeer het opnieuw.</string>
     <string name="code_error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
     <string name="camera_title">QR-code scannen</string>
@@ -332,4 +322,46 @@
     </plurals>
     <string name="import_batch_progress">QR-code %1$d van %2$d gescand. Scan de volgende QR-code van de export.</string>
     <string name="import_batch_duplicate">Deze QR-code is al gescand.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Instellingen</string>
+    <string name="nav_settings_off">Instellingen, %1$s staat uit</string>
+    <string name="setup_step_intro">Zet %1$s aan als provider van toegangssleutels om het instellen af te ronden. Tot die tijd kan %1$s geen toegangssleutels maken.</string>
+    <string name="settings_provider_heading">Provider van toegangssleutels</string>
+    <string name="provider_off_card">%1$s staat uit als provider van toegangssleutels, dus sites kunnen je %1$s-toegangssleutels niet gebruiken.</string>
+    <string name="provider_off_card_dismiss">Sluiten</string>
+    <string name="info_codes_intro">TOTP-codes zijn de eenmalige codes waar veel sites om vragen als je inlogt. %1$s bewaart ze als ze in %2$s aanstaan. Elke code wordt pas getoond nadat je hebt bevestigd met je vingerafdruk, gezicht of schermvergrendeling. Net als bij een hardwaretoken kan het geheim van een code van %1$s niet uit de hardware van je telefoon worden geëxporteerd, dus het kan niet worden gesynchroniseerd en er kan geen back-up van worden gemaakt.</string>
+    <string name="info_codes_add_heading">Een code toevoegen</string>
+    <string name="info_codes_add">1. Als een site een QR-code voor een authenticator-app toont, tik je op + in de weergave Codes van %1$s en scan je de code.\n2. In plaats van te scannen kun je op ‘In plaats daarvan tekst gebruiken’ tikken om de geheime sleutel te typen, of op ‘In plaats daarvan afbeelding gebruiken’ om een afbeelding van de QR-code te kiezen.\n3. Als je codes uit Google Authenticator wilt overzetten, scan je de export-QR-codes daarvan op dezelfde manier.</string>
+    <string name="screen_lock_heading">Schermvergrendeling nodig</string>
+    <string name="screen_lock_text">Alle sleutels van %1$s worden beschermd door de StrongBox of TEE van de telefoon, en daarvoor is een schermvergrendeling vereist. Stel een schermvergrendeling in om %1$s te gebruiken.</string>
+    <string name="screen_lock_destroyed_heading">Sleutels vernietigd</string>
+    <string name="screen_lock_destroyed">Toen de schermvergrendeling werd verwijderd, heeft Android alle sleutels van %1$s vernietigd. Je bestaande toegangssleutels en TOTP-codes van %1$s werken niet meer.</string>
+    <string name="screen_lock_button">Schermvergrendeling instellen</string>
+    <string name="settings_totp_heading">TOTP-codes</string>
+    <string name="settings_totp_explanation">%1$s kan ook TOTP-codes bewaren, de eenmalige codes waar veel sites om vragen als je inlogt. Als dit uitstaat, wordt het tabblad Codes verborgen en blijven je codes bewaard.</string>
+    <string name="settings_totp_toggle">TOTP-codes in %1$s aanzetten</string>
+    <string name="settings_key_storage_heading">Sleutelopslag voor codes</string>
+    <string name="settings_strongbox_explanation">Kies per algoritme waar %1$s de sleutels van nieuwe codes bewaart. Met StrongBox probeert %1$s eerst StrongBox en gebruikt de TEE als dat mislukt. %1$s zet een algoritme zelf op TEE als StrongBox ervoor mislukt: als StrongBox een sleutel weigert, of als codes uit StrongBox drie keer achter elkaar worden afgewezen. Je kunt altijd terugschakelen. Bestaande codes worden niet gewijzigd.</string>
+    <string name="settings_start_view_heading">Startweergave</string>
+    <string name="settings_start_view">Het tabblad dat %1$s toont bij het openen. Zolang TOTP-codes uitstaan, opent %1$s altijd op het tabblad Toegangssleutels.</string>
+    <string name="strongbox_off_import_failed">StrongBox is mislukt voor %1$s, dus deze code gebruikt de TEE. %2$s probeert StrongBox niet meer voor nieuwe %1$s-codes; je kunt in Instellingen terugschakelen naar StrongBox.</string>
+    <string name="strongbox_off_rejected">Codes uit StrongBox zijn drie keer achter elkaar geweigerd voor %1$s, dus deze code gebruikt de TEE. %2$s probeert StrongBox niet meer voor nieuwe %1$s-codes; je kunt in Instellingen terugschakelen naar StrongBox.</string>
+    <string name="info_passkeys_intro">Met toegangssleutels log je zonder wachtwoord in bij sites. Een toegangssleutel van %1$s kan niet uit de hardware van je telefoon worden geëxporteerd, dus net als bij een hardwarebeveiligingssleutel kan hij niet worden gesynchroniseerd en kan er geen back-up van worden gemaakt.</string>
+    <string name="info_keltkey_intro">%1$s bewaart de geheime sleutels van je toegangssleutels, en eventueel van TOTP-codes, beschermd door de hardware van je telefoon. Waar mogelijk wordt een sleutel bewaard in de beveiligingschip (StrongBox) van de telefoon; anders wordt hij beschermd door de vertrouwde uitvoeringsomgeving (TEE) van de telefoon. Hoe dan ook kan de sleutel niet uit de telefoon worden geëxporteerd, zelfs niet door %1$s. Om hem te stelen, zou een aanval op de hardware of de TEE van de telefoon nodig zijn.</string>
+    <string name="info_keltkey_passkeys">De privésleutel van een toegangssleutel wordt vanaf het moment dat hij wordt gemaakt beschermd door de StrongBox of TEE van de telefoon, dus hij heeft nooit ergens anders bestaan. Omdat hij niet kan worden geëxporteerd, is hij zo veilig als de hardware van je telefoon toelaat.</string>
+    <string name="info_keltkey_codes">De sleutel van een TOTP-code komt van buiten, bijvoorbeeld uit de QR-code van de site, een ingetypt geheim of een andere authenticator-app, en wordt zo geïmporteerd dat hij wordt beschermd door de StrongBox of TEE van de telefoon. Vanaf dan kan ook hij niet uit je telefoon worden geëxporteerd, en om hem te stelen, zou een aanval op de hardware of de TEE van de telefoon nodig zijn. Maar er bestaan elders kopieën: de site moet de sleutel ook kennen, omdat het een gedeeld geheim is, en de bron waar hij vandaan kwam, heeft hem misschien nog. Je telefoon kan alleen garanderen dat de sleutel niet uit de telefoon zelf kan worden gestolen.</string>
+    <string name="info_open_tab">openen</string>
+    <string name="settings_provider_intro">Apps en browsers kunnen je %1$s-toegangssleutels alleen gebruiken zolang %1$s aanstaat als provider van toegangssleutels in de instellingen van Android. %1$s werkt naast je wachtwoordmanager, die je wachtwoorden blijft invullen:</string>
+    <string name="info_licenses_heading">Opensource-licenties</string>
+    <string name="info_notices_heading">Juridische kennisgevingen</string>
+    <string name="info_components_heading">Opgenomen componenten</string>
+    <string name="info_codes_settings_link">Instellingen</string>
+    <string name="recovery_heading">Deze toegangssleutel herstellen</string>
+    <string name="recovery_intro">De privésleutel van deze toegangssleutel is verdwenen, dus je kunt er niet meer mee inloggen. Zo herstel je hem:</string>
+    <string name="recovery_step_sign_in">1. Log in bij de site met de andere inlogmethode die je ervoor hebt ingesteld: %1$s op een ander apparaat, een fysieke beveiligingssleutel, een authenticator-app op een ander apparaat of een herstelcode die je op een veilige plek hebt bewaard.</string>
+    <string name="recovery_steps">2. Verwijder in de beveiligingsinstellingen van het account de oude toegangssleutel van deze telefoon uit de lijst met toegangssleutels van de site, als die erin staat, en voeg een nieuwe toe met %1$s. Let op dat je niet per ongeluk de items van je andere apparaten of beveiligingssleutels uit die lijst verwijdert: die toegangssleutels werken nog steeds, maar sites benoemen de items vaak alleen naar de leverancier die de toegangssleutel opslaat.\n3. Verwijder dit defecte item uit %1$s.</string>
+    <string name="code_recovery_heading">Deze code herstellen</string>
+    <string name="code_recovery_intro">De sleutel van deze code is verdwenen, dus %1$s kan er geen codes meer voor tonen. Zo herstel je hem:</string>
+    <string name="code_recovery_steps">2. Stel in de beveiligingsinstellingen van het account opnieuw een authenticator-app in. Daarmee ontstaat een nieuwe sleutel.\n3. Zorg dat je de nieuwe QR-code scant met %1$s en met elk ander apparaat of elke andere app die tot nu toe codes voor dit account toonde: de nieuwe sleutel maakt hun oude codes waardeloos.\n4. Verwijder dit defecte item uit %1$s.</string>
 </resources>

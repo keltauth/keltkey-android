@@ -1,3 +1,8 @@
+import groovy.json.JsonOutput
+import java.io.IOException
+import java.util.zip.ZipException
+import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -5,6 +10,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 // Optional dev signing key for debug builds (see README). All four variables or none.
@@ -27,6 +33,12 @@ val useDevKeystore = devKeystoreMissing.isEmpty()
 if (useDevKeystore && !file(devKeystore.getValue("KELTKEY_DEV_KEYSTORE_FILE")!!).exists()) {
     throw GradleException("The file named by KELTKEY_DEV_KEYSTORE_FILE does not exist.")
 }
+
+// The product name is defined once, in values/strings.xml; app_name derives from it (setup-settings-info-tabs M20, T14).
+val productName: String = providers
+    .fileContents(layout.projectDirectory.file("src/main/res/values/strings.xml")).asText.get()
+    .let { Regex("""<string name="product_name" translatable="false">([A-Za-z0-9 ]+)</string>""").find(it)?.groupValues?.get(1) }
+    ?: throw GradleException("values/strings.xml needs <string name=\"product_name\" translatable=\"false\"> with letters, digits and spaces only.")
 
 android {
     namespace = "net.keltsch.keltkey"
@@ -54,6 +66,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "$productName Beta")
             signingConfigs.findByName("dev")?.let { signingConfig = it }
             // Pseudolocales for layout/i18n testing: en-XA (accented, expanded text) and
             // ar-XB (RTL, mirrored text), generated for debug builds only. Both are selectable as
@@ -61,7 +74,9 @@ android {
             // picker (it is listed in res/xml/locales_config.xml).
             isPseudoLocalesEnabled = true
         }
-        // release keeps the defaults: no signing config.
+        release {
+            resValue("string", "app_name", productName)
+        }
     }
 
     compileOptions {
@@ -71,6 +86,7 @@ android {
 
     buildFeatures {
         compose = true
+        resValues = true
     }
 }
 
@@ -84,6 +100,101 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// The open-source license list (setup-settings-info-tabs M27, T17): generated at build time; no AboutLibraries runtime library.
+aboutLibraries {
+    offlineMode = true                    // no download during the build; the texts are in aboutlibraries/licenses
+    collect {
+        configPath = file("aboutlibraries")
+        includePlatform = false           // BOMs are not shipped code
+    }
+    export {
+        excludeFields.addAll("description", "website", "developers", "organization", "scm", "funding")
+    }
+}
+
+/**
+ * LICENSE and the NOTICE files of a variant's runtime artifacts, as raw resources (setup-settings-info-tabs M27, T18):
+ * `raw/keltkey_license.txt`, a byte-for-byte copy of the repository's LICENSE, and `raw/third_party_notices.json`
+ * with the contents of every NOTICE file (Apache License 2.0 §4(d)) in each `.jar`, in each `.aar` and in every
+ * `.jar` inside an `.aar`. AboutLibraries collects no NOTICE files (§9.3). An artifact that cannot be read fails the
+ * build, because a list without an existing NOTICE file would break §4(d).
+ */
+abstract class CollectLicenseTexts : DefaultTask() {
+    @get:Input abstract val artifactIds: ListProperty<String>               // "group:name:version", in the order of artifactFiles
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val artifactFiles: ConfigurableFileCollection
+    // The same files as a list, paired by index with artifactIds; the file collection above drops duplicates.
+    @get:Internal abstract val artifactList: ListProperty<File>
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val keltKeyLicense: RegularFileProperty
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun collect() {
+        val ids = artifactIds.get()
+        val files = artifactList.get()
+        if (ids.size != files.size) throw GradleException("$name: ${ids.size} artifact ids for ${files.size} artifact files")
+        val raw = outputDirectory.get().asFile.resolve("raw")
+        outputDirectory.get().asFile.deleteRecursively()
+        raw.mkdirs()
+        keltKeyLicense.get().asFile.copyTo(raw.resolve("keltkey_license.txt"))
+
+        val notices = mutableListOf<Map<String, String>>()
+        ids.zip(files).distinct().forEach { (id, file) ->
+            val uniqueId = id.substringBeforeLast(':')
+            val version = id.substringAfterLast(':')
+            fun add(path: String, bytes: ByteArray) {
+                notices += mapOf("uniqueId" to uniqueId, "version" to version, "path" to path, "content" to bytes.toString(Charsets.UTF_8))
+            }
+            try {
+                when (file.extension) {
+                    "jar" -> ZipFile(file).use { zip ->
+                        zip.entries().asSequence().filter { isNotice(it.name) }.forEach { add(it.name, zip.getInputStream(it).readBytes()) }
+                    }
+                    "aar" -> ZipFile(file).use { zip ->
+                        zip.entries().asSequence().forEach { entry ->
+                            if (isNotice(entry.name)) add(entry.name, zip.getInputStream(entry).readBytes())
+                            if (!entry.isDirectory && entry.name.endsWith(".jar")) {
+                                ZipInputStream(zip.getInputStream(entry)).use { nested ->
+                                    generateSequence { nested.nextEntry }.filter { isNotice(it.name) }
+                                        .forEach { add("${entry.name}!/${it.name}", nested.readBytes()) }
+                                }
+                            }
+                        }
+                    }
+                    else -> logger.info("$name: skipping ${file.name} of $id, neither a jar nor an aar")
+                }
+            } catch (e: ZipException) {
+                throw GradleException("$name: cannot read $id for NOTICE files", e)
+            } catch (e: IOException) {
+                throw GradleException("$name: cannot read $id for NOTICE files", e)
+            }
+        }
+        val sorted = notices.sortedWith(compareBy({ it.getValue("uniqueId") }, { it.getValue("path") }))
+        raw.resolve("third_party_notices.json").writeText(JsonOutput.toJson(mapOf("notices" to sorted)), Charsets.UTF_8)
+    }
+
+    private fun isNotice(path: String): Boolean =
+        !path.endsWith("/") && NOTICE_NAME.matches(path.substringAfterLast('/'))
+
+    private companion object {
+        val NOTICE_NAME = Regex("(?i)NOTICE(\\.(txt|md))?")
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        val task = tasks.register<CollectLicenseTexts>("collect${name}LicenseTexts") {
+            val artifacts = variant.runtimeConfiguration.incoming.artifacts.resolvedArtifacts
+            artifactIds.set(artifacts.map { all -> all.map { it.id.componentIdentifier.displayName } })
+            artifactList.set(artifacts.map { all -> all.map { it.file } })
+            artifactFiles.from(artifactList)
+            keltKeyLicense.set(rootProject.layout.projectDirectory.file("LICENSE"))
+            outputDirectory.set(layout.buildDirectory.dir("generated/licenseTexts/${variant.name}/res"))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(task, CollectLicenseTexts::outputDirectory)
+    }
+}
+
 // TranslationCatalogTest reads the i18n catalog, the registry and the string resources; declare them
 // so that a change to any of them re-runs the unit tests (.kiro/steering/keltkey-i18n.md).
 val i18nFiles = files(
@@ -91,8 +202,20 @@ val i18nFiles = files(
     rootProject.file("i18n/LANGUAGES.md"),
     fileTree("src/main/res") { include("values*/strings.xml", "xml/locales_config.xml") },
 )
+// LicenseDataTest checks the release variant's generated license data (setup-settings-info-tabs T20, §9.3).
+val aboutLibrariesJson = layout.buildDirectory.file("generated/aboutLibraries/release/res/raw/aboutlibraries.json")
+val licenseTextsDir = layout.buildDirectory.dir("generated/licenseTexts/release/res/raw")
 tasks.withType<Test>().configureEach {
     inputs.files(i18nFiles).withPropertyName("i18nFiles").withPathSensitivity(PathSensitivity.RELATIVE)
+    dependsOn("prepareLibraryDefinitionsRelease", "collectReleaseLicenseTexts")
+    systemProperty("keltkey.aboutLibrariesJson", aboutLibrariesJson.get().asFile.absolutePath)
+    systemProperty("keltkey.licenseTextsDir", licenseTextsDir.get().asFile.absolutePath)
+    inputs.files(
+        aboutLibrariesJson,
+        licenseTextsDir,
+        rootProject.file("gradle/libs.versions.toml"),
+        file("build.gradle.kts"),
+    ).withPropertyName("licenseData").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {

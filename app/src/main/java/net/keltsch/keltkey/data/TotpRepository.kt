@@ -38,6 +38,9 @@ class TotpRepository(
     /** The aliases every row names, for the startup cleanup (M11). */
     suspend fun allAliases(): List<String> = dao.allAliases()
 
+    /** Whether any code row exists, trashed ones included, for the screen-lock gate's note (setup-settings-info-tabs M3, T10). */
+    suspend fun hasAny(): Boolean = dao.any()
+
     /** An imported entry (M6): its alias is the only one, nothing to discard. */
     suspend fun insertImported(entity: TotpEntity) = dao.insert(entity)
 

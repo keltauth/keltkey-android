@@ -35,9 +35,9 @@ import net.keltsch.keltkey.R
 @Composable
 fun WelcomeScreen(onContinue: (String) -> Unit) {
     var checked by rememberSaveable { mutableStateOf(false) }
-    val appName = stringResource(R.string.app_name)
+    val productName = stringResource(R.string.product_name)
     // Resolved once: the label shown is exactly the text stored on Continue (store-accepted-condition-text T5).
-    val statement = stringResource(R.string.welcome_confirm, appName)
+    val statement = stringResource(R.string.welcome_confirm, productName)
     Scaffold { padding ->
         Column(
             Modifier

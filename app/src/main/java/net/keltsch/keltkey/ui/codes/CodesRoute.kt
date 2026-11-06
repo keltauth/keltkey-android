@@ -25,7 +25,6 @@ import kotlinx.coroutines.launch
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.TotpChannel
 import net.keltsch.keltkey.data.TotpEntity
-import net.keltsch.keltkey.totp.TotpAlgorithm
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
 import net.keltsch.keltkey.ui.credentials.listCollator
 import net.keltsch.keltkey.ui.credentials.trashHeaderToggles
@@ -71,8 +70,6 @@ fun CodesRoute(
     onRefreshIcon: (TotpEntity) -> Unit,
     refreshing: Set<String>,
     onOpenInfo: () -> Unit,
-    stoppedAlgorithms: List<TotpAlgorithm>,
-    onTryStrongBox: (TotpAlgorithm) -> Unit,
     addVm: AddCodeViewModel,
     /** The check screen's prompt for the current key (§7.6); `MainActivity` runs it under its one-prompt guard. */
     onCheckPrompt: () -> Unit,
@@ -85,6 +82,8 @@ fun CodesRoute(
     /** Just before each permission request (T21). */
     onCameraRequesting: () -> Unit,
     onOpenCameraSettings: () -> Unit,
+    /** The "turned off" card of the list (setup-settings-info-tabs §4). */
+    offCard: @Composable () -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -222,7 +221,6 @@ fun CodesRoute(
             onAccept = addVm::accept,
             onRetry = addVm::rejectRetry,
             onCancel = addVm::rejectCancel,
-            onStopAnswered = addVm::stopOfferAnswered,
         )
     } else if (resultShown != null) {
         ResultScreen(
@@ -261,10 +259,9 @@ fun CodesRoute(
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
             onOpenInfo = onOpenInfo,
-            stoppedAlgorithms = stoppedAlgorithms,
-            onTryStrongBox = onTryStrongBox,
             onAdd = { screen = plusTarget(checkCamera()) },
             snackbarHostState = snackbarHostState,
+            offCard = offCard,
             navigationBar = navigationBar,
         )
     }

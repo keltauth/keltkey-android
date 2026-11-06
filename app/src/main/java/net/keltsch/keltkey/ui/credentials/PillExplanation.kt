@@ -20,14 +20,14 @@ enum class PillExplanation(
     @param:StringRes val body: Int,
     /** The body takes the countdown text (e.g. "in 29 days") as %1$s. */
     val takesCountdown: Boolean = false,
-    /** The body takes the app name as %1$s. */
-    val takesAppName: Boolean = false,
+    /** The body takes the product name (`product_name`) as %1$s (setup-settings-info-tabs M20). */
+    val takesProductName: Boolean = false,
 ) {
     STRONGBOX(R.string.security_level_strongbox, R.string.explain_strongbox),
     TEE(R.string.security_level_tee, R.string.explain_tee),
     SECURE_HARDWARE(R.string.security_level_unknown_secure, R.string.explain_unknown_secure),
-    ATTESTED(R.string.attestation_pill, R.string.explain_attested, takesAppName = true),
-    ATTESTED_VIA_CLIENT(R.string.attestation_pill, R.string.explain_attested_via_client, takesAppName = true),
+    ATTESTED(R.string.attestation_pill, R.string.explain_attested, takesProductName = true),
+    ATTESTED_VIA_CLIENT(R.string.attestation_pill, R.string.explain_attested_via_client, takesProductName = true),
     BROKEN(R.string.broken_pill, R.string.explain_broken),
     DELETED(R.string.deleted_pill, R.string.explain_deleted, takesCountdown = true),
     DELETED_BROKEN(R.string.deleted_pill, R.string.explain_deleted_broken, takesCountdown = true),

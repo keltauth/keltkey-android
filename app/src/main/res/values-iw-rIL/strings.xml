@@ -17,7 +17,7 @@
     <string name="security_level_unknown_secure">StrongBox או TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">האפליקציה KeltKey יוצרת ושומרת את מפתח הגישה ב-StrongBox או ב-TEE של הטלפון הזה. אי אפשר להעתיק אותו, לסנכרן אותו או לגבות אותו. חשוב לוודא שאפשר להיכנס לחשבון הזה, גם בלי הטלפון הזה, למשל עם מפתח גישה במכשיר אחר.</string>
+    <string name="create_entry_description">האפליקציה KeltKey שומרת את מפתח הגישה כשהוא מוגן על ידי ה-StrongBox או ה-TEE של הטלפון הזה. אי אפשר לייצא אותו, לסנכרן אותו או לגבות אותו. חשוב לוודא שאפשר להיכנס לחשבון הזה, גם בלי הטלפון הזה, למשל עם מפתח גישה במכשיר אחר.</string>
     <string name="prompt_create_title">יצירת מפתח גישה ל-%1$s</string>
     <string name="prompt_get_title">כניסה לחשבון ב-%1$s</string>
 
@@ -31,20 +31,20 @@
     <string name="error_not_allowed">האימות נכשל או שהזמן הקצוב הסתיים. צריך לנסות שוב מאוחר יותר.</string>
     <string name="error_strongbox_retry">האחסון בשבב האבטחה (StrongBox) נכשל במכשיר הזה. צריך לנסות שוב; מעכשיו האפליקציה KeltKey תשתמש בסביבת המחשוב האמינה (TEE) של הטלפון.</string>
     <string name="error_key_invalidated">מפתח הגישה הזה הושמד כשנעילת המסך הוסרה. צריך למחוק אותו ב-KeltKey וליצור באתר מפתח גישה חדש.</string>
-    <string name="error_software_key_refused">הטלפון הזה לא הצליח לשמור את המפתח ב-StrongBox או ב-TEE, ולכן האפליקציה KeltKey סירבה ליצור את מפתח הגישה.</string>
-    <string name="error_key_generation_failed">האפליקציה KeltKey לא הצליחה ליצור מפתח ב-StrongBox או ב-TEE. צריך לנסות שוב.</string>
+    <string name="error_software_key_refused">לא הייתה אפשרות להגן על המפתח באמצעות ה-StrongBox או ה-TEE של הטלפון, ולכן האפליקציה KeltKey סירבה ליצור את מפתח הגישה.</string>
+    <string name="error_key_generation_failed">האפליקציה KeltKey לא הצליחה ליצור מפתח שמוגן על ידי ה-StrongBox או ה-TEE של הטלפון. צריך לנסות שוב.</string>
     <string name="error_credential_not_found">מפתח הגישה הזה כבר לא זמין ב-KeltKey.</string>
     <string name="error_welcome_not_accepted">לפני שיוצרים מפתח גישה, צריך לפתוח את KeltKey ולאשר שאפשר להיכנס לחשבון גם בלי הטלפון הזה.</string>
     <string name="error_internal">משהו השתבש ב-KeltKey. צריך לנסות שוב.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">האפליקציה KeltKey הופכת את הטלפון הזה למפתח אבטחה. כל מפתח גישה נוצר ב-StrongBox (שבב האבטחה) או ב-TEE (סביבת המחשוב האמינה) של הטלפון, ואי אפשר להעתיק אותו החוצה אף פעם – אפילו לא ב-KeltKey. כמו מפתח אבטחה פיזי, הוא לא מסונכרן ולא מגובה.</string>
+    <string name="onboarding_what">האפליקציה KeltKey הופכת את הטלפון הזה למפתח אבטחה. כל מפתח גישה שמור בשבב האבטחה (StrongBox) של הטלפון או מוגן על ידי סביבת המחשוב האמינה (TEE) שלו, ואי אפשר לייצא אותו אף פעם – אפילו לא ב-KeltKey. כמו מפתח אבטחה פיזי, הוא לא מסונכרן ולא מגובה. האפליקציה KeltKey שומרת גם קודי TOTP, הקודים החד-פעמיים שאתרים רבים מבקשים בכניסה לחשבון, והמפתחות שלהם מוגנים על ידי אותו StrongBox או TEE.</string>
     <string name="info_title">מידע</string>
     <string name="warning_heading">אזהרה: אין גיבוי</string>
     <string name="welcome_lose_access">האפליקציה %1$s מתנהגת כמו מפתח אבטחה פיזי: אם מאפסים אותה או אם הטלפון הולך לאיבוד, מאבדים את הגישה לכל מפתחות הגישה וקודי ה-TOTP שבה.</string>
     <string name="welcome_reset">עם זאת, קל יותר לאפס את %1$s בטעות מאשר מפתח פיזי. הסרת ההתקנה של %1$s, \"מחיקת כל הנתונים מהאחסון\", איפוס להגדרות המקוריות, איפוס על ידי מנהל המכשיר או הסרת נעילת המסך משמידים לצמיתות את כל מפתחות הגישה וקודי ה-TOTP של %1$s.</string>
-    <string name="welcome_no_backup">אין גיבוי. חשוב לוודא שאפשר להיכנס לכל חשבון שבו משתמשים ב-%1$s, גם בלי הטלפון הזה, למשל עם מפתח גישה או קוד TOTP במכשיר אחר או עם קודי שחזור שנשמרים במקום בטוח. האפליקציה %1$s מוסיפה נוחות בטלפון הזה, אבל אסור שהיא תהיה אי פעם הדרך היחידה שלך להיכנס לחשבון.</string>
-    <string name="welcome_sync">אם רוצים שמפתחות הגישה יסונכרנו, כדאי להשתמש במקום זאת במנהל הסיסמאות של הטלפון. האפליקציה %1$s אף פעם לא משתפת מפתחות, וזה מכוון: המטרה היא רמת אבטחה זהה לזו של מפתח אבטחה פיזי.</string>
+    <string name="welcome_no_backup">מכיוון שהמפתחות מוגנים על ידי ה-StrongBox או ה-TEE של הטלפון ואי אפשר לייצא אותם, אי אפשר לסנכרן אותם עם מכשירים אחרים וגם לא לגבות אותם. לכן חשוב לוודא שאפשר להיכנס לכל חשבון שבו משתמשים ב-%1$s, גם בלי הטלפון הזה, למשל עם מפתח גישה או קוד TOTP במכשיר אחר או עם קודי שחזור שנשמרים במקום בטוח. האפליקציה %1$s מוסיפה נוחות בטלפון הזה, אבל אסור שהיא תהיה אי פעם הדרך היחידה שלך להיכנס לחשבון.</string>
+    <string name="welcome_sync">אם רוצים שמפתחות הגישה יסונכרנו, כדאי להשתמש במקום זאת במנהל הסיסמאות של הטלפון, ולקודי TOTP מסונכרנים – באפליקציית אימות שמסנכרנת. האפליקציה %1$s אף פעם לא משתפת מפתחות, וזה מכוון: המטרה היא רמת אבטחה זהה לזו של מפתח אבטחה פיזי.</string>
     <string name="welcome_confirm">לא אסתמך רק על %1$s: אדאג שאוכל להיכנס לכל חשבון שבו אשתמש במפתחות גישה או בקודי TOTP של %1$s, גם בלי הטלפון הזה, למשל עם מפתח גישה או קוד TOTP במכשיר אחר או עם קודי שחזור שנשמרים במקום בטוח.</string>
     <string name="welcome_confirmed_on">אושר ב-%1$s:</string>
     <string name="continue_button">המשך</string>
@@ -53,24 +53,20 @@
     <string name="onboarding_setup_steps">1. משאירים את מנהל הסיסמאות בתור \"השירות הרצוי\".\n2. מפעילים את %1$s בקטע \"שירותים נוספים\".</string>
     <string name="open_passkey_settings">פתיחת ההגדרות של מפתחות הגישה</string>
     <string name="settings_fallback">פותחים את הגדרות › סיסמאות, מפתחות גישה וחשבונות.</string>
-    <string name="status_enabled">האפליקציה %1$s מופעלת</string>
-    <string name="status_disabled">עדיין לא הופעלה</string>
-    <string name="status_unknown">הסטטוס לא ידוע</string>
+    <string name="status_enabled">מופעלת.</string>
+    <string name="status_disabled">מושבתת. צריך להפעיל את %1$s בהגדרות של מפתחות הגישה ב-Android.</string>
+    <string name="status_unknown">הסטטוס לא ידוע: צריך לוודא ש-%1$s מופעלת בהגדרות של מפתחות הגישה ב-Android.</string>
     <string name="onboarding_service_limit">מערכת Android מאפשרת רק מספר מוגבל של שירותים מופעלים (בדרך כלל 5, כולל השירות הרצוי). אם אי אפשר להפעיל את KeltKey, צריך להשבית שירות שלא משתמשים בו.</string>
     <string name="onboarding_not_preferred">אין להגדיר את %1$s בתור \"השירות הרצוי\": האפליקציה לא יכולה למלא סיסמאות.</string>
-    <string name="onboarding_create_heading">יצירת מפתח גישה</string>
+    <string name="onboarding_create_heading">יצירת מפתח גישה בטלפון הזה</string>
     <string name="onboarding_create">1. פותחים בדפדפן אתר שתומך במפתחות גישה ונכנסים לחשבון.\n2. בהגדרות האבטחה של החשבון, בוחרים להוסיף מפתח גישה.\n3. מערכת Android מציעה קודם את השירות הרצוי. לוחצים על \"שמירה בדרך אחרת\" ← %1$s.</string>
     <string name="onboarding_create_try">לניסיון ראשון אפשר להשתמש באתר ההדגמה של מפתחות גישה webauthn.io: מזינים שם משתמש כלשהו ולוחצים על \"Register\".</string>
     <string name="info_computer_heading">יצירת מפתח גישה ממחשב</string>
-    <string name="info_computer_summary">סריקת קוד QR עם הטלפון הזה</string>
     <string name="info_computer_steps">1. בדפדפן של המחשב, נכנסים לחשבון באתר ובוחרים להוסיף מפתח גישה. כשהדפדפן מציע להשתמש בטלפון או במכשיר אחר, בוחרים באפשרות הזו; הדפדפן מציג קוד QR.\n2. סורקים את קוד ה-QR עם המצלמה של הטלפון הזה. בשני המכשירים צריך להפעיל Bluetooth.\n3. בטלפון, בוחרים ב-%1$s (אם היא לא מופיעה ברשימה, קודם לוחצים על \"שמירה בדרך אחרת\") ומאשרים בטביעת אצבע, בזיהוי פנים או בנעילת המסך.</string>
     <string name="attestation_heading">אטסטציה</string>
-    <string name="attestation_on">פועל</string>
-    <string name="attestation_off">מושבת</string>
     <string name="attestation_toggle">שליחת אטסטציה כשאתר מבקש אותה</string>
-    <string name="attestation_explanation">כשההגדרה פועלת, האפליקציה %1$s מוכיחה לאתר שמפתח הגישה שלך שמור ב-StrongBox (שבב האבטחה) או ב-TEE (סביבת המחשוב האמינה) של הטלפון ואי אפשר להעתיק אותו החוצה, בדיוק כמו מפתח אבטחה פיזי. לשם כך, הטלפון חותם על הרישום בתעודה משלו, כמו כל שבב אבטחה. אתרים שמקבלים את האטסטציה עשויים לזהות שכמה מפתחות גישה נרשמו באותו טלפון.</string>
+    <string name="attestation_explanation">כשההגדרה פועלת, האפליקציה %1$s מוכיחה לאתר שמפתח הגישה שלך שמור בשבב האבטחה (StrongBox) של הטלפון או מוגן על ידי סביבת המחשוב האמינה (TEE) שלו, ושאי אפשר לייצא אותו, בדיוק כמו מפתח אבטחה פיזי. לשם כך, הטלפון חותם על הרישום בתעודה משלו, כמו כל שבב אבטחה. אתרים שמקבלים את האטסטציה עשויים לזהות שכמה מפתחות גישה נרשמו באותו טלפון.</string>
     <string name="attestation_explanation_turn_off">אם לא רוצים בכך, צריך להשבית את האטסטציה לפני ההרשמה לאתר. במצב כזה האפליקציה %1$s כבר לא מתנהגת בדיוק כמו מפתח אבטחה פיזי, כי היא כבר לא מציעה אטסטציה. אם אתר דוחה את ההרשמה בגלל זה, צריך להפעיל את האטסטציה ולנסות שוב.</string>
-    <string name="show_passkeys">הצגת מפתחות הגישה</string>
     <string name="no_credential_manager_heading">השירות Credential Manager לא זמין</string>
     <string name="no_credential_manager">הטלפון הזה לא מספק את השירות Credential Manager של Android, שהאפליקציה %1$s צריכה כדי לפעול כספק של מפתחות גישה, ולכן אי אפשר להשתמש ב-%1$s כרגע.</string>
     <string name="no_credential_manager_hint">אפשר לנסות להפעיל מחדש את הטלפון. אם זה לא עוזר, כדאי לבדוק אם יש עדכון ל-Android או לשאול את יצרן הטלפון אם הוא תומך בשירות Credential Manager.</string>
@@ -94,22 +90,22 @@
     <string name="pill_a11y">%1$s. אפשר ללחוץ כדי להבין מה זה אומר.</string>
     <string name="explain_dismiss">לסגור את ההסבר</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">המפתח הפרטי של מפתח הגישה הזה שמור בשבב האבטחה הנפרד של הטלפון הזה (StrongBox), ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey.</string>
-    <string name="explain_tee">המפתח הפרטי של מפתח הגישה הזה שמור בסביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey.</string>
-    <string name="explain_unknown_secure">המפתח הפרטי של מפתח הגישה הזה שמור ב-StrongBox (שבב האבטחה) או ב-TEE (סביבת המחשוב האמינה) של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה מהשניים זה.</string>
-    <string name="explain_attested">כשמפתח הגישה הזה נרשם, האפליקציה %1$s סיפקה לאתר אטסטציה לכך שהמפתח הפרטי שלו שמור ב-StrongBox או ב-TEE של הטלפון הזה ואי אפשר להעתיק אותו החוצה.</string>
-    <string name="explain_attested_via_client">כשמפתח הגישה הזה נרשם, האפליקציה %1$s סיפקה לדפדפן אטסטציה לכך שהמפתח הפרטי שלו שמור ב-StrongBox או ב-TEE של הטלפון הזה ואי אפשר להעתיק אותו החוצה. ייתכן שהדפדפן העביר את זה לאתר, וייתכן שלא.</string>
-    <string name="explain_broken">מפתח הגישה הזה עדיין מופיע ב-KeltKey, אבל המפתח הפרטי שלו ב-StrongBox או ב-TEE של הטלפון כבר לא קיים, ולכן אי אפשר יותר להיכנס איתו לחשבון.</string>
+    <string name="explain_strongbox">המפתח הפרטי של מפתח הגישה הזה שמור בשבב האבטחה הנפרד של הטלפון הזה (StrongBox), ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. כדי להוציא אותו, היה צריך למשל לשייף את השבב עד שייפתח ולבדוק אותו בלייזרים.</string>
+    <string name="explain_tee">המפתח הפרטי של מפתח הגישה הזה מוגן על ידי סביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey.</string>
+    <string name="explain_unknown_secure">המפתח הפרטי של מפתח הגישה הזה שמור בשבב האבטחה (StrongBox) של הטלפון הזה או מוגן על ידי סביבת המחשוב האמינה (TEE) שלו, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה מהשניים זה.</string>
+    <string name="explain_attested">כשמפתח הגישה הזה נרשם, האפליקציה %1$s סיפקה לאתר אטסטציה לכך שהמפתח הפרטי שלו מוגן על ידי ה-StrongBox או ה-TEE של הטלפון הזה ושאי אפשר לייצא אותו.</string>
+    <string name="explain_attested_via_client">כשמפתח הגישה הזה נרשם, האפליקציה %1$s סיפקה לדפדפן אטסטציה לכך שהמפתח הפרטי שלו מוגן על ידי ה-StrongBox או ה-TEE של הטלפון הזה ושאי אפשר לייצא אותו. ייתכן שהדפדפן העביר את זה לאתר, וייתכן שלא.</string>
+    <string name="explain_broken">מפתח הגישה הזה עדיין מופיע ב-KeltKey, אבל המפתח הפרטי שלו, שהיה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון, כבר לא קיים, ולכן אי אפשר יותר להיכנס איתו לחשבון.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">שחזור</string>
     <string name="delete_now">מחיקה עכשיו</string>
     <string name="prompt_delete_title">מחיקה לצמיתות של מפתח הגישה ⁨%1$s⁩</string>
-    <string name="deleted_pill">נמחק</string>
+    <string name="deleted_pill">באשפה</string>
     <string name="explain_deleted">יימחק לצמיתות %1$s. כדי לשמור אותו, צריך לשחזר אותו.</string>
     <string name="explain_deleted_broken">יוסר %1$s.</string>
     <string name="label_scheduled_deletion">מחיקה מתוזמנת:</string>
     <string name="scheduled_deletion_none">אין</string>
-    <string name="ghost_row_a11y">נמחק, יוסר %1$s</string>
+    <string name="ghost_row_a11y">הועבר לאשפה, יוסר %1$s</string>
     <string name="countdown_under_an_hour">בעוד פחות משעה</string>
     <plurals name="countdown_days">
         <item quantity="one">בעוד %d יום</item>
@@ -121,7 +117,7 @@
         <item quantity="two">בעוד %d שעות</item>
         <item quantity="other">בעוד %d שעות</item>
     </plurals>
-    <string name="recently_deleted_header">נמחקו לאחרונה (%1$d)</string>
+    <string name="recently_deleted_header">אשפה (%1$d)</string>
     <string name="section_collapsed">בוצע כיווץ</string>
     <string name="section_expanded">בוצעה הרחבה</string>
     <string name="section_show">להרחיב</string>
@@ -129,7 +125,7 @@
     <string name="attestation_tag_none">אין</string>
     <string name="attestation_tag_android_key_via_client">‏android-key (נמסר לדפדפן)</string>
     <string name="never">אף פעם</string>
-    <string name="delete">מחיקה</string>
+    <string name="delete">העברה לאשפה</string>
     <string name="cancel">ביטול</string>
     <string name="edit_name">עריכת השם</string>
     <string name="edit_name_title">עריכת השם</string>
@@ -146,19 +142,19 @@
     <string name="refresh_icon">רענון סמל האתר</string>
     <string name="refresh_icon_busy">מתבצע רענון של סמל האתר</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">המפתח של הקוד הזה שמור בשבב האבטחה הנפרד של הטלפון הזה (StrongBox), ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey.</string>
-    <string name="explain_code_tee">המפתח של הקוד הזה שמור בסביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey.</string>
-    <string name="explain_code_unknown_secure">המפתח של הקוד הזה שמור ב-StrongBox (שבב האבטחה) או ב-TEE (סביבת המחשוב האמינה) של הטלפון הזה, ואי אפשר להעתיק אותו החוצה, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה מהשניים זה.</string>
-    <string name="explain_code_broken">הקוד הזה עדיין מופיע ב-KeltKey, אבל המפתח שלו ב-StrongBox או ב-TEE של הטלפון כבר לא קיים, ולכן הוא כבר לא יכול להציג קודים.</string>
+    <string name="explain_code_strongbox">המפתח של הקוד הזה שמור בשבב האבטחה הנפרד של הטלפון הזה (StrongBox), ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. כדי להוציא אותו, היה צריך למשל לשייף את השבב עד שייפתח ולבדוק אותו בלייזרים.</string>
+    <string name="explain_code_tee">המפתח של הקוד הזה מוגן על ידי סביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey.</string>
+    <string name="explain_code_unknown_secure">המפתח של הקוד הזה שמור בשבב האבטחה (StrongBox) של הטלפון הזה או מוגן על ידי סביבת המחשוב האמינה (TEE) שלו, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה מהשניים זה.</string>
+    <string name="explain_code_broken">הרשומה הזו עדיין מופיעה ב-KeltKey, אבל המפתח שלה, שהיה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון, כבר לא קיים, ולכן KeltKey כבר לא יכולה להציג את הקודים של הרשומה.</string>
     <string name="explain_code_sha1">האתר משתמש ב-SHA-1 לקודים שלו, כמו רוב האתרים. החולשות הידועות של SHA-1 לא משפיעות על השימוש הזה.</string>
     <string name="explain_code_sha256">האתר משתמש ב-SHA-256 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>
     <string name="explain_code_sha512">האתר משתמש ב-SHA-512 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>
-    <string name="code_deleted_pill">נמחק</string>
+    <string name="code_deleted_pill">באשפה</string>
     <string name="code_broken_pill">פגום</string>
     <string name="explain_code_deleted">יימחק לצמיתות %1$s. כדי לשמור אותו, צריך לשחזר אותו.</string>
     <string name="explain_code_deleted_broken">יוסר %1$s.</string>
-    <string name="code_ghost_row_a11y">נמחק, יוסר %1$s</string>
-    <string name="codes_recently_deleted_header">נמחקו לאחרונה (%1$d)</string>
+    <string name="code_ghost_row_a11y">הועבר לאשפה, יוסר %1$s</string>
+    <string name="codes_recently_deleted_header">אשפה (%1$d)</string>
     <string name="code_label_created">תאריך יצירה:</string>
     <string name="code_label_last_used">שימוש אחרון:</string>
     <string name="code_label_scheduled_deletion">מחיקה מתוזמנת:</string>
@@ -166,7 +162,7 @@
     <string name="code_never">אף פעם</string>
     <string name="code_unnamed_account">חשבון ללא שם</string>
     <string name="code_restore">שחזור</string>
-    <string name="code_delete">מחיקה</string>
+    <string name="code_delete">העברה לאשפה</string>
     <string name="code_delete_now">מחיקה עכשיו</string>
     <string name="code_countdown_under_an_hour">בעוד פחות משעה</string>
     <plurals name="code_countdown_days">
@@ -197,7 +193,6 @@
     <string name="code_security_level_unknown_secure">StrongBox או TEE</string>
     <string name="nav_codes">קודים</string>
     <string name="nav_passkeys">מפתחות גישה</string>
-    <string name="show_codes">הצגת הקודים</string>
     <string name="codes_search_hint">חיפוש קודים</string>
     <string name="codes_search_no_match">אין קודים שתואמים לחיפוש \"⁨%1$s⁩\"</string>
     <string name="codes_empty">אין עדיין קודים. כדי להוסיף קוד, לוחצים על +.</string>
@@ -218,7 +213,7 @@
     <string name="origin_detail_typed">הוקלד ידנית</string>
     <string name="origin_detail_imported">יובא מאפליקציית אימות אחרת</string>
     <string name="copies_title">איפה עשויים להיות עותקים של המפתח הזה</string>
-    <string name="copies_keltkey">המפתח הזה שמור ב-KeltKey ב-StrongBox או ב-TEE. אי אפשר להעתיק אותו החוצה מ-KeltKey.</string>
+    <string name="copies_keltkey">האפליקציה KeltKey שומרת את המפתח הזה כשהוא מוגן על ידי ה-StrongBox או ה-TEE של הטלפון. אי אפשר לייצא אותו, אפילו לא ב-KeltKey.</string>
     <string name="copies_however">עם זאת, ייתכן שהמפתח עדיין קיים במקומות אחרים:</string>
     <string name="copies_imported_camera">המפתח יובא מאפליקציית אימות אחרת, שעדיין שומרת אותו ויכולה לייצא אותו שוב. קוד ה-QR של הייצוא הוצג על מסך, ולכן ייתכן שעדיין קיים צילום מסך או תמונה שלו.</string>
     <string name="copies_imported_gallery">המפתח יובא מאפליקציית אימות אחרת, שעדיין שומרת אותו ויכולה לייצא אותו שוב. הייצוא הגיע כקובץ תמונה: כל עוד הוא לא נמחק מכל מקום, כולל סנכרון בענן, האשפה של הגלריה והגיבויים, עדיין אפשר להעתיק ממנו את המפתחות של כל החשבונות שבו.</string>
@@ -263,7 +258,6 @@
     <string name="icon_offer_set_domain">הגדרת הדומיין ל-⁨%1$s⁩</string>
     <string name="picture_delete_export">עכשיו צריך למחוק כל תמונה של הייצוא הזה: יחד הן מכילות את המפתחות הסודיים של כל החשבונות שבו, וכל מי שמשיג אותן יכול ליצור את אותם קודים.</string>
     <string name="code_manage">ניהול הקוד</string>
-    <string name="try_strongbox_again">ניסיון חוזר של StrongBox עבור %1$s</string>
     <string name="prompt_delete_code_title">מחיקה לצמיתות של הקוד עבור ⁨%1$s⁩</string>
     <string name="prompt_delete_code_subtitle">יש להשבית קודם את האימות הדו-שלבי (2FA) ב-⁨%1$s⁩, אחרת הגישה עלולה להיחסם.</string>
     <string name="label_origin">מקור:</string>
@@ -278,7 +272,7 @@
     <string name="domain_error_invalid">יש להזין דומיין, למשל example.com.</string>
     <string name="code_period">%1$d שנ׳</string>
     <string name="code_prompt_title">הצגת הקוד עבור ⁨%1$s⁩</string>
-    <string name="code_ghost_warning">נמחק. יש להשבית עכשיו את האימות הדו-שלבי (2FA) ב-⁨%1$s⁩, אחרת הגישה עלולה להיחסם.</string>
+    <string name="code_ghost_warning">הועבר לאשפה. יש להשבית עכשיו את האימות הדו-שלבי (2FA) ב-%1$s, אחרת הגישה עלולה להיחסם.</string>
     <string name="code_key_destroyed">המפתח הושמד</string>
     <string name="code_a11y">קוד %1$s</string>
     <string name="code_show_a11y">להציג את הקוד</string>
@@ -286,7 +280,7 @@
     <string name="add_code">הוספת קוד</string>
     <string name="code_backup_reminder">לא לשכוח לסרוק את קוד ה-QR או להזין את המפתח הסודי גם במכשיר אחר עם KeltKey, או לשמור את קודי השחזור של האתר.</string>
     <string name="backup_heading">שמירת גיבוי</string>
-    <string name="code_import_description">‏KeltKey שומרת את הקודים המיובאים ב-StrongBox או ב-TEE של הטלפון. אי אפשר יהיה לייצא אותם שוב מאוחר יותר. כדי לשמור גיבוי, אפשר להשאיר אותם באפליקציית האימות האחרת, להוסיף אותם למכשיר אחר עם KeltKey או לשמור את קודי השחזור של האתרים.</string>
+    <string name="code_import_description">KeltKey שומרת את הקודים המיובאים כשהם מוגנים על ידי ה-StrongBox או ה-TEE של הטלפון. אי אפשר יהיה לייצא אותם שוב מאוחר יותר. כדי לשמור גיבוי, אפשר להשאיר אותם באפליקציית האימות האחרת, להוסיף אותם למכשיר אחר עם KeltKey או לשמור את קודי השחזור של האתרים.</string>
     <string name="text_title">הזנת פרטי הקוד</string>
     <string name="secret_label">מפתח סודי</string>
     <string name="issuer_label">מנפיק</string>
@@ -310,12 +304,8 @@
     <string name="code_rejected_retry">הקוד נדחה, ניסיון חוזר</string>
     <string name="code_rejected_retry_subtext">האפליקציה KeltKey תשמור את המפתח בדרך אחרת</string>
     <string name="code_rejected_cancel">הקוד נדחה, ביטול</string>
-    <string name="strongbox_stop_title">StrongBox ממשיך להיכשל</string>
-    <string name="strongbox_stop_body">קודים ממפתחות StrongBox עבור %1$s נדחו לפחות שלוש פעמים ברציפות. האפליקציה KeltKey יכולה לשמור קודים חדשים של %1$s רק ב-TEE.</string>
-    <string name="strongbox_stop">הפסקת השימוש ב-StrongBox עבור %1$s</string>
-    <string name="strongbox_keep">המשך ניסיונות</string>
-    <string name="code_error_software">הטלפון הזה לא הצליח לשמור את המפתח ב-StrongBox או ב-TEE, ולכן האפליקציה KeltKey דחתה את הקוד.</string>
-    <string name="code_error_import">האפליקציה KeltKey לא הצליחה לשמור את המפתח ב-StrongBox או ב-TEE. צריך לנסות שוב.</string>
+    <string name="code_error_software">לא הייתה אפשרות להגן על המפתח באמצעות ה-StrongBox או ה-TEE של הטלפון, ולכן האפליקציה KeltKey דחתה את הקוד.</string>
+    <string name="code_error_import">האפליקציה KeltKey לא הצליחה לייבא את המפתח כך שיהיה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון. צריך לנסות שוב.</string>
     <string name="code_error_save">האפליקציה KeltKey לא הצליחה לשמור את הקוד. צריך לנסות שוב.</string>
     <string name="code_error_internal">משהו השתבש ב-KeltKey. צריך לנסות שוב.</string>
     <string name="camera_title">סריקת קוד QR</string>
@@ -349,4 +339,46 @@
     </plurals>
     <string name="import_batch_progress">נסרק קוד QR %1$d מתוך %2$d. עכשיו צריך לסרוק את קוד ה-QR הבא של הייצוא.</string>
     <string name="import_batch_duplicate">קוד ה-QR הזה כבר נסרק.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">הגדרות</string>
+    <string name="nav_settings_off">הגדרות, האפליקציה %1$s מושבתת</string>
+    <string name="setup_step_intro">כדי לסיים את ההגדרה, צריך להפעיל את %1$s כספק של מפתחות גישה. עד אז, האפליקציה %1$s לא יכולה ליצור מפתחות גישה.</string>
+    <string name="settings_provider_heading">ספק של מפתחות גישה</string>
+    <string name="provider_off_card">האפליקציה %1$s מושבתת כספק של מפתחות גישה, ולכן אתרים לא יכולים להשתמש במפתחות הגישה שנשמרו ב-%1$s.</string>
+    <string name="provider_off_card_dismiss">סגירה</string>
+    <string name="info_codes_intro">קודי TOTP הם הקודים החד-פעמיים שאתרים רבים מבקשים בכניסה לחשבון. האפליקציה %1$s שומרת אותם אם הם מופעלים %2$s. כל קוד מוצג רק אחרי אישור בטביעת אצבע, בזיהוי פנים או בנעילת המסך. כמו בטוקן אבטחה פיזי, אי אפשר לייצא את הסוד של קוד ב-%1$s מהחומרה של הטלפון, ולכן אי אפשר לסנכרן אותו או לגבות אותו.</string>
+    <string name="info_codes_add_heading">הוספת קוד</string>
+    <string name="info_codes_add">1. כשאתר מציג קוד QR לאפליקציית אימות, לוחצים על + בתצוגה \"קודים\" באפליקציה %1$s וסורקים אותו.\n2. במקום לסרוק, אפשר ללחוץ על \"שימוש בטקסט במקום\" כדי להקליד את המפתח הסודי, או על \"שימוש בתמונה במקום\" כדי לבחור תמונה של קוד ה-QR.\n3. כדי להעביר קודים מ-Google Authenticator, סורקים באותה דרך את קודי ה-QR של הייצוא ממנה.</string>
+    <string name="screen_lock_heading">נדרשת נעילת מסך</string>
+    <string name="screen_lock_text">כל המפתחות של %1$s מוגנים על ידי ה-StrongBox או ה-TEE של הטלפון, והם דורשים נעילת מסך. כדי להשתמש ב-%1$s צריך להגדיר נעילת מסך.</string>
+    <string name="screen_lock_destroyed_heading">המפתחות הושמדו</string>
+    <string name="screen_lock_destroyed">כשנעילת המסך הוסרה, מערכת Android השמידה את כל המפתחות של %1$s. מפתחות הגישה וקודי ה-TOTP הקיימים ב-%1$s כבר לא פועלים.</string>
+    <string name="screen_lock_button">הגדרת נעילת מסך</string>
+    <string name="settings_totp_heading">קודי TOTP</string>
+    <string name="settings_totp_explanation">האפליקציה %1$s יכולה לשמור גם קודי TOTP, הקודים החד-פעמיים שאתרים רבים מבקשים בכניסה לחשבון. כשהאפשרות מושבתת, הכרטיסייה \"קודים\" מוסתרת והקודים נשארים שמורים.</string>
+    <string name="settings_totp_toggle">הפעלת קודי TOTP ב-%1$s</string>
+    <string name="settings_key_storage_heading">אחסון המפתחות של הקודים</string>
+    <string name="settings_strongbox_explanation">בוחרים לכל אלגוריתם איפה האפליקציה %1$s שומרת את המפתחות של קודים חדשים. עם StrongBox, האפליקציה %1$s מנסה קודם את StrongBox ומשתמשת ב-TEE אם הניסיון נכשל. האפליקציה %1$s מעבירה אלגוריתם ל-TEE בעצמה כש-StrongBox נכשל עבורו: כש-StrongBox דוחה מפתח, או כשקודים מ-StrongBox נדחים שלוש פעמים ברצף. אפשר לחזור בכל שלב. קודים קיימים לא משתנים.</string>
+    <string name="settings_start_view_heading">תצוגת פתיחה</string>
+    <string name="settings_start_view">הכרטיסייה שהאפליקציה %1$s מציגה כשהיא נפתחת. כל עוד קודי TOTP מושבתים, האפליקציה %1$s תמיד נפתחת בכרטיסייה \"מפתחות גישה\".</string>
+    <string name="strongbox_off_import_failed">הניסיון עם StrongBox נכשל עבור %1$s, ולכן הקוד הזה משתמש ב-TEE. האפליקציה %2$s כבר לא מנסה את StrongBox לקודי %1$s חדשים; אפשר לחזור ל-StrongBox בהגדרות.</string>
+    <string name="strongbox_off_rejected">קודים מ-StrongBox נדחו שלוש פעמים ברצף עבור %1$s, ולכן הקוד הזה משתמש ב-TEE. האפליקציה %2$s כבר לא מנסה את StrongBox לקודי %1$s חדשים; אפשר לחזור ל-StrongBox בהגדרות.</string>
+    <string name="info_passkeys_intro">מפתחות גישה מאפשרים להיכנס לאתרים בלי סיסמה. אי אפשר לייצא מפתח גישה של %1$s מהחומרה של הטלפון, ולכן, כמו מפתח אבטחה פיזי, אי אפשר לסנכרן אותו או לגבות אותו.</string>
+    <string name="info_keltkey_intro">האפליקציה %1$s שומרת את המפתחות הסודיים של מפתחות הגישה שלך, ואם רוצים גם של קודי TOTP, כשהם מוגנים על ידי החומרה של הטלפון. כשאפשר, המפתח שמור בשבב האבטחה (StrongBox) של הטלפון; אחרת הוא מוגן על ידי סביבת המחשוב האמינה (TEE) של הטלפון. בכל מקרה, אי אפשר לייצא את המפתח מהטלפון, אפילו לא ב-%1$s. כדי לגנוב אותו, היה צריך לתקוף את החומרה של הטלפון או את ה-TEE שלו.</string>
+    <string name="info_keltkey_passkeys">המפתח הפרטי של מפתח גישה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון מרגע יצירתו, ולכן הוא אף פעם לא היה קיים במקום אחר. מכיוון שאי אפשר לייצא אותו, הוא בטוח ככל שהחומרה של הטלפון מאפשרת.</string>
+    <string name="info_keltkey_codes">המפתח של קוד TOTP מגיע מבחוץ, למשל מקוד ה-QR של האתר, מסוד שהוקלד או מאפליקציית אימות אחרת, והוא מיובא כך שיהיה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון. מאותו רגע גם אותו אי אפשר לייצא מהטלפון, וכדי לגנוב אותו היה צריך לתקוף את החומרה של הטלפון או את ה-TEE שלו. אבל יש עותקים במקומות אחרים: גם האתר צריך להכיר את המפתח, כי זה סוד משותף, וייתכן שהמקור שממנו הוא הגיע עדיין מחזיק בו. הטלפון יכול להבטיח רק שאי אפשר לגנוב את המפתח מהטלפון עצמו.</string>
+    <string name="info_open_tab">לפתוח את הכרטיסייה</string>
+    <string name="settings_provider_intro">אפליקציות ודפדפנים יכולים להשתמש במפתחות הגישה של %1$s רק כל עוד %1$s מופעלת כספק של מפתחות גישה בהגדרות של Android. האפליקציה %1$s פועלת לצד מנהל הסיסמאות, שממשיך למלא את הסיסמאות:</string>
+    <string name="info_licenses_heading">רישיונות קוד פתוח</string>
+    <string name="info_notices_heading">הודעות משפטיות</string>
+    <string name="info_components_heading">רכיבים כלולים</string>
+    <string name="info_codes_settings_link">בהגדרות</string>
+    <string name="recovery_heading">שחזור מפתח הגישה הזה</string>
+    <string name="recovery_intro">המפתח הפרטי של מפתח הגישה הזה כבר לא קיים, ולכן אי אפשר יותר להיכנס איתו לחשבון. כדי לשחזר:</string>
+    <string name="recovery_step_sign_in">1. נכנסים לאתר עם שיטת הכניסה האחרת שהוגדרה עבורו: %1$s במכשיר אחר, מפתח אבטחה פיזי, אפליקציית אימות במכשיר אחר או קוד שחזור שנשמר במקום בטוח.</string>
+    <string name="recovery_steps">2. בהגדרות האבטחה של החשבון, מסירים את מפתח הגישה הישן של הטלפון הזה מרשימת מפתחות הגישה של האתר, אם הוא מופיע בה, ומוסיפים מפתח גישה חדש עם %1$s. חשוב להיזהר לא להסיר בטעות מהרשימה הזו את הרשומות של המכשירים האחרים או של מפתחות האבטחה: מפתחות הגישה האלה עדיין פועלים, אבל לעיתים קרובות אתרים מציגים את הרשומות רק לפי שם הספק ששומר את מפתח הגישה.\n3. מוחקים את הרשומה הפגומה הזו מ-%1$s.</string>
+    <string name="code_recovery_heading">שחזור הקוד הזה</string>
+    <string name="code_recovery_intro">המפתח של הקוד הזה כבר לא קיים, ולכן %1$s כבר לא יכולה להציג את הקודים שלו. כדי לשחזר:</string>
+    <string name="code_recovery_steps">2. בהגדרות האבטחה של החשבון, מגדירים מחדש אפליקציית אימות. כך נוצר מפתח חדש.\n3. חשוב לסרוק את קוד ה-QR החדש עם %1$s ועם כל מכשיר או אפליקציה אחרים שהציגו עד עכשיו קודים לחשבון הזה: המפתח החדש הופך את הקודים הישנים שלהם לחסרי תועלת.\n4. מוחקים את הרשומה הפגומה הזו מ-%1$s.</string>
 </resources>

@@ -43,6 +43,10 @@ interface TotpDao {
     @Query("SELECT keystore_alias FROM totp_entries")
     suspend fun allAliases(): List<String>
 
+    /** Whether any row exists, trashed rows included (setup-settings-info-tabs T10). */
+    @Query("SELECT EXISTS(SELECT 1 FROM totp_entries)")
+    suspend fun any(): Boolean
+
     @Query("SELECT * FROM totp_entries ORDER BY created_at")
     fun observeAll(): Flow<List<TotpEntity>>
 }

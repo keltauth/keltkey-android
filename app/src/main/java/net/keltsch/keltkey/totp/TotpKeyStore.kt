@@ -15,8 +15,10 @@ import javax.crypto.SecretKeyFactory
 
 /**
  * HMAC keys of TOTP entries in Android Keystore (totp-codes §5.2, T5, M5, M7, M10). Imports a
- * secret into StrongBox or the TEE with the passkeys' authentication parameters, reads the actual
- * level and refuses software keys. All functions block and run on `Dispatchers.IO`.
+ * secret into StrongBox or the TEE with the passkeys' authentication parameters. A StrongBox import
+ * reads no `KeyInfo`, because Android imports a StrongBox-backed key into StrongBox or throws; a TEE
+ * import reads the actual level and refuses software keys (setup-settings-info-tabs M33). All
+ * functions block and run on `Dispatchers.IO`.
  */
 class TotpKeyStore {
 
@@ -24,14 +26,20 @@ class TotpKeyStore {
 
     /**
      * Imports [secret] under [alias] and returns the level it landed in. On any failure the alias is
-     * deleted and a [TotpKeyException] thrown: [Reason.STRONGBOX_FAILED] for a StrongBox import that
-     * failed or did not land in StrongBox, [Reason.IMPORT_FAILED] for a failed TEE import,
-     * [Reason.SOFTWARE] for a key outside secure hardware. The caller zeroes the secret.
+     * deleted and a [TotpKeyException] thrown: [Reason.STRONGBOX_FAILED] when Android refused the
+     * StrongBox import, [Reason.IMPORT_FAILED] for a failed TEE import or `KeyInfo` read,
+     * [Reason.SOFTWARE] for a TEE import outside secure hardware. The caller zeroes the secret.
+     *
+     * A StrongBox import reads no `KeyInfo` (setup-settings-info-tabs M33, §6.4): Android imports a
+     * StrongBox-backed key into StrongBox or throws from `setEntry`, and the Titan M2 StrongBox reports
+     * no key size for an imported HMAC key, so reading `KeyInfo` throws although the key is in StrongBox.
+     * A TEE import reads `KeyInfo` and refuses software keys and keys whose authentication is not
+     * enforced by secure hardware.
      */
     fun import(alias: String, secret: TotpSecret, strongBox: Boolean): SecurityLevel {
         val algorithm = TotpAlgorithm.entries.first { it.jcaName == secret.algorithm }
         val where = if (strongBox) "StrongBox" else "TEE"
-        val info = try {
+        val key = try {
             val protection = KeyProtection.Builder(KeyProperties.PURPOSE_SIGN)
                 .setDigests(algorithm.digest)
                 .setUserAuthenticationRequired(true)
@@ -44,8 +52,7 @@ class TotpKeyStore {
                 .build()
             val ks = keyStore()
             ks.setEntry(alias, KeyStore.SecretKeyEntry(secret), protection)
-            val key = ks.getKey(alias, null) as SecretKey
-            SecretKeyFactory.getInstance(key.algorithm, ANDROID_KEYSTORE).getKeySpec(key, KeyInfo::class.java) as KeyInfo
+            ks.getKey(alias, null) as SecretKey
         } catch (e: Exception) {
             val message = "TotpKeyStore: import into $where failed for ${alias.take(11)} " +
                 "(${e.javaClass.simpleName}, code=${code(e)})"
@@ -53,16 +60,23 @@ class TotpKeyStore {
             delete(alias)
             throw TotpKeyException(if (strongBox) Reason.STRONGBOX_FAILED else Reason.IMPORT_FAILED, "import failed", e)
         }
+        if (strongBox) {
+            // Android imports a StrongBox-backed key into StrongBox or throws above (setup-settings-info-tabs M33, §6.4).
+            Log.i(TAG, "TOTP: imported ${alias.take(11)} into ${SecurityLevel.STRONGBOX.name}")
+            return SecurityLevel.STRONGBOX
+        }
+        val info = try {
+            SecretKeyFactory.getInstance(key.algorithm, ANDROID_KEYSTORE).getKeySpec(key, KeyInfo::class.java) as KeyInfo
+        } catch (e: Exception) {
+            Log.e(TAG, "TotpKeyStore: import into $where failed for ${alias.take(11)} (${e.javaClass.simpleName}, code=${code(e)})", e)
+            delete(alias)
+            throw TotpKeyException(Reason.IMPORT_FAILED, "import failed", e)
+        }
         val level = when (info.securityLevel) {
             KeyProperties.SECURITY_LEVEL_STRONGBOX -> SecurityLevel.STRONGBOX
             KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT -> SecurityLevel.TRUSTED_ENVIRONMENT
             KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE -> SecurityLevel.UNKNOWN_SECURE
             else -> null
-        }
-        if (strongBox && level != SecurityLevel.STRONGBOX) {
-            Log.w(TAG, "TotpKeyStore: StrongBox import of ${alias.take(11)} landed elsewhere (level=${info.securityLevel})")
-            delete(alias)
-            throw TotpKeyException(Reason.STRONGBOX_FAILED, "not in StrongBox")
         }
         if (level == null || !info.isUserAuthenticationRequirementEnforcedBySecureHardware) {
             Log.e(TAG, "TotpKeyStore: refusing key that is not in secure hardware (level=${info.securityLevel})")

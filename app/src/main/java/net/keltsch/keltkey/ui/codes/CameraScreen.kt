@@ -134,7 +134,7 @@ fun CameraScreen(
                         permission == CameraPermission.GRANTED && unavailable -> Notice(stringResource(R.string.camera_unavailable))
                         permission == CameraPermission.GRANTED -> Scanner(onText, onUnavailable = { unavailable = true })
                         permission == CameraPermission.PERMANENTLY_DENIED -> Notice(stringResource(R.string.camera_permission_denied)) {
-                            // Filled, as the Info page's *Open passkey settings* (M35).
+                            // Filled, as *Open passkey settings* on the setup step and the Settings tab (M35).
                             Button(onClick = onOpenSettings) { Text(stringResource(R.string.open_camera_settings)) }
                         }
                         else -> Notice(stringResource(R.string.camera_permission_needed)) {

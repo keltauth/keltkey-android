@@ -35,7 +35,7 @@ fun ProviderStatusScreen(status: ProviderStatus, onErrorAcknowledged: () -> Unit
                 confirmButton = {
                     TextButton(onClick = onErrorAcknowledged) { Text(stringResource(R.string.ok)) }
                 },
-                title = { Text(stringResource(R.string.app_name)) },
+                title = { Text(stringResource(R.string.product_name)) },
                 text = { Text(status.message) },
             )
         }

@@ -24,6 +24,9 @@ class CredentialRepository(
 
     suspend fun touch(id: String, timestamp: Long) = dao.touch(id, timestamp)
 
+    /** Whether any passkey row exists, trashed ones included, for the screen-lock gate's note (setup-settings-info-tabs M3, T10). */
+    suspend fun hasAny(): Boolean = dao.any()
+
     /** Writes only `display_name`; returns the updated row count (0 = row gone). Does not validate. */
     suspend fun setDisplayName(id: String, name: String): Int = dao.updateDisplayName(id, name)
 

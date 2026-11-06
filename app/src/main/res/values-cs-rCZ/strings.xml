@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox nebo TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey vytváří a ukládá přístupový klíč v modulu StrongBox nebo TEE tohoto telefonu. Nelze ho zkopírovat, synchronizovat ani zálohovat. Ujistěte se, že se k tomuto účtu můžete přihlásit i bez tohoto telefonu, například pomocí přístupového klíče v jiném zařízení.</string>
+    <string name="create_entry_description">KeltKey uchovává přístupový klíč chráněný modulem StrongBox nebo TEE tohoto telefonu. Nelze ho exportovat, synchronizovat ani zálohovat. Ujistěte se, že se k tomuto účtu můžete přihlásit i bez tohoto telefonu, například pomocí přístupového klíče v jiném zařízení.</string>
     <string name="prompt_create_title">Vytvořit přístupový klíč pro %1$s</string>
     <string name="prompt_get_title">Přihlásit se do %1$s</string>
 
@@ -26,20 +26,20 @@
     <string name="error_not_allowed">Ověření se nezdařilo nebo vypršel časový limit. Zkuste to prosím později.</string>
     <string name="error_strongbox_retry">Uložení do bezpečnostního čipu (StrongBox) se v tomto zařízení nezdařilo. Zkuste to prosím znovu; KeltKey teď použije důvěryhodné prostředí pro spouštění (TEE) telefonu.</string>
     <string name="error_key_invalidated">Tento přístupový klíč byl zničen, když byl odstraněn zámek obrazovky. Smažte ho v KeltKey a zaregistrujte nový.</string>
-    <string name="error_software_key_refused">Tento telefon nemohl uložit klíč do modulu StrongBox nebo TEE, a proto KeltKey odmítl přístupový klíč vytvořit.</string>
-    <string name="error_key_generation_failed">KeltKey nemohl vytvořit klíč v modulu StrongBox nebo TEE. Zkuste to prosím znovu.</string>
+    <string name="error_software_key_refused">Klíč se nepodařilo ochránit modulem StrongBox nebo TEE telefonu, a proto KeltKey odmítl přístupový klíč vytvořit.</string>
+    <string name="error_key_generation_failed">KeltKey nemohl vytvořit klíč chráněný modulem StrongBox nebo TEE telefonu. Zkuste to prosím znovu.</string>
     <string name="error_credential_not_found">Tento přístupový klíč už v KeltKey není k dispozici.</string>
     <string name="error_welcome_not_accepted">Než vytvoříte přístupový klíč, otevřete KeltKey a potvrďte, že se můžete přihlásit i bez tohoto telefonu.</string>
     <string name="error_internal">V KeltKey se něco pokazilo. Zkuste to prosím znovu.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey z tohoto telefonu udělá bezpečnostní klíč. Každý přístupový klíč se vytváří v modulu StrongBox (bezpečnostní čip) nebo TEE (důvěryhodné prostředí pro spouštění) telefonu a nikdy ho odtud nelze zkopírovat – nedokáže to ani KeltKey. Stejně jako hardwarový bezpečnostní klíč se nesynchronizuje ani nezálohuje.</string>
+    <string name="onboarding_what">KeltKey z tohoto telefonu udělá bezpečnostní klíč. Každý přístupový klíč je uložen v bezpečnostním čipu (StrongBox) telefonu nebo chráněn jeho důvěryhodným prostředím pro spouštění (TEE) a nikdy ho nelze exportovat – nedokáže to ani KeltKey. Stejně jako hardwarový bezpečnostní klíč se nesynchronizuje ani nezálohuje. KeltKey uchovává také kódy TOTP, tedy jednorázové kódy, které mnoho webů vyžaduje při přihlašování, a jejich klíče jsou chráněny stejným modulem StrongBox nebo TEE.</string>
     <string name="info_title">Informace</string>
     <string name="warning_heading">Upozornění: neexistuje žádná záloha</string>
     <string name="welcome_lose_access">%1$s se chová jako fyzický bezpečnostní klíč: pokud dojde k jeho resetování nebo ke ztrátě telefonu, ztratíte přístup ke všem přístupovým klíčům a kódům TOTP, které jsou v něm uložené.</string>
     <string name="welcome_reset">%1$s však lze nechtěně resetovat snadněji než fyzický klíč. Odinstalování aplikace %1$s, „Vymazat úložiště“, tovární reset, resetování správcem vašeho zařízení nebo odstranění zámku obrazovky trvale zničí všechny přístupové klíče a kódy TOTP v aplikaci %1$s.</string>
-    <string name="welcome_no_backup">Neexistuje žádná záloha. Ujistěte se, že se ke každému účtu, který s %1$s používáte, můžete přihlásit i bez tohoto telefonu, například pomocí přístupového klíče nebo kódu TOTP v jiném zařízení nebo kódů pro obnovení uložených na bezpečném místě. %1$s zvyšuje pohodlí na tomto telefonu, ale nikdy nesmí být vaším jediným způsobem přihlášení.</string>
-    <string name="welcome_sync">Pokud chcete přístupové klíče synchronizovat, použijte místo toho správce hesel ve svém telefonu. %1$s záměrně nikdy klíče nesdílí a usiluje o stejnou úroveň zabezpečení jako fyzický bezpečnostní klíč.</string>
+    <string name="welcome_no_backup">Protože jsou klíče chráněny modulem StrongBox nebo TEE telefonu a nelze je exportovat, nelze je synchronizovat s jinými zařízeními ani zálohovat. Proto se ujistěte, že se ke každému účtu, který s %1$s používáte, můžete přihlásit i bez tohoto telefonu, například pomocí přístupového klíče nebo kódu TOTP v jiném zařízení nebo kódů pro obnovení uložených na bezpečném místě. %1$s zvyšuje pohodlí na tomto telefonu, ale nikdy nesmí být vaším jediným způsobem přihlášení.</string>
+    <string name="welcome_sync">Pokud chcete přístupové klíče synchronizovat, použijte místo toho správce hesel ve svém telefonu a pro synchronizované kódy TOTP ověřovací aplikaci, která je synchronizuje. %1$s záměrně nikdy klíče nesdílí a usiluje o stejnou úroveň zabezpečení jako fyzický bezpečnostní klíč.</string>
     <string name="welcome_confirm">Nespoléhám se jen na %1$s: ujišťuji se, že se ke každému účtu, pro který používám přístupové klíče nebo kódy TOTP z aplikace %1$s, mohu přihlásit i bez tohoto telefonu, například pomocí přístupového klíče nebo kódu TOTP v jiném zařízení nebo kódů pro obnovení uložených na bezpečném místě.</string>
     <string name="welcome_confirmed_on">Potvrzeno %1$s:</string>
     <string name="continue_button">Pokračovat</string>
@@ -48,24 +48,20 @@
     <string name="onboarding_setup_steps">1. V sekci „Preferovaná služba“ ponechte svého správce hesel.\n2. V sekci „Další služby“ zapněte %1$s.</string>
     <string name="open_passkey_settings">Otevřít nastavení přístupových klíčů</string>
     <string name="settings_fallback">Otevřete Nastavení › Hesla, přístupové klíče a účty.</string>
-    <string name="status_enabled">%1$s je zapnutý</string>
-    <string name="status_disabled">Zatím není zapnuto</string>
-    <string name="status_unknown">Stav neznámý</string>
+    <string name="status_enabled">Zapnuto.</string>
+    <string name="status_disabled">Vypnuto. Zapněte %1$s v nastavení přístupových klíčů systému Android.</string>
+    <string name="status_unknown">Stav neznámý: ujistěte se, že je %1$s zapnutý v nastavení přístupových klíčů systému Android.</string>
     <string name="onboarding_service_limit">Android umožňuje zapnout jen omezený počet služeb (obvykle 5, včetně preferované). Pokud KeltKey nemůžete zapnout, vypněte službu, kterou nepoužíváte.</string>
     <string name="onboarding_not_preferred">Nenastavujte %1$s jako preferovanou službu: neumí vyplňovat hesla.</string>
-    <string name="onboarding_create_heading">Vytvoření přístupového klíče</string>
+    <string name="onboarding_create_heading">Vytvoření přístupového klíče v tomto telefonu</string>
     <string name="onboarding_create">1. V prohlížeči otevřete web, který podporuje přístupové klíče, a přihlaste se ke svému účtu.\n2. V nastavení zabezpečení účtu zvolte přidání přístupového klíče.\n3. Android nejprve nabídne vaši preferovanou službu. Klepněte na „Uložit jinak“ → %1$s.</string>
     <string name="onboarding_create_try">Pro první vyzkoušení použijte ukázkový web pro přístupové klíče webauthn.io: zadejte libovolné uživatelské jméno a klepněte na „Register“.</string>
     <string name="info_computer_heading">Vytvoření přístupového klíče z počítače</string>
-    <string name="info_computer_summary">Naskenujte QR kód tímto telefonem</string>
     <string name="info_computer_steps">1. V prohlížeči na počítači se na webu přihlaste a zvolte přidání přístupového klíče. Když prohlížeč nabídne použití telefonu nebo jiného zařízení, vyberte tuto možnost – zobrazí se QR kód.\n2. Naskenujte QR kód fotoaparátem tohoto telefonu. Obě zařízení musí mít zapnutý Bluetooth.\n3. V telefonu zvolte %1$s (pokud v seznamu není, nejprve klepněte na „Uložit jinak“) a potvrďte to otiskem prstu, obličejem nebo zámkem obrazovky.</string>
     <string name="attestation_heading">Atestace</string>
-    <string name="attestation_on">Zapnuto</string>
-    <string name="attestation_off">Vypnuto</string>
     <string name="attestation_toggle">Odesílat atestaci, když o ni web požádá</string>
-    <string name="attestation_explanation">Když je tato možnost zapnutá, %1$s webu prokáže, že je váš přístupový klíč uložen v modulu StrongBox (bezpečnostní čip) nebo TEE (důvěryhodné prostředí pro spouštění) vašeho telefonu a nelze ho odtud zkopírovat, stejně jako to dělá fyzický bezpečnostní klíč. Telefon k tomu podepíše registraci vlastním certifikátem, jako to dělá každý bezpečnostní čip. Weby, které atestaci obdrží, mohou poznat, že na stejném telefonu bylo zaregistrováno několik přístupových klíčů.</string>
+    <string name="attestation_explanation">Když je tato možnost zapnutá, %1$s webu prokáže, že je váš přístupový klíč uložen v bezpečnostním čipu (StrongBox) vašeho telefonu nebo chráněn jeho důvěryhodným prostředím pro spouštění (TEE) a nelze ho exportovat, stejně jako to dělá fyzický bezpečnostní klíč. Telefon k tomu podepíše registraci vlastním certifikátem, jako to dělá každý bezpečnostní čip. Weby, které atestaci obdrží, mohou poznat, že na stejném telefonu bylo zaregistrováno několik přístupových klíčů.</string>
     <string name="attestation_explanation_turn_off">Pokud to nechcete, vypněte atestaci před registrací na webu. %1$s se pak už nechová přesně jako fyzický bezpečnostní klíč, protože atestaci už nenabízí. Pokud web registraci z tohoto důvodu odmítne, atestaci zapněte a zkuste to znovu.</string>
-    <string name="show_passkeys">Zobrazit přístupové klíče</string>
     <string name="no_credential_manager_heading">Služba Credential Manager není k dispozici</string>
     <string name="no_credential_manager">Tento telefon neposkytuje službu Credential Manager systému Android, kterou %1$s potřebuje, aby mohl fungovat jako poskytovatel přístupových klíčů, a proto %1$s nyní nelze používat.</string>
     <string name="no_credential_manager_hint">Můžete zkusit telefon restartovat. Pokud to nepomůže, zkontrolujte, zda je k dispozici aktualizace systému Android, nebo se zeptejte výrobce telefonu, zda podporuje službu Credential Manager.</string>
@@ -89,22 +85,22 @@
     <string name="pill_a11y">%1$s. Klepnutím zjistíte, co to znamená.</string>
     <string name="explain_dismiss">zavření vysvětlení</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">Soukromý klíč tohoto přístupového klíče je uložen v samostatném bezpečnostním čipu (StrongBox) tohoto telefonu a nelze ho odtud zkopírovat – nedokáže to ani KeltKey.</string>
-    <string name="explain_tee">Soukromý klíč tohoto přístupového klíče je uložen v důvěryhodném prostředí pro spouštění (TEE) tohoto telefonu a nelze ho odtud zkopírovat – nedokáže to ani KeltKey.</string>
-    <string name="explain_unknown_secure">Soukromý klíč tohoto přístupového klíče je uložen v modulu StrongBox (bezpečnostní čip) nebo TEE (důvěryhodné prostředí pro spouštění) tohoto telefonu a nelze ho odtud zkopírovat – nedokáže to ani KeltKey. KeltKey nedokázal zjistit, o který z nich jde.</string>
-    <string name="explain_attested">Při registraci tohoto přístupového klíče %1$s atestací potvrdil webu, že je jeho soukromý klíč uložen v modulu StrongBox nebo TEE tohoto telefonu a nelze ho odtud zkopírovat.</string>
-    <string name="explain_attested_via_client">Při registraci tohoto přístupového klíče %1$s atestací potvrdil prohlížeči, že je jeho soukromý klíč uložen v modulu StrongBox nebo TEE tohoto telefonu a nelze ho odtud zkopírovat. Prohlížeč to mohl, ale nemusel předat webu.</string>
-    <string name="explain_broken">Tento přístupový klíč je v KeltKey stále uveden, ale jeho soukromý klíč v modulu StrongBox nebo TEE telefonu už neexistuje, takže se s ním už nelze přihlásit.</string>
+    <string name="explain_strongbox">Soukromý klíč tohoto přístupového klíče je uložen v samostatném bezpečnostním čipu (StrongBox) tohoto telefonu a nelze ho exportovat – nedokáže to ani KeltKey. Dostat ho ven by vyžadovalo třeba obrousit čip a zkoumat ho lasery.</string>
+    <string name="explain_tee">Soukromý klíč tohoto přístupového klíče je chráněn důvěryhodným prostředím pro spouštění (TEE) tohoto telefonu a nelze ho exportovat – nedokáže to ani KeltKey.</string>
+    <string name="explain_unknown_secure">Soukromý klíč tohoto přístupového klíče je uložen v bezpečnostním čipu (StrongBox) tohoto telefonu nebo chráněn jeho důvěryhodným prostředím pro spouštění (TEE) a nelze ho exportovat – nedokáže to ani KeltKey. KeltKey nedokázal zjistit, o které z nich jde.</string>
+    <string name="explain_attested">Při registraci tohoto přístupového klíče %1$s atestací potvrdil webu, že je jeho soukromý klíč chráněn modulem StrongBox nebo TEE tohoto telefonu a nelze ho exportovat.</string>
+    <string name="explain_attested_via_client">Při registraci tohoto přístupového klíče %1$s atestací potvrdil prohlížeči, že je jeho soukromý klíč chráněn modulem StrongBox nebo TEE tohoto telefonu a nelze ho exportovat. Prohlížeč to mohl, ale nemusel předat webu.</string>
+    <string name="explain_broken">Tento přístupový klíč je v KeltKey stále uveden, ale jeho soukromý klíč, který byl chráněn modulem StrongBox nebo TEE telefonu, už neexistuje, takže se s ním už nelze přihlásit.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Obnovit</string>
     <string name="delete_now">Smazat hned</string>
     <string name="prompt_delete_title">Trvale smazat přístupový klíč pro %1$s</string>
-    <string name="deleted_pill">Smazaný</string>
+    <string name="deleted_pill">V koši</string>
     <string name="explain_deleted">Bude trvale smazán %1$s. Pokud si ho chcete ponechat, obnovte ho.</string>
     <string name="explain_deleted_broken">Bude odstraněn %1$s.</string>
     <string name="label_scheduled_deletion">Plánované smazání:</string>
     <string name="scheduled_deletion_none">žádné</string>
-    <string name="ghost_row_a11y">smazaný, bude odstraněn %1$s</string>
+    <string name="ghost_row_a11y">přesunutý do koše, bude odstraněn %1$s</string>
     <string name="countdown_under_an_hour">za méně než hodinu</string>
     <plurals name="countdown_days">
         <item quantity="one">za %d den</item>
@@ -118,7 +114,7 @@
         <item quantity="many">za %d hodiny</item>
         <item quantity="other">za %d hodin</item>
     </plurals>
-    <string name="recently_deleted_header">Nedávno smazané (%1$d)</string>
+    <string name="recently_deleted_header">Koš (%1$d)</string>
     <string name="section_collapsed">sbaleno</string>
     <string name="section_expanded">rozbaleno</string>
     <string name="section_show">rozbalení</string>
@@ -126,7 +122,7 @@
     <string name="attestation_tag_none">žádný</string>
     <string name="attestation_tag_android_key_via_client">android-key (předáno prohlížeči)</string>
     <string name="never">nikdy</string>
-    <string name="delete">Smazat</string>
+    <string name="delete">Přesunout do koše</string>
     <string name="cancel">Zrušit</string>
     <string name="edit_name">Upravit název</string>
     <string name="edit_name_title">Upravit název</string>
@@ -144,19 +140,19 @@
     <string name="refresh_icon">Aktualizovat ikonu webu</string>
     <string name="refresh_icon_busy">Aktualizace ikony webu</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">Klíč tohoto kódu je uložen v samostatném bezpečnostním čipu (StrongBox) tohoto telefonu a nelze ho odtud zkopírovat – nedokáže to ani KeltKey.</string>
-    <string name="explain_code_tee">Klíč tohoto kódu je uložen v důvěryhodném prostředí pro spouštění (TEE) tohoto telefonu a nelze ho odtud zkopírovat – nedokáže to ani KeltKey.</string>
-    <string name="explain_code_unknown_secure">Klíč tohoto kódu je uložen v modulu StrongBox (bezpečnostní čip) nebo TEE (důvěryhodné prostředí pro spouštění) tohoto telefonu a nelze ho odtud zkopírovat – nedokáže to ani KeltKey. KeltKey nedokázal zjistit, o který z nich jde.</string>
-    <string name="explain_code_broken">Tento kód je v KeltKey stále uveden, ale jeho klíč v modulu StrongBox nebo TEE telefonu už neexistuje, takže už nemůže zobrazovat kódy.</string>
+    <string name="explain_code_strongbox">Klíč tohoto kódu je uložen v samostatném bezpečnostním čipu (StrongBox) tohoto telefonu a nelze ho exportovat – nedokáže to ani KeltKey. Dostat ho ven by vyžadovalo třeba obrousit čip a zkoumat ho lasery.</string>
+    <string name="explain_code_tee">Klíč tohoto kódu je chráněn důvěryhodným prostředím pro spouštění (TEE) tohoto telefonu a nelze ho exportovat – nedokáže to ani KeltKey.</string>
+    <string name="explain_code_unknown_secure">Klíč tohoto kódu je uložen v bezpečnostním čipu (StrongBox) tohoto telefonu nebo chráněn jeho důvěryhodným prostředím pro spouštění (TEE) a nelze ho exportovat – nedokáže to ani KeltKey. KeltKey nedokázal zjistit, o které z nich jde.</string>
+    <string name="explain_code_broken">Tento záznam je v KeltKey stále uveden, ale jeho klíč, který byl chráněn modulem StrongBox nebo TEE telefonu, už neexistuje, takže KeltKey už nemůže zobrazovat jeho kódy.</string>
     <string name="explain_code_sha1">Web používá pro své kódy SHA-1, stejně jako většina webů. Známé slabiny SHA-1 se tohoto použití netýkají.</string>
     <string name="explain_code_sha256">Web používá pro své kódy SHA-256. Je to novější algoritmus než SHA-1, který používá většina webů.</string>
     <string name="explain_code_sha512">Web používá pro své kódy SHA-512. Je to novější algoritmus než SHA-1, který používá většina webů.</string>
-    <string name="code_deleted_pill">Smazaný</string>
+    <string name="code_deleted_pill">V koši</string>
     <string name="code_broken_pill">Nefunkční</string>
     <string name="explain_code_deleted">Bude trvale smazán %1$s. Pokud si ho chcete ponechat, obnovte ho.</string>
     <string name="explain_code_deleted_broken">Bude odstraněn %1$s.</string>
-    <string name="code_ghost_row_a11y">smazaný, bude odstraněn %1$s</string>
-    <string name="codes_recently_deleted_header">Nedávno smazané (%1$d)</string>
+    <string name="code_ghost_row_a11y">přesunutý do koše, bude odstraněn %1$s</string>
+    <string name="codes_recently_deleted_header">Koš (%1$d)</string>
     <string name="code_label_created">Vytvořeno:</string>
     <string name="code_label_last_used">Naposledy použito:</string>
     <string name="code_label_scheduled_deletion">Plánované smazání:</string>
@@ -164,7 +160,7 @@
     <string name="code_never">nikdy</string>
     <string name="code_unnamed_account">Účet bez názvu</string>
     <string name="code_restore">Obnovit</string>
-    <string name="code_delete">Smazat</string>
+    <string name="code_delete">Přesunout do koše</string>
     <string name="code_delete_now">Smazat hned</string>
     <string name="code_countdown_under_an_hour">za méně než hodinu</string>
     <plurals name="code_countdown_days">
@@ -198,7 +194,6 @@
     <string name="code_security_level_unknown_secure">StrongBox nebo TEE</string>
     <string name="nav_codes">Kódy</string>
     <string name="nav_passkeys">Přístupové klíče</string>
-    <string name="show_codes">Zobrazit kódy</string>
     <string name="codes_search_hint">Hledat kódy</string>
     <string name="codes_search_no_match">Hledání „%1$s“ neodpovídají žádné kódy</string>
     <string name="codes_empty">Zatím žádné kódy. Klepnutím na + nějaký přidáte.</string>
@@ -219,7 +214,7 @@
     <string name="origin_detail_typed">Zadáno ručně</string>
     <string name="origin_detail_imported">Importováno z jiné ověřovací aplikace</string>
     <string name="copies_title">Kde mohou existovat kopie tohoto klíče</string>
-    <string name="copies_keltkey">KeltKey uchovává tento klíč v modulu StrongBox nebo TEE. Z KeltKey ho nelze zkopírovat.</string>
+    <string name="copies_keltkey">KeltKey uchovává tento klíč chráněný modulem StrongBox nebo TEE telefonu. Nelze ho exportovat – nedokáže to ani KeltKey.</string>
     <string name="copies_however">Klíč však může stále existovat i jinde:</string>
     <string name="copies_imported_camera">Klíč byl importován z jiné ověřovací aplikace, která ho stále má a může ho znovu exportovat. QR kód exportu byl zobrazen na obrazovce, takže může stále existovat jeho snímek obrazovky nebo fotografie.</string>
     <string name="copies_imported_gallery">Klíč byl importován z jiné ověřovací aplikace, která ho stále má a může ho znovu exportovat. Export přišel jako soubor obrázku: dokud nebude smazán všude, včetně cloudové synchronizace, koše galerie a záloh, lze z něj stále zkopírovat klíče všech jeho účtů.</string>
@@ -267,7 +262,6 @@
     <string name="icon_offer_set_domain">Nastavit doménu na %1$s</string>
     <string name="picture_delete_export">Nyní smažte všechny obrázky tohoto exportu: dohromady obsahují tajné klíče všech jeho účtů a kdokoli je získá, může vytvářet stejné kódy.</string>
     <string name="code_manage">Spravovat kód</string>
-    <string name="try_strongbox_again">Zkusit znovu StrongBox pro %1$s</string>
     <string name="prompt_delete_code_title">Trvale smazat kód pro %1$s</string>
     <string name="prompt_delete_code_subtitle">Nejdříve vypněte 2FA na %1$s, jinak můžete přijít o přístup.</string>
     <string name="label_origin">Původ:</string>
@@ -282,7 +276,7 @@
     <string name="domain_error_invalid">Zadejte doménu, například example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Zobrazit kód pro %1$s</string>
-    <string name="code_ghost_warning">Smazaný. Vypněte teď 2FA na %1$s, jinak můžete přijít o přístup.</string>
+    <string name="code_ghost_warning">Přesunutý do koše. Vypněte teď 2FA na %1$s, jinak můžete přijít o přístup.</string>
     <string name="code_key_destroyed">Klíč zničen</string>
     <string name="code_a11y">Kód %1$s</string>
     <string name="code_show_a11y">zobrazení kódu</string>
@@ -290,7 +284,7 @@
     <string name="add_code">Přidat kód</string>
     <string name="code_backup_reminder">Nezapomeňte QR kód naskenovat nebo zadat tajný klíč také na jiném zařízení s KeltKey, případně si uložte kódy pro obnovení webu.</string>
     <string name="backup_heading">Mějte zálohu</string>
-    <string name="code_import_description">KeltKey uchovává importované kódy v modulu StrongBox nebo TEE telefonu. Později je nelze znovu exportovat. Pokud chcete zálohu, ponechte je v jiné ověřovací aplikaci, přidejte je do jiného zařízení s KeltKey nebo si uložte kódy pro obnovení webů.</string>
+    <string name="code_import_description">KeltKey uchovává importované kódy chráněné modulem StrongBox nebo TEE telefonu. Později je nelze znovu exportovat. Pokud chcete zálohu, ponechte je v jiné ověřovací aplikaci, přidejte je do jiného zařízení s KeltKey nebo si uložte kódy pro obnovení webů.</string>
     <string name="text_title">Zadat údaje kódu</string>
     <string name="secret_label">Tajný klíč</string>
     <string name="issuer_label">Vydavatel</string>
@@ -314,12 +308,8 @@
     <string name="code_rejected_retry">Kód odmítnut, zkusit znovu</string>
     <string name="code_rejected_retry_subtext">KeltKey uloží klíč jinak</string>
     <string name="code_rejected_cancel">Kód odmítnut, zrušit</string>
-    <string name="strongbox_stop_title">StrongBox opakovaně selhává</string>
-    <string name="strongbox_stop_body">Kódy z klíčů StrongBox pro %1$s byly nejméně třikrát po sobě odmítnuty. KeltKey může nové kódy %1$s ukládat jen do TEE.</string>
-    <string name="strongbox_stop">Přestat používat StrongBox pro %1$s</string>
-    <string name="strongbox_keep">Zkoušet dál</string>
-    <string name="code_error_software">Tento telefon nemohl uložit klíč do modulu StrongBox nebo TEE, a proto KeltKey kód odmítl.</string>
-    <string name="code_error_import">KeltKey nemohl uložit klíč do modulu StrongBox nebo TEE. Zkuste to prosím znovu.</string>
+    <string name="code_error_software">Klíč se nepodařilo ochránit modulem StrongBox nebo TEE telefonu, a proto KeltKey kód odmítl.</string>
+    <string name="code_error_import">KeltKey nemohl importovat klíč tak, aby byl chráněn modulem StrongBox nebo TEE telefonu. Zkuste to prosím znovu.</string>
     <string name="code_error_save">KeltKey nemohl kód uložit. Zkuste to prosím znovu.</string>
     <string name="code_error_internal">V KeltKey se něco pokazilo. Zkuste to prosím znovu.</string>
     <string name="camera_title">Naskenovat QR kód</string>
@@ -356,4 +346,46 @@
     </plurals>
     <string name="import_batch_progress">Naskenován QR kód %1$d z %2$d. Naskenujte další QR kód exportu.</string>
     <string name="import_batch_duplicate">Tento QR kód už byl naskenován.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Nastavení</string>
+    <string name="nav_settings_off">Nastavení, %1$s je vypnutý</string>
+    <string name="setup_step_intro">Zapněte %1$s jako poskytovatele přístupových klíčů, abyste dokončili konfiguraci. Do té doby %1$s nemůže vytvářet přístupové klíče.</string>
+    <string name="settings_provider_heading">Poskytovatel přístupových klíčů</string>
+    <string name="provider_off_card">%1$s je vypnutý jako poskytovatel přístupových klíčů, takže weby nemohou používat vaše přístupové klíče z aplikace %1$s.</string>
+    <string name="provider_off_card_dismiss">Zavřít</string>
+    <string name="info_codes_intro">Kódy TOTP jsou jednorázové kódy, které mnoho webů vyžaduje při přihlašování. %1$s je uchovává, pokud jsou zapnuté v %2$s. Každý kód se zobrazí až poté, co akci potvrdíte otiskem prstu, obličejem nebo zámkem obrazovky. Stejně jako u hardwarového tokenu nelze tajemství kódu v aplikaci %1$s exportovat z hardwaru vašeho telefonu, takže ho nelze synchronizovat ani zálohovat.</string>
+    <string name="info_codes_add_heading">Přidání kódu</string>
+    <string name="info_codes_add">1. Když web zobrazí QR kód pro ověřovací aplikaci, klepněte v zobrazení Kódy v aplikaci %1$s na + a naskenujte ho.\n2. Místo skenování můžete klepnout na „Použít místo toho text“ a zadat tajný klíč, nebo na „Použít místo toho obrázek“ a vybrat obrázek QR kódu.\n3. Chcete-li přenést kódy z Google Authenticatoru, naskenujte stejným způsobem jeho exportní QR kódy.</string>
+    <string name="screen_lock_heading">Je potřeba zámek obrazovky</string>
+    <string name="screen_lock_text">Všechny klíče aplikace %1$s jsou chráněny modulem StrongBox nebo TEE telefonu a vyžadují zámek obrazovky. Pokud chcete používat %1$s, nastavte zámek obrazovky.</string>
+    <string name="screen_lock_destroyed_heading">Klíče zničeny</string>
+    <string name="screen_lock_destroyed">Při odstranění zámku obrazovky Android zničil všechny klíče aplikace %1$s. Vaše stávající přístupové klíče a kódy TOTP v aplikaci %1$s už nefungují.</string>
+    <string name="screen_lock_button">Nastavit zámek obrazovky</string>
+    <string name="settings_totp_heading">Kódy TOTP</string>
+    <string name="settings_totp_explanation">%1$s může uchovávat také kódy TOTP, tedy jednorázové kódy, které mnoho webů vyžaduje při přihlašování. Když je tato funkce vypnutá, karta Kódy je skrytá a vaše kódy zůstanou uložené.</string>
+    <string name="settings_totp_toggle">Povolit kódy TOTP v aplikaci %1$s</string>
+    <string name="settings_key_storage_heading">Úložiště klíčů pro kódy</string>
+    <string name="settings_strongbox_explanation">Zvolte pro každý algoritmus, kam %1$s ukládá klíče nových kódů. Při volbě StrongBox %1$s nejdřív zkusí StrongBox, a pokud selže, použije TEE. %1$s sám přepne algoritmus na TEE, když pro něj StrongBox selže: když StrongBox klíč odmítne, nebo když jsou kódy ze StrongBox třikrát za sebou odmítnuty. Kdykoli můžete přepnout zpět. Stávající kódy se nemění.</string>
+    <string name="settings_start_view_heading">Úvodní zobrazení</string>
+    <string name="settings_start_view">Karta, kterou %1$s zobrazí po otevření. Dokud jsou kódy TOTP vypnuté, %1$s se vždy otevře na kartě Přístupové klíče.</string>
+    <string name="strongbox_off_import_failed">StrongBox pro %1$s selhal, a proto tento kód používá TEE. %2$s už pro nové kódy %1$s StrongBox nezkouší; v Nastavení můžete přepnout zpět na StrongBox.</string>
+    <string name="strongbox_off_rejected">Kódy ze StrongBoxu byly pro %1$s třikrát po sobě odmítnuty, a proto tento kód používá TEE. %2$s už pro nové kódy %1$s StrongBox nezkouší; v Nastavení můžete přepnout zpět na StrongBox.</string>
+    <string name="info_passkeys_intro">Přístupové klíče umožňují přihlašovat se na weby bez hesla. Přístupový klíč v aplikaci %1$s nelze exportovat z hardwaru vašeho telefonu, takže ho stejně jako hardwarový bezpečnostní klíč nelze synchronizovat ani zálohovat.</string>
+    <string name="info_keltkey_intro">%1$s uchovává tajné klíče vašich přístupových klíčů a volitelně i kódů TOTP chráněné hardwarem vašeho telefonu. Kde je to možné, je klíč uložen v bezpečnostním čipu (StrongBox) telefonu; jinak je chráněn důvěryhodným prostředím pro spouštění (TEE) telefonu. V obou případech nelze klíč z telefonu exportovat, nedokáže to ani %1$s. Jeho krádež by vyžadovala útok na hardware telefonu nebo jeho TEE.</string>
+    <string name="info_keltkey_passkeys">Soukromý klíč přístupového klíče je od okamžiku vytvoření chráněn modulem StrongBox nebo TEE telefonu, takže nikdy neexistoval nikde jinde. Protože ho nelze exportovat, je tak bezpečný, jak to hardware vašeho telefonu dovoluje.</string>
+    <string name="info_keltkey_codes">Klíč kódu TOTP pochází zvenčí, například z QR kódu webu, z ručně zadaného tajemství nebo z jiné ověřovací aplikace, a importuje se tak, aby byl chráněn modulem StrongBox nebo TEE telefonu. Od té chvíle ho z telefonu také nelze exportovat a jeho krádež by vyžadovala útok na hardware telefonu nebo jeho TEE. Jeho kopie však existují i jinde: web musí klíč znát také, protože jde o sdílené tajemství, a zdroj, ze kterého pochází, ho může stále mít. Váš telefon může zaručit jen to, že klíč nelze ukrást ze samotného telefonu.</string>
+    <string name="info_open_tab">otevření karty</string>
+    <string name="settings_provider_intro">Aplikace a prohlížeče mohou vaše přístupové klíče z aplikace %1$s používat jen tehdy, když je %1$s v nastavení Androidu zapnutý jako poskytovatel přístupových klíčů. %1$s funguje vedle vašeho správce hesel, který dál vyplňuje vaše hesla:</string>
+    <string name="info_licenses_heading">Licence open source</string>
+    <string name="info_notices_heading">Právní upozornění</string>
+    <string name="info_components_heading">Obsažené komponenty</string>
+    <string name="info_codes_settings_link">Nastavení</string>
+    <string name="recovery_heading">Obnovení tohoto přístupového klíče</string>
+    <string name="recovery_intro">Soukromý klíč tohoto přístupového klíče už neexistuje, takže se s ním už nelze přihlásit. Postup obnovení:</string>
+    <string name="recovery_step_sign_in">1. Přihlaste se na webu tou druhou metodou přihlášení, kterou jste si pro tento web nastavili: aplikací %1$s na jiném zařízení, fyzickým bezpečnostním klíčem, ověřovací aplikací na jiném zařízení nebo kódem pro obnovení, který jste si uložili na bezpečném místě.</string>
+    <string name="recovery_steps">2. V nastavení zabezpečení účtu odstraňte starý přístupový klíč tohoto telefonu ze seznamu přístupových klíčů na webu, pokud v něm je, a přidejte nový pomocí aplikace %1$s. Dejte pozor, abyste z tohoto seznamu omylem neodstranili položky svých jiných zařízení nebo bezpečnostních klíčů: tyto přístupové klíče stále fungují, ale weby často pojmenovávají položky jen podle dodavatele, který přístupový klíč ukládá.\n3. Smažte tento nefunkční záznam z aplikace %1$s.</string>
+    <string name="code_recovery_heading">Obnovení tohoto kódu</string>
+    <string name="code_recovery_intro">Klíč tohoto kódu už neexistuje, takže aplikace %1$s už nemůže zobrazovat jeho kódy. Postup obnovení:</string>
+    <string name="code_recovery_steps">2. V nastavení zabezpečení účtu znovu nastavte ověřovací aplikaci. Vznikne tak nový klíč.\n3. Nezapomeňte naskenovat nový QR kód aplikací %1$s a každým dalším zařízením nebo aplikací, které dosud zobrazovaly kódy tohoto účtu: nový klíč jejich staré kódy znehodnotí.\n4. Smažte tento nefunkční záznam z aplikace %1$s.</string>
 </resources>

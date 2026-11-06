@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 
 /**
- * The logo and the app name at the top of the Welcome page, the Info page and the blocking screen
- * (welcome-gate-info-page T11).
+ * The logo and the app name at the top of the Welcome page, the setup step, the Info page and the
+ * blocking screen (welcome-gate-info-page T11; setup-settings-info-tabs R2.1).
  */
 @Composable
 fun ColumnScope.AppHeader() {
@@ -88,11 +88,11 @@ fun WarningCard(heading: String, content: @Composable ColumnScope.() -> Unit) {
  */
 @Composable
 fun WarningParagraphs() {
-    val appName = stringResource(R.string.app_name)
-    Text(stringResource(R.string.welcome_lose_access, appName))
-    Text(stringResource(R.string.welcome_reset, appName))
-    Text(stringResource(R.string.welcome_no_backup, appName))
-    Text(stringResource(R.string.welcome_sync, appName))
+    val productName = stringResource(R.string.product_name)
+    Text(stringResource(R.string.welcome_lose_access, productName))
+    Text(stringResource(R.string.welcome_reset, productName))
+    Text(stringResource(R.string.welcome_no_backup, productName))
+    Text(stringResource(R.string.welcome_sync, productName))
 }
 
 private val CheckSize = 24.dp
@@ -100,8 +100,8 @@ private val CheckGap = 12.dp
 
 /**
  * The date the Welcome statement was confirmed on, then the confirmed statement, checkmarked, at the
- * end of the Info page's Warning section (store-accepted-condition-text M10, T9); one TalkBack element
- * read as "Confirmed on …: Accepted, …". [statement] is the stored text as accepted, never the current
+ * end of the Warning section of each Info tab (store-accepted-condition-text M10, T9; setup-settings-info-tabs
+ * §7); one TalkBack element read as "Confirmed on …: Accepted, …", the only place `warning_accepted` is used. [statement] is the stored text as accepted, never the current
  * resource (store-accepted-condition-text M7).
  */
 @Composable
@@ -124,14 +124,14 @@ fun AcceptedStatement(statement: String, confirmedOn: String) {
 }
 
 /**
- * A collapsible section (welcome-gate-info-page T9); [warning] gives the red Warning variant. The
- * header is one TalkBack heading with [title], [summary] and its expansion state, toggled by "show" /
- * "hide", as the Recently deleted header. No animation.
+ * A collapsible section of the Info page (welcome-gate-info-page T9); [warning] gives the red Warning
+ * variant. Its two callers are the Warning section of every Info tab and *Open-source licenses* on the
+ * KeltKey tab (setup-settings-info-tabs M26, M27, §7). The header is one TalkBack heading with [title] and
+ * its expansion state, toggled by "show" / "hide", as the trash header; no summary line. No animation.
  */
 @Composable
 fun InfoSection(
     title: String,
-    summary: String,
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
@@ -161,10 +161,7 @@ fun InfoSection(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleLarge)
-                Text(summary, style = MaterialTheme.typography.bodyMedium)
-            }
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
         }
         if (expanded) {

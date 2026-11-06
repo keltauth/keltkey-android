@@ -8,6 +8,9 @@ enum class CheckKey { STRONGBOX, TEE }
 /** A code shown on the check screen. */
 class ShownCode(val code: String, val expiresAt: Long, val periodMillis: Long)
 
+/** Why the check screen tells that KeltKey turned the algorithm's StrongBox switch off (setup-settings-info-tabs M18, T13). */
+enum class StrongBoxNotice { IMPORT_FAILED, REJECTED }
+
 /** What the check screen offers in place of a code. */
 enum class PromptButton { SHOW_CODE, SHOW_NEW_CODE }
 
@@ -15,7 +18,8 @@ enum class PromptButton { SHOW_CODE, SHOW_NEW_CODE }
  * The check screen's state (totp-codes M8, T12, §7.6).
  *
  * @property codeShownForKey a code of [key] has been shown in this state; it enables the verdicts.
- * @property stopOffer the *Stop using StrongBox* dialog is due before the next automatic prompt.
+ * @property strongBoxNotice the inline panel telling that the StrongBox switch went off, or `null`;
+ *   it stays while this entry's check screen is shown (setup-settings-info-tabs T13).
  * @property autoPromptDone the automatic prompt of this key has started (a rotation that cancels it
  *   leaves this set, so the recreated screen offers *Show code* instead of prompting again).
  * @property lastShownAt when the last code was shown; stored as the entry's last use on save.
@@ -25,7 +29,7 @@ data class CheckState(
     val code: ShownCode?,
     val expired: Boolean,
     val codeShownForKey: Boolean,
-    val stopOffer: Boolean,
+    val strongBoxNotice: StrongBoxNotice?,
     val autoPromptDone: Boolean,
     val lastShownAt: Long?,
 )
@@ -49,18 +53,18 @@ class Retry(val state: CheckState, val failures: Int)
 object CheckFlow {
 
     /** Entering: the StrongBox key if its import succeeded, else the TEE key; no code yet. */
-    fun enter(strongBoxSucceeded: Boolean) = CheckState(
+    fun enter(strongBoxSucceeded: Boolean, strongBoxFailed: Boolean) = CheckState(
         key = if (strongBoxSucceeded) CheckKey.STRONGBOX else CheckKey.TEE,
         code = null,
         expired = false,
         codeShownForKey = false,
-        stopOffer = false,
+        strongBoxNotice = if (strongBoxFailed) StrongBoxNotice.IMPORT_FAILED else null,
         autoPromptDone = false,
         lastShownAt = null,
     )
 
-    /** One automatic prompt per key, and only after the stop dialog is answered. */
-    fun startsAutoPrompt(s: CheckState) = !s.autoPromptDone && !s.stopOffer && s.code == null
+    /** One automatic prompt per key; a StrongBox notice does not hold it back (T13). */
+    fun startsAutoPrompt(s: CheckState) = !s.autoPromptDone && s.code == null
 
     fun autoPromptStarted(s: CheckState) = s.copy(autoPromptDone = true)
 
@@ -100,7 +104,7 @@ object CheckFlow {
             code = null,
             expired = false,
             codeShownForKey = false,
-            stopOffer = StrongBoxRules.offersStop(next),
+            strongBoxNotice = if (StrongBoxRules.turnsOff(next)) StrongBoxNotice.REJECTED else s.strongBoxNotice,
             autoPromptDone = false,
         )
         return Retry(state, next)
@@ -111,9 +115,6 @@ object CheckFlow {
 
     /** Back, or the app going to the background (not a configuration change). */
     fun leave(): CheckOutcome.Discard = CheckOutcome.Discard
-
-    /** The stop dialog was answered (stop or keep trying); the TEE code's automatic prompt follows. */
-    fun stopOfferAnswered(s: CheckState) = s.copy(stopOffer = false)
 
     /** An import result started under generation [started] is stale once [current] moved on (§7.3). */
     fun isStale(started: Int, current: Int) = started != current

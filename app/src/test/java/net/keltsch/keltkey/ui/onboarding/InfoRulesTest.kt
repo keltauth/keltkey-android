@@ -1,9 +1,9 @@
 package net.keltsch.keltkey.ui.onboarding
 
+import net.keltsch.keltkey.data.StartView
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
@@ -14,188 +14,200 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
- * The main activity's navigation rules, the Setup default, the Info page's scroll decision and the
- * acceptance date (welcome-gate-info-page §6.1, T6, T16, T23). What this pins is the gate: without a
- * Credential Manager nothing but the blocking screen is shown (M12), without acceptance nothing but
- * the Welcome page, whatever screen was requested; a fresh start opens the Info page only while
- * KeltKey is turned off (M16), the passkey list while it is turned on or its status is unknown (M13);
- * Setup opens expanded unless KeltKey is known to be turned on (M10); where the Info page scrolls
- * (M14, M15, T24, T25); and the acceptance date (M19).
+ * The main activity's navigation rules, the setup step's Continue, the Info tab, the "turned off"
+ * badge and card, and the acceptance date (setup-settings-info-tabs §3, §10). What this pins is the
+ * gate order blocking screen without a Credential Manager → screen lock → Welcome → setup step, each shown instead of everything
+ * after it whatever screen was requested (M2, T2); a fresh start never opens the Info page (M6); the
+ * start view is Codes only while TOTP codes are on and chosen, and Codes is never shown or in the
+ * navigation bar while they are off (M7, M17, M19, T3); (i) opens the Info tab of the view it came
+ * from (M10, T4); the badge and the card show only while KeltKey is turned off after setup, the card
+ * never on Settings and never once dismissed (M12, M13); and the acceptance date
+ * (welcome-gate-info-page M19); and the split of the Codes intro around its Settings link (T22).
  */
 class InfoRulesTest {
 
     /** Every provider status that comes with a Credential Manager. */
     private val present = ProviderState.entries - ProviderState.NoCredentialManager
 
+    /** The statuses under which setup is pending until it is done (M15). */
+    private val notOn = listOf(ProviderState.Disabled, ProviderState.Unknown)
+
+    private val booleans = listOf(false, true)
+
+    /** Every combination of the gates' inputs. */
+    private val allGates = booleans.flatMap { deviceSecure ->
+        booleans.flatMap { accepted ->
+            ProviderState.entries.flatMap { provider ->
+                booleans.map { setupDone -> Gates(deviceSecure, accepted, provider, setupDone) }
+            }
+        }
+    }
+
+    /** The gates' inputs once all gates are passed. */
+    private val passed = allGates.filter { gateScreen(it) == null }
+
     @Test
-    fun aNotAcceptedStartOpensTheWelcomePage() {
+    fun withoutACredentialManagerTheGateIsTheBlockingScreen() {
+        for (g in allGates.filter { it.provider == ProviderState.NoCredentialManager }) {
+            assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, gateScreen(g))
+            assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, startScreen(g))
+        }
+    }
+
+    @Test
+    fun withACredentialManagerButNoScreenLockTheGateIsTheScreenLockGate() {
+        for (g in allGates.filter { !it.deviceSecure && it.provider != ProviderState.NoCredentialManager }) {
+            assertEquals(g.toString(), AppScreen.SCREEN_LOCK, gateScreen(g))
+            assertEquals(g.toString(), AppScreen.SCREEN_LOCK, startScreen(g))
+        }
+    }
+
+    @Test
+    fun withACredentialManagerButNoAcceptanceTheGateIsTheWelcomePage() {
         for (provider in present) {
-            assertEquals(provider.toString(), AppScreen.WELCOME, startScreen(accepted = false, provider))
-        }
-    }
-
-    @Test
-    fun anAcceptedStartWhileKeltKeyIsOnOpensTheMainScreen() {
-        assertEquals(AppScreen.MAIN, startScreen(accepted = true, ProviderState.Enabled))
-    }
-
-    @Test
-    fun anAcceptedStartWithAnUnknownStatusOpensTheMainScreen() {
-        assertEquals(AppScreen.MAIN, startScreen(accepted = true, ProviderState.Unknown))
-    }
-
-    @Test
-    fun anAcceptedStartWhileKeltKeyIsOffOpensTheInfoPage() {
-        assertEquals(AppScreen.INFO, startScreen(accepted = true, ProviderState.Disabled))
-    }
-
-    @Test
-    fun withoutACredentialManagerTheStartIsTheBlockingScreen() {
-        for (accepted in listOf(false, true)) {
-            assertEquals(
-                accepted.toString(),
-                AppScreen.NO_CREDENTIAL_MANAGER,
-                startScreen(accepted, ProviderState.NoCredentialManager),
-            )
-        }
-    }
-
-    @Test
-    fun withoutAcceptanceEveryRequestedScreenShowsTheWelcomePage() {
-        for (requested in AppScreen.entries) {
-            for (provider in present) {
-                assertEquals("$requested $provider", AppScreen.WELCOME, shownScreen(requested, accepted = false, provider))
+            for (setupDone in booleans) {
+                val g = Gates(deviceSecure = true, accepted = false, provider, setupDone)
+                assertEquals(g.toString(), AppScreen.WELCOME, gateScreen(g))
+                assertEquals(g.toString(), AppScreen.WELCOME, startScreen(g))
             }
         }
     }
 
     @Test
-    fun withoutACredentialManagerEveryScreenShowsTheBlockingScreen() {
-        for (requested in AppScreen.entries) {
-            for (accepted in listOf(false, true)) {
+    fun afterAcceptanceWhileSetupIsPendingTheGateIsTheSetupStep() {
+        for (provider in notOn) {
+            val g = Gates(deviceSecure = true, accepted = true, provider, setupDone = false)
+            assertEquals(g.toString(), AppScreen.SETUP, gateScreen(g))
+            assertEquals(g.toString(), AppScreen.SETUP, startScreen(g))
+        }
+    }
+
+    @Test
+    fun onceAllGatesArePassedTheStartIsTheMainScreen() {
+        for (setupDone in booleans) {
+            val g = Gates(deviceSecure = true, accepted = true, ProviderState.Enabled, setupDone)
+            assertNull(g.toString(), gateScreen(g))
+            assertEquals(g.toString(), AppScreen.MAIN, startScreen(g))
+        }
+        for (provider in notOn) {
+            val g = Gates(deviceSecure = true, accepted = true, provider, setupDone = true)
+            assertNull(g.toString(), gateScreen(g))
+            assertEquals(g.toString(), AppScreen.MAIN, startScreen(g))
+        }
+    }
+
+    @Test
+    fun aFreshStartNeverOpensTheInfoPage() {
+        for (g in allGates) assertNotEquals(g.toString(), AppScreen.INFO, startScreen(g))
+    }
+
+    @Test
+    fun whileAGateAppliesEveryRequestedScreenShowsTheGate() {
+        for (g in allGates) {
+            val gate = gateScreen(g) ?: continue
+            for (requested in AppScreen.entries) {
+                assertEquals("$requested $g", gate, shownScreen(requested, g))
+            }
+        }
+    }
+
+    @Test
+    fun aRequestedGateScreenOnceAllArePassedShowsTheMainScreen() {
+        for (g in passed) {
+            for (requested in AppScreen.entries.filter(::isGate)) {
+                assertEquals("$requested $g", AppScreen.MAIN, shownScreen(requested, g))
+            }
+        }
+    }
+
+    @Test
+    fun onceAllGatesArePassedTheInfoPageAndTheMainScreenAreShownAsRequested() {
+        for (g in passed) {
+            for (requested in listOf(AppScreen.INFO, AppScreen.MAIN)) {
+                assertEquals("$requested $g", requested, shownScreen(requested, g))
+            }
+        }
+    }
+
+    @Test
+    fun everyScreenButInfoAndMainIsAGate() {
+        for (screen in AppScreen.entries) {
+            assertEquals(screen.toString(), screen != AppScreen.INFO && screen != AppScreen.MAIN, isGate(screen))
+        }
+    }
+
+    @Test
+    fun backOnTheInfoPageShowsTheMainScreenAndElsewhereLeavesTheApp() {
+        for (screen in AppScreen.entries) {
+            if (screen == AppScreen.INFO) assertEquals(AppScreen.MAIN, backTarget(screen))
+            else assertNull(screen.toString(), backTarget(screen))
+        }
+    }
+
+    @Test
+    fun theStartViewIsCodesOnlyWithTotpCodesOnAndChosen() {
+        assertEquals(MainView.CODES, startView(totpEnabled = true, StartView.CODES))
+        assertEquals(MainView.PASSKEYS, startView(totpEnabled = true, StartView.PASSKEYS))
+        assertEquals(MainView.PASSKEYS, startView(totpEnabled = false, StartView.CODES))
+        assertEquals(MainView.PASSKEYS, startView(totpEnabled = false, StartView.PASSKEYS))
+    }
+
+    @Test
+    fun whileTotpCodesAreOffCodesIsShownAsPasskeysAndNothingElseChanges() {
+        for (view in MainView.entries) {
+            assertEquals(view.toString(), view, shownView(view, totpEnabled = true))
+            val off = if (view == MainView.CODES) MainView.PASSKEYS else view
+            assertEquals(view.toString(), off, shownView(view, totpEnabled = false))
+        }
+    }
+
+    @Test
+    fun theNavigationBarIsPasskeysCodesSettingsWithoutCodesWhileOff() {
+        assertEquals(listOf(MainView.PASSKEYS, MainView.CODES, MainView.SETTINGS), navigationViews(totpEnabled = true))
+        assertEquals(listOf(MainView.PASSKEYS, MainView.SETTINGS), navigationViews(totpEnabled = false))
+    }
+
+    @Test
+    fun continueIsShownOnlyForAnUnknownStatusAfterTheSettingsWereOpened() {
+        for (provider in ProviderState.entries) {
+            for (settingsOpened in booleans) {
                 assertEquals(
-                    "$requested $accepted",
-                    AppScreen.NO_CREDENTIAL_MANAGER,
-                    shownScreen(requested, accepted, ProviderState.NoCredentialManager),
+                    "$provider $settingsOpened",
+                    provider == ProviderState.Unknown && settingsOpened,
+                    setupContinueShown(provider, settingsOpened),
                 )
             }
         }
     }
 
     @Test
-    fun aRestoredBlockingScreenWithACredentialManagerStartsAfresh() {
-        assertEquals(AppScreen.MAIN, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Enabled))
-        assertEquals(AppScreen.MAIN, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Unknown))
-        assertEquals(AppScreen.INFO, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = true, ProviderState.Disabled))
-        assertEquals(AppScreen.WELCOME, shownScreen(AppScreen.NO_CREDENTIAL_MANAGER, accepted = false, ProviderState.Enabled))
-    }
-
-    @Test
-    fun aWelcomePageRequestedAfterAcceptanceShowsTheInfoPage() {
-        for (provider in present) {
-            assertEquals(provider.toString(), AppScreen.INFO, shownScreen(AppScreen.WELCOME, accepted = true, provider))
-        }
-    }
-
-    @Test
-    fun afterAcceptanceEveryOtherScreenIsShownAsRequested() {
-        for (requested in listOf(AppScreen.INFO, AppScreen.MAIN)) {
-            for (provider in present) {
-                assertEquals("$requested $provider", requested, shownScreen(requested, accepted = true, provider))
+    fun theBadgeShowsOnlyWhileKeltKeyIsOffAfterSetup() {
+        for (provider in ProviderState.entries) {
+            for (setupDone in booleans) {
+                assertEquals(
+                    "$provider $setupDone",
+                    provider == ProviderState.Disabled && setupDone,
+                    showOffBadge(provider, setupDone),
+                )
             }
         }
     }
 
     @Test
-    fun backOnTheBlockingScreenLeavesTheApp() {
-        assertNull(backTarget(AppScreen.NO_CREDENTIAL_MANAGER))
-    }
-
-    @Test
-    fun backOnTheWelcomePageTakesTheDefaultPath() {
-        assertNull(backTarget(AppScreen.WELCOME))
-    }
-
-    @Test
-    fun backOnTheInfoPageShowsTheMainScreen() {
-        assertEquals(AppScreen.MAIN, backTarget(AppScreen.INFO))
-    }
-
-    @Test
-    fun backOnTheMainScreenIsLeftToTheRoute() {
-        assertNull(backTarget(AppScreen.MAIN))
-    }
-
-    @Test
-    fun setupIsCollapsedByDefaultWhenKeltKeyIsTurnedOn() {
-        assertFalse(setupExpandedByDefault(ProviderState.Enabled))
-    }
-
-    @Test
-    fun setupIsExpandedByDefaultWhenKeltKeyIsTurnedOff() {
-        assertTrue(setupExpandedByDefault(ProviderState.Disabled))
-    }
-
-    @Test
-    fun setupIsExpandedByDefaultWhenTheStatusIsUnknown() {
-        assertTrue(setupExpandedByDefault(ProviderState.Unknown))
-    }
-
-    @Test
-    fun anOpeningWhileKeltKeyIsOffScrollsToSetup() {
-        assertEquals(InfoScroll.SETUP, infoScrollTarget(null, ProviderState.Disabled))
-    }
-
-    @Test
-    fun anOpeningWhileKeltKeyIsOnDoesNotScroll() {
-        assertEquals(InfoScroll.NONE, infoScrollTarget(null, ProviderState.Enabled))
-    }
-
-    @Test
-    fun anOpeningWithAnUnknownStatusDoesNotScroll() {
-        assertEquals(InfoScroll.NONE, infoScrollTarget(null, ProviderState.Unknown))
-    }
-
-    @Test
-    fun anUnchangedStatusNeverScrolls() {
-        for (state in ProviderState.entries) {
-            assertEquals(state.toString(), InfoScroll.NONE, infoScrollTarget(state, state))
+    fun theCardShowsOnlyWhileKeltKeyIsOffAfterSetupOffSettingsAndNotDismissed() {
+        for (provider in ProviderState.entries) {
+            for (setupDone in booleans) {
+                for (view in MainView.entries) {
+                    for (dismissed in booleans) {
+                        assertEquals(
+                            "$provider $setupDone $view $dismissed",
+                            provider == ProviderState.Disabled && setupDone && view != MainView.SETTINGS && !dismissed,
+                            showOffCard(provider, setupDone, view, dismissed),
+                        )
+                    }
+                }
+            }
         }
-    }
-
-    @Test
-    fun turningKeltKeyOnScrollsToTheTop() {
-        assertEquals(InfoScroll.TOP, infoScrollTarget(ProviderState.Disabled, ProviderState.Enabled))
-        assertEquals(InfoScroll.TOP, infoScrollTarget(ProviderState.Unknown, ProviderState.Enabled))
-    }
-
-    @Test
-    fun aChangeBetweenOffAndUnknownKeepsThePosition() {
-        assertEquals(InfoScroll.NONE, infoScrollTarget(ProviderState.Disabled, ProviderState.Unknown))
-        assertEquals(InfoScroll.NONE, infoScrollTarget(ProviderState.Unknown, ProviderState.Disabled))
-    }
-
-    @Test
-    fun turningKeltKeyOffKeepsThePosition() {
-        assertEquals(InfoScroll.NONE, infoScrollTarget(ProviderState.Enabled, ProviderState.Disabled))
-        assertEquals(InfoScroll.NONE, infoScrollTarget(ProviderState.Enabled, ProviderState.Unknown))
-    }
-
-    @Test
-    fun theSetupOffsetIncludesTheTopPadding() {
-        assertEquals(955, setupScrollOffset(topPadding = 55, setupY = 900))
-    }
-
-    @Test
-    fun aShortRestGetsTheMissingHeightAsFill() {
-        // 2000 − (2200 + 55 − 900)
-        assertEquals(645, bottomFill(viewport = 2000, setupY = 900, lastBottom = 2200, bottomPadding = 55))
-    }
-
-    @Test
-    fun aLongEnoughRestGetsNoFill() {
-        assertEquals(0, bottomFill(viewport = 2000, setupY = 900, lastBottom = 3000, bottomPadding = 55))
-        assertEquals(0, bottomFill(viewport = 2000, setupY = 900, lastBottom = 2845, bottomPadding = 55))  // exactly one viewport
     }
 
     @Test
@@ -211,5 +223,18 @@ class InfoRulesTest {
     fun theAcceptanceDateFollowsTheLocaleAndHasNoTime() {
         val m = Instant.parse("2026-10-16T23:30:00Z").toEpochMilli()
         assertEquals("Oct 16, 2026", acceptanceDate(m, ZoneOffset.UTC, Locale.US))
+    }
+
+    @Test
+    fun splitAtMarkerSplitsAroundTheOnlyMarker() {
+        assertEquals("on in " to ".", splitAtMarker("on in \uE000.", "\uE000"))
+        assertEquals("" to " rest", splitAtMarker("\uE000 rest", "\uE000"))
+        assertEquals("text " to "", splitAtMarker("text \uE000", "\uE000"))
+    }
+
+    @Test
+    fun splitAtMarkerIsNullWithoutOrWithTwoMarkers() {
+        assertNull(splitAtMarker("no marker", "\uE000"))
+        assertNull(splitAtMarker("a \uE000 b \uE000 c", "\uE000"))
     }
 }

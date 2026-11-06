@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox o TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey crea y guarda la llave de acceso en el StrongBox o el TEE de este teléfono. No se puede copiar, sincronizar ni incluir en copias de seguridad. Asegúrate de poder iniciar sesión en esta cuenta incluso sin este teléfono, por ejemplo, con una llave de acceso en otro dispositivo.</string>
+    <string name="create_entry_description">KeltKey guarda la llave de acceso protegida por el StrongBox o el TEE de este teléfono. No se puede exportar, sincronizar ni incluir en copias de seguridad. Asegúrate de poder iniciar sesión en esta cuenta incluso sin este teléfono, por ejemplo, con una llave de acceso en otro dispositivo.</string>
     <string name="prompt_create_title">Crear llave de acceso para %1$s</string>
     <string name="prompt_get_title">Iniciar sesión en %1$s</string>
 
@@ -25,20 +25,20 @@
     <string name="error_not_allowed">La verificación ha fallado o se ha agotado el tiempo de espera. Vuelve a intentarlo más tarde.</string>
     <string name="error_strongbox_retry">No se ha podido guardar la clave en el chip de seguridad (StrongBox) de este dispositivo. Vuelve a intentarlo; KeltKey usará ahora el entorno de ejecución confiable (TEE) del teléfono.</string>
     <string name="error_key_invalidated">Esta llave de acceso se destruyó al quitar el bloqueo de pantalla. Elimínala en KeltKey y registra una nueva.</string>
-    <string name="error_software_key_refused">Este teléfono no ha podido guardar la clave en el StrongBox o el TEE, así que KeltKey se ha negado a crear la llave de acceso.</string>
-    <string name="error_key_generation_failed">KeltKey no ha podido crear una clave en el StrongBox o el TEE. Vuelve a intentarlo.</string>
+    <string name="error_software_key_refused">No se ha podido dejar la clave protegida por el StrongBox o el TEE del teléfono, así que KeltKey se ha negado a crear la llave de acceso.</string>
+    <string name="error_key_generation_failed">KeltKey no ha podido crear una clave protegida por el StrongBox o el TEE del teléfono. Vuelve a intentarlo.</string>
     <string name="error_credential_not_found">Esta llave de acceso ya no está disponible en KeltKey.</string>
     <string name="error_welcome_not_accepted">Antes de crear una llave de acceso, abre KeltKey y confirma que puedes iniciar sesión incluso sin este teléfono.</string>
     <string name="error_internal">Se ha producido un error en KeltKey. Vuelve a intentarlo.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey convierte este teléfono en una llave de seguridad. Cada llave de acceso se crea dentro del StrongBox (chip de seguridad) o el TEE (entorno de ejecución confiable) del teléfono y nunca se puede extraer —ni siquiera KeltKey puede hacerlo—. Al igual que una llave de seguridad física, no se sincroniza ni se incluye en copias de seguridad.</string>
+    <string name="onboarding_what">KeltKey convierte este teléfono en una llave de seguridad. Cada llave de acceso se guarda en el chip de seguridad (StrongBox) del teléfono o está protegida por su entorno de ejecución confiable (TEE) y nunca se puede exportar —ni siquiera KeltKey puede hacerlo—. Al igual que una llave de seguridad física, no se sincroniza ni se incluye en copias de seguridad. KeltKey también guarda códigos TOTP, los códigos de un solo uso que muchos sitios web piden al iniciar sesión, con sus claves protegidas por el mismo StrongBox o TEE.</string>
     <string name="info_title">Información</string>
     <string name="warning_heading">Aviso: no hay copia de seguridad</string>
     <string name="welcome_lose_access">%1$s funciona como una llave de seguridad física: si se restablece o pierdes el teléfono, perderás el acceso a todas las llaves de acceso y todos los códigos TOTP que contiene.</string>
     <string name="welcome_reset">Sin embargo, es más fácil restablecer %1$s por accidente que una llave física. Desinstalar %1$s, «Borrar almacenamiento», restablecer el estado de fábrica, un restablecimiento hecho por el administrador de dispositivos o quitar el bloqueo de pantalla destruyen para siempre todas las llaves de acceso y todos los códigos TOTP de %1$s.</string>
-    <string name="welcome_no_backup">No hay copia de seguridad. Asegúrate de poder iniciar sesión en cada cuenta que uses con %1$s, incluso sin este teléfono, por ejemplo, con una llave de acceso o un código TOTP en otro dispositivo o con códigos de recuperación conservados en un lugar seguro. %1$s te aporta comodidad en este teléfono, pero nunca debe ser tu única forma de iniciar sesión.</string>
-    <string name="welcome_sync">Si quieres que tus llaves de acceso se sincronicen, usa en su lugar el gestor de contraseñas de tu teléfono. %1$s nunca comparte claves de forma deliberada, con el objetivo de ofrecer el mismo nivel de seguridad que una llave de seguridad física.</string>
+    <string name="welcome_no_backup">Como las claves están protegidas por el StrongBox o el TEE del teléfono y no se pueden exportar, no se pueden sincronizar con otros dispositivos ni incluir en copias de seguridad. Así que asegúrate de poder iniciar sesión en cada cuenta que uses con %1$s, incluso sin este teléfono, por ejemplo, con una llave de acceso o un código TOTP en otro dispositivo o con códigos de recuperación conservados en un lugar seguro. %1$s te aporta comodidad en este teléfono, pero nunca debe ser tu única forma de iniciar sesión.</string>
+    <string name="welcome_sync">Si quieres que tus llaves de acceso se sincronicen, usa en su lugar el gestor de contraseñas de tu teléfono y, para códigos TOTP sincronizados, una aplicación de autenticación que los sincronice. %1$s nunca comparte claves de forma deliberada, con el objetivo de ofrecer el mismo nivel de seguridad que una llave de seguridad física.</string>
     <string name="welcome_confirm">No dependo solo de %1$s: me aseguro de poder iniciar sesión en cada cuenta en la que uso llaves de acceso o códigos TOTP de %1$s, incluso sin este teléfono, por ejemplo, con una llave de acceso o un código TOTP en otro dispositivo o con códigos de recuperación conservados en un lugar seguro.</string>
     <string name="welcome_confirmed_on">Confirmado el %1$s:</string>
     <string name="continue_button">Continuar</string>
@@ -47,24 +47,20 @@
     <string name="onboarding_setup_steps">1. Mantén tu gestor de contraseñas como «Servicio preferido».\n2. Activa %1$s en «Servicios adicionales».</string>
     <string name="open_passkey_settings">Abrir ajustes de llaves de acceso</string>
     <string name="settings_fallback">Abre Ajustes › Contraseñas, llaves de acceso y cuentas.</string>
-    <string name="status_enabled">%1$s está activado</string>
-    <string name="status_disabled">Aún no está activado</string>
-    <string name="status_unknown">Estado desconocido</string>
+    <string name="status_enabled">Activado.</string>
+    <string name="status_disabled">Desactivado. Activa %1$s en los ajustes de llaves de acceso de Android.</string>
+    <string name="status_unknown">Estado desconocido: asegúrate de que %1$s esté activado en los ajustes de llaves de acceso de Android.</string>
     <string name="onboarding_service_limit">Android solo permite un número limitado de servicios activados (normalmente 5, incluido el servicio preferido). Si no puedes activar KeltKey, desactiva algún servicio que no uses.</string>
     <string name="onboarding_not_preferred">No configures %1$s como servicio preferido: no puede rellenar contraseñas.</string>
-    <string name="onboarding_create_heading">Crear una llave de acceso</string>
+    <string name="onboarding_create_heading">Crear una llave de acceso en este teléfono</string>
     <string name="onboarding_create">1. En tu navegador, abre un sitio web que admita llaves de acceso e inicia sesión en tu cuenta.\n2. En los ajustes de seguridad de la cuenta, elige añadir una llave de acceso.\n3. Android sugiere primero tu servicio preferido. Toca «Guardar de otra forma» → %1$s.</string>
     <string name="onboarding_create_try">Para hacer una primera prueba, usa el sitio web de demostración de llaves de acceso webauthn.io: introduce cualquier nombre de usuario y toca «Register».</string>
     <string name="info_computer_heading">Crear una llave de acceso desde un ordenador</string>
-    <string name="info_computer_summary">Escanear un código QR con este teléfono</string>
     <string name="info_computer_steps">1. En el navegador del ordenador, inicia sesión en el sitio web y elige añadir una llave de acceso. Cuando el navegador te ofrezca usar un teléfono u otro dispositivo, selecciona esa opción; se mostrará un código QR.\n2. Escanea el código QR con la cámara de este teléfono. Ambos dispositivos deben tener el Bluetooth activado.\n3. En el teléfono, elige %1$s (si no aparece, toca primero «Guardar de otra forma») y confirma con tu huella digital, tu cara o el bloqueo de pantalla.</string>
     <string name="attestation_heading">Atestación</string>
-    <string name="attestation_on">Activada</string>
-    <string name="attestation_off">Desactivada</string>
     <string name="attestation_toggle">Enviar atestación cuando un sitio web la solicite</string>
-    <string name="attestation_explanation">Si está activada, %1$s demuestra a un sitio web que tu llave de acceso está guardada en el StrongBox (chip de seguridad) o el TEE (entorno de ejecución confiable) de tu teléfono y que no se puede extraer, igual que hace una llave de seguridad física. Para ello, tu teléfono firma el registro con su propio certificado, como hace cualquier chip de seguridad. Los sitios web que reciban la atestación podrían saber que se han registrado varias llaves de acceso en el mismo teléfono.</string>
+    <string name="attestation_explanation">Si está activada, %1$s demuestra a un sitio web que tu llave de acceso se guarda en el chip de seguridad (StrongBox) de tu teléfono o está protegida por su entorno de ejecución confiable (TEE) y que no se puede exportar, igual que hace una llave de seguridad física. Para ello, tu teléfono firma el registro con su propio certificado, como hace cualquier chip de seguridad. Los sitios web que reciban la atestación podrían saber que se han registrado varias llaves de acceso en el mismo teléfono.</string>
     <string name="attestation_explanation_turn_off">Si no quieres que esto ocurra, desactiva la atestación antes de registrarte en un sitio web. En ese caso, %1$s ya no se comporta exactamente como una llave de seguridad física, porque ya no ofrece atestación. Si un sitio web rechaza el registro por este motivo, activa la atestación y vuelve a intentarlo.</string>
-    <string name="show_passkeys">Ver llaves de acceso</string>
     <string name="no_credential_manager_heading">Credential Manager no disponible</string>
     <string name="no_credential_manager">Este teléfono no incluye el Credential Manager de Android, que %1$s necesita para funcionar como proveedor de llaves de acceso, así que %1$s no se puede usar por ahora.</string>
     <string name="no_credential_manager_hint">Puedes probar a reiniciar el teléfono. Si eso no funciona, busca actualizaciones de Android o pregunta al fabricante del teléfono si es compatible con el Credential Manager.</string>
@@ -88,22 +84,22 @@
     <string name="pill_a11y">%1$s. Toca para saber qué significa.</string>
     <string name="explain_dismiss">Cerrar explicación</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">La clave privada de esta llave de acceso se guarda en el chip de seguridad independiente (StrongBox) de este teléfono y no se puede extraer; ni siquiera KeltKey puede hacerlo.</string>
-    <string name="explain_tee">La clave privada de esta llave de acceso se guarda en el entorno de ejecución confiable (TEE) de este teléfono y no se puede extraer; ni siquiera KeltKey puede hacerlo.</string>
-    <string name="explain_unknown_secure">La clave privada de esta llave de acceso se guarda en el StrongBox (chip de seguridad) o el TEE (entorno de ejecución confiable) de este teléfono y no se puede extraer; ni siquiera KeltKey puede hacerlo. KeltKey no ha podido determinar cuál de los dos es.</string>
-    <string name="explain_attested">Cuando se registró esta llave de acceso, %1$s atestiguó ante el sitio web que su clave privada está guardada en el StrongBox o el TEE de este teléfono y que no se puede extraer.</string>
-    <string name="explain_attested_via_client">Cuando se registró esta llave de acceso, %1$s atestiguó ante el navegador que su clave privada está guardada en el StrongBox o el TEE de este teléfono y que no se puede extraer. Es posible que el navegador lo haya transmitido al sitio web o no.</string>
-    <string name="explain_broken">Esta llave de acceso sigue apareciendo en KeltKey, pero su clave privada ya no está en el StrongBox o el TEE del teléfono, así que ya no se puede usar para iniciar sesión.</string>
+    <string name="explain_strongbox">La clave privada de esta llave de acceso se guarda en el chip de seguridad independiente (StrongBox) de este teléfono y no se puede exportar; ni siquiera KeltKey puede hacerlo. Para extraerla habría que hacer algo como abrir el chip puliéndolo y sondearlo con láseres.</string>
+    <string name="explain_tee">La clave privada de esta llave de acceso está protegida por el entorno de ejecución confiable (TEE) de este teléfono y no se puede exportar; ni siquiera KeltKey puede hacerlo.</string>
+    <string name="explain_unknown_secure">La clave privada de esta llave de acceso se guarda en el chip de seguridad (StrongBox) de este teléfono o está protegida por su entorno de ejecución confiable (TEE) y no se puede exportar; ni siquiera KeltKey puede hacerlo. KeltKey no ha podido determinar cuál de los dos.</string>
+    <string name="explain_attested">Cuando se registró esta llave de acceso, %1$s atestiguó ante el sitio web que su clave privada está protegida por el StrongBox o el TEE de este teléfono y que no se puede exportar.</string>
+    <string name="explain_attested_via_client">Cuando se registró esta llave de acceso, %1$s atestiguó ante el navegador que su clave privada está protegida por el StrongBox o el TEE de este teléfono y que no se puede exportar. Es posible que el navegador lo haya transmitido al sitio web o no.</string>
+    <string name="explain_broken">Esta llave de acceso sigue apareciendo en KeltKey, pero su clave privada, que estaba protegida por el StrongBox o el TEE del teléfono, ya no existe, así que ya no se puede usar para iniciar sesión.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Restaurar</string>
     <string name="delete_now">Eliminar ahora</string>
     <string name="prompt_delete_title">Eliminar definitivamente la llave de acceso de %1$s</string>
-    <string name="deleted_pill">Eliminada</string>
+    <string name="deleted_pill">En la papelera</string>
     <string name="explain_deleted">Se eliminará definitivamente %1$s. Restáurala para conservarla.</string>
     <string name="explain_deleted_broken">Se quitará %1$s.</string>
     <string name="label_scheduled_deletion">Eliminación programada:</string>
     <string name="scheduled_deletion_none">ninguna</string>
-    <string name="ghost_row_a11y">eliminada, se quitará %1$s</string>
+    <string name="ghost_row_a11y">movida a la papelera, se quitará %1$s</string>
     <string name="countdown_under_an_hour">en menos de una hora</string>
     <plurals name="countdown_days">
         <item quantity="one">en %d día</item>
@@ -115,7 +111,7 @@
         <item quantity="many">en %d de horas</item>
         <item quantity="other">en %d horas</item>
     </plurals>
-    <string name="recently_deleted_header">Eliminadas recientemente (%1$d)</string>
+    <string name="recently_deleted_header">Papelera (%1$d)</string>
     <string name="section_collapsed">contraído</string>
     <string name="section_expanded">desplegado</string>
     <string name="section_show">mostrar</string>
@@ -123,7 +119,7 @@
     <string name="attestation_tag_none">ninguna</string>
     <string name="attestation_tag_android_key_via_client">android-key (entregada al navegador)</string>
     <string name="never">nunca</string>
-    <string name="delete">Eliminar</string>
+    <string name="delete">Mover a la papelera</string>
     <string name="cancel">Cancelar</string>
     <string name="edit_name">Editar nombre</string>
     <string name="edit_name_title">Editar nombre</string>
@@ -140,19 +136,19 @@
     <string name="refresh_icon">Actualizar icono del sitio web</string>
     <string name="refresh_icon_busy">Actualizando icono del sitio web</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">La clave de este código se guarda en el chip de seguridad independiente (StrongBox) de este teléfono y no se puede extraer; ni siquiera KeltKey puede hacerlo.</string>
-    <string name="explain_code_tee">La clave de este código se guarda en el entorno de ejecución confiable (TEE) de este teléfono y no se puede extraer; ni siquiera KeltKey puede hacerlo.</string>
-    <string name="explain_code_unknown_secure">La clave de este código se guarda en el StrongBox (chip de seguridad) o el TEE (entorno de ejecución confiable) de este teléfono y no se puede extraer; ni siquiera KeltKey puede hacerlo. KeltKey no ha podido determinar cuál de los dos es.</string>
-    <string name="explain_code_broken">Este código sigue apareciendo en KeltKey, pero su clave ya no está en el StrongBox o el TEE del teléfono, así que ya no puede mostrar códigos.</string>
+    <string name="explain_code_strongbox">La clave de este código se guarda en el chip de seguridad independiente (StrongBox) de este teléfono y no se puede exportar; ni siquiera KeltKey puede hacerlo. Para extraerla habría que hacer algo como abrir el chip puliéndolo y sondearlo con láseres.</string>
+    <string name="explain_code_tee">La clave de este código está protegida por el entorno de ejecución confiable (TEE) de este teléfono y no se puede exportar; ni siquiera KeltKey puede hacerlo.</string>
+    <string name="explain_code_unknown_secure">La clave de este código se guarda en el chip de seguridad (StrongBox) de este teléfono o está protegida por su entorno de ejecución confiable (TEE) y no se puede exportar; ni siquiera KeltKey puede hacerlo. KeltKey no ha podido determinar cuál de los dos.</string>
+    <string name="explain_code_broken">Esta entrada sigue apareciendo en KeltKey, pero su clave, que estaba protegida por el StrongBox o el TEE del teléfono, ya no existe, así que KeltKey ya no puede mostrar los códigos de esta entrada.</string>
     <string name="explain_code_sha1">El sitio web usa SHA-1 para sus códigos, como la mayoría de los sitios web. Los puntos débiles conocidos de SHA-1 no afectan a este uso.</string>
     <string name="explain_code_sha256">El sitio web usa SHA-256 para sus códigos. Es más reciente que SHA-1, que usa la mayoría de los sitios web.</string>
     <string name="explain_code_sha512">El sitio web usa SHA-512 para sus códigos. Es más reciente que SHA-1, que usa la mayoría de los sitios web.</string>
-    <string name="code_deleted_pill">Eliminado</string>
+    <string name="code_deleted_pill">En la papelera</string>
     <string name="code_broken_pill">Defectuoso</string>
     <string name="explain_code_deleted">Se eliminará definitivamente %1$s. Restáuralo para conservarlo.</string>
     <string name="explain_code_deleted_broken">Se quitará %1$s.</string>
-    <string name="code_ghost_row_a11y">eliminado, se quitará %1$s</string>
-    <string name="codes_recently_deleted_header">Eliminados recientemente (%1$d)</string>
+    <string name="code_ghost_row_a11y">movido a la papelera, se quitará %1$s</string>
+    <string name="codes_recently_deleted_header">Papelera (%1$d)</string>
     <string name="code_label_created">Creado:</string>
     <string name="code_label_last_used">Último uso:</string>
     <string name="code_label_scheduled_deletion">Eliminación programada:</string>
@@ -160,7 +156,7 @@
     <string name="code_never">nunca</string>
     <string name="code_unnamed_account">Cuenta sin nombre</string>
     <string name="code_restore">Restaurar</string>
-    <string name="code_delete">Eliminar</string>
+    <string name="code_delete">Mover a la papelera</string>
     <string name="code_delete_now">Eliminar ahora</string>
     <string name="code_countdown_under_an_hour">en menos de una hora</string>
     <plurals name="code_countdown_days">
@@ -191,7 +187,6 @@
     <string name="code_security_level_unknown_secure">StrongBox o TEE</string>
     <string name="nav_codes">Códigos</string>
     <string name="nav_passkeys">Llaves de acceso</string>
-    <string name="show_codes">Ver códigos</string>
     <string name="codes_search_hint">Buscar códigos</string>
     <string name="codes_search_no_match">Ningún código coincide con «%1$s»</string>
     <string name="codes_empty">Aún no hay códigos. Toca + para añadir uno.</string>
@@ -212,7 +207,7 @@
     <string name="origin_detail_typed">Escrito a mano</string>
     <string name="origin_detail_imported">Importado desde otra aplicación de autenticación</string>
     <string name="copies_title">Dónde puede haber copias de esta clave</string>
-    <string name="copies_keltkey">KeltKey guarda esta clave en el StrongBox o el TEE. No se puede extraer de KeltKey.</string>
+    <string name="copies_keltkey">KeltKey guarda esta clave protegida por el StrongBox o el TEE del teléfono. No se puede exportar; ni siquiera KeltKey puede hacerlo.</string>
     <string name="copies_however">Sin embargo, puede que la clave aún exista en otros lugares:</string>
     <string name="copies_imported_camera">La clave se importó desde otra aplicación de autenticación, que todavía la conserva y puede volver a exportarla. El código QR de la exportación se mostró en una pantalla, así que puede que aún exista una captura de pantalla o una foto.</string>
     <string name="copies_imported_gallery">La clave se importó desde otra aplicación de autenticación, que todavía la conserva y puede volver a exportarla. La exportación llegó como archivo de imagen: mientras no se haya eliminado de todas partes, incluida la sincronización en la nube, la papelera de la galería y las copias de seguridad, aún se pueden copiar de ella las claves de todas sus cuentas.</string>
@@ -257,7 +252,6 @@
     <string name="icon_offer_set_domain">Establecer el dominio en %1$s</string>
     <string name="picture_delete_export">Ahora elimina todas las imágenes de esta exportación: juntas contienen las claves secretas de todas sus cuentas, y cualquiera que las consiga puede generar los mismos códigos.</string>
     <string name="code_manage">Gestionar código</string>
-    <string name="try_strongbox_again">Volver a probar StrongBox para %1$s</string>
     <string name="prompt_delete_code_title">Eliminar definitivamente el código de %1$s</string>
     <string name="prompt_delete_code_subtitle">Desactiva primero la 2FA en %1$s o podrías perder el acceso.</string>
     <string name="label_origin">Origen:</string>
@@ -272,7 +266,7 @@
     <string name="domain_error_invalid">Introduce un dominio como example.com.</string>
     <string name="code_period">%1$d s</string>
     <string name="code_prompt_title">Ver el código de %1$s</string>
-    <string name="code_ghost_warning">Eliminado. Desactiva ahora la 2FA en %1$s o podrías perder el acceso.</string>
+    <string name="code_ghost_warning">Movido a la papelera. Desactiva ahora la 2FA en %1$s o podrías perder el acceso.</string>
     <string name="code_key_destroyed">Clave destruida</string>
     <string name="code_a11y">Código %1$s</string>
     <string name="code_show_a11y">Ver código</string>
@@ -280,7 +274,7 @@
     <string name="add_code">Añadir código</string>
     <string name="code_backup_reminder">Recuerda escanear también el código QR o introducir la clave secreta en otro dispositivo que tenga KeltKey, o guardar los códigos de recuperación del sitio web.</string>
     <string name="backup_heading">Ten una copia de seguridad</string>
-    <string name="code_import_description">KeltKey guarda los códigos importados en el StrongBox o el TEE de tu teléfono. No se podrán volver a exportar más adelante. Para tener una copia de seguridad, déjalos en tu otra aplicación de autenticación, añádelos en otro dispositivo que tenga KeltKey o guarda los códigos de recuperación de los sitios web.</string>
+    <string name="code_import_description">KeltKey guarda los códigos importados protegidos por el StrongBox o el TEE de tu teléfono. No se podrán volver a exportar más adelante. Para tener una copia de seguridad, déjalos en tu otra aplicación de autenticación, añádelos en otro dispositivo que tenga KeltKey o guarda los códigos de recuperación de los sitios web.</string>
     <string name="text_title">Introducir los datos del código</string>
     <string name="secret_label">Clave secreta</string>
     <string name="issuer_label">Emisor</string>
@@ -304,12 +298,8 @@
     <string name="code_rejected_retry">Código rechazado, reintentar</string>
     <string name="code_rejected_retry_subtext">KeltKey guardará la clave de otra forma</string>
     <string name="code_rejected_cancel">Código rechazado, cancelar</string>
-    <string name="strongbox_stop_title">StrongBox sigue fallando</string>
-    <string name="strongbox_stop_body">Los códigos de claves StrongBox para %1$s se han rechazado al menos tres veces seguidas. KeltKey puede guardar los nuevos códigos %1$s solo en el TEE.</string>
-    <string name="strongbox_stop">Dejar de usar StrongBox para %1$s</string>
-    <string name="strongbox_keep">Seguir intentándolo</string>
-    <string name="code_error_software">Este teléfono no ha podido guardar la clave en el StrongBox o el TEE, así que KeltKey ha rechazado el código.</string>
-    <string name="code_error_import">KeltKey no ha podido guardar la clave en el StrongBox o el TEE. Vuelve a intentarlo.</string>
+    <string name="code_error_software">No se ha podido dejar la clave protegida por el StrongBox o el TEE del teléfono, así que KeltKey ha rechazado el código.</string>
+    <string name="code_error_import">KeltKey no ha podido importar la clave de forma que quede protegida por el StrongBox o el TEE del teléfono. Vuelve a intentarlo.</string>
     <string name="code_error_save">KeltKey no ha podido guardar el código. Vuelve a intentarlo.</string>
     <string name="code_error_internal">Se ha producido un error en KeltKey. Vuelve a intentarlo.</string>
     <string name="camera_title">Escanear código QR</string>
@@ -343,4 +333,46 @@
     </plurals>
     <string name="import_batch_progress">Código QR %1$d de %2$d escaneado. Escanea el siguiente código QR de la exportación.</string>
     <string name="import_batch_duplicate">Este código QR ya se ha escaneado.</string>
+
+    <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
+    <string name="nav_settings">Ajustes</string>
+    <string name="nav_settings_off">Ajustes, %1$s está desactivado</string>
+    <string name="setup_step_intro">Activa %1$s como proveedor de llaves de acceso para completar la configuración. Hasta entonces, %1$s no puede crear llaves de acceso.</string>
+    <string name="settings_provider_heading">Proveedor de llaves de acceso</string>
+    <string name="provider_off_card">%1$s está desactivado como proveedor de llaves de acceso, así que los sitios web no pueden usar tus llaves de acceso de %1$s.</string>
+    <string name="provider_off_card_dismiss">Cerrar</string>
+    <string name="info_codes_intro">Los códigos TOTP son los códigos de un solo uso que muchos sitios web piden al iniciar sesión. %1$s los guarda si están activados en %2$s. Cada código solo se muestra después de que confirmes con tu huella digital, tu cara o el bloqueo de pantalla. Al igual que en un token de seguridad físico, el secreto de un código de %1$s no se puede exportar del hardware de tu teléfono, así que no se puede sincronizar ni incluir en copias de seguridad.</string>
+    <string name="info_codes_add_heading">Añadir un código</string>
+    <string name="info_codes_add">1. Cuando un sitio web muestre un código QR para una aplicación de autenticación, toca + en la vista Códigos de %1$s y escanéalo.\n2. En lugar de escanearlo, puedes tocar «Usar texto en su lugar» para escribir la clave secreta, o «Usar una imagen en su lugar» para elegir una imagen del código QR.\n3. Para trasladar códigos desde Google Authenticator, escanea sus códigos QR de exportación de la misma forma.</string>
+    <string name="screen_lock_heading">Se necesita un bloqueo de pantalla</string>
+    <string name="screen_lock_text">Todas las claves de %1$s están protegidas por el StrongBox o el TEE del teléfono, y requieren un bloqueo de pantalla. Configura un bloqueo de pantalla para usar %1$s.</string>
+    <string name="screen_lock_destroyed_heading">Claves destruidas</string>
+    <string name="screen_lock_destroyed">Al quitar el bloqueo de pantalla, Android destruyó todas las claves de %1$s. Tus llaves de acceso y códigos TOTP de %1$s ya no funcionan.</string>
+    <string name="screen_lock_button">Configurar bloqueo de pantalla</string>
+    <string name="settings_totp_heading">Códigos TOTP</string>
+    <string name="settings_totp_explanation">%1$s también puede guardar códigos TOTP, los códigos de un solo uso que muchos sitios web piden al iniciar sesión. Si está desactivado, la pestaña Códigos se oculta y tus códigos siguen guardados.</string>
+    <string name="settings_totp_toggle">Habilitar códigos TOTP en %1$s</string>
+    <string name="settings_key_storage_heading">Almacenamiento de claves de los códigos</string>
+    <string name="settings_strongbox_explanation">Elige para cada algoritmo dónde guarda %1$s las claves de los códigos nuevos. Con StrongBox, %1$s prueba primero StrongBox y usa el TEE si falla. %1$s cambia por sí mismo un algoritmo a TEE cuando StrongBox falla para él: cuando StrongBox rechaza una clave o cuando los códigos de StrongBox se rechazan tres veces seguidas. Puedes volver a cambiarlo en cualquier momento. Los códigos existentes no se modifican.</string>
+    <string name="settings_start_view_heading">Vista inicial</string>
+    <string name="settings_start_view">La pestaña que muestra %1$s al abrirse. Mientras los códigos TOTP estén desactivados, %1$s siempre se abre en Llaves de acceso.</string>
+    <string name="strongbox_off_import_failed">StrongBox ha fallado para %1$s, así que este código usa el TEE. %2$s ya no prueba StrongBox para los códigos %1$s nuevos; puedes volver a StrongBox en Ajustes.</string>
+    <string name="strongbox_off_rejected">Los códigos de StrongBox se han rechazado tres veces seguidas para %1$s, así que este código usa el TEE. %2$s ya no prueba StrongBox para los códigos %1$s nuevos; puedes volver a StrongBox en Ajustes.</string>
+    <string name="info_passkeys_intro">Las llaves de acceso te permiten iniciar sesión en sitios web sin contraseña. Una llave de acceso de %1$s no se puede exportar del hardware de tu teléfono, así que, al igual que una llave de seguridad física, no se puede sincronizar ni incluir en copias de seguridad.</string>
+    <string name="info_keltkey_intro">%1$s guarda las claves secretas de tus llaves de acceso y, si quieres, de tus códigos TOTP, protegidas por el hardware de tu teléfono. Siempre que es posible, una clave se guarda en el chip de seguridad (StrongBox) del teléfono; si no, está protegida por el entorno de ejecución confiable (TEE) del teléfono. En ambos casos, la clave no se puede exportar del teléfono, ni siquiera %1$s puede hacerlo. Robarla requeriría un ataque al hardware del teléfono o a su TEE.</string>
+    <string name="info_keltkey_passkeys">La clave privada de una llave de acceso está protegida por el StrongBox o el TEE del teléfono desde el momento en que se crea, así que nunca ha existido en ningún otro sitio. Como no se puede exportar, está tan segura como permite el hardware de tu teléfono.</string>
+    <string name="info_keltkey_codes">La clave de un código TOTP viene de fuera, por ejemplo, del código QR del sitio web, de un secreto introducido a mano o de otra aplicación de autenticación, y se importa de forma que quede protegida por el StrongBox o el TEE del teléfono. A partir de ese momento, tampoco se puede exportar de tu teléfono, y robarla requeriría un ataque al hardware del teléfono o a su TEE. Pero existen copias en otros lugares: el sitio web también tiene que conocer la clave, porque es un secreto compartido, y la fuente de la que procede puede que aún la tenga. Tu teléfono solo puede garantizar que la clave no se pueda robar del propio teléfono.</string>
+    <string name="info_open_tab">abrir la pestaña</string>
+    <string name="settings_provider_intro">Las aplicaciones y los navegadores solo pueden usar tus llaves de acceso de %1$s mientras %1$s esté activado como proveedor de llaves de acceso en los ajustes de Android. %1$s funciona junto con tu gestor de contraseñas, que sigue rellenando tus contraseñas:</string>
+    <string name="info_licenses_heading">Licencias de código abierto</string>
+    <string name="info_notices_heading">Avisos legales</string>
+    <string name="info_components_heading">Componentes incluidos</string>
+    <string name="info_codes_settings_link">Ajustes</string>
+    <string name="recovery_heading">Recuperar esta llave de acceso</string>
+    <string name="recovery_intro">La clave privada de esta llave de acceso ya no existe, así que ya no se puede usar para iniciar sesión. Para recuperarla:</string>
+    <string name="recovery_step_sign_in">1. Inicia sesión en el sitio web con el otro método de inicio de sesión que has configurado para él: %1$s en otro dispositivo, una llave de seguridad física, una aplicación de autenticación en otro dispositivo o un código de recuperación que has guardado en un lugar seguro.</string>
+    <string name="recovery_steps">2. En los ajustes de seguridad de la cuenta, quita la llave de acceso antigua de este teléfono de la lista de llaves de acceso del sitio web, si aparece en ella, y añade una nueva con %1$s. Procura no quitar por error de esa lista las entradas de tus otros dispositivos o llaves de seguridad: esas llaves de acceso siguen funcionando, pero los sitios web suelen nombrar las entradas solo por el proveedor que guarda la llave de acceso.\n3. Elimina esta entrada defectuosa de %1$s.</string>
+    <string name="code_recovery_heading">Recuperar este código</string>
+    <string name="code_recovery_intro">La clave de este código ya no existe, así que %1$s ya no puede mostrar sus códigos. Para recuperarlo:</string>
+    <string name="code_recovery_steps">2. En los ajustes de seguridad de la cuenta, vuelve a configurar una aplicación de autenticación. Así se crea una clave nueva.\n3. Asegúrate de escanear el nuevo código QR con %1$s y con cualquier otro dispositivo o aplicación que haya mostrado hasta ahora códigos de esta cuenta: la clave nueva hace que sus códigos antiguos dejen de servir.\n4. Elimina esta entrada defectuosa de %1$s.</string>
 </resources>
