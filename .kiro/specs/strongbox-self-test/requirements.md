@@ -1,0 +1,145 @@
+# Requirements: StrongBox self-test, countdown on every row, TalkBack after the prompt
+
+Related: [design](design.md) · [spec conventions](../../steering/keltkey-specs.md) · [TOTP codes design](../totp-codes/design.md) ("G7 M*n*", "G7 T*n*") · [setup step, Settings tab and Info tabs design](../setup-settings-info-tabs/design.md) ("G1i M*n*", "G1i T*n*") · [on-device passkeys design](../on-device-passkeys/design.md) ("G1 §*n*") · [android-key attestation requirements](../android-key-attestation/requirements.md) ("G2 R*n*") · [i18n steering](../../steering/keltkey-i18n.md)
+
+## Introduction
+
+KeltKey keeps keys in StrongBox where it can and in the TEE otherwise. Until now, passkeys and TOTP codes decided this differently. A passkey self-tests its first signature, but one failed self-test turns StrongBox off for every future passkey, with no way back. A TOTP code asks the user to judge the hardware: *Code rejected, retry* counts against StrongBox even when the cause is a typo or a wrong site parameter, and the user picks *TEE | StrongBox* per algorithm in Settings. Exports and links go into the TEE without any check.
+
+This spec makes both kinds of key follow one rule. The device tests itself: every new passkey and every new single code is checked by KeltKey against a software computation, and a background probe finds out once per OS build what the phone's StrongBox supports. The user no longer judges the hardware, and the check screen only asks whether to save the code.
+
+It also shows the countdown on every code row, so the user can see whether to confirm now or wait for the next code, and moves TalkBack to the opened row after the fingerprint, where it reads the code first.
+
+`FLAG_SECURE` (G7 M18) is unchanged.
+
+The maintainer's decisions **M1–M17** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+
+## Glossary
+
+- **Key kind:** one of the four kinds of hardware key KeltKey creates: **passkey** (EC P-256, signing), **HMAC-SHA1**, **HMAC-SHA256** and **HMAC-SHA512** (TOTP codes).
+- **StrongBox state:** per key kind, one of **unknown**, **supported** or **not supported**. *Supported* and *not supported* are **frozen**: only an OS change or *Retest* sets them back to *unknown*.
+- **Definite result:** a StrongBox outcome that may freeze a state: a passed self-test, a failed self-test, or a final StrongBox error.
+- **Self-test:** KeltKey's check of a new key's first result against a software computation: for a passkey, the signature verified against its public key; for a code, the hardware HMAC compared with the software HMAC over the same time step, computed from the secret.
+- **Transient error:** a Keystore error for which any `android.security.KeyStoreException` in the exception's cause chain reports `isTransientFailure()`. Every other StrongBox error, and every failed self-test, is **final**.
+- **Probe:** the background test, without user authentication, that sets the StrongBox states.
+- **OS build:** the value of `Build.FINGERPRINT`.
+- **Single code:** a code added by the camera, by typing, from a picture or from a link, as opposed to an entry of an export.
+
+## Requirements
+
+### Requirement 1: StrongBox states
+
+**User Story:** As a user, I want KeltKey to use StrongBox wherever my phone supports it for that kind of key, without one failure turning it off for everything.
+
+1. THE app SHALL keep one StrongBox state for each key kind, persisted per device and excluded from backup and device transfer.
+2. A new installation SHALL start with all four states *unknown*.
+3. WHEN a key kind's state is *unknown* AND a definite result arrives for that kind, THE app SHALL set the state to *supported* for a passed self-test, and to *not supported* for a failed self-test or a final StrongBox error.
+4. WHILE a state is *supported* or *not supported*, no result SHALL change it. Only an OS change (R4.3) and *Retest* (R7) SHALL set it back to *unknown*.
+5. A transient error SHALL NOT change a state.
+6. An attestation failure of a passkey SHALL NOT change a state, as G2 R5.5 already requires for the StrongBox flag.
+7. THE app SHALL log every state change at INFO with the key kind, the old and new state and the cause (probe, self-test, import or generation error, OS change, *Retest*).
+
+### Requirement 2: Where a new key goes, and the self-test
+
+**User Story:** As a user, I want every new key to be checked by the phone itself, so a broken StrongBox can never leave me with a key that gives wrong results.
+
+1. FOR every new passkey and every new single code, THE app SHALL try StrongBox first while the key kind's state is *unknown* or *supported*, and SHALL use the TEE directly while it is *not supported*.
+2. THE app SHALL self-test every new passkey and every new single code, whatever the state, before it is saved or returned.
+3. IF the StrongBox key cannot be created or imported, or fails its self-test, THEN THE app SHALL delete that key, apply R1.3–R1.5, and create the key in the TEE.
+4. WHEN a StrongBox key fails while the state is *supported*, THE app SHALL log it at WARN as a hardware defect and SHALL leave the state *supported*.
+5. WHEN the self-test of a TEE key fails, THE app SHALL delete the key and refuse the passkey or the code with a message.
+6. WHEN a StrongBox self-test fails, THE app SHALL NOT show the code or return the passkey from that key. It SHALL tell the user that StrongBox failed for this key and ask for the confirmation (biometric or screen lock) again, for the TEE key.
+7. FOR a passkey, the second confirmation of R2.6 SHALL happen in the same registration, without asking the user to start again. *[design]* The design verifies that a second prompt is possible within one Credential Manager create request (G1 §15 item 16 chose a retry because of this).
+8. THE key levels recorded with each entry (G7 M7, G1i M33) SHALL stay as they are: the level of the key that passed its self-test.
+
+### Requirement 3: The secret of a single code
+
+**User Story:** As a user, I want the secret to stay in memory only as long as KeltKey needs it to prove the key works.
+
+1. FOR a single code, THE app SHALL keep the secret in memory, as bytes and never as a `String`, from decoding until a key passed its self-test, and SHALL then overwrite it with zeros.
+2. THE app SHALL also overwrite it with zeros when the prompt is cancelled, when the user leaves the screen, and when the import is abandoned in any other way. No timeout SHALL wipe it while the prompt is open.
+3. THE app SHALL import the secret only where R2.1 says, and into the TEE only after StrongBox failed (R2.3). It SHALL NOT import into StrongBox and the TEE at the same time.
+4. THE secret SHALL still never be written to storage, logs or the clipboard (G7 M4).
+
+### Requirement 4: The probe
+
+**User Story:** As a user, I want KeltKey to find out on its own what my phone's StrongBox supports, without waiting for me to add a key.
+
+1. THE app SHALL run the probe in the background, off the main thread, at the first start, after an OS change (R4.3) and after *Retest* (R7), for every key kind whose state is *unknown*.
+2. FOR the passkey kind, the probe SHALL create an EC P-256 key in StrongBox without user authentication, sign a random message, and verify the signature in software. FOR each HMAC kind, it SHALL import a random secret into StrongBox without user authentication, compute an HMAC over a random message, and compare it with the software HMAC. *[design]* The secret length per algorithm.
+3. WHEN the stored OS build differs from the current one at start, THE app SHALL set all four states to *unknown*, store the current OS build, and run the probe.
+4. THE probe SHALL set states by R1.3–R1.5. A kind whose probe ended with a transient error SHALL stay *unknown* and SHALL be probed again at the next start.
+5. THE probe SHALL delete every key it created, also when it fails or is interrupted. *[design]* Probe aliases are recognisable, so the startup cleanup (G7 T10) also removes leftovers.
+6. Probe keys SHALL never be used for a passkey or a code.
+
+### Requirement 5: Running before the probe has finished
+
+**User Story:** As a user, I want to add a passkey or a code at once, even while the probe still runs.
+
+1. WHILE a state is *unknown*, a new passkey or single code SHALL proceed by R2 without waiting for the probe, and its self-test SHALL set the state (R1.3).
+2. WHEN the probe gets a result for a kind whose state a self-test has already frozen, THE app SHALL log the probe's result and leave the state unchanged.
+3. WHILE the probe runs and any state is *unknown*, THE app SHALL show a banner "Testing StrongBox support" with its progress on the main tabs. The banner SHALL block nothing.
+
+### Requirement 6: Exports
+
+**User Story:** As a user importing many codes at once, I want each one to end up where my phone's hardware works for it, without a confirmation per code.
+
+1. FOR each entry of an export, THE app SHALL import its key into StrongBox while the entry's key kind is *supported*, and into the TEE while it is *not supported*, with no self-test per entry and no prompt.
+2. WHILE the key kind of an entry is *unknown*, THE app SHALL wait for the probe before it imports that entry, and SHALL show on the result screen that it is waiting for the StrongBox test. It SHALL continue on its own when the state is set.
+3. THE secret of a waiting export entry SHALL be wiped when the user leaves the result screen, as for a single code (R3.2).
+4. AN export entry whose StrongBox import throws SHALL go into the TEE; a final error of that import SHALL NOT change a *supported* state (R1.4).
+
+### Requirement 7: *Retest*
+
+**User Story:** As a user, I want to let KeltKey test my phone's StrongBox again, for example after a firmware update.
+
+1. THE Settings tab SHALL show the four StrongBox states, read-only, and a button **Retest** (German **Neu testen**), with the TalkBack label "Test StrongBox support again".
+2. WHEN the user taps *Retest*, THE app SHALL set all four states to *unknown* and start the probe at once.
+3. *Retest* SHALL touch no existing key: passkeys and codes stay where they are (G7 M27).
+4. THE per-algorithm *TEE | StrongBox* choice, the rejection counter, the automatic switch to *TEE* and the passkey's `strongbox_disabled` flag SHALL be removed. Their stored values SHALL be dropped, not migrated.
+
+### Requirement 8: The check screen
+
+**User Story:** As a user, I want the check screen to ask me only whether to keep the code, since KeltKey has already tested the hardware.
+
+1. THE check screen SHALL show the code from the key that passed its self-test, with **Confirm** and **Cancel**.
+2. *Confirm* SHALL save the entry. *Cancel* SHALL delete the key and save nothing. Nothing SHALL be saved before *Confirm*.
+3. THE check screen SHALL show no StrongBox panel and no retry.
+4. AN expired code SHALL still offer *Show new code*, and switching to another app SHALL still keep the check screen (G7 M8).
+
+### Requirement 9: Links
+
+**User Story:** As a user opening an `otpauth://` link, I want the code to be tested like any other single code and shown to me right away.
+
+1. A single code from an `otpauth://` link SHALL follow R2 and R3: import, confirmation, self-test, then save, without the check screen.
+2. AFTER the save, THE app SHALL open the Codes list with the new entry's row open, showing the code from the self-test, its countdown and its copy control.
+3. IF the user cancels the prompt, THEN THE app SHALL save nothing and wipe the secret; the user opens the link again to add the code.
+4. A site icon offer (G7 M48) SHALL appear right after the save, on top of the open row.
+
+### Requirement 10: Countdown on every row
+
+**User Story:** As a user, I want to see how long the current code still lasts before I confirm, so I can decide whether to wait for the next one.
+
+1. EVERY code row with a key SHALL show the countdown bar of G7 M16 along its bottom edge, also while closed, also in the trash.
+2. A closed row's bar SHALL use a muted colour; the open row's bar keeps its colour.
+3. A row whose key is destroyed SHALL show no bar.
+4. THE bar SHALL be updated at least once per second.
+
+### Requirement 11: TalkBack
+
+**User Story:** As a TalkBack user, I want to hear the code right after my fingerprint, and to know how long it lasts.
+
+1. AFTER the prompt of a row succeeds, THE app SHALL move the accessibility focus to the opened row.
+2. THE open row SHALL read, in this order: the code (digit by digit, as `code_a11y`), the time left, the name. The time left SHALL be read once, when the focus lands.
+3. WHEN the code expires, THE app SHALL say nothing.
+4. AFTER the check screen's prompt succeeds, THE app SHALL move the accessibility focus to the code, read the same way.
+5. A closed row with a key SHALL read the time left last, after its existing content.
+6. WHEN a dialog opens right after the prompt (R9.4), the focus SHALL go to the dialog first, and after it closes to the open row, or to the row closed in the meantime.
+
+## Open points
+
+- **Settings section.** Where the four states and *Retest* sit, and the section's name. Today *Key storage for codes* is shown disabled while TOTP codes are off (G1i M17), but the passkey state belongs to it as well.
+- **Export without a definite result.** What an export does when the probe ends with a transient error for its key kind, which leaves the state *unknown* until the next start (R4.4, R6.2).
+- **Backup reminder for links.** G7 M25 puts the reminder line at the top of a link's after-save dialog; with R9 that dialog shows only when there is a site icon offer.
+- **Second prompt for passkeys.** If R2.7 turns out not to be possible within one create request, how the passkey falls back.
+- **Roadmap item.** Which ROADMAP item this spec belongs to.
