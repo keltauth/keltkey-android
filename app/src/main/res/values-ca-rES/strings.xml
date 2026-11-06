@@ -365,6 +365,6 @@
     <string name="info_open_tab">obrir la pestanya</string>
     <string name="settings_provider_intro">Les aplicacions i els navegadors només poden utilitzar les teves claus d’accés de %1$s mentre %1$s estigui activat com a proveïdor de claus d’accés a la configuració d’Android. %1$s funciona juntament amb el teu gestor de contrasenyes, que continua emplenant les teves contrasenyes:</string>
     <string name="info_licenses_heading">Llicències de codi obert</string>
-    <string name="info_license_texts_heading">Textos de les llicències</string>
     <string name="info_notices_heading">Avisos legals</string>
+    <string name="info_components_heading">Components inclosos</string>
 </resources>

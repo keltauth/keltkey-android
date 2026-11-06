@@ -365,6 +365,6 @@
     <string name="info_open_tab">abrir a guia</string>
     <string name="settings_provider_intro">Apps e navegadores só podem usar suas chaves de acesso do %1$s enquanto %1$s estiver ativado como provedor de chaves de acesso nas configurações do Android. %1$s funciona junto com seu gerenciador de senhas, que continua preenchendo suas senhas:</string>
     <string name="info_licenses_heading">Licenças de código aberto</string>
-    <string name="info_license_texts_heading">Textos das licenças</string>
     <string name="info_notices_heading">Avisos legais</string>
+    <string name="info_components_heading">Componentes incluídos</string>
 </resources>

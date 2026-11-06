@@ -377,6 +377,6 @@
     <string name="info_open_tab">відкрити вкладку</string>
     <string name="settings_provider_intro">Додатки й браузери можуть використовувати ваші ключі доступу з %1$s, лише поки %1$s увімкнено як постачальника ключів доступу в налаштуваннях Android. %1$s працює разом із вашим менеджером паролів, який і далі заповнює ваші паролі:</string>
     <string name="info_licenses_heading">Ліцензії відкритого коду</string>
-    <string name="info_license_texts_heading">Тексти ліцензій</string>
     <string name="info_notices_heading">Юридичні повідомлення</string>
+    <string name="info_components_heading">Включені компоненти</string>
 </resources>

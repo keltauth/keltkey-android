@@ -354,6 +354,6 @@
     <string name="info_open_tab">openen</string>
     <string name="settings_provider_intro">Apps en browsers kunnen je %1$s-toegangssleutels alleen gebruiken zolang %1$s aanstaat als provider van toegangssleutels in de instellingen van Android. %1$s werkt naast je wachtwoordmanager, die je wachtwoorden blijft invullen:</string>
     <string name="info_licenses_heading">Opensource-licenties</string>
-    <string name="info_license_texts_heading">Licentieteksten</string>
     <string name="info_notices_heading">Juridische kennisgevingen</string>
+    <string name="info_components_heading">Opgenomen componenten</string>
 </resources>

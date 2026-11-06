@@ -406,6 +406,6 @@
     <string name="info_open_tab">فتح علامة التبويب</string>
     <string name="settings_provider_intro">لا يمكن للتطبيقات والمتصفحات استخدام مفاتيح المرور في %1$s إلا عندما يكون %1$s مفعَّلاً كمقدّم لمفاتيح المرور في إعدادات Android. يعمل %1$s إلى جانب مدير كلمات المرور، الذي يواصل ملء كلمات المرور:</string>
     <string name="info_licenses_heading">تراخيص البرامج المفتوحة المصدر</string>
-    <string name="info_license_texts_heading">نصوص التراخيص</string>
     <string name="info_notices_heading">الإشعارات القانونية</string>
+    <string name="info_components_heading">المكونات المضمّنة</string>
 </resources>

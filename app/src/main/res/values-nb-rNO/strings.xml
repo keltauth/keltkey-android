@@ -353,6 +353,6 @@
     <string name="info_open_tab">åpne fanen</string>
     <string name="settings_provider_intro">Apper og nettlesere kan bare bruke %1$s-passnøklene dine mens %1$s er slått på som leverandør av passnøkler i Android-innstillingene. %1$s fungerer sammen med verktøyet for passordlagring, som fortsatt fyller ut passordene dine:</string>
     <string name="info_licenses_heading">Lisenser for åpen kildekode</string>
-    <string name="info_license_texts_heading">Lisenstekster</string>
     <string name="info_notices_heading">Juridiske merknader</string>
+    <string name="info_components_heading">Inkluderte komponenter</string>
 </resources>

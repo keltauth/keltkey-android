@@ -365,6 +365,6 @@
     <string name="info_open_tab">abrir la pestaña</string>
     <string name="settings_provider_intro">Las aplicaciones y los navegadores solo pueden usar tus llaves de acceso de %1$s mientras %1$s esté activado como proveedor de llaves de acceso en los ajustes de Android. %1$s funciona junto con tu gestor de contraseñas, que sigue rellenando tus contraseñas:</string>
     <string name="info_licenses_heading">Licencias de código abierto</string>
-    <string name="info_license_texts_heading">Textos de las licencias</string>
     <string name="info_notices_heading">Avisos legales</string>
+    <string name="info_components_heading">Componentes incluidos</string>
 </resources>

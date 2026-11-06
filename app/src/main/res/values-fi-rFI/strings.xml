@@ -354,6 +354,6 @@
     <string name="info_open_tab">avaa välilehti</string>
     <string name="settings_provider_intro">Sovellukset ja selaimet voivat käyttää %1$s-avainkoodejasi vain, kun %1$s on laitettu päälle avainkoodien tarjoajaksi Androidin asetuksissa. %1$s toimii salasanojen ylläpito-ohjelmasi rinnalla, ja ylläpito-ohjelma täyttää salasanasi edelleen:</string>
     <string name="info_licenses_heading">Avoimen lähdekoodin lisenssit</string>
-    <string name="info_license_texts_heading">Lisenssitekstit</string>
     <string name="info_notices_heading">Oikeudelliset huomautukset</string>
+    <string name="info_components_heading">Sisältyvät komponentit</string>
 </resources>

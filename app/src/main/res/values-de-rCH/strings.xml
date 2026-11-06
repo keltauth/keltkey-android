@@ -354,6 +354,6 @@
     <string name="info_open_tab">Tab öffnen</string>
     <string name="settings_provider_intro">Apps und Browser können deine %1$s-Passkeys nur verwenden, solange %1$s in den Android-Einstellungen als Passkey-Anbieter aktiviert ist. %1$s arbeitet neben deinem Passwortmanager, der weiterhin deine Passwörter ausfüllt:</string>
     <string name="info_licenses_heading">Open-Source-Lizenzen</string>
-    <string name="info_license_texts_heading">Lizenztexte</string>
     <string name="info_notices_heading">Hinweise</string>
+    <string name="info_components_heading">Enthaltene Komponenten</string>
 </resources>

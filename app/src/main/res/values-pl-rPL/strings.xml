@@ -378,6 +378,6 @@
     <string name="info_open_tab">otworzyć kartę</string>
     <string name="settings_provider_intro">Aplikacje i przeglądarki mogą używać Twoich kluczy dostępu z %1$s tylko wtedy, gdy %1$s jest włączony jako dostawca kluczy dostępu w ustawieniach Androida. %1$s działa obok Twojego menedżera haseł, który nadal wypełnia Twoje hasła:</string>
     <string name="info_licenses_heading">Licencje open source</string>
-    <string name="info_license_texts_heading">Teksty licencji</string>
     <string name="info_notices_heading">Informacje prawne</string>
+    <string name="info_components_heading">Dołączone komponenty</string>
 </resources>

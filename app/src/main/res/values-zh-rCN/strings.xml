@@ -343,6 +343,6 @@
     <string name="info_open_tab">打开标签页</string>
     <string name="settings_provider_intro">只有在 Android 设置中将 %1$s 开启为通行密钥提供方时，应用和浏览器才能使用您的 %1$s 通行密钥。%1$s 可与您的密码管理工具配合使用，密码仍由密码管理工具填充：</string>
     <string name="info_licenses_heading">开源许可</string>
-    <string name="info_license_texts_heading">许可文本</string>
     <string name="info_notices_heading">法律声明</string>
+    <string name="info_components_heading">包含的组件</string>
 </resources>

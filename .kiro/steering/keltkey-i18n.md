@@ -129,7 +129,9 @@ LLM, use to produce correct translations; if it drifts from the code, translatio
   make the string translatable. One exception: fixed legal names and notices — the copyright line
   (`copyright_holder`), the license name "MIT License" (`mit_license`) and the formats that join them
   (`license_entry`, `license_name_version`) — are non-translatable although they contain words
-  (setup-settings-info-tabs M27).
+  (setup-settings-info-tabs M27). The component label "libyuv (in Camera Core)" is license data like the generated
+  part names: a constant in `Licenses.kt`, no string resource, shown in English in every locale
+  (setup-settings-info-tabs T21).
 - **Length:** keep texts short where the context names a limit (pills, top bars, buttons, sheet lines).
 - **Composed texts** are translated together: a phrase inserted through a placeholder must read correctly in
   every key that inserts it (the context lists them).

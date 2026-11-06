@@ -353,6 +353,6 @@
     <string name="info_open_tab">lap megnyitása</string>
     <string name="settings_provider_intro">Az alkalmazások és a böngészők csak akkor használhatják a(z) %1$s azonosítókulcsait, ha a(z) %1$s be van kapcsolva azonosítókulcs-szolgáltatóként az Android beállításaiban. A(z) %1$s a jelszókezelője mellett működik, amely továbbra is kitölti a jelszavait:</string>
     <string name="info_licenses_heading">Nyílt forráskódú licencek</string>
-    <string name="info_license_texts_heading">Licencszövegek</string>
     <string name="info_notices_heading">Jogi közlemények</string>
+    <string name="info_components_heading">Beépített összetevők</string>
 </resources>

@@ -371,6 +371,6 @@
     <string name="info_open_tab">לפתוח את הכרטיסייה</string>
     <string name="settings_provider_intro">אפליקציות ודפדפנים יכולים להשתמש במפתחות הגישה של %1$s רק כל עוד %1$s מופעלת כספק של מפתחות גישה בהגדרות של Android. האפליקציה %1$s פועלת לצד מנהל הסיסמאות, שממשיך למלא את הסיסמאות:</string>
     <string name="info_licenses_heading">רישיונות קוד פתוח</string>
-    <string name="info_license_texts_heading">נוסחי הרישיונות</string>
     <string name="info_notices_heading">הודעות משפטיות</string>
+    <string name="info_components_heading">רכיבים כלולים</string>
 </resources>

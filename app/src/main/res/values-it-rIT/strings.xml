@@ -365,6 +365,6 @@
     <string name="info_open_tab">aprire la scheda</string>
     <string name="settings_provider_intro">App e browser possono usare le tue passkey di %1$s solo mentre %1$s è attivo come fornitore di passkey nelle impostazioni di Android. %1$s funziona insieme al tuo gestore delle password, che continua a compilare le tue password:</string>
     <string name="info_licenses_heading">Licenze open source</string>
-    <string name="info_license_texts_heading">Testi delle licenze</string>
     <string name="info_notices_heading">Note legali</string>
+    <string name="info_components_heading">Componenti inclusi</string>
 </resources>

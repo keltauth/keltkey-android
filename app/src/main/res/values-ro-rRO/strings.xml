@@ -365,6 +365,6 @@
     <string name="info_open_tab">deschide fila</string>
     <string name="settings_provider_intro">Aplicațiile și browserele pot folosi cheile tale de acces %1$s doar cât timp %1$s este activat ca furnizor de chei de acces în setările Android. %1$s funcționează alături de managerul tău de parole, care continuă să-ți completeze parolele:</string>
     <string name="info_licenses_heading">Licențe open source</string>
-    <string name="info_license_texts_heading">Textele licențelor</string>
     <string name="info_notices_heading">Mențiuni legale</string>
+    <string name="info_components_heading">Componente incluse</string>
 </resources>

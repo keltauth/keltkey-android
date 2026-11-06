@@ -473,7 +473,7 @@ The trash icons (`app/src/main/res/drawable/ic_auto_delete.xml`, `ic_delete_fore
 
 QR codes are decoded with [ZXing](https://github.com/zxing/zxing) (`com.google.zxing:core`) and the camera is driven by [CameraX](https://developer.android.com/jetpack/androidx/releases/camera), both under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); CameraX's `camera-core` includes code from libyuv under the BSD 3-Clause License.
 
-The Info page's *KeltKey* tab lists every open-source part the app ships, with its license, the license texts and the contents of their NOTICE files, under *Open-source licenses*. The list is generated at build time by the [AboutLibraries](https://github.com/mikepenz/AboutLibraries) Gradle plugin; the app contains no AboutLibraries library.
+The Info page's *KeltKey* tab shows, under *Open-source licenses*, the license texts, every open-source component the app ships with its license (libyuv in its own line), and the contents of their NOTICE files. The list is generated at build time by the [AboutLibraries](https://github.com/mikepenz/AboutLibraries) Gradle plugin; the app contains no AboutLibraries library.
 
 ## AI assistance
 

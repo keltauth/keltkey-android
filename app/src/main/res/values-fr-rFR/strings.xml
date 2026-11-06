@@ -365,6 +365,6 @@
     <string name="info_open_tab">ouvrir l’onglet</string>
     <string name="settings_provider_intro">Les applications et les navigateurs ne peuvent utiliser vos clés d’accès %1$s que lorsque %1$s est activé comme fournisseur de clés d’accès dans les paramètres d’Android. %1$s fonctionne aux côtés de votre gestionnaire de mots de passe, qui continue de remplir vos mots de passe :</string>
     <string name="info_licenses_heading">Licences open source</string>
-    <string name="info_license_texts_heading">Textes des licences</string>
     <string name="info_notices_heading">Avis juridiques</string>
+    <string name="info_components_heading">Composants inclus</string>
 </resources>

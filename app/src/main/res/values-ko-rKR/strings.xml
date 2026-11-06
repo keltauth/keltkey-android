@@ -343,6 +343,6 @@
     <string name="info_open_tab">탭 열기</string>
     <string name="settings_provider_intro">앱과 브라우저에서 %1$s 패스키를 사용하려면 Android 설정에서 %1$s 앱이 패스키 제공업체로 사용 설정되어 있어야 합니다. %1$s 앱은 비밀번호 관리자와 함께 작동하며, 비밀번호는 계속 비밀번호 관리자가 자동 완성합니다.</string>
     <string name="info_licenses_heading">오픈소스 라이선스</string>
-    <string name="info_license_texts_heading">라이선스 전문</string>
     <string name="info_notices_heading">법적 고지</string>
+    <string name="info_components_heading">포함된 구성 요소</string>
 </resources>

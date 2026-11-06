@@ -9,8 +9,9 @@ import org.junit.Test
 /**
  * Guards the release variant's generated license data (setup-settings-info-tabs T20, §9.3, §10): every
  * shipped `implementation` dependency is listed, every named license has its text, the Apache License 2.0
- * text, KeltKey's MIT text and the Material Symbols entry are there, BSD-3-Clause stays with camera-core,
- * no AboutLibraries artifact is listed, and every notice belongs to a listed part. The paths come from the
+ * text, KeltKey's MIT text and the Material Symbols entry are there, every license text other than the
+ * generic ones belongs to exactly one component named in its heading (T21: BSD-3-Clause comes from camera-core
+ * and is shown as the libyuv line), no AboutLibraries artifact is listed, and every notice belongs to a listed part. The paths come from the
  * system properties set in app/build.gradle.kts; the unit tests run in the app module's directory.
  */
 class LicenseDataTest {
@@ -86,10 +87,34 @@ class LicenseDataTest {
     }
 
     @Test
-    fun `BSD-3-Clause is named only by camera-core`() {
-        // Its checked-in text carries libyuv's copyright line, which fits only camera-core.
+    fun `BSD-3-Clause is named only by camera-core in the generated data`() {
+        // Its checked-in text carries libyuv's copyright line, which fits only camera-core (T21).
         val users = libraries.filter { "BSD-3-Clause" in licenseIds(it) }.map { it.getString("uniqueId") }
         assertEquals(listOf("androidx.camera:camera-core"), users)
+    }
+
+    @Test
+    fun `every license text other than the generic ones is labelled with exactly one component`() {
+        val info = parseLicenseInfo(aboutLibrariesFile.readText(), File(licenseTextsDir, "third_party_notices.json").readText())
+        val genericNames = GENERIC_LICENSE_IDS.map { licenses.getJSONObject(it).getString("name") }.toSet()
+        for (text in info.texts) {
+            if (text.component == null) {
+                assertTrue("license text \"${text.name}\" belongs to no component; label it in COMPONENT_LICENSES", text.name in genericNames)
+                continue
+            }
+            val named = info.parts.filter { it.name == text.component }
+            assertEquals("component \"${text.component}\" is not exactly one part", 1, named.size)
+            assertTrue("${text.component} does not name ${text.name}", text.name in named.single().licenseNames)
+            val others = info.parts.filter { text.name in it.licenseNames }.map { it.name }
+            assertEquals("${text.name} is named by other parts than ${text.component}", listOf(text.component), others)
+        }
+        val bsd = licenses.getJSONObject("BSD-3-Clause").getString("name")
+        assertTrue(info.texts.any { it.name == bsd && it.component == "libyuv (in Camera Core)" })
+        assertEquals(LicensedPart("libyuv", "libyuv (in Camera Core)", null, listOf(bsd)), info.parts.single { it.uniqueId == "libyuv" })
+        val cameraCore = info.parts.single { it.uniqueId == "androidx.camera:camera-core" }
+        assertTrue("Camera Core still names $bsd", bsd !in cameraCore.licenseNames)
+        assertTrue("no part Material Symbols", info.parts.any { it.name == "Material Symbols" })
+        assertTrue("KeltKey has a component line", info.parts.none { it.name == "KeltKey" })
     }
 
     @Test

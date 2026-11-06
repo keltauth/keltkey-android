@@ -343,6 +343,6 @@
     <string name="info_open_tab">mở thẻ</string>
     <string name="settings_provider_intro">Ứng dụng và trình duyệt chỉ có thể dùng khoá truy cập %1$s của bạn khi %1$s được bật làm trình cung cấp khoá truy cập trong phần cài đặt của Android. %1$s hoạt động song song với trình quản lý mật khẩu của bạn, vốn vẫn tiếp tục điền mật khẩu cho bạn:</string>
     <string name="info_licenses_heading">Giấy phép nguồn mở</string>
-    <string name="info_license_texts_heading">Văn bản giấy phép</string>
     <string name="info_notices_heading">Thông báo pháp lý</string>
+    <string name="info_components_heading">Thành phần đi kèm</string>
 </resources>

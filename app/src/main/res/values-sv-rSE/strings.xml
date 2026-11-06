@@ -353,6 +353,6 @@
     <string name="info_open_tab">öppna fliken</string>
     <string name="settings_provider_intro">Appar och webbläsare kan bara använda dina %1$s-nycklar när %1$s är aktiverat som leverantör av nycklar i Androids inställningar. %1$s fungerar tillsammans med din lösenordshanterare, som fortsätter att fylla i dina lösenord:</string>
     <string name="info_licenses_heading">Licenser för öppen källkod</string>
-    <string name="info_license_texts_heading">Licenstexter</string>
     <string name="info_notices_heading">Juridiska meddelanden</string>
+    <string name="info_components_heading">Ingående komponenter</string>
 </resources>

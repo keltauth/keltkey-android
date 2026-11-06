@@ -353,6 +353,6 @@
     <string name="info_open_tab">åbne fanen</string>
     <string name="settings_provider_intro">Apps og browsere kan kun bruge dine %1$s-adgangsnøgler, mens %1$s er aktiveret som udbyder af adgangsnøgler i Androids indstillinger. %1$s fungerer sammen med din adgangskodeadministrator, som fortsat udfylder dine adgangskoder:</string>
     <string name="info_licenses_heading">Open source-licenser</string>
-    <string name="info_license_texts_heading">Licenstekster</string>
     <string name="info_notices_heading">Juridiske meddelelser</string>
+    <string name="info_components_heading">Inkluderede komponenter</string>
 </resources>

@@ -355,6 +355,6 @@
     <string name="info_open_tab">open tab</string>
     <string name="settings_provider_intro">Apps and browsers can use your %1$s passkeys only while %1$s is turned on as a passkey provider in Android’s settings. %1$s works alongside your password manager, which keeps filling your passwords:</string>
     <string name="info_licenses_heading">Open-source licenses</string>
-    <string name="info_license_texts_heading">License texts</string>
     <string name="info_notices_heading">Notices</string>
+    <string name="info_components_heading">Included components</string>
 </resources>

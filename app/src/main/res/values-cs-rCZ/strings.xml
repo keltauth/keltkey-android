@@ -378,6 +378,6 @@
     <string name="info_open_tab">otevření karty</string>
     <string name="settings_provider_intro">Aplikace a prohlížeče mohou vaše přístupové klíče z aplikace %1$s používat jen tehdy, když je %1$s v nastavení Androidu zapnutý jako poskytovatel přístupových klíčů. %1$s funguje vedle vašeho správce hesel, který dál vyplňuje vaše hesla:</string>
     <string name="info_licenses_heading">Licence open source</string>
-    <string name="info_license_texts_heading">Texty licencí</string>
     <string name="info_notices_heading">Právní upozornění</string>
+    <string name="info_components_heading">Obsažené komponenty</string>
 </resources>

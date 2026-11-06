@@ -9,7 +9,8 @@ import org.junit.Test
 /**
  * The parse rules of the open-source license data (setup-settings-info-tabs T19, §7.1, §10): the sort
  * order of parts, the fallbacks for a missing name, version, license list or license entry, one text per
- * license, the titles of notices, and that malformed input throws JSONException.
+ * license, the titles of notices, that malformed input throws JSONException, and the component labels of
+ * T21 with a test mapping.
  */
 class LicensesTest {
 
@@ -109,6 +110,66 @@ class LicensesTest {
         assertNull(info.notices.single().version)
     }
 
+    @Test
+    fun `a component license moves from its host to a part of its own without a version`() {
+        val info = parseLicenseInfo(
+            about("""{"uniqueId": "g:host", "name": "Host", "artifactVersion": "1.0", "licenses": ["Apache-2.0", "BSD-3-Clause"]}"""),
+            noNotices,
+            listOf(MAPPING),
+        )
+        assertEquals(
+            listOf(
+                LicensedPart("g:host", "Host", "1.0", listOf("Apache License 2.0")),
+                LicensedPart("lib", "lib (in Host)", null, listOf("BSD 3-Clause License")),
+            ),
+            info.parts,
+        )
+        assertEquals(
+            listOf(LicenseText("Apache License 2.0", "Apache text"), LicenseText("BSD 3-Clause License", "BSD text", "lib (in Host)")),
+            info.texts,
+        )
+    }
+
+    @Test
+    fun `generic license texts come first, then the others by name`() {
+        val info = parseLicenseInfo(
+            about(
+                """{"uniqueId": "g:a", "name": "A", "licenses": ["AFL-3.0"]},
+                   {"uniqueId": "g:host", "name": "Host", "licenses": ["BSD-3-Clause"]},
+                   {"uniqueId": "g:c", "name": "C", "licenses": ["Apache-2.0"]}""",
+                """{
+                    "AFL-3.0": {"name": "Academic Free License v3.0", "content": "AFL text"},
+                    "Apache-2.0": {"name": "Apache License 2.0", "content": "Apache text"},
+                    "BSD-3-Clause": {"name": "BSD 3-Clause License", "content": "BSD text"}
+                }""",
+            ),
+            noNotices,
+            listOf(MAPPING),
+        )
+        assertEquals(
+            listOf(
+                LicenseText("Apache License 2.0", "Apache text"),
+                LicenseText("Academic Free License v3.0", "AFL text"),
+                LicenseText("BSD 3-Clause License", "BSD text", "lib (in Host)"),
+            ),
+            info.texts,
+        )
+    }
+
+    @Test
+    fun `a mapping whose host is missing or does not name the license changes nothing`() {
+        val json = about(
+            """{"uniqueId": "g:host", "name": "Host", "licenses": ["Apache-2.0"]},
+               {"uniqueId": "g:b", "name": "B", "licenses": ["BSD-3-Clause"]}""",
+        )
+        val plain = parseLicenseInfo(json, noNotices, emptyList())
+        val missingHost = parseLicenseInfo(json, noNotices, listOf(MAPPING.copy(hostUniqueId = "g:none")))
+        val notNamed = parseLicenseInfo(json, noNotices, listOf(MAPPING))
+        assertEquals(plain, missingHost)
+        assertEquals(plain, notNamed)
+        assertNull(plain.texts.single { it.name == "BSD 3-Clause License" }.component)
+    }
+
     @Test(expected = JSONException::class)
     fun `a missing libraries array throws`() {
         parseLicenseInfo("""{"licenses": {}}""", noNotices)
@@ -135,6 +196,7 @@ class LicensesTest {
     }
 
     private companion object {
+        val MAPPING = ComponentLicense("g:host", "BSD-3-Clause", "lib", "lib (in Host)")
         const val LICENSES = """{
             "Apache-2.0": {"name": "Apache License 2.0", "content": "Apache text"},
             "BSD-3-Clause": {"name": "BSD 3-Clause License", "content": "BSD text"}

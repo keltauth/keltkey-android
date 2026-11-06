@@ -353,6 +353,6 @@
     <string name="info_open_tab">άνοιγμα καρτέλας</string>
     <string name="settings_provider_intro">Οι εφαρμογές και τα προγράμματα περιήγησης μπορούν να χρησιμοποιούν τα κλειδιά πρόσβασης του %1$s μόνο όσο το %1$s είναι ενεργοποιημένο ως πάροχος κλειδιών πρόσβασης στις ρυθμίσεις του Android. Το %1$s λειτουργεί μαζί με το πρόγραμμα διαχείρισης κωδικών πρόσβασης, το οποίο εξακολουθεί να συμπληρώνει τους κωδικούς πρόσβασής σας:</string>
     <string name="info_licenses_heading">Άδειες ανοικτού κώδικα</string>
-    <string name="info_license_texts_heading">Κείμενα αδειών</string>
     <string name="info_notices_heading">Νομικές σημειώσεις</string>
+    <string name="info_components_heading">Ενσωματωμένα στοιχεία λογισμικού</string>
 </resources>

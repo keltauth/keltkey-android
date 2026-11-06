@@ -343,6 +343,6 @@
     <string name="info_open_tab">membuka tab</string>
     <string name="settings_provider_intro">Aplikasi dan browser hanya dapat menggunakan kunci sandi %1$s Anda selama %1$s diaktifkan sebagai penyedia kunci sandi di setelan Android. %1$s bekerja berdampingan dengan pengelola sandi Anda, yang tetap mengisi sandi Anda:</string>
     <string name="info_licenses_heading">Lisensi open source</string>
-    <string name="info_license_texts_heading">Teks lisensi</string>
     <string name="info_notices_heading">Pemberitahuan hukum</string>
+    <string name="info_components_heading">Komponen yang disertakan</string>
 </resources>

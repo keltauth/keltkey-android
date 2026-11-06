@@ -343,6 +343,6 @@
     <string name="info_open_tab">開啟分頁</string>
     <string name="settings_provider_intro">只有在 Android 設定中將 %1$s 開啟為密碼金鑰提供者時，應用程式和瀏覽器才能使用你的 %1$s 密碼金鑰。%1$s 可與你的密碼管理工具搭配使用，密碼仍由密碼管理工具填入：</string>
     <string name="info_licenses_heading">開放原始碼授權</string>
-    <string name="info_license_texts_heading">授權條款全文</string>
     <string name="info_notices_heading">法律聲明</string>
+    <string name="info_components_heading">內含元件</string>
 </resources>

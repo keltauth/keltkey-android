@@ -353,6 +353,6 @@
     <string name="info_open_tab">sekmeyi aç</string>
     <string name="settings_provider_intro">Uygulamalar ve tarayıcılar, %1$s geçiş anahtarlarınızı yalnızca %1$s, Android ayarlarında geçiş anahtarı sağlayıcısı olarak açıkken kullanabilir. %1$s, şifrelerinizi doldurmaya devam eden şifre yöneticinizle birlikte çalışır:</string>
     <string name="info_licenses_heading">Açık kaynak lisansları</string>
-    <string name="info_license_texts_heading">Lisans metinleri</string>
     <string name="info_notices_heading">Yasal bildirimler</string>
+    <string name="info_components_heading">Dahil edilen bileşenler</string>
 </resources>

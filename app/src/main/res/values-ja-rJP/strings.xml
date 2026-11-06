@@ -342,6 +342,6 @@
     <string name="info_open_tab">タブを開く</string>
     <string name="settings_provider_intro">アプリやブラウザで %1$s のパスキーを使用できるのは、Android の設定で %1$s がパスキー プロバイダとして有効になっている間だけです。%1$s はパスワード マネージャーと併用でき、パスワードは引き続きパスワード マネージャーが自動入力します。</string>
     <string name="info_licenses_heading">オープンソース ライセンス</string>
-    <string name="info_license_texts_heading">ライセンス条文</string>
     <string name="info_notices_heading">法的通知</string>
+    <string name="info_components_heading">含まれるコンポーネント</string>
 </resources>
