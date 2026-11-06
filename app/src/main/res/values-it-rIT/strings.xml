@@ -37,7 +37,7 @@
     <string name="warning_heading">Attenzione: non esiste alcun backup</string>
     <string name="welcome_lose_access">%1$s si comporta come un token di sicurezza fisico: se viene ripristinato o il telefono va perso, perdi l’accesso a tutte le passkey e a tutti i codici TOTP che contiene.</string>
     <string name="welcome_reset">Tuttavia, %1$s si ripristina per errore più facilmente di un token fisico. La disinstallazione di %1$s, «Cancella dati archiviati», il ripristino dei dati di fabbrica, un ripristino da parte dell’amministratore del tuo dispositivo o la rimozione del blocco schermo distruggono definitivamente tutte le passkey e tutti i codici TOTP di %1$s.</string>
-    <string name="welcome_no_backup">Non esiste alcun backup. Assicurati di poter accedere a ogni account che usi con %1$s, anche senza questo telefono, ad esempio con una passkey o un codice TOTP su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro. %1$s rende più comodo l’uso di questo telefono, ma non deve mai essere il tuo unico modo per accedere.</string>
+    <string name="welcome_no_backup">Poiché le chiavi sono protette dallo StrongBox o dal TEE del telefono e non possono essere esportate, non è possibile farne il backup. Assicurati di poter accedere a ogni account che usi con %1$s, anche senza questo telefono, ad esempio con una passkey o un codice TOTP su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro. %1$s rende più comodo l’uso di questo telefono, ma non deve mai essere il tuo unico modo per accedere.</string>
     <string name="welcome_sync">Se vuoi che le tue passkey vengano sincronizzate, usa invece il gestore delle password del telefono e, per codici TOTP sincronizzati, un’app di autenticazione che li sincronizzi. %1$s per scelta non condivide mai le chiavi e punta allo stesso livello di sicurezza di un token di sicurezza fisico.</string>
     <string name="welcome_confirm">Non faccio affidamento solo su %1$s: mi assicuro di poter accedere a ogni account per cui uso passkey o codici TOTP di %1$s, anche senza questo telefono, ad esempio con una passkey o un codice TOTP su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro.</string>
     <string name="welcome_confirmed_on">Confermato il %1$s:</string>
@@ -47,9 +47,9 @@
     <string name="onboarding_setup_steps">1. Mantieni il tuo gestore delle password come «Servizio preferito».\n2. Attiva %1$s in «Servizi aggiuntivi».</string>
     <string name="open_passkey_settings">Apri impostazioni passkey</string>
     <string name="settings_fallback">Apri Impostazioni › Password, passkey e account.</string>
-    <string name="status_enabled">%1$s è attivo</string>
-    <string name="status_disabled">%1$s non è attivo</string>
-    <string name="status_unknown">Stato sconosciuto</string>
+    <string name="status_enabled">Attivo.</string>
+    <string name="status_disabled">Non attivo. Attiva %1$s nelle impostazioni delle passkey di Android.</string>
+    <string name="status_unknown">Stato sconosciuto: assicurati che %1$s sia attivo nelle impostazioni delle passkey di Android.</string>
     <string name="onboarding_service_limit">Android consente solo un numero limitato di servizi attivi (di solito 5, compreso il servizio preferito). Se non riesci ad attivare KeltKey, disattiva un servizio che non usi.</string>
     <string name="onboarding_not_preferred">Non impostare %1$s come servizio preferito: non può compilare le password.</string>
     <string name="onboarding_create_heading">Creare una passkey su questo telefono</string>
@@ -84,7 +84,7 @@
     <string name="pill_a11y">%1$s. Tocca per scoprire cosa significa.</string>
     <string name="explain_dismiss">chiudere la spiegazione</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">La chiave di questa passkey è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
+    <string name="explain_strongbox">La chiave di questa passkey è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere esportata, nemmeno da KeltKey. Per estrarla servirebbe, ad esempio, aprire il chip levigandolo e sondarlo con il laser.</string>
     <string name="explain_tee">La chiave di questa passkey è protetta dal Trusted Execution Environment (TEE) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
     <string name="explain_unknown_secure">La chiave di questa passkey è conservata nel chip di sicurezza (StrongBox) di questo telefono o protetta dal suo Trusted Execution Environment (TEE) e non può essere esportata, nemmeno da KeltKey. KeltKey non è riuscito a stabilire quale dei due.</string>
     <string name="explain_attested">Quando questa passkey è stata registrata, %1$s ha attestato al sito che la sua chiave è protetta dallo StrongBox o dal TEE di questo telefono e non può essere esportata.</string>
@@ -136,7 +136,7 @@
     <string name="refresh_icon">Aggiorna icona del sito</string>
     <string name="refresh_icon_busy">Aggiornamento dell’icona del sito in corso</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">La chiave di questo codice è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
+    <string name="explain_code_strongbox">La chiave di questo codice è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere esportata, nemmeno da KeltKey. Per estrarla servirebbe, ad esempio, aprire il chip levigandolo e sondarlo con il laser.</string>
     <string name="explain_code_tee">La chiave di questo codice è protetta dal Trusted Execution Environment (TEE) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
     <string name="explain_code_unknown_secure">La chiave di questo codice è conservata nel chip di sicurezza (StrongBox) di questo telefono o protetta dal suo Trusted Execution Environment (TEE) e non può essere esportata, nemmeno da KeltKey. KeltKey non è riuscito a stabilire quale dei due.</string>
     <string name="explain_code_broken">Questo codice è ancora presente in KeltKey, ma la sua chiave, che era protetta dallo StrongBox o dal TEE del telefono, non esiste più, quindi non può più mostrare codici.</string>
@@ -359,9 +359,9 @@
     <string name="strongbox_off_import_failed">StrongBox non ha funzionato per %1$s, quindi questo codice usa il TEE. %2$s non prova più StrongBox per i nuovi codici %1$s; puoi tornare a StrongBox nelle Impostazioni.</string>
     <string name="strongbox_off_rejected">I codici da StrongBox sono stati rifiutati tre volte di seguito per %1$s, quindi questo codice usa il TEE. %2$s non prova più StrongBox per i nuovi codici %1$s; puoi tornare a StrongBox nelle Impostazioni.</string>
     <string name="info_passkeys_intro">Le passkey ti permettono di accedere ai siti senza password. Una passkey di %1$s non può essere esportata dall’hardware del tuo telefono, quindi, come un token di sicurezza hardware, non può essere né sincronizzata né inclusa in un backup.</string>
-    <string name="info_keltkey_intro">%1$s conserva le chiavi segrete delle tue passkey, e facoltativamente dei codici TOTP, protette dall’hardware del tuo telefono. Quando possibile, una chiave è conservata nel chip di sicurezza (StrongBox) del telefono; altrimenti è protetta dal Trusted Execution Environment (TEE) del telefono. In entrambi i casi la chiave non può essere esportata dal telefono, nemmeno da %1$s. Rubarla richiederebbe di manomettere l’hardware del telefono, cosa che molto probabilmente verrebbe notata.</string>
+    <string name="info_keltkey_intro">%1$s conserva le chiavi segrete delle tue passkey, e facoltativamente dei codici TOTP, protette dall’hardware del tuo telefono. Quando possibile, una chiave è conservata nel chip di sicurezza (StrongBox) del telefono; altrimenti è protetta dal Trusted Execution Environment (TEE) del telefono. In entrambi i casi la chiave non può essere esportata dal telefono, nemmeno da %1$s. Rubarla richiederebbe un attacco all’hardware del telefono o al suo software di sicurezza.</string>
     <string name="info_keltkey_passkeys">La chiave di una passkey è protetta dallo StrongBox o dal TEE del telefono fin dal momento in cui viene creata, quindi non è mai esistita altrove. Poiché non può essere esportata, è al sicuro quanto l’hardware del tuo telefono consente.</string>
-    <string name="info_keltkey_codes">La chiave di un codice TOTP arriva dall’esterno, ad esempio dal codice QR del sito, da un segreto digitato o da un’altra app di autenticazione, e viene importata in modo da essere protetta dallo StrongBox o dal TEE del telefono. Da quel momento non può essere esportata nemmeno lei dal tuo telefono, e rubarla richiederebbe di manomettere l’hardware. Ma ne esistono copie altrove: anche il sito deve conoscere la chiave, perché è un segreto condiviso, e la fonte da cui proviene potrebbe averla ancora. Il tuo telefono può solo garantire che la chiave non possa essere rubata dal telefono stesso.</string>
+    <string name="info_keltkey_codes">La chiave di un codice TOTP arriva dall’esterno, ad esempio dal codice QR del sito, da un segreto digitato o da un’altra app di autenticazione, e viene importata in modo da essere protetta dallo StrongBox o dal TEE del telefono. Da quel momento non può essere esportata nemmeno lei dal tuo telefono, e rubarla richiederebbe un attacco all’hardware del telefono o al suo software di sicurezza. Ma ne esistono copie altrove: anche il sito deve conoscere la chiave, perché è un segreto condiviso, e la fonte da cui proviene potrebbe averla ancora. Il tuo telefono può solo garantire che la chiave non possa essere rubata dal telefono stesso.</string>
     <string name="info_open_tab">aprire la scheda</string>
     <string name="settings_provider_intro">App e browser possono usare le tue passkey di %1$s solo mentre %1$s è attivo come fornitore di passkey nelle impostazioni di Android. %1$s funziona insieme al tuo gestore delle password, che continua a compilare le tue password:</string>
     <string name="info_licenses_heading">Licenze open source</string>

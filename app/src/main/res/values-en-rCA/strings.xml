@@ -39,7 +39,7 @@
     <string name="warning_heading">Warning: there is no backup</string>
     <string name="welcome_lose_access">%1$s behaves like a physical security key: if it is reset or the phone is lost, you lose access to every passkey and TOTP code in it.</string>
     <string name="welcome_reset">However, %1$s is easier to reset by accident than a physical key. Uninstalling %1$s, “Clear storage”, a factory reset, a reset by your device administrator, or removing the screen lock permanently destroys all %1$s passkeys and TOTP codes.</string>
-    <string name="welcome_no_backup">There is no backup. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a passkey or TOTP code on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
+    <string name="welcome_no_backup">Because the keys are protected by the phone’s StrongBox or TEE and cannot be exported, they cannot be backed up. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a passkey or TOTP code on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
     <string name="welcome_sync">If you want your passkeys synced, use your phone’s password manager instead, and for synced TOTP codes an authenticator app that syncs. %1$s deliberately never shares keys, aiming for the same level of security as a physical security key.</string>
     <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s passkeys or TOTP codes even without this phone, for example with a passkey or TOTP code on another device or with recovery codes kept in a safe place.</string>
     <string name="welcome_confirmed_on">Confirmed on %1$s:</string>
@@ -49,9 +49,9 @@
     <string name="onboarding_setup_steps">1. Keep your password manager as the Preferred service.\n2. Turn on %1$s under Additional services.</string>
     <string name="open_passkey_settings">Open passkey settings</string>
     <string name="settings_fallback">Open Settings › Passwords, passkeys &amp; accounts.</string>
-    <string name="status_enabled">%1$s is turned on</string>
-    <string name="status_disabled">%1$s is turned off</string>
-    <string name="status_unknown">Status unknown</string>
+    <string name="status_enabled">Turned on.</string>
+    <string name="status_disabled">Turned off. Turn on %1$s in Android’s passkey settings.</string>
+    <string name="status_unknown">Status unknown: make sure %1$s is turned on in Android’s passkey settings.</string>
     <string name="onboarding_service_limit">Android allows only a limited number of enabled services (usually 5, including the Preferred one). If you cannot turn KeltKey on, turn off a service you do not use.</string>
     <string name="onboarding_not_preferred">Don’t make %1$s your Preferred service: it cannot fill passwords.</string>
     <string name="onboarding_create_heading">Creating a passkey on this phone</string>
@@ -86,7 +86,7 @@
     <string name="pill_a11y">%1$s. Tap to learn what this means.</string>
     <string name="explain_dismiss">Close explanation</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">This passkey’s key is kept in this phone’s separate security chip (StrongBox) and cannot be exported, not even by KeltKey.</string>
+    <string name="explain_strongbox">This passkey’s key is kept in this phone’s separate security chip (StrongBox) and cannot be exported, not even by KeltKey. Getting it out would take something like grinding the chip open and probing it with lasers.</string>
     <string name="explain_tee">This passkey’s key is protected by this phone’s trusted execution environment (TEE) and cannot be exported, not even by KeltKey.</string>
     <string name="explain_unknown_secure">This passkey’s key is kept in this phone’s security chip (StrongBox) or protected by its trusted execution environment (TEE) and cannot be exported, not even by KeltKey. KeltKey could not tell which one.</string>
     <string name="explain_attested">When this passkey was registered, %1$s attested to the site that its key is protected by this phone’s StrongBox or TEE and cannot be exported.</string>
@@ -135,7 +135,7 @@
     <string name="refresh_icon">Refresh site icon</string>
     <string name="refresh_icon_busy">Refreshing site icon</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">This code’s key is kept in this phone’s separate security chip (StrongBox) and cannot be exported, not even by KeltKey.</string>
+    <string name="explain_code_strongbox">This code’s key is kept in this phone’s separate security chip (StrongBox) and cannot be exported, not even by KeltKey. Getting it out would take something like grinding the chip open and probing it with lasers.</string>
     <string name="explain_code_tee">This code’s key is protected by this phone’s trusted execution environment (TEE) and cannot be exported, not even by KeltKey.</string>
     <string name="explain_code_unknown_secure">This code’s key is kept in this phone’s security chip (StrongBox) or protected by its trusted execution environment (TEE) and cannot be exported, not even by KeltKey. KeltKey could not tell which one.</string>
     <string name="explain_code_broken">This code is still listed in KeltKey, but its key, which was protected by the phone’s StrongBox or TEE, is gone, so it can no longer show codes.</string>
@@ -349,9 +349,9 @@
     <string name="strongbox_off_import_failed">StrongBox failed for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
     <string name="strongbox_off_rejected">Codes from StrongBox were rejected three times in a row for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
     <string name="info_passkeys_intro">Passkeys let you sign in to sites without a password. A %1$s passkey cannot be exported from your phone’s hardware, so, like a hardware security key, it can be neither synced nor backed up.</string>
-    <string name="info_keltkey_intro">%1$s keeps the secret keys of your passkeys, and optionally of TOTP codes, protected by your phone’s hardware. Where possible, a key is kept in the phone’s security chip (StrongBox); otherwise it is protected by the phone’s trusted execution environment (TEE). Either way, the key cannot be exported from the phone, not even by %1$s. Stealing it would mean tampering with the phone’s hardware, which would most likely be noticed.</string>
+    <string name="info_keltkey_intro">%1$s keeps the secret keys of your passkeys, and optionally of TOTP codes, protected by your phone’s hardware. Where possible, a key is kept in the phone’s security chip (StrongBox); otherwise it is protected by the phone’s trusted execution environment (TEE). Either way, the key cannot be exported from the phone, not even by %1$s. Stealing it would take an attack on the phone’s hardware or its security software.</string>
     <string name="info_keltkey_passkeys">A passkey’s key is protected by the phone’s StrongBox or TEE from the moment it is created, so it has never existed anywhere else. Because it cannot be exported, it is as safe as your phone’s hardware allows.</string>
-    <string name="info_keltkey_codes">A TOTP code’s key comes from outside, for example from the site’s QR code, a typed secret or another authenticator app, and is imported so that it is protected by the phone’s StrongBox or TEE. From then on it cannot be exported from your phone either, and stealing it would mean tampering with the hardware. But copies exist elsewhere: the site must know the key too, because it is a shared secret, and the source it came from may still hold it. Your phone can only guarantee that the key cannot be stolen from the phone itself.</string>
+    <string name="info_keltkey_codes">A TOTP code’s key comes from outside, for example from the site’s QR code, a typed secret or another authenticator app, and is imported so that it is protected by the phone’s StrongBox or TEE. From then on it cannot be exported from your phone either, and stealing it would take an attack on the phone’s hardware or its security software. But copies exist elsewhere: the site must know the key too, because it is a shared secret, and the source it came from may still hold it. Your phone can only guarantee that the key cannot be stolen from the phone itself.</string>
     <string name="info_open_tab">open tab</string>
     <string name="settings_provider_intro">Apps and browsers can use your %1$s passkeys only while %1$s is turned on as a passkey provider in Android’s settings. %1$s works alongside your password manager, which keeps filling your passwords:</string>
     <string name="info_licenses_heading">Open-source licenses</string>

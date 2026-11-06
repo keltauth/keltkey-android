@@ -5,20 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -48,13 +43,13 @@ import net.keltsch.keltkey.ui.onboarding.OpenPasskeySettings
 import net.keltsch.keltkey.ui.onboarding.ProviderServiceLimitHint
 import net.keltsch.keltkey.ui.onboarding.ProviderSetupSteps
 import net.keltsch.keltkey.ui.onboarding.ProviderState
-import net.keltsch.keltkey.ui.onboarding.providerStatusText
+import net.keltsch.keltkey.ui.onboarding.ProviderStatusRow
 
 /**
  * The Settings tab, the third main tab (setup-settings-info-tabs M7, M16, §6, §6.1). Five sections, each
  * one collapsible header with its heading that expands the explanation, followed by the controls, which
  * are shown whether the explanation is expanded or not. *Passkey provider*: its own intro, the shared setup steps
- * and the service-limit hint (M5) as explanation; below the header the status and *Open passkey settings* by provider status,
+ * and the service-limit hint (M5) as explanation; below the header the status row (M29) and, while turned off or unknown, *Open passkey settings*,
  * and while KeltKey is turned on the button is the explanation's last item instead. *Attestation*: the
  * attestation paragraphs (M8) and the switch. *TOTP codes*: a brief explanation and the *Enable TOTP codes*
  * switch (M17). *Key storage for codes*: the *TEE | StrongBox* choice per algorithm (M18). *Start view*:
@@ -115,16 +110,12 @@ fun SettingsScreen(
                     if (providerState == ProviderState.Enabled) OpenPasskeySettings(settingsFallbackShown, onOpenSettings)
                 },
             ) {
+                // The status row for every status, as on the setup step (M29).
+                ProviderStatusRow(providerState)
                 when (providerState) {
-                    ProviderState.Enabled ->
-                        StatusRow(Icons.Filled.CheckCircle, MaterialTheme.colorScheme.primary, providerStatusText(providerState))
-                    ProviderState.Disabled -> {
-                        StatusRow(Icons.Filled.Warning, MaterialTheme.colorScheme.error, providerStatusText(providerState))
-                        OpenPasskeySettings(settingsFallbackShown, onOpenSettings)
-                    }
-                    // No status text for an unknown status. NoCredentialManager never reaches the Settings tab
-                    // (gateScreen); grouped to keep the when total.
-                    ProviderState.Unknown, ProviderState.NoCredentialManager ->
+                    ProviderState.Enabled -> Unit
+                    // NoCredentialManager never reaches the Settings tab (gateScreen); grouped to keep the when total.
+                    ProviderState.Disabled, ProviderState.Unknown, ProviderState.NoCredentialManager ->
                         OpenPasskeySettings(settingsFallbackShown, onOpenSettings)
                 }
             }
@@ -241,16 +232,6 @@ private fun SettingsSection(
             }
             controls()
         }
-    }
-}
-
-/** The provider status line (§6.1): a decorative [icon] in [tint], because [text] says the status. */
-@Composable
-private fun StatusRow(icon: ImageVector, tint: Color, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = tint)
-        Spacer(Modifier.width(12.dp))
-        Text(text)
     }
 }
 

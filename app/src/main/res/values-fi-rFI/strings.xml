@@ -38,7 +38,7 @@
     <string name="warning_heading">Varoitus: varmuuskopiota ei ole</string>
     <string name="welcome_lose_access">%1$s toimii kuin fyysinen suojausavain: jos sovellus nollataan tai puhelin katoaa, menetät pääsyn kaikkiin sen avainkoodeihin ja TOTP-koodeihin.</string>
     <string name="welcome_reset">%1$s on kuitenkin helpompi nollata vahingossa kuin fyysinen avain. %1$s-sovelluksen poistaminen, ”Tyhjennä tallennustila”, tehdasasetusten palautus, laitteen järjestelmänvalvojan tekemä nollaus tai näytön lukituksen poistaminen tuhoaa pysyvästi kaikki %1$s-sovelluksen avainkoodit ja TOTP-koodit.</string>
-    <string name="welcome_no_backup">Varmuuskopiota ei ole. Varmista, että voit kirjautua sisään jokaiselle tilille, jota käytät %1$s-sovelluksella, myös ilman tätä puhelinta, esimerkiksi avainkoodilla tai TOTP-koodilla toisella laitteella tai palautuskoodeilla, jotka säilytät turvallisessa paikassa. %1$s tekee kirjautumisesta tällä puhelimella kätevämpää, mutta se ei saa koskaan olla ainoa tapasi kirjautua sisään.</string>
+    <string name="welcome_no_backup">Koska avaimet ovat puhelimen StrongBoxin tai TEE:n suojaamia eikä niitä voi viedä, niistä ei voi tehdä varmuuskopiota. Varmista, että voit kirjautua sisään jokaiselle tilille, jota käytät %1$s-sovelluksella, myös ilman tätä puhelinta, esimerkiksi avainkoodilla tai TOTP-koodilla toisella laitteella tai palautuskoodeilla, jotka säilytät turvallisessa paikassa. %1$s tekee kirjautumisesta tällä puhelimella kätevämpää, mutta se ei saa koskaan olla ainoa tapasi kirjautua sisään.</string>
     <string name="welcome_sync">Jos haluat avainkoodien synkronoituvan, käytä sen sijaan puhelimesi salasanojen ylläpito-ohjelmaa ja synkronoitaville TOTP-koodeille synkronoivaa todennussovellusta. %1$s ei tarkoituksella koskaan jaa avaimia, ja sen tavoitteena on sama tietoturvan taso kuin fyysisellä suojausavaimella.</string>
     <string name="welcome_confirm">En luota pelkästään %1$s-sovellukseen: varmistan, että voin kirjautua sisään jokaiselle tilille, jolla käytän %1$s-sovelluksen avainkoodeja tai TOTP-koodeja, myös ilman tätä puhelinta, esimerkiksi avainkoodilla tai TOTP-koodilla toisella laitteella tai palautuskoodeilla, jotka säilytän turvallisessa paikassa.</string>
     <string name="welcome_confirmed_on">Vahvistettu %1$s:</string>
@@ -48,9 +48,9 @@
     <string name="onboarding_setup_steps">1. Pidä salasanojen ylläpito-ohjelmasi ”Haluamasi palvelu” -kohdassa.\n2. Laita %1$s päälle ”Lisäpalvelut”-kohdassa.</string>
     <string name="open_passkey_settings">Avaa avainkoodiasetukset</string>
     <string name="settings_fallback">Avaa Asetukset › Salasanat, avainkoodit ja tilit.</string>
-    <string name="status_enabled">%1$s on päällä</string>
-    <string name="status_disabled">%1$s on pois päältä</string>
-    <string name="status_unknown">Tila tuntematon</string>
+    <string name="status_enabled">Päällä.</string>
+    <string name="status_disabled">Pois päältä. Laita %1$s päälle Androidin avainkoodiasetuksissa.</string>
+    <string name="status_unknown">Tila tuntematon: varmista, että %1$s on päällä Androidin avainkoodiasetuksissa.</string>
     <string name="onboarding_service_limit">Android sallii vain rajallisen määrän päällä olevia palveluita (yleensä 5, haluamasi palvelu mukaan lukien). Jos et voi laittaa KeltKey-sovellusta päälle, laita pois päältä jokin palvelu, jota et käytä.</string>
     <string name="onboarding_not_preferred">Älä valitse %1$s-sovellusta haluamaksesi palveluksi: se ei voi täyttää salasanoja.</string>
     <string name="onboarding_create_heading">Avainkoodin luominen tällä puhelimella</string>
@@ -85,7 +85,7 @@
     <string name="pill_a11y">%1$s. Napauta, niin näet, mitä tämä tarkoittaa.</string>
     <string name="explain_dismiss">sulje selitys</string>
     <string name="explain_a11y">%1$s. %2$s</string>
-    <string name="explain_strongbox">Tämän avainkoodin yksityistä avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey.</string>
+    <string name="explain_strongbox">Tämän avainkoodin yksityistä avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey. Sen saaminen ulos vaatisi esimerkiksi sirun hiomista auki ja sen tutkimista lasereilla.</string>
     <string name="explain_tee">Tämän avainkoodin yksityinen avain on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey.</string>
     <string name="explain_unknown_secure">Tämän avainkoodin yksityistä avainta säilytetään puhelimen suojaussirussa (StrongBox) tai se on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kumpi.</string>
     <string name="explain_attested">Kun tämä avainkoodi rekisteröitiin, %1$s todisti sivustolle, että sen yksityinen avain on tämän puhelimen StrongBoxin tai TEE:n suojaama eikä sitä voi viedä.</string>
@@ -134,7 +134,7 @@
     <string name="refresh_icon">Päivitä sivuston kuvake</string>
     <string name="refresh_icon_busy">Päivitetään sivuston kuvaketta</string>
     <!-- TOTP codes (totp-codes §12) -->
-    <string name="explain_code_strongbox">Tämän koodin avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey.</string>
+    <string name="explain_code_strongbox">Tämän koodin avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey. Sen saaminen ulos vaatisi esimerkiksi sirun hiomista auki ja sen tutkimista lasereilla.</string>
     <string name="explain_code_tee">Tämän koodin avain on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey.</string>
     <string name="explain_code_unknown_secure">Tämän koodin avainta säilytetään puhelimen suojaussirussa (StrongBox) tai se on puhelimen luotetun suoritusympäristön (TEE) suojaama, eikä sitä voi viedä, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kumpi.</string>
     <string name="explain_code_broken">Tämä koodi näkyy vielä KeltKey-sovelluksessa, mutta sen avain, joka oli puhelimen StrongBoxin tai TEE:n suojaama, on kadonnut, joten se ei voi enää näyttää koodeja.</string>
@@ -348,9 +348,9 @@
     <string name="strongbox_off_import_failed">StrongBox epäonnistui (%1$s), joten tämä koodi käyttää TEE:tä. %2$s-sovellus ei enää kokeile StrongBoxia uusille %1$s-koodeille; voit vaihtaa takaisin StrongBoxiin Asetuksissa.</string>
     <string name="strongbox_off_rejected">StrongBoxin koodit hylättiin kolme kertaa peräkkäin (%1$s), joten tämä koodi käyttää TEE:tä. %2$s-sovellus ei enää kokeile StrongBoxia uusille %1$s-koodeille; voit vaihtaa takaisin StrongBoxiin Asetuksissa.</string>
     <string name="info_passkeys_intro">Avainkoodien avulla voit kirjautua sivustoille ilman salasanaa. Avainkoodia ei voi viedä puhelimesi laitteistosta %1$s-sovelluksessa, joten fyysisen suojausavaimen tavoin sitä ei voi synkronoida eikä varmuuskopioida.</string>
-    <string name="info_keltkey_intro">%1$s-sovellus säilyttää avainkoodiesi ja halutessasi myös TOTP-koodien salaiset avaimet puhelimesi laitteiston suojaamina. Aina kun mahdollista, avainta säilytetään puhelimen suojaussirussa (StrongBox); muuten se on puhelimen luotetun suoritusympäristön (TEE) suojaama. Kummassakin tapauksessa avainta ei voi viedä puhelimesta, ei edes %1$s-sovellus. Sen varastaminen vaatisi puhelimen laitteiston peukalointia, mikä todennäköisesti huomattaisiin.</string>
+    <string name="info_keltkey_intro">%1$s-sovellus säilyttää avainkoodiesi ja halutessasi myös TOTP-koodien salaiset avaimet puhelimesi laitteiston suojaamina. Aina kun mahdollista, avainta säilytetään puhelimen suojaussirussa (StrongBox); muuten se on puhelimen luotetun suoritusympäristön (TEE) suojaama. Kummassakin tapauksessa avainta ei voi viedä puhelimesta, ei edes %1$s-sovellus. Sen varastaminen vaatisi hyökkäyksen puhelimen laitteistoon tai sen suojausohjelmistoon.</string>
     <string name="info_keltkey_passkeys">Avainkoodin yksityinen avain on puhelimen StrongBoxin tai TEE:n suojaama siitä hetkestä lähtien, kun se luodaan, joten se ei ole koskaan ollut olemassa missään muualla. Koska sitä ei voi viedä, se on niin turvassa kuin puhelimesi laitteisto sallii.</string>
-    <string name="info_keltkey_codes">TOTP-koodin avain tulee ulkopuolelta, esimerkiksi sivuston QR-koodista, kirjoitetusta salaisuudesta tai toisesta todennussovelluksesta, ja se tuodaan niin, että se on puhelimen StrongBoxin tai TEE:n suojaama. Siitä lähtien sitäkään ei voi viedä puhelimestasi, ja sen varastaminen vaatisi laitteiston peukalointia. Avaimesta on kuitenkin kopioita muualla: sivuston täytyy myös tuntea avain, koska se on jaettu salaisuus, ja lähde, josta se tuli, voi yhä säilyttää sitä. Puhelimesi voi taata vain sen, ettei avainta voi varastaa itse puhelimesta.</string>
+    <string name="info_keltkey_codes">TOTP-koodin avain tulee ulkopuolelta, esimerkiksi sivuston QR-koodista, kirjoitetusta salaisuudesta tai toisesta todennussovelluksesta, ja se tuodaan niin, että se on puhelimen StrongBoxin tai TEE:n suojaama. Siitä lähtien sitäkään ei voi viedä puhelimestasi, ja sen varastaminen vaatisi hyökkäyksen puhelimen laitteistoon tai sen suojausohjelmistoon. Avaimesta on kuitenkin kopioita muualla: sivuston täytyy myös tuntea avain, koska se on jaettu salaisuus, ja lähde, josta se tuli, voi yhä säilyttää sitä. Puhelimesi voi taata vain sen, ettei avainta voi varastaa itse puhelimesta.</string>
     <string name="info_open_tab">avaa välilehti</string>
     <string name="settings_provider_intro">Sovellukset ja selaimet voivat käyttää %1$s-avainkoodejasi vain, kun %1$s on laitettu päälle avainkoodien tarjoajaksi Androidin asetuksissa. %1$s toimii salasanojen ylläpito-ohjelmasi rinnalla, ja ylläpito-ohjelma täyttää salasanasi edelleen:</string>
     <string name="info_licenses_heading">Avoimen lähdekoodin lisenssit</string>

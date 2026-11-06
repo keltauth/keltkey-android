@@ -1,9 +1,22 @@
 package net.keltsch.keltkey.ui.onboarding
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import net.keltsch.keltkey.R
 
 // The setup content shared by the setup step and the Settings tab (setup-settings-info-tabs M5, §5.2), so
@@ -36,16 +49,42 @@ fun OpenPasskeySettings(settingsFallbackShown: Boolean, onOpenSettings: () -> Un
 }
 
 /**
- * The provider status line of the setup step and the Settings tab (welcome-gate-info-page M11), with
- * product_name (setup-settings-info-tabs §8.1).
+ * The provider status row of the setup step and the Settings tab (setup-settings-info-tabs M28, M29, T9):
+ * a decorative icon, because the text says the status, then the status line. Top-aligned, so the icon
+ * stays with the first line when the text wraps.
  */
 @Composable
-fun providerStatusText(state: ProviderState): String {
-    val productName = stringResource(R.string.product_name)
+fun ProviderStatusRow(state: ProviderState) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        when (state) {
+            ProviderState.Enabled ->
+                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            ProviderState.Disabled ->
+                Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+            // NoCredentialManager never reaches these screens (gateScreen); grouped to keep the when total.
+            ProviderState.Unknown, ProviderState.NoCredentialManager ->
+                Icon(
+                    painterResource(R.drawable.ic_help),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(providerStatusText(state), Modifier.weight(1f))
+    }
+}
+
+/**
+ * The provider status line (setup-settings-info-tabs M28): the two instructions quote Android's list, so
+ * they name app_name (§8.1).
+ */
+@Composable
+private fun providerStatusText(state: ProviderState): String {
+    val appName = stringResource(R.string.app_name)
     return when (state) {
-        ProviderState.Enabled -> stringResource(R.string.status_enabled, productName)
-        ProviderState.Disabled -> stringResource(R.string.status_disabled, productName)
+        ProviderState.Enabled -> stringResource(R.string.status_enabled)
+        ProviderState.Disabled -> stringResource(R.string.status_disabled, appName)
         // NoCredentialManager never reaches these screens (gateScreen); grouped to keep the when total.
-        ProviderState.Unknown, ProviderState.NoCredentialManager -> stringResource(R.string.status_unknown)
+        ProviderState.Unknown, ProviderState.NoCredentialManager -> stringResource(R.string.status_unknown, appName)
     }
 }

@@ -25,7 +25,7 @@ import net.keltsch.keltkey.R
 
 /**
  * The setup step after the Welcome page (setup-settings-info-tabs M2, M4, M5, M15, §5.2): the logo and
- * app name, the heading, the intro, the provider status and the shared setup content. No skip, no back
+ * app name, the heading, the intro, the provider status row (M29) and the shared setup content. No skip, no back
  * arrow; system back leaves the app (`backTarget(SETUP)` is null). *Continue* appears only while the
  * status is unknown and after the user opened the passkey settings from here.
  */
@@ -54,7 +54,7 @@ fun SetupScreen(
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(stringResource(R.string.setup_step_intro, productName))
-            Text(providerStatusText(providerState), style = MaterialTheme.typography.bodyMedium)
+            ProviderStatusRow(providerState)
             // The shared setup content, expanded (setup-settings-info-tabs M5, §5.2).
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ProviderSetupSteps()
