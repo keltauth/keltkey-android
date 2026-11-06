@@ -348,9 +348,9 @@
     <string name="info_codes_settings_link">「設定」</string>
     <string name="recovery_heading">復原這個密碼金鑰</string>
     <string name="recovery_intro">這個密碼金鑰的私密金鑰已不存在，因此無法再用來登入。復原方法如下：</string>
-    <string name="recovery_steps">1. 使用你其他裝置上的密碼金鑰，或存放在安全位置的復原碼登入該網站。\n2. 在帳戶的安全性設定中，如果網站列出這支手機的舊密碼金鑰，請只移除該密碼金鑰，然後使用 %1$s 新增密碼金鑰。請小心不要誤刪你另一部裝置的密碼金鑰：該密碼金鑰仍可正常使用，而且網站通常只會以儲存密碼金鑰的應用程式名稱列出這些金鑰。\n3. 刪除這個項目。</string>
-    <string name="recovery_other_devices">你其他裝置上的密碼金鑰仍可繼續使用：每個密碼金鑰都有自己的私密金鑰。</string>
+    <string name="recovery_step_sign_in">1. 使用你為該網站設定的另一種登入方式登入該網站：其他裝置上的 %1$s、實體安全金鑰、其他裝置上的驗證器應用程式，或你先前存放在安全位置的復原碼。</string>
+    <string name="recovery_steps">2. 在帳戶的安全性設定中，如果網站的密碼金鑰清單列出這支手機的舊密碼金鑰，請將它從清單中移除，然後使用 %1$s 新增密碼金鑰。請小心不要誤將你其他裝置或安全金鑰的項目從這份清單中移除：這些密碼金鑰仍可正常使用，但網站通常只會以儲存密碼金鑰的供應商名稱來命名這些項目。\n3. 從 %1$s 中刪除這個已失效的項目。</string>
     <string name="code_recovery_heading">復原這個驗證碼</string>
     <string name="code_recovery_intro">這個驗證碼的金鑰已不存在，因此 %1$s 無法再顯示它的驗證碼。復原方法如下：</string>
-    <string name="code_recovery_steps">1. 使用你其他裝置或應用程式上的驗證碼，或存放在安全位置的復原碼登入該網站。\n2. 在帳戶的安全性設定中，重新設定驗證器應用程式。這會產生新的金鑰。\n3. 請務必使用 %1$s 以及其他所有需要顯示這個帳戶驗證碼的裝置或應用程式掃描新的 QR 圖碼：新的金鑰會讓所有舊驗證碼失效。\n4. 刪除這個項目。</string>
+    <string name="code_recovery_steps">2. 在帳戶的安全性設定中，重新設定一個驗證器應用程式。這會產生新的金鑰。\n3. 請務必使用 %1$s 以及到目前為止顯示過這個帳戶驗證碼的其他所有裝置或應用程式掃描新的 QR 圖碼：新的金鑰會讓它們的舊驗證碼失效。\n4. 從 %1$s 中刪除這個已失效的項目。</string>
 </resources>

@@ -141,13 +141,14 @@ fun CredentialDetailScreen(
             }
             // A broken passkey, in the trash or not, shows how to recover it (setup-settings-info-tabs M35).
             if (!item.hasKey) {
+                val productName = stringResource(R.string.product_name)
                 Spacer(Modifier.height(16.dp))
                 RecoveryBox(
                     stringResource(R.string.recovery_heading),
                     listOf(
                         stringResource(R.string.recovery_intro),
-                        stringResource(R.string.recovery_steps, stringResource(R.string.product_name)),
-                        stringResource(R.string.recovery_other_devices),
+                        stringResource(R.string.recovery_step_sign_in, productName),
+                        stringResource(R.string.recovery_steps, productName),
                     ),
                 )
             }

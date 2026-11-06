@@ -170,6 +170,7 @@ fun CodeDetailScreen(
                     stringResource(R.string.code_recovery_heading),
                     listOf(
                         stringResource(R.string.code_recovery_intro, productName),
+                        stringResource(R.string.recovery_step_sign_in, productName),
                         stringResource(R.string.code_recovery_steps, productName),
                     ),
                 )
