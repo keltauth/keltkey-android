@@ -37,6 +37,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +59,8 @@ import net.keltsch.keltkey.data.Acceptance
  * kept; both are shown also while TOTP codes are off (M17); then the copyright line and the collapsed
  * *Open-source licenses* section (M27, T19). The Passkeys tab: the plain heading blocks *Creating a passkey
  * on this phone* (steps and the webauthn.io tip) and *Creating a passkey from a computer* (M26). The Codes
- * tab: *Adding a code*. There are no *Show* buttons. Each tab keeps its own scroll position and expansion states; the page
+ * tab: its intro's "Settings" is a link that shows the Settings tab through [onOpenSettings] (M34, T22), then
+ * *Adding a code*. There are no *Show* buttons. Each tab keeps its own scroll position and expansion states; the page
  * never scrolls on its own.
  */
 @OptIn(ExperimentalMaterial3Api::class)                                      // TopAppBar, PrimaryTabRow
@@ -63,6 +70,7 @@ fun InfoScreen(
     onTabChange: (InfoTab) -> Unit,
     acceptance: Acceptance,
     onBack: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     // onboarding_create and info_computer_steps quote Android's lists, so they take app_name; the rest takes product_name (setup-settings-info-tabs §8.1).
     val appName = stringResource(R.string.app_name)
@@ -166,7 +174,7 @@ fun InfoScreen(
                 }
                 InfoTab.CODES -> InfoTabColumn(codesScroll) {
                     AppHeader()
-                    Text(stringResource(R.string.info_codes_intro, productName))
+                    CodesIntro(productName, onOpenSettings)
                     WarningSection(acceptance, codesWarningExpanded) { codesWarningExpanded = !codesWarningExpanded }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
@@ -180,6 +188,32 @@ fun InfoScreen(
             }
         }
     }
+}
+
+/** Stands in for the link text while the Codes intro is split; a private-use character no translation contains (T22). */
+private const val LINK_MARKER = "\uE000"
+
+/**
+ * The Codes tab's intro with `info_codes_settings_link` as a link that shows the Settings tab
+ * (setup-settings-info-tabs M34, T22, §7.2). Without exactly one placeholder for the link, plain text.
+ */
+@Composable
+private fun CodesIntro(productName: String, onOpenSettings: () -> Unit) {
+    val linkText = stringResource(R.string.info_codes_settings_link)
+    val parts = splitAtMarker(stringResource(R.string.info_codes_intro, productName, LINK_MARKER), LINK_MARKER)
+    if (parts == null) {
+        Text(stringResource(R.string.info_codes_intro, productName, linkText))
+        return
+    }
+    val linkStyles = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+    val text = buildAnnotatedString {
+        append(parts.first)
+        withLink(LinkAnnotation.Clickable(tag = "settings", styles = linkStyles) { onOpenSettings() }) {
+            append(linkText)
+        }
+        append(parts.second)
+    }
+    Text(text)
 }
 
 /** One tab's scrolling content, with its own [scroll] state. */

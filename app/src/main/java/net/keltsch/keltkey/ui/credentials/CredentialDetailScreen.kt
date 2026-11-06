@@ -62,6 +62,8 @@ import java.util.Date
  * One passkey on its own screen (design §11): the shared two-line header with the rename pencil, the
  * status pills and the label/value table, all indented to the header text so the icon keeps its
  * own column at the top left (R4.7). The top bar's actions follow the passkey's state (`cardButtons`).
+ * Below the card, a passkey whose key is gone shows `RecoveryBox` with the recovery steps
+ * (setup-settings-info-tabs M35).
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 // ExperimentalMaterial3Api: TopAppBar, BasicAlertDialog. ExperimentalLayoutApi: FlowRow in Pills (§2, §11.2).
@@ -136,6 +138,18 @@ fun CredentialDetailScreen(
                         PropertyTable(item, countdownWords, texts)
                     }
                 }
+            }
+            // A broken passkey, in the trash or not, shows how to recover it (setup-settings-info-tabs M35).
+            if (!item.hasKey) {
+                Spacer(Modifier.height(16.dp))
+                RecoveryBox(
+                    stringResource(R.string.recovery_heading),
+                    listOf(
+                        stringResource(R.string.recovery_intro),
+                        stringResource(R.string.recovery_steps, stringResource(R.string.product_name)),
+                        stringResource(R.string.recovery_other_devices),
+                    ),
+                )
             }
         }
     }

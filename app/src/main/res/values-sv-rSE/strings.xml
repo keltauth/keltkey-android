@@ -329,7 +329,7 @@
     <string name="settings_provider_heading">Leverantör av nycklar</string>
     <string name="provider_off_card">%1$s är inaktiverad som leverantör av nycklar, så webbplatser kan inte använda dina %1$s-nycklar.</string>
     <string name="provider_off_card_dismiss">Stäng</string>
-    <string name="info_codes_intro">TOTP-koder är engångskoderna som många webbplatser frågar efter när du loggar in. %1$s lagrar dem om de är aktiverade i Inställningar. Varje kod visas först efter att du har bekräftat med ditt fingeravtryck, ditt ansikte eller ditt skärmlås. Precis som med en fysisk kodgenerator kan den hemliga nyckeln för en kod i %1$s inte exporteras från telefonens hårdvara, så den kan varken synkroniseras eller säkerhetskopieras.</string>
+    <string name="info_codes_intro">TOTP-koder är engångskoderna som många webbplatser frågar efter när du loggar in. %1$s lagrar dem om de är aktiverade i %2$s. Varje kod visas först efter att du har bekräftat med ditt fingeravtryck, ditt ansikte eller ditt skärmlås. Precis som med en fysisk kodgenerator kan den hemliga nyckeln för en kod i %1$s inte exporteras från telefonens hårdvara, så den kan varken synkroniseras eller säkerhetskopieras.</string>
     <string name="info_codes_add_heading">Så lägger du till en kod</string>
     <string name="info_codes_add">1. När en webbplats visar en QR-kod för en autentiseringsapp trycker du på + i vyn Koder i %1$s och skannar den.\n2. I stället för att skanna kan du trycka på ”Använd text i stället” för att skriva in den hemliga nyckeln, eller på ”Använd en bild i stället” för att välja en bild av QR-koden.\n3. Om du vill flytta koder från Google Authenticator skannar du dess export-QR-koder på samma sätt.</string>
     <string name="screen_lock_heading">Skärmlås krävs</string>
@@ -355,4 +355,12 @@
     <string name="info_licenses_heading">Licenser för öppen källkod</string>
     <string name="info_notices_heading">Juridiska meddelanden</string>
     <string name="info_components_heading">Ingående komponenter</string>
+    <string name="info_codes_settings_link">Inställningar</string>
+    <string name="recovery_heading">Återställning av den här nyckeln</string>
+    <string name="recovery_intro">Den privata nyckeln för den här nyckeln är borta, så du kan inte längre logga in med den. Så här återställer du den:</string>
+    <string name="recovery_steps">1. Logga in på webbplatsen med nyckeln på din andra enhet eller med en återställningskod som du förvarar på ett säkert ställe.\n2. Ta bort den gamla nyckeln för den här enheten i kontots säkerhetsinställningar om webbplatsen visar den, och lägg till en ny med %1$s.\n3. Ta bort den här posten.</string>
+    <string name="recovery_other_devices">Dina nycklar på andra enheter fortsätter att fungera: varje nyckel har sin egen privata nyckel.</string>
+    <string name="code_recovery_heading">Återställning av den här koden</string>
+    <string name="code_recovery_intro">Nyckeln för den här koden är borta, så %1$s kan inte längre visa dess koder. Så här återställer du den:</string>
+    <string name="code_recovery_steps">1. Logga in på webbplatsen med koden på din andra enhet eller i din andra app, eller med en återställningskod som du förvarar på ett säkert ställe.\n2. Konfigurera autentiseringsappen på nytt i kontots säkerhetsinställningar. Då skapas en ny nyckel.\n3. Skanna den nya QR-koden med %1$s och med alla andra enheter eller appar som ska visa koder för det här kontot: den nya nyckeln gör alla gamla koder värdelösa.\n4. Ta bort den här posten.</string>
 </resources>

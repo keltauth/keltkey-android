@@ -341,7 +341,7 @@
     <string name="settings_provider_heading">Fornitore di passkey</string>
     <string name="provider_off_card">%1$s non è attivo come fornitore di passkey, quindi i siti non possono usare le tue passkey di %1$s.</string>
     <string name="provider_off_card_dismiss">Chiudi</string>
-    <string name="info_codes_intro">I codici TOTP sono i codici monouso che molti siti chiedono quando accedi. %1$s li conserva se sono attivati nelle Impostazioni. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo. Come per un token OTP hardware, il segreto di un codice di %1$s non può essere esportato dall’hardware del tuo telefono, quindi non può essere né sincronizzato né incluso in un backup.</string>
+    <string name="info_codes_intro">I codici TOTP sono i codici monouso che molti siti chiedono quando accedi. %1$s li conserva se sono attivati nelle %2$s. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo. Come per un token OTP hardware, il segreto di un codice di %1$s non può essere esportato dall’hardware del tuo telefono, quindi non può essere né sincronizzato né incluso in un backup.</string>
     <string name="info_codes_add_heading">Aggiungere un codice</string>
     <string name="info_codes_add">1. Quando un sito mostra un codice QR per un’app di autenticazione, tocca + nella vista Codici di %1$s e scansionalo.\n2. Invece di scansionare, puoi toccare «Usa invece il testo» per digitare la chiave segreta, oppure «Usa invece un’immagine» per scegliere un’immagine del codice QR.\n3. Per trasferire i codici da Google Authenticator, scansiona allo stesso modo i suoi codici QR di esportazione.</string>
     <string name="screen_lock_heading">Blocco schermo necessario</string>
@@ -367,4 +367,12 @@
     <string name="info_licenses_heading">Licenze open source</string>
     <string name="info_notices_heading">Note legali</string>
     <string name="info_components_heading">Componenti inclusi</string>
+    <string name="info_codes_settings_link">Impostazioni</string>
+    <string name="recovery_heading">Recuperare questa passkey</string>
+    <string name="recovery_intro">La chiave di questa passkey non esiste più, quindi non può più essere usata per accedere. Per recuperarla:</string>
+    <string name="recovery_steps">1. Accedi al sito con la passkey sull’altro dispositivo o con un codice di recupero che conservi in un luogo sicuro.\n2. Nelle impostazioni di sicurezza dell’account, rimuovi la vecchia passkey di questo dispositivo se il sito la elenca e aggiungine una nuova con %1$s.\n3. Elimina questa voce.</string>
+    <string name="recovery_other_devices">Le tue passkey su altri dispositivi continuano a funzionare: ogni passkey ha la sua chiave.</string>
+    <string name="code_recovery_heading">Recuperare questo codice</string>
+    <string name="code_recovery_intro">La chiave di questo codice non esiste più, quindi %1$s non può più mostrarne i codici. Per recuperarlo:</string>
+    <string name="code_recovery_steps">1. Accedi al sito con il codice sull’altro dispositivo o nell’altra app, o con un codice di recupero che conservi in un luogo sicuro.\n2. Nelle impostazioni di sicurezza dell’account, configura di nuovo l’app di autenticazione. Così si crea una nuova chiave.\n3. Scansiona il nuovo codice QR con %1$s e con ogni altro dispositivo o app che deve mostrare i codici di questo account: la nuova chiave rende inutili tutti i vecchi codici.\n4. Elimina questa voce.</string>
 </resources>

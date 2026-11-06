@@ -331,7 +331,7 @@
     <string name="settings_provider_heading">Passkey provider</string>
     <string name="provider_off_card">%1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys.</string>
     <string name="provider_off_card_dismiss">Dismiss</string>
-    <string name="info_codes_intro">TOTP codes are the one-time codes many sites ask for when you sign in. %1$s keeps them if they are turned on in Settings. Every code is shown only after you confirm with your fingerprint, face or screen lock. Like a hardware security token, a %1$s code’s secret cannot be exported from your phone’s hardware, so it can be neither synced nor backed up.</string>
+    <string name="info_codes_intro">TOTP codes are the one-time codes many sites ask for when you sign in. %1$s keeps them if they are turned on in %2$s. Every code is shown only after you confirm with your fingerprint, face or screen lock. Like a hardware security token, a %1$s code’s secret cannot be exported from your phone’s hardware, so it can be neither synced nor backed up.</string>
     <string name="info_codes_add_heading">Adding a code</string>
     <string name="info_codes_add">1. When a site shows a QR code for an authenticator app, tap + in %1$s’s Codes view and scan it.\n2. Instead of scanning, you can tap “Use text instead” to type the secret key, or “Use a picture instead” to pick a picture of the QR code.\n3. To move codes from Google Authenticator, scan its export QR codes the same way.</string>
     <string name="screen_lock_heading">Screen lock needed</string>
@@ -357,4 +357,12 @@
     <string name="info_licenses_heading">Open-source licenses</string>
     <string name="info_notices_heading">Notices</string>
     <string name="info_components_heading">Included components</string>
+    <string name="info_codes_settings_link">Settings</string>
+    <string name="recovery_heading">Recovering this passkey</string>
+    <string name="recovery_intro">The key of this passkey is gone, so it can no longer sign in. To recover:</string>
+    <string name="recovery_steps">1. Sign in to the site with the passkey on your other device, or with a recovery code you keep in a safe place.\n2. In the account’s security settings, remove the old passkey of this device if the site lists it, and add a new one with %1$s.\n3. Delete this entry.</string>
+    <string name="recovery_other_devices">Your passkeys on other devices keep working: each passkey has its own key.</string>
+    <string name="code_recovery_heading">Recovering this code</string>
+    <string name="code_recovery_intro">The key of this code is gone, so %1$s can no longer show its codes. To recover:</string>
+    <string name="code_recovery_steps">1. Sign in to the site with the code on your other device or app, or with a recovery code you keep in a safe place.\n2. In the account’s security settings, set up the authenticator app again. This creates a new key.\n3. Scan the new QR code with %1$s and with every other device or app that should show codes for this account: the new key makes all old codes useless.\n4. Delete this entry.</string>
 </resources>

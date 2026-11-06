@@ -354,7 +354,7 @@
     <string name="settings_provider_heading">Dostawca kluczy dostępu</string>
     <string name="provider_off_card">%1$s jest wyłączony jako dostawca kluczy dostępu, więc strony nie mogą używać Twoich kluczy dostępu z aplikacji %1$s.</string>
     <string name="provider_off_card_dismiss">Zamknij</string>
-    <string name="info_codes_intro">Kody TOTP to kody jednorazowe, o które wiele stron prosi przy logowaniu. Aplikacja %1$s przechowuje je, jeśli są włączone w Ustawieniach. Każdy kod jest wyświetlany dopiero po potwierdzeniu odciskiem palca, twarzą lub blokadą ekranu. Tak jak w przypadku sprzętowego tokena, sekretu kodu z aplikacji %1$s nie można wyeksportować ze sprzętu Twojego telefonu, więc nie można go zsynchronizować ani zapisać w kopii zapasowej.</string>
+    <string name="info_codes_intro">Kody TOTP to kody jednorazowe, o które wiele stron prosi przy logowaniu. Aplikacja %1$s przechowuje je, jeśli są włączone w %2$s. Każdy kod jest wyświetlany dopiero po potwierdzeniu odciskiem palca, twarzą lub blokadą ekranu. Tak jak w przypadku sprzętowego tokena, sekretu kodu z aplikacji %1$s nie można wyeksportować ze sprzętu Twojego telefonu, więc nie można go zsynchronizować ani zapisać w kopii zapasowej.</string>
     <string name="info_codes_add_heading">Dodawanie kodu</string>
     <string name="info_codes_add">1. Gdy strona wyświetli kod QR dla aplikacji uwierzytelniającej, kliknij + w widoku Kody w aplikacji %1$s i zeskanuj go.\n2. Zamiast skanować, możesz kliknąć „Zamiast tego użyj tekstu”, aby wpisać tajny klucz, lub „Zamiast tego użyj obrazu”, aby wybrać obraz kodu QR.\n3. Aby przenieść kody z Google Authenticator, zeskanuj w ten sam sposób jego kody QR eksportu.</string>
     <string name="screen_lock_heading">Wymagana blokada ekranu</string>
@@ -380,4 +380,12 @@
     <string name="info_licenses_heading">Licencje open source</string>
     <string name="info_notices_heading">Informacje prawne</string>
     <string name="info_components_heading">Dołączone komponenty</string>
+    <string name="info_codes_settings_link">Ustawieniach</string>
+    <string name="recovery_heading">Odzyskiwanie tego klucza dostępu</string>
+    <string name="recovery_intro">Klucz prywatny tego klucza dostępu już nie istnieje, więc nie można się nim już zalogować. Aby go odzyskać:</string>
+    <string name="recovery_steps">1. Zaloguj się na stronie za pomocą klucza dostępu na innym urządzeniu lub kodu odzyskiwania, który przechowujesz w bezpiecznym miejscu.\n2. W ustawieniach bezpieczeństwa konta usuń stary klucz dostępu tego urządzenia, jeśli strona go wyświetla, i dodaj nowy w aplikacji %1$s.\n3. Usuń ten wpis.</string>
+    <string name="recovery_other_devices">Twoje klucze dostępu na innych urządzeniach nadal działają: każdy klucz dostępu ma własny klucz prywatny.</string>
+    <string name="code_recovery_heading">Odzyskiwanie tego kodu</string>
+    <string name="code_recovery_intro">Klucz tego kodu już nie istnieje, więc aplikacja %1$s nie może już wyświetlać jego kodów. Aby go odzyskać:</string>
+    <string name="code_recovery_steps">1. Zaloguj się na stronie za pomocą kodu na innym urządzeniu lub w innej aplikacji albo kodu odzyskiwania, który przechowujesz w bezpiecznym miejscu.\n2. W ustawieniach bezpieczeństwa konta ponownie skonfiguruj aplikację uwierzytelniającą. Powstanie wtedy nowy klucz.\n3. Zeskanuj nowy kod QR w aplikacji %1$s i na każdym innym urządzeniu lub w każdej innej aplikacji, które mają wyświetlać kody tego konta: nowy klucz sprawia, że wszystkie stare kody stają się bezużyteczne.\n4. Usuń ten wpis.</string>
 </resources>

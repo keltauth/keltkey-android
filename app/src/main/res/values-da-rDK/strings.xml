@@ -329,7 +329,7 @@
     <string name="settings_provider_heading">Udbyder af adgangsnøgler</string>
     <string name="provider_off_card">%1$s er deaktiveret som udbyder af adgangsnøgler, så websites kan ikke bruge dine %1$s-adgangsnøgler.</string>
     <string name="provider_off_card_dismiss">Luk</string>
-    <string name="info_codes_intro">TOTP-koder er de engangskoder, som mange websites beder om, når du logger ind. %1$s gemmer dem, hvis de er aktiveret i Indstillinger. Hver kode vises først, når du har bekræftet med dit fingeraftryk, dit ansigt eller din skærmlås. Ligesom med en fysisk kodenøgle kan hemmeligheden i en kode i %1$s ikke eksporteres fra din telefons hardware, så den kan hverken synkroniseres eller sikkerhedskopieres.</string>
+    <string name="info_codes_intro">TOTP-koder er de engangskoder, som mange websites beder om, når du logger ind. %1$s gemmer dem, hvis de er aktiveret i %2$s. Hver kode vises først, når du har bekræftet med dit fingeraftryk, dit ansigt eller din skærmlås. Ligesom med en fysisk kodenøgle kan hemmeligheden i en kode i %1$s ikke eksporteres fra din telefons hardware, så den kan hverken synkroniseres eller sikkerhedskopieres.</string>
     <string name="info_codes_add_heading">Sådan tilføjer du en kode</string>
     <string name="info_codes_add">1. Når et website viser en QR-kode til en godkendelsesapp, skal du trykke på + i visningen Koder i %1$s og scanne den.\n2. I stedet for at scanne kan du trykke på »Brug tekst i stedet« for at indtaste den hemmelige nøgle eller på »Brug et billede i stedet« for at vælge et billede af QR-koden.\n3. Hvis du vil flytte koder fra Google Authenticator, skal du scanne dens eksport-QR-koder på samme måde.</string>
     <string name="screen_lock_heading">Skærmlås påkrævet</string>
@@ -355,4 +355,12 @@
     <string name="info_licenses_heading">Open source-licenser</string>
     <string name="info_notices_heading">Juridiske meddelelser</string>
     <string name="info_components_heading">Inkluderede komponenter</string>
+    <string name="info_codes_settings_link">Indstillinger</string>
+    <string name="recovery_heading">Gendannelse af denne adgangsnøgle</string>
+    <string name="recovery_intro">Den private nøgle til denne adgangsnøgle er væk, så du kan ikke længere logge ind med den. Sådan gendanner du den:</string>
+    <string name="recovery_steps">1. Log ind på websitet med adgangsnøglen på din anden enhed eller med en genoprettelseskode, som du opbevarer et sikkert sted.\n2. Fjern den gamle adgangsnøgle for denne enhed i kontoens sikkerhedsindstillinger, hvis websitet viser den, og tilføj en ny med %1$s.\n3. Slet denne post.</string>
+    <string name="recovery_other_devices">Dine adgangsnøgler på andre enheder virker fortsat: Hver adgangsnøgle har sin egen private nøgle.</string>
+    <string name="code_recovery_heading">Gendannelse af denne kode</string>
+    <string name="code_recovery_intro">Nøglen til denne kode er væk, så %1$s kan ikke længere vise dens koder. Sådan gendanner du den:</string>
+    <string name="code_recovery_steps">1. Log ind på websitet med koden på din anden enhed eller i din anden app, eller med en genoprettelseskode, som du opbevarer et sikkert sted.\n2. Konfigurer godkendelsesappen igen i kontoens sikkerhedsindstillinger. Det opretter en ny nøgle.\n3. Scan den nye QR-kode med %1$s og med alle andre enheder eller apps, der skal vise koder for denne konto: Den nye nøgle gør alle gamle koder ubrugelige.\n4. Slet denne post.</string>
 </resources>

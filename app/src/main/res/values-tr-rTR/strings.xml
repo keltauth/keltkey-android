@@ -329,7 +329,7 @@
     <string name="settings_provider_heading">Geçiş anahtarı sağlayıcısı</string>
     <string name="provider_off_card">%1$s, geçiş anahtarı sağlayıcısı olarak kapalı. Bu nedenle siteler %1$s uygulamasındaki geçiş anahtarlarınızı kullanamaz.</string>
     <string name="provider_off_card_dismiss">Kapat</string>
-    <string name="info_codes_intro">TOTP kodları, birçok sitenin oturum açarken istediği tek kullanımlık kodlardır. %1$s uygulaması, Ayarlar’da açıksa bunları saklar. Her kod, ancak parmak izinizle, yüzünüzle veya ekran kilidinizle onayladıktan sonra gösterilir. Bir donanım güvenlik tokenı gibi, %1$s uygulamasındaki bir kodun gizli anahtarı telefonunuzun donanımından dışa aktarılamaz; bu nedenle senkronize edilemez ve yedeklenemez.</string>
+    <string name="info_codes_intro">TOTP kodları, birçok sitenin oturum açarken istediği tek kullanımlık kodlardır. %1$s uygulaması, %2$s açıksa bunları saklar. Her kod, ancak parmak izinizle, yüzünüzle veya ekran kilidinizle onayladıktan sonra gösterilir. Bir donanım güvenlik tokenı gibi, %1$s uygulamasındaki bir kodun gizli anahtarı telefonunuzun donanımından dışa aktarılamaz; bu nedenle senkronize edilemez ve yedeklenemez.</string>
     <string name="info_codes_add_heading">Kod ekleme</string>
     <string name="info_codes_add">1. Bir site, kimlik doğrulama uygulaması için QR kodu gösterdiğinde %1$s uygulamasının Kodlar görünümünde + simgesine dokunun ve kodu tarayın.\n2. Taramak yerine gizli anahtarı yazmak için “Bunun yerine metin kullan” seçeneğine, QR kodunun bir görüntüsünü seçmek için “Bunun yerine görüntü kullan” seçeneğine dokunabilirsiniz.\n3. Kodları Google Authenticator’dan taşımak için dışa aktarma QR kodlarını aynı şekilde tarayın.</string>
     <string name="screen_lock_heading">Ekran kilidi gerekli</string>
@@ -355,4 +355,12 @@
     <string name="info_licenses_heading">Açık kaynak lisansları</string>
     <string name="info_notices_heading">Yasal bildirimler</string>
     <string name="info_components_heading">Dahil edilen bileşenler</string>
+    <string name="info_codes_settings_link">Ayarlar’da</string>
+    <string name="recovery_heading">Bu geçiş anahtarını kurtarma</string>
+    <string name="recovery_intro">Bu geçiş anahtarının özel anahtarı artık yok. Bu nedenle artık oturum açmak için kullanılamaz. Kurtarmak için:</string>
+    <string name="recovery_steps">1. Diğer cihazınızdaki geçiş anahtarıyla veya güvenli bir yerde sakladığınız bir kurtarma koduyla sitede oturum açın.\n2. Hesabın güvenlik ayarlarında, site listeliyorsa bu cihazın eski geçiş anahtarını kaldırın ve %1$s ile yeni bir geçiş anahtarı ekleyin.\n3. Bu kaydı silin.</string>
+    <string name="recovery_other_devices">Diğer cihazlardaki geçiş anahtarlarınız çalışmaya devam eder: Her geçiş anahtarının kendi özel anahtarı vardır.</string>
+    <string name="code_recovery_heading">Bu kodu kurtarma</string>
+    <string name="code_recovery_intro">Bu kodun anahtarı artık yok. Bu nedenle %1$s uygulaması artık bu kodu gösteremez. Kurtarmak için:</string>
+    <string name="code_recovery_steps">1. Diğer cihazınızdaki veya uygulamanızdaki kodla ya da güvenli bir yerde sakladığınız bir kurtarma koduyla sitede oturum açın.\n2. Hesabın güvenlik ayarlarında kimlik doğrulama uygulamasını yeniden kurun. Bu, yeni bir anahtar oluşturur.\n3. Yeni QR kodunu %1$s ile ve bu hesabın kodlarını göstermesi gereken diğer tüm cihaz veya uygulamalarla tarayın: Yeni anahtar tüm eski kodları işe yaramaz hâle getirir.\n4. Bu kaydı silin.</string>
 </resources>

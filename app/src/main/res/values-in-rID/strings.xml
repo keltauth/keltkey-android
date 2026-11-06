@@ -319,7 +319,7 @@
     <string name="settings_provider_heading">Penyedia kunci sandi</string>
     <string name="provider_off_card">%1$s dinonaktifkan sebagai penyedia kunci sandi, sehingga situs tidak dapat menggunakan kunci sandi %1$s Anda.</string>
     <string name="provider_off_card_dismiss">Tutup</string>
-    <string name="info_codes_intro">Kode TOTP adalah kode sekali pakai yang diminta banyak situs saat Anda login. %1$s menyimpannya jika diaktifkan di Setelan. Setiap kode hanya ditampilkan setelah Anda mengonfirmasi dengan sidik jari, wajah, atau kunci layar. Seperti token keamanan hardware, rahasia kode %1$s tidak dapat diekspor dari hardware ponsel Anda, sehingga tidak dapat disinkronkan maupun dicadangkan.</string>
+    <string name="info_codes_intro">Kode TOTP adalah kode sekali pakai yang diminta banyak situs saat Anda login. %1$s menyimpannya jika diaktifkan di %2$s. Setiap kode hanya ditampilkan setelah Anda mengonfirmasi dengan sidik jari, wajah, atau kunci layar. Seperti token keamanan hardware, rahasia kode %1$s tidak dapat diekspor dari hardware ponsel Anda, sehingga tidak dapat disinkronkan maupun dicadangkan.</string>
     <string name="info_codes_add_heading">Menambahkan kode</string>
     <string name="info_codes_add">1. Saat situs menampilkan kode QR untuk aplikasi autentikator, ketuk + di tampilan Kode %1$s, lalu pindai kode tersebut.\n2. Selain memindai, Anda dapat mengetuk “Gunakan teks saja” untuk mengetik kunci rahasia, atau “Gunakan gambar saja” untuk memilih gambar kode QR.\n3. Untuk memindahkan kode dari Google Authenticator, pindai kode QR ekspornya dengan cara yang sama.</string>
     <string name="screen_lock_heading">Kunci layar diperlukan</string>
@@ -345,4 +345,12 @@
     <string name="info_licenses_heading">Lisensi open source</string>
     <string name="info_notices_heading">Pemberitahuan hukum</string>
     <string name="info_components_heading">Komponen yang disertakan</string>
+    <string name="info_codes_settings_link">Setelan</string>
+    <string name="recovery_heading">Memulihkan kunci sandi ini</string>
+    <string name="recovery_intro">Kunci pribadi kunci sandi ini sudah tidak ada, sehingga kunci sandi ini tidak dapat lagi digunakan untuk login. Untuk memulihkannya:</string>
+    <string name="recovery_steps">1. Login ke situs dengan kunci sandi di perangkat Anda yang lain, atau dengan kode pemulihan yang Anda simpan di tempat yang aman.\n2. Di setelan keamanan akun, hapus kunci sandi lama perangkat ini jika situs mencantumkannya, lalu tambahkan yang baru dengan %1$s.\n3. Hapus entri ini.</string>
+    <string name="recovery_other_devices">Kunci sandi Anda di perangkat lain tetap berfungsi: setiap kunci sandi memiliki kunci pribadinya sendiri.</string>
+    <string name="code_recovery_heading">Memulihkan kode ini</string>
+    <string name="code_recovery_intro">Kunci kode ini sudah tidak ada, sehingga %1$s tidak dapat lagi menampilkan kodenya. Untuk memulihkannya:</string>
+    <string name="code_recovery_steps">1. Login ke situs dengan kode di perangkat atau aplikasi Anda yang lain, atau dengan kode pemulihan yang Anda simpan di tempat yang aman.\n2. Di setelan keamanan akun, siapkan ulang aplikasi autentikator. Tindakan ini membuat kunci baru.\n3. Pindai kode QR baru dengan %1$s dan dengan setiap perangkat atau aplikasi lain yang harus menampilkan kode untuk akun ini: kunci baru membuat semua kode lama tidak berguna.\n4. Hapus entri ini.</string>
 </resources>

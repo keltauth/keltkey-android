@@ -329,7 +329,7 @@
     <string name="settings_provider_heading">Leverandør av passnøkler</string>
     <string name="provider_off_card">%1$s er slått av som leverandør av passnøkler, så nettsteder kan ikke bruke %1$s-passnøklene dine.</string>
     <string name="provider_off_card_dismiss">Lukk</string>
-    <string name="info_codes_intro">TOTP-koder er engangskodene mange nettsteder ber om når du logger på. %1$s lagrer dem hvis de er slått på i Innstillinger. Hver kode vises først etter at du har bekreftet med fingeravtrykket, ansiktet eller skjermlåsen din. Akkurat som med en fysisk kodebrikke kan hemmeligheten til en kode i %1$s ikke eksporteres fra maskinvaren i telefonen din, så den kan verken synkroniseres eller sikkerhetskopieres.</string>
+    <string name="info_codes_intro">TOTP-koder er engangskodene mange nettsteder ber om når du logger på. %1$s lagrer dem hvis de er slått på i %2$s. Hver kode vises først etter at du har bekreftet med fingeravtrykket, ansiktet eller skjermlåsen din. Akkurat som med en fysisk kodebrikke kan hemmeligheten til en kode i %1$s ikke eksporteres fra maskinvaren i telefonen din, så den kan verken synkroniseres eller sikkerhetskopieres.</string>
     <string name="info_codes_add_heading">Slik legger du til en kode</string>
     <string name="info_codes_add">1. Når et nettsted viser en QR-kode for en autentiseringsapp, trykker du på + i Koder-visningen i %1$s og skanner den.\n2. I stedet for å skanne kan du trykke på «Bruk tekst i stedet» for å skrive inn den hemmelige nøkkelen, eller på «Bruk et bilde i stedet» for å velge et bilde av QR-koden.\n3. For å flytte koder fra Google Authenticator skanner du eksport-QR-kodene derfra på samme måte.</string>
     <string name="screen_lock_heading">Skjermlås kreves</string>
@@ -355,4 +355,12 @@
     <string name="info_licenses_heading">Lisenser for åpen kildekode</string>
     <string name="info_notices_heading">Juridiske merknader</string>
     <string name="info_components_heading">Inkluderte komponenter</string>
+    <string name="info_codes_settings_link">Innstillinger</string>
+    <string name="recovery_heading">Gjenoppretting av denne passnøkkelen</string>
+    <string name="recovery_intro">Den private nøkkelen til denne passnøkkelen er borte, så du kan ikke lenger logge på med den. Slik gjenoppretter du den:</string>
+    <string name="recovery_steps">1. Logg på nettstedet med passnøkkelen på den andre enheten din eller med en gjenopprettingskode du oppbevarer på et trygt sted.\n2. Fjern den gamle passnøkkelen for denne enheten i sikkerhetsinnstillingene for kontoen hvis nettstedet viser den, og legg til en ny med %1$s.\n3. Slett denne oppføringen.</string>
+    <string name="recovery_other_devices">Passnøklene dine på andre enheter fortsetter å virke: Hver passnøkkel har sin egen private nøkkel.</string>
+    <string name="code_recovery_heading">Gjenoppretting av denne koden</string>
+    <string name="code_recovery_intro">Nøkkelen til denne koden er borte, så %1$s kan ikke lenger vise kodene. Slik gjenoppretter du den:</string>
+    <string name="code_recovery_steps">1. Logg på nettstedet med koden på den andre enheten eller appen din, eller med en gjenopprettingskode du oppbevarer på et trygt sted.\n2. Konfigurer autentiseringsappen på nytt i sikkerhetsinnstillingene for kontoen. Da lages en ny nøkkel.\n3. Skann den nye QR-koden med %1$s og med alle andre enheter eller apper som skal vise koder for denne kontoen: Den nye nøkkelen gjør alle gamle koder verdiløse.\n4. Slett denne oppføringen.</string>
 </resources>

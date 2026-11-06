@@ -329,7 +329,7 @@
     <string name="settings_provider_heading">Passkey-Anbieter</string>
     <string name="provider_off_card">%1$s ist als Passkey-Anbieter deaktiviert, daher können Websites deine %1$s-Passkeys nicht verwenden.</string>
     <string name="provider_off_card_dismiss">Schließen</string>
-    <string name="info_codes_intro">TOTP-Codes sind die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen. %1$s speichert sie, wenn sie in den Einstellungen aktiviert sind. Jeder Code wird erst angezeigt, nachdem du mit deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre bestätigt hast. Wie bei einem Hardware-Sicherheitstoken lässt sich der geheime Schlüssel eines Codes in %1$s nicht aus der Hardware deines Smartphones exportieren und kann daher weder synchronisiert noch in eine Sicherung aufgenommen werden.</string>
+    <string name="info_codes_intro">TOTP-Codes sind die Einmalcodes, nach denen viele Websites bei der Anmeldung fragen. %1$s speichert sie, wenn sie in den %2$s aktiviert sind. Jeder Code wird erst angezeigt, nachdem du mit deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre bestätigt hast. Wie bei einem Hardware-Sicherheitstoken lässt sich der geheime Schlüssel eines Codes in %1$s nicht aus der Hardware deines Smartphones exportieren und kann daher weder synchronisiert noch in eine Sicherung aufgenommen werden.</string>
     <string name="info_codes_add_heading">Code hinzufügen</string>
     <string name="info_codes_add">1. Wenn eine Website einen QR-Code für eine Authenticator-App anzeigt, tippe in der Codes-Ansicht von %1$s auf + und scanne ihn.\n2. Statt zu scannen, kannst du auf „Stattdessen Text verwenden“ tippen, um den geheimen Schlüssel einzugeben, oder auf „Stattdessen Bild verwenden“, um ein Bild des QR-Codes auszuwählen.\n3. Um Codes aus Google Authenticator zu übertragen, scanne dessen Export-QR-Codes auf dieselbe Weise.</string>
     <string name="screen_lock_heading">Displaysperre erforderlich</string>
@@ -355,4 +355,12 @@
     <string name="info_licenses_heading">Open-Source-Lizenzen</string>
     <string name="info_notices_heading">Hinweise</string>
     <string name="info_components_heading">Enthaltene Komponenten</string>
+    <string name="info_codes_settings_link">Einstellungen</string>
+    <string name="recovery_heading">Diesen Passkey wiederherstellen</string>
+    <string name="recovery_intro">Der Schlüssel dieses Passkeys ist nicht mehr vorhanden, sodass du dich damit nicht mehr anmelden kannst. So stellst du ihn wieder her:</string>
+    <string name="recovery_steps">1. Melde dich bei der Website mit dem Passkey auf deinem anderen Gerät an oder mit einem Wiederherstellungscode, den du an einem sicheren Ort aufbewahrst.\n2. Entferne in den Sicherheitseinstellungen des Kontos den alten Passkey dieses Geräts, falls die Website ihn aufführt, und füge mit %1$s einen neuen hinzu.\n3. Lösche diesen Eintrag.</string>
+    <string name="recovery_other_devices">Deine Passkeys auf anderen Geräten funktionieren weiter: Jeder Passkey hat seinen eigenen Schlüssel.</string>
+    <string name="code_recovery_heading">Diesen Code wiederherstellen</string>
+    <string name="code_recovery_intro">Der Schlüssel dieses Codes ist nicht mehr vorhanden, sodass %1$s keine Codes mehr dafür anzeigen kann. So stellst du ihn wieder her:</string>
+    <string name="code_recovery_steps">1. Melde dich bei der Website mit dem Code auf deinem anderen Gerät oder in deiner anderen App an oder mit einem Wiederherstellungscode, den du an einem sicheren Ort aufbewahrst.\n2. Richte in den Sicherheitseinstellungen des Kontos die Authenticator-App neu ein. Dabei entsteht ein neuer Schlüssel.\n3. Scanne den neuen QR-Code mit %1$s und mit jedem anderen Gerät und jeder anderen App, die Codes für dieses Konto anzeigen sollen: Der neue Schlüssel macht alle alten Codes nutzlos.\n4. Lösche diesen Eintrag.</string>
 </resources>

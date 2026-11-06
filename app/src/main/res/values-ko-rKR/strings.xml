@@ -319,7 +319,7 @@
     <string name="settings_provider_heading">패스키 제공업체</string>
     <string name="provider_off_card">%1$s 앱이 패스키 제공업체로 사용 중지되어 사이트에서 %1$s의 패스키를 사용할 수 없습니다.</string>
     <string name="provider_off_card_dismiss">닫기</string>
-    <string name="info_codes_intro">TOTP 코드는 많은 사이트에서 로그인할 때 요청하는 일회용 코드입니다. %1$s 앱은 설정에서 사용 설정한 경우 이 코드를 저장합니다. 각 코드는 지문, 얼굴 또는 화면 잠금으로 확인한 후에만 표시됩니다. 하드웨어 보안 토큰과 마찬가지로 %1$s 앱에 있는 코드의 비밀 키는 휴대전화의 하드웨어에서 내보낼 수 없으므로 동기화하거나 백업할 수 없습니다.</string>
+    <string name="info_codes_intro">TOTP 코드는 많은 사이트에서 로그인할 때 요청하는 일회용 코드입니다. %1$s 앱은 %2$s에서 사용 설정한 경우 이 코드를 저장합니다. 각 코드는 지문, 얼굴 또는 화면 잠금으로 확인한 후에만 표시됩니다. 하드웨어 보안 토큰과 마찬가지로 %1$s 앱에 있는 코드의 비밀 키는 휴대전화의 하드웨어에서 내보낼 수 없으므로 동기화하거나 백업할 수 없습니다.</string>
     <string name="info_codes_add_heading">코드 추가</string>
     <string name="info_codes_add">1. 사이트에 인증 앱용 QR 코드가 표시되면 %1$s의 코드 보기에서 +를 탭하고 스캔하세요.\n2. 스캔하는 대신 ‘대신 텍스트 사용’을 탭하여 비밀 키를 입력하거나 ‘대신 사진 사용’을 탭하여 QR 코드 사진을 선택할 수 있습니다.\n3. Google Authenticator에서 코드를 옮기려면 내보내기 QR 코드를 같은 방법으로 스캔하세요.</string>
     <string name="screen_lock_heading">화면 잠금 필요</string>
@@ -345,4 +345,12 @@
     <string name="info_licenses_heading">오픈소스 라이선스</string>
     <string name="info_notices_heading">법적 고지</string>
     <string name="info_components_heading">포함된 구성 요소</string>
+    <string name="info_codes_settings_link">설정</string>
+    <string name="recovery_heading">이 패스키 복구</string>
+    <string name="recovery_intro">이 패스키의 비공개 키가 없어졌으므로 더 이상 로그인할 수 없습니다. 복구하는 방법:</string>
+    <string name="recovery_steps">1. 다른 기기의 패스키 또는 안전한 곳에 보관한 복구 코드로 사이트에 로그인하세요.\n2. 계정의 보안 설정에서 사이트에 이 기기의 이전 패스키가 표시되면 삭제하고 %1$s 앱으로 새 패스키를 추가하세요.\n3. 이 항목을 삭제하세요.</string>
+    <string name="recovery_other_devices">다른 기기의 패스키는 계속 작동합니다. 패스키마다 고유한 비공개 키가 있기 때문입니다.</string>
+    <string name="code_recovery_heading">이 코드 복구</string>
+    <string name="code_recovery_intro">이 코드의 키가 없어졌으므로 %1$s 앱에서 더 이상 코드를 표시할 수 없습니다. 복구하는 방법:</string>
+    <string name="code_recovery_steps">1. 다른 기기나 앱의 코드 또는 안전한 곳에 보관한 복구 코드로 사이트에 로그인하세요.\n2. 계정의 보안 설정에서 인증 앱을 다시 설정하세요. 이렇게 하면 새 키가 만들어집니다.\n3. %1$s 앱과 이 계정의 코드를 표시해야 하는 다른 모든 기기나 앱으로 새 QR 코드를 스캔하세요. 새 키가 만들어지면 이전 코드는 모두 쓸모없어집니다.\n4. 이 항목을 삭제하세요.</string>
 </resources>

@@ -22,7 +22,7 @@ import java.util.Locale
  * navigation bar while they are off (M7, M17, M19, T3); (i) opens the Info tab of the view it came
  * from (M10, T4); the badge and the card show only while KeltKey is turned off after setup, the card
  * never on Settings and never once dismissed (M12, M13); and the acceptance date
- * (welcome-gate-info-page M19).
+ * (welcome-gate-info-page M19); and the split of the Codes intro around its Settings link (T22).
  */
 class InfoRulesTest {
 
@@ -223,5 +223,18 @@ class InfoRulesTest {
     fun theAcceptanceDateFollowsTheLocaleAndHasNoTime() {
         val m = Instant.parse("2026-10-16T23:30:00Z").toEpochMilli()
         assertEquals("Oct 16, 2026", acceptanceDate(m, ZoneOffset.UTC, Locale.US))
+    }
+
+    @Test
+    fun splitAtMarkerSplitsAroundTheOnlyMarker() {
+        assertEquals("on in " to ".", splitAtMarker("on in \uE000.", "\uE000"))
+        assertEquals("" to " rest", splitAtMarker("\uE000 rest", "\uE000"))
+        assertEquals("text " to "", splitAtMarker("text \uE000", "\uE000"))
+    }
+
+    @Test
+    fun splitAtMarkerIsNullWithoutOrWithTwoMarkers() {
+        assertNull(splitAtMarker("no marker", "\uE000"))
+        assertNull(splitAtMarker("a \uE000 b \uE000 c", "\uE000"))
     }
 }

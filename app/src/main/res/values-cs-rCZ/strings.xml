@@ -354,7 +354,7 @@
     <string name="settings_provider_heading">Poskytovatel přístupových klíčů</string>
     <string name="provider_off_card">%1$s je vypnutý jako poskytovatel přístupových klíčů, takže weby nemohou používat vaše přístupové klíče z aplikace %1$s.</string>
     <string name="provider_off_card_dismiss">Zavřít</string>
-    <string name="info_codes_intro">Kódy TOTP jsou jednorázové kódy, které mnoho webů vyžaduje při přihlašování. %1$s je uchovává, pokud jsou zapnuté v Nastavení. Každý kód se zobrazí až poté, co akci potvrdíte otiskem prstu, obličejem nebo zámkem obrazovky. Stejně jako u hardwarového tokenu nelze tajemství kódu v aplikaci %1$s exportovat z hardwaru vašeho telefonu, takže ho nelze synchronizovat ani zálohovat.</string>
+    <string name="info_codes_intro">Kódy TOTP jsou jednorázové kódy, které mnoho webů vyžaduje při přihlašování. %1$s je uchovává, pokud jsou zapnuté v %2$s. Každý kód se zobrazí až poté, co akci potvrdíte otiskem prstu, obličejem nebo zámkem obrazovky. Stejně jako u hardwarového tokenu nelze tajemství kódu v aplikaci %1$s exportovat z hardwaru vašeho telefonu, takže ho nelze synchronizovat ani zálohovat.</string>
     <string name="info_codes_add_heading">Přidání kódu</string>
     <string name="info_codes_add">1. Když web zobrazí QR kód pro ověřovací aplikaci, klepněte v zobrazení Kódy v aplikaci %1$s na + a naskenujte ho.\n2. Místo skenování můžete klepnout na „Použít místo toho text“ a zadat tajný klíč, nebo na „Použít místo toho obrázek“ a vybrat obrázek QR kódu.\n3. Chcete-li přenést kódy z Google Authenticatoru, naskenujte stejným způsobem jeho exportní QR kódy.</string>
     <string name="screen_lock_heading">Je potřeba zámek obrazovky</string>
@@ -380,4 +380,12 @@
     <string name="info_licenses_heading">Licence open source</string>
     <string name="info_notices_heading">Právní upozornění</string>
     <string name="info_components_heading">Obsažené komponenty</string>
+    <string name="info_codes_settings_link">Nastavení</string>
+    <string name="recovery_heading">Obnovení tohoto přístupového klíče</string>
+    <string name="recovery_intro">Soukromý klíč tohoto přístupového klíče už neexistuje, takže se s ním už nelze přihlásit. Postup obnovení:</string>
+    <string name="recovery_steps">1. Přihlaste se na webu přístupovým klíčem na svém jiném zařízení nebo kódem pro obnovení, který uchováváte na bezpečném místě.\n2. V nastavení zabezpečení účtu odstraňte starý přístupový klíč tohoto zařízení, pokud ho web uvádí, a přidejte nový pomocí aplikace %1$s.\n3. Smažte tento záznam.</string>
+    <string name="recovery_other_devices">Vaše přístupové klíče na jiných zařízeních fungují dál: každý přístupový klíč má vlastní soukromý klíč.</string>
+    <string name="code_recovery_heading">Obnovení tohoto kódu</string>
+    <string name="code_recovery_intro">Klíč tohoto kódu už neexistuje, takže aplikace %1$s už nemůže zobrazovat jeho kódy. Postup obnovení:</string>
+    <string name="code_recovery_steps">1. Přihlaste se na webu kódem na svém jiném zařízení nebo v jiné aplikaci, případně kódem pro obnovení, který uchováváte na bezpečném místě.\n2. V nastavení zabezpečení účtu znovu nastavte ověřovací aplikaci. Vznikne tak nový klíč.\n3. Naskenujte nový QR kód aplikací %1$s a každým dalším zařízením nebo aplikací, které mají zobrazovat kódy tohoto účtu: nový klíč všechny staré kódy znehodnotí.\n4. Smažte tento záznam.</string>
 </resources>

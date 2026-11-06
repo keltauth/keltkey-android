@@ -341,7 +341,7 @@
     <string name="settings_provider_heading">Proveedor de llaves de acceso</string>
     <string name="provider_off_card">%1$s está desactivado como proveedor de llaves de acceso, así que los sitios web no pueden usar tus llaves de acceso de %1$s.</string>
     <string name="provider_off_card_dismiss">Cerrar</string>
-    <string name="info_codes_intro">Los códigos TOTP son los códigos de un solo uso que muchos sitios web piden al acceder. %1$s los guarda si están activados en Configuración. Cada código solo se muestra después de que confirmes con tu huella dactilar, tu rostro o el bloqueo de pantalla. Al igual que en un token de seguridad físico, el secreto de un código de %1$s no se puede exportar del hardware de tu teléfono, así que no se puede sincronizar ni incluir en copias de seguridad.</string>
+    <string name="info_codes_intro">Los códigos TOTP son los códigos de un solo uso que muchos sitios web piden al acceder. %1$s los guarda si están activados en %2$s. Cada código solo se muestra después de que confirmes con tu huella dactilar, tu rostro o el bloqueo de pantalla. Al igual que en un token de seguridad físico, el secreto de un código de %1$s no se puede exportar del hardware de tu teléfono, así que no se puede sincronizar ni incluir en copias de seguridad.</string>
     <string name="info_codes_add_heading">Agregar un código</string>
     <string name="info_codes_add">1. Cuando un sitio web muestre un código QR para una app de autenticación, presiona + en la vista Códigos de %1$s y escanéalo.\n2. En lugar de escanearlo, puedes presionar “Usar texto en su lugar” para ingresar la clave secreta, o “Usar una imagen en su lugar” para elegir una imagen del código QR.\n3. Para trasladar códigos desde Google Authenticator, escanea sus códigos QR de exportación de la misma forma.</string>
     <string name="screen_lock_heading">Se necesita un bloqueo de pantalla</string>
@@ -367,4 +367,12 @@
     <string name="info_licenses_heading">Licencias de código abierto</string>
     <string name="info_notices_heading">Avisos legales</string>
     <string name="info_components_heading">Componentes incluidos</string>
+    <string name="info_codes_settings_link">Configuración</string>
+    <string name="recovery_heading">Recuperar esta llave de acceso</string>
+    <string name="recovery_intro">La clave privada de esta llave de acceso ya no existe, así que ya no se puede usar para acceder. Para recuperarla:</string>
+    <string name="recovery_steps">1. Accede al sitio web con la llave de acceso de tu otro dispositivo o con un código de recuperación que guardes en un lugar seguro.\n2. En la configuración de seguridad de la cuenta, quita la llave de acceso anterior de este dispositivo si el sitio web la muestra y agrega una nueva con %1$s.\n3. Elimina esta entrada.</string>
+    <string name="recovery_other_devices">Tus llaves de acceso de otros dispositivos siguen funcionando: cada llave de acceso tiene su propia clave privada.</string>
+    <string name="code_recovery_heading">Recuperar este código</string>
+    <string name="code_recovery_intro">La clave de este código ya no existe, así que %1$s ya no puede mostrar sus códigos. Para recuperarlo:</string>
+    <string name="code_recovery_steps">1. Accede al sitio web con el código de tu otro dispositivo o app, o con un código de recuperación que guardes en un lugar seguro.\n2. En la configuración de seguridad de la cuenta, vuelve a configurar la app de autenticación. Así se crea una clave nueva.\n3. Escanea el nuevo código QR con %1$s y con cualquier otro dispositivo o app que deba mostrar códigos de esta cuenta: la clave nueva hace que todos los códigos anteriores dejen de servir.\n4. Elimina esta entrada.</string>
 </resources>

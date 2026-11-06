@@ -330,7 +330,7 @@
     <string name="settings_provider_heading">Avainkoodien tarjoaja</string>
     <string name="provider_off_card">%1$s on pois päältä avainkoodien tarjoajana, joten sivustot eivät voi käyttää %1$s-sovelluksen avainkoodejasi.</string>
     <string name="provider_off_card_dismiss">Sulje</string>
-    <string name="info_codes_intro">TOTP-koodit ovat kertakäyttökoodeja, joita monet sivustot pyytävät kirjautuessasi. %1$s-sovellus säilyttää niitä, jos ne ovat päällä Asetuksissa. Jokainen koodi näytetään vasta, kun olet vahvistanut sormenjäljellä, kasvoilla tai näytön lukituksella. Fyysisen koodinäyttimen tavoin koodin salaisuutta ei voi viedä puhelimesi laitteistosta %1$s-sovelluksessa, joten sitä ei voi synkronoida eikä varmuuskopioida.</string>
+    <string name="info_codes_intro">TOTP-koodit ovat kertakäyttökoodeja, joita monet sivustot pyytävät kirjautuessasi. %1$s-sovellus säilyttää niitä, jos ne ovat päällä %2$s. Jokainen koodi näytetään vasta, kun olet vahvistanut sormenjäljellä, kasvoilla tai näytön lukituksella. Fyysisen koodinäyttimen tavoin koodin salaisuutta ei voi viedä puhelimesi laitteistosta %1$s-sovelluksessa, joten sitä ei voi synkronoida eikä varmuuskopioida.</string>
     <string name="info_codes_add_heading">Koodin lisääminen</string>
     <string name="info_codes_add">1. Kun sivusto näyttää QR-koodin todennussovellusta varten, napauta + %1$s-sovelluksen Koodit-näkymässä ja skannaa koodi.\n2. Skannauksen sijaan voit napauttaa ”Käytä sen sijaan tekstiä” -vaihtoehtoa ja kirjoittaa salaisen avaimen tai napauttaa ”Käytä sen sijaan kuvaa” -vaihtoehtoa ja valita kuvan QR-koodista.\n3. Jos haluat siirtää koodeja Google Authenticatorista, skannaa sen vienti-QR-koodit samalla tavalla.</string>
     <string name="screen_lock_heading">Näytön lukitus tarvitaan</string>
@@ -356,4 +356,12 @@
     <string name="info_licenses_heading">Avoimen lähdekoodin lisenssit</string>
     <string name="info_notices_heading">Oikeudelliset huomautukset</string>
     <string name="info_components_heading">Sisältyvät komponentit</string>
+    <string name="info_codes_settings_link">Asetuksissa</string>
+    <string name="recovery_heading">Tämän avainkoodin palauttaminen</string>
+    <string name="recovery_intro">Tämän avainkoodin yksityinen avain on kadonnut, joten sillä ei voi enää kirjautua sisään. Näin palautat sen:</string>
+    <string name="recovery_steps">1. Kirjaudu sivustolle toisen laitteesi avainkoodilla tai palautuskoodilla, jota säilytät turvallisessa paikassa.\n2. Poista tilin tietoturva-asetuksista tämän laitteen vanha avainkoodi, jos sivusto näyttää sen, ja lisää uusi %1$s-sovelluksella.\n3. Poista tämä merkintä.</string>
+    <string name="recovery_other_devices">Avainkoodisi muilla laitteilla toimivat edelleen: jokaisella avainkoodilla on oma yksityinen avaimensa.</string>
+    <string name="code_recovery_heading">Tämän koodin palauttaminen</string>
+    <string name="code_recovery_intro">Tämän koodin avain on kadonnut, joten %1$s-sovellus ei voi enää näyttää sen koodeja. Näin palautat sen:</string>
+    <string name="code_recovery_steps">1. Kirjaudu sivustolle toisen laitteesi tai sovelluksesi koodilla tai palautuskoodilla, jota säilytät turvallisessa paikassa.\n2. Ota todennussovellus uudelleen käyttöön tilin tietoturva-asetuksissa. Silloin syntyy uusi avain.\n3. Skannaa uusi QR-koodi %1$s-sovelluksella ja jokaisella muulla laitteella tai sovelluksella, jonka pitää näyttää tämän tilin koodeja: uusi avain tekee kaikista vanhoista koodeista hyödyttömiä.\n4. Poista tämä merkintä.</string>
 </resources>

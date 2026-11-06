@@ -318,7 +318,7 @@
     <string name="settings_provider_heading">パスキー プロバイダ</string>
     <string name="provider_off_card">%1$s はパスキー プロバイダとして無効になっているため、サイトは %1$s のパスキーを使用できません。</string>
     <string name="provider_off_card_dismiss">非表示</string>
-    <string name="info_codes_intro">TOTP コードは、多くのサイトがログイン時に求めるワンタイム コードです。%1$s は、「設定」で有効にしている場合にこれを保存します。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。ハードウェア トークンと同じように、%1$s のコードのシークレットはスマートフォンのハードウェアからエクスポートできないため、同期もバックアップもできません。</string>
+    <string name="info_codes_intro">TOTP コードは、多くのサイトがログイン時に求めるワンタイム コードです。%1$s は、%2$sで有効にしている場合にこれを保存します。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。ハードウェア トークンと同じように、%1$s のコードのシークレットはスマートフォンのハードウェアからエクスポートできないため、同期もバックアップもできません。</string>
     <string name="info_codes_add_heading">コードの追加</string>
     <string name="info_codes_add">1. サイトに認証システム アプリ用の QR コードが表示されたら、%1$s の「コード」ビューで + をタップしてスキャンします。\n2. スキャンする代わりに、「代わりにテキストを使用」をタップして秘密鍵を入力するか、「代わりに画像を使用」をタップして QR コードの画像を選択することもできます。\n3. Google Authenticator からコードを移行するには、そのエクスポート QR コードを同じ方法でスキャンします。</string>
     <string name="screen_lock_heading">画面ロックが必要です</string>
@@ -344,4 +344,12 @@
     <string name="info_licenses_heading">オープンソース ライセンス</string>
     <string name="info_notices_heading">法的通知</string>
     <string name="info_components_heading">含まれるコンポーネント</string>
+    <string name="info_codes_settings_link">「設定」</string>
+    <string name="recovery_heading">このパスキーの復元</string>
+    <string name="recovery_intro">このパスキーの秘密鍵がなくなっているため、ログインには使用できなくなりました。復元するには、次の手順に従ってください。</string>
+    <string name="recovery_steps">1. 別のデバイスのパスキー、または安全な場所に保管しているリカバリー コードを使って、サイトにログインしてください。\n2. アカウントのセキュリティ設定で、このデバイスの古いパスキーがサイトに表示されている場合は削除し、%1$s で新しいパスキーを追加してください。\n3. このエントリを削除してください。</string>
+    <string name="recovery_other_devices">他のデバイスのパスキーは引き続き使用できます。パスキーごとに専用の秘密鍵があるためです。</string>
+    <string name="code_recovery_heading">このコードの復元</string>
+    <string name="code_recovery_intro">このコードの鍵がなくなっているため、%1$s ではこのコードを表示できなくなりました。復元するには、次の手順に従ってください。</string>
+    <string name="code_recovery_steps">1. 別のデバイスやアプリのコード、または安全な場所に保管しているリカバリー コードを使って、サイトにログインしてください。\n2. アカウントのセキュリティ設定で、認証システム アプリを設定し直してください。これにより新しい鍵が作成されます。\n3. 新しい QR コードを、%1$s と、このアカウントのコードを表示する他のすべてのデバイスやアプリでスキャンしてください。新しい鍵により、古いコードはすべて無効になります。\n4. このエントリを削除してください。</string>
 </resources>

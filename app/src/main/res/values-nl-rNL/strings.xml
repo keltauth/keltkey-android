@@ -330,7 +330,7 @@
     <string name="settings_provider_heading">Provider van toegangssleutels</string>
     <string name="provider_off_card">%1$s staat uit als provider van toegangssleutels, dus sites kunnen je %1$s-toegangssleutels niet gebruiken.</string>
     <string name="provider_off_card_dismiss">Sluiten</string>
-    <string name="info_codes_intro">TOTP-codes zijn de eenmalige codes waar veel sites om vragen als je inlogt. %1$s bewaart ze als ze in Instellingen aanstaan. Elke code wordt pas getoond nadat je hebt bevestigd met je vingerafdruk, gezicht of schermvergrendeling. Net als bij een hardwaretoken kan het geheim van een code van %1$s niet uit de hardware van je telefoon worden geëxporteerd, dus het kan niet worden gesynchroniseerd en er kan geen back-up van worden gemaakt.</string>
+    <string name="info_codes_intro">TOTP-codes zijn de eenmalige codes waar veel sites om vragen als je inlogt. %1$s bewaart ze als ze in %2$s aanstaan. Elke code wordt pas getoond nadat je hebt bevestigd met je vingerafdruk, gezicht of schermvergrendeling. Net als bij een hardwaretoken kan het geheim van een code van %1$s niet uit de hardware van je telefoon worden geëxporteerd, dus het kan niet worden gesynchroniseerd en er kan geen back-up van worden gemaakt.</string>
     <string name="info_codes_add_heading">Een code toevoegen</string>
     <string name="info_codes_add">1. Als een site een QR-code voor een authenticator-app toont, tik je op + in de weergave Codes van %1$s en scan je de code.\n2. In plaats van te scannen kun je op ‘In plaats daarvan tekst gebruiken’ tikken om de geheime sleutel te typen, of op ‘In plaats daarvan afbeelding gebruiken’ om een afbeelding van de QR-code te kiezen.\n3. Als je codes uit Google Authenticator wilt overzetten, scan je de export-QR-codes daarvan op dezelfde manier.</string>
     <string name="screen_lock_heading">Schermvergrendeling nodig</string>
@@ -356,4 +356,12 @@
     <string name="info_licenses_heading">Opensource-licenties</string>
     <string name="info_notices_heading">Juridische kennisgevingen</string>
     <string name="info_components_heading">Opgenomen componenten</string>
+    <string name="info_codes_settings_link">Instellingen</string>
+    <string name="recovery_heading">Deze toegangssleutel herstellen</string>
+    <string name="recovery_intro">De privésleutel van deze toegangssleutel is verdwenen, dus je kunt er niet meer mee inloggen. Zo herstel je hem:</string>
+    <string name="recovery_steps">1. Log in bij de site met de toegangssleutel op je andere apparaat of met een herstelcode die je op een veilige plek bewaart.\n2. Verwijder in de beveiligingsinstellingen van het account de oude toegangssleutel van dit apparaat als de site die toont, en voeg een nieuwe toe met %1$s.\n3. Verwijder dit item.</string>
+    <string name="recovery_other_devices">Je toegangssleutels op andere apparaten blijven werken: elke toegangssleutel heeft een eigen privésleutel.</string>
+    <string name="code_recovery_heading">Deze code herstellen</string>
+    <string name="code_recovery_intro">De sleutel van deze code is verdwenen, dus %1$s kan er geen codes meer voor tonen. Zo herstel je hem:</string>
+    <string name="code_recovery_steps">1. Log in bij de site met de code op je andere apparaat of in je andere app, of met een herstelcode die je op een veilige plek bewaart.\n2. Stel in de beveiligingsinstellingen van het account de authenticator-app opnieuw in. Daarmee ontstaat een nieuwe sleutel.\n3. Scan de nieuwe QR-code met %1$s en met elk ander apparaat of elke andere app die codes voor dit account moet tonen: de nieuwe sleutel maakt alle oude codes waardeloos.\n4. Verwijder dit item.</string>
 </resources>

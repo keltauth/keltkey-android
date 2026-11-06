@@ -319,7 +319,7 @@
     <string name="settings_provider_heading">通行密钥提供方</string>
     <string name="provider_off_card">%1$s 作为通行密钥提供方已关闭，因此网站无法使用您在 %1$s 中的通行密钥。</string>
     <string name="provider_off_card_dismiss">关闭</string>
-    <string name="info_codes_intro">TOTP 验证码是许多网站在登录时要求输入的一次性验证码。如果在“设置”中开启了 TOTP 验证码，%1$s 会保存这些验证码。每个验证码只有在您使用指纹、人脸或屏幕锁定确认后才会显示。与硬件令牌一样，%1$s 中验证码的密钥无法从您手机的硬件中导出，因此既无法同步，也无法备份。</string>
+    <string name="info_codes_intro">TOTP 验证码是许多网站在登录时要求输入的一次性验证码。如果在%2$s中开启了 TOTP 验证码，%1$s 会保存这些验证码。每个验证码只有在您使用指纹、人脸或屏幕锁定确认后才会显示。与硬件令牌一样，%1$s 中验证码的密钥无法从您手机的硬件中导出，因此既无法同步，也无法备份。</string>
     <string name="info_codes_add_heading">添加验证码</string>
     <string name="info_codes_add">1. 当网站显示用于身份验证器应用的 QR 码时，在 %1$s 的“验证码”视图中点按 + 并扫描该 QR 码。\n2. 除了扫描，您也可以点按“改用文本”来输入密钥，或点按“改用图片”来选择 QR 码的图片。\n3. 如需从 Google Authenticator 迁移验证码，请以同样的方式扫描其导出 QR 码。</string>
     <string name="screen_lock_heading">需要屏幕锁定</string>
@@ -345,4 +345,12 @@
     <string name="info_licenses_heading">开源许可</string>
     <string name="info_notices_heading">法律声明</string>
     <string name="info_components_heading">包含的组件</string>
+    <string name="info_codes_settings_link">“设置”</string>
+    <string name="recovery_heading">恢复此通行密钥</string>
+    <string name="recovery_intro">此通行密钥的私钥已不存在，因此无法再用于登录。恢复方法如下：</string>
+    <string name="recovery_steps">1. 使用您其他设备上的通行密钥，或妥善存放在安全位置的恢复代码登录该网站。\n2. 在该账号的安全设置中，如果网站列出了此设备的旧通行密钥，请将其移除，然后使用 %1$s 添加新的通行密钥。\n3. 删除此条目。</string>
+    <string name="recovery_other_devices">您其他设备上的通行密钥仍可继续使用：每个通行密钥都有自己的私钥。</string>
+    <string name="code_recovery_heading">恢复此验证码</string>
+    <string name="code_recovery_intro">此验证码的密钥已不存在，因此 %1$s 无法再显示它的验证码。恢复方法如下：</string>
+    <string name="code_recovery_steps">1. 使用您其他设备或应用上的验证码，或妥善存放在安全位置的恢复代码登录该网站。\n2. 在该账号的安全设置中，重新设置身份验证器应用。这会生成新的密钥。\n3. 使用 %1$s 以及其他所有需要显示此账号验证码的设备或应用扫描新的 QR 码：新的密钥会使所有旧验证码失效。\n4. 删除此条目。</string>
 </resources>

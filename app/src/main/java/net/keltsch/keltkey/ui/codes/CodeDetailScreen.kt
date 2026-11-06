@@ -67,6 +67,7 @@ import net.keltsch.keltkey.ui.credentials.OriginMarker
 import net.keltsch.keltkey.ui.credentials.PasskeyAction
 import net.keltsch.keltkey.ui.credentials.PillExplanation
 import net.keltsch.keltkey.ui.credentials.RecentlyDeletedHeader
+import net.keltsch.keltkey.ui.credentials.RecoveryBox
 import net.keltsch.keltkey.ui.credentials.TopBarIcon
 import net.keltsch.keltkey.ui.credentials.canEditName
 import net.keltsch.keltkey.ui.credentials.cardButtons
@@ -80,7 +81,8 @@ import java.util.Date
  * top bar with the name and the per-state actions (`cardButtons`), the shared header with the rename
  * pencil and the icon refresh, the status pills and the label/value table, every text from [CODE_TEXTS]
  * or a code key. A ghost shows no pencil and no *Edit domain* (R12.3); the refresh appears only with a
- * key and a domain.
+ * key and a domain. Below the card, a code with a key shows where copies of its key may exist (`CopiesBox`),
+ * a broken code how to recover it (`RecoveryBox`, setup-settings-info-tabs M35).
  */
 @OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar, BasicAlertDialog
 @Composable
@@ -159,7 +161,19 @@ fun CodeDetailScreen(
                 }
             }
             Spacer(Modifier.height(16.dp))
-            CopiesBox(entity.channel, entity.imported)
+            // A broken code shows how to recover instead of where copies may exist (setup-settings-info-tabs M35).
+            if (item.hasKey) {
+                CopiesBox(entity.channel, entity.imported)
+            } else {
+                val productName = stringResource(R.string.product_name)
+                RecoveryBox(
+                    stringResource(R.string.code_recovery_heading),
+                    listOf(
+                        stringResource(R.string.code_recovery_intro, productName),
+                        stringResource(R.string.code_recovery_steps, productName),
+                    ),
+                )
+            }
         }
     }
 
@@ -318,8 +332,8 @@ private fun PropertyTable(item: CodeItem, countdownWords: String?, onEditDomain:
 }
 
 /**
- * Where copies of this code's key may exist (M47): a neutral information box, not an error, because
- * every code shows it. Collapsed whenever the screen opens; the header toggles it with the same
+ * Where copies of this code's key may exist (M47): a neutral information box, not an error, shown for
+ * every code with a key (a broken code shows `RecoveryBox` instead, setup-settings-info-tabs M35). Collapsed whenever the screen opens; the header toggles it with the same
  * header as the *Recently deleted* section (expanded/collapsed for TalkBack), and a rotation keeps it.
  * One paragraph per sentence of [copiesSentences].
  */

@@ -319,7 +319,7 @@
     <string name="settings_provider_heading">Trình cung cấp khoá truy cập</string>
     <string name="provider_off_card">%1$s đang tắt với vai trò trình cung cấp khoá truy cập, vì vậy các trang web không thể dùng khoá truy cập %1$s của bạn.</string>
     <string name="provider_off_card_dismiss">Đóng</string>
-    <string name="info_codes_intro">Mã TOTP là mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập. %1$s lưu giữ các mã này nếu tính năng này được bật trong Cài đặt. Mỗi mã chỉ hiện sau khi bạn xác nhận bằng vân tay, khuôn mặt hoặc khoá màn hình. Giống như token bảo mật phần cứng, khoá bí mật của mã trong %1$s không thể xuất ra khỏi phần cứng điện thoại của bạn, nên không thể được đồng bộ hoá hay sao lưu.</string>
+    <string name="info_codes_intro">Mã TOTP là mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập. %1$s lưu giữ các mã này nếu tính năng này được bật trong %2$s. Mỗi mã chỉ hiện sau khi bạn xác nhận bằng vân tay, khuôn mặt hoặc khoá màn hình. Giống như token bảo mật phần cứng, khoá bí mật của mã trong %1$s không thể xuất ra khỏi phần cứng điện thoại của bạn, nên không thể được đồng bộ hoá hay sao lưu.</string>
     <string name="info_codes_add_heading">Thêm mã</string>
     <string name="info_codes_add">1. Khi một trang web hiện mã QR cho ứng dụng xác thực, hãy nhấn vào + trong chế độ xem Mã của %1$s rồi quét mã đó.\n2. Thay vì quét, bạn có thể nhấn vào “Dùng văn bản thay thế” để nhập khoá bí mật, hoặc “Dùng hình ảnh thay thế” để chọn hình ảnh của mã QR.\n3. Để chuyển mã từ Google Authenticator, hãy quét các mã QR xuất của ứng dụng đó theo cách tương tự.</string>
     <string name="screen_lock_heading">Cần có khoá màn hình</string>
@@ -345,4 +345,12 @@
     <string name="info_licenses_heading">Giấy phép nguồn mở</string>
     <string name="info_notices_heading">Thông báo pháp lý</string>
     <string name="info_components_heading">Thành phần đi kèm</string>
+    <string name="info_codes_settings_link">Cài đặt</string>
+    <string name="recovery_heading">Khôi phục khoá truy cập này</string>
+    <string name="recovery_intro">Khoá riêng tư của khoá truy cập này không còn nữa, nên không thể dùng để đăng nhập được nữa. Để khôi phục:</string>
+    <string name="recovery_steps">1. Hãy đăng nhập vào trang web bằng khoá truy cập trên thiết bị khác của bạn, hoặc bằng mã khôi phục mà bạn cất giữ ở nơi an toàn.\n2. Trong phần cài đặt bảo mật của tài khoản, hãy xoá khoá truy cập cũ của thiết bị này nếu trang web có liệt kê, rồi thêm khoá truy cập mới bằng %1$s.\n3. Hãy xoá mục này.</string>
+    <string name="recovery_other_devices">Khoá truy cập của bạn trên các thiết bị khác vẫn hoạt động: mỗi khoá truy cập có khoá riêng tư riêng.</string>
+    <string name="code_recovery_heading">Khôi phục mã này</string>
+    <string name="code_recovery_intro">Khoá của mã này không còn nữa, nên %1$s không thể hiển thị mã của nó được nữa. Để khôi phục:</string>
+    <string name="code_recovery_steps">1. Hãy đăng nhập vào trang web bằng mã trên thiết bị hoặc ứng dụng khác của bạn, hoặc bằng mã khôi phục mà bạn cất giữ ở nơi an toàn.\n2. Trong phần cài đặt bảo mật của tài khoản, hãy thiết lập lại ứng dụng xác thực. Việc này tạo khoá mới.\n3. Hãy quét mã QR mới bằng %1$s và bằng mọi thiết bị hoặc ứng dụng khác cần hiển thị mã cho tài khoản này: khoá mới khiến mọi mã cũ trở nên vô dụng.\n4. Hãy xoá mục này.</string>
 </resources>

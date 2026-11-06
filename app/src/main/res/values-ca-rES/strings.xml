@@ -341,7 +341,7 @@
     <string name="settings_provider_heading">Proveïdor de claus d’accés</string>
     <string name="provider_off_card">%1$s està desactivat com a proveïdor de claus d’accés, de manera que els llocs web no poden utilitzar les teves claus d’accés de %1$s.</string>
     <string name="provider_off_card_dismiss">Tanca</string>
-    <string name="info_codes_intro">Els codis TOTP són els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. %1$s els desa si estan activats a Configuració. Cada codi només es mostra després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla. Com en un testimoni de seguretat físic, el secret d’un codi de %1$s no es pot exportar del maquinari del teu telèfon, de manera que no es pot sincronitzar ni incloure en còpies de seguretat.</string>
+    <string name="info_codes_intro">Els codis TOTP són els codis d’un sol ús que molts llocs web demanen quan inicies la sessió. %1$s els desa si estan activats a %2$s. Cada codi només es mostra després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla. Com en un testimoni de seguretat físic, el secret d’un codi de %1$s no es pot exportar del maquinari del teu telèfon, de manera que no es pot sincronitzar ni incloure en còpies de seguretat.</string>
     <string name="info_codes_add_heading">Addició d’un codi</string>
     <string name="info_codes_add">1. Quan un lloc web mostri un codi QR per a una aplicació d’autenticació, toca + a la vista Codis de %1$s i escaneja’l.\n2. En lloc d’escanejar-lo, pots tocar «Utilitza text en lloc seu» per escriure la clau secreta, o «Utilitza una imatge en lloc seu» per triar una imatge del codi QR.\n3. Per traslladar codis des de Google Authenticator, escaneja els seus codis QR d’exportació de la mateixa manera.</string>
     <string name="screen_lock_heading">Cal un bloqueig de pantalla</string>
@@ -367,4 +367,12 @@
     <string name="info_licenses_heading">Llicències de codi obert</string>
     <string name="info_notices_heading">Avisos legals</string>
     <string name="info_components_heading">Components inclosos</string>
+    <string name="info_codes_settings_link">Configuració</string>
+    <string name="recovery_heading">Recuperar aquesta clau d’accés</string>
+    <string name="recovery_intro">La clau privada d’aquesta clau d’accés ja no existeix, de manera que ja no es pot utilitzar per iniciar la sessió. Per recuperar-la:</string>
+    <string name="recovery_steps">1. Inicia la sessió al lloc web amb la clau d’accés de l’altre dispositiu o amb un codi de recuperació que guardis en un lloc segur.\n2. A la configuració de seguretat del compte, suprimeix la clau d’accés antiga d’aquest dispositiu si el lloc web la mostra i afegeix-ne una de nova amb %1$s.\n3. Suprimeix aquesta entrada.</string>
+    <string name="recovery_other_devices">Les teves claus d’accés d’altres dispositius continuen funcionant: cada clau d’accés té la seva pròpia clau privada.</string>
+    <string name="code_recovery_heading">Recuperar aquest codi</string>
+    <string name="code_recovery_intro">La clau d’aquest codi ja no existeix, de manera que %1$s ja no en pot mostrar els codis. Per recuperar-lo:</string>
+    <string name="code_recovery_steps">1. Inicia la sessió al lloc web amb el codi de l’altre dispositiu o aplicació, o amb un codi de recuperació que guardis en un lloc segur.\n2. A la configuració de seguretat del compte, torna a configurar l’aplicació d’autenticació. Així es crea una clau nova.\n3. Escaneja el codi QR nou amb %1$s i amb qualsevol altre dispositiu o aplicació que hagi de mostrar codis d’aquest compte: la clau nova fa que tots els codis antics deixin de servir.\n4. Suprimeix aquesta entrada.</string>
 </resources>

@@ -346,6 +346,8 @@ class MainActivity : FragmentActivity() {
                         acceptance = checkNotNull(current) { "Info page shown without acceptance" },
                         // Back returns to the tab the page was opened from (setup-settings-info-tabs M10, §3.1).
                         onBack = { requested = AppScreen.MAIN },
+                        // The Settings link of the Codes intro shows the Settings tab (setup-settings-info-tabs M34, §7.2).
+                        onOpenSettings = { view = MainView.SETTINGS; requested = AppScreen.MAIN },
                     )
                     AppScreen.MAIN -> when (shown) {
                         MainView.CODES -> {

@@ -95,6 +95,16 @@ fun showOffCard(provider: ProviderState, setupDone: Boolean, view: MainView, dis
     showOffBadge(provider, setupDone) && view != MainView.SETTINGS && !dismissed
 
 /**
+ * [text] split around its only [marker]: the parts before and after it, or null if [marker] is missing or
+ * occurs more than once (setup-settings-info-tabs T22). Splits the Codes intro around its Settings link.
+ */
+fun splitAtMarker(text: String, marker: String): Pair<String, String>? {
+    val at = text.indexOf(marker)
+    if (at < 0 || text.indexOf(marker, at + marker.length) >= 0) return null
+    return text.substring(0, at) to text.substring(at + marker.length)
+}
+
+/**
  * The day of the acceptance moment [millis] in [zone], formatted for [locale] without a time
  * (welcome-gate-info-page M19, T16), e.g. "Oct 16, 2026" for Locale.US.
  */

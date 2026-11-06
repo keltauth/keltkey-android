@@ -341,7 +341,7 @@
     <string name="settings_provider_heading">Fournisseur de clés d’accès</string>
     <string name="provider_off_card">%1$s est désactivé comme fournisseur de clés d’accès, donc les sites ne peuvent pas utiliser vos clés d’accès %1$s.</string>
     <string name="provider_off_card_dismiss">Fermer</string>
-    <string name="info_codes_intro">Les codes TOTP sont les codes à usage unique que de nombreux sites demandent lors de la connexion. %1$s les conserve si cette fonction est activée dans les Paramètres. Chaque code ne s’affiche qu’après confirmation avec votre empreinte digitale, votre visage ou le verrouillage de l’écran. Comme pour un jeton de sécurité matériel, le secret d’un code %1$s ne peut pas être exporté du matériel de votre téléphone; il ne peut donc être ni synchronisé ni inclus dans une sauvegarde.</string>
+    <string name="info_codes_intro">Les codes TOTP sont les codes à usage unique que de nombreux sites demandent lors de la connexion. %1$s les conserve si cette fonction est activée dans les %2$s. Chaque code ne s’affiche qu’après confirmation avec votre empreinte digitale, votre visage ou le verrouillage de l’écran. Comme pour un jeton de sécurité matériel, le secret d’un code %1$s ne peut pas être exporté du matériel de votre téléphone; il ne peut donc être ni synchronisé ni inclus dans une sauvegarde.</string>
     <string name="info_codes_add_heading">Ajouter un code</string>
     <string name="info_codes_add">1. Lorsqu’un site affiche un code QR pour une application d’authentification, touchez + dans la vue Codes de %1$s et scannez-le.\n2. Au lieu de scanner, vous pouvez toucher « Utiliser du texte à la place » pour entrer la clé secrète, ou « Utiliser une image à la place » pour choisir une image du code QR.\n3. Pour transférer des codes depuis Google Authenticator, scannez ses codes QR d’exportation de la même façon.</string>
     <string name="screen_lock_heading">Verrouillage de l’écran requis</string>
@@ -367,4 +367,12 @@
     <string name="info_licenses_heading">Licences de logiciels libres</string>
     <string name="info_notices_heading">Avis juridiques</string>
     <string name="info_components_heading">Composants inclus</string>
+    <string name="info_codes_settings_link">Paramètres</string>
+    <string name="recovery_heading">Récupérer cette clé d’accès</string>
+    <string name="recovery_intro">La clé cryptographique de cette clé d’accès a disparu; elle ne permet donc plus de se connecter. Pour la récupérer :</string>
+    <string name="recovery_steps">1. Connectez-vous au site avec la clé d’accès de votre autre appareil, ou avec un code de récupération que vous conservez en lieu sûr.\n2. Dans les paramètres de sécurité du compte, supprimez l’ancienne clé d’accès de cet appareil si le site l’affiche, puis ajoutez-en une nouvelle avec %1$s.\n3. Supprimez cette entrée.</string>
+    <string name="recovery_other_devices">Vos clés d’accès sur d’autres appareils continuent de fonctionner : chaque clé d’accès a sa propre clé cryptographique.</string>
+    <string name="code_recovery_heading">Récupérer ce code</string>
+    <string name="code_recovery_intro">La clé de ce code a disparu; %1$s ne peut donc plus afficher ses codes. Pour le récupérer :</string>
+    <string name="code_recovery_steps">1. Connectez-vous au site avec le code de votre autre appareil ou de votre autre application, ou avec un code de récupération que vous conservez en lieu sûr.\n2. Dans les paramètres de sécurité du compte, configurez à nouveau l’application d’authentification. Cela crée une nouvelle clé.\n3. Scannez le nouveau code QR avec %1$s et avec chaque autre appareil ou application qui doit afficher les codes de ce compte : la nouvelle clé rend inutiles tous les anciens codes.\n4. Supprimez cette entrée.</string>
 </resources>

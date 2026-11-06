@@ -341,7 +341,7 @@
     <string name="settings_provider_heading">Fornecedor de chaves de acesso</string>
     <string name="provider_off_card">%1$s está desativado como fornecedor de chaves de acesso, pelo que os Websites não podem utilizar as suas chaves de acesso do %1$s.</string>
     <string name="provider_off_card_dismiss">Fechar</string>
-    <string name="info_codes_intro">Os códigos TOTP são os códigos de utilização única que muitos Websites pedem ao iniciar sessão. %1$s guarda-os se estiverem ativados nas Definições. Cada código só é mostrado depois de confirmar com a sua impressão digital, o seu rosto ou o bloqueio de ecrã. Tal como num token de segurança de hardware, o segredo de um código do %1$s não pode ser exportado do hardware do seu telemóvel, pelo que não pode ser sincronizado nem incluído em cópias de segurança.</string>
+    <string name="info_codes_intro">Os códigos TOTP são os códigos de utilização única que muitos Websites pedem ao iniciar sessão. %1$s guarda-os se estiverem ativados nas %2$s. Cada código só é mostrado depois de confirmar com a sua impressão digital, o seu rosto ou o bloqueio de ecrã. Tal como num token de segurança de hardware, o segredo de um código do %1$s não pode ser exportado do hardware do seu telemóvel, pelo que não pode ser sincronizado nem incluído em cópias de segurança.</string>
     <string name="info_codes_add_heading">Adicionar um código</string>
     <string name="info_codes_add">1. Quando um Website mostrar um código QR para uma app de autenticação, toque em + na vista Códigos do %1$s e leia-o.\n2. Em vez de o ler, pode tocar em «Usar texto em alternativa» para escrever a chave secreta ou em «Usar uma imagem em alternativa» para escolher uma imagem do código QR.\n3. Para transferir códigos do Google Authenticator, leia os respetivos códigos QR de exportação da mesma forma.</string>
     <string name="screen_lock_heading">Bloqueio de ecrã necessário</string>
@@ -367,4 +367,12 @@
     <string name="info_licenses_heading">Licenças de código aberto</string>
     <string name="info_notices_heading">Avisos legais</string>
     <string name="info_components_heading">Componentes incluídos</string>
+    <string name="info_codes_settings_link">Definições</string>
+    <string name="recovery_heading">Recuperar esta chave de acesso</string>
+    <string name="recovery_intro">A chave privada desta chave de acesso já não existe, pelo que já não pode ser utilizada para iniciar sessão. Para a recuperar:</string>
+    <string name="recovery_steps">1. Inicie sessão no Website com a chave de acesso do seu outro dispositivo ou com um código de recuperação que guarde num local seguro.\n2. Nas definições de segurança da conta, remova a chave de acesso antiga deste dispositivo se o Website a apresentar e adicione uma nova com o %1$s.\n3. Elimine esta entrada.</string>
+    <string name="recovery_other_devices">As suas chaves de acesso noutros dispositivos continuam a funcionar: cada chave de acesso tem a sua própria chave privada.</string>
+    <string name="code_recovery_heading">Recuperar este código</string>
+    <string name="code_recovery_intro">A chave deste código já não existe, pelo que o %1$s já não pode mostrar os respetivos códigos. Para o recuperar:</string>
+    <string name="code_recovery_steps">1. Inicie sessão no Website com o código do seu outro dispositivo ou app, ou com um código de recuperação que guarde num local seguro.\n2. Nas definições de segurança da conta, configure novamente a app de autenticação. Isso cria uma nova chave.\n3. Leia o novo código QR com o %1$s e com todos os outros dispositivos ou apps que devam mostrar códigos desta conta: a nova chave torna inúteis todos os códigos antigos.\n4. Elimine esta entrada.</string>
 </resources>

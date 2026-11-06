@@ -319,7 +319,7 @@
     <string name="settings_provider_heading">密碼金鑰提供者</string>
     <string name="provider_off_card">%1$s 的密碼金鑰提供者功能已關閉，因此網站無法使用你在 %1$s 中的密碼金鑰。</string>
     <string name="provider_off_card_dismiss">關閉</string>
-    <string name="info_codes_intro">TOTP 驗證碼是許多網站在登入時要求輸入的一次性驗證碼。如果在「設定」中開啟了 TOTP 驗證碼，%1$s 就會儲存這些驗證碼。每個驗證碼只會在你使用指紋、人臉或螢幕鎖定確認後顯示。就像硬體權杖一樣，%1$s 中驗證碼的金鑰無法從你手機的硬體匯出，因此既無法同步處理，也無法備份。</string>
+    <string name="info_codes_intro">TOTP 驗證碼是許多網站在登入時要求輸入的一次性驗證碼。如果在%2$s中開啟了 TOTP 驗證碼，%1$s 就會儲存這些驗證碼。每個驗證碼只會在你使用指紋、人臉或螢幕鎖定確認後顯示。就像硬體權杖一樣，%1$s 中驗證碼的金鑰無法從你手機的硬體匯出，因此既無法同步處理，也無法備份。</string>
     <string name="info_codes_add_heading">新增驗證碼</string>
     <string name="info_codes_add">1. 當網站顯示供驗證器應用程式使用的 QR 圖碼時，請在 %1$s 的「驗證碼」檢視畫面中輕觸 + 並掃描該圖碼。\n2. 除了掃描，你也可以輕觸「改用文字」輸入秘密金鑰，或輕觸「改用圖片」選擇 QR 圖碼的圖片。\n3. 如要從 Google Authenticator 轉移驗證碼，請以相同方式掃描其匯出 QR 圖碼。</string>
     <string name="screen_lock_heading">需要設定螢幕鎖定</string>
@@ -345,4 +345,12 @@
     <string name="info_licenses_heading">開放原始碼授權</string>
     <string name="info_notices_heading">法律聲明</string>
     <string name="info_components_heading">內含元件</string>
+    <string name="info_codes_settings_link">「設定」</string>
+    <string name="recovery_heading">復原這個密碼金鑰</string>
+    <string name="recovery_intro">這個密碼金鑰的私密金鑰已不存在，因此無法再用來登入。復原方法如下：</string>
+    <string name="recovery_steps">1. 使用你其他裝置上的密碼金鑰，或存放在安全位置的復原碼登入該網站。\n2. 在帳戶的安全性設定中，如果網站列出這部裝置的舊密碼金鑰，請將其移除，然後使用 %1$s 新增密碼金鑰。\n3. 刪除這個項目。</string>
+    <string name="recovery_other_devices">你其他裝置上的密碼金鑰仍可繼續使用：每個密碼金鑰都有自己的私密金鑰。</string>
+    <string name="code_recovery_heading">復原這個驗證碼</string>
+    <string name="code_recovery_intro">這個驗證碼的金鑰已不存在，因此 %1$s 無法再顯示它的驗證碼。復原方法如下：</string>
+    <string name="code_recovery_steps">1. 使用你其他裝置或應用程式上的驗證碼，或存放在安全位置的復原碼登入該網站。\n2. 在帳戶的安全性設定中，重新設定驗證器應用程式。這會產生新的金鑰。\n3. 使用 %1$s 以及其他所有需要顯示這個帳戶驗證碼的裝置或應用程式掃描新的 QR 圖碼：新的金鑰會讓所有舊驗證碼失效。\n4. 刪除這個項目。</string>
 </resources>
