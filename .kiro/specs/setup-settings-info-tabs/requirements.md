@@ -11,7 +11,8 @@ This change:
 - adds a **screen-lock gate** after the blocking screen without a Credential Manager and before the Welcome page, and a **setup step** after the Welcome page that stays until KeltKey is turned on as a passkey provider;
 - opens the **start view** (*Passkeys* by default, or *Codes*) after the gates, never the Info page or the Settings tab;
 - adds a **Settings tab** as the third item of the bottom navigation bar (*Passkeys*, *Codes*, *Settings*), with one look for every section (an outlined card holding a collapsible header with the section heading and its controls below): the passkey provider, attestation, TOTP codes with an on/off switch, *Key storage for codes* with a *TEE | StrongBox* choice per algorithm, and *Start view*;
-- turns the **Info page** into help only, with top tabs *KeltKey*, *Passkeys* and *Codes*: (i) always opens the *KeltKey* tab, which explains how KeltKey protects the keys and links to the other two; every tab shows the backup warning directly below its intro, and the *Show passkeys* / *Show codes* buttons are gone;
+- turns the **Info page** into help only, with top tabs *KeltKey*, *Passkeys* and *Codes*: (i) always opens the *KeltKey* tab, which explains how KeltKey protects the keys and links to the other two; every tab shows the backup warning directly below its intro, the *Passkeys* tab's two how-to blocks are plain text with headings, and the *Show passkeys* / *Show codes* buttons are gone;
+- shows KeltKey's **copyright and the open-source licenses** of every part it ships at the bottom of the Info page's *KeltKey* tab, generated at build time without any runtime library;
 - shows a **badge** on the Settings tab and a **dismissible card** on the Passkeys and Codes lists while KeltKey is turned off after the first setup;
 - uses one **key-storage vocabulary** in every text: a key is kept in the phone's security chip (StrongBox) or protected by its trusted execution environment (TEE), and it cannot be exported;
 - names the **trash** as such: *Move to trash*, *Trash (N)* and *In trash* instead of *Delete*, *Recently deleted (N)* and *Deleted*, keeping "delete" only for a deletion for good;
@@ -69,8 +70,8 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 1. THE Info page SHALL have the top app bar "← Info" and below it three tabs, in this order: *KeltKey* (the product name), *Passkeys*, *Codes*. Switching tabs SHALL NOT change the main tab back returns to. All three tabs SHALL also be there while TOTP codes are off.
 2. Every Info tab SHALL show, in this order: the logo and app name; the tab's intro; the collapsed red Warning section with the accepted statement and its date; then the tab's further content (R4.3 to R4.5).
-3. THE *KeltKey* tab's further content SHALL be the heading *Passkeys* with `info_keltkey_passkeys`, then the heading *Codes* with `info_keltkey_codes`. Tapping a heading SHALL switch to the Info tab it names; TalkBack SHALL read each as a heading with a click action. WHILE TOTP codes are off, the *Codes* heading and its text SHALL still be shown, and the heading SHALL still switch to the *Codes* tab.
-4. THE *Passkeys* tab's further content SHALL be *Creating a passkey*, then the collapsed *Creating a passkey from a computer* section.
+3. THE *KeltKey* tab's further content SHALL be the heading *Passkeys* with `info_keltkey_passkeys`, then the heading *Codes* with `info_keltkey_codes`, then the copyright line and the collapsed *Open-source licenses* section (R15). Tapping a heading SHALL switch to the Info tab it names; TalkBack SHALL read each as a heading with a click action. WHILE TOTP codes are off, the *Codes* heading and its text SHALL still be shown, and the heading SHALL still switch to the *Codes* tab.
+4. THE *Passkeys* tab's further content SHALL be the heading *Creating a passkey on this phone* with its steps and the webauthn.io tip, then the heading *Creating a passkey from a computer* with its steps. Both SHALL look alike: a heading announced by TalkBack as a heading, then plain text, without a card, a chevron, a summary line or a click action.
 5. THE *Codes* tab's further content SHALL be *Adding a code*.
 6. THE logo and the app name SHALL scroll with each tab's content.
 7. THE three intros SHALL be the texts of design §8 (`info_keltkey_intro`, `info_passkeys_intro`, `info_codes_intro`): the *KeltKey* intro explains StrongBox, the TEE and that a key cannot be exported, not even by KeltKey; the *Passkeys* and *Codes* intros are short, neither says "also", the passkeys intro does not mention codes, and the codes intro says that KeltKey keeps codes if they are turned on in Settings.
@@ -80,8 +81,8 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 
 ### R5 Settings tab
 
-1. THE Settings tab SHALL show five sections in this order: *Passkey provider*, *Attestation*, *TOTP codes*, *Key storage for codes*, *Start view*. Each section SHALL be one collapsible header row showing the section heading with a chevron, announced as a heading with its expanded or collapsed state and a show / hide action; a tap SHALL expand or collapse the section's explanation below the header. The section's controls SHALL follow below, shown whether the explanation is expanded or not. There SHALL be no separate heading line and no *Explanation* row. Each section SHALL be drawn inside one frame with the look of the Info page's *Creating a passkey from a computer* section (a full-width outlined card with 16 dp padding), surrounding the header, the explanation while expanded and the controls, also while collapsed; the sections SHALL be separated by the tab's existing spacing.
-2. *Passkey provider:* the explanation SHALL hold the setup steps and both hints of R2.1. Below the header, by provider status:
+1. THE Settings tab SHALL show five sections in this order: *Passkey provider*, *Attestation*, *TOTP codes*, *Key storage for codes*, *Start view*. Each section SHALL be one collapsible header row showing the section heading with a chevron, announced as a heading with its expanded or collapsed state and a show / hide action; a tap SHALL expand or collapse the section's explanation below the header. The section's controls SHALL follow below, shown whether the explanation is expanded or not. There SHALL be no separate heading line and no *Explanation* row. Each section SHALL be drawn inside one frame with the look of the Info page's collapsible sections without the Warning's red, as *Open-source licenses* (a full-width outlined card with 16 dp padding), surrounding the header, the explanation while expanded and the controls, also while collapsed; the sections SHALL be separated by the tab's existing spacing.
+2. *Passkey provider:* the explanation SHALL hold, in this order, the intro `settings_provider_intro` (design §8), the setup steps and the service-limit hint of R2.1, and SHALL NOT hold the "not Preferred" hint. Below the header, by provider status:
    - `Unknown`: no status text, then *Open passkey settings* with the fallback hint after a failed attempt;
    - `Disabled`: a status line with an error-coloured warning icon and "KeltKey is turned off", then *Open passkey settings* with the fallback hint after a failed attempt;
    - `Enabled`: a status line with a check-circle icon in the theme's primary colour and "KeltKey is turned on", and no button; *Open passkey settings* with the fallback hint SHALL be the last item of the explanation, hidden while it is collapsed.
@@ -157,11 +158,23 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 5. Every catalog folder SHALL use the localized Android term for the trash in these texts, stated in the catalog's *Terms*.
 6. THE README's current-state texts SHALL use the same wording; the entries of earlier specs' checks stay as they are.
 
+### R15 Copyright and open-source licenses
+
+1. Below the *Codes* block of the Info page's *KeltKey* tab, THE app SHALL show the line "© 2026 Joachim Keltsch · MIT License", from non-translatable strings, and below it the collapsed section *Open-source licenses* with the look of the Info page's collapsible sections without the Warning's red; its heading SHALL be translated.
+2. Expanded, the section SHALL show, in this order: the entry "KeltKey · MIT License"; one entry per third-party part shipped in the APK, with its name, its version where the generator provides one, and its license or licenses; the heading for the license texts, then the full text of KeltKey's `LICENSE` and each license text named by an entry, each once (one copy of the Apache License 2.0 for all Apache-licensed entries); and, while any shipped part contains a NOTICE file, a heading for the notices and the contents of every such file.
+3. The shipped parts SHALL be the variant's runtime dependencies, transitive ones included, and the Material Symbols icons copied into `res/drawable` (Apache License 2.0), which have a manually maintained entry. Build-only and test-only artifacts and BOMs SHALL NOT be listed.
+4. License texts, NOTICE contents and entry lines SHALL be shown in English in every locale; only the headings SHALL be translated.
+5. THE list SHALL be generated at build time by the AboutLibraries Gradle plugin; no AboutLibraries runtime artifact SHALL be in the release runtime classpath. KeltKey SHALL read the generated data with Android's `org.json` and draw the section in Compose.
+6. IF the license data cannot be read, THE section SHALL show only the entry "KeltKey · MIT License", and the Info page SHALL keep working.
+7. THE section's expansion SHALL survive a tab switch on the Info page and a rotation, and be collapsed whenever the Info page is opened.
+
 ## Non-functional requirements
 
 1. No database schema change. New stored values live in the `app_settings` SharedPreferences file, read and written only through `AppSettings`; the key-storage choices keep `TotpSettings`' existing keys.
-2. JVM unit tests SHALL cover `gateScreen`, `startScreen`, `shownScreen`, `backTarget`, `isGate`, `startView`, `shownView`, `navigationViews`, `setupContinueShown`, the badge and card rules, the rule that switches an algorithm to *TEE* and the check screen's notice, for every combination of their inputs that the rules distinguish.
+2. JVM unit tests SHALL cover `gateScreen`, `startScreen`, `shownScreen`, `backTarget`, `isGate`, `startView`, `shownView`, `navigationViews`, `setupContinueShown`, the badge and card rules, the rule that switches an algorithm to *TEE* and the check screen's notice, for every combination of their inputs that the rules distinguish, and the parsing of the license data (design §7.1).
 3. THE gate `./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug` SHALL pass.
+4. A unit test SHALL fail the gate if a dependency declared with `implementation(libs.…)` in `app/build.gradle.kts` is missing from the generated license data, if a license named by an entry has no text, if the Apache License 2.0 text or KeltKey's MIT text is missing, if the Material Symbols entry is missing, or if an AboutLibraries artifact is listed (design §10).
+5. THE build SHALL generate the license data without network access (the plugin's offline mode; the license texts are checked in).
 
 ## Acceptance criteria
 
@@ -179,7 +192,10 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 12. The README shows the three flow graphs.
 13. TalkBack reads a working entry's trash-can icon as "Move to trash"; a broken entry shows the delete-forever icon, read as "Delete now"; the trash section header reads "Trash (N)" and the pill "In trash", in English and in the folder's Android term for the trash.
 14. On the Welcome page, in a TEE pill's explanation and in KeltKey's entry of the system passkey sheet, in English and in one other language, the key is "kept in" StrongBox or "protected by" the TEE (or both), and "cannot be exported"; no text says "copied out" or that a key is in the TEE.
-15. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
+15. The Info page's *KeltKey* tab ends with "© 2026 Joachim Keltsch · MIT License" and the collapsed *Open-source licenses* section; expanded, it lists "KeltKey · MIT License" first, then every shipped part with its version and license, including "Material Symbols · Apache License 2.0", then KeltKey's MIT text, the Apache License 2.0 text once, the BSD 3-Clause text of `camera-core`'s libyuv and the NOTICE of `jakarta.inject-api`, in English also in German; `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` lists no `com.mikepenz` artifact.
+16. The Info page's *Passkeys* tab shows *Creating a passkey on this phone* and *Creating a passkey from a computer* as two plain heading blocks, neither collapsible.
+17. The Settings tab's expanded *Passkey provider* section starts with "Apps and browsers can use your KeltKey passkeys only while KeltKey is turned on as a passkey provider in Android's settings. …", followed by the steps and the service-limit hint, without the "not Preferred" hint, which the setup step still shows.
+18. The grep checks of [tasks.md](tasks.md) pass, the device checks of [device-test.md](device-test.md) pass except those recorded as not producible, and the gate passes.
 
 ## Out of scope
 
@@ -191,3 +207,4 @@ Passkeys are the main use case; codes are secondary. The maintainer's decisions 
 - Changing the text of `welcome_confirm`, the stored acceptance format or the hash function.
 - Further settings (themes, language, lock options).
 - Rewording texts about copies outside KeltKey, the pill labels, or the entries of earlier specs' device checks in the README.
+- An AboutLibraries runtime library or its ready-made screens, links in the license section, translated license or NOTICE texts, and a credit for the KeltKey logo (the maintainer's own work).
