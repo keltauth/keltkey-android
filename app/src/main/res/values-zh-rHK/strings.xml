@@ -40,7 +40,7 @@
     <string name="warning_heading">警告：沒有備份</string>
     <string name="welcome_lose_access">%1$s 的運作方式就像實體安全金鑰：一旦應用程式被重設或手機遺失，你就無法再存取其中的任何密鑰和 TOTP 驗證碼。</string>
     <string name="welcome_reset">不過，%1$s 比實體安全金鑰更容易意外被重設。解除安裝 %1$s、「清除儲存空間」、回復原廠設定、由裝置管理員執行的重設，或移除螢幕鎖定，都會永久銷毀所有 %1$s 密鑰和 TOTP 驗證碼。</string>
-    <string name="welcome_no_backup">由於金鑰受手機的 StrongBox 或 TEE 保護而且無法匯出，因此無法備份。請確保即使沒有此手機亦能登入你透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密鑰或 TOTP 驗證碼，或存放在安全地方的復原碼。%1$s 讓你在此手機上使用更方便，但絕不能是你唯一的登入方式。</string>
+    <string name="welcome_no_backup">由於金鑰受手機的 StrongBox 或 TEE 保護而且無法匯出，因此無法備份。所以請確保即使沒有此手機亦能登入你透過 %1$s 使用的每個帳戶，例如使用其他裝置上的密鑰或 TOTP 驗證碼，或存放在安全地方的復原碼。%1$s 讓你在此手機上使用更方便，但絕不能是你唯一的登入方式。</string>
     <string name="welcome_sync">如果你想同步密鑰，請改用手機的密碼管理工具；如果想同步 TOTP 驗證碼，請使用支援同步的驗證器應用程式。%1$s 刻意不分享任何金鑰，目標是達到與實體安全金鑰相同的安全級別。</string>
     <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有此手機亦能登入我使用 %1$s 密鑰或 TOTP 驗證碼的每個帳戶，例如使用其他裝置上的密鑰或 TOTP 驗證碼，或存放在安全地方的復原碼。</string>
     <string name="welcome_confirmed_on">已於 %1$s 確認：</string>
@@ -338,9 +338,9 @@
     <string name="strongbox_off_import_failed">StrongBox 對 %1$s 失敗，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
     <string name="strongbox_off_rejected">來自 StrongBox 的驗證碼對 %1$s 連續三次被拒絕，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
     <string name="info_passkeys_intro">密鑰可讓你不必輸入密碼就能登入網站。%1$s 中的密鑰無法從你手機的硬件匯出，因此就像硬件安全金鑰一樣，既無法同步，亦無法備份。</string>
-    <string name="info_keltkey_intro">%1$s 會將你的密鑰以及 (選用) TOTP 驗證碼的私密金鑰，保存在受手機硬件保護的環境中。在可能的情況下，金鑰會存放在手機的安全芯片 (StrongBox) 中；否則，金鑰會受手機的可信執行環境 (TEE) 保護。無論是哪一種，金鑰都無法從手機匯出，連 %1$s 亦不例外。要竊取金鑰，就必須攻擊手機的硬件或其保安軟件。</string>
+    <string name="info_keltkey_intro">%1$s 會將你的密鑰以及 (選用) TOTP 驗證碼的私密金鑰，保存在受手機硬件保護的環境中。在可能的情況下，金鑰會存放在手機的安全芯片 (StrongBox) 中；否則，金鑰會受手機的可信執行環境 (TEE) 保護。無論是哪一種，金鑰都無法從手機匯出，連 %1$s 亦不例外。要竊取金鑰，就必須攻擊手機的硬件或其 TEE。</string>
     <string name="info_keltkey_passkeys">密鑰的私密金鑰從建立的那一刻起就受手機的 StrongBox 或 TEE 保護，因此從未存在於其他地方。由於無法匯出，它的安全程度只受你手機硬件的限制。</string>
-    <string name="info_keltkey_codes">TOTP 驗證碼的金鑰來自外部，例如網站的 QR 圖碼、手動輸入的金鑰或其他驗證器應用程式，並以受手機 StrongBox 或 TEE 保護的方式匯入。從那時起，它同樣無法從你的手機匯出，要竊取它就必須攻擊手機的硬件或其保安軟件。不過其他地方也有副本：網站也必須知道此金鑰，因為它是共用的秘密，而金鑰的來源可能仍保有它。你的手機只能保證無法從手機本身竊取此金鑰。</string>
+    <string name="info_keltkey_codes">TOTP 驗證碼的金鑰來自外部，例如網站的 QR 圖碼、手動輸入的金鑰或其他驗證器應用程式，並以受手機 StrongBox 或 TEE 保護的方式匯入。從那時起，它同樣無法從你的手機匯出，要竊取它就必須攻擊手機的硬件或其 TEE。不過其他地方也有副本：網站也必須知道此金鑰，因為它是共用的秘密，而金鑰的來源可能仍保有它。你的手機只能保證無法從手機本身竊取此金鑰。</string>
     <string name="info_open_tab">開啟分頁</string>
     <string name="settings_provider_intro">只有在 Android 設定中將 %1$s 開啟為密鑰供應商時，應用程式和瀏覽器才能使用你的 %1$s 密鑰。%1$s 可與你的密碼管理工具配合使用，密碼仍由密碼管理工具填入：</string>
     <string name="info_licenses_heading">開放原始碼授權</string>
