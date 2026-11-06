@@ -52,11 +52,10 @@
     <string name="status_unknown">Status ukendt</string>
     <string name="onboarding_service_limit">Android tillader kun et begrænset antal aktiverede tjenester (normalt 5, inklusive den foretrukne tjeneste). Hvis du ikke kan aktivere KeltKey, skal du deaktivere en tjeneste, du ikke bruger.</string>
     <string name="onboarding_not_preferred">Gør ikke %1$s til din foretrukne tjeneste: Den kan ikke udfylde adgangskoder.</string>
-    <string name="onboarding_create_heading">Sådan opretter du en adgangsnøgle</string>
+    <string name="onboarding_create_heading">Sådan opretter du en adgangsnøgle på denne telefon</string>
     <string name="onboarding_create">1. Åbn et website, der understøtter adgangsnøgler, i din browser, og log ind på din konto.\n2. Vælg at tilføje en adgangsnøgle i kontoens sikkerhedsindstillinger.\n3. Android foreslår din foretrukne tjeneste først. Tryk på »Gem på en anden måde« → %1$s.</string>
     <string name="onboarding_create_try">Hvis du vil prøve det for første gang, kan du bruge demowebsitet for adgangsnøgler, webauthn.io: Angiv et vilkårligt brugernavn, og tryk på »Register«.</string>
     <string name="info_computer_heading">Sådan opretter du en adgangsnøgle fra en computer</string>
-    <string name="info_computer_summary">Scan en QR-kode med denne telefon</string>
     <string name="info_computer_steps">1. Log ind på websitet i computerens browser, og vælg at tilføje en adgangsnøgle. Når browseren tilbyder at bruge en telefon eller en anden enhed, skal du vælge det. Browseren viser så en QR-kode.\n2. Scan QR-koden med denne telefons kamera. Bluetooth skal være aktiveret på begge enheder.\n3. Vælg %1$s på telefonen (hvis den ikke vises, skal du først trykke på »Gem på en anden måde«), og bekræft med dit fingeraftryk, dit ansigt eller din skærmlås.</string>
     <string name="attestation_heading">Attestering</string>
     <string name="attestation_toggle">Send attestering, når et website beder om det</string>
@@ -349,7 +348,11 @@
     <string name="strongbox_off_rejected">Koder fra StrongBox blev afvist tre gange i træk for %1$s, så denne kode bruger TEE. %2$s prøver ikke længere StrongBox til nye %1$s-koder; du kan skifte tilbage til StrongBox i Indstillinger.</string>
     <string name="info_passkeys_intro">Med adgangsnøgler kan du logge ind på websites uden adgangskode. En adgangsnøgle i %1$s kan ikke eksporteres fra din telefons hardware, så ligesom en fysisk sikkerhedsnøgle kan den hverken synkroniseres eller sikkerhedskopieres.</string>
     <string name="info_keltkey_intro">%1$s opbevarer de hemmelige nøgler til dine adgangsnøgler, og eventuelt til TOTP-koder, beskyttet af telefonens hardware. Hvor det er muligt, opbevares en nøgle i telefonens sikkerhedschip (StrongBox); ellers er den beskyttet af telefonens pålidelige eksekveringsmiljø (TEE). Under alle omstændigheder kan nøglen ikke eksporteres fra telefonen, heller ikke af %1$s. For at stjæle den skulle man manipulere telefonens hardware, hvilket højst sandsynligt ville blive opdaget.</string>
-    <string name="info_keltkey_passkeys">En adgangsnøgles private nøgle er beskyttet af telefonens StrongBox eller TEE, fra det øjeblik den oprettes, så den har aldrig eksisteret andre steder. Da den ikke kan eksporteres, er den lige så sikker, som din telefons hardware kan holde den.</string>
+    <string name="info_keltkey_passkeys">En adgangsnøgles private nøgle er beskyttet af telefonens StrongBox eller TEE, fra det øjeblik den oprettes, så den har aldrig eksisteret andre steder. Da den ikke kan eksporteres, er den så sikker, som din telefons hardware tillader.</string>
     <string name="info_keltkey_codes">Nøglen til en TOTP-kode kommer udefra, for eksempel fra websitets QR-kode, en hemmelighed, du har indtastet, eller en anden godkendelsesapp, og importeres, så den er beskyttet af telefonens StrongBox eller TEE. Fra da af kan den heller ikke eksporteres fra din telefon, og for at stjæle den skulle man manipulere hardwaren. Men der findes kopier andre steder: Websitet skal også kende nøglen, fordi den er en delt hemmelighed, og den kilde, den kom fra, kan stadig have den. Din telefon kan kun garantere, at nøglen ikke kan stjæles fra selve telefonen.</string>
     <string name="info_open_tab">åbne fanen</string>
+    <string name="settings_provider_intro">Apps og browsere kan kun bruge dine %1$s-adgangsnøgler, mens %1$s er aktiveret som udbyder af adgangsnøgler i Androids indstillinger. %1$s fungerer sammen med din adgangskodeadministrator, som fortsat udfylder dine adgangskoder:</string>
+    <string name="info_licenses_heading">Open source-licenser</string>
+    <string name="info_license_texts_heading">Licenstekster</string>
+    <string name="info_notices_heading">Juridiske meddelelser</string>
 </resources>

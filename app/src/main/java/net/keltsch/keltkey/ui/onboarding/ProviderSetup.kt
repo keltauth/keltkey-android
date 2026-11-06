@@ -16,10 +16,15 @@ fun ProviderSetupSteps() {
     Text(stringResource(R.string.onboarding_setup_steps, stringResource(R.string.app_name)))
 }
 
-/** The service-limit hint and the "not Preferred" hint (setup-settings-info-tabs M5). */
+/** The service-limit hint (setup-settings-info-tabs M5), on the setup step and in the Settings tab's Passkey provider explanation. */
 @Composable
-fun ProviderSetupHints() {
+fun ProviderServiceLimitHint() {
     Text(stringResource(R.string.onboarding_service_limit))
+}
+
+/** The "not Preferred" hint (setup-settings-info-tabs M5), on the setup step only. */
+@Composable
+fun ProviderNotPreferredHint() {
     Text(stringResource(R.string.onboarding_not_preferred, stringResource(R.string.product_name)))
 }
 

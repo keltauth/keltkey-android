@@ -45,7 +45,7 @@ import net.keltsch.keltkey.data.StartView
 import net.keltsch.keltkey.totp.TotpAlgorithm
 import net.keltsch.keltkey.ui.credentials.KeltKeyTopBar
 import net.keltsch.keltkey.ui.onboarding.OpenPasskeySettings
-import net.keltsch.keltkey.ui.onboarding.ProviderSetupHints
+import net.keltsch.keltkey.ui.onboarding.ProviderServiceLimitHint
 import net.keltsch.keltkey.ui.onboarding.ProviderSetupSteps
 import net.keltsch.keltkey.ui.onboarding.ProviderState
 import net.keltsch.keltkey.ui.onboarding.providerStatusText
@@ -53,8 +53,8 @@ import net.keltsch.keltkey.ui.onboarding.providerStatusText
 /**
  * The Settings tab, the third main tab (setup-settings-info-tabs M7, M16, §6, §6.1). Five sections, each
  * one collapsible header with its heading that expands the explanation, followed by the controls, which
- * are shown whether the explanation is expanded or not. *Passkey provider*: the shared setup steps and
- * hints (M5) as explanation; below the header the status and *Open passkey settings* by provider status,
+ * are shown whether the explanation is expanded or not. *Passkey provider*: its own intro, the shared setup steps
+ * and the service-limit hint (M5) as explanation; below the header the status and *Open passkey settings* by provider status,
  * and while KeltKey is turned on the button is the explanation's last item instead. *Attestation*: the
  * attestation paragraphs (M8) and the switch. *TOTP codes*: a brief explanation and the *Enable TOTP codes*
  * switch (M17). *Key storage for codes*: the *TEE | StrongBox* choice per algorithm (M18). *Start view*:
@@ -107,8 +107,10 @@ fun SettingsScreen(
                 providerExplained,
                 onToggleProviderExplained,
                 explanation = {
+                    // Settings-only intro; no "not Preferred" hint here, it stays on the setup step (M5, M16).
+                    Text(stringResource(R.string.settings_provider_intro, productName))
                     ProviderSetupSteps()
-                    ProviderSetupHints()
+                    ProviderServiceLimitHint()
                     // While turned on, the button is hidden in the collapsed explanation (M16).
                     if (providerState == ProviderState.Enabled) OpenPasskeySettings(settingsFallbackShown, onOpenSettings)
                 },

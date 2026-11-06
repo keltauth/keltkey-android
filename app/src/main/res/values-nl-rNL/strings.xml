@@ -53,11 +53,10 @@
     <string name="status_unknown">Status onbekend</string>
     <string name="onboarding_service_limit">Android staat maar een beperkt aantal aangezette services toe (meestal 5, inclusief de voorkeursservice). Als je KeltKey niet kunt aanzetten, zet je een service uit die je niet gebruikt.</string>
     <string name="onboarding_not_preferred">Maak %1$s niet je voorkeursservice: de app kan geen wachtwoorden invullen.</string>
-    <string name="onboarding_create_heading">Een toegangssleutel maken</string>
+    <string name="onboarding_create_heading">Een toegangssleutel maken op deze telefoon</string>
     <string name="onboarding_create">1. Open in je browser een site die toegangssleutels ondersteunt en log in bij je account.\n2. Kies in de beveiligingsinstellingen van het account om een toegangssleutel toe te voegen.\n3. Android stelt eerst je voorkeursservice voor. Tik op ‘Op een andere manier opslaan’ → %1$s.</string>
     <string name="onboarding_create_try">Gebruik voor een eerste test de demosite voor toegangssleutels webauthn.io: vul een willekeurige gebruikersnaam in en tik op ‘Register’.</string>
     <string name="info_computer_heading">Een toegangssleutel maken vanaf een computer</string>
-    <string name="info_computer_summary">Scan een QR-code met deze telefoon</string>
     <string name="info_computer_steps">1. Open de site in de browser van de computer, log in en kies ervoor een toegangssleutel toe te voegen. Als de browser aanbiedt een telefoon of ander apparaat te gebruiken, kies je die optie; de browser toont dan een QR-code.\n2. Scan de QR-code met de camera van deze telefoon. Op beide apparaten moet Bluetooth aanstaan.\n3. Kies op de telefoon %1$s (tik eerst op ‘Op een andere manier opslaan’ als de app niet in de lijst staat) en bevestig met je vingerafdruk, gezicht of schermvergrendeling.</string>
     <string name="attestation_heading">Attestatie</string>
     <string name="attestation_toggle">Attestatie sturen als een site erom vraagt</string>
@@ -350,7 +349,11 @@
     <string name="strongbox_off_rejected">Codes uit StrongBox zijn drie keer achter elkaar geweigerd voor %1$s, dus deze code gebruikt de TEE. %2$s probeert StrongBox niet meer voor nieuwe %1$s-codes; je kunt in Instellingen terugschakelen naar StrongBox.</string>
     <string name="info_passkeys_intro">Met toegangssleutels log je zonder wachtwoord in bij sites. Een toegangssleutel van %1$s kan niet uit de hardware van je telefoon worden geëxporteerd, dus net als bij een hardwarebeveiligingssleutel kan hij niet worden gesynchroniseerd en kan er geen back-up van worden gemaakt.</string>
     <string name="info_keltkey_intro">%1$s bewaart de geheime sleutels van je toegangssleutels, en eventueel van TOTP-codes, beschermd door de hardware van je telefoon. Waar mogelijk wordt een sleutel bewaard in de beveiligingschip (StrongBox) van de telefoon; anders wordt hij beschermd door de vertrouwde uitvoeringsomgeving (TEE) van de telefoon. Hoe dan ook kan de sleutel niet uit de telefoon worden geëxporteerd, zelfs niet door %1$s. Om hem te stelen, zou je met de hardware van de telefoon moeten knoeien, wat hoogstwaarschijnlijk zou opvallen.</string>
-    <string name="info_keltkey_passkeys">De privésleutel van een toegangssleutel wordt vanaf het moment dat hij wordt gemaakt beschermd door de StrongBox of TEE van de telefoon, dus hij heeft nooit ergens anders bestaan. Omdat hij niet kan worden geëxporteerd, is hij zo veilig als de hardware van je telefoon hem kan houden.</string>
+    <string name="info_keltkey_passkeys">De privésleutel van een toegangssleutel wordt vanaf het moment dat hij wordt gemaakt beschermd door de StrongBox of TEE van de telefoon, dus hij heeft nooit ergens anders bestaan. Omdat hij niet kan worden geëxporteerd, is hij zo veilig als de hardware van je telefoon toelaat.</string>
     <string name="info_keltkey_codes">De sleutel van een TOTP-code komt van buiten, bijvoorbeeld uit de QR-code van de site, een ingetypt geheim of een andere authenticator-app, en wordt zo geïmporteerd dat hij wordt beschermd door de StrongBox of TEE van de telefoon. Vanaf dan kan ook hij niet uit je telefoon worden geëxporteerd, en om hem te stelen, zou je met de hardware moeten knoeien. Maar er bestaan elders kopieën: de site moet de sleutel ook kennen, omdat het een gedeeld geheim is, en de bron waar hij vandaan kwam, heeft hem misschien nog. Je telefoon kan alleen garanderen dat de sleutel niet uit de telefoon zelf kan worden gestolen.</string>
     <string name="info_open_tab">openen</string>
+    <string name="settings_provider_intro">Apps en browsers kunnen je %1$s-toegangssleutels alleen gebruiken zolang %1$s aanstaat als provider van toegangssleutels in de instellingen van Android. %1$s werkt naast je wachtwoordmanager, die je wachtwoorden blijft invullen:</string>
+    <string name="info_licenses_heading">Opensource-licenties</string>
+    <string name="info_license_texts_heading">Licentieteksten</string>
+    <string name="info_notices_heading">Juridische kennisgevingen</string>
 </resources>

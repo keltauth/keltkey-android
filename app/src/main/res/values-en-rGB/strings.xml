@@ -53,11 +53,10 @@
     <string name="status_unknown">Status unknown</string>
     <string name="onboarding_service_limit">Android allows only a limited number of enabled services (usually 5, including the Preferred one). If you cannot turn KeltKey on, turn off a service you do not use.</string>
     <string name="onboarding_not_preferred">Don’t make %1$s your Preferred service: it cannot fill passwords.</string>
-    <string name="onboarding_create_heading">Creating a passkey</string>
+    <string name="onboarding_create_heading">Creating a passkey on this phone</string>
     <string name="onboarding_create">1. In your browser, open a site that supports passkeys and sign in to your account.\n2. In the account’s security settings, choose to add a passkey.\n3. Android suggests your Preferred service first. Tap ‘Save another way’ → %1$s.</string>
     <string name="onboarding_create_try">For a first try, use the passkey demo site webauthn.io: enter any user name and tap ‘Register’.</string>
     <string name="info_computer_heading">Creating a passkey from a computer</string>
-    <string name="info_computer_summary">Scan a QR code with this phone</string>
     <string name="info_computer_steps">1. In the computer’s browser, sign in to the site and choose to add a passkey. When the browser offers to use a phone or another device, pick it; it shows a QR code.\n2. Scan the QR code with this phone’s camera. Both devices need Bluetooth turned on.\n3. On the phone, choose %1$s (if it is not listed, tap ‘Save another way’ first) and confirm with your fingerprint, face or screen lock.</string>
     <string name="attestation_heading">Attestation</string>
     <string name="attestation_toggle">Send attestation when a site asks for it</string>
@@ -350,7 +349,11 @@
     <string name="strongbox_off_rejected">Codes from StrongBox were rejected three times in a row for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
     <string name="info_passkeys_intro">Passkeys let you sign in to sites without a password. A %1$s passkey cannot be exported from your phone’s hardware, so, like a hardware security key, it can be neither synced nor backed up.</string>
     <string name="info_keltkey_intro">%1$s keeps the secret keys of your passkeys, and optionally of TOTP codes, protected by your phone’s hardware. Where possible, a key is kept in the phone’s security chip (StrongBox); otherwise it is protected by the phone’s trusted execution environment (TEE). Either way, the key cannot be exported from the phone, not even by %1$s. Stealing it would mean tampering with the phone’s hardware, which would most likely be noticed.</string>
-    <string name="info_keltkey_passkeys">A passkey’s key is protected by the phone’s StrongBox or TEE from the moment it is created, so it has never existed anywhere else. Because it cannot be exported, it is as safe as your phone’s hardware can keep it.</string>
+    <string name="info_keltkey_passkeys">A passkey’s key is protected by the phone’s StrongBox or TEE from the moment it is created, so it has never existed anywhere else. Because it cannot be exported, it is as safe as your phone’s hardware allows.</string>
     <string name="info_keltkey_codes">A TOTP code’s key comes from outside, for example from the site’s QR code, a typed secret or another authenticator app, and is imported so that it is protected by the phone’s StrongBox or TEE. From then on it cannot be exported from your phone either, and stealing it would mean tampering with the hardware. But copies exist elsewhere: the site must know the key too, because it is a shared secret, and the source it came from may still hold it. Your phone can only guarantee that the key cannot be stolen from the phone itself.</string>
     <string name="info_open_tab">open tab</string>
+    <string name="settings_provider_intro">Apps and browsers can use your %1$s passkeys only while %1$s is turned on as a passkey provider in Android’s settings. %1$s works alongside your password manager, which keeps filling your passwords:</string>
+    <string name="info_licenses_heading">Open-source licences</string>
+    <string name="info_license_texts_heading">Licence texts</string>
+    <string name="info_notices_heading">Notices</string>
 </resources>

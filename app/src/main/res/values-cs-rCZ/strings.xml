@@ -53,11 +53,10 @@
     <string name="status_unknown">Stav neznámý</string>
     <string name="onboarding_service_limit">Android umožňuje zapnout jen omezený počet služeb (obvykle 5, včetně preferované). Pokud KeltKey nemůžete zapnout, vypněte službu, kterou nepoužíváte.</string>
     <string name="onboarding_not_preferred">Nenastavujte %1$s jako preferovanou službu: neumí vyplňovat hesla.</string>
-    <string name="onboarding_create_heading">Vytvoření přístupového klíče</string>
+    <string name="onboarding_create_heading">Vytvoření přístupového klíče v tomto telefonu</string>
     <string name="onboarding_create">1. V prohlížeči otevřete web, který podporuje přístupové klíče, a přihlaste se ke svému účtu.\n2. V nastavení zabezpečení účtu zvolte přidání přístupového klíče.\n3. Android nejprve nabídne vaši preferovanou službu. Klepněte na „Uložit jinak“ → %1$s.</string>
     <string name="onboarding_create_try">Pro první vyzkoušení použijte ukázkový web pro přístupové klíče webauthn.io: zadejte libovolné uživatelské jméno a klepněte na „Register“.</string>
     <string name="info_computer_heading">Vytvoření přístupového klíče z počítače</string>
-    <string name="info_computer_summary">Naskenujte QR kód tímto telefonem</string>
     <string name="info_computer_steps">1. V prohlížeči na počítači se na webu přihlaste a zvolte přidání přístupového klíče. Když prohlížeč nabídne použití telefonu nebo jiného zařízení, vyberte tuto možnost – zobrazí se QR kód.\n2. Naskenujte QR kód fotoaparátem tohoto telefonu. Obě zařízení musí mít zapnutý Bluetooth.\n3. V telefonu zvolte %1$s (pokud v seznamu není, nejprve klepněte na „Uložit jinak“) a potvrďte to otiskem prstu, obličejem nebo zámkem obrazovky.</string>
     <string name="attestation_heading">Atestace</string>
     <string name="attestation_toggle">Odesílat atestaci, když o ni web požádá</string>
@@ -374,7 +373,11 @@
     <string name="strongbox_off_rejected">Kódy ze StrongBoxu byly pro %1$s třikrát po sobě odmítnuty, a proto tento kód používá TEE. %2$s už pro nové kódy %1$s StrongBox nezkouší; v Nastavení můžete přepnout zpět na StrongBox.</string>
     <string name="info_passkeys_intro">Přístupové klíče umožňují přihlašovat se na weby bez hesla. Přístupový klíč v aplikaci %1$s nelze exportovat z hardwaru vašeho telefonu, takže ho stejně jako hardwarový bezpečnostní klíč nelze synchronizovat ani zálohovat.</string>
     <string name="info_keltkey_intro">%1$s uchovává tajné klíče vašich přístupových klíčů a volitelně i kódů TOTP chráněné hardwarem vašeho telefonu. Kde je to možné, je klíč uložen v bezpečnostním čipu (StrongBox) telefonu; jinak je chráněn důvěryhodným prostředím pro spouštění (TEE) telefonu. V obou případech nelze klíč z telefonu exportovat, nedokáže to ani %1$s. Jeho krádež by vyžadovala zásah do hardwaru telefonu, což by se s největší pravděpodobností poznalo.</string>
-    <string name="info_keltkey_passkeys">Soukromý klíč přístupového klíče je od okamžiku vytvoření chráněn modulem StrongBox nebo TEE telefonu, takže nikdy neexistoval nikde jinde. Protože ho nelze exportovat, je v takovém bezpečí, jaké mu hardware vašeho telefonu dokáže zajistit.</string>
+    <string name="info_keltkey_passkeys">Soukromý klíč přístupového klíče je od okamžiku vytvoření chráněn modulem StrongBox nebo TEE telefonu, takže nikdy neexistoval nikde jinde. Protože ho nelze exportovat, je tak bezpečný, jak to hardware vašeho telefonu dovoluje.</string>
     <string name="info_keltkey_codes">Klíč kódu TOTP pochází zvenčí, například z QR kódu webu, z ručně zadaného tajemství nebo z jiné ověřovací aplikace, a importuje se tak, aby byl chráněn modulem StrongBox nebo TEE telefonu. Od té chvíle ho z telefonu také nelze exportovat a jeho krádež by vyžadovala zásah do hardwaru. Jeho kopie však existují i jinde: web musí klíč znát také, protože jde o sdílené tajemství, a zdroj, ze kterého pochází, ho může stále mít. Váš telefon může zaručit jen to, že klíč nelze ukrást ze samotného telefonu.</string>
     <string name="info_open_tab">otevření karty</string>
+    <string name="settings_provider_intro">Aplikace a prohlížeče mohou vaše přístupové klíče z aplikace %1$s používat jen tehdy, když je %1$s v nastavení Androidu zapnutý jako poskytovatel přístupových klíčů. %1$s funguje vedle vašeho správce hesel, který dál vyplňuje vaše hesla:</string>
+    <string name="info_licenses_heading">Licence open source</string>
+    <string name="info_license_texts_heading">Texty licencí</string>
+    <string name="info_notices_heading">Právní upozornění</string>
 </resources>

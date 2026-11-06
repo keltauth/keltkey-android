@@ -52,11 +52,10 @@
     <string name="status_unknown">Estado desconocido</string>
     <string name="onboarding_service_limit">Android solo permite un número limitado de servicios activados (normalmente 5, incluido el servicio preferido). Si no puedes activar KeltKey, desactiva algún servicio que no uses.</string>
     <string name="onboarding_not_preferred">No configures %1$s como servicio preferido: no puede rellenar contraseñas.</string>
-    <string name="onboarding_create_heading">Crear una llave de acceso</string>
+    <string name="onboarding_create_heading">Crear una llave de acceso en este teléfono</string>
     <string name="onboarding_create">1. En tu navegador, abre un sitio web que admita llaves de acceso e inicia sesión en tu cuenta.\n2. En los ajustes de seguridad de la cuenta, elige añadir una llave de acceso.\n3. Android sugiere primero tu servicio preferido. Toca «Guardar de otra forma» → %1$s.</string>
     <string name="onboarding_create_try">Para hacer una primera prueba, usa el sitio web de demostración de llaves de acceso webauthn.io: introduce cualquier nombre de usuario y toca «Register».</string>
     <string name="info_computer_heading">Crear una llave de acceso desde un ordenador</string>
-    <string name="info_computer_summary">Escanear un código QR con este teléfono</string>
     <string name="info_computer_steps">1. En el navegador del ordenador, inicia sesión en el sitio web y elige añadir una llave de acceso. Cuando el navegador te ofrezca usar un teléfono u otro dispositivo, selecciona esa opción; se mostrará un código QR.\n2. Escanea el código QR con la cámara de este teléfono. Ambos dispositivos deben tener el Bluetooth activado.\n3. En el teléfono, elige %1$s (si no aparece, toca primero «Guardar de otra forma») y confirma con tu huella digital, tu cara o el bloqueo de pantalla.</string>
     <string name="attestation_heading">Atestación</string>
     <string name="attestation_toggle">Enviar atestación cuando un sitio web la solicite</string>
@@ -361,7 +360,11 @@
     <string name="strongbox_off_rejected">Los códigos de StrongBox se han rechazado tres veces seguidas para %1$s, así que este código usa el TEE. %2$s ya no prueba StrongBox para los códigos %1$s nuevos; puedes volver a StrongBox en Ajustes.</string>
     <string name="info_passkeys_intro">Las llaves de acceso te permiten iniciar sesión en sitios web sin contraseña. Una llave de acceso de %1$s no se puede exportar del hardware de tu teléfono, así que, al igual que una llave de seguridad física, no se puede sincronizar ni incluir en copias de seguridad.</string>
     <string name="info_keltkey_intro">%1$s guarda las claves secretas de tus llaves de acceso y, si quieres, de tus códigos TOTP, protegidas por el hardware de tu teléfono. Siempre que es posible, una clave se guarda en el chip de seguridad (StrongBox) del teléfono; si no, está protegida por el entorno de ejecución confiable (TEE) del teléfono. En ambos casos, la clave no se puede exportar del teléfono, ni siquiera %1$s puede hacerlo. Robarla requeriría manipular el hardware del teléfono, lo que muy probablemente se notaría.</string>
-    <string name="info_keltkey_passkeys">La clave privada de una llave de acceso está protegida por el StrongBox o el TEE del teléfono desde el momento en que se crea, así que nunca ha existido en ningún otro sitio. Como no se puede exportar, está tan segura como el hardware de tu teléfono pueda mantenerla.</string>
+    <string name="info_keltkey_passkeys">La clave privada de una llave de acceso está protegida por el StrongBox o el TEE del teléfono desde el momento en que se crea, así que nunca ha existido en ningún otro sitio. Como no se puede exportar, está tan segura como permite el hardware de tu teléfono.</string>
     <string name="info_keltkey_codes">La clave de un código TOTP viene de fuera, por ejemplo, del código QR del sitio web, de un secreto introducido a mano o de otra aplicación de autenticación, y se importa de forma que quede protegida por el StrongBox o el TEE del teléfono. A partir de ese momento, tampoco se puede exportar de tu teléfono, y robarla requeriría manipular el hardware. Pero existen copias en otros lugares: el sitio web también tiene que conocer la clave, porque es un secreto compartido, y la fuente de la que procede puede que aún la tenga. Tu teléfono solo puede garantizar que la clave no se pueda robar del propio teléfono.</string>
     <string name="info_open_tab">abrir la pestaña</string>
+    <string name="settings_provider_intro">Las aplicaciones y los navegadores solo pueden usar tus llaves de acceso de %1$s mientras %1$s esté activado como proveedor de llaves de acceso en los ajustes de Android. %1$s funciona junto con tu gestor de contraseñas, que sigue rellenando tus contraseñas:</string>
+    <string name="info_licenses_heading">Licencias de código abierto</string>
+    <string name="info_license_texts_heading">Textos de las licencias</string>
+    <string name="info_notices_heading">Avisos legales</string>
 </resources>

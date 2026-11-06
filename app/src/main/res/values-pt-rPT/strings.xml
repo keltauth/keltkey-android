@@ -52,11 +52,10 @@
     <string name="status_unknown">Estado desconhecido</string>
     <string name="onboarding_service_limit">O Android permite apenas um número limitado de serviços ativados (normalmente 5, incluindo o preferido). Se não conseguir ativar o KeltKey, desative um serviço que não utilize.</string>
     <string name="onboarding_not_preferred">Não defina %1$s como o seu serviço preferido: a app não consegue preencher palavras-passe.</string>
-    <string name="onboarding_create_heading">Criar uma chave de acesso</string>
+    <string name="onboarding_create_heading">Criar uma chave de acesso neste telemóvel</string>
     <string name="onboarding_create">1. No navegador, abra um Website que suporte chaves de acesso e inicie sessão na sua conta.\n2. Nas definições de segurança da conta, escolha adicionar uma chave de acesso.\n3. O Android sugere primeiro o seu serviço preferido. Toque em «Guardar de outra forma» → %1$s.</string>
     <string name="onboarding_create_try">Para uma primeira experiência, utilize o Website de demonstração de chaves de acesso webauthn.io: introduza qualquer nome de utilizador e toque em «Register».</string>
     <string name="info_computer_heading">Criar uma chave de acesso a partir de um computador</string>
-    <string name="info_computer_summary">Ler um código QR com este telemóvel</string>
     <string name="info_computer_steps">1. No navegador do computador, inicie sessão no Website e escolha adicionar uma chave de acesso. Quando o navegador se oferecer para utilizar um telemóvel ou outro dispositivo, escolha essa opção; é apresentado um código QR.\n2. Leia o código QR com a câmara deste telemóvel. Ambos os dispositivos precisam de ter o Bluetooth ativado.\n3. No telemóvel, escolha %1$s (se não aparecer na lista, toque primeiro em «Guardar de outra forma») e confirme com a sua impressão digital, o seu rosto ou o bloqueio de ecrã.</string>
     <string name="attestation_heading">Atestação</string>
     <string name="attestation_toggle">Enviar atestação quando um Website a pedir</string>
@@ -361,7 +360,11 @@
     <string name="strongbox_off_rejected">Os códigos do StrongBox foram rejeitados três vezes seguidas para %1$s, pelo que este código utiliza o TEE. %2$s deixou de tentar o StrongBox para códigos %1$s novos; pode voltar ao StrongBox nas Definições.</string>
     <string name="info_passkeys_intro">As chaves de acesso permitem-lhe iniciar sessão em Websites sem palavra-passe. Uma chave de acesso do %1$s não pode ser exportada do hardware do seu telemóvel, pelo que, tal como uma chave de segurança de hardware, não pode ser sincronizada nem incluída em cópias de segurança.</string>
     <string name="info_keltkey_intro">%1$s guarda as chaves secretas das suas chaves de acesso e, opcionalmente, dos códigos TOTP, protegidas pelo hardware do seu telemóvel. Sempre que possível, uma chave é guardada no chip de segurança (StrongBox) do telemóvel; caso contrário, é protegida pelo ambiente de execução fidedigno (TEE) do telemóvel. Em ambos os casos, a chave não pode ser exportada do telemóvel, nem sequer pelo %1$s. Roubá-la exigiria adulterar o hardware do telemóvel, o que muito provavelmente seria notado.</string>
-    <string name="info_keltkey_passkeys">A chave privada de uma chave de acesso é protegida pelo StrongBox ou pelo TEE do telemóvel desde o momento em que é criada, pelo que nunca existiu em mais nenhum lado. Como não pode ser exportada, está tão segura quanto o hardware do seu telemóvel a consegue manter.</string>
+    <string name="info_keltkey_passkeys">A chave privada de uma chave de acesso é protegida pelo StrongBox ou pelo TEE do telemóvel desde o momento em que é criada, pelo que nunca existiu em mais nenhum lado. Como não pode ser exportada, está tão segura quanto o hardware do seu telemóvel permite.</string>
     <string name="info_keltkey_codes">A chave de um código TOTP vem do exterior, por exemplo, do código QR do Website, de um segredo introduzido manualmente ou de outra app de autenticação, e é importada de forma a ficar protegida pelo StrongBox ou pelo TEE do telemóvel. A partir daí, também não pode ser exportada do seu telemóvel, e roubá-la exigiria adulterar o hardware. Mas existem cópias noutros locais: o Website também tem de conhecer a chave, porque é um segredo partilhado, e a origem de onde veio pode ainda tê-la. O seu telemóvel só consegue garantir que a chave não pode ser roubada a partir do próprio telemóvel.</string>
     <string name="info_open_tab">abrir o separador</string>
+    <string name="settings_provider_intro">As apps e os navegadores só podem utilizar as suas chaves de acesso do %1$s enquanto %1$s estiver ativado como fornecedor de chaves de acesso nas definições do Android. %1$s funciona em conjunto com o seu gestor de palavras-passe, que continua a preencher as suas palavras-passe:</string>
+    <string name="info_licenses_heading">Licenças de código aberto</string>
+    <string name="info_license_texts_heading">Textos das licenças</string>
+    <string name="info_notices_heading">Avisos legais</string>
 </resources>

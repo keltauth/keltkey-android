@@ -53,11 +53,10 @@
     <string name="status_unknown">状態不明</string>
     <string name="onboarding_service_limit">Android で有効にできるサービスの数には上限があります（通常は「優先するサービス」を含めて 5 つ）。KeltKey を有効にできない場合は、使用していないサービスを無効にしてください。</string>
     <string name="onboarding_not_preferred">%1$s を「優先するサービス」にしないでください。パスワードは自動入力できません。</string>
-    <string name="onboarding_create_heading">パスキーの作成</string>
+    <string name="onboarding_create_heading">このスマートフォンでのパスキーの作成</string>
     <string name="onboarding_create">1. ブラウザで、パスキーに対応しているサイトを開き、アカウントにログインしてください。\n2. アカウントのセキュリティ設定で、パスキーの追加を選択してください。\n3. Android は最初に「優先するサービス」を提案します。「別の方法を保存」→ %1$s の順にタップしてください。</string>
     <string name="onboarding_create_try">初めて試す場合は、パスキーのデモサイト webauthn.io を使用してください。任意のユーザー名を入力して、「Register」をタップしてください。</string>
     <string name="info_computer_heading">パソコンからのパスキーの作成</string>
-    <string name="info_computer_summary">このスマートフォンで QR コードをスキャン</string>
     <string name="info_computer_steps">1. パソコンのブラウザでサイトにログインし、パスキーの追加を選択してください。スマートフォンや別のデバイスを使用するオプションがブラウザに表示されたら、それを選択してください。QR コードが表示されます。\n2. このスマートフォンのカメラで QR コードをスキャンしてください。両方のデバイスで Bluetooth を ON にする必要があります。\n3. スマートフォンで %1$s を選択し（表示されない場合は、先に「別の方法を保存」をタップします）、指紋、顔、または画面ロックで確認してください。</string>
     <string name="attestation_heading">構成証明</string>
     <string name="attestation_toggle">サイトから求められたときに構成証明を送信</string>
@@ -338,7 +337,11 @@
     <string name="strongbox_off_rejected">%1$s で StrongBox のコードが 3 回連続で拒否されたため、このコードは TEE を使用します。%2$s は新しい %1$s コードで StrongBox を試さなくなりました。「設定」でいつでも StrongBox に戻せます。</string>
     <string name="info_passkeys_intro">パスキーを使うと、パスワードなしでサイトにログインできます。%1$s のパスキーはスマートフォンのハードウェアからエクスポートできないため、ハードウェア セキュリティ キーと同じように、同期もバックアップもできません。</string>
     <string name="info_keltkey_intro">%1$s は、パスキーと、必要に応じて TOTP コードの秘密鍵を、スマートフォンのハードウェアによって保護された状態で保管します。可能な場合、鍵はスマートフォンのセキュリティ チップ（StrongBox）に保管され、そうでない場合はスマートフォンの Trusted Execution Environment（TEE）によって保護されます。いずれの場合も、鍵をスマートフォンからエクスポートすることはできません（%1$s でもできません）。鍵を盗むにはスマートフォンのハードウェアを改ざんする必要があり、その場合はほぼ確実に気付かれます。</string>
-    <string name="info_keltkey_passkeys">パスキーの秘密鍵は、作成された時点からスマートフォンの StrongBox または TEE によって保護されているため、ほかの場所に存在したことはありません。エクスポートできないため、スマートフォンのハードウェアが守れる限り安全です。</string>
+    <string name="info_keltkey_passkeys">パスキーの秘密鍵は、作成された時点からスマートフォンの StrongBox または TEE によって保護されているため、ほかの場所に存在したことはありません。エクスポートできないため、スマートフォンのハードウェアが許す限り安全です。</string>
     <string name="info_keltkey_codes">TOTP コードの鍵は、サイトの QR コード、入力したシークレット、別の認証システム アプリなど外部から取り込まれ、スマートフォンの StrongBox または TEE によって保護されるようにインポートされます。それ以降は、この鍵もスマートフォンからエクスポートできず、盗むにはハードウェアを改ざんする必要があります。ただし、コピーはほかの場所にも存在します。共有シークレットであるためサイトも鍵を知っている必要があり、取り込み元にもまだ残っている可能性があります。スマートフォンが保証できるのは、スマートフォン自体から鍵が盗まれないことだけです。</string>
     <string name="info_open_tab">タブを開く</string>
+    <string name="settings_provider_intro">アプリやブラウザで %1$s のパスキーを使用できるのは、Android の設定で %1$s がパスキー プロバイダとして有効になっている間だけです。%1$s はパスワード マネージャーと併用でき、パスワードは引き続きパスワード マネージャーが自動入力します。</string>
+    <string name="info_licenses_heading">オープンソース ライセンス</string>
+    <string name="info_license_texts_heading">ライセンス条文</string>
+    <string name="info_notices_heading">法的通知</string>
 </resources>

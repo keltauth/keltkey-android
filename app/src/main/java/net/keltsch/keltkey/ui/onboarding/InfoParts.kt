@@ -124,15 +124,14 @@ fun AcceptedStatement(statement: String, confirmedOn: String) {
 }
 
 /**
- * A collapsible section (welcome-gate-info-page T9); [warning] gives the red Warning variant. The
- * header is one TalkBack heading with [title], [summary] if any (setup-settings-info-tabs §7: the Warning
- * section has none) and its expansion state, toggled by "show" / "hide", as the Recently deleted header.
- * No animation.
+ * A collapsible section of the Info page (welcome-gate-info-page T9); [warning] gives the red Warning
+ * variant. Its two callers are the Warning section of every Info tab and *Open-source licenses* on the
+ * KeltKey tab (setup-settings-info-tabs M26, M27, §7). The header is one TalkBack heading with [title] and
+ * its expansion state, toggled by "show" / "hide", as the trash header; no summary line. No animation.
  */
 @Composable
 fun InfoSection(
     title: String,
-    summary: String?,
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
@@ -162,10 +161,7 @@ fun InfoSection(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleLarge)
-                if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium)
-            }
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
         }
         if (expanded) {

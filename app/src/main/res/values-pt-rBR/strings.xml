@@ -52,11 +52,10 @@
     <string name="status_unknown">Status desconhecido</string>
     <string name="onboarding_service_limit">O Android permite apenas um número limitado de serviços ativados (geralmente 5, incluindo o preferido). Se você não conseguir ativar o KeltKey, desative um serviço que não usa.</string>
     <string name="onboarding_not_preferred">Não defina %1$s como seu serviço preferido: ele não consegue preencher senhas.</string>
-    <string name="onboarding_create_heading">Criar uma chave de acesso</string>
+    <string name="onboarding_create_heading">Criar uma chave de acesso neste smartphone</string>
     <string name="onboarding_create">1. No navegador, abra um site compatível com chaves de acesso e faça login na sua conta.\n2. Nas configurações de segurança da conta, escolha adicionar uma chave de acesso.\n3. O Android sugere primeiro seu serviço preferido. Toque em “Salvar de outra forma” → %1$s.</string>
     <string name="onboarding_create_try">Para fazer um primeiro teste, use o site de demonstração de chaves de acesso webauthn.io: digite qualquer nome de usuário e toque em “Register”.</string>
     <string name="info_computer_heading">Criar uma chave de acesso pelo computador</string>
-    <string name="info_computer_summary">Ler um código QR com este smartphone</string>
     <string name="info_computer_steps">1. No navegador do computador, faça login no site e escolha adicionar uma chave de acesso. Quando o navegador oferecer a opção de usar um smartphone ou outro dispositivo, selecione essa opção; um código QR vai aparecer.\n2. Leia o código QR com a câmera deste smartphone. O Bluetooth precisa estar ativado nos dois dispositivos.\n3. No smartphone, escolha %1$s (se ele não aparecer na lista, toque primeiro em “Salvar de outra forma”) e confirme com sua impressão digital, seu rosto ou o bloqueio de tela.</string>
     <string name="attestation_heading">Atestação</string>
     <string name="attestation_toggle">Enviar atestação quando um site solicitar</string>
@@ -361,7 +360,11 @@
     <string name="strongbox_off_rejected">Os códigos do StrongBox foram rejeitados três vezes seguidas para %1$s, então este código usa o TEE. O %2$s não tenta mais o StrongBox para novos códigos %1$s; você pode voltar ao StrongBox em Configurações.</string>
     <string name="info_passkeys_intro">As chaves de acesso permitem fazer login em sites sem senha. Uma chave de acesso do %1$s não pode ser exportada do hardware do seu smartphone, por isso, assim como uma chave de segurança de hardware, ela não pode ser sincronizada nem incluída em backups.</string>
     <string name="info_keltkey_intro">%1$s guarda as chaves secretas das suas chaves de acesso e, opcionalmente, dos códigos TOTP, protegidas pelo hardware do seu smartphone. Sempre que possível, uma chave fica armazenada no chip de segurança (StrongBox) do smartphone; caso contrário, ela fica protegida pelo ambiente de execução confiável (TEE) do smartphone. Em ambos os casos, a chave não pode ser exportada do smartphone, nem mesmo pelo %1$s. Roubá-la exigiria adulterar o hardware do smartphone, o que muito provavelmente seria notado.</string>
-    <string name="info_keltkey_passkeys">A chave privada de uma chave de acesso fica protegida pelo StrongBox ou pelo TEE do smartphone desde o momento em que é criada, por isso nunca existiu em nenhum outro lugar. Como ela não pode ser exportada, está tão segura quanto o hardware do seu smartphone consegue mantê-la.</string>
+    <string name="info_keltkey_passkeys">A chave privada de uma chave de acesso fica protegida pelo StrongBox ou pelo TEE do smartphone desde o momento em que é criada, por isso nunca existiu em nenhum outro lugar. Como ela não pode ser exportada, está tão segura quanto o hardware do seu smartphone permite.</string>
     <string name="info_keltkey_codes">A chave de um código TOTP vem de fora, por exemplo, do QR code do site, de um segredo digitado ou de outro app autenticador, e é importada de forma a ficar protegida pelo StrongBox ou pelo TEE do smartphone. A partir daí, ela também não pode ser exportada do seu smartphone, e roubá-la exigiria adulterar o hardware. Mas existem cópias em outros lugares: o site também precisa conhecer a chave, porque ela é um segredo compartilhado, e a origem de onde ela veio talvez ainda a tenha. Seu smartphone só pode garantir que a chave não seja roubada do próprio smartphone.</string>
     <string name="info_open_tab">abrir a guia</string>
+    <string name="settings_provider_intro">Apps e navegadores só podem usar suas chaves de acesso do %1$s enquanto %1$s estiver ativado como provedor de chaves de acesso nas configurações do Android. %1$s funciona junto com seu gerenciador de senhas, que continua preenchendo suas senhas:</string>
+    <string name="info_licenses_heading">Licenças de código aberto</string>
+    <string name="info_license_texts_heading">Textos das licenças</string>
+    <string name="info_notices_heading">Avisos legais</string>
 </resources>

@@ -53,11 +53,10 @@
     <string name="status_unknown">Tila tuntematon</string>
     <string name="onboarding_service_limit">Android sallii vain rajallisen määrän päällä olevia palveluita (yleensä 5, haluamasi palvelu mukaan lukien). Jos et voi laittaa KeltKey-sovellusta päälle, laita pois päältä jokin palvelu, jota et käytä.</string>
     <string name="onboarding_not_preferred">Älä valitse %1$s-sovellusta haluamaksesi palveluksi: se ei voi täyttää salasanoja.</string>
-    <string name="onboarding_create_heading">Avainkoodin luominen</string>
+    <string name="onboarding_create_heading">Avainkoodin luominen tällä puhelimella</string>
     <string name="onboarding_create">1. Avaa selaimessa sivusto, joka tukee avainkoodeja, ja kirjaudu sisään tilillesi.\n2. Valitse tilin tietoturva-asetuksista avainkoodin lisääminen.\n3. Android ehdottaa ensin haluamaasi palvelua. Napauta ”Tallenna eri tavalla” → %1$s.</string>
     <string name="onboarding_create_try">Kokeile ensin avainkoodien esittelysivustoa webauthn.io: kirjoita mikä tahansa käyttäjänimi ja napauta ”Register”.</string>
     <string name="info_computer_heading">Avainkoodin luominen tietokoneelta</string>
-    <string name="info_computer_summary">Skannaa QR-koodi tällä puhelimella</string>
     <string name="info_computer_steps">1. Kirjaudu sisään sivustolle tietokoneen selaimessa ja valitse avainkoodin lisääminen. Kun selain tarjoaa puhelimen tai muun laitteen käyttöä, valitse se; selain näyttää QR-koodin.\n2. Skannaa QR-koodi tämän puhelimen kameralla. Bluetoothin täytyy olla päällä molemmissa laitteissa.\n3. Valitse puhelimella %1$s (jos sitä ei näy luettelossa, napauta ensin ”Tallenna eri tavalla”) ja vahvista sormenjäljellä, kasvoilla tai näytön lukituksella.</string>
     <string name="attestation_heading">Attestointi</string>
     <string name="attestation_toggle">Lähetä attestointi, kun sivusto pyytää sitä</string>
@@ -350,7 +349,11 @@
     <string name="strongbox_off_rejected">StrongBoxin koodit hylättiin kolme kertaa peräkkäin (%1$s), joten tämä koodi käyttää TEE:tä. %2$s-sovellus ei enää kokeile StrongBoxia uusille %1$s-koodeille; voit vaihtaa takaisin StrongBoxiin Asetuksissa.</string>
     <string name="info_passkeys_intro">Avainkoodien avulla voit kirjautua sivustoille ilman salasanaa. Avainkoodia ei voi viedä puhelimesi laitteistosta %1$s-sovelluksessa, joten fyysisen suojausavaimen tavoin sitä ei voi synkronoida eikä varmuuskopioida.</string>
     <string name="info_keltkey_intro">%1$s-sovellus säilyttää avainkoodiesi ja halutessasi myös TOTP-koodien salaiset avaimet puhelimesi laitteiston suojaamina. Aina kun mahdollista, avainta säilytetään puhelimen suojaussirussa (StrongBox); muuten se on puhelimen luotetun suoritusympäristön (TEE) suojaama. Kummassakin tapauksessa avainta ei voi viedä puhelimesta, ei edes %1$s-sovellus. Sen varastaminen vaatisi puhelimen laitteiston peukalointia, mikä todennäköisesti huomattaisiin.</string>
-    <string name="info_keltkey_passkeys">Avainkoodin yksityinen avain on puhelimen StrongBoxin tai TEE:n suojaama siitä hetkestä lähtien, kun se luodaan, joten se ei ole koskaan ollut olemassa missään muualla. Koska sitä ei voi viedä, se on niin turvassa kuin puhelimesi laitteisto pystyy sen pitämään.</string>
+    <string name="info_keltkey_passkeys">Avainkoodin yksityinen avain on puhelimen StrongBoxin tai TEE:n suojaama siitä hetkestä lähtien, kun se luodaan, joten se ei ole koskaan ollut olemassa missään muualla. Koska sitä ei voi viedä, se on niin turvassa kuin puhelimesi laitteisto sallii.</string>
     <string name="info_keltkey_codes">TOTP-koodin avain tulee ulkopuolelta, esimerkiksi sivuston QR-koodista, kirjoitetusta salaisuudesta tai toisesta todennussovelluksesta, ja se tuodaan niin, että se on puhelimen StrongBoxin tai TEE:n suojaama. Siitä lähtien sitäkään ei voi viedä puhelimestasi, ja sen varastaminen vaatisi laitteiston peukalointia. Avaimesta on kuitenkin kopioita muualla: sivuston täytyy myös tuntea avain, koska se on jaettu salaisuus, ja lähde, josta se tuli, voi yhä säilyttää sitä. Puhelimesi voi taata vain sen, ettei avainta voi varastaa itse puhelimesta.</string>
     <string name="info_open_tab">avaa välilehti</string>
+    <string name="settings_provider_intro">Sovellukset ja selaimet voivat käyttää %1$s-avainkoodejasi vain, kun %1$s on laitettu päälle avainkoodien tarjoajaksi Androidin asetuksissa. %1$s toimii salasanojen ylläpito-ohjelmasi rinnalla, ja ylläpito-ohjelma täyttää salasanasi edelleen:</string>
+    <string name="info_licenses_heading">Avoimen lähdekoodin lisenssit</string>
+    <string name="info_license_texts_heading">Lisenssitekstit</string>
+    <string name="info_notices_heading">Oikeudelliset huomautukset</string>
 </resources>

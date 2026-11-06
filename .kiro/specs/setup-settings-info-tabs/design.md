@@ -614,7 +614,7 @@ fun LicensesContent(state: LicensesState)
 - `third_party_notices.json` is an object with the required array `notices`; each notice needs the strings `uniqueId` and `content`; `version` is optional and `path` is not shown. A blank `content` is skipped; the same content twice for one `uniqueId` is kept once. `partName` is the `name` of the part with that `uniqueId`; else of the part whose `uniqueId` is the notice's without a trailing `-android` or `-jvm` (the plugin reports Kotlin Multiplatform artifacts under their root coordinate); else the `uniqueId`. Notices are sorted by `partName`, then by `uniqueId`.
 - A missing required field or a wrong type throws `JSONException`.
 
-**Loading.** `InfoScreen` holds `val licenses by produceState<LicensesState>(LicensesState.Loading) { value = withContext(Dispatchers.IO) { loadLicenses(context.resources) } }` with `context = LocalContext.current`, so the files are read once per visit of the Info page, off the main thread. `loadLicenses` catches `Resources.NotFoundException`, `IOException` and `JSONException`, logs ERROR `Info: cannot read the open-source licenses (${e.javaClass.simpleName})` and returns `Failed`; the failure is recoverable and the rest of the Info page is unaffected. A cancellation (the page left while loading) is not caught.
+**Loading.** `InfoScreen` holds `val licenses by produceState<LicensesState>(LicensesState.Loading) { value = withContext(Dispatchers.IO) { loadLicenses(resources) } }` with `resources = LocalResources.current` (configuration-aware, unlike `LocalContext.current.resources`, which lint's `LocalContextResourcesRead` flags), so the files are read once per visit of the Info page, off the main thread. `loadLicenses` catches `Resources.NotFoundException`, `IOException` and `JSONException`, logs ERROR `Info: cannot read the open-source licenses (${e.javaClass.simpleName})` and returns `Failed`; the failure is recoverable and the rest of the Info page is unaffected. A cancellation (the page left while loading) is not caught.
 
 **Content** (`LicensesContent`, inside the section's 12 dp column), for `Loaded`:
 
@@ -891,6 +891,7 @@ With this configuration the trial run lists 105 entries for `release` (104 depen
 abstract class CollectLicenseTexts : DefaultTask() {
     @get:Input abstract val artifactIds: ListProperty<String>               // "group:name:version", in the order of artifactFiles
     @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val artifactFiles: ConfigurableFileCollection
+    @get:Internal abstract val artifactList: ListProperty<File>             // the same files as a list, paired by index with artifactIds
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val keltKeyLicense: RegularFileProperty
     @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
     @TaskAction fun collect() { /* below */ }
@@ -902,7 +903,8 @@ androidComponents {
         val task = tasks.register<CollectLicenseTexts>("collect${name}LicenseTexts") {
             val artifacts = variant.runtimeConfiguration.incoming.artifacts.resolvedArtifacts
             artifactIds.set(artifacts.map { all -> all.map { it.id.componentIdentifier.displayName } })
-            artifactFiles.from(artifacts.map { all -> all.map { it.file } })
+            artifactList.set(artifacts.map { all -> all.map { it.file } })
+            artifactFiles.from(artifactList)
             keltKeyLicense.set(rootProject.layout.projectDirectory.file("LICENSE"))
             outputDirectory.set(layout.buildDirectory.dir("generated/licenseTexts/${variant.name}/res"))
         }
@@ -911,7 +913,7 @@ androidComponents {
 }
 ```
 
-`variant.runtimeConfiguration.incoming.artifacts` yields the `.aar` and `.jar` files of the variant's runtime classpath with their module ids (confirmed in the trial run for `releaseRuntimeClasspath`: `camera-core-1.6.2.aar`, `kotlin-stdlib-2.4.21.jar`, `jakarta.inject-api-2.0.1.jar`, …). Both inputs come from the same `resolvedArtifacts` provider and are paired by index; a different count fails the task. The action:
+`variant.runtimeConfiguration.incoming.artifacts` yields the `.aar` and `.jar` files of the variant's runtime classpath with their module ids (confirmed in the trial run for `releaseRuntimeClasspath`: `camera-core-1.6.2.aar`, `kotlin-stdlib-2.4.21.jar`, `jakarta.inject-api-2.0.1.jar`, …). `artifactIds` and `artifactList` come from the same `resolvedArtifacts` provider and are paired by index; a different count fails the task. The pairing uses the list, not `artifactFiles`, because a file collection drops duplicates: `releaseRuntimeClasspath` resolves `androidx.core:core:1.19.1` and `androidx.lifecycle:lifecycle-livedata:2.11.0` twice each with the same file (106 artifacts, 104 files); repeated id-and-file pairs are scanned once. `artifactFiles` only fingerprints the files for up-to-date checks. The action:
 
 1. clears `outputDirectory` and copies `keltKeyLicense` byte for byte to `raw/keltkey_license.txt`;
 2. opens each artifact as a zip: a `.jar` with its entries, an `.aar` with its root entries and the entries of every `.jar` inside it (`classes.jar`, `libs/*.jar`); other files are skipped with an INFO log. An entry is a NOTICE file when its last path segment matches `(?i)NOTICE(\.(txt|md))?`;

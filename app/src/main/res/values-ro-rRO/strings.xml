@@ -52,11 +52,10 @@
     <string name="status_unknown">Stare necunoscută</string>
     <string name="onboarding_service_limit">Android permite doar un număr limitat de servicii activate (de obicei 5, inclusiv cel preferat). Dacă nu poți activa KeltKey, dezactivează un serviciu pe care nu îl folosești.</string>
     <string name="onboarding_not_preferred">Nu seta %1$s ca serviciu preferat: nu poate completa parole.</string>
-    <string name="onboarding_create_heading">Crearea unei chei de acces</string>
+    <string name="onboarding_create_heading">Crearea unei chei de acces pe acest telefon</string>
     <string name="onboarding_create">1. În browser, deschide un site care acceptă chei de acces și conectează-te la cont.\n2. În setările de securitate ale contului, alege să adaugi o cheie de acces.\n3. Android îți sugerează mai întâi serviciul preferat. Atinge „Salvează altfel” → %1$s.</string>
     <string name="onboarding_create_try">Pentru o primă încercare, folosește site-ul demonstrativ pentru chei de acces webauthn.io: introdu orice nume de utilizator și atinge „Register”.</string>
     <string name="info_computer_heading">Crearea unei chei de acces de pe un computer</string>
-    <string name="info_computer_summary">Scanează un cod QR cu acest telefon</string>
     <string name="info_computer_steps">1. În browserul computerului, conectează-te la site și alege să adaugi o cheie de acces. Când browserul îți oferă opțiunea de a folosi un telefon sau alt dispozitiv, alege-o; va afișa un cod QR.\n2. Scanează codul QR cu camera acestui telefon. Ambele dispozitive trebuie să aibă Bluetooth activat.\n3. Pe telefon, alege %1$s (dacă nu apare în listă, atinge mai întâi „Salvează altfel”) și confirmă cu amprenta, fața sau blocarea ecranului.</string>
     <string name="attestation_heading">Atestare</string>
     <string name="attestation_toggle">Trimite atestarea când un site o solicită</string>
@@ -361,7 +360,11 @@
     <string name="strongbox_off_rejected">Codurile din StrongBox au fost respinse de trei ori la rând pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reveni la StrongBox în Setări.</string>
     <string name="info_passkeys_intro">Cheile de acces îți permit să te conectezi la site-uri fără parolă. O cheie de acces din aplicația %1$s nu poate fi exportată din hardware-ul telefonului tău, așa că, la fel ca o cheie de securitate hardware, nu poate fi nici sincronizată, nici inclusă într-o copie de rezervă.</string>
     <string name="info_keltkey_intro">Aplicația %1$s păstrează cheile secrete ale cheilor tale de acces și, opțional, ale codurilor TOTP, protejate de hardware-ul telefonului. Când este posibil, o cheie este păstrată în cipul de securitate (StrongBox) al telefonului; altfel, este protejată de mediul de execuție de încredere (TEE) al telefonului. În ambele cazuri, cheia nu poate fi exportată din telefon, nici măcar de aplicația %1$s. Furtul ei ar necesita modificarea fizică a hardware-ului telefonului, lucru care cel mai probabil ar fi observat.</string>
-    <string name="info_keltkey_passkeys">Cheia privată a unei chei de acces este protejată de StrongBox-ul sau TEE-ul telefonului din momentul în care este creată, așa că nu a existat niciodată în altă parte. Deoarece nu poate fi exportată, este la fel de sigură pe cât o poate păstra hardware-ul telefonului tău.</string>
+    <string name="info_keltkey_passkeys">Cheia privată a unei chei de acces este protejată de StrongBox-ul sau TEE-ul telefonului din momentul în care este creată, așa că nu a existat niciodată în altă parte. Deoarece nu poate fi exportată, este atât de sigură cât permite hardware-ul telefonului tău.</string>
     <string name="info_keltkey_codes">Cheia unui cod TOTP vine din exterior, de exemplu din codul QR al site-ului, dintr-un secret introdus manual sau din altă aplicație de autentificare, și este importată astfel încât să fie protejată de StrongBox-ul sau TEE-ul telefonului. De atunci, nici ea nu mai poate fi exportată din telefonul tău, iar furtul ei ar necesita modificarea fizică a hardware-ului. Dar există copii în altă parte: și site-ul trebuie să cunoască cheia, pentru că este un secret comun, iar sursa din care provine o poate avea în continuare. Telefonul tău poate garanta doar că cheia nu poate fi furată din telefonul însuși.</string>
     <string name="info_open_tab">deschide fila</string>
+    <string name="settings_provider_intro">Aplicațiile și browserele pot folosi cheile tale de acces %1$s doar cât timp %1$s este activat ca furnizor de chei de acces în setările Android. %1$s funcționează alături de managerul tău de parole, care continuă să-ți completeze parolele:</string>
+    <string name="info_licenses_heading">Licențe open source</string>
+    <string name="info_license_texts_heading">Textele licențelor</string>
+    <string name="info_notices_heading">Mențiuni legale</string>
 </resources>

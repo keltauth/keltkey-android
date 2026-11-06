@@ -52,11 +52,10 @@
     <string name="status_unknown">Stato sconosciuto</string>
     <string name="onboarding_service_limit">Android consente solo un numero limitato di servizi attivi (di solito 5, compreso il servizio preferito). Se non riesci ad attivare KeltKey, disattiva un servizio che non usi.</string>
     <string name="onboarding_not_preferred">Non impostare %1$s come servizio preferito: non può compilare le password.</string>
-    <string name="onboarding_create_heading">Creare una passkey</string>
+    <string name="onboarding_create_heading">Creare una passkey su questo telefono</string>
     <string name="onboarding_create">1. Nel browser, apri un sito che supporta le passkey e accedi al tuo account.\n2. Nelle impostazioni di sicurezza dell’account, scegli di aggiungere una passkey.\n3. Android propone prima il tuo servizio preferito. Tocca «Salva in altro modo» → %1$s.</string>
     <string name="onboarding_create_try">Per una prima prova, usa il sito dimostrativo di passkey webauthn.io: inserisci un nome utente qualsiasi e tocca «Register».</string>
     <string name="info_computer_heading">Creare una passkey da un computer</string>
-    <string name="info_computer_summary">Scansiona un codice QR con questo telefono</string>
     <string name="info_computer_steps">1. Nel browser del computer, accedi al sito e scegli di aggiungere una passkey. Quando il browser propone di usare un telefono o un altro dispositivo, seleziona questa opzione; verrà mostrato un codice QR.\n2. Scansiona il codice QR con la fotocamera di questo telefono. Il Bluetooth deve essere attivo su entrambi i dispositivi.\n3. Sul telefono, scegli %1$s (se non è nell’elenco, tocca prima «Salva in altro modo») e conferma con l’impronta, il volto o il blocco schermo.</string>
     <string name="attestation_heading">Attestazione</string>
     <string name="attestation_toggle">Invia l’attestazione quando un sito la richiede</string>
@@ -361,7 +360,11 @@
     <string name="strongbox_off_rejected">I codici da StrongBox sono stati rifiutati tre volte di seguito per %1$s, quindi questo codice usa il TEE. %2$s non prova più StrongBox per i nuovi codici %1$s; puoi tornare a StrongBox nelle Impostazioni.</string>
     <string name="info_passkeys_intro">Le passkey ti permettono di accedere ai siti senza password. Una passkey di %1$s non può essere esportata dall’hardware del tuo telefono, quindi, come un token di sicurezza hardware, non può essere né sincronizzata né inclusa in un backup.</string>
     <string name="info_keltkey_intro">%1$s conserva le chiavi segrete delle tue passkey, e facoltativamente dei codici TOTP, protette dall’hardware del tuo telefono. Quando possibile, una chiave è conservata nel chip di sicurezza (StrongBox) del telefono; altrimenti è protetta dal Trusted Execution Environment (TEE) del telefono. In entrambi i casi la chiave non può essere esportata dal telefono, nemmeno da %1$s. Rubarla richiederebbe di manomettere l’hardware del telefono, cosa che molto probabilmente verrebbe notata.</string>
-    <string name="info_keltkey_passkeys">La chiave di una passkey è protetta dallo StrongBox o dal TEE del telefono fin dal momento in cui viene creata, quindi non è mai esistita altrove. Poiché non può essere esportata, è al sicuro quanto l’hardware del tuo telefono riesce a custodirla.</string>
+    <string name="info_keltkey_passkeys">La chiave di una passkey è protetta dallo StrongBox o dal TEE del telefono fin dal momento in cui viene creata, quindi non è mai esistita altrove. Poiché non può essere esportata, è al sicuro quanto l’hardware del tuo telefono consente.</string>
     <string name="info_keltkey_codes">La chiave di un codice TOTP arriva dall’esterno, ad esempio dal codice QR del sito, da un segreto digitato o da un’altra app di autenticazione, e viene importata in modo da essere protetta dallo StrongBox o dal TEE del telefono. Da quel momento non può essere esportata nemmeno lei dal tuo telefono, e rubarla richiederebbe di manomettere l’hardware. Ma ne esistono copie altrove: anche il sito deve conoscere la chiave, perché è un segreto condiviso, e la fonte da cui proviene potrebbe averla ancora. Il tuo telefono può solo garantire che la chiave non possa essere rubata dal telefono stesso.</string>
     <string name="info_open_tab">aprire la scheda</string>
+    <string name="settings_provider_intro">App e browser possono usare le tue passkey di %1$s solo mentre %1$s è attivo come fornitore di passkey nelle impostazioni di Android. %1$s funziona insieme al tuo gestore delle password, che continua a compilare le tue password:</string>
+    <string name="info_licenses_heading">Licenze open source</string>
+    <string name="info_license_texts_heading">Testi delle licenze</string>
+    <string name="info_notices_heading">Note legali</string>
 </resources>

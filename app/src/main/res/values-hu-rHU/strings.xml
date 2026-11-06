@@ -52,11 +52,10 @@
     <string name="status_unknown">Ismeretlen állapot</string>
     <string name="onboarding_service_limit">Az Android csak korlátozott számú szolgáltatás bekapcsolását engedélyezi (általában 5 szolgáltatást, az előnyben részesítettel együtt). Ha nem tudja bekapcsolni a KeltKey alkalmazást, kapcsoljon ki egy nem használt szolgáltatást.</string>
     <string name="onboarding_not_preferred">Ne a(z) %1$s legyen az előnyben részesített szolgáltatás: nem tud jelszavakat kitölteni.</string>
-    <string name="onboarding_create_heading">Azonosítókulcs létrehozása</string>
+    <string name="onboarding_create_heading">Azonosítókulcs létrehozása ezen a telefonon</string>
     <string name="onboarding_create">1. Nyisson meg a böngészőben egy azonosítókulcsokat támogató webhelyet, és jelentkezzen be a fiókjába.\n2. A fiók biztonsági beállításaiban válassza azonosítókulcs hozzáadását.\n3. Az Android először az előnyben részesített szolgáltatást javasolja. Koppintson a következőre: „Mentés más módon” → %1$s.</string>
     <string name="onboarding_create_try">Első próbaként használja a webauthn.io azonosítókulcs-demóoldalt: adjon meg bármilyen felhasználónevet, és koppintson a „Register” gombra.</string>
     <string name="info_computer_heading">Azonosítókulcs létrehozása számítógépről</string>
-    <string name="info_computer_summary">QR-kód beolvasása ezzel a telefonnal</string>
     <string name="info_computer_steps">1. A számítógép böngészőjében jelentkezzen be a webhelyre, és válassza azonosítókulcs hozzáadását. Amikor a böngésző felajánlja egy telefon vagy más eszköz használatát, válassza ezt; ekkor egy QR-kód jelenik meg.\n2. Olvassa be a QR-kódot ennek a telefonnak a kamerájával. Mindkét eszközön legyen bekapcsolva a Bluetooth.\n3. A telefonon válassza a(z) %1$s lehetőséget (ha nem szerepel a listában, előbb koppintson a következőre: „Mentés más módon”), majd erősítse meg ujjlenyomattal, arccal vagy képernyőzárral.</string>
     <string name="attestation_heading">Tanúsítás</string>
     <string name="attestation_toggle">Tanúsítás küldése, ha egy webhely kéri</string>
@@ -349,7 +348,11 @@
     <string name="strongbox_off_rejected">A StrongBoxból származó kódokat háromszor egymás után elutasították a következőnél: %1$s, ezért ez a kód a TEE-t használja. A(z) %2$s alkalmazás már nem próbálja a StrongBoxot az új %1$s kódokhoz; a Beállításokban visszaválthat a StrongBoxra.</string>
     <string name="info_passkeys_intro">Az azonosítókulcsokkal jelszó nélkül jelentkezhet be webhelyekre. A(z) %1$s alkalmazás azonosítókulcsa nem exportálható a telefon hardveréből, így egy hardveres biztonsági kulcshoz hasonlóan sem szinkronizálni, sem biztonsági mentésbe tenni nem lehet.</string>
     <string name="info_keltkey_intro">A(z) %1$s alkalmazás az Ön azonosítókulcsainak és igény szerint a TOTP-kódoknak a titkos kulcsait a telefon hardvere által védve tárolja. Ahol lehetséges, a kulcs a telefon biztonsági chipjében (StrongBox) tárolódik; egyébként a telefon megbízható végrehajtási környezete (TEE) védi. A kulcs mindkét esetben nem exportálható a telefonról, még a(z) %1$s alkalmazás sem tudja exportálni. Az ellopásához a telefon hardverét kellene manipulálni, ami nagy valószínűséggel kiderülne.</string>
-    <string name="info_keltkey_passkeys">Az azonosítókulcs titkos kulcsát a létrehozása pillanatától a telefon StrongBoxa vagy TEE-je védi, így soha nem létezett máshol. Mivel nem exportálható, olyan biztonságban van, amennyire a telefon hardvere meg tudja őrizni.</string>
+    <string name="info_keltkey_passkeys">Az azonosítókulcs titkos kulcsát a létrehozása pillanatától a telefon StrongBoxa vagy TEE-je védi, így soha nem létezett máshol. Mivel nem exportálható, olyan biztonságban van, amennyire a telefon hardvere lehetővé teszi.</string>
     <string name="info_keltkey_codes">A TOTP-kód kulcsa kívülről érkezik, például a webhely QR-kódjából, egy begépelt titokból vagy egy másik hitelesítő alkalmazásból, és úgy kerül importálásra, hogy a telefon StrongBoxa vagy TEE-je védje. Ettől kezdve ez sem exportálható a telefonról, és az ellopásához a hardvert kellene manipulálni. Máshol azonban léteznek másolatai: a webhelynek is ismernie kell a kulcsot, mert közös titokról van szó, és a forrás, ahonnan származik, még őrizheti. A telefon csak azt tudja garantálni, hogy a kulcsot magáról a telefonról ne lehessen ellopni.</string>
     <string name="info_open_tab">lap megnyitása</string>
+    <string name="settings_provider_intro">Az alkalmazások és a böngészők csak akkor használhatják a(z) %1$s azonosítókulcsait, ha a(z) %1$s be van kapcsolva azonosítókulcs-szolgáltatóként az Android beállításaiban. A(z) %1$s a jelszókezelője mellett működik, amely továbbra is kitölti a jelszavait:</string>
+    <string name="info_licenses_heading">Nyílt forráskódú licencek</string>
+    <string name="info_license_texts_heading">Licencszövegek</string>
+    <string name="info_notices_heading">Jogi közlemények</string>
 </resources>

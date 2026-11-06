@@ -52,11 +52,10 @@
     <string name="status_unknown">Ukjent status</string>
     <string name="onboarding_service_limit">Android tillater bare et begrenset antall aktiverte tjenester (vanligvis 5, inkludert den foretrukne tjenesten). Hvis du ikke får slått på KeltKey, kan du slå av en tjeneste du ikke bruker.</string>
     <string name="onboarding_not_preferred">Ikke gjør %1$s til foretrukket tjeneste: Den kan ikke fylle ut passord.</string>
-    <string name="onboarding_create_heading">Slik oppretter du en passnøkkel</string>
+    <string name="onboarding_create_heading">Slik oppretter du en passnøkkel på denne telefonen</string>
     <string name="onboarding_create">1. Åpne et nettsted som støtter passnøkler, i nettleseren din, og logg på kontoen din.\n2. Velg å legge til en passnøkkel i sikkerhetsinnstillingene for kontoen.\n3. Android foreslår den foretrukne tjenesten din først. Trykk på «Lagre annerledes» → %1$s.</string>
     <string name="onboarding_create_try">For et første forsøk kan du bruke demonettstedet for passnøkler, webauthn.io: Skriv inn et hvilket som helst brukernavn, og trykk på «Register».</string>
     <string name="info_computer_heading">Slik oppretter du en passnøkkel fra en datamaskin</string>
-    <string name="info_computer_summary">Skann en QR-kode med denne telefonen</string>
     <string name="info_computer_steps">1. Logg på nettstedet i nettleseren på datamaskinen, og velg å legge til en passnøkkel. Når nettleseren tilbyr å bruke en telefon eller en annen enhet, velger du det. Da vises en QR-kode.\n2. Skann QR-koden med kameraet på denne telefonen. Begge enhetene må ha Bluetooth slått på.\n3. Velg %1$s på telefonen (hvis det ikke står oppført, trykker du først på «Lagre annerledes»), og bekreft med fingeravtrykket, ansiktet eller skjermlåsen din.</string>
     <string name="attestation_heading">Attestering</string>
     <string name="attestation_toggle">Send attestering når et nettsted ber om det</string>
@@ -349,7 +348,11 @@
     <string name="strongbox_off_rejected">Koder fra StrongBox ble avvist tre ganger på rad for %1$s, så denne koden bruker TEE. %2$s prøver ikke lenger StrongBox for nye %1$s-koder; du kan bytte tilbake til StrongBox i Innstillinger.</string>
     <string name="info_passkeys_intro">Med passnøkler kan du logge på nettsteder uten passord. En passnøkkel i %1$s kan ikke eksporteres fra maskinvaren i telefonen din, så akkurat som en fysisk sikkerhetsnøkkel kan den verken synkroniseres eller sikkerhetskopieres.</string>
     <string name="info_keltkey_intro">%1$s oppbevarer de hemmelige nøklene til passnøklene dine, og eventuelt til TOTP-koder, beskyttet av maskinvaren i telefonen din. Der det er mulig, ligger en nøkkel i sikkerhetsbrikken (StrongBox) på telefonen; ellers er den beskyttet av det pålitelige kjøremiljøet (TEE) på telefonen. Uansett kan nøkkelen ikke eksporteres fra telefonen, ikke engang av %1$s. Å stjele den ville kreve at noen manipulerer maskinvaren i telefonen, noe som mest sannsynlig ville bli oppdaget.</string>
-    <string name="info_keltkey_passkeys">Den private nøkkelen til en passnøkkel er beskyttet av StrongBox eller TEE på telefonen fra det øyeblikket den opprettes, så den har aldri eksistert noe annet sted. Fordi den ikke kan eksporteres, er den så trygg som maskinvaren i telefonen din kan holde den.</string>
+    <string name="info_keltkey_passkeys">Den private nøkkelen til en passnøkkel er beskyttet av StrongBox eller TEE på telefonen fra det øyeblikket den opprettes, så den har aldri eksistert noe annet sted. Fordi den ikke kan eksporteres, er den så trygg som maskinvaren i telefonen din tillater.</string>
     <string name="info_keltkey_codes">Nøkkelen til en TOTP-kode kommer utenfra, for eksempel fra QR-koden til nettstedet, en hemmelighet du har skrevet inn, eller en annen autentiseringsapp, og importeres slik at den er beskyttet av StrongBox eller TEE på telefonen. Fra da av kan heller ikke den eksporteres fra telefonen din, og å stjele den ville kreve at noen manipulerer maskinvaren. Men det finnes kopier andre steder: Nettstedet må også kjenne nøkkelen, fordi den er en delt hemmelighet, og kilden den kom fra, kan fortsatt ha den. Telefonen din kan bare garantere at nøkkelen ikke kan stjeles fra selve telefonen.</string>
     <string name="info_open_tab">åpne fanen</string>
+    <string name="settings_provider_intro">Apper og nettlesere kan bare bruke %1$s-passnøklene dine mens %1$s er slått på som leverandør av passnøkler i Android-innstillingene. %1$s fungerer sammen med verktøyet for passordlagring, som fortsatt fyller ut passordene dine:</string>
+    <string name="info_licenses_heading">Lisenser for åpen kildekode</string>
+    <string name="info_license_texts_heading">Lisenstekster</string>
+    <string name="info_notices_heading">Juridiske merknader</string>
 </resources>

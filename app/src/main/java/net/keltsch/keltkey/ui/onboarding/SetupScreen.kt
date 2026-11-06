@@ -62,7 +62,8 @@ fun SetupScreen(
                     settingsOpened = true
                     onOpenSettings()
                 }
-                ProviderSetupHints()
+                ProviderServiceLimitHint()
+                ProviderNotPreferredHint()
             }
             if (setupContinueShown(providerState, settingsOpened)) {
                 Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {

@@ -55,11 +55,10 @@
     <string name="status_unknown">狀態不明</string>
     <string name="onboarding_service_limit">Android 只允許啟用有限數量的服務 (通常為 5 項，包括「偏好的服務」)。如果無法開啟 KeltKey，請關閉一項你不使用的服務。</string>
     <string name="onboarding_not_preferred">請勿將 %1$s 設為「偏好的服務」：它無法填入密碼。</string>
-    <string name="onboarding_create_heading">建立密鑰</string>
+    <string name="onboarding_create_heading">在此手機上建立密鑰</string>
     <string name="onboarding_create">1. 在瀏覽器中開啟支援密鑰的網站，並登入你的帳戶。\n2. 在帳戶的安全性設定中，選擇新增密鑰。\n3. Android 會優先建議你的「偏好的服務」。請輕按「儲存其他方式」→ %1$s。</string>
     <string name="onboarding_create_try">第一次試用時，可以使用密鑰示範網站 webauthn.io：輸入任意使用者名稱，然後輕按「Register」。</string>
     <string name="info_computer_heading">透過電腦建立密鑰</string>
-    <string name="info_computer_summary">使用此手機掃瞄 QR 碼</string>
     <string name="info_computer_steps">1. 在電腦的瀏覽器中登入網站，然後選擇新增密鑰。當瀏覽器提供使用手機或其他裝置的選項時，請選擇該選項，畫面上就會顯示 QR 碼。\n2. 使用此手機的相機掃瞄 QR 碼。兩部裝置均須開啟 Bluetooth。\n3. 在手機上選擇 %1$s (如果清單中沒有，請先輕按「儲存其他方式」)，然後使用指紋、面孔或螢幕鎖定確認。</string>
     <string name="attestation_heading">認證</string>
     <string name="attestation_toggle">網站要求時傳送認證</string>
@@ -340,7 +339,11 @@
     <string name="strongbox_off_rejected">來自 StrongBox 的驗證碼對 %1$s 連續三次被拒絕，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
     <string name="info_passkeys_intro">密鑰可讓你不必輸入密碼就能登入網站。%1$s 中的密鑰無法從你手機的硬件匯出，因此就像硬件安全金鑰一樣，既無法同步，亦無法備份。</string>
     <string name="info_keltkey_intro">%1$s 會將你的密鑰以及 (選用) TOTP 驗證碼的私密金鑰，保存在受手機硬件保護的環境中。在可能的情況下，金鑰會存放在手機的安全芯片 (StrongBox) 中；否則，金鑰會受手機的可信執行環境 (TEE) 保護。無論是哪一種，金鑰都無法從手機匯出，連 %1$s 亦不例外。要竊取金鑰，就必須篡改手機的硬件，而這極有可能被察覺。</string>
-    <string name="info_keltkey_passkeys">密鑰的私密金鑰從建立的那一刻起就受手機的 StrongBox 或 TEE 保護，因此從未存在於其他地方。由於無法匯出，它的安全程度取決於你手機硬件的保護能力。</string>
+    <string name="info_keltkey_passkeys">密鑰的私密金鑰從建立的那一刻起就受手機的 StrongBox 或 TEE 保護，因此從未存在於其他地方。由於無法匯出，它的安全程度只受你手機硬件的限制。</string>
     <string name="info_keltkey_codes">TOTP 驗證碼的金鑰來自外部，例如網站的 QR 圖碼、手動輸入的金鑰或其他驗證器應用程式，並以受手機 StrongBox 或 TEE 保護的方式匯入。從那時起，它同樣無法從你的手機匯出，要竊取它就必須篡改硬件。不過其他地方也有副本：網站也必須知道此金鑰，因為它是共用的秘密，而金鑰的來源可能仍保有它。你的手機只能保證無法從手機本身竊取此金鑰。</string>
     <string name="info_open_tab">開啟分頁</string>
+    <string name="settings_provider_intro">只有在 Android 設定中將 %1$s 開啟為密鑰供應商時，應用程式和瀏覽器才能使用你的 %1$s 密鑰。%1$s 可與你的密碼管理工具配合使用，密碼仍由密碼管理工具填入：</string>
+    <string name="info_licenses_heading">開放原始碼授權</string>
+    <string name="info_license_texts_heading">授權條款全文</string>
+    <string name="info_notices_heading">法律聲明</string>
 </resources>

@@ -52,11 +52,10 @@
     <string name="status_unknown">Estat desconegut</string>
     <string name="onboarding_service_limit">Android només permet un nombre limitat de serveis activats (normalment 5, inclòs el servei preferit). Si no pots activar KeltKey, desactiva algun servei que no utilitzis.</string>
     <string name="onboarding_not_preferred">No defineixis %1$s com a servei preferit: no pot emplenar contrasenyes.</string>
-    <string name="onboarding_create_heading">Creació d’una clau d’accés</string>
+    <string name="onboarding_create_heading">Creació d’una clau d’accés en aquest telèfon</string>
     <string name="onboarding_create">1. Al navegador, obre un lloc web que admeti claus d’accés i inicia la sessió al teu compte.\n2. A la configuració de seguretat del compte, tria afegir una clau d’accés.\n3. Android suggereix primer el teu servei preferit. Toca «Desa d’altra forma» → %1$s.</string>
     <string name="onboarding_create_try">Per fer una primera prova, utilitza el lloc web de demostració de claus d’accés webauthn.io: introdueix qualsevol nom d’usuari i toca «Register».</string>
     <string name="info_computer_heading">Creació d’una clau d’accés des d’un ordinador</string>
-    <string name="info_computer_summary">Escaneja un codi QR amb aquest telèfon</string>
     <string name="info_computer_steps">1. Al navegador de l’ordinador, inicia la sessió al lloc web i tria afegir una clau d’accés. Quan el navegador t’ofereixi utilitzar un telèfon o un altre dispositiu, selecciona aquesta opció; es mostrarà un codi QR.\n2. Escaneja el codi QR amb la càmera d’aquest telèfon. Tots dos dispositius han de tenir el Bluetooth activat.\n3. Al telèfon, tria %1$s (si no apareix, toca primer «Desa d’altra forma») i confirma amb l’empremta digital, la cara o el bloqueig de pantalla.</string>
     <string name="attestation_heading">Atestació</string>
     <string name="attestation_toggle">Envia l’atestació quan un lloc web la sol·liciti</string>
@@ -361,7 +360,11 @@
     <string name="strongbox_off_rejected">Els codis de StrongBox s’han rebutjat tres vegades seguides per a %1$s, així que aquest codi utilitza el TEE. %2$s ja no prova StrongBox per als codis %1$s nous; pots tornar a StrongBox a Configuració.</string>
     <string name="info_passkeys_intro">Les claus d’accés et permeten iniciar la sessió en llocs web sense contrasenya. Una clau d’accés de %1$s no es pot exportar del maquinari del teu telèfon, de manera que, com una clau de seguretat física, no es pot sincronitzar ni incloure en còpies de seguretat.</string>
     <string name="info_keltkey_intro">%1$s desa les claus secretes de les teves claus d’accés i, opcionalment, dels codis TOTP, protegides pel maquinari del teu telèfon. Sempre que és possible, una clau es desa al xip de seguretat (StrongBox) del telèfon; si no, està protegida per l’entorn d’execució de confiança (TEE) del telèfon. En tots dos casos, la clau no es pot exportar del telèfon, ni tan sols %1$s pot fer-ho. Robar-la requeriria manipular el maquinari del telèfon, cosa que molt probablement es notaria.</string>
-    <string name="info_keltkey_passkeys">La clau privada d’una clau d’accés està protegida pel StrongBox o el TEE del telèfon des del moment en què es crea, de manera que mai no ha existit enlloc més. Com que no es pot exportar, és tan segura com el maquinari del teu telèfon la pugui mantenir.</string>
+    <string name="info_keltkey_passkeys">La clau privada d’una clau d’accés està protegida pel StrongBox o el TEE del telèfon des del moment en què es crea, de manera que mai no ha existit enlloc més. Com que no es pot exportar, és tan segura com permet el maquinari del teu telèfon.</string>
     <string name="info_keltkey_codes">La clau d’un codi TOTP ve de fora, per exemple, del codi QR del lloc web, d’un secret escrit a mà o d’una altra aplicació d’autenticació, i s’importa de manera que quedi protegida pel StrongBox o el TEE del telèfon. A partir d’aquell moment, tampoc no es pot exportar del teu telèfon, i robar-la requeriria manipular el maquinari. Però n’hi ha còpies en altres llocs: el lloc web també ha de conèixer la clau, perquè és un secret compartit, i la font d’on prové potser encara la té. El teu telèfon només pot garantir que la clau no es pugui robar del mateix telèfon.</string>
     <string name="info_open_tab">obrir la pestanya</string>
+    <string name="settings_provider_intro">Les aplicacions i els navegadors només poden utilitzar les teves claus d’accés de %1$s mentre %1$s estigui activat com a proveïdor de claus d’accés a la configuració d’Android. %1$s funciona juntament amb el teu gestor de contrasenyes, que continua emplenant les teves contrasenyes:</string>
+    <string name="info_licenses_heading">Llicències de codi obert</string>
+    <string name="info_license_texts_heading">Textos de les llicències</string>
+    <string name="info_notices_heading">Avisos legals</string>
 </resources>

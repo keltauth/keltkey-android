@@ -53,11 +53,10 @@
     <string name="status_unknown">Stan nieznany</string>
     <string name="onboarding_service_limit">Android pozwala włączyć tylko ograniczoną liczbę usług (zwykle 5, łącznie z preferowaną). Jeśli nie możesz włączyć KeltKey, wyłącz usługę, której nie używasz.</string>
     <string name="onboarding_not_preferred">Nie ustawiaj %1$s jako preferowanej usługi: nie potrafi wypełniać haseł.</string>
-    <string name="onboarding_create_heading">Tworzenie klucza dostępu</string>
+    <string name="onboarding_create_heading">Tworzenie klucza dostępu na tym telefonie</string>
     <string name="onboarding_create">1. W przeglądarce otwórz stronę, która obsługuje klucze dostępu, i zaloguj się na swoje konto.\n2. W ustawieniach bezpieczeństwa konta wybierz dodanie klucza dostępu.\n3. Android najpierw proponuje Twoją preferowaną usługę. Kliknij „Zapisz w inny sposób” → %1$s.</string>
     <string name="onboarding_create_try">Na początek wypróbuj demonstracyjną stronę kluczy dostępu webauthn.io: wpisz dowolną nazwę użytkownika i kliknij „Register”.</string>
     <string name="info_computer_heading">Tworzenie klucza dostępu z komputera</string>
-    <string name="info_computer_summary">Zeskanuj kod QR tym telefonem</string>
     <string name="info_computer_steps">1. W przeglądarce na komputerze zaloguj się na stronie i wybierz dodanie klucza dostępu. Gdy przeglądarka zaproponuje użycie telefonu lub innego urządzenia, wybierz tę opcję – wyświetli się kod QR.\n2. Zeskanuj kod QR aparatem tego telefonu. Na obu urządzeniach musi być włączony Bluetooth.\n3. Na telefonie wybierz %1$s (jeśli nie ma go na liście, najpierw kliknij „Zapisz w inny sposób”) i potwierdź odciskiem palca, twarzą lub blokadą ekranu.</string>
     <string name="attestation_heading">Atestacja</string>
     <string name="attestation_toggle">Wysyłaj atestację, gdy strona o nią poprosi</string>
@@ -374,7 +373,11 @@
     <string name="strongbox_off_rejected">Kody z modułu StrongBox zostały odrzucone trzy razy z rzędu dla %1$s, więc ten kod używa TEE. Aplikacja %2$s nie próbuje już używać modułu StrongBox dla nowych kodów %1$s; możesz w Ustawieniach przełączyć z powrotem na StrongBox.</string>
     <string name="info_passkeys_intro">Klucze dostępu pozwalają logować się na stronach bez hasła. Klucza dostępu z aplikacji %1$s nie można wyeksportować ze sprzętu Twojego telefonu, więc tak jak sprzętowego klucza bezpieczeństwa nie można go zsynchronizować ani zapisać w kopii zapasowej.</string>
     <string name="info_keltkey_intro">Aplikacja %1$s przechowuje tajne klucze Twoich kluczy dostępu, a opcjonalnie także kodów TOTP, chronione przez sprzęt Twojego telefonu. Tam, gdzie to możliwe, klucz jest przechowywany w układzie zabezpieczeń (StrongBox) telefonu; w przeciwnym razie jest chroniony przez zaufane środowisko wykonawcze (TEE) telefonu. W obu przypadkach klucza nie można wyeksportować z telefonu, nie może tego zrobić nawet aplikacja %1$s. Kradzież wymagałaby ingerencji w sprzęt telefonu, co najprawdopodobniej zostałoby zauważone.</string>
-    <string name="info_keltkey_passkeys">Klucz prywatny klucza dostępu jest chroniony przez moduł StrongBox lub TEE telefonu od chwili utworzenia, więc nigdy nie istniał nigdzie indziej. Ponieważ nie można go wyeksportować, jest tak bezpieczny, jak potrafi go zabezpieczyć sprzęt Twojego telefonu.</string>
+    <string name="info_keltkey_passkeys">Klucz prywatny klucza dostępu jest chroniony przez moduł StrongBox lub TEE telefonu od chwili utworzenia, więc nigdy nie istniał nigdzie indziej. Ponieważ nie można go wyeksportować, jest tak bezpieczny, jak pozwala na to sprzęt Twojego telefonu.</string>
     <string name="info_keltkey_codes">Klucz kodu TOTP pochodzi z zewnątrz, na przykład z kodu QR strony, z wpisanego sekretu albo z innej aplikacji uwierzytelniającej, i jest importowany tak, aby był chroniony przez moduł StrongBox lub TEE telefonu. Od tej chwili jego również nie można wyeksportować z Twojego telefonu, a kradzież wymagałaby ingerencji w sprzęt. Istnieją jednak jego kopie gdzie indziej: strona też musi znać ten klucz, bo jest to wspólny sekret, a źródło, z którego pochodzi, może nadal go mieć. Twój telefon może zagwarantować tylko to, że klucza nie da się wykraść z samego telefonu.</string>
     <string name="info_open_tab">otworzyć kartę</string>
+    <string name="settings_provider_intro">Aplikacje i przeglądarki mogą używać Twoich kluczy dostępu z %1$s tylko wtedy, gdy %1$s jest włączony jako dostawca kluczy dostępu w ustawieniach Androida. %1$s działa obok Twojego menedżera haseł, który nadal wypełnia Twoje hasła:</string>
+    <string name="info_licenses_heading">Licencje open source</string>
+    <string name="info_license_texts_heading">Teksty licencji</string>
+    <string name="info_notices_heading">Informacje prawne</string>
 </resources>

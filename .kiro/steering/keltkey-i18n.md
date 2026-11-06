@@ -126,7 +126,10 @@ LLM, use to produce correct translations; if it drifts from the code, translatio
   `values/strings.xml`, listed under *Non-translatable keys* in the catalog, and never appear in a catalog folder.
   A protocol identifier that the user reads as a word is **not** a technical identifier and is translated: the
   WebAuthn attestation format "none" (`attestation_tag_none`) means "no attestation" to the user. When in doubt,
-  make the string translatable.
+  make the string translatable. One exception: fixed legal names and notices — the copyright line
+  (`copyright_holder`), the license name "MIT License" (`mit_license`) and the formats that join them
+  (`license_entry`, `license_name_version`) — are non-translatable although they contain words
+  (setup-settings-info-tabs M27).
 - **Length:** keep texts short where the context names a limit (pills, top bars, buttons, sheet lines).
 - **Composed texts** are translated together: a phrase inserted through a placeholder must read correctly in
   every key that inserts it (the context lists them).

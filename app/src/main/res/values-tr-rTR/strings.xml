@@ -52,11 +52,10 @@
     <string name="status_unknown">Durum bilinmiyor</string>
     <string name="onboarding_service_limit">Android yalnızca sınırlı sayıda etkin hizmete izin verir (genellikle tercih edilen hizmet dahil 5). KeltKey’i açamıyorsanız kullanmadığınız bir hizmeti kapatın.</string>
     <string name="onboarding_not_preferred">%1$s uygulamasını “Tercih edilen hizmet” olarak ayarlamayın: Şifreleri dolduramaz.</string>
-    <string name="onboarding_create_heading">Geçiş anahtarı oluşturma</string>
+    <string name="onboarding_create_heading">Bu telefonda geçiş anahtarı oluşturma</string>
     <string name="onboarding_create">1. Tarayıcınızda geçiş anahtarlarını destekleyen bir site açın ve hesabınızda oturum açın.\n2. Hesabın güvenlik ayarlarında geçiş anahtarı eklemeyi seçin.\n3. Android önce tercih edilen hizmetinizi önerir. Şuna dokunun: “Başka şekilde kaydet” → %1$s.</string>
     <string name="onboarding_create_try">İlk deneme için geçiş anahtarı demo sitesi webauthn.io’yu kullanın: Herhangi bir kullanıcı adı girin ve “Register” düğmesine dokunun.</string>
     <string name="info_computer_heading">Bilgisayardan geçiş anahtarı oluşturma</string>
-    <string name="info_computer_summary">Bu telefonla bir QR kodu tarayın</string>
     <string name="info_computer_steps">1. Bilgisayarın tarayıcısında sitede oturum açın ve geçiş anahtarı eklemeyi seçin. Tarayıcı bir telefon veya başka bir cihaz kullanmayı önerdiğinde bu seçeneği belirleyin; bir QR kodu gösterilir.\n2. QR kodunu bu telefonun kamerasıyla tarayın. Her iki cihazda da Bluetooth’un açık olması gerekir.\n3. Telefonda %1$s uygulamasını seçin (listede yoksa önce “Başka şekilde kaydet” seçeneğine dokunun) ve parmak izinizle, yüzünüzle veya ekran kilidinizle onaylayın.</string>
     <string name="attestation_heading">Tasdik</string>
     <string name="attestation_toggle">Bir site istediğinde tasdik gönder</string>
@@ -349,7 +348,11 @@
     <string name="strongbox_off_rejected">StrongBox’tan gelen kodlar %1$s için art arda üç kez reddedildi, bu nedenle bu kod TEE’yi kullanıyor. %2$s uygulaması yeni %1$s kodları için artık StrongBox’ı denemiyor; Ayarlar’da StrongBox’a geri geçebilirsiniz.</string>
     <string name="info_passkeys_intro">Geçiş anahtarları, sitelerde şifre olmadan oturum açmanızı sağlar. %1$s uygulamasındaki bir geçiş anahtarı telefonunuzun donanımından dışa aktarılamaz; bu nedenle bir donanım güvenlik anahtarı gibi senkronize edilemez ve yedeklenemez.</string>
     <string name="info_keltkey_intro">%1$s uygulaması, geçiş anahtarlarınızın ve isteğe bağlı olarak TOTP kodlarınızın gizli anahtarlarını telefonunuzun donanımı tarafından korunan şekilde saklar. Mümkün olduğunda anahtar, telefonun güvenlik çipinde (StrongBox) saklanır; aksi takdirde telefonun güvenilir yürütme ortamı (TEE) tarafından korunur. Her iki durumda da anahtar, %1$s uygulaması tarafından bile telefondan dışa aktarılamaz. Anahtarı çalmak için telefonun donanımına müdahale etmek gerekirdi ve bu büyük olasılıkla fark edilirdi.</string>
-    <string name="info_keltkey_passkeys">Bir geçiş anahtarının özel anahtarı, oluşturulduğu andan itibaren telefonun StrongBox’ı veya TEE’si tarafından korunur; bu nedenle hiçbir zaman başka bir yerde var olmamıştır. Dışa aktarılamadığı için telefonunuzun donanımının koruyabildiği kadar güvendedir.</string>
+    <string name="info_keltkey_passkeys">Bir geçiş anahtarının özel anahtarı, oluşturulduğu andan itibaren telefonun StrongBox’ı veya TEE’si tarafından korunur; bu nedenle hiçbir zaman başka bir yerde var olmamıştır. Dışa aktarılamadığı için telefonunuzun donanımının izin verdiği ölçüde güvendedir.</string>
     <string name="info_keltkey_codes">Bir TOTP kodunun anahtarı dışarıdan, örneğin sitenin QR kodundan, yazılan bir gizli anahtardan veya başka bir kimlik doğrulama uygulamasından gelir ve telefonun StrongBox’ı veya TEE’si tarafından korunacak şekilde içe aktarılır. O andan itibaren o da telefonunuzdan dışa aktarılamaz ve onu çalmak için donanıma müdahale etmek gerekirdi. Ancak başka yerlerde kopyaları vardır: Ortak bir sır olduğu için site de anahtarı bilmek zorundadır ve geldiği kaynak da onu hâlâ tutuyor olabilir. Telefonunuz yalnızca anahtarın telefonun kendisinden çalınamayacağını garanti edebilir.</string>
     <string name="info_open_tab">sekmeyi aç</string>
+    <string name="settings_provider_intro">Uygulamalar ve tarayıcılar, %1$s geçiş anahtarlarınızı yalnızca %1$s, Android ayarlarında geçiş anahtarı sağlayıcısı olarak açıkken kullanabilir. %1$s, şifrelerinizi doldurmaya devam eden şifre yöneticinizle birlikte çalışır:</string>
+    <string name="info_licenses_heading">Açık kaynak lisansları</string>
+    <string name="info_license_texts_heading">Lisans metinleri</string>
+    <string name="info_notices_heading">Yasal bildirimler</string>
 </resources>

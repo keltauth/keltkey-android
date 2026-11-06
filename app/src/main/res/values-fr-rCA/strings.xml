@@ -52,11 +52,10 @@
     <string name="status_unknown">État inconnu</string>
     <string name="onboarding_service_limit">Android n’autorise qu’un nombre limité de services activés (généralement 5, y compris le service préféré). Si vous ne parvenez pas à activer KeltKey, désactivez un service que vous n’utilisez pas.</string>
     <string name="onboarding_not_preferred">Ne définissez pas %1$s comme service préféré : il ne permet pas de remplir automatiquement les mots de passe.</string>
-    <string name="onboarding_create_heading">Créer une clé d’accès</string>
+    <string name="onboarding_create_heading">Créer une clé d’accès sur ce téléphone</string>
     <string name="onboarding_create">1. Dans votre navigateur, ouvrez un site compatible avec les clés d’accès et connectez-vous à votre compte.\n2. Dans les paramètres de sécurité du compte, choisissez d’ajouter une clé d’accès.\n3. Android propose d’abord votre service préféré. Touchez « Enregistrer autrement » → %1$s.</string>
     <string name="onboarding_create_try">Pour un premier essai, utilisez le site de démonstration des clés d’accès webauthn.io : entrez un nom d’utilisateur quelconque et touchez « Register ».</string>
     <string name="info_computer_heading">Créer une clé d’accès depuis un ordinateur</string>
-    <string name="info_computer_summary">Balayer un code QR avec ce téléphone</string>
     <string name="info_computer_steps">1. Dans le navigateur de l’ordinateur, connectez-vous au site et choisissez d’ajouter une clé d’accès. Lorsque le navigateur propose d’utiliser un téléphone ou un autre appareil, sélectionnez cette option; un code QR s’affiche.\n2. Balayez le code QR avec l’appareil photo de ce téléphone. Le Bluetooth doit être activé sur les deux appareils.\n3. Sur le téléphone, choisissez %1$s (s’il ne figure pas dans la liste, touchez d’abord « Enregistrer autrement »), puis confirmez avec votre empreinte digitale, votre visage ou le verrouillage de l’écran.</string>
     <string name="attestation_heading">Attestation</string>
     <string name="attestation_toggle">Envoyer l’attestation quand un site la demande</string>
@@ -361,7 +360,11 @@
     <string name="strongbox_off_rejected">Les codes issus de StrongBox ont été refusés trois fois de suite pour %1$s, ce code utilise donc le TEE. %2$s n’essaie plus StrongBox pour les nouveaux codes %1$s; vous pouvez revenir à StrongBox dans les Paramètres.</string>
     <string name="info_passkeys_intro">Les clés d’accès vous permettent de vous connecter à des sites sans mot de passe. Une clé d’accès %1$s ne peut pas être exportée du matériel de votre téléphone; comme une clé de sécurité matérielle, elle ne peut donc être ni synchronisée ni sauvegardée.</string>
     <string name="info_keltkey_intro">%1$s conserve les clés secrètes de vos clés d’accès, et éventuellement de vos codes TOTP, protégées par le matériel de votre téléphone. Lorsque c’est possible, une clé est conservée dans la puce de sécurité (StrongBox) du téléphone; sinon, elle est protégée par l’environnement d’exécution sécurisé (TEE) du téléphone. Dans les deux cas, la clé ne peut pas être exportée du téléphone, pas même par %1$s. La voler nécessiterait de manipuler le matériel du téléphone, ce qui se remarquerait très probablement.</string>
-    <string name="info_keltkey_passkeys">La clé cryptographique d’une clé d’accès est protégée par la StrongBox ou le TEE du téléphone dès sa création; elle n’a donc jamais existé ailleurs. Comme elle ne peut pas être exportée, elle est aussi sûre que le matériel de votre téléphone peut la garder.</string>
+    <string name="info_keltkey_passkeys">La clé cryptographique d’une clé d’accès est protégée par la StrongBox ou le TEE du téléphone dès sa création; elle n’a donc jamais existé ailleurs. Comme elle ne peut pas être exportée, elle est aussi sûre que le permet le matériel de votre téléphone.</string>
     <string name="info_keltkey_codes">La clé d’un code TOTP vient de l’extérieur, par exemple du code QR du site, d’un secret saisi ou d’une autre application d’authentification, et elle est importée de façon à être protégée par la StrongBox ou le TEE du téléphone. Dès lors, elle ne peut pas non plus être exportée de votre téléphone, et la voler nécessiterait de manipuler le matériel. Mais des copies existent ailleurs : le site doit lui aussi connaître la clé, car c’est un secret partagé, et la source d’où elle provient peut encore la détenir. Votre téléphone peut seulement garantir que la clé ne peut pas être volée depuis le téléphone lui-même.</string>
     <string name="info_open_tab">ouvrir l’onglet</string>
+    <string name="settings_provider_intro">Les applications et les navigateurs ne peuvent utiliser vos clés d’accès %1$s que lorsque %1$s est activé comme fournisseur de clés d’accès dans les paramètres d’Android. %1$s fonctionne aux côtés de votre gestionnaire de mots de passe, qui continue de remplir vos mots de passe :</string>
+    <string name="info_licenses_heading">Licences de logiciels libres</string>
+    <string name="info_license_texts_heading">Textes des licences</string>
+    <string name="info_notices_heading">Avis juridiques</string>
 </resources>

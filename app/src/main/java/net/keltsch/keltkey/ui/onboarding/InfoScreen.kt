@@ -27,16 +27,20 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import net.keltsch.keltkey.R
 import net.keltsch.keltkey.data.Acceptance
 
@@ -46,9 +50,10 @@ import net.keltsch.keltkey.data.Acceptance
  * and the app name inside its scrolling content, its intro (M11), then the collapsed red Warning section
  * with the confirmed statement and its date (welcome-gate-info-page M19), then the rest of its content.
  * The KeltKey tab: the headings *Passkeys* and *Codes*, each opening its Info tab, with how those keys are
- * kept; both are shown also while TOTP codes are off (M17). The Passkeys tab: the "Creating a passkey"
- * steps and the collapsed "Creating a passkey from a computer" section. The Codes tab: *Adding a code*.
- * There are no *Show* buttons. Each tab keeps its own scroll position and expansion states; the page
+ * kept; both are shown also while TOTP codes are off (M17); then the copyright line and the collapsed
+ * *Open-source licenses* section (M27, T19). The Passkeys tab: the plain heading blocks *Creating a passkey
+ * on this phone* (steps and the webauthn.io tip) and *Creating a passkey from a computer* (M26). The Codes
+ * tab: *Adding a code*. There are no *Show* buttons. Each tab keeps its own scroll position and expansion states; the page
  * never scrolls on its own.
  */
 @OptIn(ExperimentalMaterial3Api::class)                                      // TopAppBar, PrimaryTabRow
@@ -68,8 +73,13 @@ fun InfoScreen(
     val codesScroll = rememberScrollState()
     var keltKeyWarningExpanded by rememberSaveable { mutableStateOf(false) }
     var passkeysWarningExpanded by rememberSaveable { mutableStateOf(false) }
-    var computerExpanded by rememberSaveable { mutableStateOf(false) }
+    var licensesExpanded by rememberSaveable { mutableStateOf(false) }
     var codesWarningExpanded by rememberSaveable { mutableStateOf(false) }
+    // Read once per visit of the Info page, off the main thread; a failure shows only the KeltKey line (T19).
+    val resources = LocalResources.current
+    val licenses by produceState<LicensesState>(LicensesState.Loading) {
+        value = withContext(Dispatchers.IO) { loadLicenses(resources) }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -114,6 +124,22 @@ fun InfoScreen(
                         TabLinkHeading(stringResource(R.string.nav_codes)) { onTabChange(InfoTab.CODES) }
                         Text(stringResource(R.string.info_keltkey_codes))
                     }
+                    // Copyright and open-source licenses, the last two items of the tab (M27).
+                    Text(
+                        stringResource(
+                            R.string.license_entry,
+                            stringResource(R.string.copyright_holder),
+                            stringResource(R.string.mit_license),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    InfoSection(
+                        stringResource(R.string.info_licenses_heading),
+                        licensesExpanded,
+                        { licensesExpanded = !licensesExpanded },
+                    ) {
+                        LicensesContent(licenses)
+                    }
                 }
                 InfoTab.PASSKEYS -> InfoTabColumn(passkeysScroll) {
                     AppHeader()
@@ -128,12 +154,13 @@ fun InfoScreen(
                         Text(stringResource(R.string.onboarding_create, appName))
                         Text(stringResource(R.string.onboarding_create_try))      // plain text, not a link (welcome-gate-info-page M8)
                     }
-                    InfoSection(
-                        stringResource(R.string.info_computer_heading),
-                        stringResource(R.string.info_computer_summary),
-                        computerExpanded,
-                        { computerExpanded = !computerExpanded },
-                    ) {
+                    // A plain heading block like the one above: no card, no chevron, no state (M26).
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(R.string.info_computer_heading),
+                            Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                         Text(stringResource(R.string.info_computer_steps, appName))
                     }
                 }
@@ -176,7 +203,6 @@ private fun InfoTabColumn(scroll: ScrollState, content: @Composable ColumnScope.
 private fun WarningSection(acceptance: Acceptance, expanded: Boolean, onToggle: () -> Unit) {
     InfoSection(
         stringResource(R.string.warning_heading),
-        null,
         expanded,
         onToggle,
         warning = true,

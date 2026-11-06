@@ -54,11 +54,10 @@
     <string name="status_unknown">状态未知</string>
     <string name="onboarding_service_limit">Android 只允许启用有限数量的服务（通常为 5 项，包括“首选服务”）。如果您无法开启 KeltKey，请关闭一项您不使用的服务。</string>
     <string name="onboarding_not_preferred">请勿将 %1$s 设为“首选服务”：它无法填充密码。</string>
-    <string name="onboarding_create_heading">创建通行密钥</string>
+    <string name="onboarding_create_heading">在此手机上创建通行密钥</string>
     <string name="onboarding_create">1. 在浏览器中打开支持通行密钥的网站，并登录您的账号。\n2. 在该账号的安全设置中，选择添加通行密钥。\n3. Android 会优先推荐您的“首选服务”。请点按“换一种方式保存”→ %1$s。</string>
     <string name="onboarding_create_try">初次试用时，可以使用通行密钥演示网站 webauthn.io：输入任意用户名，然后点按“Register”。</string>
     <string name="info_computer_heading">通过电脑创建通行密钥</string>
-    <string name="info_computer_summary">用这部手机扫描二维码</string>
     <string name="info_computer_steps">1. 在电脑的浏览器中登录网站，然后选择添加通行密钥。当浏览器提供使用手机或其他设备的选项时，请选择该选项，屏幕上会显示一个二维码。\n2. 用这部手机的相机扫描二维码。两台设备都需要开启 Bluetooth。\n3. 在手机上选择 %1$s（如果列表中没有，请先点按“换一种方式保存”），然后使用指纹、人脸或屏幕锁定进行确认。</string>
     <string name="attestation_heading">认证</string>
     <string name="attestation_toggle">网站请求时发送认证</string>
@@ -339,7 +338,11 @@
     <string name="strongbox_off_rejected">来自 StrongBox 的验证码对 %1$s 连续三次被拒绝，因此此验证码使用 TEE。%2$s 不再为新的 %1$s 验证码尝试 StrongBox；您可以在“设置”中切换回 StrongBox。</string>
     <string name="info_passkeys_intro">通行密钥让您无需密码即可登录网站。%1$s 中的通行密钥无法从您手机的硬件中导出，因此与硬件安全密钥一样，它既无法同步，也无法备份。</string>
     <string name="info_keltkey_intro">%1$s 会将您的通行密钥以及（可选）TOTP 验证码的私密密钥保存在受手机硬件保护的环境中。在可能的情况下，密钥存放在手机的安全芯片（StrongBox）中；否则，密钥受手机的可信执行环境（TEE）保护。无论哪种情况，密钥都无法从手机导出，即使 %1$s 也不能。要窃取密钥，就必须篡改手机的硬件，而这极有可能被察觉。</string>
-    <string name="info_keltkey_passkeys">通行密钥的私钥从创建那一刻起就受手机的 StrongBox 或 TEE 保护，因此从未在其他任何地方存在过。由于它无法导出，它的安全程度取决于您手机硬件的保护能力。</string>
+    <string name="info_keltkey_passkeys">通行密钥的私钥从创建那一刻起就受手机的 StrongBox 或 TEE 保护，因此从未在其他任何地方存在过。由于它无法导出，它的安全程度只受您手机硬件的限制。</string>
     <string name="info_keltkey_codes">TOTP 验证码的密钥来自外部，例如网站的二维码、手动输入的密钥或其他身份验证器应用，导入后受手机的 StrongBox 或 TEE 保护。从那时起，它同样无法从您的手机导出，要窃取它就必须篡改硬件。但其他地方也存在副本：网站也必须知道该密钥，因为它是共享密钥，而密钥的来源可能仍然保存着它。您的手机只能保证无法从手机本身窃取该密钥。</string>
     <string name="info_open_tab">打开标签页</string>
+    <string name="settings_provider_intro">只有在 Android 设置中将 %1$s 开启为通行密钥提供方时，应用和浏览器才能使用您的 %1$s 通行密钥。%1$s 可与您的密码管理工具配合使用，密码仍由密码管理工具填充：</string>
+    <string name="info_licenses_heading">开源许可</string>
+    <string name="info_license_texts_heading">许可文本</string>
+    <string name="info_notices_heading">法律声明</string>
 </resources>
