@@ -141,11 +141,11 @@ Every Gradle command runs with `ANDROID_HOME=/projects/sandbox/.android-sdk ANDR
     | `info_codes_settings_link` | Settings |
     | `recovery_heading` | Recovering this passkey |
     | `recovery_intro` | The key of this passkey is gone, so it can no longer sign in. To recover: |
-    | `recovery_steps` | 1. Sign in to the site with the passkey on your other device, or with a recovery code you keep in a safe place.\n2. In the account's security settings, remove the old passkey of this device if the site lists it, and add a new one with %1$s.\n3. Delete this entry. |
+    | `recovery_steps` | 1. Sign in to the site with the passkey on your other device, or with a recovery code you keep in a safe place.\n2. In the account's security settings, remove only this phone's old passkey if the site lists it, and add a new one with %1$s. Be sure not to remove the passkey of your other device by mistake: it still works, and sites often list passkeys only by the name of the app that stores them.\n3. Delete this entry. |
     | `recovery_other_devices` | Your passkeys on other devices keep working: each passkey has its own key. |
     | `code_recovery_heading` | Recovering this code |
     | `code_recovery_intro` | The key of this code is gone, so %1$s can no longer show its codes. To recover: |
-    | `code_recovery_steps` | 1. Sign in to the site with the code on your other device or app, or with a recovery code you keep in a safe place.\n2. In the account's security settings, set up the authenticator app again. This creates a new key.\n3. Scan the new QR code with %1$s and with every other device or app that should show codes for this account: the new key makes all old codes useless.\n4. Delete this entry. |
+    | `code_recovery_steps` | 1. Sign in to the site with the code on your other device or app, or with a recovery code you keep in a safe place.\n2. In the account's security settings, set up the authenticator app again. This creates a new key.\n3. Be sure to scan the new QR code with %1$s and with every other device or app that should show codes for this account: the new key makes all old codes useless.\n4. Delete this entry. |
 
     Every `%1$s` is `product_name` (§8.1); `%2$s` of `info_codes_intro` is `info_codes_settings_link`. (R12.1)
   - **Tests:** `InfoRulesTest` with the `splitAtMarker` cases of design §10. (NFR 2)
@@ -157,3 +157,9 @@ Every Gradle command runs with `ANDROID_HOME=/projects/sandbox/.android-sdk ANDR
     - `grep -c "LinkAnnotation.Clickable" app/src/main/java/net/keltsch/keltkey/ui/onboarding/InfoScreen.kt` prints `1`, and `grep -c "RecoveryBox(" app/src/main/java/net/keltsch/keltkey/ui/codes/CodeDetailScreen.kt app/src/main/java/net/keltsch/keltkey/ui/credentials/CredentialDetailScreen.kt` prints `1` for each file.
     - `grep -n "Since 1i" README.md` lists exactly the 14 notes of design §11 and the summary paragraph's sentence on "KeltKey Beta", and no note cites a check number outside 170–206.
     - The task's report lists, for at least German, Polish, Japanese and Arabic, `info_codes_intro` with `info_codes_settings_link` inserted, and the translations of the two recovery headings.
+- [ ] 25. **Stressed recovery steps** — after task 24, in the same pull request. (M35, T23; R16, R12)
+  - **Texts:** the steps of design §8 *Relative to the branch at `e297492`* in `values/strings.xml`, `i18n/TRANSLATION_KEYS.md` (the two English texts and contexts) and all 34 catalog folders: `recovery_steps` step 2 and `code_recovery_steps` step 3 become the texts of task 24's table; each folder keeps the emphasis of "only", "Be sure not to … by mistake" and "Be sure to" in its natural wording, and the numbering and `\n` separators. The other steps and `recovery_other_devices` keep their text.
+  - **README:** the summary paragraph of *Maintainer-verified checks* names checks 170–207 (207 not run yet), and the list adds entry 207 ⬜ with the title of [device-test.md](device-test.md).
+  - **Gate:** `ANDROID_HOME=/projects/sandbox/.android-sdk ANDROID_USER_HOME=/projects/sandbox/.android GRADLE_USER_HOME=/projects/sandbox/.gradle ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug` passes. Then confirm:
+    - `grep -c "remove only this phone" app/src/main/res/values/strings.xml` and `grep -c "3\. Be sure to scan the new QR code" app/src/main/res/values/strings.xml` each print `1`, and `grep -c "old passkey of this device" app/src/main/res/values/strings.xml i18n/TRANSLATION_KEYS.md` prints `0` for each file.
+    - The task's report lists, for at least German, French, Polish and Japanese, the new step 2 of `recovery_steps` and step 3 of `code_recovery_steps`.
