@@ -47,7 +47,6 @@ The maintainer's decisions **M1–M4** are recorded in the [design's decision lo
 2. Earlier specs, including their device tests, SHALL NOT be changed (spec conventions).
 3. THE domain `keltkey.app` is used for the documentation. Nothing in the app SHALL depend on it. Setting up the documentation site is not part of this spec.
 
-## Open points
+## Out of scope
 
-- **Package registration.** When to register `app.keltkey` under Android's developer verification; not part of the code change.
-- **Roadmap item.** Which ROADMAP item this spec belongs to.
+- Registering `app.keltkey` under Android's developer verification. The maintainer registers it later, once the functionality is settled.

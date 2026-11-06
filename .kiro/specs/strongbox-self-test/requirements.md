@@ -17,7 +17,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 ## Glossary
 
 - **Key kind:** one of the four kinds of hardware key KeltKey creates: **passkey** (EC P-256, signing), **HMAC-SHA1**, **HMAC-SHA256** and **HMAC-SHA512** (TOTP codes).
-- **StrongBox state:** per key kind, one of **unknown**, **supported** or **not supported**. *Supported* and *not supported* are **frozen**: only an OS change or *Retest* sets them back to *unknown*.
+- **StrongBox state:** per key kind, one of **unknown**, **supported** or **not supported**. *Supported* and *not supported* are **frozen**: *Retest* sets either back to *unknown*, and an OS change sets *not supported* back to *unknown*.
 - **Definite result:** a StrongBox outcome that may freeze a state: a passed self-test, a failed self-test, or a final StrongBox error.
 - **Self-test:** KeltKey's check of a new key's first result against a software computation: for a passkey, the signature verified against its public key; for a code, the hardware HMAC compared with the software HMAC over the same time step, computed from the secret.
 - **Transient error:** a Keystore error for which any `android.security.KeyStoreException` in the exception's cause chain reports `isTransientFailure()`. Every other StrongBox error, and every failed self-test, is **final**.
@@ -34,7 +34,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 1. THE app SHALL keep one StrongBox state for each key kind, persisted per device and excluded from backup and device transfer.
 2. A new installation SHALL start with all four states *unknown*.
 3. WHEN a key kind's state is *unknown* AND a definite result arrives for that kind, THE app SHALL set the state to *supported* for a passed self-test, and to *not supported* for a failed self-test or a final StrongBox error.
-4. WHILE a state is *supported* or *not supported*, no result SHALL change it. Only an OS change (R4.3) and *Retest* (R7) SHALL set it back to *unknown*.
+4. WHILE a state is *supported* or *not supported*, no result SHALL change it. *Retest* (R7) SHALL set either back to *unknown*. An OS change (R4.3) SHALL set *not supported* back to *unknown* and SHALL leave *supported* as it is, because a newer OS is expected to support at least what the older one did.
 5. A transient error SHALL NOT change a state.
 6. An attestation failure of a passkey SHALL NOT change a state, as G2 R5.5 already requires for the StrongBox flag.
 7. THE app SHALL log every state change at INFO with the key kind, the old and new state and the cause (probe, self-test, import or generation error, OS change, *Retest*).
@@ -67,7 +67,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 
 1. THE app SHALL run the probe in the background, off the main thread, at the first start, after an OS change (R4.3) and after *Retest* (R7), for every key kind whose state is *unknown*.
 2. FOR the passkey kind, the probe SHALL create an EC P-256 key in StrongBox without user authentication, sign a random message, and verify the signature in software. FOR each HMAC kind, it SHALL import a random secret into StrongBox without user authentication, compute an HMAC over a random message, and compare it with the software HMAC. *[design]* The secret length per algorithm.
-3. WHEN the stored OS build differs from the current one at start, THE app SHALL set all four states to *unknown*, store the current OS build, and run the probe.
+3. WHEN the stored OS build differs from the current one at start, THE app SHALL set every *not supported* state to *unknown*, leave every *supported* state as it is, store the current OS build, and run the probe.
 4. THE probe SHALL set states by R1.3–R1.5. A kind whose probe ended with a transient error SHALL stay *unknown* and SHALL be probed again at the next start.
 5. THE probe SHALL delete every key it created, also when it fails or is interrupted. *[design]* Probe aliases are recognisable, so the startup cleanup (G7 T10) also removes leftovers.
 6. Probe keys SHALL never be used for a passkey or a code.
@@ -85,18 +85,21 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 **User Story:** As a user importing many codes at once, I want each one to end up where my phone's hardware works for it, without a confirmation per code.
 
 1. FOR each entry of an export, THE app SHALL import its key into StrongBox while the entry's key kind is *supported*, and into the TEE while it is *not supported*, with no self-test per entry and no prompt.
-2. WHILE the key kind of an entry is *unknown*, THE app SHALL wait for the probe before it imports that entry, and SHALL show on the result screen that it is waiting for the StrongBox test. It SHALL continue on its own when the state is set.
-3. THE secret of a waiting export entry SHALL be wiped when the user leaves the result screen, as for a single code (R3.2).
-4. AN export entry whose StrongBox import throws SHALL go into the TEE; a final error of that import SHALL NOT change a *supported* state (R1.4).
+2. AN export part SHALL start importing only when the state of every key kind among its entries is not *unknown*. Until then, THE app SHALL show on the result screen that it is waiting for the StrongBox test, and SHALL continue on its own when the states are set.
+3. IF the probe ends while a key kind of the part is still *unknown* (R4.4), THEN THE app SHALL import nothing of that part and SHALL say on the result screen that the StrongBox test could not finish and the export can be added again later.
+4. THE secrets of a waiting export part SHALL be wiped when the user leaves the result screen, as for a single code (R3.2).
+5. AN export entry whose StrongBox import throws SHALL go into the TEE; a final error of that import SHALL NOT change a *supported* state (R1.4).
 
-### Requirement 7: *Retest*
+### Requirement 7: Hardware capabilities and *Retest*
 
 **User Story:** As a user, I want to let KeltKey test my phone's StrongBox again, for example after a firmware update.
 
-1. THE Settings tab SHALL show the four StrongBox states, read-only, and a button **Retest** (German **Neu testen**), with the TalkBack label "Test StrongBox support again".
-2. WHEN the user taps *Retest*, THE app SHALL set all four states to *unknown* and start the probe at once.
-3. *Retest* SHALL touch no existing key: passkeys and codes stay where they are (G7 M27).
-4. THE per-algorithm *TEE | StrongBox* choice, the rejection counter, the automatic switch to *TEE* and the passkey's `strongbox_disabled` flag SHALL be removed. Their stored values SHALL be dropped, not migrated.
+1. THE Settings tab SHALL have a section **Hardware capabilities** as its last section, after *Start view*, which shows the four StrongBox states, read-only, and a button **Retest** (German **Neu testen**), with the TalkBack label "Test StrongBox support again".
+2. THE section SHALL be enabled whether TOTP codes are on or off, and SHALL show all four states in both cases.
+3. THE section *Key storage for codes* SHALL be removed; the Settings sections are *Passkey provider*, *Attestation*, *TOTP codes*, *Start view* and *Hardware capabilities*, in this order.
+4. WHEN the user taps *Retest*, THE app SHALL set all four states to *unknown* and start the probe at once.
+5. *Retest* SHALL touch no existing key: passkeys and codes stay where they are (G7 M27).
+6. THE per-algorithm *TEE | StrongBox* choice, the rejection counter, the automatic switch to *TEE* and the passkey's `strongbox_disabled` flag SHALL be removed. Their stored values SHALL be dropped, not migrated.
 
 ### Requirement 8: The check screen
 
@@ -114,7 +117,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 1. A single code from an `otpauth://` link SHALL follow R2 and R3: import, confirmation, self-test, then save, without the check screen.
 2. AFTER the save, THE app SHALL open the Codes list with the new entry's row open, showing the code from the self-test, its countdown and its copy control.
 3. IF the user cancels the prompt, THEN THE app SHALL save nothing and wipe the secret; the user opens the link again to add the code.
-4. A site icon offer (G7 M48) SHALL appear right after the save, on top of the open row.
+4. RIGHT after the save, THE app SHALL always show the after-save dialog on top of the open row. It SHALL start with the backup reminder under the heading *Keep a backup* (G7 M25), and SHALL contain the site icon questions (G7 M48) only when the code has a site icon offer.
 
 ### Requirement 10: Countdown on every row
 
@@ -135,11 +138,3 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 4. AFTER the check screen's prompt succeeds, THE app SHALL move the accessibility focus to the code, read the same way.
 5. A closed row with a key SHALL read the time left last, after its existing content.
 6. WHEN a dialog opens right after the prompt (R9.4), the focus SHALL go to the dialog first, and after it closes to the open row, or to the row closed in the meantime.
-
-## Open points
-
-- **Settings section.** Where the four states and *Retest* sit, and the section's name. Today *Key storage for codes* is shown disabled while TOTP codes are off (G1i M17), but the passkey state belongs to it as well.
-- **Export without a definite result.** What an export does when the probe ends with a transient error for its key kind, which leaves the state *unknown* until the next start (R4.4, R6.2).
-- **Backup reminder for links.** G7 M25 puts the reminder line at the top of a link's after-save dialog; with R9 that dialog shows only when there is a site icon offer.
-- **Second prompt for passkeys.** If R2.7 turns out not to be possible within one create request, how the passkey falls back.
-- **Roadmap item.** Which ROADMAP item this spec belongs to.
