@@ -71,6 +71,10 @@ fun CodesRoute(
     onFocusConsumed: () -> Unit,
     /** KeltKey's window has the focus (no prompt in front); focus requests wait for it (T14). */
     windowFocused: Boolean,
+    /** TalkBack's touch exploration is on and KeltKey's window has the focus: the countdown tones may play (strongbox-self-test T19). */
+    tonesOn: Boolean,
+    /** When TalkBack's focus last moved, or null (strongbox-self-test T18). */
+    lastFocusMoveAt: () -> Long?,
     onRename: (TotpEntity, String) -> Unit,
     onSetDomain: (TotpEntity, String) -> Unit,
     onRefreshIcon: (TotpEntity) -> Unit,
@@ -166,6 +170,19 @@ fun CodesRoute(
     val checkPending = pending?.takeIf { screen == CodesScreen.CHECK }
     val checkState = check
     val resultShown = received?.takeIf { screen == CodesScreen.RESULT }
+
+    // The countdown tones (strongbox-self-test §8.3): the open row's code and the grid on the list, the
+    // shown code on the check screen; every other screen is silent.
+    CountdownTones(
+        on = tonesOn && (screen == CodesScreen.LIST || screen == CodesScreen.CHECK),
+        code = when (screen) {
+            CodesScreen.LIST -> (open as? OpenRow.Code)?.let { CodeTimer(it.expiresAt, it.periodMillis) }
+            CodesScreen.CHECK -> check?.code?.let { CodeTimer(it.expiresAt, it.periodMillis) }
+            else -> null
+        },
+        grid = screen == CodesScreen.LIST,
+        lastFocusMoveAt = lastFocusMoveAt,
+    )
 
     if (shown != null) {
         CodeDetailScreen(

@@ -12,7 +12,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -155,6 +157,16 @@ class MainActivity : FragmentActivity() {
     private var windowFocused by mutableStateOf(false)
 
     /**
+     * Whether TalkBack's touch exploration is on (strongbox-self-test T19): read in [onCreate] and kept
+     * current by [touchExplorationListener] until [onDestroy]. The countdown tones play only with it.
+     */
+    private var touchExploration by mutableStateOf(false)
+    private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { touchExploration = it }
+
+    /** TalkBack's focus moves, which silence the countdown tones for 5 s (strongbox-self-test M21, T18). */
+    private val focusMoves = AccessibilityFocusMoves()
+
+    /**
      * The camera permission as the camera screen sees it (totp-codes T21): computed at each "+" and
      * *Use camera instead*, in [onResume] (a return from the settings) and when a request's result
      * arrives, so the camera screen never waits for an `onResume` after the dialog.
@@ -202,6 +214,9 @@ class MainActivity : FragmentActivity() {
         // (setup-settings-info-tabs §3.1); never after a rotation or a process restore, which would read the
         // intent again (totp-codes §7.7).
         if (savedInstanceState == null) handleIncoming(intent)
+        val accessibility = getSystemService(AccessibilityManager::class.java)
+        touchExploration = accessibility.isTouchExplorationEnabled
+        accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
         setContent {
             KeltKeyTheme {
                 val current = acceptance
@@ -393,6 +408,8 @@ class MainActivity : FragmentActivity() {
                                 focusRow = focusRow,
                                 onFocusConsumed = codesVm::focusConsumed,
                                 windowFocused = windowFocused,
+                                tonesOn = touchExploration && windowFocused,
+                                lastFocusMoveAt = { focusMoves.lastMoveAt },
                                 onRename = codesVm::setDisplayName,
                                 onSetDomain = codesVm::setDomain,
                                 onRefreshIcon = codesVm::refreshIcon,
@@ -484,6 +501,8 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+        // After setContent, on the view that holds the Compose view (strongbox-self-test T18).
+        findViewById<ViewGroup>(android.R.id.content).accessibilityDelegate = focusMoves
         // Purge at start, at every return to the foreground and once a minute while started; the same
         // tick refreshes the countdown texts (passkey-trash M10, T5). No background scheduler.
         lifecycleScope.launch {
@@ -755,6 +774,11 @@ class MainActivity : FragmentActivity() {
         super.onWindowFocusChanged(hasFocus)
         windowFocused = hasFocus
         if (hasFocus) appContainer.codeClipboard.tryClear(System.currentTimeMillis(), focused = true)
+    }
+
+    override fun onDestroy() {
+        getSystemService(AccessibilityManager::class.java).removeTouchExplorationStateChangeListener(touchExplorationListener)
+        super.onDestroy()
     }
 
     override fun onStop() {
