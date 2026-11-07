@@ -2,7 +2,7 @@
 
 Manual checks for the StrongBox states, the probe, the self-test and its fallback for passkeys and codes, exports, links, the check screen, the countdown on every row, TalkBack after the prompt, the countdown tones and the *Hardware capabilities* section ([design](design.md)).
 
-**Result:** two runs on 2026-11-07 on the Pixel 7 with the debug build `app.keltkey.dev`, in a secondary Android user: 208–221, 223, 225, 226 and 232–235 pass, 220 for the import only, since its waiting state is not producible. 222 and 224 were rewritten after their second run (see *Findings*) and have not been run in their current form.
+**Result:** two runs on 2026-11-07 on the Pixel 7 with the debug build `app.keltkey.dev`, in a secondary Android user: 208–221, 223, 225, 226 and 232–235 pass, 220 for the import only, since its waiting state is not producible. 222 and 224 were rewritten after their second run and pass only in part in their third run (see *Findings*); the rest goes to a follow-up spec.
 
 **Why a device is needed.** The unit tests pin the state rules, the check flow and the tone schedule. Only a device shows what its StrongBox accepts, how Keystore reports a refusal, whether a second prompt works inside a passkey registration, what TalkBack reads and announces and where its focus goes, and how the tones sound and when they are skipped.
 
@@ -74,7 +74,7 @@ Manual checks for the StrongBox states, the probe, the self-test and its fallbac
 
 - [ ] **222. TalkBack after the prompt** — TalkBack on; double-tap a closed row; confirm with the fingerprint; do not swipe; wait until the code expires. Rotate the phone once while a row is open. Repeat with a row in the *Trash* section, and then swipe to the open row.
   *Expected:* after the prompt, without a swipe, TalkBack announces the opened row's code once, only the code, digit by digit ("Code 1 2 3 4 5 6"): no name, no time left, and on the trashed row no trash warning. Its focus stays where Android puts it (for example on (i) in the top bar); KeltKey does not move it. The code is not announced again while the row stays open: not while the bar runs down, not after the rotation, and not when the focus lands on (i) or elsewhere. Swiping to the open row reads the code once ("Code 1 2 3 4 5 6", not twice), and the next swipe reaches *Copy code*. Nothing is said on expiry.
-  **Result:**
+  **Result:** ◩ 2026-11-07 — partly passed (third run). Right after the prompt TalkBack announces the code, digit by digit, but the announcement also reads "Copy code" and "Manage code", the row's two buttons, while TalkBack's focus lands on (i). The rotation, the trashed row and swiping to the row were not reported. See *Findings*.
 
 - [x] **223. TalkBack on a closed row** — TalkBack on; focus a closed row and wait 15 s; then focus a closed row in the *Trash* section.
   *Expected:* each reads its existing content (name, account, origin, and for the trashed row its trash countdown) and no time left; neither is read again while the row stays focused.
@@ -82,7 +82,7 @@ Manual checks for the StrongBox states, the probe, the self-test and its fallbac
 
 - [ ] **224. TalkBack on the check screen** — TalkBack on; scan a code with the in-app camera; confirm with the fingerprint; do not swipe; wait until the code expires, tap *Show new code* and confirm again. Then open an `otpauth://` link to a code and confirm.
   *Expected:* in each case, after the prompt, TalkBack announces the new code once, only the code, digit by digit, with no name and no time left, also after *Show new code*. Its focus stays where Android puts it (for example on *Back*); KeltKey does not move it. The code is not announced again while it is shown, and nothing is said on expiry. Swiping to the code reads it once, and the next swipe reaches *Copy code*.
-  **Result:**
+  **Result:** ◩ 2026-11-07 — partly passed (third run). Right after the prompt TalkBack announces only the code, digit by digit, then "KeltKey Beta" (the window title) and "Back": the focus lands on *Back*. After *Show new code* the focus lands on the code line, as wanted: the code, "KeltKey Beta", then the code again. The link part was not reported. See *Findings*.
 
 - [x] **225. Hardware capabilities section** — open Settings with TOTP codes on, then off.
   *Expected:* the sections *Passkey provider*, *Attestation*, *TOTP codes*, *Start view*, *Hardware capabilities*, no *Key storage for codes*. The last one lists *Passkeys*, *Codes (SHA-1)*, *Codes (SHA-256)*, *Codes (SHA-512)* with their states (on the Pixel 7: *StrongBox*, *StrongBox*, *StrongBox*, *TEE*; never "Supported" or "Not supported") and *Retest*, all enabled in both cases; its header expands the explanation.
@@ -131,6 +131,17 @@ The countdown tones M18–M21 replaced the spoken time left; 223 was rewritten a
 - **224:** the focus still landed on *Back*, for a scanned code and for a link code.
 
 So a focus request from KeltKey after the prompt does not move TalkBack's focus on the Pixel 7. **Resolved** by design M16 and T14: KeltKey no longer requests the focus and instead announces the code, digit by digit and nothing else, with a polite live region when it appears after the prompt; TalkBack's focus stays where Android puts it. Checks 222 and 224 were rewritten for it.
+
+### TalkBack after the prompt, third run (checks 222 and 224, 2026-11-07)
+
+With the live-region announcement the code is spoken right after the prompt, but:
+
+- **222:** the announcement also reads "Copy code" and "Manage code", and TalkBack's focus lands on (i), so the buttons it names are not where the focus is.
+- **224:** after the automatic prompt the focus lands on *Back*; after *Show new code* it lands on the code line. "KeltKey Beta" is TalkBack's announcement of the window title on returning to KeltKey.
+
+An investigation of TalkBack's source explains both: on returning to a window, TalkBack restores its last focus by matching the remembered node, skips the id match inside lists, and needs the node's text unchanged, which a row that just opened its code does not have; on the check screen it restores to the code card only when its focus was on the *Show new code* button before the prompt. The investigation also explains why a focus request right after the prompt is ignored (TalkBack drops it while it considers the windows unstable, about 550 ms) and why the list's announcement reads the buttons.
+
+**Open:** where TalkBack's focus lands after the prompt, and the buttons in the list's announcement, are left to a follow-up spec, which starts from that investigation and confirms it on the device first.
 
 ### Commands in a secondary Android user (checks 213, 217 and 226, run 2026-11-07)
 
