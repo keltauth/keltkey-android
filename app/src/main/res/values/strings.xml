@@ -16,6 +16,7 @@
     <string name="create_entry_description">KeltKey keeps the passkey protected by this phone\'s StrongBox or TEE. It cannot be exported, synced or backed up. Make sure you can sign in to this account even without this phone, for example with a passkey on another device.</string>
     <string name="prompt_create_title">Create passkey for %1$s</string>
     <string name="prompt_get_title">Sign in to %1$s</string>
+    <string name="prompt_strongbox_failed">StrongBox failed for this key. Confirm again so that the key is protected by the TEE instead.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">The app or website sent an invalid passkey request.</string>

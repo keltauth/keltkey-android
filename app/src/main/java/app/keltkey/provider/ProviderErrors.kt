@@ -59,7 +59,8 @@ object ProviderErrors {
         Reason.AssetLinksUnavailable -> R.string.error_asset_links_unavailable
         Reason.NoScreenLock -> R.string.error_no_screen_lock
         Reason.NotAllowed -> R.string.error_not_allowed
-        Reason.StrongBoxRetry -> R.string.error_strongbox_retry
+        // Caught by CreatePasskeyActivity for its second prompt (strongbox-self-test T8); never shown otherwise.
+        Reason.StrongBoxFallback -> R.string.error_internal
         Reason.KeyInvalidated -> R.string.error_key_invalidated
         Reason.SoftwareKeyRefused -> R.string.error_software_key_refused
         Reason.KeyGenerationFailed -> R.string.error_key_generation_failed
@@ -76,7 +77,7 @@ object ProviderErrors {
             Reason.UnsupportedAlgorithm, Reason.CredentialExcluded, Reason.NoScreenLock, Reason.NotAllowed,
             Reason.WelcomeNotAccepted -> Log.i(TAG, msg)
             Reason.SoftwareKeyRefused, Reason.KeyGenerationFailed -> Log.e(TAG, msg)
-            Reason.Internal -> Log.e(TAG, msg, e)
+            Reason.Internal, Reason.StrongBoxFallback -> Log.e(TAG, msg, e)
             else -> Log.w(TAG, msg)
         }
     }

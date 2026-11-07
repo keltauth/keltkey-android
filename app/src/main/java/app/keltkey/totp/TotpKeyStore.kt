@@ -148,6 +148,13 @@ class TotpKeyStore {
         /** The TEE alias of entry [id]. */
         fun teeAlias(id: String) = "${ALIAS_PREFIX}${id}_tee"
 
+        /**
+         * The HMAC of [message] in software (strongbox-self-test T10): `Mac` initialised with the
+         * [TotpSecret] itself, never a copying `SecretKeySpec`. The caller zeroes the result.
+         */
+        fun softwareHmac(secret: TotpSecret, message: ByteArray): ByteArray =
+            Mac.getInstance(secret.algorithm).apply { init(secret) }.doFinal(message)
+
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val TAG = "KeltKey"
     }

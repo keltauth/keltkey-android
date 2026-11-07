@@ -17,7 +17,6 @@ import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.PrivateKey
-import java.security.ProviderException
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
 import java.security.cert.X509Certificate
@@ -43,40 +42,39 @@ class GeneratedKey(
 )
 
 /**
- * Non-extractable EC P-256 credential keys in Android Keystore (design §10).
- * Keys live in StrongBox when available, otherwise in the TEE; software keys are refused.
- * All functions block and must be called off the main thread.
+ * Non-extractable EC P-256 credential keys in Android Keystore. A new key goes into StrongBox
+ * unless the passkey state of [capabilities] is *not supported*, otherwise into the TEE
+ * (strongbox-self-test M4, §5.1); software keys are refused. All functions block and must be
+ * called off the main thread.
  */
-class HardwareKeyStore(private val context: Context) {
+class HardwareKeyStore(private val context: Context, val capabilities: HardwareCapabilities) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-
-    /** True after a StrongBox use-time failure; new keys then go to the TEE. */
-    val strongboxDisabled: Boolean
-        get() = prefs.getBoolean(KEY_STRONGBOX_DISABLED, false)
-
-    fun disableStrongBox() {
-        prefs.edit(commit = true) { putBoolean(KEY_STRONGBOX_DISABLED, true) }
-        Log.w(TAG, "HardwareKeyStore: StrongBox disabled after use-time failure")
+    init {
+        // M11: the passkey flag of earlier versions is removed, not migrated.
+        prefs.edit { remove(KEY_STRONGBOX_DISABLED) }
     }
+
+    private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
 
     /**
      * Generates the key for one credential.
      *
      * [attestationChallenge] is the clientDataHash when the attestation decision attempts
      * android-key (`AttestationDecision.attempts`), otherwise null; see design §5.3 of the goal 2
-     * spec for the attempt order.
+     * spec for the attempt order. [forceTee] skips StrongBox: the second key of a registration whose
+     * StrongBox key failed (strongbox-self-test T8).
      */
-    fun generateCredentialKey(alias: String, attestationChallenge: ByteArray?): GeneratedKey {
-        val wantStrongBox = context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE) &&
-            !strongboxDisabled
+    fun generateCredentialKey(alias: String, attestationChallenge: ByteArray?, forceTee: Boolean = false): GeneratedKey {
+        val wantStrongBox = CapabilityRules.triesStrongBox(
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE),
+            capabilities.state(KeyKind.PASSKEY),
+        ) && !forceTee
         val result = runKeyGenerationAttempts(
             wantStrongBox,
             attestationChallenge,
             attempt = { sb, ch -> generate(alias, ch, strongBox = sb) },
             delete = { delete(alias) },
-            isStrongBoxLevelFailure = { it is StrongBoxUnavailableException || it is ProviderException },
             events = logEvents,
         )
 
@@ -133,6 +131,8 @@ class HardwareKeyStore(private val context: Context) {
             } else {
                 Log.w(TAG, "HardwareKeyStore: StrongBox rejected key spec, falling back to TEE", e)
             }
+            // A failed attested attempt records nothing (R1.6); only this no-challenge failure does.
+            capabilities.record(KeyKind.PASSKEY, outcomeOf(e), "generation")
         }
 
         override fun teeFailed(e: Exception) {

@@ -193,6 +193,7 @@ class MainActivity : FragmentActivity() {
         providerState = readProviderState()
         noteSetup()                                     // before mayReceive and startScreen read it (setup-settings-info-tabs T1)
         container.totpKeyCleanup.start()                // once per process (totp-codes T10)
+        container.strongBoxProbe.start()                // once per process, after the cleanup it awaits (strongbox-self-test T6)
         // After the gates' inputs and totpEnabled are read, so a share on a fresh start is not dropped wrongly
         // (setup-settings-info-tabs §3.1); never after a rotation or a process restore, which would read the
         // intent again (totp-codes §7.7).

@@ -21,7 +21,7 @@ class AuthenticatorException(
         AssetLinksUnavailable,
         NoScreenLock,
         NotAllowed,
-        StrongBoxRetry,
+        StrongBoxFallback,
         KeyInvalidated,
         SoftwareKeyRefused,
         KeyGenerationFailed,

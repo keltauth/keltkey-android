@@ -83,19 +83,33 @@ class CreatePasskeyActivity : FragmentActivity() {
                 calling.clientDataHash,
             )
             val authenticator = container.authenticator
-            val prepared = authenticator.prepareRegistration(options, client)
-            val authed = try {
-                BiometricAuth.authenticate(
-                    this,
-                    BiometricPrompt.CryptoObject(prepared.signature),
-                    title = getString(R.string.prompt_create_title, client.rpId),
-                    subtitle = displayUser(options.userName, options.userDisplayName, getString(R.string.unnamed_account)),
-                )
-            } catch (t: Throwable) {
-                authenticator.abortRegistration(prepared)
-                throw t
+            // At most two rounds (strongbox-self-test §5.2, T8): a StrongBox key that fails after the
+            // prompt is replaced by a TEE key, confirmed by a second prompt with an explaining line.
+            var prepared = authenticator.prepareRegistration(options, client)
+            var second = false
+            var json: String
+            while (true) {
+                val authed = try {
+                    BiometricAuth.authenticate(
+                        this,
+                        BiometricPrompt.CryptoObject(prepared.signature),
+                        title = getString(R.string.prompt_create_title, client.rpId),
+                        subtitle = displayUser(options.userName, options.userDisplayName, getString(R.string.unnamed_account)),
+                        description = if (second) getString(R.string.prompt_strongbox_failed) else null,
+                    )
+                } catch (t: Throwable) {
+                    authenticator.abortRegistration(prepared)
+                    throw t
+                }
+                try {
+                    json = authenticator.completeRegistration(prepared, authed)
+                    break
+                } catch (e: AuthenticatorException) {
+                    if (second || e.reason != Reason.StrongBoxFallback) throw e
+                    prepared = authenticator.prepareRegistration(options, client, forceTee = true)
+                    second = true
+                }
             }
-            val json = authenticator.completeRegistration(prepared, authed)
 
             val result = Intent()
             PendingIntentHandler.setCreateCredentialResponse(result, CreatePublicKeyCredentialResponse(json))

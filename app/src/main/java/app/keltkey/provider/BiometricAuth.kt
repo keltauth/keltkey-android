@@ -27,7 +27,8 @@ object BiometricAuth {
         crypto: BiometricPrompt.CryptoObject,
         title: String,
         subtitle: String,
-    ): Signature = prompt(activity, title, subtitle, crypto) { result ->
+        description: String? = null,
+    ): Signature = prompt(activity, title, subtitle, crypto, description) { result ->
         result.cryptoObject?.signature ?: throw AuthenticatorException(Reason.Internal, "prompt returned no CryptoObject")
     }
 
@@ -37,7 +38,8 @@ object BiometricAuth {
         crypto: BiometricPrompt.CryptoObject,
         title: String,
         subtitle: String,
-    ): Mac = prompt(activity, title, subtitle, crypto) { result ->
+        description: String? = null,
+    ): Mac = prompt(activity, title, subtitle, crypto, description) { result ->
         result.cryptoObject?.mac ?: throw AuthenticatorException(Reason.Internal, "prompt returned no CryptoObject")
     }
 
@@ -45,12 +47,16 @@ object BiometricAuth {
     suspend fun confirm(activity: FragmentActivity, title: String, subtitle: String, credentialId: String): UserConfirmed =
         prompt(activity, title, subtitle, crypto = null) { UserConfirmed(credentialId) }
 
-    /** The shared prompt; an [AuthenticatorException] thrown by [success] resumes the caller with it. */
+    /**
+     * The shared prompt; an [AuthenticatorException] thrown by [success] resumes the caller with it.
+     * [description] is the extra line of a prompt after a StrongBox failure (strongbox-self-test T8).
+     */
     private suspend fun <T> prompt(
         activity: FragmentActivity,
         title: String,
         subtitle: String,
         crypto: BiometricPrompt.CryptoObject?,
+        description: String? = null,
         success: (BiometricPrompt.AuthenticationResult) -> T,
     ): T = suspendCancellableCoroutine { cont ->
         val callback = object : BiometricPrompt.AuthenticationCallback() {
@@ -76,6 +82,7 @@ object BiometricAuth {
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
             .setSubtitle(subtitle)
+            .apply { description?.let { setDescription(it) } }
             .setAllowedAuthenticators(BIOMETRIC_STRONG or DEVICE_CREDENTIAL) // no negative button with DEVICE_CREDENTIAL
             .build()
         cont.invokeOnCancellation { prompt.cancelAuthentication() }

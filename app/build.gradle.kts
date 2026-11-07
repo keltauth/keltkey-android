@@ -87,6 +87,7 @@ android {
     buildFeatures {
         compose = true
         resValues = true
+        buildConfig = true // BuildConfig.DEBUG guards the self-test fault switch (strongbox-self-test T16)
     }
 }
 

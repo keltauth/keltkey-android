@@ -11,7 +11,10 @@ internal interface KeyGenerationEvents {
     /** An attempt with the attestation challenge failed at this level; the same level is retried without it. */
     fun attestedAttemptFailed(strongBox: Boolean, e: Exception)
 
-    /** A StrongBox attempt without challenge failed with a level failure; the TEE is tried next. */
+    /**
+     * The StrongBox attempt without challenge failed, with any exception (strongbox-self-test T7);
+     * the TEE is tried next. [e] goes to the caller, which records its outcome.
+     */
     fun strongBoxFallback(e: Exception)
 
     /** The TEE attempt without challenge failed; registration fails with KeyGenerationFailed. */
@@ -19,18 +22,18 @@ internal interface KeyGenerationEvents {
 }
 
 /**
- * Generates a key in the order StrongBox+challenge → StrongBox → TEE+challenge → TEE (design §5.2).
- * [attempt] generates a key and throws on failure. [delete] removes a partial key and never throws.
- * [isStrongBoxLevelFailure] decides whether a no-challenge StrongBox failure moves on to the TEE.
- * Throws AuthenticatorException(KeyGenerationFailed) if the TEE attempt without challenge fails;
- * rethrows any other exception from a no-challenge StrongBox attempt unchanged (after delete).
+ * Generates a key in the order StrongBox+challenge → StrongBox → TEE+challenge → TEE
+ * (android-key-attestation design §5.2). A failed attested attempt retries the same level without
+ * the challenge; every failure of the StrongBox attempt without challenge moves on to the TEE
+ * (strongbox-self-test T7). [attempt] generates a key and throws on failure. [delete] removes a
+ * partial key and never throws. Throws AuthenticatorException(KeyGenerationFailed) if the TEE
+ * attempt without challenge fails.
  */
 internal fun runKeyGenerationAttempts(
     wantStrongBox: Boolean,
     challenge: ByteArray?,
     attempt: (strongBox: Boolean, challenge: ByteArray?) -> Unit,
     delete: () -> Unit,
-    isStrongBoxLevelFailure: (Exception) -> Boolean,
     events: KeyGenerationEvents,
 ): AttemptResult {
     val levels = if (wantStrongBox) listOf(true, false) else listOf(false)
@@ -49,11 +52,10 @@ internal fun runKeyGenerationAttempts(
             return AttemptResult(strongBox, attested = false)
         } catch (e: Exception) {
             delete()
-            if (strongBox && isStrongBoxLevelFailure(e)) {
+            if (strongBox) {
                 events.strongBoxFallback(e)
                 continue
             }
-            if (strongBox) throw e
             events.teeFailed(e)
             throw AuthenticatorException(Reason.KeyGenerationFailed, "key generation failed", e)
         }

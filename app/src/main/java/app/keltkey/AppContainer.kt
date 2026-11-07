@@ -15,7 +15,9 @@ import app.keltkey.favicon.BitmapIconDecoder
 import app.keltkey.favicon.FaviconFetcher
 import app.keltkey.favicon.FaviconService
 import app.keltkey.favicon.UrlConnectionHttpsGetter
+import app.keltkey.keystore.HardwareCapabilities
 import app.keltkey.keystore.HardwareKeyStore
+import app.keltkey.keystore.StrongBoxProbe
 import app.keltkey.totp.CodeClipboard
 import app.keltkey.totp.QrImageReader
 import app.keltkey.totp.TotpImporter
@@ -32,7 +34,13 @@ class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
     val db: KeltKeyDatabase by lazy { KeltKeyDatabase.create(appContext) }
-    val keyStore: HardwareKeyStore by lazy { HardwareKeyStore(appContext) }
+    private val hasStrongBox: Boolean by lazy {
+        appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
+    }
+
+    /** The four StrongBox states (strongbox-self-test T2). */
+    val hardwareCapabilities: HardwareCapabilities by lazy { HardwareCapabilities(appContext) }
+    val keyStore: HardwareKeyStore by lazy { HardwareKeyStore(appContext, hardwareCapabilities) }
     val repository: CredentialRepository by lazy { CredentialRepository(db, keyStore) }
     val totpKeyStore: TotpKeyStore by lazy { TotpKeyStore() }
     val totpRepository: TotpRepository by lazy { TotpRepository(db, totpKeyStore) }
@@ -41,7 +49,7 @@ class AppContainer(context: Context) {
     val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks() }
     val callerVerifier: CallerVerifier by lazy { CallerVerifier(allowlist, assetLinks) }
 
-    /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup). Never cancelled; dies with the process. */
+    /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup, StrongBox probe). Never cancelled; dies with the process. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val faviconService: FaviconService by lazy {
         FaviconService(FaviconFetcher(UrlConnectionHttpsGetter(), BitmapIconDecoder()), repository, appScope)
@@ -56,8 +64,11 @@ class AppContainer(context: Context) {
             settings,
             totpSettings,
             totpKeyCleanup,
-            hasStrongBox = appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE),
+            hasStrongBox = hasStrongBox,
         )
+    }
+    val strongBoxProbe: StrongBoxProbe by lazy {
+        StrongBoxProbe(hardwareCapabilities, totpKeyCleanup, hasStrongBox, appScope)
     }
     val qrImageReader: QrImageReader by lazy { QrImageReader(appContext.contentResolver) }
     val receivedInbox: ReceivedInbox by lazy { ReceivedInbox() }

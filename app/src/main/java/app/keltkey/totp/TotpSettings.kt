@@ -1,9 +1,9 @@
 package app.keltkey.totp
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import app.keltkey.keystore.commitEdit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -93,12 +93,8 @@ class TotpSettings(context: Context) {
 
     private fun currentSwitches() = TotpAlgorithm.entries.associateWith { use.getValue(it) }
 
-    // Explicit edit() rather than the KTX helper: commit() returns whether it was written (§7.5).
-    @SuppressLint("UseKtx")
     private fun write(what: String, block: SharedPreferences.Editor.() -> Unit) {
-        if (!prefs.edit().apply(block).commit()) {
-            Log.w(TAG, "TotpSettings: cannot save $what; using the in-memory value for this run")
-        }
+        prefs.commitEdit("$PREFS/$what", block)
     }
 
     private fun readInt(key: String): Int = try {

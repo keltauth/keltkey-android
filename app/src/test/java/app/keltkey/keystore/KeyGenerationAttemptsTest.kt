@@ -18,7 +18,7 @@ class KeyGenerationAttemptsTest {
     private val teeCh = Call(strongBox = false, attested = true)
     private val tee = Call(strongBox = false, attested = false)
 
-    /** A level failure (stand-in for ProviderException, see isStrongBoxLevelFailure). */
+    /** A StrongBox failure; since strongbox-self-test T7 every exception falls back to the TEE. */
     private fun levelFailure() = IllegalStateException("level")
 
     private inner class Harness(private val failures: Map<Call, Exception>) : KeyGenerationEvents {
@@ -43,7 +43,6 @@ class KeyGenerationAttemptsTest {
                 failures[call]?.let { throw it }
             },
             delete = { deletes++ },
-            isStrongBoxLevelFailure = { it is IllegalStateException },
             events = this,
         )
     }
@@ -137,18 +136,16 @@ class KeyGenerationAttemptsTest {
     }
 
     @Test
-    fun g_nonLevelStrongBoxExceptionPropagates() {
-        val other = IllegalArgumentException("other")
+    fun g_anyStrongBoxFailureFallsBack() {
+        val other = RuntimeException("other")
         val h = Harness(mapOf(sb to other))
-        try {
-            h.run(wantStrongBox = true, challenge = null)
-            fail("expected IllegalArgumentException")
-        } catch (e: IllegalArgumentException) {
-            assertSame(other, e)
-        }
-        assertEquals(listOf(sb), h.calls)
+        val r = h.run(wantStrongBox = true, challenge = null)
+        assertEquals(listOf(sb, tee), h.calls)
+        assertFalse(r.strongBox)
+        assertFalse(r.attested)
         assertEquals(1, h.deletes)
-        assertTrue(h.strongBoxFallbacks.isEmpty())
+        assertEquals(1, h.strongBoxFallbacks.size)
+        assertSame(other, h.strongBoxFallbacks.single())
         assertTrue(h.teeFailures.isEmpty())
     }
 

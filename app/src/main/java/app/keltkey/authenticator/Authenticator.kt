@@ -19,7 +19,10 @@ import app.keltkey.favicon.FaviconService
 import app.keltkey.keystore.GeneratedKey
 import app.keltkey.keystore.HardwareKeyStore
 import app.keltkey.keystore.KeyAttestation
+import app.keltkey.keystore.KeyKind
+import app.keltkey.keystore.Outcome
 import app.keltkey.keystore.SecurityLevel
+import app.keltkey.keystore.outcomeOf
 import app.keltkey.verification.VerifiedClient
 import app.keltkey.webauthn.AndroidKeyAttestation
 import app.keltkey.webauthn.AndroidKeyCheck
@@ -85,10 +88,18 @@ class Authenticator(
 
     // ---------------------------------------------------------------- registration
 
-    suspend fun prepareRegistration(options: CreationOptions, client: VerifiedClient): PreparedRegistration {
+    /**
+     * Generates the key and everything the prompt needs. [forceTee] puts the key into the TEE: the
+     * second round of a registration whose StrongBox key failed after the prompt (strongbox-self-test T8).
+     */
+    suspend fun prepareRegistration(
+        options: CreationOptions,
+        client: VerifiedClient,
+        forceTee: Boolean = false,
+    ): PreparedRegistration {
         var created: PreparedRegistration? = null
         try {
-            return generateRegistrationKey(options, client) { created = it }
+            return generateRegistrationKey(options, client, forceTee) { created = it }
         } catch (e: CancellationException) {
             // Cancelled (back press) while the key was generated: withContext discards the result, so
             // delete the key here instead of leaving an unreachable Keystore entry.
@@ -100,6 +111,7 @@ class Authenticator(
     private suspend fun generateRegistrationKey(
         options: CreationOptions,
         client: VerifiedClient,
+        forceTee: Boolean,
         onCreated: (PreparedRegistration) -> Unit,
     ): PreparedRegistration =
         withContext(Dispatchers.IO) {
@@ -125,47 +137,70 @@ class Authenticator(
             )
             Log.i(TAG, "Authenticator: decided for ${client.rpId}: role=$role, decision=$decision")
             val challenge = if (decision.attempts) client.clientDataHash else null
-            val key = keyStore.generateCredentialKey(alias, attestationChallenge = challenge)
-
-            var ok = false
-            try {
-                val cose = CoseKey.ec2P256(key.publicKey)
-                val authData = AuthenticatorData.build(
-                    client.rpId, userPresent = true, userVerified = true, signCount = 0,
-                    attested = AttestedCredentialData(WebAuthn.AAGUID_BYTES, id, cose),
-                )
-                val x5c: List<ByteArray>? = when (val att = key.attestation) {
-                    KeyAttestation.NotRequested -> null
-                    is KeyAttestation.Unavailable -> {
-                        fallback(att.reason, client.rpId)
-                        null
-                    }
-                    is KeyAttestation.Chain ->
-                        when (val r = AndroidKeyAttestation.check(att.certificates, cose, client.clientDataHash)) {
-                            is AndroidKeyCheck.Ok -> r.x5c
-                            is AndroidKeyCheck.Failed -> {
-                                fallback(r.reason, client.rpId)
-                                null
-                            }
-                        }
-                }
-                val signature = try {
-                    keyStore.initSignature(alias)
-                } catch (e: AuthenticatorException) {
-                    if (key.securityLevel == SecurityLevel.STRONGBOX && e.reason != Reason.KeyInvalidated) {
-                        strongBoxRecovery(e)
-                    }
-                    throw e
-                } catch (e: Exception) {
-                    if (key.securityLevel == SecurityLevel.STRONGBOX) strongBoxRecovery(e)
-                    throw AuthenticatorException(Reason.KeyGenerationFailed, "cannot initialise new key", e)
-                }
-                ok = true
-                PreparedRegistration(options, client, id, key, authData, x5c, decision, signature).also(onCreated)
-            } finally {
-                if (!ok) deleteKey(alias)
-            }
+            // A StrongBox key whose initSignature failed is already deleted; its TEE replacement takes
+            // the same alias, before the prompt (strongbox-self-test M5, T8).
+            val prepared = keyedRegistration(options, client, id, alias, decision, challenge, forceTee)
+                ?: keyedRegistration(options, client, id, alias, decision, challenge, forceTee = true)
+                ?: error("unreachable") // with forceTee the helper returns or throws
+            prepared.also(onCreated)
         }
+
+    /**
+     * Generates the key under [alias] and builds authData, the attestation and the prompt's
+     * Signature. Returns null when `initSignature` failed on a new StrongBox key (not with
+     * [forceTee]): the outcome is recorded and the key deleted (strongbox-self-test §5.2). Every
+     * other failure deletes the key and throws.
+     */
+    private suspend fun keyedRegistration(
+        options: CreationOptions,
+        client: VerifiedClient,
+        id: ByteArray,
+        alias: String,
+        decision: AttestationDecision,
+        challenge: ByteArray?,
+        forceTee: Boolean,
+    ): PreparedRegistration? {
+        val key = keyStore.generateCredentialKey(alias, attestationChallenge = challenge, forceTee = forceTee)
+
+        var ok = false
+        try {
+            val cose = CoseKey.ec2P256(key.publicKey)
+            val authData = AuthenticatorData.build(
+                client.rpId, userPresent = true, userVerified = true, signCount = 0,
+                attested = AttestedCredentialData(WebAuthn.AAGUID_BYTES, id, cose),
+            )
+            val x5c: List<ByteArray>? = when (val att = key.attestation) {
+                KeyAttestation.NotRequested -> null
+                is KeyAttestation.Unavailable -> {
+                    fallback(att.reason, client.rpId)
+                    null
+                }
+                is KeyAttestation.Chain ->
+                    when (val r = AndroidKeyAttestation.check(att.certificates, cose, client.clientDataHash)) {
+                        is AndroidKeyCheck.Ok -> r.x5c
+                        is AndroidKeyCheck.Failed -> {
+                            fallback(r.reason, client.rpId)
+                            null
+                        }
+                    }
+            }
+            val signature = try {
+                keyStore.initSignature(alias)
+            } catch (e: Exception) {
+                if (key.securityLevel == SecurityLevel.STRONGBOX && !forceTee) {
+                    keyStore.capabilities.record(KeyKind.PASSKEY, outcomeOf(e), "self-test")
+                    Log.w(TAG, "Authenticator: new StrongBox key failed initSignature; regenerating in the TEE", e)
+                    return null // the finally block deletes the key
+                }
+                if (e is AuthenticatorException) throw e
+                throw AuthenticatorException(Reason.KeyGenerationFailed, "cannot initialise new key", e)
+            }
+            ok = true
+            return PreparedRegistration(options, client, id, key, authData, x5c, decision, signature)
+        } finally {
+            if (!ok) deleteKey(alias)
+        }
+    }
 
     /** Deletes the key of a registration whose prompt failed or was cancelled. */
     suspend fun abortRegistration(prepared: PreparedRegistration) = deleteKey(prepared.key.alias)
@@ -198,7 +233,13 @@ class Authenticator(
                     Log.w(TAG, "Authenticator: self-test raised", e)
                     false
                 }
-                if (!verified) useTimeFailure(key, null)
+                // T16: a debug-only fault switch fails the self-test of a StrongBox key.
+                if (!verified || (key.securityLevel == SecurityLevel.STRONGBOX && keyStore.capabilities.selfTestFault)) {
+                    useTimeFailure(key, null)
+                }
+                if (key.securityLevel == SecurityLevel.STRONGBOX) {
+                    keyStore.capabilities.record(KeyKind.PASSKEY, Outcome.PASSED, "self-test")
+                }
 
                 val statement = prepared.x5c?.let { AttestationStatement.AndroidKey(sig, it) } ?: AttestationStatement.None
                 val attestationObject = AttestationObject.build(prepared.authData, statement)
@@ -271,18 +312,20 @@ class Authenticator(
         Log.w(TAG, "Authenticator: android-key unavailable ($reason) for $rpId; answering none")
     }
 
-    /** A new key failed at its first use: StrongBox recovery, or KeyGenerationFailed for TEE keys. */
+    /**
+     * A new key failed its sign or self-test after the prompt (strongbox-self-test M5, T8). A
+     * StrongBox key records the outcome ([cause]'s, or FAILED_FINAL for a self-test that did not
+     * verify) and throws [Reason.StrongBoxFallback], so the caller prepares a TEE key and prompts
+     * again; any other key throws KeyGenerationFailed (R2.5). The caller's finally block deletes the key.
+     */
     private fun useTimeFailure(key: GeneratedKey, cause: Throwable?): Nothing {
-        if (key.securityLevel == SecurityLevel.STRONGBOX) strongBoxRecovery(cause)
+        if (key.securityLevel == SecurityLevel.STRONGBOX) {
+            keyStore.capabilities.record(KeyKind.PASSKEY, cause?.let(::outcomeOf) ?: Outcome.FAILED_FINAL, "self-test")
+            Log.w(TAG, "Authenticator: new StrongBox key failed its first use; a TEE key follows", cause)
+            throw AuthenticatorException(Reason.StrongBoxFallback, "StrongBox key failed its first use", cause)
+        }
         Log.e(TAG, "Authenticator: new ${key.securityLevel} key failed its first use", cause)
         throw AuthenticatorException(Reason.KeyGenerationFailed, "new key failed its first use", cause)
-    }
-
-    /** Future keys go to the TEE; the caller's finally block deletes the failed key. */
-    private fun strongBoxRecovery(cause: Throwable?): Nothing {
-        keyStore.disableStrongBox()
-        Log.w(TAG, "Authenticator: StrongBox key failed at first use; asking the user to retry", cause)
-        throw AuthenticatorException(Reason.StrongBoxRetry, "StrongBox failed; retry uses TEE", cause)
     }
 
     // ---------------------------------------------------------------- assertion
