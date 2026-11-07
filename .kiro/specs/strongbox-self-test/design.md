@@ -330,7 +330,7 @@ importer.importExported(part, channel)
 ### 9.1 *Hardware capabilities* (M10, R7)
 
 - `SettingsScreen` drops `useStrongBox`, `onUseStrongBoxChange`, `keyStorageExplained`, `onToggleKeyStorageExplained`, the *Key storage for codes* section and `disabledLabelColor`; gains `capabilities: Map<KeyKind, StrongBoxState>`, `probeRunning: Boolean`, `onRetest`, `hardwareExplained`, `onToggleHardwareExplained`, `banner`.
-- The section, last, after *Start view*: `SettingsSection(settings_hardware_heading, …, explanation = settings_hardware_explanation)`; controls: four rows, label (`nav_passkeys`, then `hardware_kind_codes` with `algorithm_sha1/256/512`) and state (`hardware_state_supported`, `_not_supported`, `_unknown`, or `_testing` for an *unknown* kind while the probe runs), each row merged for TalkBack; then an `OutlinedButton` `hardware_retest` with `contentDescription = hardware_retest_a11y`, disabled while the probe runs. Never disabled by `totpEnabled`.
+- The section, last, after *Start view*: `SettingsSection(settings_hardware_heading, …, explanation = settings_hardware_explanation)`; controls: four rows, label (`nav_passkeys`, then `hardware_kind_codes` with `algorithm_sha1/256/512`) and state: where new keys of that kind go, `security_level_strongbox` (*StrongBox*) for *supported* and `security_level_tee` (*TEE*) for *not supported*, so no state reads as if the kind did not work; `hardware_state_unknown`, or `hardware_state_testing` for an *unknown* kind while the probe runs, each row merged for TalkBack; then an `OutlinedButton` `hardware_retest` with `contentDescription = hardware_retest_a11y`, disabled while the probe runs. Never disabled by `totpEnabled`.
 - `MainActivity`: `hardwareExplained` hoisted like the others; `onRetest = { strongBoxProbe.retest() }` on the app scope.
 
 ### 9.2 Banner (M9; T15)
@@ -357,13 +357,13 @@ All changes follow `keltkey-i18n.md`: `values/strings.xml`, `i18n/TRANSLATION_KE
 | `settings_hardware_heading` | Hardware capabilities | Settings section header |
 | `settings_hardware_explanation` | %1$s tests which kinds of keys this phone's security chip (StrongBox) can keep. New keys go into StrongBox where it is supported and are otherwise protected by the phone's trusted execution environment (TEE). %1$s also checks every new passkey and code, and tests again after an Android update. Existing keys stay where they are. | Section explanation; `product_name` |
 | `hardware_kind_codes` | Codes (%1$s) | Row label; %1$s `algorithm_sha1` etc. |
-| `hardware_state_supported` / `_not_supported` / `_unknown` / `_testing` | Supported / Not supported / Not tested yet / Testing… | Row state, StrongBox support of that kind |
+| `hardware_state_unknown` / `_testing` | Not tested yet / Testing… | Row state while the kind is *unknown*; the known states show the non-translatable `security_level_strongbox` / `security_level_tee` |
 | `hardware_retest` | Retest | Button; German *Neu testen* |
 | `hardware_retest_a11y` | Test StrongBox support again | TalkBack label of the button |
 
 **Removed:** `error_strongbox_retry`, `code_accepted`, `code_rejected_retry`, `code_rejected_retry_subtext`, `code_rejected_cancel`, `settings_key_storage_heading`, `settings_strongbox_explanation`, `strongbox_off_import_failed`, `strongbox_off_rejected`.
 
-**Context only:** `cancel` (now also the check screen's *Cancel*), `code_a11y` (now inserted into `code_open_row_a11y`), `nav_passkeys` (also a row label of *Hardware capabilities*), `algorithm_sha1/256/512` (also inserted into `hardware_kind_codes`).
+**Context only:** `security_level_strongbox` and `security_level_tee` (also the row states of *Hardware capabilities*), `cancel` (now also the check screen's *Cancel*), `code_a11y` (now inserted into `code_open_row_a11y`), `nav_passkeys` (also a row label of *Hardware capabilities*), `algorithm_sha1/256/512` (also inserted into `hardware_kind_codes`).
 
 ## 11. README
 

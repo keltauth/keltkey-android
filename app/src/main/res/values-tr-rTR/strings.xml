@@ -352,8 +352,6 @@
     <string name="settings_hardware_heading">Donanım özellikleri</string>
     <string name="settings_hardware_explanation">%1$s uygulaması, bu telefonun güvenlik çipinin (StrongBox) hangi tür anahtarları saklayabildiğini test eder. Yeni anahtarlar, destekleniyorsa StrongBox’a gider; aksi takdirde telefonun güvenilir yürütme ortamı (TEE) tarafından korunur. %1$s uygulaması ayrıca her yeni geçiş anahtarını ve kodu kontrol eder ve bir Android güncellemesinden sonra yeniden test eder. Mevcut anahtarlar oldukları yerde kalır.</string>
     <string name="hardware_kind_codes">Kodlar (%1$s)</string>
-    <string name="hardware_state_supported">Destekleniyor</string>
-    <string name="hardware_state_not_supported">Desteklenmiyor</string>
     <string name="hardware_state_unknown">Henüz test edilmedi</string>
     <string name="hardware_state_testing">Test ediliyor…</string>
     <string name="hardware_retest">Yeniden test et</string>

@@ -352,8 +352,6 @@
     <string name="settings_hardware_heading">Maskinvarefunksjoner</string>
     <string name="settings_hardware_explanation">%1$s tester hvilke typer nøkler sikkerhetsbrikken (StrongBox) på denne telefonen kan lagre. Nye nøkler legges i StrongBox der det støttes, og beskyttes ellers av det pålitelige kjøremiljøet (TEE) på telefonen. %1$s sjekker også hver nye passnøkkel og kode og tester på nytt etter en Android-oppdatering. Eksisterende nøkler blir der de er.</string>
     <string name="hardware_kind_codes">Koder (%1$s)</string>
-    <string name="hardware_state_supported">Støttes</string>
-    <string name="hardware_state_not_supported">Støttes ikke</string>
     <string name="hardware_state_unknown">Ikke testet ennå</string>
     <string name="hardware_state_testing">Tester…</string>
     <string name="hardware_retest">Test på nytt</string>

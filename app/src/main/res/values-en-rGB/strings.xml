@@ -353,8 +353,6 @@
     <string name="settings_hardware_heading">Hardware capabilities</string>
     <string name="settings_hardware_explanation">%1$s tests which kinds of keys this phone’s security chip (StrongBox) can keep. New keys go into StrongBox where it is supported and are otherwise protected by the phone’s trusted execution environment (TEE). %1$s also checks every new passkey and code, and tests again after an Android update. Existing keys stay where they are.</string>
     <string name="hardware_kind_codes">Codes (%1$s)</string>
-    <string name="hardware_state_supported">Supported</string>
-    <string name="hardware_state_not_supported">Not supported</string>
     <string name="hardware_state_unknown">Not tested yet</string>
     <string name="hardware_state_testing">Testing…</string>
     <string name="hardware_retest">Retest</string>

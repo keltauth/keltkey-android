@@ -365,8 +365,6 @@
     <string name="settings_hardware_heading">Capacités matérielles</string>
     <string name="settings_hardware_explanation">%1$s teste les types de clés que la puce de sécurité (StrongBox) de ce téléphone peut conserver. Les nouvelles clés vont dans la StrongBox lorsqu’elle est prise en charge et sont sinon protégées par l’environnement d’exécution sécurisé (TEE) du téléphone. %1$s vérifie aussi chaque nouvelle clé d’accès et chaque nouveau code, et refait le test après une mise à jour d’Android. Les clés existantes restent où elles sont.</string>
     <string name="hardware_kind_codes">Codes (%1$s)</string>
-    <string name="hardware_state_supported">Pris en charge</string>
-    <string name="hardware_state_not_supported">Non pris en charge</string>
     <string name="hardware_state_unknown">Pas encore testé</string>
     <string name="hardware_state_testing">Test en cours…</string>
     <string name="hardware_retest">Tester à nouveau</string>

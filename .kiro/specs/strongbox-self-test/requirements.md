@@ -94,7 +94,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 
 **User Story:** As a user, I want to let KeltKey test my phone's StrongBox again, for example after a firmware update.
 
-1. THE Settings tab SHALL have a section **Hardware capabilities** as its last section, after *Start view*, which shows the four StrongBox states, read-only, and a button **Retest** (German **Neu testen**), with the TalkBack label "Test StrongBox support again".
+1. THE Settings tab SHALL have a section **Hardware capabilities** as its last section, after *Start view*, which shows the four StrongBox states, read-only, each as where new keys of that kind go: *StrongBox* for *supported*, *TEE* for *not supported*, and *Not tested yet* or *Testing…* for *unknown*, and a button **Retest** (German **Neu testen**), with the TalkBack label "Test StrongBox support again".
 2. THE section SHALL be enabled whether TOTP codes are on or off, and SHALL show all four states in both cases.
 3. THE section *Key storage for codes* SHALL be removed; the Settings sections are *Passkey provider*, *Attestation*, *TOTP codes*, *Start view* and *Hardware capabilities*, in this order.
 4. WHEN the user taps *Retest*, THE app SHALL set all four states to *unknown* and start the probe at once.

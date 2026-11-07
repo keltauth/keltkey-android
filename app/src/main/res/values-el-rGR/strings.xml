@@ -352,8 +352,6 @@
     <string name="settings_hardware_heading">Δυνατότητες υλικού</string>
     <string name="settings_hardware_explanation">Το %1$s ελέγχει ποια είδη κλειδιών μπορεί να φυλάξει το τσιπ ασφαλείας (StrongBox) αυτού του τηλεφώνου. Τα νέα κλειδιά μπαίνουν στο StrongBox όπου υποστηρίζεται, αλλιώς προστατεύονται από το αξιόπιστο περιβάλλον εκτέλεσης (TEE) του τηλεφώνου. Το %1$s ελέγχει επίσης κάθε νέο κλειδί πρόσβασης και κωδικό και επαναλαμβάνει τη δοκιμή μετά από μια ενημέρωση Android. Τα υπάρχοντα κλειδιά μένουν εκεί που είναι.</string>
     <string name="hardware_kind_codes">Κωδικοί (%1$s)</string>
-    <string name="hardware_state_supported">Υποστηρίζεται</string>
-    <string name="hardware_state_not_supported">Δεν υποστηρίζεται</string>
     <string name="hardware_state_unknown">Δεν έχει δοκιμαστεί ακόμα</string>
     <string name="hardware_state_testing">Δοκιμή…</string>
     <string name="hardware_retest">Επανάληψη δοκιμής</string>

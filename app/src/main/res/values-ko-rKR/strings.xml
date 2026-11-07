@@ -341,8 +341,6 @@
     <string name="settings_hardware_heading">하드웨어 기능</string>
     <string name="settings_hardware_explanation">%1$s 앱은 이 휴대전화의 보안 칩(StrongBox)에 보관할 수 있는 키 종류를 테스트합니다. 새 키는 지원되는 경우 StrongBox에 보관되고, 그렇지 않으면 휴대전화의 신뢰할 수 있는 실행 환경(TEE)으로 보호됩니다. %1$s 앱은 새 패스키와 코드도 모두 확인하며 Android 업데이트 후 다시 테스트합니다. 기존 키는 현재 위치에 그대로 유지됩니다.</string>
     <string name="hardware_kind_codes">코드(%1$s)</string>
-    <string name="hardware_state_supported">지원됨</string>
-    <string name="hardware_state_not_supported">지원되지 않음</string>
     <string name="hardware_state_unknown">아직 테스트 안 됨</string>
     <string name="hardware_state_testing">테스트 중…</string>
     <string name="hardware_retest">다시 테스트</string>

@@ -378,8 +378,6 @@
     <string name="settings_hardware_heading">Можливості апаратного забезпечення</string>
     <string name="settings_hardware_explanation">%1$s перевіряє, які типи ключів може зберігати чип безпеки (StrongBox) цього телефона. Нові ключі потрапляють у StrongBox, якщо він підтримується, а інакше їх захищає довірене середовище виконання (TEE) телефона. %1$s також перевіряє кожен новий ключ доступу й код і тестує знову після оновлення Android. Наявні ключі залишаються там, де є.</string>
     <string name="hardware_kind_codes">Коди (%1$s)</string>
-    <string name="hardware_state_supported">Підтримується</string>
-    <string name="hardware_state_not_supported">Не підтримується</string>
     <string name="hardware_state_unknown">Ще не перевірено</string>
     <string name="hardware_state_testing">Перевірка…</string>
     <string name="hardware_retest">Перевірити знову</string>

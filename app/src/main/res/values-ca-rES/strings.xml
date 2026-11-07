@@ -365,8 +365,6 @@
     <string name="settings_hardware_heading">Capacitats del maquinari</string>
     <string name="settings_hardware_explanation">%1$s prova quins tipus de claus pot desar el xip de seguretat (StrongBox) d’aquest telèfon. Les claus noves es desen a StrongBox quan és compatible i, si no, queden protegides per l’entorn d’execució de confiança (TEE) del telèfon. %1$s també comprova cada clau d’accés i cada codi nous, i torna a fer la prova després d’una actualització d’Android. Les claus existents es queden on són.</string>
     <string name="hardware_kind_codes">Codis (%1$s)</string>
-    <string name="hardware_state_supported">Compatible</string>
-    <string name="hardware_state_not_supported">No compatible</string>
     <string name="hardware_state_unknown">Encara no provat</string>
     <string name="hardware_state_testing">S’està provant…</string>
     <string name="hardware_retest">Torna a provar</string>

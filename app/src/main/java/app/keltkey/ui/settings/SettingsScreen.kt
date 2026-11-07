@@ -183,8 +183,9 @@ fun SettingsScreen(
                 )
                 kinds.forEach { (kind, label) ->
                     val state = when (capabilities[kind] ?: StrongBoxState.UNKNOWN) {
-                        StrongBoxState.SUPPORTED -> R.string.hardware_state_supported
-                        StrongBoxState.NOT_SUPPORTED -> R.string.hardware_state_not_supported
+                        // Where new keys of this kind go, so no state reads as if the kind did not work.
+                        StrongBoxState.SUPPORTED -> R.string.security_level_strongbox
+                        StrongBoxState.NOT_SUPPORTED -> R.string.security_level_tee
                         StrongBoxState.UNKNOWN -> if (probeRunning) R.string.hardware_state_testing else R.string.hardware_state_unknown
                     }
                     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {

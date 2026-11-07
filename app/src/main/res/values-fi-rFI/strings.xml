@@ -353,8 +353,6 @@
     <string name="settings_hardware_heading">Laitteiston ominaisuudet</string>
     <string name="settings_hardware_explanation">%1$s-sovellus testaa, millaisia avaimia tämän puhelimen suojaussiru (StrongBox) voi säilyttää. Uudet avaimet tallennetaan StrongBoxiin, jos se on tuettu, ja muuten niitä suojaa puhelimen luotettu suoritusympäristö (TEE). %1$s-sovellus tarkistaa myös jokaisen uuden avainkoodin ja koodin ja testaa uudelleen Android-päivityksen jälkeen. Nykyiset avaimet pysyvät paikoillaan.</string>
     <string name="hardware_kind_codes">Koodit (%1$s)</string>
-    <string name="hardware_state_supported">Tuettu</string>
-    <string name="hardware_state_not_supported">Ei tuettu</string>
     <string name="hardware_state_unknown">Ei vielä testattu</string>
     <string name="hardware_state_testing">Testataan…</string>
     <string name="hardware_retest">Testaa uudelleen</string>

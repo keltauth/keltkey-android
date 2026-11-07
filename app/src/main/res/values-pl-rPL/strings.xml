@@ -379,8 +379,6 @@
     <string name="settings_hardware_heading">Możliwości sprzętu</string>
     <string name="settings_hardware_explanation">Aplikacja %1$s testuje, jakie rodzaje kluczy może przechowywać układ zabezpieczeń (StrongBox) tego telefonu. Nowe klucze trafiają do modułu StrongBox, jeśli jest on obsługiwany, a w przeciwnym razie są chronione przez zaufane środowisko wykonawcze (TEE) telefonu. Aplikacja %1$s sprawdza też każdy nowy klucz dostępu i kod oraz testuje ponownie po aktualizacji systemu Android. Istniejące klucze pozostają tam, gdzie są.</string>
     <string name="hardware_kind_codes">Kody (%1$s)</string>
-    <string name="hardware_state_supported">Obsługiwane</string>
-    <string name="hardware_state_not_supported">Nieobsługiwane</string>
     <string name="hardware_state_unknown">Jeszcze nie przetestowano</string>
     <string name="hardware_state_testing">Testowanie…</string>
     <string name="hardware_retest">Przetestuj ponownie</string>

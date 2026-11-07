@@ -379,8 +379,6 @@
     <string name="settings_hardware_heading">Možnosti hardwaru</string>
     <string name="settings_hardware_explanation">%1$s testuje, jaké druhy klíčů dokáže uchovat bezpečnostní čip (StrongBox) tohoto telefonu. Nové klíče se ukládají do modulu StrongBox, pokud je podporován, a jinak je chrání důvěryhodné prostředí pro spouštění (TEE) telefonu. %1$s také kontroluje každý nový přístupový klíč a kód a po aktualizaci systému Android testuje znovu. Stávající klíče zůstávají tam, kde jsou.</string>
     <string name="hardware_kind_codes">Kódy (%1$s)</string>
-    <string name="hardware_state_supported">Podporováno</string>
-    <string name="hardware_state_not_supported">Nepodporováno</string>
     <string name="hardware_state_unknown">Zatím netestováno</string>
     <string name="hardware_state_testing">Probíhá test…</string>
     <string name="hardware_retest">Otestovat znovu</string>

@@ -353,8 +353,6 @@
     <string name="settings_hardware_heading">Hardwaremogelijkheden</string>
     <string name="settings_hardware_explanation">%1$s test welke soorten sleutels de beveiligingschip (StrongBox) van deze telefoon kan bewaren. Nieuwe sleutels gaan naar StrongBox waar dat wordt ondersteund en worden anders beschermd door de vertrouwde uitvoeringsomgeving (TEE) van de telefoon. %1$s controleert ook elke nieuwe toegangssleutel en code, en test opnieuw na een Android-update. Bestaande sleutels blijven waar ze zijn.</string>
     <string name="hardware_kind_codes">Codes (%1$s)</string>
-    <string name="hardware_state_supported">Ondersteund</string>
-    <string name="hardware_state_not_supported">Niet ondersteund</string>
     <string name="hardware_state_unknown">Nog niet getest</string>
     <string name="hardware_state_testing">Wordt getest…</string>
     <string name="hardware_retest">Opnieuw testen</string>

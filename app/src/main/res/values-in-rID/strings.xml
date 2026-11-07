@@ -341,8 +341,6 @@
     <string name="settings_hardware_heading">Kemampuan hardware</string>
     <string name="settings_hardware_explanation">%1$s menguji jenis kunci apa saja yang dapat disimpan oleh chip keamanan (StrongBox) ponsel ini. Kunci baru disimpan di StrongBox jika didukung, dan jika tidak, dilindungi oleh Trusted Execution Environment (TEE) ponsel. %1$s juga memeriksa setiap kunci sandi dan kode baru, serta menguji ulang setelah update Android. Kunci yang sudah ada tetap di tempatnya.</string>
     <string name="hardware_kind_codes">Kode (%1$s)</string>
-    <string name="hardware_state_supported">Didukung</string>
-    <string name="hardware_state_not_supported">Tidak didukung</string>
     <string name="hardware_state_unknown">Belum diuji</string>
     <string name="hardware_state_testing">Menguji…</string>
     <string name="hardware_retest">Uji ulang</string>

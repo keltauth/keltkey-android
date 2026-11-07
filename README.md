@@ -491,7 +491,7 @@ No emulator or StrongBox device was available during development, so these are c
 222. ⬜ **TalkBack after the prompt** — the focus lands on the opened row, which reads the code digit by digit, "N seconds left" and the name; nothing is said on expiry. *Not run yet.*
 223. ⬜ **TalkBack on a closed row** — a focused closed row reads "N seconds left" last, once, and does not re-read while the seconds change. *Not run yet.*
 224. ⬜ **TalkBack on the check screen and the dialog** — the check screen's focus lands on the code; for a link code the focus is in the after-save dialog first and on the new row after *OK*. *Not run yet.*
-225. ⬜ **Hardware capabilities section** — the sections *Passkey provider*, *Attestation*, *TOTP codes*, *Start view* and *Hardware capabilities*, with its four states and *Retest* enabled whether TOTP codes are on or off. *Not run yet.*
+225. ⬜ **Hardware capabilities section** — the sections *Passkey provider*, *Attestation*, *TOTP codes*, *Start view* and *Hardware capabilities*, with its four states (*StrongBox* or *TEE*, where new keys of that kind go) and *Retest* enabled whether TOTP codes are on or off. *Not run yet.*
 226. ⬜ **OS change** — after a changed `os_build`, only HMAC_SHA512 goes from *not supported* to *unknown*, the banner shows one kind, and it ends *not supported* again. *Not run yet.*
 
 ## License

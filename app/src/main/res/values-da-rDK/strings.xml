@@ -352,8 +352,6 @@
     <string name="settings_hardware_heading">Hardwarefunktioner</string>
     <string name="settings_hardware_explanation">%1$s tester, hvilke typer nøgler telefonens sikkerhedschip (StrongBox) kan opbevare. Nye nøgler lægges i StrongBox, hvor det understøttes, og beskyttes ellers af telefonens pålidelige eksekveringsmiljø (TEE). %1$s tjekker også hver ny adgangsnøgle og kode og tester igen efter en Android-opdatering. Eksisterende nøgler bliver, hvor de er.</string>
     <string name="hardware_kind_codes">Koder (%1$s)</string>
-    <string name="hardware_state_supported">Understøttet</string>
-    <string name="hardware_state_not_supported">Ikke understøttet</string>
     <string name="hardware_state_unknown">Ikke testet endnu</string>
     <string name="hardware_state_testing">Tester…</string>
     <string name="hardware_retest">Test igen</string>

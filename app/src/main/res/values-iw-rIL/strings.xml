@@ -371,8 +371,6 @@
     <string name="settings_hardware_heading">יכולות החומרה</string>
     <string name="settings_hardware_explanation">האפליקציה %1$s בודקת אילו סוגי מפתחות שבב האבטחה (StrongBox) של הטלפון הזה יכול לשמור. מפתחות חדשים נשמרים ב-StrongBox כשיש תמיכה, ואחרת הם מוגנים על ידי סביבת המחשוב האמינה (TEE) של הטלפון. האפליקציה %1$s גם בודקת כל מפתח גישה וכל קוד חדשים, ובודקת שוב אחרי עדכון של Android. מפתחות קיימים נשארים במקומם.</string>
     <string name="hardware_kind_codes">קודים (%1$s)</string>
-    <string name="hardware_state_supported">נתמך</string>
-    <string name="hardware_state_not_supported">לא נתמך</string>
     <string name="hardware_state_unknown">עדיין לא נבדק</string>
     <string name="hardware_state_testing">בבדיקה…</string>
     <string name="hardware_retest">בדיקה חוזרת</string>

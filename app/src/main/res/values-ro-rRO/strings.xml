@@ -365,8 +365,6 @@
     <string name="settings_hardware_heading">Capacități hardware</string>
     <string name="settings_hardware_explanation">Aplicația %1$s testează ce tipuri de chei poate păstra cipul de securitate (StrongBox) al acestui telefon. Cheile noi ajung în StrongBox acolo unde este compatibil, iar altfel sunt protejate de mediul de execuție de încredere (TEE) al telefonului. Aplicația %1$s verifică și fiecare cheie de acces și fiecare cod nou și testează din nou după o actualizare Android. Cheile existente rămân unde sunt.</string>
     <string name="hardware_kind_codes">Coduri (%1$s)</string>
-    <string name="hardware_state_supported">Compatibil</string>
-    <string name="hardware_state_not_supported">Incompatibil</string>
     <string name="hardware_state_unknown">Netestat încă</string>
     <string name="hardware_state_testing">Se testează…</string>
     <string name="hardware_retest">Testează din nou</string>

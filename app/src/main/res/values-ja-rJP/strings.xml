@@ -340,8 +340,6 @@
     <string name="settings_hardware_heading">ハードウェア機能</string>
     <string name="settings_hardware_explanation">%1$s は、このスマートフォンのセキュリティ チップ（StrongBox）に保管できる鍵の種類をテストします。新しい鍵は、StrongBox がサポートしている場合は StrongBox に保管され、それ以外の場合はスマートフォンの Trusted Execution Environment（TEE）によって保護されます。%1$s は新しいパスキーとコードもすべて確認し、Android のアップデート後にもう一度テストします。既存の鍵は今の場所に残ります。</string>
     <string name="hardware_kind_codes">コード（%1$s）</string>
-    <string name="hardware_state_supported">サポート対象</string>
-    <string name="hardware_state_not_supported">サポート対象外</string>
     <string name="hardware_state_unknown">未テスト</string>
     <string name="hardware_state_testing">テスト中…</string>
     <string name="hardware_retest">再テスト</string>

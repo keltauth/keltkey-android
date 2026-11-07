@@ -352,8 +352,6 @@
     <string name="settings_hardware_heading">Maskinvarufunktioner</string>
     <string name="settings_hardware_explanation">%1$s testar vilka typer av kryptografiska nycklar telefonens säkerhetschip (StrongBox) kan förvara. Nya kryptografiska nycklar hamnar i StrongBox där det stöds och skyddas annars av telefonens betrodda körmiljö (TEE). %1$s kontrollerar också varje ny nyckel och kod och testar igen efter en Android-uppdatering. Befintliga kryptografiska nycklar ligger kvar där de är.</string>
     <string name="hardware_kind_codes">Koder (%1$s)</string>
-    <string name="hardware_state_supported">Stöds</string>
-    <string name="hardware_state_not_supported">Stöds inte</string>
     <string name="hardware_state_unknown">Inte testat än</string>
     <string name="hardware_state_testing">Testar…</string>
     <string name="hardware_retest">Testa igen</string>

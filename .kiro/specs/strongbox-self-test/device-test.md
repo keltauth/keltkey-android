@@ -66,7 +66,7 @@ Manual checks for the StrongBox states, the probe, the self-test and its fallbac
   *Expected:* on the check screen the focus lands on the code, read as in 222. For the link, the focus is in the after-save dialog first; after *OK* it is on the new row.
 
 - [ ] **225. Hardware capabilities section** — open Settings with TOTP codes on, then off.
-  *Expected:* the sections *Passkey provider*, *Attestation*, *TOTP codes*, *Start view*, *Hardware capabilities*, no *Key storage for codes*. The last one lists *Passkeys*, *Codes (SHA-1)*, *Codes (SHA-256)*, *Codes (SHA-512)* with their states and *Retest*, all enabled in both cases; its header expands the explanation.
+  *Expected:* the sections *Passkey provider*, *Attestation*, *TOTP codes*, *Start view*, *Hardware capabilities*, no *Key storage for codes*. The last one lists *Passkeys*, *Codes (SHA-1)*, *Codes (SHA-256)*, *Codes (SHA-512)* with their states (on the Pixel 7: *StrongBox*, *StrongBox*, *StrongBox*, *TEE*; never "Supported" or "Not supported") and *Retest*, all enabled in both cases; its header expands the explanation.
 
 - [ ] **226. OS change** — edit `os_build` in `hardware_capabilities.xml` to another value with `run-as`, force-stop, open KeltKey.
   *Expected:* `Capabilities: OS changed; HMAC_SHA512 not supported -> unknown` (and no line for the *supported* kinds); the banner shows one kind; HMAC_SHA512 ends *not supported* again.

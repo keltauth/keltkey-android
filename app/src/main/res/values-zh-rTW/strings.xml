@@ -341,8 +341,6 @@
     <string name="settings_hardware_heading">硬體功能</string>
     <string name="settings_hardware_explanation">%1$s 會測試這支手機的安全晶片 (StrongBox) 可以存放哪些類型的金鑰。在支援的情況下，新金鑰會存放在 StrongBox 中，否則會受手機的受信任的執行環境 (TEE) 保護。%1$s 也會檢查每個新的密碼金鑰和驗證碼，並在 Android 更新後重新測試。現有的金鑰會保留在原處。</string>
     <string name="hardware_kind_codes">驗證碼 (%1$s)</string>
-    <string name="hardware_state_supported">支援</string>
-    <string name="hardware_state_not_supported">不支援</string>
     <string name="hardware_state_unknown">尚未測試</string>
     <string name="hardware_state_testing">測試中…</string>
     <string name="hardware_retest">重新測試</string>

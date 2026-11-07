@@ -409,8 +409,6 @@
     <string name="settings_hardware_heading">إمكانات الأجهزة</string>
     <string name="settings_hardware_explanation">يختبر %1$s أنواع المفاتيح التي يمكن الاحتفاظ بها في شريحة الأمان (StrongBox) في هذا الهاتف. توضع المفاتيح الجديدة في StrongBox حيث يكون متوافقًا، وإلا تكون محميّة بواسطة بيئة التنفيذ الموثوقة (TEE) في الهاتف. يتحقّق %1$s أيضًا من كل مفتاح مرور ورمز جديد، ويعيد الاختبار بعد تحديث Android. تبقى المفاتيح الحالية في مكانها.</string>
     <string name="hardware_kind_codes">الرموز (%1$s)</string>
-    <string name="hardware_state_supported">متوافق</string>
-    <string name="hardware_state_not_supported">غير متوافق</string>
     <string name="hardware_state_unknown">لم يُختبر بعد</string>
     <string name="hardware_state_testing">جارٍ الاختبار…</string>
     <string name="hardware_retest">إعادة الاختبار</string>

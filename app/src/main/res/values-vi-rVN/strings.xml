@@ -341,8 +341,6 @@
     <string name="settings_hardware_heading">Khả năng của phần cứng</string>
     <string name="settings_hardware_explanation">%1$s kiểm tra những loại khoá mà chip bảo mật (StrongBox) của điện thoại này có thể giữ. Khoá mới được đưa vào StrongBox nếu được hỗ trợ, còn nếu không thì được bảo vệ bởi môi trường thực thi đáng tin cậy (TEE) của điện thoại. %1$s cũng kiểm tra mọi khoá truy cập và mã mới, đồng thời kiểm tra lại sau khi cập nhật Android. Các khoá hiện có vẫn ở nguyên chỗ cũ.</string>
     <string name="hardware_kind_codes">Mã (%1$s)</string>
-    <string name="hardware_state_supported">Được hỗ trợ</string>
-    <string name="hardware_state_not_supported">Không được hỗ trợ</string>
     <string name="hardware_state_unknown">Chưa kiểm tra</string>
     <string name="hardware_state_testing">Đang kiểm tra…</string>
     <string name="hardware_retest">Kiểm tra lại</string>

@@ -352,8 +352,6 @@
     <string name="settings_hardware_heading">Hardveres képességek</string>
     <string name="settings_hardware_explanation">A(z) %1$s alkalmazás teszteli, hogy a telefon biztonsági chipje (StrongBox) milyen típusú kulcsokat tud tárolni. Az új kulcsok a StrongBoxba kerülnek, ahol ez támogatott, egyébként a telefon megbízható végrehajtási környezete (TEE) védi őket. A(z) %1$s alkalmazás minden új azonosítókulcsot és kódot is ellenőriz, és Android-frissítés után újra tesztel. A meglévő kulcsok ott maradnak, ahol vannak.</string>
     <string name="hardware_kind_codes">Kódok (%1$s)</string>
-    <string name="hardware_state_supported">Támogatott</string>
-    <string name="hardware_state_not_supported">Nem támogatott</string>
     <string name="hardware_state_unknown">Még nincs tesztelve</string>
     <string name="hardware_state_testing">Tesztelés…</string>
     <string name="hardware_retest">Újratesztelés</string>

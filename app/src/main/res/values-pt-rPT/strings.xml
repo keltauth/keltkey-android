@@ -365,8 +365,6 @@
     <string name="settings_hardware_heading">Capacidades do hardware</string>
     <string name="settings_hardware_explanation">%1$s testa que tipos de chaves o chip de segurança (StrongBox) deste telemóvel consegue guardar. As chaves novas vão para o StrongBox quando este é suportado e, caso contrário, ficam protegidas pelo ambiente de execução fidedigno (TEE) do telemóvel. %1$s também verifica cada chave de acesso e cada código novos, e volta a testar após uma atualização do Android. As chaves existentes ficam onde estão.</string>
     <string name="hardware_kind_codes">Códigos (%1$s)</string>
-    <string name="hardware_state_supported">Suportado</string>
-    <string name="hardware_state_not_supported">Não suportado</string>
     <string name="hardware_state_unknown">Ainda não testado</string>
     <string name="hardware_state_testing">A testar…</string>
     <string name="hardware_retest">Testar novamente</string>
