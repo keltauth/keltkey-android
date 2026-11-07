@@ -99,7 +99,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 3. THE section *Key storage for codes* SHALL be removed; the Settings sections are *Passkey provider*, *Attestation*, *TOTP codes*, *Start view* and *Hardware capabilities*, in this order.
 4. WHEN the user taps *Retest*, THE app SHALL set all four states to *unknown* and start the probe at once.
 5. *Retest* SHALL touch no existing key: passkeys and codes stay where they are (G7 M27).
-6. THE per-algorithm *TEE | StrongBox* choice, the rejection counter, the automatic switch to *TEE* and the passkey's `strongbox_disabled` flag SHALL be removed. Their stored values SHALL be dropped, not migrated.
+6. THE per-algorithm *TEE | StrongBox* choice, the rejection counter, the automatic switch to *TEE* and the passkey's `strongbox_disabled` flag SHALL be removed. Their stored values SHALL get no handling: after the app ID change (app-id M3) no installation holds them.
 
 ### Requirement 8: The check screen
 
@@ -133,7 +133,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 **User Story:** As a TalkBack user, I want to hear the code right after my fingerprint, and to know how long it lasts.
 
 1. AFTER the prompt of a row succeeds, THE app SHALL move the accessibility focus to the opened row.
-2. THE open row SHALL read, in this order: the code (digit by digit, as `code_a11y`), the time left, the name. The time left SHALL be read once, when the focus lands.
+2. THE open row SHALL read, in this order: the code (digit by digit, as `code_a11y`), the time left, the name. The time left SHALL be read once, when the focus lands. An open row in the trash SHALL read its trash warning last, after the name.
 3. WHEN the code expires, THE app SHALL say nothing.
 4. AFTER the check screen's prompt succeeds, THE app SHALL move the accessibility focus to the code, read the same way.
 5. A closed row with a key SHALL read the time left last, after its existing content.

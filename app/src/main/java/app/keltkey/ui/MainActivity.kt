@@ -694,6 +694,10 @@ class MainActivity : FragmentActivity() {
                 addVm.promptFailed()
                 return@launch
             } catch (e: CancellationException) {
+                // A rotation cancels the prompt. A link code has no Show code button to prompt again, so it
+                // ends unsaved, as after any failed prompt (strongbox-self-test R9.3); the check screen
+                // keeps its Show code button.
+                if (pending.direct && addVm.generation == started) addVm.promptFailed()
                 throw e
             } catch (e: Exception) {
                 ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "check prompt failed", e))

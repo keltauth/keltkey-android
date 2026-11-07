@@ -71,9 +71,6 @@ Manual checks for the StrongBox states, the probe, the self-test and its fallbac
 - [ ] **226. OS change** — edit `os_build` in `hardware_capabilities.xml` to another value with `run-as`, force-stop, open KeltKey.
   *Expected:* `Capabilities: OS changed; HMAC_SHA512 not supported -> unknown` (and no line for the *supported* kinds); the banner shows one kind; HMAC_SHA512 ends *not supported* again.
 
-- [ ] **227. Update over the previous build** — only while both builds have the same package, i.e. before the app ID change; otherwise record it as not producible. On a phone with the build of `main` before this change, with passkeys and codes and SHA-256 set to *TEE* in *Key storage for codes*, `adb install -r` this build.
-  *Expected:* every passkey and code still works; Settings shows *Hardware capabilities* instead of *Key storage for codes*; the probe runs once; `shared_prefs/totp_settings.xml` no longer has `sb_` keys and `keystore_prefs.xml` no `strongbox_disabled`.
-
 ## Findings
 
 None yet.

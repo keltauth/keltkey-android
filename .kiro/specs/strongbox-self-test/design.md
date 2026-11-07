@@ -18,7 +18,7 @@ Related: [requirements](requirements.md) · [spec conventions](../../steering/ke
 | M8 | **An OS change retests what was not supported.** When `Build.FINGERPRINT` differs from the stored one at start, every *not supported* state goes back to *unknown* and the probe runs; *supported* stays, because a newer OS is expected to support at least what the older one did. | — |
 | M9 | **Keys may run before the probe; a banner shows the probe.** A new passkey or single code does not wait for the probe; its self-test sets an *unknown* state. A later probe result for a frozen state is logged and ignored. While the probe runs and a state is *unknown*, a banner "Testing StrongBox support" shows its progress on the main tabs and blocks nothing. | — |
 | M10 | **A Settings section *Hardware capabilities*, the last one, after *Start view*,** shows the four states read-only and a *Retest* button (German *Neu testen*; TalkBack label "Test StrongBox support again"). It is never disabled, whether TOTP codes are on or off. *Retest* sets all four states to *unknown* and starts the probe at once; it touches no key. The section *Key storage for codes* is removed. | **G1i M18** (the *TEE \| StrongBox* choice per algorithm, the automatic switch to *TEE* and the three-rejection rule); **G1i M16** as far as it lists *Key storage for codes* among the sections; **G1i M17** as far as it disables the *Key storage for codes* controls while TOTP codes are off; **G1i T12** |
-| M11 | **The old StrongBox controls and their data are removed, not migrated:** the per-algorithm choice and its counter (`sb_stopped_<ALG>`, `sb_failures_<ALG>`) and the passkey flag `strongbox_disabled`. | **G7 M9**; **G7 M27** as far as it undoes a stopped algorithm; **G7 T11** |
+| M11 | **The old StrongBox controls are removed:** the per-algorithm choice and its counter (`sb_stopped_<ALG>`, `sb_failures_<ALG>`) and the passkey flag `strongbox_disabled`. Their stored values get no handling: the app ID change (app-id M3) makes every installation a new one, so they never exist. | **G7 M9**; **G7 M27** as far as it undoes a stopped algorithm; **G7 T11** |
 | M12 | **Exports go where the state says, after the probe.** An entry of a *supported* kind goes into StrongBox, of a *not supported* kind into the TEE, with no self-test and no prompt per entry. An export part starts only when no key kind among its entries is *unknown*; until then the result screen says it is waiting for the StrongBox test, and the part continues on its own. | **G7 M6** (exports go straight into the TEE) |
 | M13 | **The check screen asks only whether to save:** **Confirm** saves, **Cancel** deletes the key and saves nothing. No StrongBox panel, no retry. *Show new code* for an expired code and keeping the screen across an app switch stay. | **G7 M8** (*Code accepted* / *Code rejected, retry* / *Code rejected, cancel* and the TEE alias); **G7 M25** as far as it names *Code accepted*; **G1i M18** and **G1i T13** as far as they put a StrongBox panel on the check screen |
 | M14 | **A link follows the single-code path without the check screen:** import by the state, confirmation, self-test, save; then the Codes list opens with the new row open, showing the code from the self-test. A cancelled prompt saves nothing. Right after the save, the after-save dialog always appears on top of the open row: the backup reminder under *Keep a backup* (G7 M25) first, the site icon questions (G7 M48) only when the code has an offer. | **G7 M45** (straight into the TEE without a prompt; the management screen opens) |
@@ -246,7 +246,7 @@ sealed interface SelfTest {
 
 ### 6.5 Removed
 
-`TotpSettings`: `failures`, `use`, `useStrongBox`, `usesStrongBox`, `setUseStrongBox`, `strongBoxImportFailed`, `recordRetry`, `recordStrongBoxAccepted`, `setSwitch`; at construction it removes the keys `sb_failures_*` and `sb_stopped_*` once (M11). `HardwareKeyStore` removes `strongbox_disabled` from `keystore_prefs` at construction. `StrongBoxRules`, `KeptKey`, `importDirect`, `discardStrongBox`, `withoutStrongBox` are deleted.
+`TotpSettings`: `failures`, `use`, `useStrongBox`, `usesStrongBox`, `setUseStrongBox`, `strongBoxImportFailed`, `recordRetry`, `recordStrongBoxAccepted`, `setSwitch`; `HardwareKeyStore` loses `keystore_prefs` with `strongbox_disabled`. No stored value is removed or read (M11). `StrongBoxRules`, `KeptKey`, `importDirect`, `discardStrongBox`, `withoutStrongBox` are deleted.
 
 ## 7. Adding a code
 
@@ -320,7 +320,7 @@ importer.importExported(part, channel)
 ### 8.2 TalkBack (M16; T14)
 
 - **Time left:** `secondsLeft(expiresAt, now) = ceil((expiresAt − now) / 1000)`, pure in `totp/TotpCode.kt`; plurals `code_time_left`. Each row with a key holds a `secondsLeft` state updated by the same loop at each second boundary.
-- **Open row:** `OpenContent` uses `clearAndSetSemantics { contentDescription = code_open_row_a11y(code_a11y(digits), time left, name) }`; the copy and "…" controls keep their own nodes after it.
+- **Open row:** `OpenContent` uses `clearAndSetSemantics { contentDescription = code_open_row_a11y(code_a11y(digits), time left, name) }`; the copy and "…" controls keep their own nodes after it. On an open trashed row, `code_ghost_warning` is shown above the code but read last, after the name, by an empty node below the code that carries it; the shown text has no semantics. The warning stays its own string, so no translation combines it with `code_open_row_a11y`.
 - **Closed row:** its merged content gains the time left as its last part (`stateDescription` is not used, because TalkBack announces state changes of the focused node).
 - **Focus:** `CodesViewModel.focusRow: StateFlow<String?>`; `codeShown` and `openWithCode` set it to the row's id; `CodeRow` with that id requests focus on its clickable `Row` through a `FocusRequester` and calls `focusConsumed()`. While the after-save dialog is shown, the request waits; *OK* in the dialog (`afterSaveAnswered`) sets it again for the saved row, open or closed (R11.6).
 - **Expiry:** closing the row announces nothing.
@@ -369,7 +369,7 @@ All changes follow `keltkey-i18n.md`: `values/strings.xml`, `i18n/TRANSLATION_KE
 
 - *TOTP codes* and *Security model*: the self-test, the four states, the probe, *Retest*; the secret lives until the self-test passed (replacing "until StrongBox and the TEE have imported it").
 - *Screens*: the add-code graph with *Confirm* / *Cancel*, the second prompt, the link path to the open row; the Settings sections.
-- *Maintainer-verified checks*: checks 208–227 of this spec's device test; the notes on checks 8, 133, 135, 165, 168, 180, 185–187 and 204 that this change made their wording outdated, per the spec conventions.
+- *Maintainer-verified checks*: checks 208–226 of this spec's device test; the notes on checks 8, 133, 135, 165, 168, 180, 182, 185–187 and 204 that this change made their wording outdated, per the spec conventions.
 
 ## 12. Unit tests
 

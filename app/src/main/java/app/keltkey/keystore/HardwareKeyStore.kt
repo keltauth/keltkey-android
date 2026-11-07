@@ -9,7 +9,6 @@ import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import android.util.Log
-import androidx.core.content.edit
 import app.keltkey.authenticator.AuthenticatorException
 import app.keltkey.authenticator.AuthenticatorException.Reason
 import app.keltkey.webauthn.AttestationFallback
@@ -48,13 +47,6 @@ class GeneratedKey(
  * called off the main thread.
  */
 class HardwareKeyStore(private val context: Context, val capabilities: HardwareCapabilities) {
-    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    init {
-        // M11: the passkey flag of earlier versions is removed, not migrated.
-        prefs.edit { remove(KEY_STRONGBOX_DISABLED) }
-    }
-
     private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
 
     /**
@@ -220,8 +212,6 @@ class HardwareKeyStore(private val context: Context, val capabilities: HardwareC
     companion object {
         const val SIGNATURE_ALGORITHM = "SHA256withECDSA"
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        private const val PREFS = "keystore_prefs"
-        private const val KEY_STRONGBOX_DISABLED = "strongbox_disabled"
         private const val TAG = "KeltKey"
     }
 }

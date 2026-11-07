@@ -7,8 +7,7 @@ import app.keltkey.keystore.commitEdit
 
 /**
  * Whether KeltKey has asked for the camera permission (totp-codes T21). Its own SharedPreferences file
- * `totp_settings`, not backed up, like `app_settings`. The per-algorithm StrongBox switches and failure
- * counters that this file held are removed at construction, not migrated (strongbox-self-test M11, §6.5).
+ * `totp_settings`, not backed up, like `app_settings`.
  *
  * Every write uses `commit()`; a failed write is logged WARN and the in-memory value is used for
  * the rest of this run (§7.5).
@@ -21,10 +20,6 @@ class TotpSettings(context: Context) {
 
     init {
         asked = readBoolean(KEY_CAMERA_ASKED)
-        // M11: the old sb_failures_<ALG> and sb_stopped_<ALG> keys go in one commit, only when one exists.
-        val old = TotpAlgorithm.entries.flatMap { listOf("sb_failures_${it.name}", "sb_stopped_${it.name}") }
-            .filter(prefs::contains)
-        if (old.isNotEmpty()) write("sb_failures_*/sb_stopped_*") { old.forEach { remove(it) } }
     }
 
     /** Whether KeltKey has requested the camera permission; set just before each request (T21). */

@@ -1,6 +1,7 @@
 package app.keltkey.ui.codes
 
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -188,7 +189,8 @@ private fun RowScope.ClosedContent(item: CodeItem, showsDate: Boolean, now: Long
 /**
  * §8.3's open row: the code (with the ghost warning above it) or *Key destroyed*; no dimming, no marker.
  * An open code reads `code_open_row_a11y` (the code, the time left, the name; strongbox-self-test §8.2)
- * on the code, and its name is not read on its own; a ghost's warning stays readable, before it.
+ * on the code, and its name is not read on its own. A ghost's warning is shown above the code but read
+ * last, after the name, as its own text, so no translation has to combine the two (strongbox-self-test R11.2).
  */
 @Composable
 private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
@@ -210,11 +212,10 @@ private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 is OpenRow.Code -> {
-                    if (open.ghost) {
-                        Text(
-                            stringResource(R.string.code_ghost_warning, item.entity.issuer.ifBlank { name }),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                    val warning = if (open.ghost) stringResource(R.string.code_ghost_warning, item.entity.issuer.ifBlank { name }) else null
+                    if (warning != null) {
+                        // Shown above the code, read after it (the empty Box below).
+                        Text(warning, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.bodyMedium)
                     }
                     val seconds = rememberSecondsLeft(open.expiresAt)
                     val spoken = stringResource(
@@ -229,6 +230,7 @@ private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
                         style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
                         maxLines = 1,
                     )
+                    if (warning != null) Box(Modifier.semantics { contentDescription = warning })
                 }
             }
         }
