@@ -25,7 +25,7 @@ description: Internationalization rules for KeltKey. Use when adding, changing, 
   verb form, quotation marks, regional rules).
 - `app/src/main/res/xml/locales_config.xml` — the tags offered in the per-app language picker. A single file:
   there is no debug override, and the `ar-XB` pseudolocale stays in it.
-- `app/src/test/java/net/keltsch/keltkey/i18n/TranslationCatalogTest.kt` — keeps catalog, registry, folders and
+- `app/src/test/java/app/keltkey/i18n/TranslationCatalogTest.kt` — keeps catalog, registry, folders and
   `locales_config.xml` in step.
 
 User-visible text means every text shown or spoken (TalkBack) to the user, including the biometric prompt and
@@ -63,7 +63,7 @@ literal. Log and exception messages that are never shown are not translated.
 8. **Add a term** to *Terms* in the catalog where a context was not enough to choose the right word.
 9. **Run the gate** (see [Validation](#validation)).
 10. **Record one device check per folder** in the feature's `device-test.md`. Set the language (as system
-    language, or `adb shell cmd locale set-app-locales net.keltsch.keltkey.dev --locales <tag>`), then verify
+    language, or `adb shell cmd locale set-app-locales app.keltkey.dev --locales <tag>`), then verify
     that KeltKey shows this folder's texts by one or two distinguishing criteria — a specific keyword or text,
     or the quotation-mark style — each with the exact place in the UI where it is visible (for example "Info
     page, heading below the introduction: reads '…'"). For a regional variant, the criterion differs from its
