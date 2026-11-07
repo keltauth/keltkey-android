@@ -379,7 +379,6 @@ class MainActivity : FragmentActivity() {
                             val codeItems by codesVm.items.collectAsStateWithLifecycle()
                             val codesRefreshing by codesVm.refreshing.collectAsStateWithLifecycle()
                             val open by codesVm.open.collectAsStateWithLifecycle()
-                            val focusRow by codesVm.focusRow.collectAsStateWithLifecycle()
                             // As for passkeys below: re-read on every list emission, never older than a deleted_at.
                             val shownNow = remember(codeItems, now) { System.currentTimeMillis() }
                             // After the list is shown, so a confirmed row is gone before its mark is (T23).
@@ -405,9 +404,6 @@ class MainActivity : FragmentActivity() {
                                 // a rotation keeps the open row and its countdown (T15, §8.2).
                                 onLeave = { if (!isChangingConfigurations) codesVm.closeOpen() },
                                 awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
-                                focusRow = focusRow,
-                                onFocusConsumed = codesVm::focusConsumed,
-                                windowFocused = windowFocused,
                                 tonesOn = touchExploration && windowFocused,
                                 lastFocusMoveAt = { focusMoves.lastMoveAt },
                                 onRename = codesVm::setDisplayName,

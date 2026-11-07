@@ -1,6 +1,5 @@
 package app.keltkey.ui.codes
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,19 +30,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,8 +55,8 @@ import app.keltkey.totp.grouped
  * countdown bar and copy control as on an open row (totp-codes §8.3), or *Show code* / *Show new code* in
  * its place, then the backup reminder, *Confirm* and *Cancel*. *Confirm* is enabled once a code was
  * shown; *Cancel* and back always are. The automatic prompt starts once per key. When a code appears,
- * the focus moves to it once KeltKey's window has the focus again after the prompt, and TalkBack reads
- * only the code (R11.3, T14).
+ * TalkBack announces it once through a polite live region and reads only the code; the focus is not
+ * moved (R11.3, T14).
  * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps.
  */
 @OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar
@@ -80,8 +77,6 @@ fun CheckScreen(
     onConfirm: () -> Unit,
     /** *Cancel*: deletes the key, saves nothing. */
     onCancel: () -> Unit,
-    /** KeltKey's window has the focus (no prompt in front): only then does a new code take the focus. */
-    windowFocused: Boolean,
 ) {
     val currentOnAutoPrompt by rememberUpdatedState(onAutoPrompt)
     val currentOnExpired by rememberUpdatedState(onExpired)
@@ -131,54 +126,49 @@ fun CheckScreen(
                 }
             }
             Card(Modifier.fillMaxWidth()) {
-                if (code != null) {
-                    val focus = remember { FocusRequester() }
-                    val spoken = stringResource(R.string.code_a11y, code.code.toList().joinToString(" "))
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // The node TalkBack reads (only the code) takes the focus; the copy control
-                        // stays a node of its own after it (T14).
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .focusRequester(focus)
-                                .focusable()
-                                .clearAndSetSemantics { contentDescription = spoken },
+                // One always-composed wrapper describes the shown code, only the code, with a polite live
+                // region: each new code is one property change of this node and is announced once; without
+                // a code it has neither property, so nothing is announced on expiry (T14).
+                val spoken = code?.let { stringResource(R.string.code_a11y, it.code.toList().joinToString(" ")) }
+                Column(
+                    Modifier.fillMaxWidth().semantics {
+                        if (spoken != null) {
+                            contentDescription = spoken
+                            liveRegion = LiveRegionMode.Polite
+                        }
+                    },
+                ) {
+                    if (code != null) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                grouped(code.code),
-                                style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
-                                maxLines = 1,
-                            )
+                            // The wrapper describes the code; the copy control stays a node of its own after it.
+                            Column(Modifier.weight(1f).clearAndSetSemantics { }) {
+                                Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    grouped(code.code),
+                                    style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
+                                    maxLines = 1,
+                                )
+                            }
+                            IconButton(onClick = { onCopy(code) }) {
+                                Icon(painterResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.copy_code))
+                            }
                         }
-                        IconButton(onClick = { onCopy(code) }) {
-                            Icon(painterResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.copy_code))
+                        CountdownBar(code.expiresAt, code.periodMillis, MaterialTheme.colorScheme.primary)
+                    } else {
+                        Column(
+                            Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(16.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            val label = when (CheckFlow.promptButton(state)) {
+                                PromptButton.SHOW_NEW_CODE -> R.string.show_new_code
+                                else -> R.string.show_code
+                            }
+                            Button(onClick = onPrompt) { Text(stringResource(label)) }
                         }
-                    }
-                    CountdownBar(code.expiresAt, code.periodMillis, MaterialTheme.colorScheme.primary)
-                    // Each new code after a prompt (the code goes from none to one) takes the focus, once
-                    // the prompt's window is gone and KeltKey's window has the focus again.
-                    var focusPending by remember(code) { mutableStateOf(true) }
-                    LaunchedEffect(code, windowFocused) {
-                        if (focusPending && windowFocused) {
-                            focus.requestFocus()
-                            focusPending = false
-                        }
-                    }
-                } else {
-                    Column(
-                        Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(16.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        val label = when (CheckFlow.promptButton(state)) {
-                            PromptButton.SHOW_NEW_CODE -> R.string.show_new_code
-                            else -> R.string.show_code
-                        }
-                        Button(onClick = onPrompt) { Text(stringResource(label)) }
                     }
                 }
             }

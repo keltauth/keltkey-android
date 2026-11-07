@@ -66,11 +66,6 @@ fun CodesRoute(
     onLeave: () -> Unit,
     /** Returns once the entry's *Delete now* is no longer in progress (G1f-M28). */
     awaitDeleteNowEnded: suspend (String) -> Unit,
-    /** The row that takes the focus (strongbox-self-test T14), or null. */
-    focusRow: String?,
-    onFocusConsumed: () -> Unit,
-    /** KeltKey's window has the focus (no prompt in front); focus requests wait for it (T14). */
-    windowFocused: Boolean,
     /** TalkBack's touch exploration is on and KeltKey's window has the focus: the countdown tones may play (strongbox-self-test T19). */
     tonesOn: Boolean,
     /** When TalkBack's focus last moved, or null (strongbox-self-test T18). */
@@ -234,7 +229,6 @@ fun CodesRoute(
             onExpired = addVm::codeExpired,
             onConfirm = addVm::confirm,
             onCancel = addVm::cancel,
-            windowFocused = windowFocused,
         )
     } else if (resultShown != null) {
         ResultScreen(
@@ -272,9 +266,6 @@ fun CodesRoute(
             onLeave = onLeave,
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
-            focusRow = focusRow,
-            windowFocused = windowFocused,
-            onFocusConsumed = onFocusConsumed,
             onOpenInfo = onOpenInfo,
             onAdd = { screen = plusTarget(checkCamera()) },
             snackbarHostState = snackbarHostState,

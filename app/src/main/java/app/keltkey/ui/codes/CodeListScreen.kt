@@ -79,11 +79,6 @@ fun CodeListScreen(
     onLeave: () -> Unit,
     onAction: (CodeItem, PasskeyAction) -> Unit,
     awaitDeleteNowEnded: suspend (String) -> Unit,
-    /** The row that takes the focus (strongbox-self-test T14), or null. */
-    focusRow: String?,
-    /** KeltKey's window has the focus (no prompt in front); the focus request waits for it (T14). */
-    windowFocused: Boolean,
-    onFocusConsumed: () -> Unit,
     onOpenInfo: () -> Unit,
     /** The "+" button (M35). */
     onAdd: () -> Unit,
@@ -172,9 +167,6 @@ fun CodeListScreen(
                                         onClaim = onClaimTap,
                                         onAction = { action -> onAction(it, action) },
                                         awaitDeleteNowEnded = awaitDeleteNowEnded,
-                                        requestFocus = focusRow == it.entity.id,
-                                        windowFocused = windowFocused,
-                                        onFocusConsumed = onFocusConsumed,
                                     )
                                 }
                                 if (sections.showsTrash) {
@@ -198,9 +190,6 @@ fun CodeListScreen(
                                             onClaim = onClaimTap,
                                             onAction = { action -> onAction(it, action) },
                                             awaitDeleteNowEnded = awaitDeleteNowEnded,
-                                            requestFocus = focusRow == it.entity.id,
-                                            windowFocused = windowFocused,
-                                            onFocusConsumed = onFocusConsumed,
                                         )
                                     }
                                 }
