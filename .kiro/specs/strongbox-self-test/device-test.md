@@ -1,76 +1,130 @@
-# StrongBox self-test, countdown on every row, TalkBack after the prompt: real-device checklist
+# StrongBox self-test, countdown on every row, TalkBack after the prompt, countdown tones: real-device checklist
 
-Manual checks for the StrongBox states, the probe, the self-test and its fallback for passkeys and codes, exports, links, the check screen, the countdown on every row, TalkBack after the prompt and the *Hardware capabilities* section ([design](design.md)).
+Manual checks for the StrongBox states, the probe, the self-test and its fallback for passkeys and codes, exports, links, the check screen, the countdown on every row, TalkBack after the prompt, the countdown tones and the *Hardware capabilities* section ([design](design.md)).
 
-**Result:** not run yet.
+**Result:** run on 2026-11-07 on the Pixel 7 with the debug build `app.keltkey.dev`, in a secondary Android user: 208–213, 215–218, 221, 225 and 226 pass. 214 has not been run yet. 220 is not producible. 219 and 222–224 were rewritten after their first run (see *Findings*) and have not been run in their current form; 232–235 are new and have not been run yet.
 
-**Why a device is needed.** The unit tests pin the state rules, the check flow and the time-left arithmetic. Only a device shows what its StrongBox accepts, how Keystore reports a refusal, whether a second prompt works inside a passkey registration, and what TalkBack reads and where its focus goes.
+**Why a device is needed.** The unit tests pin the state rules, the check flow and the tone schedule. Only a device shows what its StrongBox accepts, how Keystore reports a refusal, whether a second prompt works inside a passkey registration, what TalkBack reads and where its focus goes, and how the tones sound and when they are skipped.
 
-**Prerequisites.** `adb`; the build environment of `keltkey-build-env.md` for `./gradlew --no-daemon installDebug`; `oathtool`; [webauthn.io](https://webauthn.io) in Chrome; [verifyr.com's OTP check](https://www.verifyr.com/en/otp/check) for SHA-1, SHA-256 and SHA-512 test codes; a Google Authenticator export on a second phone. `<pkg>` is the debug package: `net.keltsch.keltkey.dev`, or `app.keltkey.dev` once the app ID change is in. Logs: `adb logcat -s KeltKey`. **Fault switch (T16):** `adb shell run-as <pkg> touch files/fault_strongbox_selftest` turns it on, `adb shell run-as <pkg> rm files/fault_strongbox_selftest` off. **Editing the states:** `adb shell run-as <pkg> cat shared_prefs/hardware_capabilities.xml` shows them.
+**Prerequisites.** `adb`; the build environment of `keltkey-build-env.md` for `./gradlew --no-daemon installDebug`; `oathtool`; [webauthn.io](https://webauthn.io) in Chrome; [verifyr.com's OTP check](https://www.verifyr.com/en/otp/check) for SHA-1, SHA-256 and SHA-512 test codes with periods of 30 s and 60 s; a Google Authenticator export on a second phone. The debug package is `app.keltkey.dev`. `<id>` is the Android user the tests run in: `adb shell am get-current-user` prints it (0 for the primary user). `run-as` reaches that user's app data only with the user flag **after** the package name: `adb shell "run-as app.keltkey.dev --user <id> …"`; without it, the commands act on the primary user's app. Logs: `adb logcat -s KeltKey` (`adb logcat -v time -s KeltKey` for the tone checks, whose `Tones:` lines show when each tone played).
+
+- **Fault switch (T16) on:** `adb shell "run-as app.keltkey.dev --user <id> sh -c 'mkdir -p files && touch files/fault_strongbox_selftest'"`
+- **Fault switch off:** `adb shell "run-as app.keltkey.dev --user <id> rm files/fault_strongbox_selftest"`
+- **Reading the states:** `adb shell "run-as app.keltkey.dev --user <id> cat shared_prefs/hardware_capabilities.xml"`
 
 **General rule:** any deviation from an *Expected* line is a defect of this change; leave the check ⬜ and record it under *Findings*. Settled decisions are not defects: a frozen *supported* state stays after a StrongBox failure (M2); an OS change keeps *supported* (M8); exports get no self-test (M12).
 
 ## Checks
 
-- [ ] **208. Probe on a fresh install** — uninstall, `installDebug`, open KeltKey and go through the gates.
+- [x] **208. Probe on a fresh install** — uninstall, `installDebug`, open KeltKey and go through the gates.
   *Expected:* a banner "Testing StrongBox support: 1 of 4" … "4 of 4" on the main tab, then no banner. The log shows `Capabilities: <KIND> unknown -> …` for all four kinds with cause `probe`. On the Pixel 7: PASSKEY, HMAC_SHA1 and HMAC_SHA256 *supported*, HMAC_SHA512 *not supported*. Settings › *Hardware capabilities* shows the same.
-  **Result:**
+  **Result:** ✅ 2026-11-07 — passed. The probe finished in about 130 ms, long before the gates were passed, so the banner was not seen; the log and the states in Settings were as expected (the banner is seen in check 212).
 
-- [ ] **209. No probe keys left** — after 208, force-stop and open KeltKey.
+- [x] **209. No probe keys left** — after 208, force-stop and open KeltKey.
   *Expected:* `TOTP: cleanup removed 0 aliases`; no probe runs (no banner, no `Capabilities:` line).
+  **Result:** ✅ 2026-11-07 — passed.
 
-- [ ] **210. How the SHA-512 refusal is reported** — in the log of 208, read the probe's line for HMAC_SHA512.
-  *Expected:* the exception class, its `numericErrorCode` and `transient=false`; the state *not supported*. Record the class and code. If `transient=true`, record it as a finding: the design needs a rule for it (design §13).
+- [x] **210. How the SHA-512 refusal is reported** — in the log of 208, read the probe's line for HMAC_SHA512.
+  *Expected:* the exception class, its `numericErrorCode` and `transient=false`; the state *not supported*. Record the class and code. If `transient=true`, record it as a finding.
+  **Result:** ✅ 2026-11-07 — passed: `Probe: HMAC_SHA512 FAILED_FINAL (KeyStoreException, code=12, transient=false)`, then `Capabilities: HMAC_SHA512 unknown -> not supported (probe)`. The Titan M2's refusal is final (design §13).
+
+- [x] **211. Passkey in StrongBox** — register on webauthn.io with *Save another way → KeltKey Beta*.
+  *Expected:* one prompt; the passkey shows *StrongBox*; the log shows the self-test passing and no state change (already *supported*).
+  **Result:** ✅ 2026-11-07 — passed.
+
+- [x] **212. Retest** — in Settings, tap *Retest*; with TalkBack on, focus the button first.
+  *Expected:* TalkBack reads "Test StrongBox support again". After the tap all four rows read *Testing…* or *Not tested yet*, the button is disabled, the banner appears, and the states return as in 208. No passkey or code changes. German: the button reads *Neu testen*.
+  **Result:** ✅ 2026-11-07 — passed.
+
+- [x] **213. Passkey fallback inside one registration** — turn the fault switch on: `adb shell "run-as app.keltkey.dev --user <id> sh -c 'mkdir -p files && touch files/fault_strongbox_selftest'"`; register a new passkey on webauthn.io.
+  *Expected:* after the first prompt, a second prompt whose description says that StrongBox failed and to confirm again for the TEE; after it the registration completes, and the passkey shows *TEE*. Log: a WARN that StrongBox failed for supported PASSKEY with the state kept. Turn the switch off (`adb shell "run-as app.keltkey.dev --user <id> rm files/fault_strongbox_selftest"`); the next passkey goes to StrongBox again.
+  **Result:** ✅ 2026-11-07 — passed with the user flag after the package name (see *Findings*).
+
+- [ ] **214. Cancel the second passkey prompt** — fault switch on (as in 213); register; cancel the second prompt.
+  *Expected:* the registration ends as any cancelled registration; no passkey is listed; nothing is left in Keystore (the next start logs no orphan). Turn the switch off.
   **Result:**
 
-- [ ] **211. Passkey in StrongBox** — register on webauthn.io with *Save another way → KeltKey Beta*.
-  *Expected:* one prompt; the passkey shows *StrongBox*; the log shows the self-test passing and no state change (already *supported*).
-
-- [ ] **212. Retest** — in Settings, tap *Retest*; with TalkBack on, focus the button first.
-  *Expected:* TalkBack reads "Test StrongBox support again". After the tap all four rows read *Testing…* or *Not tested yet*, the button is disabled, the banner appears, and the states return as in 208. No passkey or code changes. German: the button reads *Neu testen*.
-
-- [ ] **213. Passkey fallback inside one registration** — turn the fault switch on; register a new passkey on webauthn.io.
-  *Expected:* after the first prompt, a second prompt whose description says that StrongBox failed and to confirm again for the TEE; after it the registration completes, and the passkey shows *TEE*. Log: a WARN that StrongBox failed for supported PASSKEY with the state kept. Turn the switch off; the next passkey goes to StrongBox again.
-
-- [ ] **214. Cancel the second passkey prompt** — fault switch on; register; cancel the second prompt.
-  *Expected:* the registration ends as any cancelled registration; no passkey is listed; nothing is left in Keystore (the next start logs no orphan). Turn the switch off.
-
-- [ ] **215. Scanned SHA-256 code in StrongBox** — scan a SHA-256 code from verifyr.com.
+- [x] **215. Scanned SHA-256 code in StrongBox** — scan a SHA-256 code from verifyr.com.
   *Expected:* a progress indicator, the check screen, one prompt, the code equals `oathtool`'s; no StrongBox line; *Confirm* and *Cancel* only. *Confirm* saves it; its pill reads *StrongBox*.
+  **Result:** ✅ 2026-11-07 — passed. A code scanned with the camera app instead arrives as a link (see *Findings*).
 
-- [ ] **216. SHA-512 code goes to the TEE directly** — scan a SHA-512 code.
+- [x] **216. SHA-512 code goes to the TEE directly** — scan a SHA-512 code.
   *Expected:* one prompt, no StrongBox line, a correct code; after *Confirm* the pill reads *TEE*. The log shows no StrongBox import attempt.
+  **Result:** ✅ 2026-11-07 — passed.
 
-- [ ] **217. Code fallback** — fault switch on; scan a SHA-256 code.
-  *Expected:* after the first prompt no code; the line "StrongBox failed for this key. Confirm again …" and a second prompt with the same description; then a correct code from the TEE key. *Confirm* saves it with *TEE*. The state stays *supported* (WARN). Turn the switch off.
+- [x] **217. Code fallback** — turn the fault switch on: `adb shell "run-as app.keltkey.dev --user <id> sh -c 'mkdir -p files && touch files/fault_strongbox_selftest'"`; scan a SHA-256 code.
+  *Expected:* after the first prompt no code; the line "StrongBox failed for this key. Confirm again …" and a second prompt with the same description; then a correct code from the TEE key. *Confirm* saves it with *TEE*. The state stays *supported* (WARN). Turn the switch off (`adb shell "run-as app.keltkey.dev --user <id> rm files/fault_strongbox_selftest"`).
+  **Result:** ✅ 2026-11-07 — passed with the user flag after the package name (see *Findings*).
 
-- [ ] **218. Cancel, back and the secret's lifetime** — (a) scan a code, cancel the prompt, tap *Cancel*; (b) scan, cancel the prompt, press Home, return; (c) scan, confirm with the screen-lock PIN instead of the fingerprint; (d) scan, let the code show, switch to the browser and back.
+- [x] **218. Cancel, back and the secret's lifetime** — (a) scan a code, cancel the prompt, tap *Cancel*; (b) scan, cancel the prompt, press Home, return; (c) scan, confirm with the screen-lock PIN instead of the fingerprint; (d) scan, let the code show, switch to the browser and back.
   *Expected:* (a) nothing saved, back on the list. (b) the check screen is gone, nothing saved. (c) the code shows after the PIN, as with a fingerprint. (d) the check screen with the code (or *Show new code*) is still there.
+  **Result:** ✅ 2026-11-07 — passed.
 
-- [ ] **219. Link code** — open an `otpauth://` link to a SHA-1 code from verifyr.com; then open it again and cancel the prompt.
-  *Expected:* a progress indicator, one prompt, then the Codes list with the new row open, its code equal to `oathtool`'s, its countdown and copy control, and on top the after-save dialog with *Keep a backup* and, if the code has an icon offer, the icon questions. After *OK* the row is still open until it expires. The cancelled second attempt shows "The code was not saved. Open the link again to add it." and adds nothing.
+- [ ] **219. Link code like a scanned code** — (a) open an `otpauth://` link to a SHA-1 code from verifyr.com, confirm, tap *Confirm*; (b) scan a SHA-1 code from verifyr.com with the camera app, open the link it offers, cancel the prompt, tap *Show code*, confirm, tap *Cancel*; (c) open a link once more, let the code show, switch to the browser and back.
+  *Expected:* (a) a progress indicator, then the check screen exactly as for a code scanned in KeltKey: the hint, the code after one prompt, equal to `oathtool`'s, the backup reminder above *Confirm*, *Confirm* and *Cancel*. *Confirm* saves it with the share symbol after its name and the origin *Shared*; the Codes list shows its row closed; an after-save dialog appears only if the code has a site icon offer, and it has no *Keep a backup* part. (b) the same check screen; the cancelled prompt leaves *Show code*; *Cancel* saves nothing and returns to the list. (c) the check screen with the code (or *Show new code*) is still there, as in 218 (d).
+  **Result:**
 
 - [ ] **220. Export by state** — import a Google Authenticator export (SHA-1 accounts) with the camera; then tap *Retest* and import another export part at once.
   *Expected:* the entries are saved without a prompt and show *StrongBox* (SHA-1 *supported*). After *Retest*, the result shows "Waiting for the StrongBox test…" until the probe is done, then the report. If the probe finished first, the waiting text is not producible: record that.
+  **Result:** ⬜ 2026-11-07 — not producible: the probe finishes in about 130 ms, before an export part can be scanned after *Retest*. No debug slow-down is provided for it.
 
-- [ ] **221. Countdown on every row** — with several codes, one in the trash and one broken (remove and set the screen lock with a code whose key is gone, or keep a broken one from earlier checks), look at the list; open one row.
+- [x] **221. Countdown on every row** — with several codes, one in the trash and one broken (remove and set the screen lock with a code whose key is gone, or keep a broken one from earlier checks), look at the list; open one row.
   *Expected:* every row with a key has a moving muted bar, also the trashed one; rows with the same period move together and restart at each step end; the broken row has none. The open row's bar has today's colour.
+  **Result:** ✅ 2026-11-07 — passed.
 
-- [ ] **222. TalkBack after the prompt** — TalkBack on; double-tap a closed row; confirm; wait until the code expires.
-  *Expected:* the focus lands on the opened row, which reads the code digit by digit, then "N seconds left", then the name; the next swipe reaches *Copy code*. Nothing is said on expiry. Record whether focus landed without a swipe.
+- [ ] **222. TalkBack after the prompt** — TalkBack on; double-tap a closed row; confirm with the fingerprint; do not swipe; wait until the code expires. Repeat with a row in the *Trash* section.
+  *Expected:* without a swipe, the focus lands on the opened row, which reads only the code, digit by digit ("Code 1 2 3 4 5 6"): no name, no time left, and on the trashed row no trash warning. The next swipe reaches *Copy code*. Nothing is said on expiry. If the focus lands anywhere else (for example on (i) in the top bar), record it as a finding: design T14's fallback (a live region) is then due.
+  **Result:**
 
-- [ ] **223. TalkBack on a closed row** — TalkBack on; focus a closed row and wait 5 s.
-  *Expected:* it reads its content and then "N seconds left" last, once; it does not read again while the seconds change. If it re-reads every second, record it as a finding (T14 fallback).
+- [ ] **223. TalkBack on a closed row** — TalkBack on; focus a closed row and wait 15 s; then focus a closed row in the *Trash* section.
+  *Expected:* each reads its existing content (name, account, origin, and for the trashed row its trash countdown) and no time left; neither is read again while the row stays focused.
+  **Result:**
 
-- [ ] **224. TalkBack on the check screen and the dialog** — TalkBack on; scan a code; confirm; then open a link code and confirm.
-  *Expected:* on the check screen the focus lands on the code, read as in 222. For the link, the focus is in the after-save dialog first; after *OK* it is on the new row.
+- [ ] **224. TalkBack on the check screen** — TalkBack on; scan a code with the in-app camera; confirm with the fingerprint; do not swipe. Then open an `otpauth://` link to a code and confirm.
+  *Expected:* in both cases the focus lands on the code without a swipe (not on *Back*), which reads only the code, digit by digit, with no name and no time left; the next swipe reaches *Copy code*. If the focus lands elsewhere, record it as a finding (T14 fallback).
+  **Result:**
 
-- [ ] **225. Hardware capabilities section** — open Settings with TOTP codes on, then off.
+- [x] **225. Hardware capabilities section** — open Settings with TOTP codes on, then off.
   *Expected:* the sections *Passkey provider*, *Attestation*, *TOTP codes*, *Start view*, *Hardware capabilities*, no *Key storage for codes*. The last one lists *Passkeys*, *Codes (SHA-1)*, *Codes (SHA-256)*, *Codes (SHA-512)* with their states (on the Pixel 7: *StrongBox*, *StrongBox*, *StrongBox*, *TEE*; never "Supported" or "Not supported") and *Retest*, all enabled in both cases; its header expands the explanation.
+  **Result:** ✅ 2026-11-07 — passed.
 
-- [ ] **226. OS change** — edit `os_build` in `hardware_capabilities.xml` to another value with `run-as`, force-stop, open KeltKey.
+- [x] **226. OS change** — set `os_build` in `hardware_capabilities.xml` to another value, then force-stop and open KeltKey:
+  `adb shell "run-as app.keltkey.dev --user <id> sh -c 'sed -i -E \"s/(name=.os_build.>)[^<]*/\\1changed/\" shared_prefs/hardware_capabilities.xml'"`, then `adb shell am force-stop app.keltkey.dev`. Check the edit with the *Reading the states* command first.
   *Expected:* `Capabilities: OS changed; HMAC_SHA512 not supported -> unknown` (and no line for the *supported* kinds); the banner shows one kind; HMAC_SHA512 ends *not supported* again.
+  **Result:** ✅ 2026-11-07 — passed: `Capabilities: OS changed; HMAC_SHA512 not supported -> unknown`, then `Probe: HMAC_SHA512 FAILED_FINAL (KeyStoreException, code=12, transient=false)` and `Capabilities: HMAC_SHA512 unknown -> not supported (probe)`; with the user flag after the package name (see *Findings*).
+
+- [ ] **232. Tones on the Codes list** — TalkBack on, the accessibility volume audible, the media and ring volume at zero, silent mode on; open the Codes list with every row closed and lift the finger; wait two minutes with `adb logcat -v time -s KeltKey` running.
+  *Expected:* a short high blip at :10 and :40, a short medium blip at :20 and :50, and a longer low beep at :00 and :30 of every minute, at the accessibility volume despite silent mode; each tone starts and ends without a click. The log shows one `Tones: played <TONE>` line per tone, within about 100 ms of those seconds. No two tones play at the same second.
+  **Result:**
+
+- [ ] **233. Tones for a shown code** — TalkBack on; (a) open a row of a 30 s code and wait until it expires and a further 30 s; (b) the same with a 60 s code; (c) scan a code with the in-app camera, let the check screen show its code and wait until it expires and a further 20 s; then go back to the check screen before its prompt (scan again, cancel the prompt) and wait 30 s.
+  *Expected:* (a) after the open: HIGH at 20 s left (if still ahead), MEDIUM at 10 s, LOW at the expiry, no list tones in between; after the row closed, the list grid again from the next :10 or :40, with no second LOW at the expiry. (b) HIGH at 50, 40, 30 and 20 s left (those still ahead), MEDIUM at 10 s, LOW at 0 s. (c) the same tones for the check screen's code, LOW at its expiry, then silence while *Show new code* is shown; before the prompt (only *Show code*) silence. Tones within 5 s after the focus landed on the code are skipped (`Tones: skipped`).
+  **Result:**
+
+- [ ] **234. Tones skipped while navigating** — TalkBack on, the Codes list with several rows; swipe from row to row about every 3 s for 40 s; then stop and wait 30 s. Repeat by exploring the rows by touch (dragging a finger over them).
+  *Expected:* while swiping or exploring, no tone plays and the log shows `Tones: skipped <TONE>` at the grid times; no tone is played late. Once the focus has rested for 5 s, the next grid tone plays. This confirms that the accessibility delegate sees TalkBack's focus moves (design T18); if tones play while swiping, record it as a finding.
+  **Result:**
+
+- [ ] **235. No tones without TalkBack** — TalkBack off; open the Codes list for a minute, open a row until it expires, scan a code and let the check screen show it. Then turn TalkBack on, open the Passkeys tab and the Settings tab for a minute each, and put KeltKey in the background for a minute with the Codes list open.
+  *Expected:* no tone and no `Tones:` line without TalkBack; with TalkBack on, none on the Passkeys and Settings tabs and none in the background. Back on the Codes list with TalkBack on, the grid tones resume.
+  **Result:**
 
 ## Findings
 
-None yet.
+### Links behaved differently from scanned codes (checks 215 and 219, run 2026-11-07)
+
+A code scanned with the camera app arrives in KeltKey as an `otpauth://` link. As a link it skipped the check screen: it was saved right after its prompt and opened its row on the Codes list with the after-save dialog on top, while the same code scanned in KeltKey went through the check screen. Check 219 passed against its old text, but the difference was not good UX.
+
+**Resolved** by design M14: a link's single code now takes the scanned code's path through the check screen. Check 219 was rewritten for it.
+
+### TalkBack's focus and the spoken time left (checks 222–224, run 2026-11-07)
+
+- **222:** after the fingerprint, TalkBack's focus landed on the (i) button in the Codes list's top bar instead of the opened row.
+- **223:** the closed row was read, but "N seconds left" was never read.
+- **224:** on the check screen the focus landed on *Back*, so the code was read only after navigating to it. The spoken seconds were those from when TalkBack started the text, and the text before them took 4–6 s, so the number read was 4–6 s too high. The link part was not run, as its behaviour was about to change.
+
+**Resolved** by design M16, T14 (the focus is requested after KeltKey's window has focus again, on an explicitly focusable node; the code alone is read) and the countdown tones M18–M21, which replace the spoken time left. Checks 222–224 were rewritten, and 232–235 added.
+
+### Commands in a secondary Android user (checks 213, 217 and 226, run 2026-11-07)
+
+The tests ran in a secondary Android user. `adb shell run-as <package> …` without a user flag acted on the primary user's app data: the fault switch did not make StrongBox fail, and the edited `os_build` had no effect. With `--user <id>` after the package name, and `mkdir -p files` before the fault switch's `touch`, 213, 217 and 226 passed. The *Prerequisites* and the commands of 213, 214, 217 and 226 use this form.

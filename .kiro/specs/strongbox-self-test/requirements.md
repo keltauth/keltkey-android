@@ -1,4 +1,4 @@
-# Requirements: StrongBox self-test, countdown on every row, TalkBack after the prompt
+# Requirements: StrongBox self-test, countdown on every row, TalkBack after the prompt, countdown tones
 
 Related: [design](design.md) · [spec conventions](../../steering/keltkey-specs.md) · [TOTP codes design](../totp-codes/design.md) ("G7 M*n*", "G7 T*n*") · [setup step, Settings tab and Info tabs design](../setup-settings-info-tabs/design.md) ("G1i M*n*", "G1i T*n*") · [on-device passkeys design](../on-device-passkeys/design.md) ("G1 §*n*") · [android-key attestation requirements](../android-key-attestation/requirements.md) ("G2 R*n*") · [i18n steering](../../steering/keltkey-i18n.md)
 
@@ -6,13 +6,13 @@ Related: [design](design.md) · [spec conventions](../../steering/keltkey-specs.
 
 KeltKey keeps keys in StrongBox where it can and in the TEE otherwise. Until now, passkeys and TOTP codes decided this differently. A passkey self-tests its first signature, but one failed self-test turns StrongBox off for every future passkey, with no way back. A TOTP code asks the user to judge the hardware: *Code rejected, retry* counts against StrongBox even when the cause is a typo or a wrong site parameter, and the user picks *TEE | StrongBox* per algorithm in Settings. Exports and links go into the TEE without any check.
 
-This spec makes both kinds of key follow one rule. The device tests itself: every new passkey and every new single code is checked by KeltKey against a software computation, and a background probe finds out once per OS build what the phone's StrongBox supports. The user no longer judges the hardware, and the check screen only asks whether to save the code.
+This spec makes both kinds of key follow one rule. The device tests itself: every new passkey and every new single code is checked by KeltKey against a software computation, and a background probe finds out once per OS build what the phone's StrongBox supports. The user no longer judges the hardware, and the check screen only asks whether to save the code. A code from an `otpauth://` link goes through the same check screen as a scanned code, because a code scanned with the camera app arrives as a link.
 
-It also shows the countdown on every code row, so the user can see whether to confirm now or wait for the next code, and moves TalkBack to the opened row after the fingerprint, where it reads the code first.
+It also shows the countdown on every code row, so the user can see whether to confirm now or wait for the next code. For TalkBack users it moves the focus to the opened row or the check screen's code after the fingerprint, where TalkBack reads only the code, and it replaces a spoken time left, which is stale by the time TalkBack reaches it, with three short countdown tones.
 
 `FLAG_SECURE` (G7 M18) is unchanged.
 
-The maintainer's decisions **M1–M17** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
+The maintainer's decisions **M1–M21** are recorded in the [design's decision log](design.md#0-decision-log-authority), which is the authority. Where this document and the log differ, the log wins. Requirements marked *[design]* are technical choices the design makes.
 
 ## Glossary
 
@@ -112,12 +112,11 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 
 ### Requirement 9: Links
 
-**User Story:** As a user opening an `otpauth://` link, I want the code to be tested like any other single code and shown to me right away.
+**User Story:** As a user opening an `otpauth://` link, also one that the camera app made from a QR code, I want the code to behave exactly as if I had scanned it in KeltKey.
 
-1. A single code from an `otpauth://` link SHALL follow R2 and R3: import, confirmation, self-test, then save, without the check screen.
-2. AFTER the save, THE app SHALL open the Codes list with the new entry's row open, showing the code from the self-test, its countdown and its copy control.
-3. IF the user cancels the prompt, THEN THE app SHALL save nothing and wipe the secret; the user opens the link again to add the code.
-4. RIGHT after the save, THE app SHALL always show the after-save dialog on top of the open row. It SHALL start with the backup reminder under the heading *Keep a backup* (G7 M25), and SHALL contain the site icon questions (G7 M48) only when the code has a site icon offer.
+1. A single code from an `otpauth://` link SHALL go to the check screen and follow R2, R3 and R8 exactly as a code scanned with the in-app camera: the prompt, the self-test, the backup reminder on the check screen, *Confirm* and *Cancel*. Its channel stays *shared link*.
+2. A cancelled prompt SHALL offer *Show code* on the check screen, as for a scanned code; *Cancel* and leaving the screen SHALL save nothing and wipe the secret (R3.2).
+3. AFTER *Confirm*, THE app SHALL behave as for a scanned code: the after-save dialog SHALL appear only when a scanned code would show one (the site icon questions of G7 M48), it SHALL contain no backup reminder, and no row and no management screen SHALL open.
 
 ### Requirement 10: Countdown on every row
 
@@ -130,11 +129,22 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 
 ### Requirement 11: TalkBack
 
-**User Story:** As a TalkBack user, I want to hear the code right after my fingerprint, and to know how long it lasts.
+**User Story:** As a TalkBack user, I want to hear the code, and nothing but the code, right after my fingerprint.
 
-1. AFTER the prompt of a row succeeds, THE app SHALL move the accessibility focus to the opened row.
-2. THE open row SHALL read, in this order: the code (digit by digit, as `code_a11y`), the time left, the name. The time left SHALL be read once, when the focus lands. An open row in the trash SHALL read its trash warning last, after the name.
-3. WHEN the code expires, THE app SHALL say nothing.
-4. AFTER the check screen's prompt succeeds, THE app SHALL move the accessibility focus to the code, read the same way.
-5. A closed row with a key SHALL read the time left last, after its existing content.
-6. WHEN a dialog opens right after the prompt (R9.4), the focus SHALL go to the dialog first, and after it closes to the open row, or to the row closed in the meantime.
+1. AFTER the prompt of a row succeeds, THE app SHALL move the accessibility focus to the opened row, also in the trash, without a swipe by the user. *[design]* The focus is requested only after KeltKey's window has focus again, on an explicitly focusable node; the agreed fallback is a polite live region that announces the code.
+2. THE open row SHALL read only the code, digit by digit (`code_a11y`): not the name, not a time left and, in the trash, not the trash warning.
+3. AFTER the check screen's prompt succeeds, THE app SHALL move the accessibility focus to the code, which SHALL read only the code, as in R11.2.
+4. A closed row SHALL read its existing content and no time left.
+5. WHEN a code expires, THE app SHALL say nothing.
+
+### Requirement 12: Countdown tones
+
+**User Story:** As a TalkBack user, I want to hear roughly how long the code lasts without TalkBack reading a number that is already out of date when it is spoken.
+
+1. THE app SHALL play countdown tones only while TalkBack's touch exploration is on and KeltKey is in the foreground. Without TalkBack it SHALL play none. There SHALL be no setting. *[design]* "In the foreground" means that KeltKey's main window has the focus, so a prompt, a dialog or the notification shade silences the tones.
+2. THERE SHALL be three tones, each with the same meaning everywhere: **HIGH** (about 1200 Hz, about 60 ms) for 20 s or more left, **MEDIUM** (about 900 Hz, about 60 ms) for 10 s left, **LOW** (about 600 Hz, about 150 ms) for the end of the period. Each SHALL fade in and out so that it does not click. THE app SHALL generate them in code, without sound files, and play them at the accessibility volume, which silent mode does not mute.
+3. WHILE a code is shown (an open row of the Codes list or the check screen's code), THE app SHALL play, at every full 10 s before that code's expiry that lies within its period, the tone for the time left: HIGH for 20 s or more, MEDIUM for 10 s, LOW at expiry. A 60 s code SHALL give HIGH at 50, 40, 30 and 20 s left, MEDIUM at 10 s and LOW at 0 s; a 30 s code HIGH, MEDIUM, LOW; a 15 s code MEDIUM, LOW; a 10 s code LOW.
+4. WHILE the Codes list is shown and no code is shown, THE app SHALL play the tones on a 30 s wall-clock grid: HIGH at :10 and :40, MEDIUM at :20 and :50, LOW at :00 and :30 of every minute.
+5. WHILE a code is shown, only that code's tones SHALL play; the list grid SHALL NOT. The LOW at a code's expiry SHALL play once, also when the row or the check screen's code closes at that moment. The check screen without a shown code, and every other screen, SHALL be silent.
+6. A tone SHALL be skipped, never delayed, when TalkBack's focus moved inside KeltKey's window within the 5 s before the tone. *[design]* The focus moves are detected by an accessibility delegate on the activity's content view; whether it sees them is confirmed on the device.
+7. *[design]* Which tone plays at which remaining time or grid position, and the skip rule, SHALL be pure Kotlin with JVM unit tests.
