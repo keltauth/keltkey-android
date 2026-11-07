@@ -15,8 +15,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * The countdown tones for TalkBack users (strongbox-self-test M18–M21, T12, T19, §8.3): while [on], the
- * tones of [code] (the open row's or the check screen's code) and, with [grid], the Codes list's 10 s
- * grid. No tone plays within 5 s after a focus move ([lastFocusMoveAt]); a skipped or late tone is
+ * tones of [code] (the open row's or the check screen's code) and, with [grid], the Codes list's 30 s
+ * wall-clock grid, with a tone every 10 s. No tone plays within 5 s after a focus move ([lastFocusMoveAt]); a skipped or late tone is
  * never played later. A change of any input restarts the schedule from the current time.
  */
 @Composable

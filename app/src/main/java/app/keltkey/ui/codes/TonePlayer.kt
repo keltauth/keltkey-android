@@ -6,7 +6,7 @@ import android.media.AudioTrack
 import android.util.Log
 
 /**
- * Plays the three countdown tones (strongbox-self-test M19, T17, §8.3): one static [AudioTrack] per
+ * Plays the three countdown tones (strongbox-self-test M18, T17, §8.3): one static [AudioTrack] per
  * tone, on the accessibility stream, so the tones follow the accessibility volume.
  * [open] runs off the main thread; [play] and [close] on it.
  */
@@ -63,8 +63,12 @@ class TonePlayer private constructor(private val tracks: Map<Tone, AudioTrack>) 
                         .setBufferSizeInBytes(samples.size * 2)
                         .build()
                     built[tone] = track
-                    if (track.state != AudioTrack.STATE_INITIALIZED) return unavailable(built, "state")
-                    if (track.write(samples, 0, samples.size) < samples.size) return unavailable(built, "write")
+                    // A static track is STATE_NO_STATIC_DATA until written; it must be STATE_INITIALIZED after.
+                    if (track.write(samples, 0, samples.size) < samples.size ||
+                        track.state != AudioTrack.STATE_INITIALIZED
+                    ) {
+                        return unavailable(built, "write")
+                    }
                 }
             } catch (e: UnsupportedOperationException) {
                 return unavailable(built, e.javaClass.simpleName)

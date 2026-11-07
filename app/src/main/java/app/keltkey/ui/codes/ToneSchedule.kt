@@ -5,7 +5,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * The three countdown tones (strongbox-self-test M19): the same sounds everywhere, always with the same
+ * The three countdown tones (strongbox-self-test M18): the same sounds everywhere, always with the same
  * meaning. HIGH: 20 s or more left; MEDIUM: 10 s left; LOW (twice as long): the period has passed.
  */
 enum class Tone(val hz: Int, val millis: Int) { HIGH(1200, 60), MEDIUM(900, 60), LOW(600, 150) }
@@ -21,7 +21,7 @@ data class ToneEvent(val at: Long, val tone: Tone)
  * clock; every time is wall-clock milliseconds.
  */
 object ToneSchedule {
-    /** M20: a tone at every full 10 s before a shown code's expiry, and on the list's 10 s grid. */
+    /** M20: a tone at every full 10 s before a shown code's expiry, and every 10 s on the list's 30 s grid. */
     const val MARK_MILLIS = 10_000L
     /** M21: no tone within this time after a focus move (TalkBack reads). */
     const val QUIET_MILLIS = 5_000L

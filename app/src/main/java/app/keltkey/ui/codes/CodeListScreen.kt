@@ -199,7 +199,7 @@ fun CodeListScreen(
                                             onAction = { action -> onAction(it, action) },
                                             awaitDeleteNowEnded = awaitDeleteNowEnded,
                                             requestFocus = focusRow == it.entity.id,
-                                        windowFocused = windowFocused,
+                                            windowFocused = windowFocused,
                                             onFocusConsumed = onFocusConsumed,
                                         )
                                     }
