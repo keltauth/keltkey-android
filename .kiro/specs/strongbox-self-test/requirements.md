@@ -8,7 +8,7 @@ KeltKey keeps keys in StrongBox where it can and in the TEE otherwise. Until now
 
 This spec makes both kinds of key follow one rule. The device tests itself: every new passkey and every new single code is checked by KeltKey against a software computation, and a background probe finds out once per OS build what the phone's StrongBox supports. The user no longer judges the hardware, and the check screen only asks whether to save the code. A code from an `otpauth://` link goes through the same check screen as a scanned code, because a code scanned with the camera app arrives as a link.
 
-It also shows the countdown on every code row, so the user can see whether to confirm now or wait for the next code. For TalkBack users it moves the focus to the opened row or the check screen's code after the fingerprint, where TalkBack reads only the code, and it replaces a spoken time left, which is stale by the time TalkBack reaches it, with three short countdown tones.
+It also shows the countdown on every code row, so the user can see whether to confirm now or wait for the next code. For TalkBack users it announces the code, and only the code, when it appears after the fingerprint on the opened row or the check screen, and it replaces a spoken time left, which is stale by the time TalkBack reaches it, with three short countdown tones.
 
 `FLAG_SECURE` (G7 M18) is unchanged.
 
@@ -129,11 +129,11 @@ The maintainer's decisions **M1–M21** are recorded in the [design's decision l
 
 ### Requirement 11: TalkBack
 
-**User Story:** As a TalkBack user, I want to hear the code, and nothing but the code, right after my fingerprint.
+**User Story:** As a TalkBack user, I want to hear the code, and nothing but the code, right after my fingerprint, wherever TalkBack's focus is.
 
-1. AFTER the prompt of a row succeeds, THE app SHALL move the accessibility focus to the opened row, also in the trash, without a swipe by the user. *[design]* The focus is requested only after KeltKey's window has focus again, on an explicitly focusable node; the agreed fallback is a polite live region that announces the code.
+1. AFTER the prompt of a row succeeds, THE app SHALL have TalkBack announce the opened row's code, also in the trash, without a swipe by the user, reading only the code as in R11.2. It SHALL announce it once: not again on a recomposition, a rotation or a countdown update; and the row SHALL describe the code only once, so TalkBack does not read it twice when its focus later reaches the row. THE app SHALL NOT move the accessibility focus; TalkBack's focus stays where Android puts it. *[design]* The announcement is a polite live region.
 2. THE open row SHALL read only the code, digit by digit (`code_a11y`): not the name, not a time left and, in the trash, not the trash warning.
-3. AFTER the check screen's prompt succeeds, THE app SHALL move the accessibility focus to the code, which SHALL read only the code, as in R11.2.
+3. AFTER the check screen's prompt succeeds, also after *Show new code*, THE app SHALL announce the new code once, as in R11.1, without moving the accessibility focus; the code SHALL read only the code when focused, as in R11.2.
 4. A closed row SHALL read its existing content and no time left.
 5. WHEN a code expires, THE app SHALL say nothing.
 
