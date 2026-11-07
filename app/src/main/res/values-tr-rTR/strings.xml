@@ -14,6 +14,7 @@
     <string name="create_entry_description">KeltKey, geçiş anahtarını bu telefonun StrongBox’ı veya TEE’si tarafından korunan şekilde saklar. Geçiş anahtarı dışa aktarılamaz, senkronize edilemez ve yedeklenemez. Bu hesapta bu telefon olmadan da oturum açabildiğinizden emin olun, örneğin başka bir cihazdaki bir geçiş anahtarıyla.</string>
     <string name="prompt_create_title">%1$s için geçiş anahtarı oluştur</string>
     <string name="prompt_get_title">%1$s sitesinde oturum aç</string>
+    <string name="prompt_strongbox_failed">StrongBox bu anahtar için başarısız oldu. Anahtarın bunun yerine TEE tarafından korunması için tekrar onaylayın.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Uygulama veya web sitesi geçersiz bir geçiş anahtarı isteği gönderdi.</string>
@@ -23,7 +24,6 @@
     <string name="error_asset_links_unavailable">KeltKey, web sitesinin uygulama bağlantılarını kontrol edemedi. İnternete bağlı olduğunuzdan emin olun ve tekrar deneyin.</string>
     <string name="error_no_screen_lock">KeltKey için bir ekran kilidi (PIN, desen veya şifre) gerekir. Telefonun Ayarlar bölümünden bir ekran kilidi ayarlayın ve tekrar deneyin.</string>
     <string name="error_not_allowed">Doğrulama başarısız oldu veya zaman aşımına uğradı. Lütfen daha sonra tekrar deneyin.</string>
-    <string name="error_strongbox_retry">Bu cihazda güvenlik çipinde (StrongBox) depolama başarısız oldu. Lütfen tekrar deneyin; KeltKey artık telefonun güvenilir yürütme ortamını (TEE) kullanacak.</string>
     <string name="error_key_invalidated">Bu geçiş anahtarı, ekran kilidi kaldırıldığında yok edildi. Geçiş anahtarını KeltKey’de silin ve yeni bir tane kaydedin.</string>
     <string name="error_software_key_refused">Anahtar, telefonun StrongBox’ı veya TEE’si tarafından korunamadığı için KeltKey geçiş anahtarını oluşturmayı reddetti.</string>
     <string name="error_key_generation_failed">KeltKey, telefonun StrongBox’ı veya TEE’si tarafından korunan bir anahtar oluşturamadı. Lütfen tekrar deneyin.</string>
@@ -264,7 +264,6 @@
     <string name="copy_code">Kodu kopyala</string>
     <string name="add_code">Kod ekle</string>
     <string name="code_backup_reminder">QR kodunu KeltKey yüklü başka bir cihazla da taramayı veya gizli anahtarı orada da girmeyi ya da sitenin kurtarma kodlarını kaydetmeyi unutmayın.</string>
-    <string name="backup_heading">Yedek bulundurun</string>
     <string name="code_import_description">KeltKey içe aktarılan kodları telefonunuzun StrongBox’ı veya TEE’si tarafından korunan şekilde saklar. Bu kodlar daha sonra yeniden dışa aktarılamaz. Yedek tutmak için bunları diğer kimlik doğrulama uygulamanızda bırakın, KeltKey yüklü başka bir cihaza ekleyin veya sitelerin kurtarma kodlarını kaydedin.</string>
     <string name="text_title">Kod bilgilerini girin</string>
     <string name="secret_label">Gizli anahtar</string>
@@ -285,11 +284,9 @@
     <string name="check_hint">Kurulumu tamamlamak için bu kodu %1$s üzerinde girin.</string>
     <string name="show_code">Kodu göster</string>
     <string name="show_new_code">Yeni kodu göster</string>
-    <string name="code_accepted">Kod kabul edildi</string>
-    <string name="code_rejected_retry">Kod reddedildi, tekrar dene</string>
-    <string name="code_rejected_retry_subtext">KeltKey anahtarı farklı bir şekilde saklayacak</string>
-    <string name="code_rejected_cancel">Kod reddedildi, iptal</string>
+    <string name="code_confirm">Onayla</string>
     <string name="code_error_software">Anahtar, telefonun StrongBox’ı veya TEE’si tarafından korunamadığı için KeltKey kodu reddetti.</string>
+    <string name="code_error_selftest">Bu telefonun donanımı yanlış bir kod hesapladı, bu nedenle KeltKey kodu eklemedi.</string>
     <string name="code_error_import">KeltKey anahtarı, telefonun StrongBox’ı veya TEE’si tarafından korunacak şekilde içe aktaramadı. Lütfen tekrar deneyin.</string>
     <string name="code_error_save">KeltKey, kodu kaydedemedi. Lütfen tekrar deneyin.</string>
     <string name="code_error_internal">KeltKey’de bir sorun oluştu. Lütfen tekrar deneyin.</string>
@@ -321,6 +318,8 @@
     </plurals>
     <string name="import_batch_progress">%2$d QR kodundan %1$d tanesi tarandı. Dışa aktarmanın sonraki QR kodunu tarayın.</string>
     <string name="import_batch_duplicate">Bu QR kodu zaten tarandı.</string>
+    <string name="export_waiting_strongbox">StrongBox testi bekleniyor…</string>
+    <string name="export_strongbox_unfinished">StrongBox testi tamamlanamadı, bu nedenle KeltKey bu QR kodundan hiçbir şey eklemedi. Daha sonra tekrar ekleyin.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Ayarlar</string>
@@ -340,12 +339,16 @@
     <string name="settings_totp_heading">TOTP kodları</string>
     <string name="settings_totp_explanation">%1$s uygulaması, birçok sitenin oturum açarken istediği tek kullanımlık kodlar olan TOTP kodlarını da saklayabilir. Kapalıyken Kodlar sekmesi gizlenir ve kodlarınız saklanmaya devam eder.</string>
     <string name="settings_totp_toggle">%1$s uygulamasında TOTP kodlarını etkinleştir</string>
-    <string name="settings_key_storage_heading">Kodlar için anahtar depolama</string>
-    <string name="settings_strongbox_explanation">Her algoritma için %1$s uygulamasının yeni kodların anahtarlarını nerede saklayacağını seçin. StrongBox seçiliyken %1$s uygulaması önce StrongBox’ı dener, başarısız olursa TEE’yi kullanır. StrongBox bir algoritma için başarısız olduğunda %1$s uygulaması o algoritmayı kendiliğinden TEE’ye geçirir: StrongBox bir anahtarı reddettiğinde veya StrongBox’taki kodlar art arda üç kez reddedildiğinde. İstediğiniz zaman geri geçebilirsiniz. Mevcut kodlar değiştirilmez.</string>
     <string name="settings_start_view_heading">Başlangıç görünümü</string>
     <string name="settings_start_view">%1$s uygulamasının açıldığında gösterdiği sekme. TOTP kodları kapalıyken %1$s uygulaması her zaman Geçiş anahtarları sekmesinde açılır.</string>
-    <string name="strongbox_off_import_failed">StrongBox, %1$s için başarısız oldu, bu nedenle bu kod TEE’yi kullanıyor. %2$s uygulaması yeni %1$s kodları için artık StrongBox’ı denemiyor; Ayarlar’da StrongBox’a geri geçebilirsiniz.</string>
-    <string name="strongbox_off_rejected">StrongBox’tan gelen kodlar %1$s için art arda üç kez reddedildi, bu nedenle bu kod TEE’yi kullanıyor. %2$s uygulaması yeni %1$s kodları için artık StrongBox’ı denemiyor; Ayarlar’da StrongBox’a geri geçebilirsiniz.</string>
+    <string name="strongbox_probe_banner">StrongBox desteği test ediliyor: %1$d / %2$d</string>
+    <string name="settings_hardware_heading">Donanım özellikleri</string>
+    <string name="settings_hardware_explanation">%1$s uygulaması, bu telefonun güvenlik çipinin (StrongBox) hangi tür anahtarları saklayabildiğini test eder. Yeni anahtarlar, destekleniyorsa StrongBox’a gider; aksi takdirde telefonun güvenilir yürütme ortamı (TEE) tarafından korunur. %1$s uygulaması ayrıca her yeni geçiş anahtarını ve kodu kontrol eder ve bir Android güncellemesinden sonra yeniden test eder. Mevcut anahtarlar oldukları yerde kalır.</string>
+    <string name="hardware_kind_codes">Kodlar (%1$s)</string>
+    <string name="hardware_state_unknown">Henüz test edilmedi</string>
+    <string name="hardware_state_testing">Test ediliyor…</string>
+    <string name="hardware_retest">Yeniden test et</string>
+    <string name="hardware_retest_a11y">StrongBox desteğini yeniden test et</string>
     <string name="info_passkeys_intro">Geçiş anahtarları, sitelerde şifre olmadan oturum açmanızı sağlar. %1$s uygulamasındaki bir geçiş anahtarı telefonunuzun donanımından dışa aktarılamaz; bu nedenle bir donanım güvenlik anahtarı gibi senkronize edilemez ve yedeklenemez.</string>
     <string name="info_keltkey_intro">%1$s uygulaması, geçiş anahtarlarınızın ve isteğe bağlı olarak TOTP kodlarınızın gizli anahtarlarını telefonunuzun donanımı tarafından korunan şekilde saklar. Mümkün olduğunda anahtar, telefonun güvenlik çipinde (StrongBox) saklanır; aksi takdirde telefonun güvenilir yürütme ortamı (TEE) tarafından korunur. Her iki durumda da anahtar, %1$s uygulaması tarafından bile telefondan dışa aktarılamaz. Anahtarı çalmak için telefonun donanımına veya TEE’sine saldırmak gerekirdi.</string>
     <string name="info_keltkey_passkeys">Bir geçiş anahtarının özel anahtarı, oluşturulduğu andan itibaren telefonun StrongBox’ı veya TEE’si tarafından korunur; bu nedenle hiçbir zaman başka bir yerde var olmamıştır. Dışa aktarılamadığı için telefonunuzun donanımının izin verdiği ölçüde güvendedir.</string>

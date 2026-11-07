@@ -14,6 +14,7 @@
     <string name="create_entry_description">A KeltKey az azonosítókulcsot e telefon StrongBoxa vagy TEE-je által védve tárolja. Nem exportálható, nem szinkronizálható, és nem kerül biztonsági mentésbe. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni ebbe a fiókba, pl. egy másik eszközön lévő azonosítókulccsal.</string>
     <string name="prompt_create_title">Azonosítókulcs létrehozása ehhez: %1$s</string>
     <string name="prompt_get_title">Bejelentkezés ide: %1$s</string>
+    <string name="prompt_strongbox_failed">A StrongBox nem működött ennél a kulcsnál. Erősítse meg újra, hogy a kulcsot ehelyett a TEE védje.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Az alkalmazás vagy a webhely érvénytelen azonosítókulcs-kérést küldött.</string>
@@ -23,7 +24,6 @@
     <string name="error_asset_links_unavailable">A KeltKey nem tudta ellenőrizni a webhely alkalmazáslinkjeit. Győződjön meg arról, hogy van internetkapcsolat, majd próbálja újra.</string>
     <string name="error_no_screen_lock">A KeltKey működéséhez képernyőzár (PIN-kód, minta vagy jelszó) szükséges. Állítson be egyet a telefon Beállítások alkalmazásában, majd próbálja újra.</string>
     <string name="error_not_allowed">Az ellenőrzés sikertelen volt, vagy túllépte az időkorlátot. Próbálja újra később.</string>
-    <string name="error_strongbox_retry">A biztonsági chipben (StrongBox) való tárolás nem sikerült ezen az eszközön. Próbálja újra; a KeltKey most a telefon megbízható végrehajtási környezetét (TEE) fogja használni.</string>
     <string name="error_key_invalidated">Ez az azonosítókulcs megsemmisült, amikor eltávolították a képernyőzárat. Törölje a KeltKey alkalmazásban, és regisztráljon egy újat.</string>
     <string name="error_software_key_refused">A kulcsot nem lehetett a telefon StrongBoxa vagy TEE-je által védetté tenni, ezért a KeltKey megtagadta az azonosítókulcs létrehozását.</string>
     <string name="error_key_generation_failed">A KeltKey nem tudott a telefon StrongBoxa vagy TEE-je által védett kulcsot létrehozni. Próbálja újra.</string>
@@ -264,7 +264,6 @@
     <string name="copy_code">Kód másolása</string>
     <string name="add_code">Kód hozzáadása</string>
     <string name="code_backup_reminder">Ne felejtse el a QR-kódot egy másik, KeltKeyt futtató eszközzel is beolvasni vagy ott a titkos kulcsot megadni, illetve menteni a webhely helyreállítási kódjait.</string>
-    <string name="backup_heading">Legyen biztonsági mentés</string>
     <string name="code_import_description">A KeltKey az importált kódokat a telefon StrongBoxa vagy TEE-je által védve tárolja. Később nem exportálhatók újra. Ha biztonsági mentést szeretne, hagyja meg őket a másik hitelesítő alkalmazásában, adja hozzá őket egy másik, KeltKeyt futtató eszközön, vagy mentse a webhelyek helyreállítási kódjait.</string>
     <string name="text_title">Kódadatok megadása</string>
     <string name="secret_label">Titkos kulcs</string>
@@ -285,11 +284,9 @@
     <string name="check_hint">A beállítás befejezéséhez adja meg ezt a kódot itt: %1$s.</string>
     <string name="show_code">Kód megjelenítése</string>
     <string name="show_new_code">Új kód megjelenítése</string>
-    <string name="code_accepted">Kód elfogadva</string>
-    <string name="code_rejected_retry">Kód elutasítva, újrapróbálás</string>
-    <string name="code_rejected_retry_subtext">A KeltKey másképp tárolja majd a kulcsot</string>
-    <string name="code_rejected_cancel">Kód elutasítva, mégse</string>
+    <string name="code_confirm">Megerősítés</string>
     <string name="code_error_software">A kulcsot nem lehetett a telefon StrongBoxa vagy TEE-je által védetté tenni, ezért a KeltKey elutasította a kódot.</string>
+    <string name="code_error_selftest">A telefon hardvere hibás kódot számított ki, ezért a KeltKey nem adta hozzá.</string>
     <string name="code_error_import">A KeltKey nem tudta úgy importálni a kulcsot, hogy a telefon StrongBoxa vagy TEE-je védje. Próbálja újra.</string>
     <string name="code_error_save">A KeltKey nem tudta menteni a kódot. Próbálja újra.</string>
     <string name="code_error_internal">Hiba történt a KeltKey alkalmazásban. Próbálja újra.</string>
@@ -321,6 +318,8 @@
     </plurals>
     <string name="import_batch_progress">%2$d QR-kódból %1$d beolvasva. Olvassa be az exportálás következő QR-kódját.</string>
     <string name="import_batch_duplicate">Ezt a QR-kódot már beolvasta.</string>
+    <string name="export_waiting_strongbox">Várakozás a StrongBox-tesztre…</string>
+    <string name="export_strongbox_unfinished">A StrongBox-teszt nem tudott befejeződni, ezért a KeltKey semmit sem adott hozzá ebből a QR-kódból. Adja hozzá újra később.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Beállítások</string>
@@ -340,12 +339,16 @@
     <string name="settings_totp_heading">TOTP-kódok</string>
     <string name="settings_totp_explanation">A(z) %1$s alkalmazás TOTP-kódokat is tárolhat, vagyis olyan egyszer használatos kódokat, amelyeket sok webhely kér bejelentkezéskor. Kikapcsolt állapotban a Kódok lap el van rejtve, a kódjai pedig tárolva maradnak.</string>
     <string name="settings_totp_toggle">TOTP-kódok engedélyezése a(z) %1$s alkalmazásban</string>
-    <string name="settings_key_storage_heading">Kódok kulcstárolása</string>
-    <string name="settings_strongbox_explanation">Válassza ki algoritmusonként, hol tárolja a(z) %1$s alkalmazás az új kódok kulcsait. StrongBox választása esetén a(z) %1$s alkalmazás először a StrongBoxot próbálja, és ha ez sikertelen, a TEE-t használja. A(z) %1$s alkalmazás magától TEE-re állít egy algoritmust, ha a StrongBox annál sikertelen: ha a StrongBox elutasít egy kulcsot, vagy ha a StrongBoxból származó kódokat háromszor egymás után elutasítják. Bármikor visszaválthat. A meglévő kódok nem változnak.</string>
     <string name="settings_start_view_heading">Kezdőnézet</string>
     <string name="settings_start_view">Az a lap, amelyet a(z) %1$s alkalmazás megnyitáskor mutat. Amíg a TOTP-kódok ki vannak kapcsolva, a(z) %1$s alkalmazás mindig az Azonosítókulcsok lapon nyílik meg.</string>
-    <string name="strongbox_off_import_failed">A StrongBox sikertelen volt a következőnél: %1$s, ezért ez a kód a TEE-t használja. A(z) %2$s alkalmazás már nem próbálja a StrongBoxot az új %1$s kódokhoz; a Beállításokban visszaválthat a StrongBoxra.</string>
-    <string name="strongbox_off_rejected">A StrongBoxból származó kódokat háromszor egymás után elutasították a következőnél: %1$s, ezért ez a kód a TEE-t használja. A(z) %2$s alkalmazás már nem próbálja a StrongBoxot az új %1$s kódokhoz; a Beállításokban visszaválthat a StrongBoxra.</string>
+    <string name="strongbox_probe_banner">StrongBox-támogatás tesztelése: %1$d/%2$d</string>
+    <string name="settings_hardware_heading">Hardveres képességek</string>
+    <string name="settings_hardware_explanation">A(z) %1$s alkalmazás teszteli, hogy a telefon biztonsági chipje (StrongBox) milyen típusú kulcsokat tud tárolni. Az új kulcsok a StrongBoxba kerülnek, ahol ez támogatott, egyébként a telefon megbízható végrehajtási környezete (TEE) védi őket. A(z) %1$s alkalmazás minden új azonosítókulcsot és kódot is ellenőriz, és Android-frissítés után újra tesztel. A meglévő kulcsok ott maradnak, ahol vannak.</string>
+    <string name="hardware_kind_codes">Kódok (%1$s)</string>
+    <string name="hardware_state_unknown">Még nincs tesztelve</string>
+    <string name="hardware_state_testing">Tesztelés…</string>
+    <string name="hardware_retest">Újratesztelés</string>
+    <string name="hardware_retest_a11y">StrongBox-támogatás újratesztelése</string>
     <string name="info_passkeys_intro">Az azonosítókulcsokkal jelszó nélkül jelentkezhet be webhelyekre. A(z) %1$s alkalmazás azonosítókulcsa nem exportálható a telefon hardveréből, így egy hardveres biztonsági kulcshoz hasonlóan sem szinkronizálni, sem biztonsági mentésbe tenni nem lehet.</string>
     <string name="info_keltkey_intro">A(z) %1$s alkalmazás az Ön azonosítókulcsainak és igény szerint a TOTP-kódoknak a titkos kulcsait a telefon hardvere által védve tárolja. Ahol lehetséges, a kulcs a telefon biztonsági chipjében (StrongBox) tárolódik; egyébként a telefon megbízható végrehajtási környezete (TEE) védi. A kulcs mindkét esetben nem exportálható a telefonról, még a(z) %1$s alkalmazás sem tudja exportálni. Az ellopásához a telefon hardvere vagy TEE-je elleni támadásra lenne szükség.</string>
     <string name="info_keltkey_passkeys">Az azonosítókulcs titkos kulcsát a létrehozása pillanatától a telefon StrongBoxa vagy TEE-je védi, így soha nem létezett máshol. Mivel nem exportálható, olyan biztonságban van, amennyire a telefon hardvere lehetővé teszi.</string>

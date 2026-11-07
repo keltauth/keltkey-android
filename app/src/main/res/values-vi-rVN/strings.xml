@@ -16,6 +16,7 @@
     <string name="create_entry_description">KeltKey giữ khoá truy cập được bảo vệ bởi StrongBox hoặc TEE của điện thoại này. Khoá này không thể được xuất, đồng bộ hoá hoặc sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập vào tài khoản này ngay cả khi không có điện thoại này, ví dụ bằng khoá truy cập trên thiết bị khác.</string>
     <string name="prompt_create_title">Tạo khoá truy cập cho %1$s</string>
     <string name="prompt_get_title">Đăng nhập vào %1$s</string>
+    <string name="prompt_strongbox_failed">StrongBox không hoạt động với khoá này. Hãy xác nhận lại để khoá được TEE bảo vệ thay thế.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Ứng dụng hoặc trang web đã gửi một yêu cầu khoá truy cập không hợp lệ.</string>
@@ -25,7 +26,6 @@
     <string name="error_asset_links_unavailable">KeltKey không thể kiểm tra đường liên kết ứng dụng của trang web. Hãy đảm bảo bạn đang kết nối mạng rồi thử lại.</string>
     <string name="error_no_screen_lock">KeltKey cần có khoá màn hình (mã PIN, hình mở khoá hoặc mật khẩu). Hãy thiết lập khoá màn hình trong phần Cài đặt của điện thoại rồi thử lại.</string>
     <string name="error_not_allowed">Quá trình xác minh không thành công hoặc đã hết thời gian chờ. Vui lòng thử lại sau.</string>
-    <string name="error_strongbox_retry">Không lưu trữ được trong chip bảo mật (StrongBox) trên thiết bị này. Vui lòng thử lại; giờ đây KeltKey sẽ dùng môi trường thực thi đáng tin cậy (TEE) của điện thoại.</string>
     <string name="error_key_invalidated">Khoá truy cập này đã bị huỷ khi khoá màn hình bị gỡ bỏ. Hãy xoá khoá truy cập này trong KeltKey và đăng ký một khoá truy cập mới.</string>
     <string name="error_software_key_refused">Không thể để khoá được bảo vệ bởi StrongBox hoặc TEE của điện thoại, vì vậy KeltKey đã từ chối tạo khoá truy cập.</string>
     <string name="error_key_generation_failed">KeltKey không thể tạo khoá được bảo vệ bởi StrongBox hoặc TEE của điện thoại. Vui lòng thử lại.</string>
@@ -257,7 +257,6 @@
     <string name="copy_code">Sao chép mã</string>
     <string name="add_code">Thêm mã</string>
     <string name="code_backup_reminder">Hãy nhớ quét mã QR hoặc nhập khoá bí mật trên một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của trang web.</string>
-    <string name="backup_heading">Giữ bản sao lưu</string>
     <string name="code_import_description">KeltKey giữ các mã đã nhập được bảo vệ bởi StrongBox hoặc TEE của điện thoại. Sau này không thể xuất lại các mã đó. Để có bản sao lưu, hãy giữ chúng trong ứng dụng xác thực khác của bạn, thêm chúng vào một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của các trang web.</string>
     <string name="text_title">Nhập thông tin mã</string>
     <string name="secret_label">Khoá bí mật</string>
@@ -278,11 +277,9 @@
     <string name="check_hint">Hãy nhập mã này tại %1$s để hoàn tất thiết lập.</string>
     <string name="show_code">Hiện mã</string>
     <string name="show_new_code">Hiện mã mới</string>
-    <string name="code_accepted">Mã được chấp nhận</string>
-    <string name="code_rejected_retry">Mã bị từ chối, thử lại</string>
-    <string name="code_rejected_retry_subtext">KeltKey sẽ lưu trữ khoá theo cách khác</string>
-    <string name="code_rejected_cancel">Mã bị từ chối, huỷ</string>
+    <string name="code_confirm">Xác nhận</string>
     <string name="code_error_software">Không thể để khoá được bảo vệ bởi StrongBox hoặc TEE của điện thoại, vì vậy KeltKey đã từ chối mã này.</string>
+    <string name="code_error_selftest">Phần cứng của điện thoại này đã tính ra mã sai, vì vậy KeltKey không thêm mã này.</string>
     <string name="code_error_import">KeltKey không thể nhập khoá sao cho khoá được bảo vệ bởi StrongBox hoặc TEE của điện thoại. Vui lòng thử lại.</string>
     <string name="code_error_save">KeltKey không thể lưu mã. Vui lòng thử lại.</string>
     <string name="code_error_internal">Đã xảy ra lỗi trong KeltKey. Vui lòng thử lại.</string>
@@ -311,6 +308,8 @@
     </plurals>
     <string name="import_batch_progress">Đã quét mã QR %1$d/%2$d. Hãy quét mã QR tiếp theo của bản xuất.</string>
     <string name="import_batch_duplicate">Mã QR này đã được quét.</string>
+    <string name="export_waiting_strongbox">Đang chờ kiểm tra StrongBox…</string>
+    <string name="export_strongbox_unfinished">Không thể hoàn tất quá trình kiểm tra StrongBox, vì vậy KeltKey không thêm gì từ mã QR này. Hãy thêm lại sau.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Cài đặt</string>
@@ -330,12 +329,16 @@
     <string name="settings_totp_heading">Mã TOTP</string>
     <string name="settings_totp_explanation">%1$s cũng có thể lưu giữ mã TOTP, tức là mã dùng một lần mà nhiều trang web yêu cầu khi bạn đăng nhập. Khi tắt, thẻ Mã sẽ bị ẩn và các mã của bạn vẫn được lưu trữ.</string>
     <string name="settings_totp_toggle">Bật mã TOTP trong %1$s</string>
-    <string name="settings_key_storage_heading">Nơi lưu khoá của mã</string>
-    <string name="settings_strongbox_explanation">Chọn cho từng thuật toán nơi %1$s lưu khoá của các mã mới. Với StrongBox, %1$s thử StrongBox trước và dùng TEE nếu không thành công. %1$s tự chuyển một thuật toán sang TEE khi StrongBox không hoạt động với thuật toán đó: khi StrongBox từ chối một khoá, hoặc khi các mã từ StrongBox bị từ chối ba lần liên tiếp. Bạn có thể chuyển lại bất cứ lúc nào. Các mã hiện có không bị thay đổi.</string>
     <string name="settings_start_view_heading">Màn hình khởi động</string>
     <string name="settings_start_view">Thẻ mà %1$s hiển thị khi mở. Khi mã TOTP đang tắt, %1$s luôn mở ở thẻ Khoá truy cập.</string>
-    <string name="strongbox_off_import_failed">StrongBox không hoạt động với %1$s, vì vậy mã này dùng TEE. %2$s không còn thử StrongBox cho các mã %1$s mới; bạn có thể chuyển lại sang StrongBox trong Cài đặt.</string>
-    <string name="strongbox_off_rejected">Các mã từ StrongBox đã bị từ chối ba lần liên tiếp với %1$s, vì vậy mã này dùng TEE. %2$s không còn thử StrongBox cho các mã %1$s mới; bạn có thể chuyển lại sang StrongBox trong Cài đặt.</string>
+    <string name="strongbox_probe_banner">Đang kiểm tra khả năng hỗ trợ StrongBox: %1$d/%2$d</string>
+    <string name="settings_hardware_heading">Khả năng của phần cứng</string>
+    <string name="settings_hardware_explanation">%1$s kiểm tra những loại khoá mà chip bảo mật (StrongBox) của điện thoại này có thể giữ. Khoá mới được đưa vào StrongBox nếu được hỗ trợ, còn nếu không thì được bảo vệ bởi môi trường thực thi đáng tin cậy (TEE) của điện thoại. %1$s cũng kiểm tra mọi khoá truy cập và mã mới, đồng thời kiểm tra lại sau khi cập nhật Android. Các khoá hiện có vẫn ở nguyên chỗ cũ.</string>
+    <string name="hardware_kind_codes">Mã (%1$s)</string>
+    <string name="hardware_state_unknown">Chưa kiểm tra</string>
+    <string name="hardware_state_testing">Đang kiểm tra…</string>
+    <string name="hardware_retest">Kiểm tra lại</string>
+    <string name="hardware_retest_a11y">Kiểm tra lại khả năng hỗ trợ StrongBox</string>
     <string name="info_passkeys_intro">Khoá truy cập giúp bạn đăng nhập vào trang web mà không cần mật khẩu. Khoá truy cập của %1$s không thể xuất ra khỏi phần cứng điện thoại của bạn, nên giống như khoá bảo mật phần cứng, khoá không thể được đồng bộ hoá hay sao lưu.</string>
     <string name="info_keltkey_intro">%1$s giữ các khoá bí mật của khoá truy cập và, nếu muốn, của mã TOTP, được bảo vệ bởi phần cứng điện thoại của bạn. Khi có thể, khoá được giữ trong chip bảo mật (StrongBox) của điện thoại; nếu không, khoá được bảo vệ bởi môi trường thực thi đáng tin cậy (TEE) của điện thoại. Dù theo cách nào, khoá cũng không thể xuất ra khỏi điện thoại, ngay cả %1$s cũng không thể. Muốn đánh cắp khoá thì phải tấn công phần cứng của điện thoại hoặc TEE của nó.</string>
     <string name="info_keltkey_passkeys">Khoá riêng tư của khoá truy cập được bảo vệ bởi StrongBox hoặc TEE của điện thoại ngay từ khi được tạo, nên chưa bao giờ tồn tại ở nơi nào khác. Vì không thể xuất, khoá an toàn ở mức cao nhất mà phần cứng điện thoại của bạn cho phép.</string>

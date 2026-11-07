@@ -15,6 +15,7 @@
     <string name="create_entry_description">KeltKey bewaart de toegangssleutel beschermd door de StrongBox of TEE van deze telefoon. Exporteren, synchroniseren of een back-up maken is niet mogelijk. Zorg dat je ook zonder deze telefoon kunt inloggen bij dit account, bijvoorbeeld met een toegangssleutel op een ander apparaat.</string>
     <string name="prompt_create_title">Toegangssleutel maken voor %1$s</string>
     <string name="prompt_get_title">Inloggen bij %1$s</string>
+    <string name="prompt_strongbox_failed">StrongBox is mislukt voor deze sleutel. Bevestig opnieuw zodat de sleutel in plaats daarvan door de TEE wordt beschermd.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">De app of website heeft een ongeldig verzoek voor een toegangssleutel gestuurd.</string>
@@ -24,7 +25,6 @@
     <string name="error_asset_links_unavailable">KeltKey kon de app-links van de website niet controleren. Zorg dat je online bent en probeer het opnieuw.</string>
     <string name="error_no_screen_lock">KeltKey heeft een schermvergrendeling nodig (pincode, patroon of wachtwoord). Stel er een in via Instellingen op de telefoon en probeer het opnieuw.</string>
     <string name="error_not_allowed">De verificatie is mislukt of verlopen. Probeer het later opnieuw.</string>
-    <string name="error_strongbox_retry">Opslaan in de beveiligingschip (StrongBox) is mislukt op dit apparaat. Probeer het opnieuw; KeltKey gebruikt nu de vertrouwde uitvoeringsomgeving (TEE) van de telefoon.</string>
     <string name="error_key_invalidated">Deze toegangssleutel is vernietigd toen de schermvergrendeling werd verwijderd. Verwijder hem in KeltKey en registreer een nieuwe.</string>
     <string name="error_software_key_refused">De privésleutel kon niet worden beschermd door de StrongBox of TEE van de telefoon, dus KeltKey heeft geweigerd de toegangssleutel te maken.</string>
     <string name="error_key_generation_failed">KeltKey kon geen sleutel maken die wordt beschermd door de StrongBox of TEE van de telefoon. Probeer het opnieuw.</string>
@@ -265,7 +265,6 @@
     <string name="copy_code">Code kopiëren</string>
     <string name="add_code">Code toevoegen</string>
     <string name="code_backup_reminder">Vergeet niet de QR-code ook te scannen of de geheime sleutel in te voeren op een ander apparaat met KeltKey, of de herstelcodes van de site op te slaan.</string>
-    <string name="backup_heading">Zorg voor een back-up</string>
     <string name="code_import_description">KeltKey bewaart de geïmporteerde codes beschermd door de StrongBox of TEE van je telefoon. Ze kunnen later niet opnieuw worden geëxporteerd. Wil je een back-up, laat ze dan in je andere authenticator-app staan, voeg ze toe op een ander apparaat met KeltKey of sla de herstelcodes van de sites op.</string>
     <string name="text_title">Codegegevens invoeren</string>
     <string name="secret_label">Geheime sleutel</string>
@@ -286,11 +285,9 @@
     <string name="check_hint">Voer deze code in bij %1$s om de instelling af te ronden.</string>
     <string name="show_code">Code tonen</string>
     <string name="show_new_code">Nieuwe code tonen</string>
-    <string name="code_accepted">Code geaccepteerd</string>
-    <string name="code_rejected_retry">Code geweigerd, opnieuw proberen</string>
-    <string name="code_rejected_retry_subtext">KeltKey slaat de sleutel anders op</string>
-    <string name="code_rejected_cancel">Code geweigerd, annuleren</string>
+    <string name="code_confirm">Bevestigen</string>
     <string name="code_error_software">De sleutel kon niet worden beschermd door de StrongBox of TEE van de telefoon, dus KeltKey heeft de code geweigerd.</string>
+    <string name="code_error_selftest">De hardware van deze telefoon heeft een verkeerde code berekend, dus KeltKey heeft de code niet toegevoegd.</string>
     <string name="code_error_import">KeltKey kon de sleutel niet zo importeren dat hij wordt beschermd door de StrongBox of TEE van de telefoon. Probeer het opnieuw.</string>
     <string name="code_error_save">KeltKey kon de code niet opslaan. Probeer het opnieuw.</string>
     <string name="code_error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
@@ -322,6 +319,8 @@
     </plurals>
     <string name="import_batch_progress">QR-code %1$d van %2$d gescand. Scan de volgende QR-code van de export.</string>
     <string name="import_batch_duplicate">Deze QR-code is al gescand.</string>
+    <string name="export_waiting_strongbox">Wachten op de StrongBox-test…</string>
+    <string name="export_strongbox_unfinished">De StrongBox-test kon niet worden voltooid, dus KeltKey heeft niets van deze QR-code toegevoegd. Voeg de code later opnieuw toe.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Instellingen</string>
@@ -341,12 +340,16 @@
     <string name="settings_totp_heading">TOTP-codes</string>
     <string name="settings_totp_explanation">%1$s kan ook TOTP-codes bewaren, de eenmalige codes waar veel sites om vragen als je inlogt. Als dit uitstaat, wordt het tabblad Codes verborgen en blijven je codes bewaard.</string>
     <string name="settings_totp_toggle">TOTP-codes in %1$s aanzetten</string>
-    <string name="settings_key_storage_heading">Sleutelopslag voor codes</string>
-    <string name="settings_strongbox_explanation">Kies per algoritme waar %1$s de sleutels van nieuwe codes bewaart. Met StrongBox probeert %1$s eerst StrongBox en gebruikt de TEE als dat mislukt. %1$s zet een algoritme zelf op TEE als StrongBox ervoor mislukt: als StrongBox een sleutel weigert, of als codes uit StrongBox drie keer achter elkaar worden afgewezen. Je kunt altijd terugschakelen. Bestaande codes worden niet gewijzigd.</string>
     <string name="settings_start_view_heading">Startweergave</string>
     <string name="settings_start_view">Het tabblad dat %1$s toont bij het openen. Zolang TOTP-codes uitstaan, opent %1$s altijd op het tabblad Toegangssleutels.</string>
-    <string name="strongbox_off_import_failed">StrongBox is mislukt voor %1$s, dus deze code gebruikt de TEE. %2$s probeert StrongBox niet meer voor nieuwe %1$s-codes; je kunt in Instellingen terugschakelen naar StrongBox.</string>
-    <string name="strongbox_off_rejected">Codes uit StrongBox zijn drie keer achter elkaar geweigerd voor %1$s, dus deze code gebruikt de TEE. %2$s probeert StrongBox niet meer voor nieuwe %1$s-codes; je kunt in Instellingen terugschakelen naar StrongBox.</string>
+    <string name="strongbox_probe_banner">StrongBox-ondersteuning wordt getest: %1$d van %2$d</string>
+    <string name="settings_hardware_heading">Hardwaremogelijkheden</string>
+    <string name="settings_hardware_explanation">%1$s test welke soorten sleutels de beveiligingschip (StrongBox) van deze telefoon kan bewaren. Nieuwe sleutels gaan naar StrongBox waar dat wordt ondersteund en worden anders beschermd door de vertrouwde uitvoeringsomgeving (TEE) van de telefoon. %1$s controleert ook elke nieuwe toegangssleutel en code, en test opnieuw na een Android-update. Bestaande sleutels blijven waar ze zijn.</string>
+    <string name="hardware_kind_codes">Codes (%1$s)</string>
+    <string name="hardware_state_unknown">Nog niet getest</string>
+    <string name="hardware_state_testing">Wordt getest…</string>
+    <string name="hardware_retest">Opnieuw testen</string>
+    <string name="hardware_retest_a11y">StrongBox-ondersteuning opnieuw testen</string>
     <string name="info_passkeys_intro">Met toegangssleutels log je zonder wachtwoord in bij sites. Een toegangssleutel van %1$s kan niet uit de hardware van je telefoon worden geëxporteerd, dus net als bij een hardwarebeveiligingssleutel kan hij niet worden gesynchroniseerd en kan er geen back-up van worden gemaakt.</string>
     <string name="info_keltkey_intro">%1$s bewaart de geheime sleutels van je toegangssleutels, en eventueel van TOTP-codes, beschermd door de hardware van je telefoon. Waar mogelijk wordt een sleutel bewaard in de beveiligingschip (StrongBox) van de telefoon; anders wordt hij beschermd door de vertrouwde uitvoeringsomgeving (TEE) van de telefoon. Hoe dan ook kan de sleutel niet uit de telefoon worden geëxporteerd, zelfs niet door %1$s. Om hem te stelen, zou een aanval op de hardware of de TEE van de telefoon nodig zijn.</string>
     <string name="info_keltkey_passkeys">De privésleutel van een toegangssleutel wordt vanaf het moment dat hij wordt gemaakt beschermd door de StrongBox of TEE van de telefoon, dus hij heeft nooit ergens anders bestaan. Omdat hij niet kan worden geëxporteerd, is hij zo veilig als de hardware van je telefoon toelaat.</string>

@@ -16,6 +16,7 @@
     <string name="create_entry_description">KeltKey menyimpan kunci sandi dalam keadaan dilindungi oleh StrongBox atau TEE ponsel ini. Kunci sandi ini tidak dapat diekspor, disinkronkan, atau dicadangkan. Pastikan Anda tetap dapat login ke akun ini meskipun tanpa ponsel ini, misalnya dengan kunci sandi di perangkat lain.</string>
     <string name="prompt_create_title">Buat kunci sandi untuk %1$s</string>
     <string name="prompt_get_title">Login ke %1$s</string>
+    <string name="prompt_strongbox_failed">StrongBox gagal untuk kunci ini. Konfirmasi lagi agar kunci dilindungi oleh TEE sebagai gantinya.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Aplikasi atau situs mengirim permintaan kunci sandi yang tidak valid.</string>
@@ -25,7 +26,6 @@
     <string name="error_asset_links_unavailable">KeltKey tidak dapat memeriksa link aplikasi situs. Pastikan Anda online, lalu coba lagi.</string>
     <string name="error_no_screen_lock">KeltKey memerlukan kunci layar (PIN, pola, atau sandi). Setel kunci layar di Setelan ponsel, lalu coba lagi.</string>
     <string name="error_not_allowed">Verifikasi gagal atau waktu habis. Coba lagi nanti.</string>
-    <string name="error_strongbox_retry">Penyimpanan di chip keamanan (StrongBox) gagal di perangkat ini. Coba lagi; KeltKey sekarang akan menggunakan Trusted Execution Environment (TEE) ponsel.</string>
     <string name="error_key_invalidated">Kunci sandi ini dimusnahkan saat kunci layar dihapus. Hapus kunci sandi ini di KeltKey dan daftarkan kunci sandi baru.</string>
     <string name="error_software_key_refused">Kunci tidak dapat dilindungi oleh StrongBox atau TEE ponsel, sehingga KeltKey menolak membuat kunci sandi.</string>
     <string name="error_key_generation_failed">KeltKey tidak dapat membuat kunci yang dilindungi oleh StrongBox atau TEE ponsel. Coba lagi.</string>
@@ -257,7 +257,6 @@
     <string name="copy_code">Salin kode</string>
     <string name="add_code">Tambahkan kode</string>
     <string name="code_backup_reminder">Jangan lupa pindai juga kode QR atau masukkan kunci rahasia di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
-    <string name="backup_heading">Simpan cadangan</string>
     <string name="code_import_description">KeltKey menyimpan kode yang diimpor dalam keadaan dilindungi oleh StrongBox atau TEE ponsel Anda. Kode tidak dapat diekspor lagi nanti. Untuk menyimpan cadangan, biarkan kode di aplikasi autentikator lain Anda, tambahkan di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
     <string name="text_title">Masukkan detail kode</string>
     <string name="secret_label">Kunci rahasia</string>
@@ -278,11 +277,9 @@
     <string name="check_hint">Masukkan kode ini di %1$s untuk menyelesaikan penyiapan.</string>
     <string name="show_code">Tampilkan kode</string>
     <string name="show_new_code">Tampilkan kode baru</string>
-    <string name="code_accepted">Kode diterima</string>
-    <string name="code_rejected_retry">Kode ditolak, coba lagi</string>
-    <string name="code_rejected_retry_subtext">KeltKey akan menyimpan kunci dengan cara lain</string>
-    <string name="code_rejected_cancel">Kode ditolak, batal</string>
+    <string name="code_confirm">Konfirmasi</string>
     <string name="code_error_software">Kunci tidak dapat dilindungi oleh StrongBox atau TEE ponsel, sehingga KeltKey menolak kode tersebut.</string>
+    <string name="code_error_selftest">Hardware ponsel ini menghitung kode yang salah, sehingga KeltKey tidak menambahkannya.</string>
     <string name="code_error_import">KeltKey tidak dapat mengimpor kunci sehingga dilindungi oleh StrongBox atau TEE ponsel. Coba lagi.</string>
     <string name="code_error_save">KeltKey tidak dapat menyimpan kode. Coba lagi.</string>
     <string name="code_error_internal">Terjadi masalah di KeltKey. Coba lagi.</string>
@@ -311,6 +308,8 @@
     </plurals>
     <string name="import_batch_progress">Kode QR %1$d dari %2$d dipindai. Pindai kode QR berikutnya dari ekspor.</string>
     <string name="import_batch_duplicate">Kode QR ini sudah dipindai.</string>
+    <string name="export_waiting_strongbox">Menunggu pengujian StrongBox…</string>
+    <string name="export_strongbox_unfinished">Pengujian StrongBox tidak dapat diselesaikan, sehingga KeltKey tidak menambahkan apa pun dari kode QR ini. Tambahkan lagi nanti.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Setelan</string>
@@ -330,12 +329,16 @@
     <string name="settings_totp_heading">Kode TOTP</string>
     <string name="settings_totp_explanation">%1$s juga dapat menyimpan kode TOTP, yaitu kode sekali pakai yang diminta banyak situs saat Anda login. Jika dinonaktifkan, tab Kode disembunyikan dan kode Anda tetap tersimpan.</string>
     <string name="settings_totp_toggle">Aktifkan kode TOTP di %1$s</string>
-    <string name="settings_key_storage_heading">Penyimpanan kunci untuk kode</string>
-    <string name="settings_strongbox_explanation">Pilih untuk setiap algoritma tempat %1$s menyimpan kunci kode baru. Dengan StrongBox, %1$s mencoba StrongBox terlebih dahulu dan menggunakan TEE jika gagal. %1$s mengalihkan algoritma ke TEE secara otomatis saat StrongBox gagal untuk algoritma tersebut: saat StrongBox menolak kunci, atau saat kode dari StrongBox ditolak tiga kali berturut-turut. Anda dapat mengalihkannya kembali kapan saja. Kode yang sudah ada tidak diubah.</string>
     <string name="settings_start_view_heading">Tampilan awal</string>
     <string name="settings_start_view">Tab yang ditampilkan %1$s saat dibuka. Selama kode TOTP dinonaktifkan, %1$s selalu terbuka di tab Kunci sandi.</string>
-    <string name="strongbox_off_import_failed">StrongBox gagal untuk %1$s, jadi kode ini menggunakan TEE. %2$s tidak lagi mencoba StrongBox untuk kode %1$s baru; Anda dapat beralih kembali ke StrongBox di Setelan.</string>
-    <string name="strongbox_off_rejected">Kode dari StrongBox ditolak tiga kali berturut-turut untuk %1$s, jadi kode ini menggunakan TEE. %2$s tidak lagi mencoba StrongBox untuk kode %1$s baru; Anda dapat beralih kembali ke StrongBox di Setelan.</string>
+    <string name="strongbox_probe_banner">Menguji dukungan StrongBox: %1$d dari %2$d</string>
+    <string name="settings_hardware_heading">Kemampuan hardware</string>
+    <string name="settings_hardware_explanation">%1$s menguji jenis kunci apa saja yang dapat disimpan oleh chip keamanan (StrongBox) ponsel ini. Kunci baru disimpan di StrongBox jika didukung, dan jika tidak, dilindungi oleh Trusted Execution Environment (TEE) ponsel. %1$s juga memeriksa setiap kunci sandi dan kode baru, serta menguji ulang setelah update Android. Kunci yang sudah ada tetap di tempatnya.</string>
+    <string name="hardware_kind_codes">Kode (%1$s)</string>
+    <string name="hardware_state_unknown">Belum diuji</string>
+    <string name="hardware_state_testing">Menguji…</string>
+    <string name="hardware_retest">Uji ulang</string>
+    <string name="hardware_retest_a11y">Uji ulang dukungan StrongBox</string>
     <string name="info_passkeys_intro">Kunci sandi memungkinkan Anda login ke situs tanpa sandi. Kunci sandi %1$s tidak dapat diekspor dari hardware ponsel Anda, sehingga, seperti kunci keamanan hardware, kunci sandi tidak dapat disinkronkan maupun dicadangkan.</string>
     <string name="info_keltkey_intro">%1$s menyimpan kunci rahasia kunci sandi Anda, dan secara opsional kode TOTP, dalam keadaan dilindungi oleh hardware ponsel Anda. Jika memungkinkan, kunci disimpan di chip keamanan (StrongBox) ponsel; jika tidak, kunci dilindungi oleh Trusted Execution Environment (TEE) ponsel. Dalam kedua kasus, kunci tidak dapat diekspor dari ponsel, bahkan oleh %1$s sekalipun. Mencurinya memerlukan serangan terhadap hardware ponsel atau TEE-nya.</string>
     <string name="info_keltkey_passkeys">Kunci pribadi kunci sandi dilindungi oleh StrongBox atau TEE ponsel sejak dibuat, sehingga tidak pernah ada di tempat lain. Karena tidak dapat diekspor, kunci ini seaman yang dimungkinkan oleh hardware ponsel Anda.</string>

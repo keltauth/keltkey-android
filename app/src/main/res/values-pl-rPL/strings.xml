@@ -15,6 +15,7 @@
     <string name="create_entry_description">KeltKey przechowuje klucz dostępu chroniony przez moduł StrongBox lub TEE tego telefonu. Nie można go wyeksportować, zsynchronizować ani zapisać w kopii zapasowej. Upewnij się, że możesz zalogować się na to konto nawet bez tego telefonu, na przykład za pomocą klucza dostępu na innym urządzeniu.</string>
     <string name="prompt_create_title">Utwórz klucz dostępu dla %1$s</string>
     <string name="prompt_get_title">Zaloguj się w %1$s</string>
+    <string name="prompt_strongbox_failed">Moduł StrongBox zawiódł dla tego klucza. Potwierdź ponownie, aby klucz był zamiast tego chroniony przez TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Aplikacja lub strona internetowa wysłała nieprawidłowe żądanie klucza dostępu.</string>
@@ -24,7 +25,6 @@
     <string name="error_asset_links_unavailable">KeltKey nie mógł sprawdzić linków do aplikacji tej strony. Upewnij się, że masz połączenie z internetem, i spróbuj ponownie.</string>
     <string name="error_no_screen_lock">KeltKey wymaga blokady ekranu (kodu PIN, wzoru lub hasła). Ustaw ją w Ustawieniach telefonu i spróbuj ponownie.</string>
     <string name="error_not_allowed">Weryfikacja się nie powiodła lub upłynął limit czasu. Spróbuj ponownie później.</string>
-    <string name="error_strongbox_retry">Zapisanie w układzie zabezpieczeń (StrongBox) nie powiodło się na tym urządzeniu. Spróbuj ponownie; KeltKey użyje teraz zaufanego środowiska wykonawczego (TEE) telefonu.</string>
     <string name="error_key_invalidated">Ten klucz dostępu został zniszczony po usunięciu blokady ekranu. Usuń go w KeltKey i zarejestruj nowy.</string>
     <string name="error_software_key_refused">Nie udało się objąć klucza ochroną modułu StrongBox lub TEE telefonu, dlatego KeltKey odmówił utworzenia klucza dostępu.</string>
     <string name="error_key_generation_failed">KeltKey nie mógł utworzyć klucza chronionego przez moduł StrongBox lub TEE telefonu. Spróbuj ponownie.</string>
@@ -283,7 +283,6 @@
     <string name="copy_code">Kopiuj kod</string>
     <string name="add_code">Dodaj kod</string>
     <string name="code_backup_reminder">Pamiętaj, aby zeskanować kod QR lub wpisać tajny klucz także na innym urządzeniu z KeltKey albo zapisać kody odzyskiwania witryny.</string>
-    <string name="backup_heading">Zadbaj o kopię zapasową</string>
     <string name="code_import_description">KeltKey przechowuje zaimportowane kody chronione przez moduł StrongBox lub TEE telefonu. Później nie można ich ponownie wyeksportować. Aby mieć kopię zapasową, zostaw je w innej aplikacji uwierzytelniającej, dodaj je na innym urządzeniu z KeltKey albo zapisz kody odzyskiwania witryn.</string>
     <string name="text_title">Wpisz dane kodu</string>
     <string name="secret_label">Tajny klucz</string>
@@ -304,11 +303,9 @@
     <string name="check_hint">Wpisz ten kod w %1$s, aby dokończyć konfigurację.</string>
     <string name="show_code">Pokaż kod</string>
     <string name="show_new_code">Pokaż nowy kod</string>
-    <string name="code_accepted">Kod zaakceptowany</string>
-    <string name="code_rejected_retry">Kod odrzucony, spróbuj ponownie</string>
-    <string name="code_rejected_retry_subtext">KeltKey zapisze klucz w inny sposób</string>
-    <string name="code_rejected_cancel">Kod odrzucony, anuluj</string>
+    <string name="code_confirm">Potwierdź</string>
     <string name="code_error_software">Nie udało się objąć klucza ochroną modułu StrongBox lub TEE telefonu, dlatego KeltKey odrzucił kod.</string>
+    <string name="code_error_selftest">Sprzęt tego telefonu obliczył nieprawidłowy kod, dlatego KeltKey go nie dodał.</string>
     <string name="code_error_import">KeltKey nie mógł zaimportować klucza tak, aby był chroniony przez moduł StrongBox lub TEE telefonu. Spróbuj ponownie.</string>
     <string name="code_error_save">KeltKey nie mógł zapisać kodu. Spróbuj ponownie.</string>
     <string name="code_error_internal">W KeltKey coś poszło nie tak. Spróbuj ponownie.</string>
@@ -346,6 +343,8 @@
     </plurals>
     <string name="import_batch_progress">Zeskanowano kod QR %1$d z %2$d. Zeskanuj następny kod QR eksportu.</string>
     <string name="import_batch_duplicate">Ten kod QR został już zeskanowany.</string>
+    <string name="export_waiting_strongbox">Oczekiwanie na test modułu StrongBox…</string>
+    <string name="export_strongbox_unfinished">Nie udało się ukończyć testu modułu StrongBox, dlatego KeltKey nie dodał niczego z tego kodu QR. Dodaj go ponownie później.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Ustawienia</string>
@@ -365,12 +364,16 @@
     <string name="settings_totp_heading">Kody TOTP</string>
     <string name="settings_totp_explanation">Aplikacja %1$s może też przechowywać kody TOTP, czyli kody jednorazowe, o które wiele stron prosi przy logowaniu. Gdy ta funkcja jest wyłączona, karta Kody jest ukryta, a Twoje kody pozostają zapisane.</string>
     <string name="settings_totp_toggle">Włącz kody TOTP w aplikacji %1$s</string>
-    <string name="settings_key_storage_heading">Przechowywanie kluczy kodów</string>
-    <string name="settings_strongbox_explanation">Wybierz dla każdego algorytmu, gdzie aplikacja %1$s przechowuje klucze nowych kodów. Przy wyborze StrongBox aplikacja %1$s najpierw próbuje użyć modułu StrongBox, a jeśli to się nie uda, używa TEE. Aplikacja %1$s sama przełącza algorytm na TEE, gdy StrongBox dla niego zawiedzie: gdy StrongBox odrzuci klucz albo gdy kody z modułu StrongBox zostaną odrzucone trzy razy z rzędu. Możesz w każdej chwili przełączyć z powrotem. Istniejące kody nie są zmieniane.</string>
     <string name="settings_start_view_heading">Widok startowy</string>
     <string name="settings_start_view">Karta, którą aplikacja %1$s pokazuje po otwarciu. Dopóki kody TOTP są wyłączone, aplikacja %1$s zawsze otwiera się na karcie Klucze dostępu.</string>
-    <string name="strongbox_off_import_failed">StrongBox zawiódł dla %1$s, więc ten kod używa TEE. Aplikacja %2$s nie próbuje już używać modułu StrongBox dla nowych kodów %1$s; możesz w Ustawieniach przełączyć z powrotem na StrongBox.</string>
-    <string name="strongbox_off_rejected">Kody z modułu StrongBox zostały odrzucone trzy razy z rzędu dla %1$s, więc ten kod używa TEE. Aplikacja %2$s nie próbuje już używać modułu StrongBox dla nowych kodów %1$s; możesz w Ustawieniach przełączyć z powrotem na StrongBox.</string>
+    <string name="strongbox_probe_banner">Testowanie obsługi modułu StrongBox: %1$d z %2$d</string>
+    <string name="settings_hardware_heading">Możliwości sprzętu</string>
+    <string name="settings_hardware_explanation">Aplikacja %1$s testuje, jakie rodzaje kluczy może przechowywać układ zabezpieczeń (StrongBox) tego telefonu. Nowe klucze trafiają do modułu StrongBox, jeśli jest on obsługiwany, a w przeciwnym razie są chronione przez zaufane środowisko wykonawcze (TEE) telefonu. Aplikacja %1$s sprawdza też każdy nowy klucz dostępu i kod oraz testuje ponownie po aktualizacji systemu Android. Istniejące klucze pozostają tam, gdzie są.</string>
+    <string name="hardware_kind_codes">Kody (%1$s)</string>
+    <string name="hardware_state_unknown">Jeszcze nie przetestowano</string>
+    <string name="hardware_state_testing">Testowanie…</string>
+    <string name="hardware_retest">Przetestuj ponownie</string>
+    <string name="hardware_retest_a11y">Przetestuj ponownie obsługę modułu StrongBox</string>
     <string name="info_passkeys_intro">Klucze dostępu pozwalają logować się na stronach bez hasła. Klucza dostępu z aplikacji %1$s nie można wyeksportować ze sprzętu Twojego telefonu, więc tak jak sprzętowego klucza bezpieczeństwa nie można go zsynchronizować ani zapisać w kopii zapasowej.</string>
     <string name="info_keltkey_intro">Aplikacja %1$s przechowuje tajne klucze Twoich kluczy dostępu, a opcjonalnie także kodów TOTP, chronione przez sprzęt Twojego telefonu. Tam, gdzie to możliwe, klucz jest przechowywany w układzie zabezpieczeń (StrongBox) telefonu; w przeciwnym razie jest chroniony przez zaufane środowisko wykonawcze (TEE) telefonu. W obu przypadkach klucza nie można wyeksportować z telefonu, nie może tego zrobić nawet aplikacja %1$s. Kradzież wymagałaby ataku na sprzęt telefonu lub jego TEE.</string>
     <string name="info_keltkey_passkeys">Klucz prywatny klucza dostępu jest chroniony przez moduł StrongBox lub TEE telefonu od chwili utworzenia, więc nigdy nie istniał nigdzie indziej. Ponieważ nie można go wyeksportować, jest tak bezpieczny, jak pozwala na to sprzęt Twojego telefonu.</string>
