@@ -18,8 +18,8 @@ Every Gradle command runs with the environment of [`keltkey-build-env.md`](../..
 - [x] 12. **TalkBack** — open-row and closed-row semantics with the time left, `focusRow` in `CodesViewModel`, the `FocusRequester` in `CodeRow`, the focus after the after-save dialog's *OK* (§8.2). (R11; M16; T14)
 - [x] 13. **Settings and banner** — *Key storage for codes* removed from `SettingsScreen` and `MainActivity`; *Hardware capabilities* as §9.1; `ui/StrongBoxBanner.kt` and its slot on the Passkeys list, the Codes list and the Settings tab (§9.2). (R5.3, R7.1–R7.5; M9, M10; T15)
 - [x] 14. **Texts** — §10's added, removed and context-only keys in `values/strings.xml`, `i18n/TRANSLATION_KEYS.md` (English text, full context, key counts in its header) and all 34 catalog folders, following each registry row; German *Retest* is *Neu testen*. (R7.1)
-- [ ] 15. **README** — §11, including the Mermaid add-code graph, the Settings sections, checks 208–227 and the outdated-wording notes on checks 8, 133, 135, 165, 168, 180, 185–187 and 204.
-- [ ] 16. **Gate** — `./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug` passes with no lint error and no new warning. Then confirm:
+- [x] 15. **README** — §11, including the Mermaid add-code graph, the Settings sections, checks 208–227 and the outdated-wording notes on checks 8, 133, 135, 165, 168, 180, 185–187 and 204.
+- [x] 16. **Gate** — `./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug` passes with no lint error and no new warning. Then confirm:
   - `grep -rn "StrongBoxRules\|KeptKey\|strongboxDisabled\|disableStrongBox\|StrongBoxRetry\|StrongBoxNotice\|rejectRetry\|importDirect\|discardStrongBox\|useStrongBox\|recordRetry\|keyStorageExplained" app/src` finds nothing.
   - `grep -rn "code_accepted\|code_rejected\|strongbox_off_\|settings_key_storage_heading\|settings_strongbox_explanation\|error_strongbox_retry" app/src i18n` finds nothing.
   - `grep -rn "fault_strongbox_selftest" app/src/main` shows only reads guarded by `BuildConfig.DEBUG`.
