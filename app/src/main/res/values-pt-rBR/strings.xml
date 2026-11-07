@@ -14,6 +14,7 @@
     <string name="create_entry_description">KeltKey guarda a chave de acesso protegida pelo StrongBox ou pelo TEE deste smartphone. Ela não pode ser exportada, sincronizada nem incluída em backups. Certifique-se de que você consegue fazer login nesta conta mesmo sem este smartphone, por exemplo, com uma chave de acesso em outro dispositivo.</string>
     <string name="prompt_create_title">Criar chave de acesso para %1$s</string>
     <string name="prompt_get_title">Fazer login em %1$s</string>
+    <string name="prompt_strongbox_failed">O StrongBox falhou para esta chave. Confirme de novo para que, em vez disso, a chave fique protegida pelo TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">O app ou site enviou uma solicitação de chave de acesso inválida.</string>
@@ -23,7 +24,6 @@
     <string name="error_asset_links_unavailable">KeltKey não conseguiu verificar os links de apps do site. Confira se você está on-line e tente novamente.</string>
     <string name="error_no_screen_lock">KeltKey precisa de um bloqueio de tela (PIN, padrão ou senha). Defina um nas Configurações do smartphone e tente novamente.</string>
     <string name="error_not_allowed">A verificação falhou ou o tempo limite foi atingido. Tente novamente mais tarde.</string>
-    <string name="error_strongbox_retry">Falha ao armazenar no chip de segurança (StrongBox) deste dispositivo. Tente novamente; agora KeltKey vai usar o ambiente de execução confiável (TEE) do smartphone.</string>
     <string name="error_key_invalidated">Esta chave de acesso foi destruída quando o bloqueio de tela foi removido. Exclua a chave no app KeltKey e registre uma nova.</string>
     <string name="error_software_key_refused">Não foi possível deixar a chave privada protegida pelo StrongBox ou pelo TEE do smartphone, por isso KeltKey se recusou a criar a chave de acesso.</string>
     <string name="error_key_generation_failed">KeltKey não conseguiu criar uma chave protegida pelo StrongBox ou pelo TEE do smartphone. Tente novamente.</string>
@@ -226,6 +226,7 @@
     <string name="picture_no_qr">KeltKey não encontrou nenhum QR code nesta imagem.</string>
     <string name="picture_unreadable">KeltKey não consegue abrir esta imagem.</string>
     <string name="link_invalid_code">Este link não contém um código TOTP que KeltKey possa usar.</string>
+    <string name="link_not_saved">O código não foi salvo. Abra o link de novo para adicioná-lo.</string>
     <string name="received_nothing">KeltKey não encontrou nenhuma imagem no conteúdo compartilhado.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey lê no máximo %d imagem por vez.</item>
@@ -269,6 +270,12 @@
     <string name="code_ghost_warning">Movido para a lixeira. Desative agora a 2FA em %1$s ou você poderá perder o acesso.</string>
     <string name="code_key_destroyed">Chave destruída</string>
     <string name="code_a11y">Código %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="one">Falta %d segundo</item>
+        <item quantity="many">Faltam %d de segundos</item>
+        <item quantity="other">Faltam %d segundos</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">Mostrar código</string>
     <string name="copy_code">Copiar código</string>
     <string name="add_code">Adicionar código</string>
@@ -294,11 +301,9 @@
     <string name="check_hint">Insira este código em %1$s para concluir a configuração.</string>
     <string name="show_code">Mostrar código</string>
     <string name="show_new_code">Mostrar novo código</string>
-    <string name="code_accepted">Código aceito</string>
-    <string name="code_rejected_retry">Código recusado, tentar de novo</string>
-    <string name="code_rejected_retry_subtext">KeltKey vai armazenar a chave de outra forma</string>
-    <string name="code_rejected_cancel">Código recusado, cancelar</string>
+    <string name="code_confirm">Confirmar</string>
     <string name="code_error_software">Não foi possível deixar a chave protegida pelo StrongBox ou pelo TEE do smartphone, por isso KeltKey recusou o código.</string>
+    <string name="code_error_selftest">O hardware deste smartphone calculou um código errado, por isso KeltKey não o adicionou.</string>
     <string name="code_error_import">KeltKey não conseguiu importar a chave de forma a deixá-la protegida pelo StrongBox ou pelo TEE do smartphone. Tente novamente.</string>
     <string name="code_error_save">KeltKey não conseguiu salvar o código. Tente novamente.</string>
     <string name="code_error_internal">Algo deu errado no app KeltKey. Tente novamente.</string>
@@ -333,6 +338,8 @@
     </plurals>
     <string name="import_batch_progress">QR code %1$d de %2$d lido. Leia o próximo QR code da exportação.</string>
     <string name="import_batch_duplicate">Este QR code já foi lido.</string>
+    <string name="export_waiting_strongbox">Aguardando o teste do StrongBox…</string>
+    <string name="export_strongbox_unfinished">Não foi possível concluir o teste do StrongBox, por isso KeltKey não adicionou nada deste QR code. Adicione-o de novo mais tarde.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Configurações</string>
@@ -352,12 +359,18 @@
     <string name="settings_totp_heading">Códigos TOTP</string>
     <string name="settings_totp_explanation">%1$s também pode guardar códigos TOTP, os códigos de uso único que muitos sites pedem ao fazer login. Quando desativado, a guia Códigos fica oculta e seus códigos continuam armazenados.</string>
     <string name="settings_totp_toggle">Ativar códigos TOTP no %1$s</string>
-    <string name="settings_key_storage_heading">Armazenamento das chaves dos códigos</string>
-    <string name="settings_strongbox_explanation">Escolha para cada algoritmo onde o %1$s guarda as chaves dos novos códigos. Com StrongBox, o %1$s tenta primeiro o StrongBox e usa o TEE se ele falhar. O %1$s muda um algoritmo para TEE sozinho quando o StrongBox falha para ele: quando o StrongBox recusa uma chave ou quando códigos do StrongBox são rejeitados três vezes seguidas. Você pode voltar a qualquer momento. Os códigos existentes não são alterados.</string>
     <string name="settings_start_view_heading">Visualização inicial</string>
     <string name="settings_start_view">A guia que o %1$s mostra ao ser aberto. Enquanto os códigos TOTP estiverem desativados, o %1$s sempre abre em Chaves de acesso.</string>
-    <string name="strongbox_off_import_failed">O StrongBox falhou para %1$s, então este código usa o TEE. O %2$s não tenta mais o StrongBox para novos códigos %1$s; você pode voltar ao StrongBox em Configurações.</string>
-    <string name="strongbox_off_rejected">Os códigos do StrongBox foram rejeitados três vezes seguidas para %1$s, então este código usa o TEE. O %2$s não tenta mais o StrongBox para novos códigos %1$s; você pode voltar ao StrongBox em Configurações.</string>
+    <string name="strongbox_probe_banner">Testando a compatibilidade com o StrongBox: %1$d de %2$d</string>
+    <string name="settings_hardware_heading">Recursos de hardware</string>
+    <string name="settings_hardware_explanation">%1$s testa quais tipos de chave o chip de segurança (StrongBox) deste smartphone consegue guardar. As novas chaves vão para o StrongBox quando ele é compatível e, caso contrário, ficam protegidas pelo ambiente de execução confiável (TEE) do smartphone. %1$s também verifica cada nova chave de acesso e cada novo código, e testa de novo após uma atualização do Android. As chaves existentes ficam onde estão.</string>
+    <string name="hardware_kind_codes">Códigos (%1$s)</string>
+    <string name="hardware_state_supported">Compatível</string>
+    <string name="hardware_state_not_supported">Incompatível</string>
+    <string name="hardware_state_unknown">Ainda não testado</string>
+    <string name="hardware_state_testing">Testando…</string>
+    <string name="hardware_retest">Testar de novo</string>
+    <string name="hardware_retest_a11y">Testar de novo a compatibilidade com o StrongBox</string>
     <string name="info_passkeys_intro">As chaves de acesso permitem fazer login em sites sem senha. Uma chave de acesso do %1$s não pode ser exportada do hardware do seu smartphone, por isso, assim como uma chave de segurança de hardware, ela não pode ser sincronizada nem incluída em backups.</string>
     <string name="info_keltkey_intro">%1$s guarda as chaves secretas das suas chaves de acesso e, opcionalmente, dos códigos TOTP, protegidas pelo hardware do seu smartphone. Sempre que possível, uma chave fica armazenada no chip de segurança (StrongBox) do smartphone; caso contrário, ela fica protegida pelo ambiente de execução confiável (TEE) do smartphone. Em ambos os casos, a chave não pode ser exportada do smartphone, nem mesmo pelo %1$s. Roubá-la exigiria um ataque ao hardware do smartphone ou ao TEE dele.</string>
     <string name="info_keltkey_passkeys">A chave privada de uma chave de acesso fica protegida pelo StrongBox ou pelo TEE do smartphone desde o momento em que é criada, por isso nunca existiu em nenhum outro lugar. Como ela não pode ser exportada, está tão segura quanto o hardware do seu smartphone permite.</string>

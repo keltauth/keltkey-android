@@ -14,6 +14,7 @@
     <string name="create_entry_description">KeltKey păstrează cheia de acces protejată de StrongBox-ul sau TEE-ul acestui telefon. Ea nu poate fi exportată, sincronizată sau inclusă într-o copie de rezervă. Asigură-te că te poți conecta la acest cont chiar și fără acest telefon, de exemplu cu o cheie de acces pe alt dispozitiv.</string>
     <string name="prompt_create_title">Creează o cheie de acces pentru %1$s</string>
     <string name="prompt_get_title">Conectează-te la %1$s</string>
+    <string name="prompt_strongbox_failed">StrongBox a eșuat pentru această cheie. Confirmă din nou, ca cheia să fie protejată în schimb de TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Aplicația sau site-ul a trimis o solicitare de cheie de acces nevalidă.</string>
@@ -23,7 +24,6 @@
     <string name="error_asset_links_unavailable">KeltKey nu a putut verifica linkurile către aplicații ale site-ului. Asigură-te că ești online și încearcă din nou.</string>
     <string name="error_no_screen_lock">KeltKey are nevoie de blocarea ecranului (PIN, model sau parolă). Configureaz-o în Setările telefonului și încearcă din nou.</string>
     <string name="error_not_allowed">Verificarea nu a reușit sau a expirat. Încearcă din nou mai târziu.</string>
-    <string name="error_strongbox_retry">Stocarea în cipul de securitate (StrongBox) nu a reușit pe acest dispozitiv. Încearcă din nou; KeltKey va folosi acum mediul de execuție de încredere (TEE) al telefonului.</string>
     <string name="error_key_invalidated">Această cheie de acces a fost distrusă când a fost eliminată blocarea ecranului. Șterge-o în KeltKey și înregistrează una nouă.</string>
     <string name="error_software_key_refused">Cheia nu a putut fi protejată de StrongBox-ul sau TEE-ul telefonului, așa că KeltKey a refuzat să creeze cheia de acces.</string>
     <string name="error_key_generation_failed">KeltKey nu a putut crea o cheie protejată de StrongBox-ul sau TEE-ul telefonului. Încearcă din nou.</string>
@@ -226,6 +226,7 @@
     <string name="picture_no_qr">KeltKey nu a găsit niciun cod QR în această imagine.</string>
     <string name="picture_unreadable">KeltKey nu poate deschide această imagine.</string>
     <string name="link_invalid_code">Acest link nu conține un cod TOTP pe care KeltKey să-l poată folosi.</string>
+    <string name="link_not_saved">Codul nu a fost salvat. Deschide din nou linkul ca să-l adaugi.</string>
     <string name="received_nothing">KeltKey nu a găsit nicio imagine în conținutul distribuit.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey citește cel mult %d imagine o dată.</item>
@@ -269,6 +270,12 @@
     <string name="code_ghost_warning">Mutat în coșul de gunoi. Dezactivează acum 2FA pe %1$s, altfel poți pierde accesul.</string>
     <string name="code_key_destroyed">Cheie distrusă</string>
     <string name="code_a11y">Cod %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="one">%d secundă rămasă</item>
+        <item quantity="few">%d secunde rămase</item>
+        <item quantity="other">%d de secunde rămase</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">afișează codul</string>
     <string name="copy_code">Copiază codul</string>
     <string name="add_code">Adaugă cod</string>
@@ -294,11 +301,9 @@
     <string name="check_hint">Introdu acest cod pe %1$s pentru a finaliza configurarea.</string>
     <string name="show_code">Afișează codul</string>
     <string name="show_new_code">Afișează un cod nou</string>
-    <string name="code_accepted">Cod acceptat</string>
-    <string name="code_rejected_retry">Cod respins, reîncearcă</string>
-    <string name="code_rejected_retry_subtext">KeltKey va stoca cheia altfel</string>
-    <string name="code_rejected_cancel">Cod respins, anulează</string>
+    <string name="code_confirm">Confirmă</string>
     <string name="code_error_software">Cheia nu a putut fi protejată de StrongBox-ul sau TEE-ul telefonului, așa că KeltKey a refuzat codul.</string>
+    <string name="code_error_selftest">Hardware-ul acestui telefon a calculat un cod greșit, așa că KeltKey nu l-a adăugat.</string>
     <string name="code_error_import">KeltKey nu a putut importa cheia astfel încât să fie protejată de StrongBox-ul sau TEE-ul telefonului. Încearcă din nou.</string>
     <string name="code_error_save">KeltKey nu a putut salva codul. Încearcă din nou.</string>
     <string name="code_error_internal">A apărut o eroare în KeltKey. Încearcă din nou.</string>
@@ -333,6 +338,8 @@
     </plurals>
     <string name="import_batch_progress">Codul QR %1$d din %2$d a fost scanat. Scanează următorul cod QR al exportului.</string>
     <string name="import_batch_duplicate">Acest cod QR a fost deja scanat.</string>
+    <string name="export_waiting_strongbox">Se așteaptă testul StrongBox…</string>
+    <string name="export_strongbox_unfinished">Testul StrongBox nu s-a putut încheia, așa că KeltKey nu a adăugat nimic din acest cod QR. Adaugă-l din nou mai târziu.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Setări</string>
@@ -352,12 +359,18 @@
     <string name="settings_totp_heading">Coduri TOTP</string>
     <string name="settings_totp_explanation">Aplicația %1$s poate păstra și coduri TOTP, codurile de unică folosință pe care multe site-uri le cer la conectare. Când funcția este dezactivată, fila Coduri este ascunsă, iar codurile tale rămân stocate.</string>
     <string name="settings_totp_toggle">Activează codurile TOTP în %1$s</string>
-    <string name="settings_key_storage_heading">Stocarea cheilor pentru coduri</string>
-    <string name="settings_strongbox_explanation">Alege pentru fiecare algoritm unde păstrează aplicația %1$s cheile codurilor noi. Cu StrongBox, aplicația %1$s încearcă mai întâi StrongBox și folosește TEE dacă nu reușește. Aplicația %1$s trece singură un algoritm la TEE când StrongBox eșuează pentru acesta: când StrongBox refuză o cheie sau când codurile din StrongBox sunt respinse de trei ori la rând. Poți reveni oricând. Codurile existente nu se modifică.</string>
     <string name="settings_start_view_heading">Vizualizare inițială</string>
     <string name="settings_start_view">Fila pe care aplicația %1$s o afișează la deschidere. Cât timp codurile TOTP sunt dezactivate, aplicația %1$s se deschide întotdeauna la Chei de acces.</string>
-    <string name="strongbox_off_import_failed">StrongBox a eșuat pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reveni la StrongBox în Setări.</string>
-    <string name="strongbox_off_rejected">Codurile din StrongBox au fost respinse de trei ori la rând pentru %1$s, așa că acest cod folosește TEE. Aplicația %2$s nu mai încearcă StrongBox pentru codurile %1$s noi; poți reveni la StrongBox în Setări.</string>
+    <string name="strongbox_probe_banner">Se testează compatibilitatea cu StrongBox: %1$d din %2$d</string>
+    <string name="settings_hardware_heading">Capacități hardware</string>
+    <string name="settings_hardware_explanation">Aplicația %1$s testează ce tipuri de chei poate păstra cipul de securitate (StrongBox) al acestui telefon. Cheile noi ajung în StrongBox acolo unde este compatibil, iar altfel sunt protejate de mediul de execuție de încredere (TEE) al telefonului. Aplicația %1$s verifică și fiecare cheie de acces și fiecare cod nou și testează din nou după o actualizare Android. Cheile existente rămân unde sunt.</string>
+    <string name="hardware_kind_codes">Coduri (%1$s)</string>
+    <string name="hardware_state_supported">Compatibil</string>
+    <string name="hardware_state_not_supported">Incompatibil</string>
+    <string name="hardware_state_unknown">Netestat încă</string>
+    <string name="hardware_state_testing">Se testează…</string>
+    <string name="hardware_retest">Testează din nou</string>
+    <string name="hardware_retest_a11y">Testează din nou compatibilitatea cu StrongBox</string>
     <string name="info_passkeys_intro">Cheile de acces îți permit să te conectezi la site-uri fără parolă. O cheie de acces din aplicația %1$s nu poate fi exportată din hardware-ul telefonului tău, așa că, la fel ca o cheie de securitate hardware, nu poate fi nici sincronizată, nici inclusă într-o copie de rezervă.</string>
     <string name="info_keltkey_intro">Aplicația %1$s păstrează cheile secrete ale cheilor tale de acces și, opțional, ale codurilor TOTP, protejate de hardware-ul telefonului. Când este posibil, o cheie este păstrată în cipul de securitate (StrongBox) al telefonului; altfel, este protejată de mediul de execuție de încredere (TEE) al telefonului. În ambele cazuri, cheia nu poate fi exportată din telefon, nici măcar de aplicația %1$s. Furtul ei ar necesita un atac asupra hardware-ului telefonului sau asupra TEE-ului său.</string>
     <string name="info_keltkey_passkeys">Cheia privată a unei chei de acces este protejată de StrongBox-ul sau TEE-ul telefonului din momentul în care este creată, așa că nu a existat niciodată în altă parte. Deoarece nu poate fi exportată, este atât de sigură cât permite hardware-ul telefonului tău.</string>

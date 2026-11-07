@@ -20,6 +20,7 @@
     <string name="create_entry_description">האפליקציה KeltKey שומרת את מפתח הגישה כשהוא מוגן על ידי ה-StrongBox או ה-TEE של הטלפון הזה. אי אפשר לייצא אותו, לסנכרן אותו או לגבות אותו. חשוב לוודא שאפשר להיכנס לחשבון הזה, גם בלי הטלפון הזה, למשל עם מפתח גישה במכשיר אחר.</string>
     <string name="prompt_create_title">יצירת מפתח גישה ל-%1$s</string>
     <string name="prompt_get_title">כניסה לחשבון ב-%1$s</string>
+    <string name="prompt_strongbox_failed">ה-StrongBox נכשל עבור המפתח הזה. צריך לאשר שוב כדי שבמקום זאת המפתח יהיה מוגן על ידי ה-TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">האפליקציה או האתר שלחו בקשה לא תקינה למפתח גישה.</string>
@@ -29,7 +30,6 @@
     <string name="error_asset_links_unavailable">האפליקציה KeltKey לא הצליחה לבדוק את קישורי האפליקציות של האתר. צריך לוודא שיש חיבור לאינטרנט ולנסות שוב.</string>
     <string name="error_no_screen_lock">האפליקציה KeltKey צריכה נעילת מסך (קוד אימות, קו ביטול נעילה או סיסמה). צריך להגדיר נעילת מסך בהגדרות של הטלפון ולנסות שוב.</string>
     <string name="error_not_allowed">האימות נכשל או שהזמן הקצוב הסתיים. צריך לנסות שוב מאוחר יותר.</string>
-    <string name="error_strongbox_retry">האחסון בשבב האבטחה (StrongBox) נכשל במכשיר הזה. צריך לנסות שוב; מעכשיו האפליקציה KeltKey תשתמש בסביבת המחשוב האמינה (TEE) של הטלפון.</string>
     <string name="error_key_invalidated">מפתח הגישה הזה הושמד כשנעילת המסך הוסרה. צריך למחוק אותו ב-KeltKey וליצור באתר מפתח גישה חדש.</string>
     <string name="error_software_key_refused">לא הייתה אפשרות להגן על המפתח באמצעות ה-StrongBox או ה-TEE של הטלפון, ולכן האפליקציה KeltKey סירבה ליצור את מפתח הגישה.</string>
     <string name="error_key_generation_failed">האפליקציה KeltKey לא הצליחה ליצור מפתח שמוגן על ידי ה-StrongBox או ה-TEE של הטלפון. צריך לנסות שוב.</string>
@@ -232,6 +232,7 @@
     <string name="picture_no_qr">האפליקציה KeltKey לא מצאה קוד QR בתמונה הזו.</string>
     <string name="picture_unreadable">האפליקציה KeltKey לא יכולה לפתוח את התמונה הזו.</string>
     <string name="link_invalid_code">הקישור הזה לא מכיל קוד TOTP שהאפליקציה KeltKey יכולה להשתמש בו.</string>
+    <string name="link_not_saved">הקוד לא נשמר. כדי להוסיף אותו, צריך לפתוח שוב את הקישור.</string>
     <string name="received_nothing">האפליקציה KeltKey לא מצאה תמונה בתוכן ששותף.</string>
     <plurals name="received_too_many">
         <item quantity="one">מספר התמונות המרבי שהאפליקציה KeltKey קוראת בבת אחת: %d.</item>
@@ -275,6 +276,12 @@
     <string name="code_ghost_warning">הועבר לאשפה. יש להשבית עכשיו את האימות הדו-שלבי (2FA) ב-%1$s, אחרת הגישה עלולה להיחסם.</string>
     <string name="code_key_destroyed">המפתח הושמד</string>
     <string name="code_a11y">קוד %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="one">נותרה %d שנייה</item>
+        <item quantity="two">נותרו %d שניות</item>
+        <item quantity="other">נותרו %d שניות</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">להציג את הקוד</string>
     <string name="copy_code">העתקת הקוד</string>
     <string name="add_code">הוספת קוד</string>
@@ -300,11 +307,9 @@
     <string name="check_hint">כדי לסיים את ההגדרה, צריך להזין את הקוד הזה ב-⁨%1$s⁩.</string>
     <string name="show_code">הצגת הקוד</string>
     <string name="show_new_code">הצגת קוד חדש</string>
-    <string name="code_accepted">הקוד התקבל</string>
-    <string name="code_rejected_retry">הקוד נדחה, ניסיון חוזר</string>
-    <string name="code_rejected_retry_subtext">האפליקציה KeltKey תשמור את המפתח בדרך אחרת</string>
-    <string name="code_rejected_cancel">הקוד נדחה, ביטול</string>
+    <string name="code_confirm">אישור</string>
     <string name="code_error_software">לא הייתה אפשרות להגן על המפתח באמצעות ה-StrongBox או ה-TEE של הטלפון, ולכן האפליקציה KeltKey דחתה את הקוד.</string>
+    <string name="code_error_selftest">החומרה של הטלפון הזה חישבה קוד שגוי, ולכן האפליקציה KeltKey לא הוסיפה אותו.</string>
     <string name="code_error_import">האפליקציה KeltKey לא הצליחה לייבא את המפתח כך שיהיה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון. צריך לנסות שוב.</string>
     <string name="code_error_save">האפליקציה KeltKey לא הצליחה לשמור את הקוד. צריך לנסות שוב.</string>
     <string name="code_error_internal">משהו השתבש ב-KeltKey. צריך לנסות שוב.</string>
@@ -339,6 +344,8 @@
     </plurals>
     <string name="import_batch_progress">נסרק קוד QR %1$d מתוך %2$d. עכשיו צריך לסרוק את קוד ה-QR הבא של הייצוא.</string>
     <string name="import_batch_duplicate">קוד ה-QR הזה כבר נסרק.</string>
+    <string name="export_waiting_strongbox">בהמתנה לבדיקת ה-StrongBox…</string>
+    <string name="export_strongbox_unfinished">לא הייתה אפשרות להשלים את בדיקת ה-StrongBox, ולכן האפליקציה KeltKey לא הוסיפה שום דבר מקוד ה-QR הזה. אפשר להוסיף אותו שוב מאוחר יותר.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">הגדרות</string>
@@ -358,12 +365,18 @@
     <string name="settings_totp_heading">קודי TOTP</string>
     <string name="settings_totp_explanation">האפליקציה %1$s יכולה לשמור גם קודי TOTP, הקודים החד-פעמיים שאתרים רבים מבקשים בכניסה לחשבון. כשהאפשרות מושבתת, הכרטיסייה \"קודים\" מוסתרת והקודים נשארים שמורים.</string>
     <string name="settings_totp_toggle">הפעלת קודי TOTP ב-%1$s</string>
-    <string name="settings_key_storage_heading">אחסון המפתחות של הקודים</string>
-    <string name="settings_strongbox_explanation">בוחרים לכל אלגוריתם איפה האפליקציה %1$s שומרת את המפתחות של קודים חדשים. עם StrongBox, האפליקציה %1$s מנסה קודם את StrongBox ומשתמשת ב-TEE אם הניסיון נכשל. האפליקציה %1$s מעבירה אלגוריתם ל-TEE בעצמה כש-StrongBox נכשל עבורו: כש-StrongBox דוחה מפתח, או כשקודים מ-StrongBox נדחים שלוש פעמים ברצף. אפשר לחזור בכל שלב. קודים קיימים לא משתנים.</string>
     <string name="settings_start_view_heading">תצוגת פתיחה</string>
     <string name="settings_start_view">הכרטיסייה שהאפליקציה %1$s מציגה כשהיא נפתחת. כל עוד קודי TOTP מושבתים, האפליקציה %1$s תמיד נפתחת בכרטיסייה \"מפתחות גישה\".</string>
-    <string name="strongbox_off_import_failed">הניסיון עם StrongBox נכשל עבור %1$s, ולכן הקוד הזה משתמש ב-TEE. האפליקציה %2$s כבר לא מנסה את StrongBox לקודי %1$s חדשים; אפשר לחזור ל-StrongBox בהגדרות.</string>
-    <string name="strongbox_off_rejected">קודים מ-StrongBox נדחו שלוש פעמים ברצף עבור %1$s, ולכן הקוד הזה משתמש ב-TEE. האפליקציה %2$s כבר לא מנסה את StrongBox לקודי %1$s חדשים; אפשר לחזור ל-StrongBox בהגדרות.</string>
+    <string name="strongbox_probe_banner">מתבצעת בדיקה של התמיכה ב-StrongBox: %1$d מתוך %2$d</string>
+    <string name="settings_hardware_heading">יכולות החומרה</string>
+    <string name="settings_hardware_explanation">האפליקציה %1$s בודקת אילו סוגי מפתחות שבב האבטחה (StrongBox) של הטלפון הזה יכול לשמור. מפתחות חדשים נשמרים ב-StrongBox כשיש תמיכה, ואחרת הם מוגנים על ידי סביבת המחשוב האמינה (TEE) של הטלפון. האפליקציה %1$s גם בודקת כל מפתח גישה וכל קוד חדשים, ובודקת שוב אחרי עדכון של Android. מפתחות קיימים נשארים במקומם.</string>
+    <string name="hardware_kind_codes">קודים (%1$s)</string>
+    <string name="hardware_state_supported">נתמך</string>
+    <string name="hardware_state_not_supported">לא נתמך</string>
+    <string name="hardware_state_unknown">עדיין לא נבדק</string>
+    <string name="hardware_state_testing">בבדיקה…</string>
+    <string name="hardware_retest">בדיקה חוזרת</string>
+    <string name="hardware_retest_a11y">בדיקה חוזרת של התמיכה ב-StrongBox</string>
     <string name="info_passkeys_intro">מפתחות גישה מאפשרים להיכנס לאתרים בלי סיסמה. אי אפשר לייצא מפתח גישה של %1$s מהחומרה של הטלפון, ולכן, כמו מפתח אבטחה פיזי, אי אפשר לסנכרן אותו או לגבות אותו.</string>
     <string name="info_keltkey_intro">האפליקציה %1$s שומרת את המפתחות הסודיים של מפתחות הגישה שלך, ואם רוצים גם של קודי TOTP, כשהם מוגנים על ידי החומרה של הטלפון. כשאפשר, המפתח שמור בשבב האבטחה (StrongBox) של הטלפון; אחרת הוא מוגן על ידי סביבת המחשוב האמינה (TEE) של הטלפון. בכל מקרה, אי אפשר לייצא את המפתח מהטלפון, אפילו לא ב-%1$s. כדי לגנוב אותו, היה צריך לתקוף את החומרה של הטלפון או את ה-TEE שלו.</string>
     <string name="info_keltkey_passkeys">המפתח הפרטי של מפתח גישה מוגן על ידי ה-StrongBox או ה-TEE של הטלפון מרגע יצירתו, ולכן הוא אף פעם לא היה קיים במקום אחר. מכיוון שאי אפשר לייצא אותו, הוא בטוח ככל שהחומרה של הטלפון מאפשרת.</string>

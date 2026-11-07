@@ -26,7 +26,6 @@
     <string name="error_asset_links_unavailable">KeltKey could not check the website\'s app links. Make sure you are online and try again.</string>
     <string name="error_no_screen_lock">KeltKey needs a screen lock (PIN, pattern or password). Set one in the phone\'s Settings and try again.</string>
     <string name="error_not_allowed">Verification failed or timed out. Please try again later.</string>
-    <string name="error_strongbox_retry">Security chip (StrongBox) storage failed on this device. Please try again; KeltKey will now use the phone\'s trusted execution environment (TEE).</string>
     <string name="error_key_invalidated">This passkey was destroyed when the screen lock was removed. Delete it in KeltKey and register a new one.</string>
     <string name="error_software_key_refused">The key could not be protected by the phone\'s StrongBox or TEE, so KeltKey refused to create the passkey.</string>
     <string name="error_key_generation_failed">KeltKey could not create a key protected by the phone\'s StrongBox or TEE. Please try again.</string>
@@ -301,10 +300,6 @@
     <string name="show_code">Show code</string>
     <string name="show_new_code">Show new code</string>
     <string name="code_confirm">Confirm</string>
-    <string name="code_accepted">Code accepted</string>
-    <string name="code_rejected_retry">Code rejected, retry</string>
-    <string name="code_rejected_retry_subtext">KeltKey will store the key differently</string>
-    <string name="code_rejected_cancel">Code rejected, cancel</string>
     <string name="code_error_software">The key could not be protected by the phone\'s StrongBox or TEE, so KeltKey refused the code.</string>
     <string name="code_error_selftest">This phone\'s hardware computed a wrong code, so KeltKey did not add it.</string>
     <string name="code_error_import">KeltKey could not import the key so that it is protected by the phone\'s StrongBox or TEE. Please try again.</string>
@@ -359,8 +354,6 @@
     <string name="settings_totp_heading">TOTP codes</string>
     <string name="settings_totp_explanation">%1$s can also keep TOTP codes, the one-time codes many sites ask for when you sign in. Turned off, the Codes tab is hidden and your codes stay stored.</string>
     <string name="settings_totp_toggle">Enable TOTP codes in %1$s</string>
-    <string name="settings_key_storage_heading">Key storage for codes</string>
-    <string name="settings_strongbox_explanation">Choose per algorithm where %1$s keeps the keys of new codes. With StrongBox, %1$s tries StrongBox first and uses the TEE if that fails. %1$s switches an algorithm to TEE by itself when StrongBox fails for it: when StrongBox refuses a key, or when codes from StrongBox are rejected three times in a row. You can switch it back at any time. Existing codes are not changed.</string>
     <string name="settings_start_view_heading">Start view</string>
     <string name="settings_start_view">The tab %1$s shows when it opens. While TOTP codes are turned off, %1$s always opens on Passkeys.</string>
     <string name="strongbox_probe_banner">Testing StrongBox support: %1$d of %2$d</string>
@@ -373,8 +366,6 @@
     <string name="hardware_state_testing">Testing…</string>
     <string name="hardware_retest">Retest</string>
     <string name="hardware_retest_a11y">Test StrongBox support again</string>
-    <string name="strongbox_off_import_failed">StrongBox failed for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
-    <string name="strongbox_off_rejected">Codes from StrongBox were rejected three times in a row for %1$s, so this code uses the TEE. %2$s no longer tries StrongBox for new %1$s codes; you can switch back to StrongBox in Settings.</string>
     <string name="info_passkeys_intro">Passkeys let you sign in to sites without a password. A %1$s passkey cannot be exported from your phone\'s hardware, so, like a hardware security key, it can be neither synced nor backed up.</string>
     <string name="info_keltkey_intro">%1$s keeps the secret keys of your passkeys, and optionally of TOTP codes, protected by your phone\'s hardware. Where possible, a key is kept in the phone\'s security chip (StrongBox); otherwise it is protected by the phone\'s trusted execution environment (TEE). Either way, the key cannot be exported from the phone, not even by %1$s. Stealing it would take an attack on the phone\'s hardware or its TEE.</string>
     <string name="info_keltkey_passkeys">A passkey\'s key is protected by the phone\'s StrongBox or TEE from the moment it is created, so it has never existed anywhere else. Because it cannot be exported, it is as safe as your phone\'s hardware allows.</string>

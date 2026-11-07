@@ -14,6 +14,7 @@
     <string name="create_entry_description">KeltKey зберігає ключ доступу захищеним StrongBox або TEE цього телефона. Його неможливо експортувати, синхронізувати чи зберегти в резервній копії. Переконайтеся, що можете ввійти в цей обліковий запис навіть без цього телефона, напр. за допомогою ключа доступу на іншому пристрої.</string>
     <string name="prompt_create_title">Створити ключ доступу для %1$s</string>
     <string name="prompt_get_title">Увійти на %1$s</string>
+    <string name="prompt_strongbox_failed">StrongBox не спрацював для цього ключа. Підтвердьте ще раз, щоб ключ натомість захищало середовище TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Додаток або веб-сайт надіслав недійсний запит ключа доступу.</string>
@@ -23,7 +24,6 @@
     <string name="error_asset_links_unavailable">KeltKey не вдалося перевірити посилання на додатки цього веб-сайту. Переконайтеся, що пристрій під’єднано до інтернету, і повторіть спробу.</string>
     <string name="error_no_screen_lock">Для роботи KeltKey потрібне блокування екрана (PIN-код, графічний ключ або пароль). Налаштуйте його в Налаштуваннях телефона й повторіть спробу.</string>
     <string name="error_not_allowed">Перевірку не пройдено або час очікування минув. Повторіть спробу пізніше.</string>
-    <string name="error_strongbox_retry">Не вдалося зберегти ключ у чипі безпеки (StrongBox) на цьому пристрої. Повторіть спробу: тепер KeltKey використовуватиме довірене середовище виконання (TEE) телефона.</string>
     <string name="error_key_invalidated">Цей ключ доступу знищено, коли було вимкнено блокування екрана. Видаліть його в KeltKey і зареєструйте новий.</string>
     <string name="error_software_key_refused">Не вдалося захистити ключ за допомогою StrongBox або TEE телефона, тому KeltKey відмовився створювати ключ доступу.</string>
     <string name="error_key_generation_failed">KeltKey не вдалося створити ключ, захищений StrongBox або TEE телефона. Повторіть спробу.</string>
@@ -232,6 +232,7 @@
     <string name="picture_no_qr">KeltKey не знайшов QR-коду на цьому зображенні.</string>
     <string name="picture_unreadable">KeltKey не може відкрити це зображення.</string>
     <string name="link_invalid_code">Це посилання не містить коду TOTP, який KeltKey може використати.</string>
+    <string name="link_not_saved">Код не збережено. Щоб додати його, відкрийте посилання ще раз.</string>
     <string name="received_nothing">KeltKey не знайшов зображення у вмісті, яким поділилися.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey читає щонайбільше %d зображення за раз.</item>
@@ -278,6 +279,13 @@
     <string name="code_ghost_warning">Переміщено в кошик. Вимкніть 2FA на %1$s зараз, інакше ви можете втратити доступ.</string>
     <string name="code_key_destroyed">Ключ знищено</string>
     <string name="code_a11y">Код %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="one">Залишилася %d секунда</item>
+        <item quantity="few">Залишилося %d секунди</item>
+        <item quantity="many">Залишилося %d секунд</item>
+        <item quantity="other">Залишилося %d секунди</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">показати код</string>
     <string name="copy_code">Копіювати код</string>
     <string name="add_code">Додати код</string>
@@ -303,11 +311,9 @@
     <string name="check_hint">Введіть цей код на %1$s, щоб завершити налаштування.</string>
     <string name="show_code">Показати код</string>
     <string name="show_new_code">Показати новий код</string>
-    <string name="code_accepted">Код прийнято</string>
-    <string name="code_rejected_retry">Код відхилено, повторити</string>
-    <string name="code_rejected_retry_subtext">KeltKey збереже ключ інакше</string>
-    <string name="code_rejected_cancel">Код відхилено, скасувати</string>
+    <string name="code_confirm">Підтвердити</string>
     <string name="code_error_software">Не вдалося захистити ключ за допомогою StrongBox або TEE телефона, тому KeltKey відхилив код.</string>
+    <string name="code_error_selftest">Апаратне забезпечення цього телефона обчислило неправильний код, тому KeltKey його не додав.</string>
     <string name="code_error_import">KeltKey не вдалося імпортувати ключ так, щоб він був захищений StrongBox або TEE телефона. Повторіть спробу.</string>
     <string name="code_error_save">KeltKey не вдалося зберегти код. Повторіть спробу.</string>
     <string name="code_error_internal">У KeltKey сталася помилка. Повторіть спробу.</string>
@@ -345,6 +351,8 @@
     </plurals>
     <string name="import_batch_progress">Відскановано QR-код %1$d з %2$d. Відскануйте наступний QR-код експорту.</string>
     <string name="import_batch_duplicate">Цей QR-код уже відскановано.</string>
+    <string name="export_waiting_strongbox">Очікування тесту StrongBox…</string>
+    <string name="export_strongbox_unfinished">Не вдалося завершити тест StrongBox, тому KeltKey нічого не додав із цього QR-коду. Додайте його ще раз пізніше.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Налаштування</string>
@@ -364,12 +372,18 @@
     <string name="settings_totp_heading">Коди TOTP</string>
     <string name="settings_totp_explanation">%1$s також може зберігати коди TOTP, тобто одноразові коди, які багато сайтів запитують під час входу. Коли цю функцію вимкнено, вкладка «Коди» прихована, а ваші коди залишаються збереженими.</string>
     <string name="settings_totp_toggle">Увімкнути коди TOTP у %1$s</string>
-    <string name="settings_key_storage_heading">Сховище ключів для кодів</string>
-    <string name="settings_strongbox_explanation">Виберіть для кожного алгоритму, де %1$s зберігає ключі нових кодів. Із StrongBox %1$s спершу пробує StrongBox і використовує TEE, якщо це не вдається. %1$s сам перемикає алгоритм на TEE, коли StrongBox для нього не спрацьовує: коли StrongBox відхиляє ключ або коли коди зі StrongBox відхиляються тричі поспіль. Ви можете будь-коли перемкнути назад. Наявні коди не змінюються.</string>
     <string name="settings_start_view_heading">Початковий вигляд</string>
     <string name="settings_start_view">Вкладка, яку %1$s показує під час відкриття. Поки коди TOTP вимкнено, %1$s завжди відкривається на вкладці «Ключі доступу».</string>
-    <string name="strongbox_off_import_failed">StrongBox не спрацював для %1$s, тому цей код використовує TEE. %2$s більше не пробує StrongBox для нових кодів %1$s; ви можете повернутися до StrongBox у Налаштуваннях.</string>
-    <string name="strongbox_off_rejected">Коди зі StrongBox було відхилено тричі поспіль для %1$s, тому цей код використовує TEE. %2$s більше не пробує StrongBox для нових кодів %1$s; ви можете повернутися до StrongBox у Налаштуваннях.</string>
+    <string name="strongbox_probe_banner">Тестування підтримки StrongBox: %1$d з %2$d</string>
+    <string name="settings_hardware_heading">Можливості апаратного забезпечення</string>
+    <string name="settings_hardware_explanation">%1$s перевіряє, які типи ключів може зберігати чип безпеки (StrongBox) цього телефона. Нові ключі потрапляють у StrongBox, якщо він підтримується, а інакше їх захищає довірене середовище виконання (TEE) телефона. %1$s також перевіряє кожен новий ключ доступу й код і тестує знову після оновлення Android. Наявні ключі залишаються там, де є.</string>
+    <string name="hardware_kind_codes">Коди (%1$s)</string>
+    <string name="hardware_state_supported">Підтримується</string>
+    <string name="hardware_state_not_supported">Не підтримується</string>
+    <string name="hardware_state_unknown">Ще не перевірено</string>
+    <string name="hardware_state_testing">Перевірка…</string>
+    <string name="hardware_retest">Перевірити знову</string>
+    <string name="hardware_retest_a11y">Перевірити підтримку StrongBox знову</string>
     <string name="info_passkeys_intro">Ключі доступу дають змогу входити на сайти без пароля. Ключ доступу в %1$s неможливо експортувати з апаратної частини вашого телефона, тому, як і апаратний ключ безпеки, його не можна ні синхронізувати, ні зберегти в резервній копії.</string>
     <string name="info_keltkey_intro">%1$s зберігає секретні ключі ваших ключів доступу, а за бажанням і кодів TOTP, захищеними апаратною частиною вашого телефона. Де це можливо, ключ зберігається в чипі безпеки (StrongBox) телефона; інакше він захищений довіреним середовищем виконання (TEE) телефона. В обох випадках ключ неможливо експортувати з телефона – цього не може зробити навіть %1$s. Щоб його викрасти, знадобилася б атака на апаратну частину телефона або його TEE.</string>
     <string name="info_keltkey_passkeys">Секретний ключ ключа доступу захищений StrongBox або TEE телефона з моменту створення, тож він ніколи не існував деінде. Оскільки його неможливо експортувати, він захищений настільки, наскільки дозволяє апаратна частина вашого телефона.</string>

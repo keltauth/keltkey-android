@@ -19,6 +19,7 @@
     <string name="create_entry_description">يحتفظ KeltKey بمفتاح المرور محميًّا بواسطة StrongBox أو TEE في هذا الهاتف. ولا يمكن تصديره أو مزامنته أو الاحتفاظ بنسخة احتياطية منه. تأكَّد من أنّك تستطيع تسجيل الدخول إلى هذا الحساب، حتى بدون هذا الهاتف، مثلاً باستخدام مفتاح مرور على جهاز آخر.</string>
     <string name="prompt_create_title">إنشاء مفتاح مرور للموقع %1$s</string>
     <string name="prompt_get_title">تسجيل الدخول إلى %1$s</string>
+    <string name="prompt_strongbox_failed">تعذّر استخدام StrongBox مع هذا المفتاح. أكِّد مرة أخرى ليصبح المفتاح محميًّا بواسطة TEE بدلاً من ذلك.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">أرسل التطبيق أو الموقع الإلكتروني طلب مفتاح مرور غير صالح.</string>
@@ -28,7 +29,6 @@
     <string name="error_asset_links_unavailable">تعذّر على KeltKey التحقّق من روابط التطبيقات الخاصة بالموقع الإلكتروني. تأكَّد من اتصالك بالإنترنت وحاول مرة أخرى.</string>
     <string name="error_no_screen_lock">يحتاج KeltKey إلى قفل الشاشة (رقم التعريف الشخصي أو النقش أو كلمة المرور). اضبط قفل الشاشة في الإعدادات على الهاتف وحاول مرة أخرى.</string>
     <string name="error_not_allowed">تعذّر التحقّق أو انتهت المهلة. يُرجى المحاولة مرة أخرى لاحقًا.</string>
-    <string name="error_strongbox_retry">تعذّر التخزين في شريحة الأمان (StrongBox) على هذا الجهاز. يُرجى المحاولة مرة أخرى؛ سيستخدم KeltKey الآن بيئة التنفيذ الموثوقة (TEE) في الهاتف.</string>
     <string name="error_key_invalidated">تم إتلاف مفتاح المرور هذا عند إزالة قفل الشاشة. احذفه في KeltKey وسجِّل مفتاح مرور جديدًا.</string>
     <string name="error_software_key_refused">تعذّرت حماية المفتاح بواسطة StrongBox أو TEE في الهاتف، لذا رفض KeltKey إنشاء مفتاح المرور.</string>
     <string name="error_key_generation_failed">تعذّر على KeltKey إنشاء مفتاح محميّ بواسطة StrongBox أو TEE في الهاتف. يُرجى المحاولة مرة أخرى.</string>
@@ -249,6 +249,7 @@
     <string name="picture_no_qr">لم يعثر KeltKey على أي رمز QR في هذه الصورة.</string>
     <string name="picture_unreadable">يتعذّر على KeltKey فتح هذه الصورة.</string>
     <string name="link_invalid_code">لا يحتوي هذا الرابط على رمز TOTP يمكن لتطبيق KeltKey استخدامه.</string>
+    <string name="link_not_saved">لم يتم حفظ الرمز. افتح الرابط مرة أخرى لإضافته.</string>
     <string name="received_nothing">لم يعثر KeltKey على أي صورة في المحتوى الذي تمت مشاركته.</string>
     <plurals name="received_too_many">
         <item quantity="zero">الحد الأقصى لعدد الصور التي يقرأها KeltKey في المرة الواحدة: %d.</item>
@@ -301,6 +302,15 @@
     <string name="code_ghost_warning">تم نقله إلى المهملات. أوقف المصادقة الثنائية (2FA) في %1$s الآن، وإلا فقد تفقد إمكانية الوصول.</string>
     <string name="code_key_destroyed">تم إتلاف المفتاح</string>
     <string name="code_a11y">الرمز %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="zero">الثواني المتبقية: %d</item>
+        <item quantity="one">الثواني المتبقية: %d</item>
+        <item quantity="two">الثواني المتبقية: %d</item>
+        <item quantity="few">الثواني المتبقية: %d</item>
+        <item quantity="many">الثواني المتبقية: %d</item>
+        <item quantity="other">الثواني المتبقية: %d</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s، %2$s، %3$s</string>
     <string name="code_show_a11y">عرض الرمز</string>
     <string name="copy_code">نسخ الرمز</string>
     <string name="add_code">إضافة رمز</string>
@@ -326,11 +336,9 @@
     <string name="check_hint">أدخِل هذا الرمز في ⁨%1$s⁩ لإكمال الإعداد.</string>
     <string name="show_code">عرض الرمز</string>
     <string name="show_new_code">عرض رمز جديد</string>
-    <string name="code_accepted">تم قبول الرمز</string>
-    <string name="code_rejected_retry">تم رفض الرمز، إعادة المحاولة</string>
-    <string name="code_rejected_retry_subtext">سيخزّن KeltKey المفتاح بطريقة مختلفة</string>
-    <string name="code_rejected_cancel">تم رفض الرمز، إلغاء</string>
+    <string name="code_confirm">تأكيد</string>
     <string name="code_error_software">تعذّرت حماية المفتاح بواسطة StrongBox أو TEE في الهاتف، لذا رفض KeltKey الرمز.</string>
+    <string name="code_error_selftest">احتسبت مكوّنات هذا الهاتف رمزًا خاطئًا، لذا لم يُضِفه KeltKey.</string>
     <string name="code_error_import">تعذّر على KeltKey استيراد المفتاح بحيث يكون محميًّا بواسطة StrongBox أو TEE في الهاتف. يُرجى المحاولة مرة أخرى.</string>
     <string name="code_error_save">تعذّر على KeltKey حفظ الرمز. يُرجى المحاولة مرة أخرى.</string>
     <string name="code_error_internal">حدث خطأ في KeltKey. يُرجى المحاولة مرة أخرى.</string>
@@ -374,6 +382,8 @@
     </plurals>
     <string name="import_batch_progress">تم مسح رمز QR رقم %1$d من %2$d. امسح رمز QR التالي من الملف المصدَّر.</string>
     <string name="import_batch_duplicate">سبق أن تم مسح رمز QR هذا.</string>
+    <string name="export_waiting_strongbox">جارٍ انتظار اختبار StrongBox…</string>
+    <string name="export_strongbox_unfinished">تعذّر إكمال اختبار StrongBox، لذا لم يُضِف KeltKey أي شيء من رمز QR هذا. أضِفه مرة أخرى لاحقًا.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">الإعدادات</string>
@@ -393,12 +403,18 @@
     <string name="settings_totp_heading">رموز TOTP</string>
     <string name="settings_totp_explanation">يمكن أن يحتفظ %1$s أيضًا برموز TOTP، وهي الرموز التي تُستخدم مرة واحدة وتطلبها مواقع كثيرة عند تسجيل الدخول. عند إيقاف هذه الميزة، يتم إخفاء علامة التبويب «الرموز» وتبقى رموزك محفوظة.</string>
     <string name="settings_totp_toggle">تفعيل رموز TOTP في %1$s</string>
-    <string name="settings_key_storage_heading">تخزين مفاتيح الرموز</string>
-    <string name="settings_strongbox_explanation">اختر لكل خوارزمية المكان الذي يحفظ فيه %1$s مفاتيح الرموز الجديدة. مع StrongBox، يجرّب %1$s أولاً StrongBox ويستخدم TEE إذا فشل. ينقل %1$s الخوارزمية إلى TEE من تلقاء نفسه عندما يفشل StrongBox معها: عندما يرفض StrongBox مفتاحًا، أو عندما تُرفض الرموز من StrongBox ثلاث مرات متتالية. يمكنك التبديل مرة أخرى في أي وقت. لا تتغير الرموز الحالية.</string>
     <string name="settings_start_view_heading">العرض عند البدء</string>
     <string name="settings_start_view">علامة التبويب التي يعرضها %1$s عند فتحه. ما دامت رموز TOTP غير مفعّلة، يفتح %1$s دائمًا على علامة التبويب «مفاتيح المرور».</string>
-    <string name="strongbox_off_import_failed">فشل StrongBox مع %1$s، لذا يستخدم هذا الرمز TEE. لم يعد %2$s يجرّب StrongBox لرموز %1$s الجديدة؛ ويمكنك العودة إلى StrongBox في الإعدادات.</string>
-    <string name="strongbox_off_rejected">تم رفض الرموز من StrongBox ثلاث مرات متتالية مع %1$s، لذا يستخدم هذا الرمز TEE. لم يعد %2$s يجرّب StrongBox لرموز %1$s الجديدة؛ ويمكنك العودة إلى StrongBox في الإعدادات.</string>
+    <string name="strongbox_probe_banner">جارٍ اختبار توافق StrongBox: %1$d من %2$d</string>
+    <string name="settings_hardware_heading">إمكانات الأجهزة</string>
+    <string name="settings_hardware_explanation">يختبر %1$s أنواع المفاتيح التي يمكن الاحتفاظ بها في شريحة الأمان (StrongBox) في هذا الهاتف. توضع المفاتيح الجديدة في StrongBox حيث يكون متوافقًا، وإلا تكون محميّة بواسطة بيئة التنفيذ الموثوقة (TEE) في الهاتف. يتحقّق %1$s أيضًا من كل مفتاح مرور ورمز جديد، ويعيد الاختبار بعد تحديث Android. تبقى المفاتيح الحالية في مكانها.</string>
+    <string name="hardware_kind_codes">الرموز (%1$s)</string>
+    <string name="hardware_state_supported">متوافق</string>
+    <string name="hardware_state_not_supported">غير متوافق</string>
+    <string name="hardware_state_unknown">لم يُختبر بعد</string>
+    <string name="hardware_state_testing">جارٍ الاختبار…</string>
+    <string name="hardware_retest">إعادة الاختبار</string>
+    <string name="hardware_retest_a11y">إعادة اختبار توافق StrongBox</string>
     <string name="info_passkeys_intro">تتيح لك مفاتيح المرور تسجيل الدخول إلى المواقع بدون كلمة مرور. لا يمكن تصدير مفتاح المرور في %1$s من أجهزة هاتفك المادية، لذا، ومثل مفتاح الأمان المادي، لا يمكن مزامنته ولا الاحتفاظ بنسخة احتياطية منه.</string>
     <string name="info_keltkey_intro">يحتفظ %1$s بالمفاتيح السرية لمفاتيح المرور، وكذلك لرموز TOTP إن أردت، محميّةً بواسطة أجهزة هاتفك المادية. يتم الاحتفاظ بالمفتاح، حيثما أمكن، في شريحة الأمان (StrongBox) في الهاتف؛ وإلا فهو محميّ بواسطة بيئة التنفيذ الموثوقة (TEE) في الهاتف. وفي الحالتين، لا يمكن تصدير المفتاح من الهاتف، ولا حتى بواسطة %1$s. وسرقته تتطلّب هجومًا على أجهزة الهاتف المادية أو على TEE فيه.</string>
     <string name="info_keltkey_passkeys">المفتاح الخاص لمفتاح المرور محميّ بواسطة StrongBox أو TEE في الهاتف منذ لحظة إنشائه، لذا لم يكن موجودًا في أي مكان آخر قط. وبما أنّه لا يمكن تصديره، فهو آمن بأقصى ما تسمح به أجهزة هاتفك المادية.</string>

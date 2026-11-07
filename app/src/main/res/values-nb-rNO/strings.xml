@@ -14,6 +14,7 @@
     <string name="create_entry_description">KeltKey oppbevarer passnøkkelen beskyttet av StrongBox eller TEE på denne telefonen. Den kan ikke eksporteres, synkroniseres eller sikkerhetskopieres. Sørg for at du kan logge på denne kontoen selv uten denne telefonen, for eksempel med en passnøkkel på en annen enhet.</string>
     <string name="prompt_create_title">Opprett passnøkkel for %1$s</string>
     <string name="prompt_get_title">Logg på %1$s</string>
+    <string name="prompt_strongbox_failed">StrongBox mislyktes for denne nøkkelen. Bekreft på nytt, slik at nøkkelen i stedet beskyttes av TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Appen eller nettstedet sendte en ugyldig forespørsel om passnøkkel.</string>
@@ -23,7 +24,6 @@
     <string name="error_asset_links_unavailable">KeltKey kunne ikke sjekke app-koblingene til nettstedet. Sørg for at du er koblet til internett, og prøv igjen.</string>
     <string name="error_no_screen_lock">KeltKey krever en skjermlås (PIN-kode, mønster eller passord). Angi en i Innstillinger på telefonen, og prøv igjen.</string>
     <string name="error_not_allowed">Bekreftelsen mislyktes eller tok for lang tid. Prøv igjen senere.</string>
-    <string name="error_strongbox_retry">Lagring i sikkerhetsbrikken (StrongBox) mislyktes på denne enheten. Prøv igjen; KeltKey bruker nå det pålitelige kjøremiljøet (TEE) på telefonen.</string>
     <string name="error_key_invalidated">Denne passnøkkelen ble ødelagt da skjermlåsen ble fjernet. Slett den i KeltKey, og registrer en ny.</string>
     <string name="error_software_key_refused">Den private nøkkelen kunne ikke beskyttes av StrongBox eller TEE på telefonen, så KeltKey nektet å opprette passnøkkelen.</string>
     <string name="error_key_generation_failed">KeltKey kunne ikke opprette en nøkkel beskyttet av StrongBox eller TEE på telefonen. Prøv igjen.</string>
@@ -220,6 +220,7 @@
     <string name="picture_no_qr">KeltKey fant ingen QR-kode i dette bildet.</string>
     <string name="picture_unreadable">KeltKey kan ikke åpne dette bildet.</string>
     <string name="link_invalid_code">Denne lenken inneholder ingen TOTP-kode som KeltKey kan bruke.</string>
+    <string name="link_not_saved">Koden ble ikke lagret. Åpne lenken på nytt for å legge den til.</string>
     <string name="received_nothing">KeltKey fant ikke noe bilde i det som ble delt.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey leser maks %d bilde om gangen.</item>
@@ -260,6 +261,11 @@
     <string name="code_ghost_warning">Flyttet til papirkurven. Slå av 2FA hos %1$s nå, ellers kan du miste tilgangen.</string>
     <string name="code_key_destroyed">Nøkkel ødelagt</string>
     <string name="code_a11y">Kode %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="one">%d sekund igjen</item>
+        <item quantity="other">%d sekunder igjen</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">vise koden</string>
     <string name="copy_code">Kopier kode</string>
     <string name="add_code">Legg til kode</string>
@@ -285,11 +291,9 @@
     <string name="check_hint">Skriv inn denne koden hos %1$s for å fullføre konfigureringen.</string>
     <string name="show_code">Vis kode</string>
     <string name="show_new_code">Vis ny kode</string>
-    <string name="code_accepted">Koden ble godtatt</string>
-    <string name="code_rejected_retry">Koden ble avvist, prøv igjen</string>
-    <string name="code_rejected_retry_subtext">KeltKey lagrer nøkkelen på en annen måte</string>
-    <string name="code_rejected_cancel">Koden ble avvist, avbryt</string>
+    <string name="code_confirm">Bekreft</string>
     <string name="code_error_software">Nøkkelen kunne ikke beskyttes av StrongBox eller TEE på telefonen, så KeltKey avviste koden.</string>
+    <string name="code_error_selftest">Maskinvaren på denne telefonen beregnet en feil kode, så KeltKey la den ikke til.</string>
     <string name="code_error_import">KeltKey kunne ikke importere nøkkelen slik at den er beskyttet av StrongBox eller TEE på telefonen. Prøv igjen.</string>
     <string name="code_error_save">KeltKey kunne ikke lagre koden. Prøv igjen.</string>
     <string name="code_error_internal">Noe gikk galt i KeltKey. Prøv igjen.</string>
@@ -321,6 +325,8 @@
     </plurals>
     <string name="import_batch_progress">QR-kode %1$d av %2$d er skannet. Skann den neste QR-koden i eksporten.</string>
     <string name="import_batch_duplicate">Denne QR-koden er allerede skannet.</string>
+    <string name="export_waiting_strongbox">Venter på StrongBox-testen…</string>
+    <string name="export_strongbox_unfinished">StrongBox-testen kunne ikke fullføres, så KeltKey la ikke til noe fra denne QR-koden. Legg den til på nytt senere.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Innstillinger</string>
@@ -340,12 +346,18 @@
     <string name="settings_totp_heading">TOTP-koder</string>
     <string name="settings_totp_explanation">%1$s kan også lagre TOTP-koder, engangskodene mange nettsteder ber om når du logger på. Når dette er slått av, skjules Koder-fanen, og kodene dine forblir lagret.</string>
     <string name="settings_totp_toggle">Slå på TOTP-koder i %1$s</string>
-    <string name="settings_key_storage_heading">Nøkkellagring for koder</string>
-    <string name="settings_strongbox_explanation">Velg for hver algoritme hvor %1$s lagrer nøklene til nye koder. Med StrongBox prøver %1$s først StrongBox og bruker TEE hvis det mislykkes. %1$s bytter selv en algoritme til TEE når StrongBox mislykkes for den: når StrongBox avviser en nøkkel, eller når koder fra StrongBox avvises tre ganger på rad. Du kan bytte tilbake når som helst. Eksisterende koder endres ikke.</string>
     <string name="settings_start_view_heading">Startvisning</string>
     <string name="settings_start_view">Fanen %1$s viser når appen åpnes. Så lenge TOTP-koder er slått av, åpnes %1$s alltid på Passnøkler.</string>
-    <string name="strongbox_off_import_failed">StrongBox mislyktes for %1$s, så denne koden bruker TEE. %2$s prøver ikke lenger StrongBox for nye %1$s-koder; du kan bytte tilbake til StrongBox i Innstillinger.</string>
-    <string name="strongbox_off_rejected">Koder fra StrongBox ble avvist tre ganger på rad for %1$s, så denne koden bruker TEE. %2$s prøver ikke lenger StrongBox for nye %1$s-koder; du kan bytte tilbake til StrongBox i Innstillinger.</string>
+    <string name="strongbox_probe_banner">Tester StrongBox-støtte: %1$d av %2$d</string>
+    <string name="settings_hardware_heading">Maskinvarefunksjoner</string>
+    <string name="settings_hardware_explanation">%1$s tester hvilke typer nøkler sikkerhetsbrikken (StrongBox) på denne telefonen kan lagre. Nye nøkler legges i StrongBox der det støttes, og beskyttes ellers av det pålitelige kjøremiljøet (TEE) på telefonen. %1$s sjekker også hver nye passnøkkel og kode og tester på nytt etter en Android-oppdatering. Eksisterende nøkler blir der de er.</string>
+    <string name="hardware_kind_codes">Koder (%1$s)</string>
+    <string name="hardware_state_supported">Støttes</string>
+    <string name="hardware_state_not_supported">Støttes ikke</string>
+    <string name="hardware_state_unknown">Ikke testet ennå</string>
+    <string name="hardware_state_testing">Tester…</string>
+    <string name="hardware_retest">Test på nytt</string>
+    <string name="hardware_retest_a11y">Test StrongBox-støtte på nytt</string>
     <string name="info_passkeys_intro">Med passnøkler kan du logge på nettsteder uten passord. En passnøkkel i %1$s kan ikke eksporteres fra maskinvaren i telefonen din, så akkurat som en fysisk sikkerhetsnøkkel kan den verken synkroniseres eller sikkerhetskopieres.</string>
     <string name="info_keltkey_intro">%1$s oppbevarer de hemmelige nøklene til passnøklene dine, og eventuelt til TOTP-koder, beskyttet av maskinvaren i telefonen din. Der det er mulig, ligger en nøkkel i sikkerhetsbrikken (StrongBox) på telefonen; ellers er den beskyttet av det pålitelige kjøremiljøet (TEE) på telefonen. Uansett kan nøkkelen ikke eksporteres fra telefonen, ikke engang av %1$s. Å stjele den ville kreve et angrep på telefonens maskinvare eller TEE.</string>
     <string name="info_keltkey_passkeys">Den private nøkkelen til en passnøkkel er beskyttet av StrongBox eller TEE på telefonen fra det øyeblikket den opprettes, så den har aldri eksistert noe annet sted. Fordi den ikke kan eksporteres, er den så trygg som maskinvaren i telefonen din tillater.</string>

@@ -15,6 +15,7 @@
     <string name="create_entry_description">KeltKey は、このスマートフォンの StrongBox または TEE によって保護された状態でパスキーを保管します。パスキーはエクスポート、同期、バックアップできません。このアカウントに、たとえば別のデバイスのパスキーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
     <string name="prompt_create_title">%1$s のパスキーを作成</string>
     <string name="prompt_get_title">%1$s にログイン</string>
+    <string name="prompt_strongbox_failed">この鍵では StrongBox が失敗しました。代わりに TEE で鍵を保護するため、もう一度確認してください。</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">アプリまたはウェブサイトから無効なパスキーのリクエストが送信されました。</string>
@@ -24,7 +25,6 @@
     <string name="error_asset_links_unavailable">KeltKey はウェブサイトのアプリリンクを確認できませんでした。オンラインになっていることを確認して、もう一度お試しください。</string>
     <string name="error_no_screen_lock">KeltKey には画面ロック（PIN、パターン、またはパスワード）が必要です。スマートフォンの「設定」で画面ロックを設定してから、もう一度お試しください。</string>
     <string name="error_not_allowed">認証に失敗したか、タイムアウトしました。しばらくしてからもう一度お試しください。</string>
-    <string name="error_strongbox_retry">このデバイスではセキュリティ チップ（StrongBox）への保存に失敗しました。もう一度お試しください。次回から KeltKey はスマートフォンの Trusted Execution Environment（TEE）を使用します。</string>
     <string name="error_key_invalidated">画面ロックが削除されたため、このパスキーは破棄されました。KeltKey でこのパスキーを削除し、新しいパスキーを登録してください。</string>
     <string name="error_software_key_refused">鍵をスマートフォンの StrongBox または TEE によって保護できなかったため、KeltKey はパスキーの作成を拒否しました。</string>
     <string name="error_key_generation_failed">KeltKey は、スマートフォンの StrongBox または TEE によって保護された鍵を作成できませんでした。もう一度お試しください。</string>
@@ -215,6 +215,7 @@
     <string name="picture_no_qr">KeltKey はこの画像に QR コードを見つけられませんでした。</string>
     <string name="picture_unreadable">KeltKey はこの画像を開けません。</string>
     <string name="link_invalid_code">このリンクには、KeltKey で使用できる TOTP コードが含まれていません。</string>
+    <string name="link_not_saved">コードは保存されませんでした。追加するには、もう一度リンクを開いてください。</string>
     <string name="received_nothing">KeltKey は共有された内容に画像を見つけられませんでした。</string>
     <plurals name="received_too_many">
         <item quantity="other">KeltKey が一度に読み取れる画像は %d 枚までです。</item>
@@ -252,6 +253,10 @@
     <string name="code_ghost_warning">ゴミ箱に移動しました。今すぐ %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
     <string name="code_key_destroyed">鍵は破棄されました</string>
     <string name="code_a11y">コード %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="other">残り %d 秒</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s、%2$s、%3$s</string>
     <string name="code_show_a11y">コードを表示する</string>
     <string name="copy_code">コードをコピー</string>
     <string name="add_code">コードを追加</string>
@@ -277,11 +282,9 @@
     <string name="check_hint">%1$s でこのコードを入力して設定を完了してください。</string>
     <string name="show_code">コードを表示</string>
     <string name="show_new_code">新しいコードを表示</string>
-    <string name="code_accepted">コード承認済み</string>
-    <string name="code_rejected_retry">コード拒否、再試行</string>
-    <string name="code_rejected_retry_subtext">KeltKey は鍵を別の方法で保存します</string>
-    <string name="code_rejected_cancel">コード拒否、キャンセル</string>
+    <string name="code_confirm">確認</string>
     <string name="code_error_software">鍵をスマートフォンの StrongBox または TEE によって保護できなかったため、KeltKey はコードを拒否しました。</string>
+    <string name="code_error_selftest">このスマートフォンのハードウェアが誤ったコードを計算したため、KeltKey はコードを追加しませんでした。</string>
     <string name="code_error_import">KeltKey は、スマートフォンの StrongBox または TEE によって保護されるように鍵をインポートできませんでした。もう一度お試しください。</string>
     <string name="code_error_save">KeltKey はコードを保存できませんでした。もう一度お試しください。</string>
     <string name="code_error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
@@ -310,6 +313,8 @@
     </plurals>
     <string name="import_batch_progress">QR コード %1$d / %2$d をスキャンしました。エクスポートの次の QR コードをスキャンしてください。</string>
     <string name="import_batch_duplicate">この QR コードはすでにスキャンされています。</string>
+    <string name="export_waiting_strongbox">StrongBox のテストを待っています…</string>
+    <string name="export_strongbox_unfinished">StrongBox のテストを完了できなかったため、KeltKey はこの QR コードから何も追加しませんでした。後でもう一度追加してください。</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">設定</string>
@@ -329,12 +334,18 @@
     <string name="settings_totp_heading">TOTP コード</string>
     <string name="settings_totp_explanation">%1$s は TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）も保存できます。オフにすると「コード」タブは非表示になり、コードは保存されたままになります。</string>
     <string name="settings_totp_toggle">%1$s で TOTP コードを有効にする</string>
-    <string name="settings_key_storage_heading">コードの鍵の保存先</string>
-    <string name="settings_strongbox_explanation">アルゴリズムごとに、%1$s が新しいコードの鍵を保存する場所を選択します。StrongBox の場合、%1$s はまず StrongBox を試し、失敗したときは TEE を使用します。StrongBox が失敗したアルゴリズムは、%1$s が自動的に TEE に切り替えます（StrongBox が鍵を拒否したとき、または StrongBox のコードが 3 回連続で拒否されたとき）。いつでも元に戻せます。既存のコードは変更されません。</string>
     <string name="settings_start_view_heading">起動時の表示</string>
     <string name="settings_start_view">%1$s を開いたときに表示するタブです。TOTP コードがオフの間は、%1$s は常に「パスキー」タブで開きます。</string>
-    <string name="strongbox_off_import_failed">%1$s で StrongBox が失敗したため、このコードは TEE を使用します。%2$s は新しい %1$s コードで StrongBox を試さなくなりました。「設定」でいつでも StrongBox に戻せます。</string>
-    <string name="strongbox_off_rejected">%1$s で StrongBox のコードが 3 回連続で拒否されたため、このコードは TEE を使用します。%2$s は新しい %1$s コードで StrongBox を試さなくなりました。「設定」でいつでも StrongBox に戻せます。</string>
+    <string name="strongbox_probe_banner">StrongBox のサポートをテスト中（%1$d/%2$d）</string>
+    <string name="settings_hardware_heading">ハードウェア機能</string>
+    <string name="settings_hardware_explanation">%1$s は、このスマートフォンのセキュリティ チップ（StrongBox）に保管できる鍵の種類をテストします。新しい鍵は、StrongBox がサポートしている場合は StrongBox に保管され、それ以外の場合はスマートフォンの Trusted Execution Environment（TEE）によって保護されます。%1$s は新しいパスキーとコードもすべて確認し、Android のアップデート後にもう一度テストします。既存の鍵は今の場所に残ります。</string>
+    <string name="hardware_kind_codes">コード（%1$s）</string>
+    <string name="hardware_state_supported">サポート対象</string>
+    <string name="hardware_state_not_supported">サポート対象外</string>
+    <string name="hardware_state_unknown">未テスト</string>
+    <string name="hardware_state_testing">テスト中…</string>
+    <string name="hardware_retest">再テスト</string>
+    <string name="hardware_retest_a11y">StrongBox のサポートを再テスト</string>
     <string name="info_passkeys_intro">パスキーを使うと、パスワードなしでサイトにログインできます。%1$s のパスキーはスマートフォンのハードウェアからエクスポートできないため、ハードウェア セキュリティ キーと同じように、同期もバックアップもできません。</string>
     <string name="info_keltkey_intro">%1$s は、パスキーと、必要に応じて TOTP コードの秘密鍵を、スマートフォンのハードウェアによって保護された状態で保管します。可能な場合、鍵はスマートフォンのセキュリティ チップ（StrongBox）に保管され、そうでない場合はスマートフォンの Trusted Execution Environment（TEE）によって保護されます。いずれの場合も、鍵をスマートフォンからエクスポートすることはできません（%1$s でもできません）。鍵を盗むには、スマートフォンのハードウェアまたはその TEE への攻撃が必要です。</string>
     <string name="info_keltkey_passkeys">パスキーの秘密鍵は、作成された時点からスマートフォンの StrongBox または TEE によって保護されているため、ほかの場所に存在したことはありません。エクスポートできないため、スマートフォンのハードウェアが許す限り安全です。</string>

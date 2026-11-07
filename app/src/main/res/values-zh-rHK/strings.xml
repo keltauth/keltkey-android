@@ -17,6 +17,7 @@
     <string name="create_entry_description">KeltKey 會將密鑰保存在受此手機的 StrongBox 或 TEE 保護的環境中。密鑰無法匯出、同步或備份。請確保即使沒有此手機亦能登入此帳戶，例如使用其他裝置上的密鑰。</string>
     <string name="prompt_create_title">為 %1$s 建立密鑰</string>
     <string name="prompt_get_title">登入 %1$s</string>
+    <string name="prompt_strongbox_failed">StrongBox 無法處理此金鑰。請再次確認，改由 TEE 保護此金鑰。</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">應用程式或網站傳送的密鑰要求無效。</string>
@@ -26,7 +27,6 @@
     <string name="error_asset_links_unavailable">KeltKey 無法檢查此網站的應用程式連結。請確保你已連接網絡，然後再試一次。</string>
     <string name="error_no_screen_lock">KeltKey 需要螢幕鎖定 (PIN、圖案或密碼)。請在手機的「設定」中設定螢幕鎖定，然後再試一次。</string>
     <string name="error_not_allowed">驗證失敗或逾時，請稍後再試。</string>
-    <string name="error_strongbox_retry">此裝置無法將金鑰儲存至安全芯片 (StrongBox)。請再試一次；KeltKey 現在會改用手機的可信執行環境 (TEE)。</string>
     <string name="error_key_invalidated">移除螢幕鎖定時，此密鑰已被銷毀。請在 KeltKey 中刪除此密鑰，然後註冊新的密鑰。</string>
     <string name="error_software_key_refused">此金鑰無法受手機的 StrongBox 或 TEE 保護，因此 KeltKey 拒絕建立密鑰。</string>
     <string name="error_key_generation_failed">KeltKey 無法建立受手機的 StrongBox 或 TEE 保護的金鑰。請再試一次。</string>
@@ -217,6 +217,7 @@
     <string name="picture_no_qr">KeltKey 在此圖片中找不到 QR 碼。</string>
     <string name="picture_unreadable">KeltKey 無法開啟此圖片。</string>
     <string name="link_invalid_code">此連結不含 KeltKey 可以使用的 TOTP 驗證碼。</string>
+    <string name="link_not_saved">驗證碼未儲存。請再次開啟連結來新增。</string>
     <string name="received_nothing">KeltKey 在分享的內容中找不到圖片。</string>
     <plurals name="received_too_many">
         <item quantity="other">KeltKey 一次最多讀取 %d 張圖片。</item>
@@ -254,6 +255,10 @@
     <string name="code_ghost_warning">已移至垃圾桶。請立即在 %1$s 關閉 2FA，否則你可能無法再存取帳戶。</string>
     <string name="code_key_destroyed">金鑰已銷毀</string>
     <string name="code_a11y">驗證碼 %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="other">尚餘 %d 秒</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s，%2$s，%3$s</string>
     <string name="code_show_a11y">顯示驗證碼</string>
     <string name="copy_code">複製驗證碼</string>
     <string name="add_code">新增驗證碼</string>
@@ -279,11 +284,9 @@
     <string name="check_hint">請在 %1$s 輸入此驗證碼，完成設定。</string>
     <string name="show_code">顯示驗證碼</string>
     <string name="show_new_code">顯示新的驗證碼</string>
-    <string name="code_accepted">驗證碼已獲接受</string>
-    <string name="code_rejected_retry">驗證碼被拒，重試</string>
-    <string name="code_rejected_retry_subtext">KeltKey 將改用其他方式儲存金鑰</string>
-    <string name="code_rejected_cancel">驗證碼被拒，取消</string>
+    <string name="code_confirm">確認</string>
     <string name="code_error_software">此金鑰無法受手機的 StrongBox 或 TEE 保護，因此 KeltKey 拒絕了此驗證碼。</string>
+    <string name="code_error_selftest">此手機的硬件計算出錯誤的驗證碼，因此 KeltKey 並未新增此驗證碼。</string>
     <string name="code_error_import">KeltKey 無法以受手機 StrongBox 或 TEE 保護的方式匯入此金鑰。請再試一次。</string>
     <string name="code_error_save">KeltKey 無法儲存驗證碼，請再試一次。</string>
     <string name="code_error_internal">KeltKey 發生錯誤，請再試一次。</string>
@@ -312,6 +315,8 @@
     </plurals>
     <string name="import_batch_progress">已掃瞄第 %1$d 個 QR 碼 (共 %2$d 個)。請掃瞄匯出內容的下一個 QR 碼。</string>
     <string name="import_batch_duplicate">此 QR 碼已掃瞄過。</string>
+    <string name="export_waiting_strongbox">正在等待 StrongBox 測試…</string>
+    <string name="export_strongbox_unfinished">StrongBox 測試無法完成，因此 KeltKey 並未從此 QR 碼新增任何項目。請稍後再新增一次。</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">設定</string>
@@ -331,12 +336,18 @@
     <string name="settings_totp_heading">TOTP 驗證碼</string>
     <string name="settings_totp_explanation">%1$s 亦可以儲存 TOTP 驗證碼，即許多網站在登入時要求輸入的一次性驗證碼。關閉後，「驗證碼」分頁會隱藏，你的驗證碼仍會保留。</string>
     <string name="settings_totp_toggle">在 %1$s 中啟用 TOTP 驗證碼</string>
-    <string name="settings_key_storage_heading">驗證碼金鑰儲存</string>
-    <string name="settings_strongbox_explanation">為每種演算法選擇 %1$s 儲存新驗證碼金鑰的位置。選擇 StrongBox 時，%1$s 會先嘗試使用 StrongBox，失敗時使用 TEE。當 StrongBox 對某種演算法失敗時，%1$s 會自動將該演算法切換為 TEE：StrongBox 拒絕金鑰時，或來自 StrongBox 的驗證碼連續三次被拒絕時。你隨時可以切換回來。現有的驗證碼不會改變。</string>
     <string name="settings_start_view_heading">啟動畫面</string>
     <string name="settings_start_view">%1$s 開啟時顯示的分頁。TOTP 驗證碼關閉期間，%1$s 一律在「密鑰」分頁開啟。</string>
-    <string name="strongbox_off_import_failed">StrongBox 對 %1$s 失敗，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
-    <string name="strongbox_off_rejected">來自 StrongBox 的驗證碼對 %1$s 連續三次被拒絕，因此此驗證碼使用 TEE。%2$s 不再為新的 %1$s 驗證碼嘗試使用 StrongBox；你可以在「設定」中切換回 StrongBox。</string>
+    <string name="strongbox_probe_banner">正在測試 StrongBox 支援情況：%1$d/%2$d</string>
+    <string name="settings_hardware_heading">硬件功能</string>
+    <string name="settings_hardware_explanation">%1$s 會測試此手機的安全芯片 (StrongBox) 可以存放哪些類型的金鑰。在支援的情況下，新金鑰會存放在 StrongBox 中，否則會受手機的可信執行環境 (TEE) 保護。%1$s 亦會檢查每個新的密鑰和驗證碼，並在 Android 更新後重新測試。現有的金鑰會保留在原處。</string>
+    <string name="hardware_kind_codes">驗證碼 (%1$s)</string>
+    <string name="hardware_state_supported">支援</string>
+    <string name="hardware_state_not_supported">不支援</string>
+    <string name="hardware_state_unknown">尚未測試</string>
+    <string name="hardware_state_testing">測試中…</string>
+    <string name="hardware_retest">重新測試</string>
+    <string name="hardware_retest_a11y">重新測試 StrongBox 支援情況</string>
     <string name="info_passkeys_intro">密鑰可讓你不必輸入密碼就能登入網站。%1$s 中的密鑰無法從你手機的硬件匯出，因此就像硬件安全金鑰一樣，既無法同步，亦無法備份。</string>
     <string name="info_keltkey_intro">%1$s 會將你的密鑰以及 (選用) TOTP 驗證碼的私密金鑰，保存在受手機硬件保護的環境中。在可能的情況下，金鑰會存放在手機的安全芯片 (StrongBox) 中；否則，金鑰會受手機的可信執行環境 (TEE) 保護。無論是哪一種，金鑰都無法從手機匯出，連 %1$s 亦不例外。要竊取金鑰，就必須攻擊手機的硬件或其 TEE。</string>
     <string name="info_keltkey_passkeys">密鑰的私密金鑰從建立的那一刻起就受手機的 StrongBox 或 TEE 保護，因此從未存在於其他地方。由於無法匯出，它的安全程度只受你手機硬件的限制。</string>

@@ -16,6 +16,7 @@
     <string name="create_entry_description">KeltKey는 패스키를 이 휴대전화의 StrongBox 또는 TEE에 의해 보호된 상태로 보관합니다. 패스키는 내보내기, 동기화, 백업할 수 없습니다. 이 계정에, 예를 들어 다른 기기의 패스키를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요.</string>
     <string name="prompt_create_title">%1$s의 패스키 생성</string>
     <string name="prompt_get_title">%1$s에 로그인</string>
+    <string name="prompt_strongbox_failed">이 키에서 StrongBox가 실패했습니다. 대신 TEE로 키를 보호하려면 다시 확인하세요.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">앱 또는 웹사이트에서 잘못된 패스키 요청을 보냈습니다.</string>
@@ -25,7 +26,6 @@
     <string name="error_asset_links_unavailable">KeltKey에서 웹사이트의 앱 링크를 확인할 수 없습니다. 온라인 상태인지 확인한 후 다시 시도하세요.</string>
     <string name="error_no_screen_lock">KeltKey를 사용하려면 화면 잠금(PIN, 패턴 또는 비밀번호)이 필요합니다. 휴대전화의 설정에서 화면 잠금을 설정한 후 다시 시도하세요.</string>
     <string name="error_not_allowed">인증에 실패했거나 시간이 초과되었습니다. 나중에 다시 시도하세요.</string>
-    <string name="error_strongbox_retry">이 기기에서 보안 칩(StrongBox)에 저장하지 못했습니다. 다시 시도하세요. 이제 KeltKey에서 휴대전화의 신뢰할 수 있는 실행 환경(TEE)을 사용합니다.</string>
     <string name="error_key_invalidated">화면 잠금이 삭제되어 이 패스키가 파기되었습니다. KeltKey에서 이 패스키를 삭제하고 새 패스키를 등록하세요.</string>
     <string name="error_software_key_refused">키를 휴대전화의 StrongBox 또는 TEE로 보호할 수 없어 KeltKey에서 패스키 생성을 거부했습니다.</string>
     <string name="error_key_generation_failed">KeltKey에서 휴대전화의 StrongBox 또는 TEE에 의해 보호되는 키를 만들 수 없습니다. 다시 시도하세요.</string>
@@ -216,6 +216,7 @@
     <string name="picture_no_qr">KeltKey가 이 사진에서 QR 코드를 찾지 못했습니다.</string>
     <string name="picture_unreadable">KeltKey에서 이 사진을 열 수 없습니다.</string>
     <string name="link_invalid_code">이 링크에는 KeltKey에서 사용할 수 있는 TOTP 코드가 없습니다.</string>
+    <string name="link_not_saved">코드가 저장되지 않았습니다. 추가하려면 링크를 다시 여세요.</string>
     <string name="received_nothing">KeltKey가 공유된 콘텐츠에서 사진을 찾지 못했습니다.</string>
     <plurals name="received_too_many">
         <item quantity="other">KeltKey는 한 번에 사진을 최대 %d장까지 읽습니다.</item>
@@ -253,6 +254,10 @@
     <string name="code_ghost_warning">휴지통으로 이동됨. 지금 %1$s에서 2FA를 사용 중지하세요. 그러지 않으면 액세스 권한을 잃을 수 있습니다.</string>
     <string name="code_key_destroyed">키가 파기됨</string>
     <string name="code_a11y">코드 %1$s</string>
+    <plurals name="code_time_left">
+        <item quantity="other">%d초 남음</item>
+    </plurals>
+    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">코드 표시</string>
     <string name="copy_code">코드 복사</string>
     <string name="add_code">코드 추가</string>
@@ -278,11 +283,9 @@
     <string name="check_hint">설정을 완료하려면 %1$s에 이 코드를 입력하세요.</string>
     <string name="show_code">코드 표시</string>
     <string name="show_new_code">새 코드 표시</string>
-    <string name="code_accepted">코드 승인됨</string>
-    <string name="code_rejected_retry">코드 거부됨, 다시 시도</string>
-    <string name="code_rejected_retry_subtext">KeltKey가 키를 다른 방식으로 저장합니다</string>
-    <string name="code_rejected_cancel">코드 거부됨, 취소</string>
+    <string name="code_confirm">확인</string>
     <string name="code_error_software">키를 휴대전화의 StrongBox 또는 TEE로 보호할 수 없어 KeltKey에서 코드를 거부했습니다.</string>
+    <string name="code_error_selftest">이 휴대전화의 하드웨어가 잘못된 코드를 계산하여 KeltKey에서 코드를 추가하지 않았습니다.</string>
     <string name="code_error_import">KeltKey에서 휴대전화의 StrongBox 또는 TEE에 의해 보호되도록 키를 가져올 수 없습니다. 다시 시도하세요.</string>
     <string name="code_error_save">KeltKey에서 코드를 저장하지 못했습니다. 다시 시도하세요.</string>
     <string name="code_error_internal">KeltKey에서 문제가 발생했습니다. 다시 시도하세요.</string>
@@ -311,6 +314,8 @@
     </plurals>
     <string name="import_batch_progress">QR 코드 %2$d개 중 %1$d개를 스캔했습니다. 내보내기의 다음 QR 코드를 스캔하세요.</string>
     <string name="import_batch_duplicate">이미 스캔한 QR 코드입니다.</string>
+    <string name="export_waiting_strongbox">StrongBox 테스트를 기다리는 중…</string>
+    <string name="export_strongbox_unfinished">StrongBox 테스트를 완료할 수 없어 KeltKey에서 이 QR 코드의 항목을 추가하지 않았습니다. 나중에 다시 추가하세요.</string>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">설정</string>
@@ -330,12 +335,18 @@
     <string name="settings_totp_heading">TOTP 코드</string>
     <string name="settings_totp_explanation">%1$s 앱은 많은 사이트에서 로그인할 때 요청하는 일회용 코드인 TOTP 코드도 저장할 수 있습니다. 사용 중지하면 코드 탭이 숨겨지며 코드는 그대로 저장됩니다.</string>
     <string name="settings_totp_toggle">%1$s에서 TOTP 코드 사용</string>
-    <string name="settings_key_storage_heading">코드 키 저장 위치</string>
-    <string name="settings_strongbox_explanation">알고리즘별로 %1$s 앱이 새 코드의 키를 저장할 위치를 선택합니다. StrongBox를 선택하면 %1$s 앱은 먼저 StrongBox를 시도하고 실패하면 TEE를 사용합니다. 해당 알고리즘에서 StrongBox가 실패하면 %1$s 앱이 자동으로 TEE로 전환합니다. StrongBox가 키를 거부하거나 StrongBox의 코드가 연속 3회 거부된 경우입니다. 언제든지 다시 전환할 수 있습니다. 기존 코드는 변경되지 않습니다.</string>
     <string name="settings_start_view_heading">시작 화면</string>
     <string name="settings_start_view">%1$s 앱을 열 때 표시되는 탭입니다. TOTP 코드가 꺼져 있는 동안에는 %1$s 앱이 항상 패스키 탭으로 열립니다.</string>
-    <string name="strongbox_off_import_failed">%1$s에서 StrongBox가 실패하여 이 코드는 TEE를 사용합니다. %2$s 앱은 더 이상 새 %1$s 코드에 StrongBox를 시도하지 않습니다. 설정에서 StrongBox로 다시 전환할 수 있습니다.</string>
-    <string name="strongbox_off_rejected">%1$s에서 StrongBox의 코드가 연속 3회 거부되어 이 코드는 TEE를 사용합니다. %2$s 앱은 더 이상 새 %1$s 코드에 StrongBox를 시도하지 않습니다. 설정에서 StrongBox로 다시 전환할 수 있습니다.</string>
+    <string name="strongbox_probe_banner">StrongBox 지원 테스트 중: %1$d/%2$d</string>
+    <string name="settings_hardware_heading">하드웨어 기능</string>
+    <string name="settings_hardware_explanation">%1$s 앱은 이 휴대전화의 보안 칩(StrongBox)에 보관할 수 있는 키 종류를 테스트합니다. 새 키는 지원되는 경우 StrongBox에 보관되고, 그렇지 않으면 휴대전화의 신뢰할 수 있는 실행 환경(TEE)으로 보호됩니다. %1$s 앱은 새 패스키와 코드도 모두 확인하며 Android 업데이트 후 다시 테스트합니다. 기존 키는 현재 위치에 그대로 유지됩니다.</string>
+    <string name="hardware_kind_codes">코드(%1$s)</string>
+    <string name="hardware_state_supported">지원됨</string>
+    <string name="hardware_state_not_supported">지원되지 않음</string>
+    <string name="hardware_state_unknown">아직 테스트 안 됨</string>
+    <string name="hardware_state_testing">테스트 중…</string>
+    <string name="hardware_retest">다시 테스트</string>
+    <string name="hardware_retest_a11y">StrongBox 지원 다시 테스트</string>
     <string name="info_passkeys_intro">패스키를 사용하면 비밀번호 없이 사이트에 로그인할 수 있습니다. %1$s 앱의 패스키는 휴대전화의 하드웨어에서 내보낼 수 없으므로 하드웨어 보안 키와 마찬가지로 동기화하거나 백업할 수 없습니다.</string>
     <string name="info_keltkey_intro">%1$s 앱은 패스키와, 원하는 경우 TOTP 코드의 비밀 키를 휴대전화의 하드웨어로 보호된 상태로 보관합니다. 가능한 경우 키는 휴대전화의 보안 칩(StrongBox)에 보관되며, 그렇지 않으면 휴대전화의 신뢰할 수 있는 실행 환경(TEE)에 의해 보호됩니다. 어느 경우든 키는 휴대전화에서 내보낼 수 없으며 %1$s도 내보낼 수 없습니다. 키를 훔치려면 휴대전화의 하드웨어나 TEE를 공격해야 합니다.</string>
     <string name="info_keltkey_passkeys">패스키의 비공개 키는 생성된 순간부터 휴대전화의 StrongBox 또는 TEE에 의해 보호되므로 다른 곳에 존재한 적이 없습니다. 내보낼 수 없으므로 휴대전화의 하드웨어가 허용하는 만큼 안전합니다.</string>
