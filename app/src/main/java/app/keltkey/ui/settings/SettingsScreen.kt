@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -37,7 +36,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import app.keltkey.R
 import app.keltkey.data.StartView
-import app.keltkey.totp.TotpAlgorithm
 import app.keltkey.ui.credentials.KeltKeyTopBar
 import app.keltkey.ui.onboarding.OpenPasskeySettings
 import app.keltkey.ui.onboarding.ProviderServiceLimitHint
@@ -46,15 +44,15 @@ import app.keltkey.ui.onboarding.ProviderState
 import app.keltkey.ui.onboarding.ProviderStatusRow
 
 /**
- * The Settings tab, the third main tab (setup-settings-info-tabs M7, M16, §6, §6.1). Five sections, each
+ * The Settings tab, the third main tab (setup-settings-info-tabs M7, M16, §6, §6.1). Four sections, each
  * one collapsible header with its heading that expands the explanation, followed by the controls, which
  * are shown whether the explanation is expanded or not. *Passkey provider*: its own intro, the shared setup steps
  * and the service-limit hint (M5) as explanation; below the header the status row (M29) and, while turned off or unknown, *Open passkey settings*,
  * and while KeltKey is turned on the button is the explanation's last item instead. *Attestation*: the
  * attestation paragraphs (M8) and the switch. *TOTP codes*: a brief explanation and the *Enable TOTP codes*
- * switch (M17). *Key storage for codes*: the *TEE | StrongBox* choice per algorithm (M18). *Start view*:
- * the start-view control (M19). The controls of the last two are disabled while TOTP codes are off. The
- * expansion states are hoisted into MainActivity (R5.8); no "turned off" card (M12).
+ * switch (M17). *Start view*: the start-view control (M19), disabled while TOTP codes are off. The section
+ * *Key storage for codes* is removed (strongbox-self-test M10). The expansion states are hoisted into
+ * MainActivity (R5.8); no "turned off" card (M12).
  */
 @Composable
 fun SettingsScreen(
@@ -65,8 +63,6 @@ fun SettingsScreen(
     onSendAttestationChange: (Boolean) -> Unit,
     totpEnabled: Boolean,
     onTotpEnabledChange: (Boolean) -> Unit,
-    useStrongBox: Map<TotpAlgorithm, Boolean>,
-    onUseStrongBoxChange: (TotpAlgorithm, Boolean) -> Unit,
     startView: StartView,
     onStartViewChange: (StartView) -> Unit,
     providerExplained: Boolean,
@@ -75,16 +71,12 @@ fun SettingsScreen(
     onToggleAttestationExplained: () -> Unit,
     totpExplained: Boolean,
     onToggleTotpExplained: () -> Unit,
-    keyStorageExplained: Boolean,
-    onToggleKeyStorageExplained: () -> Unit,
     startViewExplained: Boolean,
     onToggleStartViewExplained: () -> Unit,
     onOpenInfo: () -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
     val productName = stringResource(R.string.product_name)
-    // Material 3's disabled content colour for the algorithm labels while TOTP codes are off (§6.1).
-    val disabledLabelColor = if (totpEnabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
     Scaffold(
         topBar = { KeltKeyTopBar(onOpenInfo) },
         bottomBar = navigationBar,
@@ -139,34 +131,8 @@ fun SettingsScreen(
                 // Always enabled (M17).
                 SwitchRow(stringResource(R.string.settings_totp_toggle, productName), totpEnabled, onTotpEnabledChange)
             }
-            // The headers of the last two sections stay expandable while TOTP codes are off; only their
-            // controls are disabled (M17, §6.1).
-            SettingsSection(
-                stringResource(R.string.settings_key_storage_heading),
-                keyStorageExplained,
-                onToggleKeyStorageExplained,
-                explanation = { Text(stringResource(R.string.settings_strongbox_explanation, productName)) },
-            ) {
-                TotpAlgorithm.entries.forEach { alg ->
-                    val on = useStrongBox.getValue(alg)
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(alg.labelRes), color = disabledLabelColor)
-                        val options = listOf(false to R.string.security_level_tee, true to R.string.security_level_strongbox)
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                            options.forEachIndexed { index, (toStrongBox, label) ->
-                                SegmentedButton(
-                                    selected = on == toStrongBox,
-                                    // Tapping the selected option is no change (T12).
-                                    onClick = { if (on != toStrongBox) onUseStrongBoxChange(alg, toStrongBox) },
-                                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                                    enabled = totpEnabled,
-                                    label = { Text(stringResource(label)) },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            // The header of *Start view* stays expandable while TOTP codes are off; only its control is
+            // disabled (setup-settings-info-tabs M17, §6.1).
             SettingsSection(
                 stringResource(R.string.settings_start_view_heading),
                 startViewExplained,

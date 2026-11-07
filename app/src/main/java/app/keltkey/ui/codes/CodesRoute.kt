@@ -36,7 +36,8 @@ import app.keltkey.ui.credentials.trashSectionExpanded
  * state-driven composition shows one [CodesScreen] at a time; the selected id is kept here (G1). The
  * search text and the trash expansion come from `MainActivity` (M13, T13), the open row from
  * `CodesViewModel` (§8.2), the pending entry, the check state and the received result from [addVm] (§7).
- * [CodesScreen.CHECK] shows only while [AddCodeViewModel.pending] is set and [CodesScreen.RESULT] only
+ * [CodesScreen.CHECK] shows only while [AddCodeViewModel.pending] is set and not a link code
+ * (strongbox-self-test §7.3), and [CodesScreen.RESULT] only
  * while [AddCodeViewModel.received] is set, so after a save, a discard or a process restore they fall
  * back to the list. The photo picker is registered here (T31). "+" goes by [plusTarget], *Use camera instead* by [useCameraTarget], with the
  * camera permission state `MainActivity` computes at each tap ([checkCamera], M35, T21).
@@ -120,22 +121,13 @@ fun CodesRoute(
     val resources = LocalResources.current
     // One effect derives the add screen from both states, whatever the order in which they arrive: a
     // pending entry opens the check screen, a received result the result screen; without them, both
-    // fall back to the list (§7.1).
+    // fall back to the list (§7.1). A link code has no check screen: its result screen stays while its
+    // prompt runs (strongbox-self-test §7.3).
     LaunchedEffect(screen, pending, received) {
         when {
-            pending != null -> if (screen != CodesScreen.CHECK) { screen = CodesScreen.CHECK; selectedId = null }
+            pending?.direct == false -> if (screen != CodesScreen.CHECK) { screen = CodesScreen.CHECK; selectedId = null }
             received != null -> if (screen != CodesScreen.RESULT) { screen = CodesScreen.RESULT; selectedId = null }
             screen == CodesScreen.CHECK || screen == CodesScreen.RESULT -> screen = CodesScreen.LIST
-        }
-    }
-    // A code saved straight from a link (M45): its management screen opens once the list holds it.
-    val openAfterSave by addVm.openAfterSave.collectAsStateWithLifecycle()
-    LaunchedEffect(openAfterSave, items) {
-        val id = openAfterSave ?: return@LaunchedEffect
-        if (items?.any { it.entity.id == id } == true) {
-            selectedId = id
-            screen = CodesScreen.DETAIL
-            addVm.openedAfterSave()
         }
     }
     // After a save: the delete-the-picture reminder (M42) and the opt-in icon offer (M48), until OK.
@@ -218,9 +210,8 @@ fun CodesRoute(
             onPrompt = onCheckPrompt,
             onCopy = onCopyCheck,
             onExpired = addVm::codeExpired,
-            onAccept = addVm::accept,
-            onRetry = addVm::rejectRetry,
-            onCancel = addVm::rejectCancel,
+            onConfirm = addVm::confirm,
+            onCancel = addVm::cancel,
         )
     } else if (resultShown != null) {
         ResultScreen(

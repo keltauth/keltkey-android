@@ -62,7 +62,7 @@ class AppContainer(context: Context) {
             totpKeyStore,
             totpRepository,
             settings,
-            totpSettings,
+            hardwareCapabilities,
             totpKeyCleanup,
             hasStrongBox = hasStrongBox,
         )

@@ -27,6 +27,12 @@ fun truncate(hmac: ByteArray, digits: Int): String {
 /** End of the time step [step], in epoch milliseconds. */
 fun expiresAt(step: Long, periodSeconds: Int): Long = (step + 1) * periodSeconds * 1000
 
+/** Whole seconds left until [expiresAt], rounded up and never below 0 (strongbox-self-test §8.2). */
+fun secondsLeft(expiresAt: Long, nowMillis: Long): Int {
+    val millis = expiresAt - nowMillis
+    return if (millis <= 0) 0 else ((millis + 999) / 1000).toInt()
+}
+
 /** The code in two halves for display: "123 456", "1234 5678". */
 fun grouped(code: String): String = code.substring(0, code.length / 2) + " " + code.substring(code.length / 2)
 

@@ -166,7 +166,8 @@ private fun CameraResult(scan: ScanState, onScanAgain: () -> Unit, onDone: () ->
             } else {
                 Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_next)) }
             }
-            ScanState.Importing, is ScanState.TooMany -> Unit  // the camera never produces TooMany
+            // Back leaves while an import runs or waits; the camera never produces TooMany.
+            ScanState.Importing, ScanState.WaitingForStrongBox, is ScanState.TooMany -> Unit
         }
     }
 }

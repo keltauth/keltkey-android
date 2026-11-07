@@ -1,5 +1,6 @@
 package app.keltkey.ui.codes
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,14 +31,18 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,14 +52,13 @@ import app.keltkey.totp.PendingEntry
 import app.keltkey.totp.grouped
 
 /**
- * The check screen (totp-codes §7.6, M8, R4): the hint, then the code with its countdown bar and copy
- * control as on an open row (§8.3), or *Show code* / *Show new code* in its place, then the verdicts.
- * *Code accepted* and *Code rejected, retry* are enabled only once a code of the current key was shown;
- * *Code rejected, cancel* and back always are. The automatic prompt starts once per key. When KeltKey
- * turned the algorithm's StrongBox switch off, an inline panel below the hint says so, never a dialog
- * (setup-settings-info-tabs M18, T13).
- * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps. A code read from
- * a picture shows the `picture_delete_code` card above the hint for the whole check (M42).
+ * The check screen (strongbox-self-test §7.2, M13, R8; totp-codes §7.6, R4): the hint, then, while the
+ * StrongBox key failed its self-test, the `prompt_strongbox_failed` line (R2.6), then the code with its
+ * countdown bar and copy control as on an open row (totp-codes §8.3), or *Show code* / *Show new code* in
+ * its place, then the backup reminder, *Confirm* and *Cancel*. *Confirm* is enabled once a code was
+ * shown; *Cancel* and back always are. The automatic prompt starts once per key. When a code appears,
+ * the focus moves to it, and TalkBack reads the code, the time left and the name (R11.4, T14).
+ * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps.
  */
 @OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar
 @Composable
@@ -70,8 +74,9 @@ fun CheckScreen(
     onPrompt: () -> Unit,
     onCopy: (ShownCode) -> Unit,
     onExpired: (ShownCode) -> Unit,
-    onAccept: () -> Unit,
-    onRetry: () -> Unit,
+    /** *Confirm*: saves the entry. */
+    onConfirm: () -> Unit,
+    /** *Cancel*: deletes the key, saves nothing. */
     onCancel: () -> Unit,
 ) {
     val currentOnAutoPrompt by rememberUpdatedState(onAutoPrompt)
@@ -87,8 +92,7 @@ fun CheckScreen(
     }
     val unnamed = stringResource(R.string.code_unnamed)
     val name = pendingName(pending, unnamed)
-    val algorithm = stringResource(pending.algorithm.labelRes)
-    val verdicts = CheckFlow.verdictsEnabled(state) && !busy
+    val confirmEnabled = CheckFlow.confirmEnabled(state) && !busy
 
     Scaffold(
         topBar = {
@@ -111,11 +115,7 @@ fun CheckScreen(
                 stringResource(R.string.check_hint, pending.issuer.ifBlank { name }),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            state.strongBoxNotice?.let { notice ->
-                val text = when (notice) {
-                    StrongBoxNotice.IMPORT_FAILED -> R.string.strongbox_off_import_failed
-                    StrongBoxNotice.REJECTED -> R.string.strongbox_off_rejected
-                }
+            if (state.strongBoxFailed) {
                 Card(
                     Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -123,24 +123,35 @@ fun CheckScreen(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     ),
                 ) {
-                    Text(
-                        stringResource(text, algorithm, stringResource(R.string.product_name)),
-                        Modifier.padding(16.dp),
-                    )
+                    Text(stringResource(R.string.prompt_strongbox_failed), Modifier.padding(16.dp))
                 }
             }
             Card(Modifier.fillMaxWidth()) {
                 if (code != null) {
+                    val focus = remember { FocusRequester() }
+                    val seconds = rememberSecondsLeft(code.expiresAt)
+                    val spoken = stringResource(
+                        R.string.code_open_row_a11y,
+                        stringResource(R.string.code_a11y, code.code.toList().joinToString(" ")),
+                        pluralStringResource(R.plurals.code_time_left, seconds, seconds),
+                        name,
+                    )
                     Row(
                         Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(Modifier.weight(1f)) {
+                        // The node TalkBack reads (code, time left, name) takes the focus; the copy control
+                        // stays a node of its own after it (T14).
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .focusRequester(focus)
+                                .focusable()
+                                .clearAndSetSemantics { contentDescription = spoken },
+                        ) {
                             Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            val spoken = stringResource(R.string.code_a11y, code.code.toList().joinToString(" "))
                             Text(
                                 grouped(code.code),
-                                Modifier.semantics { contentDescription = spoken },
                                 style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
                                 maxLines = 1,
                             )
@@ -150,6 +161,8 @@ fun CheckScreen(
                         }
                     }
                     CountdownBar(code.expiresAt, code.periodMillis, MaterialTheme.colorScheme.primary)
+                    // Each new code after a prompt (the code goes from none to one) takes the focus.
+                    LaunchedEffect(code) { focus.requestFocus() }
                 } else {
                     Column(
                         Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(16.dp),
@@ -166,26 +179,18 @@ fun CheckScreen(
             }
             // In the reading path to the button, while the site usually still shows the QR code (M49).
             BackupReminder()
-            Button(onClick = onAccept, enabled = verdicts, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.code_accepted))
+            Button(onClick = onConfirm, enabled = confirmEnabled, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.code_confirm))
             }
-            when (state.key) {
-                CheckKey.STRONGBOX -> OutlinedButton(onClick = onRetry, enabled = verdicts, modifier = Modifier.fillMaxWidth()) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.code_rejected_retry))
-                        Text(stringResource(R.string.code_rejected_retry_subtext), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-                CheckKey.TEE -> OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.code_rejected_cancel))
-                }
+            OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.cancel))
             }
         }
     }
 }
 
 /**
- * The backup reminder (totp-codes M49): a warning sign and one sentence, directly above *Code accepted*
+ * The backup reminder (totp-codes M49): a warning sign and one sentence, directly above *Confirm*
  * and at the top of a link's after-save dialog. The sign is decorative; the sentence says it.
  */
 @Composable

@@ -14,7 +14,7 @@ import javax.crypto.SecretKey
 import javax.crypto.SecretKeyFactory
 
 /**
- * HMAC keys of TOTP entries in Android Keystore (totp-codes §5.2, T5, M5, M7, M10). Imports a
+ * HMAC keys of TOTP entries in Android Keystore (totp-codes §5.2, T5, M7, M10; strongbox-self-test M4). Imports a
  * secret into StrongBox or the TEE with the passkeys' authentication parameters. A StrongBox import
  * reads no `KeyInfo`, because Android imports a StrongBox-backed key into StrongBox or throws; a TEE
  * import reads the actual level and refuses software keys (setup-settings-info-tabs M33). All
@@ -142,11 +142,8 @@ class TotpKeyStore {
     companion object {
         const val ALIAS_PREFIX = "kt_"
 
-        /** The StrongBox alias of entry [id]. */
-        fun strongBoxAlias(id: String) = "${ALIAS_PREFIX}${id}_sb"
-
-        /** The TEE alias of entry [id]. */
-        fun teeAlias(id: String) = "${ALIAS_PREFIX}${id}_tee"
+        /** The one alias of entry [id] (strongbox-self-test §6.2); rows saved earlier keep their stored alias. */
+        fun alias(id: String) = "${ALIAS_PREFIX}$id"
 
         /**
          * The HMAC of [message] in software (strongbox-self-test T10): `Mac` initialised with the

@@ -21,16 +21,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.keltkey.R
 import app.keltkey.data.TotpChannel
+import app.keltkey.keystore.HardwareCapabilities
+import app.keltkey.keystore.KeyKind
+import app.keltkey.keystore.of
 import app.keltkey.totp.EntryText
 import app.keltkey.totp.ImportReport
-import app.keltkey.totp.KeptKey
+import app.keltkey.totp.MigrationEntry
 import app.keltkey.totp.MigrationPart
 import app.keltkey.totp.PendingEntry
 import app.keltkey.totp.PictureText
 import app.keltkey.totp.ScannedText
+import app.keltkey.totp.SelfTest
 import app.keltkey.totp.TotpImporter
 import app.keltkey.totp.TotpKeyException
-import app.keltkey.totp.TotpSettings
 import app.keltkey.totp.TotpSource
 import app.keltkey.totp.counterBytes
 import app.keltkey.totp.expiresAt
@@ -45,8 +48,10 @@ import javax.crypto.Mac
 class AddError(@param:StringRes val text: Int, val toList: Boolean)
 
 /**
- * Adding a code (totp-codes §7): the import of a scanned or typed entry, the pending entry between the
- * imports and the verdict, and the check screen's [CheckFlow] state (T12). Activity-scoped:
+ * Adding a code (totp-codes §7; strongbox-self-test §7): the import of a scanned, typed or linked entry,
+ * the pending entry between its import and its save, its self-test after the first prompt, the check
+ * screen's [CheckFlow] state (totp-codes T12), and the wait of an export part for the StrongBox probe
+ * (strongbox-self-test T11). Activity-scoped:
  * `MainActivity` creates it with `by viewModels`, so a rotation keeps the pending entry and the check
  * state, and `onStop`, the check prompt and the `FLAG_SECURE` expression reach this instance. Never
  * saved state: a process death loses the pending entry, and the next start removes its aliases (M11).
@@ -57,12 +62,15 @@ class AddError(@param:StringRes val text: Int, val toList: Boolean)
  */
 class AddCodeViewModel(
     private val importer: TotpImporter,
-    private val totpSettings: TotpSettings,
+    /** The StrongBox states an export part waits for (strongbox-self-test §7.4). */
+    private val capabilities: HardwareCapabilities,
+    /** Whether the StrongBox probe runs: `StrongBoxProbe.running`. */
+    private val probeRunning: StateFlow<Boolean>,
     /** Reads one received picture (§6.6): `QrImageReader.read`. */
     private val readPicture: suspend (Uri) -> PictureText,
     /** KeltKey's package name: a picture URI of KeltKey's own authorities is never opened (§7.7). */
     private val ownPackage: String,
-    /** After *Code accepted* saved [PendingEntry]: `MainActivity` fetches a typed entry's site icon (§10.4). */
+    /** After *Confirm* saved [PendingEntry]: `MainActivity` fetches a typed entry's site icon (§10.4). */
     private val onSaved: (PendingEntry) -> Unit,
     /** The user's ticked choices of an icon offer (M48): `MainActivity` hands them to `FaviconService`. */
     private val applyIconOffer: (IconOffer, download: Boolean, setDomain: Boolean) -> Unit,
@@ -75,7 +83,10 @@ class AddCodeViewModel(
 
     private val _pending = MutableStateFlow<PendingEntry?>(null)
 
-    /** The entry between its imports and the verdict; the check screen shows only while it is set (§7.1). */
+    /**
+     * The entry between its import and its save; the check screen shows only while it is set and not
+     * [PendingEntry.direct] (§7.1; strongbox-self-test §7.3).
+     */
     val pending: StateFlow<PendingEntry?> = _pending.asStateFlow()
 
     private val _check = MutableStateFlow<CheckState?>(null)
@@ -108,16 +119,22 @@ class AddCodeViewModel(
      */
     private var batch: Batch? = null
 
-    /** A *Code accepted* save is running; [leave] then leaves its aliases to it. Main thread. */
+    /** A save is running; [leave] then leaves its key to it. Main thread. */
     private var saving = false
 
-    private val _openAfterSave = MutableStateFlow<String?>(null)
+    /**
+     * The export part waiting for the StrongBox probe (strongbox-self-test T11), or null; [leave]
+     * destroys its secrets at once. Main thread.
+     */
+    private var waiting: MigrationPart? = null
+
+    private val _openAfterSave = MutableStateFlow<OpenAfterSave?>(null)
 
     /**
-     * The id of a code saved straight from a link (M45), whose management screen opens as the feedback;
-     * [openedAfterSave] clears it once the screen is shown.
+     * A code saved straight from a link (strongbox-self-test M14, T12), whose row opens on the Codes
+     * list with the code from its self-test; [openedAfterSave] clears it once the row is open.
      */
-    val openAfterSave: StateFlow<String?> = _openAfterSave.asStateFlow()
+    val openAfterSave: StateFlow<OpenAfterSave?> = _openAfterSave.asStateFlow()
 
     private val _afterSave = MutableStateFlow<AfterSave?>(null)
 
@@ -163,29 +180,31 @@ class AddCodeViewModel(
     }
 
     /**
-     * *Continue* on the text screen (§7.4): imports [source] for the check screen. The secret is zeroed
-     * by `importForCheck` on every path; the start is undispatched, so its `use { }` is entered before
-     * anything can cancel this job. The secret field is cleared once the import started.
+     * *Continue* on the text screen (§7.4): imports [source] for the check screen. `importForCheck`
+     * zeroes the secret on every failure and hands it to the pending entry on success; the start is
+     * undispatched, so the import is entered before anything can cancel this job. The secret field is
+     * cleared once the import started.
      */
     fun startTyped(source: TotpSource, domain: String?) {
         if (_busy.value) {
             source.secret.destroy()
             return
         }
-        importForCheck(source, domain) { _error.value = it }
+        importForCheck(source, domain, direct = false) { _error.value = it }
         secretText = ""
     }
 
     /**
-     * Imports a scanned or typed [source] for the check screen in a job of its own (§7.3); a result of
-     * an older [generation] is discarded. [onFailed] gets the message of a failure that still applies.
+     * Imports a scanned, typed or ([direct]) linked [source] in a job of its own (§7.3); a result of an
+     * older [generation] is discarded. A direct entry keeps the result screen at `Importing` while its
+     * prompt runs (strongbox-self-test §7.3). [onFailed] gets the message of a failure that still applies.
      */
-    private fun importForCheck(source: TotpSource, domain: String?, onFailed: (AddError) -> Unit) {
+    private fun importForCheck(source: TotpSource, domain: String?, direct: Boolean, onFailed: (AddError) -> Unit) {
         val started = generation
         _busy.value = true
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val result = try {
-                importer.importForCheck(source, domain)
+                importer.importForCheck(source, domain, direct)
             } catch (e: TotpKeyException) {
                 // TotpKeyStore and TotpImporter logged the cause.
                 if (!CheckFlow.isStale(started, generation)) {
@@ -210,9 +229,9 @@ class AddCodeViewModel(
             }
             _busy.value = false
             _scan.value = null
-            _received.value = null
+            if (!direct) _received.value = null
             _pending.value = result
-            _check.value = CheckFlow.enter(result.strongBoxSucceeded, result.strongBoxFailed)
+            _check.value = CheckFlow.enter()
         }
     }
 
@@ -227,8 +246,9 @@ class AddCodeViewModel(
 
     /**
      * The one dispatcher for a camera scan, a decoded picture and a link (§7.3, §7.7), by
-     * [ScannedText.classify]: a TOTP code goes to the check screen, an export part is imported at once
-     * (T9), anything else is a message. [sink] is the screen state it writes: the camera's [scan], or
+     * [ScannedText.classify]: a TOTP code goes to the check screen, or from a link straight to its prompt
+     * (strongbox-self-test M14), an export part is imported once its StrongBox states are known (T9;
+     * strongbox-self-test M12), anything else is a message. [sink] is the screen state it writes: the camera's [scan], or
      * [received] for pictures and links. The text is never logged or kept.
      */
     private fun dispatch(text: String, channel: TotpChannel, sink: (ScanState?) -> Unit) {
@@ -236,11 +256,9 @@ class AddCodeViewModel(
         Log.i(TAG, "TOTP: scanned ${scanned.javaClass.simpleName}")
         val link = channel == TotpChannel.SHARED_LINK
         when (scanned) {
-            is ScannedText.Totp -> if (link) {
-                importDirect(scanned.source, sink)
-            } else {
+            is ScannedText.Totp -> {
                 sink(ScanState.Importing)
-                importForCheck(scanned.source, domain = null) { e ->
+                importForCheck(scanned.source, domain = null, direct = link) { e ->
                     if (e.toList) {
                         sink(null)
                         _error.value = e
@@ -258,58 +276,19 @@ class AddCodeViewModel(
     }
 
     /**
-     * A single code from a link (M45): saved at once into the TEE without the check screen; then its
-     * management screen opens ([openAfterSave]). A failure is a message on the result screen.
+     * One QR code of an export (§7.3, T9), with the batch rules: imported and saved by the StrongBox
+     * states (strongbox-self-test M12); a part of the tracked batch that is already done destroys its
+     * secrets and imports nothing; a part of another batch replaces the tracked one. The tracked batch
+     * lives until *Done*, another batch, or the end of the process. A part that is not
+     * [MigrationPart.isTrackable] ends any tracked batch and is imported without being tracked.
+     *
+     * While an algorithm of the part is *unknown*, the part waits in [waiting] for the probe, with
+     * `WaitingForStrongBox` in [sink] (strongbox-self-test §7.4, T11): [leave] makes it [PartResult.Stale];
+     * a probe that ends without the states makes it [PartResult.StrongBoxUnfinished] with its secrets
+     * destroyed. Either unmarks the part, so it can be scanned again. Never reads or writes
+     * [generation], [busy], [scan], [received] or [error]; [sink] is its only screen state.
      */
-    private fun importDirect(source: TotpSource, sink: (ScanState?) -> Unit) {
-        val started = generation
-        val issuer = source.issuer
-        val imageUrl = source.imageUrl
-        _busy.value = true
-        sink(ScanState.Importing)
-        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val id = try {
-                importer.importDirect(source)
-            } catch (e: TotpKeyException) {
-                if (!CheckFlow.isStale(started, generation)) {
-                    _busy.value = false
-                    val error = importError(e.reason)
-                    if (error.toList) {
-                        sink(null)
-                        _error.value = error
-                    } else {
-                        sink(ScanState.Message(error.text))
-                    }
-                }
-                return@launch
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "TOTP: direct import failed (${e.javaClass.simpleName})")
-                if (!CheckFlow.isStale(started, generation)) {
-                    _busy.value = false
-                    sink(ScanState.Message(R.string.code_error_import))
-                }
-                return@launch
-            }
-            val offer = iconOffer(id, imageUrl, issuer, domain = null)
-            if (CheckFlow.isStale(started, generation)) return@launch    // saved; the user went elsewhere
-            _busy.value = false
-            sink(null)
-            _openAfterSave.value = id
-            showAfterSave(id, Reminder.NONE, offer, backup = true)   // a link had no check screen (M49)
-        }
-    }
-
-    /**
-     * One QR code of an export (§7.3, T9), with the batch rules and without touching any screen state:
-     * imported at once into the TEE and saved; a part of the tracked batch that is already done
-     * destroys its secrets and imports nothing; a part of another batch replaces the tracked one. The
-     * tracked batch lives until *Done*, another batch, or the end of the process. A part that is not
-     * [MigrationPart.isTrackable] ends any tracked batch and is imported without being tracked. Never
-     * reads or writes [generation], [busy], [scan], [received] or [error].
-     */
-    private suspend fun importPartAwait(part: MigrationPart, channel: TotpChannel): PartResult {
+    private suspend fun importPartAwait(part: MigrationPart, channel: TotpChannel, sink: (ScanState?) -> Unit): PartResult {
         val tracked = when {
             !part.isTrackable -> Batch(part.batchId, part.batchSize).also { batch = null }
             else -> batch?.takeIf { it.id == part.batchId && it.size == part.batchSize }
@@ -322,6 +301,34 @@ class AddCodeViewModel(
         // Marked at once, so a rescan of this part while it imports (after leaving and returning) is a
         // duplicate; a failed import unmarks it.
         tracked.done += part.batchIndex
+        val kinds = part.entries.filter { it.kind == MigrationEntry.Kind.TOTP }.map { KeyKind.of(it.algorithm) }.toSet()
+        if (!capabilities.statesKnown(kinds)) {
+            Log.i(TAG, "TOTP: export part ${part.batchIndex + 1}/${part.batchSize} waits for the StrongBox probe")
+            sink(ScanState.WaitingForStrongBox)
+            waiting = part
+            val known = try {
+                capabilities.awaitKnown(kinds, probeRunning)
+            } catch (e: CancellationException) {
+                if (waiting === part) waiting = null
+                part.entries.forEach { it.secret?.destroy() }
+                tracked.done -= part.batchIndex
+                throw e
+            }
+            if (waiting !== part) {
+                // leave() destroyed the secrets already.
+                part.entries.forEach { it.secret?.destroy() }
+                tracked.done -= part.batchIndex
+                return PartResult.Stale
+            }
+            waiting = null
+            if (!known) {
+                Log.i(TAG, "TOTP: StrongBox probe ended without a result; export part ${part.batchIndex + 1}/${part.batchSize} not imported")
+                part.entries.forEach { it.secret?.destroy() }
+                tracked.done -= part.batchIndex
+                return PartResult.StrongBoxUnfinished
+            }
+            sink(ScanState.Importing)
+        }
         val report = try {
             importer.importExported(part, channel)
         } catch (e: TotpKeyException) {
@@ -348,7 +355,8 @@ class AddCodeViewModel(
         _busy.value = true
         sink(ScanState.Importing)
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val result = importPartAwait(part, channel)
+            val result = importPartAwait(part, channel, sink)
+            if (result is PartResult.Stale) return@launch
             if (CheckFlow.isStale(started, generation)) {
                 Log.i(TAG, "TOTP: export part finished after the user left; no report")
                 return@launch
@@ -359,6 +367,8 @@ class AddCodeViewModel(
                     ScanState.Report(result.report.saved, result.report.hotp, result.report.invalid, result.done, result.size, reminder),
                 )
                 is PartResult.Duplicate -> sink(ScanState.Duplicate(result.done, result.size, reminder))
+                PartResult.StrongBoxUnfinished -> sink(ScanState.Message(R.string.export_strongbox_unfinished, reminder))
+                PartResult.Stale -> Unit
                 is PartResult.Failed -> if (result.reason == TotpKeyException.Reason.WELCOME_NOT_ACCEPTED) {
                     sink(null)
                     _error.value = importError(result.reason)
@@ -435,12 +445,24 @@ class AddCodeViewModel(
                         }
                         is ScannedText.Migration -> {
                             exportRead = true
-                            when (val result = importPartAwait(scanned.part, channel)) {
+                            when (val result = importPartAwait(scanned.part, channel, sink)) {
                                 is PartResult.Imported -> {
                                     reports += result.report
                                     PictureOutcome.IMPORTED
                                 }
                                 is PartResult.Duplicate -> PictureOutcome.OTHER
+                                PartResult.Stale -> return@launch
+                                PartResult.StrongBoxUnfinished -> {
+                                    if (!CheckFlow.isStale(started, generation)) {
+                                        sink(
+                                            ScanState.Message(
+                                                R.string.export_strongbox_unfinished,
+                                                reminder(channel, exportRead = true, codeRead = false),
+                                            ),
+                                        )
+                                    }
+                                    return@launch
+                                }
                                 is PartResult.Failed -> {
                                     if (CheckFlow.isStale(started, generation)) {
                                         Log.i(TAG, "Receive: left; ${uris.size - i - 1} pictures not read")
@@ -500,7 +522,8 @@ class AddCodeViewModel(
 
     /** *Scan again* / *Scan next code*: the camera screen scans with a fresh analyzer. */
     fun scanAgain() {
-        if (_scan.value is ScanState.Importing) return
+        val s = _scan.value
+        if (s is ScanState.Importing || s is ScanState.WaitingForStrongBox) return
         _scan.value = null
     }
 
@@ -516,25 +539,22 @@ class AddCodeViewModel(
         else -> AddError(R.string.code_error_import, toList = false)
     }
 
-    /** The alias whose code the check screen shows now, or null without a pending entry. */
-    fun checkAlias(): String? {
-        val p = _pending.value ?: return null
-        return when (_check.value?.key) {
-            CheckKey.STRONGBOX -> p.strongBoxAlias
-            CheckKey.TEE -> p.teeAlias
-            null -> null
-        }
-    }
+    /** The alias of the pending entry's key, or null without a pending entry (strongbox-self-test §6.2). */
+    fun checkAlias(): String? = _pending.value?.alias
 
-    /** The check screen's automatic prompt starts (one per key, §7.6); a rotation does not repeat it. */
+    /** The automatic prompt starts (one per key, §7.6); a rotation does not repeat it. */
     fun autoPromptStarted() {
         _check.value = _check.value?.let(CheckFlow::autoPromptStarted)
     }
 
     /**
-     * The check prompt for [alias] succeeded with [mac] (T7): reads the wall clock now, computes the code,
-     * zeroes the HMAC output and shows the code. Returns false when the result no longer applies (the
-     * user left or the key changed during the prompt) or no code could be computed. Main thread.
+     * The check prompt for [alias] succeeded with [mac] (T7): reads the wall clock now and, while the
+     * entry holds its secret, runs the self-test (strongbox-self-test §6.3, §7.2): `Passed` shows its
+     * code, `RetryOnTee` prompts again for the TEE key, `Refused` shows `code_error_selftest` and leaves.
+     * Once the secret is gone (*Show new code*), the code is computed from [mac] alone and the HMAC output
+     * zeroed. A link code is saved after `Passed` and opens on the list ([saveDirect]). Returns true when
+     * a code shows on the check screen; false when the result no longer applies (the user left during the
+     * prompt), no code could be computed, or the code shows elsewhere. Main thread.
      */
     suspend fun codeShown(alias: String, startedGeneration: Int, mac: Mac): Boolean {
         val p = _pending.value ?: return false
@@ -542,12 +562,31 @@ class AddCodeViewModel(
         val now = wallClock()
         val step = timeStep(now, p.periodSeconds)
         val code = try {
-            withContext(Dispatchers.IO) {
-                val hmac = mac.doFinal(counterBytes(step))
-                try {
-                    truncate(hmac, p.digits)
-                } finally {
-                    hmac.fill(0)
+            if (p.secretHeld) {
+                when (val result = importer.selfTest(p, mac, step)) {
+                    is SelfTest.Passed -> result.code
+                    SelfTest.RetryOnTee -> {
+                        if (!CheckFlow.isStale(startedGeneration, generation) && _pending.value === p) {
+                            _check.value = _check.value?.let(CheckFlow::retryOnTee)
+                        }
+                        return false
+                    }
+                    SelfTest.Refused -> {
+                        if (!CheckFlow.isStale(startedGeneration, generation) && _pending.value === p) {
+                            _error.value = AddError(R.string.code_error_selftest, toList = true)
+                            leave()
+                        }
+                        return false
+                    }
+                }
+            } else {
+                withContext(Dispatchers.IO) {
+                    val hmac = mac.doFinal(counterBytes(step))
+                    try {
+                        truncate(hmac, p.digits)
+                    } finally {
+                        hmac.fill(0)
+                    }
                 }
             }
         } catch (e: CancellationException) {
@@ -559,12 +598,58 @@ class AddCodeViewModel(
         }
         if (CheckFlow.isStale(startedGeneration, generation) || checkAlias() != alias) return false
         val shown = ShownCode(code, expiresAt(step, p.periodSeconds), p.periodSeconds * 1000L)
+        if (p.direct) {
+            saveDirect(p, shown, now)
+            return false
+        }
         _check.value = _check.value?.let { CheckFlow.promptSucceeded(it, shown, now) }
         return true
     }
 
-    /** The check prompt was cancelled or failed: *Show code*. */
+    /**
+     * A link code passed its self-test (strongbox-self-test M14, §7.3): saved at once with [shownAt] as
+     * its last use, then the Codes list opens its row with [shown] ([openAfterSave]) under the after-save
+     * dialog. A failed save deletes the key and shows `code_error_save` on the result screen.
+     */
+    private suspend fun saveDirect(p: PendingEntry, shown: ShownCode, shownAt: Long) {
+        val started = generation
+        saving = true
+        try {
+            importer.save(p, shownAt)
+        } catch (e: CancellationException) {
+            saving = false
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "TOTP: saving ${p.id.take(8)} failed (${e.javaClass.simpleName})")
+            saving = false
+            if (CheckFlow.isStale(started, generation)) {
+                importer.discard(p)                             // the user left during the save
+            } else {
+                leave()
+                _received.value = Received(TotpChannel.SHARED_LINK, ScanState.Message(R.string.code_error_save))
+            }
+            return
+        }
+        saving = false
+        if (CheckFlow.isStale(started, generation)) return     // saved; the user went elsewhere
+        _pending.value = null
+        _check.value = null
+        _received.value = null
+        _openAfterSave.value = OpenAfterSave(p.id, shown)
+        // A link had no check screen, so the backup reminder comes after the save (totp-codes M49).
+        showAfterSave(p.id, Reminder.NONE, iconOffer(p.id, p.imageUrl, p.issuer, domain = null), backup = true)
+    }
+
+    /**
+     * The check prompt was cancelled or failed: *Show code*. For a link code nothing is saved: the entry
+     * is discarded and the result screen says so (strongbox-self-test R9.3).
+     */
     fun promptFailed() {
+        if (_pending.value?.direct == true) {
+            leave()
+            _received.value = Received(TotpChannel.SHARED_LINK, ScanState.Message(R.string.link_not_saved))
+            return
+        }
         _check.value = _check.value?.let(CheckFlow::promptFailed)
     }
 
@@ -574,30 +659,27 @@ class AddCodeViewModel(
         if (s.code === code) _check.value = CheckFlow.codeExpired(s)
     }
 
-    /** The check key vanished before its prompt (§13): the message, then both aliases go and the list shows. */
+    /** The check key vanished before its prompt (§13): the message, then the key goes and the list shows. */
     fun checkKeyMissing() {
         _error.value = AddError(R.string.code_error_import, toList = true)
         leave()
     }
 
     /**
-     * *Code accepted* (M8): saves with the shown key, deletes the other alias, resets the algorithm's
-     * counter after a StrongBox success (M9). A failed save shows `code_error_save` and keeps the check
-     * screen with its aliases (§13).
+     * *Confirm* (strongbox-self-test M13): saves the entry with its one key. A failed save shows
+     * `code_error_save` and keeps the check screen with its key (§13).
      */
-    fun accept() {
+    fun confirm() {
         val s = _check.value ?: return
         val p = _pending.value ?: return
         if (_busy.value) return
-        val outcome = CheckFlow.accepted(s) ?: return
+        val outcome = CheckFlow.confirmed(s) ?: return
         val started = generation
         _busy.value = true
         saving = true
         viewModelScope.launch {
-            val keep = if (outcome.keep == CheckKey.STRONGBOX) KeptKey.STRONGBOX else KeptKey.TEE
             try {
-                importer.save(p, keep, outcome.lastShownAt)
-                if (outcome.resetFailures) withContext(Dispatchers.IO) { totpSettings.recordStrongBoxAccepted(p.algorithm) }
+                importer.save(p, outcome.lastShownAt)
             } catch (e: CancellationException) {
                 saving = false
                 throw e
@@ -629,37 +711,29 @@ class AddCodeViewModel(
         }
     }
 
-    /**
-     * *Code rejected, retry* on the StrongBox key (M8, M9): the StrongBox alias goes, the algorithm's
-     * counter counts up, and the TEE key's code follows after a new prompt. At the third rejection
-     * KeltKey turns the algorithm's StrongBox switch off and the check screen shows an inline panel,
-     * no dialog (setup-settings-info-tabs M18 b, T13): [CheckFlow.rejectedRetry] decides the panel
-     * and [TotpSettings.recordRetry] the switch, both from the same stored count.
-     */
-    fun rejectRetry() {
-        val s = _check.value ?: return
-        val p = _pending.value ?: return
+    /** *Cancel* (strongbox-self-test M13, R8.2): the key goes, nothing is saved. Ignored while a save runs. */
+    fun cancel() {
         if (_busy.value) return
-        val retry = CheckFlow.rejectedRetry(s, totpSettings.failures(p.algorithm)) ?: return
-        _pending.value = withoutStrongBox(p)
-        _check.value = retry.state
-        viewModelScope.launch {
-            importer.discardStrongBox(p)
-            withContext(Dispatchers.IO) { totpSettings.recordRetry(p.algorithm) }
-        }
+        if (CheckFlow.cancelled() == CheckOutcome.Discard) leave()
     }
 
-    /** *Code rejected, cancel* on the TEE key: both aliases go, nothing is saved (R4.5). */
-    fun rejectCancel() {
-        val s = _check.value ?: return
-        if (_busy.value) return
-        if (CheckFlow.rejectedCancel(s) != null) leave()
+    /**
+     * KeltKey went to the background (not a configuration change): an entry that still holds its secret
+     * is discarded unless a prompt runs, since the screen-lock prompt is an activity of its own
+     * (strongbox-self-test R3.2, T9). Once a code was shown, the check screen stays (R8.4).
+     */
+    fun backgrounded(promptRunning: Boolean) {
+        val p = _pending.value ?: return
+        if (!p.secretHeld || promptRunning) return
+        Log.i(TAG, "TOTP: background with the secret of ${p.id.take(8)} held; discarding it")
+        leave()
     }
 
     /**
      * Back on an add, check or result screen (§7.1, §7.3): a running import or picture loop becomes
-     * stale (it is not cancelled), a pending entry is discarded, the result is cleared, and the secret
-     * field is cleared.
+     * stale (it is not cancelled), a pending entry is discarded with its secret, a waiting export part's
+     * secrets are destroyed (strongbox-self-test T11), the result is cleared, and the secret field is
+     * cleared.
      */
     fun leave() {
         generation++
@@ -667,28 +741,14 @@ class AddCodeViewModel(
         _scan.value = null
         _received.value = null
         secretText = ""
+        waiting?.entries?.forEach { it.secret?.destroy() }
+        waiting = null
         val p = _pending.value
         _pending.value = null
         _check.value = null
-        // A running save is not undone: it keeps its key, or discards both aliases itself if it fails.
+        // A running save is not undone: it keeps its key, or discards it itself if it fails.
         if (p != null && !saving) viewModelScope.launch { importer.discard(p) }
     }
-
-    private fun withoutStrongBox(p: PendingEntry) = PendingEntry(
-        id = p.id,
-        strongBoxAlias = null,
-        teeAlias = p.teeAlias,
-        teeLevel = p.teeLevel,
-        issuer = p.issuer,
-        userName = p.userName,
-        algorithm = p.algorithm,
-        digits = p.digits,
-        periodSeconds = p.periodSeconds,
-        channel = p.channel,
-        domain = p.domain,
-        imageUrl = p.imageUrl,
-        strongBoxFailed = p.strongBoxFailed,
-    )
 
     private companion object {
         const val TAG = "KeltKey"
@@ -702,6 +762,9 @@ class AddCodeViewModel(
 sealed interface ScanState {
     /** An import runs: the progress indicator. */
     data object Importing : ScanState
+
+    /** An export part waits for the StrongBox probe (strongbox-self-test §7.4): progress and `export_waiting_strongbox`. */
+    data object WaitingForStrongBox : ScanState
 
     /** A message ([text]) with *Scan again*: HOTP, not a TOTP code, an unusable code, a failed import. */
     class Message(@param:StringRes val text: Int, val reminder: Reminder = Reminder.NONE) : ScanState
@@ -744,7 +807,16 @@ private sealed interface PartResult {
 
     /** The import failed: a [TotpKeyException]'s reason, or null for any other exception. */
     class Failed(val reason: TotpKeyException.Reason?) : PartResult
+
+    /** The probe ended while an algorithm of the part was still *unknown*: nothing imported (R6.3). */
+    data object StrongBoxUnfinished : PartResult
+
+    /** [AddCodeViewModel.leave] ran while the part waited: nothing imported, nothing to show. */
+    data object Stale : PartResult
 }
+
+/** A link code saved after its self-test (strongbox-self-test T12): its row opens with [code]. */
+class OpenAfterSave(val id: String, val code: ShownCode)
 
 /** The tracked export batch (§7.3): its id, its size and the indices already imported. */
 private class Batch(val id: Int, val size: Int) {

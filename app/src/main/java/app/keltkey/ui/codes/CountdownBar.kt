@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -17,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import app.keltkey.totp.secondsLeft
 
 /**
  * The open row's countdown (totp-codes M16, §8.3): a 3 dp bar along the row's bottom edge, anchored at
@@ -43,6 +48,27 @@ fun CountdownBar(expiresAt: Long, periodMillis: Long, color: Color, modifier: Mo
                 drawRect(color, Offset(x, 0f), Size(width, size.height))
             },
     )
+}
+
+/**
+ * The whole seconds left until [expiresAt] (wall clock), recomputed at each second boundary, for the
+ * TalkBack text of a code (strongbox-self-test §8.2, R11.4).
+ */
+@Composable
+fun rememberSecondsLeft(expiresAt: Long): Int {
+    var seconds by remember(expiresAt) { mutableIntStateOf(secondsLeft(expiresAt, System.currentTimeMillis())) }
+    LaunchedEffect(expiresAt) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            seconds = secondsLeft(expiresAt, now)
+            val left = expiresAt - now
+            if (left <= 0) break
+            // The rounded-up value changes when the remaining time crosses a whole second.
+            val toBoundary = left % 1000
+            delay(if (toBoundary == 0L) 1000 else toBoundary)
+        }
+    }
+    return seconds
 }
 
 private fun remainingMillis(expiresAt: Long, periodMillis: Long): Long =

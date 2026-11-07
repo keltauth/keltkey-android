@@ -74,7 +74,7 @@ fun ResultScreen(
             if (state is ScanState.Report) Text(stringResource(R.string.code_import_description), style = MaterialTheme.typography.bodyMedium)
             PictureReminder(reminderOf(state))
             when (state) {
-                ScanState.Importing -> Unit                      // back leaves (§7.3)
+                ScanState.Importing, ScanState.WaitingForStrongBox -> Unit    // back leaves (§7.3)
                 is ScanState.Message, is ScanState.TooMany -> Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.done))
                 }
@@ -122,5 +122,5 @@ private fun reminderOf(state: ScanState): Reminder = when (state) {
     is ScanState.Message -> state.reminder
     is ScanState.Duplicate -> state.reminder
     is ScanState.Report -> state.reminder
-    ScanState.Importing, is ScanState.TooMany -> Reminder.NONE
+    ScanState.Importing, ScanState.WaitingForStrongBox, is ScanState.TooMany -> Reminder.NONE
 }

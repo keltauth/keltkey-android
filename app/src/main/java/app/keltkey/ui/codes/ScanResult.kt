@@ -19,8 +19,8 @@ import app.keltkey.R
 
 /**
  * The content of a scan result (totp-codes §7.3, §7.7), shared by the camera screen and the result
- * screen: the progress indicator, a message, the too-many notice, a duplicate, or an export's report
- * with its skip lines. The caller passes the batch-progress text ([batchProgress]: the camera
+ * screen: the progress indicator, the wait for the StrongBox probe, a message, the too-many notice, a
+ * duplicate, or an export's report with its skip lines. The caller passes the batch-progress text ([batchProgress]: the camera
  * `import_batch_progress`, the result screen `received_batch_progress`) and its [buttons], shown below
  * the text. The skip lines and [ScanState.TooMany] occur only for received pictures.
  */
@@ -29,6 +29,15 @@ fun ScanResult(scan: ScanState, @StringRes batchProgress: Int, buttons: @Composa
     when (scan) {
         ScanState.Importing -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
+        }
+        // An export part waits for the StrongBox probe (strongbox-self-test §7.4); no buttons.
+        ScanState.WaitingForStrongBox -> Column(
+            Modifier.fillMaxWidth().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CircularProgressIndicator()
+            Text(stringResource(R.string.export_waiting_strongbox), style = MaterialTheme.typography.bodyLarge)
         }
         is ScanState.Message -> Notice(stringResource(scan.text), buttons)
         is ScanState.TooMany -> Notice(pluralStringResource(R.plurals.received_too_many, scan.max, scan.max), buttons)

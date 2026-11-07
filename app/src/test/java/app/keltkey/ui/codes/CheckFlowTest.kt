@@ -7,32 +7,19 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Every transition of the check screen (totp-codes M8, M9, T12, §7.6; setup-settings-info-tabs M18, T13). */
+/** Every transition of the check screen (strongbox-self-test §7.1, M13, R2.6, R8; totp-codes T12, §7.6). */
 class CheckFlowTest {
 
     private val code = ShownCode("123456", expiresAt = 60_000, periodMillis = 30_000)
 
-    private fun shown(strongBox: Boolean, at: Long = 31_000) =
-        CheckFlow.promptSucceeded(CheckFlow.autoPromptStarted(CheckFlow.enter(strongBox, false)), code, at)
-
-    @Test
-    fun enteringShowsTheStrongBoxKeyIfItsImportSucceeded() {
-        assertEquals(CheckKey.STRONGBOX, CheckFlow.enter(strongBoxSucceeded = true, strongBoxFailed = false).key)
-        assertEquals(CheckKey.TEE, CheckFlow.enter(strongBoxSucceeded = false, strongBoxFailed = false).key)
-    }
-
-    @Test
-    fun enteringAfterAFailedStrongBoxImportShowsTheImportFailedNotice() {
-        assertEquals(StrongBoxNotice.IMPORT_FAILED, CheckFlow.enter(strongBoxSucceeded = false, strongBoxFailed = true).strongBoxNotice)
-        assertNull(CheckFlow.enter(strongBoxSucceeded = true, strongBoxFailed = false).strongBoxNotice)
-        assertNull(CheckFlow.enter(strongBoxSucceeded = false, strongBoxFailed = false).strongBoxNotice)
-        assertTrue(CheckFlow.startsAutoPrompt(CheckFlow.enter(strongBoxSucceeded = false, strongBoxFailed = true)))
-    }
+    private fun shown(at: Long = 31_000) =
+        CheckFlow.promptSucceeded(CheckFlow.autoPromptStarted(CheckFlow.enter()), code, at)
 
     @Test
     fun enteringPromptsOnceAutomatically() {
-        val s = CheckFlow.enter(true, false)
+        val s = CheckFlow.enter()
         assertNull(s.code)
+        assertFalse(s.strongBoxFailed)
         assertTrue(CheckFlow.startsAutoPrompt(s))
         assertFalse(CheckFlow.startsAutoPrompt(CheckFlow.autoPromptStarted(s)))
     }
@@ -40,31 +27,30 @@ class CheckFlowTest {
     @Test
     fun autoPromptDoneKeepsASecondAutomaticPromptFromStarting() {
         // A rotation cancels the prompt; the state lives in the view model and stays marked.
-        val cancelled = CheckFlow.promptFailed(CheckFlow.autoPromptStarted(CheckFlow.enter(true, false)))
+        val cancelled = CheckFlow.promptFailed(CheckFlow.autoPromptStarted(CheckFlow.enter()))
         assertTrue(cancelled.autoPromptDone)
         assertFalse(CheckFlow.startsAutoPrompt(cancelled))
-        assertEquals(PromptButton.SHOW_CODE, CheckFlow.promptButton(cancelled))
     }
 
     @Test
     fun aSuccessfulPromptShowsTheCodeAndRemembersWhen() {
-        val s = shown(strongBox = true, at = 31_000)
+        val s = shown(at = 31_000)
         assertEquals(code, s.code)
-        assertTrue(s.codeShownForKey)
+        assertTrue(s.codeShown)
         assertEquals(31_000L, s.lastShownAt)
         assertNull(CheckFlow.promptButton(s))
     }
 
     @Test
     fun aCancelledOrFailedPromptLeavesNoCodeAndAShowCodeButton() {
-        val s = CheckFlow.promptFailed(CheckFlow.autoPromptStarted(CheckFlow.enter(false, false)))
+        val s = CheckFlow.promptFailed(CheckFlow.autoPromptStarted(CheckFlow.enter()))
         assertNull(s.code)
         assertEquals(PromptButton.SHOW_CODE, CheckFlow.promptButton(s))
     }
 
     @Test
     fun anExpiredCodeIsHiddenAndOffersShowNewCode() {
-        val s = CheckFlow.codeExpired(shown(strongBox = true))
+        val s = CheckFlow.codeExpired(shown())
         assertNull(s.code)
         assertTrue(s.expired)
         assertEquals(PromptButton.SHOW_NEW_CODE, CheckFlow.promptButton(s))
@@ -75,101 +61,65 @@ class CheckFlowTest {
 
     @Test
     fun expiryWithoutAShownCodeChangesNothing() {
-        val s = CheckFlow.autoPromptStarted(CheckFlow.enter(true, false))
+        val s = CheckFlow.autoPromptStarted(CheckFlow.enter())
         assertEquals(s, CheckFlow.codeExpired(s))
     }
 
     @Test
-    fun verdictsAreDisabledBeforeACodeOfTheCurrentKeyWasShown() {
-        val s = CheckFlow.enter(true, false)
-        assertFalse(CheckFlow.verdictsEnabled(s))
-        assertNull(CheckFlow.accepted(s))
-        assertNull(CheckFlow.rejectedRetry(s, failures = 0))
+    fun confirmStaysEnabledWithAnExpiredCode() {
+        val s = CheckFlow.codeExpired(shown())
+        assertTrue(CheckFlow.confirmEnabled(s))
+        assertNotNull(CheckFlow.confirmed(s))
     }
 
     @Test
-    fun verdictsAreDisabledAfterACancelledPrompt() {
-        val s = CheckFlow.promptFailed(CheckFlow.autoPromptStarted(CheckFlow.enter(true, false)))
-        assertFalse(CheckFlow.verdictsEnabled(s))
-        assertNull(CheckFlow.accepted(s))
-        assertNull(CheckFlow.rejectedRetry(s, failures = 0))
+    fun confirmIsDisabledBeforeACode() {
+        val s = CheckFlow.enter()
+        assertFalse(CheckFlow.confirmEnabled(s))
+        assertNull(CheckFlow.confirmed(s))
     }
 
     @Test
-    fun verdictsStayEnabledWithAnExpiredCode() {
-        val s = CheckFlow.codeExpired(shown(strongBox = true))
-        assertTrue(CheckFlow.verdictsEnabled(s))
-        assertNotNull(CheckFlow.accepted(s))
-        assertNotNull(CheckFlow.rejectedRetry(s, failures = 0))
+    fun confirmIsDisabledAfterACancelledFirstPrompt() {
+        val s = CheckFlow.promptFailed(CheckFlow.autoPromptStarted(CheckFlow.enter()))
+        assertFalse(CheckFlow.confirmEnabled(s))
+        assertNull(CheckFlow.confirmed(s))
     }
 
     @Test
-    fun acceptingAStrongBoxCodeSavesTheStrongBoxKeyAndResetsTheCounter() {
-        val save = CheckFlow.accepted(shown(strongBox = true, at = 31_000))!!
-        assertEquals(CheckKey.STRONGBOX, save.keep)
-        assertTrue(save.resetFailures)
-        assertEquals(31_000L, save.lastShownAt)
+    fun confirmCarriesWhenTheLastCodeWasShown() {
+        assertEquals(31_000L, CheckFlow.confirmed(shown(at = 31_000))!!.lastShownAt)
+        val later = CheckFlow.promptSucceeded(CheckFlow.codeExpired(shown(at = 31_000)), code, 62_000)
+        assertEquals(62_000L, CheckFlow.confirmed(later)!!.lastShownAt)
     }
 
     @Test
-    fun rejectingAStrongBoxCodeSwitchesToTheTeeAndCountsUp() {
-        val retry = CheckFlow.rejectedRetry(shown(strongBox = true), failures = 0)!!
-        assertEquals(1, retry.failures)
-        assertEquals(CheckKey.TEE, retry.state.key)
-        assertNull(retry.state.code)
-        assertNull(retry.state.strongBoxNotice)
-        assertTrue(CheckFlow.startsAutoPrompt(retry.state))
+    fun retryOnTeeMarksTheStrongBoxFailureAndPromptsAgain() {
+        // The self-test runs on the first prompt's result, before any code was shown.
+        val first = CheckFlow.autoPromptStarted(CheckFlow.enter())
+        val tee = CheckFlow.retryOnTee(first)
+        assertTrue(tee.strongBoxFailed)
+        assertNull(tee.code)
+        assertFalse(tee.expired)
+        assertFalse(tee.autoPromptDone)
+        assertTrue(CheckFlow.startsAutoPrompt(tee))
+        assertFalse(CheckFlow.confirmEnabled(tee))
+        assertNull(CheckFlow.confirmed(tee))
     }
 
     @Test
-    fun verdictsAreDisabledRightAfterTheSwitchToTheTee() {
-        val tee = CheckFlow.rejectedRetry(shown(strongBox = true), failures = 0)!!.state
-        assertFalse(CheckFlow.verdictsEnabled(tee))
-        assertNull(CheckFlow.accepted(tee))
-        // Cancel is always enabled.
-        assertEquals(CheckOutcome.Discard, CheckFlow.rejectedCancel(tee))
+    fun theStrongBoxFailureStaysWhileTheTeeCodeShows() {
+        val tee = CheckFlow.autoPromptStarted(CheckFlow.retryOnTee(CheckFlow.autoPromptStarted(CheckFlow.enter())))
+        val s = CheckFlow.promptSucceeded(tee, code, 40_000)
+        assertTrue(s.strongBoxFailed)
+        assertTrue(CheckFlow.confirmEnabled(s))
+        assertEquals(40_000L, CheckFlow.confirmed(s)!!.lastShownAt)
+        assertTrue(CheckFlow.codeExpired(s).strongBoxFailed)
     }
 
     @Test
-    fun theRejectedNoticeShowsWhenTheCounterReachesThree() {
-        assertNull(CheckFlow.rejectedRetry(shown(true), failures = 0)!!.state.strongBoxNotice)
-        assertNull(CheckFlow.rejectedRetry(shown(true), failures = 1)!!.state.strongBoxNotice)
-        val third = CheckFlow.rejectedRetry(shown(true), failures = 2)!!
-        assertEquals(3, third.failures)
-        assertEquals(StrongBoxNotice.REJECTED, third.state.strongBoxNotice)
-    }
-
-    @Test
-    fun theTeeCodesAutomaticPromptFollowsAThirdRejectionAtOnce() {
-        val third = CheckFlow.rejectedRetry(shown(true), failures = 2)!!
-        assertTrue(CheckFlow.startsAutoPrompt(third.state))
-    }
-
-    @Test
-    fun acceptingATeeCodeSavesTheTeeKeyWithoutResettingTheCounter() {
-        val tee = CheckFlow.rejectedRetry(shown(true), failures = 0)!!.state
-        val shownTee = CheckFlow.promptSucceeded(CheckFlow.autoPromptStarted(tee), code, 40_000)
-        val save = CheckFlow.accepted(shownTee)!!
-        assertEquals(CheckKey.TEE, save.keep)
-        assertFalse(save.resetFailures)
-        assertEquals(40_000L, save.lastShownAt)
-        assertFalse(CheckFlow.accepted(shown(strongBox = false))!!.resetFailures)
-    }
-
-    @Test
-    fun theTeeKeyOffersCancelNotRetry() {
-        val s = shown(strongBox = false)
-        assertNull(CheckFlow.rejectedRetry(s, failures = 0))
-        assertEquals(CheckOutcome.Discard, CheckFlow.rejectedCancel(s))
-    }
-
-    @Test
-    fun theStrongBoxKeyOffersRetryNotCancel() {
-        assertNull(CheckFlow.rejectedCancel(shown(strongBox = true)))
-    }
-
-    @Test
-    fun backAndBackgroundDiscard() {
+    fun cancelAndLeaveDiscard() {
+        assertEquals(CheckOutcome.Discard, CheckFlow.cancelled())
         assertEquals(CheckOutcome.Discard, CheckFlow.leave())
     }
 

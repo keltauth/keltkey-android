@@ -167,6 +167,30 @@ class CodesViewModel(
         return true
     }
 
+    /**
+     * A link code was saved after its self-test (strongbox-self-test M14, T12): opens [id]'s row with
+     * [code], the code from the self-test, as [codeShown] does, and stores the last use. Ignored when the
+     * list no longer holds [id]. Main thread.
+     */
+    fun openWithCode(id: String, code: ShownCode) {
+        val current = items.value?.firstOrNull { it.entity.id == id } ?: return
+        _open.value = OpenRow.Code(
+            id,
+            code.code,
+            expiresAt = code.expiresAt,
+            periodMillis = code.periodMillis,
+            ghost = current.state.isGhost,
+        )
+        val now = wallClock()
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.touch(id, now)
+            } catch (e: Exception) {
+                Log.w(TAG, "TOTP: last use of ${id.take(8)} not stored", e)     // the code still shows
+            }
+        }
+    }
+
     /** Opens [id]'s row as *Key destroyed* (M37): nothing is computed, touched or cleared. */
     fun openDestroyed(id: String) {
         _open.value = OpenRow.Destroyed(id)

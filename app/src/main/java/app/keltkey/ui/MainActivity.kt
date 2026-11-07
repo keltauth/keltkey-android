@@ -73,6 +73,7 @@ import app.keltkey.totp.PendingEntry
 import app.keltkey.totp.TotpKeyException
 import app.keltkey.ui.codes.AddCodeViewModel
 import app.keltkey.ui.codes.CameraPermission
+import app.keltkey.ui.codes.CheckFlow
 import app.keltkey.ui.codes.CodeItem
 import app.keltkey.ui.codes.CodesRoute
 import app.keltkey.ui.codes.IconOffer
@@ -171,7 +172,8 @@ class MainActivity : FragmentActivity() {
                 val container = appContainer
                 AddCodeViewModel(
                     container.totpImporter,
-                    container.totpSettings,
+                    container.hardwareCapabilities,
+                    container.strongBoxProbe.running,
                     readPicture = container.qrImageReader::read,
                     ownPackage = packageName,
                     onSaved = { fetchTypedIcon(container, it) },
@@ -220,7 +222,6 @@ class MainActivity : FragmentActivity() {
                 var providerExplained by rememberSaveable { mutableStateOf(false) }
                 var attestationExplained by rememberSaveable { mutableStateOf(false) }
                 var totpExplained by rememberSaveable { mutableStateOf(false) }
-                var keyStorageExplained by rememberSaveable { mutableStateOf(false) }
                 var startViewExplained by rememberSaveable { mutableStateOf(false) }
                 // Received pictures or links show the Codes view's result or check screen (§7.7). Keyed on
                 // pending as well, for a single code whose import ends before CodesRoute is first composed.
@@ -233,7 +234,16 @@ class MainActivity : FragmentActivity() {
                         view = MainView.CODES
                     }
                 }
-                val useStrongBox by container.totpSettings.useStrongBox.collectAsStateWithLifecycle()
+                // A link code has no check screen: its prompt starts here, once (strongbox-self-test M14, T12).
+                val check by addVm.check.collectAsStateWithLifecycle()
+                LaunchedEffect(pending, check) {
+                    val p = pending ?: return@LaunchedEffect
+                    val c = check ?: return@LaunchedEffect
+                    if (p.direct && CheckFlow.startsAutoPrompt(c)) {
+                        addVm.autoPromptStarted()
+                        promptCheck()
+                    }
+                }
                 val screen = shownScreen(requested, gates)
                 // The only way the main screen reads view: never Codes while TOTP codes are off (setup-settings-info-tabs M17, T3).
                 val shown = shownView(view, totpEnabled)
@@ -361,6 +371,17 @@ class MainActivity : FragmentActivity() {
                             LaunchedEffect(codeItems) { codeItems?.let(codesVm::forgetGoneDeleteNows) }
                             // The open entry trashed, restored, broken or gone closes its row (§8.2).
                             LaunchedEffect(codeItems) { codeItems?.let(codesVm::closeOnChange) }
+                            // A link code saved after its self-test opens its row with that code once the list
+                            // holds it (strongbox-self-test M14, T12); a new code is shown, so an earlier
+                            // copied code is cleared (totp-codes M17).
+                            LaunchedEffect(openAfterSave, codeItems) {
+                                val saved = openAfterSave ?: return@LaunchedEffect
+                                if (codeItems?.any { it.entity.id == saved.id } == true) {
+                                    codesVm.openWithCode(saved.id, saved.code)
+                                    container.codeClipboard.clearSoon()
+                                    addVm.openedAfterSave()
+                                }
+                            }
                             CodesRoute(
                                 codeItems,
                                 now = shownNow,
@@ -444,8 +465,6 @@ class MainActivity : FragmentActivity() {
                                 totpEnabled = it
                                 Log.i(TAG, "Settings: TOTP codes turned ${if (it) "on" else "off"}")
                             },
-                            useStrongBox = useStrongBox,
-                            onUseStrongBoxChange = { alg, on -> container.totpSettings.setUseStrongBox(alg, on) },
                             startView = startViewChoice,
                             onStartViewChange = {
                                 container.settings.startView = it
@@ -458,8 +477,6 @@ class MainActivity : FragmentActivity() {
                             onToggleAttestationExplained = { attestationExplained = !attestationExplained },
                             totpExplained = totpExplained,
                             onToggleTotpExplained = { totpExplained = !totpExplained },
-                            keyStorageExplained = keyStorageExplained,
-                            onToggleKeyStorageExplained = { keyStorageExplained = !keyStorageExplained },
                             startViewExplained = startViewExplained,
                             onToggleStartViewExplained = { startViewExplained = !startViewExplained },
                             onOpenInfo = openInfo,
@@ -620,10 +637,12 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * The check screen's prompt for its current key (§7.6, T7), under the same single [confirming] guard
-     * as every other prompt (T27). The `Mac` is initialised on IO and bound to the prompt; the code is
-     * computed after the prompt succeeded, and is dropped if the user left the check screen meanwhile. A
-     * missing key ends the check with `code_error_import` (§13); cancel or failure offer *Show code*.
+     * The prompt of the pending entry's key (§7.6, T7), for the check screen or a link code
+     * (strongbox-self-test §7.2, §7.3), under the same single [confirming] guard as every other prompt
+     * (T27). The `Mac` is initialised on IO and bound to the prompt; after the StrongBox key failed its
+     * self-test, the prompt for the TEE key says so (R2.6). The self-test or the code follows after the
+     * prompt succeeded, and is dropped if the user left meanwhile. A missing key ends the check with
+     * `code_error_import` (§13); cancel or failure offer *Show code*, or end a link code unsaved.
      */
     private fun promptCheck() {
         if (confirming?.isActive == true) return                        // one prompt at a time
@@ -640,12 +659,14 @@ class MainActivity : FragmentActivity() {
                 return@launch
             }
             val name = pendingName(pending, getString(R.string.code_unnamed))
+            val description = getString(R.string.prompt_strongbox_failed).takeIf { addVm.check.value?.strongBoxFailed == true }
             val authorized = try {
                 BiometricAuth.authenticateMac(
                     this@MainActivity,
                     BiometricPrompt.CryptoObject(mac),
                     title = getString(R.string.code_prompt_title, name),
                     subtitle = pending.userName.ifBlank { getString(R.string.code_unnamed_account) },
+                    description = description,
                 )
             } catch (e: AuthenticatorException) {
                 ProviderErrors.log("MainActivity", e)                    // cancel → DEBUG; *Show code* follows
@@ -741,8 +762,13 @@ class MainActivity : FragmentActivity() {
     override fun onStop() {
         super.onStop()
         // The background closes every open row (M15); a rotation does not (§8.2). The add, check and
-        // result screens stay, so the user can enter the code at the site and come back (M8).
-        if (!isChangingConfigurations) codesVm.closeOpen()
+        // result screens stay, so the user can enter the code at the site and come back
+        // (strongbox-self-test M13), except that an entry still holding its secret is discarded while
+        // no prompt runs (strongbox-self-test R3.2, T9).
+        if (!isChangingConfigurations) {
+            codesVm.closeOpen()
+            addVm.backgrounded(promptRunning = confirming?.isActive == true)
+        }
     }
 
     override fun onResume() {
