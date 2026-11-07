@@ -220,7 +220,6 @@
     <string name="picture_no_qr">KeltKey bu görüntüde QR kodu bulamadı.</string>
     <string name="picture_unreadable">KeltKey bu görüntüyü açamıyor.</string>
     <string name="link_invalid_code">Bu bağlantı, KeltKey’in kullanabileceği bir TOTP kodu içermiyor.</string>
-    <string name="link_not_saved">Kod kaydedilmedi. Eklemek için bağlantıyı tekrar açın.</string>
     <string name="received_nothing">KeltKey paylaşılan içerikte görüntü bulamadı.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey aynı anda en fazla %d görüntü okur.</item>
@@ -261,16 +260,10 @@
     <string name="code_ghost_warning">Çöp kutusuna taşındı. %1$s üzerinde 2FA’yı şimdi kapatın, aksi takdirde erişimi kaybedebilirsiniz.</string>
     <string name="code_key_destroyed">Anahtar yok edildi</string>
     <string name="code_a11y">Kod %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">%d saniye kaldı</item>
-        <item quantity="other">%d saniye kaldı</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">kodu göster</string>
     <string name="copy_code">Kodu kopyala</string>
     <string name="add_code">Kod ekle</string>
     <string name="code_backup_reminder">QR kodunu KeltKey yüklü başka bir cihazla da taramayı veya gizli anahtarı orada da girmeyi ya da sitenin kurtarma kodlarını kaydetmeyi unutmayın.</string>
-    <string name="backup_heading">Yedek bulundurun</string>
     <string name="code_import_description">KeltKey içe aktarılan kodları telefonunuzun StrongBox’ı veya TEE’si tarafından korunan şekilde saklar. Bu kodlar daha sonra yeniden dışa aktarılamaz. Yedek tutmak için bunları diğer kimlik doğrulama uygulamanızda bırakın, KeltKey yüklü başka bir cihaza ekleyin veya sitelerin kurtarma kodlarını kaydedin.</string>
     <string name="text_title">Kod bilgilerini girin</string>
     <string name="secret_label">Gizli anahtar</string>

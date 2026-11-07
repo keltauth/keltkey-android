@@ -216,7 +216,6 @@
     <string name="picture_no_qr">KeltKey tidak menemukan kode QR di gambar ini.</string>
     <string name="picture_unreadable">KeltKey tidak dapat membuka gambar ini.</string>
     <string name="link_invalid_code">Link ini tidak berisi kode TOTP yang dapat digunakan KeltKey.</string>
-    <string name="link_not_saved">Kode tidak disimpan. Buka link lagi untuk menambahkannya.</string>
     <string name="received_nothing">KeltKey tidak menemukan gambar dalam konten yang dibagikan.</string>
     <plurals name="received_too_many">
         <item quantity="other">KeltKey membaca maksimal %d gambar sekaligus.</item>
@@ -254,15 +253,10 @@
     <string name="code_ghost_warning">Dipindahkan ke sampah. Nonaktifkan 2FA di %1$s sekarang, atau Anda mungkin kehilangan akses.</string>
     <string name="code_key_destroyed">Kunci dihancurkan</string>
     <string name="code_a11y">Kode %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="other">%d detik tersisa</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">menampilkan kode</string>
     <string name="copy_code">Salin kode</string>
     <string name="add_code">Tambahkan kode</string>
     <string name="code_backup_reminder">Jangan lupa pindai juga kode QR atau masukkan kunci rahasia di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
-    <string name="backup_heading">Simpan cadangan</string>
     <string name="code_import_description">KeltKey menyimpan kode yang diimpor dalam keadaan dilindungi oleh StrongBox atau TEE ponsel Anda. Kode tidak dapat diekspor lagi nanti. Untuk menyimpan cadangan, biarkan kode di aplikasi autentikator lain Anda, tambahkan di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
     <string name="text_title">Masukkan detail kode</string>
     <string name="secret_label">Kunci rahasia</string>

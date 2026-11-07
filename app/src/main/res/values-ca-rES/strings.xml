@@ -226,7 +226,6 @@
     <string name="picture_no_qr">KeltKey no ha trobat cap codi QR en aquesta imatge.</string>
     <string name="picture_unreadable">KeltKey no pot obrir aquesta imatge.</string>
     <string name="link_invalid_code">Aquest enllaç no conté cap codi TOTP que KeltKey pugui fer servir.</string>
-    <string name="link_not_saved">El codi no s’ha desat. Torna a obrir l’enllaç per afegir-lo.</string>
     <string name="received_nothing">KeltKey no ha trobat cap imatge en el contingut compartit.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey llegeix com a màxim %d imatge alhora.</item>
@@ -270,17 +269,10 @@
     <string name="code_ghost_warning">Mogut a la paperera. Desactiva ara la 2FA a %1$s o podries perdre l’accés.</string>
     <string name="code_key_destroyed">Clau destruïda</string>
     <string name="code_a11y">Codi %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">Queda %d segon</item>
-        <item quantity="many">Queden %d de segons</item>
-        <item quantity="other">Queden %d segons</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">mostrar el codi</string>
     <string name="copy_code">Copia el codi</string>
     <string name="add_code">Afegeix un codi</string>
     <string name="code_backup_reminder">Recorda escanejar també el codi QR o introduir la clau secreta en un altre dispositiu que tingui KeltKey, o desar els codis de recuperació del lloc web.</string>
-    <string name="backup_heading">Tingues una còpia de seguretat</string>
     <string name="code_import_description">KeltKey desa els codis importats protegits pel StrongBox o el TEE del teu telèfon. Més endavant no es podran tornar a exportar. Per tenir una còpia de seguretat, deixa’ls a la teva altra aplicació d’autenticació, afegeix-los en un altre dispositiu que tingui KeltKey o desa els codis de recuperació dels llocs web.</string>
     <string name="text_title">Introdueix les dades del codi</string>
     <string name="secret_label">Clau secreta</string>

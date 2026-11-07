@@ -226,7 +226,6 @@
     <string name="picture_no_qr">KeltKey não encontrou nenhum QR code nesta imagem.</string>
     <string name="picture_unreadable">KeltKey não consegue abrir esta imagem.</string>
     <string name="link_invalid_code">Este link não contém um código TOTP que KeltKey possa usar.</string>
-    <string name="link_not_saved">O código não foi salvo. Abra o link de novo para adicioná-lo.</string>
     <string name="received_nothing">KeltKey não encontrou nenhuma imagem no conteúdo compartilhado.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey lê no máximo %d imagem por vez.</item>
@@ -270,17 +269,10 @@
     <string name="code_ghost_warning">Movido para a lixeira. Desative agora a 2FA em %1$s ou você poderá perder o acesso.</string>
     <string name="code_key_destroyed">Chave destruída</string>
     <string name="code_a11y">Código %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">Falta %d segundo</item>
-        <item quantity="many">Faltam %d de segundos</item>
-        <item quantity="other">Faltam %d segundos</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">Mostrar código</string>
     <string name="copy_code">Copiar código</string>
     <string name="add_code">Adicionar código</string>
     <string name="code_backup_reminder">Lembre-se de ler também o QR code ou digitar a chave secreta em outro dispositivo com o KeltKey, ou de salvar os códigos de recuperação do site.</string>
-    <string name="backup_heading">Mantenha um backup</string>
     <string name="code_import_description">O KeltKey guarda os códigos importados protegidos pelo StrongBox ou pelo TEE do seu smartphone. Mais tarde, eles não poderão ser exportados de novo. Para ter um backup, mantenha-os no seu outro app autenticador, adicione-os em outro dispositivo com o KeltKey ou salve os códigos de recuperação dos sites.</string>
     <string name="text_title">Inserir os dados do código</string>
     <string name="secret_label">Chave secreta</string>

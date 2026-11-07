@@ -216,7 +216,6 @@
     <string name="picture_no_qr">KeltKey 在這張圖片中找不到 QR 圖碼。</string>
     <string name="picture_unreadable">KeltKey 無法開啟這張圖片。</string>
     <string name="link_invalid_code">這個連結不含 KeltKey 可以使用的 TOTP 驗證碼。</string>
-    <string name="link_not_saved">驗證碼未儲存。請再次開啟連結來新增。</string>
     <string name="received_nothing">KeltKey 在分享的內容中找不到圖片。</string>
     <plurals name="received_too_many">
         <item quantity="other">KeltKey 一次最多讀取 %d 張圖片。</item>
@@ -254,15 +253,10 @@
     <string name="code_ghost_warning">已移至垃圾桶。請立即在 %1$s 關閉 2FA，否則你可能會無法存取帳戶。</string>
     <string name="code_key_destroyed">金鑰已銷毀</string>
     <string name="code_a11y">驗證碼 %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="other">還剩 %d 秒</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s，%2$s，%3$s</string>
     <string name="code_show_a11y">顯示驗證碼</string>
     <string name="copy_code">複製驗證碼</string>
     <string name="add_code">新增驗證碼</string>
     <string name="code_backup_reminder">記得也在另一部裝有 KeltKey 的裝置上掃描這個 QR 圖碼或輸入秘密金鑰，或儲存網站的復原碼。</string>
-    <string name="backup_heading">保留備份</string>
     <string name="code_import_description">KeltKey 會將匯入的驗證碼保存在受手機的 StrongBox 或 TEE 保護的環境中。之後無法再次匯出。如需備份，請將它們保留在你的其他驗證器應用程式中、新增到另一部裝有 KeltKey 的裝置上，或儲存網站的復原碼。</string>
     <string name="text_title">輸入驗證碼詳細資料</string>
     <string name="secret_label">秘密金鑰</string>

@@ -233,7 +233,6 @@
     <string name="picture_no_qr">KeltKey nie znalazł kodu QR na tym obrazie.</string>
     <string name="picture_unreadable">KeltKey nie może otworzyć tego obrazu.</string>
     <string name="link_invalid_code">Ten link nie zawiera kodu TOTP, którego KeltKey może użyć.</string>
-    <string name="link_not_saved">Kod nie został zapisany. Otwórz link ponownie, aby go dodać.</string>
     <string name="received_nothing">KeltKey nie znalazł żadnego obrazu w udostępnionych treściach.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey odczytuje naraz maksymalnie %d obraz.</item>
@@ -280,18 +279,10 @@
     <string name="code_ghost_warning">Przeniesiony do kosza. Wyłącz teraz 2FA w %1$s, w przeciwnym razie możesz stracić dostęp.</string>
     <string name="code_key_destroyed">Klucz zniszczony</string>
     <string name="code_a11y">Kod %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">Pozostała %d sekunda</item>
-        <item quantity="few">Pozostały %d sekundy</item>
-        <item quantity="many">Pozostało %d sekund</item>
-        <item quantity="other">Pozostało %d sekundy</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">pokazać kod</string>
     <string name="copy_code">Kopiuj kod</string>
     <string name="add_code">Dodaj kod</string>
     <string name="code_backup_reminder">Pamiętaj, aby zeskanować kod QR lub wpisać tajny klucz także na innym urządzeniu z KeltKey albo zapisać kody odzyskiwania witryny.</string>
-    <string name="backup_heading">Zadbaj o kopię zapasową</string>
     <string name="code_import_description">KeltKey przechowuje zaimportowane kody chronione przez moduł StrongBox lub TEE telefonu. Później nie można ich ponownie wyeksportować. Aby mieć kopię zapasową, zostaw je w innej aplikacji uwierzytelniającej, dodaj je na innym urządzeniu z KeltKey albo zapisz kody odzyskiwania witryn.</string>
     <string name="text_title">Wpisz dane kodu</string>
     <string name="secret_label">Tajny klucz</string>

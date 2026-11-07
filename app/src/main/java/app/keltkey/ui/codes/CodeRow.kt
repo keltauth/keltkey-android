@@ -1,12 +1,11 @@
 package app.keltkey.ui.codes
 
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -24,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -66,8 +64,8 @@ import java.util.Date
  * Every row with a key has a countdown bar along its bottom edge (strongbox-self-test M15, §8.1): the
  * open code's [CountdownBar], or on a closed row, also in the trash, a muted [StepCountdownBar] of the
  * current time step; a destroyed row or a row without a key has none. For TalkBack (M16, §8.2) the open
- * row reads the code, the time left and the name, and a closed row with a key reads the time left last;
- * [requestFocus] moves the focus to the row (T14) and is then consumed ([onFocusConsumed]).
+ * row reads only the code, also in the trash, and a closed row reads no time left; [requestFocus] moves
+ * the focus to the row once [windowFocused] is true (T14) and is then consumed ([onFocusConsumed]).
  *
  * The "…" control at the row's end and a long press open management (M19). The row's click and long
  * click and the copy and "…" controls claim the tap ([onClaim], T15), so the Codes list's observer
@@ -92,12 +90,14 @@ fun CodeRow(
     awaitDeleteNowEnded: suspend (String) -> Unit,
     /** Move the focus to this row, once (strongbox-self-test T14). */
     requestFocus: Boolean,
+    /** KeltKey's window has the focus (no prompt in front); the focus request waits for it (T14). */
+    windowFocused: Boolean,
     onFocusConsumed: () -> Unit,
 ) {
     val entity = item.entity
     val focus = remember { FocusRequester() }
-    LaunchedEffect(requestFocus) {
-        if (requestFocus) {
+    LaunchedEffect(requestFocus, windowFocused) {
+        if (requestFocus && windowFocused) {
             focus.requestFocus()
             onFocusConsumed()
         }
@@ -121,6 +121,7 @@ fun CodeRow(
                 Modifier
                     .fillMaxWidth()
                     .focusRequester(focus)
+                    .focusable()
                     .semantics { customActions = a11yActions }
                     .combinedClickable(
                         onClickLabel = if (open == null) showLabel else null,
@@ -132,13 +133,6 @@ fun CodeRow(
             ) {
                 if (open == null) {
                     ClosedContent(item, showsDate, now)
-                    // The time left as the last part of the closed row's merged content (§8.2); no
-                    // stateDescription, which TalkBack would announce at each change while focused.
-                    if (item.hasKey) {
-                        val seconds = rememberSecondsLeft(rememberStepEnd(entity.periodSeconds))
-                        val timeLeft = pluralStringResource(R.plurals.code_time_left, seconds, seconds)
-                        Spacer(Modifier.size(0.dp).semantics { contentDescription = timeLeft })
-                    }
                 } else {
                     OpenContent(item, open)
                 }
@@ -188,9 +182,8 @@ private fun RowScope.ClosedContent(item: CodeItem, showsDate: Boolean, now: Long
 
 /**
  * §8.3's open row: the code (with the ghost warning above it) or *Key destroyed*; no dimming, no marker.
- * An open code reads `code_open_row_a11y` (the code, the time left, the name; strongbox-self-test §8.2)
- * on the code, and its name is not read on its own. A ghost's warning is shown above the code but read
- * last, after the name, as its own text, so no translation has to combine the two (strongbox-self-test R11.2).
+ * For TalkBack an open code reads only `code_a11y` (strongbox-self-test M16, T14, §8.2); its name and a
+ * ghost's warning are shown but not read, since the trash and the name were read on the closed row.
  */
 @Composable
 private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
@@ -214,23 +207,15 @@ private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
                 is OpenRow.Code -> {
                     val warning = if (open.ghost) stringResource(R.string.code_ghost_warning, item.entity.issuer.ifBlank { name }) else null
                     if (warning != null) {
-                        // Shown above the code, read after it (the empty Box below).
                         Text(warning, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.bodyMedium)
                     }
-                    val seconds = rememberSecondsLeft(open.expiresAt)
-                    val spoken = stringResource(
-                        R.string.code_open_row_a11y,
-                        stringResource(R.string.code_a11y, open.code.toList().joinToString(" ")),
-                        pluralStringResource(R.plurals.code_time_left, seconds, seconds),
-                        name,
-                    )
+                    val spoken = stringResource(R.string.code_a11y, open.code.toList().joinToString(" "))
                     Text(
                         grouped(open.code),
                         Modifier.clearAndSetSemantics { contentDescription = spoken },
                         style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
                         maxLines = 1,
                     )
-                    if (warning != null) Box(Modifier.semantics { contentDescription = warning })
                 }
             }
         }

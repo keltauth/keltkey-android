@@ -226,7 +226,6 @@
     <string name="picture_no_qr">KeltKey n’a trouvé aucun code QR dans cette image.</string>
     <string name="picture_unreadable">KeltKey ne peut pas ouvrir cette image.</string>
     <string name="link_invalid_code">Ce lien ne contient aucun code TOTP que KeltKey peut utiliser.</string>
-    <string name="link_not_saved">Le code n’a pas été enregistré. Ouvrez à nouveau le lien pour l’ajouter.</string>
     <string name="received_nothing">KeltKey n’a trouvé aucune image dans le contenu partagé.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey lit au maximum %d image à la fois.</item>
@@ -270,17 +269,10 @@
     <string name="code_ghost_warning">Placé dans la corbeille. Désactivez maintenant la 2FA sur %1$s, sinon vous risquez de perdre l’accès.</string>
     <string name="code_key_destroyed">Clé détruite</string>
     <string name="code_a11y">Code %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">%d seconde restante</item>
-        <item quantity="many">%d de secondes restantes</item>
-        <item quantity="other">%d secondes restantes</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">Afficher le code</string>
     <string name="copy_code">Copier le code</string>
     <string name="add_code">Ajouter un code</string>
     <string name="code_backup_reminder">Pensez à scanner aussi le code QR ou à saisir la clé secrète sur un autre appareil équipé de KeltKey, ou à enregistrer les codes de récupération du site.</string>
-    <string name="backup_heading">Conserver une sauvegarde</string>
     <string name="code_import_description">KeltKey conserve les codes importés protégés par la StrongBox ou le TEE de votre téléphone. Ils ne pourront pas être exportés à nouveau plus tard. Pour garder une sauvegarde, laissez-les dans votre autre application d’authentification, ajoutez-les sur un autre appareil équipé de KeltKey ou enregistrez les codes de récupération des sites.</string>
     <string name="text_title">Saisir les informations du code</string>
     <string name="secret_label">Clé secrète</string>

@@ -220,7 +220,6 @@
     <string name="picture_no_qr">KeltKey hat in diesem Bild keinen QR-Code gefunden.</string>
     <string name="picture_unreadable">KeltKey kann dieses Bild nicht öffnen.</string>
     <string name="link_invalid_code">Dieser Link enthält keinen TOTP-Code, den KeltKey verwenden kann.</string>
-    <string name="link_not_saved">Der Code wurde nicht gespeichert. Öffne den Link noch einmal, um ihn hinzuzufügen.</string>
     <string name="received_nothing">KeltKey hat in den geteilten Inhalten kein Bild gefunden.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey liest höchstens %d Bild auf einmal.</item>
@@ -261,16 +260,10 @@
     <string name="code_ghost_warning">In den Papierkorb verschoben. Deaktiviere jetzt 2FA bei %1$s, sonst verlierst du womöglich den Zugang.</string>
     <string name="code_key_destroyed">Schlüssel zerstört</string>
     <string name="code_a11y">Code %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">noch %d Sekunde</item>
-        <item quantity="other">noch %d Sekunden</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">Code anzeigen</string>
     <string name="copy_code">Code kopieren</string>
     <string name="add_code">Code hinzufügen</string>
     <string name="code_backup_reminder">Denk daran, den QR-Code auch auf einem anderen Gerät mit KeltKey zu scannen oder den geheimen Schlüssel dort einzugeben, oder die Wiederherstellungscodes der Website zu speichern.</string>
-    <string name="backup_heading">Sicherung anlegen</string>
     <string name="code_import_description">KeltKey bewahrt die importierten Codes geschützt durch die StrongBox oder TEE deines Smartphones auf. Sie lassen sich später nicht erneut exportieren. Für eine Sicherung behalte sie in deiner anderen Authenticator-App, füge sie auf einem anderen Gerät mit KeltKey hinzu oder speichere die Wiederherstellungscodes der Websites.</string>
     <string name="text_title">Codedaten eingeben</string>
     <string name="secret_label">Geheimer Schlüssel</string>

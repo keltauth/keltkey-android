@@ -220,7 +220,6 @@
     <string name="picture_no_qr">KeltKey fant ingen QR-kode i dette bildet.</string>
     <string name="picture_unreadable">KeltKey kan ikke åpne dette bildet.</string>
     <string name="link_invalid_code">Denne lenken inneholder ingen TOTP-kode som KeltKey kan bruke.</string>
-    <string name="link_not_saved">Koden ble ikke lagret. Åpne lenken på nytt for å legge den til.</string>
     <string name="received_nothing">KeltKey fant ikke noe bilde i det som ble delt.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey leser maks %d bilde om gangen.</item>
@@ -261,16 +260,10 @@
     <string name="code_ghost_warning">Flyttet til papirkurven. Slå av 2FA hos %1$s nå, ellers kan du miste tilgangen.</string>
     <string name="code_key_destroyed">Nøkkel ødelagt</string>
     <string name="code_a11y">Kode %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">%d sekund igjen</item>
-        <item quantity="other">%d sekunder igjen</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">vise koden</string>
     <string name="copy_code">Kopier kode</string>
     <string name="add_code">Legg til kode</string>
     <string name="code_backup_reminder">Husk også å skanne QR-koden eller skrive inn den hemmelige nøkkelen på en annen enhet med KeltKey, eller å lagre gjenopprettingskodene til nettstedet.</string>
-    <string name="backup_heading">Ha en sikkerhetskopi</string>
     <string name="code_import_description">KeltKey oppbevarer de importerte kodene beskyttet av StrongBox eller TEE på telefonen. De kan ikke eksporteres på nytt senere. Hvis du vil ha en sikkerhetskopi, behold dem i den andre autentiseringsappen din, legg dem til på en annen enhet med KeltKey, eller lagre gjenopprettingskodene til nettstedene.</string>
     <string name="text_title">Skriv inn kodeopplysninger</string>
     <string name="secret_label">Hemmelig nøkkel</string>

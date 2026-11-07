@@ -249,7 +249,6 @@
     <string name="picture_no_qr">لم يعثر KeltKey على أي رمز QR في هذه الصورة.</string>
     <string name="picture_unreadable">يتعذّر على KeltKey فتح هذه الصورة.</string>
     <string name="link_invalid_code">لا يحتوي هذا الرابط على رمز TOTP يمكن لتطبيق KeltKey استخدامه.</string>
-    <string name="link_not_saved">لم يتم حفظ الرمز. افتح الرابط مرة أخرى لإضافته.</string>
     <string name="received_nothing">لم يعثر KeltKey على أي صورة في المحتوى الذي تمت مشاركته.</string>
     <plurals name="received_too_many">
         <item quantity="zero">الحد الأقصى لعدد الصور التي يقرأها KeltKey في المرة الواحدة: %d.</item>
@@ -302,20 +301,10 @@
     <string name="code_ghost_warning">تم نقله إلى المهملات. أوقف المصادقة الثنائية (2FA) في %1$s الآن، وإلا فقد تفقد إمكانية الوصول.</string>
     <string name="code_key_destroyed">تم إتلاف المفتاح</string>
     <string name="code_a11y">الرمز %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="zero">الثواني المتبقية: %d</item>
-        <item quantity="one">الثواني المتبقية: %d</item>
-        <item quantity="two">الثواني المتبقية: %d</item>
-        <item quantity="few">الثواني المتبقية: %d</item>
-        <item quantity="many">الثواني المتبقية: %d</item>
-        <item quantity="other">الثواني المتبقية: %d</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s، %2$s، %3$s</string>
     <string name="code_show_a11y">عرض الرمز</string>
     <string name="copy_code">نسخ الرمز</string>
     <string name="add_code">إضافة رمز</string>
     <string name="code_backup_reminder">تذكّر أن تمسح رمز QR أو تُدخل المفتاح السري أيضًا على جهاز آخر يعمل عليه KeltKey، أو أن تحفظ رموز الاسترداد الخاصة بالموقع.</string>
-    <string name="backup_heading">احتفظ بنسخة احتياطية</string>
     <string name="code_import_description">يحتفظ KeltKey بالرموز المستوردة محميّةً بواسطة StrongBox أو TEE في هاتفك. ولا يمكن تصديرها مرة أخرى لاحقًا. للاحتفاظ بنسخة احتياطية، اتركها في تطبيق المصادقة الآخر، أو أضفها إلى جهاز آخر يعمل عليه KeltKey، أو احفظ رموز الاسترداد الخاصة بالمواقع.</string>
     <string name="text_title">إدخال تفاصيل الرمز</string>
     <string name="secret_label">المفتاح السري</string>

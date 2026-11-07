@@ -215,7 +215,6 @@
     <string name="picture_no_qr">KeltKey はこの画像に QR コードを見つけられませんでした。</string>
     <string name="picture_unreadable">KeltKey はこの画像を開けません。</string>
     <string name="link_invalid_code">このリンクには、KeltKey で使用できる TOTP コードが含まれていません。</string>
-    <string name="link_not_saved">コードは保存されませんでした。追加するには、もう一度リンクを開いてください。</string>
     <string name="received_nothing">KeltKey は共有された内容に画像を見つけられませんでした。</string>
     <plurals name="received_too_many">
         <item quantity="other">KeltKey が一度に読み取れる画像は %d 枚までです。</item>
@@ -253,15 +252,10 @@
     <string name="code_ghost_warning">ゴミ箱に移動しました。今すぐ %1$s で 2FA をオフにしてください。オフにしないと、アクセスできなくなる可能性があります。</string>
     <string name="code_key_destroyed">鍵は破棄されました</string>
     <string name="code_a11y">コード %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="other">残り %d 秒</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s、%2$s、%3$s</string>
     <string name="code_show_a11y">コードを表示する</string>
     <string name="copy_code">コードをコピー</string>
     <string name="add_code">コードを追加</string>
     <string name="code_backup_reminder">KeltKey を入れた別のデバイスでも QR コードをスキャンするか秘密鍵を入力する、またはサイトの復元コードを保存しておいてください。</string>
-    <string name="backup_heading">バックアップを用意</string>
     <string name="code_import_description">KeltKey は、インポートしたコードをスマートフォンの StrongBox または TEE によって保護された状態で保管します。後から再度エクスポートすることはできません。バックアップを残すには、別の認証システム アプリにも残しておくか、KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存してください。</string>
     <string name="text_title">コードの詳細を入力</string>
     <string name="secret_label">秘密鍵</string>

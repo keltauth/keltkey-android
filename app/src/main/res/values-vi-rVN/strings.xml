@@ -216,7 +216,6 @@
     <string name="picture_no_qr">KeltKey không tìm thấy mã QR nào trong hình ảnh này.</string>
     <string name="picture_unreadable">KeltKey không thể mở hình ảnh này.</string>
     <string name="link_invalid_code">Đường liên kết này không chứa mã TOTP nào mà KeltKey có thể dùng.</string>
-    <string name="link_not_saved">Mã chưa được lưu. Hãy mở lại đường liên kết để thêm mã.</string>
     <string name="received_nothing">KeltKey không tìm thấy hình ảnh nào trong nội dung được chia sẻ.</string>
     <plurals name="received_too_many">
         <item quantity="other">KeltKey chỉ đọc tối đa %d hình ảnh mỗi lần.</item>
@@ -254,15 +253,10 @@
     <string name="code_ghost_warning">Đã chuyển vào thùng rác. Hãy tắt 2FA tại %1$s ngay, nếu không bạn có thể mất quyền truy cập.</string>
     <string name="code_key_destroyed">Khoá đã bị huỷ</string>
     <string name="code_a11y">Mã %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="other">Còn %d giây</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">hiện mã</string>
     <string name="copy_code">Sao chép mã</string>
     <string name="add_code">Thêm mã</string>
     <string name="code_backup_reminder">Hãy nhớ quét mã QR hoặc nhập khoá bí mật trên một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của trang web.</string>
-    <string name="backup_heading">Giữ bản sao lưu</string>
     <string name="code_import_description">KeltKey giữ các mã đã nhập được bảo vệ bởi StrongBox hoặc TEE của điện thoại. Sau này không thể xuất lại các mã đó. Để có bản sao lưu, hãy giữ chúng trong ứng dụng xác thực khác của bạn, thêm chúng vào một thiết bị khác có KeltKey, hoặc lưu mã khôi phục của các trang web.</string>
     <string name="text_title">Nhập thông tin mã</string>
     <string name="secret_label">Khoá bí mật</string>

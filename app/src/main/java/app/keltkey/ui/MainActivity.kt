@@ -76,7 +76,6 @@ import app.keltkey.totp.PendingEntry
 import app.keltkey.totp.TotpKeyException
 import app.keltkey.ui.codes.AddCodeViewModel
 import app.keltkey.ui.codes.CameraPermission
-import app.keltkey.ui.codes.CheckFlow
 import app.keltkey.ui.codes.CodeItem
 import app.keltkey.ui.codes.CodesRoute
 import app.keltkey.ui.codes.IconOffer
@@ -231,21 +230,10 @@ class MainActivity : FragmentActivity() {
                 // pending as well, for a single code whose import ends before CodesRoute is first composed.
                 val received by addVm.received.collectAsStateWithLifecycle()
                 val pending by addVm.pending.collectAsStateWithLifecycle()
-                val openAfterSave by addVm.openAfterSave.collectAsStateWithLifecycle()
-                LaunchedEffect(received != null || pending != null || openAfterSave != null) {
-                    if (received != null || pending != null || openAfterSave != null) {
+                LaunchedEffect(received != null || pending != null) {
+                    if (received != null || pending != null) {
                         requested = AppScreen.MAIN
                         view = MainView.CODES
-                    }
-                }
-                // A link code has no check screen: its prompt starts here, once (strongbox-self-test M14, T12).
-                val check by addVm.check.collectAsStateWithLifecycle()
-                LaunchedEffect(pending, check) {
-                    val p = pending ?: return@LaunchedEffect
-                    val c = check ?: return@LaunchedEffect
-                    if (p.direct && CheckFlow.startsAutoPrompt(c)) {
-                        addVm.autoPromptStarted()
-                        promptCheck()
                     }
                 }
                 val screen = shownScreen(requested, gates)
@@ -383,17 +371,6 @@ class MainActivity : FragmentActivity() {
                             LaunchedEffect(codeItems) { codeItems?.let(codesVm::forgetGoneDeleteNows) }
                             // The open entry trashed, restored, broken or gone closes its row (§8.2).
                             LaunchedEffect(codeItems) { codeItems?.let(codesVm::closeOnChange) }
-                            // A link code saved after its self-test opens its row with that code once the list
-                            // holds it (strongbox-self-test M14, T12); a new code is shown, so an earlier
-                            // copied code is cleared (totp-codes M17).
-                            LaunchedEffect(openAfterSave, codeItems) {
-                                val saved = openAfterSave ?: return@LaunchedEffect
-                                if (codeItems?.any { it.entity.id == saved.id } == true) {
-                                    codesVm.openWithCode(saved.id, saved.code)
-                                    container.codeClipboard.clearSoon()
-                                    addVm.openedAfterSave()
-                                }
-                            }
                             CodesRoute(
                                 codeItems,
                                 now = shownNow,
@@ -415,7 +392,7 @@ class MainActivity : FragmentActivity() {
                                 awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
                                 focusRow = focusRow,
                                 onFocusConsumed = codesVm::focusConsumed,
-                                onFocusRow = codesVm::focusRow,
+                                windowFocused = windowFocused,
                                 onRename = codesVm::setDisplayName,
                                 onSetDomain = codesVm::setDomain,
                                 onRefreshIcon = codesVm::refreshIcon,
@@ -658,12 +635,12 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * The prompt of the pending entry's key (§7.6, T7), for the check screen or a link code
-     * (strongbox-self-test §7.2, §7.3), under the same single [confirming] guard as every other prompt
+     * The prompt of the pending entry's key (§7.6, T7), for the check screen (strongbox-self-test
+     * §7.2), under the same single [confirming] guard as every other prompt
      * (T27). The `Mac` is initialised on IO and bound to the prompt; after the StrongBox key failed its
      * self-test, the prompt for the TEE key says so (R2.6). The self-test or the code follows after the
      * prompt succeeded, and is dropped if the user left meanwhile. A missing key ends the check with
-     * `code_error_import` (§13); cancel or failure offer *Show code*, or end a link code unsaved.
+     * `code_error_import` (§13); cancel or failure offer *Show code*.
      */
     private fun promptCheck() {
         if (confirming?.isActive == true) return                        // one prompt at a time
@@ -694,10 +671,6 @@ class MainActivity : FragmentActivity() {
                 addVm.promptFailed()
                 return@launch
             } catch (e: CancellationException) {
-                // A rotation cancels the prompt. A link code has no Show code button to prompt again, so it
-                // ends unsaved, as after any failed prompt (strongbox-self-test R9.3); the check screen
-                // keeps its Show code button.
-                if (pending.direct && addVm.generation == started) addVm.promptFailed()
                 throw e
             } catch (e: Exception) {
                 ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "check prompt failed", e))

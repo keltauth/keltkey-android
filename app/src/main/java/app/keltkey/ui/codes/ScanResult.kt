@@ -30,7 +30,7 @@ fun ScanResult(scan: ScanState, @StringRes batchProgress: Int, buttons: @Composa
         ScanState.Importing -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
-        // An export part waits for the StrongBox probe (strongbox-self-test §7.4); no buttons.
+        // An export part waits for the StrongBox probe (strongbox-self-test §7.3); no buttons.
         ScanState.WaitingForStrongBox -> Column(
             Modifier.fillMaxWidth().padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),

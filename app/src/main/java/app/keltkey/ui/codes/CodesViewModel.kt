@@ -97,15 +97,10 @@ class CodesViewModel(
     private val _focusRow = MutableStateFlow<String?>(null)
 
     /**
-     * The row that takes the focus next (strongbox-self-test M16, T14), or null: set when a row opens with
-     * a code and after the after-save dialog's *OK*; reset by [focusConsumed] once the row requested it.
+     * The row that takes the focus next (strongbox-self-test M16, T14), or null: set by [codeShown] only;
+     * cleared by [focusConsumed] once the row requested it, and by every close of the open row.
      */
     val focusRow: StateFlow<String?> = _focusRow.asStateFlow()
-
-    /** Moves the focus to [id]'s row (strongbox-self-test R11.6). */
-    fun focusRow(id: String) {
-        _focusRow.value = id
-    }
 
     /** The row has requested the focus. */
     fun focusConsumed() {
@@ -186,31 +181,6 @@ class CodesViewModel(
         return true
     }
 
-    /**
-     * A link code was saved after its self-test (strongbox-self-test M14, T12): opens [id]'s row with
-     * [code], the code from the self-test, as [codeShown] does, and stores the last use. Ignored when the
-     * list no longer holds [id]. Main thread.
-     */
-    fun openWithCode(id: String, code: ShownCode) {
-        val current = items.value?.firstOrNull { it.entity.id == id } ?: return
-        _open.value = OpenRow.Code(
-            id,
-            code.code,
-            expiresAt = code.expiresAt,
-            periodMillis = code.periodMillis,
-            ghost = current.state.isGhost,
-        )
-        _focusRow.value = id
-        val now = wallClock()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.touch(id, now)
-            } catch (e: Exception) {
-                Log.w(TAG, "TOTP: last use of ${id.take(8)} not stored", e)     // the code still shows
-            }
-        }
-    }
-
     /** Opens [id]'s row as *Key destroyed* (M37): nothing is computed, touched or cleared. */
     fun openDestroyed(id: String) {
         _open.value = OpenRow.Destroyed(id)
@@ -222,9 +192,10 @@ class CodesViewModel(
         openDestroyed(id)
     }
 
-    /** Closes the open row, if any. */
+    /** Closes the open row, if any; a focus request not yet made goes with it. */
     fun closeOpen() {
         _open.value = null
+        _focusRow.value = null
     }
 
     /** The expiry of [expired] (M15): closes it unless another row has opened since. */

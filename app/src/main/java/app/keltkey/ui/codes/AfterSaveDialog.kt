@@ -39,11 +39,7 @@ fun AfterSaveDialog(afterSave: AfterSave, onOk: (download: Boolean, setDomain: B
         onDismissRequest = {},
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Each part has its own heading (M48, M49); the delete reminder starts with its instruction.
-                if (afterSave.backup) {
-                    SectionHeading(stringResource(R.string.backup_heading))
-                    BackupReminder()
-                }
+                // The icon offer has its own heading (M48); the delete reminder starts with its instruction.
                 if (afterSave.reminder != Reminder.NONE) {
                     Text(stringResource(R.string.picture_delete_code), style = MaterialTheme.typography.bodyMedium)
                 }

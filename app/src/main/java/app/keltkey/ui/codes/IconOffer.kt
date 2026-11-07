@@ -17,11 +17,8 @@ import java.net.URISyntaxException
  */
 class IconOffer(val id: String, val imageUrl: String?, val iconHost: String, val domain: String?)
 
-/**
- * The dialog after a save (M42, M48, M49): the [backup] reminder (a link's code, which had no check
- * screen), the delete-the-picture [reminder] and the icon [offer], each optional.
- */
-class AfterSave(val id: String, val reminder: Reminder, val offer: IconOffer?, val backup: Boolean = false)
+/** The dialog after a save (M42, M48): the delete-the-picture [reminder] and the icon [offer], each optional. */
+class AfterSave(val id: String, val reminder: Reminder, val offer: IconOffer?)
 
 /**
  * The icon offer for a saved code, or null (M48). With an [imageUrl]: download that picture, and set

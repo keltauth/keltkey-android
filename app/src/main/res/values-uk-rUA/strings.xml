@@ -232,7 +232,6 @@
     <string name="picture_no_qr">KeltKey не знайшов QR-коду на цьому зображенні.</string>
     <string name="picture_unreadable">KeltKey не може відкрити це зображення.</string>
     <string name="link_invalid_code">Це посилання не містить коду TOTP, який KeltKey може використати.</string>
-    <string name="link_not_saved">Код не збережено. Щоб додати його, відкрийте посилання ще раз.</string>
     <string name="received_nothing">KeltKey не знайшов зображення у вмісті, яким поділилися.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey читає щонайбільше %d зображення за раз.</item>
@@ -279,18 +278,10 @@
     <string name="code_ghost_warning">Переміщено в кошик. Вимкніть 2FA на %1$s зараз, інакше ви можете втратити доступ.</string>
     <string name="code_key_destroyed">Ключ знищено</string>
     <string name="code_a11y">Код %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">Залишилася %d секунда</item>
-        <item quantity="few">Залишилося %d секунди</item>
-        <item quantity="many">Залишилося %d секунд</item>
-        <item quantity="other">Залишилося %d секунди</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">показати код</string>
     <string name="copy_code">Копіювати код</string>
     <string name="add_code">Додати код</string>
     <string name="code_backup_reminder">Не забудьте також відсканувати QR-код або ввести секретний ключ на іншому пристрої з KeltKey чи зберегти коди відновлення сайту.</string>
-    <string name="backup_heading">Майте резервну копію</string>
     <string name="code_import_description">KeltKey зберігає імпортовані коди захищеними StrongBox або TEE вашого телефона. Пізніше їх неможливо буде знову експортувати. Щоб мати резервну копію, залиште їх в іншому додатку автентифікації, додайте на інший пристрій із KeltKey або збережіть коди відновлення сайтів.</string>
     <string name="text_title">Ввести дані коду</string>
     <string name="secret_label">Секретний ключ</string>

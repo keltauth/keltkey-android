@@ -222,7 +222,6 @@
     <string name="picture_no_qr">KeltKey found no QR code in this picture.</string>
     <string name="picture_unreadable">KeltKey cannot open this picture.</string>
     <string name="link_invalid_code">This link does not contain a TOTP code that KeltKey can use.</string>
-    <string name="link_not_saved">The code was not saved. Open the link again to add it.</string>
     <string name="received_nothing">KeltKey found no picture in what was shared.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey reads at most %d picture at once.</item>
@@ -263,16 +262,10 @@
     <string name="code_ghost_warning">Moved to trash. Turn off 2FA at %1$s now, or you may lose access.</string>
     <string name="code_key_destroyed">Key destroyed</string>
     <string name="code_a11y">Code %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">%d second left</item>
-        <item quantity="other">%d seconds left</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">show code</string>
     <string name="copy_code">Copy code</string>
     <string name="add_code">Add code</string>
     <string name="code_backup_reminder">Remember to also scan the QR code or enter the secret key on another device running KeltKey, or save the site’s recovery codes.</string>
-    <string name="backup_heading">Keep a backup</string>
     <string name="code_import_description">KeltKey keeps the imported codes protected by your phone’s StrongBox or TEE. They cannot be exported again later. To keep a backup, leave them in your other authenticator app, add them to another device running KeltKey, or save the sites’ recovery codes.</string>
     <string name="text_title">Enter code details</string>
     <string name="secret_label">Secret key</string>

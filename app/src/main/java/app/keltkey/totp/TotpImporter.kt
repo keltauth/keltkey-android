@@ -46,8 +46,6 @@ class PendingEntry(
     val domain: String?,
     /** The checked `image` address of the scanned code (totp-codes M48), kept in memory only until the icon dialog. */
     val imageUrl: String? = null,
-    /** A link code (strongbox-self-test T12): no check screen; saved as soon as its self-test passed. */
-    val direct: Boolean = false,
 ) {
     var alias: String = alias
         private set
@@ -114,9 +112,9 @@ class TotpImporter(
      * failure is recorded for the state and the TEE import follows under the same alias (R2.3, R3.3).
      * On success the secret is **not** zeroed: it moves into the [PendingEntry] for the self-test. Any
      * failure, and a cancellation, deletes the alias, zeroes the secret and rethrows. [domain] is a
-     * checked host of a typed entry, saved with it; [direct] marks a link code (strongbox-self-test T12).
+     * checked host of a typed entry, saved with it.
      */
-    suspend fun importForCheck(source: TotpSource, domain: String? = null, direct: Boolean = false): PendingEntry {
+    suspend fun importForCheck(source: TotpSource, domain: String? = null): PendingEntry {
         val secret = source.secret
         try {
             return withContext(Dispatchers.IO) {
@@ -151,7 +149,6 @@ class TotpImporter(
                         channel = source.channel,
                         domain = domain,
                         imageUrl = source.imageUrl,
-                        direct = direct,
                     )
                 } catch (e: Throwable) {
                     keyStore.delete(alias)
@@ -227,7 +224,7 @@ class TotpImporter(
      * One part of an export (strongbox-self-test M12, §6.4; totp-codes T9): every TOTP account goes into
      * StrongBox while its algorithm's state is *supported*, else into the TEE, with no self-test, and is
      * saved at once with [channel] and `imported = true`. The caller has waited until no algorithm of
-     * the part is *unknown* (§7.4). One account's failure does not stop the others; it is counted as
+     * the part is *unknown* (§7.3). One account's failure does not stop the others; it is counted as
      * invalid. The `finally` zeroes every secret of the part, also when the gate refuses or [channel] is
      * [TotpChannel.TYPED] (a programming error, totp-codes T35).
      */
@@ -297,7 +294,7 @@ class TotpImporter(
     }
 
     /**
-     * *Confirm*, or a link code's passed self-test (strongbox-self-test M13, M14): re-checks the gate
+     * *Confirm* (strongbox-self-test M13): re-checks the gate
      * and inserts the row with the entry's alias and level. [lastShownAt] is when the last code was
      * shown (totp-codes R7.6). A database failure throws and leaves the key for the caller to retry or
      * discard.
@@ -309,11 +306,10 @@ class TotpImporter(
                 pending.digits, pending.periodSeconds, pending.channel, imported = false, pending.domain, lastShownAt),
             discardAlias = null,
         )
-        val direct = if (pending.direct) ", direct" else ""
-        Log.i(TAG, "TOTP: saved ${pending.id.take(8)} (${pending.channel.name}$direct, ${pending.level.name})")
+        Log.i(TAG, "TOTP: saved ${pending.id.take(8)} (${pending.channel.name}, ${pending.level.name})")
     }
 
-    /** *Cancel*, back, background, a cancelled link prompt or a stale result: zeroes the secret and deletes the key. Never throws. */
+    /** *Cancel*, back, background or a stale result: zeroes the secret and deletes the key. Never throws. */
     suspend fun discard(pending: PendingEntry) {
         withContext(Dispatchers.IO + NonCancellable) {
             synchronized(pending) {

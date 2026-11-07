@@ -216,7 +216,6 @@
     <string name="picture_no_qr">KeltKey가 이 사진에서 QR 코드를 찾지 못했습니다.</string>
     <string name="picture_unreadable">KeltKey에서 이 사진을 열 수 없습니다.</string>
     <string name="link_invalid_code">이 링크에는 KeltKey에서 사용할 수 있는 TOTP 코드가 없습니다.</string>
-    <string name="link_not_saved">코드가 저장되지 않았습니다. 추가하려면 링크를 다시 여세요.</string>
     <string name="received_nothing">KeltKey가 공유된 콘텐츠에서 사진을 찾지 못했습니다.</string>
     <plurals name="received_too_many">
         <item quantity="other">KeltKey는 한 번에 사진을 최대 %d장까지 읽습니다.</item>
@@ -254,15 +253,10 @@
     <string name="code_ghost_warning">휴지통으로 이동됨. 지금 %1$s에서 2FA를 사용 중지하세요. 그러지 않으면 액세스 권한을 잃을 수 있습니다.</string>
     <string name="code_key_destroyed">키가 파기됨</string>
     <string name="code_a11y">코드 %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="other">%d초 남음</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">코드 표시</string>
     <string name="copy_code">코드 복사</string>
     <string name="add_code">코드 추가</string>
     <string name="code_backup_reminder">KeltKey가 있는 다른 기기에서도 QR 코드를 스캔하거나 비밀 키를 입력하고, 아니면 사이트의 복구 코드를 저장해 두세요.</string>
-    <string name="backup_heading">백업 마련</string>
     <string name="code_import_description">KeltKey는 가져온 코드를 휴대전화의 StrongBox 또는 TEE에 의해 보호된 상태로 보관합니다. 나중에 다시 내보낼 수 없습니다. 백업을 남기려면 다른 인증 앱에 그대로 두거나, KeltKey가 있는 다른 기기에도 추가하거나, 사이트의 복구 코드를 저장하세요.</string>
     <string name="text_title">코드 세부정보 입력</string>
     <string name="secret_label">비밀 키</string>

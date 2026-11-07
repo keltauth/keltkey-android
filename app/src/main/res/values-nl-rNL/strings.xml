@@ -221,7 +221,6 @@
     <string name="picture_no_qr">KeltKey heeft geen QR-code gevonden in deze afbeelding.</string>
     <string name="picture_unreadable">KeltKey kan deze afbeelding niet openen.</string>
     <string name="link_invalid_code">Deze link bevat geen TOTP-code die KeltKey kan gebruiken.</string>
-    <string name="link_not_saved">De code is niet opgeslagen. Open de link opnieuw om de code toe te voegen.</string>
     <string name="received_nothing">KeltKey heeft geen afbeelding gevonden in wat is gedeeld.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey leest maximaal %d afbeelding tegelijk.</item>
@@ -262,16 +261,10 @@
     <string name="code_ghost_warning">Naar prullenbak verplaatst. Schakel nu 2FA uit bij %1$s, anders verlies je mogelijk de toegang.</string>
     <string name="code_key_destroyed">Sleutel vernietigd</string>
     <string name="code_a11y">Code %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">Nog %d seconde</item>
-        <item quantity="other">Nog %d seconden</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">tonen</string>
     <string name="copy_code">Code kopiëren</string>
     <string name="add_code">Code toevoegen</string>
     <string name="code_backup_reminder">Vergeet niet de QR-code ook te scannen of de geheime sleutel in te voeren op een ander apparaat met KeltKey, of de herstelcodes van de site op te slaan.</string>
-    <string name="backup_heading">Zorg voor een back-up</string>
     <string name="code_import_description">KeltKey bewaart de geïmporteerde codes beschermd door de StrongBox of TEE van je telefoon. Ze kunnen later niet opnieuw worden geëxporteerd. Wil je een back-up, laat ze dan in je andere authenticator-app staan, voeg ze toe op een ander apparaat met KeltKey of sla de herstelcodes van de sites op.</string>
     <string name="text_title">Codegegevens invoeren</string>
     <string name="secret_label">Geheime sleutel</string>

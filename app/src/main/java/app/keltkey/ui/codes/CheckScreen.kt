@@ -31,15 +31,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -57,7 +58,8 @@ import app.keltkey.totp.grouped
  * countdown bar and copy control as on an open row (totp-codes §8.3), or *Show code* / *Show new code* in
  * its place, then the backup reminder, *Confirm* and *Cancel*. *Confirm* is enabled once a code was
  * shown; *Cancel* and back always are. The automatic prompt starts once per key. When a code appears,
- * the focus moves to it, and TalkBack reads the code, the time left and the name (R11.4, T14).
+ * the focus moves to it once KeltKey's window has the focus again after the prompt, and TalkBack reads
+ * only the code (R11.3, T14).
  * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps.
  */
 @OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar
@@ -78,6 +80,8 @@ fun CheckScreen(
     onConfirm: () -> Unit,
     /** *Cancel*: deletes the key, saves nothing. */
     onCancel: () -> Unit,
+    /** KeltKey's window has the focus (no prompt in front): only then does a new code take the focus. */
+    windowFocused: Boolean,
 ) {
     val currentOnAutoPrompt by rememberUpdatedState(onAutoPrompt)
     val currentOnExpired by rememberUpdatedState(onExpired)
@@ -129,18 +133,12 @@ fun CheckScreen(
             Card(Modifier.fillMaxWidth()) {
                 if (code != null) {
                     val focus = remember { FocusRequester() }
-                    val seconds = rememberSecondsLeft(code.expiresAt)
-                    val spoken = stringResource(
-                        R.string.code_open_row_a11y,
-                        stringResource(R.string.code_a11y, code.code.toList().joinToString(" ")),
-                        pluralStringResource(R.plurals.code_time_left, seconds, seconds),
-                        name,
-                    )
+                    val spoken = stringResource(R.string.code_a11y, code.code.toList().joinToString(" "))
                     Row(
                         Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // The node TalkBack reads (code, time left, name) takes the focus; the copy control
+                        // The node TalkBack reads (only the code) takes the focus; the copy control
                         // stays a node of its own after it (T14).
                         Column(
                             Modifier
@@ -161,8 +159,15 @@ fun CheckScreen(
                         }
                     }
                     CountdownBar(code.expiresAt, code.periodMillis, MaterialTheme.colorScheme.primary)
-                    // Each new code after a prompt (the code goes from none to one) takes the focus.
-                    LaunchedEffect(code) { focus.requestFocus() }
+                    // Each new code after a prompt (the code goes from none to one) takes the focus, once
+                    // the prompt's window is gone and KeltKey's window has the focus again.
+                    var focusPending by remember(code) { mutableStateOf(true) }
+                    LaunchedEffect(code, windowFocused) {
+                        if (focusPending && windowFocused) {
+                            focus.requestFocus()
+                            focusPending = false
+                        }
+                    }
                 } else {
                     Column(
                         Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(16.dp),
@@ -190,11 +195,11 @@ fun CheckScreen(
 }
 
 /**
- * The backup reminder (totp-codes M49): a warning sign and one sentence, directly above *Confirm*
- * and at the top of a link's after-save dialog. The sign is decorative; the sentence says it.
+ * The backup reminder (totp-codes M49): a warning sign and one sentence, directly above *Confirm*.
+ * The sign is decorative; the sentence says it.
  */
 @Composable
-internal fun BackupReminder() {
+private fun BackupReminder() {
     val style = MaterialTheme.typography.bodyMedium
     // The sign sits in a box one text line high, so it is centred on the first line in every script and
     // at every font scale; wrapped lines keep their indent.

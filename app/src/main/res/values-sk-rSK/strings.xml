@@ -233,7 +233,6 @@
     <string name="picture_no_qr">KeltKey na tomto obrázku nenašiel žiadny QR kód.</string>
     <string name="picture_unreadable">KeltKey nemôže otvoriť tento obrázok.</string>
     <string name="link_invalid_code">Tento odkaz neobsahuje kód TOTP, ktorý môže KeltKey použiť.</string>
-    <string name="link_not_saved">Kód sa neuložil. Ak ho chcete pridať, otvorte odkaz znova.</string>
     <string name="received_nothing">KeltKey v zdieľanom obsahu nenašiel žiadny obrázok.</string>
     <plurals name="received_too_many">
         <item quantity="one">KeltKey načíta naraz najviac %d obrázok.</item>
@@ -280,18 +279,10 @@
     <string name="code_ghost_warning">Presunutý do koša. Vypnite teraz 2FA na %1$s, inak môžete prísť o prístup.</string>
     <string name="code_key_destroyed">Kľúč zničený</string>
     <string name="code_a11y">Kód %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">Zostáva %d sekunda</item>
-        <item quantity="few">Zostávajú %d sekundy</item>
-        <item quantity="many">Zostáva %d sekundy</item>
-        <item quantity="other">Zostáva %d sekúnd</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">zobraziť kód</string>
     <string name="copy_code">Kopírovať kód</string>
     <string name="add_code">Pridať kód</string>
     <string name="code_backup_reminder">Nezabudnite QR kód naskenovať alebo zadať tajný kľúč aj na inom zariadení s KeltKey, prípadne si uložte kódy na obnovenie webu.</string>
-    <string name="backup_heading">Majte zálohu</string>
     <string name="code_import_description">KeltKey uchováva importované kódy chránené modulom StrongBox alebo TEE telefónu. Neskôr sa nedajú znova exportovať. Ak chcete zálohu, ponechajte ich v inej overovacej aplikácii, pridajte ich do iného zariadenia s KeltKey alebo si uložte kódy na obnovenie webov.</string>
     <string name="text_title">Zadať údaje kódu</string>
     <string name="secret_label">Tajný kľúč</string>

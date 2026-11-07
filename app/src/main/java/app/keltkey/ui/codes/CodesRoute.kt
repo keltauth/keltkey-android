@@ -36,8 +36,8 @@ import app.keltkey.ui.credentials.trashSectionExpanded
  * state-driven composition shows one [CodesScreen] at a time; the selected id is kept here (G1). The
  * search text and the trash expansion come from `MainActivity` (M13, T13), the open row from
  * `CodesViewModel` (§8.2), the pending entry, the check state and the received result from [addVm] (§7).
- * [CodesScreen.CHECK] shows only while [AddCodeViewModel.pending] is set and not a link code
- * (strongbox-self-test §7.3), and [CodesScreen.RESULT] only
+ * [CodesScreen.CHECK] shows only while [AddCodeViewModel.pending] is set, also for a link code
+ * (strongbox-self-test §7.2), and [CodesScreen.RESULT] only
  * while [AddCodeViewModel.received] is set, so after a save, a discard or a process restore they fall
  * back to the list. The photo picker is registered here (T31). "+" goes by [plusTarget], *Use camera instead* by [useCameraTarget], with the
  * camera permission state `MainActivity` computes at each tap ([checkCamera], M35, T21).
@@ -69,8 +69,8 @@ fun CodesRoute(
     /** The row that takes the focus (strongbox-self-test T14), or null. */
     focusRow: String?,
     onFocusConsumed: () -> Unit,
-    /** Moves the focus to a row: the saved one after the after-save dialog's *OK* (R11.6). */
-    onFocusRow: (String) -> Unit,
+    /** KeltKey's window has the focus (no prompt in front); focus requests wait for it (T14). */
+    windowFocused: Boolean,
     onRename: (TotpEntity, String) -> Unit,
     onSetDomain: (TotpEntity, String) -> Unit,
     onRefreshIcon: (TotpEntity) -> Unit,
@@ -126,24 +126,18 @@ fun CodesRoute(
     val resources = LocalResources.current
     // One effect derives the add screen from both states, whatever the order in which they arrive: a
     // pending entry opens the check screen, a received result the result screen; without them, both
-    // fall back to the list (§7.1). A link code has no check screen: its result screen stays while its
-    // prompt runs (strongbox-self-test §7.3).
+    // fall back to the list (§7.1). A link code opens the check screen like a scanned one
+    // (strongbox-self-test §7.2).
     LaunchedEffect(screen, pending, received) {
         when {
-            pending?.direct == false -> if (screen != CodesScreen.CHECK) { screen = CodesScreen.CHECK; selectedId = null }
+            pending != null -> if (screen != CodesScreen.CHECK) { screen = CodesScreen.CHECK; selectedId = null }
             received != null -> if (screen != CodesScreen.RESULT) { screen = CodesScreen.RESULT; selectedId = null }
             screen == CodesScreen.CHECK || screen == CodesScreen.RESULT -> screen = CodesScreen.LIST
         }
     }
     // After a save: the delete-the-picture reminder (M42) and the opt-in icon offer (M48), until OK.
     val afterSave by addVm.afterSave.collectAsStateWithLifecycle()
-    // OK moves the focus to the saved row, open or closed (strongbox-self-test R11.6).
-    afterSave?.let { a ->
-        AfterSaveDialog(a) { download, setDomain ->
-            addVm.afterSaveAnswered(download, setDomain)
-            onFocusRow(a.id)
-        }
-    }
+    afterSave?.let { a -> AfterSaveDialog(a) { download, setDomain -> addVm.afterSaveAnswered(download, setDomain) } }
     // The photo picker (§7.1, T31): a non-empty pick goes to receivePictures, whose leave() clears the
     // screen it was opened from; an empty one (cancelled) changes nothing.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICTURES)) { uris ->
@@ -223,6 +217,7 @@ fun CodesRoute(
             onExpired = addVm::codeExpired,
             onConfirm = addVm::confirm,
             onCancel = addVm::cancel,
+            windowFocused = windowFocused,
         )
     } else if (resultShown != null) {
         ResultScreen(
@@ -261,7 +256,7 @@ fun CodesRoute(
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
             focusRow = focusRow,
-            afterSaveShown = afterSave != null,
+            windowFocused = windowFocused,
             onFocusConsumed = onFocusConsumed,
             onOpenInfo = onOpenInfo,
             onAdd = { screen = plusTarget(checkCamera()) },

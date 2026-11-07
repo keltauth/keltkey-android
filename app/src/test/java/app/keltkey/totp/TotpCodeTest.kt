@@ -90,17 +90,6 @@ class TotpCodeTest {
     }
 
     @Test
-    fun secondsLeftRoundsUpAndStopsAtZero() {
-        assertEquals(0, secondsLeft(expiresAt = 60_000, nowMillis = 60_000))
-        assertEquals(1, secondsLeft(expiresAt = 60_000, nowMillis = 59_999))
-        assertEquals(1, secondsLeft(expiresAt = 60_000, nowMillis = 59_001))
-        assertEquals(1, secondsLeft(expiresAt = 60_000, nowMillis = 59_000))
-        assertEquals(2, secondsLeft(expiresAt = 60_000, nowMillis = 58_999))
-        assertEquals(30, secondsLeft(expiresAt = 60_000, nowMillis = 30_000))
-        assertEquals(0, secondsLeft(expiresAt = 60_000, nowMillis = 61_000))
-    }
-
-    @Test
     fun groupedSplitsTheCodeInHalves() {
         assertEquals("123 456", grouped("123456"))
         assertEquals("123 4567", grouped("1234567"))

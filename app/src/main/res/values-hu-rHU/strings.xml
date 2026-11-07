@@ -220,7 +220,6 @@
     <string name="picture_no_qr">A KeltKey nem talált QR-kódot ezen a képen.</string>
     <string name="picture_unreadable">A KeltKey nem tudja megnyitni ezt a képet.</string>
     <string name="link_invalid_code">Ez a link nem tartalmaz olyan TOTP-kódot, amelyet a KeltKey használni tud.</string>
-    <string name="link_not_saved">A kód nem lett mentve. A hozzáadáshoz nyissa meg újra a linket.</string>
     <string name="received_nothing">A KeltKey nem talált képet a megosztott tartalomban.</string>
     <plurals name="received_too_many">
         <item quantity="one">A KeltKey egyszerre legfeljebb %d képet olvas be.</item>
@@ -261,16 +260,10 @@
     <string name="code_ghost_warning">Kukába helyezve. Most kapcsolja ki a 2FA-t itt: %1$s, különben elveszítheti a hozzáférést.</string>
     <string name="code_key_destroyed">A kulcs megsemmisült</string>
     <string name="code_a11y">Kód: %1$s</string>
-    <plurals name="code_time_left">
-        <item quantity="one">%d másodperc van hátra</item>
-        <item quantity="other">%d másodperc van hátra</item>
-    </plurals>
-    <string name="code_open_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="code_show_a11y">kód megjelenítése</string>
     <string name="copy_code">Kód másolása</string>
     <string name="add_code">Kód hozzáadása</string>
     <string name="code_backup_reminder">Ne felejtse el a QR-kódot egy másik, KeltKeyt futtató eszközzel is beolvasni vagy ott a titkos kulcsot megadni, illetve menteni a webhely helyreállítási kódjait.</string>
-    <string name="backup_heading">Legyen biztonsági mentés</string>
     <string name="code_import_description">A KeltKey az importált kódokat a telefon StrongBoxa vagy TEE-je által védve tárolja. Később nem exportálhatók újra. Ha biztonsági mentést szeretne, hagyja meg őket a másik hitelesítő alkalmazásában, adja hozzá őket egy másik, KeltKeyt futtató eszközön, vagy mentse a webhelyek helyreállítási kódjait.</string>
     <string name="text_title">Kódadatok megadása</string>
     <string name="secret_label">Titkos kulcs</string>
