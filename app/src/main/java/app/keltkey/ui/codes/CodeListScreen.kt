@@ -79,6 +79,11 @@ fun CodeListScreen(
     onLeave: () -> Unit,
     onAction: (CodeItem, PasskeyAction) -> Unit,
     awaitDeleteNowEnded: suspend (String) -> Unit,
+    /** The row that takes the focus (strongbox-self-test T14), or null; it waits while [afterSaveShown]. */
+    focusRow: String?,
+    /** The after-save dialog is shown (R11.6). */
+    afterSaveShown: Boolean,
+    onFocusConsumed: () -> Unit,
     onOpenInfo: () -> Unit,
     /** The "+" button (M35). */
     onAdd: () -> Unit,
@@ -167,6 +172,8 @@ fun CodeListScreen(
                                         onClaim = onClaimTap,
                                         onAction = { action -> onAction(it, action) },
                                         awaitDeleteNowEnded = awaitDeleteNowEnded,
+                                        requestFocus = focusRow == it.entity.id && !afterSaveShown,
+                                        onFocusConsumed = onFocusConsumed,
                                     )
                                 }
                                 if (sections.showsTrash) {
@@ -190,6 +197,8 @@ fun CodeListScreen(
                                             onClaim = onClaimTap,
                                             onAction = { action -> onAction(it, action) },
                                             awaitDeleteNowEnded = awaitDeleteNowEnded,
+                                            requestFocus = focusRow == it.entity.id && !afterSaveShown,
+                                            onFocusConsumed = onFocusConsumed,
                                         )
                                     }
                                 }

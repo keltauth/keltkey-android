@@ -94,6 +94,24 @@ class CodesViewModel(
      */
     val open: StateFlow<OpenRow?> = _open.asStateFlow()
 
+    private val _focusRow = MutableStateFlow<String?>(null)
+
+    /**
+     * The row that takes the focus next (strongbox-self-test M16, T14), or null: set when a row opens with
+     * a code and after the after-save dialog's *OK*; reset by [focusConsumed] once the row requested it.
+     */
+    val focusRow: StateFlow<String?> = _focusRow.asStateFlow()
+
+    /** Moves the focus to [id]'s row (strongbox-self-test R11.6). */
+    fun focusRow(id: String) {
+        _focusRow.value = id
+    }
+
+    /** The row has requested the focus. */
+    fun focusConsumed() {
+        _focusRow.value = null
+    }
+
     /** Whether a code is shown in the list (T16): an open row with a code; a destroyed row does not count. */
     val showsCode: StateFlow<Boolean> = _open.map { it is OpenRow.Code }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -157,6 +175,7 @@ class CodesViewModel(
             periodMillis = entity.periodSeconds * 1000L,
             ghost = current.state.isGhost,
         )
+        _focusRow.value = id
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 repository.touch(id, now)
@@ -181,6 +200,7 @@ class CodesViewModel(
             periodMillis = code.periodMillis,
             ghost = current.state.isGhost,
         )
+        _focusRow.value = id
         val now = wallClock()
         viewModelScope.launch(Dispatchers.IO) {
             try {

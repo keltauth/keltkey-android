@@ -17,6 +17,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
@@ -39,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -66,6 +68,7 @@ import app.keltkey.data.StartView
 import app.keltkey.data.TotpChannel
 import app.keltkey.data.TotpEntity
 import app.keltkey.data.displayUser
+import app.keltkey.keystore.StrongBoxState
 import app.keltkey.provider.BiometricAuth
 import app.keltkey.provider.KeltKeyCredentialProviderService
 import app.keltkey.provider.ProviderErrors
@@ -223,6 +226,7 @@ class MainActivity : FragmentActivity() {
                 var attestationExplained by rememberSaveable { mutableStateOf(false) }
                 var totpExplained by rememberSaveable { mutableStateOf(false) }
                 var startViewExplained by rememberSaveable { mutableStateOf(false) }
+                var hardwareExplained by rememberSaveable { mutableStateOf(false) }
                 // Received pictures or links show the Codes view's result or check screen (§7.7). Keyed on
                 // pending as well, for a single code whose import ends before CodesRoute is first composed.
                 val received by addVm.received.collectAsStateWithLifecycle()
@@ -314,8 +318,15 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                 }
-                // The card above the Passkeys and Codes lists (setup-settings-info-tabs M12, M13, §4).
+                // The probe's banner while a state is unknown (strongbox-self-test M9, T15, §9.2).
+                val probeProgress by container.strongBoxProbe.progress.collectAsStateWithLifecycle()
+                val probeRunning by container.strongBoxProbe.running.collectAsStateWithLifecycle()
+                val capabilities by container.hardwareCapabilities.states.collectAsStateWithLifecycle()
+                val probeShown = probeProgress.takeIf { capabilities.values.any { it == StrongBoxState.UNKNOWN } }
+                // The card above the Passkeys and Codes lists (setup-settings-info-tabs M12, M13, §4), with the
+                // probe's banner above it (strongbox-self-test T15).
                 val offCard: @Composable () -> Unit = {
+                    StrongBoxBanner(probeShown, Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp))
                     if (showOffCard(providerState, setupDone, shown, offCardDismissed)) {
                         ProviderOffCard(
                             settingsFallbackShown = settingsFallbackShown,
@@ -365,6 +376,7 @@ class MainActivity : FragmentActivity() {
                             val codeItems by codesVm.items.collectAsStateWithLifecycle()
                             val codesRefreshing by codesVm.refreshing.collectAsStateWithLifecycle()
                             val open by codesVm.open.collectAsStateWithLifecycle()
+                            val focusRow by codesVm.focusRow.collectAsStateWithLifecycle()
                             // As for passkeys below: re-read on every list emission, never older than a deleted_at.
                             val shownNow = remember(codeItems, now) { System.currentTimeMillis() }
                             // After the list is shown, so a confirmed row is gone before its mark is (T23).
@@ -401,6 +413,9 @@ class MainActivity : FragmentActivity() {
                                 // a rotation keeps the open row and its countdown (T15, §8.2).
                                 onLeave = { if (!isChangingConfigurations) codesVm.closeOpen() },
                                 awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
+                                focusRow = focusRow,
+                                onFocusConsumed = codesVm::focusConsumed,
+                                onFocusRow = codesVm::focusRow,
                                 onRename = codesVm::setDisplayName,
                                 onSetDomain = codesVm::setDomain,
                                 onRefreshIcon = codesVm::refreshIcon,
@@ -479,6 +494,12 @@ class MainActivity : FragmentActivity() {
                             onToggleTotpExplained = { totpExplained = !totpExplained },
                             startViewExplained = startViewExplained,
                             onToggleStartViewExplained = { startViewExplained = !startViewExplained },
+                            capabilities = capabilities,
+                            probeRunning = probeRunning,
+                            onRetest = { container.strongBoxProbe.retest() },     // runs on the app scope
+                            hardwareExplained = hardwareExplained,
+                            onToggleHardwareExplained = { hardwareExplained = !hardwareExplained },
+                            banner = { StrongBoxBanner(probeShown) },
                             onOpenInfo = openInfo,
                             navigationBar = navigationBar,
                         )

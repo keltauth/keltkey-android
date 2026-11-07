@@ -66,6 +66,11 @@ fun CodesRoute(
     onLeave: () -> Unit,
     /** Returns once the entry's *Delete now* is no longer in progress (G1f-M28). */
     awaitDeleteNowEnded: suspend (String) -> Unit,
+    /** The row that takes the focus (strongbox-self-test T14), or null. */
+    focusRow: String?,
+    onFocusConsumed: () -> Unit,
+    /** Moves the focus to a row: the saved one after the after-save dialog's *OK* (R11.6). */
+    onFocusRow: (String) -> Unit,
     onRename: (TotpEntity, String) -> Unit,
     onSetDomain: (TotpEntity, String) -> Unit,
     onRefreshIcon: (TotpEntity) -> Unit,
@@ -132,7 +137,13 @@ fun CodesRoute(
     }
     // After a save: the delete-the-picture reminder (M42) and the opt-in icon offer (M48), until OK.
     val afterSave by addVm.afterSave.collectAsStateWithLifecycle()
-    afterSave?.let { AfterSaveDialog(it, addVm::afterSaveAnswered) }
+    // OK moves the focus to the saved row, open or closed (strongbox-self-test R11.6).
+    afterSave?.let { a ->
+        AfterSaveDialog(a) { download, setDomain ->
+            addVm.afterSaveAnswered(download, setDomain)
+            onFocusRow(a.id)
+        }
+    }
     // The photo picker (§7.1, T31): a non-empty pick goes to receivePictures, whose leave() clears the
     // screen it was opened from; an empty one (cancelled) changes nothing.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICTURES)) { uris ->
@@ -249,6 +260,9 @@ fun CodesRoute(
             onLeave = onLeave,
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
+            focusRow = focusRow,
+            afterSaveShown = afterSave != null,
+            onFocusConsumed = onFocusConsumed,
             onOpenInfo = onOpenInfo,
             onAdd = { screen = plusTarget(checkCamera()) },
             snackbarHostState = snackbarHostState,

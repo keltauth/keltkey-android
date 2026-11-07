@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -15,13 +16,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -54,8 +60,13 @@ import java.util.Date
  * and, for a repeated name ([showsDate], M33), the creation date in italics; a ghost's header is dimmed and its
  * `auto_delete` marker stays at full opacity (G1f-M7). Open ([open] is this row's, §8.3): the icon, the
  * name in small type at the top-start edge and the code in large type, or *Key destroyed* for a broken
- * entry (M37), on the background of §8.3's table, with the copy control (not for a destroyed row) and
- * the countdown bar along the bottom edge.
+ * entry (M37), on the background of §8.3's table, with the copy control (not for a destroyed row).
+ *
+ * Every row with a key has a countdown bar along its bottom edge (strongbox-self-test M15, §8.1): the
+ * open code's [CountdownBar], or on a closed row, also in the trash, a muted [StepCountdownBar] of the
+ * current time step; a destroyed row or a row without a key has none. For TalkBack (M16, §8.2) the open
+ * row reads the code, the time left and the name, and a closed row with a key reads the time left last;
+ * [requestFocus] moves the focus to the row (T14) and is then consumed ([onFocusConsumed]).
  *
  * The "…" control at the row's end and a long press open management (M19). The row's click and long
  * click and the copy and "…" controls claim the tap ([onClaim], T15), so the Codes list's observer
@@ -78,8 +89,18 @@ fun CodeRow(
     onClaim: () -> Unit,
     onAction: (PasskeyAction) -> Unit,
     awaitDeleteNowEnded: suspend (String) -> Unit,
+    /** Move the focus to this row, once (strongbox-self-test T14). */
+    requestFocus: Boolean,
+    onFocusConsumed: () -> Unit,
 ) {
     val entity = item.entity
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(requestFocus) {
+        if (requestFocus) {
+            focus.requestFocus()
+            onFocusConsumed()
+        }
+    }
     val a11yActions = listRowActions(item.state).map { b ->
         CustomAccessibilityAction(stringResource(lookLabel(b.look, CODE_TEXTS))) { onAction(b.action); true }
     }
@@ -98,6 +119,7 @@ fun CodeRow(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .focusRequester(focus)
                     .semantics { customActions = a11yActions }
                     .combinedClickable(
                         onClickLabel = if (open == null) showLabel else null,
@@ -107,7 +129,18 @@ fun CodeRow(
                     .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (open == null) ClosedContent(item, showsDate, now) else OpenContent(item, open)
+                if (open == null) {
+                    ClosedContent(item, showsDate, now)
+                    // The time left as the last part of the closed row's merged content (§8.2); no
+                    // stateDescription, which TalkBack would announce at each change while focused.
+                    if (item.hasKey) {
+                        val seconds = rememberSecondsLeft(rememberStepEnd(entity.periodSeconds))
+                        val timeLeft = pluralStringResource(R.plurals.code_time_left, seconds, seconds)
+                        Spacer(Modifier.size(0.dp).semantics { contentDescription = timeLeft })
+                    }
+                } else {
+                    OpenContent(item, open)
+                }
                 if (open is OpenRow.Code) {
                     IconButton(onClick = { onClaim(); onCopy() }) {
                         Icon(painterResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.copy_code))
@@ -119,6 +152,8 @@ fun CodeRow(
             }
             if (open is OpenRow.Code) {
                 CountdownBar(open.expiresAt, open.periodMillis, if (open.ghost) scheme.onErrorContainer else scheme.primary)
+            } else if (open == null && item.hasKey) {
+                StepCountdownBar(entity.periodSeconds, scheme.onSurfaceVariant.copy(alpha = 0.38f))
             }
         }
     }
@@ -150,7 +185,11 @@ private fun RowScope.ClosedContent(item: CodeItem, showsDate: Boolean, now: Long
     }
 }
 
-/** §8.3's open row: the code (with the ghost warning above it) or *Key destroyed*; no dimming, no marker. */
+/**
+ * §8.3's open row: the code (with the ghost warning above it) or *Key destroyed*; no dimming, no marker.
+ * An open code reads `code_open_row_a11y` (the code, the time left, the name; strongbox-self-test §8.2)
+ * on the code, and its name is not read on its own; a ghost's warning stays readable, before it.
+ */
 @Composable
 private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
     val name = shownName(item, stringResource(R.string.code_unnamed))
@@ -158,7 +197,13 @@ private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
         HeaderIcon(item.icon, broken = !item.hasKey, IconAction.None, CODE_TEXTS)
         Spacer(Modifier.width(HEADER_GAP))
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                name,
+                if (open is OpenRow.Code) Modifier.clearAndSetSemantics { } else Modifier,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             when (open) {
                 is OpenRow.Destroyed -> Text(
                     stringResource(R.string.code_key_destroyed),
@@ -171,10 +216,16 @@ private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                    val spoken = stringResource(R.string.code_a11y, open.code.toList().joinToString(" "))
+                    val seconds = rememberSecondsLeft(open.expiresAt)
+                    val spoken = stringResource(
+                        R.string.code_open_row_a11y,
+                        stringResource(R.string.code_a11y, open.code.toList().joinToString(" ")),
+                        pluralStringResource(R.plurals.code_time_left, seconds, seconds),
+                        name,
+                    )
                     Text(
                         grouped(open.code),
-                        Modifier.semantics { contentDescription = spoken },
+                        Modifier.clearAndSetSemantics { contentDescription = spoken },
                         style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
                         maxLines = 1,
                     )

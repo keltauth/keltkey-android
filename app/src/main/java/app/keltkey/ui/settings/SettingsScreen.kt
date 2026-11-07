@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -30,12 +31,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import app.keltkey.R
 import app.keltkey.data.StartView
+import app.keltkey.keystore.KeyKind
+import app.keltkey.keystore.StrongBoxState
 import app.keltkey.ui.credentials.KeltKeyTopBar
 import app.keltkey.ui.onboarding.OpenPasskeySettings
 import app.keltkey.ui.onboarding.ProviderServiceLimitHint
@@ -44,15 +48,18 @@ import app.keltkey.ui.onboarding.ProviderState
 import app.keltkey.ui.onboarding.ProviderStatusRow
 
 /**
- * The Settings tab, the third main tab (setup-settings-info-tabs M7, M16, §6, §6.1). Four sections, each
- * one collapsible header with its heading that expands the explanation, followed by the controls, which
- * are shown whether the explanation is expanded or not. *Passkey provider*: its own intro, the shared setup steps
- * and the service-limit hint (M5) as explanation; below the header the status row (M29) and, while turned off or unknown, *Open passkey settings*,
- * and while KeltKey is turned on the button is the explanation's last item instead. *Attestation*: the
- * attestation paragraphs (M8) and the switch. *TOTP codes*: a brief explanation and the *Enable TOTP codes*
- * switch (M17). *Start view*: the start-view control (M19), disabled while TOTP codes are off. The section
- * *Key storage for codes* is removed (strongbox-self-test M10). The expansion states are hoisted into
- * MainActivity (R5.8); no "turned off" card (M12).
+ * The Settings tab, the third main tab (setup-settings-info-tabs M7, §6, §6.1). Five sections in the
+ * order of strongbox-self-test R7.3, each one collapsible header with its heading that expands the
+ * explanation, followed by the controls, which are shown whether the explanation is expanded or not.
+ * *Passkey provider*: its own intro, the shared setup steps and the service-limit hint (M5) as
+ * explanation; below the header the status row (M29) and, while turned off or unknown, *Open passkey
+ * settings*, and while KeltKey is turned on the button is the explanation's last item instead.
+ * *Attestation*: the attestation paragraphs (M8) and the switch. *TOTP codes*: a brief explanation and
+ * the *Enable TOTP codes* switch (M17). *Start view*: the start-view control (M19), the only control
+ * disabled while TOTP codes are off. *Hardware capabilities* (strongbox-self-test M10, §9.1): the
+ * StrongBox state of each key kind and *Retest*, disabled only while the probe runs. The probe's
+ * [banner] comes first (T15). The expansion states are hoisted into MainActivity (R5.8); no "turned off"
+ * card (M12).
  */
 @Composable
 fun SettingsScreen(
@@ -73,6 +80,14 @@ fun SettingsScreen(
     onToggleTotpExplained: () -> Unit,
     startViewExplained: Boolean,
     onToggleStartViewExplained: () -> Unit,
+    /** The StrongBox state of each key kind (strongbox-self-test R7.1). */
+    capabilities: Map<KeyKind, StrongBoxState>,
+    probeRunning: Boolean,
+    onRetest: () -> Unit,
+    hardwareExplained: Boolean,
+    onToggleHardwareExplained: () -> Unit,
+    /** The probe's banner (strongbox-self-test T15), composed first. */
+    banner: @Composable () -> Unit,
     onOpenInfo: () -> Unit,
     navigationBar: @Composable () -> Unit,
 ) {
@@ -89,6 +104,7 @@ fun SettingsScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
+            banner()
             SettingsSection(
                 stringResource(R.string.settings_provider_heading),
                 providerExplained,
@@ -150,6 +166,39 @@ fun SettingsScreen(
                             label = { Text(stringResource(label)) },
                         )
                     }
+                }
+            }
+            // Hardware capabilities, never disabled by totpEnabled (strongbox-self-test M10, §9.1).
+            SettingsSection(
+                stringResource(R.string.settings_hardware_heading),
+                hardwareExplained,
+                onToggleHardwareExplained,
+                explanation = { Text(stringResource(R.string.settings_hardware_explanation, productName)) },
+            ) {
+                val kinds = listOf(
+                    KeyKind.PASSKEY to stringResource(R.string.nav_passkeys),
+                    KeyKind.HMAC_SHA1 to stringResource(R.string.hardware_kind_codes, stringResource(R.string.algorithm_sha1)),
+                    KeyKind.HMAC_SHA256 to stringResource(R.string.hardware_kind_codes, stringResource(R.string.algorithm_sha256)),
+                    KeyKind.HMAC_SHA512 to stringResource(R.string.hardware_kind_codes, stringResource(R.string.algorithm_sha512)),
+                )
+                kinds.forEach { (kind, label) ->
+                    val state = when (capabilities[kind] ?: StrongBoxState.UNKNOWN) {
+                        StrongBoxState.SUPPORTED -> R.string.hardware_state_supported
+                        StrongBoxState.NOT_SUPPORTED -> R.string.hardware_state_not_supported
+                        StrongBoxState.UNKNOWN -> if (probeRunning) R.string.hardware_state_testing else R.string.hardware_state_unknown
+                    }
+                    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                        Text(label, Modifier.weight(1f))
+                        Text(stringResource(state))
+                    }
+                }
+                val retestLabel = stringResource(R.string.hardware_retest_a11y)
+                OutlinedButton(
+                    onClick = onRetest,
+                    modifier = Modifier.semantics { contentDescription = retestLabel },
+                    enabled = !probeRunning,
+                ) {
+                    Text(stringResource(R.string.hardware_retest))
                 }
             }
         }
