@@ -1,0 +1,113 @@
+package app.keltkey.ui.onboarding
+
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+import app.keltkey.data.StartView
+
+/**
+ * What the app knows about whether KeltKey is turned on (welcome-gate-info-page M11, T8): [Unknown]
+ * if the query threw, [NoCredentialManager] if the phone has no Credential Manager service at all.
+ */
+enum class ProviderState { Enabled, Disabled, Unknown, NoCredentialManager }
+
+/**
+ * The main activity's destinations (setup-settings-info-tabs T2). The gate screens [SCREEN_LOCK],
+ * [NO_CREDENTIAL_MANAGER], [WELCOME] and [SETUP] are shown, never requested for their own sake.
+ * [MAIN] is the Passkeys, the Codes or the Settings tab, chosen by a separate [MainView].
+ */
+enum class AppScreen { SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
+
+/** The tabs of [AppScreen.MAIN], in the order of the navigation bar (setup-settings-info-tabs M7, T3). */
+enum class MainView { PASSKEYS, CODES, SETTINGS }
+
+/** The tabs of the Info page, in their order (setup-settings-info-tabs M10, T4). */
+enum class InfoTab { KELTKEY, PASSKEYS, CODES }
+
+/** What the gates depend on (setup-settings-info-tabs M2, T2). */
+data class Gates(val deviceSecure: Boolean, val accepted: Boolean, val provider: ProviderState, val setupDone: Boolean)
+
+/**
+ * Setup is pending while KeltKey is not known to be on and setup was never done after acceptance
+ * (setup-settings-info-tabs M4, M15).
+ */
+fun setupPending(g: Gates): Boolean =
+    g.accepted && !g.setupDone && (g.provider == ProviderState.Disabled || g.provider == ProviderState.Unknown)
+
+/**
+ * The first gate that applies, in the order of setup-settings-info-tabs M2 (Credential Manager,
+ * screen lock, Welcome, setup), or null once all are passed (T2).
+ */
+fun gateScreen(g: Gates): AppScreen? = when {
+    g.provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
+    !g.deviceSecure -> AppScreen.SCREEN_LOCK
+    !g.accepted -> AppScreen.WELCOME
+    setupPending(g) -> AppScreen.SETUP
+    else -> null
+}
+
+/** Whether [screen] is a gate screen (setup-settings-info-tabs T2): everything but [AppScreen.INFO] and [AppScreen.MAIN]. */
+fun isGate(screen: AppScreen): Boolean = screen != AppScreen.INFO && screen != AppScreen.MAIN
+
+/** Where a fresh start opens (setup-settings-info-tabs M6, T2): the first gate, else the main screen. Never INFO. */
+fun startScreen(g: Gates): AppScreen = gateScreen(g) ?: AppScreen.MAIN
+
+/**
+ * What is shown for [requested] (setup-settings-info-tabs M2, M6, T2): a gate while one applies; a
+ * requested gate screen once all gates are passed shows MAIN.
+ */
+fun shownScreen(requested: AppScreen, g: Gates): AppScreen =
+    gateScreen(g) ?: if (isGate(requested)) AppScreen.MAIN else requested
+
+/** The target of system back, or null for the default (leave the app / the route's own handler). */
+fun backTarget(shown: AppScreen): AppScreen? = when (shown) {
+    AppScreen.INFO -> AppScreen.MAIN                 // the tab it was opened from (setup-settings-info-tabs M10)
+    else -> null                                     // a gate or MAIN: leave the app (M4)
+}
+
+/** The view after the gates (setup-settings-info-tabs M6, M19): Codes only while TOTP codes are on and chosen. */
+fun startView(totpEnabled: Boolean, choice: StartView): MainView =
+    if (totpEnabled && choice == StartView.CODES) MainView.CODES else MainView.PASSKEYS
+
+/** The view the main screen shows for [view] (setup-settings-info-tabs M17, T3): never CODES while TOTP codes are off. */
+fun shownView(view: MainView, totpEnabled: Boolean): MainView =
+    if (!totpEnabled && view == MainView.CODES) MainView.PASSKEYS else view
+
+/** The navigation bar's items, in order (setup-settings-info-tabs M7, M17): Codes only while TOTP codes are on. */
+fun navigationViews(totpEnabled: Boolean): List<MainView> =
+    listOfNotNull(MainView.PASSKEYS, MainView.CODES.takeIf { totpEnabled }, MainView.SETTINGS)
+
+/**
+ * The setup step's Continue: only while the status is unknown and after the user opened the passkey
+ * settings from it (setup-settings-info-tabs M15).
+ */
+fun setupContinueShown(provider: ProviderState, settingsOpened: Boolean): Boolean =
+    provider == ProviderState.Unknown && settingsOpened
+
+/** The badge on the Settings item (setup-settings-info-tabs M12); `Disabled` in MAIN implies setup done. */
+fun showOffBadge(provider: ProviderState, setupDone: Boolean): Boolean =
+    provider == ProviderState.Disabled && setupDone
+
+/** The card above the Passkeys and Codes lists (setup-settings-info-tabs M12, M13, T6). */
+fun showOffCard(provider: ProviderState, setupDone: Boolean, view: MainView, dismissed: Boolean): Boolean =
+    showOffBadge(provider, setupDone) && view != MainView.SETTINGS && !dismissed
+
+/**
+ * [text] split around its only [marker]: the parts before and after it, or null if [marker] is missing or
+ * occurs more than once (setup-settings-info-tabs T22). Splits the Codes intro around its Settings link.
+ */
+fun splitAtMarker(text: String, marker: String): Pair<String, String>? {
+    val at = text.indexOf(marker)
+    if (at < 0 || text.indexOf(marker, at + marker.length) >= 0) return null
+    return text.substring(0, at) to text.substring(at + marker.length)
+}
+
+/**
+ * The day of the acceptance moment [millis] in [zone], formatted for [locale] without a time
+ * (welcome-gate-info-page M19, T16), e.g. "Oct 16, 2026" for Locale.US.
+ */
+fun acceptanceDate(millis: Long, zone: ZoneId, locale: Locale): String =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+        .format(Instant.ofEpochMilli(millis).atZone(zone).toLocalDate())

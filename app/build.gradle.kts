@@ -41,11 +41,11 @@ val productName: String = providers
     ?: throw GradleException("values/strings.xml needs <string name=\"product_name\" translatable=\"false\"> with letters, digits and spaces only.")
 
 android {
-    namespace = "net.keltsch.keltkey"
+    namespace = "app.keltkey"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "net.keltsch.keltkey"
+        applicationId = "app.keltkey"
         minSdk = 34
         targetSdk = 37
         versionCode = 2
