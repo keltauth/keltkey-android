@@ -30,7 +30,8 @@ The maintainer's decisions **M1–M4** are recorded in the [design's decision lo
 2. EVERY Kotlin source and test file SHALL move from `net.keltsch.keltkey` to `app.keltkey`, with its folder, keeping its sub-package (`app.keltkey.data`, `app.keltkey.totp`, …).
 3. THE exported Room schema folder SHALL follow the database class's new name. *[design]* The schema version and its contents stay as they are.
 4. THE manifest's components, including the credential provider service, SHALL have their new class names.
-5. NO string, log tag, file name or preference name that a user or a stored value depends on SHALL change merely because of the move. *[design]* The design lists every place that holds the old name.
+5. EVERY string literal and resource that names the old package (intent actions, extras, the clip marker, the provider's settings activity) SHALL name the new one. No stored value depends on the old name, because no data is migrated (R3).
+6. File names, preference names, log tags and the database name SHALL NOT change.
 
 ### Requirement 3: No migration
 

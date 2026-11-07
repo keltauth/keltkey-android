@@ -57,7 +57,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 **User Story:** As a user, I want the secret to stay in memory only as long as KeltKey needs it to prove the key works.
 
 1. FOR a single code, THE app SHALL keep the secret in memory, as bytes and never as a `String`, from decoding until a key passed its self-test, and SHALL then overwrite it with zeros.
-2. THE app SHALL also overwrite it with zeros when the prompt is cancelled, when the user leaves the screen, and when the import is abandoned in any other way. No timeout SHALL wipe it while the prompt is open.
+2. THE app SHALL also overwrite it with zeros when the prompt is cancelled, when the user leaves the screen, when KeltKey goes to the background while no prompt is open, and when the import is abandoned in any other way; the entry is then discarded. No timeout SHALL wipe it while the prompt is open, and the screen-lock prompt, which Android shows as an activity of its own, SHALL NOT count as going to the background.
 3. THE app SHALL import the secret only where R2.1 says, and into the TEE only after StrongBox failed (R2.3). It SHALL NOT import into StrongBox and the TEE at the same time.
 4. THE secret SHALL still never be written to storage, logs or the clipboard (G7 M4).
 
@@ -108,7 +108,7 @@ The maintainer's decisions **M1–M17** are recorded in the [design's decision l
 1. THE check screen SHALL show the code from the key that passed its self-test, with **Confirm** and **Cancel**.
 2. *Confirm* SHALL save the entry. *Cancel* SHALL delete the key and save nothing. Nothing SHALL be saved before *Confirm*.
 3. THE check screen SHALL show no StrongBox panel and no retry.
-4. AN expired code SHALL still offer *Show new code*, and switching to another app SHALL still keep the check screen (G7 M8).
+4. AN expired code SHALL still offer *Show new code*, and once a code has been shown, switching to another app SHALL still keep the check screen (G7 M8).
 
 ### Requirement 9: Links
 
