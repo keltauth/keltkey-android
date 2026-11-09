@@ -186,7 +186,7 @@ class MainActivity : FragmentActivity() {
     private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { touchExploration = it }
 
     /**
-     * TalkBack's focus moves, which silence the countdown tones for 5 s (strongbox-self-test M21, T18), and
+     * TalkBack's focus moves, for the early move's diagnostics ([AccessibilityFocusMoves.lastMoveAt]), and
      * every content change Compose sends, for the timing function of the early move ([onComposeContentChanged],
      * talkback-focus-after-prompt M17, T7, §4.1, §4.2).
      */
@@ -486,7 +486,6 @@ class MainActivity : FragmentActivity() {
                                 },
                                 awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
                                 tonesOn = touchExploration && windowFocused,
-                                lastFocusMoveAt = { focusMoves.lastMoveAt },
                                 onRename = codesVm::setDisplayName,
                                 onSetDomain = codesVm::setDomain,
                                 onRefreshIcon = codesVm::refreshIcon,

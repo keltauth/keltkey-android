@@ -161,19 +161,15 @@ class ToneScheduleTest {
     }
 
     @Test
-    fun playsOnlyFiveSecondsAfterAFocusMove() {
-        val e = ToneEvent(100_000, Tone.HIGH)
-        assertFalse(ToneSchedule.plays(e, now = 100_000, lastFocusMoveAt = 95_001))   // 4 999 ms
-        assertTrue(ToneSchedule.plays(e, now = 100_000, lastFocusMoveAt = 95_000))    // 5 000 ms
-        assertTrue(ToneSchedule.plays(e, now = 100_000, lastFocusMoveAt = null))
-        assertFalse(ToneSchedule.plays(e, now = 100_600, lastFocusMoveAt = 100_500))  // a move after the event time
+    fun anOnTimeEventPlays() {
+        assertTrue(ToneSchedule.plays(ToneEvent(100_000, Tone.HIGH), now = 100_000))
     }
 
     @Test
     fun aLateEventIsDropped() {
         val e = ToneEvent(100_000, Tone.LOW)
-        assertTrue(ToneSchedule.plays(e, now = 101_000, lastFocusMoveAt = null))
-        assertFalse(ToneSchedule.plays(e, now = 101_001, lastFocusMoveAt = null))
+        assertTrue(ToneSchedule.plays(e, now = 101_000))
+        assertFalse(ToneSchedule.plays(e, now = 101_001))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package app.keltkey.ui.codes
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,19 +41,20 @@ import app.keltkey.ui.credentials.HEADER_GAP
 import app.keltkey.ui.credentials.HeaderIcon
 import app.keltkey.ui.credentials.HeaderTrailing
 import app.keltkey.ui.credentials.IconAction
+import app.keltkey.ui.credentials.EntryStamp
 import app.keltkey.ui.credentials.OriginMarker
 import app.keltkey.ui.credentials.PasskeyAction
 import app.keltkey.ui.credentials.SwipeRow
 import app.keltkey.ui.credentials.countdownText
 import app.keltkey.ui.credentials.listRowActions
 import app.keltkey.ui.credentials.lookLabel
-import java.text.DateFormat
-import java.util.Date
+import java.time.ZoneId
 
 /**
  * A row of the Codes list (totp-codes M34, §8.1), closed or open. Closed: the passkey row's format
  * through the shared [EntryHeader] with [CODE_TEXTS], the origin icon after the name (spoken, M44)
- * and, for a repeated name ([showsDate], M33), the creation date in italics; a ghost's header is dimmed and its
+ * and, for a duplicate (same name and username, [showsStamp]), the creation stamp in italics at the end of the username line
+ * ([rememberCreationStamp]); a ghost's header is dimmed and its
  * `auto_delete` marker stays at full opacity (G1f-M7). Open ([open] is this row's, §8.3): the shown code through
  * the shared [CodeDisplay] with the row's icon, a ghost's warning and the copy icon (talkback-focus-after-prompt
  * M19, §6.9), or *Key destroyed* for a broken entry (M37), on the background of §8.3's table.
@@ -77,7 +81,7 @@ import java.util.Date
 @Composable
 fun CodeRow(
     item: CodeItem,
-    showsDate: Boolean,
+    showsStamp: Boolean,
     now: Long,
     /** The open row when it is this row's, else null. */
     open: OpenRow?,
@@ -136,7 +140,7 @@ fun CodeRow(
                         .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (open == null) ClosedContent(item, showsDate, now) else OpenContent(item)
+                    if (open == null) ClosedContent(item, showsStamp, now) else OpenContent(item)
                     IconButton(onClick = { onClaim(); onManage() }) {
                         Icon(painterResource(R.drawable.ic_more_horiz), contentDescription = stringResource(R.string.code_manage))
                     }
@@ -150,13 +154,13 @@ fun CodeRow(
 }
 
 @Composable
-private fun RowScope.ClosedContent(item: CodeItem, showsDate: Boolean, now: Long) {
+private fun RowScope.ClosedContent(item: CodeItem, showsStamp: Boolean, now: Long) {
     val entity = item.entity
-    val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
+    val stamp = if (showsStamp) rememberCreationStamp(entity.createdAt, ownLine = false) else null
     val origin = shownOrigin(entity.channel, entity.imported)
     val data = EntryHeaderData(
         name = shownName(item, stringResource(R.string.code_unnamed)),
-        nameSuffix = if (showsDate) dateFormat.format(Date(entity.createdAt)) else null,
+        stamp = stamp,
         origin = OriginMarker(origin.icon, stringResource(origin.label), spoken = true),
         user = entity.userName.ifBlank { stringResource(CODE_TEXTS.unnamedAccount) },
         icon = item.icon,
@@ -186,5 +190,27 @@ private fun RowScope.OpenContent(item: CodeItem) {
             Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.code_key_destroyed), style = MaterialTheme.typography.headlineSmall)
         }
+    }
+}
+
+/**
+ * A duplicate's stamp, in the row and on the details card ([ownLine]): the visible [creationStamp]
+ * (`20261109T22:16:05`, local time), and for TalkBack the same moment as the phone's date and time
+ * (language and 12/24-hour setting), so no digits string is read out.
+ */
+@Composable
+fun rememberCreationStamp(createdAt: Long, ownLine: Boolean): EntryStamp {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(createdAt, ownLine, configuration) {
+        EntryStamp(
+            text = creationStamp(createdAt, ZoneId.systemDefault()),
+            spoken = DateUtils.formatDateTime(
+                context,
+                createdAt,
+                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_SHOW_TIME,
+            ),
+            ownLine = ownLine,
+        )
     }
 }

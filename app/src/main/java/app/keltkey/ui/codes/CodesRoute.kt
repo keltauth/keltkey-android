@@ -72,8 +72,6 @@ fun CodesRoute(
     awaitDeleteNowEnded: suspend (String) -> Unit,
     /** TalkBack's touch exploration is on and KeltKey's window has the focus: the countdown tones may play (strongbox-self-test T19). */
     tonesOn: Boolean,
-    /** When TalkBack's focus last moved, or null (strongbox-self-test T18). */
-    lastFocusMoveAt: () -> Long?,
     onRename: (TotpEntity, String) -> Unit,
     onSetDomain: (TotpEntity, String) -> Unit,
     onRefreshIcon: (TotpEntity) -> Unit,
@@ -114,7 +112,7 @@ fun CodesRoute(
     val locale = LocalConfiguration.current.locales[0]
     val collator = remember(locale) { listCollator(locale) }
     val sorted = remember(items, unnamed, collator) { items?.let { sortCodes(it, unnamed, collator) } }
-    val dates = remember(sorted, unnamed, collator) { sameNameDates(sorted.orEmpty(), unnamed, collator) }
+    val stamps = remember(sorted, unnamed, collator) { duplicateStamps(sorted.orEmpty(), unnamed, collator) }
     val sections = remember(sorted, query) { codeSections(sorted.orEmpty(), query) }
     val scope = rememberCoroutineScope()
     var screen by rememberSaveable { mutableStateOf(CodesScreen.LIST) }
@@ -208,12 +206,12 @@ fun CodesRoute(
             else -> null
         },
         grid = screen == CodesScreen.LIST,
-        lastFocusMoveAt = lastFocusMoveAt,
     )
 
     if (shown != null) {
         CodeDetailScreen(
             shown,
+            showsStamp = shown.entity.id in stamps,
             now,
             onBack = { screen = CodesScreen.LIST; selectedId = null },
             onAction = { onAction(shown, it) },
@@ -284,7 +282,7 @@ fun CodesRoute(
         CodeListScreen(
             sorted,
             sections,
-            dates,
+            stamps,
             query,
             onQueryChange = {
                 onQueryChange(it)

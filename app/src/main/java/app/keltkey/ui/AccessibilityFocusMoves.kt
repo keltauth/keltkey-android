@@ -5,8 +5,9 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 
 /**
- * Notes when TalkBack's focus last moved in KeltKey's window (strongbox-self-test M21, T18, §8.3), so the
- * countdown tones stay quiet while TalkBack reads. Set on the content view; every accessibility event of
+ * Notes when TalkBack's focus last moved in KeltKey's window (strongbox-self-test T18), for the early focus
+ * move's diagnostics (talkback-focus-after-prompt). The countdown tones no longer use it: focus moves do not
+ * silence them. Set on the content view; every accessibility event of
  * the Compose view passes through [onRequestSendAccessibilityEvent] and goes on unchanged. A focus move
  * KeltKey causes itself (the move to a row or the code card, talkback-focus-after-prompt §5) counts as
  * well. Runs on the main thread.

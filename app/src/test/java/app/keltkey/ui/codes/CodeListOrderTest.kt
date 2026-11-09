@@ -3,9 +3,11 @@ package app.keltkey.ui.codes
 import app.keltkey.ui.credentials.listCollator
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Locale
 
-/** Order, same-name dates and search of the Codes list (totp-codes M33, §8.1). */
+/** Order, duplicate stamps and search of the Codes list (totp-codes §8.1; the stamps override M33). */
 class CodeListOrderTest {
 
     private val collator = listCollator(Locale.GERMAN)
@@ -52,40 +54,86 @@ class CodeListOrderTest {
     }
 
     @Test
-    fun everySameNameEntryButTheOldestShowsItsDate() {
+    fun everyDuplicateShowsItsStampTheOldestIncluded() {
         val list = sorted(
             code("GitHub", id = "g1", createdAt = 10),
             code("github", id = "g2", createdAt = 20),
             code("Gitlab", id = "l1", createdAt = 5),
             code("GITHUB", id = "g3", createdAt = 30),
         )
-        assertEquals(setOf("g2", "g3"), sameNameDates(list, UNNAMED_CODE, collator))
+        assertEquals(setOf("g1", "g2", "g3"), duplicateStamps(list, UNNAMED_CODE, collator))
     }
 
     @Test
-    fun sameNameDatesCountGhosts() {
-        // The older entry is in the trash: the newer one still shows its date (M33, ghosts included).
+    fun duplicateStampsCountGhosts() {
+        // One duplicate is in the trash: both still show their stamps (ghosts included).
         val list = sorted(code("Bank", id = "ghost", createdAt = 1, deletedAt = 100), code("Bank", id = "live", createdAt = 2))
-        assertEquals(setOf("live"), sameNameDates(list, UNNAMED_CODE, collator))
-        val ghostNewer = sorted(code("Bank", id = "live", createdAt = 1), code("Bank", id = "ghost", createdAt = 2, deletedAt = 100))
-        assertEquals(setOf("ghost"), sameNameDates(ghostNewer, UNNAMED_CODE, collator))
+        assertEquals(setOf("ghost", "live"), duplicateStamps(list, UNNAMED_CODE, collator))
+    }
+
+    @Test
+    fun theLastEntryOfANameShowsNoStamp() {
+        // Once the oldest is gone for good, the remaining one is no longer a duplicate.
+        assertEquals(emptySet<String>(), duplicateStamps(sorted(code("Bank", id = "live", createdAt = 2)), UNNAMED_CODE, collator))
     }
 
     @Test
     fun accentsAndCaseCountAsTheSameName() {
         val list = sorted(code("Café", id = "a", createdAt = 1), code("cafe", id = "b", createdAt = 2))
-        assertEquals(setOf("b"), sameNameDates(list, UNNAMED_CODE, collator))
+        assertEquals(setOf("a", "b"), duplicateStamps(list, UNNAMED_CODE, collator))
     }
 
     @Test
     fun blankNamesShareTheUnnamedName() {
         val list = sorted(code("", id = "a", createdAt = 1), code(" ", id = "b", createdAt = 2), code("Unnamed code", id = "c", createdAt = 3))
-        assertEquals(setOf("b", "c"), sameNameDates(list, UNNAMED_CODE, collator))
+        assertEquals(setOf("a", "b", "c"), duplicateStamps(list, UNNAMED_CODE, collator))
     }
 
     @Test
-    fun uniqueNamesShowNoDate() {
-        assertEquals(emptySet<String>(), sameNameDates(sorted(code("A"), code("B"), code("C")), UNNAMED_CODE, collator))
+    fun uniqueNamesShowNoStamp() {
+        assertEquals(emptySet<String>(), duplicateStamps(sorted(code("A"), code("B"), code("C")), UNNAMED_CODE, collator))
+    }
+
+    @Test
+    fun aDifferentUsernameIsNoDuplicate() {
+        val list = sorted(code("GitHub", id = "a", userName = "alice", createdAt = 1), code("GitHub", id = "b", userName = "bob", createdAt = 2))
+        assertEquals(emptySet<String>(), duplicateStamps(list, UNNAMED_CODE, collator))
+    }
+
+    @Test
+    fun duplicatesNeedNotBeAdjacentWithinAName() {
+        // Sorted by creation time within the name: alice, bob, alice. Only the two alices are duplicates.
+        val list = sorted(
+            code("GitHub", id = "a1", userName = "alice", createdAt = 1),
+            code("GitHub", id = "b", userName = "bob", createdAt = 2),
+            code("github", id = "a2", userName = "Alice ", createdAt = 3),   // case and outer spaces do not count
+        )
+        assertEquals(setOf("a1", "a2"), duplicateStamps(list, UNNAMED_CODE, collator))
+    }
+
+    @Test
+    fun aRunAtTheEndOfTheListIsStamped() {
+        val list = sorted(code("A", id = "a"), code("Z", id = "z1", createdAt = 1), code("z", id = "z2", createdAt = 2))
+        assertEquals(setOf("z1", "z2"), duplicateStamps(list, UNNAMED_CODE, collator))
+    }
+
+    @Test
+    fun theStampIsLocalTimeToTheSecond() {
+        val at = 1_794_234_779_000L                                                     // 2026-11-09T14:32:59Z
+        assertEquals("20261109T14:32:59", creationStamp(at, ZoneOffset.UTC))
+        assertEquals("20261109T15:32:59", creationStamp(at, ZoneId.of("Europe/Berlin")))
+        assertEquals("20261110T03:32:59", creationStamp(at, ZoneId.of("Pacific/Auckland")))
+    }
+
+    @Test
+    fun theStampUsesLatinDigitsInEveryLocale() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+            assertEquals("20261109T14:32:59", creationStamp(1_794_234_779_000L, ZoneOffset.UTC))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 
     @Test

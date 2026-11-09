@@ -301,13 +301,19 @@ internal fun HeaderIcon(icon: ImageBitmap?, broken: Boolean, action: IconAction,
 class OriginMarker(@param:DrawableRes val icon: Int, val label: String, val spoken: Boolean)
 
 /**
+ * A code's creation stamp when it is a duplicate (same name and username), drawn italic and never struck through: at the end of the
+ * username line (a list row, so the row stays two lines), or with [ownLine] on a line of its own below the
+ * username (the details card). It belongs to the username: it tells apart two codes of one account. TalkBack reads [spoken] instead of [text].
+ */
+class EntryStamp(val text: String, val spoken: String, val ownLine: Boolean)
+
+/**
  * What the shared header shows (totp-codes §8.4, T19). [user] arrives with its fallback already
- * applied; [nameSuffix] (a code's creation date when its name repeats, M33) is drawn italic after the
- * name and never struck through; [origin] (a code's origin icon, M3, M44) follows it.
+ * applied; [origin] (a code's origin icon, M3, M44) follows the name; [stamp] is placed as [EntryStamp] says.
  */
 class EntryHeaderData(
     val name: String,
-    val nameSuffix: String?,
+    val stamp: EntryStamp?,
     val origin: OriginMarker?,
     val user: String,
     val icon: ImageBitmap?,
@@ -330,7 +336,7 @@ fun CredentialHeader(
     val entity = item.entity
     val data = EntryHeaderData(
         name = entity.displayName,                          // stored (favicon-display-name D4)
-        nameSuffix = null,
+        stamp = null,
         origin = null,
         user = entity.displayUser(stringResource(PASSKEY_TEXTS.unnamedAccount)),
         icon = item.icon,
@@ -342,7 +348,7 @@ fun CredentialHeader(
 
 /**
  * The two-line block of either kind of entry (totp-codes T19, §8.4): icon · name (struck through when
- * broken) + `verified` icon when attested, italic suffix and origin icon / username · trailing control. [texts] supplies the broken name's
+ * broken) + `verified` icon when attested, origin icon / username, italic stamp at its end · trailing control. [texts] supplies the broken name's
  * TalkBack words, the pencil's and the refresh button's descriptions (T29). TalkBack reads a list row
  * as one element, with the broken word from `nameA11y`.
  */
@@ -368,7 +374,7 @@ fun EntryHeader(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     // Not a merge boundary: merges into the row (passkey-trash §8.1), so a list row stays one
-                    // TalkBack element. Shrinks before the suffix and the origin icon do.
+                    // TalkBack element. Shrinks before the origin icon does.
                     modifier = Modifier.weight(1f, fill = false).then(
                         if (nameForA11y != null) Modifier.clearAndSetSemantics {
                             contentDescription = nameForA11y       // "<name>, attested", "<name>, broken", or both
@@ -393,14 +399,6 @@ fun EntryHeader(
                         )
                     }
                 }
-                data.nameSuffix?.let { suffix ->
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        suffix,
-                        style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic),  // never struck
-                        maxLines = 1,
-                    )
-                }
                 data.origin?.let { origin ->
                     Spacer(Modifier.width(4.dp))
                     // Outside the name's node: a broken row reads "<name>, broken", then the origin (M44).
@@ -412,12 +410,21 @@ fun EntryHeader(
                     )
                 }
             }
-            Text(
-                data.user,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            val stamp = data.stamp
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    data.user,
+                    Modifier.weight(1f),                        // shrinks before the stamp, which stays flush with the end
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (stamp != null && !stamp.ownLine) {
+                    Spacer(Modifier.width(8.dp))
+                    StampText(stamp)
+                }
+            }
+            if (stamp != null && stamp.ownLine) StampText(stamp)
         }
         when (trailing) {
             HeaderTrailing.None -> Unit
@@ -427,4 +434,14 @@ fun EntryHeader(
             }
         }
     }
+}
+
+@Composable
+private fun StampText(stamp: EntryStamp) {
+    Text(
+        stamp.text,
+        Modifier.clearAndSetSemantics { contentDescription = stamp.spoken },
+        style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),  // never struck
+        maxLines = 1,
+    )
 }

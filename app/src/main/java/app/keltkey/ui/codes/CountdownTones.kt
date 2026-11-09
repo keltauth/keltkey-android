@@ -6,7 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -14,13 +13,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
- * The countdown tones for TalkBack users (strongbox-self-test M18–M21, T12, T19, §8.3): while [on], the
+ * The countdown tones for TalkBack users (strongbox-self-test M18–M20, T12, T19, §8.3): while [on], the
  * tones of [code] (the open row's or the check screen's code) and, with [grid], the Codes list's 30 s
- * wall-clock grid, with a tone every 10 s. No tone plays within 5 s after a focus move ([lastFocusMoveAt]); a skipped or late tone is
- * never played later. A change of any input restarts the schedule from the current time.
+ * wall-clock grid, with a tone every 10 s. Focus moves do not silence them; a late tone is never played
+ * later. A change of any input restarts the schedule from the current time.
  */
 @Composable
-fun CountdownTones(on: Boolean, code: CodeTimer?, grid: Boolean, lastFocusMoveAt: () -> Long?) {
+fun CountdownTones(on: Boolean, code: CodeTimer?, grid: Boolean) {
     var source by remember { mutableStateOf<CodeTimer?>(null) }
     LaunchedEffect(code) { source = ToneSchedule.toneCode(code, source, System.currentTimeMillis()) }
 
@@ -39,14 +38,13 @@ fun CountdownTones(on: Boolean, code: CodeTimer?, grid: Boolean, lastFocusMoveAt
         }
     }
 
-    val focusMoveAt by rememberUpdatedState(lastFocusMoveAt)
     LaunchedEffect(player, source, grid) {
         val p = player ?: return@LaunchedEffect
         var after = System.currentTimeMillis()
         while (true) {
             val event = ToneSchedule.next(after, source, grid) ?: break
             delay(event.at - System.currentTimeMillis())
-            if (ToneSchedule.plays(event, System.currentTimeMillis(), focusMoveAt())) {
+            if (ToneSchedule.plays(event, System.currentTimeMillis())) {
                 p.play(event.tone)
                 Log.d(TAG, "Tones: played ${event.tone.name}")
             } else {

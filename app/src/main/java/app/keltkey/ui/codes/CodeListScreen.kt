@@ -44,8 +44,8 @@ import app.keltkey.ui.credentials.RecentlyDeletedHeader
 /**
  * The Codes view (totp-codes §8.1, M12, M13, M28): the passkey list's layout with the code texts. [items]
  * is every entry in `sortCodes` order (null while loading); [sections] is what the query keeps, split
- * into the main list and the Recently deleted section; [sameNameDates] are the rows that show their
- * creation date. The search field sits outside the `LazyColumn`, pinned under the top bar. The bottom
+ * into the main list and the Recently deleted section; [duplicateStamps] are the rows that show their
+ * creation stamp. The search field sits outside the `LazyColumn`, pinned under the top bar. The bottom
  * navigation bar is this `Scaffold`'s slot (T14), and so is the "+" button that opens the add screens
  * (M35). The open row closes on an unclaimed tap anywhere on
  * this screen, at its expiry and when this screen leaves the composition (§8.2).
@@ -54,7 +54,7 @@ import app.keltkey.ui.credentials.RecentlyDeletedHeader
 fun CodeListScreen(
     items: List<CodeItem>?,
     sections: CodeSections,
-    sameNameDates: Set<String>,
+    duplicateStamps: Set<String>,
     query: String,
     onQueryChange: (String) -> Unit,
     onSearchFocused: () -> Unit,
@@ -158,7 +158,7 @@ fun CodeListScreen(
                                 items(sections.main, key = ::codeRowKey) {
                                     CodeRow(
                                         it,
-                                        showsDate = it.entity.id in sameNameDates,
+                                        showsStamp = it.entity.id in duplicateStamps,
                                         now = now,
                                         open = open?.takeIf { o -> o.id == it.entity.id },
                                         onCopy = { (open as? OpenRow.Code)?.let(onCopy) },
@@ -181,7 +181,7 @@ fun CodeListScreen(
                                     if (trashExpanded) items(sections.recentlyDeleted, key = ::codeRowKey) {
                                         CodeRow(
                                             it,
-                                            showsDate = it.entity.id in sameNameDates,
+                                            showsStamp = it.entity.id in duplicateStamps,
                                             now = now,
                                             open = open?.takeIf { o -> o.id == it.entity.id },
                                             onCopy = { (open as? OpenRow.Code)?.let(onCopy) },

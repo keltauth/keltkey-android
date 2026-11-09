@@ -88,6 +88,8 @@ import java.util.Date
 @Composable
 fun CodeDetailScreen(
     item: CodeItem,
+    /** A duplicate (same name and username, [duplicateStamps]): the header shows the creation stamp on its own line below the username. */
+    showsStamp: Boolean,
     now: Long,
     onBack: () -> Unit,
     onAction: (PasskeyAction) -> Unit,
@@ -139,7 +141,7 @@ fun CodeDetailScreen(
                     EntryHeader(
                         EntryHeaderData(
                             name = name,
-                            nameSuffix = null,
+                            stamp = if (showsStamp) rememberCreationStamp(entity.createdAt, ownLine = true) else null,
                             origin = OriginMarker(origin.icon, stringResource(origin.label), spoken = false),  // the pill and the row say it
                             user = entity.userName.ifBlank { stringResource(texts.unnamedAccount) },
                             icon = item.icon,

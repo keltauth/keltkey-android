@@ -23,8 +23,6 @@ data class ToneEvent(val at: Long, val tone: Tone)
 object ToneSchedule {
     /** M20: a tone at every full 10 s before a shown code's expiry, and every 10 s on the list's 30 s grid. */
     const val MARK_MILLIS = 10_000L
-    /** M21: no tone within this time after a focus move (TalkBack reads). */
-    const val QUIET_MILLIS = 5_000L
     /** An event played later than this is dropped. */
     const val LATE_MILLIS = 1_000L
     /** A code that goes away this close to its expiry keeps its LOW. */
@@ -81,12 +79,10 @@ object ToneSchedule {
     }
 
     /**
-     * Whether [event] plays at [now]: not more than [LATE_MILLIS] late, and at least [QUIET_MILLIS] after
-     * the last focus move. A skipped event is never played later (M21).
+     * Whether [event] plays at [now]: not more than [LATE_MILLIS] late. A skipped event is never played
+     * later. Focus moves do not silence a tone.
      */
-    fun plays(event: ToneEvent, now: Long, lastFocusMoveAt: Long?): Boolean =
-        now - event.at <= LATE_MILLIS &&
-            (lastFocusMoveAt == null || event.at - lastFocusMoveAt >= QUIET_MILLIS)
+    fun plays(event: ToneEvent, now: Long): Boolean = now - event.at <= LATE_MILLIS
 }
 
 /** The tones' PCM samples (strongbox-self-test §8.3). */
