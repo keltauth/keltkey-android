@@ -97,6 +97,7 @@ import app.keltkey.ui.codes.CodeItem
 import app.keltkey.ui.codes.CodesRoute
 import app.keltkey.ui.codes.IconOffer
 import app.keltkey.ui.codes.OpenRow
+import app.keltkey.ui.codes.SavedJump
 import app.keltkey.ui.codes.SavedRow
 import app.keltkey.ui.codes.CodesViewModel
 import app.keltkey.ui.codes.TapResult
@@ -214,8 +215,17 @@ class MainActivity : FragmentActivity() {
     /** The pending wait of [awaitSavedList], or null (talkback-focus-after-prompt M15, §6.3). */
     private var savedRowStop: CompletableDeferred<Unit>? = null
 
-    /** The Codes list's search text, for the check of M15; set in setContent, "" outside it (talkback-focus-after-prompt §6.3). */
+    /** The Codes list's search text, for the check after a save; set in setContent, "" outside it (talkback-focus-after-prompt §6.3). */
     private var codesQueryNow: () -> String = { "" }
+
+    /** Empties the Codes list's search text (saved-code-in-view M2); set in setContent, a no-op outside it. */
+    private var codesQueryClear: () -> Unit = {}
+
+    /** `CodesRoute`'s jump check for a saved row while it is composed, else null (saved-code-in-view T1). */
+    private var savedRowJump: ((String) -> SavedJump)? = null
+
+    /** Counts saves and [cancelFocusMoves]; a save whose count is no longer current is dropped after its frame wait (saved-code-in-view M7). */
+    private var savedRowRun = 0
 
     /**
      * The camera permission as the camera screen sees it (totp-codes T21): computed at each "+" and
@@ -286,7 +296,11 @@ class MainActivity : FragmentActivity() {
                 var codesQuery by rememberSaveable { mutableStateOf("") }
                 DisposableEffect(Unit) {
                     codesQueryNow = { codesQuery }              // reads the saveable state at call time (talkback-focus-after-prompt M15)
-                    onDispose { codesQueryNow = { "" } }
+                    codesQueryClear = { codesQuery = "" }       // saved-code-in-view M2
+                    onDispose {
+                        codesQueryNow = { "" }
+                        codesQueryClear = {}
+                    }
                 }
                 var passkeysQuery by rememberSaveable { mutableStateOf("") }
                 var codesTrashExpanded by rememberSaveable { mutableStateOf(false) }
@@ -486,6 +500,7 @@ class MainActivity : FragmentActivity() {
                                 onOpenCameraSettings = ::openCameraSettings,
                                 offCard = offCard,
                                 navigationBar = navigationBar,
+                                registerSavedRowJump = { savedRowJump = it },
                             )
                         }
                         MainView.PASSKEYS -> {
@@ -564,15 +579,14 @@ class MainActivity : FragmentActivity() {
         }
         // After setContent, on the view that holds the Compose view (strongbox-self-test T18).
         findViewById<ViewGroup>(android.R.id.content).accessibilityDelegate = focusMoves
-        // After a save, TalkBack's focus moves to the new row (talkback-focus-after-prompt M5 (3), §6.3).
+        // After a save, the new row is brought in view, and TalkBack's focus moves to it (saved-code-in-view M1, M4;
+        // talkback-focus-after-prompt M5 (3), §6.3).
         lifecycleScope.launch {
             addVm.saved.filterNotNull().collect { id ->
                 addVm.savedSeen()
-                if (touchExploration) {
-                    val savedAt = SystemClock.elapsedRealtime()
-                    val savedWall = System.currentTimeMillis()
-                    lifecycleScope.launch { focusSavedRow(id, savedAt, savedWall) }
-                }
+                val savedAt = SystemClock.elapsedRealtime()
+                val savedWall = System.currentTimeMillis()
+                lifecycleScope.launch { revealSavedRow(id, savedAt, savedWall) }
             }
         }
         // Purge at start, at every return to the foreground and once a minute while started; the same
@@ -754,9 +768,11 @@ class MainActivity : FragmentActivity() {
      * delivered, right after the change was handed to Compose. A chain: the frame that composes the change, then
      * Compose's next accessibility update in KeltKey's window, then the window focus, awaited only if [windowFocused]
      * is not set at that update. True when the move may run; false when [cancelFocusMoves] or a newer move ended a
-     * wait. No matching, no timer, no timeout. [since]: the prompt's success or the save, for the log.
+     * wait. No matching, no timer, no timeout. [since]: the prompt's success or the save, for the log. [composed]:
+     * the caller runs right after the end of the frame that composed and laid out its change, so that frame is not
+     * awaited again and the update wait is armed at once (a save with no jump, saved-code-in-view T4).
      */
-    private suspend fun awaitFocusMoveReady(since: Long): Boolean {
+    private suspend fun awaitFocusMoveReady(since: Long, composed: Boolean = false): Boolean {
         windowFocusBack?.complete(null)                             // one move at a time; the older one is dropped
         windowFocusBack = null
         contentUpdate?.complete(null)
@@ -764,8 +780,10 @@ class MainActivity : FragmentActivity() {
         contentUpdate = update
         contentUpdateArmed = false
         try {
-            awaitFrame()                                            // the frame that composes the change (§4.2)
-            awaitFrameEnd()                                         // ... has ended: its composition, layout and draw
+            if (!composed) {
+                awaitFrame()                                        // the frame that composes the change (§4.2)
+                awaitFrameEnd()                                     // ... has ended: its composition, layout and draw
+            }
             if (contentUpdate === update) contentUpdateArmed = true // from now on an update counts
             val at = update.await() ?: return false
             Log.d(TAG, "TalkBack: accessibility update after ${at - since} ms")
@@ -806,16 +824,17 @@ class MainActivity : FragmentActivity() {
      * composed, at most [FOCUS_TARGET_FRAMES] frames. [target] gives the test tag and the log label, or null when the
      * target no longer applies. If the move did not land, announces the code that [shownCode] still gives (the safety
      * net, §4.3; null for the save, whose row shows no code). [since] and [sinceWall]: the prompt's success or the
-     * save. [what] names the target in the drop lines. No touch check (M14).
+     * save. [what] names the target in the drop lines. [composed]: as [awaitFocusMoveReady]'s. No touch check (M14).
      */
     private suspend fun moveFocusEarly(
         what: String,
         since: Long,
         sinceWall: Long,
         shownCode: (() -> String?)?,
+        composed: Boolean = false,
         target: () -> Pair<String, String>?,
     ) {
-        val landed = if (awaitFocusMoveReady(since)) {
+        val landed = if (awaitFocusMoveReady(since, composed)) {
             moveInFrames(what, since, sinceWall, target)
         } else {
             Log.d(TAG, "TalkBack: early move to $what dropped (cancelled)")
@@ -950,24 +969,50 @@ class MainActivity : FragmentActivity() {
     private fun cardCode(started: Int): String? = if (addVm.generation == started) addVm.check.value?.code?.code else null
 
     /**
-     * After a save (talkback-focus-after-prompt M5 (3), M14, M15, M17, §6.3): waits for the first state of the Codes
-     * list's data that contains [id] ([awaitSavedList]), checks once whether the row is displayed ([savedRowPlace])
-     * and, if it is, delivers it to the timing function and moves TalkBack's focus to it early ([moveFocusEarly]).
-     * Nothing waits for the window focus before the delivery; with the after-save dialog the timing function's
-     * window-focus trigger waits for the gain after *OK* (T6). No timeout and no touch check; [cancelFocusMoves]
-     * ends the wait. [savedAt] and [savedWall]: the collector saw the save, for the log lines.
+     * After every save (saved-code-in-view M1–M4, T1, T4; talkback-focus-after-prompt M5 (3), M14, M17, §6.3). First
+     * the display, for every user: the first state of the Codes list's data that contains [id] ([awaitSavedList]),
+     * the search cleared if it hides the row ([savedRowPlace]), the frame that composes and lays out that list and
+     * its end, then `CodesRoute`'s jump check ([savedRowJump]), which hands a jump to Compose unless the row is fully
+     * visible. Then, while TalkBack is on, the delivery: [moveFocusEarly], whose timing function awaits the frame of
+     * the jump, or, with no jump, arms its update wait at once (`composed`). Nothing waits for the window focus
+     * before the delivery; with the after-save dialog the timing function's window-focus trigger waits for the gain
+     * after *OK* (talkback-focus-after-prompt T6). No timeout and no touch check; [cancelFocusMoves] or a newer save
+     * drop it. [savedAt] and [savedWall]: the collector saw the save, for the log lines.
      */
-    private suspend fun focusSavedRow(id: String, savedAt: Long, savedWall: Long) {
+    private suspend fun revealSavedRow(id: String, savedAt: Long, savedWall: Long) {
+        val ticket = ++savedRowRun
         val list = awaitSavedList(id) ?: run {
-            Log.d(TAG, "TalkBack: early move to row (save) dropped (cancelled)")
+            Log.d(TAG, "Codes: saved row dropped (cancelled)")
             return
         }
-        Log.d(TAG, "TalkBack: list updated after ${SystemClock.elapsedRealtime() - savedAt} ms")
-        when (savedRowPlace(list, id, codesQueryNow())) {              // the check of the displayed list (M15)
-            SavedRow.LISTED ->                                          // the delivery (M17, §4.1)
-                moveFocusEarly("row (save)", savedAt, savedWall, null) { rowFocusTarget(id) to "row (save)" }
-            SavedRow.HIDDEN_BY_FILTER -> Log.d(TAG, "TalkBack: saved row hidden by filter")
-            SavedRow.NOT_FOUND -> Log.d(TAG, "TalkBack: saved row not found")   // defensive: the wait ensures the id
+        Log.d(TAG, "Codes: list updated after ${SystemClock.elapsedRealtime() - savedAt} ms")
+        when (savedRowPlace(list, id, codesQueryNow())) {
+            SavedRow.LISTED -> Unit
+            SavedRow.HIDDEN_BY_FILTER -> {
+                codesQueryClear()                                       // composed with the new list (M2)
+                Log.d(TAG, "Codes: saved row hidden by filter, search cleared")
+            }
+            SavedRow.NOT_FOUND -> {
+                Log.d(TAG, "Codes: saved row not found")                // defensive: the wait ensures the id
+                return
+            }
+        }
+        awaitFrame()                                                    // the frame that composes the list (talkback-focus-after-prompt §4.2)
+        awaitFrameEnd()                                                 // ... has ended: the row is laid out (T2)
+        if (ticket != savedRowRun) {
+            Log.d(TAG, "Codes: saved row dropped (cancelled)")
+            return
+        }
+        val jump = savedRowJump?.invoke(id) ?: SavedJump.NOT_SHOWN
+        when (jump) {
+            SavedJump.IN_VIEW -> Log.d(TAG, "Codes: saved row in view")
+            SavedJump.JUMP_REQUESTED -> Log.d(TAG, "Codes: jump to saved row")
+            SavedJump.NOT_SHOWN -> Log.d(TAG, "Codes: saved row not shown")
+        }
+        if (touchExploration) {                                         // the delivery (talkback-focus-after-prompt M17, §4.1)
+            moveFocusEarly("row (save)", savedAt, savedWall, null, composed = jump != SavedJump.JUMP_REQUESTED) {
+                rowFocusTarget(id) to "row (save)"
+            }
         }
     }
 
@@ -1002,8 +1047,9 @@ class MainActivity : FragmentActivity() {
     /**
      * Background or the Codes list left (talkback-focus-after-prompt M16, §4.1): drops an early move still waiting
      * in [awaitFocusMoveReady] for the window focus or Compose's update, and ends the save's wait for its row
-     * ([stopSavedRowWait]). Accepted limitation (M16): a cancel between a prompt's success and the delivery finds
-     * no wait; that move then runs after the return, at the first update once the window has focus again.
+     * ([stopSavedRowWait]) and a save waiting for its frame before the jump check ([savedRowRun], saved-code-in-view M7).
+     * Accepted limitation (M16): a cancel between a prompt's success and the delivery finds no wait; that move then
+     * runs after the return, at the first update once the window has focus again.
      */
     private fun cancelFocusMoves() {
         windowFocusBack?.complete(null)
@@ -1012,6 +1058,7 @@ class MainActivity : FragmentActivity() {
         contentUpdate = null
         contentUpdateArmed = false
         stopSavedRowWait()
+        savedRowRun++
     }
 
     override fun onNewIntent(intent: Intent) {

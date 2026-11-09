@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -16,6 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
@@ -39,7 +42,8 @@ import app.keltkey.ui.credentials.trashSectionExpanded
  * [CodesScreen.CHECK] shows only while [AddCodeViewModel.pending] is set, also for a link code
  * (strongbox-self-test §7.2), and [CodesScreen.RESULT] only
  * while [AddCodeViewModel.received] is set, so after a save, a discard or a process restore they fall
- * back to the list. The photo picker is registered here (T31). "+" goes by [plusTarget], *Use camera instead* by [useCameraTarget], with the
+ * back to the list. After a save its jump check ([registerSavedRowJump]) brings the new row in view
+ * (saved-code-in-view T1, T2). The photo picker is registered here (T31). "+" goes by [plusTarget], *Use camera instead* by [useCameraTarget], with the
  * camera permission state `MainActivity` computes at each tap ([checkCamera], M35, T21).
  */
 @Composable
@@ -94,6 +98,11 @@ fun CodesRoute(
     /** The "turned off" card of the list (setup-settings-info-tabs §4). */
     offCard: @Composable () -> Unit,
     navigationBar: @Composable () -> Unit,
+    /**
+     * Registers the jump check for a saved row while this route is composed, and null when it leaves
+     * (saved-code-in-view T1); `MainActivity` calls it right after the frame that laid out the list with the row.
+     */
+    registerSavedRowJump: (((String) -> SavedJump)?) -> Unit,
 ) {
     val listState = rememberLazyListState()
     val unnamed = stringResource(R.string.code_unnamed)
@@ -169,6 +178,17 @@ fun CodesRoute(
     val checkPending = pending?.takeIf { screen == CodesScreen.CHECK }
     val checkState = check
     val resultShown = received?.takeIf { screen == CodesScreen.RESULT }
+    // The condition of the branch below that composes CodeListScreen.
+    val listShown = shown == null && screen != CodesScreen.TEXT && screen != CodesScreen.CAMERA &&
+        !(checkPending != null && checkState != null) && resultShown == null
+
+    // The jump check after a save (saved-code-in-view M3, T1–T3), read with the composed sections and screen.
+    val composedSections by rememberUpdatedState(sections)
+    val composedListShown by rememberUpdatedState(listShown)
+    DisposableEffect(listState) {
+        registerSavedRowJump { id -> jumpToSavedRow(id, composedListShown, composedSections, listState) }
+        onDispose { registerSavedRowJump(null) }
+    }
 
     // The countdown tones (strongbox-self-test §8.3): the open row's code and the grid on the list, the
     // shown code on the check screen; every other screen is silent.
@@ -277,6 +297,21 @@ fun CodesRoute(
             navigationBar = navigationBar,
         )
     }
+}
+
+/**
+ * The jump check (saved-code-in-view M3, T2, T3): called right after the frame that laid out the list with the
+ * saved row of [id]. A fully visible row stays; otherwise [LazyListState.requestScrollToItem] hands the jump to
+ * Compose, which lays it out in the next frame, without an animation and with the row at the top.
+ */
+private fun jumpToSavedRow(id: String, listShown: Boolean, sections: CodeSections, listState: LazyListState): SavedJump {
+    if (!listShown) return SavedJump.NOT_SHOWN
+    val index = savedRowIndex(sections, id) ?: return SavedJump.NOT_SHOWN
+    val info = listState.layoutInfo
+    val row = info.visibleItemsInfo.firstOrNull { it.key == id }
+    if (row != null && fullyVisible(row.offset, row.size, info.viewportStartOffset, info.viewportEndOffset)) return SavedJump.IN_VIEW
+    listState.requestScrollToItem(index)
+    return SavedJump.JUMP_REQUESTED
 }
 
 private val ADD_SCREENS = setOf(CodesScreen.TEXT, CodesScreen.CAMERA, CodesScreen.CHECK, CodesScreen.RESULT)

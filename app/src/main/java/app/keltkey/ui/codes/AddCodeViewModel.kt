@@ -155,7 +155,8 @@ class AddCodeViewModel(
 
     /**
      * The id of the entry *Confirm* just saved, set after [afterSave], until [savedSeen]
-     * (talkback-focus-after-prompt T3, §6.3): `MainActivity` moves TalkBack's focus to its row. Set also
+     * (talkback-focus-after-prompt T3, §6.3): `MainActivity` brings its row in view (saved-code-in-view M1) and
+     * moves TalkBack's focus to it. Set also
      * when the user left during the save; never saved state.
      */
     val saved: StateFlow<String?> = _saved.asStateFlow()
