@@ -254,7 +254,8 @@
     <string name="code_key_destroyed">Kunci dihancurkan</string>
     <string name="code_a11y">Kode %1$s</string>
     <string name="code_show_a11y">menampilkan kode</string>
-    <string name="copy_code">Salin kode</string>
+    <string name="code_copy_a11y">menyalin kode</string>
+    <string name="code_manage_a11y">mengelola kode</string>
     <string name="add_code">Tambahkan kode</string>
     <string name="code_backup_reminder">Jangan lupa pindai juga kode QR atau masukkan kunci rahasia di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
     <string name="code_import_description">KeltKey menyimpan kode yang diimpor dalam keadaan dilindungi oleh StrongBox atau TEE ponsel Anda. Kode tidak dapat diekspor lagi nanti. Untuk menyimpan cadangan, biarkan kode di aplikasi autentikator lain Anda, tambahkan di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>

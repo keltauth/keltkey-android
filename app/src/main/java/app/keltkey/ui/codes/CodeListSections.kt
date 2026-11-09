@@ -30,6 +30,20 @@ fun codeSections(sorted: List<CodeItem>, query: String): CodeSections {
     )
 }
 
+/** Where a just saved entry's row is (talkback-focus-after-prompt M15). */
+enum class SavedRow { LISTED, HIDDEN_BY_FILTER, NOT_FOUND }
+
+/**
+ * [id] in [items], the full list: in the main list that [query] keeps, only in the full list, or in neither
+ * (talkback-focus-after-prompt M15, §6.3). After `MainActivity.awaitSavedList` the id is in [items], so
+ * NOT_FOUND only follows a defect.
+ */
+fun savedRowPlace(items: List<CodeItem>, id: String, query: String): SavedRow = when {
+    codeSections(items, query).main.any { it.entity.id == id } -> SavedRow.LISTED
+    items.any { it.entity.id == id } -> SavedRow.HIDDEN_BY_FILTER
+    else -> SavedRow.NOT_FOUND
+}
+
 /** `LazyColumn` key of the empty-list text. */
 const val CODES_EMPTY_KEY = "§empty"
 

@@ -270,7 +270,8 @@
     <string name="code_key_destroyed">Cheie distrusă</string>
     <string name="code_a11y">Cod %1$s</string>
     <string name="code_show_a11y">afișează codul</string>
-    <string name="copy_code">Copiază codul</string>
+    <string name="code_copy_a11y">copiază codul</string>
+    <string name="code_manage_a11y">gestionează codul</string>
     <string name="add_code">Adaugă cod</string>
     <string name="code_backup_reminder">Nu uita să scanezi și codul QR sau să introduci cheia secretă pe alt dispozitiv cu KeltKey ori să salvezi codurile de recuperare ale site-ului.</string>
     <string name="code_import_description">KeltKey păstrează codurile importate protejate de StrongBox-ul sau TEE-ul telefonului. Mai târziu nu vor putea fi exportate din nou. Pentru o copie de rezervă, păstrează-le în cealaltă aplicație de autentificare, adaugă-le pe alt dispozitiv cu KeltKey sau salvează codurile de recuperare ale site-urilor.</string>

@@ -10,10 +10,15 @@ import android.content.pm.PackageManager
 import android.credentials.CredentialManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -38,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -53,11 +59,20 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.android.awaitFrame
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
 import app.keltkey.AppContainer
 import app.keltkey.R
 import app.keltkey.appContainer
@@ -81,10 +96,14 @@ import app.keltkey.ui.codes.CameraPermission
 import app.keltkey.ui.codes.CodeItem
 import app.keltkey.ui.codes.CodesRoute
 import app.keltkey.ui.codes.IconOffer
+import app.keltkey.ui.codes.OpenRow
+import app.keltkey.ui.codes.SavedRow
 import app.keltkey.ui.codes.CodesViewModel
 import app.keltkey.ui.codes.TapResult
 import app.keltkey.ui.codes.cameraPermission
 import app.keltkey.ui.codes.pendingName
+import app.keltkey.ui.codes.savedRowPlace
+import app.keltkey.ui.codes.spokenDigits
 import app.keltkey.ui.credentials.CredentialItem
 import app.keltkey.ui.credentials.CredentialListViewModel
 import app.keltkey.ui.credentials.CredentialsRoute
@@ -158,13 +177,45 @@ class MainActivity : FragmentActivity() {
 
     /**
      * Whether TalkBack's touch exploration is on (strongbox-self-test T19): read in [onCreate] and kept
-     * current by [touchExplorationListener] until [onDestroy]. The countdown tones play only with it.
+     * current by [touchExplorationListener] until [onDestroy]. The countdown tones play only with it, and
+     * only with it KeltKey moves TalkBack's focus early to the row or the code card after a prompt or a
+     * save, and announces the code when that move did not land (talkback-focus-after-prompt M3, M4, M5, M14, M17, §4.1, §4.3).
      */
     private var touchExploration by mutableStateOf(false)
     private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { touchExploration = it }
 
-    /** TalkBack's focus moves, which silence the countdown tones for 5 s (strongbox-self-test M21, T18). */
-    private val focusMoves = AccessibilityFocusMoves()
+    /**
+     * TalkBack's focus moves, which silence the countdown tones for 5 s (strongbox-self-test M21, T18), and
+     * every content change Compose sends, for the timing function of the early move ([onComposeContentChanged],
+     * talkback-focus-after-prompt M17, T7, §4.1, §4.2).
+     */
+    private val focusMoves = AccessibilityFocusMoves(onContentChanged = ::onComposeContentChanged)
+
+    /** The Compose view of the activity's window, for the TalkBack focus move (talkback-focus-after-prompt M14, §5). */
+    private var composeRoot: View? = null
+
+    /**
+     * Completed with the time of [onWindowFocusChanged]`(true)`, with null by [cancelFocusMoves] or a newer move;
+     * null while none waits (talkback-focus-after-prompt T6, §4.1).
+     */
+    private var windowFocusBack: CompletableDeferred<Long?>? = null
+
+    /**
+     * Completed with the time of the first content change Compose sends while armed, with null by
+     * [cancelFocusMoves] or a newer move; null while none waits (talkback-focus-after-prompt T7, §4.1).
+     */
+    private var contentUpdate: CompletableDeferred<Long?>? = null
+
+    /** False until the frame that composes the change has ended: content changes before that do not count (talkback-focus-after-prompt T7, §4.2). */
+    private var contentUpdateArmed = false
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** The pending wait of [awaitSavedList], or null (talkback-focus-after-prompt M15, §6.3). */
+    private var savedRowStop: CompletableDeferred<Unit>? = null
+
+    /** The Codes list's search text, for the check of M15; set in setContent, "" outside it (talkback-focus-after-prompt §6.3). */
+    private var codesQueryNow: () -> String = { "" }
 
     /**
      * The camera permission as the camera screen sees it (totp-codes T21): computed at each "+" and
@@ -218,6 +269,11 @@ class MainActivity : FragmentActivity() {
         touchExploration = accessibility.isTouchExplorationEnabled
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
         setContent {
+            val root = LocalView.current
+            DisposableEffect(root) {
+                composeRoot = root
+                onDispose { if (composeRoot === root) composeRoot = null }
+            }
             KeltKeyTheme {
                 val current = acceptance
                 // Computed only without saved state, i.e. on a fresh start (setup-settings-info-tabs M6, T2);
@@ -228,6 +284,10 @@ class MainActivity : FragmentActivity() {
                 // collapsed (setup-settings-info-tabs M6, M19, T3; totp-codes M13, T13).
                 var view by rememberSaveable { mutableStateOf(startView(totpEnabled, startViewChoice)) }
                 var codesQuery by rememberSaveable { mutableStateOf("") }
+                DisposableEffect(Unit) {
+                    codesQueryNow = { codesQuery }              // reads the saveable state at call time (talkback-focus-after-prompt M15)
+                    onDispose { codesQueryNow = { "" } }
+                }
                 var passkeysQuery by rememberSaveable { mutableStateOf("") }
                 var codesTrashExpanded by rememberSaveable { mutableStateOf(false) }
                 var passkeysTrashExpanded by rememberSaveable { mutableStateOf(false) }
@@ -402,7 +462,12 @@ class MainActivity : FragmentActivity() {
                                 onCloseOpen = codesVm::closeOpen,
                                 // Every close rule that reacts to the activity ignores a configuration change, so
                                 // a rotation keeps the open row and its countdown (T15, §8.2).
-                                onLeave = { if (!isChangingConfigurations) codesVm.closeOpen() },
+                                onLeave = {
+                                    if (!isChangingConfigurations) {
+                                        codesVm.closeOpen()
+                                        cancelFocusMoves()
+                                    }
+                                },
                                 awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
                                 tonesOn = touchExploration && windowFocused,
                                 lastFocusMoveAt = { focusMoves.lastMoveAt },
@@ -499,6 +564,17 @@ class MainActivity : FragmentActivity() {
         }
         // After setContent, on the view that holds the Compose view (strongbox-self-test T18).
         findViewById<ViewGroup>(android.R.id.content).accessibilityDelegate = focusMoves
+        // After a save, TalkBack's focus moves to the new row (talkback-focus-after-prompt M5 (3), §6.3).
+        lifecycleScope.launch {
+            addVm.saved.filterNotNull().collect { id ->
+                addVm.savedSeen()
+                if (touchExploration) {
+                    val savedAt = SystemClock.elapsedRealtime()
+                    val savedWall = System.currentTimeMillis()
+                    lifecycleScope.launch { focusSavedRow(id, savedAt, savedWall) }
+                }
+            }
+        }
         // Purge at start, at every return to the foreground and once a minute while started; the same
         // tick refreshes the countdown texts (passkey-trash M10, T5). No background scheduler.
         lifecycleScope.launch {
@@ -614,6 +690,10 @@ class MainActivity : FragmentActivity() {
      * as the *Delete now* prompts (T27). The open row closes first; the `Mac` is initialised on IO and
      * bound to the prompt; the code is computed only after the prompt succeeded. A missing key makes the
      * entry broken at once and opens its row as destroyed (T26). Cancel or failure leave the row closed.
+     * The row opens with its code right after the prompt (talkback-focus-after-prompt M6, T4, §6.1). While
+     * TalkBack is on, the opened row is the delivery: [moveFocusEarly] moves TalkBack's focus to it once the
+     * timing function allows it ([awaitFocusMoveReady], talkback-focus-after-prompt M14, M17, §4.1, §6.1), without
+     * waiting for TalkBack, and announces the code if the move did not land (M4, §4.3).
      */
     private fun promptCode(item: CodeItem) {
         if (confirming?.isActive == true) return                        // one prompt at a time
@@ -644,9 +724,156 @@ class MainActivity : FragmentActivity() {
                 ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "code prompt failed", e))
                 return@launch
             }
+            val successAt = SystemClock.elapsedRealtime()           // for the log lines only; nothing starts here (talkback-focus-after-prompt M17)
+            val successWall = System.currentTimeMillis()
             // A new code is shown: an earlier copied code is cleared now (M17, R9.3), once focus is back.
-            if (codesVm.codeShown(item, authorized)) appContainer.codeClipboard.clearSoon()
+            if (codesVm.codeShown(item, authorized)) {              // the row opens with its code at once (M6, T4)
+                appContainer.codeClipboard.clearSoon()
+                if (touchExploration) {
+                    // The delivery (talkback-focus-after-prompt M17, §4.1, §6.1).
+                    moveFocusEarly("row", successAt, successWall, { rowCode(entity.id) }) { rowFocusTarget(entity.id) to "row" }
+                }
+            }
         }
+    }
+
+    /** The code the opened row of [id] still shows, for the safety net (talkback-focus-after-prompt M4, §4.3); null once it closed or another row opened. */
+    private fun rowCode(id: String): String? = (codesVm.open.value as? OpenRow.Code)?.takeIf { it.id == id }?.code
+
+    /** A content change Compose sent in KeltKey's window, reported by [AccessibilityFocusMoves] before it goes on (talkback-focus-after-prompt T7, §4.1); not `onContentChanged`, which `Activity` has. */
+    private fun onComposeContentChanged() {
+        if (!contentUpdateArmed) return
+        val wait = contentUpdate ?: return
+        contentUpdate = null
+        contentUpdateArmed = false
+        wait.complete(SystemClock.elapsedRealtime())
+    }
+
+    /**
+     * When TalkBack's focus may move (talkback-focus-after-prompt M17, T6, T7, §4.1, §4.2). Called when the result is
+     * delivered, right after the change was handed to Compose. A chain: the frame that composes the change, then
+     * Compose's next accessibility update in KeltKey's window, then the window focus, awaited only if [windowFocused]
+     * is not set at that update. True when the move may run; false when [cancelFocusMoves] or a newer move ended a
+     * wait. No matching, no timer, no timeout. [since]: the prompt's success or the save, for the log.
+     */
+    private suspend fun awaitFocusMoveReady(since: Long): Boolean {
+        windowFocusBack?.complete(null)                             // one move at a time; the older one is dropped
+        windowFocusBack = null
+        contentUpdate?.complete(null)
+        val update = CompletableDeferred<Long?>()
+        contentUpdate = update
+        contentUpdateArmed = false
+        try {
+            awaitFrame()                                            // the frame that composes the change (§4.2)
+            awaitFrameEnd()                                         // ... has ended: its composition, layout and draw
+            if (contentUpdate === update) contentUpdateArmed = true // from now on an update counts
+            val at = update.await() ?: return false
+            Log.d(TAG, "TalkBack: accessibility update after ${at - since} ms")
+        } finally {
+            if (contentUpdate === update) {
+                contentUpdate = null
+                contentUpdateArmed = false
+            }
+        }
+        if (windowFocused) {                                        // main thread: no gain can slip between check and wait
+            Log.d(TAG, "TalkBack: window focused at the update")
+            return true
+        }
+        val focusBack = CompletableDeferred<Long?>()
+        windowFocusBack = focusBack
+        try {
+            val back = focusBack.await() ?: return false
+            Log.d(TAG, "TalkBack: window focus back after ${back - since} ms")
+            return true
+        } finally {
+            if (windowFocusBack === focusBack) windowFocusBack = null
+        }
+    }
+
+    /**
+     * Resumes in the main-thread message right after the one in progress, ahead of every message queued meanwhile
+     * (talkback-focus-after-prompt §4.2). Called inside a Choreographer frame callback, it resumes when that frame has ended.
+     */
+    private suspend fun awaitFrameEnd() = suspendCancellableCoroutine { c ->
+        val resume = Runnable { c.resume(Unit) }
+        mainHandler.postAtFrontOfQueue(resume)
+        c.invokeOnCancellation { mainHandler.removeCallbacks(resume) }
+    }
+
+    /**
+     * Moves TalkBack's focus early (talkback-focus-after-prompt M4, M14, M16, M17, §4). Called when the result is
+     * delivered; waits for [awaitFocusMoveReady], then moves the focus in the first frame in which the target is
+     * composed, at most [FOCUS_TARGET_FRAMES] frames. [target] gives the test tag and the log label, or null when the
+     * target no longer applies. If the move did not land, announces the code that [shownCode] still gives (the safety
+     * net, §4.3; null for the save, whose row shows no code). [since] and [sinceWall]: the prompt's success or the
+     * save. [what] names the target in the drop lines. No touch check (M14).
+     */
+    private suspend fun moveFocusEarly(
+        what: String,
+        since: Long,
+        sinceWall: Long,
+        shownCode: (() -> String?)?,
+        target: () -> Pair<String, String>?,
+    ) {
+        val landed = if (awaitFocusMoveReady(since)) {
+            moveInFrames(what, since, sinceWall, target)
+        } else {
+            Log.d(TAG, "TalkBack: early move to $what dropped (cancelled)")
+            false
+        }
+        if (!landed) announceCode(what, shownCode)                  // the one safety-net decision (M4)
+    }
+
+    /** The frame search of [moveFocusEarly]: true only when TalkBack's focus was moved onto the target (talkback-focus-after-prompt §4.1). */
+    private suspend fun moveInFrames(what: String, since: Long, sinceWall: Long, target: () -> Pair<String, String>?): Boolean {
+        var frames = 0
+        while (true) {
+            awaitFrame()
+            frames++
+            if (!touchExploration || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                Log.d(TAG, "TalkBack: early move to $what dropped")
+                return false
+            }
+            val (tag, label) = target() ?: run {
+                Log.d(TAG, "TalkBack: early move to $what dropped (target gone)")
+                return false
+            }
+            val at = SystemClock.elapsedRealtime() - since
+            val before = (focusMoves.lastMoveAt ?: 0L) >= sinceWall    // read before the move, whose own event sets it
+            val move = try {
+                composeRoot?.let { moveAccessibilityFocus(it, tag) } ?: FocusMove.UNAVAILABLE
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "TalkBack: focus move to $label failed (${e.javaClass.simpleName})")
+                return false
+            }
+            if (move == FocusMove.NOT_FOUND && frames < FOCUS_TARGET_FRAMES) continue   // not composed yet
+            Log.d(TAG, "TalkBack: early move to $label after $at ms")
+            Log.d(TAG, "TalkBack: focus event in KeltKey's window before the early move: ${if (before) "yes" else "no"}")
+            when (move) {
+                FocusMove.MOVED -> Log.d(TAG, "TalkBack: focus moved to $label")
+                FocusMove.ALREADY_THERE -> Log.d(TAG, "TalkBack: focus already on $label")
+                FocusMove.NOT_FOUND -> Log.d(TAG, "TalkBack: focus target $label not found")
+                FocusMove.REFUSED -> Log.d(TAG, "TalkBack: focus move to $label refused")
+                FocusMove.UNAVAILABLE -> Log.w(TAG, "TalkBack: focus move to $label unavailable")
+            }
+            return move == FocusMove.MOVED
+        }
+    }
+
+    /**
+     * The safety net (talkback-focus-after-prompt M4, T9, §4.3): announces the code that [shownCode] still gives, once,
+     * if KeltKey is in front with TalkBack on. Never logs the code.
+     */
+    @Suppress("DEPRECATION")                                    // TYPE_ANNOUNCEMENT, deprecated since API 36, still spoken (talkback-focus-after-prompt T9)
+    private fun announceCode(what: String, shownCode: (() -> String?)?) {
+        val code = shownCode?.invoke() ?: return
+        if (!touchExploration || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+        val root = composeRoot ?: return
+        val event = AccessibilityEvent(AccessibilityEvent.TYPE_ANNOUNCEMENT)
+        root.onInitializeAccessibilityEvent(event)
+        event.text.add(getString(R.string.code_a11y, spokenDigits(code)))
+        root.parent?.requestSendAccessibilityEvent(root, event)
+        Log.d(TAG, "TalkBack: code announced on $what")
     }
 
     /**
@@ -655,9 +882,13 @@ class MainActivity : FragmentActivity() {
      * (T27). The `Mac` is initialised on IO and bound to the prompt; after the StrongBox key failed its
      * self-test, the prompt for the TEE key says so (R2.6). The self-test or the code follows after the
      * prompt succeeded, and is dropped if the user left meanwhile. A missing key ends the check with
-     * `code_error_import` (§13); cancel or failure offer *Show code*.
+     * `code_error_import` (§13); cancel or failure offer *Show code*. After every check prompt (the automatic
+     * one, [auto], *Show code* and *Show new code*), while TalkBack is on, the shown code is the delivery:
+     * [moveFocusEarly] moves TalkBack's focus to the code card once the timing function allows it
+     * ([awaitFocusMoveReady]), or to *Show new code* if the code has expired meanwhile, and announces the code if
+     * the move did not land (talkback-focus-after-prompt M3, M4, M5, M7, M14, M17, §4.1, §4.3, §6.2).
      */
-    private fun promptCheck() {
+    private fun promptCheck(auto: Boolean) {
         if (confirming?.isActive == true) return                        // one prompt at a time
         val pending = addVm.pending.value ?: return
         val alias = addVm.checkAlias() ?: return
@@ -692,9 +923,95 @@ class MainActivity : FragmentActivity() {
                 addVm.promptFailed()
                 return@launch
             }
+            val successAt = SystemClock.elapsedRealtime()           // for the log lines only; nothing starts here (talkback-focus-after-prompt M17)
+            val successWall = System.currentTimeMillis()
             // A new code is shown: an earlier copied code is cleared now (M17, R9.3), once focus is back.
-            if (addVm.codeShown(alias, started, authorized)) appContainer.codeClipboard.clearSoon()
+            if (addVm.codeShown(alias, started, authorized)) {
+                appContainer.codeClipboard.clearSoon()
+                if (touchExploration && addVm.generation == started) {
+                    // The delivery (talkback-focus-after-prompt M17, §4.1, §6.2).
+                    moveFocusEarly("card", successAt, successWall, { cardCode(started) }) { cardTarget(started) }
+                }
+            }                                                   // false: a TEE retry, a refusal or a stale result, no move
         }
+    }
+
+    /**
+     * The check screen's target of the early move (talkback-focus-after-prompt M7, §6.2): the card while it
+     * shows a code, else the button inside it; null once the check is over.
+     */
+    private fun cardTarget(started: Int): Pair<String, String>? {
+        if (addVm.generation != started) return null
+        val check = addVm.check.value ?: return null
+        return if (check.code != null) CARD_FOCUS_TARGET to "card" else CARD_BUTTON_FOCUS_TARGET to "card (Show new code)"
+    }
+
+    /** The code the check screen still shows for the prompt of [started], for the safety net (talkback-focus-after-prompt M4, §4.3); null otherwise. */
+    private fun cardCode(started: Int): String? = if (addVm.generation == started) addVm.check.value?.code?.code else null
+
+    /**
+     * After a save (talkback-focus-after-prompt M5 (3), M14, M15, M17, §6.3): waits for the first state of the Codes
+     * list's data that contains [id] ([awaitSavedList]), checks once whether the row is displayed ([savedRowPlace])
+     * and, if it is, delivers it to the timing function and moves TalkBack's focus to it early ([moveFocusEarly]).
+     * Nothing waits for the window focus before the delivery; with the after-save dialog the timing function's
+     * window-focus trigger waits for the gain after *OK* (T6). No timeout and no touch check; [cancelFocusMoves]
+     * ends the wait. [savedAt] and [savedWall]: the collector saw the save, for the log lines.
+     */
+    private suspend fun focusSavedRow(id: String, savedAt: Long, savedWall: Long) {
+        val list = awaitSavedList(id) ?: run {
+            Log.d(TAG, "TalkBack: early move to row (save) dropped (cancelled)")
+            return
+        }
+        Log.d(TAG, "TalkBack: list updated after ${SystemClock.elapsedRealtime() - savedAt} ms")
+        when (savedRowPlace(list, id, codesQueryNow())) {              // the check of the displayed list (M15)
+            SavedRow.LISTED ->                                          // the delivery (M17, §4.1)
+                moveFocusEarly("row (save)", savedAt, savedWall, null) { rowFocusTarget(id) to "row (save)" }
+            SavedRow.HIDDEN_BY_FILTER -> Log.d(TAG, "TalkBack: saved row hidden by filter")
+            SavedRow.NOT_FOUND -> Log.d(TAG, "TalkBack: saved row not found")   // defensive: the wait ensures the id
+        }
+    }
+
+    /**
+     * The first state of the Codes list's full data that contains [id] (talkback-focus-after-prompt M15,
+     * §6.3): the current state if it holds the row, otherwise the first later one that does; null if
+     * [cancelFocusMoves] or a newer wait ended it. No timeout.
+     */
+    private suspend fun awaitSavedList(id: String): List<CodeItem>? {
+        stopSavedRowWait()                                            // one wait at a time
+        val stop = CompletableDeferred<Unit>()
+        savedRowStop = stop
+        return try {
+            coroutineScope {
+                val next = async { codesVm.items.filterNotNull().first { l -> l.any { it.entity.id == id } } }
+                select<List<CodeItem>?> {
+                    next.onAwait { it }
+                    stop.onAwait { null }
+                }.also { next.cancel() }
+            }
+        } finally {
+            if (savedRowStop === stop) savedRowStop = null
+        }
+    }
+
+    /** Ends a pending wait of [awaitSavedList] with no move: [cancelFocusMoves] or a newer wait (talkback-focus-after-prompt M15). */
+    private fun stopSavedRowWait() {
+        savedRowStop?.complete(Unit)
+        savedRowStop = null
+    }
+
+    /**
+     * Background or the Codes list left (talkback-focus-after-prompt M16, §4.1): drops an early move still waiting
+     * in [awaitFocusMoveReady] for the window focus or Compose's update, and ends the save's wait for its row
+     * ([stopSavedRowWait]). Accepted limitation (M16): a cancel between a prompt's success and the delivery finds
+     * no wait; that move then runs after the return, at the first update once the window has focus again.
+     */
+    private fun cancelFocusMoves() {
+        windowFocusBack?.complete(null)
+        windowFocusBack = null
+        contentUpdate?.complete(null)
+        contentUpdate = null
+        contentUpdateArmed = false
+        stopSavedRowWait()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -769,6 +1086,10 @@ class MainActivity : FragmentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         windowFocused = hasFocus
+        if (hasFocus) {
+            windowFocusBack?.complete(SystemClock.elapsedRealtime())   // the timing function's window-focus trigger (talkback-focus-after-prompt T6, §4.1)
+            windowFocusBack = null
+        }
         if (hasFocus) appContainer.codeClipboard.tryClear(System.currentTimeMillis(), focused = true)
     }
 
@@ -785,6 +1106,7 @@ class MainActivity : FragmentActivity() {
         // no prompt runs (strongbox-self-test R3.2, T9).
         if (!isChangingConfigurations) {
             codesVm.closeOpen()
+            cancelFocusMoves()                          // talkback-focus-after-prompt §4
             addVm.backgrounded(promptRunning = confirming?.isActive == true)
         }
     }
@@ -916,6 +1238,9 @@ class MainActivity : FragmentActivity() {
 
     private companion object {
         const val TAG = "KeltKey"
+
+        /** The early move looks for its target in at most this many frames (talkback-focus-after-prompt T6, §4.1). */
+        const val FOCUS_TARGET_FRAMES = 10
 
         /** The ticked choices of a code's icon offer (M48): domain first, then the one download. */
         fun applyIconOffer(container: AppContainer, offer: IconOffer, download: Boolean, setDomain: Boolean) {

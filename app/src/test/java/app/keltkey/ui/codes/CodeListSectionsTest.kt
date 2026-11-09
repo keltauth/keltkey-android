@@ -68,6 +68,21 @@ class CodeListSectionsTest {
     }
 
     @Test
+    fun aSavedRowTheQueryKeepsIsListed() {
+        assertEquals(SavedRow.LISTED, savedRowPlace(listOf(code("Bank"), code("Mail")), "Bank", "ban"))
+    }
+
+    @Test
+    fun aSavedRowTheQueryDropsIsHiddenByFilter() {
+        assertEquals(SavedRow.HIDDEN_BY_FILTER, savedRowPlace(listOf(code("Bank"), code("Mail")), "Mail", "ban"))
+    }
+
+    @Test
+    fun aSavedIdNotInTheListIsNotFound() {
+        assertEquals(SavedRow.NOT_FOUND, savedRowPlace(listOf(code("Bank")), "Mail", ""))
+    }
+
+    @Test
     fun theFixedKeysCannotCollideWithRows() {
         assertEquals("§empty", CODES_EMPTY_KEY)
         assertEquals("§recently-deleted", CODES_TRASH_HEADER_KEY)

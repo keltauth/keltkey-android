@@ -254,7 +254,8 @@
     <string name="code_key_destroyed">키가 파기됨</string>
     <string name="code_a11y">코드 %1$s</string>
     <string name="code_show_a11y">코드 표시</string>
-    <string name="copy_code">코드 복사</string>
+    <string name="code_copy_a11y">코드 복사</string>
+    <string name="code_manage_a11y">코드 관리</string>
     <string name="add_code">코드 추가</string>
     <string name="code_backup_reminder">KeltKey가 있는 다른 기기에서도 QR 코드를 스캔하거나 비밀 키를 입력하고, 아니면 사이트의 복구 코드를 저장해 두세요.</string>
     <string name="code_import_description">KeltKey는 가져온 코드를 휴대전화의 StrongBox 또는 TEE에 의해 보호된 상태로 보관합니다. 나중에 다시 내보낼 수 없습니다. 백업을 남기려면 다른 인증 앱에 그대로 두거나, KeltKey가 있는 다른 기기에도 추가하거나, 사이트의 복구 코드를 저장하세요.</string>

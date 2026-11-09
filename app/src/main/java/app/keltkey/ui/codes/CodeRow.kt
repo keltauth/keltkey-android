@@ -19,21 +19,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.keltkey.R
 import app.keltkey.data.scheduledDeletion
-import app.keltkey.totp.grouped
+import app.keltkey.ui.rowFocusTarget
 import app.keltkey.ui.credentials.CODE_TEXTS
 import app.keltkey.ui.credentials.EntryHeader
 import app.keltkey.ui.credentials.EntryHeaderData
@@ -55,24 +51,28 @@ import java.util.Date
  * A row of the Codes list (totp-codes M34, §8.1), closed or open. Closed: the passkey row's format
  * through the shared [EntryHeader] with [CODE_TEXTS], the origin icon after the name (spoken, M44)
  * and, for a repeated name ([showsDate], M33), the creation date in italics; a ghost's header is dimmed and its
- * `auto_delete` marker stays at full opacity (G1f-M7). Open ([open] is this row's, §8.3): the icon, the
- * name in small type at the top-start edge and the code in large type, or *Key destroyed* for a broken
- * entry (M37), on the background of §8.3's table, with the copy control (not for a destroyed row).
+ * `auto_delete` marker stays at full opacity (G1f-M7). Open ([open] is this row's, §8.3): the shown code through
+ * the shared [CodeDisplay] with the row's icon, a ghost's warning and the copy icon (talkback-focus-after-prompt
+ * M19, §6.9), or *Key destroyed* for a broken entry (M37), on the background of §8.3's table.
  *
  * Every row with a key has a countdown bar along its bottom edge (strongbox-self-test M15, §8.1): the
- * open code's [CountdownBar], or on a closed row, also in the trash, a muted [StepCountdownBar] of the
- * current time step; a destroyed row or a row without a key has none. For TalkBack (M16, §8.2) the open
- * row reads only the code, also in the trash, and a closed row reads no time left. While the row shows a
- * code, its clickable `Row` (the node that exists while the row is closed) carries the code's description
- * and a polite live region, so opening the row after the prompt announces the code once; nothing here
- * moves the focus (T14).
+ * open code's [CountdownBar] inside [CodeDisplay], or on a closed row, also in the trash, a muted [StepCountdownBar]
+ * of the current time step; a destroyed row or a row without a key has none. For TalkBack (M16, §8.2) the open
+ * row reads only the code, also in the trash, from [CodeDisplay]'s non-merging wrapper, without a live region
+ * (talkback-focus-after-prompt M4, M10, T5, §6.6), and a closed row reads no time left. While TalkBack is on,
+ * `MainActivity` moves TalkBack's focus early, by the row's test tag, to the opened row after its prompt and to
+ * the new row after a save (talkback-focus-after-prompt M3, M6, M14, M17, §4.1, §5, §6.1, §6.3); the tag sits on
+ * [CodeDisplay]'s clickable node while the row shows a code, else on the closed or destroyed row's clickable `Row`.
  *
- * The "…" control at the row's end and a long press open management (M19). The row's click and long
- * click and the copy and "…" controls claim the tap ([onClaim], T15), so the Codes list's observer
- * does not close the open row for them. The row sits in the shared [SwipeRow]: its swipes, the held
- * *Delete now* swipe
- * (G1f-M28) and the custom accessibility actions come from `PasskeyActions.kt` with the code texts,
- * exactly as `CredentialRow`'s (totp-codes §10.1, §10.2, T18); no state rule is written here.
+ * A closed row, and a destroyed one, opens management by the "…" control at its end and by a long press (M19),
+ * whose TalkBack label is `code_manage_a11y`. A row that shows a code has exactly one action
+ * (talkback-focus-after-prompt M11): its click copies the code ([onCopy]), with the TalkBack label
+ * `code_copy_a11y`; it has no long click, no custom actions and no "…" control, and its copy icon is a symbol
+ * only, not a control. The row's click and long click and the "…" control claim the tap ([onClaim], T15), so
+ * the Codes list's observer does not close the open row for them. The row sits in the shared [SwipeRow]: its
+ * swipes, the held *Delete now* swipe
+ * (G1f-M28) and the custom accessibility actions of a row without a code come from `PasskeyActions.kt` with the
+ * code texts, exactly as `CredentialRow`'s (totp-codes §10.1, §10.2, T18); no state rule is written here.
  */
 @Composable
 fun CodeRow(
@@ -83,7 +83,7 @@ fun CodeRow(
     open: OpenRow?,
     onTap: () -> Unit,
     onManage: () -> Unit,
-    /** Copies the open row's code; the row stays open (M14). */
+    /** Copies the open row's code, on a click of the row that shows it; the row stays open (talkback-focus-after-prompt M11). */
     onCopy: () -> Unit,
     onClaim: () -> Unit,
     onAction: (PasskeyAction) -> Unit,
@@ -100,49 +100,50 @@ fun CodeRow(
             CardDefaults.cardColors(containerColor = scheme.errorContainer, contentColor = scheme.onErrorContainer)
         else -> CardDefaults.cardColors()
     }
-    // An open row's click closes it, so only a closed row says what a click does.
-    val showLabel = stringResource(R.string.code_show_a11y)
-    // Only the code, digit by digit (M16); a property change of this existing node, so it is announced once (T14).
-    val spoken = (open as? OpenRow.Code)?.let { stringResource(R.string.code_a11y, it.code.toList().joinToString(" ")) }
+    // A destroyed row's click closes it and says nothing, a closed row's click shows the code.
+    val clickLabel = if (open == null) stringResource(R.string.code_show_a11y) else null
+    val manageLabel = stringResource(R.string.code_manage_a11y)
 
     SwipeRow(item.state, item.hasKey, entity.id, onAction, awaitDeleteNowEnded) {
         Card(Modifier.fillMaxWidth(), colors = colors) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        customActions = a11yActions
-                        if (spoken != null) {
-                            contentDescription = spoken
-                            liveRegion = LiveRegionMode.Polite
-                        }
-                    }
-                    .combinedClickable(
-                        onClickLabel = if (open == null) showLabel else null,
-                        onClick = { onClaim(); onTap() },
-                        onLongClick = { onClaim(); onManage() },
-                    )
-                    .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (open == null) {
-                    ClosedContent(item, showsDate, now)
-                } else {
-                    OpenContent(item, open)
-                }
-                if (open is OpenRow.Code) {
-                    IconButton(onClick = { onClaim(); onCopy() }) {
-                        Icon(painterResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.copy_code))
-                    }
-                }
-                IconButton(onClick = { onClaim(); onManage() }) {
-                    Icon(painterResource(R.drawable.ic_more_horiz), contentDescription = stringResource(R.string.code_manage))
-                }
-            }
             if (open is OpenRow.Code) {
-                CountdownBar(open.expiresAt, open.periodMillis, if (open.ghost) scheme.onErrorContainer else scheme.primary)
-            } else if (open == null && item.hasKey) {
-                StepCountdownBar(entity.periodSeconds, scheme.onSurfaceVariant.copy(alpha = 0.38f))
+                // The shown code, the same element as the check screen's (talkback-focus-after-prompt M19, §6.9).
+                val name = shownName(item, stringResource(R.string.code_unnamed))
+                CodeDisplay(
+                    name = name,
+                    code = open.code,
+                    expiresAt = open.expiresAt,
+                    periodMillis = open.periodMillis,
+                    focusTarget = rowFocusTarget(entity.id),
+                    barColor = if (open.ghost) scheme.onErrorContainer else scheme.primary,
+                    onCopy = { onClaim(); onCopy() },                   // the tap is claimed (totp-codes T15)
+                    warning = if (open.ghost) stringResource(R.string.code_ghost_warning, entity.issuer.ifBlank { name }) else null,
+                    leading = { HeaderIcon(item.icon, broken = !item.hasKey, IconAction.None, CODE_TEXTS) },
+                )
+            } else {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .semantics { customActions = a11yActions }
+                        // The target of the early TalkBack focus move after a save, on this merging node (talkback-focus-after-prompt M14, §5).
+                        .testTag(rowFocusTarget(entity.id))
+                        .combinedClickable(
+                            onClickLabel = clickLabel,
+                            onClick = { onClaim(); onTap() },
+                            onLongClickLabel = manageLabel,
+                            onLongClick = { onClaim(); onManage() },
+                        )
+                        .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (open == null) ClosedContent(item, showsDate, now) else OpenContent(item)
+                    IconButton(onClick = { onClaim(); onManage() }) {
+                        Icon(painterResource(R.drawable.ic_more_horiz), contentDescription = stringResource(R.string.code_manage))
+                    }
+                }
+                if (open == null && item.hasKey) {
+                    StepCountdownBar(entity.periodSeconds, scheme.onSurfaceVariant.copy(alpha = 0.38f))
+                }
             }
         }
     }
@@ -174,44 +175,16 @@ private fun RowScope.ClosedContent(item: CodeItem, showsDate: Boolean, now: Long
     }
 }
 
-/**
- * §8.3's open row: the code (with the ghost warning above it) or *Key destroyed*; no dimming, no marker.
- * For TalkBack an open code reads only `code_a11y` (strongbox-self-test M16, T14, §8.2), which the row's
- * `Row` describes; its code, name and a ghost's warning are shown but not read here, since the trash and
- * the name were read on the closed row.
- */
+/** §8.3's destroyed row: the icon, the name and *Key destroyed*; no dimming, no marker (M37). */
 @Composable
-private fun RowScope.OpenContent(item: CodeItem, open: OpenRow) {
+private fun RowScope.OpenContent(item: CodeItem) {
     val name = shownName(item, stringResource(R.string.code_unnamed))
     Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
         HeaderIcon(item.icon, broken = !item.hasKey, IconAction.None, CODE_TEXTS)
         Spacer(Modifier.width(HEADER_GAP))
         Column(Modifier.weight(1f)) {
-            Text(
-                name,
-                if (open is OpenRow.Code) Modifier.clearAndSetSemantics { } else Modifier,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            when (open) {
-                is OpenRow.Destroyed -> Text(
-                    stringResource(R.string.code_key_destroyed),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                is OpenRow.Code -> {
-                    val warning = if (open.ghost) stringResource(R.string.code_ghost_warning, item.entity.issuer.ifBlank { name }) else null
-                    if (warning != null) {
-                        Text(warning, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(
-                        grouped(open.code),
-                        Modifier.clearAndSetSemantics { },
-                        style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
-                        maxLines = 1,
-                    )
-                }
-            }
+            Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.code_key_destroyed), style = MaterialTheme.typography.headlineSmall)
         }
     }
 }

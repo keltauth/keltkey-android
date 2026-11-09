@@ -302,7 +302,8 @@
     <string name="code_key_destroyed">تم إتلاف المفتاح</string>
     <string name="code_a11y">الرمز %1$s</string>
     <string name="code_show_a11y">عرض الرمز</string>
-    <string name="copy_code">نسخ الرمز</string>
+    <string name="code_copy_a11y">نسخ الرمز</string>
+    <string name="code_manage_a11y">إدارة الرمز</string>
     <string name="add_code">إضافة رمز</string>
     <string name="code_backup_reminder">تذكّر أن تمسح رمز QR أو تُدخل المفتاح السري أيضًا على جهاز آخر يعمل عليه KeltKey، أو أن تحفظ رموز الاسترداد الخاصة بالموقع.</string>
     <string name="code_import_description">يحتفظ KeltKey بالرموز المستوردة محميّةً بواسطة StrongBox أو TEE في هاتفك. ولا يمكن تصديرها مرة أخرى لاحقًا. للاحتفاظ بنسخة احتياطية، اتركها في تطبيق المصادقة الآخر، أو أضفها إلى جهاز آخر يعمل عليه KeltKey، أو احفظ رموز الاسترداد الخاصة بالمواقع.</string>

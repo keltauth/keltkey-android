@@ -279,7 +279,8 @@
     <string name="code_key_destroyed">Ключ знищено</string>
     <string name="code_a11y">Код %1$s</string>
     <string name="code_show_a11y">показати код</string>
-    <string name="copy_code">Копіювати код</string>
+    <string name="code_copy_a11y">копіювати код</string>
+    <string name="code_manage_a11y">керувати кодом</string>
     <string name="add_code">Додати код</string>
     <string name="code_backup_reminder">Не забудьте також відсканувати QR-код або ввести секретний ключ на іншому пристрої з KeltKey чи зберегти коди відновлення сайту.</string>
     <string name="code_import_description">KeltKey зберігає імпортовані коди захищеними StrongBox або TEE вашого телефона. Пізніше їх неможливо буде знову експортувати. Щоб мати резервну копію, залиште їх в іншому додатку автентифікації, додайте на інший пристрій із KeltKey або збережіть коди відновлення сайтів.</string>

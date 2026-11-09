@@ -280,7 +280,8 @@
     <string name="code_key_destroyed">Kľúč zničený</string>
     <string name="code_a11y">Kód %1$s</string>
     <string name="code_show_a11y">zobraziť kód</string>
-    <string name="copy_code">Kopírovať kód</string>
+    <string name="code_copy_a11y">kopírovať kód</string>
+    <string name="code_manage_a11y">spravovať kód</string>
     <string name="add_code">Pridať kód</string>
     <string name="code_backup_reminder">Nezabudnite QR kód naskenovať alebo zadať tajný kľúč aj na inom zariadení s KeltKey, prípadne si uložte kódy na obnovenie webu.</string>
     <string name="code_import_description">KeltKey uchováva importované kódy chránené modulom StrongBox alebo TEE telefónu. Neskôr sa nedajú znova exportovať. Ak chcete zálohu, ponechajte ich v inej overovacej aplikácii, pridajte ich do iného zariadenia s KeltKey alebo si uložte kódy na obnovenie webov.</string>

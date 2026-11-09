@@ -270,7 +270,8 @@
     <string name="code_key_destroyed">Chave destruída</string>
     <string name="code_a11y">Código %1$s</string>
     <string name="code_show_a11y">Mostrar código</string>
-    <string name="copy_code">Copiar código</string>
+    <string name="code_copy_a11y">Copiar código</string>
+    <string name="code_manage_a11y">Gerir código</string>
     <string name="add_code">Adicionar código</string>
     <string name="code_backup_reminder">Lembre-se de ler também o código QR ou introduzir a chave secreta noutro dispositivo com o KeltKey, ou de guardar os códigos de recuperação do site.</string>
     <string name="code_import_description">O KeltKey guarda os códigos importados protegidos pelo StrongBox ou pelo TEE do seu telemóvel. Mais tarde, não poderão ser exportados novamente. Para ter uma cópia de segurança, mantenha-os na sua outra app de autenticação, adicione-os noutro dispositivo com o KeltKey ou guarde os códigos de recuperação dos sites.</string>

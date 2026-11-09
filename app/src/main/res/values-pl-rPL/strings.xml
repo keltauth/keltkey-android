@@ -280,7 +280,8 @@
     <string name="code_key_destroyed">Klucz zniszczony</string>
     <string name="code_a11y">Kod %1$s</string>
     <string name="code_show_a11y">pokazać kod</string>
-    <string name="copy_code">Kopiuj kod</string>
+    <string name="code_copy_a11y">skopiować kod</string>
+    <string name="code_manage_a11y">zarządzać kodem</string>
     <string name="add_code">Dodaj kod</string>
     <string name="code_backup_reminder">Pamiętaj, aby zeskanować kod QR lub wpisać tajny klucz także na innym urządzeniu z KeltKey albo zapisać kody odzyskiwania witryny.</string>
     <string name="code_import_description">KeltKey przechowuje zaimportowane kody chronione przez moduł StrongBox lub TEE telefonu. Później nie można ich ponownie wyeksportować. Aby mieć kopię zapasową, zostaw je w innej aplikacji uwierzytelniającej, dodaj je na innym urządzeniu z KeltKey albo zapisz kody odzyskiwania witryn.</string>

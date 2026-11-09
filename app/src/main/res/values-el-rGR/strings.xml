@@ -261,7 +261,8 @@
     <string name="code_key_destroyed">Το κλειδί καταστράφηκε</string>
     <string name="code_a11y">Κωδικός %1$s</string>
     <string name="code_show_a11y">εμφάνιση κωδικού</string>
-    <string name="copy_code">Αντιγραφή κωδικού</string>
+    <string name="code_copy_a11y">αντιγραφή κωδικού</string>
+    <string name="code_manage_a11y">διαχείριση κωδικού</string>
     <string name="add_code">Προσθήκη κωδικού</string>
     <string name="code_backup_reminder">Θυμηθείτε να σαρώσετε τον κωδικό QR ή να εισαγάγετε το μυστικό κλειδί και σε άλλη συσκευή με το KeltKey ή να αποθηκεύσετε τους κωδικούς ανάκτησης του ιστοτόπου.</string>
     <string name="code_import_description">Το KeltKey φυλάσσει τους εισαγόμενους κωδικούς προστατευμένους από το StrongBox ή το TEE του τηλεφώνου σας. Αργότερα δεν μπορούν να εξαχθούν ξανά. Για αντίγραφο ασφαλείας, κρατήστε τους στην άλλη εφαρμογή ελέγχου ταυτότητας, προσθέστε τους σε άλλη συσκευή με το KeltKey ή αποθηκεύστε τους κωδικούς ανάκτησης των ιστοτόπων.</string>

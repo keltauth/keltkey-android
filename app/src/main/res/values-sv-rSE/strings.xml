@@ -261,7 +261,8 @@
     <string name="code_key_destroyed">Nyckel förstörd</string>
     <string name="code_a11y">Kod %1$s</string>
     <string name="code_show_a11y">visa koden</string>
-    <string name="copy_code">Kopiera kod</string>
+    <string name="code_copy_a11y">kopiera koden</string>
+    <string name="code_manage_a11y">hantera koden</string>
     <string name="add_code">Lägg till kod</string>
     <string name="code_backup_reminder">Kom ihåg att även skanna QR-koden eller ange den hemliga nyckeln på en annan enhet med KeltKey, eller att spara webbplatsens återställningskoder.</string>
     <string name="code_import_description">KeltKey förvarar de importerade koderna skyddade av telefonens StrongBox eller TEE. De kan inte exporteras igen senare. Om du vill ha en säkerhetskopia kan du behålla dem i din andra autentiseringsapp, lägga till dem på en annan enhet med KeltKey eller spara webbplatsernas återställningskoder.</string>

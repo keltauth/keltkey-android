@@ -263,7 +263,8 @@
     <string name="code_key_destroyed">Key destroyed</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">show code</string>
-    <string name="copy_code">Copy code</string>
+    <string name="code_copy_a11y">copy code</string>
+    <string name="code_manage_a11y">manage code</string>
     <string name="add_code">Add code</string>
     <string name="code_backup_reminder">Remember to also scan the QR code or enter the secret key on another device running KeltKey, or save the site’s recovery codes.</string>
     <string name="code_import_description">KeltKey keeps the imported codes protected by your phone’s StrongBox or TEE. They cannot be exported again later. To keep a backup, leave them in your other authenticator app, add them to another device running KeltKey, or save the sites’ recovery codes.</string>

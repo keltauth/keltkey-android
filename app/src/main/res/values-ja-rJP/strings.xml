@@ -253,7 +253,8 @@
     <string name="code_key_destroyed">鍵は破棄されました</string>
     <string name="code_a11y">コード %1$s</string>
     <string name="code_show_a11y">コードを表示する</string>
-    <string name="copy_code">コードをコピー</string>
+    <string name="code_copy_a11y">コードをコピーする</string>
+    <string name="code_manage_a11y">コードを管理する</string>
     <string name="add_code">コードを追加</string>
     <string name="code_backup_reminder">KeltKey を入れた別のデバイスでも QR コードをスキャンするか秘密鍵を入力する、またはサイトの復元コードを保存しておいてください。</string>
     <string name="code_import_description">KeltKey は、インポートしたコードをスマートフォンの StrongBox または TEE によって保護された状態で保管します。後から再度エクスポートすることはできません。バックアップを残すには、別の認証システム アプリにも残しておくか、KeltKey を入れた別のデバイスにも追加するか、サイトの復元コードを保存してください。</string>

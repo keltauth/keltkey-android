@@ -261,7 +261,8 @@
     <string name="code_key_destroyed">A kulcs megsemmisült</string>
     <string name="code_a11y">Kód: %1$s</string>
     <string name="code_show_a11y">kód megjelenítése</string>
-    <string name="copy_code">Kód másolása</string>
+    <string name="code_copy_a11y">kód másolása</string>
+    <string name="code_manage_a11y">kód kezelése</string>
     <string name="add_code">Kód hozzáadása</string>
     <string name="code_backup_reminder">Ne felejtse el a QR-kódot egy másik, KeltKeyt futtató eszközzel is beolvasni vagy ott a titkos kulcsot megadni, illetve menteni a webhely helyreállítási kódjait.</string>
     <string name="code_import_description">A KeltKey az importált kódokat a telefon StrongBoxa vagy TEE-je által védve tárolja. Később nem exportálhatók újra. Ha biztonsági mentést szeretne, hagyja meg őket a másik hitelesítő alkalmazásában, adja hozzá őket egy másik, KeltKeyt futtató eszközön, vagy mentse a webhelyek helyreállítási kódjait.</string>

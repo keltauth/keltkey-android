@@ -55,7 +55,7 @@ fun CodesRoute(
     open: OpenRow?,
     /** A tap on a row (§8.2); the row has claimed the tap already. */
     onTap: (CodeItem) -> Unit,
-    /** The open row's copy control (§9). */
+    /** A click of the open row that shows a code: copies it (§9, talkback-focus-after-prompt M11). */
     onCopy: (OpenRow.Code) -> Unit,
     onClaimTap: () -> Unit,
     onGestureEnded: (tap: Boolean) -> Unit,
@@ -76,9 +76,13 @@ fun CodesRoute(
     refreshing: Set<String>,
     onOpenInfo: () -> Unit,
     addVm: AddCodeViewModel,
-    /** The check screen's prompt for the current key (§7.6); `MainActivity` runs it under its one-prompt guard. */
-    onCheckPrompt: () -> Unit,
-    /** The check screen's copy control (§9). */
+    /**
+     * The check screen's prompt for the current key (§7.6); `MainActivity` runs it under its one-prompt guard.
+     * `auto` is true for the automatic prompt. After every check prompt, the focus moves to the code
+     * card (talkback-focus-after-prompt §6.2).
+     */
+    onCheckPrompt: (auto: Boolean) -> Unit,
+    /** A tap on the check screen's code copies it (§9, talkback-focus-after-prompt M19). */
     onCopyCheck: (ShownCode) -> Unit,
     /** The camera permission state, as last computed by `MainActivity` (T21). */
     cameraPermission: CameraPermission,
@@ -223,8 +227,8 @@ fun CodesRoute(
             busy = addBusy,
             snackbarHostState = snackbarHostState,
             onBack = leaveAdd,
-            onAutoPrompt = { addVm.autoPromptStarted(); onCheckPrompt() },
-            onPrompt = onCheckPrompt,
+            onAutoPrompt = { addVm.autoPromptStarted(); onCheckPrompt(true) },
+            onPrompt = { onCheckPrompt(false) },
             onCopy = onCopyCheck,
             onExpired = addVm::codeExpired,
             onConfirm = addVm::confirm,

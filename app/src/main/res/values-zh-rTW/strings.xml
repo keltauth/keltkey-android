@@ -254,7 +254,8 @@
     <string name="code_key_destroyed">金鑰已銷毀</string>
     <string name="code_a11y">驗證碼 %1$s</string>
     <string name="code_show_a11y">顯示驗證碼</string>
-    <string name="copy_code">複製驗證碼</string>
+    <string name="code_copy_a11y">複製驗證碼</string>
+    <string name="code_manage_a11y">管理驗證碼</string>
     <string name="add_code">新增驗證碼</string>
     <string name="code_backup_reminder">記得也在另一部裝有 KeltKey 的裝置上掃描這個 QR 圖碼或輸入秘密金鑰，或儲存網站的復原碼。</string>
     <string name="code_import_description">KeltKey 會將匯入的驗證碼保存在受手機的 StrongBox 或 TEE 保護的環境中。之後無法再次匯出。如需備份，請將它們保留在你的其他驗證器應用程式中、新增到另一部裝有 KeltKey 的裝置上，或儲存網站的復原碼。</string>

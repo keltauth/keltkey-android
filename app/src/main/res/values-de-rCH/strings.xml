@@ -262,7 +262,8 @@
     <string name="code_key_destroyed">Schlüssel zerstört</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">Code anzeigen</string>
-    <string name="copy_code">Code kopieren</string>
+    <string name="code_copy_a11y">Code kopieren</string>
+    <string name="code_manage_a11y">Code verwalten</string>
     <string name="add_code">Code hinzufügen</string>
     <string name="code_backup_reminder">Denk daran, den QR-Code auch auf einem anderen Gerät mit KeltKey zu scannen oder den geheimen Schlüssel dort einzugeben, oder die Wiederherstellungscodes der Website zu speichern.</string>
     <string name="code_import_description">KeltKey bewahrt die importierten Codes geschützt durch die StrongBox oder TEE deines Smartphones auf. Sie lassen sich später nicht erneut exportieren. Für eine Sicherung behalte sie in deiner anderen Authenticator-App, füge sie auf einem anderen Gerät mit KeltKey hinzu oder speichere die Wiederherstellungscodes der Websites.</string>

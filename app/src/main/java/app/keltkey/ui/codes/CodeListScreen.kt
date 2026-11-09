@@ -67,7 +67,7 @@ fun CodeListScreen(
     open: OpenRow?,
     onTap: (CodeItem) -> Unit,
     onManage: (CodeItem) -> Unit,
-    /** The copy control of the open row (M14, §9). */
+    /** A click of the open row that shows a code copies it (M14, §9, talkback-focus-after-prompt M11). */
     onCopy: (OpenRow.Code) -> Unit,
     /** A row or one of its controls claims the current tap (T15). */
     onClaimTap: () -> Unit,

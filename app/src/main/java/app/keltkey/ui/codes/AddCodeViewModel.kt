@@ -151,6 +151,20 @@ class AddCodeViewModel(
         if (reminder != Reminder.NONE || offer != null) _afterSave.value = AfterSave(id, reminder, offer)
     }
 
+    private val _saved = MutableStateFlow<String?>(null)
+
+    /**
+     * The id of the entry *Confirm* just saved, set after [afterSave], until [savedSeen]
+     * (talkback-focus-after-prompt T3, §6.3): `MainActivity` moves TalkBack's focus to its row. Set also
+     * when the user left during the save; never saved state.
+     */
+    val saved: StateFlow<String?> = _saved.asStateFlow()
+
+    /** `MainActivity` has taken [saved]. */
+    fun savedSeen() {
+        _saved.value = null
+    }
+
     private val _error = MutableStateFlow<AddError?>(null)
 
     /** The message to show once (§13); [errorShown] clears it. */
@@ -647,6 +661,7 @@ class AddCodeViewModel(
                 reminder(p.channel, exportRead = false, codeRead = true),
                 iconOffer(p.id, p.imageUrl, p.issuer, p.domain),
             )
+            _saved.value = p.id                                 // after the dialog's state (talkback-focus-after-prompt T3)
             onSaved(p)
         }
     }

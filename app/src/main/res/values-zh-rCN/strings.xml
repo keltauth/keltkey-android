@@ -254,7 +254,8 @@
     <string name="code_key_destroyed">密钥已销毁</string>
     <string name="code_a11y">验证码 %1$s</string>
     <string name="code_show_a11y">显示验证码</string>
-    <string name="copy_code">复制验证码</string>
+    <string name="code_copy_a11y">复制验证码</string>
+    <string name="code_manage_a11y">管理验证码</string>
     <string name="add_code">添加验证码</string>
     <string name="code_backup_reminder">记得也在另一台装有 KeltKey 的设备上扫描此二维码或输入密钥，或保存网站的恢复码。</string>
     <string name="code_import_description">KeltKey 会将导入的验证码保存在受手机的 StrongBox 或 TEE 保护的环境中。之后无法再次导出。如需备份，请将它们保留在您的其他身份验证器应用中、添加到另一台装有 KeltKey 的设备上，或保存网站的恢复码。</string>

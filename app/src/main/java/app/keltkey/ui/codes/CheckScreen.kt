@@ -34,29 +34,26 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import app.keltkey.R
 import app.keltkey.totp.PendingEntry
-import app.keltkey.totp.grouped
+import app.keltkey.ui.CARD_BUTTON_FOCUS_TARGET
+import app.keltkey.ui.CARD_FOCUS_TARGET
 
 /**
  * The check screen (strongbox-self-test §7.2, M13, R8; totp-codes §7.6, R4): the hint, then, while the
- * StrongBox key failed its self-test, the `prompt_strongbox_failed` line (R2.6), then the code with its
- * countdown bar and copy control as on an open row (totp-codes §8.3), or *Show code* / *Show new code* in
- * its place, then the backup reminder, *Confirm* and *Cancel*. *Confirm* is enabled once a code was
- * shown; *Cancel* and back always are. The automatic prompt starts once per key. When a code appears,
- * TalkBack announces it once through a polite live region and reads only the code; the focus is not
- * moved (R11.3, T14).
+ * StrongBox key failed its self-test, the `prompt_strongbox_failed` line (R2.6), then the code in its card,
+ * or *Show code* / *Show new code* in its place, then the backup reminder, *Confirm* and *Cancel*. The code is
+ * the shared [CodeDisplay] of an open row (talkback-focus-after-prompt M19, §6.9): a tap or a TalkBack double-tap
+ * copies it, there is no copy control, and TalkBack reads only the code, without a live region (M4, T5).
+ * *Confirm* is enabled once a code was shown; *Cancel* and back always are. The automatic prompt starts once per
+ * key. After every check prompt, while TalkBack is on, `MainActivity` moves TalkBack's focus to the code, or to
+ * *Show new code* if the code has expired, by their test tags (talkback-focus-after-prompt M7, M14, M17, §4.1,
+ * §5, §6.2).
  * Every rule is [CheckFlow]'s; this screen only renders [state] and reports the taps.
  */
 @OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar
@@ -126,49 +123,29 @@ fun CheckScreen(
                 }
             }
             Card(Modifier.fillMaxWidth()) {
-                // One always-composed wrapper describes the shown code, only the code, with a polite live
-                // region: each new code is one property change of this node and is announced once; without
-                // a code it has neither property, so nothing is announced on expiry (T14).
-                val spoken = code?.let { stringResource(R.string.code_a11y, it.code.toList().joinToString(" ")) }
-                Column(
-                    Modifier.fillMaxWidth().semantics {
-                        if (spoken != null) {
-                            contentDescription = spoken
-                            liveRegion = LiveRegionMode.Polite
+                if (code != null) {
+                    // The shown code, the same element as an open row's (talkback-focus-after-prompt M19, §6.9).
+                    CodeDisplay(
+                        name = name,
+                        code = code.code,
+                        expiresAt = code.expiresAt,
+                        periodMillis = code.periodMillis,
+                        focusTarget = CARD_FOCUS_TARGET,
+                        barColor = MaterialTheme.colorScheme.primary,
+                        onCopy = { onCopy(code) },
+                    )
+                } else {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        val label = when (CheckFlow.promptButton(state)) {
+                            PromptButton.SHOW_NEW_CODE -> R.string.show_new_code
+                            else -> R.string.show_code
                         }
-                    },
-                ) {
-                    if (code != null) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            // The wrapper describes the code; the copy control stays a node of its own after it.
-                            Column(Modifier.weight(1f).clearAndSetSemantics { }) {
-                                Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    grouped(code.code),
-                                    style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
-                                    maxLines = 1,
-                                )
-                            }
-                            IconButton(onClick = { onCopy(code) }) {
-                                Icon(painterResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.copy_code))
-                            }
-                        }
-                        CountdownBar(code.expiresAt, code.periodMillis, MaterialTheme.colorScheme.primary)
-                    } else {
-                        Column(
-                            Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(16.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            val label = when (CheckFlow.promptButton(state)) {
-                                PromptButton.SHOW_NEW_CODE -> R.string.show_new_code
-                                else -> R.string.show_code
-                            }
-                            Button(onClick = onPrompt) { Text(stringResource(label)) }
-                        }
+                        // M7: no code → the early move's target is this button (talkback-focus-after-prompt §5).
+                        Button(onClick = onPrompt, modifier = Modifier.testTag(CARD_BUTTON_FOCUS_TARGET)) { Text(stringResource(label)) }
                     }
                 }
             }

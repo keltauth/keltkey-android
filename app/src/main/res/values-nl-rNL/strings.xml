@@ -262,7 +262,8 @@
     <string name="code_key_destroyed">Sleutel vernietigd</string>
     <string name="code_a11y">Code %1$s</string>
     <string name="code_show_a11y">tonen</string>
-    <string name="copy_code">Code kopiëren</string>
+    <string name="code_copy_a11y">kopiëren</string>
+    <string name="code_manage_a11y">beheren</string>
     <string name="add_code">Code toevoegen</string>
     <string name="code_backup_reminder">Vergeet niet de QR-code ook te scannen of de geheime sleutel in te voeren op een ander apparaat met KeltKey, of de herstelcodes van de site op te slaan.</string>
     <string name="code_import_description">KeltKey bewaart de geïmporteerde codes beschermd door de StrongBox of TEE van je telefoon. Ze kunnen later niet opnieuw worden geëxporteerd. Wil je een back-up, laat ze dan in je andere authenticator-app staan, voeg ze toe op een ander apparaat met KeltKey of sla de herstelcodes van de sites op.</string>
