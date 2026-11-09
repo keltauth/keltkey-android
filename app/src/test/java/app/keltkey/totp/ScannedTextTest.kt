@@ -50,6 +50,18 @@ class ScannedTextTest {
     }
 
     @Test
+    fun anExportIsMigrationOnEveryChannel() {
+        // import-confirmation M4: camera, pictures, shares and links all reach the same collection.
+        val account = byteArrayOf(0x0a, 10) + ByteArray(10) { 1 } + byteArrayOf(0x12, 5) + "alice".toByteArray() +
+            byteArrayOf(0x30, 2)
+        val payload = byteArrayOf(0x0a, account.size.toByte()) + account
+        val text = "otpauth-migration://offline?data=" + Base64.getEncoder().encodeToString(payload).trimEnd('=')
+        for (channel in listOf(TotpChannel.CAMERA, TotpChannel.GALLERY, TotpChannel.SHARED_IMAGE, TotpChannel.SHARED_LINK)) {
+            assertTrue(channel.name, ScannedText.classify(text, channel) is ScannedText.Migration)
+        }
+    }
+
+    @Test
     fun aBrokenExportIsInvalidTotp() {
         assertEquals(ScannedText.InvalidTotp, ScannedText.classify("otpauth-migration://offline?data=A", TotpChannel.CAMERA))
         assertEquals(ScannedText.InvalidTotp, ScannedText.classify("otpauth-migration://offline", TotpChannel.CAMERA))

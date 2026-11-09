@@ -235,7 +235,7 @@
         <item quantity="one">%d picture skipped: no new export QR code in it.</item>
         <item quantity="other">%d pictures skipped: no new export QR code in them.</item>
     </plurals>
-    <string name="received_batch_progress" tools:ignore="PluralsCandidate">%1$d of %2$d QR codes of the export are imported. Add the missing ones with the camera or from pictures.</string>
+    <string name="received_batch_progress" tools:ignore="PluralsCandidate">%1$d of %2$d QR codes of the export are read. Add the missing ones with the camera or from pictures.</string>
     <string name="picture_delete_code">Delete the picture of this QR code now: it holds the secret key.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Site icon</string>
@@ -311,18 +311,41 @@
         <item quantity="one">%d code imported.</item>
         <item quantity="other">%d codes imported.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d counter-based code (HOTP) skipped: not supported.</item>
-        <item quantity="other">%d counter-based codes (HOTP) skipped: not supported.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d code skipped: KeltKey cannot use it.</item>
-        <item quantity="other">%d codes skipped: KeltKey cannot use them.</item>
-    </plurals>
     <string name="import_batch_progress" tools:ignore="PluralsCandidate">Code %1$d of %2$d scanned. Scan the next QR code of the export.</string>
     <string name="import_batch_duplicate">This QR code was already scanned.</string>
     <string name="export_waiting_strongbox">Waiting for the StrongBox test…</string>
-    <string name="export_strongbox_unfinished">The StrongBox test could not finish, so KeltKey added nothing from this QR code. Add it again later.</string>
+    <string name="export_strongbox_unfinished">The StrongBox test could not finish, so KeltKey added nothing from this export. Add it again later.</string>
+    <string name="import_title">Import codes</string>
+    <string name="import_confirm_intro">Import these codes only if they come from your own export. Any app or web page can pass an export to KeltKey.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d code to import</item>
+        <item quantity="other">%d codes to import</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d entry is not imported</item>
+        <item quantity="other">%d entries are not imported</item>
+    </plurals>
+    <string name="import_ignored_hotp">Counter-based code (HOTP): not supported</string>
+    <string name="import_ignored_type">Unknown code type</string>
+    <string name="import_ignored_algorithm">Unsupported algorithm</string>
+    <string name="import_ignored_digits">Unsupported number of digits</string>
+    <string name="import_ignored_secret">Invalid secret key</string>
+    <string name="import_nothing">This export holds no code that KeltKey can add.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">Import %d code</item>
+        <item quantity="other">Import %d codes</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">Import %d code</item>
+        <item quantity="other">Import %d codes</item>
+    </plurals>
+    <string name="prompt_import_subtitle">From an export of another authenticator app</string>
+    <string name="import_cancelled">Nothing was imported.</string>
+    <string name="import_collect_note">KeltKey adds nothing until it has read every QR code of the export and you confirm.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d code could not be imported.</item>
+        <item quantity="other">%d codes could not be imported.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Settings</string>

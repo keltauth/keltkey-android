@@ -17,6 +17,7 @@ import app.keltkey.keystore.SecurityLevel
 import app.keltkey.keystore.StrongBoxState
 import app.keltkey.keystore.of
 import app.keltkey.keystore.outcomeOf
+import app.keltkey.provider.UserConfirmed
 import app.keltkey.totp.TotpKeyException.Reason
 import app.keltkey.webauthn.Base64Url
 import java.security.MessageDigest
@@ -87,13 +88,13 @@ sealed interface SelfTest {
     data object Refused : SelfTest
 }
 
-/** Outcome of one part of an export (§7.3): saved entries, and skipped HOTP and invalid ones. */
-class ImportReport(val saved: Int, val hotp: Int, val invalid: Int)
+/** Outcome of a confirmed export (import-confirmation §3): entries saved, and entries whose import failed. */
+class ImportReport(val saved: Int, val failed: Int)
 
 /**
- * The only place that creates TOTP keys (totp-codes §5.3, M7, M26, T9; strongbox-self-test §6, M4, M6,
- * M12): the Welcome gate, where a key goes by its StrongBox state, the import, the self-test of a single
- * code, the zeroing of the secret and the saving.
+ * The only place that creates TOTP keys (totp-codes §5.3, M7, M26; strongbox-self-test §6, M4, M6, M12;
+ * import-confirmation M1, M5, T4): the Welcome gate, where a key goes by its StrongBox state, the import of a
+ * single code and of a confirmed export, the self-test of a single code, the zeroing of the secret and the saving.
  */
 class TotpImporter(
     private val keyStore: TotpKeyStore,
@@ -221,41 +222,35 @@ class TotpImporter(
     }
 
     /**
-     * One part of an export (strongbox-self-test M12, §6.4; totp-codes T9): every TOTP account goes into
-     * StrongBox while its algorithm's state is *supported*, else into the TEE, with no self-test, and is
-     * saved at once with [channel] and `imported = true`. The caller has waited until no algorithm of
-     * the part is *unknown* (§7.3). One account's failure does not stop the others; it is counted as
-     * invalid. The `finally` zeroes every secret of the part, also when the gate refuses or [channel] is
-     * [TotpChannel.TYPED] (a programming error, totp-codes T35).
+     * The confirmed export (import-confirmation M1, M5, T4): every entry of [collection].importable goes into StrongBox
+     * while its kind's state is *supported*, else into the TEE (strongbox-self-test M12), with no self-test, and is
+     * saved with its part's channel and `imported = true`. Only after the prompt of [confirmed], which must be for this
+     * collection. One entry's failure does not stop the others; it counts as failed. The `finally` zeroes every
+     * secret of the collection, on every path.
      */
-    suspend fun importExported(part: MigrationPart, channel: TotpChannel): ImportReport {
+    suspend fun importConfirmed(collection: ExportCollection, confirmed: UserConfirmed): ImportReport {
         try {
-            require(channel != TotpChannel.TYPED) { "an export is never typed" }
+            require(confirmed.credentialId == collection.id) { "confirmation for another collection" }
+            require(collection.complete && !collection.destroyed) { "collection not importable" }
+            require(collection.channels.none { it == TotpChannel.TYPED }) { "an export is never typed" }
             return withContext(Dispatchers.IO) {
                 requireWelcome()
                 cleanup.done.await()
                 var saved = 0
-                var hotp = 0
-                var invalid = 0
-                for (entry in part.entries) {
-                    val secret = entry.secret
-                    when {
-                        entry.kind == MigrationEntry.Kind.HOTP -> hotp++
-                        entry.kind != MigrationEntry.Kind.TOTP || secret == null -> invalid++
-                        importOne(entry, secret, channel) -> saved++
-                        else -> invalid++
-                    }
+                var failed = 0
+                for (e in collection.importable) {
+                    if (importOne(e.entry, e.entry.secret!!, e.channel)) saved++ else failed++
                 }
-                Log.i(TAG, "TOTP: export part ${part.batchIndex + 1}/${part.batchSize}: $saved saved, $hotp HOTP, $invalid invalid")
-                ImportReport(saved, hotp, invalid)
+                Log.i(TAG, "TOTP: export ${collection.id} imported: $saved saved, $failed failed")
+                ImportReport(saved, failed)
             }
         } finally {
-            part.entries.forEach { it.secret?.destroy() }
+            collection.destroy()
         }
     }
 
     /**
-     * One export account (§6.4): StrongBox when the phone has it and the state is *supported*; a
+     * One entry of a confirmed export (import-confirmation T4; strongbox-self-test §6.4): StrongBox when the phone has it and the state is *supported*; a
      * StrongBox failure is recorded (a *supported* state stays, R6.5) and the same secret goes into the
      * TEE; inside one `secret.use { }`.
      */

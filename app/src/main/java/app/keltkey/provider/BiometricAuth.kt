@@ -13,7 +13,11 @@ import javax.crypto.Mac
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** Proof that the user just passed [BiometricAuth.confirm] for [credentialId]. Only `BiometricAuth.confirm` constructs it (by convention; `internal` is module-wide). */
+/**
+ * Proof that the user just passed [BiometricAuth.confirm] for [credentialId]: a passkey's credential id, a code's
+ * id, or an export's collection id (import-confirmation T2, T4). Only `BiometricAuth.confirm` constructs it (by
+ * convention; `internal` is module-wide).
+ */
 class UserConfirmed internal constructor(val credentialId: String)
 
 /**

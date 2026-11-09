@@ -22,11 +22,10 @@ import kotlinx.coroutines.withContext
 import app.keltkey.R
 import app.keltkey.data.TotpChannel
 import app.keltkey.keystore.HardwareCapabilities
-import app.keltkey.keystore.KeyKind
-import app.keltkey.keystore.of
+import app.keltkey.provider.UserConfirmed
+import app.keltkey.totp.Collect
 import app.keltkey.totp.EntryText
-import app.keltkey.totp.ImportReport
-import app.keltkey.totp.MigrationEntry
+import app.keltkey.totp.ExportCollection
 import app.keltkey.totp.MigrationPart
 import app.keltkey.totp.PendingEntry
 import app.keltkey.totp.PictureText
@@ -42,16 +41,16 @@ import app.keltkey.totp.truncate
 import javax.crypto.Mac
 
 /**
- * A message of the add and check screens (totp-codes §13). [toList] leaves the add screens for the
- * Codes list (the Welcome gate refused, or the check key vanished).
+ * A message of the add, check and import screens (totp-codes §13). [toList] leaves the add screens for the
+ * Codes list (the Welcome gate refused, the check key vanished, or an export was not imported).
  */
 class AddError(@param:StringRes val text: Int, val toList: Boolean)
 
 /**
  * Adding a code (totp-codes §7; strongbox-self-test §7): the import of a scanned, typed or linked entry,
  * the pending entry between its import and its save, its self-test after the first prompt, the check
- * screen's [CheckFlow] state (totp-codes T12), and the wait of an export part for the StrongBox probe
- * (strongbox-self-test T11). Activity-scoped:
+ * screen's [CheckFlow] state (totp-codes T12), and an export's collection, its wait for the StrongBox probe,
+ * its import screen and its confirmed import (import-confirmation M1, M3, T3, T7, §4). Activity-scoped:
  * `MainActivity` creates it with `by viewModels`, so a rotation keeps the pending entry and the check
  * state, and `onStop`, the check prompt and the `FLAG_SECURE` expression reach this instance. Never
  * saved state: a process death loses the pending entry, and the next start removes its aliases (M11).
@@ -62,7 +61,7 @@ class AddError(@param:StringRes val text: Int, val toList: Boolean)
  */
 class AddCodeViewModel(
     private val importer: TotpImporter,
-    /** The StrongBox states an export part waits for (strongbox-self-test §7.3). */
+    /** The StrongBox states a complete export waits for (import-confirmation T7, §4.3). */
     private val capabilities: HardwareCapabilities,
     /** Whether the StrongBox probe runs: `StrongBoxProbe.running`. */
     private val probeRunning: StateFlow<Boolean>,
@@ -114,19 +113,24 @@ class AddCodeViewModel(
     val received: StateFlow<Received?> = _received.asStateFlow()
 
     /**
-     * The export batch being collected (§7.3): a plain field, not saved state. Leaving the camera
-     * screen, the background and a stale result keep it; *Done* and a part of another batch end it.
+     * The export being collected, with its secrets (import-confirmation T3, T6, §4.1): a plain field, not saved
+     * state. Switching add screens keeps an incomplete one ([changeAddScreen]); [leave], a single code, a part of
+     * another export and the confirmed import end it. Main thread.
      */
-    private var batch: Batch? = null
+    private var collection: ExportCollection? = null
+
+    private var collectionCount = 0
+
+    /** The id a confirmation is bound to (import-confirmation T11). */
+    private fun newCollectionId() = "export-${++collectionCount}"
+
+    private val _importState = MutableStateFlow<ImportState?>(null)
+
+    /** The import screen's state (import-confirmation T1, §4.1); the import screen shows while it is set. */
+    val importState: StateFlow<ImportState?> = _importState.asStateFlow()
 
     /** A save is running; [leave] then leaves its key to it. Main thread. */
     private var saving = false
-
-    /**
-     * The export part waiting for the StrongBox probe (strongbox-self-test T11), or null; [leave]
-     * destroys its secrets at once. Main thread.
-     */
-    private var waiting: MigrationPart? = null
 
     private val _afterSave = MutableStateFlow<AfterSave?>(null)
 
@@ -211,7 +215,10 @@ class AddCodeViewModel(
                 // TotpKeyStore and TotpImporter logged the cause.
                 if (!CheckFlow.isStale(started, generation)) {
                     _busy.value = false
-                    onFailed(importError(e.reason))
+                    val error = importError(e.reason)
+                    // The route goes to the list without leave(), so the collection ends here (import-confirmation §4.2).
+                    if (error.toList) dropCollection("left")
+                    onFailed(error)
                 }
                 return@launch
             } catch (e: CancellationException) {
@@ -232,6 +239,9 @@ class AddCodeViewModel(
             _busy.value = false
             _scan.value = null
             _received.value = null
+            // A single code reaching the check screen ends an export's collection (import-confirmation T6).
+            dropCollection("single code")
+            _importState.value = null
             _pending.value = result
             _check.value = CheckFlow.enter()
         }
@@ -249,8 +259,7 @@ class AddCodeViewModel(
     /**
      * The one dispatcher for a camera scan, a decoded picture and a link (§7.3, §7.7), by
      * [ScannedText.classify]: a TOTP code goes to the check screen, also from a link (strongbox-self-test
-     * M14), an export part is imported once its StrongBox states are known (T9;
-     * strongbox-self-test M12), anything else is a message. [sink] is the screen state it writes: the camera's [scan], or
+     * M14), an export part is collected ([collectPart], import-confirmation M3, M4), anything else is a message. [sink] is the screen state it writes: the camera's [scan], or
      * [received] for pictures and links. The text is never logged or kept.
      */
     private fun dispatch(text: String, channel: TotpChannel, sink: (ScanState?) -> Unit) {
@@ -269,8 +278,7 @@ class AddCodeViewModel(
                     }
                 }
             }
-            is ScannedText.Migration ->
-                importPart(scanned.part, channel, sink, reminder(channel, exportRead = true, codeRead = false))
+            is ScannedText.Migration -> collectPart(scanned.part, channel, sink)
             ScannedText.Hotp -> sink(ScanState.Message(R.string.hotp_unsupported))
             ScannedText.InvalidTotp -> sink(ScanState.Message(if (link) R.string.link_invalid_code else R.string.qr_invalid_code))
             ScannedText.NotTotp -> sink(ScanState.Message(if (link) R.string.link_invalid_code else R.string.qr_not_totp))
@@ -278,117 +286,100 @@ class AddCodeViewModel(
     }
 
     /**
-     * One QR code of an export (§7.3, T9), with the batch rules: imported and saved by the StrongBox
-     * states (strongbox-self-test M12); a part of the tracked batch that is already done destroys its
-     * secrets and imports nothing; a part of another batch replaces the tracked one. The tracked batch
-     * lives until *Done*, another batch, or the end of the process. A part that is not
-     * [MigrationPart.isTrackable] ends any tracked batch and is imported without being tracked.
-     *
-     * While an algorithm of the part is *unknown*, the part waits in [waiting] for the probe, with
-     * `WaitingForStrongBox` in [sink] (strongbox-self-test §7.3, T11): [leave] makes it [PartResult.Stale];
-     * a probe that ends without the states makes it [PartResult.StrongBoxUnfinished] with its secrets
-     * destroyed. Either unmarks the part, so it can be scanned again. Never reads or writes
-     * [generation], [busy], [scan], [received] or [error]; [sink] is its only screen state.
+     * One export part from the camera, one picture or a link (import-confirmation §4.3): collected in memory, no key
+     * is created. A complete collection goes to the import screen once its StrongBox states are known
+     * ([confirmWhenKnown]); otherwise [sink] shows the progress or the duplicate. The reminder comes from the
+     * collection's channels, so a part from a picture keeps the red card for the whole export.
      */
-    private suspend fun importPartAwait(part: MigrationPart, channel: TotpChannel, sink: (ScanState?) -> Unit): PartResult {
-        val tracked = when {
-            !part.isTrackable -> Batch(part.batchId, part.batchSize).also { batch = null }
-            else -> batch?.takeIf { it.id == part.batchId && it.size == part.batchSize }
-                ?: Batch(part.batchId, part.batchSize).also { batch = it }
+    private fun collectPart(part: MigrationPart, channel: TotpChannel, sink: (ScanState?) -> Unit) {
+        val r = ExportCollection.collect(collection, part, channel, ::newCollectionId)
+        collection = r.collection
+        logCollect(part, r)
+        val c = r.collection
+        if (c.complete) {
+            val started = generation
+            viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { confirmWhenKnown(c, sink, 0, 0, started) }
+        } else {
+            val reminder = ImportFlow.reminder(c.channels)
+            sink(
+                when (r) {
+                    is Collect.Added -> ScanState.Collected(c.done, c.size, reminder)
+                    is Collect.Duplicate -> ScanState.Duplicate(c.done, c.size, reminder)
+                },
+            )
         }
-        if (part.batchIndex in tracked.done) {
-            part.entries.forEach { it.secret?.destroy() }
-            return PartResult.Duplicate(tracked.done.size, tracked.size)
-        }
-        // Marked at once, so a rescan of this part while it imports (after leaving and returning) is a
-        // duplicate; a failed import unmarks it.
-        tracked.done += part.batchIndex
-        val kinds = part.entries.filter { it.kind == MigrationEntry.Kind.TOTP }.map { KeyKind.of(it.algorithm) }.toSet()
-        if (!capabilities.statesKnown(kinds)) {
-            Log.i(TAG, "TOTP: export part ${part.batchIndex + 1}/${part.batchSize} waits for the StrongBox probe")
-            sink(ScanState.WaitingForStrongBox)
-            waiting = part
-            val known = try {
-                capabilities.awaitKnown(kinds, probeRunning)
-            } catch (e: CancellationException) {
-                if (waiting === part) waiting = null
-                part.entries.forEach { it.secret?.destroy() }
-                tracked.done -= part.batchIndex
-                throw e
+    }
+
+    /** The log lines of one collected part (import-confirmation §11): counts and part numbers only. */
+    private fun logCollect(part: MigrationPart, r: Collect) {
+        val n = part.batchSize
+        when (r) {
+            is Collect.Added -> {
+                if (r.replaced) Log.i(TAG, "TOTP: export replaced by another export")
+                Log.i(TAG, "TOTP: export part ${part.batchIndex + 1}/$n collected (${r.collection.done}/$n)")
             }
-            if (waiting !== part) {
-                // leave() destroyed the secrets already.
-                part.entries.forEach { it.secret?.destroy() }
-                tracked.done -= part.batchIndex
-                return PartResult.Stale
-            }
-            waiting = null
-            if (!known) {
-                Log.i(TAG, "TOTP: StrongBox probe ended without a result; export part ${part.batchIndex + 1}/${part.batchSize} not imported")
-                part.entries.forEach { it.secret?.destroy() }
-                tracked.done -= part.batchIndex
-                return PartResult.StrongBoxUnfinished
-            }
-            sink(ScanState.Importing)
+            is Collect.Duplicate -> Log.i(TAG, "TOTP: export part ${part.batchIndex + 1}/$n already collected")
         }
-        val report = try {
-            importer.importExported(part, channel)
-        } catch (e: TotpKeyException) {
-            tracked.done -= part.batchIndex
-            return PartResult.Failed(e.reason)                  // TotpKeyStore and TotpImporter logged the cause
-        } catch (e: CancellationException) {
-            tracked.done -= part.batchIndex
-            throw e
-        } catch (e: Exception) {
-            tracked.done -= part.batchIndex
-            Log.e(TAG, "TOTP: export import failed (${e.javaClass.simpleName})")
-            return PartResult.Failed(null)
-        }
-        return PartResult.Imported(report, tracked.done.size, tracked.size)
     }
 
     /**
-     * One export part with its screen state (§7.3, §7.7): the progress indicator in [sink], then in a
-     * job of its own the part's report, a duplicate or a message, each with [reminder]. A stale result
-     * keeps its saved entries and shows no report.
+     * The import screen of the complete collection [c] once the StrongBox states of its kinds are known
+     * (import-confirmation T7, §4.3; strongbox-self-test R6.2 for the whole export): at once when they are known,
+     * else after `WaitingForStrongBox` in [sink]. A probe that ends with a state still *unknown* zeroes the
+     * collection and shows `export_strongbox_unfinished` (R4.3). Whoever moved the generation or replaced the
+     * collection meanwhile has zeroed it (T6), so a stale wait shows nothing.
      */
-    private fun importPart(part: MigrationPart, channel: TotpChannel, sink: (ScanState?) -> Unit, reminder: Reminder) {
-        val started = generation
+    private suspend fun confirmWhenKnown(
+        c: ExportCollection,
+        sink: (ScanState?) -> Unit,
+        skippedSingle: Int,
+        skippedOther: Int,
+        started: Int,
+    ) {
+        if (capabilities.statesKnown(c.kinds)) {
+            showConfirm(c, skippedSingle, skippedOther)
+            return
+        }
         _busy.value = true
-        sink(ScanState.Importing)
-        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val result = importPartAwait(part, channel, sink)
-            if (result is PartResult.Stale) return@launch
-            if (CheckFlow.isStale(started, generation)) {
-                Log.i(TAG, "TOTP: export part finished after the user left; no report")
-                return@launch
+        sink(ScanState.WaitingForStrongBox)
+        Log.i(TAG, "TOTP: export waits for the StrongBox probe")
+        val known = try {
+            capabilities.awaitKnown(c.kinds, probeRunning)
+        } catch (e: CancellationException) {
+            c.destroy()
+            if (collection === c) collection = null
+            throw e
+        }
+        when {
+            CheckFlow.isStale(started, generation) || collection !== c -> return
+            !known -> {
+                val reminder = ImportFlow.reminder(c.channels)
+                dropCollection("probe unfinished")
+                _busy.value = false
+                sink(ScanState.Message(R.string.export_strongbox_unfinished, reminder))
             }
-            _busy.value = false
-            when (result) {
-                is PartResult.Imported -> sink(
-                    ScanState.Report(result.report.saved, result.report.hotp, result.report.invalid, result.done, result.size, reminder),
-                )
-                is PartResult.Duplicate -> sink(ScanState.Duplicate(result.done, result.size, reminder))
-                PartResult.StrongBoxUnfinished -> sink(ScanState.Message(R.string.export_strongbox_unfinished, reminder))
-                PartResult.Stale -> Unit
-                is PartResult.Failed -> if (result.reason == TotpKeyException.Reason.WELCOME_NOT_ACCEPTED) {
-                    sink(null)
-                    _error.value = importError(result.reason)
-                } else {
-                    sink(ScanState.Message(R.string.code_error_import, reminder))
-                }
-            }
+            else -> showConfirm(c, skippedSingle, skippedOther)
         }
     }
 
+    /** The import screen for [c] (import-confirmation M1, §4.3). */
+    private fun showConfirm(c: ExportCollection, skippedSingle: Int, skippedOther: Int) {
+        _busy.value = false
+        _scan.value = null
+        _received.value = null
+        val confirm = ImportFlow.confirm(c, skippedSingle, skippedOther)
+        _importState.value = confirm
+        Log.i(TAG, "TOTP: export complete: ${confirm.toImport.size} to import, ${confirm.ignored.size} not imported")
+    }
+
     /**
-     * Pictures from the photo picker (`GALLERY`) or a share (`SHARED_IMAGE`) (§7.7, T34): first [leave],
+     * Pictures from the photo picker (`GALLERY`) or a share (`SHARED_IMAGE`) (§7.7, T34): first [changeAddScreen],
      * then none, too many, one picture (handled as one camera scan) or several (taken as an export,
      * strictly one picture at a time). A URI that fails [acceptsShareUri] is never opened. The URIs and
      * the decoded texts are never logged.
      */
     fun receivePictures(uris: List<Uri>, channel: TotpChannel) {
-        leave()
+        changeAddScreen()
         Log.i(TAG, "Receive: ${uris.size} pictures (${channel.name})")
         val sink: (ScanState?) -> Unit = { _received.value = it?.let { s -> Received(channel, s) } }
         when (pictureCount(uris.size)) {
@@ -418,25 +409,28 @@ class AddCodeViewModel(
     }
 
     /**
-     * Several pictures (§7.7, T9, T34): one at a time, in the order received; each export part is
-     * imported and saved through [importPartAwait] before the next picture is read. A single code's
-     * secret is destroyed at once and the picture counted as skipped. Before each picture and before
-     * anything is shown, a stale generation stops the loop and shows nothing; entries already saved
-     * stay in every case.
+     * Several pictures (§7.7, T34; import-confirmation T8, §4.4): one at a time, in the order received; each export
+     * part is collected ([ExportCollection.collect]), no key is created. A single code's secret is destroyed at
+     * once and the picture counted as skipped. Before each picture, after each read (before anything is parsed)
+     * and before anything is shown, a stale generation stops the loop and shows nothing. At the end [severalEnd]
+     * decides by the current collection: the import screen, its progress, or the skip lines.
      */
     private fun receiveSeveral(uris: List<Uri>, channel: TotpChannel, sink: (ScanState?) -> Unit) {
         val started = generation
         sink(ScanState.Importing)
         viewModelScope.launch {
-            val reports = mutableListOf<ImportReport>()
             val outcomes = mutableListOf<PictureOutcome>()
-            var exportRead = false
             for ((i, uri) in uris.withIndex()) {
                 if (CheckFlow.isStale(started, generation)) {
                     Log.i(TAG, "Receive: left; ${uris.size - i} pictures not read")
                     return@launch
                 }
                 val picture = readAccepted(uri)
+                // Before ScannedText.classify, so no TotpSecret exists yet (import-confirmation §4.4).
+                if (CheckFlow.isStale(started, generation)) {
+                    Log.i(TAG, "Receive: left; ${uris.size - i} pictures not read")
+                    return@launch
+                }
                 val outcome = if (picture !is PictureText.Text) {
                     PictureOutcome.OTHER
                 } else {
@@ -446,37 +440,10 @@ class AddCodeViewModel(
                             PictureOutcome.SINGLE_CODE
                         }
                         is ScannedText.Migration -> {
-                            exportRead = true
-                            when (val result = importPartAwait(scanned.part, channel, sink)) {
-                                is PartResult.Imported -> {
-                                    reports += result.report
-                                    PictureOutcome.IMPORTED
-                                }
-                                is PartResult.Duplicate -> PictureOutcome.OTHER
-                                PartResult.Stale -> return@launch
-                                PartResult.StrongBoxUnfinished -> {
-                                    if (!CheckFlow.isStale(started, generation)) {
-                                        sink(
-                                            ScanState.Message(
-                                                R.string.export_strongbox_unfinished,
-                                                reminder(channel, exportRead = true, codeRead = false),
-                                            ),
-                                        )
-                                    }
-                                    return@launch
-                                }
-                                is PartResult.Failed -> {
-                                    if (CheckFlow.isStale(started, generation)) {
-                                        Log.i(TAG, "Receive: left; ${uris.size - i - 1} pictures not read")
-                                    } else if (result.reason == TotpKeyException.Reason.WELCOME_NOT_ACCEPTED) {
-                                        _received.value = null
-                                        _error.value = importError(result.reason)
-                                    } else {
-                                        sink(ScanState.Message(R.string.code_error_import, reminder(channel, exportRead = true, codeRead = false)))
-                                    }
-                                    return@launch
-                                }
-                            }
+                            val r = ExportCollection.collect(collection, scanned.part, channel, ::newCollectionId)
+                            collection = r.collection
+                            logCollect(scanned.part, r)
+                            if (r is Collect.Added) PictureOutcome.COLLECTED else PictureOutcome.OTHER
                         }
                         ScannedText.Hotp, ScannedText.InvalidTotp, ScannedText.NotTotp -> PictureOutcome.OTHER
                     }
@@ -487,16 +454,12 @@ class AddCodeViewModel(
                 Log.i(TAG, "Receive: left; 0 pictures not read")
                 return@launch
             }
-            val tracked = batch
-            sink(
-                severalReport(
-                    reports,
-                    outcomes,
-                    tracked?.done?.size ?: 0,
-                    tracked?.size ?: 0,
-                    reminder(channel, exportRead, codeRead = false),
-                ),
-            )
+            val c = collection
+            val progress = c?.let { Progress(it.done, it.size, ImportFlow.reminder(it.channels)) }
+            when (val end = severalEnd(progress, outcomes)) {
+                is SeveralEnd.Confirm -> confirmWhenKnown(c!!, sink, end.skippedSingle, end.skippedOther, started)
+                is SeveralEnd.Show -> sink(end.state)
+            }
         }
     }
 
@@ -510,12 +473,12 @@ class AddCodeViewModel(
     }
 
     /**
-     * An `otpauth://` or `otpauth-migration://` link (§7.7, T33): first [leave], then through [dispatch]
+     * An `otpauth://` or `otpauth-migration://` link (§7.7, T33): first [changeAddScreen], then through [dispatch]
      * with the channel `SHARED_LINK`, as one camera scan; a link that fails [acceptsLink] is
      * `link_invalid_code`. The link is never logged or kept.
      */
     fun receiveLink(text: String) {
-        leave()
+        changeAddScreen()
         Log.i(TAG, "Receive: link")
         val sink: (ScanState?) -> Unit = { _received.value = it?.let { s -> Received(TotpChannel.SHARED_LINK, s) } }
         if (acceptsLink(text)) dispatch(text, TotpChannel.SHARED_LINK, sink)
@@ -529,10 +492,64 @@ class AddCodeViewModel(
         _scan.value = null
     }
 
-    /** *Done* after the last part of an export: the batch is complete and no longer tracked. */
-    fun batchDone() {
-        batch = null
+    /** What `MainActivity` prompts for: the shown export's id and count, or null (import-confirmation T2). */
+    fun importPrompt(): ImportPrompt? = ImportFlow.promptRequest(_importState.value, _busy.value)
+
+    /**
+     * The import prompt succeeded with [confirmed] (import-confirmation T2, T4, T11, §4.5): only while it is for the
+     * shown collection. The view model gives the collection up first (I4), then the importer creates the keys
+     * in a job entered at once, whose `finally` zeroes every secret. Leaving during the import does not undo it.
+     */
+    fun importConfirmed(confirmed: UserConfirmed) {
+        if (!ImportFlow.accepts(_importState.value, collection?.id, confirmed.credentialId)) {
+            Log.i(TAG, "TOTP: export confirmation no longer applies")
+            return
+        }
+        val c = collection!!
+        collection = null
+        val reminder = ImportFlow.reminder(c.channels)
+        val count = c.importable.size
+        _importState.value = ImportState.Importing(count, reminder)
+        _busy.value = true
+        val started = generation
+        Log.i(TAG, "TOTP: export confirmed; importing $count codes")
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val report = try {
+                importer.importConfirmed(c, confirmed)
+            } catch (e: CancellationException) {
+                throw e                                         // the importer zeroed everything
+            } catch (e: Exception) {
+                // The importer logs a TotpKeyException's cause itself.
+                if (e !is TotpKeyException) Log.e(TAG, "TOTP: export import failed (${e.javaClass.simpleName})")
+                if (!CheckFlow.isStale(started, generation)) {
+                    _busy.value = false
+                    _importState.value = null
+                    _error.value = if (e is TotpKeyException && e.reason == TotpKeyException.Reason.WELCOME_NOT_ACCEPTED) {
+                        importError(e.reason)
+                    } else {
+                        AddError(R.string.code_error_import, toList = true)
+                    }
+                }
+                return@launch
+            }
+            if (CheckFlow.isStale(started, generation)) {
+                Log.i(TAG, "TOTP: export import finished after the user left; no report")
+                return@launch
+            }
+            _busy.value = false
+            _importState.value = ImportState.Done(report.saved, report.failed, reminder)
+        }
+    }
+
+    /**
+     * The import prompt for [id] was cancelled or failed (import-confirmation R1.7): nothing is imported, the
+     * collection is zeroed, and the list says so. Ignored when the import screen shows something else by now.
+     */
+    fun importPromptFailed(id: String) {
+        val s = _importState.value
+        if (s !is ImportState.Confirm || s.id != id) return
         leave()
+        _error.value = AddError(R.string.import_cancelled, toList = true)
     }
 
     private fun importError(reason: TotpKeyException.Reason) = when (reason) {
@@ -686,24 +703,47 @@ class AddCodeViewModel(
     }
 
     /**
-     * Back on an add, check or result screen (§7.1, §7.3): a running import or picture loop becomes
-     * stale (it is not cancelled), a pending entry is discarded with its secret, a waiting export part's
-     * secrets are destroyed (strongbox-self-test T11), the result is cleared, and the secret field is
-     * cleared.
+     * Switching between the add screens (*Use camera instead*, *Use text instead*, *Scan next code*, a new
+     * picture pick, share or link; import-confirmation T6, §4.2): a running import or picture loop becomes stale
+     * (it is not cancelled), a pending entry is discarded with its secret, the results and the import screen
+     * are cleared, and the secret field is cleared. An incomplete collection stays; a complete one is zeroed,
+     * because it leaves memory through the import screen only (R3.7).
      */
-    fun leave() {
+    fun changeAddScreen() {
         generation++
         _busy.value = false
         _scan.value = null
         _received.value = null
+        _importState.value = null
         secretText = ""
-        waiting?.entries?.forEach { it.secret?.destroy() }
-        waiting = null
+        if (collection?.complete == true) dropCollection("screen changed")
         val p = _pending.value
         _pending.value = null
         _check.value = null
         // A running save is not undone: it keeps its key, or discards it itself if it fails.
         if (p != null && !saving) viewModelScope.launch { importer.discard(p) }
+    }
+
+    /**
+     * Back to the Codes list from an add, check, result or import screen (§7.1, §7.3; import-confirmation T6,
+     * §4.2): as [changeAddScreen], and any collection is zeroed.
+     */
+    fun leave() {
+        dropCollection("left")
+        changeAddScreen()
+    }
+
+    /** Zeroes and forgets the collection, if any (import-confirmation I3). */
+    private fun dropCollection(why: String) {
+        val c = collection ?: return
+        c.destroy()
+        collection = null
+        Log.i(TAG, "TOTP: export discarded ($why)")
+    }
+
+    /** A collection never outlives its view model with its secrets intact (import-confirmation I3). */
+    override fun onCleared() {
+        dropCollection("cleared")
     }
 
     private companion object {
@@ -719,32 +759,31 @@ sealed interface ScanState {
     /** An import runs: the progress indicator. */
     data object Importing : ScanState
 
-    /** An export part waits for the StrongBox probe (strongbox-self-test §7.3): progress and `export_waiting_strongbox`. */
+    /** A complete export waits for the StrongBox probe (import-confirmation T7): progress and `export_waiting_strongbox`. */
     data object WaitingForStrongBox : ScanState
 
     /** A message ([text]) with *Scan again*: HOTP, not a TOTP code, an unusable code, a failed import. */
     class Message(@param:StringRes val text: Int, val reminder: Reminder = Reminder.NONE) : ScanState
 
     /**
-     * An export part was imported: the counts, and the batch's progress ([done] of [size] parts). For
-     * several pictures also the pictures skipped with a single code ([skippedSingle]) or for any other
-     * reason ([skippedOther]).
+     * Parts of an export are collected and some are missing (import-confirmation T5, §5.3): [done] of [size] parts;
+     * for several pictures also the pictures skipped with a single code ([skippedSingle]) or for any other
+     * reason ([skippedOther]). Nothing is imported yet.
      */
-    class Report(
-        val saved: Int,
-        val hotp: Int,
-        val invalid: Int,
+    class Collected(
         val done: Int,
-        val size: Int,
+        /** 64-bit on purpose, as read from the export (see `MigrationPart`). */
+        val size: Long,
         val reminder: Reminder = Reminder.NONE,
         val skippedSingle: Int = 0,
         val skippedOther: Int = 0,
-    ) : ScanState {
-        val complete: Boolean get() = done >= size
-    }
+    ) : ScanState
 
-    /** A part of the tracked batch that was already imported: nothing is imported again. */
-    class Duplicate(val done: Int, val size: Int, val reminder: Reminder = Reminder.NONE) : ScanState
+    /** Several pictures without any export part and no collection (import-confirmation T8): the skip lines. */
+    class Skipped(val skippedSingle: Int, val skippedOther: Int) : ScanState
+
+    /** A part of the collection that was already read (import-confirmation R3.3): nothing is collected again. */
+    class Duplicate(val done: Int, val size: Long, val reminder: Reminder = Reminder.NONE) : ScanState
 
     /** More than [max] pictures were received: none is read. */
     class TooMany(val max: Int) : ScanState
@@ -752,29 +791,6 @@ sealed interface ScanState {
 
 /** What received pictures or a link gave (§7.7): their [channel] and the result screen's [state]. */
 class Received(val channel: TotpChannel, val state: ScanState)
-
-/** The outcome of one export part's import, without any screen state (§7.7). */
-private sealed interface PartResult {
-    /** Imported: its report, and [done] of [size] parts of its batch, as §7.3's report shows them. */
-    class Imported(val report: ImportReport, val done: Int, val size: Int) : PartResult
-
-    /** A part of the tracked batch that was already imported. */
-    class Duplicate(val done: Int, val size: Int) : PartResult
-
-    /** The import failed: a [TotpKeyException]'s reason, or null for any other exception. */
-    class Failed(val reason: TotpKeyException.Reason?) : PartResult
-
-    /** The probe ended while an algorithm of the part was still *unknown*: nothing imported (R6.3). */
-    data object StrongBoxUnfinished : PartResult
-
-    /** [AddCodeViewModel.leave] ran while the part waited: nothing imported, nothing to show. */
-    data object Stale : PartResult
-}
-
-/** The tracked export batch (§7.3): its id, its size and the indices already imported. */
-private class Batch(val id: Int, val size: Int) {
-    val done = HashSet<Int>()
-}
 
 /** The shown name of a pending entry: its default name (T25), or [unnamed]. */
 fun pendingName(p: PendingEntry, unnamed: String): String = EntryText.defaultCodeName(p.issuer, p.userName).ifBlank { unnamed }

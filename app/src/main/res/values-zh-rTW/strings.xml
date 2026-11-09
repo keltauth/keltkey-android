@@ -226,7 +226,7 @@
     <plurals name="pictures_skipped_other">
         <item quantity="other">已略過 %d 張圖片：其中沒有匯出內容的新 QR 圖碼。</item>
     </plurals>
-    <string name="received_batch_progress">已匯入匯出內容的 %1$d 個 QR 圖碼 (共 %2$d 個)。請使用相機或從圖片新增缺少的 QR 圖碼。</string>
+    <string name="received_batch_progress">已讀取匯出內容的 %1$d 個 QR 圖碼 (共 %2$d 個)。請使用相機或從圖片新增缺少的 QR 圖碼。</string>
     <string name="picture_delete_code">請立即刪除這個 QR 圖碼的圖片：其中含有秘密金鑰。</string>
     <string name="picture_reminder_ok">確定</string>
     <string name="icon_offer_title">網站圖示</string>
@@ -301,16 +301,36 @@
     <plurals name="import_done">
         <item quantity="other">已匯入 %d 組驗證碼。</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="other">已略過 %d 組以計數器為基礎的驗證碼 (HOTP)：不支援。</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="other">已略過 %d 組驗證碼：KeltKey 無法使用。</item>
-    </plurals>
     <string name="import_batch_progress">已掃描第 %1$d 個 QR 圖碼 (共 %2$d 個)。請掃描匯出內容的下一個 QR 圖碼。</string>
     <string name="import_batch_duplicate">這個 QR 圖碼已掃描過。</string>
     <string name="export_waiting_strongbox">正在等待 StrongBox 測試…</string>
-    <string name="export_strongbox_unfinished">StrongBox 測試無法完成，因此 KeltKey 並未從這個 QR 圖碼新增任何項目。請稍後再新增一次。</string>
+    <string name="export_strongbox_unfinished">StrongBox 測試無法完成，因此 KeltKey 並未從這個匯出內容新增任何項目。請稍後再新增一次。</string>
+    <string name="import_title">匯入驗證碼</string>
+    <string name="import_confirm_intro">請只在這些驗證碼來自你自己的匯出內容時才匯入。任何應用程式或網頁都能將匯出內容傳給 KeltKey。</string>
+    <plurals name="import_list_heading">
+        <item quantity="other">要匯入的驗證碼：%d 組</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="other">不會匯入的項目：%d 個</item>
+    </plurals>
+    <string name="import_ignored_hotp">以計數器為基礎的驗證碼 (HOTP)：不支援</string>
+    <string name="import_ignored_type">不明的驗證碼類型</string>
+    <string name="import_ignored_algorithm">不支援的演算法</string>
+    <string name="import_ignored_digits">不支援的位數</string>
+    <string name="import_ignored_secret">無效的秘密金鑰</string>
+    <string name="import_nothing">這個匯出內容中沒有 KeltKey 可新增的驗證碼。</string>
+    <plurals name="import_confirm_button">
+        <item quantity="other">匯入 %d 組驗證碼</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="other">匯入 %d 組驗證碼</item>
+    </plurals>
+    <string name="prompt_import_subtitle">來自其他驗證器應用程式的匯出內容</string>
+    <string name="import_cancelled">未匯入任何項目。</string>
+    <string name="import_collect_note">在讀取匯出內容的所有 QR 圖碼並經你確認之前，KeltKey 不會新增任何項目。</string>
+    <plurals name="import_failed">
+        <item quantity="other">有 %d 組驗證碼無法匯入。</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">設定</string>

@@ -1,7 +1,6 @@
 package app.keltkey.ui.codes
 
 import app.keltkey.data.TotpChannel
-import app.keltkey.totp.ImportReport
 
 /*
  * The pure rules for received pictures and links (totp-codes §7.7, T31, T33, T34, M42), JVM-tested.
@@ -43,8 +42,8 @@ fun acceptsLink(text: String): Boolean =
     text.length <= MAX_LINK_LENGTH &&
         (text.startsWith("otpauth://", ignoreCase = true) || text.startsWith("otpauth-migration://", ignoreCase = true))
 
-/** What one of several pictures gave (§7.7); [IMPORTED] carries no counts, they come from the `ImportReport`s. */
-enum class PictureOutcome { IMPORTED, SINGLE_CODE, OTHER }
+/** What one of several pictures gave (§7.7): a part [COLLECTED] into the export (import-confirmation §4.4), a single code, or anything else. */
+enum class PictureOutcome { COLLECTED, SINGLE_CODE, OTHER }
 
 /** The delete-the-picture reminder (M42): none, the check screen's card, or the result screen's red card. */
 enum class Reminder { NONE, CODE, EXPORT }
@@ -57,24 +56,31 @@ fun reminder(channel: TotpChannel, exportRead: Boolean, codeRead: Boolean): Remi
     else -> Reminder.NONE
 }
 
+/** The current export collection after several pictures (import-confirmation T8, §4.4): parts read, its size, its reminder. */
+class Progress(val done: Int, val size: Long, val reminder: Reminder) {
+    val complete: Boolean get() = done >= size
+}
+
+/** How several pictures end (import-confirmation T8, §4.4). */
+sealed interface SeveralEnd {
+    /** The collection is complete: the import screen follows, with these skip counts. */
+    class Confirm(val skippedSingle: Int, val skippedOther: Int) : SeveralEnd
+
+    /** The result screen shows [state]. */
+    class Show(val state: ScanState) : SeveralEnd
+}
+
 /**
- * The end report of several pictures (§7.7): saved, HOTP and invalid summed over [reports]; the
- * pictures with a single code and the other skipped ones counted from [outcomes]. Without a tracked
- * batch ([batchDone] = [batchSize] = 0) the report counts as complete.
+ * The end of several pictures (import-confirmation T8, §4.4), by the **current** collection's [progress]
+ * (null without one) and the pictures' [outcomes]: complete → [SeveralEnd.Confirm]; parts missing →
+ * [ScanState.Collected] with the progress's reminder and the skip counts; no collection → [ScanState.Skipped].
  */
-fun severalReport(
-    reports: List<ImportReport>,
-    outcomes: List<PictureOutcome>,
-    batchDone: Int,
-    batchSize: Int,
-    reminder: Reminder,
-): ScanState.Report = ScanState.Report(
-    saved = reports.sumOf { it.saved },
-    hotp = reports.sumOf { it.hotp },
-    invalid = reports.sumOf { it.invalid },
-    done = batchDone,
-    size = batchSize,
-    reminder = reminder,
-    skippedSingle = outcomes.count { it == PictureOutcome.SINGLE_CODE },
-    skippedOther = outcomes.count { it == PictureOutcome.OTHER },
-)
+fun severalEnd(progress: Progress?, outcomes: List<PictureOutcome>): SeveralEnd {
+    val single = outcomes.count { it == PictureOutcome.SINGLE_CODE }
+    val other = outcomes.count { it == PictureOutcome.OTHER }
+    return when {
+        progress == null -> SeveralEnd.Show(ScanState.Skipped(single, other))
+        progress.complete -> SeveralEnd.Confirm(single, other)
+        else -> SeveralEnd.Show(ScanState.Collected(progress.done, progress.size, progress.reminder, single, other))
+    }
+}

@@ -233,7 +233,7 @@
         <item quantity="one">%d görüntü atlandı: dışa aktarmanın yeni bir QR kodunu içermiyor.</item>
         <item quantity="other">%d görüntü atlandı: dışa aktarmanın yeni bir QR kodunu içermiyorlar.</item>
     </plurals>
-    <string name="received_batch_progress">Dışa aktarmanın %2$d QR kodundan %1$d tanesi içe aktarıldı. Eksik olanları kamerayla veya görüntülerden ekleyin.</string>
+    <string name="received_batch_progress">Dışa aktarmanın %2$d QR kodundan %1$d tanesi okundu. Eksik olanları kamerayla veya görüntülerden ekleyin.</string>
     <string name="picture_delete_code">Bu QR kodunun görüntüsünü şimdi silin: Gizli anahtarı içeriyor.</string>
     <string name="picture_reminder_ok">Tamam</string>
     <string name="icon_offer_title">Site simgesi</string>
@@ -309,18 +309,41 @@
         <item quantity="one">%d kod içe aktarıldı.</item>
         <item quantity="other">%d kod içe aktarıldı.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d sayaç tabanlı kod (HOTP) atlandı: desteklenmiyor.</item>
-        <item quantity="other">%d sayaç tabanlı kod (HOTP) atlandı: desteklenmiyor.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d kod atlandı: KeltKey bunu kullanamıyor.</item>
-        <item quantity="other">%d kod atlandı: KeltKey bunları kullanamıyor.</item>
-    </plurals>
     <string name="import_batch_progress">%2$d QR kodundan %1$d tanesi tarandı. Dışa aktarmanın sonraki QR kodunu tarayın.</string>
     <string name="import_batch_duplicate">Bu QR kodu zaten tarandı.</string>
     <string name="export_waiting_strongbox">StrongBox testi bekleniyor…</string>
-    <string name="export_strongbox_unfinished">StrongBox testi tamamlanamadı, bu nedenle KeltKey bu QR kodundan hiçbir şey eklemedi. Daha sonra tekrar ekleyin.</string>
+    <string name="export_strongbox_unfinished">StrongBox testi tamamlanamadı, bu nedenle KeltKey bu dışa aktarmadan hiçbir şey eklemedi. Daha sonra tekrar ekleyin.</string>
+    <string name="import_title">Kodları içe aktar</string>
+    <string name="import_confirm_intro">Bu kodları yalnızca kendi dışa aktarmanızdan geliyorsa içe aktarın. Herhangi bir uygulama veya web sayfası KeltKey uygulamasına bir dışa aktarma iletebilir.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">İçe aktarılacak %d kod</item>
+        <item quantity="other">İçe aktarılacak %d kod</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d giriş içe aktarılmayacak</item>
+        <item quantity="other">%d giriş içe aktarılmayacak</item>
+    </plurals>
+    <string name="import_ignored_hotp">Sayaç tabanlı kod (HOTP): desteklenmiyor</string>
+    <string name="import_ignored_type">Bilinmeyen kod türü</string>
+    <string name="import_ignored_algorithm">Desteklenmeyen algoritma</string>
+    <string name="import_ignored_digits">Desteklenmeyen basamak sayısı</string>
+    <string name="import_ignored_secret">Geçersiz gizli anahtar</string>
+    <string name="import_nothing">Bu dışa aktarma, KeltKey uygulamasının ekleyebileceği bir kod içermiyor.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">%d kodu içe aktar</item>
+        <item quantity="other">%d kodu içe aktar</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">%d kodu içe aktar</item>
+        <item quantity="other">%d kodu içe aktar</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Başka bir kimlik doğrulama uygulamasının dışa aktarmasından</string>
+    <string name="import_cancelled">Hiçbir şey içe aktarılmadı.</string>
+    <string name="import_collect_note">KeltKey, dışa aktarmanın tüm QR kodlarını okuyup siz onaylayana kadar hiçbir şey eklemez.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d kod içe aktarılamadı.</item>
+        <item quantity="other">%d kod içe aktarılamadı.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Ayarlar</string>

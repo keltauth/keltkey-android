@@ -32,7 +32,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -88,7 +87,6 @@ fun CameraScreen(
     onUsePicture: () -> Unit,
     onText: (String) -> Unit,
     onScanAgain: () -> Unit,
-    onDone: () -> Unit,
 ) {
     var requestedThisVisit by rememberSaveable { mutableStateOf(false) }
     var deniedThisVisit by rememberSaveable { mutableStateOf(false) }
@@ -125,12 +123,12 @@ fun CameraScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // No advice before a scan (M49); after an import report the import advice follows it.
-            val imported = scan is ScanState.Report
+            // No advice on the camera screen (M49): the import advice follows the import on the import screen
+            // (import-confirmation T5).
             Card(Modifier.fillMaxWidth()) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1f).clipToBounds(), contentAlignment = Alignment.Center) {
                     when {
-                        scan != null -> CameraResult(scan, onScanAgain, onDone)
+                        scan != null -> CameraResult(scan, onScanAgain)
                         permission == CameraPermission.GRANTED && unavailable -> Notice(stringResource(R.string.camera_unavailable))
                         permission == CameraPermission.GRANTED -> Scanner(onText, onUnavailable = { unavailable = true })
                         permission == CameraPermission.PERMANENTLY_DENIED -> Notice(stringResource(R.string.camera_permission_denied)) {
@@ -143,7 +141,6 @@ fun CameraScreen(
                     }
                 }
             }
-            if (imported) Text(stringResource(R.string.code_import_description), style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = onUseText, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.use_text_instead))
             }
@@ -154,20 +151,18 @@ fun CameraScreen(
     }
 }
 
-/** §7.3's results with the camera's buttons: *Scan again* after a message, *Scan next code* or *Done* after a part. */
+/**
+ * §7.3's results with the camera's buttons: *Scan again* after a message, *Scan next code* while parts of an
+ * export are missing (import-confirmation §5.3); the complete export goes to the import screen.
+ */
 @Composable
-private fun CameraResult(scan: ScanState, onScanAgain: () -> Unit, onDone: () -> Unit) {
+private fun CameraResult(scan: ScanState, onScanAgain: () -> Unit) {
     ScanResult(scan, R.string.import_batch_progress) {
         when (scan) {
             is ScanState.Message -> Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_again)) }
-            is ScanState.Duplicate -> Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_next)) }
-            is ScanState.Report -> if (scan.complete) {
-                Button(onClick = onDone) { Text(stringResource(R.string.done)) }
-            } else {
-                Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_next)) }
-            }
-            // Back leaves while an import runs or waits; the camera never produces TooMany.
-            ScanState.Importing, ScanState.WaitingForStrongBox, is ScanState.TooMany -> Unit
+            is ScanState.Collected, is ScanState.Duplicate -> Button(onClick = onScanAgain) { Text(stringResource(R.string.scan_next)) }
+            // Back leaves while an import runs or waits; the camera never produces TooMany or Skipped.
+            ScanState.Importing, ScanState.WaitingForStrongBox, is ScanState.TooMany, is ScanState.Skipped -> Unit
         }
     }
 }

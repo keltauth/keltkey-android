@@ -242,7 +242,7 @@
         <item quantity="many">%d d’imatges omeses: no contenen cap codi QR nou de l’exportació.</item>
         <item quantity="other">%d imatges omeses: no contenen cap codi QR nou de l’exportació.</item>
     </plurals>
-    <string name="received_batch_progress">Codis QR de l’exportació importats: %1$d de %2$d. Afegeix els que falten amb la càmera o des d’imatges.</string>
+    <string name="received_batch_progress">Codis QR de l’exportació llegits: %1$d de %2$d. Afegeix els que falten amb la càmera o des d’imatges.</string>
     <string name="picture_delete_code">Suprimeix ara la imatge d’aquest codi QR: conté la clau secreta.</string>
     <string name="picture_reminder_ok">D’acord</string>
     <string name="icon_offer_title">Icona del lloc web</string>
@@ -319,20 +319,46 @@
         <item quantity="many">%d de codis importats.</item>
         <item quantity="other">%d codis importats.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d codi basat en un comptador (HOTP) omès: no s’admet.</item>
-        <item quantity="many">%d de codis basats en un comptador (HOTP) omesos: no s’admeten.</item>
-        <item quantity="other">%d codis basats en un comptador (HOTP) omesos: no s’admeten.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d codi omès: KeltKey no el pot fer servir.</item>
-        <item quantity="many">%d de codis omesos: KeltKey no els pot fer servir.</item>
-        <item quantity="other">%d codis omesos: KeltKey no els pot fer servir.</item>
-    </plurals>
     <string name="import_batch_progress">Codi QR %1$d de %2$d escanejat. Escaneja el codi QR següent de l’exportació.</string>
     <string name="import_batch_duplicate">Aquest codi QR ja s’ha escanejat.</string>
     <string name="export_waiting_strongbox">S’està esperant la prova de StrongBox…</string>
-    <string name="export_strongbox_unfinished">La prova de StrongBox no s’ha pogut acabar, de manera que KeltKey no ha afegit res d’aquest codi QR. Torna’l a afegir més tard.</string>
+    <string name="export_strongbox_unfinished">La prova de StrongBox no s’ha pogut acabar, de manera que KeltKey no ha afegit res d’aquesta exportació. Torna-la a afegir més tard.</string>
+    <string name="import_title">Importa codis</string>
+    <string name="import_confirm_intro">Importa aquests codis només si provenen de la teva pròpia exportació. Qualsevol aplicació o pàgina web pot passar una exportació a KeltKey.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d codi per importar</item>
+        <item quantity="many">%d de codis per importar</item>
+        <item quantity="other">%d codis per importar</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d entrada no s’importa</item>
+        <item quantity="many">%d d’entrades no s’importen</item>
+        <item quantity="other">%d entrades no s’importen</item>
+    </plurals>
+    <string name="import_ignored_hotp">Codi basat en un comptador (HOTP): no s’admet</string>
+    <string name="import_ignored_type">Tipus de codi desconegut</string>
+    <string name="import_ignored_algorithm">Algorisme no admès</string>
+    <string name="import_ignored_digits">Nombre de dígits no admès</string>
+    <string name="import_ignored_secret">Clau secreta no vàlida</string>
+    <string name="import_nothing">Aquesta exportació no conté cap codi que KeltKey pugui afegir.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">Importa %d codi</item>
+        <item quantity="many">Importa %d de codis</item>
+        <item quantity="other">Importa %d codis</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">Importa %d codi</item>
+        <item quantity="many">Importa %d de codis</item>
+        <item quantity="other">Importa %d codis</item>
+    </plurals>
+    <string name="prompt_import_subtitle">D’una exportació d’una altra aplicació d’autenticació</string>
+    <string name="import_cancelled">No s’ha importat res.</string>
+    <string name="import_collect_note">KeltKey no afegeix res fins que no ha llegit tots els codis QR de l’exportació i ho confirmes.</string>
+    <plurals name="import_failed">
+        <item quantity="one">No s’ha pogut importar %d codi.</item>
+        <item quantity="many">No s’han pogut importar %d de codis.</item>
+        <item quantity="other">No s’han pogut importar %d codis.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Configuració</string>

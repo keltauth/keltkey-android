@@ -48,8 +48,8 @@ class MigrationPayloadTest {
     @Test
     fun aSingleCodeHasSizeOneAndIndexZero() {
         val part = parse(payload(account(secretA)))
-        assertEquals(1, part.batchSize)
-        assertEquals(0, part.batchIndex)
+        assertEquals(1L, part.batchSize)
+        assertEquals(0L, part.batchIndex)
     }
 
     @Test
@@ -61,9 +61,9 @@ class MigrationPayloadTest {
     }
 
     @Test
-    fun md5AndUnknownAlgorithmsAreInvalid() {
+    fun md5AndUnknownAlgorithmsAreUnsupportedAlgorithms() {
         val part = parse(payload(account(secretA, algorithm = 4), account(secretA, algorithm = 7)))
-        assertEquals(listOf(MigrationEntry.Kind.INVALID, MigrationEntry.Kind.INVALID), part.entries.map { it.kind })
+        assertEquals(listOf(MigrationEntry.Kind.UNSUPPORTED_ALGORITHM, MigrationEntry.Kind.UNSUPPORTED_ALGORITHM), part.entries.map { it.kind })
         assertTrue(part.entries.all { it.secret == null })
     }
 
@@ -77,14 +77,14 @@ class MigrationPayloadTest {
     }
 
     @Test
-    fun otherDigitValuesAreInvalid() {
-        assertEquals(MigrationEntry.Kind.INVALID, parse(payload(account(secretA, digits = 3))).entries.single().kind)
+    fun otherDigitValuesAreUnsupportedDigits() {
+        assertEquals(MigrationEntry.Kind.UNSUPPORTED_DIGITS, parse(payload(account(secretA, digits = 3))).entries.single().kind)
     }
 
     @Test
-    fun unspecifiedOrUnknownTypesAreInvalid() {
-        assertEquals(MigrationEntry.Kind.INVALID, parse(payload(account(secretA, type = 0))).entries.single().kind)
-        assertEquals(MigrationEntry.Kind.INVALID, parse(payload(account(secretA, type = 3))).entries.single().kind)
+    fun unspecifiedOrUnknownTypesAreUnknownTypes() {
+        assertEquals(MigrationEntry.Kind.UNKNOWN_TYPE, parse(payload(account(secretA, type = 0))).entries.single().kind)
+        assertEquals(MigrationEntry.Kind.UNKNOWN_TYPE, parse(payload(account(secretA, type = 3))).entries.single().kind)
     }
 
     @Test
@@ -110,19 +110,35 @@ class MigrationPayloadTest {
     @Test
     fun batchFieldsAreRead() {
         val part = parse(payload(account(secretA), batchSize = 3, batchIndex = 1, batchId = -123456))
-        assertEquals(3, part.batchSize)
-        assertEquals(1, part.batchIndex)
-        assertEquals(-123456, part.batchId)
+        assertEquals(3L, part.batchSize)
+        assertEquals(1L, part.batchIndex)
+        assertEquals(-123456L, part.batchId)
     }
 
     @Test
     fun anImpossibleBatchMakesASingleCode() {
         val zero = parse(payload(account(secretA), batchSize = 0, batchIndex = 0, batchId = 9))
-        assertEquals(1, zero.batchSize)
-        assertEquals(0, zero.batchIndex)
+        assertEquals(1L, zero.batchSize)
+        assertEquals(0L, zero.batchIndex)
         val outside = parse(payload(account(secretA), batchSize = 3, batchIndex = 3, batchId = 9))
-        assertEquals(1, outside.batchSize)
-        assertEquals(0, outside.batchIndex)
+        assertEquals(1L, outside.batchSize)
+        assertEquals(0L, outside.batchIndex)
+    }
+
+    /** The batch fields stay 64-bit on purpose: a value beyond `int32` is not narrowed into range (see `MigrationPart`). */
+    @Test
+    fun batchFieldsBeyondInt32AreNotNarrowed() {
+        val big = 4294967298L // 2^32 + 2; narrowed to Int it would read as 2
+        val part = parse(payload(account(secretA), batchSize = big, batchIndex = 5, batchId = big))
+        assertEquals(big, part.batchSize)
+        assertEquals(5L, part.batchIndex)
+        assertEquals(big, part.batchId)
+        // A batch id that differs from another only above bit 31 stays distinct.
+        assertEquals(2L, parse(payload(account(secretA), batchSize = 3, batchIndex = 0, batchId = 2)).batchId)
+        // An index beyond int32 is checked against the size as read, so it makes a single code.
+        val outside = parse(payload(account(secretA), batchSize = 2, batchIndex = big, batchId = 9))
+        assertEquals(1L, outside.batchSize)
+        assertEquals(0L, outside.batchIndex)
     }
 
     @Test
@@ -182,7 +198,7 @@ class MigrationPayloadTest {
             ),
         )
         assertEquals(
-            listOf(MigrationEntry.Kind.INVALID, MigrationEntry.Kind.INVALID, MigrationEntry.Kind.INVALID, MigrationEntry.Kind.TOTP),
+            listOf(MigrationEntry.Kind.BAD_SECRET, MigrationEntry.Kind.BAD_SECRET, MigrationEntry.Kind.BAD_SECRET, MigrationEntry.Kind.TOTP),
             part.entries.map { it.kind },
         )
         assertTrue(part.entries.take(3).all { it.secret == null })
@@ -190,9 +206,9 @@ class MigrationPayloadTest {
     }
 
     @Test
-    fun anAccountWithoutSecretIsInvalid() {
+    fun anAccountWithoutSecretHasABadSecret() {
         val acc = bytesField(2, "alice".toByteArray()) + varintField(6, 2)
-        assertEquals(MigrationEntry.Kind.INVALID, parse(message(1, acc)).entries.single().kind)
+        assertEquals(MigrationEntry.Kind.BAD_SECRET, parse(message(1, acc)).entries.single().kind)
     }
 
     @Test

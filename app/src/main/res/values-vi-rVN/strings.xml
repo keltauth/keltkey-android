@@ -226,7 +226,7 @@
     <plurals name="pictures_skipped_other">
         <item quantity="other">Đã bỏ qua %d hình ảnh: không có mã QR mới nào của bản xuất trong đó.</item>
     </plurals>
-    <string name="received_batch_progress">Đã nhập %1$d/%2$d mã QR của bản xuất. Hãy thêm các mã còn thiếu bằng máy ảnh hoặc từ hình ảnh.</string>
+    <string name="received_batch_progress">Đã đọc %1$d/%2$d mã QR của bản xuất. Hãy thêm các mã còn thiếu bằng máy ảnh hoặc từ hình ảnh.</string>
     <string name="picture_delete_code">Hãy xoá hình ảnh của mã QR này ngay: hình ảnh đó chứa khoá bí mật.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Biểu tượng trang web</string>
@@ -301,16 +301,36 @@
     <plurals name="import_done">
         <item quantity="other">Đã nhập %d mã.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="other">Đã bỏ qua %d mã dựa trên bộ đếm (HOTP): không được hỗ trợ.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="other">Đã bỏ qua %d mã: KeltKey không thể dùng.</item>
-    </plurals>
     <string name="import_batch_progress">Đã quét mã QR %1$d/%2$d. Hãy quét mã QR tiếp theo của bản xuất.</string>
     <string name="import_batch_duplicate">Mã QR này đã được quét.</string>
     <string name="export_waiting_strongbox">Đang chờ kiểm tra StrongBox…</string>
-    <string name="export_strongbox_unfinished">Không thể hoàn tất quá trình kiểm tra StrongBox, vì vậy KeltKey không thêm gì từ mã QR này. Hãy thêm lại sau.</string>
+    <string name="export_strongbox_unfinished">Không thể hoàn tất quá trình kiểm tra StrongBox, vì vậy KeltKey không thêm gì từ bản xuất này. Hãy thêm lại sau.</string>
+    <string name="import_title">Nhập mã</string>
+    <string name="import_confirm_intro">Chỉ nhập các mã này nếu chúng đến từ bản xuất của chính bạn. Mọi ứng dụng hoặc trang web đều có thể chuyển bản xuất cho KeltKey.</string>
+    <plurals name="import_list_heading">
+        <item quantity="other">%d mã sẽ được nhập</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="other">%d mục không được nhập</item>
+    </plurals>
+    <string name="import_ignored_hotp">Mã dựa trên bộ đếm (HOTP): không được hỗ trợ</string>
+    <string name="import_ignored_type">Loại mã không xác định</string>
+    <string name="import_ignored_algorithm">Thuật toán không được hỗ trợ</string>
+    <string name="import_ignored_digits">Số chữ số không được hỗ trợ</string>
+    <string name="import_ignored_secret">Khoá bí mật không hợp lệ</string>
+    <string name="import_nothing">Bản xuất này không có mã nào mà KeltKey có thể thêm.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="other">Nhập %d mã</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="other">Nhập %d mã</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Từ bản xuất của một ứng dụng xác thực khác</string>
+    <string name="import_cancelled">Chưa nhập mã nào.</string>
+    <string name="import_collect_note">KeltKey không thêm gì cho đến khi đọc hết mã QR của bản xuất và bạn xác nhận.</string>
+    <plurals name="import_failed">
+        <item quantity="other">Không thể nhập %d mã.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Cài đặt</string>

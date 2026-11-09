@@ -234,7 +234,7 @@
         <item quantity="one">%d kuva ohitettu: siinä ei ole viennin uutta QR-koodia.</item>
         <item quantity="other">%d kuvaa ohitettu: niissä ei ole viennin uutta QR-koodia.</item>
     </plurals>
-    <string name="received_batch_progress">Viennin QR-koodeja tuotu: %1$d/%2$d. Lisää puuttuvat kameralla tai kuvista.</string>
+    <string name="received_batch_progress">Viennin QR-koodeja luettu: %1$d/%2$d. Lisää puuttuvat kameralla tai kuvista.</string>
     <string name="picture_delete_code">Poista tämän QR-koodin kuva nyt: siinä on salainen avain.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Sivuston kuvake</string>
@@ -310,18 +310,41 @@
         <item quantity="one">%d koodi tuotu.</item>
         <item quantity="other">%d koodia tuotu.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d laskuripohjainen koodi (HOTP) ohitettu: ei tuettu.</item>
-        <item quantity="other">%d laskuripohjaista koodia (HOTP) ohitettu: ei tuettu.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d koodi ohitettu: KeltKey ei voi käyttää sitä.</item>
-        <item quantity="other">%d koodia ohitettu: KeltKey ei voi käyttää niitä.</item>
-    </plurals>
     <string name="import_batch_progress">QR-koodi %1$d/%2$d skannattu. Skannaa viennin seuraava QR-koodi.</string>
     <string name="import_batch_duplicate">Tämä QR-koodi on jo skannattu.</string>
     <string name="export_waiting_strongbox">Odotetaan StrongBox-testiä…</string>
-    <string name="export_strongbox_unfinished">StrongBox-testiä ei voitu viedä loppuun, joten KeltKey ei lisännyt mitään tästä QR-koodista. Lisää se myöhemmin uudelleen.</string>
+    <string name="export_strongbox_unfinished">StrongBox-testiä ei voitu viedä loppuun, joten KeltKey ei lisännyt mitään tästä viennistä. Lisää se myöhemmin uudelleen.</string>
+    <string name="import_title">Tuo koodeja</string>
+    <string name="import_confirm_intro">Tuo nämä koodit vain, jos ne ovat omasta viennistäsi. Mikä tahansa sovellus tai verkkosivu voi välittää viennin KeltKey-sovellukselle.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d koodi tuodaan</item>
+        <item quantity="other">%d koodia tuodaan</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d kohde jätetään tuomatta</item>
+        <item quantity="other">%d kohdetta jätetään tuomatta</item>
+    </plurals>
+    <string name="import_ignored_hotp">Laskuripohjainen koodi (HOTP): ei tuettu</string>
+    <string name="import_ignored_type">Tuntematon koodityyppi</string>
+    <string name="import_ignored_algorithm">Algoritmia ei tueta</string>
+    <string name="import_ignored_digits">Numeroiden määrää ei tueta</string>
+    <string name="import_ignored_secret">Virheellinen salainen avain</string>
+    <string name="import_nothing">Tässä viennissä ei ole koodia, jonka KeltKey voi lisätä.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">Tuo %d koodi</item>
+        <item quantity="other">Tuo %d koodia</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">Tuo %d koodi</item>
+        <item quantity="other">Tuo %d koodia</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Toisen todennussovelluksen viennistä</string>
+    <string name="import_cancelled">Mitään ei tuotu.</string>
+    <string name="import_collect_note">KeltKey ei lisää mitään, ennen kuin se on lukenut viennin kaikki QR-koodit ja olet vahvistanut tuonnin.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d koodin tuonti epäonnistui.</item>
+        <item quantity="other">%d koodin tuonti epäonnistui.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Asetukset</string>

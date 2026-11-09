@@ -274,7 +274,7 @@
         <item quantity="many">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
         <item quantity="other">عدد الصور التي تم تخطّيها لأنّها لا تحتوي على رمز QR جديد من الملف المصدَّر: %d.</item>
     </plurals>
-    <string name="received_batch_progress">تم استيراد %1$d من %2$d من رموز QR في الملف المصدَّر. أضِف الرموز الناقصة باستخدام الكاميرا أو من الصور.</string>
+    <string name="received_batch_progress">تمت قراءة %1$d من %2$d من رموز QR في الملف المصدَّر. أضِف الرموز الناقصة باستخدام الكاميرا أو من الصور.</string>
     <string name="picture_delete_code">احذف صورة رمز QR هذا الآن، فهي تحتوي على المفتاح السري.</string>
     <string name="picture_reminder_ok">حسنًا</string>
     <string name="icon_offer_title">رمز الموقع</string>
@@ -354,26 +354,61 @@
         <item quantity="many">عدد الرموز المستورَدة: %d.</item>
         <item quantity="other">عدد الرموز المستورَدة: %d.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="zero">عدد الرموز المستندة إلى عدّاد (HOTP) التي تم تخطّيها لعدم توافقها: %d.</item>
-        <item quantity="one">عدد الرموز المستندة إلى عدّاد (HOTP) التي تم تخطّيها لعدم توافقها: %d.</item>
-        <item quantity="two">عدد الرموز المستندة إلى عدّاد (HOTP) التي تم تخطّيها لعدم توافقها: %d.</item>
-        <item quantity="few">عدد الرموز المستندة إلى عدّاد (HOTP) التي تم تخطّيها لعدم توافقها: %d.</item>
-        <item quantity="many">عدد الرموز المستندة إلى عدّاد (HOTP) التي تم تخطّيها لعدم توافقها: %d.</item>
-        <item quantity="other">عدد الرموز المستندة إلى عدّاد (HOTP) التي تم تخطّيها لعدم توافقها: %d.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="zero">عدد الرموز التي تم تخطّيها لأنّ KeltKey لا يمكنه استخدامها: %d.</item>
-        <item quantity="one">عدد الرموز التي تم تخطّيها لأنّ KeltKey لا يمكنه استخدامها: %d.</item>
-        <item quantity="two">عدد الرموز التي تم تخطّيها لأنّ KeltKey لا يمكنه استخدامها: %d.</item>
-        <item quantity="few">عدد الرموز التي تم تخطّيها لأنّ KeltKey لا يمكنه استخدامها: %d.</item>
-        <item quantity="many">عدد الرموز التي تم تخطّيها لأنّ KeltKey لا يمكنه استخدامها: %d.</item>
-        <item quantity="other">عدد الرموز التي تم تخطّيها لأنّ KeltKey لا يمكنه استخدامها: %d.</item>
-    </plurals>
     <string name="import_batch_progress">تم مسح رمز QR رقم %1$d من %2$d. امسح رمز QR التالي من الملف المصدَّر.</string>
     <string name="import_batch_duplicate">سبق أن تم مسح رمز QR هذا.</string>
     <string name="export_waiting_strongbox">جارٍ انتظار اختبار StrongBox…</string>
-    <string name="export_strongbox_unfinished">تعذّر إكمال اختبار StrongBox، لذا لم يُضِف KeltKey أي شيء من رمز QR هذا. أضِفه مرة أخرى لاحقًا.</string>
+    <string name="export_strongbox_unfinished">تعذّر إكمال اختبار StrongBox، لذا لم يُضِف KeltKey أي شيء من هذا الملف المصدَّر. أضِفه مرة أخرى لاحقًا.</string>
+    <string name="import_title">استيراد الرموز</string>
+    <string name="import_confirm_intro">لا تستورد هذه الرموز إلا إذا كانت من ملفك المصدَّر. يمكن لأي تطبيق أو صفحة ويب تمرير ملف مصدَّر إلى KeltKey.</string>
+    <plurals name="import_list_heading">
+        <item quantity="zero">عدد الرموز المطلوب استيرادها: %d</item>
+        <item quantity="one">عدد الرموز المطلوب استيرادها: %d</item>
+        <item quantity="two">عدد الرموز المطلوب استيرادها: %d</item>
+        <item quantity="few">عدد الرموز المطلوب استيرادها: %d</item>
+        <item quantity="many">عدد الرموز المطلوب استيرادها: %d</item>
+        <item quantity="other">عدد الرموز المطلوب استيرادها: %d</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="zero">عدد الإدخالات التي لن يتم استيرادها: %d</item>
+        <item quantity="one">عدد الإدخالات التي لن يتم استيرادها: %d</item>
+        <item quantity="two">عدد الإدخالات التي لن يتم استيرادها: %d</item>
+        <item quantity="few">عدد الإدخالات التي لن يتم استيرادها: %d</item>
+        <item quantity="many">عدد الإدخالات التي لن يتم استيرادها: %d</item>
+        <item quantity="other">عدد الإدخالات التي لن يتم استيرادها: %d</item>
+    </plurals>
+    <string name="import_ignored_hotp">رمز مستند إلى عدّاد (HOTP): غير متوافق</string>
+    <string name="import_ignored_type">نوع رمز غير معروف</string>
+    <string name="import_ignored_algorithm">خوارزمية غير متوافقة</string>
+    <string name="import_ignored_digits">عدد أرقام غير متوافق</string>
+    <string name="import_ignored_secret">مفتاح سري غير صالح</string>
+    <string name="import_nothing">لا يحتوي هذا الملف المصدَّر على أي رمز يمكن لـ KeltKey إضافته.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="zero">استيراد الرموز (%d)</item>
+        <item quantity="one">استيراد الرموز (%d)</item>
+        <item quantity="two">استيراد الرموز (%d)</item>
+        <item quantity="few">استيراد الرموز (%d)</item>
+        <item quantity="many">استيراد الرموز (%d)</item>
+        <item quantity="other">استيراد الرموز (%d)</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="zero">استيراد الرموز (%d)</item>
+        <item quantity="one">استيراد الرموز (%d)</item>
+        <item quantity="two">استيراد الرموز (%d)</item>
+        <item quantity="few">استيراد الرموز (%d)</item>
+        <item quantity="many">استيراد الرموز (%d)</item>
+        <item quantity="other">استيراد الرموز (%d)</item>
+    </plurals>
+    <string name="prompt_import_subtitle">من ملف مصدَّر من تطبيق مصادقة آخر</string>
+    <string name="import_cancelled">لم يتم استيراد أي شيء.</string>
+    <string name="import_collect_note">لن يضيف KeltKey أي شيء إلى أن يقرأ كل رموز QR في الملف المصدَّر وتؤكّد ذلك.</string>
+    <plurals name="import_failed">
+        <item quantity="zero">عدد الرموز التي تعذّر استيرادها: %d.</item>
+        <item quantity="one">عدد الرموز التي تعذّر استيرادها: %d.</item>
+        <item quantity="two">عدد الرموز التي تعذّر استيرادها: %d.</item>
+        <item quantity="few">عدد الرموز التي تعذّر استيرادها: %d.</item>
+        <item quantity="many">عدد الرموز التي تعذّر استيرادها: %d.</item>
+        <item quantity="other">عدد الرموز التي تعذّر استيرادها: %d.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">الإعدادات</string>

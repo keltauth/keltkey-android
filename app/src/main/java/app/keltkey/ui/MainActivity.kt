@@ -315,12 +315,14 @@ class MainActivity : FragmentActivity() {
                 var totpExplained by rememberSaveable { mutableStateOf(false) }
                 var startViewExplained by rememberSaveable { mutableStateOf(false) }
                 var hardwareExplained by rememberSaveable { mutableStateOf(false) }
-                // Received pictures or links show the Codes view's result or check screen (§7.7). Keyed on
-                // pending as well, for a single code whose import ends before CodesRoute is first composed.
+                // Received pictures or links show the Codes view's result, check or import screen (§7.7;
+                // import-confirmation §5.4). Keyed on pending and the import state as well, for a single code or an
+                // export that is ready before CodesRoute is first composed.
                 val received by addVm.received.collectAsStateWithLifecycle()
                 val pending by addVm.pending.collectAsStateWithLifecycle()
-                LaunchedEffect(received != null || pending != null) {
-                    if (received != null || pending != null) {
+                val importState by addVm.importState.collectAsStateWithLifecycle()
+                LaunchedEffect(received != null || pending != null || importState != null) {
+                    if (received != null || pending != null || importState != null) {
                         requested = AppScreen.MAIN
                         view = MainView.CODES
                     }
@@ -492,6 +494,7 @@ class MainActivity : FragmentActivity() {
                                 onOpenInfo = openInfo,
                                 addVm = addVm,
                                 onCheckPrompt = ::promptCheck,
+                                onImportPrompt = ::promptImport,
                                 onCopyCheck = { container.codeClipboard.copy(it.code, it.expiresAt, (it.periodMillis / 1000).toInt()) },
                                 cameraPermission = camera,
                                 checkCamera = ::readCameraPermission,
@@ -641,6 +644,37 @@ class MainActivity : FragmentActivity() {
             }
             vm.deleteNowEnded(id, PromptOutcome.SUCCEEDED)
             vm.deleteForGood(entity, confirmed)
+        }
+    }
+
+    /**
+     * *Import N codes* on the import screen (import-confirmation T2, T10, §5.4): one auth-only prompt for the whole
+     * export, under the one-prompt guard [confirming]; its `UserConfirmed` carries the collection id. A cancelled or
+     * failed prompt imports nothing; a rotation cancels only this coroutine, so the import screen stays.
+     */
+    private fun promptImport() {
+        if (confirming?.isActive == true) return                        // one prompt at a time
+        val request = addVm.importPrompt() ?: return
+        confirming = lifecycleScope.launch {
+            val confirmed = try {
+                BiometricAuth.confirm(
+                    this@MainActivity,
+                    title = resources.getQuantityString(R.plurals.prompt_import_title, request.count, request.count),
+                    subtitle = getString(R.string.prompt_import_subtitle),
+                    credentialId = request.id,
+                )
+            } catch (e: AuthenticatorException) {
+                ProviderErrors.log("MainActivity", e)                    // cancel → DEBUG
+                addVm.importPromptFailed(request.id)
+                return@launch
+            } catch (e: CancellationException) {
+                throw e                                                  // rotation: the import screen stays (T10)
+            } catch (e: Exception) {
+                ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "import prompt failed", e))
+                addVm.importPromptFailed(request.id)
+                return@launch
+            }
+            addVm.importConfirmed(confirmed)
         }
     }
 

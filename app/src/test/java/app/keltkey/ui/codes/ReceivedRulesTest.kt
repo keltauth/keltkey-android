@@ -1,7 +1,6 @@
 package app.keltkey.ui.codes
 
 import app.keltkey.data.TotpChannel
-import app.keltkey.totp.ImportReport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -141,53 +140,56 @@ class ReceivedRulesTest {
     }
 
     @Test
-    fun severalReportSumsTheImportReports() {
-        val report = severalReport(
-            listOf(ImportReport(saved = 3, hotp = 1, invalid = 0), ImportReport(saved = 2, hotp = 0, invalid = 2)),
-            listOf(PictureOutcome.IMPORTED, PictureOutcome.IMPORTED),
-            batchDone = 2,
-            batchSize = 2,
-            reminder = Reminder.EXPORT,
+    fun aCompleteCollectionEndsInTheConfirmationWithTheSkipCounts() {
+        val end = severalEnd(
+            Progress(done = 2, size = 2, reminder = Reminder.EXPORT),
+            listOf(PictureOutcome.COLLECTED, PictureOutcome.SINGLE_CODE, PictureOutcome.COLLECTED, PictureOutcome.OTHER, PictureOutcome.OTHER),
         )
-        assertEquals(5, report.saved)
-        assertEquals(1, report.hotp)
-        assertEquals(2, report.invalid)
-        assertEquals(Reminder.EXPORT, report.reminder)
+        assertTrue(end is SeveralEnd.Confirm)
+        end as SeveralEnd.Confirm
+        assertEquals(1, end.skippedSingle)
+        assertEquals(2, end.skippedOther)
     }
 
     @Test
-    fun severalReportCountsTheSkippedPictures() {
-        val report = severalReport(
-            listOf(ImportReport(saved = 1, hotp = 0, invalid = 0)),
-            listOf(
-                PictureOutcome.SINGLE_CODE,
-                PictureOutcome.IMPORTED,
-                PictureOutcome.OTHER,
-                PictureOutcome.SINGLE_CODE,
-                PictureOutcome.OTHER,
-                PictureOutcome.OTHER,
-            ),
-            batchDone = 1,
-            batchSize = 3,
-            reminder = Reminder.EXPORT,
+    fun anIncompleteCollectionShowsItsProgressWithTheSkipCounts() {
+        val end = severalEnd(
+            Progress(done = 1, size = 3, reminder = Reminder.EXPORT),
+            listOf(PictureOutcome.SINGLE_CODE, PictureOutcome.COLLECTED, PictureOutcome.OTHER, PictureOutcome.SINGLE_CODE),
         )
-        assertEquals(2, report.skippedSingle)
-        assertEquals(3, report.skippedOther)
-        assertEquals(1, report.done)
-        assertEquals(3, report.size)
-        assertFalse(report.complete)
+        val state = (end as SeveralEnd.Show).state
+        assertTrue(state is ScanState.Collected)
+        state as ScanState.Collected
+        assertEquals(1, state.done)
+        assertEquals(3L, state.size)
+        assertEquals(Reminder.EXPORT, state.reminder)
+        assertEquals(2, state.skippedSingle)
+        assertEquals(1, state.skippedOther)
     }
 
     @Test
-    fun aReportWithoutATrackedBatchIsComplete() {
-        val report = severalReport(
-            emptyList(),
+    fun withoutACollectionOnlyTheSkippedPicturesShow() {
+        val end = severalEnd(null, listOf(PictureOutcome.SINGLE_CODE, PictureOutcome.OTHER, PictureOutcome.OTHER))
+        val state = (end as SeveralEnd.Show).state
+        assertTrue(state is ScanState.Skipped)
+        state as ScanState.Skipped
+        assertEquals(1, state.skippedSingle)
+        assertEquals(2, state.skippedOther)
+    }
+
+    @Test
+    fun anEarlierIncompleteCollectionShowsItsProgressAfterAPickWithoutAnExportPart() {
+        // Part 1 by camera from a picture earlier; this pick held only single codes and other pictures.
+        val end = severalEnd(
+            Progress(done = 1, size = 2, reminder = Reminder.EXPORT),
             listOf(PictureOutcome.SINGLE_CODE, PictureOutcome.OTHER),
-            batchDone = 0,
-            batchSize = 0,
-            reminder = Reminder.NONE,
         )
-        assertTrue(report.complete)
-        assertEquals(0, report.saved)
+        val state = (end as SeveralEnd.Show).state
+        assertTrue(state is ScanState.Collected)
+        state as ScanState.Collected
+        assertEquals(Reminder.EXPORT, state.reminder)
+        assertEquals(1, state.skippedSingle)
+        assertEquals(1, state.skippedOther)
+        assertFalse(Progress(1, 2, Reminder.NONE).complete)
     }
 }

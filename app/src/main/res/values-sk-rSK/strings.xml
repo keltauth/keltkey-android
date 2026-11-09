@@ -252,7 +252,7 @@
         <item quantity="many">Preskočeného %d obrázka: neobsahujú žiadny nový QR kód exportu.</item>
         <item quantity="other">Preskočených %d obrázkov: neobsahujú žiadny nový QR kód exportu.</item>
     </plurals>
-    <string name="received_batch_progress">Importované QR kódy exportu: %1$d z %2$d. Chýbajúce pridajte fotoaparátom alebo z obrázkov.</string>
+    <string name="received_batch_progress">Načítané QR kódy exportu: %1$d z %2$d. Chýbajúce pridajte fotoaparátom alebo z obrázkov.</string>
     <string name="picture_delete_code">Teraz odstráňte obrázok tohto QR kódu: obsahuje tajný kľúč.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Ikona webu</string>
@@ -330,22 +330,51 @@
         <item quantity="many">Importovaného %d kódu.</item>
         <item quantity="other">Importovaných %d kódov.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">Preskočený %d kód založený na počítadle (HOTP): nie je podporovaný.</item>
-        <item quantity="few">Preskočené %d kódy založené na počítadle (HOTP): nie sú podporované.</item>
-        <item quantity="many">Preskočeného %d kódu založeného na počítadle (HOTP): nie sú podporované.</item>
-        <item quantity="other">Preskočených %d kódov založených na počítadle (HOTP): nie sú podporované.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">Preskočený %d kód: KeltKey ho nemôže použiť.</item>
-        <item quantity="few">Preskočené %d kódy: KeltKey ich nemôže použiť.</item>
-        <item quantity="many">Preskočeného %d kódu: KeltKey ich nemôže použiť.</item>
-        <item quantity="other">Preskočených %d kódov: KeltKey ich nemôže použiť.</item>
-    </plurals>
     <string name="import_batch_progress">Naskenovaný QR kód %1$d z %2$d. Naskenujte ďalší QR kód exportu.</string>
     <string name="import_batch_duplicate">Tento QR kód už bol naskenovaný.</string>
     <string name="export_waiting_strongbox">Čaká sa na test modulu StrongBox…</string>
-    <string name="export_strongbox_unfinished">Test modulu StrongBox sa nepodarilo dokončiť, a preto KeltKey z tohto QR kódu nič nepridal. Pridajte ho znova neskôr.</string>
+    <string name="export_strongbox_unfinished">Test modulu StrongBox sa nepodarilo dokončiť, a preto KeltKey z tohto exportu nič nepridal. Pridajte ho znova neskôr.</string>
+    <string name="import_title">Importovať kódy</string>
+    <string name="import_confirm_intro">Tieto kódy importujte, iba ak pochádzajú z vášho vlastného exportu. Export môže aplikácii KeltKey odovzdať akákoľvek aplikácia alebo webová stránka.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d kód na import</item>
+        <item quantity="few">%d kódy na import</item>
+        <item quantity="many">%d kódu na import</item>
+        <item quantity="other">%d kódov na import</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d položka sa neimportuje</item>
+        <item quantity="few">%d položky sa neimportujú</item>
+        <item quantity="many">%d položky sa neimportuje</item>
+        <item quantity="other">%d položiek sa neimportuje</item>
+    </plurals>
+    <string name="import_ignored_hotp">Kód založený na počítadle (HOTP): nepodporované</string>
+    <string name="import_ignored_type">Neznámy typ kódu</string>
+    <string name="import_ignored_algorithm">Nepodporovaný algoritmus</string>
+    <string name="import_ignored_digits">Nepodporovaný počet číslic</string>
+    <string name="import_ignored_secret">Neplatný tajný kľúč</string>
+    <string name="import_nothing">Tento export neobsahuje žiadny kód, ktorý by KeltKey mohol pridať.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">Importovať %d kód</item>
+        <item quantity="few">Importovať %d kódy</item>
+        <item quantity="many">Importovať %d kódu</item>
+        <item quantity="other">Importovať %d kódov</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">Importovať %d kód</item>
+        <item quantity="few">Importovať %d kódy</item>
+        <item quantity="many">Importovať %d kódu</item>
+        <item quantity="other">Importovať %d kódov</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Z exportu inej overovacej aplikácie</string>
+    <string name="import_cancelled">Nič sa neimportovalo.</string>
+    <string name="import_collect_note">KeltKey nič nepridá, kým nenačíta všetky QR kódy exportu a vy import nepotvrdíte.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d kód sa nepodarilo importovať.</item>
+        <item quantity="few">%d kódy sa nepodarilo importovať.</item>
+        <item quantity="many">%d kódu sa nepodarilo importovať.</item>
+        <item quantity="other">%d kódov sa nepodarilo importovať.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Nastavenia</string>

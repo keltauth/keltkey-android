@@ -248,7 +248,7 @@
         <item quantity="two">תמונות שדולגו כי אין בהן קוד QR חדש של הייצוא: %d.</item>
         <item quantity="other">תמונות שדולגו כי אין בהן קוד QR חדש של הייצוא: %d.</item>
     </plurals>
-    <string name="received_batch_progress">יובאו %1$d מתוך %2$d קודי ה-QR של הייצוא. אפשר להוסיף את החסרים בעזרת המצלמה או מתמונות.</string>
+    <string name="received_batch_progress">נקראו %1$d מתוך %2$d קודי ה-QR של הייצוא. אפשר להוסיף את החסרים בעזרת המצלמה או מתמונות.</string>
     <string name="picture_delete_code">צריך למחוק עכשיו את התמונה של קוד ה-QR הזה: היא מכילה את המפתח הסודי.</string>
     <string name="picture_reminder_ok">אישור</string>
     <string name="icon_offer_title">סמל האתר</string>
@@ -325,20 +325,46 @@
         <item quantity="two">קודים שיובאו: %d.</item>
         <item quantity="other">קודים שיובאו: %d.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">קודים מבוססי מונה (HOTP) שדולגו כי אין בהם תמיכה: %d.</item>
-        <item quantity="two">קודים מבוססי מונה (HOTP) שדולגו כי אין בהם תמיכה: %d.</item>
-        <item quantity="other">קודים מבוססי מונה (HOTP) שדולגו כי אין בהם תמיכה: %d.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">קודים שדולגו כי האפליקציה KeltKey לא יכולה להשתמש בהם: %d.</item>
-        <item quantity="two">קודים שדולגו כי האפליקציה KeltKey לא יכולה להשתמש בהם: %d.</item>
-        <item quantity="other">קודים שדולגו כי האפליקציה KeltKey לא יכולה להשתמש בהם: %d.</item>
-    </plurals>
     <string name="import_batch_progress">נסרק קוד QR %1$d מתוך %2$d. עכשיו צריך לסרוק את קוד ה-QR הבא של הייצוא.</string>
     <string name="import_batch_duplicate">קוד ה-QR הזה כבר נסרק.</string>
     <string name="export_waiting_strongbox">בהמתנה לבדיקת ה-StrongBox…</string>
-    <string name="export_strongbox_unfinished">לא הייתה אפשרות להשלים את בדיקת ה-StrongBox, ולכן האפליקציה KeltKey לא הוסיפה שום דבר מקוד ה-QR הזה. אפשר להוסיף אותו שוב מאוחר יותר.</string>
+    <string name="export_strongbox_unfinished">לא הייתה אפשרות להשלים את בדיקת ה-StrongBox, ולכן האפליקציה KeltKey לא הוסיפה שום דבר מהייצוא הזה. אפשר להוסיף אותו שוב מאוחר יותר.</string>
+    <string name="import_title">ייבוא קודים</string>
+    <string name="import_confirm_intro">כדאי לייבא את הקודים האלה רק אם הם מהייצוא שלך. כל אפליקציה או דף אינטרנט יכולים להעביר ייצוא לאפליקציה KeltKey.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">קודים לייבוא: %d</item>
+        <item quantity="two">קודים לייבוא: %d</item>
+        <item quantity="other">קודים לייבוא: %d</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">רשומות שלא ייובאו: %d</item>
+        <item quantity="two">רשומות שלא ייובאו: %d</item>
+        <item quantity="other">רשומות שלא ייובאו: %d</item>
+    </plurals>
+    <string name="import_ignored_hotp">קוד מבוסס מונה (HOTP): אין תמיכה</string>
+    <string name="import_ignored_type">סוג קוד לא ידוע</string>
+    <string name="import_ignored_algorithm">אלגוריתם לא נתמך</string>
+    <string name="import_ignored_digits">מספר ספרות לא נתמך</string>
+    <string name="import_ignored_secret">מפתח סודי לא תקין</string>
+    <string name="import_nothing">בייצוא הזה אין קוד שהאפליקציה KeltKey יכולה להוסיף.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">ייבוא %d קוד</item>
+        <item quantity="two">ייבוא %d קודים</item>
+        <item quantity="other">ייבוא %d קודים</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">ייבוא %d קוד</item>
+        <item quantity="two">ייבוא %d קודים</item>
+        <item quantity="other">ייבוא %d קודים</item>
+    </plurals>
+    <string name="prompt_import_subtitle">מייצוא של אפליקציית אימות אחרת</string>
+    <string name="import_cancelled">לא יובא שום דבר.</string>
+    <string name="import_collect_note">האפליקציה KeltKey לא מוסיפה שום דבר עד שהיא קוראת את כל קודי ה-QR של הייצוא ועד שמאשרים.</string>
+    <plurals name="import_failed">
+        <item quantity="one">קודים שלא ניתן היה לייבא: %d.</item>
+        <item quantity="two">קודים שלא ניתן היה לייבא: %d.</item>
+        <item quantity="other">קודים שלא ניתן היה לייבא: %d.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">הגדרות</string>

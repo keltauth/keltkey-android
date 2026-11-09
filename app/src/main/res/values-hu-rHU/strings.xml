@@ -233,7 +233,7 @@
         <item quantity="one">%d kép kihagyva: nincs benne új QR-kód az exportálásból.</item>
         <item quantity="other">%d kép kihagyva: nincs bennük új QR-kód az exportálásból.</item>
     </plurals>
-    <string name="received_batch_progress">Az exportálás %2$d QR-kódjából %1$d importálva. A hiányzókat a kamerával vagy képekből adja hozzá.</string>
+    <string name="received_batch_progress">Az exportálás %2$d QR-kódjából %1$d beolvasva. A hiányzókat a kamerával vagy képekből adja hozzá.</string>
     <string name="picture_delete_code">Most törölje ennek a QR-kódnak a képét: tartalmazza a titkos kulcsot.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Webhely ikonja</string>
@@ -309,18 +309,41 @@
         <item quantity="one">%d kód importálva.</item>
         <item quantity="other">%d kód importálva.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d számlálóalapú kód (HOTP) kihagyva: nem támogatott.</item>
-        <item quantity="other">%d számlálóalapú kód (HOTP) kihagyva: nem támogatott.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d kód kihagyva: a KeltKey nem tudja használni.</item>
-        <item quantity="other">%d kód kihagyva: a KeltKey nem tudja használni őket.</item>
-    </plurals>
     <string name="import_batch_progress">%2$d QR-kódból %1$d beolvasva. Olvassa be az exportálás következő QR-kódját.</string>
     <string name="import_batch_duplicate">Ezt a QR-kódot már beolvasta.</string>
     <string name="export_waiting_strongbox">Várakozás a StrongBox-tesztre…</string>
-    <string name="export_strongbox_unfinished">A StrongBox-teszt nem tudott befejeződni, ezért a KeltKey semmit sem adott hozzá ebből a QR-kódból. Adja hozzá újra később.</string>
+    <string name="export_strongbox_unfinished">A StrongBox-teszt nem tudott befejeződni, ezért a KeltKey semmit sem adott hozzá ebből az exportálásból. Adja hozzá újra később.</string>
+    <string name="import_title">Kódok importálása</string>
+    <string name="import_confirm_intro">Csak akkor importálja ezeket a kódokat, ha a saját exportálásából származnak. Bármely alkalmazás vagy weboldal átadhat exportálást a KeltKey alkalmazásnak.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d importálandó kód</item>
+        <item quantity="other">%d importálandó kód</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d bejegyzés nem lesz importálva</item>
+        <item quantity="other">%d bejegyzés nem lesz importálva</item>
+    </plurals>
+    <string name="import_ignored_hotp">Számlálóalapú kód (HOTP): nem támogatott</string>
+    <string name="import_ignored_type">Ismeretlen kódtípus</string>
+    <string name="import_ignored_algorithm">Nem támogatott algoritmus</string>
+    <string name="import_ignored_digits">Nem támogatott számjegyszám</string>
+    <string name="import_ignored_secret">Érvénytelen titkos kulcs</string>
+    <string name="import_nothing">Ez az exportálás nem tartalmaz olyan kódot, amelyet a KeltKey hozzá tud adni.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">%d kód importálása</item>
+        <item quantity="other">%d kód importálása</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">%d kód importálása</item>
+        <item quantity="other">%d kód importálása</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Egy másik hitelesítő alkalmazás exportjából</string>
+    <string name="import_cancelled">Nem történt importálás.</string>
+    <string name="import_collect_note">A KeltKey semmit sem ad hozzá, amíg be nem olvasta az exportálás összes QR-kódját, és Ön meg nem erősítette az importálást.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d kódot nem sikerült importálni.</item>
+        <item quantity="other">%d kódot nem sikerült importálni.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Beállítások</string>

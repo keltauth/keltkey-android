@@ -251,7 +251,7 @@
         <item quantity="many">Пропущено %d зображень: у них немає нового QR-коду експорту.</item>
         <item quantity="other">Пропущено %d зображення: у них немає нового QR-коду експорту.</item>
     </plurals>
-    <string name="received_batch_progress">Імпортовано QR-кодів експорту: %1$d з %2$d. Додайте відсутні за допомогою камери або із зображень.</string>
+    <string name="received_batch_progress">Прочитано QR-кодів експорту: %1$d з %2$d. Додайте відсутні за допомогою камери або із зображень.</string>
     <string name="picture_delete_code">Видаліть зображення цього QR-коду зараз: воно містить секретний ключ.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Значок сайту</string>
@@ -329,22 +329,51 @@
         <item quantity="many">Імпортовано %d кодів.</item>
         <item quantity="other">Імпортовано %d коду.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">Пропущено %d код на основі лічильника (HOTP): не підтримується.</item>
-        <item quantity="few">Пропущено %d коди на основі лічильника (HOTP): не підтримуються.</item>
-        <item quantity="many">Пропущено %d кодів на основі лічильника (HOTP): не підтримуються.</item>
-        <item quantity="other">Пропущено %d коду на основі лічильника (HOTP): не підтримуються.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">Пропущено %d код: KeltKey не може його використати.</item>
-        <item quantity="few">Пропущено %d коди: KeltKey не може їх використати.</item>
-        <item quantity="many">Пропущено %d кодів: KeltKey не може їх використати.</item>
-        <item quantity="other">Пропущено %d коду: KeltKey не може їх використати.</item>
-    </plurals>
     <string name="import_batch_progress">Відскановано QR-код %1$d з %2$d. Відскануйте наступний QR-код експорту.</string>
     <string name="import_batch_duplicate">Цей QR-код уже відскановано.</string>
     <string name="export_waiting_strongbox">Очікування тесту StrongBox…</string>
-    <string name="export_strongbox_unfinished">Не вдалося завершити тест StrongBox, тому KeltKey нічого не додав із цього QR-коду. Додайте його ще раз пізніше.</string>
+    <string name="export_strongbox_unfinished">Не вдалося завершити тест StrongBox, тому KeltKey нічого не додав із цього експорту. Додайте його ще раз пізніше.</string>
+    <string name="import_title">Імпортувати коди</string>
+    <string name="import_confirm_intro">Імпортуйте ці коди, лише якщо вони з вашого власного експорту. Будь-який додаток або вебсторінка може передати експорт у KeltKey.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d код для імпорту</item>
+        <item quantity="few">%d коди для імпорту</item>
+        <item quantity="many">%d кодів для імпорту</item>
+        <item quantity="other">%d коду для імпорту</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">Записи, які не буде імпортовано: %d</item>
+        <item quantity="few">Записи, які не буде імпортовано: %d</item>
+        <item quantity="many">Записи, які не буде імпортовано: %d</item>
+        <item quantity="other">Записи, які не буде імпортовано: %d</item>
+    </plurals>
+    <string name="import_ignored_hotp">Код на основі лічильника (HOTP): не підтримується</string>
+    <string name="import_ignored_type">Невідомий тип коду</string>
+    <string name="import_ignored_algorithm">Непідтримуваний алгоритм</string>
+    <string name="import_ignored_digits">Непідтримувана кількість цифр</string>
+    <string name="import_ignored_secret">Недійсний секретний ключ</string>
+    <string name="import_nothing">Цей експорт не містить жодного коду, який KeltKey може додати.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">Імпортувати %d код</item>
+        <item quantity="few">Імпортувати %d коди</item>
+        <item quantity="many">Імпортувати %d кодів</item>
+        <item quantity="other">Імпортувати %d коду</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">Імпортувати %d код</item>
+        <item quantity="few">Імпортувати %d коди</item>
+        <item quantity="many">Імпортувати %d кодів</item>
+        <item quantity="other">Імпортувати %d коду</item>
+    </plurals>
+    <string name="prompt_import_subtitle">З експорту іншого додатка автентифікації</string>
+    <string name="import_cancelled">Нічого не імпортовано.</string>
+    <string name="import_collect_note">KeltKey нічого не додасть, доки не прочитає всі QR-коди експорту і ви не підтвердите імпорт.</string>
+    <plurals name="import_failed">
+        <item quantity="one">Не вдалося імпортувати кодів: %d.</item>
+        <item quantity="few">Не вдалося імпортувати кодів: %d.</item>
+        <item quantity="many">Не вдалося імпортувати кодів: %d.</item>
+        <item quantity="other">Не вдалося імпортувати кодів: %d.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Налаштування</string>

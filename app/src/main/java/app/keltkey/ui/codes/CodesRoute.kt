@@ -35,14 +35,14 @@ import app.keltkey.ui.credentials.trashSectionExpanded
 
 /**
  * The Codes area (totp-codes §7.1, §8, §10.3): the Codes list, the management screen of the selected
- * code, the camera, text, check and result screens. No navigation library, as `CredentialsRoute`: the
+ * code, the camera, text, check, result and import screens. No navigation library, as `CredentialsRoute`: the
  * state-driven composition shows one [CodesScreen] at a time; the selected id is kept here (G1). The
  * search text and the trash expansion come from `MainActivity` (M13, T13), the open row from
  * `CodesViewModel` (§8.2), the pending entry, the check state and the received result from [addVm] (§7).
  * [CodesScreen.CHECK] shows only while [AddCodeViewModel.pending] is set, also for a link code
  * (strongbox-self-test §7.2), and [CodesScreen.RESULT] only
- * while [AddCodeViewModel.received] is set, so after a save, a discard or a process restore they fall
- * back to the list. After a save its jump check ([registerSavedRowJump]) brings the new row in view
+ * while [AddCodeViewModel.received] is set, and [CodesScreen.IMPORT] only while [AddCodeViewModel.importState] is
+ * set (import-confirmation T1), so after a save, a discard or a process restore they fall back to the list. After a save its jump check ([registerSavedRowJump]) brings the new row in view
  * (saved-code-in-view T1, T2). The photo picker is registered here (T31). "+" goes by [plusTarget], *Use camera instead* by [useCameraTarget], with the
  * camera permission state `MainActivity` computes at each tap ([checkCamera], M35, T21).
  */
@@ -86,6 +86,11 @@ fun CodesRoute(
      * card (talkback-focus-after-prompt §6.2).
      */
     onCheckPrompt: (auto: Boolean) -> Unit,
+    /**
+     * *Import N codes* on the import screen: `MainActivity` runs the one prompt for the whole export under its
+     * one-prompt guard (import-confirmation T2, §5.4).
+     */
+    onImportPrompt: () -> Unit,
     /** A tap on the check screen's code copies it (§9, talkback-focus-after-prompt M19). */
     onCopyCheck: (ShownCode) -> Unit,
     /** The camera permission state, as last computed by `MainActivity` (T21). */
@@ -132,26 +137,28 @@ fun CodesRoute(
     val check by addVm.check.collectAsStateWithLifecycle()
     val scan by addVm.scan.collectAsStateWithLifecycle()
     val received by addVm.received.collectAsStateWithLifecycle()
+    val importState by addVm.importState.collectAsStateWithLifecycle()
     val addBusy by addVm.busy.collectAsStateWithLifecycle()
     val addError by addVm.error.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
     // One effect derives the add screen from both states, whatever the order in which they arrive: a
-    // pending entry opens the check screen, a received result the result screen; without them, both
-    // fall back to the list (§7.1). A link code opens the check screen like a scanned one
-    // (strongbox-self-test §7.2).
-    LaunchedEffect(screen, pending, received) {
+    // pending entry opens the check screen, an export's import state the import screen (import-confirmation
+    // §5.2), a received result the result screen; without them, they fall back to the list (§7.1). A link code
+    // opens the check screen like a scanned one (strongbox-self-test §7.2).
+    LaunchedEffect(screen, pending, importState, received) {
         when {
             pending != null -> if (screen != CodesScreen.CHECK) { screen = CodesScreen.CHECK; selectedId = null }
+            importState != null -> if (screen != CodesScreen.IMPORT) { screen = CodesScreen.IMPORT; selectedId = null }
             received != null -> if (screen != CodesScreen.RESULT) { screen = CodesScreen.RESULT; selectedId = null }
-            screen == CodesScreen.CHECK || screen == CodesScreen.RESULT -> screen = CodesScreen.LIST
+            screen == CodesScreen.CHECK || screen == CodesScreen.RESULT || screen == CodesScreen.IMPORT -> screen = CodesScreen.LIST
         }
     }
     // After a save: the delete-the-picture reminder (M42) and the opt-in icon offer (M48), until OK.
     val afterSave by addVm.afterSave.collectAsStateWithLifecycle()
     afterSave?.let { a -> AfterSaveDialog(a) { download, setDomain -> addVm.afterSaveAnswered(download, setDomain) } }
-    // The photo picker (§7.1, T31): a non-empty pick goes to receivePictures, whose leave() clears the
-    // screen it was opened from; an empty one (cancelled) changes nothing.
+    // The photo picker (§7.1, T31): a non-empty pick goes to receivePictures, whose changeAddScreen() clears the
+    // screen it was opened from (import-confirmation T6); an empty one (cancelled) changes nothing.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICTURES)) { uris ->
         if (uris.isNotEmpty()) addVm.receivePictures(uris, TotpChannel.GALLERY)
     }
@@ -177,10 +184,11 @@ fun CodesRoute(
     BackHandler(enabled = screen in ADD_SCREENS) { leaveAdd() }
     val checkPending = pending?.takeIf { screen == CodesScreen.CHECK }
     val checkState = check
+    val importShown = importState?.takeIf { screen == CodesScreen.IMPORT }
     val resultShown = received?.takeIf { screen == CodesScreen.RESULT }
     // The condition of the branch below that composes CodeListScreen.
     val listShown = shown == null && screen != CodesScreen.TEXT && screen != CodesScreen.CAMERA &&
-        !(checkPending != null && checkState != null) && resultShown == null
+        !(checkPending != null && checkState != null) && importShown == null && resultShown == null
 
     // The jump check after a save (saved-code-in-view M3, T1–T3), read with the composed sections and screen.
     val composedSections by rememberUpdatedState(sections)
@@ -222,7 +230,7 @@ fun CodesRoute(
             snackbarHostState = snackbarHostState,
             onBack = leaveAdd,
             onContinue = addVm::startTyped,
-            onUseCamera = { addVm.leave(); screen = useCameraTarget(checkCamera()) },
+            onUseCamera = { addVm.changeAddScreen(); screen = useCameraTarget(checkCamera()) },
             onUsePicture = pickPicture,
         )
     } else if (screen == CodesScreen.CAMERA) {
@@ -234,11 +242,10 @@ fun CodesRoute(
             onRequesting = onCameraRequesting,
             onPermissionResult = { checkCamera() },
             onOpenSettings = onOpenCameraSettings,
-            onUseText = { addVm.leave(); screen = CodesScreen.TEXT },
+            onUseText = { addVm.changeAddScreen(); screen = CodesScreen.TEXT },
             onUsePicture = pickPicture,
             onText = addVm::onScanned,
             onScanAgain = addVm::scanAgain,
-            onDone = { addVm.batchDone(); screen = CodesScreen.LIST },
         )
     } else if (checkPending != null && checkState != null) {
         CheckScreen(
@@ -254,14 +261,23 @@ fun CodesRoute(
             onConfirm = addVm::confirm,
             onCancel = addVm::cancel,
         )
+    } else if (importShown != null) {
+        ImportScreen(
+            importShown,
+            addBusy,
+            snackbarHostState,
+            onBack = leaveAdd,
+            onImport = onImportPrompt,
+            onCancel = leaveAdd,
+            onDone = leaveAdd,
+        )
     } else if (resultShown != null) {
         ResultScreen(
             resultShown,
             snackbarHostState = snackbarHostState,
             onBack = leaveAdd,
             onDone = leaveAdd,
-            onBatchDone = { addVm.batchDone(); screen = CodesScreen.LIST },
-            onScanNext = { addVm.leave(); screen = useCameraTarget(checkCamera()) },
+            onScanNext = { addVm.changeAddScreen(); screen = useCameraTarget(checkCamera()) },
             onUsePicture = pickPicture,
         )
     } else {
@@ -314,6 +330,6 @@ private fun jumpToSavedRow(id: String, listShown: Boolean, sections: CodeSection
     return SavedJump.JUMP_REQUESTED
 }
 
-private val ADD_SCREENS = setOf(CodesScreen.TEXT, CodesScreen.CAMERA, CodesScreen.CHECK, CodesScreen.RESULT)
+private val ADD_SCREENS = setOf(CodesScreen.TEXT, CodesScreen.CAMERA, CodesScreen.CHECK, CodesScreen.RESULT, CodesScreen.IMPORT)
 
 private const val TAG = "KeltKey"

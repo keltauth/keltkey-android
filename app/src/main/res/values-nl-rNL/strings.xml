@@ -234,7 +234,7 @@
         <item quantity="one">%d afbeelding overgeslagen: deze bevat geen nieuwe QR-code van de export.</item>
         <item quantity="other">%d afbeeldingen overgeslagen: deze bevatten geen nieuwe QR-code van de export.</item>
     </plurals>
-    <string name="received_batch_progress">%1$d van %2$d QR-codes van de export zijn geïmporteerd. Voeg de ontbrekende toe met de camera of vanuit afbeeldingen.</string>
+    <string name="received_batch_progress">%1$d van %2$d QR-codes van de export zijn gelezen. Voeg de ontbrekende toe met de camera of vanuit afbeeldingen.</string>
     <string name="picture_delete_code">Verwijder nu de afbeelding van deze QR-code: hij bevat de geheime sleutel.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Site-icoon</string>
@@ -310,18 +310,41 @@
         <item quantity="one">%d code geïmporteerd.</item>
         <item quantity="other">%d codes geïmporteerd.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d code op basis van een teller (HOTP) overgeslagen: niet ondersteund.</item>
-        <item quantity="other">%d codes op basis van een teller (HOTP) overgeslagen: niet ondersteund.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d code overgeslagen: KeltKey kan deze niet gebruiken.</item>
-        <item quantity="other">%d codes overgeslagen: KeltKey kan deze niet gebruiken.</item>
-    </plurals>
     <string name="import_batch_progress">QR-code %1$d van %2$d gescand. Scan de volgende QR-code van de export.</string>
     <string name="import_batch_duplicate">Deze QR-code is al gescand.</string>
     <string name="export_waiting_strongbox">Wachten op de StrongBox-test…</string>
-    <string name="export_strongbox_unfinished">De StrongBox-test kon niet worden voltooid, dus KeltKey heeft niets van deze QR-code toegevoegd. Voeg de code later opnieuw toe.</string>
+    <string name="export_strongbox_unfinished">De StrongBox-test kon niet worden voltooid, dus KeltKey heeft niets van deze export toegevoegd. Voeg de export later opnieuw toe.</string>
+    <string name="import_title">Codes importeren</string>
+    <string name="import_confirm_intro">Importeer deze codes alleen als ze uit je eigen export komen. Elke app of webpagina kan een export aan KeltKey doorgeven.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d code om te importeren</item>
+        <item quantity="other">%d codes om te importeren</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d item wordt niet geïmporteerd</item>
+        <item quantity="other">%d items worden niet geïmporteerd</item>
+    </plurals>
+    <string name="import_ignored_hotp">Code op basis van een teller (HOTP): niet ondersteund</string>
+    <string name="import_ignored_type">Onbekend codetype</string>
+    <string name="import_ignored_algorithm">Niet-ondersteund algoritme</string>
+    <string name="import_ignored_digits">Niet-ondersteund aantal cijfers</string>
+    <string name="import_ignored_secret">Ongeldige geheime sleutel</string>
+    <string name="import_nothing">Deze export bevat geen code die KeltKey kan toevoegen.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">%d code importeren</item>
+        <item quantity="other">%d codes importeren</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">%d code importeren</item>
+        <item quantity="other">%d codes importeren</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Uit een export van een andere authenticator-app</string>
+    <string name="import_cancelled">Er is niets geïmporteerd.</string>
+    <string name="import_collect_note">KeltKey voegt niets toe totdat alle QR-codes van de export zijn gelezen en je bevestigt.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d code kon niet worden geïmporteerd.</item>
+        <item quantity="other">%d codes konden niet worden geïmporteerd.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Instellingen</string>

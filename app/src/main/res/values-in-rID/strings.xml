@@ -226,7 +226,7 @@
     <plurals name="pictures_skipped_other">
         <item quantity="other">%d gambar dilewati: tidak ada kode QR baru dari ekspor di dalamnya.</item>
     </plurals>
-    <string name="received_batch_progress">%1$d dari %2$d kode QR ekspor telah diimpor. Tambahkan yang belum ada dengan kamera atau dari gambar.</string>
+    <string name="received_batch_progress">%1$d dari %2$d kode QR ekspor telah dibaca. Tambahkan yang belum ada dengan kamera atau dari gambar.</string>
     <string name="picture_delete_code">Hapus gambar kode QR ini sekarang: gambar itu berisi kunci rahasia.</string>
     <string name="picture_reminder_ok">Oke</string>
     <string name="icon_offer_title">Ikon situs</string>
@@ -301,16 +301,36 @@
     <plurals name="import_done">
         <item quantity="other">%d kode diimpor.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="other">%d kode berbasis penghitung (HOTP) dilewati: tidak didukung.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="other">%d kode dilewati: KeltKey tidak dapat menggunakannya.</item>
-    </plurals>
     <string name="import_batch_progress">Kode QR %1$d dari %2$d dipindai. Pindai kode QR berikutnya dari ekspor.</string>
     <string name="import_batch_duplicate">Kode QR ini sudah dipindai.</string>
     <string name="export_waiting_strongbox">Menunggu pengujian StrongBox…</string>
-    <string name="export_strongbox_unfinished">Pengujian StrongBox tidak dapat diselesaikan, sehingga KeltKey tidak menambahkan apa pun dari kode QR ini. Tambahkan lagi nanti.</string>
+    <string name="export_strongbox_unfinished">Pengujian StrongBox tidak dapat diselesaikan, sehingga KeltKey tidak menambahkan apa pun dari ekspor ini. Tambahkan lagi nanti.</string>
+    <string name="import_title">Impor kode</string>
+    <string name="import_confirm_intro">Impor kode ini hanya jika berasal dari ekspor Anda sendiri. Aplikasi atau halaman web apa pun dapat meneruskan ekspor ke KeltKey.</string>
+    <plurals name="import_list_heading">
+        <item quantity="other">%d kode untuk diimpor</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="other">%d entri tidak diimpor</item>
+    </plurals>
+    <string name="import_ignored_hotp">Kode berbasis penghitung (HOTP): tidak didukung</string>
+    <string name="import_ignored_type">Jenis kode tidak dikenal</string>
+    <string name="import_ignored_algorithm">Algoritme tidak didukung</string>
+    <string name="import_ignored_digits">Jumlah digit tidak didukung</string>
+    <string name="import_ignored_secret">Kunci rahasia tidak valid</string>
+    <string name="import_nothing">Ekspor ini tidak berisi kode yang dapat ditambahkan KeltKey.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="other">Impor %d kode</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="other">Impor %d kode</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Dari ekspor aplikasi autentikator lain</string>
+    <string name="import_cancelled">Tidak ada yang diimpor.</string>
+    <string name="import_collect_note">KeltKey tidak menambahkan apa pun sebelum membaca semua kode QR ekspor dan Anda mengonfirmasi.</string>
+    <plurals name="import_failed">
+        <item quantity="other">%d kode tidak dapat diimpor.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Setelan</string>

@@ -31,7 +31,8 @@ import app.keltkey.R
 /**
  * The result screen after received pictures or a link (totp-codes §7.7, T34, M42): the M25 message, the
  * result's content ([ScanResult]), the delete-the-picture reminder ([Reminder.EXPORT] in a red card,
- * [Reminder.CODE] in a secondary one), then the buttons of the state. The reminder stays until the
+ * [Reminder.CODE] in a secondary one), then the buttons of the state. A complete export goes to the import
+ * screen instead (import-confirmation T1, §5.3). The reminder stays until the
  * screen is left. A rotation keeps [received] (view model) and so the whole screen.
  */
 @OptIn(ExperimentalMaterial3Api::class)                 // TopAppBar
@@ -40,11 +41,9 @@ fun ResultScreen(
     received: Received,
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
-    /** *Done* after a message or too many pictures: `leave()`, then the list. */
+    /** *Done* after a message, too many pictures or skipped pictures: `leave()`, then the list. */
     onDone: () -> Unit,
-    /** *Done* after a complete report: `batchDone()`, then the list. */
-    onBatchDone: () -> Unit,
-    /** *Scan next code*: `leave()` (the batch stays tracked), then the camera screen. */
+    /** *Scan next code*: `changeAddScreen()` (an incomplete collection stays, import-confirmation T6), then the camera screen. */
     onScanNext: () -> Unit,
     /** *Use a picture instead*: the photo picker (§7.1, T31). */
     onUsePicture: () -> Unit,
@@ -67,23 +66,16 @@ fun ResultScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // The result first, then the advice: the import text after an import report (M49).
+            // The result first; the import advice follows the import on the import screen (import-confirmation T5).
             Card(Modifier.fillMaxWidth()) {
                 ScanResult(state, R.string.received_batch_progress)
             }
-            if (state is ScanState.Report) Text(stringResource(R.string.code_import_description), style = MaterialTheme.typography.bodyMedium)
             PictureReminder(reminderOf(state))
             when (state) {
                 ScanState.Importing, ScanState.WaitingForStrongBox -> Unit    // back leaves (§7.3)
-                is ScanState.Message, is ScanState.TooMany -> Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.done))
-                }
-                is ScanState.Report -> if (state.complete) {
-                    Button(onClick = onBatchDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.done)) }
-                } else {
-                    NextButtons(onScanNext, onUsePicture)
-                }
-                is ScanState.Duplicate -> NextButtons(onScanNext, onUsePicture)
+                is ScanState.Message, is ScanState.TooMany, is ScanState.Skipped ->
+                    Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.done)) }
+                is ScanState.Collected, is ScanState.Duplicate -> NextButtons(onScanNext, onUsePicture)
             }
         }
     }
@@ -121,6 +113,6 @@ internal fun PictureReminder(reminder: Reminder) {
 private fun reminderOf(state: ScanState): Reminder = when (state) {
     is ScanState.Message -> state.reminder
     is ScanState.Duplicate -> state.reminder
-    is ScanState.Report -> state.reminder
-    ScanState.Importing, ScanState.WaitingForStrongBox, is ScanState.TooMany -> Reminder.NONE
+    is ScanState.Collected -> state.reminder
+    ScanState.Importing, ScanState.WaitingForStrongBox, is ScanState.TooMany, is ScanState.Skipped -> Reminder.NONE
 }

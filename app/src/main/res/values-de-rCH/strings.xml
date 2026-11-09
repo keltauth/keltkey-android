@@ -234,7 +234,7 @@
         <item quantity="one">%d Bild übersprungen: Es enthält keinen neuen QR-Code des Exports.</item>
         <item quantity="other">%d Bilder übersprungen: Sie enthalten keinen neuen QR-Code des Exports.</item>
     </plurals>
-    <string name="received_batch_progress">%1$d von %2$d QR-Codes des Exports sind importiert. Füge die fehlenden mit der Kamera oder aus Bildern hinzu.</string>
+    <string name="received_batch_progress">%1$d von %2$d QR-Codes des Exports sind gelesen. Füge die fehlenden mit der Kamera oder aus Bildern hinzu.</string>
     <string name="picture_delete_code">Lösche das Bild dieses QR-Codes jetzt: Es enthält den geheimen Schlüssel.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Website-Symbol</string>
@@ -310,18 +310,41 @@
         <item quantity="one">%d Code importiert.</item>
         <item quantity="other">%d Codes importiert.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d zählerbasierter Code (HOTP) übersprungen: nicht unterstützt.</item>
-        <item quantity="other">%d zählerbasierte Codes (HOTP) übersprungen: nicht unterstützt.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d Code übersprungen: KeltKey kann ihn nicht verwenden.</item>
-        <item quantity="other">%d Codes übersprungen: KeltKey kann sie nicht verwenden.</item>
-    </plurals>
     <string name="import_batch_progress">QR-Code %1$d von %2$d gescannt. Scanne den nächsten QR-Code des Exports.</string>
     <string name="import_batch_duplicate">Dieser QR-Code wurde bereits gescannt.</string>
     <string name="export_waiting_strongbox">Warten auf den StrongBox-Test…</string>
-    <string name="export_strongbox_unfinished">Der StrongBox-Test konnte nicht abgeschlossen werden, deshalb hat KeltKey aus diesem QR-Code nichts hinzugefügt. Füge ihn später noch einmal hinzu.</string>
+    <string name="export_strongbox_unfinished">Der StrongBox-Test konnte nicht abgeschlossen werden, deshalb hat KeltKey aus diesem Export nichts hinzugefügt. Füge ihn später noch einmal hinzu.</string>
+    <string name="import_title">Codes importieren</string>
+    <string name="import_confirm_intro">Importiere diese Codes nur, wenn sie aus deinem eigenen Export stammen. Jede App und jede Webseite kann KeltKey einen Export übergeben.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d Code zum Importieren</item>
+        <item quantity="other">%d Codes zum Importieren</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d Eintrag wird nicht importiert</item>
+        <item quantity="other">%d Einträge werden nicht importiert</item>
+    </plurals>
+    <string name="import_ignored_hotp">Zählerbasierter Code (HOTP): nicht unterstützt</string>
+    <string name="import_ignored_type">Unbekannter Codetyp</string>
+    <string name="import_ignored_algorithm">Nicht unterstützter Algorithmus</string>
+    <string name="import_ignored_digits">Nicht unterstützte Anzahl von Ziffern</string>
+    <string name="import_ignored_secret">Ungültiger geheimer Schlüssel</string>
+    <string name="import_nothing">Dieser Export enthält keinen Code, den KeltKey hinzufügen kann.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">%d Code importieren</item>
+        <item quantity="other">%d Codes importieren</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">%d Code importieren</item>
+        <item quantity="other">%d Codes importieren</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Aus dem Export einer anderen Authenticator-App</string>
+    <string name="import_cancelled">Es wurde nichts importiert.</string>
+    <string name="import_collect_note">KeltKey fügt nichts hinzu, bevor es jeden QR-Code des Exports gelesen hat und du bestätigst.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d Code konnte nicht importiert werden.</item>
+        <item quantity="other">%d Codes konnten nicht importiert werden.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Einstellungen</string>

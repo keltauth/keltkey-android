@@ -4,7 +4,10 @@ import java.util.Base64
 
 /**
  * One account of a Google Authenticator export. [secret] is set only for a valid TOTP account
- * ([kind] [Kind.TOTP]); HOTP and invalid accounts carry no secret and are only counted.
+ * ([kind] [Kind.TOTP]). Every other account carries no secret; its [kind] names the one reason it is
+ * not imported, in the parser's check order (import-confirmation T9, §2.1): [Kind.HOTP] (counter-based),
+ * [Kind.UNKNOWN_TYPE], [Kind.UNSUPPORTED_ALGORITHM], [Kind.UNSUPPORTED_DIGITS], [Kind.BAD_SECRET]
+ * (no secret, or one outside 8–64 bytes).
  */
 class MigrationEntry(
     val kind: Kind,
@@ -14,20 +17,29 @@ class MigrationEntry(
     val algorithm: TotpAlgorithm,
     val digits: Int,
 ) {
-    enum class Kind { TOTP, HOTP, INVALID }
+    enum class Kind { TOTP, HOTP, UNKNOWN_TYPE, UNSUPPORTED_ALGORITHM, UNSUPPORTED_DIGITS, BAD_SECRET }
 
     /** The format carries no period (§6.3). */
     val periodSeconds: Int get() = OtpAuthUri.DEFAULT_PERIOD
 }
 
-/** One QR code of an export: its accounts and its place in the batch (a single code: size 1, index 0). */
-class MigrationPart(val entries: List<MigrationEntry>, val batchSize: Int, val batchIndex: Int, val batchId: Int) {
+/**
+ * One QR code of an export: its accounts and its place in the batch (a single code: size 1, index 0).
+ *
+ * [batchSize], [batchIndex] and [batchId] are **intentionally 64-bit**, not by accident. The schema declares
+ * them `int32`, but on the wire they are varints that can carry 64 bits, and a crafted QR code can send any
+ * value. Narrowing them to `Int` after the range check let a value such as 4294967298 pass as 2, so an export
+ * could count as complete with a part missing, and two different batch ids could collide. Keeping the values
+ * as read makes the range check in [MigrationPayload] hold for every part. The 32-bit range binds whoever
+ * creates an export; KeltKey only reads exports, so reading the full varint does not violate the format.
+ */
+class MigrationPart(val entries: List<MigrationEntry>, val batchSize: Long, val batchIndex: Long, val batchId: Long) {
     /**
      * Whether this part identifies a batch that can be tracked (§7.3): it has a `batch_id` or belongs to
      * several codes. A single code without a `batch_id` (0, the protobuf default) cannot be told apart
      * from any other such export, so tracking it would report every later one as a duplicate.
      */
-    val isTrackable: Boolean get() = batchId != 0 || batchSize > 1
+    val isTrackable: Boolean get() = batchId != 0L || batchSize > 1
 }
 
 /**
@@ -153,12 +165,13 @@ object MigrationPayload {
                     else -> r.skip(wireType)
                 }
             }
+            // Kept as 64-bit on purpose (see MigrationPart): no narrowing after this check.
             val single = batchSize < 1 || batchIndex !in 0 until batchSize
             return MigrationPart(
                 entries,
-                batchSize = if (single) 1 else batchSize.toInt(),
-                batchIndex = if (single) 0 else batchIndex.toInt(),
-                batchId = batchId.toInt(),
+                batchSize = if (single) 1L else batchSize,
+                batchIndex = if (single) 0L else batchIndex,
+                batchId = batchId,
             )
         } catch (e: Malformed) {
             entries.forEach { it.secret?.destroy() }
@@ -196,22 +209,22 @@ object MigrationPayload {
         when (type) {
             1L -> return rejected(MigrationEntry.Kind.HOTP)
             2L -> Unit
-            else -> return rejected(MigrationEntry.Kind.INVALID)
+            else -> return rejected(MigrationEntry.Kind.UNKNOWN_TYPE)
         }
         val alg = when (algorithm) {
             0L, 1L -> TotpAlgorithm.SHA1
             2L -> TotpAlgorithm.SHA256
             3L -> TotpAlgorithm.SHA512
-            else -> return rejected(MigrationEntry.Kind.INVALID)
+            else -> return rejected(MigrationEntry.Kind.UNSUPPORTED_ALGORITHM)
         }
         val digitCount = when (digits) {
             0L, 1L -> 6
             2L -> 8
-            else -> return rejected(MigrationEntry.Kind.INVALID)
+            else -> return rejected(MigrationEntry.Kind.UNSUPPORTED_DIGITS)
         }
         val s = secret
         if (s == null || (s.last + 1 - s.first) !in OtpAuthUri.MIN_SECRET_BYTES..OtpAuthUri.MAX_SECRET_BYTES) {
-            return rejected(MigrationEntry.Kind.INVALID)
+            return rejected(MigrationEntry.Kind.BAD_SECRET)
         }
         val bytes = payload.copyOfRange(s.first, s.last + 1)
         return MigrationEntry(MigrationEntry.Kind.TOTP, TotpSecret(bytes, alg), cleanIssuer, cleanUser, alg, digitCount)

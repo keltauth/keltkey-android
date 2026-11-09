@@ -233,7 +233,7 @@
         <item quantity="one">%d bilde hoppet over: det inneholder ingen ny QR-kode fra eksporten.</item>
         <item quantity="other">%d bilder hoppet over: de inneholder ingen ny QR-kode fra eksporten.</item>
     </plurals>
-    <string name="received_batch_progress">%1$d av %2$d QR-koder i eksporten er importert. Legg til de manglende med kameraet eller fra bilder.</string>
+    <string name="received_batch_progress">%1$d av %2$d QR-koder i eksporten er lest. Legg til de manglende med kameraet eller fra bilder.</string>
     <string name="picture_delete_code">Slett bildet av denne QR-koden nå: Det inneholder den hemmelige nøkkelen.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Nettstedsikon</string>
@@ -309,18 +309,41 @@
         <item quantity="one">%d kode importert.</item>
         <item quantity="other">%d koder importert.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d tellerbasert kode (HOTP) hoppet over: støttes ikke.</item>
-        <item quantity="other">%d tellerbaserte koder (HOTP) hoppet over: støttes ikke.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d kode hoppet over: KeltKey kan ikke bruke den.</item>
-        <item quantity="other">%d koder hoppet over: KeltKey kan ikke bruke dem.</item>
-    </plurals>
     <string name="import_batch_progress">QR-kode %1$d av %2$d er skannet. Skann den neste QR-koden i eksporten.</string>
     <string name="import_batch_duplicate">Denne QR-koden er allerede skannet.</string>
     <string name="export_waiting_strongbox">Venter på StrongBox-testen…</string>
-    <string name="export_strongbox_unfinished">StrongBox-testen kunne ikke fullføres, så KeltKey la ikke til noe fra denne QR-koden. Legg den til på nytt senere.</string>
+    <string name="export_strongbox_unfinished">StrongBox-testen kunne ikke fullføres, så KeltKey la ikke til noe fra denne eksporten. Legg den til på nytt senere.</string>
+    <string name="import_title">Importer koder</string>
+    <string name="import_confirm_intro">Importer disse kodene bare hvis de kommer fra din egen eksport. Alle apper og nettsider kan gi KeltKey en eksport.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d kode skal importeres</item>
+        <item quantity="other">%d koder skal importeres</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d oppføring importeres ikke</item>
+        <item quantity="other">%d oppføringer importeres ikke</item>
+    </plurals>
+    <string name="import_ignored_hotp">Tellerbasert kode (HOTP): støttes ikke</string>
+    <string name="import_ignored_type">Ukjent kodetype</string>
+    <string name="import_ignored_algorithm">Algoritmen støttes ikke</string>
+    <string name="import_ignored_digits">Antall sifre støttes ikke</string>
+    <string name="import_ignored_secret">Ugyldig hemmelig nøkkel</string>
+    <string name="import_nothing">Denne eksporten inneholder ingen kode som KeltKey kan legge til.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">Importer %d kode</item>
+        <item quantity="other">Importer %d koder</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">Importer %d kode</item>
+        <item quantity="other">Importer %d koder</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Fra en eksport fra en annen autentiseringsapp</string>
+    <string name="import_cancelled">Ingenting ble importert.</string>
+    <string name="import_collect_note">KeltKey legger ikke til noe før appen har lest alle QR-kodene i eksporten og du bekrefter.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d kode kunne ikke importeres.</item>
+        <item quantity="other">%d koder kunne ikke importeres.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Innstillinger</string>

@@ -225,7 +225,7 @@
     <plurals name="pictures_skipped_other">
         <item quantity="other">%d 枚の画像をスキップしました（エクスポートの新しい QR コードが含まれていません）。</item>
     </plurals>
-    <string name="received_batch_progress">エクスポートの QR コード %2$d 個中 %1$d 個をインポートしました。不足しているものはカメラまたは画像から追加してください。</string>
+    <string name="received_batch_progress">エクスポートの QR コード %2$d 個中 %1$d 個を読み取りました。不足しているものはカメラまたは画像から追加してください。</string>
     <string name="picture_delete_code">この QR コードの画像を今すぐ削除してください。画像には秘密鍵が含まれています。</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">サイトのアイコン</string>
@@ -300,16 +300,36 @@
     <plurals name="import_done">
         <item quantity="other">%d 個のコードをインポートしました。</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="other">カウンタベースのコード（HOTP）%d 個をスキップしました（サポートされていません）。</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="other">%d 個のコードをスキップしました（KeltKey で使用できません）。</item>
-    </plurals>
     <string name="import_batch_progress">QR コード %1$d / %2$d をスキャンしました。エクスポートの次の QR コードをスキャンしてください。</string>
     <string name="import_batch_duplicate">この QR コードはすでにスキャンされています。</string>
     <string name="export_waiting_strongbox">StrongBox のテストを待っています…</string>
-    <string name="export_strongbox_unfinished">StrongBox のテストを完了できなかったため、KeltKey はこの QR コードから何も追加しませんでした。後でもう一度追加してください。</string>
+    <string name="export_strongbox_unfinished">StrongBox のテストを完了できなかったため、KeltKey はこのエクスポートから何も追加しませんでした。後でもう一度追加してください。</string>
+    <string name="import_title">コードのインポート</string>
+    <string name="import_confirm_intro">これらのコードは、ご自身のエクスポートからのものである場合にのみインポートしてください。どのアプリやウェブページでも KeltKey にエクスポートを渡すことができます。</string>
+    <plurals name="import_list_heading">
+        <item quantity="other">インポートするコード: %d 個</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="other">インポートしない項目: %d 件</item>
+    </plurals>
+    <string name="import_ignored_hotp">カウンタベースのコード（HOTP）: サポートされていません</string>
+    <string name="import_ignored_type">不明なコードの種類</string>
+    <string name="import_ignored_algorithm">サポートされていないアルゴリズム</string>
+    <string name="import_ignored_digits">サポートされていない桁数</string>
+    <string name="import_ignored_secret">無効な秘密鍵</string>
+    <string name="import_nothing">このエクスポートには、KeltKey が追加できるコードがありません。</string>
+    <plurals name="import_confirm_button">
+        <item quantity="other">%d 個のコードをインポート</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="other">%d 個のコードをインポート</item>
+    </plurals>
+    <string name="prompt_import_subtitle">別の認証システム アプリのエクスポートから</string>
+    <string name="import_cancelled">何もインポートされませんでした。</string>
+    <string name="import_collect_note">エクスポートのすべての QR コードを読み取り、確認が済むまで、KeltKey は何も追加しません。</string>
+    <plurals name="import_failed">
+        <item quantity="other">%d 個のコードをインポートできませんでした。</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">設定</string>

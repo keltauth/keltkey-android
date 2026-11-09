@@ -1,7 +1,10 @@
 package app.keltkey.ui.codes
 
-/** The screens of the Codes view (totp-codes §7.1, G1). `CodesRoute` keeps the id for [DETAIL] itself. */
-enum class CodesScreen { LIST, DETAIL, CAMERA, TEXT, CHECK, RESULT }
+/**
+ * The screens of the Codes view (totp-codes §7.1, G1; [IMPORT]: import-confirmation T1). `CodesRoute` keeps the id
+ * for [DETAIL] itself.
+ */
+enum class CodesScreen { LIST, DETAIL, CAMERA, TEXT, CHECK, RESULT, IMPORT }
 
 /**
  * Camera permission as KeltKey sees it (totp-codes M35, T21, R2.8). Android does not tell "never

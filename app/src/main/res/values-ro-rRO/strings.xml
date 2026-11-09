@@ -242,7 +242,7 @@
         <item quantity="few">%d imagini omise: nu conțin niciun cod QR nou al exportului.</item>
         <item quantity="other">%d de imagini omise: nu conțin niciun cod QR nou al exportului.</item>
     </plurals>
-    <string name="received_batch_progress">Coduri QR importate din export: %1$d din %2$d. Adaugă-le pe cele lipsă cu camera sau din imagini.</string>
+    <string name="received_batch_progress">Coduri QR citite din export: %1$d din %2$d. Adaugă-le pe cele lipsă cu camera sau din imagini.</string>
     <string name="picture_delete_code">Șterge acum imaginea acestui cod QR: conține cheia secretă.</string>
     <string name="picture_reminder_ok">OK</string>
     <string name="icon_offer_title">Pictograma site-ului</string>
@@ -319,20 +319,46 @@
         <item quantity="few">%d coduri importate.</item>
         <item quantity="other">%d de coduri importate.</item>
     </plurals>
-    <plurals name="import_skipped_hotp">
-        <item quantity="one">%d cod bazat pe contor (HOTP) omis: nu este acceptat.</item>
-        <item quantity="few">%d coduri bazate pe contor (HOTP) omise: nu sunt acceptate.</item>
-        <item quantity="other">%d de coduri bazate pe contor (HOTP) omise: nu sunt acceptate.</item>
-    </plurals>
-    <plurals name="import_skipped_invalid">
-        <item quantity="one">%d cod omis: KeltKey nu îl poate folosi.</item>
-        <item quantity="few">%d coduri omise: KeltKey nu le poate folosi.</item>
-        <item quantity="other">%d de coduri omise: KeltKey nu le poate folosi.</item>
-    </plurals>
     <string name="import_batch_progress">Codul QR %1$d din %2$d a fost scanat. Scanează următorul cod QR al exportului.</string>
     <string name="import_batch_duplicate">Acest cod QR a fost deja scanat.</string>
     <string name="export_waiting_strongbox">Se așteaptă testul StrongBox…</string>
-    <string name="export_strongbox_unfinished">Testul StrongBox nu s-a putut încheia, așa că KeltKey nu a adăugat nimic din acest cod QR. Adaugă-l din nou mai târziu.</string>
+    <string name="export_strongbox_unfinished">Testul StrongBox nu s-a putut încheia, așa că KeltKey nu a adăugat nimic din acest export. Adaugă-l din nou mai târziu.</string>
+    <string name="import_title">Importă coduri</string>
+    <string name="import_confirm_intro">Importă aceste coduri doar dacă provin din propriul tău export. Orice aplicație sau pagină web poate transmite un export către KeltKey.</string>
+    <plurals name="import_list_heading">
+        <item quantity="one">%d cod de importat</item>
+        <item quantity="few">%d coduri de importat</item>
+        <item quantity="other">%d de coduri de importat</item>
+    </plurals>
+    <plurals name="import_ignored_heading">
+        <item quantity="one">%d intrare nu este importată</item>
+        <item quantity="few">%d intrări nu sunt importate</item>
+        <item quantity="other">%d de intrări nu sunt importate</item>
+    </plurals>
+    <string name="import_ignored_hotp">Cod bazat pe contor (HOTP): nu este acceptat</string>
+    <string name="import_ignored_type">Tip de cod necunoscut</string>
+    <string name="import_ignored_algorithm">Algoritm neacceptat</string>
+    <string name="import_ignored_digits">Număr de cifre neacceptat</string>
+    <string name="import_ignored_secret">Cheie secretă nevalidă</string>
+    <string name="import_nothing">Acest export nu conține niciun cod pe care KeltKey să-l poată adăuga.</string>
+    <plurals name="import_confirm_button">
+        <item quantity="one">Importă %d cod</item>
+        <item quantity="few">Importă %d coduri</item>
+        <item quantity="other">Importă %d de coduri</item>
+    </plurals>
+    <plurals name="prompt_import_title">
+        <item quantity="one">Importă %d cod</item>
+        <item quantity="few">Importă %d coduri</item>
+        <item quantity="other">Importă %d de coduri</item>
+    </plurals>
+    <string name="prompt_import_subtitle">Dintr-un export al altei aplicații de autentificare</string>
+    <string name="import_cancelled">Nu s-a importat nimic.</string>
+    <string name="import_collect_note">KeltKey nu adaugă nimic până nu citește toate codurile QR ale exportului și până nu confirmi.</string>
+    <plurals name="import_failed">
+        <item quantity="one">%d cod nu a putut fi importat.</item>
+        <item quantity="few">%d coduri nu au putut fi importate.</item>
+        <item quantity="other">%d de coduri nu au putut fi importate.</item>
+    </plurals>
 
     <!-- Setup step, Settings tab and Info tabs (setup-settings-info-tabs §8) -->
     <string name="nav_settings">Setări</string>
