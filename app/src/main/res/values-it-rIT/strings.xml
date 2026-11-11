@@ -11,10 +11,10 @@
     <string name="security_level_unknown_secure">StrongBox o TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey conserva la passkey protetta dallo StrongBox o dal TEE di questo telefono, senza esportazione, sincronizzazione né backup. Assicurati di poter accedere anche senza questo telefono, ad esempio con un token di sicurezza fisico, con KeltKey su un altro telefono o con codici di recupero.</string>
+    <string name="create_entry_description">KeltKey conserva la passkey nello StrongBox o nel TEE di questo telefono. Non può essere esportata, sincronizzata né inclusa in un backup. Assicurati di poter accedere anche senza questo telefono, ad esempio con un token di sicurezza fisico o con KeltKey su un altro dispositivo.</string>
     <string name="prompt_create_title">Crea passkey per %1$s</string>
     <string name="prompt_get_title">Accedi a %1$s</string>
-    <string name="prompt_strongbox_failed">StrongBox non ha funzionato per questa chiave. Conferma di nuovo affinché la chiave sia invece protetta dal TEE.</string>
+    <string name="prompt_strongbox_failed">StrongBox non ha funzionato per questa chiave. Conferma di nuovo affinché la chiave sia invece conservata nel TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">L’app o il sito web ha inviato una richiesta di passkey non valida.</string>
@@ -24,26 +24,26 @@
     <string name="error_asset_links_unavailable">KeltKey non ha potuto controllare i link alle app del sito web. Assicurati di essere online e riprova.</string>
     <string name="error_no_screen_lock">KeltKey richiede un blocco schermo (PIN, sequenza o password). Impostane uno nelle Impostazioni del telefono e riprova.</string>
     <string name="error_not_allowed">La verifica non è riuscita o è scaduta. Riprova più tardi.</string>
-    <string name="error_key_invalidated">Questa passkey è stata distrutta quando è stato rimosso il blocco schermo. Eliminala in KeltKey e registrane una nuova.</string>
-    <string name="error_software_key_refused">La chiave non è potuta essere protetta dallo StrongBox o dal TEE del telefono, quindi KeltKey ha rifiutato di creare la passkey.</string>
-    <string name="error_key_generation_failed">KeltKey non è riuscito a creare una chiave protetta dallo StrongBox o dal TEE del telefono. Riprova.</string>
+    <string name="error_key_invalidated">Android ha distrutto questa passkey quando è stato rimosso il blocco schermo. Eliminala in KeltKey e registrane una nuova.</string>
+    <string name="error_software_key_refused">La chiave della passkey poteva essere salvata solo fuori dallo StrongBox e dal TEE del telefono, quindi KeltKey l’ha rifiutata.</string>
+    <string name="error_key_generation_failed">KeltKey non è riuscito a creare una chiave nello StrongBox o nel TEE del telefono. Riprova.</string>
     <string name="error_credential_not_found">Questa passkey non è più disponibile in KeltKey.</string>
     <string name="error_welcome_not_accepted">Prima di creare una passkey, apri KeltKey e conferma di poter accedere anche senza questo telefono.</string>
     <string name="error_internal">Si è verificato un errore in KeltKey. Riprova.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="info_tagline">Una chiave di sicurezza FIDO2 e un autenticatore TOTP per Android. %1$s conserva le tue passkey e le chiavi segrete dei tuoi codici TOTP nel chip di sicurezza (StrongBox) di questo telefono o protette dal suo Trusted Execution Environment (TEE), e non possono essere esportate.</string>
+    <string name="info_tagline">%1$s è una chiave di sicurezza FIDO2 e un autenticatore TOTP per Android. Conserva le tue passkey e le chiavi segrete dei tuoi codici TOTP nel chip di sicurezza (StrongBox) di questo telefono o nel suo Trusted Execution Environment (TEE).</string>
     <string name="info_why_heading">Perché</string>
     <string name="info_why_intro">Le passkey sincronizzate (ad esempio in Gestore delle password di Google o nel Portachiavi iCloud) sono comode, ma le loro chiavi private possono essere copiate su altri dispositivi e si trovano in un account cloud. %1$s segue l’approccio opposto e si comporta come un token di sicurezza fisico:</string>
-    <string name="info_why_points">• Ogni chiave è conservata nel chip di sicurezza (StrongBox) di questo telefono quando possibile, altrimenti è protetta dal Trusted Execution Environment (TEE) di questo telefono.\n• Le chiavi non possono essere esportate: non c’è esportazione, né sincronizzazione nel cloud, né file di backup.\n• Perdi il telefono, perdi le chiavi.</string>
-    <string name="info_why_codes">%1$s può anche mostrare codici TOTP per i siti che non offrono passkey. La chiave segreta di ogni codice è protetta allo stesso modo e non può essere esportata neanche lei.</string>
+    <string name="info_why_points">• Ogni chiave è conservata nello StrongBox quando possibile, altrimenti nel TEE.\n• Lo StrongBox e il TEE non rilasciano mai una chiave, nemmeno a KeltKey. Per questo non puoi esportare le tue chiavi, sincronizzarle o farne un backup.\n• Se perdi questo telefono, perdi le sue chiavi.</string>
+    <string name="info_why_codes">%1$s può anche mostrare codici TOTP per i siti che non offrono passkey. %1$s protegge la chiave segreta di ogni codice allo stesso modo, quindi non puoi esportare neanche quella chiave.</string>
     <string name="info_title">Info</string>
-    <string name="warning_heading">Attenzione: non esiste alcun backup</string>
-    <string name="welcome_reset">Tutte le passkey e tutti i codici TOTP di %1$s vengono distrutti definitivamente se:\n• disinstalli %1$s,\n• usi «Cancella dati archiviati» per l’app,\n• ripristini i dati di fabbrica di questo telefono,\n• fai cancellare questo telefono dall’amministratore del tuo dispositivo,\n• fai reimpostare il blocco schermo da un amministratore del dispositivo o da un criterio del profilo di lavoro oppure\n• rimuovi il blocco schermo.</string>
+    <string name="warning_heading">Attenzione: nessun backup</string>
+    <string name="welcome_reset">Tutte le passkey e tutti i codici TOTP di %1$s vengono distrutti definitivamente se:\n• disinstalli %1$s,\n• usi «Cancella dati archiviati» per l’app,\n• ripristini i dati di fabbrica di questo telefono,\n• l’amministratore del tuo dispositivo cancella questo telefono,\n• un amministratore del dispositivo o un criterio del profilo di lavoro reimposta il blocco schermo oppure\n• rimuovi il blocco schermo.</string>
     <string name="welcome_safe">Aggiungere un’impronta o modificare PIN, sequenza o password del blocco schermo è invece sicuro: le tue passkey e i tuoi codici TOTP continuano a funzionare.</string>
-    <string name="welcome_no_backup">Come per un token di sicurezza fisico o un token OTP hardware, non esiste un backup. Assicurati di poter accedere a ogni account che usi con %1$s anche senza questo telefono, ad esempio con un token di sicurezza fisico o un token OTP hardware, con %1$s su un altro telefono o con dei codici di recupero conservati in un luogo sicuro. %1$s rende più comodo l’accesso su questo telefono, ma non deve mai essere il tuo unico modo per accedere.</string>
-    <string name="welcome_sync">Se vuoi che le tue passkey vengano sincronizzate, usa invece il gestore delle password incluso in questo telefono e, per codici TOTP sincronizzati, un’app di autenticazione che li sincronizzi. %1$s per scelta non condivide mai le chiavi e punta allo stesso livello di sicurezza di un token di sicurezza fisico o di un token OTP hardware.</string>
-    <string name="welcome_confirm">Non faccio affidamento solo su %1$s: mi assicuro di poter accedere a ogni account per cui uso passkey o codici TOTP di %1$s, anche senza questo telefono, ad esempio con un token di sicurezza fisico o un token OTP hardware, con %1$s su un altro telefono o con dei codici di recupero conservati in un luogo sicuro.</string>
+    <string name="welcome_no_backup">Come per un token di sicurezza fisico o un token OTP hardware, non puoi fare un backup delle tue chiavi. Assicurati di poter accedere a ogni account che usi con %1$s anche senza questo telefono, ad esempio con un token di sicurezza fisico o un token OTP hardware, con %1$s su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro. %1$s rende più comodo l’accesso su questo telefono, ma non deve mai essere il tuo unico modo per accedere.</string>
+    <string name="welcome_sync">Se vuoi che le tue passkey vengano sincronizzate, usa invece il gestore delle password incluso in questo telefono e, per codici TOTP sincronizzati, un’app di autenticazione che li sincronizzi. %1$s tiene deliberatamente ogni chiave chiusa nell’hardware di questo telefono, così nessuna chiave può mai essere condivisa, proprio come con un token di sicurezza fisico o un token OTP hardware.</string>
+    <string name="welcome_confirm">Non faccio affidamento solo su %1$s: mi assicuro di poter accedere a ogni account per cui uso passkey o codici TOTP di %1$s, anche senza questo telefono, ad esempio con un token di sicurezza fisico o un token OTP hardware, con %1$s su un altro dispositivo o con dei codici di recupero conservati in un luogo sicuro.</string>
     <string name="welcome_confirmed_on">Confermato il %1$s:</string>
     <string name="continue_button">Continua</string>
     <string name="warning_accepted">Accettato</string>
@@ -63,7 +63,7 @@
     <string name="info_computer_steps">1. Nel browser del computer, accedi al sito e scegli di aggiungere una passkey. Quando il browser propone di usare un telefono o un altro dispositivo, seleziona questa opzione; verrà mostrato un codice QR.\n2. Scansiona il codice QR con la fotocamera di questo telefono. Il Bluetooth deve essere attivo su entrambi i dispositivi.\n3. Sul telefono, scegli %1$s (se non è nell’elenco, tocca prima «Salva in altro modo») e conferma con l’impronta, il volto o il blocco schermo.</string>
     <string name="attestation_heading">Attestazione</string>
     <string name="attestation_toggle">Invia l’attestazione quando un sito la richiede</string>
-    <string name="attestation_explanation">Se l’opzione è attiva, %1$s dimostra a un sito che la tua passkey è conservata nel chip di sicurezza (StrongBox) del telefono o protetta dal suo Trusted Execution Environment (TEE) e non può essere esportata, proprio come fa un token di sicurezza fisico. Per farlo, il telefono firma la registrazione con il proprio certificato, come fa qualsiasi chip di sicurezza. I siti che ricevono l’attestazione potrebbero riuscire a capire che più passkey sono state registrate sullo stesso telefono.</string>
+    <string name="attestation_explanation">Se l’opzione è attiva, %1$s dimostra a un sito che la tua passkey è conservata nel chip di sicurezza (StrongBox) del telefono o nel suo Trusted Execution Environment (TEE) e non può essere esportata, proprio come fa un token di sicurezza fisico. Per farlo, il telefono firma la registrazione con il proprio certificato, come fa qualsiasi chip di sicurezza. I siti che ricevono l’attestazione potrebbero riuscire a capire che più passkey sono state registrate sullo stesso telefono.</string>
     <string name="attestation_explanation_turn_off">Se non lo vuoi, disattiva l’attestazione prima di registrarti su un sito. In questo caso %1$s non si comporta più esattamente come un token di sicurezza fisico, perché non offre più l’attestazione. Se per questo motivo un sito rifiuta la registrazione, attiva l’attestazione e riprova.</string>
     <string name="no_credential_manager_heading">Credential Manager non disponibile</string>
     <string name="no_credential_manager">Questo telefono non fornisce il Credential Manager di Android, necessario a %1$s per funzionare come fornitore di passkey, quindi al momento non è possibile usare %1$s.</string>
@@ -89,11 +89,11 @@
     <string name="explain_dismiss">chiudere la spiegazione</string>
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">La chiave di questa passkey è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere esportata, nemmeno da KeltKey. Per estrarla servirebbe, ad esempio, aprire il chip levigandolo e sondarlo con il laser.</string>
-    <string name="explain_tee">La chiave di questa passkey è protetta dal Trusted Execution Environment (TEE) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
-    <string name="explain_unknown_secure">La chiave di questa passkey è conservata nel chip di sicurezza (StrongBox) di questo telefono o protetta dal suo Trusted Execution Environment (TEE) e non può essere esportata, nemmeno da KeltKey. KeltKey non è riuscito a stabilire quale dei due.</string>
-    <string name="explain_attested">Quando questa passkey è stata registrata, %1$s ha attestato al sito che la sua chiave è protetta dallo StrongBox o dal TEE di questo telefono e non può essere esportata.</string>
-    <string name="explain_attested_via_client">Quando questa passkey è stata registrata, %1$s ha attestato al browser che la sua chiave è protetta dallo StrongBox o dal TEE di questo telefono e non può essere esportata. Il browser potrebbe aver trasmesso o meno questa informazione al sito.</string>
-    <string name="explain_broken">Questa passkey è ancora presente in KeltKey, ma la sua chiave, che era protetta dallo StrongBox o dal TEE del telefono, non esiste più, quindi non può più essere usata per accedere.</string>
+    <string name="explain_tee">La chiave di questa passkey è conservata nel Trusted Execution Environment (TEE) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
+    <string name="explain_unknown_secure">La chiave di questa passkey è conservata nel chip di sicurezza (StrongBox) di questo telefono o nel suo Trusted Execution Environment (TEE) e non può essere esportata, nemmeno da KeltKey. KeltKey non è riuscito a stabilire quale dei due.</string>
+    <string name="explain_attested">Quando questa passkey è stata registrata, %1$s ha attestato al sito che la sua chiave è conservata nello StrongBox o nel TEE di questo telefono e non può essere esportata.</string>
+    <string name="explain_attested_via_client">Quando questa passkey è stata registrata, %1$s ha attestato al browser che la sua chiave è conservata nello StrongBox o nel TEE di questo telefono e non può essere esportata. Il browser potrebbe aver trasmesso o meno questa informazione al sito.</string>
+    <string name="explain_broken">Questa passkey è ancora presente in KeltKey, ma la sua chiave, che era conservata nello StrongBox o nel TEE del telefono, non esiste più, quindi non può più essere usata per accedere.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Ripristina</string>
     <string name="delete_now">Elimina ora</string>
@@ -141,9 +141,9 @@
     <string name="refresh_icon_busy">Aggiornamento dell’icona del sito in corso</string>
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">La chiave di questo codice è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere esportata, nemmeno da KeltKey. Per estrarla servirebbe, ad esempio, aprire il chip levigandolo e sondarlo con il laser.</string>
-    <string name="explain_code_tee">La chiave di questo codice è protetta dal Trusted Execution Environment (TEE) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
-    <string name="explain_code_unknown_secure">La chiave di questo codice è conservata nel chip di sicurezza (StrongBox) di questo telefono o protetta dal suo Trusted Execution Environment (TEE) e non può essere esportata, nemmeno da KeltKey. KeltKey non è riuscito a stabilire quale dei due.</string>
-    <string name="explain_code_broken">Questa voce è ancora presente in KeltKey, ma la sua chiave, che era protetta dallo StrongBox o dal TEE del telefono, non esiste più, quindi KeltKey non può più mostrarne i codici.</string>
+    <string name="explain_code_tee">La chiave di questo codice è conservata nel Trusted Execution Environment (TEE) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
+    <string name="explain_code_unknown_secure">La chiave di questo codice è conservata nel chip di sicurezza (StrongBox) di questo telefono o nel suo Trusted Execution Environment (TEE) e non può essere esportata, nemmeno da KeltKey. KeltKey non è riuscito a stabilire quale dei due.</string>
+    <string name="explain_code_broken">Questa voce è ancora presente in KeltKey, ma la sua chiave, che era conservata nello StrongBox o nel TEE del telefono, non esiste più, quindi KeltKey non può più mostrarne i codici.</string>
     <string name="explain_code_sha1">Il sito usa SHA-1 per i suoi codici, come la maggior parte dei siti. I punti deboli noti di SHA-1 non riguardano questo uso.</string>
     <string name="explain_code_sha256">Il sito usa SHA-256 per i suoi codici. È più recente di SHA-1, usato dalla maggior parte dei siti.</string>
     <string name="explain_code_sha512">Il sito usa SHA-512 per i suoi codici. È più recente di SHA-1, usato dalla maggior parte dei siti.</string>
@@ -211,7 +211,7 @@
     <string name="origin_detail_typed">Digitato a mano</string>
     <string name="origin_detail_imported">Importato da un’altra app di autenticazione</string>
     <string name="copies_title">Dove possono esistere copie di questa chiave</string>
-    <string name="copies_keltkey">KeltKey conserva questa chiave protetta dallo StrongBox o dal TEE del telefono. Non può essere esportata, nemmeno da KeltKey.</string>
+    <string name="copies_keltkey">KeltKey conserva questa chiave nello StrongBox o nel TEE del telefono. La chiave non può essere esportata, nemmeno da KeltKey.</string>
     <string name="copies_however">Tuttavia, la chiave potrebbe esistere ancora altrove:</string>
     <string name="copies_imported_camera">La chiave è stata importata da un’altra app di autenticazione, che la conserva ancora e può esportarla di nuovo. Il codice QR dell’esportazione è stato mostrato su uno schermo, quindi potrebbe esistere ancora uno screenshot o una foto.</string>
     <string name="copies_imported_gallery">La chiave è stata importata da un’altra app di autenticazione, che la conserva ancora e può esportarla di nuovo. L’esportazione è arrivata come file immagine: finché non è stato eliminato ovunque, compresi la sincronizzazione nel cloud, il cestino della galleria e i backup, le chiavi di tutti i suoi account possono ancora esserne copiate.</string>
@@ -278,7 +278,7 @@
     <string name="code_manage_a11y">gestire il codice</string>
     <string name="add_code">Aggiungi codice</string>
     <string name="code_backup_reminder">Ricorda di scansionare il codice QR o di inserire la chiave segreta anche su un altro dispositivo con KeltKey, oppure di salvare i codici di recupero del sito.</string>
-    <string name="code_import_description">KeltKey conserva i codici importati protetti dallo StrongBox o dal TEE del tuo telefono. In seguito non potranno essere esportati di nuovo. Per avere un backup, lasciali nella tua altra app di autenticazione, aggiungili su un altro dispositivo con KeltKey o salva i codici di recupero dei siti.</string>
+    <string name="code_import_description">KeltKey conserva i codici importati nello StrongBox o nel TEE del tuo telefono. In seguito non potranno essere esportati di nuovo. Per avere un backup, lasciali nella tua altra app di autenticazione, aggiungili su un altro dispositivo con KeltKey o salva i codici di recupero dei siti.</string>
     <string name="text_title">Inserisci i dati del codice</string>
     <string name="secret_label">Chiave segreta</string>
     <string name="issuer_label">Emittente</string>
@@ -299,9 +299,9 @@
     <string name="show_code">Mostra codice</string>
     <string name="show_new_code">Mostra nuovo codice</string>
     <string name="code_confirm">Conferma</string>
-    <string name="code_error_software">La chiave non è potuta essere protetta dallo StrongBox o dal TEE del telefono, quindi KeltKey ha rifiutato il codice.</string>
+    <string name="code_error_software">La chiave di questo codice poteva essere salvata solo fuori dallo StrongBox e dal TEE del telefono, quindi KeltKey l’ha rifiutata.</string>
     <string name="code_error_selftest">L’hardware di questo telefono ha calcolato un codice errato, quindi KeltKey non l’ha aggiunto.</string>
-    <string name="code_error_import">KeltKey non è riuscito a importare la chiave in modo che sia protetta dallo StrongBox o dal TEE del telefono. Riprova.</string>
+    <string name="code_error_import">KeltKey non è riuscito a importare la chiave nello StrongBox o nel TEE del telefono. Riprova.</string>
     <string name="code_error_save">KeltKey non ha potuto salvare il codice. Riprova.</string>
     <string name="code_error_internal">Si è verificato un errore in KeltKey. Riprova.</string>
     <string name="camera_title">Scansiona il codice QR</string>
@@ -324,7 +324,7 @@
         <item quantity="other">%d codici importati.</item>
     </plurals>
     <string name="import_batch_progress">Codice QR %1$d di %2$d scansionato. Scansiona il codice QR successivo dell’esportazione.</string>
-    <string name="import_batch_duplicate">Questo codice QR è già stato scansionato.</string>
+    <string name="import_batch_duplicate">Hai già scansionato questo codice QR.</string>
     <string name="export_waiting_strongbox">In attesa del test di StrongBox…</string>
     <string name="export_strongbox_unfinished">Il test di StrongBox non è stato completato, quindi KeltKey non ha aggiunto nulla da questa esportazione. Aggiungila di nuovo più tardi.</string>
     <string name="import_title">Importa codici</string>
@@ -371,11 +371,11 @@
     <string name="settings_provider_heading">Fornitore di passkey</string>
     <string name="provider_off_card">%1$s non è attivo come fornitore di passkey, quindi i siti non possono usare le tue passkey di %1$s.</string>
     <string name="provider_off_card_dismiss">Chiudi</string>
-    <string name="info_codes_intro">I codici TOTP sono i codici monouso che molti siti chiedono quando accedi. Se sono attivati nelle %2$s, %1$s conserva la chiave segreta di ogni codice nello StrongBox quando possibile, altrimenti è protetta dal TEE. È la protezione più alta che questo telefono possa offrire, paragonabile a un token OTP hardware. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo.</string>
+    <string name="info_codes_intro">I codici TOTP sono i codici monouso che molti siti chiedono quando accedi. Se sono attivati nelle %2$s, %1$s conserva la chiave segreta di ogni codice nello StrongBox quando possibile, altrimenti nel TEE. È la protezione più alta che questo telefono possa offrire, paragonabile a un token OTP hardware. Ogni codice viene mostrato solo dopo che hai confermato con l’impronta, il volto o il blocco schermo.</string>
     <string name="info_codes_add_heading">Aggiungere un codice</string>
     <string name="info_codes_add">1. Quando un sito mostra un codice QR per un’app di autenticazione, tocca + nella vista Codici di %1$s e scansionalo.\n2. Invece di scansionare, puoi toccare «Usa invece il testo» per digitare la chiave segreta, oppure «Usa invece un’immagine» per scegliere un’immagine del codice QR.\n3. Per trasferire i codici da Google Authenticator, scansiona allo stesso modo i suoi codici QR di esportazione.</string>
     <string name="screen_lock_heading">Blocco schermo necessario</string>
-    <string name="screen_lock_text">Tutte le chiavi di %1$s sono protette dallo StrongBox o dal TEE del telefono, e richiedono un blocco schermo. Imposta un blocco schermo per usare %1$s.</string>
+    <string name="screen_lock_text">Tutte le chiavi di %1$s sono conservate nello StrongBox o nel TEE del telefono, e richiedono un blocco schermo. Imposta un blocco schermo per usare %1$s.</string>
     <string name="screen_lock_destroyed_heading">Chiavi distrutte</string>
     <string name="screen_lock_destroyed">Quando il blocco schermo è stato rimosso, Android ha distrutto tutte le chiavi di %1$s. Le tue passkey e i tuoi codici TOTP esistenti in %1$s non funzionano più.</string>
     <string name="screen_lock_button">Imposta blocco schermo</string>
@@ -386,14 +386,14 @@
     <string name="settings_start_view">La scheda che %1$s mostra all’apertura. Finché i codici TOTP sono disattivati, %1$s si apre sempre su Passkey.</string>
     <string name="strongbox_probe_banner">Test del supporto StrongBox: %1$d di %2$d</string>
     <string name="settings_hardware_heading">Funzionalità hardware</string>
-    <string name="settings_hardware_explanation">%1$s verifica quali tipi di chiavi il chip di sicurezza (StrongBox) di questo telefono può conservare. Le nuove chiavi vanno nello StrongBox dove è supportato e altrimenti sono protette dal Trusted Execution Environment (TEE) del telefono. %1$s controlla anche ogni nuova passkey e ogni nuovo codice ed esegue di nuovo il test dopo un aggiornamento di Android. Le chiavi esistenti restano dove sono.</string>
+    <string name="settings_hardware_explanation">%1$s verifica quali tipi di chiavi il chip di sicurezza (StrongBox) di questo telefono può conservare. Lo StrongBox è un chip separato progettato per resistere anche agli attacchi fisici; il Trusted Execution Environment (TEE) è un’area protetta del processore principale. Le nuove chiavi vanno nello StrongBox dove è supportato, altrimenti nel TEE. %1$s controlla anche ogni nuova passkey e ogni nuovo codice ed esegue di nuovo il test dopo un aggiornamento di Android. Le chiavi esistenti restano dove sono.</string>
     <string name="hardware_kind_codes">Codici (%1$s)</string>
     <string name="hardware_state_unknown">Non ancora testato</string>
     <string name="hardware_state_testing">Test in corso…</string>
     <string name="hardware_retest">Ripeti il test</string>
     <string name="hardware_retest_a11y">Ripeti il test del supporto StrongBox</string>
-    <string name="info_passkeys_intro">Le passkey ti permettono di accedere ad app e siti senza password. %1$s conserva la chiave di ogni passkey nello StrongBox quando possibile, altrimenti è protetta dal TEE. È la protezione più alta che questo telefono possa offrire, paragonabile a un token di sicurezza fisico.</string>
-    <string name="info_keltkey_passkeys">La chiave di una passkey viene creata nello StrongBox o nel TEE, quindi non è mai esistita altrove. Per i dettagli, vedi %1$s.</string>
+    <string name="info_passkeys_intro">Le passkey ti permettono di accedere ad app e siti senza password. %1$s conserva la chiave di ogni passkey nello StrongBox quando possibile, altrimenti nel TEE. È la protezione più alta che questo telefono possa offrire, paragonabile a un token di sicurezza fisico.</string>
+    <string name="info_keltkey_passkeys">KeltKey crea la chiave di una passkey nello StrongBox o nel TEE, quindi quella chiave non è mai esistita altrove. Per i dettagli, vedi %1$s.</string>
     <string name="info_keltkey_codes">La chiave segreta di un codice TOTP arriva dall’esterno, ad esempio dal codice QR del sito, da un segreto digitato o da un’altra app di autenticazione. Una volta importata, non può essere esportata da questo telefono. Ma ne esistono copie altrove: anche il sito conosce la chiave, perché è un segreto condiviso, e la fonte da cui proviene potrebbe averla ancora. Per i dettagli, vedi %1$s.</string>
     <string name="settings_provider_intro">App e browser possono usare le tue passkey di %1$s solo mentre %1$s è attivo come fornitore di passkey nelle impostazioni di Android. %1$s funziona insieme al tuo gestore delle password, che continua a compilare le tue password:</string>
     <string name="info_licenses_heading">Licenze open source</string>

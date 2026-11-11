@@ -13,10 +13,10 @@
     <string name="security_level_unknown_secure">StrongBox 或 TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey 會將密碼金鑰保存在受這支手機的 StrongBox 或 TEE 保護的環境中，無法匯出、同步處理或備份。請確保即使沒有這支手機也能登入，例如使用實體安全金鑰、其他手機上的 KeltKey 或復原碼。</string>
+    <string name="create_entry_description">KeltKey 會將密碼金鑰存放在這支手機的 StrongBox 或 TEE 中。密碼金鑰無法匯出、同步處理或備份。請確保即使沒有這支手機也能登入，例如使用實體安全金鑰或其他裝置上的 KeltKey。</string>
     <string name="prompt_create_title">為 %1$s 建立密碼金鑰</string>
     <string name="prompt_get_title">登入 %1$s</string>
-    <string name="prompt_strongbox_failed">StrongBox 無法處理這個金鑰。請再次確認，改由 TEE 保護這個金鑰。</string>
+    <string name="prompt_strongbox_failed">StrongBox 無法處理這個金鑰。請再次確認，改為將這個金鑰存放在 TEE 中。</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">應用程式或網站傳送的密碼金鑰要求無效。</string>
@@ -26,26 +26,26 @@
     <string name="error_asset_links_unavailable">KeltKey 無法檢查這個網站的應用程式連結。請確認你已連上網路，然後再試一次。</string>
     <string name="error_no_screen_lock">KeltKey 需要螢幕鎖定 (PIN 碼、圖案或密碼)。請在手機的「設定」中設定螢幕鎖定，然後再試一次。</string>
     <string name="error_not_allowed">驗證失敗或逾時，請稍後再試。</string>
-    <string name="error_key_invalidated">移除螢幕鎖定時，這個密碼金鑰已遭銷毀。請在 KeltKey 中刪除這個密碼金鑰，然後註冊新的密碼金鑰。</string>
-    <string name="error_software_key_refused">這個金鑰無法受手機的 StrongBox 或 TEE 保護，因此 KeltKey 拒絕建立密碼金鑰。</string>
-    <string name="error_key_generation_failed">KeltKey 無法建立受手機的 StrongBox 或 TEE 保護的金鑰。請再試一次。</string>
+    <string name="error_key_invalidated">移除螢幕鎖定時，Android 銷毀了這個密碼金鑰。請在 KeltKey 中刪除這個密碼金鑰，然後註冊新的密碼金鑰。</string>
+    <string name="error_software_key_refused">密碼金鑰的私密金鑰只能存放在手機的 StrongBox 和 TEE 之外，因此 KeltKey 拒絕了這個金鑰。</string>
+    <string name="error_key_generation_failed">KeltKey 無法在手機的 StrongBox 或 TEE 中建立金鑰。請再試一次。</string>
     <string name="error_credential_not_found">KeltKey 中已沒有這個密碼金鑰。</string>
     <string name="error_welcome_not_accepted">建立密碼金鑰前，請先開啟 KeltKey，並確認你即使沒有這支手機也能登入。</string>
     <string name="error_internal">KeltKey 發生錯誤，請再試一次。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="info_tagline">適用於 Android 的 FIDO2 安全金鑰和 TOTP 驗證器。%1$s 會將你的密碼金鑰和 TOTP 驗證碼的金鑰存放在這支手機的安全晶片 (StrongBox) 中，或由其受信任的執行環境 (TEE) 保護，而且無法匯出。</string>
+    <string name="info_tagline">%1$s 是適用於 Android 的 FIDO2 安全金鑰和 TOTP 驗證器。它會將你的密碼金鑰和 TOTP 驗證碼的金鑰存放在這支手機的安全晶片 (StrongBox) 或其受信任的執行環境 (TEE) 中。</string>
     <string name="info_why_heading">為什麼</string>
     <string name="info_why_intro">同步處理的密碼金鑰 (例如 Google 密碼管理工具或 iCloud 鑰匙圈中的密碼金鑰) 很方便，但其私密金鑰可以複製到其他裝置，並存放在雲端帳戶中。%1$s 反其道而行，像實體安全金鑰一樣運作：</string>
-    <string name="info_why_points">• 每個金鑰都會盡可能存放在這支手機的安全晶片 (StrongBox) 中，否則由這支手機的受信任的執行環境 (TEE) 保護。\n• 金鑰無法匯出：沒有匯出功能、沒有雲端同步處理，也沒有備份檔案。\n• 手機遺失，金鑰也跟著遺失。</string>
-    <string name="info_why_codes">%1$s 也能為不提供密碼金鑰的網站顯示 TOTP 驗證碼。每個驗證碼的金鑰都受到同樣的保護，同樣無法匯出。</string>
+    <string name="info_why_points">• 每個金鑰都會盡可能存放在 StrongBox 中，否則存放在 TEE 中。\n• StrongBox 和 TEE 從不交出任何金鑰，連 KeltKey 也不例外。因此，你無法匯出、同步處理或備份你的金鑰。\n• 如果你遺失這支手機，也會失去其中的金鑰。</string>
+    <string name="info_why_codes">%1$s 也能為不提供密碼金鑰的網站顯示 TOTP 驗證碼。%1$s 以同樣的方式保護每個驗證碼的金鑰，因此你同樣無法匯出該金鑰。</string>
     <string name="info_title">資訊</string>
     <string name="warning_heading">警告：沒有備份</string>
-    <string name="welcome_reset">如果你執行下列操作，所有 %1$s 密碼金鑰和 TOTP 驗證碼都會永久銷毀：\n• 解除安裝 %1$s\n• 對其使用「清除儲存空間」\n• 將這支手機恢復原廠設定\n• 讓裝置管理員清除這支手機的資料\n• 讓裝置管理員或工作資料夾政策重設你的螢幕鎖定\n• 移除螢幕鎖定</string>
+    <string name="welcome_reset">發生下列情況時，所有 %1$s 密碼金鑰和 TOTP 驗證碼都會永久銷毀：\n• 你解除安裝 %1$s\n• 你對其使用「清除儲存空間」\n• 你將這支手機恢復原廠設定\n• 裝置管理員清除這支手機的資料\n• 裝置管理員或工作資料夾政策重設你的螢幕鎖定\n• 你移除螢幕鎖定</string>
     <string name="welcome_safe">而新增指紋或變更螢幕鎖定的 PIN 碼、圖案或密碼則很安全，你的密碼金鑰和 TOTP 驗證碼會繼續有效。</string>
-    <string name="welcome_no_backup">就像實體安全金鑰或硬體權杖一樣，這裡沒有備份。請確保即使沒有這支手機，也能登入你使用 %1$s 的每個帳戶，例如使用實體安全金鑰或硬體權杖、其他手機上的 %1$s，或存放在安全地方的復原碼。%1$s 能讓你在這支手機上更方便，但絕不能是你唯一的登入方式。</string>
-    <string name="welcome_sync">如果你想同步處理密碼金鑰，請改用這支手機內建的密碼管理工具；如果想同步處理 TOTP 驗證碼，請使用支援同步處理的驗證器應用程式。%1$s 刻意不分享任何金鑰，目標是達到與實體安全金鑰或硬體權杖相同的安全等級。</string>
-    <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有這支手機也能登入我使用 %1$s 密碼金鑰或 TOTP 驗證碼的每個帳戶，例如使用實體安全金鑰或硬體權杖、其他手機上的 %1$s，或存放在安全地方的復原碼。</string>
+    <string name="welcome_no_backup">就像實體安全金鑰或硬體權杖一樣，你無法備份你的金鑰。請確保即使沒有這支手機，也能登入你使用 %1$s 的每個帳戶，例如使用實體安全金鑰或硬體權杖、其他裝置上的 %1$s，或存放在安全地方的復原碼。%1$s 能讓你在這支手機上更方便，但絕不能是你唯一的登入方式。</string>
+    <string name="welcome_sync">如果你想同步處理密碼金鑰，請改用這支手機內建的密碼管理工具；如果想同步處理 TOTP 驗證碼，請使用支援同步處理的驗證器應用程式。%1$s 刻意將每個金鑰鎖在這支手機的硬體中，因此任何金鑰都無法分享，就像實體安全金鑰或硬體權杖一樣。</string>
+    <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有這支手機也能登入我使用 %1$s 密碼金鑰或 TOTP 驗證碼的每個帳戶，例如使用實體安全金鑰或硬體權杖、其他裝置上的 %1$s，或存放在安全地方的復原碼。</string>
     <string name="welcome_confirmed_on">已於 %1$s 確認：</string>
     <string name="continue_button">繼續</string>
     <string name="warning_accepted">已接受</string>
@@ -65,7 +65,7 @@
     <string name="info_computer_steps">1. 在電腦的瀏覽器中登入網站，然後選擇新增密碼金鑰。當瀏覽器提供使用手機或其他裝置的選項時，請選擇該選項，畫面上就會顯示 QR code。\n2. 使用這支手機的相機掃描 QR code。兩部裝置都必須開啟 Bluetooth。\n3. 在手機上選擇 %1$s (如果清單中沒有，請先輕觸「儲存其他方式」)，然後使用指紋、人臉或螢幕鎖定進行確認。</string>
     <string name="attestation_heading">認證</string>
     <string name="attestation_toggle">網站要求時傳送認證</string>
-    <string name="attestation_explanation">開啟後，%1$s 會向網站證明你的密碼金鑰存放在手機的安全晶片 (StrongBox) 中，或受手機的受信任的執行環境 (TEE) 保護，且無法匯出，就像實體安全金鑰一樣。為此，手機會使用自己的憑證簽署註冊資料，任何安全晶片都是這麼做的。收到認證的網站或許能藉此得知，有多個密碼金鑰是在同一支手機上註冊的。</string>
+    <string name="attestation_explanation">開啟後，%1$s 會向網站證明你的密碼金鑰存放在手機的安全晶片 (StrongBox) 或其受信任的執行環境 (TEE) 中，且無法匯出，就像實體安全金鑰一樣。為此，手機會使用自己的憑證簽署註冊資料，任何安全晶片都是這麼做的。收到認證的網站或許能藉此得知，有多個密碼金鑰是在同一支手機上註冊的。</string>
     <string name="attestation_explanation_turn_off">如果你不希望這樣，請在網站上註冊前關閉認證。這樣一來，%1$s 的運作方式就不再完全等同於實體安全金鑰，因為它不再提供認證。如果網站因此拒絕註冊，請開啟認證，然後再試一次。</string>
     <string name="no_credential_manager_heading">無法使用 Credential Manager</string>
     <string name="no_credential_manager">這支手機未提供 Android 的 Credential Manager，而 %1$s 需要透過它才能做為密碼金鑰提供者運作，因此目前無法使用 %1$s。</string>
@@ -91,11 +91,11 @@
     <string name="explain_dismiss">關閉說明</string>
     <string name="explain_a11y">%1$s。%2$s</string>
     <string name="explain_strongbox">這個密碼金鑰的私密金鑰存放在這支手機獨立的安全晶片 (StrongBox) 中，無法匯出，連 KeltKey 也不例外。要取出金鑰，需要類似將晶片磨開並用雷射探測的手段。</string>
-    <string name="explain_tee">這個密碼金鑰的私密金鑰受這支手機的受信任的執行環境 (TEE) 保護，無法匯出，連 KeltKey 也不例外。</string>
-    <string name="explain_unknown_secure">這個密碼金鑰的私密金鑰存放在這支手機的安全晶片 (StrongBox) 中，或受手機的受信任的執行環境 (TEE) 保護，無法匯出，連 KeltKey 也不例外。KeltKey 無法判斷是哪一種。</string>
-    <string name="explain_attested">註冊這個密碼金鑰時，%1$s 已向網站證明其私密金鑰受這支手機的 StrongBox 或 TEE 保護，且無法匯出。</string>
-    <string name="explain_attested_via_client">註冊這個密碼金鑰時，%1$s 已向瀏覽器證明其私密金鑰受這支手機的 StrongBox 或 TEE 保護，且無法匯出。瀏覽器不一定會將這項證明轉交給網站。</string>
-    <string name="explain_broken">這個密碼金鑰仍列在 KeltKey 中，但它原本受手機 StrongBox 或 TEE 保護的私密金鑰已不存在，因此無法再用來登入。</string>
+    <string name="explain_tee">這個密碼金鑰的私密金鑰存放在這支手機的受信任的執行環境 (TEE) 中，無法匯出，連 KeltKey 也不例外。</string>
+    <string name="explain_unknown_secure">這個密碼金鑰的私密金鑰存放在這支手機的安全晶片 (StrongBox) 或其受信任的執行環境 (TEE) 中，無法匯出，連 KeltKey 也不例外。KeltKey 無法判斷是哪一種。</string>
+    <string name="explain_attested">註冊這個密碼金鑰時，%1$s 已向網站證明其私密金鑰存放在這支手機的 StrongBox 或 TEE 中，且無法匯出。</string>
+    <string name="explain_attested_via_client">註冊這個密碼金鑰時，%1$s 已向瀏覽器證明其私密金鑰存放在這支手機的 StrongBox 或 TEE 中，且無法匯出。瀏覽器不一定會將這項證明轉交給網站。</string>
+    <string name="explain_broken">這個密碼金鑰仍列在 KeltKey 中，但它原本存放在手機 StrongBox 或 TEE 中的私密金鑰已不存在，因此無法再用來登入。</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">還原</string>
     <string name="delete_now">立即刪除</string>
@@ -137,9 +137,9 @@
     <string name="refresh_icon_busy">正在重新整理網站圖示</string>
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">這個驗證碼的金鑰存放在這支手機獨立的安全晶片 (StrongBox) 中，無法匯出，連 KeltKey 也不例外。要取出金鑰，需要類似將晶片磨開並用雷射探測的手段。</string>
-    <string name="explain_code_tee">這個驗證碼的金鑰受這支手機的受信任的執行環境 (TEE) 保護，無法匯出，連 KeltKey 也不例外。</string>
-    <string name="explain_code_unknown_secure">這個驗證碼的金鑰存放在這支手機的安全晶片 (StrongBox) 中，或受手機的受信任的執行環境 (TEE) 保護，無法匯出，連 KeltKey 也不例外。KeltKey 無法判斷是哪一種。</string>
-    <string name="explain_code_broken">這個項目仍列在 KeltKey 中，但它原本受手機 StrongBox 或 TEE 保護的金鑰已不存在，因此 KeltKey 無法再顯示這個項目的驗證碼。</string>
+    <string name="explain_code_tee">這個驗證碼的金鑰存放在這支手機的受信任的執行環境 (TEE) 中，無法匯出，連 KeltKey 也不例外。</string>
+    <string name="explain_code_unknown_secure">這個驗證碼的金鑰存放在這支手機的安全晶片 (StrongBox) 或其受信任的執行環境 (TEE) 中，無法匯出，連 KeltKey 也不例外。KeltKey 無法判斷是哪一種。</string>
+    <string name="explain_code_broken">這個項目仍列在 KeltKey 中，但它原本存放在手機 StrongBox 或 TEE 中的金鑰已不存在，因此 KeltKey 無法再顯示這個項目的驗證碼。</string>
     <string name="explain_code_sha1">這個網站和大多數網站一樣，使用 SHA-1 產生驗證碼。SHA-1 的已知弱點不會影響這種用途。</string>
     <string name="explain_code_sha256">這個網站使用 SHA-256 產生驗證碼。它比大多數網站使用的 SHA-1 更新。</string>
     <string name="explain_code_sha512">這個網站使用 SHA-512 產生驗證碼。它比大多數網站使用的 SHA-1 更新。</string>
@@ -201,7 +201,7 @@
     <string name="origin_detail_typed">手動輸入</string>
     <string name="origin_detail_imported">從其他驗證器應用程式匯入</string>
     <string name="copies_title">這個金鑰的副本可能存在的位置</string>
-    <string name="copies_keltkey">KeltKey 會將這個金鑰保存在受手機的 StrongBox 或 TEE 保護的環境中。這個金鑰無法匯出，連 KeltKey 也不例外。</string>
+    <string name="copies_keltkey">KeltKey 會將這個金鑰存放在手機的 StrongBox 或 TEE 中。這個金鑰無法匯出，連 KeltKey 也不例外。</string>
     <string name="copies_however">不過，這個金鑰可能仍存在於其他位置：</string>
     <string name="copies_imported_camera">這個金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。匯出內容的 QR 圖碼曾顯示在螢幕上，因此它的螢幕截圖或相片可能仍然存在。</string>
     <string name="copies_imported_gallery">這個金鑰是從其他驗證器應用程式匯入的，該應用程式仍保留著它，而且可以再次匯出。匯出內容是以圖片檔案的形式傳來的：除非已在所有位置刪除該檔案（包括雲端同步、相簿的垃圾桶和備份），否則仍可從中複製出其中所有帳戶的金鑰。</string>
@@ -262,7 +262,7 @@
     <string name="code_manage_a11y">管理驗證碼</string>
     <string name="add_code">新增驗證碼</string>
     <string name="code_backup_reminder">記得也在另一部裝有 KeltKey 的裝置上掃描這個 QR 圖碼或輸入秘密金鑰，或儲存網站的復原碼。</string>
-    <string name="code_import_description">KeltKey 會將匯入的驗證碼保存在受手機的 StrongBox 或 TEE 保護的環境中。之後無法再次匯出。如需備份，請將它們保留在你的其他驗證器應用程式中、新增到另一部裝有 KeltKey 的裝置上，或儲存網站的復原碼。</string>
+    <string name="code_import_description">KeltKey 會將匯入的驗證碼存放在手機的 StrongBox 或 TEE 中。之後無法再次匯出。如需備份，請將它們保留在你的其他驗證器應用程式中、新增到另一部裝有 KeltKey 的裝置上，或儲存網站的復原碼。</string>
     <string name="text_title">輸入驗證碼詳細資料</string>
     <string name="secret_label">秘密金鑰</string>
     <string name="issuer_label">發行者</string>
@@ -283,9 +283,9 @@
     <string name="show_code">顯示驗證碼</string>
     <string name="show_new_code">顯示新的驗證碼</string>
     <string name="code_confirm">確認</string>
-    <string name="code_error_software">這個金鑰無法受手機的 StrongBox 或 TEE 保護，因此 KeltKey 拒絕了這個驗證碼。</string>
+    <string name="code_error_software">這個驗證碼的金鑰只能存放在手機的 StrongBox 和 TEE 之外，因此 KeltKey 拒絕了這個金鑰。</string>
     <string name="code_error_selftest">這支手機的硬體計算出錯誤的驗證碼，因此 KeltKey 並未新增這個驗證碼。</string>
-    <string name="code_error_import">KeltKey 無法以受手機 StrongBox 或 TEE 保護的方式匯入這個金鑰。請再試一次。</string>
+    <string name="code_error_import">KeltKey 無法將這個金鑰匯入手機的 StrongBox 或 TEE。請再試一次。</string>
     <string name="code_error_save">KeltKey 無法儲存驗證碼，請再試一次。</string>
     <string name="code_error_internal">KeltKey 發生錯誤，請再試一次。</string>
     <string name="camera_title">掃描 QR 圖碼</string>
@@ -306,7 +306,7 @@
         <item quantity="other">已匯入 %d 組驗證碼。</item>
     </plurals>
     <string name="import_batch_progress">已掃描第 %1$d 個 QR 圖碼 (共 %2$d 個)。請掃描匯出內容的下一個 QR 圖碼。</string>
-    <string name="import_batch_duplicate">這個 QR 圖碼已掃描過。</string>
+    <string name="import_batch_duplicate">你已掃描過這個 QR 圖碼。</string>
     <string name="export_waiting_strongbox">正在等待 StrongBox 測試…</string>
     <string name="export_strongbox_unfinished">StrongBox 測試無法完成，因此 KeltKey 並未從這個匯出內容新增任何項目。請稍後再新增一次。</string>
     <string name="import_title">匯入驗證碼</string>
@@ -343,11 +343,11 @@
     <string name="settings_provider_heading">密碼金鑰提供者</string>
     <string name="provider_off_card">%1$s 的密碼金鑰提供者功能已關閉，因此網站無法使用你在 %1$s 中的密碼金鑰。</string>
     <string name="provider_off_card_dismiss">關閉</string>
-    <string name="info_codes_intro">TOTP 驗證碼是許多網站在登入時要求輸入的一次性驗證碼。如果在%2$s中開啟了 TOTP 驗證碼，%1$s 會盡可能將每個驗證碼的金鑰存放在 StrongBox 中，否則由 TEE 保護。這是這支手機所能提供的最高等級保護，足以媲美硬體權杖。每個驗證碼只會在你使用指紋、人臉或螢幕鎖定確認後顯示。</string>
+    <string name="info_codes_intro">TOTP 驗證碼是許多網站在登入時要求輸入的一次性驗證碼。如果在%2$s中開啟了 TOTP 驗證碼，%1$s 會盡可能將每個驗證碼的金鑰存放在 StrongBox 中，否則存放在 TEE 中。這是這支手機所能提供的最高等級保護，足以媲美硬體權杖。每個驗證碼只會在你使用指紋、人臉或螢幕鎖定確認後顯示。</string>
     <string name="info_codes_add_heading">新增驗證碼</string>
     <string name="info_codes_add">1. 當網站顯示供驗證器應用程式使用的 QR 圖碼時，請在 %1$s 的「驗證碼」檢視畫面中輕觸 + 並掃描該圖碼。\n2. 除了掃描，你也可以輕觸「改用文字」輸入秘密金鑰，或輕觸「改用圖片」選擇 QR 圖碼的圖片。\n3. 如要從 Google Authenticator 轉移驗證碼，請以相同方式掃描其匯出 QR 圖碼。</string>
     <string name="screen_lock_heading">需要設定螢幕鎖定</string>
-    <string name="screen_lock_text">%1$s 的所有金鑰都受手機的 StrongBox 或 TEE 保護，而這些金鑰需要螢幕鎖定。如要使用 %1$s，請設定螢幕鎖定。</string>
+    <string name="screen_lock_text">%1$s 的所有金鑰都存放在手機的 StrongBox 或 TEE 中，而這些金鑰需要螢幕鎖定。如要使用 %1$s，請設定螢幕鎖定。</string>
     <string name="screen_lock_destroyed_heading">金鑰已銷毀</string>
     <string name="screen_lock_destroyed">移除螢幕鎖定時，Android 已銷毀 %1$s 的所有金鑰。你在 %1$s 中現有的密碼金鑰和 TOTP 驗證碼已無法使用。</string>
     <string name="screen_lock_button">設定螢幕鎖定</string>
@@ -358,14 +358,14 @@
     <string name="settings_start_view">%1$s 開啟時顯示的分頁。TOTP 驗證碼關閉期間，%1$s 一律在「密碼金鑰」分頁開啟。</string>
     <string name="strongbox_probe_banner">正在測試 StrongBox 支援情況：%1$d/%2$d</string>
     <string name="settings_hardware_heading">硬體功能</string>
-    <string name="settings_hardware_explanation">%1$s 會測試這支手機的安全晶片 (StrongBox) 可以存放哪些類型的金鑰。在支援的情況下，新金鑰會存放在 StrongBox 中，否則會受手機的受信任的執行環境 (TEE) 保護。%1$s 也會檢查每個新的密碼金鑰和驗證碼，並在 Android 更新後重新測試。現有的金鑰會保留在原處。</string>
+    <string name="settings_hardware_explanation">%1$s 會測試這支手機的安全晶片 (StrongBox) 可以存放哪些類型的金鑰。StrongBox 是一塊獨立晶片，其設計甚至能抵禦實體攻擊；受信任的執行環境 (TEE) 則是主處理器中受保護的區域。在支援的情況下，新金鑰會存放在 StrongBox 中，否則會存放在 TEE 中。%1$s 也會檢查每個新的密碼金鑰和驗證碼，並在 Android 更新後重新測試。現有的金鑰會保留在原處。</string>
     <string name="hardware_kind_codes">驗證碼 (%1$s)</string>
     <string name="hardware_state_unknown">尚未測試</string>
     <string name="hardware_state_testing">測試中…</string>
     <string name="hardware_retest">重新測試</string>
     <string name="hardware_retest_a11y">重新測試 StrongBox 支援情況</string>
-    <string name="info_passkeys_intro">密碼金鑰可讓你不必輸入密碼就能登入應用程式和網站。%1$s 會盡可能將每個密碼金鑰的私密金鑰存放在 StrongBox 中，否則由 TEE 保護。這是這支手機所能提供的最高等級保護，足以媲美實體安全金鑰。</string>
-    <string name="info_keltkey_passkeys">密碼金鑰的私密金鑰直接在 StrongBox 或 TEE 中產生，因此從未存在於其他任何地方。詳情請參閱「%1$s」。</string>
+    <string name="info_passkeys_intro">密碼金鑰可讓你不必輸入密碼就能登入應用程式和網站。%1$s 會盡可能將每個密碼金鑰的私密金鑰存放在 StrongBox 中，否則存放在 TEE 中。這是這支手機所能提供的最高等級保護，足以媲美實體安全金鑰。</string>
+    <string name="info_keltkey_passkeys">KeltKey 直接在 StrongBox 或 TEE 中產生密碼金鑰的私密金鑰，因此該金鑰從未存在於其他任何地方。詳情請參閱「%1$s」。</string>
     <string name="info_keltkey_codes">TOTP 驗證碼的金鑰來自外部，例如網站的 QR 圖碼、手動輸入的金鑰或其他驗證器應用程式。匯入後，就無法從這支手機匯出。不過其他地方仍有副本：網站也知道這個金鑰，因為它是共用的秘密；其來源也可能仍保有它。詳情請參閱「%1$s」。</string>
     <string name="settings_provider_intro">只有在 Android 設定中將 %1$s 開啟為密碼金鑰提供者時，應用程式和瀏覽器才能使用你的 %1$s 密碼金鑰。%1$s 可與你的密碼管理工具搭配使用，密碼仍由密碼管理工具填入：</string>
     <string name="info_licenses_heading">開放原始碼授權</string>

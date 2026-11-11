@@ -11,10 +11,10 @@
     <string name="security_level_unknown_secure">StrongBox eller TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey opbevarer adgangsnøglen beskyttet af denne telefons StrongBox eller TEE, uden eksport, synkronisering eller sikkerhedskopi. Sørg for, at du kan logge ind selv uden denne telefon, for eksempel med en fysisk sikkerhedsnøgle, med KeltKey på en anden telefon eller med genoprettelseskoder.</string>
+    <string name="create_entry_description">KeltKey opbevarer adgangsnøglen i denne telefons StrongBox eller TEE. Adgangsnøglen kan ikke eksporteres, synkroniseres eller sikkerhedskopieres. Sørg for, at du kan logge ind selv uden denne telefon, for eksempel med en fysisk sikkerhedsnøgle eller med KeltKey på en anden enhed.</string>
     <string name="prompt_create_title">Opret adgangsnøgle til %1$s</string>
     <string name="prompt_get_title">Log ind på %1$s</string>
-    <string name="prompt_strongbox_failed">StrongBox mislykkedes for denne nøgle. Bekræft igen, så nøglen i stedet beskyttes af TEE.</string>
+    <string name="prompt_strongbox_failed">StrongBox mislykkedes for denne nøgle. Bekræft igen, så nøglen i stedet opbevares i TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Appen eller websitet sendte en ugyldig anmodning om en adgangsnøgle.</string>
@@ -24,26 +24,26 @@
     <string name="error_asset_links_unavailable">KeltKey kunne ikke tjekke websitets app-links. Sørg for, at du er online, og prøv igen.</string>
     <string name="error_no_screen_lock">KeltKey kræver en skærmlås (PIN-kode, mønster eller adgangskode). Konfigurer en i telefonens Indstillinger, og prøv igen.</string>
     <string name="error_not_allowed">Bekræftelsen mislykkedes eller tog for lang tid. Prøv igen senere.</string>
-    <string name="error_key_invalidated">Denne adgangsnøgle blev ødelagt, da skærmlåsen blev fjernet. Slet den i KeltKey, og registrer en ny.</string>
-    <string name="error_software_key_refused">Den private nøgle kunne ikke beskyttes af telefonens StrongBox eller TEE, så KeltKey afviste at oprette adgangsnøglen.</string>
-    <string name="error_key_generation_failed">KeltKey kunne ikke oprette en nøgle beskyttet af telefonens StrongBox eller TEE. Prøv igen.</string>
+    <string name="error_key_invalidated">Android ødelagde denne adgangsnøgle, da skærmlåsen blev fjernet. Slet den i KeltKey, og registrer en ny.</string>
+    <string name="error_software_key_refused">Adgangsnøglens private nøgle kunne kun gemmes uden for telefonens StrongBox og TEE, så KeltKey afviste den.</string>
+    <string name="error_key_generation_failed">KeltKey kunne ikke oprette en nøgle i telefonens StrongBox eller TEE. Prøv igen.</string>
     <string name="error_credential_not_found">Denne adgangsnøgle er ikke længere tilgængelig i KeltKey.</string>
     <string name="error_welcome_not_accepted">Før du opretter en adgangsnøgle, skal du åbne KeltKey og bekræfte, at du kan logge ind selv uden denne telefon.</string>
     <string name="error_internal">Der opstod en fejl i KeltKey. Prøv igen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="info_tagline">En FIDO2-sikkerhedsnøgle og TOTP-godkendelsesapp til Android. %1$s opbevarer dine adgangsnøgler og de hemmelige nøgler til dine TOTP-koder i denne telefons sikkerhedschip (StrongBox) eller beskyttet af dens pålidelige eksekveringsmiljø (TEE), og de kan ikke eksporteres.</string>
+    <string name="info_tagline">%1$s er en FIDO2-sikkerhedsnøgle og TOTP-godkendelsesapp til Android. Appen opbevarer dine adgangsnøgler og de hemmelige nøgler til dine TOTP-koder i denne telefons sikkerhedschip (StrongBox) eller i dens pålidelige eksekveringsmiljø (TEE).</string>
     <string name="info_why_heading">Hvorfor</string>
     <string name="info_why_intro">Synkroniserede adgangsnøgler (f.eks. i Google Adgangskodeadministrator eller iCloud-nøglering) er praktiske, men deres private nøgler kan kopieres til andre enheder og ligger på en cloudkonto. %1$s gør det modsatte og fungerer som en fysisk sikkerhedsnøgle:</string>
-    <string name="info_why_points">• Hver nøgle opbevares i denne telefons sikkerhedschip (StrongBox), hvor det er muligt, og ellers er den beskyttet af denne telefons pålidelige eksekveringsmiljø (TEE).\n• Nøglerne kan ikke eksporteres: Der er ingen eksport, ingen cloudsynkronisering og ingen sikkerhedskopifil.\n• Mister du telefonen, mister du nøglerne.</string>
-    <string name="info_why_codes">%1$s kan også vise TOTP-koder for websites, der ikke tilbyder adgangsnøgler. Den hemmelige nøgle til hver kode er beskyttet på samme måde og kan heller ikke eksporteres.</string>
+    <string name="info_why_points">• Hver nøgle opbevares i StrongBox, hvor det er muligt, og ellers i TEE.\n• StrongBox og TEE udleverer aldrig en nøgle, heller ikke til KeltKey. Derfor kan du hverken eksportere, synkronisere eller sikkerhedskopiere dine nøgler.\n• Hvis du mister denne telefon, mister du dens nøgler.</string>
+    <string name="info_why_codes">%1$s kan også vise TOTP-koder for websites, der ikke tilbyder adgangsnøgler. %1$s beskytter den hemmelige nøgle til hver kode på samme måde, så heller ikke den nøgle kan du eksportere.</string>
     <string name="info_title">Info</string>
-    <string name="warning_heading">Advarsel: Der er ingen sikkerhedskopi</string>
-    <string name="welcome_reset">Alle adgangsnøgler og TOTP-koder i %1$s ødelægges permanent, hvis du:\n• afinstallerer %1$s,\n• bruger »Ryd lagerplads« på appen,\n• gendanner fabriksindstillingerne på denne telefon,\n• får denne telefon ryddet af din enhedsadministrator,\n• får din skærmlås nulstillet af en enhedsadministrator eller en politik for arbejdsprofilen, eller\n• fjerner skærmlåsen.</string>
+    <string name="warning_heading">Advarsel: ingen sikkerhedskopi</string>
+    <string name="welcome_reset">Alle adgangsnøgler og TOTP-koder i %1$s ødelægges permanent, hvis:\n• du afinstallerer %1$s,\n• du bruger »Ryd lagerplads« på appen,\n• du gendanner fabriksindstillingerne på denne telefon,\n• din enhedsadministrator rydder denne telefon,\n• en enhedsadministrator eller en politik for arbejdsprofilen nulstiller din skærmlås, eller\n• du fjerner skærmlåsen.</string>
     <string name="welcome_safe">Det er derimod sikkert at tilføje et fingeraftryk eller ændre skærmlåsens PIN-kode, mønster eller adgangskode. Dine adgangsnøgler og TOTP-koder virker fortsat.</string>
-    <string name="welcome_no_backup">Ligesom med en fysisk sikkerhedsnøgle eller en fysisk kodenøgle er der ingen sikkerhedskopi. Sørg for, at du kan logge ind på hver konto, du bruger med %1$s, selv uden denne telefon, for eksempel med en fysisk sikkerhedsnøgle eller en fysisk kodenøgle, med %1$s på en anden telefon eller med genoprettelseskoder, som du opbevarer et sikkert sted. %1$s gør det nemmere på denne telefon, men må aldrig være din eneste måde at logge ind på.</string>
-    <string name="welcome_sync">Hvis du vil have dine adgangsnøgler synkroniseret, skal du i stedet bruge den adgangskodeadministrator, der følger med denne telefon, og til synkroniserede TOTP-koder en godkendelsesapp, der synkroniserer. %1$s deler bevidst aldrig nøgler og sigter mod samme sikkerhedsniveau som en fysisk sikkerhedsnøgle eller en fysisk kodenøgle.</string>
-    <string name="welcome_confirm">Jeg forlader mig ikke på %1$s alene: Jeg sørger for, at jeg kan logge ind på hver konto, hvor jeg bruger adgangsnøgler eller TOTP-koder fra %1$s, selv uden denne telefon, for eksempel med en fysisk sikkerhedsnøgle eller en fysisk kodenøgle, med %1$s på en anden telefon eller med genoprettelseskoder, som jeg opbevarer et sikkert sted.</string>
+    <string name="welcome_no_backup">Ligesom med en fysisk sikkerhedsnøgle eller en fysisk kodenøgle kan du ikke sikkerhedskopiere dine nøgler. Sørg for, at du kan logge ind på hver konto, du bruger med %1$s, selv uden denne telefon, for eksempel med en fysisk sikkerhedsnøgle eller en fysisk kodenøgle, med %1$s på en anden enhed eller med genoprettelseskoder, som du opbevarer et sikkert sted. %1$s gør det nemmere på denne telefon, men må aldrig være din eneste måde at logge ind på.</string>
+    <string name="welcome_sync">Hvis du vil have dine adgangsnøgler synkroniseret, skal du i stedet bruge den adgangskodeadministrator, der følger med denne telefon, og til synkroniserede TOTP-koder en godkendelsesapp, der synkroniserer. %1$s holder bevidst hver nøgle låst inde i denne telefons hardware, så ingen nøgle nogensinde kan deles, præcis som med en fysisk sikkerhedsnøgle eller en fysisk kodenøgle.</string>
+    <string name="welcome_confirm">Jeg forlader mig ikke på %1$s alene: Jeg sørger for, at jeg kan logge ind på hver konto, hvor jeg bruger adgangsnøgler eller TOTP-koder fra %1$s, selv uden denne telefon, for eksempel med en fysisk sikkerhedsnøgle eller en fysisk kodenøgle, med %1$s på en anden enhed eller med genoprettelseskoder, som jeg opbevarer et sikkert sted.</string>
     <string name="welcome_confirmed_on">Bekræftet den %1$s:</string>
     <string name="continue_button">Fortsæt</string>
     <string name="warning_accepted">Accepteret</string>
@@ -63,7 +63,7 @@
     <string name="info_computer_steps">1. Log ind på websitet i computerens browser, og vælg at tilføje en adgangsnøgle. Når browseren tilbyder at bruge en telefon eller en anden enhed, skal du vælge det. Browseren viser så en QR-kode.\n2. Scan QR-koden med denne telefons kamera. Bluetooth skal være aktiveret på begge enheder.\n3. Vælg %1$s på telefonen (hvis den ikke vises, skal du først trykke på »Gem på en anden måde«), og bekræft med dit fingeraftryk, dit ansigt eller din skærmlås.</string>
     <string name="attestation_heading">Attestering</string>
     <string name="attestation_toggle">Send attestering, når et website beder om det</string>
-    <string name="attestation_explanation">Når indstillingen er aktiveret, beviser %1$s over for et website, at din adgangsnøgle opbevares i telefonens sikkerhedschip (StrongBox) eller er beskyttet af dens pålidelige eksekveringsmiljø (TEE) og ikke kan eksporteres, præcis som en fysisk sikkerhedsnøgle gør. For at gøre dette signerer telefonen registreringen med sit eget certifikat, som enhver sikkerhedschip gør. Websites, der modtager attesteringen, kan muligvis se, at flere adgangsnøgler er registreret på samme telefon.</string>
+    <string name="attestation_explanation">Når indstillingen er aktiveret, beviser %1$s over for et website, at din adgangsnøgle opbevares i telefonens sikkerhedschip (StrongBox) eller i dens pålidelige eksekveringsmiljø (TEE) og ikke kan eksporteres, præcis som en fysisk sikkerhedsnøgle gør. For at gøre dette signerer telefonen registreringen med sit eget certifikat, som enhver sikkerhedschip gør. Websites, der modtager attesteringen, kan muligvis se, at flere adgangsnøgler er registreret på samme telefon.</string>
     <string name="attestation_explanation_turn_off">Hvis du ikke ønsker det, skal du deaktivere attestering, før du registrerer dig på et website. %1$s fungerer så ikke længere helt som en fysisk sikkerhedsnøgle, fordi den ikke længere tilbyder attestering. Hvis et website afviser registreringen af den grund, skal du aktivere attestering og prøve igen.</string>
     <string name="no_credential_manager_heading">Credential Manager er ikke tilgængelig</string>
     <string name="no_credential_manager">Denne telefon har ikke Androids Credential Manager, som %1$s skal bruge for at fungere som udbyder af adgangsnøgler, så %1$s kan ikke bruges i øjeblikket.</string>
@@ -89,11 +89,11 @@
     <string name="explain_dismiss">lukke forklaringen</string>
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">Denne adgangsnøgles private nøgle opbevares i telefonens separate sikkerhedschip (StrongBox) og kan ikke eksporteres, heller ikke af KeltKey. For at få den ud skulle man for eksempel slibe chippen op og undersøge den med lasere.</string>
-    <string name="explain_tee">Denne adgangsnøgles private nøgle er beskyttet af telefonens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey.</string>
-    <string name="explain_unknown_secure">Denne adgangsnøgles private nøgle opbevares i telefonens sikkerhedschip (StrongBox) eller er beskyttet af dens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey. KeltKey kunne ikke afgøre hvilken.</string>
-    <string name="explain_attested">Da denne adgangsnøgle blev registreret, attesterede %1$s over for websitet, at dens private nøgle er beskyttet af denne telefons StrongBox eller TEE og ikke kan eksporteres.</string>
-    <string name="explain_attested_via_client">Da denne adgangsnøgle blev registreret, attesterede %1$s over for browseren, at dens private nøgle er beskyttet af denne telefons StrongBox eller TEE og ikke kan eksporteres. Det er ikke sikkert, at browseren har videregivet dette til websitet.</string>
-    <string name="explain_broken">Denne adgangsnøgle vises stadig i KeltKey, men dens private nøgle, som var beskyttet af telefonens StrongBox eller TEE, er væk, så du kan ikke længere logge ind med den.</string>
+    <string name="explain_tee">Denne adgangsnøgles private nøgle opbevares i telefonens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey.</string>
+    <string name="explain_unknown_secure">Denne adgangsnøgles private nøgle opbevares i telefonens sikkerhedschip (StrongBox) eller i dens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey. KeltKey kunne ikke afgøre hvilken.</string>
+    <string name="explain_attested">Da denne adgangsnøgle blev registreret, attesterede %1$s over for websitet, at dens private nøgle opbevares i denne telefons StrongBox eller TEE og ikke kan eksporteres.</string>
+    <string name="explain_attested_via_client">Da denne adgangsnøgle blev registreret, attesterede %1$s over for browseren, at dens private nøgle opbevares i denne telefons StrongBox eller TEE og ikke kan eksporteres. Det er ikke sikkert, at browseren har videregivet dette til websitet.</string>
+    <string name="explain_broken">Denne adgangsnøgle vises stadig i KeltKey, men dens private nøgle, som blev opbevaret i telefonens StrongBox eller TEE, er væk, så du kan ikke længere logge ind med den.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Gendan</string>
     <string name="delete_now">Slet nu</string>
@@ -138,9 +138,9 @@
     <string name="refresh_icon_busy">Opdaterer websitets ikon</string>
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">Denne kodes nøgle opbevares i telefonens separate sikkerhedschip (StrongBox) og kan ikke eksporteres, heller ikke af KeltKey. For at få den ud skulle man for eksempel slibe chippen op og undersøge den med lasere.</string>
-    <string name="explain_code_tee">Denne kodes nøgle er beskyttet af telefonens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey.</string>
-    <string name="explain_code_unknown_secure">Denne kodes nøgle opbevares i telefonens sikkerhedschip (StrongBox) eller er beskyttet af dens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey. KeltKey kunne ikke afgøre hvilken.</string>
-    <string name="explain_code_broken">Denne post vises stadig i KeltKey, men dens nøgle, som var beskyttet af telefonens StrongBox eller TEE, er væk, så KeltKey kan ikke længere vise dens koder.</string>
+    <string name="explain_code_tee">Denne kodes nøgle opbevares i telefonens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey.</string>
+    <string name="explain_code_unknown_secure">Denne kodes nøgle opbevares i telefonens sikkerhedschip (StrongBox) eller i dens pålidelige eksekveringsmiljø (TEE) og kan ikke eksporteres, heller ikke af KeltKey. KeltKey kunne ikke afgøre hvilken.</string>
+    <string name="explain_code_broken">Denne post vises stadig i KeltKey, men dens nøgle, som blev opbevaret i telefonens StrongBox eller TEE, er væk, så KeltKey kan ikke længere vise dens koder.</string>
     <string name="explain_code_sha1">Websitet bruger SHA-1 til sine koder, som de fleste websites. De kendte svagheder ved SHA-1 påvirker ikke denne brug.</string>
     <string name="explain_code_sha256">Websitet bruger SHA-256 til sine koder. Den er nyere end SHA-1, som de fleste websites bruger.</string>
     <string name="explain_code_sha512">Websitet bruger SHA-512 til sine koder. Den er nyere end SHA-1, som de fleste websites bruger.</string>
@@ -205,7 +205,7 @@
     <string name="origin_detail_typed">Indtastet manuelt</string>
     <string name="origin_detail_imported">Importeret fra en anden godkendelsesapp</string>
     <string name="copies_title">Hvor der kan findes kopier af denne nøgle</string>
-    <string name="copies_keltkey">KeltKey opbevarer denne nøgle beskyttet af telefonens StrongBox eller TEE. Den kan ikke eksporteres, heller ikke af KeltKey.</string>
+    <string name="copies_keltkey">KeltKey opbevarer denne nøgle i telefonens StrongBox eller TEE. Nøglen kan ikke eksporteres, heller ikke af KeltKey.</string>
     <string name="copies_however">Nøglen kan dog stadig findes andre steder:</string>
     <string name="copies_imported_camera">Nøglen blev importeret fra en anden godkendelsesapp, som stadig har den og kan eksportere den igen. Eksportens QR-kode blev vist på en skærm, så der kan stadig findes et screenshot eller et foto af den.</string>
     <string name="copies_imported_gallery">Nøglen blev importeret fra en anden godkendelsesapp, som stadig har den og kan eksportere den igen. Eksporten kom som en billedfil: medmindre den er slettet alle steder, også fra cloudsynkronisering, galleriets papirkurv og sikkerhedskopier, kan nøglerne til alle dens konti stadig kopieres fra den.</string>
@@ -269,7 +269,7 @@
     <string name="code_manage_a11y">administrere koden</string>
     <string name="add_code">Tilføj kode</string>
     <string name="code_backup_reminder">Husk også at scanne QR-koden eller indtaste den hemmelige nøgle på en anden enhed med KeltKey eller at gemme websitets gendannelseskoder.</string>
-    <string name="code_import_description">KeltKey opbevarer de importerede koder beskyttet af telefonens StrongBox eller TEE. De kan ikke eksporteres igen senere. Hvis du vil have en sikkerhedskopi, så behold dem i din anden godkendelsesapp, tilføj dem på en anden enhed med KeltKey, eller gem websitenes gendannelseskoder.</string>
+    <string name="code_import_description">KeltKey opbevarer de importerede koder i telefonens StrongBox eller TEE. De kan ikke eksporteres igen senere. Hvis du vil have en sikkerhedskopi, så behold dem i din anden godkendelsesapp, tilføj dem på en anden enhed med KeltKey, eller gem websitenes gendannelseskoder.</string>
     <string name="text_title">Angiv kodeoplysninger</string>
     <string name="secret_label">Hemmelig nøgle</string>
     <string name="issuer_label">Udsteder</string>
@@ -290,9 +290,9 @@
     <string name="show_code">Vis kode</string>
     <string name="show_new_code">Vis ny kode</string>
     <string name="code_confirm">Bekræft</string>
-    <string name="code_error_software">Nøglen kunne ikke beskyttes af telefonens StrongBox eller TEE, så KeltKey afviste koden.</string>
+    <string name="code_error_software">Denne kodes nøgle kunne kun gemmes uden for telefonens StrongBox og TEE, så KeltKey afviste den.</string>
     <string name="code_error_selftest">Telefonens hardware beregnede en forkert kode, så KeltKey tilføjede den ikke.</string>
-    <string name="code_error_import">KeltKey kunne ikke importere nøglen, så den er beskyttet af telefonens StrongBox eller TEE. Prøv igen.</string>
+    <string name="code_error_import">KeltKey kunne ikke importere nøglen til telefonens StrongBox eller TEE. Prøv igen.</string>
     <string name="code_error_save">KeltKey kunne ikke gemme koden. Prøv igen.</string>
     <string name="code_error_internal">Der opstod en fejl i KeltKey. Prøv igen.</string>
     <string name="camera_title">Scan QR-kode</string>
@@ -314,7 +314,7 @@
         <item quantity="other">%d koder importeret.</item>
     </plurals>
     <string name="import_batch_progress">QR-kode %1$d af %2$d er scannet. Scan den næste QR-kode i eksporten.</string>
-    <string name="import_batch_duplicate">Denne QR-kode er allerede scannet.</string>
+    <string name="import_batch_duplicate">Du har allerede scannet denne QR-kode.</string>
     <string name="export_waiting_strongbox">Venter på StrongBox-testen…</string>
     <string name="export_strongbox_unfinished">StrongBox-testen kunne ikke afsluttes, så KeltKey tilføjede ikke noget fra denne eksport. Tilføj den igen senere.</string>
     <string name="import_title">Importér koder</string>
@@ -356,11 +356,11 @@
     <string name="settings_provider_heading">Udbyder af adgangsnøgler</string>
     <string name="provider_off_card">%1$s er deaktiveret som udbyder af adgangsnøgler, så websites kan ikke bruge dine %1$s-adgangsnøgler.</string>
     <string name="provider_off_card_dismiss">Luk</string>
-    <string name="info_codes_intro">TOTP-koder er de engangskoder, som mange websites beder om, når du logger ind. Hvis de er aktiveret i %2$s, opbevarer %1$s hver kodes hemmelige nøgle i StrongBox, hvor det er muligt, og ellers er den beskyttet af TEE. Det er den bedste beskyttelse, denne telefon kan give, og den kan sammenlignes med en fysisk kodenøgle. Hver kode vises først, når du har bekræftet med dit fingeraftryk, dit ansigt eller din skærmlås.</string>
+    <string name="info_codes_intro">TOTP-koder er de engangskoder, som mange websites beder om, når du logger ind. Hvis de er aktiveret i %2$s, opbevarer %1$s hver kodes hemmelige nøgle i StrongBox, hvor det er muligt, og ellers i TEE. Det er den bedste beskyttelse, denne telefon kan give, og den kan sammenlignes med en fysisk kodenøgle. Hver kode vises først, når du har bekræftet med dit fingeraftryk, dit ansigt eller din skærmlås.</string>
     <string name="info_codes_add_heading">Sådan tilføjer du en kode</string>
     <string name="info_codes_add">1. Når et website viser en QR-kode til en godkendelsesapp, skal du trykke på + i visningen Koder i %1$s og scanne den.\n2. I stedet for at scanne kan du trykke på »Brug tekst i stedet« for at indtaste den hemmelige nøgle eller på »Brug et billede i stedet« for at vælge et billede af QR-koden.\n3. Hvis du vil flytte koder fra Google Authenticator, skal du scanne dens eksport-QR-koder på samme måde.</string>
     <string name="screen_lock_heading">Skærmlås påkrævet</string>
-    <string name="screen_lock_text">Alle nøgler i %1$s er beskyttet af telefonens StrongBox eller TEE, og de kræver en skærmlås. Konfigurer en skærmlås for at bruge %1$s.</string>
+    <string name="screen_lock_text">Alle nøgler i %1$s opbevares i telefonens StrongBox eller TEE, og de kræver en skærmlås. Konfigurer en skærmlås for at bruge %1$s.</string>
     <string name="screen_lock_destroyed_heading">Nøgler ødelagt</string>
     <string name="screen_lock_destroyed">Da skærmlåsen blev fjernet, ødelagde Android alle nøgler i %1$s. Dine eksisterende adgangsnøgler og TOTP-koder i %1$s virker ikke længere.</string>
     <string name="screen_lock_button">Konfigurer skærmlås</string>
@@ -371,14 +371,14 @@
     <string name="settings_start_view">Den fane, %1$s viser, når appen åbnes. Så længe TOTP-koder er deaktiveret, åbner %1$s altid på Adgangsnøgler.</string>
     <string name="strongbox_probe_banner">Tester StrongBox-understøttelse: %1$d af %2$d</string>
     <string name="settings_hardware_heading">Hardwarefunktioner</string>
-    <string name="settings_hardware_explanation">%1$s tester, hvilke typer nøgler telefonens sikkerhedschip (StrongBox) kan opbevare. Nye nøgler lægges i StrongBox, hvor det understøttes, og beskyttes ellers af telefonens pålidelige eksekveringsmiljø (TEE). %1$s tjekker også hver ny adgangsnøgle og kode og tester igen efter en Android-opdatering. Eksisterende nøgler bliver, hvor de er.</string>
+    <string name="settings_hardware_explanation">%1$s tester, hvilke typer nøgler telefonens sikkerhedschip (StrongBox) kan opbevare. StrongBox er en separat chip, der er bygget til at modstå selv fysiske angreb; det pålidelige eksekveringsmiljø (TEE) er et beskyttet område i hovedprocessoren. Nye nøgler lægges i StrongBox, hvor det understøttes, og ellers i TEE. %1$s tjekker også hver ny adgangsnøgle og kode og tester igen efter en Android-opdatering. Eksisterende nøgler bliver, hvor de er.</string>
     <string name="hardware_kind_codes">Koder (%1$s)</string>
     <string name="hardware_state_unknown">Ikke testet endnu</string>
     <string name="hardware_state_testing">Tester…</string>
     <string name="hardware_retest">Test igen</string>
     <string name="hardware_retest_a11y">Test StrongBox-understøttelse igen</string>
-    <string name="info_passkeys_intro">Med adgangsnøgler kan du logge ind i apps og på websites uden adgangskode. %1$s opbevarer hver adgangsnøgles private nøgle i StrongBox, hvor det er muligt, og ellers er den beskyttet af TEE. Det er den bedste beskyttelse, denne telefon kan give, og den kan sammenlignes med en fysisk sikkerhedsnøgle.</string>
-    <string name="info_keltkey_passkeys">En adgangsnøgles private nøgle oprettes i StrongBox eller TEE og har derfor aldrig eksisteret andre steder. Du kan se flere oplysninger under %1$s.</string>
+    <string name="info_passkeys_intro">Med adgangsnøgler kan du logge ind i apps og på websites uden adgangskode. %1$s opbevarer hver adgangsnøgles private nøgle i StrongBox, hvor det er muligt, og ellers i TEE. Det er den bedste beskyttelse, denne telefon kan give, og den kan sammenlignes med en fysisk sikkerhedsnøgle.</string>
+    <string name="info_keltkey_passkeys">KeltKey opretter en adgangsnøgles private nøgle i StrongBox eller TEE, så den nøgle har aldrig eksisteret andre steder. Du kan se flere oplysninger under %1$s.</string>
     <string name="info_keltkey_codes">En TOTP-kodes hemmelige nøgle kommer udefra, f.eks. fra websitets QR-kode, en indtastet hemmelighed eller en anden godkendelsesapp. Når den er importeret, kan den ikke eksporteres fra denne telefon. Men der findes kopier andre steder: Websitet kender også nøglen, fordi den er en delt hemmelighed, og den kilde, den kom fra, har den måske stadig. Du kan se flere oplysninger under %1$s.</string>
     <string name="settings_provider_intro">Apps og browsere kan kun bruge dine %1$s-adgangsnøgler, mens %1$s er aktiveret som udbyder af adgangsnøgler i Androids indstillinger. %1$s fungerer sammen med din adgangskodeadministrator, som fortsat udfylder dine adgangskoder:</string>
     <string name="info_licenses_heading">Open source-licenser</string>

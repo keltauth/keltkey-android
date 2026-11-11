@@ -13,10 +13,10 @@
     <string name="security_level_unknown_secure">StrongBox atau TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey menyimpan kunci sandi dalam keadaan dilindungi oleh StrongBox atau TEE ponsel ini, tanpa ekspor, sinkronisasi, atau pencadangan. Pastikan Anda tetap dapat login tanpa ponsel ini, misalnya dengan kunci keamanan fisik, KeltKey di ponsel lain, atau kode pemulihan.</string>
+    <string name="create_entry_description">KeltKey menyimpan kunci sandi di StrongBox atau TEE ponsel ini. Kunci sandi tidak dapat diekspor, disinkronkan, atau dicadangkan. Pastikan Anda tetap dapat login tanpa ponsel ini, misalnya dengan kunci keamanan fisik atau dengan KeltKey di perangkat lain.</string>
     <string name="prompt_create_title">Buat kunci sandi untuk %1$s</string>
     <string name="prompt_get_title">Login ke %1$s</string>
-    <string name="prompt_strongbox_failed">StrongBox gagal untuk kunci ini. Konfirmasi lagi agar kunci dilindungi oleh TEE sebagai gantinya.</string>
+    <string name="prompt_strongbox_failed">StrongBox gagal untuk kunci ini. Konfirmasi lagi agar kunci disimpan di TEE sebagai gantinya.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Aplikasi atau situs mengirim permintaan kunci sandi yang tidak valid.</string>
@@ -26,26 +26,26 @@
     <string name="error_asset_links_unavailable">KeltKey tidak dapat memeriksa link aplikasi situs. Pastikan Anda online, lalu coba lagi.</string>
     <string name="error_no_screen_lock">KeltKey memerlukan kunci layar (PIN, pola, atau sandi). Setel kunci layar di Setelan ponsel, lalu coba lagi.</string>
     <string name="error_not_allowed">Verifikasi gagal atau waktu habis. Coba lagi nanti.</string>
-    <string name="error_key_invalidated">Kunci sandi ini dimusnahkan saat kunci layar dihapus. Hapus kunci sandi ini di KeltKey dan daftarkan kunci sandi baru.</string>
-    <string name="error_software_key_refused">Kunci tidak dapat dilindungi oleh StrongBox atau TEE ponsel, sehingga KeltKey menolak membuat kunci sandi.</string>
-    <string name="error_key_generation_failed">KeltKey tidak dapat membuat kunci yang dilindungi oleh StrongBox atau TEE ponsel. Coba lagi.</string>
+    <string name="error_key_invalidated">Android memusnahkan kunci sandi ini saat kunci layar dihapus. Hapus kunci sandi ini di KeltKey dan daftarkan kunci sandi baru.</string>
+    <string name="error_software_key_refused">Kunci pribadi kunci sandi hanya dapat disimpan di luar StrongBox dan TEE ponsel, sehingga KeltKey menolak kunci tersebut.</string>
+    <string name="error_key_generation_failed">KeltKey tidak dapat membuat kunci di StrongBox atau TEE ponsel. Coba lagi.</string>
     <string name="error_credential_not_found">Kunci sandi ini tidak lagi tersedia di KeltKey.</string>
     <string name="error_welcome_not_accepted">Sebelum membuat kunci sandi, buka KeltKey dan konfirmasi bahwa Anda tetap dapat login meskipun tanpa ponsel ini.</string>
     <string name="error_internal">Terjadi masalah di KeltKey. Coba lagi.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="info_tagline">Kunci keamanan FIDO2 dan autentikator TOTP untuk Android. %1$s menyimpan kunci sandi Anda dan kunci rahasia kode TOTP Anda di chip keamanan (StrongBox) ponsel ini atau dilindungi oleh Trusted Execution Environment (TEE) ponsel, dan semuanya tidak dapat diekspor.</string>
+    <string name="info_tagline">%1$s adalah kunci keamanan FIDO2 dan autentikator TOTP untuk Android. Aplikasi ini menyimpan kunci sandi Anda dan kunci rahasia kode TOTP Anda di chip keamanan (StrongBox) ponsel ini atau di Trusted Execution Environment (TEE) ponsel.</string>
     <string name="info_why_heading">Mengapa</string>
     <string name="info_why_intro">Kunci sandi yang disinkronkan (misalnya di Pengelola Sandi Google atau iCloud Keychain) memang praktis, tetapi kunci pribadinya dapat disalin ke perangkat lain dan disimpan di akun cloud. %1$s mengambil pendekatan sebaliknya dan berperilaku seperti kunci keamanan fisik:</string>
-    <string name="info_why_points">• Setiap kunci disimpan di chip keamanan (StrongBox) ponsel ini jika memungkinkan; jika tidak, kunci dilindungi oleh Trusted Execution Environment (TEE) ponsel ini.\n• Kunci tidak dapat diekspor: tidak ada ekspor, sinkronisasi cloud, maupun file cadangan.\n• Ponsel hilang, kunci pun hilang.</string>
-    <string name="info_why_codes">%1$s juga dapat menampilkan kode TOTP untuk situs yang tidak menawarkan kunci sandi. Kunci rahasia setiap kode dilindungi dengan cara yang sama dan juga tidak dapat diekspor.</string>
+    <string name="info_why_points">• Setiap kunci disimpan di StrongBox jika memungkinkan; jika tidak, di TEE.\n• StrongBox dan TEE tidak pernah melepaskan kunci, bahkan ke KeltKey. Karena itu, Anda tidak dapat mengekspor, menyinkronkan, atau mencadangkan kunci Anda.\n• Jika Anda kehilangan ponsel ini, Anda kehilangan kuncinya.</string>
+    <string name="info_why_codes">%1$s juga dapat menampilkan kode TOTP untuk situs yang tidak menawarkan kunci sandi. %1$s melindungi kunci rahasia setiap kode dengan cara yang sama, sehingga Anda juga tidak dapat mengekspor kunci itu.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Peringatan: tidak ada cadangan</string>
-    <string name="welcome_reset">Semua kunci sandi dan kode TOTP %1$s akan musnah secara permanen jika Anda:\n• meng-uninstal %1$s,\n• menggunakan “Hapus penyimpanan” untuk aplikasi ini,\n• mereset ponsel ini ke setelan pabrik,\n• membiarkan administrator perangkat menghapus total ponsel ini,\n• membiarkan administrator perangkat atau kebijakan profil kerja mereset kunci layar Anda, atau\n• menghapus kunci layar.</string>
+    <string name="welcome_reset">Semua kunci sandi dan kode TOTP %1$s akan musnah secara permanen jika:\n• Anda meng-uninstal %1$s,\n• Anda menggunakan “Hapus penyimpanan” untuk aplikasi ini,\n• Anda mereset ponsel ini ke setelan pabrik,\n• administrator perangkat menghapus total ponsel ini,\n• administrator perangkat atau kebijakan profil kerja mereset kunci layar Anda, atau\n• Anda menghapus kunci layar.</string>
     <string name="welcome_safe">Sebaliknya, menambahkan sidik jari atau mengubah PIN, pola, atau sandi kunci layar aman dilakukan: kunci sandi dan kode TOTP Anda tetap berfungsi.</string>
-    <string name="welcome_no_backup">Sama seperti kunci keamanan fisik atau token keamanan hardware, tidak ada cadangan. Pastikan Anda tetap dapat login ke setiap akun yang Anda gunakan dengan %1$s meskipun tanpa ponsel ini, misalnya dengan kunci keamanan fisik atau token keamanan hardware, dengan %1$s di ponsel lain, atau dengan kode pemulihan yang disimpan di tempat yang aman. %1$s menambah kenyamanan di ponsel ini, tetapi tidak boleh menjadi satu-satunya cara Anda login.</string>
-    <string name="welcome_sync">Jika Anda ingin kunci sandi disinkronkan, gunakan pengelola sandi bawaan ponsel ini sebagai gantinya, dan untuk kode TOTP yang disinkronkan, gunakan aplikasi autentikator yang melakukan sinkronisasi. %1$s sengaja tidak pernah membagikan kunci, dengan tujuan mencapai tingkat keamanan yang sama seperti kunci keamanan fisik atau token keamanan hardware.</string>
-    <string name="welcome_confirm">Saya tidak mengandalkan %1$s saja: saya memastikan bahwa saya tetap dapat login ke setiap akun tempat saya menggunakan kunci sandi atau kode TOTP %1$s, meskipun tanpa ponsel ini, misalnya dengan kunci keamanan fisik atau token keamanan hardware, dengan %1$s di ponsel lain, atau dengan kode pemulihan yang disimpan di tempat yang aman.</string>
+    <string name="welcome_no_backup">Sama seperti kunci keamanan fisik atau token keamanan hardware, Anda tidak dapat mencadangkan kunci Anda. Pastikan Anda tetap dapat login ke setiap akun yang Anda gunakan dengan %1$s meskipun tanpa ponsel ini, misalnya dengan kunci keamanan fisik atau token keamanan hardware, dengan %1$s di perangkat lain, atau dengan kode pemulihan yang disimpan di tempat yang aman. %1$s menambah kenyamanan di ponsel ini, tetapi tidak boleh menjadi satu-satunya cara Anda login.</string>
+    <string name="welcome_sync">Jika Anda ingin kunci sandi disinkronkan, gunakan pengelola sandi bawaan ponsel ini sebagai gantinya, dan untuk kode TOTP yang disinkronkan, gunakan aplikasi autentikator yang melakukan sinkronisasi. %1$s sengaja mengunci setiap kunci di dalam hardware ponsel ini, sehingga tidak ada kunci yang dapat dibagikan, sama seperti kunci keamanan fisik atau token keamanan hardware.</string>
+    <string name="welcome_confirm">Saya tidak mengandalkan %1$s saja: saya memastikan bahwa saya tetap dapat login ke setiap akun tempat saya menggunakan kunci sandi atau kode TOTP %1$s, meskipun tanpa ponsel ini, misalnya dengan kunci keamanan fisik atau token keamanan hardware, dengan %1$s di perangkat lain, atau dengan kode pemulihan yang disimpan di tempat yang aman.</string>
     <string name="welcome_confirmed_on">Dikonfirmasi pada %1$s:</string>
     <string name="continue_button">Lanjutkan</string>
     <string name="warning_accepted">Diterima</string>
@@ -65,7 +65,7 @@
     <string name="info_computer_steps">1. Di browser komputer, login ke situs dan pilih untuk menambahkan kunci sandi. Saat browser menawarkan untuk menggunakan ponsel atau perangkat lain, pilih opsi tersebut; browser akan menampilkan kode QR.\n2. Pindai kode QR dengan kamera ponsel ini. Bluetooth harus diaktifkan di kedua perangkat.\n3. Di ponsel, pilih %1$s (jika tidak tercantum, ketuk “Simpan dengan cara lain” terlebih dahulu) dan konfirmasi dengan sidik jari, wajah, atau kunci layar.</string>
     <string name="attestation_heading">Atestasi</string>
     <string name="attestation_toggle">Kirim atestasi saat situs memintanya</string>
-    <string name="attestation_explanation">Jika aktif, %1$s membuktikan kepada situs bahwa kunci sandi Anda disimpan di chip keamanan (StrongBox) ponsel Anda atau dilindungi oleh Trusted Execution Environment (TEE) ponsel dan tidak dapat diekspor, sama seperti kunci keamanan fisik. Untuk melakukannya, ponsel Anda menandatangani pendaftaran dengan sertifikatnya sendiri, seperti yang dilakukan setiap chip keamanan. Situs yang menerimanya mungkin dapat mengetahui bahwa beberapa kunci sandi didaftarkan di ponsel yang sama.</string>
+    <string name="attestation_explanation">Jika aktif, %1$s membuktikan kepada situs bahwa kunci sandi Anda disimpan di chip keamanan (StrongBox) ponsel Anda atau di Trusted Execution Environment (TEE) ponsel dan tidak dapat diekspor, sama seperti kunci keamanan fisik. Untuk melakukannya, ponsel Anda menandatangani pendaftaran dengan sertifikatnya sendiri, seperti yang dilakukan setiap chip keamanan. Situs yang menerimanya mungkin dapat mengetahui bahwa beberapa kunci sandi didaftarkan di ponsel yang sama.</string>
     <string name="attestation_explanation_turn_off">Jika Anda tidak menginginkannya, nonaktifkan atestasi sebelum mendaftar di situs. %1$s kemudian tidak lagi berfungsi persis seperti kunci keamanan fisik, karena tidak lagi menawarkan atestasi. Jika situs menolak pendaftaran karena hal ini, aktifkan atestasi, lalu coba lagi.</string>
     <string name="no_credential_manager_heading">Credential Manager tidak tersedia</string>
     <string name="no_credential_manager">Ponsel ini tidak menyediakan Credential Manager Android, yang diperlukan %1$s agar dapat berfungsi sebagai penyedia kunci sandi, sehingga %1$s tidak dapat digunakan untuk saat ini.</string>
@@ -91,11 +91,11 @@
     <string name="explain_dismiss">menutup penjelasan</string>
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">Kunci pribadi dari kunci sandi ini disimpan di chip keamanan terpisah (StrongBox) di ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey. Untuk mengeluarkannya, perlu sesuatu seperti mengikis chip hingga terbuka dan memeriksanya dengan laser.</string>
-    <string name="explain_tee">Kunci pribadi dari kunci sandi ini dilindungi oleh Trusted Execution Environment (TEE) ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey.</string>
-    <string name="explain_unknown_secure">Kunci pribadi dari kunci sandi ini disimpan di chip keamanan (StrongBox) ponsel ini atau dilindungi oleh Trusted Execution Environment (TEE) ponsel dan tidak dapat diekspor, bahkan oleh KeltKey. KeltKey tidak dapat menentukan yang mana.</string>
-    <string name="explain_attested">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada situs bahwa kunci pribadinya dilindungi oleh StrongBox atau TEE ponsel ini dan tidak dapat diekspor.</string>
-    <string name="explain_attested_via_client">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada browser bahwa kunci pribadinya dilindungi oleh StrongBox atau TEE ponsel ini dan tidak dapat diekspor. Browser mungkin meneruskan informasi ini ke situs, mungkin juga tidak.</string>
-    <string name="explain_broken">Kunci sandi ini masih tercantum di KeltKey, tetapi kunci pribadinya, yang dilindungi oleh StrongBox atau TEE ponsel, sudah tidak ada, sehingga kunci sandi ini tidak dapat lagi digunakan untuk login.</string>
+    <string name="explain_tee">Kunci pribadi dari kunci sandi ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey.</string>
+    <string name="explain_unknown_secure">Kunci pribadi dari kunci sandi ini disimpan di chip keamanan (StrongBox) ponsel ini atau di Trusted Execution Environment (TEE) ponsel dan tidak dapat diekspor, bahkan oleh KeltKey. KeltKey tidak dapat menentukan yang mana.</string>
+    <string name="explain_attested">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada situs bahwa kunci pribadinya disimpan di StrongBox atau TEE ponsel ini dan tidak dapat diekspor.</string>
+    <string name="explain_attested_via_client">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada browser bahwa kunci pribadinya disimpan di StrongBox atau TEE ponsel ini dan tidak dapat diekspor. Browser mungkin meneruskan informasi ini ke situs, mungkin juga tidak.</string>
+    <string name="explain_broken">Kunci sandi ini masih tercantum di KeltKey, tetapi kunci pribadinya, yang disimpan di StrongBox atau TEE ponsel, sudah tidak ada, sehingga kunci sandi ini tidak dapat lagi digunakan untuk login.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Pulihkan</string>
     <string name="delete_now">Hapus sekarang</string>
@@ -137,9 +137,9 @@
     <string name="refresh_icon_busy">Memuat ulang ikon situs</string>
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">Kunci dari kode ini disimpan di chip keamanan terpisah (StrongBox) di ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey. Untuk mengeluarkannya, perlu sesuatu seperti mengikis chip hingga terbuka dan memeriksanya dengan laser.</string>
-    <string name="explain_code_tee">Kunci dari kode ini dilindungi oleh Trusted Execution Environment (TEE) ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey.</string>
-    <string name="explain_code_unknown_secure">Kunci dari kode ini disimpan di chip keamanan (StrongBox) ponsel ini atau dilindungi oleh Trusted Execution Environment (TEE) ponsel dan tidak dapat diekspor, bahkan oleh KeltKey. KeltKey tidak dapat menentukan yang mana.</string>
-    <string name="explain_code_broken">Entri ini masih tercantum di KeltKey, tetapi kuncinya, yang dilindungi oleh StrongBox atau TEE ponsel, sudah tidak ada, sehingga KeltKey tidak dapat lagi menampilkan kode untuk entri ini.</string>
+    <string name="explain_code_tee">Kunci dari kode ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey.</string>
+    <string name="explain_code_unknown_secure">Kunci dari kode ini disimpan di chip keamanan (StrongBox) ponsel ini atau di Trusted Execution Environment (TEE) ponsel dan tidak dapat diekspor, bahkan oleh KeltKey. KeltKey tidak dapat menentukan yang mana.</string>
+    <string name="explain_code_broken">Entri ini masih tercantum di KeltKey, tetapi kuncinya, yang disimpan di StrongBox atau TEE ponsel, sudah tidak ada, sehingga KeltKey tidak dapat lagi menampilkan kode untuk entri ini.</string>
     <string name="explain_code_sha1">Situs ini menggunakan SHA-1 untuk kodenya, seperti sebagian besar situs. Kelemahan SHA-1 yang sudah diketahui tidak memengaruhi penggunaan ini.</string>
     <string name="explain_code_sha256">Situs ini menggunakan SHA-256 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
     <string name="explain_code_sha512">Situs ini menggunakan SHA-512 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
@@ -201,7 +201,7 @@
     <string name="origin_detail_typed">Diketik secara manual</string>
     <string name="origin_detail_imported">Diimpor dari aplikasi autentikator lain</string>
     <string name="copies_title">Tempat salinan kunci ini mungkin ada</string>
-    <string name="copies_keltkey">KeltKey menyimpan kunci ini dalam keadaan dilindungi oleh StrongBox atau TEE ponsel. Kunci ini tidak dapat diekspor, bahkan oleh KeltKey.</string>
+    <string name="copies_keltkey">KeltKey menyimpan kunci ini di StrongBox atau TEE ponsel. Kunci ini tidak dapat diekspor, bahkan oleh KeltKey.</string>
     <string name="copies_however">Namun, kunci mungkin masih ada di tempat lain:</string>
     <string name="copies_imported_camera">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Kode QR ekspor ditampilkan di layar, jadi screenshot atau fotonya mungkin masih ada.</string>
     <string name="copies_imported_gallery">Kunci ini diimpor dari aplikasi autentikator lain, yang masih menyimpannya dan dapat mengekspornya lagi. Ekspor datang sebagai file gambar: selama file belum dihapus di mana pun, termasuk sinkronisasi cloud, sampah galeri, dan cadangan, kunci semua akunnya masih dapat disalin darinya.</string>
@@ -262,7 +262,7 @@
     <string name="code_manage_a11y">mengelola kode</string>
     <string name="add_code">Tambahkan kode</string>
     <string name="code_backup_reminder">Jangan lupa pindai juga kode QR atau masukkan kunci rahasia di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
-    <string name="code_import_description">KeltKey menyimpan kode yang diimpor dalam keadaan dilindungi oleh StrongBox atau TEE ponsel Anda. Kode tidak dapat diekspor lagi nanti. Untuk menyimpan cadangan, biarkan kode di aplikasi autentikator lain Anda, tambahkan di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
+    <string name="code_import_description">KeltKey menyimpan kode yang diimpor di StrongBox atau TEE ponsel Anda. Kode tidak dapat diekspor lagi nanti. Untuk menyimpan cadangan, biarkan kode di aplikasi autentikator lain Anda, tambahkan di perangkat lain yang menjalankan KeltKey, atau simpan kode pemulihan situs.</string>
     <string name="text_title">Masukkan detail kode</string>
     <string name="secret_label">Kunci rahasia</string>
     <string name="issuer_label">Penerbit</string>
@@ -283,9 +283,9 @@
     <string name="show_code">Tampilkan kode</string>
     <string name="show_new_code">Tampilkan kode baru</string>
     <string name="code_confirm">Konfirmasi</string>
-    <string name="code_error_software">Kunci tidak dapat dilindungi oleh StrongBox atau TEE ponsel, sehingga KeltKey menolak kode tersebut.</string>
+    <string name="code_error_software">Kunci dari kode ini hanya dapat disimpan di luar StrongBox dan TEE ponsel, sehingga KeltKey menolak kunci tersebut.</string>
     <string name="code_error_selftest">Hardware ponsel ini menghitung kode yang salah, sehingga KeltKey tidak menambahkannya.</string>
-    <string name="code_error_import">KeltKey tidak dapat mengimpor kunci sehingga dilindungi oleh StrongBox atau TEE ponsel. Coba lagi.</string>
+    <string name="code_error_import">KeltKey tidak dapat mengimpor kunci ke StrongBox atau TEE ponsel. Coba lagi.</string>
     <string name="code_error_save">KeltKey tidak dapat menyimpan kode. Coba lagi.</string>
     <string name="code_error_internal">Terjadi masalah di KeltKey. Coba lagi.</string>
     <string name="camera_title">Pindai kode QR</string>
@@ -306,7 +306,7 @@
         <item quantity="other">%d kode diimpor.</item>
     </plurals>
     <string name="import_batch_progress">Kode QR %1$d dari %2$d dipindai. Pindai kode QR berikutnya dari ekspor.</string>
-    <string name="import_batch_duplicate">Kode QR ini sudah dipindai.</string>
+    <string name="import_batch_duplicate">Anda sudah memindai kode QR ini.</string>
     <string name="export_waiting_strongbox">Menunggu pengujian StrongBox…</string>
     <string name="export_strongbox_unfinished">Pengujian StrongBox tidak dapat diselesaikan, sehingga KeltKey tidak menambahkan apa pun dari ekspor ini. Tambahkan lagi nanti.</string>
     <string name="import_title">Impor kode</string>
@@ -343,11 +343,11 @@
     <string name="settings_provider_heading">Penyedia kunci sandi</string>
     <string name="provider_off_card">%1$s dinonaktifkan sebagai penyedia kunci sandi, sehingga situs tidak dapat menggunakan kunci sandi %1$s Anda.</string>
     <string name="provider_off_card_dismiss">Tutup</string>
-    <string name="info_codes_intro">Kode TOTP adalah kode sekali pakai yang diminta banyak situs saat Anda login. Jika diaktifkan di %2$s, %1$s menyimpan kunci rahasia setiap kode di StrongBox jika memungkinkan; jika tidak, kunci dilindungi oleh TEE. Ini adalah perlindungan tertinggi yang dapat diberikan ponsel ini, setara dengan token keamanan hardware. Setiap kode hanya ditampilkan setelah Anda mengonfirmasi dengan sidik jari, wajah, atau kunci layar.</string>
+    <string name="info_codes_intro">Kode TOTP adalah kode sekali pakai yang diminta banyak situs saat Anda login. Jika diaktifkan di %2$s, %1$s menyimpan kunci rahasia setiap kode di StrongBox jika memungkinkan; jika tidak, di TEE. Ini adalah perlindungan tertinggi yang dapat diberikan ponsel ini, setara dengan token keamanan hardware. Setiap kode hanya ditampilkan setelah Anda mengonfirmasi dengan sidik jari, wajah, atau kunci layar.</string>
     <string name="info_codes_add_heading">Menambahkan kode</string>
     <string name="info_codes_add">1. Saat situs menampilkan kode QR untuk aplikasi autentikator, ketuk + di tampilan Kode %1$s, lalu pindai kode tersebut.\n2. Selain memindai, Anda dapat mengetuk “Gunakan teks saja” untuk mengetik kunci rahasia, atau “Gunakan gambar saja” untuk memilih gambar kode QR.\n3. Untuk memindahkan kode dari Google Authenticator, pindai kode QR ekspornya dengan cara yang sama.</string>
     <string name="screen_lock_heading">Kunci layar diperlukan</string>
-    <string name="screen_lock_text">Semua kunci %1$s dilindungi oleh StrongBox atau TEE ponsel, dan kunci tersebut memerlukan kunci layar. Setel kunci layar untuk menggunakan %1$s.</string>
+    <string name="screen_lock_text">Semua kunci %1$s disimpan di StrongBox atau TEE ponsel, dan kunci tersebut memerlukan kunci layar. Setel kunci layar untuk menggunakan %1$s.</string>
     <string name="screen_lock_destroyed_heading">Kunci dimusnahkan</string>
     <string name="screen_lock_destroyed">Saat kunci layar dihapus, Android memusnahkan semua kunci %1$s. Kunci sandi dan kode TOTP %1$s yang sudah ada tidak berfungsi lagi.</string>
     <string name="screen_lock_button">Setel kunci layar</string>
@@ -358,14 +358,14 @@
     <string name="settings_start_view">Tab yang ditampilkan %1$s saat dibuka. Selama kode TOTP dinonaktifkan, %1$s selalu terbuka di tab Kunci sandi.</string>
     <string name="strongbox_probe_banner">Menguji dukungan StrongBox: %1$d dari %2$d</string>
     <string name="settings_hardware_heading">Kemampuan hardware</string>
-    <string name="settings_hardware_explanation">%1$s menguji jenis kunci apa saja yang dapat disimpan oleh chip keamanan (StrongBox) ponsel ini. Kunci baru disimpan di StrongBox jika didukung, dan jika tidak, dilindungi oleh Trusted Execution Environment (TEE) ponsel. %1$s juga memeriksa setiap kunci sandi dan kode baru, serta menguji ulang setelah update Android. Kunci yang sudah ada tetap di tempatnya.</string>
+    <string name="settings_hardware_explanation">%1$s menguji jenis kunci apa saja yang dapat disimpan oleh chip keamanan (StrongBox) ponsel ini. StrongBox adalah chip terpisah yang dirancang untuk tahan bahkan terhadap serangan fisik; Trusted Execution Environment (TEE) adalah area terlindungi di prosesor utama. Kunci baru disimpan di StrongBox jika didukung, dan jika tidak, di TEE. %1$s juga memeriksa setiap kunci sandi dan kode baru, serta menguji ulang setelah update Android. Kunci yang sudah ada tetap di tempatnya.</string>
     <string name="hardware_kind_codes">Kode (%1$s)</string>
     <string name="hardware_state_unknown">Belum diuji</string>
     <string name="hardware_state_testing">Menguji…</string>
     <string name="hardware_retest">Uji ulang</string>
     <string name="hardware_retest_a11y">Uji ulang dukungan StrongBox</string>
-    <string name="info_passkeys_intro">Kunci sandi memungkinkan Anda login ke aplikasi dan situs tanpa sandi. %1$s menyimpan kunci pribadi setiap kunci sandi di StrongBox jika memungkinkan; jika tidak, kunci dilindungi oleh TEE. Ini adalah perlindungan tertinggi yang dapat diberikan ponsel ini, setara dengan kunci keamanan fisik.</string>
-    <string name="info_keltkey_passkeys">Kunci pribadi kunci sandi dibuat di dalam StrongBox atau TEE, sehingga tidak pernah ada di tempat lain. Untuk detailnya, lihat %1$s.</string>
+    <string name="info_passkeys_intro">Kunci sandi memungkinkan Anda login ke aplikasi dan situs tanpa sandi. %1$s menyimpan kunci pribadi setiap kunci sandi di StrongBox jika memungkinkan; jika tidak, di TEE. Ini adalah perlindungan tertinggi yang dapat diberikan ponsel ini, setara dengan kunci keamanan fisik.</string>
+    <string name="info_keltkey_passkeys">KeltKey membuat kunci pribadi kunci sandi di dalam StrongBox atau TEE, sehingga kunci itu tidak pernah ada di tempat lain. Untuk detailnya, lihat %1$s.</string>
     <string name="info_keltkey_codes">Kunci rahasia kode TOTP berasal dari luar, misalnya dari kode QR situs, rahasia yang diketik, atau aplikasi autentikator lain. Setelah diimpor, kunci tersebut tidak dapat diekspor dari ponsel ini. Namun, salinannya ada di tempat lain: situs juga mengetahui kunci tersebut karena merupakan rahasia bersama, dan sumber asalnya mungkin masih menyimpannya. Untuk detailnya, lihat %1$s.</string>
     <string name="settings_provider_intro">Aplikasi dan browser hanya dapat menggunakan kunci sandi %1$s Anda selama %1$s diaktifkan sebagai penyedia kunci sandi di setelan Android. %1$s bekerja berdampingan dengan pengelola sandi Anda, yang tetap mengisi sandi Anda:</string>
     <string name="info_licenses_heading">Lisensi open source</string>

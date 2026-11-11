@@ -12,10 +12,10 @@
     <string name="security_level_unknown_secure">StrongBox lub TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey przechowuje klucz dostępu chroniony przez moduł StrongBox lub TEE tego telefonu, bez eksportu, synchronizacji i kopii zapasowej. Upewnij się, że zalogujesz się nawet bez tego telefonu, np. fizycznym kluczem bezpieczeństwa, aplikacją KeltKey na innym telefonie lub kodami odzyskiwania.</string>
+    <string name="create_entry_description">KeltKey przechowuje klucz dostępu w module StrongBox lub TEE tego telefonu. Klucza dostępu nie można wyeksportować, zsynchronizować ani zapisać w kopii zapasowej. Upewnij się, że zalogujesz się nawet bez tego telefonu, np. fizycznym kluczem bezpieczeństwa lub aplikacją KeltKey na innym urządzeniu.</string>
     <string name="prompt_create_title">Utwórz klucz dostępu dla %1$s</string>
     <string name="prompt_get_title">Zaloguj się w %1$s</string>
-    <string name="prompt_strongbox_failed">Moduł StrongBox zawiódł dla tego klucza. Potwierdź ponownie, aby klucz był zamiast tego chroniony przez TEE.</string>
+    <string name="prompt_strongbox_failed">Moduł StrongBox zawiódł dla tego klucza. Potwierdź ponownie, aby klucz był zamiast tego przechowywany w TEE.</string>
 
     <!-- Provider errors -->
     <string name="error_invalid_request">Aplikacja lub strona internetowa wysłała nieprawidłowe żądanie klucza dostępu.</string>
@@ -25,26 +25,26 @@
     <string name="error_asset_links_unavailable">KeltKey nie mógł sprawdzić linków do aplikacji tej strony. Upewnij się, że masz połączenie z internetem, i spróbuj ponownie.</string>
     <string name="error_no_screen_lock">KeltKey wymaga blokady ekranu (kodu PIN, wzoru lub hasła). Ustaw ją w Ustawieniach telefonu i spróbuj ponownie.</string>
     <string name="error_not_allowed">Weryfikacja się nie powiodła lub upłynął limit czasu. Spróbuj ponownie później.</string>
-    <string name="error_key_invalidated">Ten klucz dostępu został zniszczony po usunięciu blokady ekranu. Usuń go w KeltKey i zarejestruj nowy.</string>
-    <string name="error_software_key_refused">Nie udało się objąć klucza ochroną modułu StrongBox lub TEE telefonu, dlatego KeltKey odmówił utworzenia klucza dostępu.</string>
-    <string name="error_key_generation_failed">KeltKey nie mógł utworzyć klucza chronionego przez moduł StrongBox lub TEE telefonu. Spróbuj ponownie.</string>
+    <string name="error_key_invalidated">Android zniszczył ten klucz dostępu po usunięciu blokady ekranu. Usuń go w KeltKey i zarejestruj nowy.</string>
+    <string name="error_software_key_refused">Klucz prywatny klucza dostępu można było zapisać tylko poza modułem StrongBox i TEE telefonu, dlatego KeltKey go odrzucił.</string>
+    <string name="error_key_generation_failed">KeltKey nie mógł utworzyć klucza w module StrongBox lub TEE telefonu. Spróbuj ponownie.</string>
     <string name="error_credential_not_found">Ten klucz dostępu nie jest już dostępny w KeltKey.</string>
     <string name="error_welcome_not_accepted">Zanim utworzysz klucz dostępu, otwórz KeltKey i potwierdź, że możesz zalogować się nawet bez tego telefonu.</string>
     <string name="error_internal">W KeltKey coś poszło nie tak. Spróbuj ponownie.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="info_tagline">Klucz bezpieczeństwa FIDO2 i aplikacja uwierzytelniająca TOTP na Androida. %1$s przechowuje Twoje klucze dostępu i tajne klucze Twoich kodów TOTP w module zabezpieczeń (StrongBox) tego telefonu lub chronione przez jego zaufane środowisko wykonawcze (TEE), a nie można ich wyeksportować.</string>
+    <string name="info_tagline">%1$s to klucz bezpieczeństwa FIDO2 i aplikacja uwierzytelniająca TOTP na Androida. Przechowuje Twoje klucze dostępu i tajne klucze Twoich kodów TOTP w module zabezpieczeń (StrongBox) tego telefonu lub w jego zaufanym środowisku wykonawczym (TEE).</string>
     <string name="info_why_heading">Dlaczego</string>
     <string name="info_why_intro">Synchronizowane klucze dostępu (na przykład w Menedżerze haseł Google lub pęku kluczy iCloud) są wygodne, ale ich klucze prywatne można skopiować na inne urządzenia i znajdują się na koncie w chmurze. %1$s działa odwrotnie, jak fizyczny klucz bezpieczeństwa:</string>
-    <string name="info_why_points">• Każdy klucz jest w miarę możliwości przechowywany w module zabezpieczeń (StrongBox) tego telefonu, a w przeciwnym razie chroni go zaufane środowisko wykonawcze (TEE) tego telefonu.\n• Kluczy nie można wyeksportować: nie ma eksportu, synchronizacji w chmurze ani pliku kopii zapasowej.\n• Tracisz telefon, tracisz klucze.</string>
-    <string name="info_why_codes">%1$s może też wyświetlać kody TOTP dla stron, które nie oferują kluczy dostępu. Tajny klucz każdego kodu jest chroniony w ten sam sposób i również nie można go wyeksportować.</string>
+    <string name="info_why_points">• Każdy klucz jest w miarę możliwości przechowywany w module StrongBox, a w przeciwnym razie w TEE.\n• Moduł StrongBox i TEE nigdy nie wydają klucza, nawet aplikacji KeltKey. Dlatego nie możesz wyeksportować swoich kluczy, zsynchronizować ich ani zapisać w kopii zapasowej.\n• Jeśli zgubisz ten telefon, stracisz jego klucze.</string>
+    <string name="info_why_codes">%1$s może też wyświetlać kody TOTP dla stron, które nie oferują kluczy dostępu. %1$s chroni tajny klucz każdego kodu w ten sam sposób, więc tego klucza również nie możesz wyeksportować.</string>
     <string name="info_title">Informacje</string>
-    <string name="warning_heading">Ostrzeżenie: nie ma kopii zapasowej</string>
+    <string name="warning_heading">Ostrzeżenie: brak kopii zapasowej</string>
     <string name="welcome_reset">Wszystkie klucze dostępu i kody TOTP w aplikacji %1$s zostaną trwale zniszczone, jeśli:\n• odinstalujesz aplikację %1$s,\n• użyjesz dla niej opcji „Wyczyść pamięć wewnętrzną”,\n• przywrócisz dane fabryczne tego telefonu,\n• Twój administrator urządzenia wyczyści ten telefon,\n• administrator urządzenia lub zasada profilu służbowego zresetuje Twoją blokadę ekranu albo\n• usuniesz blokadę ekranu.</string>
     <string name="welcome_safe">Dodanie odcisku palca lub zmiana kodu PIN, wzoru albo hasła blokady ekranu jest natomiast bezpieczna: Twoje klucze dostępu i kody TOTP nadal działają.</string>
-    <string name="welcome_no_backup">Tak jak w przypadku fizycznego klucza bezpieczeństwa lub sprzętowego tokena nie ma kopii zapasowej. Upewnij się, że możesz zalogować się na każde konto, którego używasz z %1$s, nawet bez tego telefonu, na przykład za pomocą fizycznego klucza bezpieczeństwa lub sprzętowego tokena, aplikacji %1$s na innym telefonie lub kodów odzyskiwania przechowywanych w bezpiecznym miejscu. %1$s ułatwia logowanie na tym telefonie, ale nigdy nie może być Twoim jedynym sposobem logowania.</string>
-    <string name="welcome_sync">Jeśli chcesz synchronizować klucze dostępu, użyj zamiast tego menedżera haseł dostarczonego z tym telefonem, a w przypadku synchronizowanych kodów TOTP – aplikacji uwierzytelniającej, która je synchronizuje. %1$s celowo nigdy nie udostępnia kluczy, aby zapewnić ten sam poziom bezpieczeństwa co fizyczny klucz bezpieczeństwa lub sprzętowy token.</string>
-    <string name="welcome_confirm">Nie polegam wyłącznie na %1$s: upewniam się, że mogę zalogować się na każde konto, do którego używam kluczy dostępu lub kodów TOTP z %1$s, nawet bez tego telefonu, na przykład za pomocą fizycznego klucza bezpieczeństwa lub sprzętowego tokena, aplikacji %1$s na innym telefonie lub kodów odzyskiwania przechowywanych w bezpiecznym miejscu.</string>
+    <string name="welcome_no_backup">Tak jak w przypadku fizycznego klucza bezpieczeństwa lub sprzętowego tokena nie możesz utworzyć kopii zapasowej swoich kluczy. Upewnij się, że możesz zalogować się na każde konto, którego używasz z %1$s, nawet bez tego telefonu, na przykład za pomocą fizycznego klucza bezpieczeństwa lub sprzętowego tokena, aplikacji %1$s na innym urządzeniu lub kodów odzyskiwania przechowywanych w bezpiecznym miejscu. %1$s ułatwia logowanie na tym telefonie, ale nigdy nie może być Twoim jedynym sposobem logowania.</string>
+    <string name="welcome_sync">Jeśli chcesz synchronizować klucze dostępu, użyj zamiast tego menedżera haseł dostarczonego z tym telefonem, a w przypadku synchronizowanych kodów TOTP – aplikacji uwierzytelniającej, która je synchronizuje. %1$s celowo trzyma każdy klucz zamknięty w sprzęcie tego telefonu, więc żadnego klucza nie można nigdy udostępnić, tak jak w przypadku fizycznego klucza bezpieczeństwa lub sprzętowego tokena.</string>
+    <string name="welcome_confirm">Nie polegam wyłącznie na %1$s: upewniam się, że mogę zalogować się na każde konto, do którego używam kluczy dostępu lub kodów TOTP z %1$s, nawet bez tego telefonu, na przykład za pomocą fizycznego klucza bezpieczeństwa lub sprzętowego tokena, aplikacji %1$s na innym urządzeniu lub kodów odzyskiwania przechowywanych w bezpiecznym miejscu.</string>
     <string name="welcome_confirmed_on">Potwierdzono %1$s:</string>
     <string name="continue_button">Dalej</string>
     <string name="warning_accepted">Zaakceptowano</string>
@@ -64,7 +64,7 @@
     <string name="info_computer_steps">1. W przeglądarce na komputerze zaloguj się na stronie i wybierz dodanie klucza dostępu. Gdy przeglądarka zaproponuje użycie telefonu lub innego urządzenia, wybierz tę opcję – wyświetli się kod QR.\n2. Zeskanuj kod QR aparatem tego telefonu. Na obu urządzeniach musi być włączony Bluetooth.\n3. Na telefonie wybierz %1$s (jeśli nie ma go na liście, najpierw kliknij „Zapisz w inny sposób”) i potwierdź odciskiem palca, twarzą lub blokadą ekranu.</string>
     <string name="attestation_heading">Atestacja</string>
     <string name="attestation_toggle">Wysyłaj atestację, gdy strona o nią poprosi</string>
-    <string name="attestation_explanation">Gdy ta opcja jest włączona, %1$s udowadnia stronie, że Twój klucz dostępu jest przechowywany w układzie zabezpieczeń (StrongBox) Twojego telefonu lub chroniony przez jego zaufane środowisko wykonawcze (TEE) i nie można go wyeksportować, tak jak robi to fizyczny klucz bezpieczeństwa. W tym celu telefon podpisuje rejestrację własnym certyfikatem, jak każdy układ zabezpieczeń. Strony, które otrzymają atestację, mogą rozpoznać, że kilka kluczy dostępu zarejestrowano na tym samym telefonie.</string>
+    <string name="attestation_explanation">Gdy ta opcja jest włączona, %1$s udowadnia stronie, że Twój klucz dostępu jest przechowywany w układzie zabezpieczeń (StrongBox) Twojego telefonu lub w jego zaufanym środowisku wykonawczym (TEE) i nie można go wyeksportować, tak jak robi to fizyczny klucz bezpieczeństwa. W tym celu telefon podpisuje rejestrację własnym certyfikatem, jak każdy układ zabezpieczeń. Strony, które otrzymają atestację, mogą rozpoznać, że kilka kluczy dostępu zarejestrowano na tym samym telefonie.</string>
     <string name="attestation_explanation_turn_off">Jeśli tego nie chcesz, wyłącz atestację przed rejestracją na stronie. %1$s nie działa wtedy dokładnie jak fizyczny klucz bezpieczeństwa, bo nie oferuje już atestacji. Jeśli strona z tego powodu odrzuci rejestrację, włącz atestację i spróbuj ponownie.</string>
     <string name="no_credential_manager_heading">Usługa Credential Manager jest niedostępna</string>
     <string name="no_credential_manager">Ten telefon nie udostępnia usługi Credential Manager systemu Android, której %1$s potrzebuje, aby działać jako dostawca kluczy dostępu, dlatego obecnie nie można używać %1$s.</string>
@@ -90,11 +90,11 @@
     <string name="explain_dismiss">zamknąć objaśnienie</string>
     <string name="explain_a11y">%1$s. %2$s</string>
     <string name="explain_strongbox">Klucz prywatny tego klucza dostępu jest przechowywany w osobnym układzie zabezpieczeń (StrongBox) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. Wydobycie go wymagałoby na przykład rozszlifowania układu i badania go laserami.</string>
-    <string name="explain_tee">Klucz prywatny tego klucza dostępu jest chroniony przez zaufane środowisko wykonawcze (TEE) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey.</string>
-    <string name="explain_unknown_secure">Klucz prywatny tego klucza dostępu jest przechowywany w układzie zabezpieczeń (StrongBox) tego telefonu lub chroniony przez jego zaufane środowisko wykonawcze (TEE) i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. KeltKey nie udało się ustalić, które z nich.</string>
-    <string name="explain_attested">Podczas rejestracji tego klucza dostępu %1$s przekazał stronie atestację potwierdzającą, że jego klucz prywatny jest chroniony przez moduł StrongBox lub TEE tego telefonu i nie można go wyeksportować.</string>
-    <string name="explain_attested_via_client">Podczas rejestracji tego klucza dostępu %1$s przekazał przeglądarce atestację potwierdzającą, że jego klucz prywatny jest chroniony przez moduł StrongBox lub TEE tego telefonu i nie można go wyeksportować. Przeglądarka mogła, ale nie musiała przekazać jej stronie.</string>
-    <string name="explain_broken">Ten klucz dostępu nadal widnieje w KeltKey, ale jego klucz prywatny, który był chroniony przez moduł StrongBox lub TEE telefonu, już nie istnieje, więc nie można się nim już zalogować.</string>
+    <string name="explain_tee">Klucz prywatny tego klucza dostępu jest przechowywany w zaufanym środowisku wykonawczym (TEE) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey.</string>
+    <string name="explain_unknown_secure">Klucz prywatny tego klucza dostępu jest przechowywany w układzie zabezpieczeń (StrongBox) tego telefonu lub w jego zaufanym środowisku wykonawczym (TEE) i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. KeltKey nie udało się ustalić, które z nich.</string>
+    <string name="explain_attested">Podczas rejestracji tego klucza dostępu %1$s przekazał stronie atestację potwierdzającą, że jego klucz prywatny jest przechowywany w module StrongBox lub TEE tego telefonu i nie można go wyeksportować.</string>
+    <string name="explain_attested_via_client">Podczas rejestracji tego klucza dostępu %1$s przekazał przeglądarce atestację potwierdzającą, że jego klucz prywatny jest przechowywany w module StrongBox lub TEE tego telefonu i nie można go wyeksportować. Przeglądarka mogła, ale nie musiała przekazać jej stronie.</string>
+    <string name="explain_broken">Ten klucz dostępu nadal widnieje w KeltKey, ale jego klucz prywatny, który był przechowywany w module StrongBox lub TEE telefonu, już nie istnieje, więc nie można się nim już zalogować.</string>
     <!-- Passkey trash (passkey-trash §8.3) -->
     <string name="restore">Przywróć</string>
     <string name="delete_now">Usuń teraz</string>
@@ -145,9 +145,9 @@
     <string name="refresh_icon_busy">Odświeżanie ikony strony</string>
     <!-- TOTP codes (totp-codes §12) -->
     <string name="explain_code_strongbox">Klucz tego kodu jest przechowywany w osobnym układzie zabezpieczeń (StrongBox) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. Wydobycie go wymagałoby na przykład rozszlifowania układu i badania go laserami.</string>
-    <string name="explain_code_tee">Klucz tego kodu jest chroniony przez zaufane środowisko wykonawcze (TEE) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey.</string>
-    <string name="explain_code_unknown_secure">Klucz tego kodu jest przechowywany w układzie zabezpieczeń (StrongBox) tego telefonu lub chroniony przez jego zaufane środowisko wykonawcze (TEE) i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. KeltKey nie udało się ustalić, które z nich.</string>
-    <string name="explain_code_broken">Ten wpis nadal widnieje w KeltKey, ale jego klucz, który był chroniony przez moduł StrongBox lub TEE telefonu, już nie istnieje, więc KeltKey nie może już wyświetlać jego kodów.</string>
+    <string name="explain_code_tee">Klucz tego kodu jest przechowywany w zaufanym środowisku wykonawczym (TEE) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey.</string>
+    <string name="explain_code_unknown_secure">Klucz tego kodu jest przechowywany w układzie zabezpieczeń (StrongBox) tego telefonu lub w jego zaufanym środowisku wykonawczym (TEE) i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. KeltKey nie udało się ustalić, które z nich.</string>
+    <string name="explain_code_broken">Ten wpis nadal widnieje w KeltKey, ale jego klucz, który był przechowywany w module StrongBox lub TEE telefonu, już nie istnieje, więc KeltKey nie może już wyświetlać jego kodów.</string>
     <string name="explain_code_sha1">Witryna używa SHA-1 do swoich kodów, jak większość witryn. Znane słabości SHA-1 nie mają wpływu na to zastosowanie.</string>
     <string name="explain_code_sha256">Witryna używa SHA-256 do swoich kodów. Jest to algorytm nowszy niż SHA-1, którego używa większość witryn.</string>
     <string name="explain_code_sha512">Witryna używa SHA-512 do swoich kodów. Jest to algorytm nowszy niż SHA-1, którego używa większość witryn.</string>
@@ -218,7 +218,7 @@
     <string name="origin_detail_typed">Wpisany ręcznie</string>
     <string name="origin_detail_imported">Zaimportowany z innej aplikacji uwierzytelniającej</string>
     <string name="copies_title">Gdzie mogą istnieć kopie tego klucza</string>
-    <string name="copies_keltkey">KeltKey przechowuje ten klucz chroniony przez moduł StrongBox lub TEE telefonu. Nie można go wyeksportować – nie może tego zrobić nawet KeltKey.</string>
+    <string name="copies_keltkey">KeltKey przechowuje ten klucz w module StrongBox lub TEE telefonu. Klucza nie można wyeksportować – nie może tego zrobić nawet KeltKey.</string>
     <string name="copies_however">Klucz może jednak nadal istnieć w innych miejscach:</string>
     <string name="copies_imported_camera">Klucz został zaimportowany z innej aplikacji uwierzytelniającej, która nadal go przechowuje i może go ponownie wyeksportować. Kod QR eksportu był wyświetlany na ekranie, więc może nadal istnieć jego zrzut ekranu lub zdjęcie.</string>
     <string name="copies_imported_gallery">Klucz został zaimportowany z innej aplikacji uwierzytelniającej, która nadal go przechowuje i może go ponownie wyeksportować. Eksport dotarł jako plik obrazu: dopóki nie zostanie usunięty wszędzie, także z synchronizacji w chmurze, kosza galerii i kopii zapasowych, nadal można z niego skopiować klucze wszystkich jego kont.</string>
@@ -288,7 +288,7 @@
     <string name="code_manage_a11y">zarządzać kodem</string>
     <string name="add_code">Dodaj kod</string>
     <string name="code_backup_reminder">Pamiętaj, aby zeskanować kod QR lub wpisać tajny klucz także na innym urządzeniu z KeltKey albo zapisać kody odzyskiwania witryny.</string>
-    <string name="code_import_description">KeltKey przechowuje zaimportowane kody chronione przez moduł StrongBox lub TEE telefonu. Później nie można ich ponownie wyeksportować. Aby mieć kopię zapasową, zostaw je w innej aplikacji uwierzytelniającej, dodaj je na innym urządzeniu z KeltKey albo zapisz kody odzyskiwania witryn.</string>
+    <string name="code_import_description">KeltKey przechowuje zaimportowane kody w module StrongBox lub TEE telefonu. Później nie można ich ponownie wyeksportować. Aby mieć kopię zapasową, zostaw je w innej aplikacji uwierzytelniającej, dodaj je na innym urządzeniu z KeltKey albo zapisz kody odzyskiwania witryn.</string>
     <string name="text_title">Wpisz dane kodu</string>
     <string name="secret_label">Tajny klucz</string>
     <string name="issuer_label">Wystawca</string>
@@ -309,9 +309,9 @@
     <string name="show_code">Pokaż kod</string>
     <string name="show_new_code">Pokaż nowy kod</string>
     <string name="code_confirm">Potwierdź</string>
-    <string name="code_error_software">Nie udało się objąć klucza ochroną modułu StrongBox lub TEE telefonu, dlatego KeltKey odrzucił kod.</string>
+    <string name="code_error_software">Klucz tego kodu można było zapisać tylko poza modułem StrongBox i TEE telefonu, dlatego KeltKey go odrzucił.</string>
     <string name="code_error_selftest">Sprzęt tego telefonu obliczył nieprawidłowy kod, dlatego KeltKey go nie dodał.</string>
-    <string name="code_error_import">KeltKey nie mógł zaimportować klucza tak, aby był chroniony przez moduł StrongBox lub TEE telefonu. Spróbuj ponownie.</string>
+    <string name="code_error_import">KeltKey nie mógł zaimportować klucza do modułu StrongBox lub TEE telefonu. Spróbuj ponownie.</string>
     <string name="code_error_save">KeltKey nie mógł zapisać kodu. Spróbuj ponownie.</string>
     <string name="code_error_internal">W KeltKey coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="camera_title">Zeskanuj kod QR</string>
@@ -387,11 +387,11 @@
     <string name="settings_provider_heading">Dostawca kluczy dostępu</string>
     <string name="provider_off_card">%1$s jest wyłączony jako dostawca kluczy dostępu, więc strony nie mogą używać Twoich kluczy dostępu z aplikacji %1$s.</string>
     <string name="provider_off_card_dismiss">Zamknij</string>
-    <string name="info_codes_intro">Kody TOTP to jednorazowe kody, o które wiele stron prosi podczas logowania. Jeśli są włączone w %2$s, %1$s przechowuje tajny klucz każdego kodu w miarę możliwości w module StrongBox, a w przeciwnym razie chroni go TEE. To najwyższa ochrona, jaką może zapewnić ten telefon, porównywalna ze sprzętowym tokenem. Każdy kod jest wyświetlany dopiero po potwierdzeniu odciskiem palca, twarzą lub blokadą ekranu.</string>
+    <string name="info_codes_intro">Kody TOTP to jednorazowe kody, o które wiele stron prosi podczas logowania. Jeśli są włączone w %2$s, %1$s przechowuje tajny klucz każdego kodu w miarę możliwości w module StrongBox, a w przeciwnym razie w TEE. To najwyższa ochrona, jaką może zapewnić ten telefon, porównywalna ze sprzętowym tokenem. Każdy kod jest wyświetlany dopiero po potwierdzeniu odciskiem palca, twarzą lub blokadą ekranu.</string>
     <string name="info_codes_add_heading">Dodawanie kodu</string>
     <string name="info_codes_add">1. Gdy strona wyświetli kod QR dla aplikacji uwierzytelniającej, kliknij + w widoku Kody w aplikacji %1$s i zeskanuj go.\n2. Zamiast skanować, możesz kliknąć „Zamiast tego użyj tekstu”, aby wpisać tajny klucz, lub „Zamiast tego użyj obrazu”, aby wybrać obraz kodu QR.\n3. Aby przenieść kody z Google Authenticator, zeskanuj w ten sam sposób jego kody QR eksportu.</string>
     <string name="screen_lock_heading">Wymagana blokada ekranu</string>
-    <string name="screen_lock_text">Wszystkie klucze aplikacji %1$s są chronione przez moduł StrongBox lub TEE telefonu i wymagają blokady ekranu. Ustaw blokadę ekranu, aby używać aplikacji %1$s.</string>
+    <string name="screen_lock_text">Wszystkie klucze aplikacji %1$s są przechowywane w module StrongBox lub TEE telefonu i wymagają blokady ekranu. Ustaw blokadę ekranu, aby używać aplikacji %1$s.</string>
     <string name="screen_lock_destroyed_heading">Klucze zniszczone</string>
     <string name="screen_lock_destroyed">Po usunięciu blokady ekranu Android zniszczył wszystkie klucze aplikacji %1$s. Twoje istniejące klucze dostępu i kody TOTP w aplikacji %1$s już nie działają.</string>
     <string name="screen_lock_button">Ustaw blokadę ekranu</string>
@@ -402,14 +402,14 @@
     <string name="settings_start_view">Karta, którą aplikacja %1$s pokazuje po otwarciu. Dopóki kody TOTP są wyłączone, aplikacja %1$s zawsze otwiera się na karcie Klucze dostępu.</string>
     <string name="strongbox_probe_banner">Testowanie obsługi modułu StrongBox: %1$d z %2$d</string>
     <string name="settings_hardware_heading">Możliwości sprzętu</string>
-    <string name="settings_hardware_explanation">Aplikacja %1$s testuje, jakie rodzaje kluczy może przechowywać układ zabezpieczeń (StrongBox) tego telefonu. Nowe klucze trafiają do modułu StrongBox, jeśli jest on obsługiwany, a w przeciwnym razie są chronione przez zaufane środowisko wykonawcze (TEE) telefonu. Aplikacja %1$s sprawdza też każdy nowy klucz dostępu i kod oraz testuje ponownie po aktualizacji systemu Android. Istniejące klucze pozostają tam, gdzie są.</string>
+    <string name="settings_hardware_explanation">Aplikacja %1$s testuje, jakie rodzaje kluczy może przechowywać układ zabezpieczeń (StrongBox) tego telefonu. StrongBox to oddzielny układ zaprojektowany tak, aby wytrzymać nawet ataki fizyczne; zaufane środowisko wykonawcze (TEE) to chroniony obszar głównego procesora. Nowe klucze trafiają do modułu StrongBox, jeśli jest on obsługiwany, a w przeciwnym razie do TEE. Aplikacja %1$s sprawdza też każdy nowy klucz dostępu i kod oraz testuje ponownie po aktualizacji systemu Android. Istniejące klucze pozostają tam, gdzie są.</string>
     <string name="hardware_kind_codes">Kody (%1$s)</string>
     <string name="hardware_state_unknown">Jeszcze nie przetestowano</string>
     <string name="hardware_state_testing">Testowanie…</string>
     <string name="hardware_retest">Przetestuj ponownie</string>
     <string name="hardware_retest_a11y">Przetestuj ponownie obsługę modułu StrongBox</string>
-    <string name="info_passkeys_intro">Klucze dostępu pozwalają logować się w aplikacjach i na stronach bez hasła. %1$s przechowuje klucz prywatny każdego klucza dostępu w miarę możliwości w module StrongBox, a w przeciwnym razie chroni go TEE. To najwyższa ochrona, jaką może zapewnić ten telefon, porównywalna z fizycznym kluczem bezpieczeństwa.</string>
-    <string name="info_keltkey_passkeys">Klucz prywatny klucza dostępu powstaje w module StrongBox lub TEE, więc nigdy nie istniał nigdzie indziej. Szczegóły znajdziesz w sekcji %1$s.</string>
+    <string name="info_passkeys_intro">Klucze dostępu pozwalają logować się w aplikacjach i na stronach bez hasła. %1$s przechowuje klucz prywatny każdego klucza dostępu w miarę możliwości w module StrongBox, a w przeciwnym razie w TEE. To najwyższa ochrona, jaką może zapewnić ten telefon, porównywalna z fizycznym kluczem bezpieczeństwa.</string>
+    <string name="info_keltkey_passkeys">KeltKey tworzy klucz prywatny klucza dostępu w module StrongBox lub TEE, więc ten klucz nigdy nie istniał nigdzie indziej. Szczegóły znajdziesz w sekcji %1$s.</string>
     <string name="info_keltkey_codes">Tajny klucz kodu TOTP pochodzi z zewnątrz, na przykład z kodu QR strony, wpisanego sekretu lub innej aplikacji uwierzytelniającej. Po zaimportowaniu nie można go wyeksportować z tego telefonu. Istnieją jednak kopie w innych miejscach: strona też zna klucz, bo jest to wspólny sekret, a źródło, z którego pochodzi, może go nadal mieć. Szczegóły znajdziesz w sekcji %1$s.</string>
     <string name="settings_provider_intro">Aplikacje i przeglądarki mogą używać Twoich kluczy dostępu z %1$s tylko wtedy, gdy %1$s jest włączony jako dostawca kluczy dostępu w ustawieniach Androida. %1$s działa obok Twojego menedżera haseł, który nadal wypełnia Twoje hasła:</string>
     <string name="info_licenses_heading">Licencje open source</string>

@@ -4,7 +4,7 @@
 
 # KeltKey
 
-**A FIDO2 security key and TOTP authenticator for Android. KeltKey keeps your passkeys and the secret keys of your TOTP codes in your phone's security chip (StrongBox) or protected by its trusted execution environment (TEE), and they cannot be exported.**
+**KeltKey is a FIDO2 security key and TOTP authenticator for Android. It keeps your passkeys and the secret keys of your TOTP codes in your phone's security chip (StrongBox) or in its trusted execution environment (TEE).**
 
 KeltKey is in beta and not yet in an app store. For how it is built and how it works inside, see the [technical README](TECHNICAL.md).
 
@@ -12,19 +12,19 @@ KeltKey is in beta and not yet in an app store. For how it is built and how it w
 
 Synced passkeys (for example in Google Password Manager or iCloud Keychain) are convenient, but their private keys can be copied to other devices and live in a cloud account. KeltKey takes the opposite approach and behaves like a physical security key:
 
-- Each key is kept in the phone's security chip (**StrongBox**) where possible; otherwise it is protected by the phone's trusted execution environment (**TEE**).
-- Keys **cannot be exported**: there is no export, no cloud sync and no backup file.
-- Lose the phone, lose the keys.
+- Each key is kept in the phone's security chip (**StrongBox**) where possible, otherwise in the phone's trusted execution environment (**TEE**). StrongBox is a separate chip built to resist even physical attacks; the TEE is a protected area of the main processor.
+- StrongBox and the TEE never release a key, not even to KeltKey. So you **cannot export** your keys, sync them or back them up.
+- If you lose the phone, you lose its keys.
 
-KeltKey can also show TOTP codes for sites that offer no passkey. The secret key of each code is protected the same way and cannot be exported either.
+KeltKey can also show TOTP codes for sites that offer no passkey. It protects the secret key of each code the same way, so you cannot export that key either.
 
 KeltKey does not store passwords. Keep using your password manager for them; KeltKey works next to it.
 
-## There is no backup
+## No backup
 
-Just like with a physical security key or a hardware security token, there is no backup. **Make sure you can sign in to every account you use with KeltKey even without the phone KeltKey is installed on**, for example with a physical security key or a hardware security token, with KeltKey on another phone, or with recovery codes kept in a safe place. KeltKey adds convenience on that phone, but it must never be your only way to sign in.
+Just like with a physical security key or a hardware security token, your keys cannot be backed up. **Make sure you can sign in to every account you use with KeltKey even without the phone KeltKey is installed on**, for example with a physical security key or a hardware security token, with KeltKey on another device, or with recovery codes kept in a safe place. KeltKey adds convenience on that phone, but it must never be your only way to sign in.
 
-If you want your passkeys synced, use the password manager that comes with your phone instead, and for synced TOTP codes an authenticator app that syncs. KeltKey deliberately never shares keys, aiming for the same level of security as a physical security key or a hardware security token.
+If you want your passkeys synced, use the password manager that comes with your phone instead, and for synced TOTP codes an authenticator app that syncs. KeltKey deliberately keeps every key locked in your phone's hardware, so no key can ever be shared, just like with a physical security key or a hardware security token.
 
 KeltKey asks you to confirm this on its Welcome page before it adds any passkey or TOTP code, and again whenever the wording of that confirmation changes. See also [how you can lose your passkeys and TOTP codes](#how-you-can-lose-your-passkeys-and-totp-codes).
 
@@ -52,7 +52,7 @@ Until KeltKey is published, you install the beta build, which Android shows as *
 ## Setting up
 
 1. **Open KeltKey.** If the phone has no screen lock, KeltKey asks you to set one first: all its keys need a screen lock. Tap **Set screen lock**, set one and return.
-2. **Welcome page.** Read the warning that there is no backup. Tick **I do not rely on KeltKey alone: …** and tap **Continue**. Until you do, KeltKey creates no passkeys and adds no TOTP codes.
+2. **Welcome page.** Read the warning that your keys cannot be backed up. Tick **I do not rely on KeltKey alone: …** and tap **Continue**. Until you do, KeltKey creates no passkeys and adds no TOTP codes.
 3. **Setup step.** Tap **Open passkey settings** (or go to *Settings › Passwords, passkeys & accounts*).
    - Leave your password manager as the *Preferred service*.
    - Turn on **KeltKey Beta** under *Additional services*. Android limits how many services can be on at once, usually 5.
@@ -147,18 +147,18 @@ The **(i)** button at the top of every tab opens the Info page with help on Kelt
 
 ## How you can lose your passkeys and TOTP codes
 
-⚠️ All KeltKey passkeys and TOTP codes are **permanently destroyed** if you:
+⚠️ All KeltKey passkeys and TOTP codes are **permanently destroyed** if:
 
-- uninstall KeltKey,
-- use *Clear storage* on it,
-- factory-reset the phone,
-- have the phone wiped by your device administrator,
-- have your screen lock reset by a device administrator or work-profile policy, or
-- **remove the screen lock**.
+- you uninstall KeltKey,
+- you use *Clear storage* on it,
+- you factory-reset the phone,
+- your device administrator wipes the phone,
+- a device administrator or work-profile policy resets your screen lock, or
+- you **remove the screen lock**.
 
 Adding a fingerprint or changing the PIN, pattern or password of the screen lock, on the other hand, is safe: your passkeys and TOTP codes keep working.
 
-There is no backup. **Make sure you can sign in to every account you use with KeltKey even without the phone KeltKey is installed on**, for example with a physical security key or a hardware security token, with KeltKey on another phone, or with recovery codes kept in a safe place. For a TOTP code, keep the site's recovery codes, or add the same code to KeltKey on another phone while the site still shows its QR code: KeltKey cannot export it.
+Your keys cannot be backed up. **Make sure you can sign in to every account you use with KeltKey even without the phone KeltKey is installed on**, for example with a physical security key or a hardware security token, with KeltKey on another device, or with recovery codes kept in a safe place. For a TOTP code, keep the site's recovery codes, or add the same code to KeltKey on another device while the site still shows its QR code: KeltKey cannot export it.
 
 ## Privacy
 

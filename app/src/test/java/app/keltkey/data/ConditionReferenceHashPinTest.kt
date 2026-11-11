@@ -75,7 +75,7 @@ class ConditionReferenceHashPinTest {
         throw AssertionError("welcome_confirm uses resource syntax this test does not resolve; extend the test")
 
     private companion object {
-        const val REFERENCE_HASH = "c9f1eb3716d057da"
+        const val REFERENCE_HASH = "29a113c1a99e08bc"
 
         // Relative to app/, the Gradle test working directory.
         val MAIN_STRINGS = File("src/main/res/values/strings.xml")
