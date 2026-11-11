@@ -47,7 +47,7 @@ fun WelcomeScreen(onContinue: (String) -> Unit) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AppIntro()
+            KeltKeyIntro()
             WarningCard(stringResource(R.string.warning_heading)) { WarningParagraphs() }
             Row(
                 Modifier

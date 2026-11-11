@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox または TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey は、このスマートフォンの StrongBox または TEE によって保護された状態でパスキーを保管します。パスキーはエクスポート、同期、バックアップできません。このアカウントに、たとえば別のデバイスのパスキーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
+    <string name="create_entry_description">KeltKey は、このスマートフォンの StrongBox または TEE によって保護された状態でパスキーを保管します。パスキーはエクスポート、同期、バックアップできません。たとえば物理的なセキュリティ キー、別のスマートフォンの KeltKey、リカバリー コードを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
     <string name="prompt_create_title">%1$s のパスキーを作成</string>
     <string name="prompt_get_title">%1$s にログイン</string>
     <string name="prompt_strongbox_failed">この鍵では StrongBox が失敗しました。代わりに TEE で鍵を保護するため、もう一度確認してください。</string>
@@ -33,14 +33,18 @@
     <string name="error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
-    <string name="onboarding_what">KeltKey は、このスマートフォンをセキュリティ キーに変えます。すべてのパスキーはスマートフォンのセキュリティ チップ（StrongBox）に保管されるか、その Trusted Execution Environment（TEE）によって保護され、エクスポートすることはできません（KeltKey でもできません）。ハードウェア セキュリティ キーと同じように、同期もバックアップもされません。また、KeltKey は TOTP コード（多くのサイトがログイン時に求めるワンタイム コード）も保存し、その鍵も同じ StrongBox または TEE によって保護されます。</string>
+    <string name="info_tagline">Android 向けの FIDO2 セキュリティ キーおよび TOTP 認証システムです。%1$s は、パスキーと TOTP コードの秘密鍵をこのスマートフォンのセキュリティ チップ（StrongBox）に保管するか、その Trusted Execution Environment（TEE）で保護します。これらはエクスポートできません。</string>
+    <string name="info_why_heading">理由</string>
+    <string name="info_why_intro">同期されるパスキー（Google パスワード マネージャーや iCloud キーチェーンなど）は便利ですが、その秘密鍵は他のデバイスにコピーでき、クラウド アカウントに保存されています。%1$s はその逆のアプローチをとり、物理的なセキュリティ キーのように動作します：</string>
+    <string name="info_why_points">• 各鍵は、可能な場合はこのスマートフォンのセキュリティ チップ（StrongBox）に保管され、それ以外の場合はこのスマートフォンの Trusted Execution Environment（TEE）によって保護されます。\n• 鍵はエクスポートできません。エクスポート、クラウド同期、バックアップ ファイルはありません。\n• スマートフォンを失えば、鍵も失われます。</string>
+    <string name="info_why_codes">%1$s は、パスキーに対応していないサイト向けの TOTP コードも表示できます。各コードの秘密鍵も同じように保護され、エクスポートできません。</string>
     <string name="info_title">情報</string>
     <string name="warning_heading">警告：バックアップはありません</string>
-    <string name="welcome_lose_access">%1$s は物理的なセキュリティ キーと同じように動作します。リセットされたり、スマートフォンを紛失したりすると、保存されているすべてのパスキーと TOTP コードにアクセスできなくなります。</string>
-    <string name="welcome_reset">ただし、%1$s は物理的なキーよりも誤ってリセットされやすくなっています。%1$s のアンインストール、「ストレージを消去」、初期設定へのリセット、デバイス管理者によるリセット、画面ロックの削除のいずれかを行うと、%1$s のパスキーと TOTP コードはすべて完全に破棄されます。</string>
-    <string name="welcome_no_backup">鍵はスマートフォンの StrongBox または TEE によって保護されており、エクスポートできないため、他のデバイスと同期することもバックアップすることもできません。そのため、%1$s で使用するすべてのアカウントに、たとえば別のデバイスのパスキーや TOTP コード、安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしてください。%1$s はこのスマートフォンでのログインを便利にしますが、決してログインの唯一の手段にしないでください。</string>
-    <string name="welcome_sync">パスキーを同期したい場合は、代わりにスマートフォンのパスワード マネージャーを、TOTP コードを同期したい場合は同期に対応した認証システム アプリを使用してください。%1$s は物理的なセキュリティ キーと同じレベルのセキュリティを目指しているため、意図的に鍵を共有しません。</string>
-    <string name="welcome_confirm">%1$s だけには頼りません：%1$s のパスキーや TOTP コードを使用するすべてのアカウントに、たとえば別のデバイスのパスキーや TOTP コード、安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
+    <string name="welcome_reset">次の操作を行うと、%1$s のパスキーと TOTP コードはすべて完全に破棄されます。\n• %1$s をアンインストールする\n• %1$s で「ストレージを消去」を使う\n• このスマートフォンを初期設定にリセットする\n• デバイス管理者にこのスマートフォンをワイプしてもらう\n• デバイス管理者または仕事用プロファイルのポリシーによって画面ロックをリセットされる\n• 画面ロックを削除する</string>
+    <string name="welcome_safe">一方、指紋の追加や、画面ロックの PIN、パターン、パスワードの変更は安全で、パスキーと TOTP コードは引き続き使用できます。</string>
+    <string name="welcome_no_backup">物理的なセキュリティ キーやハードウェア トークンと同じように、バックアップはありません。%1$s で使用するすべてのアカウントに、このスマートフォンがなくてもログインできるようにしてください。たとえば、物理的なセキュリティ キーやハードウェア トークン、別のスマートフォンの %1$s、安全な場所に保管したリカバリー コードを使います。%1$s はこのスマートフォンでの利便性を高めるものであり、ログインの唯一の手段にしてはいけません。</string>
+    <string name="welcome_sync">パスキーを同期したい場合は、代わりにこのスマートフォンに付属のパスワード マネージャーを、TOTP コードを同期したい場合は同期に対応した認証システム アプリを使用してください。%1$s は物理的なセキュリティ キーやハードウェア トークンと同じレベルのセキュリティを目指しているため、意図的に鍵を共有しません。</string>
+    <string name="welcome_confirm">%1$s だけには頼りません：%1$s のパスキーや TOTP コードを使用するすべてのアカウントに、たとえば物理的なセキュリティ キーやハードウェア トークン、別のスマートフォンの %1$s、安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
     <string name="welcome_confirmed_on">%1$s に確認済み：</string>
     <string name="continue_button">続行</string>
     <string name="warning_accepted">同意済み</string>
@@ -338,7 +342,7 @@
     <string name="settings_provider_heading">パスキー プロバイダ</string>
     <string name="provider_off_card">%1$s はパスキー プロバイダとして無効になっているため、サイトは %1$s のパスキーを使用できません。</string>
     <string name="provider_off_card_dismiss">非表示</string>
-    <string name="info_codes_intro">TOTP コードは、多くのサイトがログイン時に求めるワンタイム コードです。%1$s は、%2$sで有効にしている場合にこれを保存します。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。ハードウェア トークンと同じように、%1$s のコードのシークレットはスマートフォンのハードウェアからエクスポートできないため、同期もバックアップもできません。</string>
+    <string name="info_codes_intro">TOTP コードは、多くのサイトがログイン時に求めるワンタイム コードです。%2$sで有効にしている場合、%1$s は各コードの秘密鍵を可能な場合は StrongBox に保管し、それ以外の場合は TEE で保護します。これはこのスマートフォンが提供できる最高レベルの保護で、ハードウェア トークンに匹敵します。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。</string>
     <string name="info_codes_add_heading">コードの追加</string>
     <string name="info_codes_add">1. サイトに認証システム アプリ用の QR コードが表示されたら、%1$s の「コード」ビューで + をタップしてスキャンします。\n2. スキャンする代わりに、「代わりにテキストを使用」をタップして秘密鍵を入力するか、「代わりに画像を使用」をタップして QR コードの画像を選択することもできます。\n3. Google Authenticator からコードを移行するには、そのエクスポート QR コードを同じ方法でスキャンします。</string>
     <string name="screen_lock_heading">画面ロックが必要です</string>
@@ -359,11 +363,9 @@
     <string name="hardware_state_testing">テスト中…</string>
     <string name="hardware_retest">再テスト</string>
     <string name="hardware_retest_a11y">StrongBox のサポートを再テスト</string>
-    <string name="info_passkeys_intro">パスキーを使うと、パスワードなしでサイトにログインできます。%1$s のパスキーはスマートフォンのハードウェアからエクスポートできないため、ハードウェア セキュリティ キーと同じように、同期もバックアップもできません。</string>
-    <string name="info_keltkey_intro">%1$s は、パスキーと、必要に応じて TOTP コードの秘密鍵を、スマートフォンのハードウェアによって保護された状態で保管します。可能な場合、鍵はスマートフォンのセキュリティ チップ（StrongBox）に保管され、そうでない場合はスマートフォンの Trusted Execution Environment（TEE）によって保護されます。いずれの場合も、鍵をスマートフォンからエクスポートすることはできません（%1$s でもできません）。鍵を盗むには、スマートフォンのハードウェアまたはその TEE への攻撃が必要です。</string>
-    <string name="info_keltkey_passkeys">パスキーの秘密鍵は、作成された時点からスマートフォンの StrongBox または TEE によって保護されているため、ほかの場所に存在したことはありません。エクスポートできないため、スマートフォンのハードウェアが許す限り安全です。</string>
-    <string name="info_keltkey_codes">TOTP コードの鍵は、サイトの QR コード、入力したシークレット、別の認証システム アプリなど外部から取り込まれ、スマートフォンの StrongBox または TEE によって保護されるようにインポートされます。それ以降は、この鍵もスマートフォンからエクスポートできず、盗むにはスマートフォンのハードウェアまたはその TEE への攻撃が必要です。ただし、コピーはほかの場所にも存在します。共有シークレットであるためサイトも鍵を知っている必要があり、取り込み元にもまだ残っている可能性があります。スマートフォンが保証できるのは、スマートフォン自体から鍵が盗まれないことだけです。</string>
-    <string name="info_open_tab">タブを開く</string>
+    <string name="info_passkeys_intro">パスキーを使うと、パスワードなしでアプリやサイトにログインできます。%1$s は、各パスキーの秘密鍵を可能な場合は StrongBox に保管し、それ以外の場合は TEE で保護します。これはこのスマートフォンが提供できる最高レベルの保護で、物理的なセキュリティ キーに匹敵します。</string>
+    <string name="info_keltkey_passkeys">パスキーの秘密鍵は StrongBox または TEE の内部で作成されるため、他の場所に存在したことはありません。詳しくは、「%1$s」をご覧ください。</string>
+    <string name="info_keltkey_codes">TOTP コードの秘密鍵は、サイトの QR コード、手入力したシークレット、別の認証システム アプリなど、外部から取り込まれます。インポート後は、このスマートフォンからエクスポートできません。ただし、コピーは他の場所にも存在します。秘密鍵は共有シークレットなのでサイトも知っており、取り込み元にもまだ残っている可能性があります。詳しくは、「%1$s」をご覧ください。</string>
     <string name="settings_provider_intro">アプリやブラウザで %1$s のパスキーを使用できるのは、Android の設定で %1$s がパスキー プロバイダとして有効になっている間だけです。%1$s はパスワード マネージャーと併用でき、パスワードは引き続きパスワード マネージャーが自動入力します。</string>
     <string name="info_licenses_heading">オープンソース ライセンス</string>
     <string name="info_notices_heading">法的通知</string>

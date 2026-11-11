@@ -1,20 +1,16 @@
 package app.keltkey.ui.onboarding
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,7 +26,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
@@ -55,8 +50,9 @@ import app.keltkey.data.Acceptance
  * order (setup-settings-info-tabs M10, T4, T7, §7); (i) always opens *KeltKey*. Every tab shows the logo
  * and the app name inside its scrolling content, its intro (M11), then the collapsed red Warning section
  * with the confirmed statement and its date (welcome-gate-info-page M19), then the rest of its content.
- * The KeltKey tab: the headings *Passkeys* and *Codes*, each opening its Info tab, with how those keys are
- * kept; both are shown also while TOTP codes are off (M17); then the copyright line and the collapsed
+ * The KeltKey tab's intro is the tagline and the *Why* section, as on the Welcome page. After the Warning
+ * section come the plain headings *Passkeys* and *Codes*, each with how those keys are kept and a link to
+ * its Info tab; both are shown also while TOTP codes are off (M17); then the copyright line and the collapsed
  * *Open-source licenses* section (M27, T19). The Passkeys tab: the plain heading blocks *Creating a passkey
  * on this phone* (steps and the webauthn.io tip) and *Creating a passkey from a computer* (M26). The Codes
  * tab: its intro's "Settings" is a link that shows the Settings tab through [onOpenSettings] (M34, T22), then
@@ -120,17 +116,21 @@ fun InfoScreen(
             }
             when (tab) {
                 InfoTab.KELTKEY -> InfoTabColumn(keltKeyScroll) {
-                    AppHeader()
-                    Text(stringResource(R.string.info_keltkey_intro, productName))
+                    KeltKeyIntro()
                     WarningSection(acceptance, keltKeyWarningExpanded) { keltKeyWarningExpanded = !keltKeyWarningExpanded }
-                    // Both headings stay while TOTP codes are off, because the Codes tab stays (M10, M17).
+                    // Both sections stay while TOTP codes are off, because the Codes tab stays (M10, M17). The
+                    // headings are plain; the link at the end of each text opens that Info tab.
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TabLinkHeading(stringResource(R.string.nav_passkeys)) { onTabChange(InfoTab.PASSKEYS) }
-                        Text(stringResource(R.string.info_keltkey_passkeys))
+                        InfoHeading(stringResource(R.string.nav_passkeys))
+                        LinkedText(R.string.info_keltkey_passkeys, stringResource(R.string.nav_passkeys)) {
+                            onTabChange(InfoTab.PASSKEYS)
+                        }
                     }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TabLinkHeading(stringResource(R.string.nav_codes)) { onTabChange(InfoTab.CODES) }
-                        Text(stringResource(R.string.info_keltkey_codes))
+                        InfoHeading(stringResource(R.string.nav_codes))
+                        LinkedText(R.string.info_keltkey_codes, stringResource(R.string.nav_codes)) {
+                            onTabChange(InfoTab.CODES)
+                        }
                     }
                     // Copyright and open-source licenses, the last two items of the tab (M27).
                     Text(
@@ -174,7 +174,9 @@ fun InfoScreen(
                 }
                 InfoTab.CODES -> InfoTabColumn(codesScroll) {
                     AppHeader()
-                    CodesIntro(productName, onOpenSettings)
+                    LinkedText(R.string.info_codes_intro, stringResource(R.string.info_codes_settings_link), productName) {
+                        onOpenSettings()
+                    }
                     WarningSection(acceptance, codesWarningExpanded) { codesWarningExpanded = !codesWarningExpanded }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
@@ -190,25 +192,26 @@ fun InfoScreen(
     }
 }
 
-/** Stands in for the link text while the Codes intro is split; a private-use character no translation contains (T22). */
+/** Stands in for the link text while a text is split; a private-use character no translation contains (T22). */
 private const val LINK_MARKER = "\uE000"
 
 /**
- * The Codes tab's intro with `info_codes_settings_link` as a link that shows the Settings tab
- * (setup-settings-info-tabs M34, T22, §7.2). Without exactly one placeholder for the link, plain text.
+ * The string [textRes] with [linkText] as a link that runs [onClick]: the Codes tab's intro links to the
+ * Settings tab (setup-settings-info-tabs M34, T22, §7.2), the KeltKey tab's *Passkeys* and *Codes* texts
+ * to those Info tabs. The link fills the last placeholder; [productName], if given, fills the first.
+ * Without exactly one place for the link, plain text.
  */
 @Composable
-private fun CodesIntro(productName: String, onOpenSettings: () -> Unit) {
-    val linkText = stringResource(R.string.info_codes_settings_link)
-    val parts = splitAtMarker(stringResource(R.string.info_codes_intro, productName, LINK_MARKER), LINK_MARKER)
+private fun LinkedText(textRes: Int, linkText: String, productName: String? = null, onClick: () -> Unit) {
+    val parts = splitAtMarker(stringResource(textRes, *listOfNotNull(productName, LINK_MARKER).toTypedArray()), LINK_MARKER)
     if (parts == null) {
-        Text(stringResource(R.string.info_codes_intro, productName, linkText))
+        Text(stringResource(textRes, *listOfNotNull(productName, linkText).toTypedArray()))
         return
     }
     val linkStyles = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
     val text = buildAnnotatedString {
         append(parts.first)
-        withLink(LinkAnnotation.Clickable(tag = "settings", styles = linkStyles) { onOpenSettings() }) {
+        withLink(LinkAnnotation.Clickable(tag = "link", styles = linkStyles) { onClick() }) {
             append(linkText)
         }
         append(parts.second)
@@ -246,22 +249,5 @@ private fun WarningSection(acceptance: Acceptance, expanded: Boolean, onToggle: 
             acceptance.acceptedText,
             acceptanceDate(acceptance.acceptedAt, ZoneId.systemDefault(), LocalConfiguration.current.locales[0]),
         )
-    }
-}
-
-/** A heading on the KeltKey tab that switches to the Info tab it names (setup-settings-info-tabs M10). */
-@Composable
-private fun TabLinkHeading(title: String, onClick: () -> Unit) {
-    val openTab = stringResource(R.string.info_open_tab)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(onClickLabel = openTab, onClick = onClick)
-            .semantics(mergeDescendants = true) { heading() },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }
 }

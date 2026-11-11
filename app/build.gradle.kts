@@ -13,7 +13,7 @@ plugins {
     alias(libs.plugins.aboutlibraries.android)
 }
 
-// Optional dev signing key for debug builds (see README). All four variables or none.
+// Optional dev signing key for debug builds (see TECHNICAL.md). All four variables or none.
 // Error messages name missing variables only, never their values.
 val devKeystore: Map<String, String?> = listOf(
     "KELTKEY_DEV_KEYSTORE_FILE",

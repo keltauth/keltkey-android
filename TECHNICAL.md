@@ -1,0 +1,231 @@
+# KeltKey technical README
+
+This file is for developers and maintainers: how KeltKey is built, how it works and why. For installing and using KeltKey, see the [README](README.md). The results of every manual device check are in the [tests log](TESTS.md).
+
+## Building
+
+You need either **Android Studio** (latest stable) or **JDK 17+ plus the Android SDK**.
+
+- **Android Studio:** *File › Open* the repository folder, wait for the Gradle sync, then *Run ▶*.
+- **Command line:** tell Gradle where the SDK is, either with `ANDROID_HOME` or a `local.properties` file (never committed) containing `sdk.dir=/path/to/android-sdk`. Then:
+
+  ```sh
+  ./gradlew assembleDebug        # builds app/build/outputs/apk/debug/app-debug.apk
+  ./gradlew testDebugUnitTest    # runs the JVM unit tests (WebAuthn/CBOR encoding, attestation checks, request/response JSON)
+  ```
+
+### Getting an APK without building
+
+Every push and pull request is built on GitHub. Open the *Actions* tab, pick a run, download the `keltkey-dev-apk` artifact from *Artifacts*, and unzip it.
+
+## Dev and release builds
+
+- Debug builds are a **separate app**: `app.keltkey.dev`, labelled *KeltKey Beta*; every `adb` command keeps the `.dev` package. It has its own keys and passkeys; treat them as throwaway test credentials. Release builds (`app.keltkey`) have no signing configuration.
+- The app name `app_name` derives from the non-translatable `product_name` "KeltKey" in `values/strings.xml`: Gradle generates "KeltKey" for release builds and "KeltKey Beta" for debug builds. The texts say "KeltKey" in the debug build too, except the logo headings and the texts that quote what Android shows, such as *Save another way → KeltKey Beta* or *Additional services*.
+- By default, debug builds are signed with the standard Android debug key. So that builds from different machines and from CI can be installed over each other (`adb install -r` accepts only an APK signed with the same key), create one dev key and keep it **outside the repository**, backed up privately:
+
+  ```sh
+  keytool -genkeypair -v -keystore keltkey-dev.jks -alias keltkey-dev -keyalg EC -groupname secp256r1 \
+    -validity 10000 -storetype PKCS12      # for PKCS12 the key password is the store password
+  base64 -w0 keltkey-dev.jks               # value for the KELTKEY_DEV_KEYSTORE_BASE64 secret
+  ```
+
+- **CI:** add four repository secrets: `KELTKEY_DEV_KEYSTORE_BASE64`, `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS`, `KELTKEY_DEV_KEY_PASSWORD`. Without them (for example on fork pull requests) CI uses the default debug key.
+- **Local:** export `KELTKEY_DEV_KEYSTORE_FILE` (path to the `.jks`), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS` and `KELTKEY_DEV_KEY_PASSWORD`. Set all four or none; a partial setup or a missing file fails the build.
+
+## Security model
+
+- Each passkey is a new **EC P-256 (ES256)** key, kept in StrongBox or protected by the TEE. Keys in software are refused. KeltKey tries StrongBox unless the *Passkeys* state in *Hardware capabilities* is *Not supported*, and self-tests every new passkey by verifying its first signature in software. When the StrongBox key cannot be created or fails its self-test, KeltKey deletes it and creates the key in the TEE within the same registration; if the StrongBox key failed only after your confirmation, a second prompt says that StrongBox failed and asks you to confirm again for the TEE key; a failure affects only that registration, not later passkeys. A failing TEE key is deleted and the registration refused.
+- Every use needs user verification (strong biometric or screen lock), enforced by the StrongBox or TEE.
+- Credentials are **device-bound**: backup flags are always BE=0, BS=0. Nothing is synced or backed up; app backup and device transfer are disabled.
+- Attestation: `none` by default. When a site asks for attestation (`indirect`, `direct` or `enterprise`), KeltKey answers with `android-key`: the Android Keystore certificate chain proves that the key is kept in the phone's StrongBox or protected by its TEE and cannot be exported. It does not prove that KeltKey is a FIDO-certified authenticator. If the phone cannot attest the key, KeltKey answers `none` and the registration still works. KeltKey includes `android-key` in its answer when a WebAuthn client's request carries no attestation preference. For a QR-code registration, the relaying service forwards the statement to the computer's browser: a site that asked for attestation receives it, and for a site that asked for `none` the computer's browser drops it. KeltKey cannot tell which of the two happened.
+- The setting **Send attestation when a site asks for it** on the Settings tab is on by default. When it is off, KeltKey answers `none` for every request and tags every new passkey *none*.
+- The passkey list shows an attestation tag per passkey, recording what that registration returned:
+  - *android-key* — an `android-key` statement was returned to an app on the phone, which passes it on to the site unchanged;
+  - *none* — `none` was returned (not requested, a fallback, or the setting was off);
+  - *android-key (handed to the browser)* — an `android-key` statement was created and handed to the caller that is acting as the WebAuthn client: a browser on the phone, or, for a QR-code registration, the relaying service, which does forward it to the computer's browser. Whether the site receives it depends on what the site asked for: a site that asked for attestation gets it, a site that asked for `none` does not, because the browser strips the statement. KeltKey cannot see that preference on the QR-code path, so it cannot know which of the two happened for a given registration.
+- Attestation privacy: no device identifiers (serial, IMEI, model ID attestation) are ever included. A site that asks for attestation still learns from the certificate chain: the attestation key's issuer chain, the security level (StrongBox or TEE), the OS version and patch levels, the verified-boot state, and the attesting app (`app.keltkey` or `.dev`, its version and signing-certificate digest). With factory-provisioned attestation keys the chain identifies a batch of at least 100,000 devices. With Remote Key Provisioning (RKP), the default on phones that launched with Android 13 or later such as the Pixel 7, the attestation key is unique to your phone and is rotated every few days to weeks. Until it rotates, sites that ask for attestation can tell that several passkeys come from the same phone, even across sites. Sites that ask for `none` receive none of this. When a browser's request carries no preference, KeltKey hands the attestation to that browser, as described above. Turning off *Send attestation when a site asks for it* on the Settings tab stops all attestation, but it cannot retract attestation that was already sent.
+- AAGUID: `a3b129e7-c506-4636-93af-f263c305f1dd` (fixed). It is not yet listed in the public passkey provider registry (see the [roadmap](ROADMAP.md)).
+- Browsers are trusted only if they are on a pinned copy of Google's privileged-browser list. Native apps are checked with Digital Asset Links, which needs a network connection; offline, KeltKey refuses the request.
+- **Site icons.** After each registration KeltKey tries once, in the background, to download the site's icon over HTTPS: first `https://<site>/favicon.ico`, then an icon linked from the site's start page, then `/favicon.ico` of the parent domain (`accounts.example.com` → `example.com`). This contacts the site, and any redirect or icon host it names, from the phone, so those hosts learn the phone's IP address and the time of the registration. The request carries a fixed, generic User-Agent and no cookies. No third-party favicon service is used. Besides this one-time fetch after registration, you can trigger the same single HTTPS fetch for a passkey by tapping its icon on the detail screen: the same hosts are contacted, with the same exposure of the phone's IP address and the time, and still no third-party service. There is no automatic retry; if the download fails, the passkey simply shows the KeltKey icon, and a refresh that fails keeps the icon the passkey already has. Icons appear only in KeltKey's own list, not in the system passkey sheet.
+- **Site icons for TOTP codes.** A TOTP code has a site icon only if you give it a domain (when typing it or on its management screen). KeltKey then fetches the icon once, exactly as after a passkey registration, from that domain, and again when you tap the refresh; the same hosts learn the phone's IP address and the time. Without a domain nothing is fetched.
+- **TOTP secrets.** A TOTP secret exists in KeltKey only as bytes in memory, from decoding until a key passed KeltKey's self-test (for an export, until you confirmed the import and its keys are imported; every QR code of a multi-part export is held until then), and is then zeroed; it is also zeroed when the code or the export is abandoned; it is never stored, logged or put on the clipboard. Each code is computed by StrongBox or the TEE after a fingerprint, face or screen-lock confirmation, with the same key settings as passkeys. TOTP keys are not device-bound like passkeys: the site keeps the secret too, and a typed or imported secret was known elsewhere before (the *Typed* and *Imported* origins show this). A scanned secret leaves traces KeltKey cannot wipe: the camera system reuses its frame buffers without wiping them, and the QR decoder's internal copies and the decoded text stay in memory until garbage collection. Codes depend on the phone's clock; a clock that is off by more than the site allows produces rejected codes.
+- **Camera permission.** KeltKey asks for the camera only on the camera screen for adding a TOTP code, never at start or for passkeys; typing a code works without it. QR codes are decoded with ZXing inside KeltKey's own process, without network access and without Google Play services.
+- **Pictures and links.** KeltKey is a share target for pictures and opens `otpauth://` and `otpauth-migration://` links, so any app or web page can hand it a picture or a link; the Welcome gate, KeltKey's checks of the QR code's content and your confirmation are the barriers. A single code is never saved without the check screen, and an export never without the import screen, which lists the names of its codes, and one confirmation for the whole export. Check those names: an app or a page can hand KeltKey an export whose secrets it knows. Such entries give it access to no account, and you delete them like any other entry. A picture keeps the secret until you delete it, together with any copy your gallery app synced elsewhere; KeltKey cannot delete it. A link's secret travels as text through Android and stays wherever the link came from, for example in the browser's history. The decoded text of a picture or a link stays in memory until garbage collection, as a camera scan's does.
+- **Clipboard limits.** A copied code is marked as sensitive, which only tells Android and keyboards how to show the clip. KeltKey clears its own clip, recognised by a marker, one period after the code expired, or as soon as you show another code; anything else on the clipboard is left alone. Android lets KeltKey check the clipboard only while its window has focus, so a code copied just before you leave KeltKey stays until you return to KeltKey or until Android's own clear, one hour after the copy or the last paste. A keyboard's clipboard history may keep its own copy, which KeltKey cannot remove. Screenshots and the recents thumbnail are blocked while a code is shown.
+- Every key, of a passkey and of a TOTP code, is created with `setUserAuthenticationParameters(0, AUTH_BIOMETRIC_STRONG | AUTH_DEVICE_CREDENTIAL)` and `setInvalidatedByBiometricEnrollment(false)`. So adding a fingerprint and changing the PIN, pattern or password keep every key. Removing the screen lock deletes each key's Keystore entry; KeltKey shows such a passkey as *Broken* and keeps it out of the system passkey sheet by a query-phase `containsAlias` check.
+- Passkeys work for apps and websites on this phone, and on a computer through the QR-code sign-in that Android provides (hybrid / caBLE, handled by Android and Google Play services). KeltKey does not act as a Bluetooth HID or NFC security key, and this is not planned.
+- KeltKey handles passkeys and TOTP codes only. It runs as an *Additional service* next to the user's password manager, which stays the *Preferred service* (see the [research on coexistence with password managers](docs/research/android-credential-provider.md)). KeltKey will not store passwords: passwords must be exportable to be useful, and KeltKey's keys deliberately are not.
+
+## Behaviour reference
+
+The detailed behaviour of the app, screen by screen.
+
+### Start and gates
+
+- Open KeltKey. On a phone without Android's Credential Manager, KeltKey shows only a blocking screen. Otherwise, if the phone has no screen lock, KeltKey shows only its screen-lock gate: all KeltKey keys are protected by the phone's StrongBox or TEE, and they require a screen lock. **Set screen lock** opens Android's screen-lock settings; once a lock is set and you return, KeltKey goes on, otherwise the gate stays. Then its welcome page shows the same intro as the Info page's *KeltKey* tab (the tagline and the *Why* section) and the red no-backup warning; tick **I do not rely on KeltKey alone: I make sure I can sign in to every account I use with KeltKey passkeys or TOTP codes even without this phone, for example with a physical security key or a hardware security token, with KeltKey on another phone, or with recovery codes kept in a safe place.** and tap **Continue**. Until you do, KeltKey is not offered for new passkeys and adds no TOTP codes. The setup step follows; it has no skip and stays, also after closing and reopening KeltKey, until KeltKey is turned on as a passkey provider. Tap **Open passkey settings** there (or go to *Settings › Passwords, passkeys & accounts*). After you have turned KeltKey on and returned, KeltKey opens on its start view, the *Passkeys* tab unless you chose *Codes* on the Settings tab; it never opens the Info page on its own. If Android does not tell KeltKey whether it is turned on, a **Continue** button appears on the setup step once you have opened the passkey settings, and it leads to the start view.
+
+### Main screens
+
+- Without a screen lock KeltKey shows only its **screen-lock gate** (on a phone without Android's Credential Manager, the blocking screen comes first), checked at every start and every return to KeltKey, because all its keys require a screen lock. While KeltKey still holds a passkey or a TOTP code, the gate adds a red note that Android destroyed all KeltKey keys when the lock was removed, so the existing passkeys and codes no longer work (see [How you can lose your passkeys and TOTP codes](README.md#how-you-can-lose-your-passkeys-and-totp-codes)).
+- While KeltKey is turned off as a passkey provider after the setup, the *Settings* item of the navigation bar carries a red badge, and the *Passkeys* and *Codes* views show a red card above the list with **Open passkey settings**, which opens Android's passkey settings, as the button on the setup step and the Settings tab does. Closing the card hides it until the next fresh start of KeltKey; the badge stays until KeltKey is turned on again.
+- The **Info** page, opened by the (i) button in the top bar of every main tab, is help only. Its top tabs are *KeltKey*, *Passkeys* and *Codes*; (i) always opens *KeltKey*, and back returns to the main tab (i) was tapped on. Every tab shows the logo, its intro, then the red *Warning: there is no backup* section, collapsed, with only its heading in the header and the welcome page's warning inside (no backup, what destroys the keys, what is safe, and where to go for syncing), ending in the date you confirmed it on, followed by the statement you confirmed, with a checkmark, exactly as you accepted it and in the language you accepted it in; then the rest of its content. The intro of *KeltKey* is the welcome page's: the tagline and the *Why* section; after the warning it has the plain headings *Passkeys* and *Codes*, each with a short text that ends in a link to that tab. *Passkeys* goes on with *Creating a passkey on this phone* (the steps, with webauthn.io for a first try) and *Creating a passkey from a computer*, both plain text with a heading; *Codes* goes on with *Adding a code*; the word *Settings* in the *Codes* intro is a link that opens the Settings tab. *KeltKey* ends with the copyright line "© 2026 Joachim Keltsch · MIT License" and the collapsed *Open-source licenses* section. The *Codes* tab and the *Codes* section stay while TOTP codes are off. There are no *Show passkeys* or *Show codes* buttons. On a phone without Android's Credential Manager, KeltKey shows only a message that it cannot be used at the moment.
+- The **Settings** tab, the third item of the navigation bar, has five sections, *Passkey provider*, *Attestation*, *TOTP codes*, *Start view* and *Hardware capabilities*. Each is one collapsible header showing its heading: tapping it expands or collapses the section's explanation, and the section's controls always follow below the header. *Passkey provider*: the explanation holds a short introduction, the setup steps and the service-limit hint; below the header, the provider status row, the same as on the setup step: a check-circle icon with *Turned on.* while KeltKey is turned on, and *Open passkey settings* then moves to the end of the explanation; a warning icon with *Turned off. Turn on KeltKey in Android's passkey settings.* and then *Open passkey settings* while it is turned off; a question-mark icon with *Status unknown: make sure KeltKey is turned on in Android's passkey settings.* and then *Open passkey settings* while its status is unknown (the debug build says *KeltKey Beta* in both lines). *Attestation*: the explanation holds the two attestation paragraphs; the control is the *Send attestation when a site asks for it* switch. *TOTP codes*: a very brief explanation and the *Enable TOTP codes in KeltKey* switch. *Start view*: *Passkeys* | *Codes*. *Hardware capabilities*: the explanation says how KeltKey tests what the phone's StrongBox can keep; below the header, read-only rows *Passkeys*, *Codes (SHA-1)*, *Codes (SHA-256)* and *Codes (SHA-512)*, each with its state (*Supported*, *Not supported*, *Not tested yet* or, while the probe runs, *Testing…*), and the **Retest** button (TalkBack: "Test StrongBox support again"), disabled while the probe runs. Each section is an outlined card holding the collapsible header with its controls below. Only the *Start view* control is shown disabled while TOTP codes are off, and its header still expands; *Hardware capabilities* is never disabled and shows all four states also while TOTP codes are off.
+- The passkey list, the *Passkeys* view of the bottom navigation bar, shows one **two-line row** per passkey: the site's icon at full size — straight on the card in the light theme, over a disc in the text colour in the dark theme, so the icon's own transparency decides its shape — or the KeltKey icon on its white disc where none was found, and the passkey's **display name** with the `verified` icon after it where that passkey was registered with an attestation statement, the account name below it; tapping the row opens the passkey's **detail card** on its own screen. The display name is computed once at registration (`login.example.com` reads as `example.com`, or the name the site supplied, which keeps the tenant visible for multi-tenant services) and stored with the passkey. It can be changed with the **pencil** on the detail screen; an empty name restores the computed default. A passkey whose key, protected by the phone's StrongBox or TEE, is gone — see [How you can lose your passkeys and TOTP codes](README.md#how-you-can-lose-your-passkeys-and-totp-codes) — is recognisable in the list alone: its name is **struck through**. On the detail screen a **tap on the site icon** fetches it again, and a broken passkey also shows a red **prohibition sign** over its icon in the list. The list is sorted alphabetically by display name, ignoring case and accents, then by account name, then by creation time. Once there is at least one passkey, a **search field**, *Search passkeys*, sits between the top bar and the list and stays put while the list scrolls: it filters as you type, from the first character, on the display name and the site's domain only — not the account name — ignoring case and accents; the ✕ clears it, and a search without hits says *No passkeys match "…"*. The detail card holds everything else: the status pills, and a table of *Created*, *Last used*, *Sign counter*, *Attestation tag* (the plain tag) and the real *URL* (the full rpId, not the shortened name). The detail screen's top bar carries the display name as its heading, with a back arrow at the left and the actions for the passkey's state at the right. Each **pill is tappable** and explains, in a sentence or two, what the state it shows means; the explanation has no button and vanishes on a tap anywhere. The **Attested** pill keeps one label but explains itself differently depending on whether KeltKey's statement went to an app caller on the phone or was handed to the browser, which may or may not have passed it on to the site. The red pill of a destroyed passkey reads **Broken** and explains itself; below the card, the detail screen of such a passkey shows the open box *Recovering this passkey* with the recovery steps.
+- Moving a passkey to the **trash** — by the red *Move to trash* icon in the detail screen's top bar or by swiping its row towards the start — needs no confirmation. It leaves the list of passkeys for a **Trash (N)** section below them — collapsed until you tap its header, most recently deleted first, and covered by the search — where it is shown dimmed, with an `auto_delete` mark at the row's end; it is not offered for sign-in. Swiping it towards the end there, or *Restore* on its card, undoes this. After **30 days** KeltKey deletes it for good the next time it runs (at start, in the foreground, or on a sign-in request); swiping it towards the start in that section, or *Delete now* on its card, does so at once, after a fingerprint or screen-lock confirmation; a swiped row stays swiped out while the confirmation is open and slides back if it is cancelled. A broken passkey is removed at once, by its *Delete now* icon or a swipe towards the start, in that section too, because only its leftover entry remains. The detail card of a passkey in the trash shows an *In trash* pill and no pencil, and its `Scheduled deletion:` row says when it goes (`none` for every other passkey). Registering the same account again replaces its passkey in the trash.
+
+### TOTP codes
+
+A bottom navigation bar has three items, **Passkeys**, **Codes** and **Settings**. KeltKey opens on its **start view**, *Passkeys* after installation; the Settings section *Start view* switches it to *Codes*. **Enable TOTP codes in KeltKey**, in the Settings section *TOTP codes* and on after installation, turns TOTP codes off and on: while it is off, the *Codes* tab is hidden, KeltKey opens on *Passkeys*, shared pictures and links are dropped, and the stored codes and their keys stay untouched until you turn it on again. The round **+** button opens the camera screen, which scans a site's `otpauth://totp/…` QR code or a Google Authenticator export (also one spread over several QR codes); *Use text instead* opens a form for typing the secret key, issuer, username, an optional domain, algorithm (SHA-1, SHA-256, SHA-512), digits and period. *Use a picture instead*, on the camera and the text screen, opens Android's photo picker, which needs no permission, for a screenshot or photo of such a QR code or for the pictures of an export (up to 20 at once). KeltKey also takes pictures that another app shares with it (*Share* › KeltKey) and opens tapped `otpauth://` and `otpauth-migration://` links. After a code or an export read from a picture, KeltKey reminds you to delete the picture, because it still holds the secret key. The camera permission is asked for only on the camera screen; while it is permanently denied, "+" opens the form and the camera screen offers *Open camera settings*. Counter-based codes (HOTP) are refused. For each of the four kinds of key, passkeys and codes with SHA-1, SHA-256 and SHA-512, KeltKey keeps a **StrongBox state**: *Not tested yet* after installation, then *Supported* or *Not supported*. The first passed self-test sets *Supported*; the first failed self-test or final StrongBox error sets *Not supported*. After that no result changes the state, and a temporary Keystore error never does. At the first start a **background probe** finds the states with test keys that need no confirmation and are deleted afterwards; a banner *Testing StrongBox support: 1 of 4* on the main tabs shows its progress and blocks nothing. After an Android update the probe tests again every kind that was *Not supported*; a kind whose test ended with a temporary error is tested again at the next start. The Settings section **Hardware capabilities** lists the four states and has **Retest**, which sets all four to *Not tested yet* and runs the probe again; it touches no existing key. A single code (scanned, typed, from a picture or from a link) goes into StrongBox unless its algorithm is *Not supported*, otherwise into the TEE, never into both. After your fingerprint, face or screen-lock confirmation KeltKey **self-tests** the new key: it compares the key's code with one it computes in software from the secret, which it keeps in memory only until a key passed this test and then wipes. If a StrongBox key fails, KeltKey deletes it, shows no code from it, says *StrongBox failed for this key. Confirm again so that the key is protected by the TEE instead.* and asks for a second confirmation for a new TEE key; if a TEE key fails, the code is refused. The secret is also wiped, and nothing is saved, when you cancel the prompt, leave the screen, or KeltKey goes to the background while no prompt is open. The **check screen** shows the tested key's code with **Confirm**, which saves the entry, and **Cancel**, which deletes the key and saves nothing; an expired code offers *Show new code*. Tapping the shown code copies it, exactly as on an open row; there is no separate copy button. A code from an `otpauth://` link, also one scanned with the camera app, goes through the check screen exactly like a scanned code, with *Confirm* and *Cancel*. An export is added only after the **import screen**: KeltKey first reads every QR code of the export, from the camera, pictures, shares or links, and shows how many are still missing; then it lists the names of the codes it will import and of the entries it will not import, with the reason (HOTP, unknown type, unsupported algorithm or number of digits, invalid secret key). *Import N codes* asks for one fingerprint, face or screen-lock confirmation for the whole export, and only then are the keys created: each goes into StrongBox while its algorithm is *Supported* and into the TEE while it is *Not supported*, with no self-test. *Cancel*, back, a cancelled confirmation or going back to the Codes list adds nothing and wipes the secrets. If an algorithm of the export is still *Not tested yet*, *Waiting for the StrongBox test…* shows before the import screen; if the probe ends without a state for it, KeltKey adds nothing from the export and asks you to add it again later. An icon after each entry's name shows where it came from: a camera (*Camera*), a picture (*Gallery*), the share symbol (*Shared*, for a shared picture and for a link alike), a keyboard (*Typed*), or two arrows (*Imported*) for every entry from an export, whichever way the export arrived; the management screen shows the same origin as a pill and in its *Origin* row. **Every code needs its own fingerprint, face or screen-lock confirmation**: tapping a row asks for it and then shows the code in that row. Every row with a key shows a thin bar along its bottom edge that shrinks until the current code expires, in a muted colour while the row is closed and also in the trash, in its full colour on the open row; a row whose key is destroyed has none; with TalkBack, the row opens with its code at once, and as soon as the code is on screen and KeltKey's window is back, KeltKey moves TalkBack's focus to the opened row, and to the check screen's code after each of its prompts, so TalkBack reads the code; if the move does not land, KeltKey announces the code; after a save the list shows the new row, clearing a search that hides it and jumping to the row if it is off screen, and TalkBack's focus moves to it; an open row and the check screen's code read only the code; closed rows read no time left. The row closes at expiry, on a tap elsewhere and when KeltKey goes to the background. Tapping the open row copies its code, the row's only action while it is open (its copy icon is a symbol, and a long press and "…" work on the closed row); the code goes on the clipboard as a sensitive clip; KeltKey clears its own clip one period after the code expired, or as soon as you show another code, but only while KeltKey is in front (see [Security model](#security-model)). Codes moved to the trash go to the Codes view's own *Trash* section and can still show their code there, with a warning to turn off 2FA at the site first; *Delete now* asks for a confirmation. A code whose key is gone (for example after removing the screen lock) is shown as broken like a passkey, and tapping it shows *Key destroyed*; its management screen shows the open box *Recovering this code* with the recovery steps instead of *Where copies of this key may exist*. A long press or "…" opens the code's management screen: rename, security level, origin, parameters, dates, and an optional domain from which the site's icon is fetched. When several codes share both name and account, each of them, the oldest included, shows its creation time in local time as `20261109T22:16:05`: in the list at the end of the account line, on the management screen on its own line below the account; TalkBack reads it as a date and time. **There is no backup and no export of TOTP codes**: also add the code to another device while the site still shows its QR code, or keep the site's recovery codes.
+
+**Countdown tones** help TalkBack users follow a code's time without having it read out. There are three tones with the same meaning everywhere: a short high blip means 20 s or more left, a short medium blip means 10 s left, and a longer low beep means the period is over. On the Codes list they follow a 30 s grid (high at :10 and :40, medium at :20 and :50, low at :00 and :30); while a code is shown, on an open row or the check screen, they play at each full 10 s before that code's own expiry instead, so a 60 s code gives high at 50, 40, 30 and 20 s. A tone that cannot play on time is skipped, never delayed. The tones play only while TalkBack is on and KeltKey is in front, at the accessibility volume, which silent mode does not mute; sighted users hear nothing.
+
+### Screen graphs
+
+KeltKey shows the first gate that applies, and only after the last one the start view:
+
+```mermaid
+flowchart TD
+    open["KeltKey opens"] --> cm{"Credential Manager?"}
+    cm -->|"no"| blocked["Blocking screen"]
+    cm -->|"yes"| lock{"Screen lock set?"}
+    lock -->|"no"| lockGate["Screen-lock gate"]
+    lockGate -->|"Set screen lock, return"| lock
+    lock -->|"yes"| welcome{"Welcome accepted?"}
+    welcome -->|"no"| welcomePage["Welcome page"]
+    welcomePage -->|"Continue"| setup
+    welcome -->|"yes"| setup{"Setup done or turned on?"}
+    setup -->|"no"| setupStep["Setup step"]
+    setupStep -->|"turned on"| start
+    setupStep -->|"Continue, status unknown"| start
+    setup -->|"yes"| start{"Start view"}
+    start -->|"Passkeys, also while TOTP codes are off"| passkeys["Passkeys tab"]
+    start -->|"Codes"| codes["Codes tab"]
+    gateNote>"Back on a gate screen leaves the app"]
+```
+
+The navigation bar switches between the main tabs; (i) opens the Info page, and the "turned off" card leads to Android's passkey settings:
+
+```mermaid
+flowchart TD
+    subgraph tabs ["Navigation bar: Passkeys · Codes (only while TOTP codes are on) · Settings"]
+        P["Passkeys tab"]
+        C["Codes tab"]
+        S["Settings tab"]
+    end
+    subgraph info ["Info page"]
+        IK["Info: KeltKey tab"]
+        IP["Info: Passkeys tab"]
+        IC["Info: Codes tab"]
+    end
+    P -->|"(i)"| IK
+    C -->|"(i)"| IK
+    S -->|"(i)"| IK
+    IK <-->|"tab"| IP
+    IP <-->|"tab"| IC
+    IK <-->|"tab"| IC
+    IK -->|"Passkeys heading"| IP
+    IK -->|"Codes heading, also while TOTP codes are off"| IC
+    info -->|"back"| origin["The tab (i) was tapped on"]
+    P --> card["“Turned off” card on Passkeys and Codes"]
+    C --> card
+    card -->|"Open passkey settings"| android["Android's passkey settings"]
+    android -->|"return with KeltKey turned on"| gone["Card and badge removed"]
+    card -->|"close"| hidden["Card hidden until the next fresh start"]
+    P -->|"passkey row"| detail["Passkey detail"]
+    detail -->|"back"| P
+    C -->|"long press or “…”"| manage["Code management"]
+    manage -->|"back"| C
+    tabs -->|"back"| leave["Leave the app"]
+```
+
+A code reaches KeltKey by the camera, typed text, a picture, a share or a link; a single code is saved only after the check screen, an export only after the import screen:
+
+```mermaid
+flowchart TD
+    list["Codes list"] -->|"+"| cam["Camera screen"]
+    list -->|"+, camera permanently denied"| text["Text screen"]
+    cam -->|"Use text instead"| text
+    text -->|"Use camera instead"| cam
+    cam -->|"Use a picture instead"| picker["Android's photo picker"]
+    text -->|"Use a picture instead"| picker
+    cam -->|"single code scanned"| check["Check screen"]
+    text -->|"single code typed"| check
+    cam -->|"part of an export, more missing"| cam
+    cam -->|"last part of an export"| import["Import screen"]
+    picker -->|"pictures picked"| result["Result screen"]
+    share["Share › KeltKey"] -->|"pictures shared"| result
+    migration["otpauth-migration:// link"] --> result
+    result -->|"a single code from one picture"| check
+    result -->|"last part of an export"| import
+    import -->|"Import, confirmation"| report["Import report"]
+    report -->|"Done"| list
+    import -->|"Cancel, back or confirmation cancelled"| list
+    otpauth["otpauth:// link"] -->|"single code"| check
+    check -->|"StrongBox self-test failed, second prompt"| checkTee["Check screen with the TEE key"]
+    check -->|"Confirm"| after["Reminder or icon offer"]
+    checkTee -->|"Confirm"| after
+    after --> list
+    check -->|"Cancel"| list
+    checkTee -->|"Cancel"| list
+    anyAdd["Any add screen"] -->|"back"| list
+    dropNote>"Shares and links are dropped while a gate is shown or TOTP codes are off"]
+```
+
+## Updating the privileged-browser list
+
+`app/src/main/res/raw/privileged_apps.json` is a verbatim copy of Google's list, pinned on 2026-10-10 (SHA-256 `0891ee2507894999ead3eb4f42e17936a2e8ed8f8fd95592535c9811ef319481`). To update it:
+
+```sh
+curl -fsSL -o app/src/main/res/raw/privileged_apps.json https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json
+```
+
+Then commit the file.
+
+## Translations
+
+- [`i18n/TRANSLATION_KEYS.md`](i18n/TRANSLATION_KEYS.md) — the message catalog: every user-visible message with its English text and the context a translator needs.
+- [`i18n/LANGUAGES.md`](i18n/LANGUAGES.md) — the registry of maintained languages and their conventions.
+- [`.kiro/steering/keltkey-i18n.md`](.kiro/steering/keltkey-i18n.md) — how to add a language and how to add, change or remove a string.
+
+`TranslationCatalogTest` fails the build when the catalog, the registry or a translation drifts from `values/strings.xml`.
+
+## Testing
+
+`./gradlew testDebugUnitTest` runs the JVM unit tests (WebAuthn/CBOR encoding, attestation checks, request/response JSON, the translation catalog). There are no instrumented tests: on-device behaviour is checked by hand by the maintainer on a Pixel 7. Every check and its latest result is in the [tests log](TESTS.md); the full procedure of each check is in the `device-test.md` of its spec folder.
+
+## Specs
+
+Each feature was specified and built from a spec folder under [`.kiro/specs/`](.kiro/specs/): requirements, a design with its decision log, tasks and, where needed, a device test. Specs and checks refer to features by these goal numbers:
+
+| Goal | Feature | Spec folder |
+|---|---|---|
+| 0 | Coexistence with password managers (research) | [`docs/research/android-credential-provider.md`](docs/research/android-credential-provider.md) |
+| 1 | Passkeys on the phone (Credential Manager provider) | `on-device-passkeys` |
+| 1a | `credProps`, sign counter, KeltKey icon in the passkey sheet | `device-test-polish` |
+| 1b (3b in the tests log) | Two-line passkey rows, detail card, tappable pills | `passkey-list-polish` |
+| 1d | Site icon and editable display name | `favicon-display-name` |
+| 1e | Manual site-icon refresh | `favicon-manual-refresh` |
+| 1f | Passkey trash | `passkey-trash` |
+| 1g | Welcome gate and Info page | `welcome-gate-info-page` |
+| 1h | Stored acceptance | `store-accepted-condition-text` |
+| 1i | Setup step, Settings tab and Info tabs | `setup-settings-info-tabs` |
+| 2 | `android-key` attestation | `android-key-attestation` |
+| 3 | Security key for a computer (hybrid; no code of its own) | — |
+| 3a | Attestation for a computer, attestation tag per passkey | `ctap2-attestation-state` |
+| 6, 6a, 6b | Translations | `i18n`, `i18n-add-languages`, `i18n-more-languages` |
+| 7 | TOTP codes in StrongBox or the TEE | `totp-codes` |
+| 7a | Confirm every import | `import-confirmation` |
+| — | App ID `app.keltkey` | `app-id` |
+| — | StrongBox self-test, probe, countdown on every row | `strongbox-self-test` |
+| — | TalkBack's focus after the prompt | `talkback-focus-after-prompt` |
+| — | The saved code in view | `saved-code-in-view` |
+| — | Status bar contrast | `status-bar-contrast` |
+
+## Third-party components
+
+The trash icons (`app/src/main/res/drawable/ic_auto_delete.xml`, `ic_delete_forever.xml`, `ic_restore_from_trash.xml`), the ten icons for TOTP codes and passkeys (`ic_pin.xml`, `ic_passkey.xml`, `ic_content_copy.xml`, `ic_more_horiz.xml`, `ic_photo_camera.xml`, `ic_photo_library.xml`, `ic_share.xml`, `ic_keyboard.xml`, `ic_install_mobile.xml`, `ic_verified.xml`) the warning icon `ic_warning.xml` and the question-mark icon `ic_help.xml` are [Material Symbols](https://github.com/google/material-design-icons) by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+QR codes are decoded with [ZXing](https://github.com/zxing/zxing) (`com.google.zxing:core`) and the camera is driven by [CameraX](https://developer.android.com/jetpack/androidx/releases/camera), both under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); CameraX's `camera-core` includes code from libyuv under the BSD 3-Clause License.
+
+The Info page's *KeltKey* tab shows, under *Open-source licenses*, the license texts, every open-source component the app ships with its license (libyuv in its own line), and the contents of their NOTICE files. The list is generated at build time by the [AboutLibraries](https://github.com/mikepenz/AboutLibraries) Gradle plugin; the app contains no AboutLibraries library.

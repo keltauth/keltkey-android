@@ -2,7 +2,7 @@
 
 Research only, no code changes. Sources checked October 2026. The newest dev-doc pages are dated 2026; AOSP sources come from the `android14-release`, `android15-release`, `android16-release` and `main` branches. Items marked **UNVERIFIED** could not be confirmed from an authoritative source and need a test on a real device.
 
-Goal numbers follow [ROADMAP.md](../../ROADMAP.md). Question numbers (Q1–Q12) are the original research questions.
+Goal numbers are the former roadmap goals, listed under *Specs* in [TECHNICAL.md](../../TECHNICAL.md#specs). Question numbers (Q1–Q12) are the original research questions.
 
 ## Executive summary
 

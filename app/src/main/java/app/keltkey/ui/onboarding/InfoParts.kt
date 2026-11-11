@@ -58,11 +58,25 @@ fun ColumnScope.AppHeader() {
     )
 }
 
-/** The logo, the app name and the intro, shared by the Welcome and the Info page (welcome-gate-info-page §7.2). */
+/**
+ * The logo, the app name, the tagline and the *Why* section, shared by the Welcome page and the Info
+ * page's KeltKey tab so the two cannot drift.
+ */
 @Composable
-fun ColumnScope.AppIntro() {
+fun ColumnScope.KeltKeyIntro() {
+    val productName = stringResource(R.string.product_name)
     AppHeader()
-    Text(stringResource(R.string.onboarding_what))
+    Text(stringResource(R.string.info_tagline, productName))
+    InfoHeading(stringResource(R.string.info_why_heading))
+    Text(stringResource(R.string.info_why_intro, productName))
+    Text(stringResource(R.string.info_why_points))
+    Text(stringResource(R.string.info_why_codes, productName))
+}
+
+/** A plain heading of the Welcome and Info pages: TalkBack reads it as a heading, it does nothing on a tap. */
+@Composable
+fun InfoHeading(title: String) {
+    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
 }
 
 /** A red card; [content] follows [heading]. */
@@ -83,15 +97,16 @@ fun WarningCard(heading: String, content: @Composable ColumnScope.() -> Unit) {
 }
 
 /**
- * The four backup-warning paragraphs, shared by the Welcome page and the Info page's Warning
- * section so the two cannot drift (welcome-gate-info-page M19, T14).
+ * The backup-warning paragraphs, shared by the Welcome page and the Info page's Warning section so the
+ * two cannot drift (welcome-gate-info-page M19, T14): no backup, what destroys the keys, what is safe,
+ * and where to go for syncing.
  */
 @Composable
 fun WarningParagraphs() {
     val productName = stringResource(R.string.product_name)
-    Text(stringResource(R.string.welcome_lose_access, productName))
-    Text(stringResource(R.string.welcome_reset, productName))
     Text(stringResource(R.string.welcome_no_backup, productName))
+    Text(stringResource(R.string.welcome_reset, productName))
+    Text(stringResource(R.string.welcome_safe))
     Text(stringResource(R.string.welcome_sync, productName))
 }
 

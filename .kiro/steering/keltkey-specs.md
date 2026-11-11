@@ -48,8 +48,8 @@ a defect in the old check, and it is not something to fix.
 - Running an outstanding check later is still allowed: tick its box, fill in its
   **Result** line with the run's date, and update that file's tally of results. Change nothing
   else in it.
-- Record what an outdated phrase means now only in **general** files, such as the README's
-  *Maintainer-verified checks* list. Use the current wording there, plus a short note that
+- Record what an outdated phrase means now only in **general** files, such as the check list
+  in `TESTS.md`. Use the current wording there, plus a short note that
   names the change that made the old wording outdated (for example "*(The chevron was removed
   afterwards, in #23.)*").
 - Judge a later run of an old check against the product's **current** behaviour. If the only
