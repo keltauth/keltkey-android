@@ -398,7 +398,7 @@
     <string name="app_privacy_phone_only">KeltKey 仅将您的通行密钥和 TOTP 验证码存储在您的手机上。</string>
     <string name="app_privacy_phone_chip">密钥本身存放在您手机的安全芯片（StrongBox）或其可信执行环境（TEE）中，从不离开该处。</string>
     <string name="app_privacy_phone_passkeys_heading">通行密钥数据</string>
-    <string name="app_privacy_phone_passkeys">对于通行密钥，KeltKey 会在您手机上的 StrongBox 或 TEE 之外存储以下数据：网站的地址和名称、账号名和显示名称、网站为该账号使用的标识符、通行密钥本身的标识符、其名称和图标、其签名计数器、其密钥存放在 StrongBox 还是 TEE 中、创建时发送的认证类型，以及创建时间、上次使用时间和移至回收站的时间。</string>
+    <string name="app_privacy_phone_passkeys">对于通行密钥，KeltKey 会在您手机上的 StrongBox 或 TEE 之外存储以下数据：网站的地址和名称、账号名和显示名称、网站为该账号使用的标识符、通行密钥本身的标识符、其名称和图标、其签名计数器、其私钥存放在 StrongBox 还是 TEE 中、创建时发送的认证类型，以及创建时间、上次使用时间和移至回收站的时间。</string>
     <string name="app_privacy_phone_codes_heading">验证码数据</string>
     <string name="app_privacy_phone_codes">对于 TOTP 验证码，KeltKey 会在您手机上的 StrongBox 或 TEE 之外存储以下数据：发行方、账号名、名称、域名和图标、验证码的设置（算法、位数、周期）、添加方式（相机、图库、已分享、手动输入或已导入）、其密钥存放在 StrongBox 还是 TEE 中，以及与通行密钥相同的三个时间。</string>
     <string name="app_privacy_phone_settings_heading">设置和其他应用数据</string>
@@ -414,7 +414,7 @@
     <string name="app_privacy_network_icons">在您创建通行密钥之后，以及您点按其图标时，KeltKey 会下载该网站的图标。对于 TOTP 验证码，只有在您输入或更改其域名、刷新其图标，或在保存后勾选“下载图标”时，KeltKey 才会下载图标。如果验证码的 QR 码将某张图片指定为图标，这次下载会从 QR 码指定的服务器获取该图片，该服务器不一定是网站本身。这些请求会发送到该服务器或网站，以及它们指定的任何重定向目标或图标主机。请求带有固定的通用 User-Agent，其中不含 Android 版本或手机型号，也不带 Cookie。</string>
     <string name="app_privacy_network_site">在这两种情况下，KeltKey 联系的每个服务器都会得知您手机的 IP 地址和时间。不涉及任何第三方服务。</string>
     <string name="app_privacy_passkeys_heading">KeltKey 如何处理通行密钥</string>
-    <string name="app_privacy_passkeys_key">通行密钥的密钥在 StrongBox 或 TEE 内部生成，永远无法离开该处。即使是 KeltKey 也无法读取它，因此它无法被保存到任何文件或数据库、写入日志或放到剪贴板上。</string>
+    <string name="app_privacy_passkeys_key">通行密钥的私钥在 StrongBox 或 TEE 内部生成，永远无法离开该处。即使是 KeltKey 也无法读取它，因此它无法被保存到任何文件或数据库、写入日志或放到剪贴板上。</string>
     <string name="app_privacy_passkeys_counter">每次登录时，网站都会收到通行密钥的签名计数器，从而得知这个通行密钥在该网站上已被使用了多少次。每个通行密钥都有自己的计数器，因此网站无法通过它将您的各个通行密钥相互关联。</string>
     <string name="app_privacy_attestation_heading">认证</string>
     <string name="app_privacy_attestation_chain">有些网站会要求证明通行密钥的私钥存放在安全硬件中。如果 KeltKey 的“设置”标签页中开启了“网站请求时发送认证”，KeltKey 会在创建通行密钥时发送一条由 Android 生成的证书链；否则不会发送。该证书链不包含序列号或其他设备标识符。它会向网站显示密钥的安全级别（StrongBox 或 TEE）、Android 版本和安全补丁级别、手机软件是否经过验证，以及该密钥属于 KeltKey。</string>

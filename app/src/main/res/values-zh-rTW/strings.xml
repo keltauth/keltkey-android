@@ -398,7 +398,7 @@
     <string name="app_privacy_phone_only">KeltKey 只會將你的密碼金鑰和 TOTP 驗證碼儲存在你的手機上。</string>
     <string name="app_privacy_phone_chip">金鑰本身存放在你手機的安全晶片 (StrongBox) 或其受信任的執行環境 (TEE) 中，從不離開該處。</string>
     <string name="app_privacy_phone_passkeys_heading">密碼金鑰資料</string>
-    <string name="app_privacy_phone_passkeys">對於密碼金鑰，KeltKey 會在你手機上的 StrongBox 或 TEE 之外儲存以下資料：網站的位址和名稱、帳戶名稱和顯示名稱、網站為該帳戶使用的識別碼、密碼金鑰本身的識別碼、其名稱和圖示、其簽署計數器、其金鑰存放在 StrongBox 還是 TEE 中、建立時傳送的認證類型，以及建立時間、上次使用時間和移至垃圾桶的時間。</string>
+    <string name="app_privacy_phone_passkeys">對於密碼金鑰，KeltKey 會在你手機上的 StrongBox 或 TEE 之外儲存以下資料：網站的位址和名稱、帳戶名稱和顯示名稱、網站為該帳戶使用的識別碼、密碼金鑰本身的識別碼、其名稱和圖示、其簽署計數器、其私密金鑰存放在 StrongBox 還是 TEE 中、建立時傳送的認證類型，以及建立時間、上次使用時間和移至垃圾桶的時間。</string>
     <string name="app_privacy_phone_codes_heading">驗證碼資料</string>
     <string name="app_privacy_phone_codes">對於 TOTP 驗證碼，KeltKey 會在你手機上的 StrongBox 或 TEE 之外儲存以下資料：發行者、帳戶名稱、名稱、網域和圖示、驗證碼的設定 (演算法、位數、週期)、新增方式 (相機、相簿、已分享、手動輸入或已匯入)、其金鑰存放在 StrongBox 還是 TEE 中，以及與密碼金鑰相同的三個時間。</string>
     <string name="app_privacy_phone_settings_heading">設定和其他應用程式資料</string>
@@ -414,7 +414,7 @@
     <string name="app_privacy_network_icons">在你建立密碼金鑰之後，以及你輕觸其圖示時，KeltKey 會下載該網站的圖示。對於 TOTP 驗證碼，只有在你輸入或變更其網域、重新整理其圖示，或在儲存後勾選「下載圖示」時，KeltKey 才會下載圖示。如果驗證碼的 QR 圖碼將某張圖片指定為圖示，這次下載會從 QR 圖碼指定的伺服器取得該圖片，該伺服器不一定是網站本身。這些要求會傳送到該伺服器或網站，以及它們指定的任何重新導向目標或圖示主機。要求帶有固定的通用 User-Agent，其中不含 Android 版本或手機型號，也不帶 Cookie。</string>
     <string name="app_privacy_network_site">在這兩種情況下，KeltKey 連線的每部伺服器都會得知你手機的 IP 位址和時間。不涉及任何第三方服務。</string>
     <string name="app_privacy_passkeys_heading">KeltKey 如何處理密碼金鑰</string>
-    <string name="app_privacy_passkeys_key">密碼金鑰的金鑰在 StrongBox 或 TEE 內部產生，永遠無法離開該處。即使是 KeltKey 也無法讀取它，因此它無法被儲存到任何檔案或資料庫、寫入記錄或放到剪貼簿上。</string>
+    <string name="app_privacy_passkeys_key">密碼金鑰的私密金鑰在 StrongBox 或 TEE 內部產生，永遠無法離開該處。即使是 KeltKey 也無法讀取它，因此它無法被儲存到任何檔案或資料庫、寫入記錄或放到剪貼簿上。</string>
     <string name="app_privacy_passkeys_counter">每次登入時，網站都會收到密碼金鑰的簽署計數器，從而得知這個密碼金鑰在該網站上已被使用了多少次。每個密碼金鑰都有自己的計數器，因此網站無法透過它將你的各個密碼金鑰互相關聯。</string>
     <string name="app_privacy_attestation_heading">認證</string>
     <string name="app_privacy_attestation_chain">有些網站會要求證明密碼金鑰的私密金鑰存放在安全硬體中。如果 KeltKey 的「設定」分頁中已開啟「網站要求時傳送認證」，KeltKey 會在建立密碼金鑰時傳送一條由 Android 產生的憑證鏈；否則不會傳送。這條憑證鏈不含序號或其他裝置識別碼。它會向網站顯示金鑰的安全等級 (StrongBox 或 TEE)、Android 版本和安全性修補程式等級、手機軟體是否經過驗證，以及該金鑰屬於 KeltKey。</string>
