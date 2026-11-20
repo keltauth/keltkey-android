@@ -1,0 +1,276 @@
+package app.keltkey.ui.onboarding
+
+import android.content.res.Configuration
+import android.content.res.Resources
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import java.util.Locale
+import app.keltkey.R
+
+/** How a policy text is drawn (app-privacy-policy §3.2). */
+internal enum class PolicyStyle { PARAGRAPH, SUBHEADING, UPDATED }
+
+/** One text of the policy: the string [id] in [style]. */
+internal class PolicyText(@StringRes val id: Int, val style: PolicyStyle = PolicyStyle.PARAGRAPH)
+
+/** One part of the policy: its [heading] and its [texts]; a [muted] part is drawn in the lighter notice colour. */
+internal class PolicySection(@StringRes val heading: Int, val texts: List<PolicyText>, val muted: Boolean = false)
+
+/** The policy's parts after `app_privacy_intro`, in the order of app-privacy-policy M12 (§2.2). */
+internal val POLICY_SECTIONS: List<PolicySection> = listOf(
+    PolicySection(R.string.app_privacy_responsible_heading, listOf(PolicyText(R.string.app_privacy_responsible))),
+    PolicySection(R.string.app_privacy_short_heading, listOf(PolicyText(R.string.app_privacy_short))),
+    PolicySection(
+        R.string.app_privacy_phone_heading,
+        listOf(
+            PolicyText(R.string.app_privacy_phone_only),
+            PolicyText(R.string.app_privacy_phone_chip),
+            PolicyText(R.string.app_privacy_phone_passkeys_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_phone_passkeys),
+            PolicyText(R.string.app_privacy_phone_codes_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_phone_codes),
+            PolicyText(R.string.app_privacy_phone_settings_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_phone_settings),
+            PolicyText(R.string.app_privacy_phone_deletion_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_phone_backup),
+            PolicyText(R.string.app_privacy_phone_trash),
+        ),
+    ),
+    PolicySection(
+        R.string.app_privacy_network_heading,
+        listOf(
+            PolicyText(R.string.app_privacy_network_intro),
+            PolicyText(R.string.app_privacy_network_assetlinks_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_network_assetlinks),
+            PolicyText(R.string.app_privacy_network_icons_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_network_icons),
+            PolicyText(R.string.app_privacy_network_site),
+        ),
+    ),
+    PolicySection(
+        R.string.app_privacy_passkeys_heading,
+        listOf(
+            PolicyText(R.string.app_privacy_passkeys_key),
+            PolicyText(R.string.app_privacy_passkeys_counter),
+            PolicyText(R.string.app_privacy_attestation_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_attestation_chain),
+            PolicyText(R.string.app_privacy_attestation_linkable),
+            PolicyText(R.string.app_privacy_android_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_android),
+        ),
+    ),
+    PolicySection(
+        R.string.app_privacy_secrets_heading,
+        listOf(
+            PolicyText(R.string.app_privacy_secrets_never),
+            PolicyText(R.string.app_privacy_secrets_clipboard),
+            PolicyText(R.string.app_privacy_secrets_screenshots),
+            PolicyText(R.string.app_privacy_camera_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_camera),
+        ),
+    ),
+    PolicySection(R.string.app_privacy_log_heading, listOf(PolicyText(R.string.app_privacy_log))),
+    PolicySection(
+        R.string.app_privacy_changes_heading,
+        listOf(PolicyText(R.string.app_privacy_updated, PolicyStyle.UPDATED)),
+        muted = true,
+    ),
+)
+
+/**
+ * Every text of the policy as shown, for the comparison of app-privacy-policy T6: the section title
+ * (`info_privacy_heading`), the binding
+ * notice's three parts, the AI notice, `app_privacy_intro` and [POLICY_SECTIONS] (§2.1 items 2–4 without `_show`).
+ */
+internal val POLICY_TEXT_IDS: List<Int> = listOf(
+    R.string.info_privacy_heading,
+    R.string.app_privacy_notice_binding_start,
+    R.string.app_privacy_notice_binding_link,
+    R.string.app_privacy_notice_binding_end,
+    R.string.app_privacy_notice_ai,
+    R.string.app_privacy_intro,
+) + POLICY_SECTIONS.flatMap { section -> listOf(section.heading) + section.texts.map { it.id } }
+
+/** The German screen's texts are marked as German for TalkBack (app-privacy-policy M10, T7). */
+private val GERMAN = LocaleList("de-DE")
+
+/**
+ * The body of the section *Privacy policy* and of the German screen, emitted into the caller's column
+ * (app-privacy-policy M6, §3.2): the notices, `app_privacy_intro`, then each part's heading and texts, in `bodyMedium`
+ * like the open-source licenses. The notices (binding notice, button *Show German version* ([onShowGerman]) and AI
+ * notice) show unless every text equals `values-de-rDE`'s, so the German version starts with its intro (M8, T6); a
+ * thin line separates them from the intro and goes with them (T14).
+ * [textLocale], if given, marks every text with that locale (T7). Texts are read with `stringResource`, which drops
+ * their markup (M4).
+ */
+@Composable
+internal fun PrivacyPolicyBody(onShowGerman: () -> Unit, textLocale: LocaleList? = null) {
+    val shown = POLICY_TEXT_IDS.map { stringResource(it) }
+    val german = rememberGermanResources()
+    val germanVersion = shown == POLICY_TEXT_IDS.map { german.getString(it) }
+    val noticeStyle = MaterialTheme.typography.bodyMedium
+    val noticeColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val bodyStyle = MaterialTheme.typography.bodyMedium
+    if (!germanVersion) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // One text, so TalkBack reads one sentence (§3.3).
+            PolicyTextLine(
+                stringResource(R.string.app_privacy_notice_binding_start) +
+                    stringResource(R.string.app_privacy_notice_binding_link) +
+                    stringResource(R.string.app_privacy_notice_binding_end),
+                textLocale,
+                style = noticeStyle,
+                color = noticeColor,
+            )
+            OutlinedButton(onClick = onShowGerman) { Text(stringResource(R.string.app_privacy_notice_binding_show)) }
+            PolicyTextLine(stringResource(R.string.app_privacy_notice_ai), textLocale, style = noticeStyle, color = noticeColor)
+        }
+        HorizontalDivider()
+    }
+    PolicyTextLine(stringResource(R.string.app_privacy_intro), textLocale, style = bodyStyle)
+    for (section in POLICY_SECTIONS) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PolicyHeading(stringResource(section.heading), textLocale, if (section.muted) noticeColor else Color.Unspecified)
+            for (text in section.texts) {
+                val value = stringResource(text.id)
+                when (text.style) {
+                    PolicyStyle.PARAGRAPH -> PolicyTextLine(value, textLocale, style = bodyStyle)
+                    // Subheadings inside a part, unnumbered, like "MIT License · KeltKey" (T8).
+                    PolicyStyle.SUBHEADING -> PolicyTextLine(
+                        value,
+                        textLocale,
+                        Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    PolicyStyle.UPDATED -> PolicyTextLine(value, textLocale, style = noticeStyle, color = noticeColor)
+                }
+            }
+        }
+    }
+}
+
+/** A heading of a part of the policy, one step below the section header (app-privacy-policy T1), in [color]. */
+@Composable
+private fun PolicyHeading(text: String, textLocale: LocaleList?, color: Color = Color.Unspecified) {
+    PolicyTextLine(text, textLocale, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = color)
+}
+
+/** [text], marked with [textLocale] over its whole length when given (app-privacy-policy T7); else plain. */
+@Composable
+private fun PolicyTextLine(
+    text: String,
+    textLocale: LocaleList?,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+) {
+    if (textLocale == null) {
+        Text(text, modifier, color = color, overflow = overflow, maxLines = maxLines, style = style)
+    } else {
+        Text(
+            AnnotatedString(text, SpanStyle(localeList = textLocale)),
+            modifier,
+            color = color,
+            overflow = overflow,
+            maxLines = maxLines,
+            style = style,
+        )
+    }
+}
+
+/** The app's resources for German (Germany), whatever the device and app locale: `values-de-rDE` (app-privacy-policy M9, T5). */
+@Composable
+internal fun rememberGermanResources(): Resources {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(context, configuration) {
+        val german = Configuration(configuration).apply { setLocale(Locale.GERMANY) }
+        context.createConfigurationContext(german).resources
+    }
+}
+
+/**
+ * The German (Germany) policy on its own screen, opened by *Show German version* (app-privacy-policy M9, T9, §3.5):
+ * a top bar with the back arrow, labelled in the app's language, and the German section title as title, then the
+ * policy body. Left to right on every locale, every text marked as German (M10).
+ */
+@OptIn(ExperimentalMaterial3Api::class)                                      // TopAppBar
+@Composable
+internal fun GermanPrivacyScreen(onBack: () -> Unit) {
+    val backLabel = stringResource(R.string.back)            // the app's language, read outside the German provider
+    val german = rememberGermanResources()
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        CompositionLocalProvider(LocalResources provides german) {
+                            // No explicit style: the TopAppBar title style applies through LocalTextStyle.
+                            PolicyTextLine(
+                                stringResource(R.string.info_privacy_heading),
+                                textLocale = GERMAN,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, backLabel) }
+                    },
+                )
+            },
+        ) { padding ->
+            CompositionLocalProvider(LocalResources provides german) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .verticalScroll(rememberScrollState())
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PrivacyPolicyBody(onShowGerman = {}, textLocale = GERMAN)
+                }
+            }
+        }
+    }
+}

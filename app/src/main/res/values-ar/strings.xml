@@ -457,4 +457,56 @@
     <string name="code_recovery_heading">استرداد هذا الرمز</string>
     <string name="code_recovery_intro">لم يعُد مفتاح هذا الرمز موجودًا، لذا لم يعُد بإمكان %1$s عرض رموزه. للاسترداد:</string>
     <string name="code_recovery_steps">2. في إعدادات الأمان للحساب، أعِد إعداد تطبيق مصادقة. يؤدي ذلك إلى إنشاء مفتاح جديد.\n3. احرص على مسح رمز QR الجديد ضوئيًا باستخدام %1$s وباستخدام كل جهاز أو تطبيق آخر كان يعرض رموز هذا الحساب حتى الآن: يجعل المفتاح الجديد رموزها القديمة عديمة الفائدة.\n4. احذف هذا الإدخال المعطَّل من %1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">معلومات قانونية</string>
+    <string name="info_privacy_heading">سياسة الخصوصية</string>
+    <string name="app_privacy_heading">سياسة خصوصية تطبيق KeltKey</string>
+    <string name="app_privacy_notice_binding_start">النسخة الملزمة قانونًا الوحيدة من سياسة الخصوصية هذه هي\u0020</string>
+    <string name="app_privacy_notice_binding_link">النسخة الألمانية</string>
+    <string name="app_privacy_notice_binding_end">.</string>
+    <string name="app_privacy_notice_binding_show">عرض النسخة الألمانية</string>
+    <string name="app_privacy_notice_ai">تم إنشاء هذه الصفحة تلقائيًا باستخدام الذكاء الاصطناعي.</string>
+    <string name="app_privacy_intro">تصف هذه السياسة تطبيق KeltKey لنظام Android.</string>
+    <string name="app_privacy_responsible_heading">المطوّر</string>
+    <string name="app_privacy_responsible">يطوّر {name} تطبيق KeltKey. للتواصل: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">أهم النقاط</string>
+    <string name="app_privacy_short">لا يستخدم KeltKey أي خادم خاص به، لذا لا توجد حسابات KeltKey أيضًا. لا يحتوي التطبيق على تحليلات ولا إعلانات ولا تتبُّع أو إبلاغ عن الأعطال من جهات خارجية. لا يتلقّى المطوّر أي بيانات من التطبيق.</string>
+    <string name="app_privacy_phone_heading">البيانات على هاتفك</string>
+    <string name="app_privacy_phone_only">يحفظ KeltKey مفاتيح المرور ورموز TOTP الخاصة بك على هاتفك فقط.</string>
+    <string name="app_privacy_phone_chip">أمّا المفاتيح نفسها فيتم الاحتفاظ بها في شريحة الأمان (StrongBox) في هاتفك أو في بيئة التنفيذ الموثوقة (TEE) فيه، ولا تغادرها أبدًا.</string>
+    <string name="app_privacy_phone_passkeys_heading">بيانات مفاتيح المرور</string>
+    <string name="app_privacy_phone_passkeys">لكل مفتاح مرور، يحفظ KeltKey البيانات التالية على هاتفك خارج StrongBox أو TEE: عنوان الموقع واسمه، واسم الحساب والاسم المعروض، ومعرّف الحساب لدى الموقع، والمعرّف الخاص بمفتاح المرور، واسمه وأيقونته، وعدّاد التوقيع الخاص به، وما إذا كان مفتاحه محفوظًا في StrongBox أو TEE، ونوع التوثيق الذي أُرسل عند إنشائه، ووقت إنشائه وآخر استخدام له ووقت نقله إلى المهملات.</string>
+    <string name="app_privacy_phone_codes_heading">بيانات الرموز</string>
+    <string name="app_privacy_phone_codes">لكل رمز TOTP، يحفظ KeltKey البيانات التالية على هاتفك خارج StrongBox أو TEE: الجهة المُصدِرة واسم الحساب والاسم والنطاق والأيقونة، وإعدادات الرمز (الخوارزمية وعدد الأرقام والفترة)، وطريقة إضافته (الكاميرا أو المعرض أو مُشارَك أو مُدخَل يدويًا أو مستورَد)، وما إذا كان مفتاحه محفوظًا في StrongBox أو TEE، والأوقات الثلاثة نفسها كما في مفتاح المرور.</string>
+    <string name="app_privacy_phone_settings_heading">الإعدادات وبيانات التطبيق الأخرى</string>
+    <string name="app_privacy_phone_settings">ويحفظ KeltKey أيضًا إعداداتك وبعض الحالات الخاصة به: النص الذي أكّدته عند إعداد KeltKey ووقت ذلك، وما إذا كان قد طلب الوصول إلى الكاميرا من قبل، ورقم بنية Android على هاتفك، وما إذا كانت StrongBox تعمل على هاتفك، ووقت مسح رمز منسوخ من الحافظة.</string>
+    <string name="app_privacy_phone_deletion_heading">النسخ الاحتياطي والحذف</string>
+    <string name="app_privacy_phone_backup">النسخ الاحتياطي للتطبيق ونقل البيانات بين الأجهزة متوقّفان في KeltKey، لذا لا يُنسخ أي من هذه البيانات إلى نسخة احتياطية على السحابة أو إلى هاتف آخر. يؤدي إلغاء تثبيت KeltKey أو استخدام «محو مساحة التخزين» له إلى حذفها كلها، ومعها المفاتيح في StrongBox أو TEE. لا يمكن لأحد استعادتها، ولا حتى المطوّر. لذا تأكّد من أنّك تستطيع تسجيل الدخول إلى كل حساب تستخدمه مع KeltKey بطريقة أخرى.</string>
+    <string name="app_privacy_phone_trash">العنصر الذي تنقله إلى المهملات يُحذف نهائيًا بعد 30 يومًا، أو فورًا إذا نقرت على «الحذف الآن».</string>
+    <string name="app_privacy_network_heading">اتصالات الشبكة</string>
+    <string name="app_privacy_network_intro">لا يتصل KeltKey بالإنترنت إلا لغرضين، كلاهما عبر HTTPS ومباشرةً من هاتفك:</string>
+    <string name="app_privacy_network_assetlinks_heading">التحقّق من تطبيق</string>
+    <string name="app_privacy_network_assetlinks">عندما يطلب تطبيق على هاتفك (وليس متصفّحًا) من KeltKey إنشاء مفتاح مرور أو استخدامه، ينزّل KeltKey الملف https://&lt;site&gt;/.well-known/assetlinks.json من ذلك الموقع (Digital Asset Links) للتحقّق من أنّ التطبيق يتبع الموقع. يحمل الطلب قيمة User-Agent القياسية في Android، التي تذكر إصدار Android وطراز الهاتف وإصدار البرنامج فيه، ولا يحمل ملفات تعريف الارتباط. ولا تتم متابعة عمليات إعادة التوجيه.</string>
+    <string name="app_privacy_network_icons_heading">أيقونات المواقع</string>
+    <string name="app_privacy_network_icons">بعد إنشاء مفتاح مرور، وعندما تنقر على أيقونته، ينزّل KeltKey أيقونة الموقع. أمّا لرمز TOTP، فلا ينزّل KeltKey أيقونة إلا عندما تُدخل نطاقه أو تغيّره، وعندما تحدّث أيقونته، وعندما تحدّد «تنزيل الرمز» بعد حفظه. وإذا كان رمز QR الخاص بالرمز يحدّد صورة لتكون أيقونته، فإن هذا التنزيل يجلب الصورة من الخادم الذي يحدّده رمز QR، وقد لا يكون هو الموقع. تُرسل هذه الطلبات إلى ذلك الخادم أو الموقع وإلى أي خادم لإعادة التوجيه أو للأيقونة يحدّدانه. وتحمل قيمة User-Agent ثابتة وعامة لا تذكر إصدار Android ولا طراز الهاتف، ولا تحمل ملفات تعريف الارتباط.</string>
+    <string name="app_privacy_network_site">في كلتا الحالتين، يعرف كل خادم يتصل به KeltKey عنوان IP لهاتفك والوقت. ولا تشارك أي خدمة من جهة خارجية.</string>
+    <string name="app_privacy_passkeys_heading">كيف يتعامل KeltKey مع مفاتيح المرور</string>
+    <string name="app_privacy_passkeys_key">يُنشأ المفتاح الخاص بمفتاح المرور داخل StrongBox أو TEE ولا يمكنه مغادرتها أبدًا. ولا يستطيع حتى KeltKey قراءته، لذلك لا يمكن حفظه في ملف أو قاعدة بيانات، ولا تسجيله في السجلّ، ولا وضعه في الحافظة.</string>
+    <string name="app_privacy_passkeys_counter">مع كل عملية تسجيل دخول، يتلقّى الموقع عدّاد التوقيع الخاص بمفتاح المرور، الذي يخبره بعدد مرات استخدام مفتاح المرور هذا لديه. ولكل مفتاح مرور عدّاده الخاص، لذلك لا تستطيع المواقع الربط بين مفاتيح المرور الخاصة بك من خلاله.</string>
+    <string name="app_privacy_attestation_heading">التوثيق</string>
+    <string name="app_privacy_attestation_chain">تطلب بعض المواقع دليلاً على أنّ المفتاح الخاص لمفتاح المرور محفوظ في أجهزة آمنة. إذا كان خيار «إرسال التوثيق عندما يطلبه الموقع» مفعّلًا في علامة التبويب «الإعدادات» في KeltKey، يرسل KeltKey سلسلة شهادات من Android عند إنشاء مفتاح المرور، وإلا فلا يرسلها. لا تحتوي السلسلة على رقم تسلسلي ولا على أي معرّف آخر للجهاز. وهي تُظهر للموقع مستوى أمان المفتاح (StrongBox أو TEE)، وإصدار Android ومستوى رمز تصحيح الأمان، وما إذا كان برنامج الهاتف موثَّقًا، وأنّ المفتاح يتبع KeltKey.</string>
+    <string name="app_privacy_attestation_linkable">على الهواتف الأحدث، يمكن للمواقع التي تتلقّى التوثيق أن تعرف لفترة من الوقت أنّ عدة مفاتيح مرور تأتي من الهاتف نفسه. يؤدي إيقاف هذا الخيار إلى منع ذلك في مفاتيح المرور الجديدة.</string>
+    <string name="app_privacy_android_heading">خدمات Android وGoogle</string>
+    <string name="app_privacy_android">تنقل خدمة Credential Manager في Android طلبات تسجيل الدخول من التطبيقات والمتصفّحات على هاتفك إلى KeltKey. وعندما تسجّل الدخول على كمبيوتر عبر رمز QR، يوفّر Android وخدمات Google Play الاتصال؛ ولا يوفّر KeltKey سوى مفتاح المرور. وتصف <a href="https://policies.google.com/privacy">سياسة الخصوصية من Google</a> كيفية تعامل Android وخدمات Google Play مع البيانات.</string>
+    <string name="app_privacy_secrets_heading">كيف يتعامل KeltKey مع الرموز</string>
+    <string name="app_privacy_secrets_never">باستثناء StrongBox أو TEE، لا يُحتفظ بالمفتاح السري لرمز TOTP بشكل دائم أبدًا: لا يحفظه KeltKey في أي ملف أو قاعدة بيانات، ولا يسجّله في السجلّ، ولا يضعه في الحافظة.</string>
+    <string name="app_privacy_secrets_clipboard">لا يمكن نسخ إلا الرمز الذي يُستخدم مرة واحدة ويعرضه KeltKey. فهو صالح لفترة قصيرة فقط ولا يكشف المفتاح السري. يضع KeltKey عليه علامة «حسّاس» ويمحوه من الحافظة بعد انتهاء صلاحيته بقليل، ما دام KeltKey مفتوحًا. إذا غادرت KeltKey مباشرةً بعد النسخ، يبقى الرمز الذي يُستخدم مرة واحدة في الحافظة إلى أن تعود إلى KeltKey أو إلى أن يمحوه Android بعد ساعة من النسخ. وقد يحتفظ سجلّ الحافظة في لوحة المفاتيح بنسخة خاصة به.</string>
+    <string name="app_privacy_secrets_screenshots">يتم حظر لقطات الشاشة أثناء عرض رمز يُستخدم مرة واحدة.</string>
+    <string name="app_privacy_camera_heading">الكاميرا والصور</string>
+    <string name="app_privacy_camera">لا يطلب KeltKey الوصول إلى الكاميرا إلا في شاشة إضافة رمز TOTP. تُقرأ إطارات الكاميرا، والصور التي تشاركها مع KeltKey أو تختارها فيه، على هاتفك لفك ترميز رمز QR الموجود فيها، ولا تُحفظ ولا تُرسل أبدًا.</string>
+    <string name="app_privacy_log_heading">سجلّ النظام</string>
+    <string name="app_privacy_log">يكتب KeltKey رسائل تشخيصية في سجلّ نظام Android على هاتفك. وقد تحتوي على عناوين مواقع، وأسماء حزم التطبيقات التي تطلب من KeltKey مفتاح مرور، ومعرّفات مختصرة لمفاتيح المرور ورموز TOTP الخاصة بك، وتفاصيل الأخطاء التي قد تحتوي بدورها على عنوان وتفاصيل أخرى، ولكنها لا تحتوي أبدًا على مفاتيح سرية. لا يرسلها KeltKey إلى أي مكان ولا يمكنه حذفها؛ وتُحذف عند إعادة تشغيل هاتفك.</string>
+    <string name="app_privacy_changes_heading">التغييرات</string>
+    <string name="app_privacy_updated">آخر تحديث: 20 نوفمبر 2026</string>
 </resources>

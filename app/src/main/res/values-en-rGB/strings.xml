@@ -393,4 +393,56 @@
     <string name="code_recovery_heading">Recovering this code</string>
     <string name="code_recovery_intro">The key of this code is gone, so %1$s can no longer show its codes. To recover:</string>
     <string name="code_recovery_steps">2. In the account’s security settings, set up an authenticator app again. This creates a new key.\n3. Be sure to scan the new QR code with %1$s and with every other device or app that showed codes for this account until now: the new key makes their old codes useless.\n4. Delete this broken entry from %1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">Legal</string>
+    <string name="info_privacy_heading">Privacy policy</string>
+    <string name="app_privacy_heading">KeltKey app privacy policy</string>
+    <string name="app_privacy_notice_binding_start">Only the\u0020</string>
+    <string name="app_privacy_notice_binding_link">German version</string>
+    <string name="app_privacy_notice_binding_end">\u0020of this privacy policy is legally binding.</string>
+    <string name="app_privacy_notice_binding_show">Show German version</string>
+    <string name="app_privacy_notice_ai">This page was created automatically using AI.</string>
+    <string name="app_privacy_intro">This policy describes the Android app KeltKey.</string>
+    <string name="app_privacy_responsible_heading">Developer</string>
+    <string name="app_privacy_responsible">KeltKey is developed by {name}. Contact: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">The essentials</string>
+    <string name="app_privacy_short">KeltKey uses no server of its own, so there are no KeltKey accounts either. The app contains no analytics, no advertising and no third-party tracking or crash reporting. The developer receives no data from the app.</string>
+    <string name="app_privacy_phone_heading">Data on your phone</string>
+    <string name="app_privacy_phone_only">KeltKey stores your passkeys and TOTP codes only on your phone.</string>
+    <string name="app_privacy_phone_chip">The keys themselves are kept in your phone’s security chip (StrongBox) or in its trusted execution environment (TEE) and never leave it.</string>
+    <string name="app_privacy_phone_passkeys_heading">Passkey data</string>
+    <string name="app_privacy_phone_passkeys">For a passkey, KeltKey stores the following data on your phone, outside StrongBox or the TEE: the site’s address and name, the account name and display name, the site’s identifier for the account, the passkey’s own identifier, its name and icon, its sign counter, whether its key is kept in StrongBox or the TEE, which kind of attestation was sent when it was created, and when it was created, last used and moved to the bin.</string>
+    <string name="app_privacy_phone_codes_heading">Code data</string>
+    <string name="app_privacy_phone_codes">For a TOTP code, KeltKey stores the following data on your phone, outside StrongBox or the TEE: the issuer, account name, name, domain and icon, the code’s settings (algorithm, digits, period), how it was added (camera, gallery, shared, typed or imported), whether its key is kept in StrongBox or the TEE, and the same three dates as for a passkey.</string>
+    <string name="app_privacy_phone_settings_heading">Settings and other app data</string>
+    <string name="app_privacy_phone_settings">KeltKey also stores your settings and a few states of its own: the text you confirmed when setting up KeltKey and when, whether it has already asked for camera access, your phone’s Android build, whether StrongBox works on your phone, and when to clear a copied code from the clipboard.</string>
+    <string name="app_privacy_phone_deletion_heading">Backup and deletion</string>
+    <string name="app_privacy_phone_backup">App backup and device transfer are turned off for KeltKey, so none of this data is copied to a cloud backup or to another phone. Uninstalling KeltKey or using ‘Clear storage’ on it deletes all of it, and with it the keys in StrongBox or the TEE. Nobody can restore them, not even the developer. So make sure you can sign in to every account you use with KeltKey in another way.</string>
+    <string name="app_privacy_phone_trash">An entry you move to the bin is deleted for good after 30 days, or at once if you tap ‘Delete now’.</string>
+    <string name="app_privacy_network_heading">Network connections</string>
+    <string name="app_privacy_network_intro">KeltKey connects to the internet for two purposes only, both over HTTPS, directly from your phone:</string>
+    <string name="app_privacy_network_assetlinks_heading">Checking an app</string>
+    <string name="app_privacy_network_assetlinks">When an app on your phone (not a browser) asks KeltKey to create or use a passkey, KeltKey downloads the file https://&lt;site&gt;/.well-known/assetlinks.json from that site (Digital Asset Links) to check that the app belongs to the site. The request carries Android’s standard User-Agent, which names the Android version, the phone model and its build, and no cookies. Redirects are not followed.</string>
+    <string name="app_privacy_network_icons_heading">Site icons</string>
+    <string name="app_privacy_network_icons">After you create a passkey, and when you tap its icon, KeltKey downloads the site’s icon. For a TOTP code, KeltKey downloads an icon only when you enter or change its domain, when you refresh its icon, and when you tick ‘Download the icon’ after saving it. If the code’s QR code names a picture as its icon, that download fetches the picture from the server the QR code names, which need not be the site. These requests go to that server or the site and to any redirect or icon host they name. They carry a fixed, generic User-Agent that names no Android version or phone model, and no cookies.</string>
+    <string name="app_privacy_network_site">In both cases, each server KeltKey contacts learns your phone’s IP address and the time. No third-party service is involved.</string>
+    <string name="app_privacy_passkeys_heading">How KeltKey handles passkeys</string>
+    <string name="app_privacy_passkeys_key">The key of a passkey is created inside StrongBox or the TEE and can never leave it. Not even KeltKey can read it, so it cannot be saved in a file or database, written to a log or put on the clipboard.</string>
+    <string name="app_privacy_passkeys_counter">With every sign-in, the site receives the passkey’s sign counter, which tells it how often this passkey has been used with it. Each passkey has its own counter, so sites cannot link your passkeys through it.</string>
+    <string name="app_privacy_attestation_heading">Attestation</string>
+    <string name="app_privacy_attestation_chain">Some sites ask for proof that a passkey’s key is kept in secure hardware. If ‘Send attestation when a site asks for it’ is on in KeltKey’s Settings tab, KeltKey sends a certificate chain from Android when the passkey is created; otherwise it sends none. The chain contains no serial number or other device identifier. It shows the site the key’s security level (StrongBox or TEE), the Android version and patch level, whether the phone’s software is verified and that the key belongs to KeltKey.</string>
+    <string name="app_privacy_attestation_linkable">On newer phones, sites that receive attestation can tell for a while that several passkeys come from the same phone. Turning the setting off stops this for new passkeys.</string>
+    <string name="app_privacy_android_heading">Android and Google services</string>
+    <string name="app_privacy_android">Android’s Credential Manager passes sign-in requests from apps and browsers on your phone to KeltKey. When you sign in on a computer through a QR code, Android and Google Play services provide the connection; KeltKey supplies only the passkey. How Android and Google Play services handle data is described in <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</string>
+    <string name="app_privacy_secrets_heading">How KeltKey handles codes</string>
+    <string name="app_privacy_secrets_never">Apart from StrongBox or the TEE, the secret key of a TOTP code is never kept permanently: KeltKey does not save it in any file or database, write it to a log or put it on the clipboard.</string>
+    <string name="app_privacy_secrets_clipboard">Only the one-time code KeltKey shows can be copied. It is valid for a short time only and does not reveal the secret key. KeltKey marks it as sensitive and clears it from the clipboard soon after it expires, while KeltKey is open. If you leave KeltKey right after copying, the one-time code stays on the clipboard until you return to KeltKey or until Android clears it, one hour after the copy. A keyboard’s clipboard history may keep its own copy.</string>
+    <string name="app_privacy_secrets_screenshots">Screenshots are blocked while a one-time code is shown.</string>
+    <string name="app_privacy_camera_heading">Camera and pictures</string>
+    <string name="app_privacy_camera">KeltKey asks for camera access only on the screen for adding a TOTP code. Camera frames, and pictures you share with KeltKey or pick in it, are read on your phone to decode their QR code, and never stored or sent.</string>
+    <string name="app_privacy_log_heading">System log</string>
+    <string name="app_privacy_log">KeltKey writes diagnostic messages to Android’s system log on your phone. They can contain site addresses, the package names of apps that ask KeltKey for a passkey, shortened identifiers of your passkeys and TOTP codes, and error details, which can themselves contain an address and other details but never secret keys. KeltKey does not send them anywhere and cannot delete them; restarting your phone deletes them.</string>
+    <string name="app_privacy_changes_heading">Changes</string>
+    <string name="app_privacy_updated">Last updated: 20 November 2026</string>
 </resources>

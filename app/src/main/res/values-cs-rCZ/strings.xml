@@ -423,4 +423,56 @@
     <string name="code_recovery_heading">Obnovení tohoto kódu</string>
     <string name="code_recovery_intro">Klíč tohoto kódu už neexistuje, takže aplikace %1$s už nemůže zobrazovat jeho kódy. Postup obnovení:</string>
     <string name="code_recovery_steps">2. V nastavení zabezpečení účtu znovu nastavte ověřovací aplikaci. Vznikne tak nový klíč.\n3. Nezapomeňte naskenovat nový QR kód aplikací %1$s a každým dalším zařízením nebo aplikací, které dosud zobrazovaly kódy tohoto účtu: nový klíč jejich staré kódy znehodnotí.\n4. Smažte tento nefunkční záznam z aplikace %1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">Právní informace</string>
+    <string name="info_privacy_heading">Zásady ochrany osobních údajů</string>
+    <string name="app_privacy_heading">Zásady ochrany osobních údajů aplikace KeltKey</string>
+    <string name="app_privacy_notice_binding_start">Právně závazná je pouze\u0020</string>
+    <string name="app_privacy_notice_binding_link">německá verze</string>
+    <string name="app_privacy_notice_binding_end">\u0020těchto zásad ochrany osobních údajů.</string>
+    <string name="app_privacy_notice_binding_show">Zobrazit německou verzi</string>
+    <string name="app_privacy_notice_ai">Tato stránka byla vytvořena automaticky pomocí AI.</string>
+    <string name="app_privacy_intro">Tyto zásady popisují aplikaci KeltKey pro Android.</string>
+    <string name="app_privacy_responsible_heading">Vývojář</string>
+    <string name="app_privacy_responsible">Vývojářem aplikace KeltKey je {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">To nejdůležitější</string>
+    <string name="app_privacy_short">KeltKey nepoužívá žádný vlastní server, a proto neexistují ani účty KeltKey. Aplikace neobsahuje žádnou analytiku, reklamu ani sledování či hlášení pádů třetími stranami. Vývojář od aplikace nedostává žádné údaje.</string>
+    <string name="app_privacy_phone_heading">Údaje ve vašem telefonu</string>
+    <string name="app_privacy_phone_only">KeltKey ukládá vaše přístupové klíče a kódy TOTP jen ve vašem telefonu.</string>
+    <string name="app_privacy_phone_chip">Samotné klíče jsou uchovávány v bezpečnostním čipu (StrongBox) vašeho telefonu nebo v jeho důvěryhodném prostředí pro spouštění (TEE) a nikdy ho neopustí.</string>
+    <string name="app_privacy_phone_passkeys_heading">Údaje přístupových klíčů</string>
+    <string name="app_privacy_phone_passkeys">U přístupového klíče KeltKey ukládá ve vašem telefonu mimo StrongBox nebo TEE tyto údaje: adresu a název webu, název účtu a zobrazované jméno, identifikátor účtu u webu, vlastní identifikátor přístupového klíče, jeho název a ikonu, jeho počítadlo podpisů, zda je jeho klíč uložen v StrongBoxu, nebo v TEE, jaký druh atestace byl odeslán při jeho vytvoření, a kdy byl vytvořen, naposledy použit a přesunut do koše.</string>
+    <string name="app_privacy_phone_codes_heading">Údaje kódů</string>
+    <string name="app_privacy_phone_codes">U kódu TOTP KeltKey ukládá ve vašem telefonu mimo StrongBox nebo TEE tyto údaje: vydavatele, název účtu, název, doménu a ikonu, nastavení kódu (algoritmus, počet číslic, interval), způsob přidání (fotoaparát, galerie, sdílený, zadaný nebo importovaný), zda je jeho klíč uložen v StrongBoxu, nebo v TEE, a stejné tři časové údaje jako u přístupového klíče.</string>
+    <string name="app_privacy_phone_settings_heading">Nastavení a další údaje aplikace</string>
+    <string name="app_privacy_phone_settings">KeltKey také ukládá vaše nastavení a několik vlastních stavů: text, který jste potvrdili při nastavení aplikace KeltKey, a kdy, zda už požádal o přístup k fotoaparátu, sestavení Androidu ve vašem telefonu, zda ve vašem telefonu funguje StrongBox a kdy má zkopírovaný kód odstranit ze schránky.</string>
+    <string name="app_privacy_phone_deletion_heading">Zálohování a mazání</string>
+    <string name="app_privacy_phone_backup">Zálohování aplikace a přenos do jiného zařízení jsou u aplikace KeltKey vypnuté, takže žádné z těchto údajů se nekopírují do zálohy v cloudu ani do jiného telefonu. Odinstalováním aplikace KeltKey nebo použitím možnosti „Vymazat úložiště“ u ní se smažou všechny a s nimi i klíče v StrongBoxu nebo v TEE. Nikdo je nemůže obnovit, ani vývojář. Proto se ujistěte, že se ke každému účtu, který s aplikací KeltKey používáte, můžete přihlásit i jinak.</string>
+    <string name="app_privacy_phone_trash">Položka, kterou přesunete do koše, se po 30 dnech smaže natrvalo, nebo ihned, když klepnete na „Smazat hned“.</string>
+    <string name="app_privacy_network_heading">Síťová připojení</string>
+    <string name="app_privacy_network_intro">KeltKey se připojuje k internetu jen ke dvěma účelům, v obou případech přes HTTPS a přímo z vašeho telefonu:</string>
+    <string name="app_privacy_network_assetlinks_heading">Ověření aplikace</string>
+    <string name="app_privacy_network_assetlinks">Když aplikace ve vašem telefonu (nikoli prohlížeč) požádá KeltKey o vytvoření nebo použití přístupového klíče, KeltKey z daného webu stáhne soubor https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links), aby ověřil, že aplikace k webu patří. Požadavek obsahuje standardní hlavičku User-Agent systému Android, která uvádí verzi Androidu, model telefonu a jeho sestavení, a žádné soubory cookie. Přesměrování KeltKey nenásleduje.</string>
+    <string name="app_privacy_network_icons_heading">Ikony webů</string>
+    <string name="app_privacy_network_icons">Po vytvoření přístupového klíče a když klepnete na jeho ikonu, KeltKey stáhne ikonu webu. U kódu TOTP stáhne KeltKey ikonu jen tehdy, když zadáte nebo změníte jeho doménu, když aktualizujete jeho ikonu a když po uložení zaškrtnete „Stáhnout ikonu“. Pokud QR kód kódu uvádí jako ikonu obrázek, stáhne KeltKey tento obrázek ze serveru, který QR kód uvádí; nemusí to být web. Tyto požadavky směřují na tento server nebo web a na každý server, na který přesměrují nebo který uvedou jako hostitele ikony. Obsahují pevnou, obecnou hlavičku User-Agent, která neuvádí verzi Androidu ani model telefonu, a žádné soubory cookie.</string>
+    <string name="app_privacy_network_site">V obou případech se každý server, který KeltKey kontaktuje, dozví IP adresu vašeho telefonu a čas. Nepodílí se na tom žádná služba třetí strany.</string>
+    <string name="app_privacy_passkeys_heading">Jak KeltKey zachází s přístupovými klíči</string>
+    <string name="app_privacy_passkeys_key">Klíč přístupového klíče se vytváří v StrongBoxu nebo v TEE a nikdy je nemůže opustit. Nemůže ho přečíst ani KeltKey, a proto ho nelze uložit do souboru ani databáze, zapsat do protokolu ani vložit do schránky.</string>
+    <string name="app_privacy_passkeys_counter">Při každém přihlášení web obdrží počítadlo podpisů přístupového klíče, které mu sděluje, kolikrát byl tento přístupový klíč u něj použit. Každý přístupový klíč má vlastní počítadlo, takže weby přes něj nemohou vaše přístupové klíče vzájemně propojit.</string>
+    <string name="app_privacy_attestation_heading">Atestace</string>
+    <string name="app_privacy_attestation_chain">Některé weby žádají důkaz, že je soukromý klíč přístupového klíče uchováván v zabezpečeném hardwaru. Pokud je na kartě Nastavení v aplikaci KeltKey zapnutá možnost „Odesílat atestaci, když o ni web požádá“, KeltKey při vytvoření přístupového klíče odešle řetězec certifikátů ze systému Android, jinak neodešle žádný. Řetězec neobsahuje sériové číslo ani jiný identifikátor zařízení. Ukazuje webu úroveň zabezpečení klíče (StrongBox nebo TEE), verzi Androidu a úroveň opravy zabezpečení, zda je software telefonu ověřený a že klíč patří aplikaci KeltKey.</string>
+    <string name="app_privacy_attestation_linkable">Na novějších telefonech mohou weby, které atestaci obdrží, po určitou dobu poznat, že několik přístupových klíčů pochází ze stejného telefonu. Vypnutím této možnosti tomu u nových přístupových klíčů zabráníte.</string>
+    <string name="app_privacy_android_heading">Služby Android a Google</string>
+    <string name="app_privacy_android">Služba Credential Manager systému Android předává aplikaci KeltKey požadavky na přihlášení z aplikací a prohlížečů ve vašem telefonu. Když se přihlašujete na počítači pomocí QR kódu, připojení zajišťuje Android a Služby Google Play; KeltKey poskytuje jen přístupový klíč. Jak Android a Služby Google Play nakládají s daty, popisují <a href="https://policies.google.com/privacy">zásady ochrany osobních údajů společnosti Google</a>.</string>
+    <string name="app_privacy_secrets_heading">Jak KeltKey zachází s kódy</string>
+    <string name="app_privacy_secrets_never">Kromě StrongBoxu nebo TEE se tajný klíč kódu TOTP nikdy trvale neuchovává: KeltKey ho neukládá do žádného souboru ani databáze, nezapisuje ho do protokolu ani ho nevkládá do schránky.</string>
+    <string name="app_privacy_secrets_clipboard">Zkopírovat lze jen jednorázový kód, který KeltKey zobrazuje. Platí jen krátkou dobu a neprozradí tajný klíč. KeltKey ho označí jako citlivý a krátce po vypršení jeho platnosti ho vymaže ze schránky, pokud je KeltKey otevřený. Pokud KeltKey hned po zkopírování opustíte, jednorázový kód zůstane ve schránce, dokud se do aplikace KeltKey nevrátíte nebo dokud ho Android nevymaže, hodinu po zkopírování. Historie schránky klávesnice si může ponechat vlastní kopii.</string>
+    <string name="app_privacy_secrets_screenshots">Když je zobrazen jednorázový kód, jsou snímky obrazovky zablokované.</string>
+    <string name="app_privacy_camera_heading">Fotoaparát a obrázky</string>
+    <string name="app_privacy_camera">KeltKey žádá o přístup k fotoaparátu jen na obrazovce pro přidání kódu TOTP. Snímky z fotoaparátu a obrázky, které s aplikací KeltKey sdílíte nebo v ní vyberete, se čtou ve vašem telefonu za účelem dekódování jejich QR kódu a nikdy se neukládají ani neodesílají.</string>
+    <string name="app_privacy_log_heading">Systémový protokol</string>
+    <string name="app_privacy_log">KeltKey zapisuje diagnostické zprávy do systémového protokolu Androidu ve vašem telefonu. Mohou obsahovat adresy webů, názvy balíčků aplikací, které KeltKey žádají o přístupový klíč, zkrácené identifikátory vašich přístupových klíčů a kódů TOTP a podrobnosti o chybách, které samy mohou obsahovat adresu a další podrobnosti, ale nikdy tajné klíče. KeltKey je nikam neodesílá a nemůže je smazat; restartováním telefonu se smažou.</string>
+    <string name="app_privacy_changes_heading">Změny</string>
+    <string name="app_privacy_updated">Poslední aktualizace: 20. listopadu 2026</string>
 </resources>

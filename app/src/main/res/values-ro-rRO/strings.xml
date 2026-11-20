@@ -407,4 +407,56 @@
     <string name="code_recovery_heading">Recuperarea acestui cod</string>
     <string name="code_recovery_intro">Cheia acestui cod nu mai există, așa că %1$s nu mai poate afișa codurile lui. Pentru recuperare:</string>
     <string name="code_recovery_steps">2. În setările de securitate ale contului, configurează din nou o aplicație de autentificare. Astfel se creează o cheie nouă.\n3. Asigură-te că scanezi noul cod QR cu %1$s și cu orice alt dispozitiv sau aplicație care a afișat până acum coduri pentru acest cont: cheia nouă face inutile codurile lor vechi.\n4. Șterge această intrare nefuncțională din %1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">Aspecte juridice</string>
+    <string name="info_privacy_heading">Politica de confidențialitate</string>
+    <string name="app_privacy_heading">Politica de confidențialitate a aplicației KeltKey</string>
+    <string name="app_privacy_notice_binding_start">Doar\u0020</string>
+    <string name="app_privacy_notice_binding_link">versiunea germană</string>
+    <string name="app_privacy_notice_binding_end">\u0020a acestei politici de confidențialitate are caracter juridic obligatoriu.</string>
+    <string name="app_privacy_notice_binding_show">Afișează versiunea germană</string>
+    <string name="app_privacy_notice_ai">Această pagină a fost creată automat cu ajutorul IA.</string>
+    <string name="app_privacy_intro">Această politică descrie aplicația Android KeltKey.</string>
+    <string name="app_privacy_responsible_heading">Dezvoltator</string>
+    <string name="app_privacy_responsible">KeltKey este dezvoltat de {name}. Contact: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">Esențialul</string>
+    <string name="app_privacy_short">KeltKey nu folosește niciun server propriu, așa că nu există nici conturi KeltKey. Aplicația nu conține analize, reclame și nici urmărire sau raportare a erorilor de către terți. Dezvoltatorul nu primește date de la aplicație.</string>
+    <string name="app_privacy_phone_heading">Date pe telefonul tău</string>
+    <string name="app_privacy_phone_only">KeltKey stochează cheile tale de acces și codurile tale TOTP doar pe telefonul tău.</string>
+    <string name="app_privacy_phone_chip">Cheile propriu-zise sunt păstrate în cipul de securitate (StrongBox) al telefonului tău sau în mediul său de execuție de încredere (TEE) și nu ies niciodată de acolo.</string>
+    <string name="app_privacy_phone_passkeys_heading">Datele cheilor de acces</string>
+    <string name="app_privacy_phone_passkeys">Pentru o cheie de acces, KeltKey stochează pe telefonul tău, în afara StrongBox sau a TEE, următoarele date: adresa și numele site-ului, numele contului și numele afișat, identificatorul contului pe site, identificatorul propriu al cheii de acces, numele și pictograma ei, contorul ei de semnături, dacă cheia ei este păstrată în StrongBox sau în TEE, ce tip de atestare a fost trimis la crearea ei și când a fost creată, folosită ultima dată și mutată în coșul de gunoi.</string>
+    <string name="app_privacy_phone_codes_heading">Datele codurilor</string>
+    <string name="app_privacy_phone_codes">Pentru un cod TOTP, KeltKey stochează pe telefonul tău, în afara StrongBox sau a TEE, următoarele date: emitentul, numele contului, numele, domeniul și pictograma, setările codului (algoritm, cifre, perioadă), modul în care a fost adăugat (cameră, galerie, distribuit, introdus sau importat), dacă cheia lui este păstrată în StrongBox sau în TEE și aceleași trei momente ca pentru o cheie de acces.</string>
+    <string name="app_privacy_phone_settings_heading">Setări și alte date ale aplicației</string>
+    <string name="app_privacy_phone_settings">KeltKey stochează și setările tale și câteva stări proprii: textul pe care l-ai confirmat la configurarea KeltKey și când, dacă a cerut deja acces la cameră, build-ul Android al telefonului tău, dacă StrongBox funcționează pe telefonul tău și când trebuie șters din clipboard un cod copiat.</string>
+    <string name="app_privacy_phone_deletion_heading">Backup și ștergere</string>
+    <string name="app_privacy_phone_backup">Copia de rezervă a aplicației și transferul pe alt dispozitiv sunt dezactivate pentru KeltKey, așa că niciuna dintre aceste date nu este copiată într-o copie de rezervă în cloud sau pe alt telefon. Dezinstalarea KeltKey sau folosirea opțiunii „Șterge datele stocate” pentru aplicație șterge toate aceste date și, odată cu ele, cheile din StrongBox sau din TEE. Nimeni nu le poate restaura, nici măcar dezvoltatorul. Așa că asigură-te că te poți conecta în alt mod la fiecare cont pe care îl folosești cu KeltKey.</string>
+    <string name="app_privacy_phone_trash">O intrare pe care o muți în coșul de gunoi este ștearsă definitiv după 30 de zile sau imediat, dacă atingi „Șterge acum”.</string>
+    <string name="app_privacy_network_heading">Conexiuni la rețea</string>
+    <string name="app_privacy_network_intro">KeltKey se conectează la internet doar în două scopuri, de fiecare dată prin HTTPS, direct de pe telefonul tău:</string>
+    <string name="app_privacy_network_assetlinks_heading">Verificarea unei aplicații</string>
+    <string name="app_privacy_network_assetlinks">Când o aplicație de pe telefonul tău (nu un browser) îi cere lui KeltKey să creeze sau să folosească o cheie de acces, KeltKey descarcă fișierul https://&lt;site&gt;/.well-known/assetlinks.json de pe acel site (Digital Asset Links) ca să verifice că aplicația aparține site-ului. Solicitarea conține User-Agent-ul standard al Android, care indică versiunea Android, modelul telefonului și versiunea sa de build, și niciun cookie. Redirecționările nu sunt urmate.</string>
+    <string name="app_privacy_network_icons_heading">Pictogramele site-urilor</string>
+    <string name="app_privacy_network_icons">După ce creezi o cheie de acces și când atingi pictograma ei, KeltKey descarcă pictograma site-ului. Pentru un cod TOTP, KeltKey descarcă o pictogramă doar când îi introduci sau îi schimbi domeniul, când îi actualizezi pictograma și când bifezi „Descarcă pictograma” după ce l-ai salvat. Dacă codul QR al codului indică o imagine drept pictogramă, această descărcare preia imaginea de pe serverul indicat de codul QR, care nu este neapărat site-ul. Aceste solicitări ajung la acel server sau la site și la orice server de redirecționare sau de pictograme pe care îl indică acestea. Ele conțin un User-Agent fix și generic, care nu indică versiunea Android sau modelul telefonului, și niciun cookie.</string>
+    <string name="app_privacy_network_site">În ambele cazuri, fiecare server pe care KeltKey îl contactează află adresa IP a telefonului tău și ora. Nu este implicat niciun serviciu terț.</string>
+    <string name="app_privacy_passkeys_heading">Cum gestionează KeltKey cheile de acces</string>
+    <string name="app_privacy_passkeys_key">Cheia unei chei de acces este creată în StrongBox sau în TEE și nu poate ieși niciodată de acolo. Nici măcar KeltKey nu o poate citi, așa că nu poate fi salvată în niciun fișier sau bază de date, înregistrată în jurnal sau pusă în clipboard.</string>
+    <string name="app_privacy_passkeys_counter">La fiecare conectare, site-ul primește contorul de semnături al cheii de acces, care îi arată de câte ori a fost folosită această cheie de acces la el. Fiecare cheie de acces are propriul contor, așa că site-urile nu pot lega între ele cheile tale de acces prin intermediul lui.</string>
+    <string name="app_privacy_attestation_heading">Atestare</string>
+    <string name="app_privacy_attestation_chain">Unele site-uri cer dovada că cheia privată a unei chei de acces este păstrată în hardware securizat. Dacă „Trimite atestarea când un site o solicită” este activată în fila „Setări” din KeltKey, KeltKey trimite un lanț de certificate de la Android când este creată cheia de acces; altfel nu trimite niciunul. Lanțul nu conține niciun număr de serie sau alt identificator al dispozitivului. Îi arată site-ului nivelul de securitate al cheii (StrongBox sau TEE), versiunea Android și nivelul patch-ului de securitate, dacă software-ul telefonului este verificat și faptul că cheia aparține KeltKey.</string>
+    <string name="app_privacy_attestation_linkable">Pe telefoanele mai noi, site-urile care primesc atestarea pot să-și dea seama, o vreme, că mai multe chei de acces provin de pe același telefon. Dezactivarea opțiunii oprește acest lucru pentru cheile de acces noi.</string>
+    <string name="app_privacy_android_heading">Servicii Android și Google</string>
+    <string name="app_privacy_android">Serviciul Credential Manager din Android transmite către KeltKey solicitările de conectare de la aplicațiile și browserele de pe telefonul tău. Când te conectezi pe un computer printr-un cod QR, Android și serviciile Google Play asigură conexiunea; KeltKey furnizează doar cheia de acces. Modul în care Android și serviciile Google Play tratează datele este descris în <a href="https://policies.google.com/privacy">politica de confidențialitate Google</a>.</string>
+    <string name="app_privacy_secrets_heading">Cum gestionează KeltKey codurile</string>
+    <string name="app_privacy_secrets_never">În afară de StrongBox sau TEE, cheia secretă a unui cod TOTP nu este niciodată păstrată permanent: KeltKey nu o salvează în niciun fișier sau bază de date, nu o înregistrează în jurnal și nu o pune în clipboard.</string>
+    <string name="app_privacy_secrets_clipboard">Se poate copia doar codul de unică folosință afișat de KeltKey. Este valabil doar pentru scurt timp și nu dezvăluie cheia secretă. KeltKey îl marchează ca sensibil și îl șterge din clipboard la scurt timp după ce expiră, cât timp KeltKey este deschis. Dacă părăsești KeltKey imediat după copiere, codul de unică folosință rămâne în clipboard până când revii în KeltKey sau până când Android îl șterge, la o oră după copiere. Istoricul clipboardului unei tastaturi poate păstra propria copie.</string>
+    <string name="app_privacy_secrets_screenshots">Capturile de ecran sunt blocate cât timp este afișat un cod de unică folosință.</string>
+    <string name="app_privacy_camera_heading">Camera și imagini</string>
+    <string name="app_privacy_camera">KeltKey cere acces la cameră doar pe ecranul de adăugare a unui cod TOTP. Cadrele camerei și imaginile pe care le partajezi cu KeltKey sau le alegi în aplicație sunt citite pe telefonul tău pentru a decoda codul QR din ele și nu sunt niciodată stocate sau trimise.</string>
+    <string name="app_privacy_log_heading">Jurnalul de sistem</string>
+    <string name="app_privacy_log">KeltKey scrie mesaje de diagnosticare în jurnalul de sistem Android de pe telefonul tău. Acestea pot conține adrese de site-uri, numele de pachet ale aplicațiilor care îi cer lui KeltKey o cheie de acces, identificatori prescurtați ai cheilor tale de acces și ai codurilor TOTP, precum și detalii despre erori, care pot conține la rândul lor o adresă și alte detalii, dar niciodată chei secrete. KeltKey nu le trimite nicăieri și nu le poate șterge; repornirea telefonului le șterge.</string>
+    <string name="app_privacy_changes_heading">Modificări</string>
+    <string name="app_privacy_updated">Ultima actualizare: 20 noiembrie 2026</string>
 </resources>

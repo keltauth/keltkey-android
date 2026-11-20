@@ -392,4 +392,56 @@
     <string name="code_recovery_heading">Gendannelse af denne kode</string>
     <string name="code_recovery_intro">Nøglen til denne kode er væk, så %1$s kan ikke længere vise dens koder. Sådan gendanner du den:</string>
     <string name="code_recovery_steps">2. Konfigurer en godkendelsesapp igen i kontoens sikkerhedsindstillinger. Det opretter en ny nøgle.\n3. Sørg for at scanne den nye QR-kode med %1$s og med alle andre enheder eller apps, der hidtil har vist koder for denne konto: Den nye nøgle gør deres gamle koder ubrugelige.\n4. Slet denne defekte post fra %1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">Juridisk</string>
+    <string name="info_privacy_heading">Privatlivspolitik</string>
+    <string name="app_privacy_heading">Privatlivspolitik for KeltKey-appen</string>
+    <string name="app_privacy_notice_binding_start">Kun den\u0020</string>
+    <string name="app_privacy_notice_binding_link">tyske version</string>
+    <string name="app_privacy_notice_binding_end">\u0020af denne privatlivspolitik er juridisk bindende.</string>
+    <string name="app_privacy_notice_binding_show">Vis den tyske version</string>
+    <string name="app_privacy_notice_ai">Denne side er oprettet automatisk ved hjælp af AI.</string>
+    <string name="app_privacy_intro">Denne politik beskriver Android-appen KeltKey.</string>
+    <string name="app_privacy_responsible_heading">Udvikler</string>
+    <string name="app_privacy_responsible">KeltKey er udviklet af {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">Det vigtigste</string>
+    <string name="app_privacy_short">KeltKey bruger ingen egen server, så der findes heller ingen KeltKey-konti. Appen indeholder ingen analyse, ingen reklamer og ingen sporing eller nedbrudsrapportering fra tredjeparter. Udvikleren modtager ingen data fra appen.</string>
+    <string name="app_privacy_phone_heading">Data på din telefon</string>
+    <string name="app_privacy_phone_only">KeltKey gemmer dine adgangsnøgler og TOTP-koder kun på din telefon.</string>
+    <string name="app_privacy_phone_chip">Selve nøglerne opbevares i din telefons sikkerhedschip (StrongBox) eller i dens pålidelige eksekveringsmiljø (TEE) og forlader det aldrig.</string>
+    <string name="app_privacy_phone_passkeys_heading">Adgangsnøgledata</string>
+    <string name="app_privacy_phone_passkeys">For en adgangsnøgle gemmer KeltKey følgende data på din telefon uden for StrongBox eller TEE: websitets adresse og navn, kontonavnet og det viste navn, websitets id for kontoen, adgangsnøglens eget id, dens navn og ikon, dens signaturtæller, om dens nøgle opbevares i StrongBox eller TEE, hvilken type attestering der blev sendt, da den blev oprettet, og hvornår den blev oprettet, sidst brugt og flyttet til papirkurven.</string>
+    <string name="app_privacy_phone_codes_heading">Kodedata</string>
+    <string name="app_privacy_phone_codes">For en TOTP-kode gemmer KeltKey følgende data på din telefon uden for StrongBox eller TEE: udstederen, kontonavnet, navnet, domænet og ikonet, kodens indstillinger (algoritme, cifre, interval), hvordan den blev tilføjet (kamera, galleri, delt, indtastet eller importeret), om dens nøgle opbevares i StrongBox eller TEE, og de samme tre tidspunkter som for en adgangsnøgle.</string>
+    <string name="app_privacy_phone_settings_heading">Indstillinger og andre appdata</string>
+    <string name="app_privacy_phone_settings">KeltKey gemmer også dine indstillinger og nogle egne tilstande: den tekst, du bekræftede, da du konfigurerede KeltKey, og hvornår, om den allerede har bedt om kameraadgang, din telefons Android-build, om StrongBox fungerer på din telefon, og hvornår en kopieret kode skal fjernes fra udklipsholderen.</string>
+    <string name="app_privacy_phone_deletion_heading">Sikkerhedskopi og sletning</string>
+    <string name="app_privacy_phone_backup">Sikkerhedskopiering af appen og overførsel til en ny enhed er slået fra for KeltKey, så ingen af disse data kopieres til en sikkerhedskopi i skyen eller til en anden telefon. Hvis du afinstallerer KeltKey eller bruger »Ryd lagerplads« på appen, slettes det hele og dermed også nøglerne i StrongBox eller TEE. Ingen kan gendanne dem, heller ikke udvikleren. Sørg derfor for, at du kan logge ind på alle konti, du bruger med KeltKey, på en anden måde.</string>
+    <string name="app_privacy_phone_trash">En post, du flytter til papirkurven, slettes endeligt efter 30 dage eller med det samme, hvis du trykker på »Slet nu«.</string>
+    <string name="app_privacy_network_heading">Netværksforbindelser</string>
+    <string name="app_privacy_network_intro">KeltKey opretter kun forbindelse til internettet af to grunde, begge via HTTPS og direkte fra din telefon:</string>
+    <string name="app_privacy_network_assetlinks_heading">Kontrol af en app</string>
+    <string name="app_privacy_network_assetlinks">Når en app på din telefon (ikke en browser) beder KeltKey om at oprette eller bruge en adgangsnøgle, downloader KeltKey filen https://&lt;site&gt;/.well-known/assetlinks.json fra websitet (Digital Asset Links) for at kontrollere, at appen hører til websitet. Anmodningen sender Androids standard-User-Agent, som angiver Android-versionen, telefonmodellen og dens build, og ingen cookies. Omdirigeringer følges ikke.</string>
+    <string name="app_privacy_network_icons_heading">Websiteikoner</string>
+    <string name="app_privacy_network_icons">Når du har oprettet en adgangsnøgle, og når du trykker på dens ikon, downloader KeltKey websitets ikon. For en TOTP-kode downloader KeltKey kun et ikon, når du angiver eller ændrer dens domæne, når du opdaterer dens ikon, og når du markerer »Download ikonet« efter at have gemt den. Hvis kodens QR-kode angiver et billede som ikon, henter denne download billedet fra den server, som QR-koden angiver, og det behøver ikke at være websitet. Disse anmodninger går til denne server eller websitet og til de servere, de omdirigerer til eller angiver som vært for et ikon. De sender en fast, generisk User-Agent, der ikke angiver Android-version eller telefonmodel, og ingen cookies.</string>
+    <string name="app_privacy_network_site">I begge tilfælde får hver server, som KeltKey kontakter, kendskab til din telefons IP-adresse og tidspunktet. Ingen tredjepartstjeneste er involveret.</string>
+    <string name="app_privacy_passkeys_heading">Sådan håndterer KeltKey adgangsnøgler</string>
+    <string name="app_privacy_passkeys_key">Nøglen til en adgangsnøgle oprettes i StrongBox eller TEE og kan aldrig forlade den. Ikke engang KeltKey kan læse den, så den kan ikke gemmes i en fil eller database, logges eller lægges i udklipsholderen.</string>
+    <string name="app_privacy_passkeys_counter">Ved hvert login modtager websitet adgangsnøglens signaturtæller, som fortæller det, hvor mange gange denne adgangsnøgle er blevet brugt hos det. Hver adgangsnøgle har sin egen tæller, så websites ikke kan forbinde dine adgangsnøgler med hinanden via den.</string>
+    <string name="app_privacy_attestation_heading">Attestering</string>
+    <string name="app_privacy_attestation_chain">Nogle websites beder om bevis for, at en adgangsnøgles private nøgle opbevares i sikker hardware. Hvis »Send attestering, når et website beder om det« er slået til på fanen Indstillinger i KeltKey, sender KeltKey en certifikatkæde fra Android, når adgangsnøglen oprettes; ellers sender den ingen. Kæden indeholder hverken serienummer eller andre enhedsidentifikatorer. Den viser websitet nøglens sikkerhedsniveau (StrongBox eller TEE), Android-versionen og opdateringsniveauet, om telefonens software er verificeret, og at nøglen tilhører KeltKey.</string>
+    <string name="app_privacy_attestation_linkable">På nyere telefoner kan websites, der modtager attestering, i et stykke tid se, at flere adgangsnøgler kommer fra samme telefon. Hvis du slår indstillingen fra, stopper det for nye adgangsnøgler.</string>
+    <string name="app_privacy_android_heading">Android- og Google-tjenester</string>
+    <string name="app_privacy_android">Androids Credential Manager videresender loginanmodninger fra apps og browsere på din telefon til KeltKey. Når du logger ind på en computer via en QR-kode, sørger Android og Google Play-tjenester for forbindelsen. KeltKey leverer kun adgangsnøglen. Hvordan Android og Google Play-tjenester behandler data, er beskrevet i <a href="https://policies.google.com/privacy">Googles privatlivspolitik</a>.</string>
+    <string name="app_privacy_secrets_heading">Sådan håndterer KeltKey koder</string>
+    <string name="app_privacy_secrets_never">Ud over i StrongBox eller TEE bliver den hemmelige nøgle til en TOTP-kode aldrig opbevaret permanent: KeltKey gemmer den ikke i nogen fil eller database, logger den ikke og lægger den ikke i udklipsholderen.</string>
+    <string name="app_privacy_secrets_clipboard">Kun den engangskode, KeltKey viser, kan kopieres. Den gælder kun kort tid og afslører ikke den hemmelige nøgle. KeltKey markerer den som følsom og fjerner den fra udklipsholderen kort efter, at den udløber, mens KeltKey er åben. Hvis du forlader KeltKey lige efter kopieringen, bliver engangskoden i udklipsholderen, indtil du vender tilbage til KeltKey, eller indtil Android rydder den, en time efter kopieringen. Et tastaturs udklipshistorik kan gemme sin egen kopi.</string>
+    <string name="app_privacy_secrets_screenshots">Screenshots blokeres, mens en engangskode vises.</string>
+    <string name="app_privacy_camera_heading">Kamera og billeder</string>
+    <string name="app_privacy_camera">KeltKey beder kun om kameraadgang på skærmen til at tilføje en TOTP-kode. Kamerabilleder og billeder, du deler med KeltKey eller vælger i appen, læses på din telefon for at afkode deres QR-kode og bliver aldrig gemt eller sendt.</string>
+    <string name="app_privacy_log_heading">Systemlog</string>
+    <string name="app_privacy_log">KeltKey skriver diagnosticeringsmeddelelser til Androids systemlog på din telefon. De kan indeholde websiteadresser, pakkenavnene på apps, der beder KeltKey om en adgangsnøgle, forkortede id’er for dine adgangsnøgler og TOTP-koder samt fejloplysninger, som selv kan indeholde en adresse og andre oplysninger, men aldrig hemmelige nøgler. KeltKey sender dem ingen steder hen og kan ikke slette dem; når du genstarter din telefon, slettes de.</string>
+    <string name="app_privacy_changes_heading">Ændringer</string>
+    <string name="app_privacy_updated">Senest opdateret: 20. november 2026</string>
 </resources>

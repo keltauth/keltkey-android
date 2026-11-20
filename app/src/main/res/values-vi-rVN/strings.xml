@@ -379,4 +379,56 @@
     <string name="code_recovery_heading">Khôi phục mã này</string>
     <string name="code_recovery_intro">Khoá của mã này không còn nữa, nên %1$s không thể hiển thị mã của nó được nữa. Để khôi phục:</string>
     <string name="code_recovery_steps">2. Trong phần cài đặt bảo mật của tài khoản, hãy thiết lập lại một ứng dụng xác thực. Việc này tạo khoá mới.\n3. Hãy đảm bảo quét mã QR mới bằng %1$s và bằng mọi thiết bị hoặc ứng dụng khác đã hiển thị mã cho tài khoản này cho đến nay: khoá mới khiến các mã cũ của chúng trở nên vô dụng.\n4. Hãy xoá mục bị hỏng này khỏi %1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">Thông tin pháp lý</string>
+    <string name="info_privacy_heading">Chính sách quyền riêng tư</string>
+    <string name="app_privacy_heading">Chính sách quyền riêng tư của ứng dụng KeltKey</string>
+    <string name="app_privacy_notice_binding_start">Chỉ\u0020</string>
+    <string name="app_privacy_notice_binding_link">bản tiếng Đức</string>
+    <string name="app_privacy_notice_binding_end">\u0020của chính sách quyền riêng tư này có giá trị pháp lý ràng buộc.</string>
+    <string name="app_privacy_notice_binding_show">Hiện bản tiếng Đức</string>
+    <string name="app_privacy_notice_ai">Trang này được tạo tự động bằng AI.</string>
+    <string name="app_privacy_intro">Chính sách này mô tả ứng dụng Android KeltKey.</string>
+    <string name="app_privacy_responsible_heading">Nhà phát triển</string>
+    <string name="app_privacy_responsible">KeltKey do {name} phát triển. Liên hệ: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">Những điểm chính</string>
+    <string name="app_privacy_short">KeltKey không dùng máy chủ riêng, vì vậy cũng không có tài khoản KeltKey. Ứng dụng không chứa tính năng phân tích, quảng cáo, theo dõi hay báo cáo sự cố của bên thứ ba. Nhà phát triển không nhận được dữ liệu nào từ ứng dụng.</string>
+    <string name="app_privacy_phone_heading">Dữ liệu trên điện thoại của bạn</string>
+    <string name="app_privacy_phone_only">KeltKey chỉ lưu khoá truy cập và mã TOTP của bạn trên điện thoại của bạn.</string>
+    <string name="app_privacy_phone_chip">Bản thân các khoá được giữ trong chip bảo mật (StrongBox) của điện thoại bạn hoặc trong môi trường thực thi đáng tin cậy (TEE) của điện thoại và không bao giờ rời khỏi đó.</string>
+    <string name="app_privacy_phone_passkeys_heading">Dữ liệu khoá truy cập</string>
+    <string name="app_privacy_phone_passkeys">Đối với khoá truy cập, KeltKey lưu các dữ liệu sau trên điện thoại của bạn, bên ngoài StrongBox hoặc TEE: địa chỉ và tên trang web, tên tài khoản và tên hiển thị, mã nhận dạng tài khoản trên trang web, mã nhận dạng riêng của khoá truy cập, tên và biểu tượng của khoá, bộ đếm chữ ký của khoá, khoá được giữ trong StrongBox hay TEE, loại chứng thực đã được gửi khi tạo khoá, cùng thời điểm khoá được tạo, được dùng lần cuối và được chuyển vào thùng rác.</string>
+    <string name="app_privacy_phone_codes_heading">Dữ liệu mã</string>
+    <string name="app_privacy_phone_codes">Đối với mã TOTP, KeltKey lưu các dữ liệu sau trên điện thoại của bạn, bên ngoài StrongBox hoặc TEE: tổ chức phát hành, tên tài khoản, tên, tên miền và biểu tượng, các tuỳ chọn cài đặt của mã (thuật toán, số chữ số, chu kỳ), cách mã được thêm (máy ảnh, thư viện ảnh, được chia sẻ, thủ công hoặc đã nhập), khoá của mã được giữ trong StrongBox hay TEE, cùng ba thời điểm như đối với khoá truy cập.</string>
+    <string name="app_privacy_phone_settings_heading">Cài đặt và dữ liệu ứng dụng khác</string>
+    <string name="app_privacy_phone_settings">KeltKey cũng lưu các tuỳ chọn cài đặt của bạn và một vài trạng thái riêng: văn bản bạn đã xác nhận khi thiết lập KeltKey và thời điểm xác nhận, việc KeltKey đã yêu cầu quyền truy cập máy ảnh hay chưa, bản dựng Android của điện thoại, StrongBox có hoạt động trên điện thoại của bạn hay không, và thời điểm xoá một mã đã sao chép khỏi bảng nhớ tạm.</string>
+    <string name="app_privacy_phone_deletion_heading">Sao lưu và xoá</string>
+    <string name="app_privacy_phone_backup">Tính năng sao lưu ứng dụng và chuyển dữ liệu sang thiết bị khác bị tắt đối với KeltKey, vì vậy không dữ liệu nào trong số này được sao chép vào bản sao lưu trên đám mây hoặc sang điện thoại khác. Gỡ cài đặt KeltKey hoặc dùng “Xóa bộ nhớ” cho ứng dụng sẽ xoá toàn bộ dữ liệu đó, cùng với các khoá trong StrongBox hoặc TEE. Không ai có thể khôi phục chúng, kể cả nhà phát triển. Vì vậy, hãy đảm bảo bạn có thể đăng nhập bằng cách khác vào mọi tài khoản mà bạn dùng với KeltKey.</string>
+    <string name="app_privacy_phone_trash">Mục bạn chuyển vào thùng rác sẽ bị xoá vĩnh viễn sau 30 ngày, hoặc ngay lập tức nếu bạn nhấn vào “Xoá ngay”.</string>
+    <string name="app_privacy_network_heading">Kết nối mạng</string>
+    <string name="app_privacy_network_intro">KeltKey chỉ kết nối Internet cho hai mục đích, cả hai đều qua HTTPS, trực tiếp từ điện thoại của bạn:</string>
+    <string name="app_privacy_network_assetlinks_heading">Kiểm tra ứng dụng</string>
+    <string name="app_privacy_network_assetlinks">Khi một ứng dụng trên điện thoại của bạn (không phải trình duyệt) yêu cầu KeltKey tạo hoặc dùng khoá truy cập, KeltKey sẽ tải tệp https://&lt;site&gt;/.well-known/assetlinks.json xuống từ trang web đó (Digital Asset Links) để kiểm tra xem ứng dụng có thuộc về trang web hay không. Yêu cầu này mang User-Agent tiêu chuẩn của Android, cho biết phiên bản Android, mẫu điện thoại và bản dựng của điện thoại, và không mang cookie. Lệnh chuyển hướng không được thực hiện theo.</string>
+    <string name="app_privacy_network_icons_heading">Biểu tượng trang web</string>
+    <string name="app_privacy_network_icons">Sau khi bạn tạo khoá truy cập và khi bạn nhấn vào biểu tượng của khoá, KeltKey sẽ tải biểu tượng của trang web xuống. Đối với mã TOTP, KeltKey chỉ tải biểu tượng xuống khi bạn nhập hoặc thay đổi tên miền của mã, khi bạn làm mới biểu tượng của mã, và khi bạn đánh dấu “Tải biểu tượng xuống” sau khi lưu mã. Nếu mã QR của mã chỉ định một hình ảnh làm biểu tượng, lần tải xuống đó sẽ lấy hình ảnh từ máy chủ mà mã QR chỉ định, máy chủ này không nhất thiết là trang web. Các yêu cầu này được gửi đến máy chủ đó hoặc trang web và đến máy chủ chuyển hướng hoặc máy chủ biểu tượng mà chúng chỉ định. Các yêu cầu mang User-Agent chung, cố định, không cho biết phiên bản Android hay mẫu điện thoại, và không mang cookie.</string>
+    <string name="app_privacy_network_site">Trong cả hai trường hợp, mỗi máy chủ mà KeltKey liên hệ đều biết địa chỉ IP của điện thoại bạn và thời điểm. Không có dịch vụ bên thứ ba nào tham gia.</string>
+    <string name="app_privacy_passkeys_heading">Cách KeltKey xử lý khoá truy cập</string>
+    <string name="app_privacy_passkeys_key">Khoá của khoá truy cập được tạo bên trong StrongBox hoặc TEE và không bao giờ có thể rời khỏi đó. Ngay cả KeltKey cũng không đọc được khoá này, vì vậy khoá không thể được lưu vào tệp hay cơ sở dữ liệu, ghi vào nhật ký hay đưa vào bảng nhớ tạm.</string>
+    <string name="app_privacy_passkeys_counter">Mỗi lần đăng nhập, trang web nhận được bộ đếm chữ ký của khoá truy cập, cho trang web biết khoá truy cập này đã được dùng với trang web đó bao nhiêu lần. Mỗi khoá truy cập có bộ đếm riêng, vì vậy các trang web không thể dùng bộ đếm để liên kết các khoá truy cập của bạn với nhau.</string>
+    <string name="app_privacy_attestation_heading">Chứng thực</string>
+    <string name="app_privacy_attestation_chain">Một số trang web yêu cầu bằng chứng rằng khoá riêng tư của khoá truy cập được giữ trong phần cứng an toàn. Nếu “Gửi chứng thực khi trang web yêu cầu” đang bật trên thẻ Cài đặt của KeltKey, KeltKey sẽ gửi một chuỗi chứng chỉ do Android tạo khi khoá truy cập được tạo; nếu không, KeltKey không gửi chuỗi này. Chuỗi này không chứa số sê-ri hay mã nhận dạng thiết bị nào khác. Chuỗi cho trang web biết mức bảo mật của khoá (StrongBox hoặc TEE), phiên bản Android và cấp bản vá bảo mật, phần mềm của điện thoại có được xác minh hay không, và khoá thuộc về KeltKey.</string>
+    <string name="app_privacy_attestation_linkable">Trên các điện thoại mới hơn, những trang web nhận được chứng thực có thể biết được trong một thời gian rằng nhiều khoá truy cập đến từ cùng một điện thoại. Tắt tuỳ chọn này sẽ ngăn điều đó cho các khoá truy cập mới.</string>
+    <string name="app_privacy_android_heading">Android và các dịch vụ của Google</string>
+    <string name="app_privacy_android">Credential Manager của Android chuyển các yêu cầu đăng nhập từ ứng dụng và trình duyệt trên điện thoại của bạn đến KeltKey. Khi bạn đăng nhập trên máy tính qua mã QR, Android và Dịch vụ Google Play cung cấp kết nối; KeltKey chỉ cung cấp khoá truy cập. Cách Android và Dịch vụ Google Play xử lý dữ liệu được mô tả trong <a href="https://policies.google.com/privacy">chính sách quyền riêng tư của Google</a>.</string>
+    <string name="app_privacy_secrets_heading">Cách KeltKey xử lý mã</string>
+    <string name="app_privacy_secrets_never">Ngoài StrongBox hoặc TEE, khoá bí mật của mã TOTP không bao giờ được giữ lâu dài: KeltKey không lưu khoá này vào bất kỳ tệp hay cơ sở dữ liệu nào, không ghi vào nhật ký và không đưa vào bảng nhớ tạm.</string>
+    <string name="app_privacy_secrets_clipboard">Chỉ có thể sao chép mã dùng một lần mà KeltKey hiển thị. Mã này chỉ có hiệu lực trong thời gian ngắn và không làm lộ khoá bí mật. KeltKey đánh dấu mã là nhạy cảm và xoá mã khỏi bảng nhớ tạm ngay sau khi mã hết hạn, trong lúc KeltKey đang mở. Nếu bạn rời KeltKey ngay sau khi sao chép, mã dùng một lần sẽ vẫn nằm trong bảng nhớ tạm cho đến khi bạn quay lại KeltKey hoặc cho đến khi Android xoá mã, một giờ sau khi sao chép. Nhật ký bảng nhớ tạm của bàn phím có thể giữ bản sao riêng.</string>
+    <string name="app_privacy_secrets_screenshots">Không thể chụp ảnh màn hình khi mã dùng một lần đang hiển thị.</string>
+    <string name="app_privacy_camera_heading">Máy ảnh và hình ảnh</string>
+    <string name="app_privacy_camera">KeltKey chỉ yêu cầu quyền truy cập máy ảnh trên màn hình thêm mã TOTP. Khung hình máy ảnh, cũng như hình ảnh bạn chia sẻ với KeltKey hoặc chọn trong ứng dụng, được đọc trên điện thoại của bạn để giải mã mã QR trong đó, và không bao giờ được lưu hay gửi đi.</string>
+    <string name="app_privacy_log_heading">Nhật ký hệ thống</string>
+    <string name="app_privacy_log">KeltKey ghi thông báo chẩn đoán vào nhật ký hệ thống của Android trên điện thoại của bạn. Các thông báo này có thể chứa địa chỉ trang web, tên gói của các ứng dụng yêu cầu KeltKey cung cấp khoá truy cập, mã nhận dạng rút gọn của khoá truy cập và mã TOTP của bạn, cùng chi tiết lỗi; bản thân chi tiết lỗi có thể chứa một địa chỉ và các chi tiết khác, nhưng không bao giờ chứa khoá bí mật. KeltKey không gửi chúng đi đâu cả và không thể xoá chúng; khởi động lại điện thoại sẽ xoá chúng.</string>
+    <string name="app_privacy_changes_heading">Thay đổi</string>
+    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 20 tháng 11 năm 2026</string>
 </resources>

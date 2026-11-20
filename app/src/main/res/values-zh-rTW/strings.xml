@@ -379,4 +379,56 @@
     <string name="code_recovery_heading">復原這個驗證碼</string>
     <string name="code_recovery_intro">這個驗證碼的金鑰已不存在，因此 %1$s 無法再顯示它的驗證碼。復原方法如下：</string>
     <string name="code_recovery_steps">2. 在帳戶的安全性設定中，重新設定一個驗證器應用程式。這會產生新的金鑰。\n3. 請務必使用 %1$s 以及到目前為止顯示過這個帳戶驗證碼的其他所有裝置或應用程式掃描新的 QR 圖碼：新的金鑰會讓它們的舊驗證碼失效。\n4. 從 %1$s 中刪除這個已失效的項目。</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">法律資訊</string>
+    <string name="info_privacy_heading">隱私權政策</string>
+    <string name="app_privacy_heading">KeltKey 應用程式隱私權政策</string>
+    <string name="app_privacy_notice_binding_start">本隱私權政策僅</string>
+    <string name="app_privacy_notice_binding_link">德文版</string>
+    <string name="app_privacy_notice_binding_end">具有法律效力。</string>
+    <string name="app_privacy_notice_binding_show">顯示德文版</string>
+    <string name="app_privacy_notice_ai">本頁面是使用 AI 自動建立的。</string>
+    <string name="app_privacy_intro">本政策說明 Android 應用程式 KeltKey。</string>
+    <string name="app_privacy_responsible_heading">開發人員</string>
+    <string name="app_privacy_responsible">KeltKey 由 {name} 開發。聯絡方式：<a href="mailto:{contact}">{contact}</a>。</string>
+    <string name="app_privacy_short_heading">要點</string>
+    <string name="app_privacy_short">KeltKey 不使用自己的伺服器，因此也沒有 KeltKey 帳戶。應用程式不含分析、廣告、第三方追蹤或當機回報。開發人員不會從應用程式收到任何資料。</string>
+    <string name="app_privacy_phone_heading">你手機上的資料</string>
+    <string name="app_privacy_phone_only">KeltKey 只會將你的密碼金鑰和 TOTP 驗證碼儲存在你的手機上。</string>
+    <string name="app_privacy_phone_chip">金鑰本身存放在你手機的安全晶片 (StrongBox) 或其受信任的執行環境 (TEE) 中，從不離開該處。</string>
+    <string name="app_privacy_phone_passkeys_heading">密碼金鑰資料</string>
+    <string name="app_privacy_phone_passkeys">對於密碼金鑰，KeltKey 會在你手機上的 StrongBox 或 TEE 之外儲存以下資料：網站的位址和名稱、帳戶名稱和顯示名稱、網站為該帳戶使用的識別碼、密碼金鑰本身的識別碼、其名稱和圖示、其簽署計數器、其金鑰存放在 StrongBox 還是 TEE 中、建立時傳送的認證類型，以及建立時間、上次使用時間和移至垃圾桶的時間。</string>
+    <string name="app_privacy_phone_codes_heading">驗證碼資料</string>
+    <string name="app_privacy_phone_codes">對於 TOTP 驗證碼，KeltKey 會在你手機上的 StrongBox 或 TEE 之外儲存以下資料：發行者、帳戶名稱、名稱、網域和圖示、驗證碼的設定 (演算法、位數、週期)、新增方式 (相機、相簿、已分享、手動輸入或已匯入)、其金鑰存放在 StrongBox 還是 TEE 中，以及與密碼金鑰相同的三個時間。</string>
+    <string name="app_privacy_phone_settings_heading">設定和其他應用程式資料</string>
+    <string name="app_privacy_phone_settings">KeltKey 也會儲存你的設定和它本身的一些狀態：你在設定 KeltKey 時確認的文字及確認時間、它是否已要求過相機存取權、你手機的 Android 版本號碼、StrongBox 在你的手機上是否可用，以及何時從剪貼簿清除已複製的驗證碼。</string>
+    <string name="app_privacy_phone_deletion_heading">備份和刪除</string>
+    <string name="app_privacy_phone_backup">KeltKey 已關閉應用程式備份和裝置轉移功能，因此這些資料都不會複製到雲端備份或其他手機。解除安裝 KeltKey 或對其使用「清除儲存空間」會刪除所有資料，存放在 StrongBox 或 TEE 中的金鑰也會一併刪除。任何人都無法還原這些金鑰，開發人員也不例外。因此，請確認你能以其他方式登入你搭配 KeltKey 使用的每個帳戶。</string>
+    <string name="app_privacy_phone_trash">移至垃圾桶的項目會在 30 天後永久刪除；如果你輕觸「立即刪除」，則會立即刪除。</string>
+    <string name="app_privacy_network_heading">網路連線</string>
+    <string name="app_privacy_network_intro">KeltKey 只會為了以下兩個目的連上網際網路，兩者都透過 HTTPS 直接從你的手機連線：</string>
+    <string name="app_privacy_network_assetlinks_heading">檢查應用程式</string>
+    <string name="app_privacy_network_assetlinks">當你手機上的應用程式 (而非瀏覽器) 要求 KeltKey 建立或使用密碼金鑰時，KeltKey 會從該網站下載檔案 https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links)，以檢查該應用程式是否屬於這個網站。這項要求帶有 Android 的標準 User-Agent，其中包含 Android 版本、手機型號及其版本號碼，不帶 Cookie。不會跟隨重新導向。</string>
+    <string name="app_privacy_network_icons_heading">網站圖示</string>
+    <string name="app_privacy_network_icons">在你建立密碼金鑰之後，以及你輕觸其圖示時，KeltKey 會下載該網站的圖示。對於 TOTP 驗證碼，只有在你輸入或變更其網域、重新整理其圖示，或在儲存後勾選「下載圖示」時，KeltKey 才會下載圖示。如果驗證碼的 QR 圖碼將某張圖片指定為圖示，這次下載會從 QR 圖碼指定的伺服器取得該圖片，該伺服器不一定是網站本身。這些要求會傳送到該伺服器或網站，以及它們指定的任何重新導向目標或圖示主機。要求帶有固定的通用 User-Agent，其中不含 Android 版本或手機型號，也不帶 Cookie。</string>
+    <string name="app_privacy_network_site">在這兩種情況下，KeltKey 連線的每部伺服器都會得知你手機的 IP 位址和時間。不涉及任何第三方服務。</string>
+    <string name="app_privacy_passkeys_heading">KeltKey 如何處理密碼金鑰</string>
+    <string name="app_privacy_passkeys_key">密碼金鑰的金鑰在 StrongBox 或 TEE 內部產生，永遠無法離開該處。即使是 KeltKey 也無法讀取它，因此它無法被儲存到任何檔案或資料庫、寫入記錄或放到剪貼簿上。</string>
+    <string name="app_privacy_passkeys_counter">每次登入時，網站都會收到密碼金鑰的簽署計數器，從而得知這個密碼金鑰在該網站上已被使用了多少次。每個密碼金鑰都有自己的計數器，因此網站無法透過它將你的各個密碼金鑰互相關聯。</string>
+    <string name="app_privacy_attestation_heading">認證</string>
+    <string name="app_privacy_attestation_chain">有些網站會要求證明密碼金鑰的私密金鑰存放在安全硬體中。如果 KeltKey 的「設定」分頁中已開啟「網站要求時傳送認證」，KeltKey 會在建立密碼金鑰時傳送一條由 Android 產生的憑證鏈；否則不會傳送。這條憑證鏈不含序號或其他裝置識別碼。它會向網站顯示金鑰的安全等級 (StrongBox 或 TEE)、Android 版本和安全性修補程式等級、手機軟體是否經過驗證，以及該金鑰屬於 KeltKey。</string>
+    <string name="app_privacy_attestation_linkable">在較新的手機上，收到認證的網站可能在一段時間內得知多個密碼金鑰來自同一支手機。關閉這個選項後，新的密碼金鑰就不會再發生這種情況。</string>
+    <string name="app_privacy_android_heading">Android 和 Google 服務</string>
+    <string name="app_privacy_android">Android 的 Credential Manager 會將你手機上應用程式和瀏覽器的登入要求傳遞給 KeltKey。當你透過 QR 圖碼在電腦上登入時，由 Android 和 Google Play 服務提供連線；KeltKey 只提供密碼金鑰。Android 和 Google Play 服務如何處理資料，請參閱 <a href="https://policies.google.com/privacy">Google 隱私權政策</a>。</string>
+    <string name="app_privacy_secrets_heading">KeltKey 如何處理驗證碼</string>
+    <string name="app_privacy_secrets_never">除 StrongBox 或 TEE 外，TOTP 驗證碼的秘密金鑰從不會被永久保存：KeltKey 不會將其儲存到任何檔案或資料庫，不會寫入記錄，也不會放到剪貼簿上。</string>
+    <string name="app_privacy_secrets_clipboard">只能複製 KeltKey 顯示的一次性驗證碼。它只在短時間內有效，也不會洩露秘密金鑰。KeltKey 會將其標示為機密內容，並在 KeltKey 開啟期間，於其過期後不久將其從剪貼簿中清除。如果你複製後立即離開 KeltKey，一次性驗證碼會留在剪貼簿上，直到你返回 KeltKey，或直到 Android 在複製 1 小時後將其清除。鍵盤的剪貼簿記錄可能會保留自己的副本。</string>
+    <string name="app_privacy_secrets_screenshots">顯示一次性驗證碼時，無法擷取螢幕畫面。</string>
+    <string name="app_privacy_camera_heading">相機和圖片</string>
+    <string name="app_privacy_camera">KeltKey 只會在新增 TOTP 驗證碼的畫面上要求相機存取權。相機畫面，以及你分享給 KeltKey 或在其中選取的圖片，只會在你的手機上讀取以解碼其中的 QR 圖碼，從不儲存或傳送。</string>
+    <string name="app_privacy_log_heading">系統記錄</string>
+    <string name="app_privacy_log">KeltKey 會將診斷訊息寫入你手機上 Android 的系統記錄。這些訊息可能包含網站位址、向 KeltKey 要求密碼金鑰的應用程式的套件名稱、你的密碼金鑰和 TOTP 驗證碼的縮寫識別碼，以及錯誤詳情；錯誤詳情本身可能包含位址和其他詳細資料，但從不包含秘密金鑰。KeltKey 不會將其傳送到任何地方，也無法刪除它們；重新啟動手機即可將其刪除。</string>
+    <string name="app_privacy_changes_heading">變更</string>
+    <string name="app_privacy_updated">上次更新：2026年11月20日</string>
 </resources>

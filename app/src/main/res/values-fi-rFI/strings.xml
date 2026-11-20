@@ -393,4 +393,56 @@
     <string name="code_recovery_heading">Tämän koodin palauttaminen</string>
     <string name="code_recovery_intro">Tämän koodin avain on kadonnut, joten %1$s-sovellus ei voi enää näyttää sen koodeja. Näin palautat sen:</string>
     <string name="code_recovery_steps">2. Ota tilin tietoturva-asetuksissa todennussovellus uudelleen käyttöön. Silloin syntyy uusi avain.\n3. Muista skannata uusi QR-koodi %1$s-sovelluksella ja jokaisella muulla laitteella tai sovelluksella, joka on tähän asti näyttänyt tämän tilin koodeja: uusi avain tekee niiden vanhoista koodeista hyödyttömiä.\n4. Poista tämä viallinen merkintä %1$s-sovelluksesta.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">Oikeudelliset tiedot</string>
+    <string name="info_privacy_heading">Tietosuojaseloste</string>
+    <string name="app_privacy_heading">KeltKey-sovelluksen tietosuojaseloste</string>
+    <string name="app_privacy_notice_binding_start">Vain tämän tietosuojaselosteen\u0020</string>
+    <string name="app_privacy_notice_binding_link">saksankielinen versio</string>
+    <string name="app_privacy_notice_binding_end">\u0020on oikeudellisesti sitova.</string>
+    <string name="app_privacy_notice_binding_show">Näytä saksankielinen versio</string>
+    <string name="app_privacy_notice_ai">Tämä sivu on luotu automaattisesti tekoälyn avulla.</string>
+    <string name="app_privacy_intro">Tämä seloste koskee Android-sovellusta KeltKey.</string>
+    <string name="app_privacy_responsible_heading">Kehittäjä</string>
+    <string name="app_privacy_responsible">KeltKeyn kehittäjä on {name}. Yhteystiedot: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">Tärkeimmät asiat</string>
+    <string name="app_privacy_short">KeltKey ei käytä omaa palvelinta, joten KeltKey-tilejäkään ei ole. Sovellus ei sisällä analytiikkaa, mainontaa eikä kolmansien osapuolten seurantaa tai kaatumisraportointia. Kehittäjä ei saa sovelluksesta mitään tietoja.</string>
+    <string name="app_privacy_phone_heading">Tiedot puhelimessasi</string>
+    <string name="app_privacy_phone_only">KeltKey tallentaa avainkoodisi ja TOTP-koodisi vain puhelimeesi.</string>
+    <string name="app_privacy_phone_chip">Itse avaimet säilytetään puhelimesi suojaussirussa (StrongBox) tai sen luotetussa suoritusympäristössä (TEE), eivätkä ne koskaan poistu sieltä.</string>
+    <string name="app_privacy_phone_passkeys_heading">Avainkoodien tiedot</string>
+    <string name="app_privacy_phone_passkeys">Avainkoodista KeltKey tallentaa puhelimeesi StrongBoxin tai TEE:n ulkopuolelle seuraavat tiedot: sivuston osoitteen ja nimen, tilin nimen ja näyttönimen, tilin tunnisteen sivustolla, avainkoodin oman tunnisteen, sen nimen ja kuvakkeen, sen allekirjoituslaskurin, säilytetäänkö sen avain StrongBoxissa vai TEE:ssä, millainen attestointi lähetettiin, kun se luotiin, sekä milloin se luotiin, milloin sitä käytettiin viimeksi ja milloin se siirrettiin roskakoriin.</string>
+    <string name="app_privacy_phone_codes_heading">Koodien tiedot</string>
+    <string name="app_privacy_phone_codes">TOTP-koodista KeltKey tallentaa puhelimeesi StrongBoxin tai TEE:n ulkopuolelle seuraavat tiedot: myöntäjän, tilin nimen, nimen, verkkotunnuksen ja kuvakkeen, koodin asetukset (algoritmi, numerot, jakso), miten se lisättiin (kamera, galleria, jaettu, kirjoitettu tai tuotu), säilytetäänkö sen avain StrongBoxissa vai TEE:ssä, sekä samat kolme ajankohtaa kuin avainkoodista.</string>
+    <string name="app_privacy_phone_settings_heading">Asetukset ja muut sovelluksen tiedot</string>
+    <string name="app_privacy_phone_settings">KeltKey tallentaa myös asetuksesi ja muutamia omia tilojaan: tekstin, jonka vahvistit ottaessasi KeltKeyn käyttöön, ja milloin, onko se jo pyytänyt kameran käyttöoikeutta, puhelimesi Android-koontiversion, toimiiko StrongBox puhelimessasi ja milloin kopioitu koodi poistetaan leikepöydältä.</string>
+    <string name="app_privacy_phone_deletion_heading">Varmuuskopiointi ja poistaminen</string>
+    <string name="app_privacy_phone_backup">Sovelluksen varmuuskopiointi ja laitteiden välinen siirto ovat pois päältä KeltKeylle, joten mitään näistä tiedoista ei kopioida pilvivarmuuskopioon tai toiseen puhelimeen. Kun poistat KeltKeyn tai käytät sille toimintoa ”Tyhjennä tallennustila”, kaikki tiedot poistetaan ja niiden mukana StrongBoxissa tai TEE:ssä olevat avaimet. Kukaan ei voi palauttaa niitä, ei edes kehittäjä. Varmista siksi, että voit kirjautua jokaiselle tilille, jota käytät KeltKeyn kanssa, myös muulla tavalla.</string>
+    <string name="app_privacy_phone_trash">Roskakoriin siirtämäsi kohde poistetaan lopullisesti 30 päivän kuluttua tai heti, jos napautat ”Poista nyt” -painiketta.</string>
+    <string name="app_privacy_network_heading">Verkkoyhteydet</string>
+    <string name="app_privacy_network_intro">KeltKey muodostaa yhteyden internetiin vain kahteen tarkoitukseen, molemmat HTTPS:n kautta ja suoraan puhelimestasi:</string>
+    <string name="app_privacy_network_assetlinks_heading">Sovelluksen tarkistus</string>
+    <string name="app_privacy_network_assetlinks">Kun puhelimesi sovellus (ei selain) pyytää KeltKeytä luomaan tai käyttämään avainkoodia, KeltKey lataa sivustolta tiedoston https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links) tarkistaakseen, että sovellus kuuluu sivustolle. Pyyntö sisältää Androidin tavallisen User-Agent-tunnisteen, joka kertoo Android-version, puhelimen mallin ja sen koontiversion, eikä evästeitä. Uudelleenohjauksia ei seurata.</string>
+    <string name="app_privacy_network_icons_heading">Sivustojen kuvakkeet</string>
+    <string name="app_privacy_network_icons">Kun olet luonut avainkoodin ja kun napautat sen kuvaketta, KeltKey lataa sivuston kuvakkeen. TOTP-koodille KeltKey lataa kuvakkeen vain, kun annat tai muutat sen verkkotunnuksen, kun päivität sen kuvakkeen ja kun valitset tallennuksen jälkeen ”Lataa kuvake”. Jos koodin QR-koodi nimeää kuvakkeeksi kuvan, tämä lataus hakee kuvan QR-koodin nimeämältä palvelimelta, joka ei välttämättä ole sivusto. Nämä pyynnöt menevät tälle palvelimelle tai sivustolle sekä palvelimille, joihin ne ohjaavat tai jotka ne nimeävät kuvakkeen isännäksi. Ne sisältävät kiinteän, yleisen User-Agent-tunnisteen, joka ei kerro Android-versiota tai puhelimen mallia, eivätkä evästeitä.</string>
+    <string name="app_privacy_network_site">Kummassakin tapauksessa jokainen palvelin, johon KeltKey ottaa yhteyttä, saa tietää puhelimesi IP-osoitteen ja ajankohdan. Mukana ei ole kolmannen osapuolen palveluja.</string>
+    <string name="app_privacy_passkeys_heading">Näin KeltKey käsittelee avainkoodeja</string>
+    <string name="app_privacy_passkeys_key">Avainkoodin avain luodaan StrongBoxissa tai TEE:ssä, eikä se voi koskaan poistua sieltä. Edes KeltKey ei voi lukea sitä, joten sitä ei voi tallentaa tiedostoon tai tietokantaan, kirjata lokiin eikä laittaa leikepöydälle.</string>
+    <string name="app_privacy_passkeys_counter">Jokaisella kirjautumisella sivusto saa avainkoodin allekirjoituslaskurin, joka kertoo sille, kuinka monta kertaa tätä avainkoodia on käytetty sen kanssa. Jokaisella avainkoodilla on oma laskurinsa, joten sivustot eivät voi yhdistää avainkoodejasi toisiinsa sen avulla.</string>
+    <string name="app_privacy_attestation_heading">Attestointi</string>
+    <string name="app_privacy_attestation_chain">Jotkin sivustot pyytävät todisteen siitä, että avainkoodin yksityistä avainta säilytetään turvallisessa laitteistossa. Jos ”Lähetä attestointi, kun sivusto pyytää sitä” on päällä KeltKeyn Asetukset-välilehdellä, KeltKey lähettää avainkoodia luotaessa Androidin varmenneketjun; muuten se ei lähetä sitä. Ketju ei sisällä sarjanumeroa eikä muuta laitetunnistetta. Se näyttää sivustolle avaimen suojaustason (StrongBox tai TEE), Android-version ja tietoturvapäivitystason, sen, onko puhelimen ohjelmisto varmennettu, ja sen, että avain kuuluu KeltKeylle.</string>
+    <string name="app_privacy_attestation_linkable">Uudemmissa puhelimissa sivustot, jotka saavat attestoinnin, voivat jonkin aikaa päätellä, että useat avainkoodit ovat peräisin samasta puhelimesta. Asetuksen laittaminen pois päältä lopettaa tämän uusien avainkoodien osalta.</string>
+    <string name="app_privacy_android_heading">Android- ja Google-palvelut</string>
+    <string name="app_privacy_android">Androidin Credential Manager -palvelu välittää puhelimesi sovellusten ja selainten kirjautumispyynnöt KeltKeylle. Kun kirjaudut sisään tietokoneella QR-koodin avulla, Android ja Google Play -palvelut huolehtivat yhteydestä; KeltKey antaa vain avainkoodin. Sitä, miten Android ja Google Play -palvelut käsittelevät tietoja, kuvataan <a href="https://policies.google.com/privacy">Googlen tietosuojaselosteessa</a>.</string>
+    <string name="app_privacy_secrets_heading">Näin KeltKey käsittelee koodeja</string>
+    <string name="app_privacy_secrets_never">TOTP-koodin salaista avainta ei koskaan säilytetä pysyvästi muualla kuin StrongBoxissa tai TEE:ssä: KeltKey ei tallenna sitä mihinkään tiedostoon tai tietokantaan, ei kirjaa sitä lokiin eikä laita sitä leikepöydälle.</string>
+    <string name="app_privacy_secrets_clipboard">Vain KeltKeyn näyttämän kertakäyttökoodin voi kopioida. Se on voimassa vain lyhyen aikaa eikä paljasta salaista avainta. KeltKey merkitsee sen arkaluonteiseksi ja poistaa sen leikepöydältä pian sen vanhennuttua, kun KeltKey on auki. Jos poistut KeltKeystä heti kopioinnin jälkeen, kertakäyttökoodi jää leikepöydälle, kunnes palaat KeltKeyhin tai kunnes Android tyhjentää sen tunnin kuluttua kopioinnista. Näppäimistön leikepöytähistoria voi säilyttää oman kopionsa.</string>
+    <string name="app_privacy_secrets_screenshots">Kuvakaappaukset estetään, kun kertakäyttökoodi on näkyvissä.</string>
+    <string name="app_privacy_camera_heading">Kamera ja kuvat</string>
+    <string name="app_privacy_camera">KeltKey pyytää kameran käyttöoikeutta vain TOTP-koodin lisäämisnäkymässä. Kameran kuvat sekä kuvat, jotka jaat KeltKeylle tai valitset siinä, luetaan puhelimessasi niiden QR-koodin purkamiseksi, eikä niitä koskaan tallenneta tai lähetetä.</string>
+    <string name="app_privacy_log_heading">Järjestelmäloki</string>
+    <string name="app_privacy_log">KeltKey kirjoittaa diagnostiikkaviestejä Androidin järjestelmälokiin puhelimessasi. Ne voivat sisältää sivustojen osoitteita, niiden sovellusten pakettinimiä, jotka pyytävät KeltKeyltä avainkoodia, avainkoodiesi ja TOTP-koodiesi lyhennettyjä tunnisteita sekä virhetietoja, jotka voivat itse sisältää osoitteen ja muita tietoja mutta eivät koskaan salaisia avaimia. KeltKey ei lähetä niitä minnekään eikä voi poistaa niitä; puhelimen uudelleenkäynnistys poistaa ne.</string>
+    <string name="app_privacy_changes_heading">Muutokset</string>
+    <string name="app_privacy_updated">Päivitetty viimeksi: 20. marraskuuta 2026</string>
 </resources>

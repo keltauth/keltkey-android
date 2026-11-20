@@ -162,6 +162,7 @@ Your keys cannot be backed up. **Make sure you can sign in to every account you 
 
 ## Privacy
 
+- **Privacy policy.** The full privacy policy is in the app: Info › *KeltKey* › *Legal* › *Privacy policy*. Only the German version is legally binding; *Show German version* shows it.
 - **Site icons.** After you create a passkey, and when you tap its icon, KeltKey downloads the site's icon directly from the site. The site learns your phone's IP address and the time. No third-party icon service is used. For a TOTP code, KeltKey fetches an icon only if you give the code a domain.
 - **Attestation.** Some sites ask for proof that a passkey's key is kept in secure hardware. KeltKey then sends a certificate chain from Android. It contains no serial number or other device identifier, but on newer phones (such as the Pixel 7) sites that ask for it can tell that several passkeys come from the same phone for a while. Turn off *Send attestation when a site asks for it* on the Settings tab to stop this for new passkeys.
 - **Camera.** KeltKey asks for the camera only when you scan a code. QR codes are read on the phone, without network access.

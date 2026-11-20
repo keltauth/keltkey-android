@@ -378,4 +378,56 @@
     <string name="code_recovery_heading">このコードの復元</string>
     <string name="code_recovery_intro">このコードの鍵がなくなっているため、%1$s ではこのコードを表示できなくなりました。復元するには、次の手順に従ってください。</string>
     <string name="code_recovery_steps">2. アカウントのセキュリティ設定で、認証システム アプリをもう一度設定してください。これにより新しい鍵が作成されます。\n3. 新しい QR コードを、%1$s と、これまでこのアカウントのコードを表示していた他のすべてのデバイスやアプリで必ずスキャンしてください。新しい鍵により、それらの古いコードは無効になります。\n4. この使用不可のエントリを %1$s から削除してください。</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">法的情報</string>
+    <string name="info_privacy_heading">プライバシー ポリシー</string>
+    <string name="app_privacy_heading">KeltKey アプリのプライバシー ポリシー</string>
+    <string name="app_privacy_notice_binding_start">このプライバシー ポリシーは、</string>
+    <string name="app_privacy_notice_binding_link">ドイツ語版</string>
+    <string name="app_privacy_notice_binding_end">のみが法的拘束力を持ちます。</string>
+    <string name="app_privacy_notice_binding_show">ドイツ語版を表示</string>
+    <string name="app_privacy_notice_ai">このページは AI を使用して自動的に作成されました。</string>
+    <string name="app_privacy_intro">このポリシーは Android アプリ KeltKey について説明するものです。</string>
+    <string name="app_privacy_responsible_heading">開発者</string>
+    <string name="app_privacy_responsible">KeltKey は {name} が開発しています。連絡先：<a href="mailto:{contact}">{contact}</a></string>
+    <string name="app_privacy_short_heading">要点</string>
+    <string name="app_privacy_short">KeltKey は独自のサーバーを使用しないため、KeltKey のアカウントもありません。アプリには、分析、広告、第三者によるトラッキングやクラッシュ レポートは含まれていません。開発者がアプリからデータを受け取ることはありません。</string>
+    <string name="app_privacy_phone_heading">スマートフォン上のデータ</string>
+    <string name="app_privacy_phone_only">KeltKey は、パスキーと TOTP コードをお使いのスマートフォンにのみ保存します。</string>
+    <string name="app_privacy_phone_chip">鍵そのものは、お使いのスマートフォンのセキュリティ チップ（StrongBox）またはその Trusted Execution Environment（TEE）に保管され、そこから外に出ることはありません。</string>
+    <string name="app_privacy_phone_passkeys_heading">パスキーのデータ</string>
+    <string name="app_privacy_phone_passkeys">パスキーについては、KeltKey はお使いのスマートフォンの StrongBox や TEE の外に次のデータを保存します：サイトのアドレスと名前、アカウント名と表示名、サイトがアカウントに付けた識別子、パスキー自体の識別子、パスキーの名前とアイコン、署名カウンタ、鍵が StrongBox と TEE のどちらに保管されているか、作成時に送信した構成証明の種類、そして作成日時、最終使用日時、ゴミ箱に移動した日時。</string>
+    <string name="app_privacy_phone_codes_heading">コードのデータ</string>
+    <string name="app_privacy_phone_codes">TOTP コードについては、KeltKey はお使いのスマートフォンの StrongBox や TEE の外に次のデータを保存します：発行元、アカウント名、名前、ドメイン、アイコン、コードの設定（アルゴリズム、桁数、間隔）、追加方法（カメラ、ギャラリー、共有、手入力、インポート）、鍵が StrongBox と TEE のどちらに保管されているか、そしてパスキーと同じ 3 つの日時。</string>
+    <string name="app_privacy_phone_settings_heading">設定とその他のアプリデータ</string>
+    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスをすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻です。</string>
+    <string name="app_privacy_phone_deletion_heading">バックアップと削除</string>
+    <string name="app_privacy_phone_backup">KeltKey ではアプリのバックアップとデバイス間の転送が無効になっているため、これらのデータがクラウドのバックアップや別のスマートフォンにコピーされることはありません。KeltKey をアンインストールするか、KeltKey で「ストレージを消去」を使うと、すべてのデータが削除され、それとともに StrongBox または TEE 内の鍵も削除されます。開発者を含め、誰も復元できません。KeltKey で使っているすべてのアカウントに、別の方法でもログインできるようにしておいてください。</string>
+    <string name="app_privacy_phone_trash">ゴミ箱に移動したエントリは、30 日後に、または「今すぐ削除」をタップするとすぐに、完全に削除されます。</string>
+    <string name="app_privacy_network_heading">ネットワーク接続</string>
+    <string name="app_privacy_network_intro">KeltKey がインターネットに接続するのは次の 2 つの目的に限られます。どちらも HTTPS を使い、お使いのスマートフォンから直接接続します：</string>
+    <string name="app_privacy_network_assetlinks_heading">アプリの確認</string>
+    <string name="app_privacy_network_assetlinks">スマートフォン上のアプリ（ブラウザ以外）が KeltKey にパスキーの作成や使用を求めると、KeltKey はそのアプリがサイトに属していることを確認するため、そのサイトからファイル https://&lt;site&gt;/.well-known/assetlinks.json をダウンロードします（Digital Asset Links）。このリクエストには、Android のバージョン、スマートフォンのモデルとそのビルドを示す Android 標準の User-Agent が含まれ、Cookie は含まれません。リダイレクトはたどりません。</string>
+    <string name="app_privacy_network_icons_heading">サイトのアイコン</string>
+    <string name="app_privacy_network_icons">パスキーを作成した後と、そのアイコンをタップしたときに、KeltKey はサイトのアイコンをダウンロードします。TOTP コードの場合、KeltKey がアイコンをダウンロードするのは、ドメインを入力または変更したとき、アイコンを更新したとき、保存後に「アイコンをダウンロード」にチェックを入れたときだけです。コードの QR コードがアイコンとして画像を指定している場合、このダウンロードでは QR コードが指定するサーバーから画像を取得します。このサーバーがサイトであるとは限りません。これらのリクエストは、そのサーバーまたはサイトと、それらが指定するリダイレクト先やアイコンのホストに送信されます。リクエストには、Android のバージョンやスマートフォンのモデルを示さない固定の汎用 User-Agent が含まれ、Cookie は含まれません。</string>
+    <string name="app_privacy_network_site">どちらの場合も、KeltKey が接続する各サーバーは、お使いのスマートフォンの IP アドレスと時刻を知ることになります。第三者のサービスは関与しません。</string>
+    <string name="app_privacy_passkeys_heading">KeltKey によるパスキーの取り扱い</string>
+    <string name="app_privacy_passkeys_key">パスキーの鍵は StrongBox または TEE の内部で作成され、そこから外に出ることはできません。KeltKey でさえ鍵を読み取れないため、鍵をファイルやデータベースに保存したり、ログに記録したり、クリップボードにコピーしたりすることはできません。</string>
+    <string name="app_privacy_passkeys_counter">ログインのたびに、サイトはパスキーの署名カウンタを受け取り、このパスキーがそのサイトで何回使われたかを知ることができます。カウンタはパスキーごとに別々なので、サイトがカウンタを使ってパスキー同士を結び付けることはできません。</string>
+    <string name="app_privacy_attestation_heading">構成証明</string>
+    <string name="app_privacy_attestation_chain">サイトによっては、パスキーの秘密鍵が安全なハードウェアに保管されていることの証明を求めます。KeltKey の「設定」タブで「サイトから求められたときに構成証明を送信」が ON の場合、KeltKey はパスキーの作成時に Android が作成した証明書チェーンを送信します。OFF の場合は送信しません。このチェーンにはシリアル番号などのデバイス識別子は含まれません。サイトに示されるのは、鍵のセキュリティ レベル（StrongBox または TEE）、Android のバージョンとセキュリティ パッチ レベル、スマートフォンのソフトウェアが検証済みかどうか、そしてその鍵が KeltKey のものであることです。</string>
+    <string name="app_privacy_attestation_linkable">新しいスマートフォンでは、構成証明を受け取ったサイトが、複数のパスキーが同じスマートフォンから来ていることを一定期間判別できます。この設定を OFF にすると、新しいパスキーではこれを防げます。</string>
+    <string name="app_privacy_android_heading">Android と Google のサービス</string>
+    <string name="app_privacy_android">Android の Credential Manager は、スマートフォン上のアプリやブラウザからのログイン リクエストを KeltKey に渡します。パソコンで QR コードを使ってログインするときは、Android と Google Play 開発者サービスが接続を提供し、KeltKey はパスキーだけを提供します。Android と Google Play 開発者サービスによるデータの取り扱いについては、<a href="https://policies.google.com/privacy">Google のプライバシー ポリシー</a>で説明されています。</string>
+    <string name="app_privacy_secrets_heading">KeltKey によるコードの取り扱い</string>
+    <string name="app_privacy_secrets_never">StrongBox または TEE 以外の場所に TOTP コードの秘密鍵が永続的に保管されることはありません。KeltKey が秘密鍵をファイルやデータベースに保存したり、ログに記録したり、クリップボードにコピーしたりすることはありません。</string>
+    <string name="app_privacy_secrets_clipboard">コピーできるのは、KeltKey が表示するワンタイム コードだけです。ワンタイム コードは短時間しか有効ではなく、秘密鍵が明らかになることもありません。KeltKey はワンタイム コードを機密情報としてマークし、KeltKey が開いている間は、有効期限が切れた直後にクリップボードから消去します。コピーした直後に KeltKey を離れた場合、ワンタイム コードは KeltKey に戻るまで、またはコピーから 1 時間後に Android が消去するまでクリップボードに残ります。キーボードのクリップボード履歴には、独自のコピーが残る場合があります。</string>
+    <string name="app_privacy_secrets_screenshots">ワンタイム コードが表示されている間は、スクリーンショットがブロックされます。</string>
+    <string name="app_privacy_camera_heading">カメラと画像</string>
+    <string name="app_privacy_camera">KeltKey がカメラへのアクセスを求めるのは、TOTP コードを追加する画面だけです。カメラのフレームや、KeltKey と共有した画像、KeltKey で選択した画像は、QR コードを読み取るためにお使いのスマートフォン上で処理され、保存も送信もされません。</string>
+    <string name="app_privacy_log_heading">システムログ</string>
+    <string name="app_privacy_log">KeltKey は、お使いのスマートフォン上の Android のシステムログに診断メッセージを書き込みます。このメッセージには、サイトのアドレス、KeltKey にパスキーを求めるアプリのパッケージ名、パスキーと TOTP コードの短縮された識別子、エラーの詳細が含まれる場合があります。エラーの詳細自体にアドレスやその他の詳細が含まれることもありますが、秘密鍵が含まれることはありません。KeltKey がこれらをどこかに送信することはなく、削除することもできません。スマートフォンを再起動すると削除されます。</string>
+    <string name="app_privacy_changes_heading">変更</string>
+    <string name="app_privacy_updated">最終更新日：2026年11月20日</string>
 </resources>

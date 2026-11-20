@@ -413,4 +413,56 @@
     <string name="code_recovery_heading">שחזור הקוד הזה</string>
     <string name="code_recovery_intro">המפתח של הקוד הזה כבר לא קיים, ולכן %1$s כבר לא יכולה להציג את הקודים שלו. כדי לשחזר:</string>
     <string name="code_recovery_steps">2. בהגדרות האבטחה של החשבון, מגדירים מחדש אפליקציית אימות. כך נוצר מפתח חדש.\n3. חשוב לסרוק את קוד ה-QR החדש עם %1$s ועם כל מכשיר או אפליקציה אחרים שהציגו עד עכשיו קודים לחשבון הזה: המפתח החדש הופך את הקודים הישנים שלהם לחסרי תועלת.\n4. מוחקים את הרשומה הפגומה הזו מ-%1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">מידע משפטי</string>
+    <string name="info_privacy_heading">מדיניות הפרטיות</string>
+    <string name="app_privacy_heading">מדיניות הפרטיות של האפליקציה KeltKey</string>
+    <string name="app_privacy_notice_binding_start">רק\u0020</string>
+    <string name="app_privacy_notice_binding_link">הגרסה הגרמנית</string>
+    <string name="app_privacy_notice_binding_end">\u0020של מדיניות הפרטיות הזו מחייבת מבחינה משפטית.</string>
+    <string name="app_privacy_notice_binding_show">הצגת הגרסה הגרמנית</string>
+    <string name="app_privacy_notice_ai">הדף הזה נוצר באופן אוטומטי באמצעות בינה מלאכותית.</string>
+    <string name="app_privacy_intro">המדיניות הזו מתארת את האפליקציה KeltKey ל-Android.</string>
+    <string name="app_privacy_responsible_heading">פיתוח האפליקציה</string>
+    <string name="app_privacy_responsible">האפליקציה KeltKey פותחה על ידי {name}. יצירת קשר: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">עיקרי הדברים</string>
+    <string name="app_privacy_short">האפליקציה KeltKey לא משתמשת בשרת משלה, ולכן אין גם חשבונות KeltKey. האפליקציה לא מכילה ניתוח נתונים, פרסומות, מעקב או דיווח קריסות של צד שלישי. מי שפיתח את האפליקציה לא מקבל ממנה שום נתונים.</string>
+    <string name="app_privacy_phone_heading">נתונים בטלפון</string>
+    <string name="app_privacy_phone_only">האפליקציה KeltKey שומרת את מפתחות הגישה וקודי ה-TOTP רק בטלפון.</string>
+    <string name="app_privacy_phone_chip">המפתחות עצמם שמורים בשבב האבטחה (StrongBox) של הטלפון או בסביבת המחשוב האמינה (TEE) שלו, ולעולם לא יוצאים משם.</string>
+    <string name="app_privacy_phone_passkeys_heading">נתוני מפתחות גישה</string>
+    <string name="app_privacy_phone_passkeys">עבור מפתח גישה, האפליקציה KeltKey שומרת בטלפון, מחוץ ל-StrongBox או ל-TEE, את הנתונים הבאים: את הכתובת והשם של האתר, את שם החשבון ואת השם המוצג, את המזהה של החשבון באתר, את המזהה של מפתח הגישה עצמו, את השם והסמל שלו, את מונה החתימות שלו, אם המפתח שלו שמור ב-StrongBox או ב-TEE, איזה סוג אטסטציה נשלח כשהוא נוצר, ומתי הוא נוצר, מתי השתמשו בו לאחרונה ומתי הועבר לאשפה.</string>
+    <string name="app_privacy_phone_codes_heading">נתוני קודים</string>
+    <string name="app_privacy_phone_codes">עבור קוד TOTP, האפליקציה KeltKey שומרת בטלפון, מחוץ ל-StrongBox או ל-TEE, את הנתונים הבאים: את המנפיק, את שם החשבון, את השם, את הדומיין ואת הסמל, את ההגדרות של הקוד (אלגוריתם, ספרות, מרווח זמן), את האופן שבו הוא נוסף (מצלמה, גלריה, שותף, הוקלד או יובא), אם המפתח שלו שמור ב-StrongBox או ב-TEE, ואת אותם שלושה מועדים כמו במפתח גישה.</string>
+    <string name="app_privacy_phone_settings_heading">הגדרות ונתוני אפליקציה אחרים</string>
+    <string name="app_privacy_phone_settings">האפליקציה KeltKey שומרת גם את ההגדרות וכמה מצבים משלה: את הטקסט שאושר בזמן ההגדרה של KeltKey ואת המועד, אם היא כבר ביקשה גישה למצלמה, את גרסת ה-build של Android בטלפון, אם StrongBox פועל בטלפון, ומתי למחוק קוד שהועתק מלוח העריכה.</string>
+    <string name="app_privacy_phone_deletion_heading">גיבוי ומחיקה</string>
+    <string name="app_privacy_phone_backup">הגיבוי של האפליקציה וההעברה בין מכשירים מושבתים ב-KeltKey, ולכן אף אחד מהנתונים האלה לא מועתק לגיבוי בענן או לטלפון אחר. הסרת ההתקנה של KeltKey או שימוש ב\"מחיקת כל הנתונים מהאחסון\" באפליקציה מוחקים את כולם, ואיתם את המפתחות ב-StrongBox או ב-TEE. אף אחד לא יכול לשחזר אותם, גם לא מי שפיתח את האפליקציה. לכן כדאי לוודא שאפשר להיכנס בדרך אחרת לכל חשבון שמשתמשים בו עם KeltKey.</string>
+    <string name="app_privacy_phone_trash">רשומה שמעבירים לאשפה נמחקת לצמיתות אחרי 30 יום, או מיד בלחיצה על \"מחיקה עכשיו\".</string>
+    <string name="app_privacy_network_heading">חיבורי רשת</string>
+    <string name="app_privacy_network_intro">האפליקציה KeltKey מתחברת לאינטרנט לשתי מטרות בלבד, בשתיהן דרך HTTPS וישירות מהטלפון:</string>
+    <string name="app_privacy_network_assetlinks_heading">בדיקת אפליקציה</string>
+    <string name="app_privacy_network_assetlinks">כשאפליקציה בטלפון (לא דפדפן) מבקשת מ-KeltKey ליצור מפתח גישה או להשתמש בו, KeltKey מורידה מהאתר הזה את הקובץ https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links) כדי לבדוק שהאפליקציה שייכת לאתר. הבקשה נושאת את ה-User-Agent הרגיל של Android, שמציין את גרסת Android, את דגם הטלפון ואת גרסת ה-build שלו, ובלי קובצי Cookie. האפליקציה לא עוקבת אחרי הפניות.</string>
+    <string name="app_privacy_network_icons_heading">סמלי אתרים</string>
+    <string name="app_privacy_network_icons">אחרי שיוצרים מפתח גישה, וכשלוחצים על הסמל שלו, KeltKey מורידה את הסמל של האתר. בקוד TOTP, האפליקציה KeltKey מורידה סמל רק כשמזינים או משנים את הדומיין שלו, כשמרעננים את הסמל שלו, וכשמסמנים \"הורדת הסמל\" אחרי השמירה שלו. אם קוד ה-QR של הקוד מציין תמונה כסמל שלו, ההורדה הזו מביאה את התמונה מהשרת שקוד ה-QR מציין, שלא בהכרח הוא האתר. הבקשות האלה נשלחות לשרת הזה או לאתר ולכל שרת הפניה או שרת סמלים שהם מציינים. הן נושאות User-Agent קבוע וכללי שלא מציין גרסת Android או דגם טלפון, ובלי קובצי Cookie.</string>
+    <string name="app_privacy_network_site">בשני המקרים, כל שרת ש-KeltKey פונה אליו יודע את כתובת ה-IP של הטלפון ואת השעה. אין מעורבות של שירות צד שלישי.</string>
+    <string name="app_privacy_passkeys_heading">איך האפליקציה KeltKey מטפלת במפתחות גישה</string>
+    <string name="app_privacy_passkeys_key">המפתח של מפתח גישה נוצר בתוך StrongBox או TEE ולא יכול לצאת משם לעולם. אפילו KeltKey לא יכולה לקרוא אותו, ולכן אי אפשר לשמור אותו בקובץ או במסד נתונים, לרשום אותו ביומן או להעתיק אותו ללוח העריכה.</string>
+    <string name="app_privacy_passkeys_counter">בכל כניסה לחשבון, האתר מקבל את מונה החתימות של מפתח הגישה, שמראה לו כמה פעמים נעשה שימוש במפתח הגישה הזה אצלו. לכל מפתח גישה יש מונה משלו, ולכן אתרים לא יכולים לקשר בעזרתו בין מפתחות הגישה.</string>
+    <string name="app_privacy_attestation_heading">אטסטציה</string>
+    <string name="app_privacy_attestation_chain">יש אתרים שמבקשים הוכחה שהמפתח הפרטי של מפתח גישה שמור בחומרה מאובטחת. אם האפשרות \"שליחת אטסטציה כשאתר מבקש אותה\" מופעלת בכרטיסייה \"הגדרות\" של KeltKey, KeltKey שולחת שרשרת אישורים מ-Android כשמפתח הגישה נוצר; אחרת היא לא שולחת שום שרשרת. השרשרת לא כוללת מספר סידורי או מזהה מכשיר אחר. היא מראה לאתר את רמת האבטחה של המפתח (StrongBox או TEE), את גרסת Android ואת רמת עדכון האבטחה, אם התוכנה של הטלפון מאומתת, ושהמפתח שייך ל-KeltKey.</string>
+    <string name="app_privacy_attestation_linkable">בטלפונים חדשים יותר, אתרים שמקבלים אטסטציה יכולים לזהות לזמן מה שכמה מפתחות גישה מגיעים מאותו טלפון. כיבוי האפשרות מונע זאת במפתחות גישה חדשים.</string>
+    <string name="app_privacy_android_heading">מערכת Android ושירותי Google</string>
+    <string name="app_privacy_android">השירות Credential Manager של Android מעביר ל-KeltKey בקשות כניסה מאפליקציות ומדפדפנים בטלפון. כשנכנסים לחשבון במחשב באמצעות קוד QR, מערכת Android ו-שירותי Google Play מספקים את החיבור; KeltKey מספקת רק את מפתח הגישה. האופן שבו Android ו-שירותי Google Play מטפלים בנתונים מתואר ב<a href="https://policies.google.com/privacy">מדיניות הפרטיות של Google</a>.</string>
+    <string name="app_privacy_secrets_heading">איך האפליקציה KeltKey מטפלת בקודים</string>
+    <string name="app_privacy_secrets_never">מלבד ב-StrongBox או ב-TEE, המפתח הסודי של קוד TOTP אף פעם לא נשמר באופן קבוע: האפליקציה KeltKey לא שומרת אותו באף קובץ או מסד נתונים, לא רושמת אותו ביומן ולא מעתיקה אותו ללוח העריכה.</string>
+    <string name="app_privacy_secrets_clipboard">אפשר להעתיק רק את הקוד החד-פעמי שהאפליקציה KeltKey מציגה. הוא תקף לזמן קצר בלבד ולא חושף את המפתח הסודי. האפליקציה KeltKey מסמנת אותו כרגיש ומוחקת אותו מלוח העריכה זמן קצר אחרי שתוקפו פג, כל עוד KeltKey פתוחה. אם יוצאים מ-KeltKey מיד אחרי ההעתקה, הקוד החד-פעמי נשאר בלוח העריכה עד שחוזרים ל-KeltKey או עד ש-Android מוחקת אותו, שעה אחרי ההעתקה. היסטוריית לוח העריכה של המקלדת עשויה לשמור עותק משלה.</string>
+    <string name="app_privacy_secrets_screenshots">צילומי מסך חסומים כל עוד מוצג קוד חד-פעמי.</string>
+    <string name="app_privacy_camera_heading">מצלמה ותמונות</string>
+    <string name="app_privacy_camera">האפליקציה KeltKey מבקשת גישה למצלמה רק במסך להוספת קוד TOTP. פריימים מהמצלמה, ותמונות ששותפו עם KeltKey או שנבחרו בה, נקראים בטלפון כדי לפענח את קוד ה-QR שבהם, ולעולם לא נשמרים או נשלחים.</string>
+    <string name="app_privacy_log_heading">יומן המערכת</string>
+    <string name="app_privacy_log">האפליקציה KeltKey כותבת הודעות אבחון ביומן המערכת של Android בטלפון. ההודעות יכולות לכלול כתובות של אתרים, שמות חבילה של אפליקציות שמבקשות מ-KeltKey מפתח גישה, מזהים מקוצרים של מפתחות הגישה וקודי ה-TOTP, ופרטי שגיאות, שבעצמם יכולים לכלול כתובת ופרטים אחרים, אבל אף פעם לא מפתחות סודיים. האפליקציה KeltKey לא שולחת אותן לשום מקום ולא יכולה למחוק אותן; הפעלה מחדש של הטלפון מוחקת אותן.</string>
+    <string name="app_privacy_changes_heading">שינויים</string>
+    <string name="app_privacy_updated">עדכון אחרון: 20 בנובמבר 2026</string>
 </resources>

@@ -1,5 +1,6 @@
 package app.keltkey.ui.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,8 +53,10 @@ import app.keltkey.data.Acceptance
  * with the confirmed statement and its date (welcome-gate-info-page M19), then the rest of its content.
  * The KeltKey tab's intro is the tagline and the *Why* section, as on the Welcome page. After the Warning
  * section come the plain headings *Passkeys* and *Codes*, each with how those keys are kept and a link to
- * its Info tab; both are shown also while TOTP codes are off (M17); then the copyright line and the collapsed
- * *Open-source licenses* section (M27, T19). The Passkeys tab: the plain heading blocks *Creating a passkey
+ * its Info tab; both are shown also while TOTP codes are off (M17); then the Legal block: the plain heading
+ * *Legal*, the copyright line, the collapsed *Privacy policy* section, whose *Show German version*
+ * shows the German policy on its own screen in place of this one, and the collapsed *Open-source licenses*
+ * section (M27, T19; app-privacy-policy M5, M9). The Passkeys tab: the plain heading blocks *Creating a passkey
  * on this phone* (steps and the webauthn.io tip) and *Creating a passkey from a computer* (M26). The Codes
  * tab: its intro's "Settings" is a link that shows the Settings tab through [onOpenSettings] (M34, T22), then
  * *Adding a code*. There are no *Show* buttons. Each tab keeps its own scroll position and expansion states; the page
@@ -78,11 +81,20 @@ fun InfoScreen(
     var keltKeyWarningExpanded by rememberSaveable { mutableStateOf(false) }
     var passkeysWarningExpanded by rememberSaveable { mutableStateOf(false) }
     var licensesExpanded by rememberSaveable { mutableStateOf(false) }
+    var privacyExpanded by rememberSaveable { mutableStateOf(false) }
+    var germanShown by rememberSaveable { mutableStateOf(false) }
     var codesWarningExpanded by rememberSaveable { mutableStateOf(false) }
     // Read once per visit of the Info page, off the main thread; a failure shows only the KeltKey line (T19).
     val resources = LocalResources.current
     val licenses by produceState<LicensesState>(LicensesState.Loading) {
         value = withContext(Dispatchers.IO) { loadLicenses(resources) }
+    }
+    // The German policy is a state of this screen, so every scroll position and expansion above survives it
+    // (app-privacy-policy T9, §3.5). Composed after MainActivity's handler, so back closes it first.
+    BackHandler(enabled = germanShown) { germanShown = false }
+    if (germanShown) {
+        GermanPrivacyScreen(onBack = { germanShown = false })
+        return
     }
     Scaffold(
         topBar = {
@@ -132,21 +144,31 @@ fun InfoScreen(
                             onTabChange(InfoTab.CODES)
                         }
                     }
-                    // Copyright and open-source licenses, the last two items of the tab (M27).
-                    Text(
-                        stringResource(
-                            R.string.license_entry,
-                            stringResource(R.string.copyright_holder),
-                            stringResource(R.string.mit_license),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    InfoSection(
-                        stringResource(R.string.info_licenses_heading),
-                        licensesExpanded,
-                        { licensesExpanded = !licensesExpanded },
-                    ) {
-                        LicensesContent(licenses)
+                    // The Legal block, the end of the tab (app-privacy-policy M5).
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        InfoHeading(stringResource(R.string.info_legal_heading))
+                        Text(
+                            stringResource(
+                                R.string.license_entry,
+                                stringResource(R.string.copyright_holder),
+                                stringResource(R.string.mit_license),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        InfoSection(
+                            stringResource(R.string.info_privacy_heading),
+                            privacyExpanded,
+                            { privacyExpanded = !privacyExpanded },
+                        ) {
+                            PrivacyPolicyBody(onShowGerman = { germanShown = true })
+                        }
+                        InfoSection(
+                            stringResource(R.string.info_licenses_heading),
+                            licensesExpanded,
+                            { licensesExpanded = !licensesExpanded },
+                        ) {
+                            LicensesContent(licenses)
+                        }
                     }
                 }
                 InfoTab.PASSKEYS -> InfoTabColumn(passkeysScroll) {

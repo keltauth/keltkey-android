@@ -379,4 +379,56 @@
     <string name="code_recovery_heading">이 코드 복구</string>
     <string name="code_recovery_intro">이 코드의 키가 없어졌으므로 %1$s 앱에서 더 이상 코드를 표시할 수 없습니다. 복구하는 방법:</string>
     <string name="code_recovery_steps">2. 계정의 보안 설정에서 인증 앱을 다시 설정하세요. 이렇게 하면 새 키가 만들어집니다.\n3. %1$s 앱과 지금까지 이 계정의 코드를 표시하던 다른 모든 기기나 앱으로 새 QR 코드를 꼭 스캔하세요. 새 키가 만들어지면 그 기기와 앱의 이전 코드는 쓸모없어집니다.\n4. 이 사용 불가 항목을 %1$s 앱에서 삭제하세요.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">법적 고지</string>
+    <string name="info_privacy_heading">개인정보처리방침</string>
+    <string name="app_privacy_heading">KeltKey 앱 개인정보처리방침</string>
+    <string name="app_privacy_notice_binding_start">이 개인정보처리방침은\u0020</string>
+    <string name="app_privacy_notice_binding_link">독일어 버전</string>
+    <string name="app_privacy_notice_binding_end">만 법적 구속력이 있습니다.</string>
+    <string name="app_privacy_notice_binding_show">독일어 버전 표시</string>
+    <string name="app_privacy_notice_ai">이 페이지는 AI를 사용하여 자동으로 생성되었습니다.</string>
+    <string name="app_privacy_intro">이 방침은 Android 앱 KeltKey에 관한 것입니다.</string>
+    <string name="app_privacy_responsible_heading">개발자</string>
+    <string name="app_privacy_responsible">KeltKey는 {name}가 개발합니다. 연락처: <a href="mailto:{contact}">{contact}</a></string>
+    <string name="app_privacy_short_heading">핵심 사항</string>
+    <string name="app_privacy_short">KeltKey는 자체 서버를 사용하지 않으므로 KeltKey 계정도 없습니다. 앱에는 분석, 광고, 서드 파티 추적이나 비정상 종료 보고가 포함되어 있지 않습니다. 개발자는 앱에서 어떤 데이터도 받지 않습니다.</string>
+    <string name="app_privacy_phone_heading">휴대전화의 데이터</string>
+    <string name="app_privacy_phone_only">KeltKey는 패스키와 TOTP 코드를 휴대전화에만 저장합니다.</string>
+    <string name="app_privacy_phone_chip">키 자체는 휴대전화의 보안 칩(StrongBox) 또는 신뢰할 수 있는 실행 환경(TEE)에 보관되며 그 밖으로 나가지 않습니다.</string>
+    <string name="app_privacy_phone_passkeys_heading">패스키 데이터</string>
+    <string name="app_privacy_phone_passkeys">패스키의 경우 KeltKey는 휴대전화의 StrongBox나 TEE 외부에 다음 데이터를 저장합니다: 사이트의 주소와 이름, 계정 이름과 표시 이름, 사이트가 계정에 부여한 식별자, 패스키 자체의 식별자, 패스키의 이름과 아이콘, 서명 카운터, 키가 StrongBox와 TEE 중 어디에 보관되는지, 생성 시 전송한 증명의 종류, 그리고 생성 시각, 마지막 사용 시각, 휴지통으로 이동한 시각.</string>
+    <string name="app_privacy_phone_codes_heading">코드 데이터</string>
+    <string name="app_privacy_phone_codes">TOTP 코드의 경우 KeltKey는 휴대전화의 StrongBox나 TEE 외부에 다음 데이터를 저장합니다: 발급자, 계정 이름, 이름, 도메인, 아이콘, 코드 설정(알고리즘, 자릿수, 주기), 추가 방식(카메라, 갤러리, 공유됨, 직접 입력, 가져옴), 키가 StrongBox와 TEE 중 어디에 보관되는지, 그리고 패스키와 같은 세 가지 시각.</string>
+    <string name="app_privacy_phone_settings_heading">설정 및 기타 앱 데이터</string>
+    <string name="app_privacy_phone_settings">KeltKey는 설정과 몇 가지 자체 상태도 저장합니다. KeltKey를 설정할 때 확인한 텍스트와 그 시각, 카메라 액세스를 이미 요청했는지 여부, 휴대전화의 Android 빌드, 휴대전화에서 StrongBox가 작동하는지 여부, 복사한 코드를 클립보드에서 지울 시각입니다.</string>
+    <string name="app_privacy_phone_deletion_heading">백업 및 삭제</string>
+    <string name="app_privacy_phone_backup">KeltKey는 앱 백업과 기기 간 전송이 사용 중지되어 있으므로, 이 데이터는 클라우드 백업이나 다른 휴대전화로 복사되지 않습니다. KeltKey를 제거하거나 앱에서 ‘저장용량 비우기’를 사용하면 데이터가 모두 삭제되며, StrongBox 또는 TEE에 있는 키도 함께 삭제됩니다. 개발자를 포함해 누구도 이를 복원할 수 없습니다. 따라서 KeltKey로 사용하는 모든 계정에 다른 방법으로도 로그인할 수 있는지 확인하세요.</string>
+    <string name="app_privacy_phone_trash">휴지통으로 이동한 항목은 30일 후에, 또는 ‘지금 삭제’를 탭하면 즉시 완전히 삭제됩니다.</string>
+    <string name="app_privacy_network_heading">네트워크 연결</string>
+    <string name="app_privacy_network_intro">KeltKey는 다음 두 가지 목적으로만 인터넷에 연결하며, 두 경우 모두 HTTPS를 통해 휴대전화에서 직접 연결합니다.</string>
+    <string name="app_privacy_network_assetlinks_heading">앱 확인</string>
+    <string name="app_privacy_network_assetlinks">휴대전화의 앱(브라우저 제외)이 KeltKey에 패스키 생성이나 사용을 요청하면, KeltKey는 앱이 해당 사이트에 속하는지 확인하기 위해 그 사이트에서 https://&lt;site&gt;/.well-known/assetlinks.json 파일을 다운로드합니다(Digital Asset Links). 이 요청에는 Android 버전, 휴대전화 모델과 빌드를 나타내는 Android의 표준 User-Agent가 포함되며 쿠키는 포함되지 않습니다. 리디렉션은 따르지 않습니다.</string>
+    <string name="app_privacy_network_icons_heading">사이트 아이콘</string>
+    <string name="app_privacy_network_icons">패스키를 만든 후, 그리고 패스키의 아이콘을 탭할 때 KeltKey는 사이트의 아이콘을 다운로드합니다. TOTP 코드의 경우 KeltKey는 도메인을 입력하거나 변경할 때, 아이콘을 새로고침할 때, 저장한 후 ‘아이콘 다운로드’를 선택할 때만 아이콘을 다운로드합니다. 코드의 QR 코드가 이미지를 아이콘으로 지정한 경우 이 다운로드는 QR 코드가 지정한 서버에서 이미지를 가져오며, 이 서버가 반드시 사이트인 것은 아닙니다. 이 요청은 해당 서버나 사이트, 그리고 이들이 지정하는 리디렉션 또는 아이콘 호스트로 전송됩니다. 요청에는 Android 버전이나 휴대전화 모델을 나타내지 않는 고정된 일반 User-Agent가 포함되며 쿠키는 포함되지 않습니다.</string>
+    <string name="app_privacy_network_site">두 경우 모두 KeltKey가 연결하는 각 서버는 휴대전화의 IP 주소와 시각을 알게 됩니다. 서드 파티 서비스는 관여하지 않습니다.</string>
+    <string name="app_privacy_passkeys_heading">KeltKey의 패스키 처리 방식</string>
+    <string name="app_privacy_passkeys_key">패스키의 키는 StrongBox 또는 TEE 내부에서 생성되며 절대 그 밖으로 나갈 수 없습니다. KeltKey조차 키를 읽을 수 없으므로 키를 파일이나 데이터베이스에 저장하거나, 로그에 기록하거나, 클립보드에 복사할 수 없습니다.</string>
+    <string name="app_privacy_passkeys_counter">로그인할 때마다 사이트는 패스키의 서명 카운터를 받으며, 이를 통해 이 패스키가 해당 사이트에서 몇 번 사용되었는지 알 수 있습니다. 패스키마다 카운터가 따로 있으므로 사이트는 카운터를 통해 패스키를 서로 연결할 수 없습니다.</string>
+    <string name="app_privacy_attestation_heading">증명</string>
+    <string name="app_privacy_attestation_chain">일부 사이트는 패스키의 비공개 키가 보안 하드웨어에 보관되어 있다는 증명을 요청합니다. KeltKey의 ‘설정’ 탭에서 ‘사이트에서 요청하면 증명 보내기’가 사용 설정되어 있으면 KeltKey는 패스키를 만들 때 Android에서 생성한 인증서 체인을 보내고, 그렇지 않으면 보내지 않습니다. 이 체인에는 일련번호나 기타 기기 식별자가 포함되지 않습니다. 체인은 사이트에 키의 보안 수준(StrongBox 또는 TEE), Android 버전과 보안 패치 수준, 휴대전화의 소프트웨어가 검증되었는지 여부, 그리고 키가 KeltKey에 속한다는 사실을 보여 줍니다.</string>
+    <string name="app_privacy_attestation_linkable">최신 휴대전화에서는 증명을 받은 사이트가 일정 기간 동안 여러 패스키가 같은 휴대전화에서 왔다는 것을 알 수 있습니다. 이 설정을 사용 중지하면 새 패스키에서 이를 막을 수 있습니다.</string>
+    <string name="app_privacy_android_heading">Android 및 Google 서비스</string>
+    <string name="app_privacy_android">Android의 Credential Manager는 휴대전화의 앱과 브라우저에서 오는 로그인 요청을 KeltKey에 전달합니다. QR 코드를 통해 컴퓨터에서 로그인할 때는 Android와 Google Play 서비스가 연결을 제공하며, KeltKey는 패스키만 제공합니다. Android와 Google Play 서비스가 데이터를 처리하는 방식은 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>에 설명되어 있습니다.</string>
+    <string name="app_privacy_secrets_heading">KeltKey의 코드 처리 방식</string>
+    <string name="app_privacy_secrets_never">TOTP 코드의 비밀 키는 StrongBox 또는 TEE 외에는 영구적으로 보관되지 않습니다. KeltKey는 비밀 키를 어떤 파일이나 데이터베이스에도 저장하지 않으며, 로그에 기록하거나 클립보드에 복사하지도 않습니다.</string>
+    <string name="app_privacy_secrets_clipboard">복사할 수 있는 것은 KeltKey가 표시하는 일회용 코드뿐입니다. 일회용 코드는 잠시 동안만 유효하며 비밀 키를 드러내지 않습니다. KeltKey는 이를 민감한 정보로 표시하고, KeltKey가 열려 있는 동안 만료된 직후 클립보드에서 지웁니다. 복사한 직후 KeltKey를 나가면 일회용 코드는 KeltKey로 돌아오거나 복사 후 1시간이 지나 Android가 지울 때까지 클립보드에 남습니다. 키보드의 클립보드 기록에는 별도의 사본이 남을 수 있습니다.</string>
+    <string name="app_privacy_secrets_screenshots">일회용 코드가 표시되는 동안에는 스크린샷이 차단됩니다.</string>
+    <string name="app_privacy_camera_heading">카메라 및 이미지</string>
+    <string name="app_privacy_camera">KeltKey는 TOTP 코드를 추가하는 화면에서만 카메라 액세스를 요청합니다. 카메라 프레임과 KeltKey에 공유하거나 KeltKey에서 선택한 이미지는 QR 코드를 해독하기 위해 휴대전화에서 읽히며, 저장되거나 전송되지 않습니다.</string>
+    <string name="app_privacy_log_heading">시스템 로그</string>
+    <string name="app_privacy_log">KeltKey는 휴대전화에 있는 Android의 시스템 로그에 진단 메시지를 기록합니다. 이 메시지에는 사이트 주소, KeltKey에 패스키를 요청하는 앱의 패키지 이름, 패스키와 TOTP 코드의 축약된 식별자, 오류 세부정보가 포함될 수 있으며, 오류 세부정보 자체에도 주소와 기타 세부정보가 포함될 수 있지만 비밀 키는 절대 포함되지 않습니다. KeltKey는 이 메시지를 어디로도 보내지 않으며 삭제할 수도 없습니다. 휴대전화를 다시 시작하면 삭제됩니다.</string>
+    <string name="app_privacy_changes_heading">변경 사항</string>
+    <string name="app_privacy_updated">최종 업데이트: 2026년 11월 20일</string>
 </resources>

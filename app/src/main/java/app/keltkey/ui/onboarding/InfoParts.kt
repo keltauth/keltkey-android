@@ -140,8 +140,9 @@ fun AcceptedStatement(statement: String, confirmedOn: String) {
 
 /**
  * A collapsible section of the Info page (welcome-gate-info-page T9); [warning] gives the red Warning
- * variant. Its two callers are the Warning section of every Info tab and *Open-source licenses* on the
- * KeltKey tab (setup-settings-info-tabs M26, M27, §7). The header is one TalkBack heading with [title] and
+ * variant. Its uses are the Warning section of every Info tab and, in the Legal block of the KeltKey tab,
+ * *Privacy policy* and *Open-source licenses* (setup-settings-info-tabs M26, M27, §7;
+ * app-privacy-policy M5). The header is one TalkBack heading with [title] and
  * its expansion state, toggled by "show" / "hide", as the trash header; no summary line. No animation.
  */
 @Composable

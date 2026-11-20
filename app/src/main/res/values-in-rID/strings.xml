@@ -379,4 +379,56 @@
     <string name="code_recovery_heading">Memulihkan kode ini</string>
     <string name="code_recovery_intro">Kunci kode ini sudah tidak ada, sehingga %1$s tidak dapat lagi menampilkan kodenya. Untuk memulihkannya:</string>
     <string name="code_recovery_steps">2. Di setelan keamanan akun, siapkan ulang aplikasi autentikator. Tindakan ini membuat kunci baru.\n3. Pastikan Anda memindai kode QR baru dengan %1$s dan dengan setiap perangkat atau aplikasi lain yang selama ini menampilkan kode untuk akun ini: kunci baru membuat kode lama di perangkat dan aplikasi tersebut tidak berguna.\n4. Hapus entri rusak ini dari %1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">Informasi hukum</string>
+    <string name="info_privacy_heading">Kebijakan privasi</string>
+    <string name="app_privacy_heading">Kebijakan privasi aplikasi KeltKey</string>
+    <string name="app_privacy_notice_binding_start">Hanya\u0020</string>
+    <string name="app_privacy_notice_binding_link">versi bahasa Jerman</string>
+    <string name="app_privacy_notice_binding_end">\u0020dari kebijakan privasi ini yang mengikat secara hukum.</string>
+    <string name="app_privacy_notice_binding_show">Tampilkan versi bahasa Jerman</string>
+    <string name="app_privacy_notice_ai">Halaman ini dibuat secara otomatis menggunakan AI.</string>
+    <string name="app_privacy_intro">Kebijakan ini menjelaskan aplikasi Android KeltKey.</string>
+    <string name="app_privacy_responsible_heading">Developer</string>
+    <string name="app_privacy_responsible">KeltKey dikembangkan oleh {name}. Kontak: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">Poin utama</string>
+    <string name="app_privacy_short">KeltKey tidak menggunakan server sendiri, sehingga juga tidak ada akun KeltKey. Aplikasi ini tidak berisi analisis, iklan, maupun pelacakan atau pelaporan error oleh pihak ketiga. Developer tidak menerima data apa pun dari aplikasi.</string>
+    <string name="app_privacy_phone_heading">Data di ponsel Anda</string>
+    <string name="app_privacy_phone_only">KeltKey hanya menyimpan kunci sandi dan kode TOTP Anda di ponsel Anda.</string>
+    <string name="app_privacy_phone_chip">Kuncinya sendiri disimpan di chip keamanan (StrongBox) ponsel Anda atau di Trusted Execution Environment (TEE) ponsel dan tidak pernah keluar dari sana.</string>
+    <string name="app_privacy_phone_passkeys_heading">Data kunci sandi</string>
+    <string name="app_privacy_phone_passkeys">Untuk kunci sandi, KeltKey menyimpan data berikut di ponsel Anda, di luar StrongBox atau TEE: alamat dan nama situs, nama akun dan nama tampilan, ID akun di situs, ID kunci sandi itu sendiri, nama dan ikonnya, penghitung tanda tangannya, apakah kuncinya disimpan di StrongBox atau TEE, jenis atestasi yang dikirim saat kunci sandi dibuat, serta kapan kunci sandi dibuat, terakhir digunakan, dan dipindahkan ke sampah.</string>
+    <string name="app_privacy_phone_codes_heading">Data kode</string>
+    <string name="app_privacy_phone_codes">Untuk kode TOTP, KeltKey menyimpan data berikut di ponsel Anda, di luar StrongBox atau TEE: penerbit, nama akun, nama, domain, dan ikon, setelan kode (algoritma, digit, periode), cara kode ditambahkan (kamera, galeri, dibagikan, diketik, atau diimpor), apakah kuncinya disimpan di StrongBox atau TEE, serta tiga waktu yang sama seperti untuk kunci sandi.</string>
+    <string name="app_privacy_phone_settings_heading">Setelan dan data aplikasi lainnya</string>
+    <string name="app_privacy_phone_settings">KeltKey juga menyimpan setelan Anda dan beberapa status miliknya sendiri: teks yang Anda konfirmasi saat menyiapkan KeltKey beserta waktunya, apakah KeltKey sudah meminta akses kamera, build Android ponsel Anda, apakah StrongBox berfungsi di ponsel Anda, dan kapan kode yang disalin harus dihapus dari papan klip.</string>
+    <string name="app_privacy_phone_deletion_heading">Pencadangan dan penghapusan</string>
+    <string name="app_privacy_phone_backup">Pencadangan aplikasi dan transfer perangkat dinonaktifkan untuk KeltKey, sehingga tidak ada data ini yang disalin ke cadangan cloud atau ke ponsel lain. Meng-uninstal KeltKey atau menggunakan “Hapus penyimpanan” untuk aplikasi ini akan menghapus semuanya, beserta kunci di StrongBox atau TEE. Tidak ada yang dapat memulihkannya, bahkan developer sekalipun. Jadi, pastikan Anda dapat login ke setiap akun yang Anda gunakan dengan KeltKey dengan cara lain.</string>
+    <string name="app_privacy_phone_trash">Entri yang Anda pindahkan ke sampah dihapus secara permanen setelah 30 hari, atau seketika jika Anda mengetuk “Hapus sekarang”.</string>
+    <string name="app_privacy_network_heading">Koneksi jaringan</string>
+    <string name="app_privacy_network_intro">KeltKey terhubung ke internet hanya untuk dua tujuan, keduanya melalui HTTPS, langsung dari ponsel Anda:</string>
+    <string name="app_privacy_network_assetlinks_heading">Memeriksa aplikasi</string>
+    <string name="app_privacy_network_assetlinks">Saat aplikasi di ponsel Anda (bukan browser) meminta KeltKey membuat atau menggunakan kunci sandi, KeltKey mendownload file https://&lt;site&gt;/.well-known/assetlinks.json dari situs tersebut (Digital Asset Links) untuk memeriksa bahwa aplikasi itu milik situs tersebut. Permintaan ini membawa User-Agent standar Android, yang menyebutkan versi Android, model ponsel, dan build-nya, tanpa cookie. Pengalihan tidak diikuti.</string>
+    <string name="app_privacy_network_icons_heading">Ikon situs</string>
+    <string name="app_privacy_network_icons">Setelah Anda membuat kunci sandi, dan saat Anda mengetuk ikonnya, KeltKey mendownload ikon situs. Untuk kode TOTP, KeltKey mendownload ikon hanya saat Anda memasukkan atau mengubah domainnya, saat Anda memuat ulang ikonnya, dan saat Anda mencentang “Download ikon” setelah menyimpannya. Jika kode QR dari kode tersebut menyebutkan gambar sebagai ikonnya, download tersebut mengambil gambar dari server yang disebutkan kode QR, yang belum tentu situs itu sendiri. Permintaan ini dikirim ke server tersebut atau ke situs dan ke host pengalihan atau host ikon yang disebutkannya. Permintaan ini membawa User-Agent generik yang tetap, yang tidak menyebutkan versi Android atau model ponsel, tanpa cookie.</string>
+    <string name="app_privacy_network_site">Dalam kedua kasus, setiap server yang dihubungi KeltKey mengetahui alamat IP ponsel Anda dan waktunya. Tidak ada layanan pihak ketiga yang terlibat.</string>
+    <string name="app_privacy_passkeys_heading">Cara KeltKey menangani kunci sandi</string>
+    <string name="app_privacy_passkeys_key">Kunci dari kunci sandi dibuat di dalam StrongBox atau TEE dan tidak pernah dapat keluar dari sana. Bahkan KeltKey tidak dapat membacanya, sehingga kunci ini tidak dapat disimpan di file atau database, dicatat dalam log, atau disalin ke papan klip.</string>
+    <string name="app_privacy_passkeys_counter">Pada setiap login, situs menerima penghitung tanda tangan kunci sandi, yang memberi tahu seberapa sering kunci sandi ini telah digunakan di situs tersebut. Setiap kunci sandi memiliki penghitungnya sendiri, sehingga situs tidak dapat menghubungkan kunci sandi Anda satu sama lain melaluinya.</string>
+    <string name="app_privacy_attestation_heading">Atestasi</string>
+    <string name="app_privacy_attestation_chain">Beberapa situs meminta bukti bahwa kunci pribadi kunci sandi disimpan di hardware yang aman. Jika “Kirim atestasi saat situs memintanya” aktif di tab Setelan KeltKey, KeltKey mengirimkan rantai sertifikat dari Android saat kunci sandi dibuat; jika tidak, KeltKey tidak mengirimkannya. Rantai ini tidak berisi nomor seri atau pengenal perangkat lainnya. Rantai ini menunjukkan kepada situs tingkat keamanan kunci (StrongBox atau TEE), versi Android dan tingkat patch keamanan, apakah software ponsel terverifikasi, dan bahwa kunci tersebut milik KeltKey.</string>
+    <string name="app_privacy_attestation_linkable">Di ponsel yang lebih baru, situs yang menerima atestasi dapat mengetahui untuk sementara waktu bahwa beberapa kunci sandi berasal dari ponsel yang sama. Menonaktifkan setelan ini akan mencegahnya pada kunci sandi baru.</string>
+    <string name="app_privacy_android_heading">Android dan layanan Google</string>
+    <string name="app_privacy_android">Credential Manager Android meneruskan permintaan login dari aplikasi dan browser di ponsel Anda ke KeltKey. Saat Anda login di komputer melalui kode QR, Android dan layanan Google Play menyediakan koneksinya; KeltKey hanya menyediakan kunci sandi. Cara Android dan layanan Google Play menangani data dijelaskan dalam <a href="https://policies.google.com/privacy">kebijakan privasi Google</a>.</string>
+    <string name="app_privacy_secrets_heading">Cara KeltKey menangani kode</string>
+    <string name="app_privacy_secrets_never">Selain di StrongBox atau TEE, kunci rahasia kode TOTP tidak pernah disimpan secara permanen: KeltKey tidak menyimpannya di file atau database mana pun, tidak mencatatnya dalam log, dan tidak menyalinnya ke papan klip.</string>
+    <string name="app_privacy_secrets_clipboard">Hanya kode sekali pakai yang ditampilkan KeltKey yang dapat disalin. Kode ini hanya berlaku sebentar dan tidak mengungkapkan kunci rahasia. KeltKey menandainya sebagai sensitif dan menghapusnya dari papan klip segera setelah kode berakhir, selama KeltKey terbuka. Jika Anda keluar dari KeltKey tepat setelah menyalin, kode sekali pakai tetap ada di papan klip hingga Anda kembali ke KeltKey atau hingga Android menghapusnya, satu jam setelah disalin. Riwayat papan klip keyboard mungkin menyimpan salinannya sendiri.</string>
+    <string name="app_privacy_secrets_screenshots">Screenshot diblokir selama kode sekali pakai ditampilkan.</string>
+    <string name="app_privacy_camera_heading">Kamera dan gambar</string>
+    <string name="app_privacy_camera">KeltKey meminta akses kamera hanya di layar untuk menambahkan kode TOTP. Frame kamera, dan gambar yang Anda bagikan ke KeltKey atau pilih di dalamnya, dibaca di ponsel Anda untuk mendekode kode QR-nya, dan tidak pernah disimpan atau dikirim.</string>
+    <string name="app_privacy_log_heading">Log sistem</string>
+    <string name="app_privacy_log">KeltKey menulis pesan diagnostik ke log sistem Android di ponsel Anda. Pesan ini dapat berisi alamat situs, nama paket aplikasi yang meminta kunci sandi ke KeltKey, ID singkat kunci sandi dan kode TOTP Anda, serta detail error, yang dapat berisi alamat dan detail lainnya, tetapi tidak pernah berisi kunci rahasia. KeltKey tidak mengirimkannya ke mana pun dan tidak dapat menghapusnya; memulai ulang ponsel Anda akan menghapusnya.</string>
+    <string name="app_privacy_changes_heading">Perubahan</string>
+    <string name="app_privacy_updated">Terakhir diperbarui: 20 November 2026</string>
 </resources>

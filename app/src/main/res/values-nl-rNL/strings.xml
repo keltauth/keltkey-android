@@ -393,4 +393,56 @@
     <string name="code_recovery_heading">Deze code herstellen</string>
     <string name="code_recovery_intro">De sleutel van deze code is verdwenen, dus %1$s kan er geen codes meer voor tonen. Zo herstel je hem:</string>
     <string name="code_recovery_steps">2. Stel in de beveiligingsinstellingen van het account opnieuw een authenticator-app in. Daarmee ontstaat een nieuwe sleutel.\n3. Zorg dat je de nieuwe QR-code scant met %1$s en met elk ander apparaat of elke andere app die tot nu toe codes voor dit account toonde: de nieuwe sleutel maakt hun oude codes waardeloos.\n4. Verwijder dit defecte item uit %1$s.</string>
+
+    <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <string name="info_legal_heading">Juridisch</string>
+    <string name="info_privacy_heading">Privacyverklaring</string>
+    <string name="app_privacy_heading">Privacyverklaring van de KeltKey-app</string>
+    <string name="app_privacy_notice_binding_start">Alleen de\u0020</string>
+    <string name="app_privacy_notice_binding_link">Duitse versie</string>
+    <string name="app_privacy_notice_binding_end">\u0020van deze privacyverklaring is juridisch bindend.</string>
+    <string name="app_privacy_notice_binding_show">Duitse versie tonen</string>
+    <string name="app_privacy_notice_ai">Deze pagina is automatisch gemaakt met behulp van AI.</string>
+    <string name="app_privacy_intro">Deze verklaring beschrijft de Android-app KeltKey.</string>
+    <string name="app_privacy_responsible_heading">Ontwikkelaar</string>
+    <string name="app_privacy_responsible">KeltKey wordt ontwikkeld door {name}. Contact: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_short_heading">Het belangrijkste</string>
+    <string name="app_privacy_short">KeltKey gebruikt geen eigen server, dus er bestaan ook geen KeltKey-accounts. De app bevat geen analytics, geen advertenties en geen tracking of crashrapportage door derden. De ontwikkelaar ontvangt geen gegevens van de app.</string>
+    <string name="app_privacy_phone_heading">Gegevens op je telefoon</string>
+    <string name="app_privacy_phone_only">KeltKey slaat je toegangssleutels en TOTP-codes alleen op je telefoon op.</string>
+    <string name="app_privacy_phone_chip">De sleutels zelf worden bewaard in de beveiligingschip (StrongBox) van je telefoon of in de vertrouwde uitvoeringsomgeving (TEE) ervan en verlaten die nooit.</string>
+    <string name="app_privacy_phone_passkeys_heading">Gegevens van toegangssleutels</string>
+    <string name="app_privacy_phone_passkeys">Voor een toegangssleutel slaat KeltKey de volgende gegevens op je telefoon op, buiten StrongBox of de TEE: het adres en de naam van de site, de accountnaam en de weergavenaam, de ID die de site voor het account gebruikt, de eigen ID van de toegangssleutel, de naam en het pictogram ervan, de ondertekeningsteller, of de sleutel in StrongBox of de TEE wordt bewaard, welk soort attestatie bij het maken is verstuurd, en wanneer de toegangssleutel is gemaakt, voor het laatst is gebruikt en naar de prullenbak is verplaatst.</string>
+    <string name="app_privacy_phone_codes_heading">Gegevens van codes</string>
+    <string name="app_privacy_phone_codes">Voor een TOTP-code slaat KeltKey de volgende gegevens op je telefoon op, buiten StrongBox of de TEE: de uitgever, de accountnaam, de naam, het domein en het pictogram, de instellingen van de code (algoritme, cijfers, periode), hoe de code is toegevoegd (camera, galerij, gedeeld, getypt of geïmporteerd), of de sleutel in StrongBox of de TEE wordt bewaard, en dezelfde drie tijdstippen als bij een toegangssleutel.</string>
+    <string name="app_privacy_phone_settings_heading">Instellingen en andere app-gegevens</string>
+    <string name="app_privacy_phone_settings">KeltKey slaat ook je instellingen en een paar eigen statussen op: de tekst die je hebt bevestigd toen je KeltKey instelde en wanneer, of het al om cameratoegang heeft gevraagd, de Android-build van je telefoon, of StrongBox op je telefoon werkt, en wanneer een gekopieerde code van het klembord moet worden gewist.</string>
+    <string name="app_privacy_phone_deletion_heading">Back-up en verwijdering</string>
+    <string name="app_privacy_phone_backup">App-back-up en apparaatoverdracht staan uit voor KeltKey, dus geen van deze gegevens wordt gekopieerd naar een back-up in de cloud of naar een andere telefoon. Als je KeltKey verwijdert of ‘Opslag wissen’ voor de app gebruikt, wordt alles verwijderd, en daarmee ook de sleutels in StrongBox of de TEE. Niemand kan ze herstellen, ook de ontwikkelaar niet. Zorg er dus voor dat je op een andere manier kunt inloggen bij elk account dat je met KeltKey gebruikt.</string>
+    <string name="app_privacy_phone_trash">Een item dat je naar de prullenbak verplaatst, wordt na 30 dagen definitief verwijderd, of meteen als je op ‘Nu verwijderen’ tikt.</string>
+    <string name="app_privacy_network_heading">Netwerkverbindingen</string>
+    <string name="app_privacy_network_intro">KeltKey maakt maar voor twee doelen verbinding met internet, allebei via HTTPS en rechtstreeks vanaf je telefoon:</string>
+    <string name="app_privacy_network_assetlinks_heading">Een app controleren</string>
+    <string name="app_privacy_network_assetlinks">Als een app op je telefoon (geen browser) KeltKey vraagt een toegangssleutel te maken of te gebruiken, downloadt KeltKey het bestand https://&lt;site&gt;/.well-known/assetlinks.json van die site (Digital Asset Links) om te controleren of de app bij de site hoort. Het verzoek bevat de standaard-User-Agent van Android, die de Android-versie, het telefoonmodel en de build ervan noemt, en geen cookies. Omleidingen worden niet gevolgd.</string>
+    <string name="app_privacy_network_icons_heading">Websitepictogrammen</string>
+    <string name="app_privacy_network_icons">Nadat je een toegangssleutel hebt gemaakt, en als je op het pictogram ervan tikt, downloadt KeltKey het pictogram van de site. Voor een TOTP-code downloadt KeltKey alleen een pictogram als je het domein ervan invoert of wijzigt, als je het pictogram ervan vernieuwt, en als je na het opslaan ‘Icoon downloaden’ aanvinkt. Als de QR-code van de code een afbeelding als pictogram noemt, haalt die download de afbeelding op van de server die de QR-code noemt; dat hoeft niet de site te zijn. Deze verzoeken gaan naar die server of de site en naar elke server waarnaar ze omleiden of die ze als host van een pictogram noemen. Ze bevatten een vaste, algemene User-Agent die geen Android-versie of telefoonmodel noemt, en geen cookies.</string>
+    <string name="app_privacy_network_site">In beide gevallen komt elke server waarmee KeltKey contact opneemt het IP-adres van je telefoon en het tijdstip te weten. Er is geen dienst van derden bij betrokken.</string>
+    <string name="app_privacy_passkeys_heading">Hoe KeltKey met toegangssleutels omgaat</string>
+    <string name="app_privacy_passkeys_key">De sleutel van een toegangssleutel wordt binnen StrongBox of de TEE gemaakt en kan die nooit verlaten. Zelfs KeltKey kan hem niet lezen, dus hij kan niet in een bestand of database worden opgeslagen, worden gelogd of op het klembord worden gezet.</string>
+    <string name="app_privacy_passkeys_counter">Bij elke keer inloggen ontvangt de site de ondertekeningsteller van de toegangssleutel, die aangeeft hoe vaak deze toegangssleutel bij die site is gebruikt. Elke toegangssleutel heeft een eigen teller, dus sites kunnen je toegangssleutels daarmee niet aan elkaar koppelen.</string>
+    <string name="app_privacy_attestation_heading">Attestatie</string>
+    <string name="app_privacy_attestation_chain">Sommige sites vragen om bewijs dat de privésleutel van een toegangssleutel in veilige hardware wordt bewaard. Als ‘Attestatie sturen als een site erom vraagt’ aanstaat op het tabblad Instellingen van KeltKey, stuurt KeltKey bij het maken van de toegangssleutel een certificaatketen van Android; anders stuurt het er geen. De keten bevat geen serienummer of andere apparaat-ID. Hij toont de site het beveiligingsniveau van de sleutel (StrongBox of TEE), de Android-versie en het niveau van de beveiligingspatch, of de software van de telefoon is geverifieerd, en dat de sleutel bij KeltKey hoort.</string>
+    <string name="app_privacy_attestation_linkable">Op nieuwere telefoons kunnen sites die attestatie ontvangen een tijdlang zien dat meerdere toegangssleutels van dezelfde telefoon komen. Als je de instelling uitzet, voorkom je dit voor nieuwe toegangssleutels.</string>
+    <string name="app_privacy_android_heading">Android- en Google-diensten</string>
+    <string name="app_privacy_android">De Credential Manager van Android geeft inlogverzoeken van apps en browsers op je telefoon door aan KeltKey. Als je via een QR-code inlogt op een computer, zorgen Android en Google Play-services voor de verbinding; KeltKey levert alleen de toegangssleutel. Hoe Android en Google Play-services met gegevens omgaan, staat in de <a href="https://policies.google.com/privacy">privacyverklaring van Google</a>.</string>
+    <string name="app_privacy_secrets_heading">Hoe KeltKey met codes omgaat</string>
+    <string name="app_privacy_secrets_never">Buiten StrongBox of de TEE wordt de geheime sleutel van een TOTP-code nooit blijvend bewaard: KeltKey slaat hem niet op in een bestand of database, logt hem niet en zet hem niet op het klembord.</string>
+    <string name="app_privacy_secrets_clipboard">Alleen de eenmalige code die KeltKey toont, kan worden gekopieerd. Die is maar kort geldig en verraadt de geheime sleutel niet. KeltKey markeert hem als gevoelig en wist hem van het klembord kort nadat hij is verlopen, zolang KeltKey open is. Als je KeltKey direct na het kopiëren verlaat, blijft de eenmalige code op het klembord staan tot je terugkeert naar KeltKey of tot Android hem wist, een uur na het kopiëren. De klembordgeschiedenis van een toetsenbord kan een eigen kopie bewaren.</string>
+    <string name="app_privacy_secrets_screenshots">Screenshots worden geblokkeerd zolang er een eenmalige code wordt getoond.</string>
+    <string name="app_privacy_camera_heading">Camera en afbeeldingen</string>
+    <string name="app_privacy_camera">KeltKey vraagt alleen om cameratoegang op het scherm voor het toevoegen van een TOTP-code. Camerabeelden, en afbeeldingen die je met KeltKey deelt of erin kiest, worden op je telefoon gelezen om hun QR-code te decoderen en worden nooit opgeslagen of verstuurd.</string>
+    <string name="app_privacy_log_heading">Systeemlogboek</string>
+    <string name="app_privacy_log">KeltKey schrijft diagnostische berichten naar het systeemlogboek van Android op je telefoon. Die kunnen adressen van sites bevatten, de pakketnamen van apps die KeltKey om een toegangssleutel vragen, verkorte ID’s van je toegangssleutels en TOTP-codes, en foutdetails, die zelf een adres en andere details kunnen bevatten, maar nooit geheime sleutels. KeltKey stuurt ze nergens naartoe en kan ze niet verwijderen; als je je telefoon opnieuw opstart, worden ze verwijderd.</string>
+    <string name="app_privacy_changes_heading">Wijzigingen</string>
+    <string name="app_privacy_updated">Laatst bijgewerkt: 20 november 2026</string>
 </resources>
