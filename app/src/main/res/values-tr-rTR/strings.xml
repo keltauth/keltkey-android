@@ -396,8 +396,12 @@
     <string name="code_recovery_steps">2. Hesabın güvenlik ayarlarında bir kimlik doğrulama uygulamasını yeniden kurun. Bu, yeni bir anahtar oluşturur.\n3. Yeni QR kodunu mutlaka %1$s ile ve şimdiye kadar bu hesabın kodlarını gösteren diğer tüm cihaz veya uygulamalarla tarayın: Yeni anahtar, onların eski kodlarını işe yaramaz hâle getirir.\n4. Bu bozuk kaydı %1$s uygulamasından silin.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Derleme: %1$s</string>
+    <string name="info_build_local">yerel</string>
     <string name="info_legal_heading">Yasal bilgiler</string>
     <string name="info_privacy_heading">Gizlilik politikası</string>
+    <string name="app_privacy_stub">KeltKey’in bu derlemesi, KeltKey’in tanıdığı bir yayıncı tarafından imzalanmamış. Gizlilik politikasını bu derlemeyi size verenden isteyin.</string>
     <string name="app_privacy_heading">KeltKey uygulaması gizlilik politikası</string>
     <string name="app_privacy_notice_binding_start">Bu gizlilik politikasının yalnızca\u0020</string>
     <string name="app_privacy_notice_binding_link">Almanca sürümü</string>
@@ -406,7 +410,7 @@
     <string name="app_privacy_notice_ai">Bu sayfa yapay zekâ kullanılarak otomatik olarak oluşturuldu.</string>
     <string name="app_privacy_intro">Bu politika, KeltKey Android uygulamasını açıklar.</string>
     <string name="app_privacy_responsible_heading">Geliştirici</string>
-    <string name="app_privacy_responsible">KeltKey, {name} tarafından geliştirilmektedir. İletişim: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey, %1$s tarafından geliştirilmektedir. İletişim: %2$s</string>
     <string name="app_privacy_short_heading">Temel bilgiler</string>
     <string name="app_privacy_short">KeltKey kendine ait bir sunucu kullanmaz, bu nedenle KeltKey hesapları da yoktur. Uygulama analiz, reklam ve izleme veya kilitlenme raporlaması için üçüncü taraf hizmetler içermez. Geliştirici uygulamadan hiçbir veri almaz.</string>
     <string name="app_privacy_phone_heading">Telefonunuzdaki veriler</string>

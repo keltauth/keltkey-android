@@ -427,8 +427,12 @@
     <string name="code_recovery_steps">2. V nastaveniach zabezpečenia účtu znova nastavte overovaciu aplikáciu. Vznikne tak nový kľúč.\n3. Nezabudnite naskenovať nový QR kód aplikáciou %1$s a každým ďalším zariadením alebo aplikáciou, ktoré doteraz zobrazovali kódy tohto účtu: nový kľúč ich staré kódy znehodnotí.\n4. Odstráňte tento nefunkčný záznam z aplikácie %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Zostava: %1$s</string>
+    <string name="info_build_local">lokálna</string>
     <string name="info_legal_heading">Právne informácie</string>
     <string name="info_privacy_heading">Zásady ochrany osobných údajov</string>
+    <string name="app_privacy_stub">Táto zostava aplikácie KeltKey nie je podpísaná vydavateľom, ktorého KeltKey rozpoznáva. O zásady ochrany osobných údajov požiadajte tam, odkiaľ túto zostavu máte.</string>
     <string name="app_privacy_heading">Zásady ochrany osobných údajov aplikácie KeltKey</string>
     <string name="app_privacy_notice_binding_start">Právne záväzná je iba\u0020</string>
     <string name="app_privacy_notice_binding_link">nemecká verzia</string>
@@ -437,7 +441,7 @@
     <string name="app_privacy_notice_ai">Táto stránka bola vytvorená automaticky pomocou AI.</string>
     <string name="app_privacy_intro">Tieto zásady opisujú aplikáciu KeltKey pre Android.</string>
     <string name="app_privacy_responsible_heading">Vývojár</string>
-    <string name="app_privacy_responsible">Vývojárom aplikácie KeltKey je {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">Aplikáciu KeltKey vyvíja %1$s. Kontakt: %2$s</string>
     <string name="app_privacy_short_heading">To najdôležitejšie</string>
     <string name="app_privacy_short">KeltKey nepoužíva žiadny vlastný server, a preto neexistujú ani účty KeltKey. Aplikácia neobsahuje žiadnu analytiku, reklamu ani služby tretích strán na sledovanie alebo hlásenie pádov. Vývojár od aplikácie nedostáva žiadne údaje.</string>
     <string name="app_privacy_phone_heading">Údaje vo vašom telefóne</string>

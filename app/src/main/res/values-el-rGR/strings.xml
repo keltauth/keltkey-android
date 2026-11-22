@@ -396,8 +396,12 @@
     <string name="code_recovery_steps">2. Στις ρυθμίσεις ασφαλείας του λογαριασμού, ρυθμίστε ξανά μια εφαρμογή ελέγχου ταυτότητας. Έτσι δημιουργείται νέο κλειδί.\n3. Φροντίστε να σαρώσετε τον νέο κωδικό QR με το %1$s και με κάθε άλλη συσκευή ή εφαρμογή που εμφάνιζε μέχρι τώρα κωδικούς για αυτόν τον λογαριασμό: το νέο κλειδί καθιστά άχρηστους τους παλιούς κωδικούς τους.\n4. Διαγράψτε αυτήν τη μη λειτουργική καταχώριση από το %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Έκδοση: %1$s</string>
+    <string name="info_build_local">τοπική</string>
     <string name="info_legal_heading">Νομικές πληροφορίες</string>
     <string name="info_privacy_heading">Πολιτική απορρήτου</string>
+    <string name="app_privacy_stub">Αυτή η έκδοση του KeltKey δεν έχει υπογραφεί από εκδότη που αναγνωρίζει το KeltKey. Ζητήστε την πολιτική απορρήτου από εκεί όπου λάβατε αυτή την έκδοση.</string>
     <string name="app_privacy_heading">Πολιτική απορρήτου της εφαρμογής KeltKey</string>
     <string name="app_privacy_notice_binding_start">Νομικά δεσμευτική είναι μόνο η\u0020</string>
     <string name="app_privacy_notice_binding_link">γερμανική έκδοση</string>
@@ -406,7 +410,7 @@
     <string name="app_privacy_notice_ai">Αυτή η σελίδα δημιουργήθηκε αυτόματα με τη χρήση τεχνητής νοημοσύνης.</string>
     <string name="app_privacy_intro">Αυτή η πολιτική περιγράφει την εφαρμογή Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Προγραμματιστής</string>
-    <string name="app_privacy_responsible">Το KeltKey αναπτύσσεται από τον {name}. Επικοινωνία: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">Ανάπτυξη του KeltKey: %1$s. Επικοινωνία: %2$s</string>
     <string name="app_privacy_short_heading">Τα βασικά</string>
     <string name="app_privacy_short">Το KeltKey δεν χρησιμοποιεί δικό του διακομιστή, οπότε δεν υπάρχουν ούτε λογαριασμοί KeltKey. Η εφαρμογή δεν περιέχει αναλύσεις, διαφημίσεις ούτε υπηρεσίες τρίτων για παρακολούθηση ή αναφορές σφαλμάτων. Ο προγραμματιστής δεν λαμβάνει δεδομένα από την εφαρμογή.</string>
     <string name="app_privacy_phone_heading">Δεδομένα στο τηλέφωνό σας</string>

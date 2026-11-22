@@ -383,8 +383,12 @@
     <string name="code_recovery_steps">2. 在该账号的安全设置中，重新设置一个身份验证器应用。这会生成新的密钥。\n3. 请务必使用 %1$s 以及到目前为止显示过此账号验证码的其他所有设备或应用扫描新的 QR 码：新的密钥会使它们的旧验证码失效。\n4. 从 %1$s 中删除此失效条目。</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">构建版本：%1$s</string>
+    <string name="info_build_local">本地</string>
     <string name="info_legal_heading">法律信息</string>
     <string name="info_privacy_heading">隐私政策</string>
+    <string name="app_privacy_stub">此 KeltKey 构建版本未经 KeltKey 认可的发布者签名。请向将此构建版本提供给您的一方索取隐私政策。</string>
     <string name="app_privacy_heading">KeltKey 应用隐私政策</string>
     <string name="app_privacy_notice_binding_start">本隐私政策仅</string>
     <string name="app_privacy_notice_binding_link">德语版本</string>
@@ -393,7 +397,7 @@
     <string name="app_privacy_notice_ai">本页面由 AI 自动创建。</string>
     <string name="app_privacy_intro">本政策介绍 Android 应用 KeltKey。</string>
     <string name="app_privacy_responsible_heading">开发者</string>
-    <string name="app_privacy_responsible">KeltKey 由 {name} 开发。联系方式：<a href="mailto:{contact}">{contact}</a>。</string>
+    <string name="app_privacy_responsible">KeltKey 由 %1$s 开发。联系方式：%2$s</string>
     <string name="app_privacy_short_heading">要点</string>
     <string name="app_privacy_short">KeltKey 不使用自己的服务器，因此也没有 KeltKey 账号。应用不包含分析、广告，也不包含用于跟踪或崩溃报告的第三方服务。开发者不会从应用接收任何数据。</string>
     <string name="app_privacy_phone_heading">您手机上的数据</string>

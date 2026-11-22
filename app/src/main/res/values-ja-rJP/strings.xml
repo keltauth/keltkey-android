@@ -382,8 +382,12 @@
     <string name="code_recovery_steps">2. アカウントのセキュリティ設定で、認証システム アプリをもう一度設定してください。これにより新しい鍵が作成されます。\n3. 新しい QR コードを、%1$s と、これまでこのアカウントのコードを表示していた他のすべてのデバイスやアプリで必ずスキャンしてください。新しい鍵により、それらの古いコードは無効になります。\n4. この使用不可のエントリを %1$s から削除してください。</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">ビルド：%1$s</string>
+    <string name="info_build_local">ローカル</string>
     <string name="info_legal_heading">法的情報</string>
     <string name="info_privacy_heading">プライバシー ポリシー</string>
+    <string name="app_privacy_stub">この KeltKey のビルドは、KeltKey が認識している発行元によって署名されていません。このビルドの入手元にプライバシー ポリシーを確認してください。</string>
     <string name="app_privacy_heading">KeltKey アプリのプライバシー ポリシー</string>
     <string name="app_privacy_notice_binding_start">このプライバシー ポリシーは、</string>
     <string name="app_privacy_notice_binding_link">ドイツ語版</string>
@@ -392,7 +396,7 @@
     <string name="app_privacy_notice_ai">このページは AI を使用して自動的に作成されました。</string>
     <string name="app_privacy_intro">このポリシーは Android アプリ KeltKey について説明するものです。</string>
     <string name="app_privacy_responsible_heading">開発者</string>
-    <string name="app_privacy_responsible">KeltKey は {name} が開発しています。連絡先：<a href="mailto:{contact}">{contact}</a></string>
+    <string name="app_privacy_responsible">KeltKey は %1$s が開発しています。連絡先：%2$s</string>
     <string name="app_privacy_short_heading">要点</string>
     <string name="app_privacy_short">KeltKey は独自のサーバーを使用しないため、KeltKey のアカウントもありません。アプリには、分析、広告、トラッキングやクラッシュ レポートのための第三者サービスは含まれていません。開発者がアプリからデータを受け取ることはありません。</string>
     <string name="app_privacy_phone_heading">スマートフォン上のデータ</string>

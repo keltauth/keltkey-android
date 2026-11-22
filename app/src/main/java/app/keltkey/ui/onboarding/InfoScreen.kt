@@ -43,8 +43,10 @@ import androidx.compose.ui.unit.dp
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import app.keltkey.BuildConfig
 import app.keltkey.R
 import app.keltkey.data.Acceptance
+import app.keltkey.verification.PolicyAccess
 
 /**
  * The Info page behind "← Info": help only, with the top tabs *KeltKey*, *Passkeys* and *Codes*, in this
@@ -53,10 +55,12 @@ import app.keltkey.data.Acceptance
  * with the confirmed statement and its date (welcome-gate-info-page M19), then the rest of its content.
  * The KeltKey tab's intro is the tagline and the *Why* section, as on the Welcome page. After the Warning
  * section come the plain headings *Passkeys* and *Codes*, each with how those keys are kept and a link to
- * its Info tab; both are shown also while TOTP codes are off (M17); then the Legal block: the plain heading
- * *Legal*, the copyright line, the collapsed *Privacy policy* section, whose *Show German version*
- * shows the German policy on its own screen in place of this one, and the collapsed *Open-source licenses*
- * section (M27, T19; app-privacy-policy M5, M9). The Passkeys tab: the plain heading blocks *Creating a passkey
+ * its Info tab; both are shown also while TOTP codes are off (M17); then the build line (signed-build-policy M18, M19);
+ * then the Legal block: the plain heading *Legal*, the copyright line, the collapsed *Privacy policy* section, whose
+ * *Show German version* shows the German policy on its own screen in place of this one, and the collapsed
+ * *Open-source licenses* section (M27, T19; app-privacy-policy M5, M9). The *Privacy policy* section and the German
+ * screen show [policyAccess]: the policy, or only the stub in a build not signed with a listed certificate
+ * (signed-build-policy M3, M5, T8). The Passkeys tab: the plain heading blocks *Creating a passkey
  * on this phone* (steps and the webauthn.io tip) and *Creating a passkey from a computer* (M26). The Codes
  * tab: its intro's "Settings" is a link that shows the Settings tab through [onOpenSettings] (M34, T22), then
  * *Adding a code*. There are no *Show* buttons. Each tab keeps its own scroll position and expansion states; the page
@@ -70,6 +74,7 @@ fun InfoScreen(
     acceptance: Acceptance,
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
+    policyAccess: PolicyAccess,
 ) {
     // onboarding_create and info_computer_steps quote Android's lists, so they take app_name; the rest takes product_name (setup-settings-info-tabs §8.1).
     val appName = stringResource(R.string.app_name)
@@ -93,7 +98,7 @@ fun InfoScreen(
     // (app-privacy-policy T9, §3.5). Composed after MainActivity's handler, so back closes it first.
     BackHandler(enabled = germanShown) { germanShown = false }
     if (germanShown) {
-        GermanPrivacyScreen(onBack = { germanShown = false })
+        GermanPrivacyScreen(policyAccess, onBack = { germanShown = false })
         return
     }
     Scaffold(
@@ -144,6 +149,13 @@ fun InfoScreen(
                             onTabChange(InfoTab.CODES)
                         }
                     }
+                    // The build line (signed-build-policy M18, M19); informational, independent of the signature check.
+                    val local = stringResource(R.string.info_build_local)
+                    Text(
+                        stringResource(R.string.info_build, BuildConfig.BUILD_ID.ifEmpty { local }),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     // The Legal block, the end of the tab (app-privacy-policy M5).
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         InfoHeading(stringResource(R.string.info_legal_heading))
@@ -160,7 +172,7 @@ fun InfoScreen(
                             privacyExpanded,
                             { privacyExpanded = !privacyExpanded },
                         ) {
-                            PrivacyPolicyBody(onShowGerman = { germanShown = true })
+                            PrivacyPolicyBody(policyAccess, onShowGerman = { germanShown = true })
                         }
                         InfoSection(
                             stringResource(R.string.info_licenses_heading),

@@ -426,8 +426,12 @@
     <string name="code_recovery_steps">2. У налаштуваннях безпеки облікового запису знову налаштуйте додаток автентифікації. Так буде створено новий ключ.\n3. Обов’язково відскануйте новий QR-код за допомогою %1$s і кожного іншого пристрою чи додатка, які досі показували коди для цього облікового запису: новий ключ робить їхні старі коди непридатними.\n4. Видаліть цей несправний запис із %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Збірка: %1$s</string>
+    <string name="info_build_local">локальна</string>
     <string name="info_legal_heading">Правова інформація</string>
     <string name="info_privacy_heading">Політика конфіденційності</string>
+    <string name="app_privacy_stub">Цю збірку KeltKey не підписано видавцем, якого KeltKey розпізнає. Попросіть політику конфіденційності там, де ви отримали цю збірку.</string>
     <string name="app_privacy_heading">Політика конфіденційності додатка KeltKey</string>
     <string name="app_privacy_notice_binding_start">Юридичну силу має лише\u0020</string>
     <string name="app_privacy_notice_binding_link">німецька версія</string>
@@ -436,7 +440,7 @@
     <string name="app_privacy_notice_ai">Цю сторінку створено автоматично за допомогою ШІ.</string>
     <string name="app_privacy_intro">Ця політика описує додаток KeltKey для Android.</string>
     <string name="app_privacy_responsible_heading">Розробник</string>
-    <string name="app_privacy_responsible">KeltKey розробляє {name}. Контакт: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey розробляє %1$s. Контакт: %2$s</string>
     <string name="app_privacy_short_heading">Головне</string>
     <string name="app_privacy_short">KeltKey не використовує власного сервера, тому облікових записів KeltKey також немає. Додаток не містить аналітики, реклами й сторонніх сервісів для відстеження чи звітів про збої. Розробник не отримує з додатка жодних даних.</string>
     <string name="app_privacy_phone_heading">Дані на вашому телефоні</string>

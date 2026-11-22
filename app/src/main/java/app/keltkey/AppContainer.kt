@@ -2,6 +2,7 @@ package app.keltkey
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,9 +28,14 @@ import app.keltkey.totp.TotpSettings
 import app.keltkey.ui.ReceivedInbox
 import app.keltkey.verification.AppCheckPermissions
 import app.keltkey.verification.CallerVerifier
+import app.keltkey.verification.Developer
 import app.keltkey.verification.DigitalAssetLinks
+import app.keltkey.verification.PolicyAccess
+import app.keltkey.verification.PolicyDecision
 import app.keltkey.verification.PrivilegedAllowlist
 import app.keltkey.verification.SharedPreferencesAppCheckStorage
+import app.keltkey.verification.StubReason
+import app.keltkey.verification.decidePolicyAccess
 
 /** Manual dependency wiring: lazy singletons, reached via `(applicationContext as KeltKeyApplication).container`. */
 class AppContainer(context: Context) {
@@ -82,4 +88,35 @@ class AppContainer(context: Context) {
         CodeClipboard(appContext, appContext.getSharedPreferences("clipboard", Context.MODE_PRIVATE))
     }
     val authenticator: Authenticator by lazy { Authenticator(appContext, keyStore, repository, settings) }
+
+    /** The privacy policy or the stub, decided once per process (signed-build-policy M3, T6, T7). */
+    val policyAccess: PolicyAccess by lazy {
+        val pm = appContext.packageManager
+        val decision = decidePolicyAccess(
+            Developer(BuildConfig.DEVELOPER_NAME, BuildConfig.DEVELOPER_EMAIL),
+            BuildConfig.POLICY_CERTIFICATES,
+        ) { pm.hasSigningCertificate(appContext.packageName, it, PackageManager.CERT_INPUT_SHA256) }
+        logPolicyDecision(decision)
+        decision.access
+    }
+}
+
+private const val TAG = "KeltKey"
+
+/** One line per decision (signed-build-policy §6.2, T17); never the developer's name or e-mail address. */
+private fun logPolicyDecision(decision: PolicyDecision) {
+    val matched = "matched ${decision.matched.joinToString(", ")} of ${decision.listed}"
+    when (val access = decision.access) {
+        is PolicyAccess.Policy ->
+            if (access.developer.name.isEmpty() || access.developer.email.isEmpty()) {
+                Log.w(TAG, "PolicyAccess: policy ($matched, developer not set)")
+            } else {
+                Log.i(TAG, "PolicyAccess: policy ($matched)")
+            }
+        is PolicyAccess.Stub -> when (access.reason) {
+            StubReason.NOT_LISTED -> Log.i(TAG, "PolicyAccess: stub (NOT_LISTED, 0 of ${decision.listed} matched)")
+            StubReason.NO_LIST -> Log.i(TAG, "PolicyAccess: stub (NO_LIST)")
+            StubReason.CHECK_FAILED -> Log.w(TAG, "PolicyAccess: stub (CHECK_FAILED)", decision.error)
+        }
+    }
 }

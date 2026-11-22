@@ -411,8 +411,12 @@
     <string name="code_recovery_steps">2. Nas configurações de segurança da conta, configure um app autenticador de novo. Isso cria uma nova chave.\n3. Certifique-se de ler o novo QR code com o %1$s e com todos os outros dispositivos ou apps que mostravam códigos desta conta até agora: a nova chave torna inúteis os códigos antigos deles.\n4. Exclua esta entrada danificada do %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Compilação: %1$s</string>
+    <string name="info_build_local">local</string>
     <string name="info_legal_heading">Informações legais</string>
     <string name="info_privacy_heading">Política de privacidade</string>
+    <string name="app_privacy_stub">Esta compilação do KeltKey não foi assinada por um editor que o KeltKey reconheça. Peça a política de privacidade a quem passou esta compilação para você.</string>
     <string name="app_privacy_heading">Política de privacidade do app KeltKey</string>
     <string name="app_privacy_notice_binding_start">Somente a\u0020</string>
     <string name="app_privacy_notice_binding_link">versão em alemão</string>
@@ -421,7 +425,7 @@
     <string name="app_privacy_notice_ai">Esta página foi criada automaticamente com IA.</string>
     <string name="app_privacy_intro">Esta política descreve o app Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Desenvolvedor</string>
-    <string name="app_privacy_responsible">O KeltKey é desenvolvido por {name}. Contato: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">O KeltKey é desenvolvido por %1$s. Contato: %2$s</string>
     <string name="app_privacy_short_heading">O essencial</string>
     <string name="app_privacy_short">O KeltKey não usa nenhum servidor próprio, por isso também não existem contas do KeltKey. O app não contém análises, publicidade nem serviços de terceiros de rastreamento ou de relatórios de falhas. O desenvolvedor não recebe nenhum dado do app.</string>
     <string name="app_privacy_phone_heading">Dados no seu smartphone</string>

@@ -427,8 +427,12 @@
     <string name="code_recovery_steps">2. W ustawieniach bezpieczeństwa konta ponownie skonfiguruj aplikację uwierzytelniającą. Powstanie wtedy nowy klucz.\n3. Koniecznie zeskanuj nowy kod QR w aplikacji %1$s i na każdym innym urządzeniu lub w każdej innej aplikacji, które dotąd wyświetlały kody tego konta: nowy klucz sprawia, że ich stare kody stają się bezużyteczne.\n4. Usuń ten uszkodzony wpis z aplikacji %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Kompilacja: %1$s</string>
+    <string name="info_build_local">lokalna</string>
     <string name="info_legal_heading">Informacje prawne</string>
     <string name="info_privacy_heading">Polityka prywatności</string>
+    <string name="app_privacy_stub">Ta kompilacja KeltKey nie jest podpisana przez wydawcę, którego KeltKey rozpoznaje. Poproś o politykę prywatności tam, skąd masz tę kompilację.</string>
     <string name="app_privacy_heading">Polityka prywatności aplikacji KeltKey</string>
     <string name="app_privacy_notice_binding_start">Prawnie wiążąca jest wyłącznie\u0020</string>
     <string name="app_privacy_notice_binding_link">niemiecka wersja</string>
@@ -437,7 +441,7 @@
     <string name="app_privacy_notice_ai">Ta strona została utworzona automatycznie przy użyciu AI.</string>
     <string name="app_privacy_intro">Ta polityka dotyczy aplikacji KeltKey na Androida.</string>
     <string name="app_privacy_responsible_heading">Deweloper</string>
-    <string name="app_privacy_responsible">Twórcą KeltKey jest {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">Aplikację KeltKey rozwija %1$s. Kontakt: %2$s</string>
     <string name="app_privacy_short_heading">Najważniejsze</string>
     <string name="app_privacy_short">KeltKey nie korzysta z własnego serwera, więc nie ma też kont KeltKey. Aplikacja nie zawiera analityki, reklam ani usług innych firm do śledzenia lub raportowania awarii. Deweloper nie otrzymuje z aplikacji żadnych danych.</string>
     <string name="app_privacy_phone_heading">Dane na Twoim telefonie</string>

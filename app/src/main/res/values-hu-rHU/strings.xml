@@ -396,8 +396,12 @@
     <string name="code_recovery_steps">2. A fiók biztonsági beállításaiban állítson be újra egy hitelesítő alkalmazást. Ezzel új kulcs jön létre.\n3. Feltétlenül olvassa be az új QR-kódot a(z) %1$s alkalmazással és minden más eszközzel vagy alkalmazással, amely eddig kódokat jelenített meg ehhez a fiókhoz: az új kulcs ezek régi kódjait használhatatlanná teszi.\n4. Törölje ezt a hibás bejegyzést a(z) %1$s alkalmazásból.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Build: %1$s</string>
+    <string name="info_build_local">helyi</string>
     <string name="info_legal_heading">Jogi információk</string>
     <string name="info_privacy_heading">Adatvédelmi tájékoztató</string>
+    <string name="app_privacy_stub">A KeltKey ezen buildjét nem olyan kiadó írta alá, amelyet a KeltKey felismer. Kérje el az adatvédelmi tájékoztatót onnan, ahonnan ezt a buildet kapta.</string>
     <string name="app_privacy_heading">A KeltKey alkalmazás adatvédelmi tájékoztatója</string>
     <string name="app_privacy_notice_binding_start">Ennek az adatvédelmi tájékoztatónak csak a\u0020</string>
     <string name="app_privacy_notice_binding_link">német változata</string>
@@ -406,7 +410,7 @@
     <string name="app_privacy_notice_ai">Ez az oldal MI segítségével, automatikusan készült.</string>
     <string name="app_privacy_intro">Ez a tájékoztató a KeltKey Android-alkalmazásról szól.</string>
     <string name="app_privacy_responsible_heading">Fejlesztő</string>
-    <string name="app_privacy_responsible">A KeltKeyt {name} fejleszti. Kapcsolat: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">A KeltKeyt %1$s fejleszti. Kapcsolat: %2$s</string>
     <string name="app_privacy_short_heading">A legfontosabb</string>
     <string name="app_privacy_short">A KeltKey nem használ saját szervert, így KeltKey-fiókok sincsenek. Az alkalmazás nem tartalmaz analitikát, hirdetést, sem harmadik féltől származó szolgáltatást követéshez vagy hibajelentéshez. A fejlesztő semmilyen adatot nem kap az alkalmazástól.</string>
     <string name="app_privacy_phone_heading">Adatok a telefonján</string>

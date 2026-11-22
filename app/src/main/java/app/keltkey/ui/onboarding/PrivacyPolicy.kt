@@ -54,19 +54,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import app.keltkey.R
+import app.keltkey.verification.PolicyAccess
 
 /** How a policy text is drawn (app-privacy-policy §3.2; LIST_ITEM: network-on-request T20). */
 internal enum class PolicyStyle { PARAGRAPH, SUBHEADING, LIST_ITEM, UPDATED }
 
-/** One text of the policy: the string [id] in [style]. */
-internal class PolicyText(@StringRes val id: Int, val style: PolicyStyle = PolicyStyle.PARAGRAPH)
+/**
+ * One text of the policy: the string [id] in [style]. With [developerArgs] it is the developer sentence, formatted with
+ * the name and e-mail address of [PolicyAccess.Policy] (signed-build-policy T9).
+ */
+internal class PolicyText(
+    @StringRes val id: Int,
+    val style: PolicyStyle = PolicyStyle.PARAGRAPH,
+    val developerArgs: Boolean = false,
+)
 
 /** One part of the policy: its [heading] and its [texts]; a [muted] part is drawn in the lighter notice colour. */
 internal class PolicySection(@StringRes val heading: Int, val texts: List<PolicyText>, val muted: Boolean = false)
 
 /** The policy's parts after `app_privacy_intro`, in the order of app-privacy-policy M12 (§2.2). */
 internal val POLICY_SECTIONS: List<PolicySection> = listOf(
-    PolicySection(R.string.app_privacy_responsible_heading, listOf(PolicyText(R.string.app_privacy_responsible))),
+    PolicySection(R.string.app_privacy_responsible_heading, listOf(PolicyText(R.string.app_privacy_responsible, developerArgs = true))),
     PolicySection(R.string.app_privacy_short_heading, listOf(PolicyText(R.string.app_privacy_short))),
     PolicySection(
         R.string.app_privacy_phone_heading,
@@ -162,10 +170,17 @@ private val GERMAN = LocaleList("de-DE")
  * notice) show unless every text equals `values-de-rDE`'s, so the German version starts with its intro (M8, T6); a
  * thin line separates them from the intro and goes with them (T14).
  * [textLocale], if given, marks every text with that locale (T7). Texts are read with `stringResource`, which drops
- * their markup (M4).
+ * their markup (M4). The developer sentence takes the name and e-mail address of [access] as plain text
+ * (signed-build-policy M14, T9). In a build that is not signed with a listed certificate ([access] is
+ * [PolicyAccess.Stub]) the body is only `app_privacy_stub`: no notices, no button, no part of the policy
+ * (signed-build-policy M3, M4, T8).
  */
 @Composable
-internal fun PrivacyPolicyBody(onShowGerman: () -> Unit, textLocale: LocaleList? = null) {
+internal fun PrivacyPolicyBody(access: PolicyAccess, onShowGerman: () -> Unit, textLocale: LocaleList? = null) {
+    if (access !is PolicyAccess.Policy) {
+        PolicyTextLine(stringResource(R.string.app_privacy_stub), textLocale, style = MaterialTheme.typography.bodyMedium)
+        return
+    }
     val shown = POLICY_TEXT_IDS.map { stringResource(it) }
     val german = rememberGermanResources()
     val germanVersion = shown == POLICY_TEXT_IDS.map { german.getString(it) }
@@ -193,7 +208,11 @@ internal fun PrivacyPolicyBody(onShowGerman: () -> Unit, textLocale: LocaleList?
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PolicyHeading(stringResource(section.heading), textLocale, if (section.muted) noticeColor else Color.Unspecified)
             for (text in section.texts) {
-                val value = stringResource(text.id)
+                val value = if (text.developerArgs) {
+                    stringResource(text.id, access.developer.name, access.developer.email)
+                } else {
+                    stringResource(text.id)
+                }
                 when (text.style) {
                     PolicyStyle.PARAGRAPH -> PolicyTextLine(value, textLocale, style = bodyStyle)
                     // Subheadings inside a part, unnumbered, like "MIT License · KeltKey" (T8).
@@ -272,11 +291,12 @@ internal fun rememberGermanResources(): Resources {
 /**
  * The German (Germany) policy on its own screen, opened by *Show German version* (app-privacy-policy M9, T9, §3.5):
  * a top bar with the back arrow, labelled in the app's language, and the German section title as title, then the
- * policy body. Left to right on every locale, every text marked as German (M10).
+ * policy body. Left to right on every locale, every text marked as German (M10). [access] goes to the body, so a build
+ * that is not signed with a listed certificate shows the German stub here too (signed-build-policy M5, T8).
  */
 @OptIn(ExperimentalMaterial3Api::class)                                      // TopAppBar
 @Composable
-internal fun GermanPrivacyScreen(onBack: () -> Unit) {
+internal fun GermanPrivacyScreen(access: PolicyAccess, onBack: () -> Unit) {
     val backLabel = stringResource(R.string.back)            // the app's language, read outside the German provider
     val german = rememberGermanResources()
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -309,7 +329,7 @@ internal fun GermanPrivacyScreen(onBack: () -> Unit) {
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    PrivacyPolicyBody(onShowGerman = {}, textLocale = GERMAN)
+                    PrivacyPolicyBody(access, onShowGerman = {}, textLocale = GERMAN)
                 }
             }
         }

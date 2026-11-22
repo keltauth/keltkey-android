@@ -396,8 +396,12 @@
     <string name="code_recovery_steps">2. Konfigurer en autentiseringsapp på nytt i sikkerhetsinnstillingene for kontoen. Da lages en ny nøkkel.\n3. Sørg for å skanne den nye QR-koden med %1$s og med alle andre enheter eller apper som har vist koder for denne kontoen til nå: Den nye nøkkelen gjør de gamle kodene deres verdiløse.\n4. Slett denne defekte oppføringen fra %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Bygg: %1$s</string>
+    <string name="info_build_local">lokalt</string>
     <string name="info_legal_heading">Juridisk</string>
     <string name="info_privacy_heading">Personvernerklæring</string>
+    <string name="app_privacy_stub">Dette bygget av KeltKey er ikke signert av en utgiver som KeltKey kjenner igjen. Be den som ga deg bygget, om personvernerklæringen.</string>
     <string name="app_privacy_heading">Personvernerklæring for KeltKey-appen</string>
     <string name="app_privacy_notice_binding_start">Bare den\u0020</string>
     <string name="app_privacy_notice_binding_link">tyske versjonen</string>
@@ -406,7 +410,7 @@
     <string name="app_privacy_notice_ai">Denne siden ble laget automatisk ved hjelp av KI.</string>
     <string name="app_privacy_intro">Denne erklæringen beskriver Android-appen KeltKey.</string>
     <string name="app_privacy_responsible_heading">Utvikler</string>
-    <string name="app_privacy_responsible">KeltKey er utviklet av {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey er utviklet av %1$s. Kontakt: %2$s</string>
     <string name="app_privacy_short_heading">Det viktigste</string>
     <string name="app_privacy_short">KeltKey bruker ingen egen server, så det finnes heller ingen KeltKey-kontoer. Appen inneholder ingen analyse, ingen reklame og ingen tredjepartstjenester for sporing eller krasjrapportering. Utvikleren mottar ingen data fra appen.</string>
     <string name="app_privacy_phone_heading">Data på telefonen din</string>

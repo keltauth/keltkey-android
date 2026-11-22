@@ -34,6 +34,120 @@ if (useDevKeystore && !file(devKeystore.getValue("KELTKEY_DEV_KEYSTORE_FILE")!!)
     throw GradleException("The file named by KELTKEY_DEV_KEYSTORE_FILE does not exist.")
 }
 
+// Developer variables (signed-build-policy M1, M9, M11): trimmed, blank = unset, otherwise as given. No validation.
+fun buildVariable(name: String): String? =
+    providers.environmentVariable(name).orNull?.trim()?.takeIf(String::isNotEmpty)
+
+val developerName: String? = buildVariable("DEVELOPER_NAME")
+val developerEmail: String? = buildVariable("DEVELOPER_EMAIL")
+val developerMissing: List<String> =
+    listOf("DEVELOPER_NAME" to developerName, "DEVELOPER_EMAIL" to developerEmail).filter { it.second == null }.map { it.first }
+
+// signed-build-policy T16: one line naming the unset variables, never a value. Only the signature decides at run time
+// whether the policy or the stub is shown, so the message claims neither.
+if (developerMissing.isNotEmpty()) {
+    val lacking = when {
+        developerMissing.size == 2 -> "name and contact"
+        developerName == null -> "name"
+        else -> "contact"
+    }
+    val message = "Not set: " + developerMissing.joinToString(", ") + ". Where this build shows the privacy policy, " +
+        "its developer sentence has no $lacking. A release build fails without both " +
+        "(see TECHNICAL.md, Developer and signed builds)."
+    if (developerMissing.size == 1 || useDevKeystore) logger.warn(message) else logger.lifecycle(message)
+}
+
+// signed-build-policy M10, T5: a release build exists only for the Play upload, so it needs both developer variables.
+val checkReleaseDeveloper = tasks.register("checkReleaseDeveloper") {
+    group = "verification"
+    description = "Fails a release build without DEVELOPER_NAME and DEVELOPER_EMAIL (signed-build-policy M10)."
+    val missing = developerMissing
+    doLast {
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "A release build needs DEVELOPER_NAME and DEVELOPER_EMAIL. Not set: " + missing.joinToString(", ") +
+                    ". See TECHNICAL.md, Developer and signed builds.",
+            )
+        }
+    }
+}
+tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach { dependsOn(checkReleaseDeveloper) }
+tasks.named { it == "preReleaseBuild" }.configureEach { mustRunAfter(checkReleaseDeveloper) }
+
+// The certificate lists (signed-build-policy M6, M8, T1, T2): Play Console format in the files, lowercase hex without
+// colons in BuildConfig. A broken list is a source error and fails every build.
+val playConsoleFingerprint = Regex("^[0-9A-F]{2}(:[0-9A-F]{2}){31}$")
+fun certificateList(type: String): List<String> {
+    val path = "app/signing-certificates/$type.txt"
+    val text = providers.fileContents(layout.projectDirectory.file("signing-certificates/$type.txt")).asText.orNull
+        ?: throw GradleException("$path is missing.")
+    val lines = mutableMapOf<String, Int>()                                  // fingerprint → first line number
+    text.lines().forEachIndexed { index, raw ->
+        val line = raw.trim()
+        val number = index + 1
+        if (line.isEmpty() || line.startsWith("#")) return@forEachIndexed
+        if (!playConsoleFingerprint.matches(line)) {
+            throw GradleException(
+                "$path line $number is not a SHA-256 fingerprint in Play Console format (AA:BB:…, 32 bytes).",
+            )
+        }
+        lines[line]?.let { throw GradleException("$path line $number repeats line $it.") }
+        lines[line] = number
+    }
+    return lines.keys.toList()
+}
+val debugList: List<String> = certificateList("debug")
+val releaseList: List<String> = certificateList("release")
+debugList.firstOrNull { it in releaseList }?.let {
+    throw GradleException(
+        "$it is on both the debug and the release list; a certificate belongs to one build type (signed-build-policy M6).",
+    )
+}
+val debugCertificates: List<String> = debugList.map { it.replace(":", "").lowercase() }
+val releaseCertificates: List<String> = releaseList.map { it.replace(":", "").lowercase() }
+
+// The build id of the build line (signed-build-policy M19, T18, T19): empty outside GitHub Actions. The parts are
+// validated by pattern, so they need no escaping; messages name the variable, never its value.
+val buildId: String = if (providers.environmentVariable("GITHUB_ACTIONS").orNull != "true") {
+    ""
+} else {
+    val repository = buildVariable("GITHUB_REPOSITORY")
+    if (repository == null || !Regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$").matches(repository)) {
+        throw GradleException("GITHUB_REPOSITORY is not <owner>/<repo>.")
+    }
+    val prNumber = buildVariable("PR_NUMBER")
+    val prHeadSha = buildVariable("PR_HEAD_SHA")
+    if ((prNumber == null) != (prHeadSha == null)) throw GradleException("PR_NUMBER and PR_HEAD_SHA must be set together.")
+    fun commit(name: String): String {
+        val value = buildVariable(name)
+        if (value == null || !Regex("^[0-9a-f]{40}$").matches(value)) {
+            throw GradleException("$name is not a 40-character commit id.")
+        }
+        return value.take(7)
+    }
+    if (prNumber != null) {
+        if (!Regex("^[1-9][0-9]*$").matches(prNumber)) throw GradleException("PR_NUMBER is not a pull request number.")
+        "$repository#$prNumber (${commit("PR_HEAD_SHA")})"
+    } else {
+        "$repository@${commit("GITHUB_SHA")}"
+    }
+}
+
+// signed-build-policy T4: every character safe in a Java string literal. \n and \r must not become \u000a / \u000d,
+// which javac turns into line terminators before it parses the literal (JLS §3.3).
+fun javaString(value: String): String = buildString {
+    append('"')
+    for (c in value) when (c) {
+        '\\' -> append("\\\\")
+        '"' -> append("\\\"")
+        '\n' -> append("\\n")
+        '\r' -> append("\\r")
+        in ' '..'~' -> append(c)
+        else -> append("\\u%04x".format(c.code))
+    }
+    append('"')
+}
+
 // The product name is defined once, in values/strings.xml; app_name derives from it (setup-settings-info-tabs M20, T14).
 val productName: String = providers
     .fileContents(layout.projectDirectory.file("src/main/res/values/strings.xml")).asText.get()
@@ -50,6 +164,10 @@ android {
         targetSdk = 37
         versionCode = 2
         versionName = "0.1.0"
+        // signed-build-policy M1, M19, T3: empty when unset or local.
+        buildConfigField("String", "DEVELOPER_NAME", javaString(developerName ?: ""))
+        buildConfigField("String", "DEVELOPER_EMAIL", javaString(developerEmail ?: ""))
+        buildConfigField("String", "BUILD_ID", javaString(buildId))
     }
 
     signingConfigs {
@@ -68,6 +186,8 @@ android {
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "$productName Beta")
             signingConfigs.findByName("dev")?.let { signingConfig = it }
+            // Only the debug list (signed-build-policy M6, T3).
+            buildConfigField("String", "POLICY_CERTIFICATES", javaString(debugCertificates.joinToString(",")))
             // Pseudolocales for layout/i18n testing: en-XA (accented, expanded text) and
             // ar-XB (RTL, mirrored text), generated for debug builds only. Both are selectable as
             // system language under Developer options; ar-XB also per app in the per-app language
@@ -76,6 +196,8 @@ android {
         }
         release {
             resValue("string", "app_name", productName)
+            // Only the release list (signed-build-policy M6, M7, T3).
+            buildConfigField("String", "POLICY_CERTIFICATES", javaString(releaseCertificates.joinToString(",")))
         }
     }
 
@@ -87,7 +209,9 @@ android {
     buildFeatures {
         compose = true
         resValues = true
-        buildConfig = true // BuildConfig.DEBUG guards the self-test fault switch (strongbox-self-test T16)
+        // BuildConfig.DEBUG guards the self-test fault switch (strongbox-self-test T16), and carries the developer, the
+        // build id and the certificate lists (signed-build-policy T3).
+        buildConfig = true
     }
 }
 

@@ -397,8 +397,12 @@
     <string name="code_recovery_steps">2. Richte in den Sicherheitseinstellungen des Kontos erneut eine Authenticator-App ein. Dabei entsteht ein neuer Schlüssel.\n3. Achte darauf, den neuen QR-Code mit %1$s und mit jedem anderen Gerät und jeder anderen App zu scannen, die bisher Codes für dieses Konto angezeigt haben: Der neue Schlüssel macht deren alte Codes nutzlos.\n4. Lösche diesen defekten Eintrag aus %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Build: %1$s</string>
+    <string name="info_build_local">lokal</string>
     <string name="info_legal_heading">Rechtliches</string>
     <string name="info_privacy_heading">Datenschutzerklärung</string>
+    <string name="app_privacy_stub">Dieser Build von KeltKey ist nicht von einem Herausgeber signiert, den KeltKey kennt. Bitte frag, wer dir diesen Build gegeben hat, nach der Datenschutzerklärung.</string>
     <string name="app_privacy_heading">Datenschutzerklärung der KeltKey-App</string>
     <string name="app_privacy_notice_binding_start">Rechtsverbindlich ist nur die\u0020</string>
     <string name="app_privacy_notice_binding_link">deutsche Fassung (Deutschland)</string>
@@ -407,7 +411,7 @@
     <string name="app_privacy_notice_ai">Diese Seite wurde automatisch mit KI erstellt.</string>
     <string name="app_privacy_intro">Diese Datenschutzerklärung beschreibt die Android-App KeltKey.</string>
     <string name="app_privacy_responsible_heading">Entwickler</string>
-    <string name="app_privacy_responsible">KeltKey wird von {name} entwickelt. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey wird von %1$s entwickelt. Kontakt: %2$s</string>
     <string name="app_privacy_short_heading">Das Wichtigste</string>
     <string name="app_privacy_short">KeltKey nutzt keinen eigenen Server, daher gibt es auch keine KeltKey-Konten. Die App enthält keine Nutzungsanalyse, keine Werbung und keine Drittanbieterdienste für Tracking oder Absturzberichte. Der Entwickler erhält keine Daten aus der App.</string>
     <string name="app_privacy_phone_heading">Daten auf deinem Smartphone</string>

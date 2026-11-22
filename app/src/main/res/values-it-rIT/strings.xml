@@ -411,8 +411,12 @@
     <string name="code_recovery_steps">2. Nelle impostazioni di sicurezza dell’account, configura di nuovo un’app di autenticazione. Così si crea una nuova chiave.\n3. Assicurati di scansionare il nuovo codice QR con %1$s e con ogni altro dispositivo o app che finora mostrava i codici di questo account: la nuova chiave rende inutili i loro vecchi codici.\n4. Elimina questa voce inutilizzabile da %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Build: %1$s</string>
+    <string name="info_build_local">locale</string>
     <string name="info_legal_heading">Informazioni legali</string>
     <string name="info_privacy_heading">Informativa sulla privacy</string>
+    <string name="app_privacy_stub">Questa build di KeltKey non è firmata da un editore che KeltKey riconosce. Chiedi l’informativa sulla privacy a chi ti ha dato questa build.</string>
     <string name="app_privacy_heading">Informativa sulla privacy dell’app KeltKey</string>
     <string name="app_privacy_notice_binding_start">Solo la\u0020</string>
     <string name="app_privacy_notice_binding_link">versione tedesca</string>
@@ -421,7 +425,7 @@
     <string name="app_privacy_notice_ai">Questa pagina è stata creata automaticamente con l’IA.</string>
     <string name="app_privacy_intro">Questa informativa descrive l’app Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Sviluppatore</string>
-    <string name="app_privacy_responsible">KeltKey è sviluppato da {name}. Contatto: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey è sviluppato da %1$s. Contatto: %2$s</string>
     <string name="app_privacy_short_heading">L’essenziale</string>
     <string name="app_privacy_short">KeltKey non usa alcun server proprio, quindi non esistono nemmeno account KeltKey. L’app non contiene analisi, pubblicità né servizi di terze parti per il tracciamento o la segnalazione degli arresti anomali. Lo sviluppatore non riceve alcun dato dall’app.</string>
     <string name="app_privacy_phone_heading">Dati sul tuo telefono</string>

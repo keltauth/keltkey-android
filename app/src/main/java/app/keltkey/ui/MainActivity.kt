@@ -498,6 +498,8 @@ class MainActivity : FragmentActivity() {
                         onBack = { requested = AppScreen.MAIN },
                         // The Settings link of the Codes intro shows the Settings tab (setup-settings-info-tabs M34, §7.2).
                         onOpenSettings = { view = MainView.SETTINGS; requested = AppScreen.MAIN },
+                        // The policy or the stub, decided once per process (signed-build-policy M3, M5, T7).
+                        policyAccess = appContainer.policyAccess,
                     )
                     AppScreen.MAIN -> {
                         // Opened only by Show on a main view; modal until closed (network-on-request §3.4).

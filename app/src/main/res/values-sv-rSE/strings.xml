@@ -396,8 +396,12 @@
     <string name="code_recovery_steps">2. Konfigurera en autentiseringsapp på nytt i kontots säkerhetsinställningar. Då skapas en ny nyckel.\n3. Se till att skanna den nya QR-koden med %1$s och med alla andra enheter eller appar som har visat koder för det här kontot hittills: den nya nyckeln gör deras gamla koder värdelösa.\n4. Ta bort den här trasiga posten från %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Bygge: %1$s</string>
+    <string name="info_build_local">lokalt</string>
     <string name="info_legal_heading">Juridiskt</string>
     <string name="info_privacy_heading">Integritetspolicy</string>
+    <string name="app_privacy_stub">Det här bygget av KeltKey är inte signerat av en utgivare som KeltKey känner igen. Be den som gav dig bygget om integritetspolicyn.</string>
     <string name="app_privacy_heading">KeltKey-appens integritetspolicy</string>
     <string name="app_privacy_notice_binding_start">Endast den\u0020</string>
     <string name="app_privacy_notice_binding_link">tyska versionen</string>
@@ -406,7 +410,7 @@
     <string name="app_privacy_notice_ai">Den här sidan har skapats automatiskt med hjälp av AI.</string>
     <string name="app_privacy_intro">Den här policyn beskriver Android-appen KeltKey.</string>
     <string name="app_privacy_responsible_heading">Utvecklare</string>
-    <string name="app_privacy_responsible">KeltKey utvecklas av {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey utvecklas av %1$s. Kontakt: %2$s</string>
     <string name="app_privacy_short_heading">Det viktigaste</string>
     <string name="app_privacy_short">KeltKey använder ingen egen server, så det finns inte heller några KeltKey-konton. Appen innehåller ingen analys, ingen reklam och inga tredjepartstjänster för spårning eller kraschrapportering. Utvecklaren får inga data från appen.</string>
     <string name="app_privacy_phone_heading">Data i din telefon</string>

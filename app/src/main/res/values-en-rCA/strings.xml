@@ -398,8 +398,12 @@
     <string name="code_recovery_steps">2. In the account’s security settings, set up an authenticator app again. This creates a new key.\n3. Be sure to scan the new QR code with %1$s and with every other device or app that showed codes for this account until now: the new key makes their old codes useless.\n4. Delete this broken entry from %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Build: %1$s</string>
+    <string name="info_build_local">local</string>
     <string name="info_legal_heading">Legal</string>
     <string name="info_privacy_heading">Privacy policy</string>
+    <string name="app_privacy_stub">This build of KeltKey is not signed by a publisher that KeltKey recognizes. Please ask whoever gave you this build for their privacy policy.</string>
     <string name="app_privacy_heading">KeltKey app privacy policy</string>
     <string name="app_privacy_notice_binding_start">Only the\u0020</string>
     <string name="app_privacy_notice_binding_link">German version</string>
@@ -408,7 +412,7 @@
     <string name="app_privacy_notice_ai">This page was created automatically using AI.</string>
     <string name="app_privacy_intro">This policy describes the Android app KeltKey.</string>
     <string name="app_privacy_responsible_heading">Developer</string>
-    <string name="app_privacy_responsible">KeltKey is developed by {name}. Contact: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey is developed by %1$s. Contact: %2$s</string>
     <string name="app_privacy_short_heading">The essentials</string>
     <string name="app_privacy_short">KeltKey uses no server of its own, so there are no KeltKey accounts either. The app contains no analytics, no advertising and no third-party services for tracking or crash reporting. The developer receives no data from the app.</string>
     <string name="app_privacy_phone_heading">Data on your phone</string>

@@ -383,8 +383,12 @@
     <string name="code_recovery_steps">2. Trong phần cài đặt bảo mật của tài khoản, hãy thiết lập lại một ứng dụng xác thực. Việc này tạo khoá mới.\n3. Hãy đảm bảo quét mã QR mới bằng %1$s và bằng mọi thiết bị hoặc ứng dụng khác đã hiển thị mã cho tài khoản này cho đến nay: khoá mới khiến các mã cũ của chúng trở nên vô dụng.\n4. Hãy xoá mục bị hỏng này khỏi %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Bản dựng: %1$s</string>
+    <string name="info_build_local">cục bộ</string>
     <string name="info_legal_heading">Thông tin pháp lý</string>
     <string name="info_privacy_heading">Chính sách quyền riêng tư</string>
+    <string name="app_privacy_stub">Bản dựng KeltKey này không được ký bởi nhà phát hành mà KeltKey nhận ra. Hãy hỏi bên đã đưa cho bạn bản dựng này về chính sách quyền riêng tư của họ.</string>
     <string name="app_privacy_heading">Chính sách quyền riêng tư của ứng dụng KeltKey</string>
     <string name="app_privacy_notice_binding_start">Chỉ\u0020</string>
     <string name="app_privacy_notice_binding_link">bản tiếng Đức</string>
@@ -393,7 +397,7 @@
     <string name="app_privacy_notice_ai">Trang này được tạo tự động bằng AI.</string>
     <string name="app_privacy_intro">Chính sách này mô tả ứng dụng Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Nhà phát triển</string>
-    <string name="app_privacy_responsible">KeltKey do {name} phát triển. Liên hệ: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey do %1$s phát triển. Liên hệ: %2$s</string>
     <string name="app_privacy_short_heading">Những điểm chính</string>
     <string name="app_privacy_short">KeltKey không dùng máy chủ riêng, vì vậy cũng không có tài khoản KeltKey. Ứng dụng không chứa tính năng phân tích, quảng cáo hay dịch vụ của bên thứ ba để theo dõi hoặc báo cáo sự cố. Nhà phát triển không nhận được dữ liệu nào từ ứng dụng.</string>
     <string name="app_privacy_phone_heading">Dữ liệu trên điện thoại của bạn</string>

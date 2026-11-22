@@ -383,8 +383,12 @@
     <string name="code_recovery_steps">2. 계정의 보안 설정에서 인증 앱을 다시 설정하세요. 이렇게 하면 새 키가 만들어집니다.\n3. %1$s 앱과 지금까지 이 계정의 코드를 표시하던 다른 모든 기기나 앱으로 새 QR 코드를 꼭 스캔하세요. 새 키가 만들어지면 그 기기와 앱의 이전 코드는 쓸모없어집니다.\n4. 이 사용 불가 항목을 %1$s 앱에서 삭제하세요.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">빌드: %1$s</string>
+    <string name="info_build_local">로컬</string>
     <string name="info_legal_heading">법적 고지</string>
     <string name="info_privacy_heading">개인정보처리방침</string>
+    <string name="app_privacy_stub">이 KeltKey 빌드는 KeltKey가 인식하는 게시자가 서명하지 않았습니다. 이 빌드를 제공한 곳에 개인정보처리방침을 문의하세요.</string>
     <string name="app_privacy_heading">KeltKey 앱 개인정보처리방침</string>
     <string name="app_privacy_notice_binding_start">이 개인정보처리방침은\u0020</string>
     <string name="app_privacy_notice_binding_link">독일어 버전</string>
@@ -393,7 +397,7 @@
     <string name="app_privacy_notice_ai">이 페이지는 AI를 사용하여 자동으로 생성되었습니다.</string>
     <string name="app_privacy_intro">이 방침은 Android 앱 KeltKey에 관한 것입니다.</string>
     <string name="app_privacy_responsible_heading">개발자</string>
-    <string name="app_privacy_responsible">KeltKey는 {name}가 개발합니다. 연락처: <a href="mailto:{contact}">{contact}</a></string>
+    <string name="app_privacy_responsible">KeltKey 개발: %1$s. 연락처: %2$s</string>
     <string name="app_privacy_short_heading">핵심 사항</string>
     <string name="app_privacy_short">KeltKey는 자체 서버를 사용하지 않으므로 KeltKey 계정도 없습니다. 앱에는 분석, 광고, 추적이나 비정상 종료 보고를 위한 서드 파티 서비스가 포함되어 있지 않습니다. 개발자는 앱에서 어떤 데이터도 받지 않습니다.</string>
     <string name="app_privacy_phone_heading">휴대전화의 데이터</string>

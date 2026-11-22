@@ -396,8 +396,12 @@
     <string name="code_recovery_steps">2. Konfigurer en godkendelsesapp igen i kontoens sikkerhedsindstillinger. Det opretter en ny nøgle.\n3. Sørg for at scanne den nye QR-kode med %1$s og med alle andre enheder eller apps, der hidtil har vist koder for denne konto: Den nye nøgle gør deres gamle koder ubrugelige.\n4. Slet denne defekte post fra %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Build: %1$s</string>
+    <string name="info_build_local">lokalt</string>
     <string name="info_legal_heading">Juridisk</string>
     <string name="info_privacy_heading">Privatlivspolitik</string>
+    <string name="app_privacy_stub">Dette build af KeltKey er ikke signeret af en udgiver, som KeltKey genkender. Bed den, der gav dig dette build, om privatlivspolitikken.</string>
     <string name="app_privacy_heading">Privatlivspolitik for KeltKey-appen</string>
     <string name="app_privacy_notice_binding_start">Kun den\u0020</string>
     <string name="app_privacy_notice_binding_link">tyske version</string>
@@ -406,7 +410,7 @@
     <string name="app_privacy_notice_ai">Denne side er oprettet automatisk ved hjælp af AI.</string>
     <string name="app_privacy_intro">Denne politik beskriver Android-appen KeltKey.</string>
     <string name="app_privacy_responsible_heading">Udvikler</string>
-    <string name="app_privacy_responsible">KeltKey er udviklet af {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKey er udviklet af %1$s. Kontakt: %2$s</string>
     <string name="app_privacy_short_heading">Det vigtigste</string>
     <string name="app_privacy_short">KeltKey bruger ingen egen server, så der findes heller ingen KeltKey-konti. Appen indeholder ingen analyse, ingen reklamer og ingen tredjepartstjenester til sporing eller nedbrudsrapportering. Udvikleren modtager ingen data fra appen.</string>
     <string name="app_privacy_phone_heading">Data på din telefon</string>

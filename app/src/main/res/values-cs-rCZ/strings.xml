@@ -427,8 +427,12 @@
     <string name="code_recovery_steps">2. V nastavení zabezpečení účtu znovu nastavte ověřovací aplikaci. Vznikne tak nový klíč.\n3. Nezapomeňte naskenovat nový QR kód aplikací %1$s a každým dalším zařízením nebo aplikací, které dosud zobrazovaly kódy tohoto účtu: nový klíč jejich staré kódy znehodnotí.\n4. Smažte tento nefunkční záznam z aplikace %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Sestavení: %1$s</string>
+    <string name="info_build_local">místní</string>
     <string name="info_legal_heading">Právní informace</string>
     <string name="info_privacy_heading">Zásady ochrany osobních údajů</string>
+    <string name="app_privacy_stub">Toto sestavení aplikace KeltKey není podepsáno vydavatelem, kterého KeltKey rozpoznává. O zásady ochrany osobních údajů požádejte tam, odkud toto sestavení máte.</string>
     <string name="app_privacy_heading">Zásady ochrany osobních údajů aplikace KeltKey</string>
     <string name="app_privacy_notice_binding_start">Právně závazná je pouze\u0020</string>
     <string name="app_privacy_notice_binding_link">německá verze</string>
@@ -437,7 +441,7 @@
     <string name="app_privacy_notice_ai">Tato stránka byla vytvořena automaticky pomocí AI.</string>
     <string name="app_privacy_intro">Tyto zásady popisují aplikaci KeltKey pro Android.</string>
     <string name="app_privacy_responsible_heading">Vývojář</string>
-    <string name="app_privacy_responsible">Vývojářem aplikace KeltKey je {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">Aplikaci KeltKey vyvíjí %1$s. Kontakt: %2$s</string>
     <string name="app_privacy_short_heading">To nejdůležitější</string>
     <string name="app_privacy_short">KeltKey nepoužívá žádný vlastní server, a proto neexistují ani účty KeltKey. Aplikace neobsahuje žádnou analytiku, reklamu ani služby třetích stran pro sledování nebo hlášení pádů. Vývojář od aplikace nedostává žádné údaje.</string>
     <string name="app_privacy_phone_heading">Údaje ve vašem telefonu</string>

@@ -461,8 +461,12 @@
     <string name="code_recovery_steps">2. في إعدادات الأمان للحساب، أعِد إعداد تطبيق مصادقة. يؤدي ذلك إلى إنشاء مفتاح جديد.\n3. احرص على مسح رمز QR الجديد ضوئيًا باستخدام %1$s وباستخدام كل جهاز أو تطبيق آخر كان يعرض رموز هذا الحساب حتى الآن: يجعل المفتاح الجديد رموزها القديمة عديمة الفائدة.\n4. احذف هذا الإدخال المعطَّل من %1$s.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">الإصدار: %1$s</string>
+    <string name="info_build_local">محلي</string>
     <string name="info_legal_heading">معلومات قانونية</string>
     <string name="info_privacy_heading">سياسة الخصوصية</string>
+    <string name="app_privacy_stub">هذا الإصدار من KeltKey غير موقَّع من ناشر يعرفه KeltKey. اطلب سياسة الخصوصية من الجهة التي أعطتك هذا الإصدار.</string>
     <string name="app_privacy_heading">سياسة خصوصية تطبيق KeltKey</string>
     <string name="app_privacy_notice_binding_start">النسخة الملزمة قانونًا الوحيدة من سياسة الخصوصية هذه هي\u0020</string>
     <string name="app_privacy_notice_binding_link">النسخة الألمانية</string>
@@ -471,7 +475,7 @@
     <string name="app_privacy_notice_ai">تم إنشاء هذه الصفحة تلقائيًا باستخدام الذكاء الاصطناعي.</string>
     <string name="app_privacy_intro">تصف هذه السياسة تطبيق KeltKey لنظام Android.</string>
     <string name="app_privacy_responsible_heading">المطوّر</string>
-    <string name="app_privacy_responsible">يطوّر {name} تطبيق KeltKey. للتواصل: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">تطوير تطبيق KeltKey: %1$s. للتواصل: %2$s</string>
     <string name="app_privacy_short_heading">أهم النقاط</string>
     <string name="app_privacy_short">لا يستخدم KeltKey أي خادم خاص به، لذا لا توجد حسابات KeltKey أيضًا. لا يحتوي التطبيق على تحليلات ولا إعلانات ولا خدمات من جهات خارجية للتتبُّع أو للإبلاغ عن الأعطال. لا يتلقّى المطوّر أي بيانات من التطبيق.</string>
     <string name="app_privacy_phone_heading">البيانات على هاتفك</string>

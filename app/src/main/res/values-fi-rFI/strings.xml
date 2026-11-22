@@ -397,8 +397,12 @@
     <string name="code_recovery_steps">2. Ota tilin tietoturva-asetuksissa todennussovellus uudelleen käyttöön. Silloin syntyy uusi avain.\n3. Muista skannata uusi QR-koodi %1$s-sovelluksella ja jokaisella muulla laitteella tai sovelluksella, joka on tähän asti näyttänyt tämän tilin koodeja: uusi avain tekee niiden vanhoista koodeista hyödyttömiä.\n4. Poista tämä viallinen merkintä %1$s-sovelluksesta.</string>
 
     <!-- Legal block and app privacy policy (app-privacy-policy §2) -->
+    <!-- Build line (signed-build-policy M18) -->
+    <string name="info_build">Koontiversio: %1$s</string>
+    <string name="info_build_local">paikallinen</string>
     <string name="info_legal_heading">Oikeudelliset tiedot</string>
     <string name="info_privacy_heading">Tietosuojaseloste</string>
+    <string name="app_privacy_stub">Tätä KeltKeyn koontiversiota ei ole allekirjoittanut julkaisija, jonka KeltKey tunnistaa. Pyydä tietosuojaseloste siltä, jolta sait tämän koontiversion.</string>
     <string name="app_privacy_heading">KeltKey-sovelluksen tietosuojaseloste</string>
     <string name="app_privacy_notice_binding_start">Vain tämän tietosuojaselosteen\u0020</string>
     <string name="app_privacy_notice_binding_link">saksankielinen versio</string>
@@ -407,7 +411,7 @@
     <string name="app_privacy_notice_ai">Tämä sivu on luotu automaattisesti tekoälyn avulla.</string>
     <string name="app_privacy_intro">Tämä seloste koskee Android-sovellusta KeltKey.</string>
     <string name="app_privacy_responsible_heading">Kehittäjä</string>
-    <string name="app_privacy_responsible">KeltKeyn kehittäjä on {name}. Yhteystiedot: <a href="mailto:{contact}">{contact}</a>.</string>
+    <string name="app_privacy_responsible">KeltKeyn kehittäjä on %1$s. Yhteystiedot: %2$s</string>
     <string name="app_privacy_short_heading">Tärkeimmät asiat</string>
     <string name="app_privacy_short">KeltKey ei käytä omaa palvelinta, joten KeltKey-tilejäkään ei ole. Sovellus ei sisällä analytiikkaa, mainontaa eikä kolmansien osapuolten palveluja seurantaan tai kaatumisraportointiin. Kehittäjä ei saa sovelluksesta mitään tietoja.</string>
     <string name="app_privacy_phone_heading">Tiedot puhelimessasi</string>
