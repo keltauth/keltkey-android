@@ -22,7 +22,11 @@
     <string name="error_unsupported_algorithm">Tento web neprijíma typ kľúča, ktorý KeltKey používa (ES256).</string>
     <string name="error_credential_excluded">KeltKey už má pre tento účet na tomto webe prístupový kľúč.</string>
     <string name="error_caller_not_verified">KeltKey nemohol overiť, že žiadajúca aplikácia patrí k tomuto webu, a preto žiadosť odmietol.</string>
-    <string name="error_asset_links_unavailable">KeltKey nemohol skontrolovať odkazy na aplikácie tohto webu. Skontrolujte pripojenie k internetu a skúste to znova.</string>
+    <string name="error_untrusted_browser">KeltKey neprijíma požiadavky na prístupové kľúče z prehliadača „%1$s“, pretože nie je v zozname dôveryhodných prehliadačov aplikácie KeltKey.</string>
+    <string name="error_origin_outside_site">Web %1$s nesmie použiť prístupový kľúč pre %2$s, a preto KeltKey požiadavku odmietol.</string>
+    <string name="error_several_signers">KeltKey neprijíma požiadavky na prístupové kľúče z aplikácie „%1$s“, pretože je podpísaná viacerými certifikátmi, čo KeltKey nepodporuje.</string>
+    <string name="error_app_not_linked">KeltKey nemohol overiť, že aplikácia „%1$s“ patrí k %2$s, a preto požiadavku odmietol.</string>
+    <string name="error_asset_links_unavailable">KeltKey nemohol stiahnuť zoznam aplikácií webu %1$s. Skontrolujte pripojenie k internetu a skúste to znova.</string>
     <string name="error_no_screen_lock">KeltKey potrebuje zámku obrazovky (PIN, vzor alebo heslo). Nastavte ju v Nastaveniach telefónu a skúste to znova.</string>
     <string name="error_not_allowed">Overenie zlyhalo alebo vypršal časový limit. Skúste to neskôr.</string>
     <string name="error_key_invalidated">Android tento prístupový kľúč zničil, keď bola odstránená zámka obrazovky. Odstráňte ho v KeltKey a zaregistrujte nový.</string>
@@ -65,7 +69,7 @@
     <string name="attestation_heading">Atestácia</string>
     <string name="attestation_toggle">Odosielať atestáciu, keď o ňu web požiada</string>
     <string name="attestation_explanation">Keď je táto možnosť zapnutá, %1$s preukáže webu, že váš prístupový kľúč je uložený v bezpečnostnom čipe (StrongBox) vášho telefónu alebo v jeho dôveryhodnom prostredí na vykonávanie (TEE) a nedá sa exportovať, presne ako to robí fyzický bezpečnostný kľúč. Telefón na to podpíše registráciu vlastným certifikátom, ako to robí každý bezpečnostný čip. Weby, ktoré atestáciu dostanú, môžu zistiť, že v rovnakom telefóne bolo zaregistrovaných viacero prístupových kľúčov.</string>
-    <string name="attestation_explanation_turn_off">Ak to nechcete, pred registráciou na webe vypnite atestáciu. %1$s sa potom už nespráva presne ako fyzický bezpečnostný kľúč, pretože už neponúka atestáciu. Ak web z tohto dôvodu registráciu odmietne, zapnite atestáciu a skúste to znova.</string>
+    <string name="attestation_explanation_turn_off">Po inštalácii je atestácia vypnutá. Kým je vypnutá, %1$s sa nespráva presne ako fyzický bezpečnostný kľúč, pretože neponúka atestáciu. Ak web z tohto dôvodu registráciu odmietne, zapnite atestáciu a skúste to znova.</string>
     <string name="no_credential_manager_heading">Služba Credential Manager nie je k dispozícii</string>
     <string name="no_credential_manager">Tento telefón neposkytuje službu Credential Manager systému Android, ktorú %1$s potrebuje, aby mohol fungovať ako poskytovateľ prístupových kľúčov, a preto sa %1$s momentálne nedá používať.</string>
     <string name="no_credential_manager_hint">Môžete skúsiť telefón reštartovať. Ak to nepomôže, skontrolujte, či je k dispozícii aktualizácia systému Android, alebo sa opýtajte výrobcu telefónu, či podporuje službu Credential Manager.</string>
@@ -259,8 +263,6 @@
     <string name="received_batch_progress">Načítané QR kódy exportu: %1$d z %2$d. Chýbajúce pridajte fotoaparátom alebo z obrázkov.</string>
     <string name="picture_delete_code">Teraz odstráňte obrázok tohto QR kódu: obsahuje tajný kľúč.</string>
     <string name="picture_reminder_ok">OK</string>
-    <string name="icon_offer_title">Ikona webu</string>
-    <string name="icon_offer_image">Tento kód uvádza ako svoju ikonu obrázok na %1$s.</string>
     <string name="icon_offer_download">Stiahnuť ikonu</string>
     <string name="icon_offer_download_of">Stiahnuť ikonu z %1$s</string>
     <string name="icon_offer_set_domain">Nastaviť doménu na %1$s</string>
@@ -437,7 +439,7 @@
     <string name="app_privacy_responsible_heading">Vývojár</string>
     <string name="app_privacy_responsible">Vývojárom aplikácie KeltKey je {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
     <string name="app_privacy_short_heading">To najdôležitejšie</string>
-    <string name="app_privacy_short">KeltKey nepoužíva žiadny vlastný server, a preto neexistujú ani účty KeltKey. Aplikácia neobsahuje žiadnu analytiku, reklamu ani sledovanie či hlásenie pádov tretími stranami. Vývojár od aplikácie nedostáva žiadne údaje.</string>
+    <string name="app_privacy_short">KeltKey nepoužíva žiadny vlastný server, a preto neexistujú ani účty KeltKey. Aplikácia neobsahuje žiadnu analytiku, reklamu ani služby tretích strán na sledovanie alebo hlásenie pádov. Vývojár od aplikácie nedostáva žiadne údaje.</string>
     <string name="app_privacy_phone_heading">Údaje vo vašom telefóne</string>
     <string name="app_privacy_phone_only">KeltKey ukladá vaše prístupové kľúče a kódy TOTP len vo vašom telefóne.</string>
     <string name="app_privacy_phone_chip">Samotné kľúče sa uchovávajú v bezpečnostnom čipe (StrongBox) vášho telefónu alebo v jeho dôveryhodnom prostredí na vykonávanie (TEE) a nikdy ho neopustia.</string>
@@ -446,22 +448,25 @@
     <string name="app_privacy_phone_codes_heading">Údaje kódov</string>
     <string name="app_privacy_phone_codes">Pri kóde TOTP KeltKey ukladá vo vašom telefóne mimo StrongBoxu alebo TEE tieto údaje: vydavateľa, názov účtu, názov, doménu a ikonu, nastavenia kódu (algoritmus, číslice, perióda), spôsob pridania (fotoaparát, galéria, zdieľaný, zadaný alebo importovaný), či sa jeho kľúč uchováva v StrongBoxe, alebo v TEE, a rovnaké tri časové údaje ako pri prístupovom kľúči.</string>
     <string name="app_privacy_phone_settings_heading">Nastavenia a ďalšie údaje aplikácie</string>
-    <string name="app_privacy_phone_settings">KeltKey ukladá aj vaše nastavenia a niekoľko vlastných stavov: text, ktorý ste potvrdili pri nastavení aplikácie KeltKey, a kedy, či už požiadal o prístup k fotoaparátu, zostavu Androidu vo vašom telefóne, či vo vašom telefóne funguje StrongBox a kedy má skopírovaný kód odstrániť zo schránky.</string>
+    <string name="app_privacy_phone_settings">KeltKey ukladá aj vaše nastavenia a niekoľko vlastných stavov: text, ktorý ste potvrdili pri nastavení aplikácie KeltKey, a kedy, či už požiadal o prístup k fotoaparátu, zostavu Androidu vo vašom telefóne, či vo vašom telefóne funguje StrongBox, kedy má skopírovaný kód odstrániť zo schránky, či pred stiahnutím ikony webu žiada o potvrdenie, pre ktoré weby a aplikácie ste aplikácii KeltKey povolili stiahnuť zoznam aplikácií webu, a či boli vytvorené prístupové kľúče odvtedy, čo naposledy upozornil na nové prístupové kľúče bez ikony webu.</string>
     <string name="app_privacy_phone_deletion_heading">Zálohovanie a mazanie</string>
     <string name="app_privacy_phone_backup">Zálohovanie aplikácie a prenos do iného zariadenia sú pre KeltKey vypnuté, takže žiadne z týchto údajov sa nekopírujú do zálohy v cloude ani do iného telefónu. Odinštalovaním aplikácie KeltKey alebo použitím možnosti „Vymazať obsah úložiska“ pre ňu sa vymažú všetky a s nimi aj kľúče v StrongBoxe alebo v TEE. Nikto ich nemôže obnoviť, ani vývojár. Preto sa uistite, že sa do každého účtu, ktorý s aplikáciou KeltKey používate, môžete prihlásiť aj inak.</string>
     <string name="app_privacy_phone_trash">Položka, ktorú presuniete do koša, sa po 30 dňoch natrvalo odstráni, alebo hneď, keď klepnete na „Odstrániť teraz“.</string>
     <string name="app_privacy_network_heading">Sieťové pripojenia</string>
-    <string name="app_privacy_network_intro">KeltKey sa pripája na internet len na dva účely, v oboch prípadoch cez HTTPS a priamo z vášho telefónu:</string>
-    <string name="app_privacy_network_assetlinks_heading">Overenie aplikácie</string>
-    <string name="app_privacy_network_assetlinks">Keď aplikácia vo vašom telefóne (nie prehliadač) požiada KeltKey o vytvorenie alebo použitie prístupového kľúča, KeltKey z daného webu stiahne súbor https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links), aby overil, že aplikácia patrí k webu. Požiadavka obsahuje štandardnú hlavičku User-Agent systému Android, ktorá uvádza verziu Androidu, model telefónu a jeho zostavu, a žiadne súbory cookie. Presmerovania KeltKey nenasleduje.</string>
+    <string name="app_privacy_network_intro">KeltKey sa pripája na internet len vtedy, keď o to požiadate: aby stiahol ikonu webu alebo zoznam aplikácií webu. Pripája sa cez HTTPS priamo z vášho telefónu, bez akejkoľvek služby tretej strany medzi tým. Každý server, ktorý kontaktuje, sa dozvie IP adresu vášho telefónu a čas a platia preň zásady ochrany osobných údajov tohto servera. Každá požiadavka obsahuje pevnú, všeobecnú hlavičku User-Agent, ktorá neuvádza verziu Androidu ani model telefónu, a žiadne súbory cookie.</string>
     <string name="app_privacy_network_icons_heading">Ikony webov</string>
-    <string name="app_privacy_network_icons">Po vytvorení prístupového kľúča a keď klepnete na jeho ikonu, KeltKey stiahne ikonu webu. Pri kóde TOTP stiahne KeltKey ikonu len vtedy, keď zadáte alebo zmeníte jeho doménu, keď aktualizujete jeho ikonu a keď po uložení začiarknete „Stiahnuť ikonu“. Ak QR kód kódu uvádza ako ikonu obrázok, toto sťahovanie získa obrázok zo servera, ktorý uvádza QR kód; nemusí to byť web. Tieto požiadavky smerujú na tento server alebo web a na každý server, na ktorý presmerujú alebo ktorý uvedú ako hostiteľa ikony. Obsahujú pevnú, všeobecnú hlavičku User-Agent, ktorá neuvádza verziu Androidu ani model telefónu, a žiadne súbory cookie.</string>
-    <string name="app_privacy_network_site">V oboch prípadoch sa každý server, ktorý KeltKey kontaktuje, dozvie IP adresu vášho telefónu a čas. Nezúčastňuje sa na tom žiadna služba tretej strany.</string>
+    <string name="app_privacy_network_icons">KeltKey stiahne ikonu webu, keď:</string>
+    <string name="app_privacy_network_icons_tap">klepnete na ikonu v podrobnostiach prístupového kľúča alebo kódu a potvrdíte stiahnutie (bez potvrdenia, ak ste na karte Nastavenia v aplikácii KeltKey vypli „Potvrdzovať pred stiahnutím ikony webu“)</string>
+    <string name="app_privacy_network_icons_list">klepnete na „Stiahnuť“ v zozname chýbajúcich ikon webov (dostupnom zo správy o nových prístupových kľúčoch alebo z karty Nastavenia v aplikácii KeltKey)</string>
+    <string name="app_privacy_network_icons_code">začiarknete políčko stiahnutia po uložení kódu alebo pri úprave jeho domény</string>
+    <string name="app_privacy_network_icons_where">V každom z týchto prípadov smeruje stiahnutie na server uvedený tam, kde oň žiadate: v dialógovom okne, alebo ak ste potvrdenie preskočili, na web či doménu zobrazenú v podrobnostiach položky. KeltKey môže tiež skúsiť jeho nadradenú doménu (example.com pre login.example.com) a, ako by to urobil prehliadač, akýkoľvek server, na ktorý ho tento web odkáže.</string>
+    <string name="app_privacy_network_assetlinks_heading">Overenie aplikácie</string>
+    <string name="app_privacy_network_assetlinks">Keď aplikácia (nie prehliadač) chce vytvoriť alebo použiť prístupový kľúč, KeltKey sa opýta, či smie stiahnuť zoznam aplikácií webu, aby overil, že aplikácia patrí k webu. Ak klepnete na „Povoliť“, KeltKey stiahne zoznam teraz a zakaždým, keď táto aplikácia vytvorí alebo použije prístupový kľúč pre tento web, kým povolené overenia aplikácií neresetujete na karte Nastavenia v aplikácii KeltKey. Zoznam je súbor https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); presmerovania KeltKey nenasleduje. Aby vám v otázke ukázal názov aplikácie, získa ho KeltKey od Androidu; názov neukladá a neukladá ani neodosiela nič o vašich ostatných aplikáciách.</string>
     <string name="app_privacy_passkeys_heading">Ako KeltKey zaobchádza s prístupovými kľúčmi</string>
     <string name="app_privacy_passkeys_key">Súkromný kľúč prístupového kľúča sa vytvára v StrongBoxe alebo v TEE a nikdy ich nemôže opustiť. Nemôže ho prečítať ani KeltKey, a preto ho nemožno uložiť do súboru ani databázy, zapísať do denníka ani vložiť do schránky.</string>
     <string name="app_privacy_passkeys_counter">Pri každom prihlásení web dostane počítadlo podpisov prístupového kľúča, ktoré mu oznamuje, koľkokrát bol tento prístupový kľúč na ňom použitý. Každý prístupový kľúč má vlastné počítadlo, takže weby prostredníctvom neho nemôžu vaše prístupové kľúče navzájom prepojiť.</string>
     <string name="app_privacy_attestation_heading">Atestácia</string>
-    <string name="app_privacy_attestation_chain">Niektoré weby žiadajú dôkaz, že súkromný kľúč prístupového kľúča sa uchováva v zabezpečenom hardvéri. Ak je na karte Nastavenia v aplikácii KeltKey zapnutá možnosť „Odosielať atestáciu, keď o ňu web požiada“, KeltKey pri vytvorení prístupového kľúča odošle reťazec certifikátov zo systému Android, inak neodošle žiadny. Reťazec neobsahuje sériové číslo ani iný identifikátor zariadenia. Ukazuje webu úroveň zabezpečenia kľúča (StrongBox alebo TEE), verziu Androidu a úroveň opravy zabezpečenia, či je softvér telefónu overený a že kľúč patrí aplikácii KeltKey.</string>
+    <string name="app_privacy_attestation_chain">Niektoré weby žiadajú dôkaz, že súkromný kľúč prístupového kľúča sa uchováva v zabezpečenom hardvéri. Možnosť „Odosielať atestáciu, keď o ňu web požiada“ na karte Nastavenia v aplikácii KeltKey je po inštalácii vypnutá. Ak je zapnutá, KeltKey pri vytvorení prístupového kľúča odošle reťazec certifikátov zo systému Android, inak neodošle žiadny. Reťazec neobsahuje sériové číslo ani iný identifikátor zariadenia. Ukazuje webu úroveň zabezpečenia kľúča (StrongBox alebo TEE), verziu Androidu a úroveň opravy zabezpečenia, či je softvér telefónu overený a že kľúč patrí aplikácii KeltKey.</string>
     <string name="app_privacy_attestation_linkable">V novších telefónoch môžu weby, ktoré atestáciu dostanú, počas určitého času zistiť, že viacero prístupových kľúčov pochádza z rovnakého telefónu. Vypnutím tejto možnosti tomu pri nových prístupových kľúčoch zabránite.</string>
     <string name="app_privacy_android_heading">Služby Android a Google</string>
     <string name="app_privacy_android">Služba Credential Manager systému Android odovzdáva aplikácii KeltKey žiadosti o prihlásenie z aplikácií a prehliadačov vo vašom telefóne. Keď sa prihlasujete na počítači pomocou QR kódu, pripojenie zabezpečuje Android a Služby Google Play; KeltKey poskytuje len prístupový kľúč. Ako Android a Služby Google Play zaobchádzajú s údajmi, opisujú <a href="https://policies.google.com/privacy">zásady ochrany osobných údajov spoločnosti Google</a>.</string>
@@ -473,6 +478,45 @@
     <string name="app_privacy_camera">KeltKey žiada o prístup k fotoaparátu len na obrazovke na pridanie kódu TOTP. Snímky z fotoaparátu a obrázky, ktoré s aplikáciou KeltKey zdieľate alebo v nej vyberiete, sa čítajú vo vašom telefóne na dekódovanie ich QR kódu a nikdy sa neukladajú ani neodosielajú.</string>
     <string name="app_privacy_log_heading">Systémový denník</string>
     <string name="app_privacy_log">KeltKey zapisuje diagnostické správy do systémového denníka Androidu vo vašom telefóne. Môžu obsahovať adresy webov, názvy balíkov aplikácií, ktoré KeltKey žiadajú o prístupový kľúč, skrátené identifikátory vašich prístupových kľúčov a kódov TOTP a podrobnosti o chybách, ktoré samy môžu obsahovať adresu a ďalšie podrobnosti, ale nikdy tajné kľúče. KeltKey ich nikam neodosiela a nemôže ich odstrániť; reštartovaním telefónu sa odstránia.</string>
+    <string name="app_privacy_controller_heading">Zodpovednosť podľa GDPR</string>
+    <string name="app_privacy_controller_developer">Vývojár od aplikácie nedostáva žiadne údaje, nerozhoduje o tom, ako sa používa, a nie je prevádzkovateľom podľa GDPR pre údaje, ktoré aplikácia spracúva.</string>
+    <string name="app_privacy_controller_self">Ak KeltKey inštalujete a používate sami, súkromne alebo pre svoju vlastnú podnikateľskú činnosť, rozhodujete len vy, ako sa používa. Na súkromné použitie sa GDPR nevzťahuje; pre svoju vlastnú podnikateľskú činnosť ste prevádzkovateľom vy.</string>
+    <string name="app_privacy_controller_org">Ak KeltKey používate pre organizáciu, napríklad pre svojho zamestnávateľa, za toto použitie podľa GDPR zodpovedá táto organizácia. Požiadajte ju o jej informácie o ochrane osobných údajov.</string>
     <string name="app_privacy_changes_heading">Zmeny</string>
-    <string name="app_privacy_updated">Posledná aktualizácia: 20. novembra 2026</string>
+    <string name="app_privacy_updated">Posledná aktualizácia: 22. novembra 2026</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">Povoliť</string>
+    <string name="download">Stiahnuť</string>
+    <string name="download_count">Stiahnuť (%d)</string>
+    <string name="icon_tap_title">Potvrdiť stiahnutie</string>
+    <string name="icon_tap_body">Z %1$s</string>
+    <string name="icon_tap_skip_confirmation">Preskočiť toto potvrdenie pri ďalších klepnutiach na ikonu</string>
+    <string name="passkey_icons_snackbar">Nové prístupové kľúče bez ikony webu</string>
+    <string name="passkey_icons_show">Zobraziť</string>
+    <string name="passkey_icons_offer_title">Chýbajúce ikony webov</string>
+    <string name="passkey_icons_offer_body">Vyberte weby, z ktorých sa má sťahovať:</string>
+    <string name="passkey_icons_offer_all">Všetky</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="one">%1$s (%2$d prístupový kľúč)</item>
+        <item quantity="few">%1$s (%2$d prístupové kľúče)</item>
+        <item quantity="many">%1$s (%2$d prístupového kľúča)</item>
+        <item quantity="other">%1$s (%2$d prístupových kľúčov)</item>
+    </plurals>
+    <string name="after_save_title">Kód bol uložený</string>
+    <string name="after_save_also">Aj z tohto kódu:</string>
+    <string name="after_save_skip">Preskočiť</string>
+    <string name="after_save_apply">Použiť</string>
+    <string name="app_check_title">Stiahnuť zoznam aplikácií webu %1$s?</string>
+    <string name="app_check_body">Aplikácia „%1$s“ chce použiť prístupový kľúč pre %2$s. Aby overil, že táto aplikácia patrí k %2$s, KeltKey stiahne zoznam aplikácií webu %2$s, teraz a zakaždým, keď táto aplikácia vytvorí alebo použije prístupový kľúč pre tento web.</string>
+    <string name="app_check_question">Povoliť teraz aj v budúcnosti?</string>
+    <string name="settings_icons_heading">Ikony webov</string>
+    <string name="settings_icon_taps_explanation">Keď klepnete na ikonu webu v podrobnostiach prístupového kľúča alebo kódu, %1$s stiahne z tohto webu aktuálnu ikonu. Keď je tento prepínač zapnutý, najprv požiada o potvrdenie.</string>
+    <string name="settings_icon_taps_toggle">Potvrdzovať pred stiahnutím ikony webu</string>
+    <string name="settings_icons_missing">Prístupové kľúče bez ikony webu: %d</string>
+    <string name="settings_app_checks_heading">Overenia aplikácií</string>
+    <string name="settings_app_checks_explanation">Keď chce aplikácia (nie prehliadač) použiť prístupový kľúč, %1$s sa raz pre každý web a aplikáciu opýta, či smie stiahnuť zoznam aplikácií tohto webu. Potom zoznam stiahne zakaždým, keď táto aplikácia vytvorí alebo použije prístupový kľúč pre tento web. „Resetovať“ spôsobí, že sa %1$s pri každej aplikácii opýta znova.</string>
+    <string name="settings_app_checks_label">Povolené overenia aplikácií</string>
+    <string name="settings_app_checks_reset">Resetovať</string>
+    <string name="settings_app_checks_reset_a11y">Resetovať povolené overenia aplikácií</string>
 </resources>

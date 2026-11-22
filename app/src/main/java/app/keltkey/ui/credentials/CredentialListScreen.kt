@@ -20,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.keltkey.R
 import app.keltkey.data.scheduledDeletion
+import app.keltkey.ui.KeltKeySnackbarHost
 
 @Composable
 fun CredentialListScreen(
@@ -53,10 +55,13 @@ fun CredentialListScreen(
     offCard: @Composable () -> Unit,
     /** The bottom navigation bar (totp-codes T14): only the main tabs show it. */
     navigationBar: @Composable () -> Unit,
+    /** The main views' shared Snackbar state (network-on-request T19). */
+    snackbarHostState: SnackbarHostState,
 ) {
     Scaffold(
         bottomBar = navigationBar,
         topBar = { KeltKeyTopBar(onOpenInfo) },
+        snackbarHost = { KeltKeySnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             offCard()

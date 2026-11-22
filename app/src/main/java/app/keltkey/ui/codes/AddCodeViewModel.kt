@@ -69,8 +69,6 @@ class AddCodeViewModel(
     private val readPicture: suspend (Uri) -> PictureText,
     /** KeltKey's package name: a picture URI of KeltKey's own authorities is never opened (§7.7). */
     private val ownPackage: String,
-    /** After *Confirm* saved [PendingEntry]: `MainActivity` fetches a typed entry's site icon (§10.4). */
-    private val onSaved: (PendingEntry) -> Unit,
     /** The user's ticked choices of an icon offer (M48): `MainActivity` hands them to `FaviconService`. */
     private val applyIconOffer: (IconOffer, download: Boolean, setDomain: Boolean) -> Unit,
     private val wallClock: () -> Long = System::currentTimeMillis,
@@ -141,8 +139,8 @@ class AddCodeViewModel(
     val afterSave: StateFlow<AfterSave?> = _afterSave.asStateFlow()
 
     /**
-     * *OK* in the after-save dialog: applies the ticked choices of the icon offer (M48); nothing
-     * ticked fetches and writes nothing.
+     * The answer in *Code saved* (network-on-request M15): applies the ticked choices of the icon offer (M48);
+     * *Skip*, back, *OK* and nothing ticked fetch and write nothing.
      */
     fun afterSaveAnswered(download: Boolean, setDomain: Boolean) {
         val a = _afterSave.value ?: return
@@ -680,7 +678,7 @@ class AddCodeViewModel(
                 iconOffer(p.id, p.imageUrl, p.issuer, p.domain),
             )
             _saved.value = p.id                                 // after the dialog's state (talkback-focus-after-prompt T3)
-            onSaved(p)
+            // A typed domain is only stored; its icon comes from a tap on it (network-on-request M7).
         }
     }
 

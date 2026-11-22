@@ -21,7 +21,11 @@
     <string name="error_unsupported_algorithm">Acest site nu acceptă tipul de cheie folosit de KeltKey (ES256).</string>
     <string name="error_credential_excluded">KeltKey are deja o cheie de acces pentru acest cont pe acest site.</string>
     <string name="error_caller_not_verified">KeltKey nu a putut verifica dacă aplicația care a trimis solicitarea aparține acestui site, așa că a refuzat solicitarea.</string>
-    <string name="error_asset_links_unavailable">KeltKey nu a putut verifica linkurile către aplicații ale site-ului. Asigură-te că ești online și încearcă din nou.</string>
+    <string name="error_untrusted_browser">KeltKey nu acceptă solicitări de chei de acces de la browserul „%1$s”, deoarece nu se află pe lista de browsere de încredere a KeltKey.</string>
+    <string name="error_origin_outside_site">Site-ul %1$s nu poate folosi o cheie de acces pentru %2$s, așa că KeltKey a refuzat solicitarea.</string>
+    <string name="error_several_signers">KeltKey nu acceptă solicitări de chei de acces de la aplicația „%1$s”, deoarece este semnată cu mai multe certificate, lucru pe care KeltKey nu îl acceptă.</string>
+    <string name="error_app_not_linked">KeltKey nu a putut verifica dacă aplicația „%1$s” aparține site-ului %2$s, așa că a refuzat solicitarea.</string>
+    <string name="error_asset_links_unavailable">KeltKey nu a putut descărca lista de aplicații a site-ului %1$s. Asigură-te că ești online și încearcă din nou.</string>
     <string name="error_no_screen_lock">KeltKey are nevoie de blocarea ecranului (PIN, model sau parolă). Configureaz-o în Setările telefonului și încearcă din nou.</string>
     <string name="error_not_allowed">Verificarea nu a reușit sau a expirat. Încearcă din nou mai târziu.</string>
     <string name="error_key_invalidated">Android a distrus această cheie de acces când a fost eliminată blocarea ecranului. Șterge-o în KeltKey și înregistrează una nouă.</string>
@@ -64,7 +68,7 @@
     <string name="attestation_heading">Atestare</string>
     <string name="attestation_toggle">Trimite atestarea când un site o solicită</string>
     <string name="attestation_explanation">Când opțiunea este activată, %1$s îi dovedește unui site că cheia ta de acces este păstrată în cipul de securitate (StrongBox) al telefonului sau în mediul său de execuție de încredere (TEE) și nu poate fi exportată, la fel cum face o cheie de securitate fizică. Pentru aceasta, telefonul semnează înregistrarea cu propriul certificat, cum face orice cip de securitate. Site-urile care primesc atestarea ar putea să-și dea seama că mai multe chei de acces au fost înregistrate pe același telefon.</string>
-    <string name="attestation_explanation_turn_off">Dacă nu vrei acest lucru, dezactivează atestarea înainte de a te înregistra pe un site. Atunci %1$s nu se mai comportă exact ca o cheie de securitate fizică, deoarece nu mai oferă atestare. Dacă un site respinge înregistrarea din acest motiv, activează atestarea și încearcă din nou.</string>
+    <string name="attestation_explanation_turn_off">Atestarea este dezactivată după instalare. Cât timp este dezactivată, %1$s nu se comportă exact ca o cheie de securitate fizică, deoarece nu oferă atestare. Dacă un site respinge o înregistrare din acest motiv, activează atestarea și încearcă din nou.</string>
     <string name="no_credential_manager_heading">Serviciul Credential Manager nu este disponibil</string>
     <string name="no_credential_manager">Acest telefon nu oferă serviciul Credential Manager din Android, de care %1$s are nevoie ca să funcționeze ca furnizor de chei de acces, așa că deocamdată nu poți folosi %1$s.</string>
     <string name="no_credential_manager_hint">Poți încerca să repornești telefonul. Dacă nu ajută, caută o actualizare Android sau întreabă producătorul telefonului dacă acceptă serviciul Credential Manager.</string>
@@ -249,8 +253,6 @@
     <string name="received_batch_progress">Coduri QR citite din export: %1$d din %2$d. Adaugă-le pe cele lipsă cu camera sau din imagini.</string>
     <string name="picture_delete_code">Șterge acum imaginea acestui cod QR: conține cheia secretă.</string>
     <string name="picture_reminder_ok">OK</string>
-    <string name="icon_offer_title">Pictograma site-ului</string>
-    <string name="icon_offer_image">Acest cod indică drept pictogramă o imagine de pe %1$s.</string>
     <string name="icon_offer_download">Descarcă pictograma</string>
     <string name="icon_offer_download_of">Descarcă pictograma de pe %1$s</string>
     <string name="icon_offer_set_domain">Setează domeniul la %1$s</string>
@@ -421,7 +423,7 @@
     <string name="app_privacy_responsible_heading">Dezvoltator</string>
     <string name="app_privacy_responsible">Dezvoltatorul KeltKey este {name}. Contact: <a href="mailto:{contact}">{contact}</a>.</string>
     <string name="app_privacy_short_heading">Esențialul</string>
-    <string name="app_privacy_short">KeltKey nu folosește niciun server propriu, așa că nu există nici conturi KeltKey. Aplicația nu conține analize, reclame și nici urmărire sau raportare a erorilor de către terți. Dezvoltatorul nu primește date de la aplicație.</string>
+    <string name="app_privacy_short">KeltKey nu folosește niciun server propriu, așa că nu există nici conturi KeltKey. Aplicația nu conține analize, reclame și nici servicii terțe de urmărire sau de raportare a erorilor. Dezvoltatorul nu primește date de la aplicație.</string>
     <string name="app_privacy_phone_heading">Date pe telefonul tău</string>
     <string name="app_privacy_phone_only">KeltKey stochează cheile tale de acces și codurile tale TOTP doar pe telefonul tău.</string>
     <string name="app_privacy_phone_chip">Cheile propriu-zise sunt păstrate în cipul de securitate (StrongBox) al telefonului tău sau în mediul său de execuție de încredere (TEE) și nu ies niciodată de acolo.</string>
@@ -430,22 +432,25 @@
     <string name="app_privacy_phone_codes_heading">Datele codurilor</string>
     <string name="app_privacy_phone_codes">Pentru un cod TOTP, KeltKey stochează pe telefonul tău, în afara StrongBox sau a TEE, următoarele date: emitentul, numele contului, numele, domeniul și pictograma, setările codului (algoritm, cifre, perioadă), modul în care a fost adăugat (cameră, galerie, distribuit, introdus sau importat), dacă cheia lui este păstrată în StrongBox sau în TEE și aceleași trei momente ca pentru o cheie de acces.</string>
     <string name="app_privacy_phone_settings_heading">Setări și alte date ale aplicației</string>
-    <string name="app_privacy_phone_settings">KeltKey stochează și setările tale și câteva stări proprii: textul pe care l-ai confirmat la configurarea KeltKey și când, dacă a cerut deja acces la cameră, build-ul Android al telefonului tău, dacă StrongBox funcționează pe telefonul tău și când trebuie șters din clipboard un cod copiat.</string>
+    <string name="app_privacy_phone_settings">KeltKey stochează și setările tale și câteva stări proprii: textul pe care l-ai confirmat la configurarea KeltKey și când, dacă a cerut deja acces la cameră, build-ul Android al telefonului tău, dacă StrongBox funcționează pe telefonul tău, când trebuie șters din clipboard un cod copiat, dacă cere confirmarea înainte de a descărca pictograma unui site, pentru ce site-uri și aplicații i-ai permis lui KeltKey să descarce lista de aplicații a site-ului și dacă s-au creat chei de acces de când a semnalat ultima dată chei de acces noi fără pictogramă.</string>
     <string name="app_privacy_phone_deletion_heading">Backup și ștergere</string>
     <string name="app_privacy_phone_backup">Copia de rezervă a aplicației și transferul pe alt dispozitiv sunt dezactivate pentru KeltKey, așa că niciuna dintre aceste date nu este copiată într-o copie de rezervă în cloud sau pe alt telefon. Dezinstalarea KeltKey sau folosirea opțiunii „Șterge datele stocate” pentru aplicație șterge toate aceste date și, odată cu ele, cheile din StrongBox sau din TEE. Nimeni nu le poate restaura, nici măcar dezvoltatorul. Așa că asigură-te că te poți conecta în alt mod la fiecare cont pe care îl folosești cu KeltKey.</string>
     <string name="app_privacy_phone_trash">O intrare pe care o muți în coșul de gunoi este ștearsă definitiv după 30 de zile sau imediat, dacă atingi „Șterge acum”.</string>
     <string name="app_privacy_network_heading">Conexiuni la rețea</string>
-    <string name="app_privacy_network_intro">KeltKey se conectează la internet doar în două scopuri, de fiecare dată prin HTTPS, direct de pe telefonul tău:</string>
-    <string name="app_privacy_network_assetlinks_heading">Verificarea unei aplicații</string>
-    <string name="app_privacy_network_assetlinks">Când o aplicație de pe telefonul tău (nu un browser) îi cere lui KeltKey să creeze sau să folosească o cheie de acces, KeltKey descarcă fișierul https://&lt;site&gt;/.well-known/assetlinks.json de pe acel site (Digital Asset Links) ca să verifice că aplicația aparține site-ului. Solicitarea conține User-Agent-ul standard al Android, care indică versiunea Android, modelul telefonului și versiunea sa de build, și niciun cookie. Redirecționările nu sunt urmate.</string>
+    <string name="app_privacy_network_intro">KeltKey se conectează la internet doar când îi ceri: ca să descarce pictograma unui site sau lista de aplicații a unui site. Se conectează prin HTTPS direct de pe telefonul tău, fără niciun serviciu terț la mijloc. Fiecare server pe care îl contactează află adresa IP a telefonului tău și ora, iar pentru aceasta se aplică politica de confidențialitate a acelui server. Fiecare solicitare conține un User-Agent fix și generic, care nu indică versiunea Android sau modelul telefonului, și niciun cookie.</string>
     <string name="app_privacy_network_icons_heading">Pictogramele site-urilor</string>
-    <string name="app_privacy_network_icons">După ce creezi o cheie de acces și când atingi pictograma ei, KeltKey descarcă pictograma site-ului. Pentru un cod TOTP, KeltKey descarcă o pictogramă doar când îi introduci sau îi schimbi domeniul, când îi actualizezi pictograma și când bifezi „Descarcă pictograma” după ce l-ai salvat. Dacă codul QR al codului indică o imagine drept pictogramă, această descărcare preia imaginea de pe serverul indicat de codul QR, care nu este neapărat site-ul. Aceste solicitări ajung la acel server sau la site și la orice server de redirecționare sau de pictograme pe care îl indică acestea. Ele conțin un User-Agent fix și generic, care nu indică versiunea Android sau modelul telefonului, și niciun cookie.</string>
-    <string name="app_privacy_network_site">În ambele cazuri, fiecare server pe care KeltKey îl contactează află adresa IP a telefonului tău și ora. Nu este implicat niciun serviciu terț.</string>
+    <string name="app_privacy_network_icons">KeltKey descarcă pictograma unui site când:</string>
+    <string name="app_privacy_network_icons_tap">atingi pictograma în detaliile unei chei de acces sau ale unui cod și confirmi descărcarea (nu se cere confirmare dacă ai dezactivat „Cere confirmarea înainte de a descărca pictograma unui site” în fila Setări din KeltKey)</string>
+    <string name="app_privacy_network_icons_list">atingi „Descarcă” în lista pictogramelor lipsă ale site-urilor (disponibilă din mesajul despre cheile de acces noi sau din fila Setări din KeltKey)</string>
+    <string name="app_privacy_network_icons_code">bifezi caseta de descărcare după ce salvezi un cod sau în timp ce îi editezi domeniul</string>
+    <string name="app_privacy_network_icons_where">În fiecare dintre aceste cazuri, descărcarea merge la serverul indicat acolo unde o ceri: în dialog sau, dacă ai omis confirmarea, site-ul sau domeniul afișat în detaliile intrării. KeltKey poate încerca și domeniul său părinte (example.com pentru login.example.com) și, așa cum ar face un browser, orice server către care îl trimite acel site.</string>
+    <string name="app_privacy_network_assetlinks_heading">Verificarea unei aplicații</string>
+    <string name="app_privacy_network_assetlinks">Când o aplicație (nu un browser) vrea să creeze sau să folosească o cheie de acces, KeltKey întreabă dacă poate descărca lista de aplicații a site-ului ca să verifice că aplicația aparține site-ului. Dacă atingi „Permite”, KeltKey descarcă lista acum și de fiecare dată când această aplicație creează sau folosește o cheie de acces pentru acest site, până când resetezi verificările de aplicații permise în fila Setări din KeltKey. Lista este fișierul https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); redirecționările nu sunt urmate. Ca să îți arate numele aplicației în întrebare, KeltKey îl obține de la Android; nu stochează numele și nu stochează și nu trimite nimic despre celelalte aplicații ale tale.</string>
     <string name="app_privacy_passkeys_heading">Cum gestionează KeltKey cheile de acces</string>
     <string name="app_privacy_passkeys_key">Cheia privată a unei chei de acces este creată în StrongBox sau în TEE și nu poate ieși niciodată de acolo. Nici măcar KeltKey nu o poate citi, așa că nu poate fi salvată în niciun fișier sau bază de date, înregistrată în jurnal sau pusă în clipboard.</string>
     <string name="app_privacy_passkeys_counter">La fiecare conectare, site-ul primește contorul de semnături al cheii de acces, care îi arată de câte ori a fost folosită această cheie de acces la el. Fiecare cheie de acces are propriul contor, așa că site-urile nu pot lega între ele cheile tale de acces prin intermediul lui.</string>
     <string name="app_privacy_attestation_heading">Atestare</string>
-    <string name="app_privacy_attestation_chain">Unele site-uri cer dovada că cheia privată a unei chei de acces este păstrată în hardware securizat. Dacă opțiunea „Trimite atestarea când un site o solicită” este activată în fila Setări din KeltKey, KeltKey trimite un lanț de certificate de la Android când este creată cheia de acces; altfel nu trimite niciunul. Lanțul nu conține niciun număr de serie sau alt identificator al dispozitivului. Îi arată site-ului nivelul de securitate al cheii (StrongBox sau TEE), versiunea Android și nivelul patch-ului de securitate, dacă software-ul telefonului este verificat și faptul că cheia aparține KeltKey.</string>
+    <string name="app_privacy_attestation_chain">Unele site-uri cer dovada că cheia privată a unei chei de acces este păstrată în hardware securizat. Opțiunea „Trimite atestarea când un site o solicită” din fila Setări din KeltKey este dezactivată după instalare. Dacă este activată, KeltKey trimite un lanț de certificate de la Android când este creată cheia de acces; altfel nu trimite niciunul. Lanțul nu conține niciun număr de serie sau alt identificator al dispozitivului. Îi arată site-ului nivelul de securitate al cheii (StrongBox sau TEE), versiunea Android și nivelul patch-ului de securitate, dacă software-ul telefonului este verificat și faptul că cheia aparține KeltKey.</string>
     <string name="app_privacy_attestation_linkable">Pe telefoanele mai noi, site-urile care primesc atestarea pot să-și dea seama, o vreme, că mai multe chei de acces provin de pe același telefon. Dezactivarea opțiunii oprește acest lucru pentru cheile de acces noi.</string>
     <string name="app_privacy_android_heading">Servicii Android și Google</string>
     <string name="app_privacy_android">Serviciul Credential Manager din Android transmite către KeltKey solicitările de conectare de la aplicațiile și browserele de pe telefonul tău. Când te conectezi pe un computer printr-un cod QR, Android și serviciile Google Play asigură conexiunea; KeltKey furnizează doar cheia de acces. Modul în care Android și serviciile Google Play tratează datele este descris în <a href="https://policies.google.com/privacy">politica de confidențialitate Google</a>.</string>
@@ -457,6 +462,44 @@
     <string name="app_privacy_camera">KeltKey cere acces la cameră doar pe ecranul de adăugare a unui cod TOTP. Cadrele camerei și imaginile pe care le partajezi cu KeltKey sau le alegi în aplicație sunt citite pe telefonul tău pentru a decoda codul QR din ele și nu sunt niciodată stocate sau trimise.</string>
     <string name="app_privacy_log_heading">Jurnalul de sistem</string>
     <string name="app_privacy_log">KeltKey scrie mesaje de diagnosticare în jurnalul de sistem Android de pe telefonul tău. Acestea pot conține adrese de site-uri, numele de pachet ale aplicațiilor care îi cer lui KeltKey o cheie de acces, identificatori prescurtați ai cheilor tale de acces și ai codurilor TOTP, precum și detalii despre erori, care pot conține la rândul lor o adresă și alte detalii, dar niciodată chei secrete. KeltKey nu le trimite nicăieri și nu le poate șterge; repornirea telefonului le șterge.</string>
+    <string name="app_privacy_controller_heading">Responsabilitate conform RGPD</string>
+    <string name="app_privacy_controller_developer">Dezvoltatorul nu primește date de la aplicație, nu decide cum este folosită și nu este operator în sensul RGPD pentru datele pe care le prelucrează aplicația.</string>
+    <string name="app_privacy_controller_self">Dacă instalezi și folosești singur KeltKey, în scop privat sau pentru propria activitate profesională, doar tu decizi cum este folosită aplicația. Pentru utilizarea privată, RGPD nu se aplică; pentru propria activitate profesională, tu ești operatorul.</string>
+    <string name="app_privacy_controller_org">Dacă folosești KeltKey pentru o organizație, de exemplu pentru angajatorul tău, acea organizație este responsabilă în sensul RGPD pentru această utilizare. Cere-i informațiile ei privind confidențialitatea.</string>
     <string name="app_privacy_changes_heading">Modificări</string>
-    <string name="app_privacy_updated">Ultima actualizare: 20 noiembrie 2026</string>
+    <string name="app_privacy_updated">Ultima actualizare: 22 noiembrie 2026</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">Permite</string>
+    <string name="download">Descarcă</string>
+    <string name="download_count">Descarcă (%d)</string>
+    <string name="icon_tap_title">Confirmă descărcarea</string>
+    <string name="icon_tap_body">De pe %1$s</string>
+    <string name="icon_tap_skip_confirmation">Omite această confirmare la următoarele atingeri ale unei pictograme</string>
+    <string name="passkey_icons_snackbar">Chei de acces noi fără pictogramă</string>
+    <string name="passkey_icons_show">Afișează</string>
+    <string name="passkey_icons_offer_title">Pictograme lipsă ale site-urilor</string>
+    <string name="passkey_icons_offer_body">Selectează site-urile de pe care să descarci:</string>
+    <string name="passkey_icons_offer_all">Toate</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="one">%1$s (%2$d cheie de acces)</item>
+        <item quantity="few">%1$s (%2$d chei de acces)</item>
+        <item quantity="other">%1$s (%2$d de chei de acces)</item>
+    </plurals>
+    <string name="after_save_title">Cod salvat</string>
+    <string name="after_save_also">Tot din acest cod:</string>
+    <string name="after_save_skip">Omite</string>
+    <string name="after_save_apply">Aplică</string>
+    <string name="app_check_title">Descarci lista de aplicații a site-ului %1$s?</string>
+    <string name="app_check_body">Aplicația „%1$s” vrea să folosească o cheie de acces pentru %2$s. Pentru a verifica dacă această aplicație aparține site-ului %2$s, KeltKey descarcă lista de aplicații a site-ului %2$s acum și de fiecare dată când această aplicație creează sau folosește o cheie de acces pentru acest site.</string>
+    <string name="app_check_question">Permiți acum și pe viitor?</string>
+    <string name="settings_icons_heading">Pictogramele site-urilor</string>
+    <string name="settings_icon_taps_explanation">Când atingi pictograma site-ului în detaliile unei chei de acces sau ale unui cod, %1$s descarcă pictograma actuală de pe acel site. Cu acest comutator activat, cere mai întâi confirmarea.</string>
+    <string name="settings_icon_taps_toggle">Cere confirmarea înainte de a descărca pictograma unui site</string>
+    <string name="settings_icons_missing">Chei de acces fără pictogramă: %d</string>
+    <string name="settings_app_checks_heading">Verificări de aplicații</string>
+    <string name="settings_app_checks_explanation">Când o aplicație (nu un browser) vrea să folosească o cheie de acces, %1$s întreabă o dată pentru fiecare site și aplicație dacă poate descărca lista de aplicații a acelui site. Apoi descarcă lista de fiecare dată când acea aplicație creează sau folosește o cheie de acces pentru site. „Resetează” face ca %1$s să întrebe din nou pentru fiecare aplicație.</string>
+    <string name="settings_app_checks_label">Verificări de aplicații permise</string>
+    <string name="settings_app_checks_reset">Resetează</string>
+    <string name="settings_app_checks_reset_a11y">Resetează verificările de aplicații permise</string>
 </resources>

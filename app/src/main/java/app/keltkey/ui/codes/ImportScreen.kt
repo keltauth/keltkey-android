@@ -21,7 +21,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import app.keltkey.ui.KeltKeySnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -66,7 +66,7 @@ fun ImportScreen(
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { KeltKeySnackbarHost(snackbarHostState) },
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),

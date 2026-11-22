@@ -22,7 +22,11 @@
     <string name="error_unsupported_algorithm">このウェブサイトは、KeltKey が使用する鍵の種類（ES256）に対応していません。</string>
     <string name="error_credential_excluded">KeltKey には、このウェブサイトのこのアカウントのパスキーがすでに保存されています。</string>
     <string name="error_caller_not_verified">リクエスト元のアプリがこのウェブサイトのものであることを KeltKey が確認できなかったため、リクエストを拒否しました。</string>
-    <string name="error_asset_links_unavailable">KeltKey はウェブサイトのアプリリンクを確認できませんでした。オンラインになっていることを確認して、もう一度お試しください。</string>
+    <string name="error_untrusted_browser">ブラウザ「%1$s」は KeltKey の信頼できるブラウザのリストにないため、KeltKey はこのブラウザからのパスキーのリクエストを受け付けません。</string>
+    <string name="error_origin_outside_site">ウェブサイト %1$s は %2$s のパスキーを使用できないため、KeltKey はリクエストを拒否しました。</string>
+    <string name="error_several_signers">アプリ「%1$s」は複数の証明書で署名されており、KeltKey はこれに対応していないため、このアプリからのパスキーのリクエストを受け付けません。</string>
+    <string name="error_app_not_linked">KeltKey はアプリ「%1$s」が %2$s に属していることを確認できなかったため、リクエストを拒否しました。</string>
+    <string name="error_asset_links_unavailable">KeltKey は %1$s のアプリリストをダウンロードできませんでした。オンラインになっていることを確認して、もう一度お試しください。</string>
     <string name="error_no_screen_lock">KeltKey には画面ロック（PIN、パターン、またはパスワード）が必要です。スマートフォンの「設定」で画面ロックを設定してから、もう一度お試しください。</string>
     <string name="error_not_allowed">認証に失敗したか、タイムアウトしました。しばらくしてからもう一度お試しください。</string>
     <string name="error_key_invalidated">画面ロックが削除されたときに、Android がこのパスキーを破棄しました。KeltKey でこのパスキーを削除し、新しいパスキーを登録してください。</string>
@@ -65,7 +69,7 @@
     <string name="attestation_heading">構成証明</string>
     <string name="attestation_toggle">サイトから求められたときに構成証明を送信</string>
     <string name="attestation_explanation">ON にすると、%1$s は、パスキーがスマートフォンのセキュリティ チップ（StrongBox）またはその Trusted Execution Environment（TEE）に保管されていて、エクスポートできないことを、物理的なセキュリティ キーと同じようにサイトに証明します。そのために、スマートフォンはセキュリティ チップと同様に、独自の証明書で登録に署名します。これを受け取ったサイトは、複数のパスキーが同じスマートフォンで登録されたことを判別できる場合があります。</string>
-    <string name="attestation_explanation_turn_off">それを望まない場合は、サイトに登録する前に構成証明を OFF にしてください。その場合、%1$s は構成証明を提供しなくなるため、物理的なセキュリティ キーとまったく同じ動作ではなくなります。これが原因でサイトが登録を拒否した場合は、構成証明を ON にしてもう一度お試しください。</string>
+    <string name="attestation_explanation_turn_off">インストール後、構成証明は OFF になっています。OFF の間、%1$s は構成証明を提供しないため、物理的なセキュリティ キーとまったく同じ動作にはなりません。これが原因でサイトが登録を拒否した場合は、構成証明を ON にしてもう一度お試しください。</string>
     <string name="no_credential_manager_heading">Credential Manager を利用できません</string>
     <string name="no_credential_manager">このスマートフォンには、%1$s がパスキー プロバイダとして動作するために必要な Android の Credential Manager がないため、現在 %1$s は使用できません。</string>
     <string name="no_credential_manager_hint">スマートフォンを再起動してみてください。それでも解決しない場合は、Android のアップデートを確認するか、Credential Manager に対応しているかどうかをスマートフォンのメーカーにお問い合わせください。</string>
@@ -232,10 +236,8 @@
     <string name="received_batch_progress">エクスポートの QR コード %2$d 個中 %1$d 個を読み取りました。不足しているものはカメラまたは画像から追加してください。</string>
     <string name="picture_delete_code">この QR コードの画像を今すぐ削除してください。画像には秘密鍵が含まれています。</string>
     <string name="picture_reminder_ok">OK</string>
-    <string name="icon_offer_title">サイトのアイコン</string>
-    <string name="icon_offer_image">このコードは %1$s にある画像をアイコンとして指定しています。</string>
     <string name="icon_offer_download">アイコンをダウンロード</string>
-    <string name="icon_offer_download_of">%1$s のアイコンをダウンロード</string>
+    <string name="icon_offer_download_of">%1$s からアイコンをダウンロード</string>
     <string name="icon_offer_set_domain">ドメインを %1$s に設定</string>
     <string name="picture_delete_export">今すぐこのエクスポートの画像をすべて削除してください。これらの画像を合わせるとエクスポート内のすべてのアカウントの秘密鍵が含まれ、入手した人は誰でも同じコードを生成できます。</string>
     <string name="code_manage">コードを管理</string>
@@ -392,7 +394,7 @@
     <string name="app_privacy_responsible_heading">開発者</string>
     <string name="app_privacy_responsible">KeltKey は {name} が開発しています。連絡先：<a href="mailto:{contact}">{contact}</a></string>
     <string name="app_privacy_short_heading">要点</string>
-    <string name="app_privacy_short">KeltKey は独自のサーバーを使用しないため、KeltKey のアカウントもありません。アプリには、分析、広告、第三者によるトラッキングやクラッシュ レポートは含まれていません。開発者がアプリからデータを受け取ることはありません。</string>
+    <string name="app_privacy_short">KeltKey は独自のサーバーを使用しないため、KeltKey のアカウントもありません。アプリには、分析、広告、トラッキングやクラッシュ レポートのための第三者サービスは含まれていません。開発者がアプリからデータを受け取ることはありません。</string>
     <string name="app_privacy_phone_heading">スマートフォン上のデータ</string>
     <string name="app_privacy_phone_only">KeltKey は、パスキーと TOTP コードをお使いのスマートフォンにのみ保存します。</string>
     <string name="app_privacy_phone_chip">鍵そのものは、お使いのスマートフォンのセキュリティ チップ（StrongBox）またはその Trusted Execution Environment（TEE）に保管され、そこから外に出ることはありません。</string>
@@ -401,22 +403,25 @@
     <string name="app_privacy_phone_codes_heading">コードのデータ</string>
     <string name="app_privacy_phone_codes">TOTP コードについては、KeltKey はお使いのスマートフォンの StrongBox や TEE の外に次のデータを保存します：発行元、アカウント名、名前、ドメイン、アイコン、コードの設定（アルゴリズム、桁数、期間）、追加方法（カメラ、ギャラリー、共有、手入力、インポート）、鍵が StrongBox と TEE のどちらに保管されているか、そしてパスキーと同じ 3 つの日時。</string>
     <string name="app_privacy_phone_settings_heading">設定とその他のアプリデータ</string>
-    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスをすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻です。</string>
+    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスをすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻、サイトのアイコンをダウンロードする前に確認するかどうか、どのサイトとアプリについて KeltKey によるサイトのアプリリストのダウンロードを許可したか、サイトのアイコンがない新しいパスキーを KeltKey が最後に知らせて以降にパスキーが作成されたかどうかです。</string>
     <string name="app_privacy_phone_deletion_heading">バックアップと削除</string>
     <string name="app_privacy_phone_backup">KeltKey ではアプリのバックアップとデバイス間の転送が無効になっているため、これらのデータがクラウドのバックアップや別のスマートフォンにコピーされることはありません。KeltKey をアンインストールするか、KeltKey で「ストレージを消去」を使うと、すべてのデータが削除され、それとともに StrongBox または TEE 内の鍵も削除されます。開発者を含め、誰も復元できません。KeltKey で使っているすべてのアカウントに、別の方法でもログインできるようにしておいてください。</string>
     <string name="app_privacy_phone_trash">ゴミ箱に移動したエントリは、30 日後に、または「今すぐ削除」をタップするとすぐに、完全に削除されます。</string>
     <string name="app_privacy_network_heading">ネットワーク接続</string>
-    <string name="app_privacy_network_intro">KeltKey がインターネットに接続するのは次の 2 つの目的に限られます。どちらも HTTPS を使い、お使いのスマートフォンから直接接続します：</string>
-    <string name="app_privacy_network_assetlinks_heading">アプリの確認</string>
-    <string name="app_privacy_network_assetlinks">スマートフォン上のアプリ（ブラウザ以外）が KeltKey にパスキーの作成や使用を求めると、KeltKey はそのアプリがサイトに属していることを確認するため、そのサイトからファイル https://&lt;site&gt;/.well-known/assetlinks.json をダウンロードします（Digital Asset Links）。このリクエストには、Android のバージョン、スマートフォンのモデルとそのビルドを示す Android 標準の User-Agent が含まれ、Cookie は含まれません。リダイレクトはたどりません。</string>
+    <string name="app_privacy_network_intro">KeltKey がインターネットに接続するのは、ユーザーが求めたときだけです。目的は、サイトのアイコンまたはサイトのアプリリストのダウンロードです。接続には HTTPS を使い、第三者のサービスを介さずにお使いのスマートフォンから直接接続します。KeltKey が接続する各サーバーは、お使いのスマートフォンの IP アドレスと時刻を知ることになり、そのサーバーのプライバシー ポリシーが適用されます。どのリクエストにも、Android のバージョンやスマートフォンのモデルを示さない固定の汎用 User-Agent が含まれ、Cookie は含まれません。</string>
     <string name="app_privacy_network_icons_heading">サイトのアイコン</string>
-    <string name="app_privacy_network_icons">パスキーを作成した後と、そのアイコンをタップしたときに、KeltKey はサイトのアイコンをダウンロードします。TOTP コードの場合、KeltKey がアイコンをダウンロードするのは、ドメインを入力または変更したとき、アイコンを更新したとき、保存後に「アイコンをダウンロード」にチェックを入れたときだけです。コードの QR コードがアイコンとして画像を指定している場合、このダウンロードでは QR コードが指定するサーバーから画像を取得します。このサーバーがサイトであるとは限りません。これらのリクエストは、そのサーバーまたはサイトと、それらが指定するリダイレクト先やアイコンのホストに送信されます。リクエストには、Android のバージョンやスマートフォンのモデルを示さない固定の汎用 User-Agent が含まれ、Cookie は含まれません。</string>
-    <string name="app_privacy_network_site">どちらの場合も、KeltKey が接続する各サーバーは、お使いのスマートフォンの IP アドレスと時刻を知ることになります。第三者のサービスは関与しません。</string>
+    <string name="app_privacy_network_icons">KeltKey がサイトのアイコンをダウンロードするのは、次の場合です：</string>
+    <string name="app_privacy_network_icons_tap">パスキーまたはコードの詳細でアイコンをタップし、ダウンロードを確認したとき（KeltKey の「設定」タブで「サイトのアイコンをダウンロードする前に確認する」をオフにしている場合、確認は求められません）</string>
+    <string name="app_privacy_network_icons_list">未取得のサイトのアイコンのリストで「ダウンロード」をタップしたとき（新しいパスキーに関するメッセージまたは KeltKey の「設定」タブから表示可能）</string>
+    <string name="app_privacy_network_icons_code">コードを保存した後、またはドメインを編集しているときに、ダウンロードのチェックボックスをオンにしたとき</string>
+    <string name="app_privacy_network_icons_where">いずれの場合も、ダウンロード先は、ダウンロードを求めた場所に示されたサーバーです。つまり、ダイアログに表示されたサーバー、または確認をスキップした場合はエントリの詳細に表示されたサイトかドメインです。KeltKey は親ドメイン（login.example.com なら example.com）も試すことがあり、ブラウザと同様に、そのサイトが転送する先のサーバーにも接続します。</string>
+    <string name="app_privacy_network_assetlinks_heading">アプリの確認</string>
+    <string name="app_privacy_network_assetlinks">アプリ（ブラウザ以外）がパスキーを作成または使用しようとすると、KeltKey は、そのアプリがサイトに属していることを確認するため、サイトのアプリリストをダウンロードしてよいかどうかを尋ねます。「許可」をタップすると、KeltKey は今回リストをダウンロードし、その後も、KeltKey の「設定」タブで許可済みのアプリの確認をリセットするまで、このアプリがこのサイトのパスキーを作成または使用するたびにダウンロードします。リストはファイル https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）です。リダイレクトはたどりません。質問にアプリの名前を表示するため、KeltKey は名前を Android から取得します。その名前は保存せず、ほかのアプリについては何も保存も送信もしません。</string>
     <string name="app_privacy_passkeys_heading">KeltKey によるパスキーの取り扱い</string>
     <string name="app_privacy_passkeys_key">パスキーの秘密鍵は StrongBox または TEE の内部で作成され、そこから外に出ることはできません。KeltKey でさえ鍵を読み取れないため、鍵をファイルやデータベースに保存したり、ログに記録したり、クリップボードにコピーしたりすることはできません。</string>
     <string name="app_privacy_passkeys_counter">ログインのたびに、サイトはパスキーの署名カウンタを受け取り、このパスキーがそのサイトで何回使われたかを知ることができます。カウンタはパスキーごとに別々なので、サイトがカウンタを使ってパスキー同士を結び付けることはできません。</string>
     <string name="app_privacy_attestation_heading">構成証明</string>
-    <string name="app_privacy_attestation_chain">サイトによっては、パスキーの秘密鍵が安全なハードウェアに保管されていることの証明を求めます。KeltKey の「設定」タブで「サイトから求められたときに構成証明を送信」がオンの場合、KeltKey はパスキーの作成時に Android が作成した証明書チェーンを送信します。オフの場合は送信しません。このチェーンにはシリアル番号などのデバイス識別子は含まれません。サイトに示されるのは、鍵のセキュリティ レベル（StrongBox または TEE）、Android のバージョンとセキュリティ パッチ レベル、スマートフォンのソフトウェアが検証済みかどうか、そしてその鍵が KeltKey のものであることです。</string>
+    <string name="app_privacy_attestation_chain">サイトによっては、パスキーの秘密鍵が安全なハードウェアに保管されていることの証明を求めます。KeltKey の「設定」タブの「サイトから求められたときに構成証明を送信」は、インストール後はオフになっています。オンの場合、KeltKey はパスキーの作成時に Android が作成した証明書チェーンを送信します。オフの場合は送信しません。このチェーンにはシリアル番号などのデバイス識別子は含まれません。サイトに示されるのは、鍵のセキュリティ レベル（StrongBox または TEE）、Android のバージョンとセキュリティ パッチ レベル、スマートフォンのソフトウェアが検証済みかどうか、そしてその鍵が KeltKey のものであることです。</string>
     <string name="app_privacy_attestation_linkable">新しいスマートフォンでは、構成証明を受け取ったサイトが、複数のパスキーが同じスマートフォンから来ていることを一定期間判別できます。この設定をオフにすると、新しいパスキーではこれを防げます。</string>
     <string name="app_privacy_android_heading">Android と Google のサービス</string>
     <string name="app_privacy_android">Android の Credential Manager は、スマートフォン上のアプリやブラウザからのログイン リクエストを KeltKey に渡します。パソコンで QR コードを使ってログインするときは、Android と Google Play 開発者サービスが接続を提供し、KeltKey はパスキーだけを提供します。Android と Google Play 開発者サービスによるデータの取り扱いについては、<a href="https://policies.google.com/privacy">Google のプライバシー ポリシー</a>で説明されています。</string>
@@ -428,6 +433,42 @@
     <string name="app_privacy_camera">KeltKey がカメラへのアクセスを求めるのは、TOTP コードを追加する画面だけです。カメラのフレームや、KeltKey と共有した画像、KeltKey で選択した画像は、QR コードを読み取るためにお使いのスマートフォン上で処理され、保存も送信もされません。</string>
     <string name="app_privacy_log_heading">システムログ</string>
     <string name="app_privacy_log">KeltKey は、お使いのスマートフォン上の Android のシステムログに診断メッセージを書き込みます。このメッセージには、サイトのアドレス、KeltKey にパスキーを求めるアプリのパッケージ名、パスキーと TOTP コードの短縮された識別子、エラーの詳細が含まれる場合があります。エラーの詳細自体にアドレスやその他の詳細が含まれることもありますが、秘密鍵が含まれることはありません。KeltKey がこれらをどこかに送信することはなく、削除することもできません。スマートフォンを再起動すると削除されます。</string>
+    <string name="app_privacy_controller_heading">GDPR に基づく責任</string>
+    <string name="app_privacy_controller_developer">開発者はアプリからデータを受け取らず、アプリの使い方を決めることもなく、アプリが処理するデータについて GDPR 上の管理者ではありません。</string>
+    <string name="app_privacy_controller_self">KeltKey をご自身でインストールして、個人的に、またはご自身の事業のために使用する場合、使い方を決めるのはご自身だけです。個人的な使用には GDPR は適用されません。ご自身の事業のための使用では、ご自身が管理者となります。</string>
+    <string name="app_privacy_controller_org">KeltKey を組織（たとえば勤務先）のために使用する場合、その使用について GDPR 上の責任を負うのはその組織です。その組織のプライバシー情報を組織に確認してください。</string>
     <string name="app_privacy_changes_heading">変更</string>
-    <string name="app_privacy_updated">最終更新日：2026年11月20日</string>
+    <string name="app_privacy_updated">最終更新日：2026年11月22日</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">許可</string>
+    <string name="download">ダウンロード</string>
+    <string name="download_count">ダウンロード（%d）</string>
+    <string name="icon_tap_title">ダウンロードの確認</string>
+    <string name="icon_tap_body">%1$s から</string>
+    <string name="icon_tap_skip_confirmation">今後アイコンをタップしたときはこの確認をスキップする</string>
+    <string name="passkey_icons_snackbar">サイトのアイコンがない新しいパスキー</string>
+    <string name="passkey_icons_show">表示</string>
+    <string name="passkey_icons_offer_title">未取得のサイトのアイコン</string>
+    <string name="passkey_icons_offer_body">ダウンロード元のサイトを選択してください：</string>
+    <string name="passkey_icons_offer_all">すべて</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="other">%1$s（パスキー %2$d 個）</item>
+    </plurals>
+    <string name="after_save_title">コードを保存しました</string>
+    <string name="after_save_also">このコードからさらに：</string>
+    <string name="after_save_skip">スキップ</string>
+    <string name="after_save_apply">適用</string>
+    <string name="app_check_title">%1$s のアプリリストをダウンロードしますか？</string>
+    <string name="app_check_body">アプリ「%1$s」が %2$s のパスキーを使用しようとしています。このアプリが %2$s に属していることを確認するため、KeltKey は今回と、今後このアプリがこのサイトのパスキーを作成または使用するたびに、%2$s のアプリリストをダウンロードします。</string>
+    <string name="app_check_question">今回と今後、許可しますか？</string>
+    <string name="settings_icons_heading">サイトのアイコン</string>
+    <string name="settings_icon_taps_explanation">パスキーまたはコードの詳細でサイトのアイコンをタップすると、%1$s はそのサイトから現在のアイコンをダウンロードします。このスイッチがオンの場合は、先に確認を求めます。</string>
+    <string name="settings_icon_taps_toggle">サイトのアイコンをダウンロードする前に確認する</string>
+    <string name="settings_icons_missing">サイトのアイコンがないパスキー：%d</string>
+    <string name="settings_app_checks_heading">アプリの確認</string>
+    <string name="settings_app_checks_explanation">アプリ（ブラウザ以外）がパスキーを使用しようとすると、%1$s はサイトとアプリの組み合わせごとに一度、そのサイトのアプリリストをダウンロードしてよいかどうかを尋ねます。その後は、そのアプリがそのサイトのパスキーを作成または使用するたびにリストをダウンロードします。「リセット」をタップすると、%1$s はすべてのアプリについて改めて尋ねます。</string>
+    <string name="settings_app_checks_label">許可済みのアプリの確認</string>
+    <string name="settings_app_checks_reset">リセット</string>
+    <string name="settings_app_checks_reset_a11y">許可済みのアプリの確認をリセット</string>
 </resources>

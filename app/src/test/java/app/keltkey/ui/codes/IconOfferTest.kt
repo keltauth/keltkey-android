@@ -47,4 +47,13 @@ class IconOfferTest {
         assertNull(iconOffer("id", null, "", null))
         assertNull(iconOffer("id", null, "My Bank", null))
     }
+
+    @Test
+    fun theActionButtonOfCodeSavedFollowsTheTicks() {
+        // network-on-request M15, T21.
+        assertEquals(AfterSaveAction.APPLY_DISABLED, afterSaveAction(download = false, setDomain = false))
+        assertEquals(AfterSaveAction.APPLY, afterSaveAction(download = false, setDomain = true))
+        assertEquals(AfterSaveAction.DOWNLOAD, afterSaveAction(download = true, setDomain = false))
+        assertEquals(AfterSaveAction.DOWNLOAD, afterSaveAction(download = true, setDomain = true))
+    }
 }

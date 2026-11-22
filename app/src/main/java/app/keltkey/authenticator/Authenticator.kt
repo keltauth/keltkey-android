@@ -15,7 +15,6 @@ import app.keltkey.data.CredentialEntity
 import app.keltkey.data.CredentialRepository
 import app.keltkey.data.inTrash
 import app.keltkey.data.normalizedName
-import app.keltkey.favicon.FaviconService
 import app.keltkey.keystore.GeneratedKey
 import app.keltkey.keystore.HardwareKeyStore
 import app.keltkey.keystore.KeyAttestation
@@ -82,7 +81,6 @@ class Authenticator(
     private val keyStore: HardwareKeyStore,
     private val repository: CredentialRepository,
     private val settings: AppSettings,
-    private val favicons: FaviconService,
 ) {
     private val random = SecureRandom()
 
@@ -265,7 +263,7 @@ class Authenticator(
                     aaguid = WebAuthn.AAGUID.toString(),
                     attestation = tag,
                     displayName = normalizedName(prepared.client.rpId, rpName), // D2: the exact stored rp_id/rp_name
-                    icon = null, // filled in later, maybe (D9)
+                    icon = null, // only on the user's request: the list of missing site icons or a tap (network-on-request M2, M3)
                     deletedAt = null, // a new passkey is never in the trash
                 )
                 try {
@@ -291,19 +289,19 @@ class Authenticator(
                     prepared.credentialId, prepared.client.clientDataJson, attestationObject,
                     prepared.authData, key.publicKey, prepared.options.credPropsRequested,
                 )
-                startFaviconFetch(credentialId, row.rpId) // after commit and JSON (favicon-display-name D9)
+                notePasskeyAdded() // after commit and JSON; the icon offer's trigger (network-on-request T1)
                 json
             } finally {
                 if (!ok) deleteKey(key.alias)
             }
         }
 
-    /** Fire-and-forget (favicon-display-name D9): never throws into registration, never awaited. */
-    private fun startFaviconFetch(credentialId: String, rpId: String) {
+    /** Counts the new passkey for the icon offer (network-on-request §3.1); never fails or delays registration. */
+    private fun notePasskeyAdded() {
         try {
-            favicons.fetchAfterRegistration(credentialId, rpId)
+            settings.notePasskeyAdded()
         } catch (e: Exception) {
-            Log.w(TAG, "Authenticator: could not start favicon fetch for $rpId", e)
+            Log.w(TAG, "Authenticator: could not count the new passkey", e)
         }
     }
 

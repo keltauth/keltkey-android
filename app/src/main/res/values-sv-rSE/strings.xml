@@ -21,7 +21,11 @@
     <string name="error_unsupported_algorithm">Den här webbplatsen accepterar inte den nyckeltyp som KeltKey använder (ES256).</string>
     <string name="error_credential_excluded">KeltKey har redan en nyckel för det här kontot på den här webbplatsen.</string>
     <string name="error_caller_not_verified">KeltKey kunde inte verifiera att appen som skickade begäran tillhör den här webbplatsen och avvisade därför begäran.</string>
-    <string name="error_asset_links_unavailable">KeltKey kunde inte kontrollera webbplatsens applänkar. Kontrollera att du är online och försök igen.</string>
+    <string name="error_untrusted_browser">KeltKey tar inte emot nyckelbegäranden från webbläsaren ”%1$s” eftersom den inte finns med på KeltKeys lista över betrodda webbläsare.</string>
+    <string name="error_origin_outside_site">Webbplatsen %1$s får inte använda en nyckel för %2$s, så KeltKey avvisade begäran.</string>
+    <string name="error_several_signers">KeltKey tar inte emot nyckelbegäranden från appen ”%1$s” eftersom den är signerad med flera certifikat, vilket KeltKey inte stöder.</string>
+    <string name="error_app_not_linked">KeltKey kunde inte bekräfta att appen ”%1$s” hör till %2$s, så den avvisade begäran.</string>
+    <string name="error_asset_links_unavailable">KeltKey kunde inte ladda ned applistan för %1$s. Kontrollera att du är online och försök igen.</string>
     <string name="error_no_screen_lock">KeltKey kräver ett skärmlås (PIN-kod, mönster eller lösenord). Ställ in ett i telefonens Inställningar och försök igen.</string>
     <string name="error_not_allowed">Verifieringen misslyckades eller tog för lång tid. Försök igen senare.</string>
     <string name="error_key_invalidated">Android förstörde den här nyckeln när skärmlåset togs bort. Ta bort den i KeltKey och registrera en ny.</string>
@@ -64,7 +68,7 @@
     <string name="attestation_heading">Attestering</string>
     <string name="attestation_toggle">Skicka attestering när en webbplats begär det</string>
     <string name="attestation_explanation">När inställningen är aktiverad bevisar %1$s för en webbplats att din nyckel finns i telefonens säkerhetschip (StrongBox) eller i dess betrodda körmiljö (TEE) och inte kan exporteras, precis som en fysisk säkerhetsnyckel gör. För att göra det signerar telefonen registreringen med sitt eget certifikat, på samma sätt som alla säkerhetschip gör. Webbplatser som tar emot attesteringen kan eventuellt se att flera nycklar har registrerats på samma telefon.</string>
-    <string name="attestation_explanation_turn_off">Om du inte vill det inaktiverar du attestering innan du registrerar dig på en webbplats. %1$s fungerar då inte längre exakt som en fysisk säkerhetsnyckel, eftersom attestering inte längre erbjuds. Om en webbplats avvisar registreringen på grund av detta aktiverar du attestering och försöker igen.</string>
+    <string name="attestation_explanation_turn_off">Attestering är inaktiverad efter installationen. Så länge den är inaktiverad fungerar %1$s inte exakt som en fysisk säkerhetsnyckel, eftersom attestering inte erbjuds. Om en webbplats avvisar en registrering på grund av detta aktiverar du attestering och försöker igen.</string>
     <string name="no_credential_manager_heading">Credential Manager är inte tillgänglig</string>
     <string name="no_credential_manager">Den här telefonen har inte Androids Credential Manager, som %1$s behöver för att fungera som leverantör av nycklar, så %1$s kan inte användas just nu.</string>
     <string name="no_credential_manager_hint">Du kan försöka starta om telefonen. Om det inte hjälper kan du söka efter en Android-uppdatering eller fråga telefonens tillverkare om den har stöd för Credential Manager.</string>
@@ -240,8 +244,6 @@
     <string name="received_batch_progress">%1$d av %2$d QR-koder i exporten har lästs. Lägg till de som saknas med kameran eller från bilder.</string>
     <string name="picture_delete_code">Ta bort bilden av den här QR-koden nu: den innehåller den hemliga nyckeln.</string>
     <string name="picture_reminder_ok">OK</string>
-    <string name="icon_offer_title">Webbplatsikon</string>
-    <string name="icon_offer_image">Den här koden anger en bild på %1$s som sin ikon.</string>
     <string name="icon_offer_download">Ladda ned ikonen</string>
     <string name="icon_offer_download_of">Ladda ned ikonen från %1$s</string>
     <string name="icon_offer_set_domain">Ange domänen till %1$s</string>
@@ -406,7 +408,7 @@
     <string name="app_privacy_responsible_heading">Utvecklare</string>
     <string name="app_privacy_responsible">KeltKey utvecklas av {name}. Kontakt: <a href="mailto:{contact}">{contact}</a>.</string>
     <string name="app_privacy_short_heading">Det viktigaste</string>
-    <string name="app_privacy_short">KeltKey använder ingen egen server, så det finns inte heller några KeltKey-konton. Appen innehåller ingen analys, ingen reklam och ingen spårning eller kraschrapportering från tredje part. Utvecklaren får inga data från appen.</string>
+    <string name="app_privacy_short">KeltKey använder ingen egen server, så det finns inte heller några KeltKey-konton. Appen innehåller ingen analys, ingen reklam och inga tredjepartstjänster för spårning eller kraschrapportering. Utvecklaren får inga data från appen.</string>
     <string name="app_privacy_phone_heading">Data i din telefon</string>
     <string name="app_privacy_phone_only">KeltKey sparar dina nycklar och TOTP-koder bara i din telefon.</string>
     <string name="app_privacy_phone_chip">De privata och hemliga nycklarna själva förvaras i telefonens säkerhetschip (StrongBox) eller i dess betrodda körmiljö (TEE) och lämnar det aldrig.</string>
@@ -415,22 +417,25 @@
     <string name="app_privacy_phone_codes_heading">Koddata</string>
     <string name="app_privacy_phone_codes">För en TOTP-kod sparar KeltKey följande data i din telefon, utanför StrongBox eller TEE: utfärdaren, kontonamnet, namnet, domänen och ikonen, kodens inställningar (algoritm, siffror, period), hur den lades till (kamera, galleri, delad, inskriven eller importerad), om dess hemliga nyckel förvaras i StrongBox eller TEE, och samma tre tidpunkter som för en nyckel.</string>
     <string name="app_privacy_phone_settings_heading">Inställningar och övriga appdata</string>
-    <string name="app_privacy_phone_settings">KeltKey sparar också dina inställningar och några egna tillstånd: den text du bekräftade när du konfigurerade KeltKey och när, om den redan har bett om kameraåtkomst, din telefons Android-build, om StrongBox fungerar i din telefon och när en kopierad kod ska tas bort från urklipp.</string>
+    <string name="app_privacy_phone_settings">KeltKey sparar också dina inställningar och några egna tillstånd: den text du bekräftade när du konfigurerade KeltKey och när, om den redan har bett om kameraåtkomst, din telefons Android-build, om StrongBox fungerar i din telefon, när en kopierad kod ska tas bort från urklipp, om den ber om bekräftelse innan en webbplatsikon laddas ned, för vilka webbplatser och appar du har tillåtit KeltKey att ladda ned webbplatsens applista och om nycklar har skapats sedan den senast visade nya nycklar utan webbplatsikon.</string>
     <string name="app_privacy_phone_deletion_heading">Säkerhetskopiering och borttagning</string>
     <string name="app_privacy_phone_backup">Säkerhetskopiering av appen och överföring till en annan enhet är avstängda för KeltKey, så inga av dessa data kopieras till en säkerhetskopia i molnet eller till en annan telefon. Om du avinstallerar KeltKey eller använder ”Rensa lagringsutrymme” för appen tas allt bort, och med det nycklarna i StrongBox eller TEE. Ingen kan återställa dem, inte ens utvecklaren. Se därför till att du kan logga in på alla konton du använder med KeltKey på ett annat sätt.</string>
     <string name="app_privacy_phone_trash">En post som du flyttar till papperskorgen tas bort permanent efter 30 dagar, eller direkt om du trycker på ”Ta bort nu”.</string>
     <string name="app_privacy_network_heading">Nätverksanslutningar</string>
-    <string name="app_privacy_network_intro">KeltKey ansluter till internet av endast två skäl, båda via HTTPS och direkt från din telefon:</string>
-    <string name="app_privacy_network_assetlinks_heading">Kontroll av en app</string>
-    <string name="app_privacy_network_assetlinks">När en app i din telefon (inte en webbläsare) ber KeltKey att skapa eller använda en nyckel hämtar KeltKey filen https://&lt;site&gt;/.well-known/assetlinks.json från webbplatsen (Digital Asset Links) för att kontrollera att appen hör till webbplatsen. Begäran skickar Androids standard-User-Agent, som anger Android-versionen, telefonmodellen och dess build, och inga cookies. Omdirigeringar följs inte.</string>
+    <string name="app_privacy_network_intro">KeltKey ansluter till internet bara när du ber om det: för att ladda ned en webbplatsikon eller en webbplats applista. Anslutningen går via HTTPS direkt från din telefon, utan någon tredjepartstjänst emellan. Varje server som den kontaktar får veta telefonens IP-adress och tidpunkten, och den serverns egen integritetspolicy gäller. Varje begäran skickar en fast, generisk User-Agent som inte anger någon Android-version eller telefonmodell, och inga cookies.</string>
     <string name="app_privacy_network_icons_heading">Webbplatsikoner</string>
-    <string name="app_privacy_network_icons">När du har skapat en nyckel, och när du trycker på dess ikon, hämtar KeltKey webbplatsens ikon. För en TOTP-kod hämtar KeltKey bara en ikon när du anger eller ändrar dess domän, när du uppdaterar dess ikon och när du markerar ”Ladda ned ikonen” efter att ha sparat den. Om kodens QR-kod anger en bild som ikon hämtar denna nedladdning bilden från den server som QR-koden anger, och det behöver inte vara webbplatsen. Dessa begäranden går till den servern eller webbplatsen och till de servrar som de omdirigerar till eller anger som värd för en ikon. De skickar en fast, generisk User-Agent som inte anger någon Android-version eller telefonmodell, och inga cookies.</string>
-    <string name="app_privacy_network_site">I båda fallen får varje server som KeltKey kontaktar veta telefonens IP-adress och tidpunkten. Ingen tredjepartstjänst är inblandad.</string>
+    <string name="app_privacy_network_icons">KeltKey laddar ned en webbplatsikon när du:</string>
+    <string name="app_privacy_network_icons_tap">trycker på ikonen i informationen om en nyckel eller kod och bekräftar nedladdningen (ingen bekräftelse begärs om du har stängt av ”Bekräfta innan en webbplatsikon laddas ned” på fliken Inställningar i KeltKey)</string>
+    <string name="app_privacy_network_icons_list">trycker på ”Ladda ned” i listan över saknade webbplatsikoner (tillgänglig från meddelandet om nya nycklar eller från fliken Inställningar i KeltKey)</string>
+    <string name="app_privacy_network_icons_code">markerar rutan för nedladdning efter att du har sparat en kod eller medan du redigerar dess domän</string>
+    <string name="app_privacy_network_icons_where">I vart och ett av dessa fall går nedladdningen till den server som anges där du begär den: i dialogrutan eller, om du hoppade över bekräftelsen, den webbplats eller domän som visas i postens information. KeltKey kan också prova den överordnade domänen (example.com för login.example.com) och, som en webbläsare skulle göra, varje server som webbplatsen hänvisar den till.</string>
+    <string name="app_privacy_network_assetlinks_heading">Kontroll av en app</string>
+    <string name="app_privacy_network_assetlinks">När en app (inte en webbläsare) vill skapa eller använda en nyckel frågar KeltKey om den får ladda ned webbplatsens applista för att kontrollera att appen hör till webbplatsen. Om du trycker på ”Tillåt” laddar KeltKey ned listan nu och varje gång den här appen skapar eller använder en nyckel för den här webbplatsen, tills du återställer de tillåtna appkontrollerna på fliken Inställningar i KeltKey. Listan är filen https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); omdirigeringar följs inte. För att visa dig appens namn i frågan hämtar KeltKey det från Android; den sparar inte namnet och sparar eller skickar ingenting om dina andra appar.</string>
     <string name="app_privacy_passkeys_heading">Så hanterar KeltKey nycklar</string>
     <string name="app_privacy_passkeys_key">Den privata nyckeln till en nyckel skapas i StrongBox eller TEE och kan aldrig lämna den. Inte ens KeltKey kan läsa den, så den kan inte sparas i en fil eller databas, loggas eller läggas i urklipp.</string>
     <string name="app_privacy_passkeys_counter">Vid varje inloggning får webbplatsen nyckelns signaturräknare, som talar om för den hur många gånger nyckeln har använts hos den. Varje nyckel har en egen räknare, så webbplatser kan inte koppla ihop dina nycklar med hjälp av den.</string>
     <string name="app_privacy_attestation_heading">Attestering</string>
-    <string name="app_privacy_attestation_chain">Vissa webbplatser begär bevis på att en nyckels privata nyckel förvaras i säker hårdvara. Om ”Skicka attestering när en webbplats begär det” är aktiverat på fliken Inställningar i KeltKey, skickar KeltKey en certifikatkedja från Android när nyckeln skapas; annars skickar den ingen. Kedjan innehåller inget serienummer eller någon annan enhetsidentifierare. Den visar webbplatsen nyckelns säkerhetsnivå (StrongBox eller TEE), Android-versionen och säkerhetskorrigeringsnivån, om telefonens programvara är verifierad och att nyckeln tillhör KeltKey.</string>
+    <string name="app_privacy_attestation_chain">Vissa webbplatser begär bevis på att en nyckels privata nyckel förvaras i säker hårdvara. Reglaget ”Skicka attestering när en webbplats begär det” på fliken Inställningar i KeltKey är av efter installationen. Om det är på skickar KeltKey en certifikatkedja från Android när nyckeln skapas; annars skickar den ingen. Kedjan innehåller inget serienummer eller någon annan enhetsidentifierare. Den visar webbplatsen nyckelns säkerhetsnivå (StrongBox eller TEE), Android-versionen och säkerhetskorrigeringsnivån, om telefonens programvara är verifierad och att nyckeln tillhör KeltKey.</string>
     <string name="app_privacy_attestation_linkable">På nyare telefoner kan webbplatser som tar emot attestering under en tid se att flera nycklar kommer från samma telefon. Om du stänger av inställningen stoppas detta för nya nycklar.</string>
     <string name="app_privacy_android_heading">Android- och Google-tjänster</string>
     <string name="app_privacy_android">Androids Credential Manager skickar inloggningsbegäranden från appar och webbläsare i din telefon vidare till KeltKey. När du loggar in på en dator via en QR-kod står Android och Google Play-tjänster för anslutningen. KeltKey tillhandahåller bara nyckeln. Hur Android och Google Play-tjänster hanterar data beskrivs i <a href="https://policies.google.com/privacy">Googles integritetspolicy</a>.</string>
@@ -442,6 +447,43 @@
     <string name="app_privacy_camera">KeltKey ber bara om kameraåtkomst på skärmen för att lägga till en TOTP-kod. Kamerabilder och bilder som du delar med KeltKey eller väljer i appen läses i din telefon för att avkoda deras QR-kod och sparas eller skickas aldrig.</string>
     <string name="app_privacy_log_heading">Systemlogg</string>
     <string name="app_privacy_log">KeltKey skriver diagnostikmeddelanden till Androids systemlogg i din telefon. De kan innehålla webbplatsadresser, paketnamnen för appar som ber KeltKey om en nyckel, förkortade id:n för dina nycklar och TOTP-koder samt felinformation, som i sin tur kan innehålla en adress och andra uppgifter men aldrig hemliga nycklar. KeltKey skickar dem inte någonstans och kan inte ta bort dem; när du startar om telefonen tas de bort.</string>
+    <string name="app_privacy_controller_heading">Ansvar enligt GDPR</string>
+    <string name="app_privacy_controller_developer">Utvecklaren får inga data från appen, bestämmer inte hur den används och är inte personuppgiftsansvarig enligt GDPR för de data som appen behandlar.</string>
+    <string name="app_privacy_controller_self">Om du själv installerar och använder KeltKey, privat eller för din egen verksamhet, bestämmer bara du hur den används. För privat bruk gäller inte GDPR; för din egen verksamhet är du själv personuppgiftsansvarig.</string>
+    <string name="app_privacy_controller_org">Om du använder KeltKey för en organisation, till exempel din arbetsgivare, är den organisationen ansvarig enligt GDPR för den användningen. Be den om dess integritetsinformation.</string>
     <string name="app_privacy_changes_heading">Ändringar</string>
-    <string name="app_privacy_updated">Senast uppdaterad: 20 november 2026</string>
+    <string name="app_privacy_updated">Senast uppdaterad: 22 november 2026</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">Tillåt</string>
+    <string name="download">Ladda ned</string>
+    <string name="download_count">Ladda ned (%d)</string>
+    <string name="icon_tap_title">Bekräfta nedladdning</string>
+    <string name="icon_tap_body">Från %1$s</string>
+    <string name="icon_tap_skip_confirmation">Hoppa över den här bekräftelsen vid framtida tryck på en ikon</string>
+    <string name="passkey_icons_snackbar">Nya nycklar utan webbplatsikon</string>
+    <string name="passkey_icons_show">Visa</string>
+    <string name="passkey_icons_offer_title">Saknade webbplatsikoner</string>
+    <string name="passkey_icons_offer_body">Välj webbplatser att ladda ned från:</string>
+    <string name="passkey_icons_offer_all">Alla</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="one">%1$s (%2$d nyckel)</item>
+        <item quantity="other">%1$s (%2$d nycklar)</item>
+    </plurals>
+    <string name="after_save_title">Koden har sparats</string>
+    <string name="after_save_also">Även från den här koden:</string>
+    <string name="after_save_skip">Hoppa över</string>
+    <string name="after_save_apply">Verkställ</string>
+    <string name="app_check_title">Vill du ladda ned applistan för %1$s?</string>
+    <string name="app_check_body">Appen ”%1$s” vill använda en nyckel för %2$s. För att kontrollera att den här appen hör till %2$s laddar KeltKey ned applistan för %2$s, nu och varje gång den här appen skapar eller använder en nyckel för den här webbplatsen.</string>
+    <string name="app_check_question">Vill du tillåta detta nu och framöver?</string>
+    <string name="settings_icons_heading">Webbplatsikoner</string>
+    <string name="settings_icon_taps_explanation">När du trycker på webbplatsikonen i informationen om en nyckel eller kod laddar %1$s ned den aktuella ikonen från den webbplatsen. När reglaget är på ber den först om bekräftelse.</string>
+    <string name="settings_icon_taps_toggle">Bekräfta innan en webbplatsikon laddas ned</string>
+    <string name="settings_icons_missing">Nycklar utan webbplatsikon: %d</string>
+    <string name="settings_app_checks_heading">Appkontroller</string>
+    <string name="settings_app_checks_explanation">När en app (inte en webbläsare) vill använda en nyckel frågar %1$s en gång per webbplats och app om den får ladda ned webbplatsens applista. Därefter laddar den ned listan varje gång appen skapar eller använder en nyckel för webbplatsen. ”Återställ” gör att %1$s frågar igen för varje app.</string>
+    <string name="settings_app_checks_label">Tillåtna appkontroller</string>
+    <string name="settings_app_checks_reset">Återställ</string>
+    <string name="settings_app_checks_reset_a11y">Återställ tillåtna appkontroller</string>
 </resources>

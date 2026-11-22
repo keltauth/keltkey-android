@@ -81,6 +81,7 @@ class CreatePasskeyActivity : FragmentActivity() {
             val client = container.callerVerifier.verify(
                 request.callingAppInfo, options.rpId, ClientDataJson.TYPE_CREATE, options.challenge,
                 calling.clientDataHash,
+                consent = { rpId, pkg -> askAppCheck(this, rpId, pkg) { status = it } },
             )
             val authenticator = container.authenticator
             // At most two rounds (strongbox-self-test §5.2, T8): a StrongBox key that fails after the
@@ -128,12 +129,12 @@ class CreatePasskeyActivity : FragmentActivity() {
     private fun fail(e: AuthenticatorException) {
         ProviderErrors.log("CreatePasskeyActivity", e)
         val exception = ProviderErrors.toCreateException(e)
-        val message = ProviderErrors.message(e.reason)
-        if (message == null) {
+        val text = ProviderErrors.message(e)
+        if (text == null) {
             finishWith(exception)
         } else {
             pendingError = exception
-            status = ProviderStatus.Failed(getString(message))
+            status = ProviderStatus.Failed(getString(text.id, *text.args.toTypedArray()))
         }
     }
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import app.keltkey.R
 import app.keltkey.data.TotpChannel
@@ -73,9 +74,12 @@ fun CodesRoute(
     /** TalkBack's touch exploration is on and KeltKey's window has the focus: the countdown tones may play (strongbox-self-test T19). */
     tonesOn: Boolean,
     onRename: (TotpEntity, String) -> Unit,
-    onSetDomain: (TotpEntity, String) -> Unit,
-    onRefreshIcon: (TotpEntity) -> Unit,
+    onSetDomain: (TotpEntity, String, Boolean) -> Unit,
+    onRefreshIcon: (TotpEntity, confirmed: Boolean) -> Unit,
     refreshing: Set<String>,
+    /** *Confirm before downloading a site icon* and its turning off by the ticked box (network-on-request M3, §4.3). */
+    confirmIconTaps: Boolean,
+    onSkipIconTapConfirmation: () -> Unit,
     onOpenInfo: () -> Unit,
     addVm: AddCodeViewModel,
     /**
@@ -106,6 +110,11 @@ fun CodesRoute(
      * (saved-code-in-view T1); `MainActivity` calls it right after the frame that laid out the list with the row.
      */
     registerSavedRowJump: (((String) -> SavedJump)?) -> Unit,
+    /**
+     * The main views' shared Snackbar state (network-on-request T19): drawn by the Codes list only; the
+     * add, check, result and import screens draw the route's own state.
+     */
+    snackbarHostState: SnackbarHostState,
 ) {
     val listState = rememberLazyListState()
     val unnamed = stringResource(R.string.code_unnamed)
@@ -138,8 +147,26 @@ fun CodesRoute(
     val importState by addVm.importState.collectAsStateWithLifecycle()
     val addBusy by addVm.busy.collectAsStateWithLifecycle()
     val addError by addVm.error.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
+    // The add, check, result and import screens' own state (network-on-request §3.4); the list draws the shared one.
+    val addSnackbarHostState = remember { SnackbarHostState() }
+    val addMessages = remember { mutableListOf<Job>() }
     val resources = LocalResources.current
+    // A Codes message goes to the state of the screen shown when it is posted; nothing dismisses another
+    // Snackbar, so on the list it queues with the icon Snackbar as Material queues them (§3.4).
+    val showMessage: (String) -> Unit = { text ->
+        if (screen in ADD_SCREENS) {
+            addMessages += scope.launch { addSnackbarHostState.showSnackbar(text, duration = SnackbarDuration.Long) }
+        } else {
+            scope.launch { snackbarHostState.showSnackbar(text, duration = SnackbarDuration.Long) }
+        }
+    }
+    // Leaving the add screens cancels their messages, so none waits, undrawn, in a state no screen shows.
+    LaunchedEffect(screen in ADD_SCREENS) {
+        if (screen !in ADD_SCREENS) {
+            addMessages.forEach { it.cancel() }
+            addMessages.clear()
+        }
+    }
     // One effect derives the add screen from both states, whatever the order in which they arrive: a
     // pending entry opens the check screen, an export's import state the import screen (import-confirmation
     // §5.2), a received result the result screen; without them, they fall back to the list (§7.1). A link code
@@ -165,8 +192,7 @@ fun CodesRoute(
             picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         } catch (e: ActivityNotFoundException) {
             Log.w(TAG, "Receive: no photo picker (${e.javaClass.simpleName})")
-            val text = resources.getString(R.string.code_error_internal)
-            scope.launch { snackbarHostState.showSnackbar(text, duration = SnackbarDuration.Long) }
+            showMessage(resources.getString(R.string.code_error_internal))
         }
     }
     // Each message once, on the screen it belongs to, or on the list when it ends the adding (§13). The
@@ -174,8 +200,7 @@ fun CodesRoute(
     LaunchedEffect(addError) {
         val e = addError ?: return@LaunchedEffect
         if (e.toList && screen in ADD_SCREENS) screen = CodesScreen.LIST
-        val text = resources.getString(e.text)
-        scope.launch { snackbarHostState.showSnackbar(text, duration = SnackbarDuration.Long) }
+        showMessage(resources.getString(e.text))
         addVm.errorShown()
     }
     val leaveAdd = { addVm.leave(); screen = CodesScreen.LIST }
@@ -216,16 +241,18 @@ fun CodesRoute(
             onBack = { screen = CodesScreen.LIST; selectedId = null },
             onAction = { onAction(shown, it) },
             onRename = { onRename(shown.entity, it) },
-            onSetDomain = { onSetDomain(shown.entity, it) },
+            onSetDomain = { input, download -> onSetDomain(shown.entity, input, download) },
             refreshing = shown.entity.id in refreshing,
-            onRefreshIcon = { onRefreshIcon(shown.entity) },
+            onRefreshIcon = { confirmed -> onRefreshIcon(shown.entity, confirmed) },
+            confirmIconTaps = confirmIconTaps,
+            onSkipIconTapConfirmation = onSkipIconTapConfirmation,
         )
     } else if (screen == CodesScreen.TEXT) {
         TextScreen(
             secret = addVm.secretText,
             onSecretChange = { addVm.secretText = it },
             busy = addBusy,
-            snackbarHostState = snackbarHostState,
+            snackbarHostState = addSnackbarHostState,
             onBack = leaveAdd,
             onContinue = addVm::startTyped,
             onUseCamera = { addVm.changeAddScreen(); screen = useCameraTarget(checkCamera()) },
@@ -235,7 +262,7 @@ fun CodesRoute(
         CameraScreen(
             cameraPermission,
             scan,
-            snackbarHostState = snackbarHostState,
+            snackbarHostState = addSnackbarHostState,
             onBack = leaveAdd,
             onRequesting = onCameraRequesting,
             onPermissionResult = { checkCamera() },
@@ -250,7 +277,7 @@ fun CodesRoute(
             checkPending,
             checkState,
             busy = addBusy,
-            snackbarHostState = snackbarHostState,
+            snackbarHostState = addSnackbarHostState,
             onBack = leaveAdd,
             onAutoPrompt = { addVm.autoPromptStarted(); onCheckPrompt(true) },
             onPrompt = { onCheckPrompt(false) },
@@ -263,7 +290,7 @@ fun CodesRoute(
         ImportScreen(
             importShown,
             addBusy,
-            snackbarHostState,
+            addSnackbarHostState,
             onBack = leaveAdd,
             onImport = onImportPrompt,
             onCancel = leaveAdd,
@@ -272,7 +299,7 @@ fun CodesRoute(
     } else if (resultShown != null) {
         ResultScreen(
             resultShown,
-            snackbarHostState = snackbarHostState,
+            snackbarHostState = addSnackbarHostState,
             onBack = leaveAdd,
             onDone = leaveAdd,
             onScanNext = { addVm.changeAddScreen(); screen = useCameraTarget(checkCamera()) },

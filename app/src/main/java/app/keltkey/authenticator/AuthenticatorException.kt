@@ -9,6 +9,8 @@ class AuthenticatorException(
     val reason: Reason,
     message: String,
     cause: Throwable? = null,
+    /** What the error dialog names (network-on-request T18); null where nothing can be named. */
+    val refusal: Refusal? = null,
 ) : Exception(message, cause) {
 
     enum class Reason {
@@ -27,8 +29,31 @@ class AuthenticatorException(
         KeyGenerationFailed,
         CredentialNotFound,
         WelcomeNotAccepted,
+        /** The user declined the app check of a native caller (network-on-request T7). */
+        AppCheckDeclined,
         Internal,
     }
+}
+
+/**
+ * A caller refusal with the values its error text names (network-on-request M13). Each class belongs to
+ * the one [AuthenticatorException.Reason] named beside it; the throw site of the failed check sets it.
+ */
+sealed interface Refusal {
+    /** With [AuthenticatorException.Reason.CallerNotVerified]. */
+    class UntrustedBrowser(val packageName: String) : Refusal
+
+    /** With [AuthenticatorException.Reason.CallerNotVerified]. */
+    class SeveralSigners(val packageName: String) : Refusal
+
+    /** With [AuthenticatorException.Reason.OriginMismatch]. */
+    class OriginOutsideSite(val host: String, val rpId: String) : Refusal
+
+    /** With [AuthenticatorException.Reason.CallerNotVerified]. */
+    class AppNotLinked(val packageName: String, val rpId: String) : Refusal
+
+    /** With [AuthenticatorException.Reason.AssetLinksUnavailable]. */
+    class AppListUnavailable(val rpId: String) : Refusal
 }
 
 internal fun invalidRequest(message: String, cause: Throwable? = null): Nothing =

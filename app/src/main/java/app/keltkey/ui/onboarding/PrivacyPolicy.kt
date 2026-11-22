@@ -3,18 +3,26 @@ package app.keltkey.ui.onboarding
 import android.content.res.Configuration
 import android.content.res.Resources
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -25,10 +33,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -41,11 +51,12 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.util.Locale
 import app.keltkey.R
 
-/** How a policy text is drawn (app-privacy-policy §3.2). */
-internal enum class PolicyStyle { PARAGRAPH, SUBHEADING, UPDATED }
+/** How a policy text is drawn (app-privacy-policy §3.2; LIST_ITEM: network-on-request T20). */
+internal enum class PolicyStyle { PARAGRAPH, SUBHEADING, LIST_ITEM, UPDATED }
 
 /** One text of the policy: the string [id] in [style]. */
 internal class PolicyText(@StringRes val id: Int, val style: PolicyStyle = PolicyStyle.PARAGRAPH)
@@ -76,12 +87,16 @@ internal val POLICY_SECTIONS: List<PolicySection> = listOf(
     PolicySection(
         R.string.app_privacy_network_heading,
         listOf(
+            // Grouped by purpose, site icons first (network-on-request M8, §8.3).
             PolicyText(R.string.app_privacy_network_intro),
-            PolicyText(R.string.app_privacy_network_assetlinks_heading, PolicyStyle.SUBHEADING),
-            PolicyText(R.string.app_privacy_network_assetlinks),
             PolicyText(R.string.app_privacy_network_icons_heading, PolicyStyle.SUBHEADING),
             PolicyText(R.string.app_privacy_network_icons),
-            PolicyText(R.string.app_privacy_network_site),
+            PolicyText(R.string.app_privacy_network_icons_tap, PolicyStyle.LIST_ITEM),
+            PolicyText(R.string.app_privacy_network_icons_list, PolicyStyle.LIST_ITEM),
+            PolicyText(R.string.app_privacy_network_icons_code, PolicyStyle.LIST_ITEM),
+            PolicyText(R.string.app_privacy_network_icons_where),
+            PolicyText(R.string.app_privacy_network_assetlinks_heading, PolicyStyle.SUBHEADING),
+            PolicyText(R.string.app_privacy_network_assetlinks),
         ),
     ),
     PolicySection(
@@ -107,6 +122,15 @@ internal val POLICY_SECTIONS: List<PolicySection> = listOf(
         ),
     ),
     PolicySection(R.string.app_privacy_log_heading, listOf(PolicyText(R.string.app_privacy_log))),
+    // The GDPR section at the end, before Changes (network-on-request M8, §8.2).
+    PolicySection(
+        R.string.app_privacy_controller_heading,
+        listOf(
+            PolicyText(R.string.app_privacy_controller_developer),
+            PolicyText(R.string.app_privacy_controller_self),
+            PolicyText(R.string.app_privacy_controller_org),
+        ),
+    ),
     PolicySection(
         R.string.app_privacy_changes_heading,
         listOf(PolicyText(R.string.app_privacy_updated, PolicyStyle.UPDATED)),
@@ -179,6 +203,7 @@ internal fun PrivacyPolicyBody(onShowGerman: () -> Unit, textLocale: LocaleList?
                         Modifier.semantics { heading() },
                         style = MaterialTheme.typography.titleSmall,
                     )
+                    PolicyStyle.LIST_ITEM -> PolicyListItem(value, textLocale, bodyStyle)
                     PolicyStyle.UPDATED -> PolicyTextLine(value, textLocale, style = noticeStyle, color = noticeColor)
                 }
             }
@@ -190,6 +215,22 @@ internal fun PrivacyPolicyBody(onShowGerman: () -> Unit, textLocale: LocaleList?
 @Composable
 private fun PolicyHeading(text: String, textLocale: LocaleList?, color: Color = Color.Unspecified) {
     PolicyTextLine(text, textLocale, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = color)
+}
+
+/**
+ * One item of a list in the policy (network-on-request T20): a dot in a marker column, then [text], so wrapped
+ * lines align under the text. The dot is drawn, not text, and has no semantics, so TalkBack reads only the item.
+ */
+@Composable
+private fun PolicyListItem(text: String, textLocale: LocaleList?, style: TextStyle) {
+    // The dot is centred on the first line; 20 sp is bodyMedium's line height, for a style without one.
+    val firstLine = with(LocalDensity.current) { (if (style.lineHeight.isSp) style.lineHeight else 20.sp).toDp() }
+    Row(Modifier.fillMaxWidth().padding(start = 8.dp)) {
+        Box(Modifier.width(16.dp).height(firstLine), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(5.dp).background(LocalContentColor.current, CircleShape))
+        }
+        PolicyTextLine(text, textLocale, Modifier.weight(1f), style = style)
+    }
 }
 
 /** [text], marked with [textLocale] over its whole length when given (app-privacy-policy T7); else plain. */

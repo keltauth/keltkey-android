@@ -87,7 +87,7 @@ The **Passkeys** tab lists your passkeys, sorted by name. Each row shows the sit
 Tap a row to open the passkey's details: when it was created and last used, its sign counter and the site's address. There you can:
 
 - **rename** it with the pencil (an empty name restores the original one);
-- **fetch the site's icon again** by tapping the icon;
+- **fetch the site's icon again** by tapping the icon (KeltKey asks for confirmation first unless *Confirm before downloading a site icon* is off);
 - **move it to the trash** with the red trash icon.
 
 Tap any coloured label (pill) to see what it means.
@@ -116,7 +116,7 @@ KeltKey supports time-based codes (TOTP) only, not counter-based ones (HOTP).
 
 Tap a code's row and confirm with your fingerprint, face or screen lock: **every code needs its own confirmation**. The code appears in the row, with a bar that shrinks until it expires. Tap the code to copy it. While KeltKey is open, it clears the copied code from the clipboard soon after the code expires.
 
-Long-press a row, or tap "…", to rename the code or give it a website domain. With a domain, KeltKey fetches the site's icon.
+Long-press a row, or tap "…", to rename the code or give it a website domain. Tap its icon on the code's details to download the site's icon, or tick *Download the icon from …* in the domain dialog.
 
 With TalkBack on, KeltKey plays short tones so you can follow the remaining time without having it read out: a high blip means 20 seconds or more are left, a medium blip means 10 seconds, and a low beep means the code has expired.
 
@@ -138,7 +138,9 @@ KeltKey deletes everything in the trash for good **after 30 days**. Passkeys in 
 The **Settings** tab has these sections:
 
 - **Passkey provider:** whether KeltKey is turned on in Android, and a button to Android's passkey settings.
-- **Attestation:** *Send attestation when a site asks for it*, on by default. See [Privacy](#privacy).
+- **Attestation:** *Send attestation when a site asks for it*, off by default. See [Privacy](#privacy).
+- **Site icons:** *Confirm before downloading a site icon*, on by default, and how many passkeys have no site icon, with *Show*.
+- **App checks:** how many apps you allowed KeltKey to check, with *Reset*.
 - **TOTP codes:** turn the Codes tab on or off.
 - **Start view:** whether KeltKey opens on Passkeys or Codes.
 - **Hardware capabilities:** which kinds of key the phone's StrongBox can keep. KeltKey tests this by itself at the first start.
@@ -163,8 +165,9 @@ Your keys cannot be backed up. **Make sure you can sign in to every account you 
 ## Privacy
 
 - **Privacy policy.** The full privacy policy is in the app: Info › *KeltKey* › *Legal* › *Privacy policy*. Only the German version is legally binding; *Show German version* shows it.
-- **Site icons.** After you create a passkey, and when you tap its icon, KeltKey downloads the site's icon directly from the site. The site learns your phone's IP address and the time. No third-party icon service is used. For a TOTP code, KeltKey fetches an icon only if you give the code a domain.
-- **Attestation.** Some sites ask for proof that a passkey's key is kept in secure hardware. KeltKey then sends a certificate chain from Android. It contains no serial number or other device identifier, but on newer phones (such as the Pixel 7) sites that ask for it can tell that several passkeys come from the same phone for a while. Turn off *Send attestation when a site asks for it* on the Settings tab to stop this for new passkeys.
+- **Site icons.** KeltKey downloads a site's icon directly from the site, and only when you ask: when you tap the icon on a passkey's or code's details (KeltKey asks for confirmation first unless you turned *Confirm before downloading a site icon* off in the Settings tab), when you tap *Download* in the list of missing site icons (KeltKey points out new passkeys without one, and *Show* in the Settings section *Site icons* opens the list too), or when you tick the download box of a code's domain dialog or of the dialog *Code saved*. The site learns your phone's IP address and the time. No third-party icon service is used.
+- **App checks.** When an app (not a browser) wants to use a passkey, KeltKey asks once per site and app whether it may download that site's app list (Digital Asset Links) and shows the app's name. Once allowed, it downloads the list each time that app creates or uses a passkey for the site. *Reset* in the Settings section *App checks* makes KeltKey ask again.
+- **Attestation.** Some sites ask for proof that a passkey's key is kept in secure hardware. If *Send attestation when a site asks for it* is on in the Settings tab (it is off by default), KeltKey then sends a certificate chain from Android. It contains no serial number or other device identifier, but on newer phones (such as the Pixel 7) sites that ask for it can tell that several passkeys come from the same phone for a while. Turn off *Send attestation when a site asks for it* on the Settings tab to stop this for new passkeys.
 - **Camera.** KeltKey asks for the camera only when you scan a code. QR codes are read on the phone, without network access.
 - **Screenshots** are blocked while a code is shown.
 

@@ -41,6 +41,8 @@ class CredentialListViewModel(
     private val repository: CredentialRepository,
     private val keyStore: HardwareKeyStore,
     private val favicons: FaviconService,
+    /** Whether *Confirm before downloading a site icon* is on (network-on-request M3, T4). */
+    private val confirmIconTaps: () -> Boolean,
     private val clock: () -> Long = monotonicMillis,
     /** Wall clock for deleted_at (passkey-trash §0.2); [clock] is the monotonic spinner clock. */
     private val wallClock: () -> Long = System::currentTimeMillis,
@@ -196,7 +198,10 @@ class CredentialListViewModel(
      * the same credential is in flight is ignored — the spinner is that state (M4). Different
      * credentials refresh independently; the fetcher is stateless and thread-safe (G1d-T19).
      */
-    fun refreshIcon(entity: CredentialEntity) {
+    fun refreshIcon(entity: CredentialEntity, confirmed: Boolean) {
+        // The owner of "no tap download without a confirmation while the setting is on" (network-on-request T4);
+        // the UI only asks, and every caller states whether the user confirmed.
+        if (confirmIconTaps() && !confirmed) { Log.w(TAG, "icon refresh refused: not confirmed"); return }
         val id = entity.credentialId
         if (id in _refreshing.value) return                    // main thread; see below
         _refreshing.update { it + id }

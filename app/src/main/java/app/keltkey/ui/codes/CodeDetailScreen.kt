@@ -63,6 +63,7 @@ import app.keltkey.ui.credentials.EntryHeaderData
 import app.keltkey.ui.credentials.HEADER_GAP
 import app.keltkey.ui.credentials.HeaderTrailing
 import app.keltkey.ui.credentials.IconAction
+import app.keltkey.ui.credentials.IconTapDialog
 import app.keltkey.ui.credentials.OriginMarker
 import app.keltkey.ui.credentials.PasskeyAction
 import app.keltkey.ui.credentials.PillExplanation
@@ -94,20 +95,29 @@ fun CodeDetailScreen(
     onBack: () -> Unit,
     onAction: (PasskeyAction) -> Unit,
     onRename: (String) -> Unit,
-    onSetDomain: (String) -> Unit,
+    onSetDomain: (input: String, download: Boolean) -> Unit,
     refreshing: Boolean,
-    onRefreshIcon: () -> Unit,
+    /** A refresh of the icon; [confirmed] only from *Download* in the confirmation (network-on-request T4). */
+    onRefreshIcon: (confirmed: Boolean) -> Unit,
+    /** *Confirm before downloading a site icon* (network-on-request M3): on, a tap asks first; off, it downloads at once. */
+    confirmIconTaps: Boolean,
+    /** *Download* with the box ticked: turns the confirmation off (T4). */
+    onSkipIconTapConfirmation: () -> Unit,
 ) {
     val texts = CODE_TEXTS
     val entity = item.entity
     var explain by remember { mutableStateOf<PillExplanation?>(null) }
     var editingName by rememberSaveable { mutableStateOf(false) }
     var editingDomain by rememberSaveable { mutableStateOf(false) }
+    var askIconTap by rememberSaveable { mutableStateOf(false) }
     val codeState = item.state
     val editable = canEditName(codeState)                   // not a ghost
     val countdownWords = scheduledDeletion(entity.deletedAt, now)?.let { countdownText(it, texts) }
-    val iconAction =
-        if (item.hasKey && entity.domain != null) IconAction.Refresh(refreshing, onRefreshIcon) else IconAction.None
+    val iconAction = if (item.hasKey && entity.domain != null) {
+        IconAction.Refresh(refreshing) { if (confirmIconTaps) askIconTap = true else onRefreshIcon(false) }
+    } else {
+        IconAction.None
+    }
     val name = shownName(item, stringResource(R.string.code_unnamed))
 
     Scaffold(
@@ -193,7 +203,17 @@ fun CodeDetailScreen(
         DomainDialog(
             current = entity.domain,
             onDismiss = { editingDomain = false },
-            onConfirm = { onSetDomain(it); editingDomain = false },
+            onConfirm = { input, download -> onSetDomain(input, download); editingDomain = false },
+        )
+    }
+
+    // As on the passkey details (network-on-request §4.3).
+    val tapHost = entity.domain
+    if (askIconTap && tapHost != null) {
+        IconTapDialog(
+            host = tapHost,
+            onDownload = { skip -> askIconTap = false; if (skip) onSkipIconTapConfirmation(); onRefreshIcon(true) },
+            onDismiss = { askIconTap = false },
         )
     }
 

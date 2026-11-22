@@ -49,6 +49,8 @@ class CodesViewModel(
     private val repository: TotpRepository,
     private val keyStore: TotpKeyStore,
     private val favicons: FaviconService,
+    /** Whether *Confirm before downloading a site icon* is on (network-on-request M3, T4). */
+    private val confirmIconTaps: () -> Boolean,
     /** Monotonic clock of the refresh spinner's minimum spin. */
     private val clock: () -> Long = monotonicMillis,
     /** Wall clock for deleted_at, as `CredentialListViewModel`'s (passkey-trash §0.2). */
@@ -333,11 +335,11 @@ class CodesViewModel(
     }
 
     /**
-     * Sets or removes the code's domain (M30, §10.4): re-checked here with [EntryText.domain], refused
-     * for a ghost; the write clears the icon, and a remaining domain gets one background favicon fetch.
-     * [input] is never logged.
+     * Sets or removes the code's domain: re-checked here with [EntryText.domain], refused for a ghost; an
+     * unchanged domain writes nothing (network-on-request T12), a changed one clears the icon; only with
+     * [download] is the icon fetched once (network-on-request M7). [input] is never logged.
      */
-    fun setDomain(entity: TotpEntity, input: String) {
+    fun setDomain(entity: TotpEntity, input: String, download: Boolean) {
         val id = entity.id
         val id8 = id.take(8)
         viewModelScope.launch(Dispatchers.IO) {
@@ -353,16 +355,20 @@ class CodesViewModel(
                     return@launch
                 }
             }
-            try {
-                if (repository.setDomain(id, host) == 0) {
-                    Log.i(TAG, "domain: code $id8 gone or in the trash")
+            if (host != entity.domain) {
+                try {
+                    if (repository.setDomain(id, host) == 0) {
+                        Log.i(TAG, "domain: code $id8 gone or in the trash")
+                        return@launch
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "domain of code $id8 failed", e)
                     return@launch
                 }
-            } catch (e: Exception) {
-                Log.w(TAG, "domain of code $id8 failed", e)
-                return@launch
             }
-            host?.let { favicons.fetchOnce(it, id, FAVICON_LABEL) { png -> repository.setIcon(id, png) } }
+            if (download && host != null) {
+                favicons.fetchOnce(host, id, FAVICON_LABEL) { png -> repository.setIcon(id, png) }
+            }
         }
     }
 
@@ -371,7 +377,9 @@ class CodesViewModel(
      * main thread by the management header. Needs a domain; a tap while the same code is in flight is
      * ignored, and the spinner shows at least its minimum time.
      */
-    fun refreshIcon(entity: TotpEntity) {
+    fun refreshIcon(entity: TotpEntity, confirmed: Boolean) {
+        // As in CredentialListViewModel (network-on-request T4).
+        if (confirmIconTaps() && !confirmed) { Log.w(TAG, "icon refresh refused: not confirmed"); return }
         val id = entity.id
         val host = entity.domain ?: return
         if (id in _refreshing.value) return                    // main thread

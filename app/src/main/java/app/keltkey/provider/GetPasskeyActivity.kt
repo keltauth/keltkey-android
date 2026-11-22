@@ -77,6 +77,7 @@ class GetPasskeyActivity : FragmentActivity() {
             val client = container.callerVerifier.verify(
                 request.callingAppInfo, options.rpId, ClientDataJson.TYPE_GET, options.challenge,
                 option.clientDataHash,
+                consent = { rpId, pkg -> askAppCheck(this, rpId, pkg) { status = it } },
             )
             if (client.rpId != row.rpId) {
                 throw AuthenticatorException(Reason.OriginMismatch, "verified rpId does not match credential")
@@ -112,12 +113,12 @@ class GetPasskeyActivity : FragmentActivity() {
     private fun fail(e: AuthenticatorException) {
         ProviderErrors.log("GetPasskeyActivity", e)
         val exception = ProviderErrors.toGetException(e)
-        val message = ProviderErrors.message(e.reason)
-        if (message == null) {
+        val text = ProviderErrors.message(e)
+        if (text == null) {
             finishWith(exception)
         } else {
             pendingError = exception
-            status = ProviderStatus.Failed(getString(message))
+            status = ProviderStatus.Failed(getString(text.id, *text.args.toTypedArray()))
         }
     }
 

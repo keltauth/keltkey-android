@@ -5,6 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.keltkey.authenticator.AuthenticatorException
 import app.keltkey.authenticator.AuthenticatorException.Reason
+import app.keltkey.authenticator.Refusal
+import app.keltkey.net.GENERIC_USER_AGENT
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -17,6 +19,8 @@ import javax.net.ssl.HttpsURLConnection
 /**
  * Digital Asset Links check for native callers (design §9): the RP's assetlinks.json must name the
  * caller's package and signing-certificate fingerprint. No cache; fails closed when offline.
+ * Called only by [CallerVerifier] after the user allowed the check for this site and app
+ * (network-on-request M4). Sends [GENERIC_USER_AGENT] (M6).
  */
 class DigitalAssetLinks {
 
@@ -26,12 +30,17 @@ class DigitalAssetLinks {
             matches(body, packageName, fingerprint(certSha256))
         } catch (e: JSONException) {
             Log.w(TAG, "DAL: malformed assetlinks.json for rpId=$rpId package=$packageName")
-            throw AuthenticatorException(Reason.CallerNotVerified, "assetlinks.json malformed", e)
+            throw AuthenticatorException(
+                Reason.CallerNotVerified, "assetlinks.json malformed", e, Refusal.AppNotLinked(packageName, rpId),
+            )
         }
         if (!ok) {
             Log.w(TAG, "DAL: no matching statement for rpId=$rpId package=$packageName")
-            throw AuthenticatorException(Reason.CallerNotVerified, "app not linked to rpId")
+            throw AuthenticatorException(
+                Reason.CallerNotVerified, "app not linked to rpId", refusal = Refusal.AppNotLinked(packageName, rpId),
+            )
         }
+        Log.i(TAG, "DAL: $packageName linked to $rpId")
     }
 
     private fun fetch(rpId: String, packageName: String): String {
@@ -40,6 +49,8 @@ class DigitalAssetLinks {
             conn.connectTimeout = TIMEOUT_MS
             conn.readTimeout = TIMEOUT_MS
             conn.instanceFollowRedirects = false
+            conn.useCaches = false
+            conn.setRequestProperty("User-Agent", GENERIC_USER_AGENT) // network-on-request M6
             val status = conn.responseCode
             if (status != 200) unavailable(rpId, packageName, "HTTP $status")
             conn.inputStream.use { input ->
@@ -55,7 +66,9 @@ class DigitalAssetLinks {
             }
         } catch (e: IOException) {
             Log.w(TAG, "DAL: fetch failed for rpId=$rpId package=$packageName", e)
-            throw AuthenticatorException(Reason.AssetLinksUnavailable, "assetlinks.json unavailable", e)
+            throw AuthenticatorException(
+                Reason.AssetLinksUnavailable, "assetlinks.json unavailable", e, Refusal.AppListUnavailable(rpId),
+            )
         } finally {
             conn.disconnect()
         }
@@ -63,7 +76,9 @@ class DigitalAssetLinks {
 
     private fun unavailable(rpId: String, packageName: String, why: String): Nothing {
         Log.w(TAG, "DAL: $why for rpId=$rpId package=$packageName")
-        throw AuthenticatorException(Reason.AssetLinksUnavailable, "assetlinks.json unavailable: $why")
+        throw AuthenticatorException(
+            Reason.AssetLinksUnavailable, "assetlinks.json unavailable: $why", refusal = Refusal.AppListUnavailable(rpId),
+        )
     }
 
     companion object {

@@ -10,8 +10,10 @@ import kotlinx.coroutines.withContext
 import app.keltkey.data.CredentialRepository
 
 /**
- * The background favicon attempts after a registration or a code's domain change, and the manual
- * refreshes (favicon-display-name D9, T3, design §6.8; totp-codes T20). The write is a parameter,
+ * The favicon attempts, each started by a user action or answer (network-on-request §12): a tap on an
+ * icon, confirmed or with the confirmation turned off ([refresh]), *Download* in the list of missing site
+ * icons and the *Edit domain* tick ([fetchOnce]), and the ticks after saving a code ([applyCodeIconOffer]). Nothing here decides
+ * to fetch on its own (favicon-display-name T3, design §6.8; totp-codes T20). The write is a parameter,
  * so passkeys and TOTP codes share one attempt. Never throws into the caller; logs hosts only,
  * never paths or queries.
  */
@@ -20,15 +22,10 @@ class FaviconService(
     private val repository: CredentialRepository,
     private val scope: CoroutineScope,
 ) {
-    /** Returns at once; the fetch runs on [scope]. */
-    fun fetchAfterRegistration(credentialId: String, rpId: String) {
-        fetchOnce(rpId, credentialId, REGISTRATION) { repository.setIcon(credentialId, it) }
-    }
-
     /**
      * One manual refresh of a passkey's icon (favicon-manual-refresh M1, T3). Suspends until the
      * attempt is over, so the caller can show a spinner for exactly that long; never throws into the
-     * caller; reports the outcome only to logcat, like the registration path (M5).
+     * caller; reports the outcome only to logcat (M5).
      */
     suspend fun refresh(credentialId: String, rpId: String) {
         refresh(rpId, credentialId, REFRESH) { repository.setIcon(credentialId, it) }
@@ -130,7 +127,6 @@ class FaviconService(
 
     private companion object {
         const val TAG = "KeltKey"
-        const val REGISTRATION = "Favicon"
         const val REFRESH = "Favicon refresh"
         const val CODE_OFFER = "Icon offer"
     }

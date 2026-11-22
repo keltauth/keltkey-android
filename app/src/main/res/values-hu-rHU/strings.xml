@@ -21,7 +21,11 @@
     <string name="error_unsupported_algorithm">Ez a webhely nem fogadja el a KeltKey által használt kulcstípust (ES256).</string>
     <string name="error_credential_excluded">A KeltKey már tárol azonosítókulcsot ehhez a fiókhoz ezen a webhelyen.</string>
     <string name="error_caller_not_verified">A KeltKey nem tudta ellenőrizni, hogy a kérést küldő alkalmazás ehhez a webhelyhez tartozik-e, ezért elutasította a kérést.</string>
-    <string name="error_asset_links_unavailable">A KeltKey nem tudta ellenőrizni a webhely alkalmazáslinkjeit. Győződjön meg arról, hogy van internetkapcsolat, majd próbálja újra.</string>
+    <string name="error_untrusted_browser">A KeltKey nem fogad el azonosítókulcs-kéréseket a(z) „%1$s” böngészőtől, mert az nem szerepel a KeltKey megbízható böngészőinek listáján.</string>
+    <string name="error_origin_outside_site">A(z) %1$s webhely nem használhat azonosítókulcsot a(z) %2$s számára, ezért a KeltKey elutasította a kérést.</string>
+    <string name="error_several_signers">A KeltKey nem fogad el azonosítókulcs-kéréseket a(z) „%1$s” alkalmazástól, mert több tanúsítvánnyal van aláírva, amit a KeltKey nem támogat.</string>
+    <string name="error_app_not_linked">A KeltKey nem tudta ellenőrizni, hogy a(z) „%1$s” alkalmazás a(z) %2$s webhelyhez tartozik-e, ezért elutasította a kérést.</string>
+    <string name="error_asset_links_unavailable">A KeltKey nem tudta letölteni a(z) %1$s alkalmazáslistáját. Győződjön meg arról, hogy van internetkapcsolat, majd próbálja újra.</string>
     <string name="error_no_screen_lock">A KeltKey működéséhez képernyőzár (PIN-kód, minta vagy jelszó) szükséges. Állítson be egyet a telefon Beállítások alkalmazásában, majd próbálja újra.</string>
     <string name="error_not_allowed">Az ellenőrzés sikertelen volt, vagy túllépte az időkorlátot. Próbálja újra később.</string>
     <string name="error_key_invalidated">Az Android megsemmisítette ezt az azonosítókulcsot, amikor eltávolították a képernyőzárat. Törölje a KeltKey alkalmazásban, és regisztráljon egy újat.</string>
@@ -64,7 +68,7 @@
     <string name="attestation_heading">Tanúsítás</string>
     <string name="attestation_toggle">Tanúsítás küldése, ha egy webhely kéri</string>
     <string name="attestation_explanation">Ha be van kapcsolva, a(z) %1$s igazolja a webhelynek, hogy az Ön azonosítókulcsa a telefon biztonsági chipjében (StrongBox) vagy megbízható végrehajtási környezetében (TEE) tárolódik, és nem exportálható, ahogyan egy fizikai biztonsági kulcs is teszi. Ehhez a telefon saját tanúsítványával aláírja a regisztrációt, ahogy bármely biztonsági chip. A tanúsítást megkapó webhelyek megállapíthatják, hogy több azonosítókulcsot ugyanazon a telefonon regisztráltak.</string>
-    <string name="attestation_explanation_turn_off">Ha ezt nem szeretné, kapcsolja ki a tanúsítást, mielőtt regisztrál egy webhelyen. A(z) %1$s ekkor már nem pontosan úgy működik, mint egy fizikai biztonsági kulcs, mert nem kínál tanúsítást. Ha egy webhely emiatt elutasítja a regisztrációt, kapcsolja be a tanúsítást, és próbálja újra.</string>
+    <string name="attestation_explanation_turn_off">A tanúsítás telepítés után ki van kapcsolva. Amíg ki van kapcsolva, a(z) %1$s nem pontosan úgy működik, mint egy fizikai biztonsági kulcs, mert nem kínál tanúsítást. Ha egy webhely emiatt elutasít egy regisztrációt, kapcsolja be a tanúsítást, és próbálja újra.</string>
     <string name="no_credential_manager_heading">A Credential Manager nem érhető el</string>
     <string name="no_credential_manager">Ez a telefon nem biztosítja az Android Credential Manager szolgáltatását, amelyre a(z) %1$s alkalmazásnak szüksége van ahhoz, hogy azonosítókulcs-szolgáltatóként működjön, ezért a(z) %1$s jelenleg nem használható.</string>
     <string name="no_credential_manager_hint">Megpróbálhatja újraindítani a telefont. Ha ez nem segít, keressen Android-frissítést, vagy kérdezze meg a telefon gyártóját, hogy támogatja-e a Credential Manager szolgáltatást.</string>
@@ -240,8 +244,6 @@
     <string name="received_batch_progress">Az exportálás %2$d QR-kódjából %1$d beolvasva. A hiányzókat a kamerával vagy képekből adja hozzá.</string>
     <string name="picture_delete_code">Most törölje ennek a QR-kódnak a képét: tartalmazza a titkos kulcsot.</string>
     <string name="picture_reminder_ok">OK</string>
-    <string name="icon_offer_title">Webhely ikonja</string>
-    <string name="icon_offer_image">Ez a kód ikonként egy képet ad meg itt: %1$s.</string>
     <string name="icon_offer_download">Ikon letöltése</string>
     <string name="icon_offer_download_of">Ikon letöltése innen: %1$s</string>
     <string name="icon_offer_set_domain">Domain beállítása erre: %1$s</string>
@@ -406,7 +408,7 @@
     <string name="app_privacy_responsible_heading">Fejlesztő</string>
     <string name="app_privacy_responsible">A KeltKeyt {name} fejleszti. Kapcsolat: <a href="mailto:{contact}">{contact}</a>.</string>
     <string name="app_privacy_short_heading">A legfontosabb</string>
-    <string name="app_privacy_short">A KeltKey nem használ saját szervert, így KeltKey-fiókok sincsenek. Az alkalmazás nem tartalmaz analitikát, hirdetést, sem harmadik féltől származó követést vagy hibajelentést. A fejlesztő semmilyen adatot nem kap az alkalmazástól.</string>
+    <string name="app_privacy_short">A KeltKey nem használ saját szervert, így KeltKey-fiókok sincsenek. Az alkalmazás nem tartalmaz analitikát, hirdetést, sem harmadik féltől származó szolgáltatást követéshez vagy hibajelentéshez. A fejlesztő semmilyen adatot nem kap az alkalmazástól.</string>
     <string name="app_privacy_phone_heading">Adatok a telefonján</string>
     <string name="app_privacy_phone_only">A KeltKey az azonosítókulcsait és TOTP-kódjait csak a telefonján tárolja.</string>
     <string name="app_privacy_phone_chip">Maguk a kulcsok a telefonja biztonsági chipjében (StrongBox) vagy megbízható végrehajtási környezetében (TEE) tárolódnak, és soha nem hagyják el azt.</string>
@@ -415,22 +417,25 @@
     <string name="app_privacy_phone_codes_heading">Kódadatok</string>
     <string name="app_privacy_phone_codes">Egy TOTP-kódnál a KeltKey a következő adatokat tárolja a telefonján, a StrongBoxon vagy a TEE-n kívül: a kibocsátót, a fiók nevét, a nevet, a domaint és az ikont, a kód beállításait (algoritmus, számjegyek, időtartam), a hozzáadás módját (kamera, galéria, megosztott, begépelt vagy importált), azt, hogy a kulcsa a StrongBoxban vagy a TEE-ben van-e, valamint ugyanazt a három időpontot, mint egy azonosítókulcsnál.</string>
     <string name="app_privacy_phone_settings_heading">Beállítások és egyéb alkalmazásadatok</string>
-    <string name="app_privacy_phone_settings">A KeltKey tárolja az Ön beállításait és néhány saját állapotát is: a KeltKey beállításakor megerősített szöveget és annak időpontját, azt, hogy kért-e már kamerahozzáférést, a telefonja Android-buildjét, azt, hogy a StrongBox működik-e a telefonján, valamint azt, hogy mikor kell egy kimásolt kódot törölni a vágólapról.</string>
+    <string name="app_privacy_phone_settings">A KeltKey tárolja az Ön beállításait és néhány saját állapotát is: a KeltKey beállításakor megerősített szöveget és annak időpontját, azt, hogy kért-e már kamerahozzáférést, a telefonja Android-buildjét, azt, hogy a StrongBox működik-e a telefonján, azt, hogy mikor kell egy kimásolt kódot törölni a vágólapról, azt, hogy kér-e megerősítést webhelyikon letöltése előtt, azt, hogy mely webhelyeknél és alkalmazásoknál engedélyezte a KeltKeynek a webhely alkalmazáslistájának letöltését, valamint azt, hogy jöttek-e létre azonosítókulcsok azóta, hogy utoljára jelezte az új, webhelyikon nélküli azonosítókulcsokat.</string>
     <string name="app_privacy_phone_deletion_heading">Biztonsági mentés és törlés</string>
     <string name="app_privacy_phone_backup">Az alkalmazás biztonsági mentése és az eszközök közötti adatátvitel ki van kapcsolva a KeltKey esetében, így ezekből az adatokból semmi sem kerül felhőbeli biztonsági mentésbe vagy másik telefonra. A KeltKey eltávolítása vagy a „Tárhely törlése” lehetőség használata rajta az összes adatot törli, és velük együtt a StrongBoxban vagy a TEE-ben lévő kulcsokat is. Senki sem tudja visszaállítani őket, még a fejlesztő sem. Ezért gondoskodjon arról, hogy minden fiókjába, amelyet a KeltKeyjel használ, más módon is be tudjon jelentkezni.</string>
     <string name="app_privacy_phone_trash">A kukába áthelyezett bejegyzés 30 nap után véglegesen törlődik, vagy azonnal, ha a „Törlés most” gombra koppint.</string>
     <string name="app_privacy_network_heading">Hálózati kapcsolatok</string>
-    <string name="app_privacy_network_intro">A KeltKey csak két célból kapcsolódik az internethez, mindkét esetben HTTPS-en keresztül, közvetlenül a telefonjáról:</string>
-    <string name="app_privacy_network_assetlinks_heading">Egy alkalmazás ellenőrzése</string>
-    <string name="app_privacy_network_assetlinks">Ha egy alkalmazás a telefonján (nem böngésző) azonosítókulcs létrehozását vagy használatát kéri a KeltKeytől, a KeltKey letölti a https://&lt;site&gt;/.well-known/assetlinks.json fájlt az adott webhelyről (Digital Asset Links), hogy ellenőrizze, az alkalmazás a webhelyhez tartozik-e. A kérés az Android szabványos User-Agent fejlécét tartalmazza, amely megnevezi az Android verzióját, a telefon modelljét és buildjét, cookie-t pedig nem tartalmaz. Az átirányításokat a KeltKey nem követi.</string>
+    <string name="app_privacy_network_intro">A KeltKey csak akkor kapcsolódik az internethez, ha Ön kéri: egy webhelyikon vagy egy webhely alkalmazáslistájának letöltéséhez. HTTPS-en keresztül, közvetlenül a telefonjáról kapcsolódik, harmadik fél szolgáltatása nélkül. Minden kiszolgáló, amelyhez kapcsolódik, megtudja a telefonja IP-címét és az időpontot, és erre az adott kiszolgáló saját adatvédelmi szabályzata vonatkozik. Minden kérés rögzített, általános User-Agent fejlécet tartalmaz, amely nem nevez meg Android-verziót vagy telefonmodellt, cookie-t pedig nem tartalmaz.</string>
     <string name="app_privacy_network_icons_heading">Webhelyikonok</string>
-    <string name="app_privacy_network_icons">Azonosítókulcs létrehozása után, valamint amikor az ikonjára koppint, a KeltKey letölti a webhely ikonját. TOTP-kódnál a KeltKey csak akkor tölt le ikont, amikor megadja vagy módosítja a kód domainjét, amikor frissíti az ikonját, és amikor mentés után bejelöli az „Ikon letöltése” lehetőséget. Ha a kód QR-kódja egy képet nevez meg ikonként, ez a letöltés a képet a QR-kódban megnevezett kiszolgálóról tölti le, amely nem feltétlenül a webhely. Ezek a kérések ehhez a kiszolgálóhoz vagy a webhelyhez, valamint az általuk megnevezett bármely átirányítási vagy ikonkiszolgálóhoz jutnak el. Rögzített, általános User-Agent fejlécet tartalmaznak, amely nem nevez meg Android-verziót vagy telefonmodellt, cookie-t pedig nem tartalmaznak.</string>
-    <string name="app_privacy_network_site">Mindkét esetben minden kiszolgáló, amelyhez a KeltKey kapcsolódik, megtudja a telefonja IP-címét és az időpontot. Harmadik fél szolgáltatása nem vesz részt ebben.</string>
+    <string name="app_privacy_network_icons">A KeltKey akkor tölt le egy webhelyikont, ha Ön:</string>
+    <string name="app_privacy_network_icons_tap">egy azonosítókulcs vagy kód részleteinél az ikonra koppint, és megerősíti a letöltést (nincs megerősítés, ha kikapcsolta a(z) „Megerősítés kérése webhelyikon letöltése előtt” beállítást a KeltKey Beállítások lapján)</string>
+    <string name="app_privacy_network_icons_list">a hiányzó webhelyikonok listájában a „Letöltés” gombra koppint (a lista az új azonosítókulcsokról szóló üzenetből vagy a KeltKey Beállítások lapjáról nyitható meg)</string>
+    <string name="app_privacy_network_icons_code">egy kód mentése után vagy a domainjének szerkesztése közben bejelöli a letöltés jelölőnégyzetét</string>
+    <string name="app_privacy_network_icons_where">Ezen esetek mindegyikében a letöltés ahhoz a kiszolgálóhoz megy, amelyet ott lát, ahol kéri: a párbeszédablakban, vagy ha kihagyta a megerősítést, a bejegyzés részleteinél látható webhelyhez vagy domainhez. A KeltKey a szülődomaint is megpróbálhatja (login.example.com esetén example.com), és, ahogy egy böngésző is tenné, bármely kiszolgálót, amelyre az adott webhely továbbküldi.</string>
+    <string name="app_privacy_network_assetlinks_heading">Egy alkalmazás ellenőrzése</string>
+    <string name="app_privacy_network_assetlinks">Ha egy alkalmazás (nem böngésző) azonosítókulcsot szeretne létrehozni vagy használni, a KeltKey megkérdezi, hogy letöltheti-e a webhely alkalmazáslistáját annak ellenőrzésére, hogy az alkalmazás a webhelyhez tartozik-e. Ha az „Engedélyezés” gombra koppint, a KeltKey most letölti a listát, és minden alkalommal, amikor ez az alkalmazás azonosítókulcsot hoz létre vagy használ ehhez a webhelyhez, amíg vissza nem állítja az engedélyezett alkalmazás-ellenőrzéseket a KeltKey Beállítások lapján. A lista a https://&lt;site&gt;/.well-known/assetlinks.json fájl (Digital Asset Links); az átirányításokat a KeltKey nem követi. Hogy a kérdésben megmutassa az alkalmazás nevét, a KeltKey lekéri azt az Androidtól; a nevet nem tárolja, és semmit sem tárol vagy küld a többi alkalmazásáról.</string>
     <string name="app_privacy_passkeys_heading">Hogyan kezeli a KeltKey az azonosítókulcsokat</string>
     <string name="app_privacy_passkeys_key">Az azonosítókulcs titkos kulcsa a StrongBoxban vagy a TEE-ben jön létre, és soha nem hagyhatja el azt. Még a KeltKey sem tudja kiolvasni, ezért nem menthető fájlba vagy adatbázisba, nem naplózható és nem helyezhető a vágólapra.</string>
     <string name="app_privacy_passkeys_counter">A webhely minden bejelentkezéskor megkapja az azonosítókulcs aláírásszámlálóját, amelyből megtudja, hányszor használták ezt az azonosítókulcsot nála. Minden azonosítókulcsnak saját számlálója van, így a webhelyek ennek alapján nem tudják összekapcsolni az Ön azonosítókulcsait.</string>
     <string name="app_privacy_attestation_heading">Tanúsítás</string>
-    <string name="app_privacy_attestation_chain">Egyes webhelyek igazolást kérnek arról, hogy az azonosítókulcs titkos kulcsa biztonságos hardverben tárolódik. Ha a KeltKey Beállítások lapján be van kapcsolva a „Tanúsítás küldése, ha egy webhely kéri” beállítás, a KeltKey az azonosítókulcs létrehozásakor az Androidtól származó tanúsítványláncot küld; egyébként nem küldi el. A lánc nem tartalmaz sorozatszámot vagy más eszközazonosítót. Megmutatja a webhelynek a kulcs biztonsági szintjét (StrongBox vagy TEE), az Android verzióját és a biztonsági javítócsomag szintjét, azt, hogy a telefon szoftvere ellenőrzött-e, valamint azt, hogy a kulcs a KeltKeyhez tartozik.</string>
+    <string name="app_privacy_attestation_chain">Egyes webhelyek igazolást kérnek arról, hogy az azonosítókulcs titkos kulcsa biztonságos hardverben tárolódik. A KeltKey Beállítások lapján található „Tanúsítás küldése, ha egy webhely kéri” kapcsoló telepítés után ki van kapcsolva. Ha be van kapcsolva, a KeltKey az azonosítókulcs létrehozásakor az Androidtól származó tanúsítványláncot küld; egyébként nem küldi el. A lánc nem tartalmaz sorozatszámot vagy más eszközazonosítót. Megmutatja a webhelynek a kulcs biztonsági szintjét (StrongBox vagy TEE), az Android verzióját és a biztonsági javítócsomag szintjét, azt, hogy a telefon szoftvere ellenőrzött-e, valamint azt, hogy a kulcs a KeltKeyhez tartozik.</string>
     <string name="app_privacy_attestation_linkable">Újabb telefonokon a tanúsítást megkapó webhelyek egy ideig megállapíthatják, hogy több azonosítókulcs ugyanarról a telefonról származik. A beállítás kikapcsolása ezt megakadályozza az új azonosítókulcsoknál.</string>
     <string name="app_privacy_android_heading">Android- és Google-szolgáltatások</string>
     <string name="app_privacy_android">Az Android Credential Manager szolgáltatása továbbítja a KeltKeynek a telefonján lévő alkalmazások és böngészők bejelentkezési kéréseit. Ha QR-kóddal jelentkezik be egy számítógépen, a kapcsolatot az Android és a Google Play-szolgáltatások biztosítják; a KeltKey csak az azonosítókulcsot adja. Azt, hogy az Android és a Google Play-szolgáltatások hogyan kezelik az adatokat, a <a href="https://policies.google.com/privacy">Google adatvédelmi tájékoztatója</a> ismerteti.</string>
@@ -442,6 +447,43 @@
     <string name="app_privacy_camera">A KeltKey csak a TOTP-kód hozzáadására szolgáló képernyőn kér kamerahozzáférést. A kameraképkockákat, valamint azokat a képeket, amelyeket megoszt a KeltKeyjel vagy kiválaszt benne, a telefonján olvassa be a QR-kódjuk dekódolásához, és soha nem tárolja vagy küldi el őket.</string>
     <string name="app_privacy_log_heading">Rendszernapló</string>
     <string name="app_privacy_log">A KeltKey diagnosztikai üzeneteket ír a telefonján az Android rendszernaplójába. Ezek tartalmazhatnak webhelycímeket, azoknak az alkalmazásoknak a csomagnevét, amelyek azonosítókulcsot kérnek a KeltKeytől, az Ön azonosítókulcsainak és TOTP-kódjainak rövidített azonosítóit, valamint hibarészleteket, amelyek maguk is tartalmazhatnak címet és egyéb részleteket, titkos kulcsokat azonban soha. A KeltKey ezeket sehová sem küldi el, és nem tudja törölni őket; a telefon újraindítása törli őket.</string>
+    <string name="app_privacy_controller_heading">Felelősség a GDPR szerint</string>
+    <string name="app_privacy_controller_developer">A fejlesztő semmilyen adatot nem kap az alkalmazástól, nem dönt arról, hogyan használják, és a GDPR szerint nem adatkezelő az alkalmazás által kezelt adatok tekintetében.</string>
+    <string name="app_privacy_controller_self">Ha a KeltKeyt saját maga telepíti és használja, magáncélra vagy saját vállalkozásához, egyedül Ön dönt arról, hogyan használja. Magáncélú használatra a GDPR nem vonatkozik; saját vállalkozása esetében Ön az adatkezelő.</string>
+    <string name="app_privacy_controller_org">Ha a KeltKeyt egy szervezet, például a munkáltatója számára használja, ezért a használatért a GDPR szerint ez a szervezet felelős. Kérje el tőle az adatvédelmi tájékoztatóját.</string>
     <string name="app_privacy_changes_heading">Változások</string>
-    <string name="app_privacy_updated">Utolsó frissítés: 2026. november 20.</string>
+    <string name="app_privacy_updated">Utolsó frissítés: 2026. november 22.</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">Engedélyezés</string>
+    <string name="download">Letöltés</string>
+    <string name="download_count">Letöltés (%d)</string>
+    <string name="icon_tap_title">Letöltés megerősítése</string>
+    <string name="icon_tap_body">Forrás: %1$s</string>
+    <string name="icon_tap_skip_confirmation">A megerősítés kihagyása a jövőbeli ikonkoppintásoknál</string>
+    <string name="passkey_icons_snackbar">Új azonosítókulcsok webhelyikon nélkül</string>
+    <string name="passkey_icons_show">Megjelenítés</string>
+    <string name="passkey_icons_offer_title">Hiányzó webhelyikonok</string>
+    <string name="passkey_icons_offer_body">Válassza ki, mely webhelyekről töltsön le:</string>
+    <string name="passkey_icons_offer_all">Összes</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="one">%1$s (%2$d azonosítókulcs)</item>
+        <item quantity="other">%1$s (%2$d azonosítókulcs)</item>
+    </plurals>
+    <string name="after_save_title">Kód mentve</string>
+    <string name="after_save_also">Ebből a kódból még:</string>
+    <string name="after_save_skip">Kihagyás</string>
+    <string name="after_save_apply">Alkalmazás</string>
+    <string name="app_check_title">Letölti a(z) %1$s alkalmazáslistáját?</string>
+    <string name="app_check_body">A(z) „%1$s” alkalmazás azonosítókulcsot szeretne használni a következőhöz: %2$s. Annak ellenőrzéséhez, hogy ez az alkalmazás a(z) %2$s webhelyhez tartozik-e, a KeltKey letölti a(z) %2$s alkalmazáslistáját most és minden alkalommal, amikor ez az alkalmazás azonosítókulcsot hoz létre vagy használ ehhez a webhelyhez.</string>
+    <string name="app_check_question">Engedélyezi most és a jövőben?</string>
+    <string name="settings_icons_heading">Webhelyikonok</string>
+    <string name="settings_icon_taps_explanation">Ha egy azonosítókulcs vagy kód részleteinél a webhely ikonjára koppint, a(z) %1$s letölti az aktuális ikont az adott webhelyről. Ha ez a kapcsoló be van kapcsolva, előbb megerősítést kér.</string>
+    <string name="settings_icon_taps_toggle">Megerősítés kérése webhelyikon letöltése előtt</string>
+    <string name="settings_icons_missing">Azonosítókulcsok webhelyikon nélkül: %d</string>
+    <string name="settings_app_checks_heading">Alkalmazás-ellenőrzések</string>
+    <string name="settings_app_checks_explanation">Ha egy alkalmazás (nem böngésző) azonosítókulcsot szeretne használni, a(z) %1$s webhelyenként és alkalmazásonként egyszer megkérdezi, hogy letöltheti-e az adott webhely alkalmazáslistáját. Ezután minden alkalommal letölti a listát, amikor az alkalmazás azonosítókulcsot hoz létre vagy használ a webhelyhez. A „Visszaállítás” hatására a(z) %1$s minden alkalmazásnál újra rákérdez.</string>
+    <string name="settings_app_checks_label">Engedélyezett alkalmazás-ellenőrzések</string>
+    <string name="settings_app_checks_reset">Visszaállítás</string>
+    <string name="settings_app_checks_reset_a11y">Engedélyezett alkalmazás-ellenőrzések visszaállítása</string>
 </resources>

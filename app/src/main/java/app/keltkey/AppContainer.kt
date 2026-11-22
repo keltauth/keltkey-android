@@ -25,9 +25,11 @@ import app.keltkey.totp.TotpKeyCleanup
 import app.keltkey.totp.TotpKeyStore
 import app.keltkey.totp.TotpSettings
 import app.keltkey.ui.ReceivedInbox
+import app.keltkey.verification.AppCheckPermissions
 import app.keltkey.verification.CallerVerifier
 import app.keltkey.verification.DigitalAssetLinks
 import app.keltkey.verification.PrivilegedAllowlist
+import app.keltkey.verification.SharedPreferencesAppCheckStorage
 
 /** Manual dependency wiring: lazy singletons, reached via `(applicationContext as KeltKeyApplication).container`. */
 class AppContainer(context: Context) {
@@ -47,7 +49,11 @@ class AppContainer(context: Context) {
     val settings: AppSettings by lazy { AppSettings(appContext) }
     val allowlist: PrivilegedAllowlist by lazy { PrivilegedAllowlist(appContext) }
     val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks() }
-    val callerVerifier: CallerVerifier by lazy { CallerVerifier(allowlist, assetLinks) }
+    /** The (site, app) permissions for app checks (network-on-request M4, T5). */
+    val appCheckPermissions: AppCheckPermissions by lazy {
+        AppCheckPermissions(SharedPreferencesAppCheckStorage(appContext))
+    }
+    val callerVerifier: CallerVerifier by lazy { CallerVerifier(allowlist, assetLinks, appCheckPermissions) }
 
     /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup, StrongBox probe). Never cancelled; dies with the process. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -75,5 +81,5 @@ class AppContainer(context: Context) {
     val codeClipboard: CodeClipboard by lazy {
         CodeClipboard(appContext, appContext.getSharedPreferences("clipboard", Context.MODE_PRIVATE))
     }
-    val authenticator: Authenticator by lazy { Authenticator(appContext, keyStore, repository, settings, faviconService) }
+    val authenticator: Authenticator by lazy { Authenticator(appContext, keyStore, repository, settings) }
 }

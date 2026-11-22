@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Used for (1) the Digital Asset Links check of native-app callers and (2) one favicon fetch after each registration, and the favicon fetch for a TOTP code's domain after the domain is set or changed: the phone contacts the site over HTTPS (and any redirect or icon host it names), which reveals the phone's IP address and the time of the registration or domain change to those hosts. No third-party service. -->
+    <!-- Used only at the user's request: (1) the Digital Asset Links check of a native app, after the user allowed it for that site and app (network-on-request M4), and (2) site icons, when the user taps an icon and confirms (no confirmation if it is turned off), taps Download in the list of missing site icons, ticks the download box of the Edit domain dialog, or ticks the download box after saving a code. Each contacted host learns the phone's IP address and the time. No third-party service. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Requested only by the camera screen for adding a TOTP code, never at start and never for passkeys (totp-codes M32, M35). Frames are decoded on the phone and never stored or sent. -->
     <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Only so that the app-check question can name the asking app by its label instead of its package name (network-on-request M14). KeltKey reads only the label of the app that asks, and shows it only: never stored or logged. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <!-- Not required: phones without a camera install KeltKey and add codes on the text screen (totp-codes §7.2). -->
     <uses-feature

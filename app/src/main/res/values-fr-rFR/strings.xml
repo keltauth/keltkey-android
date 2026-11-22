@@ -21,7 +21,11 @@
     <string name="error_unsupported_algorithm">Ce site Web n’accepte pas le type de clé utilisé par KeltKey (ES256).</string>
     <string name="error_credential_excluded">KeltKey dispose déjà d’une clé d’accès pour ce compte sur ce site Web.</string>
     <string name="error_caller_not_verified">KeltKey n’a pas pu vérifier que l’application à l’origine de la demande appartient à ce site Web et a donc refusé la demande.</string>
-    <string name="error_asset_links_unavailable">KeltKey n’a pas pu vérifier les liens d’application du site Web. Vérifiez votre connexion Internet, puis réessayez.</string>
+    <string name="error_untrusted_browser">KeltKey n’accepte pas les demandes de clé d’accès du navigateur « %1$s », car il ne figure pas sur la liste des navigateurs de confiance de KeltKey.</string>
+    <string name="error_origin_outside_site">Le site Web %1$s n’est pas autorisé à utiliser une clé d’accès pour %2$s. KeltKey a donc refusé la demande.</string>
+    <string name="error_several_signers">KeltKey n’accepte pas les demandes de clé d’accès de l’application « %1$s », car elle est signée avec plusieurs certificats, ce que KeltKey ne prend pas en charge.</string>
+    <string name="error_app_not_linked">KeltKey n’a pas pu vérifier que l’application « %1$s » appartient à %2$s et a donc refusé la demande.</string>
+    <string name="error_asset_links_unavailable">KeltKey n’a pas pu télécharger la liste d’applications de %1$s. Vérifiez votre connexion Internet, puis réessayez.</string>
     <string name="error_no_screen_lock">KeltKey nécessite un verrouillage de l’écran (code PIN, schéma ou mot de passe). Configurez-en un dans les Paramètres du téléphone, puis réessayez.</string>
     <string name="error_not_allowed">La vérification a échoué ou le délai a expiré. Veuillez réessayer plus tard.</string>
     <string name="error_key_invalidated">Android a détruit cette clé d’accès lors de la suppression du verrouillage de l’écran. Supprimez-la dans KeltKey et enregistrez-en une nouvelle.</string>
@@ -64,7 +68,7 @@
     <string name="attestation_heading">Attestation</string>
     <string name="attestation_toggle">Envoyer l’attestation quand un site la demande</string>
     <string name="attestation_explanation">Lorsque cette option est activée, %1$s prouve à un site que votre clé d’accès est conservée dans la puce de sécurité (StrongBox) de votre téléphone ou dans son environnement d’exécution sécurisé (TEE) et ne peut pas être exportée, exactement comme le fait une clé de sécurité physique. Pour cela, votre téléphone signe l’enregistrement avec son propre certificat, comme le fait toute puce de sécurité. Les sites qui reçoivent cette attestation peuvent parfois déterminer que plusieurs clés d’accès ont été enregistrées sur le même téléphone.</string>
-    <string name="attestation_explanation_turn_off">Si vous ne le souhaitez pas, désactivez l’attestation avant de vous inscrire sur un site. %1$s ne se comporte alors plus exactement comme une clé de sécurité physique, car il ne propose plus d’attestation. Si un site refuse l’enregistrement pour cette raison, activez l’attestation et réessayez.</string>
+    <string name="attestation_explanation_turn_off">L’attestation est désactivée après l’installation. Tant qu’elle est désactivée, %1$s ne se comporte pas exactement comme une clé de sécurité physique, car il ne propose pas d’attestation. Si un site refuse un enregistrement pour cette raison, activez l’attestation et réessayez.</string>
     <string name="no_credential_manager_heading">Credential Manager non disponible</string>
     <string name="no_credential_manager">Ce téléphone ne fournit pas le Credential Manager d’Android, dont %1$s a besoin pour fonctionner comme fournisseur de clés d’accès ; %1$s ne peut donc pas être utilisé pour le moment.</string>
     <string name="no_credential_manager_hint">Vous pouvez essayer de redémarrer le téléphone. Si cela ne résout pas le problème, recherchez une mise à jour d’Android ou demandez au fabricant du téléphone si celui-ci est compatible avec le Credential Manager.</string>
@@ -249,10 +253,8 @@
     <string name="received_batch_progress">Codes QR de l’exportation lus : %1$d sur %2$d. Ajoutez ceux qui manquent avec l’appareil photo ou à partir d’images.</string>
     <string name="picture_delete_code">Supprimez maintenant l’image de ce code QR : elle contient la clé secrète.</string>
     <string name="picture_reminder_ok">OK</string>
-    <string name="icon_offer_title">Icône du site</string>
-    <string name="icon_offer_image">Ce code indique une image sur %1$s comme icône.</string>
     <string name="icon_offer_download">Télécharger l’icône</string>
-    <string name="icon_offer_download_of">Télécharger l’icône de %1$s</string>
+    <string name="icon_offer_download_of">Télécharger l’icône depuis %1$s</string>
     <string name="icon_offer_set_domain">Définir le domaine sur %1$s</string>
     <string name="picture_delete_export">Supprimez maintenant toutes les images de cette exportation : ensemble, elles contiennent les clés secrètes de tous ses comptes, et toute personne qui les obtient peut générer les mêmes codes.</string>
     <string name="code_manage">Gérer le code</string>
@@ -421,7 +423,7 @@
     <string name="app_privacy_responsible_heading">Développeur</string>
     <string name="app_privacy_responsible">KeltKey est développé par {name}. Contact : <a href="mailto:{contact}">{contact}</a>.</string>
     <string name="app_privacy_short_heading">L’essentiel</string>
-    <string name="app_privacy_short">KeltKey n’utilise aucun serveur propre, il n’existe donc pas non plus de compte KeltKey. L’application ne contient ni outil d’analyse, ni publicité, ni suivi ou rapport de plantage par des tiers. Le développeur ne reçoit aucune donnée de l’application.</string>
+    <string name="app_privacy_short">KeltKey n’utilise aucun serveur propre, il n’existe donc pas non plus de compte KeltKey. L’application ne contient ni outil d’analyse, ni publicité, ni service tiers de suivi ou de rapport de plantage. Le développeur ne reçoit aucune donnée de l’application.</string>
     <string name="app_privacy_phone_heading">Données sur votre téléphone</string>
     <string name="app_privacy_phone_only">KeltKey stocke vos clés d’accès et vos codes TOTP uniquement sur votre téléphone.</string>
     <string name="app_privacy_phone_chip">Les clés elles-mêmes sont conservées dans la puce de sécurité (StrongBox) de votre téléphone ou dans son environnement d’exécution sécurisé (TEE) et n’en sortent jamais.</string>
@@ -430,22 +432,25 @@
     <string name="app_privacy_phone_codes_heading">Données des codes</string>
     <string name="app_privacy_phone_codes">Pour un code TOTP, KeltKey enregistre les données suivantes sur votre téléphone, en dehors de la StrongBox ou du TEE : l’émetteur, le nom du compte, le nom, le domaine et l’icône, les paramètres du code (algorithme, chiffres, période), la manière dont il a été ajouté (appareil photo, galerie, partagé, saisi ou importé), si sa clé est conservée dans la StrongBox ou le TEE, ainsi que les trois mêmes dates que pour une clé d’accès.</string>
     <string name="app_privacy_phone_settings_heading">Paramètres et autres données de l’application</string>
-    <string name="app_privacy_phone_settings">KeltKey enregistre aussi vos paramètres et quelques états qui lui sont propres : le texte que vous avez confirmé lors de la configuration de KeltKey et sa date, s’il a déjà demandé l’accès à l’appareil photo, le build Android de votre téléphone, si la StrongBox fonctionne sur votre téléphone et quand effacer un code copié du presse-papiers.</string>
+    <string name="app_privacy_phone_settings">KeltKey enregistre aussi vos paramètres et quelques états qui lui sont propres : le texte que vous avez confirmé lors de la configuration de KeltKey et sa date, s’il a déjà demandé l’accès à l’appareil photo, le build Android de votre téléphone, si la StrongBox fonctionne sur votre téléphone, quand effacer un code copié du presse-papiers, s’il demande une confirmation avant de télécharger une icône de site, pour quels sites et quelles applications vous avez autorisé KeltKey à télécharger la liste d’applications du site, et si des clés d’accès ont été créées depuis qu’il a signalé pour la dernière fois de nouvelles clés d’accès sans icône de site.</string>
     <string name="app_privacy_phone_deletion_heading">Sauvegarde et suppression</string>
     <string name="app_privacy_phone_backup">La sauvegarde des applications et le transfert vers un autre appareil sont désactivés pour KeltKey ; aucune de ces données n’est donc copiée dans une sauvegarde cloud ni sur un autre téléphone. Désinstaller KeltKey ou utiliser « Vider l’espace de stockage » pour cette application supprime toutes ces données, et avec elles les clés conservées dans la StrongBox ou le TEE. Personne ne peut les restaurer, pas même le développeur. Assurez-vous donc de pouvoir vous connecter autrement à chaque compte que vous utilisez avec KeltKey.</string>
     <string name="app_privacy_phone_trash">Une entrée que vous placez dans la corbeille est supprimée définitivement au bout de 30 jours, ou immédiatement si vous appuyez sur « Supprimer maintenant ».</string>
     <string name="app_privacy_network_heading">Connexions réseau</string>
-    <string name="app_privacy_network_intro">KeltKey ne se connecte à Internet que dans deux buts, tous deux via HTTPS, directement depuis votre téléphone :</string>
-    <string name="app_privacy_network_assetlinks_heading">Vérification d’une application</string>
-    <string name="app_privacy_network_assetlinks">Lorsqu’une application de votre téléphone (et non un navigateur) demande à KeltKey de créer ou d’utiliser une clé d’accès, KeltKey télécharge depuis ce site le fichier https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links) afin de vérifier que l’application appartient bien au site. La requête transmet le User-Agent standard d’Android, qui indique la version d’Android, le modèle du téléphone et son numéro de build, et aucun cookie. Les redirections ne sont pas suivies.</string>
+    <string name="app_privacy_network_intro">KeltKey ne se connecte à Internet que lorsque vous le lui demandez : pour télécharger une icône de site ou la liste d’applications d’un site. Il se connecte via HTTPS directement depuis votre téléphone, sans service tiers intermédiaire. Chaque serveur qu’il contacte apprend l’adresse IP de votre téléphone et l’heure, et la politique de confidentialité de ce serveur s’applique. Chaque requête transmet un User-Agent fixe et générique, qui n’indique ni version d’Android ni modèle de téléphone, et aucun cookie.</string>
     <string name="app_privacy_network_icons_heading">Icônes de site</string>
-    <string name="app_privacy_network_icons">Après la création d’une clé d’accès, et lorsque vous appuyez sur son icône, KeltKey télécharge l’icône du site. Pour un code TOTP, KeltKey ne télécharge une icône que lorsque vous saisissez ou modifiez son domaine, lorsque vous actualisez son icône et lorsque vous cochez « Télécharger l’icône » après l’avoir enregistré. Si le code QR du code désigne une image comme icône, ce téléchargement récupère l’image sur le serveur que désigne le code QR, qui n’est pas forcément le site. Ces requêtes sont envoyées à ce serveur ou au site ainsi qu’à tout serveur de redirection ou d’icône qu’ils indiquent. Elles transmettent un User-Agent fixe et générique, qui n’indique ni version d’Android ni modèle de téléphone, et aucun cookie.</string>
-    <string name="app_privacy_network_site">Dans les deux cas, chaque serveur que contacte KeltKey apprend l’adresse IP de votre téléphone et l’heure. Aucun service tiers n’intervient.</string>
+    <string name="app_privacy_network_icons">KeltKey télécharge une icône de site lorsque vous :</string>
+    <string name="app_privacy_network_icons_tap">appuyez sur l’icône dans les détails d’une clé d’accès ou d’un code et confirmez le téléchargement (aucune confirmation n’est demandée si vous avez désactivé « Demander une confirmation avant de télécharger une icône de site » dans l’onglet Paramètres de KeltKey)</string>
+    <string name="app_privacy_network_icons_list">appuyez sur « Télécharger » dans la liste des icônes de sites manquantes (accessible depuis le message sur les nouvelles clés d’accès ou depuis l’onglet Paramètres de KeltKey)</string>
+    <string name="app_privacy_network_icons_code">cochez la case de téléchargement après avoir enregistré un code ou en modifiant son domaine</string>
+    <string name="app_privacy_network_icons_where">Dans chacun de ces cas, le téléchargement s’adresse au serveur indiqué là où vous le demandez : dans la boîte de dialogue ou, si vous avez ignoré la confirmation, le site ou le domaine affiché dans les détails de l’entrée. KeltKey peut aussi essayer son domaine parent (example.com pour login.example.com) et, comme le ferait un navigateur, tout serveur vers lequel ce site le renvoie.</string>
+    <string name="app_privacy_network_assetlinks_heading">Vérification d’une application</string>
+    <string name="app_privacy_network_assetlinks">Lorsqu’une application (et non un navigateur) veut créer ou utiliser une clé d’accès, KeltKey demande s’il peut télécharger la liste d’applications du site afin de vérifier que l’application appartient bien au site. Si vous appuyez sur « Autoriser », KeltKey télécharge la liste maintenant et chaque fois que cette application crée ou utilise une clé d’accès pour ce site, jusqu’à ce que vous réinitialisiez les vérifications d’applications autorisées dans l’onglet Paramètres de KeltKey. La liste est le fichier https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links) ; les redirections ne sont pas suivies. Pour vous montrer le nom de l’application dans la question, KeltKey l’obtient auprès d’Android ; il n’enregistre pas ce nom, et il n’enregistre ni n’envoie rien concernant vos autres applications.</string>
     <string name="app_privacy_passkeys_heading">Comment KeltKey traite les clés d’accès</string>
     <string name="app_privacy_passkeys_key">La clé cryptographique d’une clé d’accès est créée dans la StrongBox ou le TEE et ne peut jamais en sortir. Même KeltKey ne peut pas la lire : elle ne peut donc être ni enregistrée dans un fichier ou une base de données, ni consignée dans un journal, ni copiée dans le presse-papiers.</string>
     <string name="app_privacy_passkeys_counter">À chaque connexion, le site reçoit le compteur de signatures de la clé d’accès, qui lui indique combien de fois cette clé d’accès a été utilisée avec lui. Chaque clé d’accès a son propre compteur : les sites ne peuvent donc pas relier vos clés d’accès entre elles grâce à lui.</string>
     <string name="app_privacy_attestation_heading">Attestation</string>
-    <string name="app_privacy_attestation_chain">Certains sites demandent la preuve que la clé cryptographique d’une clé d’accès est conservée dans un matériel sécurisé. Si « Envoyer l’attestation quand un site la demande » est activé dans l’onglet Paramètres de KeltKey, KeltKey envoie une chaîne de certificats créée par Android lors de la création de la clé d’accès ; sinon, il n’en envoie aucune. La chaîne ne contient ni numéro de série ni aucun autre identifiant de l’appareil. Elle indique au site le niveau de sécurité de la clé (StrongBox ou TEE), la version d’Android et le niveau du correctif de sécurité, si le logiciel du téléphone est vérifié, et que la clé appartient à KeltKey.</string>
+    <string name="app_privacy_attestation_chain">Certains sites demandent la preuve que la clé cryptographique d’une clé d’accès est conservée dans un matériel sécurisé. L’option « Envoyer l’attestation quand un site la demande » de l’onglet Paramètres de KeltKey est désactivée après l’installation. Si elle est activée, KeltKey envoie une chaîne de certificats créée par Android lors de la création de la clé d’accès ; sinon, il n’en envoie aucune. La chaîne ne contient ni numéro de série ni aucun autre identifiant de l’appareil. Elle indique au site le niveau de sécurité de la clé (StrongBox ou TEE), la version d’Android et le niveau du correctif de sécurité, si le logiciel du téléphone est vérifié, et que la clé appartient à KeltKey.</string>
     <string name="app_privacy_attestation_linkable">Sur les téléphones récents, les sites qui reçoivent une attestation peuvent, pendant un certain temps, déterminer que plusieurs clés d’accès proviennent du même téléphone. Désactiver l’option l’évite avec les nouvelles clés d’accès.</string>
     <string name="app_privacy_android_heading">Services Android et Google</string>
     <string name="app_privacy_android">Le Credential Manager d’Android transmet à KeltKey les demandes de connexion des applications et des navigateurs de votre téléphone. Lorsque vous vous connectez sur un ordinateur à l’aide d’un code QR, Android et les services Google Play établissent la connexion ; KeltKey fournit uniquement la clé d’accès. La façon dont Android et les services Google Play traitent les données est décrite dans la <a href="https://policies.google.com/privacy">politique de confidentialité de Google</a>.</string>
@@ -457,6 +462,44 @@
     <string name="app_privacy_camera">KeltKey ne demande l’accès à l’appareil photo que sur l’écran d’ajout d’un code TOTP. Les images captées par l’appareil photo, ainsi que les images que vous partagez avec KeltKey ou que vous y sélectionnez, sont lues sur votre téléphone pour décoder leur code QR, et ne sont jamais enregistrées ni envoyées.</string>
     <string name="app_privacy_log_heading">Journal système</string>
     <string name="app_privacy_log">KeltKey écrit des messages de diagnostic dans le journal système d’Android sur votre téléphone. Ils peuvent contenir des adresses de sites, les noms de paquet des applications qui demandent une clé d’accès à KeltKey, des identifiants abrégés de vos clés d’accès et de vos codes TOTP, ainsi que des détails d’erreur, qui peuvent eux-mêmes contenir une adresse et d’autres détails, mais jamais de clés secrètes. KeltKey ne les envoie nulle part et ne peut pas les supprimer ; un redémarrage de votre téléphone les supprime.</string>
+    <string name="app_privacy_controller_heading">Responsabilité au titre du RGPD</string>
+    <string name="app_privacy_controller_developer">Le développeur ne reçoit aucune donnée de l’application, ne décide pas de la manière dont elle est utilisée et n’est pas responsable du traitement au sens du RGPD pour les données que l’application traite.</string>
+    <string name="app_privacy_controller_self">Si vous installez et utilisez KeltKey vous-même, à titre privé ou pour votre propre activité professionnelle, vous seul décidez de la manière dont l’application est utilisée. Pour un usage privé, le RGPD ne s’applique pas ; pour votre propre activité professionnelle, vous êtes le responsable du traitement.</string>
+    <string name="app_privacy_controller_org">Si vous utilisez KeltKey pour une organisation, par exemple votre employeur, cette organisation est responsable de cette utilisation au sens du RGPD. Demandez-lui ses informations sur la protection des données.</string>
     <string name="app_privacy_changes_heading">Modifications</string>
-    <string name="app_privacy_updated">Dernière mise à jour : 20 novembre 2026</string>
+    <string name="app_privacy_updated">Dernière mise à jour : 22 novembre 2026</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">Autoriser</string>
+    <string name="download">Télécharger</string>
+    <string name="download_count">Télécharger (%d)</string>
+    <string name="icon_tap_title">Confirmer le téléchargement</string>
+    <string name="icon_tap_body">Depuis %1$s</string>
+    <string name="icon_tap_skip_confirmation">Ignorer cette confirmation lors des prochains appuis sur une icône</string>
+    <string name="passkey_icons_snackbar">Nouvelles clés d’accès sans icône de site</string>
+    <string name="passkey_icons_show">Afficher</string>
+    <string name="passkey_icons_offer_title">Icônes de sites manquantes</string>
+    <string name="passkey_icons_offer_body">Sélectionnez les sites depuis lesquels télécharger :</string>
+    <string name="passkey_icons_offer_all">Tous</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="one">%1$s (%2$d clé d’accès)</item>
+        <item quantity="many">%1$s (%2$d de clés d’accès)</item>
+        <item quantity="other">%1$s (%2$d clés d’accès)</item>
+    </plurals>
+    <string name="after_save_title">Code enregistré</string>
+    <string name="after_save_also">Également depuis ce code :</string>
+    <string name="after_save_skip">Ignorer</string>
+    <string name="after_save_apply">Appliquer</string>
+    <string name="app_check_title">Télécharger la liste d’applications de %1$s ?</string>
+    <string name="app_check_body">L’application « %1$s » veut utiliser une clé d’accès pour %2$s. Pour vérifier que cette application appartient à %2$s, KeltKey télécharge la liste d’applications de %2$s, maintenant et chaque fois que cette application crée ou utilise une clé d’accès pour ce site.</string>
+    <string name="app_check_question">Autoriser maintenant et à l’avenir ?</string>
+    <string name="settings_icons_heading">Icônes des sites</string>
+    <string name="settings_icon_taps_explanation">Lorsque vous appuyez sur l’icône du site dans les détails d’une clé d’accès ou d’un code, %1$s télécharge l’icône actuelle depuis ce site. Si cette option est activée, il demande d’abord une confirmation.</string>
+    <string name="settings_icon_taps_toggle">Demander une confirmation avant de télécharger une icône de site</string>
+    <string name="settings_icons_missing">Clés d’accès sans icône de site : %d</string>
+    <string name="settings_app_checks_heading">Vérifications d’applications</string>
+    <string name="settings_app_checks_explanation">Lorsqu’une application (et non un navigateur) veut utiliser une clé d’accès, %1$s demande une fois par site et par application s’il peut télécharger la liste d’applications de ce site. Il télécharge ensuite la liste chaque fois que cette application crée ou utilise une clé d’accès pour ce site. « Réinitialiser » fait que %1$s redemande pour chaque application.</string>
+    <string name="settings_app_checks_label">Vérifications d’applications autorisées</string>
+    <string name="settings_app_checks_reset">Réinitialiser</string>
+    <string name="settings_app_checks_reset_a11y">Réinitialiser les vérifications d’applications autorisées</string>
 </resources>

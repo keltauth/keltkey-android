@@ -1,5 +1,6 @@
 package app.keltkey.favicon
 
+import app.keltkey.net.GENERIC_USER_AGENT
 import java.net.URI
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledThreadPoolExecutor
@@ -35,7 +36,7 @@ class UrlConnectionHttpsGetter(private val clock: () -> Long = monotonicMillis) 
             conn.readTimeout = timeout
             conn.instanceFollowRedirects = false
             conn.useCaches = false
-            conn.setRequestProperty("User-Agent", USER_AGENT)
+            conn.setRequestProperty("User-Agent", GENERIC_USER_AGENT)
             when (val code = conn.responseCode) {
                 200 -> Unit
                 301, 302, 303, 307, 308 -> return HttpResponse.Redirect(conn.getHeaderField("Location"))
@@ -60,8 +61,5 @@ class UrlConnectionHttpsGetter(private val clock: () -> Long = monotonicMillis) 
 
     private companion object {
         const val TIMEOUT_MS = 5_000L
-
-        /** The platform's UA format without device model, OS version and build (T2). */
-        const val USER_AGENT = "Dalvik/2.1.0 (Linux; U; Android)"
     }
 }

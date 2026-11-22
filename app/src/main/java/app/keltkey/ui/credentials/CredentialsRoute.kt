@@ -2,6 +2,7 @@ package app.keltkey.ui.credentials
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,8 +29,11 @@ fun CredentialsRoute(
     /** Returns once the credential's *Delete now* is no longer in progress (M28). */
     awaitDeleteNowEnded: suspend (String) -> Unit,
     onRename: (CredentialEntity, String) -> Unit,
-    onRefreshIcon: (CredentialEntity) -> Unit,
+    onRefreshIcon: (CredentialEntity, confirmed: Boolean) -> Unit,
     refreshing: Set<String>,
+    /** *Confirm before downloading a site icon* and its turning off by the ticked box (network-on-request M3, §4.3). */
+    confirmIconTaps: Boolean,
+    onSkipIconTapConfirmation: () -> Unit,
     onOpenInfo: () -> Unit,
     /**
      * The search text and the trash section's expansion, hoisted into `MainActivity` above its screen
@@ -43,6 +47,8 @@ fun CredentialsRoute(
     /** The "turned off" card of the list (setup-settings-info-tabs §4). */
     offCard: @Composable () -> Unit,
     navigationBar: @Composable () -> Unit,
+    /** The main views' shared Snackbar state (network-on-request T19), drawn by the list only. */
+    snackbarHostState: SnackbarHostState,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
@@ -72,7 +78,9 @@ fun CredentialsRoute(
             onAction = { onAction(selected, it) },
             onRename = { onRename(selected.entity, it) },
             refreshing = selected.entity.credentialId in refreshing,
-            onRefreshIcon = { onRefreshIcon(selected.entity) },
+            onRefreshIcon = { confirmed -> onRefreshIcon(selected.entity, confirmed) },
+            confirmIconTaps = confirmIconTaps,
+            onSkipIconTapConfirmation = onSkipIconTapConfirmation,
         )
     } else {
         CredentialListScreen(
@@ -94,6 +102,7 @@ fun CredentialsRoute(
             onOpenInfo = onOpenInfo,
             offCard = offCard,
             navigationBar = navigationBar,
+            snackbarHostState = snackbarHostState,
         )
     }
 }

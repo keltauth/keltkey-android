@@ -75,17 +75,27 @@ fun CredentialDetailScreen(
     onAction: (PasskeyAction) -> Unit,
     onRename: (String) -> Unit,
     refreshing: Boolean,
-    onRefreshIcon: () -> Unit,
+    /** A refresh of the icon; [confirmed] only from *Download* in the confirmation (network-on-request T4). */
+    onRefreshIcon: (confirmed: Boolean) -> Unit,
+    /** *Confirm before downloading a site icon* (network-on-request M3): on, a tap asks first; off, it downloads at once. */
+    confirmIconTaps: Boolean,
+    /** *Download* with the box ticked: turns the confirmation off (T4). */
+    onSkipIconTapConfirmation: () -> Unit,
 ) {
     val texts = PASSKEY_TEXTS                               // the passkey keys, unchanged (totp-codes T29)
     var explain by remember { mutableStateOf<PillExplanation?>(null) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    var askIconTap by rememberSaveable { mutableStateOf(false) }
     // Not `state`: the explanation dialog below already names its PillExplanation that.
     val passkeyState = item.state
     val countdownWords = scheduledDeletion(item.entity.deletedAt, now)?.let { countdownText(it, texts) }
     // Broken passkeys are excluded from refresh (M8): no badge, no click. The prohibition sign is
     // not decided here — it follows !item.hasKey inside the header, in the list too (M10).
-    val iconAction = if (item.hasKey) IconAction.Refresh(refreshing, onRefreshIcon) else IconAction.None
+    val iconAction = if (item.hasKey) {
+        IconAction.Refresh(refreshing) { if (confirmIconTaps) askIconTap = true else onRefreshIcon(false) }
+    } else {
+        IconAction.None
+    }
 
     Scaffold(
         topBar = {
@@ -161,6 +171,15 @@ fun CredentialDetailScreen(
             texts = texts,
             onDismiss = { editing = false },
             onConfirm = { onRename(it); editing = false },
+        )
+    }
+
+    // The tap confirmation (network-on-request §4.3): Download passes confirmed = true; a ticked box turns it off.
+    if (askIconTap) {
+        IconTapDialog(
+            host = item.entity.rpId,
+            onDownload = { skip -> askIconTap = false; if (skip) onSkipIconTapConfirmation(); onRefreshIcon(true) },
+            onDismiss = { askIconTap = false },
         )
     }
 

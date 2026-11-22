@@ -19,7 +19,7 @@ class PrivacyPolicyTest {
     private val res = File("src/main/res")
     private val registryFile = File("../i18n/LANGUAGES.md")
 
-    /** The 47 shown texts in display order: §2.1 items 2–4 without `app_privacy_notice_binding_show`. */
+    /** The 54 shown texts in display order: §2.1 items 2–4 without `app_privacy_notice_binding_show`. */
     private val shownKeys = listOf(
         "info_privacy_heading",
         "app_privacy_notice_binding_start",
@@ -45,11 +45,14 @@ class PrivacyPolicyTest {
         "app_privacy_phone_trash",
         "app_privacy_network_heading",
         "app_privacy_network_intro",
-        "app_privacy_network_assetlinks_heading",
-        "app_privacy_network_assetlinks",
         "app_privacy_network_icons_heading",
         "app_privacy_network_icons",
-        "app_privacy_network_site",
+        "app_privacy_network_icons_tap",
+        "app_privacy_network_icons_list",
+        "app_privacy_network_icons_code",
+        "app_privacy_network_icons_where",
+        "app_privacy_network_assetlinks_heading",
+        "app_privacy_network_assetlinks",
         "app_privacy_passkeys_heading",
         "app_privacy_passkeys_key",
         "app_privacy_passkeys_counter",
@@ -66,6 +69,10 @@ class PrivacyPolicyTest {
         "app_privacy_camera",
         "app_privacy_log_heading",
         "app_privacy_log",
+        "app_privacy_controller_heading",
+        "app_privacy_controller_developer",
+        "app_privacy_controller_self",
+        "app_privacy_controller_org",
         "app_privacy_changes_heading",
         "app_privacy_updated",
     )
@@ -84,20 +91,28 @@ class PrivacyPolicyTest {
                 R.string.app_privacy_phone_codes_heading,
                 R.string.app_privacy_phone_settings_heading,
                 R.string.app_privacy_phone_deletion_heading,
-                R.string.app_privacy_network_assetlinks_heading,
                 R.string.app_privacy_network_icons_heading,
+                R.string.app_privacy_network_assetlinks_heading,
                 R.string.app_privacy_attestation_heading,
                 R.string.app_privacy_android_heading,
                 R.string.app_privacy_camera_heading,
             ),
             texts.filter { it.style == PolicyStyle.SUBHEADING }.map { it.id },
         )
+        assertEquals(
+            listOf(
+                R.string.app_privacy_network_icons_tap,
+                R.string.app_privacy_network_icons_list,
+                R.string.app_privacy_network_icons_code,
+            ),
+            texts.filter { it.style == PolicyStyle.LIST_ITEM }.map { it.id },
+        )
         assertEquals(listOf(R.string.app_privacy_updated), texts.filter { it.style == PolicyStyle.UPDATED }.map { it.id })
     }
 
     @Test
     fun policyTextIdsAreTheShownTexts() {
-        assertEquals(47, shownKeys.size)
+        assertEquals(54, shownKeys.size)
         assertEquals(shownKeys.map(::id), POLICY_TEXT_IDS)
     }
 
@@ -110,8 +125,50 @@ class PrivacyPolicyTest {
         assertEquals(listOf("values-de-rDE"), matching)
     }
 
+    /**
+     * The list under *Site icons* (network-on-request T20, §8.3): in `values/` and every registered folder the lead-in,
+     * the three items and the closing paragraph are present, not blank and hold no `\n` escape; no item starts with a
+     * list marker or ends in final punctuation (a closing bracket or quotation mark is allowed), because the app draws
+     * the marker and the closing sentence is a paragraph of its own. In English and German the closing paragraph
+     * opens with its scope.
+     */
+    @Test
+    fun iconListItemsInEveryFolder() {
+        val keys = listOf(
+            "app_privacy_network_icons",
+            "app_privacy_network_icons_tap",
+            "app_privacy_network_icons_list",
+            "app_privacy_network_icons_code",
+            "app_privacy_network_icons_where",
+        )
+        val items = keys.subList(1, 4)
+        for (folder in listOf("values") + registeredFolders()) {
+            val texts = strings(folder)
+            for (key in keys) {
+                val text = texts[key] ?: throw AssertionError("$folder: missing $key")
+                assertTrue("$folder: $key is blank", text.isNotBlank())
+                assertTrue("$folder: $key holds a \\n escape", "\\n" !in text)
+            }
+            for (key in items) {
+                val text = texts.getValue(key).trim()
+                assertTrue("$folder: $key starts with a list marker", LIST_MARKERS.none { text.startsWith(it) })
+                assertTrue("$folder: $key ends in final punctuation", text.last() !in FINAL_PUNCTUATION)
+            }
+        }
+        for ((folder, scope) in listOf("values" to "In each of these cases,", "values-de-rDE" to "In jedem dieser F\u00e4lle")) {
+            val text = strings(folder).getValue("app_privacy_network_icons_where")
+            assertTrue("$folder: app_privacy_network_icons_where opens with \"$scope\"", text.startsWith(scope))
+        }
+    }
+
     /** The XML text content of [shownKeys] in [folder]'s `strings.xml`, in that order. */
     private fun shownTexts(folder: String): List<String> {
+        val texts = strings(folder)
+        return shownKeys.map { texts[it] ?: throw AssertionError("$folder/strings.xml: missing $it") }
+    }
+
+    /** The XML text content of every `<string>` in [folder]'s `strings.xml`, by name; escapes stay as written. */
+    private fun strings(folder: String): Map<String, String> {
         val file = File(res, "$folder/strings.xml")
         if (!file.isFile) fail("missing file ${file.path}")
         val factory = DocumentBuilderFactory.newInstance().apply {
@@ -120,8 +177,15 @@ class PrivacyPolicyTest {
             isExpandEntityReferences = false
         }
         val nodes = factory.newDocumentBuilder().parse(file).getElementsByTagName("string")
-        val texts = (0 until nodes.length).map { nodes.item(it) as Element }.associate { it.getAttribute("name") to it.textContent }
-        return shownKeys.map { texts[it] ?: throw AssertionError("${file.path}: missing $it") }
+        return (0 until nodes.length).map { nodes.item(it) as Element }.associate { it.getAttribute("name") to it.textContent }
+    }
+
+    private companion object {
+        val LIST_MARKERS = listOf("\u2013", "-", "\u2022", "\u00b7", "*", "\u30fb")
+
+        /** Final punctuation of design §8.3, the one definition of the rule. */
+        val FINAL_PUNCTUATION = (".,;:!?\u2026\u3002\u3001\uff0c\uff1b\uff1a\uff0e\uff01\uff1f" +
+            "\u060c\u061b\u06d4\u00b7\u0387").toSet()
     }
 
     /** The backticked first cells of `## Catalog folders` in `i18n/LANGUAGES.md`, such as `values-de-rDE/`. */

@@ -21,7 +21,11 @@
     <string name="error_unsupported_algorithm">Aquest lloc web no accepta el tipus de clau que utilitza KeltKey (ES256).</string>
     <string name="error_credential_excluded">KeltKey ja té una clau d’accés per a aquest compte en aquest lloc web.</string>
     <string name="error_caller_not_verified">KeltKey no ha pogut verificar que l’aplicació que fa la sol·licitud pertanyi a aquest lloc web, de manera que ha rebutjat la sol·licitud.</string>
-    <string name="error_asset_links_unavailable">KeltKey no ha pogut comprovar els enllaços d’aplicacions del lloc web. Assegura’t que tens connexió a Internet i torna-ho a provar.</string>
+    <string name="error_untrusted_browser">KeltKey no accepta sol·licituds de claus d’accés del navegador «%1$s», perquè no és a la llista de navegadors de confiança de KeltKey.</string>
+    <string name="error_origin_outside_site">El lloc web %1$s no pot utilitzar una clau d’accés per a %2$s, de manera que KeltKey ha rebutjat la sol·licitud.</string>
+    <string name="error_several_signers">KeltKey no accepta sol·licituds de claus d’accés de l’aplicació «%1$s», perquè està signada amb diversos certificats, cosa que KeltKey no admet.</string>
+    <string name="error_app_not_linked">KeltKey no ha pogut verificar que l’aplicació «%1$s» pertanyi a %2$s, de manera que ha rebutjat la sol·licitud.</string>
+    <string name="error_asset_links_unavailable">KeltKey no ha pogut baixar la llista d’aplicacions de %1$s. Assegura’t que tens connexió a Internet i torna-ho a provar.</string>
     <string name="error_no_screen_lock">KeltKey necessita un bloqueig de pantalla (PIN, patró o contrasenya). Configura’n un a la Configuració del telèfon i torna-ho a provar.</string>
     <string name="error_not_allowed">La verificació ha fallat o s’ha esgotat el temps d’espera. Torna-ho a provar més tard.</string>
     <string name="error_key_invalidated">Android va destruir aquesta clau d’accés quan es va treure el bloqueig de pantalla. Suprimeix-la a KeltKey i registra’n una de nova.</string>
@@ -64,7 +68,7 @@
     <string name="attestation_heading">Atestació</string>
     <string name="attestation_toggle">Envia l’atestació quan un lloc web la sol·liciti</string>
     <string name="attestation_explanation">Quan està activada, %1$s demostra a un lloc web que la teva clau d’accés es desa al xip de seguretat (StrongBox) del telèfon o al seu entorn d’execució de confiança (TEE) i que no es pot exportar, igual que fa una clau de seguretat física. Per fer-ho, el telèfon signa el registre amb el seu propi certificat, com fa qualsevol xip de seguretat. Els llocs web que rebin l’atestació podrien saber que s’han registrat diverses claus d’accés al mateix telèfon.</string>
-    <string name="attestation_explanation_turn_off">Si no ho vols, desactiva l’atestació abans de registrar-te en un lloc web. Aleshores %1$s ja no es comporta exactament com una clau de seguretat física, perquè ja no ofereix atestació. Si un lloc web rebutja el registre per aquest motiu, activa l’atestació i torna-ho a provar.</string>
+    <string name="attestation_explanation_turn_off">L’atestació està desactivada després de la instal·lació. Mentre està desactivada, %1$s no es comporta exactament com una clau de seguretat física, perquè no ofereix atestació. Si un lloc web rebutja un registre per aquest motiu, activa l’atestació i torna-ho a provar.</string>
     <string name="no_credential_manager_heading">Credential Manager no disponible</string>
     <string name="no_credential_manager">Aquest telèfon no inclou el Credential Manager d’Android, que %1$s necessita per funcionar com a proveïdor de claus d’accés, de manera que ara mateix no es pot utilitzar %1$s.</string>
     <string name="no_credential_manager_hint">Pots provar de reiniciar el telèfon. Si no funciona, cerca actualitzacions d’Android o pregunta al fabricant del telèfon si és compatible amb el Credential Manager.</string>
@@ -249,10 +253,8 @@
     <string name="received_batch_progress">Codis QR de l’exportació llegits: %1$d de %2$d. Afegeix els que falten amb la càmera o des d’imatges.</string>
     <string name="picture_delete_code">Suprimeix ara la imatge d’aquest codi QR: conté la clau secreta.</string>
     <string name="picture_reminder_ok">D’acord</string>
-    <string name="icon_offer_title">Icona del lloc web</string>
-    <string name="icon_offer_image">Aquest codi indica una imatge a %1$s com a icona.</string>
     <string name="icon_offer_download">Baixa la icona</string>
-    <string name="icon_offer_download_of">Baixa la icona de %1$s</string>
+    <string name="icon_offer_download_of">Baixa la icona des de %1$s</string>
     <string name="icon_offer_set_domain">Defineix el domini com a %1$s</string>
     <string name="picture_delete_export">Ara suprimeix totes les imatges d’aquesta exportació: juntes contenen les claus secretes de tots els seus comptes, i qualsevol que les obtingui pot generar els mateixos codis.</string>
     <string name="code_manage">Gestiona el codi</string>
@@ -421,7 +423,7 @@
     <string name="app_privacy_responsible_heading">Desenvolupador</string>
     <string name="app_privacy_responsible">KeltKey el desenvolupa {name}. Contacte: <a href="mailto:{contact}">{contact}</a>.</string>
     <string name="app_privacy_short_heading">L’essencial</string>
-    <string name="app_privacy_short">KeltKey no fa servir cap servidor propi, de manera que tampoc no hi ha comptes de KeltKey. L’aplicació no conté analítiques, publicitat ni seguiment o informes d’errors de tercers. El desenvolupador no rep cap dada de l’aplicació.</string>
+    <string name="app_privacy_short">KeltKey no fa servir cap servidor propi, de manera que tampoc no hi ha comptes de KeltKey. L’aplicació no conté analítiques, publicitat ni serveis de tercers de seguiment o d’informes d’errors. El desenvolupador no rep cap dada de l’aplicació.</string>
     <string name="app_privacy_phone_heading">Dades al teu telèfon</string>
     <string name="app_privacy_phone_only">KeltKey emmagatzema les teves claus d’accés i els teus codis TOTP només al teu telèfon.</string>
     <string name="app_privacy_phone_chip">Les claus en si es desen al xip de seguretat (StrongBox) del teu telèfon o al seu entorn d’execució de confiança (TEE) i no en surten mai.</string>
@@ -430,22 +432,25 @@
     <string name="app_privacy_phone_codes_heading">Dades dels codis</string>
     <string name="app_privacy_phone_codes">Per a un codi TOTP, KeltKey desa les dades següents al teu telèfon, fora del StrongBox o del TEE: l’emissor, el nom del compte, el nom, el domini i la icona, la configuració del codi (algorisme, dígits, període), com es va afegir (càmera, galeria, compartit, introduït o importat), si la seva clau es desa al StrongBox o al TEE, i les mateixes tres dates que per a una clau d’accés.</string>
     <string name="app_privacy_phone_settings_heading">Configuració i altres dades de l’aplicació</string>
-    <string name="app_privacy_phone_settings">KeltKey també desa la teva configuració i alguns estats propis: el text que vas confirmar en configurar KeltKey i quan, si ja ha demanat accés a la càmera, la compilació d’Android del teu telèfon, si StrongBox funciona al teu telèfon i quan s’ha d’esborrar del porta-retalls un codi copiat.</string>
+    <string name="app_privacy_phone_settings">KeltKey també desa la teva configuració i alguns estats propis: el text que vas confirmar en configurar KeltKey i quan, si ja ha demanat accés a la càmera, la compilació d’Android del teu telèfon, si StrongBox funciona al teu telèfon, quan s’ha d’esborrar del porta-retalls un codi copiat, si demana confirmació abans de baixar una icona de lloc web, per a quins llocs web i aplicacions has permès a KeltKey baixar la llista d’aplicacions del lloc web i si s’han creat claus d’accés des de l’última vegada que va avisar de noves claus d’accés sense icona de lloc web.</string>
     <string name="app_privacy_phone_deletion_heading">Còpia de seguretat i eliminació</string>
     <string name="app_privacy_phone_backup">La còpia de seguretat d’aplicacions i la transferència a un altre dispositiu estan desactivades per a KeltKey, de manera que cap d’aquestes dades no es copia a una còpia de seguretat al núvol ni a un altre telèfon. Si desinstal·les KeltKey o fas servir «Esborra emmagatzematge» a l’aplicació, s’eliminen totes, i amb elles les claus al StrongBox o al TEE. Ningú no les pot recuperar, ni tan sols el desenvolupador. Per tant, assegura’t que pots iniciar la sessió d’una altra manera a cada compte que fas servir amb KeltKey.</string>
     <string name="app_privacy_phone_trash">Una entrada que mous a la paperera se suprimeix definitivament al cap de 30 dies, o immediatament si toques «Suprimeix ara».</string>
     <string name="app_privacy_network_heading">Connexions de xarxa</string>
-    <string name="app_privacy_network_intro">KeltKey es connecta a Internet només per a dues finalitats, totes dues mitjançant HTTPS i directament des del teu telèfon:</string>
-    <string name="app_privacy_network_assetlinks_heading">Comprovació d’una aplicació</string>
-    <string name="app_privacy_network_assetlinks">Quan una aplicació del teu telèfon (no un navegador) demana a KeltKey que creï o utilitzi una clau d’accés, KeltKey baixa d’aquest lloc web el fitxer https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links) per comprovar que l’aplicació pertany al lloc web. La sol·licitud porta el User-Agent estàndard d’Android, que indica la versió d’Android, el model del telèfon i la seva compilació, i cap galeta. No se segueixen les redireccions.</string>
+    <string name="app_privacy_network_intro">KeltKey es connecta a Internet només quan li ho demanes: per baixar una icona de lloc web o la llista d’aplicacions d’un lloc web. Es connecta mitjançant HTTPS directament des del teu telèfon, sense cap servei de tercers entremig. Cada servidor amb què contacta coneix l’adreça IP del teu telèfon i l’hora, i s’hi aplica la política de privadesa d’aquest servidor. Cada sol·licitud porta un User-Agent fix i genèric, que no indica cap versió d’Android ni cap model de telèfon, i cap galeta.</string>
     <string name="app_privacy_network_icons_heading">Icones de llocs web</string>
-    <string name="app_privacy_network_icons">Després de crear una clau d’accés, i quan en toques la icona, KeltKey baixa la icona del lloc web. Per a un codi TOTP, KeltKey només baixa una icona quan n’introdueixes o en canvies el domini, quan n’actualitzes la icona i quan marques «Baixa la icona» després de desar-lo. Si el codi QR del codi indica una imatge com a icona, aquesta baixada obté la imatge del servidor que indica el codi QR, que no ha de ser necessàriament el lloc web. Aquestes sol·licituds van a aquest servidor o al lloc web i a qualsevol servidor de redirecció o d’icones que indiquin. Porten un User-Agent fix i genèric, que no indica cap versió d’Android ni cap model de telèfon, i cap galeta.</string>
-    <string name="app_privacy_network_site">En tots dos casos, cada servidor amb què contacta KeltKey coneix l’adreça IP del teu telèfon i l’hora. No hi intervé cap servei de tercers.</string>
+    <string name="app_privacy_network_icons">KeltKey baixa una icona de lloc web quan:</string>
+    <string name="app_privacy_network_icons_tap">toques la icona als detalls d’una clau d’accés o d’un codi i confirmes la baixada (no es demana confirmació si has desactivat «Demana confirmació abans de baixar una icona de lloc web» a la pestanya Configuració de KeltKey)</string>
+    <string name="app_privacy_network_icons_list">toques «Baixa» a la llista d’icones de llocs web que falten (disponible des del missatge sobre les claus d’accés noves o des de la pestanya Configuració de KeltKey)</string>
+    <string name="app_privacy_network_icons_code">marques la casella de baixada després de desar un codi o mentre n’edites el domini</string>
+    <string name="app_privacy_network_icons_where">En cadascun d’aquests casos, la baixada va al servidor indicat on la demanes: al quadre de diàleg o, si has omès la confirmació, el lloc web o el domini que es mostra als detalls de l’entrada. KeltKey també pot provar-ne el domini principal (example.com per a login.example.com) i, com faria un navegador, qualsevol servidor al qual aquest lloc web el remeti.</string>
+    <string name="app_privacy_network_assetlinks_heading">Comprovació d’una aplicació</string>
+    <string name="app_privacy_network_assetlinks">Quan una aplicació (no un navegador) vol crear o utilitzar una clau d’accés, KeltKey pregunta si pot baixar la llista d’aplicacions del lloc web per comprovar que l’aplicació pertany al lloc web. Si toques «Permet», KeltKey baixa la llista ara i cada vegada que aquesta aplicació crea o utilitza una clau d’accés per a aquest lloc web, fins que restableixis les comprovacions d’aplicacions permeses a la pestanya Configuració de KeltKey. La llista és el fitxer https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); no se segueixen les redireccions. Per mostrar-te el nom de l’aplicació a la pregunta, KeltKey l’obté d’Android; no desa el nom, i no desa ni envia res sobre les altres aplicacions teves.</string>
     <string name="app_privacy_passkeys_heading">Com tracta KeltKey les claus d’accés</string>
     <string name="app_privacy_passkeys_key">La clau privada d’una clau d’accés es crea dins del StrongBox o del TEE i no en pot sortir mai. Ni tan sols KeltKey la pot llegir, de manera que no es pot desar en cap fitxer ni base de dades, escriure en un registre ni copiar al porta-retalls.</string>
     <string name="app_privacy_passkeys_counter">A cada inici de sessió, el lloc web rep el comptador de signatures de la clau d’accés, que li indica quantes vegades s’ha fet servir aquesta clau d’accés amb ell. Cada clau d’accés té el seu propi comptador, de manera que els llocs web no poden relacionar les teves claus d’accés a través d’aquest comptador.</string>
     <string name="app_privacy_attestation_heading">Atestació</string>
-    <string name="app_privacy_attestation_chain">Alguns llocs web demanen una prova que la clau privada d’una clau d’accés es desa en un maquinari segur. Si l’opció «Envia l’atestació quan un lloc web la sol·liciti» està activada a la pestanya Configuració de KeltKey, KeltKey envia una cadena de certificats generada per Android quan es crea la clau d’accés; si no, no n’envia cap. La cadena no conté cap número de sèrie ni cap altre identificador del dispositiu. Mostra al lloc web el nivell de seguretat de la clau (StrongBox o TEE), la versió d’Android i el nivell del pedaç de seguretat, si el programari del telèfon està verificat i que la clau pertany a KeltKey.</string>
+    <string name="app_privacy_attestation_chain">Alguns llocs web demanen una prova que la clau privada d’una clau d’accés es desa en un maquinari segur. L’opció «Envia l’atestació quan un lloc web la sol·liciti» de la pestanya Configuració de KeltKey està desactivada després de la instal·lació. Si està activada, KeltKey envia una cadena de certificats generada per Android quan es crea la clau d’accés; si no, no n’envia cap. La cadena no conté cap número de sèrie ni cap altre identificador del dispositiu. Mostra al lloc web el nivell de seguretat de la clau (StrongBox o TEE), la versió d’Android i el nivell del pedaç de seguretat, si el programari del telèfon està verificat i que la clau pertany a KeltKey.</string>
     <string name="app_privacy_attestation_linkable">En els telèfons més recents, els llocs web que reben l’atestació poden saber durant un temps que diverses claus d’accés provenen del mateix telèfon. Desactivar l’opció ho evita en les claus d’accés noves.</string>
     <string name="app_privacy_android_heading">Serveis d’Android i Google</string>
     <string name="app_privacy_android">El Credential Manager d’Android transmet a KeltKey les sol·licituds d’inici de sessió de les aplicacions i els navegadors del teu telèfon. Quan inicies la sessió en un ordinador mitjançant un codi QR, Android i els Serveis de Google Play proporcionen la connexió; KeltKey només aporta la clau d’accés. Com tracten les dades Android i els Serveis de Google Play es descriu a la <a href="https://policies.google.com/privacy">política de privadesa de Google</a>.</string>
@@ -457,6 +462,44 @@
     <string name="app_privacy_camera">KeltKey només demana accés a la càmera a la pantalla per afegir un codi TOTP. Els fotogrames de la càmera i les imatges que comparteixes amb KeltKey o que tries a l’aplicació es llegeixen al teu telèfon per descodificar-ne el codi QR, i no es desen ni s’envien mai.</string>
     <string name="app_privacy_log_heading">Registre del sistema</string>
     <string name="app_privacy_log">KeltKey escriu missatges de diagnòstic al registre del sistema d’Android al teu telèfon. Poden contenir adreces de llocs web, els noms de paquet de les aplicacions que demanen una clau d’accés a KeltKey, identificadors abreujats de les teves claus d’accés i dels teus codis TOTP, i detalls d’errors, que al seu torn poden contenir una adreça i altres detalls, però mai claus secretes. KeltKey no els envia enlloc i no els pot suprimir; quan reinicies el telèfon, s’esborren.</string>
+    <string name="app_privacy_controller_heading">Responsabilitat segons el RGPD</string>
+    <string name="app_privacy_controller_developer">El desenvolupador no rep cap dada de l’aplicació, no decideix com es fa servir i no és responsable del tractament segons el RGPD de les dades que tracta l’aplicació.</string>
+    <string name="app_privacy_controller_self">Si instal·les i fas servir KeltKey tu mateix, de manera privada o per a la teva pròpia activitat professional, només tu decideixes com es fa servir. Per a l’ús privat, el RGPD no s’aplica; per a la teva pròpia activitat professional, tu ets el responsable del tractament.</string>
+    <string name="app_privacy_controller_org">Si fas servir KeltKey per a una organització, per exemple per a la teva empresa, aquesta organització és responsable d’aquest ús segons el RGPD. Demana-li la seva informació sobre privadesa.</string>
     <string name="app_privacy_changes_heading">Canvis</string>
-    <string name="app_privacy_updated">Última actualització: 20 de novembre de 2026</string>
+    <string name="app_privacy_updated">Última actualització: 22 de novembre de 2026</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">Permet</string>
+    <string name="download">Baixa</string>
+    <string name="download_count">Baixa (%d)</string>
+    <string name="icon_tap_title">Confirma la baixada</string>
+    <string name="icon_tap_body">Des de %1$s</string>
+    <string name="icon_tap_skip_confirmation">Omet aquesta confirmació quan toquis una icona en el futur</string>
+    <string name="passkey_icons_snackbar">Claus d’accés noves sense icona</string>
+    <string name="passkey_icons_show">Mostra</string>
+    <string name="passkey_icons_offer_title">Icones de llocs web que falten</string>
+    <string name="passkey_icons_offer_body">Selecciona els llocs web des dels quals vols baixar:</string>
+    <string name="passkey_icons_offer_all">Tots</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="one">%1$s (%2$d clau d’accés)</item>
+        <item quantity="many">%1$s (%2$d de claus d’accés)</item>
+        <item quantity="other">%1$s (%2$d claus d’accés)</item>
+    </plurals>
+    <string name="after_save_title">Codi desat</string>
+    <string name="after_save_also">També d’aquest codi:</string>
+    <string name="after_save_skip">Omet</string>
+    <string name="after_save_apply">Aplica</string>
+    <string name="app_check_title">Vols baixar la llista d’aplicacions de %1$s?</string>
+    <string name="app_check_body">L’aplicació «%1$s» vol utilitzar una clau d’accés per a %2$s. Per comprovar que aquesta aplicació pertany a %2$s, KeltKey baixa la llista d’aplicacions de %2$s, ara i cada vegada que aquesta aplicació creï o utilitzi una clau d’accés per a aquest lloc web.</string>
+    <string name="app_check_question">Vols permetre-ho ara i en el futur?</string>
+    <string name="settings_icons_heading">Icones dels llocs web</string>
+    <string name="settings_icon_taps_explanation">Quan toques la icona del lloc web als detalls d’una clau d’accés o d’un codi, %1$s baixa la icona actual d’aquest lloc web. Amb aquesta opció activada, primer demana confirmació.</string>
+    <string name="settings_icon_taps_toggle">Demana confirmació abans de baixar una icona de lloc web</string>
+    <string name="settings_icons_missing">Claus d’accés sense icona de lloc web: %d</string>
+    <string name="settings_app_checks_heading">Comprovacions d’aplicacions</string>
+    <string name="settings_app_checks_explanation">Quan una aplicació (no un navegador) vol utilitzar una clau d’accés, %1$s pregunta un cop per lloc web i aplicació si pot baixar la llista d’aplicacions d’aquest lloc web. Després baixa la llista cada vegada que aquesta aplicació crea o utilitza una clau d’accés per al lloc web. «Restableix» fa que %1$s torni a preguntar per a cada aplicació.</string>
+    <string name="settings_app_checks_label">Comprovacions d’aplicacions permeses</string>
+    <string name="settings_app_checks_reset">Restableix</string>
+    <string name="settings_app_checks_reset_a11y">Restableix les comprovacions d’aplicacions permeses</string>
 </resources>

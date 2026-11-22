@@ -23,12 +23,14 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -40,21 +42,26 @@ import app.keltkey.R
 import app.keltkey.data.StartView
 import app.keltkey.keystore.KeyKind
 import app.keltkey.keystore.StrongBoxState
+import app.keltkey.ui.KeltKeySnackbarHost
 import app.keltkey.ui.credentials.KeltKeyTopBar
 import app.keltkey.ui.onboarding.OpenPasskeySettings
 import app.keltkey.ui.onboarding.ProviderServiceLimitHint
 import app.keltkey.ui.onboarding.ProviderSetupSteps
 import app.keltkey.ui.onboarding.ProviderState
 import app.keltkey.ui.onboarding.ProviderStatusRow
+import java.text.NumberFormat
 
 /**
- * The Settings tab, the third main tab (setup-settings-info-tabs M7, §6, §6.1). Five sections in the
- * order of strongbox-self-test R7.3, each one collapsible header with its heading that expands the
+ * The Settings tab, the third main tab (setup-settings-info-tabs M7, §6, §6.1). Seven sections in the
+ * order of strongbox-self-test R7.3, with *Site icons* and *App checks* after *Attestation* (network-on-request M5, T13), each one collapsible header with its heading that expands the
  * explanation, followed by the controls, which are shown whether the explanation is expanded or not.
  * *Passkey provider*: its own intro, the shared setup steps and the service-limit hint (M5) as
  * explanation; below the header the status row (M29) and, while turned off or unknown, *Open passkey
  * settings*, and while KeltKey is turned on the button is the explanation's last item instead.
- * *Attestation*: the attestation paragraphs (M8) and the switch. *TOTP codes*: a brief explanation and
+ * *Attestation*: the attestation paragraphs (M8) and the switch. *Site icons* (network-on-request M3, M5,
+ * T13): the switch's explanation, ending with the row *Passkeys without a site icon* with *Show*, hidden while
+ * no such passkey exists; below the header the *Confirm before downloading a site icon* switch. *App checks* (M4, M5): the explanation and, while the count is above
+ * 0, *Reset*; below the header the count of allowed app checks. *TOTP codes*: a brief explanation and
  * the *Enable TOTP codes* switch (M17). *Start view*: the start-view control (M19), the only control
  * disabled while TOTP codes are off. *Hardware capabilities* (strongbox-self-test M10, §9.1): the
  * StrongBox state of each key kind and *Retest*, disabled only while the probe runs. The probe's
@@ -68,6 +75,16 @@ fun SettingsScreen(
     onOpenSettings: () -> Unit,
     sendAttestation: Boolean,
     onSendAttestationChange: (Boolean) -> Unit,
+    /** *Confirm before downloading a site icon* (network-on-request M3). */
+    confirmIconTapDownloads: Boolean,
+    onConfirmIconTapDownloadsChange: (Boolean) -> Unit,
+    /** The current number of passkeys without a site icon (network-on-request M5); 0 hides the row. */
+    iconsMissing: Int,
+    /** *Show*: opens the list of missing site icons (network-on-request M2). */
+    onShowIconOffer: () -> Unit,
+    /** The number of stored app-check permissions (network-on-request M5). */
+    appChecksAllowed: Int,
+    onResetAppChecks: () -> Unit,
     totpEnabled: Boolean,
     onTotpEnabledChange: (Boolean) -> Unit,
     startView: StartView,
@@ -76,6 +93,10 @@ fun SettingsScreen(
     onToggleProviderExplained: () -> Unit,
     attestationExplained: Boolean,
     onToggleAttestationExplained: () -> Unit,
+    iconsExplained: Boolean,
+    onToggleIconsExplained: () -> Unit,
+    appChecksExplained: Boolean,
+    onToggleAppChecksExplained: () -> Unit,
     totpExplained: Boolean,
     onToggleTotpExplained: () -> Unit,
     startViewExplained: Boolean,
@@ -90,11 +111,14 @@ fun SettingsScreen(
     banner: @Composable () -> Unit,
     onOpenInfo: () -> Unit,
     navigationBar: @Composable () -> Unit,
+    /** The main views' shared Snackbar state (network-on-request T19). */
+    snackbarHostState: SnackbarHostState,
 ) {
     val productName = stringResource(R.string.product_name)
     Scaffold(
         topBar = { KeltKeyTopBar(onOpenInfo) },
         bottomBar = navigationBar,
+        snackbarHost = { KeltKeySnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(
             Modifier
@@ -137,6 +161,47 @@ fun SettingsScreen(
                 },
             ) {
                 SwitchRow(stringResource(R.string.attestation_toggle), sendAttestation, onSendAttestationChange)
+            }
+            SettingsSection(
+                stringResource(R.string.settings_icons_heading),
+                iconsExplained,
+                onToggleIconsExplained,
+                explanation = {
+                    Text(stringResource(R.string.settings_icon_taps_explanation, productName))
+                    // The row ends the explanation while passkeys lack an icon (M5, T13).
+                    if (iconsMissing > 0) IconsMissingRow(iconsMissing, onShowIconOffer)
+                },
+            ) {
+                SwitchRow(
+                    stringResource(R.string.settings_icon_taps_toggle),
+                    confirmIconTapDownloads,
+                    onConfirmIconTapDownloadsChange,
+                )
+            }
+            SettingsSection(
+                stringResource(R.string.settings_app_checks_heading),
+                appChecksExplained,
+                onToggleAppChecksExplained,
+                explanation = {
+                    Text(stringResource(R.string.settings_app_checks_explanation, productName))
+                    // No confirmation: a reset only makes apps ask again (T13).
+                    if (appChecksAllowed > 0) {
+                        val resetLabel = stringResource(R.string.settings_app_checks_reset_a11y)
+                        OutlinedButton(
+                            onClick = onResetAppChecks,
+                            modifier = Modifier.semantics { contentDescription = resetLabel },
+                        ) {
+                            Text(stringResource(R.string.settings_app_checks_reset))
+                        }
+                    }
+                },
+            ) {
+                val locale = LocalConfiguration.current.locales[0]
+                // One merged row, as the Hardware capabilities rows.
+                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                    Text(stringResource(R.string.settings_app_checks_label), Modifier.weight(1f))
+                    Text(NumberFormat.getIntegerInstance(locale).format(appChecksAllowed))
+                }
             }
             SettingsSection(
                 stringResource(R.string.settings_totp_heading),
@@ -248,6 +313,18 @@ private fun SettingsSection(
             }
             controls()
         }
+    }
+}
+
+/**
+ * The row *Passkeys without a site icon: N* with *Show* (network-on-request M5, T13), composed either below
+ * the switch or in the explanation, never both. Not merged, so TalkBack reads the count and then the button.
+ */
+@Composable
+private fun IconsMissingRow(count: Int, onShow: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.settings_icons_missing, count), Modifier.weight(1f))
+        OutlinedButton(onClick = onShow) { Text(stringResource(R.string.passkey_icons_show)) }
     }
 }
 

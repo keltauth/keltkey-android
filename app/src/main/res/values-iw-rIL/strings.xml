@@ -27,7 +27,11 @@
     <string name="error_unsupported_algorithm">האתר הזה לא מקבל את סוג המפתח ES256 שהאפליקציה KeltKey משתמשת בו.</string>
     <string name="error_credential_excluded">כבר יש ב-KeltKey מפתח גישה לחשבון הזה באתר הזה.</string>
     <string name="error_caller_not_verified">האפליקציה KeltKey לא הצליחה לאמת שהאפליקציה ששלחה את הבקשה שייכת לאתר הזה, ולכן דחתה את הבקשה.</string>
-    <string name="error_asset_links_unavailable">האפליקציה KeltKey לא הצליחה לבדוק את קישורי האפליקציות של האתר. צריך לוודא שיש חיבור לאינטרנט ולנסות שוב.</string>
+    <string name="error_untrusted_browser">האפליקציה KeltKey לא מקבלת בקשות למפתחות גישה מהדפדפן \"%1$s\", כי הוא לא נמצא ברשימת הדפדפנים המהימנים של KeltKey.</string>
+    <string name="error_origin_outside_site">לאתר %1$s אסור להשתמש במפתח גישה של %2$s, ולכן KeltKey דחתה את הבקשה.</string>
+    <string name="error_several_signers">האפליקציה KeltKey לא מקבלת בקשות למפתחות גישה מהאפליקציה \"%1$s\", כי היא חתומה בכמה אישורים, ו-KeltKey לא תומכת בזה.</string>
+    <string name="error_app_not_linked">האפליקציה KeltKey לא הצליחה לאמת שהאפליקציה \"%1$s\" שייכת לאתר %2$s, ולכן דחתה את הבקשה.</string>
+    <string name="error_asset_links_unavailable">האפליקציה KeltKey לא הצליחה להוריד את רשימת האפליקציות של %1$s. צריך לוודא שיש חיבור לאינטרנט ולנסות שוב.</string>
     <string name="error_no_screen_lock">האפליקציה KeltKey צריכה נעילת מסך (קוד אימות, קו ביטול נעילה או סיסמה). צריך להגדיר נעילת מסך בהגדרות של הטלפון ולנסות שוב.</string>
     <string name="error_not_allowed">האימות נכשל או שהזמן הקצוב הסתיים. צריך לנסות שוב מאוחר יותר.</string>
     <string name="error_key_invalidated">מערכת Android השמידה את מפתח הגישה הזה כשנעילת המסך הוסרה. צריך למחוק אותו ב-KeltKey וליצור באתר מפתח גישה חדש.</string>
@@ -70,7 +74,7 @@
     <string name="attestation_heading">אטסטציה</string>
     <string name="attestation_toggle">שליחת אטסטציה כשאתר מבקש אותה</string>
     <string name="attestation_explanation">כשההגדרה פועלת, האפליקציה %1$s מוכיחה לאתר שמפתח הגישה שלך שמור בשבב האבטחה (StrongBox) של הטלפון או בסביבת המחשוב האמינה (TEE) שלו, ושאי אפשר לייצא אותו, בדיוק כמו מפתח אבטחה פיזי. לשם כך, הטלפון חותם על הרישום בתעודה משלו, כמו כל שבב אבטחה. אתרים שמקבלים את האטסטציה עשויים לזהות שכמה מפתחות גישה נרשמו באותו טלפון.</string>
-    <string name="attestation_explanation_turn_off">אם לא רוצים בכך, צריך להשבית את האטסטציה לפני ההרשמה לאתר. במצב כזה האפליקציה %1$s כבר לא מתנהגת בדיוק כמו מפתח אבטחה פיזי, כי היא כבר לא מציעה אטסטציה. אם אתר דוחה את ההרשמה בגלל זה, צריך להפעיל את האטסטציה ולנסות שוב.</string>
+    <string name="attestation_explanation_turn_off">אחרי ההתקנה האטסטציה מושבתת. כל עוד היא מושבתת, האפליקציה %1$s לא מתנהגת בדיוק כמו מפתח אבטחה פיזי, כי היא לא מציעה אטסטציה. אם אתר דוחה הרשמה בגלל זה, צריך להפעיל את האטסטציה ולנסות שוב.</string>
     <string name="no_credential_manager_heading">השירות Credential Manager לא זמין</string>
     <string name="no_credential_manager">הטלפון הזה לא מספק את השירות Credential Manager של Android, שהאפליקציה %1$s צריכה כדי לפעול כספק של מפתחות גישה, ולכן אי אפשר להשתמש ב-%1$s כרגע.</string>
     <string name="no_credential_manager_hint">אפשר לנסות להפעיל מחדש את הטלפון. אם זה לא עוזר, כדאי לבדוק אם יש עדכון ל-Android או לשאול את יצרן הטלפון אם הוא תומך בשירות Credential Manager.</string>
@@ -255,10 +259,8 @@
     <string name="received_batch_progress">נקראו %1$d מתוך %2$d קודי ה-QR של הייצוא. אפשר להוסיף את החסרים בעזרת המצלמה או מתמונות.</string>
     <string name="picture_delete_code">צריך למחוק עכשיו את התמונה של קוד ה-QR הזה: היא מכילה את המפתח הסודי.</string>
     <string name="picture_reminder_ok">אישור</string>
-    <string name="icon_offer_title">סמל האתר</string>
-    <string name="icon_offer_image">הקוד הזה מציין תמונה ב-⁨%1$s⁩ כסמל שלו.</string>
     <string name="icon_offer_download">הורדת הסמל</string>
-    <string name="icon_offer_download_of">הורדת הסמל של ⁨%1$s⁩</string>
+    <string name="icon_offer_download_of">הורדת הסמל מ-%1$s</string>
     <string name="icon_offer_set_domain">הגדרת הדומיין ל-⁨%1$s⁩</string>
     <string name="picture_delete_export">עכשיו צריך למחוק כל תמונה של הייצוא הזה: יחד הן מכילות את המפתחות הסודיים של כל החשבונות שבו, וכל מי שמשיג אותן יכול ליצור את אותם קודים.</string>
     <string name="code_manage">ניהול הקוד</string>
@@ -427,7 +429,7 @@
     <string name="app_privacy_responsible_heading">פיתוח האפליקציה</string>
     <string name="app_privacy_responsible">האפליקציה KeltKey פותחה על ידי {name}. יצירת קשר: <a href="mailto:{contact}">{contact}</a>.</string>
     <string name="app_privacy_short_heading">עיקרי הדברים</string>
-    <string name="app_privacy_short">האפליקציה KeltKey לא משתמשת בשרת משלה, ולכן אין גם חשבונות KeltKey. האפליקציה לא מכילה ניתוח נתונים, פרסומות, מעקב או דיווח קריסות של צד שלישי. מי שפיתח את האפליקציה לא מקבל ממנה שום נתונים.</string>
+    <string name="app_privacy_short">האפליקציה KeltKey לא משתמשת בשרת משלה, ולכן אין גם חשבונות KeltKey. האפליקציה לא מכילה ניתוח נתונים, פרסומות או שירותים של צד שלישי למעקב או לדיווח קריסות. מי שפיתח את האפליקציה לא מקבל ממנה שום נתונים.</string>
     <string name="app_privacy_phone_heading">נתונים בטלפון</string>
     <string name="app_privacy_phone_only">האפליקציה KeltKey שומרת את מפתחות הגישה וקודי ה-TOTP רק בטלפון.</string>
     <string name="app_privacy_phone_chip">המפתחות עצמם שמורים בשבב האבטחה (StrongBox) של הטלפון או בסביבת המחשוב האמינה (TEE) שלו, ולעולם לא יוצאים משם.</string>
@@ -436,22 +438,25 @@
     <string name="app_privacy_phone_codes_heading">נתוני קודים</string>
     <string name="app_privacy_phone_codes">עבור קוד TOTP, האפליקציה KeltKey שומרת בטלפון, מחוץ ל-StrongBox או ל-TEE, את הנתונים הבאים: את המנפיק, את שם החשבון, את השם, את הדומיין ואת הסמל, את ההגדרות של הקוד (אלגוריתם, ספרות, פרק זמן), את האופן שבו הוא נוסף (מצלמה, גלריה, שותף, הוקלד או יובא), אם המפתח שלו שמור ב-StrongBox או ב-TEE, ואת אותם שלושה מועדים כמו במפתח גישה.</string>
     <string name="app_privacy_phone_settings_heading">הגדרות ונתוני אפליקציה אחרים</string>
-    <string name="app_privacy_phone_settings">האפליקציה KeltKey שומרת גם את ההגדרות וכמה מצבים משלה: את הטקסט שאושר בזמן ההגדרה של KeltKey ואת המועד, אם היא כבר ביקשה גישה למצלמה, את גרסת ה-build של Android בטלפון, אם StrongBox פועל בטלפון, ומתי למחוק קוד שהועתק מלוח העריכה.</string>
+    <string name="app_privacy_phone_settings">האפליקציה KeltKey שומרת גם את ההגדרות וכמה מצבים משלה: את הטקסט שאושר בזמן ההגדרה של KeltKey ואת המועד, אם היא כבר ביקשה גישה למצלמה, את גרסת ה-build של Android בטלפון, אם StrongBox פועל בטלפון, מתי למחוק קוד שהועתק מלוח העריכה, אם היא מבקשת אישור לפני הורדה של סמל אתר, לאילו אתרים ואפליקציות ניתנה ל-KeltKey הרשאה להוריד את רשימת האפליקציות של האתר, ואם נוצרו מפתחות גישה מאז הפעם האחרונה שהיא הצביעה על מפתחות גישה חדשים בלי סמל אתר.</string>
     <string name="app_privacy_phone_deletion_heading">גיבוי ומחיקה</string>
     <string name="app_privacy_phone_backup">הגיבוי של האפליקציה וההעברה בין מכשירים מושבתים ב-KeltKey, ולכן אף אחד מהנתונים האלה לא מועתק לגיבוי בענן או לטלפון אחר. הסרת ההתקנה של KeltKey או שימוש ב\"מחיקת כל הנתונים מהאחסון\" באפליקציה מוחקים את כולם, ואיתם את המפתחות ב-StrongBox או ב-TEE. אף אחד לא יכול לשחזר אותם, גם לא מי שפיתח את האפליקציה. לכן כדאי לוודא שאפשר להיכנס בדרך אחרת לכל חשבון שמשתמשים בו עם KeltKey.</string>
     <string name="app_privacy_phone_trash">רשומה שמעבירים לאשפה נמחקת לצמיתות אחרי 30 יום, או מיד בלחיצה על \"מחיקה עכשיו\".</string>
     <string name="app_privacy_network_heading">חיבורי רשת</string>
-    <string name="app_privacy_network_intro">האפליקציה KeltKey מתחברת לאינטרנט לשתי מטרות בלבד, בשתיהן דרך HTTPS וישירות מהטלפון:</string>
-    <string name="app_privacy_network_assetlinks_heading">בדיקת אפליקציה</string>
-    <string name="app_privacy_network_assetlinks">כשאפליקציה בטלפון (לא דפדפן) מבקשת מ-KeltKey ליצור מפתח גישה או להשתמש בו, KeltKey מורידה מהאתר הזה את הקובץ https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links) כדי לבדוק שהאפליקציה שייכת לאתר. הבקשה נושאת את ה-User-Agent הרגיל של Android, שמציין את גרסת Android, את דגם הטלפון ואת גרסת ה-build שלו, ובלי קובצי Cookie. האפליקציה לא עוקבת אחרי הפניות.</string>
+    <string name="app_privacy_network_intro">האפליקציה KeltKey מתחברת לאינטרנט רק כשמבקשים ממנה: כדי להוריד סמל אתר או את רשימת האפליקציות של אתר. החיבור נעשה דרך HTTPS ישירות מהטלפון, בלי שירות צד שלישי באמצע. כל שרת שהיא פונה אליו יודע את כתובת ה-IP של הטלפון ואת השעה, ומדיניות הפרטיות של השרת הזה חלה על כך. כל בקשה נושאת User-Agent קבוע וכללי שלא מציין גרסת Android או דגם טלפון, ובלי קובצי Cookie.</string>
     <string name="app_privacy_network_icons_heading">סמלי אתרים</string>
-    <string name="app_privacy_network_icons">אחרי שיוצרים מפתח גישה, וכשלוחצים על הסמל שלו, KeltKey מורידה את הסמל של האתר. בקוד TOTP, האפליקציה KeltKey מורידה סמל רק כשמזינים או משנים את הדומיין שלו, כשמרעננים את הסמל שלו, וכשמסמנים \"הורדת הסמל\" אחרי השמירה שלו. אם קוד ה-QR של הקוד מציין תמונה כסמל שלו, ההורדה הזו מביאה את התמונה מהשרת שקוד ה-QR מציין, שלא בהכרח הוא האתר. הבקשות האלה נשלחות לשרת הזה או לאתר ולכל שרת הפניה או שרת סמלים שהם מציינים. הן נושאות User-Agent קבוע וכללי שלא מציין גרסת Android או דגם טלפון, ובלי קובצי Cookie.</string>
-    <string name="app_privacy_network_site">בשני המקרים, כל שרת ש-KeltKey פונה אליו יודע את כתובת ה-IP של הטלפון ואת השעה. אין מעורבות של שירות צד שלישי.</string>
+    <string name="app_privacy_network_icons">האפליקציה KeltKey מורידה סמל אתר כאשר:</string>
+    <string name="app_privacy_network_icons_tap">לוחצים על הסמל בפרטים של מפתח גישה או של קוד ומאשרים את ההורדה (לא מתבקש אישור אם האפשרות \"בקשת אישור לפני הורדה של סמל אתר\" הושבתה בכרטיסייה \"הגדרות\" של KeltKey)</string>
+    <string name="app_privacy_network_icons_list">לוחצים על \"הורדה\" ברשימת סמלי האתרים החסרים (זמינה מההודעה על מפתחות גישה חדשים או מהכרטיסייה \"הגדרות\" של KeltKey)</string>
+    <string name="app_privacy_network_icons_code">מסמנים את תיבת ההורדה אחרי שמירת קוד או בזמן עריכת הדומיין שלו</string>
+    <string name="app_privacy_network_icons_where">בכל אחד מהמקרים האלה, ההורדה מתבצעת מהשרת שמצוין במקום שבו מבקשים אותה: בתיבת הדו-שיח, או, אם דילגו על האישור, האתר או הדומיין שמוצגים בפרטי הרשומה. KeltKey עשויה לנסות גם את דומיין האב (example.com עבור login.example.com), וכמו שדפדפן היה עושה, כל שרת שהאתר הזה מפנה אותה אליו.</string>
+    <string name="app_privacy_network_assetlinks_heading">בדיקת אפליקציה</string>
+    <string name="app_privacy_network_assetlinks">כשאפליקציה (לא דפדפן) רוצה ליצור מפתח גישה או להשתמש בו, KeltKey שואלת אם מותר לה להוריד את רשימת האפליקציות של האתר כדי לבדוק שהאפליקציה שייכת לאתר. אחרי לחיצה על \"מתן הרשאה\", KeltKey מורידה את הרשימה עכשיו ובכל פעם שהאפליקציה הזו יוצרת מפתח גישה לאתר הזה או משתמשת בו, עד שמאפסים את בדיקות האפליקציות המורשות בכרטיסייה \"הגדרות\" של KeltKey. הרשימה היא הקובץ https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); האפליקציה לא עוקבת אחרי הפניות. כדי להציג את שם האפליקציה בשאלה, KeltKey מקבלת אותו מ-Android; היא לא שומרת את השם, ולא שומרת או שולחת שום דבר על האפליקציות האחרות בטלפון.</string>
     <string name="app_privacy_passkeys_heading">איך האפליקציה KeltKey מטפלת במפתחות גישה</string>
     <string name="app_privacy_passkeys_key">המפתח הפרטי של מפתח גישה נוצר בתוך StrongBox או TEE ולא יכול לצאת משם לעולם. אפילו KeltKey לא יכולה לקרוא אותו, ולכן אי אפשר לשמור אותו בקובץ או במסד נתונים, לרשום אותו ביומן או להעתיק אותו ללוח העריכה.</string>
     <string name="app_privacy_passkeys_counter">בכל כניסה לחשבון, האתר מקבל את מונה החתימות של מפתח הגישה, שמראה לו כמה פעמים נעשה שימוש במפתח הגישה הזה אצלו. לכל מפתח גישה יש מונה משלו, ולכן אתרים לא יכולים לקשר בעזרתו בין מפתחות הגישה.</string>
     <string name="app_privacy_attestation_heading">אטסטציה</string>
-    <string name="app_privacy_attestation_chain">יש אתרים שמבקשים הוכחה שהמפתח הפרטי של מפתח גישה שמור בחומרה מאובטחת. אם האפשרות \"שליחת אטסטציה כשאתר מבקש אותה\" מופעלת בכרטיסייה \"הגדרות\" של KeltKey, KeltKey שולחת שרשרת אישורים מ-Android כשמפתח הגישה נוצר; אחרת היא לא שולחת שום שרשרת. השרשרת לא כוללת מספר סידורי או מזהה מכשיר אחר. היא מראה לאתר את רמת האבטחה של המפתח (StrongBox או TEE), את גרסת Android ואת רמת עדכון האבטחה, אם התוכנה של הטלפון מאומתת, ושהמפתח שייך ל-KeltKey.</string>
+    <string name="app_privacy_attestation_chain">יש אתרים שמבקשים הוכחה שהמפתח הפרטי של מפתח גישה שמור בחומרה מאובטחת. האפשרות \"שליחת אטסטציה כשאתר מבקש אותה\" בכרטיסייה \"הגדרות\" של KeltKey מושבתת אחרי ההתקנה. אם היא מופעלת, KeltKey שולחת שרשרת אישורים מ-Android כשמפתח הגישה נוצר; אחרת היא לא שולחת שום שרשרת. השרשרת לא כוללת מספר סידורי או מזהה מכשיר אחר. היא מראה לאתר את רמת האבטחה של המפתח (StrongBox או TEE), את גרסת Android ואת רמת עדכון האבטחה, אם התוכנה של הטלפון מאומתת, ושהמפתח שייך ל-KeltKey.</string>
     <string name="app_privacy_attestation_linkable">בטלפונים חדשים יותר, אתרים שמקבלים אטסטציה יכולים לזהות לזמן מה שכמה מפתחות גישה מגיעים מאותו טלפון. כיבוי האפשרות מונע זאת במפתחות גישה חדשים.</string>
     <string name="app_privacy_android_heading">מערכת Android ושירותי Google</string>
     <string name="app_privacy_android">השירות Credential Manager של Android מעביר ל-KeltKey בקשות כניסה מאפליקציות ומדפדפנים בטלפון. כשנכנסים לחשבון במחשב באמצעות קוד QR, מערכת Android ושירותי Google Play מספקים את החיבור; KeltKey מספקת רק את מפתח הגישה. האופן שבו Android ושירותי Google Play מטפלים בנתונים מתואר ב<a href="https://policies.google.com/privacy">מדיניות הפרטיות של Google</a>.</string>
@@ -463,6 +468,44 @@
     <string name="app_privacy_camera">האפליקציה KeltKey מבקשת גישה למצלמה רק במסך להוספת קוד TOTP. פריימים מהמצלמה, ותמונות ששותפו עם KeltKey או שנבחרו בה, נקראים בטלפון כדי לפענח את קוד ה-QR שבהם, ולעולם לא נשמרים או נשלחים.</string>
     <string name="app_privacy_log_heading">יומן המערכת</string>
     <string name="app_privacy_log">האפליקציה KeltKey כותבת הודעות אבחון ביומן המערכת של Android בטלפון. ההודעות יכולות לכלול כתובות של אתרים, שמות חבילה של אפליקציות שמבקשות מ-KeltKey מפתח גישה, מזהים מקוצרים של מפתחות הגישה וקודי ה-TOTP, ופרטי שגיאות, שבעצמם יכולים לכלול כתובת ופרטים אחרים, אבל אף פעם לא מפתחות סודיים. האפליקציה KeltKey לא שולחת אותן לשום מקום ולא יכולה למחוק אותן; הפעלה מחדש של הטלפון מוחקת אותן.</string>
+    <string name="app_privacy_controller_heading">אחריות לפי ה-GDPR</string>
+    <string name="app_privacy_controller_developer">מי שפיתח את האפליקציה לא מקבל ממנה שום נתונים, לא מחליט איך משתמשים בה, ואינו בעל שליטה לפי ה-GDPR בנתונים שהאפליקציה מעבדת.</string>
+    <string name="app_privacy_controller_self">כשמתקינים את KeltKey ומשתמשים בה באופן עצמאי, לשימוש פרטי או לעסק עצמאי, ההחלטה איך להשתמש בה נמצאת רק בידי מי שמשתמש בה. ה-GDPR לא חל על שימוש פרטי; בשימוש לעסק עצמאי, בעל השליטה הוא מי שמשתמש באפליקציה.</string>
+    <string name="app_privacy_controller_org">כשמשתמשים ב-KeltKey עבור ארגון, למשל עבור המעסיק, הארגון הזה אחראי לשימוש הזה לפי ה-GDPR. כדאי לבקש ממנו את המידע שלו בנושא פרטיות.</string>
     <string name="app_privacy_changes_heading">שינויים</string>
-    <string name="app_privacy_updated">עדכון אחרון: 20 בנובמבר 2026</string>
+    <string name="app_privacy_updated">עדכון אחרון: 22 בנובמבר 2026</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">מתן הרשאה</string>
+    <string name="download">הורדה</string>
+    <string name="download_count">הורדה (%d)</string>
+    <string name="icon_tap_title">אישור הורדה</string>
+    <string name="icon_tap_body">מ-%1$s</string>
+    <string name="icon_tap_skip_confirmation">דילוג על האישור הזה בלחיצות עתידיות על סמל</string>
+    <string name="passkey_icons_snackbar">מפתחות גישה חדשים בלי סמל אתר</string>
+    <string name="passkey_icons_show">הצגה</string>
+    <string name="passkey_icons_offer_title">סמלי אתרים חסרים</string>
+    <string name="passkey_icons_offer_body">יש לבחור את האתרים שמהם תתבצע ההורדה:</string>
+    <string name="passkey_icons_offer_all">הכול</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="one">%1$s (%2$d מפתח גישה)</item>
+        <item quantity="two">%1$s (%2$d מפתחות גישה)</item>
+        <item quantity="other">%1$s (%2$d מפתחות גישה)</item>
+    </plurals>
+    <string name="after_save_title">הקוד נשמר</string>
+    <string name="after_save_also">גם מהקוד הזה:</string>
+    <string name="after_save_skip">דילוג</string>
+    <string name="after_save_apply">החלה</string>
+    <string name="app_check_title">להוריד את רשימת האפליקציות של %1$s?</string>
+    <string name="app_check_body">האפליקציה \"%1$s\" רוצה להשתמש במפתח גישה לאתר %2$s. כדי לבדוק שהאפליקציה הזו שייכת לאתר %2$s, KeltKey מורידה את רשימת האפליקציות של %2$s עכשיו ובכל פעם שהאפליקציה הזו יוצרת מפתח גישה לאתר הזה או משתמשת בו.</string>
+    <string name="app_check_question">לאשר את זה עכשיו ובעתיד?</string>
+    <string name="settings_icons_heading">סמלי אתרים</string>
+    <string name="settings_icon_taps_explanation">בלחיצה על סמל האתר בפרטים של מפתח גישה או של קוד, %1$s מורידה את הסמל העדכני מהאתר הזה. כשהמתג הזה מופעל, היא מבקשת קודם אישור.</string>
+    <string name="settings_icon_taps_toggle">בקשת אישור לפני הורדה של סמל אתר</string>
+    <string name="settings_icons_missing">מפתחות גישה בלי סמל אתר: %d</string>
+    <string name="settings_app_checks_heading">בדיקות אפליקציות</string>
+    <string name="settings_app_checks_explanation">כשאפליקציה (לא דפדפן) רוצה להשתמש במפתח גישה, האפליקציה %1$s שואלת פעם אחת לכל אתר ואפליקציה אם מותר לה להוריד את רשימת האפליקציות של האתר הזה. אחר כך היא מורידה את הרשימה בכל פעם שהאפליקציה הזו יוצרת מפתח גישה לאתר או משתמשת בו. \"איפוס\" גורם לאפליקציה %1$s לשאול שוב לגבי כל אפליקציה.</string>
+    <string name="settings_app_checks_label">בדיקות אפליקציות מורשות</string>
+    <string name="settings_app_checks_reset">איפוס</string>
+    <string name="settings_app_checks_reset_a11y">איפוס בדיקות האפליקציות המורשות</string>
 </resources>

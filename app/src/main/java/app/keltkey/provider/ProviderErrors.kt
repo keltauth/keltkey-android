@@ -20,6 +20,10 @@ import androidx.credentials.exceptions.publickeycredential.GetPublicKeyCredentia
 import app.keltkey.R
 import app.keltkey.authenticator.AuthenticatorException
 import app.keltkey.authenticator.AuthenticatorException.Reason
+import app.keltkey.authenticator.Refusal
+
+/** A dialog text and its arguments (network-on-request T18). */
+class ErrorText(@StringRes val id: Int, val args: List<String> = emptyList())
 
 /** Maps [AuthenticatorException] reasons to Credential Manager exceptions, texts and log levels (design §12.4). */
 object ProviderErrors {
@@ -32,7 +36,7 @@ object ProviderErrors {
         Reason.CredentialExcluded -> CreatePublicKeyCredentialDomException(InvalidStateError())
         Reason.CallerNotVerified, Reason.OriginMismatch -> CreatePublicKeyCredentialDomException(SecurityError())
         Reason.AssetLinksUnavailable -> CreatePublicKeyCredentialDomException(NetworkError())
-        Reason.NoScreenLock, Reason.NotAllowed, Reason.WelcomeNotAccepted ->
+        Reason.NoScreenLock, Reason.NotAllowed, Reason.WelcomeNotAccepted, Reason.AppCheckDeclined ->
             CreatePublicKeyCredentialDomException(NotAllowedError())
         else -> CreateCredentialUnknownException()
     }
@@ -42,21 +46,42 @@ object ProviderErrors {
         Reason.InvalidRequest -> GetPublicKeyCredentialDomException(DataError())
         Reason.CallerNotVerified, Reason.OriginMismatch -> GetPublicKeyCredentialDomException(SecurityError())
         Reason.AssetLinksUnavailable -> GetPublicKeyCredentialDomException(NetworkError())
-        Reason.NoScreenLock, Reason.NotAllowed, Reason.KeyInvalidated ->
+        Reason.NoScreenLock, Reason.NotAllowed, Reason.KeyInvalidated, Reason.AppCheckDeclined ->
             GetPublicKeyCredentialDomException(NotAllowedError())
         Reason.CredentialNotFound -> NoCredentialException()
         else -> GetCredentialUnknownException()
     }
 
-    /** The dialog text, or null for [Reason.UserCancelled] (no dialog). */
+    /**
+     * The dialog text, or null for [Reason.UserCancelled] and [Reason.AppCheckDeclined] (no dialog).
+     * A set [AuthenticatorException.refusal] gives its own text with the values it names
+     * (network-on-request M13, T18); otherwise the text of the reason.
+     */
+    fun message(e: AuthenticatorException): ErrorText? {
+        if (e.reason == Reason.UserCancelled || e.reason == Reason.AppCheckDeclined) return null
+        return when (val refusal = e.refusal) {
+            is Refusal.UntrustedBrowser -> ErrorText(R.string.error_untrusted_browser, listOf(refusal.packageName))
+            is Refusal.OriginOutsideSite ->
+                ErrorText(R.string.error_origin_outside_site, listOf(refusal.host, refusal.rpId))
+            is Refusal.SeveralSigners -> ErrorText(R.string.error_several_signers, listOf(refusal.packageName))
+            is Refusal.AppNotLinked ->
+                ErrorText(R.string.error_app_not_linked, listOf(refusal.packageName, refusal.rpId))
+            is Refusal.AppListUnavailable -> ErrorText(R.string.error_asset_links_unavailable, listOf(refusal.rpId))
+            null -> ErrorText(reasonText(e.reason))
+        }
+    }
+
     @StringRes
-    fun message(reason: Reason): Int? = when (reason) {
-        Reason.UserCancelled -> null
+    private fun reasonText(reason: Reason): Int = when (reason) {
+        // Not reached: message(e) returns null for these first.
+        Reason.UserCancelled, Reason.AppCheckDeclined -> R.string.error_internal
         Reason.InvalidRequest -> R.string.error_invalid_request
         Reason.UnsupportedAlgorithm -> R.string.error_unsupported_algorithm
         Reason.CredentialExcluded -> R.string.error_credential_excluded
+        // The safety net where no app or site can be named (network-on-request M13).
         Reason.CallerNotVerified, Reason.OriginMismatch -> R.string.error_caller_not_verified
-        Reason.AssetLinksUnavailable -> R.string.error_asset_links_unavailable
+        // Every AssetLinksUnavailable throw carries AppListUnavailable; none without it exists.
+        Reason.AssetLinksUnavailable -> R.string.error_internal
         Reason.NoScreenLock -> R.string.error_no_screen_lock
         Reason.NotAllowed -> R.string.error_not_allowed
         // Caught by CreatePasskeyActivity for its second prompt (strongbox-self-test T8); never shown otherwise.
@@ -75,7 +100,7 @@ object ProviderErrors {
         when (e.reason) {
             Reason.UserCancelled -> Log.d(TAG, msg)
             Reason.UnsupportedAlgorithm, Reason.CredentialExcluded, Reason.NoScreenLock, Reason.NotAllowed,
-            Reason.WelcomeNotAccepted -> Log.i(TAG, msg)
+            Reason.WelcomeNotAccepted, Reason.AppCheckDeclined -> Log.i(TAG, msg)
             Reason.SoftwareKeyRefused, Reason.KeyGenerationFailed -> Log.e(TAG, msg)
             Reason.Internal, Reason.StrongBoxFallback -> Log.e(TAG, msg, e)
             else -> Log.w(TAG, msg)

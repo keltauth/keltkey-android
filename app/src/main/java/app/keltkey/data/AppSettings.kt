@@ -14,19 +14,19 @@ enum class StartView { PASSKEYS, CODES }
  * `app_settings`, because `Authenticator` reads it once per registration.
  *
  * Not backed up or transferred: `allowBackup="false"` plus the data-extraction rules exclude it,
- * so after a reinstall the setting is on again (R3.5) and the welcome acceptance is reset.
+ * so after a reinstall attestation is off again (network-on-request M11) and the welcome acceptance is reset.
  */
 class AppSettings(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
     /**
-     * Whether a site that asks for attestation gets it. Default on. A hand-edited file that holds a
-     * non-boolean counts as off, which is the privacy-safe side.
+     * Whether a site that asks for attestation gets it. Default off (network-on-request M11): an absent
+     * value counts as off, and so does a hand-edited file that holds a non-boolean.
      */
     var sendAttestation: Boolean
         get() = try {
-            prefs.getBoolean(KEY_SEND_ATTESTATION, true)
+            prefs.getBoolean(KEY_SEND_ATTESTATION, false)
         } catch (e: ClassCastException) {
             Log.w(TAG, "AppSettings: send_attestation unreadable; treating as off", e)
             false
@@ -78,6 +78,56 @@ class AppSettings(context: Context) {
         set(value) {
             if (!prefs.edit().putString(KEY_START_VIEW, value.name).commit()) Log.w(TAG, "AppSettings: cannot save start_view")
         }
+
+    /**
+     * Confirm before downloading a site icon (network-on-request M3). Default on; an unreadable value counts as on
+     * (the side that asks). The key `icon_tap_downloads` of earlier builds is no longer read; nothing is migrated.
+     */
+    var confirmIconTapDownloads: Boolean
+        get() = try {
+            prefs.getBoolean(KEY_CONFIRM_ICON_TAP_DOWNLOADS, true)
+        } catch (e: ClassCastException) {
+            Log.w(TAG, "AppSettings: confirm_icon_tap_downloads unreadable; treating as on", e)
+            true
+        }
+        set(value) {
+            if (!prefs.edit().putBoolean(KEY_CONFIRM_ICON_TAP_DOWNLOADS, value).commit()) {
+                Log.w(TAG, "AppSettings: cannot save confirm_icon_tap_downloads")
+            }
+        }
+
+    private val counterLock = Any()
+
+    /** Every successful registration (network-on-request T1). Default 0; an unreadable value counts as 0. */
+    val passkeysAdded: Long
+        get() = readCounter(KEY_PASSKEYS_ADDED)
+
+    /** The Snackbar marker (network-on-request T1): the [passkeysAdded] value of the last icon Snackbar that ended. Default 0; unreadable counts as 0. */
+    var iconSnackbarShown: Long
+        get() = readCounter(KEY_ICON_SNACKBAR_SHOWN)
+        set(value) {
+            if (!prefs.edit().putLong(KEY_ICON_SNACKBAR_SHOWN, value).commit()) {
+                Log.w(TAG, "AppSettings: cannot save icon_snackbar_shown")
+            }
+        }
+
+    /** Increments [passkeysAdded] under a lock, written with apply() (network-on-request §3.1). Never throws. */
+    fun notePasskeyAdded() {
+        try {
+            synchronized(counterLock) {
+                prefs.edit().putLong(KEY_PASSKEYS_ADDED, readCounter(KEY_PASSKEYS_ADDED) + 1).apply()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "AppSettings: cannot count the new passkey", e)
+        }
+    }
+
+    private fun readCounter(key: String): Long = try {
+        prefs.getLong(key, 0L)
+    } catch (e: ClassCastException) {
+        Log.w(TAG, "AppSettings: $key unreadable; treating as 0", e)
+        0L
+    }
 
     /** The reference hash of this build's en_US condition text (store-accepted-condition-text M3, T6); computed once. */
     private val referenceHash: String by lazy { conditionReferenceHash(referenceConditionText()) }
@@ -139,5 +189,8 @@ class AppSettings(context: Context) {
         const val KEY_PROVIDER_SETUP_DONE = "provider_setup_done"
         const val KEY_TOTP_ENABLED = "totp_enabled"
         const val KEY_START_VIEW = "start_view"
+        const val KEY_CONFIRM_ICON_TAP_DOWNLOADS = "confirm_icon_tap_downloads"
+        const val KEY_PASSKEYS_ADDED = "passkeys_added"
+        const val KEY_ICON_SNACKBAR_SHOWN = "icon_snackbar_shown"
     }
 }

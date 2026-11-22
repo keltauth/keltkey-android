@@ -21,7 +21,11 @@
     <string name="error_unsupported_algorithm">Bu web sitesi, KeltKey’in kullandığı anahtar türünü (ES256) kabul etmiyor.</string>
     <string name="error_credential_excluded">KeltKey’de bu web sitesindeki bu hesap için zaten bir geçiş anahtarı var.</string>
     <string name="error_caller_not_verified">KeltKey, isteği gönderen uygulamanın bu web sitesine ait olduğunu doğrulayamadığı için isteği reddetti.</string>
-    <string name="error_asset_links_unavailable">KeltKey, web sitesinin uygulama bağlantılarını kontrol edemedi. İnternete bağlı olduğunuzdan emin olun ve tekrar deneyin.</string>
+    <string name="error_untrusted_browser">KeltKey, “%1$s” tarayıcısından gelen geçiş anahtarı isteklerini kabul etmez, çünkü bu tarayıcı KeltKey’in güvenilir tarayıcılar listesinde yer almıyor.</string>
+    <string name="error_origin_outside_site">%1$s web sitesi %2$s için geçiş anahtarı kullanamaz, bu nedenle KeltKey isteği reddetti.</string>
+    <string name="error_several_signers">KeltKey, “%1$s” uygulamasından gelen geçiş anahtarı isteklerini kabul etmez, çünkü bu uygulama birden fazla sertifikayla imzalanmış ve KeltKey bunu desteklemiyor.</string>
+    <string name="error_app_not_linked">KeltKey, “%1$s” uygulamasının %2$s sitesine ait olduğunu doğrulayamadı, bu nedenle isteği reddetti.</string>
+    <string name="error_asset_links_unavailable">KeltKey, %1$s sitesinin uygulama listesini indiremedi. İnternete bağlı olduğunuzdan emin olun ve tekrar deneyin.</string>
     <string name="error_no_screen_lock">KeltKey için bir ekran kilidi (PIN, desen veya şifre) gerekir. Telefonun Ayarlar bölümünden bir ekran kilidi ayarlayın ve tekrar deneyin.</string>
     <string name="error_not_allowed">Doğrulama başarısız oldu veya zaman aşımına uğradı. Lütfen daha sonra tekrar deneyin.</string>
     <string name="error_key_invalidated">Ekran kilidi kaldırıldığında Android bu geçiş anahtarını yok etti. Geçiş anahtarını KeltKey’de silin ve yeni bir tane kaydedin.</string>
@@ -64,7 +68,7 @@
     <string name="attestation_heading">Tasdik</string>
     <string name="attestation_toggle">Bir site istediğinde tasdik gönder</string>
     <string name="attestation_explanation">Bu ayar açıkken %1$s, geçiş anahtarınızın telefonunuzun güvenlik çipinde (StrongBox) veya güvenilir yürütme ortamında (TEE) saklandığını ve tıpkı fiziksel bir güvenlik anahtarında olduğu gibi dışa aktarılamayacağını siteye kanıtlar. Bunun için telefonunuz, her güvenlik çipinin yaptığı gibi kaydı kendi sertifikasıyla imzalar. Tasdiki alan siteler, birden fazla geçiş anahtarının aynı telefonda kaydedildiğini anlayabilir.</string>
-    <string name="attestation_explanation_turn_off">Bunu istemiyorsanız bir sitede kaydolmadan önce tasdiki kapatın. Bu durumda %1$s artık tasdik sunmadığı için tam olarak fiziksel bir güvenlik anahtarı gibi davranmaz. Bir site bu nedenle kaydı reddederse tasdiki açın ve tekrar deneyin.</string>
+    <string name="attestation_explanation_turn_off">Tasdik, yüklemeden sonra kapalıdır. Kapalı olduğu sürece %1$s tasdik sunmadığı için tam olarak fiziksel bir güvenlik anahtarı gibi davranmaz. Bir site bu nedenle bir kaydı reddederse tasdiki açın ve tekrar deneyin.</string>
     <string name="no_credential_manager_heading">Credential Manager hizmeti kullanılamıyor</string>
     <string name="no_credential_manager">Bu telefon, %1$s uygulamasının geçiş anahtarı sağlayıcısı olarak çalışmak için ihtiyaç duyduğu Android’in Credential Manager hizmetini sunmuyor. Bu nedenle %1$s şu anda kullanılamaz.</string>
     <string name="no_credential_manager_hint">Telefonu yeniden başlatmayı deneyebilirsiniz. Bu işe yaramazsa bir Android güncellemesi olup olmadığını kontrol edin veya telefon üreticisine Credential Manager hizmetini destekleyip desteklemediğini sorun.</string>
@@ -240,10 +244,8 @@
     <string name="received_batch_progress">Dışa aktarmanın %2$d QR kodundan %1$d tanesi okundu. Eksik olanları kamerayla veya görüntülerden ekleyin.</string>
     <string name="picture_delete_code">Bu QR kodunun görüntüsünü şimdi silin: Gizli anahtarı içeriyor.</string>
     <string name="picture_reminder_ok">Tamam</string>
-    <string name="icon_offer_title">Site simgesi</string>
-    <string name="icon_offer_image">Bu kod, simgesi olarak %1$s üzerindeki bir görüntüyü belirtiyor.</string>
     <string name="icon_offer_download">Simgeyi indir</string>
-    <string name="icon_offer_download_of">%1$s simgesini indir</string>
+    <string name="icon_offer_download_of">Simgeyi %1$s adresinden indir</string>
     <string name="icon_offer_set_domain">Alan adını %1$s olarak ayarla</string>
     <string name="picture_delete_export">Şimdi bu dışa aktarmanın tüm görüntülerini silin: birlikte tüm hesaplarının gizli anahtarlarını içerirler ve bunları ele geçiren herkes aynı kodları oluşturabilir.</string>
     <string name="code_manage">Kodu yönet</string>
@@ -406,7 +408,7 @@
     <string name="app_privacy_responsible_heading">Geliştirici</string>
     <string name="app_privacy_responsible">KeltKey, {name} tarafından geliştirilmektedir. İletişim: <a href="mailto:{contact}">{contact}</a>.</string>
     <string name="app_privacy_short_heading">Temel bilgiler</string>
-    <string name="app_privacy_short">KeltKey kendine ait bir sunucu kullanmaz, bu nedenle KeltKey hesapları da yoktur. Uygulama analiz, reklam ve üçüncü taraf izleme veya kilitlenme raporlaması içermez. Geliştirici uygulamadan hiçbir veri almaz.</string>
+    <string name="app_privacy_short">KeltKey kendine ait bir sunucu kullanmaz, bu nedenle KeltKey hesapları da yoktur. Uygulama analiz, reklam ve izleme veya kilitlenme raporlaması için üçüncü taraf hizmetler içermez. Geliştirici uygulamadan hiçbir veri almaz.</string>
     <string name="app_privacy_phone_heading">Telefonunuzdaki veriler</string>
     <string name="app_privacy_phone_only">KeltKey geçiş anahtarlarınızı ve TOTP kodlarınızı yalnızca telefonunuzda saklar.</string>
     <string name="app_privacy_phone_chip">Anahtarların kendisi telefonunuzun güvenlik çipinde (StrongBox) ya da güvenilir yürütme ortamında (TEE) saklanır ve oradan hiçbir zaman çıkmaz.</string>
@@ -415,22 +417,25 @@
     <string name="app_privacy_phone_codes_heading">Kod verileri</string>
     <string name="app_privacy_phone_codes">Bir TOTP kodu için KeltKey telefonunuzda, StrongBox veya TEE dışında şu verileri saklar: düzenleyeni, hesap adını, adı, alan adını ve simgeyi, kodun ayarlarını (algoritma, basamak sayısı, süre), nasıl eklendiğini (kamera, galeri, paylaşıldı, elle girildi veya içe aktarıldı), anahtarının StrongBox’ta mı yoksa TEE’de mi saklandığını ve bir geçiş anahtarıyla aynı üç zamanı.</string>
     <string name="app_privacy_phone_settings_heading">Ayarlar ve diğer uygulama verileri</string>
-    <string name="app_privacy_phone_settings">KeltKey ayrıca ayarlarınızı ve kendisine ait birkaç durumu da saklar: KeltKey’i kurarken onayladığınız metni ve ne zaman onayladığınızı, kamera erişimini daha önce isteyip istemediğini, telefonunuzun Android derlemesini, StrongBox’ın telefonunuzda çalışıp çalışmadığını ve kopyalanan bir kodun panodan ne zaman silineceğini.</string>
+    <string name="app_privacy_phone_settings">KeltKey ayrıca ayarlarınızı ve kendisine ait birkaç durumu da saklar: KeltKey’i kurarken onayladığınız metni ve ne zaman onayladığınızı, kamera erişimini daha önce isteyip istemediğini, telefonunuzun Android derlemesini, StrongBox’ın telefonunuzda çalışıp çalışmadığını, kopyalanan bir kodun panodan ne zaman silineceğini, site simgesini indirmeden önce onay isteyip istemediğini, hangi siteler ve uygulamalar için KeltKey’in sitenin uygulama listesini indirmesine izin verdiğinizi ve site simgesi olmayan yeni geçiş anahtarlarını en son bildirmesinden bu yana geçiş anahtarı oluşturulup oluşturulmadığını.</string>
     <string name="app_privacy_phone_deletion_heading">Yedekleme ve silme</string>
     <string name="app_privacy_phone_backup">KeltKey için uygulama yedeklemesi ve cihaz aktarımı kapalıdır, bu nedenle bu verilerin hiçbiri bir bulut yedeğine veya başka bir telefona kopyalanmaz. KeltKey’i kaldırmak veya uygulamada “Depolama alanını temizle” seçeneğini kullanmak bu verilerin tümünü ve onlarla birlikte StrongBox veya TEE’deki anahtarları siler. Bunları kimse, geliştirici bile geri getiremez. Bu nedenle KeltKey ile kullandığınız her hesaba başka bir yolla da oturum açabildiğinizden emin olun.</string>
     <string name="app_privacy_phone_trash">Çöp kutusuna taşıdığınız bir kayıt 30 gün sonra veya “Şimdi sil” düğmesine dokunursanız hemen kalıcı olarak silinir.</string>
     <string name="app_privacy_network_heading">Ağ bağlantıları</string>
-    <string name="app_privacy_network_intro">KeltKey internete yalnızca iki amaçla, her ikisinde de HTTPS üzerinden ve doğrudan telefonunuzdan bağlanır:</string>
-    <string name="app_privacy_network_assetlinks_heading">Bir uygulamanın denetlenmesi</string>
-    <string name="app_privacy_network_assetlinks">Telefonunuzdaki bir uygulama (tarayıcı değil) KeltKey’den bir geçiş anahtarı oluşturmasını veya kullanmasını istediğinde KeltKey, uygulamanın o siteye ait olduğunu denetlemek için o siteden https://&lt;site&gt;/.well-known/assetlinks.json dosyasını indirir (Digital Asset Links). İstek, Android sürümünü, telefon modelini ve derlemesini belirten Android’in standart User-Agent bilgisini içerir, çerez içermez. Yönlendirmeler izlenmez.</string>
+    <string name="app_privacy_network_intro">KeltKey internete yalnızca siz istediğinizde bağlanır: bir site simgesini veya bir sitenin uygulama listesini indirmek için. Arada üçüncü taraf bir hizmet olmadan, HTTPS üzerinden doğrudan telefonunuzdan bağlanır. Bağlandığı her sunucu, telefonunuzun IP adresini ve zamanı öğrenir; bunun için o sunucunun kendi gizlilik politikası geçerlidir. Her istek, Android sürümünü veya telefon modelini belirtmeyen sabit, genel bir User-Agent bilgisi içerir, çerez içermez.</string>
     <string name="app_privacy_network_icons_heading">Site simgeleri</string>
-    <string name="app_privacy_network_icons">Bir geçiş anahtarı oluşturduktan sonra ve simgesine dokunduğunuzda KeltKey sitenin simgesini indirir. Bir TOTP kodu için KeltKey yalnızca alan adını girdiğinizde veya değiştirdiğinizde, simgesini yenilediğinizde ve kodu kaydettikten sonra “Simgeyi indir” seçeneğini işaretlediğinizde simge indirir. Kodun QR kodu simge olarak bir resim belirtiyorsa bu indirme, resmi QR kodunun belirttiği sunucudan alır; bu sunucu site olmayabilir. Bu istekler o sunucuya veya siteye ve bunların belirttiği her yönlendirme veya simge sunucusuna gider. Android sürümünü veya telefon modelini belirtmeyen sabit, genel bir User-Agent bilgisi içerir, çerez içermez.</string>
-    <string name="app_privacy_network_site">Her iki durumda da KeltKey’in bağlandığı her sunucu, telefonunuzun IP adresini ve zamanı öğrenir. Üçüncü taraf hizmet söz konusu değildir.</string>
+    <string name="app_privacy_network_icons">KeltKey bir site simgesini şu durumlarda indirir:</string>
+    <string name="app_privacy_network_icons_tap">bir geçiş anahtarının veya kodun ayrıntılarında simgeye dokunup indirmeyi onayladığınızda (KeltKey’in Ayarlar sekmesinde “Site simgesini indirmeden önce onay iste” seçeneğini kapattıysanız onay istenmez)</string>
+    <string name="app_privacy_network_icons_list">eksik site simgeleri listesinde “İndir” seçeneğine dokunduğunuzda (bu listeye yeni geçiş anahtarlarıyla ilgili mesajdan veya KeltKey’in Ayarlar sekmesinden ulaşılabilir)</string>
+    <string name="app_privacy_network_icons_code">bir kodu kaydettikten sonra veya alan adını düzenlerken indirme kutusunu işaretlediğinizde</string>
+    <string name="app_privacy_network_icons_where">Bu durumların her birinde indirme, istediğiniz yerde belirtilen sunucuya gider: iletişim kutusunda belirtilene veya onayı atladıysanız kaydın ayrıntılarında gösterilen siteye ya da alan adına. KeltKey ayrıca üst alan adını da deneyebilir (login.example.com için example.com) ve bir tarayıcının yapacağı gibi, o sitenin kendisini yönlendirdiği herhangi bir sunucuya gidebilir.</string>
+    <string name="app_privacy_network_assetlinks_heading">Bir uygulamanın denetlenmesi</string>
+    <string name="app_privacy_network_assetlinks">Bir uygulama (tarayıcı değil) bir geçiş anahtarı oluşturmak veya kullanmak istediğinde KeltKey, uygulamanın o siteye ait olduğunu denetlemek için sitenin uygulama listesini indirip indiremeyeceğini sorar. “İzin ver” seçeneğine dokunursanız KeltKey listeyi şimdi ve KeltKey’in Ayarlar sekmesinde izin verilen uygulama denetimlerini sıfırlayana kadar bu uygulama bu site için her geçiş anahtarı oluşturduğunda veya kullandığında indirir. Liste, https://&lt;site&gt;/.well-known/assetlinks.json dosyasıdır (Digital Asset Links); yönlendirmeler izlenmez. KeltKey, soruda uygulamanın adını size göstermek için bu adı Android’den alır; adı saklamaz ve diğer uygulamalarınız hakkında hiçbir şey saklamaz veya göndermez.</string>
     <string name="app_privacy_passkeys_heading">KeltKey geçiş anahtarlarını nasıl işler</string>
     <string name="app_privacy_passkeys_key">Bir geçiş anahtarının özel anahtarı StrongBox veya TEE içinde oluşturulur ve oradan hiçbir zaman çıkamaz. KeltKey bile onu okuyamaz; bu nedenle anahtar hiçbir dosyaya veya veritabanına kaydedilemez, günlüğe yazılamaz ve panoya konamaz.</string>
     <string name="app_privacy_passkeys_counter">Her oturum açmada site, geçiş anahtarının imza sayacını alır; sayaç, siteye bu geçiş anahtarının kendisinde kaç kez kullanıldığını bildirir. Her geçiş anahtarının kendi sayacı olduğundan siteler bu sayaç aracılığıyla geçiş anahtarlarınızı birbirine bağlayamaz.</string>
     <string name="app_privacy_attestation_heading">Tasdik</string>
-    <string name="app_privacy_attestation_chain">Bazı siteler, bir geçiş anahtarının özel anahtarının güvenli donanımda saklandığına dair kanıt ister. KeltKey’in Ayarlar sekmesinde “Bir site istediğinde tasdik gönder” ayarı açıksa KeltKey, geçiş anahtarı oluşturulurken Android’den gelen bir sertifika zinciri gönderir; açık değilse göndermez. Bu zincir seri numarası veya başka bir cihaz tanımlayıcısı içermez. Siteye anahtarın güvenlik düzeyini (StrongBox veya TEE), Android sürümünü ve güvenlik yaması düzeyini, telefonun yazılımının doğrulanıp doğrulanmadığını ve anahtarın KeltKey’e ait olduğunu gösterir.</string>
+    <string name="app_privacy_attestation_chain">Bazı siteler, bir geçiş anahtarının özel anahtarının güvenli donanımda saklandığına dair kanıt ister. KeltKey’in Ayarlar sekmesindeki “Bir site istediğinde tasdik gönder” ayarı yüklemeden sonra kapalıdır. Ayar açıksa KeltKey, geçiş anahtarı oluşturulurken Android’den gelen bir sertifika zinciri gönderir; açık değilse göndermez. Bu zincir seri numarası veya başka bir cihaz tanımlayıcısı içermez. Siteye anahtarın güvenlik düzeyini (StrongBox veya TEE), Android sürümünü ve güvenlik yaması düzeyini, telefonun yazılımının doğrulanıp doğrulanmadığını ve anahtarın KeltKey’e ait olduğunu gösterir.</string>
     <string name="app_privacy_attestation_linkable">Daha yeni telefonlarda, tasdik alan siteler bir süre boyunca birden fazla geçiş anahtarının aynı telefondan geldiğini anlayabilir. Bu ayarı kapatmak, yeni geçiş anahtarları için bunu durdurur.</string>
     <string name="app_privacy_android_heading">Android ve Google hizmetleri</string>
     <string name="app_privacy_android">Android’in Credential Manager hizmeti, telefonunuzdaki uygulamalardan ve tarayıcılardan gelen oturum açma isteklerini KeltKey’e iletir. Bir bilgisayarda QR kodu ile oturum açtığınızda bağlantıyı Android ve Google Play hizmetleri sağlar; KeltKey yalnızca geçiş anahtarını sağlar. Android’in ve Google Play hizmetlerinin verileri nasıl işlediği <a href="https://policies.google.com/privacy">Google’ın gizlilik politikasında</a> açıklanır.</string>
@@ -442,6 +447,43 @@
     <string name="app_privacy_camera">KeltKey kamera erişimini yalnızca TOTP kodu ekleme ekranında ister. Kamera kareleri ve KeltKey ile paylaştığınız veya uygulamada seçtiğiniz resimler, QR kodlarının çözülmesi için telefonunuzda okunur; hiçbir zaman saklanmaz veya gönderilmez.</string>
     <string name="app_privacy_log_heading">Sistem günlüğü</string>
     <string name="app_privacy_log">KeltKey, telefonunuzdaki Android sistem günlüğüne tanılama mesajları yazar. Bu mesajlar site adreslerini, KeltKey’den geçiş anahtarı isteyen uygulamaların paket adlarını, geçiş anahtarlarınızın ve TOTP kodlarınızın kısaltılmış kimliklerini ve hata ayrıntılarını içerebilir; hata ayrıntıları da bir adres ve başka ayrıntılar içerebilir, ancak hiçbir zaman gizli anahtar içermez. KeltKey bunları hiçbir yere göndermez ve silemez; telefonunuzu yeniden başlatmak bunları siler.</string>
+    <string name="app_privacy_controller_heading">GDPR kapsamında sorumluluk</string>
+    <string name="app_privacy_controller_developer">Geliştirici uygulamadan hiçbir veri almaz, uygulamanın nasıl kullanılacağına karar vermez ve uygulamanın işlediği veriler için GDPR kapsamında veri sorumlusu değildir.</string>
+    <string name="app_privacy_controller_self">KeltKey’i kişisel olarak veya kendi işiniz için kendiniz yükleyip kullanıyorsanız nasıl kullanılacağına yalnızca siz karar verirsiniz. Kişisel kullanım için GDPR geçerli değildir; kendi işiniz için veri sorumlusu sizsiniz.</string>
+    <string name="app_privacy_controller_org">KeltKey’i bir kuruluş, örneğin işvereniniz için kullanıyorsanız bu kullanımdan GDPR kapsamında o kuruluş sorumludur. Kuruluştan gizlilik bilgilerini isteyin.</string>
     <string name="app_privacy_changes_heading">Değişiklikler</string>
-    <string name="app_privacy_updated">Son güncelleme: 20 Kasım 2026</string>
+    <string name="app_privacy_updated">Son güncelleme: 22 Kasım 2026</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">İzin ver</string>
+    <string name="download">İndir</string>
+    <string name="download_count">İndir (%d)</string>
+    <string name="icon_tap_title">İndirmeyi onayla</string>
+    <string name="icon_tap_body">Kaynak: %1$s</string>
+    <string name="icon_tap_skip_confirmation">Gelecekteki simge dokunuşlarında bu onayı atla</string>
+    <string name="passkey_icons_snackbar">Site simgesi olmayan yeni geçiş anahtarları</string>
+    <string name="passkey_icons_show">Göster</string>
+    <string name="passkey_icons_offer_title">Eksik site simgeleri</string>
+    <string name="passkey_icons_offer_body">İndirme yapılacak siteleri seçin:</string>
+    <string name="passkey_icons_offer_all">Tümü</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="one">%1$s (%2$d geçiş anahtarı)</item>
+        <item quantity="other">%1$s (%2$d geçiş anahtarı)</item>
+    </plurals>
+    <string name="after_save_title">Kod kaydedildi</string>
+    <string name="after_save_also">Bu koddan ayrıca:</string>
+    <string name="after_save_skip">Atla</string>
+    <string name="after_save_apply">Uygula</string>
+    <string name="app_check_title">%1$s sitesinin uygulama listesi indirilsin mi?</string>
+    <string name="app_check_body">“%1$s” uygulaması %2$s için bir geçiş anahtarı kullanmak istiyor. KeltKey, bu uygulamanın %2$s sitesine ait olduğunu denetlemek için şimdi ve bu uygulama bu site için her geçiş anahtarı oluşturduğunda veya kullandığında %2$s sitesinin uygulama listesini indirir.</string>
+    <string name="app_check_question">Şimdi ve gelecekte izin verilsin mi?</string>
+    <string name="settings_icons_heading">Site simgeleri</string>
+    <string name="settings_icon_taps_explanation">Bir geçiş anahtarının veya kodun ayrıntılarındaki site simgesine dokunduğunuzda %1$s, o siteden güncel simgeyi indirir. Bu anahtar açıkken önce onay ister.</string>
+    <string name="settings_icon_taps_toggle">Site simgesini indirmeden önce onay iste</string>
+    <string name="settings_icons_missing">Site simgesi olmayan geçiş anahtarları: %d</string>
+    <string name="settings_app_checks_heading">Uygulama denetimleri</string>
+    <string name="settings_app_checks_explanation">Bir uygulama (tarayıcı değil) bir geçiş anahtarı kullanmak istediğinde %1$s, o sitenin uygulama listesini indirip indiremeyeceğini her site ve uygulama için bir kez sorar. Daha sonra o uygulama site için her geçiş anahtarı oluşturduğunda veya kullandığında listeyi indirir. “Sıfırla”, %1$s uygulamasının her uygulama için yeniden sormasını sağlar.</string>
+    <string name="settings_app_checks_label">İzin verilen uygulama denetimleri</string>
+    <string name="settings_app_checks_reset">Sıfırla</string>
+    <string name="settings_app_checks_reset_a11y">İzin verilen uygulama denetimlerini sıfırla</string>
 </resources>

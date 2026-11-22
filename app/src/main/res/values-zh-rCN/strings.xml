@@ -23,7 +23,11 @@
     <string name="error_unsupported_algorithm">此网站不接受 KeltKey 使用的密钥类型（ES256）。</string>
     <string name="error_credential_excluded">KeltKey 中已存有此网站上此账号的通行密钥。</string>
     <string name="error_caller_not_verified">KeltKey 无法验证发出请求的应用是否属于此网站，因此拒绝了该请求。</string>
-    <string name="error_asset_links_unavailable">KeltKey 无法检查此网站的应用链接。请确保您已联网，然后重试。</string>
+    <string name="error_untrusted_browser">KeltKey 不接受来自浏览器“%1$s”的通行密钥请求，因为它不在 KeltKey 的可信浏览器列表中。</string>
+    <string name="error_origin_outside_site">网站 %1$s 不能使用 %2$s 的通行密钥，因此 KeltKey 拒绝了该请求。</string>
+    <string name="error_several_signers">KeltKey 不接受来自应用“%1$s”的通行密钥请求，因为该应用使用多个证书签名，而 KeltKey 不支持这种情况。</string>
+    <string name="error_app_not_linked">KeltKey 无法验证应用“%1$s”是否属于 %2$s，因此拒绝了该请求。</string>
+    <string name="error_asset_links_unavailable">KeltKey 无法下载 %1$s 的应用列表。请确保您已联网，然后重试。</string>
     <string name="error_no_screen_lock">KeltKey 需要屏幕锁定（PIN 码、图案或密码）。请在手机的“设置”中设置屏幕锁定，然后重试。</string>
     <string name="error_not_allowed">验证失败或超时，请稍后重试。</string>
     <string name="error_key_invalidated">移除屏幕锁定时，Android 销毁了此通行密钥。请在 KeltKey 中删除它，然后注册一个新的通行密钥。</string>
@@ -66,7 +70,7 @@
     <string name="attestation_heading">认证</string>
     <string name="attestation_toggle">网站请求时发送认证</string>
     <string name="attestation_explanation">开启后，%1$s 会向网站证明您的通行密钥存放在手机的安全芯片（StrongBox）或其可信执行环境（TEE）中，且无法导出，就像实体安全密钥一样。为此，手机会用自己的证书为注册信息签名，任何安全芯片都是这样做的。收到认证的网站或许能据此判断出多个通行密钥是在同一部手机上注册的。</string>
-    <string name="attestation_explanation_turn_off">如果您不希望这样，请在网站上注册前关闭认证。这样一来，%1$s 的工作方式就不再与实体安全密钥完全相同，因为它不再提供认证。如果网站因此拒绝注册，请开启认证，然后重试。</string>
+    <string name="attestation_explanation_turn_off">安装后认证处于关闭状态。在认证关闭期间，%1$s 的工作方式与实体安全密钥并不完全相同，因为它不提供认证。如果网站因此拒绝注册，请开启认证，然后重试。</string>
     <string name="no_credential_manager_heading">Credential Manager 不可用</string>
     <string name="no_credential_manager">这部手机未提供 Android 的 Credential Manager，而 %1$s 需要它才能作为通行密钥提供方运行，因此目前无法使用 %1$s。</string>
     <string name="no_credential_manager_hint">您可以尝试重启手机。如果仍无法解决，请检查是否有 Android 更新，或咨询手机制造商是否支持 Credential Manager。</string>
@@ -233,10 +237,8 @@
     <string name="received_batch_progress">已读取导出内容的 %1$d 个 QR 码（共 %2$d 个）。请使用相机或从图片添加缺少的 QR 码。</string>
     <string name="picture_delete_code">请立即删除此二维码的图片：其中包含密钥。</string>
     <string name="picture_reminder_ok">确定</string>
-    <string name="icon_offer_title">网站图标</string>
-    <string name="icon_offer_image">此验证码将 %1$s 上的一张图片指定为其图标。</string>
     <string name="icon_offer_download">下载图标</string>
-    <string name="icon_offer_download_of">下载 %1$s 的图标</string>
+    <string name="icon_offer_download_of">从 %1$s 下载图标</string>
     <string name="icon_offer_set_domain">将网域设为 %1$s</string>
     <string name="picture_delete_export">请立即删除此导出内容的所有图片：这些图片合在一起包含其中所有账号的密钥，任何获得它们的人都能生成相同的验证码。</string>
     <string name="code_manage">管理验证码</string>
@@ -393,7 +395,7 @@
     <string name="app_privacy_responsible_heading">开发者</string>
     <string name="app_privacy_responsible">KeltKey 由 {name} 开发。联系方式：<a href="mailto:{contact}">{contact}</a>。</string>
     <string name="app_privacy_short_heading">要点</string>
-    <string name="app_privacy_short">KeltKey 不使用自己的服务器，因此也没有 KeltKey 账号。应用不包含分析、广告、第三方跟踪或崩溃报告。开发者不会从应用接收任何数据。</string>
+    <string name="app_privacy_short">KeltKey 不使用自己的服务器，因此也没有 KeltKey 账号。应用不包含分析、广告，也不包含用于跟踪或崩溃报告的第三方服务。开发者不会从应用接收任何数据。</string>
     <string name="app_privacy_phone_heading">您手机上的数据</string>
     <string name="app_privacy_phone_only">KeltKey 仅将您的通行密钥和 TOTP 验证码存储在您的手机上。</string>
     <string name="app_privacy_phone_chip">密钥本身存放在您手机的安全芯片（StrongBox）或其可信执行环境（TEE）中，从不离开该处。</string>
@@ -402,22 +404,25 @@
     <string name="app_privacy_phone_codes_heading">验证码数据</string>
     <string name="app_privacy_phone_codes">对于 TOTP 验证码，KeltKey 会在您手机上的 StrongBox 或 TEE 之外存储以下数据：发行方、账号名、名称、域名和图标、验证码的设置（算法、位数、周期）、添加方式（相机、图库、已分享、手动输入或已导入）、其密钥存放在 StrongBox 还是 TEE 中，以及与通行密钥相同的三个时间。</string>
     <string name="app_privacy_phone_settings_heading">设置和其他应用数据</string>
-    <string name="app_privacy_phone_settings">KeltKey 还会存储您的设置和它自身的一些状态：您在设置 KeltKey 时确认的文本及确认时间、它是否已请求过相机访问权限、您手机的 Android 内部版本号、StrongBox 在您的手机上是否可用，以及何时从剪贴板清除已复制的验证码。</string>
+    <string name="app_privacy_phone_settings">KeltKey 还会存储您的设置和它自身的一些状态：您在设置 KeltKey 时确认的文本及确认时间、它是否已请求过相机访问权限、您手机的 Android 内部版本号、StrongBox 在您的手机上是否可用、何时从剪贴板清除已复制的验证码、下载网站图标前是否先请求确认、您允许 KeltKey 针对哪些网站和应用下载网站的应用列表，以及自它上次提示没有网站图标的新通行密钥以来是否创建了通行密钥。</string>
     <string name="app_privacy_phone_deletion_heading">备份和删除</string>
     <string name="app_privacy_phone_backup">KeltKey 已关闭应用备份和设备转移，因此这些数据都不会复制到云端备份或其他手机。卸载 KeltKey 或对其使用“清空存储空间”会删除全部数据，存放在 StrongBox 或 TEE 中的密钥也会随之删除。任何人都无法恢复它们，开发者也不能。因此，请确保您能以其他方式登录您在 KeltKey 中使用的每个账号。</string>
     <string name="app_privacy_phone_trash">移至回收站的条目会在 30 天后永久删除；如果您点按“立即删除”，则会立即删除。</string>
     <string name="app_privacy_network_heading">网络连接</string>
-    <string name="app_privacy_network_intro">KeltKey 仅出于以下两个目的连接互联网，两者均通过 HTTPS 直接从您的手机连接：</string>
-    <string name="app_privacy_network_assetlinks_heading">检查应用</string>
-    <string name="app_privacy_network_assetlinks">当您手机上的某个应用（而非浏览器）请求 KeltKey 创建或使用通行密钥时，KeltKey 会从该网站下载文件 https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links），以检查该应用是否属于该网站。该请求带有 Android 的标准 User-Agent，其中包含 Android 版本、手机型号及其版本号，不带 Cookie。不会跟随重定向。</string>
+    <string name="app_privacy_network_intro">KeltKey 只会在您要求时连接互联网：用于下载网站图标或网站的应用列表。它通过 HTTPS 直接从您的手机连接，中间没有任何第三方服务。它联系的每个服务器都会得知您手机的 IP 地址和时间，并适用该服务器自己的隐私权政策。每个请求都带有固定的通用 User-Agent，其中不含 Android 版本或手机型号，也不带 Cookie。</string>
     <string name="app_privacy_network_icons_heading">网站图标</string>
-    <string name="app_privacy_network_icons">在您创建通行密钥之后，以及您点按其图标时，KeltKey 会下载该网站的图标。对于 TOTP 验证码，只有在您输入或更改其域名、刷新其图标，或在保存后勾选“下载图标”时，KeltKey 才会下载图标。如果验证码的 QR 码将某张图片指定为图标，这次下载会从 QR 码指定的服务器获取该图片，该服务器不一定是网站本身。这些请求会发送到该服务器或网站，以及它们指定的任何重定向目标或图标主机。请求带有固定的通用 User-Agent，其中不含 Android 版本或手机型号，也不带 Cookie。</string>
-    <string name="app_privacy_network_site">在这两种情况下，KeltKey 联系的每个服务器都会得知您手机的 IP 地址和时间。不涉及任何第三方服务。</string>
+    <string name="app_privacy_network_icons">在以下情况下，KeltKey 会下载网站图标：</string>
+    <string name="app_privacy_network_icons_tap">您在通行密钥或验证码的详情中点按图标并确认下载（如果您已在 KeltKey 的“设置”标签页中关闭“下载网站图标前先确认”，则不会请求确认）</string>
+    <string name="app_privacy_network_icons_list">您在缺少的网站图标列表中点按“下载”（可从有关新通行密钥的消息或 KeltKey 的“设置”标签页打开该列表）</string>
+    <string name="app_privacy_network_icons_code">您在保存验证码后或编辑其网域时勾选下载复选框</string>
+    <string name="app_privacy_network_icons_where">在上述每种情况下，下载会发送到您提出下载请求之处所显示的服务器：对话框中显示的服务器，或者在您跳过确认时，条目详情中显示的网站或网域。KeltKey 还可能尝试其上级网域（login.example.com 对应 example.com），并像浏览器一样，连接该网站将其引导到的任何服务器。</string>
+    <string name="app_privacy_network_assetlinks_heading">检查应用</string>
+    <string name="app_privacy_network_assetlinks">当某个应用（而非浏览器）想要创建或使用通行密钥时，KeltKey 会询问是否允许它下载该网站的应用列表，以检查该应用是否属于该网站。如果您点按“允许”，KeltKey 会立即下载该列表，并在此后该应用每次为该网站创建或使用通行密钥时再次下载，直到您在 KeltKey 的“设置”标签页中重置已允许的应用检查。该列表是文件 https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）；不会跟随重定向。为了在问题中向您显示应用的名称，KeltKey 会从 Android 获取该名称；它不会存储该名称，也不会存储或发送有关您其他应用的任何信息。</string>
     <string name="app_privacy_passkeys_heading">KeltKey 如何处理通行密钥</string>
     <string name="app_privacy_passkeys_key">通行密钥的私钥在 StrongBox 或 TEE 内部生成，永远无法离开该处。即使是 KeltKey 也无法读取它，因此它无法被保存到任何文件或数据库、写入日志或放到剪贴板上。</string>
     <string name="app_privacy_passkeys_counter">每次登录时，网站都会收到通行密钥的签名计数器，从而得知这个通行密钥在该网站上已被使用了多少次。每个通行密钥都有自己的计数器，因此网站无法通过它将您的各个通行密钥相互关联。</string>
     <string name="app_privacy_attestation_heading">认证</string>
-    <string name="app_privacy_attestation_chain">有些网站会要求证明通行密钥的私钥存放在安全硬件中。如果 KeltKey 的“设置”标签页中开启了“网站请求时发送认证”，KeltKey 会在创建通行密钥时发送一条由 Android 生成的证书链；否则不会发送。该证书链不包含序列号或其他设备标识符。它会向网站显示密钥的安全级别（StrongBox 或 TEE）、Android 版本和安全补丁级别、手机软件是否经过验证，以及该密钥属于 KeltKey。</string>
+    <string name="app_privacy_attestation_chain">有些网站会要求证明通行密钥的私钥存放在安全硬件中。KeltKey 的“设置”标签页中的“网站请求时发送认证”在安装后处于关闭状态。如果开启，KeltKey 会在创建通行密钥时发送一条由 Android 生成的证书链；否则不会发送。该证书链不包含序列号或其他设备标识符。它会向网站显示密钥的安全级别（StrongBox 或 TEE）、Android 版本和安全补丁级别、手机软件是否经过验证，以及该密钥属于 KeltKey。</string>
     <string name="app_privacy_attestation_linkable">在较新的手机上，收到认证的网站可能在一段时间内判断出多个通行密钥来自同一部手机。关闭此选项后，新的通行密钥就不会出现这种情况。</string>
     <string name="app_privacy_android_heading">Android 和 Google 服务</string>
     <string name="app_privacy_android">Android 的 Credential Manager 会将您手机上应用和浏览器的登录请求传递给 KeltKey。当您通过 QR 码在电脑上登录时，由 Android 和 Google Play 服务提供连接；KeltKey 仅提供通行密钥。Android 和 Google Play 服务如何处理数据，请参阅 <a href="https://policies.google.com/privacy">Google 隐私政策</a>。</string>
@@ -429,6 +434,42 @@
     <string name="app_privacy_camera">KeltKey 仅在添加 TOTP 验证码的界面上请求相机访问权限。相机画面，以及您分享给 KeltKey 或在其中选择的图片，都会在您的手机上读取以识别其中的 QR 码，从不存储或发送。</string>
     <string name="app_privacy_log_heading">系统日志</string>
     <string name="app_privacy_log">KeltKey 会将诊断消息写入您手机上 Android 的系统日志。这些消息可能包含网站地址、向 KeltKey 请求通行密钥的应用的软件包名称、您的通行密钥和 TOTP 验证码的缩写标识符，以及错误详情；错误详情本身可能包含地址和其他详细信息，但从不包含密钥。KeltKey 不会将其发送到任何地方，也无法删除它们；重启手机即可将其删除。</string>
+    <string name="app_privacy_controller_heading">GDPR 规定的责任</string>
+    <string name="app_privacy_controller_developer">开发者不会从应用接收任何数据，不决定应用的使用方式，也不是 GDPR 所规定的、对应用所处理的数据负责的控制者。</string>
+    <string name="app_privacy_controller_self">如果您自己安装并使用 KeltKey，无论是个人使用还是用于您自己的业务，都只有您自己决定如何使用。个人使用不适用 GDPR；用于您自己的业务时，您就是控制者。</string>
+    <string name="app_privacy_controller_org">如果您为某个组织（例如您的雇主）使用 KeltKey，则该组织须根据 GDPR 对这种使用负责。请向该组织索取其隐私信息。</string>
     <string name="app_privacy_changes_heading">变更</string>
-    <string name="app_privacy_updated">最后更新：2026年11月20日</string>
+    <string name="app_privacy_updated">最后更新：2026年11月22日</string>
+
+    <!-- Internet access on request (network-on-request §8) -->
+    <string name="allow">允许</string>
+    <string name="download">下载</string>
+    <string name="download_count">下载（%d）</string>
+    <string name="icon_tap_title">确认下载</string>
+    <string name="icon_tap_body">来源：%1$s</string>
+    <string name="icon_tap_skip_confirmation">今后点按图标时跳过此确认</string>
+    <string name="passkey_icons_snackbar">没有网站图标的新通行密钥</string>
+    <string name="passkey_icons_show">查看</string>
+    <string name="passkey_icons_offer_title">缺少的网站图标</string>
+    <string name="passkey_icons_offer_body">选择要从哪些网站下载：</string>
+    <string name="passkey_icons_offer_all">全部</string>
+    <plurals name="passkey_icons_offer_site">
+        <item quantity="other">%1$s（%2$d 个通行密钥）</item>
+    </plurals>
+    <string name="after_save_title">验证码已保存</string>
+    <string name="after_save_also">此外，根据此验证码：</string>
+    <string name="after_save_skip">跳过</string>
+    <string name="after_save_apply">应用</string>
+    <string name="app_check_title">要下载 %1$s 的应用列表吗？</string>
+    <string name="app_check_body">应用“%1$s”想要使用 %2$s 的通行密钥。为了检查此应用是否属于 %2$s，KeltKey 会在现在以及此应用每次为该网站创建或使用通行密钥时下载 %2$s 的应用列表。</string>
+    <string name="app_check_question">要现在及以后都允许吗？</string>
+    <string name="settings_icons_heading">网站图标</string>
+    <string name="settings_icon_taps_explanation">在通行密钥或验证码的详情中点按网站图标时，%1$s 会从该网站下载当前图标。开启此开关后，它会先请求确认。</string>
+    <string name="settings_icon_taps_toggle">下载网站图标前先确认</string>
+    <string name="settings_icons_missing">没有网站图标的通行密钥：%d</string>
+    <string name="settings_app_checks_heading">应用检查</string>
+    <string name="settings_app_checks_explanation">当某个应用（而非浏览器）想要使用通行密钥时，%1$s 会针对每个网站和应用询问一次，是否允许它下载该网站的应用列表。此后，每当该应用为该网站创建或使用通行密钥时，它都会下载该列表。点按“重置”后，%1$s 会对每个应用重新询问。</string>
+    <string name="settings_app_checks_label">已允许的应用检查</string>
+    <string name="settings_app_checks_reset">重置</string>
+    <string name="settings_app_checks_reset_a11y">重置已允许的应用检查</string>
 </resources>
