@@ -74,7 +74,10 @@ internal class PolicySection(@StringRes val heading: Int, val texts: List<Policy
 
 /** The policy's parts after `app_privacy_intro`, in the order of app-privacy-policy M12 (§2.2). */
 internal val POLICY_SECTIONS: List<PolicySection> = listOf(
-    PolicySection(R.string.app_privacy_responsible_heading, listOf(PolicyText(R.string.app_privacy_responsible, developerArgs = true))),
+    PolicySection(
+        R.string.app_privacy_responsible_heading,
+        listOf(PolicyText(R.string.app_privacy_open_source), PolicyText(R.string.app_privacy_responsible, developerArgs = true)),
+    ),
     PolicySection(R.string.app_privacy_short_heading, listOf(PolicyText(R.string.app_privacy_short))),
     PolicySection(
         R.string.app_privacy_phone_heading,
@@ -172,13 +175,19 @@ private val GERMAN = LocaleList("de-DE")
  * [textLocale], if given, marks every text with that locale (T7). Texts are read with `stringResource`, which drops
  * their markup (M4). The developer sentence takes the name and e-mail address of [access] as plain text
  * (signed-build-policy M14, T9). In a build that is not signed with a listed certificate ([access] is
- * [PolicyAccess.Stub]) the body is only `app_privacy_stub`: no notices, no button, no part of the policy
- * (signed-build-policy M3, M4, T8).
+ * [PolicyAccess.Stub]) the body is only the stub's three paragraphs, `app_privacy_open_source`, `app_privacy_stub` and
+ * `app_privacy_stub_developer`, spaced like the policy's paragraphs: no notices, no button, no part of the policy
+ * (signed-build-policy M3, M4, T8; fork-ready-builds T12).
  */
 @Composable
 internal fun PrivacyPolicyBody(access: PolicyAccess, onShowGerman: () -> Unit, textLocale: LocaleList? = null) {
     if (access !is PolicyAccess.Policy) {
-        PolicyTextLine(stringResource(R.string.app_privacy_stub), textLocale, style = MaterialTheme.typography.bodyMedium)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val style = MaterialTheme.typography.bodyMedium
+            PolicyTextLine(stringResource(R.string.app_privacy_open_source), textLocale, style = style)
+            PolicyTextLine(stringResource(R.string.app_privacy_stub), textLocale, style = style)
+            PolicyTextLine(stringResource(R.string.app_privacy_stub_developer), textLocale, style = style)
+        }
         return
     }
     val shown = POLICY_TEXT_IDS.map { stringResource(it) }

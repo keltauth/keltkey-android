@@ -399,9 +399,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Derleme: %1$s</string>
     <string name="info_build_local">yerel</string>
+    <string name="info_build_key">%1$s, anahtar %2$s</string>
     <string name="info_legal_heading">Yasal bilgiler</string>
     <string name="info_privacy_heading">Gizlilik politikası</string>
-    <string name="app_privacy_stub">KeltKey’in bu derlemesi, KeltKey’in tanıdığı bir yayıncı tarafından imzalanmamış. Gizlilik politikasını bu derlemeyi size verenden isteyin.</string>
+    <string name="app_privacy_stub">KeltKey, gizlilik politikasını yalnızca KeltKey’in tanıdığı bir geliştirici tarafından imzalanmış sürümlerde gösterir. Bu sürüm öyle değil, bu nedenle gizlilik politikasını bu sürümü size verenden isteyin.</string>
+    <string name="app_privacy_stub_developer">Bu sürümü kendiniz derlediyseniz: gizlilik politikasının kodunuzla uyumlu olup olmadığını kontrol edin ve gerekirse düzenleyin, geliştirici bilgilerinizi ayarlayın, ardından imzalama sertifikanızı app/\u2060signing-certificates klasörüne ekleyin. FORKING.md dosyasına bakın.</string>
     <string name="app_privacy_heading">KeltKey uygulaması gizlilik politikası</string>
     <string name="app_privacy_notice_binding_start">Bu gizlilik politikasının yalnızca\u0020</string>
     <string name="app_privacy_notice_binding_link">Almanca sürümü</string>
@@ -410,7 +412,8 @@
     <string name="app_privacy_notice_ai">Bu sayfa yapay zekâ kullanılarak otomatik olarak oluşturuldu.</string>
     <string name="app_privacy_intro">Bu politika, KeltKey Android uygulamasını açıklar.</string>
     <string name="app_privacy_responsible_heading">Geliştirici</string>
-    <string name="app_privacy_responsible">KeltKey, %1$s tarafından geliştirilmektedir. İletişim: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey açık kaynaklıdır, bu nedenle herkes onu değiştirip kendi sürümünü derleyebilir.</string>
+    <string name="app_privacy_responsible">Bu sürüm, %1$s tarafından geliştirilmektedir. İletişim: %2$s</string>
     <string name="app_privacy_short_heading">Temel bilgiler</string>
     <string name="app_privacy_short">KeltKey kendine ait bir sunucu kullanmaz, bu nedenle KeltKey hesapları da yoktur. Uygulama analiz, reklam ve izleme veya kilitlenme raporlaması için üçüncü taraf hizmetler içermez. Geliştirici uygulamadan hiçbir veri almaz.</string>
     <string name="app_privacy_phone_heading">Telefonunuzdaki veriler</string>
@@ -456,7 +459,7 @@
     <string name="app_privacy_controller_self">KeltKey’i kişisel olarak veya kendi işiniz için kendiniz yükleyip kullanıyorsanız nasıl kullanılacağına yalnızca siz karar verirsiniz. Kişisel kullanım için GDPR geçerli değildir; kendi işiniz için veri sorumlusu sizsiniz.</string>
     <string name="app_privacy_controller_org">KeltKey’i bir kuruluş, örneğin işvereniniz için kullanıyorsanız bu kullanımdan GDPR kapsamında o kuruluş sorumludur. Kuruluştan gizlilik bilgilerini isteyin.</string>
     <string name="app_privacy_changes_heading">Değişiklikler</string>
-    <string name="app_privacy_updated">Son güncelleme: 22 Kasım 2026</string>
+    <string name="app_privacy_updated">Son güncelleme: 24 Kasım 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">İzin ver</string>

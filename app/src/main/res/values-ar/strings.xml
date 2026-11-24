@@ -464,9 +464,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">الإصدار: %1$s</string>
     <string name="info_build_local">محلي</string>
+    <string name="info_build_key">%1$s، مفتاح التوقيع %2$s</string>
     <string name="info_legal_heading">معلومات قانونية</string>
     <string name="info_privacy_heading">سياسة الخصوصية</string>
-    <string name="app_privacy_stub">هذا الإصدار من KeltKey غير موقَّع من ناشر يعرفه KeltKey. اطلب سياسة الخصوصية من الجهة التي أعطتك هذا الإصدار.</string>
+    <string name="app_privacy_stub">يعرض تطبيق KeltKey سياسة الخصوصية فقط في الإصدارات الموقَّعة من مطوّر يعرفه KeltKey. وهذا الإصدار ليس كذلك، لذا اطلب سياسة الخصوصية من الجهة التي أعطتك إياه.</string>
+    <string name="app_privacy_stub_developer">إذا أنشأت هذا الإصدار بنفسك: تحقَّق من أن سياسة الخصوصية تطابق الرمز البرمجي الخاص بك وعدّلها إذا لزم الأمر، واضبط بيانات المطوّر الخاصة بك، ثم أضف شهادة التوقيع الخاصة بك إلى app/\u2060signing-certificates. راجِع FORKING.md.</string>
     <string name="app_privacy_heading">سياسة خصوصية تطبيق KeltKey</string>
     <string name="app_privacy_notice_binding_start">النسخة الملزمة قانونًا الوحيدة من سياسة الخصوصية هذه هي\u0020</string>
     <string name="app_privacy_notice_binding_link">النسخة الألمانية</string>
@@ -475,7 +477,8 @@
     <string name="app_privacy_notice_ai">تم إنشاء هذه الصفحة تلقائيًا باستخدام الذكاء الاصطناعي.</string>
     <string name="app_privacy_intro">تصف هذه السياسة تطبيق KeltKey لنظام Android.</string>
     <string name="app_privacy_responsible_heading">المطوّر</string>
-    <string name="app_privacy_responsible">تطوير تطبيق KeltKey: %1$s. للتواصل: %2$s</string>
+    <string name="app_privacy_open_source">تطبيق KeltKey مفتوح المصدر، لذا يمكن لأي شخص تعديله وإنشاء إصدار خاص به.</string>
+    <string name="app_privacy_responsible">تطوير هذا الإصدار: %1$s. للتواصل: %2$s</string>
     <string name="app_privacy_short_heading">أهم النقاط</string>
     <string name="app_privacy_short">لا يستخدم KeltKey أي خادم خاص به، لذا لا توجد حسابات KeltKey أيضًا. لا يحتوي التطبيق على تحليلات ولا إعلانات ولا خدمات من جهات خارجية للتتبُّع أو للإبلاغ عن الأعطال. لا يتلقّى المطوّر أي بيانات من التطبيق.</string>
     <string name="app_privacy_phone_heading">البيانات على هاتفك</string>
@@ -521,7 +524,7 @@
     <string name="app_privacy_controller_self">إذا ثبّتَّ KeltKey واستخدمته بنفسك، لأغراض شخصية أو لعملك الخاص، فأنت وحدك مَن يقرّر كيفية استخدامه. لا تنطبق اللائحة العامة لحماية البيانات على الاستخدام الشخصي؛ أمّا في عملك الخاص، فأنت مسؤول التحكّم في البيانات.</string>
     <string name="app_privacy_controller_org">إذا كنت تستخدم KeltKey لصالح مؤسسة، مثل جهة عملك، فإن هذه المؤسسة هي المسؤولة عن هذا الاستخدام بموجب اللائحة العامة لحماية البيانات. اطلب منها معلومات الخصوصية الخاصة بها.</string>
     <string name="app_privacy_changes_heading">التغييرات</string>
-    <string name="app_privacy_updated">آخر تحديث: 22 نوفمبر 2026</string>
+    <string name="app_privacy_updated">آخر تحديث: 24 نوفمبر 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">السماح</string>

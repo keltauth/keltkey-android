@@ -414,9 +414,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Compilare: %1$s</string>
     <string name="info_build_local">locală</string>
+    <string name="info_build_key">%1$s, cheie %2$s</string>
     <string name="info_legal_heading">Aspecte juridice</string>
     <string name="info_privacy_heading">Politica de confidențialitate</string>
-    <string name="app_privacy_stub">Această compilare KeltKey nu este semnată de un editor pe care KeltKey îl recunoaște. Cere politica de confidențialitate de acolo de unde ai primit această compilare.</string>
+    <string name="app_privacy_stub">KeltKey își afișează politica de confidențialitate numai în versiunile semnate de un dezvoltator pe care KeltKey îl recunoaște. Această versiune nu este semnată astfel, așa că cere politica de confidențialitate de acolo de unde ai primit-o.</string>
+    <string name="app_privacy_stub_developer">Dacă ai compilat-o tu: verifică dacă politica de confidențialitate corespunde codului tău și ajusteaz-o dacă este nevoie, setează-ți datele de dezvoltator, apoi adaugă certificatul tău de semnare în app/\u2060signing-certificates. Vezi FORKING.md.</string>
     <string name="app_privacy_heading">Politica de confidențialitate a aplicației KeltKey</string>
     <string name="app_privacy_notice_binding_start">Doar\u0020</string>
     <string name="app_privacy_notice_binding_link">versiunea germană</string>
@@ -425,7 +427,8 @@
     <string name="app_privacy_notice_ai">Această pagină a fost creată automat cu ajutorul IA.</string>
     <string name="app_privacy_intro">Această politică descrie aplicația Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Dezvoltator</string>
-    <string name="app_privacy_responsible">KeltKey este dezvoltat de %1$s. Contact: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey este open source, așa că oricine îl poate modifica și își poate compila propria versiune.</string>
+    <string name="app_privacy_responsible">Această versiune este dezvoltată de %1$s. Contact: %2$s</string>
     <string name="app_privacy_short_heading">Esențialul</string>
     <string name="app_privacy_short">KeltKey nu folosește niciun server propriu, așa că nu există nici conturi KeltKey. Aplicația nu conține analize, reclame și nici servicii terțe de urmărire sau de raportare a erorilor. Dezvoltatorul nu primește date de la aplicație.</string>
     <string name="app_privacy_phone_heading">Date pe telefonul tău</string>
@@ -471,7 +474,7 @@
     <string name="app_privacy_controller_self">Dacă instalezi și folosești singur KeltKey, în scop privat sau pentru propria activitate profesională, doar tu decizi cum este folosită aplicația. Pentru utilizarea privată, RGPD nu se aplică; pentru propria activitate profesională, tu ești operatorul.</string>
     <string name="app_privacy_controller_org">Dacă folosești KeltKey pentru o organizație, de exemplu pentru angajatorul tău, acea organizație este responsabilă în sensul RGPD pentru această utilizare. Cere-i informațiile ei privind confidențialitatea.</string>
     <string name="app_privacy_changes_heading">Modificări</string>
-    <string name="app_privacy_updated">Ultima actualizare: 22 noiembrie 2026</string>
+    <string name="app_privacy_updated">Ultima actualizare: 24 noiembrie 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permite</string>

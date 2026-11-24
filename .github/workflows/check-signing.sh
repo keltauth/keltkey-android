@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Prints the debug APK's signing certificate to the job log and the job summary and checks it against the certificate lists
-# (signed-build-policy M12, M13, design §7.2). The summary is written before the checks, so a failed run still shows
-# the fingerprint (T13). Never prints a password or the developer variables' values.
+# of APPLICATION_ID (fork-ready-builds T15, M19; signed-build-policy M12, M13, design §7.2). The summary is written
+# before the checks, so a failed run still shows the fingerprint (T13). A key-less APK has no certificate list and gets
+# no list check (fork-ready-builds M8). Never prints a password or the developer variables' values.
 #
-# Inputs: ANDROID_HOME, BUILD_TOOLS_VERSION; optionally KELTKEY_DEV_KEYSTORE_FILE, KELTKEY_DEV_KEYSTORE_PASSWORD,
-# KELTKEY_DEV_KEY_ALIAS, DEVELOPER_NAME, DEVELOPER_EMAIL, GITHUB_STEP_SUMMARY (default: standard output).
+# Inputs: ANDROID_HOME, BUILD_TOOLS_VERSION; optionally APPLICATION_ID, KELTKEY_DEV_KEYSTORE_FILE,
+# KELTKEY_DEV_KEYSTORE_PASSWORD, KELTKEY_DEV_KEY_ALIAS, DEVELOPER_NAME, DEVELOPER_EMAIL, GITHUB_STEP_SUMMARY
+# (default: standard output).
 set -euo pipefail
 
 summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
-debug_list="app/signing-certificates/debug.txt"
-release_list="app/signing-certificates/release.txt"
+debug_list="app/signing-certificates/${APPLICATION_ID:-}/debug.txt"
+release_list="app/signing-certificates/${APPLICATION_ID:-}/release.txt"
 
 # 1. The APK.
 shopt -s nullglob
@@ -36,8 +38,10 @@ if [ -z "$digests" ] || [ "$(printf '%s\n' "$digests" | wc -l)" -ne 1 ]; then
 fi
 fingerprint="$(printf '%s' "$digests" | tr '[:lower:]' '[:upper:]' | sed -E 's/(..)/\1:/g; s/:$//')"
 
-# 3. Which key signed it.
-if [ -n "${KELTKEY_DEV_KEYSTORE_FILE:-}" ] && [ -f "$KELTKEY_DEV_KEYSTORE_FILE" ]; then
+# 3. Which key signed it. Without a dev keystore, or with one whose alias is androiddebugkey, Gradle builds key-less
+# (fork-ready-builds M8).
+alias_lower="$(printf '%s' "${KELTKEY_DEV_KEY_ALIAS:-}" | tr '[:upper:]' '[:lower:]')"
+if [ -n "${KELTKEY_DEV_KEYSTORE_FILE:-}" ] && [ -f "$KELTKEY_DEV_KEYSTORE_FILE" ] && [ "$alias_lower" != "androiddebugkey" ]; then
   if ! listing="$(keytool -list -v -keystore "$KELTKEY_DEV_KEYSTORE_FILE" -alias "${KELTKEY_DEV_KEY_ALIAS:-}" \
     -storepass:env KELTKEY_DEV_KEYSTORE_PASSWORD 2>&1)"; then
     echo "::error::keytool could not read the dev keystore."
@@ -55,15 +59,20 @@ if [ -n "${KELTKEY_DEV_KEYSTORE_FILE:-}" ] && [ -f "$KELTKEY_DEV_KEYSTORE_FILE" 
   fi
   key="dev"
 else
-  key="fallback"
+  key="key-less"
 fi
 
-# 4. The lists, with the line rule of the build (Gradle has validated their format, T2).
+# 4. The lists of APPLICATION_ID, with the line rule of the build (Gradle has validated their format, T2). A key-less
+# build reads none.
 read_list() {
   sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' "$1" | grep -vE '^(#|$)' || true
 }
-debug_entries="$(read_list "$debug_list")"
-release_entries="$(read_list "$release_list")"
+debug_entries=""
+release_entries=""
+if [ "$key" = "dev" ]; then
+  debug_entries="$(read_list "$debug_list")"
+  release_entries="$(read_list "$release_list")"
+fi
 on_list() {
   [ -n "$2" ] && printf '%s\n' "$2" | grep -qxF "$1"
 }
@@ -81,9 +90,12 @@ unset_list="${unset_list//,/, }"
 
 # 6. The summary.
 if [ "$key" = "dev" ]; then signed="dev keystore"
-else signed="fallback default debug key: new on every runner, never add it to a list"; fi
-if on_list "$fingerprint" "$debug_entries"; then on_debug="yes"; else on_debug="no"; fi
-if [ "$release_count" -eq 0 ]; then
+else signed="default debug key: a key-less build (fork-ready-builds M8), it has no certificate list"; fi
+if [ "$key" != "dev" ]; then on_debug="—"
+elif on_list "$fingerprint" "$debug_entries"; then on_debug="yes"; else on_debug="no"; fi
+if [ "$key" != "dev" ]; then
+  release="—"
+elif [ "$release_count" -eq 0 ]; then
   release="empty: release builds show the stub until the Play app signing fingerprints are added (TECHNICAL.md, *Release procedure*)"
 else
   release="$release_count fingerprints"
@@ -115,10 +127,10 @@ if [ "$key" = "dev" ]; then
   if [ "${#unset_names[@]}" -gt 0 ]; then
     echo "::warning::The APK is signed with the dev keystore, but $unset_list is not set; its privacy policy names no developer."
   fi
+  if [ "$release_count" -eq 0 ]; then
+    echo "::notice::The release list is empty; release builds show the stub."
+  fi
 else
-  echo "::notice::Signed with the fallback debug key; the APK shows the privacy policy stub."
-fi
-if [ "$release_count" -eq 0 ]; then
-  echo "::notice::The release list is empty; release builds show the stub."
+  echo "::notice::Key-less build; the APK shows the privacy policy stub."
 fi
 exit "$failed"

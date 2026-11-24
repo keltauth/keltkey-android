@@ -420,9 +420,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">גרסה: %1$s</string>
     <string name="info_build_local">מקומית</string>
+    <string name="info_build_key">%1$s, מפתח חתימה %2$s</string>
     <string name="info_legal_heading">מידע משפטי</string>
     <string name="info_privacy_heading">מדיניות הפרטיות</string>
-    <string name="app_privacy_stub">הגרסה הזו של KeltKey לא נחתמה על ידי מפרסם ש-KeltKey מזהה. צריך לבקש את מדיניות הפרטיות מהגורם שממנו התקבלה הגרסה הזו.</string>
+    <string name="app_privacy_stub">האפליקציה KeltKey מציגה את מדיניות הפרטיות שלה רק בגרסאות שנחתמו על ידי גורם פיתוח ש-KeltKey מזהה. הגרסה הזו לא נחתמה כך, ולכן צריך לבקש את מדיניות הפרטיות מהגורם שממנו התקבלה.</string>
+    <string name="app_privacy_stub_developer">אם הגרסה הזו נבנתה באופן עצמאי: צריך לבדוק שמדיניות הפרטיות מתאימה לקוד ולעדכן אותה לפי הצורך, להגדיר את פרטי גורם הפיתוח, ואז להוסיף את אישור החתימה ל-app/\u2060signing-certificates. פרטים נוספים ב-FORKING.md.</string>
     <string name="app_privacy_heading">מדיניות הפרטיות של האפליקציה KeltKey</string>
     <string name="app_privacy_notice_binding_start">רק\u0020</string>
     <string name="app_privacy_notice_binding_link">הגרסה הגרמנית</string>
@@ -431,7 +433,8 @@
     <string name="app_privacy_notice_ai">הדף הזה נוצר באופן אוטומטי באמצעות בינה מלאכותית.</string>
     <string name="app_privacy_intro">המדיניות הזו מתארת את האפליקציה KeltKey ל-Android.</string>
     <string name="app_privacy_responsible_heading">פיתוח האפליקציה</string>
-    <string name="app_privacy_responsible">האפליקציה KeltKey פותחה על ידי %1$s. יצירת קשר: %2$s</string>
+    <string name="app_privacy_open_source">האפליקציה KeltKey היא בקוד פתוח, ולכן אפשר לשנות אותה ולבנות ממנה גרסה עצמאית.</string>
+    <string name="app_privacy_responsible">הגרסה הזו מפותחת על ידי %1$s. יצירת קשר: %2$s</string>
     <string name="app_privacy_short_heading">עיקרי הדברים</string>
     <string name="app_privacy_short">האפליקציה KeltKey לא משתמשת בשרת משלה, ולכן אין גם חשבונות KeltKey. האפליקציה לא מכילה ניתוח נתונים, פרסומות או שירותים של צד שלישי למעקב או לדיווח קריסות. מי שפיתח את האפליקציה לא מקבל ממנה שום נתונים.</string>
     <string name="app_privacy_phone_heading">נתונים בטלפון</string>
@@ -477,7 +480,7 @@
     <string name="app_privacy_controller_self">כשמתקינים את KeltKey ומשתמשים בה באופן עצמאי, לשימוש פרטי או לעסק עצמאי, ההחלטה איך להשתמש בה נמצאת רק בידי מי שמשתמש בה. ה-GDPR לא חל על שימוש פרטי; בשימוש לעסק עצמאי, בעל השליטה הוא מי שמשתמש באפליקציה.</string>
     <string name="app_privacy_controller_org">כשמשתמשים ב-KeltKey עבור ארגון, למשל עבור המעסיק, הארגון הזה אחראי לשימוש הזה לפי ה-GDPR. כדאי לבקש ממנו את המידע שלו בנושא פרטיות.</string>
     <string name="app_privacy_changes_heading">שינויים</string>
-    <string name="app_privacy_updated">עדכון אחרון: 22 בנובמבר 2026</string>
+    <string name="app_privacy_updated">עדכון אחרון: 24 בנובמבר 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">מתן הרשאה</string>

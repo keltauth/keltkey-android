@@ -414,9 +414,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Compilación: %1$s</string>
     <string name="info_build_local">local</string>
+    <string name="info_build_key">%1$s, clave %2$s</string>
     <string name="info_legal_heading">Información legal</string>
     <string name="info_privacy_heading">Política de privacidad</string>
-    <string name="app_privacy_stub">Esta compilación de KeltKey no está firmada por un editor que KeltKey reconozca. Pide la política de privacidad a quien te dio esta compilación.</string>
+    <string name="app_privacy_stub">KeltKey solo muestra su política de privacidad en las versiones firmadas por un desarrollador que KeltKey reconozca. Esta versión no lo está, así que pide su política de privacidad a quien te la dio.</string>
+    <string name="app_privacy_stub_developer">Si la compilaste tú: verifica que la política de privacidad coincida con tu código y ajústala si es necesario, configura tus datos de desarrollador y, luego, agrega tu certificado de firma a app/\u2060signing-certificates. Consulta FORKING.md.</string>
     <string name="app_privacy_heading">Política de privacidad de la app KeltKey</string>
     <string name="app_privacy_notice_binding_start">Solo la\u0020</string>
     <string name="app_privacy_notice_binding_link">versión alemana</string>
@@ -425,7 +427,8 @@
     <string name="app_privacy_notice_ai">Esta página se creó automáticamente mediante IA.</string>
     <string name="app_privacy_intro">Esta política describe la app para Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Desarrollador</string>
-    <string name="app_privacy_responsible">KeltKey lo desarrolla %1$s. Contacto: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey es de código abierto, así que cualquiera puede modificarlo y compilar su propia versión.</string>
+    <string name="app_privacy_responsible">Esta versión la desarrolla %1$s. Contacto: %2$s</string>
     <string name="app_privacy_short_heading">Lo esencial</string>
     <string name="app_privacy_short">KeltKey no usa ningún servidor propio, así que tampoco hay cuentas de KeltKey. La app no contiene analíticas, publicidad ni servicios de terceros de seguimiento o de informes de fallos. El desarrollador no recibe ningún dato de la app.</string>
     <string name="app_privacy_phone_heading">Datos en tu teléfono</string>
@@ -471,7 +474,7 @@
     <string name="app_privacy_controller_self">Si instalas y usas KeltKey tú mismo, de forma privada o para tu propia actividad profesional, solo tú decides cómo se usa. Para el uso privado no se aplica el RGPD; para tu propia actividad profesional, tú eres el responsable del tratamiento.</string>
     <string name="app_privacy_controller_org">Si usas KeltKey para una organización, por ejemplo para tu empleador, esa organización es responsable de ese uso según el RGPD. Pídele su información sobre privacidad.</string>
     <string name="app_privacy_changes_heading">Cambios</string>
-    <string name="app_privacy_updated">Última actualización: 22 de noviembre de 2026</string>
+    <string name="app_privacy_updated">Última actualización: 24 de noviembre de 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permitir</string>

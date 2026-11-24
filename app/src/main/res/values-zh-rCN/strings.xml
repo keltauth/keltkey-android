@@ -386,9 +386,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">构建版本：%1$s</string>
     <string name="info_build_local">本地</string>
+    <string name="info_build_key">%1$s，签名密钥 %2$s</string>
     <string name="info_legal_heading">法律信息</string>
     <string name="info_privacy_heading">隐私政策</string>
-    <string name="app_privacy_stub">此 KeltKey 构建版本未经 KeltKey 认可的发布者签名。请向将此构建版本提供给您的一方索取隐私政策。</string>
+    <string name="app_privacy_stub">KeltKey 仅在经 KeltKey 认可的开发者签名的版本中显示隐私政策。此版本并非如此，因此请向将此版本提供给您的一方索取其隐私政策。</string>
+    <string name="app_privacy_stub_developer">如果此版本是您自己构建的：请检查隐私政策是否与您的代码相符并根据需要调整，设置您的开发者信息，然后将您的签名证书添加到 app/\u2060signing-certificates。请参阅 FORKING.md。</string>
     <string name="app_privacy_heading">KeltKey 应用隐私政策</string>
     <string name="app_privacy_notice_binding_start">本隐私政策仅</string>
     <string name="app_privacy_notice_binding_link">德语版本</string>
@@ -397,7 +399,8 @@
     <string name="app_privacy_notice_ai">本页面由 AI 自动创建。</string>
     <string name="app_privacy_intro">本政策介绍 Android 应用 KeltKey。</string>
     <string name="app_privacy_responsible_heading">开发者</string>
-    <string name="app_privacy_responsible">KeltKey 由 %1$s 开发。联系方式：%2$s</string>
+    <string name="app_privacy_open_source">KeltKey 是开源软件，因此任何人都可以修改它并构建自己的版本。</string>
+    <string name="app_privacy_responsible">此版本由 %1$s 开发。联系方式：%2$s</string>
     <string name="app_privacy_short_heading">要点</string>
     <string name="app_privacy_short">KeltKey 不使用自己的服务器，因此也没有 KeltKey 账号。应用不包含分析、广告，也不包含用于跟踪或崩溃报告的第三方服务。开发者不会从应用接收任何数据。</string>
     <string name="app_privacy_phone_heading">您手机上的数据</string>
@@ -443,7 +446,7 @@
     <string name="app_privacy_controller_self">如果您自己安装并使用 KeltKey，无论是个人使用还是用于您自己的业务，都只有您自己决定如何使用。个人使用不适用 GDPR；用于您自己的业务时，您就是控制者。</string>
     <string name="app_privacy_controller_org">如果您为某个组织（例如您的雇主）使用 KeltKey，则该组织须根据 GDPR 对这种使用负责。请向该组织索取其隐私信息。</string>
     <string name="app_privacy_changes_heading">变更</string>
-    <string name="app_privacy_updated">最后更新：2026年11月22日</string>
+    <string name="app_privacy_updated">最后更新：2026年11月24日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">允许</string>

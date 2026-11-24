@@ -386,9 +386,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">lokal</string>
+    <string name="info_build_key">%1$s, kunci penandatanganan %2$s</string>
     <string name="info_legal_heading">Informasi hukum</string>
     <string name="info_privacy_heading">Kebijakan privasi</string>
-    <string name="app_privacy_stub">Build KeltKey ini tidak ditandatangani oleh penerbit yang dikenali KeltKey. Mintalah kebijakan privasi kepada pihak yang memberikan build ini kepada Anda.</string>
+    <string name="app_privacy_stub">KeltKey hanya menampilkan kebijakan privasinya di versi yang ditandatangani oleh developer yang dikenali KeltKey. Versi ini tidak demikian, jadi mintalah kebijakan privasi kepada pihak yang memberikan versi ini kepada Anda.</string>
+    <string name="app_privacy_stub_developer">Jika Anda membuat versi ini sendiri: periksa apakah kebijakan privasi sesuai dengan kode Anda dan sesuaikan jika perlu, setel detail developer Anda, lalu tambahkan sertifikat penandatanganan Anda ke app/\u2060signing-certificates. Lihat FORKING.md.</string>
     <string name="app_privacy_heading">Kebijakan privasi aplikasi KeltKey</string>
     <string name="app_privacy_notice_binding_start">Hanya\u0020</string>
     <string name="app_privacy_notice_binding_link">versi bahasa Jerman</string>
@@ -397,7 +399,8 @@
     <string name="app_privacy_notice_ai">Halaman ini dibuat secara otomatis menggunakan AI.</string>
     <string name="app_privacy_intro">Kebijakan ini menjelaskan aplikasi Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Developer</string>
-    <string name="app_privacy_responsible">KeltKey dikembangkan oleh %1$s. Kontak: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey bersifat open source, sehingga siapa pun dapat mengubahnya dan membuat versi mereka sendiri.</string>
+    <string name="app_privacy_responsible">Versi ini dikembangkan oleh %1$s. Kontak: %2$s</string>
     <string name="app_privacy_short_heading">Poin utama</string>
     <string name="app_privacy_short">KeltKey tidak menggunakan server sendiri, sehingga juga tidak ada akun KeltKey. Aplikasi ini tidak berisi analisis, iklan, maupun layanan pihak ketiga untuk pelacakan atau pelaporan error. Developer tidak menerima data apa pun dari aplikasi.</string>
     <string name="app_privacy_phone_heading">Data di ponsel Anda</string>
@@ -443,7 +446,7 @@
     <string name="app_privacy_controller_self">Jika Anda sendiri yang menginstal dan menggunakan KeltKey, untuk keperluan pribadi atau untuk usaha Anda sendiri, hanya Anda yang menentukan cara aplikasi digunakan. Untuk penggunaan pribadi, GDPR tidak berlaku; untuk usaha Anda sendiri, Andalah pengendali datanya.</string>
     <string name="app_privacy_controller_org">Jika Anda menggunakan KeltKey untuk suatu organisasi, misalnya untuk pemberi kerja Anda, organisasi tersebut bertanggung jawab atas penggunaan itu menurut GDPR. Mintalah informasi privasi dari organisasi tersebut.</string>
     <string name="app_privacy_changes_heading">Perubahan</string>
-    <string name="app_privacy_updated">Terakhir diperbarui: 22 November 2026</string>
+    <string name="app_privacy_updated">Terakhir diperbarui: 24 November 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Izinkan</string>

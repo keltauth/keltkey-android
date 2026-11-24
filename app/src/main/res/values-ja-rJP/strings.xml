@@ -385,9 +385,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">ビルド：%1$s</string>
     <string name="info_build_local">ローカル</string>
+    <string name="info_build_key">%1$s、署名鍵 %2$s</string>
     <string name="info_legal_heading">法的情報</string>
     <string name="info_privacy_heading">プライバシー ポリシー</string>
-    <string name="app_privacy_stub">この KeltKey のビルドは、KeltKey が認識している発行元によって署名されていません。このビルドの入手元にプライバシー ポリシーを確認してください。</string>
+    <string name="app_privacy_stub">KeltKey は、KeltKey が認識している開発者によって署名されたバージョンでのみプライバシー ポリシーを表示します。このバージョンはそうではないため、入手元にプライバシー ポリシーを確認してください。</string>
+    <string name="app_privacy_stub_developer">このバージョンをご自身でビルドした場合：プライバシー ポリシーがコードと一致しているか確認して必要に応じて修正し、開発者情報を設定してから、署名証明書を app/\u2060signing-certificates に追加してください。詳しくは FORKING.md をご覧ください。</string>
     <string name="app_privacy_heading">KeltKey アプリのプライバシー ポリシー</string>
     <string name="app_privacy_notice_binding_start">このプライバシー ポリシーは、</string>
     <string name="app_privacy_notice_binding_link">ドイツ語版</string>
@@ -396,7 +398,8 @@
     <string name="app_privacy_notice_ai">このページは AI を使用して自動的に作成されました。</string>
     <string name="app_privacy_intro">このポリシーは Android アプリ KeltKey について説明するものです。</string>
     <string name="app_privacy_responsible_heading">開発者</string>
-    <string name="app_privacy_responsible">KeltKey は %1$s が開発しています。連絡先：%2$s</string>
+    <string name="app_privacy_open_source">KeltKey はオープンソースのため、誰でも変更して独自のバージョンをビルドできます。</string>
+    <string name="app_privacy_responsible">このバージョンは %1$s が開発しています。連絡先：%2$s</string>
     <string name="app_privacy_short_heading">要点</string>
     <string name="app_privacy_short">KeltKey は独自のサーバーを使用しないため、KeltKey のアカウントもありません。アプリには、分析、広告、トラッキングやクラッシュ レポートのための第三者サービスは含まれていません。開発者がアプリからデータを受け取ることはありません。</string>
     <string name="app_privacy_phone_heading">スマートフォン上のデータ</string>
@@ -442,7 +445,7 @@
     <string name="app_privacy_controller_self">KeltKey をご自身でインストールして、個人的に、またはご自身の事業のために使用する場合、使い方を決めるのはご自身だけです。個人的な使用には GDPR は適用されません。ご自身の事業のための使用では、ご自身が管理者となります。</string>
     <string name="app_privacy_controller_org">KeltKey を組織（たとえば勤務先）のために使用する場合、その使用について GDPR 上の責任を負うのはその組織です。その組織のプライバシー情報を組織に確認してください。</string>
     <string name="app_privacy_changes_heading">変更</string>
-    <string name="app_privacy_updated">最終更新日：2026年11月22日</string>
+    <string name="app_privacy_updated">最終更新日：2026年11月24日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">許可</string>

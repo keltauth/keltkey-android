@@ -16,13 +16,47 @@ You need either **Android Studio** (latest stable) or **JDK 17+ plus the Android
 
 ### Getting an APK without building
 
-Every push and pull request is built on GitHub. Open the *Actions* tab, pick a run, download the `keltkey-dev-apk` artifact from *Artifacts*, and unzip it.
+Every push and pull request is built on GitHub. Open the *Actions* tab, pick a run, download the `keltkey-dev-apk` artifact from *Artifacts*, and unzip it. Fork and Dependabot pull requests upload no APK.
+
+## Emulator
+
+The emulator serves UI work and the check that KeltKey refuses software keys. Everything with real keys needs a real phone; no build flag makes KeltKey accept software keys (spec `fork-ready-builds` M17).
+
+1. Create an Android Virtual Device with a *Google Play* x86_64 system image of API 34 or newer: in Android Studio's *Device Manager*, or on the command line:
+
+   ```sh
+   sdkmanager "emulator" "platform-tools" "system-images;android-35;google_apis_playstore;x86_64"
+   avdmanager create avd -n keltkey -k "system-images;android-35;google_apis_playstore;x86_64" -d pixel_7
+   emulator -avd keltkey
+   ```
+
+2. In the emulator's *Settings › Security*, set a screen lock and enrol a fingerprint. Each time the enrolment, or later a biometric prompt, asks for a touch, run `adb -e emu finger touch 1`.
+3. Build and install a key-less build: `./gradlew installDebug` without the `KELTKEY_DEV_*` variables. On a new machine the first run only creates the default debug keystore and stops with "Created the default debug keystore. Run the build again; it now gets its app id from this key. (Or run ./gradlew prepareDebugKeystore first.)"; run it again (fork-ready-builds M11). The app is "KeltKey ‹khash7›", package `localhost.keltkey.k‹khash7›` (`adb shell pm list packages | grep keltkey`).
+4. Turn KeltKey on under *Settings › Passwords, passkeys & accounts*.
+
+**Limitations** (verified 2026-11-24, fork-ready-builds M21):
+
+- On Google Play x86_64 images of API 34, 35, 36 and 37, Android Keystore reports passkey and TOTP keys as `SOFTWARE`, with authentication not enforced by secure hardware. KeltKey therefore refuses both: a new passkey fails with `error_software_key_refused` ("The passkey's key could only be stored outside the phone's StrongBox and TEE, so KeltKey rejected it."), a new TOTP code with `code_error_software`.
+- There is no StrongBox: `FEATURE_STRONGBOX_KEYSTORE` is false and creating a StrongBox key fails.
+- The attestation chain has the security level *Software* and a root that real sites do not trust: "Android Keystore Software Attestation Root" on API 34, "Droid Unregistered Device CA" of Google Test LLC from API 35.
+
+Every key-less build that packaged an APK (the task `packageDebug` ran) ends with this warning, directly before `BUILD SUCCESSFUL` (fork-ready-builds M12):
+
+```
+==============================================================================
+==  WARNING: This APK is signed with a debug key of this build environment. ==
+==  Use it in an emulator only, never on a real phone. The key can change,  ==
+==  for example on another computer. Later builds then install as a new     ==
+==  app, and this one can never be updated again; uninstalling it           ==
+==  deletes all its passkeys and codes for good.                            ==
+==============================================================================
+```
 
 ## Dev and release builds
 
-- Debug builds are a **separate app**: `app.keltkey.dev`, labelled *KeltKey Beta*; every `adb` command keeps the `.dev` package. It has its own keys and passkeys; treat them as throwaway test credentials. Release builds (`app.keltkey`) have no signing configuration.
-- The app name `app_name` derives from the non-translatable `product_name` "KeltKey" in `values/strings.xml`: Gradle generates "KeltKey" for release builds and "KeltKey Beta" for debug builds. The texts say "KeltKey" in the debug build too, except the logo headings and the texts that quote what Android shows, such as *Save another way → KeltKey Beta* or *Additional services*.
-- By default, debug builds are signed with the standard Android debug key. So that builds from different machines and from CI can be installed over each other (`adb install -r` accepts only an APK signed with the same key), create one dev key and keep it **outside the repository**, backed up privately:
+- Debug builds are a **separate app** from release builds. Their app id and name depend on the signing key (spec `fork-ready-builds`): a build signed with an own key on its list is `‹APPLICATION_ID›.dev`, labelled *KeltKey Beta* (upstream: `app.keltkey.dev`); a **key-less build**, signed with the default debug key, is `localhost.keltkey.k‹khash7›`, labelled *KeltKey ‹khash7›*, and on a GitHub Actions pull request `invalid.keltkey.pr‹n›.k‹khash7›`, labelled *KeltKey PR #‹n›*. ‹khash7› is the key hash, the first 7 hex characters of the signing certificate's SHA-256, so builds from different keys install side by side. `adb` commands take the installed package name (`adb shell pm list packages | grep keltkey`). A debug build has its own keys and passkeys; treat them as throwaway test credentials. Release builds (`‹APPLICATION_ID›`, upstream `app.keltkey`) have no signing configuration. All builds keep the namespace `app.keltkey`.
+- The app name `app_name` derives from the non-translatable `product_name` "KeltKey" in `values/strings.xml`: Gradle generates "KeltKey" for release builds, "KeltKey Beta" for listed debug builds and "KeltKey ‹khash7›" or "KeltKey PR #‹n›" for key-less builds. The texts say "KeltKey" in the debug build too, except the logo headings and the texts that quote what Android shows, such as *Save another way → KeltKey Beta* or *Additional services*.
+- Without the `KELTKEY_DEV_*` variables, debug builds are signed with the default Android debug key of the machine and are key-less. So that builds from different machines and from CI can be installed over each other (`adb install -r` accepts only an APK signed with the same key) and show the policy, create one dev key and keep it **outside the repository**, backed up privately:
 
   ```sh
   keytool -genkeypair -v -keystore keltkey-dev.jks -alias keltkey-dev -keyalg EC -groupname secp256r1 \
@@ -33,8 +67,8 @@ Every push and pull request is built on GitHub. Open the *Actions* tab, pick a r
 
   The secret must be one line. GNU `base64` on Linux wraps its output at 76 columns unless given `-w0`; macOS `base64` writes one line by default and has no `-w` option.
 
-- **CI:** add four repository secrets: `KELTKEY_DEV_KEYSTORE_BASE64`, `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS`, `KELTKEY_DEV_KEY_PASSWORD`. Without them (for example on fork pull requests) CI uses the default debug key and the APK shows the privacy policy stub.
-- **Local:** export `KELTKEY_DEV_KEYSTORE_FILE` (path to the `.jks`), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS` and `KELTKEY_DEV_KEY_PASSWORD`. Set all four or none; a partial setup or a missing file fails the build.
+- **CI:** add four repository secrets, `KELTKEY_DEV_KEYSTORE_BASE64`, `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS`, `KELTKEY_DEV_KEY_PASSWORD`, and the repository variables `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` (see [Developer and signed builds](#developer-and-signed-builds)). A push, a manual run and a pull request from a branch of the repository fail at the step *Check the configuration* (`.github/workflows/check-config.sh`) when one of the seven is missing: "Missing repository configuration: ‹names›. See FORKING.md." Fork and Dependabot pull requests get none of them: they create the default debug keystore (`./gradlew prepareDebugKeystore`), build key-less, test and lint, upload the reports and upload no APK (fork-ready-builds M14, M15).
+- **Local:** export `KELTKEY_DEV_KEYSTORE_FILE` (path to the `.jks`), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS`, `KELTKEY_DEV_KEY_PASSWORD` and `APPLICATION_ID`. Set all four `KELTKEY_DEV_*` or none; a partial setup or a missing file fails the build. With them, `APPLICATION_ID` must be set and valid and the key's certificate on its list, or the build fails. Without them, the build is key-less and ignores `APPLICATION_ID`, logging "APPLICATION_ID is ignored by the debug build: it is signed with the default debug key (see FORKING.md)." when it is set.
 
 ## Security model
 
@@ -62,32 +96,47 @@ Every push and pull request is built on GitHub. Open the *Actions* tab, pick a r
 
 ## Developer and signed builds
 
-The app's privacy policy names its developer, and the app shows the policy only in a build signed with a certificate it recognises (spec `signed-build-policy`). Every other build shows a short notice instead, the **stub**: "This build of KeltKey is not signed by a publisher that KeltKey recognizes. Please ask whoever gave you this build for their privacy policy." The stub names nobody and holds no link.
+The app's privacy policy names its developer, and the app shows the policy only in a build signed with a certificate listed for its app id (specs `signed-build-policy`, `fork-ready-builds`). The policy's *Developer* section reads "KeltKey is open source, so anyone can change it and build their own version." and then "This version is developed by ‹name›. Contact: ‹e-mail›". Every other build shows a short notice instead, the **stub**, in three paragraphs:
 
-- **Developer variables.** The build reads `DEVELOPER_NAME` and `DEVELOPER_EMAIL` and puts them into the policy's *Developer* sentence ("KeltKey is developed by ‹name›. Contact: ‹e-mail›"), as plain text. They are not validated: outer whitespace is trimmed, a blank value counts as unset, and any other value is injected as given. Missing values fail only a release build (`assembleRelease`, `bundleRelease`, at the task `checkReleaseDeveloper`); every other build injects them as empty and logs one line naming the unset ones. A debug build signed with a listed key and built without them shows the policy with an empty developer sentence. Local example:
+1. "KeltKey is open source, so anyone can change it and build their own version."
+2. "KeltKey shows its privacy policy only in versions signed by a developer it recognizes. This version is not, so please ask whoever gave it to you for their privacy policy."
+3. "If you built it yourself: check that the privacy policy matches your code and adjust it if needed, set your developer details, then add your signing certificate to app/signing-certificates. See FORKING.md."
+
+The stub names nobody and holds no link. How to start a fork that shows its own policy is in [FORKING.md](FORKING.md).
+
+- **Developer variables.** The build reads `DEVELOPER_NAME` and `DEVELOPER_EMAIL` and puts them into the policy's developer sentence, as plain text. They are not validated: outer whitespace is trimmed, a blank value counts as unset, and any other value is injected as given. Every build other than a release build injects missing ones as empty and logs one line naming them. A debug build signed with a listed key and built without them shows the policy with an empty developer sentence. Local example:
 
   ```sh
   DEVELOPER_NAME='Jane Doe' DEVELOPER_EMAIL=jane@example.org ./gradlew assembleDebug
   ```
 
-- **In GitHub,** create the repository variables `DEVELOPER_NAME` and `DEVELOPER_EMAIL` under *Settings › Secrets and variables › Actions › Variables*. They are configuration variables, not secrets. Fork pull requests get neither and build all the same.
-- **Certificate lists.** `app/signing-certificates/debug.txt` lists the certificates whose debug builds (`app.keltkey.dev`) show the policy: only the dev keystore's. `app/signing-certificates/release.txt` lists those of release builds (`app.keltkey`): only the Play app signing certificates, and it stays empty until the first Play upload (see [Release procedure (Google Play)](#release-procedure-google-play)). One SHA-256 fingerprint per line in Play Console format (32 uppercase hex bytes separated by colons, `AB:CD:…`); lines starting with `#` are comments. A missing file, a line in another format, a fingerprint twice in one file or a fingerprint on both lists fails every build. The fallback debug key and the upload key never go on a list.
+- **`APPLICATION_ID`** is the app id, a build variable without a default (upstream sets `app.keltkey`). It must have two or more segments, each starting with a letter, with only letters, digits and `_`, and must not start with `localhost.` or `invalid.`, which belong to key-less builds. A build signed with an own key fails without it ("APPLICATION_ID is not set. A build signed with your own key needs it (see FORKING.md).") or with an invalid value; a key-less build ignores it.
+- **Release check.** A release build (`assembleRelease`, `bundleRelease`) fails at the task `checkReleaseVariables` unless `APPLICATION_ID` is set and valid and `DEVELOPER_NAME` and `DEVELOPER_EMAIL` are set. The message names every missing or invalid one: "A release build needs APPLICATION_ID, DEVELOPER_NAME and DEVELOPER_EMAIL. Not set: ‹names›. … See TECHNICAL.md, Developer and signed builds."
+- **In GitHub,** create the repository variables `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` under *Settings › Secrets and variables › Actions › Variables*. They are configuration variables, not secrets. CI requires them, with the four keystore secrets, except on fork and Dependabot pull requests, which build key-less and upload no APK (see [Dev and release builds](#dev-and-release-builds)).
+- **Certificate lists.** The lists are keyed by app id: `app/signing-certificates/‹APPLICATION_ID›/debug.txt` lists the certificates whose debug builds (`‹APPLICATION_ID›.dev`) show the policy, `app/signing-certificates/‹APPLICATION_ID›/release.txt` those of release builds (`‹APPLICATION_ID›`). Upstream's are `app/signing-certificates/app.keltkey/debug.txt`, holding only the dev keystore's certificate, and `app/signing-certificates/app.keltkey/release.txt`, for only the Play app signing certificates, empty until the first Play upload (see [Release procedure (Google Play)](#release-procedure-google-play)). A build reads only its own app id's folder, so a fork's folder has no effect on upstream's builds. One SHA-256 fingerprint per line in Play Console format (32 uppercase hex bytes separated by colons, `AB:CD:…`); lines starting with `#` are comments. Every folder is checked in every build: a file directly in `app/signing-certificates/` (entries whose name starts with `.`, such as `.DS_Store`, are skipped), a folder not named after a valid app id, a missing file, a line in another format, a fingerprint twice in one file or a fingerprint on both lists of a folder fails the build. A fingerprint may be in several folders. A listed certificate always comes from a keystore you create and back up, never from the default debug key; the upload key never goes on a list either.
+- **Build kinds.** The build decides from the signing key what a debug build is:
+  - **Key-less**, signed with the default debug key: without the `KELTKEY_DEV_*` variables, or with a keystore whose alias is `androiddebugkey`. It has no certificate list, so it always shows the stub, and its app id and name carry the key hash ‹khash7› (see [Dev and release builds](#dev-and-release-builds)). `BuildConfig.SIGNING_KEY_ID` holds ‹khash7›. A key-less build that packaged an APK ends with the warning shown under [Emulator](#emulator).
+  - **Listed**, signed with an own key whose certificate is on `‹APPLICATION_ID›/debug.txt`: `‹APPLICATION_ID›.dev`, *KeltKey Beta*, the policy.
+  - **Unlisted**, signed with an own key not on that list: the build fails, locally and in CI, with "The signing certificate ‹AA:BB:…› is not on app/signing-certificates/‹APPLICATION_ID›/debug.txt. Add this line there if this is your key (see FORKING.md)."
+  - **First run.** A key-less build on a machine without `debug.keystore` runs only AGP's signing validation, which creates the keystore, and stops within seconds without an APK: "Created the default debug keystore. Run the build again; it now gets its app id from this key. (Or run ./gradlew prepareDebugKeystore first.)" The task `prepareDebugKeystore` creates the keystore the same way and succeeds. Gradle never creates or writes a keystore itself.
 - **At run time** the app asks Android whether it is signed with a listed certificate (`PackageManager.hasSigningCertificate`, which also accepts earlier certificates after a key rotation), once per process, and logs the result as `PolicyAccess: policy (matched … of …)` or `PolicyAccess: stub (…)` under the tag `KeltKey`. The developer variables never decide between policy and stub.
-- **CI** prints the debug APK's certificate in Play Console format to the job log (readable with `gh run view --log`) and the job summary (step *Check the signing certificate*, `.github/workflows/check-signing.sh`), with which key signed it (the dev keystore, or the fallback default debug key, which is new on every runner), whether it is on the debug list, the size of the release list and whether both developer variables are set. The run fails before the APK is uploaded when the dev keystore signed the APK and its certificate is not on the debug list, or when it is on the release list. The fallback key and an empty release list give a notice only; the dev keystore without both developer variables gives a warning.
+- **CI** first checks its configuration (step *Check the configuration*, `.github/workflows/check-config.sh`): except on fork and Dependabot pull requests, the run fails when one of the four keystore secrets or one of `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` is missing, naming them and never a value. After the build it prints the debug APK's certificate in Play Console format to the job log (readable with `gh run view --log`) and the job summary (step *Check the signing certificate*, `.github/workflows/check-signing.sh`), with which key signed it, and whether both developer variables are set. For the dev keystore it also shows whether the certificate is on `app/signing-certificates/‹APPLICATION_ID›/debug.txt` and the size of that folder's release list; the run fails before the APK is uploaded when the certificate is not on the debug list (Gradle has already failed such a build) or is on the release list, an empty release list gives a notice, and missing developer variables give a warning. A key-less APK is reported as "default debug key: a key-less build (fork-ready-builds M8), it has no certificate list", without a list check, with the notice "Key-less build; the APK shows the privacy policy stub."
 - **Reading a fingerprint locally:** `apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk` (from the SDK's `build-tools`; it prints lowercase hex without colons) or `keytool -list -v -keystore keltkey-dev.jks -alias keltkey-dev` (the `SHA256:` line, already in Play Console format).
-- **Build line.** The Info page's *KeltKey* tab shows "Build: …" above *Legal*: `<owner>/<repo>@<7-character commit>` for a push or a manual run, `<owner>/<repo>#<number> (<7-character head commit>)` for a pull request, and "local" for a build outside GitHub Actions. It describes what was built and does not depend on the signature.
+- **Build line.** The Info page's *KeltKey* tab shows "Build: …" above *Legal*: `<owner>/<repo>@<7-character commit>` for a push or a manual run, `<owner>/<repo>#<number> (<7-character head commit>)` for a pull request, and "local" for a build outside GitHub Actions. A key-less build adds its key hash: "Build: local, key 2a56d07", on a pull request "Build: ‹owner›/‹repo›#‹n› (‹chash7›), key ‹khash7›" (fork-ready-builds M13).
 
-| Build | Developer variables | Signature | Shown |
-|---|---|---|---|
-| maintainer's beta (CI push or same-repository branch) | maintainer | dev keystore, on the debug list | policy, maintainer's name |
-| maintainer's Play release | maintainer | Play app signing, on the release list | policy, maintainer's name |
-| fork pull request in CI | none | fallback key | stub |
-| foreign build, code unchanged | anyone | not on the list | stub |
-| foreign build, own certificate added, own name | theirs | theirs | policy, their name |
-| foreign build, own certificate added, maintainer's name | maintainer | theirs | policy, maintainer's name: a deliberate act, documented by the changed list and their signature |
-| debug build without the variables, not on the list | none | for example the fallback key | stub |
-| debug build without the variables, on the list (a local build with the dev keystore) | none | dev keystore | policy with an empty developer sentence; the build warns |
-| release build without both variables | missing | — | no build |
+| Build | Signing | App id | Name | Privacy policy section | Warning |
+|---|---|---|---|---|---|
+| local, no `KELTKEY_DEV_*` | default debug key | `localhost.keltkey.k‹khash7›` | KeltKey ‹khash7› | stub | yes |
+| fork or Dependabot pull request in CI | the runner's default debug key | `invalid.keltkey.pr‹n›.k‹khash7›` | KeltKey PR #‹n› | stub (APK not uploaded) | yes |
+| `KELTKEY_DEV_*` with alias `androiddebugkey` | that keystore | as the two rows above | as above | stub | yes |
+| own key, on `‹APPLICATION_ID›/debug.txt` (upstream's CI, a fork's CI, local) | own key | `‹APPLICATION_ID›.dev` | KeltKey Beta | policy | no |
+| own key, not on the list | — | — | — | no build | — |
+| own key, `APPLICATION_ID` unset or invalid | — | — | — | no build | — |
+| release | upload key (later release change) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/release.txt` | no |
+| release without `APPLICATION_ID`, `DEVELOPER_NAME` or `DEVELOPER_EMAIL` | — | — | — | no build | — |
+| first key-less run without `debug.keystore` | — | — | — | no build; the keystore now exists | — |
+
+Whose name the policy shows follows from the developer variables, not from the key: a build signed with an own, listed certificate shows whatever `DEVELOPER_NAME` it was built with. A foreign build with its own certificate added and the maintainer's name is therefore possible; it is a deliberate act, documented by the changed list and their signature.
 
 ## Release procedure (Google Play)
 
@@ -103,7 +152,7 @@ Until that change exists, steps 2–6 cannot be carried out, and the release lis
 1. The app is not yet in Play Console, so no app signing key exists yet.
 2. Upload a bundle to a **draft** release on the internal testing track; neither send it for review nor roll it out.
 3. Copy every app signing SHA-256 fingerprint Play Console shows under *Protected with Play › Play Store protection › Manage Play app signing*, *App signing key certificate*: one per signing scheme Play shows (for a new app with hybrid signing, classical and ML-DSA). Never copy the *Upload key certificate*.
-4. Add them to `app/signing-certificates/release.txt`, build again with a higher `versionCode` (an uploaded `versionCode` cannot be reused) and replace the bundle in the draft.
+4. Add them to `app/signing-certificates/app.keltkey/release.txt`, build again with a higher `versionCode` (an uploaded `versionCode` cannot be reused) and replace the bundle in the draft.
 5. Roll out the replaced bundle to internal testers only, then install it from the internal testing track (not internal app sharing, which uses a different key and shows the stub) and check that the policy, not the stub, appears: device checks 286 and 287 in the [tests log](TESTS.md).
 6. Then send for review and roll out to the next track.
 
@@ -279,6 +328,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | App privacy policy in the app | `app-privacy-policy` |
 | — | Internet access only on request | `network-on-request` |
 | — | The privacy policy only in a signed build | `signed-build-policy` |
+| — | Fork-ready builds | `fork-ready-builds` |
 
 ## Third-party components
 

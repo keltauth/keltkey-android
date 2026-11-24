@@ -19,7 +19,7 @@ class PrivacyPolicyTest {
     private val res = File("src/main/res")
     private val registryFile = File("../i18n/LANGUAGES.md")
 
-    /** The 54 shown texts in display order: §2.1 items 2–4 without `app_privacy_notice_binding_show`. */
+    /** The 55 shown texts in display order: §2.1 items 2–4 without `app_privacy_notice_binding_show`. */
     private val shownKeys = listOf(
         "info_privacy_heading",
         "app_privacy_notice_binding_start",
@@ -28,6 +28,7 @@ class PrivacyPolicyTest {
         "app_privacy_notice_ai",
         "app_privacy_intro",
         "app_privacy_responsible_heading",
+        "app_privacy_open_source",
         "app_privacy_responsible",
         "app_privacy_short_heading",
         "app_privacy_short",
@@ -112,7 +113,7 @@ class PrivacyPolicyTest {
 
     @Test
     fun policyTextIdsAreTheShownTexts() {
-        assertEquals(54, shownKeys.size)
+        assertEquals(55, shownKeys.size)
         assertEquals(shownKeys.map(::id), POLICY_TEXT_IDS)
     }
 
@@ -162,8 +163,10 @@ class PrivacyPolicyTest {
     }
 
     /**
-     * The developer sentence is a template filled by the build (signed-build-policy M14), the stub names nobody and
-     * links nowhere (M4), and the build line keeps its placeholder (M18): in `values/` and every registered folder.
+     * The developer sentence is a template filled by the build (signed-build-policy M14), the stub's three paragraphs
+     * name nobody and link nowhere (M4; fork-ready-builds 5.3), the developer paragraph writes its path with a word
+     * joiner after the `/` and nowhere else (fork-ready-builds 5.1, 5.3), and the build line and its key hash keep
+     * their placeholders (M18; fork-ready-builds 5.3): in `values/` and every registered folder.
      */
     @Test
     fun developerSentenceStubAndBuildLineInEveryFolder() {
@@ -177,13 +180,29 @@ class PrivacyPolicyTest {
             for (forbidden in listOf("<a", "mailto:", "Joachim", "keltkey.app")) {
                 assertTrue("$folder: app_privacy_responsible holds \"$forbidden\"", forbidden !in responsible)
             }
-            val stub = texts["app_privacy_stub"] ?: throw AssertionError("$folder: missing app_privacy_stub")
-            assertTrue("$folder: app_privacy_stub is blank", stub.isNotBlank())
-            for (forbidden in listOf("%", "<", "@", "://", "www.", ".app", "Joachim")) {
-                assertTrue("$folder: app_privacy_stub holds \"$forbidden\"", forbidden !in stub)
+            for (key in listOf("app_privacy_open_source", "app_privacy_stub", "app_privacy_stub_developer")) {
+                val stub = texts[key] ?: throw AssertionError("$folder: missing $key")
+                assertTrue("$folder: $key is blank", stub.isNotBlank())
+                for (forbidden in listOf("%", "<", "@", "://", "www.", ".app", "Joachim")) {
+                    assertTrue("$folder: $key holds \"$forbidden\"", forbidden !in stub)
+                }
             }
+            val developer = texts.getValue("app_privacy_stub_developer")
+            assertTrue(
+                "$folder: app_privacy_stub_developer lacks app/\\u2060signing-certificates",
+                "app/\\u2060signing-certificates" in developer,
+            )
+            assertEquals(
+                "$folder: app_privacy_stub_developer holds one word joiner",
+                1,
+                developer.split("\\u2060", "\u2060").size - 1,
+            )
             val build = texts["info_build"] ?: throw AssertionError("$folder: missing info_build")
             assertEquals("$folder: info_build holds %1\$s once", 1, build.split("%1\$s").size - 1)
+            val buildKey = texts["info_build_key"] ?: throw AssertionError("$folder: missing info_build_key")
+            for (placeholder in listOf("%1\$s", "%2\$s")) {
+                assertEquals("$folder: info_build_key holds $placeholder once", 1, buildKey.split(placeholder).size - 1)
+            }
         }
     }
 

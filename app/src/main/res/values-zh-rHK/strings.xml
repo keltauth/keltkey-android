@@ -387,9 +387,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">建構版本：%1$s</string>
     <string name="info_build_local">本機</string>
+    <string name="info_build_key">%1$s，簽署金鑰 %2$s</string>
     <string name="info_legal_heading">法律資訊</string>
     <string name="info_privacy_heading">私隱政策</string>
-    <string name="app_privacy_stub">此 KeltKey 建構版本並非由 KeltKey 認可的發佈者簽署。請向提供此建構版本給你的一方索取私隱政策。</string>
+    <string name="app_privacy_stub">KeltKey 只會在由 KeltKey 認可的開發者簽署的版本中顯示私隱政策。此版本並非如此，請向提供此版本給你的一方索取私隱政策。</string>
+    <string name="app_privacy_stub_developer">如果此版本是你自行建構的：請檢查私隱政策是否與你的程式碼相符並按需要調整，設定你的開發者資料，然後將你的簽署憑證新增至 app/\u2060signing-certificates。請參閱 FORKING.md。</string>
     <string name="app_privacy_heading">KeltKey 應用程式私隱政策</string>
     <string name="app_privacy_notice_binding_start">本私隱政策僅</string>
     <string name="app_privacy_notice_binding_link">德文版</string>
@@ -398,7 +400,8 @@
     <string name="app_privacy_notice_ai">本頁面是使用 AI 自動建立的。</string>
     <string name="app_privacy_intro">本政策說明 Android 應用程式 KeltKey。</string>
     <string name="app_privacy_responsible_heading">開發者</string>
-    <string name="app_privacy_responsible">KeltKey 由 %1$s 開發。聯絡方式：%2$s</string>
+    <string name="app_privacy_open_source">KeltKey 是開放原始碼軟件，因此任何人都可以修改並建構自己的版本。</string>
+    <string name="app_privacy_responsible">此版本由 %1$s 開發。聯絡方式：%2$s</string>
     <string name="app_privacy_short_heading">要點</string>
     <string name="app_privacy_short">KeltKey 不使用自己的伺服器，因此亦沒有 KeltKey 帳戶。應用程式不含分析、廣告，亦不含用於追蹤或當機報告的第三方服務。開發者不會從應用程式收到任何資料。</string>
     <string name="app_privacy_phone_heading">你手機上的資料</string>
@@ -444,7 +447,7 @@
     <string name="app_privacy_controller_self">如果你自行安裝並使用 KeltKey，無論是個人使用或用於你自己的業務，都只有你能決定如何使用。個人使用不適用 GDPR；用於你自己的業務時，你就是控制者。</string>
     <string name="app_privacy_controller_org">如果你為某個組織 (例如你的雇主) 使用 KeltKey，該組織須依 GDPR 對這項使用負責。請向該組織索取其私隱資訊。</string>
     <string name="app_privacy_changes_heading">變更</string>
-    <string name="app_privacy_updated">上次更新：2026年11月22日</string>
+    <string name="app_privacy_updated">上次更新：2026年11月24日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">允許</string>

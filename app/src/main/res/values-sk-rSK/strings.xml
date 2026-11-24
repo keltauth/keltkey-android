@@ -430,9 +430,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Zostava: %1$s</string>
     <string name="info_build_local">lokálna</string>
+    <string name="info_build_key">%1$s, kľúč %2$s</string>
     <string name="info_legal_heading">Právne informácie</string>
     <string name="info_privacy_heading">Zásady ochrany osobných údajov</string>
-    <string name="app_privacy_stub">Táto zostava aplikácie KeltKey nie je podpísaná vydavateľom, ktorého KeltKey rozpoznáva. O zásady ochrany osobných údajov požiadajte tam, odkiaľ túto zostavu máte.</string>
+    <string name="app_privacy_stub">KeltKey zobrazuje zásady ochrany osobných údajov iba vo verziách podpísaných vývojárom, ktorého KeltKey rozpoznáva. Táto verzia taká nie je, preto o zásady ochrany osobných údajov požiadajte tam, odkiaľ ju máte.</string>
+    <string name="app_privacy_stub_developer">Ak ide o vašu vlastnú zostavu: skontrolujte, či zásady ochrany osobných údajov zodpovedajú vášmu kódu, a v prípade potreby ich upravte, nastavte svoje údaje vývojára a potom pridajte svoj podpisový certifikát do app/\u2060signing-certificates. Pozrite si FORKING.md.</string>
     <string name="app_privacy_heading">Zásady ochrany osobných údajov aplikácie KeltKey</string>
     <string name="app_privacy_notice_binding_start">Právne záväzná je iba\u0020</string>
     <string name="app_privacy_notice_binding_link">nemecká verzia</string>
@@ -441,7 +443,8 @@
     <string name="app_privacy_notice_ai">Táto stránka bola vytvorená automaticky pomocou AI.</string>
     <string name="app_privacy_intro">Tieto zásady opisujú aplikáciu KeltKey pre Android.</string>
     <string name="app_privacy_responsible_heading">Vývojár</string>
-    <string name="app_privacy_responsible">Aplikáciu KeltKey vyvíja %1$s. Kontakt: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey má otvorený zdrojový kód, takže ho môže ktokoľvek upraviť a zostaviť si vlastnú verziu.</string>
+    <string name="app_privacy_responsible">Túto verziu vyvíja %1$s. Kontakt: %2$s</string>
     <string name="app_privacy_short_heading">To najdôležitejšie</string>
     <string name="app_privacy_short">KeltKey nepoužíva žiadny vlastný server, a preto neexistujú ani účty KeltKey. Aplikácia neobsahuje žiadnu analytiku, reklamu ani služby tretích strán na sledovanie alebo hlásenie pádov. Vývojár od aplikácie nedostáva žiadne údaje.</string>
     <string name="app_privacy_phone_heading">Údaje vo vašom telefóne</string>
@@ -487,7 +490,7 @@
     <string name="app_privacy_controller_self">Ak KeltKey inštalujete a používate sami, súkromne alebo pre svoju vlastnú podnikateľskú činnosť, rozhodujete len vy, ako sa používa. Na súkromné použitie sa GDPR nevzťahuje; pre svoju vlastnú podnikateľskú činnosť ste prevádzkovateľom vy.</string>
     <string name="app_privacy_controller_org">Ak KeltKey používate pre organizáciu, napríklad pre svojho zamestnávateľa, za toto použitie podľa GDPR zodpovedá táto organizácia. Požiadajte ju o jej informácie o ochrane osobných údajov.</string>
     <string name="app_privacy_changes_heading">Zmeny</string>
-    <string name="app_privacy_updated">Posledná aktualizácia: 22. novembra 2026</string>
+    <string name="app_privacy_updated">Posledná aktualizácia: 24. novembra 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Povoliť</string>

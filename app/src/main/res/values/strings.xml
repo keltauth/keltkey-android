@@ -411,9 +411,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">local</string>
+    <string name="info_build_key">%1$s, key %2$s</string>
     <string name="info_legal_heading">Legal</string>
     <string name="info_privacy_heading">Privacy policy</string>
-    <string name="app_privacy_stub">This build of KeltKey is not signed by a publisher that KeltKey recognizes. Please ask whoever gave you this build for their privacy policy.</string>
+    <string name="app_privacy_stub">KeltKey shows its privacy policy only in versions signed by a developer it recognizes. This version is not, so please ask whoever gave it to you for their privacy policy.</string>
+    <string name="app_privacy_stub_developer">If you built it yourself: check that the privacy policy matches your code and adjust it if needed, set your developer details, then add your signing certificate to app/\u2060signing-certificates. See FORKING.md.</string>
     <string name="app_privacy_heading" tools:ignore="UnusedResources">KeltKey app privacy policy</string>
     <string name="app_privacy_notice_binding_start">Only the\u0020</string>
     <string name="app_privacy_notice_binding_link">German version</string>
@@ -422,7 +424,8 @@
     <string name="app_privacy_notice_ai">This page was created automatically using AI.</string>
     <string name="app_privacy_intro">This policy describes the Android app KeltKey.</string>
     <string name="app_privacy_responsible_heading">Developer</string>
-    <string name="app_privacy_responsible">KeltKey is developed by %1$s. Contact: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey is open source, so anyone can change it and build their own version.</string>
+    <string name="app_privacy_responsible">This version is developed by %1$s. Contact: %2$s</string>
     <string name="app_privacy_short_heading">The essentials</string>
     <string name="app_privacy_short">KeltKey uses no server of its own, so there are no KeltKey accounts either. The app contains no analytics, no advertising and no third-party services for tracking or crash reporting. The developer receives no data from the app.</string>
     <string name="app_privacy_phone_heading">Data on your phone</string>
@@ -468,7 +471,7 @@
     <string name="app_privacy_controller_self">If you install and use KeltKey yourself, privately or for your own business, you alone decide how it is used. For private use, the GDPR does not apply; for your own business, you are the controller.</string>
     <string name="app_privacy_controller_org">If you use KeltKey for an organisation, for example your employer, that organisation is responsible under the GDPR for that use. Ask it for its privacy information.</string>
     <string name="app_privacy_changes_heading">Changes</string>
-    <string name="app_privacy_updated">Last updated: November 22, 2026</string>
+    <string name="app_privacy_updated">Last updated: November 24, 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Allow</string>

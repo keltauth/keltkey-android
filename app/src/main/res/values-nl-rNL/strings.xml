@@ -400,9 +400,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">lokaal</string>
+    <string name="info_build_key">%1$s, sleutel %2$s</string>
     <string name="info_legal_heading">Juridisch</string>
     <string name="info_privacy_heading">Privacyverklaring</string>
-    <string name="app_privacy_stub">Deze build van KeltKey is niet ondertekend door een uitgever die KeltKey herkent. Vraag degene die je deze build heeft gegeven om de privacyverklaring.</string>
+    <string name="app_privacy_stub">KeltKey toont de privacyverklaring alleen in versies die zijn ondertekend door een ontwikkelaar die KeltKey herkent. Deze versie is dat niet, dus vraag degene van wie je deze versie hebt gekregen om diens privacyverklaring.</string>
+    <string name="app_privacy_stub_developer">Als je deze versie zelf hebt gebouwd: controleer of de privacyverklaring bij je code past en pas deze zo nodig aan, stel je ontwikkelaarsgegevens in en voeg daarna je ondertekeningscertificaat toe aan app/\u2060signing-certificates. Zie FORKING.md.</string>
     <string name="app_privacy_heading">Privacyverklaring van de KeltKey-app</string>
     <string name="app_privacy_notice_binding_start">Alleen de\u0020</string>
     <string name="app_privacy_notice_binding_link">Duitse versie</string>
@@ -411,7 +413,8 @@
     <string name="app_privacy_notice_ai">Deze pagina is automatisch gemaakt met behulp van AI.</string>
     <string name="app_privacy_intro">Deze verklaring beschrijft de Android-app KeltKey.</string>
     <string name="app_privacy_responsible_heading">Ontwikkelaar</string>
-    <string name="app_privacy_responsible">KeltKey wordt ontwikkeld door %1$s. Contact: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey is open source, dus iedereen kan het aanpassen en een eigen versie bouwen.</string>
+    <string name="app_privacy_responsible">Deze versie wordt ontwikkeld door %1$s. Contact: %2$s</string>
     <string name="app_privacy_short_heading">Het belangrijkste</string>
     <string name="app_privacy_short">KeltKey gebruikt geen eigen server, dus er bestaan ook geen KeltKey-accounts. De app bevat geen analytics, geen advertenties en geen diensten van derden voor tracking of crashrapportage. De ontwikkelaar ontvangt geen gegevens van de app.</string>
     <string name="app_privacy_phone_heading">Gegevens op je telefoon</string>
@@ -457,7 +460,7 @@
     <string name="app_privacy_controller_self">Als je KeltKey zelf installeert en gebruikt, privé of voor je eigen bedrijf, bepaal alleen jij hoe de app wordt gebruikt. Voor privégebruik geldt de AVG niet; voor je eigen bedrijf ben jij de verwerkingsverantwoordelijke.</string>
     <string name="app_privacy_controller_org">Als je KeltKey gebruikt voor een organisatie, bijvoorbeeld je werkgever, is die organisatie volgens de AVG verantwoordelijk voor dat gebruik. Vraag de organisatie om haar privacyinformatie.</string>
     <string name="app_privacy_changes_heading">Wijzigingen</string>
-    <string name="app_privacy_updated">Laatst bijgewerkt: 22 november 2026</string>
+    <string name="app_privacy_updated">Laatst bijgewerkt: 24 november 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Toestaan</string>

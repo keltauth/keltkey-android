@@ -400,9 +400,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Koontiversio: %1$s</string>
     <string name="info_build_local">paikallinen</string>
+    <string name="info_build_key">%1$s, avain %2$s</string>
     <string name="info_legal_heading">Oikeudelliset tiedot</string>
     <string name="info_privacy_heading">Tietosuojaseloste</string>
-    <string name="app_privacy_stub">Tätä KeltKeyn koontiversiota ei ole allekirjoittanut julkaisija, jonka KeltKey tunnistaa. Pyydä tietosuojaseloste siltä, jolta sait tämän koontiversion.</string>
+    <string name="app_privacy_stub">KeltKey näyttää tietosuojaselosteensa vain versioissa, jotka on allekirjoittanut KeltKeyn tunnistama kehittäjä. Tämä versio ei ole sellainen, joten pyydä tietosuojaseloste siltä, jolta sait sen.</string>
+    <string name="app_privacy_stub_developer">Jos kokosit tämän version itse: tarkista, että tietosuojaseloste vastaa koodiasi, ja muokkaa sitä tarvittaessa, anna kehittäjätietosi ja lisää sitten allekirjoitusvarmenteesi kansioon app/\u2060signing-certificates. Katso FORKING.md.</string>
     <string name="app_privacy_heading">KeltKey-sovelluksen tietosuojaseloste</string>
     <string name="app_privacy_notice_binding_start">Vain tämän tietosuojaselosteen\u0020</string>
     <string name="app_privacy_notice_binding_link">saksankielinen versio</string>
@@ -411,7 +413,8 @@
     <string name="app_privacy_notice_ai">Tämä sivu on luotu automaattisesti tekoälyn avulla.</string>
     <string name="app_privacy_intro">Tämä seloste koskee Android-sovellusta KeltKey.</string>
     <string name="app_privacy_responsible_heading">Kehittäjä</string>
-    <string name="app_privacy_responsible">KeltKeyn kehittäjä on %1$s. Yhteystiedot: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey on avointa lähdekoodia, joten kuka tahansa voi muuttaa sitä ja koota oman versionsa.</string>
+    <string name="app_privacy_responsible">Tämän version kehittäjä on %1$s. Yhteystiedot: %2$s</string>
     <string name="app_privacy_short_heading">Tärkeimmät asiat</string>
     <string name="app_privacy_short">KeltKey ei käytä omaa palvelinta, joten KeltKey-tilejäkään ei ole. Sovellus ei sisällä analytiikkaa, mainontaa eikä kolmansien osapuolten palveluja seurantaan tai kaatumisraportointiin. Kehittäjä ei saa sovelluksesta mitään tietoja.</string>
     <string name="app_privacy_phone_heading">Tiedot puhelimessasi</string>
@@ -457,7 +460,7 @@
     <string name="app_privacy_controller_self">Jos asennat ja käytät KeltKeytä itse, yksityisesti tai omassa liiketoiminnassasi, vain sinä päätät, miten sitä käytetään. Yksityiseen käyttöön GDPR:ää ei sovelleta; omassa liiketoiminnassasi olet itse rekisterinpitäjä.</string>
     <string name="app_privacy_controller_org">Jos käytät KeltKeytä organisaation, esimerkiksi työnantajasi, puolesta, organisaatio on GDPR:n mukaan vastuussa tästä käytöstä. Pyydä siltä sen tietosuojatiedot.</string>
     <string name="app_privacy_changes_heading">Muutokset</string>
-    <string name="app_privacy_updated">Päivitetty viimeksi: 22. marraskuuta 2026</string>
+    <string name="app_privacy_updated">Päivitetty viimeksi: 24. marraskuuta 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Salli</string>

@@ -386,9 +386,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Bản dựng: %1$s</string>
     <string name="info_build_local">cục bộ</string>
+    <string name="info_build_key">%1$s, khoá ký %2$s</string>
     <string name="info_legal_heading">Thông tin pháp lý</string>
     <string name="info_privacy_heading">Chính sách quyền riêng tư</string>
-    <string name="app_privacy_stub">Bản dựng KeltKey này không được ký bởi nhà phát hành mà KeltKey nhận ra. Hãy hỏi bên đã đưa cho bạn bản dựng này về chính sách quyền riêng tư của họ.</string>
+    <string name="app_privacy_stub">KeltKey chỉ hiển thị chính sách quyền riêng tư trong các phiên bản được ký bởi nhà phát triển mà KeltKey nhận ra. Phiên bản này không phải như vậy, nên hãy hỏi bên đã đưa cho bạn phiên bản này về chính sách quyền riêng tư của họ.</string>
+    <string name="app_privacy_stub_developer">Nếu bạn tự dựng phiên bản này: hãy kiểm tra xem chính sách quyền riêng tư có khớp với mã của bạn không và điều chỉnh nếu cần, đặt thông tin nhà phát triển của bạn, sau đó thêm chứng chỉ ký của bạn vào app/\u2060signing-certificates. Xem FORKING.md.</string>
     <string name="app_privacy_heading">Chính sách quyền riêng tư của ứng dụng KeltKey</string>
     <string name="app_privacy_notice_binding_start">Chỉ\u0020</string>
     <string name="app_privacy_notice_binding_link">bản tiếng Đức</string>
@@ -397,7 +399,8 @@
     <string name="app_privacy_notice_ai">Trang này được tạo tự động bằng AI.</string>
     <string name="app_privacy_intro">Chính sách này mô tả ứng dụng Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Nhà phát triển</string>
-    <string name="app_privacy_responsible">KeltKey do %1$s phát triển. Liên hệ: %2$s</string>
+    <string name="app_privacy_open_source">KeltKey là phần mềm nguồn mở, vì vậy bất kỳ ai cũng có thể thay đổi và tạo phiên bản của riêng mình.</string>
+    <string name="app_privacy_responsible">Phiên bản này do %1$s phát triển. Liên hệ: %2$s</string>
     <string name="app_privacy_short_heading">Những điểm chính</string>
     <string name="app_privacy_short">KeltKey không dùng máy chủ riêng, vì vậy cũng không có tài khoản KeltKey. Ứng dụng không chứa tính năng phân tích, quảng cáo hay dịch vụ của bên thứ ba để theo dõi hoặc báo cáo sự cố. Nhà phát triển không nhận được dữ liệu nào từ ứng dụng.</string>
     <string name="app_privacy_phone_heading">Dữ liệu trên điện thoại của bạn</string>
@@ -443,7 +446,7 @@
     <string name="app_privacy_controller_self">Nếu bạn tự cài đặt và sử dụng KeltKey, cho mục đích cá nhân hoặc cho công việc kinh doanh của riêng bạn, chỉ mình bạn quyết định cách sử dụng ứng dụng. GDPR không áp dụng cho mục đích cá nhân; đối với công việc kinh doanh của riêng bạn, bạn là bên kiểm soát dữ liệu.</string>
     <string name="app_privacy_controller_org">Nếu bạn sử dụng KeltKey cho một tổ chức, chẳng hạn như cho chủ lao động của bạn, thì tổ chức đó chịu trách nhiệm theo GDPR đối với việc sử dụng này. Hãy hỏi tổ chức đó về thông tin quyền riêng tư của họ.</string>
     <string name="app_privacy_changes_heading">Thay đổi</string>
-    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 22 tháng 11 năm 2026</string>
+    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 24 tháng 11 năm 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Cho phép</string>

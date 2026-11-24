@@ -55,7 +55,8 @@ import app.keltkey.verification.PolicyAccess
  * with the confirmed statement and its date (welcome-gate-info-page M19), then the rest of its content.
  * The KeltKey tab's intro is the tagline and the *Why* section, as on the Welcome page. After the Warning
  * section come the plain headings *Passkeys* and *Codes*, each with how those keys are kept and a link to
- * its Info tab; both are shown also while TOTP codes are off (M17); then the build line (signed-build-policy M18, M19);
+ * its Info tab; both are shown also while TOTP codes are off (M17); then the build line (signed-build-policy M18, M19;
+ * fork-ready-builds M13);
  * then the Legal block: the plain heading *Legal*, the copyright line, the collapsed *Privacy policy* section, whose
  * *Show German version* shows the German policy on its own screen in place of this one, and the collapsed
  * *Open-source licenses* section (M27, T19; app-privacy-policy M5, M9). The *Privacy policy* section and the German
@@ -149,10 +150,14 @@ fun InfoScreen(
                             onTabChange(InfoTab.CODES)
                         }
                     }
-                    // The build line (signed-build-policy M18, M19); informational, independent of the signature check.
-                    val local = stringResource(R.string.info_build_local)
+                    // The build line (signed-build-policy M18, M19; fork-ready-builds M13): the origin with the commit
+                    // hash (‹chash7›), then, in a key-less build, the key hash (‹khash7›). Informational, independent of
+                    // the signature check.
+                    val origin = BuildConfig.BUILD_ID.ifEmpty { stringResource(R.string.info_build_local) }
+                    val build = if (BuildConfig.SIGNING_KEY_ID.isEmpty()) origin
+                        else stringResource(R.string.info_build_key, origin, BuildConfig.SIGNING_KEY_ID)
                     Text(
-                        stringResource(R.string.info_build, BuildConfig.BUILD_ID.ifEmpty { local }),
+                        stringResource(R.string.info_build, build),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

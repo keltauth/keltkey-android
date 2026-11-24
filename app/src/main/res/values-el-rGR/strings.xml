@@ -399,9 +399,11 @@
     <!-- Build line (signed-build-policy M18) -->
     <string name="info_build">Έκδοση: %1$s</string>
     <string name="info_build_local">τοπική</string>
+    <string name="info_build_key">%1$s, κλειδί %2$s</string>
     <string name="info_legal_heading">Νομικές πληροφορίες</string>
     <string name="info_privacy_heading">Πολιτική απορρήτου</string>
-    <string name="app_privacy_stub">Αυτή η έκδοση του KeltKey δεν έχει υπογραφεί από εκδότη που αναγνωρίζει το KeltKey. Ζητήστε την πολιτική απορρήτου από εκεί όπου λάβατε αυτή την έκδοση.</string>
+    <string name="app_privacy_stub">Το KeltKey εμφανίζει την πολιτική απορρήτου του μόνο σε εκδόσεις που έχουν υπογραφεί από προγραμματιστή που αναγνωρίζει το KeltKey. Αυτή η έκδοση δεν έχει υπογραφεί έτσι, οπότε ζητήστε την πολιτική απορρήτου από εκεί όπου τη λάβατε.</string>
+    <string name="app_privacy_stub_developer">Αν δημιουργήσατε εσείς αυτή την έκδοση: ελέγξτε ότι η πολιτική απορρήτου αντιστοιχεί στον κώδικά σας και προσαρμόστε την αν χρειάζεται, ορίστε τα στοιχεία προγραμματιστή σας και, στη συνέχεια, προσθέστε το πιστοποιητικό υπογραφής σας στο app/\u2060signing-certificates. Δείτε το FORKING.md.</string>
     <string name="app_privacy_heading">Πολιτική απορρήτου της εφαρμογής KeltKey</string>
     <string name="app_privacy_notice_binding_start">Νομικά δεσμευτική είναι μόνο η\u0020</string>
     <string name="app_privacy_notice_binding_link">γερμανική έκδοση</string>
@@ -410,7 +412,8 @@
     <string name="app_privacy_notice_ai">Αυτή η σελίδα δημιουργήθηκε αυτόματα με τη χρήση τεχνητής νοημοσύνης.</string>
     <string name="app_privacy_intro">Αυτή η πολιτική περιγράφει την εφαρμογή Android KeltKey.</string>
     <string name="app_privacy_responsible_heading">Προγραμματιστής</string>
-    <string name="app_privacy_responsible">Ανάπτυξη του KeltKey: %1$s. Επικοινωνία: %2$s</string>
+    <string name="app_privacy_open_source">Το KeltKey είναι ανοιχτού κώδικα, οπότε μπορούν όλοι να το αλλάξουν και να δημιουργήσουν τη δική τους έκδοση.</string>
+    <string name="app_privacy_responsible">Ανάπτυξη αυτής της έκδοσης: %1$s. Επικοινωνία: %2$s</string>
     <string name="app_privacy_short_heading">Τα βασικά</string>
     <string name="app_privacy_short">Το KeltKey δεν χρησιμοποιεί δικό του διακομιστή, οπότε δεν υπάρχουν ούτε λογαριασμοί KeltKey. Η εφαρμογή δεν περιέχει αναλύσεις, διαφημίσεις ούτε υπηρεσίες τρίτων για παρακολούθηση ή αναφορές σφαλμάτων. Ο προγραμματιστής δεν λαμβάνει δεδομένα από την εφαρμογή.</string>
     <string name="app_privacy_phone_heading">Δεδομένα στο τηλέφωνό σας</string>
@@ -456,7 +459,7 @@
     <string name="app_privacy_controller_self">Αν εγκαταστήσετε και χρησιμοποιείτε το KeltKey μόνοι σας, για ιδιωτική χρήση ή για τη δική σας επαγγελματική δραστηριότητα, μόνο εσείς αποφασίζετε πώς χρησιμοποιείται. Για την ιδιωτική χρήση ο ΓΚΠΔ δεν εφαρμόζεται· για τη δική σας επαγγελματική δραστηριότητα, εσείς είστε ο υπεύθυνος επεξεργασίας.</string>
     <string name="app_privacy_controller_org">Αν χρησιμοποιείτε το KeltKey για έναν οργανισμό, για παράδειγμα για τον εργοδότη σας, υπεύθυνος για αυτή τη χρήση κατά τον ΓΚΠΔ είναι αυτός ο οργανισμός. Ζητήστε του τις πληροφορίες του για το απόρρητο.</string>
     <string name="app_privacy_changes_heading">Αλλαγές</string>
-    <string name="app_privacy_updated">Τελευταία ενημέρωση: 22 Νοεμβρίου 2026</string>
+    <string name="app_privacy_updated">Τελευταία ενημέρωση: 24 Νοεμβρίου 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Να επιτρέπεται</string>
