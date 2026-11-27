@@ -421,6 +421,10 @@
     <string name="info_build">גרסה: %1$s</string>
     <string name="info_build_local">מקומית</string>
     <string name="info_build_key">%1$s, מפתח חתימה %2$s</string>
+    <string name="info_version_heading">גרסה</string>
+    <string name="info_log">יומן המערכת: %1$s</string>
+    <string name="info_log_none">ללא הודעות (גרסה רגילה)</string>
+    <string name="info_log_diagnostic">עם הודעות אבחון (גרסה לבדיקות ולפתרון בעיות)</string>
     <string name="info_legal_heading">מידע משפטי</string>
     <string name="info_privacy_heading">מדיניות הפרטיות</string>
     <string name="app_privacy_stub">האפליקציה KeltKey מציגה את מדיניות הפרטיות שלה רק בגרסאות שנחתמו על ידי גורם פיתוח ש-KeltKey מזהה. הגרסה הזו לא נחתמה כך, ולכן צריך לבקש את מדיניות הפרטיות מהגורם שממנו התקבלה.</string>
@@ -474,13 +478,17 @@
     <string name="app_privacy_camera_heading">מצלמה ותמונות</string>
     <string name="app_privacy_camera">האפליקציה KeltKey מבקשת גישה למצלמה רק במסך להוספת קוד TOTP. פריימים מהמצלמה, ותמונות ששותפו עם KeltKey או שנבחרו בה, נקראים בטלפון כדי לפענח את קוד ה-QR שבהם, ולעולם לא נשמרים או נשלחים.</string>
     <string name="app_privacy_log_heading">יומן המערכת</string>
-    <string name="app_privacy_log">האפליקציה KeltKey כותבת הודעות אבחון ביומן המערכת של Android בטלפון. ההודעות יכולות לכלול כתובות של אתרים, שמות חבילה של אפליקציות שמבקשות מ-KeltKey מפתח גישה, מזהים מקוצרים של מפתחות הגישה וקודי ה-TOTP, ופרטי שגיאות, שבעצמם יכולים לכלול כתובת ופרטים אחרים, אבל אף פעם לא מפתחות סודיים. האפליקציה KeltKey לא שולחת אותן לשום מקום ולא יכולה למחוק אותן; הפעלה מחדש של הטלפון מוחקת אותן.</string>
+    <string name="app_privacy_log_intro">האם האפליקציה KeltKey כותבת הודעות ביומן המערכת של Android תלוי בגרסה המותקנת:</string>
+    <string name="app_privacy_log_normal">הגרסה הרגילה, כפי שהיא מותקנת מ-Google Play, לא כותבת הודעות ביומן המערכת.</string>
+    <string name="app_privacy_log_testing">גרסאות לבדיקות ולפתרון בעיות כותבות הודעות אבחון. גרסה כזו מותקנת רק אם התקינו אותה בכוונה לצורך בדיקות. ההודעות שלהן יכולות לכלול כתובות של אתרים, שמות חבילה של אפליקציות שמבקשות מ-KeltKey מפתח גישה, מזהים מקוצרים של מפתחות הגישה וקודי ה-TOTP, ופרטי שגיאות, שבעצמם יכולים לכלול כתובת ופרטים אחרים, אבל אף פעם לא מפתחות סודיים. גם רכיבים שכלולים ב-KeltKey, כמו ספריית המצלמה, יכולים לכתוב לשם הודעות. האפליקציה KeltKey לא שולחת אף אחת מההודעות האלה לשום מקום.</string>
+    <string name="app_privacy_log_check">אפשר לראות איזו גרסה מותקנת בדף {info_icon} המידע, בקטע \"גרסה\" מעל מדיניות הפרטיות: בשורה \"יומן המערכת:\" כתוב \"ללא הודעות (גרסה רגילה)\" או \"עם הודעות אבחון (גרסה לבדיקות ולפתרון בעיות)\".</string>
+    <string name="app_privacy_log_android">גם Android עצמה כותבת ביומן המערכת הודעות על אפליקציות, למשל כשאפליקציה מופעלת, משתמשת במצלמה או קורסת. ל-KeltKey אין אפשרות למנוע את זה או למחוק את ההודעות האלה; הפעלה מחדש של הטלפון מוחקת אותן.</string>
     <string name="app_privacy_controller_heading">אחריות לפי ה-GDPR</string>
     <string name="app_privacy_controller_developer">מי שפיתח את האפליקציה לא מקבל ממנה שום נתונים, לא מחליט איך משתמשים בה, ואינו בעל שליטה לפי ה-GDPR בנתונים שהאפליקציה מעבדת.</string>
     <string name="app_privacy_controller_self">כשמתקינים את KeltKey ומשתמשים בה באופן עצמאי, לשימוש פרטי או לעסק עצמאי, ההחלטה איך להשתמש בה נמצאת רק בידי מי שמשתמש בה. ה-GDPR לא חל על שימוש פרטי; בשימוש לעסק עצמאי, בעל השליטה הוא מי שמשתמש באפליקציה.</string>
     <string name="app_privacy_controller_org">כשמשתמשים ב-KeltKey עבור ארגון, למשל עבור המעסיק, הארגון הזה אחראי לשימוש הזה לפי ה-GDPR. כדאי לבקש ממנו את המידע שלו בנושא פרטיות.</string>
     <string name="app_privacy_changes_heading">שינויים</string>
-    <string name="app_privacy_updated">עדכון אחרון: 24 בנובמבר 2026</string>
+    <string name="app_privacy_updated">עדכון אחרון: 26 בנובמבר 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">מתן הרשאה</string>

@@ -386,6 +386,10 @@
     <string name="info_build">ビルド：%1$s</string>
     <string name="info_build_local">ローカル</string>
     <string name="info_build_key">%1$s、署名鍵 %2$s</string>
+    <string name="info_version_heading">バージョン</string>
+    <string name="info_log">システムログ：%1$s</string>
+    <string name="info_log_none">メッセージなし（通常版）</string>
+    <string name="info_log_diagnostic">診断メッセージあり（テスト・トラブルシューティング用バージョン）</string>
     <string name="info_legal_heading">法的情報</string>
     <string name="info_privacy_heading">プライバシー ポリシー</string>
     <string name="app_privacy_stub">KeltKey は、KeltKey が認識している開発者によって署名されたバージョンでのみプライバシー ポリシーを表示します。このバージョンはそうではないため、入手元にプライバシー ポリシーを確認してください。</string>
@@ -439,13 +443,17 @@
     <string name="app_privacy_camera_heading">カメラと画像</string>
     <string name="app_privacy_camera">KeltKey がカメラへのアクセスを求めるのは、TOTP コードを追加する画面だけです。カメラのフレームや、KeltKey と共有した画像、KeltKey で選択した画像は、QR コードを読み取るためにお使いのスマートフォン上で処理され、保存も送信もされません。</string>
     <string name="app_privacy_log_heading">システムログ</string>
-    <string name="app_privacy_log">KeltKey は、お使いのスマートフォン上の Android のシステムログに診断メッセージを書き込みます。このメッセージには、サイトのアドレス、KeltKey にパスキーを求めるアプリのパッケージ名、パスキーと TOTP コードの短縮された識別子、エラーの詳細が含まれる場合があります。エラーの詳細自体にアドレスやその他の詳細が含まれることもありますが、秘密鍵が含まれることはありません。KeltKey がこれらをどこかに送信することはなく、削除することもできません。スマートフォンを再起動すると削除されます。</string>
+    <string name="app_privacy_log_intro">KeltKey が Android のシステムログにメッセージを書き込むかどうかは、お使いのバージョンによって異なります：</string>
+    <string name="app_privacy_log_normal">通常版（Google Play からインストールされるバージョン）は、システムログにメッセージを書き込みません。</string>
+    <string name="app_privacy_log_testing">テスト・トラブルシューティング用バージョンは、診断メッセージを書き込みます。このバージョンがお使いのスマートフォンに入っているのは、テストのために意図的にインストールした場合だけです。そのメッセージには、サイトのアドレス、KeltKey にパスキーを求めるアプリのパッケージ名、パスキーと TOTP コードの短縮された識別子、エラーの詳細が含まれる場合があります。エラーの詳細自体にアドレスやその他の詳細が含まれることもありますが、秘密鍵が含まれることはありません。カメラ ライブラリなど、KeltKey に含まれるコンポーネントもそこにメッセージを書き込むことがあります。KeltKey がこれらのメッセージをどこかに送信することはありません。</string>
+    <string name="app_privacy_log_check">お使いのバージョンは、{info_icon} 情報ページのプライバシー ポリシーの上にある「バージョン」セクションで確認できます。「システムログ：」の行には「メッセージなし（通常版）」または「診断メッセージあり（テスト・トラブルシューティング用バージョン）」と表示されます。</string>
+    <string name="app_privacy_log_android">Android 自体も、アプリの起動時、カメラの使用時、クラッシュ時などに、アプリに関するメッセージをシステムログに書き込みます。KeltKey はこれを防ぐことも、これらのメッセージを削除することもできません。スマートフォンを再起動すると削除されます。</string>
     <string name="app_privacy_controller_heading">GDPR に基づく責任</string>
     <string name="app_privacy_controller_developer">開発者はアプリからデータを受け取らず、アプリの使い方を決めることもなく、アプリが処理するデータについて GDPR 上の管理者ではありません。</string>
     <string name="app_privacy_controller_self">KeltKey をご自身でインストールして、個人的に、またはご自身の事業のために使用する場合、使い方を決めるのはご自身だけです。個人的な使用には GDPR は適用されません。ご自身の事業のための使用では、ご自身が管理者となります。</string>
     <string name="app_privacy_controller_org">KeltKey を組織（たとえば勤務先）のために使用する場合、その使用について GDPR 上の責任を負うのはその組織です。その組織のプライバシー情報を組織に確認してください。</string>
     <string name="app_privacy_changes_heading">変更</string>
-    <string name="app_privacy_updated">最終更新日：2026年11月24日</string>
+    <string name="app_privacy_updated">最終更新日：2026年11月26日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">許可</string>

@@ -75,8 +75,8 @@ fun ColumnScope.KeltKeyIntro() {
 
 /** A plain heading of the Welcome and Info pages: TalkBack reads it as a heading, it does nothing on a tap. */
 @Composable
-fun InfoHeading(title: String) {
-    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+fun InfoHeading(title: String, modifier: Modifier = Modifier) {
+    Text(title, modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
 }
 
 /** A red card; [content] follows [heading]. */

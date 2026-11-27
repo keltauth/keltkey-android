@@ -387,6 +387,10 @@
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">lokal</string>
     <string name="info_build_key">%1$s, kunci penandatanganan %2$s</string>
+    <string name="info_version_heading">Versi</string>
+    <string name="info_log">Log sistem: %1$s</string>
+    <string name="info_log_none">tanpa pesan (versi normal)</string>
+    <string name="info_log_diagnostic">dengan pesan diagnostik (versi untuk pengujian dan pemecahan masalah)</string>
     <string name="info_legal_heading">Informasi hukum</string>
     <string name="info_privacy_heading">Kebijakan privasi</string>
     <string name="app_privacy_stub">KeltKey hanya menampilkan kebijakan privasinya di versi yang ditandatangani oleh developer yang dikenali KeltKey. Versi ini tidak demikian, jadi mintalah kebijakan privasi kepada pihak yang memberikan versi ini kepada Anda.</string>
@@ -440,13 +444,17 @@
     <string name="app_privacy_camera_heading">Kamera dan gambar</string>
     <string name="app_privacy_camera">KeltKey meminta akses kamera hanya di layar untuk menambahkan kode TOTP. Frame kamera, dan gambar yang Anda bagikan ke KeltKey atau pilih di dalamnya, dibaca di ponsel Anda untuk mendekode kode QR-nya, dan tidak pernah disimpan atau dikirim.</string>
     <string name="app_privacy_log_heading">Log sistem</string>
-    <string name="app_privacy_log">KeltKey menulis pesan diagnostik ke log sistem Android di ponsel Anda. Pesan ini dapat berisi alamat situs, nama paket aplikasi yang meminta kunci sandi ke KeltKey, ID singkat kunci sandi dan kode TOTP Anda, serta detail error, yang dapat berisi alamat dan detail lainnya, tetapi tidak pernah berisi kunci rahasia. KeltKey tidak mengirimkannya ke mana pun dan tidak dapat menghapusnya; memulai ulang ponsel Anda akan menghapusnya.</string>
+    <string name="app_privacy_log_intro">Apakah KeltKey menulis pesan ke log sistem Android bergantung pada versi yang Anda miliki:</string>
+    <string name="app_privacy_log_normal">Versi normal, seperti yang diinstal dari Google Play, tidak menulis pesan apa pun ke log sistem.</string>
+    <string name="app_privacy_log_testing">Versi untuk pengujian dan pemecahan masalah menulis pesan diagnostik. Anda hanya memilikinya jika Anda sengaja menginstalnya untuk pengujian. Pesannya dapat berisi alamat situs, nama paket aplikasi yang meminta kunci sandi ke KeltKey, ID singkat kunci sandi dan kode TOTP Anda, serta detail error, yang dapat berisi alamat dan detail lainnya, tetapi tidak pernah berisi kunci rahasia. Komponen yang ada di dalam KeltKey, seperti library kamera, juga dapat menulis pesan di sana. KeltKey tidak mengirimkan pesan-pesan ini ke mana pun.</string>
+    <string name="app_privacy_log_check">Anda dapat melihat versi yang Anda miliki di halaman {info_icon} Info, di bagian “Versi” di atas kebijakan privasi: baris “Log sistem:” berisi “tanpa pesan (versi normal)” atau “dengan pesan diagnostik (versi untuk pengujian dan pemecahan masalah)”.</string>
+    <string name="app_privacy_log_android">Android sendiri juga menulis pesan tentang aplikasi ke log sistem, misalnya saat aplikasi dimulai, menggunakan kamera, atau error. KeltKey tidak dapat mencegahnya atau menghapus pesan tersebut; memulai ulang ponsel Anda akan menghapusnya.</string>
     <string name="app_privacy_controller_heading">Tanggung jawab menurut GDPR</string>
     <string name="app_privacy_controller_developer">Developer tidak menerima data apa pun dari aplikasi, tidak menentukan cara aplikasi digunakan, dan bukan pengendali data menurut GDPR untuk data yang diproses aplikasi.</string>
     <string name="app_privacy_controller_self">Jika Anda sendiri yang menginstal dan menggunakan KeltKey, untuk keperluan pribadi atau untuk usaha Anda sendiri, hanya Anda yang menentukan cara aplikasi digunakan. Untuk penggunaan pribadi, GDPR tidak berlaku; untuk usaha Anda sendiri, Andalah pengendali datanya.</string>
     <string name="app_privacy_controller_org">Jika Anda menggunakan KeltKey untuk suatu organisasi, misalnya untuk pemberi kerja Anda, organisasi tersebut bertanggung jawab atas penggunaan itu menurut GDPR. Mintalah informasi privasi dari organisasi tersebut.</string>
     <string name="app_privacy_changes_heading">Perubahan</string>
-    <string name="app_privacy_updated">Terakhir diperbarui: 24 November 2026</string>
+    <string name="app_privacy_updated">Terakhir diperbarui: 26 November 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Izinkan</string>

@@ -415,6 +415,10 @@
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">locale</string>
     <string name="info_build_key">%1$s, chiave %2$s</string>
+    <string name="info_version_heading">Versione</string>
+    <string name="info_log">Log di sistema: %1$s</string>
+    <string name="info_log_none">nessun messaggio (versione normale)</string>
+    <string name="info_log_diagnostic">con messaggi diagnostici (versione per test e risoluzione dei problemi)</string>
     <string name="info_legal_heading">Informazioni legali</string>
     <string name="info_privacy_heading">Informativa sulla privacy</string>
     <string name="app_privacy_stub">KeltKey mostra la sua informativa sulla privacy solo nelle versioni firmate da uno sviluppatore che KeltKey riconosce. Questa versione non lo è, quindi chiedi a chi te l’ha data la sua informativa sulla privacy.</string>
@@ -468,13 +472,17 @@
     <string name="app_privacy_camera_heading">Fotocamera e immagini</string>
     <string name="app_privacy_camera">KeltKey chiede l’accesso alla fotocamera solo nella schermata per aggiungere un codice TOTP. I fotogrammi della fotocamera e le immagini che condividi con KeltKey o che scegli al suo interno vengono letti sul tuo telefono per decodificarne il codice QR, e non vengono mai salvati né inviati.</string>
     <string name="app_privacy_log_heading">Log di sistema</string>
-    <string name="app_privacy_log">KeltKey scrive messaggi diagnostici nel log di sistema di Android sul tuo telefono. Possono contenere indirizzi di siti, i nomi dei pacchetti delle app che chiedono una passkey a KeltKey, identificativi abbreviati delle tue passkey e dei tuoi codici TOTP, e dettagli degli errori, che a loro volta possono contenere un indirizzo e altri dettagli, ma mai chiavi segrete. KeltKey non li invia da nessuna parte e non può eliminarli; il riavvio del telefono li elimina.</string>
+    <string name="app_privacy_log_intro">Se KeltKey scrive messaggi nel log di sistema di Android dipende dalla versione che hai:</string>
+    <string name="app_privacy_log_normal">La versione normale, come viene installata da Google Play, non scrive messaggi nel log di sistema.</string>
+    <string name="app_privacy_log_testing">Le versioni per test e risoluzione dei problemi scrivono messaggi diagnostici. Ne hai una solo se l’hai installata di proposito per fare test. I loro messaggi possono contenere indirizzi di siti, i nomi dei pacchetti delle app che chiedono una passkey a KeltKey, identificativi abbreviati delle tue passkey e dei tuoi codici TOTP, e dettagli degli errori, che a loro volta possono contenere un indirizzo e altri dettagli, ma mai chiavi segrete. Anche i componenti che KeltKey contiene, come la libreria della fotocamera, possono scrivervi messaggi. KeltKey non invia nessuno di questi messaggi da nessuna parte.</string>
+    <string name="app_privacy_log_check">Puoi vedere quale versione hai nella pagina {info_icon} Info, nella sezione «Versione» sopra l’informativa sulla privacy: la riga «Log di sistema:» indica «nessun messaggio (versione normale)» oppure «con messaggi diagnostici (versione per test e risoluzione dei problemi)».</string>
+    <string name="app_privacy_log_android">Anche Android stesso scrive nel log di sistema messaggi sulle app, ad esempio quando un’app si avvia, usa la fotocamera o si arresta in modo anomalo. KeltKey non può impedirlo né eliminare questi messaggi; il riavvio del telefono li elimina.</string>
     <string name="app_privacy_controller_heading">Responsabilità ai sensi del GDPR</string>
     <string name="app_privacy_controller_developer">Lo sviluppatore non riceve alcun dato dall’app, non decide come viene usata e non è titolare del trattamento ai sensi del GDPR per i dati che l’app tratta.</string>
     <string name="app_privacy_controller_self">Se installi e usi KeltKey tu stesso, privatamente o per la tua attività professionale, decidi solo tu come viene usata. Per l’uso privato il GDPR non si applica; per la tua attività professionale sei tu il titolare del trattamento.</string>
     <string name="app_privacy_controller_org">Se usi KeltKey per un’organizzazione, ad esempio per il tuo datore di lavoro, quell’organizzazione è responsabile di tale uso ai sensi del GDPR. Chiedile la sua informativa sulla privacy.</string>
     <string name="app_privacy_changes_heading">Modifiche</string>
-    <string name="app_privacy_updated">Ultimo aggiornamento: 24 novembre 2026</string>
+    <string name="app_privacy_updated">Ultimo aggiornamento: 26 novembre 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Consenti</string>

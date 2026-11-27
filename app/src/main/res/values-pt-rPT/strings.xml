@@ -415,6 +415,10 @@
     <string name="info_build">Compilação: %1$s</string>
     <string name="info_build_local">local</string>
     <string name="info_build_key">%1$s, chave %2$s</string>
+    <string name="info_version_heading">Versão</string>
+    <string name="info_log">Registo do sistema: %1$s</string>
+    <string name="info_log_none">sem mensagens (versão normal)</string>
+    <string name="info_log_diagnostic">com mensagens de diagnóstico (versão para testes e resolução de problemas)</string>
     <string name="info_legal_heading">Informações legais</string>
     <string name="info_privacy_heading">Política de privacidade</string>
     <string name="app_privacy_stub">O KeltKey só mostra a sua política de privacidade em versões assinadas por um programador que o KeltKey reconheça. Não é o caso desta versão, por isso peça a quem lha deu a respetiva política de privacidade.</string>
@@ -468,13 +472,17 @@
     <string name="app_privacy_camera_heading">Câmara e imagens</string>
     <string name="app_privacy_camera">O KeltKey só pede acesso à câmara no ecrã de adição de um código TOTP. As imagens captadas pela câmara, bem como as imagens que partilha com o KeltKey ou que escolhe na app, são lidas no seu telemóvel para descodificar o respetivo código QR, e nunca são guardadas nem enviadas.</string>
     <string name="app_privacy_log_heading">Registo do sistema</string>
-    <string name="app_privacy_log">O KeltKey escreve mensagens de diagnóstico no registo do sistema do Android no seu telemóvel. Podem conter endereços de Websites, os nomes de pacote das apps que pedem uma chave de acesso ao KeltKey, identificadores abreviados das suas chaves de acesso e códigos TOTP, e detalhes de erros, que podem conter um endereço e outros detalhes, mas nunca chaves secretas. O KeltKey não as envia para lado nenhum e não as consegue eliminar; reiniciar o telemóvel elimina-as.</string>
+    <string name="app_privacy_log_intro">O facto de o KeltKey escrever ou não mensagens no registo do sistema do Android depende da versão que tem:</string>
+    <string name="app_privacy_log_normal">A versão normal, tal como é instalada a partir do Google Play, não escreve mensagens no registo do sistema.</string>
+    <string name="app_privacy_log_testing">As versões para testes e resolução de problemas escrevem mensagens de diagnóstico. Só tem uma se a instalou propositadamente para fazer testes. As suas mensagens podem conter endereços de Websites, os nomes de pacote das apps que pedem uma chave de acesso ao KeltKey, identificadores abreviados das suas chaves de acesso e códigos TOTP, e detalhes de erros, que podem conter um endereço e outros detalhes, mas nunca chaves secretas. Os componentes incluídos no KeltKey, como a biblioteca da câmara, também podem escrever mensagens nesse registo. O KeltKey não envia nenhuma destas mensagens para lado nenhum.</string>
+    <string name="app_privacy_log_check">Pode ver que versão tem na página {info_icon} Informações, na secção «Versão», acima da política de privacidade: a linha «Registo do sistema:» indica «sem mensagens (versão normal)» ou «com mensagens de diagnóstico (versão para testes e resolução de problemas)».</string>
+    <string name="app_privacy_log_android">O próprio Android também escreve mensagens sobre apps no registo do sistema, por exemplo, quando uma app é iniciada, usa a câmara ou falha. O KeltKey não consegue impedi-lo nem eliminar essas mensagens; reiniciar o telemóvel elimina-as.</string>
     <string name="app_privacy_controller_heading">Responsabilidade nos termos do RGPD</string>
     <string name="app_privacy_controller_developer">O programador não recebe quaisquer dados da app, não decide como é utilizada e não é responsável pelo tratamento, na aceção do RGPD, dos dados que a app trata.</string>
     <string name="app_privacy_controller_self">Se instalar e utilizar o KeltKey por conta própria, a título privado ou para a sua própria atividade profissional, só a si cabe decidir como é utilizado. Para a utilização privada, o RGPD não se aplica; para a sua própria atividade profissional, é o responsável pelo tratamento.</string>
     <string name="app_privacy_controller_org">Se utilizar o KeltKey para uma organização, por exemplo para o seu empregador, essa organização é responsável por essa utilização nos termos do RGPD. Peça-lhe as respetivas informações de privacidade.</string>
     <string name="app_privacy_changes_heading">Alterações</string>
-    <string name="app_privacy_updated">Última atualização: 24 de novembro de 2026</string>
+    <string name="app_privacy_updated">Última atualização: 26 de novembro de 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permitir</string>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the debug APK's signing certificate to the job log and the job summary and checks it against the certificate lists
+# Prints the dev APK's signing certificate to the job log and the job summary and checks it against the certificate lists
 # of APPLICATION_ID (fork-ready-builds T15, M19; signed-build-policy M12, M13, design §7.2). The summary is written
 # before the checks, so a failed run still shows the fingerprint (T13). A key-less APK has no certificate list and gets
 # no list check (fork-ready-builds M8). Never prints a password or the developer variables' values.
@@ -15,10 +15,10 @@ release_list="app/signing-certificates/${APPLICATION_ID:-}/release.txt"
 
 # 1. The APK.
 shopt -s nullglob
-apks=(app/build/outputs/apk/debug/*.apk)
+apks=(app/build/outputs/apk/dev/*.apk)
 shopt -u nullglob
 if [ "${#apks[@]}" -ne 1 ]; then
-  echo "::error::Expected one APK in app/build/outputs/apk/debug, found ${#apks[@]}."
+  echo "::error::Expected one APK in app/build/outputs/apk/dev, found ${#apks[@]}."
   exit 1
 fi
 apk="${apks[0]}"
@@ -102,7 +102,7 @@ else
 fi
 if [ "${#unset_names[@]}" -eq 0 ]; then developer="both set"; else developer="not set: $unset_list"; fi
 {
-  echo "### Signing certificate of the debug APK"
+  echo "### Signing certificate of $(basename "$apk")"
   echo "| | |"
   echo "|---|---|"
   echo "| SHA-256 (Play Console format) | \`$fingerprint\` |"

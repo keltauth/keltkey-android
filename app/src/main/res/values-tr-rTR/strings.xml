@@ -400,6 +400,10 @@
     <string name="info_build">Derleme: %1$s</string>
     <string name="info_build_local">yerel</string>
     <string name="info_build_key">%1$s, anahtar %2$s</string>
+    <string name="info_version_heading">Sürüm</string>
+    <string name="info_log">Sistem günlüğü: %1$s</string>
+    <string name="info_log_none">mesaj yok (normal sürüm)</string>
+    <string name="info_log_diagnostic">tanılama mesajlarıyla (test ve sorun giderme sürümü)</string>
     <string name="info_legal_heading">Yasal bilgiler</string>
     <string name="info_privacy_heading">Gizlilik politikası</string>
     <string name="app_privacy_stub">KeltKey, gizlilik politikasını yalnızca KeltKey’in tanıdığı bir geliştirici tarafından imzalanmış sürümlerde gösterir. Bu sürüm öyle değil, bu nedenle gizlilik politikasını bu sürümü size verenden isteyin.</string>
@@ -453,13 +457,17 @@
     <string name="app_privacy_camera_heading">Kamera ve resimler</string>
     <string name="app_privacy_camera">KeltKey kamera erişimini yalnızca TOTP kodu ekleme ekranında ister. Kamera kareleri ve KeltKey ile paylaştığınız veya uygulamada seçtiğiniz resimler, QR kodlarının çözülmesi için telefonunuzda okunur; hiçbir zaman saklanmaz veya gönderilmez.</string>
     <string name="app_privacy_log_heading">Sistem günlüğü</string>
-    <string name="app_privacy_log">KeltKey, telefonunuzdaki Android sistem günlüğüne tanılama mesajları yazar. Bu mesajlar site adreslerini, KeltKey’den geçiş anahtarı isteyen uygulamaların paket adlarını, geçiş anahtarlarınızın ve TOTP kodlarınızın kısaltılmış kimliklerini ve hata ayrıntılarını içerebilir; hata ayrıntıları da bir adres ve başka ayrıntılar içerebilir, ancak hiçbir zaman gizli anahtar içermez. KeltKey bunları hiçbir yere göndermez ve silemez; telefonunuzu yeniden başlatmak bunları siler.</string>
+    <string name="app_privacy_log_intro">KeltKey’in Android sistem günlüğüne mesaj yazıp yazmadığı sahip olduğunuz sürüme bağlıdır:</string>
+    <string name="app_privacy_log_normal">Google Play’den yüklendiği şekliyle normal sürüm, sistem günlüğüne hiçbir mesaj yazmaz.</string>
+    <string name="app_privacy_log_testing">Test ve sorun giderme sürümleri tanılama mesajları yazar. Böyle bir sürüme yalnızca bilerek test için yüklediyseniz sahip olursunuz. Bu sürümlerin mesajları site adreslerini, KeltKey’den geçiş anahtarı isteyen uygulamaların paket adlarını, geçiş anahtarlarınızın ve TOTP kodlarınızın kısaltılmış kimliklerini ve hata ayrıntılarını içerebilir; hata ayrıntıları da bir adres ve başka ayrıntılar içerebilir, ancak hiçbir zaman gizli anahtar içermez. KeltKey’in içerdiği bileşenler, örneğin kamera kitaplığı, de oraya mesaj yazabilir. KeltKey bu mesajların hiçbirini hiçbir yere göndermez.</string>
+    <string name="app_privacy_log_check">Hangi sürüme sahip olduğunuzu {info_icon} Bilgi sayfasında, gizlilik politikasının üstündeki “Sürüm” bölümünde görebilirsiniz: “Sistem günlüğü:” satırında ya “mesaj yok (normal sürüm)” ya da “tanılama mesajlarıyla (test ve sorun giderme sürümü)” yazar.</string>
+    <string name="app_privacy_log_android">Android de sistem günlüğüne uygulamalarla ilgili mesajlar yazar; örneğin bir uygulama başladığında, kamerayı kullandığında veya çöktüğünde. KeltKey bunu engelleyemez ve bu mesajları silemez; telefonunuzu yeniden başlatmak bunları siler.</string>
     <string name="app_privacy_controller_heading">GDPR kapsamında sorumluluk</string>
     <string name="app_privacy_controller_developer">Geliştirici uygulamadan hiçbir veri almaz, uygulamanın nasıl kullanılacağına karar vermez ve uygulamanın işlediği veriler için GDPR kapsamında veri sorumlusu değildir.</string>
     <string name="app_privacy_controller_self">KeltKey’i kişisel olarak veya kendi işiniz için kendiniz yükleyip kullanıyorsanız nasıl kullanılacağına yalnızca siz karar verirsiniz. Kişisel kullanım için GDPR geçerli değildir; kendi işiniz için veri sorumlusu sizsiniz.</string>
     <string name="app_privacy_controller_org">KeltKey’i bir kuruluş, örneğin işvereniniz için kullanıyorsanız bu kullanımdan GDPR kapsamında o kuruluş sorumludur. Kuruluştan gizlilik bilgilerini isteyin.</string>
     <string name="app_privacy_changes_heading">Değişiklikler</string>
-    <string name="app_privacy_updated">Son güncelleme: 24 Kasım 2026</string>
+    <string name="app_privacy_updated">Son güncelleme: 26 Kasım 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">İzin ver</string>

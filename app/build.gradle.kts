@@ -1,7 +1,9 @@
+import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.ResValue
 import groovy.json.JsonOutput
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.IOException
 import java.security.KeyStore
 import java.security.MessageDigest
@@ -9,6 +11,7 @@ import java.util.zip.ZipException
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 import javax.inject.Inject
+import org.gradle.process.ExecOperations
 import org.gradle.api.flow.BuildWorkResult
 import org.gradle.api.flow.FlowAction
 import org.gradle.api.flow.FlowParameters
@@ -27,7 +30,7 @@ plugins {
     alias(libs.plugins.aboutlibraries.android)
 }
 
-// Optional dev signing key for debug builds (see TECHNICAL.md). All four variables or none.
+// Optional dev signing key for dev builds (see TECHNICAL.md). All four variables or none.
 // Error messages name missing variables only, never their values.
 val devKeystore: Map<String, String?> = listOf(
     "KELTKEY_DEV_KEYSTORE_FILE",
@@ -92,19 +95,29 @@ fun folderNameProblem(value: String): String? = when {
 }
 val validApplicationId: String? = applicationIdVariable?.takeIf { appIdProblem(it) == null }
 
-// fork-ready-builds M7, T5; signed-build-policy M10: a release build exists only for the Play upload, so it needs a
-// valid APPLICATION_ID and both developer variables.
+// The build switch (release-without-logging M1, M23, T1): on or off for dev and release builds alike; unset is on for
+// dev builds, and a release build needs it (checkReleaseVariables). Any other value fails every build.
+val loggingVariable: String? = buildVariable("LOGGING")
+if (loggingVariable != null && loggingVariable != "on" && loggingVariable != "off") {
+    throw GradleException("LOGGING must be on or off.")
+}
+val devLogging: Boolean = loggingVariable != "off"
+val releaseLogging: Boolean = loggingVariable == "on"
+
+// fork-ready-builds M7, T5; signed-build-policy M10; release-without-logging M23: a release build exists only for the
+// Play upload, so it needs a valid APPLICATION_ID, both developer variables and LOGGING.
 val checkReleaseVariables = tasks.register("checkReleaseVariables") {
     group = "verification"
-    description = "Fails a release build without a valid APPLICATION_ID, DEVELOPER_NAME and DEVELOPER_EMAIL " +
-        "(fork-ready-builds M7, T5; signed-build-policy M10)."
-    val missing = listOfNotNull("APPLICATION_ID".takeIf { applicationIdVariable == null }) + developerMissing
+    description = "Fails a release build without a valid APPLICATION_ID, DEVELOPER_NAME, DEVELOPER_EMAIL and LOGGING " +
+        "(fork-ready-builds M7, T5; signed-build-policy M10; release-without-logging M23)."
+    val missing = listOfNotNull("APPLICATION_ID".takeIf { applicationIdVariable == null }) + developerMissing +
+        listOfNotNull("LOGGING".takeIf { loggingVariable == null })
     val invalid = applicationIdVariable?.let(::appIdProblem)
     doLast {
         if (missing.isNotEmpty() || invalid != null) {
             val problems = listOfNotNull(missing.takeIf { it.isNotEmpty() }?.let { "Not set: " + it.joinToString(", ") + "." }, invalid)
             throw GradleException(
-                "A release build needs APPLICATION_ID, DEVELOPER_NAME and DEVELOPER_EMAIL. " + problems.joinToString(" ") +
+                "A release build needs APPLICATION_ID, DEVELOPER_NAME, DEVELOPER_EMAIL and LOGGING. " + problems.joinToString(" ") +
                     " See TECHNICAL.md, Developer and signed builds.",
             )
         }
@@ -271,10 +284,12 @@ val productName: String = providers
 android {
     namespace = "app.keltkey"
     compileSdk = 37
+    // release-without-logging T16: unit tests run on the dev build type (AGP creates them only for testBuildType).
+    testBuildType = "dev"
 
     defaultConfig {
         // fork-ready-builds M7, T5: the release app id; without a valid APPLICATION_ID a placeholder that no release
-        // task packages (checkReleaseVariables fails first). Debug ids are set per variant below (T6).
+        // task packages (checkReleaseVariables fails first). Dev ids are set per variant below (T6).
         applicationId = validApplicationId ?: "invalid.keltkey.unset"
         minSdk = 34
         targetSdk = 37
@@ -298,13 +313,31 @@ android {
     }
 
     buildTypes {
-        debug {
+        // release-without-logging M21, T16: the dev build type replaces AGP's debug variant, which is disabled below.
+        // initWith keeps the default debug signing key as the key-less fallback.
+        create("dev") {
+            initWith(getByName("debug"))
             signingConfigs.findByName("dev")?.let { signingConfig = it }
             // Pseudolocales for layout/i18n testing: en-XA (accented, expanded text) and
-            // ar-XB (RTL, mirrored text), generated for debug builds only. Both are selectable as
+            // ar-XB (RTL, mirrored text), generated for dev builds only. Both are selectable as
             // system language under Developer options; ar-XB also per app in the per-app language
             // picker (it is listed in res/xml/locales_config.xml).
             isPseudoLocalesEnabled = true
+            // release-without-logging M22: since AGP 8.4 R8 only shrinks a debuggable build, so the dev build without
+            // logging is not debuggable and uses R8 with the rules of a release build without logging.
+            isDebuggable = devLogging
+            isMinifyEnabled = !devLogging
+            if (!devLogging) {
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "proguard-no-logging.pro")
+            }
+        }
+        release {
+            // release-without-logging M2, T3: R8 for release builds (and the dev build without logging, M22), without
+            // obfuscation and resource shrinking;
+            // a release build without logging also removes every android.util.Log call (proguard-no-logging.pro).
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (!releaseLogging) proguardFiles("proguard-no-logging.pro")
         }
     }
 
@@ -317,19 +350,22 @@ android {
         compose = true
         resValues = true
         // BuildConfig.DEBUG guards the self-test fault switch (strongbox-self-test T16), and carries the developer, the
-        // build id and the certificate lists (signed-build-policy T3), and the key hash (fork-ready-builds T10).
+        // build id and the certificate lists (signed-build-policy T3), the key hash (fork-ready-builds T10) and
+        // whether the build writes log messages (release-without-logging T2).
         buildConfig = true
     }
 }
 
-// Per-variant values (fork-ready-builds §4.4, T6, T10): the debug values depend on the signing certificate. The
+// Per-variant values (fork-ready-builds §4.4, T6, T10): the dev values depend on the signing certificate. The
 // commit hash goes only into BUILD_ID, never into the app id (M8).
 val releaseCertificates: String = validApplicationId?.let { certificateLists[it]?.second }?.let(::normalised) ?: ""
+// release-without-logging M21, T16: AGP's debug variant is replaced by the dev build type.
+androidComponents.beforeVariants(androidComponents.selector().withBuildType("debug")) { it.enable = false }
 androidComponents.onVariants { variant ->
     var appName = productName
     var policyCertificates = ""
     var signingKeyId = ""
-    if (variant.buildType == "debug") {
+    if (variant.buildType == "dev") {
         when (val kind = buildKind) {
             is BuildKind.KeyLess -> {
                 signingKeyId = kind.khash7
@@ -344,7 +380,7 @@ androidComponents.onVariants { variant ->
             BuildKind.Pending -> variant.applicationId.set("localhost.keltkey.pending")
             is BuildKind.Listed -> {
                 variant.applicationId.set("${kind.applicationId}.dev")
-                appName = "$productName Beta"
+                appName = "$productName Dev"                          // release-without-logging M17
                 // Only the debug list (signed-build-policy M6, T3).
                 policyCertificates = normalised(certificateLists.getValue(kind.applicationId).first)
             }
@@ -356,6 +392,15 @@ androidComponents.onVariants { variant ->
     variant.resValues.put(variant.makeResValueKey("string", "app_name"), ResValue(appName, null))
     variant.buildConfigFields?.put("POLICY_CERTIFICATES", BuildConfigField("String", javaString(policyCertificates), null))
     variant.buildConfigFields?.put("SIGNING_KEY_ID", BuildConfigField("String", javaString(signingKeyId), null))
+    // release-without-logging T2: whether this dev or release build writes log messages (T1).
+    val logging = if (variant.buildType == "dev") devLogging else releaseLogging
+    variant.buildConfigFields?.put("LOGGING", BuildConfigField("boolean", logging.toString(), null))
+    // release-without-logging M27, T17: ‹application id›-logging.apk or ‹application id›-nolog.apk.
+    if (variant.buildType == "dev") {
+        variant.outputs.forEach { output ->
+            output.outputFileName.set(variant.applicationId.map { id -> id + if (devLogging) "-logging.apk" else "-nolog.apk" })
+        }
+    }
 }
 
 // The first run (fork-ready-builds M11, T7, §4.5): without debug.keystore only AGP's signing validation runs and
@@ -366,11 +411,11 @@ val onlyPrepare = requestedTasks == listOf("prepareDebugKeystore")
 tasks.register("prepareDebugKeystore") {
     group = "build setup"
     description = "Creates the default debug keystore through AGP's signing validation (fork-ready-builds M11)."
-    dependsOn("validateSigningDebug")
+    dependsOn("validateSigningDev")
 }
-// It depends on validateSigningDebug, so the keystore is also created when the requested task does not package.
+// It depends on validateSigningDev, so the keystore is also created when the requested task does not package.
 val stopAfterKeystore = tasks.register("stopAfterKeystore") {
-    dependsOn("validateSigningDebug")
+    dependsOn("validateSigningDev")
     enabled = pending && !onlyPrepare
     doLast {
         throw GradleException(
@@ -380,7 +425,7 @@ val stopAfterKeystore = tasks.register("stopAfterKeystore") {
     }
 }
 if (pending) {
-    val allowed = setOf("validateSigningDebug", "prepareDebugKeystore", "stopAfterKeystore")
+    val allowed = setOf("validateSigningDev", "prepareDebugKeystore", "stopAfterKeystore")
     tasks.configureEach {
         // Every other task, not only the literally requested ones, so an abbreviated name (./gradlew aD) stops too.
         if (name !in allowed) {
@@ -390,13 +435,13 @@ if (pending) {
     }
 }
 
-// The warning (fork-ready-builds M12, T9, §4.7): a build service records that packageDebug ran; a dataflow action
+// The warning (fork-ready-builds M12, T9, §4.7): a build service records that packageDev ran; a dataflow action
 // prints the warning once the build has succeeded, directly before Gradle's BUILD SUCCESSFUL line.
 abstract class KeyLessPackaged : BuildService<BuildServiceParameters.None> {
     @Volatile var packaged: Boolean = false
 }
 val keyLessPackaged = gradle.sharedServices.registerIfAbsent("keyLessPackaged", KeyLessPackaged::class.java) {}
-tasks.named { it == "packageDebug" }.configureEach {
+tasks.named { it == "packageDev" }.configureEach {
     val flag = keyLessPackaged
     usesService(flag)
     doLast { flag.get().packaged = true }
@@ -548,6 +593,145 @@ androidComponents {
     }
 }
 
+/**
+ * The code scan (release-without-logging M3, M22, T5): runs `dexdump -d` over every `classes*.dex` of a build's APKs
+ * and, if set, of its bundle, and fails on any invoke of an `android.util.Log` method other than `getStackTraceString`.
+ * Two instances: `checkReleaseNoLogging` (release APK and bundle) and `checkDevNoLogging` (dev APK).
+ */
+abstract class CheckReleaseNoLogging @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val apkDirectory: DirectoryProperty
+    @get:Optional @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val bundle: RegularFileProperty
+    @get:Input abstract val buildName: Property<String>                    // "release build" or "dev build"
+    @get:Input abstract val dexdump: Property<String>
+    @get:Internal abstract val workDirectory: DirectoryProperty
+    @get:OutputFile abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun scan() {
+        val work = workDirectory.get().asFile
+        work.deleteRecursively()
+        work.mkdirs()
+        val dexFiles = mutableListOf<File>()
+        fun unpack(archive: File, prefix: String) = ZipFile(archive).use { zip ->
+            zip.entries().asSequence().filter { it.name.startsWith(prefix) && DEX_NAME.matches(it.name.removePrefix(prefix)) }
+                .forEach { entry ->
+                    val target = work.resolve("${archive.name}/${entry.name}")
+                    target.parentFile.mkdirs()
+                    zip.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
+                    dexFiles += target
+                }
+        }
+        val apks = apkDirectory.get().asFile.listFiles { f -> f.extension == "apk" }.orEmpty().sortedBy { it.name }
+        if (apks.isEmpty()) throw GradleException("$name: no APK in ${apkDirectory.get().asFile}")
+        apks.forEach { unpack(it, "") }
+        if (bundle.isPresent) unpack(bundle.get().asFile, "base/dex/")
+        if (dexFiles.isEmpty()) throw GradleException("$name: no classes*.dex in the ${buildName.get()} APK or bundle")
+
+        val hits = mutableListOf<String>()
+        dexFiles.forEach { dex ->
+            val dump = File(dex.path + ".txt")
+            dump.outputStream().use { out ->
+                exec.exec {
+                    commandLine(dexdump.get(), "-d", dex.absolutePath)
+                    standardOutput = out
+                }
+            }
+            var method = "?"
+            dump.useLines { lines ->
+                lines.forEach { line ->
+                    METHOD_HEADER.find(line)?.let { method = it.groupValues[1] }
+                    LOG_INVOKE.find(line)?.let { if (it.groupValues[1] != "getStackTraceString") hits += "$method (Log.${it.groupValues[1]})" }
+                }
+            }
+        }
+        val reportFile = report.get().asFile
+        reportFile.parentFile.mkdirs()
+        reportFile.writeText(
+            "${dexFiles.size} dex files scanned, ${hits.size} android.util.Log calls found\n" + hits.joinToString("") { "$it\n" },
+        )
+        if (hits.isNotEmpty()) {
+            throw GradleException(
+                "android.util.Log is still called in a ${buildName.get()} without logging: ${hits.first()} " +
+                    "(${hits.size - 1} more). See release-without-logging M2.",
+            )
+        }
+    }
+
+    private companion object {
+        val DEX_NAME = Regex("classes[0-9]*\\.dex")
+        val METHOD_HEADER = Regex("\\|\\[[0-9a-f]+\\] ([^:]+):\\(")
+        val LOG_INVOKE = Regex("invoke-[a-z/-]+ \\{[^}]*\\}, Landroid/util/Log;\\.([A-Za-z]+):")
+    }
+}
+
+// The dexdump of the build-tools AGP uses (design §4.3; 36.0.0 for AGP 9.4.1).
+val dexdumpPath: Provider<String> = androidComponents.sdkComponents.sdkDirectory
+    .map { it.file("build-tools/${android.buildToolsVersion}/dexdump").asFile.absolutePath }
+val checkReleaseNoLogging = tasks.register<CheckReleaseNoLogging>("checkReleaseNoLogging") {
+    group = "verification"
+    description = "Fails when a release build without logging still calls android.util.Log (release-without-logging M3, T5)."
+    buildName.set("release build")
+    dexdump.set(dexdumpPath)
+    workDirectory.set(layout.buildDirectory.dir("intermediates/checkReleaseNoLogging"))
+    report.set(layout.buildDirectory.file("reports/checkReleaseNoLogging.txt"))
+}
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    checkReleaseNoLogging.configure {
+        apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+        bundle.set(variant.artifacts.get(SingleArtifact.BUNDLE))
+    }
+}
+// A diagnostic build (LOGGING=on) keeps its log calls and skips the scan (M4).
+if (!releaseLogging) {
+    tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach { dependsOn(checkReleaseNoLogging) }
+}
+val checkDevNoLogging = tasks.register<CheckReleaseNoLogging>("checkDevNoLogging") {
+    group = "verification"
+    description = "Fails when a dev build without logging still calls android.util.Log (release-without-logging M22, T5)."
+    buildName.set("dev build")
+    dexdump.set(dexdumpPath)
+    workDirectory.set(layout.buildDirectory.dir("intermediates/checkDevNoLogging"))
+    report.set(layout.buildDirectory.file("reports/checkDevNoLogging.txt"))
+}
+androidComponents.onVariants(androidComponents.selector().withBuildType("dev")) { variant ->
+    checkDevNoLogging.configure { apkDirectory.set(variant.artifacts.get(SingleArtifact.APK)) }
+}
+// The dev build with logging is not minified and keeps its log calls; only the one without logging is scanned (M22).
+if (!devLogging) {
+    tasks.named { it == "assembleDev" }.configureEach { dependsOn(checkDevNoLogging) }
+}
+
+// Unit tests and lint run only on the dev build with logging (release-without-logging M24, T18, T19): with LOGGING=off
+// they fail at once, under AGP's names and under the aliases used in CI and the docs.
+val checkDevTestLogging = tasks.register("checkDevTestLogging") {
+    group = "verification"
+    description = "Fails unit tests and lint with LOGGING=off (release-without-logging M24, T18)."
+    val off = loggingVariable == "off"
+    doLast {
+        if (off) throw GradleException("Unit tests and lint run only on the dev build with logging; run them with LOGGING unset or on.")
+    }
+}
+tasks.register("testDevDebugUnitTest") {
+    group = "verification"
+    description = "Runs the unit tests of the dev build with logging (release-without-logging M24)."
+    dependsOn("testDevUnitTest")
+}
+tasks.register("lintDevDebug") {
+    group = "verification"
+    description = "Runs lint on the dev build with logging (release-without-logging M24)."
+    dependsOn("lintDev")
+}
+val guardedChecks = setOf(
+    "testDevUnitTest", "testDevDebugUnitTest", "lintDev", "lintDevDebug", "lintAnalyzeDev", "lintAnalyzeDevUnitTest",
+    "lintAnalyzeDevAndroidTest", "lintReportDev", "lintFixDev", "preDevUnitTestBuild",
+)
+tasks.named { it in guardedChecks }.configureEach { dependsOn(checkDevTestLogging) }
+// AGP adds lint vital to the assemble chain of a non-debuggable build; the dev build without logging runs no lint (T19).
+if (!devLogging) {
+    tasks.named { (it.startsWith("lintVital") && it.endsWith("Dev")) || it == "generateDevLintVitalReportModel" }
+        .configureEach { enabled = false }
+}
+
 // TranslationCatalogTest reads the i18n catalog, the registry and the string resources; declare them
 // so that a change to any of them re-runs the unit tests (.kiro/steering/keltkey-i18n.md).
 val i18nFiles = files(
@@ -594,7 +778,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.zxing.core)
-    debugImplementation(libs.androidx.compose.ui.tooling)
+    "devImplementation"(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
     testImplementation(libs.json)

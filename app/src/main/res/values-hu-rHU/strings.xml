@@ -400,6 +400,10 @@
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">helyi</string>
     <string name="info_build_key">%1$s, kulcs %2$s</string>
+    <string name="info_version_heading">Verzió</string>
+    <string name="info_log">Rendszernapló: %1$s</string>
+    <string name="info_log_none">nincsenek üzenetek (normál verzió)</string>
+    <string name="info_log_diagnostic">diagnosztikai üzenetekkel (tesztelési és hibaelhárítási verzió)</string>
     <string name="info_legal_heading">Jogi információk</string>
     <string name="info_privacy_heading">Adatvédelmi tájékoztató</string>
     <string name="app_privacy_stub">A KeltKey csak olyan verziókban jeleníti meg az adatvédelmi tájékoztatóját, amelyeket a KeltKey által ismert fejlesztő írt alá. Ez a verzió nem ilyen, ezért kérje el az adatvédelmi tájékoztatót onnan, ahonnan kapta.</string>
@@ -453,13 +457,17 @@
     <string name="app_privacy_camera_heading">Kamera és képek</string>
     <string name="app_privacy_camera">A KeltKey csak a TOTP-kód hozzáadására szolgáló képernyőn kér kamerahozzáférést. A kameraképkockákat, valamint azokat a képeket, amelyeket megoszt a KeltKeyjel vagy kiválaszt benne, a telefonján olvassa be a QR-kódjuk dekódolásához, és soha nem tárolja vagy küldi el őket.</string>
     <string name="app_privacy_log_heading">Rendszernapló</string>
-    <string name="app_privacy_log">A KeltKey diagnosztikai üzeneteket ír a telefonján az Android rendszernaplójába. Ezek tartalmazhatnak webhelycímeket, azoknak az alkalmazásoknak a csomagnevét, amelyek azonosítókulcsot kérnek a KeltKeytől, az Ön azonosítókulcsainak és TOTP-kódjainak rövidített azonosítóit, valamint hibarészleteket, amelyek maguk is tartalmazhatnak címet és egyéb részleteket, titkos kulcsokat azonban soha. A KeltKey ezeket sehová sem küldi el, és nem tudja törölni őket; a telefon újraindítása törli őket.</string>
+    <string name="app_privacy_log_intro">Az, hogy a KeltKey ír-e üzeneteket az Android rendszernaplójába, az Ön verziójától függ:</string>
+    <string name="app_privacy_log_normal">A normál verzió, ahogyan a Google Playről települ, nem ír üzeneteket a rendszernaplóba.</string>
+    <string name="app_privacy_log_testing">A tesztelési és hibaelhárítási verziók diagnosztikai üzeneteket írnak. Ilyen verziója csak akkor van, ha szándékosan, tesztelés céljából telepítette. Üzeneteik tartalmazhatnak webhelycímeket, azoknak az alkalmazásoknak a csomagnevét, amelyek azonosítókulcsot kérnek a KeltKeytől, az Ön azonosítókulcsainak és TOTP-kódjainak rövidített azonosítóit, valamint hibarészleteket, amelyek maguk is tartalmazhatnak címet és egyéb részleteket, titkos kulcsokat azonban soha. A KeltKeyben található összetevők, például a kamerakönyvtár, szintén írhatnak oda üzeneteket. A KeltKey ezek közül egyetlen üzenetet sem küld el sehová.</string>
+    <string name="app_privacy_log_check">Azt, hogy melyik verzió van telepítve, az {info_icon} Információ oldalon láthatja, a „Verzió” szakaszban, az adatvédelmi tájékoztató fölött: a „Rendszernapló:” sorban vagy „nincsenek üzenetek (normál verzió)”, vagy „diagnosztikai üzenetekkel (tesztelési és hibaelhárítási verzió)” áll.</string>
+    <string name="app_privacy_log_android">Maga az Android is ír üzeneteket az alkalmazásokról a rendszernaplóba, például amikor egy alkalmazás elindul, használja a kamerát vagy összeomlik. A KeltKey ezt nem tudja megakadályozni, és ezeket az üzeneteket nem tudja törölni; a telefon újraindítása törli őket.</string>
     <string name="app_privacy_controller_heading">Felelősség a GDPR szerint</string>
     <string name="app_privacy_controller_developer">A fejlesztő semmilyen adatot nem kap az alkalmazástól, nem dönt arról, hogyan használják, és a GDPR szerint nem adatkezelő az alkalmazás által kezelt adatok tekintetében.</string>
     <string name="app_privacy_controller_self">Ha a KeltKeyt saját maga telepíti és használja, magáncélra vagy saját vállalkozásához, egyedül Ön dönt arról, hogyan használja. Magáncélú használatra a GDPR nem vonatkozik; saját vállalkozása esetében Ön az adatkezelő.</string>
     <string name="app_privacy_controller_org">Ha a KeltKeyt egy szervezet, például a munkáltatója számára használja, ezért a használatért a GDPR szerint ez a szervezet felelős. Kérje el tőle az adatvédelmi tájékoztatóját.</string>
     <string name="app_privacy_changes_heading">Változások</string>
-    <string name="app_privacy_updated">Utolsó frissítés: 2026. november 24.</string>
+    <string name="app_privacy_updated">Utolsó frissítés: 2026. november 26.</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Engedélyezés</string>

@@ -415,6 +415,10 @@
     <string name="info_build">Compilare: %1$s</string>
     <string name="info_build_local">locală</string>
     <string name="info_build_key">%1$s, cheie %2$s</string>
+    <string name="info_version_heading">Versiune</string>
+    <string name="info_log">Jurnalul de sistem: %1$s</string>
+    <string name="info_log_none">fără mesaje (versiunea normală)</string>
+    <string name="info_log_diagnostic">cu mesaje de diagnosticare (versiune pentru testare și depanare)</string>
     <string name="info_legal_heading">Aspecte juridice</string>
     <string name="info_privacy_heading">Politica de confidențialitate</string>
     <string name="app_privacy_stub">KeltKey își afișează politica de confidențialitate numai în versiunile semnate de un dezvoltator pe care KeltKey îl recunoaște. Această versiune nu este semnată astfel, așa că cere politica de confidențialitate de acolo de unde ai primit-o.</string>
@@ -468,13 +472,17 @@
     <string name="app_privacy_camera_heading">Camera și imagini</string>
     <string name="app_privacy_camera">KeltKey cere acces la cameră doar pe ecranul de adăugare a unui cod TOTP. Cadrele camerei și imaginile pe care le partajezi cu KeltKey sau le alegi în aplicație sunt citite pe telefonul tău pentru a decoda codul QR din ele și nu sunt niciodată stocate sau trimise.</string>
     <string name="app_privacy_log_heading">Jurnalul de sistem</string>
-    <string name="app_privacy_log">KeltKey scrie mesaje de diagnosticare în jurnalul de sistem Android de pe telefonul tău. Acestea pot conține adrese de site-uri, numele de pachet ale aplicațiilor care îi cer lui KeltKey o cheie de acces, identificatori prescurtați ai cheilor tale de acces și ai codurilor TOTP, precum și detalii despre erori, care pot conține la rândul lor o adresă și alte detalii, dar niciodată chei secrete. KeltKey nu le trimite nicăieri și nu le poate șterge; repornirea telefonului le șterge.</string>
+    <string name="app_privacy_log_intro">Dacă KeltKey scrie sau nu mesaje în jurnalul de sistem Android depinde de versiunea pe care o ai:</string>
+    <string name="app_privacy_log_normal">Versiunea normală, așa cum se instalează din Google Play, nu scrie niciun mesaj în jurnalul de sistem.</string>
+    <string name="app_privacy_log_testing">Versiunile pentru testare și depanare scriu mesaje de diagnosticare. Ai o astfel de versiune doar dacă ai instalat-o intenționat pentru testare. Mesajele lor pot conține adrese de site-uri, numele de pachet ale aplicațiilor care îi cer lui KeltKey o cheie de acces, identificatori prescurtați ai cheilor tale de acces și ai codurilor TOTP, precum și detalii despre erori, care pot conține la rândul lor o adresă și alte detalii, dar niciodată chei secrete. Și componentele incluse în KeltKey, de exemplu biblioteca pentru cameră, pot scrie mesaje acolo. KeltKey nu trimite niciunul dintre aceste mesaje nicăieri.</string>
+    <string name="app_privacy_log_check">Poți vedea ce versiune ai pe pagina {info_icon} Informații, în secțiunea „Versiune”, deasupra politicii de confidențialitate: rândul „Jurnalul de sistem:” arată fie „fără mesaje (versiunea normală)”, fie „cu mesaje de diagnosticare (versiune pentru testare și depanare)”.</string>
+    <string name="app_privacy_log_android">Și Android însuși scrie în jurnalul de sistem mesaje despre aplicații, de exemplu când o aplicație pornește, folosește camera sau se blochează. KeltKey nu poate împiedica acest lucru și nici nu poate șterge aceste mesaje; repornirea telefonului le șterge.</string>
     <string name="app_privacy_controller_heading">Responsabilitate conform RGPD</string>
     <string name="app_privacy_controller_developer">Dezvoltatorul nu primește date de la aplicație, nu decide cum este folosită și nu este operator în sensul RGPD pentru datele pe care le prelucrează aplicația.</string>
     <string name="app_privacy_controller_self">Dacă instalezi și folosești singur KeltKey, în scop privat sau pentru propria activitate profesională, doar tu decizi cum este folosită aplicația. Pentru utilizarea privată, RGPD nu se aplică; pentru propria activitate profesională, tu ești operatorul.</string>
     <string name="app_privacy_controller_org">Dacă folosești KeltKey pentru o organizație, de exemplu pentru angajatorul tău, acea organizație este responsabilă în sensul RGPD pentru această utilizare. Cere-i informațiile ei privind confidențialitatea.</string>
     <string name="app_privacy_changes_heading">Modificări</string>
-    <string name="app_privacy_updated">Ultima actualizare: 24 noiembrie 2026</string>
+    <string name="app_privacy_updated">Ultima actualizare: 26 noiembrie 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permite</string>

@@ -400,6 +400,10 @@
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">lokalt</string>
     <string name="info_build_key">%1$s, nøgle %2$s</string>
+    <string name="info_version_heading">Version</string>
+    <string name="info_log">Systemlog: %1$s</string>
+    <string name="info_log_none">ingen meddelelser (normal version)</string>
+    <string name="info_log_diagnostic">med diagnosticeringsmeddelelser (version til test og fejlfinding)</string>
     <string name="info_legal_heading">Juridisk</string>
     <string name="info_privacy_heading">Privatlivspolitik</string>
     <string name="app_privacy_stub">KeltKey viser kun sin privatlivspolitik i versioner, der er signeret af en udvikler, som KeltKey genkender. Det er denne version ikke, så bed den, der gav dig den, om deres privatlivspolitik.</string>
@@ -453,13 +457,17 @@
     <string name="app_privacy_camera_heading">Kamera og billeder</string>
     <string name="app_privacy_camera">KeltKey beder kun om kameraadgang på skærmen til at tilføje en TOTP-kode. Kamerabilleder og billeder, du deler med KeltKey eller vælger i appen, læses på din telefon for at afkode deres QR-kode og bliver aldrig gemt eller sendt.</string>
     <string name="app_privacy_log_heading">Systemlog</string>
-    <string name="app_privacy_log">KeltKey skriver diagnosticeringsmeddelelser til Androids systemlog på din telefon. De kan indeholde websiteadresser, pakkenavnene på apps, der beder KeltKey om en adgangsnøgle, forkortede identifikatorer for dine adgangsnøgler og TOTP-koder samt fejloplysninger, som selv kan indeholde en adresse og andre oplysninger, men aldrig hemmelige nøgler. KeltKey sender dem ingen steder hen og kan ikke slette dem; når du genstarter din telefon, slettes de.</string>
+    <string name="app_privacy_log_intro">Om KeltKey skriver meddelelser til Androids systemlog, afhænger af, hvilken version du har:</string>
+    <string name="app_privacy_log_normal">Den normale version, som den installeres fra Google Play, skriver ingen meddelelser til systemloggen.</string>
+    <string name="app_privacy_log_testing">Versioner til test og fejlfinding skriver diagnosticeringsmeddelelser. Du har kun en sådan version, hvis du bevidst har installeret den til test. Dens meddelelser kan indeholde websiteadresser, pakkenavnene på apps, der beder KeltKey om en adgangsnøgle, forkortede identifikatorer for dine adgangsnøgler og TOTP-koder samt fejloplysninger, som selv kan indeholde en adresse og andre oplysninger, men aldrig hemmelige nøgler. Komponenter, som KeltKey indeholder, f.eks. kamerabiblioteket, kan også skrive meddelelser der. KeltKey sender ingen af disse meddelelser nogen steder hen.</string>
+    <string name="app_privacy_log_check">Du kan se, hvilken version du har, på siden {info_icon} Info i afsnittet »Version« over privatlivspolitikken: Linjen »Systemlog:« lyder enten »ingen meddelelser (normal version)« eller »med diagnosticeringsmeddelelser (version til test og fejlfinding)«.</string>
+    <string name="app_privacy_log_android">Android skriver også selv meddelelser om apps til systemloggen, f.eks. når en app starter, bruger kameraet eller går ned. KeltKey kan ikke forhindre det eller slette dem; når du genstarter din telefon, slettes de.</string>
     <string name="app_privacy_controller_heading">Ansvar efter GDPR</string>
     <string name="app_privacy_controller_developer">Udvikleren modtager ingen data fra appen, bestemmer ikke, hvordan den bruges, og er ikke dataansvarlig efter GDPR for de data, appen behandler.</string>
     <string name="app_privacy_controller_self">Hvis du selv installerer og bruger KeltKey, privat eller til din egen virksomhed, bestemmer kun du, hvordan den bruges. Ved privat brug gælder GDPR ikke; for din egen virksomhed er du selv dataansvarlig.</string>
     <string name="app_privacy_controller_org">Hvis du bruger KeltKey for en organisation, for eksempel din arbejdsgiver, er denne organisation ansvarlig efter GDPR for denne brug. Bed den om dens oplysninger om privatliv.</string>
     <string name="app_privacy_changes_heading">Ændringer</string>
-    <string name="app_privacy_updated">Senest opdateret: 24. november 2026</string>
+    <string name="app_privacy_updated">Senest opdateret: 26. november 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Tillad</string>

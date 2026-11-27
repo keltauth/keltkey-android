@@ -2,13 +2,17 @@ package app.keltkey.ui.onboarding
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -25,9 +29,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -42,6 +50,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.keltkey.BuildConfig
 import app.keltkey.R
@@ -65,7 +74,9 @@ import app.keltkey.verification.PolicyAccess
  * on this phone* (steps and the webauthn.io tip) and *Creating a passkey from a computer* (M26). The Codes
  * tab: its intro's "Settings" is a link that shows the Settings tab through [onOpenSettings] (M34, T22), then
  * *Adding a code*. There are no *Show* buttons. Each tab keeps its own scroll position and expansion states; the page
- * never scrolls on its own.
+ * scrolls on its own only when the policy's *Version* link is tapped, to the block *Version* (release-without-logging
+ * M19). The *Version* block's log line comes from `BuildConfig.LOGGING` and [logProbe] (release-without-logging M9,
+ * M18). The top bar shows the Info icon before the title (M20).
  */
 @OptIn(ExperimentalMaterial3Api::class)                                      // TopAppBar, PrimaryTabRow
 @Composable
@@ -76,6 +87,7 @@ fun InfoScreen(
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
     policyAccess: PolicyAccess,
+    logProbe: Int,
 ) {
     // onboarding_create and info_computer_steps quote Android's lists, so they take app_name; the rest takes product_name (setup-settings-info-tabs §8.1).
     val appName = stringResource(R.string.app_name)
@@ -90,6 +102,10 @@ fun InfoScreen(
     var privacyExpanded by rememberSaveable { mutableStateOf(false) }
     var germanShown by rememberSaveable { mutableStateOf(false) }
     var codesWarningExpanded by rememberSaveable { mutableStateOf(false) }
+    // The policy's Version link scrolls to the block Version and focuses its heading (release-without-logging M19, T14).
+    val versionView = remember { BringIntoViewRequester() }
+    val versionFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
     // Read once per visit of the Info page, off the main thread; a failure shows only the KeltKey line (T19).
     val resources = LocalResources.current
     val licenses by produceState<LicensesState>(LicensesState.Loading) {
@@ -105,7 +121,18 @@ fun InfoScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.info_title)) },
+                title = {
+                    // The Info button's icon before the title, decorative (release-without-logging M20).
+                    val title = stringResource(R.string.info_title)
+                    Text(
+                        buildAnnotatedString {
+                            appendInlineContent(INFO_ICON_ID, INFO_ICON_ALT)
+                            append(" ")
+                            append(title)
+                        },
+                        inlineContent = INFO_ICON_CONTENT,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
@@ -150,17 +177,37 @@ fun InfoScreen(
                             onTabChange(InfoTab.CODES)
                         }
                     }
-                    // The build line (signed-build-policy M18, M19; fork-ready-builds M13): the origin with the commit
-                    // hash (‹chash7›), then, in a key-less build, the key hash (‹khash7›). Informational, independent of
-                    // the signature check.
-                    val origin = BuildConfig.BUILD_ID.ifEmpty { stringResource(R.string.info_build_local) }
-                    val build = if (BuildConfig.SIGNING_KEY_ID.isEmpty()) origin
-                        else stringResource(R.string.info_build_key, origin, BuildConfig.SIGNING_KEY_ID)
-                    Text(
-                        stringResource(R.string.info_build, build),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Column(
+                        Modifier.fillMaxWidth().bringIntoViewRequester(versionView),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        InfoHeading(
+                            stringResource(R.string.info_version_heading),
+                            Modifier.focusRequester(versionFocus).focusable(),
+                        )
+                        // The build line (signed-build-policy M18, M19; fork-ready-builds M13), inside the block
+                        // *Version* (release-without-logging M9): the origin with the commit hash (‹chash7›), then, in a
+                        // key-less build, the key hash (‹khash7›). Informational, independent of the signature check.
+                        val origin = BuildConfig.BUILD_ID.ifEmpty { stringResource(R.string.info_build_local) }
+                        val build = if (BuildConfig.SIGNING_KEY_ID.isEmpty()) origin
+                            else stringResource(R.string.info_build_key, origin, BuildConfig.SIGNING_KEY_ID)
+                        Text(
+                            stringResource(R.string.info_build, build),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        // The log line (release-without-logging M9, M18): both cases named explicitly.
+                        Text(
+                            stringResource(
+                                R.string.info_log,
+                                stringResource(
+                                    if (BuildConfig.LOGGING || logProbe > 0) R.string.info_log_diagnostic else R.string.info_log_none,
+                                ),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     // The Legal block, the end of the tab (app-privacy-policy M5).
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         InfoHeading(stringResource(R.string.info_legal_heading))
@@ -177,7 +224,18 @@ fun InfoScreen(
                             privacyExpanded,
                             { privacyExpanded = !privacyExpanded },
                         ) {
-                            PrivacyPolicyBody(policyAccess, onShowGerman = { germanShown = true })
+                            // The policy's quoted Version jumps to the block and gives its heading focus, so TalkBack
+                            // follows (M19, T14); the section stays expanded.
+                            PrivacyPolicyBody(
+                                policyAccess,
+                                onShowGerman = { germanShown = true },
+                                onShowVersion = {
+                                    scope.launch {
+                                        versionView.bringIntoView()
+                                        versionFocus.requestFocus()
+                                    }
+                                },
+                            )
                         }
                         InfoSection(
                             stringResource(R.string.info_licenses_heading),

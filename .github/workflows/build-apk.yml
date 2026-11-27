@@ -2,11 +2,20 @@ name: build-apk
 
 on:
   push:
+    # The stable branches: a push to one of them also builds the dev build without logging (release-without-logging
+    # M28). This is the only list.
     branches: [main]
   # Never pull_request_target: it would give fork pull requests this repository's variables and secrets
   # (signed-build-policy M12).
   pull_request:
   workflow_dispatch:
+    inputs:
+      LOGGING:
+        description: "off: also build the dev build without logging and combine both APKs"
+        type: choice
+        # Quoted: YAML 1.1 reads bare on and off as booleans.
+        options: ["on", "off"]
+        default: "on"
 
 permissions:
   contents: read
@@ -74,7 +83,9 @@ jobs:
           # The build line of a pull request; empty on push and manual runs (signed-build-policy M19).
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: ./gradlew assembleDebug testDebugUnitTest lintDebug
+          # The dev build with logging; unit tests and lint run only on it (release-without-logging M24).
+          LOGGING: "on"
+        run: ./gradlew assembleDev testDevDebugUnitTest lintDevDebug
 
       # Prints the APK's certificate to the job summary and fails before the upload when the lists do not fit the key
       # (signed-build-policy M12, M13, T11, T13).
@@ -89,8 +100,8 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: env.EXTERNAL_PR != 'true'
         with:
-          name: keltkey-dev-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: keltkey-dev-logging-apk
+          path: app/build/outputs/apk/dev/*.apk
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
@@ -98,7 +109,7 @@ jobs:
         with:
           name: reports
           path: |
-            app/build/reports/lint-results-debug.*
+            app/build/reports/lint-results-dev.*
             app/build/reports/tests/
             app/build/test-results/
           if-no-files-found: ignore
@@ -106,3 +117,100 @@ jobs:
       - name: Remove dev keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/keltkey-dev.jks"
+
+  # The dev build without logging (release-without-logging M28), in parallel to build: on pushes to the stable branches
+  # and on manual runs with LOGGING off. Never on pull requests, so it has no EXTERNAL_PR conditions.
+  build-nolog:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.LOGGING == 'off')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager and check-signing.sh (signed-build-policy T12)
+      APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.0" "build-tools;$BUILD_TOOLS_VERSION"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14).
+      - name: Check the configuration
+        env:
+          KELTKEY_DEV_KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
+          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+        run: .github/workflows/check-config.sh
+
+      - name: Decode dev keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
+        run: .github/workflows/decode-keystore.sh
+
+      # assembleDev without logging runs the code scan checkDevNoLogging (release-without-logging M22, T5).
+      - name: Build without logging
+        env:
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
+          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+          LOGGING: "off"
+        run: ./gradlew assembleDev
+
+      - name: Check the signing certificate
+        env:
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+        run: .github/workflows/check-signing.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: keltkey-dev-nolog-apk
+          path: app/build/outputs/apk/dev/*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reports-nolog
+          path: app/build/reports/checkDevNoLogging.txt
+          if-no-files-found: ignore
+
+      - name: Remove dev keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/keltkey-dev.jks"
+
+  # Both dev APKs in one artifact whenever both builds ran (release-without-logging M28); skipped with build-nolog.
+  combine:
+    needs: [build, build-nolog]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: keltkey-dev-*-apk
+          merge-multiple: true
+          path: apks
+
+      - name: Check both APKs
+        run: test "$(ls apks/*.apk | wc -l)" -eq 2
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: keltkey-dev-apks
+          path: apks/*.apk
+          if-no-files-found: error

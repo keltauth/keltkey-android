@@ -402,6 +402,10 @@
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">local</string>
     <string name="info_build_key">%1$s, key %2$s</string>
+    <string name="info_version_heading">Version</string>
+    <string name="info_log">System log: %1$s</string>
+    <string name="info_log_none">no messages (normal version)</string>
+    <string name="info_log_diagnostic">with diagnostic messages (version for testing and troubleshooting)</string>
     <string name="info_legal_heading">Legal</string>
     <string name="info_privacy_heading">Privacy policy</string>
     <string name="app_privacy_stub">KeltKey shows its privacy policy only in versions signed by a developer it recognizes. This version is not, so please ask whoever gave it to you for their privacy policy.</string>
@@ -455,13 +459,17 @@
     <string name="app_privacy_camera_heading">Camera and pictures</string>
     <string name="app_privacy_camera">KeltKey asks for camera access only on the screen for adding a TOTP code. Camera frames, and pictures you share with KeltKey or pick in it, are read on your phone to decode their QR code, and never stored or sent.</string>
     <string name="app_privacy_log_heading">System log</string>
-    <string name="app_privacy_log">KeltKey writes diagnostic messages to Android’s system log on your phone. They can contain site addresses, the package names of apps that ask KeltKey for a passkey, shortened identifiers of your passkeys and TOTP codes, and error details, which can themselves contain an address and other details but never secret keys. KeltKey does not send them anywhere and cannot delete them; restarting your phone deletes them.</string>
+    <string name="app_privacy_log_intro">Whether KeltKey writes messages to Android’s system log depends on the version you have:</string>
+    <string name="app_privacy_log_normal">The normal version, as installed from Google Play, writes no messages to the system log.</string>
+    <string name="app_privacy_log_testing">Versions for testing and troubleshooting write diagnostic messages. You only have one if you installed it on purpose for testing. Its messages can contain site addresses, the package names of apps that ask KeltKey for a passkey, shortened identifiers of your passkeys and TOTP codes, and error details, which can themselves contain an address and other details but never secret keys. Components that KeltKey contains, such as the camera library, can write messages there too. KeltKey does not send any of them anywhere.</string>
+    <string name="app_privacy_log_check">You can see which version you have on the {info_icon} Info page, in the section “Version” above the privacy policy: the line “System log:” reads either “no messages (normal version)” or “with diagnostic messages (version for testing and troubleshooting)”.</string>
+    <string name="app_privacy_log_android">Android itself also writes messages about apps to the system log, for example when an app starts, uses the camera or crashes. KeltKey cannot prevent this or delete them; restarting your phone deletes them.</string>
     <string name="app_privacy_controller_heading">Responsibility under the GDPR</string>
     <string name="app_privacy_controller_developer">The developer receives no data from the app, does not decide how it is used, and is not a controller under the GDPR for the data the app processes.</string>
     <string name="app_privacy_controller_self">If you install and use KeltKey yourself, privately or for your own business, you alone decide how it is used. For private use, the GDPR does not apply; for your own business, you are the controller.</string>
     <string name="app_privacy_controller_org">If you use KeltKey for an organisation, for example your employer, that organisation is responsible under the GDPR for that use. Ask it for its privacy information.</string>
     <string name="app_privacy_changes_heading">Changes</string>
-    <string name="app_privacy_updated">Last updated: November 24, 2026</string>
+    <string name="app_privacy_updated">Last updated: November 26, 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Allow</string>

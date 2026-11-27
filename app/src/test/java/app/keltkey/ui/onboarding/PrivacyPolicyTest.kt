@@ -19,7 +19,7 @@ class PrivacyPolicyTest {
     private val res = File("src/main/res")
     private val registryFile = File("../i18n/LANGUAGES.md")
 
-    /** The 55 shown texts in display order: §2.1 items 2–4 without `app_privacy_notice_binding_show`. */
+    /** The 59 shown texts in display order: §2.1 items 2–4 without `app_privacy_notice_binding_show`. */
     private val shownKeys = listOf(
         "info_privacy_heading",
         "app_privacy_notice_binding_start",
@@ -69,7 +69,11 @@ class PrivacyPolicyTest {
         "app_privacy_camera_heading",
         "app_privacy_camera",
         "app_privacy_log_heading",
-        "app_privacy_log",
+        "app_privacy_log_intro",
+        "app_privacy_log_normal",
+        "app_privacy_log_testing",
+        "app_privacy_log_check",
+        "app_privacy_log_android",
         "app_privacy_controller_heading",
         "app_privacy_controller_developer",
         "app_privacy_controller_self",
@@ -105,6 +109,8 @@ class PrivacyPolicyTest {
                 R.string.app_privacy_network_icons_tap,
                 R.string.app_privacy_network_icons_list,
                 R.string.app_privacy_network_icons_code,
+                R.string.app_privacy_log_normal,
+                R.string.app_privacy_log_testing,
             ),
             texts.filter { it.style == PolicyStyle.LIST_ITEM }.map { it.id },
         )
@@ -113,7 +119,7 @@ class PrivacyPolicyTest {
 
     @Test
     fun policyTextIdsAreTheShownTexts() {
-        assertEquals(55, shownKeys.size)
+        assertEquals(59, shownKeys.size)
         assertEquals(shownKeys.map(::id), POLICY_TEXT_IDS)
     }
 
@@ -202,6 +208,32 @@ class PrivacyPolicyTest {
             val buildKey = texts["info_build_key"] ?: throw AssertionError("$folder: missing info_build_key")
             for (placeholder in listOf("%1\$s", "%2\$s")) {
                 assertEquals("$folder: info_build_key holds $placeholder once", 1, buildKey.split(placeholder).size - 1)
+            }
+        }
+    }
+
+    /**
+     * The policy finds the block *Version* (release-without-logging M10, M11, T8): in `values/` and every registered
+     * folder, `info_log` holds `%1$s` once, and `app_privacy_log_check` quotes the heading, the label of `info_log` (its
+     * text before `%1$s` without the colon and spaces) and both values verbatim.
+     */
+    @Test
+    fun logCheckQuotesTheVersionBlockInEveryFolder() {
+        for (folder in listOf("values") + registeredFolders()) {
+            val texts = strings(folder)
+            fun text(key: String) = texts[key] ?: throw AssertionError("$folder: missing $key")
+            val log = text("info_log")
+            assertEquals("$folder: info_log holds %1\$s once", 1, log.split("%1\$s").size - 1)
+            val label = log.substringBefore("%1\$s").trimEnd(':', '\uff1a', ' ', '\u00a0', '\u202f')
+            assertTrue("$folder: info_log has no label", label.isNotEmpty())
+            val check = text("app_privacy_log_check")
+            for ((key, quoted) in listOf(
+                "info_version_heading" to text("info_version_heading"),
+                "the label of info_log" to label,
+                "info_log_none" to text("info_log_none"),
+                "info_log_diagnostic" to text("info_log_diagnostic"),
+            )) {
+                assertTrue("$folder: app_privacy_log_check does not quote $key \"$quoted\"", quoted in check)
             }
         }
     }

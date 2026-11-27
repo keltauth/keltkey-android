@@ -9,7 +9,7 @@ import java.io.File
  * The `BuildConfig` fields of signed-build-policy T3 and fork-ready-builds T10, against the environment this test runs
  * in (fork-ready-builds design §9): the developer values as given after trimming (signed-build-policy M11), the debug
  * list of `APPLICATION_ID`'s folder for an own key and none for a key-less build, the key hash of a key-less build
- * (fork-ready-builds M8), and the build id of signed-build-policy M19.
+ * (fork-ready-builds M8), the build id of signed-build-policy M19, and `LOGGING` of release-without-logging T2.
  */
 class BuildConfigTest {
 
@@ -59,5 +59,11 @@ class BuildConfigTest {
                 assertTrue("BUILD_ID \"$id\"", Regex("""^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]* \([0-9a-f]{7}\)$""").matches(id))
             else -> assertTrue("BUILD_ID \"$id\"", Regex("""^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{7}$""").matches(id))
         }
+    }
+
+    /** Unit tests run only on the dev build with logging (release-without-logging M24, T2). */
+    @Test
+    fun loggingIsOnInDevUnitTests() {
+        assertTrue("BuildConfig.LOGGING", BuildConfig.LOGGING)
     }
 }

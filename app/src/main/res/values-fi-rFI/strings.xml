@@ -401,6 +401,10 @@
     <string name="info_build">Koontiversio: %1$s</string>
     <string name="info_build_local">paikallinen</string>
     <string name="info_build_key">%1$s, avain %2$s</string>
+    <string name="info_version_heading">Versio</string>
+    <string name="info_log">Järjestelmäloki: %1$s</string>
+    <string name="info_log_none">ei viestejä (tavallinen versio)</string>
+    <string name="info_log_diagnostic">diagnostiikkaviestejä (testaus- ja vianmääritysversio)</string>
     <string name="info_legal_heading">Oikeudelliset tiedot</string>
     <string name="info_privacy_heading">Tietosuojaseloste</string>
     <string name="app_privacy_stub">KeltKey näyttää tietosuojaselosteensa vain versioissa, jotka on allekirjoittanut KeltKeyn tunnistama kehittäjä. Tämä versio ei ole sellainen, joten pyydä tietosuojaseloste siltä, jolta sait sen.</string>
@@ -454,13 +458,17 @@
     <string name="app_privacy_camera_heading">Kamera ja kuvat</string>
     <string name="app_privacy_camera">KeltKey pyytää kameran käyttöoikeutta vain TOTP-koodin lisäämisnäkymässä. Kameran kuvat sekä kuvat, jotka jaat KeltKeylle tai valitset siinä, luetaan puhelimessasi niiden QR-koodin purkamiseksi, eikä niitä koskaan tallenneta tai lähetetä.</string>
     <string name="app_privacy_log_heading">Järjestelmäloki</string>
-    <string name="app_privacy_log">KeltKey kirjoittaa diagnostiikkaviestejä Androidin järjestelmälokiin puhelimessasi. Ne voivat sisältää sivustojen osoitteita, niiden sovellusten pakettinimiä, jotka pyytävät KeltKeyltä avainkoodia, avainkoodiesi ja TOTP-koodiesi lyhennettyjä tunnisteita sekä virhetietoja, jotka voivat itse sisältää osoitteen ja muita tietoja mutta eivät koskaan salaisia avaimia. KeltKey ei lähetä niitä minnekään eikä voi poistaa niitä; puhelimen uudelleenkäynnistys poistaa ne.</string>
+    <string name="app_privacy_log_intro">Se, kirjoittaako KeltKey viestejä Androidin järjestelmälokiin, riippuu käyttämästäsi versiosta:</string>
+    <string name="app_privacy_log_normal">Tavallinen versio, sellaisena kuin se asennetaan Google Playsta, ei kirjoita viestejä järjestelmälokiin.</string>
+    <string name="app_privacy_log_testing">Testaus- ja vianmääritysversiot kirjoittavat diagnostiikkaviestejä. Sinulla on sellainen vain, jos olet asentanut sen tarkoituksella testausta varten. Niiden viestit voivat sisältää sivustojen osoitteita, niiden sovellusten pakettinimiä, jotka pyytävät KeltKeyltä avainkoodia, avainkoodiesi ja TOTP-koodiesi lyhennettyjä tunnisteita sekä virhetietoja, jotka voivat itse sisältää osoitteen ja muita tietoja mutta eivät koskaan salaisia avaimia. Myös KeltKeyn sisältämät komponentit, kuten kamerakirjasto, voivat kirjoittaa sinne viestejä. KeltKey ei lähetä mitään näistä viesteistä minnekään.</string>
+    <string name="app_privacy_log_check">Näet versiosi {info_icon} Tietoja-sivulta kohdasta ”Versio” tietosuojaselosteen yläpuolelta: rivillä ”Järjestelmäloki:” lukee joko ”ei viestejä (tavallinen versio)” tai ”diagnostiikkaviestejä (testaus- ja vianmääritysversio)”.</string>
+    <string name="app_privacy_log_android">Myös Android itse kirjoittaa järjestelmälokiin viestejä sovelluksista, esimerkiksi kun sovellus käynnistyy, käyttää kameraa tai kaatuu. KeltKey ei voi estää tätä eikä poistaa näitä viestejä; puhelimen uudelleenkäynnistys poistaa ne.</string>
     <string name="app_privacy_controller_heading">Vastuu GDPR:n mukaan</string>
     <string name="app_privacy_controller_developer">Kehittäjä ei saa sovelluksesta mitään tietoja, ei päätä, miten sitä käytetään, eikä ole GDPR:n mukainen rekisterinpitäjä sovelluksen käsittelemille tiedoille.</string>
     <string name="app_privacy_controller_self">Jos asennat ja käytät KeltKeytä itse, yksityisesti tai omassa liiketoiminnassasi, vain sinä päätät, miten sitä käytetään. Yksityiseen käyttöön GDPR:ää ei sovelleta; omassa liiketoiminnassasi olet itse rekisterinpitäjä.</string>
     <string name="app_privacy_controller_org">Jos käytät KeltKeytä organisaation, esimerkiksi työnantajasi, puolesta, organisaatio on GDPR:n mukaan vastuussa tästä käytöstä. Pyydä siltä sen tietosuojatiedot.</string>
     <string name="app_privacy_changes_heading">Muutokset</string>
-    <string name="app_privacy_updated">Päivitetty viimeksi: 24. marraskuuta 2026</string>
+    <string name="app_privacy_updated">Päivitetty viimeksi: 26. marraskuuta 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Salli</string>

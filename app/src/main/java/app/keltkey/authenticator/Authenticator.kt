@@ -117,7 +117,7 @@ class Authenticator(
             if (!settings.welcomeAccepted) throw AuthenticatorException(Reason.WelcomeNotAccepted, "welcome not accepted")
             // Exclusion before any key is generated.
             if (options.excludeCredentialIds.any { isExcluded(repository.findById(it), client.rpId) }) {
-                throw AuthenticatorException(Reason.CredentialExcluded, "credential excluded for ${client.rpId}")
+                throw AuthenticatorException(Reason.CredentialExcluded, "credential excluded")
             }
             requireScreenLock()
 
@@ -330,7 +330,7 @@ class Authenticator(
 
     suspend fun prepareAssertion(row: CredentialEntity, client: VerifiedClient): PreparedAssertion =
         withContext(Dispatchers.IO) {
-            if (row.inTrash) throw AuthenticatorException(Reason.CredentialNotFound, "credential ${row.credentialId.take(8)} is in the trash")
+            if (row.inTrash) throw AuthenticatorException(Reason.CredentialNotFound, "credential is in the trash")
             requireScreenLock()
             val signature = keyStore.initSignature(row.keystoreAlias)
             // Incremented before the prompt: atomic, never goes backwards; a cancel only leaves a gap.
@@ -345,7 +345,7 @@ class Authenticator(
         withContext(Dispatchers.IO) {
             val current = repository.findById(prepared.row.credentialId)
             if (current == null || current.inTrash) {
-                throw AuthenticatorException(Reason.CredentialNotFound, "credential ${prepared.row.credentialId.take(8)} deleted or trashed during the prompt")
+                throw AuthenticatorException(Reason.CredentialNotFound, "credential deleted or trashed during the prompt")
             }
             val der = try {
                 authedSignature.run {

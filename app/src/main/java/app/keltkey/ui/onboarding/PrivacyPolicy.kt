@@ -16,9 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,13 +47,20 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import app.keltkey.R
@@ -61,12 +71,14 @@ internal enum class PolicyStyle { PARAGRAPH, SUBHEADING, LIST_ITEM, UPDATED }
 
 /**
  * One text of the policy: the string [id] in [style]. With [developerArgs] it is the developer sentence, formatted with
- * the name and e-mail address of [PolicyAccess.Policy] (signed-build-policy T9).
+ * the name and e-mail address of [PolicyAccess.Policy] (signed-build-policy T9). With [versionLink] its quoted
+ * `info_version_heading` is the link to the block *Version* on the Info page (release-without-logging M19, T14).
  */
 internal class PolicyText(
     @StringRes val id: Int,
     val style: PolicyStyle = PolicyStyle.PARAGRAPH,
     val developerArgs: Boolean = false,
+    val versionLink: Boolean = false,
 )
 
 /** One part of the policy: its [heading] and its [texts]; a [muted] part is drawn in the lighter notice colour. */
@@ -132,7 +144,16 @@ internal val POLICY_SECTIONS: List<PolicySection> = listOf(
             PolicyText(R.string.app_privacy_camera),
         ),
     ),
-    PolicySection(R.string.app_privacy_log_heading, listOf(PolicyText(R.string.app_privacy_log))),
+    PolicySection(
+        R.string.app_privacy_log_heading,
+        listOf(
+            PolicyText(R.string.app_privacy_log_intro),
+            PolicyText(R.string.app_privacy_log_normal, PolicyStyle.LIST_ITEM),
+            PolicyText(R.string.app_privacy_log_testing, PolicyStyle.LIST_ITEM),
+            PolicyText(R.string.app_privacy_log_check, versionLink = true),
+            PolicyText(R.string.app_privacy_log_android),
+        ),
+    ),
     // The GDPR section at the end, before Changes (network-on-request M8, §8.2).
     PolicySection(
         R.string.app_privacy_controller_heading,
@@ -166,6 +187,38 @@ internal val POLICY_TEXT_IDS: List<Int> = listOf(
 /** The German screen's texts are marked as German for TalkBack (app-privacy-policy M10, T7). */
 private val GERMAN = LocaleList("de-DE")
 
+/** Where `app_privacy_log_check` shows the Info button's icon (release-without-logging §6.1). */
+internal const val INFO_ICON_TOKEN = "{info_icon}"
+internal const val INFO_ICON_ID = "infoIcon"
+
+/** The icon is decorative: a space, since an empty alternate text is not allowed (release-without-logging M10, T15). */
+internal const val INFO_ICON_ALT = " "
+internal val INFO_ICON_CONTENT = mapOf(
+    INFO_ICON_ID to InlineTextContent(Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) {
+        // Decorative: no description, and the alternate text is a space (M10, T15).
+        Icon(Icons.Filled.Info, contentDescription = null, Modifier.fillMaxSize())
+    },
+)
+
+private const val QUOTE_MARKS = "\"'«»‹›„“”‚‘’「」『』"
+private const val QUOTE_SPACES = " \u00a0\u202f"
+
+/**
+ * Where [word] first stands in [text] between quotation marks, or -1 (release-without-logging T14): the nearest
+ * characters before and after it, skipping spaces and no-break spaces, are both quotation marks of some folder.
+ */
+internal fun quotedAt(text: String, word: String): Int {
+    if (word.isEmpty()) return -1
+    var at = text.indexOf(word)
+    while (at >= 0) {
+        val before = text.substring(0, at).trimEnd { it in QUOTE_SPACES }.lastOrNull()
+        val after = text.substring(at + word.length).trimStart { it in QUOTE_SPACES }.firstOrNull()
+        if (before != null && after != null && before in QUOTE_MARKS && after in QUOTE_MARKS) return at
+        at = text.indexOf(word, at + 1)
+    }
+    return -1
+}
+
 /**
  * The body of the section *Privacy policy* and of the German screen, emitted into the caller's column
  * (app-privacy-policy M6, §3.2): the notices, `app_privacy_intro`, then each part's heading and texts, in `bodyMedium`
@@ -178,9 +231,16 @@ private val GERMAN = LocaleList("de-DE")
  * [PolicyAccess.Stub]) the body is only the stub's three paragraphs, `app_privacy_open_source`, `app_privacy_stub` and
  * `app_privacy_stub_developer`, spaced like the policy's paragraphs: no notices, no button, no part of the policy
  * (signed-build-policy M3, M4, T8; fork-ready-builds T12).
+ * [onShowVersion], if given, makes the quoted *Version* of `app_privacy_log_check` a link to the block *Version*
+ * (release-without-logging M19); the German screen passes none.
  */
 @Composable
-internal fun PrivacyPolicyBody(access: PolicyAccess, onShowGerman: () -> Unit, textLocale: LocaleList? = null) {
+internal fun PrivacyPolicyBody(
+    access: PolicyAccess,
+    onShowGerman: () -> Unit,
+    textLocale: LocaleList? = null,
+    onShowVersion: (() -> Unit)? = null,
+) {
     if (access !is PolicyAccess.Policy) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val style = MaterialTheme.typography.bodyMedium
@@ -196,6 +256,7 @@ internal fun PrivacyPolicyBody(access: PolicyAccess, onShowGerman: () -> Unit, t
     val noticeStyle = MaterialTheme.typography.bodyMedium
     val noticeColor = MaterialTheme.colorScheme.onSurfaceVariant
     val bodyStyle = MaterialTheme.typography.bodyMedium
+    val versionHeading = stringResource(R.string.info_version_heading)
     if (!germanVersion) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // One text, so TalkBack reads one sentence (§3.3).
@@ -223,7 +284,13 @@ internal fun PrivacyPolicyBody(access: PolicyAccess, onShowGerman: () -> Unit, t
                     stringResource(text.id)
                 }
                 when (text.style) {
-                    PolicyStyle.PARAGRAPH -> PolicyTextLine(value, textLocale, style = bodyStyle)
+                    PolicyStyle.PARAGRAPH -> PolicyTextLine(
+                        value,
+                        textLocale,
+                        style = bodyStyle,
+                        linkText = if (text.versionLink && onShowVersion != null) versionHeading else null,
+                        onLink = onShowVersion ?: {},
+                    )
                     // Subheadings inside a part, unnumbered, like "MIT License · KeltKey" (T8).
                     PolicyStyle.SUBHEADING -> PolicyTextLine(
                         value,
@@ -261,7 +328,11 @@ private fun PolicyListItem(text: String, textLocale: LocaleList?, style: TextSty
     }
 }
 
-/** [text], marked with [textLocale] over its whole length when given (app-privacy-policy T7); else plain. */
+/**
+ * [text], marked with [textLocale] over its whole length when given (app-privacy-policy T7), with the Info icon in
+ * place of the first [INFO_ICON_TOKEN], decorative (release-without-logging M10, T15), and with the quoted [linkText]
+ * as a link calling [onLink] (M19, T14); else plain.
+ */
 @Composable
 private fun PolicyTextLine(
     text: String,
@@ -271,17 +342,48 @@ private fun PolicyTextLine(
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
+    linkText: String? = null,
+    onLink: () -> Unit = {},
 ) {
-    if (textLocale == null) {
+    val iconAt = text.indexOf(INFO_ICON_TOKEN)
+    val linkAt = if (linkText != null) quotedAt(text, linkText) else -1
+    if (iconAt < 0 && linkAt < 0 && textLocale == null) {
         Text(text, modifier, color = color, overflow = overflow, maxLines = maxLines, style = style)
     } else {
+        val linkStyles = if (linkAt >= 0) {
+            TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+        } else {
+            null
+        }
+        val annotated = buildAnnotatedString {
+            // The icon and the link in the order they stand in the text.
+            val marks = buildList {
+                if (iconAt >= 0) add(iconAt)
+                if (linkAt >= 0) add(linkAt)
+            }.sorted()
+            var from = 0
+            for (at in marks) {
+                append(text.substring(from, at))
+                if (at == iconAt) {
+                    appendInlineContent(INFO_ICON_ID, INFO_ICON_ALT)
+                    from = at + INFO_ICON_TOKEN.length
+                } else {
+                    val link = linkText.orEmpty()
+                    withLink(LinkAnnotation.Clickable(tag = "version", styles = linkStyles) { onLink() }) { append(link) }
+                    from = at + link.length
+                }
+            }
+            append(text.substring(from))
+            if (textLocale != null) addStyle(SpanStyle(localeList = textLocale), 0, length)
+        }
         Text(
-            AnnotatedString(text, SpanStyle(localeList = textLocale)),
+            annotated,
             modifier,
             color = color,
             overflow = overflow,
             maxLines = maxLines,
             style = style,
+            inlineContent = if (iconAt >= 0) INFO_ICON_CONTENT else emptyMap(),
         )
     }
 }

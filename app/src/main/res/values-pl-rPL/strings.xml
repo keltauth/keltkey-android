@@ -431,6 +431,10 @@
     <string name="info_build">Kompilacja: %1$s</string>
     <string name="info_build_local">lokalna</string>
     <string name="info_build_key">%1$s, klucz %2$s</string>
+    <string name="info_version_heading">Wersja</string>
+    <string name="info_log">Dziennik systemowy: %1$s</string>
+    <string name="info_log_none">brak komunikatów (wersja zwykła)</string>
+    <string name="info_log_diagnostic">z komunikatami diagnostycznymi (wersja do testów i rozwiązywania problemów)</string>
     <string name="info_legal_heading">Informacje prawne</string>
     <string name="info_privacy_heading">Polityka prywatności</string>
     <string name="app_privacy_stub">KeltKey wyświetla politykę prywatności tylko w wersjach podpisanych przez dewelopera, którego KeltKey rozpoznaje. Ta wersja nie jest tak podpisana, więc poproś o politykę prywatności tam, skąd ją masz.</string>
@@ -484,13 +488,17 @@
     <string name="app_privacy_camera_heading">Aparat i obrazy</string>
     <string name="app_privacy_camera">KeltKey prosi o dostęp do aparatu tylko na ekranie dodawania kodu TOTP. Klatki z aparatu oraz obrazy, które udostępniasz aplikacji KeltKey lub w niej wybierasz, są odczytywane na Twoim telefonie w celu odkodowania ich kodu QR i nigdy nie są zapisywane ani wysyłane.</string>
     <string name="app_privacy_log_heading">Dziennik systemowy</string>
-    <string name="app_privacy_log">KeltKey zapisuje komunikaty diagnostyczne w dzienniku systemowym Androida na Twoim telefonie. Mogą one zawierać adresy stron, nazwy pakietów aplikacji, które proszą KeltKey o klucz dostępu, skrócone identyfikatory Twoich kluczy dostępu i kodów TOTP oraz szczegóły błędów, które same mogą zawierać adres i inne szczegóły, ale nigdy tajnych kluczy. KeltKey nigdzie ich nie wysyła i nie może ich usunąć; ponowne uruchomienie telefonu je usuwa.</string>
+    <string name="app_privacy_log_intro">To, czy KeltKey zapisuje komunikaty w dzienniku systemowym Androida, zależy od Twojej wersji:</string>
+    <string name="app_privacy_log_normal">Wersja zwykła, instalowana z Google Play, nie zapisuje żadnych komunikatów w dzienniku systemowym.</string>
+    <string name="app_privacy_log_testing">Wersje do testów i rozwiązywania problemów zapisują komunikaty diagnostyczne. Masz taką wersję tylko wtedy, gdy została celowo zainstalowana do testów. Ich komunikaty mogą zawierać adresy stron, nazwy pakietów aplikacji, które proszą KeltKey o klucz dostępu, skrócone identyfikatory Twoich kluczy dostępu i kodów TOTP oraz szczegóły błędów, które same mogą zawierać adres i inne szczegóły, ale nigdy tajnych kluczy. Komponenty zawarte w KeltKey, na przykład biblioteka aparatu, również mogą zapisywać tam komunikaty. KeltKey nigdzie nie wysyła żadnego z tych komunikatów.</string>
+    <string name="app_privacy_log_check">Swoją wersję możesz sprawdzić na stronie {info_icon} Informacje, w sekcji „Wersja” nad polityką prywatności: wiersz „Dziennik systemowy:” brzmi „brak komunikatów (wersja zwykła)” albo „z komunikatami diagnostycznymi (wersja do testów i rozwiązywania problemów)”.</string>
+    <string name="app_privacy_log_android">Sam Android również zapisuje w dzienniku systemowym komunikaty o aplikacjach, na przykład gdy aplikacja się uruchamia, używa aparatu lub ulega awarii. KeltKey nie może temu zapobiec ani usunąć tych komunikatów; ponowne uruchomienie telefonu je usuwa.</string>
     <string name="app_privacy_controller_heading">Odpowiedzialność zgodnie z RODO</string>
     <string name="app_privacy_controller_developer">Deweloper nie otrzymuje z aplikacji żadnych danych, nie decyduje o sposobie jej używania i nie jest administratorem w rozumieniu RODO danych przetwarzanych przez aplikację.</string>
     <string name="app_privacy_controller_self">Jeśli sam instalujesz KeltKey i z niego korzystasz, prywatnie lub na potrzeby własnej działalności, tylko Ty decydujesz, jak jest używany. Do użytku prywatnego RODO nie ma zastosowania; w przypadku własnej działalności to Ty jesteś administratorem.</string>
     <string name="app_privacy_controller_org">Jeśli korzystasz z KeltKey na potrzeby organizacji, na przykład swojego pracodawcy, za to korzystanie odpowiada w rozumieniu RODO ta organizacja. Poproś ją o jej informacje o prywatności.</string>
     <string name="app_privacy_changes_heading">Zmiany</string>
-    <string name="app_privacy_updated">Ostatnia aktualizacja: 24 listopada 2026</string>
+    <string name="app_privacy_updated">Ostatnia aktualizacja: 26 listopada 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Zezwól</string>

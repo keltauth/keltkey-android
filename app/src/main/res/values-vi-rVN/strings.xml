@@ -387,6 +387,10 @@
     <string name="info_build">Bản dựng: %1$s</string>
     <string name="info_build_local">cục bộ</string>
     <string name="info_build_key">%1$s, khoá ký %2$s</string>
+    <string name="info_version_heading">Phiên bản</string>
+    <string name="info_log">Nhật ký hệ thống: %1$s</string>
+    <string name="info_log_none">không có thông báo (phiên bản thông thường)</string>
+    <string name="info_log_diagnostic">có thông báo chẩn đoán (phiên bản để kiểm thử và khắc phục sự cố)</string>
     <string name="info_legal_heading">Thông tin pháp lý</string>
     <string name="info_privacy_heading">Chính sách quyền riêng tư</string>
     <string name="app_privacy_stub">KeltKey chỉ hiển thị chính sách quyền riêng tư trong các phiên bản được ký bởi nhà phát triển mà KeltKey nhận ra. Phiên bản này không phải như vậy, nên hãy hỏi bên đã đưa cho bạn phiên bản này về chính sách quyền riêng tư của họ.</string>
@@ -440,13 +444,17 @@
     <string name="app_privacy_camera_heading">Máy ảnh và hình ảnh</string>
     <string name="app_privacy_camera">KeltKey chỉ yêu cầu quyền truy cập máy ảnh trên màn hình thêm mã TOTP. Khung hình máy ảnh, cũng như hình ảnh bạn chia sẻ với KeltKey hoặc chọn trong ứng dụng, được đọc trên điện thoại của bạn để giải mã mã QR trong đó, và không bao giờ được lưu hay gửi đi.</string>
     <string name="app_privacy_log_heading">Nhật ký hệ thống</string>
-    <string name="app_privacy_log">KeltKey ghi thông báo chẩn đoán vào nhật ký hệ thống của Android trên điện thoại của bạn. Các thông báo này có thể chứa địa chỉ trang web, tên gói của các ứng dụng yêu cầu KeltKey cung cấp khoá truy cập, mã nhận dạng rút gọn của khoá truy cập và mã TOTP của bạn, cùng chi tiết lỗi; bản thân chi tiết lỗi có thể chứa một địa chỉ và các chi tiết khác, nhưng không bao giờ chứa khoá bí mật. KeltKey không gửi chúng đi đâu cả và không thể xoá chúng; khởi động lại điện thoại sẽ xoá chúng.</string>
+    <string name="app_privacy_log_intro">Việc KeltKey có ghi thông báo vào nhật ký hệ thống của Android hay không tuỳ thuộc vào phiên bản bạn có:</string>
+    <string name="app_privacy_log_normal">Phiên bản thông thường, như khi cài đặt từ Google Play, không ghi thông báo nào vào nhật ký hệ thống.</string>
+    <string name="app_privacy_log_testing">Các phiên bản để kiểm thử và khắc phục sự cố ghi thông báo chẩn đoán. Bạn chỉ có một phiên bản như vậy nếu đã cố ý cài đặt để kiểm thử. Các thông báo này có thể chứa địa chỉ trang web, tên gói của các ứng dụng yêu cầu KeltKey cung cấp khoá truy cập, mã nhận dạng rút gọn của khoá truy cập và mã TOTP của bạn, cùng chi tiết lỗi; bản thân chi tiết lỗi có thể chứa một địa chỉ và các chi tiết khác, nhưng không bao giờ chứa khoá bí mật. Các thành phần có trong KeltKey, chẳng hạn như thư viện máy ảnh, cũng có thể ghi thông báo vào đó. KeltKey không gửi bất kỳ thông báo nào trong số này đi đâu cả.</string>
+    <string name="app_privacy_log_check">Bạn có thể xem mình có phiên bản nào trên trang {info_icon} Thông tin, trong mục “Phiên bản” phía trên chính sách quyền riêng tư: dòng “Nhật ký hệ thống:” ghi “không có thông báo (phiên bản thông thường)” hoặc “có thông báo chẩn đoán (phiên bản để kiểm thử và khắc phục sự cố)”.</string>
+    <string name="app_privacy_log_android">Bản thân Android cũng ghi thông báo về các ứng dụng vào nhật ký hệ thống, chẳng hạn khi một ứng dụng khởi động, sử dụng máy ảnh hoặc gặp sự cố. KeltKey không thể ngăn điều này hoặc xoá các thông báo đó; khởi động lại điện thoại sẽ xoá chúng.</string>
     <string name="app_privacy_controller_heading">Trách nhiệm theo GDPR</string>
     <string name="app_privacy_controller_developer">Nhà phát triển không nhận được dữ liệu nào từ ứng dụng, không quyết định cách ứng dụng được sử dụng và không phải là bên kiểm soát dữ liệu theo GDPR đối với dữ liệu mà ứng dụng xử lý.</string>
     <string name="app_privacy_controller_self">Nếu bạn tự cài đặt và sử dụng KeltKey, cho mục đích cá nhân hoặc cho công việc kinh doanh của riêng bạn, chỉ mình bạn quyết định cách sử dụng ứng dụng. GDPR không áp dụng cho mục đích cá nhân; đối với công việc kinh doanh của riêng bạn, bạn là bên kiểm soát dữ liệu.</string>
     <string name="app_privacy_controller_org">Nếu bạn sử dụng KeltKey cho một tổ chức, chẳng hạn như cho chủ lao động của bạn, thì tổ chức đó chịu trách nhiệm theo GDPR đối với việc sử dụng này. Hãy hỏi tổ chức đó về thông tin quyền riêng tư của họ.</string>
     <string name="app_privacy_changes_heading">Thay đổi</string>
-    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 24 tháng 11 năm 2026</string>
+    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 26 tháng 11 năm 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Cho phép</string>

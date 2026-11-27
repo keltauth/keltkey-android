@@ -400,6 +400,10 @@
     <string name="info_build">Bygg: %1$s</string>
     <string name="info_build_local">lokalt</string>
     <string name="info_build_key">%1$s, nøkkel %2$s</string>
+    <string name="info_version_heading">Versjon</string>
+    <string name="info_log">Systemlogg: %1$s</string>
+    <string name="info_log_none">ingen meldinger (normal versjon)</string>
+    <string name="info_log_diagnostic">med diagnosemeldinger (versjon for testing og feilsøking)</string>
     <string name="info_legal_heading">Juridisk</string>
     <string name="info_privacy_heading">Personvernerklæring</string>
     <string name="app_privacy_stub">KeltKey viser personvernerklæringen sin bare i versjoner som er signert av en utvikler som KeltKey kjenner igjen. Denne versjonen er ikke det, så be den som ga deg den, om personvernerklæringen deres.</string>
@@ -453,13 +457,17 @@
     <string name="app_privacy_camera_heading">Kamera og bilder</string>
     <string name="app_privacy_camera">KeltKey ber bare om kameratilgang på skjermen for å legge til en TOTP-kode. Kamerabilder og bilder du deler med KeltKey eller velger i appen, leses på telefonen din for å dekode QR-koden i dem, og blir aldri lagret eller sendt.</string>
     <string name="app_privacy_log_heading">Systemlogg</string>
-    <string name="app_privacy_log">KeltKey skriver diagnosemeldinger til systemloggen til Android på telefonen din. De kan inneholde adresser til nettsteder, pakkenavnene til apper som ber KeltKey om en passnøkkel, forkortede ID-er for passnøklene og TOTP-kodene dine samt feildetaljer, som selv kan inneholde en adresse og andre detaljer, men aldri hemmelige nøkler. KeltKey sender dem ingen steder og kan ikke slette dem; når du starter telefonen på nytt, slettes de.</string>
+    <string name="app_privacy_log_intro">Om KeltKey skriver meldinger til systemloggen til Android, avhenger av hvilken versjon du har:</string>
+    <string name="app_privacy_log_normal">Den normale versjonen, slik den installeres fra Google Play, skriver ingen meldinger til systemloggen.</string>
+    <string name="app_privacy_log_testing">Versjoner for testing og feilsøking skriver diagnosemeldinger. Du har bare en slik versjon hvis du har installert den med vilje for testing. Meldingene kan inneholde adresser til nettsteder, pakkenavnene til apper som ber KeltKey om en passnøkkel, forkortede ID-er for passnøklene og TOTP-kodene dine samt feildetaljer, som selv kan inneholde en adresse og andre detaljer, men aldri hemmelige nøkler. Komponenter som KeltKey inneholder, for eksempel kamerabiblioteket, kan også skrive meldinger der. KeltKey sender ingen av disse meldingene noe sted.</string>
+    <string name="app_privacy_log_check">Du kan se hvilken versjon du har, på {info_icon} Info-siden, i delen «Versjon» over personvernerklæringen: Linjen «Systemlogg:» viser enten «ingen meldinger (normal versjon)» eller «med diagnosemeldinger (versjon for testing og feilsøking)».</string>
+    <string name="app_privacy_log_android">Android skriver også selv meldinger om apper til systemloggen, for eksempel når en app starter, bruker kameraet eller krasjer. KeltKey kan ikke hindre dette eller slette meldingene; når du starter telefonen på nytt, slettes de.</string>
     <string name="app_privacy_controller_heading">Ansvar etter GDPR</string>
     <string name="app_privacy_controller_developer">Utvikleren mottar ingen data fra appen, bestemmer ikke hvordan den brukes, og er ikke behandlingsansvarlig etter GDPR for dataene appen behandler.</string>
     <string name="app_privacy_controller_self">Hvis du installerer og bruker KeltKey selv, privat eller for din egen virksomhet, bestemmer bare du hvordan den brukes. For privat bruk gjelder ikke GDPR; for din egen virksomhet er du selv behandlingsansvarlig.</string>
     <string name="app_privacy_controller_org">Hvis du bruker KeltKey for en organisasjon, for eksempel arbeidsgiveren din, er denne organisasjonen ansvarlig etter GDPR for denne bruken. Be den om personverninformasjonen dens.</string>
     <string name="app_privacy_changes_heading">Endringer</string>
-    <string name="app_privacy_updated">Sist oppdatert: 24. november 2026</string>
+    <string name="app_privacy_updated">Sist oppdatert: 26. november 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Tillat</string>

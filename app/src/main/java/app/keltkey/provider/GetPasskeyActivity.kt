@@ -66,7 +66,7 @@ class GetPasskeyActivity : FragmentActivity() {
             val credentialId = intent.getStringExtra(PendingIntents.EXTRA_CREDENTIAL_ID)
                 ?: throw AuthenticatorException(Reason.CredentialNotFound, "no credential id extra")
             val row = withContext(Dispatchers.IO) { container.repository.findById(credentialId) }
-                ?: throw AuthenticatorException(Reason.CredentialNotFound, "no row for ${credentialId.take(8)}")
+                ?: throw AuthenticatorException(Reason.CredentialNotFound, "no row for the credential id")
 
             // Prefer the option naming this credential's rpId; the verified rpId decides below.
             val option = passkeyOptions.firstOrNull { o ->

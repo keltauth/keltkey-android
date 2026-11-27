@@ -431,6 +431,10 @@
     <string name="info_build">Zostava: %1$s</string>
     <string name="info_build_local">lokálna</string>
     <string name="info_build_key">%1$s, kľúč %2$s</string>
+    <string name="info_version_heading">Verzia</string>
+    <string name="info_log">Systémový denník: %1$s</string>
+    <string name="info_log_none">žiadne správy (bežná verzia)</string>
+    <string name="info_log_diagnostic">s diagnostickými správami (verzia na testovanie a riešenie problémov)</string>
     <string name="info_legal_heading">Právne informácie</string>
     <string name="info_privacy_heading">Zásady ochrany osobných údajov</string>
     <string name="app_privacy_stub">KeltKey zobrazuje zásady ochrany osobných údajov iba vo verziách podpísaných vývojárom, ktorého KeltKey rozpoznáva. Táto verzia taká nie je, preto o zásady ochrany osobných údajov požiadajte tam, odkiaľ ju máte.</string>
@@ -484,13 +488,17 @@
     <string name="app_privacy_camera_heading">Fotoaparát a obrázky</string>
     <string name="app_privacy_camera">KeltKey žiada o prístup k fotoaparátu len na obrazovke na pridanie kódu TOTP. Snímky z fotoaparátu a obrázky, ktoré s aplikáciou KeltKey zdieľate alebo v nej vyberiete, sa čítajú vo vašom telefóne na dekódovanie ich QR kódu a nikdy sa neukladajú ani neodosielajú.</string>
     <string name="app_privacy_log_heading">Systémový denník</string>
-    <string name="app_privacy_log">KeltKey zapisuje diagnostické správy do systémového denníka Androidu vo vašom telefóne. Môžu obsahovať adresy webov, názvy balíkov aplikácií, ktoré KeltKey žiadajú o prístupový kľúč, skrátené identifikátory vašich prístupových kľúčov a kódov TOTP a podrobnosti o chybách, ktoré samy môžu obsahovať adresu a ďalšie podrobnosti, ale nikdy tajné kľúče. KeltKey ich nikam neodosiela a nemôže ich odstrániť; reštartovaním telefónu sa odstránia.</string>
+    <string name="app_privacy_log_intro">To, či KeltKey zapisuje správy do systémového denníka Androidu, závisí od vašej verzie:</string>
+    <string name="app_privacy_log_normal">Bežná verzia, ako sa inštaluje z Google Play, nezapisuje do systémového denníka žiadne správy.</string>
+    <string name="app_privacy_log_testing">Verzie na testovanie a riešenie problémov zapisujú diagnostické správy. Takúto verziu máte, iba ak ste si ju zámerne nainštalovali na testovanie. Ich správy môžu obsahovať adresy webov, názvy balíkov aplikácií, ktoré KeltKey žiadajú o prístupový kľúč, skrátené identifikátory vašich prístupových kľúčov a kódov TOTP a podrobnosti o chybách, ktoré samy môžu obsahovať adresu a ďalšie podrobnosti, ale nikdy tajné kľúče. Správy tam môžu zapisovať aj komponenty, ktoré KeltKey obsahuje, napríklad knižnica fotoaparátu. KeltKey žiadnu z týchto správ nikam neodosiela.</string>
+    <string name="app_privacy_log_check">Ktorú verziu máte, zistíte na stránke {info_icon} Informácie v časti „Verzia“ nad zásadami ochrany osobných údajov: riadok „Systémový denník:“ uvádza buď „žiadne správy (bežná verzia)“, alebo „s diagnostickými správami (verzia na testovanie a riešenie problémov)“.</string>
+    <string name="app_privacy_log_android">Samotný Android tiež zapisuje do systémového denníka správy o aplikáciách, napríklad keď sa aplikácia spustí, použije fotoaparát alebo zlyhá. KeltKey tomu nemôže zabrániť ani tieto správy odstrániť; reštartovaním telefónu sa odstránia.</string>
     <string name="app_privacy_controller_heading">Zodpovednosť podľa GDPR</string>
     <string name="app_privacy_controller_developer">Vývojár od aplikácie nedostáva žiadne údaje, nerozhoduje o tom, ako sa používa, a nie je prevádzkovateľom podľa GDPR pre údaje, ktoré aplikácia spracúva.</string>
     <string name="app_privacy_controller_self">Ak KeltKey inštalujete a používate sami, súkromne alebo pre svoju vlastnú podnikateľskú činnosť, rozhodujete len vy, ako sa používa. Na súkromné použitie sa GDPR nevzťahuje; pre svoju vlastnú podnikateľskú činnosť ste prevádzkovateľom vy.</string>
     <string name="app_privacy_controller_org">Ak KeltKey používate pre organizáciu, napríklad pre svojho zamestnávateľa, za toto použitie podľa GDPR zodpovedá táto organizácia. Požiadajte ju o jej informácie o ochrane osobných údajov.</string>
     <string name="app_privacy_changes_heading">Zmeny</string>
-    <string name="app_privacy_updated">Posledná aktualizácia: 24. novembra 2026</string>
+    <string name="app_privacy_updated">Posledná aktualizácia: 26. novembra 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Povoliť</string>

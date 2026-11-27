@@ -55,12 +55,15 @@ Nothing here is committable: the SDK and the Gradle home live outside the repo, 
 ## Gate
 
 ```sh
-./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug
 ```
 
+The dev build without logging: `LOGGING=off ./gradlew --no-daemon assembleDev`. Release builds need `LOGGING=off`
+(or `on`) with the release variables `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL`.
+
 Use `--no-daemon`. Verified working in this sandbox with AGP 9.4.1, Gradle 9.8.1, JDK 25,
-platform `android-37.0` and build-tools `37.0.0`: `assembleDebug` reaches `BUILD SUCCESSFUL`
-(~1m40s cold, ~30s warm) and `compileDebugKotlin` emits no Kotlin warnings.
+platform `android-37.0` and build-tools `37.0.0`: `assembleDev` reaches `BUILD SUCCESSFUL`
+(~1m40s cold, ~30s warm) and `compileDevKotlin` emits no Kotlin warnings.
 
 ## Settling "needs a compile" questions
 
@@ -74,4 +77,4 @@ find /projects/sandbox/.gradle -path "*material-icons-core*" -name "*.jar" \
 ```
 
 There is no `androidTest` / Compose UI test infrastructure in this project, so UI behaviour is
-still verified only by build + `lintDebug` + a physical device check.
+still verified only by build + `lintDevDebug` + a physical device check.

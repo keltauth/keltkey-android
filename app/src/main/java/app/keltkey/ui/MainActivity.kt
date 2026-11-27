@@ -78,6 +78,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import app.keltkey.AppContainer
+import app.keltkey.KeltKeyApplication
 import app.keltkey.R
 import app.keltkey.appContainer
 import app.keltkey.authenticator.AuthenticatorException
@@ -500,6 +501,8 @@ class MainActivity : FragmentActivity() {
                         onOpenSettings = { view = MainView.SETTINGS; requested = AppScreen.MAIN },
                         // The policy or the stub, decided once per process (signed-build-policy M3, M5, T7).
                         policyAccess = appContainer.policyAccess,
+                        // The probe of this process (release-without-logging M18, T13).
+                        logProbe = (application as KeltKeyApplication).logProbe,
                     )
                     AppScreen.MAIN -> {
                         // Opened only by Show on a main view; modal until closed (network-on-request §3.4).

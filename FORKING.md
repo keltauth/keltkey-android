@@ -11,7 +11,7 @@ Your version needs its own app id, for example `org.example.keltkey`, in a domai
 - two or more segments separated by dots, each starting with a letter, with only letters, digits and `_`;
 - not starting with `localhost.` or `invalid.`: those are the app ids of builds signed with the default debug key.
 
-Your debug builds get `‹APPLICATION_ID›.dev`, your release builds `‹APPLICATION_ID›`. Set it locally (`export APPLICATION_ID=org.example.keltkey`) and as a repository variable of your fork (step 6). A build signed with your own key and every release build fail without it.
+Your dev builds get `‹APPLICATION_ID›.dev`, your release builds `‹APPLICATION_ID›`. Set it locally (`export APPLICATION_ID=org.example.keltkey`) and as a repository variable of your fork (step 6). A build signed with your own key and every release build fail without it.
 
 ## 2. Check the privacy policy
 
@@ -19,11 +19,11 @@ The privacy policy in the app describes what upstream's code does, under upstrea
 
 ## 3. Set your developer details
 
-The policy's *Developer* section reads "This version is developed by ‹name›. Contact: ‹e-mail›". The build takes them from `DEVELOPER_NAME` and `DEVELOPER_EMAIL`, as plain text. A release build fails without them; a debug build injects them as empty and logs which are missing. Set them locally and as repository variables (step 6).
+The policy's *Developer* section reads "This version is developed by ‹name›. Contact: ‹e-mail›". The build takes them from `DEVELOPER_NAME` and `DEVELOPER_EMAIL`, as plain text. A release build fails without them; a dev build injects them as empty and logs which are missing. Set them locally and as repository variables (step 6).
 
 ## 4. Create your own keystore
 
-Create one key for your debug builds and keep it outside the repository. Back it up privately: with another key, your builds install as a new app and can no longer update the old one.
+Create one key for your dev builds and keep it outside the repository. Back it up privately: with another key, your builds install as a new app and can no longer update the old one.
 
 ```sh
 keytool -genkeypair -v -keystore keltkey-dev.jks -alias keltkey-dev -keyalg EC -groupname secp256r1 \
@@ -45,7 +45,7 @@ export KELTKEY_DEV_KEY_PASSWORD=…
 
 Create the folder `app/signing-certificates/‹your app id›/` with two files, modelled on upstream's [`app/signing-certificates/app.keltkey/`](app/signing-certificates/app.keltkey/debug.txt):
 
-- `debug.txt`: your keystore's SHA-256 fingerprint in Play Console format, one line. With your keystore and `APPLICATION_ID` set, `./gradlew assembleDebug` fails and prints the line to add: "The signing certificate ‹AA:BB:…› is not on app/signing-certificates/‹your app id›/debug.txt. Add this line there if this is your key (see FORKING.md)." `keytool -list -v -keystore keltkey-dev.jks -alias keltkey-dev` prints the same value on its `SHA256:` line.
+- `debug.txt`: your keystore's SHA-256 fingerprint in Play Console format, one line. With your keystore and `APPLICATION_ID` set, `./gradlew assembleDev` fails and prints the line to add: "The signing certificate ‹AA:BB:…› is not on app/signing-certificates/‹your app id›/debug.txt. Add this line there if this is your key (see FORKING.md)." `keytool -list -v -keystore keltkey-dev.jks -alias keltkey-dev` prints the same value on its `SHA256:` line.
 - `release.txt`: only comment lines (starting with `#`) until your first Play upload; then the Play app signing certificates, as in the [release procedure](TECHNICAL.md#release-procedure-google-play).
 
 A build reads only its own app id's folder, so upstream's `app.keltkey/` folder has no effect on your builds, and yours none on upstream's. Every folder is still checked in every build: its name must be a valid app id and it must hold both files.
@@ -66,11 +66,11 @@ Until all seven are set, every push, manual run and pull request from a branch o
 | local, no `KELTKEY_DEV_*` | default debug key | `localhost.keltkey.k‹khash7›` | KeltKey ‹khash7› | stub | yes |
 | fork or Dependabot pull request in CI | the runner's default debug key | `invalid.keltkey.pr‹n›.k‹khash7›` | KeltKey PR #‹n› | stub (APK not uploaded) | yes |
 | `KELTKEY_DEV_*` with alias `androiddebugkey` | that keystore | as the two rows above | as above | stub | yes |
-| own key, on `‹APPLICATION_ID›/debug.txt` (upstream's CI, a fork's CI, local) | own key | `‹APPLICATION_ID›.dev` | KeltKey Beta | policy | no |
+| own key, on `‹APPLICATION_ID›/debug.txt` (upstream's CI, a fork's CI, local) | own key | `‹APPLICATION_ID›.dev` | KeltKey Dev (the developer build) | policy | no |
 | own key, not on the list | — | — | — | no build | — |
 | own key, `APPLICATION_ID` unset or invalid | — | — | — | no build | — |
 | release | upload key (later release change) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/release.txt` | no |
-| release without `APPLICATION_ID`, `DEVELOPER_NAME` or `DEVELOPER_EMAIL` | — | — | — | no build | — |
+| release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` or `LOGGING` | — | — | — | no build | — |
 | first key-less run without `debug.keystore` | — | — | — | no build; the keystore now exists | — |
 
 ‹khash7› is the key hash, the first 7 hex characters of the signing certificate's SHA-256; ‹n› is the pull request number.
@@ -78,4 +78,4 @@ Until all seven are set, every push, manual run and pull request from a branch o
 - **An unlisted own key fails the build**, locally and in CI, with the message of step 5.
 - **Pull requests to upstream** come from a fork, so upstream's CI builds them key-less: it builds, tests and lints them and uploads the reports, but no APK.
 - **The first key-less build on a new machine stops** after creating the default debug keystore, within seconds and without an APK: "Created the default debug keystore. Run the build again; it now gets its app id from this key. (Or run ./gradlew prepareDebugKeystore first.)" Run the build again.
-- **A key-less build that packaged an APK ends with a warning** (the task `packageDebug` ran; not when it was up to date) that its APK is for an emulator only (see [Emulator](TECHNICAL.md#emulator)).
+- **A key-less build that packaged an APK ends with a warning** (the task `packageDev` ran; not when it was up to date) that its APK is for an emulator only (see [Emulator](TECHNICAL.md#emulator)).

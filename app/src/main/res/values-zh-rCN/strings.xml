@@ -387,6 +387,10 @@
     <string name="info_build">构建版本：%1$s</string>
     <string name="info_build_local">本地</string>
     <string name="info_build_key">%1$s，签名密钥 %2$s</string>
+    <string name="info_version_heading">版本</string>
+    <string name="info_log">系统日志：%1$s</string>
+    <string name="info_log_none">无消息（普通版本）</string>
+    <string name="info_log_diagnostic">含诊断消息（测试和问题排查版本）</string>
     <string name="info_legal_heading">法律信息</string>
     <string name="info_privacy_heading">隐私政策</string>
     <string name="app_privacy_stub">KeltKey 仅在经 KeltKey 认可的开发者签名的版本中显示隐私政策。此版本并非如此，因此请向将此版本提供给您的一方索取其隐私政策。</string>
@@ -440,13 +444,17 @@
     <string name="app_privacy_camera_heading">相机和图片</string>
     <string name="app_privacy_camera">KeltKey 仅在添加 TOTP 验证码的界面上请求相机访问权限。相机画面，以及您分享给 KeltKey 或在其中选择的图片，都会在您的手机上读取以识别其中的 QR 码，从不存储或发送。</string>
     <string name="app_privacy_log_heading">系统日志</string>
-    <string name="app_privacy_log">KeltKey 会将诊断消息写入您手机上 Android 的系统日志。这些消息可能包含网站地址、向 KeltKey 请求通行密钥的应用的软件包名称、您的通行密钥和 TOTP 验证码的缩写标识符，以及错误详情；错误详情本身可能包含地址和其他详细信息，但从不包含密钥。KeltKey 不会将其发送到任何地方，也无法删除它们；重启手机即可将其删除。</string>
+    <string name="app_privacy_log_intro">KeltKey 是否会将消息写入 Android 的系统日志，取决于您使用的版本：</string>
+    <string name="app_privacy_log_normal">普通版本（即从 Google Play 安装的版本）不会将任何消息写入系统日志。</string>
+    <string name="app_privacy_log_testing">测试和问题排查版本会写入诊断消息。只有当您为了测试而特意安装时，您才会有此类版本。这些消息可能包含网站地址、向 KeltKey 请求通行密钥的应用的软件包名称、您的通行密钥和 TOTP 验证码的缩写标识符，以及错误详情；错误详情本身可能包含地址和其他详细信息，但从不包含密钥。KeltKey 所含的组件（例如相机库）也可能会向其中写入消息。KeltKey 不会将这些消息发送到任何地方。</string>
+    <string name="app_privacy_log_check">您可以在 {info_icon} 信息页面上隐私政策上方的“版本”部分查看您使用的版本：“系统日志：”一行显示的是“无消息（普通版本）”或“含诊断消息（测试和问题排查版本）”。</string>
+    <string name="app_privacy_log_android">Android 本身也会将有关应用的消息写入系统日志，例如在应用启动、使用相机或崩溃时。KeltKey 无法阻止这种情况，也无法删除这些消息；重启手机即可将其删除。</string>
     <string name="app_privacy_controller_heading">GDPR 规定的责任</string>
     <string name="app_privacy_controller_developer">开发者不会从应用接收任何数据，不决定应用的使用方式，也不是 GDPR 所规定的、对应用所处理的数据负责的控制者。</string>
     <string name="app_privacy_controller_self">如果您自己安装并使用 KeltKey，无论是个人使用还是用于您自己的业务，都只有您自己决定如何使用。个人使用不适用 GDPR；用于您自己的业务时，您就是控制者。</string>
     <string name="app_privacy_controller_org">如果您为某个组织（例如您的雇主）使用 KeltKey，则该组织须根据 GDPR 对这种使用负责。请向该组织索取其隐私信息。</string>
     <string name="app_privacy_changes_heading">变更</string>
-    <string name="app_privacy_updated">最后更新：2026年11月24日</string>
+    <string name="app_privacy_updated">最后更新：2026年11月26日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">允许</string>

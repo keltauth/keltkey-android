@@ -387,6 +387,10 @@
     <string name="info_build">빌드: %1$s</string>
     <string name="info_build_local">로컬</string>
     <string name="info_build_key">%1$s, 서명 키 %2$s</string>
+    <string name="info_version_heading">버전</string>
+    <string name="info_log">시스템 로그: %1$s</string>
+    <string name="info_log_none">메시지 없음(일반 버전)</string>
+    <string name="info_log_diagnostic">진단 메시지 있음(테스트 및 문제 해결용 버전)</string>
     <string name="info_legal_heading">법적 고지</string>
     <string name="info_privacy_heading">개인정보처리방침</string>
     <string name="app_privacy_stub">KeltKey는 KeltKey가 인식하는 개발자가 서명한 버전에서만 개인정보처리방침을 표시합니다. 이 버전은 그렇지 않으므로 이 버전을 제공한 곳에 개인정보처리방침을 문의하세요.</string>
@@ -440,13 +444,17 @@
     <string name="app_privacy_camera_heading">카메라 및 이미지</string>
     <string name="app_privacy_camera">KeltKey는 TOTP 코드를 추가하는 화면에서만 카메라 액세스를 요청합니다. 카메라 프레임과 KeltKey에 공유하거나 KeltKey에서 선택한 이미지는 QR 코드를 해독하기 위해 휴대전화에서 읽히며, 저장되거나 전송되지 않습니다.</string>
     <string name="app_privacy_log_heading">시스템 로그</string>
-    <string name="app_privacy_log">KeltKey는 휴대전화에 있는 Android의 시스템 로그에 진단 메시지를 기록합니다. 이 메시지에는 사이트 주소, KeltKey에 패스키를 요청하는 앱의 패키지 이름, 패스키와 TOTP 코드의 축약된 식별자, 오류 세부정보가 포함될 수 있으며, 오류 세부정보 자체에도 주소와 기타 세부정보가 포함될 수 있지만 비밀 키는 절대 포함되지 않습니다. KeltKey는 이 메시지를 어디로도 보내지 않으며 삭제할 수도 없습니다. 휴대전화를 다시 시작하면 삭제됩니다.</string>
+    <string name="app_privacy_log_intro">KeltKey가 Android의 시스템 로그에 메시지를 기록하는지는 사용 중인 버전에 따라 다릅니다:</string>
+    <string name="app_privacy_log_normal">Google Play에서 설치되는 일반 버전은 시스템 로그에 메시지를 기록하지 않습니다.</string>
+    <string name="app_privacy_log_testing">테스트 및 문제 해결용 버전은 진단 메시지를 기록합니다. 이러한 버전은 테스트를 위해 직접 설치한 경우에만 있습니다. 이 메시지에는 사이트 주소, KeltKey에 패스키를 요청하는 앱의 패키지 이름, 패스키와 TOTP 코드의 축약된 식별자, 오류 세부정보가 포함될 수 있으며, 오류 세부정보 자체에도 주소와 기타 세부정보가 포함될 수 있지만 비밀 키는 절대 포함되지 않습니다. 카메라 라이브러리 등 KeltKey에 포함된 구성요소도 이곳에 메시지를 기록할 수 있습니다. KeltKey는 이러한 메시지를 어디로도 보내지 않습니다.</string>
+    <string name="app_privacy_log_check">사용 중인 버전은 {info_icon} 정보 페이지의 개인정보처리방침 위에 있는 ‘버전’ 섹션에서 확인할 수 있습니다. ‘시스템 로그:’ 줄에 ‘메시지 없음(일반 버전)’ 또는 ‘진단 메시지 있음(테스트 및 문제 해결용 버전)’이라고 표시됩니다.</string>
+    <string name="app_privacy_log_android">Android 자체도 앱이 시작되거나 카메라를 사용하거나 비정상 종료될 때 등 앱에 관한 메시지를 시스템 로그에 기록합니다. KeltKey는 이를 막거나 이러한 메시지를 삭제할 수 없습니다. 휴대전화를 다시 시작하면 삭제됩니다.</string>
     <string name="app_privacy_controller_heading">GDPR에 따른 책임</string>
     <string name="app_privacy_controller_developer">개발자는 앱에서 어떤 데이터도 받지 않고, 앱의 사용 방식을 결정하지 않으며, 앱이 처리하는 데이터에 대해 GDPR상 컨트롤러가 아닙니다.</string>
     <string name="app_privacy_controller_self">KeltKey를 직접 설치하여 개인적으로 또는 본인의 사업을 위해 사용하는 경우, 사용 방식은 본인만 결정합니다. 개인적인 사용에는 GDPR이 적용되지 않으며, 본인의 사업을 위한 사용에서는 본인이 컨트롤러입니다.</string>
     <string name="app_privacy_controller_org">조직(예: 고용주)을 위해 KeltKey를 사용하는 경우, 해당 사용에 대한 GDPR상 책임은 그 조직에 있습니다. 조직에 개인정보 보호 안내를 요청하세요.</string>
     <string name="app_privacy_changes_heading">변경 사항</string>
-    <string name="app_privacy_updated">최종 업데이트: 2026년 11월 24일</string>
+    <string name="app_privacy_updated">최종 업데이트: 2026년 11월 26일</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">허용</string>

@@ -465,6 +465,10 @@
     <string name="info_build">الإصدار: %1$s</string>
     <string name="info_build_local">محلي</string>
     <string name="info_build_key">%1$s، مفتاح التوقيع %2$s</string>
+    <string name="info_version_heading">الإصدار</string>
+    <string name="info_log">سجلّ النظام: %1$s</string>
+    <string name="info_log_none">بلا رسائل (الإصدار العادي)</string>
+    <string name="info_log_diagnostic">مع رسائل تشخيصية (إصدار الاختبار وتحرّي الأخطاء وإصلاحها)</string>
     <string name="info_legal_heading">معلومات قانونية</string>
     <string name="info_privacy_heading">سياسة الخصوصية</string>
     <string name="app_privacy_stub">يعرض تطبيق KeltKey سياسة الخصوصية فقط في الإصدارات الموقَّعة من مطوّر يعرفه KeltKey. وهذا الإصدار ليس كذلك، لذا اطلب سياسة الخصوصية من الجهة التي أعطتك إياه.</string>
@@ -518,13 +522,17 @@
     <string name="app_privacy_camera_heading">الكاميرا والصور</string>
     <string name="app_privacy_camera">لا يطلب KeltKey الوصول إلى الكاميرا إلا في شاشة إضافة رمز TOTP. تُقرأ إطارات الكاميرا، والصور التي تشاركها مع KeltKey أو تختارها فيه، على هاتفك لفك ترميز رمز QR الموجود فيها، ولا تُحفظ ولا تُرسل أبدًا.</string>
     <string name="app_privacy_log_heading">سجلّ النظام</string>
-    <string name="app_privacy_log">يكتب KeltKey رسائل تشخيصية في سجلّ نظام Android على هاتفك. وقد تحتوي على عناوين مواقع، وأسماء حزم التطبيقات التي تطلب من KeltKey مفتاح مرور، ومعرّفات مختصرة لمفاتيح المرور ورموز TOTP الخاصة بك، وتفاصيل الأخطاء التي قد تحتوي بدورها على عنوان وتفاصيل أخرى، ولكنها لا تحتوي أبدًا على مفاتيح سرية. لا يرسلها KeltKey إلى أي مكان ولا يمكنه حذفها؛ وتُحذف عند إعادة تشغيل هاتفك.</string>
+    <string name="app_privacy_log_intro">يعتمد ما إذا كان KeltKey يكتب رسائل في سجلّ نظام Android على الإصدار الذي لديك:</string>
+    <string name="app_privacy_log_normal">لا يكتب الإصدار العادي، كما يتم تثبيته من Google Play، أي رسائل في سجلّ النظام.</string>
+    <string name="app_privacy_log_testing">تكتب إصدارات الاختبار وتحرّي الأخطاء وإصلاحها رسائل تشخيصية. لا يكون لديك إصدار منها إلا إذا ثبّته عمدًا للاختبار. وقد تحتوي رسائلها على عناوين مواقع، وأسماء حزم التطبيقات التي تطلب من KeltKey مفتاح مرور، ومعرّفات مختصرة لمفاتيح المرور ورموز TOTP الخاصة بك، وتفاصيل الأخطاء التي قد تحتوي بدورها على عنوان وتفاصيل أخرى، ولكنها لا تحتوي أبدًا على مفاتيح سرية. ويمكن أيضًا للمكوّنات التي يتضمّنها KeltKey، مثل مكتبة الكاميرا، أن تكتب رسائل هناك. لا يرسل KeltKey أيًّا من هذه الرسائل إلى أي مكان.</string>
+    <string name="app_privacy_log_check">يمكنك معرفة الإصدار الذي لديك في صفحة {info_icon} المعلومات، في قسم «الإصدار» فوق سياسة الخصوصية: يظهر في السطر «سجلّ النظام:» إمّا «بلا رسائل (الإصدار العادي)» أو «مع رسائل تشخيصية (إصدار الاختبار وتحرّي الأخطاء وإصلاحها)».</string>
+    <string name="app_privacy_log_android">يكتب Android نفسه أيضًا رسائل عن التطبيقات في سجلّ النظام، مثلاً عندما يبدأ تطبيق أو يستخدم الكاميرا أو يتعطّل. لا يمكن لـ KeltKey منع ذلك ولا حذف هذه الرسائل؛ وتُحذف عند إعادة تشغيل هاتفك.</string>
     <string name="app_privacy_controller_heading">المسؤولية بموجب اللائحة العامة لحماية البيانات (GDPR)</string>
     <string name="app_privacy_controller_developer">لا يتلقّى المطوّر أي بيانات من التطبيق، ولا يقرّر كيفية استخدامه، وليس مسؤول التحكّم في البيانات بموجب اللائحة العامة لحماية البيانات (GDPR) فيما يخص البيانات التي يعالجها التطبيق.</string>
     <string name="app_privacy_controller_self">إذا ثبّتَّ KeltKey واستخدمته بنفسك، لأغراض شخصية أو لعملك الخاص، فأنت وحدك مَن يقرّر كيفية استخدامه. لا تنطبق اللائحة العامة لحماية البيانات على الاستخدام الشخصي؛ أمّا في عملك الخاص، فأنت مسؤول التحكّم في البيانات.</string>
     <string name="app_privacy_controller_org">إذا كنت تستخدم KeltKey لصالح مؤسسة، مثل جهة عملك، فإن هذه المؤسسة هي المسؤولة عن هذا الاستخدام بموجب اللائحة العامة لحماية البيانات. اطلب منها معلومات الخصوصية الخاصة بها.</string>
     <string name="app_privacy_changes_heading">التغييرات</string>
-    <string name="app_privacy_updated">آخر تحديث: 24 نوفمبر 2026</string>
+    <string name="app_privacy_updated">آخر تحديث: 26 نوفمبر 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">السماح</string>

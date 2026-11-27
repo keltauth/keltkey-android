@@ -401,6 +401,10 @@
     <string name="info_build">Build: %1$s</string>
     <string name="info_build_local">lokaal</string>
     <string name="info_build_key">%1$s, sleutel %2$s</string>
+    <string name="info_version_heading">Versie</string>
+    <string name="info_log">Systeemlogboek: %1$s</string>
+    <string name="info_log_none">geen berichten (normale versie)</string>
+    <string name="info_log_diagnostic">met diagnostische berichten (versie voor testen en probleemoplossing)</string>
     <string name="info_legal_heading">Juridisch</string>
     <string name="info_privacy_heading">Privacyverklaring</string>
     <string name="app_privacy_stub">KeltKey toont de privacyverklaring alleen in versies die zijn ondertekend door een ontwikkelaar die KeltKey herkent. Deze versie is dat niet, dus vraag degene van wie je deze versie hebt gekregen om diens privacyverklaring.</string>
@@ -454,13 +458,17 @@
     <string name="app_privacy_camera_heading">Camera en afbeeldingen</string>
     <string name="app_privacy_camera">KeltKey vraagt alleen om cameratoegang op het scherm voor het toevoegen van een TOTP-code. Camerabeelden, en afbeeldingen die je met KeltKey deelt of erin kiest, worden op je telefoon gelezen om hun QR-code te decoderen en worden nooit opgeslagen of verstuurd.</string>
     <string name="app_privacy_log_heading">Systeemlogboek</string>
-    <string name="app_privacy_log">KeltKey schrijft diagnostische berichten naar het systeemlogboek van Android op je telefoon. Die kunnen adressen van sites bevatten, de pakketnamen van apps die KeltKey om een toegangssleutel vragen, verkorte ID’s van je toegangssleutels en TOTP-codes, en foutdetails, die zelf een adres en andere details kunnen bevatten, maar nooit geheime sleutels. KeltKey stuurt ze nergens naartoe en kan ze niet verwijderen; als je je telefoon opnieuw opstart, worden ze verwijderd.</string>
+    <string name="app_privacy_log_intro">Of KeltKey berichten naar het systeemlogboek van Android schrijft, hangt af van je versie:</string>
+    <string name="app_privacy_log_normal">De normale versie, zoals die vanuit Google Play wordt geïnstalleerd, schrijft geen berichten naar het systeemlogboek.</string>
+    <string name="app_privacy_log_testing">Versies voor testen en probleemoplossing schrijven diagnostische berichten. Je hebt er alleen een als je die bewust hebt geïnstalleerd om te testen. Hun berichten kunnen adressen van sites bevatten, de pakketnamen van apps die KeltKey om een toegangssleutel vragen, verkorte ID’s van je toegangssleutels en TOTP-codes, en foutdetails, die zelf een adres en andere details kunnen bevatten, maar nooit geheime sleutels. Onderdelen die in KeltKey zitten, zoals de camerabibliotheek, kunnen daar ook berichten schrijven. KeltKey stuurt geen van deze berichten ergens naartoe.</string>
+    <string name="app_privacy_log_check">Je ziet welke versie je hebt op de pagina {info_icon} Info, in het gedeelte ‘Versie’ boven de privacyverklaring: de regel ‘Systeemlogboek:’ luidt ‘geen berichten (normale versie)’ of ‘met diagnostische berichten (versie voor testen en probleemoplossing)’.</string>
+    <string name="app_privacy_log_android">Android schrijft zelf ook berichten over apps naar het systeemlogboek, bijvoorbeeld als een app start, de camera gebruikt of crasht. KeltKey kan dat niet voorkomen en die berichten niet verwijderen; als je je telefoon opnieuw opstart, worden ze verwijderd.</string>
     <string name="app_privacy_controller_heading">Verantwoordelijkheid volgens de AVG</string>
     <string name="app_privacy_controller_developer">De ontwikkelaar ontvangt geen gegevens van de app, bepaalt niet hoe die wordt gebruikt en is volgens de AVG geen verwerkingsverantwoordelijke voor de gegevens die de app verwerkt.</string>
     <string name="app_privacy_controller_self">Als je KeltKey zelf installeert en gebruikt, privé of voor je eigen bedrijf, bepaal alleen jij hoe de app wordt gebruikt. Voor privégebruik geldt de AVG niet; voor je eigen bedrijf ben jij de verwerkingsverantwoordelijke.</string>
     <string name="app_privacy_controller_org">Als je KeltKey gebruikt voor een organisatie, bijvoorbeeld je werkgever, is die organisatie volgens de AVG verantwoordelijk voor dat gebruik. Vraag de organisatie om haar privacyinformatie.</string>
     <string name="app_privacy_changes_heading">Wijzigingen</string>
-    <string name="app_privacy_updated">Laatst bijgewerkt: 24 november 2026</string>
+    <string name="app_privacy_updated">Laatst bijgewerkt: 26 november 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Toestaan</string>

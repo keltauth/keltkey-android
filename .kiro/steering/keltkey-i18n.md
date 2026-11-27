@@ -209,7 +209,7 @@ The table mirrors the registry's *Button verb form* column.
 Run the gate per `keltkey-build-env.md`:
 
 ```sh
-./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug
 ```
 
 - **Lint:** `MissingTranslation` (a translatable key missing in a catalog folder) and `ExtraTranslation` (a key

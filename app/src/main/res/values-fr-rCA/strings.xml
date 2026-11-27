@@ -415,6 +415,10 @@
     <string name="info_build">Build : %1$s</string>
     <string name="info_build_local">local</string>
     <string name="info_build_key">%1$s, clé %2$s</string>
+    <string name="info_version_heading">Version</string>
+    <string name="info_log">Journal système : %1$s</string>
+    <string name="info_log_none">aucun message (version normale)</string>
+    <string name="info_log_diagnostic">avec des messages de diagnostic (version de test et de dépannage)</string>
     <string name="info_legal_heading">Informations légales</string>
     <string name="info_privacy_heading">Politique de confidentialité</string>
     <string name="app_privacy_stub">KeltKey n’affiche sa politique de confidentialité que dans les versions signées par un développeur que KeltKey reconnaît. Ce n’est pas le cas de cette version : demandez donc sa politique de confidentialité à qui vous l’a fournie.</string>
@@ -468,13 +472,17 @@
     <string name="app_privacy_camera_heading">Appareil photo et images</string>
     <string name="app_privacy_camera">KeltKey ne demande l’accès à l’appareil photo que sur l’écran d’ajout d’un code TOTP. Les images captées par l’appareil photo, ainsi que les images que vous partagez avec KeltKey ou que vous y sélectionnez, sont lues sur votre téléphone pour décoder leur code QR, et ne sont jamais enregistrées ni envoyées.</string>
     <string name="app_privacy_log_heading">Journal système</string>
-    <string name="app_privacy_log">KeltKey écrit des messages de diagnostic dans le journal système d’Android sur votre téléphone. Ils peuvent contenir des adresses de sites, les noms de paquet des applications qui demandent une clé d’accès à KeltKey, des identifiants abrégés de vos clés d’accès et de vos codes TOTP, ainsi que des détails d’erreur, qui peuvent eux-mêmes contenir une adresse et d’autres détails, mais jamais de clés secrètes. KeltKey ne les envoie nulle part et ne peut pas les supprimer; un redémarrage de votre téléphone les supprime.</string>
+    <string name="app_privacy_log_intro">Selon la version dont vous disposez, KeltKey écrit ou non des messages dans le journal système d’Android :</string>
+    <string name="app_privacy_log_normal">La version normale, telle qu’elle est installée depuis Google Play, n’écrit aucun message dans le journal système.</string>
+    <string name="app_privacy_log_testing">Les versions de test et de dépannage écrivent des messages de diagnostic. Vous n’en avez une que si vous l’avez installée volontairement pour faire des tests. Leurs messages peuvent contenir des adresses de sites, les noms de paquet des applications qui demandent une clé d’accès à KeltKey, des identifiants abrégés de vos clés d’accès et de vos codes TOTP, ainsi que des détails d’erreur, qui peuvent eux-mêmes contenir une adresse et d’autres détails, mais jamais de clés secrètes. Des composants que KeltKey contient, comme la bibliothèque de l’appareil photo, peuvent aussi y écrire des messages. KeltKey n’envoie aucun de ces messages nulle part.</string>
+    <string name="app_privacy_log_check">Vous pouvez voir quelle version vous avez sur la page {info_icon} Renseignements, dans la section « Version » au-dessus de la politique de confidentialité : la ligne « Journal système : » indique soit « aucun message (version normale) », soit « avec des messages de diagnostic (version de test et de dépannage) ».</string>
+    <string name="app_privacy_log_android">Android lui-même écrit aussi des messages sur les applications dans le journal système, par exemple lorsqu’une application démarre, utilise l’appareil photo ou plante. KeltKey ne peut pas l’empêcher ni supprimer ces messages; un redémarrage de votre téléphone les supprime.</string>
     <string name="app_privacy_controller_heading">Responsabilité au titre du RGPD</string>
     <string name="app_privacy_controller_developer">Le développeur ne reçoit aucune donnée de l’application, ne décide pas de la manière dont elle est utilisée et n’est pas responsable du traitement au sens du RGPD pour les données que l’application traite.</string>
     <string name="app_privacy_controller_self">Si vous installez et utilisez KeltKey vous-même, à titre privé ou pour votre propre activité professionnelle, vous seul décidez de la manière dont l’application est utilisée. Pour un usage privé, le RGPD ne s’applique pas; pour votre propre activité professionnelle, vous êtes le responsable du traitement.</string>
     <string name="app_privacy_controller_org">Si vous utilisez KeltKey pour une organisation, par exemple votre employeur, cette organisation est responsable de cette utilisation au sens du RGPD. Demandez-lui ses informations sur la protection des données.</string>
     <string name="app_privacy_changes_heading">Modifications</string>
-    <string name="app_privacy_updated">Dernière mise à jour : 24 novembre 2026</string>
+    <string name="app_privacy_updated">Dernière mise à jour : 26 novembre 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Autoriser</string>
