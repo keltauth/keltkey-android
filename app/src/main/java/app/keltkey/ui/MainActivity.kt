@@ -91,6 +91,7 @@ import app.keltkey.data.TotpChannel
 import app.keltkey.data.TotpEntity
 import app.keltkey.data.displayUser
 import app.keltkey.keystore.StrongBoxState
+import app.keltkey.keystore.TeeGateState
 import app.keltkey.provider.BiometricAuth
 import app.keltkey.provider.KeltKeyCredentialProviderService
 import app.keltkey.provider.ProviderErrors
@@ -128,6 +129,7 @@ import app.keltkey.ui.onboarding.NoCredentialManagerScreen
 import app.keltkey.ui.onboarding.ProviderState
 import app.keltkey.ui.onboarding.ScreenLockScreen
 import app.keltkey.ui.onboarding.SetupScreen
+import app.keltkey.ui.onboarding.TeeGateScreen
 import app.keltkey.ui.onboarding.WelcomeScreen
 import app.keltkey.ui.onboarding.backTarget
 import app.keltkey.ui.onboarding.gateScreen
@@ -143,8 +145,8 @@ import app.keltkey.ui.settings.SettingsScreen
 import app.keltkey.ui.theme.KeltKeyTheme
 
 /**
- * Launcher and provider settings activity: the gates in the order blocking screen for phones
- * without a Credential Manager, screen lock, Welcome, setup step (setup-settings-info-tabs M2, T2), then the
+ * Launcher and provider settings activity: the gates in the order TEE gate (tee-hardware-gate M4), blocking
+ * screen for phones without a Credential Manager, screen lock, Welcome, setup step (setup-settings-info-tabs M2, T2), then the
  * main screen with its Passkeys, Codes and Settings tabs and their bottom navigation bar, opened on the
  * start view (M6, M7, M19, T3; totp-codes T14), and the Info page.
  */
@@ -175,9 +177,15 @@ class MainActivity : FragmentActivity() {
     /** The chosen start view (setup-settings-info-tabs M19, T11): read in [onCreate], changed only by the Settings tab. */
     private var startViewChoice by mutableStateOf(StartView.PASSKEYS)
 
-    /** What the gates depend on (setup-settings-info-tabs M2, T2). */
+    /** Whether the TEE gate's bypass file exists (tee-hardware-gate T6): read in every [onCreate], never cached beyond it. */
+    private var teeBypass = false
+
+    /** The TEE gate (tee-hardware-gate T8): read in [onCreate], then kept current by the gate's flow. */
+    private var teeState by mutableStateOf(TeeGateState.TESTING)
+
+    /** What the gates depend on (setup-settings-info-tabs M2, T2; tee-hardware-gate T8). */
     private val gates: Gates
-        get() = Gates(deviceSecure, acceptance != null, providerState, setupDone)
+        get() = Gates(deviceSecure, acceptance != null, providerState, setupDone, teeState)
 
     /** The foreground loop's wall-clock tick (passkey-trash T5). */
     private var now by mutableLongStateOf(System.currentTimeMillis())
@@ -302,8 +310,11 @@ class MainActivity : FragmentActivity() {
         startViewChoice = container.settings.startView
         providerState = readProviderState()
         noteSetup()                                     // before mayReceive and startScreen read it (setup-settings-info-tabs T1)
+        teeBypass = container.teeGate.bypassed()        // at every onCreate, never remembered (tee-hardware-gate M8, T6)
+        teeState = container.teeGate.state(teeBypass)   // before startScreen and handleIncoming read the gates (T8)
         container.totpKeyCleanup.start()                // once per process (totp-codes T10)
         container.strongBoxProbe.start()                // once per process, after the cleanup it awaits (strongbox-self-test T6)
+        lifecycleScope.launch { container.teeGate.states(teeBypass).collect { teeState = it } }
         // After the gates' inputs and totpEnabled are read, so a share on a fresh start is not dropped wrongly
         // (setup-settings-info-tabs §3.1); never after a rotation or a process restore, which would read the
         // intent again (totp-codes §7.7).
@@ -386,7 +397,8 @@ class MainActivity : FragmentActivity() {
                     if (isGate(screen)) {
                         requested = AppScreen.MAIN
                         view = startView(totpEnabled, startViewChoice)
-                        if (screen == AppScreen.SCREEN_LOCK) addVm.leave()   // no add screen outlives the gate
+                        // No add screen outlives the gate (tee-hardware-gate §7.2 for the TEE gate).
+                        if (screen == AppScreen.SCREEN_LOCK || screen == AppScreen.TEE_GATE) addVm.leave()
                     }
                 }
                 val back = backTarget(screen)
@@ -470,6 +482,7 @@ class MainActivity : FragmentActivity() {
                     requested = AppScreen.INFO
                 }
                 when (screen) {
+                    AppScreen.TEE_GATE -> TeeGateScreen(testing = teeState == TeeGateState.TESTING)
                     AppScreen.SCREEN_LOCK -> ScreenLockScreen(keysDestroyed = entriesExist, onSetScreenLock = ::openScreenLockSettings)
                     AppScreen.NO_CREDENTIAL_MANAGER -> NoCredentialManagerScreen()
                     AppScreen.WELCOME -> WelcomeScreen(onContinue = { statement ->
@@ -1246,6 +1259,7 @@ class MainActivity : FragmentActivity() {
      */
     private fun mayReceive(): Boolean {
         val reason = when (gateScreen(gates)) {
+            AppScreen.TEE_GATE -> "TEE gate"
             AppScreen.NO_CREDENTIAL_MANAGER -> "no Credential Manager"
             AppScreen.SCREEN_LOCK -> "no screen lock"
             AppScreen.WELCOME -> "Welcome not accepted"

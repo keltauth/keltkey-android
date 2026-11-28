@@ -57,11 +57,12 @@ class GetPasskeyActivity : FragmentActivity() {
 
     private suspend fun signIn() {
         try {
+            val container = appContainer
+            requireTeeGate(container.teeGate)           // before the request is read (tee-hardware-gate M5, T9)
             val request = PendingIntentHandler.retrieveProviderGetCredentialRequest(intent)
                 ?: throw AuthenticatorException(Reason.Internal, "no provider request")
             val passkeyOptions = request.credentialOptions.filterIsInstance<GetPublicKeyCredentialOption>()
             if (passkeyOptions.isEmpty()) throw AuthenticatorException(Reason.Internal, "no passkey option")
-            val container = appContainer
 
             val credentialId = intent.getStringExtra(PendingIntents.EXTRA_CREDENTIAL_ID)
                 ?: throw AuthenticatorException(Reason.CredentialNotFound, "no credential id extra")

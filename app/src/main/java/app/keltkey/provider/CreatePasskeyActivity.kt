@@ -59,11 +59,12 @@ class CreatePasskeyActivity : FragmentActivity() {
 
     private suspend fun register() {
         try {
+            val container = appContainer
+            requireTeeGate(container.teeGate)           // before the request is read (tee-hardware-gate M5, T9)
             val request = PendingIntentHandler.retrieveProviderCreateCredentialRequest(intent)
                 ?: throw AuthenticatorException(Reason.Internal, "no provider request")
             val calling = request.callingRequest as? CreatePublicKeyCredentialRequest
                 ?: throw AuthenticatorException(Reason.Internal, "not a passkey request")
-            val container = appContainer
 
             val options = withContext(Dispatchers.Default) { CreationOptions.parse(calling.requestJson) }
             // Logged before verification, so a relay that fails it is still visible. The origin feeds

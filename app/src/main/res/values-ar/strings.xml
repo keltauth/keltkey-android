@@ -38,6 +38,7 @@
     <string name="error_key_generation_failed">تعذّر على KeltKey إنشاء مفتاح في StrongBox أو TEE في الهاتف. يُرجى المحاولة مرة أخرى.</string>
     <string name="error_credential_not_found">لم يعُد مفتاح المرور هذا متاحًا في KeltKey.</string>
     <string name="error_welcome_not_accepted">قبل أن تُنشئ مفتاح مرور، افتح KeltKey وأكِّد أنّك تستطيع تسجيل الدخول حتى بدون هذا الهاتف.</string>
+    <string name="error_tee_unavailable">لم تجتز بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف اختبار KeltKey، لذا لا يمكن لتطبيق KeltKey إنشاء مفاتيح مرور أو استخدامها على هذا الهاتف. افتح KeltKey لمعرفة التفاصيل.</string>
     <string name="error_internal">حدث خطأ في KeltKey. يُرجى المحاولة مرة أخرى.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -570,4 +571,10 @@
     <string name="settings_app_checks_label">عمليات التحقّق المسموح بها من التطبيقات</string>
     <string name="settings_app_checks_reset">إعادة الضبط</string>
     <string name="settings_app_checks_reset_a11y">إعادة ضبط عمليات التحقّق المسموح بها من التطبيقات</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">جارٍ اختبار بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف…</string>
+    <string name="tee_gate_heading">بيئة TEE غير متاحة</string>
+    <string name="tee_gate">يحتاج %1$s إلى بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف ليحتفظ بأمان بالمفاتيح الخاصة لمفاتيح المرور والمفاتيح السرية لرموز TOTP. وفي هذا الهاتف، لم تجتز بيئة TEE الاختبار الذي يجريه %1$s عند بدء تشغيله، لذا لا يمكن استخدام %1$s.</string>
+    <string name="tee_gate_hint">سيعيد %1$s الاختبار في المرة التالية التي يبدأ فيها، مثلًا بعد أن تعيد تشغيل الهاتف. وإذا استمر فشل الاختبار، فتحقّق من توفّر تحديث لنظام Android أو اسأل الشركة المصنّعة للهاتف عمّا إذا كانت بيئة TEE فيه تعمل كما يتطلّب Android.</string>
 </resources>

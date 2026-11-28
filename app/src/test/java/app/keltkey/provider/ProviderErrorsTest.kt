@@ -75,6 +75,11 @@ class ProviderErrorsTest {
     }
 
     @Test
+    fun aClosedTeeGateHasItsOwnText() {
+        assertText(R.string.error_tee_unavailable, emptyList(), text(Reason.TeeUnavailable))
+    }
+
+    @Test
     fun cancellationsShowNoDialog() {
         assertNull(text(Reason.UserCancelled))
         assertNull(text(Reason.AppCheckDeclined))

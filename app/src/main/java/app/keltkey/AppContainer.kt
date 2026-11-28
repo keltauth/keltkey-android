@@ -19,6 +19,7 @@ import app.keltkey.favicon.UrlConnectionHttpsGetter
 import app.keltkey.keystore.HardwareCapabilities
 import app.keltkey.keystore.HardwareKeyStore
 import app.keltkey.keystore.StrongBoxProbe
+import app.keltkey.keystore.TeeGate
 import app.keltkey.totp.CodeClipboard
 import app.keltkey.totp.QrImageReader
 import app.keltkey.totp.TotpImporter
@@ -82,6 +83,9 @@ class AppContainer(context: Context) {
     val strongBoxProbe: StrongBoxProbe by lazy {
         StrongBoxProbe(hardwareCapabilities, totpKeyCleanup, hasStrongBox, appScope)
     }
+
+    /** The TEE gate (tee-hardware-gate T7). */
+    val teeGate: TeeGate by lazy { TeeGate(appContext, hardwareCapabilities, strongBoxProbe, totpKeyCleanup) }
     val qrImageReader: QrImageReader by lazy { QrImageReader(appContext.contentResolver) }
     val receivedInbox: ReceivedInbox by lazy { ReceivedInbox() }
     val codeClipboard: CodeClipboard by lazy {

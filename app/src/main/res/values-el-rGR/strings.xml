@@ -33,6 +33,7 @@
     <string name="error_key_generation_failed">Το KeltKey δεν μπόρεσε να δημιουργήσει κλειδί στο StrongBox ή στο TEE του τηλεφώνου. Δοκιμάστε ξανά.</string>
     <string name="error_credential_not_found">Αυτό το κλειδί πρόσβασης δεν είναι πλέον διαθέσιμο στο KeltKey.</string>
     <string name="error_welcome_not_accepted">Πριν δημιουργήσετε κλειδί πρόσβασης, ανοίξτε το KeltKey και επιβεβαιώστε ότι μπορείτε να συνδεθείτε ακόμη και χωρίς αυτό το τηλέφωνο.</string>
+    <string name="error_tee_unavailable">Το αξιόπιστο περιβάλλον εκτέλεσης (TEE) αυτού του τηλεφώνου δεν πέρασε τη δοκιμή του KeltKey, επομένως το KeltKey δεν μπορεί να δημιουργήσει ή να χρησιμοποιήσει κλειδιά πρόσβασης σε αυτό το τηλέφωνο. Ανοίξτε το KeltKey για λεπτομέρειες.</string>
     <string name="error_internal">Παρουσιάστηκε πρόβλημα στο KeltKey. Δοκιμάστε ξανά.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -501,4 +502,10 @@
     <string name="settings_app_checks_label">Επιτρεπόμενοι έλεγχοι εφαρμογών</string>
     <string name="settings_app_checks_reset">Επαναφορά</string>
     <string name="settings_app_checks_reset_a11y">Επαναφορά επιτρεπόμενων ελέγχων εφαρμογών</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Δοκιμή του αξιόπιστου περιβάλλοντος εκτέλεσης (TEE) αυτού του τηλεφώνου…</string>
+    <string name="tee_gate_heading">Το TEE δεν είναι διαθέσιμο</string>
+    <string name="tee_gate">Το %1$s χρειάζεται το αξιόπιστο περιβάλλον εκτέλεσης (TEE) αυτού του τηλεφώνου για να φυλάσσει με ασφάλεια τα ιδιωτικά κλειδιά των κλειδιών πρόσβασης και τα μυστικά κλειδιά των κωδικών TOTP. Σε αυτό το τηλέφωνο, το TEE δεν πέρασε τη δοκιμή που εκτελεί το %1$s κατά την εκκίνησή του, επομένως το %1$s δεν μπορεί να χρησιμοποιηθεί.</string>
+    <string name="tee_gate_hint">Το %1$s επαναλαμβάνει τη δοκιμή την επόμενη φορά που θα ξεκινήσει, για παράδειγμα αφού επανεκκινήσετε το τηλέφωνο. Αν η δοκιμή εξακολουθεί να αποτυγχάνει, ελέγξτε για ενημέρωση Android ή ρωτήστε τον κατασκευαστή του τηλεφώνου αν το TEE του λειτουργεί όπως απαιτεί το Android.</string>
 </resources>

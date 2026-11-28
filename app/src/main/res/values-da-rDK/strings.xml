@@ -33,6 +33,7 @@
     <string name="error_key_generation_failed">KeltKey kunne ikke oprette en nøgle i telefonens StrongBox eller TEE. Prøv igen.</string>
     <string name="error_credential_not_found">Denne adgangsnøgle er ikke længere tilgængelig i KeltKey.</string>
     <string name="error_welcome_not_accepted">Før du opretter en adgangsnøgle, skal du åbne KeltKey og bekræfte, at du kan logge ind selv uden denne telefon.</string>
+    <string name="error_tee_unavailable">Denne telefons pålidelige eksekveringsmiljø (TEE) bestod ikke KeltKeys test, så KeltKey kan ikke oprette eller bruge adgangsnøgler på denne telefon. Åbn KeltKey for at få flere oplysninger.</string>
     <string name="error_internal">Der opstod en fejl i KeltKey. Prøv igen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -501,4 +502,10 @@
     <string name="settings_app_checks_label">Tilladte appkontroller</string>
     <string name="settings_app_checks_reset">Nulstil</string>
     <string name="settings_app_checks_reset_a11y">Nulstil tilladte appkontroller</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Tester denne telefons pålidelige eksekveringsmiljø (TEE)…</string>
+    <string name="tee_gate_heading">TEE er ikke tilgængelig</string>
+    <string name="tee_gate">%1$s har brug for denne telefons pålidelige eksekveringsmiljø (TEE) for at opbevare de kryptografiske nøgler til adgangsnøgler og TOTP-koder sikkert. På denne telefon bestod TEE ikke den test, som %1$s kører ved opstart, så %1$s kan ikke bruges.</string>
+    <string name="tee_gate_hint">%1$s kører testen igen, næste gang appen starter, for eksempel når du har genstartet telefonen. Hvis testen bliver ved med at mislykkes, kan du søge efter en Android-opdatering eller spørge telefonens producent, om dens TEE fungerer, som Android kræver.</string>
 </resources>

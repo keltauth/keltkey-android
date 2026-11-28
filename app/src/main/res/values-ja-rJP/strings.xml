@@ -34,6 +34,7 @@
     <string name="error_key_generation_failed">KeltKey は、スマートフォンの StrongBox または TEE に鍵を作成できませんでした。もう一度お試しください。</string>
     <string name="error_credential_not_found">このパスキーは KeltKey で利用できなくなりました。</string>
     <string name="error_welcome_not_accepted">パスキーを作成する前に、KeltKey を開いて、このスマートフォンがなくてもログインできることを確認してください。</string>
+    <string name="error_tee_unavailable">このスマートフォンの Trusted Execution Environment（TEE）が KeltKey のテストに合格しなかったため、KeltKey はこのスマートフォンでパスキーを作成することも使用することもできません。詳しくは KeltKey を開いてください。</string>
     <string name="error_internal">KeltKey で問題が発生しました。もう一度お試しください。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -486,4 +487,10 @@
     <string name="settings_app_checks_label">許可済みのアプリの確認</string>
     <string name="settings_app_checks_reset">リセット</string>
     <string name="settings_app_checks_reset_a11y">許可済みのアプリの確認をリセット</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">このスマートフォンの Trusted Execution Environment（TEE）をテストしています…</string>
+    <string name="tee_gate_heading">TEE を利用できません</string>
+    <string name="tee_gate">%1$s は、パスキーと TOTP コードの秘密鍵を安全に保管するために、このスマートフォンの Trusted Execution Environment（TEE）を必要とします。このスマートフォンでは、%1$s が起動時に実行するテストに TEE が合格しなかったため、%1$s を使用できません。</string>
+    <string name="tee_gate_hint">%1$s は、スマートフォンの再起動後など、次回の起動時にもう一度テストを実行します。テストが引き続き失敗する場合は、Android のアップデートを確認するか、スマートフォンの TEE が Android の要件どおりに動作するかどうかをスマートフォンのメーカーにお問い合わせください。</string>
 </resources>

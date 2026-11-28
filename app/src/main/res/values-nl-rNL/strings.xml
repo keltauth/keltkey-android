@@ -34,6 +34,7 @@
     <string name="error_key_generation_failed">KeltKey kon geen sleutel maken in de StrongBox of de TEE van de telefoon. Probeer het opnieuw.</string>
     <string name="error_credential_not_found">Deze toegangssleutel is niet meer beschikbaar in KeltKey.</string>
     <string name="error_welcome_not_accepted">Voordat je een toegangssleutel maakt, open je KeltKey en bevestig je dat je ook zonder deze telefoon kunt inloggen.</string>
+    <string name="error_tee_unavailable">De vertrouwde uitvoeringsomgeving (TEE) van deze telefoon is niet geslaagd voor de test van KeltKey, dus KeltKey kan op deze telefoon geen toegangssleutels maken of gebruiken. Open KeltKey voor meer informatie.</string>
     <string name="error_internal">Er is iets misgegaan in KeltKey. Probeer het opnieuw.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -502,4 +503,10 @@
     <string name="settings_app_checks_label">Toegestane app-controles</string>
     <string name="settings_app_checks_reset">Resetten</string>
     <string name="settings_app_checks_reset_a11y">Toegestane app-controles resetten</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">De vertrouwde uitvoeringsomgeving (TEE) van deze telefoon wordt getest…</string>
+    <string name="tee_gate_heading">TEE niet beschikbaar</string>
+    <string name="tee_gate">%1$s heeft de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon nodig om de privésleutels van toegangssleutels en de geheime sleutels van TOTP-codes veilig te bewaren. Op deze telefoon is de TEE niet geslaagd voor de test die %1$s bij het starten uitvoert, dus %1$s kan niet worden gebruikt.</string>
+    <string name="tee_gate_hint">%1$s voert de test opnieuw uit bij de volgende start, bijvoorbeeld nadat je de telefoon opnieuw hebt opgestart. Als de test blijft mislukken, zoek je naar een Android-update of vraag je de fabrikant of de TEE van de telefoon werkt zoals Android vereist.</string>
 </resources>

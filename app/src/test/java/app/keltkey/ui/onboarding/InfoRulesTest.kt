@@ -1,6 +1,7 @@
 package app.keltkey.ui.onboarding
 
 import app.keltkey.data.StartView
+import app.keltkey.keystore.TeeGateState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -16,8 +17,8 @@ import java.util.Locale
 /**
  * The main activity's navigation rules, the setup step's Continue, the Info tab, the "turned off"
  * badge and card, and the acceptance date (setup-settings-info-tabs §3, §10). What this pins is the
- * gate order blocking screen without a Credential Manager → screen lock → Welcome → setup step, each shown instead of everything
- * after it whatever screen was requested (M2, T2); a fresh start never opens the Info page (M6); the
+ * gate order TEE gate (tee-hardware-gate M4, T8) → blocking screen without a Credential Manager → screen lock → Welcome →
+ * setup step, each shown instead of everything after it whatever screen was requested (M2, T2); a fresh start never opens the Info page (M6); the
  * start view is Codes only while TOTP codes are on and chosen, and Codes is never shown or in the
  * navigation bar while they are off (M7, M17, M19, T3); (i) opens the Info tab of the view it came
  * from (M10, T4); the badge and the card show only while KeltKey is turned off after setup, the card
@@ -35,16 +36,32 @@ class InfoRulesTest {
     private val booleans = listOf(false, true)
 
     /** Every combination of the gates' inputs. */
-    private val allGates = booleans.flatMap { deviceSecure ->
+    private val everyGates = booleans.flatMap { deviceSecure ->
         booleans.flatMap { accepted ->
             ProviderState.entries.flatMap { provider ->
-                booleans.map { setupDone -> Gates(deviceSecure, accepted, provider, setupDone) }
+                booleans.flatMap { setupDone ->
+                    TeeGateState.entries.map { tee -> Gates(deviceSecure, accepted, provider, setupDone, tee) }
+                }
             }
         }
     }
 
+    /** Every combination with the TEE gate open: the other gates' expectations hold for these. */
+    private val allGates = everyGates.filter { it.tee == TeeGateState.OPEN }
+
     /** The gates' inputs once all gates are passed. */
     private val passed = allGates.filter { gateScreen(it) == null }
+
+    @Test
+    fun whileTheTeeGateIsNotOpenItComesBeforeEveryOtherGate() {
+        for (g in everyGates.filter { it.tee != TeeGateState.OPEN }) {
+            assertEquals(g.toString(), AppScreen.TEE_GATE, gateScreen(g))
+            assertEquals(g.toString(), AppScreen.TEE_GATE, startScreen(g))
+            for (requested in AppScreen.entries) {
+                assertEquals("$requested $g", AppScreen.TEE_GATE, shownScreen(requested, g))
+            }
+        }
+    }
 
     @Test
     fun withoutACredentialManagerTheGateIsTheBlockingScreen() {
@@ -66,7 +83,7 @@ class InfoRulesTest {
     fun withACredentialManagerButNoAcceptanceTheGateIsTheWelcomePage() {
         for (provider in present) {
             for (setupDone in booleans) {
-                val g = Gates(deviceSecure = true, accepted = false, provider, setupDone)
+                val g = Gates(deviceSecure = true, accepted = false, provider, setupDone, TeeGateState.OPEN)
                 assertEquals(g.toString(), AppScreen.WELCOME, gateScreen(g))
                 assertEquals(g.toString(), AppScreen.WELCOME, startScreen(g))
             }
@@ -76,7 +93,7 @@ class InfoRulesTest {
     @Test
     fun afterAcceptanceWhileSetupIsPendingTheGateIsTheSetupStep() {
         for (provider in notOn) {
-            val g = Gates(deviceSecure = true, accepted = true, provider, setupDone = false)
+            val g = Gates(deviceSecure = true, accepted = true, provider, setupDone = false, TeeGateState.OPEN)
             assertEquals(g.toString(), AppScreen.SETUP, gateScreen(g))
             assertEquals(g.toString(), AppScreen.SETUP, startScreen(g))
         }
@@ -85,12 +102,12 @@ class InfoRulesTest {
     @Test
     fun onceAllGatesArePassedTheStartIsTheMainScreen() {
         for (setupDone in booleans) {
-            val g = Gates(deviceSecure = true, accepted = true, ProviderState.Enabled, setupDone)
+            val g = Gates(deviceSecure = true, accepted = true, ProviderState.Enabled, setupDone, TeeGateState.OPEN)
             assertNull(g.toString(), gateScreen(g))
             assertEquals(g.toString(), AppScreen.MAIN, startScreen(g))
         }
         for (provider in notOn) {
-            val g = Gates(deviceSecure = true, accepted = true, provider, setupDone = true)
+            val g = Gates(deviceSecure = true, accepted = true, provider, setupDone = true, TeeGateState.OPEN)
             assertNull(g.toString(), gateScreen(g))
             assertEquals(g.toString(), AppScreen.MAIN, startScreen(g))
         }
@@ -98,7 +115,7 @@ class InfoRulesTest {
 
     @Test
     fun aFreshStartNeverOpensTheInfoPage() {
-        for (g in allGates) assertNotEquals(g.toString(), AppScreen.INFO, startScreen(g))
+        for (g in everyGates) assertNotEquals(g.toString(), AppScreen.INFO, startScreen(g))
     }
 
     @Test

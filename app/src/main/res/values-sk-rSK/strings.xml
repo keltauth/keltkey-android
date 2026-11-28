@@ -34,6 +34,7 @@
     <string name="error_key_generation_failed">KeltKey nemohol vytvoriť kľúč v module StrongBox alebo TEE telefónu. Skúste to znova.</string>
     <string name="error_credential_not_found">Tento prístupový kľúč už v KeltKey nie je k dispozícii.</string>
     <string name="error_welcome_not_accepted">Skôr ako vytvoríte prístupový kľúč, otvorte KeltKey a potvrďte, že sa môžete prihlásiť aj bez tohto telefónu.</string>
+    <string name="error_tee_unavailable">Dôveryhodné prostredie na vykonávanie (TEE) tohto telefónu neprešlo testom aplikácie KeltKey, a preto KeltKey nemôže na tomto telefóne vytvárať ani používať prístupové kľúče. Otvorte KeltKey a zobrazte podrobnosti.</string>
     <string name="error_internal">V KeltKey sa niečo pokazilo. Skúste to znova.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -534,4 +535,10 @@
     <string name="settings_app_checks_label">Povolené overenia aplikácií</string>
     <string name="settings_app_checks_reset">Resetovať</string>
     <string name="settings_app_checks_reset_a11y">Resetovať povolené overenia aplikácií</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Prebieha test dôveryhodného prostredia na vykonávanie (TEE) tohto telefónu…</string>
+    <string name="tee_gate_heading">Prostredie TEE nie je k dispozícii</string>
+    <string name="tee_gate">%1$s potrebuje dôveryhodné prostredie na vykonávanie (TEE) tohto telefónu, aby mohol bezpečne uchovávať súkromné kľúče prístupových kľúčov a tajné kľúče kódov TOTP. Na tomto telefóne prostredie TEE neprešlo testom, ktorý %1$s vykonáva pri spustení, a preto %1$s nie je možné používať.</string>
+    <string name="tee_gate_hint">%1$s test zopakuje pri ďalšom spustení, napríklad keď reštartujete telefón. Ak test naďalej zlyháva, skontrolujte, či je k dispozícii aktualizácia systému Android, alebo sa opýtajte výrobcu telefónu, či jeho prostredie TEE funguje tak, ako to Android vyžaduje.</string>
 </resources>

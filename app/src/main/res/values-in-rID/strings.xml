@@ -35,6 +35,7 @@
     <string name="error_key_generation_failed">KeltKey tidak dapat membuat kunci di StrongBox atau TEE ponsel. Coba lagi.</string>
     <string name="error_credential_not_found">Kunci sandi ini tidak lagi tersedia di KeltKey.</string>
     <string name="error_welcome_not_accepted">Sebelum membuat kunci sandi, buka KeltKey dan konfirmasi bahwa Anda tetap dapat login meskipun tanpa ponsel ini.</string>
+    <string name="error_tee_unavailable">Trusted Execution Environment (TEE) ponsel ini tidak lulus pengujian KeltKey, sehingga KeltKey tidak dapat membuat atau menggunakan kunci sandi di ponsel ini. Buka KeltKey untuk melihat detailnya.</string>
     <string name="error_internal">Terjadi masalah di KeltKey. Coba lagi.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -487,4 +488,10 @@
     <string name="settings_app_checks_label">Pemeriksaan aplikasi yang diizinkan</string>
     <string name="settings_app_checks_reset">Reset</string>
     <string name="settings_app_checks_reset_a11y">Reset pemeriksaan aplikasi yang diizinkan</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Menguji Trusted Execution Environment (TEE) ponsel ini…</string>
+    <string name="tee_gate_heading">TEE tidak tersedia</string>
+    <string name="tee_gate">%1$s memerlukan Trusted Execution Environment (TEE) ponsel ini untuk menyimpan kunci pribadi kunci sandi dan kunci rahasia kode TOTP dengan aman. Di ponsel ini, TEE tidak lulus pengujian yang dijalankan %1$s saat dimulai, sehingga %1$s tidak dapat digunakan.</string>
+    <string name="tee_gate_hint">%1$s akan menjalankan pengujian lagi saat dimulai berikutnya, misalnya setelah Anda memulai ulang ponsel. Jika pengujian terus gagal, periksa update Android atau tanyakan kepada produsen ponsel apakah TEE ponsel berfungsi sesuai persyaratan Android.</string>
 </resources>

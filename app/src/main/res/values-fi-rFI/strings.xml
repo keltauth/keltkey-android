@@ -34,6 +34,7 @@
     <string name="error_key_generation_failed">KeltKey ei voinut luoda avainta puhelimen StrongBoxiin tai TEE:hen. Yritä uudelleen.</string>
     <string name="error_credential_not_found">Tämä avainkoodi ei ole enää saatavilla KeltKey-sovelluksessa.</string>
     <string name="error_welcome_not_accepted">Ennen kuin luot avainkoodin, avaa KeltKey ja vahvista, että voit kirjautua sisään myös ilman tätä puhelinta.</string>
+    <string name="error_tee_unavailable">Tämän puhelimen luotettu suoritusympäristö (TEE) ei läpäissyt KeltKey-sovelluksen testiä, joten KeltKey ei voi luoda eikä käyttää avainkoodeja tässä puhelimessa. Avaa KeltKey, niin näet lisätietoja.</string>
     <string name="error_internal">KeltKey-sovelluksessa tapahtui virhe. Yritä uudelleen.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -502,4 +503,10 @@
     <string name="settings_app_checks_label">Sallitut sovellustarkistukset</string>
     <string name="settings_app_checks_reset">Nollaa</string>
     <string name="settings_app_checks_reset_a11y">Nollaa sallitut sovellustarkistukset</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Tämän puhelimen luotettua suoritusympäristöä (TEE) testataan…</string>
+    <string name="tee_gate_heading">TEE ei ole käytettävissä</string>
+    <string name="tee_gate">%1$s-sovellus tarvitsee tämän puhelimen luotettua suoritusympäristöä (TEE) säilyttääkseen avainkoodien yksityiset avaimet ja TOTP-koodien salaiset avaimet turvassa. Tässä puhelimessa TEE ei läpäissyt testiä, jonka %1$s-sovellus tekee käynnistyessään, joten %1$s-sovellusta ei voi käyttää.</string>
+    <string name="tee_gate_hint">%1$s-sovellus tekee testin uudelleen, kun se käynnistyy seuraavan kerran, esimerkiksi kun olet käynnistänyt puhelimen uudelleen. Jos testi epäonnistuu edelleen, tarkista, onko Android-päivitystä saatavilla, tai kysy puhelimen valmistajalta, toimiiko puhelimen TEE niin kuin Android edellyttää.</string>
 </resources>

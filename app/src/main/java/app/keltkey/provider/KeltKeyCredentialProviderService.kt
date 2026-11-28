@@ -31,6 +31,7 @@ import app.keltkey.R
 import app.keltkey.appContainer
 import app.keltkey.data.displayUser
 import app.keltkey.data.inTrash
+import app.keltkey.keystore.TeeGateState
 import app.keltkey.webauthn.json.CreationOptions
 import app.keltkey.webauthn.json.RequestOptions
 import app.keltkey.webauthn.json.RpIdValidator
@@ -40,7 +41,8 @@ import java.time.Instant
 /**
  * Query phase (design §12.1): fast, no crypto, no UI, no network, no user auth. Only passkey
  * requests get entries; every other option type is ignored. Both queries run on the IO scope: the
- * create query reads the welcome acceptance (welcome-gate-info-page T3).
+ * create query reads the welcome acceptance (welcome-gate-info-page T3), and both read the TEE gate
+ * (tee-hardware-gate M5, T9), which answers nothing while it is closed.
  */
 class KeltKeyCredentialProviderService : CredentialProviderService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -60,10 +62,12 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
                 val passkey = request as? BeginCreatePublicKeyCredentialRequest
                 // A missing rp.id is fine here; only an unparsable request is malformed.
                 val wellFormed = passkey != null && runCatching { CreationOptions.peekRpId(passkey.requestJson) }.isSuccess
-                val accepted = passkey != null && wellFormed && readWelcomeAccepted()
-                when (createOffer(passkey != null, wellFormed, accepted)) {
+                val teeGateClosed = passkey != null && wellFormed && readTeeGate() == TeeGateState.CLOSED
+                val accepted = passkey != null && wellFormed && !teeGateClosed && readWelcomeAccepted()
+                when (createOffer(passkey != null, wellFormed, teeGateClosed, accepted)) {
                     CreateOffer.NOT_PASSKEY -> Log.d(TAG, "Service: ignoring non-passkey create request")
                     CreateOffer.MALFORMED -> Log.w(TAG, "Service: malformed create request; no entry")
+                    CreateOffer.TEE_GATE_CLOSED -> Log.i(TAG, "Service: TEE gate closed; no create entry")
                     CreateOffer.NOT_ACCEPTED -> Log.i(TAG, "Service: welcome not accepted; no create entry")
                     CreateOffer.ENTRY -> {
                         callback.onResult(BeginCreateCredentialResponse(createEntries = listOf(createEntry())))
@@ -87,6 +91,16 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
             .setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
             .build()
 
+    /**
+     * tee-hardware-gate T9: the gate's state, read anew per query; TESTING starts the probe, and the query
+     * never waits for it. Unreadable counts as CLOSED.
+     */
+    private fun readTeeGate(): TeeGateState = runCatching {
+        val gate = appContainer.teeGate
+        val bypass = gate.bypassed()
+        gate.state(bypass).also { if (it == TeeGateState.TESTING) gate.startProbe() }
+    }.getOrElse { Log.w(TAG, "Service: TEE gate unreadable; treating it as closed", it); TeeGateState.CLOSED }
+
     private fun readWelcomeAccepted(): Boolean = runCatching { appContainer.settings.welcomeAccepted }
         .getOrElse { Log.w(TAG, "Service: welcome state unreadable; no create entry", it); false }
 
@@ -96,6 +110,11 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
         callback: OutcomeReceiver<BeginGetCredentialResponse, GetCredentialException>,
     ) {
         val job = scope.launch {
+            if (readTeeGate() == TeeGateState.CLOSED) {
+                Log.i(TAG, "Service: TEE gate closed; no sign-in entries")
+                callback.onResult(BeginGetCredentialResponse())
+                return@launch
+            }
             // Never lets the purge break the listing (passkey-trash M10, §5.3).
             runCatching { appContainer.trashPurge.runAsync() }
                 .onFailure { Log.w(TAG, "Service: trash purge not started", it) }

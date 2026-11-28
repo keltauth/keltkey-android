@@ -33,6 +33,7 @@
     <string name="error_key_generation_failed">KeltKey не вдалося створити ключ у StrongBox або TEE телефона. Повторіть спробу.</string>
     <string name="error_credential_not_found">Цей ключ доступу більше не доступний у KeltKey.</string>
     <string name="error_welcome_not_accepted">Перш ніж створити ключ доступу, відкрийте KeltKey і підтвердьте, що можете ввійти навіть без цього телефона.</string>
+    <string name="error_tee_unavailable">Довірене середовище виконання (TEE) цього телефона не пройшло перевірку KeltKey, тому KeltKey не може ні створювати, ні використовувати ключі доступу на цьому телефоні. Відкрийте KeltKey, щоб дізнатися більше.</string>
     <string name="error_internal">У KeltKey сталася помилка. Повторіть спробу.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -533,4 +534,10 @@
     <string name="settings_app_checks_label">Дозволені перевірки додатків</string>
     <string name="settings_app_checks_reset">Скинути</string>
     <string name="settings_app_checks_reset_a11y">Скинути дозволені перевірки додатків</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Перевірка довіреного середовища виконання (TEE) цього телефона…</string>
+    <string name="tee_gate_heading">Середовище TEE недоступне</string>
+    <string name="tee_gate">%1$s потребує довіреного середовища виконання (TEE) цього телефона, щоб безпечно зберігати секретні ключі ключів доступу й кодів TOTP. На цьому телефоні середовище TEE не пройшло перевірку, яку %1$s виконує під час запуску, тому %1$s не можна використовувати.</string>
+    <string name="tee_gate_hint">%1$s повторить перевірку під час наступного запуску, наприклад після того, як ви перезапустите телефон. Якщо перевірка й надалі не проходить, перевірте наявність оновлення Android або запитайте виробника телефона, чи працює його середовище TEE так, як цього вимагає Android.</string>
 </resources>

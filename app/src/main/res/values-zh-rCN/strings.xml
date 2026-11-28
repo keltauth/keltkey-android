@@ -35,6 +35,7 @@
     <string name="error_key_generation_failed">KeltKey 无法在手机的 StrongBox 或 TEE 中创建密钥。请重试。</string>
     <string name="error_credential_not_found">KeltKey 中已不再有此通行密钥。</string>
     <string name="error_welcome_not_accepted">创建通行密钥前，请先打开 KeltKey，并确认您即使没有这部手机也能登录。</string>
+    <string name="error_tee_unavailable">这部手机的可信执行环境（TEE）未通过 KeltKey 的测试，因此 KeltKey 无法在这部手机上创建或使用通行密钥。请打开 KeltKey 了解详情。</string>
     <string name="error_internal">KeltKey 出了点问题，请重试。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -487,4 +488,10 @@
     <string name="settings_app_checks_label">已允许的应用检查</string>
     <string name="settings_app_checks_reset">重置</string>
     <string name="settings_app_checks_reset_a11y">重置已允许的应用检查</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">正在测试这部手机的可信执行环境（TEE）…</string>
+    <string name="tee_gate_heading">TEE 不可用</string>
+    <string name="tee_gate">%1$s 需要使用这部手机的可信执行环境（TEE）来安全存放通行密钥的私钥和 TOTP 验证码的密钥。在这部手机上，TEE 未通过 %1$s 启动时运行的测试，因此无法使用 %1$s。</string>
+    <string name="tee_gate_hint">%1$s 会在下次启动时重新运行测试，例如在您重启手机之后。如果测试仍然失败，请检查是否有 Android 更新，或咨询手机制造商这部手机的 TEE 是否按照 Android 的要求运行。</string>
 </resources>

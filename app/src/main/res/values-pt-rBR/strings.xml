@@ -33,6 +33,7 @@
     <string name="error_key_generation_failed">KeltKey não conseguiu criar uma chave no StrongBox ou no TEE do smartphone. Tente novamente.</string>
     <string name="error_credential_not_found">Esta chave de acesso não está mais disponível no app KeltKey.</string>
     <string name="error_welcome_not_accepted">Antes de criar uma chave de acesso, abra o app KeltKey e confirme que você consegue fazer login mesmo sem este smartphone.</string>
+    <string name="error_tee_unavailable">O ambiente de execução confiável (TEE) deste smartphone não passou no teste do KeltKey, por isso o KeltKey não pode criar nem usar chaves de acesso neste smartphone. Abra o app KeltKey para saber mais.</string>
     <string name="error_internal">Algo deu errado no app KeltKey. Tente novamente.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -517,4 +518,10 @@
     <string name="settings_app_checks_label">Verificações de apps permitidas</string>
     <string name="settings_app_checks_reset">Redefinir</string>
     <string name="settings_app_checks_reset_a11y">Redefinir as verificações de apps permitidas</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Testando o ambiente de execução confiável (TEE) deste smartphone…</string>
+    <string name="tee_gate_heading">TEE indisponível</string>
+    <string name="tee_gate">O %1$s precisa do ambiente de execução confiável (TEE) deste smartphone para guardar com segurança as chaves criptográficas das chaves de acesso e dos códigos TOTP. Neste smartphone, o TEE não passou no teste que o %1$s executa ao iniciar, por isso não é possível usar o %1$s.</string>
+    <string name="tee_gate_hint">O %1$s repete o teste na próxima vez que for iniciado, por exemplo, depois que você reiniciar o smartphone. Se o teste continuar falhando, verifique se há uma atualização do Android ou pergunte ao fabricante do smartphone se o TEE dele funciona como o Android exige.</string>
 </resources>

@@ -35,6 +35,7 @@
     <string name="error_key_generation_failed">KeltKey không thể tạo khoá trong StrongBox hoặc TEE của điện thoại. Vui lòng thử lại.</string>
     <string name="error_credential_not_found">Khoá truy cập này không còn trong KeltKey.</string>
     <string name="error_welcome_not_accepted">Trước khi tạo khoá truy cập, hãy mở KeltKey và xác nhận rằng bạn vẫn có thể đăng nhập ngay cả khi không có điện thoại này.</string>
+    <string name="error_tee_unavailable">Môi trường thực thi đáng tin cậy (TEE) của điện thoại này không vượt qua được bài kiểm tra của KeltKey, vì vậy KeltKey không thể tạo hoặc dùng khoá truy cập trên điện thoại này. Hãy mở KeltKey để xem chi tiết.</string>
     <string name="error_internal">Đã xảy ra lỗi trong KeltKey. Vui lòng thử lại.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -487,4 +488,10 @@
     <string name="settings_app_checks_label">Lượt kiểm tra ứng dụng được cho phép</string>
     <string name="settings_app_checks_reset">Đặt lại</string>
     <string name="settings_app_checks_reset_a11y">Đặt lại các lượt kiểm tra ứng dụng được cho phép</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Đang kiểm tra môi trường thực thi đáng tin cậy (TEE) của điện thoại này…</string>
+    <string name="tee_gate_heading">Không có TEE</string>
+    <string name="tee_gate">%1$s cần môi trường thực thi đáng tin cậy (TEE) của điện thoại này để giữ an toàn khoá riêng tư của khoá truy cập và khoá bí mật của mã TOTP. Trên điện thoại này, TEE không vượt qua được bài kiểm tra mà %1$s chạy khi khởi động, vì vậy bạn không thể dùng %1$s.</string>
+    <string name="tee_gate_hint">%1$s sẽ chạy lại bài kiểm tra vào lần khởi động tiếp theo, chẳng hạn như sau khi bạn khởi động lại điện thoại. Nếu bài kiểm tra vẫn không thành công, hãy kiểm tra bản cập nhật Android hoặc hỏi nhà sản xuất điện thoại xem TEE của điện thoại có hoạt động đúng như Android yêu cầu không.</string>
 </resources>

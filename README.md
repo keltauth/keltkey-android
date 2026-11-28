@@ -32,6 +32,7 @@ KeltKey asks you to confirm this on its Welcome page before it adds any passkey 
 
 - An Android phone with **Android 14 or newer** and a **screen lock** (PIN, pattern or password).
 - Ideally a phone with a **StrongBox** security chip, for example a Pixel 3 or newer. Other phones use the TEE.
+- A phone whose trusted execution environment (TEE) works as Android requires. On other phones KeltKey shows only a screen saying that it cannot be used.
 - A real phone. Emulators usually only offer keys in software, and KeltKey refuses those.
 
 ## Getting KeltKey

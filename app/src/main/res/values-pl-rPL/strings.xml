@@ -34,6 +34,7 @@
     <string name="error_key_generation_failed">KeltKey nie mógł utworzyć klucza w module StrongBox lub TEE telefonu. Spróbuj ponownie.</string>
     <string name="error_credential_not_found">Ten klucz dostępu nie jest już dostępny w KeltKey.</string>
     <string name="error_welcome_not_accepted">Zanim utworzysz klucz dostępu, otwórz KeltKey i potwierdź, że możesz zalogować się nawet bez tego telefonu.</string>
+    <string name="error_tee_unavailable">Zaufane środowisko wykonawcze (TEE) tego telefonu nie przeszło testu KeltKey, dlatego KeltKey nie może tworzyć ani używać kluczy dostępu na tym telefonie. Otwórz KeltKey, aby dowiedzieć się więcej.</string>
     <string name="error_internal">W KeltKey coś poszło nie tak. Spróbuj ponownie.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -534,4 +535,10 @@
     <string name="settings_app_checks_label">Dozwolone sprawdzenia aplikacji</string>
     <string name="settings_app_checks_reset">Resetuj</string>
     <string name="settings_app_checks_reset_a11y">Resetuj dozwolone sprawdzenia aplikacji</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Testowanie zaufanego środowiska wykonawczego (TEE) tego telefonu…</string>
+    <string name="tee_gate_heading">Środowisko TEE jest niedostępne</string>
+    <string name="tee_gate">Aplikacja %1$s potrzebuje zaufanego środowiska wykonawczego (TEE) tego telefonu, aby bezpiecznie przechowywać klucze prywatne kluczy dostępu i tajne klucze kodów TOTP. Na tym telefonie środowisko TEE nie przeszło testu, który aplikacja %1$s wykonuje przy uruchamianiu, dlatego nie można używać aplikacji %1$s.</string>
+    <string name="tee_gate_hint">Aplikacja %1$s powtórzy test przy następnym uruchomieniu, na przykład gdy uruchomisz telefon ponownie. Jeśli test nadal będzie kończyć się niepowodzeniem, sprawdź, czy jest dostępna aktualizacja systemu Android, lub zapytaj producenta telefonu, czy jego środowisko TEE działa tak, jak wymaga tego Android.</string>
 </resources>

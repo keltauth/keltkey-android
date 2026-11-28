@@ -33,6 +33,7 @@
     <string name="error_key_generation_failed">KeltKey, telefonun StrongBox’ında veya TEE’sinde bir anahtar oluşturamadı. Lütfen tekrar deneyin.</string>
     <string name="error_credential_not_found">Bu geçiş anahtarı artık KeltKey’de mevcut değil.</string>
     <string name="error_welcome_not_accepted">Geçiş anahtarı oluşturmadan önce KeltKey’i açın ve bu telefon olmadan da oturum açabildiğinizi onaylayın.</string>
+    <string name="error_tee_unavailable">Bu telefonun güvenilir yürütme ortamı (TEE), KeltKey’in testini geçemedi. Bu nedenle KeltKey bu telefonda geçiş anahtarı oluşturamaz ve kullanamaz. Ayrıntılar için KeltKey’i açın.</string>
     <string name="error_internal">KeltKey’de bir sorun oluştu. Lütfen tekrar deneyin.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -501,4 +502,10 @@
     <string name="settings_app_checks_label">İzin verilen uygulama denetimleri</string>
     <string name="settings_app_checks_reset">Sıfırla</string>
     <string name="settings_app_checks_reset_a11y">İzin verilen uygulama denetimlerini sıfırla</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Bu telefonun güvenilir yürütme ortamı (TEE) test ediliyor…</string>
+    <string name="tee_gate_heading">TEE kullanılamıyor</string>
+    <string name="tee_gate">%1$s uygulaması, geçiş anahtarlarının özel anahtarlarını ve TOTP kodlarının gizli anahtarlarını güvenli bir şekilde saklamak için bu telefonun güvenilir yürütme ortamına (TEE) ihtiyaç duyar. Bu telefonda TEE, %1$s uygulamasının başlatılırken yaptığı testi geçemedi. Bu nedenle %1$s uygulaması kullanılamaz.</string>
+    <string name="tee_gate_hint">%1$s uygulaması, örneğin telefonu yeniden başlattıktan sonra, bir sonraki açılışında testi tekrarlar. Test başarısız olmaya devam ederse bir Android güncellemesi olup olmadığını kontrol edin veya telefon üreticisine telefonun TEE’sinin Android’in gerektirdiği şekilde çalışıp çalışmadığını sorun.</string>
 </resources>

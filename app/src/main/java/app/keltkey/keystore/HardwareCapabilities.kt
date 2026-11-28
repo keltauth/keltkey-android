@@ -18,7 +18,9 @@ import java.io.File
  * SharedPreferences file `hardware_capabilities` (keys `state_<KIND>`, `os_build`), which
  * `data_extraction_rules.xml` keeps out of backup and device transfer. The OS-change rule (M8) runs
  * in the constructor, so it applies in every process entry. Every write uses `commit()`; a failed
- * write is logged WARN and the in-memory value is used for the rest of this run.
+ * write is logged WARN and the in-memory value is used for the rest of this run. The same file holds the
+ * TEE successes (tee-hardware-gate M2, T2, §5; keys `tee_passed_<KIND>`), which neither the OS-change rule
+ * nor *Retest* touches; a TEE failure is never stored.
  */
 class HardwareCapabilities(private val context: Context, osBuild: String = Build.FINGERPRINT) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -53,6 +55,11 @@ class HardwareCapabilities(private val context: Context, osBuild: String = Build
     /** The four states, in enum order of [KeyKind]. */
     val states: StateFlow<Map<KeyKind, StrongBoxState>> = _states.asStateFlow()
 
+    private val _teePassed = MutableStateFlow(KeyKind.entries.filter { readTeePassed(it) }.toSet())
+
+    /** The kinds that passed the probe's TEE test on this phone (tee-hardware-gate M2, T2). */
+    val teePassed: StateFlow<Set<KeyKind>> = _teePassed.asStateFlow()
+
     fun state(kind: KeyKind): StrongBoxState = _states.value.getValue(kind)
 
     /** True when no kind of [kinds] is unknown. */
@@ -79,7 +86,19 @@ class HardwareCapabilities(private val context: Context, osBuild: String = Build
         }
     }
 
-    /** M10: every state back to unknown, in one commit; touches no key. */
+    /**
+     * tee-hardware-gate M2, T2: stores that [kind] passed the TEE test; [cause] is `probe`. If the commit
+     * fails, the success holds in memory for this process.
+     */
+    @Synchronized
+    fun recordTeePassed(kind: KeyKind, cause: String) {
+        if (kind in _teePassed.value) return
+        _teePassed.value = _teePassed.value + kind
+        prefs.commitEdit("$PREFS/${teeKey(kind)}") { putBoolean(teeKey(kind), true) }
+        Log.i(TAG, "Capabilities: TEE ${kind.name} passed ($cause)")
+    }
+
+    /** M10: every state back to unknown, in one commit; touches no key and no TEE success (tee-hardware-gate M2). */
     @Synchronized
     fun resetAll(cause: String) {
         val old = _states.value
@@ -120,6 +139,13 @@ class HardwareCapabilities(private val context: Context, osBuild: String = Build
         return StrongBoxState.entries.firstOrNull { it.name == name } ?: StrongBoxState.UNKNOWN
     }
 
+    private fun readTeePassed(kind: KeyKind): Boolean = try {
+        prefs.getBoolean(teeKey(kind), false)
+    } catch (e: ClassCastException) {
+        Log.w(TAG, "Capabilities: ${teeKey(kind)} unreadable; treating as not passed", e)
+        false
+    }
+
     private fun readOsBuild(): String? = try {
         prefs.getString(KEY_OS_BUILD, null)
     } catch (e: ClassCastException) {
@@ -133,6 +159,8 @@ class HardwareCapabilities(private val context: Context, osBuild: String = Build
         const val KEY_OS_BUILD = "os_build"
 
         fun stateKey(kind: KeyKind) = "state_${kind.name}"
+
+        fun teeKey(kind: KeyKind) = "tee_passed_${kind.name}"
 
         /** The state as the §3.2 log lines write it. */
         fun word(state: StrongBoxState) = when (state) {

@@ -36,8 +36,8 @@ object ProviderErrors {
         Reason.CredentialExcluded -> CreatePublicKeyCredentialDomException(InvalidStateError())
         Reason.CallerNotVerified, Reason.OriginMismatch -> CreatePublicKeyCredentialDomException(SecurityError())
         Reason.AssetLinksUnavailable -> CreatePublicKeyCredentialDomException(NetworkError())
-        Reason.NoScreenLock, Reason.NotAllowed, Reason.WelcomeNotAccepted, Reason.AppCheckDeclined ->
-            CreatePublicKeyCredentialDomException(NotAllowedError())
+        Reason.NoScreenLock, Reason.NotAllowed, Reason.WelcomeNotAccepted, Reason.AppCheckDeclined,
+        Reason.TeeUnavailable -> CreatePublicKeyCredentialDomException(NotAllowedError())
         else -> CreateCredentialUnknownException()
     }
 
@@ -46,8 +46,8 @@ object ProviderErrors {
         Reason.InvalidRequest -> GetPublicKeyCredentialDomException(DataError())
         Reason.CallerNotVerified, Reason.OriginMismatch -> GetPublicKeyCredentialDomException(SecurityError())
         Reason.AssetLinksUnavailable -> GetPublicKeyCredentialDomException(NetworkError())
-        Reason.NoScreenLock, Reason.NotAllowed, Reason.KeyInvalidated, Reason.AppCheckDeclined ->
-            GetPublicKeyCredentialDomException(NotAllowedError())
+        Reason.NoScreenLock, Reason.NotAllowed, Reason.KeyInvalidated, Reason.AppCheckDeclined,
+        Reason.TeeUnavailable -> GetPublicKeyCredentialDomException(NotAllowedError())
         Reason.CredentialNotFound -> NoCredentialException()
         else -> GetCredentialUnknownException()
     }
@@ -91,6 +91,7 @@ object ProviderErrors {
         Reason.KeyGenerationFailed -> R.string.error_key_generation_failed
         Reason.CredentialNotFound -> R.string.error_credential_not_found
         Reason.WelcomeNotAccepted -> R.string.error_welcome_not_accepted
+        Reason.TeeUnavailable -> R.string.error_tee_unavailable
         Reason.Internal -> R.string.error_internal
     }
 

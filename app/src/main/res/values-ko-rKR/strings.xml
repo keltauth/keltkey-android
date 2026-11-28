@@ -35,6 +35,7 @@
     <string name="error_key_generation_failed">KeltKey에서 휴대전화의 StrongBox 또는 TEE에 키를 만들 수 없습니다. 다시 시도하세요.</string>
     <string name="error_credential_not_found">이 패스키는 더 이상 KeltKey에 없습니다.</string>
     <string name="error_welcome_not_accepted">패스키를 만들기 전에 KeltKey를 열고 이 휴대전화 없이도 로그인할 수 있음을 확인하세요.</string>
+    <string name="error_tee_unavailable">이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)이 KeltKey 테스트를 통과하지 못했으므로 KeltKey가 이 휴대전화에서 패스키를 만들거나 사용할 수 없습니다. 자세한 내용을 보려면 KeltKey를 여세요.</string>
     <string name="error_internal">KeltKey에서 문제가 발생했습니다. 다시 시도하세요.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -487,4 +488,10 @@
     <string name="settings_app_checks_label">허용된 앱 확인</string>
     <string name="settings_app_checks_reset">재설정</string>
     <string name="settings_app_checks_reset_a11y">허용된 앱 확인 재설정</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)을 테스트하는 중…</string>
+    <string name="tee_gate_heading">TEE를 사용할 수 없음</string>
+    <string name="tee_gate">%1$s 앱은 패스키의 비공개 키와 TOTP 코드의 비밀 키를 안전하게 보관하기 위해 이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)이 필요합니다. 이 휴대전화에서는 TEE가 %1$s 앱이 시작할 때 실행하는 테스트를 통과하지 못했으므로 %1$s 앱을 사용할 수 없습니다.</string>
+    <string name="tee_gate_hint">%1$s 앱은 휴대전화를 다시 시작한 후와 같이 다음에 시작할 때 테스트를 다시 실행합니다. 테스트가 계속 실패하면 Android 업데이트를 확인하거나 휴대전화 제조업체에 휴대전화의 TEE가 Android 요구사항대로 작동하는지 문의하세요.</string>
 </resources>

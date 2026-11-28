@@ -11,7 +11,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Startup cleanup of temporary aliases (totp-codes M11, T10, §5.4): deletes every `kt_` alias
- * that no `totp_entries` row names. Started once per process by `MainActivity.onCreate`;
+ * that no `totp_entries` row names. Started once per process by `MainActivity.onCreate`, or by
+ * `TeeGate.startProbe` for a provider query or selection activity (tee-hardware-gate T9);
  * [TotpImporter] awaits [done] before it creates an alias, so no key of an import in progress is
  * deleted. [done] completes in `finally`, so a failure (logged WARN) never blocks adding.
  */

@@ -31,6 +31,8 @@ class AuthenticatorException(
         WelcomeNotAccepted,
         /** The user declined the app check of a native caller (network-on-request T7). */
         AppCheckDeclined,
+        /** The TEE gate is closed: a TEE test failed in this process (tee-hardware-gate M5, T9). */
+        TeeUnavailable,
         Internal,
     }
 }

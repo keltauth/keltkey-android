@@ -33,6 +33,7 @@
     <string name="error_key_generation_failed">KeltKey konnte keinen Schlüssel in der StrongBox oder der TEE des Smartphones erstellen. Bitte versuche es noch einmal.</string>
     <string name="error_credential_not_found">Dieser Passkey ist in KeltKey nicht mehr verfügbar.</string>
     <string name="error_welcome_not_accepted">Bevor du einen Passkey erstellst, öffne KeltKey und bestätige, dass du dich auch ohne dieses Smartphone anmelden kannst.</string>
+    <string name="error_tee_unavailable">Die vertrauenswürdige Ausführungsumgebung (TEE) dieses Smartphones hat den Test von KeltKey nicht bestanden. Deshalb kann KeltKey auf diesem Smartphone keine Passkeys erstellen oder verwenden. Öffne KeltKey, um mehr zu erfahren.</string>
     <string name="error_internal">In KeltKey ist ein Fehler aufgetreten. Bitte versuche es noch einmal.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -501,4 +502,10 @@
     <string name="settings_app_checks_label">Erlaubte App-Prüfungen</string>
     <string name="settings_app_checks_reset">Zurücksetzen</string>
     <string name="settings_app_checks_reset_a11y">Erlaubte App-Prüfungen zurücksetzen</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Die vertrauenswürdige Ausführungsumgebung (TEE) dieses Smartphones wird getestet…</string>
+    <string name="tee_gate_heading">TEE nicht verfügbar</string>
+    <string name="tee_gate">%1$s braucht die vertrauenswürdige Ausführungsumgebung (TEE) dieses Smartphones, um die Schlüssel von Passkeys und TOTP-Codes sicher aufzubewahren. Auf diesem Smartphone hat die TEE den Test nicht bestanden, den %1$s beim Start ausführt. Deshalb kann %1$s nicht verwendet werden.</string>
+    <string name="tee_gate_hint">%1$s wiederholt den Test beim nächsten Start, zum Beispiel nachdem du das Smartphone neu gestartet hast. Wenn er weiterhin fehlschlägt, suche nach einem Android-Update oder frage den Hersteller des Smartphones, ob die TEE des Smartphones so funktioniert, wie Android es verlangt.</string>
 </resources>

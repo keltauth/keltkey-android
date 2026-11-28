@@ -35,6 +35,7 @@
     <string name="error_key_generation_failed">KeltKey 無法在手機的 StrongBox 或 TEE 中建立金鑰。請再試一次。</string>
     <string name="error_credential_not_found">KeltKey 中已沒有這個密碼金鑰。</string>
     <string name="error_welcome_not_accepted">建立密碼金鑰前，請先開啟 KeltKey，並確認你即使沒有這支手機也能登入。</string>
+    <string name="error_tee_unavailable">這支手機的受信任的執行環境 (TEE) 未通過 KeltKey 的測試，因此 KeltKey 無法在這支手機上建立或使用密碼金鑰。請開啟 KeltKey 瞭解詳情。</string>
     <string name="error_internal">KeltKey 發生錯誤，請再試一次。</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -487,4 +488,10 @@
     <string name="settings_app_checks_label">已允許的應用程式檢查</string>
     <string name="settings_app_checks_reset">重設</string>
     <string name="settings_app_checks_reset_a11y">重設已允許的應用程式檢查</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">正在測試這支手機的受信任的執行環境 (TEE)…</string>
+    <string name="tee_gate_heading">無法使用 TEE</string>
+    <string name="tee_gate">%1$s 需要使用這支手機的受信任的執行環境 (TEE) 來安全存放密碼金鑰的私密金鑰和 TOTP 驗證碼的金鑰。在這支手機上，TEE 未通過 %1$s 啟動時執行的測試，因此無法使用 %1$s。</string>
+    <string name="tee_gate_hint">%1$s 會在下次啟動時再次執行測試，例如在你重新啟動手機後。如果測試仍然失敗，請檢查是否有 Android 更新，或詢問手機製造商這支手機的 TEE 是否按照 Android 的要求運作。</string>
 </resources>

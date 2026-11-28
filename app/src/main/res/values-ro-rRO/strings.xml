@@ -33,6 +33,7 @@
     <string name="error_key_generation_failed">KeltKey nu a putut crea o cheie în StrongBox-ul sau TEE-ul telefonului. Încearcă din nou.</string>
     <string name="error_credential_not_found">Această cheie de acces nu mai este disponibilă în KeltKey.</string>
     <string name="error_welcome_not_accepted">Înainte să creezi o cheie de acces, deschide KeltKey și confirmă că te poți conecta chiar și fără acest telefon.</string>
+    <string name="error_tee_unavailable">Mediul de execuție de încredere (TEE) al acestui telefon nu a trecut testul KeltKey, așa că KeltKey nu poate crea și nici folosi chei de acces pe acest telefon. Deschide KeltKey pentru detalii.</string>
     <string name="error_internal">A apărut o eroare în KeltKey. Încearcă din nou.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -517,4 +518,10 @@
     <string name="settings_app_checks_label">Verificări de aplicații permise</string>
     <string name="settings_app_checks_reset">Resetează</string>
     <string name="settings_app_checks_reset_a11y">Resetează verificările de aplicații permise</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">Se testează mediul de execuție de încredere (TEE) al acestui telefon…</string>
+    <string name="tee_gate_heading">Mediul TEE nu este disponibil</string>
+    <string name="tee_gate">Aplicația %1$s are nevoie de mediul de execuție de încredere (TEE) al acestui telefon pentru a păstra în siguranță cheile private ale cheilor de acces și cheile secrete ale codurilor TOTP. Pe acest telefon, TEE-ul nu a trecut testul pe care aplicația %1$s îl rulează la pornire, așa că aplicația %1$s nu poate fi folosită.</string>
+    <string name="tee_gate_hint">Aplicația %1$s repetă testul la următoarea pornire, de exemplu după ce repornești telefonul. Dacă testul eșuează în continuare, caută o actualizare Android sau întreabă producătorul telefonului dacă TEE-ul acestuia funcționează așa cum cere Android.</string>
 </resources>

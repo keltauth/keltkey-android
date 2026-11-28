@@ -39,6 +39,7 @@
     <string name="error_key_generation_failed">האפליקציה KeltKey לא הצליחה ליצור מפתח ב-StrongBox או ב-TEE של הטלפון. צריך לנסות שוב.</string>
     <string name="error_credential_not_found">מפתח הגישה הזה כבר לא זמין ב-KeltKey.</string>
     <string name="error_welcome_not_accepted">לפני שיוצרים מפתח גישה, צריך לפתוח את KeltKey ולאשר שאפשר להיכנס לחשבון גם בלי הטלפון הזה.</string>
+    <string name="error_tee_unavailable">סביבת המחשוב האמינה (TEE) של הטלפון הזה לא עברה את הבדיקה של KeltKey, ולכן האפליקציה KeltKey לא יכולה ליצור מפתחות גישה או להשתמש בהם בטלפון הזה. לפרטים נוספים פותחים את KeltKey.</string>
     <string name="error_internal">משהו השתבש ב-KeltKey. צריך לנסות שוב.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -523,4 +524,10 @@
     <string name="settings_app_checks_label">בדיקות אפליקציות מורשות</string>
     <string name="settings_app_checks_reset">איפוס</string>
     <string name="settings_app_checks_reset_a11y">איפוס בדיקות האפליקציות המורשות</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">מתבצעת בדיקה של סביבת המחשוב האמינה (TEE) של הטלפון הזה…</string>
+    <string name="tee_gate_heading">ה-TEE לא זמין</string>
+    <string name="tee_gate">האפליקציה %1$s צריכה את סביבת המחשוב האמינה (TEE) של הטלפון הזה כדי לשמור בבטחה את המפתחות הפרטיים של מפתחות הגישה ואת המפתחות הסודיים של קודי ה-TOTP. בטלפון הזה ה-TEE לא עבר את הבדיקה שהאפליקציה %1$s מריצה כשהיא נפתחת, ולכן אי אפשר להשתמש באפליקציה %1$s.</string>
+    <string name="tee_gate_hint">האפליקציה %1$s תריץ את הבדיקה שוב בפעם הבאה שהיא תיפתח, למשל אחרי שמפעילים מחדש את הטלפון. אם הבדיקה ממשיכה להיכשל, כדאי לבדוק אם יש עדכון ל-Android או לשאול את יצרן הטלפון אם ה-TEE שלו פועל לפי הדרישות של Android.</string>
 </resources>

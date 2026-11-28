@@ -33,6 +33,7 @@
     <string name="error_key_generation_failed">A KeltKey nem tudott kulcsot létrehozni a telefon StrongBoxában vagy TEE-jében. Próbálja újra.</string>
     <string name="error_credential_not_found">Ez az azonosítókulcs már nem érhető el a KeltKey alkalmazásban.</string>
     <string name="error_welcome_not_accepted">Mielőtt azonosítókulcsot hozna létre, nyissa meg a KeltKey alkalmazást, és erősítse meg, hogy e telefon nélkül is be tud jelentkezni.</string>
+    <string name="error_tee_unavailable">A telefon megbízható végrehajtási környezete (TEE) nem ment át a KeltKey tesztjén, ezért a KeltKey ezen a telefonon sem létrehozni, sem használni nem tud azonosítókulcsokat. A részletekért nyissa meg a KeltKey alkalmazást.</string>
     <string name="error_internal">Hiba történt a KeltKey alkalmazásban. Próbálja újra.</string>
 
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
@@ -501,4 +502,10 @@
     <string name="settings_app_checks_label">Engedélyezett alkalmazás-ellenőrzések</string>
     <string name="settings_app_checks_reset">Visszaállítás</string>
     <string name="settings_app_checks_reset_a11y">Engedélyezett alkalmazás-ellenőrzések visszaállítása</string>
+
+    <!-- TEE gate (tee-hardware-gate §10) -->
+    <string name="tee_gate_testing">A telefon megbízható végrehajtási környezetének (TEE) tesztelése…</string>
+    <string name="tee_gate_heading">A TEE nem érhető el</string>
+    <string name="tee_gate">A(z) %1$s alkalmazásnak szüksége van a telefon megbízható végrehajtási környezetére (TEE), hogy biztonságosan tárolja az azonosítókulcsok és a TOTP-kódok titkos kulcsait. Ezen a telefonon a TEE nem ment át azon a teszten, amelyet a(z) %1$s alkalmazás indításkor futtat, ezért a(z) %1$s alkalmazás nem használható.</string>
+    <string name="tee_gate_hint">A(z) %1$s alkalmazás a következő indításkor újra lefuttatja a tesztet, például miután újraindította a telefont. Ha a teszt továbbra is sikertelen, keressen Android-frissítést, vagy kérdezze meg a telefon gyártóját, hogy a telefon TEE-je az Android előírásai szerint működik-e.</string>
 </resources>

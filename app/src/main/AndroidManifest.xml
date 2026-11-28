@@ -19,6 +19,11 @@
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
+    <!-- Required (tee-hardware-gate M9): a Keystore backed by an isolated execution environment (TEE). Google Play shows
+         KeltKey only to phones that declare it; a sideload install is not checked, so the TEE gate stays. -->
+    <uses-feature
+        android:name="android.hardware.hardware_keystore"
+        android:required="true" />
 
     <application
         android:name=".KeltKeyApplication"

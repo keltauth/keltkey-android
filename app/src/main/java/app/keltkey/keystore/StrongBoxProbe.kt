@@ -2,6 +2,7 @@ package app.keltkey.keystore
 
 import android.security.KeyStoreException
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.security.keystore.KeyProtection
 import android.util.Log
@@ -29,16 +30,19 @@ import java.security.spec.X509EncodedKeySpec
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.crypto.Mac
 import javax.crypto.SecretKey
+import javax.crypto.SecretKeyFactory
 
 /** Progress of a probe run: [done] of [total] kinds tested. */
 data class ProbeProgress(val done: Int, val total: Int)
 
 /**
- * The background StrongBox probe (strongbox-self-test M7, M9; T4–T6; §4). Tests every kind that is
- * unknown when a run starts with keys that need no user authentication, records the outcomes with
- * cause `probe` and deletes every probe key. Its aliases start with `kt_probe_`, so
- * [TotpKeyCleanup] removes a key left by a process death; a run awaits [TotpKeyCleanup.done] before
- * it creates one. Runs on the app scope under a [Mutex].
+ * The background StrongBox probe (strongbox-self-test M7, M9; T4–T6; §4), which also runs the TEE test
+ * (tee-hardware-gate M1, M3, T3, T4; §4). A run first tests in the TEE every kind without a stored TEE
+ * success, stores each success and stops at the first failure, which sets [teeFailed] for the rest of the
+ * process. Then it tests in StrongBox every kind that is unknown when the run starts and records the
+ * outcomes with cause `probe`. All probe keys need no user authentication and are deleted. Their aliases start with
+ * `kt_probe_`, so [TotpKeyCleanup] removes a key left by a process death; a run awaits
+ * [TotpKeyCleanup.done] before it creates one. Runs on the app scope under a [Mutex].
  */
 class StrongBoxProbe(
     private val capabilities: HardwareCapabilities,
@@ -63,13 +67,18 @@ class StrongBoxProbe(
     /** True from the call of [start] or [retest] until its run ended, so `awaitKnown` never sees a gap. */
     val running: StateFlow<Boolean> = _running.asStateFlow()
 
+    private val _teeFailed = MutableStateFlow(false)
+
+    /** True once a TEE test failed in this process (tee-hardware-gate M2, M3); never reset, never stored. */
+    val teeFailed: StateFlow<Boolean> = _teeFailed.asStateFlow()
+
     /** Idempotent per process: only the first call launches a run (T6). */
     fun start() {
         if (!started.compareAndSet(false, true)) return
         launchRun()
     }
 
-    /** M10: every state back to unknown at once, then a run; it waits for an active run. */
+    /** M10: every StrongBox state back to unknown at once, then a run; it waits for an active run. */
     fun retest() {
         capabilities.resetAll("retest")
         launchRun()
@@ -94,6 +103,24 @@ class StrongBoxProbe(
 
     private suspend fun run() {
         cleanup.done.await()
+        runTee()                           // tee-hardware-gate T3: before the StrongBox phase and its early returns
+        runStrongBox()
+    }
+
+    /** tee-hardware-gate M1, M2, M3, T3: the kinds without a stored TEE success; stops at the first failure. */
+    private fun runTee() {
+        for (kind in teeKindsToTest(capabilities.teePassed.value)) {
+            if (probe(kind, strongBox = false) == Outcome.PASSED) {
+                capabilities.recordTeePassed(kind, "probe")
+            } else {
+                _teeFailed.value = true
+                Log.w(TAG, "TeeGate: the TEE test failed for ${kind.name}; the gate is closed until the next start")
+                return
+            }
+        }
+    }
+
+    private suspend fun runStrongBox() {
         val kinds = KeyKind.entries.filter { capabilities.state(it) == StrongBoxState.UNKNOWN }
         if (kinds.isEmpty()) return
         if (!hasStrongBox) {
@@ -103,7 +130,7 @@ class StrongBoxProbe(
         try {
             kinds.forEachIndexed { i, kind ->
                 _progress.value = ProbeProgress(i, kinds.size)
-                val outcome = withContext(Dispatchers.IO) { probe(kind) }
+                val outcome = withContext(Dispatchers.IO) { probe(kind, strongBox = true) }
                 capabilities.record(kind, outcome, "probe")
             }
         } finally {
@@ -111,33 +138,41 @@ class StrongBoxProbe(
         }
     }
 
-    /** One kind; logs its result even when the state is frozen (R5.2). Never throws. */
-    private fun probe(kind: KeyKind): Outcome {
+    /**
+     * One kind in StrongBox ([strongBox]) or in the TEE (tee-hardware-gate T4); logs its result even when
+     * the state is frozen (R5.2). Never throws.
+     */
+    private fun probe(kind: KeyKind, strongBox: Boolean): Outcome {
         val algorithm = when (kind) {
             KeyKind.PASSKEY -> null
             KeyKind.HMAC_SHA1 -> TotpAlgorithm.SHA1
             KeyKind.HMAC_SHA256 -> TotpAlgorithm.SHA256
             KeyKind.HMAC_SHA512 -> TotpAlgorithm.SHA512
         }
+        val prefix = if (strongBox) ALIAS_PREFIX else TEE_ALIAS_PREFIX
         val alias = if (algorithm == null) {
-            "${ALIAS_PREFIX}ec_${suffix()}"
+            "${prefix}ec_${suffix()}"
         } else {
-            "${ALIAS_PREFIX}${algorithm.name.lowercase()}_${suffix()}"
+            "${prefix}${algorithm.name.lowercase()}_${suffix()}"
         }
+        val label = if (strongBox) kind.name else "TEE ${kind.name}"
         return try {
-            val passed = if (algorithm == null) probeEc(alias) else probeHmac(alias, algorithm)
+            val passed = if (algorithm == null) probeEc(alias, strongBox) else probeHmac(alias, algorithm, strongBox)
             if (passed) {
-                Log.i(TAG, "Probe: ${kind.name} ${Outcome.PASSED}")
+                Log.i(TAG, "Probe: $label ${Outcome.PASSED}")
                 Outcome.PASSED
             } else {
-                Log.i(TAG, "Probe: ${kind.name} ${Outcome.FAILED_FINAL} (mismatch)")
+                Log.i(TAG, "Probe: $label ${Outcome.FAILED_FINAL} (mismatch)")
                 Outcome.FAILED_FINAL
             }
+        } catch (e: SoftwareLevel) {
+            Log.i(TAG, "Probe: $label ${Outcome.FAILED_FINAL} (software key, level=${e.level})")
+            Outcome.FAILED_FINAL
         } catch (e: Exception) {
             val outcome = outcomeOf(e)
             Log.i(
                 TAG,
-                "Probe: ${kind.name} $outcome (${e.javaClass.simpleName}, code=${code(e)}, transient=${isTransient(e)})",
+                "Probe: $label $outcome (${e.javaClass.simpleName}, code=${code(e)}, transient=${isTransient(e)})",
             )
             outcome
         } finally {
@@ -145,16 +180,23 @@ class StrongBoxProbe(
         }
     }
 
-    /** An EC P-256 signing key in StrongBox; the signature is verified in software. */
-    private fun probeEc(alias: String): Boolean {
+    /**
+     * An EC P-256 signing key in StrongBox, or in the TEE with its level checked first (tee-hardware-gate T4);
+     * the signature is verified in software.
+     */
+    private fun probeEc(alias: String, strongBox: Boolean): Boolean {
         val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
             .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
             .setDigests(KeyProperties.DIGEST_SHA256)
-            .setIsStrongBoxBacked(true)
+            .setIsStrongBoxBacked(strongBox)
             .build()
         val pair = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, ANDROID_KEYSTORE).run {
             initialize(spec)
             generateKeyPair()
+        }
+        if (!strongBox) {
+            val private = pair.private
+            requireSecureLevel(KeyFactory.getInstance(private.algorithm, ANDROID_KEYSTORE).getKeySpec(private, KeyInfo::class.java))
         }
         val message = ByteArray(32).also(random::nextBytes)
         val signature = Signature.getInstance(HardwareKeyStore.SIGNATURE_ALGORITHM).run {
@@ -172,8 +214,11 @@ class StrongBoxProbe(
         }
     }
 
-    /** A random secret of T5's length imported into StrongBox; the HMAC is compared with software (T10). */
-    private fun probeHmac(alias: String, algorithm: TotpAlgorithm): Boolean {
+    /**
+     * A random secret of T5's length imported into StrongBox, or into the TEE with its level checked first
+     * (tee-hardware-gate T4); the HMAC is compared with software (T10).
+     */
+    private fun probeHmac(alias: String, algorithm: TotpAlgorithm, strongBox: Boolean): Boolean {
         val length = when (algorithm) {
             TotpAlgorithm.SHA1 -> 20
             TotpAlgorithm.SHA256 -> 32
@@ -185,11 +230,14 @@ class StrongBoxProbe(
         try {
             val protection = KeyProtection.Builder(KeyProperties.PURPOSE_SIGN)
                 .setDigests(algorithm.digest)
-                .setIsStrongBoxBacked(true)
+                .setIsStrongBoxBacked(strongBox)
                 .build()
             val ks = keyStore()
             ks.setEntry(alias, KeyStore.SecretKeyEntry(secret), protection)
             val key = ks.getKey(alias, null) as SecretKey
+            if (!strongBox) {
+                requireSecureLevel(SecretKeyFactory.getInstance(key.algorithm, ANDROID_KEYSTORE).getKeySpec(key, KeyInfo::class.java) as KeyInfo)
+            }
             val message = ByteArray(8).also(random::nextBytes)
             hardware = Mac.getInstance(algorithm.jcaName).apply { init(key) }.doFinal(message)
             software = TotpKeyStore.softwareHmac(secret, message)
@@ -200,6 +248,22 @@ class StrongBoxProbe(
             software?.fill(0)
         }
     }
+
+    /**
+     * tee-hardware-gate T4: the levels `HardwareKeyStore.enforceHardware` and `TotpKeyStore.import` accept;
+     * any other level throws [SoftwareLevel] before the key is used.
+     */
+    private fun requireSecureLevel(info: KeyInfo) {
+        when (info.securityLevel) {
+            KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT,
+            KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE,
+            KeyProperties.SECURITY_LEVEL_STRONGBOX -> Unit
+            else -> throw SoftwareLevel(info.securityLevel)
+        }
+    }
+
+    /** A TEE probe key that is not in secure hardware (tee-hardware-gate T4). */
+    private class SoftwareLevel(val level: Int) : Exception("key is not in secure hardware")
 
     private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
 
@@ -230,5 +294,6 @@ class StrongBoxProbe(
         const val TAG = "KeltKey"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val ALIAS_PREFIX = "kt_probe_"
+        const val TEE_ALIAS_PREFIX = "kt_probe_tee_"
     }
 }

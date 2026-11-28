@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import app.keltkey.data.StartView
+import app.keltkey.keystore.TeeGateState
 
 /**
  * What the app knows about whether KeltKey is turned on (welcome-gate-info-page M11, T8): [Unknown]
@@ -14,11 +15,11 @@ import app.keltkey.data.StartView
 enum class ProviderState { Enabled, Disabled, Unknown, NoCredentialManager }
 
 /**
- * The main activity's destinations (setup-settings-info-tabs T2). The gate screens [SCREEN_LOCK],
+ * The main activity's destinations (setup-settings-info-tabs T2). The gate screens [TEE_GATE], [SCREEN_LOCK],
  * [NO_CREDENTIAL_MANAGER], [WELCOME] and [SETUP] are shown, never requested for their own sake.
  * [MAIN] is the Passkeys, the Codes or the Settings tab, chosen by a separate [MainView].
  */
-enum class AppScreen { SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
+enum class AppScreen { TEE_GATE, SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
 
 /** The tabs of [AppScreen.MAIN], in the order of the navigation bar (setup-settings-info-tabs M7, T3). */
 enum class MainView { PASSKEYS, CODES, SETTINGS }
@@ -26,8 +27,14 @@ enum class MainView { PASSKEYS, CODES, SETTINGS }
 /** The tabs of the Info page, in their order (setup-settings-info-tabs M10, T4). */
 enum class InfoTab { KELTKEY, PASSKEYS, CODES }
 
-/** What the gates depend on (setup-settings-info-tabs M2, T2). */
-data class Gates(val deviceSecure: Boolean, val accepted: Boolean, val provider: ProviderState, val setupDone: Boolean)
+/** What the gates depend on (setup-settings-info-tabs M2, T2; tee-hardware-gate T8). */
+data class Gates(
+    val deviceSecure: Boolean,
+    val accepted: Boolean,
+    val provider: ProviderState,
+    val setupDone: Boolean,
+    val tee: TeeGateState,
+)
 
 /**
  * Setup is pending while KeltKey is not known to be on and setup was never done after acceptance
@@ -37,10 +44,12 @@ fun setupPending(g: Gates): Boolean =
     g.accepted && !g.setupDone && (g.provider == ProviderState.Disabled || g.provider == ProviderState.Unknown)
 
 /**
- * The first gate that applies, in the order of setup-settings-info-tabs M2 (Credential Manager,
- * screen lock, Welcome, setup), or null once all are passed (T2).
+ * The first gate that applies, in the order of tee-hardware-gate M4 (the TEE gate first) and
+ * setup-settings-info-tabs M2 (Credential Manager, screen lock, Welcome, setup), or null once all are
+ * passed (T2).
  */
 fun gateScreen(g: Gates): AppScreen? = when {
+    g.tee != TeeGateState.OPEN -> AppScreen.TEE_GATE
     g.provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
     !g.deviceSecure -> AppScreen.SCREEN_LOCK
     !g.accepted -> AppScreen.WELCOME
