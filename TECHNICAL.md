@@ -6,7 +6,7 @@ This file is for developers and maintainers: how KeltKey is built, how it works 
 
 You need either **Android Studio** (latest stable) or **JDK 17+ plus the Android SDK**. The build itself runs on Java 25, set in `gradle/gradle-daemon-jvm.properties`: Gradle uses an installed Java 25, or downloads one through foojay.io on the first build if none is installed.
 
-- **Android Studio:** *File › Open* the repository folder, wait for the Gradle sync, then *Run ▶* (the dev build with logging). The shared run configuration *installDev without logging* (in `.run/`) installs the dev build without logging.
+- **Android Studio:** *File › Open* the repository folder, wait for the Gradle sync, then *Run ▶* (the dev build with logging). The four shared run configurations in `.run/` install the dev build with or without logging and set or remove the TEE gate's bypass file on the emulator (see [Emulator](#emulator), step 4).
 - **Command line:** tell Gradle where the SDK is, either with `ANDROID_HOME` or a `local.properties` file (never committed) containing `sdk.dir=/path/to/android-sdk`. Then:
 
   ```sh
@@ -36,12 +36,16 @@ The emulator serves UI work and the check that KeltKey refuses software keys. Ev
 
 2. In the emulator's *Settings › Security*, set a screen lock and enrol a fingerprint. Each time the enrolment, or later a biometric prompt, asks for a touch, run `adb -e emu finger touch 1`.
 3. Build and install a key-less build: `./gradlew installDev` without the `KELTKEY_DEV_*` variables. On a new machine the first run only creates the default debug keystore and stops with "Created the default debug keystore. Run the build again; it now gets its app id from this key. (Or run ./gradlew prepareDebugKeystore first.)"; run it again (fork-ready-builds M11). The app is "KeltKey ‹khash7›", package `localhost.keltkey.k‹khash7›` (`adb shell pm list packages | grep keltkey`).
-4. Create the TEE gate's bypass file, then start KeltKey (replace ‹package› with the installed package):
+4. Create the TEE gate's bypass file and start KeltKey, in one of three ways:
 
-   ```sh
-   adb shell "mkdir -p /sdcard/Android/data/‹package›/files && touch /sdcard/Android/data/‹package›/files/bypass_tee_gate"
-   adb shell am force-stop ‹package›   # the next start reads it
-   ```
+   - **Android Studio:** choose one of the four shared run configurations from `.run/` in the run configuration list and click *Run ▶*: *Emulator, with logging, with bypass file*, *Emulator, without logging, with bypass file*, or one of the two *… without bypass file*, which remove the file so that the TEE gate shows. Each runs `installDev` with `LOGGING` set to `on` or `off` as its *Before launch* task, then the script below. They are *Shell Script* run configurations: they need the *Shell Script* plugin, which is bundled and on by default (*Settings › Plugins*), and Android Studio Panda 1 | 2025.3.1 or newer, because older versions ignore the `LOGGING` variable of the *Before launch* task and install the build with logging. `installDev` installs on every connected device, as *Run ▶* does; the bypass file goes to the emulator only.
+   - **Script:** after `./gradlew installDev`, run `docs/scripts/emulator-tee-bypass.sh set`; `remove` deletes the file. The script changes only the emulator (`adb -e`) and finds `adb` even when it is not on `PATH`: in `$ANDROID_HOME/platform-tools`, then under `sdk.dir` of `local.properties`, then in `~/Library/Android/sdk` (macOS) and `~/Android/Sdk` (Linux), then on `PATH`. It acts on every KeltKey dev build installed on the emulator (`localhost.keltkey.k‹khash7›`, `invalid.keltkey.pr‹n›.k‹khash7›`, and `‹APPLICATION_ID›.dev` for each folder in `app/signing-certificates/`), or on the package given as second argument (`… set ‹package›`). Then it force-stops and starts each package and prints what it did. Without an emulator, `adb` or a dev build it exits with status 1.
+   - **By hand** (replace ‹package› with the installed package):
+
+     ```sh
+     adb shell "mkdir -p /sdcard/Android/data/‹package›/files && touch /sdcard/Android/data/‹package›/files/bypass_tee_gate"
+     adb shell am force-stop ‹package›   # the next start reads it
+     ```
 
 5. Turn KeltKey on under *Settings › Passwords, passkeys & accounts*.
 
