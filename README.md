@@ -174,7 +174,7 @@ Your keys cannot be backed up. **Make sure you can sign in to every account you 
 - **Screenshots** are blocked while a code is shown.
 - **System log.** The version from Google Play writes no messages to Android's system log. Versions for testing write diagnostic messages. Info › *KeltKey* › *Version* shows which one you have.
 
-The [technical README](TECHNICAL.md#security-model) has the details.
+The [technical README](TECHNICAL.md#security-model) has the details. To report a security vulnerability, see the [security policy](SECURITY.md).
 
 ## Tested with
 
