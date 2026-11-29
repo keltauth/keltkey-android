@@ -1,9 +1,9 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="installDev without logging" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="Phone, with logging" type="GradleRunConfiguration" factoryName="Gradle">
     <ExternalSystemSettings>
       <option name="env">
         <map>
-          <entry key="LOGGING" value="off" />
+          <entry key="LOGGING" value="on" />
         </map>
       </option>
       <option name="executionName" />

@@ -6,7 +6,7 @@ This file is for developers and maintainers: how KeltKey is built, how it works 
 
 You need either **Android Studio** (latest stable) or **JDK 17+ plus the Android SDK**. The build itself runs on Java 25, set in `gradle/gradle-daemon-jvm.properties`: Gradle uses an installed Java 25, or downloads one through foojay.io on the first build if none is installed.
 
-- **Android Studio:** *File › Open* the repository folder, wait for the Gradle sync, then *Run ▶* (the dev build with logging). The shared run configuration *installDev without logging* (in `.run/`) installs the dev build without logging. The four shared *Emulator, …* run configurations, also in `.run/`, install the dev build with or without logging and set or remove the TEE gate's bypass file on the emulator (see [Emulator](#emulator), step 4).
+- **Android Studio:** *File › Open* the repository folder, wait for the Gradle sync, then *Run ▶* (the dev build with logging). The shared run configurations *Phone, with logging* and *Phone, without logging* (in `.run/`) install the dev build with or without logging on every connected device and leave the TEE gate's bypass file alone. The four shared *Emulator, …* run configurations, also in `.run/`, install the dev build with or without logging and set or remove the TEE gate's bypass file on the emulator (see [Emulator](#emulator), step 4).
 - **Command line:** tell Gradle where the SDK is, either with `ANDROID_HOME` or a `local.properties` file (never committed) containing `sdk.dir=/path/to/android-sdk`. Then:
 
   ```sh
