@@ -383,4 +383,10 @@ The trash icons (`app/src/main/res/drawable/ic_auto_delete.xml`, `ic_delete_fore
 
 QR codes are decoded with [ZXing](https://github.com/zxing/zxing) (`com.google.zxing:core`) and the camera is driven by [CameraX](https://developer.android.com/jetpack/androidx/releases/camera), both under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); CameraX's `camera-core` includes code from libyuv under the BSD 3-Clause License.
 
-The Info page's *KeltKey* tab shows, under *Open-source licenses*, the license texts, every open-source component the app ships with its license (libyuv in its own line), and the contents of their NOTICE files. The list is generated at build time by the [AboutLibraries](https://github.com/mikepenz/AboutLibraries) Gradle plugin; the app contains no AboutLibraries library.
+The Info page's *KeltKey* tab shows, under *Open-source licenses*, the license texts, every open-source component the app ships with its license, and the contents of their NOTICE files. The list is generated at build time by the [AboutLibraries](https://github.com/mikepenz/AboutLibraries) Gradle plugin; the app contains no AboutLibraries library.
+
+- **Licenses with a copyright line of their own** (MIT and the BSD licenses, whose text names the copyright holder of a single product): every component under such a license gets its own entry, headed "‹license› · ‹component›", with the original license file from its artifact (`.jar`, `.aar` or a `.jar` inside an `.aar`). The build copies the file byte for byte into the raw resource `third_party_licenses.json`, next to `third_party_notices.json`, and fails when such a component's artifact has no such file. The texts for these licenses under `app/aboutlibraries/licenses/` exist only for AboutLibraries' offline mode and are never shown.
+- **The one exception is libyuv in `camera-core`:** camera-core's artifact contains no libyuv license file. libyuv's license is checked in as `app/aboutlibraries/licenses/BSD-3-Clause.json` and shown in its own line, "libyuv (in Camera Core)".
+- **The Apache License 2.0** text is shown once for all its components.
+
+The collecting logic is in `buildSrc` (`LicenseFiles.kt`); the app's unit tests compile and test it too.

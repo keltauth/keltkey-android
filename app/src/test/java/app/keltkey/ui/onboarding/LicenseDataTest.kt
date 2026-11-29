@@ -1,5 +1,7 @@
 package app.keltkey.ui.onboarding
 
+import app.keltkey.buildlogic.EXEMPT_FROM_ORIGINAL_FILE
+import app.keltkey.buildlogic.isLicenseText
 import java.io.File
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -9,10 +11,12 @@ import org.junit.Test
 /**
  * Guards the release variant's generated license data (setup-settings-info-tabs T20, §9.3, §10): every
  * shipped `implementation` dependency is listed, every named license has its text, the Apache License 2.0
- * text, KeltKey's MIT text and the Material Symbols entry are there, every license text other than the
- * generic ones belongs to exactly one component named in its heading (T21: BSD-3-Clause comes from camera-core
- * and is shown as the libyuv line), no AboutLibraries artifact is listed, and every notice belongs to a listed part. The paths come from the
- * system properties set in app/build.gradle.kts; the unit tests run in the app module's directory.
+ * text, KeltKey's MIT text and the Material Symbols entry are there, every part naming MIT or a BSD license has
+ * its original license file (except libyuv's BSD-3-Clause in camera-core, T21, shown as the libyuv line), every
+ * license text other than the generic ones belongs to exactly one component named in its heading, the generic
+ * MIT and BSD texts are never shown, no AboutLibraries artifact is listed, and every notice belongs to a listed
+ * part. The paths come from the system properties set in app/build.gradle.kts; the unit tests run in the app
+ * module's directory.
  */
 class LicenseDataTest {
 
@@ -25,6 +29,14 @@ class LicenseDataTest {
         (0 until array.length()).map { array.getJSONObject(it) }
     }
     private val uniqueIds by lazy { libraries.map { it.getString("uniqueId") }.toSet() }
+    private val originalsJson by lazy { File(licenseTextsDir, "third_party_licenses.json").readText() }
+    private val originals by lazy {
+        val array = JSONObject(originalsJson).getJSONArray("licenses")
+        (0 until array.length()).map { array.getJSONObject(it) }
+    }
+    private val info by lazy {
+        parseLicenseInfo(aboutLibrariesFile.readText(), File(licenseTextsDir, "third_party_notices.json").readText(), originalsJson)
+    }
 
     private fun generatedFile(property: String): File {
         val path = System.getProperty(property) ?: throw AssertionError("System property $property is not set; run the tests through Gradle")
@@ -87,16 +99,33 @@ class LicenseDataTest {
     }
 
     @Test
-    fun `BSD-3-Clause is named only by camera-core in the generated data`() {
-        // Its checked-in text carries libyuv's copyright line, which fits only camera-core (T21).
-        val users = libraries.filter { "BSD-3-Clause" in licenseIds(it) }.map { it.getString("uniqueId") }
-        assertEquals(listOf("androidx.camera:camera-core"), users)
+    fun `every part naming a license with its own copyright line has its original license file`() {
+        for (library in libraries) {
+            val uniqueId = library.getString("uniqueId")
+            for (id in licenseIds(library).filter(::hasOwnCopyrightLine)) {
+                val own = originals.filter { it.getString("uniqueId") == uniqueId && it.getString("licenseId") == id }
+                if (uniqueId to id == EXEMPT_FROM_ORIGINAL_FILE) {
+                    assertTrue("$uniqueId has an original $id file, but is exempt", own.isEmpty())
+                    continue
+                }
+                assertTrue("$uniqueId names $id but has no original license file", own.isNotEmpty())
+                for (entry in own) {
+                    assertTrue("${entry.getString("path")} of $uniqueId is no $id text", isLicenseText(id, entry.getString("content").toByteArray()))
+                }
+            }
+        }
+        for (entry in originals) {
+            val uniqueId = entry.getString("uniqueId")
+            val library = libraries.singleOrNull { it.getString("uniqueId") == uniqueId }
+                ?: throw AssertionError("original license file of $uniqueId belongs to no listed part")
+            assertTrue("$uniqueId does not name ${entry.getString("licenseId")}", entry.getString("licenseId") in licenseIds(library))
+        }
     }
 
     @Test
     fun `every license text other than the generic ones is labelled with exactly one component`() {
-        val info = parseLicenseInfo(aboutLibrariesFile.readText(), File(licenseTextsDir, "third_party_notices.json").readText())
         val genericNames = GENERIC_LICENSE_IDS.map { licenses.getJSONObject(it).getString("name") }.toSet()
+        val componentNames = COMPONENT_LICENSES.map(ComponentLicense::name).toSet()
         for (text in info.texts) {
             if (text.component == null) {
                 assertTrue("license text \"${text.name}\" belongs to no component; label it in COMPONENT_LICENSES", text.name in genericNames)
@@ -104,9 +133,15 @@ class LicenseDataTest {
             }
             val named = info.parts.filter { it.name == text.component }
             assertEquals("component \"${text.component}\" is not exactly one part", 1, named.size)
-            assertTrue("${text.component} does not name ${text.name}", text.name in named.single().licenseNames)
-            val others = info.parts.filter { text.name in it.licenseNames }.map { it.name }
-            assertEquals("${text.name} is named by other parts than ${text.component}", listOf(text.component), others)
+            val part = named.single()
+            assertTrue("${text.component} does not name ${text.name}", text.name in part.licenseNames)
+            if (text.component in componentNames) {
+                val others = info.parts.filter { text.name in it.licenseNames }.map { it.name }
+                assertEquals("${text.name} is named by other parts than ${text.component}", listOf(text.component), others)
+            } else {
+                val own = originals.filter { it.getString("uniqueId") == part.uniqueId }.map { it.getString("content") }
+                assertTrue("${text.name} · ${text.component} is not an original license file of ${part.uniqueId}", text.content in own)
+            }
         }
         val bsd = licenses.getJSONObject("BSD-3-Clause").getString("name")
         assertTrue(info.texts.any { it.name == bsd && it.component == "libyuv (in Camera Core)" })
@@ -118,6 +153,24 @@ class LicenseDataTest {
     }
 
     @Test
+    fun `the generic texts of MIT and BSD licenses are never shown`() {
+        val mit = JSONObject(File("aboutlibraries/licenses/MIT.json").readText())
+        assertEquals("MIT", mit.getString("hash"))
+        assertEquals("MIT", mit.getString("spdxId"))
+        assertEquals("MIT License", mit.getString("name"))
+        val generic = mit.getString("content")
+        assertTrue(generic.startsWith("MIT License"))
+        assertTrue("Copyright (c) <year> <copyright holders>" in generic)
+        assertTrue("the generic MIT text is shown", info.texts.none { it.content == generic })
+        val ownNames = licenses.keys().asSequence().filter(::hasOwnCopyrightLine).map { licenses.getJSONObject(it).getString("name") }.toSet()
+        for (text in info.texts) {
+            assertTrue("\"${text.name}\" is shown without a component", text.component != null || text.name !in ownNames)
+        }
+        val libyuvText = licenses.getJSONObject("BSD-3-Clause").getString("content")
+        assertEquals(listOf("libyuv (in Camera Core)"), info.texts.filter { it.content == libyuvText }.map { it.component })
+    }
+
+    @Test
     fun `no AboutLibraries artifact is listed`() {
         assertEquals(emptyList<String>(), uniqueIds.filter { it.startsWith("com.mikepenz") })
     }
@@ -125,7 +178,7 @@ class LicenseDataTest {
     @Test
     fun `every notice belongs to a listed part and has a text`() {
         val noticesJson = File(licenseTextsDir, "third_party_notices.json").readText()
-        parseLicenseInfo(aboutLibrariesFile.readText(), noticesJson)
+        parseLicenseInfo(aboutLibrariesFile.readText(), noticesJson, originalsJson)
         val notices = JSONObject(noticesJson).getJSONArray("notices")
         for (i in 0 until notices.length()) {
             val notice = notices.getJSONObject(i)

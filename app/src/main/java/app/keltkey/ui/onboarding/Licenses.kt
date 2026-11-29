@@ -28,7 +28,8 @@ data class LicensedPart(val uniqueId: String, val name: String, val version: Str
 
 /**
  * A license text (setup-settings-info-tabs M27), shown once however many parts name it; [component] is the one
- * part it belongs to (T21), null for a generic license.
+ * part it belongs to (T21): a component of [COMPONENT_LICENSES] or the part whose original license file it is,
+ * null for a generic license.
  */
 data class LicenseText(val name: String, val content: String, val component: String? = null)
 
@@ -37,6 +38,13 @@ data class ComponentLicense(val hostUniqueId: String, val licenseId: String, val
 
 /** License ids whose single text serves many parts and is headed by its name alone (setup-settings-info-tabs T21). */
 val GENERIC_LICENSE_IDS: Set<String> = setOf("Apache-2.0")
+
+/**
+ * A license whose text carries the copyright line of the single product it comes with (setup-settings-info-tabs
+ * M27, T21): MIT and the BSD licenses. Each such part shows its original license file, never the generic text. The
+ * same rule as the build's (buildSrc/src/main/kotlin/app/keltkey/buildlogic/LicenseFiles.kt), kept in step by LicenseFilesTest.
+ */
+fun hasOwnCopyrightLine(licenseId: String): Boolean = licenseId == "MIT" || licenseId.startsWith("BSD-")
 
 /**
  * The hand-written component labels (setup-settings-info-tabs T21): the generator credits libyuv's BSD 3-Clause
@@ -53,24 +61,40 @@ data class Notice(val partName: String, val version: String?, val content: Strin
 data class LicenseInfo(val parts: List<LicensedPart>, val texts: List<LicenseText>, val notices: List<Notice>)
 
 /**
- * Parses the generated `aboutlibraries.json` (setup-settings-info-tabs T17) and `third_party_notices.json` (T18)
- * by the rules of §7.1 and applies [components] (T21); throws JSONException on malformed input (a missing required
- * field or a wrong type).
+ * Parses the generated `aboutlibraries.json` (setup-settings-info-tabs T17), `third_party_notices.json` (T18) and
+ * `third_party_licenses.json` (the original license files, T18) by the rules of §7.1 and applies [components] (T21).
+ * A license with its own copyright line ([hasOwnCopyrightLine]) shows each original file of a part, headed by that
+ * part, and never its generic text, unless [components] moves it to a component. Throws JSONException on malformed
+ * input (a missing required field or a wrong type).
  */
 fun parseLicenseInfo(
     aboutLibrariesJson: String,
     noticesJson: String,
+    originalsJson: String,
     components: List<ComponentLicense> = COMPONENT_LICENSES,
 ): LicenseInfo {
     val root = JSONObject(aboutLibrariesJson)
     val libraries = root.getJSONArray("libraries")
     val licenses = root.getJSONObject("licenses")
 
-    val usedLicenses = LinkedHashMap<Pair<String, String?>, LicenseText>()   // (license id, component) -> text
-    fun licenseName(id: String, component: String?): String {
-        val license = if (licenses.has(id) && !licenses.isNull(id)) licenses.getJSONObject(id) else null
-        val name = license?.let { optionalString(it, "name") } ?: id
-        license?.let { optionalString(it, "content") }?.let { usedLicenses.putIfAbsent(id to component, LicenseText(name, it, component)) }
+    val originalArray = JSONObject(originalsJson).getJSONArray("licenses")
+    val originals = LinkedHashMap<Pair<String, String>, LinkedHashSet<String>>()   // (uniqueId, license id) -> contents
+    for (i in 0 until originalArray.length()) {
+        val original = originalArray.getJSONObject(i)
+        val key = requiredString(original, "uniqueId") to requiredString(original, "licenseId")
+        originals.getOrPut(key) { LinkedHashSet() } += requiredString(original, "content")
+    }
+
+    val usedLicenses = LinkedHashMap<Triple<String, String?, String>, LicenseText>()   // (license id, component, text) -> text
+    fun register(id: String, text: LicenseText) {
+        usedLicenses.putIfAbsent(Triple(id, text.component, text.content), text)
+    }
+    fun license(id: String) = if (licenses.has(id) && !licenses.isNull(id)) licenses.getJSONObject(id) else null
+    fun licenseName(id: String): String = license(id)?.let { optionalString(it, "name") } ?: id
+    // The stored text of a generic license, or of a license moved to its component (whose stored text is its own).
+    fun storedText(id: String, component: String?): String {
+        val name = licenseName(id)
+        license(id)?.let { optionalString(it, "content") }?.let { register(id, LicenseText(name, it, component)) }
         return name
     }
 
@@ -84,19 +108,27 @@ fun parseLicenseInfo(
         // A license the host names for a component it includes moves to a part of its own (T21).
         val moved = components.filter { it.hostUniqueId == uniqueId && it.licenseId in licenseIds }
         val movedIds = moved.map(ComponentLicense::licenseId).toSet()
+        val hostName = optionalString(library, "name") ?: uniqueId
         val host = LicensedPart(
             uniqueId = uniqueId,
-            name = optionalString(library, "name") ?: uniqueId,
+            name = hostName,
             version = optionalString(library, "artifactVersion"),
-            licenseNames = licenseIds.filterNot { it in movedIds }.map { licenseName(it, null) },
+            licenseNames = licenseIds.filterNot { it in movedIds }.map { id ->
+                val own = originals[uniqueId to id]
+                when {
+                    own != null -> licenseName(id).also { name -> own.forEach { register(id, LicenseText(name, it, hostName)) } }
+                    hasOwnCopyrightLine(id) -> licenseName(id)     // never the generic text; the build requires the original
+                    else -> storedText(id, null)
+                }
+            },
         )
-        listOf(host) + moved.map { LicensedPart(it.uniqueId, it.name, null, listOf(licenseName(it.licenseId, it.name))) }
+        listOf(host) + moved.map { LicensedPart(it.uniqueId, it.name, null, listOf(storedText(it.licenseId, it.name))) }
     }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, LicensedPart::name).thenBy(LicensedPart::uniqueId))
 
     // Generic licenses first, by name; then all others, by name and component (T21).
     val texts = usedLicenses.entries
         .sortedWith(
-            compareBy<Map.Entry<Pair<String, String?>, LicenseText>> { it.key.first !in GENERIC_LICENSE_IDS }
+            compareBy<Map.Entry<Triple<String, String?, String>, LicenseText>> { it.key.first !in GENERIC_LICENSE_IDS }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.value.name }
                 .thenBy { it.value.component },
         )
@@ -139,14 +171,16 @@ sealed interface LicensesState {
 }
 
 /**
- * Reads R.raw.keltkey_license, R.raw.aboutlibraries and R.raw.third_party_notices (UTF-8) and parses them
- * (setup-settings-info-tabs T19); never throws for unreadable or malformed data, which yields [LicensesState.Failed].
+ * Reads R.raw.keltkey_license, R.raw.aboutlibraries, R.raw.third_party_notices and R.raw.third_party_licenses
+ * (UTF-8) and parses them (setup-settings-info-tabs T19); never throws for unreadable or malformed data, which
+ * yields [LicensesState.Failed].
  */
 fun loadLicenses(resources: Resources): LicensesState {
     fun read(id: Int) = resources.openRawResource(id).use { it.readBytes().toString(Charsets.UTF_8) }
     return try {
         val keltKeyLicense = read(R.raw.keltkey_license)
-        LicensesState.Loaded(keltKeyLicense, parseLicenseInfo(read(R.raw.aboutlibraries), read(R.raw.third_party_notices)))
+        val info = parseLicenseInfo(read(R.raw.aboutlibraries), read(R.raw.third_party_notices), read(R.raw.third_party_licenses))
+        LicensesState.Loaded(keltKeyLicense, info)
     } catch (e: Resources.NotFoundException) {
         failed(e)
     } catch (e: IOException) {
@@ -166,7 +200,7 @@ private const val TAG = "KeltKey"
 /**
  * The expanded *Open-source licenses* section (setup-settings-info-tabs M27, T19, T21, §7.1): directly below the
  * header the license texts in full, "MIT License · KeltKey" first, then each of `texts`, headed by its name or
- * "‹license name› · ‹component›"; then *Included components* with one line per part (no KeltKey line); then the
+ * "‹license name› · ‹component›" (a component's text, or a part's original license file of an MIT or BSD license); then *Included components* with one line per part (no KeltKey line); then the
  * notices, if any. While loading or after a failure, only "MIT License · KeltKey".
  */
 @Composable
