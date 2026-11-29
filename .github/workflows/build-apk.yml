@@ -25,19 +25,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A pull request from a fork or from Dependabot gets no secrets or variables: it builds key-less, skips the
+  # configuration check and uploads no APK. Both conditions only relax requirements (fork-ready-builds M15, T13).
+  # The workflow withholds the secrets itself, in every step that reads one, because GitHub picks the secret source by
+  # the run's triggering actor, not by the pull request's author: a run a maintainer triggers on a Dependabot pull
+  # request, for example with "Update branch", would otherwise get this repository's Actions secrets.
+  # Every step of build that treats such a pull request differently, with or without a secret, tests this condition,
+  # which is true on every run except such a pull request, in exactly this text, negated with ! where needed:
+  #   (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
+  # It reads only the github context, which no step can change. It is not computed once into an env value, because
+  # code that runs in this job, such as an updated action or Gradle plugin, can overwrite env values through
+  # $GITHUB_ENV for all later steps.
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager and check-signing.sh (signed-build-policy T12)
-      # A pull request from a fork or from Dependabot gets no secrets or variables: it builds key-less, skips the
-      # configuration check and uploads no APK. Both conditions only relax requirements (fork-ready-builds M15, T13).
-      # The workflow withholds the secrets itself, in every step that reads one, because GitHub picks the secret source
-      # by the run's triggering actor, not by the pull request's author: a run a maintainer triggers on a Dependabot
-      # pull request, for example with "Update branch", would otherwise get this repository's Actions secrets.
-      # Those secret gates repeat the condition on the github context instead of reading env.EXTERNAL_PR, because code
-      # that runs in this job, such as an updated action or Gradle plugin, can overwrite env values through $GITHUB_ENV.
-      EXTERNAL_PR: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -76,7 +79,7 @@ jobs:
       # A key-less build creates the default debug keystore first, so the build gets its app id from it
       # (fork-ready-builds M11).
       - name: Prepare the debug keystore
-        if: env.EXTERNAL_PR == 'true'
+        if: ${{ !(github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) }}
         run: ./gradlew prepareDebugKeystore
 
       - name: Build, test and lint
@@ -105,7 +108,7 @@ jobs:
         run: .github/workflows/check-signing.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: env.EXTERNAL_PR != 'true'
+        if: (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
         with:
           name: keltkey-dev-logging-apk
           path: app/build/outputs/apk/dev/*.apk
@@ -126,7 +129,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/keltkey-dev.jks"
 
   # The dev build without logging (release-without-logging M28), in parallel to build: on pushes to the stable branches
-  # and on manual runs with LOGGING off. Never on pull requests, so it has no EXTERNAL_PR conditions.
+  # and on manual runs with LOGGING off. Never on pull requests, so it has no fork or Dependabot conditions.
   build-nolog:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.LOGGING == 'off')
     runs-on: ubuntu-latest

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Prints the dev APK's signing certificate to the job log and the job summary and checks it against the certificate lists
-# of APPLICATION_ID (fork-ready-builds T15, M19; signed-build-policy M12, M13, design §7.2). The summary is written
-# before the checks, so a failed run still shows the fingerprint (T13). A key-less APK has no certificate list and gets
-# no list check (fork-ready-builds M8). Never prints a password or the developer variables' values.
+# Prints the dev APK's signing certificate to the job log and the job summary (the summary also shows its CN) and checks
+# it against the certificate lists of APPLICATION_ID (fork-ready-builds T15, M19; signed-build-policy M12, M13, design
+# §7.2). The summary is written before the checks, so a failed run still shows the fingerprint (T13). A key-less APK has
+# no certificate list and gets no list check (fork-ready-builds M8). Never prints a password or the developer variables'
+# values.
 #
 # Inputs: ANDROID_HOME, BUILD_TOOLS_VERSION; optionally APPLICATION_ID, KELTKEY_DEV_KEYSTORE_FILE,
 # KELTKEY_DEV_KEYSTORE_PASSWORD, KELTKEY_DEV_KEY_ALIAS, DEVELOPER_NAME, DEVELOPER_EMAIL, GITHUB_STEP_SUMMARY
@@ -37,6 +38,57 @@ if [ -z "$digests" ] || [ "$(printf '%s\n' "$digests" | wc -l)" -ne 1 ]; then
   exit 1
 fi
 fingerprint="$(printf '%s' "$digests" | tr '[:lower:]' '[:upper:]' | sed -E 's/(..)/\1:/g; s/:$//')"
+dns="$(printf '%s\n' "$certs" \
+  | sed -nE 's/^(Signer #[0-9]+|V[0-9.]+ Signer:) certificate DN: (.*)$/\2/p' | sort -u)"
+if [ -z "$dns" ] || [ "$(printf '%s\n' "$dns" | wc -l)" -ne 1 ]; then
+  echo "::error::Expected one signing certificate DN in $apk."
+  exit 1
+fi
+
+# The CN values of the DN, one per line, in the order apksigner prints them. apksigner prints the DN in RFC 1779 style
+# ("C=US, O=Android, CN=Android Debug"): attributes separated by "," or "+", a value with special characters in double
+# quotes with \" and \\ escaped; a backslash escape outside quotes is read as well.
+dn_cns() {
+  awk '{
+    s = $0; n = length(s); i = 1
+    while (i <= n) {
+      key = ""
+      while (i <= n && (c = substr(s, i, 1)) != "=") { key = key c; i++ }
+      i++
+      while (i <= n && substr(s, i, 1) == " ") i++
+      val = ""
+      if (substr(s, i, 1) == "\"") {
+        i++
+        while (i <= n && (c = substr(s, i, 1)) != "\"") {
+          if (c == "\\") { i++; c = substr(s, i, 1) }
+          val = val c; i++
+        }
+        while (i <= n && (c = substr(s, i, 1)) != "," && c != "+") i++
+      } else {
+        while (i <= n && (c = substr(s, i, 1)) != "," && c != "+") {
+          if (c == "\\") { i++; c = substr(s, i, 1) }
+          val = val c; i++
+        }
+        sub(/ +$/, "", val)
+      }
+      i++
+      gsub(/^ +| +$/, "", key)
+      if (toupper(key) == "CN") print val
+    }
+  }'
+}
+# A value as a Markdown code span in a table cell: the fence is longer than any backtick run in it, | is escaped.
+code_cell() {
+  local fence='`' span
+  while [[ "$1" == *"$fence"* ]]; do fence+='`'; done
+  if [ "$fence" = '`' ]; then span="$fence$1$fence"; else span="$fence $1 $fence"; fi
+  printf '%s' "${span//|/\\|}"
+}
+cn_cell=""
+while IFS= read -r cn; do
+  cn_cell="${cn_cell:+$cn_cell, }$(code_cell "$cn")"
+done < <(printf '%s\n' "$dns" | dn_cns)
+cn_cell="${cn_cell:-— (the DN has no CN)}"
 
 # 3. Which key signed it. Without a dev keystore, or with one whose alias is androiddebugkey, Gradle builds key-less
 # (fork-ready-builds M8).
@@ -105,6 +157,7 @@ if [ "${#unset_names[@]}" -eq 0 ]; then developer="both set"; else developer="no
   echo "### Signing certificate of $(basename "$apk")"
   echo "| | |"
   echo "|---|---|"
+  echo "| Certificate CN | $cn_cell |"
   echo "| SHA-256 (Play Console format) | \`$fingerprint\` |"
   echo "| Signed with | $signed |"
   echo "| On the debug list | $on_debug |"
