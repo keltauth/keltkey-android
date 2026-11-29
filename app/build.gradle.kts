@@ -283,7 +283,10 @@ val productName: String = providers
 
 android {
     namespace = "app.keltkey"
-    compileSdk = 37
+    // API 37.1 (platforms;android-37.1): Compose 1.13 requires compiling against 37.1 or later. targetSdk stays 37.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     // release-without-logging T16: unit tests run on the dev build type (AGP creates them only for testBuildType).
     testBuildType = "dev"
 

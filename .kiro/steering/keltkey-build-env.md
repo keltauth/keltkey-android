@@ -23,7 +23,7 @@ unzip -q /tmp/clt.zip -d /tmp/cltx && mv /tmp/cltx/cmdline-tools "$SDK/cmdline-t
 export ANDROID_HOME="$SDK" ANDROID_USER_HOME=/projects/sandbox/.android
 yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses
 "$SDK/cmdline-tools/latest/bin/sdkmanager" --install \
-  "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+  "platform-tools" "platforms;android-37.1" "build-tools;37.0.0"
 
 echo "sdk.dir=$SDK" > local.properties   # in the repository root
 ```
@@ -32,8 +32,9 @@ Notes:
 
 - Keep the package versions in step with `compileSdk` in `app/build.gradle.kts`.
 - **AGP 9 uses minor-versioned platforms.** `compileSdk = 37` resolves to `platforms;android-37.0`;
-  there is no plain `platforms;android-37`. Run `sdkmanager --list | grep "platforms;android-37"`
-  if unsure.
+  there is no plain `platforms;android-37`. The app sets API 37.1 with
+  `compileSdk { version = release(37) { minorApiLevel = 1 } }`, which resolves to
+  `platforms;android-37.1`. Run `sdkmanager --list | grep "platforms;android-37"` if unsure.
 - If the download URL 404s, the command line tools build number has moved. Find the current one
   on <https://developer.android.com/studio> — the `commandlinetools-linux-<build>_latest.zip` link.
 - `sdkmanager` prints a notice that it is deprecated in favour of `android sdk`. It still works.
@@ -62,7 +63,7 @@ The dev build without logging: `LOGGING=off ./gradlew --no-daemon assembleDev`. 
 (or `on`) with the release variables `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL`.
 
 Use `--no-daemon`. Verified working in this sandbox with AGP 9.4.1, Gradle 9.8.1, JDK 25,
-platform `android-37.0` and build-tools `37.0.0`: `assembleDev` reaches `BUILD SUCCESSFUL`
+platform `android-37.1` and build-tools `37.0.0`: `assembleDev` reaches `BUILD SUCCESSFUL`
 (~1m40s cold, ~30s warm) and `compileDevKotlin` emits no Kotlin warnings.
 
 ## Settling "needs a compile" questions
