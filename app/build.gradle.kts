@@ -1,7 +1,14 @@
+import app.keltkey.buildlogic.ArtifactFiles
+import app.keltkey.buildlogic.LicenseFileException
+import app.keltkey.buildlogic.isLicenseFile
+import app.keltkey.buildlogic.isNoticeFile
+import app.keltkey.buildlogic.originalLicenses
+import app.keltkey.buildlogic.readArchiveEntries
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.ResValue
 import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -9,7 +16,6 @@ import java.security.KeyStore
 import java.security.MessageDigest
 import java.util.zip.ZipException
 import java.util.zip.ZipFile
-import java.util.zip.ZipInputStream
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
 import org.gradle.api.flow.BuildWorkResult
@@ -357,6 +363,13 @@ android {
         // whether the build writes log messages (release-without-logging T2).
         buildConfig = true
     }
+
+    // The JDK-only license-file logic of CollectLicenseTexts (buildSrc) is unit-tested with the app's tests.
+    sourceSets {
+        getByName("test") {
+            kotlin.directories.add(rootProject.file("buildSrc/src/main/kotlin").path)
+        }
+    }
 }
 
 // Per-variant values (fork-ready-builds §4.4, T6, T10): the dev values depend on the signing certificate. The
@@ -514,11 +527,19 @@ aboutLibraries {
 }
 
 /**
- * LICENSE and the NOTICE files of a variant's runtime artifacts, as raw resources (setup-settings-info-tabs M27, T18):
- * `raw/keltkey_license.txt`, a byte-for-byte copy of the repository's LICENSE, and `raw/third_party_notices.json`
- * with the contents of every NOTICE file (Apache License 2.0 §4(d)) in each `.jar`, in each `.aar` and in every
- * `.jar` inside an `.aar`. AboutLibraries collects no NOTICE files (§9.3). An artifact that cannot be read fails the
- * build, because a list without an existing NOTICE file would break §4(d).
+ * LICENSE, the NOTICE files and the original license files of a variant's runtime artifacts, as raw resources
+ * (setup-settings-info-tabs M27, T18, T21):
+ * - `raw/keltkey_license.txt`, a byte-for-byte copy of the repository's LICENSE;
+ * - `raw/third_party_notices.json` with the contents of every NOTICE file (Apache License 2.0 §4(d)) in each `.jar`,
+ *   in each `.aar` and in every `.jar` inside an `.aar`; AboutLibraries collects no NOTICE files (§9.3);
+ * - `raw/third_party_licenses.json`, `{"licenses": [{"uniqueId", "licenseId", "artifact", "path", "content"}]}`: for
+ *   every part of the variant's `aboutlibraries.json` that names a license with its own copyright line (MIT and the
+ *   BSD licenses), the original license file(s) with that license's text from the part's artifact, byte for byte,
+ *   keyed by the part's uniqueId and the license id, sorted by uniqueId, licenseId, artifact and path.
+ * The build fails when such a part's artifact has no such file, since a generic text would lack the part's copyright
+ * line. The one exemption is libyuv's BSD-3-Clause in camera-core, whose artifact has no libyuv license file
+ * (EXEMPT_FROM_ORIGINAL_FILE in buildSrc). An artifact that cannot be read fails the build, because a list without an
+ * existing NOTICE or license file would break the license. The file logic is in buildSrc/…/LicenseFiles.kt.
  */
 abstract class CollectLicenseTexts : DefaultTask() {
     @get:Input abstract val artifactIds: ListProperty<String>               // "group:name:version", in the order of artifactFiles
@@ -526,6 +547,8 @@ abstract class CollectLicenseTexts : DefaultTask() {
     // The same files as a list, paired by index with artifactIds; the file collection above drops duplicates.
     @get:Internal abstract val artifactList: ListProperty<File>
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val keltKeyLicense: RegularFileProperty
+    // The variant's generated aboutlibraries.json (T17): the license ids each part names.
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val libraryDefinitions: RegularFileProperty
     @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
 
     @TaskAction
@@ -539,45 +562,43 @@ abstract class CollectLicenseTexts : DefaultTask() {
         keltKeyLicense.get().asFile.copyTo(raw.resolve("keltkey_license.txt"))
 
         val notices = mutableListOf<Map<String, String>>()
+        val artifacts = mutableListOf<ArtifactFiles>()
         ids.zip(files).distinct().forEach { (id, file) ->
             val uniqueId = id.substringBeforeLast(':')
             val version = id.substringAfterLast(':')
-            fun add(path: String, bytes: ByteArray) {
-                notices += mapOf("uniqueId" to uniqueId, "version" to version, "path" to path, "content" to bytes.toString(Charsets.UTF_8))
-            }
-            try {
-                when (file.extension) {
-                    "jar" -> ZipFile(file).use { zip ->
-                        zip.entries().asSequence().filter { isNotice(it.name) }.forEach { add(it.name, zip.getInputStream(it).readBytes()) }
-                    }
-                    "aar" -> ZipFile(file).use { zip ->
-                        zip.entries().asSequence().forEach { entry ->
-                            if (isNotice(entry.name)) add(entry.name, zip.getInputStream(entry).readBytes())
-                            if (!entry.isDirectory && entry.name.endsWith(".jar")) {
-                                ZipInputStream(zip.getInputStream(entry)).use { nested ->
-                                    generateSequence { nested.nextEntry }.filter { isNotice(it.name) }
-                                        .forEach { add("${entry.name}!/${it.name}", nested.readBytes()) }
-                                }
-                            }
-                        }
-                    }
-                    else -> logger.info("$name: skipping ${file.name} of $id, neither a jar nor an aar")
-                }
+            val entries = try {
+                readArchiveEntries(file) { isNoticeFile(it) || isLicenseFile(it) }
             } catch (e: ZipException) {
-                throw GradleException("$name: cannot read $id for NOTICE files", e)
+                throw GradleException("$name: cannot read $id for NOTICE and license files", e)
             } catch (e: IOException) {
-                throw GradleException("$name: cannot read $id for NOTICE files", e)
+                throw GradleException("$name: cannot read $id for NOTICE and license files", e)
             }
+            if (entries == null) {
+                logger.info("$name: skipping ${file.name} of $id, neither a jar nor an aar")
+                return@forEach
+            }
+            entries.filter { isNoticeFile(it.path) }.forEach {
+                notices += mapOf("uniqueId" to uniqueId, "version" to version, "path" to it.path, "content" to it.bytes.toString(Charsets.UTF_8))
+            }
+            artifacts += ArtifactFiles(uniqueId, version, entries)
         }
         val sorted = notices.sortedWith(compareBy({ it.getValue("uniqueId") }, { it.getValue("path") }))
         raw.resolve("third_party_notices.json").writeText(JsonOutput.toJson(mapOf("notices" to sorted)), Charsets.UTF_8)
-    }
 
-    private fun isNotice(path: String): Boolean =
-        !path.endsWith("/") && NOTICE_NAME.matches(path.substringAfterLast('/'))
-
-    private companion object {
-        val NOTICE_NAME = Regex("(?i)NOTICE(\\.(txt|md))?")
+        val libraries = (JsonSlurper().parse(libraryDefinitions.get().asFile, "UTF-8") as Map<*, *>)["libraries"] as List<*>
+        val parts = libraries.associate { library ->
+            library as Map<*, *>
+            library["uniqueId"] as String to ((library["licenses"] as List<*>?)?.map { it as String } ?: emptyList())
+        }
+        val originals = try {
+            originalLicenses(parts, artifacts)
+        } catch (e: LicenseFileException) {
+            throw GradleException("$name: ${e.message}")
+        }
+        val licenses = originals.map {
+            mapOf("uniqueId" to it.uniqueId, "licenseId" to it.licenseId, "artifact" to it.artifact, "path" to it.path, "content" to it.content)
+        }
+        raw.resolve("third_party_licenses.json").writeText(JsonOutput.toJson(mapOf("licenses" to licenses)), Charsets.UTF_8)
     }
 }
 
@@ -590,6 +611,8 @@ androidComponents {
             artifactList.set(artifacts.map { all -> all.map { it.file } })
             artifactFiles.from(artifactList)
             keltKeyLicense.set(rootProject.layout.projectDirectory.file("LICENSE"))
+            libraryDefinitions.set(layout.buildDirectory.file("generated/aboutLibraries/${variant.name}/res/raw/aboutlibraries.json"))
+            dependsOn("prepareLibraryDefinitions$name")
             outputDirectory.set(layout.buildDirectory.dir("generated/licenseTexts/${variant.name}/res"))
         }
         variant.sources.res?.addGeneratedSourceDirectory(task, CollectLicenseTexts::outputDirectory)
@@ -753,6 +776,7 @@ tasks.withType<Test>().configureEach {
     inputs.files(
         aboutLibrariesJson,
         licenseTextsDir,
+        file("aboutlibraries/licenses"),
         rootProject.file("gradle/libs.versions.toml"),
         file("build.gradle.kts"),
     ).withPropertyName("licenseData").withPathSensitivity(PathSensitivity.RELATIVE)
