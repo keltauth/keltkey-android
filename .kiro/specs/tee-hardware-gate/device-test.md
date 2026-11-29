@@ -5,12 +5,12 @@ Checks of the TEE gate, its bypass file and the provider's refusal ([design](des
 Pixel 7.
 
 **Result:** 299–302 passed on emulators in CI (Google Play x86_64 images, profile pixel_6, API 34 / Android 14
-`UE1A.230829.036.A4` with Chrome 113, and API 37 / Android 17 `CE2A.260420.051.A2` with Chrome 145), emulator-checks
-run [46083305851](https://github.com/jkeltsc/keltkey-android/actions/runs/46083305851) from 2026-11-27 23:35 to
-2026-11-28 00:04 UTC, on the throwaway branch `scratch/tee-gate-emulator-checks`, head `271efb3`. That head merges
-`small-fixes` at `b4c871f` into the branch; the only changes from `b4c871f` are the workflow file and its scripts
-(`.github/workflows/emulator-checks.yml`, `.github/emulator/tee-checks.sh`, `.github/emulator/ui.py`). The branch is
-left on origin for the maintainer to delete. That run built, with the dev keystore as `build-apk.yml` builds them:
+`UE1A.230829.036.A4` with Chrome 113, and API 37 / Android 17 `CE2A.260420.051.A2` with Chrome 145), in an
+emulator-checks run from 2026-11-27 23:35 to 2026-11-28 00:04 UTC, on the throwaway branch
+`scratch/tee-gate-emulator-checks`, head `271efb3`. That head merges `small-fixes` at `b4c871f` into the branch; the
+only changes from `b4c871f` are the workflow file and its scripts (`.github/workflows/emulator-checks.yml`,
+`.github/emulator/tee-checks.sh`, `.github/emulator/ui.py`). The branch is left on origin for the maintainer to delete.
+That run built, with the dev keystore as `build-apk.yml` builds them:
 
 - D: `app.keltkey.dev-logging.apk`, `app.keltkey.dev`, "KeltKey Dev", versionCode 2, debuggable, 43,604,298 bytes.
 - N: `app.keltkey.dev-nolog.apk`, the same package and name, not debuggable (`adb shell run-as app.keltkey.dev true`
@@ -19,13 +19,10 @@ left on origin for the maintainer to delete. That run built, with the dev keysto
   `android.hardware.hardware_keystore` (version 300 on API 34, 400 on API 37), and `adb install` installed both
   builds.
 
-Earlier runs of the same app code: run
-[46078968398](https://github.com/jkeltsc/keltkey-android/actions/runs/46078968398) (head `2dede2d`, built from
-`829a694`) passed 299–302 with the same results. Run
-[46075574218](https://github.com/jkeltsc/keltkey-android/actions/runs/46075574218) (head `27f2022`) passed 299–301 on
-both images and failed 302 on API 37 on the harness only. Chrome had kept the earlier usernames in the webauthn.io
-field, so the typed name grew past webauthn.io's 64 characters. The flow also tapped the launcher icon of KeltKey Dev
-after Chrome had left. The fix changed only the script.
+Earlier runs of the same app code: a run with head `2dede2d`, built from `829a694`, passed 299–302 with the same
+results. A run with head `27f2022` passed 299–301 on both images and failed 302 on API 37 on the harness only. Chrome
+had kept the earlier usernames in the webauthn.io field, so the typed name grew past webauthn.io's 64 characters. The
+flow also tapped the launcher icon of KeltKey Dev after Chrome had left. The fix changed only the script.
 
 Checks 303–304 passed on the maintainer's Pixel 7 on 2026-11-28, with D of pull request #5's CI build (`efb7b9e`).
 

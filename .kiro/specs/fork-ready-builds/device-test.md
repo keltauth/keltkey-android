@@ -66,7 +66,7 @@ so their build line reads "local"; A was built there with the dev keystore and t
   CI `keltkey-dev-apk`) installed cleanly over the previously installed KeltKey Beta (`app.keltkey.dev`) and shows the
   expected texts (maintainer's report). Every part was also verified on the emulators in CI (API 34 and API 37,
   run 45462117146; A built in that run with the dev keystore and the repository variables): "KeltKey Beta" in the app
-  drawer; the build line "Build: jkeltsc/keltkey-android@d18ac44"; *Developer* followed directly by "KeltKey is open
+  drawer; the build line "Build: keltauth/keltkey-android@‹commit›"; *Developer* followed directly by "KeltKey is open
   source, so anyone can change it and build their own version." and "This version is developed by ‹DEVELOPER_NAME›.
   Contact: ‹DEVELOPER_EMAIL›", neither clickable, no final period; in `de-DE` no binding notice, no *Show German
   version* and no AI notice, the section starts with „Diese Datenschutzerklärung beschreibt die Android-App KeltKey.“,
@@ -89,4 +89,4 @@ so their build line reads "local"; A was built there with the dev keystore and t
   45462117146): with K installed, `adb install` of K2 and then of A each printed `Success`; K's `firstInstallTime` did not
   change; `pm list packages` lists `app.keltkey.dev`, `localhost.keltkey.k331e2cc` and `localhost.keltkey.k8092730`; the
   app drawer shows "KeltKey 8092730", "KeltKey 331e2cc" and "KeltKey Beta"; their build lines read "Build: local, key
-  8092730", "Build: local, key 331e2cc" and "Build: jkeltsc/keltkey-android@d18ac44".
+  8092730", "Build: local, key 331e2cc" and "Build: keltauth/keltkey-android@‹commit›".

@@ -8,7 +8,7 @@ phone and is the maintainer's.
 API 37 / Android 17), emulator-checks run 45960894860 on the throwaway branch `scratch/dev-builds-emulator-checks`,
 head `fb8d233`, whose only change from `7a5b8a4` is the workflow file (the branch is deleted). That run built D
 (`LOGGING=on assembleDev`), N (`LOGGING=off assembleDev`), both with the dev keystore as `build-apk.yml` builds them,
-and R (`LOGGING=off assembleRelease`, throwaway key), so their build line reads `jkeltsc/keltkey-android@fb8d233`:
+and R (`LOGGING=off assembleRelease`, throwaway key), so their build line reads `keltauth/keltkey-android@fb8d233`:
 
 - D and N: `app.keltkey.dev`, "KeltKey Dev", versionCode 2, the same signer, file names
   `app.keltkey.dev-logging.apk` and `app.keltkey.dev-nolog.apk`. Their sizes (43,531,838 and 7,802,709 bytes) equal
@@ -68,7 +68,7 @@ Check 298 passed on 2026-11-27 on the maintainer's real phone, with D and N from
   is a TalkBack heading like *Legal*. With R, `en-US`: the launcher and the top bars name it "KeltKey", the policy shows
   the stub (its key is on no release list), the block shows the same three lines, and R is not debuggable
   (`adb shell run-as app.keltkey true` fails). **Result:** passed 2026-11-27 (API 34 and API 37, run 45960894860).
-  - N: the block reads `Version`, `Build: jkeltsc/keltkey-android@fb8d233`, `System log: no messages (normal
+  - N: the block reads `Version`, `Build: keltauth/keltkey-android@fb8d233`, `System log: no messages (normal
     version)`, directly above `Legal`. `Version` and `Legal` are heading nodes in the accessibility tree. The
     screenshot `N-en/20-block.png` shows the log line in the build line's small grey text.
   - R: "KeltKey" in the app drawer and in the main screen's top bar, and "KeltKey Dev" on neither R screen. The
@@ -94,7 +94,7 @@ Check 298 passed on 2026-11-27 on the maintainer's real phone, with D and N from
   and API 37, run 45960894860). TalkBack was not turned on; what TalkBack reads is taken from the accessibility tree.
   - D: after force-stop, `adb logcat -c` and start, D's process log holds exactly one `I KeltKey: Build with
     diagnostic messages (version for testing and troubleshooting)` (API 34 pid 16769, API 37 pid 16281). The block
-    reads `Version`, `Build: jkeltsc/keltkey-android@fb8d233`, `System log: with diagnostic messages (version for
+    reads `Version`, `Build: keltauth/keltkey-android@fb8d233`, `System log: with diagnostic messages (version for
     testing and troubleshooting)`, directly above `Legal`.
   - N's name: "KeltKey Dev" in the app drawer, the main screen's top bar and the Info page, and on API 37 in the
     system passkey sheet.
@@ -132,14 +132,14 @@ Check 298 passed on 2026-11-27 on the maintainer's real phone, with D and N from
   in reading order (after «صفحة»), and the phrase reads «في قسم «الإصدار»». In both, the title icon stands before the
   title (in `ar` to the right of «معلومات», mirrored) and the link works as in 295. **Result:** passed 2026-11-27 (API
   34 and API 37, run 45960894860).
-  - D in `de-DE`: `Version`, `Build: jkeltsc/keltkey-android@fb8d233`, `Systemprotokoll: mit Diagnosemeldungen
+  - D in `de-DE`: `Version`, `Build: keltauth/keltkey-android@fb8d233`, `Systemprotokoll: mit Diagnosemeldungen
     (Version zum Testen und zur Fehlersuche)`, directly above `Rechtliches`.
   - N in `de-DE`: `Systemprotokoll: keine Meldungen (normale Version)` above `Rechtliches`. *Systemprotokoll* holds
     the five German texts in order, and *Änderungen* shows `Zuletzt aktualisiert: 26. November 2026`. The icon stands
     at the end of the line after "auf der", and „Info-Seite“ starts the next line.
   - N in `ar`: the block above `معلومات قانونية`, and the five texts of the section in order, among them «في قسم
     «الإصدار»». The block heading spans 876–1027 px and the section header ends at 985 of 1080 px, so both are
-    mirrored. The build line holds `jkeltsc/keltkey-android@fb8d233` in one piece. The icon stands directly left of
+    mirrored. The build line holds `keltauth/keltkey-android@fb8d233` in one piece. The icon stands directly left of
     «المعلومات» on the same line, after «صفحة» in reading order (screenshot `N-ar/313-section.png`).
   - In both locales the section shows neither "(i)" nor "{info_icon}". The title icon stands before the title: left
     of "Info" in `de-DE`, and right of «معلومات» in `ar`. The link works as in 295: the heading is wholly in view, it

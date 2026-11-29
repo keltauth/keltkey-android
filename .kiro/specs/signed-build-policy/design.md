@@ -316,7 +316,7 @@ translate both per `keltkey-i18n.md`. Both are referenced in code, so they need 
 
 - `info_build` (new, first row of the section): English `Build: %1$s`. Context: "The line directly above the heading
   *Legal* on the Info page's *KeltKey* tab, naming which build of the app this is. A label with a colon; 'Build' =
-  this build of the app. `%1$s` is `jkeltsc/keltkey@ea7be5d`, `jkeltsc/keltkey#435 (ea7be5d)` or `info_build_local`,
+  this build of the app. `%1$s` is `keltauth/keltkey-android@c06d0b2`, `keltauth/keltkey-android#435 (c06d0b2)` or `info_build_local`,
   never translated except `info_build_local`."
 - `info_build_local` (new, after `info_build`): English `local`. Context: "Fills `%1$s` of `info_build` for a build
   made outside GitHub Actions. An adjective or short noun phrase; lowercase where the language allows."

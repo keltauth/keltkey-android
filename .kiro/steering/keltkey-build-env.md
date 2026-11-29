@@ -25,7 +25,7 @@ yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses
 "$SDK/cmdline-tools/latest/bin/sdkmanager" --install \
   "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
 
-echo "sdk.dir=$SDK" > /projects/sandbox/keltkey/local.properties
+echo "sdk.dir=$SDK" > local.properties   # in the repository root
 ```
 
 Notes:

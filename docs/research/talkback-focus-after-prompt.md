@@ -1,6 +1,6 @@
 # KeltKey: TalkBack's focus and announcement after the BiometricPrompt
 
-Research only, no code changes. Done on 2026-11-07 against the code of `strongbox-self-test` (commit `317ae4f`, merged in #43) and the device runs of checks 222 and 224 recorded in [its device test](../../.kiro/specs/strongbox-self-test/device-test.md). Source of the follow-up spec [talkback-focus-after-prompt](../../.kiro/specs/talkback-focus-after-prompt/requirements.md). The three cases below are: (1) a row opened on the Codes list, (2) the check screen's automatic prompt, (3) the check screen's *Show new code*.
+Research only, no code changes. Done on 2026-11-07 against the code of `strongbox-self-test` (commit `317ae4f`) and the device runs of checks 222 and 224 recorded in [its device test](../../.kiro/specs/strongbox-self-test/device-test.md). Source of the follow-up spec [talkback-focus-after-prompt](../../.kiro/specs/talkback-focus-after-prompt/requirements.md). The three cases below are: (1) a row opened on the Codes list, (2) the check screen's automatic prompt, (3) the check screen's *Show new code*.
 
 Sources:
 - TalkBack: `github.com/google/talkback`, `master` at `229212fd` (2026-03-23). Paths below are relative to that repo.
