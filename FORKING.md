@@ -27,7 +27,8 @@ Create one key for your dev builds and keep it outside the repository. Back it u
 
 ```sh
 keytool -genkeypair -v -keystore keltkey-dev.jks -alias keltkey-dev -keyalg EC -groupname secp256r1 \
-  -validity 10000 -storetype PKCS12      # for PKCS12 the key password is the store password
+  -validity 10000 -storetype PKCS12                                              # for PKCS12 the key password is the store password
+keytool -list -v -keystore keltkey-dev.jks -alias keltkey-dev | grep 'SHA256:'   # line for debug.txt
 ```
 
 Never use the default debug key (`~/.android/debug.keystore`, alias `androiddebugkey`). A build signed with it is always key-less, also when you name it in the `KELTKEY_DEV_*` variables: it has no certificate list and shows the stub.
@@ -54,7 +55,7 @@ A build reads only its own app id's folder, so upstream's `app.keltkey/` folder 
 
 In your fork, under *Settings › Secrets and variables › Actions*:
 
-- **Secrets:** `KELTKEY_DEV_KEYSTORE_BASE64` (the keystore as one line of Base64: `base64 -w0 keltkey-dev.jks` on Linux, `base64 < keltkey-dev.jks` on macOS), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS`, `KELTKEY_DEV_KEY_PASSWORD`.
+- **Secrets:** `KELTKEY_DEV_KEYSTORE_BASE64` (the keystore as one line of Base64: `base64 -w0 keltkey-dev.jks` on Linux, `base64 < keltkey-dev.jks` on macOS), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS` (`keltkey-dev`), `KELTKEY_DEV_KEY_PASSWORD`.
 - **Variables:** `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`.
 
 Until all seven are set, every push, manual run and pull request from a branch of your fork fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See FORKING.md."
