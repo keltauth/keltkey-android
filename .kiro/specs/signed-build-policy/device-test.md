@@ -65,7 +65,7 @@ KeltKey  I  PolicyAccess: stub (NOT_LISTED, 0 of <n> matched)
 - [x] **284 — Build line.** With A, `en-US`: directly above the heading *Legal*, "Build: ‹owner›/‹repo›#‹number›
   (‹first 7 characters of the head commit›)" for a pull request's APK, or "Build: ‹owner›/‹repo›@‹first 7 characters
   of the commit›" for a `workflow_dispatch` APK, in the smaller grey text of the tab. With B and C (checks 281, 282)
-  the line reads "Build: local". **Result:** passed 2026-11-22: "Build: keltauth/keltkey-android@‹commit›" for a `workflow_dispatch` APK and "Build: keltauth/keltkey-android#‹number› (‹commit›)" for a pull request's APK, on the Android 17 phone and on the CI emulator. "Build: local" was not shown on a device (B and C were built in CI); a build outside GitHub Actions generates an empty `BUILD_ID`, which `InfoScreen` shows as `info_build_local`.
+  the line reads "Build: local". **Result:** passed 2026-11-22: "Build: jkeltsc/keltkey-android@‹commit›" for a `workflow_dispatch` APK and "Build: jkeltsc/keltkey-android#2 (59be6e0)" for a pull request's APK on the Android 17 phone; "#2 (442e86c)" on the CI emulator. "Build: local" was not shown on a device (B and C were built in CI); a build outside GitHub Actions generates an empty `BUILD_ID`, which `InfoScreen` shows as `info_build_local`.
 - [x] **285 — Older Android.** On the emulator: install A and open the section, then uninstall it, install B, open the
   section. **Expected:** A shows the policy with the variables' name as in check 279 and logs
   `PolicyAccess: policy (matched 1 of 1)`; B shows only the stub and logs

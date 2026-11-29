@@ -1,4 +1,4 @@
 # SHA-256 fingerprints of the signing certificates whose debug builds show the privacy policy (fork-ready-builds M10; signed-build-policy M6).
 # One per line in Play Console format: 32 uppercase hex bytes separated by colons. Lines starting with # are comments.
 # Dev keystore of keltauth/keltkey-android, created 2026-11-29.
-42:D1:8A:00:D5:F5:80:64:08:09:AE:76:1B:A3:DF:CE:73:99:A8:44:8D:05:1B:29:74:85:54:2D:22:AC:62:AC
+FF:F8:62:A1:7E:0C:78:DE:76:82:08:41:23:EE:24:40:7E:DA:CA:00:5B:7E:1C:91:57:7A:72:84:6D:CD:EE:E1

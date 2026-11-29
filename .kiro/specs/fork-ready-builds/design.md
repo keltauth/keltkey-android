@@ -286,7 +286,7 @@ no other `\u2060` (§5.1). `info_build_key` holds `%1$s` and `%2$s` once each.
 - The *Columns* paragraph names `\u2060` next to `\u0020`: "`\u2060` for an invisible word joiner".
 - `info_build_key` (new, after `info_build_local`): "Fills `%1$s` of `info_build` in a version signed with the
   default debug key. `%1$s` is the build's origin (`info_build_local`, or a pull request with its commit hash such as
-  `keltauth/keltkey-android#5 (c06d0b2)`), `%2$s` the key hash, the first 7 characters of the signing key's fingerprint
+  `jkeltsc/keltkey#5 (ea7be5d)`), `%2$s` the key hash, the first 7 characters of the signing key's fingerprint
   (`2a56d07`), never translated. 'key' = the signing key, not the commit."
 - `app_privacy_updated`: the context names the new date and "Changed for fork-ready builds on the same date."
 - The contexts that describe the stub, the *Developer* section or the build line name the new keys:
