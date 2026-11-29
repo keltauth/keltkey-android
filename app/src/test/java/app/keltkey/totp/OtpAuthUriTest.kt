@@ -179,7 +179,7 @@ class OtpAuthUriTest {
 
     @Test
     fun anUnusableImageAddressIsIgnoredNotRefused() {
-        for (image in listOf("x", "http%3A%2F%2Fexample.com%2Fa.png", "https%3A%2F%2F10.0.0.1%2Fa.png", "https%3A%2F%2Flocalhost%2Fa.png", "")) {
+        for (image in listOf("x", "http%3A%2F%2Fexample.com%2Fa.png", "https%3A%2F%2F10.0.0.1%2Fa.png", "https%3A%2F%2Flocalhost%2Fa.png", "https%3A%2F%2Fimages.example.com%3A8443%2Fa.png", "")) {
             assertNull(image, totp("otpauth://totp/a?secret=$secret&image=$image").imageUrl)
         }
         assertNull(totp("otpauth://totp/a?secret=$secret").imageUrl)

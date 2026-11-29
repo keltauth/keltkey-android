@@ -13,9 +13,9 @@ import app.keltkey.data.KeltKeyDatabase
 import app.keltkey.data.TotpRepository
 import app.keltkey.data.TrashPurge
 import app.keltkey.favicon.BitmapIconDecoder
+import app.keltkey.favicon.CheckedAddressHttpsGetter
 import app.keltkey.favicon.FaviconFetcher
 import app.keltkey.favicon.FaviconService
-import app.keltkey.favicon.UrlConnectionHttpsGetter
 import app.keltkey.keystore.HardwareCapabilities
 import app.keltkey.keystore.HardwareKeyStore
 import app.keltkey.keystore.StrongBoxProbe
@@ -65,7 +65,7 @@ class AppContainer(context: Context) {
     /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup, StrongBox probe). Never cancelled; dies with the process. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val faviconService: FaviconService by lazy {
-        FaviconService(FaviconFetcher(UrlConnectionHttpsGetter(), BitmapIconDecoder()), repository, appScope)
+        FaviconService(FaviconFetcher(CheckedAddressHttpsGetter(), BitmapIconDecoder()), repository, appScope)
     }
     val trashPurge: TrashPurge by lazy { TrashPurge(repository, totpRepository, appScope) }
     val totpSettings: TotpSettings by lazy { TotpSettings(appContext) }
