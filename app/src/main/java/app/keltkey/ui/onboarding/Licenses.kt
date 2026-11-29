@@ -36,8 +36,11 @@ data class LicenseText(val name: String, val content: String, val component: Str
 /** A license that the generated part [hostUniqueId] names for a component it includes (setup-settings-info-tabs T21). */
 data class ComponentLicense(val hostUniqueId: String, val licenseId: String, val uniqueId: String, val name: String)
 
-/** License ids whose single text serves many parts and is headed by its name alone (setup-settings-info-tabs T21). */
-val GENERIC_LICENSE_IDS: Set<String> = setOf("Apache-2.0")
+/**
+ * License ids whose text names no single product's copyright holder, so one text serves every part naming it
+ * and is headed by its name alone (setup-settings-info-tabs T21).
+ */
+val GENERIC_LICENSE_IDS: Set<String> = setOf("Apache-2.0", "MPL-2.0")
 
 /**
  * A license whose text carries the copyright line of the single product it comes with (setup-settings-info-tabs

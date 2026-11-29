@@ -106,7 +106,7 @@ class LicenseFilesTest {
     @Test
     fun `licenses with their own copyright line are MIT and the BSD licenses`() {
         for (id in listOf("MIT", "BSD-2-Clause", "BSD-3-Clause", "BSD-4-Clause")) assertTrue(id, hasOwnCopyrightLine(id))
-        for (id in listOf("Apache-2.0", "EPL-2.0")) assertFalse(id, hasOwnCopyrightLine(id))
+        for (id in listOf("Apache-2.0", "EPL-2.0", "MPL-2.0")) assertFalse(id, hasOwnCopyrightLine(id))
     }
 
     @Test

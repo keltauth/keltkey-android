@@ -34,6 +34,7 @@ import app.keltkey.verification.DigitalAssetLinks
 import app.keltkey.verification.PolicyAccess
 import app.keltkey.verification.PolicyDecision
 import app.keltkey.verification.PrivilegedAllowlist
+import app.keltkey.verification.PublicSuffixList
 import app.keltkey.verification.SharedPreferencesAppCheckStorage
 import app.keltkey.verification.StubReason
 import app.keltkey.verification.decidePolicyAccess
@@ -60,7 +61,11 @@ class AppContainer(context: Context) {
     val appCheckPermissions: AppCheckPermissions by lazy {
         AppCheckPermissions(SharedPreferencesAppCheckStorage(appContext))
     }
-    val callerVerifier: CallerVerifier by lazy { CallerVerifier(allowlist, assetLinks, appCheckPermissions) }
+    /** The pinned Public Suffix List, parsed once at its first use (design §7, §9). */
+    val publicSuffixes: PublicSuffixList by lazy {
+        PublicSuffixList { appContext.resources.openRawResource(R.raw.public_suffix_list).use { it.readBytes().toString(Charsets.UTF_8) } }
+    }
+    val callerVerifier: CallerVerifier by lazy { CallerVerifier(allowlist, assetLinks, appCheckPermissions, publicSuffixes) }
 
     /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup, StrongBox probe). Never cancelled; dies with the process. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

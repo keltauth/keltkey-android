@@ -11,7 +11,8 @@ import org.junit.Test
 /**
  * Guards the release variant's generated license data (setup-settings-info-tabs T20, §9.3, §10): every
  * shipped `implementation` dependency is listed, every named license has its text, the Apache License 2.0
- * text, KeltKey's MIT text and the Material Symbols entry are there, every part naming MIT or a BSD license has
+ * text, KeltKey's MIT text, the Material Symbols entry and the Public Suffix List entry with the Mozilla Public
+ * License 2.0 text are there, every part naming MIT or a BSD license has
  * its original license file (except libyuv's BSD-3-Clause in camera-core, T21, shown as the libyuv line), every
  * license text other than the generic ones belongs to exactly one component named in its heading, the generic
  * MIT and BSD texts are never shown, no AboutLibraries artifact is listed, and every notice belongs to a listed
@@ -86,6 +87,20 @@ class LicenseDataTest {
             ?: throw AssertionError("the manual entry material-symbols is missing")
         assertEquals("Material Symbols", entry.getString("name"))
         assertEquals(listOf("Apache-2.0"), licenseIds(entry))
+    }
+
+    @Test
+    fun `the Public Suffix List entry is there`() {
+        val entry = libraries.singleOrNull { it.getString("uniqueId") == "public-suffix-list" }
+            ?: throw AssertionError("the manual entry public-suffix-list is missing")
+        assertEquals("Public Suffix List", entry.getString("name"))
+        assertEquals(listOf("MPL-2.0"), licenseIds(entry))
+        val content = licenses.getJSONObject("MPL-2.0").getString("content")
+        for (part in listOf("Mozilla Public License Version 2.0", "Exhibit B")) {
+            assertTrue("MPL-2.0 text lacks \"$part\"", part in content)
+        }
+        val mpl = licenses.getJSONObject("MPL-2.0").getString("name")
+        assertTrue("the MPL-2.0 text is not shown once without a component", info.texts.single { it.name == mpl }.component == null)
     }
 
     @Test
