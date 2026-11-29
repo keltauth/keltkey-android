@@ -35,19 +35,21 @@ jobs:
       EXTERNAL_PR: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
 
       - name: Install Android platform and build tools
         run: sdkmanager "platforms;android-37.0" "build-tools;$BUILD_TOOLS_VERSION"
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14).
       - name: Check the configuration
@@ -97,14 +99,14 @@ jobs:
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
         run: .github/workflows/check-signing.sh
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: env.EXTERNAL_PR != 'true'
         with:
           name: keltkey-dev-logging-apk
           path: app/build/outputs/apk/dev/*.apk
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: reports
@@ -128,19 +130,21 @@ jobs:
       BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager and check-signing.sh (signed-build-policy T12)
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
 
       - name: Install Android platform and build tools
         run: sdkmanager "platforms;android-37.0" "build-tools;$BUILD_TOOLS_VERSION"
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14).
       - name: Check the configuration
@@ -177,13 +181,13 @@ jobs:
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
         run: .github/workflows/check-signing.sh
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: keltkey-dev-nolog-apk
           path: app/build/outputs/apk/dev/*.apk
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: reports-nolog
@@ -200,7 +204,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: keltkey-dev-*-apk
           merge-multiple: true
@@ -209,7 +213,7 @@ jobs:
       - name: Check both APKs
         run: test "$(ls apks/*.apk | wc -l)" -eq 2
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: keltkey-dev-apks
           path: apks/*.apk
