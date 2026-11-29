@@ -35,6 +35,8 @@ jobs:
       # The workflow withholds the secrets itself, in every step that reads one, because GitHub picks the secret source
       # by the run's triggering actor, not by the pull request's author: a run a maintainer triggers on a Dependabot
       # pull request, for example with "Update branch", would otherwise get this repository's Actions secrets.
+      # Those secret gates repeat the condition on the github context instead of reading env.EXTERNAL_PR, because code
+      # that runs in this job, such as an updated action or Gradle plugin, can overwrite env values through $GITHUB_ENV.
       EXTERNAL_PR: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
     steps:
@@ -56,7 +58,7 @@ jobs:
 
       # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14).
       - name: Check the configuration
-        if: env.EXTERNAL_PR != 'true'
+        if: (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
         env:
           KELTKEY_DEV_KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
           KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
@@ -68,7 +70,7 @@ jobs:
 
       - name: Decode dev keystore
         env:
-          KEYSTORE_BASE64: ${{ env.EXTERNAL_PR != 'true' && secrets.KELTKEY_DEV_KEYSTORE_BASE64 || '' }}
+          KEYSTORE_BASE64: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEYSTORE_BASE64 || '' }}
         run: .github/workflows/decode-keystore.sh
 
       # A key-less build creates the default debug keystore first, so the build gets its app id from it
@@ -79,9 +81,9 @@ jobs:
 
       - name: Build, test and lint
         env:
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ env.EXTERNAL_PR != 'true' && secrets.KELTKEY_DEV_KEYSTORE_PASSWORD || '' }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ env.EXTERNAL_PR != 'true' && secrets.KELTKEY_DEV_KEY_ALIAS || '' }}
-          KELTKEY_DEV_KEY_PASSWORD: ${{ env.EXTERNAL_PR != 'true' && secrets.KELTKEY_DEV_KEY_PASSWORD || '' }}
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEYSTORE_PASSWORD || '' }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEY_ALIAS || '' }}
+          KELTKEY_DEV_KEY_PASSWORD: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEY_PASSWORD || '' }}
           # Configuration variables; empty on fork pull requests, which build key-less and upload no APK (fork-ready-builds M15).
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
@@ -96,8 +98,8 @@ jobs:
       # (signed-build-policy M12, M13, T11, T13).
       - name: Check the signing certificate
         env:
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ env.EXTERNAL_PR != 'true' && secrets.KELTKEY_DEV_KEYSTORE_PASSWORD || '' }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ env.EXTERNAL_PR != 'true' && secrets.KELTKEY_DEV_KEY_ALIAS || '' }}
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEYSTORE_PASSWORD || '' }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEY_ALIAS || '' }}
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
         run: .github/workflows/check-signing.sh
