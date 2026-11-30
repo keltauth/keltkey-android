@@ -7,22 +7,21 @@ import app.keltkey.authenticator.AuthenticatorException
 import app.keltkey.authenticator.AuthenticatorException.Reason
 import app.keltkey.authenticator.Refusal
 import app.keltkey.net.GENERIC_USER_AGENT
+import app.keltkey.net.HttpClients
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.net.URL
 import java.util.Locale
-import javax.net.ssl.HttpsURLConnection
 
 /**
  * Digital Asset Links check for native callers (design §9): the RP's assetlinks.json must name the
  * caller's package and signing-certificate fingerprint. No cache; fails closed when offline.
  * Called only by [CallerVerifier] after the user allowed the check for this site and app
- * (network-on-request M4). Sends [GENERIC_USER_AGENT] (M6).
+ * (network-on-request M4). Sends [GENERIC_USER_AGENT] (M6). Downloads through [HttpClients] with the same
+ * connection rule as the site icons, see [downloadAssetLinks]; a name that resolves to a private
+ * address counts as a list that cannot be downloaded.
  */
-class DigitalAssetLinks {
+class DigitalAssetLinks(private val clients: HttpClients) {
 
     suspend fun verify(rpId: String, packageName: String, certSha256: ByteArray) {
         val body = withContext(Dispatchers.IO) { fetch(rpId, packageName) }
@@ -43,36 +42,17 @@ class DigitalAssetLinks {
         Log.i(TAG, "DAL: $packageName linked to $rpId")
     }
 
-    private fun fetch(rpId: String, packageName: String): String {
-        val conn = URL("https://$rpId/.well-known/assetlinks.json").openConnection() as HttpsURLConnection
-        try {
-            conn.connectTimeout = TIMEOUT_MS
-            conn.readTimeout = TIMEOUT_MS
-            conn.instanceFollowRedirects = false
-            conn.useCaches = false
-            conn.setRequestProperty("User-Agent", GENERIC_USER_AGENT) // network-on-request M6
-            val status = conn.responseCode
-            if (status != 200) unavailable(rpId, packageName, "HTTP $status")
-            conn.inputStream.use { input ->
-                val out = ByteArrayOutputStream()
-                val buf = ByteArray(8192)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    out.write(buf, 0, n)
-                    if (out.size() > MAX_BODY) unavailable(rpId, packageName, "body too large")
-                }
-                return out.toString(Charsets.UTF_8.name())
+    private fun fetch(rpId: String, packageName: String): String =
+        when (val download = downloadAssetLinks(clients, rpId)) {
+            is AssetLinksDownload.Ok -> download.json
+            is AssetLinksDownload.Failed -> {
+                val cause = download.cause ?: unavailable(rpId, packageName, download.why)
+                Log.w(TAG, "DAL: fetch failed for rpId=$rpId package=$packageName", cause)
+                throw AuthenticatorException(
+                    Reason.AssetLinksUnavailable, "assetlinks.json unavailable", cause, Refusal.AppListUnavailable(rpId),
+                )
             }
-        } catch (e: IOException) {
-            Log.w(TAG, "DAL: fetch failed for rpId=$rpId package=$packageName", e)
-            throw AuthenticatorException(
-                Reason.AssetLinksUnavailable, "assetlinks.json unavailable", e, Refusal.AppListUnavailable(rpId),
-            )
-        } finally {
-            conn.disconnect()
         }
-    }
 
     private fun unavailable(rpId: String, packageName: String, why: String): Nothing {
         Log.w(TAG, "DAL: $why for rpId=$rpId package=$packageName")
@@ -83,8 +63,7 @@ class DigitalAssetLinks {
 
     companion object {
         private const val TAG = "KeltKey"
-        private const val TIMEOUT_MS = 5_000
-        private const val MAX_BODY = 256 * 1024
+        internal const val MAX_BODY = 256 * 1024
         private const val RELATION = "delegate_permission/common.handle_all_urls"
 
         /** Colon-separated upper-case hex, as used in assetlinks.json. */

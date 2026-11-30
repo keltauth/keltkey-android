@@ -15,11 +15,12 @@ import app.keltkey.data.TrashPurge
 import app.keltkey.favicon.BitmapIconDecoder
 import app.keltkey.favicon.FaviconFetcher
 import app.keltkey.favicon.FaviconService
-import app.keltkey.favicon.UrlConnectionHttpsGetter
+import app.keltkey.favicon.OkHttpHttpsGetter
 import app.keltkey.keystore.HardwareCapabilities
 import app.keltkey.keystore.HardwareKeyStore
 import app.keltkey.keystore.StrongBoxProbe
 import app.keltkey.keystore.TeeGate
+import app.keltkey.net.HttpClients
 import app.keltkey.totp.CodeClipboard
 import app.keltkey.totp.QrImageReader
 import app.keltkey.totp.TotpImporter
@@ -56,7 +57,9 @@ class AppContainer(context: Context) {
     val totpRepository: TotpRepository by lazy { TotpRepository(db, totpKeyStore) }
     val settings: AppSettings by lazy { AppSettings(appContext) }
     val allowlist: PrivilegedAllowlist by lazy { PrivilegedAllowlist(appContext) }
-    val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks() }
+    /** The OkHttp clients of every download: site icons, code pictures, assetlinks.json. */
+    val httpClients: HttpClients by lazy { HttpClients() }
+    val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks(httpClients) }
     /** The (site, app) permissions for app checks (network-on-request M4, T5). */
     val appCheckPermissions: AppCheckPermissions by lazy {
         AppCheckPermissions(SharedPreferencesAppCheckStorage(appContext))
@@ -70,7 +73,7 @@ class AppContainer(context: Context) {
     /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup, StrongBox probe). Never cancelled; dies with the process. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val faviconService: FaviconService by lazy {
-        FaviconService(FaviconFetcher(UrlConnectionHttpsGetter(), BitmapIconDecoder()), repository, appScope)
+        FaviconService(FaviconFetcher(OkHttpHttpsGetter(httpClients), BitmapIconDecoder()), repository, appScope)
     }
     val trashPurge: TrashPurge by lazy { TrashPurge(repository, totpRepository, appScope) }
     val totpSettings: TotpSettings by lazy { TotpSettings(appContext) }

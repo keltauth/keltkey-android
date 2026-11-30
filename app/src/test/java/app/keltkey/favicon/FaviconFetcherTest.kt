@@ -147,6 +147,14 @@ class FaviconFetcherTest {
     }
 
     @Test
+    fun aRedirectToAnotherPortIsNeverRequested() {
+        val http = FakeHttps(mapOf("https://a.com/favicon.ico" to redirect("https://a.com:8443/favicon.ico")))
+        val o = fetcher(http).fetch("a.com") as FaviconOutcome.NotFound
+        assertEquals("not allowed", o.attempts.first().reason)
+        assertTrue(http.urls.none { it.contains(":8443") })
+    }
+
+    @Test
     fun aCrossSiteHttpsRedirectIsFollowed() {
         val http = FakeHttps(
             mapOf(

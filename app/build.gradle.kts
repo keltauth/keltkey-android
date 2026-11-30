@@ -364,6 +364,12 @@ android {
         buildConfig = true
     }
 
+    // OkHttp's copy of the Public Suffix List (MPL-2.0) is not shipped: KeltKey uses no OkHttp feature that reads it
+    // (cookies, HttpUrl.topPrivateDomain). checkDevAssets and checkReleaseAssets fail the build if it is packaged.
+    androidResources {
+        ignoreAssetsPatterns += "!PublicSuffixDatabase.list"
+    }
+
     // The JDK-only license-file logic of CollectLicenseTexts (buildSrc) is unit-tested with the app's tests.
     sourceSets {
         getByName("test") {
@@ -727,6 +733,58 @@ if (!devLogging) {
     tasks.named { it == "assembleDev" }.configureEach { dependsOn(checkDevNoLogging) }
 }
 
+/**
+ * The asset check: fails when a build's APKs or bundle contain OkHttp's copy of the Public Suffix List, which
+ * `androidResources.ignoreAssetsPatterns` leaves out. Two instances: `checkReleaseAssets` (release APK and bundle) and
+ * `checkDevAssets` (dev APK). Unlike the log scan, both run for every LOGGING value.
+ */
+abstract class CheckNoPublicSuffixAsset : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val apkDirectory: DirectoryProperty
+    @get:Optional @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val bundle: RegularFileProperty
+    @get:OutputFile abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val apks = apkDirectory.get().asFile.listFiles { f -> f.extension == "apk" }.orEmpty().sortedBy { it.name }
+        if (apks.isEmpty()) throw GradleException("$name: no APK in ${apkDirectory.get().asFile}")
+        val archives = apks.map { it to ASSET } + listOfNotNull(bundle.orNull?.asFile?.let { it to "base/$ASSET" })
+        archives.forEach { (archive, entry) ->
+            if (ZipFile(archive).use { it.getEntry(entry) != null }) {
+                throw GradleException("${archive.name} contains $entry: OkHttp's Public Suffix List must not be packaged.")
+            }
+        }
+        val reportFile = report.get().asFile
+        reportFile.parentFile.mkdirs()
+        reportFile.writeText("${archives.size} archives checked, none contains $ASSET\n")
+    }
+
+    private companion object {
+        const val ASSET = "assets/PublicSuffixDatabase.list"
+    }
+}
+
+val checkReleaseAssets = tasks.register<CheckNoPublicSuffixAsset>("checkReleaseAssets") {
+    group = "verification"
+    description = "Fails when the release APK or bundle contains OkHttp's Public Suffix List."
+    report.set(layout.buildDirectory.file("reports/checkReleaseAssets.txt"))
+}
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    checkReleaseAssets.configure {
+        apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+        bundle.set(variant.artifacts.get(SingleArtifact.BUNDLE))
+    }
+}
+tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach { dependsOn(checkReleaseAssets) }
+val checkDevAssets = tasks.register<CheckNoPublicSuffixAsset>("checkDevAssets") {
+    group = "verification"
+    description = "Fails when the dev APK contains OkHttp's Public Suffix List."
+    report.set(layout.buildDirectory.file("reports/checkDevAssets.txt"))
+}
+androidComponents.onVariants(androidComponents.selector().withBuildType("dev")) { variant ->
+    checkDevAssets.configure { apkDirectory.set(variant.artifacts.get(SingleArtifact.APK)) }
+}
+tasks.named { it == "assembleDev" }.configureEach { dependsOn(checkDevAssets) }
+
 // Unit tests and lint run only on the dev build with logging (release-without-logging M24, T18, T19): with LOGGING=off
 // they fail at once, under AGP's names and under the aliases used in CI and the docs.
 val checkDevTestLogging = tasks.register("checkDevTestLogging") {
@@ -807,8 +865,12 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.zxing.core)
+    // HTTPS downloads with a checking Dns: site icons, code pictures, assetlinks.json.
+    implementation(libs.okhttp)
     "devImplementation"(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
     testImplementation(libs.json)
+    testImplementation(libs.okhttp.mockwebserver3)
+    testImplementation(libs.okhttp.tls)
 }
