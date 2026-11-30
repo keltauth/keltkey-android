@@ -13,8 +13,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The OkHttp clients of every HTTPS download KeltKey makes: site icons, code pictures and `assetlinks.json`
- * (favicon-display-name T2, T9, network-on-request M6, FIND-01). favicon-display-name T14 ("no OkHttp",
- * HttpsURLConnection) is superseded by a maintainer decision (FIND-01): HttpsURLConnection cannot be made to
+ * (favicon-display-name T2, T9, network-on-request M6). favicon-display-name T14 ("no OkHttp",
+ * HttpsURLConnection) is superseded by a maintainer decision: HttpsURLConnection cannot be made to
  * connect to an address KeltKey checked, OkHttp can, through its [Dns].
  *
  * The connection rule, chosen by [forUri] for every request and every redirect hop from the system's proxy
@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit
  * - Connections are reused (one shared pool); a pooled connection goes only to an address that was checked
  *   when it was opened, and a direct and a proxied connection are never mixed.
  * - No redirect following (callers follow them and re-apply their rules per hop), no cookies, no cache.
- * - OkHttp's automatic resends are kept (maintainer decision, FIND-01: with connection reuse, they recover a
+ * - OkHttp's automatic resends are kept (maintainer decision: with connection reuse, they recover a
  *   pooled connection the server has closed). OkHttp sends the same GET again:
  *   - once after a `408`, unless it carries a `Retry-After` above 0;
  *   - once after a `503` with `Retry-After: 0`;

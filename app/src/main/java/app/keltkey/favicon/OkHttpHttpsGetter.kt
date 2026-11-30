@@ -9,8 +9,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * One HTTPS GET through OkHttp under the connection rule of [HttpClients] (favicon-display-name T2, T9, T16,
- * T19, FIND-01). favicon-display-name T14 ("no OkHttp", HttpsURLConnection) is superseded by a maintainer
- * decision (FIND-01). Without a proxy the host is resolved once and refused if ANY address is private
+ * T19). favicon-display-name T14 ("no OkHttp", HttpsURLConnection) is superseded by a maintainer
+ * decision. Without a proxy the host is resolved once and refused if ANY address is private
  * ([PRIVATE_ADDRESS], no connection made); otherwise OkHttp connects only to the checked addresses. With a
  * system proxy, the proxy gets the host name. The client follows no redirects: [FaviconFetcher] follows them
  * and re-applies [UrlPolicy], and [HttpClients.forUri] re-applies the proxy choice and the checking lookup,

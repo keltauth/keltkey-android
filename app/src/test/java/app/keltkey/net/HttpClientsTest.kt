@@ -19,7 +19,7 @@ import java.net.ProxySelector
 import java.net.SocketAddress
 import java.net.URI
 
-/** The connection rule and the settings of the download clients (favicon-display-name T2, T9, FIND-01). No network. */
+/** The connection rule and the settings of the download clients (favicon-display-name T2, T9). No network. */
 class HttpClientsTest {
 
     private val uri = URI("https://a.example.com/favicon.ico")
@@ -83,7 +83,7 @@ class HttpClientsTest {
             assertFalse(client.followRedirects)
             assertFalse(client.followSslRedirects)
             assertTrue(client.fastFallback)
-            assertTrue(client.retryOnConnectionFailure) // OkHttp's resends kept (maintainer decision, FIND-01)
+            assertTrue(client.retryOnConnectionFailure) // OkHttp's resends kept (maintainer decision)
             assertNull(client.cache)
             assertSame(CookieJar.NO_COOKIES, client.cookieJar)
             assertEquals(5_000, client.connectTimeoutMillis)

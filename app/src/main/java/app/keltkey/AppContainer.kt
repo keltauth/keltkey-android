@@ -56,7 +56,7 @@ class AppContainer(context: Context) {
     val totpRepository: TotpRepository by lazy { TotpRepository(db, totpKeyStore) }
     val settings: AppSettings by lazy { AppSettings(appContext) }
     val allowlist: PrivilegedAllowlist by lazy { PrivilegedAllowlist(appContext) }
-    /** The OkHttp clients of every download: site icons, code pictures, assetlinks.json (FIND-01). */
+    /** The OkHttp clients of every download: site icons, code pictures, assetlinks.json. */
     val httpClients: HttpClients by lazy { HttpClients() }
     val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks(httpClients) }
     /** The (site, app) permissions for app checks (network-on-request M4, T5). */

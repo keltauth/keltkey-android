@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Guards the left-out Public Suffix List (FIND-01): OkHttp's copy is not packaged (checkDevAssets,
+ * Guards the left-out Public Suffix List: OkHttp's copy is not packaged (checkDevAssets,
  * checkReleaseAssets), so no app code may use an OkHttp feature that reads it, cookies or
  * HttpUrl.topPrivateDomain. The unit tests run in the app module's directory.
  */

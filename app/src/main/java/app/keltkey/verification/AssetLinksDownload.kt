@@ -15,7 +15,7 @@ internal sealed interface AssetLinksDownload {
 }
 
 /**
- * Downloads `https://<rpId>/.well-known/assetlinks.json` through [HttpClients] (network-on-request M6, FIND-01):
+ * Downloads `https://<rpId>/.well-known/assetlinks.json` through [HttpClients] (network-on-request M6):
  * the same proxy and address rule as the site icons, no redirect (a 3xx is a failed download), at most
  * [DigitalAssetLinks.MAX_BODY] decoded bytes, read in 8 KiB chunks, and the clients' 5 s connect and read
  * timeouts. A name that resolves to a private address fails with its PrivateAddressException as the cause.

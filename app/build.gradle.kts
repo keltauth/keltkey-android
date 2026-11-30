@@ -365,7 +365,7 @@ android {
     }
 
     // OkHttp's copy of the Public Suffix List (MPL-2.0) is not shipped: KeltKey uses no OkHttp feature that reads it
-    // (cookies, HttpUrl.topPrivateDomain) (FIND-01). checkDevAssets and checkReleaseAssets fail the build if it is packaged.
+    // (cookies, HttpUrl.topPrivateDomain). checkDevAssets and checkReleaseAssets fail the build if it is packaged.
     androidResources {
         ignoreAssetsPatterns += "!PublicSuffixDatabase.list"
     }
@@ -734,7 +734,7 @@ if (!devLogging) {
 }
 
 /**
- * The asset check (FIND-01): fails when a build's APKs or bundle contain OkHttp's copy of the Public Suffix List, which
+ * The asset check: fails when a build's APKs or bundle contain OkHttp's copy of the Public Suffix List, which
  * `androidResources.ignoreAssetsPatterns` leaves out. Two instances: `checkReleaseAssets` (release APK and bundle) and
  * `checkDevAssets` (dev APK). Unlike the log scan, both run for every LOGGING value.
  */
@@ -750,7 +750,7 @@ abstract class CheckNoPublicSuffixAsset : DefaultTask() {
         val archives = apks.map { it to ASSET } + listOfNotNull(bundle.orNull?.asFile?.let { it to "base/$ASSET" })
         archives.forEach { (archive, entry) ->
             if (ZipFile(archive).use { it.getEntry(entry) != null }) {
-                throw GradleException("${archive.name} contains $entry: OkHttp's Public Suffix List must not be packaged (FIND-01).")
+                throw GradleException("${archive.name} contains $entry: OkHttp's Public Suffix List must not be packaged.")
             }
         }
         val reportFile = report.get().asFile
@@ -765,7 +765,7 @@ abstract class CheckNoPublicSuffixAsset : DefaultTask() {
 
 val checkReleaseAssets = tasks.register<CheckNoPublicSuffixAsset>("checkReleaseAssets") {
     group = "verification"
-    description = "Fails when the release APK or bundle contains OkHttp's Public Suffix List (FIND-01)."
+    description = "Fails when the release APK or bundle contains OkHttp's Public Suffix List."
     report.set(layout.buildDirectory.file("reports/checkReleaseAssets.txt"))
 }
 androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
@@ -777,7 +777,7 @@ androidComponents.onVariants(androidComponents.selector().withBuildType("release
 tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach { dependsOn(checkReleaseAssets) }
 val checkDevAssets = tasks.register<CheckNoPublicSuffixAsset>("checkDevAssets") {
     group = "verification"
-    description = "Fails when the dev APK contains OkHttp's Public Suffix List (FIND-01)."
+    description = "Fails when the dev APK contains OkHttp's Public Suffix List."
     report.set(layout.buildDirectory.file("reports/checkDevAssets.txt"))
 }
 androidComponents.onVariants(androidComponents.selector().withBuildType("dev")) { variant ->
@@ -863,7 +863,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.zxing.core)
-    // HTTPS downloads with a checking Dns (FIND-01): site icons, code pictures, assetlinks.json.
+    // HTTPS downloads with a checking Dns: site icons, code pictures, assetlinks.json.
     implementation(libs.okhttp)
     "devImplementation"(libs.androidx.compose.ui.tooling)
 

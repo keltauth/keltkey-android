@@ -23,7 +23,7 @@ import java.net.URI
 import java.util.concurrent.TimeUnit
 
 /**
- * The `assetlinks.json` download on the shared clients (network-on-request M6, FIND-01): the connection rule,
+ * The `assetlinks.json` download on the shared clients (network-on-request M6): the connection rule,
  * no redirect, the decoded-size cap and the User-Agent, against a local HTTPS MockWebServer. No network.
  */
 class AssetLinksDownloadTest {
@@ -70,7 +70,7 @@ class AssetLinksDownloadTest {
 
     @Test
     fun aResendGoesOnlyToTheCheckedAddressAndARedirectIsStillNotFollowed() {
-        // OkHttp's automatic resends are kept (maintainer decision, FIND-01).
+        // OkHttp's automatic resends are kept (maintainer decision).
         server.enqueue(MockResponse.Builder().code(503).addHeader("Retry-After", "0").build())
         server.enqueue(MockResponse.Builder().code(301).addHeader("Location", "https://rp.example.com/other.json").build())
         assertEquals("HTTP 301", failed(download()).why)

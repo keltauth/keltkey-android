@@ -5,7 +5,7 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 
 /**
- * The name lookup of every connection KeltKey makes without a proxy (favicon-display-name T9, FIND-01;
+ * The name lookup of every connection KeltKey makes without a proxy (favicon-display-name T9;
  * used by [HttpClients]). It resolves the host once and refuses it with [PrivateAddressException] if ANY
  * address fails [AddressPolicy]; otherwise it returns exactly the checked addresses, unchanged and in order.
  * OkHttp connects only to the returned addresses (`InetSocketAddress(address, 443)`, no second lookup), so

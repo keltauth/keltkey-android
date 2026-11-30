@@ -18,7 +18,7 @@ import java.util.Locale
  * caller's package and signing-certificate fingerprint. No cache; fails closed when offline.
  * Called only by [CallerVerifier] after the user allowed the check for this site and app
  * (network-on-request M4). Sends [GENERIC_USER_AGENT] (M6). Downloads through [HttpClients] with the same
- * connection rule as the site icons (FIND-01), see [downloadAssetLinks]; a name that resolves to a private
+ * connection rule as the site icons, see [downloadAssetLinks]; a name that resolves to a private
  * address counts as a list that cannot be downloaded.
  */
 class DigitalAssetLinks(private val clients: HttpClients) {

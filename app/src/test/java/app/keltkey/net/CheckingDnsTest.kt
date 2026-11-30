@@ -9,7 +9,7 @@ import org.junit.Test
 import java.net.InetAddress
 import java.net.UnknownHostException
 
-/** The checking name lookup of connections without a proxy (favicon-display-name T9, FIND-01). */
+/** The checking name lookup of connections without a proxy (favicon-display-name T9). */
 class CheckingDnsTest {
 
     private var calls = 0

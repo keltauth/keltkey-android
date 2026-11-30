@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The connection rule, the response mapping, the caps and the headers of [OkHttpHttpsGetter] against a local
- * HTTPS MockWebServer (favicon-display-name T2, T9, T16, FIND-01). The lookup and the sockets are injected
+ * HTTPS MockWebServer (favicon-display-name T2, T9, T16). The lookup and the sockets are injected
  * (see [TlsTestServer]); no network.
  */
 class OkHttpHttpsGetterTest {
@@ -168,7 +168,7 @@ class OkHttpHttpsGetterTest {
         assertEquals(0, server.requestCount)
     }
 
-    // --- OkHttp's automatic resends (kept by maintainer decision, FIND-01)
+    // --- OkHttp's automatic resends (kept by maintainer decision)
 
     private val checkedA = InetSocketAddress(InetAddress.getByName("203.0.113.10"), 443)
 

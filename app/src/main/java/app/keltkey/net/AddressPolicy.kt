@@ -4,7 +4,7 @@ import java.net.InetAddress
 
 /**
  * The address rules for every favicon, `image` and `assetlinks.json` connection made without a proxy
- * (favicon-display-name D11, T9, FIND-01; applied by [CheckingDns]): a host name is refused if ANY address
+ * (favicon-display-name D11, T9; applied by [CheckingDns]): a host name is refused if ANY address
  * it resolves to fails [allowed]. This closes T9's stated limit, DNS names that
  * resolve to private addresses. Works on the raw bytes, because InetAddress's isSiteLocalAddress and
  * similar methods miss CGNAT, fc00::/7 and the IPv4-mapped forms.
