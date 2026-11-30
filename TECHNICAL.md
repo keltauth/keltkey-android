@@ -391,6 +391,8 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | Fork-ready builds | `fork-ready-builds` |
 | — | Builds with and without logging | `release-without-logging` |
 | — | TEE hardware gate | `tee-hardware-gate` |
+| — | Downloads through OkHttp, no private-network hosts | `okhttp` |
+| — | Refuse an rpId that is a public suffix | `public-suffix-list` |
 
 ## Third-party components
 
