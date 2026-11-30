@@ -6,9 +6,13 @@ import java.net.URISyntaxException
 /** The HTTPS and host rules for every favicon hop (favicon-display-name D11, T9), and URL resolution. */
 internal object UrlPolicy {
 
-    /** https, no user-info, a host with a dot, no IPv4/IPv6 literal. Applied to EVERY hop. Any port is allowed. */
+    /**
+     * https, no user-info, a host with a dot, no IPv4/IPv6 literal. Applied to EVERY hop. Port 443 only,
+     * explicit or implied (favicon-display-name D11, T9).
+     */
     fun allowed(uri: URI): Boolean {
         if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        if (uri.port != -1 && uri.port != 443) return false
         if (uri.rawUserInfo != null) return false
         val host = uri.host ?: return false // null for hosts that are not valid DNS names
         if (host.contains(':') || host.startsWith('[')) return false // IPv6 literal

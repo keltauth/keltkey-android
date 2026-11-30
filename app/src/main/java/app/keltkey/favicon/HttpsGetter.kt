@@ -17,6 +17,9 @@ fun interface HttpsGetter {
 
 const val TIME_BUDGET = "TimeBudget"
 
+/** A host name that resolves to at least one address [app.keltkey.net.CheckingDns] refuses; no connection was made (T9). */
+const val PRIVATE_ADDRESS = "PrivateAddress"
+
 sealed interface HttpResponse {
     class Ok(val body: ByteArray) : HttpResponse
 
@@ -28,6 +31,6 @@ sealed interface HttpResponse {
 
     data object TooLarge : HttpResponse
 
-    /** [TIME_BUDGET], or the exception's simple name, e.g. "UnknownHostException". */
+    /** [TIME_BUDGET], [PRIVATE_ADDRESS], or the exception's simple name, e.g. "UnknownHostException". */
     class Error(val kind: String) : HttpResponse
 }

@@ -41,8 +41,9 @@ class UrlPolicyTest {
     }
 
     @Test
-    fun aPortIsAllowed() {
+    fun port443IsAllowedAndEveryOtherPortIsRefused() {
         assertTrue(allowed("https://www.bahn.de:443/favicon.ico"))
+        for (port in listOf(8443, 80, 444, 1)) assertFalse("$port", allowed("https://www.bahn.de:$port/favicon.ico"))
     }
 
     @Test
