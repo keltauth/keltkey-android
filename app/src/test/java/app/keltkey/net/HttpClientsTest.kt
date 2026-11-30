@@ -83,6 +83,7 @@ class HttpClientsTest {
             assertFalse(client.followRedirects)
             assertFalse(client.followSslRedirects)
             assertTrue(client.fastFallback)
+            assertTrue(client.retryOnConnectionFailure) // OkHttp's resends kept (maintainer decision, FIND-01)
             assertNull(client.cache)
             assertSame(CookieJar.NO_COOKIES, client.cookieJar)
             assertEquals(5_000, client.connectTimeoutMillis)

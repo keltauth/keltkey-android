@@ -4,6 +4,7 @@ import app.keltkey.net.FakeLookup
 import app.keltkey.net.GENERIC_USER_AGENT
 import app.keltkey.net.TlsTestServer
 import mockwebserver3.MockResponse
+import mockwebserver3.SocketEffect
 import okio.Buffer
 import okio.GzipSink
 import okio.buffer
@@ -165,6 +166,73 @@ class OkHttpHttpsGetterTest {
         assertEquals(TIME_BUDGET, (g.get(iconUrl, 32 * 1024, false, monotonicMillis() - 1) as HttpResponse.Error).kind)
         assertTrue(lookup.calls.isEmpty())
         assertEquals(0, server.requestCount)
+    }
+
+    // --- OkHttp's automatic resends (kept by maintainer decision, FIND-01)
+
+    private val checkedA = InetSocketAddress(InetAddress.getByName("203.0.113.10"), 443)
+
+    private fun assertOnlyCheckedEndpoints() =
+        assertTrue("${t.endpoints}", t.endpoints.isNotEmpty() && t.endpoints.all { it == checkedA })
+
+    @Test
+    fun a408And503RetryAfter0AreResentOnceToTheCheckedAddress() {
+        val lookup = FakeLookup(publicA)
+        server.enqueue(MockResponse.Builder().code(408).build())
+        server.enqueue(ok("IMG:a"))
+        server.enqueue(MockResponse.Builder().code(503).addHeader("Retry-After", "0").build())
+        server.enqueue(MockResponse.Builder().code(503).addHeader("Retry-After", "0").build())
+        val g = getter(lookup)
+
+        assertEquals("IMG:a", String((g.get(iconUrl, 32 * 1024, false, deadline) as HttpResponse.Ok).body))
+        assertEquals(503, (g.get(iconUrl, 32 * 1024, false, deadline) as HttpResponse.Status).code) // not a second time
+        assertEquals(4, server.requestCount)
+        assertTrue(lookup.calls.all { it == "a.example.com" })
+        assertOnlyCheckedEndpoints()
+    }
+
+    @Test
+    fun aResendOnANewConnectionIsCheckedAgain() {
+        // The 408 closes its connection, so the resend needs a new one and OkHttp looks the name up again.
+        val lookup = FakeLookup(mapOf("a.example.com" to listOf(listOf("203.0.113.10"), listOf("192.168.1.1"))))
+        server.enqueue(MockResponse.Builder().code(408).addHeader("Connection", "close").build())
+        server.enqueue(ok("IMG:a"))
+        val r = getter(lookup).get(iconUrl, 32 * 1024, false, deadline)
+
+        assertEquals(PRIVATE_ADDRESS, (r as HttpResponse.Error).kind)
+        assertEquals(listOf("a.example.com", "a.example.com"), lookup.calls)
+        assertEquals(1, server.requestCount)
+        assertOnlyCheckedEndpoints()
+    }
+
+    @Test
+    fun aResendAfterAStalePooledConnectionGoesOnlyToTheCheckedAddress() {
+        val lookup = FakeLookup(publicA)
+        server.enqueue(ok("IMG:a"))
+        // The server closes the pooled connection after reading the second request.
+        server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+        server.enqueue(ok("IMG:b"))
+        val g = getter(lookup)
+
+        assertEquals("IMG:a", String((g.get(iconUrl, 32 * 1024, false, deadline) as HttpResponse.Ok).body))
+        assertEquals("IMG:b", String((g.get(iconUrl, 32 * 1024, false, deadline) as HttpResponse.Ok).body))
+        assertEquals(3, server.requestCount)
+        assertEquals(listOf("a.example.com"), lookup.calls)
+        assertEquals(2, t.endpoints.size)
+        assertOnlyCheckedEndpoints()
+    }
+
+    @Test
+    fun aRedirectAfterAResendIsStillFollowedByTheFetcherUnderItsRules() {
+        val lookup = FakeLookup(publicA + ("b.example.com" to listOf(listOf("192.168.1.1"))))
+        server.enqueue(MockResponse.Builder().code(503).addHeader("Retry-After", "0").build())
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "https://b.example.com/x").build())
+        val o = FaviconFetcher(getter(lookup), decoder).fetchImage(URI("https://a.example.com/a.png"))
+
+        assertEquals(listOf("IMAGE_URL@a.example.com: PrivateAddress"), attempts(o))
+        assertEquals(listOf("a.example.com", "b.example.com"), lookup.calls)
+        assertEquals(2, server.requestCount)
+        assertOnlyCheckedEndpoints()
     }
 
     // --- with a system proxy

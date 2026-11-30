@@ -69,6 +69,18 @@ class AssetLinksDownloadTest {
     }
 
     @Test
+    fun aResendGoesOnlyToTheCheckedAddressAndARedirectIsStillNotFollowed() {
+        // OkHttp's automatic resends are kept (maintainer decision, FIND-01).
+        server.enqueue(MockResponse.Builder().code(503).addHeader("Retry-After", "0").build())
+        server.enqueue(MockResponse.Builder().code(301).addHeader("Location", "https://rp.example.com/other.json").build())
+        assertEquals("HTTP 301", failed(download()).why)
+        assertEquals(2, server.requestCount)
+        assertEquals(listOf("rp.example.com"), publicRp.calls)
+        val checked = InetSocketAddress(InetAddress.getByName("203.0.113.10"), 443)
+        assertTrue("${t.endpoints}", t.endpoints.isNotEmpty() && t.endpoints.all { it == checked })
+    }
+
+    @Test
     fun theSizeCapHoldsForPlainAndGzipBodies() {
         val max = DigitalAssetLinks.MAX_BODY
         server.enqueue(MockResponse.Builder().body("x".repeat(max + 1)).build())

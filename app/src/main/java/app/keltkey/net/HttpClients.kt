@@ -39,6 +39,19 @@ import java.util.concurrent.TimeUnit
  * - Connections are reused (one shared pool); a pooled connection goes only to an address that was checked
  *   when it was opened, and a direct and a proxied connection are never mixed.
  * - No redirect following (callers follow them and re-apply their rules per hop), no cookies, no cache.
+ * - OkHttp's automatic resends are kept (maintainer decision, FIND-01: with connection reuse, they recover a
+ *   pooled connection the server has closed). OkHttp sends the same GET again:
+ *   - once after a `408`, unless it carries a `Retry-After` above 0;
+ *   - once after a `503` with `Retry-After: 0`;
+ *   - after an I/O failure it can recover from (for example a stale pooled connection or a reset), even if
+ *     the request may already have been sent, on a new connection while a route is left. It does not resend
+ *     after a certificate or TLS-peer error, a protocol error, a timeout once the request was sent, or a cancel.
+ *
+ *   The same status never triggers two resends in a row, OkHttp stops after 20 follow-ups, and the call
+ *   timeout covers every resend. A resend stays on the same client and URL. Without a proxy it goes only to
+ *   checked addresses: a reused or retried connection was opened to a checked address, and a new route
+ *   planner (after a `408` or `503`) looks the name up again through [CheckingDns]. Redirects are still
+ *   returned to the caller.
  * - [GENERIC_USER_AGENT] on every request (never OkHttp's default), also on the proxy's CONNECT request.
  * - 5 s connect, read and write timeouts; a caller sets the call timeout for its overall budget.
  *
