@@ -17,7 +17,7 @@ fun interface HttpsGetter {
 
 const val TIME_BUDGET = "TimeBudget"
 
-/** A host name that resolves to at least one address [AddressPolicy] refuses; no socket was opened (T9). */
+/** A host name that resolves to at least one address [app.keltkey.net.CheckingDns] refuses; no connection was made (T9). */
 const val PRIVATE_ADDRESS = "PrivateAddress"
 
 sealed interface HttpResponse {
