@@ -56,7 +56,9 @@ class AppContainer(context: Context) {
     val totpRepository: TotpRepository by lazy { TotpRepository(db, totpKeyStore) }
     val settings: AppSettings by lazy { AppSettings(appContext) }
     val allowlist: PrivilegedAllowlist by lazy { PrivilegedAllowlist(appContext) }
-    val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks() }
+    /** The OkHttp clients of every download: site icons, code pictures, assetlinks.json (FIND-01). */
+    val httpClients: HttpClients by lazy { HttpClients() }
+    val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks(httpClients) }
     /** The (site, app) permissions for app checks (network-on-request M4, T5). */
     val appCheckPermissions: AppCheckPermissions by lazy {
         AppCheckPermissions(SharedPreferencesAppCheckStorage(appContext))
@@ -65,8 +67,6 @@ class AppContainer(context: Context) {
 
     /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup, StrongBox probe). Never cancelled; dies with the process. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    /** The OkHttp clients of every download: site icons, code pictures, assetlinks.json (FIND-01). */
-    val httpClients: HttpClients by lazy { HttpClients() }
     val faviconService: FaviconService by lazy {
         FaviconService(FaviconFetcher(OkHttpHttpsGetter(httpClients), BitmapIconDecoder()), repository, appScope)
     }
