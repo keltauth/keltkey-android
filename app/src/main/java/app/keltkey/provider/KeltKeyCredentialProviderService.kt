@@ -32,6 +32,7 @@ import app.keltkey.appContainer
 import app.keltkey.data.displayUser
 import app.keltkey.data.inTrash
 import app.keltkey.keystore.TeeGateState
+import app.keltkey.verification.isRpIdAllowed
 import app.keltkey.webauthn.json.CreationOptions
 import app.keltkey.webauthn.json.RequestOptions
 import app.keltkey.webauthn.json.RpIdValidator
@@ -60,8 +61,10 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
         val job = scope.launch {
             try {
                 val passkey = request as? BeginCreatePublicKeyCredentialRequest
-                // A missing rp.id is fine here; only an unparsable request is malformed.
-                val wellFormed = passkey != null && runCatching { CreationOptions.peekRpId(passkey.requestJson) }.isSuccess
+                // A missing rp.id is fine here; an unparsable request, or an rpId the caller may not use, is malformed.
+                val wellFormed = passkey != null && runCatching { CreationOptions.peekRpId(passkey.requestJson) }
+                    .map { rpId -> rpId == null || rpIdAllowed(rpId, originHost(request.callingAppInfo, appContainer.allowlist.json)) }
+                    .getOrDefault(false)
                 val teeGateClosed = passkey != null && wellFormed && readTeeGate() == TeeGateState.CLOSED
                 val accepted = passkey != null && wellFormed && !teeGateClosed && readWelcomeAccepted()
                 when (createOffer(passkey != null, wellFormed, teeGateClosed, accepted)) {
@@ -139,7 +142,9 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
             if (option !is BeginGetPublicKeyCredentialOption) continue
             // Lenient, display-only rpId resolution; the selection phase verifies the caller.
             val parsed = runCatching { RequestOptions.parse(option.requestJson) }.getOrNull() ?: continue
-            val rpId = parsed.rpId ?: originHost(request.callingAppInfo, container.allowlist.json) ?: continue
+            val browserHost = originHost(request.callingAppInfo, container.allowlist.json)
+            val rpId = parsed.rpId ?: browserHost ?: continue
+            if (!rpIdAllowed(rpId, browserHost)) continue
 
             val rows = container.repository.findByRpId(rpId)
                 .filter { !it.inTrash } // ghosts are never offered, purge or not (passkey-trash M11)
@@ -167,6 +172,11 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
         val origin = info?.getOrigin(allowlist) ?: return null
         URI(origin).host?.let(RpIdValidator::validate)
     }.getOrNull()
+
+    /** CallerVerifier's public-suffix rule (design §9), so no entry is offered for a request it would refuse. */
+    private fun rpIdAllowed(rpId: String, browserHost: String?): Boolean =
+        isRpIdAllowed(rpId, browserHost, appContainer.publicSuffixes)
+            .also { if (!it) Log.w(TAG, "Service: rpId is a public suffix; no entry") }
 
     override fun onClearCredentialStateRequest(
         request: ProviderClearCredentialStateRequest,

@@ -1,0 +1,7 @@
+{
+  "uniqueId": "public-suffix-list",
+  "name": "Public Suffix List",
+  "licenses": [
+    "MPL-2.0"
+  ]
+}

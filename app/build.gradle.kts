@@ -828,6 +828,8 @@ val aboutLibrariesJson = layout.buildDirectory.file("generated/aboutLibraries/re
 val licenseTextsDir = layout.buildDirectory.dir("generated/licenseTexts/release/res/raw")
 tasks.withType<Test>().configureEach {
     inputs.files(i18nFiles).withPropertyName("i18nFiles").withPathSensitivity(PathSensitivity.RELATIVE)
+    // PublicSuffixListTest and CallerVerifierTest read the bundled list; an update re-runs them.
+    inputs.file("src/main/res/raw/public_suffix_list.dat").withPropertyName("publicSuffixList").withPathSensitivity(PathSensitivity.RELATIVE)
     dependsOn("prepareLibraryDefinitionsRelease", "collectReleaseLicenseTexts")
     systemProperty("keltkey.aboutLibrariesJson", aboutLibrariesJson.get().asFile.absolutePath)
     systemProperty("keltkey.licenseTextsDir", licenseTextsDir.get().asFile.absolutePath)

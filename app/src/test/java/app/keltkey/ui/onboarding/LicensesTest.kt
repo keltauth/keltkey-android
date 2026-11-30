@@ -147,11 +147,13 @@ class LicensesTest {
             about(
                 """{"uniqueId": "g:a", "name": "A", "licenses": ["AFL-3.0"]},
                    {"uniqueId": "g:host", "name": "Host", "licenses": ["BSD-3-Clause"]},
-                   {"uniqueId": "g:c", "name": "C", "licenses": ["Apache-2.0"]}""",
+                   {"uniqueId": "g:c", "name": "C", "licenses": ["Apache-2.0"]},
+                   {"uniqueId": "g:m", "name": "M", "licenses": ["MPL-2.0"]}""",
                 """{
                     "AFL-3.0": {"name": "Academic Free License v3.0", "content": "AFL text"},
                     "Apache-2.0": {"name": "Apache License 2.0", "content": "Apache text"},
-                    "BSD-3-Clause": {"name": "BSD 3-Clause License", "content": "BSD text"}
+                    "BSD-3-Clause": {"name": "BSD 3-Clause License", "content": "BSD text"},
+                    "MPL-2.0": {"name": "Mozilla Public License 2.0", "content": "MPL text"}
                 }""",
             ),
             noNotices,
@@ -161,6 +163,7 @@ class LicensesTest {
         assertEquals(
             listOf(
                 LicenseText("Apache License 2.0", "Apache text"),
+                LicenseText("Mozilla Public License 2.0", "MPL text"),
                 LicenseText("Academic Free License v3.0", "AFL text"),
                 LicenseText("BSD 3-Clause License", "BSD text", "lib (in Host)"),
             ),
