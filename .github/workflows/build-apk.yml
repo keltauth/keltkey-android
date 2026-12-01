@@ -57,7 +57,11 @@ jobs:
       - name: Install Android platform and build tools
         run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
 
+      # basic: the open-source cache on the GitHub Actions cache. The default provider, enhanced, loads the proprietary
+      # gradle-actions-caching library into this job, which later gets the signing secrets.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
 
       # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14).
       - name: Check the configuration
@@ -80,7 +84,7 @@ jobs:
       # (fork-ready-builds M11).
       - name: Prepare the debug keystore
         if: ${{ !(github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) }}
-        run: ./gradlew prepareDebugKeystore
+        run: ./gradlew --no-daemon prepareDebugKeystore
 
       - name: Build, test and lint
         env:
@@ -95,7 +99,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           # The dev build with logging; unit tests and lint run only on it (release-without-logging M24).
           LOGGING: "on"
-        run: ./gradlew assembleDev testDevDebugUnitTest lintDevDebug
+        # Every Gradle call in this job runs with --no-daemon, so no Gradle process keeps the signing secrets in its
+        # environment after its step.
+        run: ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug
 
       # Prints the APK's certificate to the job summary and fails before the upload when the lists do not fit the key
       # (signed-build-policy M12, M13, T11, T13).
@@ -152,7 +158,10 @@ jobs:
       - name: Install Android platform and build tools
         run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
 
+      # basic, as in build.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
 
       # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14).
       - name: Check the configuration
@@ -179,7 +188,8 @@ jobs:
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
           LOGGING: "off"
-        run: ./gradlew assembleDev
+        # --no-daemon, as in build.
+        run: ./gradlew --no-daemon assembleDev
 
       - name: Check the signing certificate
         env:
