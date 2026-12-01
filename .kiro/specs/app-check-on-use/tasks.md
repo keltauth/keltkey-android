@@ -33,15 +33,20 @@ new and changed strings run on model `claude-opus-5.5` and cover every catalog f
 - [ ] 6. **Query phase** — `provider/QueryListing.kt` and `QueryListingTest`; in `KeltKeyCredentialProviderService`
   the classification, the answer before any row read for an unnamed caller, the hand-off to the notifier after
   `onResult`, and the M9 invariant at the entry builder, per §4 (M1, M2, M9, T7). (R1)
-- [ ] 7. **Notifications** — `verification/AppCheckNotifications.kt` (pure: `PendingCheck`, `AppAsks`,
-  `NotificationStateStorage`, `NotifyDecision`, `AppCheckNotifications` with its lock, caps and tokens,
+- [ ] 7. **Pending lists and the notification** — `verification/AppCheckNotifications.kt` (pure: `PendingApp`,
+  `Recorded`, `NotificationStateStorage`, `AppCheckNotifications` with its lock, `record`, `pending`,
+  `pendingByToken`, `resolve`, the caps of 64 sites and 256 apps and the per-list token, `PostQueue`,
   `notificationsOn`) and `verification/NotificationStateStorage.kt` (the SharedPreferences layout) per §7.2 (T9);
-  `provider/AppCheckNotifier.kt` with the channel (created in `KeltKeyApplication.onCreate`), `afterUnnamedQuery`
-  (returning first while notifications are off), the per-site notification with the token intent and the warning per
-  §7.1 (T8); `POST_NOTIFICATIONS` in the manifest; `AppCheckNotificationsTest` including the parallel case.
-  (R1.4, R4)
-- [ ] 8. **Check dialog** — `ui/appcheck/AppCheckDialogModel.kt` (pure), `AppCheckViewModel.kt`, `AppCheckDialog.kt`,
-  and the `ACTION_APP_CHECK` branch in `MainActivity.handleIncoming` with the token lookup per §7.3 (T10); `AppCheckDialogModelTest`. (R4)
+  `provider/AppCheckNotifier.kt` with the channel (created in `KeltKeyApplication.onCreate`, never changed
+  afterwards), `afterUnnamedQuery` (returning first while notifications are off), the poster with its 250 ms spacing,
+  and the per-app notification (plural text, warning icon at N > 1, `setSilent(!alert)`, no auto-cancel,
+  `VISIBILITY_PRIVATE`, the token intent) per §7.1 (T8); `POST_NOTIFICATIONS` in the manifest;
+  `AppCheckNotificationsTest` including the parallel case. (R1.4, R4.1–R4.9)
+- [ ] 8. **Check dialog** — `ui/appcheck/AppCheckDialogModel.kt` (pure: `warningFor`, the states, `leaving`),
+  `AppCheckViewModel.kt` (the snapshot, *Download* with at most 4 downloads at a time, *Reject*, `resolve` and the
+  silent update afterwards), `AppCheckDialog.kt` (the list, the hint, the severe warning, the per-site results), and
+  the `ACTION_APP_CHECK` branch in `MainActivity.handleIncoming` with the token lookup and the one-dialog rule per §7.3
+  (M12, T10); `AppCheckDialogModelTest`. (R4.10–R4.15)
 - [ ] 9. **Notifications step and Settings** — `AppScreen.NOTIFICATIONS`, `notificationsStepPending`, `afterGates`,
   the new `isGate` / `startScreen` / `shownScreen` / `showSettingsBadge`, `notificationsAction`,
   `NotificationsStepScreen`, the permission request, `AppSettings.notificationsPrompted` and
@@ -58,11 +63,16 @@ new and changed strings run on model `claude-opus-5.5` and cover every catalog f
 - [ ] 12. **Documentation** — the `AndroidManifest.xml` comments, `TECHNICAL.md` (*Security model*, *Behaviour
   reference* with *Start and gates*, the badge and Settings bullets, and the *Start and gates* screen graph),
   `README.md` (including the *Setting up* steps 4 and 5 with the notifications question and the badge sentence), and the notes on the outdated
-  earlier checks in `TESTS.md` (including 176, 177 and 190), per §10. The *Specs* row is already in
-  `TECHNICAL.md`. (R6, R8.1, R8.2)
+  earlier checks in `TESTS.md` (including 176, 177 and 190), and the *Building* paragraph on the test apps, per §10.
+  The *Specs* row is already in `TECHNICAL.md`. (R6, R8.1, R8.2)
 - [ ] 13. **Gate** — `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`, with no new lint baseline
   or suppression; confirm the dev APK declares `POST_NOTIFICATIONS` and writes no `app_checks` file. (R8.4; acceptance
   criteria 2, 3)
-- [ ] 14. **Phone checks** — checks 318–333 per `device-test.md` (check 319 needs the probe test app and 325 the prune
-  helper app of design §14 point 4 and §15; 331 needs phones with Android 14 and Android 16, design §14 point 5); record the
-  results in `device-test.md` and `TESTS.md`. (acceptance criterion 6)
+- [ ] 14. **Test apps** — `tools/test-apps/README.md`, the probe test app `tools/test-apps/probe/` and the slot
+  occupier app `tools/test-apps/slot-occupier/`, each a standalone Gradle build outside the root
+  `settings.gradle.kts`, with the behaviour and build setup of design §15.1–§15.3; build each once on demand to confirm
+  it builds. (R8.5, M13)
+- [ ] 15. **Phone checks** — checks 318–335 per `device-test.md` (checks 319, 320, 322, 324 (c), 334 and 335 need the
+  probe test app and 325 the slot occupier app of task 14; 331 needs phones with Android 14 and Android 16 and stays
+  open until they are available, design §14); record the results in `device-test.md` and `TESTS.md`. (acceptance
+  criterion 6)

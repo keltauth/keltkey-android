@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [i18n rules](../../steering/keltkey-i18n.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [okhttp design](../okhttp/design.md) · [public-suffix-list design](../public-suffix-list/design.md) · [network-on-request design](../network-on-request/design.md) · [setup-settings-info-tabs design](../setup-settings-info-tabs/design.md) · [welcome-gate-info-page design](../welcome-gate-info-page/design.md) · [app-privacy-policy design](../app-privacy-policy/design.md) · [strongbox-self-test design](../strongbox-self-test/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M11**, its technical decisions **T1–T12**. Decisions of
+**Citation style.** This spec's maintainer decisions are **M1–M13**, its technical decisions **T1–T12**. Decisions of
 earlier specs are always qualified with their spec folder name (for example `okhttp M4`).
 
 ## 0. Decision log (authority)
@@ -12,8 +12,8 @@ earlier specs are always qualified with their spec folder name (for example `okh
 | # | Decision | Overrules |
 |---|---|---|
 | M1 | **The query phase decides a native caller from a per-site cached app list, offline.** An allowlisted browser is unchanged (allowlist, origin/rpId check, the public-suffix rule of public-suffix-list). A native caller with a populated `CallingAppInfo` is offered a site's passkeys only when the site's **cached** app list names its package and signing-certificate SHA-256 (matched as Digital Asset Links, DAL); otherwise the service returns nothing, identical to "no passkey". The query makes no network request. | **on-device-passkeys §12.1** and **§9**, as far as the query phase lists a native caller's passkeys without checking the caller; **network-on-request M4**, as far as a native caller is admitted by a stored per-(site, app) permission asked before the fetch |
-| M2 | **No match → nothing, and a notification only if a passkey exists.** A native caller not named by the cached list, or for a site with no cached list, gets no entry; **if and only if** KeltKey holds a passkey for that rpId, KeltKey posts a notification (M3). A caller without `CallingAppInfo` gets nothing and no notification; this is a documented limitation. A stale cache may still name an app the site has removed: the caller sees entries but is refused after the fingerprint (M4). | — |
-| M3 | **Notification and Check.** The notification reads *‹App› wants to use your passkey for ‹site›.* with the single action *Check* and no *Block*. *Check* opens a KeltKey dialog that explains what an app check downloads and lets the user download the site's app list, which KeltKey stores; the result is *‹App› can now use your passkey. Please try again.* or *‹site› does not name ‹App› as its app. KeltKey will not give it the passkey.* Notifications are rate-limited per app; repeated requests from one app across many sites become the warning *‹App› asked for passkeys of N sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.* While notifications are off (`POST_NOTIFICATIONS` not granted, or the app's notifications or its channel turned off), an unnamed query changes nothing: no counting, no rate-limit window, no warning threshold consumed, no pending check; the permanent red dot (M7) shows that this safety net is off. A swiped-away notification is gone: no in-app list, no snackbar. | **network-on-request M14**, as far as the app's label is shown in the app-check question (it is now shown in the notification and the Check dialog) |
+| M2 | **No match → nothing, and a notification only if a passkey exists.** A native caller not named by the cached list, or for a site with no cached list, gets no entry; **if and only if** KeltKey holds a passkey for that rpId, KeltKey adds the site to that app's pending list and posts the app's notification (M3). A caller without `CallingAppInfo` gets nothing and no notification; this is a documented limitation. A stale cache may still name an app the site has removed: the caller sees entries but is refused after the fingerprint (M4). | — |
+| M3 | **One notification per app, with the number of sites.** For each calling app KeltKey keeps a pending list of the distinct sites (rpIds) the app asked for, for which KeltKey holds a passkey and whose cached app list does not name the app (M2). One notification per app reads *‹App› wants to use passkeys for N site(s).* (plural forms) with the single action *Check* and no *Block*; N is the number of sites on the list, and a repeated request for a site already on it does not change N. The text is the same for every N; at N > 1 the notification's small icon is the warning symbol `ic_warning`, with no other change. The list persists: swiping the notification away does not reset it, and the app's next request (also a repeat for a site already on the list) posts the notification again with N unchanged. The notification alerts (sound and vibration as the channel sets them) only when N rises; every other post is silent. The channel `app_checks` has `IMPORTANCE_DEFAULT`; its settings belong to the user, who can make it silent in Android's notification settings (long-press the notification, or *Open notification settings*), and KeltKey never changes them. One channel, no grouping, and on the lock screen `VISIBILITY_PRIVATE` without a public version. At most 64 sites are stored per app; beyond that the notification and the Check dialog say "more than 64". While notifications are off (`POST_NOTIFICATIONS` not granted, or the app's notifications or its channel turned off), an unnamed query changes nothing: nothing is counted, nothing is recorded, nothing is posted; the permanent red dot (M7) shows that this safety net is off. There is no in-app list of asking apps and no snackbar. | **network-on-request M14**, as far as the app's label is shown in the app-check question (it is now shown in the notification and the Check dialog) |
 | M4 | **The app flows download the current list after the biometric confirmation and check against the new list.** Using a passkey: prompt *Sign in and download current app list for ‹site›* → fingerprint/screen lock → download → check → sign or refuse; the cache is updated. Creating a passkey: prompt *Create passkey and download app list for ‹site›* → confirmation → download → check → if not listed, refuse and delete the generated key. The former app-check question is removed (the title informs; the confirmation is the consent). The download has no overall time limit and shows a waiting state with *Cancel*; after *Cancel* nothing is signed, also not on a late completion. A download failure refuses (the user retries later). A pruned operation (`ERROR_KEY_OPERATION_EXPIRED`) is detected and re-prompted with a new operation, reusing the list already downloaded in this flow (in memory, no new download). No "feed authData" trick against pruning. The download uses okhttp's clients and connection rule (okhttp M3, M4, M8) and the existing `assetlinks.json` rules (no redirect, size cap). | **network-on-request M4**, as far as the app list is fetched before the biometric prompt behind a stored per-(site, app) permission and its question; **on-device-passkeys §9**, **§12.2** and **§12.3**, as far as `DigitalAssetLinks.verify` runs inside `CallerVerifier` before the prompt |
 | M5 | **Browser flows download no app list and keep their prompt titles.** | — |
 | M6 | **Per-site cache, no permissions.** KeltKey keeps each site's app list (from its `assetlinks.json`) on the phone, with no expiry, replaced in full on every app use and on every *Check*; a refreshed list that no longer names an app removes it, and a second app of the same site passes once the site's list is stored. There are no stored per-(site, app) permissions (the `AppCheckPermissions` are dropped) and no migration (only one device exists). | **network-on-request M4** and **T5**, as far as app checks are gated by stored `AppCheckPermissions`; **network-on-request M9**, as far as a reinstall resets the app-check permissions (it now resets the cache) |
@@ -21,7 +21,9 @@ earlier specs are always qualified with their spec folder name (for example `okh
 | M8 | **The Settings section *App checks* is removed; the tab has six sections.** README's Settings description is updated. | **network-on-request M5**, as far as Settings has the section *App checks* with its *Allowed app checks* count and *Reset*; **network-on-request T13**, as far as `appChecksExplained` exists |
 | M9 | **KeltKey enables neither `isAutoSelectAllowed` nor the single-tap biometric flow (`BiometricPromptData`) on its entries**, so the selection activity starts only after the user taps the entry in the system sheet and always performs the use-time app check. If this changes, the use-time check must be re-evaluated. | — |
 | M10 | **Texts and documentation.** KeltKey owns the privacy-policy texts; keltweb consumes them from the app. The policy states the use-time downloads after the confirmation, the downloads behind *Check*, the locally stored per-site app lists, the stored record of apps that asked, and the notifications (English, with the German binding version). The keltweb-source sentences in `i18n/TRANSLATION_KEYS.md` are corrected to the current ownership. The spec lists every new or changed user-visible string with its English text and translator note; the implementation writes them and translates them into all locales on model `claude-opus-5.5`. `TECHNICAL.md` states: apps without `CallingAppInfo` cannot use KeltKey; an app without a passkey falls back to its other sign-in; creating a passkey in an app also checks the app; `assetlinks.json` comes from the rpId host, which may differ from the app's backend. | **app-privacy-policy M2**, as far as the policy texts are keltweb `cb450d9`'s, copied; **network-on-request M8** and **M10**, as far as the website is the source of the policy texts and the maintainer copies them to the app; **network-on-request T14**, as far as `app_privacy_phone_settings` names the app-check permissions |
-| M11 | **Deliberately not included:** per-(site, app) permissions, the permission question, a toggle, an allowed-sites list, a bulk download, an inventory snackbar, a panel shared with the site-icon list, *Block*, a migration, a special message for duplicate passkeys, an overall download time limit, the "feed authData" trick. Later, not in this spec: *Connected apps: N* in a passkey's detail view. | — |
+| M11 | **Deliberately not included:** per-(site, app) permissions, the permission question, a toggle, an allowed-sites list, a bulk download outside the Check dialog, an inventory snackbar, a panel shared with the site-icon list, *Block*, a stored rejection, per-site choices in the Check dialog, a time window or rate limit for notifications, a separate warning notification, notification grouping, a migration, a special message for duplicate passkeys, an overall download time limit, the "feed authData" trick. Later, not in this spec: *Connected apps: N* in a passkey's detail view. | — |
+| M12 | **The Check dialog lists all pending sites of the app.** *Check* (or the notification's body) opens a KeltKey dialog that keeps the explanation of what an app check downloads and lists every site on the app's pending list. At N > 1 it shows a hint that this is unusual; at N > 3 the severe warning *‹App› asked for passkeys of N sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.* replaces the hint. The buttons are *Download* and *Reject*, with no per-site choice. *Download* downloads and stores the app lists of all listed sites, then shows one result per site: *‹App› can now use your passkey for ‹site›.*, *‹site› does not name ‹App› as its app.*, or, when the site's list could not be downloaded, the "could not download the app list of ‹site›" message. Sites with one of the first two results leave the pending list; a site whose download failed stays on it. *Reject* removes the listed sites from the pending list; no rejection is stored, so when the app asks again a new notification starts at 1. Back or a tap outside before *Download* or *Reject* changes nothing; the notification returns at the app's next request, as after a swipe. *Download* and *Reject* act only on the sites the dialog listed when it opened: a site that arrives while the dialog is open stays pending, keeps or gets its notification, and is never allowed without the user seeing it. With the dialog open the user can hardly trigger another passkey request, so such a request is most likely an app probing silently. The open dialog's list is not refreshed. | — |
+| M13 | **Test apps for the device checks.** The probe test app and the Keystore slot occupier app live in `tools/test-apps/`, are not part of the app build and are built only on demand; §15 says what each must do. | — |
 
 ### Technical decisions
 
@@ -34,9 +36,9 @@ earlier specs are always qualified with their spec folder name (for example `okh
 | T5 | **Post-prompt order in both activities** for a native caller: operation (`initSignature`) → `BiometricPrompt` → download (`AppCheck.refresh`, the `Downloading` state with *Cancel*) → check → sign/store. On create, the exclusion check of a native caller runs after a `Linked` outcome, and every refusal, *Cancel* or back press after key generation deletes the key. A StrongBox fallback round and a prune re-prompt reuse the `Linked` outcome and download nothing. | **network-on-request T7**, as far as `Reason.AppCheckDeclined` exists for a declined pre-prompt question; **on-device-passkeys §12.2** step 4.1, as far as the exclusion check of a native caller runs before any key is generated | §5 |
 | T6 | **A pruned operation is `Reason.OperationExpired`.** `HardwareKeyStore.isOperationExpired(e)` is true when the cause chain holds an `android.security.KeyStoreException` whose `numericErrorCode` equals `KeyStoreException.ERROR_KEY_OPERATION_EXPIRED`; the chain walk is the pure `expiredInChain(e, expected, codeOf)` beside `transientInChain`. `completeAssertion` and `completeRegistration` test it before the StrongBox-fallback branch and throw `OperationExpired`; `completeRegistration` then keeps the key. `Authenticator.reopenRegistration(prepared)` opens a new operation on the same key. The activity re-prompts at most once per flow; a second prune is `Internal`, and on create the key is deleted first (§5.1). This holds in every flow, browser flows included, because the detection sits in `Authenticator`; there the operation's idle time is only the prompt. | — | §5.2 |
 | T7 | **The query-phase decision is the pure `queryListing(…)`** in `provider/QueryListing.kt` (`LIST`, `NOTHING`, `NOTHING_NOTIFY_IF_HELD`). The service answers a caller the cache does not name before it reads that site's rows, and hands the notification decision to the notifier on the application scope. A native caller without exactly one signer gets `NOTHING` and no notification, because the selection phase would refuse it anyway (`Refusal.SeveralSigners`). | — | §4 |
-| T8 | **`AppCheckNotifier`** posts the notification on the channel `app_checks`, created in `KeltKeyApplication.onCreate`. *Check* is an immutable `PendingIntent` into `MainActivity` that carries only the random 128-bit token of a pending check the notifier recorded (with the caller's certificate taken from `CallingAppInfo`), so no other app can name a pending check. While notifications are off, `afterUnnamedQuery` returns before it reads rows or touches the notification state (M3). "Notifications on" means the app's notifications are enabled **and** the channel is not blocked. The app's label comes from `appLabel` (the `<queries>` entry of network-on-request M14, kept). | **network-on-request T8**, as far as the label is shown in the app-check dialog | §7.1 |
-| T9 | **`AppCheckNotifications`** (pure logic over `NotificationStateStorage`, stored in SharedPreferences `app_check_notifications`; every public method runs under one `synchronized(lock)`, because parallel queries call it): per package (at most 256 packages), the set of rpIds it asked for (capped at 64, with no expiry), the time of its last notification and whether it was warned; and the pending checks (capped at 32), each with a random token. `decide(package, rpId, now)` returns `Silent`, `Notify` or `Warn(n)`; the first warning ignores the window. The window, the warning threshold and whether the site count expires are **open points** (§14); the implementation uses the proposed defaults until the maintainer sets them. | — | §7.2 |
-| T10 | **The Check dialog** is shown by `MainActivity` over the main screen, driven by `AppCheckViewModel` and the pure `AppCheckDialogModel` (`Explain` → `Working` → `Ok` / `Refused` / `Unavailable`). It opens only for a stored pending check. | — | §7.3 |
+| T8 | **`AppCheckNotifier`** posts one notification per app on the channel `app_checks`, created in `KeltKeyApplication.onCreate`. *Check* and the content intent are an immutable `PendingIntent` into `MainActivity` that carries only the random 128-bit token of the app's pending list (recorded with the caller's certificate taken from `CallingAppInfo`), so no other app can name a pending list. All posts go through one queue that merges the changes per app and spaces posts 250 ms apart, so Android's limit on notification updates (5 per second per package) never drops the post with the current N. A post alerts if and only if N rose since that app's previous post (`setSilent(!alert)`). While notifications are off, `afterUnnamedQuery` returns before it reads rows or touches the notification state (M3). "Notifications on" means the app's notifications are enabled **and** the channel is not blocked. The app's label comes from `appLabel` (the `<queries>` entry of network-on-request M14, kept). | **network-on-request T8**, as far as the label is shown in the app-check dialog | §7.1 |
+| T9 | **`AppCheckNotifications`** (pure logic over `NotificationStateStorage`, stored in SharedPreferences `app_check_notifications`; every public method runs under one `synchronized(lock)`, because parallel queries and the Check dialog call it): per package one `PendingApp` with the caller's certificate, the list's token, the distinct rpIds in the order first asked (at most 64; a further site sets `more`) and the time of the last change; at most 256 packages, beyond which the package with the oldest change is dropped. `record(package, cert, rpId, now)` adds a site and says whether N rose; `resolve(package, token, sites, clearMore)` removes the sites a dialog acted on, only while the list still has that token. | — | §7.2 |
+| T10 | **The Check dialog** is shown by `MainActivity` over the main screen, driven by `AppCheckViewModel` and the pure `AppCheckDialogModel` (`Explain` → `Working` → `Results`). It opens only for the token of a stored pending list, keeps a snapshot of that list taken when it opens, and acts only on the snapshot (M12). One dialog at a time: a *Check* while a dialog is shown is ignored and leaves the notification in place. *Download* runs at most 4 downloads at a time. | — | §7.3 |
 | T11 | **The notifications step** is `AppScreen.NOTIFICATIONS`, not a gate: shown after the gates while `notificationsStepPending(prompted, notificationsOn)`; *Allow*, *Not now* and back set `notifications_prompted`. While a gate is shown, `MainActivity` sets `requested` to the step while it is pending, else to `MAIN`. The Settings badge shows while the provider is off after setup **or** notifications are off. *Passkey provider* gets the layout of M7; *Turn on notifications* chooses between the permission dialog and the system settings with the pure `notificationsAction(granted, requested, showRationale)`, the pattern of `cameraPermission`, over the new flag `notifications_requested`. | **setup-settings-info-tabs T2**, as far as the destinations are the gates, `INFO` and `MAIN`, and `MainActivity` sets `requested = MAIN` while a gate screen is shown | §7.4, §8 |
 | T12 | **Removals.** `AppCheckPermissions.kt` and `AppCheckStore.kt` with every class in them, `AppCheckConsent`, `provider/AppCheckPrompt.kt` (`askAppCheck`; `appLabel` moves to `provider/AppLabel.kt`), `ProviderStatus.AskAppCheck`, `Reason.AppCheckDeclined`, `DigitalAssetLinks.verify`, `fetch`, `unavailable` and `matches`, the Settings *App checks* section with its strings, and `app_check_title` / `app_check_body` / `app_check_question`. The `app_checks` SharedPreferences file is no longer read or written; nothing migrates. | **network-on-request T9**, as far as `ProviderStatusScreen` has the `AskAppCheck` state | §13 |
 
@@ -53,7 +55,8 @@ for any caller.
 In the **query phase** the service keeps the browser path unchanged and, for a native caller, consults a per-site
 cache of the app lists it has downloaded before (§3). It lists a site's passkeys only when the cached list names the
 caller's package and signing certificate. Otherwise it returns nothing, exactly as for a site with no passkey, and
-afterwards, if it does hold a passkey for that site, posts a notification so the user can let the app through (§7).
+afterwards, if it does hold a passkey for that site, adds the site to that app's notification, which counts the sites
+the app asked for, so the user can let the app through or reject it (§7).
 The query makes no network request and shows no UI, as before.
 
 In the **selection phase**, which starts only after the user taps a KeltKey entry (M9), the native flows create the
@@ -82,7 +85,7 @@ permission is `android.permission.POST_NOTIFICATIONS`. No new dependency, no sch
 | `verification/AssetLinksDownload.kt` | the optional `onCall` parameter of `downloadAssetLinks` (T3) |
 | `verification/CallerVerifier.kt` | no download, no consent; `singleSignerSha256`; `AppCheckConsent` removed (T4) |
 | `verification/VerifiedClient.kt` | `certSha256: ByteArray?` (T4) |
-| `verification/AppCheckNotifications.kt` (new, pure) | `PendingCheck`, `AppAsks`, `NotificationStateStorage`, `NotifyDecision`, `AppCheckNotifications`, `notificationsOn` (T9) |
+| `verification/AppCheckNotifications.kt` (new, pure) | `PendingApp`, `Recorded`, `NotificationStateStorage`, `AppCheckNotifications`, `PostQueue`, `notificationsOn` (T9) |
 | `verification/NotificationStateStorage.kt` (new) | `SharedPreferencesNotificationStateStorage` over `app_check_notifications` (T9, §7.2) |
 | `verification/AppCheckPermissions.kt`, `verification/AppCheckStore.kt` | removed (T12) |
 | `authenticator/AuthenticatorException.kt` | `Reason.OperationExpired`; `Reason.AppCheckDeclined` removed (T6, T12) |
@@ -95,7 +98,7 @@ permission is `android.permission.POST_NOTIFICATIONS`. No new dependency, no sch
 | `provider/ProviderStatusScreen.kt` | `ProviderStatus.Downloading(site, onCancel)` and its rendering; `AskAppCheck` removed (§5.1, T12) |
 | `provider/ProviderErrors.kt` | `AppCheckDeclined` removed; `OperationExpired` as a safety net (§5.2) |
 | `provider/AppLabel.kt` | receives `appLabel` from the removed `AppCheckPrompt.kt` (T12) |
-| `provider/AppCheckNotifier.kt` (new) | the channel, the posting, the hand-off from the service (T8) |
+| `provider/AppCheckNotifier.kt` (new) | the channel, the poster with its queue, the per-app notification, the hand-off from the service (T8) |
 | `KeltKeyApplication.kt` | creates the channel in `onCreate` (T8) |
 | `ui/appcheck/AppCheckDialogModel.kt` (new, pure), `ui/appcheck/AppCheckViewModel.kt` (new), `ui/appcheck/AppCheckDialog.kt` (new) | the Check dialog (T10) |
 | `ui/onboarding/NotificationsStepScreen.kt` (new) | the start-screen step (T11) |
@@ -109,6 +112,7 @@ permission is `android.permission.POST_NOTIFICATIONS`. No new dependency, no sch
 | `res/values/strings.xml`, every `values-*/strings.xml`, `i18n/*` | §9 |
 | `README.md`, `TECHNICAL.md` | §10 |
 | tests under `app/src/test/java/app/keltkey/` | §12 |
+| `tools/test-apps/` (new, outside the app build) | `README.md`, the probe test app `probe/` and the slot occupier app `slot-occupier/` (M13, §15) |
 
 Source paths without a prefix are under `app/src/main/java/app/keltkey/`.
 
@@ -247,7 +251,8 @@ After `callback.onResult(…)`, if anything was collected, the service calls
 application scope (not the service's scope, which `onDestroy` cancels), returns at once while notifications are off
 (§7.1, M3) and otherwise, per rpId, reads the rows as `LIST` would
 (not in the trash, key present, the option's `allowCredentialIds`). If at least one row exists, KeltKey holds a passkey
-this request could use, and the notifier runs the rate limit and posts (§7). The `allowCredentialIds` filter is part
+this request could use, and the notifier adds the site to the app's pending list and posts the app's notification
+(§7). The `allowCredentialIds` filter is part
 of "holds a passkey": a notification for a site where none of the requested credentials exists would lead to a *Check*
 that still offers nothing.
 
@@ -508,14 +513,17 @@ keeps the site at the end where the grammar allows (§9).
 The invariant "no sign or create for a native app without a passing check against the site's current list" moves to
 the activities (§5, §11.3).
 
-## 7. Notifications and the Check dialog (M2, M3, M7, T8, T9, T10, T11)
+## 7. Notifications and the Check dialog (M2, M3, M7, M12, T8, T9, T10, T11)
 
 ### 7.1 The notifier (T8)
 
 **Channel.** `KeltKeyApplication.onCreate` calls `AppCheckNotifier.createChannel(context)`: one `NotificationChannel`
-(id `app_checks`, name `app_check_notification_channel`, `IMPORTANCE_DEFAULT`). Creating it again updates its name,
-nothing else: the user's importance and other channel settings stay, and the name follows a language change at the
-next start. So the channel exists in the system settings before the first notification.
+(id `app_checks`, name `app_check_notification_channel`, `IMPORTANCE_DEFAULT`, no channel group). `IMPORTANCE_DEFAULT`
+makes a sound (and vibrates as the phone is set) without a heads-up banner. Creating it again updates its name,
+nothing else: the channel's importance, sound and vibration belong to the user, who can make it silent or block it in
+Android's notification settings (long-press the notification, or *Open notification settings*, §8), and KeltKey never
+sets them after the first creation. The name follows a language change at the next start. So the channel exists in
+the system settings before the first notification.
 
 **"Notifications on"** is `notificationsOn(nm.areNotificationsEnabled(), nm.getNotificationChannel("app_checks")?.importance)`,
 with the pure `fun notificationsOn(appEnabled: Boolean, channelImportance: Int?): Boolean = appEnabled &&
@@ -525,65 +533,76 @@ channelImportance != 0` (0 is `IMPORTANCE_NONE`). The poster, the badge, the sta
 
 1. If `notificationsOn(…)` is false or `POST_NOTIFICATIONS` is not granted (`ContextCompat.checkSelfPermission`,
    which also keeps lint's `MissingPermission` check satisfied without a suppression), it returns at once: no row is
-   read, `decide` and `recordPending` are not called, no state changes and nothing is posted (M3). The permanent red
-   dot (§8) shows that this safety net is off. Nothing is logged for this case.
+   read, `record` is not called, no state changes and nothing is posted (M3). The permanent red dot (§8) shows that
+   this safety net is off. Nothing is logged for this case.
 2. Per rpId, it reads the rows as §4 describes; an rpId without a usable row is skipped.
-3. For each remaining rpId, `decision = notifications.decide(packageName, rpId, now)`. For `Notify` it calls
-   `notifications.recordPending(packageName, rpId, certSha256, now)`, which returns the record with its new token,
-   and posts the per-site notification. For `Warn(n)` it posts the warning, then cancels that package's per-site
-   notifications (the ids of `sitesOf(packageName)`) and calls `removePendingOf(packageName)`.
+3. For each remaining rpId, `r = notifications.record(packageName, certSha256, rpId, now)` (§7.2), and
+   `alert = alert || r.rose`. If `r.dropped` names a package (the 256-app cap), the notifier cancels that package's
+   notification.
+4. If at least one rpId remained, `mark(packageName, alert = alert, ifShown = false)` queues a post.
+
+A repeat for a site already on the list thus posts the notification again, silently: a shown notification stays as
+it is, and a swiped-away one comes back with N unchanged (M3). There is no in-app list of asking apps and no snackbar.
 
 The whole function is in one `try`; an exception is logged at WARN (`AppCheck: notification failed`, with the
 exception) and nothing more is posted. The notifier never logs the label (network-on-request M14).
 
-**Per-site notification (`Notify`).**
+**The poster.** Every post and cancel of a per-app notification goes through one poster coroutine on the application
+scope. It is fed by a `PostQueue` (§7.2, guarded by the notifier's own lock) and woken by a
+`Channel<Unit>(Channel.CONFLATED)`. `mark(packageName, alert, ifShown)` merges into the queue: a package waits there at
+most once, `alert` is OR-ed and `ifShown` is AND-ed over the merged marks. The poster takes one package at a time,
+posts it from the state stored at that moment, and waits `POST_SPACING = 250 ms` before the next. Android drops an
+update of a shown notification while the posting package's enqueue rate is above 5 per second (AOSP
+`NotificationManagerService`, `DEFAULT_MAX_NOTIFICATION_ENQUEUE_RATE = 5f`, logged as "Shedding events"); an app that
+probes many sites at once would otherwise leave a lower N on screen. Merging also means that a burst of requests
+posts only a few times, each with the newest N.
 
-- key `‹packageName›|‹rpId›`, notification id `key.hashCode()`;
-- `NotificationCompat.Builder(context, "app_checks")`, small icon `R.drawable.ic_launcher_monochrome`,
-  `setContentTitle(getString(R.string.product_name))`, `setContentText(text)`,
-  `setStyle(NotificationCompat.BigTextStyle().bigText(text))` with `text = app_check_notification`
-  (`%1$s` = `appLabel(context, packageName)`, `%2$s` = rpId), `setAutoCancel(true)`, `setOnlyAlertOnce(true)`,
-  `setVisibility(VISIBILITY_PRIVATE)` (the proposal of open point 2);
-- the intent: `Intent(context, MainActivity::class.java).setAction(ACTION_APP_CHECK)
-  .putExtra(EXTRA_CHECK_TOKEN, check.token).setIdentifier("check:${check.key}")`, wrapped as
+**`post(packageName, alert, ifShown)`**, with the notification id `("app:" + packageName).hashCode()`:
+
+- `app = notifications.pending(packageName)`; null → `NotificationManagerCompat.cancel(id)`, done. With `ifShown`,
+  if `NotificationManager.getActiveNotifications()` holds no notification with `id`, nothing is posted.
+- `NotificationCompat.Builder(context, "app_checks")`; small icon `R.drawable.ic_launcher_monochrome` while N = 1 and
+  `R.drawable.ic_warning` while N > 1 (also while `more` is set); `setContentTitle(getString(R.string.product_name))`,
+  `setContentText(text)`, `setStyle(NotificationCompat.BigTextStyle().bigText(text))`. `text` is the plural
+  `app_check_notification` for quantity N (`%1$s` = `appLabel(context, packageName)`, `%2$d` = N), or, while `more`
+  is set, the plural `app_check_notification_more` for quantity 64 (`%2$d` = 64). Further `setSilent(!alert)`,
+  `setAutoCancel(false)` (the Check dialog cancels the notification when it opens, §7.3),
+  `setVisibility(VISIBILITY_PRIVATE)` without `setPublicVersion`, and no `setGroup`.
+- The intent: `Intent(context, MainActivity::class.java).setAction(ACTION_APP_CHECK)
+  .putExtra(EXTRA_CHECK_TOKEN, app.token).setIdentifier("check:$packageName")`, wrapped as
   `PendingIntent.getActivity(context, requestCode = id, intent, FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT)`. It is the
   content intent and the action *Check* (`app_check_notification_action`). The identifier keeps the intents of
-  different keys distinct even if their ids collide.
+  different apps distinct even if their ids collide.
 
-A repeat for the same key replaces the notification and its pending check (with a new token, so the old intent finds
-nothing). `ACTION_APP_CHECK = "app.keltkey.action.APP_CHECK"`, `EXTRA_CHECK_TOKEN = "app.keltkey.extra.CHECK_TOKEN"`.
+`setSilent(true)` silences that one post regardless of the channel's sound and vibration; with `setSilent(false)` the
+post alerts as the channel says, also when it updates a shown notification. So a rise of N alerts, and a repeat, a
+repost after a swipe and an update after the Check dialog do not (M3). A failed post is logged at WARN
+(`AppCheck: notification failed`) and the poster continues. `ACTION_APP_CHECK = "app.keltkey.action.APP_CHECK"`,
+`EXTRA_CHECK_TOKEN = "app.keltkey.extra.CHECK_TOKEN"`.
 
-**Warning (`Warn(n)`).** Id `("warn:" + packageName).hashCode()`, the same builder with
-`text = app_check_probe_warning` (`%1$s` = label, `%2$d` = n), no action, and as content intent
-`PendingIntent.getActivity(context, id, Intent(context, MainActivity::class.java), FLAG_IMMUTABLE or
-FLAG_UPDATE_CURRENT)`, which opens KeltKey's main screen.
-
-### 7.2 The rate limit and the pending checks (T9)
+### 7.2 The pending lists (T9)
 
 `verification/AppCheckNotifications.kt` (pure, no Android dependency):
 
 ```kotlin
-/** A check the notifier posted. certSha256 is 64 lowercase hex; token is 16 random bytes, base64url without padding. */
-data class PendingCheck(
-    val token: String, val packageName: String, val rpId: String, val certSha256: String, val postedAt: Long,
-) { val key: String get() = "$packageName|$rpId" }
+/** One app's pending list. certSha256 is 64 lowercase hex; token is 16 random bytes, base64url without padding. */
+data class PendingApp(
+    val packageName: String,
+    val certSha256: String,
+    val token: String,
+    val sites: List<String>,     // distinct rpIds in the order first asked, at most MAX_SITES
+    val more: Boolean,           // a further distinct rpId was asked for while sites was full
+    val changedAt: Long,         // epoch ms of the last change
+)
 
-/** What one package asked for: the rpIds (at most MAX_SITES), the time of its last notification, whether it was warned. */
-data class AppAsks(val sites: Set<String>, val last: Long?, val warned: Boolean)
+/** The result of record: the list after the request, whether N rose, and a package the app cap dropped. */
+data class Recorded(val app: PendingApp, val rose: Boolean, val dropped: String?)
 
 interface NotificationStateStorage {
-    fun packages(): Set<String>                              // packages with stored AppAsks
-    fun readAsks(packageName: String): AppAsks?              // null: none or unreadable
-    fun writeAsks(packageName: String, asks: AppAsks): Boolean
-    fun removeAsks(packageName: String): Boolean
-    fun readPending(): List<PendingCheck>                    // unreadable elements skipped
-    fun writePending(checks: List<PendingCheck>): Boolean
-}
-
-sealed interface NotifyDecision {
-    data object Silent : NotifyDecision
-    data object Notify : NotifyDecision
-    data class Warn(val sites: Int) : NotifyDecision
+    fun packages(): Set<String>                     // packages with a stored list
+    fun read(packageName: String): PendingApp?      // null: none or unreadable
+    fun write(app: PendingApp): Boolean
+    fun remove(packageName: String): Boolean
 }
 
 class AppCheckNotifications(
@@ -591,98 +610,163 @@ class AppCheckNotifications(
     private val newToken: () -> String = ::randomToken,     // SecureRandom, 16 bytes, base64url
 ) {
     private val lock = Any()                                 // every public method runs under synchronized(lock)
-    fun decide(packageName: String, rpId: String, now: Long): NotifyDecision
-    fun recordPending(packageName: String, rpId: String, certSha256: ByteArray, now: Long): PendingCheck
-    fun pendingByToken(token: String): PendingCheck?
-    fun removePending(key: String)
-    fun removePendingOf(packageName: String)
-    fun sitesOf(packageName: String): Set<String>
+    fun record(packageName: String, certSha256: ByteArray, rpId: String, now: Long): Recorded
+    fun pending(packageName: String): PendingApp?
+    fun pendingByToken(token: String): PendingApp?
+    fun resolve(packageName: String, token: String, sites: Set<String>, clearMore: Boolean): PendingApp?
 }
+
+/** Packages waiting for a post, merged per package (alert OR-ed, ifShown AND-ed). Not synchronized: the notifier locks it. */
+class PostQueue {
+    fun mark(packageName: String, alert: Boolean, ifShown: Boolean)
+    fun take(): QueuedPost?                                  // the oldest waiting package, removed; null if none
+}
+data class QueuedPost(val packageName: String, val alert: Boolean, val ifShown: Boolean)
 ```
+
+**`record`:**
+
+```
+cur = read(packageName); cert = hex(certSha256)
+if cur == null || cur.certSha256 != cert -> app = PendingApp(packageName, cert, newToken(), [rpId], false, now); rose = true
+else if rpId in cur.sites                -> app = cur;                                        rose = false
+else if cur.sites.size < MAX_SITES = 64  -> app = cur with sites + rpId, changedAt = now;     rose = true
+else if !cur.more                        -> app = cur with more = true, changedAt = now;      rose = true
+else                                     -> app = cur;                                        rose = false
+if (rose) write(app)
+dropped = if packages().size > MAX_APPS = 256: remove(the other package with the oldest changedAt) else null
+return Recorded(app, rose, dropped)
+```
+
+N is `sites.size`, shown as "more than 64" while `more` is set. A site beyond the 64 is not stored: it sets `more`
+once, and while the list stays full, further new sites change nothing. A request with the package's name but another
+certificate starts a new list (new token, N = 1): Android has only one package of a name installed, so the
+certificate changed with a reinstall, and the old list's sites were asked for by an app that is gone; the old token
+then finds nothing. A repeat writes nothing.
+
+**`resolve`:** if no list is stored for the package or its token is not `token` (compared in constant time), it
+changes nothing and returns null. Otherwise it removes the given `sites` from the list and clears `more` if
+`clearMore`. If no site is left, it removes the package and returns null; otherwise it writes the rest with the same
+token and returns it. Sites that `record` added after the dialog took its snapshot are not in `sites` and stay
+(M12, §7.3).
+
+**`pendingByToken`** compares the given token with every stored list's token in constant time
+(`MessageDigest.isEqual` over the UTF-8 bytes) and returns the match or null. **`pending`** reads one list.
+
+**Caps.** At most `MAX_SITES = 64` sites per app (M3). At most `MAX_APPS = 256` apps with a list, the per-app cap of
+the earlier per-app record kept; beyond it the app with the oldest change is dropped with its notification, and when
+it asks again it starts at 1. The file thus holds at most 256 × 64 rpIds, a few hundred kilobytes; in practice it
+holds a few apps with one site each. A list has no expiry: it ends with *Download* and *Reject* (for the sites they
+cover), a new certificate or the app cap. The token changes only when a new list starts, so a notification's intent
+stays valid while its list exists.
 
 **Concurrency.** Every public method is one read-modify-write under `synchronized(lock)`: parallel
 `afterUnnamedQuery` launches (a probing app sends many queries at once) and the Check dialog's view model call it, and
-without the lock they could lose rpIds or post two `Notify` inside one window. `AppCheckPermissions`, which this
-replaces, used the same pattern. The container creates one instance.
-
-**`decide`:**
-
-```
-asks = readAsks(packageName) ?: AppAsks(emptySet(), null, false)
-add rpId to asks.sites unless it already holds MAX_SITES = 64 rpIds; count = sites.size
-if count >= WARN_SITES && !warned        -> warned = true; last = now; Warn(count)     // at once, ignores the window
-else if last != null && now in last until last + WINDOW -> Silent
-else                                     -> last = now; if (warned) Warn(count) else Notify
-writeAsks(packageName, asks)
-if packages().size > MAX_PACKAGES = 256  -> removeAsks(the other package with the oldest last; null counts as oldest)
-```
-
-An app that asks for five sites in one minute thus gets one `Notify` and, at the fifth site, the warning. After its
-warning an app gets at most one warning per window and no further per-site notifications. A clock set back (`now <
-last`) counts as outside the window. **Proposed defaults, open (§14):** `WINDOW = 24 h`, `WARN_SITES = 5`. Dropping
-the package with the oldest notification beyond 256 keeps the file small (at most about 256 × 64 rpIds); a dropped
-package that asks again starts with a fresh count, which only delays its warning. The site set has no expiry; only
-the 256-package cap drops it. The warning thus counts every site with a passkey that an app has asked for over its
-whole time on the phone, so a normal app that asks for five such sites over many months is warned too; whether the
-count should expire is part of open point 1.
-
-**Pending checks.** `recordPending` replaces a record with the same `key`, adds the new one with `newToken()` and,
-beyond `MAX_PENDING = 32`, drops the oldest by `postedAt`. `pendingByToken` compares the given token with every
-record's token in constant time (`MessageDigest.isEqual` over the UTF-8 bytes) and returns the match or null.
-`removePending(key)`, `removePendingOf(packageName)` and `sitesOf(packageName)` (for the ids to cancel) work on the
-same data.
+without the lock they could lose rpIds, report a rise twice, or let `resolve` remove a site recorded after the
+dialog's snapshot. `AppCheckPermissions`, which this replaces, used the same pattern. The container creates one
+instance.
 
 **Storage.** `verification/NotificationStateStorage.kt` holds `SharedPreferencesNotificationStateStorage` over the
 file `app_check_notifications`, writing with `commit()`:
 
 | Key | Type | Value |
 |---|---|---|
-| `asks:‹package›` | string set | the rpIds the package asked for |
-| `last:‹package›` | long | time of its last notification (epoch ms); absent while none |
-| `warned:‹package›` | boolean | whether it was warned |
-| `pending` | string set | one element per pending check: `‹token›\|‹package›\|‹rpId›\|‹64 hex›\|‹postedAt›` |
+| `app:‹package›` | string | `‹token›\|‹64 hex›\|‹changedAt›\|‹more: 0 or 1›\|‹rpId›,‹rpId›,…`, the rpIds in the order first asked |
 
-`packages()` is the set of `asks:` keys without the prefix. `removeAsks` removes the three keys of a package in one
-`commit()`. None of the fields can contain `|` (token: base64url; package: `[A-Za-z0-9_.]`; rpId: an
-`RpIdValidator`-checked host; hex; digits). A failed `commit()` is logged at WARN and the decision stands; an
-unreadable value (`ClassCastException`) or a malformed `pending` element is logged at WARN and treated as absent. Not
-backed up (`allowBackup="false"`).
+`packages()` is the set of `app:` keys without the prefix. None of the fields can contain `|` or `,` (token:
+base64url; hex; digits; rpId: an `RpIdValidator`-checked host), and the package is part of the key only
+(`[A-Za-z0-9_.]`). A failed `commit()` is logged at WARN and the result stands; an unreadable value
+(`ClassCastException`) or a malformed one is logged at WARN and treated as absent. Not backed up
+(`allowBackup="false"`).
 
-### 7.3 The Check dialog (T10)
+### 7.3 The Check dialog (M12, T10)
 
 **Routing.** `MainActivity.handleIncoming` gets a branch for `ACTION_APP_CHECK`. Its existing first line drops a
 relaunch from history. The branch does not use `mayReceive` (the check does not depend on TOTP
 codes): if `gateScreen(gates) != null` it logs `AppCheck: Check dropped (‹gate›)` at INFO and does nothing.
-Otherwise it reads `EXTRA_CHECK_TOKEN` and calls `appCheckVm.open(token)`. `open` looks the token up with
-`notifications.pendingByToken(token)`; a missing extra or no matching record logs
-`AppCheck: no pending check for the intent` at INFO and opens nothing. The token exists only in KeltKey's own
+Otherwise it reads `EXTRA_CHECK_TOKEN` and calls `appCheckVm.open(token)`. While a dialog is shown
+(`state.value != null`), `open` logs `AppCheck: a Check dialog is already open` at INFO and does nothing; the
+notification stays, because it is not auto-cancelled, so the user can tap it after closing the dialog. Otherwise `open`
+looks the token up with `notifications.pendingByToken(token)`; a missing extra or no matching list logs
+`AppCheck: no pending list for the intent` at INFO and opens nothing. The token exists only in KeltKey's own
 `PendingIntent` and in its private storage, so an `ACTION_APP_CHECK` intent from another app, including the app the
-check names, finds nothing. With a record, the view model cancels the notification
-(`NotificationManagerCompat.cancel(record.key.hashCode())`, which also covers a tap on the action) and shows the
-dialog. A `LaunchedEffect` on the dialog's presence sets `requested = MAIN`; the dialog is drawn in the `MAIN`
-branch, over the current tab.
+list names, finds nothing. With a list, the view model keeps it as the dialog's **snapshot**, cancels the app's
+notification (`NotificationManagerCompat.cancel(("app:" + packageName).hashCode())`, which also covers a tap on the
+action) and shows the dialog. A `LaunchedEffect` on the dialog's presence sets `requested = MAIN`; the dialog is drawn
+in the `MAIN` branch, over the current tab.
 
-**State.** `AppCheckViewModel` holds `state: StateFlow<AppCheckDialogModel?>` and survives a rotation.
-`AppCheckDialogModel` (pure) has the states `Explain(app, rpId)`, `Working`, `Ok`, `Refused`, `Unavailable` and
-`fun next(event)` for `Download`, `Outcome(AppCheckOutcome)` and `Close`. *Download* starts
-`appCheck.refresh(rpId, packageName, certSha256)` in `viewModelScope` with the record's certificate (its hex decoded to
-32 bytes). The certificate
-therefore comes from the `CallingAppInfo` that the system gave the query phase; KeltKey does not read the app's
-signature through `PackageManager`, which package visibility would hide for apps without a launcher activity.
+**The snapshot (M12).** The dialog lists the snapshot's sites and is not refreshed while it is open. *Download* and
+*Reject* pass exactly the snapshot's sites to `resolve`, so a site that an app asks for while the dialog is open stays
+on its pending list: `afterUnnamedQuery` records it and posts the notification again, with an alert because N rose,
+and the user sees it after closing the dialog. With the dialog in front, the user can hardly start another passkey
+request in an app, so such a request is most likely an app probing silently, and it must never be allowed without the
+user seeing it.
+
+**State.** `AppCheckViewModel` holds `state: StateFlow<AppCheckDialogModel?>` and the snapshot, and survives a
+rotation. `ui/appcheck/AppCheckDialogModel.kt` (pure):
+
+```kotlin
+enum class DialogWarning { NONE, HINT, SEVERE }
+fun warningFor(sites: Int, more: Boolean): DialogWarning = when {
+    more || sites > 3 -> DialogWarning.SEVERE      // replaces the hint
+    sites > 1 -> DialogWarning.HINT
+    else -> DialogWarning.NONE
+}
+
+enum class SiteResult { LINKED, NOT_LINKED, UNAVAILABLE }
+
+sealed interface AppCheckDialogModel {
+    data class Explain(val sites: List<String>, val more: Boolean) : AppCheckDialogModel
+    data class Working(val sites: List<String>, val more: Boolean) : AppCheckDialogModel
+    data class Results(val results: List<Pair<String, SiteResult>>) : AppCheckDialogModel  // in the snapshot's order
+}
+
+/** The sites that leave the pending list after Download: every site with a result except UNAVAILABLE. */
+fun leaving(results: List<Pair<String, SiteResult>>): Set<String>
+```
+
+`next(state, event)` handles `Download` (`Explain` → `Working`), `Outcomes(Map<String, SiteResult>)` (`Working` →
+`Results`), `Reject` (`Explain` → closed) and `Close` (every state → closed); closed is `null`.
+
+**Download.** The view model sets `Working` and launches in `viewModelScope` one
+`appCheck.refresh(rpId, packageName, certSha256)` per snapshot site, at most 4 at a time (a `Semaphore(4)`), with the
+snapshot's certificate (its hex decoded to 32 bytes). `Linked` gives `LINKED`, `NotLinked` gives `NOT_LINKED` and
+`Unavailable` gives `UNAVAILABLE`. When all have finished, it calls
+`notifications.resolve(packageName, token, leaving(results), clearMore = snapshot.more)`, then
+`notifier.mark(packageName, alert = false, ifShown = true)`, and shows `Results`. A site whose download failed stays
+pending (M12) and is in the app's next notification. The certificate therefore comes from the `CallingAppInfo` that
+the system gave the query phase; KeltKey does not read the app's signature through `PackageManager`, which package
+visibility would hide for apps without a launcher activity. A successful download replaces the cache for its site, so
+the app's next query lists the passkeys of the `LINKED` sites.
+
+**Reject.** The view model calls `notifications.resolve(packageName, token, snapshot.sites.toSet(), clearMore =
+snapshot.more)`, then `notifier.mark(packageName, alert = false, ifShown = true)`, and closes the dialog. No rejection
+is stored, so the app's next unnamed request starts a new list at 1 (M12).
+
+`mark(…, ifShown = true)` updates a notification that is shown again because a site arrived during the dialog to the
+N of the sites that are left, silently; if no site is left, the poster cancels it, and if none is shown, nothing is
+posted and the app's next request brings it back (M3).
+
+**Closing without an answer.** Back or a tap outside in `Explain` closes the dialog and changes nothing (M12); the
+notification stays cancelled until the app's next request, as after a swipe. In `Working`, back or a tap outside
+cancels the download job and closes the dialog; `resolve` is not called, so the pending list stays as it was (no
+result was shown), and the cache writes of downloads that had already finished stand. In `Results`, *OK*, back or a
+tap outside closes the dialog.
 
 **Texts.**
 
-- `Explain`: title `app_check_dialog_title` (`%1$s` = label), body `app_check_dialog_body` (`%1$s` = label,
-  `%2$s` = rpId, `%3$s` = `product_name`), buttons *Download* (`download`) and *Cancel* (`cancel`).
-- `Working`: a spinner; back or an outside tap cancels the download job and closes the dialog.
-- `Ok`: `app_check_result_ok` (`%1$s` = label) and `ok`.
-- `Refused`: `app_check_result_refused` (`%1$s` = rpId, `%2$s` = label, `%3$s` = `product_name`) and `ok`.
-- `Unavailable`: `error_asset_links_unavailable` (`%1$s` = rpId) and `ok`.
+- `Explain`, top to bottom: the title `app_check_dialog_title` (`%1$s` = label); for `SEVERE` a row with
+  `Icons.Filled.Warning` in `colorScheme.error` and the plural `app_check_dialog_warning` for quantity N (`%1$s` =
+  label, `%2$d` = N), or, while `more` is set, the plural `app_check_dialog_warning_more` for quantity 64
+  (`%2$d` = 64); for `HINT` the line `app_check_dialog_hint` (`%1$s` = label); the body `app_check_dialog_body`
+  (`%1$s` = label, `%2$s` = `product_name`); the snapshot's sites, one rpId per line, in a scrollable column; the
+  buttons *Download* (`download`) and *Reject* (`reject`).
+- `Working`: a spinner.
+- `Results`: one line per site, in the snapshot's order, in a scrollable column: `LINKED` → `app_check_result_ok`
+  (`%1$s` = label, `%2$s` = site); `NOT_LINKED` → `app_check_result_refused` (`%1$s` = site, `%2$s` = label);
+  `UNAVAILABLE` → `error_asset_links_unavailable` (`%1$s` = site); the button `ok`.
 
-The label is `appLabel(context, packageName)`, resolved when the dialog opens. Closing the dialog in any state
-removes the pending check (`removePending(record.key)`), so its token opens nothing any more. A swiped-away notification leaves nothing the user can see: no in-app list, no snackbar
-(M3); its pending check stays invisible until it is replaced or dropped by the cap. A successful *Download* replaces
-the cache for the rpId, so the next query lists the passkey; the result text asks the user to try again in the app.
+The label is `appLabel(context, packageName)`, resolved when the dialog opens.
 
 ### 7.4 The onboarding step (T11)
 
@@ -791,8 +875,8 @@ the permission result.
 ### 9.1 New and changed UI keys
 
 A new group at the end of `values/strings.xml` and every catalog folder,
-`<!-- App checks on use (app-check-on-use §9) -->`, after the *TEE gate* group, in this order (19 `<string>`,
-1 `<plurals>`). The app's label is
+`<!-- App checks on use (app-check-on-use §9) -->`, after the *TEE gate* group, in this order (20 `<string>`,
+4 `<plurals>`). The app's label is
 quoted in every key that names it, as `error_app_not_linked` and the removed `app_check_body` do; the site and
 `product_name` are not quoted. The *English* column is the exact `values/` text, with Android escaping.
 
@@ -802,12 +886,17 @@ quoted in every key that names it, as `error_app_not_linked` and the removed `ap
 | `prompt_create_app_title` | `Create passkey and download app list for %1$s` | Biometric prompt title when a native app creates a passkey; `%1$s` = the site, unquoted. Keep the site at the end where the grammar allows. Same "app list" term. |
 | `app_check_downloading` | `Downloading the app list of %1$s…` | The waiting line after the biometric prompt while KeltKey downloads; `%1$s` = the site. A *Cancel* button is below it. Ends with an ellipsis character. |
 | `app_check_notification_channel` | `Passkey requests from apps` | Android notification-channel name, shown in the system notification settings of KeltKey. A short noun phrase, no final period. |
-| `app_check_notification` | `\"%1$s\" wants to use your passkey for %2$s.` | Notification text when an app the site's stored list does not name asks for a passkey the user has; `%1$s` = the app's name (may be a package name), quoted in the folder's quotation marks; `%2$s` = the site. One sentence. |
+| `app_check_notification` (plurals) | `one: \"%1$s\" wants to use passkeys for %2$d site.<br>other: \"%1$s\" wants to use passkeys for %2$d sites.` | The one notification per app when apps that the sites' stored lists do not name ask for passkeys the user has; `%1$s` = the app's name (may be a package name), quoted in the folder's quotation marks; `%2$d` = the number of distinct sites the app asked for (1 to 64). The text is the same for every number; only the plural form changes. One sentence. All CLDR categories per folder; keep `%2$d` in each. |
+| `app_check_notification_more` (plurals) | `one: \"%1$s\" wants to use passkeys for more than %2$d site.<br>other: \"%1$s\" wants to use passkeys for more than %2$d sites.` | The same notification once the app has asked for more sites than KeltKey keeps; `%1$s` = the app's name (quoted); `%2$d` = 64, the number kept. Worded as `app_check_notification` with "more than" before the number. All CLDR categories per folder; keep `%2$d` in each. |
 | `app_check_notification_action` | `Check` | The notification's only action; opens the Check dialog. Button verb form. German (`values-de-rDE`): „Prüfen“, which the binding policy text quotes. |
-| `app_check_dialog_title` | `\"%1$s\" wants to use your passkey` | Title of the Check dialog; `%1$s` = the app's name, quoted. No final period. |
-| `app_check_dialog_body` | `To let \"%1$s\" use your passkey for %2$s, %3$s downloads the app list of %2$s and checks that it names \"%1$s\". %3$s keeps the list on your phone and downloads it again each time an app uses a passkey for %2$s. The list is the file https://%2$s/.well-known/assetlinks.json.` | The explanation of what an app check downloads, above *Download* and *Cancel*; `%1$s` = the app's name (quoted), `%2$s` = the site, `%3$s` = `product_name`. Keep the URL unchanged. |
-| `app_check_result_ok` | `\"%1$s\" can now use your passkey. Please try again.` | Result after a successful *Check*; `%1$s` = the app's name, quoted. "Try again" means: in that app. |
-| `app_check_result_refused` | `%1$s does not name \"%2$s\" as its app. %3$s will not give it the passkey.` | Result when the site's list does not name the app; `%1$s` = the site, `%2$s` = the app's name (quoted), `%3$s` = `product_name`. "It" is the app. |
+| `app_check_dialog_title` | `\"%1$s\" wants to use passkeys` | Title of the Check dialog, which lists the sites the app asked for; `%1$s` = the app's name, quoted. Worded as the start of `app_check_notification`. No final period. |
+| `app_check_dialog_hint` | `Apps rarely ask for passkeys of more than one site. Make sure you expect \"%1$s\" to use each of these sites.` | Hint in the Check dialog when the app asked for two or three sites; `%1$s` = the app's name (quoted). Says that this is unusual, without alarm; `app_check_dialog_warning` replaces it from four sites on. |
+| `app_check_dialog_warning` (plurals) | `one: \"%1$s\" asked for passkeys of %2$d site. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.<br>other: \"%1$s\" asked for passkeys of %2$d sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.` | Severe warning in the Check dialog, after a warning icon, when one app asked for passkeys of four or more sites; `%1$s` = the app's name (quoted), `%2$d` = the number of sites (4 to 64). "It" is the app; "probing" = trying out which sites the user has accounts on. All CLDR categories per folder; keep `%2$d` in each. |
+| `app_check_dialog_warning_more` (plurals) | `one: \"%1$s\" asked for passkeys of more than %2$d site. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.<br>other: \"%1$s\" asked for passkeys of more than %2$d sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.` | The same warning once the app has asked for more sites than KeltKey keeps; `%2$d` = 64. Worded as `app_check_dialog_warning` with "more than" before the number. All CLDR categories per folder; keep `%2$d` in each. |
+| `app_check_dialog_body` | `To let \"%1$s\" use your passkeys for the sites below, %2$s downloads the app list of each site and checks that it names \"%1$s\". %2$s keeps the lists on your phone and downloads a site\'s list again each time an app uses a passkey for that site. A site\'s app list is the file /.well-known/assetlinks.json on that site.` | The explanation of what an app check downloads, above the list of sites and the buttons *Download* and *Reject*; `%1$s` = the app's name (quoted), `%2$s` = `product_name`. Keep the path `/.well-known/assetlinks.json` unchanged. |
+| `reject` | `Reject` | Button of the Check dialog next to *Download*: removes the listed sites from the app's request without downloading anything; KeltKey keeps no record of the rejection. Button verb form. |
+| `app_check_result_ok` | `\"%1$s\" can now use your passkey for %2$s.` | One line of the Check dialog's results, for a site whose downloaded list names the app; `%1$s` = the app's name (quoted), `%2$s` = the site. One line per site; the lines stand one below the other. |
+| `app_check_result_refused` | `%1$s does not name \"%2$s\" as its app.` | One line of the Check dialog's results, for a site whose downloaded list does not name the app; `%1$s` = the site, `%2$s` = the app's name (quoted). |
 | `notifications_step_heading` | `Notifications` | Heading of the start-screen step that asks for notification permission. |
 | `notifications_step_text` | `Allow notifications so %1$s can tell you when an app wants a passkey.` | The step's one line, above *Allow* and *Not now*; `%1$s` = `product_name`. |
 | `not_now` | `Not now` | The step's second button; continues without asking Android for notification permission. Button verb form. |
@@ -817,9 +906,10 @@ quoted in every key that names it, as `error_app_not_linked` and the removed `ap
 | `settings_notifications_explanation` | `%1$s needs notifications so it can tell you when an app wants a passkey.` | Last paragraph of the expanded explanation of Settings › *Passkey provider*, after `onboarding_service_limit` and before the buttons; says why KeltKey asks for notifications. `%1$s` = `product_name`. Same wording as `notifications_step_text` where the language allows. |
 | `settings_open_notification_settings` | `Open notification settings` | Outlined button at the end of the expanded *Passkey provider* explanation while notifications are on; opens Android's notification settings for KeltKey (for example to change the channel). Imperative verb phrase like `open_passkey_settings`; "settings" = Android's settings screen. |
 | `nav_settings_notifications_off` | `Settings, notifications turned off` | TalkBack label of the badged Settings item when only notifications are off; `nav_settings_off` is read when the provider is off. Begins with exactly the text of `nav_settings`, then the language's list comma, then the clause worded as `settings_notifications_off`'s first sentence. |
-| `app_check_probe_warning` (plurals) | `one: \"%1$s\" asked for passkeys of %2$d site. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.<br>other: \"%1$s\" asked for passkeys of %2$d sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.` | The notification when one app has asked for passkeys of many sites; `%1$s` = the app's name (quoted), `%2$d` = the number of sites (at least the warning threshold). "It" is the app. All CLDR categories per folder; keep `%2$d` in each. |
 
-`allow` ("Allow"), `download` ("Download"), `cancel` ("Cancel"), `ok` ("OK") and `product_name` are reused. Removed
+`allow` ("Allow"), `download` ("Download"), `cancel` ("Cancel"), `ok` ("OK") and `product_name` are reused, and
+`error_asset_links_unavailable` is reused as the result line of a site whose list could not be downloaded (its
+context adds that use, §9.3). Removed
 keys: `app_check_title`, `app_check_body`, `app_check_question`, `settings_app_checks_heading`,
 `settings_app_checks_explanation`, `settings_app_checks_label`, `settings_app_checks_reset`,
 `settings_app_checks_reset_a11y`.
@@ -837,8 +927,8 @@ on. They are shown on the setup step and on the Settings tab, so the change appl
 The final wording of these three lines in each language is settled in the translation review; the English texts above
 are the maintainer's.
 
-Net against the current catalog (434 translatable: 418 `<string>`, 16 `<plurals>`): −8 `<string>`, +19 `<string>`,
-+1 `<plurals>` → 446 translatable keys (429 `<string>`, 17 `<plurals>`) and 12 non-translatable keys. The three
+Net against the current catalog (434 translatable: 418 `<string>`, 16 `<plurals>`): −8 `<string>`, +20 `<string>`,
++4 `<plurals>` → 450 translatable keys (430 `<string>`, 20 `<plurals>`) and 12 non-translatable keys. The three
 changed keys do not change the count. `TranslationCatalogTest` confirms the count.
 
 ### 9.2 The privacy policy (M10)
@@ -849,8 +939,8 @@ unescaped.
 
 | Key | English | German (`values-de-rDE`, binding) |
 |---|---|---|
-| `app_privacy_network_assetlinks` | When an app (not a browser) wants to create or use a passkey, KeltKey downloads the site's app list after you confirm with your fingerprint, face or screen lock, to check that the app belongs to the site; if the new list does not name the app, KeltKey does not create or use the passkey. KeltKey keeps each site's app list on your phone, replaces it on every download, and uses it to decide which apps it offers a site's passkeys to. When an app that the stored list does not name asks for a passkey you have, KeltKey offers it nothing and can show you a notification; only if you tap "Check" and then "Download" does KeltKey download the site's app list. The list is the file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); redirects are not followed. To show you the app's name, KeltKey gets it from Android; it does not store the name. It stores the package name and signing-certificate fingerprint of an app that asked for a passkey you have, as described under "Settings and other app data", and it stores and sends nothing about your other apps. | Wenn eine App (kein Browser) einen Passkey erstellen oder verwenden möchte, lädt KeltKey die App-Liste der Website herunter, nachdem du mit Fingerabdruck, Gesicht oder Displaysperre bestätigt hast, um zu prüfen, ob die App zu der Website gehört; nennt die neue Liste die App nicht, erstellt oder verwendet KeltKey den Passkey nicht. KeltKey bewahrt die App-Liste jeder Website auf deinem Smartphone auf, ersetzt sie bei jedem Download und entscheidet mit ihr, welchen Apps es die Passkeys einer Website anbietet. Fragt eine App, die die gespeicherte Liste nicht nennt, nach einem Passkey, den du hast, bietet KeltKey ihr nichts an und kann dir eine Benachrichtigung zeigen; nur wenn du auf „Prüfen“ und dann auf „Herunterladen“ tippst, lädt KeltKey die App-Liste der Website herunter. Die Liste ist die Datei https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); Weiterleitungen folgt KeltKey dabei nicht. Um dir den Namen der App zu zeigen, ruft KeltKey ihn von Android ab; den Namen speichert KeltKey nicht. KeltKey speichert den Paketnamen und den Fingerabdruck des Signaturzertifikats einer App, die nach einem Passkey gefragt hat, den du hast, wie unter „Einstellungen und weitere App-Daten“ beschrieben, und speichert oder sendet nichts über deine anderen Apps. |
-| `app_privacy_phone_settings` | KeltKey also stores your settings and a few states of its own: the text you confirmed when setting up KeltKey and when, whether it has already asked for camera access and for permission to show notifications, your phone's Android build, whether StrongBox works on your phone, when to clear a copied code from the clipboard, whether it asks for confirmation before downloading a site icon, the app list it last downloaded for each site, which apps asked for passkeys you have, for which sites and when (so it can limit its notifications, let you check such an app and warn you about an app that asks for many sites), and whether passkeys were created since it last pointed out new passkeys without a site icon. | Außerdem speichert KeltKey deine Einstellungen und einige eigene Zustände: welchen Text du bei der Einrichtung von KeltKey bestätigt hast und wann, ob es schon um Zugriff auf die Kamera und um die Erlaubnis für Benachrichtigungen gebeten hat, den Android-Build deines Smartphones, ob StrongBox auf deinem Smartphone funktioniert, wann ein kopierter Code aus der Zwischenablage entfernt werden soll, ob es vor dem Herunterladen eines Website-Symbols um Bestätigung bittet, die zuletzt heruntergeladene App-Liste jeder Website, welche Apps wann und für welche Websites nach Passkeys gefragt haben, die du hast (damit es seine Benachrichtigungen begrenzen, dich eine solche App prüfen lassen und dich vor einer App warnen kann, die nach vielen Websites fragt), und ob Passkeys erstellt wurden, seit es zuletzt auf neue Passkeys ohne Website-Symbol hingewiesen hat. |
+| `app_privacy_network_assetlinks` | When an app (not a browser) wants to create or use a passkey, KeltKey downloads the site's app list after you confirm with your fingerprint, face or screen lock, to check that the app belongs to the site; if the new list does not name the app, KeltKey does not create or use the passkey. KeltKey keeps each site's app list on your phone, replaces it on every download, and uses it to decide which apps it offers a site's passkeys to. When an app that the stored list does not name asks for a passkey you have, KeltKey offers it nothing and can show you a notification that names the app and the number of sites it asked for; only if you tap "Check" and then "Download" does KeltKey download the app lists of those sites. The list is the file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); redirects are not followed. To show you the app's name, KeltKey gets it from Android; it does not store the name. It stores the package name and signing-certificate fingerprint of an app that asked for a passkey you have, as described under "Settings and other app data", and it stores and sends nothing about your other apps. | Wenn eine App (kein Browser) einen Passkey erstellen oder verwenden möchte, lädt KeltKey die App-Liste der Website herunter, nachdem du mit Fingerabdruck, Gesicht oder Displaysperre bestätigt hast, um zu prüfen, ob die App zu der Website gehört; nennt die neue Liste die App nicht, erstellt oder verwendet KeltKey den Passkey nicht. KeltKey bewahrt die App-Liste jeder Website auf deinem Smartphone auf, ersetzt sie bei jedem Download und entscheidet mit ihr, welchen Apps es die Passkeys einer Website anbietet. Fragt eine App, die die gespeicherte Liste nicht nennt, nach einem Passkey, den du hast, bietet KeltKey ihr nichts an und kann dir eine Benachrichtigung zeigen, die die App nennt und für wie viele Websites sie gefragt hat; nur wenn du auf „Prüfen“ und dann auf „Herunterladen“ tippst, lädt KeltKey die App-Listen dieser Websites herunter. Die Liste ist die Datei https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); Weiterleitungen folgt KeltKey dabei nicht. Um dir den Namen der App zu zeigen, ruft KeltKey ihn von Android ab; den Namen speichert KeltKey nicht. KeltKey speichert den Paketnamen und den Fingerabdruck des Signaturzertifikats einer App, die nach einem Passkey gefragt hat, den du hast, wie unter „Einstellungen und weitere App-Daten“ beschrieben, und speichert oder sendet nichts über deine anderen Apps. |
+| `app_privacy_phone_settings` | KeltKey also stores your settings and a few states of its own: the text you confirmed when setting up KeltKey and when, whether it has already asked for camera access and for permission to show notifications, your phone's Android build, whether StrongBox works on your phone, when to clear a copied code from the clipboard, whether it asks for confirmation before downloading a site icon, the app list it last downloaded for each site, which apps asked for passkeys you have, for which sites and when, until you check or reject them (so it can show one notification per app, let you check such an app and warn you about an app that asks for many sites), and whether passkeys were created since it last pointed out new passkeys without a site icon. | Außerdem speichert KeltKey deine Einstellungen und einige eigene Zustände: welchen Text du bei der Einrichtung von KeltKey bestätigt hast und wann, ob es schon um Zugriff auf die Kamera und um die Erlaubnis für Benachrichtigungen gebeten hat, den Android-Build deines Smartphones, ob StrongBox auf deinem Smartphone funktioniert, wann ein kopierter Code aus der Zwischenablage entfernt werden soll, ob es vor dem Herunterladen eines Website-Symbols um Bestätigung bittet, die zuletzt heruntergeladene App-Liste jeder Website, welche Apps wann und für welche Websites nach Passkeys gefragt haben, die du hast, bis du sie prüfst oder ablehnst (damit es eine Benachrichtigung pro App zeigen, dich eine solche App prüfen lassen und dich vor einer App warnen kann, die nach vielen Websites fragt), und ob Passkeys erstellt wurden, seit es zuletzt auf neue Passkeys ohne Website-Symbol hingewiesen hat. |
 | `app_privacy_updated` | Last updated: ‹date of the implementation commit›, in the format of the current text ("November 26, 2026") | Zuletzt aktualisiert: ‹same date›, format „26. November 2026“ |
 
 The quoted labels are the folder's `app_check_notification_action`, `download` and
@@ -871,12 +961,13 @@ and the German-comparison test keep their shape.
   explanation in the order of §8 (with `settings_notifications_on` / `settings_notifications_off`,
   `settings_notifications_enable`, `settings_notifications_explanation` and `settings_open_notification_settings`),
   and the `open_passkey_settings` context's Settings placement says it is followed by the notification status row;
+- the `error_asset_links_unavailable` context adds its use as one result line per site in the Check dialog (§7.3);
 - the three policy rows' English text and context updated: the `app_privacy_network_assetlinks` context describes the
-  download after the confirmation, the per-site stored lists, the notification with „Prüfen“/"Check" and the stored
-  record of asking apps, and names `app_check_notification_action`, `download` and
+  download after the confirmation, the per-site stored lists, the per-app notification with the number of sites and
+  „Prüfen“/"Check", the downloads of the listed sites' app lists, and the stored record of asking apps, and names `app_check_notification_action`, `download` and
   `app_privacy_phone_settings_heading` as the quoted labels; the `app_privacy_phone_settings` context names the new
   stored states;
-- the count line: "Currently 446 translatable keys (429 `<string>`, 17 `<plurals>`) and 12 non-translatable keys.";
+- the count line: "Currently 450 translatable keys (430 `<string>`, 20 `<plurals>`) and 12 non-translatable keys.";
 - **ownership** in the lead-in of *Legal block and app privacy policy*: the first sentence ("The texts of the reviewed
   app privacy policy, copied from keltweb (`texts/values*.json` at commit `cb450d9`). keltweb will generate its page
   `/<url>/app-privacy/` from them, …") becomes "The texts of KeltKey's app privacy policy. KeltKey owns them; keltweb
@@ -893,8 +984,8 @@ the implementation step, following the contexts and each folder's registry row.
 
 - `AndroidManifest.xml`:
   - add `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />` with the comment "Used only to
-    tell you when an app that the site does not yet name asks for a passkey you have (app-check-on-use M2, M3), and
-    to warn you about an app that asks for many sites. Nothing is posted while notifications are off.";
+    tell you, in one notification per app, when an app asks for passkeys you have for sites that do not yet name it
+    (app-check-on-use M2, M3). Nothing is posted while notifications are off.";
   - the `INTERNET` comment's item (1) becomes "the Digital Asset Links check of a native app: when it creates or uses
     a passkey, after the biometric confirmation, and when you tap Check in KeltKey's notification and then Download
     (app-check-on-use M3, M4)"; item (2) and the rest stay;
@@ -906,7 +997,8 @@ the implementation step, following the contexts and each folder's registry row.
   confirmation and signs only if it names the app (on create a refusal deletes the generated key, and the exclusion
   check follows the app check). In the query phase KeltKey lists a site's passkeys to a native app only when the
   site's **cached** list names its package and signing certificate; otherwise it returns nothing, answers before it
-  looks at the site's passkeys, and only if it holds one posts a notification whose *Check* downloads the list. The
+  looks at the site's passkeys, and only if it holds one adds the site to that app's pending list, shown as one
+  notification per app with the number of sites; its *Check* lists the sites and *Download* downloads their lists. The
   list is cached per site with no expiry and refreshed on every use and on *Check*; a download failure refuses (retry
   later); the download follows okhttp's proxy and address rule and no redirect. The bullet states the four facts of
   M10: **an app without `CallingAppInfo` cannot use KeltKey** (no entry, no notification); **an app without a passkey
@@ -929,7 +1021,14 @@ the implementation step, following the contexts and each folder's registry row.
     off. KeltKey cannot tell you when an app wants a passkey.* with **Turn on notifications** while off; the
     explanation adds why KeltKey needs notifications and ends with **Open passkey settings** while turned on and
     **Open notification settings** while notifications are on.
-  - the app sign-in text: the use-time check, the waiting state with *Cancel*, and the notification with *Check*.
+  - the app sign-in text: the use-time check and the waiting state with *Cancel*; the per-app notification of §7.1
+    (*‹App› wants to use passkeys for N sites.*, the same text for every N, the warning icon from 2 sites, an alert
+    only when N rises, back at the app's next request after a swipe, "more than 64" beyond the cap); the Check dialog
+    of §7.3 (the list of sites, the hint from 2 sites, the severe warning from 4, **Download** for all listed sites
+    with one result per site, a failed site staying pending, **Reject** clearing the listed sites without a stored
+    rejection, and a site that arrives while the dialog is open staying pending); and that the channel *Passkey
+    requests from apps* belongs to the user, who can make it silent in Android's notification settings (long-press the
+    notification, or **Open notification settings**).
   - *Screen graphs*, the *Start and gates* `flowchart TD`: the two exits of `setupStep` and the `setup -->|"yes"|`
     edge lead to a new decision `notif` instead of `start`:
 
@@ -942,6 +1041,8 @@ the implementation step, following the contexts and each folder's registry row.
     notifStep -->|"Allow / Not now / back"| start
     notif -->|"yes"| start{"Start view"}
     ```
+- `TECHNICAL.md` *Building*, one short paragraph: the test apps of the device checks are in `tools/test-apps/`,
+  outside the app build; `tools/test-apps/README.md` says how to build and install them (M13, §15).
 - `TECHNICAL.md` *Specs*: the row `` | — | App checks on use | `app-check-on-use` | `` was added with this spec; the
   implementation leaves it.
 - `TESTS.md`, notes on earlier checks whose wording this change makes outdated, written by the implementation (`keltkey-specs.md`, *Device tests of
@@ -959,8 +1060,11 @@ the implementation step, following the contexts and each folder's registry row.
     until it is answered; see check 328.)*"
   - 310: "*(Since app-check-on-use, the app check of 309 runs after the fingerprint; see check 323.)*"
 - `README.md`: *Using a passkey in an app*: KeltKey checks that the app belongs to the site by downloading the site's
-  app list when you sign in or create a passkey; if the app is not listed, KeltKey does not hand over the passkey; an
-  app the site does not yet name gets a notification whose *Check* downloads the list. The privacy bullet *App checks*
+  app list when you sign in or create a passkey; if the app is not listed, KeltKey does not hand over the passkey; for
+  an app the site does not yet name, KeltKey shows one notification per app with the number of sites it asked for,
+  whose *Check* lists the sites and offers **Download** or **Reject**; an app that asks for several sites is
+  unusual, and the dialog says so. You can make these notifications silent in Android's notification settings
+  (long-press the notification). The privacy bullet *App checks*
   reflects the stored per-site lists and the notifications. The *Settings* description drops *App checks* and says
   that *Passkey provider* also shows whether notifications are on. *Setting up*: step 4 becomes "**Return to KeltKey.** If
   notifications are off, KeltKey asks for them once: tap **Allow** so KeltKey can tell you when an app wants a
@@ -975,9 +1079,10 @@ the implementation step, following the contexts and each folder's registry row.
 | Operation | Failure | Recoverable? | Caller / user receives | Log |
 |---|---|---|---|---|
 | query `cachedAllows` | unreadable `app_lists` value | yes | "no list": no entry; the notifier may post | WARN (storage) |
-| query, unnamed caller | notifications off or `POST_NOTIFICATIONS` missing | yes | the query's empty answer is already sent; the notifier returns before reading rows or calling `decide` / `recordPending`: no count, no window, no pending check, no notification | none |
+| query, unnamed caller | notifications off or `POST_NOTIFICATIONS` missing | yes | the query's empty answer is already sent; the notifier returns before reading rows or calling `record`: nothing counted, nothing recorded, no notification | none |
 | query, unnamed caller | the notifier throws | yes | the query's empty answer is already sent; nothing more is posted | WARN |
-| notification state | failed `commit()`, unreadable value or malformed `pending` element | yes | the decision stands (failed write) / the value counts as absent | WARN (storage) |
+| notification state | failed `commit()`, unreadable or malformed `app:` value | yes | the result stands (failed write) / the app counts as having no list | WARN (storage) |
+| posting | the post fails | yes | that post is lost; the poster continues, and the app's next request posts again | WARN |
 | `DigitalAssetLinks.appEntries` | `Failed` (IOException, non-200, 3xx, body over the cap, private address, bad URL) | yes | `Unavailable` → sign/create refused with `error_asset_links_unavailable`; the cache unchanged | WARN (`DAL:` line) |
 | `DigitalAssetLinks.appEntries` | 200 body that is not a JSON array | no (for this request) | empty entries → the cache entry becomes empty → `NotLinked` | WARN |
 | `AppCheck.refresh` | `NotLinked` | no (for this request) | `CallerNotVerified` with `AppNotLinked` → `error_app_not_linked`; on create the key is deleted | WARN (`ProviderErrors.log`) |
@@ -989,8 +1094,9 @@ the implementation step, following the contexts and each folder's registry row.
 | create | genuine StrongBox self-test failure | yes | the existing TEE round with `prompt_strongbox_failed`, no new download | WARN |
 | download | *Cancel* or back | fatal for the request | cancellation exception; the call is cancelled; nothing signed; on create the key is deleted | DEBUG |
 | create, after the commit | back or the activity's destruction after `completeRegistration` has committed the row | — | cancellation exception; the new passkey stays stored with its key and the account's older passkey is already removed, so the site gets neither (known limitation, §11.4) | DEBUG |
-| Check dialog | `Unavailable` | yes | `error_asset_links_unavailable`; the user can tap *Check* in a later notification or retry from the app | WARN (`DAL:` line) |
-| Check intent | gate shown / no `EXTRA_CHECK_TOKEN` / no pending check with that token | — | nothing opens | INFO |
+| Check dialog, *Download* | `Unavailable` for a site | yes | that site's result line is `error_asset_links_unavailable`; the site stays pending and is in the app's next notification | WARN (`DAL:` line) |
+| Check dialog, *Download* | back or a tap outside while downloading | yes | the downloads are cancelled and the dialog closes; the pending list is unchanged; finished downloads have updated the cache | DEBUG |
+| Check intent | gate shown / no `EXTRA_CHECK_TOKEN` / no pending list with that token / a dialog already open | — | nothing opens; with a dialog open the notification stays | INFO |
 | *Turn on notifications* / *Open notification settings* | no activity for the settings intent nor its fallback | yes | nothing opens; the row stays | WARN |
 | notifications step | permission denied | yes | the start view; the red dot stays | INFO |
 
@@ -1006,7 +1112,7 @@ prompt; the old `AppCheckDeclined` path is gone.
 | signing certificates (`CallingAppInfo`) | exactly one signer, SHA-256 of 32 bytes | query: `NOTHING`; selection: `CallerNotVerified` with `SeveralSigners` (unchanged) |
 | `assetlinks.json` body | okhttp's app-list rules (no redirect, 256 KiB); a JSON array; android_app targets, valid package names, 64-hex fingerprints | `Unavailable`; a body that is not an array → empty list; invalid elements skipped |
 | cached `app_lists` values | string set of `package\|hex` | unreadable → "no list"; a malformed element never matches |
-| `ACTION_APP_CHECK` intent (any app can send it to the exported `MainActivity`) | only `EXTRA_CHECK_TOKEN`, a string compared in constant time with the tokens of the notifier's pending checks; rpId, package and certificate come from the record. The token is 128 random bits and exists only in KeltKey's `PendingIntent` and private storage, so no other app can name a pending check | missing extra or no match → nothing opens |
+| `ACTION_APP_CHECK` intent (any app can send it to the exported `MainActivity`) | only `EXTRA_CHECK_TOKEN`, a string compared in constant time with the tokens of the stored pending lists; package, certificate and sites come from the list. The token is 128 random bits and exists only in KeltKey's `PendingIntent` and private storage, so no other app can name a pending list | missing extra or no match → nothing opens |
 | `POST_NOTIFICATIONS` grant, channel state | read anew in `onCreate`, `onResume`, after the request and before each post | off → nothing posted, red dot and the off row |
 
 ### 11.3 Invariants and their owners
@@ -1031,12 +1137,18 @@ prompt; the old `AppCheckDeclined` path is gone.
   which alone records outcomes (§5.2).
 - **The cache reflects the last 200 response:** `AppCheck.refresh` is the only writer of `AppListCache`; it writes
   after every 200 response within the cap, replacing the whole set, and never after a failed download (§3).
-- **The Check dialog acts only on data KeltKey recorded:** `AppCheckNotifications` owns it. The pending checks are
-  written only by the notifier, and the dialog opens only for an intent whose token matches one of them (§7.2, §7.3).
+- **The Check dialog acts only on data KeltKey recorded:** `AppCheckNotifications` owns it. The pending lists are
+  written only by the notifier and the dialog's `resolve`, and the dialog opens only for an intent whose token matches
+  one of them (§7.2, §7.3).
+- **No site is allowed or cleared without the user seeing it:** `AppCheckViewModel` passes only the snapshot's sites
+  to `resolve`, and `resolve` removes only the sites it is given and only while the list has the snapshot's token;
+  a site recorded while the dialog is open stays pending and is posted with an alert (§7.2, §7.3).
+- **N counts distinct sites, and only a rise alerts:** `AppCheckNotifications.record`, which reports `rose` only for
+  a new site, a new list or the first site beyond the cap; the poster sets `setSilent(!alert)` (§7.1, §7.2).
 - **Nothing is counted while notifications are off:** `AppCheckNotifier.afterUnnamedQuery`, which checks the state
-  before it calls `decide` (§7.1).
+  before it calls `record` (§7.1).
 - **The notification state stays consistent under parallel queries:** `AppCheckNotifications`, whose public methods
-  run under one lock (§7.2).
+  run under one lock (§7.2), and the poster, which posts each app from the state stored at that moment (§7.1).
 
 ### 11.4 Known limitation (unchanged by this spec)
 
@@ -1068,19 +1180,25 @@ later, separate change after publication will address it.
   `include`, and throws `JSONException` for a body that is not an array.
 - `verification/AssetLinksDownloadTest` (existing, MockWebServer): a call cancelled through `onCall` while the server
   delays the body returns `Failed` with an `IOException` cause.
-- `verification/AppCheckNotificationsTest`: `Notify` first, `Silent` within the window, `Notify` after it; the
-  warning at the `WARN_SITES`-th distinct site even within the window, once; after it only `Warn` (one per window);
-  the site set saturates at 64; a clock set back is outside the window; two packages are independent; pending checks
-  are recorded with a fresh token (a repeat for the same key replaces the record and its token), found only by their
-  exact token (a wrong, empty or old token gives null), removed per key and per package, and capped at 32 (oldest
-  dropped); beyond 256 packages the one with the oldest `last` is removed; 8 threads calling `decide` in parallel for
-  distinct rpIds of one package all count (the set holds every rpId and exactly one `Warn` is returned at the
-  threshold); `notificationsOn` is false when the app's notifications are off or the channel importance is 0. The
-  storage fake is in memory; `SharedPreferencesNotificationStateStorage` is covered by the device checks.
+- `verification/AppCheckNotificationsTest`: the first `record` for a package creates a list with a fresh token,
+  N = 1 and `rose`; a repeat for the same rpId leaves N and the token and gives `rose = false` and no write; a second
+  rpId gives N = 2 and `rose`; the sites keep the order in which they were first asked; the 65th distinct rpId sets
+  `more` with `rose`, later new rpIds give `rose = false` and the stored sites stay at 64; another certificate for the
+  same package starts a new list (new token, N = 1, `rose`); `pendingByToken` finds a list only by its exact current
+  token (a wrong or empty token and the token of a replaced list give null); `resolve` removes only the given sites,
+  clears `more` only when asked, keeps the token for the rest, removes the list when no site is left, and changes
+  nothing for a token that no longer matches; a site recorded between `pendingByToken` and `resolve` stays; beyond
+  256 packages the one with the oldest `changedAt` is removed and reported in `dropped`; two packages are
+  independent; 8 threads recording distinct rpIds of one package in parallel all count (N = 8, and `rose` for each);
+  `PostQueue` holds a package once, ORs `alert`, ANDs `ifShown` and hands packages out oldest first;
+  `notificationsOn` is false when the app's notifications are off or the channel importance is 0. The storage fake is
+  in memory; `SharedPreferencesNotificationStateStorage` is covered by the device checks.
 - `provider/QueryListingTest`: every row of `queryListing` (no calling info, origin populated, several signers,
   cached allows, unnamed).
-- `ui/appcheck/AppCheckDialogModelTest`: `Explain` → `Working` → `Ok` / `Refused` / `Unavailable` for the three
-  outcomes; `Close` from every state.
+- `ui/appcheck/AppCheckDialogModelTest`: `warningFor` gives `NONE` at 1 site, `HINT` at 2 and 3, `SEVERE` at 4 and
+  64 and whenever `more` is set; `Explain` → `Download` → `Working` → `Outcomes` → `Results` in the snapshot's order;
+  `leaving` holds the `LINKED` and `NOT_LINKED` sites and not the `UNAVAILABLE` ones; `Reject` from `Explain` closes;
+  `Close` from every state closes.
 - `keystore/StrongBoxStatesTest` (existing file): `expiredInChain(e, 15, …)` (15 is
   `KeyStoreException.ERROR_KEY_OPERATION_EXPIRED`) true at depth 0 and 5, false at depth 6, false for other codes and
   for `null`.
@@ -1115,47 +1233,55 @@ SharedPreferences file is no longer opened; a stored file stays on disk unused (
 
 ## 14. Open points for the maintainer
 
-1. **Rate-limit numbers and the warning threshold** (T9): the per-app window and the number of distinct sites that
-   turns notifications into the probing warning. Proposed: `WINDOW = 24 h`, `WARN_SITES = 5`. With these, a warned
-   app gets no more per-site notifications, so the user cannot *Check* it from a notification any more. Also open:
-   the counting horizon, meaning whether an app's site count should expire (proposed: no expiry, so the count covers
-   the app's whole time on the phone). Open; the implementation uses the proposal until set.
-2. **Lock-screen visibility of the notification** (T8): whether the app and site names may show on the lock screen
-   (`VISIBILITY_PUBLIC`) or only after unlock. Proposed: `VISIBILITY_PRIVATE` without a public version, so the lock
-   screen shows only that KeltKey has a notification. Open.
-3. **Notification grouping and channels** (T8): one channel `app_checks` for the per-site notification and the
-   warning (proposed), or a second channel for the warning, and whether one app's notifications are grouped (proposed:
-   no group; the warning replaces that app's per-site notifications). Open.
-4. **How the silent probe is verified on a phone** (device check 319): it needs a small test app, not part of this
-   spec, that
-   - declares `CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS` and `CREDENTIAL_MANAGER_SET_ALLOWED_PROVIDERS`;
-   - calls `CredentialManager.prepareGetCredential` with a `GetPublicKeyCredentialOption` for a given rpId and
-     `allowedProviders` = KeltKey's provider service component, and shows
-     `hasCredentialResults(PublicKeyCredential.TYPE_PUBLIC_KEY_CREDENTIAL)`, for an rpId KeltKey holds a passkey for
-     and one it does not;
-   - can send a create request with `excludeCredentials` set to a credential id KeltKey holds (check 324 (c));
-   - can ask for a list of rpIds one after another (check 322) and be installed under a second application id
-     (check 322 (b));
-   - is not named by any site's `assetlinks.json`.
+1. **Phones for Android 14 and Android 16** (device check 331): the emulator cannot create or use passkeys, and the
+   maintainer's phone runs Android 17. Check 331 stays in the device test and stays open until the maintainer has
+   such phones.
 
-   Device check 325 also needs a small helper app (§15) that occupies Keystore operation slots. Open: who builds the
-   two test apps and where they live.
-5. **Phones for Android 14 and Android 16** (device check 331): the emulator cannot create or use passkeys and the
-   maintainer's phone runs Android 17. Open: which phones run 331.
+Nothing else is open.
 
-## 15. Device checks
+## 15. Device checks and test apps
 
 The emulator cannot create passkeys or TOTP keys, so the checks of [device-test.md](device-test.md)
-(`TESTS.md` 318–333) need real phones with the dev build with logging: the maintainer's phone for all but 331, and
-for 331 phones with Android 14 and Android 16 (open point 5). Check 319 needs the probe test app and check 325 the
-prune helper app (open point 4).
+(`TESTS.md` 318–335) need real phones with the dev build with logging: the maintainer's phone for all but 331, and
+for 331 phones with Android 14 and Android 16 (open point 1). Checks 319, 320, 322, 324 (c), 334 and 335 need the
+probe test app (§15.1), and check 325 needs the slot occupier app (§15.2).
 
-The prune helper app opens Keystore operations that need no user authentication: it creates its own EC P-256 signing
-keys without `setUserAuthenticationRequired`, on StrongBox (`setIsStrongBoxBacked(true)`) or in the TEE, and calls
+### 15.1 The probe test app
+
+It stands in for an app that probes silently. It
+
+- declares `CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS` and `CREDENTIAL_MANAGER_SET_ALLOWED_PROVIDERS`;
+- calls `CredentialManager.prepareGetCredential` with a `GetPublicKeyCredentialOption` for each rpId of a list the
+  tester enters, with `allowedProviders` = KeltKey's provider service component (of the dev build), and shows
+  `hasCredentialResults(PublicKeyCredential.TYPE_PUBLIC_KEY_CREDENTIAL)` per rpId (checks 319, 331);
+- sends the requests of the list one after another, or all at once as a burst within one second (checks 320, 334),
+  and can repeat a request for an rpId it has already asked for (checks 320, 322);
+- can wait 15 s before it sends its requests, holding a foreground service while it waits, so that it asks while
+  KeltKey's Check dialog is in front (check 335);
+- can send a create request with `excludeCredentials` set to a credential id KeltKey holds (check 324 (c));
+- can be installed as copies under other application ids (checks 320 (e), 322 (d), 334 (c));
+- is not named by any site's `assetlinks.json`.
+
+### 15.2 The slot occupier app
+
+It occupies Keystore operation slots so that keystore2 prunes KeltKey's operation (check 325). It opens Keystore
+operations that need no user authentication: it creates its own EC P-256 signing keys without
+`setUserAuthenticationRequired`, on StrongBox (`setIsStrongBoxBacked(true)`) or in the TEE, and calls
 `Signature.initSign` on them without finishing, holding each operation. Because keystore2 prunes the operation with
 the highest malus (owner's operation count + age step), KeltKey's single operation is chosen only when the other slots
-are held by several different apps with one young operation each. The helper is therefore installed as several copies
+are held by several different apps with one young operation each. The app is therefore installed as several copies
 with different application ids (at least the backend's slot count plus one; StrongBox typically 3–4, the TEE 15–16).
 More than 5 s after KeltKey's prompt succeeded, while KeltKey's download is still running (a slow `assetlinks.json`
 server keeps it running for more than 10 s), the copies start their operations one after another within a few
 seconds, each holding one, until a copy's `initSign` succeeds after all slots were busy or KeltKey's sign fails.
+
+### 15.3 Where the test apps live (M13)
+
+`tools/test-apps/probe/` and `tools/test-apps/slot-occupier/` are each a standalone Gradle build with its own
+`settings.gradle.kts` and one app module. Neither is included in the root `settings.gradle.kts`, so the gate, the CI
+workflow and the release builds never build them. Each reads the app's version catalog (`gradle/libs.versions.toml`,
+through `versionCatalogs { create("libs") { from(files(…)) } }`) and is built on demand with the root's Gradle
+wrapper, for example `./gradlew -p tools/test-apps/probe assembleDebug`. The application ids are
+`app.keltkey.testapp.probe` and `app.keltkey.testapp.slots`; the Gradle property `copy=‹n›` appends `.copy‹n›` to the
+id and ` ‹n›` to the label, for the copies. Both are debug-signed and never published. `tools/test-apps/README.md`
+says what each app is for, which device checks need it, and how to build and install it with its copies.

@@ -15,7 +15,8 @@ After this change, KeltKey checks the app against the site's Digital Asset Links
 passkey, and the query phase no longer reveals a passkey to an app the site does not name. KeltKey keeps each site's
 app list on the phone. In the query phase, offline, a native caller is offered a site's passkeys only when the cached
 list names it; otherwise KeltKey returns nothing, exactly as if there were no passkey, and afterwards, only when it
-does hold a passkey for that site, posts a notification so the user can let the app through. When an app uses or
+does hold a passkey for that site, adds the site to one notification per app, which counts the sites that app asked
+for, so the user can let the app through or reject it. When an app uses or
 creates a passkey, KeltKey downloads the site's current list right after the biometric confirmation and signs only if
 the new list names the app. The per-(site, app) permission and its question are removed; the stored app lists replace
 them. Browser flows download no app list. One start-screen step asks for notification permission, and the Settings
@@ -37,9 +38,9 @@ the authority. This spec builds on the [okhttp](../okhttp/design.md) download tr
   authentication, answered within the framework's time limit for providers (design §4).
 - **Selection phase:** `GetPasskeyActivity` / `CreatePasskeyActivity`, started only after the user taps a KeltKey
   entry in the system sheet.
-- **Pending check:** what the notifier records when it posts a notification: a random 128-bit token, the package,
-  the site, the caller's signing-certificate SHA-256 and the time (T8, T9). Only the token travels in the
-  notification's intent.
+- **Pending list:** what the notifier keeps per calling app: the caller's signing-certificate SHA-256, a random
+  128-bit token, the distinct sites (rpIds) the app asked for under R1.4 (at most 64) and the time of the last change
+  (T9). **N** is the number of sites on it. Only the token travels in the notification's intent.
 
 ## Requirements
 
@@ -54,8 +55,8 @@ the authority. This spec builds on the [okhttp](../okhttp/design.md) download tr
    no entry, identical to the response for a site with no passkey, and SHALL send that answer before it reads the
    site's passkeys (M1, M2, T7).
 4. AFTER answering such a caller, IF KeltKey holds a passkey for that rpId that the request could use (not in the
-   trash, Keystore key present, within `allowCredentials`), THE app SHALL post one notification (R4), subject to the
-   rate limit (R4.3) and only while notifications are on (R4.4); otherwise it SHALL post nothing (M2).
+   trash, Keystore key present, within `allowCredentials`), THE app SHALL add the site to that app's pending list and
+   post the app's notification (R4), only while notifications are on (R4.7); otherwise it SHALL post nothing (M2).
 5. WHEN a caller has no `CallingAppInfo`, or a native caller has not exactly one signer, THE service SHALL return
    nothing and SHALL post no notification (M2, T7); a caller without `CallingAppInfo` is a documented limitation
    (R8.1).
@@ -98,25 +99,45 @@ the authority. This spec builds on the [okhttp](../okhttp/design.md) download tr
    (no redirect, 256 KiB cap), with OkHttp's resends kept (M4; okhttp M3, M4, M8, T7).
 8. Browser flows SHALL download no app list and SHALL keep their prompt titles (M5).
 
-### Requirement 4: Notification and the Check dialog
+### Requirement 4: The per-app notification and the Check dialog
 
-1. THE notification SHALL read *‹App› wants to use your passkey for ‹site›.* with one action *Check* and no *Block*
-   (M3, T8).
-2. WHEN the user taps *Check* or the notification, KeltKey SHALL open a dialog that explains what an app check
-   downloads and offers to download the site's app list; on download it SHALL store the list and show *‹App› can now
-   use your passkey. Please try again.* if the app is now listed, or *‹site› does not name ‹App› as its app. KeltKey
-   will not give it the passkey.* otherwise (M3, T10).
-3. Notifications SHALL be rate-limited per app; repeated requests from one app across many sites SHALL become the
-   warning *‹App› asked for passkeys of N sites. It may be probing which accounts you have. If this is unexpected,
-   consider uninstalling it.*, posted as soon as the threshold is reached (M3, T9). The numbers and whether the site count
-   expires are an open point (design §14). The notification state SHALL stay consistent when several queries arrive at once (T9).
-4. WHILE notifications are off (`POST_NOTIFICATIONS` not granted, or the app's notifications or its channel turned
-   off), an unnamed query SHALL change nothing: no counting, no rate-limit window, no warning threshold consumed, no
-   pending check recorded, nothing posted (M3).
-5. A swiped-away notification SHALL leave nothing visible: no in-app list and no snackbar (M3).
-6. THE dialog SHALL open only for an intent that carries the token of a pending check the notifier recorded, and SHALL
-   use that record's site, package and certificate; an `ACTION_APP_CHECK` intent from another app, including the app
-   the check names, SHALL open nothing (T8, T9, T10).
+1. THE app SHALL keep one pending list per calling app and show one notification per app reading *‹App› wants to use
+   passkeys for N site(s).* (plural forms) with one action *Check* and no *Block*. A repeated request for a site
+   already on the list SHALL NOT change N (M3, T8, T9).
+2. THE notification text SHALL be the same for every N; at N > 1 its small icon SHALL be the warning symbol, with no
+   other change (M3).
+3. Swiping the notification away SHALL NOT reset the pending list; the app's next request, also one for a site already
+   on the list, SHALL post the notification again with N unchanged (M3).
+4. THE notification SHALL alert (sound and vibration as the channel sets them) only when N rises; every other post
+   SHALL be silent. The channel `app_checks` SHALL be created with `IMPORTANCE_DEFAULT`, and KeltKey SHALL never change
+   its settings afterwards, so the user can make it silent in Android's notification settings (M3, T8).
+5. THERE SHALL be one channel `app_checks`, no notification group, and `VISIBILITY_PRIVATE` without a public version
+   (M3).
+6. AT most 64 sites SHALL be stored per app; beyond that the notification and the Check dialog SHALL say "more than
+   64". AT most 256 apps SHALL have a pending list; beyond that the list of the app with the oldest change SHALL be
+   dropped with its notification (M3, T9).
+7. WHILE notifications are off (`POST_NOTIFICATIONS` not granted, or the app's notifications or its channel turned
+   off), an unnamed query SHALL change nothing: nothing counted, nothing recorded, nothing posted (M3).
+8. THERE SHALL be no in-app list of asking apps and no snackbar (M3).
+9. THE pending lists SHALL stay consistent when several queries arrive at once, and the shown N SHALL be the current
+   one also after a burst of requests (T8, T9).
+10. WHEN the user taps *Check* or the notification, KeltKey SHALL open a dialog that lists every site on the app's
+    pending list, explains what an app check downloads, shows a hint that this is unusual at N > 1 and, at N > 3,
+    instead of the hint the warning *‹App› asked for passkeys of N sites. It may be probing which accounts you have.
+    If this is unexpected, consider uninstalling it.*, and offers *Download* and *Reject* (M12, T10).
+11. *Download* SHALL download and store the app lists of all listed sites, with no per-site choice, then show per
+    site *‹App› can now use your passkey for ‹site›.*, *‹site› does not name ‹App› as its app.* or the "could not
+    download the app list" message. Sites with one of the first two results SHALL leave the pending list; a site
+    whose download failed SHALL stay on it (M12).
+12. *Reject* SHALL remove the listed sites from the pending list and store no rejection, so the app's next request
+    starts a new notification at 1 (M12).
+13. Back or a tap outside before *Download* or *Reject* SHALL change nothing (M12).
+14. *Download* and *Reject* SHALL act only on the sites the dialog listed when it opened. A site that arrives while
+    the dialog is open SHALL stay pending and keep or get its notification; the open dialog's list SHALL NOT be
+    refreshed (M12).
+15. THE dialog SHALL open only for an intent that carries the token of a stored pending list, and SHALL use that
+    list's package, certificate and sites; an `ACTION_APP_CHECK` intent from another app, including the app the list
+    names, SHALL open nothing (T8, T9, T10).
 
 ### Requirement 5: Notifications permission and its status
 
@@ -162,6 +183,8 @@ the authority. This spec builds on the [okhttp](../okhttp/design.md) download tr
    model `claude-opus-5.5` (M10; `keltkey-i18n.md`).
 4. The gate `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug` SHALL pass, with no new lint
    baseline or suppression.
+5. THE probe test app and the slot occupier app of the device checks SHALL live in `tools/test-apps/`, outside the
+   app build, built only on demand (M13; design §15).
 
 ## Acceptance criteria
 
@@ -174,15 +197,16 @@ the authority. This spec builds on the [okhttp](../okhttp/design.md) download tr
    SharedPreferences file is written any more.
 4. The Settings tab shows six sections; the *App checks* section, the `settings_app_checks_*` strings and the old
    `app_check_title` / `app_check_body` / `app_check_question` strings are gone.
-5. The catalog has 446 translatable keys (429 `<string>`, 17 `<plurals>`) and 12 non-translatable keys.
-6. On phones, the device checks of `device-test.md` (`TESTS.md` 318–333) are recorded with their results; the open
-   points of design §14 are listed for the maintainer.
+5. The catalog has 450 translatable keys (430 `<string>`, 20 `<plurals>`) and 12 non-translatable keys.
+6. On phones, the device checks of `device-test.md` (`TESTS.md` 318–335) are recorded with their results; check 331
+   stays open until phones with Android 14 and Android 16 are available (design §14).
 
 ## Out of scope
 
 Deliberately not included (M11): per-(site, app) permissions, the permission question, a toggle, an allowed-sites
-list, a bulk download, an inventory snackbar, a panel shared with the site-icon list, a *Block* action, a migration
-of the dropped permissions, a special message for a duplicate passkey, an overall download time limit, and the "feed
+list, a bulk download outside the Check dialog, an inventory snackbar, a panel shared with the site-icon list, a
+*Block* action, a stored rejection, per-site choices in the Check dialog, a time window or rate limit for
+notifications, a separate warning notification, notification grouping, a migration of the dropped permissions, a special message for a duplicate passkey, an overall download time limit, and the "feed
 authData" trick against pruning. Later, not in this spec: *Connected apps: N* in a passkey's detail view.
 
 Also out of scope: changes to the okhttp transport and address rule (okhttp), the rpId public-suffix rule
