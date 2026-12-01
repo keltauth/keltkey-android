@@ -47,9 +47,9 @@ the authority.
    the repository SHALL set lenient or off (M1, T1).
 3. THE generation SHALL refuse to run, in both modes, WHEN the root `gradle.properties` does not hold exactly one
    property line about dependency verification, which is `org.gradle.dependency.verification=strict`, WHEN any
-   tracked `gradle.properties` holds a backslash in a property line, or WHEN another tracked build file, workflow
-   file, script or run configuration names the property or the `--dependency-verification` option, or sets the `-F`
-   option to `lenient` or `off` (M1, M5, T18).
+   tracked `gradle.properties` holds a carriage return or a backslash in a property line, or WHEN another tracked
+   build file, workflow file, script or run configuration names the property or the `--dependency-verification`
+   option, or sets the `-F` option to `lenient` or `off` in any case (M1, M5, T18).
 4. `-sources.jar` and `-javadoc.jar` files SHALL be trusted without a checksum; THE metadata file SHALL contain no
    other trust rule, no ignored key and no key server (M2, T1).
 5. THE metadata file SHALL hold the checksums of the aapt2 jars for Linux, macOS and Windows of every aapt2 version it

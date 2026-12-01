@@ -53,7 +53,7 @@ earlier specs are always qualified with their spec folder name.
 | T15 | **Documentation:** a new `TECHNICAL.md` subsection *Dependency verification* under *Building*, the CI texts of *Getting an APK without building*, *Dev and release builds* and *Developer and signed builds*, `FORKING.md`, `keltkey-build-env.md` and `tools/test-apps/README.md`. | — | §9 |
 | T16 | **Facts to verify first** (task 1): §11 lists what the design relies on and what to do if a fact does not hold. | — | §11 |
 | T17 | **The GitHub-side rules** of M10, M15 and M18 are documented in `TECHNICAL.md` and in comments in both workflows; the evidence for GitHub's behaviour is in §7.4. | — | §7.3, §7.4 |
-| T18 | **A mode check, `docs/scripts/check-verification-mode.sh`,** refuses a repository in which verification is not strict: the root `gradle.properties` must have exactly one property line about dependency verification, and it must be `org.gradle.dependency.verification=strict`; no tracked `gradle.properties` may have a backslash in a property line; and no other build file, workflow file, script or run configuration may name the property or the `--dependency-verification` option, or set the `-F` option to `lenient` or `off`. The generation runs it first, in both modes; in CI its refusal is the result `not-strict`. | — | §5.5 |
+| T18 | **A mode check, `docs/scripts/check-verification-mode.sh`,** refuses a repository in which verification is not strict: the root `gradle.properties` must have exactly one property line about dependency verification, and it must be `org.gradle.dependency.verification=strict`; no tracked `gradle.properties` may hold a carriage return or have a backslash in a property line; and no other build file, workflow file, script or run configuration may name the property or the `--dependency-verification` option, or set the `-F` option to `lenient` or `off` in any case. The generation runs it first, in both modes; in CI its refusal is the result `not-strict`. | — | §5.5 |
 
 ## 1. Overview
 
@@ -213,8 +213,8 @@ says so.
 
 `gradle.properties` gets, with a comment naming M1, `org.gradle.dependency.verification=strict`. It is Gradle's
 default when the file exists; the line documents it. The mode check (§5.5) refuses the repository when this line is
-missing or different, when another property line of the file mentions dependency verification or a property line
-has a backslash, and when another build file, workflow file, script or run configuration sets the mode. A
+missing or different, when another property line of the file mentions dependency verification, when a tracked
+`gradle.properties` holds a carriage return or a backslash in a property line, and when another build file, workflow file, script or run configuration sets the mode. A
 `--dependency-verification` option typed on a command line still wins and is out of the check's reach, which is why
 `TECHNICAL.md` also states as a rule that `lenient` and `off` are never used.
 
@@ -369,30 +369,33 @@ local artifact that differs from the repository's fails that build.
 repository root; more than one argument, or a `DIR` that is not a git work tree, prints the usage and exits 2. It
 reads only files tracked by git (`git -C "$DIR" ls-files -z`):
 
-1. **The root `gradle.properties`.** A *property line* is a line that is not blank and whose first non-whitespace
-   character is not `#` or `!`.
-   - No property line contains a backslash (`\`). This excludes escapes in keys, `\u` escapes and line
-     continuations.
-   - Exactly one property line contains the text `dependency.verification`, and it is exactly
-     `org.gradle.dependency.verification=strict`.
+1. **The root `gradle.properties`.** The file is read as lines separated by `\n`. A *property line* is a line that
+   is not blank and whose first non-whitespace character is not `#` or `!`. Exactly one property line contains the
+   text `dependency.verification`, and it is exactly `org.gradle.dependency.verification=strict`.
 
    Otherwise: `refused: dependency verification is not strict in gradle.properties`. Java properties syntax also
    accepts whitespace as the separator (`org.gradle.dependency.verification lenient`), the last of two lines with the
    same key wins, and Gradle honours the `systemProp.` form and `-D` in `org.gradle.jvmargs`; each of these is a
    second property line with that text, so it is refused whatever its separator or position.
-2. **Every tracked file named `gradle.properties`** other than the root one: no property line (as in step 1)
-   contains a backslash. Otherwise: `refused: dependency verification is not strict in ‹path›`. On today's `main` no
-   `gradle.properties` has a backslash.
+2. **Every tracked file named `gradle.properties`**, the root one included: no byte is a carriage return (`\r`), and
+   no property line (as in step 1) contains a backslash (`\`). Otherwise:
+   `refused: dependency verification is not strict in ‹path›`. Java properties end a line at a lone `\r` as well as
+   at `\n`, so a `\r` could hide a property line after a comment (`# note\rorg.gradle.dependency.verification=lenient`
+   is one comment line for step 1 and a property for Gradle). The backslash rule excludes escapes in keys, `\u`
+   escapes and line continuations. On today's `main` no tracked `gradle.properties` has a `\r` or a backslash in a
+   property line.
 3. **Every tracked file in the checked set other than the root `gradle.properties`** must match none of these extended regular expressions:
    `org\.gradle\.dependency\.verification`, `--dependency-verification`, and
-   `(^|[^[:alnum:]_-])-F[[:space:]=]*["']?(lenient|off)([^[:alnum:]_-]|$)` (Gradle's short form of the option).
+   `(^|[^[:alnum:]_-])-F[[:space:]=]*["']?(lenient|off)([^[:alnum:]_-]|$)` (Gradle's short form of the option). The
+   `-F` pattern is matched case-insensitively (`grep -Ei`), because Gradle accepts the mode in any case
+   (`-F LENIENT`, `-F Off`); the other two are matched case-sensitively, like Gradle's property names.
    The checked set is every tracked file under `.github/`, `.run/`, `buildSrc/`, `docs/scripts/` and `gradle/`, and
    every tracked file anywhere named `gradle.properties`, `gradlew`, `gradlew.bat`, `*.gradle` or `*.gradle.kts`. The
    only files exempt are `check-verification-mode.sh` itself and `docs/scripts/verification-metadata-test.sh`, which
    contain the patterns. Each matching file gives `refused: dependency verification is not strict in ‹path›`.
 
 Exit 0 when nothing is refused, 1 with the `refused: …` lines, sorted and without duplicates (`sort -u`; a file
-refused by steps 2 and 3 gives one line). A path is printed only when it matches
+refused by two steps gives one line). A path is printed only when it matches
 `^[A-Za-z0-9._/ ,+-]+$` (the run configurations' names have spaces and commas); any other matching path is printed as
 `refused: dependency verification is not strict in a file whose name has other characters`. The check covers the
 mode written into the repository; a property hidden by indirection in a script is a matter for review, like any
@@ -796,7 +799,7 @@ with a comment: "A new version is proposed 7 days after its release; security up
 | What | How | Where |
 |---|---|---|
 | The comparison | `docs/scripts/verification-metadata-test.sh`: fixtures written inline with `cat <<'EOF'`, each case runs the comparison and checks exit status and output. Cases: identical, valid (0); a new component (10, its `added` lines); a new artifact in an existing component (10); only the root element's schema version (10, `schema version changed`); a changed checksum `value` (1, `refused: changed checksum G:N:V F`); a removed entry (1); `also-trust` in NEW, in Gradle's three-line form (1, `refused: changed checksum G:N:V F (Gradle added also-trust)`); `<pgp>` (1); a new `<trust>` rule in NEW only (1, `…of NEW is not the allowed one`); with **byte-identical** OLD and NEW fixtures, each exit 1 with the reasons for both files: the same `<trust group=".*" regex="true"/>` rule (both configuration reasons), `verify-metadata` false (both configuration reasons), `<ignored-keys>` (both configuration reasons), and an `also-trust` (`refused: changed checksum G:N:V F (Gradle added also-trust)` and `refused: also-trust for G:N:V F in OLD`); `verify-signatures` true (1); a new header comment (1); a new checksum with another origin (1); a duplicated component (1); two `sha256` lines for one file (1); a `\r` (1); a reordered file (1); a line starting with `::` (1, and the output does not contain `::`); a 63- and a 65-character checksum (1); one argument (2) | job 1, and by hand on Linux and macOS |
-| The mode check | the same test file: a temporary git repository with a root `gradle.properties` and tracked files. Cases: the strict line only (0); the strict line and a comment line `# org.gradle.dependency.verification=lenient` (0); the line missing (1); `=lenient` (1); the strict line twice (1); after the strict line, each exit 1 with the reason for `gradle.properties`: `org.gradle.dependency.verification lenient`, `systemProp.org.gradle.dependency.verification=lenient`, `org.gradle.dependency.verific\ation=lenient`, and `org.gradle.jvmargs=-Xmx4g -Dorg.gradle.dependency.verification=lenient`; a backslash continuation in another property line of the root file (1); a backslash in a property line of a test app's `gradle.properties` (1, its path); `org.gradle.dependency.verification=off` in a test app's `gradle.properties` (1, its path); `--dependency-verification lenient` in a workflow file (1); `-F off` in a `.run` file with a space in its name (1, the path); `-Dorg.gradle.dependency.verification=lenient` in a `docs/scripts/` script (1); the same text in an untracked file (0); the same text in `TECHNICAL.md` (0, outside the checked set); a path with `:` (1, the generic text) | job 1, and by hand |
+| The mode check | the same test file: a temporary git repository with a root `gradle.properties` and tracked files. Cases: the strict line only (0); the strict line and a comment line `# org.gradle.dependency.verification=lenient` (0); the line missing (1); `=lenient` (1); the strict line twice (1); after the strict line, each exit 1 with the reason for `gradle.properties`: `org.gradle.dependency.verification lenient`, `systemProp.org.gradle.dependency.verification=lenient`, `org.gradle.dependency.verific\ation=lenient`, and `org.gradle.jvmargs=-Xmx4g -Dorg.gradle.dependency.verification=lenient`; a backslash continuation in another property line of the root file (1); the strict line followed by `# note\rorg.gradle.dependency.verification=lenient` in the root file (1, the reason for `gradle.properties`); a backslash in a property line of a test app's `gradle.properties` (1, its path); a `\r` in a comment line of a test app's `gradle.properties` (1, its path); `org.gradle.dependency.verification=off` in a test app's `gradle.properties` (1, its path); `--dependency-verification lenient` in a workflow file (1); `-F LENIENT` in a workflow file (1, its path); `-F off` in a `.run` file with a space in its name (1, the path); `-Dorg.gradle.dependency.verification=lenient` in a `docs/scripts/` script (1); the same text in an untracked file (0); the same text in `TECHNICAL.md` (0, outside the checked set); a path with `:` (1, the generic text) | job 1, and by hand |
 | The push | `.github/workflows/push-verification-metadata-test.sh`: a bare repository as `origin` in a temporary folder, with `main` holding a metadata file and a `dependabot/gradle/test` branch; the script runs with `REPO_DIR`, `ARTIFACT_DIR` and fake `GITHUB_*` values. Cases: new branch (one commit, parent = Dependabot's head, only the metadata file changed); the same run again (up to date, no new commit); Dependabot rebased (fast-forward with two parents, tree = new head plus the file); Dependabot rebased onto a `main` whose `.github/workflows/` changed (the branch is deleted and recreated: one commit, parent = the new head, the recreation text in the summary); a tip by another author (exit 1, branch unchanged); Dependabot's branch moved (exit 0, nothing pushed); a refused artifact (exit 1, nothing pushed); an artifact folder with two files (exit 1); an invalid `HEAD_REF` (exit 1) | job 1, and by hand |
 | The generation and the filters | the gate below from an empty Gradle home, and the script run twice (acceptance criteria 1, 2) | the implementation, CI's *build* job |
 | The workflows | `actionlint` and `check-jsonschema --builtin-schema vendor.github-workflows` on both workflows, when available; the checks of acceptance criteria 6 and 7 with `grep` | the implementation |
