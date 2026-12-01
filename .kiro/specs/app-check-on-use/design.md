@@ -22,7 +22,7 @@ earlier specs are always qualified with their spec folder name (for example `okh
 | M9 | **KeltKey enables neither `isAutoSelectAllowed` nor the single-tap biometric flow (`BiometricPromptData`) on its entries**, so the selection activity starts only after the user taps the entry in the system sheet and always performs the use-time app check. If this changes, the use-time check must be re-evaluated. | — |
 | M10 | **Texts and documentation.** KeltKey owns the privacy-policy texts; keltweb consumes them from the app. The policy states the use-time downloads after the confirmation, the downloads behind *Check*, the locally stored per-site app lists, the stored record of apps that asked, and the notifications (English, with the German binding version). The keltweb-source sentences in `i18n/TRANSLATION_KEYS.md` are corrected to the current ownership. The spec lists every new or changed user-visible string with its English text and translator note; the implementation writes them and translates them into all locales on model `claude-opus-5.5`. `TECHNICAL.md` states: apps without `CallingAppInfo` cannot use KeltKey; an app without a passkey falls back to its other sign-in; creating a passkey in an app also checks the app; `assetlinks.json` comes from the rpId host, which may differ from the app's backend. | **app-privacy-policy M2**, as far as the policy texts are keltweb `cb450d9`'s, copied; **network-on-request M8** and **M10**, as far as the website is the source of the policy texts and the maintainer copies them to the app; **network-on-request T14**, as far as `app_privacy_phone_settings` names the app-check permissions |
 | M11 | **Deliberately not included:** per-(site, app) permissions, the permission question, a toggle, an allowed-sites list, a bulk download outside the Check dialog, an inventory snackbar, a panel shared with the site-icon list, *Block*, a stored rejection, per-site choices in the Check dialog, a time window or rate limit for notifications, a separate warning notification, notification grouping, a migration, a special message for duplicate passkeys, an overall download time limit, the "feed authData" trick. Later, not in this spec: *Connected apps: N* in a passkey's detail view. | — |
-| M12 | **The Check dialog lists all pending sites of the app.** *Check* (or the notification's body) opens a KeltKey dialog that keeps the explanation of what an app check downloads and lists every site on the app's pending list. At N > 1 it shows a hint that this is unusual; at N > 3 the severe warning *‹App› asked for passkeys of N sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.* replaces the hint. The buttons are *Download* and *Reject*, with no per-site choice. *Download* downloads and stores the app lists of all listed sites, then shows one result per site: *‹App› can now use your passkey for ‹site›.*, *‹site› does not name ‹App› as its app.*, or, when the site's list could not be downloaded, the "could not download the app list of ‹site›" message. Sites with one of the first two results leave the pending list; a site whose download failed stays on it. *Reject* removes the listed sites from the pending list; no rejection is stored, so when the app asks again a new notification starts at 1. Back or a tap outside before *Download* or *Reject* changes nothing; the notification returns at the app's next request, as after a swipe. *Download* and *Reject* act only on the sites the dialog listed when it opened: a site that arrives while the dialog is open stays pending, keeps or gets its notification, and is never allowed without the user seeing it. With the dialog open the user can hardly trigger another passkey request, so such a request is most likely an app probing silently. The open dialog's list is not refreshed. | — |
+| M12 | **The Check dialog lists all pending sites of the app.** *Check* (or the notification's body) opens a KeltKey dialog that keeps the explanation of what an app check downloads and lists every site on the app's pending list. At N > 1 it shows a hint that this is unusual; at N > 3 the severe warning *‹App› asked for passkeys of N sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.* replaces the hint. The buttons are *Download* and *Reject*, with no per-site choice. *Download* downloads and stores the app lists of all listed sites, then shows one result per site: *‹App› can now use your passkey for ‹site›.*, *‹site› does not name ‹App› as its app.*, or, when the site's list could not be downloaded, the "could not download the app list of ‹site›" message. Sites with one of the first two results leave the pending list; a site whose download failed stays on it. *Reject* removes the listed sites from the pending list; no rejection is stored, so when the app asks again a new notification starts at 1 (unless a site arrived while the dialog was open, which stays pending). Back or a tap outside before *Download* or *Reject* changes nothing; the notification returns at the app's next request, as after a swipe. *Download* and *Reject* act only on the sites the dialog listed when it opened: a site that arrives while the dialog is open stays pending, keeps or gets its notification, and is never allowed without the user seeing it. With the dialog open the user can hardly trigger another passkey request, so such a request is most likely an app probing silently. The open dialog's list is not refreshed. | — |
 | M13 | **Test apps for the device checks.** The probe test app and the Keystore slot occupier app live in `tools/test-apps/`, are not part of the app build and are built only on demand; §15 says what each must do. | — |
 
 ### Technical decisions
@@ -537,8 +537,8 @@ channelImportance != 0` (0 is `IMPORTANCE_NONE`). The poster, the badge, the sta
    this safety net is off. Nothing is logged for this case.
 2. Per rpId, it reads the rows as §4 describes; an rpId without a usable row is skipped.
 3. For each remaining rpId, `r = notifications.record(packageName, certSha256, rpId, now)` (§7.2), and
-   `alert = alert || r.rose`. If `r.dropped` names a package (the 256-app cap), the notifier cancels that package's
-   notification.
+   `alert = alert || r.rose`. If `r.dropped` names a package (the 256-app cap), `mark(r.dropped, alert = false,
+   ifShown = true)` queues it; the poster finds no list and cancels its notification.
 4. If at least one rpId remained, `mark(packageName, alert = alert, ifShown = false)` queues a post.
 
 A repeat for a site already on the list thus posts the notification again, silently: a shown notification stays as
@@ -557,28 +557,33 @@ update of a shown notification while the posting package's enqueue rate is above
 probes many sites at once would otherwise leave a lower N on screen. Merging also means that a burst of requests
 posts only a few times, each with the newest N.
 
-**`post(packageName, alert, ifShown)`**, with the notification id `("app:" + packageName).hashCode()`:
+**`post(packageName, alert, ifShown)`**, with the tag `tag = "app:$packageName"` and the constant id
+`APP_CHECK_ID = 1`. The tag tells the apps apart; an id derived from the package name could collide between two
+apps and make them share one notification.
 
-- `app = notifications.pending(packageName)`; null → `NotificationManagerCompat.cancel(id)`, done. With `ifShown`,
-  if `NotificationManager.getActiveNotifications()` holds no notification with `id`, nothing is posted.
+- `app = notifications.pending(packageName)`; null → `NotificationManagerCompat.cancel(tag, APP_CHECK_ID)`, done.
+  With `ifShown`, if `NotificationManager.getActiveNotifications()` holds no notification with `sbn.tag == tag &&
+  sbn.id == APP_CHECK_ID`, nothing is posted.
 - `NotificationCompat.Builder(context, "app_checks")`; small icon `R.drawable.ic_launcher_monochrome` while N = 1 and
   `R.drawable.ic_warning` while N > 1 (also while `more` is set); `setContentTitle(getString(R.string.product_name))`,
   `setContentText(text)`, `setStyle(NotificationCompat.BigTextStyle().bigText(text))`. `text` is the plural
   `app_check_notification` for quantity N (`%1$s` = `appLabel(context, packageName)`, `%2$d` = N), or, while `more`
   is set, the plural `app_check_notification_more` for quantity 64 (`%2$d` = 64). Further `setSilent(!alert)`,
   `setAutoCancel(false)` (the Check dialog cancels the notification when it opens, §7.3),
-  `setVisibility(VISIBILITY_PRIVATE)` without `setPublicVersion`, and no `setGroup`.
+  `setVisibility(VISIBILITY_PRIVATE)` without `setPublicVersion`, and no `setGroup`. It is posted with
+  `NotificationManagerCompat.notify(tag, APP_CHECK_ID, notification)`.
 - The intent: `Intent(context, MainActivity::class.java).setAction(ACTION_APP_CHECK)
   .putExtra(EXTRA_CHECK_TOKEN, app.token).setIdentifier("check:$packageName")`, wrapped as
-  `PendingIntent.getActivity(context, requestCode = id, intent, FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT)`. It is the
-  content intent and the action *Check* (`app_check_notification_action`). The identifier keeps the intents of
-  different apps distinct even if their ids collide.
+  `PendingIntent.getActivity(context, requestCode = tag.hashCode(), intent, FLAG_IMMUTABLE or
+  FLAG_UPDATE_CURRENT)`. It is the content intent and the action *Check* (`app_check_notification_action`). The
+  identifier keeps the intents of different apps distinct even if their request codes collide.
 
 `setSilent(true)` silences that one post regardless of the channel's sound and vibration; with `setSilent(false)` the
 post alerts as the channel says, also when it updates a shown notification. So a rise of N alerts, and a repeat, a
-repost after a swipe and an update after the Check dialog do not (M3). A failed post is logged at WARN
-(`AppCheck: notification failed`) and the poster continues. `ACTION_APP_CHECK = "app.keltkey.action.APP_CHECK"`,
-`EXTRA_CHECK_TOKEN = "app.keltkey.extra.CHECK_TOKEN"`.
+repost after a swipe and an update after the Check dialog do not (M3). Android may still suppress or soften an alert
+that follows KeltKey's previous alert within a second, or within its notification-cooldown period; KeltKey does not work
+around this. A failed post is logged at WARN (`AppCheck: notification failed`) and the poster continues.
+`ACTION_APP_CHECK = "app.keltkey.action.APP_CHECK"`, `EXTRA_CHECK_TOKEN = "app.keltkey.extra.CHECK_TOKEN"`.
 
 ### 7.2 The pending lists (T9)
 
@@ -653,12 +658,11 @@ token and returns it. Sites that `record` added after the dialog took its snapsh
 **`pendingByToken`** compares the given token with every stored list's token in constant time
 (`MessageDigest.isEqual` over the UTF-8 bytes) and returns the match or null. **`pending`** reads one list.
 
-**Caps.** At most `MAX_SITES = 64` sites per app (M3). At most `MAX_APPS = 256` apps with a list, the per-app cap of
-the earlier per-app record kept; beyond it the app with the oldest change is dropped with its notification, and when
-it asks again it starts at 1. The file thus holds at most 256 × 64 rpIds, a few hundred kilobytes; in practice it
-holds a few apps with one site each. A list has no expiry: it ends with *Download* and *Reject* (for the sites they
-cover), a new certificate or the app cap. The token changes only when a new list starts, so a notification's intent
-stays valid while its list exists.
+**Caps.** At most `MAX_SITES = 64` sites per app (M3). At most `MAX_APPS = 256` apps with a list; beyond it the app with
+the oldest change is dropped with its notification, and when it asks again it starts at 1. The file thus holds at most
+256 × 64 rpIds, a few hundred kilobytes; in practice it holds a few apps with one site each. A list has no expiry: it
+ends with *Download* and *Reject* (for the sites they cover), a new certificate or the app cap. The token changes only
+when a new list starts, so a notification's intent stays valid while its list exists.
 
 **Concurrency.** Every public method is one read-modify-write under `synchronized(lock)`: parallel
 `afterUnnamedQuery` launches (a probing app sends many queries at once) and the Check dialog's view model call it, and
@@ -691,7 +695,7 @@ looks the token up with `notifications.pendingByToken(token)`; a missing extra o
 `AppCheck: no pending list for the intent` at INFO and opens nothing. The token exists only in KeltKey's own
 `PendingIntent` and in its private storage, so an `ACTION_APP_CHECK` intent from another app, including the app the
 list names, finds nothing. With a list, the view model keeps it as the dialog's **snapshot**, cancels the app's
-notification (`NotificationManagerCompat.cancel(("app:" + packageName).hashCode())`, which also covers a tap on the
+notification (`NotificationManagerCompat.cancel("app:$packageName", APP_CHECK_ID)`, which also covers a tap on the
 action) and shows the dialog. A `LaunchedEffect` on the dialog's presence sets `requested = MAIN`; the dialog is drawn
 in the `MAIN` branch, over the current tab.
 
@@ -741,7 +745,8 @@ the app's next query lists the passkeys of the `LINKED` sites.
 
 **Reject.** The view model calls `notifications.resolve(packageName, token, snapshot.sites.toSet(), clearMore =
 snapshot.more)`, then `notifier.mark(packageName, alert = false, ifShown = true)`, and closes the dialog. No rejection
-is stored, so the app's next unnamed request starts a new list at 1 (M12).
+is stored, so the app's next unnamed request starts a new list at 1 (M12), unless a site arrived while the dialog was
+open, which stays pending.
 
 `mark(…, ifShown = true)` updates a notification that is shown again because a site arrived during the dialog to the
 N of the sites that are left, silently; if no site is left, the poster cancels it, and if none is shown, nothing is
@@ -1243,8 +1248,8 @@ Nothing else is open.
 
 The emulator cannot create passkeys or TOTP keys, so the checks of [device-test.md](device-test.md)
 (`TESTS.md` 318–335) need real phones with the dev build with logging: the maintainer's phone for all but 331, and
-for 331 phones with Android 14 and Android 16 (open point 1). Checks 319, 320, 322, 324 (c), 334 and 335 need the
-probe test app (§15.1), and check 325 needs the slot occupier app (§15.2).
+for 331 phones with Android 14 and Android 16 (open point 1). Checks 319, 320, 321 (b), (c), 322, 324 (c), 334 and
+335 need the probe test app (§15.1), and check 325 needs the slot occupier app (§15.2).
 
 ### 15.1 The probe test app
 

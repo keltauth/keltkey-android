@@ -130,7 +130,7 @@ the authority. This spec builds on the [okhttp](../okhttp/design.md) download tr
     download the app list" message. Sites with one of the first two results SHALL leave the pending list; a site
     whose download failed SHALL stay on it (M12).
 12. *Reject* SHALL remove the listed sites from the pending list and store no rejection, so the app's next request
-    starts a new notification at 1 (M12).
+    starts a new notification at 1, unless a site arrived while the dialog was open, which stays pending (M12).
 13. Back or a tap outside before *Download* or *Reject* SHALL change nothing (M12).
 14. *Download* and *Reject* SHALL act only on the sites the dialog listed when it opened. A site that arrives while
     the dialog is open SHALL stay pending and keep or get its notification; the open dialog's list SHALL NOT be

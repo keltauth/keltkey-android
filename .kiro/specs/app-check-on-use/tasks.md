@@ -72,7 +72,7 @@ new and changed strings run on model `claude-opus-5.5` and cover every catalog f
   occupier app `tools/test-apps/slot-occupier/`, each a standalone Gradle build outside the root
   `settings.gradle.kts`, with the behaviour and build setup of design §15.1–§15.3; build each once on demand to confirm
   it builds. (R8.5, M13)
-- [ ] 15. **Phone checks** — checks 318–335 per `device-test.md` (checks 319, 320, 322, 324 (c), 334 and 335 need the
-  probe test app and 325 the slot occupier app of task 14; 331 needs phones with Android 14 and Android 16 and stays
-  open until they are available, design §14); record the results in `device-test.md` and `TESTS.md`. (acceptance
-  criterion 6)
+- [ ] 15. **Phone checks** — checks 318–335 per `device-test.md` (checks 319, 320, 321 (b), (c), 322, 324 (c), 334 and
+  335 need the probe test app and 325 the slot occupier app of task 14; 331 needs phones with Android 14 and Android 16
+  and stays open until they are available, design §14); record the results in `device-test.md` and `TESTS.md`.
+  (acceptance criterion 6)

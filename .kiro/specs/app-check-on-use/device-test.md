@@ -18,9 +18,11 @@ passkey flows on a StrongBox key and a TEE key (327).
   passkey for that site.
 - Passkeys for at least four different sites (A, B, C, D below; for example webauthn.io and other WebAuthn demo sites,
   registered in Chrome).
-- For 319, 320, 322, 324 (c), 334 and 335, the probe test app of
+- For 319, 320, 321 (b), (c), 322, 324 (c), 334 and 335, the probe test app of
   [design §15.1](design.md#151-the-probe-test-app) (built from `tools/test-apps/probe/`), and for 320 (e), 322 (d)
   and 334 (c) copies of it under other application ids. In these checks "Probe" is its label.
+- For the checks that expect a sound, a few seconds between those steps (Android may suppress or soften an alert
+  that follows the previous one quickly), and *Notification cooldown* turned off if the phone has it.
 - For 325, the slot occupier app of [design §15.2](design.md#152-the-slot-occupier-app) (built from
   `tools/test-apps/slot-occupier/`), installed as several copies with different application ids, and a slow
   `assetlinks.json` server (or a throttled connection) so that the download after the prompt lasts more than 10 s.
