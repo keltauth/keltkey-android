@@ -12,7 +12,7 @@ passkey flows on a StrongBox key and a TEE key (327).
 **Prerequisites.**
 
 - The dev build with logging of this change, KeltKey turned on as a passkey provider, notifications allowed (except
-  where a check turns them off), the channel *Passkey requests from apps* at its default (with sound), and
+  where a check turns them off), the channel *Passkey requests from apps* at its default (with sound and pop-up), and
   `adb logcat -s KeltKey` running.
 - A native app that uses passkeys and is named by its site's `assetlinks.json` (for example *DB Navigator*), and a
   passkey for that site.
@@ -44,13 +44,14 @@ passkey flows on a StrongBox key and a TEE key (327).
   KeltKey posts its notification (320), after (b) nothing. **Result:** _pending._
 - [ ] **320 — One notification per app, N and the alert.** With the probe test app: (a) ask for A. **Expected:** the
   notification *"Probe" wants to use passkeys for 1 site.* with *Check*, KeltKey's icon as small icon, with the
-  channel's sound. (b) Ask for A again. **Expected:** still *1 site*, no sound and no vibration. (c) Ask for a site
+  channel's sound, popping up over the open app. (b) Ask for A again. **Expected:** still *1 site*, no sound, no
+  vibration and no pop-up. (c) Ask for a site
   KeltKey holds no passkey for. **Expected:** nothing changes. (d) Ask for B. **Expected:** *2 sites*, the same text
-  otherwise, the warning symbol as small icon, and the channel's sound again. (e) A copy of the probe test app under
+  otherwise, the warning symbol as small icon, and the channel's sound and the pop-up again. (e) A copy of the probe test app under
   another application id asks for A. **Expected:** a second notification *"Probe 2" wants to use passkeys for 1 site.*,
   with sound; the first one is unchanged. (f) Set the channel *Passkey requests from apps* to silent (long-press the
   notification), let the first probe ask for C, then restart KeltKey and let it ask for D. **Expected:** *3 sites* and
-  then *4 sites* appear without sound; the channel is still silent after the restart. Set it back to its default.
+  then *4 sites* appear without sound and without pop-up; the channel is still silent after the restart. Set it back to its default.
   (g) **Expected:** the log shows `not named by ‹rpId›'s cached list; no entry` for every request in (a)–(f) and never
   the app's label. **Result:** _pending._
 - [ ] **321 — The Check dialog, Download for all listed sites.** (a) Change S's `assetlinks.json` so it no longer

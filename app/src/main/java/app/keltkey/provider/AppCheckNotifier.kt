@@ -183,7 +183,7 @@ class AppCheckNotifier(
          */
         fun createChannel(context: Context) {
             val channel = NotificationChannel(
-                CHANNEL_ID, context.getString(R.string.app_check_notification_channel), NotificationManager.IMPORTANCE_DEFAULT,
+                CHANNEL_ID, context.getString(R.string.app_check_notification_channel), NotificationManager.IMPORTANCE_HIGH,
             )
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
