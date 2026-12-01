@@ -7,7 +7,7 @@ build with logging: the maintainer's phone for all but 331, and for 331 phones w
 ([design §14](design.md#14-open-points-for-the-maintainer)); 331 stays open until such phones are available. Run the
 passkey flows on a StrongBox key and a TEE key (327).
 
-**Result:** not run yet.
+**Result:** 318, 328, 329, 330 and 333 passed on 2026-12-01 on the maintainer's phone (318 with one app only: the second-app part was not run). The other checks are still open.
 
 **Prerequisites.**
 
@@ -33,10 +33,10 @@ passkey flows on a StrongBox key and a TEE key (327).
 - To get a StrongBox and a TEE key on a phone with StrongBox: create one passkey normally (StrongBox) and one with
   the StrongBox fault switch of strongbox-self-test T16 (TEE).
 
-- [ ] **318 — The cache lists a named app, and a second app of the same site.** Sign in once with the native app so
+- [x] **318 — The cache lists a named app, and a second app of the same site.** Sign in once with the native app so
   KeltKey downloads and caches the site's list, then start a sign-in again. **Expected:** the second time the KeltKey
   entry appears in the system sheet at once. A second app the same site names (if available) is offered the site's
-  passkeys without a notification, because the cached list already names it. **Result:** _pending._
+  passkeys without a notification, because the cached list already names it. **Result:** passed 2026-12-01 (maintainer's phone; one app only, the second-app part not run).
 - [ ] **319 — The silent probe returns nothing for an unlisted app.** With the probe test app, run
   `prepareGetCredential` with `allowedProviders` = KeltKey and read
   `hasCredentialResults(TYPE_PUBLIC_KEY_CREDENTIAL)`, (a) for an rpId KeltKey holds a passkey for, (b) for an rpId it
@@ -103,7 +103,7 @@ passkey flows on a StrongBox key and a TEE key (327).
   **Expected:** the use-time check, the refusal and the key deletion behave the same on both. With the StrongBox fault
   switch on, a create in a listed app shows a second prompt with the "StrongBox failed" line and creates a TEE key
   without a second download. **Result:** _pending._
-- [ ] **328 — The notifications step and the red dot.** After *Clear storage*, go through Welcome and setup.
+- [x] **328 — The notifications step and the red dot.** After *Clear storage*, go through Welcome and setup.
   **Expected:** the setup step's status row reads *Passkeys turned off. Turn on KeltKey Dev in Android's passkey
   settings.* Right after setup the step *Allow notifications so KeltKey can tell you when an app wants a passkey*
   with *Allow* / *Not now* appears. *Not now* (or back) shows the start view and leaves a red dot on the Settings tab;
@@ -118,12 +118,12 @@ passkey flows on a StrongBox key and a TEE key (327).
   notifications*, which now opens the system settings. With KeltKey turned off as a passkey provider, the section
   shows *Passkeys turned off. …*, *Open passkey settings*, a gap, then the notification status row. With *Allow* after
   a fresh *Clear storage*, Android's permission dialog appears.
-  **Result:** _pending._
-- [ ] **329 — Six Settings sections.** The Settings tab shows *Passkey provider*, *Attestation*, *Site icons*, *TOTP
-  codes*, *Start view*, *Hardware capabilities*, and no *App checks* section. **Result:** _pending._
-- [ ] **330 — Browser flows download no app list.** In Chrome on webauthn.io, register and sign in with a KeltKey
+  **Result:** passed 2026-12-01 (maintainer's phone).
+- [x] **329 — Six Settings sections.** The Settings tab shows *Passkey provider*, *Attestation*, *Site icons*, *TOTP
+  codes*, *Start view*, *Hardware capabilities*, and no *App checks* section. **Result:** passed 2026-12-01 (maintainer's phone).
+- [x] **330 — Browser flows download no app list.** In Chrome on webauthn.io, register and sign in with a KeltKey
   passkey. **Expected:** the prompt titles are *Create passkey for ‹site›* / *Sign in to ‹site›*, no waiting state
-  and no app-list download appear, and the sheet appears as quickly as before. **Result:** _pending._
+  and no app-list download appear, and the sheet appears as quickly as before. **Result:** passed 2026-12-01 (maintainer's phone).
 - [ ] **331 — Android 14 and Android 16.** Run 319, 323 and 324 on a phone with Android 14 and on one with Android 16.
   **Expected:** the same results as on the maintainer's phone. **Result:** _pending (open until such phones are
   available)._
@@ -132,12 +132,12 @@ passkey flows on a StrongBox key and a TEE key (327).
   the entry is still offered from the stale cache, but after the fingerprint the download gets the new list and the
   sign-in is refused; the next request from that app gets no entry and, because a passkey exists, the app's
   notification *… for 1 site.* **Result:** _pending._
-- [ ] **333 — Privacy policy texts.** Info page › *KeltKey* › *Privacy policy*. **Expected:** *Checking an app*
+- [x] **333 — Privacy policy texts.** Info page › *KeltKey* › *Privacy policy*. **Expected:** *Checking an app*
   describes the download after the confirmation, the per-site stored lists, the notification that names the app and
   the number of sites, "Check" and the download of those sites' lists, and the stored package name and certificate
   fingerprint of asking apps; *Settings and other app data* names the notification question, the stored app lists
   and which apps asked for which sites and when, until they are checked or rejected, and no longer the app-check
-  permissions; the German binding version (with „Prüfen“) says the same. **Result:** _pending._
+  permissions; the German binding version (with „Prüfen“) says the same. **Result:** passed 2026-12-01 (maintainer's phone).
 - [ ] **334 — The hint, the severe warning, a burst and the cap.** With the probe test app and no pending list for
   it: (a) ask for A, B and C one after another, tap *Check*. **Expected:** the dialog lists A, B, C with the hint
   *Apps rarely ask for passkeys of more than one site. …* and no severe warning. Close it with back. (b) Ask for D,
