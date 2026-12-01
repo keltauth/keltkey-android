@@ -97,7 +97,10 @@ requests, workflow runs, repository settings).
   undone:
   - (a) add `<trust group=".*" regex="true"/>` to `<trusted-artifacts>` and push. **Expected:** *verification
     metadata* fails; its summary lists `refused: the configuration of OLD is not the allowed one` and `refused: the
-    configuration of NEW is not the allowed one`.
+    configuration of NEW is not the allowed one`. *build* fails in the step *Verification canary* with "The
+    verification canary failed: a build with a wrong checksum of the Android Gradle plugin passed, so Gradle does not
+    verify dependencies.", because the rule trusts the plugin's jar in the canary's copy too (or with "failed for
+    another reason" if the copy's build stops for another reason first).
   - (b) undo (a), set `org.gradle.dependency.verification=lenient` in `gradle.properties` and push. **Expected:**
     *build* fails in the step *Verification canary* with "the build with a wrong checksum failed for another
     reason", and its log shows Gradle's "Dependency verification must be strict (dependency-verification M1), but

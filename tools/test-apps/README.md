@@ -25,6 +25,10 @@ adb install -r tools/test-apps/probe/app/build/outputs/apk/debug/app-debug.apk
 adb install -r tools/test-apps/slot-occupier/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+The test apps take their dependencies from the same repositories as the app, with the same filters
+(dependency-verification M20), but Gradle does not verify their checksums: the root `gradle/verification-metadata.xml`
+does not apply to a separate build. Verification follows when CI builds them.
+
 **Copies.** The Gradle property `copy=‹n›` appends `.copy‹n›` to the application id and ` ‹n›` to the label
 (*Probe 2*, *Slots 3*, …). Build and install one copy at a time, because every build writes the same APK path:
 

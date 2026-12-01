@@ -78,5 +78,6 @@ Until all seven are set, every push, manual run and pull request from a branch o
 
 - **An unlisted own key fails the build**, locally and in CI, with the message of step 5.
 - **Pull requests to upstream** come from a fork, so upstream's CI builds them key-less: it builds, tests and lints them and uploads the reports, but no APK.
+- **A pull request that adds or changes a dependency** must also update `gradle/verification-metadata.xml`: run `docs/scripts/update-verification-metadata.sh`, or take the file from the artifact `verification-metadata` of the pull request's CI run (see [TECHNICAL.md, Dependency verification](TECHNICAL.md#dependency-verification)). Without it, the build fails with "Dependency verification failed".
 - **The first key-less build on a new machine stops** after creating the default debug keystore, within seconds and without an APK: "Created the default debug keystore. Run the build again; it now gets its app id from this key. (Or run ./gradlew prepareDebugKeystore first.)" Run the build again.
 - **A key-less build that packaged an APK ends with a warning** (the task `packageDev` ran; not when it was up to date) that its APK is for an emulator only (see [Emulator](TECHNICAL.md#emulator)).

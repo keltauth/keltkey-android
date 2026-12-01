@@ -23,7 +23,7 @@ the authority.
   including `buildSrc`; the test apps under `tools/test-apps/` are separate builds that it does not cover (M1, M20).
 - **Entry:** one checksum in the metadata file: group, name, version, file name and SHA-256.
 - **Generation:** running `docs/scripts/update-verification-metadata.sh`, which runs Gradle with
-  `--write-verification-metadata sha256` for the task sets of M4 and adds the aapt2 jars of all three operating
+  `--refresh-dependencies --write-verification-metadata sha256` for the task sets of M4 and adds the aapt2 jars of all three operating
   systems (M3, M4, T2, T3).
 - **Accepted update:** a generated file that differs from the previous one only by new entries (and, at most, the
   schema version in the root element) (M5, T4).
