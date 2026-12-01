@@ -58,9 +58,9 @@
     <string name="onboarding_setup_steps">1. Giữ trình quản lý mật khẩu của bạn làm “Dịch vụ ưu tiên”.\n2. Bật %1$s trong “Dịch vụ bổ sung”.</string>
     <string name="open_passkey_settings">Mở cài đặt khoá truy cập</string>
     <string name="settings_fallback">Mở Cài đặt › Mật khẩu, khoá truy cập và tài khoản.</string>
-    <string name="status_enabled">Đang bật.</string>
-    <string name="status_disabled">Đang tắt. Hãy bật %1$s trong phần cài đặt khoá truy cập của Android.</string>
-    <string name="status_unknown">Trạng thái không xác định: hãy đảm bảo %1$s đang bật trong phần cài đặt khoá truy cập của Android.</string>
+    <string name="status_enabled">Khoá truy cập đang bật.</string>
+    <string name="status_disabled">Khoá truy cập đang tắt. Hãy bật %1$s trong phần cài đặt khoá truy cập của Android.</string>
+    <string name="status_unknown">Khoá truy cập: trạng thái không xác định. Hãy đảm bảo %1$s đang bật trong phần cài đặt khoá truy cập của Android.</string>
     <string name="onboarding_service_limit">Android chỉ cho phép bật một số lượng dịch vụ có hạn (thường là 5, bao gồm cả Dịch vụ ưu tiên). Nếu bạn không bật được KeltKey, hãy tắt một dịch vụ mà bạn không dùng.</string>
     <string name="onboarding_not_preferred">Đừng đặt %1$s làm Dịch vụ ưu tiên: ứng dụng này không thể điền mật khẩu.</string>
     <string name="onboarding_create_heading">Tạo khoá truy cập trên điện thoại này</string>
@@ -416,7 +416,7 @@
     <string name="app_privacy_phone_codes_heading">Dữ liệu mã</string>
     <string name="app_privacy_phone_codes">Đối với mã TOTP, KeltKey lưu các dữ liệu sau trên điện thoại của bạn, bên ngoài StrongBox hoặc TEE: tổ chức phát hành, tên tài khoản, tên, tên miền và biểu tượng, các tuỳ chọn cài đặt của mã (thuật toán, số chữ số, chu kỳ), cách mã được thêm (máy ảnh, thư viện ảnh, được chia sẻ, thủ công hoặc đã nhập), khoá của mã được giữ trong StrongBox hay TEE, cùng ba thời điểm như đối với khoá truy cập.</string>
     <string name="app_privacy_phone_settings_heading">Cài đặt và dữ liệu ứng dụng khác</string>
-    <string name="app_privacy_phone_settings">KeltKey cũng lưu các tuỳ chọn cài đặt của bạn và một vài trạng thái riêng: văn bản bạn đã xác nhận khi thiết lập KeltKey và thời điểm xác nhận, việc KeltKey đã yêu cầu quyền truy cập máy ảnh hay chưa, bản dựng Android của điện thoại, StrongBox có hoạt động trên điện thoại của bạn hay không, thời điểm xoá một mã đã sao chép khỏi bảng nhớ tạm, việc KeltKey có yêu cầu xác nhận trước khi tải biểu tượng trang web xuống hay không, những trang web và ứng dụng mà bạn đã cho phép KeltKey tải danh sách ứng dụng của trang web xuống, và liệu đã có khoá truy cập nào được tạo kể từ lần gần nhất KeltKey báo có khoá truy cập mới chưa có biểu tượng trang web hay chưa.</string>
+    <string name="app_privacy_phone_settings">KeltKey cũng lưu các tuỳ chọn cài đặt của bạn và một vài trạng thái riêng: văn bản bạn đã xác nhận khi thiết lập KeltKey và thời điểm xác nhận, việc KeltKey đã yêu cầu quyền truy cập máy ảnh và quyền hiển thị thông báo hay chưa, bản dựng Android của điện thoại, StrongBox có hoạt động trên điện thoại của bạn hay không, thời điểm xoá một mã đã sao chép khỏi bảng nhớ tạm, việc KeltKey có yêu cầu xác nhận trước khi tải biểu tượng trang web xuống hay không, danh sách ứng dụng tải xuống gần nhất của từng trang web, những ứng dụng nào đã yêu cầu khoá truy cập mà bạn có, cho trang web nào và khi nào, cho đến khi bạn kiểm tra hoặc từ chối (để KeltKey có thể hiển thị một thông báo cho mỗi ứng dụng, cho phép bạn kiểm tra ứng dụng như vậy và cảnh báo bạn về ứng dụng yêu cầu nhiều trang web), và liệu đã có khoá truy cập nào được tạo kể từ lần gần nhất KeltKey báo có khoá truy cập mới chưa có biểu tượng trang web hay chưa.</string>
     <string name="app_privacy_phone_deletion_heading">Sao lưu và xoá</string>
     <string name="app_privacy_phone_backup">Tính năng sao lưu ứng dụng và chuyển dữ liệu sang thiết bị khác bị tắt đối với KeltKey, vì vậy không dữ liệu nào trong số này được sao chép vào bản sao lưu trên đám mây hoặc sang điện thoại khác. Gỡ cài đặt KeltKey hoặc dùng “Xóa bộ nhớ” cho ứng dụng sẽ xoá toàn bộ dữ liệu đó, cùng với các khoá trong StrongBox hoặc TEE. Không ai có thể khôi phục chúng, kể cả nhà phát triển. Vì vậy, hãy đảm bảo bạn có thể đăng nhập bằng cách khác vào mọi tài khoản mà bạn dùng với KeltKey.</string>
     <string name="app_privacy_phone_trash">Mục bạn chuyển vào thùng rác sẽ bị xoá vĩnh viễn sau 30 ngày, hoặc ngay lập tức nếu bạn nhấn vào “Xoá ngay”.</string>
@@ -429,7 +429,7 @@
     <string name="app_privacy_network_icons_code">đánh dấu hộp tải xuống sau khi lưu mã hoặc trong khi chỉnh sửa miền của mã</string>
     <string name="app_privacy_network_icons_where">Trong mỗi trường hợp này, yêu cầu tải xuống được gửi đến máy chủ được nêu ở nơi bạn yêu cầu: trong hộp thoại hoặc, nếu bạn đã bỏ qua bước xác nhận, trang web hoặc miền hiển thị trong thông tin chi tiết của mục. KeltKey cũng có thể thử miền mẹ (example.com cho login.example.com) và, như một trình duyệt, bất kỳ máy chủ nào mà trang web đó chuyển KeltKey đến.</string>
     <string name="app_privacy_network_assetlinks_heading">Kiểm tra ứng dụng</string>
-    <string name="app_privacy_network_assetlinks">Khi một ứng dụng (không phải trình duyệt) muốn tạo hoặc dùng khoá truy cập, KeltKey sẽ hỏi xem có được tải danh sách ứng dụng của trang web xuống để kiểm tra xem ứng dụng có thuộc về trang web hay không. Nếu bạn nhấn vào “Cho phép”, KeltKey sẽ tải danh sách xuống ngay bây giờ và mỗi khi ứng dụng này tạo hoặc dùng khoá truy cập cho trang web này, cho đến khi bạn đặt lại các lượt kiểm tra ứng dụng được cho phép trên thẻ Cài đặt của KeltKey. Danh sách này là tệp https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); lệnh chuyển hướng không được thực hiện theo. Để hiển thị tên ứng dụng trong câu hỏi, KeltKey lấy tên đó từ Android; KeltKey không lưu tên này, cũng không lưu hay gửi bất cứ thông tin gì về các ứng dụng khác của bạn.</string>
+    <string name="app_privacy_network_assetlinks">Khi một ứng dụng (không phải trình duyệt) muốn tạo hoặc dùng khoá truy cập, KeltKey sẽ tải danh sách ứng dụng của trang web xuống sau khi bạn xác nhận bằng vân tay, khuôn mặt hoặc khoá màn hình, để kiểm tra xem ứng dụng có thuộc về trang web hay không; nếu danh sách mới không nêu tên ứng dụng, KeltKey sẽ không tạo hay dùng khoá truy cập đó. KeltKey lưu danh sách ứng dụng của từng trang web trên điện thoại của bạn, thay thế danh sách đó mỗi lần tải xuống và dùng danh sách đó để quyết định sẽ cung cấp khoá truy cập của một trang web cho những ứng dụng nào. Khi một ứng dụng không có tên trong danh sách đã lưu yêu cầu một khoá truy cập mà bạn có, KeltKey sẽ không cung cấp gì cho ứng dụng đó và có thể hiển thị cho bạn một thông báo nêu tên ứng dụng cùng số trang web mà ứng dụng đó đã yêu cầu; KeltKey chỉ tải danh sách ứng dụng của các trang web đó xuống nếu bạn nhấn vào “Kiểm tra” rồi nhấn vào “Tải xuống”. Danh sách này là tệp https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); lệnh chuyển hướng không được thực hiện theo. Để hiển thị tên ứng dụng cho bạn, KeltKey lấy tên đó từ Android; KeltKey không lưu tên này. KeltKey lưu tên gói và dấu vân tay chứng chỉ ký của ứng dụng đã yêu cầu một khoá truy cập mà bạn có, như mô tả trong mục “Cài đặt và dữ liệu ứng dụng khác”, và không lưu hay gửi bất cứ thông tin gì về các ứng dụng khác của bạn.</string>
     <string name="app_privacy_passkeys_heading">Cách KeltKey xử lý khoá truy cập</string>
     <string name="app_privacy_passkeys_key">Khoá riêng tư của khoá truy cập được tạo bên trong StrongBox hoặc TEE và không bao giờ có thể rời khỏi đó. Ngay cả KeltKey cũng không đọc được khoá này, vì vậy khoá không thể được lưu vào tệp hay cơ sở dữ liệu, ghi vào nhật ký hay đưa vào bảng nhớ tạm.</string>
     <string name="app_privacy_passkeys_counter">Mỗi lần đăng nhập, trang web nhận được bộ đếm chữ ký của khoá truy cập, cho trang web biết khoá truy cập này đã được dùng với trang web đó bao nhiêu lần. Mỗi khoá truy cập có bộ đếm riêng, vì vậy các trang web không thể dùng bộ đếm để liên kết các khoá truy cập của bạn với nhau.</string>
@@ -455,7 +455,7 @@
     <string name="app_privacy_controller_self">Nếu bạn tự cài đặt và sử dụng KeltKey, cho mục đích cá nhân hoặc cho công việc kinh doanh của riêng bạn, chỉ mình bạn quyết định cách sử dụng ứng dụng. GDPR không áp dụng cho mục đích cá nhân; đối với công việc kinh doanh của riêng bạn, bạn là bên kiểm soát dữ liệu.</string>
     <string name="app_privacy_controller_org">Nếu bạn sử dụng KeltKey cho một tổ chức, chẳng hạn như cho chủ lao động của bạn, thì tổ chức đó chịu trách nhiệm theo GDPR đối với việc sử dụng này. Hãy hỏi tổ chức đó về thông tin quyền riêng tư của họ.</string>
     <string name="app_privacy_changes_heading">Thay đổi</string>
-    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 26 tháng 11 năm 2026</string>
+    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 1 tháng 12 năm 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Cho phép</string>
@@ -486,4 +486,38 @@
     <string name="tee_gate_heading">Không có TEE</string>
     <string name="tee_gate">%1$s cần môi trường thực thi đáng tin cậy (TEE) của điện thoại này để giữ an toàn khoá riêng tư của khoá truy cập và khoá bí mật của mã TOTP. Trên điện thoại này, TEE không vượt qua được bài kiểm tra mà %1$s chạy khi khởi động, vì vậy bạn không thể dùng %1$s.</string>
     <string name="tee_gate_hint">%1$s sẽ chạy lại bài kiểm tra vào lần khởi động tiếp theo, chẳng hạn như sau khi bạn khởi động lại điện thoại. Nếu bài kiểm tra vẫn không thành công, hãy kiểm tra bản cập nhật Android hoặc hỏi nhà sản xuất điện thoại xem TEE của điện thoại có hoạt động đúng như Android yêu cầu không.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Đăng nhập và tải danh sách ứng dụng mới nhất của %1$s xuống</string>
+    <string name="prompt_create_app_title">Tạo khoá truy cập và tải danh sách ứng dụng của %1$s xuống</string>
+    <string name="app_check_downloading">Đang tải danh sách ứng dụng của %1$s xuống…</string>
+    <string name="app_check_notification_channel">Yêu cầu khoá truy cập từ ứng dụng</string>
+    <plurals name="app_check_notification">
+        <item quantity="other">“%1$s” muốn dùng khoá truy cập cho %2$d trang web.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="other">“%1$s” muốn dùng khoá truy cập cho hơn %2$d trang web.</item>
+    </plurals>
+    <string name="app_check_notification_action">Kiểm tra</string>
+    <string name="app_check_dialog_title">“%1$s” muốn dùng khoá truy cập</string>
+    <string name="app_check_dialog_hint">Ứng dụng hiếm khi yêu cầu khoá truy cập của nhiều trang web. Hãy đảm bảo rằng bạn mong đợi “%1$s” dùng từng trang web này.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="other">“%1$s” đã yêu cầu khoá truy cập của %2$d trang web. Ứng dụng này có thể đang dò xem bạn có những tài khoản nào. Nếu bạn không ngờ tới điều này, hãy cân nhắc gỡ cài đặt ứng dụng.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="other">“%1$s” đã yêu cầu khoá truy cập của hơn %2$d trang web. Ứng dụng này có thể đang dò xem bạn có những tài khoản nào. Nếu bạn không ngờ tới điều này, hãy cân nhắc gỡ cài đặt ứng dụng.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Để “%1$s” có thể dùng khoá truy cập của bạn cho các trang web bên dưới, %2$s sẽ tải danh sách ứng dụng của từng trang web xuống và kiểm tra xem danh sách đó có nêu tên “%1$s” hay không. %2$s lưu các danh sách trên điện thoại của bạn và tải lại danh sách của một trang web mỗi khi có ứng dụng dùng khoá truy cập cho trang web đó. Danh sách ứng dụng của một trang web là tệp /.well-known/assetlinks.json trên trang web đó.</string>
+    <string name="reject">Từ chối</string>
+    <string name="app_check_result_ok">“%1$s” giờ đây có thể dùng khoá truy cập của bạn cho %2$s.</string>
+    <string name="app_check_result_refused">%1$s không nêu tên “%2$s” là ứng dụng của mình.</string>
+    <string name="notifications_step_heading">Thông báo</string>
+    <string name="notifications_step_text">Hãy cho phép thông báo để %1$s có thể báo cho bạn khi có ứng dụng muốn dùng khoá truy cập.</string>
+    <string name="not_now">Để sau</string>
+    <string name="settings_notifications_on">Thông báo đang bật.</string>
+    <string name="settings_notifications_off">Thông báo đang tắt. %1$s không thể báo cho bạn khi có ứng dụng muốn dùng khoá truy cập.</string>
+    <string name="settings_notifications_enable">Bật thông báo</string>
+    <string name="settings_notifications_explanation">%1$s cần quyền thông báo để có thể báo cho bạn khi có ứng dụng muốn dùng khoá truy cập.</string>
+    <string name="settings_open_notification_settings">Mở cài đặt thông báo</string>
+    <string name="nav_settings_notifications_off">Cài đặt, thông báo đang tắt</string>
 </resources>

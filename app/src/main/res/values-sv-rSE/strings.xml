@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Behåll din lösenordshanterare som ”Föredragen tjänst”.\n2. Aktivera %1$s under ”Ytterligare tjänster”.</string>
     <string name="open_passkey_settings">Öppna inställningar för nycklar</string>
     <string name="settings_fallback">Öppna Inställningar › Lösenord, nycklar och konton.</string>
-    <string name="status_enabled">Aktiverad.</string>
-    <string name="status_disabled">Inaktiverad. Aktivera %1$s i Androids inställningar för nycklar.</string>
-    <string name="status_unknown">Okänd status: se till att %1$s är aktiverad i Androids inställningar för nycklar.</string>
+    <string name="status_enabled">Nycklar aktiverade.</string>
+    <string name="status_disabled">Nycklar inaktiverade. Aktivera %1$s i Androids inställningar för nycklar.</string>
+    <string name="status_unknown">Nycklar: okänd status. Se till att %1$s är aktiverad i Androids inställningar för nycklar.</string>
     <string name="onboarding_service_limit">Android tillåter bara ett begränsat antal aktiverade tjänster (oftast 5, inklusive den föredragna tjänsten). Om du inte kan aktivera KeltKey inaktiverar du en tjänst som du inte använder.</string>
     <string name="onboarding_not_preferred">Gör inte %1$s till din föredragna tjänst: Den kan inte fylla i lösenord.</string>
     <string name="onboarding_create_heading">Så skapar du en nyckel på den här telefonen</string>
@@ -429,7 +429,7 @@
     <string name="app_privacy_phone_codes_heading">Koddata</string>
     <string name="app_privacy_phone_codes">För en TOTP-kod sparar KeltKey följande data i din telefon, utanför StrongBox eller TEE: utfärdaren, kontonamnet, namnet, domänen och ikonen, kodens inställningar (algoritm, siffror, period), hur den lades till (kamera, galleri, delad, inskriven eller importerad), om dess hemliga nyckel förvaras i StrongBox eller TEE, och samma tre tidpunkter som för en nyckel.</string>
     <string name="app_privacy_phone_settings_heading">Inställningar och övriga appdata</string>
-    <string name="app_privacy_phone_settings">KeltKey sparar också dina inställningar och några egna tillstånd: den text du bekräftade när du konfigurerade KeltKey och när, om den redan har bett om kameraåtkomst, din telefons Android-build, om StrongBox fungerar i din telefon, när en kopierad kod ska tas bort från urklipp, om den ber om bekräftelse innan en webbplatsikon laddas ned, för vilka webbplatser och appar du har tillåtit KeltKey att ladda ned webbplatsens applista och om nycklar har skapats sedan den senast visade nya nycklar utan webbplatsikon.</string>
+    <string name="app_privacy_phone_settings">KeltKey sparar också dina inställningar och några egna tillstånd: den text du bekräftade när du konfigurerade KeltKey och när, om den redan har bett om kameraåtkomst och om behörighet att visa aviseringar, din telefons Android-build, om StrongBox fungerar i din telefon, när en kopierad kod ska tas bort från urklipp, om den ber om bekräftelse innan en webbplatsikon laddas ned, den applista den senast laddade ned för varje webbplats, vilka appar som har bett om nycklar som du har, för vilka webbplatser och när, tills du kontrollerar eller avvisar dem (så att den kan visa en avisering per app, låta dig kontrollera en sådan app och varna dig för en app som frågar efter många webbplatser), och om nycklar har skapats sedan den senast visade nya nycklar utan webbplatsikon.</string>
     <string name="app_privacy_phone_deletion_heading">Säkerhetskopiering och borttagning</string>
     <string name="app_privacy_phone_backup">Säkerhetskopiering av appen och överföring till en annan enhet är avstängda för KeltKey, så inga av dessa data kopieras till en säkerhetskopia i molnet eller till en annan telefon. Om du avinstallerar KeltKey eller använder ”Rensa lagringsutrymme” för appen tas allt bort, och med det nycklarna i StrongBox eller TEE. Ingen kan återställa dem, inte ens utvecklaren. Se därför till att du kan logga in på alla konton du använder med KeltKey på ett annat sätt.</string>
     <string name="app_privacy_phone_trash">En post som du flyttar till papperskorgen tas bort permanent efter 30 dagar, eller direkt om du trycker på ”Ta bort nu”.</string>
@@ -442,7 +442,7 @@
     <string name="app_privacy_network_icons_code">markerar rutan för nedladdning efter att du har sparat en kod eller medan du redigerar dess domän</string>
     <string name="app_privacy_network_icons_where">I vart och ett av dessa fall går nedladdningen till den server som anges där du begär den: i dialogrutan eller, om du hoppade över bekräftelsen, den webbplats eller domän som visas i postens information. KeltKey kan också prova den överordnade domänen (example.com för login.example.com) och, som en webbläsare skulle göra, varje server som webbplatsen hänvisar den till.</string>
     <string name="app_privacy_network_assetlinks_heading">Kontroll av en app</string>
-    <string name="app_privacy_network_assetlinks">När en app (inte en webbläsare) vill skapa eller använda en nyckel frågar KeltKey om den får ladda ned webbplatsens applista för att kontrollera att appen hör till webbplatsen. Om du trycker på ”Tillåt” laddar KeltKey ned listan nu och varje gång den här appen skapar eller använder en nyckel för den här webbplatsen, tills du återställer de tillåtna appkontrollerna på fliken Inställningar i KeltKey. Listan är filen https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); omdirigeringar följs inte. För att visa dig appens namn i frågan hämtar KeltKey det från Android; den sparar inte namnet och sparar eller skickar ingenting om dina andra appar.</string>
+    <string name="app_privacy_network_assetlinks">När en app (inte en webbläsare) vill skapa eller använda en nyckel laddar KeltKey ned webbplatsens applista efter att du har bekräftat med fingeravtryck, ansikte eller skärmlås, för att kontrollera att appen hör till webbplatsen; om den nya listan inte nämner appen skapar eller använder KeltKey inte nyckeln. KeltKey sparar varje webbplats applista i din telefon, ersätter den vid varje nedladdning och använder den för att avgöra vilka appar den erbjuder en webbplats nycklar. När en app som den sparade listan inte nämner ber om en nyckel som du har erbjuder KeltKey den ingenting och kan visa dig en avisering som nämner appen och antalet webbplatser den har frågat efter; bara om du trycker på ”Kontrollera” och sedan på ”Ladda ned” laddar KeltKey ned applistorna för de webbplatserna. Listan är filen https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); omdirigeringar följs inte. För att visa dig appens namn hämtar KeltKey det från Android; den sparar inte namnet. Den sparar paketnamnet och fingeravtrycket för signeringscertifikatet för en app som har bett om en nyckel som du har, enligt beskrivningen under ”Inställningar och övriga appdata”, och sparar eller skickar ingenting om dina andra appar.</string>
     <string name="app_privacy_passkeys_heading">Så hanterar KeltKey nycklar</string>
     <string name="app_privacy_passkeys_key">Den privata nyckeln till en nyckel skapas i StrongBox eller TEE och kan aldrig lämna den. Inte ens KeltKey kan läsa den, så den kan inte sparas i en fil eller databas, loggas eller läggas i urklipp.</string>
     <string name="app_privacy_passkeys_counter">Vid varje inloggning får webbplatsen nyckelns signaturräknare, som talar om för den hur många gånger nyckeln har använts hos den. Varje nyckel har en egen räknare, så webbplatser kan inte koppla ihop dina nycklar med hjälp av den.</string>
@@ -468,7 +468,7 @@
     <string name="app_privacy_controller_self">Om du själv installerar och använder KeltKey, privat eller för din egen verksamhet, bestämmer bara du hur den används. För privat bruk gäller inte GDPR; för din egen verksamhet är du själv personuppgiftsansvarig.</string>
     <string name="app_privacy_controller_org">Om du använder KeltKey för en organisation, till exempel din arbetsgivare, är den organisationen ansvarig enligt GDPR för den användningen. Be den om dess integritetsinformation.</string>
     <string name="app_privacy_changes_heading">Ändringar</string>
-    <string name="app_privacy_updated">Senast uppdaterad: 26 november 2026</string>
+    <string name="app_privacy_updated">Senast uppdaterad: 1 december 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Tillåt</string>
@@ -500,4 +500,42 @@
     <string name="tee_gate_heading">TEE är inte tillgänglig</string>
     <string name="tee_gate">%1$s behöver den här telefonens betrodda körmiljö (TEE) för att förvara nycklarnas privata nycklar och TOTP-kodernas hemliga nycklar säkert. På den här telefonen klarade TEE inte testet som %1$s kör när appen startar, så %1$s kan inte användas.</string>
     <string name="tee_gate_hint">%1$s kör testet igen nästa gång appen startar, till exempel när du har startat om telefonen. Om testet fortsätter att misslyckas kan du söka efter en Android-uppdatering eller fråga telefonens tillverkare om dess TEE fungerar som Android kräver.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Logga in och ladda ned aktuell applista för %1$s</string>
+    <string name="prompt_create_app_title">Skapa nyckel och ladda ned applistan för %1$s</string>
+    <string name="app_check_downloading">Laddar ned applistan för %1$s…</string>
+    <string name="app_check_notification_channel">Nyckelförfrågningar från appar</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">”%1$s” vill använda nycklar för %2$d webbplats.</item>
+        <item quantity="other">”%1$s” vill använda nycklar för %2$d webbplatser.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">”%1$s” vill använda nycklar för fler än %2$d webbplats.</item>
+        <item quantity="other">”%1$s” vill använda nycklar för fler än %2$d webbplatser.</item>
+    </plurals>
+    <string name="app_check_notification_action">Kontrollera</string>
+    <string name="app_check_dialog_title">”%1$s” vill använda nycklar</string>
+    <string name="app_check_dialog_hint">Det är ovanligt att appar ber om nycklar för fler än en webbplats. Se till att du förväntar dig att ”%1$s” använder var och en av de här webbplatserna.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">”%1$s” har bett om nycklar för %2$d webbplats. Appen kanske försöker ta reda på vilka konton du har. Om detta är oväntat bör du överväga att avinstallera den.</item>
+        <item quantity="other">”%1$s” har bett om nycklar för %2$d webbplatser. Appen kanske försöker ta reda på vilka konton du har. Om detta är oväntat bör du överväga att avinstallera den.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">”%1$s” har bett om nycklar för fler än %2$d webbplats. Appen kanske försöker ta reda på vilka konton du har. Om detta är oväntat bör du överväga att avinstallera den.</item>
+        <item quantity="other">”%1$s” har bett om nycklar för fler än %2$d webbplatser. Appen kanske försöker ta reda på vilka konton du har. Om detta är oväntat bör du överväga att avinstallera den.</item>
+    </plurals>
+    <string name="app_check_dialog_body">För att ”%1$s” ska kunna använda dina nycklar för webbplatserna nedan laddar %2$s ned applistan för varje webbplats och kontrollerar att den nämner ”%1$s”. %2$s sparar listorna i din telefon och laddar ned en webbplats lista igen varje gång en app använder en nyckel för den webbplatsen. En webbplats applista är filen /.well-known/assetlinks.json på den webbplatsen.</string>
+    <string name="reject">Avvisa</string>
+    <string name="app_check_result_ok">”%1$s” kan nu använda din nyckel för %2$s.</string>
+    <string name="app_check_result_refused">%1$s anger inte ”%2$s” som sin app.</string>
+    <string name="notifications_step_heading">Aviseringar</string>
+    <string name="notifications_step_text">Tillåt aviseringar så att %1$s kan meddela dig när en app vill ha en nyckel.</string>
+    <string name="not_now">Inte nu</string>
+    <string name="settings_notifications_on">Aviseringar aktiverade.</string>
+    <string name="settings_notifications_off">Aviseringar inaktiverade. %1$s kan inte meddela dig när en app vill ha en nyckel.</string>
+    <string name="settings_notifications_enable">Aktivera aviseringar</string>
+    <string name="settings_notifications_explanation">%1$s behöver aviseringar för att kunna meddela dig när en app vill ha en nyckel.</string>
+    <string name="settings_open_notification_settings">Öppna aviseringsinställningar</string>
+    <string name="nav_settings_notifications_off">Inställningar, aviseringar inaktiverade</string>
 </resources>

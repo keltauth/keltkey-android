@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Mantenha o seu gestor de palavras-passe como «Serviço preferido».\n2. Ative %1$s em «Serviços adicionais».</string>
     <string name="open_passkey_settings">Abrir definições de chaves de acesso</string>
     <string name="settings_fallback">Abra Definições › Palavras-passe/chaves de acesso e contas.</string>
-    <string name="status_enabled">Ativado.</string>
-    <string name="status_disabled">Desativado. Ative %1$s nas definições de chaves de acesso do Android.</string>
-    <string name="status_unknown">Estado desconhecido: certifique-se de que %1$s está ativado nas definições de chaves de acesso do Android.</string>
+    <string name="status_enabled">Chaves de acesso ativadas.</string>
+    <string name="status_disabled">Chaves de acesso desativadas. Ative %1$s nas definições de chaves de acesso do Android.</string>
+    <string name="status_unknown">Chaves de acesso: estado desconhecido. Certifique-se de que %1$s está ativado nas definições de chaves de acesso do Android.</string>
     <string name="onboarding_service_limit">O Android permite apenas um número limitado de serviços ativados (normalmente 5, incluindo o preferido). Se não conseguir ativar o KeltKey, desative um serviço que não utilize.</string>
     <string name="onboarding_not_preferred">Não defina %1$s como o seu serviço preferido: a app não consegue preencher palavras-passe.</string>
     <string name="onboarding_create_heading">Criar uma chave de acesso neste telemóvel</string>
@@ -444,7 +444,7 @@
     <string name="app_privacy_phone_codes_heading">Dados dos códigos</string>
     <string name="app_privacy_phone_codes">Para um código TOTP, o KeltKey guarda os seguintes dados no seu telemóvel, fora do StrongBox ou do TEE: o emissor, o nome da conta, o nome, o domínio e o ícone, as definições do código (algoritmo, dígitos, período), a forma como foi adicionado (câmara, galeria, partilhado, introduzido ou importado), se a respetiva chave é guardada no StrongBox ou no TEE, e as mesmas três datas que para uma chave de acesso.</string>
     <string name="app_privacy_phone_settings_heading">Definições e outros dados da app</string>
-    <string name="app_privacy_phone_settings">O KeltKey guarda também as suas definições e alguns estados próprios: o texto que confirmou ao configurar o KeltKey e quando, se já pediu acesso à câmara, a compilação do Android do seu telemóvel, se o StrongBox funciona no seu telemóvel, quando apagar da área de transferência um código copiado, se pede confirmação antes de transferir um ícone de Website, para que Websites e apps permitiu ao KeltKey transferir a lista de apps do Website e se foram criadas chaves de acesso desde a última vez que assinalou novas chaves de acesso sem ícone de Website.</string>
+    <string name="app_privacy_phone_settings">O KeltKey guarda também as suas definições e alguns estados próprios: o texto que confirmou ao configurar o KeltKey e quando, se já pediu acesso à câmara e autorização para mostrar notificações, a compilação do Android do seu telemóvel, se o StrongBox funciona no seu telemóvel, quando apagar da área de transferência um código copiado, se pede confirmação antes de transferir um ícone de Website, a última lista de apps que transferiu de cada Website, que apps pediram chaves de acesso que tem, para que Websites e quando, até as verificar ou rejeitar (para poder mostrar uma notificação por app, permitir-lhe verificar uma app destas e avisar sobre uma app que pede chaves de muitos Websites), e se foram criadas chaves de acesso desde a última vez que assinalou novas chaves de acesso sem ícone de Website.</string>
     <string name="app_privacy_phone_deletion_heading">Cópia de segurança e eliminação</string>
     <string name="app_privacy_phone_backup">A cópia de segurança de apps e a transferência para outro dispositivo estão desativadas para o KeltKey, pelo que nenhum destes dados é copiado para uma cópia de segurança na nuvem nem para outro telemóvel. Desinstalar o KeltKey ou utilizar «Limpar armazenamento» na app elimina todos estes dados e, com eles, as chaves no StrongBox ou no TEE. Ninguém as pode recuperar, nem mesmo o programador. Por isso, certifique-se de que consegue iniciar sessão de outra forma em todas as contas que utiliza com o KeltKey.</string>
     <string name="app_privacy_phone_trash">Uma entrada que mova para o lixo é eliminada definitivamente após 30 dias, ou de imediato se tocar em «Eliminar agora».</string>
@@ -457,7 +457,7 @@
     <string name="app_privacy_network_icons_code">marca a caixa de transferência depois de guardar um código ou ao editar o respetivo domínio</string>
     <string name="app_privacy_network_icons_where">Em cada um destes casos, a transferência vai para o servidor indicado onde a pede: na caixa de diálogo ou, se tiver ignorado a confirmação, o Website ou domínio apresentado nos detalhes da entrada. O KeltKey também pode tentar o domínio principal (example.com para login.example.com) e, como faria um navegador, qualquer servidor para o qual esse Website o reencaminhe.</string>
     <string name="app_privacy_network_assetlinks_heading">Verificação de uma app</string>
-    <string name="app_privacy_network_assetlinks">Quando uma app (não um navegador) quer criar ou utilizar uma chave de acesso, o KeltKey pergunta se pode transferir a lista de apps do Website para verificar se a app pertence ao Website. Se tocar em «Permitir», o KeltKey transfere a lista agora e sempre que esta app criar ou utilizar uma chave de acesso para este Website, até repor as verificações de apps permitidas no separador Definições do KeltKey. A lista é o ficheiro https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); os redirecionamentos não são seguidos. Para lhe mostrar o nome da app na pergunta, o KeltKey obtém-no a partir do Android; não guarda o nome e não guarda nem envia nada sobre as suas outras apps.</string>
+    <string name="app_privacy_network_assetlinks">Quando uma app (não um navegador) quer criar ou utilizar uma chave de acesso, o KeltKey transfere a lista de apps do Website depois de confirmar com a sua impressão digital, o seu rosto ou o bloqueio de ecrã, para verificar se a app pertence ao Website; se a nova lista não indicar a app, o KeltKey não cria nem utiliza a chave de acesso. O KeltKey guarda a lista de apps de cada Website no seu telemóvel, substitui-a em cada transferência e utiliza-a para decidir a que apps oferece as chaves de acesso de um Website. Quando uma app que a lista guardada não indica pede uma chave de acesso que tem, o KeltKey não lhe oferece nada e pode mostrar-lhe uma notificação que indica a app e o número de Websites para os quais pediu chaves; o KeltKey só transfere as listas de apps desses Websites se tocar em «Verificar» e depois em «Transferir». A lista é o ficheiro https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); os redirecionamentos não são seguidos. Para lhe mostrar o nome da app, o KeltKey obtém-no a partir do Android; não guarda o nome. Guarda o nome do pacote e a impressão digital do certificado de assinatura de uma app que pediu uma chave de acesso que tem, como descrito em «Definições e outros dados da app», e não guarda nem envia nada sobre as suas outras apps.</string>
     <string name="app_privacy_passkeys_heading">Como o KeltKey trata as chaves de acesso</string>
     <string name="app_privacy_passkeys_key">A chave privada de uma chave de acesso é criada dentro do StrongBox ou do TEE e nunca pode sair de lá. Nem o próprio KeltKey a consegue ler, pelo que não pode ser guardada em nenhum ficheiro ou base de dados, registada em logs nem copiada para a área de transferência.</string>
     <string name="app_privacy_passkeys_counter">Em cada início de sessão, o Website recebe o contador de assinaturas da chave de acesso, que lhe indica quantas vezes essa chave de acesso foi utilizada com ele. Cada chave de acesso tem o seu próprio contador, pelo que os Websites não conseguem associar as suas chaves de acesso entre si através dele.</string>
@@ -483,7 +483,7 @@
     <string name="app_privacy_controller_self">Se instalar e utilizar o KeltKey por conta própria, a título privado ou para a sua própria atividade profissional, só a si cabe decidir como é utilizado. Para a utilização privada, o RGPD não se aplica; para a sua própria atividade profissional, é o responsável pelo tratamento.</string>
     <string name="app_privacy_controller_org">Se utilizar o KeltKey para uma organização, por exemplo para o seu empregador, essa organização é responsável por essa utilização nos termos do RGPD. Peça-lhe as respetivas informações de privacidade.</string>
     <string name="app_privacy_changes_heading">Alterações</string>
-    <string name="app_privacy_updated">Última atualização: 26 de novembro de 2026</string>
+    <string name="app_privacy_updated">Última atualização: 1 de dezembro de 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permitir</string>
@@ -516,4 +516,46 @@
     <string name="tee_gate_heading">TEE indisponível</string>
     <string name="tee_gate">%1$s precisa do ambiente de execução fidedigno (TEE) deste telemóvel para guardar em segurança as chaves criptográficas das chaves de acesso e dos códigos TOTP. Neste telemóvel, o TEE não passou no teste que %1$s executa ao iniciar, pelo que não é possível utilizar %1$s.</string>
     <string name="tee_gate_hint">%1$s repete o teste da próxima vez que iniciar, por exemplo, depois de reiniciar o telemóvel. Se o teste continuar a falhar, procure uma atualização do Android ou pergunte ao fabricante do telemóvel se o TEE deste funciona como o Android exige.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Iniciar sessão e transferir a lista de apps atual de %1$s</string>
+    <string name="prompt_create_app_title">Criar chave de acesso e transferir a lista de apps de %1$s</string>
+    <string name="app_check_downloading">A transferir a lista de apps de %1$s…</string>
+    <string name="app_check_notification_channel">Pedidos de chaves de acesso de apps</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">«%1$s» quer utilizar chaves de acesso para %2$d Website.</item>
+        <item quantity="many">«%1$s» quer utilizar chaves de acesso para %2$d de Websites.</item>
+        <item quantity="other">«%1$s» quer utilizar chaves de acesso para %2$d Websites.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">«%1$s» quer utilizar chaves de acesso para mais de %2$d Website.</item>
+        <item quantity="many">«%1$s» quer utilizar chaves de acesso para mais de %2$d de Websites.</item>
+        <item quantity="other">«%1$s» quer utilizar chaves de acesso para mais de %2$d Websites.</item>
+    </plurals>
+    <string name="app_check_notification_action">Verificar</string>
+    <string name="app_check_dialog_title">«%1$s» quer utilizar chaves de acesso</string>
+    <string name="app_check_dialog_hint">As apps raramente pedem chaves de acesso de mais do que um Website. Certifique-se de que espera que «%1$s» utilize cada um destes Websites.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">«%1$s» pediu chaves de acesso de %2$d Website. Pode estar a tentar descobrir que contas tem. Se não estava à espera disto, considere desinstalar a app.</item>
+        <item quantity="many">«%1$s» pediu chaves de acesso de %2$d de Websites. Pode estar a tentar descobrir que contas tem. Se não estava à espera disto, considere desinstalar a app.</item>
+        <item quantity="other">«%1$s» pediu chaves de acesso de %2$d Websites. Pode estar a tentar descobrir que contas tem. Se não estava à espera disto, considere desinstalar a app.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">«%1$s» pediu chaves de acesso de mais de %2$d Website. Pode estar a tentar descobrir que contas tem. Se não estava à espera disto, considere desinstalar a app.</item>
+        <item quantity="many">«%1$s» pediu chaves de acesso de mais de %2$d de Websites. Pode estar a tentar descobrir que contas tem. Se não estava à espera disto, considere desinstalar a app.</item>
+        <item quantity="other">«%1$s» pediu chaves de acesso de mais de %2$d Websites. Pode estar a tentar descobrir que contas tem. Se não estava à espera disto, considere desinstalar a app.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Para permitir que «%1$s» utilize as suas chaves de acesso nos Websites abaixo, %2$s transfere a lista de apps de cada Website e verifica se esta indica «%1$s». %2$s guarda as listas no seu telemóvel e volta a transferir a lista de um Website sempre que uma app utiliza uma chave de acesso para esse Website. A lista de apps de um Website é o ficheiro /.well-known/assetlinks.json nesse Website.</string>
+    <string name="reject">Rejeitar</string>
+    <string name="app_check_result_ok">«%1$s» já pode utilizar a sua chave de acesso para %2$s.</string>
+    <string name="app_check_result_refused">%1$s não indica «%2$s» como uma das suas apps.</string>
+    <string name="notifications_step_heading">Notificações</string>
+    <string name="notifications_step_text">Permita as notificações para que %1$s lhe possa dizer quando uma app pede uma chave de acesso.</string>
+    <string name="not_now">Agora não</string>
+    <string name="settings_notifications_on">Notificações ativadas.</string>
+    <string name="settings_notifications_off">Notificações desativadas. %1$s não lhe pode dizer quando uma app pede uma chave de acesso.</string>
+    <string name="settings_notifications_enable">Ativar notificações</string>
+    <string name="settings_notifications_explanation">%1$s precisa das notificações para lhe poder dizer quando uma app pede uma chave de acesso.</string>
+    <string name="settings_open_notification_settings">Abrir definições de notificações</string>
+    <string name="nav_settings_notifications_off">Definições, notificações desativadas</string>
 </resources>

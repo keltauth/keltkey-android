@@ -56,7 +56,7 @@ new and changed strings run on model `claude-opus-5.5` and cover every catalog f
   `InfoRulesTest`. (R5, R6)
 - [x] 10. **Wiring** — `AppContainer`: `appListCache`, `appCheck`, `appCheckNotifications`, `appCheckNotifier` (on the
   application scope); `CallerVerifier(allowlist, publicSuffixes)`; drop `appCheckPermissions` (§2). (R1–R5)
-- [ ] 11. **Strings and the privacy policy** — the §9.1 group in `values/` and every folder, the removed keys, the
+- [x] 11. **Strings and the privacy policy** — the §9.1 group in `values/` and every folder, the removed keys, the
   three changed status lines (§9.1 *Changed keys*), the three changed policy texts with the German binding version per §9.2, the catalog section, contexts and count, and
   the ownership sentences in `TRANSLATION_KEYS.md` per §9.3 (M10); translate on `claude-opus-5.5`;
   `PrivacyPolicyTest`, `TranslationCatalogTest`. (R7, R8.3; acceptance criteria 1, 4, 5)
@@ -65,7 +65,7 @@ new and changed strings run on model `claude-opus-5.5` and cover every catalog f
   `README.md` (including the *Setting up* steps 4 and 5 with the notifications question and the badge sentence), and the notes on the outdated
   earlier checks in `TESTS.md` (including 176, 177 and 190), and the *Building* paragraph on the test apps, per §10.
   The *Specs* row is already in `TECHNICAL.md`. (R6, R8.1, R8.2)
-- [ ] 13. **Gate** — `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`, with no new lint baseline
+- [x] 13. **Gate** — `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`, with no new lint baseline
   or suppression; confirm the dev APK declares `POST_NOTIFICATIONS` and writes no `app_checks` file. (R8.4; acceptance
   criteria 2, 3)
 - [x] 14. **Test apps** — `tools/test-apps/README.md`, the probe test app `tools/test-apps/probe/` and the slot

@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Mantieni il tuo gestore delle password come «Servizio preferito».\n2. Attiva %1$s in «Servizi aggiuntivi».</string>
     <string name="open_passkey_settings">Apri impostazioni passkey</string>
     <string name="settings_fallback">Apri Impostazioni › Password, passkey e account.</string>
-    <string name="status_enabled">Attivo.</string>
-    <string name="status_disabled">Non attivo. Attiva %1$s nelle impostazioni delle passkey di Android.</string>
-    <string name="status_unknown">Stato sconosciuto: assicurati che %1$s sia attivo nelle impostazioni delle passkey di Android.</string>
+    <string name="status_enabled">Passkey attive.</string>
+    <string name="status_disabled">Passkey non attive. Attiva %1$s nelle impostazioni delle passkey di Android.</string>
+    <string name="status_unknown">Passkey: stato sconosciuto. Assicurati che %1$s sia attivo nelle impostazioni delle passkey di Android.</string>
     <string name="onboarding_service_limit">Android consente solo un numero limitato di servizi attivi (di solito 5, compreso il servizio preferito). Se non riesci ad attivare KeltKey, disattiva un servizio che non usi.</string>
     <string name="onboarding_not_preferred">Non impostare %1$s come servizio preferito: non può compilare le password.</string>
     <string name="onboarding_create_heading">Creare una passkey su questo telefono</string>
@@ -444,7 +444,7 @@
     <string name="app_privacy_phone_codes_heading">Dati dei codici</string>
     <string name="app_privacy_phone_codes">Per un codice TOTP, KeltKey salva sul tuo telefono, al di fuori dello StrongBox o del TEE, i seguenti dati: l’emittente, il nome dell’account, il nome, il dominio e l’icona, le impostazioni del codice (algoritmo, cifre, periodo), come è stato aggiunto (fotocamera, galleria, condiviso, digitato o importato), se la sua chiave è conservata nello StrongBox o nel TEE, e le stesse tre date di una passkey.</string>
     <string name="app_privacy_phone_settings_heading">Impostazioni e altri dati dell’app</string>
-    <string name="app_privacy_phone_settings">KeltKey salva anche le tue impostazioni e alcuni stati propri: il testo che hai confermato durante la configurazione di KeltKey e quando, se ha già chiesto l’accesso alla fotocamera, la build di Android del tuo telefono, se StrongBox funziona sul tuo telefono, quando cancellare dagli appunti un codice copiato, se chiede una conferma prima di scaricare l’icona di un sito, per quali siti e app hai consentito a KeltKey di scaricare l’elenco delle app del sito e se sono state create passkey dall’ultima volta che ha segnalato nuove passkey senza icona del sito.</string>
+    <string name="app_privacy_phone_settings">KeltKey salva anche le tue impostazioni e alcuni stati propri: il testo che hai confermato durante la configurazione di KeltKey e quando, se ha già chiesto l’accesso alla fotocamera e l’autorizzazione a mostrare notifiche, la build di Android del tuo telefono, se StrongBox funziona sul tuo telefono, quando cancellare dagli appunti un codice copiato, se chiede una conferma prima di scaricare l’icona di un sito, l’ultimo elenco delle app scaricato per ogni sito, quali app hanno chiesto passkey che hai, per quali siti e quando, finché non le controlli o le rifiuti (per poter mostrare una notifica per app, farti controllare un’app di questo tipo e avvisarti di un’app che chiede molti siti), e se sono state create passkey dall’ultima volta che ha segnalato nuove passkey senza icona del sito.</string>
     <string name="app_privacy_phone_deletion_heading">Backup ed eliminazione</string>
     <string name="app_privacy_phone_backup">Il backup delle app e il trasferimento su un altro dispositivo sono disattivati per KeltKey, quindi nessuno di questi dati viene copiato in un backup sul cloud o su un altro telefono. Disinstallare KeltKey o usare «Cancella dati archiviati» per l’app li elimina tutti, e con essi le chiavi nello StrongBox o nel TEE. Nessuno può ripristinarle, nemmeno lo sviluppatore. Assicurati quindi di poter accedere in un altro modo a ogni account che usi con KeltKey.</string>
     <string name="app_privacy_phone_trash">Una voce che sposti nel cestino viene eliminata definitivamente dopo 30 giorni, o subito se tocchi «Elimina ora».</string>
@@ -457,7 +457,7 @@
     <string name="app_privacy_network_icons_code">selezioni la casella di download dopo aver salvato un codice o mentre ne modifichi il dominio</string>
     <string name="app_privacy_network_icons_where">In ciascuno di questi casi, il download va al server indicato dove lo richiedi: nella finestra di dialogo oppure, se hai saltato la conferma, il sito o il dominio mostrato nei dettagli della voce. KeltKey può anche provare il dominio principale (example.com per login.example.com) e, come farebbe un browser, qualsiasi server a cui quel sito lo rimanda.</string>
     <string name="app_privacy_network_assetlinks_heading">Verifica di un’app</string>
-    <string name="app_privacy_network_assetlinks">Quando un’app (non un browser) vuole creare o usare una passkey, KeltKey chiede se può scaricare l’elenco delle app del sito per verificare che l’app appartenga al sito. Se tocchi «Consenti», KeltKey scarica l’elenco ora e ogni volta che questa app crea o usa una passkey per questo sito, finché non reimposti le verifiche delle app consentite nella scheda Impostazioni di KeltKey. L’elenco è il file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); i reindirizzamenti non vengono seguiti. Per mostrarti il nome dell’app nella domanda, KeltKey lo ottiene da Android; non salva il nome e non salva né invia nulla sulle tue altre app.</string>
+    <string name="app_privacy_network_assetlinks">Quando un’app (non un browser) vuole creare o usare una passkey, KeltKey scarica l’elenco delle app del sito dopo che hai confermato con l’impronta, il volto o il blocco schermo, per verificare che l’app appartenga al sito; se il nuovo elenco non indica l’app, KeltKey non crea né usa la passkey. KeltKey conserva l’elenco delle app di ogni sito sul tuo telefono, lo sostituisce a ogni download e lo usa per decidere a quali app offrire le passkey di un sito. Quando un’app che l’elenco salvato non indica chiede una passkey che hai, KeltKey non le offre nulla e può mostrarti una notifica che indica l’app e il numero di siti per cui ha chiesto; solo se tocchi «Controlla» e poi «Scarica» KeltKey scarica gli elenchi delle app di quei siti. L’elenco è il file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); i reindirizzamenti non vengono seguiti. Per mostrarti il nome dell’app, KeltKey lo ottiene da Android; non salva il nome. Salva il nome del pacchetto e l’impronta del certificato di firma di un’app che ha chiesto una passkey che hai, come descritto in «Impostazioni e altri dati dell’app», e non salva né invia nulla sulle tue altre app.</string>
     <string name="app_privacy_passkeys_heading">Come KeltKey gestisce le passkey</string>
     <string name="app_privacy_passkeys_key">La chiave di una passkey viene creata all’interno dello StrongBox o del TEE e non può mai uscirne. Nemmeno KeltKey può leggerla, quindi non può essere salvata in un file o in un database, registrata in un log o copiata negli appunti.</string>
     <string name="app_privacy_passkeys_counter">A ogni accesso, il sito riceve il contatore di firme della passkey, che gli indica quante volte questa passkey è stata usata con esso. Ogni passkey ha il proprio contatore, quindi i siti non possono collegare tra loro le tue passkey tramite esso.</string>
@@ -483,7 +483,7 @@
     <string name="app_privacy_controller_self">Se installi e usi KeltKey tu stesso, privatamente o per la tua attività professionale, decidi solo tu come viene usata. Per l’uso privato il GDPR non si applica; per la tua attività professionale sei tu il titolare del trattamento.</string>
     <string name="app_privacy_controller_org">Se usi KeltKey per un’organizzazione, ad esempio per il tuo datore di lavoro, quell’organizzazione è responsabile di tale uso ai sensi del GDPR. Chiedile la sua informativa sulla privacy.</string>
     <string name="app_privacy_changes_heading">Modifiche</string>
-    <string name="app_privacy_updated">Ultimo aggiornamento: 26 novembre 2026</string>
+    <string name="app_privacy_updated">Ultimo aggiornamento: 1 dicembre 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Consenti</string>
@@ -516,4 +516,46 @@
     <string name="tee_gate_heading">TEE non disponibile</string>
     <string name="tee_gate">%1$s ha bisogno del Trusted Execution Environment (TEE) di questo telefono per conservare in sicurezza le chiavi delle passkey e dei codici TOTP. Su questo telefono il TEE non ha superato il test che %1$s esegue all’avvio, quindi non è possibile usare %1$s.</string>
     <string name="tee_gate_hint">%1$s ripete il test al prossimo avvio, ad esempio dopo che hai riavviato il telefono. Se il test continua a non riuscire, verifica se è disponibile un aggiornamento di Android o chiedi al produttore del telefono se il suo TEE funziona come richiesto da Android.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Accedi e scarica l’elenco delle app aggiornato di %1$s</string>
+    <string name="prompt_create_app_title">Crea la passkey e scarica l’elenco delle app di %1$s</string>
+    <string name="app_check_downloading">Download dell’elenco delle app di %1$s in corso…</string>
+    <string name="app_check_notification_channel">Richieste di passkey dalle app</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">«%1$s» vuole usare le passkey per %2$d sito.</item>
+        <item quantity="many">«%1$s» vuole usare le passkey per %2$d di siti.</item>
+        <item quantity="other">«%1$s» vuole usare le passkey per %2$d siti.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">«%1$s» vuole usare le passkey per più di %2$d sito.</item>
+        <item quantity="many">«%1$s» vuole usare le passkey per più di %2$d di siti.</item>
+        <item quantity="other">«%1$s» vuole usare le passkey per più di %2$d siti.</item>
+    </plurals>
+    <string name="app_check_notification_action">Controlla</string>
+    <string name="app_check_dialog_title">«%1$s» vuole usare le passkey</string>
+    <string name="app_check_dialog_hint">È raro che un’app chieda le passkey di più di un sito. Assicurati di aspettarti che «%1$s» usi ognuno di questi siti.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">«%1$s» ha chiesto le passkey di %2$d sito. Potrebbe cercare di scoprire quali account hai. Se non te lo aspettavi, valuta di disinstallare l’app.</item>
+        <item quantity="many">«%1$s» ha chiesto le passkey di %2$d di siti. Potrebbe cercare di scoprire quali account hai. Se non te lo aspettavi, valuta di disinstallare l’app.</item>
+        <item quantity="other">«%1$s» ha chiesto le passkey di %2$d siti. Potrebbe cercare di scoprire quali account hai. Se non te lo aspettavi, valuta di disinstallare l’app.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">«%1$s» ha chiesto le passkey di più di %2$d sito. Potrebbe cercare di scoprire quali account hai. Se non te lo aspettavi, valuta di disinstallare l’app.</item>
+        <item quantity="many">«%1$s» ha chiesto le passkey di più di %2$d di siti. Potrebbe cercare di scoprire quali account hai. Se non te lo aspettavi, valuta di disinstallare l’app.</item>
+        <item quantity="other">«%1$s» ha chiesto le passkey di più di %2$d siti. Potrebbe cercare di scoprire quali account hai. Se non te lo aspettavi, valuta di disinstallare l’app.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Per consentire a «%1$s» di usare le tue passkey per i siti qui sotto, %2$s scarica l’elenco delle app di ogni sito e verifica che indichi «%1$s». %2$s conserva gli elenchi sul tuo telefono e scarica di nuovo l’elenco di un sito ogni volta che un’app usa una passkey per quel sito. L’elenco delle app di un sito è il file /.well-known/assetlinks.json su quel sito.</string>
+    <string name="reject">Rifiuta</string>
+    <string name="app_check_result_ok">«%1$s» ora può usare la tua passkey per %2$s.</string>
+    <string name="app_check_result_refused">%1$s non indica «%2$s» come propria app.</string>
+    <string name="notifications_step_heading">Notifiche</string>
+    <string name="notifications_step_text">Consenti le notifiche per permettere a %1$s di avvisarti quando un’app chiede una passkey.</string>
+    <string name="not_now">Non ora</string>
+    <string name="settings_notifications_on">Notifiche attive.</string>
+    <string name="settings_notifications_off">Notifiche non attive. %1$s non può avvisarti quando un’app chiede una passkey.</string>
+    <string name="settings_notifications_enable">Attiva notifiche</string>
+    <string name="settings_notifications_explanation">%1$s ha bisogno delle notifiche per avvisarti quando un’app chiede una passkey.</string>
+    <string name="settings_open_notification_settings">Apri impostazioni notifiche</string>
+    <string name="nav_settings_notifications_off">Impostazioni, notifiche non attive</string>
 </resources>

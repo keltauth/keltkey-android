@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Mantén el gestor de contrasenyes com a «Servei preferit».\n2. Activa %1$s a «Serveis addicionals».</string>
     <string name="open_passkey_settings">Obre la configuració de claus d’accés</string>
     <string name="settings_fallback">Obre Configuració › Contrasenyes, claus d’accés i comptes.</string>
-    <string name="status_enabled">Activat.</string>
-    <string name="status_disabled">Desactivat. Activa %1$s a la configuració de claus d’accés d’Android.</string>
-    <string name="status_unknown">Estat desconegut: assegura’t que %1$s estigui activat a la configuració de claus d’accés d’Android.</string>
+    <string name="status_enabled">Claus d’accés activades.</string>
+    <string name="status_disabled">Claus d’accés desactivades. Activa %1$s a la configuració de claus d’accés d’Android.</string>
+    <string name="status_unknown">Claus d’accés: estat desconegut. Assegura’t que %1$s estigui activat a la configuració de claus d’accés d’Android.</string>
     <string name="onboarding_service_limit">Android només permet un nombre limitat de serveis activats (normalment 5, inclòs el servei preferit). Si no pots activar KeltKey, desactiva algun servei que no utilitzis.</string>
     <string name="onboarding_not_preferred">No defineixis %1$s com a servei preferit: no pot emplenar contrasenyes.</string>
     <string name="onboarding_create_heading">Creació d’una clau d’accés en aquest telèfon</string>
@@ -444,7 +444,7 @@
     <string name="app_privacy_phone_codes_heading">Dades dels codis</string>
     <string name="app_privacy_phone_codes">Per a un codi TOTP, KeltKey desa les dades següents al teu telèfon, fora del StrongBox o del TEE: l’emissor, el nom del compte, el nom, el domini i la icona, la configuració del codi (algorisme, dígits, període), com es va afegir (càmera, galeria, compartit, introduït o importat), si la seva clau es desa al StrongBox o al TEE, i les mateixes tres dates que per a una clau d’accés.</string>
     <string name="app_privacy_phone_settings_heading">Configuració i altres dades de l’aplicació</string>
-    <string name="app_privacy_phone_settings">KeltKey també desa la teva configuració i alguns estats propis: el text que vas confirmar en configurar KeltKey i quan, si ja ha demanat accés a la càmera, la compilació d’Android del teu telèfon, si StrongBox funciona al teu telèfon, quan s’ha d’esborrar del porta-retalls un codi copiat, si demana confirmació abans de baixar una icona de lloc web, per a quins llocs web i aplicacions has permès a KeltKey baixar la llista d’aplicacions del lloc web i si s’han creat claus d’accés des de l’última vegada que va avisar de noves claus d’accés sense icona de lloc web.</string>
+    <string name="app_privacy_phone_settings">KeltKey també desa la teva configuració i alguns estats propis: el text que vas confirmar en configurar KeltKey i quan, si ja ha demanat accés a la càmera i permís per mostrar notificacions, la compilació d’Android del teu telèfon, si StrongBox funciona al teu telèfon, quan s’ha d’esborrar del porta-retalls un codi copiat, si demana confirmació abans de baixar una icona de lloc web, l’última llista d’aplicacions que ha baixat de cada lloc web, quines aplicacions han demanat claus d’accés que tens, per a quins llocs web i quan, fins que les comprovis o les rebutgis (per poder mostrar una notificació per aplicació, deixar-te comprovar una aplicació així i avisar-te d’una aplicació que demana claus de molts llocs web), i si s’han creat claus d’accés des de l’última vegada que va avisar de noves claus d’accés sense icona de lloc web.</string>
     <string name="app_privacy_phone_deletion_heading">Còpia de seguretat i eliminació</string>
     <string name="app_privacy_phone_backup">La còpia de seguretat d’aplicacions i la transferència a un altre dispositiu estan desactivades per a KeltKey, de manera que cap d’aquestes dades no es copia a una còpia de seguretat al núvol ni a un altre telèfon. Si desinstal·les KeltKey o fas servir «Esborra emmagatzematge» a l’aplicació, s’eliminen totes, i amb elles les claus al StrongBox o al TEE. Ningú no les pot recuperar, ni tan sols el desenvolupador. Per tant, assegura’t que pots iniciar la sessió d’una altra manera a cada compte que fas servir amb KeltKey.</string>
     <string name="app_privacy_phone_trash">Una entrada que mous a la paperera se suprimeix definitivament al cap de 30 dies, o immediatament si toques «Suprimeix ara».</string>
@@ -457,7 +457,7 @@
     <string name="app_privacy_network_icons_code">marques la casella de baixada després de desar un codi o mentre n’edites el domini</string>
     <string name="app_privacy_network_icons_where">En cadascun d’aquests casos, la baixada va al servidor indicat on la demanes: al quadre de diàleg o, si has omès la confirmació, el lloc web o el domini que es mostra als detalls de l’entrada. KeltKey també pot provar-ne el domini principal (example.com per a login.example.com) i, com faria un navegador, qualsevol servidor al qual aquest lloc web el remeti.</string>
     <string name="app_privacy_network_assetlinks_heading">Comprovació d’una aplicació</string>
-    <string name="app_privacy_network_assetlinks">Quan una aplicació (no un navegador) vol crear o utilitzar una clau d’accés, KeltKey pregunta si pot baixar la llista d’aplicacions del lloc web per comprovar que l’aplicació pertany al lloc web. Si toques «Permet», KeltKey baixa la llista ara i cada vegada que aquesta aplicació crea o utilitza una clau d’accés per a aquest lloc web, fins que restableixis les comprovacions d’aplicacions permeses a la pestanya Configuració de KeltKey. La llista és el fitxer https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); no se segueixen les redireccions. Per mostrar-te el nom de l’aplicació a la pregunta, KeltKey l’obté d’Android; no desa el nom, i no desa ni envia res sobre les altres aplicacions teves.</string>
+    <string name="app_privacy_network_assetlinks">Quan una aplicació (no un navegador) vol crear o utilitzar una clau d’accés, KeltKey baixa la llista d’aplicacions del lloc web després que confirmis amb l’empremta digital, la cara o el bloqueig de pantalla, per comprovar que l’aplicació pertany al lloc web; si la nova llista no inclou l’aplicació, KeltKey no crea ni utilitza la clau d’accés. KeltKey desa la llista d’aplicacions de cada lloc web al teu telèfon, la substitueix en cada baixada i la fa servir per decidir a quines aplicacions ofereix les claus d’accés d’un lloc web. Quan una aplicació que la llista desada no inclou demana una clau d’accés que tens, KeltKey no li ofereix res i et pot mostrar una notificació que indica l’aplicació i el nombre de llocs web per als quals ha demanat claus; KeltKey només baixa les llistes d’aplicacions d’aquests llocs web si toques «Comprova» i després «Baixa». La llista és el fitxer https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); no se segueixen les redireccions. Per mostrar-te el nom de l’aplicació, KeltKey l’obté d’Android; no desa el nom. Desa el nom del paquet i l’empremta digital del certificat de signatura d’una aplicació que ha demanat una clau d’accés que tens, tal com es descriu a «Configuració i altres dades de l’aplicació», i no desa ni envia res sobre les altres aplicacions teves.</string>
     <string name="app_privacy_passkeys_heading">Com tracta KeltKey les claus d’accés</string>
     <string name="app_privacy_passkeys_key">La clau privada d’una clau d’accés es crea dins del StrongBox o del TEE i no en pot sortir mai. Ni tan sols KeltKey la pot llegir, de manera que no es pot desar en cap fitxer ni base de dades, escriure en un registre ni copiar al porta-retalls.</string>
     <string name="app_privacy_passkeys_counter">A cada inici de sessió, el lloc web rep el comptador de signatures de la clau d’accés, que li indica quantes vegades s’ha fet servir aquesta clau d’accés amb ell. Cada clau d’accés té el seu propi comptador, de manera que els llocs web no poden relacionar les teves claus d’accés a través d’aquest comptador.</string>
@@ -483,7 +483,7 @@
     <string name="app_privacy_controller_self">Si instal·les i fas servir KeltKey tu mateix, de manera privada o per a la teva pròpia activitat professional, només tu decideixes com es fa servir. Per a l’ús privat, el RGPD no s’aplica; per a la teva pròpia activitat professional, tu ets el responsable del tractament.</string>
     <string name="app_privacy_controller_org">Si fas servir KeltKey per a una organització, per exemple per a la teva empresa, aquesta organització és responsable d’aquest ús segons el RGPD. Demana-li la seva informació sobre privadesa.</string>
     <string name="app_privacy_changes_heading">Canvis</string>
-    <string name="app_privacy_updated">Última actualització: 26 de novembre de 2026</string>
+    <string name="app_privacy_updated">Última actualització: 1 de desembre de 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permet</string>
@@ -516,4 +516,46 @@
     <string name="tee_gate_heading">TEE no disponible</string>
     <string name="tee_gate">%1$s necessita l’entorn d’execució de confiança (TEE) d’aquest telèfon per desar de manera segura les claus criptogràfiques de les claus d’accés i dels codis TOTP. En aquest telèfon, el TEE no ha superat la prova que %1$s fa quan s’inicia, de manera que no es pot utilitzar %1$s.</string>
     <string name="tee_gate_hint">%1$s torna a fer la prova la propera vegada que s’inicia, per exemple, després que reiniciïs el telèfon. Si la prova continua fallant, cerca actualitzacions d’Android o pregunta al fabricant del telèfon si el seu TEE funciona tal com requereix Android.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Inicia la sessió i baixa la llista d’aplicacions actual de %1$s</string>
+    <string name="prompt_create_app_title">Crea una clau d’accés i baixa la llista d’aplicacions de %1$s</string>
+    <string name="app_check_downloading">S’està baixant la llista d’aplicacions de %1$s…</string>
+    <string name="app_check_notification_channel">Sol·licituds de claus d’accés d’aplicacions</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">«%1$s» vol utilitzar claus d’accés per a %2$d lloc web.</item>
+        <item quantity="many">«%1$s» vol utilitzar claus d’accés per a %2$d de llocs web.</item>
+        <item quantity="other">«%1$s» vol utilitzar claus d’accés per a %2$d llocs web.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">«%1$s» vol utilitzar claus d’accés per a més de %2$d lloc web.</item>
+        <item quantity="many">«%1$s» vol utilitzar claus d’accés per a més de %2$d de llocs web.</item>
+        <item quantity="other">«%1$s» vol utilitzar claus d’accés per a més de %2$d llocs web.</item>
+    </plurals>
+    <string name="app_check_notification_action">Comprova</string>
+    <string name="app_check_dialog_title">«%1$s» vol utilitzar claus d’accés</string>
+    <string name="app_check_dialog_hint">Les aplicacions rarament demanen claus d’accés de més d’un lloc web. Assegura’t que esperes que «%1$s» utilitzi cadascun d’aquests llocs web.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">«%1$s» ha demanat claus d’accés de %2$d lloc web. Potser intenta esbrinar quins comptes tens. Si no t’ho esperaves, planteja’t desinstal·lar l’aplicació.</item>
+        <item quantity="many">«%1$s» ha demanat claus d’accés de %2$d de llocs web. Potser intenta esbrinar quins comptes tens. Si no t’ho esperaves, planteja’t desinstal·lar l’aplicació.</item>
+        <item quantity="other">«%1$s» ha demanat claus d’accés de %2$d llocs web. Potser intenta esbrinar quins comptes tens. Si no t’ho esperaves, planteja’t desinstal·lar l’aplicació.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">«%1$s» ha demanat claus d’accés de més de %2$d lloc web. Potser intenta esbrinar quins comptes tens. Si no t’ho esperaves, planteja’t desinstal·lar l’aplicació.</item>
+        <item quantity="many">«%1$s» ha demanat claus d’accés de més de %2$d de llocs web. Potser intenta esbrinar quins comptes tens. Si no t’ho esperaves, planteja’t desinstal·lar l’aplicació.</item>
+        <item quantity="other">«%1$s» ha demanat claus d’accés de més de %2$d llocs web. Potser intenta esbrinar quins comptes tens. Si no t’ho esperaves, planteja’t desinstal·lar l’aplicació.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Perquè «%1$s» pugui utilitzar les teves claus d’accés per als llocs web següents, %2$s baixa la llista d’aplicacions de cada lloc web i comprova que hi figuri «%1$s». %2$s desa les llistes al teu telèfon i torna a baixar la llista d’un lloc web cada vegada que una aplicació utilitza una clau d’accés per a aquest lloc web. La llista d’aplicacions d’un lloc web és el fitxer /.well-known/assetlinks.json d’aquest lloc web.</string>
+    <string name="reject">Rebutja</string>
+    <string name="app_check_result_ok">«%1$s» ja pot utilitzar la teva clau d’accés per a %2$s.</string>
+    <string name="app_check_result_refused">%1$s no indica «%2$s» com a aplicació seva.</string>
+    <string name="notifications_step_heading">Notificacions</string>
+    <string name="notifications_step_text">Permet les notificacions perquè %1$s et pugui avisar quan una aplicació demani una clau d’accés.</string>
+    <string name="not_now">Ara no</string>
+    <string name="settings_notifications_on">Notificacions activades.</string>
+    <string name="settings_notifications_off">Notificacions desactivades. %1$s no et pot avisar quan una aplicació demani una clau d’accés.</string>
+    <string name="settings_notifications_enable">Activa les notificacions</string>
+    <string name="settings_notifications_explanation">%1$s necessita les notificacions per poder avisar-te quan una aplicació demani una clau d’accés.</string>
+    <string name="settings_open_notification_settings">Obre la configuració de notificacions</string>
+    <string name="nav_settings_notifications_off">Configuració, notificacions desactivades</string>
 </resources>

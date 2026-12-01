@@ -58,9 +58,9 @@
     <string name="onboarding_setup_steps">1. Tetap gunakan pengelola sandi Anda sebagai “Layanan pilihan”.\n2. Aktifkan %1$s di “Layanan tambahan”.</string>
     <string name="open_passkey_settings">Buka setelan kunci sandi</string>
     <string name="settings_fallback">Buka Setelan › Sandi, kunci sandi &amp; akun.</string>
-    <string name="status_enabled">Aktif.</string>
-    <string name="status_disabled">Nonaktif. Aktifkan %1$s di setelan kunci sandi Android.</string>
-    <string name="status_unknown">Status tidak diketahui: pastikan %1$s aktif di setelan kunci sandi Android.</string>
+    <string name="status_enabled">Kunci sandi aktif.</string>
+    <string name="status_disabled">Kunci sandi nonaktif. Aktifkan %1$s di setelan kunci sandi Android.</string>
+    <string name="status_unknown">Kunci sandi: status tidak diketahui. Pastikan %1$s aktif di setelan kunci sandi Android.</string>
     <string name="onboarding_service_limit">Android hanya mengizinkan sejumlah layanan aktif yang terbatas (biasanya 5, termasuk Layanan pilihan). Jika Anda tidak dapat mengaktifkan KeltKey, nonaktifkan layanan yang tidak Anda gunakan.</string>
     <string name="onboarding_not_preferred">Jangan jadikan %1$s sebagai Layanan pilihan Anda: aplikasi ini tidak dapat mengisi sandi.</string>
     <string name="onboarding_create_heading">Membuat kunci sandi di ponsel ini</string>
@@ -416,7 +416,7 @@
     <string name="app_privacy_phone_codes_heading">Data kode</string>
     <string name="app_privacy_phone_codes">Untuk kode TOTP, KeltKey menyimpan data berikut di ponsel Anda, di luar StrongBox atau TEE: penerbit, nama akun, nama, domain, dan ikon, setelan kode (algoritma, digit, periode), cara kode ditambahkan (kamera, galeri, dibagikan, diketik, atau diimpor), apakah kuncinya disimpan di StrongBox atau TEE, serta tiga waktu yang sama seperti untuk kunci sandi.</string>
     <string name="app_privacy_phone_settings_heading">Setelan dan data aplikasi lainnya</string>
-    <string name="app_privacy_phone_settings">KeltKey juga menyimpan setelan Anda dan beberapa status miliknya sendiri: teks yang Anda konfirmasi saat menyiapkan KeltKey beserta waktunya, apakah KeltKey sudah meminta akses kamera, build Android ponsel Anda, apakah StrongBox berfungsi di ponsel Anda, kapan kode yang disalin harus dihapus dari papan klip, apakah KeltKey meminta konfirmasi sebelum mendownload ikon situs, untuk situs dan aplikasi mana Anda mengizinkan KeltKey mendownload daftar aplikasi situs, dan apakah kunci sandi telah dibuat sejak terakhir kali KeltKey memberi tahu tentang kunci sandi baru tanpa ikon situs.</string>
+    <string name="app_privacy_phone_settings">KeltKey juga menyimpan setelan Anda dan beberapa status miliknya sendiri: teks yang Anda konfirmasi saat menyiapkan KeltKey beserta waktunya, apakah KeltKey sudah meminta akses kamera dan izin untuk menampilkan notifikasi, build Android ponsel Anda, apakah StrongBox berfungsi di ponsel Anda, kapan kode yang disalin harus dihapus dari papan klip, apakah KeltKey meminta konfirmasi sebelum mendownload ikon situs, daftar aplikasi yang terakhir didownload untuk setiap situs, aplikasi mana yang meminta kunci sandi yang Anda miliki, untuk situs mana dan kapan, hingga Anda memeriksa atau menolaknya (agar KeltKey dapat menampilkan satu notifikasi per aplikasi, memungkinkan Anda memeriksa aplikasi semacam itu, dan memperingatkan Anda tentang aplikasi yang meminta banyak situs), dan apakah kunci sandi telah dibuat sejak terakhir kali KeltKey memberi tahu tentang kunci sandi baru tanpa ikon situs.</string>
     <string name="app_privacy_phone_deletion_heading">Pencadangan dan penghapusan</string>
     <string name="app_privacy_phone_backup">Pencadangan aplikasi dan transfer perangkat dinonaktifkan untuk KeltKey, sehingga tidak ada data ini yang disalin ke cadangan cloud atau ke ponsel lain. Meng-uninstal KeltKey atau menggunakan “Hapus penyimpanan” untuk aplikasi ini akan menghapus semuanya, beserta kunci di StrongBox atau TEE. Tidak ada yang dapat memulihkannya, bahkan developer sekalipun. Jadi, pastikan Anda dapat login ke setiap akun yang Anda gunakan dengan KeltKey dengan cara lain.</string>
     <string name="app_privacy_phone_trash">Entri yang Anda pindahkan ke sampah dihapus secara permanen setelah 30 hari, atau seketika jika Anda mengetuk “Hapus sekarang”.</string>
@@ -429,7 +429,7 @@
     <string name="app_privacy_network_icons_code">mencentang kotak download setelah menyimpan kode atau saat mengedit domainnya</string>
     <string name="app_privacy_network_icons_where">Dalam setiap kasus ini, download ditujukan ke server yang disebutkan di tempat Anda memintanya: di dialog atau, jika Anda melewati konfirmasi, situs atau domain yang ditampilkan di detail entri. KeltKey juga dapat mencoba domain induknya (example.com untuk login.example.com) dan, seperti yang dilakukan browser, server mana pun yang dirujuk oleh situs tersebut.</string>
     <string name="app_privacy_network_assetlinks_heading">Memeriksa aplikasi</string>
-    <string name="app_privacy_network_assetlinks">Saat aplikasi (bukan browser) ingin membuat atau menggunakan kunci sandi, KeltKey menanyakan apakah KeltKey boleh mendownload daftar aplikasi situs untuk memeriksa bahwa aplikasi itu milik situs tersebut. Jika Anda mengetuk “Izinkan”, KeltKey mendownload daftar tersebut sekarang dan setiap kali aplikasi ini membuat atau menggunakan kunci sandi untuk situs ini, hingga Anda mereset pemeriksaan aplikasi yang diizinkan di tab Setelan KeltKey. Daftar tersebut adalah file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); pengalihan tidak diikuti. Untuk menampilkan nama aplikasi dalam pertanyaan, KeltKey mendapatkannya dari Android; KeltKey tidak menyimpan nama tersebut, dan tidak menyimpan atau mengirim apa pun tentang aplikasi Anda yang lain.</string>
+    <string name="app_privacy_network_assetlinks">Saat aplikasi (bukan browser) ingin membuat atau menggunakan kunci sandi, KeltKey mendownload daftar aplikasi situs setelah Anda mengonfirmasi dengan sidik jari, wajah, atau kunci layar, untuk memeriksa bahwa aplikasi itu milik situs tersebut; jika daftar baru tidak menyebutkan aplikasi itu, KeltKey tidak membuat atau menggunakan kunci sandi. KeltKey menyimpan daftar aplikasi setiap situs di ponsel Anda, menggantinya pada setiap download, dan menggunakannya untuk memutuskan aplikasi mana yang ditawari kunci sandi suatu situs. Saat aplikasi yang tidak disebutkan dalam daftar tersimpan meminta kunci sandi yang Anda miliki, KeltKey tidak menawarkan apa pun kepadanya dan dapat menampilkan notifikasi yang menyebutkan aplikasi tersebut dan jumlah situs yang dimintanya; KeltKey hanya mendownload daftar aplikasi situs-situs tersebut jika Anda mengetuk “Periksa” lalu “Download”. Daftar tersebut adalah file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); pengalihan tidak diikuti. Untuk menampilkan nama aplikasi, KeltKey mendapatkannya dari Android; KeltKey tidak menyimpan nama tersebut. KeltKey menyimpan nama paket dan sidik jari sertifikat penandatanganan aplikasi yang meminta kunci sandi yang Anda miliki, seperti yang dijelaskan di “Setelan dan data aplikasi lainnya”, dan tidak menyimpan atau mengirim apa pun tentang aplikasi Anda yang lain.</string>
     <string name="app_privacy_passkeys_heading">Cara KeltKey menangani kunci sandi</string>
     <string name="app_privacy_passkeys_key">Kunci pribadi kunci sandi dibuat di dalam StrongBox atau TEE dan tidak pernah dapat keluar dari sana. Bahkan KeltKey tidak dapat membacanya, sehingga kunci ini tidak dapat disimpan di file atau database, dicatat dalam log, atau disalin ke papan klip.</string>
     <string name="app_privacy_passkeys_counter">Pada setiap login, situs menerima penghitung tanda tangan kunci sandi, yang memberi tahu seberapa sering kunci sandi ini telah digunakan di situs tersebut. Setiap kunci sandi memiliki penghitungnya sendiri, sehingga situs tidak dapat menghubungkan kunci sandi Anda satu sama lain melaluinya.</string>
@@ -455,7 +455,7 @@
     <string name="app_privacy_controller_self">Jika Anda sendiri yang menginstal dan menggunakan KeltKey, untuk keperluan pribadi atau untuk usaha Anda sendiri, hanya Anda yang menentukan cara aplikasi digunakan. Untuk penggunaan pribadi, GDPR tidak berlaku; untuk usaha Anda sendiri, Andalah pengendali datanya.</string>
     <string name="app_privacy_controller_org">Jika Anda menggunakan KeltKey untuk suatu organisasi, misalnya untuk pemberi kerja Anda, organisasi tersebut bertanggung jawab atas penggunaan itu menurut GDPR. Mintalah informasi privasi dari organisasi tersebut.</string>
     <string name="app_privacy_changes_heading">Perubahan</string>
-    <string name="app_privacy_updated">Terakhir diperbarui: 26 November 2026</string>
+    <string name="app_privacy_updated">Terakhir diperbarui: 1 Desember 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Izinkan</string>
@@ -486,4 +486,38 @@
     <string name="tee_gate_heading">TEE tidak tersedia</string>
     <string name="tee_gate">%1$s memerlukan Trusted Execution Environment (TEE) ponsel ini untuk menyimpan kunci pribadi kunci sandi dan kunci rahasia kode TOTP dengan aman. Di ponsel ini, TEE tidak lulus pengujian yang dijalankan %1$s saat dimulai, sehingga %1$s tidak dapat digunakan.</string>
     <string name="tee_gate_hint">%1$s akan menjalankan pengujian lagi saat dimulai berikutnya, misalnya setelah Anda memulai ulang ponsel. Jika pengujian terus gagal, periksa update Android atau tanyakan kepada produsen ponsel apakah TEE ponsel berfungsi sesuai persyaratan Android.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Login dan download daftar aplikasi terbaru untuk %1$s</string>
+    <string name="prompt_create_app_title">Buat kunci sandi dan download daftar aplikasi untuk %1$s</string>
+    <string name="app_check_downloading">Mendownload daftar aplikasi %1$s…</string>
+    <string name="app_check_notification_channel">Permintaan kunci sandi dari aplikasi</string>
+    <plurals name="app_check_notification">
+        <item quantity="other">“%1$s” ingin menggunakan kunci sandi untuk %2$d situs.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="other">“%1$s” ingin menggunakan kunci sandi untuk lebih dari %2$d situs.</item>
+    </plurals>
+    <string name="app_check_notification_action">Periksa</string>
+    <string name="app_check_dialog_title">“%1$s” ingin menggunakan kunci sandi</string>
+    <string name="app_check_dialog_hint">Aplikasi jarang meminta kunci sandi untuk lebih dari satu situs. Pastikan Anda memang mengharapkan “%1$s” menggunakan setiap situs ini.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="other">“%1$s” meminta kunci sandi untuk %2$d situs. Aplikasi ini mungkin mencoba mencari tahu akun apa saja yang Anda miliki. Jika hal ini tidak terduga, pertimbangkan untuk meng-uninstal aplikasi ini.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="other">“%1$s” meminta kunci sandi untuk lebih dari %2$d situs. Aplikasi ini mungkin mencoba mencari tahu akun apa saja yang Anda miliki. Jika hal ini tidak terduga, pertimbangkan untuk meng-uninstal aplikasi ini.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Agar “%1$s” dapat menggunakan kunci sandi Anda untuk situs di bawah, %2$s mendownload daftar aplikasi setiap situs dan memeriksa bahwa daftar itu menyebutkan “%1$s”. %2$s menyimpan daftar tersebut di ponsel Anda dan mendownload ulang daftar suatu situs setiap kali aplikasi menggunakan kunci sandi untuk situs tersebut. Daftar aplikasi suatu situs adalah file /.well-known/assetlinks.json di situs tersebut.</string>
+    <string name="reject">Tolak</string>
+    <string name="app_check_result_ok">“%1$s” kini dapat menggunakan kunci sandi Anda untuk %2$s.</string>
+    <string name="app_check_result_refused">%1$s tidak menyebutkan “%2$s” sebagai aplikasinya.</string>
+    <string name="notifications_step_heading">Notifikasi</string>
+    <string name="notifications_step_text">Izinkan notifikasi agar %1$s dapat memberi tahu Anda saat aplikasi menginginkan kunci sandi.</string>
+    <string name="not_now">Lain kali</string>
+    <string name="settings_notifications_on">Notifikasi aktif.</string>
+    <string name="settings_notifications_off">Notifikasi nonaktif. %1$s tidak dapat memberi tahu Anda saat aplikasi menginginkan kunci sandi.</string>
+    <string name="settings_notifications_enable">Aktifkan notifikasi</string>
+    <string name="settings_notifications_explanation">%1$s memerlukan notifikasi agar dapat memberi tahu Anda saat aplikasi menginginkan kunci sandi.</string>
+    <string name="settings_open_notification_settings">Buka setelan notifikasi</string>
+    <string name="nav_settings_notifications_off">Setelan, notifikasi nonaktif</string>
 </resources>

@@ -57,9 +57,9 @@
     <string name="onboarding_setup_steps">1. Pozostaw swojego menedżera haseł w sekcji „Preferowana usługa”.\n2. Włącz %1$s w sekcji „Usługi dodatkowe”.</string>
     <string name="open_passkey_settings">Otwórz ustawienia kluczy dostępu</string>
     <string name="settings_fallback">Otwórz Ustawienia › Hasła, klucze dostępu i konta.</string>
-    <string name="status_enabled">Włączony.</string>
-    <string name="status_disabled">Wyłączony. Włącz %1$s w ustawieniach kluczy dostępu Androida.</string>
-    <string name="status_unknown">Stan nieznany: upewnij się, że %1$s jest włączony w ustawieniach kluczy dostępu Androida.</string>
+    <string name="status_enabled">Klucze dostępu włączone.</string>
+    <string name="status_disabled">Klucze dostępu wyłączone. Włącz %1$s w ustawieniach kluczy dostępu Androida.</string>
+    <string name="status_unknown">Klucze dostępu: stan nieznany. Upewnij się, że %1$s jest włączony w ustawieniach kluczy dostępu Androida.</string>
     <string name="onboarding_service_limit">Android pozwala włączyć tylko ograniczoną liczbę usług (zwykle 5, łącznie z preferowaną). Jeśli nie możesz włączyć KeltKey, wyłącz usługę, której nie używasz.</string>
     <string name="onboarding_not_preferred">Nie ustawiaj %1$s jako preferowanej usługi: nie potrafi wypełniać haseł.</string>
     <string name="onboarding_create_heading">Tworzenie klucza dostępu na tym telefonie</string>
@@ -460,7 +460,7 @@
     <string name="app_privacy_phone_codes_heading">Dane kodów</string>
     <string name="app_privacy_phone_codes">W przypadku kodu TOTP KeltKey zapisuje na Twoim telefonie, poza modułem StrongBox lub TEE, następujące dane: wydawcę, nazwę konta, nazwę, domenę i ikonę, ustawienia kodu (algorytm, cyfry, okres), sposób dodania (aparat, galeria, udostępniony, wpisany lub zaimportowany), informację, czy jego klucz jest przechowywany w module StrongBox czy w TEE, oraz te same trzy znaczniki czasu co w przypadku klucza dostępu.</string>
     <string name="app_privacy_phone_settings_heading">Ustawienia i inne dane aplikacji</string>
-    <string name="app_privacy_phone_settings">KeltKey zapisuje też Twoje ustawienia i kilka własnych stanów: tekst potwierdzony podczas konfigurowania KeltKey i czas potwierdzenia, czy aplikacja prosiła już o dostęp do aparatu, kompilację Androida na Twoim telefonie, czy StrongBox działa na Twoim telefonie, kiedy usunąć skopiowany kod ze schowka, czy prosi o potwierdzenie przed pobraniem ikony strony, dla których stron i aplikacji KeltKey ma Twoje zezwolenie na pobieranie listy aplikacji strony oraz czy utworzono klucze dostępu, odkąd KeltKey ostatnio wskazał nowe klucze dostępu bez ikony strony.</string>
+    <string name="app_privacy_phone_settings">KeltKey zapisuje też Twoje ustawienia i kilka własnych stanów: tekst potwierdzony podczas konfigurowania KeltKey i czas potwierdzenia, czy aplikacja prosiła już o dostęp do aparatu i o zgodę na wyświetlanie powiadomień, kompilację Androida na Twoim telefonie, czy StrongBox działa na Twoim telefonie, kiedy usunąć skopiowany kod ze schowka, czy prosi o potwierdzenie przed pobraniem ikony strony, ostatnio pobraną listę aplikacji każdej strony, które aplikacje prosiły o klucze dostępu, które masz, dla których stron i kiedy, do czasu, aż je sprawdzisz lub odrzucisz (aby móc pokazać jedno powiadomienie na aplikację, pozwolić Ci sprawdzić taką aplikację i ostrzec Cię przed aplikacją, która prosi o klucze wielu stron), oraz czy utworzono klucze dostępu, odkąd KeltKey ostatnio wskazał nowe klucze dostępu bez ikony strony.</string>
     <string name="app_privacy_phone_deletion_heading">Kopia zapasowa i usuwanie</string>
     <string name="app_privacy_phone_backup">Kopia zapasowa aplikacji i przenoszenie danych na nowe urządzenie są wyłączone dla KeltKey, więc żadne z tych danych nie są kopiowane do kopii zapasowej w chmurze ani na inny telefon. Odinstalowanie KeltKey lub użycie dla tej aplikacji opcji „Wyczyść pamięć wewnętrzną” usuwa je wszystkie, a wraz z nimi klucze w module StrongBox lub w TEE. Nikt nie może ich przywrócić, nawet deweloper. Dlatego upewnij się, że możesz zalogować się w inny sposób na każde konto, którego używasz z KeltKey.</string>
     <string name="app_privacy_phone_trash">Wpis przeniesiony do kosza jest usuwany na stałe po 30 dniach albo od razu, jeśli klikniesz „Usuń teraz”.</string>
@@ -473,7 +473,7 @@
     <string name="app_privacy_network_icons_code">zaznaczysz pole pobierania po zapisaniu kodu lub podczas edytowania jego domeny</string>
     <string name="app_privacy_network_icons_where">W każdym z tych przypadków pobieranie trafia do serwera wskazanego tam, gdzie o nie prosisz: w oknie dialogowym lub, jeśli potwierdzenie jest pominięte, do strony lub domeny widocznej w szczegółach wpisu. KeltKey może też spróbować jej domeny nadrzędnej (example.com dla login.example.com) oraz, tak jak przeglądarka, każdego serwera, do którego ta strona go odeśle.</string>
     <string name="app_privacy_network_assetlinks_heading">Sprawdzanie aplikacji</string>
-    <string name="app_privacy_network_assetlinks">Gdy aplikacja (nie przeglądarka) chce utworzyć lub użyć klucza dostępu, KeltKey pyta, czy może pobrać listę aplikacji strony, aby sprawdzić, czy aplikacja należy do strony. Jeśli klikniesz „Zezwól”, KeltKey pobiera listę teraz i za każdym razem, gdy ta aplikacja tworzy lub używa klucza dostępu dla tej strony, dopóki nie zresetujesz dozwolonych sprawdzeń aplikacji na karcie Ustawienia w KeltKey. Lista to plik https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); przekierowania nie są wykonywane. Aby pokazać Ci nazwę aplikacji w pytaniu, KeltKey pobiera ją z Androida; nie zapisuje tej nazwy i nie zapisuje ani nie wysyła niczego o Twoich innych aplikacjach.</string>
+    <string name="app_privacy_network_assetlinks">Gdy aplikacja (nie przeglądarka) chce utworzyć lub użyć klucza dostępu, KeltKey pobiera listę aplikacji strony po Twoim potwierdzeniu odciskiem palca, twarzą lub blokadą ekranu, aby sprawdzić, czy aplikacja należy do strony; jeśli nowa lista nie wymienia aplikacji, KeltKey nie tworzy ani nie używa klucza dostępu. KeltKey przechowuje listę aplikacji każdej strony na Twoim telefonie, zastępuje ją przy każdym pobraniu i na jej podstawie decyduje, którym aplikacjom oferuje klucze dostępu danej strony. Gdy aplikacja, której zapisana lista nie wymienia, prosi o klucz dostępu, który masz, KeltKey nic jej nie oferuje i może pokazać Ci powiadomienie z nazwą aplikacji i liczbą stron, o których klucze prosiła; KeltKey pobiera listy aplikacji tych stron tylko wtedy, gdy klikniesz „Sprawdź”, a potem „Pobierz”. Lista to plik https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); przekierowania nie są wykonywane. Aby pokazać Ci nazwę aplikacji, KeltKey pobiera ją z Androida; nie zapisuje tej nazwy. Zapisuje nazwę pakietu i odcisk cyfrowy certyfikatu podpisującego aplikacji, która prosiła o klucz dostępu, który masz, jak opisano w sekcji „Ustawienia i inne dane aplikacji”, i nie zapisuje ani nie wysyła niczego o Twoich innych aplikacjach.</string>
     <string name="app_privacy_passkeys_heading">Jak KeltKey postępuje z kluczami dostępu</string>
     <string name="app_privacy_passkeys_key">Klucz prywatny klucza dostępu jest tworzony w module StrongBox lub w TEE i nigdy nie może go opuścić. Nawet KeltKey nie może go odczytać, dlatego nie można go zapisać w pliku ani bazie danych, zarejestrować w logach ani umieścić w schowku.</string>
     <string name="app_privacy_passkeys_counter">Przy każdym logowaniu strona otrzymuje licznik podpisów klucza dostępu, który informuje ją, ile razy ten klucz dostępu został na niej użyty. Każdy klucz dostępu ma własny licznik, więc strony nie mogą za jego pomocą powiązać ze sobą Twoich kluczy dostępu.</string>
@@ -499,7 +499,7 @@
     <string name="app_privacy_controller_self">Jeśli sam instalujesz KeltKey i z niego korzystasz, prywatnie lub na potrzeby własnej działalności, tylko Ty decydujesz, jak jest używany. Do użytku prywatnego RODO nie ma zastosowania; w przypadku własnej działalności to Ty jesteś administratorem.</string>
     <string name="app_privacy_controller_org">Jeśli korzystasz z KeltKey na potrzeby organizacji, na przykład swojego pracodawcy, za to korzystanie odpowiada w rozumieniu RODO ta organizacja. Poproś ją o jej informacje o prywatności.</string>
     <string name="app_privacy_changes_heading">Zmiany</string>
-    <string name="app_privacy_updated">Ostatnia aktualizacja: 26 listopada 2026</string>
+    <string name="app_privacy_updated">Ostatnia aktualizacja: 1 grudnia 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Zezwól</string>
@@ -533,4 +533,50 @@
     <string name="tee_gate_heading">Środowisko TEE jest niedostępne</string>
     <string name="tee_gate">Aplikacja %1$s potrzebuje zaufanego środowiska wykonawczego (TEE) tego telefonu, aby bezpiecznie przechowywać klucze prywatne kluczy dostępu i tajne klucze kodów TOTP. Na tym telefonie środowisko TEE nie przeszło testu, który aplikacja %1$s wykonuje przy uruchamianiu, dlatego nie można używać aplikacji %1$s.</string>
     <string name="tee_gate_hint">Aplikacja %1$s powtórzy test przy następnym uruchomieniu, na przykład gdy uruchomisz telefon ponownie. Jeśli test nadal będzie kończyć się niepowodzeniem, sprawdź, czy jest dostępna aktualizacja systemu Android, lub zapytaj producenta telefonu, czy jego środowisko TEE działa tak, jak wymaga tego Android.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Zaloguj się i pobierz aktualną listę aplikacji dla %1$s</string>
+    <string name="prompt_create_app_title">Utwórz klucz dostępu i pobierz listę aplikacji dla %1$s</string>
+    <string name="app_check_downloading">Pobieranie listy aplikacji strony %1$s…</string>
+    <string name="app_check_notification_channel">Prośby aplikacji o klucze dostępu</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">Aplikacja „%1$s” chce używać kluczy dostępu dla %2$d strony.</item>
+        <item quantity="few">Aplikacja „%1$s” chce używać kluczy dostępu dla %2$d stron.</item>
+        <item quantity="many">Aplikacja „%1$s” chce używać kluczy dostępu dla %2$d stron.</item>
+        <item quantity="other">Aplikacja „%1$s” chce używać kluczy dostępu dla %2$d strony.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">Aplikacja „%1$s” chce używać kluczy dostępu dla więcej niż %2$d strony.</item>
+        <item quantity="few">Aplikacja „%1$s” chce używać kluczy dostępu dla więcej niż %2$d stron.</item>
+        <item quantity="many">Aplikacja „%1$s” chce używać kluczy dostępu dla więcej niż %2$d stron.</item>
+        <item quantity="other">Aplikacja „%1$s” chce używać kluczy dostępu dla więcej niż %2$d strony.</item>
+    </plurals>
+    <string name="app_check_notification_action">Sprawdź</string>
+    <string name="app_check_dialog_title">Aplikacja „%1$s” chce używać kluczy dostępu</string>
+    <string name="app_check_dialog_hint">Aplikacje rzadko proszą o klucze dostępu do więcej niż jednej strony. Upewnij się, że spodziewasz się, że aplikacja „%1$s” będzie używać każdej z tych stron.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">Aplikacja „%1$s” poprosiła o klucze dostępu do %2$d strony. Może próbować sprawdzić, jakie masz konta. Jeśli się tego nie spodziewasz, rozważ jej odinstalowanie.</item>
+        <item quantity="few">Aplikacja „%1$s” poprosiła o klucze dostępu do %2$d stron. Może próbować sprawdzić, jakie masz konta. Jeśli się tego nie spodziewasz, rozważ jej odinstalowanie.</item>
+        <item quantity="many">Aplikacja „%1$s” poprosiła o klucze dostępu do %2$d stron. Może próbować sprawdzić, jakie masz konta. Jeśli się tego nie spodziewasz, rozważ jej odinstalowanie.</item>
+        <item quantity="other">Aplikacja „%1$s” poprosiła o klucze dostępu do %2$d strony. Może próbować sprawdzić, jakie masz konta. Jeśli się tego nie spodziewasz, rozważ jej odinstalowanie.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">Aplikacja „%1$s” poprosiła o klucze dostępu do więcej niż %2$d strony. Może próbować sprawdzić, jakie masz konta. Jeśli się tego nie spodziewasz, rozważ jej odinstalowanie.</item>
+        <item quantity="few">Aplikacja „%1$s” poprosiła o klucze dostępu do więcej niż %2$d stron. Może próbować sprawdzić, jakie masz konta. Jeśli się tego nie spodziewasz, rozważ jej odinstalowanie.</item>
+        <item quantity="many">Aplikacja „%1$s” poprosiła o klucze dostępu do więcej niż %2$d stron. Może próbować sprawdzić, jakie masz konta. Jeśli się tego nie spodziewasz, rozważ jej odinstalowanie.</item>
+        <item quantity="other">Aplikacja „%1$s” poprosiła o klucze dostępu do więcej niż %2$d strony. Może próbować sprawdzić, jakie masz konta. Jeśli się tego nie spodziewasz, rozważ jej odinstalowanie.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Aby aplikacja „%1$s” mogła używać Twoich kluczy dostępu do stron poniżej, %2$s pobiera listę aplikacji każdej strony i sprawdza, czy jest na niej „%1$s”. %2$s przechowuje listy na Twoim telefonie i ponownie pobiera listę strony za każdym razem, gdy jakaś aplikacja używa klucza dostępu dla tej strony. Lista aplikacji strony to plik /.well-known/assetlinks.json na tej stronie.</string>
+    <string name="reject">Odrzuć</string>
+    <string name="app_check_result_ok">Aplikacja „%1$s” może teraz używać Twojego klucza dostępu dla %2$s.</string>
+    <string name="app_check_result_refused">%1$s nie wskazuje aplikacji „%2$s” jako swojej.</string>
+    <string name="notifications_step_heading">Powiadomienia</string>
+    <string name="notifications_step_text">Zezwól na powiadomienia, aby %1$s mógł Cię informować, gdy aplikacja chce klucza dostępu.</string>
+    <string name="not_now">Nie teraz</string>
+    <string name="settings_notifications_on">Powiadomienia włączone.</string>
+    <string name="settings_notifications_off">Powiadomienia wyłączone. %1$s nie może Cię informować, gdy aplikacja chce klucza dostępu.</string>
+    <string name="settings_notifications_enable">Włącz powiadomienia</string>
+    <string name="settings_notifications_explanation">%1$s potrzebuje powiadomień, aby informować Cię, gdy aplikacja chce klucza dostępu.</string>
+    <string name="settings_open_notification_settings">Otwórz ustawienia powiadomień</string>
+    <string name="nav_settings_notifications_off">Ustawienia, powiadomienia wyłączone</string>
 </resources>

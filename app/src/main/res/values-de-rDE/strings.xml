@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Lass deinen Passwortmanager als „Bevorzugter Dienst“ eingestellt.\n2. Aktiviere %1$s unter „Weitere Dienste“.</string>
     <string name="open_passkey_settings">Passkey-Einstellungen öffnen</string>
     <string name="settings_fallback">Öffne Einstellungen › Passwörter, Passkeys &amp; Konten.</string>
-    <string name="status_enabled">Aktiviert.</string>
-    <string name="status_disabled">Deaktiviert. Aktiviere %1$s in den Passkey-Einstellungen von Android.</string>
-    <string name="status_unknown">Status unbekannt: Stelle sicher, dass %1$s in den Passkey-Einstellungen von Android aktiviert ist.</string>
+    <string name="status_enabled">Passkeys aktiviert.</string>
+    <string name="status_disabled">Passkeys deaktiviert. Aktiviere %1$s in den Passkey-Einstellungen von Android.</string>
+    <string name="status_unknown">Passkeys: Status unbekannt. Stelle sicher, dass %1$s in den Passkey-Einstellungen von Android aktiviert ist.</string>
     <string name="onboarding_service_limit">Android erlaubt nur eine begrenzte Anzahl aktivierter Dienste (meist 5, einschließlich des bevorzugten Dienstes). Wenn du KeltKey nicht aktivieren kannst, deaktiviere einen Dienst, den du nicht verwendest.</string>
     <string name="onboarding_not_preferred">Lege %1$s nicht als bevorzugten Dienst fest: Damit lassen sich keine Passwörter ausfüllen.</string>
     <string name="onboarding_create_heading">Passkey auf diesem Smartphone erstellen</string>
@@ -500,4 +500,42 @@
     <string name="tee_gate_heading">TEE nicht verfügbar</string>
     <string name="tee_gate">%1$s braucht die vertrauenswürdige Ausführungsumgebung (TEE) dieses Smartphones, um die Schlüssel von Passkeys und TOTP-Codes sicher aufzubewahren. Auf diesem Smartphone hat die TEE den Test nicht bestanden, den %1$s beim Start ausführt. Deshalb kann %1$s nicht verwendet werden.</string>
     <string name="tee_gate_hint">%1$s wiederholt den Test beim nächsten Start, zum Beispiel nachdem du das Smartphone neu gestartet hast. Wenn er weiterhin fehlschlägt, suche nach einem Android-Update oder frage den Hersteller des Smartphones, ob die TEE des Smartphones so funktioniert, wie Android es verlangt.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Anmelden und aktuelle App-Liste für %1$s herunterladen</string>
+    <string name="prompt_create_app_title">Passkey erstellen und App-Liste für %1$s herunterladen</string>
+    <string name="app_check_downloading">App-Liste von %1$s wird heruntergeladen…</string>
+    <string name="app_check_notification_channel">Passkey-Anfragen von Apps</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">„%1$s“ möchte Passkeys für %2$d Website verwenden.</item>
+        <item quantity="other">„%1$s“ möchte Passkeys für %2$d Websites verwenden.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">„%1$s“ möchte Passkeys für mehr als %2$d Website verwenden.</item>
+        <item quantity="other">„%1$s“ möchte Passkeys für mehr als %2$d Websites verwenden.</item>
+    </plurals>
+    <string name="app_check_notification_action">Prüfen</string>
+    <string name="app_check_dialog_title">„%1$s“ möchte Passkeys verwenden</string>
+    <string name="app_check_dialog_hint">Apps fragen selten nach Passkeys für mehr als eine Website. Vergewissere dich, dass „%1$s“ jede dieser Websites verwenden soll.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">„%1$s“ hat nach Passkeys für %2$d Website gefragt. Möglicherweise versucht die App herauszufinden, welche Konten du hast. Wenn du das nicht erwartet hast, überlege, sie zu deinstallieren.</item>
+        <item quantity="other">„%1$s“ hat nach Passkeys für %2$d Websites gefragt. Möglicherweise versucht die App herauszufinden, welche Konten du hast. Wenn du das nicht erwartet hast, überlege, sie zu deinstallieren.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">„%1$s“ hat nach Passkeys für mehr als %2$d Website gefragt. Möglicherweise versucht die App herauszufinden, welche Konten du hast. Wenn du das nicht erwartet hast, überlege, sie zu deinstallieren.</item>
+        <item quantity="other">„%1$s“ hat nach Passkeys für mehr als %2$d Websites gefragt. Möglicherweise versucht die App herauszufinden, welche Konten du hast. Wenn du das nicht erwartet hast, überlege, sie zu deinstallieren.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Damit „%1$s“ deine Passkeys für die Websites unten verwenden kann, lädt %2$s die App-Liste jeder Website herunter und prüft, ob sie „%1$s“ nennt. %2$s bewahrt die Listen auf deinem Smartphone auf und lädt die Liste einer Website jedes Mal neu herunter, wenn eine App einen Passkey für diese Website verwendet. Die App-Liste einer Website ist die Datei /.well-known/assetlinks.json auf dieser Website.</string>
+    <string name="reject">Ablehnen</string>
+    <string name="app_check_result_ok">„%1$s“ kann deinen Passkey für %2$s jetzt verwenden.</string>
+    <string name="app_check_result_refused">%1$s nennt „%2$s“ nicht als eigene App.</string>
+    <string name="notifications_step_heading">Benachrichtigungen</string>
+    <string name="notifications_step_text">Erlaube Benachrichtigungen, damit %1$s dir mitteilen kann, wenn eine App nach einem Passkey fragt.</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="settings_notifications_on">Benachrichtigungen aktiviert.</string>
+    <string name="settings_notifications_off">Benachrichtigungen deaktiviert. %1$s kann dir nicht mitteilen, wenn eine App nach einem Passkey fragt.</string>
+    <string name="settings_notifications_enable">Benachrichtigungen aktivieren</string>
+    <string name="settings_notifications_explanation">%1$s braucht Benachrichtigungen, damit es dir mitteilen kann, wenn eine App nach einem Passkey fragt.</string>
+    <string name="settings_open_notification_settings">Benachrichtigungseinstellungen öffnen</string>
+    <string name="nav_settings_notifications_off">Einstellungen, Benachrichtigungen deaktiviert</string>
 </resources>

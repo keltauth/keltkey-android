@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Behold verktøyet ditt for passordlagring som «Foretrukket tjeneste».\n2. Slå på %1$s under «Tilleggstjenester».</string>
     <string name="open_passkey_settings">Åpne innstillinger for passnøkler</string>
     <string name="settings_fallback">Åpne Innstillinger › Passord, passnøkler og kontoer.</string>
-    <string name="status_enabled">Slått på.</string>
-    <string name="status_disabled">Slått av. Slå på %1$s i Androids innstillinger for passnøkler.</string>
-    <string name="status_unknown">Ukjent status: Sørg for at %1$s er slått på i Androids innstillinger for passnøkler.</string>
+    <string name="status_enabled">Passnøkler slått på.</string>
+    <string name="status_disabled">Passnøkler slått av. Slå på %1$s i Androids innstillinger for passnøkler.</string>
+    <string name="status_unknown">Passnøkler: ukjent status. Sørg for at %1$s er slått på i Androids innstillinger for passnøkler.</string>
     <string name="onboarding_service_limit">Android tillater bare et begrenset antall aktiverte tjenester (vanligvis 5, inkludert den foretrukne tjenesten). Hvis du ikke får slått på KeltKey, kan du slå av en tjeneste du ikke bruker.</string>
     <string name="onboarding_not_preferred">Ikke gjør %1$s til foretrukket tjeneste: Den kan ikke fylle ut passord.</string>
     <string name="onboarding_create_heading">Slik oppretter du en passnøkkel på denne telefonen</string>
@@ -429,7 +429,7 @@
     <string name="app_privacy_phone_codes_heading">Kodedata</string>
     <string name="app_privacy_phone_codes">For en TOTP-kode lagrer KeltKey følgende data på telefonen din, utenfor StrongBox eller TEE: utstederen, kontonavnet, navnet, domenet og ikonet, innstillingene for koden (algoritme, sifre, periode), hvordan den ble lagt til (kamera, galleri, delt, skrevet inn eller importert), om nøkkelen oppbevares i StrongBox eller TEE, og de samme tre tidspunktene som for en passnøkkel.</string>
     <string name="app_privacy_phone_settings_heading">Innstillinger og andre appdata</string>
-    <string name="app_privacy_phone_settings">KeltKey lagrer også innstillingene dine og noen egne tilstander: teksten du bekreftet da du konfigurerte KeltKey, og når, om den allerede har bedt om kameratilgang, Android-builden til telefonen din, om StrongBox fungerer på telefonen din, når en kopiert kode skal fjernes fra utklippstavlen, om den ber om bekreftelse før nedlasting av et nettstedsikon, for hvilke nettsteder og apper du har tillatt KeltKey å laste ned applisten til nettstedet, og om det er opprettet passnøkler siden den sist viste nye passnøkler uten nettstedsikon.</string>
+    <string name="app_privacy_phone_settings">KeltKey lagrer også innstillingene dine og noen egne tilstander: teksten du bekreftet da du konfigurerte KeltKey, og når, om den allerede har bedt om kameratilgang og om tillatelse til å vise varsler, Android-builden til telefonen din, om StrongBox fungerer på telefonen din, når en kopiert kode skal fjernes fra utklippstavlen, om den ber om bekreftelse før nedlasting av et nettstedsikon, applisten den sist lastet ned for hvert nettsted, hvilke apper som har bedt om passnøkler du har, for hvilke nettsteder og når, til du kontrollerer eller avviser dem (slik at den kan vise ett varsel per app, la deg kontrollere en slik app og advare deg mot en app som spør om mange nettsteder), og om det er opprettet passnøkler siden den sist viste nye passnøkler uten nettstedsikon.</string>
     <string name="app_privacy_phone_deletion_heading">Sikkerhetskopi og sletting</string>
     <string name="app_privacy_phone_backup">Appsikkerhetskopiering og enhetsoverføring er slått av for KeltKey, så ingen av disse dataene kopieres til en sikkerhetskopi i skyen eller til en annen telefon. Hvis du avinstallerer KeltKey eller bruker «Tøm lagring» på appen, slettes alt sammen, og med det nøklene i StrongBox eller TEE. Ingen kan gjenopprette dem, heller ikke utvikleren. Sørg derfor for at du kan logge på alle kontoer du bruker med KeltKey, på en annen måte.</string>
     <string name="app_privacy_phone_trash">En oppføring du flytter til papirkurven, slettes for godt etter 30 dager, eller med en gang hvis du trykker på «Slett nå».</string>
@@ -442,7 +442,7 @@
     <string name="app_privacy_network_icons_code">krysser av i boksen for nedlasting etter at du har lagret en kode, eller mens du redigerer domenet til koden</string>
     <string name="app_privacy_network_icons_where">I hvert av disse tilfellene går nedlastingen til serveren som er oppgitt der du ber om den: i dialogboksen eller, hvis du hoppet over bekreftelsen, nettstedet eller domenet som vises i detaljene for oppføringen. KeltKey kan også prøve det overordnede domenet (example.com for login.example.com) og, slik en nettleser ville gjort, enhver server som nettstedet viser den videre til.</string>
     <string name="app_privacy_network_assetlinks_heading">Kontroll av en app</string>
-    <string name="app_privacy_network_assetlinks">Når en app (ikke en nettleser) vil opprette eller bruke en passnøkkel, spør KeltKey om den kan laste ned applisten til nettstedet for å kontrollere at appen hører til nettstedet. Hvis du trykker på «Tillat», laster KeltKey ned listen nå og hver gang denne appen oppretter eller bruker en passnøkkel for dette nettstedet, til du tilbakestiller de tillatte appkontrollene i fanen Innstillinger i KeltKey. Listen er filen https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); viderekoblinger følges ikke. For å vise deg navnet på appen i spørsmålet henter KeltKey det fra Android; den lagrer ikke navnet, og lagrer eller sender ingenting om de andre appene dine.</string>
+    <string name="app_privacy_network_assetlinks">Når en app (ikke en nettleser) vil opprette eller bruke en passnøkkel, laster KeltKey ned applisten til nettstedet etter at du har bekreftet med fingeravtrykk, ansikt eller skjermlås, for å kontrollere at appen hører til nettstedet; hvis den nye listen ikke nevner appen, verken oppretter eller bruker KeltKey passnøkkelen. KeltKey beholder applisten til hvert nettsted på telefonen din, erstatter den ved hver nedlasting og bruker den til å avgjøre hvilke apper den tilbyr passnøklene til et nettsted. Når en app som den lagrede listen ikke nevner, ber om en passnøkkel du har, tilbyr KeltKey den ingenting og kan vise deg et varsel som nevner appen og hvor mange nettsteder den har spurt om; bare hvis du trykker på «Kontroller» og deretter «Last ned», laster KeltKey ned applistene til disse nettstedene. Listen er filen https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); viderekoblinger følges ikke. For å vise deg navnet på appen henter KeltKey det fra Android; den lagrer ikke navnet. Den lagrer pakkenavnet og fingeravtrykket til signeringssertifikatet for en app som har bedt om en passnøkkel du har, som beskrevet under «Innstillinger og andre appdata», og lagrer eller sender ingenting om de andre appene dine.</string>
     <string name="app_privacy_passkeys_heading">Slik håndterer KeltKey passnøkler</string>
     <string name="app_privacy_passkeys_key">Den private nøkkelen til en passnøkkel opprettes i StrongBox eller TEE og kan aldri forlate den. Ikke engang KeltKey kan lese den, så den kan ikke lagres i en fil eller database, logges eller legges på utklippstavlen.</string>
     <string name="app_privacy_passkeys_counter">Ved hver pålogging får nettstedet signaturtelleren til passnøkkelen, som forteller det hvor mange ganger denne passnøkkelen har blitt brukt hos det. Hver passnøkkel har sin egen teller, så nettsteder kan ikke koble passnøklene dine til hverandre ved hjelp av den.</string>
@@ -468,7 +468,7 @@
     <string name="app_privacy_controller_self">Hvis du installerer og bruker KeltKey selv, privat eller for din egen virksomhet, bestemmer bare du hvordan den brukes. For privat bruk gjelder ikke GDPR; for din egen virksomhet er du selv behandlingsansvarlig.</string>
     <string name="app_privacy_controller_org">Hvis du bruker KeltKey for en organisasjon, for eksempel arbeidsgiveren din, er denne organisasjonen ansvarlig etter GDPR for denne bruken. Be den om personverninformasjonen dens.</string>
     <string name="app_privacy_changes_heading">Endringer</string>
-    <string name="app_privacy_updated">Sist oppdatert: 26. november 2026</string>
+    <string name="app_privacy_updated">Sist oppdatert: 1. desember 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Tillat</string>
@@ -500,4 +500,42 @@
     <string name="tee_gate_heading">TEE er ikke tilgjengelig</string>
     <string name="tee_gate">%1$s trenger det pålitelige kjøremiljøet (TEE) på denne telefonen for å oppbevare de kryptografiske nøklene til passnøkler og TOTP-koder trygt. På denne telefonen bestod ikke TEE testen som %1$s kjører når appen starter, så %1$s kan ikke brukes.</string>
     <string name="tee_gate_hint">%1$s kjører testen på nytt neste gang appen starter, for eksempel etter at du har startet telefonen på nytt. Hvis testen fortsatt mislykkes, kan du se etter en Android-oppdatering eller spørre produsenten av telefonen om TEE på telefonen fungerer slik Android krever.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Logg på og last ned gjeldende appliste for %1$s</string>
+    <string name="prompt_create_app_title">Opprett passnøkkel og last ned applisten for %1$s</string>
+    <string name="app_check_downloading">Laster ned applisten til %1$s…</string>
+    <string name="app_check_notification_channel">Passnøkkelforespørsler fra apper</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">«%1$s» vil bruke passnøkler for %2$d nettsted.</item>
+        <item quantity="other">«%1$s» vil bruke passnøkler for %2$d nettsteder.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">«%1$s» vil bruke passnøkler for mer enn %2$d nettsted.</item>
+        <item quantity="other">«%1$s» vil bruke passnøkler for mer enn %2$d nettsteder.</item>
+    </plurals>
+    <string name="app_check_notification_action">Kontroller</string>
+    <string name="app_check_dialog_title">«%1$s» vil bruke passnøkler</string>
+    <string name="app_check_dialog_hint">Apper ber sjelden om passnøkler for mer enn ett nettsted. Sørg for at du forventer at «%1$s» skal bruke hvert av disse nettstedene.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">«%1$s» har bedt om passnøkler for %2$d nettsted. Appen prøver kanskje å finne ut hvilke kontoer du har. Hvis dette er uventet, bør du vurdere å avinstallere den.</item>
+        <item quantity="other">«%1$s» har bedt om passnøkler for %2$d nettsteder. Appen prøver kanskje å finne ut hvilke kontoer du har. Hvis dette er uventet, bør du vurdere å avinstallere den.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">«%1$s» har bedt om passnøkler for mer enn %2$d nettsted. Appen prøver kanskje å finne ut hvilke kontoer du har. Hvis dette er uventet, bør du vurdere å avinstallere den.</item>
+        <item quantity="other">«%1$s» har bedt om passnøkler for mer enn %2$d nettsteder. Appen prøver kanskje å finne ut hvilke kontoer du har. Hvis dette er uventet, bør du vurdere å avinstallere den.</item>
+    </plurals>
+    <string name="app_check_dialog_body">For at «%1$s» skal kunne bruke passnøklene dine for nettstedene nedenfor, laster %2$s ned applisten til hvert nettsted og kontrollerer at den nevner «%1$s». %2$s beholder listene på telefonen din og laster ned listen til et nettsted på nytt hver gang en app bruker en passnøkkel for det nettstedet. Applisten til et nettsted er filen /.well-known/assetlinks.json på det nettstedet.</string>
+    <string name="reject">Avvis</string>
+    <string name="app_check_result_ok">«%1$s» kan nå bruke passnøkkelen din for %2$s.</string>
+    <string name="app_check_result_refused">%1$s oppgir ikke «%2$s» som sin app.</string>
+    <string name="notifications_step_heading">Varsler</string>
+    <string name="notifications_step_text">Tillat varsler så %1$s kan si fra når en app vil ha en passnøkkel.</string>
+    <string name="not_now">Ikke nå</string>
+    <string name="settings_notifications_on">Varsler slått på.</string>
+    <string name="settings_notifications_off">Varsler slått av. %1$s kan ikke si fra når en app vil ha en passnøkkel.</string>
+    <string name="settings_notifications_enable">Slå på varsler</string>
+    <string name="settings_notifications_explanation">%1$s trenger varsler så den kan si fra når en app vil ha en passnøkkel.</string>
+    <string name="settings_open_notification_settings">Åpne varselinnstillinger</string>
+    <string name="nav_settings_notifications_off">Innstillinger, varsler slått av</string>
 </resources>
