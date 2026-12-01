@@ -506,18 +506,10 @@
     <string name="after_save_also">También de este código:</string>
     <string name="after_save_skip">Omitir</string>
     <string name="after_save_apply">Aplicar</string>
-    <string name="app_check_title">¿Descargar la lista de apps de %1$s?</string>
-    <string name="app_check_body">La app “%1$s” quiere usar una llave de acceso para %2$s. Para comprobar que esta app pertenece a %2$s, KeltKey descarga la lista de apps de %2$s, ahora y cada vez que esta app cree o use una llave de acceso para este sitio web.</string>
-    <string name="app_check_question">¿Permitirlo ahora y en el futuro?</string>
     <string name="settings_icons_heading">Íconos de sitios web</string>
     <string name="settings_icon_taps_explanation">Cuando presionas el ícono del sitio web en los detalles de una llave de acceso o de un código, %1$s descarga el ícono actual de ese sitio web. Con esta opción activada, primero pide confirmación.</string>
     <string name="settings_icon_taps_toggle">Pedir confirmación antes de descargar un ícono de sitio web</string>
     <string name="settings_icons_missing">Llaves de acceso sin ícono de sitio web: %d</string>
-    <string name="settings_app_checks_heading">Comprobaciones de apps</string>
-    <string name="settings_app_checks_explanation">Cuando una app (no un navegador) quiere usar una llave de acceso, %1$s pregunta una vez por sitio web y app si puede descargar la lista de apps de ese sitio web. Después descarga la lista cada vez que esa app crea o usa una llave de acceso para el sitio web. “Restablecer” hace que %1$s vuelva a preguntar para cada app.</string>
-    <string name="settings_app_checks_label">Comprobaciones de apps permitidas</string>
-    <string name="settings_app_checks_reset">Restablecer</string>
-    <string name="settings_app_checks_reset_a11y">Restablecer las comprobaciones de apps permitidas</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Probando el entorno de ejecución confiable (TEE) de este teléfono…</string>

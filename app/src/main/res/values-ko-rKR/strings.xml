@@ -476,18 +476,10 @@
     <string name="after_save_also">이 코드에서 추가로:</string>
     <string name="after_save_skip">건너뛰기</string>
     <string name="after_save_apply">적용</string>
-    <string name="app_check_title">%1$s의 앱 목록을 다운로드하시겠습니까?</string>
-    <string name="app_check_body">앱 ‘%1$s’에서 %2$s의 패스키를 사용하려고 합니다. 이 앱이 %2$s에 속하는지 확인하기 위해 KeltKey는 지금, 그리고 이 앱이 이 사이트의 패스키를 만들거나 사용할 때마다 %2$s의 앱 목록을 다운로드합니다.</string>
-    <string name="app_check_question">지금과 앞으로 허용하시겠습니까?</string>
     <string name="settings_icons_heading">사이트 아이콘</string>
     <string name="settings_icon_taps_explanation">패스키 또는 코드의 세부정보에서 사이트 아이콘을 탭하면 %1$s에서 해당 사이트의 현재 아이콘을 다운로드합니다. 이 스위치가 켜져 있으면 먼저 확인을 요청합니다.</string>
     <string name="settings_icon_taps_toggle">사이트 아이콘을 다운로드하기 전에 확인</string>
     <string name="settings_icons_missing">사이트 아이콘이 없는 패스키: %d</string>
-    <string name="settings_app_checks_heading">앱 확인</string>
-    <string name="settings_app_checks_explanation">앱(브라우저 제외)이 패스키를 사용하려고 하면 %1$s에서 사이트와 앱마다 한 번, 그 사이트의 앱 목록을 다운로드해도 되는지 묻습니다. 이후에는 해당 앱이 그 사이트의 패스키를 만들거나 사용할 때마다 목록을 다운로드합니다. ‘재설정’을 탭하면 %1$s에서 모든 앱에 대해 다시 묻습니다.</string>
-    <string name="settings_app_checks_label">허용된 앱 확인</string>
-    <string name="settings_app_checks_reset">재설정</string>
-    <string name="settings_app_checks_reset_a11y">허용된 앱 확인 재설정</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)을 테스트하는 중…</string>

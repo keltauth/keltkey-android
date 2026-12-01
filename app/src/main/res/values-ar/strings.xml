@@ -559,18 +559,10 @@
     <string name="after_save_also">أيضًا من هذا الرمز:</string>
     <string name="after_save_skip">تخطّي</string>
     <string name="after_save_apply">تطبيق</string>
-    <string name="app_check_title">هل تريد تنزيل قائمة التطبيقات الخاصة بالموقع %1$s؟</string>
-    <string name="app_check_body">يريد التطبيق «%1$s» استخدام مفتاح مرور للموقع %2$s. وللتحقّق من أنّ هذا التطبيق يتبع %2$s، ينزّل KeltKey قائمة التطبيقات الخاصة بالموقع %2$s الآن وفي كل مرة ينشئ فيها هذا التطبيق مفتاح مرور لهذا الموقع أو يستخدمه.</string>
-    <string name="app_check_question">هل تريد السماح بذلك الآن ومستقبلاً؟</string>
     <string name="settings_icons_heading">أيقونات المواقع</string>
     <string name="settings_icon_taps_explanation">عند النقر على أيقونة الموقع في تفاصيل مفتاح مرور أو رمز، ينزّل %1$s الأيقونة الحالية من ذلك الموقع. عند تفعيل هذا الخيار، يطلب التأكيد أولاً.</string>
     <string name="settings_icon_taps_toggle">طلب التأكيد قبل تنزيل أيقونة موقع</string>
     <string name="settings_icons_missing">مفاتيح مرور بلا أيقونة موقع: %d</string>
-    <string name="settings_app_checks_heading">عمليات التحقّق من التطبيقات</string>
-    <string name="settings_app_checks_explanation">عندما يريد تطبيق (وليس متصفّحًا) استخدام مفتاح مرور، يسأل %1$s مرة واحدة لكل موقع وتطبيق عمّا إذا كان بإمكانه تنزيل قائمة التطبيقات الخاصة بذلك الموقع. وبعد ذلك ينزّل القائمة في كل مرة ينشئ فيها ذلك التطبيق مفتاح مرور للموقع أو يستخدمه. يجعل زر «إعادة الضبط» %1$s يسأل مجددًا عن كل تطبيق.</string>
-    <string name="settings_app_checks_label">عمليات التحقّق المسموح بها من التطبيقات</string>
-    <string name="settings_app_checks_reset">إعادة الضبط</string>
-    <string name="settings_app_checks_reset_a11y">إعادة ضبط عمليات التحقّق المسموح بها من التطبيقات</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">جارٍ اختبار بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف…</string>

@@ -82,8 +82,12 @@ class ProviderErrorsTest {
     @Test
     fun cancellationsShowNoDialog() {
         assertNull(text(Reason.UserCancelled))
-        assertNull(text(Reason.AppCheckDeclined))
         assertNull(text(Reason.UserCancelled, Refusal.AppListUnavailable("paypal.com")))
-        assertNull(text(Reason.AppCheckDeclined, Refusal.AppNotLinked("com.example.app", "example.com")))
+    }
+
+    @Test
+    fun aPrunedOperationShowsTheInternalError() {
+        // The activities prompt again once; a second prune is Internal (app-check-on-use §5.2). The safety net:
+        assertText(R.string.error_internal, emptyList(), text(Reason.OperationExpired))
     }
 }

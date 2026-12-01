@@ -491,18 +491,10 @@
     <string name="after_save_also">Myös tästä koodista:</string>
     <string name="after_save_skip">Ohita</string>
     <string name="after_save_apply">Käytä</string>
-    <string name="app_check_title">Ladataanko sivuston %1$s sovelluslista?</string>
-    <string name="app_check_body">Sovellus ”%1$s” haluaa käyttää avainkoodia sivustolle %2$s. Tarkistaakseen, että tämä sovellus kuuluu sivustolle %2$s, KeltKey lataa sivuston %2$s sovelluslistan nyt ja aina, kun tämä sovellus luo tai käyttää avainkoodia tälle sivustolle.</string>
-    <string name="app_check_question">Sallitaanko tämä nyt ja jatkossa?</string>
     <string name="settings_icons_heading">Sivustojen kuvakkeet</string>
     <string name="settings_icon_taps_explanation">Kun napautat sivuston kuvaketta avainkoodin tai koodin tiedoissa, %1$s lataa nykyisen kuvakkeen kyseiseltä sivustolta. Kun tämä asetus on päällä, se pyytää ensin vahvistuksen.</string>
     <string name="settings_icon_taps_toggle">Vahvista ennen sivuston kuvakkeen lataamista</string>
     <string name="settings_icons_missing">Avainkoodit ilman sivuston kuvaketta: %d</string>
-    <string name="settings_app_checks_heading">Sovellustarkistukset</string>
-    <string name="settings_app_checks_explanation">Kun sovellus (ei selain) haluaa käyttää avainkoodia, %1$s kysyy kerran sivustoa ja sovellusta kohden, saako se ladata sivuston sovelluslistan. Sen jälkeen se lataa listan aina, kun sovellus luo tai käyttää avainkoodia sivustolle. ”Nollaa” saa %1$s-sovelluksen kysymään uudelleen jokaisen sovelluksen kohdalla.</string>
-    <string name="settings_app_checks_label">Sallitut sovellustarkistukset</string>
-    <string name="settings_app_checks_reset">Nollaa</string>
-    <string name="settings_app_checks_reset_a11y">Nollaa sallitut sovellustarkistukset</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Tämän puhelimen luotettua suoritusympäristöä (TEE) testataan…</string>

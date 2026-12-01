@@ -476,18 +476,10 @@
     <string name="after_save_also">此外，根据此验证码：</string>
     <string name="after_save_skip">跳过</string>
     <string name="after_save_apply">应用</string>
-    <string name="app_check_title">要下载 %1$s 的应用列表吗？</string>
-    <string name="app_check_body">应用“%1$s”想要使用 %2$s 的通行密钥。为了检查此应用是否属于 %2$s，KeltKey 会在现在以及此应用每次为该网站创建或使用通行密钥时下载 %2$s 的应用列表。</string>
-    <string name="app_check_question">要现在及以后都允许吗？</string>
     <string name="settings_icons_heading">网站图标</string>
     <string name="settings_icon_taps_explanation">在通行密钥或验证码的详情中点按网站图标时，%1$s 会从该网站下载当前图标。开启此开关后，它会先请求确认。</string>
     <string name="settings_icon_taps_toggle">下载网站图标前先确认</string>
     <string name="settings_icons_missing">没有网站图标的通行密钥：%d</string>
-    <string name="settings_app_checks_heading">应用检查</string>
-    <string name="settings_app_checks_explanation">当某个应用（而非浏览器）想要使用通行密钥时，%1$s 会针对每个网站和应用询问一次，是否允许它下载该网站的应用列表。此后，每当该应用为该网站创建或使用通行密钥时，它都会下载该列表。点按“重置”后，%1$s 会对每个应用重新询问。</string>
-    <string name="settings_app_checks_label">已允许的应用检查</string>
-    <string name="settings_app_checks_reset">重置</string>
-    <string name="settings_app_checks_reset_a11y">重置已允许的应用检查</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">正在测试这部手机的可信执行环境（TEE）…</string>

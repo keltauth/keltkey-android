@@ -490,18 +490,10 @@
     <string name="after_save_also">Επίσης από αυτόν τον κωδικό:</string>
     <string name="after_save_skip">Παράλειψη</string>
     <string name="after_save_apply">Εφαρμογή</string>
-    <string name="app_check_title">Λήψη της λίστας εφαρμογών του %1$s;</string>
-    <string name="app_check_body">Η εφαρμογή «%1$s» θέλει να χρησιμοποιήσει ένα κλειδί πρόσβασης για τον ιστότοπο %2$s. Για να ελέγξει ότι αυτή η εφαρμογή ανήκει στον ιστότοπο %2$s, το KeltKey κατεβάζει τη λίστα εφαρμογών του %2$s, τώρα και κάθε φορά που αυτή η εφαρμογή δημιουργεί ή χρησιμοποιεί ένα κλειδί πρόσβασης για αυτόν τον ιστότοπο.</string>
-    <string name="app_check_question">Να επιτρέπεται τώρα και στο μέλλον;</string>
     <string name="settings_icons_heading">Εικονίδια ιστότοπων</string>
     <string name="settings_icon_taps_explanation">Όταν πατάτε το εικονίδιο ιστότοπου στις λεπτομέρειες ενός κλειδιού πρόσβασης ή κωδικού, το %1$s κατεβάζει το τρέχον εικονίδιο από αυτόν τον ιστότοπο. Με αυτόν τον διακόπτη ενεργό, ζητά πρώτα επιβεβαίωση.</string>
     <string name="settings_icon_taps_toggle">Επιβεβαίωση πριν από τη λήψη εικονιδίου ιστότοπου</string>
     <string name="settings_icons_missing">Κλειδιά πρόσβασης χωρίς εικονίδιο ιστότοπου: %d</string>
-    <string name="settings_app_checks_heading">Έλεγχοι εφαρμογών</string>
-    <string name="settings_app_checks_explanation">Όταν μια εφαρμογή (όχι ένα πρόγραμμα περιήγησης) θέλει να χρησιμοποιήσει ένα κλειδί πρόσβασης, το %1$s ρωτά μία φορά για κάθε ιστότοπο και εφαρμογή αν μπορεί να κατεβάσει τη λίστα εφαρμογών αυτού του ιστότοπου. Στη συνέχεια κατεβάζει τη λίστα κάθε φορά που αυτή η εφαρμογή δημιουργεί ή χρησιμοποιεί ένα κλειδί πρόσβασης για τον ιστότοπο. Η «Επαναφορά» κάνει το %1$s να ρωτά ξανά για κάθε εφαρμογή.</string>
-    <string name="settings_app_checks_label">Επιτρεπόμενοι έλεγχοι εφαρμογών</string>
-    <string name="settings_app_checks_reset">Επαναφορά</string>
-    <string name="settings_app_checks_reset_a11y">Επαναφορά επιτρεπόμενων ελέγχων εφαρμογών</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Δοκιμή του αξιόπιστου περιβάλλοντος εκτέλεσης (TEE) αυτού του τηλεφώνου…</string>

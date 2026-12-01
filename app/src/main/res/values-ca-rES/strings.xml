@@ -506,18 +506,10 @@
     <string name="after_save_also">També d’aquest codi:</string>
     <string name="after_save_skip">Omet</string>
     <string name="after_save_apply">Aplica</string>
-    <string name="app_check_title">Vols baixar la llista d’aplicacions de %1$s?</string>
-    <string name="app_check_body">L’aplicació «%1$s» vol utilitzar una clau d’accés per a %2$s. Per comprovar que aquesta aplicació pertany a %2$s, KeltKey baixa la llista d’aplicacions de %2$s, ara i cada vegada que aquesta aplicació creï o utilitzi una clau d’accés per a aquest lloc web.</string>
-    <string name="app_check_question">Vols permetre-ho ara i en el futur?</string>
     <string name="settings_icons_heading">Icones dels llocs web</string>
     <string name="settings_icon_taps_explanation">Quan toques la icona del lloc web als detalls d’una clau d’accés o d’un codi, %1$s baixa la icona actual d’aquest lloc web. Amb aquesta opció activada, primer demana confirmació.</string>
     <string name="settings_icon_taps_toggle">Demana confirmació abans de baixar una icona de lloc web</string>
     <string name="settings_icons_missing">Claus d’accés sense icona de lloc web: %d</string>
-    <string name="settings_app_checks_heading">Comprovacions d’aplicacions</string>
-    <string name="settings_app_checks_explanation">Quan una aplicació (no un navegador) vol utilitzar una clau d’accés, %1$s pregunta un cop per lloc web i aplicació si pot baixar la llista d’aplicacions d’aquest lloc web. Després baixa la llista cada vegada que aquesta aplicació crea o utilitza una clau d’accés per al lloc web. «Restableix» fa que %1$s torni a preguntar per a cada aplicació.</string>
-    <string name="settings_app_checks_label">Comprovacions d’aplicacions permeses</string>
-    <string name="settings_app_checks_reset">Restableix</string>
-    <string name="settings_app_checks_reset_a11y">Restableix les comprovacions d’aplicacions permeses</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">S’està provant l’entorn d’execució de confiança (TEE) d’aquest telèfon…</string>

@@ -506,18 +506,10 @@
     <string name="after_save_also">Anche da questo codice:</string>
     <string name="after_save_skip">Salta</string>
     <string name="after_save_apply">Applica</string>
-    <string name="app_check_title">Scaricare l’elenco delle app di %1$s?</string>
-    <string name="app_check_body">L’app «%1$s» vuole usare una passkey per %2$s. Per verificare che questa app appartenga a %2$s, KeltKey scarica l’elenco delle app di %2$s, ora e ogni volta che questa app crea o usa una passkey per questo sito.</string>
-    <string name="app_check_question">Consentire ora e in futuro?</string>
     <string name="settings_icons_heading">Icone dei siti</string>
     <string name="settings_icon_taps_explanation">Quando tocchi l’icona del sito nei dettagli di una passkey o di un codice, %1$s scarica l’icona attuale da quel sito. Con questa opzione attiva, chiede prima una conferma.</string>
     <string name="settings_icon_taps_toggle">Chiedi conferma prima di scaricare l’icona di un sito</string>
     <string name="settings_icons_missing">Passkey senza icona del sito: %d</string>
-    <string name="settings_app_checks_heading">Verifiche delle app</string>
-    <string name="settings_app_checks_explanation">Quando un’app (non un browser) vuole usare una passkey, %1$s chiede una volta per sito e app se può scaricare l’elenco delle app di quel sito. In seguito scarica l’elenco ogni volta che quell’app crea o usa una passkey per il sito. «Reimposta» fa sì che %1$s chieda di nuovo per ogni app.</string>
-    <string name="settings_app_checks_label">Verifiche delle app consentite</string>
-    <string name="settings_app_checks_reset">Reimposta</string>
-    <string name="settings_app_checks_reset_a11y">Reimposta le verifiche delle app consentite</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Test del Trusted Execution Environment (TEE) di questo telefono in corso…</string>

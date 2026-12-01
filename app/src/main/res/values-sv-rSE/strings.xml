@@ -490,18 +490,10 @@
     <string name="after_save_also">Även från den här koden:</string>
     <string name="after_save_skip">Hoppa över</string>
     <string name="after_save_apply">Verkställ</string>
-    <string name="app_check_title">Vill du ladda ned applistan för %1$s?</string>
-    <string name="app_check_body">Appen ”%1$s” vill använda en nyckel för %2$s. För att kontrollera att den här appen hör till %2$s laddar KeltKey ned applistan för %2$s, nu och varje gång den här appen skapar eller använder en nyckel för den här webbplatsen.</string>
-    <string name="app_check_question">Vill du tillåta detta nu och framöver?</string>
     <string name="settings_icons_heading">Webbplatsikoner</string>
     <string name="settings_icon_taps_explanation">När du trycker på webbplatsikonen i informationen om en nyckel eller kod laddar %1$s ned den aktuella ikonen från den webbplatsen. När reglaget är på ber den först om bekräftelse.</string>
     <string name="settings_icon_taps_toggle">Bekräfta innan en webbplatsikon laddas ned</string>
     <string name="settings_icons_missing">Nycklar utan webbplatsikon: %d</string>
-    <string name="settings_app_checks_heading">Appkontroller</string>
-    <string name="settings_app_checks_explanation">När en app (inte en webbläsare) vill använda en nyckel frågar %1$s en gång per webbplats och app om den får ladda ned webbplatsens applista. Därefter laddar den ned listan varje gång appen skapar eller använder en nyckel för webbplatsen. ”Återställ” gör att %1$s frågar igen för varje app.</string>
-    <string name="settings_app_checks_label">Tillåtna appkontroller</string>
-    <string name="settings_app_checks_reset">Återställ</string>
-    <string name="settings_app_checks_reset_a11y">Återställ tillåtna appkontroller</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Testar den här telefonens betrodda körmiljö (TEE)…</string>

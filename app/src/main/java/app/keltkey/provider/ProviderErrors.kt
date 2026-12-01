@@ -36,9 +36,9 @@ object ProviderErrors {
         Reason.CredentialExcluded -> CreatePublicKeyCredentialDomException(InvalidStateError())
         Reason.CallerNotVerified, Reason.OriginMismatch -> CreatePublicKeyCredentialDomException(SecurityError())
         Reason.AssetLinksUnavailable -> CreatePublicKeyCredentialDomException(NetworkError())
-        Reason.NoScreenLock, Reason.NotAllowed, Reason.WelcomeNotAccepted, Reason.AppCheckDeclined,
+        Reason.NoScreenLock, Reason.NotAllowed, Reason.WelcomeNotAccepted,
         Reason.TeeUnavailable -> CreatePublicKeyCredentialDomException(NotAllowedError())
-        else -> CreateCredentialUnknownException()
+        else -> CreateCredentialUnknownException() // also OperationExpired, the safety net (app-check-on-use §5.2)
     }
 
     fun toGetException(e: AuthenticatorException): GetCredentialException = when (e.reason) {
@@ -46,19 +46,19 @@ object ProviderErrors {
         Reason.InvalidRequest -> GetPublicKeyCredentialDomException(DataError())
         Reason.CallerNotVerified, Reason.OriginMismatch -> GetPublicKeyCredentialDomException(SecurityError())
         Reason.AssetLinksUnavailable -> GetPublicKeyCredentialDomException(NetworkError())
-        Reason.NoScreenLock, Reason.NotAllowed, Reason.KeyInvalidated, Reason.AppCheckDeclined,
+        Reason.NoScreenLock, Reason.NotAllowed, Reason.KeyInvalidated,
         Reason.TeeUnavailable -> GetPublicKeyCredentialDomException(NotAllowedError())
         Reason.CredentialNotFound -> NoCredentialException()
-        else -> GetCredentialUnknownException()
+        else -> GetCredentialUnknownException() // also OperationExpired, the safety net (app-check-on-use §5.2)
     }
 
     /**
-     * The dialog text, or null for [Reason.UserCancelled] and [Reason.AppCheckDeclined] (no dialog).
+     * The dialog text, or null for [Reason.UserCancelled] (no dialog).
      * A set [AuthenticatorException.refusal] gives its own text with the values it names
      * (network-on-request M13, T18); otherwise the text of the reason.
      */
     fun message(e: AuthenticatorException): ErrorText? {
-        if (e.reason == Reason.UserCancelled || e.reason == Reason.AppCheckDeclined) return null
+        if (e.reason == Reason.UserCancelled) return null
         return when (val refusal = e.refusal) {
             is Refusal.UntrustedBrowser -> ErrorText(R.string.error_untrusted_browser, listOf(refusal.packageName))
             is Refusal.OriginOutsideSite ->
@@ -73,8 +73,8 @@ object ProviderErrors {
 
     @StringRes
     private fun reasonText(reason: Reason): Int = when (reason) {
-        // Not reached: message(e) returns null for these first.
-        Reason.UserCancelled, Reason.AppCheckDeclined -> R.string.error_internal
+        // Not reached: message(e) returns null for it first.
+        Reason.UserCancelled -> R.string.error_internal
         Reason.InvalidRequest -> R.string.error_invalid_request
         Reason.UnsupportedAlgorithm -> R.string.error_unsupported_algorithm
         Reason.CredentialExcluded -> R.string.error_credential_excluded
@@ -86,6 +86,8 @@ object ProviderErrors {
         Reason.NotAllowed -> R.string.error_not_allowed
         // Caught by CreatePasskeyActivity for its second prompt (strongbox-self-test T8); never shown otherwise.
         Reason.StrongBoxFallback -> R.string.error_internal
+        // The activities prompt again once and turn a second prune into Internal (app-check-on-use §5.2); a safety net.
+        Reason.OperationExpired -> R.string.error_internal
         Reason.KeyInvalidated -> R.string.error_key_invalidated
         Reason.SoftwareKeyRefused -> R.string.error_software_key_refused
         Reason.KeyGenerationFailed -> R.string.error_key_generation_failed
@@ -101,7 +103,7 @@ object ProviderErrors {
         when (e.reason) {
             Reason.UserCancelled -> Log.d(TAG, msg)
             Reason.UnsupportedAlgorithm, Reason.CredentialExcluded, Reason.NoScreenLock, Reason.NotAllowed,
-            Reason.WelcomeNotAccepted, Reason.AppCheckDeclined -> Log.i(TAG, msg)
+            Reason.WelcomeNotAccepted -> Log.i(TAG, msg)
             Reason.SoftwareKeyRefused, Reason.KeyGenerationFailed -> Log.e(TAG, msg)
             Reason.Internal, Reason.StrongBoxFallback -> Log.e(TAG, msg, e)
             else -> Log.w(TAG, msg)

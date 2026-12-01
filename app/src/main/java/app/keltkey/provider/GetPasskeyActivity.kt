@@ -2,6 +2,7 @@ package app.keltkey.provider
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.biometric.BiometricPrompt
@@ -19,6 +20,8 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.keltkey.R
@@ -27,10 +30,15 @@ import app.keltkey.authenticator.AuthenticatorException
 import app.keltkey.authenticator.AuthenticatorException.Reason
 import app.keltkey.data.displayUser
 import app.keltkey.ui.theme.KeltKeyTheme
+import app.keltkey.verification.AppCheckOutcome
+import app.keltkey.verification.appNotLinked
 import app.keltkey.webauthn.ClientDataJson
 import app.keltkey.webauthn.json.RequestOptions
 
-/** Selection phase of passkey sign-in (design §12.3). */
+/**
+ * Selection phase of passkey sign-in (design §12.3). For a native app the order is operation → prompt → download of
+ * the site's app list → check against the new list → sign (app-check-on-use M4, T5, §5.1).
+ */
 class GetPasskeyActivity : FragmentActivity() {
     private var status by mutableStateOf<ProviderStatus>(ProviderStatus.Working)
     private var pendingError: GetCredentialException? = null
@@ -48,11 +56,14 @@ class GetPasskeyActivity : FragmentActivity() {
                 ProviderStatusScreen(status) { pendingError?.let(::finishWith) }
             }
         }
-        onBackPressedDispatcher.addCallback(this) {
-            job?.cancel()
-            finishWith(GetCredentialCancellationException())
-        }
+        onBackPressedDispatcher.addCallback(this) { cancelRequest() }
         job = lifecycleScope.launch { signIn() }
+    }
+
+    /** Back press and *Cancel* of the waiting state: nothing is signed afterwards, not even on a late completion. */
+    private fun cancelRequest() {
+        job?.cancel()
+        finishWith(GetCredentialCancellationException())
     }
 
     private suspend fun signIn() {
@@ -78,7 +89,6 @@ class GetPasskeyActivity : FragmentActivity() {
             val client = container.callerVerifier.verify(
                 request.callingAppInfo, options.rpId, ClientDataJson.TYPE_GET, options.challenge,
                 option.clientDataHash,
-                consent = { rpId, pkg -> askAppCheck(this, rpId, pkg) { status = it } },
             )
             if (client.rpId != row.rpId) {
                 throw AuthenticatorException(Reason.OriginMismatch, "verified rpId does not match credential")
@@ -87,15 +97,41 @@ class GetPasskeyActivity : FragmentActivity() {
                 throw AuthenticatorException(Reason.CredentialNotFound, "credential not in allowCredentials")
             }
 
+            val native = client.certSha256 != null
+            val title = getString(if (native) R.string.prompt_get_app_title else R.string.prompt_get_title, client.rpId)
             val authenticator = container.authenticator
-            val prepared = authenticator.prepareAssertion(row, client)
-            val authed = BiometricAuth.authenticate(
-                this,
-                BiometricPrompt.CryptoObject(prepared.signature),
-                title = getString(R.string.prompt_get_title, client.rpId),
-                subtitle = row.displayUser(getString(R.string.unnamed_account)),
-            )
-            val json = authenticator.completeAssertion(prepared, authed)
+            var linked = !native            // a browser needs no app check
+            var reprompted = false          // prune re-prompt used (app-check-on-use T6)
+            var json: String
+            while (true) {
+                val prepared = authenticator.prepareAssertion(row, client)        // a new operation each round
+                val authed = BiometricAuth.authenticate(
+                    this,
+                    BiometricPrompt.CryptoObject(prepared.signature),
+                    title = title,
+                    subtitle = row.displayUser(getString(R.string.unnamed_account)),
+                )
+                if (!linked) {
+                    status = ProviderStatus.Downloading(client.rpId, onCancel = ::cancelRequest)
+                    when (val o = container.appCheck.refresh(client.rpId, client.packageName, client.certSha256!!)) {
+                        AppCheckOutcome.Linked -> Unit
+                        AppCheckOutcome.NotLinked -> throw appNotLinked(client.packageName, client.rpId)
+                        is AppCheckOutcome.Unavailable -> throw o.error
+                    }
+                    status = ProviderStatus.Working
+                    linked = true
+                }
+                currentCoroutineContext().ensureActive()
+                try {
+                    json = authenticator.completeAssertion(prepared, authed)
+                    break
+                } catch (e: AuthenticatorException) {
+                    if (e.reason != Reason.OperationExpired) throw e
+                    if (reprompted) throw AuthenticatorException(Reason.Internal, "operation pruned twice", e)
+                    Log.w(TAG, "GetPasskeyActivity: operation pruned; prompting again")
+                    reprompted = true
+                }
+            }
 
             val result = Intent()
             PendingIntentHandler.setGetCredentialResponse(result, GetCredentialResponse(PublicKeyCredential(json)))
@@ -130,5 +166,9 @@ class GetPasskeyActivity : FragmentActivity() {
         PendingIntentHandler.setGetCredentialException(result, exception)
         setResult(RESULT_OK, result)
         finish()
+    }
+
+    private companion object {
+        const val TAG = "KeltKey"
     }
 }

@@ -89,15 +89,18 @@ class Authenticator(
     /**
      * Generates the key and everything the prompt needs. [forceTee] puts the key into the TEE: the
      * second round of a registration whose StrongBox key failed after the prompt (strongbox-self-test T8).
+     * [checkExclusion] false skips the exclusion check: a native caller gets it from [checkExclusion] after its app
+     * check passed, and the TEE round has already passed it (app-check-on-use T5).
      */
     suspend fun prepareRegistration(
         options: CreationOptions,
         client: VerifiedClient,
         forceTee: Boolean = false,
+        checkExclusion: Boolean = true,
     ): PreparedRegistration {
         var created: PreparedRegistration? = null
         try {
-            return generateRegistrationKey(options, client, forceTee) { created = it }
+            return generateRegistrationKey(options, client, forceTee, checkExclusion) { created = it }
         } catch (e: CancellationException) {
             // Cancelled (back press) while the key was generated: withContext discards the result, so
             // delete the key here instead of leaving an unreachable Keystore entry.
@@ -110,15 +113,14 @@ class Authenticator(
         options: CreationOptions,
         client: VerifiedClient,
         forceTee: Boolean,
+        checkExclusion: Boolean,
         onCreated: (PreparedRegistration) -> Unit,
     ): PreparedRegistration =
         withContext(Dispatchers.IO) {
             // A stale or forged create intent cannot create a passkey before acceptance (welcome-gate M5, T4).
             if (!settings.welcomeAccepted) throw AuthenticatorException(Reason.WelcomeNotAccepted, "welcome not accepted")
-            // Exclusion before any key is generated.
-            if (options.excludeCredentialIds.any { isExcluded(repository.findById(it), client.rpId) }) {
-                throw AuthenticatorException(Reason.CredentialExcluded, "credential excluded")
-            }
+            // Exclusion before any key is generated, unless the caller runs it after the app check (T5).
+            if (checkExclusion) throwIfExcluded(options, client)
             requireScreenLock()
 
             var id: ByteArray
@@ -200,15 +202,59 @@ class Authenticator(
         }
     }
 
-    /** Deletes the key of a registration whose prompt failed or was cancelled. */
-    suspend fun abortRegistration(prepared: PreparedRegistration) = deleteKey(prepared.key.alias)
+    /**
+     * The exclusion check of a native caller, run after its app check passed (app-check-on-use T5), so an app the
+     * site does not name never learns whether an `excludeCredentials` id exists.
+     * @throws AuthenticatorException CredentialExcluded.
+     */
+    suspend fun checkExclusion(options: CreationOptions, client: VerifiedClient) =
+        withContext(Dispatchers.IO) { throwIfExcluded(options, client) }
 
-    /** Signs with the [authedSignature] returned by BiometricPrompt, self-tests, stores the row, returns JSON. */
-    suspend fun completeRegistration(prepared: PreparedRegistration, authedSignature: Signature): String =
-        withContext(Dispatchers.IO) {
-            val key = prepared.key
-            var ok = false
-            try {
+    private suspend fun throwIfExcluded(options: CreationOptions, client: VerifiedClient) {
+        if (options.excludeCredentialIds.any { isExcluded(repository.findById(it), client.rpId) }) {
+            throw AuthenticatorException(Reason.CredentialExcluded, "credential excluded")
+        }
+    }
+
+    /** Deletes the key of a registration whose prompt failed or was cancelled. */
+    suspend fun abortRegistration(prepared: PreparedRegistration) {
+        deleteKey(prepared.key.alias)
+        Log.i(TAG, "Authenticator: key of an unfinished registration deleted")
+    }
+
+    /**
+     * A new operation on the same key after keystore2 pruned the authorised one (app-check-on-use T6): alias,
+     * credential id, authData, x5c and decision stay. On failure, also a cancellation, the key is deleted;
+     * a failure throws KeyGenerationFailed.
+     */
+    suspend fun reopenRegistration(prepared: PreparedRegistration): PreparedRegistration {
+        try {
+            val signature = withContext(Dispatchers.IO) { keyStore.initSignature(prepared.key.alias) }
+            return PreparedRegistration(
+                prepared.options, prepared.client, prepared.credentialId, prepared.key, prepared.authData,
+                prepared.x5c, prepared.decision, signature,
+            )
+        } catch (e: CancellationException) {
+            deleteKey(prepared.key.alias)
+            throw e
+        } catch (e: Exception) {
+            deleteKey(prepared.key.alias)
+            Log.e(TAG, "Authenticator: cannot open a new operation on the new key", e)
+            throw AuthenticatorException(Reason.KeyGenerationFailed, "cannot reopen the new key", e)
+        }
+    }
+
+    /**
+     * Signs with the [authedSignature] returned by BiometricPrompt, self-tests, stores the row, returns JSON.
+     * Owns the key from its call on: the finally deletes it on every failure and cancellation before the row
+     * commits, except after a pruned operation, which keeps the key for the re-prompt (app-check-on-use T6, §5.2).
+     */
+    suspend fun completeRegistration(prepared: PreparedRegistration, authedSignature: Signature): String {
+        val key = prepared.key
+        var ok = false        // set inside NonCancellable right after insertReplacing commits
+        var keepKey = false   // set by the OperationExpired branch (T6)
+        try {
+            return withContext(Dispatchers.IO) {
                 val sig = try {
                     authedSignature.run {
                         update(prepared.authData)
@@ -216,6 +262,11 @@ class Authenticator(
                         sign()
                     }
                 } catch (e: Exception) {
+                    // Before useTimeFailure, so a pruned operation never changes the StrongBox state.
+                    if (keyStore.isOperationExpired(e)) {
+                        keepKey = true
+                        throw AuthenticatorException(Reason.OperationExpired, "operation pruned", e)
+                    }
                     useTimeFailure(key, e)
                 }
                 // Self-test against the public key exactly as encoded in authData.
@@ -291,10 +342,12 @@ class Authenticator(
                 )
                 notePasskeyAdded() // after commit and JSON; the icon offer's trigger (network-on-request T1)
                 json
-            } finally {
-                if (!ok) deleteKey(key.alias)
             }
+        } finally {
+            // Outside withContext, so it also runs when the job was cancelled before the IO block started.
+            if (!ok && !keepKey) deleteKey(key.alias)
         }
+    }
 
     /** Counts the new passkey for the icon offer (network-on-request §3.1); never fails or delays registration. */
     private fun notePasskeyAdded() {
@@ -354,6 +407,7 @@ class Authenticator(
                     sign()
                 }
             } catch (e: Exception) {
+                if (keyStore.isOperationExpired(e)) throw AuthenticatorException(Reason.OperationExpired, "operation pruned", e)
                 throw AuthenticatorException(Reason.Internal, "signing failed", e)
             }
             try {

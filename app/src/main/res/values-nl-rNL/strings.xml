@@ -491,18 +491,10 @@
     <string name="after_save_also">Ook uit deze code:</string>
     <string name="after_save_skip">Overslaan</string>
     <string name="after_save_apply">Toepassen</string>
-    <string name="app_check_title">App-lijst van %1$s downloaden?</string>
-    <string name="app_check_body">De app ‘%1$s’ wil een toegangssleutel voor %2$s gebruiken. Om te controleren of deze app bij %2$s hoort, downloadt KeltKey de app-lijst van %2$s, nu en elke keer dat deze app een toegangssleutel voor deze site maakt of gebruikt.</string>
-    <string name="app_check_question">Nu en in de toekomst toestaan?</string>
     <string name="settings_icons_heading">Websitepictogrammen</string>
     <string name="settings_icon_taps_explanation">Als je in de details van een toegangssleutel of code op het websitepictogram tikt, downloadt %1$s het huidige pictogram van die site. Als deze schakelaar aanstaat, vraagt %1$s eerst om bevestiging.</string>
     <string name="settings_icon_taps_toggle">Bevestigen voordat een websitepictogram wordt gedownload</string>
     <string name="settings_icons_missing">Toegangssleutels zonder websitepictogram: %d</string>
-    <string name="settings_app_checks_heading">App-controles</string>
-    <string name="settings_app_checks_explanation">Als een app (geen browser) een toegangssleutel wil gebruiken, vraagt %1$s één keer per site en app of het de app-lijst van die site mag downloaden. Daarna downloadt %1$s de lijst elke keer dat die app een toegangssleutel voor de site maakt of gebruikt. Met ‘Resetten’ vraagt %1$s het voor elke app opnieuw.</string>
-    <string name="settings_app_checks_label">Toegestane app-controles</string>
-    <string name="settings_app_checks_reset">Resetten</string>
-    <string name="settings_app_checks_reset_a11y">Toegestane app-controles resetten</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">De vertrouwde uitvoeringsomgeving (TEE) van deze telefoon wordt getest…</string>

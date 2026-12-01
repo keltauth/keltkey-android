@@ -490,18 +490,10 @@
     <string name="after_save_also">Ebből a kódból még:</string>
     <string name="after_save_skip">Kihagyás</string>
     <string name="after_save_apply">Alkalmazás</string>
-    <string name="app_check_title">Letölti a(z) %1$s alkalmazáslistáját?</string>
-    <string name="app_check_body">A(z) „%1$s” alkalmazás azonosítókulcsot szeretne használni a következőhöz: %2$s. Annak ellenőrzéséhez, hogy ez az alkalmazás a(z) %2$s webhelyhez tartozik-e, a KeltKey letölti a(z) %2$s alkalmazáslistáját most és minden alkalommal, amikor ez az alkalmazás azonosítókulcsot hoz létre vagy használ ehhez a webhelyhez.</string>
-    <string name="app_check_question">Engedélyezi most és a jövőben?</string>
     <string name="settings_icons_heading">Webhelyikonok</string>
     <string name="settings_icon_taps_explanation">Ha egy azonosítókulcs vagy kód részleteinél a webhely ikonjára koppint, a(z) %1$s letölti az aktuális ikont az adott webhelyről. Ha ez a kapcsoló be van kapcsolva, előbb megerősítést kér.</string>
     <string name="settings_icon_taps_toggle">Megerősítés kérése webhelyikon letöltése előtt</string>
     <string name="settings_icons_missing">Azonosítókulcsok webhelyikon nélkül: %d</string>
-    <string name="settings_app_checks_heading">Alkalmazás-ellenőrzések</string>
-    <string name="settings_app_checks_explanation">Ha egy alkalmazás (nem böngésző) azonosítókulcsot szeretne használni, a(z) %1$s webhelyenként és alkalmazásonként egyszer megkérdezi, hogy letöltheti-e az adott webhely alkalmazáslistáját. Ezután minden alkalommal letölti a listát, amikor az alkalmazás azonosítókulcsot hoz létre vagy használ a webhelyhez. A „Visszaállítás” hatására a(z) %1$s minden alkalmazásnál újra rákérdez.</string>
-    <string name="settings_app_checks_label">Engedélyezett alkalmazás-ellenőrzések</string>
-    <string name="settings_app_checks_reset">Visszaállítás</string>
-    <string name="settings_app_checks_reset_a11y">Engedélyezett alkalmazás-ellenőrzések visszaállítása</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">A telefon megbízható végrehajtási környezetének (TEE) tesztelése…</string>

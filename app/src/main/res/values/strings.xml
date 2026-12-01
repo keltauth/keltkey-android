@@ -58,9 +58,9 @@
     <string name="onboarding_setup_steps">1. Keep your password manager as the Preferred service.\n2. Turn on %1$s under Additional services.</string>
     <string name="open_passkey_settings">Open passkey settings</string>
     <string name="settings_fallback">Open Settings › Passwords, passkeys &amp; accounts.</string>
-    <string name="status_enabled">Turned on.</string>
-    <string name="status_disabled">Turned off. Turn on %1$s in Android\'s passkey settings.</string>
-    <string name="status_unknown">Status unknown: make sure %1$s is turned on in Android\'s passkey settings.</string>
+    <string name="status_enabled">Passkeys turned on.</string>
+    <string name="status_disabled">Passkeys turned off. Turn on %1$s in Android\'s passkey settings.</string>
+    <string name="status_unknown">Passkeys: status unknown. Make sure %1$s is turned on in Android\'s passkey settings.</string>
     <string name="onboarding_service_limit">Android allows only a limited number of enabled services (usually 5, including the Preferred one). If you cannot turn KeltKey on, turn off a service you do not use.</string>
     <string name="onboarding_not_preferred">Don\'t make %1$s your Preferred service: it cannot fill passwords.</string>
     <string name="onboarding_create_heading">Creating a passkey on this phone</string>
@@ -441,7 +441,7 @@
     <string name="app_privacy_phone_codes_heading">Code data</string>
     <string name="app_privacy_phone_codes">For a TOTP code, KeltKey stores the following data on your phone, outside StrongBox or the TEE: the issuer, account name, name, domain and icon, the code\'s settings (algorithm, digits, period), how it was added (camera, gallery, shared, typed or imported), whether its key is kept in StrongBox or the TEE, and the same three dates as for a passkey.</string>
     <string name="app_privacy_phone_settings_heading">Settings and other app data</string>
-    <string name="app_privacy_phone_settings">KeltKey also stores your settings and a few states of its own: the text you confirmed when setting up KeltKey and when, whether it has already asked for camera access, your phone\'s Android build, whether StrongBox works on your phone, when to clear a copied code from the clipboard, whether it asks for confirmation before downloading a site icon, for which sites and apps you allowed KeltKey to download the site\'s app list, and whether passkeys were created since it last pointed out new passkeys without a site icon.</string>
+    <string name="app_privacy_phone_settings">KeltKey also stores your settings and a few states of its own: the text you confirmed when setting up KeltKey and when, whether it has already asked for camera access and for permission to show notifications, your phone\'s Android build, whether StrongBox works on your phone, when to clear a copied code from the clipboard, whether it asks for confirmation before downloading a site icon, the app list it last downloaded for each site, which apps asked for passkeys you have, for which sites and when, until you check or reject them (so it can show one notification per app, let you check such an app and warn you about an app that asks for many sites), and whether passkeys were created since it last pointed out new passkeys without a site icon.</string>
     <string name="app_privacy_phone_deletion_heading">Backup and deletion</string>
     <string name="app_privacy_phone_backup">App backup and device transfer are turned off for KeltKey, so none of this data is copied to a cloud backup or to another phone. Uninstalling KeltKey or using \"Clear storage\" on it deletes all of it, and with it the keys in StrongBox or the TEE. Nobody can restore them, not even the developer. So make sure you can sign in to every account you use with KeltKey in another way.</string>
     <string name="app_privacy_phone_trash">An entry you move to the trash is deleted for good after 30 days, or at once if you tap \"Delete now\".</string>
@@ -454,7 +454,7 @@
     <string name="app_privacy_network_icons_code">tick the download box after saving a code or while editing its domain</string>
     <string name="app_privacy_network_icons_where">In each of these cases, the download goes to the server named where you ask for it: in the dialog or, if you skipped the confirmation, the site or domain shown in the entry\'s details. KeltKey may also try its parent domain (example.com for login.example.com) and, as a browser would, any server that site refers it to.</string>
     <string name="app_privacy_network_assetlinks_heading">Checking an app</string>
-    <string name="app_privacy_network_assetlinks">When an app (not a browser) wants to create or use a passkey, KeltKey asks whether it may download the site\'s app list to check that the app belongs to the site. If you tap \"Allow\", KeltKey downloads the list now and each time this app creates or uses a passkey for this site, until you reset the allowed app checks in KeltKey\'s Settings tab. The list is the file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); redirects are not followed. To show you the app\'s name in the question, KeltKey gets it from Android; it does not store the name, and it stores and sends nothing about your other apps.</string>
+    <string name="app_privacy_network_assetlinks">When an app (not a browser) wants to create or use a passkey, KeltKey downloads the site\'s app list after you confirm with your fingerprint, face or screen lock, to check that the app belongs to the site; if the new list does not name the app, KeltKey does not create or use the passkey. KeltKey keeps each site\'s app list on your phone, replaces it on every download, and uses it to decide which apps it offers a site\'s passkeys to. When an app that the stored list does not name asks for a passkey you have, KeltKey offers it nothing and can show you a notification that names the app and the number of sites it asked for; only if you tap \"Check\" and then \"Download\" does KeltKey download the app lists of those sites. The list is the file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); redirects are not followed. To show you the app\'s name, KeltKey gets it from Android; it does not store the name. It stores the package name and signing-certificate fingerprint of an app that asked for a passkey you have, as described under \"Settings and other app data\", and it stores and sends nothing about your other apps.</string>
     <string name="app_privacy_passkeys_heading">How KeltKey handles passkeys</string>
     <string name="app_privacy_passkeys_key">The key of a passkey is created inside StrongBox or the TEE and can never leave it. Not even KeltKey can read it, so it cannot be saved in a file or database, written to a log or put on the clipboard.</string>
     <string name="app_privacy_passkeys_counter">With every sign-in, the site receives the passkey\'s sign counter, which tells it how often this passkey has been used with it. Each passkey has its own counter, so sites cannot link your passkeys through it.</string>
@@ -480,7 +480,7 @@
     <string name="app_privacy_controller_self">If you install and use KeltKey yourself, privately or for your own business, you alone decide how it is used. For private use, the GDPR does not apply; for your own business, you are the controller.</string>
     <string name="app_privacy_controller_org">If you use KeltKey for an organisation, for example your employer, that organisation is responsible under the GDPR for that use. Ask it for its privacy information.</string>
     <string name="app_privacy_changes_heading">Changes</string>
-    <string name="app_privacy_updated">Last updated: November 26, 2026</string>
+    <string name="app_privacy_updated">Last updated: December 1, 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Allow</string>
@@ -502,22 +502,52 @@
     <string name="after_save_also">Also from this code:</string>
     <string name="after_save_skip">Skip</string>
     <string name="after_save_apply">Apply</string>
-    <string name="app_check_title">Download the app list of %1$s?</string>
-    <string name="app_check_body">The app \"%1$s\" wants to use a passkey for %2$s. To check that this app belongs to %2$s, KeltKey downloads the app list of %2$s, now and each time this app creates or uses a passkey for this site.</string>
-    <string name="app_check_question">Allow this now and in future?</string>
     <string name="settings_icons_heading">Site icons</string>
     <string name="settings_icon_taps_explanation">When you tap the site icon on a passkey\'s or code\'s details, %1$s downloads the current icon from that site. With this switch on, it asks for confirmation first.</string>
     <string name="settings_icon_taps_toggle">Confirm before downloading a site icon</string>
     <string name="settings_icons_missing">Passkeys without a site icon: %d</string>
-    <string name="settings_app_checks_heading">App checks</string>
-    <string name="settings_app_checks_explanation">When an app (not a browser) wants to use a passkey, %1$s asks once per site and app whether it may download that site\'s app list. It then downloads the list each time that app creates or uses a passkey for the site. \"Reset\" makes %1$s ask again for every app.</string>
-    <string name="settings_app_checks_label">Allowed app checks</string>
-    <string name="settings_app_checks_reset">Reset</string>
-    <string name="settings_app_checks_reset_a11y">Reset allowed app checks</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Testing this phone\'s trusted execution environment (TEE)…</string>
     <string name="tee_gate_heading">TEE not available</string>
     <string name="tee_gate">%1$s needs this phone\'s trusted execution environment (TEE) to keep the keys of passkeys and TOTP codes safe. On this phone the TEE did not pass the test that %1$s runs when it starts, so %1$s cannot be used.</string>
     <string name="tee_gate_hint">%1$s runs the test again the next time it starts, for example after you restart the phone. If the test keeps failing, check for an Android update or ask the phone\'s manufacturer whether its TEE works as Android requires.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Sign in and download current app list for %1$s</string>
+    <string name="prompt_create_app_title">Create passkey and download app list for %1$s</string>
+    <string name="app_check_downloading">Downloading the app list of %1$s…</string>
+    <string name="app_check_notification_channel">Passkey requests from apps</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">\"%1$s\" wants to use passkeys for %2$d site.</item>
+        <item quantity="other">\"%1$s\" wants to use passkeys for %2$d sites.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">\"%1$s\" wants to use passkeys for more than %2$d site.</item>
+        <item quantity="other">\"%1$s\" wants to use passkeys for more than %2$d sites.</item>
+    </plurals>
+    <string name="app_check_notification_action">Check</string>
+    <string name="app_check_dialog_title">\"%1$s\" wants to use passkeys</string>
+    <string name="app_check_dialog_hint">Apps rarely ask for passkeys of more than one site. Make sure you expect \"%1$s\" to use each of these sites.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">\"%1$s\" asked for passkeys of %2$d site. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.</item>
+        <item quantity="other">\"%1$s\" asked for passkeys of %2$d sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">\"%1$s\" asked for passkeys of more than %2$d site. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.</item>
+        <item quantity="other">\"%1$s\" asked for passkeys of more than %2$d sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.</item>
+    </plurals>
+    <string name="app_check_dialog_body">To let \"%1$s\" use your passkeys for the sites below, %2$s downloads the app list of each site and checks that it names \"%1$s\". %2$s keeps the lists on your phone and downloads a site\'s list again each time an app uses a passkey for that site. A site\'s app list is the file /.well-known/assetlinks.json on that site.</string>
+    <string name="reject">Reject</string>
+    <string name="app_check_result_ok">\"%1$s\" can now use your passkey for %2$s.</string>
+    <string name="app_check_result_refused">%1$s does not name \"%2$s\" as its app.</string>
+    <string name="notifications_step_heading">Notifications</string>
+    <string name="notifications_step_text">Allow notifications so %1$s can tell you when an app wants a passkey.</string>
+    <string name="not_now">Not now</string>
+    <string name="settings_notifications_on">Notifications turned on.</string>
+    <string name="settings_notifications_off">Notifications turned off. %1$s cannot tell you when an app wants a passkey.</string>
+    <string name="settings_notifications_enable">Turn on notifications</string>
+    <string name="settings_notifications_explanation">%1$s needs notifications so it can tell you when an app wants a passkey.</string>
+    <string name="settings_open_notification_settings">Open notification settings</string>
+    <string name="nav_settings_notifications_off">Settings, notifications turned off</string>
 </resources>

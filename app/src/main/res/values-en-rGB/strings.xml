@@ -491,18 +491,10 @@
     <string name="after_save_also">Also from this code:</string>
     <string name="after_save_skip">Skip</string>
     <string name="after_save_apply">Apply</string>
-    <string name="app_check_title">Download the app list of %1$s?</string>
-    <string name="app_check_body">The app ‘%1$s’ wants to use a passkey for %2$s. To check that this app belongs to %2$s, KeltKey downloads the app list of %2$s, now and each time this app creates or uses a passkey for this site.</string>
-    <string name="app_check_question">Allow this now and in future?</string>
     <string name="settings_icons_heading">Site icons</string>
     <string name="settings_icon_taps_explanation">When you tap the site icon on a passkey’s or code’s details, %1$s downloads the current icon from that site. With this switch on, it asks for confirmation first.</string>
     <string name="settings_icon_taps_toggle">Confirm before downloading a site icon</string>
     <string name="settings_icons_missing">Passkeys without a site icon: %d</string>
-    <string name="settings_app_checks_heading">App checks</string>
-    <string name="settings_app_checks_explanation">When an app (not a browser) wants to use a passkey, %1$s asks once per site and app whether it may download that site’s app list. It then downloads the list each time that app creates or uses a passkey for the site. ‘Reset’ makes %1$s ask again for every app.</string>
-    <string name="settings_app_checks_label">Allowed app checks</string>
-    <string name="settings_app_checks_reset">Reset</string>
-    <string name="settings_app_checks_reset_a11y">Reset allowed app checks</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Testing this phone’s trusted execution environment (TEE)…</string>

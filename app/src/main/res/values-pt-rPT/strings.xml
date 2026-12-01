@@ -506,18 +506,10 @@
     <string name="after_save_also">Também deste código:</string>
     <string name="after_save_skip">Ignorar</string>
     <string name="after_save_apply">Aplicar</string>
-    <string name="app_check_title">Transferir a lista de apps de %1$s?</string>
-    <string name="app_check_body">A app «%1$s» quer utilizar uma chave de acesso para %2$s. Para verificar se esta app pertence a %2$s, o KeltKey transfere a lista de apps de %2$s, agora e sempre que esta app criar ou utilizar uma chave de acesso para este Website.</string>
-    <string name="app_check_question">Permitir agora e no futuro?</string>
     <string name="settings_icons_heading">Ícones de Websites</string>
     <string name="settings_icon_taps_explanation">Quando toca no ícone do Website nos detalhes de uma chave de acesso ou de um código, o %1$s transfere o ícone atual desse Website. Com esta opção ativada, pede confirmação primeiro.</string>
     <string name="settings_icon_taps_toggle">Pedir confirmação antes de transferir um ícone de Website</string>
     <string name="settings_icons_missing">Chaves de acesso sem ícone de Website: %d</string>
-    <string name="settings_app_checks_heading">Verificações de apps</string>
-    <string name="settings_app_checks_explanation">Quando uma app (não um navegador) quer utilizar uma chave de acesso, %1$s pergunta uma vez por Website e app se pode transferir a lista de apps desse Website. Depois, transfere a lista sempre que essa app cria ou utiliza uma chave de acesso para o Website. «Repor» faz com que %1$s volte a perguntar para cada app.</string>
-    <string name="settings_app_checks_label">Verificações de apps permitidas</string>
-    <string name="settings_app_checks_reset">Repor</string>
-    <string name="settings_app_checks_reset_a11y">Repor as verificações de apps permitidas</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">A testar o ambiente de execução fidedigno (TEE) deste telemóvel…</string>

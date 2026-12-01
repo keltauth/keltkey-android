@@ -1,6 +1,7 @@
 package app.keltkey.verification
 
 import app.keltkey.net.HttpClients
+import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
@@ -20,11 +21,16 @@ internal sealed interface AssetLinksDownload {
  * [DigitalAssetLinks.MAX_BODY] decoded bytes, read in 8 KiB chunks, and the clients' 5 s connect and read
  * timeouts. A name that resolves to a private address fails with its PrivateAddressException as the cause.
  * Blocking; nothing here logs, so it runs in JVM tests.
+ *
+ * [onCall] receives the OkHttp [Call] right before `execute()`, so the caller can cancel it (okhttp T7,
+ * app-check-on-use T3); a cancelled call fails with an IOException, which is returned as `Failed("fetch failed", e)`.
  */
-internal fun downloadAssetLinks(clients: HttpClients, rpId: String): AssetLinksDownload {
+internal fun downloadAssetLinks(clients: HttpClients, rpId: String, onCall: (Call) -> Unit = {}): AssetLinksDownload {
     val url = "https://$rpId/.well-known/assetlinks.json".toHttpUrlOrNull() ?: return AssetLinksDownload.Failed("bad URL", null)
     return try {
-        clients.forUri(url.toUri()).newCall(Request.Builder().url(url).build()).execute().use { r ->
+        val call = clients.forUri(url.toUri()).newCall(Request.Builder().url(url).build())
+        onCall(call)
+        call.execute().use { r ->
             if (r.code != 200) return AssetLinksDownload.Failed("HTTP ${r.code}", null)
             val out = ByteArrayOutputStream()
             r.body.byteStream().use { input ->

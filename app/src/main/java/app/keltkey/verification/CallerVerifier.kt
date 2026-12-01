@@ -14,36 +14,29 @@ import java.net.URISyntaxException
 import java.security.MessageDigest
 import java.util.Locale
 
-/** Asks the user whether KeltKey may check [packageName] with [rpId] (network-on-request M4). */
-fun interface AppCheckConsent {
-    suspend fun ask(rpId: String, packageName: String): Boolean
-}
-
 /**
- * Binds the caller to the rpId (design §9). The only place where a missing rpId is resolved.
- * Privileged browsers are trusted to report the web origin; native apps must be linked to the
- * rpId through Digital Asset Links, which needs the user's permission for the site and app first
- * (network-on-request M4, T6); this is the only caller of [DigitalAssetLinks.verify]. An rpId that is a
- * public suffix is refused as [isRpIdAllowed] says. Every failure rejects the request (fail closed).
+ * Binds the caller to the rpId (design §9). The only place where a missing rpId is resolved. No network.
+ * Privileged browsers are trusted to report the web origin. A native app must have exactly one signer; its
+ * signing-certificate SHA-256 goes into [VerifiedClient.certSha256], and the selection activities check it against
+ * the site's current app list after the biometric confirmation (app-check-on-use T4, T5, §11.3), so this class no
+ * longer downloads anything. An rpId that is a public suffix is refused as [isRpIdAllowed] says. Every failure
+ * rejects the request (fail closed).
  */
 class CallerVerifier(
     private val allowlist: PrivilegedAllowlist,
-    private val assetLinks: DigitalAssetLinks,
-    private val permissions: AppCheckPermissions,
     private val publicSuffixes: PublicSuffixList,
 ) {
-    suspend fun verify(
+    fun verify(
         info: CallingAppInfo,
         rawRpId: String?,
         type: String,
         challenge: ByteArray,
         requestClientDataHash: ByteArray?,
-        consent: AppCheckConsent,
     ): VerifiedClient =
         if (info.isOriginPopulated()) {
             verifyPrivileged(info, rawRpId, type, challenge, requestClientDataHash)
         } else {
-            verifyNative(info, rawRpId, type, challenge, requestClientDataHash, consent)
+            verifyNative(info, rawRpId, type, challenge, requestClientDataHash)
         }
 
     private fun verifyPrivileged(
@@ -84,38 +77,24 @@ class CallerVerifier(
         )
     }
 
-    private suspend fun verifyNative(
+    private fun verifyNative(
         info: CallingAppInfo,
         rawRpId: String?,
         type: String,
         challenge: ByteArray,
         requestClientDataHash: ByteArray?,
-        consent: AppCheckConsent,
     ): VerifiedClient {
         val rpId = checkNativeRpId(rawRpId, publicSuffixes)
         if (requestClientDataHash != null) {
             Log.w(TAG, "CallerVerifier: ignoring clientDataHash from non-privileged caller ${info.packageName}")
         }
-        val signing = info.signingInfo
-        val signers = signing.apkContentsSigners
-        if (signing.hasMultipleSigners() || signers.size != 1) {
+        val certSha256 = singleSignerSha256(info) ?: run {
             Log.w(TAG, "CallerVerifier: rejecting ${info.packageName}: not exactly one signer")
             throw AuthenticatorException(
                 Reason.CallerNotVerified, "caller must have exactly one signer",
                 refusal = Refusal.SeveralSigners(info.packageName),
             )
         }
-        val certSha256 = MessageDigest.getInstance("SHA-256").digest(signers[0].toByteArray())
-        val key = AppCheckKey(rpId, info.packageName, certSha256)
-        if (!permissions.isAllowed(key)) {
-            Log.i(TAG, "CallerVerifier: asking to check ${info.packageName} for $rpId")
-            if (!consent.ask(rpId, info.packageName)) {
-                throw AuthenticatorException(Reason.AppCheckDeclined, "app check declined")
-            }
-            // Stored before the fetch, so an offline failure does not make the user answer again (§5.2).
-            if (!permissions.allow(key)) Log.w(TAG, "CallerVerifier: app check permission not saved")
-        }
-        assetLinks.verify(rpId, info.packageName, certSha256)
 
         val origin = "android:apk-key-hash:" + Base64Url.encode(certSha256)
         val clientDataJson = ClientDataJson.build(type, challenge, origin, androidPackageName = info.packageName)
@@ -123,6 +102,7 @@ class CallerVerifier(
             rpId, origin, info.packageName, clientDataJson, ClientDataJson.hash(clientDataJson), isPrivileged = false,
             // This path signs KeltKey's own client data, even when a hash was supplied (WARN above).
             callerIsWebAuthnClient = false,
+            certSha256 = certSha256,
         )
     }
 
@@ -134,6 +114,17 @@ class CallerVerifier(
     private companion object {
         const val TAG = "KeltKey"
     }
+}
+
+/**
+ * The SHA-256 of the native caller's signing certificate, or null unless it has exactly one signer (app-check-on-use
+ * T4). Shared by [CallerVerifier] and the query phase, which offers nothing to a caller without exactly one signer.
+ */
+internal fun singleSignerSha256(info: CallingAppInfo): ByteArray? {
+    val signing = info.signingInfo
+    val signers = signing.apkContentsSigners
+    if (signing.hasMultipleSigners() || signers.size != 1) return null
+    return MessageDigest.getInstance("SHA-256").digest(signers[0].toByteArray())
 }
 
 /**

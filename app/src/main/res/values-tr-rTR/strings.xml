@@ -490,18 +490,10 @@
     <string name="after_save_also">Bu koddan ayrıca:</string>
     <string name="after_save_skip">Atla</string>
     <string name="after_save_apply">Uygula</string>
-    <string name="app_check_title">%1$s sitesinin uygulama listesi indirilsin mi?</string>
-    <string name="app_check_body">“%1$s” uygulaması %2$s için bir geçiş anahtarı kullanmak istiyor. KeltKey, bu uygulamanın %2$s sitesine ait olduğunu denetlemek için şimdi ve bu uygulama bu site için her geçiş anahtarı oluşturduğunda veya kullandığında %2$s sitesinin uygulama listesini indirir.</string>
-    <string name="app_check_question">Şimdi ve gelecekte izin verilsin mi?</string>
     <string name="settings_icons_heading">Site simgeleri</string>
     <string name="settings_icon_taps_explanation">Bir geçiş anahtarının veya kodun ayrıntılarındaki site simgesine dokunduğunuzda %1$s, o siteden güncel simgeyi indirir. Bu anahtar açıkken önce onay ister.</string>
     <string name="settings_icon_taps_toggle">Site simgesini indirmeden önce onay iste</string>
     <string name="settings_icons_missing">Site simgesi olmayan geçiş anahtarları: %d</string>
-    <string name="settings_app_checks_heading">Uygulama denetimleri</string>
-    <string name="settings_app_checks_explanation">Bir uygulama (tarayıcı değil) bir geçiş anahtarı kullanmak istediğinde %1$s, o sitenin uygulama listesini indirip indiremeyeceğini her site ve uygulama için bir kez sorar. Daha sonra o uygulama site için her geçiş anahtarı oluşturduğunda veya kullandığında listeyi indirir. “Sıfırla”, %1$s uygulamasının her uygulama için yeniden sormasını sağlar.</string>
-    <string name="settings_app_checks_label">İzin verilen uygulama denetimleri</string>
-    <string name="settings_app_checks_reset">Sıfırla</string>
-    <string name="settings_app_checks_reset_a11y">İzin verilen uygulama denetimlerini sıfırla</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Bu telefonun güvenilir yürütme ortamı (TEE) test ediliyor…</string>

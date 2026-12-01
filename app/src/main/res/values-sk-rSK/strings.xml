@@ -523,18 +523,10 @@
     <string name="after_save_also">Aj z tohto kódu:</string>
     <string name="after_save_skip">Preskočiť</string>
     <string name="after_save_apply">Použiť</string>
-    <string name="app_check_title">Stiahnuť zoznam aplikácií webu %1$s?</string>
-    <string name="app_check_body">Aplikácia „%1$s“ chce použiť prístupový kľúč pre %2$s. Aby overil, že táto aplikácia patrí k %2$s, KeltKey stiahne zoznam aplikácií webu %2$s, teraz a zakaždým, keď táto aplikácia vytvorí alebo použije prístupový kľúč pre tento web.</string>
-    <string name="app_check_question">Povoliť teraz aj v budúcnosti?</string>
     <string name="settings_icons_heading">Ikony webov</string>
     <string name="settings_icon_taps_explanation">Keď klepnete na ikonu webu v podrobnostiach prístupového kľúča alebo kódu, %1$s stiahne z tohto webu aktuálnu ikonu. Keď je tento prepínač zapnutý, najprv požiada o potvrdenie.</string>
     <string name="settings_icon_taps_toggle">Potvrdzovať pred stiahnutím ikony webu</string>
     <string name="settings_icons_missing">Prístupové kľúče bez ikony webu: %d</string>
-    <string name="settings_app_checks_heading">Overenia aplikácií</string>
-    <string name="settings_app_checks_explanation">Keď chce aplikácia (nie prehliadač) použiť prístupový kľúč, %1$s sa raz pre každý web a aplikáciu opýta, či smie stiahnuť zoznam aplikácií tohto webu. Potom zoznam stiahne zakaždým, keď táto aplikácia vytvorí alebo použije prístupový kľúč pre tento web. „Resetovať“ spôsobí, že sa %1$s pri každej aplikácii opýta znova.</string>
-    <string name="settings_app_checks_label">Povolené overenia aplikácií</string>
-    <string name="settings_app_checks_reset">Resetovať</string>
-    <string name="settings_app_checks_reset_a11y">Resetovať povolené overenia aplikácií</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Prebieha test dôveryhodného prostredia na vykonávanie (TEE) tohto telefónu…</string>

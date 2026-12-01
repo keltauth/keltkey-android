@@ -1,0 +1,77 @@
+# Test apps for the device checks
+
+Two small apps that some device checks of [`app-check-on-use`](../../.kiro/specs/app-check-on-use/device-test.md)
+need (design §15). They are **not part of the app build**: the root `settings.gradle.kts` does not include them, so
+the gate, the CI workflow and the release builds never build them. Build them only when you run those checks. Both
+are debug-signed and never published.
+
+| App | Folder | Application id | Device checks |
+|---|---|---|---|
+| Probe test app, label *Probe* | [`probe/`](probe/) | `app.keltkey.testapp.probe` | 319, 320, 321 (b), (c), 322, 324 (c), 334, 335 |
+| Slot occupier app, label *Slots* | [`slot-occupier/`](slot-occupier/) | `app.keltkey.testapp.slots` | 325 |
+
+## Building and installing
+
+Each folder is a standalone Gradle build with its own `settings.gradle.kts`. It reads the app's version catalog
+(`gradle/libs.versions.toml`) and is built with the repository's Gradle wrapper, from the repository root, with the
+same environment as the app (`ANDROID_HOME` or a `local.properties` in the test app's folder; see `TECHNICAL.md`,
+*Building*):
+
+```sh
+./gradlew -p tools/test-apps/probe assembleDebug
+adb install -r tools/test-apps/probe/app/build/outputs/apk/debug/app-debug.apk
+
+./gradlew -p tools/test-apps/slot-occupier assembleDebug
+adb install -r tools/test-apps/slot-occupier/app/build/outputs/apk/debug/app-debug.apk
+```
+
+**Copies.** The Gradle property `copy=‹n›` appends `.copy‹n›` to the application id and ` ‹n›` to the label
+(*Probe 2*, *Slots 3*, …). Build and install one copy at a time, because every build writes the same APK path:
+
+```sh
+for n in 2 3; do
+  ./gradlew -p tools/test-apps/probe assembleDebug -Pcopy=$n
+  adb install -r tools/test-apps/probe/app/build/outputs/apk/debug/app-debug.apk
+done
+```
+
+Remove them afterwards with `adb uninstall app.keltkey.testapp.probe`, `adb uninstall app.keltkey.testapp.probe.copy2`
+and so on.
+
+## The probe test app
+
+It stands in for an app that probes silently which sites the user has passkeys for. It declares
+`CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS` and `CREDENTIAL_MANAGER_SET_ALLOWED_PROVIDERS` and calls
+`CredentialManager.prepareGetCredential` with one `GetPublicKeyCredentialOption` per rpId, with `allowedProviders` set
+to KeltKey's provider service (`‹KeltKey package›/app.keltkey.provider.KeltKeyCredentialProviderService`). No system
+sheet appears. No site's `assetlinks.json` names it.
+
+- **KeltKey package:** the application id of the KeltKey build under test. A dev build's id depends on its signing
+  key; find it with `adb shell pm list packages | grep -i keltkey`.
+- **rpIds:** one per line.
+- **One after another** sends the requests in turn; **Burst** sends them all at once (checks 320, 334). Tap a button
+  again to repeat a request for an rpId already asked for (checks 320, 322).
+- **After 15 s** starts a short foreground service that waits 15 s and then sends the requests one after another, so
+  the probe asks while KeltKey's Check dialog is in front (check 335).
+- **Create with excludeCredentials** sends a create request for the rpId of its field, with a generated user and
+  `excludeCredentials` set to the credential id of its field (base64url; the id of a passkey KeltKey holds, check
+  324 (c)).
+
+Each request adds a result line, `‹rpId›: hasCredentialResults=true|false` or `‹rpId›: error …`, on screen and in the
+log (`adb logcat -s KeltKeyProbe`).
+
+## The slot occupier app
+
+It occupies Keystore operation slots so that keystore2 prunes KeltKey's operation (check 325). On **Start** it waits
+the start delay, then creates its own EC P-256 key **without** user authentication, on StrongBox or in the TEE as
+chosen, and calls `Signature.initSign` on it without finishing, so it holds one operation until **Stop** (or until
+Android ends its short foreground service after about three minutes). The status line and the log
+(`adb logcat -s KeltKeySlots`) say whether the operation is held or why it failed.
+
+keystore2 prunes the operation with the highest malus (its owner's operation count plus an age step), so KeltKey's
+single operation is chosen only when the other slots are held by several apps with one young operation each. Install
+at least the backend's slot count plus one copies (StrongBox typically 3–4, the TEE 15–16). The start delay is 6 s
+plus the copy's number, so copies started together begin one after another: tap **Start** in each copy, then start
+KeltKey's flow; more than 5 s after KeltKey's prompt succeeded, while its slow download still runs, the copies open
+their operations. To free the slots for sure afterwards, tap **Stop** or force-stop the copies
+(`adb shell am force-stop app.keltkey.testapp.slots.copy2`, …).

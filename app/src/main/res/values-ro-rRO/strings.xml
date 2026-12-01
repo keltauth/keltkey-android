@@ -506,18 +506,10 @@
     <string name="after_save_also">Tot din acest cod:</string>
     <string name="after_save_skip">Omite</string>
     <string name="after_save_apply">Aplică</string>
-    <string name="app_check_title">Descarci lista de aplicații a site-ului %1$s?</string>
-    <string name="app_check_body">Aplicația „%1$s” vrea să folosească o cheie de acces pentru %2$s. Pentru a verifica dacă această aplicație aparține site-ului %2$s, KeltKey descarcă lista de aplicații a site-ului %2$s acum și de fiecare dată când această aplicație creează sau folosește o cheie de acces pentru acest site.</string>
-    <string name="app_check_question">Permiți acum și pe viitor?</string>
     <string name="settings_icons_heading">Pictogramele site-urilor</string>
     <string name="settings_icon_taps_explanation">Când atingi pictograma site-ului în detaliile unei chei de acces sau ale unui cod, %1$s descarcă pictograma actuală de pe acel site. Cu acest comutator activat, cere mai întâi confirmarea.</string>
     <string name="settings_icon_taps_toggle">Cere confirmarea înainte de a descărca pictograma unui site</string>
     <string name="settings_icons_missing">Chei de acces fără pictogramă: %d</string>
-    <string name="settings_app_checks_heading">Verificări de aplicații</string>
-    <string name="settings_app_checks_explanation">Când o aplicație (nu un browser) vrea să folosească o cheie de acces, %1$s întreabă o dată pentru fiecare site și aplicație dacă poate descărca lista de aplicații a acelui site. Apoi descarcă lista de fiecare dată când acea aplicație creează sau folosește o cheie de acces pentru site. „Resetează” face ca %1$s să întrebe din nou pentru fiecare aplicație.</string>
-    <string name="settings_app_checks_label">Verificări de aplicații permise</string>
-    <string name="settings_app_checks_reset">Resetează</string>
-    <string name="settings_app_checks_reset_a11y">Resetează verificările de aplicații permise</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Se testează mediul de execuție de încredere (TEE) al acestui telefon…</string>

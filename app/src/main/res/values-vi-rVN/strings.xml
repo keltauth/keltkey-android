@@ -476,18 +476,10 @@
     <string name="after_save_also">Ngoài ra, từ mã này:</string>
     <string name="after_save_skip">Bỏ qua</string>
     <string name="after_save_apply">Áp dụng</string>
-    <string name="app_check_title">Tải danh sách ứng dụng của %1$s xuống?</string>
-    <string name="app_check_body">Ứng dụng “%1$s” muốn dùng khoá truy cập cho %2$s. Để kiểm tra xem ứng dụng này có thuộc về %2$s hay không, KeltKey sẽ tải danh sách ứng dụng của %2$s xuống ngay bây giờ và mỗi khi ứng dụng này tạo hoặc dùng khoá truy cập cho trang web này.</string>
-    <string name="app_check_question">Cho phép ngay bây giờ và về sau?</string>
     <string name="settings_icons_heading">Biểu tượng trang web</string>
     <string name="settings_icon_taps_explanation">Khi bạn nhấn vào biểu tượng trang web trong thông tin chi tiết của khoá truy cập hoặc mã, %1$s sẽ tải biểu tượng hiện tại từ trang web đó xuống. Khi bật nút chuyển này, %1$s sẽ yêu cầu xác nhận trước.</string>
     <string name="settings_icon_taps_toggle">Xác nhận trước khi tải biểu tượng trang web xuống</string>
     <string name="settings_icons_missing">Khoá truy cập chưa có biểu tượng trang web: %d</string>
-    <string name="settings_app_checks_heading">Kiểm tra ứng dụng</string>
-    <string name="settings_app_checks_explanation">Khi một ứng dụng (không phải trình duyệt) muốn dùng khoá truy cập, %1$s sẽ hỏi một lần cho mỗi trang web và ứng dụng xem có được tải danh sách ứng dụng của trang web đó xuống hay không. Sau đó, %1$s sẽ tải danh sách xuống mỗi khi ứng dụng đó tạo hoặc dùng khoá truy cập cho trang web. “Đặt lại” khiến %1$s hỏi lại cho mọi ứng dụng.</string>
-    <string name="settings_app_checks_label">Lượt kiểm tra ứng dụng được cho phép</string>
-    <string name="settings_app_checks_reset">Đặt lại</string>
-    <string name="settings_app_checks_reset_a11y">Đặt lại các lượt kiểm tra ứng dụng được cho phép</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Đang kiểm tra môi trường thực thi đáng tin cậy (TEE) của điện thoại này…</string>

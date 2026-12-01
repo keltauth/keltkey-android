@@ -3,6 +3,7 @@ package app.keltkey
 import android.app.Application
 import android.content.Context
 import android.util.Log
+import app.keltkey.provider.AppCheckNotifier
 
 class KeltKeyApplication : Application() {
     val container: AppContainer by lazy { AppContainer(this) }
@@ -18,6 +19,7 @@ class KeltKeyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         logProbe = Log.i(TAG, "Build with diagnostic messages (version for testing and troubleshooting)")
+        AppCheckNotifier.createChannel(this) // before the first notification, so the channel shows in the system settings
     }
 }
 

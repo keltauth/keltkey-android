@@ -490,18 +490,10 @@
     <string name="after_save_also">Også fra denne koden:</string>
     <string name="after_save_skip">Hopp over</string>
     <string name="after_save_apply">Bruk</string>
-    <string name="app_check_title">Vil du laste ned applisten til %1$s?</string>
-    <string name="app_check_body">Appen «%1$s» vil bruke en passnøkkel for %2$s. For å kontrollere at denne appen hører til %2$s, laster KeltKey ned applisten til %2$s, nå og hver gang denne appen oppretter eller bruker en passnøkkel for dette nettstedet.</string>
-    <string name="app_check_question">Vil du tillate dette nå og senere?</string>
     <string name="settings_icons_heading">Nettstedsikoner</string>
     <string name="settings_icon_taps_explanation">Når du trykker på nettstedsikonet i detaljene for en passnøkkel eller kode, laster %1$s ned det gjeldende ikonet fra det nettstedet. Når denne bryteren er på, ber den om bekreftelse først.</string>
     <string name="settings_icon_taps_toggle">Bekreft før nedlasting av et nettstedsikon</string>
     <string name="settings_icons_missing">Passnøkler uten nettstedsikon: %d</string>
-    <string name="settings_app_checks_heading">Appkontroller</string>
-    <string name="settings_app_checks_explanation">Når en app (ikke en nettleser) vil bruke en passnøkkel, spør %1$s én gang per nettsted og app om den kan laste ned applisten til nettstedet. Deretter laster den ned listen hver gang appen oppretter eller bruker en passnøkkel for nettstedet. «Tilbakestill» gjør at %1$s spør igjen for hver app.</string>
-    <string name="settings_app_checks_label">Tillatte appkontroller</string>
-    <string name="settings_app_checks_reset">Tilbakestill</string>
-    <string name="settings_app_checks_reset_a11y">Tilbakestill tillatte appkontroller</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Tester det pålitelige kjøremiljøet (TEE) på denne telefonen…</string>

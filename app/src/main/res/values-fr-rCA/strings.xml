@@ -506,18 +506,10 @@
     <string name="after_save_also">Également depuis ce code :</string>
     <string name="after_save_skip">Ignorer</string>
     <string name="after_save_apply">Appliquer</string>
-    <string name="app_check_title">Télécharger la liste d’applications de %1$s?</string>
-    <string name="app_check_body">L’application « %1$s » veut utiliser une clé d’accès pour %2$s. Pour vérifier que cette application appartient à %2$s, KeltKey télécharge la liste d’applications de %2$s, maintenant et chaque fois que cette application crée ou utilise une clé d’accès pour ce site.</string>
-    <string name="app_check_question">Autoriser maintenant et à l’avenir?</string>
     <string name="settings_icons_heading">Icônes des sites</string>
     <string name="settings_icon_taps_explanation">Lorsque vous touchez l’icône du site dans les détails d’une clé d’accès ou d’un code, %1$s télécharge l’icône actuelle depuis ce site. Si cette option est activée, il demande d’abord une confirmation.</string>
     <string name="settings_icon_taps_toggle">Demander une confirmation avant de télécharger une icône de site</string>
     <string name="settings_icons_missing">Clés d’accès sans icône de site : %d</string>
-    <string name="settings_app_checks_heading">Vérifications d’applications</string>
-    <string name="settings_app_checks_explanation">Lorsqu’une application (et non un navigateur) veut utiliser une clé d’accès, %1$s demande une fois par site et par application s’il peut télécharger la liste d’applications de ce site. Il télécharge ensuite la liste chaque fois que cette application crée ou utilise une clé d’accès pour ce site. « Réinitialiser » fait que %1$s redemande pour chaque application.</string>
-    <string name="settings_app_checks_label">Vérifications d’applications autorisées</string>
-    <string name="settings_app_checks_reset">Réinitialiser</string>
-    <string name="settings_app_checks_reset_a11y">Réinitialiser les vérifications d’applications autorisées</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Test de l’environnement d’exécution sécurisé (TEE) de ce téléphone…</string>

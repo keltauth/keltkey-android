@@ -60,6 +60,37 @@ class AppSettings(context: Context) {
             if (!prefs.edit().putBoolean(KEY_TOTP_ENABLED, value).commit()) Log.w(TAG, "AppSettings: cannot save totp_enabled")
         }
 
+    /** Whether the notifications step was answered (app-check-on-use T11). Default false; unreadable counts as false. */
+    var notificationsPrompted: Boolean
+        get() = try {
+            prefs.getBoolean(KEY_NOTIFICATIONS_PROMPTED, false)
+        } catch (e: ClassCastException) {
+            Log.w(TAG, "AppSettings: notifications_prompted unreadable; treating as not asked", e)
+            false
+        }
+        set(value) {
+            if (!prefs.edit().putBoolean(KEY_NOTIFICATIONS_PROMPTED, value).commit()) {
+                Log.w(TAG, "AppSettings: cannot save notifications_prompted")
+            }
+        }
+
+    /**
+     * Whether KeltKey has asked Android for `POST_NOTIFICATIONS` (app-check-on-use T11), so *Turn on notifications*
+     * can tell a first request from a permission Android no longer asks for. Default false; unreadable counts as false.
+     */
+    var notificationsRequested: Boolean
+        get() = try {
+            prefs.getBoolean(KEY_NOTIFICATIONS_REQUESTED, false)
+        } catch (e: ClassCastException) {
+            Log.w(TAG, "AppSettings: notifications_requested unreadable; treating as not requested", e)
+            false
+        }
+        set(value) {
+            if (!prefs.edit().putBoolean(KEY_NOTIFICATIONS_REQUESTED, value).commit()) {
+                Log.w(TAG, "AppSettings: cannot save notifications_requested")
+            }
+        }
+
     /**
      * The chosen start view (setup-settings-info-tabs M19, T11). Default Passkeys; a missing, unknown or
      * unreadable value counts as Passkeys.
@@ -192,5 +223,7 @@ class AppSettings(context: Context) {
         const val KEY_CONFIRM_ICON_TAP_DOWNLOADS = "confirm_icon_tap_downloads"
         const val KEY_PASSKEYS_ADDED = "passkeys_added"
         const val KEY_ICON_SNACKBAR_SHOWN = "icon_snackbar_shown"
+        const val KEY_NOTIFICATIONS_PROMPTED = "notifications_prompted"
+        const val KEY_NOTIFICATIONS_REQUESTED = "notifications_requested"
     }
 }

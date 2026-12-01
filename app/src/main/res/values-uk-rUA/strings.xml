@@ -522,18 +522,10 @@
     <string name="after_save_also">Також із цього коду:</string>
     <string name="after_save_skip">Пропустити</string>
     <string name="after_save_apply">Застосувати</string>
-    <string name="app_check_title">Завантажити список додатків сайту %1$s?</string>
-    <string name="app_check_body">Додаток «%1$s» хоче використати ключ доступу для %2$s. Щоб перевірити, що цей додаток належить %2$s, KeltKey завантажує список додатків сайту %2$s зараз і щоразу, коли цей додаток створює або використовує ключ доступу для цього сайту.</string>
-    <string name="app_check_question">Дозволити зараз і надалі?</string>
     <string name="settings_icons_heading">Значки сайтів</string>
     <string name="settings_icon_taps_explanation">Коли ви натискаєте значок сайту в деталях ключа доступу або коду, %1$s завантажує поточний значок із цього сайту. Коли цей перемикач увімкнено, він спершу просить підтвердження.</string>
     <string name="settings_icon_taps_toggle">Підтверджувати перед завантаженням значка сайту</string>
     <string name="settings_icons_missing">Ключі доступу без значка сайту: %d</string>
-    <string name="settings_app_checks_heading">Перевірки додатків</string>
-    <string name="settings_app_checks_explanation">Коли додаток (не браузер) хоче використати ключ доступу, %1$s один раз для кожного сайту й додатка запитує, чи може завантажити список додатків цього сайту. Після цього він завантажує список щоразу, коли цей додаток створює або використовує ключ доступу для сайту. «Скинути» змушує %1$s знову запитувати для кожного додатка.</string>
-    <string name="settings_app_checks_label">Дозволені перевірки додатків</string>
-    <string name="settings_app_checks_reset">Скинути</string>
-    <string name="settings_app_checks_reset_a11y">Скинути дозволені перевірки додатків</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Перевірка довіреного середовища виконання (TEE) цього телефона…</string>

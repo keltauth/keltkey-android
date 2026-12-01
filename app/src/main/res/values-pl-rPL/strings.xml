@@ -523,18 +523,10 @@
     <string name="after_save_also">Również z tego kodu:</string>
     <string name="after_save_skip">Pomiń</string>
     <string name="after_save_apply">Zastosuj</string>
-    <string name="app_check_title">Pobrać listę aplikacji strony %1$s?</string>
-    <string name="app_check_body">Aplikacja „%1$s” chce użyć klucza dostępu dla %2$s. Aby sprawdzić, czy ta aplikacja należy do %2$s, KeltKey pobiera listę aplikacji strony %2$s teraz i za każdym razem, gdy ta aplikacja tworzy lub używa klucza dostępu dla tej strony.</string>
-    <string name="app_check_question">Zezwolić teraz i w przyszłości?</string>
     <string name="settings_icons_heading">Ikony stron</string>
     <string name="settings_icon_taps_explanation">Gdy klikniesz ikonę strony w szczegółach klucza dostępu lub kodu, %1$s pobiera aktualną ikonę z tej strony. Gdy ten przełącznik jest włączony, najpierw prosi o potwierdzenie.</string>
     <string name="settings_icon_taps_toggle">Potwierdzaj przed pobraniem ikony strony</string>
     <string name="settings_icons_missing">Klucze dostępu bez ikony strony: %d</string>
-    <string name="settings_app_checks_heading">Sprawdzanie aplikacji</string>
-    <string name="settings_app_checks_explanation">Gdy aplikacja (nie przeglądarka) chce użyć klucza dostępu, %1$s pyta raz dla każdej strony i aplikacji, czy może pobrać listę aplikacji tej strony. Następnie pobiera tę listę za każdym razem, gdy ta aplikacja tworzy lub używa klucza dostępu dla tej strony. „Resetuj” sprawia, że %1$s ponownie pyta w przypadku każdej aplikacji.</string>
-    <string name="settings_app_checks_label">Dozwolone sprawdzenia aplikacji</string>
-    <string name="settings_app_checks_reset">Resetuj</string>
-    <string name="settings_app_checks_reset_a11y">Resetuj dozwolone sprawdzenia aplikacji</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Testowanie zaufanego środowiska wykonawczego (TEE) tego telefonu…</string>

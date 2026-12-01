@@ -20,6 +20,7 @@ import java.net.Proxy
 import java.net.ProxySelector
 import java.net.SocketAddress
 import java.net.URI
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
@@ -108,5 +109,25 @@ class AssetLinksDownloadTest {
         assertEquals("CONNECT rp.example.com:443 HTTP/1.1", connect.requestLine)
         assertEquals(GENERIC_USER_AGENT, connect.headers["User-Agent"])
         assertTrue(lookup.calls.isEmpty())
+    }
+
+    @Test
+    fun aCallCancelledThroughOnCallFailsAtOnce() {
+        // app-check-on-use T3: Cancel closes the connection while the server still delays the body.
+        server.enqueue(MockResponse.Builder().body("[]").bodyDelay(4, TimeUnit.SECONDS).build())
+        val canceller = Executors.newSingleThreadScheduledExecutor()
+        try {
+            val start = System.nanoTime()
+            val r = downloadAssetLinks(t.clients(publicRp, { null }), "rp.example.com", onCall = { call ->
+                canceller.schedule({ call.cancel() }, 200, TimeUnit.MILLISECONDS)
+            })
+            val elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
+            val failed = failed(r)
+            assertEquals("fetch failed", failed.why)
+            assertTrue("${failed.cause}", failed.cause is IOException)
+            assertTrue("took $elapsedMs ms", elapsedMs < 3000)
+        } finally {
+            canceller.shutdownNow()
+        }
     }
 }

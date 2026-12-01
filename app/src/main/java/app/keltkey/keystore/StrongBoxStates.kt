@@ -65,3 +65,17 @@ internal fun transientInChain(e: Throwable, isTransient: (Throwable) -> Boolean?
     }
     return false
 }
+
+/**
+ * True when [codeOf] returns [expected] for [e] or one of its first five causes (app-check-on-use T6): the chain walk of
+ * [transientInChain] for one numeric Keystore error code, such as `KeyStoreException.ERROR_KEY_OPERATION_EXPIRED`.
+ */
+internal fun expiredInChain(e: Throwable, expected: Int, codeOf: (Throwable) -> Int?): Boolean {
+    var t: Throwable? = e
+    repeat(6) {
+        val current = t ?: return false
+        if (codeOf(current) == expected) return true
+        t = current.cause
+    }
+    return false
+}

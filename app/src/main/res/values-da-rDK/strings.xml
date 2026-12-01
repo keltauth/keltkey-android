@@ -490,18 +490,10 @@
     <string name="after_save_also">Også fra denne kode:</string>
     <string name="after_save_skip">Spring over</string>
     <string name="after_save_apply">Anvend</string>
-    <string name="app_check_title">Vil du downloade applisten for %1$s?</string>
-    <string name="app_check_body">Appen »%1$s« vil bruge en adgangsnøgle til %2$s. For at kontrollere, at denne app hører til %2$s, downloader KeltKey applisten for %2$s, nu og hver gang denne app opretter eller bruger en adgangsnøgle til dette website.</string>
-    <string name="app_check_question">Vil du tillade dette nu og fremover?</string>
     <string name="settings_icons_heading">Websiteikoner</string>
     <string name="settings_icon_taps_explanation">Når du trykker på websiteikonet i oplysningerne om en adgangsnøgle eller kode, downloader %1$s det aktuelle ikon fra det website. Når denne kontakt er slået til, beder den først om bekræftelse.</string>
     <string name="settings_icon_taps_toggle">Bekræft, før et websiteikon downloades</string>
     <string name="settings_icons_missing">Adgangsnøgler uden websiteikon: %d</string>
-    <string name="settings_app_checks_heading">Appkontroller</string>
-    <string name="settings_app_checks_explanation">Når en app (ikke en browser) vil bruge en adgangsnøgle, spørger %1$s én gang pr. website og app, om den må downloade websitets appliste. Derefter downloader den listen, hver gang appen opretter eller bruger en adgangsnøgle til websitet. »Nulstil« får %1$s til at spørge igen for hver app.</string>
-    <string name="settings_app_checks_label">Tilladte appkontroller</string>
-    <string name="settings_app_checks_reset">Nulstil</string>
-    <string name="settings_app_checks_reset_a11y">Nulstil tilladte appkontroller</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Tester denne telefons pålidelige eksekveringsmiljø (TEE)…</string>

@@ -476,18 +476,10 @@
     <string name="after_save_also">此外，根據這個驗證碼：</string>
     <string name="after_save_skip">略過</string>
     <string name="after_save_apply">套用</string>
-    <string name="app_check_title">要下載 %1$s 的應用程式清單嗎？</string>
-    <string name="app_check_body">應用程式「%1$s」想要使用 %2$s 的密碼金鑰。為了檢查這個應用程式是否屬於 %2$s，KeltKey 會在現在以及這個應用程式每次為該網站建立或使用密碼金鑰時下載 %2$s 的應用程式清單。</string>
-    <string name="app_check_question">要現在及日後都允許嗎？</string>
     <string name="settings_icons_heading">網站圖示</string>
     <string name="settings_icon_taps_explanation">在密碼金鑰或驗證碼的詳細資料中輕觸網站圖示時，%1$s 會從該網站下載目前的圖示。開啟這個開關後，它會先要求確認。</string>
     <string name="settings_icon_taps_toggle">下載網站圖示前先確認</string>
     <string name="settings_icons_missing">沒有網站圖示的密碼金鑰：%d</string>
-    <string name="settings_app_checks_heading">應用程式檢查</string>
-    <string name="settings_app_checks_explanation">當應用程式 (而非瀏覽器) 想要使用密碼金鑰時，%1$s 會針對每個網站和應用程式詢問一次，是否允許它下載該網站的應用程式清單。之後，每當這個應用程式為該網站建立或使用密碼金鑰時，它都會下載該清單。輕觸「重設」後，%1$s 會對每個應用程式重新詢問。</string>
-    <string name="settings_app_checks_label">已允許的應用程式檢查</string>
-    <string name="settings_app_checks_reset">重設</string>
-    <string name="settings_app_checks_reset_a11y">重設已允許的應用程式檢查</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">正在測試這支手機的受信任的執行環境 (TEE)…</string>

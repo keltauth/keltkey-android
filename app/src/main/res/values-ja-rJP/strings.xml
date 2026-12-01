@@ -475,18 +475,10 @@
     <string name="after_save_also">このコードからさらに：</string>
     <string name="after_save_skip">スキップ</string>
     <string name="after_save_apply">適用</string>
-    <string name="app_check_title">%1$s のアプリリストをダウンロードしますか？</string>
-    <string name="app_check_body">アプリ「%1$s」が %2$s のパスキーを使用しようとしています。このアプリが %2$s に属していることを確認するため、KeltKey は今回と、今後このアプリがこのサイトのパスキーを作成または使用するたびに、%2$s のアプリリストをダウンロードします。</string>
-    <string name="app_check_question">今回と今後、許可しますか？</string>
     <string name="settings_icons_heading">サイトのアイコン</string>
     <string name="settings_icon_taps_explanation">パスキーまたはコードの詳細でサイトのアイコンをタップすると、%1$s はそのサイトから現在のアイコンをダウンロードします。このスイッチがオンの場合は、先に確認を求めます。</string>
     <string name="settings_icon_taps_toggle">サイトのアイコンをダウンロードする前に確認する</string>
     <string name="settings_icons_missing">サイトのアイコンがないパスキー：%d</string>
-    <string name="settings_app_checks_heading">アプリの確認</string>
-    <string name="settings_app_checks_explanation">アプリ（ブラウザ以外）がパスキーを使用しようとすると、%1$s はサイトとアプリの組み合わせごとに一度、そのサイトのアプリリストをダウンロードしてよいかどうかを尋ねます。その後は、そのアプリがそのサイトのパスキーを作成または使用するたびにリストをダウンロードします。「リセット」をタップすると、%1$s はすべてのアプリについて改めて尋ねます。</string>
-    <string name="settings_app_checks_label">許可済みのアプリの確認</string>
-    <string name="settings_app_checks_reset">リセット</string>
-    <string name="settings_app_checks_reset_a11y">許可済みのアプリの確認をリセット</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">このスマートフォンの Trusted Execution Environment（TEE）をテストしています…</string>

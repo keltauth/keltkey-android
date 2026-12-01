@@ -491,18 +491,10 @@
     <string name="after_save_also">Ausserdem aus diesem Code:</string>
     <string name="after_save_skip">Überspringen</string>
     <string name="after_save_apply">Übernehmen</string>
-    <string name="app_check_title">App-Liste von %1$s herunterladen?</string>
-    <string name="app_check_body">Die App «%1$s» möchte einen Passkey für %2$s verwenden. Um zu prüfen, ob diese App zu %2$s gehört, lädt KeltKey die App-Liste von %2$s herunter, jetzt und jedes Mal, wenn diese App einen Passkey für diese Website erstellt oder verwendet.</string>
-    <string name="app_check_question">Jetzt und in Zukunft erlauben?</string>
     <string name="settings_icons_heading">Website-Symbole</string>
     <string name="settings_icon_taps_explanation">Wenn du in den Details eines Passkeys oder Codes auf das Website-Symbol tippst, lädt %1$s das aktuelle Symbol von dieser Website herunter. Ist die Option aktiviert, bittet %1$s vorher um Bestätigung.</string>
     <string name="settings_icon_taps_toggle">Vor dem Herunterladen eines Website-Symbols nachfragen</string>
     <string name="settings_icons_missing">Passkeys ohne Website-Symbol: %d</string>
-    <string name="settings_app_checks_heading">App-Prüfungen</string>
-    <string name="settings_app_checks_explanation">Möchte eine App (kein Browser) einen Passkey verwenden, fragt %1$s einmal pro Website und App, ob es die App-Liste dieser Website herunterladen darf. Danach lädt %1$s die Liste jedes Mal herunter, wenn diese App einen Passkey für die Website erstellt oder verwendet. «Zurücksetzen» lässt %1$s bei jeder App wieder fragen.</string>
-    <string name="settings_app_checks_label">Erlaubte App-Prüfungen</string>
-    <string name="settings_app_checks_reset">Zurücksetzen</string>
-    <string name="settings_app_checks_reset_a11y">Erlaubte App-Prüfungen zurücksetzen</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Die vertrauenswürdige Ausführungsumgebung (TEE) dieses Smartphones wird getestet…</string>

@@ -476,18 +476,10 @@
     <string name="after_save_also">Juga dari kode ini:</string>
     <string name="after_save_skip">Lewati</string>
     <string name="after_save_apply">Terapkan</string>
-    <string name="app_check_title">Download daftar aplikasi %1$s?</string>
-    <string name="app_check_body">Aplikasi “%1$s” ingin menggunakan kunci sandi untuk %2$s. Untuk memeriksa bahwa aplikasi ini milik %2$s, KeltKey mendownload daftar aplikasi %2$s sekarang dan setiap kali aplikasi ini membuat atau menggunakan kunci sandi untuk situs ini.</string>
-    <string name="app_check_question">Izinkan sekarang dan seterusnya?</string>
     <string name="settings_icons_heading">Ikon situs</string>
     <string name="settings_icon_taps_explanation">Saat Anda mengetuk ikon situs di detail kunci sandi atau kode, %1$s mendownload ikon terbaru dari situs tersebut. Jika tombol ini aktif, %1$s meminta konfirmasi terlebih dahulu.</string>
     <string name="settings_icon_taps_toggle">Konfirmasi sebelum mendownload ikon situs</string>
     <string name="settings_icons_missing">Kunci sandi tanpa ikon situs: %d</string>
-    <string name="settings_app_checks_heading">Pemeriksaan aplikasi</string>
-    <string name="settings_app_checks_explanation">Saat aplikasi (bukan browser) ingin menggunakan kunci sandi, %1$s bertanya sekali per situs dan aplikasi apakah %1$s boleh mendownload daftar aplikasi situs tersebut. Setelah itu, %1$s mendownload daftar tersebut setiap kali aplikasi itu membuat atau menggunakan kunci sandi untuk situs tersebut. “Reset” membuat %1$s bertanya lagi untuk setiap aplikasi.</string>
-    <string name="settings_app_checks_label">Pemeriksaan aplikasi yang diizinkan</string>
-    <string name="settings_app_checks_reset">Reset</string>
-    <string name="settings_app_checks_reset_a11y">Reset pemeriksaan aplikasi yang diizinkan</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Menguji Trusted Execution Environment (TEE) ponsel ini…</string>

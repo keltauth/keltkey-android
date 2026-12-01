@@ -3,8 +3,10 @@ package app.keltkey.ui.onboarding
 import app.keltkey.data.StartView
 import app.keltkey.keystore.TeeGateState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
@@ -56,9 +58,9 @@ class InfoRulesTest {
     fun whileTheTeeGateIsNotOpenItComesBeforeEveryOtherGate() {
         for (g in everyGates.filter { it.tee != TeeGateState.OPEN }) {
             assertEquals(g.toString(), AppScreen.TEE_GATE, gateScreen(g))
-            assertEquals(g.toString(), AppScreen.TEE_GATE, startScreen(g))
+            assertEquals(g.toString(), AppScreen.TEE_GATE, startScreen(g, false))
             for (requested in AppScreen.entries) {
-                assertEquals("$requested $g", AppScreen.TEE_GATE, shownScreen(requested, g))
+                assertEquals("$requested $g", AppScreen.TEE_GATE, shownScreen(requested, g, false))
             }
         }
     }
@@ -67,7 +69,7 @@ class InfoRulesTest {
     fun withoutACredentialManagerTheGateIsTheBlockingScreen() {
         for (g in allGates.filter { it.provider == ProviderState.NoCredentialManager }) {
             assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, gateScreen(g))
-            assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, startScreen(g))
+            assertEquals(g.toString(), AppScreen.NO_CREDENTIAL_MANAGER, startScreen(g, false))
         }
     }
 
@@ -75,7 +77,7 @@ class InfoRulesTest {
     fun withACredentialManagerButNoScreenLockTheGateIsTheScreenLockGate() {
         for (g in allGates.filter { !it.deviceSecure && it.provider != ProviderState.NoCredentialManager }) {
             assertEquals(g.toString(), AppScreen.SCREEN_LOCK, gateScreen(g))
-            assertEquals(g.toString(), AppScreen.SCREEN_LOCK, startScreen(g))
+            assertEquals(g.toString(), AppScreen.SCREEN_LOCK, startScreen(g, false))
         }
     }
 
@@ -85,7 +87,7 @@ class InfoRulesTest {
             for (setupDone in booleans) {
                 val g = Gates(deviceSecure = true, accepted = false, provider, setupDone, TeeGateState.OPEN)
                 assertEquals(g.toString(), AppScreen.WELCOME, gateScreen(g))
-                assertEquals(g.toString(), AppScreen.WELCOME, startScreen(g))
+                assertEquals(g.toString(), AppScreen.WELCOME, startScreen(g, false))
             }
         }
     }
@@ -95,7 +97,7 @@ class InfoRulesTest {
         for (provider in notOn) {
             val g = Gates(deviceSecure = true, accepted = true, provider, setupDone = false, TeeGateState.OPEN)
             assertEquals(g.toString(), AppScreen.SETUP, gateScreen(g))
-            assertEquals(g.toString(), AppScreen.SETUP, startScreen(g))
+            assertEquals(g.toString(), AppScreen.SETUP, startScreen(g, false))
         }
     }
 
@@ -104,18 +106,18 @@ class InfoRulesTest {
         for (setupDone in booleans) {
             val g = Gates(deviceSecure = true, accepted = true, ProviderState.Enabled, setupDone, TeeGateState.OPEN)
             assertNull(g.toString(), gateScreen(g))
-            assertEquals(g.toString(), AppScreen.MAIN, startScreen(g))
+            assertEquals(g.toString(), AppScreen.MAIN, startScreen(g, false))
         }
         for (provider in notOn) {
             val g = Gates(deviceSecure = true, accepted = true, provider, setupDone = true, TeeGateState.OPEN)
             assertNull(g.toString(), gateScreen(g))
-            assertEquals(g.toString(), AppScreen.MAIN, startScreen(g))
+            assertEquals(g.toString(), AppScreen.MAIN, startScreen(g, false))
         }
     }
 
     @Test
     fun aFreshStartNeverOpensTheInfoPage() {
-        for (g in everyGates) assertNotEquals(g.toString(), AppScreen.INFO, startScreen(g))
+        for (g in everyGates) assertNotEquals(g.toString(), AppScreen.INFO, startScreen(g, false))
     }
 
     @Test
@@ -123,7 +125,7 @@ class InfoRulesTest {
         for (g in allGates) {
             val gate = gateScreen(g) ?: continue
             for (requested in AppScreen.entries) {
-                assertEquals("$requested $g", gate, shownScreen(requested, g))
+                assertEquals("$requested $g", gate, shownScreen(requested, g, false))
             }
         }
     }
@@ -132,7 +134,7 @@ class InfoRulesTest {
     fun aRequestedGateScreenOnceAllArePassedShowsTheMainScreen() {
         for (g in passed) {
             for (requested in AppScreen.entries.filter(::isGate)) {
-                assertEquals("$requested $g", AppScreen.MAIN, shownScreen(requested, g))
+                assertEquals("$requested $g", AppScreen.MAIN, shownScreen(requested, g, false))
             }
         }
     }
@@ -141,15 +143,81 @@ class InfoRulesTest {
     fun onceAllGatesArePassedTheInfoPageAndTheMainScreenAreShownAsRequested() {
         for (g in passed) {
             for (requested in listOf(AppScreen.INFO, AppScreen.MAIN)) {
-                assertEquals("$requested $g", requested, shownScreen(requested, g))
+                assertEquals("$requested $g", requested, shownScreen(requested, g, false))
             }
         }
     }
 
     @Test
-    fun everyScreenButInfoAndMainIsAGate() {
+    fun everyScreenButInfoMainAndTheNotificationsStepIsAGate() {
+        val notGates = setOf(AppScreen.INFO, AppScreen.MAIN, AppScreen.NOTIFICATIONS)
         for (screen in AppScreen.entries) {
-            assertEquals(screen.toString(), screen != AppScreen.INFO && screen != AppScreen.MAIN, isGate(screen))
+            assertEquals(screen.toString(), screen !in notGates, isGate(screen))
+        }
+        assertFalse(isGate(AppScreen.NOTIFICATIONS))
+    }
+
+    // --- The notifications step and the badge (app-check-on-use T11)
+
+    @Test
+    fun theNotificationsStepIsPendingOnlyWhenNotPromptedAndOff() {
+        assertTrue(notificationsStepPending(prompted = false, notificationsOn = false))
+        assertFalse(notificationsStepPending(prompted = true, notificationsOn = false))
+        assertFalse(notificationsStepPending(prompted = false, notificationsOn = true))
+        assertFalse(notificationsStepPending(prompted = true, notificationsOn = true))
+    }
+
+    @Test
+    fun aFreshStartOpensAGateFirstThenTheStepWhilePendingElseMain() {
+        for (g in everyGates) {
+            val gate = gateScreen(g)
+            assertEquals(g.toString(), gate ?: AppScreen.NOTIFICATIONS, startScreen(g, true))
+            assertEquals(g.toString(), gate ?: AppScreen.MAIN, startScreen(g, false))
+        }
+        assertEquals(AppScreen.NOTIFICATIONS, afterGates(true))
+        assertEquals(AppScreen.MAIN, afterGates(false))
+    }
+
+    @Test
+    fun theRequestedStepShowsWhilePendingElseMainAndAGateWhileOneApplies() {
+        for (g in everyGates) {
+            val gate = gateScreen(g)
+            assertEquals(g.toString(), gate ?: AppScreen.NOTIFICATIONS, shownScreen(AppScreen.NOTIFICATIONS, g, true))
+            assertEquals(g.toString(), gate ?: AppScreen.MAIN, shownScreen(AppScreen.NOTIFICATIONS, g, false))
+        }
+        for (g in passed) {
+            for (requested in listOf(AppScreen.INFO, AppScreen.MAIN)) {
+                assertEquals("$requested $g", requested, shownScreen(requested, g, true))
+            }
+        }
+    }
+
+    @Test
+    fun theSettingsBadgeShowsWhileTheProviderIsOffAfterSetupOrNotificationsAreOff() {
+        for (provider in ProviderState.entries) {
+            for (setupDone in booleans) {
+                assertTrue("$provider $setupDone", showSettingsBadge(provider, setupDone, notificationsOn = false))
+                assertEquals(
+                    "$provider $setupDone",
+                    showOffBadge(provider, setupDone),
+                    showSettingsBadge(provider, setupDone, notificationsOn = true),
+                )
+            }
+        }
+        assertTrue(showSettingsBadge(ProviderState.Disabled, setupDone = true, notificationsOn = true))
+        assertFalse(showSettingsBadge(ProviderState.Enabled, setupDone = true, notificationsOn = true))
+    }
+
+    @Test
+    fun turnOnNotificationsRequestsWhileAndroidStillAsksElseOpensTheSettings() {
+        assertEquals(NotificationsAction.REQUEST, notificationsAction(granted = false, requested = false, showRationale = false))
+        assertEquals(NotificationsAction.REQUEST, notificationsAction(granted = false, requested = false, showRationale = true))
+        assertEquals(NotificationsAction.REQUEST, notificationsAction(granted = false, requested = true, showRationale = true))
+        assertEquals(NotificationsAction.OPEN_SETTINGS, notificationsAction(granted = false, requested = true, showRationale = false))
+        for (requested in booleans) {
+            for (rationale in booleans) {
+                assertEquals(NotificationsAction.OPEN_SETTINGS, notificationsAction(granted = true, requested, rationale))
+            }
         }
     }
 
