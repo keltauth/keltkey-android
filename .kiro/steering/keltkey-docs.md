@@ -17,3 +17,4 @@ description: Where KeltKey's documentation lives and what belongs in each file. 
 - **Test results go to `TESTS.md`** and the feature's `device-test.md`, not to the README or the roadmap.
 - **Keep the README user-friendly:** short sections, steps a user follows, no implementation detail. The full behaviour belongs in `TECHNICAL.md`'s *Behaviour reference*.
 - A new feature with a spec folder gets a row in `TECHNICAL.md`'s *Specs* table.
+- **Which build the README offers.** Until KeltKey is in an app store, `README.md` directs normal users to the dev build without logging (`‹application id›-nolog.apk`, CI artifact `keltkey-dev-nolog-apk`). It mentions the dev build with logging only for testers and bug reports. Once KeltKey is in an app store, `README.md` directs normal users only to the store version; the dev builds, with and without logging, are then for developers and testers only and are described in `TECHNICAL.md` and `FORKING.md`.
