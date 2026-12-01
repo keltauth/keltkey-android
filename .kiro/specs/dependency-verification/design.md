@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [manual checks](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [fork-ready-builds design](../fork-ready-builds/design.md) · [signed-build-policy design](../signed-build-policy/design.md) · [release-without-logging design](../release-without-logging/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M19**, its technical decisions **T1–T17**. Decisions of
+**Citation style.** This spec's maintainer decisions are **M1–M20**, its technical decisions **T1–T18**. Decisions of
 earlier specs are always qualified with their spec folder name.
 
 ## 0. Decision log (authority)
@@ -21,7 +21,7 @@ earlier specs are always qualified with their spec folder name.
 | M8 | **The filters name only groups in use.** A group added later that exists only on Google Maven needs a filter line when it is added; `TECHNICAL.md` says so. | — |
 | M9 | **The job *verification metadata*** runs on every pull request with a read-only token and no secret. It regenerates the metadata file on the pull request's code and compares it with the committed file; if they differ, it uploads the generated file as an artifact, puts the diff in its job summary, and warns loudly when an existing checksum changed. | — |
 | M10 | **The job *push verification metadata*** runs only for Dependabot pull requests (author `dependabot[bot]`, head branch starting with `dependabot/`), after *verification metadata*. Its token's only write permission is `contents: write`. It runs no code of the pull request, no Gradle and no third-party action, only preinstalled tools such as `gh` and `git`. It downloads the artifact, validates it as data (only that one file, only new entries, no changed checksum, no trust-everything rule), and pushes it as one commit on a new branch `deps-verify/‹Dependabot's branch›`, based on Dependabot's head commit. It creates no pull request: no `pull-requests: write`, and the repository setting *Allow GitHub Actions to create and approve pull requests* stays off. Its run summary links to opening the pull request; the maintainer opens it, so the pull request is the maintainer's and its CI runs with the dev key. | — |
-| M11 | **When Dependabot updates its branch**, the job runs again and updates the deps-verify branch with a merge or a new commit. Nothing is force-pushed, except, if unavoidable, the deps-verify branch itself. | — |
+| M11 | **When Dependabot updates its branch**, the job runs again and updates the deps-verify branch with a merge or a new commit. When a normal push is not possible, the job either deletes the old deps-verify branch and pushes a fresh one (which closes a pull request opened from it; the summary says to open a new one) or fails with the guidance to delete the branch and re-run, whichever is less complex to implement, and deletes and recreates if both are equally complex. Nothing is force-pushed. | — |
 | M12 | **Enabled now.** The workflow token with `contents: write` could push to `main` until a ruleset forbids it; this is an accepted short-term risk. After the repository is public, a ruleset on `main` requires one approval with only the maintainer as bypass actor. | — |
 | M13 | **A local script, `docs/scripts/update-verification-metadata.sh`,** regenerates the file for the maintainer's own dependency changes, with the same generation and refusal rules as CI. There is no separate apply script. | — |
 | M14 | **Dependabot waits 7 days** before it proposes a new version (`cooldown`); security updates are not delayed. | — |
@@ -30,28 +30,30 @@ earlier specs are always qualified with their spec folder name.
 | M17 | **One job-level flag, derived from the presence of the keystore secret,** decides the steps that must know whether the key is available: *Check the configuration*, *Prepare the debug keystore*, the APK upload and *Check the signing certificate*. A step can overwrite job-level `env` through `$GITHUB_ENV`; that is acceptable because the flag gates no secret. | **fork-ready-builds T13**, as far as the flag; **fork-ready-builds T14**, as far as *Check the configuration* runs on every run that is not a fork or Dependabot pull request |
 | M18 | **No workflow accepts a ref, a SHA or a pull request number as input and checks it out.** `workflow_dispatch` runs only on branches and tags of this repository, and the build checks out exactly the dispatched ref. | — |
 | M19 | **This spec folder**, with this decision log, written and reviewed before the implementation; one row in `TECHNICAL.md`'s *Specs* table; the manual checks continue the global numbering at **336**. | — |
+| M20 | **The test apps** `tools/test-apps/probe` and `tools/test-apps/slot-occupier` get the same repository filters in their `settings.gradle.kts`. Dependency verification of the test apps is out of scope; a later change adds it when CI builds them. The documentation says that they are filtered but not verified. | — |
 
 ### Technical decisions
 
 | # | Decision | Overrules | Where |
 |---|---|---|---|
-| T1 | **The metadata file** starts with a header comment, which Gradle keeps, and has exactly this `<configuration>`: `verify-metadata` true, `verify-signatures` false, and the two trust rules of M2. It is created once by hand with an empty `<components>` and then filled by the script. `gradle.properties` sets `org.gradle.dependency.verification=strict`. | — | §4 |
-| T2 | **The generation** (`update-verification-metadata.sh`) runs key-less, with the build variables unset, as five Gradle calls with `--no-daemon --write-verification-metadata sha256`: `prepareDebugKeystore`; `help assembleDev testDevDebugUnitTest lintDevDebug`; `LOGGING=off assembleDev`; `LOGGING=off assembleRelease bundleRelease` with placeholder release variables; the aapt2 call of T3 when needed. It is written for Bash 3.2 and BSD tools. | — | §5.1 |
+| T1 | **The metadata file** starts with a header comment, which Gradle keeps, and has exactly this `<configuration>`: `verify-metadata` true, `verify-signatures` false, and the two trust rules of M2. It is created once by hand with an empty `<components>` and schema version 1.4, which is what Gradle 9.9.2 writes, and then filled by the script. `gradle.properties` sets `org.gradle.dependency.verification=strict`. | — | §4 |
+| T2 | **The generation** (`update-verification-metadata.sh`) first runs the mode check of T18, then runs key-less, with the build variables unset, as five Gradle calls with `--no-daemon --write-verification-metadata sha256`: `prepareDebugKeystore`; `help assembleDev testDevDebugUnitTest lintDevDebug`; `LOGGING=off assembleDev`; `LOGGING=off assembleRelease bundleRelease` with placeholder release variables; the aapt2 call of T3 when needed. It is written for Bash 3.2 and BSD tools, with `LC_ALL=C`. | — | §5.1 |
 | T3 | **aapt2 for all three systems** comes from Gradle itself: the committed init script `docs/scripts/aapt2-all-os.init.gradle.kts` registers `resolveAapt2AllOs`, which resolves `com.android.tools.build:aapt2:‹version›:{linux,osx,windows}@jar` for every aapt2 version in the file that lacks one of them, so Gradle records their checksums like every other entry. | — | §5.2 |
-| T4 | **One comparison, `docs/scripts/compare-verification-metadata.sh OLD NEW`,** in Bash and POSIX awk, decides for all three users. It reads the file line by line against Gradle's format, requires everything up to `<components>` to be unchanged (except the schema version in the root element) and every old entry to be unchanged in the new file, and accepts only new entries with one SHA-256 and the origin "Generated by Gradle". Exit status 0 unchanged, 10 accepted, 1 refused, 2 usage. It never prints file content other than names that passed the format check. | — | §5.3 |
-| T5 | **The filters** are written as in §3, the same `google()` block in both places; `buildSrc/settings.gradle.kts` holds only `pluginManagement { repositories { mavenCentral() } }`. | — | §3 |
+| T4 | **One comparison, `docs/scripts/compare-verification-metadata.sh OLD NEW`,** in Bash and POSIX awk with `LC_ALL=C`, decides for all three users. It reads the file line by line against Gradle's format, requires everything up to `<components>` in **both** files to equal the one allowed head that the script holds as a constant (only the schema version in the root element is variable), requires every old entry to be unchanged in the new file, refuses every `also-trust`, and accepts only new entries with one SHA-256 and the origin "Generated by Gradle". Exit status 0 unchanged, 10 accepted, 1 refused, 2 usage. It never prints file content other than names that passed the format check. | — | §5.3 |
+| T5 | **The filters** are written as in §3, the same `google()` block in both places; `buildSrc/settings.gradle.kts` holds only `pluginManagement { repositories { mavenCentral() } }`. The two test apps' `settings.gradle.kts` get the same blocks as the root `settings.gradle.kts`, unchanged, including the Plugin Portal block (M20). | — | §3 |
 | T6 | **Locally, a refused update restores the previous file**, keeps the refused one as `build/verification-metadata/refused.xml` and exits 1; a failed Gradle call restores it too. With `--report DIR` (CI) the script keeps the generated file and writes its result to `DIR`. | — | §5.4 |
 | T7 | **The two jobs are a new workflow, `.github/workflows/verification-metadata.yml`,** with `permissions: {}` at the top and per job. *verification metadata* checks out the pull request's head commit, so the file fits the commit the push job builds on; it tests the scripts, regenerates, reports (`report-verification-metadata.sh`), uploads the artifact `verification-metadata` (7 days, `overwrite: true`) when the files differ, and fails after the upload when the update is refused. | — | §6.1 |
 | T8 | **The push job** runs when `needs.verification-metadata.outputs.changed` is true, the author is `dependabot[bot]`, the head branch starts with `dependabot/` and the head repository is this repository. Its permissions are `contents: write` and `actions: read` (the artifact download needs it in a private repository). It has no `uses:`; one inline step clones the repository and runs `push-verification-metadata.sh` and the comparison from the pull request's base commit. | — | §6.2 |
-| T9 | **The push** builds the commit with git plumbing: the tree of Dependabot's head commit with the metadata file replaced. On a new deps-verify branch its parent is Dependabot's head commit; on an existing one, made by this job, its parents are the branch's tip and, unless already contained, Dependabot's new head commit, so the push is a fast-forward and never forced. A tip this job did not create, or a Dependabot branch that has moved on, stops the job. | — | §6.3 |
+| T9 | **The push** builds the commit with git plumbing: the tree of Dependabot's head commit with the metadata file replaced. On a new deps-verify branch its parent is Dependabot's head commit; on an existing one, made by this job, its parents are the branch's tip and, unless already contained, Dependabot's new head commit, so the push is a fast-forward and never forced. When that update would change a file under `.github/workflows/`, which `GITHUB_TOKEN` cannot push, the job deletes the deps-verify branch and pushes it fresh, with Dependabot's head commit as the parent (M11). A tip this job did not create, or a Dependabot branch that has moved on, stops the job. | — | §6.3 |
 | T10 | **`build-apk.yml`:** the job-level `HAS_DEV_KEY` in `build` and `build-nolog`; *Check the configuration* when `github.event_name != 'pull_request' \|\| env.HAS_DEV_KEY == 'true'`; *Prepare the debug keystore* when the flag is not true; the APK upload when it is true; every secret passed directly; Gradle's verification report added to the `reports` artifact. | **fork-ready-builds M14**, as far as a pull request from a branch of this repository fails without the keystore secrets: a pull request run without the keystore secret builds key-less | §7.1 |
 | T11 | **`check-signing.sh` reads `HAS_DEV_KEY`:** `true` requires the decoded keystore and then checks as before; anything else is the key-less path. | — | §7.2 |
 | T12 | **`check-config.sh`** is unchanged except its header comment, which names the new condition. | — | §7.2 |
 | T13 | **`cooldown: default-days: 7`** on both entries of `.github/dependabot.yml`. | — | §8 |
-| T14 | **The scripts are tested by two shell tests** with inline fixtures and a local bare repository, run by *verification metadata* before the generation and by hand; no Gradle test, so the gate stays the same on Windows. | — | §10 |
-| T15 | **Documentation:** a new `TECHNICAL.md` subsection *Dependency verification* under *Building*, the CI texts of *Getting an APK without building*, *Dev and release builds* and *Developer and signed builds*, `FORKING.md`, and `keltkey-build-env.md`. | — | §9 |
+| T14 | **The scripts are tested by two shell tests** (`docs/scripts/verification-metadata-test.sh` for the comparison and the mode check, `.github/workflows/push-verification-metadata-test.sh` for the push) with inline fixtures and a local bare repository, run by *verification metadata* before the generation and by hand; no Gradle test, so the gate stays the same on Windows. | — | §10 |
+| T15 | **Documentation:** a new `TECHNICAL.md` subsection *Dependency verification* under *Building*, the CI texts of *Getting an APK without building*, *Dev and release builds* and *Developer and signed builds*, `FORKING.md`, `keltkey-build-env.md` and `tools/test-apps/README.md`. | — | §9 |
 | T16 | **Facts to verify first** (task 1): §11 lists what the design relies on and what to do if a fact does not hold. | — | §11 |
 | T17 | **The GitHub-side rules** of M10, M15 and M18 are documented in `TECHNICAL.md` and in comments in both workflows; the evidence for GitHub's behaviour is in §7.4. | — | §7.3, §7.4 |
+| T18 | **A mode check, `docs/scripts/check-verification-mode.sh`,** refuses a repository in which verification is not strict: the root `gradle.properties` must have exactly the line `org.gradle.dependency.verification=strict`, and no other build file, workflow file, script or run configuration may name the property or the `--dependency-verification` / `-F` option. The generation runs it first, in both modes. | — | §5.5 |
 
 ## 1. Overview
 
@@ -68,11 +70,12 @@ other pull request.
 
 `build-apk.yml` stops withholding secrets itself: the condition that #6 repeated in every step that reads a secret
 goes, and GitHub's rules decide which run gets the secrets. A job-level flag tells the steps whether the run has the
-dev key. The app does not change.
+dev key. The app does not change. The two test apps under `tools/test-apps/` get the same repository filters, but
+no verification yet (M20).
 
 **Technology stack (locked):** Gradle 9.9.2's built-in dependency verification and repository content filtering
 (Kotlin DSL), Bash scripts compatible with Bash 3.2 and BSD tools (`awk`, `diff`, `sort`, `comm`, `grep`, `sed`
-without GNU-only options), `git` and the `gh` CLI preinstalled on GitHub-hosted runners, GitHub Actions with the
+without GNU-only options, run with `LC_ALL=C`), `git` and the `gh` CLI preinstalled on GitHub-hosted runners, GitHub Actions with the
 actions already pinned in `build-apk.yml`, Dependabot configuration version 2. No new Gradle plugin, no new action,
 no new secret, no PAT or GitHub App.
 
@@ -84,10 +87,12 @@ no new secret, no PAT or GitHub App.
 | `gradle.properties` | `org.gradle.dependency.verification=strict` (T1) |
 | `settings.gradle.kts` | the filters (M6, T5) |
 | `buildSrc/settings.gradle.kts` (new) | Maven Central for `buildSrc`'s plugins (M7, T5) |
+| `tools/test-apps/probe/settings.gradle.kts`, `tools/test-apps/slot-occupier/settings.gradle.kts` | the same filters (M20, T5) |
 | `docs/scripts/update-verification-metadata.sh` (new, executable) | the generation (T2, T6) |
 | `docs/scripts/aapt2-all-os.init.gradle.kts` (new) | the aapt2 resolution (T3) |
 | `docs/scripts/compare-verification-metadata.sh` (new, executable) | the comparison (T4) |
-| `docs/scripts/compare-verification-metadata-test.sh` (new, executable) | its test (T14) |
+| `docs/scripts/check-verification-mode.sh` (new, executable) | the mode check (T18) |
+| `docs/scripts/verification-metadata-test.sh` (new, executable) | the test of the comparison and the mode check (T14) |
 | `.github/workflows/verification-metadata.yml` (new) | both jobs (T7, T8) |
 | `.github/workflows/report-verification-metadata.sh` (new, executable) | outputs, summary and annotations of *verification metadata* (T7) |
 | `.github/workflows/push-verification-metadata.sh` (new, executable) | the push (T9) |
@@ -96,9 +101,9 @@ no new secret, no PAT or GitHub App.
 | `.github/workflows/check-signing.sh` | `HAS_DEV_KEY` (T11) |
 | `.github/workflows/check-config.sh` | header comment (T12) |
 | `.github/dependabot.yml` | cooldown (T13) |
-| `TECHNICAL.md`, `FORKING.md`, `.kiro/steering/keltkey-build-env.md`, `TESTS.md` | §9, §12 |
+| `TECHNICAL.md`, `FORKING.md`, `.kiro/steering/keltkey-build-env.md`, `tools/test-apps/README.md`, `TESTS.md` | §9, §12 |
 
-## 3. Repository filtering (M6–M8, T5)
+## 3. Repository filtering (M6–M8, M20, T5)
 
 `settings.gradle.kts`:
 
@@ -141,7 +146,8 @@ dependencyResolutionManagement {
 ```
 
 A comment above the first block says that a new group that exists only on Google Maven (such as
-`com.google.android.material`) needs a line in both `google()` filters (M8). `buildSrc/settings.gradle.kts`:
+`com.google.android.material`) needs a line in both `google()` filters, here and in the two test apps' settings files
+(M8, M20). `buildSrc/settings.gradle.kts`:
 
 ```kotlin
 // buildSrc's kotlin("jvm") plugin from Maven Central instead of the Plugin Portal (dependency-verification M7).
@@ -157,6 +163,18 @@ forbids `buildscript { repositories }` in project scripts; there are none. The g
 live were checked for the options report: `com.google.*` groups such as `com.google.devtools.ksp`, Guava and
 Protobuf are on Maven Central, so they are deliberately not routed to `google()`.
 
+**The test apps (M20).** `tools/test-apps/probe/settings.gradle.kts` and `tools/test-apps/slot-occupier/settings.gradle.kts`
+replace their unfiltered `repositories` lists with the `pluginManagement` and `dependencyResolutionManagement`
+blocks above, unchanged; their `FAIL_ON_PROJECT_REPOS`, `versionCatalogs`, `rootProject.name` and `include` stay.
+The Plugin Portal block is copied too, although the test apps apply only the Android application plugin: the three
+files then carry identical blocks, a filter change is copied as it is, and the block only routes the two
+AboutLibraries groups that the shared version catalog declares. Their header comment gains: "The repository filters
+are the same as in the root settings.gradle.kts (dependency-verification M6, M20). Dependency verification is not
+enabled for this build: Gradle reads gradle/verification-metadata.xml and gradle.properties from this folder, not
+from the repository root." Each test app is a separate build (`./gradlew -p tools/test-apps/…`), so the root
+`gradle/verification-metadata.xml` and the root `gradle.properties` do not apply to it, and the generation (§5.1)
+does not build it.
+
 ## 4. The metadata file (M1, M2, T1)
 
 The implementation creates it once by hand, then fills it with the script:
@@ -168,7 +186,7 @@ The implementation creates it once by hand, then fills it with the script:
   docs/scripts/update-verification-metadata.sh, which refuses a changed checksum and any new trust rule.
   See TECHNICAL.md, Dependency verification.
 -->
-<verification-metadata xmlns="https://schema.gradle.org/dependency-verification" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.4.xsd">
    <configuration>
       <verify-metadata>true</verify-metadata>
       <verify-signatures>false</verify-signatures>
@@ -182,28 +200,38 @@ The implementation creates it once by hand, then fills it with the script:
 </verification-metadata>
 ```
 
-Gradle may lay out the head (everything up to `<components>`) differently from this seed, which the comparison would
-refuse. So the implementation first runs `./gradlew --no-daemon --write-verification-metadata sha256 help` once on
-the seed, checks that `<configuration>` still holds exactly the content above, and only then runs the script; from
-then on the comparison holds the head fixed. `verify-metadata` true means
-POMs and Gradle module files are checked as well as jars and AARs. Gradle keeps comments before the root element when
-it rewrites the file ([Gradle: dependency verification, "Using generation for incremental updates"](https://docs.gradle.org/current/userguide/dependency_verification.html)).
+The **head** is every line up to and including `<components>`: lines 1–16 above. It is the one allowed head, and the
+comparison holds it as a constant (§5.3), with the `1.4` of the schema file name as the only variable part. Gradle
+9.9.2 keeps the header comment and `<configuration>` byte for byte when it regenerates the file and writes schema
+version 1.4 (§11, F1), so the seed is already what Gradle produces. `verify-metadata` true means POMs and Gradle
+module files are checked as well as jars and AARs. Gradle keeps comments before the root element when it rewrites
+the file ([Gradle: dependency verification, "Using generation for incremental updates"](https://docs.gradle.org/current/userguide/dependency_verification.html)).
+
+A deliberate change of the head, for example a new Gradle version that writes it differently, is one reviewed commit
+that changes the constant in `compare-verification-metadata.sh` and the head of the file together. `TECHNICAL.md`
+says so.
 
 `gradle.properties` gets, with a comment naming M1, `org.gradle.dependency.verification=strict`. It is Gradle's
-default when the file exists; the line documents it, and a `--dependency-verification` option on the command line
-still wins, which is why `TECHNICAL.md` forbids `lenient` and `off` as a rule rather than claiming they cannot be set.
+default when the file exists; the line documents it. The mode check (§5.5) refuses the repository when this line is
+missing or different, and when another build file, workflow file, script or run configuration sets the mode. A
+`--dependency-verification` option typed on a command line still wins and is out of the check's reach, which is why
+`TECHNICAL.md` also states as a rule that `lenient` and `off` are never used.
 
 ## 5. Generation and comparison
 
 ### 5.1 `update-verification-metadata.sh` (M4, M13, T2)
 
-`#!/usr/bin/env bash`, `set -euo pipefail`, Bash 3.2 compatible (no associative arrays, no `mapfile`, no `${var,,}`),
-no GNU-only options. Usage: `docs/scripts/update-verification-metadata.sh [--report DIR]`; any other argument prints
+`#!/usr/bin/env bash`, `set -euo pipefail`, `export LC_ALL=C`, Bash 3.2 compatible (no associative arrays, no
+`mapfile`, no `${var,,}`), no GNU-only options. Usage: `docs/scripts/update-verification-metadata.sh [--report DIR]`; any other argument prints
 the usage and exits 2.
 
 1. Change to the repository root (`git rev-parse --show-toplevel` from the script's directory). If
    `gradle/verification-metadata.xml` does not exist, print "gradle/verification-metadata.xml is missing. It is
-   created once by hand (dependency-verification design §4)." and exit 2.
+   created once by hand (dependency-verification design §4)." and exit 2. Then run the mode check (§5.5) on the
+   repository root. If it refuses: locally, print its `refused: …` lines and "Dependency verification must be strict
+   (dependency-verification M1). gradle/verification-metadata.xml is unchanged.", exit 1; with `--report DIR`, write
+   `DIR/result` = `refused` and its lines to `DIR/reasons.txt`, write no `DIR/diff.txt`, exit 0. Gradle does not run
+   in either case.
 2. Copy it to `build/verification-metadata/old.xml` (`build/` is ignored by git).
 3. Unset `KELTKEY_DEV_KEYSTORE_FILE`, `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS`,
    `KELTKEY_DEV_KEY_PASSWORD`, `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `LOGGING`, `PR_NUMBER` and
@@ -244,11 +272,21 @@ computed by the script.
 
 ### 5.3 `compare-verification-metadata.sh OLD NEW` (M5, T4)
 
-The one place that decides whether an update is accepted. Bash plus one POSIX `awk` program, `sort` and `comm`.
+The one place that decides whether an update is accepted. Bash plus one POSIX `awk` program, `sort` and `comm`, all
+run with `LC_ALL=C`, so the order of the output is the same on macOS and Linux. The awk program uses no interval
+expressions (`{n}`), which older BSD awk and mawk do not support.
+
+**The allowed head.** The script holds the head of §4 as a constant: the 16 lines from the XML declaration to
+`<components>`, byte for byte, with leading whitespace. In the root element, the schema file name
+`dependency-verification-1.‹n›.xsd` is the only variable part, where `‹n›` is one or more digits. A file whose head
+differs from the constant in any other way is refused: a new or removed trust rule, `verify-metadata` or
+`verify-signatures` changed, a key server, ignored keys, a keyring format, a changed or new header comment, other
+whitespace. A deliberate head change is a reviewed commit of the constant and the file together (§4).
 
 **Reading a file.** The awk program reads the file as lines (a `\r` anywhere makes the line invalid) in three parts:
 
-- **Head:** every line up to and including the line `<components>` (ignoring leading whitespace).
+- **Head:** every line up to and including the first line `<components>` (ignoring leading whitespace). It must
+  equal the allowed head.
 - **Body:** the lines between `<components>` and `</components>`. Each must match exactly one of these forms, with
   any leading whitespace:
   - `<component group="G" name="N" version="V">`
@@ -257,10 +295,18 @@ The one place that decides whether an update is accepted. Bash plus one POSIX `a
   - `</artifact>`
   - `</component>`
 
-  where `G`, `N`, `V` and `F` match `[A-Za-z0-9._+-]+`, `H` matches `[0-9a-f]{64}` and `O` matches `[^"<>&]*`. The
-  forms must nest: an `artifact` inside a `component`, `sha256` lines inside an `artifact`. Every other
-  line in the body is invalid. That includes `<sha256 …>` with children (`also-trust`), `<pgp …>`, `<ignored-key …>`,
-  `<md5 …>`, `<sha1 …>`, `<sha512 …>`, comments and a `reason` attribute.
+  where `G`, `N`, `V` and `F` match `^[A-Za-z0-9._+-]+$`, `H` is a checksum (exactly 64 characters, checked as
+  `length(h) == 64 && h ~ /^[0-9a-f]+$/`) and `O` matches `^[^"<>&]*$`. The forms must nest: an `artifact` inside a
+  `component`, `sha256` lines inside an `artifact`.
+
+  One more construct is recognised, and it is always refused: **also-trust**, which Gradle writes when an existing
+  entry's artifact now has another checksum. It is the line `<sha256 value="H" origin="O">` (or `<sha256 value="H">`),
+  then one or more lines `<also-trust value="H"/>`, then `</sha256>`, inside an `artifact`. It gives the reason
+  `refused: changed checksum G:N:V F (Gradle added also-trust)` when it is in NEW, and `refused: also-trust for G:N:V F
+  in OLD` when it is in OLD.
+
+  Every other line in the body is invalid. That includes `<pgp …>`, `<ignored-key …>`, `<md5 …>`, `<sha1 …>`,
+  `<sha512 …>`, comments and a `reason` attribute.
 - **Tail:** exactly `</components>` and `</verification-metadata>`, then nothing but an optional final newline.
 
 The program emits one record per `sha256` line, `G|N|V|F|H|O`, whose key is `G:N:V F`, and fails the file on: an
@@ -272,18 +318,23 @@ component, or an artifact with more than one `sha256` line.
 | Result | Exit | When |
 |---|---|---|
 | unchanged | 0 | the files are byte for byte identical |
-| accepted | 10 | both files are valid; the heads are identical except that the root element's `dependency-verification-1.‹n›.xsd` may differ; every record of OLD is in NEW; every record only in NEW has the origin `Generated by Gradle` and a key (`G:N:V F`) not in OLD |
-| refused | 1 | anything else: an invalid file; a changed head (a new or removed trust rule, `verify-metadata` or `verify-signatures` changed, a key server, ignored keys, a keyring format, a changed or new header comment); a key (`G:N:V F`) of OLD whose checksum or origin changed or that is missing in NEW; a new record with another origin; files that differ only in order or whitespace |
+| accepted | 10 | both files are valid, both heads equal the allowed head (their schema versions may differ from each other), every record of OLD is in NEW, and every record only in NEW has the origin `Generated by Gradle` and a key (`G:N:V F`) not in OLD |
+| refused | 1 | anything else: an invalid file; a head of OLD or of NEW that is not the allowed head; an also-trust in either file; a key (`G:N:V F`) of OLD whose checksum or origin changed or that is missing in NEW; a new record with another origin; files that differ only in order or whitespace |
 | usage | 2 | not exactly two arguments, or a file that cannot be read |
 
 Output on standard output, one line each, only with names that passed the format check:
 
 - accepted: `added G:N:V F` for each new record, sorted, plus `schema version changed` if the root element differs;
-- refused: `refused: ‹reason›`, for example `refused: changed checksum G:N:V F`, `refused: changed origin G:N:V F`,
-  `refused: removed G:N:V F`,
-  `refused: the configuration changed`, `refused: line 812 of NEW does not match the format`, `refused: two
-  checksums for G:N:V F`, `refused: new checksum for G:N:V F without the origin "Generated by Gradle"`,
-  `refused: the files differ only in order or whitespace`.
+- refused: one `refused: ‹reason›` line per reason, from this list:
+  - `refused: the configuration of OLD is not the allowed one`, `refused: the configuration of NEW is not the allowed
+    one` (both, when both heads differ from the constant);
+  - `refused: changed checksum G:N:V F (Gradle added also-trust)`, `refused: also-trust for G:N:V F in OLD`;
+  - `refused: changed checksum G:N:V F` (a `value` that differs without also-trust), `refused: changed origin G:N:V F`,
+    `refused: removed G:N:V F`;
+  - `refused: line 812 of NEW does not match the format`, `refused: two checksums for G:N:V F`, `refused: G:N:V twice
+    in NEW`, `refused: G:N:V F twice in NEW`;
+  - `refused: new checksum for G:N:V F without the origin "Generated by Gradle"`;
+  - `refused: the files differ only in order or whitespace`.
 
 The comparison never prints a line of either file, so a crafted file cannot write workflow commands (`::…`) or
 markup into a log; names are limited to `[A-Za-z0-9._+-]` before they are printed. Because Gradle writes one element
@@ -294,6 +345,7 @@ per line in a fixed order and keeps existing entries (§11, F1), a real update i
 
 | Situation | Local (no option) | `--report DIR` (CI) |
 |---|---|---|
+| the mode check refuses (§5.1 step 1) | prints its lines and the text of step 1, exits 1; nothing to restore | `DIR/result` = `refused`; `DIR/reasons.txt`; no `DIR/diff.txt`; exits 0 |
 | a Gradle call fails | restores `old.xml`, prints "Generation failed; gradle/verification-metadata.xml is unchanged.", exits with Gradle's status | exits with Gradle's status; the job fails without an artifact |
 | unchanged | prints "gradle/verification-metadata.xml is unchanged.", exits 0 | `DIR/result` = `unchanged`, exits 0 |
 | accepted | prints the `added …` lines and "Review the new checksums with git diff gradle/verification-metadata.xml, then commit the file.", exits 0 | `DIR/result` = `accepted`; `DIR/additions.txt`; `DIR/diff.txt` (`diff -u`, labels `committed` and `generated`); exits 0 |
@@ -304,6 +356,30 @@ In local mode, a `trap` on `EXIT`, set after step 2, restores `old.xml` whenever
 a result (a failed Gradle call, an interrupt); the results above then decide. Checksums generated locally come from the maintainer's Gradle cache; CI's build of the resulting pull request
 downloads with an empty cache whenever the build files changed (the cache key of `setup-gradle` hashes them), so a
 local artifact that differs from the repository's fails that build.
+
+### 5.5 `check-verification-mode.sh [DIR]` (M1, M5, T18)
+
+`#!/usr/bin/env bash`, `set -euo pipefail`, `export LC_ALL=C`, Bash 3.2 and BSD `grep`. `DIR` defaults to the
+repository root; more than one argument, or a `DIR` that is not a git work tree, prints the usage and exits 2. It
+reads only files tracked by git (`git -C "$DIR" ls-files -z`):
+
+1. **The root `gradle.properties`** must contain exactly one line that matches
+   `^[[:space:]]*org\.gradle\.dependency\.verification[[:space:]]*[=:]`, and that line must be exactly
+   `org.gradle.dependency.verification=strict`. Otherwise: `refused: dependency verification is not strict in
+   gradle.properties`.
+2. **Every other tracked file in the checked set** must match none of these extended regular expressions:
+   `org\.gradle\.dependency\.verification`, `--dependency-verification`, and
+   `(^|[^[:alnum:]_-])-F[[:space:]=]*["']?(lenient|off)([^[:alnum:]_-]|$)` (Gradle's short form of the option).
+   The checked set is every tracked file under `.github/`, `.run/`, `buildSrc/`, `docs/scripts/` and `gradle/`, and
+   every tracked file anywhere named `gradle.properties`, `gradlew`, `gradlew.bat`, `*.gradle` or `*.gradle.kts`. The
+   only files exempt are `check-verification-mode.sh` itself and `docs/scripts/verification-metadata-test.sh`, which
+   contain the patterns. Each matching file gives `refused: dependency verification is not strict in ‹path›`.
+
+Exit 0 when nothing is refused, 1 with the `refused: …` lines, sorted. A path is printed only when it matches
+`^[A-Za-z0-9._/ ,+-]+$` (the run configurations' names have spaces and commas); any other matching path is printed as
+`refused: dependency verification is not strict in a file whose name has other characters`. The check covers the
+mode written into the repository; a property hidden by indirection in a script is a matter for review, like any
+other build change. On today's `main` the checked set has no match.
 
 ## 6. CI: `verification-metadata.yml` (M9–M12, T7–T9)
 
@@ -341,7 +417,7 @@ jobs:
 
       - name: Test the metadata scripts
         run: |
-          docs/scripts/compare-verification-metadata-test.sh
+          docs/scripts/verification-metadata-test.sh
           .github/workflows/push-verification-metadata-test.sh
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -365,6 +441,10 @@ jobs:
       # Sets changed, writes the summary, and fails on a refused update (M5).
       - name: Report
         id: report
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: .github/workflows/report-verification-metadata.sh "$RUNNER_TEMP/verification-metadata"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -415,18 +495,23 @@ The job runs the pull request's code (its scripts and Gradle build) with a token
 without secrets, so it can do nothing a pull request could not do anyway. Its cache is read-only, and it influences
 the push job only through the output `changed` and the artifact, both of which the push job treats as untrusted.
 
-`report-verification-metadata.sh DIR` (`set -euo pipefail`; inputs `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY`):
+`report-verification-metadata.sh DIR` (`set -euo pipefail`, `export LC_ALL=C`). Its header comment lists the inputs
+`GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY`, `GITHUB_REPOSITORY`, `PR_AUTHOR`, `HEAD_REF` and `HEAD_REPO`. The pull
+request is a **Dependabot pull request** when `PR_AUTHOR` is `dependabot[bot]`, `HEAD_REF` starts with `dependabot/`
+and `HEAD_REPO` equals `GITHUB_REPOSITORY`: the same test as the push job's `if:` without the `changed` output.
 
 | `DIR/result` | Outputs | Summary (only into `GITHUB_STEP_SUMMARY`) | Annotation | Exit |
 |---|---|---|---|---|
 | `unchanged` | `changed=false` | "verification-metadata.xml is current." | `::notice::` with that text | 0 |
 | `accepted` | `changed=true` | the `added …` lines; the artifact name; for a Dependabot pull request "The job push verification metadata pushes it to a deps-verify branch."; otherwise "Commit it, or run docs/scripts/update-verification-metadata.sh."; then the diff | `::warning::verification-metadata.xml is not current: ‹n› new checksums. See the job summary.` | 0 |
-| `refused` | `changed=true` | "Refused (dependency-verification M5):" and the `refused: …` lines, then the diff | `::error::The generated verification-metadata.xml was refused: ‹n› reasons. See the job summary.` | 1 |
+| `refused`, with `DIR/diff.txt` | `changed=true` | "Refused (dependency-verification M5):" and the `refused: …` lines, then the diff | `::error::The generated verification-metadata.xml was refused: ‹n› reasons. See the job summary.` | 1 |
+| `refused`, without `DIR/diff.txt` (the mode check, §5.5) | `changed=false` | "Refused (dependency-verification M1):" and the `refused: …` lines | `::error::Dependency verification is not strict. See the job summary.` | 1 |
 | missing or other | none | — | `::error::No result from the generation.` | 1 |
 
 The diff goes only into the summary file, never to the log. It is fenced with a run of backticks one longer than the
-longest run of backticks in the diff (at least three), and cut after 3,000 lines with a last line "… ‹n› more lines;
-download the artifact verification-metadata.", which keeps the summary under GitHub's 1 MiB limit.
+longest run of backticks in the diff (at least three), and cut after 3,000 lines or 900 KiB, whichever comes first,
+at a line boundary, with a last line "… ‹n› more lines; download the artifact verification-metadata.". That keeps
+the summary under GitHub's 1 MiB limit also for a crafted file with long lines.
 
 ### 6.2 *push verification metadata* (M10, M12, T8)
 
@@ -480,8 +565,13 @@ through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`.
      --name-only ‹that sha› ‹tip›` naming only `gradle/verification-metadata.xml`. Otherwise: error "deps-verify/‹branch›
      has a commit this workflow did not create; it is left unchanged. Update it with
      docs/scripts/update-verification-metadata.sh, or delete the branch so the next run recreates it.", exit 1.
-     If the tip's tree equals the new tree: notice "deps-verify/‹branch› is up to date.", exit 0. Otherwise the
-     parents are the tip and, unless `git merge-base --is-ancestor "$HEAD_SHA" ‹tip›`, also `HEAD_SHA`.
+     If the tip's tree equals the new tree: notice "deps-verify/‹branch› is up to date.", exit 0.
+   - **It exists, and the update would change workflow files:** `git diff --name-only ‹tip› ‹new tree›` names a path
+     under `.github/workflows/`. This happens when `main`'s workflow files changed before Dependabot rebased.
+     `GITHUB_TOKEN` cannot push a commit that creates or updates a workflow file, so the branch is **recreated**: the
+     commit's only parent is `HEAD_SHA`, as for a new branch, and step 10 deletes the old branch first.
+   - **It exists, otherwise:** the parents are the tip and, unless `git merge-base --is-ancestor "$HEAD_SHA" ‹tip›`,
+     also `HEAD_SHA`.
 9. **The commit,** with `git commit-tree`, message:
 
    ```
@@ -495,12 +585,19 @@ through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`.
    ```
 
 10. **Push** `git push --quiet origin "‹commit›:$target"`, without `--force`: a new branch, or a fast-forward because
-    the old tip is a parent. A rejected push (a race with another run, a rule, or GitHub refusing a commit that
-    changes workflow files without the `workflows` permission) is an error with git's message, exit 1.
+    the old tip is a parent. When step 8 chose to recreate, the script first runs `git push --quiet origin --delete
+    "$target"`; if that fails, error with git's message, exit 1, nothing changed. If the push after a successful
+    delete fails, the error says "deps-verify/‹branch› was deleted but not recreated: ‹git's message›. Re-run this
+    job; it creates the branch anew.", exit 1. Any other rejected push (a race with another run, a rule) is an error
+    with git's message, exit 1.
 11. **Summary:** the branch, the `added …` lines, and the link "Open a pull request" to
-    `‹GITHUB_SERVER_URL›/‹GITHUB_REPOSITORY›/compare/‹BASE_REF›...deps-verify/‹HEAD_REF›?expand=1`, plus: "If a pull
-    request from this branch is already open, it now has this commit; GitHub holds its new runs until someone with
-    write access selects *Approve workflows to run*, because the push was made with GITHUB_TOKEN."
+    `‹GITHUB_SERVER_URL›/‹GITHUB_REPOSITORY›/compare/‹BASE_REF›...deps-verify/‹HEAD_REF›?expand=1`, plus one of:
+    - after an update: "If a pull request from this branch is already open, it now has this commit; GitHub holds its
+      new runs until someone with write access selects *Approve workflows to run*, because the push was made with
+      GITHUB_TOKEN.";
+    - after a recreation: "deps-verify/‹branch› was deleted and pushed anew, because main's workflow files changed and
+      GITHUB_TOKEN cannot push that change as an update. Deleting the branch closed any pull request opened from it.
+      Open a new one with the link."
 
 **Why a merge and no force-push (M11).** Dependabot usually rebases, so its new head is not a descendant of the
 deps-verify branch. A commit whose tree is Dependabot's new head plus the new file, with the old tip as a parent,
@@ -509,6 +606,16 @@ fast-forward. The pull request's diff against `main` shows Dependabot's change a
 *Squash and merge*, as #10–#16 were, `main` gets one commit; a merge commit would keep Dependabot's superseded commit
 in the history, which changes nothing in the tree. A force-push is therefore never needed, and the script has no
 `--force`.
+
+**Why delete and recreate when the update would change workflow files (M11).** M11 allows two behaviours when a
+normal push is not possible: delete the branch and push it fresh, or fail and tell the maintainer to delete it and
+re-run. Both need the same check in step 8, decided before any push, because git's message for a refused push is not
+a stable interface. Recreating then adds one delete push and reuses the commit of a new branch, which step 8 already
+builds; failing adds an error text and leaves the delete and the re-run to the maintainer. The two are equally
+complex to implement, so the job deletes and recreates, as M11 prescribes for that case. The recreated branch's only
+new commit changes only the metadata file, which is the same push as the first one for a Dependabot pull request
+(§11, F6). The check compares the tip with the new tree, so it also recreates when GitHub would have accepted the
+merge; that costs the maintainer a new pull request and nothing else.
 
 **What the maintainer then does.** Opens the pull request with the link, reviews the new checksums, waits for CI
 (which runs as the maintainer's pull request, with the dev key, M10), and merges. Dependabot then closes its own pull
@@ -530,9 +637,13 @@ deps-verify branch with the merge (or GitHub does, if *Automatically delete head
 | comparison | unchanged | not a failure | job green, nothing pushed | `::notice::` |
 | comparison | refused or usage | fatal | job fails, nothing pushed | `::error::` count; reasons in the summary |
 | deps-verify tip not made by this job | maintainer pushed to it | fatal | job fails, branch unchanged | `::error::` with the text of step 8 |
+| update would change workflow files | `main`'s workflow files changed | recoverable | branch deleted and recreated, job green | `::notice::` with the recreation text of step 11 |
+| delete of the deps-verify branch | rejected | fatal | job fails, branch unchanged | `::error::` with git's message |
+| push after the delete | rejected | fatal | job fails, branch gone; a re-run creates it | `::error::` with the text of step 10 |
 | push | rejected | fatal | job fails | `::error::` with git's message |
 
-A fatal error of job 2 never leaves a half-done state: the only write is the final push of one ref.
+A fatal error of job 2 leaves at most one half-done state: a deps-verify branch deleted for recreation and not
+pushed again, which a re-run of the job repairs. Every other write is the final push of one ref.
 
 ## 7. Secrets in `build-apk.yml` (M15–M18, T10–T12, T17)
 
@@ -608,6 +719,8 @@ After the change, `build-apk.yml` contains neither `github.event.pull_request.he
 | Approving a fork's run only starts it; it stays a run from a fork | [Approving workflow runs from forks](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks) together with the two rows above |
 | For a private repository, settings can send secrets and write tokens to fork pull requests | [Managing GitHub Actions settings for a repository, "Enabling workflows for forks of private repositories"](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#enabling-workflows-for-forks-of-private-repositories) |
 | A push with `GITHUB_TOKEN` starts no run, except that updating a pull request creates runs that wait for approval | [GITHUB_TOKEN, "When GITHUB_TOKEN triggers workflow runs"](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs) |
+| `GITHUB_TOKEN` cannot be given the *Workflows* permission, which a token needs to create or update a file under `.github/workflows/` | [Workflow syntax, `permissions`](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions): the list of `GITHUB_TOKEN` scopes has no `workflows`; [Permissions required for GitHub Apps, "Workflows"](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps#repository-permissions-for-workflows) |
+| Deleting a branch closes the open pull requests whose head it is | [Creating and deleting branches within your repository, "Deleting a branch"](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-and-deleting-branches-within-your-repository#deleting-a-branch) |
 | Downloading or listing a run's artifacts needs the *Actions* permission (read) | [REST API: artifacts](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact) |
 | An uploaded artifact is available through the REST API at once, before the run ends | [actions/toolkit, `@actions/artifact`](https://github.com/actions/toolkit/blob/main/packages/artifact/README.md): "Artifacts are immediately available in the UI and REST API" |
 | `secrets` cannot be used in a step's `if:`, but in job-level `env` | [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets#using-secrets-in-a-workflow); [contexts reference](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability) |
@@ -628,14 +741,18 @@ with a comment: "A new version is proposed 7 days after its release; security up
 ## 9. Documentation (T15)
 
 - **`TECHNICAL.md`, *Building*, new subsection *Dependency verification*** (after *Getting an APK without building*):
-  what is verified (SHA-256 of every artifact, POM and module file, the whole build including `buildSrc`, strict
+  what is verified (SHA-256 of every artifact, POM and module file, the app's build including `buildSrc`, strict
   everywhere; sources and javadoc trusted) and what is not (the Android SDK packages, the Gradle distribution, pinned
-  by `distributionSha256Sum`, and the Java toolchain); what a missing checksum looks like (Gradle's "Dependency
+  by `distributionSha256Sum`, the Java toolchain, and the two test apps under `tools/test-apps/`, which have the same
+  repository filters but no verification yet, M20); what a missing checksum looks like (Gradle's "Dependency
   verification failed" and the report under `build/reports/dependency-verification/`); the repository filters and the
-  rule for a new Google-only group (M8); how to update (`docs/scripts/update-verification-metadata.sh`, its five
-  calls, review with `git diff`, commit) and the refusal rules; the CI jobs, the Dependabot flow (deps-verify branch,
-  "Open a pull request", approval of runs after an update); the rules of §7.3 including the step after the repository
-  is public; and that `lenient` and `off` must never be set.
+  rule for a new Google-only group, which needs a line in the root and in both test apps' settings files (M8, M20);
+  how to update (`docs/scripts/update-verification-metadata.sh`, its five calls, review with `git diff`, commit) and
+  the refusal rules, including the allowed head and that changing it is one reviewed commit of the constant in
+  `compare-verification-metadata.sh` and the file together; the mode check; the CI jobs, the Dependabot flow
+  (deps-verify branch, "Open a pull request", approval of runs after an update, recreation of the branch when `main`'s
+  workflow files changed); the rules of §7.3 including the step after the repository is public; and that `lenient`
+  and `off` must never be used, also not on a command line.
 - **`TECHNICAL.md`, *Getting an APK without building*:** "Fork and Dependabot pull requests upload no APK." becomes
   "Pull request runs without the dev key, from forks or triggered by Dependabot, upload no APK."
 - **`TECHNICAL.md`, *Dev and release builds*, CI bullet:** "Fork and Dependabot pull requests get none of them" becomes
@@ -651,17 +768,21 @@ with a comment: "A new version is proposed 7 days after its release; security up
 - **`.kiro/steering/keltkey-build-env.md`:** a section *Dependency verification*: a build fails on a dependency
   without a checksum; after changing a dependency run `docs/scripts/update-verification-metadata.sh` with the
   environment of this file; never set `lenient`.
-- **`TESTS.md`:** checks 336–346 with ⬜ and a summary line for this feature.
+- **`tools/test-apps/README.md`, *Building and installing*:** one paragraph: the test apps use the same repository
+  filters as the app (dependency-verification M20), but Gradle does not verify their dependencies, because the root
+  `gradle/verification-metadata.xml` does not apply to a separate build; verification follows when CI builds them.
+- **`TESTS.md`:** checks 336–347 with ⬜ and a summary line for this feature.
 
 ## 10. Testing (T14)
 
 | What | How | Where |
 |---|---|---|
-| The comparison | `docs/scripts/compare-verification-metadata-test.sh`: fixtures written inline with `cat <<'EOF'`, each case runs the comparison and checks exit status and output. Cases: identical (0); a new component (10, its `added` lines); a new artifact in an existing component (10); only the root element's schema version (10, `schema version changed`); a changed checksum (1); a removed entry (1); `also-trust` (1); `<pgp>` (1); a new `<trust>` rule (1); `<ignored-key>` (1); `verify-metadata` false (1); `verify-signatures` true (1); a new header comment (1); a new checksum with another origin (1); a duplicated component (1); two `sha256` lines for one file (1); a `\r` (1); a reordered file (1); a line starting with `::` (1, and the output does not contain `::`); one argument (2) | job 1, and by hand on Linux and macOS |
-| The push | `.github/workflows/push-verification-metadata-test.sh`: a bare repository as `origin` in a temporary folder, with `main` holding a metadata file and a `dependabot/gradle/test` branch; the script runs with `REPO_DIR`, `ARTIFACT_DIR` and fake `GITHUB_*` values. Cases: new branch (one commit, parent = Dependabot's head, only the metadata file changed); the same run again (up to date, no new commit); Dependabot rebased (fast-forward with two parents, tree = new head plus the file); a tip by another author (exit 1, branch unchanged); Dependabot's branch moved (exit 0, nothing pushed); a refused artifact (exit 1, nothing pushed); an artifact folder with two files (exit 1); an invalid `HEAD_REF` (exit 1) | job 1, and by hand |
+| The comparison | `docs/scripts/verification-metadata-test.sh`: fixtures written inline with `cat <<'EOF'`, each case runs the comparison and checks exit status and output. Cases: identical (0); a new component (10, its `added` lines); a new artifact in an existing component (10); only the root element's schema version (10, `schema version changed`); a changed checksum `value` (1, `refused: changed checksum G:N:V F`); a removed entry (1); `also-trust` in NEW, in Gradle's three-line form (1, `refused: changed checksum G:N:V F (Gradle added also-trust)`); `also-trust` in OLD and NEW (1, both reasons); `<pgp>` (1); a new `<trust>` rule in NEW only (1, `…of NEW is not the allowed one`); the same `<trust group=".*" regex="true"/>` rule in **both** files (1, both configuration reasons); `verify-metadata` false in both files (1); `<ignored-keys>` in both files (1); `verify-signatures` true (1); a new header comment (1); a new checksum with another origin (1); a duplicated component (1); two `sha256` lines for one file (1); a `\r` (1); a reordered file (1); a line starting with `::` (1, and the output does not contain `::`); a 63- and a 65-character checksum (1); one argument (2) | job 1, and by hand on Linux and macOS |
+| The mode check | the same test file: a temporary git repository with a root `gradle.properties` and tracked files. Cases: the strict line only (0); the line missing (1); `=lenient` (1); the strict line twice (1); `org.gradle.dependency.verification=off` in a test app's `gradle.properties` (1, its path); `--dependency-verification lenient` in a workflow file (1); `-F off` in a `.run` file with a space in its name (1, the path); `-Dorg.gradle.dependency.verification=lenient` in a `docs/scripts/` script (1); the same text in an untracked file (0); the same text in `TECHNICAL.md` (0, outside the checked set); a path with `:` (1, the generic text) | job 1, and by hand |
+| The push | `.github/workflows/push-verification-metadata-test.sh`: a bare repository as `origin` in a temporary folder, with `main` holding a metadata file and a `dependabot/gradle/test` branch; the script runs with `REPO_DIR`, `ARTIFACT_DIR` and fake `GITHUB_*` values. Cases: new branch (one commit, parent = Dependabot's head, only the metadata file changed); the same run again (up to date, no new commit); Dependabot rebased (fast-forward with two parents, tree = new head plus the file); Dependabot rebased onto a `main` whose `.github/workflows/` changed (the branch is deleted and recreated: one commit, parent = the new head, the recreation text in the summary); a tip by another author (exit 1, branch unchanged); Dependabot's branch moved (exit 0, nothing pushed); a refused artifact (exit 1, nothing pushed); an artifact folder with two files (exit 1); an invalid `HEAD_REF` (exit 1) | job 1, and by hand |
 | The generation and the filters | the gate below from an empty Gradle home, and the script run twice (acceptance criteria 1, 2) | the implementation, CI's *build* job |
 | The workflows | `actionlint` and `check-jsonschema --builtin-schema vendor.github-workflows` on both workflows, when available; the checks of acceptance criteria 6 and 7 with `grep` | the implementation |
-| GitHub behaviour | checks 336–346 | GitHub, the maintainer's Mac |
+| GitHub behaviour, Android Studio, macOS | checks 336–347 | GitHub, the maintainer's Mac |
 
 The gate is the project's: `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`, now with
 verification on. No Gradle test is added: the scripts need Bash, and the gate also runs on Windows for forks.
@@ -670,14 +791,15 @@ verification on. No Gradle test is added: the scripts need Bash, and the gate al
 
 | # | Fact | If it does not hold |
 |---|---|---|
-| F1 | With an existing file, `--write-verification-metadata sha256` does not fail on missing checksums, keeps the header comment and `<configuration>` unchanged, keeps entries the build no longer uses, and gives a byte-identical file when nothing is new | if Gradle removes unused entries or rewrites the head, every update would be refused: stop and ask the maintainer |
-| F2 | For an existing entry whose artifact now has another checksum, Gradle writes `also-trust` or a different `value` | either is refused by §5.3; record which in the comparison test's comment |
-| F3 | The filters of §3 resolve every configuration of §5.1 and of the gate, and `buildSrc`'s `kotlin("jvm")` plugin and its dependencies resolve from Maven Central | a group used by the build that exists only on Google Maven, or only on the Plugin Portal, needs a filter line that M6 does not list: stop and ask the maintainer |
-| F4 | `resolveAapt2AllOs` makes Gradle record the `-osx.jar` and `-windows.jar` in the aapt2 component, and the root project resolves through the settings repositories | if Gradle does not record detached configurations of an init script, register the task in `app/build.gradle.kts` behind the same property instead, with the same name and checks |
-| F5 | The AboutLibraries plugins' own dependencies (other groups) resolve from Maven Central | as F3 |
-| F6 | `gh auth setup-git` with `GH_TOKEN` lets `git clone`, `fetch` and `push` authenticate, and `gh run download` finds an artifact of the same, still running run | verified only on GitHub, in check 336; if `setup-git` fails, use `git -c credential.helper='!gh auth git-credential'` on each command instead |
+| F1 | With an existing file, `--write-verification-metadata sha256` does not fail on missing checksums, keeps the header comment and `<configuration>` byte for byte and writes schema version 1.4, keeps entries the build no longer uses, and gives a byte-identical file when nothing is new | if Gradle removes unused entries or writes another head than the allowed one, every update would be refused: stop and ask the maintainer |
+| F2 | The filters of §3 resolve every configuration of §5.1 and of the gate, `buildSrc`'s `kotlin("jvm")` plugin and its dependencies resolve from Maven Central, and both test apps' `assembleDebug` resolves with the same filters | a group used by the build or by a test app that exists only on Google Maven, or only on the Plugin Portal, needs a filter line that M6 does not list: stop and ask the maintainer |
+| F3 | `resolveAapt2AllOs` makes Gradle record the `-osx.jar` and `-windows.jar` in the aapt2 component, and the root project resolves through the settings repositories | if Gradle does not record detached configurations of an init script, register the task in `app/build.gradle.kts` behind the same property instead, with the same name and checks |
+| F4 | The AboutLibraries plugins' own dependencies (other groups) resolve from Maven Central | as F2 |
+| F5 | `gh auth setup-git` with `GH_TOKEN` lets `git clone`, `fetch` and `push` authenticate, `git push --delete` deletes a branch, and `gh run download` finds an artifact of the same, still running run | verified only on GitHub, in checks 339 and 340; if `setup-git` fails, use `git -c credential.helper='!gh auth git-credential'` on each command instead |
+| F6 | GitHub accepts a `GITHUB_TOKEN` push of a new deps-verify branch whose only new commit changes only the metadata file, also when its parent, Dependabot's head commit, differs from `main` in `.github/workflows/` | verified only on GitHub, in check 340 (b); if GitHub refuses it, the job fails with git's message: stop and ask the maintainer |
 
 ## 12. Manual checks
 
-Checks 336–346 of [device-test.md](device-test.md) need GitHub, a Dependabot pull request and the maintainer's Mac;
-none needs a phone.
+Checks 336–347 of [device-test.md](device-test.md) need GitHub, a Dependabot pull request and the maintainer's Mac;
+none needs a phone. Checks 336–338 run on the maintainer's Mac on this change's branch before the merge; the others
+need this change on `main`.

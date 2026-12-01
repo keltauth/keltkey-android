@@ -18,17 +18,19 @@ the authority.
 
 ## Glossary
 
-- **Metadata file:** `gradle/verification-metadata.xml`, the dependency verification file of the whole build,
-  including `buildSrc` (M1).
+- **Metadata file:** `gradle/verification-metadata.xml`, the dependency verification file of the app's build,
+  including `buildSrc`; the test apps under `tools/test-apps/` are separate builds that it does not cover (M1, M20).
 - **Entry:** one checksum in the metadata file: group, name, version, file name and SHA-256.
 - **Generation:** running `docs/scripts/update-verification-metadata.sh`, which runs Gradle with
   `--write-verification-metadata sha256` for the task sets of M4 and adds the aapt2 jars of all three operating
   systems (M3, M4, T2, T3).
 - **Accepted update:** a generated file that differs from the previous one only by new entries (and, at most, the
   schema version in the root element) (M5, T4).
-- **Refused update:** any other difference: a changed or removed checksum, a second checksum for a file, a changed
-  `<configuration>` section (a new trust rule, ignored keys, signature verification), or any line outside the format
-  (M5, T4).
+- **Allowed head:** the lines of the metadata file up to `<components>`: the header comment, the root element and the
+  `<configuration>` of T1. The comparison holds it as a constant; only the schema version is variable (T1, T4).
+- **Refused update:** any other difference: a changed or removed checksum (including Gradle's `also-trust`), a second
+  checksum for a file, a head other than the allowed head in the previous or the generated file (a trust rule, ignored
+  keys, signature verification), or any line outside the format (M5, T4).
 - **Dependabot pull request:** a pull request whose author is `dependabot[bot]` and whose head branch starts with
   `dependabot/` in this repository (M10, T8).
 - **deps-verify branch:** `deps-verify/‹Dependabot's branch›`, the branch the push job writes (M10, T9).
@@ -43,9 +45,12 @@ the authority.
    file, with no PGP signature verification (M1, T1).
 2. Verification SHALL be strict in every environment: on the command line, in Android Studio and in CI. No file of
    the repository SHALL set lenient or off (M1, T1).
-3. `-sources.jar` and `-javadoc.jar` files SHALL be trusted without a checksum; THE metadata file SHALL contain no
+3. THE generation SHALL refuse to run, in both modes, WHEN the root `gradle.properties` does not hold exactly the line
+   `org.gradle.dependency.verification=strict`, or WHEN another tracked build file, workflow file, script or run
+   configuration names the property or the `--dependency-verification` / `-F` option (M1, M5, T18).
+4. `-sources.jar` and `-javadoc.jar` files SHALL be trusted without a checksum; THE metadata file SHALL contain no
    other trust rule, no ignored key and no key server (M2, T1).
-4. THE metadata file SHALL hold the checksums of the aapt2 jars for Linux, macOS and Windows of every aapt2 version it
+5. THE metadata file SHALL hold the checksums of the aapt2 jars for Linux, macOS and Windows of every aapt2 version it
    lists (M3, T3).
 
 ### Requirement 2: Repository filtering
@@ -60,6 +65,9 @@ the authority.
 4. `buildSrc` SHALL take its plugins from `mavenCentral()` through a new `buildSrc/settings.gradle.kts` (M7, T5).
 5. THE filters SHALL name only groups the build uses, and `TECHNICAL.md` SHALL state that a new group that exists only
    on Google Maven needs a filter line when it is added (M8, T15).
+6. THE `settings.gradle.kts` of `tools/test-apps/probe` and of `tools/test-apps/slot-occupier` SHALL have the same
+   filter blocks as the root `settings.gradle.kts`; `TECHNICAL.md` and `tools/test-apps/README.md` SHALL state that
+   the test apps are filtered but not verified (M20, T5, T15).
 
 ### Requirement 3: Generation and refusal
 
@@ -67,6 +75,8 @@ the authority.
    `assembleDev`, `testDevDebugUnitTest`, `lintDevDebug`, `LOGGING=off assembleDev` and `LOGGING=off assembleRelease
    bundleRelease`, plus the aapt2 jars of all three operating systems (M3, M4, M13, T2, T3).
 2. THE script SHALL accept an accepted update and refuse a refused update (M5, M13, T4).
+   A head other than the allowed head SHALL be refused also when the previous file already has it (T4).
+   Gradle's `also-trust` SHALL be reported as a changed checksum that names the entry (M5, T4).
 3. On a refused update, run locally, THE script SHALL restore the previous file, keep the refused one under
    `build/verification-metadata/`, name every reason and exit with status 1 (M5, T6).
 4. THE same comparison SHALL decide in the local script, in the job *verification metadata* and in the job *push
@@ -102,7 +112,9 @@ the authority.
    head commit, and SHALL NOT create a pull request (M10, T9).
 6. THE job's summary SHALL link to GitHub's page for opening a pull request from the deps-verify branch (M10, T9).
 7. WHEN Dependabot has updated its branch, THE job SHALL update the deps-verify branch with a new commit that keeps
-   the previous tip as a parent; it SHALL never force-push (M11, T9).
+   the previous tip as a parent; WHEN that update would change a file under `.github/workflows/`, THE job SHALL
+   instead delete the deps-verify branch and push it anew, based on Dependabot's head commit, and its summary SHALL say
+   that a pull request from the old branch was closed. THE job SHALL never force-push (M11, T9).
 8. WHEN the deps-verify branch's tip was not created by this job, THE job SHALL leave the branch unchanged and fail
    (T9).
 9. WHEN Dependabot's branch no longer points at the run's head commit, THE job SHALL push nothing and pass (T9).
@@ -155,13 +167,14 @@ the authority.
 3. The metadata file lists `aapt2-‹version›-linux.jar`, `-osx.jar` and `-windows.jar` for the build's aapt2 version.
 4. The `<configuration>` section of the metadata file holds `verify-metadata` true, `verify-signatures` false and
    exactly the two trust rules of M2.
-5. `docs/scripts/compare-verification-metadata-test.sh` and `.github/workflows/push-verification-metadata-test.sh`
-   pass.
+5. `docs/scripts/verification-metadata-test.sh` and `.github/workflows/push-verification-metadata-test.sh` pass.
 6. `build-apk.yml` no longer contains `github.event.pull_request.head.repo.full_name` or
    `github.event.pull_request.user.login`; `verification-metadata.yml` has no `uses:` in the job
    `push-verification-metadata`; no `run:` of either workflow contains `${{`.
 7. Every `uses:` in the workflows is pinned to a full commit SHA.
-8. Checks 336–346 are in `device-test.md` and `TESTS.md`.
+8. Checks 336–347 are in `device-test.md` and `TESTS.md`.
+9. `./gradlew --no-daemon -p tools/test-apps/probe assembleDebug` and the same for `tools/test-apps/slot-occupier`
+   pass from an empty Gradle home, and `docs/scripts/check-verification-mode.sh` exits 0 on the change's tree.
 
 ## Out of scope
 
@@ -172,4 +185,7 @@ the authority.
   reviewed commit.
 - Creating pull requests from a workflow, and any PAT or GitHub App key (M10).
 - The ruleset on `main` itself; it is a step after the repository is public (M12).
-- Deleting stale deps-verify branches; the maintainer deletes them by hand.
+- Deleting stale deps-verify branches; the maintainer deletes them by hand. (The push job deletes a deps-verify branch
+  only to recreate it, M11.)
+- Dependency verification of the test apps under `tools/test-apps/`; a later change adds it when CI builds them
+  (M20).
