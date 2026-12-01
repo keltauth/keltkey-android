@@ -45,9 +45,11 @@ the authority.
    file, with no PGP signature verification (M1, T1).
 2. Verification SHALL be strict in every environment: on the command line, in Android Studio and in CI. No file of
    the repository SHALL set lenient or off (M1, T1).
-3. THE generation SHALL refuse to run, in both modes, WHEN the root `gradle.properties` does not hold exactly the line
-   `org.gradle.dependency.verification=strict`, or WHEN another tracked build file, workflow file, script or run
-   configuration names the property or the `--dependency-verification` / `-F` option (M1, M5, T18).
+3. THE generation SHALL refuse to run, in both modes, WHEN the root `gradle.properties` does not hold exactly one
+   property line about dependency verification, which is `org.gradle.dependency.verification=strict`, WHEN any
+   tracked `gradle.properties` holds a backslash in a property line, or WHEN another tracked build file, workflow
+   file, script or run configuration names the property or the `--dependency-verification` option, or sets the `-F`
+   option to `lenient` or `off` (M1, M5, T18).
 4. `-sources.jar` and `-javadoc.jar` files SHALL be trusted without a checksum; THE metadata file SHALL contain no
    other trust rule, no ignored key and no key server (M2, T1).
 5. THE metadata file SHALL hold the checksums of the aapt2 jars for Linux, macOS and Windows of every aapt2 version it
@@ -75,7 +77,8 @@ the authority.
    `assembleDev`, `testDevDebugUnitTest`, `lintDevDebug`, `LOGGING=off assembleDev` and `LOGGING=off assembleRelease
    bundleRelease`, plus the aapt2 jars of all three operating systems (M3, M4, M13, T2, T3).
 2. THE script SHALL accept an accepted update and refuse a refused update (M5, M13, T4).
-   A head other than the allowed head SHALL be refused also when the previous file already has it (T4).
+   A head other than the allowed head, or an also-trust, SHALL be refused also when the previous file already has it,
+   including when the previous and the generated file are byte for byte identical (T4).
    Gradle's `also-trust` SHALL be reported as a changed checksum that names the entry (M5, T4).
 3. On a refused update, run locally, THE script SHALL restore the previous file, keep the refused one under
    `build/verification-metadata/`, name every reason and exit with status 1 (M5, T6).

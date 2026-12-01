@@ -78,8 +78,9 @@ requests, workflow runs, repository settings).
 - [ ] **341 — A Dependabot `github-actions` pull request.** On a Dependabot pull request that only changes action
   pins. **Expected:** *verification metadata* reports "verification-metadata.xml is current." without an artifact;
   *push verification metadata* is skipped; *build* builds key-less, uploads the reports and no APK. **Result:**
-- [ ] **342 — A changed checksum is refused.** On a throwaway branch, change one hex digit of one `sha256 value` in
-  `gradle/verification-metadata.xml` and open a pull request. **Expected:** *build* fails with "Dependency verification
+- [ ] **342 — A changed checksum is refused.** On a throwaway branch, change one hex digit of the `sha256 value` of the
+  `.aar` of `androidx.core:core` (or of another library in `gradle/libs.versions.toml`; not an aapt2 jar and not a
+  POM of an unused version) in `gradle/verification-metadata.xml` and open a pull request. **Expected:** *build* fails with "Dependency verification
   failed" and the reports artifact holds `build/reports/dependency-verification/`; *verification metadata* fails with
   "The generated verification-metadata.xml was refused", its summary names the entry (`refused: changed checksum
   G:N:V F (Gradle added also-trust)`), and the artifact is still uploaded.
