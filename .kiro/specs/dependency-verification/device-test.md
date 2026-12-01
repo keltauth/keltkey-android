@@ -34,15 +34,20 @@ requests, workflow runs, repository settings).
   missing artifacts. Find the Gradle task that resolves them, add it to design §5.1 step 4.2 (the generation covers
   every configuration the builds use, M4), regenerate with the script, commit, and run 336 and 337 again before the
   merge. **Result:**
-- [ ] **338 — Refusals in the local script.** On a local branch made from this change's branch:
+- [ ] **338 — Refusals in the local script and strict mode on the Mac.** On a local branch made from this change's
+  branch:
   - (a) add `<trust group=".*" regex="true"/>` to `<trusted-artifacts>` in `gradle/verification-metadata.xml` and
     run the script. **Expected:** it prints `refused: the configuration of OLD is not the allowed one` and `refused:
     the configuration of NEW is not the allowed one`, exits 1, leaves the file as it was before the run (with the
     added rule) and keeps the generated one as `build/verification-metadata/refused.xml`.
   - (b) undo (a), change the line in `gradle.properties` to `org.gradle.dependency.verification=lenient` and run the
-    script. **Expected:** it prints `refused: dependency verification is not strict in gradle.properties` and
-    "Dependency verification must be strict (dependency-verification M1). gradle/verification-metadata.xml is
-    unchanged.", exits 1 at once, without starting Gradle.
+    script. **Expected:** its first Gradle call fails at `settings.gradle.kts` with "Dependency verification must be
+    strict (dependency-verification M1), but this build runs with --dependency-verification=lenient. …", before
+    `buildSrc` is built; the script prints "Generation failed; gradle/verification-metadata.xml is unchanged." and
+    exits non-zero; `git status` shows only the change to `gradle.properties`.
+  - (c) undo (b), add the line `org.gradle.dependency.verification=lenient` to `~/.gradle/gradle.properties` on the
+    Mac and sync the project in Android Studio. **Expected:** the sync fails with the same message. Remove the line
+    and sync again: the sync passes.
 
   Discard the branch. **Result:**
 
@@ -50,8 +55,10 @@ requests, workflow runs, repository settings).
 
 - [ ] **339 — A Dependabot Gradle pull request, end to end.** On a Dependabot pull request that changes
   `gradle/libs.versions.toml`, look at the checks. **Expected:** *build* fails with Gradle's "Dependency verification
-  failed"; *verification metadata* passes with a warning, its summary lists the new checksums and the diff, and the
-  run has the artifact `verification-metadata`; *push verification metadata* passes, and its summary names the branch
+  failed"; its step *Verification canary* before that passes with the notice "The verification canary passed: Gradle
+  refused a wrong checksum of the Android Gradle plugin."; *verification metadata* passes with a warning, its
+  summary lists the new checksums and the diff, and the run has the artifact `verification-metadata`; *push
+  verification metadata* passes, and its summary names the branch
   `deps-verify/dependabot/…` and the link "Open a pull request". The branch has one new commit, by
   `github-actions[bot]`, whose parent is Dependabot's head commit and which changes only
   `gradle/verification-metadata.xml`. Open the pull request with the link: its CI runs without an approval step,
@@ -92,9 +99,10 @@ requests, workflow runs, repository settings).
     metadata* fails; its summary lists `refused: the configuration of OLD is not the allowed one` and `refused: the
     configuration of NEW is not the allowed one`.
   - (b) undo (a), set `org.gradle.dependency.verification=lenient` in `gradle.properties` and push. **Expected:**
-    *verification metadata* fails with the error "Dependency verification is not strict. See the job summary.", its
-    summary lists `refused: dependency verification is not strict in gradle.properties`, and the run has no artifact
-    `verification-metadata`.
+    *build* fails in the step *Verification canary* with "the build with a wrong checksum failed for another
+    reason", and its log shows Gradle's "Dependency verification must be strict (dependency-verification M1), but
+    this build runs with --dependency-verification=lenient. …"; *verification metadata* fails in *Regenerate the
+    verification metadata* with the same Gradle message, and the run has no artifact `verification-metadata`.
 
   Close the pull request and delete the branch. **Result:**
 - [ ] **344 — Who gets the dev key.** On a Dependabot pull request: open the *build* job of the run Dependabot

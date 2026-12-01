@@ -7,10 +7,11 @@ Related: [design](design.md) · [tasks](tasks.md) · [manual checks](device-test
 Before this change, Gradle took every dependency and plugin from whichever repository answered first
 (`google()`, `mavenCentral()`, the Gradle Plugin Portal) and checked none of them. After this change, Gradle checks the
 SHA-256 of every artifact, POM and Gradle module file the build resolves against a committed file,
-`gradle/verification-metadata.xml`, in strict mode, and each group comes from one repository only. Because Dependabot
-changes versions but not that file, CI regenerates the file on every pull request and offers it as an artifact; for a
-Dependabot pull request a separate job, which runs no code of the pull request, pushes it to a branch from which the
-maintainer opens a pull request. The workflow stops withholding secrets itself and leaves that to GitHub's rules.
+`gradle/verification-metadata.xml`, in strict mode, and each group comes from one repository only. The build itself
+fails when Gradle runs with another verification mode, and a CI step proves on every build run that a wrong checksum
+fails the build. Because Dependabot changes versions but not that file, CI regenerates the file on every pull
+request and offers it as an artifact; for a Dependabot pull request a separate job, which runs no code of the pull
+request, pushes it to a branch from which the maintainer opens a pull request. The workflow stops withholding secrets itself and leaves that to GitHub's rules.
 Nothing changes in the app.
 
 The maintainer's decisions are recorded in the [design's decision log](design.md#0-decision-log-authority), which is
@@ -34,6 +35,10 @@ the authority.
 - **Dependabot pull request:** a pull request whose author is `dependabot[bot]` and whose head branch starts with
   `dependabot/` in this repository (M10, T8).
 - **deps-verify branch:** `deps-verify/‹Dependabot's branch›`, the branch the push job writes (M10, T9).
+- **Effective mode:** the dependency verification mode Gradle runs the build with,
+  `gradle.startParameter.dependencyVerificationMode`, whichever way it was set (M21, T18).
+- **Canary:** the step *Verification canary* of `build-apk.yml`'s job `build`, which builds a temporary copy of the
+  repository with a deliberately wrong checksum (M21, T19).
 - **Key flag:** `HAS_DEV_KEY`, a job-level value in `build-apk.yml` that is `true` when the run has the
   `KELTKEY_DEV_KEYSTORE_BASE64` secret (M17, T10).
 
@@ -43,17 +48,19 @@ the authority.
 
 1. THE build SHALL verify the SHA-256 of every resolved artifact, POM and Gradle module file against the metadata
    file, with no PGP signature verification (M1, T1).
-2. Verification SHALL be strict in every environment: on the command line, in Android Studio and in CI. No file of
-   the repository SHALL set lenient or off (M1, T1).
-3. THE generation SHALL refuse to run, in both modes, WHEN the root `gradle.properties` does not hold exactly one
-   property line about dependency verification, which is `org.gradle.dependency.verification=strict`, WHEN any
-   tracked `gradle.properties` holds a carriage return or a backslash in a property line, or WHEN another tracked
-   build file, workflow file, script or run configuration names the property or the `--dependency-verification`
-   option, or sets the `-F` option to `lenient` or `off` in any case (M1, M5, T18).
+2. Verification SHALL be strict in every environment: on the command line, in Android Studio and in CI. There SHALL
+   be no lenient escape, also not locally (M1, M21, T1, T18).
+3. THE root `settings.gradle.kts` SHALL fail every build of the app's build (including `buildSrc`, an Android Studio
+   sync and the generation's `--write-verification-metadata` calls) WHEN the effective mode is not strict, with an
+   error that names the mode, before any plugin of the build is resolved (M1, M21, T18).
 4. `-sources.jar` and `-javadoc.jar` files SHALL be trusted without a checksum; THE metadata file SHALL contain no
    other trust rule, no ignored key and no key server (M2, T1).
 5. THE metadata file SHALL hold the checksums of the aapt2 jars for Linux, macOS and Windows of every aapt2 version it
    lists (M3, T3).
+6. THE job `build` of `build-apk.yml` SHALL run the canary on every run, before the dev keystore is decoded. THE
+   canary SHALL build a temporary copy of the commit in which the checksum of the Android Gradle plugin's jar is
+   wrong, SHALL never change the checked-out tree, and SHALL succeed only WHEN that build fails with Gradle's
+   dependency verification error for that jar (M21, T19).
 
 ### Requirement 2: Repository filtering
 
@@ -170,14 +177,20 @@ the authority.
 3. The metadata file lists `aapt2-‹version›-linux.jar`, `-osx.jar` and `-windows.jar` for the build's aapt2 version.
 4. The `<configuration>` section of the metadata file holds `verify-metadata` true, `verify-signatures` false and
    exactly the two trust rules of M2.
-5. `docs/scripts/verification-metadata-test.sh` and `.github/workflows/push-verification-metadata-test.sh` pass.
+5. `docs/scripts/verification-metadata-test.sh`, `.github/workflows/push-verification-metadata-test.sh` and
+   `.github/workflows/verification-canary-test.sh` pass.
 6. `build-apk.yml` no longer contains `github.event.pull_request.head.repo.full_name` or
    `github.event.pull_request.user.login`; `verification-metadata.yml` has no `uses:` in the job
    `push-verification-metadata`; no `run:` of either workflow contains `${{`.
 7. Every `uses:` in the workflows is pinned to a full commit SHA.
 8. Checks 336–347 are in `device-test.md` and `TESTS.md`.
 9. `./gradlew --no-daemon -p tools/test-apps/probe assembleDebug` and the same for `tools/test-apps/slot-occupier`
-   pass from an empty Gradle home, and `docs/scripts/check-verification-mode.sh` exits 0 on the change's tree.
+   pass from an empty Gradle home.
+10. `./gradlew --no-daemon -F lenient help`, `./gradlew --no-daemon --dependency-verification=off help` and
+    `./gradlew --no-daemon -Dorg.gradle.dependency.verification=lenient help` each fail with the error of design §5.5
+    before `buildSrc` is built; `./gradlew --no-daemon --write-verification-metadata sha256 help` passes the check.
+11. `.github/workflows/verification-canary.sh`, run from the repository root of the change's tree, exits 0 and
+    leaves `git status --porcelain` empty.
 
 ## Out of scope
 
