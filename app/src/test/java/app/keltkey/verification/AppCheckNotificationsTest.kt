@@ -228,6 +228,29 @@ class AppCheckNotificationsTest {
     }
 
     @Test
+    fun everyRequestQueuesAnAlertingPostAlsoForARepeatAndAfterASwipe() {
+        val queue = PostQueue()
+        val alerting = QueuedPost(pkg, alert = true, ifShown = false)
+        assertTrue(record("a.example").rose)
+        queue.request(pkg)
+        assertEquals(alerting, queue.take())
+        // A repeat while the notification is shown: N stays, the post still alerts.
+        assertFalse(record("a.example").rose)
+        queue.request(pkg)
+        assertEquals(alerting, queue.take())
+        // After a swipe the list stays; the next request is posted although none is shown (ifShown = false), and alerts.
+        assertFalse(record("a.example").rose)
+        queue.request(pkg)
+        assertEquals(alerting, queue.take())
+        assertEquals(listOf("a.example"), notifications.pending(pkg)!!.sites)
+        // A request merged with the silent update after the Check dialog still alerts and is posted.
+        queue.mark(pkg, alert = false, ifShown = true)
+        queue.request(pkg)
+        assertEquals(alerting, queue.take())
+        assertNull(queue.take())
+    }
+
+    @Test
     fun notificationsAreOffWhenTheAppsNotificationsAreOffOrTheChannelIsBlocked() {
         assertTrue(notificationsOn(appEnabled = true, channelImportance = 3))
         assertFalse(notificationsOn(appEnabled = false, channelImportance = 3))

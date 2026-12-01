@@ -108,8 +108,11 @@ the authority. This spec builds on the [okhttp](../okhttp/design.md) download tr
    other change (M3).
 3. Swiping the notification away SHALL NOT reset the pending list; the app's next request, also one for a site already
    on the list, SHALL post the notification again with N unchanged (M3).
-4. THE notification SHALL alert (sound and vibration as the channel sets them) only when N rises; every other post
-   SHALL be silent. The channel `app_checks` SHALL be created with `IMPORTANCE_HIGH`, so an alerting post pops up over the
+4. THE notification SHALL alert (sound and vibration as the channel sets them, and the pop-up) at every request of
+   an app that reaches it: when N rises, at a repeat for a site already on the list while the notification is shown,
+   and when it is posted again after a swipe. Only the update after *Download* or *Reject*, which answers no app
+   request, SHALL be silent. Reason: the maintainer wants the pop-up whenever an app wants a passkey; Android's own
+   throttling of rapid repeats is accepted. The channel `app_checks` SHALL be created with `IMPORTANCE_HIGH`, so an alerting post pops up over the
    open app, and KeltKey SHALL never change its settings afterwards, so the user can lower it or make it silent in
    Android's notification settings (M3, T8).
 5. THERE SHALL be one channel `app_checks`, no notification group, and `VISIBILITY_PRIVATE` without a public version

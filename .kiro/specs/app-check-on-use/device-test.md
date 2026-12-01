@@ -44,8 +44,8 @@ passkey flows on a StrongBox key and a TEE key (327).
   KeltKey posts its notification (320), after (b) nothing. **Result:** _pending._
 - [ ] **320 — One notification per app, N and the alert.** With the probe test app: (a) ask for A. **Expected:** the
   notification *"Probe" wants to use passkeys for 1 site.* with *Check*, KeltKey's icon as small icon, with the
-  channel's sound, popping up over the open app. (b) Ask for A again. **Expected:** still *1 site*, no sound, no
-  vibration and no pop-up. (c) Ask for a site
+  channel's sound, popping up over the open app. (b) Ask for A again while the notification is shown.
+  **Expected:** still *1 site*, and the channel's sound and the pop-up again. (c) Ask for a site
   KeltKey holds no passkey for. **Expected:** nothing changes. (d) Ask for B. **Expected:** *2 sites*, the same text
   otherwise, the warning symbol as small icon, and the channel's sound and the pop-up again. (e) A copy of the probe test app under
   another application id asks for A. **Expected:** a second notification *"Probe 2" wants to use passkeys for 1 site.*,
@@ -65,16 +65,16 @@ passkey flows on a StrongBox key and a TEE key (327).
   "Probe" as its app.*; afterwards the probe asking for A again posts *1 site* with sound (the list was emptied).
   (c) The probe asks for B (2 sites with A from (b)); turn on airplane mode, tap *Check*, *Download*. **Expected:** for
   each site the line *KeltKey could not download the app list of ‹site›. Make sure you are online and try again.*
-  Turn airplane mode off and let the probe ask for A. **Expected:** *2 sites*, without sound (both stayed pending).
+  Turn airplane mode off and let the probe ask for A. **Expected:** *2 sites*, with sound and the pop-up (both stayed pending).
   (d) While a pending list exists, `adb shell am start -a app.keltkey.action.APP_CHECK --es
   app.keltkey.extra.CHECK_TOKEN 'AAAAAAAAAAAAAAAAAAAAAA' -n ‹package›/app.keltkey.ui.MainActivity` (a made-up token)
   and the same command without `--es`. **Expected:** no dialog; the log shows `no pending list` each time.
   **Result:** _pending._
 - [ ] **322 — Swipe, back, Reject and notifications off.** With the probe test app and no pending list for it:
   (a) ask for A, swipe the notification away, ask for A again. **Expected:** the notification comes back with *1 site*,
-  without sound. Ask for B. **Expected:** *2 sites*, with sound. (b) Tap *Check*, then back (or tap outside the
+  with sound and the pop-up. Ask for B. **Expected:** *2 sites*, with sound. (b) Tap *Check*, then back (or tap outside the
   dialog). **Expected:** the dialog closes and nothing else happens; the next request for A brings back *2 sites*,
-  without sound. (c) Tap *Check*, then *Reject*. **Expected:** the dialog and the notification are gone; the probe
+  with sound. (c) Tap *Check*, then *Reject*. **Expected:** the dialog and the notification are gone; the probe
   asking for A then posts a new notification *1 site*, with sound. (d) With a copy of the probe test app that has not
   asked yet, turn KeltKey's notifications off and let the copy ask for A, B and C; turn them on and let it ask for A.
   **Expected:** nothing is posted while off, and then *1 site* (nothing was counted while off). **Result:** _pending._

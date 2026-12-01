@@ -39,7 +39,7 @@ new and changed strings run on model `claude-opus-5.5` and cover every catalog f
   `notificationsOn`) and `verification/NotificationStateStorage.kt` (the SharedPreferences layout) per §7.2 (T9);
   `provider/AppCheckNotifier.kt` with the channel (created in `KeltKeyApplication.onCreate`, never changed
   afterwards), `afterUnnamedQuery` (returning first while notifications are off), the poster with its 250 ms spacing,
-  and the per-app notification (plural text, warning icon at N > 1, `setSilent(!alert)`, no auto-cancel,
+  and the per-app notification (plural text, warning icon at N > 1, `setSilent(!alert)` with an alert at every app request, no auto-cancel,
   `VISIBILITY_PRIVATE`, the token intent) per §7.1 (T8); `POST_NOTIFICATIONS` in the manifest;
   `AppCheckNotificationsTest` including the parallel case. (R1.4, R4.1–R4.9)
 - [x] 8. **Check dialog** — `ui/appcheck/AppCheckDialogModel.kt` (pure: `warningFor`, the states, `leaving`),

@@ -136,6 +136,12 @@ private fun hex(bytes: ByteArray): String =
 class PostQueue {
     private val waiting = LinkedHashMap<String, QueuedPost>()
 
+    /**
+     * An app's request reached the notification logic (M3): its post alerts whether or not N rose, and it is posted
+     * also when no notification is shown, so a swiped-away one comes back with an alert.
+     */
+    fun request(packageName: String) = mark(packageName, alert = true, ifShown = false)
+
     fun mark(packageName: String, alert: Boolean, ifShown: Boolean) {
         val cur = waiting[packageName]
         waiting[packageName] = if (cur == null) {

@@ -28,7 +28,8 @@ import app.keltkey.verification.notificationsOn
 /**
  * One notification per calling app on the channel `app_checks` (app-check-on-use M2, M3, T8): *‹App› wants to use
  * passkeys for N sites.* with the action *Check*, which opens the Check dialog through an immutable intent that carries
- * only the random token of the app's pending list. A post alerts only when N rose; every other post is silent. While
+ * only the random token of the app's pending list. Every post for an app's request alerts, also when N did not rise
+ * or the notification was swiped away; only the update after the Check dialog is silent. While
  * notifications are off nothing is counted, recorded or posted. Every post goes through one poster coroutine on
  * [scope], 250 ms apart, so Android's limit on notification updates never drops the post with the current N.
  * The app's label is shown only, never logged.
@@ -71,16 +72,17 @@ class AppCheckNotifier(
             try {
                 // Nothing counted or recorded while off (M3); the red dot on the Settings tab shows it.
                 if (!isOn()) return@launch
-                var alert = false
                 var any = false
                 for (request in requests) {
                     if (!holdsUsablePasskey(request)) continue
                     any = true
                     val recorded = notifications.record(packageName, certSha256, request.rpId, System.currentTimeMillis())
-                    alert = alert || recorded.rose
                     recorded.dropped?.let { mark(it, alert = false, ifShown = true) } // the 256-app cap
                 }
-                if (any) mark(packageName, alert = alert, ifShown = false)
+                if (any) {
+                    synchronized(queueLock) { queue.request(packageName) }
+                    wake.trySend(Unit)
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "AppCheck: notification failed", e)
             }
@@ -153,7 +155,7 @@ class AppCheckNotifier(
             .setContentTitle(context.getString(R.string.product_name))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setSilent(!queued.alert) // alerts only when N rose (M3)
+            .setSilent(!queued.alert) // every app request alerts; only the update after the Check dialog is silent (M3)
             .setAutoCancel(false)     // the Check dialog cancels it when it opens
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(pending)
