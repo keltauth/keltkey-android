@@ -5,16 +5,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +36,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -49,19 +54,20 @@ import app.keltkey.ui.onboarding.ProviderServiceLimitHint
 import app.keltkey.ui.onboarding.ProviderSetupSteps
 import app.keltkey.ui.onboarding.ProviderState
 import app.keltkey.ui.onboarding.ProviderStatusRow
-import java.text.NumberFormat
 
 /**
- * The Settings tab, the third main tab (setup-settings-info-tabs M7, §6, §6.1). Seven sections in the
- * order of strongbox-self-test R7.3, with *Site icons* and *App checks* after *Attestation* (network-on-request M5, T13), each one collapsible header with its heading that expands the
+ * The Settings tab, the third main tab (setup-settings-info-tabs M7, §6, §6.1). Six sections in the
+ * order of strongbox-self-test R7.3, with *Site icons* after *Attestation* (network-on-request M5, T13; the
+ * section *App checks* is gone, app-check-on-use M8), each one collapsible header with its heading that expands the
  * explanation, followed by the controls, which are shown whether the explanation is expanded or not.
- * *Passkey provider*: its own intro, the shared setup steps and the service-limit hint (M5) as
- * explanation; below the header the status row (M29) and, while turned off or unknown, *Open passkey
- * settings*, and while KeltKey is turned on the button is the explanation's last item instead.
+ * *Passkey provider* (app-check-on-use M7, §8): below the header the provider status row (M29), *Open passkey
+ * settings* and a gap while turned off or unknown, the notification status row and, while notifications are off,
+ * *Turn on notifications*; as explanation its own intro, the shared setup steps, the service-limit hint (M5) and
+ * why KeltKey needs notifications, then *Open passkey settings* while turned on and *Open notification settings*
+ * while notifications are on.
  * *Attestation*: the attestation paragraphs (M8) and the switch. *Site icons* (network-on-request M3, M5,
  * T13): the switch's explanation, ending with the row *Passkeys without a site icon* with *Show*, hidden while
- * no such passkey exists; below the header the *Confirm before downloading a site icon* switch. *App checks* (M4, M5): the explanation and, while the count is above
- * 0, *Reset*; below the header the count of allowed app checks. *TOTP codes*: a brief explanation and
+ * no such passkey exists; below the header the *Confirm before downloading a site icon* switch. *TOTP codes*: a brief explanation and
  * the *Enable TOTP codes* switch (M17). *Start view*: the start-view control (M19), the only control
  * disabled while TOTP codes are off. *Hardware capabilities* (strongbox-self-test M10, §9.1): the
  * StrongBox state of each key kind and *Retest*, disabled only while the probe runs. The probe's
@@ -73,6 +79,12 @@ fun SettingsScreen(
     providerState: ProviderState,
     settingsFallbackShown: Boolean,
     onOpenSettings: () -> Unit,
+    /** Whether KeltKey may show notifications (app-check-on-use M7). */
+    notificationsOn: Boolean,
+    /** *Turn on notifications*: Android's permission dialog or its notification settings (T11). */
+    onTurnOnNotifications: () -> Unit,
+    /** *Open notification settings*: Android's notification settings for KeltKey. */
+    onOpenNotificationSettings: () -> Unit,
     sendAttestation: Boolean,
     onSendAttestationChange: (Boolean) -> Unit,
     /** *Confirm before downloading a site icon* (network-on-request M3). */
@@ -82,9 +94,6 @@ fun SettingsScreen(
     iconsMissing: Int,
     /** *Show*: opens the list of missing site icons (network-on-request M2). */
     onShowIconOffer: () -> Unit,
-    /** The number of stored app-check permissions (network-on-request M5). */
-    appChecksAllowed: Int,
-    onResetAppChecks: () -> Unit,
     totpEnabled: Boolean,
     onTotpEnabledChange: (Boolean) -> Unit,
     startView: StartView,
@@ -95,8 +104,6 @@ fun SettingsScreen(
     onToggleAttestationExplained: () -> Unit,
     iconsExplained: Boolean,
     onToggleIconsExplained: () -> Unit,
-    appChecksExplained: Boolean,
-    onToggleAppChecksExplained: () -> Unit,
     totpExplained: Boolean,
     onToggleTotpExplained: () -> Unit,
     startViewExplained: Boolean,
@@ -138,17 +145,29 @@ fun SettingsScreen(
                     Text(stringResource(R.string.settings_provider_intro, productName))
                     ProviderSetupSteps()
                     ProviderServiceLimitHint()
+                    Text(stringResource(R.string.settings_notifications_explanation, productName))
                     // While turned on, the button is hidden in the collapsed explanation (M16).
                     if (providerState == ProviderState.Enabled) OpenPasskeySettings(settingsFallbackShown, onOpenSettings)
+                    if (notificationsOn) {
+                        OutlinedButton(onClick = onOpenNotificationSettings) {
+                            Text(stringResource(R.string.settings_open_notification_settings))
+                        }
+                    }
                 },
             ) {
-                // The status row for every status, as on the setup step (M29).
+                // The status row for every status, as on the setup step (M29); the order of app-check-on-use M7.
                 ProviderStatusRow(providerState)
-                when (providerState) {
-                    ProviderState.Enabled -> Unit
-                    // NoCredentialManager never reaches the Settings tab (gateScreen); grouped to keep the when total.
-                    ProviderState.Disabled, ProviderState.Unknown, ProviderState.NoCredentialManager ->
-                        OpenPasskeySettings(settingsFallbackShown, onOpenSettings)
+                // Disabled and Unknown; NoCredentialManager never reaches the Settings tab (gateScreen).
+                val providerButton = providerState != ProviderState.Enabled
+                if (providerButton) {
+                    OpenPasskeySettings(settingsFallbackShown, onOpenSettings)
+                    Spacer(Modifier.height(12.dp)) // on top of the column's 12 dp, between the two blocks
+                }
+                NotificationStatusRow(notificationsOn)
+                if (!notificationsOn) {
+                    Button(onClick = onTurnOnNotifications) {
+                        Text(stringResource(R.string.settings_notifications_enable))
+                    }
                 }
             }
             SettingsSection(
@@ -177,31 +196,6 @@ fun SettingsScreen(
                     confirmIconTapDownloads,
                     onConfirmIconTapDownloadsChange,
                 )
-            }
-            SettingsSection(
-                stringResource(R.string.settings_app_checks_heading),
-                appChecksExplained,
-                onToggleAppChecksExplained,
-                explanation = {
-                    Text(stringResource(R.string.settings_app_checks_explanation, productName))
-                    // No confirmation: a reset only makes apps ask again (T13).
-                    if (appChecksAllowed > 0) {
-                        val resetLabel = stringResource(R.string.settings_app_checks_reset_a11y)
-                        OutlinedButton(
-                            onClick = onResetAppChecks,
-                            modifier = Modifier.semantics { contentDescription = resetLabel },
-                        ) {
-                            Text(stringResource(R.string.settings_app_checks_reset))
-                        }
-                    }
-                },
-            ) {
-                val locale = LocalConfiguration.current.locales[0]
-                // One merged row, as the Hardware capabilities rows.
-                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-                    Text(stringResource(R.string.settings_app_checks_label), Modifier.weight(1f))
-                    Text(NumberFormat.getIntegerInstance(locale).format(appChecksAllowed))
-                }
             }
             SettingsSection(
                 stringResource(R.string.settings_totp_heading),
@@ -313,6 +307,28 @@ private fun SettingsSection(
             }
             controls()
         }
+    }
+}
+
+/**
+ * The notification status row (app-check-on-use M7, §8), on the Settings tab only, with the shape of
+ * [ProviderStatusRow]: a decorative icon, then the line; top-aligned.
+ */
+@Composable
+private fun NotificationStatusRow(on: Boolean) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        if (on) {
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        } else {
+            Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+        }
+        Spacer(Modifier.width(12.dp))
+        val text = if (on) {
+            stringResource(R.string.settings_notifications_on)
+        } else {
+            stringResource(R.string.settings_notifications_off, stringResource(R.string.product_name))
+        }
+        Text(text, Modifier.weight(1f))
     }
 }
 

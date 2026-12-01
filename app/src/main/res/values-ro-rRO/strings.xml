@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Păstrează managerul de parole ca „Serviciul preferat”.\n2. Activează %1$s la „Servicii suplimentare”.</string>
     <string name="open_passkey_settings">Deschide setările cheilor de acces</string>
     <string name="settings_fallback">Deschide Setări › Parole, chei de acces și conturi.</string>
-    <string name="status_enabled">Activat.</string>
-    <string name="status_disabled">Dezactivat. Activează %1$s în setările cheilor de acces din Android.</string>
-    <string name="status_unknown">Stare necunoscută: asigură-te că %1$s este activat în setările cheilor de acces din Android.</string>
+    <string name="status_enabled">Chei de acces activate.</string>
+    <string name="status_disabled">Chei de acces dezactivate. Activează %1$s în setările cheilor de acces din Android.</string>
+    <string name="status_unknown">Chei de acces: stare necunoscută. Asigură-te că %1$s este activat în setările cheilor de acces din Android.</string>
     <string name="onboarding_service_limit">Android permite doar un număr limitat de servicii activate (de obicei 5, inclusiv cel preferat). Dacă nu poți activa KeltKey, dezactivează un serviciu pe care nu îl folosești.</string>
     <string name="onboarding_not_preferred">Nu seta %1$s ca serviciu preferat: nu poate completa parole.</string>
     <string name="onboarding_create_heading">Crearea unei chei de acces pe acest telefon</string>
@@ -444,7 +444,7 @@
     <string name="app_privacy_phone_codes_heading">Datele codurilor</string>
     <string name="app_privacy_phone_codes">Pentru un cod TOTP, KeltKey stochează pe telefonul tău, în afara StrongBox sau a TEE, următoarele date: emitentul, numele contului, numele, domeniul și pictograma, setările codului (algoritm, cifre, perioadă), modul în care a fost adăugat (cameră, galerie, distribuit, introdus sau importat), dacă cheia lui este păstrată în StrongBox sau în TEE și aceleași trei momente ca pentru o cheie de acces.</string>
     <string name="app_privacy_phone_settings_heading">Setări și alte date ale aplicației</string>
-    <string name="app_privacy_phone_settings">KeltKey stochează și setările tale și câteva stări proprii: textul pe care l-ai confirmat la configurarea KeltKey și când, dacă a cerut deja acces la cameră, build-ul Android al telefonului tău, dacă StrongBox funcționează pe telefonul tău, când trebuie șters din clipboard un cod copiat, dacă cere confirmarea înainte de a descărca pictograma unui site, pentru ce site-uri și aplicații i-ai permis lui KeltKey să descarce lista de aplicații a site-ului și dacă s-au creat chei de acces de când a semnalat ultima dată chei de acces noi fără pictogramă.</string>
+    <string name="app_privacy_phone_settings">KeltKey stochează și setările tale și câteva stări proprii: textul pe care l-ai confirmat la configurarea KeltKey și când, dacă a cerut deja acces la cameră și permisiunea de a afișa notificări, build-ul Android al telefonului tău, dacă StrongBox funcționează pe telefonul tău, când trebuie șters din clipboard un cod copiat, dacă cere confirmarea înainte de a descărca pictograma unui site, lista de aplicații descărcată ultima dată pentru fiecare site, ce aplicații au cerut chei de acces pe care le ai, pentru ce site-uri și când, până când le verifici sau le respingi (ca să poată afișa o notificare pentru fiecare aplicație, să te lase să verifici o astfel de aplicație și să te avertizeze în privința unei aplicații care cere chei pentru multe site-uri), și dacă s-au creat chei de acces de când a semnalat ultima dată chei de acces noi fără pictogramă.</string>
     <string name="app_privacy_phone_deletion_heading">Backup și ștergere</string>
     <string name="app_privacy_phone_backup">Copia de rezervă a aplicației și transferul pe alt dispozitiv sunt dezactivate pentru KeltKey, așa că niciuna dintre aceste date nu este copiată într-o copie de rezervă în cloud sau pe alt telefon. Dezinstalarea KeltKey sau folosirea opțiunii „Șterge datele stocate” pentru aplicație șterge toate aceste date și, odată cu ele, cheile din StrongBox sau din TEE. Nimeni nu le poate restaura, nici măcar dezvoltatorul. Așa că asigură-te că te poți conecta în alt mod la fiecare cont pe care îl folosești cu KeltKey.</string>
     <string name="app_privacy_phone_trash">O intrare pe care o muți în coșul de gunoi este ștearsă definitiv după 30 de zile sau imediat, dacă atingi „Șterge acum”.</string>
@@ -457,7 +457,7 @@
     <string name="app_privacy_network_icons_code">bifezi caseta de descărcare după ce salvezi un cod sau în timp ce îi editezi domeniul</string>
     <string name="app_privacy_network_icons_where">În fiecare dintre aceste cazuri, descărcarea merge la serverul indicat acolo unde o ceri: în dialog sau, dacă ai omis confirmarea, site-ul sau domeniul afișat în detaliile intrării. KeltKey poate încerca și domeniul său părinte (example.com pentru login.example.com) și, așa cum ar face un browser, orice server către care îl trimite acel site.</string>
     <string name="app_privacy_network_assetlinks_heading">Verificarea unei aplicații</string>
-    <string name="app_privacy_network_assetlinks">Când o aplicație (nu un browser) vrea să creeze sau să folosească o cheie de acces, KeltKey întreabă dacă poate descărca lista de aplicații a site-ului ca să verifice că aplicația aparține site-ului. Dacă atingi „Permite”, KeltKey descarcă lista acum și de fiecare dată când această aplicație creează sau folosește o cheie de acces pentru acest site, până când resetezi verificările de aplicații permise în fila Setări din KeltKey. Lista este fișierul https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); redirecționările nu sunt urmate. Ca să îți arate numele aplicației în întrebare, KeltKey îl obține de la Android; nu stochează numele și nu stochează și nu trimite nimic despre celelalte aplicații ale tale.</string>
+    <string name="app_privacy_network_assetlinks">Când o aplicație (nu un browser) vrea să creeze sau să folosească o cheie de acces, KeltKey descarcă lista de aplicații a site-ului după ce confirmi cu amprenta, fața sau blocarea ecranului, ca să verifice că aplicația aparține site-ului; dacă lista nouă nu menționează aplicația, KeltKey nu creează și nu folosește cheia de acces. KeltKey păstrează lista de aplicații a fiecărui site pe telefonul tău, o înlocuiește la fiecare descărcare și o folosește ca să decidă căror aplicații le oferă cheile de acces ale unui site. Când o aplicație pe care lista stocată nu o menționează cere o cheie de acces pe care o ai, KeltKey nu îi oferă nimic și îți poate afișa o notificare care menționează aplicația și numărul de site-uri pentru care a cerut chei; KeltKey descarcă listele de aplicații ale acelor site-uri numai dacă atingi „Verifică” și apoi „Descarcă”. Lista este fișierul https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); redirecționările nu sunt urmate. Ca să îți arate numele aplicației, KeltKey îl obține de la Android; nu stochează numele. Stochează numele pachetului și amprenta certificatului de semnare al unei aplicații care a cerut o cheie de acces pe care o ai, așa cum este descris la „Setări și alte date ale aplicației”, și nu stochează și nu trimite nimic despre celelalte aplicații ale tale.</string>
     <string name="app_privacy_passkeys_heading">Cum gestionează KeltKey cheile de acces</string>
     <string name="app_privacy_passkeys_key">Cheia privată a unei chei de acces este creată în StrongBox sau în TEE și nu poate ieși niciodată de acolo. Nici măcar KeltKey nu o poate citi, așa că nu poate fi salvată în niciun fișier sau bază de date, înregistrată în jurnal sau pusă în clipboard.</string>
     <string name="app_privacy_passkeys_counter">La fiecare conectare, site-ul primește contorul de semnături al cheii de acces, care îi arată de câte ori a fost folosită această cheie de acces la el. Fiecare cheie de acces are propriul contor, așa că site-urile nu pot lega între ele cheile tale de acces prin intermediul lui.</string>
@@ -483,7 +483,7 @@
     <string name="app_privacy_controller_self">Dacă instalezi și folosești singur KeltKey, în scop privat sau pentru propria activitate profesională, doar tu decizi cum este folosită aplicația. Pentru utilizarea privată, RGPD nu se aplică; pentru propria activitate profesională, tu ești operatorul.</string>
     <string name="app_privacy_controller_org">Dacă folosești KeltKey pentru o organizație, de exemplu pentru angajatorul tău, acea organizație este responsabilă în sensul RGPD pentru această utilizare. Cere-i informațiile ei privind confidențialitatea.</string>
     <string name="app_privacy_changes_heading">Modificări</string>
-    <string name="app_privacy_updated">Ultima actualizare: 26 noiembrie 2026</string>
+    <string name="app_privacy_updated">Ultima actualizare: 1 decembrie 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permite</string>
@@ -506,22 +506,56 @@
     <string name="after_save_also">Tot din acest cod:</string>
     <string name="after_save_skip">Omite</string>
     <string name="after_save_apply">Aplică</string>
-    <string name="app_check_title">Descarci lista de aplicații a site-ului %1$s?</string>
-    <string name="app_check_body">Aplicația „%1$s” vrea să folosească o cheie de acces pentru %2$s. Pentru a verifica dacă această aplicație aparține site-ului %2$s, KeltKey descarcă lista de aplicații a site-ului %2$s acum și de fiecare dată când această aplicație creează sau folosește o cheie de acces pentru acest site.</string>
-    <string name="app_check_question">Permiți acum și pe viitor?</string>
     <string name="settings_icons_heading">Pictogramele site-urilor</string>
     <string name="settings_icon_taps_explanation">Când atingi pictograma site-ului în detaliile unei chei de acces sau ale unui cod, %1$s descarcă pictograma actuală de pe acel site. Cu acest comutator activat, cere mai întâi confirmarea.</string>
     <string name="settings_icon_taps_toggle">Cere confirmarea înainte de a descărca pictograma unui site</string>
     <string name="settings_icons_missing">Chei de acces fără pictogramă: %d</string>
-    <string name="settings_app_checks_heading">Verificări de aplicații</string>
-    <string name="settings_app_checks_explanation">Când o aplicație (nu un browser) vrea să folosească o cheie de acces, %1$s întreabă o dată pentru fiecare site și aplicație dacă poate descărca lista de aplicații a acelui site. Apoi descarcă lista de fiecare dată când acea aplicație creează sau folosește o cheie de acces pentru site. „Resetează” face ca %1$s să întrebe din nou pentru fiecare aplicație.</string>
-    <string name="settings_app_checks_label">Verificări de aplicații permise</string>
-    <string name="settings_app_checks_reset">Resetează</string>
-    <string name="settings_app_checks_reset_a11y">Resetează verificările de aplicații permise</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Se testează mediul de execuție de încredere (TEE) al acestui telefon…</string>
     <string name="tee_gate_heading">Mediul TEE nu este disponibil</string>
     <string name="tee_gate">Aplicația %1$s are nevoie de mediul de execuție de încredere (TEE) al acestui telefon pentru a păstra în siguranță cheile private ale cheilor de acces și cheile secrete ale codurilor TOTP. Pe acest telefon, TEE-ul nu a trecut testul pe care aplicația %1$s îl rulează la pornire, așa că aplicația %1$s nu poate fi folosită.</string>
     <string name="tee_gate_hint">Aplicația %1$s repetă testul la următoarea pornire, de exemplu după ce repornești telefonul. Dacă testul eșuează în continuare, caută o actualizare Android sau întreabă producătorul telefonului dacă TEE-ul acestuia funcționează așa cum cere Android.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Conectează-te și descarcă lista actuală de aplicații a site-ului %1$s</string>
+    <string name="prompt_create_app_title">Creează cheia de acces și descarcă lista de aplicații a site-ului %1$s</string>
+    <string name="app_check_downloading">Se descarcă lista de aplicații a site-ului %1$s…</string>
+    <string name="app_check_notification_channel">Solicitări de chei de acces de la aplicații</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">Aplicația „%1$s” vrea să folosească chei de acces pentru %2$d site.</item>
+        <item quantity="few">Aplicația „%1$s” vrea să folosească chei de acces pentru %2$d site-uri.</item>
+        <item quantity="other">Aplicația „%1$s” vrea să folosească chei de acces pentru %2$d de site-uri.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">Aplicația „%1$s” vrea să folosească chei de acces pentru mai mult de %2$d site.</item>
+        <item quantity="few">Aplicația „%1$s” vrea să folosească chei de acces pentru mai mult de %2$d site-uri.</item>
+        <item quantity="other">Aplicația „%1$s” vrea să folosească chei de acces pentru mai mult de %2$d de site-uri.</item>
+    </plurals>
+    <string name="app_check_notification_action">Verifică</string>
+    <string name="app_check_dialog_title">Aplicația „%1$s” vrea să folosească chei de acces</string>
+    <string name="app_check_dialog_hint">Aplicațiile cer rareori chei de acces pentru mai mult de un site. Asigură-te că te aștepți ca aplicația „%1$s” să folosească fiecare dintre aceste site-uri.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">Aplicația „%1$s” a cerut chei de acces pentru %2$d site. Este posibil să încerce să afle ce conturi ai. Dacă nu te așteptai la asta, ia în considerare dezinstalarea ei.</item>
+        <item quantity="few">Aplicația „%1$s” a cerut chei de acces pentru %2$d site-uri. Este posibil să încerce să afle ce conturi ai. Dacă nu te așteptai la asta, ia în considerare dezinstalarea ei.</item>
+        <item quantity="other">Aplicația „%1$s” a cerut chei de acces pentru %2$d de site-uri. Este posibil să încerce să afle ce conturi ai. Dacă nu te așteptai la asta, ia în considerare dezinstalarea ei.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">Aplicația „%1$s” a cerut chei de acces pentru mai mult de %2$d site. Este posibil să încerce să afle ce conturi ai. Dacă nu te așteptai la asta, ia în considerare dezinstalarea ei.</item>
+        <item quantity="few">Aplicația „%1$s” a cerut chei de acces pentru mai mult de %2$d site-uri. Este posibil să încerce să afle ce conturi ai. Dacă nu te așteptai la asta, ia în considerare dezinstalarea ei.</item>
+        <item quantity="other">Aplicația „%1$s” a cerut chei de acces pentru mai mult de %2$d de site-uri. Este posibil să încerce să afle ce conturi ai. Dacă nu te așteptai la asta, ia în considerare dezinstalarea ei.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Pentru ca aplicația „%1$s” să îți poată folosi cheile de acces pentru site-urile de mai jos, %2$s descarcă lista de aplicații a fiecărui site și verifică dacă aceasta menționează „%1$s”. %2$s păstrează listele pe telefonul tău și descarcă din nou lista unui site de fiecare dată când o aplicație folosește o cheie de acces pentru acel site. Lista de aplicații a unui site este fișierul /.well-known/assetlinks.json de pe acel site.</string>
+    <string name="reject">Respinge</string>
+    <string name="app_check_result_ok">Aplicația „%1$s” îți poate folosi acum cheia de acces pentru %2$s.</string>
+    <string name="app_check_result_refused">%1$s nu menționează aplicația „%2$s” ca fiind a sa.</string>
+    <string name="notifications_step_heading">Notificări</string>
+    <string name="notifications_step_text">Permite notificările ca %1$s să te poată anunța când o aplicație vrea o cheie de acces.</string>
+    <string name="not_now">Nu acum</string>
+    <string name="settings_notifications_on">Notificări activate.</string>
+    <string name="settings_notifications_off">Notificări dezactivate. %1$s nu te poate anunța când o aplicație vrea o cheie de acces.</string>
+    <string name="settings_notifications_enable">Activează notificările</string>
+    <string name="settings_notifications_explanation">%1$s are nevoie de notificări ca să te poată anunța când o aplicație vrea o cheie de acces.</string>
+    <string name="settings_open_notification_settings">Deschide setările notificărilor</string>
+    <string name="nav_settings_notifications_off">Setări, notificări dezactivate</string>
 </resources>

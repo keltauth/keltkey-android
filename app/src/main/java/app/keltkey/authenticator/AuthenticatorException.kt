@@ -29,8 +29,11 @@ class AuthenticatorException(
         KeyGenerationFailed,
         CredentialNotFound,
         WelcomeNotAccepted,
-        /** The user declined the app check of a native caller (network-on-request T7). */
-        AppCheckDeclined,
+        /**
+         * keystore2 pruned the authorised operation (`ERROR_KEY_OPERATION_EXPIRED`); the activity prompts once more
+         * with a new operation (app-check-on-use T6).
+         */
+        OperationExpired,
         /** The TEE gate is closed: a TEE test failed in this process (tee-hardware-gate M5, T9). */
         TeeUnavailable,
         Internal,

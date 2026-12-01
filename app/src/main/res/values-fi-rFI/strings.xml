@@ -57,9 +57,9 @@
     <string name="onboarding_setup_steps">1. Pidä salasanojen ylläpito-ohjelmasi ”Haluamasi palvelu” -kohdassa.\n2. Laita %1$s päälle ”Lisäpalvelut”-kohdassa.</string>
     <string name="open_passkey_settings">Avaa avainkoodiasetukset</string>
     <string name="settings_fallback">Avaa Asetukset › Salasanat, avainkoodit ja tilit.</string>
-    <string name="status_enabled">Päällä.</string>
-    <string name="status_disabled">Pois päältä. Laita %1$s päälle Androidin avainkoodiasetuksissa.</string>
-    <string name="status_unknown">Tila tuntematon: varmista, että %1$s on päällä Androidin avainkoodiasetuksissa.</string>
+    <string name="status_enabled">Avainkoodit päällä.</string>
+    <string name="status_disabled">Avainkoodit pois päältä. Laita %1$s päälle Androidin avainkoodiasetuksissa.</string>
+    <string name="status_unknown">Avainkoodit: tila tuntematon. Varmista, että %1$s on päällä Androidin avainkoodiasetuksissa.</string>
     <string name="onboarding_service_limit">Android sallii vain rajallisen määrän päällä olevia palveluita (yleensä 5, haluamasi palvelu mukaan lukien). Jos et voi laittaa KeltKey-sovellusta päälle, laita pois päältä jokin palvelu, jota et käytä.</string>
     <string name="onboarding_not_preferred">Älä valitse %1$s-sovellusta haluamaksesi palveluksi: se ei voi täyttää salasanoja.</string>
     <string name="onboarding_create_heading">Avainkoodin luominen tällä puhelimella</string>
@@ -430,7 +430,7 @@
     <string name="app_privacy_phone_codes_heading">Koodien tiedot</string>
     <string name="app_privacy_phone_codes">TOTP-koodista KeltKey tallentaa puhelimeesi StrongBoxin tai TEE:n ulkopuolelle seuraavat tiedot: myöntäjän, tilin nimen, nimen, verkkotunnuksen ja kuvakkeen, koodin asetukset (algoritmi, numerot, jakso), miten se lisättiin (kamera, galleria, jaettu, kirjoitettu tai tuotu), säilytetäänkö sen avain StrongBoxissa vai TEE:ssä, sekä samat kolme ajankohtaa kuin avainkoodista.</string>
     <string name="app_privacy_phone_settings_heading">Asetukset ja muut sovelluksen tiedot</string>
-    <string name="app_privacy_phone_settings">KeltKey tallentaa myös asetuksesi ja muutamia omia tilojaan: tekstin, jonka vahvistit ottaessasi KeltKeyn käyttöön, ja milloin, onko se jo pyytänyt kameran käyttöoikeutta, puhelimesi Android-koontiversion, toimiiko StrongBox puhelimessasi, milloin kopioitu koodi poistetaan leikepöydältä, pyytääkö se vahvistuksen ennen sivuston kuvakkeen lataamista, mille sivustoille ja sovelluksille olet sallinut KeltKeyn ladata sivuston sovelluslistan ja onko avainkoodeja luotu sen jälkeen, kun se viimeksi ilmoitti uusista avainkoodeista ilman sivuston kuvaketta.</string>
+    <string name="app_privacy_phone_settings">KeltKey tallentaa myös asetuksesi ja muutamia omia tilojaan: tekstin, jonka vahvistit ottaessasi KeltKeyn käyttöön, ja milloin, onko se jo pyytänyt kameran käyttöoikeutta ja lupaa näyttää ilmoituksia, puhelimesi Android-koontiversion, toimiiko StrongBox puhelimessasi, milloin kopioitu koodi poistetaan leikepöydältä, pyytääkö se vahvistuksen ennen sivuston kuvakkeen lataamista, kunkin sivuston viimeksi ladatun sovelluslistan, mitkä sovellukset ovat pyytäneet sinulla olevia avainkoodeja, minkä sivustojen avainkoodeja ja milloin, kunnes tarkistat tai hylkäät ne (jotta se voi näyttää yhden ilmoituksen sovellusta kohden, antaa sinun tarkistaa tällaisen sovelluksen ja varoittaa sovelluksesta, joka pyytää monen sivuston avainkoodeja), ja onko avainkoodeja luotu sen jälkeen, kun se viimeksi ilmoitti uusista avainkoodeista ilman sivuston kuvaketta.</string>
     <string name="app_privacy_phone_deletion_heading">Varmuuskopiointi ja poistaminen</string>
     <string name="app_privacy_phone_backup">Sovelluksen varmuuskopiointi ja laitteiden välinen siirto ovat pois päältä KeltKeylle, joten mitään näistä tiedoista ei kopioida pilvivarmuuskopioon tai toiseen puhelimeen. Kun poistat KeltKeyn tai käytät sille toimintoa ”Tyhjennä tallennustila”, kaikki tiedot poistetaan ja niiden mukana StrongBoxissa tai TEE:ssä olevat avaimet. Kukaan ei voi palauttaa niitä, ei edes kehittäjä. Varmista siksi, että voit kirjautua jokaiselle tilille, jota käytät KeltKeyn kanssa, myös muulla tavalla.</string>
     <string name="app_privacy_phone_trash">Roskakoriin siirtämäsi kohde poistetaan lopullisesti 30 päivän kuluttua tai heti, jos napautat ”Poista nyt” -painiketta.</string>
@@ -443,7 +443,7 @@
     <string name="app_privacy_network_icons_code">valitset latausruudun koodin tallentamisen jälkeen tai muokatessasi sen verkkotunnusta</string>
     <string name="app_privacy_network_icons_where">Kaikissa näissä tapauksissa lataus kohdistuu palvelimeen, joka mainitaan siellä, missä pyydät sitä: valintaikkunassa tai, jos ohitit vahvistuksen, merkinnän tiedoissa näkyvään sivustoon tai verkkotunnukseen. KeltKey voi myös kokeilla sen ylätason verkkotunnusta (example.com osoitteelle login.example.com) ja, kuten selain tekisi, mitä tahansa palvelinta, johon sivusto sen ohjaa.</string>
     <string name="app_privacy_network_assetlinks_heading">Sovelluksen tarkistus</string>
-    <string name="app_privacy_network_assetlinks">Kun sovellus (ei selain) haluaa luoda tai käyttää avainkoodia, KeltKey kysyy, saako se ladata sivuston sovelluslistan tarkistaakseen, että sovellus kuuluu sivustolle. Jos napautat ”Salli” -painiketta, KeltKey lataa listan nyt ja aina, kun tämä sovellus luo tai käyttää avainkoodia tälle sivustolle, kunnes nollaat sallitut sovellustarkistukset KeltKeyn Asetukset-välilehdellä. Lista on tiedosto https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); uudelleenohjauksia ei seurata. Näyttääkseen sovelluksen nimen kysymyksessä KeltKey hakee sen Androidilta; se ei tallenna nimeä eikä tallenna tai lähetä mitään muista sovelluksistasi.</string>
+    <string name="app_privacy_network_assetlinks">Kun sovellus (ei selain) haluaa luoda tai käyttää avainkoodia, KeltKey lataa sivuston sovelluslistan, kun olet vahvistanut sormenjäljellä, kasvoilla tai näytön lukituksella, ja tarkistaa, että sovellus kuuluu sivustolle; jos uusi lista ei mainitse sovellusta, KeltKey ei luo eikä käytä avainkoodia. KeltKey säilyttää jokaisen sivuston sovelluslistan puhelimessasi, korvaa sen jokaisella latauksella ja päättää sen avulla, mille sovelluksille se tarjoaa sivuston avainkoodeja. Kun sovellus, jota tallennettu lista ei mainitse, pyytää avainkoodia, joka sinulla on, KeltKey ei tarjoa sille mitään ja voi näyttää sinulle ilmoituksen, jossa mainitaan sovellus ja niiden sivustojen määrä, joiden avainkoodeja se on pyytänyt; vain jos napautat ”Tarkista” -painiketta ja sitten ”Lataa” -painiketta, KeltKey lataa näiden sivustojen sovelluslistat. Lista on tiedosto https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); uudelleenohjauksia ei seurata. Näyttääkseen sovelluksen nimen KeltKey hakee sen Androidilta; se ei tallenna nimeä. Se tallentaa sellaisen sovelluksen paketin nimen ja allekirjoitusvarmenteen sormenjäljen, joka on pyytänyt avainkoodia, joka sinulla on, kuten ”Asetukset ja muut sovelluksen tiedot” -kohdassa kuvataan, eikä tallenna tai lähetä mitään muista sovelluksistasi.</string>
     <string name="app_privacy_passkeys_heading">Näin KeltKey käsittelee avainkoodeja</string>
     <string name="app_privacy_passkeys_key">Avainkoodin yksityinen avain luodaan StrongBoxissa tai TEE:ssä, eikä se voi koskaan poistua sieltä. Edes KeltKey ei voi lukea sitä, joten sitä ei voi tallentaa tiedostoon tai tietokantaan, kirjata lokiin eikä laittaa leikepöydälle.</string>
     <string name="app_privacy_passkeys_counter">Jokaisella kirjautumisella sivusto saa avainkoodin allekirjoituslaskurin, joka kertoo sille, kuinka monta kertaa tätä avainkoodia on käytetty sen kanssa. Jokaisella avainkoodilla on oma laskurinsa, joten sivustot eivät voi yhdistää avainkoodejasi toisiinsa sen avulla.</string>
@@ -469,7 +469,7 @@
     <string name="app_privacy_controller_self">Jos asennat ja käytät KeltKeytä itse, yksityisesti tai omassa liiketoiminnassasi, vain sinä päätät, miten sitä käytetään. Yksityiseen käyttöön GDPR:ää ei sovelleta; omassa liiketoiminnassasi olet itse rekisterinpitäjä.</string>
     <string name="app_privacy_controller_org">Jos käytät KeltKeytä organisaation, esimerkiksi työnantajasi, puolesta, organisaatio on GDPR:n mukaan vastuussa tästä käytöstä. Pyydä siltä sen tietosuojatiedot.</string>
     <string name="app_privacy_changes_heading">Muutokset</string>
-    <string name="app_privacy_updated">Päivitetty viimeksi: 26. marraskuuta 2026</string>
+    <string name="app_privacy_updated">Päivitetty viimeksi: 1. joulukuuta 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Salli</string>
@@ -491,22 +491,52 @@
     <string name="after_save_also">Myös tästä koodista:</string>
     <string name="after_save_skip">Ohita</string>
     <string name="after_save_apply">Käytä</string>
-    <string name="app_check_title">Ladataanko sivuston %1$s sovelluslista?</string>
-    <string name="app_check_body">Sovellus ”%1$s” haluaa käyttää avainkoodia sivustolle %2$s. Tarkistaakseen, että tämä sovellus kuuluu sivustolle %2$s, KeltKey lataa sivuston %2$s sovelluslistan nyt ja aina, kun tämä sovellus luo tai käyttää avainkoodia tälle sivustolle.</string>
-    <string name="app_check_question">Sallitaanko tämä nyt ja jatkossa?</string>
     <string name="settings_icons_heading">Sivustojen kuvakkeet</string>
     <string name="settings_icon_taps_explanation">Kun napautat sivuston kuvaketta avainkoodin tai koodin tiedoissa, %1$s lataa nykyisen kuvakkeen kyseiseltä sivustolta. Kun tämä asetus on päällä, se pyytää ensin vahvistuksen.</string>
     <string name="settings_icon_taps_toggle">Vahvista ennen sivuston kuvakkeen lataamista</string>
     <string name="settings_icons_missing">Avainkoodit ilman sivuston kuvaketta: %d</string>
-    <string name="settings_app_checks_heading">Sovellustarkistukset</string>
-    <string name="settings_app_checks_explanation">Kun sovellus (ei selain) haluaa käyttää avainkoodia, %1$s kysyy kerran sivustoa ja sovellusta kohden, saako se ladata sivuston sovelluslistan. Sen jälkeen se lataa listan aina, kun sovellus luo tai käyttää avainkoodia sivustolle. ”Nollaa” saa %1$s-sovelluksen kysymään uudelleen jokaisen sovelluksen kohdalla.</string>
-    <string name="settings_app_checks_label">Sallitut sovellustarkistukset</string>
-    <string name="settings_app_checks_reset">Nollaa</string>
-    <string name="settings_app_checks_reset_a11y">Nollaa sallitut sovellustarkistukset</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Tämän puhelimen luotettua suoritusympäristöä (TEE) testataan…</string>
     <string name="tee_gate_heading">TEE ei ole käytettävissä</string>
     <string name="tee_gate">%1$s-sovellus tarvitsee tämän puhelimen luotettua suoritusympäristöä (TEE) säilyttääkseen avainkoodien yksityiset avaimet ja TOTP-koodien salaiset avaimet turvassa. Tässä puhelimessa TEE ei läpäissyt testiä, jonka %1$s-sovellus tekee käynnistyessään, joten %1$s-sovellusta ei voi käyttää.</string>
     <string name="tee_gate_hint">%1$s-sovellus tekee testin uudelleen, kun se käynnistyy seuraavan kerran, esimerkiksi kun olet käynnistänyt puhelimen uudelleen. Jos testi epäonnistuu edelleen, tarkista, onko Android-päivitystä saatavilla, tai kysy puhelimen valmistajalta, toimiiko puhelimen TEE niin kuin Android edellyttää.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Kirjaudu sisään ja lataa sivuston %1$s nykyinen sovelluslista</string>
+    <string name="prompt_create_app_title">Luo avainkoodi ja lataa sivuston %1$s sovelluslista</string>
+    <string name="app_check_downloading">Ladataan sivuston %1$s sovelluslistaa…</string>
+    <string name="app_check_notification_channel">Sovellusten avainkoodipyynnöt</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">”%1$s” -sovellus haluaa käyttää %2$d sivuston avainkoodeja.</item>
+        <item quantity="other">”%1$s” -sovellus haluaa käyttää %2$d sivuston avainkoodeja.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">”%1$s” -sovellus haluaa käyttää yli %2$d sivuston avainkoodeja.</item>
+        <item quantity="other">”%1$s” -sovellus haluaa käyttää yli %2$d sivuston avainkoodeja.</item>
+    </plurals>
+    <string name="app_check_notification_action">Tarkista</string>
+    <string name="app_check_dialog_title">”%1$s” -sovellus haluaa käyttää avainkoodeja</string>
+    <string name="app_check_dialog_hint">Sovellukset pyytävät harvoin useamman kuin yhden sivuston avainkoodeja. Varmista, että odotat ”%1$s” -sovelluksen käyttävän jokaista näistä sivustoista.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">”%1$s” -sovellus pyysi %2$d sivuston avainkoodeja. Se saattaa yrittää selvittää, mitä tilejä sinulla on. Jos tämä on odottamatonta, harkitse sen poistamista.</item>
+        <item quantity="other">”%1$s” -sovellus pyysi %2$d sivuston avainkoodeja. Se saattaa yrittää selvittää, mitä tilejä sinulla on. Jos tämä on odottamatonta, harkitse sen poistamista.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">”%1$s” -sovellus pyysi yli %2$d sivuston avainkoodeja. Se saattaa yrittää selvittää, mitä tilejä sinulla on. Jos tämä on odottamatonta, harkitse sen poistamista.</item>
+        <item quantity="other">”%1$s” -sovellus pyysi yli %2$d sivuston avainkoodeja. Se saattaa yrittää selvittää, mitä tilejä sinulla on. Jos tämä on odottamatonta, harkitse sen poistamista.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Jotta ”%1$s” -sovellus voi käyttää avainkoodejasi alla olevilla sivustoilla, %2$s lataa jokaisen sivuston sovelluslistan ja tarkistaa, että siinä mainitaan ”%1$s” -sovellus. %2$s säilyttää listat puhelimessasi ja lataa sivuston listan uudelleen aina, kun jokin sovellus käyttää kyseisen sivuston avainkoodia. Sivuston sovelluslista on tiedosto /.well-known/assetlinks.json kyseisellä sivustolla.</string>
+    <string name="reject">Hylkää</string>
+    <string name="app_check_result_ok">”%1$s” -sovellus voi nyt käyttää avainkoodiasi sivustolla %2$s.</string>
+    <string name="app_check_result_refused">Sivusto %1$s ei mainitse ”%2$s” -sovellusta omakseen.</string>
+    <string name="notifications_step_heading">Ilmoitukset</string>
+    <string name="notifications_step_text">Salli ilmoitukset, jotta %1$s voi kertoa sinulle, kun sovellus haluaa avainkoodin.</string>
+    <string name="not_now">Ei nyt</string>
+    <string name="settings_notifications_on">Ilmoitukset päällä.</string>
+    <string name="settings_notifications_off">Ilmoitukset pois päältä. %1$s ei voi kertoa sinulle, kun sovellus haluaa avainkoodin.</string>
+    <string name="settings_notifications_enable">Laita ilmoitukset päälle</string>
+    <string name="settings_notifications_explanation">%1$s tarvitsee ilmoituksia, jotta se voi kertoa sinulle, kun sovellus haluaa avainkoodin.</string>
+    <string name="settings_open_notification_settings">Avaa ilmoitusasetukset</string>
+    <string name="nav_settings_notifications_off">Asetukset, ilmoitukset pois päältä</string>
 </resources>

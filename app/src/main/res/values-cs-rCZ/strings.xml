@@ -57,9 +57,9 @@
     <string name="onboarding_setup_steps">1. V sekci „Preferovaná služba“ ponechte svého správce hesel.\n2. V sekci „Další služby“ zapněte %1$s.</string>
     <string name="open_passkey_settings">Otevřít nastavení přístupových klíčů</string>
     <string name="settings_fallback">Otevřete Nastavení › Hesla, přístupové klíče a účty.</string>
-    <string name="status_enabled">Zapnuto.</string>
-    <string name="status_disabled">Vypnuto. Zapněte %1$s v nastavení přístupových klíčů systému Android.</string>
-    <string name="status_unknown">Stav neznámý: ujistěte se, že je %1$s zapnutý v nastavení přístupových klíčů systému Android.</string>
+    <string name="status_enabled">Přístupové klíče zapnuty.</string>
+    <string name="status_disabled">Přístupové klíče vypnuty. Zapněte %1$s v nastavení přístupových klíčů systému Android.</string>
+    <string name="status_unknown">Přístupové klíče: stav neznámý. Ujistěte se, že je %1$s zapnutý v nastavení přístupových klíčů systému Android.</string>
     <string name="onboarding_service_limit">Android umožňuje zapnout jen omezený počet služeb (obvykle 5, včetně preferované). Pokud KeltKey nemůžete zapnout, vypněte službu, kterou nepoužíváte.</string>
     <string name="onboarding_not_preferred">Nenastavujte %1$s jako preferovanou službu: neumí vyplňovat hesla.</string>
     <string name="onboarding_create_heading">Vytvoření přístupového klíče v tomto telefonu</string>
@@ -460,7 +460,7 @@
     <string name="app_privacy_phone_codes_heading">Údaje kódů</string>
     <string name="app_privacy_phone_codes">U kódu TOTP KeltKey ukládá ve vašem telefonu mimo StrongBox nebo TEE tyto údaje: vydavatele, název účtu, název, doménu a ikonu, nastavení kódu (algoritmus, číslice, perioda), způsob přidání (fotoaparát, galerie, sdílený, zadaný nebo importovaný), zda je jeho klíč uložen v StrongBoxu, nebo v TEE, a stejné tři časové údaje jako u přístupového klíče.</string>
     <string name="app_privacy_phone_settings_heading">Nastavení a další údaje aplikace</string>
-    <string name="app_privacy_phone_settings">KeltKey také ukládá vaše nastavení a několik vlastních stavů: text, který jste potvrdili při nastavení aplikace KeltKey, a kdy, zda už požádal o přístup k fotoaparátu, sestavení Androidu ve vašem telefonu, zda ve vašem telefonu funguje StrongBox, kdy má zkopírovaný kód odstranit ze schránky, zda před stažením ikony webu žádá o potvrzení, pro které weby a aplikace jste aplikaci KeltKey povolili stáhnout seznam aplikací webu, a zda byly vytvořeny přístupové klíče od chvíle, kdy naposledy upozornil na nové přístupové klíče bez ikony webu.</string>
+    <string name="app_privacy_phone_settings">KeltKey také ukládá vaše nastavení a několik vlastních stavů: text, který jste potvrdili při nastavení aplikace KeltKey, a kdy, zda už požádal o přístup k fotoaparátu a o povolení zobrazovat oznámení, sestavení Androidu ve vašem telefonu, zda ve vašem telefonu funguje StrongBox, kdy má zkopírovaný kód odstranit ze schránky, zda před stažením ikony webu žádá o potvrzení, naposledy stažený seznam aplikací každého webu, které aplikace požádaly o přístupové klíče, které máte, pro které weby a kdy, dokud je nezkontrolujete nebo neodmítnete (aby mohl zobrazit jedno oznámení na aplikaci, nechat vás takovou aplikaci zkontrolovat a varovat vás před aplikací, která žádá o klíče mnoha webů), a zda byly vytvořeny přístupové klíče od chvíle, kdy naposledy upozornil na nové přístupové klíče bez ikony webu.</string>
     <string name="app_privacy_phone_deletion_heading">Zálohování a mazání</string>
     <string name="app_privacy_phone_backup">Zálohování aplikace a přenos do jiného zařízení jsou u aplikace KeltKey vypnuté, takže žádné z těchto údajů se nekopírují do zálohy v cloudu ani do jiného telefonu. Odinstalováním aplikace KeltKey nebo použitím možnosti „Vymazat úložiště“ u ní se smažou všechny a s nimi i klíče v StrongBoxu nebo v TEE. Nikdo je nemůže obnovit, ani vývojář. Proto se ujistěte, že se ke každému účtu, který s aplikací KeltKey používáte, můžete přihlásit i jinak.</string>
     <string name="app_privacy_phone_trash">Položka, kterou přesunete do koše, se po 30 dnech smaže natrvalo, nebo ihned, když klepnete na „Smazat hned“.</string>
@@ -473,7 +473,7 @@
     <string name="app_privacy_network_icons_code">zaškrtnete políčko stažení po uložení kódu nebo při úpravě jeho domény</string>
     <string name="app_privacy_network_icons_where">V každém z těchto případů míří stažení na server uvedený tam, kde o ně žádáte: v dialogu, nebo pokud jste potvrzení přeskočili, na web či doménu zobrazenou v podrobnostech položky. KeltKey může také zkusit jeho nadřazenou doménu (example.com pro login.example.com) a, jako by to udělal prohlížeč, jakýkoli server, na který ho tento web odkáže.</string>
     <string name="app_privacy_network_assetlinks_heading">Ověření aplikace</string>
-    <string name="app_privacy_network_assetlinks">Když aplikace (nikoli prohlížeč) chce vytvořit nebo použít přístupový klíč, KeltKey se zeptá, zda smí stáhnout seznam aplikací webu, aby ověřil, že aplikace k webu patří. Pokud klepnete na „Povolit“, KeltKey stáhne seznam nyní a pokaždé, když tato aplikace vytvoří nebo použije přístupový klíč pro tento web, dokud povolená ověření aplikací neresetujete na kartě Nastavení v aplikaci KeltKey. Seznam je soubor https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); přesměrování KeltKey nenásleduje. Aby vám v dotazu ukázal název aplikace, získá ho KeltKey od Androidu; název neukládá a neukládá ani neodesílá nic o vašich ostatních aplikacích.</string>
+    <string name="app_privacy_network_assetlinks">Když aplikace (nikoli prohlížeč) chce vytvořit nebo použít přístupový klíč, KeltKey po vašem potvrzení otiskem prstu, obličejem nebo zámkem obrazovky stáhne seznam aplikací webu, aby ověřil, že aplikace k webu patří; pokud nový seznam aplikaci neuvádí, KeltKey přístupový klíč nevytvoří ani nepoužije. KeltKey uchovává seznam aplikací každého webu ve vašem telefonu, při každém stažení ho nahradí a podle něj rozhoduje, kterým aplikacím nabídne přístupové klíče webu. Když aplikace, kterou uložený seznam neuvádí, požádá o přístupový klíč, který máte, KeltKey jí nic nenabídne a může vám zobrazit oznámení, které uvádí aplikaci a počet webů, pro které o klíče požádala; seznamy aplikací těchto webů KeltKey stáhne, jen pokud klepnete na „Zkontrolovat“ a potom na „Stáhnout“. Seznam je soubor https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); přesměrování KeltKey nenásleduje. Aby vám ukázal název aplikace, získá ho KeltKey od Androidu; název neukládá. Ukládá název balíčku a otisk podpisového certifikátu aplikace, která požádala o přístupový klíč, který máte, jak je popsáno v části „Nastavení a další údaje aplikace“, a neukládá ani neodesílá nic o vašich ostatních aplikacích.</string>
     <string name="app_privacy_passkeys_heading">Jak KeltKey zachází s přístupovými klíči</string>
     <string name="app_privacy_passkeys_key">Soukromý klíč přístupového klíče se vytváří v StrongBoxu nebo v TEE a nikdy je nemůže opustit. Nemůže ho přečíst ani KeltKey, a proto ho nelze uložit do souboru ani databáze, zapsat do protokolu ani vložit do schránky.</string>
     <string name="app_privacy_passkeys_counter">Při každém přihlášení web obdrží počítadlo podpisů přístupového klíče, které mu sděluje, kolikrát byl tento přístupový klíč u něj použit. Každý přístupový klíč má vlastní počítadlo, takže weby přes něj nemohou vaše přístupové klíče vzájemně propojit.</string>
@@ -499,7 +499,7 @@
     <string name="app_privacy_controller_self">Pokud KeltKey instalujete a používáte sami, soukromě nebo pro svou vlastní podnikatelskou činnost, rozhodujete jen vy, jak se používá. Na soukromé použití se GDPR nevztahuje; pro svou vlastní podnikatelskou činnost jste správcem vy.</string>
     <string name="app_privacy_controller_org">Pokud KeltKey používáte pro organizaci, například pro svého zaměstnavatele, odpovídá za toto použití podle GDPR tato organizace. Požádejte ji o její informace o ochraně osobních údajů.</string>
     <string name="app_privacy_changes_heading">Změny</string>
-    <string name="app_privacy_updated">Poslední aktualizace: 26. listopadu 2026</string>
+    <string name="app_privacy_updated">Poslední aktualizace: 1. prosince 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Povolit</string>
@@ -523,22 +523,60 @@
     <string name="after_save_also">Také z tohoto kódu:</string>
     <string name="after_save_skip">Přeskočit</string>
     <string name="after_save_apply">Použít</string>
-    <string name="app_check_title">Stáhnout seznam aplikací webu %1$s?</string>
-    <string name="app_check_body">Aplikace „%1$s“ chce použít přístupový klíč pro %2$s. Aby ověřil, že tato aplikace patří k %2$s, KeltKey stáhne seznam aplikací webu %2$s, nyní a pokaždé, když tato aplikace vytvoří nebo použije přístupový klíč pro tento web.</string>
-    <string name="app_check_question">Povolit nyní i v budoucnu?</string>
     <string name="settings_icons_heading">Ikony webů</string>
     <string name="settings_icon_taps_explanation">Když klepnete na ikonu webu v podrobnostech přístupového klíče nebo kódu, %1$s stáhne z tohoto webu aktuální ikonu. Když je tento přepínač zapnutý, nejdřív požádá o potvrzení.</string>
     <string name="settings_icon_taps_toggle">Potvrzovat před stažením ikony webu</string>
     <string name="settings_icons_missing">Přístupové klíče bez ikony webu: %d</string>
-    <string name="settings_app_checks_heading">Ověření aplikací</string>
-    <string name="settings_app_checks_explanation">Když chce aplikace (nikoli prohlížeč) použít přístupový klíč, %1$s se jednou pro každý web a aplikaci zeptá, zda smí stáhnout seznam aplikací tohoto webu. Poté seznam stáhne pokaždé, když tato aplikace vytvoří nebo použije přístupový klíč pro tento web. „Resetovat“ způsobí, že se %1$s u každé aplikace zeptá znovu.</string>
-    <string name="settings_app_checks_label">Povolená ověření aplikací</string>
-    <string name="settings_app_checks_reset">Resetovat</string>
-    <string name="settings_app_checks_reset_a11y">Resetovat povolená ověření aplikací</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Probíhá test důvěryhodného prostředí pro spouštění (TEE) tohoto telefonu…</string>
     <string name="tee_gate_heading">Prostředí TEE není k dispozici</string>
     <string name="tee_gate">%1$s potřebuje důvěryhodné prostředí pro spouštění (TEE) tohoto telefonu, aby mohl bezpečně uchovávat soukromé klíče přístupových klíčů a tajné klíče kódů TOTP. Na tomto telefonu prostředí TEE neprošlo testem, který %1$s provádí při spuštění, a proto %1$s nelze používat.</string>
     <string name="tee_gate_hint">%1$s test zopakuje při příštím spuštění, například až restartujete telefon. Pokud test dál selhává, zkontrolujte, zda je k dispozici aktualizace systému Android, nebo se zeptejte výrobce telefonu, zda jeho prostředí TEE funguje tak, jak Android vyžaduje.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Přihlásit se a stáhnout aktuální seznam aplikací webu %1$s</string>
+    <string name="prompt_create_app_title">Vytvořit přístupový klíč a stáhnout seznam aplikací webu %1$s</string>
+    <string name="app_check_downloading">Stahování seznamu aplikací webu %1$s…</string>
+    <string name="app_check_notification_channel">Žádosti aplikací o přístupové klíče</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">Aplikace „%1$s“ chce používat přístupové klíče pro %2$d web.</item>
+        <item quantity="few">Aplikace „%1$s“ chce používat přístupové klíče pro %2$d weby.</item>
+        <item quantity="many">Aplikace „%1$s“ chce používat přístupové klíče pro %2$d webu.</item>
+        <item quantity="other">Aplikace „%1$s“ chce používat přístupové klíče pro %2$d webů.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">Aplikace „%1$s“ chce používat přístupové klíče pro více než %2$d web.</item>
+        <item quantity="few">Aplikace „%1$s“ chce používat přístupové klíče pro více než %2$d weby.</item>
+        <item quantity="many">Aplikace „%1$s“ chce používat přístupové klíče pro více než %2$d webu.</item>
+        <item quantity="other">Aplikace „%1$s“ chce používat přístupové klíče pro více než %2$d webů.</item>
+    </plurals>
+    <string name="app_check_notification_action">Zkontrolovat</string>
+    <string name="app_check_dialog_title">Aplikace „%1$s“ chce používat přístupové klíče</string>
+    <string name="app_check_dialog_hint">Aplikace jen zřídka žádají o přístupové klíče pro více než jeden web. Ujistěte se, že očekáváte, že aplikace „%1$s“ bude používat každý z těchto webů.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">Aplikace „%1$s“ požádala o přístupové klíče pro %2$d web. Možná zjišťuje, jaké účty máte. Pokud to nečekáte, zvažte její odinstalování.</item>
+        <item quantity="few">Aplikace „%1$s“ požádala o přístupové klíče pro %2$d weby. Možná zjišťuje, jaké účty máte. Pokud to nečekáte, zvažte její odinstalování.</item>
+        <item quantity="many">Aplikace „%1$s“ požádala o přístupové klíče pro %2$d webu. Možná zjišťuje, jaké účty máte. Pokud to nečekáte, zvažte její odinstalování.</item>
+        <item quantity="other">Aplikace „%1$s“ požádala o přístupové klíče pro %2$d webů. Možná zjišťuje, jaké účty máte. Pokud to nečekáte, zvažte její odinstalování.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">Aplikace „%1$s“ požádala o přístupové klíče pro více než %2$d web. Možná zjišťuje, jaké účty máte. Pokud to nečekáte, zvažte její odinstalování.</item>
+        <item quantity="few">Aplikace „%1$s“ požádala o přístupové klíče pro více než %2$d weby. Možná zjišťuje, jaké účty máte. Pokud to nečekáte, zvažte její odinstalování.</item>
+        <item quantity="many">Aplikace „%1$s“ požádala o přístupové klíče pro více než %2$d webu. Možná zjišťuje, jaké účty máte. Pokud to nečekáte, zvažte její odinstalování.</item>
+        <item quantity="other">Aplikace „%1$s“ požádala o přístupové klíče pro více než %2$d webů. Možná zjišťuje, jaké účty máte. Pokud to nečekáte, zvažte její odinstalování.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Aby aplikace „%1$s“ mohla používat vaše přístupové klíče pro níže uvedené weby, %2$s stáhne seznam aplikací každého webu a ověří, že je v něm uvedena aplikace „%1$s“. %2$s uchovává seznamy ve vašem telefonu a seznam webu stáhne znovu pokaždé, když nějaká aplikace použije přístupový klíč pro tento web. Seznam aplikací webu je soubor /.well-known/assetlinks.json na tomto webu.</string>
+    <string name="reject">Odmítnout</string>
+    <string name="app_check_result_ok">Aplikace „%1$s“ teď může používat váš přístupový klíč pro %2$s.</string>
+    <string name="app_check_result_refused">%1$s neuvádí aplikaci „%2$s“ jako svou.</string>
+    <string name="notifications_step_heading">Oznámení</string>
+    <string name="notifications_step_text">Povolte oznámení, aby vás %1$s mohl upozornit, když aplikace chce přístupový klíč.</string>
+    <string name="not_now">Teď ne</string>
+    <string name="settings_notifications_on">Oznámení zapnuta.</string>
+    <string name="settings_notifications_off">Oznámení vypnuta. %1$s vás nemůže upozornit, když aplikace chce přístupový klíč.</string>
+    <string name="settings_notifications_enable">Zapnout oznámení</string>
+    <string name="settings_notifications_explanation">%1$s potřebuje oznámení, aby vás mohl upozornit, když aplikace chce přístupový klíč.</string>
+    <string name="settings_open_notification_settings">Otevřít nastavení oznámení</string>
+    <string name="nav_settings_notifications_off">Nastavení, oznámení vypnuta</string>
 </resources>

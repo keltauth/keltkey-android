@@ -193,6 +193,13 @@ class HardwareKeyStore(private val context: Context, val capabilities: HardwareC
         }
     }
 
+    /**
+     * True when keystore2 pruned the operation behind [e] (app-check-on-use T6): the cause chain holds a
+     * KeyStoreException with `ERROR_KEY_OPERATION_EXPIRED`. Only a new operation and a new prompt recover.
+     */
+    fun isOperationExpired(e: Throwable): Boolean =
+        expiredInChain(e, KeyStoreException.ERROR_KEY_OPERATION_EXPIRED) { (it as? KeyStoreException)?.numericErrorCode }
+
     fun publicKey(alias: String): ECPublicKey =
         keyStore().getCertificate(alias)?.publicKey as? ECPublicKey
             ?: throw AuthenticatorException(Reason.CredentialNotFound, "key not found")

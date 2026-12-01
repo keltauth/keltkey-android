@@ -15,11 +15,12 @@ import app.keltkey.keystore.TeeGateState
 enum class ProviderState { Enabled, Disabled, Unknown, NoCredentialManager }
 
 /**
- * The main activity's destinations (setup-settings-info-tabs T2). The gate screens [TEE_GATE], [SCREEN_LOCK],
- * [NO_CREDENTIAL_MANAGER], [WELCOME] and [SETUP] are shown, never requested for their own sake.
- * [MAIN] is the Passkeys, the Codes or the Settings tab, chosen by a separate [MainView].
+ * The main activity's destinations (setup-settings-info-tabs T2; app-check-on-use T11). The gate screens [TEE_GATE],
+ * [SCREEN_LOCK], [NO_CREDENTIAL_MANAGER], [WELCOME] and [SETUP] are shown, never requested for their own sake.
+ * [NOTIFICATIONS] is the one-time notifications step after the gates, not a gate. [MAIN] is the Passkeys, the Codes
+ * or the Settings tab, chosen by a separate [MainView].
  */
-enum class AppScreen { TEE_GATE, SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, INFO, MAIN }
+enum class AppScreen { TEE_GATE, SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, NOTIFICATIONS, INFO, MAIN }
 
 /** The tabs of [AppScreen.MAIN], in the order of the navigation bar (setup-settings-info-tabs M7, T3). */
 enum class MainView { PASSKEYS, CODES, SETTINGS }
@@ -57,18 +58,34 @@ fun gateScreen(g: Gates): AppScreen? = when {
     else -> null
 }
 
-/** Whether [screen] is a gate screen (setup-settings-info-tabs T2): everything but [AppScreen.INFO] and [AppScreen.MAIN]. */
-fun isGate(screen: AppScreen): Boolean = screen != AppScreen.INFO && screen != AppScreen.MAIN
+/**
+ * Whether [screen] is a gate screen (setup-settings-info-tabs T2; app-check-on-use T11): everything but
+ * [AppScreen.INFO], [AppScreen.MAIN] and the notifications step [AppScreen.NOTIFICATIONS].
+ */
+fun isGate(screen: AppScreen): Boolean = screen !in setOf(AppScreen.INFO, AppScreen.MAIN, AppScreen.NOTIFICATIONS)
 
-/** Where a fresh start opens (setup-settings-info-tabs M6, T2): the first gate, else the main screen. Never INFO. */
-fun startScreen(g: Gates): AppScreen = gateScreen(g) ?: AppScreen.MAIN
+/** The notifications step is pending until it was answered once, and only while notifications are off (app-check-on-use M7, T11). */
+fun notificationsStepPending(prompted: Boolean, notificationsOn: Boolean): Boolean = !prompted && !notificationsOn
+
+/** What follows the gates (app-check-on-use T11, overruling setup-settings-info-tabs M6): the step while pending, else MAIN. */
+fun afterGates(stepPending: Boolean): AppScreen = if (stepPending) AppScreen.NOTIFICATIONS else AppScreen.MAIN
 
 /**
- * What is shown for [requested] (setup-settings-info-tabs M2, M6, T2): a gate while one applies; a
- * requested gate screen once all gates are passed shows MAIN.
+ * Where a fresh start opens (setup-settings-info-tabs M6, T2; app-check-on-use T11): the first gate, else the
+ * notifications step while it is pending, else the main screen. Never INFO.
  */
-fun shownScreen(requested: AppScreen, g: Gates): AppScreen =
-    gateScreen(g) ?: if (isGate(requested)) AppScreen.MAIN else requested
+fun startScreen(g: Gates, stepPending: Boolean): AppScreen = gateScreen(g) ?: afterGates(stepPending)
+
+/**
+ * What is shown for [requested] (setup-settings-info-tabs M2, M6, T2; app-check-on-use T11): a gate while one
+ * applies; the notifications step only while it is pending; a requested gate screen once all gates are passed
+ * shows MAIN.
+ */
+fun shownScreen(requested: AppScreen, g: Gates, stepPending: Boolean): AppScreen = gateScreen(g) ?: when {
+    requested == AppScreen.NOTIFICATIONS -> afterGates(stepPending)
+    isGate(requested) -> AppScreen.MAIN
+    else -> requested
+}
 
 /** The target of system back, or null for the default (leave the app / the route's own handler). */
 fun backTarget(shown: AppScreen): AppScreen? = when (shown) {
@@ -98,6 +115,24 @@ fun setupContinueShown(provider: ProviderState, settingsOpened: Boolean): Boolea
 /** The badge on the Settings item (setup-settings-info-tabs M12); `Disabled` in MAIN implies setup done. */
 fun showOffBadge(provider: ProviderState, setupDone: Boolean): Boolean =
     provider == ProviderState.Disabled && setupDone
+
+/**
+ * The badge on the Settings item (app-check-on-use M7, T11, overruling setup-settings-info-tabs M12): while the
+ * provider is off after setup, or while notifications are off.
+ */
+fun showSettingsBadge(provider: ProviderState, setupDone: Boolean, notificationsOn: Boolean): Boolean =
+    showOffBadge(provider, setupDone) || !notificationsOn
+
+/** What *Turn on notifications* does (app-check-on-use M7, T11). */
+enum class NotificationsAction { REQUEST, OPEN_SETTINGS }
+
+/**
+ * Android's permission dialog while Android still shows it (never requested, or the rationale is due), else
+ * Android's notification settings for KeltKey, also for a granted permission with the app's notifications or the
+ * channel turned off (app-check-on-use T11; the pattern of the camera permission).
+ */
+fun notificationsAction(granted: Boolean, requested: Boolean, showRationale: Boolean): NotificationsAction =
+    if (!granted && (!requested || showRationale)) NotificationsAction.REQUEST else NotificationsAction.OPEN_SETTINGS
 
 /** The card above the Passkeys and Codes lists (setup-settings-info-tabs M12, M13, T6). */
 fun showOffCard(provider: ProviderState, setupDone: Boolean, view: MainView, dismissed: Boolean): Boolean =

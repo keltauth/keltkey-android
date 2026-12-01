@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Hagyja meg jelszókezelőjét az „Előnyben részesített szolgáltatás” helyén.\n2. Kapcsolja be a(z) %1$s alkalmazást a „Kiegészítő szolgáltatások” között.</string>
     <string name="open_passkey_settings">Azonosítókulcs-beállítások megnyitása</string>
     <string name="settings_fallback">Nyissa meg a Beállítások › Jelszavak, azonosítókulcsok és fiókok menüpontot.</string>
-    <string name="status_enabled">Bekapcsolva.</string>
-    <string name="status_disabled">Kikapcsolva. Kapcsolja be a(z) %1$s alkalmazást az Android azonosítókulcs-beállításaiban.</string>
-    <string name="status_unknown">Ismeretlen állapot: győződjön meg arról, hogy a(z) %1$s alkalmazás be van kapcsolva az Android azonosítókulcs-beállításaiban.</string>
+    <string name="status_enabled">Azonosítókulcsok bekapcsolva.</string>
+    <string name="status_disabled">Azonosítókulcsok kikapcsolva. Kapcsolja be a(z) %1$s alkalmazást az Android azonosítókulcs-beállításaiban.</string>
+    <string name="status_unknown">Azonosítókulcsok: ismeretlen állapot. Győződjön meg arról, hogy a(z) %1$s alkalmazás be van kapcsolva az Android azonosítókulcs-beállításaiban.</string>
     <string name="onboarding_service_limit">Az Android csak korlátozott számú szolgáltatás bekapcsolását engedélyezi (általában 5 szolgáltatást, az előnyben részesítettel együtt). Ha nem tudja bekapcsolni a KeltKey alkalmazást, kapcsoljon ki egy nem használt szolgáltatást.</string>
     <string name="onboarding_not_preferred">Ne a(z) %1$s legyen az előnyben részesített szolgáltatás: nem tud jelszavakat kitölteni.</string>
     <string name="onboarding_create_heading">Azonosítókulcs létrehozása ezen a telefonon</string>
@@ -429,7 +429,7 @@
     <string name="app_privacy_phone_codes_heading">Kódadatok</string>
     <string name="app_privacy_phone_codes">Egy TOTP-kódnál a KeltKey a következő adatokat tárolja a telefonján, a StrongBoxon vagy a TEE-n kívül: a kibocsátót, a fiók nevét, a nevet, a domaint és az ikont, a kód beállításait (algoritmus, számjegyek, időtartam), a hozzáadás módját (kamera, galéria, megosztott, begépelt vagy importált), azt, hogy a kulcsa a StrongBoxban vagy a TEE-ben van-e, valamint ugyanazt a három időpontot, mint egy azonosítókulcsnál.</string>
     <string name="app_privacy_phone_settings_heading">Beállítások és egyéb alkalmazásadatok</string>
-    <string name="app_privacy_phone_settings">A KeltKey tárolja az Ön beállításait és néhány saját állapotát is: a KeltKey beállításakor megerősített szöveget és annak időpontját, azt, hogy kért-e már kamerahozzáférést, a telefonja Android-buildjét, azt, hogy a StrongBox működik-e a telefonján, azt, hogy mikor kell egy kimásolt kódot törölni a vágólapról, azt, hogy kér-e megerősítést webhelyikon letöltése előtt, azt, hogy mely webhelyeknél és alkalmazásoknál engedélyezte a KeltKeynek a webhely alkalmazáslistájának letöltését, valamint azt, hogy jöttek-e létre azonosítókulcsok azóta, hogy utoljára jelezte az új, webhelyikon nélküli azonosítókulcsokat.</string>
+    <string name="app_privacy_phone_settings">A KeltKey tárolja az Ön beállításait és néhány saját állapotát is: a KeltKey beállításakor megerősített szöveget és annak időpontját, azt, hogy kért-e már kamerahozzáférést és engedélyt az értesítések megjelenítésére, a telefonja Android-buildjét, azt, hogy a StrongBox működik-e a telefonján, azt, hogy mikor kell egy kimásolt kódot törölni a vágólapról, azt, hogy kér-e megerősítést webhelyikon letöltése előtt, az egyes webhelyekről legutóbb letöltött alkalmazáslistát, azt, hogy mely alkalmazások kérték az Ön azonosítókulcsait, mely webhelyekhez és mikor, amíg Ön nem ellenőrzi vagy el nem utasítja őket (hogy alkalmazásonként egy értesítést jeleníthessen meg, lehetővé tegye egy ilyen alkalmazás ellenőrzését, és figyelmeztessen egy sok webhely kulcsait kérő alkalmazásra), valamint azt, hogy jöttek-e létre azonosítókulcsok azóta, hogy utoljára jelezte az új, webhelyikon nélküli azonosítókulcsokat.</string>
     <string name="app_privacy_phone_deletion_heading">Biztonsági mentés és törlés</string>
     <string name="app_privacy_phone_backup">Az alkalmazás biztonsági mentése és az eszközök közötti adatátvitel ki van kapcsolva a KeltKey esetében, így ezekből az adatokból semmi sem kerül felhőbeli biztonsági mentésbe vagy másik telefonra. A KeltKey eltávolítása vagy a „Tárhely törlése” lehetőség használata rajta az összes adatot törli, és velük együtt a StrongBoxban vagy a TEE-ben lévő kulcsokat is. Senki sem tudja visszaállítani őket, még a fejlesztő sem. Ezért gondoskodjon arról, hogy minden fiókjába, amelyet a KeltKeyjel használ, más módon is be tudjon jelentkezni.</string>
     <string name="app_privacy_phone_trash">A kukába áthelyezett bejegyzés 30 nap után véglegesen törlődik, vagy azonnal, ha a „Törlés most” gombra koppint.</string>
@@ -442,7 +442,7 @@
     <string name="app_privacy_network_icons_code">egy kód mentése után vagy a domainjének szerkesztése közben bejelöli a letöltés jelölőnégyzetét</string>
     <string name="app_privacy_network_icons_where">Ezen esetek mindegyikében a letöltés ahhoz a kiszolgálóhoz megy, amelyet ott lát, ahol kéri: a párbeszédablakban, vagy ha kihagyta a megerősítést, a bejegyzés részleteinél látható webhelyhez vagy domainhez. A KeltKey a szülődomaint is megpróbálhatja (login.example.com esetén example.com), és, ahogy egy böngésző is tenné, bármely kiszolgálót, amelyre az adott webhely továbbküldi.</string>
     <string name="app_privacy_network_assetlinks_heading">Egy alkalmazás ellenőrzése</string>
-    <string name="app_privacy_network_assetlinks">Ha egy alkalmazás (nem böngésző) azonosítókulcsot szeretne létrehozni vagy használni, a KeltKey megkérdezi, hogy letöltheti-e a webhely alkalmazáslistáját annak ellenőrzésére, hogy az alkalmazás a webhelyhez tartozik-e. Ha az „Engedélyezés” gombra koppint, a KeltKey most letölti a listát, és minden alkalommal, amikor ez az alkalmazás azonosítókulcsot hoz létre vagy használ ehhez a webhelyhez, amíg vissza nem állítja az engedélyezett alkalmazás-ellenőrzéseket a KeltKey Beállítások lapján. A lista a https://&lt;site&gt;/.well-known/assetlinks.json fájl (Digital Asset Links); az átirányításokat a KeltKey nem követi. Hogy a kérdésben megmutassa az alkalmazás nevét, a KeltKey lekéri azt az Androidtól; a nevet nem tárolja, és semmit sem tárol vagy küld a többi alkalmazásáról.</string>
+    <string name="app_privacy_network_assetlinks">Ha egy alkalmazás (nem böngésző) azonosítókulcsot szeretne létrehozni vagy használni, a KeltKey azután tölti le a webhely alkalmazáslistáját, hogy Ön megerősítette ujjlenyomattal, arccal vagy képernyőzárral, annak ellenőrzésére, hogy az alkalmazás a webhelyhez tartozik-e; ha az új lista nem nevezi meg az alkalmazást, a KeltKey nem hozza létre és nem használja az azonosítókulcsot. A KeltKey minden webhely alkalmazáslistáját a telefonján tárolja, minden letöltéskor lecseréli, és ez alapján dönti el, mely alkalmazásoknak kínálja fel egy webhely azonosítókulcsait. Ha egy olyan alkalmazás, amelyet a tárolt lista nem nevez meg, az Ön egyik azonosítókulcsát kéri, a KeltKey semmit sem kínál fel neki, és megjeleníthet egy értesítést, amely megnevezi az alkalmazást és azt, hogy hány webhely kulcsait kérte; a KeltKey csak akkor tölti le ezeknek a webhelyeknek az alkalmazáslistáit, ha az „Ellenőrzés”, majd a „Letöltés” gombra koppint. A lista a https://&lt;site&gt;/.well-known/assetlinks.json fájl (Digital Asset Links); az átirányításokat a KeltKey nem követi. Hogy megmutassa az alkalmazás nevét, a KeltKey lekéri azt az Androidtól; a nevet nem tárolja. Tárolja annak az alkalmazásnak a csomagnevét és aláíró tanúsítványának ujjlenyomatát, amely az Ön egyik azonosítókulcsát kérte, a „Beállítások és egyéb alkalmazásadatok” részben leírtak szerint, és semmit sem tárol vagy küld a többi alkalmazásáról.</string>
     <string name="app_privacy_passkeys_heading">Hogyan kezeli a KeltKey az azonosítókulcsokat</string>
     <string name="app_privacy_passkeys_key">Az azonosítókulcs titkos kulcsa a StrongBoxban vagy a TEE-ben jön létre, és soha nem hagyhatja el azt. Még a KeltKey sem tudja kiolvasni, ezért nem menthető fájlba vagy adatbázisba, nem naplózható és nem helyezhető a vágólapra.</string>
     <string name="app_privacy_passkeys_counter">A webhely minden bejelentkezéskor megkapja az azonosítókulcs aláírásszámlálóját, amelyből megtudja, hányszor használták ezt az azonosítókulcsot nála. Minden azonosítókulcsnak saját számlálója van, így a webhelyek ennek alapján nem tudják összekapcsolni az Ön azonosítókulcsait.</string>
@@ -468,7 +468,7 @@
     <string name="app_privacy_controller_self">Ha a KeltKeyt saját maga telepíti és használja, magáncélra vagy saját vállalkozásához, egyedül Ön dönt arról, hogyan használja. Magáncélú használatra a GDPR nem vonatkozik; saját vállalkozása esetében Ön az adatkezelő.</string>
     <string name="app_privacy_controller_org">Ha a KeltKeyt egy szervezet, például a munkáltatója számára használja, ezért a használatért a GDPR szerint ez a szervezet felelős. Kérje el tőle az adatvédelmi tájékoztatóját.</string>
     <string name="app_privacy_changes_heading">Változások</string>
-    <string name="app_privacy_updated">Utolsó frissítés: 2026. november 26.</string>
+    <string name="app_privacy_updated">Utolsó frissítés: 2026. december 1.</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Engedélyezés</string>
@@ -490,22 +490,52 @@
     <string name="after_save_also">Ebből a kódból még:</string>
     <string name="after_save_skip">Kihagyás</string>
     <string name="after_save_apply">Alkalmazás</string>
-    <string name="app_check_title">Letölti a(z) %1$s alkalmazáslistáját?</string>
-    <string name="app_check_body">A(z) „%1$s” alkalmazás azonosítókulcsot szeretne használni a következőhöz: %2$s. Annak ellenőrzéséhez, hogy ez az alkalmazás a(z) %2$s webhelyhez tartozik-e, a KeltKey letölti a(z) %2$s alkalmazáslistáját most és minden alkalommal, amikor ez az alkalmazás azonosítókulcsot hoz létre vagy használ ehhez a webhelyhez.</string>
-    <string name="app_check_question">Engedélyezi most és a jövőben?</string>
     <string name="settings_icons_heading">Webhelyikonok</string>
     <string name="settings_icon_taps_explanation">Ha egy azonosítókulcs vagy kód részleteinél a webhely ikonjára koppint, a(z) %1$s letölti az aktuális ikont az adott webhelyről. Ha ez a kapcsoló be van kapcsolva, előbb megerősítést kér.</string>
     <string name="settings_icon_taps_toggle">Megerősítés kérése webhelyikon letöltése előtt</string>
     <string name="settings_icons_missing">Azonosítókulcsok webhelyikon nélkül: %d</string>
-    <string name="settings_app_checks_heading">Alkalmazás-ellenőrzések</string>
-    <string name="settings_app_checks_explanation">Ha egy alkalmazás (nem böngésző) azonosítókulcsot szeretne használni, a(z) %1$s webhelyenként és alkalmazásonként egyszer megkérdezi, hogy letöltheti-e az adott webhely alkalmazáslistáját. Ezután minden alkalommal letölti a listát, amikor az alkalmazás azonosítókulcsot hoz létre vagy használ a webhelyhez. A „Visszaállítás” hatására a(z) %1$s minden alkalmazásnál újra rákérdez.</string>
-    <string name="settings_app_checks_label">Engedélyezett alkalmazás-ellenőrzések</string>
-    <string name="settings_app_checks_reset">Visszaállítás</string>
-    <string name="settings_app_checks_reset_a11y">Engedélyezett alkalmazás-ellenőrzések visszaállítása</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">A telefon megbízható végrehajtási környezetének (TEE) tesztelése…</string>
     <string name="tee_gate_heading">A TEE nem érhető el</string>
     <string name="tee_gate">A(z) %1$s alkalmazásnak szüksége van a telefon megbízható végrehajtási környezetére (TEE), hogy biztonságosan tárolja az azonosítókulcsok és a TOTP-kódok titkos kulcsait. Ezen a telefonon a TEE nem ment át azon a teszten, amelyet a(z) %1$s alkalmazás indításkor futtat, ezért a(z) %1$s alkalmazás nem használható.</string>
     <string name="tee_gate_hint">A(z) %1$s alkalmazás a következő indításkor újra lefuttatja a tesztet, például miután újraindította a telefont. Ha a teszt továbbra is sikertelen, keressen Android-frissítést, vagy kérdezze meg a telefon gyártóját, hogy a telefon TEE-je az Android előírásai szerint működik-e.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Bejelentkezés és az aktuális alkalmazáslista letöltése ehhez: %1$s</string>
+    <string name="prompt_create_app_title">Azonosítókulcs létrehozása és az alkalmazáslista letöltése ehhez: %1$s</string>
+    <string name="app_check_downloading">A(z) %1$s webhely alkalmazáslistájának letöltése…</string>
+    <string name="app_check_notification_channel">Alkalmazások azonosítókulcs-kérései</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">A(z) „%1$s” alkalmazás %2$d webhely azonosítókulcsait szeretné használni.</item>
+        <item quantity="other">A(z) „%1$s” alkalmazás %2$d webhely azonosítókulcsait szeretné használni.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">A(z) „%1$s” alkalmazás több mint %2$d webhely azonosítókulcsait szeretné használni.</item>
+        <item quantity="other">A(z) „%1$s” alkalmazás több mint %2$d webhely azonosítókulcsait szeretné használni.</item>
+    </plurals>
+    <string name="app_check_notification_action">Ellenőrzés</string>
+    <string name="app_check_dialog_title">A(z) „%1$s” alkalmazás azonosítókulcsokat szeretne használni</string>
+    <string name="app_check_dialog_hint">Az alkalmazások ritkán kérik egynél több webhely azonosítókulcsait. Győződjön meg arról, hogy számít rá, hogy a(z) „%1$s” alkalmazás ezen webhelyek mindegyikét használja.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">A(z) „%1$s” alkalmazás %2$d webhely azonosítókulcsait kérte. Lehet, hogy azt próbálja kideríteni, milyen fiókjai vannak. Ha erre nem számított, fontolja meg az alkalmazás eltávolítását.</item>
+        <item quantity="other">A(z) „%1$s” alkalmazás %2$d webhely azonosítókulcsait kérte. Lehet, hogy azt próbálja kideríteni, milyen fiókjai vannak. Ha erre nem számított, fontolja meg az alkalmazás eltávolítását.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">A(z) „%1$s” alkalmazás több mint %2$d webhely azonosítókulcsait kérte. Lehet, hogy azt próbálja kideríteni, milyen fiókjai vannak. Ha erre nem számított, fontolja meg az alkalmazás eltávolítását.</item>
+        <item quantity="other">A(z) „%1$s” alkalmazás több mint %2$d webhely azonosítókulcsait kérte. Lehet, hogy azt próbálja kideríteni, milyen fiókjai vannak. Ha erre nem számított, fontolja meg az alkalmazás eltávolítását.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Ahhoz, hogy a(z) „%1$s” alkalmazás használhassa az azonosítókulcsait az alábbi webhelyeken, a(z) %2$s letölti minden webhely alkalmazáslistáját, és ellenőrzi, hogy szerepel-e benne a(z) „%1$s” alkalmazás. A(z) %2$s a telefonján tárolja a listákat, és újra letölti egy webhely listáját minden alkalommal, amikor egy alkalmazás azonosítókulcsot használ az adott webhelyhez. Egy webhely alkalmazáslistája a webhelyen található /.well-known/assetlinks.json fájl.</string>
+    <string name="reject">Elutasítás</string>
+    <string name="app_check_result_ok">A(z) „%1$s” alkalmazás mostantól használhatja az azonosítókulcsát a(z) %2$s webhelyhez.</string>
+    <string name="app_check_result_refused">A(z) %1$s webhely nem nevezi meg a(z) „%2$s” alkalmazást saját alkalmazásaként.</string>
+    <string name="notifications_step_heading">Értesítések</string>
+    <string name="notifications_step_text">Engedélyezze az értesítéseket, hogy a(z) %1$s szólhasson, amikor egy alkalmazás azonosítókulcsot kér.</string>
+    <string name="not_now">Most nem</string>
+    <string name="settings_notifications_on">Értesítések bekapcsolva.</string>
+    <string name="settings_notifications_off">Értesítések kikapcsolva. A(z) %1$s nem tud szólni, amikor egy alkalmazás azonosítókulcsot kér.</string>
+    <string name="settings_notifications_enable">Értesítések bekapcsolása</string>
+    <string name="settings_notifications_explanation">A(z) %1$s alkalmazásnak értesítésekre van szüksége, hogy szólhasson, amikor egy alkalmazás azonosítókulcsot kér.</string>
+    <string name="settings_open_notification_settings">Értesítési beállítások megnyitása</string>
+    <string name="nav_settings_notifications_off">Beállítások, értesítések kikapcsolva</string>
 </resources>

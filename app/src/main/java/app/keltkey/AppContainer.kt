@@ -21,6 +21,7 @@ import app.keltkey.keystore.HardwareKeyStore
 import app.keltkey.keystore.StrongBoxProbe
 import app.keltkey.keystore.TeeGate
 import app.keltkey.net.HttpClients
+import app.keltkey.provider.AppCheckNotifier
 import app.keltkey.totp.CodeClipboard
 import app.keltkey.totp.QrImageReader
 import app.keltkey.totp.TotpImporter
@@ -28,7 +29,9 @@ import app.keltkey.totp.TotpKeyCleanup
 import app.keltkey.totp.TotpKeyStore
 import app.keltkey.totp.TotpSettings
 import app.keltkey.ui.ReceivedInbox
-import app.keltkey.verification.AppCheckPermissions
+import app.keltkey.verification.AppCheck
+import app.keltkey.verification.AppCheckNotifications
+import app.keltkey.verification.AppListCache
 import app.keltkey.verification.CallerVerifier
 import app.keltkey.verification.Developer
 import app.keltkey.verification.DigitalAssetLinks
@@ -36,7 +39,8 @@ import app.keltkey.verification.PolicyAccess
 import app.keltkey.verification.PolicyDecision
 import app.keltkey.verification.PrivilegedAllowlist
 import app.keltkey.verification.PublicSuffixList
-import app.keltkey.verification.SharedPreferencesAppCheckStorage
+import app.keltkey.verification.SharedPreferencesAppListStorage
+import app.keltkey.verification.SharedPreferencesNotificationStateStorage
 import app.keltkey.verification.StubReason
 import app.keltkey.verification.decidePolicyAccess
 
@@ -60,18 +64,29 @@ class AppContainer(context: Context) {
     /** The OkHttp clients of every download: site icons, code pictures, assetlinks.json. */
     val httpClients: HttpClients by lazy { HttpClients() }
     val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks(httpClients) }
-    /** The (site, app) permissions for app checks (network-on-request M4, T5). */
-    val appCheckPermissions: AppCheckPermissions by lazy {
-        AppCheckPermissions(SharedPreferencesAppCheckStorage(appContext))
+    /** Each site's app list as last downloaded (app-check-on-use T1). */
+    val appListCache: AppListCache by lazy { AppListCache(SharedPreferencesAppListStorage(appContext)) }
+    /** The app check of a native caller: the cache in the query phase, a download after the prompt (T2). */
+    val appCheck: AppCheck by lazy { AppCheck(assetLinks, appListCache) }
+    /** The pending list per calling app behind the notifications and the Check dialog (T9). */
+    val appCheckNotifications: AppCheckNotifications by lazy {
+        AppCheckNotifications(SharedPreferencesNotificationStateStorage(appContext))
     }
     /** The pinned Public Suffix List, parsed once at its first use (design §7, §9). */
     val publicSuffixes: PublicSuffixList by lazy {
         PublicSuffixList { appContext.resources.openRawResource(R.raw.public_suffix_list).use { it.readBytes().toString(Charsets.UTF_8) } }
     }
-    val callerVerifier: CallerVerifier by lazy { CallerVerifier(allowlist, assetLinks, appCheckPermissions, publicSuffixes) }
+    val callerVerifier: CallerVerifier by lazy { CallerVerifier(allowlist, publicSuffixes) }
 
-    /** App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup, StrongBox probe). Never cancelled; dies with the process. */
+    /**
+     * App-lifetime background work (favicon fetch, trash purge, TOTP key cleanup, StrongBox probe, app-check
+     * notifications). Never cancelled; dies with the process.
+     */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** The per-app notifications (app-check-on-use T8), on [appScope] because the service's scope ends with it. */
+    val appCheckNotifier: AppCheckNotifier by lazy {
+        AppCheckNotifier(appContext, appCheckNotifications, repository, keyStore, appScope)
+    }
     val faviconService: FaviconService by lazy {
         FaviconService(FaviconFetcher(OkHttpHttpsGetter(httpClients), BitmapIconDecoder()), repository, appScope)
     }

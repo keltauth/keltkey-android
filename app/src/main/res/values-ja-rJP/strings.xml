@@ -57,9 +57,9 @@
     <string name="onboarding_setup_steps">1. パスワード マネージャーを「優先するサービス」のままにしてください。\n2. 「その他のサービス」で %1$s を有効にしてください。</string>
     <string name="open_passkey_settings">パスキーの設定を開く</string>
     <string name="settings_fallback">「設定 › パスワードとアカウント」を開いてください。</string>
-    <string name="status_enabled">有効です。</string>
-    <string name="status_disabled">無効です。Android のパスキーの設定で %1$s を有効にしてください。</string>
-    <string name="status_unknown">状態不明：Android のパスキーの設定で %1$s が有効になっていることを確認してください。</string>
+    <string name="status_enabled">パスキーは有効です。</string>
+    <string name="status_disabled">パスキーは無効です。Android のパスキーの設定で %1$s を有効にしてください。</string>
+    <string name="status_unknown">パスキー：状態不明。Android のパスキーの設定で %1$s が有効になっていることを確認してください。</string>
     <string name="onboarding_service_limit">Android で有効にできるサービスの数には上限があります（通常は「優先するサービス」を含めて 5 つ）。KeltKey を有効にできない場合は、使用していないサービスを無効にしてください。</string>
     <string name="onboarding_not_preferred">%1$s を「優先するサービス」にしないでください。パスワードは自動入力できません。</string>
     <string name="onboarding_create_heading">このスマートフォンでのパスキーの作成</string>
@@ -415,7 +415,7 @@
     <string name="app_privacy_phone_codes_heading">コードのデータ</string>
     <string name="app_privacy_phone_codes">TOTP コードについては、KeltKey はお使いのスマートフォンの StrongBox や TEE の外に次のデータを保存します：発行元、アカウント名、名前、ドメイン、アイコン、コードの設定（アルゴリズム、桁数、期間）、追加方法（カメラ、ギャラリー、共有、手入力、インポート）、鍵が StrongBox と TEE のどちらに保管されているか、そしてパスキーと同じ 3 つの日時。</string>
     <string name="app_privacy_phone_settings_heading">設定とその他のアプリデータ</string>
-    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスをすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻、サイトのアイコンをダウンロードする前に確認するかどうか、どのサイトとアプリについて KeltKey によるサイトのアプリリストのダウンロードを許可したか、サイトのアイコンがない新しいパスキーを KeltKey が最後に知らせて以降にパスキーが作成されたかどうかです。</string>
+    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスと通知の表示の許可をすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻、サイトのアイコンをダウンロードする前に確認するかどうか、各サイトについて最後にダウンロードしたアプリリスト、お持ちのパスキーをどのアプリが、どのサイトについて、いつ求めたか（アプリごとに 1 つの通知を表示し、そのようなアプリを確認できるようにし、多くのサイトを求めるアプリについて警告するため、確認または拒否するまで保存します）、サイトのアイコンがない新しいパスキーを KeltKey が最後に知らせて以降にパスキーが作成されたかどうかです。</string>
     <string name="app_privacy_phone_deletion_heading">バックアップと削除</string>
     <string name="app_privacy_phone_backup">KeltKey ではアプリのバックアップとデバイス間の転送が無効になっているため、これらのデータがクラウドのバックアップや別のスマートフォンにコピーされることはありません。KeltKey をアンインストールするか、KeltKey で「ストレージを消去」を使うと、すべてのデータが削除され、それとともに StrongBox または TEE 内の鍵も削除されます。開発者を含め、誰も復元できません。KeltKey で使っているすべてのアカウントに、別の方法でもログインできるようにしておいてください。</string>
     <string name="app_privacy_phone_trash">ゴミ箱に移動したエントリは、30 日後に、または「今すぐ削除」をタップするとすぐに、完全に削除されます。</string>
@@ -428,7 +428,7 @@
     <string name="app_privacy_network_icons_code">コードを保存した後、またはドメインを編集しているときに、ダウンロードのチェックボックスをオンにしたとき</string>
     <string name="app_privacy_network_icons_where">いずれの場合も、ダウンロード先は、ダウンロードを求めた場所に示されたサーバーです。つまり、ダイアログに表示されたサーバー、または確認をスキップした場合はエントリの詳細に表示されたサイトかドメインです。KeltKey は親ドメイン（login.example.com なら example.com）も試すことがあり、ブラウザと同様に、そのサイトが転送する先のサーバーにも接続します。</string>
     <string name="app_privacy_network_assetlinks_heading">アプリの確認</string>
-    <string name="app_privacy_network_assetlinks">アプリ（ブラウザ以外）がパスキーを作成または使用しようとすると、KeltKey は、そのアプリがサイトに属していることを確認するため、サイトのアプリリストをダウンロードしてよいかどうかを尋ねます。「許可」をタップすると、KeltKey は今回リストをダウンロードし、その後も、KeltKey の「設定」タブで許可済みのアプリの確認をリセットするまで、このアプリがこのサイトのパスキーを作成または使用するたびにダウンロードします。リストはファイル https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）です。リダイレクトはたどりません。質問にアプリの名前を表示するため、KeltKey は名前を Android から取得します。その名前は保存せず、ほかのアプリについては何も保存も送信もしません。</string>
+    <string name="app_privacy_network_assetlinks">アプリ（ブラウザ以外）がパスキーを作成または使用しようとすると、KeltKey は、指紋、顔、または画面ロックで確認した後にサイトのアプリリストをダウンロードし、そのアプリがサイトに属していることを確認します。新しいリストにアプリが記載されていない場合、KeltKey はパスキーを作成も使用もしません。KeltKey は各サイトのアプリリストをスマートフォンに保存し、ダウンロードのたびに置き換え、サイトのパスキーをどのアプリに提示するかの判断に使用します。保存されたリストに記載されていないアプリが、お持ちのパスキーを求めた場合、KeltKey はそのアプリに何も提示せず、アプリの名前と、そのアプリが求めたサイトの数を示す通知を表示することがあります。「確認」をタップしてから「ダウンロード」をタップした場合にのみ、KeltKey はそれらのサイトのアプリリストをダウンロードします。リストはファイル https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）です。リダイレクトはたどりません。アプリの名前を表示するため、KeltKey は名前を Android から取得します。その名前は保存しません。お持ちのパスキーを求めたアプリのパッケージ名と署名証明書のフィンガープリントは、「設定とその他のアプリデータ」に記載のとおり保存し、ほかのアプリについては何も保存も送信もしません。</string>
     <string name="app_privacy_passkeys_heading">KeltKey によるパスキーの取り扱い</string>
     <string name="app_privacy_passkeys_key">パスキーの秘密鍵は StrongBox または TEE の内部で作成され、そこから外に出ることはできません。KeltKey でさえ鍵を読み取れないため、鍵をファイルやデータベースに保存したり、ログに記録したり、クリップボードにコピーしたりすることはできません。</string>
     <string name="app_privacy_passkeys_counter">ログインのたびに、サイトはパスキーの署名カウンタを受け取り、このパスキーがそのサイトで何回使われたかを知ることができます。カウンタはパスキーごとに別々なので、サイトがカウンタを使ってパスキー同士を結び付けることはできません。</string>
@@ -454,7 +454,7 @@
     <string name="app_privacy_controller_self">KeltKey をご自身でインストールして、個人的に、またはご自身の事業のために使用する場合、使い方を決めるのはご自身だけです。個人的な使用には GDPR は適用されません。ご自身の事業のための使用では、ご自身が管理者となります。</string>
     <string name="app_privacy_controller_org">KeltKey を組織（たとえば勤務先）のために使用する場合、その使用について GDPR 上の責任を負うのはその組織です。その組織のプライバシー情報を組織に確認してください。</string>
     <string name="app_privacy_changes_heading">変更</string>
-    <string name="app_privacy_updated">最終更新日：2026年11月26日</string>
+    <string name="app_privacy_updated">最終更新日：2026年12月1日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">許可</string>
@@ -475,22 +475,48 @@
     <string name="after_save_also">このコードからさらに：</string>
     <string name="after_save_skip">スキップ</string>
     <string name="after_save_apply">適用</string>
-    <string name="app_check_title">%1$s のアプリリストをダウンロードしますか？</string>
-    <string name="app_check_body">アプリ「%1$s」が %2$s のパスキーを使用しようとしています。このアプリが %2$s に属していることを確認するため、KeltKey は今回と、今後このアプリがこのサイトのパスキーを作成または使用するたびに、%2$s のアプリリストをダウンロードします。</string>
-    <string name="app_check_question">今回と今後、許可しますか？</string>
     <string name="settings_icons_heading">サイトのアイコン</string>
     <string name="settings_icon_taps_explanation">パスキーまたはコードの詳細でサイトのアイコンをタップすると、%1$s はそのサイトから現在のアイコンをダウンロードします。このスイッチがオンの場合は、先に確認を求めます。</string>
     <string name="settings_icon_taps_toggle">サイトのアイコンをダウンロードする前に確認する</string>
     <string name="settings_icons_missing">サイトのアイコンがないパスキー：%d</string>
-    <string name="settings_app_checks_heading">アプリの確認</string>
-    <string name="settings_app_checks_explanation">アプリ（ブラウザ以外）がパスキーを使用しようとすると、%1$s はサイトとアプリの組み合わせごとに一度、そのサイトのアプリリストをダウンロードしてよいかどうかを尋ねます。その後は、そのアプリがそのサイトのパスキーを作成または使用するたびにリストをダウンロードします。「リセット」をタップすると、%1$s はすべてのアプリについて改めて尋ねます。</string>
-    <string name="settings_app_checks_label">許可済みのアプリの確認</string>
-    <string name="settings_app_checks_reset">リセット</string>
-    <string name="settings_app_checks_reset_a11y">許可済みのアプリの確認をリセット</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">このスマートフォンの Trusted Execution Environment（TEE）をテストしています…</string>
     <string name="tee_gate_heading">TEE を利用できません</string>
     <string name="tee_gate">%1$s は、パスキーと TOTP コードの秘密鍵を安全に保管するために、このスマートフォンの Trusted Execution Environment（TEE）を必要とします。このスマートフォンでは、%1$s が起動時に実行するテストに TEE が合格しなかったため、%1$s を使用できません。</string>
     <string name="tee_gate_hint">%1$s は、スマートフォンの再起動後など、次回の起動時にもう一度テストを実行します。テストが引き続き失敗する場合は、Android のアップデートを確認するか、スマートフォンの TEE が Android の要件どおりに動作するかどうかをスマートフォンのメーカーにお問い合わせください。</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">ログインして %1$s の最新のアプリリストをダウンロード</string>
+    <string name="prompt_create_app_title">パスキーを作成して %1$s のアプリリストをダウンロード</string>
+    <string name="app_check_downloading">%1$s のアプリリストをダウンロードしています…</string>
+    <string name="app_check_notification_channel">アプリからのパスキーのリクエスト</string>
+    <plurals name="app_check_notification">
+        <item quantity="other">「%1$s」が %2$d 件のサイトでパスキーを使用しようとしています。</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="other">「%1$s」が %2$d 件を超えるサイトでパスキーを使用しようとしています。</item>
+    </plurals>
+    <string name="app_check_notification_action">確認</string>
+    <string name="app_check_dialog_title">「%1$s」がパスキーを使用しようとしています</string>
+    <string name="app_check_dialog_hint">複数のサイトのパスキーを求めるアプリはまれです。「%1$s」がこれらの各サイトを使用することが想定どおりかどうか確認してください。</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="other">「%1$s」が %2$d 件のサイトのパスキーを求めました。このアプリは、どのアカウントをお持ちかを探っている可能性があります。心当たりがない場合は、アンインストールをご検討ください。</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="other">「%1$s」が %2$d 件を超えるサイトのパスキーを求めました。このアプリは、どのアカウントをお持ちかを探っている可能性があります。心当たりがない場合は、アンインストールをご検討ください。</item>
+    </plurals>
+    <string name="app_check_dialog_body">「%1$s」が下記のサイトでパスキーを使用できるようにするため、%2$s は各サイトのアプリリストをダウンロードし、そのリストに「%1$s」が記載されていることを確認します。%2$s はリストをスマートフォンに保存し、アプリがサイトのパスキーを使用するたびに、そのサイトのリストを再度ダウンロードします。サイトのアプリリストは、そのサイト上のファイル /.well-known/assetlinks.json です。</string>
+    <string name="reject">拒否</string>
+    <string name="app_check_result_ok">「%1$s」が %2$s のパスキーを使用できるようになりました。</string>
+    <string name="app_check_result_refused">%1$s は「%2$s」を自身のアプリとして記載していません。</string>
+    <string name="notifications_step_heading">通知</string>
+    <string name="notifications_step_text">アプリがパスキーを求めたときに %1$s からお知らせできるよう、通知を許可してください。</string>
+    <string name="not_now">後で</string>
+    <string name="settings_notifications_on">通知は有効です。</string>
+    <string name="settings_notifications_off">通知は無効です。アプリがパスキーを求めても、%1$s からお知らせできません。</string>
+    <string name="settings_notifications_enable">通知を有効にする</string>
+    <string name="settings_notifications_explanation">%1$s は、アプリがパスキーを求めたときにお知らせするために通知を必要とします。</string>
+    <string name="settings_open_notification_settings">通知設定を開く</string>
+    <string name="nav_settings_notifications_off">設定、通知は無効になっています</string>
 </resources>

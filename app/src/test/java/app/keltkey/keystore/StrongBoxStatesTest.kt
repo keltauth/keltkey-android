@@ -110,4 +110,38 @@ class StrongBoxStatesTest {
         }
         assertTrue(transientInChain(e, answers))
     }
+
+    // --- expiredInChain (app-check-on-use T6)
+
+    /** `KeyStoreException.ERROR_KEY_OPERATION_EXPIRED`; the framework class is not available in JVM tests. */
+    private val operationExpired = 15
+
+    private class Coded(val code: Int, cause: Throwable? = null) : Exception(cause)
+
+    /** [depth] levels in all; the innermost carries [code]. */
+    private fun codedChain(depth: Int, code: Int): Throwable {
+        var t: Throwable = Coded(code)
+        repeat(depth - 1) { t = RuntimeException(t) }
+        return t
+    }
+
+    private val codeOf: (Throwable) -> Int? = { (it as? Coded)?.code }
+
+    @Test
+    fun expiredInChain_depth0And5() {
+        assertTrue(expiredInChain(Coded(operationExpired), operationExpired, codeOf))
+        assertTrue(expiredInChain(codedChain(6, operationExpired), operationExpired, codeOf))
+    }
+
+    @Test
+    fun expiredInChain_notAtDepth6() {
+        assertFalse(expiredInChain(codedChain(7, operationExpired), operationExpired, codeOf))
+    }
+
+    @Test
+    fun expiredInChain_otherCodesAndNull() {
+        assertFalse(expiredInChain(Coded(4), operationExpired, codeOf))
+        assertFalse(expiredInChain(RuntimeException(IllegalStateException()), operationExpired, codeOf))
+        assertFalse(expiredInChain(Coded(operationExpired), operationExpired) { null })
+    }
 }

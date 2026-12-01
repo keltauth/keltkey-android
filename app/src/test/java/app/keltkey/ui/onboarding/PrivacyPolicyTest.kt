@@ -238,6 +238,24 @@ class PrivacyPolicyTest {
         }
     }
 
+    /**
+     * The policy names the labels the user taps and the section it points to (app-check-on-use §9.2): in `values/` and
+     * every registered folder, `app_privacy_network_assetlinks` quotes the folder's `app_check_notification_action`,
+     * `download` and `app_privacy_phone_settings_heading` verbatim.
+     */
+    @Test
+    fun appCheckPolicyQuotesItsLabelsInEveryFolder() {
+        for (folder in listOf("values") + registeredFolders()) {
+            val texts = strings(folder)
+            fun text(key: String) = texts[key] ?: throw AssertionError("$folder: missing $key")
+            val policy = text("app_privacy_network_assetlinks")
+            for (key in listOf("app_check_notification_action", "download", "app_privacy_phone_settings_heading")) {
+                val quoted = text(key)
+                assertTrue("$folder: app_privacy_network_assetlinks does not quote $key \"$quoted\"", quoted in policy)
+            }
+        }
+    }
+
     /** The XML text content of [shownKeys] in [folder]'s `strings.xml`, in that order. */
     private fun shownTexts(folder: String): List<String> {
         val texts = strings(folder)

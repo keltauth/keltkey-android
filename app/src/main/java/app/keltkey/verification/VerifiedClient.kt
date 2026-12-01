@@ -13,4 +13,9 @@ class VerifiedClient(
      * (design §3). Such a caller applies the RP's attestation preference itself.
      */
     val callerIsWebAuthnClient: Boolean,
+    /**
+     * The native caller's signing-certificate SHA-256, checked against the site's app list after the biometric
+     * confirmation (app-check-on-use T4, T5); null for a browser.
+     */
+    val certSha256: ByteArray? = null,
 )

@@ -33,6 +33,7 @@ import app.keltkey.data.displayUser
 import app.keltkey.data.inTrash
 import app.keltkey.keystore.TeeGateState
 import app.keltkey.verification.isRpIdAllowed
+import app.keltkey.verification.singleSignerSha256
 import app.keltkey.webauthn.json.CreationOptions
 import app.keltkey.webauthn.json.RequestOptions
 import app.keltkey.webauthn.json.RpIdValidator
@@ -44,6 +45,11 @@ import java.time.Instant
  * requests get entries; every other option type is ignored. Both queries run on the IO scope: the
  * create query reads the welcome acceptance (welcome-gate-info-page T3), and both read the TEE gate
  * (tee-hardware-gate M5, T9), which answers nothing while it is closed.
+ *
+ * A native caller sees a site's passkeys only when the site's cached app list names it (app-check-on-use M1, T7);
+ * otherwise it gets nothing, byte for byte the answer for a site without a passkey, sent before the site's rows are
+ * read, and the notifier runs only afterwards (M2). The entries set neither `isAutoSelectAllowed` nor
+ * `BiometricPromptData` (M9): the selection activity must always run, because it performs the use-time app check.
  */
 class KeltKeyCredentialProviderService : CredentialProviderService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -121,30 +127,79 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
             // Never lets the purge break the listing (passkey-trash M10, §5.3).
             runCatching { appContainer.trashPurge.runAsync() }
                 .onFailure { Log.w(TAG, "Service: trash purge not started", it) }
-            try {
-                callback.onResult(BeginGetCredentialResponse(credentialEntries = entriesFor(request)))
+            val listing = try {
+                entriesFor(request)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Service: listing credentials failed", e)
                 callback.onError(GetCredentialUnknownException("KeltKey could not read its credentials"))
+                return@launch
+            }
+            try {
+                callback.onResult(BeginGetCredentialResponse(credentialEntries = listing.entries))
+            } catch (e: Exception) {
+                Log.e(TAG, "Service: answering the sign-in request failed", e)
+                return@launch
+            }
+            // After the answer, so neither the answer nor its timing depends on a passkey existing (M2).
+            // Never onError after onResult: a failure here is only logged.
+            val unnamed = listing.unnamed
+            if (unnamed != null && unnamed.requests.isNotEmpty()) {
+                runCatching {
+                    appContainer.appCheckNotifier.afterUnnamedQuery(unnamed.packageName, unnamed.certSha256, unnamed.requests)
+                }.onFailure { Log.w(TAG, "AppCheck: notification failed", it) }
             }
         }
         cancellationSignal.setOnCancelListener { job.cancel() }
     }
 
-    private suspend fun entriesFor(request: BeginGetCredentialRequest): List<CredentialEntry> {
+    /** The sites an unnamed native caller asked for, handed to the notifier after the answer (§4). */
+    private class Unnamed(val packageName: String, val certSha256: ByteArray, val requests: List<AppCheckNotifier.UnnamedRequest>)
+
+    private class QueryResult(val entries: List<CredentialEntry>, val unnamed: Unnamed?)
+
+    private suspend fun entriesFor(request: BeginGetCredentialRequest): QueryResult {
         val container = appContainer
-        val unnamed = getString(R.string.unnamed_account)
+        val unnamedAccount = getString(R.string.unnamed_account)
         val icon = Icon.createWithResource(this, R.mipmap.ic_launcher)
         val entries = mutableListOf<CredentialEntry>()
+        // The caller's facts, once per request (app-check-on-use §4, T7).
+        val info = request.callingAppInfo
+        val hasCallingInfo = info != null
+        val originPopulated = info?.isOriginPopulated() == true
+        val certSha256 = if (info != null && !originPopulated) singleSignerSha256(info) else null
+        val requests = mutableListOf<AppCheckNotifier.UnnamedRequest>()
+        var noInfoLogged = false
         for (option in request.beginGetCredentialOptions) {
             if (option !is BeginGetPublicKeyCredentialOption) continue
             // Lenient, display-only rpId resolution; the selection phase verifies the caller.
             val parsed = runCatching { RequestOptions.parse(option.requestJson) }.getOrNull() ?: continue
-            val browserHost = originHost(request.callingAppInfo, container.allowlist.json)
+            val browserHost = originHost(info, container.allowlist.json)
             val rpId = parsed.rpId ?: browserHost ?: continue
             if (!rpIdAllowed(rpId, browserHost)) continue
+
+            // Read only for a native caller with one signer: the cache, no network (M1).
+            val cachedAllows = info != null && !originPopulated && certSha256 != null &&
+                container.appCheck.cachedAllows(rpId, info.packageName, certSha256)
+            when (queryListing(hasCallingInfo, originPopulated, certSha256 != null, cachedAllows)) {
+                Listing.LIST -> Unit
+                Listing.NOTHING -> {
+                    if (info == null) {
+                        if (!noInfoLogged) Log.i(TAG, "Service: no callingAppInfo; native caller cannot be checked")
+                        noInfoLogged = true
+                    } else {
+                        Log.i(TAG, "Service: ${info.packageName} has not exactly one signer; no entry")
+                    }
+                    continue
+                }
+                Listing.NOTHING_NOTIFY_IF_HELD -> {
+                    // No row is read before the answer (M2).
+                    Log.i(TAG, "Service: ${info?.packageName} not named by $rpId's cached list; no entry")
+                    requests += AppCheckNotifier.UnnamedRequest(rpId, parsed.allowCredentialIds)
+                    continue
+                }
+            }
 
             val rows = container.repository.findByRpId(rpId)
                 .filter { !it.inTrash } // ghosts are never offered, purge or not (passkey-trash M11)
@@ -156,8 +211,10 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
                 .filter { parsed.allowCredentialIds.isEmpty() || it.credentialId in parsed.allowCredentialIds }
 
             rows.mapTo(entries) { row ->
+                // Never setIsAutoSelectAllowed(true) nor setBiometricPromptData(…) (app-check-on-use M9): the use-time
+                // app check in the selection activity depends on the activity always running.
                 PublicKeyCredentialEntry.Builder(
-                    this, row.displayUser(unnamed), PendingIntents.get(this, row.credentialId), option,
+                    this, row.displayUser(unnamedAccount), PendingIntents.get(this, row.credentialId), option,
                 )
                     .setDisplayName(row.userDisplayName.ifBlank { null })
                     .setLastUsedTime(row.lastUsedAt?.let(Instant::ofEpochMilli))
@@ -165,7 +222,12 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
                     .build()
             }
         }
-        return entries
+        val unnamed = if (info != null && certSha256 != null && requests.isNotEmpty()) {
+            Unnamed(info.packageName, certSha256, requests)
+        } else {
+            null
+        }
+        return QueryResult(entries, unnamed)
     }
 
     private fun originHost(info: CallingAppInfo?, allowlist: String): String? = runCatching {

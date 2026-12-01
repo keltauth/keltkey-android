@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Mantén tu administrador de contraseñas como “Servicio preferido”.\n2. Activa %1$s en “Servicios adicionales”.</string>
     <string name="open_passkey_settings">Abrir configuración de llaves de acceso</string>
     <string name="settings_fallback">Abre Configuración › Contraseñas, llaves de acceso y cuentas.</string>
-    <string name="status_enabled">Activado.</string>
-    <string name="status_disabled">Desactivado. Activa %1$s en la configuración de llaves de acceso de Android.</string>
-    <string name="status_unknown">Estado desconocido: asegúrate de que %1$s esté activado en la configuración de llaves de acceso de Android.</string>
+    <string name="status_enabled">Llaves de acceso activadas.</string>
+    <string name="status_disabled">Llaves de acceso desactivadas. Activa %1$s en la configuración de llaves de acceso de Android.</string>
+    <string name="status_unknown">Llaves de acceso: estado desconocido. Asegúrate de que %1$s esté activado en la configuración de llaves de acceso de Android.</string>
     <string name="onboarding_service_limit">Android solo permite un número limitado de servicios activados (normalmente 5, incluido el servicio preferido). Si no puedes activar KeltKey, desactiva algún servicio que no uses.</string>
     <string name="onboarding_not_preferred">No configures %1$s como servicio preferido: no puede autocompletar contraseñas.</string>
     <string name="onboarding_create_heading">Crear una llave de acceso en este teléfono</string>
@@ -444,7 +444,7 @@
     <string name="app_privacy_phone_codes_heading">Datos de los códigos</string>
     <string name="app_privacy_phone_codes">Para un código TOTP, KeltKey guarda los siguientes datos en tu teléfono, fuera del StrongBox o del TEE: el emisor, el nombre de la cuenta, el nombre, el dominio y el ícono, la configuración del código (algoritmo, dígitos, período), cómo se agregó (cámara, galería, compartido, ingresado o importado), si su clave se guarda en el StrongBox o el TEE, y las mismas tres fechas que para una llave de acceso.</string>
     <string name="app_privacy_phone_settings_heading">Configuración y otros datos de la app</string>
-    <string name="app_privacy_phone_settings">KeltKey también guarda tu configuración y algunos estados propios: el texto que confirmaste al configurar KeltKey y cuándo, si ya ha pedido acceso a la cámara, la compilación de Android de tu teléfono, si StrongBox funciona en tu teléfono, cuándo debe borrar del portapapeles un código copiado, si pide confirmación antes de descargar un ícono de sitio web, para qué sitios web y apps permitiste a KeltKey descargar la lista de apps del sitio web y si se crearon llaves de acceso desde la última vez que avisó de nuevas llaves de acceso sin ícono de sitio web.</string>
+    <string name="app_privacy_phone_settings">KeltKey también guarda tu configuración y algunos estados propios: el texto que confirmaste al configurar KeltKey y cuándo, si ya pidió acceso a la cámara y permiso para mostrar notificaciones, la compilación de Android de tu teléfono, si StrongBox funciona en tu teléfono, cuándo debe borrar del portapapeles un código copiado, si pide confirmación antes de descargar un ícono de sitio web, la última lista de apps que descargó de cada sitio web, qué apps pidieron llaves de acceso que tienes, para qué sitios web y cuándo, hasta que las verifiques o las rechaces (para poder mostrar una notificación por app, permitirte verificar una app así y advertirte sobre una app que pide llaves de muchos sitios web), y si se crearon llaves de acceso desde la última vez que avisó de nuevas llaves de acceso sin ícono de sitio web.</string>
     <string name="app_privacy_phone_deletion_heading">Copia de seguridad y eliminación</string>
     <string name="app_privacy_phone_backup">La copia de seguridad de apps y la transferencia a otro dispositivo están desactivadas para KeltKey, así que ninguno de estos datos se copia a una copia de seguridad en la nube ni a otro teléfono. Si desinstalas KeltKey o usas “Liberar espacio de almacenamiento” en la app, se eliminan todos y, con ellos, las claves en el StrongBox o el TEE. Nadie puede recuperarlas, ni siquiera el desarrollador. Por eso, asegúrate de que puedes acceder de otra forma a cada cuenta que usas con KeltKey.</string>
     <string name="app_privacy_phone_trash">Una entrada que mueves a la papelera se elimina definitivamente al cabo de 30 días, o de inmediato si presionas “Eliminar ahora”.</string>
@@ -457,7 +457,7 @@
     <string name="app_privacy_network_icons_code">marcas la casilla de descarga después de guardar un código o al editar su dominio</string>
     <string name="app_privacy_network_icons_where">En cada uno de estos casos, la descarga va al servidor indicado donde la solicitas: en el cuadro de diálogo o, si omitiste la confirmación, el sitio web o el dominio que se muestra en los detalles de la entrada. KeltKey también puede probar su dominio principal (example.com para login.example.com) y, como haría un navegador, cualquier servidor al que ese sitio web lo remita.</string>
     <string name="app_privacy_network_assetlinks_heading">Comprobación de una app</string>
-    <string name="app_privacy_network_assetlinks">Cuando una app (no un navegador) quiere crear o usar una llave de acceso, KeltKey pregunta si puede descargar la lista de apps del sitio web para comprobar que la app pertenece al sitio web. Si presionas “Permitir”, KeltKey descarga la lista ahora y cada vez que esta app crea o usa una llave de acceso para este sitio web, hasta que restablezcas las comprobaciones de apps permitidas en la pestaña Configuración de KeltKey. La lista es el archivo https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); no se siguen las redirecciones. Para mostrarte el nombre de la app en la pregunta, KeltKey lo obtiene de Android; no guarda el nombre, y no guarda ni envía nada sobre tus demás apps.</string>
+    <string name="app_privacy_network_assetlinks">Cuando una app (no un navegador) quiere crear o usar una llave de acceso, KeltKey descarga la lista de apps del sitio web después de que confirmas con tu huella dactilar, tu rostro o el bloqueo de pantalla, para comprobar que la app pertenece al sitio web; si la nueva lista no incluye la app, KeltKey no crea ni usa la llave de acceso. KeltKey guarda la lista de apps de cada sitio web en tu teléfono, la reemplaza en cada descarga y la usa para decidir a qué apps les ofrece las llaves de acceso de un sitio web. Cuando una app que la lista guardada no incluye pide una llave de acceso que tienes, KeltKey no le ofrece nada y puede mostrarte una notificación que indica la app y la cantidad de sitios web para los que pidió llaves; KeltKey solo descarga las listas de apps de esos sitios web si presionas “Verificar” y luego “Descargar”. La lista es el archivo https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); no se siguen las redirecciones. Para mostrarte el nombre de la app, KeltKey lo obtiene de Android; no guarda el nombre. Guarda el nombre del paquete y la huella digital del certificado de firma de una app que pidió una llave de acceso que tienes, como se describe en “Configuración y otros datos de la app”, y no guarda ni envía nada sobre tus demás apps.</string>
     <string name="app_privacy_passkeys_heading">Cómo trata KeltKey las llaves de acceso</string>
     <string name="app_privacy_passkeys_key">La clave privada de una llave de acceso se crea dentro del StrongBox o del TEE y nunca puede salir de ahí. Ni siquiera KeltKey puede leerla, así que no se puede guardar en ningún archivo ni base de datos, registrar en un log ni copiar al portapapeles.</string>
     <string name="app_privacy_passkeys_counter">En cada acceso, el sitio web recibe el contador de firmas de la llave de acceso, que le indica cuántas veces se ha usado esa llave de acceso con él. Cada llave de acceso tiene su propio contador, así que los sitios web no pueden vincular tus llaves de acceso a través de él.</string>
@@ -483,7 +483,7 @@
     <string name="app_privacy_controller_self">Si instalas y usas KeltKey tú mismo, de forma privada o para tu propia actividad profesional, solo tú decides cómo se usa. Para el uso privado no se aplica el RGPD; para tu propia actividad profesional, tú eres el responsable del tratamiento.</string>
     <string name="app_privacy_controller_org">Si usas KeltKey para una organización, por ejemplo para tu empleador, esa organización es responsable de ese uso según el RGPD. Pídele su información sobre privacidad.</string>
     <string name="app_privacy_changes_heading">Cambios</string>
-    <string name="app_privacy_updated">Última actualización: 26 de noviembre de 2026</string>
+    <string name="app_privacy_updated">Última actualización: 1 de diciembre de 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permitir</string>
@@ -506,22 +506,56 @@
     <string name="after_save_also">También de este código:</string>
     <string name="after_save_skip">Omitir</string>
     <string name="after_save_apply">Aplicar</string>
-    <string name="app_check_title">¿Descargar la lista de apps de %1$s?</string>
-    <string name="app_check_body">La app “%1$s” quiere usar una llave de acceso para %2$s. Para comprobar que esta app pertenece a %2$s, KeltKey descarga la lista de apps de %2$s, ahora y cada vez que esta app cree o use una llave de acceso para este sitio web.</string>
-    <string name="app_check_question">¿Permitirlo ahora y en el futuro?</string>
     <string name="settings_icons_heading">Íconos de sitios web</string>
     <string name="settings_icon_taps_explanation">Cuando presionas el ícono del sitio web en los detalles de una llave de acceso o de un código, %1$s descarga el ícono actual de ese sitio web. Con esta opción activada, primero pide confirmación.</string>
     <string name="settings_icon_taps_toggle">Pedir confirmación antes de descargar un ícono de sitio web</string>
     <string name="settings_icons_missing">Llaves de acceso sin ícono de sitio web: %d</string>
-    <string name="settings_app_checks_heading">Comprobaciones de apps</string>
-    <string name="settings_app_checks_explanation">Cuando una app (no un navegador) quiere usar una llave de acceso, %1$s pregunta una vez por sitio web y app si puede descargar la lista de apps de ese sitio web. Después descarga la lista cada vez que esa app crea o usa una llave de acceso para el sitio web. “Restablecer” hace que %1$s vuelva a preguntar para cada app.</string>
-    <string name="settings_app_checks_label">Comprobaciones de apps permitidas</string>
-    <string name="settings_app_checks_reset">Restablecer</string>
-    <string name="settings_app_checks_reset_a11y">Restablecer las comprobaciones de apps permitidas</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Probando el entorno de ejecución confiable (TEE) de este teléfono…</string>
     <string name="tee_gate_heading">TEE no disponible</string>
     <string name="tee_gate">%1$s necesita el entorno de ejecución confiable (TEE) de este teléfono para guardar de forma segura las claves criptográficas de las llaves de acceso y de los códigos TOTP. En este teléfono, el TEE no superó la prueba que %1$s hace al iniciarse, así que no se puede usar %1$s.</string>
     <string name="tee_gate_hint">%1$s vuelve a hacer la prueba la próxima vez que se inicia, por ejemplo, después de que reinicies el teléfono. Si la prueba sigue fallando, busca actualizaciones de Android o pregunta al fabricante del teléfono si su TEE funciona como exige Android.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Acceder y descargar la lista de apps actual de %1$s</string>
+    <string name="prompt_create_app_title">Crear llave de acceso y descargar la lista de apps de %1$s</string>
+    <string name="app_check_downloading">Descargando la lista de apps de %1$s…</string>
+    <string name="app_check_notification_channel">Solicitudes de llaves de acceso de apps</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">“%1$s” quiere usar llaves de acceso para %2$d sitio web.</item>
+        <item quantity="many">“%1$s” quiere usar llaves de acceso para %2$d de sitios web.</item>
+        <item quantity="other">“%1$s” quiere usar llaves de acceso para %2$d sitios web.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">“%1$s” quiere usar llaves de acceso para más de %2$d sitio web.</item>
+        <item quantity="many">“%1$s” quiere usar llaves de acceso para más de %2$d de sitios web.</item>
+        <item quantity="other">“%1$s” quiere usar llaves de acceso para más de %2$d sitios web.</item>
+    </plurals>
+    <string name="app_check_notification_action">Verificar</string>
+    <string name="app_check_dialog_title">“%1$s” quiere usar llaves de acceso</string>
+    <string name="app_check_dialog_hint">Es poco común que una app pida llaves de acceso de más de un sitio web. Asegúrate de que esperas que “%1$s” use cada uno de estos sitios web.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">“%1$s” pidió llaves de acceso de %2$d sitio web. Es posible que esté intentando averiguar qué cuentas tienes. Si no lo esperabas, considera desinstalar la app.</item>
+        <item quantity="many">“%1$s” pidió llaves de acceso de %2$d de sitios web. Es posible que esté intentando averiguar qué cuentas tienes. Si no lo esperabas, considera desinstalar la app.</item>
+        <item quantity="other">“%1$s” pidió llaves de acceso de %2$d sitios web. Es posible que esté intentando averiguar qué cuentas tienes. Si no lo esperabas, considera desinstalar la app.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">“%1$s” pidió llaves de acceso de más de %2$d sitio web. Es posible que esté intentando averiguar qué cuentas tienes. Si no lo esperabas, considera desinstalar la app.</item>
+        <item quantity="many">“%1$s” pidió llaves de acceso de más de %2$d de sitios web. Es posible que esté intentando averiguar qué cuentas tienes. Si no lo esperabas, considera desinstalar la app.</item>
+        <item quantity="other">“%1$s” pidió llaves de acceso de más de %2$d sitios web. Es posible que esté intentando averiguar qué cuentas tienes. Si no lo esperabas, considera desinstalar la app.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Para que “%1$s” pueda usar tus llaves de acceso en los sitios web de abajo, %2$s descarga la lista de apps de cada sitio web y verifica que incluya “%1$s”. %2$s guarda las listas en tu teléfono y vuelve a descargar la lista de un sitio web cada vez que una app usa una llave de acceso para ese sitio web. La lista de apps de un sitio web es el archivo /.well-known/assetlinks.json de ese sitio web.</string>
+    <string name="reject">Rechazar</string>
+    <string name="app_check_result_ok">“%1$s” ya puede usar tu llave de acceso para %2$s.</string>
+    <string name="app_check_result_refused">%1$s no incluye “%2$s” como app propia.</string>
+    <string name="notifications_step_heading">Notificaciones</string>
+    <string name="notifications_step_text">Permite las notificaciones para que %1$s pueda avisarte cuando una app pida una llave de acceso.</string>
+    <string name="not_now">Ahora no</string>
+    <string name="settings_notifications_on">Notificaciones activadas.</string>
+    <string name="settings_notifications_off">Notificaciones desactivadas. %1$s no puede avisarte cuando una app pida una llave de acceso.</string>
+    <string name="settings_notifications_enable">Activar notificaciones</string>
+    <string name="settings_notifications_explanation">%1$s necesita las notificaciones para poder avisarte cuando una app pida una llave de acceso.</string>
+    <string name="settings_open_notification_settings">Abrir configuración de notificaciones</string>
+    <string name="nav_settings_notifications_off">Configuración, notificaciones desactivadas</string>
 </resources>

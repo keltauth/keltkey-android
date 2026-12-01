@@ -22,6 +22,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.padding
@@ -41,7 +42,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,6 +92,7 @@ import app.keltkey.data.TotpEntity
 import app.keltkey.data.displayUser
 import app.keltkey.keystore.StrongBoxState
 import app.keltkey.keystore.TeeGateState
+import app.keltkey.provider.AppCheckNotifier
 import app.keltkey.provider.BiometricAuth
 import app.keltkey.provider.KeltKeyCredentialProviderService
 import app.keltkey.provider.ProviderErrors
@@ -115,6 +116,8 @@ import app.keltkey.ui.credentials.CredentialListViewModel
 import app.keltkey.ui.credentials.CredentialsRoute
 import app.keltkey.ui.credentials.PasskeyAction
 import app.keltkey.ui.credentials.PasskeyIconOfferDialog
+import app.keltkey.ui.appcheck.AppCheckDialog
+import app.keltkey.ui.appcheck.AppCheckViewModel
 import app.keltkey.ui.credentials.PasskeyIconOfferViewModel
 import app.keltkey.ui.credentials.missingCount
 import app.keltkey.ui.credentials.ProviderOffCard
@@ -126,17 +129,23 @@ import app.keltkey.ui.onboarding.InfoScreen
 import app.keltkey.ui.onboarding.InfoTab
 import app.keltkey.ui.onboarding.MainView
 import app.keltkey.ui.onboarding.NoCredentialManagerScreen
+import app.keltkey.ui.onboarding.NotificationsAction
+import app.keltkey.ui.onboarding.NotificationsStepScreen
 import app.keltkey.ui.onboarding.ProviderState
 import app.keltkey.ui.onboarding.ScreenLockScreen
 import app.keltkey.ui.onboarding.SetupScreen
 import app.keltkey.ui.onboarding.TeeGateScreen
 import app.keltkey.ui.onboarding.WelcomeScreen
+import app.keltkey.ui.onboarding.afterGates
 import app.keltkey.ui.onboarding.backTarget
 import app.keltkey.ui.onboarding.gateScreen
 import app.keltkey.ui.onboarding.isGate
 import app.keltkey.ui.onboarding.navigationViews
+import app.keltkey.ui.onboarding.notificationsAction
+import app.keltkey.ui.onboarding.notificationsStepPending
 import app.keltkey.ui.onboarding.showOffBadge
 import app.keltkey.ui.onboarding.showOffCard
+import app.keltkey.ui.onboarding.showSettingsBadge
 import app.keltkey.ui.onboarding.shownScreen
 import app.keltkey.ui.onboarding.shownView
 import app.keltkey.ui.onboarding.startScreen
@@ -147,8 +156,9 @@ import app.keltkey.ui.theme.KeltKeyTheme
 /**
  * Launcher and provider settings activity: the gates in the order TEE gate (tee-hardware-gate M4), blocking
  * screen for phones without a Credential Manager, screen lock, Welcome, setup step (setup-settings-info-tabs M2, T2), then the
- * main screen with its Passkeys, Codes and Settings tabs and their bottom navigation bar, opened on the
- * start view (M6, M7, M19, T3; totp-codes T14), and the Info page.
+ * one-time notifications step (app-check-on-use T11), then the main screen with its Passkeys, Codes and Settings tabs
+ * and their bottom navigation bar, opened on the start view (M6, M7, M19, T3; totp-codes T14), the Info page, and the
+ * Check dialog of KeltKey's notification (app-check-on-use T10).
  */
 class MainActivity : FragmentActivity() {
     private var acceptance by mutableStateOf<Acceptance?>(null)
@@ -162,8 +172,24 @@ class MainActivity : FragmentActivity() {
     /** *Confirm before downloading a site icon* (network-on-request M3): read in [onCreate], written by [updateConfirmIconTapDownloads]. */
     private var confirmIconTapDownloads by mutableStateOf(true)
 
-    /** The number of allowed app checks (network-on-request M5): read in [onCreate] and [onResume], after a provider activity may have added one. */
-    private var appChecksAllowed by mutableIntStateOf(0)
+    /**
+     * Whether KeltKey may show notifications (app-check-on-use M7, T11): read in [onCreate], [onResume] (a return
+     * from the system settings) and when the permission result arrives.
+     */
+    private var notificationsOn by mutableStateOf(false)
+
+    /** Whether the notifications step was answered (app-check-on-use T11): read in [onCreate] and [onResume]. */
+    private var notificationsPrompted by mutableStateOf(false)
+
+    /**
+     * The one request for `POST_NOTIFICATIONS`, shared by the notifications step and *Turn on notifications*
+     * (app-check-on-use T11). The step stays on screen until the result arrives.
+     */
+    private val notificationsRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationsPrompted = appContainer.settings.notificationsPrompted
+        notificationsOn = appContainer.appCheckNotifier.isOn()
+        if (!granted) Log.i(TAG, "MainActivity: notification permission denied")
+    }
 
     /** Whether the phone has a screen lock (setup-settings-info-tabs M3, §3.1): read in [onCreate], [onResume] and [handleIncoming]. */
     private var deviceSecure by mutableStateOf(true)
@@ -279,6 +305,16 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** The Check dialog (app-check-on-use T10): activity-scoped, so a rotation keeps it and [handleIncoming] reaches it. */
+    private val appCheckVm: AppCheckViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                val container = appContainer
+                AppCheckViewModel(container.appCheckNotifications, container.appCheck, container.appCheckNotifier)
+            }
+        }
+    }
+
     /** Activity-scoped as [codesVm] (§11.1): `onStop`, the check prompt and `FLAG_SECURE` reach it. */
     private val addVm: AddCodeViewModel by viewModels {
         viewModelFactory {
@@ -304,7 +340,8 @@ class MainActivity : FragmentActivity() {
         acceptance = container.settings.welcomeAcceptance
         sendAttestation = container.settings.sendAttestation
         confirmIconTapDownloads = container.settings.confirmIconTapDownloads
-        appChecksAllowed = container.appCheckPermissions.count()
+        notificationsOn = container.appCheckNotifier.isOn()          // before startScreen reads the step (T11)
+        notificationsPrompted = container.settings.notificationsPrompted
         setupDone = container.settings.providerSetupDone
         totpEnabled = container.settings.totpEnabled
         startViewChoice = container.settings.startView
@@ -332,7 +369,9 @@ class MainActivity : FragmentActivity() {
                 val current = acceptance
                 // Computed only without saved state, i.e. on a fresh start (setup-settings-info-tabs M6, T2);
                 // after a rotation or a process restore the saved request wins, filtered through shownScreen.
-                var requested by rememberSaveable { mutableStateOf(startScreen(gates)) }
+                // The one-time notifications step follows the gates while it is pending (app-check-on-use T11).
+                val stepPending = notificationsStepPending(notificationsPrompted, notificationsOn)
+                var requested by rememberSaveable { mutableStateOf(startScreen(gates, stepPending)) }
                 // Above the screen switch, so a view switch and the Info round trip keep them; saveable, so a
                 // rotation keeps them; never persisted, so a fresh start opens the start view, empty and
                 // collapsed (setup-settings-info-tabs M6, M19, T3; totp-codes M13, T13).
@@ -360,7 +399,6 @@ class MainActivity : FragmentActivity() {
                 var startViewExplained by rememberSaveable { mutableStateOf(false) }
                 var hardwareExplained by rememberSaveable { mutableStateOf(false) }
                 var iconsExplained by rememberSaveable { mutableStateOf(false) }
-                var appChecksExplained by rememberSaveable { mutableStateOf(false) }
                 // Received pictures or links show the Codes view's result, check or import screen (§7.7;
                 // import-confirmation §5.4). Keyed on pending and the import state as well, for a single code or an
                 // export that is ready before CodesRoute is first composed.
@@ -369,6 +407,11 @@ class MainActivity : FragmentActivity() {
                 val importState by addVm.importState.collectAsStateWithLifecycle()
                 val iconOffer by iconOfferVm.offer.collectAsStateWithLifecycle()
                 val iconSites by iconOfferVm.sites.collectAsStateWithLifecycle()
+                // The Check dialog is drawn over the main screen's current tab (app-check-on-use §7.3).
+                val appCheckDialog by appCheckVm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(appCheckDialog != null) {
+                    if (appCheckDialog != null) requested = AppScreen.MAIN
+                }
                 // One Snackbar state for the three main views (network-on-request T19), above the screen switch;
                 // only they draw it, so the icon Snackbar waits on every other screen, its time-out paused.
                 val snackbarHostState = remember { SnackbarHostState() }
@@ -388,14 +431,15 @@ class MainActivity : FragmentActivity() {
                         view = MainView.CODES
                     }
                 }
-                val screen = shownScreen(requested, gates)
+                val screen = shownScreen(requested, gates, stepPending)
                 // The only way the main screen reads view: never Codes while TOTP codes are off (setup-settings-info-tabs M17, T3).
                 val shown = shownView(view, totpEnabled)
                 // While a gate is shown, the start view is what follows the last gate, also when the screen-lock
-                // gate interrupts a session (setup-settings-info-tabs M6, T2).
+                // gate interrupts a session (setup-settings-info-tabs M6, T2); the notifications step comes first
+                // while it is pending (app-check-on-use T11).
                 LaunchedEffect(screen) {
                     if (isGate(screen)) {
-                        requested = AppScreen.MAIN
+                        requested = afterGates(stepPending)
                         view = startView(totpEnabled, startViewChoice)
                         // No add screen outlives the gate (tee-hardware-gate §7.2 for the TEE gate).
                         if (screen == AppScreen.SCREEN_LOCK || screen == AppScreen.TEE_GATE) addVm.leave()
@@ -423,6 +467,8 @@ class MainActivity : FragmentActivity() {
                 // A slot of the three main tabs only (totp-codes T14); no pager, no swipe between the tabs (totp-codes M12).
                 // Its items and their order come from navigationViews (setup-settings-info-tabs M7, M17, §3.2).
                 val offBadge = showOffBadge(providerState, setupDone)
+                // Also while notifications are off (app-check-on-use M7, T11); the card stays about the provider.
+                val settingsBadge = showSettingsBadge(providerState, setupDone, notificationsOn)
                 val navigationBar: @Composable () -> Unit = {
                     NavigationBar {
                         navigationViews(totpEnabled).forEach { item ->
@@ -444,15 +490,19 @@ class MainActivity : FragmentActivity() {
                                     onClick = { view = MainView.SETTINGS },
                                     icon = {
                                         // Visual only: NavigationBarItem clears the icon slot's semantics when it has a label.
-                                        BadgedBox(badge = { if (offBadge) Badge() }) {
+                                        BadgedBox(badge = { if (settingsBadge) Badge() }) {
                                             Icon(Icons.Filled.Settings, contentDescription = null)
                                         }
                                     },
                                     label = {
                                         val settings = stringResource(R.string.nav_settings)
-                                        val spoken = stringResource(R.string.nav_settings_off, stringResource(R.string.product_name))
-                                        // The badge's announcement (setup-settings-info-tabs M12, §3.2).
-                                        Text(settings, Modifier.semantics { if (offBadge) contentDescription = spoken })
+                                        val spoken = if (offBadge) {
+                                            stringResource(R.string.nav_settings_off, stringResource(R.string.product_name))
+                                        } else {
+                                            stringResource(R.string.nav_settings_notifications_off)
+                                        }
+                                        // The badge's announcement (setup-settings-info-tabs M12, §3.2; app-check-on-use M7).
+                                        Text(settings, Modifier.semantics { if (settingsBadge) contentDescription = spoken })
                                     },
                                 )
                             }
@@ -503,6 +553,19 @@ class MainActivity : FragmentActivity() {
                             Log.i(TAG, "MainActivity: provider setup done (status unknown, continued by the user)")
                         },
                     )
+                    AppScreen.NOTIFICATIONS -> NotificationsStepScreen(
+                        onAllow = {
+                            container.settings.notificationsPrompted = true
+                            container.settings.notificationsRequested = true
+                            // The step stays until the result arrives; its callback re-reads both states.
+                            notificationsRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        },
+                        onNotNow = {
+                            container.settings.notificationsPrompted = true
+                            notificationsPrompted = true
+                            Log.i(TAG, "MainActivity: notifications step answered with Not now")
+                        },
+                    )
                     AppScreen.INFO -> InfoScreen(
                         tab = infoTab,
                         onTabChange = { infoTab = it },
@@ -527,6 +590,18 @@ class MainActivity : FragmentActivity() {
                                 onToggleAll = iconOfferVm::toggleAll,
                                 onDownload = iconOfferVm::download,
                                 onDismiss = iconOfferVm::dismiss,
+                            )
+                        }
+                        // Opened only by KeltKey's own notification (app-check-on-use T10).
+                        val checkShown = appCheckDialog
+                        val checkApp = appCheckVm.snapshot
+                        if (checkShown != null && checkApp != null) {
+                            AppCheckDialog(
+                                checkShown,
+                                checkApp.packageName,
+                                onDownload = appCheckVm::download,
+                                onReject = appCheckVm::reject,
+                                onClose = appCheckVm::close,
                             )
                         }
                         when (shown) {
@@ -629,6 +704,9 @@ class MainActivity : FragmentActivity() {
                                 providerState = providerState,
                                 settingsFallbackShown = settingsFallbackShown,
                                 onOpenSettings = ::openProviderSettings,
+                                notificationsOn = notificationsOn,
+                                onTurnOnNotifications = ::turnOnNotifications,
+                                onOpenNotificationSettings = ::openNotificationSettings,
                                 sendAttestation = sendAttestation,
                                 onSendAttestationChange = {
                                     // One process, so the next registration reads the new value (setup-settings-info-tabs R5.3).
@@ -639,12 +717,6 @@ class MainActivity : FragmentActivity() {
                                 onConfirmIconTapDownloadsChange = ::updateConfirmIconTapDownloads,
                                 iconsMissing = iconSites?.let(::missingCount) ?: 0,
                                 onShowIconOffer = iconOfferVm::open,
-                                appChecksAllowed = appChecksAllowed,
-                                onResetAppChecks = {
-                                    container.appCheckPermissions.reset()   // a failed write is logged by the store
-                                    appChecksAllowed = container.appCheckPermissions.count()
-                                    Log.i(TAG, "Settings: app checks reset")
-                                },
                                 totpEnabled = totpEnabled,
                                 onTotpEnabledChange = {
                                     // Neither switch changes view: the user is on the Settings tab (setup-settings-info-tabs M17, §3.1).
@@ -664,8 +736,6 @@ class MainActivity : FragmentActivity() {
                                 onToggleAttestationExplained = { attestationExplained = !attestationExplained },
                                 iconsExplained = iconsExplained,
                                 onToggleIconsExplained = { iconsExplained = !iconsExplained },
-                                appChecksExplained = appChecksExplained,
-                                onToggleAppChecksExplained = { appChecksExplained = !appChecksExplained },
                                 totpExplained = totpExplained,
                                 onToggleTotpExplained = { totpExplained = !totpExplained },
                                 startViewExplained = startViewExplained,
@@ -1231,6 +1301,16 @@ class MainActivity : FragmentActivity() {
                 val text = appContainer.receivedInbox.takeLink() ?: return
                 if (mayReceive()) addVm.receiveLink(text)
             }
+            // KeltKey's notification (app-check-on-use T10): only its random token names a pending list, so this
+            // action from another app opens nothing. Not mayReceive: the check does not depend on TOTP codes.
+            AppCheckNotifier.ACTION_APP_CHECK -> {
+                val gate = gateName(gateScreen(gates))
+                if (gate != null) {
+                    Log.i(TAG, "AppCheck: Check dropped ($gate)")
+                } else {
+                    appCheckVm.open(intent.getStringExtra(AppCheckNotifier.EXTRA_CHECK_TOKEN))
+                }
+            }
         }
     }
 
@@ -1258,16 +1338,19 @@ class MainActivity : FragmentActivity() {
      * TOTP codes are off, each with an INFO log naming the reason (setup-settings-info-tabs T5, §3.1).
      */
     private fun mayReceive(): Boolean {
-        val reason = when (gateScreen(gates)) {
-            AppScreen.TEE_GATE -> "TEE gate"
-            AppScreen.NO_CREDENTIAL_MANAGER -> "no Credential Manager"
-            AppScreen.SCREEN_LOCK -> "no screen lock"
-            AppScreen.WELCOME -> "Welcome not accepted"
-            AppScreen.SETUP -> "setup not finished"
-            else -> if (totpEnabled) null else "TOTP codes turned off"
-        }
+        val reason = gateName(gateScreen(gates)) ?: if (totpEnabled) null else "TOTP codes turned off"
         if (reason != null) Log.i(TAG, "Receive: dropped ($reason)")
         return reason == null
+    }
+
+    /** The log name of a gate screen, null for anything else. */
+    private fun gateName(screen: AppScreen?): String? = when (screen) {
+        AppScreen.TEE_GATE -> "TEE gate"
+        AppScreen.NO_CREDENTIAL_MANAGER -> "no Credential Manager"
+        AppScreen.SCREEN_LOCK -> "no screen lock"
+        AppScreen.WELCOME -> "Welcome not accepted"
+        AppScreen.SETUP -> "setup not finished"
+        else -> null
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -1306,7 +1389,8 @@ class MainActivity : FragmentActivity() {
         providerState = readProviderState()             // never changes `requested` itself; the gate effect does (T2)
         noteSetup()
         readCameraPermission()                          // a return from the settings shows the preview
-        appChecksAllowed = appContainer.appCheckPermissions.count()   // a provider activity may have added one (§7)
+        notificationsOn = appContainer.appCheckNotifier.isOn()        // a return from the notification settings (T11)
+        notificationsPrompted = appContainer.settings.notificationsPrompted
         iconOfferVm.resumed()                           // decides the icon Snackbar at every resume (network-on-request M2, §3.2)
     }
 
@@ -1392,6 +1476,41 @@ class MainActivity : FragmentActivity() {
         )
         camera = state
         return state
+    }
+
+    /**
+     * *Turn on notifications* (app-check-on-use M7, T11): Android's permission dialog while Android still shows it,
+     * else Android's notification settings for KeltKey.
+     */
+    private fun turnOnNotifications() {
+        val action = notificationsAction(
+            granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
+            requested = appContainer.settings.notificationsRequested,
+            showRationale = shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS),
+        )
+        when (action) {
+            NotificationsAction.REQUEST -> {
+                appContainer.settings.notificationsRequested = true
+                notificationsRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            NotificationsAction.OPEN_SETTINGS -> openNotificationSettings()
+        }
+    }
+
+    /**
+     * Android's notification settings for KeltKey, which also show the channel `app_checks` (app-check-on-use §8),
+     * else the App info screen; if neither opens, nothing happens and the status row stays.
+     */
+    private fun openNotificationSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        } catch (e: ActivityNotFoundException) {
+            try {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+            } catch (e2: ActivityNotFoundException) {
+                Log.w(TAG, "MainActivity: no notification settings to open")
+            }
+        }
     }
 
     /** *Open camera settings* (M35): Android's App info screen for KeltKey, else the Settings app. */

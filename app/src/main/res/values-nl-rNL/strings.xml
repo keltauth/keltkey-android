@@ -57,9 +57,9 @@
     <string name="onboarding_setup_steps">1. Laat je wachtwoordmanager ingesteld als ‘Voorkeursservice’.\n2. Zet %1$s aan onder ‘Aanvullende services’.</string>
     <string name="open_passkey_settings">Instellingen voor toegangssleutels openen</string>
     <string name="settings_fallback">Open Instellingen › Wachtwoorden, toegangssleutels, accounts.</string>
-    <string name="status_enabled">Staat aan.</string>
-    <string name="status_disabled">Staat uit. Zet %1$s aan in de instellingen voor toegangssleutels van Android.</string>
-    <string name="status_unknown">Status onbekend: zorg dat %1$s aanstaat in de instellingen voor toegangssleutels van Android.</string>
+    <string name="status_enabled">Toegangssleutels staan aan.</string>
+    <string name="status_disabled">Toegangssleutels staan uit. Zet %1$s aan in de instellingen voor toegangssleutels van Android.</string>
+    <string name="status_unknown">Toegangssleutels: status onbekend. Zorg dat %1$s aanstaat in de instellingen voor toegangssleutels van Android.</string>
     <string name="onboarding_service_limit">Android staat maar een beperkt aantal aangezette services toe (meestal 5, inclusief de voorkeursservice). Als je KeltKey niet kunt aanzetten, zet je een service uit die je niet gebruikt.</string>
     <string name="onboarding_not_preferred">Maak %1$s niet je voorkeursservice: de app kan geen wachtwoorden invullen.</string>
     <string name="onboarding_create_heading">Een toegangssleutel maken op deze telefoon</string>
@@ -430,7 +430,7 @@
     <string name="app_privacy_phone_codes_heading">Gegevens van codes</string>
     <string name="app_privacy_phone_codes">Voor een TOTP-code slaat KeltKey de volgende gegevens op je telefoon op, buiten de StrongBox of de TEE: de uitgever, de accountnaam, de naam, het domein en het pictogram, de instellingen van de code (algoritme, cijfers, periode), hoe de code is toegevoegd (camera, galerij, gedeeld, getypt of geïmporteerd), of de sleutel in de StrongBox of de TEE wordt bewaard, en dezelfde drie tijdstippen als bij een toegangssleutel.</string>
     <string name="app_privacy_phone_settings_heading">Instellingen en andere app-gegevens</string>
-    <string name="app_privacy_phone_settings">KeltKey slaat ook je instellingen en een paar eigen statussen op: de tekst die je hebt bevestigd toen je KeltKey instelde en wanneer, of het al om cameratoegang heeft gevraagd, de Android-build van je telefoon, of StrongBox op je telefoon werkt, wanneer een gekopieerde code van het klembord moet worden gewist, of het om bevestiging vraagt voordat een websitepictogram wordt gedownload, voor welke sites en apps je KeltKey hebt toegestaan de app-lijst van de site te downloaden, en of er toegangssleutels zijn gemaakt sinds het voor het laatst nieuwe toegangssleutels zonder websitepictogram heeft gemeld.</string>
+    <string name="app_privacy_phone_settings">KeltKey slaat ook je instellingen en een paar eigen statussen op: de tekst die je hebt bevestigd toen je KeltKey instelde en wanneer, of het al om cameratoegang en om toestemming voor meldingen heeft gevraagd, de Android-build van je telefoon, of StrongBox op je telefoon werkt, wanneer een gekopieerde code van het klembord moet worden gewist, of het om bevestiging vraagt voordat een websitepictogram wordt gedownload, de app-lijst die het het laatst voor elke site heeft gedownload, welke apps om toegangssleutels hebben gevraagd die je hebt, voor welke sites en wanneer, totdat je ze controleert of weigert (zodat het één melding per app kan tonen, je zo’n app kan laten controleren en je kan waarschuwen voor een app die om veel sites vraagt), en of er toegangssleutels zijn gemaakt sinds het voor het laatst nieuwe toegangssleutels zonder websitepictogram heeft gemeld.</string>
     <string name="app_privacy_phone_deletion_heading">Back-up en verwijdering</string>
     <string name="app_privacy_phone_backup">App-back-up en apparaatoverdracht staan uit voor KeltKey, dus geen van deze gegevens wordt gekopieerd naar een back-up in de cloud of naar een andere telefoon. Als je KeltKey verwijdert of ‘Opslag wissen’ voor de app gebruikt, wordt alles verwijderd, en daarmee ook de sleutels in de StrongBox of de TEE. Niemand kan ze herstellen, ook de ontwikkelaar niet. Zorg er dus voor dat je op een andere manier kunt inloggen bij elk account dat je met KeltKey gebruikt.</string>
     <string name="app_privacy_phone_trash">Een item dat je naar de prullenbak verplaatst, wordt na 30 dagen definitief verwijderd, of meteen als je op ‘Nu verwijderen’ tikt.</string>
@@ -443,7 +443,7 @@
     <string name="app_privacy_network_icons_code">het vakje voor downloaden aanvinkt nadat je een code hebt opgeslagen of terwijl je het domein ervan bewerkt</string>
     <string name="app_privacy_network_icons_where">In elk van deze gevallen gaat de download naar de server die wordt genoemd waar je erom vraagt: in het dialoogvenster of, als je de bevestiging hebt overgeslagen, de site of het domein dat in de details van het item staat. KeltKey kan ook het bovenliggende domein proberen (example.com voor login.example.com) en, zoals een browser zou doen, elke server waarnaar die site KeltKey doorverwijst.</string>
     <string name="app_privacy_network_assetlinks_heading">Een app controleren</string>
-    <string name="app_privacy_network_assetlinks">Als een app (geen browser) een toegangssleutel wil maken of gebruiken, vraagt KeltKey of het de app-lijst van de site mag downloaden om te controleren of de app bij de site hoort. Als je op ‘Toestaan’ tikt, downloadt KeltKey de lijst nu en elke keer dat deze app een toegangssleutel voor deze site maakt of gebruikt, totdat je de toegestane app-controles reset op het tabblad Instellingen van KeltKey. De lijst is het bestand https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); omleidingen worden niet gevolgd. Om je de naam van de app in de vraag te tonen, haalt KeltKey die op bij Android; KeltKey bewaart de naam niet en bewaart of verstuurt niets over je andere apps.</string>
+    <string name="app_privacy_network_assetlinks">Als een app (geen browser) een toegangssleutel wil maken of gebruiken, downloadt KeltKey de app-lijst van de site nadat je hebt bevestigd met je vingerafdruk, gezicht of schermvergrendeling, om te controleren of de app bij de site hoort; als de nieuwe lijst de app niet noemt, maakt of gebruikt KeltKey de toegangssleutel niet. KeltKey bewaart de app-lijst van elke site op je telefoon, vervangt die bij elke download en gebruikt die om te bepalen aan welke apps het de toegangssleutels van een site aanbiedt. Als een app die niet in de opgeslagen lijst staat, vraagt om een toegangssleutel die je hebt, biedt KeltKey die app niets aan en kan het je een melding tonen met de naam van de app en het aantal sites waarvoor de app heeft gevraagd; alleen als je op ‘Controleren’ en daarna op ‘Downloaden’ tikt, downloadt KeltKey de app-lijsten van die sites. De lijst is het bestand https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); omleidingen worden niet gevolgd. Om je de naam van de app te tonen, haalt KeltKey die op bij Android; KeltKey bewaart de naam niet. KeltKey bewaart de pakketnaam en de vingerafdruk van het ondertekeningscertificaat van een app die heeft gevraagd om een toegangssleutel die je hebt, zoals beschreven onder ‘Instellingen en andere app-gegevens’, en bewaart of verstuurt niets over je andere apps.</string>
     <string name="app_privacy_passkeys_heading">Hoe KeltKey met toegangssleutels omgaat</string>
     <string name="app_privacy_passkeys_key">De privésleutel van een toegangssleutel wordt binnen de StrongBox of de TEE gemaakt en kan die nooit verlaten. Zelfs KeltKey kan hem niet lezen, dus hij kan niet in een bestand of database worden opgeslagen, worden gelogd of op het klembord worden gezet.</string>
     <string name="app_privacy_passkeys_counter">Bij elke keer inloggen ontvangt de site de ondertekeningsteller van de toegangssleutel, die aangeeft hoe vaak deze toegangssleutel bij die site is gebruikt. Elke toegangssleutel heeft een eigen teller, dus sites kunnen je toegangssleutels daarmee niet aan elkaar koppelen.</string>
@@ -469,7 +469,7 @@
     <string name="app_privacy_controller_self">Als je KeltKey zelf installeert en gebruikt, privé of voor je eigen bedrijf, bepaal alleen jij hoe de app wordt gebruikt. Voor privégebruik geldt de AVG niet; voor je eigen bedrijf ben jij de verwerkingsverantwoordelijke.</string>
     <string name="app_privacy_controller_org">Als je KeltKey gebruikt voor een organisatie, bijvoorbeeld je werkgever, is die organisatie volgens de AVG verantwoordelijk voor dat gebruik. Vraag de organisatie om haar privacyinformatie.</string>
     <string name="app_privacy_changes_heading">Wijzigingen</string>
-    <string name="app_privacy_updated">Laatst bijgewerkt: 26 november 2026</string>
+    <string name="app_privacy_updated">Laatst bijgewerkt: 1 december 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Toestaan</string>
@@ -491,22 +491,52 @@
     <string name="after_save_also">Ook uit deze code:</string>
     <string name="after_save_skip">Overslaan</string>
     <string name="after_save_apply">Toepassen</string>
-    <string name="app_check_title">App-lijst van %1$s downloaden?</string>
-    <string name="app_check_body">De app ‘%1$s’ wil een toegangssleutel voor %2$s gebruiken. Om te controleren of deze app bij %2$s hoort, downloadt KeltKey de app-lijst van %2$s, nu en elke keer dat deze app een toegangssleutel voor deze site maakt of gebruikt.</string>
-    <string name="app_check_question">Nu en in de toekomst toestaan?</string>
     <string name="settings_icons_heading">Websitepictogrammen</string>
     <string name="settings_icon_taps_explanation">Als je in de details van een toegangssleutel of code op het websitepictogram tikt, downloadt %1$s het huidige pictogram van die site. Als deze schakelaar aanstaat, vraagt %1$s eerst om bevestiging.</string>
     <string name="settings_icon_taps_toggle">Bevestigen voordat een websitepictogram wordt gedownload</string>
     <string name="settings_icons_missing">Toegangssleutels zonder websitepictogram: %d</string>
-    <string name="settings_app_checks_heading">App-controles</string>
-    <string name="settings_app_checks_explanation">Als een app (geen browser) een toegangssleutel wil gebruiken, vraagt %1$s één keer per site en app of het de app-lijst van die site mag downloaden. Daarna downloadt %1$s de lijst elke keer dat die app een toegangssleutel voor de site maakt of gebruikt. Met ‘Resetten’ vraagt %1$s het voor elke app opnieuw.</string>
-    <string name="settings_app_checks_label">Toegestane app-controles</string>
-    <string name="settings_app_checks_reset">Resetten</string>
-    <string name="settings_app_checks_reset_a11y">Toegestane app-controles resetten</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">De vertrouwde uitvoeringsomgeving (TEE) van deze telefoon wordt getest…</string>
     <string name="tee_gate_heading">TEE niet beschikbaar</string>
     <string name="tee_gate">%1$s heeft de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon nodig om de privésleutels van toegangssleutels en de geheime sleutels van TOTP-codes veilig te bewaren. Op deze telefoon is de TEE niet geslaagd voor de test die %1$s bij het starten uitvoert, dus %1$s kan niet worden gebruikt.</string>
     <string name="tee_gate_hint">%1$s voert de test opnieuw uit bij de volgende start, bijvoorbeeld nadat je de telefoon opnieuw hebt opgestart. Als de test blijft mislukken, zoek je naar een Android-update of vraag je de fabrikant of de TEE van de telefoon werkt zoals Android vereist.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Inloggen en actuele app-lijst van %1$s downloaden</string>
+    <string name="prompt_create_app_title">Toegangssleutel maken en app-lijst van %1$s downloaden</string>
+    <string name="app_check_downloading">App-lijst van %1$s downloaden…</string>
+    <string name="app_check_notification_channel">Verzoeken om toegangssleutels van apps</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">‘%1$s’ wil toegangssleutels gebruiken voor %2$d site.</item>
+        <item quantity="other">‘%1$s’ wil toegangssleutels gebruiken voor %2$d sites.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">‘%1$s’ wil toegangssleutels gebruiken voor meer dan %2$d site.</item>
+        <item quantity="other">‘%1$s’ wil toegangssleutels gebruiken voor meer dan %2$d sites.</item>
+    </plurals>
+    <string name="app_check_notification_action">Controleren</string>
+    <string name="app_check_dialog_title">‘%1$s’ wil toegangssleutels gebruiken</string>
+    <string name="app_check_dialog_hint">Apps vragen zelden om toegangssleutels voor meer dan één site. Zorg dat je verwacht dat ‘%1$s’ elk van deze sites gebruikt.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">‘%1$s’ heeft om toegangssleutels voor %2$d site gevraagd. Mogelijk probeert de app uit te zoeken welke accounts je hebt. Als je dit niet verwacht, kun je overwegen de app te verwijderen.</item>
+        <item quantity="other">‘%1$s’ heeft om toegangssleutels voor %2$d sites gevraagd. Mogelijk probeert de app uit te zoeken welke accounts je hebt. Als je dit niet verwacht, kun je overwegen de app te verwijderen.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">‘%1$s’ heeft om toegangssleutels voor meer dan %2$d site gevraagd. Mogelijk probeert de app uit te zoeken welke accounts je hebt. Als je dit niet verwacht, kun je overwegen de app te verwijderen.</item>
+        <item quantity="other">‘%1$s’ heeft om toegangssleutels voor meer dan %2$d sites gevraagd. Mogelijk probeert de app uit te zoeken welke accounts je hebt. Als je dit niet verwacht, kun je overwegen de app te verwijderen.</item>
+    </plurals>
+    <string name="app_check_dialog_body">Om ‘%1$s’ je toegangssleutels voor de sites hieronder te laten gebruiken, downloadt %2$s de app-lijst van elke site en controleert of ‘%1$s’ erin staat. %2$s bewaart de lijsten op je telefoon en downloadt de lijst van een site opnieuw telkens als een app een toegangssleutel voor die site gebruikt. De app-lijst van een site is het bestand /.well-known/assetlinks.json op die site.</string>
+    <string name="reject">Weigeren</string>
+    <string name="app_check_result_ok">‘%1$s’ kan je toegangssleutel voor %2$s nu gebruiken.</string>
+    <string name="app_check_result_refused">%1$s noemt ‘%2$s’ niet als eigen app.</string>
+    <string name="notifications_step_heading">Meldingen</string>
+    <string name="notifications_step_text">Sta meldingen toe zodat %1$s je kan laten weten wanneer een app een toegangssleutel wil.</string>
+    <string name="not_now">Niet nu</string>
+    <string name="settings_notifications_on">Meldingen staan aan.</string>
+    <string name="settings_notifications_off">Meldingen staan uit. %1$s kan je niet laten weten wanneer een app een toegangssleutel wil.</string>
+    <string name="settings_notifications_enable">Meldingen aanzetten</string>
+    <string name="settings_notifications_explanation">%1$s heeft meldingen nodig om je te laten weten wanneer een app een toegangssleutel wil.</string>
+    <string name="settings_open_notification_settings">Instellingen voor meldingen openen</string>
+    <string name="nav_settings_notifications_off">Instellingen, meldingen staan uit</string>
 </resources>

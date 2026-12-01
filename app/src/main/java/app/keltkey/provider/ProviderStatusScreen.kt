@@ -1,9 +1,8 @@
 package app.keltkey.provider
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -16,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import app.keltkey.R
 
 /** What the transparent provider activities show while working. */
@@ -25,13 +26,16 @@ sealed interface ProviderStatus {
     data object Working : ProviderStatus
     data class Failed(val message: String) : ProviderStatus
 
-    /** The app-check question (network-on-request M4, T9); [onAnswer] gets true for Allow. */
-    data class AskAppCheck(val app: String, val rpId: String, val onAnswer: (Boolean) -> Unit) : ProviderStatus
+    /**
+     * The download of [site]'s app list after the biometric confirmation (app-check-on-use M4, §5.1); [onCancel]
+     * cancels the request, as the back press does.
+     */
+    data class Downloading(val site: String, val onCancel: () -> Unit) : ProviderStatus
 }
 
 /**
- * Progress indicator, an error dialog, or the app-check question. Dismissing the error dialog behaves
- * exactly like OK; back on the question answers Cancel, an outside tap does nothing (T9).
+ * Progress indicator, an error dialog, or the waiting state of the app-list download with *Cancel*. Dismissing
+ * the error dialog behaves exactly like OK.
  */
 @Composable
 fun ProviderStatusScreen(status: ProviderStatus, onErrorAcknowledged: () -> Unit) {
@@ -48,24 +52,20 @@ fun ProviderStatusScreen(status: ProviderStatus, onErrorAcknowledged: () -> Unit
                 title = { Text(stringResource(R.string.product_name)) },
                 text = { Text(status.message) },
             )
-            is ProviderStatus.AskAppCheck -> AlertDialog(
-                onDismissRequest = { status.onAnswer(false) },
-                properties = DialogProperties(dismissOnClickOutside = false),
-                confirmButton = {
-                    TextButton(onClick = { status.onAnswer(true) }) { Text(stringResource(R.string.allow)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { status.onAnswer(false) }) { Text(stringResource(R.string.cancel)) }
-                },
-                title = { Text(stringResource(R.string.app_check_title, status.rpId)) },
-                text = {
-                    Column {
-                        Text(stringResource(R.string.app_check_body, status.app, status.rpId))
-                        Spacer(Modifier.height(12.dp))
-                        Text(stringResource(R.string.app_check_question))
-                    }
-                },
-            )
+            is ProviderStatus.Downloading -> Surface(shape = MaterialTheme.shapes.large, modifier = Modifier.padding(24.dp)) {
+                Column(
+                    Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    CircularProgressIndicator()
+                    Text(
+                        stringResource(R.string.app_check_downloading, status.site),
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    TextButton(onClick = status.onCancel) { Text(stringResource(R.string.cancel)) }
+                }
+            }
         }
     }
 }

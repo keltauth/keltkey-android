@@ -59,9 +59,9 @@
     <string name="onboarding_setup_steps">1. 將密碼管理工具保留為「偏好的服務」。\n2. 在「其他服務」下方開啟 %1$s。</string>
     <string name="open_passkey_settings">開啟密鑰設定</string>
     <string name="settings_fallback">請開啟「設定」›「密碼、密鑰及帳戶」。</string>
-    <string name="status_enabled">已開啟。</string>
-    <string name="status_disabled">已關閉。請在 Android 的密鑰設定中開啟 %1$s。</string>
-    <string name="status_unknown">狀態不明：請確保 %1$s 已在 Android 的密鑰設定中開啟。</string>
+    <string name="status_enabled">密鑰已開啟。</string>
+    <string name="status_disabled">密鑰已關閉。請在 Android 的密鑰設定中開啟 %1$s。</string>
+    <string name="status_unknown">密鑰：狀態不明。請確保 %1$s 已在 Android 的密鑰設定中開啟。</string>
     <string name="onboarding_service_limit">Android 只允許啟用有限數量的服務 (通常為 5 項，包括「偏好的服務」)。如果無法開啟 KeltKey，請關閉一項你不使用的服務。</string>
     <string name="onboarding_not_preferred">請勿將 %1$s 設為「偏好的服務」：它無法填入密碼。</string>
     <string name="onboarding_create_heading">在此手機上建立密鑰</string>
@@ -417,7 +417,7 @@
     <string name="app_privacy_phone_codes_heading">驗證碼資料</string>
     <string name="app_privacy_phone_codes">對於 TOTP 驗證碼，KeltKey 會在你手機上的 StrongBox 或 TEE 之外儲存以下資料：發行者、帳戶名稱、名稱、網域和圖示、驗證碼的設定 (演算法、位數、週期)、新增方式 (相機、圖庫、已分享、手動輸入或已匯入)、其金鑰存放在 StrongBox 還是 TEE 中，以及與密鑰相同的三個時間。</string>
     <string name="app_privacy_phone_settings_heading">設定和其他應用程式資料</string>
-    <string name="app_privacy_phone_settings">KeltKey 亦會儲存你的設定和它本身的一些狀態：你在設定 KeltKey 時確認的文字及確認時間、它是否已要求過相機存取權、你手機的 Android 版本號碼、StrongBox 在你的手機上是否可用、何時從剪貼簿清除已複製的驗證碼、下載網站圖示前是否先要求確認、你允許 KeltKey 針對哪些網站和應用程式下載網站的應用程式清單，以及自它上次提示沒有網站圖示的新密鑰以來是否已建立密鑰。</string>
+    <string name="app_privacy_phone_settings">KeltKey 亦會儲存你的設定和它本身的一些狀態：你在設定 KeltKey 時確認的文字及確認時間、它是否已要求過相機存取權和顯示通知的權限、你手機的 Android 版本號碼、StrongBox 在你的手機上是否可用、何時從剪貼簿清除已複製的驗證碼、下載網站圖示前是否先要求確認、它為每個網站最近下載的應用程式清單、哪些應用程式在何時為哪些網站要求過你擁有的密鑰 (保留到你檢查或拒絕為止，以便按應用程式顯示一則通知、讓你檢查這類應用程式，並在某個應用程式要求大量網站時向你發出警告)，以及自它上次提示沒有網站圖示的新密鑰以來是否已建立密鑰。</string>
     <string name="app_privacy_phone_deletion_heading">備份和刪除</string>
     <string name="app_privacy_phone_backup">KeltKey 已關閉應用程式備份和裝置轉移功能，因此這些資料都不會複製到雲端備份或其他手機。解除安裝 KeltKey 或對其使用「清除儲存空間」會刪除所有資料，存放在 StrongBox 或 TEE 中的金鑰亦會一併刪除。任何人都無法還原這些金鑰，開發者亦不例外。因此，請確認你能以其他方式登入你使用 KeltKey 的每個帳戶。</string>
     <string name="app_privacy_phone_trash">移至垃圾桶的項目會在 30 天後永久刪除；如果你輕按「立即刪除」，則會立即刪除。</string>
@@ -430,7 +430,7 @@
     <string name="app_privacy_network_icons_code">你在儲存驗證碼後或編輯其網域時勾選下載核取方塊</string>
     <string name="app_privacy_network_icons_where">在上述每種情況下，下載會送往你提出要求之處所顯示的伺服器：對話方塊中顯示的伺服器，或是在你略過確認時，項目詳細資料中顯示的網站或網域。KeltKey 亦可能嘗試其上層網域 (login.example.com 對應 example.com)，並像瀏覽器一樣，連接到該網站將它導向的任何伺服器。</string>
     <string name="app_privacy_network_assetlinks_heading">檢查應用程式</string>
-    <string name="app_privacy_network_assetlinks">當應用程式 (而非瀏覽器) 想要建立或使用密鑰時，KeltKey 會詢問是否允許它下載該網站的應用程式清單，以檢查該應用程式是否屬於這個網站。如果你輕按「允許」，KeltKey 會立即下載該清單，並在之後這個應用程式每次為這個網站建立或使用密鑰時再次下載，直到你在 KeltKey 的「設定」分頁中重設已允許的應用程式檢查為止。這份清單是檔案 https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links)；不會跟隨重新導向。為了在問題中向你顯示應用程式的名稱，KeltKey 會從 Android 取得該名稱；它不會儲存該名稱，亦不會儲存或傳送有關你其他應用程式的任何資訊。</string>
+    <string name="app_privacy_network_assetlinks">當應用程式 (而非瀏覽器) 想要建立或使用密鑰時，KeltKey 會在你透過指紋、面孔或螢幕鎖定確認後，下載該網站的應用程式清單，以檢查該應用程式是否屬於這個網站；如果新清單中沒有這個應用程式，KeltKey 就不會建立或使用該密鑰。KeltKey 會將每個網站的應用程式清單保存在你的手機上，每次下載時予以取代，並據此決定要向哪些應用程式提供某個網站的密鑰。當已儲存的清單中沒有的應用程式要求你擁有的密鑰時，KeltKey 不會向它提供任何內容，並可能向你顯示一則通知，指出該應用程式及其要求的網站數量；只有在你輕按「檢查」再輕按「下載」後，KeltKey 才會下載這些網站的應用程式清單。這份清單是檔案 https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links)；不會跟隨重新導向。為了向你顯示應用程式的名稱，KeltKey 會從 Android 取得該名稱；它不會儲存該名稱。它會依照「設定和其他應用程式資料」中的說明，儲存曾要求你擁有之密鑰的應用程式套件名稱和簽署憑證指紋，且不會儲存或傳送有關你其他應用程式的任何資訊。</string>
     <string name="app_privacy_passkeys_heading">KeltKey 如何處理密鑰</string>
     <string name="app_privacy_passkeys_key">密鑰的私密金鑰在 StrongBox 或 TEE 內部產生，永遠無法離開該處。即使是 KeltKey 亦無法讀取它，因此它無法被儲存到任何檔案或資料庫、寫入記錄或放到剪貼簿上。</string>
     <string name="app_privacy_passkeys_counter">每次登入時，網站都會收到密鑰的簽署計數器，從而得知這個密鑰在該網站上已被使用了多少次。每個密鑰都有自己的計數器，因此網站無法透過它將你的各個密鑰互相關聯。</string>
@@ -456,7 +456,7 @@
     <string name="app_privacy_controller_self">如果你自行安裝並使用 KeltKey，無論是個人使用或用於你自己的業務，都只有你能決定如何使用。個人使用不適用 GDPR；用於你自己的業務時，你就是控制者。</string>
     <string name="app_privacy_controller_org">如果你為某個組織 (例如你的雇主) 使用 KeltKey，該組織須依 GDPR 對這項使用負責。請向該組織索取其私隱資訊。</string>
     <string name="app_privacy_changes_heading">變更</string>
-    <string name="app_privacy_updated">上次更新：2026年11月26日</string>
+    <string name="app_privacy_updated">上次更新：2026年12月1日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">允許</string>
@@ -477,22 +477,48 @@
     <string name="after_save_also">此外，根據此驗證碼：</string>
     <string name="after_save_skip">略過</string>
     <string name="after_save_apply">套用</string>
-    <string name="app_check_title">要下載 %1$s 的應用程式清單嗎？</string>
-    <string name="app_check_body">應用程式「%1$s」想要使用 %2$s 的密鑰。為了檢查這個應用程式是否屬於 %2$s，KeltKey 會在現在以及這個應用程式每次為該網站建立或使用密鑰時下載 %2$s 的應用程式清單。</string>
-    <string name="app_check_question">要現在及日後都允許嗎？</string>
     <string name="settings_icons_heading">網站圖示</string>
     <string name="settings_icon_taps_explanation">在密鑰或驗證碼的詳細資料中輕按網站圖示時，%1$s 會從該網站下載目前的圖示。開啟此開關後，它會先要求確認。</string>
     <string name="settings_icon_taps_toggle">下載網站圖示前先確認</string>
     <string name="settings_icons_missing">沒有網站圖示的密鑰：%d</string>
-    <string name="settings_app_checks_heading">應用程式檢查</string>
-    <string name="settings_app_checks_explanation">當應用程式 (而非瀏覽器) 想要使用密鑰時，%1$s 會針對每個網站和應用程式詢問一次，是否允許它下載該網站的應用程式清單。之後，每當這個應用程式為該網站建立或使用密鑰時，它都會下載該清單。輕按「重設」後，%1$s 會對每個應用程式重新詢問。</string>
-    <string name="settings_app_checks_label">已允許的應用程式檢查</string>
-    <string name="settings_app_checks_reset">重設</string>
-    <string name="settings_app_checks_reset_a11y">重設已允許的應用程式檢查</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">正在測試此手機的可信執行環境 (TEE)…</string>
     <string name="tee_gate_heading">無法使用 TEE</string>
     <string name="tee_gate">%1$s 需要使用此手機的可信執行環境 (TEE) 來安全存放密鑰的私密金鑰和 TOTP 驗證碼的金鑰。在此手機上，TEE 未能通過 %1$s 啟動時執行的測試，因此無法使用 %1$s。</string>
     <string name="tee_gate_hint">%1$s 會在下次啟動時再次執行測試，例如在你重新啟動手機後。如果測試仍然失敗，請檢查是否有 Android 更新，或向手機製造商查詢此手機的 TEE 是否按照 Android 的要求運作。</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">登入並下載 %1$s 的最新應用程式清單</string>
+    <string name="prompt_create_app_title">建立密鑰並下載 %1$s 的應用程式清單</string>
+    <string name="app_check_downloading">正在下載 %1$s 的應用程式清單…</string>
+    <string name="app_check_notification_channel">應用程式的密鑰要求</string>
+    <plurals name="app_check_notification">
+        <item quantity="other">「%1$s」想為 %2$d 個網站使用密鑰。</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="other">「%1$s」想為超過 %2$d 個網站使用密鑰。</item>
+    </plurals>
+    <string name="app_check_notification_action">檢查</string>
+    <string name="app_check_dialog_title">「%1$s」想使用密鑰</string>
+    <string name="app_check_dialog_hint">應用程式很少會要求多個網站的密鑰。請確認「%1$s」使用這些網站都在你的預期之中。</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="other">「%1$s」要求了 %2$d 個網站的密鑰。它可能在試探你有哪些帳戶。如果這出乎你的意料，請考慮解除安裝這個應用程式。</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="other">「%1$s」要求了超過 %2$d 個網站的密鑰。它可能在試探你有哪些帳戶。如果這出乎你的意料，請考慮解除安裝這個應用程式。</item>
+    </plurals>
+    <string name="app_check_dialog_body">為了讓「%1$s」能在下列網站使用你的密鑰，%2$s 會下載每個網站的應用程式清單，並檢查清單中是否列出「%1$s」。%2$s 會將這些清單保存在你的手機上，並在每次有應用程式為某個網站使用密鑰時，重新下載該網站的清單。網站的應用程式清單是該網站上的檔案 /.well-known/assetlinks.json。</string>
+    <string name="reject">拒絕</string>
+    <string name="app_check_result_ok">「%1$s」現在可以使用你在 %2$s 的密鑰了。</string>
+    <string name="app_check_result_refused">%1$s 並未將「%2$s」列為自己的應用程式。</string>
+    <string name="notifications_step_heading">通知</string>
+    <string name="notifications_step_text">請允許通知，這樣 %1$s 才能在有應用程式要求密鑰時通知你。</string>
+    <string name="not_now">暫時不要</string>
+    <string name="settings_notifications_on">通知已開啟。</string>
+    <string name="settings_notifications_off">通知已關閉。有應用程式要求密鑰時，%1$s 無法通知你。</string>
+    <string name="settings_notifications_enable">開啟通知</string>
+    <string name="settings_notifications_explanation">%1$s 需要通知權限，才能在有應用程式要求密鑰時通知你。</string>
+    <string name="settings_open_notification_settings">開啟通知設定</string>
+    <string name="nav_settings_notifications_off">設定，通知已關閉</string>
 </resources>

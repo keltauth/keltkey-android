@@ -58,9 +58,9 @@
     <string name="onboarding_setup_steps">1. 비밀번호 관리자를 ‘기본 서비스’로 유지하세요.\n2. ‘추가 서비스’에서 %1$s 사용을 설정하세요.</string>
     <string name="open_passkey_settings">패스키 설정 열기</string>
     <string name="settings_fallback">‘설정 › 비밀번호, 패스키, 계정’을 여세요.</string>
-    <string name="status_enabled">사용 설정되어 있습니다.</string>
-    <string name="status_disabled">사용 중지되어 있습니다. Android의 패스키 설정에서 %1$s 사용을 설정하세요.</string>
-    <string name="status_unknown">상태 알 수 없음: Android의 패스키 설정에서 %1$s 사용이 설정되어 있는지 확인하세요.</string>
+    <string name="status_enabled">패스키가 사용 설정되어 있습니다.</string>
+    <string name="status_disabled">패스키가 사용 중지되어 있습니다. Android의 패스키 설정에서 %1$s 사용을 설정하세요.</string>
+    <string name="status_unknown">패스키: 상태 알 수 없음. Android의 패스키 설정에서 %1$s 사용이 설정되어 있는지 확인하세요.</string>
     <string name="onboarding_service_limit">Android에서 사용 설정할 수 있는 서비스 수는 제한되어 있습니다(일반적으로 ‘기본 서비스’를 포함하여 5개). KeltKey를 사용 설정할 수 없다면 사용하지 않는 서비스를 사용 중지하세요.</string>
     <string name="onboarding_not_preferred">%1$s에서는 비밀번호를 자동 완성할 수 없으므로 ‘기본 서비스’로 설정하지 마세요.</string>
     <string name="onboarding_create_heading">이 휴대전화에서 패스키 만들기</string>
@@ -416,7 +416,7 @@
     <string name="app_privacy_phone_codes_heading">코드 데이터</string>
     <string name="app_privacy_phone_codes">TOTP 코드의 경우 KeltKey는 휴대전화의 StrongBox나 TEE 외부에 다음 데이터를 저장합니다: 발급자, 계정 이름, 이름, 도메인, 아이콘, 코드 설정(알고리즘, 자릿수, 주기), 추가 방식(카메라, 갤러리, 공유됨, 직접 입력, 가져옴), 키가 StrongBox와 TEE 중 어디에 보관되는지, 그리고 패스키와 같은 세 가지 시각.</string>
     <string name="app_privacy_phone_settings_heading">설정 및 기타 앱 데이터</string>
-    <string name="app_privacy_phone_settings">KeltKey는 설정과 몇 가지 자체 상태도 저장합니다. KeltKey를 설정할 때 확인한 텍스트와 그 시각, 카메라 액세스를 이미 요청했는지 여부, 휴대전화의 Android 빌드, 휴대전화에서 StrongBox가 작동하는지 여부, 복사한 코드를 클립보드에서 지울 시각, 사이트 아이콘을 다운로드하기 전에 확인을 요청하는지 여부, KeltKey가 사이트의 앱 목록을 다운로드하도록 허용한 사이트와 앱, 사이트 아이콘이 없는 새 패스키를 KeltKey가 마지막으로 알린 후 패스키가 생성되었는지 여부입니다.</string>
+    <string name="app_privacy_phone_settings">KeltKey는 설정과 몇 가지 자체 상태도 저장합니다. KeltKey를 설정할 때 확인한 텍스트와 그 시각, 카메라 액세스 및 알림 표시 권한을 이미 요청했는지 여부, 휴대전화의 Android 빌드, 휴대전화에서 StrongBox가 작동하는지 여부, 복사한 코드를 클립보드에서 지울 시각, 사이트 아이콘을 다운로드하기 전에 확인을 요청하는지 여부, 각 사이트에 대해 마지막으로 다운로드한 앱 목록, 사용자의 패스키를 요청한 앱과 요청한 사이트 및 시각(검토하거나 거부할 때까지 보관하며, 앱당 하나의 알림을 표시하고 이러한 앱을 검토할 수 있게 하며 많은 사이트를 요청하는 앱에 관해 경고하는 데 사용), 사이트 아이콘이 없는 새 패스키를 KeltKey가 마지막으로 알린 후 패스키가 생성되었는지 여부입니다.</string>
     <string name="app_privacy_phone_deletion_heading">백업 및 삭제</string>
     <string name="app_privacy_phone_backup">KeltKey는 앱 백업과 기기 간 전송이 사용 중지되어 있으므로, 이 데이터는 클라우드 백업이나 다른 휴대전화로 복사되지 않습니다. KeltKey를 제거하거나 앱에서 ‘저장용량 비우기’를 사용하면 데이터가 모두 삭제되며, StrongBox 또는 TEE에 있는 키도 함께 삭제됩니다. 개발자를 포함해 누구도 이를 복원할 수 없습니다. 따라서 KeltKey로 사용하는 모든 계정에 다른 방법으로도 로그인할 수 있는지 확인하세요.</string>
     <string name="app_privacy_phone_trash">휴지통으로 이동한 항목은 30일 후에, 또는 ‘지금 삭제’를 탭하면 즉시 완전히 삭제됩니다.</string>
@@ -429,7 +429,7 @@
     <string name="app_privacy_network_icons_code">코드를 저장한 후 또는 도메인을 수정하는 중에 다운로드 체크박스를 선택할 때</string>
     <string name="app_privacy_network_icons_where">이러한 각 경우에 다운로드는 요청한 곳에 표시된 서버로 전송됩니다. 즉 대화상자에 표시된 서버이거나, 확인을 건너뛴 경우 항목의 세부정보에 표시된 사이트 또는 도메인입니다. KeltKey는 상위 도메인(login.example.com의 경우 example.com)도 시도할 수 있으며, 브라우저처럼 해당 사이트가 KeltKey를 안내하는 모든 서버로도 연결합니다.</string>
     <string name="app_privacy_network_assetlinks_heading">앱 확인</string>
-    <string name="app_privacy_network_assetlinks">앱(브라우저 제외)이 패스키를 만들거나 사용하려고 하면 KeltKey는 앱이 해당 사이트에 속하는지 확인하기 위해 사이트의 앱 목록을 다운로드해도 되는지 묻습니다. ‘허용’을 탭하면 KeltKey는 지금 목록을 다운로드하고, 이후 KeltKey의 설정 탭에서 허용된 앱 확인을 재설정할 때까지 이 앱이 이 사이트의 패스키를 만들거나 사용할 때마다 다운로드합니다. 목록은 https://&lt;site&gt;/.well-known/assetlinks.json 파일(Digital Asset Links)이며, 리디렉션은 따르지 않습니다. 질문에 앱 이름을 표시하기 위해 KeltKey는 Android에서 이름을 가져옵니다. 이름은 저장하지 않으며 다른 앱에 관해서는 아무것도 저장하거나 전송하지 않습니다.</string>
+    <string name="app_privacy_network_assetlinks">앱(브라우저 제외)이 패스키를 만들거나 사용하려고 하면 KeltKey는 지문, 얼굴 또는 화면 잠금으로 확인한 후 사이트의 앱 목록을 다운로드하여 앱이 해당 사이트에 속하는지 확인합니다. 새 목록에 앱이 없으면 KeltKey는 패스키를 만들거나 사용하지 않습니다. KeltKey는 각 사이트의 앱 목록을 휴대전화에 보관하고, 다운로드할 때마다 교체하며, 사이트의 패스키를 어떤 앱에 제공할지 결정하는 데 사용합니다. 저장된 목록에 없는 앱이 사용자의 패스키를 요청하면 KeltKey는 아무것도 제공하지 않으며, 앱 이름과 앱이 요청한 사이트 수를 알려 주는 알림을 표시할 수 있습니다. ‘검토’를 탭한 후 ‘다운로드’를 탭한 경우에만 KeltKey가 해당 사이트의 앱 목록을 다운로드합니다. 목록은 https://&lt;site&gt;/.well-known/assetlinks.json 파일(Digital Asset Links)이며, 리디렉션은 따르지 않습니다. 앱 이름을 표시하기 위해 KeltKey는 Android에서 이름을 가져옵니다. 이름은 저장하지 않습니다. 사용자의 패스키를 요청한 앱의 패키지 이름과 서명 인증서 지문은 ‘설정 및 기타 앱 데이터’에 설명된 대로 저장하며, 다른 앱에 관해서는 아무것도 저장하거나 전송하지 않습니다.</string>
     <string name="app_privacy_passkeys_heading">KeltKey의 패스키 처리 방식</string>
     <string name="app_privacy_passkeys_key">패스키의 비공개 키는 StrongBox 또는 TEE 내부에서 생성되며 절대 그 밖으로 나갈 수 없습니다. KeltKey조차 키를 읽을 수 없으므로 키를 파일이나 데이터베이스에 저장하거나, 로그에 기록하거나, 클립보드에 복사할 수 없습니다.</string>
     <string name="app_privacy_passkeys_counter">로그인할 때마다 사이트는 패스키의 서명 카운터를 받으며, 이를 통해 이 패스키가 해당 사이트에서 몇 번 사용되었는지 알 수 있습니다. 패스키마다 카운터가 따로 있으므로 사이트는 카운터를 통해 패스키를 서로 연결할 수 없습니다.</string>
@@ -455,7 +455,7 @@
     <string name="app_privacy_controller_self">KeltKey를 직접 설치하여 개인적으로 또는 본인의 사업을 위해 사용하는 경우, 사용 방식은 본인만 결정합니다. 개인적인 사용에는 GDPR이 적용되지 않으며, 본인의 사업을 위한 사용에서는 본인이 컨트롤러입니다.</string>
     <string name="app_privacy_controller_org">조직(예: 고용주)을 위해 KeltKey를 사용하는 경우, 해당 사용에 대한 GDPR상 책임은 그 조직에 있습니다. 조직에 개인정보 보호 안내를 요청하세요.</string>
     <string name="app_privacy_changes_heading">변경 사항</string>
-    <string name="app_privacy_updated">최종 업데이트: 2026년 11월 26일</string>
+    <string name="app_privacy_updated">최종 업데이트: 2026년 12월 1일</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">허용</string>
@@ -476,22 +476,48 @@
     <string name="after_save_also">이 코드에서 추가로:</string>
     <string name="after_save_skip">건너뛰기</string>
     <string name="after_save_apply">적용</string>
-    <string name="app_check_title">%1$s의 앱 목록을 다운로드하시겠습니까?</string>
-    <string name="app_check_body">앱 ‘%1$s’에서 %2$s의 패스키를 사용하려고 합니다. 이 앱이 %2$s에 속하는지 확인하기 위해 KeltKey는 지금, 그리고 이 앱이 이 사이트의 패스키를 만들거나 사용할 때마다 %2$s의 앱 목록을 다운로드합니다.</string>
-    <string name="app_check_question">지금과 앞으로 허용하시겠습니까?</string>
     <string name="settings_icons_heading">사이트 아이콘</string>
     <string name="settings_icon_taps_explanation">패스키 또는 코드의 세부정보에서 사이트 아이콘을 탭하면 %1$s에서 해당 사이트의 현재 아이콘을 다운로드합니다. 이 스위치가 켜져 있으면 먼저 확인을 요청합니다.</string>
     <string name="settings_icon_taps_toggle">사이트 아이콘을 다운로드하기 전에 확인</string>
     <string name="settings_icons_missing">사이트 아이콘이 없는 패스키: %d</string>
-    <string name="settings_app_checks_heading">앱 확인</string>
-    <string name="settings_app_checks_explanation">앱(브라우저 제외)이 패스키를 사용하려고 하면 %1$s에서 사이트와 앱마다 한 번, 그 사이트의 앱 목록을 다운로드해도 되는지 묻습니다. 이후에는 해당 앱이 그 사이트의 패스키를 만들거나 사용할 때마다 목록을 다운로드합니다. ‘재설정’을 탭하면 %1$s에서 모든 앱에 대해 다시 묻습니다.</string>
-    <string name="settings_app_checks_label">허용된 앱 확인</string>
-    <string name="settings_app_checks_reset">재설정</string>
-    <string name="settings_app_checks_reset_a11y">허용된 앱 확인 재설정</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)을 테스트하는 중…</string>
     <string name="tee_gate_heading">TEE를 사용할 수 없음</string>
     <string name="tee_gate">%1$s 앱은 패스키의 비공개 키와 TOTP 코드의 비밀 키를 안전하게 보관하기 위해 이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)이 필요합니다. 이 휴대전화에서는 TEE가 %1$s 앱이 시작할 때 실행하는 테스트를 통과하지 못했으므로 %1$s 앱을 사용할 수 없습니다.</string>
     <string name="tee_gate_hint">%1$s 앱은 휴대전화를 다시 시작한 후와 같이 다음에 시작할 때 테스트를 다시 실행합니다. 테스트가 계속 실패하면 Android 업데이트를 확인하거나 휴대전화 제조업체에 휴대전화의 TEE가 Android 요구사항대로 작동하는지 문의하세요.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">로그인 및 %1$s의 최신 앱 목록 다운로드</string>
+    <string name="prompt_create_app_title">패스키 생성 및 %1$s의 앱 목록 다운로드</string>
+    <string name="app_check_downloading">%1$s의 앱 목록 다운로드 중…</string>
+    <string name="app_check_notification_channel">앱의 패스키 요청</string>
+    <plurals name="app_check_notification">
+        <item quantity="other">‘%1$s’ 앱에서 사이트 %2$d개의 패스키를 사용하려고 합니다.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="other">‘%1$s’ 앱에서 %2$d개가 넘는 사이트의 패스키를 사용하려고 합니다.</item>
+    </plurals>
+    <string name="app_check_notification_action">검토</string>
+    <string name="app_check_dialog_title">‘%1$s’ 앱에서 패스키를 사용하려고 합니다</string>
+    <string name="app_check_dialog_hint">앱에서 두 개 이상의 사이트에 대한 패스키를 요청하는 경우는 드뭅니다. ‘%1$s’ 앱에서 이 사이트를 각각 사용하는 것이 예상된 일인지 확인하세요.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="other">‘%1$s’ 앱에서 사이트 %2$d개의 패스키를 요청했습니다. 이 앱이 사용자에게 어떤 계정이 있는지 알아내려 하는 것일 수 있습니다. 예상하지 못한 일이라면 앱 제거를 고려해 보세요.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="other">‘%1$s’ 앱에서 %2$d개가 넘는 사이트의 패스키를 요청했습니다. 이 앱이 사용자에게 어떤 계정이 있는지 알아내려 하는 것일 수 있습니다. 예상하지 못한 일이라면 앱 제거를 고려해 보세요.</item>
+    </plurals>
+    <string name="app_check_dialog_body">‘%1$s’ 앱에서 아래 사이트의 패스키를 사용할 수 있도록 %2$s에서 각 사이트의 앱 목록을 다운로드하고 목록에 ‘%1$s’ 앱이 있는지 확인합니다. %2$s에서는 목록을 휴대전화에 보관하고, 앱이 사이트의 패스키를 사용할 때마다 해당 사이트의 목록을 다시 다운로드합니다. 사이트의 앱 목록은 해당 사이트의 /.well-known/assetlinks.json 파일입니다.</string>
+    <string name="reject">거부</string>
+    <string name="app_check_result_ok">이제 ‘%1$s’ 앱에서 %2$s의 패스키를 사용할 수 있습니다.</string>
+    <string name="app_check_result_refused">%1$s에서 ‘%2$s’ 앱을 자체 앱으로 명시하지 않았습니다.</string>
+    <string name="notifications_step_heading">알림</string>
+    <string name="notifications_step_text">앱에서 패스키를 요청할 때 %1$s에서 알려 드릴 수 있도록 알림을 허용하세요.</string>
+    <string name="not_now">나중에</string>
+    <string name="settings_notifications_on">알림이 사용 설정되어 있습니다.</string>
+    <string name="settings_notifications_off">알림이 사용 중지되어 있습니다. 앱에서 패스키를 요청해도 %1$s에서 알려 드릴 수 없습니다.</string>
+    <string name="settings_notifications_enable">알림 사용 설정</string>
+    <string name="settings_notifications_explanation">%1$s에서 앱의 패스키 요청을 알려 드리려면 알림이 필요합니다.</string>
+    <string name="settings_open_notification_settings">알림 설정 열기</string>
+    <string name="nav_settings_notifications_off">설정, 알림 사용 중지됨</string>
 </resources>

@@ -79,6 +79,23 @@ class TranslationCatalogTest {
         )
     }
 
+    @Test
+    fun countLineMatchesTheResources() {
+        val pattern = Regex(
+            """Currently (\d+) translatable keys \((\d+) `<string>`, (\d+) `<plurals>`\) and (\d+) non-translatable keys\.""",
+        )
+        val line = catalog.firstNotNullOfOrNull { pattern.find(it) }
+            ?: throw AssertionError("${catalogFile.path}: missing the count line")
+        val (all, strings, plurals, fixed) = line.destructured
+        val expected = listOf(
+            translatable.size,
+            translatable.count { it.value.kind == "string" },
+            translatable.count { it.value.kind == "plurals" },
+            english.size - translatable.size,
+        )
+        assertEquals("${catalogFile.path}: count line", expected, listOf(all, strings, plurals, fixed).map(String::toInt))
+    }
+
     // --- Catalog folders
 
     @Test

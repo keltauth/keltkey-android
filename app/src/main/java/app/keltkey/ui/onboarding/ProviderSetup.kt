@@ -50,7 +50,8 @@ fun OpenPasskeySettings(settingsFallbackShown: Boolean, onOpenSettings: () -> Un
 
 /**
  * The provider status row of the setup step and the Settings tab (setup-settings-info-tabs M28, M29, T9):
- * a decorative icon, because the text says the status, then the status line. Top-aligned, so the icon
+ * a decorative icon, because the text says the status, then the status line, which names what is turned on
+ * ("Passkeys turned on.", app-check-on-use M7). Top-aligned, so the icon
  * stays with the first line when the text wraps.
  */
 @Composable
@@ -75,8 +76,8 @@ fun ProviderStatusRow(state: ProviderState) {
 }
 
 /**
- * The provider status line (setup-settings-info-tabs M28): the two instructions quote Android's list, so
- * they name app_name (§8.1).
+ * The provider status line (setup-settings-info-tabs M28; the wording of app-check-on-use M7): the two
+ * instructions quote Android's list, so they name app_name (§8.1).
  */
 @Composable
 private fun providerStatusText(state: ProviderState): String {

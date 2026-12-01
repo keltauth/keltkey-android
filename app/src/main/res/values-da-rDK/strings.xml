@@ -56,9 +56,9 @@
     <string name="onboarding_setup_steps">1. Behold din adgangskodeadministrator som »Foretrukne tjeneste«.\n2. Aktivér %1$s under »Yderligere tjenester«.</string>
     <string name="open_passkey_settings">Åbn indstillinger for adgangsnøgler</string>
     <string name="settings_fallback">Åbn Indstillinger › Adgangskoder, adgangsnøgler og konti.</string>
-    <string name="status_enabled">Aktiveret.</string>
-    <string name="status_disabled">Deaktiveret. Aktivér %1$s i Androids indstillinger for adgangsnøgler.</string>
-    <string name="status_unknown">Status ukendt: Sørg for, at %1$s er aktiveret i Androids indstillinger for adgangsnøgler.</string>
+    <string name="status_enabled">Adgangsnøgler aktiveret.</string>
+    <string name="status_disabled">Adgangsnøgler deaktiveret. Aktivér %1$s i Androids indstillinger for adgangsnøgler.</string>
+    <string name="status_unknown">Adgangsnøgler: status ukendt. Sørg for, at %1$s er aktiveret i Androids indstillinger for adgangsnøgler.</string>
     <string name="onboarding_service_limit">Android tillader kun et begrænset antal aktiverede tjenester (normalt 5, inklusive den foretrukne tjeneste). Hvis du ikke kan aktivere KeltKey, skal du deaktivere en tjeneste, du ikke bruger.</string>
     <string name="onboarding_not_preferred">Gør ikke %1$s til din foretrukne tjeneste: Den kan ikke udfylde adgangskoder.</string>
     <string name="onboarding_create_heading">Sådan opretter du en adgangsnøgle på denne telefon</string>
@@ -429,7 +429,7 @@
     <string name="app_privacy_phone_codes_heading">Kodedata</string>
     <string name="app_privacy_phone_codes">For en TOTP-kode gemmer KeltKey følgende data på din telefon uden for StrongBox eller TEE: udstederen, kontonavnet, navnet, domænet og ikonet, kodens indstillinger (algoritme, cifre, periode), hvordan den blev tilføjet (kamera, galleri, delt, indtastet eller importeret), om dens nøgle opbevares i StrongBox eller TEE, og de samme tre tidspunkter som for en adgangsnøgle.</string>
     <string name="app_privacy_phone_settings_heading">Indstillinger og andre appdata</string>
-    <string name="app_privacy_phone_settings">KeltKey gemmer også dine indstillinger og nogle egne tilstande: den tekst, du bekræftede, da du konfigurerede KeltKey, og hvornår, om den allerede har bedt om kameraadgang, din telefons Android-build, om StrongBox fungerer på din telefon, hvornår en kopieret kode skal fjernes fra udklipsholderen, om den beder om bekræftelse, før et websiteikon downloades, for hvilke websites og apps du har tilladt KeltKey at downloade websitets appliste, og om der er oprettet adgangsnøgler, siden den sidst gjorde opmærksom på nye adgangsnøgler uden websiteikon.</string>
+    <string name="app_privacy_phone_settings">KeltKey gemmer også dine indstillinger og nogle egne tilstande: den tekst, du bekræftede, da du konfigurerede KeltKey, og hvornår, om den allerede har bedt om kameraadgang og om tilladelse til at vise notifikationer, din telefons Android-build, om StrongBox fungerer på din telefon, hvornår en kopieret kode skal fjernes fra udklipsholderen, om den beder om bekræftelse, før et websiteikon downloades, den appliste, den sidst har downloadet for hvert website, hvilke apps der har bedt om adgangsnøgler, du har, til hvilke websites og hvornår, indtil du kontrollerer eller afviser dem (så den kan vise én notifikation pr. app, lade dig kontrollere en sådan app og advare dig om en app, der spørger om mange websites), og om der er oprettet adgangsnøgler, siden den sidst gjorde opmærksom på nye adgangsnøgler uden websiteikon.</string>
     <string name="app_privacy_phone_deletion_heading">Sikkerhedskopi og sletning</string>
     <string name="app_privacy_phone_backup">Sikkerhedskopiering af appen og overførsel til en ny enhed er slået fra for KeltKey, så ingen af disse data kopieres til en sikkerhedskopi i skyen eller til en anden telefon. Hvis du afinstallerer KeltKey eller bruger »Ryd lagerplads« på appen, slettes det hele og dermed også nøglerne i StrongBox eller TEE. Ingen kan gendanne dem, heller ikke udvikleren. Sørg derfor for, at du kan logge ind på alle konti, du bruger med KeltKey, på en anden måde.</string>
     <string name="app_privacy_phone_trash">En post, du flytter til papirkurven, slettes endeligt efter 30 dage eller med det samme, hvis du trykker på »Slet nu«.</string>
@@ -442,7 +442,7 @@
     <string name="app_privacy_network_icons_code">sætter flueben i feltet til download, når du har gemt en kode, eller mens du redigerer dens domæne</string>
     <string name="app_privacy_network_icons_where">I hvert af disse tilfælde går downloaden til den server, der er angivet dér, hvor du beder om den: i dialogboksen eller, hvis du sprang bekræftelsen over, det website eller domæne, der vises i postens oplysninger. KeltKey kan også prøve det overordnede domæne (example.com for login.example.com) og, som en browser ville gøre, enhver server, som websitet henviser den til.</string>
     <string name="app_privacy_network_assetlinks_heading">Kontrol af en app</string>
-    <string name="app_privacy_network_assetlinks">Når en app (ikke en browser) vil oprette eller bruge en adgangsnøgle, spørger KeltKey, om den må downloade websitets appliste for at kontrollere, at appen hører til websitet. Hvis du trykker på »Tillad«, downloader KeltKey listen nu og hver gang, denne app opretter eller bruger en adgangsnøgle til dette website, indtil du nulstiller de tilladte appkontroller på fanen Indstillinger i KeltKey. Listen er filen https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); omdirigeringer følges ikke. For at vise dig appens navn i spørgsmålet henter KeltKey det fra Android; den gemmer ikke navnet og gemmer eller sender intet om dine andre apps.</string>
+    <string name="app_privacy_network_assetlinks">Når en app (ikke en browser) vil oprette eller bruge en adgangsnøgle, downloader KeltKey websitets appliste, efter at du har bekræftet med fingeraftryk, ansigt eller skærmlås, for at kontrollere, at appen hører til websitet; hvis den nye liste ikke nævner appen, opretter eller bruger KeltKey ikke adgangsnøglen. KeltKey gemmer hvert websites appliste på din telefon, erstatter den ved hver download og bruger den til at afgøre, hvilke apps den tilbyder et websites adgangsnøgler. Når en app, som den gemte liste ikke nævner, beder om en adgangsnøgle, du har, tilbyder KeltKey den intet og kan vise dig en notifikation, der nævner appen og antallet af websites, den har spurgt om; kun hvis du trykker på »Kontrollér« og derefter på »Download«, downloader KeltKey disse websites applister. Listen er filen https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); omdirigeringer følges ikke. For at vise dig appens navn henter KeltKey det fra Android; den gemmer ikke navnet. Den gemmer pakkenavnet og fingeraftrykket af signeringscertifikatet for en app, der har bedt om en adgangsnøgle, du har, som beskrevet under »Indstillinger og andre appdata«, og gemmer eller sender intet om dine andre apps.</string>
     <string name="app_privacy_passkeys_heading">Sådan håndterer KeltKey adgangsnøgler</string>
     <string name="app_privacy_passkeys_key">Den private nøgle til en adgangsnøgle oprettes i StrongBox eller TEE og kan aldrig forlade den. Ikke engang KeltKey kan læse den, så den kan ikke gemmes i en fil eller database, logges eller lægges i udklipsholderen.</string>
     <string name="app_privacy_passkeys_counter">Ved hvert login modtager websitet adgangsnøglens signaturtæller, som fortæller det, hvor mange gange denne adgangsnøgle er blevet brugt hos det. Hver adgangsnøgle har sin egen tæller, så websites ikke kan forbinde dine adgangsnøgler med hinanden via den.</string>
@@ -468,7 +468,7 @@
     <string name="app_privacy_controller_self">Hvis du selv installerer og bruger KeltKey, privat eller til din egen virksomhed, bestemmer kun du, hvordan den bruges. Ved privat brug gælder GDPR ikke; for din egen virksomhed er du selv dataansvarlig.</string>
     <string name="app_privacy_controller_org">Hvis du bruger KeltKey for en organisation, for eksempel din arbejdsgiver, er denne organisation ansvarlig efter GDPR for denne brug. Bed den om dens oplysninger om privatliv.</string>
     <string name="app_privacy_changes_heading">Ændringer</string>
-    <string name="app_privacy_updated">Senest opdateret: 26. november 2026</string>
+    <string name="app_privacy_updated">Senest opdateret: 1. december 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Tillad</string>
@@ -490,22 +490,52 @@
     <string name="after_save_also">Også fra denne kode:</string>
     <string name="after_save_skip">Spring over</string>
     <string name="after_save_apply">Anvend</string>
-    <string name="app_check_title">Vil du downloade applisten for %1$s?</string>
-    <string name="app_check_body">Appen »%1$s« vil bruge en adgangsnøgle til %2$s. For at kontrollere, at denne app hører til %2$s, downloader KeltKey applisten for %2$s, nu og hver gang denne app opretter eller bruger en adgangsnøgle til dette website.</string>
-    <string name="app_check_question">Vil du tillade dette nu og fremover?</string>
     <string name="settings_icons_heading">Websiteikoner</string>
     <string name="settings_icon_taps_explanation">Når du trykker på websiteikonet i oplysningerne om en adgangsnøgle eller kode, downloader %1$s det aktuelle ikon fra det website. Når denne kontakt er slået til, beder den først om bekræftelse.</string>
     <string name="settings_icon_taps_toggle">Bekræft, før et websiteikon downloades</string>
     <string name="settings_icons_missing">Adgangsnøgler uden websiteikon: %d</string>
-    <string name="settings_app_checks_heading">Appkontroller</string>
-    <string name="settings_app_checks_explanation">Når en app (ikke en browser) vil bruge en adgangsnøgle, spørger %1$s én gang pr. website og app, om den må downloade websitets appliste. Derefter downloader den listen, hver gang appen opretter eller bruger en adgangsnøgle til websitet. »Nulstil« får %1$s til at spørge igen for hver app.</string>
-    <string name="settings_app_checks_label">Tilladte appkontroller</string>
-    <string name="settings_app_checks_reset">Nulstil</string>
-    <string name="settings_app_checks_reset_a11y">Nulstil tilladte appkontroller</string>
 
     <!-- TEE gate (tee-hardware-gate §10) -->
     <string name="tee_gate_testing">Tester denne telefons pålidelige eksekveringsmiljø (TEE)…</string>
     <string name="tee_gate_heading">TEE er ikke tilgængelig</string>
     <string name="tee_gate">%1$s har brug for denne telefons pålidelige eksekveringsmiljø (TEE) for at opbevare de kryptografiske nøgler til adgangsnøgler og TOTP-koder sikkert. På denne telefon bestod TEE ikke den test, som %1$s kører ved opstart, så %1$s kan ikke bruges.</string>
     <string name="tee_gate_hint">%1$s kører testen igen, næste gang appen starter, for eksempel når du har genstartet telefonen. Hvis testen bliver ved med at mislykkes, kan du søge efter en Android-opdatering eller spørge telefonens producent, om dens TEE fungerer, som Android kræver.</string>
+
+    <!-- App checks on use (app-check-on-use §9) -->
+    <string name="prompt_get_app_title">Log ind, og download den aktuelle appliste for %1$s</string>
+    <string name="prompt_create_app_title">Opret adgangsnøgle, og download applisten for %1$s</string>
+    <string name="app_check_downloading">Downloader applisten for %1$s…</string>
+    <string name="app_check_notification_channel">Anmodninger om adgangsnøgler fra apps</string>
+    <plurals name="app_check_notification">
+        <item quantity="one">»%1$s« vil bruge adgangsnøgler til %2$d website.</item>
+        <item quantity="other">»%1$s« vil bruge adgangsnøgler til %2$d websites.</item>
+    </plurals>
+    <plurals name="app_check_notification_more">
+        <item quantity="one">»%1$s« vil bruge adgangsnøgler til mere end %2$d website.</item>
+        <item quantity="other">»%1$s« vil bruge adgangsnøgler til mere end %2$d websites.</item>
+    </plurals>
+    <string name="app_check_notification_action">Kontrollér</string>
+    <string name="app_check_dialog_title">»%1$s« vil bruge adgangsnøgler</string>
+    <string name="app_check_dialog_hint">Apps beder sjældent om adgangsnøgler til mere end ét website. Sørg for, at du forventer, at »%1$s« bruger hvert af disse websites.</string>
+    <plurals name="app_check_dialog_warning">
+        <item quantity="one">»%1$s« har bedt om adgangsnøgler til %2$d website. Appen forsøger måske at finde ud af, hvilke konti du har. Hvis det er uventet, bør du overveje at afinstallere den.</item>
+        <item quantity="other">»%1$s« har bedt om adgangsnøgler til %2$d websites. Appen forsøger måske at finde ud af, hvilke konti du har. Hvis det er uventet, bør du overveje at afinstallere den.</item>
+    </plurals>
+    <plurals name="app_check_dialog_warning_more">
+        <item quantity="one">»%1$s« har bedt om adgangsnøgler til mere end %2$d website. Appen forsøger måske at finde ud af, hvilke konti du har. Hvis det er uventet, bør du overveje at afinstallere den.</item>
+        <item quantity="other">»%1$s« har bedt om adgangsnøgler til mere end %2$d websites. Appen forsøger måske at finde ud af, hvilke konti du har. Hvis det er uventet, bør du overveje at afinstallere den.</item>
+    </plurals>
+    <string name="app_check_dialog_body">For at »%1$s« kan bruge dine adgangsnøgler til de websites, der står nedenfor, downloader %2$s applisten for hvert website og kontrollerer, at den nævner »%1$s«. %2$s gemmer listerne på din telefon og downloader et websites liste igen, hver gang en app bruger en adgangsnøgle til det website. Et websites appliste er filen /.well-known/assetlinks.json på det website.</string>
+    <string name="reject">Afvis</string>
+    <string name="app_check_result_ok">»%1$s« kan nu bruge din adgangsnøgle til %2$s.</string>
+    <string name="app_check_result_refused">%1$s angiver ikke »%2$s« som sin app.</string>
+    <string name="notifications_step_heading">Notifikationer</string>
+    <string name="notifications_step_text">Tillad notifikationer, så %1$s kan give dig besked, når en app vil have en adgangsnøgle.</string>
+    <string name="not_now">Ikke nu</string>
+    <string name="settings_notifications_on">Notifikationer aktiveret.</string>
+    <string name="settings_notifications_off">Notifikationer deaktiveret. %1$s kan ikke give dig besked, når en app vil have en adgangsnøgle.</string>
+    <string name="settings_notifications_enable">Aktivér notifikationer</string>
+    <string name="settings_notifications_explanation">%1$s skal bruge notifikationer, så den kan give dig besked, når en app vil have en adgangsnøgle.</string>
+    <string name="settings_open_notification_settings">Åbn indstillinger for notifikationer</string>
+    <string name="nav_settings_notifications_off">Indstillinger, notifikationer deaktiveret</string>
 </resources>
