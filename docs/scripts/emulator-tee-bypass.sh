@@ -2,10 +2,13 @@
 # Sets or removes the TEE gate's bypass file of the KeltKey dev builds on the emulator
 # (spec tee-hardware-gate M8, M10; see TECHNICAL.md, Emulator).
 #
-# Usage: docs/scripts/emulator-tee-bypass.sh set|remove [package]
+# Usage: docs/scripts/emulator-tee-bypass.sh [--install] set|remove [package]
 #
-#   set     creates /sdcard/Android/data/<package>/files/bypass_tee_gate: KeltKey skips the TEE gate
-#   remove  deletes it: KeltKey shows the TEE gate again
+#   set        creates /sdcard/Android/data/<package>/files/bypass_tee_gate: KeltKey skips the TEE gate
+#   remove     deletes it: KeltKey shows the TEE gate again
+#   --install  first installs the dev APK of the last ./gradlew assembleDev
+#              (app/build/outputs/apk/dev/<application id>-logging.apk or -nolog.apk) on the emulator with
+#              adb -e install -r, then sets or removes the file as without it
 #
 # Only the emulator is changed (adb -e), never a connected phone. Without a package, the script acts on every
 # KeltKey dev build installed on the emulator: localhost.keltkey.k<khash7>, invalid.keltkey.pr<n>.k<khash7> and
@@ -18,9 +21,10 @@ set -eu
 
 BYPASS_FILE=bypass_tee_gate
 ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
+APK_DIR="$ROOT/app/build/outputs/apk/dev"
 
 usage() {
-    echo "Usage: $0 set|remove [package]" >&2
+    echo "Usage: $0 [--install] set|remove [package]" >&2
     exit 2
 }
 
@@ -67,6 +71,34 @@ dev_ids() {
     done
 }
 
+# The dev APK of the last ./gradlew assembleDev (app/build.gradle.kts names it <application id>-logging.apk or
+# <application id>-nolog.apk). Prints its path, or fails unless exactly one is there.
+find_apk() {
+    count=0
+    apk=""
+    names=""
+    for candidate in "$APK_DIR"/*-logging.apk "$APK_DIR"/*-nolog.apk; do
+        [ -f "$candidate" ] || continue
+        count=$((count + 1))
+        apk=$candidate
+        names="${names:+$names, }$(basename "$candidate")"
+    done
+    if [ "$count" -eq 0 ]; then
+        fail "No dev APK in $APK_DIR (looked for <application id>-logging.apk and <application id>-nolog.apk)." \
+            "Build one with ./gradlew assembleDev."
+    fi
+    if [ "$count" -gt 1 ]; then
+        fail "$APK_DIR holds several dev APKs ($names); expected one. Delete the stale ones or run" \
+            "./gradlew assembleDev again."
+    fi
+    echo "$apk"
+}
+
+install=false
+if [ $# -ge 1 ] && [ "$1" = --install ]; then
+    install=true
+    shift
+fi
 [ $# -ge 1 ] && [ $# -le 2 ] || usage
 action=$1
 case $action in
@@ -80,6 +112,12 @@ echo "adb: $adb"
 if ! state=$("$adb" -e get-state) || [ "$state" != device ]; then
     fail "No emulator ready (adb -e get-state${state:+ reports $state}). Start one emulator; with several running," \
         "adb -e cannot choose."
+fi
+
+if [ "$install" = true ]; then
+    apk=$(find_apk)
+    "$adb" -e install -r "$apk" || fail "Installing $apk on the emulator failed (adb -e install -r)."
+    echo "Installed $(basename "$apk") on the emulator."
 fi
 
 raw=$("$adb" -e shell pm list packages) || fail "adb -e shell pm list packages failed."
@@ -98,7 +136,7 @@ else
     if [ -z "$packages" ]; then
         fail "No KeltKey dev build is installed on the emulator (looked for localhost.keltkey.k<khash7>," \
             "invalid.keltkey.pr<n>.k<khash7>$(printf '%s\n' "$ids" | sed '/^$/d; s/^/, /' | tr -d '\n'))." \
-            "Install one with ./gradlew installDev, or name the package: $0 $action <package>"
+            "Build one with ./gradlew assembleDev and run $0 --install $action, or name the package: $0 $action <package>"
     fi
 fi
 
