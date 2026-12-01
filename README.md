@@ -37,15 +37,15 @@ KeltKey asks you to confirm this on its Welcome page before it adds any passkey 
 
 ## Getting KeltKey
 
-Until KeltKey is published, you install the developer build, which Android shows as **KeltKey Dev**:
+Until KeltKey is in an app store, you install the developer build without logging, which Android shows as **KeltKey Dev**:
 
-1. **Download the APK.** On GitHub, open this repository's *Actions* tab, pick the latest successful run, download the `keltkey-dev-logging-apk` artifact from *Artifacts* and unzip it. You need to be signed in to GitHub to download it. Runs on `main` also offer `keltkey-dev-apks` with `app.keltkey.dev-nolog.apk`: the same app without diagnostic messages. Either installs over the other and keeps your passkeys and codes.
+1. **Download the APK.** On GitHub, open this repository's *Actions* tab and choose the *build-apk* workflow. Pick the latest successful run on the branch `main`, download the `keltkey-dev-nolog-apk` artifact from *Artifacts* and unzip it. It holds `app.keltkey.dev-nolog.apk`. You need to be signed in to GitHub to download it.
 2. **Turn on developer options** on the phone: *Settings › About phone*, tap *Build number* 7 times.
 3. **Turn on debugging:** *Settings › System › Developer options › USB debugging* (or *Wireless debugging*, then `adb pair` on your computer).
 4. Connect the phone and run:
 
    ```sh
-   adb install -r app.keltkey.dev-logging.apk
+   adb install -r app.keltkey.dev-nolog.apk
    ```
 
    `-r` updates an existing install and keeps your passkeys and codes. Android accepts the update only if the APK is signed with the same key as the installed one.
@@ -172,7 +172,7 @@ Your keys cannot be backed up. **Make sure you can sign in to every account you 
 - **Attestation.** Some sites ask for proof that a passkey's key is kept in secure hardware. If *Send attestation when a site asks for it* is on in the Settings tab (it is off by default), KeltKey then sends a certificate chain from Android. It contains no serial number or other device identifier, but on newer phones (such as the Pixel 7) sites that ask for it can tell that several passkeys come from the same phone for a while. Turn off *Send attestation when a site asks for it* on the Settings tab to stop this for new passkeys.
 - **Camera.** KeltKey asks for the camera only when you scan a code. QR codes are read on the phone, without network access.
 - **Screenshots** are blocked while a code is shown.
-- **System log.** The version from Google Play writes no messages to Android's system log. Versions for testing write diagnostic messages. Info › *KeltKey* › *Version* shows which one you have.
+- **System log.** The developer build without logging, which [Getting KeltKey](#getting-keltkey) tells you to install, writes no messages to Android's system log. Neither does the version from Google Play. The developer build with logging (the `keltkey-dev-logging-apk` artifact) is only for testers and for bug reports. It writes diagnostic messages, which can contain the addresses of the sites and the package names of the apps you use passkeys with. It installs over the build without logging and back, and keeps your passkeys and codes. Info › *KeltKey* › *Version* shows which one you have.
 
 The [technical README](TECHNICAL.md#security-model) has the details. To report a security vulnerability, see the [security policy](SECURITY.md).
 
