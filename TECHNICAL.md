@@ -408,6 +408,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | Downloads through OkHttp, no private-network hosts | `okhttp` |
 | — | Refuse an rpId that is a public suffix | `public-suffix-list` |
 | — | App checks on use | `app-check-on-use` |
+| — | Dependency verification and repository filtering | `dependency-verification` |
 
 ## Third-party components
 
