@@ -393,6 +393,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | TEE hardware gate | `tee-hardware-gate` |
 | — | Downloads through OkHttp, no private-network hosts | `okhttp` |
 | — | Refuse an rpId that is a public suffix | `public-suffix-list` |
+| — | App checks on use | `app-check-on-use` |
 
 ## Third-party components
 
