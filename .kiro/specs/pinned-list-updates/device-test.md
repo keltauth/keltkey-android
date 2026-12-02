@@ -14,11 +14,11 @@ needs a phone: they run on GitHub.
 Checks 349–351 need an update: if 348 reports both lists as current, they wait for the next upstream change of either
 list.
 
-**Result:** not run yet.
+**Result:** 348 passed on 2026-12-02, on `main` after the merge; 349–352 not run yet.
 
 ## Before the merge
 
-- [ ] **348 — The first run.** Run the workflow on `pinned-list-updates`. **Expected:** the step *Test the scripts*
+- [x] **348 — The first run.** Run the workflow on `pinned-list-updates`. **Expected:** the step *Test the scripts*
   prints the Python and `gh` versions (Python 3.8 or later, `gh` 2.48 or later) and passes, the run shows no
   annotation from that step, and the job summary holds nothing of the test's sample runs. Then either the job summary
   says that both lists are unchanged and nothing is pushed, or:
@@ -30,7 +30,14 @@ list.
   - `main` and every other branch kept their tips, and the job summary names the branch and the issue.
 
   If a source answers with an error (F1), the run fails naming that list: stop and ask the maintainer. Record the run
-  URL and the outcome. **Result:**
+  URL and the outcome. **Result:** passed on 2026-12-02. GitHub refused the dispatch on `pinned-list-updates` with
+  HTTP 404, because the workflow was not on `main` yet (design §12 F2 does not hold), so the maintainer started the
+  run on `main` after the merge: [run 46984641522](https://github.com/keltauth/keltkey-android/actions/runs/46984641522)
+  (`workflow_dispatch` on `main`, success). *Test the scripts* printed Python 3.14.4 and `gh` 2.105.0 and passed. The
+  run pushed `list-update/pinned-lists` at `3b5b07d`, one commit by `github-actions[bot]` on `main`'s tip that changes
+  only `public_suffix_list.dat`, and opened
+  [issue #21](https://github.com/keltauth/keltkey-android/issues/21) "IMPORTANT: Update the Public Suffix List" with
+  15 added rules and the pull-request link; the browser list was unchanged and no pull request was created.
 
 ## The maintainer's checks (before or after the merge)
 
