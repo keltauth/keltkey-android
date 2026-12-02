@@ -24,6 +24,9 @@ the authority.
 - **Pinned copy:** the file of a list in the tree of `main`'s tip at the time of the run.
 - **Pair:** a (package name, SHA-256 certificate fingerprint) pair of an entry of type `android` in the browser list:
   `info.package_name` and one `info.signatures[].cert_fingerprint_sha256` (M4, T7).
+- **Production pair:** a pair with at least one signature entry whose `build` is not `"userdebug"` (or missing). Only
+  these pairs are accepted on production (`user` build) phones, because androidx.credentials skips `userdebug`
+  signatures unless the phone is a `userdebug` build (M4).
 - **Rule:** a PSL line as the app's parser reads it: trimmed, cut at its first space or tab, neither empty nor starting
   with `//` (T7).
 - **Update branch:** `list-update/pinned-lists`, the only branch the workflow writes (M3, T1).
@@ -43,8 +46,9 @@ the authority.
    the repository's scripts (M2, T3).
 4. No `run:` SHALL contain `${{`; inline scripts SHALL stay at about five lines, longer logic SHALL live in files
    under `.github/workflows/` (T2, T3).
-5. The scripts' tests SHALL run in the job before the update; a failing test SHALL fail the run before any download
-   (T3, T12).
+5. The scripts' tests SHALL run in the job before the update; a failing test SHALL fail the run before any download.
+   The test SHALL not write to the job's summary, SHALL not create annotations from its sample runs, and SHALL not
+   depend on the working directory (T3, T12).
 
 ### Requirement 2: Download and comparison
 
@@ -65,13 +69,16 @@ the authority.
    `main`'s tree with the differing list file(s) replaced by the downloads, byte for byte (M3, T1).
 2. Its subject SHALL be the class prefix followed by the normal subject (M4, T7):
    - `CRITICAL: ` when a pair of the pinned browser list is missing from the new one (an entry removed, or a
-     fingerprint of a listed package changed);
+     fingerprint of a listed package changed), or when a pair that production phones accept in the pinned list is
+     no longer accepted by them in the new one (its only non-`userdebug` signature entries became `userdebug` or
+     were removed; see *Production pair*);
    - otherwise `IMPORTANT: ` when the new PSL has a rule that the pinned PSL lacks (ICANN or PRIVATE);
    - otherwise no prefix.
 3. The normal subject SHALL be `Update the privileged-browser list`, `Update the Public Suffix List`, or
    `Update the privileged-browser list and the Public Suffix List` (T7).
-4. The commit body SHALL list every removed and added pair and every removed and added rule, and say for a list that
-   changed without such a difference that only other parts of the file changed (M4, T7).
+4. The commit body SHALL list every removed and added pair, every pair that is now accepted on `userdebug` builds
+   only (under *Now userdebug only (refused on production phones)*), and every removed and added rule, and say for a
+   list that changed without such a difference that only other parts of the file changed (M4, T7).
 5. Author and committer SHALL be `github-actions[bot]` (T1).
 
 ### Requirement 4: Branch and issue
@@ -120,11 +127,12 @@ the authority.
 
 1. `.github/workflows/update-pinned-lists-test.sh` passes on Linux, and on macOS with Bash 3.2 where available.
 2. The test covers, with sample files: an entry removed from the browser list → CRITICAL; a fingerprint of a listed
-   package changed → CRITICAL; a rule added to the PSL → IMPORTANT; a browser entry added → normal; a rule removed →
+   package changed → CRITICAL; a signature's `build` changed from `release` to `userdebug` → CRITICAL; a rule added to the PSL → IMPORTANT; a browser entry added → normal; a rule removed →
    normal; both lists identical → no commit and no issue; both lists changed → the highest class; every malformed input
    of design §5 → failure with nothing pushed for that list.
 3. The test covers the branch and issue rules of Requirement 4 against a local bare repository, including that `main`
-   and an unrelated branch keep their tips in every case.
+   and an unrelated branch keep their tips in every case, that a branch tip lacking a list file counts as different,
+   and that the outer job summary is unchanged after the test.
 4. `update-pinned-lists.yml` has `permissions: {}` at the top, exactly `contents: write` and `issues: write` on its
    job, no `uses:`, no `secrets.`, no `pull-requests`, and no `run:` containing `${{`.
 5. `grep -nE '2026-10-10|2026-11-29|0891ee25|09b3c047' TECHNICAL.md` prints nothing.

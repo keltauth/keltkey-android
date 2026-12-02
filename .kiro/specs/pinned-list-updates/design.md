@@ -14,7 +14,7 @@ earlier specs are always qualified with their spec folder name.
 | M1 | **This spec folder** with its four files and this decision log, written and reviewed before the implementation; one row in `TECHNICAL.md`'s *Specs* table; the manual checks continue the global numbering after the highest number in `TESTS.md`, 347, so they are **348–352**. | — |
 | M2 | **A workflow `.github/workflows/update-pinned-lists.yml`** keeps both pinned lists current: triggers `schedule` (weekly) and `workflow_dispatch`; no secret; `permissions: {}` at the top; its one job gets only `contents: write` and `issues: write`, no `pull-requests` permission; the repository setting *Allow GitHub Actions to create and approve pull requests* stays off; no action in the job, only preinstalled tools. | **public-suffix-list M1**, as far as the Public Suffix List is updated by hand and automated updates are a later topic; **on-device-passkeys §5**, as far as `privileged_apps.json` is updated only by hand with `curl` |
 | M3 | **The workflow downloads both lists** (`https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json`; `https://publicsuffix.org/list/public_suffix_list.dat`, ICANN and PRIVATE sections) and compares each byte for byte with its pinned copy. On any difference it pushes **one** branch `list-update/pinned-lists` with **one** commit holding the new file(s) verbatim. | — |
-| M4 | **The commit subject is classified;** when both lists change in one commit, the highest class wins. **CRITICAL** when a (package name, SHA-256 fingerprint) pair of the browser list is removed; a changed fingerprint of a listed package counts as a removal plus an addition. **IMPORTANT** when the Public Suffix List gains a rule (ICANN or PRIVATE; comments and whitespace do not count). **Normal** otherwise (browser entries added, rules removed, comment or format changes). The body lists the added and removed entries. | — |
+| M4 | **The commit subject is classified;** when both lists change in one commit, the highest class wins. **CRITICAL** when a (package name, SHA-256 fingerprint) pair of the browser list is removed; a changed fingerprint of a listed package counts as a removal plus an addition. Also **CRITICAL** when a pair that production (`user` build) phones accept is no longer accepted by them: a pair is accepted there when at least one of its signature entries has a `build` other than `"userdebug"`, because androidx.credentials skips `userdebug` signatures unless the phone is a `userdebug` build. So CRITICAL = (old pairs − new pairs ≠ ∅) or (prod(old) − prod(new) ≠ ∅), with prod(x) = the (package, fingerprint) pairs of the `android` entries' signatures whose `build` is not `"userdebug"`; the body lists such pairs under *Now userdebug only (refused on production phones)*. **IMPORTANT** when the Public Suffix List gains a rule (ICANN or PRIVATE; comments and whitespace do not count). **Normal** otherwise (browser entries added, rules removed, comment or format changes). The body lists the added and removed entries. | — |
 | M5 | **After the push, the workflow opens an issue** with the commit subject as its title, the added and removed entries, and the link that opens the pull request from the branch (GitHub pre-fills the single commit's subject as the pull request's title). It creates no pull request; the maintainer opens it, and the normal CI runs on it. | — |
 | M6 | **Existing branch and issue.** If the new download equals the waiting branch's content, the workflow does nothing (no new issue). If it differs, it deletes the branch and pushes it fresh, and updates the title and body of the open update issue instead of opening a second one; if there is none, it opens one. It never pushes to `main` or any other branch and never force-pushes. | — |
 | M7 | **A source that cannot be downloaded, or a malformed file** (for example JSON that does not parse, or a Public Suffix List without the ICANN or PRIVATE markers), fails the run with a clear error, and nothing is pushed for that list. | — |
@@ -32,12 +32,12 @@ earlier specs are always qualified with their spec folder name.
 | T4 | **The downloads** use `curl` with HTTPS only (also for redirects), TLS 1.2 or later, 120 seconds per attempt, three retries and the size limit of the list (1 MiB browser list, 4 MiB Public Suffix List). There is no fallback source. | — | §4 |
 | T5 | **A browser list is valid** when it is UTF-8 JSON without a duplicate key or non-finite number, a top-level object whose `apps` is an array of objects with a string `type`, where each `android` entry has an object `info` with an Android package name `package_name` and an array `signatures` of objects with a `cert_fingerprint_sha256` of 32 colon-separated upper-case hex bytes and an optional string `build`, and at least one `android` entry exists. Entries of another type are accepted and ignored, as androidx.credentials 1.6.0 ignores them. | — | §5.1 |
 | T6 | **A Public Suffix List is valid** when it is UTF-8 without a NUL byte, has each of the four lines `// ===BEGIN ICANN DOMAINS===`, `// ===END ICANN DOMAINS===`, `// ===BEGIN PRIVATE DOMAINS===`, `// ===END PRIVATE DOMAINS===` exactly once and in that order, and each section holds at least one rule. | — | §5.2 |
-| T7 | **The comparison** works on exact strings: pairs from `android` entries only (`build` is not part of a pair), rules read like the app's parser (`PublicSuffixList.parseRules`) from the whole file, without IDN conversion. Subjects: `Update the privileged-browser list`, `Update the Public Suffix List`, `Update the privileged-browser list and the Public Suffix List`, prefixed `CRITICAL: ` or `IMPORTANT: `. | — | §5.3, §7 |
+| T7 | **The comparison** works on exact strings: pairs from `android` entries only (`build` is not part of a pair; it only decides whether a pair is in prod(x) of M4), rules read like the app's parser (`PublicSuffixList.parseRules`) from the whole file, without IDN conversion. Subjects: `Update the privileged-browser list`, `Update the Public Suffix List`, `Update the privileged-browser list and the Public Suffix List`, prefixed `CRITICAL: ` or `IMPORTANT: `. | — | §5.3, §7 |
 | T8 | **Each list is processed on its own.** A failed list keeps its file from `main` in the commit; the other list is still committed and pushed when no update branch exists. When a list failed and an update branch exists, the run leaves the branch and the issue unchanged. A run with a failed list exits 1. | — | §4, §6 |
 | T9 | **The update issue** is the open issue with the lowest number that `github-actions[bot]` created and whose body holds `<!-- list-update/pinned-lists -->`; pull requests are skipped. The issue is created with `POST /repos/{repo}/issues` and updated with `PATCH /repos/{repo}/issues/{n}` through `gh api`. Its body is at most 65,536 characters; downloaded entries stand in fenced code blocks. | — | §5.5, §6, §7 |
 | T10 | **No difference and no failed list while the update branch exists** pushes nothing and changes no issue; the run ends with a `::warning::` that names the branch and asks to delete it and close the issue. | — | §6 |
 | T11 | **Reporting:** the job summary holds the per-list outcome, the report of §7 and the links; failures are `::error::`, outcomes `::notice::`; downloaded content never goes to the log, only to the job summary, the commit and the issue. | — | §4, §7, §8 |
-| T12 | **One shell test, `update-pinned-lists-test.sh`,** with inline sample files, a local bare repository as `origin` and stub `curl` and `gh` commands on `PATH`; it runs in the job before the update and by hand. No Gradle test. | — | §9 |
+| T12 | **One shell test, `update-pinned-lists-test.sh`,** with inline sample files, a local bare repository as `origin` and stub `curl` and `gh` commands on `PATH`; it runs in the job before the update and by hand, and nothing of its script runs reaches the job's summary or annotations. No Gradle test. | — | §9 |
 | T13 | **Documentation:** the two *Updating the …* sections of `TECHNICAL.md` rewritten, the release step as a paragraph *Before each release* ahead of the numbered steps, the M10 sentence at the end of the sub-bullet *After the repository is public*, the *Specs* row, and checks 348–352 in `TESTS.md`. | — | §10 |
 | T14 | **Facts to verify first** (task 1): §12 lists what the design relies on and what to do if a fact does not hold. | — | §12 |
 
@@ -120,7 +120,9 @@ jobs:
 ```
 
 The test step gets no token. `gh auth setup-git` writes a credential helper into the runner's global git
-configuration; the test sets its own `HOME`, so its git commands do not see it. The repository is cloned without
+configuration; the test sets its own `HOME`, so its git commands do not see it. The test also gives every script run
+its own job summary, temporary folder and `GITHUB_*` values and captures its output, so the real job summary and the
+run's annotations hold nothing from the test (§9). The repository is cloned without
 blobs (`--filter=blob:none`), as in dependency-verification T8; the update script fetches the blobs it reads.
 
 A scheduled run starts from `main`. A dispatched run takes the scripts of the dispatched branch, which is how a change
@@ -180,8 +182,9 @@ in, two folders above it).
    - exists and a list failed → `::notice::` that the waiting branch is left unchanged because a list failed; summary;
      exit 1 (T8);
    - exists → `git fetch --quiet origin $tip`; the tip's blob of each path is
-     `git rev-parse --verify --quiet "$tip:$path"`, empty when the path is missing at the tip, and a missing path counts
-     as different; if the tip's blob equals the wanted blob for both paths →
+     `tip_blob=$(git rev-parse --verify --quiet "$tip:$path" || true)` (`--quiet` still exits 1 for a missing path,
+     which would end the `set -e` script), empty when the path is missing at the tip, and a missing path counts as
+     different; if the tip's blob equals the wanted blob for both paths →
      `::notice::list-update/pinned-lists already holds this update.`; summary; exit 0 (M6);
    - exists and differs → `git push --quiet origin --delete refs/heads/list-update/pinned-lists`, then
      `git push --quiet origin $commit:refs/heads/list-update/pinned-lists`; `recreated=1` (M6);
@@ -232,8 +235,9 @@ The reasons, checked in this order; entry and signature numbers count from 1:
 
 The structure is what androidx.credentials 1.6.0's `PrivilegedApp.extractPrivilegedApps` reads (checked in its
 bytecode): `apps` → `getString("type")`, only `"android"` entries → `info` → `getJSONArray("signatures")` →
-`getString("cert_fingerprint_sha256")`, `optString("build")`, and `getString("package_name")`. A file that passes is
-therefore one the app can read. The upper-case form is the form of every fingerprint in the pinned copy; another form
+`getString("cert_fingerprint_sha256")`, `optString("build")`, and a signature with build `userdebug` is skipped
+unless the phone itself is a `userdebug` build (`createFromJSONObject(info, true)`; the comparison is exact and
+case-sensitive), then `getString("package_name")`. A file that passes is therefore one the app can read. The upper-case form is the form of every fingerprint in the pinned copy; another form
 fails the run so the maintainer decides, rather than an update that could stop matching. Unknown keys are ignored.
 
 ### 5.2 The Public Suffix List (T6)
@@ -256,8 +260,14 @@ the first missing marker.
 
 - **Pairs.** For each entry with `type == "android"` and each of its signatures:
   `(info.package_name, cert_fingerprint_sha256)`, as exact strings. `removed = old − new`, `added = new − old`. A
-  fingerprint change of a listed package is one removed and one added pair. `build` is not part of a pair (M4); a
-  change of `build` alone, or of an entry of another type, is an "other" change.
+  fingerprint change of a listed package is one removed and one added pair. `build` is not part of a pair.
+- **Production pairs (M4).** `prod(x)` = `{(info.package_name, s.cert_fingerprint_sha256)}` for each `android`
+  entry and each signature `s` with `s.get("build") != "userdebug"` (a missing `build` counts as production, as
+  `optString` gives `""`). `userdebug_only = (prod(old) − prod(new)) ∩ new_pairs`: pairs still on the list that
+  production phones no longer accept, for example a signature whose `build` changed from `release` to `userdebug`.
+  Pairs of `prod(old) − prod(new)` that are not in `new_pairs` are already in `removed`. A pair that gains a
+  non-`userdebug` signature (`userdebug` to `release`) is accepted on more phones, like an added browser, and is an
+  "other" change, as is any other change of `build`, or a change of an entry of another type.
 - **Rules.** Lines are `re.split(r"\r\n|\n|\r", text)`, as Kotlin's `lineSequence()`; each is `strip()`ped, then cut
   at its first space or tab, and skipped when empty or starting with `//`. This is `PublicSuffixList.parseRules` of the
   app without its IDN conversion. The set is taken from the whole file,
@@ -265,7 +275,8 @@ the first missing marker.
   are rules like any other. Comparing the text, not the IDN form, makes a rule rewritten from Unicode to its A-label
   form count as added: an IMPORTANT that is too cautious, never one that is missed.
 - **Changed** means the bytes differ. A list that is byte-identical gives no section in the message.
-- **Class:** `critical` if the browser list has a removed pair; else `important` if the PSL has an added rule; else
+- **Class:** `critical` if the browser list has a removed pair or a `userdebug_only` pair (that is,
+  `removed` or `prod(old) − prod(new)` is not empty); else `important` if the PSL has an added rule; else
   `normal` if any list changed; else `none`.
 
 ### 5.4 Size of the report
@@ -317,6 +328,8 @@ branch and re-running opens the issue too.
 Privileged-browser list (app/src/main/res/raw/privileged_apps.json):
 Removed (package name, SHA-256 certificate fingerprint):
 - com.example.gone 11:22:…
+Now userdebug only (refused on production phones):
+- com.example.debugged 55:66:…
 Added (package name, SHA-256 certificate fingerprint):
 - com.example.new 33:44:…
 
@@ -332,8 +345,9 @@ Workflow-Run: ‹server›/‹repository›/actions/runs/‹run id›
 - The subject is `CRITICAL: `, `IMPORTANT: ` or nothing, followed by `Update the privileged-browser list`,
   `Update the Public Suffix List` or `Update the privileged-browser list and the Public Suffix List`, naming the
   changed lists.
-- Only changed lists get a section, the browser list first. Empty *Removed* or *Added* lists are left out. A changed
-  list without a pair or rule difference gets the line `No pair changed; only other parts of the file changed.` or
+- Only changed lists get a section, the browser list first. Empty *Removed*, *Now userdebug only* or *Added* lists
+  are left out. A changed browser list without a removed, `userdebug_only` or added pair gets the line
+  `No pair changed; only other parts of the file changed.`; a changed PSL without an added or removed rule gets
   `No rule changed; only other parts of the file changed.`
 - Entries are sorted by code point; a pair is printed as package name, one space, fingerprint.
 
@@ -358,8 +372,9 @@ Workflow run: ‹server›/‹repository›/actions/runs/‹run id›
 ```
 
 `report.md` (written by `compare`): one heading `### ‹label›` per list that was passed to `compare`, with `Unchanged.`
-or the class line and the entries. The class line is `**CRITICAL**: a browser package loses a certificate fingerprint;
-KeltKey refuses the builds signed with it once the app ships this list.`, `**IMPORTANT**: new public suffixes; once
+or the class line and the entries. The class line is `**CRITICAL**: a browser package loses a certificate fingerprint, or
+keeps it for userdebug builds only; KeltKey on production phones refuses the builds signed with it once the app ships
+this list.`, `**IMPORTANT**: new public suffixes; once
 the app ships this list, KeltKey refuses them as rpId, except for a website on exactly that host.` or nothing for a
 normal update. Entry lists stand in fenced code blocks (info string `text`) whose fence is
 one backtick longer than the longest run of backticks in the block, at least three, so no downloaded text renders as
@@ -396,10 +411,29 @@ from curl's three retries; the next weekly run, or a re-run, starts from scratch
 
 ## 9. Testing (T12)
 
-`.github/workflows/update-pinned-lists-test.sh` runs in the job (§3) and by hand from the repository root. It first
-prints `python3 --version` and the first line of `gh --version`, or `gh: not installed` (F3; the test itself uses only
-its stub), then sets `HOME` to a temporary folder, `GIT_CONFIG_NOSYSTEM=1`, `protocol.file.allow always`, and puts stub `curl` and `gh`
-scripts first on `PATH`. It prints one line per case, `ok …` or `FAIL …`, and exits 1 if any case failed. Sample files
+`.github/workflows/update-pinned-lists-test.sh` runs in the job (§3) and by hand from any folder. It finds the scripts
+through `$(cd "$(dirname "$0")" && pwd)` and does not depend on the working directory, which in the job is the empty
+`$GITHUB_WORKSPACE`. It first prints `python3 --version` and the first line of `gh --version`, or `gh: not installed`
+(F3; the test itself uses only its stub), then creates a temporary folder (`mktemp -d`, removed by an `EXIT` trap),
+sets `HOME` to a folder in it, `GIT_CONFIG_NOSYSTEM=1`, `protocol.file.allow always`, and puts stub `curl` and `gh`
+scripts first on `PATH`.
+
+**Isolation from the job.** The test step inherits the job's `GITHUB_STEP_SUMMARY`, `RUNNER_TEMP` and `GITHUB_*`
+values and its annotation channel, so:
+
+- for every run of the update script, the test sets `GITHUB_STEP_SUMMARY` (a file of that case), `RUNNER_TEMP`,
+  `GITHUB_REPOSITORY=o/r`, `GITHUB_RUN_ID=1`, `GITHUB_SERVER_URL=https://github.com` and `REPO_DIR` to its own values
+  in its temporary folder, and unsets `GH_TOKEN`;
+- the stdout and stderr of every script run (update script and `compare-pinned-lists.py`) go to a file in the
+  temporary folder, and the case asserts on that file and on the case's summary file;
+- the test itself prints only `ok ‹case›` or `FAIL ‹case›`, with fixed case names. On `FAIL` it prints the captured
+  output between `::stop-commands::‹token›` and `::‹token›::`, where `‹token›` is 32 hex digits from
+  `od -An -N16 -tx1 /dev/urandom | tr -d ' \n'`, so no `::error::` or `::warning::` of a fixture becomes an
+  annotation, not even on a failing run;
+- the last case asserts that the file at the outer `GITHUB_STEP_SUMMARY` (when set) has the same size and `cksum` as
+  at the start of the test.
+
+It exits 1 if any case failed, else 0. Sample files
 are written by the test from small inline fixtures: a browser list in the real format with three packages (one with
 two signatures, one of build `userdebug`) and a PSL with the MPL header, both sections and a few rules each.
 
@@ -411,7 +445,9 @@ two signatures, one of build `userdebug`) and a PSL with the MPL header, both se
   (default `[[]]`); for `POST` it prints `https://github.com/o/r/issues/42`, for `PATCH …/issues/‹n›` the URL of
   issue ‹n›; with `GH_STUB_FAIL=1` it prints an error and exits 1.
 - **The repository:** a bare `origin` with `main` (both fixtures and a file under `.github/workflows/`) and a branch
-  `other`, and a blob-less clone as `REPO_DIR`. Every case checks that `main` and `other` keep their tips and that no
+  `other`, with `uploadpack.allowFilter true` and `uploadpack.allowAnySHA1InWant true`, and as `REPO_DIR` a clone
+  `git clone --no-checkout --filter=blob:none "file://$tmp/origin.git"` (a `file://` URL, since a plain path makes a
+  local clone that ignores the filter), so `REPO_DIR` is a real blob-less clone and the blob fetches of §4 run. Every case checks that `main` and `other` keep their tips and that no
   ref other than `list-update/pinned-lists` appeared.
 
 **Classification**, through `compare-pinned-lists.py compare`:
@@ -422,7 +458,10 @@ two signatures, one of build `userdebug`) and a PSL with the MPL header, both se
 | a browser entry removed | `critical`; subject `CRITICAL: Update the privileged-browser list`; the removed pairs listed |
 | a fingerprint of a listed package changed | `critical`; the old pair removed, the new pair added |
 | a browser entry added | `normal`; subject `Update the privileged-browser list` |
-| only a `build` value changed, or an entry of another type added | `normal`; "No pair changed; …" |
+| a signature's `build` changed from `release` to `userdebug` (the package's only non-`userdebug` signature for that fingerprint) | `critical`; the pair listed under *Now userdebug only (refused on production phones)*; no *Removed* or *Added* list |
+| a signature's `build` removed (missing counts as production) | `normal`; "No pair changed; …" |
+| a signature's `build` changed from `userdebug` to `release`, or an entry of another type added | `normal`; "No pair changed; …" |
+| a pair with two signature entries, `release` and `userdebug`, loses the `release` one | `critical`; *Now userdebug only* |
 | a rule added to ICANN; one added to PRIVATE; an exception rule added | `important`; subject `IMPORTANT: Update the Public Suffix List` |
 | a rule removed | `normal` |
 | a comment or blank line changed; text after a rule's whitespace changed | `normal`; "No rule changed; …" |
@@ -460,6 +499,8 @@ a pull request with the marker; two matches (the lower number wins); a flat arra
 | pinned copy on `main` malformed | exit 1; `::error::` names the pinned copy |
 | `gh` fails after the push | exit 1; the branch pushed; the summary holds the compare link |
 | a commit pushed by hand to the branch, download changed | the branch recreated without it |
+| a commit pushed by hand to the branch deletes `public_suffix_list.dat`, then the same downloads as the run that pushed the branch | exit 0; the missing path counts as different; the branch recreated; both paths present at its tip |
+| after all cases | the outer `GITHUB_STEP_SUMMARY` is unchanged |
 
 The app's gate does not change: `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`. A pull request
 from the update branch runs it with the new lists, so a list the app's parser or its tests reject (for example
@@ -481,8 +522,8 @@ available, and with the `grep` checks of acceptance criterion 4.
 >   `list-update/pinned-lists`, based on `main`, and opens an issue with the commit's subject as its title. The issue
 >   is the notification: GitHub e-mails it to everyone who watches the repository's issues.
 > - **The title tells the urgency.** `CRITICAL:` when a browser's package name and certificate fingerprint are no
->   longer on the list (removed, or the fingerprint changed): once the app ships this list, KeltKey refuses that
->   browser. `IMPORTANT:` when the Public Suffix List has new rules. No prefix otherwise (new browsers, removed rules,
+>   longer on the list (removed, or the fingerprint changed), or stay on it only for `userdebug` builds (which
+>   androidx.credentials ignores on production phones): once the app ships this list, KeltKey refuses that browser. `IMPORTANT:` when the Public Suffix List has new rules. No prefix otherwise (new browsers, removed rules,
 >   comments). The issue and the commit message list every added and removed entry.
 > - **What to do with the issue:** open the pull request with its link (GitHub fills in the title), review the
 >   entries, wait for CI and merge; GitHub deletes the branch after the merge. Write `Closes #‹issue›` into the pull

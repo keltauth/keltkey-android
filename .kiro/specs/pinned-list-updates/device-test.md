@@ -19,7 +19,8 @@ list.
 ## Before the merge
 
 - [ ] **348 — The first run.** Run the workflow on `pinned-list-updates`. **Expected:** the step *Test the scripts*
-  prints the Python and `gh` versions (Python 3.8 or later, `gh` 2.48 or later) and passes. Then either the job summary
+  prints the Python and `gh` versions (Python 3.8 or later, `gh` 2.48 or later) and passes, the run shows no
+  annotation from that step, and the job summary holds nothing of the test's sample runs. Then either the job summary
   says that both lists are unchanged and nothing is pushed, or:
   - the branch `list-update/pinned-lists` has exactly one commit on top of `main`'s tip, by `github-actions[bot]`,
     that changes only `app/src/main/res/raw/privileged_apps.json` and/or `app/src/main/res/raw/public_suffix_list.dat`;
