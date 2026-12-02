@@ -63,6 +63,12 @@ fi
 if grep -qF 'Dependency verification failed' "$work/gradle.log" \
   && grep -qF '(com.android.tools.build:gradle:' "$work/gradle.log"; then
   echo "::notice::The verification canary passed: Gradle refused a wrong checksum of the Android Gradle plugin."
+  # setup-gradle's build table lists the canary's `help` build as failed; that failure is the expected result.
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    echo "Verification canary: the \`help\` build marked as failed in the Gradle build table is expected." \
+      "It used a deliberately wrong checksum, and Gradle refused it, so dependency verification works." \
+      >> "$GITHUB_STEP_SUMMARY"
+  fi
   exit 0
 fi
 echo "::error::The verification canary failed: the build with a wrong checksum failed for another reason. See the" \
