@@ -35,10 +35,10 @@ earlier specs are always qualified with their spec folder name.
 | T7 | **The comparison** works on exact strings: pairs from `android` entries only (`build` is not part of a pair), rules read like the app's parser (`PublicSuffixList.parseRules`) from the whole file, without IDN conversion. Subjects: `Update the privileged-browser list`, `Update the Public Suffix List`, `Update the privileged-browser list and the Public Suffix List`, prefixed `CRITICAL: ` or `IMPORTANT: `. | — | §5.3, §7 |
 | T8 | **Each list is processed on its own.** A failed list keeps its file from `main` in the commit; the other list is still committed and pushed when no update branch exists. When a list failed and an update branch exists, the run leaves the branch and the issue unchanged. A run with a failed list exits 1. | — | §4, §6 |
 | T9 | **The update issue** is the open issue with the lowest number that `github-actions[bot]` created and whose body holds `<!-- list-update/pinned-lists -->`; pull requests are skipped. The issue is created with `POST /repos/{repo}/issues` and updated with `PATCH /repos/{repo}/issues/{n}` through `gh api`. Its body is at most 65,536 characters; downloaded entries stand in fenced code blocks. | — | §5.5, §6, §7 |
-| T10 | **No difference while the update branch exists** pushes nothing and changes no issue; the run ends with a `::warning::` that names the branch and asks to delete it and close the issue. | — | §6 |
+| T10 | **No difference and no failed list while the update branch exists** pushes nothing and changes no issue; the run ends with a `::warning::` that names the branch and asks to delete it and close the issue. | — | §6 |
 | T11 | **Reporting:** the job summary holds the per-list outcome, the report of §7 and the links; failures are `::error::`, outcomes `::notice::`; downloaded content never goes to the log, only to the job summary, the commit and the issue. | — | §4, §7, §8 |
 | T12 | **One shell test, `update-pinned-lists-test.sh`,** with inline sample files, a local bare repository as `origin` and stub `curl` and `gh` commands on `PATH`; it runs in the job before the update and by hand. No Gradle test. | — | §9 |
-| T13 | **Documentation:** the two *Updating the …* sections of `TECHNICAL.md` rewritten, the release step as a paragraph *Before each release* ahead of the numbered steps, the note after *After the repository is public*, the *Specs* row, and checks 348–352 in `TESTS.md`. | — | §10 |
+| T13 | **Documentation:** the two *Updating the …* sections of `TECHNICAL.md` rewritten, the release step as a paragraph *Before each release* ahead of the numbered steps, the M10 sentence at the end of the sub-bullet *After the repository is public*, the *Specs* row, and checks 348–352 in `TESTS.md`. | — | §10 |
 | T14 | **Facts to verify first** (task 1): §12 lists what the design relies on and what to do if a fact does not hold. | — | §12 |
 
 ## 1. Overview
@@ -164,9 +164,11 @@ in, two folders above it).
    5. `cmp -s` of both files → `unchanged` or `changed`.
 
    Each failure is printed as `::error::` at once; the loop goes on with the next list (T8).
-4. **No change.** When no list is `changed`: `git ls-remote origin refs/heads/list-update/pinned-lists`. If the
-   branch exists, `::warning::list-update/pinned-lists exists although main holds the current lists; delete the branch
-   and close its issue.` (T10). Write the summary (§7.3) and exit 1 if a list failed, else 0.
+4. **No change.** When no list is `changed`: if no list failed, run
+   `git ls-remote origin refs/heads/list-update/pinned-lists`; if the branch exists, emit
+   `::warning::list-update/pinned-lists exists although main holds the current lists; delete the branch and close its
+   issue.` (T10). If a list failed, do not run that check and emit no warning; the branch stays as it is (T8). Write
+   the summary (§7.3) and exit 1 if a list failed, else 0.
 5. **Classify.** `compare-pinned-lists.py compare "$work/out" --run-url "$run_url"` with `--browser pinned new` and
    `--psl pinned new` for each list that is not `failed`. It writes `class`, `message` and `report.md` (§5.3, §7).
    An exit other than 0 is fatal.
@@ -177,7 +179,9 @@ in, two folders above it).
 7. **Branch** (§6). `git ls-remote origin refs/heads/list-update/pinned-lists`:
    - exists and a list failed → `::notice::` that the waiting branch is left unchanged because a list failed; summary;
      exit 1 (T8);
-   - exists → `git fetch --quiet origin $tip`; if `rev-parse "$tip:$path"` equals the wanted blob for both paths →
+   - exists → `git fetch --quiet origin $tip`; the tip's blob of each path is
+     `git rev-parse --verify --quiet "$tip:$path"`, empty when the path is missing at the tip, and a missing path counts
+     as different; if the tip's blob equals the wanted blob for both paths →
      `::notice::list-update/pinned-lists already holds this update.`; summary; exit 0 (M6);
    - exists and differs → `git push --quiet origin --delete refs/heads/list-update/pinned-lists`, then
      `git push --quiet origin $commit:refs/heads/list-update/pinned-lists`; `recreated=1` (M6);
@@ -212,7 +216,8 @@ The reasons, checked in this order; entry and signature numbers count from 1:
 | Condition | Reason |
 |---|---|
 | more than 1,048,576 bytes | larger than 1 MiB |
-| not strict UTF-8 (a BOM counts as malformed, because `json` refuses it) | not UTF-8 |
+| the file starts with the UTF-8 byte-order mark `EF BB BF` | starts with a byte-order mark |
+| not strict UTF-8 | not UTF-8 |
 | `json.loads` fails | not valid JSON (line ‹l›, column ‹c›: ‹JSON error message›) |
 | a key twice in one object (`object_pairs_hook`) | a duplicate key in an object |
 | `NaN`, `Infinity` or `-Infinity` (`parse_constant`) | a non-finite number |
@@ -253,8 +258,9 @@ the first missing marker.
   `(info.package_name, cert_fingerprint_sha256)`, as exact strings. `removed = old − new`, `added = new − old`. A
   fingerprint change of a listed package is one removed and one added pair. `build` is not part of a pair (M4); a
   change of `build` alone, or of an entry of another type, is an "other" change.
-- **Rules.** For each line: `line.strip()`, cut at the first space or tab; skip it when empty or starting with `//`.
-  This is `PublicSuffixList.parseRules` of the app without its IDN conversion. The set is taken from the whole file,
+- **Rules.** Lines are `re.split(r"\r\n|\n|\r", text)`, as Kotlin's `lineSequence()`; each is `strip()`ped, then cut
+  at its first space or tab, and skipped when empty or starting with `//`. This is `PublicSuffixList.parseRules` of the
+  app without its IDN conversion. The set is taken from the whole file,
   so a rule that moves between the sections is neither added nor removed. `!` exception rules and `*.` wildcard rules
   are rules like any other. Comparing the text, not the IDN form, makes a rule rewritten from Unicode to its A-label
   form count as added: an IMPORTANT that is too cautious, never one that is missed.
@@ -428,7 +434,8 @@ two signatures, one of build `userdebug`) and a PSL with the MPL header, both se
 | an entry holding a run of backticks | the fence is longer than the run |
 
 **Malformed input**, through `check` (exit 1, the reason of §5 on stderr, and a sentinel string placed in the file
-does not appear in the output): browser list over 1 MiB, invalid UTF-8, a BOM, invalid JSON, a duplicate key, `NaN`,
+does not appear in the output): browser list over 1 MiB, invalid UTF-8, a BOM (reason "starts with a byte-order
+mark"), invalid JSON, a duplicate key, `NaN`,
 a top-level array, `apps` not an array, an entry without `type`, an `android` entry without `info`, a bad
 `package_name`, `signatures` not an array, a lower-case fingerprint, a 31-byte fingerprint, a numeric `build`, no
 `android` entry; PSL over 4 MiB, invalid UTF-8, a NUL byte, each marker missing, a marker twice, markers out of
@@ -449,6 +456,7 @@ a pull request with the marker; two matches (the lower number wins); a flat arra
 | browser download fails (stub 404), PSL changed, no branch | exit 1; `::error::` names the privileged-browser list; the branch holds only the PSL change; the issue body names the failed list |
 | browser list malformed, PSL changed, branch exists | exit 1; the tip unchanged; no `POST` or `PATCH` |
 | downloads equal `main`, branch exists | exit 0; the tip unchanged; `::warning::` names the branch |
+| browser download fails, PSL equal to `main`, branch exists | exit 1; `::error::` names the privileged-browser list; no `::warning::`; the tip unchanged; no `gh` call |
 | pinned copy on `main` malformed | exit 1; `::error::` names the pinned copy |
 | `gh` fails after the push | exit 1; the branch pushed; the summary holds the compare link |
 | a commit pushed by hand to the branch, download changed | the branch recreated without it |
@@ -527,7 +535,8 @@ be carried out, …" and before step 1, the paragraph:
 It stands ahead of the numbered steps, so their numbers, which step 4's re-upload and check 286 cite, stay as they
 are.
 
-**`TECHNICAL.md` *Dependency verification*, *Rules on the GitHub side*, *After the repository is public*:** append
+**`TECHNICAL.md` *Dependency verification*, *Rules on the GitHub side*:** append this sentence to the end of the
+existing sub-bullet **After the repository is public:**, after "…the preinstalled `gh` and `git`.":
 
 > The job *update pinned lists* of `update-pinned-lists.yml` also has `contents: write` (with `issues: write`) until
 > that ruleset exists, so its token could push to `main` too; this is accepted short-term (spec `pinned-list-updates`
@@ -537,8 +546,8 @@ are.
 after `dependency-verification` (written with this spec).
 
 **`TESTS.md`:** checks 348–352 with ⬜ (§13), and in the summary, after "336–347 (dependency verification, …)",
-"and 348–352 (pinned-list updates, not run yet; 348–351 on GitHub on this change's branch before the merge, 352 after
-it)".
+"and 348–352 (pinned-list updates, not run yet; 348 on GitHub on this change's branch before the merge, 349–351 by the
+maintainer on this change's branch or on `main`, 352 after the merge)".
 
 ## 11. Security notes
 
@@ -564,5 +573,7 @@ it)".
 
 ## 13. Manual checks
 
-Checks 348–352 of [device-test.md](device-test.md) run on GitHub; none needs a phone. Checks 348–351 run on this
-change's branch before the merge (F2); check 352 needs this change on `main`.
+Checks 348–352 of [device-test.md](device-test.md) run on GitHub; none needs a phone. Check 348 is one dispatched run
+on this change's branch before the merge (F2); if it pushes, nobody opens a pull request from the update branch as
+part of it. Checks 349–351 open and merge a pull request from the update branch, so the maintainer runs them, on this
+change's branch or on `main`. Check 352 needs this change on `main`.

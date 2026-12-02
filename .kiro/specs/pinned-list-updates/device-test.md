@@ -3,10 +3,12 @@
 Checks of the workflow `update-pinned-lists.yml` ([design](design.md)). They are `TESTS.md` checks **348–352**. None
 needs a phone: they run on GitHub.
 
-- **Before the merge, 348–351:** manual runs (*Run workflow*, or
+- **Before the merge, 348:** run by the implementer, once: a manual run (*Run workflow*, or
   `gh api repos/keltauth/keltkey-android/actions/workflows/update-pinned-lists.yml/dispatches -f ref=pinned-list-updates`)
-  on this change's branch, `pinned-list-updates`. They rely on design §12 F2; if GitHub refuses the dispatch, stop and
-  ask the maintainer.
+  on this change's branch, `pinned-list-updates`. It relies on design §12 F2; if GitHub refuses the dispatch, stop and
+  ask the maintainer. If it pushes, report the branch and the issue; do not open a pull request from the branch.
+- **349–351:** run by the maintainer, on this change's branch or on `main`, since they open and merge a pull request
+  from the update branch.
 - **After the merge, 352:** the first scheduled run on `main`.
 
 Checks 349–351 need an update: if 348 reports both lists as current, they wait for the next upstream change of either
@@ -28,9 +30,13 @@ list.
 
   If a source answers with an error (F1), the run fails naming that list: stop and ask the maintainer. Record the run
   URL and the outcome. **Result:**
-- [ ] **349 — An unchanged download.** Right after 348 (with an update pushed), run the workflow again. **Expected:**
-  the summary says "list-update/pinned-lists already holds this update."; the branch's tip, the issue's title and body
-  and its *updated* time are unchanged; there is no second issue. **Result:**
+
+## The maintainer's checks (before or after the merge)
+
+- [ ] **349 — An unchanged download.** Right after a run that pushed an update (348 or a later one), run the workflow
+  again, before upstream changes either list. **Expected:** the summary says "list-update/pinned-lists already holds
+  this update."; the branch's tip, the issue's title and body and its *updated* time are unchanged; there is no second
+  issue. **Result:**
 - [ ] **350 — The pull request from the issue.** Open the link in the issue. **Expected:** GitHub's compare page
   fills in the commit subject as the title and the commit body as the description. Open the pull request, but do not
   merge it yet. **Expected:** `build-apk` and `verification-metadata` run on it, `build` with the dev key, and pass;

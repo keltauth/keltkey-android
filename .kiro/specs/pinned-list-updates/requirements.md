@@ -95,7 +95,8 @@ the authority.
 1. The job summary SHALL state per list whether it is unchanged, changed (with the class and the entries) or failed
    (with the reason), and link to the update branch, the issue and the pull-request link when they exist (M5, T11).
 2. Every failure SHALL be a `::error::` annotation naming the list or the operation; outcomes without failure SHALL be
-   `::notice::` or, for an update branch that waits although `main` is current, `::warning::` (T10, T11).
+   `::notice::` or, for an update branch that waits although no list differs from `main` and no list failed,
+   `::warning::`; a run with a failed list gives no such warning (T8, T10, T11).
 
 ### Requirement 6: Documentation
 
