@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks that this repository's GitHub Actions configuration is complete before anything is built
-# (fork-ready-builds M14, T14). Not run for pull requests from forks or Dependabot, which get no secrets (M15).
+# (fork-ready-builds M14, T14). Runs on every push and manual run, and on a pull request run that has the keystore
+# secret (dependency-verification M17, T10).
 # Never prints a value, only the names of the missing ones.
 #
 # Inputs: KELTKEY_DEV_KEYSTORE_BASE64, KELTKEY_DEV_KEYSTORE_PASSWORD, KELTKEY_DEV_KEY_ALIAS, KELTKEY_DEV_KEY_PASSWORD

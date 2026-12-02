@@ -66,6 +66,16 @@ Use `--no-daemon`. Verified working in this sandbox with AGP 9.4.1, Gradle 9.8.1
 platform `android-37.1` and build-tools `37.0.0`: `assembleDev` reaches `BUILD SUCCESSFUL`
 (~1m40s cold, ~30s warm) and `compileDevKotlin` emits no Kotlin warnings.
 
+## Dependency verification
+
+Gradle verifies every dependency against `gradle/verification-metadata.xml` in strict mode (spec
+`dependency-verification`). A build fails on a dependency without a checksum ("Dependency verification failed").
+After changing a dependency (`gradle/libs.versions.toml`, a plugin, `buildSrc`), run
+`docs/scripts/update-verification-metadata.sh` with the environment above, review `git diff
+gradle/verification-metadata.xml` and commit the file. The script refuses a changed checksum or a new trust rule; do
+not edit the file by hand. The build fails when the verification mode is `lenient` or `off` (`-F`,
+`--dependency-verification`, `org.gradle.dependency.verification`), so neither is a way around a missing checksum.
+
 ## Settling "needs a compile" questions
 
 A build means library questions are answerable here rather than deferred to CI. To check whether a

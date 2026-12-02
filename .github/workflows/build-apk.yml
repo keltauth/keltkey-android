@@ -8,6 +8,8 @@ on:
   # Never pull_request_target: it would give fork pull requests this repository's variables and secrets
   # (signed-build-policy M12).
   pull_request:
+  # It takes no ref, SHA or pull request number; the build checks out exactly the dispatched branch or tag
+  # (dependency-verification M18).
   workflow_dispatch:
     inputs:
       LOGGING:
@@ -25,23 +27,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # A pull request from a fork or from Dependabot gets no secrets or variables: it builds key-less, skips the
-  # configuration check and uploads no APK. Both conditions only relax requirements (fork-ready-builds M15, T13).
-  # The workflow withholds the secrets itself, in every step that reads one, because GitHub picks the secret source by
-  # the run's triggering actor, not by the pull request's author: a run a maintainer triggers on a Dependabot pull
-  # request, for example with "Update branch", would otherwise get this repository's Actions secrets.
-  # Every step of build that treats such a pull request differently, with or without a secret, tests this condition,
-  # which is true on every run except such a pull request, in exactly this text, negated with ! where needed:
-  #   (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
-  # It reads only the github context, which no step can change. It is not computed once into an env value, because
-  # code that runs in this job, such as an updated action or Gradle plugin, can overwrite env values through
-  # $GITHUB_ENV for all later steps.
+  # Secrets are passed directly; GitHub decides which run gets them (dependency-verification M15): a pull_request run
+  # from a fork gets none, also after approval and on a re-run; a run Dependabot triggers gets only Dependabot secrets,
+  # and that store stays empty. A run the maintainer triggers on a Dependabot pull request gets the dev key (M16); a
+  # re-run keeps the privileges of the run's original actor. HAS_DEV_KEY tells the steps whether this run has the
+  # keystore secret (M17); a step can overwrite it through GITHUB_ENV, which is acceptable because it gates no secret.
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager and check-signing.sh (signed-build-policy T12)
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+      HAS_DEV_KEY: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -63,9 +60,14 @@ jobs:
         with:
           cache-provider: basic
 
-      # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14).
+      # A wrong checksum must fail the build (dependency-verification M21, T19). Before the dev keystore is decoded.
+      - name: Verification canary
+        run: .github/workflows/verification-canary.sh
+
+      # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14). On a pull request only when
+      # the run has the keystore secret (dependency-verification M17, T10).
       - name: Check the configuration
-        if: (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
+        if: github.event_name != 'pull_request' || env.HAS_DEV_KEY == 'true'
         env:
           KELTKEY_DEV_KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
           KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
@@ -77,21 +79,21 @@ jobs:
 
       - name: Decode dev keystore
         env:
-          KEYSTORE_BASE64: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEYSTORE_BASE64 || '' }}
+          KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
         run: .github/workflows/decode-keystore.sh
 
       # A key-less build creates the default debug keystore first, so the build gets its app id from it
       # (fork-ready-builds M11).
       - name: Prepare the debug keystore
-        if: ${{ !(github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) }}
+        if: env.HAS_DEV_KEY != 'true'
         run: ./gradlew --no-daemon prepareDebugKeystore
 
       - name: Build, test and lint
         env:
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEYSTORE_PASSWORD || '' }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEY_ALIAS || '' }}
-          KELTKEY_DEV_KEY_PASSWORD: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEY_PASSWORD || '' }}
-          # Configuration variables; empty on fork pull requests, which build key-less and upload no APK (fork-ready-builds M15).
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
+          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
+          # Configuration variables; empty on fork pull requests, which build key-less and upload no APK (dependency-verification M15).
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
           # The build line of a pull request; empty on push and manual runs (signed-build-policy M19).
@@ -107,14 +109,14 @@ jobs:
       # (signed-build-policy M12, M13, T11, T13).
       - name: Check the signing certificate
         env:
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEYSTORE_PASSWORD || '' }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.KELTKEY_DEV_KEY_ALIAS || '' }}
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
         run: .github/workflows/check-signing.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
+        if: env.HAS_DEV_KEY == 'true'
         with:
           name: keltkey-dev-logging-apk
           path: app/build/outputs/apk/dev/*.apk
@@ -128,6 +130,7 @@ jobs:
             app/build/reports/lint-results-dev.*
             app/build/reports/tests/
             app/build/test-results/
+            build/reports/dependency-verification/
           if-no-files-found: ignore
 
       - name: Remove dev keystore
@@ -135,7 +138,8 @@ jobs:
         run: rm -f "$RUNNER_TEMP/keltkey-dev.jks"
 
   # The dev build without logging (release-without-logging M28), in parallel to build: on pushes to the stable branches
-  # and on manual runs with LOGGING off. Never on pull requests, so it has no fork or Dependabot conditions.
+  # and on manual runs with LOGGING off. Never on pull requests. HAS_DEV_KEY is for check-signing.sh
+  # (dependency-verification M17); the canary runs only in build, which builds the same commit in the same run.
   build-nolog:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.LOGGING == 'off')
     runs-on: ubuntu-latest
@@ -143,6 +147,7 @@ jobs:
     env:
       BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager and check-signing.sh (signed-build-policy T12)
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+      HAS_DEV_KEY: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

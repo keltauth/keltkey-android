@@ -5,10 +5,19 @@
 # no certificate list and gets no list check (fork-ready-builds M8). Never prints a password or the developer variables'
 # values.
 #
-# Inputs: ANDROID_HOME, BUILD_TOOLS_VERSION; optionally APPLICATION_ID, KELTKEY_DEV_KEYSTORE_FILE,
+# Inputs: ANDROID_HOME, BUILD_TOOLS_VERSION; optionally HAS_DEV_KEY (the job's key flag: true when the run has the
+# keystore secret, dependency-verification M17, T11), APPLICATION_ID, KELTKEY_DEV_KEYSTORE_FILE,
 # KELTKEY_DEV_KEYSTORE_PASSWORD, KELTKEY_DEV_KEY_ALIAS, DEVELOPER_NAME, DEVELOPER_EMAIL, GITHUB_STEP_SUMMARY
 # (default: standard output).
 set -euo pipefail
+
+# A run with the keystore secret must have decoded it (dependency-verification T11). Any other value of HAS_DEV_KEY
+# is the key-less path, which reads no keystore.
+has_dev_key="${HAS_DEV_KEY:-}"
+if [ "$has_dev_key" = "true" ] && { [ -z "${KELTKEY_DEV_KEYSTORE_FILE:-}" ] || [ ! -f "$KELTKEY_DEV_KEYSTORE_FILE" ]; }; then
+  echo "::error::This run has the keystore secret, but the dev keystore was not decoded."
+  exit 1
+fi
 
 summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 debug_list="app/signing-certificates/${APPLICATION_ID:-}/debug.txt"
@@ -90,10 +99,10 @@ while IFS= read -r cn; do
 done < <(printf '%s\n' "$dns" | dn_cns)
 cn_cell="${cn_cell:-— (the DN has no CN)}"
 
-# 3. Which key signed it. Without a dev keystore, or with one whose alias is androiddebugkey, Gradle builds key-less
-# (fork-ready-builds M8).
+# 3. Which key signed it. Without the keystore secret, or with a key whose alias is androiddebugkey, Gradle builds
+# key-less (fork-ready-builds M8).
 alias_lower="$(printf '%s' "${KELTKEY_DEV_KEY_ALIAS:-}" | tr '[:upper:]' '[:lower:]')"
-if [ -n "${KELTKEY_DEV_KEYSTORE_FILE:-}" ] && [ -f "$KELTKEY_DEV_KEYSTORE_FILE" ] && [ "$alias_lower" != "androiddebugkey" ]; then
+if [ "$has_dev_key" = "true" ] && [ "$alias_lower" != "androiddebugkey" ]; then
   if ! listing="$(keytool -list -v -keystore "$KELTKEY_DEV_KEYSTORE_FILE" -alias "${KELTKEY_DEV_KEY_ALIAS:-}" \
     -storepass:env KELTKEY_DEV_KEYSTORE_PASSWORD 2>&1)"; then
     echo "::error::keytool could not read the dev keystore."

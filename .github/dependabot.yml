@@ -5,6 +5,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A new version is proposed 7 days after its release; security updates are not delayed (dependency-verification M14).
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns: ["*"]
@@ -14,6 +17,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A new version is proposed 7 days after its release; security updates are not delayed (dependency-verification M14).
+    cooldown:
+      default-days: 7
     groups:
       gradle-minor-and-patch:
         update-types: [minor, patch]
