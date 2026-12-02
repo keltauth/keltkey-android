@@ -445,6 +445,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | App checks on use | `app-check-on-use` |
 | — | Dependency verification and repository filtering | `dependency-verification` |
 | — | Weekly updates of the pinned lists | `pinned-list-updates` |
+| — | Post-build signing: Gradle never gets the dev key | `post-build-signing` |
 
 ## Third-party components
 
