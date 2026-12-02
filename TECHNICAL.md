@@ -42,7 +42,7 @@ Gradle checks the SHA-256 of every artifact, POM and Gradle module file it resol
   - While the repository is private, under *Fork pull request workflows*, *Send write tokens to workflows from pull requests* and *Send secrets to workflows from pull requests* stay off. For a private repository GitHub would otherwise pass secrets to fork pull requests; for a public one these options do not exist.
   - No workflow accepts a ref, a SHA or a pull request number as input and checks it out. `workflow_dispatch` runs only on branches and tags of this repository, and the build checks out exactly the dispatched ref.
   - No `pull_request_target`, and no `workflow_run` that checks out pull request code.
-  - **After the repository is public:** add a ruleset on `main` that requires one approval, with only the maintainer as bypass actor, so the workflow token can neither push to nor merge into `main`. Until it exists, the push job's token with `contents: write` could push to `main`; this is an accepted short-term risk (M12), limited to the base commit's scripts and the preinstalled `gh` and `git`.
+  - **After the repository is public:** add a ruleset on `main` that requires one approval, with only the maintainer as bypass actor, so the workflow token can neither push to nor merge into `main`. Until it exists, the push job's token with `contents: write` could push to `main`; this is an accepted short-term risk (M12), limited to the base commit's scripts and the preinstalled `gh` and `git`. The job *update pinned lists* of `update-pinned-lists.yml` also has `contents: write` (with `issues: write`) until that ruleset exists, so its token could push to `main` too; this is accepted short-term (spec `pinned-list-updates` M10), limited to the scripts of the run's commit and the preinstalled `curl`, `git`, `gh` and `python3`.
   - A run the maintainer triggers on a Dependabot pull request (*Update branch*, a manual run on its branch, a re-run of such a run) gets the dev key, builds with it and uploads its APK. This is accepted as a deliberate human action (M16).
 
 ## Emulator
@@ -219,6 +219,8 @@ Building and signing the release bundle is defined by a later release change, wh
 
 Until that change exists, steps 2–6 cannot be carried out, and the release list stays empty, so a release build shows the stub.
 
+**Before each release:** check that the pinned lists are current: the last run of the workflow *update-pinned-lists* is green and no branch `list-update/pinned-lists` waits. Otherwise merge its pull request first (see [Updating the privileged-browser list](#updating-the-privileged-browser-list)).
+
 1. The app is not yet in Play Console, so no app signing key exists yet.
 2. Upload a bundle to a **draft** release on the internal testing track; neither send it for review nor roll it out.
 3. Copy every app signing SHA-256 fingerprint Play Console shows under *Protected with Play › Play Store protection › Manage Play app signing*, *App signing key certificate*: one per signing scheme Play shows (for a new app with hybrid signing, classical and ML-DSA). Never copy the *Upload key certificate*.
@@ -363,7 +365,17 @@ flowchart TD
 
 ## Updating the privileged-browser list
 
-`app/src/main/res/raw/privileged_apps.json` is a verbatim copy of Google's list, pinned on 2026-10-10 (SHA-256 `0891ee2507894999ead3eb4f42e17936a2e8ed8f8fd95592535c9811ef319481`). To update it:
+`app/src/main/res/raw/privileged_apps.json` is a verbatim copy of Google's list, <https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json>. Like the Public Suffix List, it is kept current by the workflow `update-pinned-lists.yml` (spec `pinned-list-updates`):
+
+- **Every Monday** (and on *Run workflow*) it downloads both lists and compares each byte for byte with the copy on `main`. On a difference it pushes one commit with the new file(s), unchanged, to the branch `list-update/pinned-lists`, based on `main`, and opens an issue with the commit's subject as its title. The issue is the notification: GitHub e-mails it to everyone who watches the repository's issues.
+- **The title tells the urgency.** `CRITICAL:` when a browser's package name and certificate fingerprint are no longer on the list (removed, or the fingerprint changed), or stay on it only for `userdebug` builds (which androidx.credentials ignores on production phones): once the app ships this list, KeltKey refuses that browser. `IMPORTANT:` when the Public Suffix List has new rules. No prefix otherwise (new browsers, removed rules, comments). The issue and the commit message list every added and removed entry.
+- **What to do with the issue:** open the pull request with its link (GitHub fills in the title), review the entries, wait for CI and merge; GitHub deletes the branch after the merge. Write `Closes #‹issue›` into the pull request's description, or close the issue afterwards.
+- **A newer download while the branch waits** deletes the branch and pushes it anew with one commit, and the same issue gets the new title and entries. Deleting the branch closes a pull request opened from it; open a new one. Commits pushed to the branch by hand are lost then. An unchanged download changes nothing.
+- **A failure** (a source that cannot be downloaded, or a file that is not a valid list, such as JSON that does not parse or a Public Suffix List without its section markers) fails the run, and nothing is pushed for that list; the other list is still updated, unless a branch is already waiting, which then stays as it is.
+- **The job** has no secret, runs no action and has only `contents: write` and `issues: write`; it creates no pull request, so *Allow GitHub Actions to create and approve pull requests* stays off. Its scripts are `.github/workflows/update-pinned-lists.sh` and `compare-pinned-lists.py`; their test, `.github/workflows/update-pinned-lists-test.sh`, runs before every update and by hand.
+- In a public repository, GitHub turns off scheduled workflows after 60 days without activity in the repository; turn it on again under *Actions*.
+
+**By hand**, for example when the workflow fails:
 
 ```sh
 curl -fsSL -o app/src/main/res/raw/privileged_apps.json https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json
@@ -373,13 +385,15 @@ Then commit the file.
 
 ## Updating the Public Suffix List
 
-`app/src/main/res/raw/public_suffix_list.dat` is a verbatim copy of the [Public Suffix List](https://publicsuffix.org/), its ICANN and private sections, pinned on 2026-11-29 (SHA-256 `09b3c047888590d40e413a2e8a80beeb7a482c3c3b17be93d70210bcfec5a6c4`). To update it:
+`app/src/main/res/raw/public_suffix_list.dat` is a verbatim copy of the [Public Suffix List](https://publicsuffix.org/), its ICANN and private sections, from <https://publicsuffix.org/list/public_suffix_list.dat>. The weekly workflow of [Updating the privileged-browser list](#updating-the-privileged-browser-list) keeps it current; an update with new rules is `IMPORTANT:`, because once the app ships it, KeltKey refuses a new public suffix as rpId, except for a website on exactly that host (spec `public-suffix-list`). The pull request's `./gradlew testDevDebugUnitTest` fails if a rule of the new list cannot be read.
+
+**By hand:**
 
 ```sh
 curl -fsSL -o app/src/main/res/raw/public_suffix_list.dat https://publicsuffix.org/list/public_suffix_list.dat
 ```
 
-Then run `./gradlew testDevDebugUnitTest`, which fails if a rule of the new list cannot be read, update the date and SHA-256 above, and commit the file.
+Then run `./gradlew testDevDebugUnitTest` and commit the file.
 
 ## Translations
 

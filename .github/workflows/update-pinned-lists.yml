@@ -1,0 +1,44 @@
+name: update-pinned-lists
+
+# Keeps app/src/main/res/raw/privileged_apps.json and public_suffix_list.dat current (pinned-list-updates M2-M7).
+# It pushes only list-update/pinned-lists and opens or updates one issue; it creates no pull request, and the
+# setting "Allow GitHub Actions to create and approve pull requests" stays off. No secret, no action.
+on:
+  schedule:
+    - cron: "23 5 * * 1"   # Mondays, 05:23 UTC
+  # No inputs. The scripts come from the dispatched branch; the base is always main (T1).
+  workflow_dispatch:
+
+# The job sets its own permissions (M2).
+permissions: {}
+
+concurrency:
+  group: update-pinned-lists
+  cancel-in-progress: false
+
+jobs:
+  # Its only write permissions are contents: write and issues: write; until the ruleset on main exists (a step after
+  # the repository is public), the token could push to main: an accepted short-term risk (M10).
+  update-pinned-lists:
+    name: update pinned lists
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Fetch the scripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git clone --quiet --no-checkout --filter=blob:none "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/repo"
+          git -C "$RUNNER_TEMP/repo" checkout --quiet "$GITHUB_SHA" -- .github/workflows/update-pinned-lists.sh .github/workflows/compare-pinned-lists.py .github/workflows/update-pinned-lists-test.sh
+
+      - name: Test the scripts
+        run: '"$RUNNER_TEMP/repo/.github/workflows/update-pinned-lists-test.sh"'
+
+      - name: Update the pinned lists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: '"$RUNNER_TEMP/repo/.github/workflows/update-pinned-lists.sh"'
