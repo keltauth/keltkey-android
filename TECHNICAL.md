@@ -430,6 +430,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | Refuse an rpId that is a public suffix | `public-suffix-list` |
 | — | App checks on use | `app-check-on-use` |
 | — | Dependency verification and repository filtering | `dependency-verification` |
+| — | Weekly updates of the pinned lists | `pinned-list-updates` |
 
 ## Third-party components
 
