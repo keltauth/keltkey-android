@@ -12,19 +12,19 @@ scratch list folder is committed. Every Gradle call uses the environment of `kel
   `AppIdsTest` and `SigningCertificatesTest` (§10.1). (T1, T4; R2.1–R2.3, R6; acceptance criterion 1)
 - [ ] 3. **`app/build.gradle.kts`** — remove the dev-key path; the build kind, `checkDevVariables`, the release check's
   folder, the first run, the warning level and the per-variant values of design §3.2–§3.6; the APK checks' input of
-  §3.7; then F3. (M1–M4, M12, M13, T2, T3, T5–T7, T23; R1, R2.4, R2.5, R6)
+  §3.7; then F3. (M1–M4, M12, M13, M24, T2, T3, T5–T7, T23; R1, R2.4, R2.5, R6)
 - [ ] 4. **The lists** — `app.keltkey.dev/certificates.txt` and `app.keltkey/certificates.txt` per design §3.4; delete
   `debug.txt` and `release.txt`; update `BuildConfigTest` (§10.1). (M7; R2.7)
 - [ ] 5. **The build line** — `BuildKey.kt`, `AppContainer.buildLineKey`, the `InfoScreen` parameter and the
   `MainActivity` call per design §4, with `BuildKeyTest` (§10.2); no string changes. (M9, T8; R3; acceptance
   criterion 2)
 - [ ] 6. **The helper** — `docs/scripts/sdk-tools.sh`, `docs/scripts/sign-dev-apk.sh` per design §5 and its test
-  `docs/scripts/sign-dev-apk-test.sh` per §10.3. (M10, T9, T10, T15; R4; acceptance criterion 4)
+  `docs/scripts/sign-dev-apk-test.sh` per §10.3. (M10, M24, T9, T10, T15; R4; acceptance criterion 4)
 - [ ] 7. **Run configurations and the emulator script** — the six `.run/*.run.xml` per design §6.1 and
   `emulator-tee-bypass.sh` per §6.2. (M11, T11, T12; R5.1, R5.2, R10.2)
 - [ ] 8. **`build-apk.yml` and its scripts** — the build jobs (§7.1), the signing jobs (§7.2), `combine` (§7.3),
   `check-config.sh`, the deletion of `check-signing.sh` and `decode-keystore.sh`, `update-verification-metadata.sh`
-  (§7.4); `actionlint` where available; the `grep` checks of acceptance criterion 7. (M14–M17, T13, T14, T16; R7, R8,
+  (§7.4); `actionlint` where available; the `grep` checks of acceptance criterion 7. (M14–M17, M24, T13, T14, T16; R7, R8,
   R10.1)
 - [ ] 9. **The proof check** — `signing-certificates.yml` (§8.1), `check-signing-proof.py` (§8.2–§8.6) and
   `check-signing-proof-test.py` (§10.4). (M18, M19, M23, T17–T20; R9.1–R9.5; acceptance criterion 3)
@@ -32,12 +32,13 @@ scratch list folder is committed. Every Gradle call uses the environment of `kel
   `README.md` stays unchanged. Afterwards:
   - `git grep -n 'invalid\.keltkey\|HAS_DEV_KEY' -- ':!.kiro/specs' ':!TESTS.md'` prints nothing (TESTS.md keeps
     check 344's historical wording next to its note);
-  - `git grep -n 'KELTKEY_DEV_KEYSTORE_PASSWORD\|KELTKEY_DEV_KEY_PASSWORD' -- ':!.kiro/specs'` matches only the jobs
-    `sign` and `sign-nolog` of `.github/workflows/build-apk.yml`, the CI secrets lists of FORKING.md step 7 and
-    TECHNICAL.md, the deletion sentences of FORKING.md step 4, TECHNICAL.md *Local* and `.env.example`, and the
-    password warning in `docs/scripts/sign-dev-apk.sh` and `docs/scripts/sign-dev-apk-test.sh`.
+  - `git grep -nE 'KELTKEY_DEV_(KEYSTORE_PASSWORD|KEY_PASSWORD|KEYSTORE_BASE64)' -- ':!.kiro/specs' ':!TESTS.md'`
+    matches only the jobs `sign` and `sign-nolog` of `.github/workflows/build-apk.yml` and the lists of repository
+    secrets in FORKING.md step 7 and TECHNICAL.md (M24); TESTS.md keeps the historical wording of its earlier checks;
+  - `.env.example` has no password line, and TECHNICAL.md's *Local* bullet and FORKING.md step 4 have the passphrase
+    sentence of design §11; no migration note is added (M24).
 
-  (M21, T21; R5.3, R9.6, R10.3)
+  (M21, M24, T21; R5.3, R9.6, R10.3, R10.5)
 - [ ] 11. **Tests log** — checks 353–362 in `TESTS.md` with ⬜, and the notes for checks 281, 341 and 344 (design
   §11). (M22; R10.4)
 - [ ] 12. **Local gate** — design §10.5: the key-less gate, the developer build with a throwaway key and scratch list

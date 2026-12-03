@@ -42,10 +42,12 @@ the authority.
 
 ## Requirements
 
-### Requirement 1: Gradle never gets the dev key (M1, M2, M3)
+### Requirement 1: Gradle never gets the dev key (M1, M2, M3, M24)
 
-1. `app/build.gradle.kts` SHALL read no `KELTKEY_DEV_*` variable and no keystore other than AGP's default debug
-   keystore, and that one only for a key-less build.
+1. Gradle code (`app/`, `buildSrc/`, `settings.gradle.kts`, `build.gradle.kts` and the init scripts) SHALL name no
+   `KELTKEY_DEV_*` variable: it SHALL neither read nor check one, and no Gradle check SHALL fail because one is set
+   (M24). Gradle SHALL read no keystore other than AGP's default debug keystore, and that one only for a key-less
+   build.
 2. WHEN `APPLICATION_ID` is set, THEN the dev build type SHALL have no signing configuration; `assembleDev` SHALL write
    `app/build/outputs/apk/dev/‹APPLICATION_ID›.dev-logging-unsigned.apk` (or `-nolog-unsigned.apk` with `LOGGING=off`),
    named *KeltKey Dev*, and SHALL read no debug keystore.
@@ -89,18 +91,17 @@ the authority.
 4. WHEN the app shows the policy, THEN the build line SHALL be the origin alone, as today.
 5. No string SHALL be added or changed.
 
-### Requirement 4: Local signing helper (M10)
+### Requirement 4: Local signing helper (M10, M24)
 
 1. Without APK arguments, `docs/scripts/sign-dev-apk.sh` SHALL take the one APK that
    `app/build/outputs/apk/dev/output-metadata.json` names (the output of the last `assembleDev`) and fail when that file
    is missing or does not name exactly one existing APK. With APK arguments (and no option) it SHALL sign each named
    unsigned APK. It SHALL sign with `apksigner sign` from the SDK's build-tools 37.0.0, deriving the app id from the
    file name and checking it against the APK's package name.
-2. It SHALL take the keystore file and alias from `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS`, in the
-   environment or in the repository's `.env`, and never accept a password as an argument or variable; the passphrase
-   SHALL come from apksigner's own terminal prompt, or from standard input when standard input is not a terminal.
-   WHEN `KELTKEY_DEV_KEYSTORE_PASSWORD` or `KELTKEY_DEV_KEY_PASSWORD` is set in the environment or in `.env`, THEN it
-   SHALL warn, naming the variable but not its value, that Gradle sees it, and continue.
+2. It SHALL take only the keystore file and alias from the environment, as `KELTKEY_DEV_KEYSTORE_FILE` and
+   `KELTKEY_DEV_KEY_ALIAS`, or else from the repository's `.env`. It SHALL read no password variable, warn about
+   none, and never accept a password as an argument; the passphrase SHALL come from apksigner's own terminal prompt,
+   or from standard input when standard input is not a terminal (M24).
 3. It SHALL write `‹app id›-logging.apk` or `‹app id›-nolog.apk` next to the input, with v1 and v4 signing off. Without
    APK arguments it SHALL first delete every other APK and every `.idsig` file in `app/build/outputs/apk/dev/`; with
    APK arguments, only each output and its `.idsig`. An interrupted or failed run SHALL leave no partial output.
@@ -182,17 +183,24 @@ the authority.
 6. `TECHNICAL.md` and `FORKING.md` SHALL say that the check runs only at pull request time, that owners may remove the
    record after the merge, and that it is not a security boundary: the maintainer's review is.
 
-### Requirement 10: Scripts and documentation (M17, M21, M22)
+### Requirement 10: Scripts and documentation (M17, M21, M22, M24)
 
 1. `.github/workflows/check-signing.sh` and `decode-keystore.sh` SHALL be removed; `check-config.sh` SHALL check only
-   `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL`; `update-verification-metadata.sh` SHALL name no
-   `KELTKEY_DEV_*` variable.
+   `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL`; `update-verification-metadata.sh` SHALL drop the four
+   `KELTKEY_DEV_*` names from its `unset` line and keep unsetting `APPLICATION_ID`, `DEVELOPER_NAME`,
+   `DEVELOPER_EMAIL`, `LOGGING`, `PR_NUMBER` and `PR_HEAD_SHA`.
 2. `docs/scripts/emulator-tee-bypass.sh` SHALL recognise `localhost.keltkey.pr‹n›.k‹khash7›` and the developer builds of
    every folder whose name ends in `.dev`, and say to run the helper when only an unsigned APK exists.
 3. `FORKING.md`, `TECHNICAL.md`, `.env.example` and `.kiro/steering/keltkey-build-env.md` SHALL describe the new
    behaviour with no contradiction left; `README.md` changes only where it describes signing or installation.
+   `.env.example` SHALL have no password line, and `TECHNICAL.md` and `FORKING.md` SHALL say that the passphrase is
+   typed at the helper's prompt or piped through standard input and never stored in `.env` or the shell environment.
+   No migration note SHALL be added (M24).
 4. `TECHNICAL.md`'s *Specs* table SHALL have one row for this spec; `TESTS.md` and `device-test.md` SHALL hold checks
    353–362.
+5. `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_PASSWORD` and `KELTKEY_DEV_KEYSTORE_BASE64` SHALL appear only as
+   the secret names of the CI signing jobs: in the jobs `sign` and `sign-nolog`, and where `FORKING.md` and
+   `TECHNICAL.md` list the repository secrets to create for them.
 
 ## Non-functional requirements
 
@@ -219,8 +227,8 @@ the authority.
    keeps the output; an unlisted signer, two signers and a failed alignment delete it with the message of
    Requirement 4.4; an interrupted signing leaves no output; stale `.idsig` files and stale APKs are removed and only
    the APK of `output-metadata.json` is signed or installed; a missing or ambiguous `output-metadata.json`, a missing
-   list and a package-name mismatch fail; a password variable in the environment or `.env` gives the warning without
-   its value; `--phone` installs with `adb -d install -r`; the key-less pass-through installs without signing.
+   list and a package-name mismatch fail; no password reaches any stub's arguments; `--phone` installs with
+   `adb -d install -r`; the key-less pass-through installs without signing.
 5. The local gate passes key-less: `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug` and
    `LOGGING=off ./gradlew --no-daemon assembleDev`.
 6. With `APPLICATION_ID` set to a scratch id whose folder holds a throwaway key's fingerprint, `assembleDev` produces
@@ -229,7 +237,9 @@ the authority.
    Requirement 4.4. With a non-zip `.apk` next to Gradle's output, an unchanged `assembleDev` (also with `LOGGING=off`)
    passes `checkDevAssets` and `checkDevNoLogging`. Neither key nor the scratch folder is committed.
 7. `grep -n 'secrets\.' .github/workflows/build-apk.yml` shows secrets only inside the jobs `sign` and `sign-nolog`;
-   `git grep -nE 'KELTKEY_DEV_' -- app/ docs/scripts/update-verification-metadata.sh` prints nothing;
+   `git grep -nE 'KELTKEY_DEV_' -- app/ buildSrc/ '*.gradle.kts' docs/scripts/update-verification-metadata.sh`
+   prints nothing; `git grep -nE 'KELTKEY_DEV_(KEYSTORE_PASSWORD|KEY_PASSWORD|KEYSTORE_BASE64)' -- docs/ .env.example`
+   prints nothing;
    `git grep -n 'invalid\.keltkey' -- ':!.kiro/specs'` prints nothing.
 8. On the pull request: `build` uploads `keltkey-dev-logging-unsigned`; `sign` uploads `keltkey-dev-logging-apk` and
    its summary shows `19:DB:C6:2D:88:8A:C7:A2:FE:DD:DF:D7:9B:5E:78:BC:89:79:03:E2:E6:C5:A8:4D:AB:2D:5D:44:7E:07:78:6A`

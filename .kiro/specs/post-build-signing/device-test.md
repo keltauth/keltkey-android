@@ -39,11 +39,10 @@ Checks of the signing change ([design](design.md)). They are `TESTS.md` checks *
   install succeeds and keeps passkeys and codes; the Info page shows the privacy policy and the build line
   "Build: keltauth/keltkey-android@‹chash7›" (or "…#‹n› (‹chash7›)" for 354) without a key. **Result:**
 - [ ] **358 — The local helper with the dev key.** `APPLICATION_ID=app.keltkey ./gradlew assembleDev`, then
-  `docs/scripts/sign-dev-apk.sh --phone` with `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` in `.env` and
-  the two password variables deleted from `.env` and the shell profile. **Expected:** no warning about a password
-  variable; apksigner asks for the passphrase once and does not echo it; the helper prints "Signed
-  app/build/outputs/apk/dev/app.keltkey.dev-logging.apk with 19:DB:…:6A." and installs it over the CI build on the
-  phone, keeping its data; no `.idsig` file is left. A wrong passphrase fails without a signed file. **Result:**
+  `docs/scripts/sign-dev-apk.sh --phone` with only `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` in `.env`
+  (no password in `.env` or the environment). **Expected:** apksigner asks for the passphrase once and does not echo
+  it; the helper prints "Signed app/build/outputs/apk/dev/app.keltkey.dev-logging.apk with 19:DB:…:6A." and
+  installs it over the CI build on the phone, keeping its data; no `.idsig` file is left. A wrong passphrase fails without a signed file. **Result:**
 - [ ] **359 — The Phone run configurations.** Android Studio started with `APPLICATION_ID=app.keltkey` in its
   environment; *Phone, with logging*, then *Phone, without logging*. **Expected:** each builds, opens the Terminal
   tool window with apksigner's prompt, signs and installs on the phone; the Info line "System log:" matches the build.
