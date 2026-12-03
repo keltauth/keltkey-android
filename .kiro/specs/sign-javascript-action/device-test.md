@@ -21,7 +21,9 @@ The reference is run [47166127271](https://github.com/keltauth/keltkey-android/a
   `app.keltkey`, "Dev keystore decoded.", the notice "The release list is empty; release builds show the stub.",
   "Signed signed/app.keltkey.dev-logging.apk." and "Signing certificate SHA-256 (Play Console format):
   19:DB:C6:2D:88:8A:C7:A2:FE:DD:DF:D7:9B:5E:78:BC:89:79:03:E2:E6:C5:A8:4D:AB:2D:5D:44:7E:07:78:6A"; the post step
-  shows "Dev keystore removed.". The job's annotations' `annotation_level` and `message`
+  shows "Dev keystore removed.". A successful *Sign and check* also shows that `keytool` is on `PATH` in the job; when
+  it fails with "keytool is missing on this runner image (not on PATH).", the check fails and the implementer reports
+  to the maintainer without adding a fallback. The job's annotations' `annotation_level` and `message`
   (`gh api repos/keltauth/keltkey-android/check-runs/‹job id›/annotations --jq '.[] | {annotation_level, message}'`)
   equal the reference run's `sign` annotations': exactly one notice, "The release list is empty; release builds show
   the stub."; their file and line may differ. The artifact

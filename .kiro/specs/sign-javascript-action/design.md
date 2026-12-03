@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [manual checks](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [post-build-signing design](../post-build-signing/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M10**, its technical decisions **T1–T13**. Decisions of
+**Citation style.** This spec's maintainer decisions are **M1–M11**, its technical decisions **T1–T13**. Decisions of
 earlier specs are always qualified with their spec folder name.
 
 ## 0. Decision log (authority)
@@ -13,25 +13,26 @@ earlier specs are always qualified with their spec folder name.
 |---|---|---|
 | M1 | **The signing logic is a JavaScript action of the repository** at `.github/actions/sign/`: `action.yml` and one plain-JavaScript module, `runs.using: node24`. No TypeScript. | **post-build-signing M15**, as far as the signing jobs' logic is inline in the workflow with a comment saying why (its Requirement 8.2); **post-build-signing T14**, as far as the shared step list consists of inline Bash steps |
 | M2 | **Node.js built-ins only:** no npm package, no `@actions/core`, no committed bundle, no `package.json` dependencies. The action reads its inputs from `INPUT_*`, writes its output to `GITHUB_OUTPUT` and the summary to `GITHUB_STEP_SUMMARY` itself, with correct workflow-command escaping, and calls the GitHub API with the built-in `fetch` and the run's token. | — |
-| M3 | **External tools run through `child_process.execFile`, never through a shell.** The passwords reach `apksigner` and `keytool` through the environment (`env:…`, `-storepass:env`), never as an argument or in a log. | — |
+| M3 | **External tools run through `execFile` of `node:child_process`, promisified with `promisify` of `node:util`, never through a shell** and without a hand-written Promise wrapper; `stdout`, `stderr` and `code` come from the resolved value or the rejected error. The passwords reach `apksigner` and `keytool` through the environment (`env:…`, `-storepass:env`), never as an argument or in a log. | — |
 | M4 | **Both signing jobs reference the action as `uses: $/.github/actions/sign`**, which resolves to the workflow's own repository at the running commit without a checkout (runner 2.336.0 or later). The signing jobs keep no checkout, no Gradle, no cache and no third-party action besides the SHA-pinned `actions/download-artifact` and `actions/upload-artifact`, and stay the only jobs that reference the four `KELTKEY_DEV_*` secrets. | — |
 | M5 | **Download and upload stay workflow steps** before and after the action. So the download runs before the secrets check, and the upload runs only when the action's output says that it signed. | **post-build-signing T14**, as far as every step after the secrets check depends on its output `skip` (its §7.2) |
-| M6 | **The keystore is removed by the action's `post:` step**, with `post-if: always()`. | **post-build-signing M15**, as far as a workflow step removes the keystore |
-| M7 | **The behaviour stays:** the same checks in the same order, the same job summary, the same artifact names, the same log and annotation messages, the same skip and failure rules for missing secrets. | — |
+| M6 | **Separate entry points:** `action.yml` has `main: sign.mjs` and `post: post.mjs` with `post-if: always()`. `post.mjs` only removes `$RUNNER_TEMP/keltkey-dev.jks`; it never signs or checks. The main step needs no detection of main or post: it writes nothing to `GITHUB_STATE` and no marker file. | **post-build-signing M15**, as far as a workflow step removes the keystore |
+| M7 | **The behaviour stays:** the same checks in the same order apart from the tools (M11), the same job summary, the same artifact names, the same log and annotation messages apart from `keytool`'s (M11), the same skip and failure rules for missing secrets. | — |
 | M8 | **`node:test` unit tests** (built-ins only) cover the pure parts: the DN and CN parsing, the list line rule, the fingerprint parsing, the Markdown code-cell escaping, the summary rendering, the secrets check and the like. CI runs them in a job other than the signing jobs. The existing tests and checks stay unchanged. | — |
 | M9 | **This spec folder** with its four files, written before the implementation. It replaces post-build-signing Requirement 8.2 (M1). No earlier spec changes. | — |
 | M10 | **Documentation:** the current documents that describe the signing jobs, and the workflow comment that says why the logic is where it is, are updated. `docs/scripts/sign-dev-apk.sh` and its test stay untouched. | — |
+| M11 | **No up-front tool checks.** `keytool` is called by its bare name, found by `execFile` on the `PATH` of the environment it gets; `aapt2`, `zipalign` and `apksigner` are called by their absolute path under `BUILD_TOOLS`. When a tool cannot be started (`ENOENT`, `EACCES`), the action gives the error "‹path› is missing on this runner image." or, for `keytool`, "keytool is missing on this runner image (not on PATH)." and fails at that point. So a missing tool is found at its first use, and there is no `$JAVA_HOME/bin/keytool` fallback. When `keytool` is not on `PATH` in the signing jobs, the implementer stops and reports to the maintainer; no fallback is added (§10 F8). | **post-build-signing M15**, as far as its §7.2 step 2 checks the tools before the lists are read and its F6 takes `keytool` also from `$JAVA_HOME/bin` |
 
 ### Technical decisions
 
 | # | Decision | Overrules | Where |
 |---|---|---|---|
 | T1 | **The inputs carry the names of the values they hold:** `VARIANT`, `BUILD_TOOLS`, `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, the four `KELTKEY_DEV_*` secret names, and `TOKEN` with the default `${{ github.token }}`. The run's context comes from the runner's default variables; `GITHUB_EVENT_NAME` replaces the job variable `EVENT_NAME`. The action names the secrets in its messages, so the three secret names also appear in `.github/actions/sign/`. | **post-build-signing M24**, as far as `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_PASSWORD` and `KELTKEY_DEV_KEYSTORE_BASE64` appear only in the jobs `sign` and `sign-nolog` and in `FORKING.md` and `TECHNICAL.md` (its Requirement 10.5) | §4.1, §4.3 |
-| T2 | **Main and post are the same module.** Before any phase the main step creates the start marker `$RUNNER_TEMP/keltkey-sign-started` and appends `isPost=true` to `GITHUB_STATE`, which the runner passes to the post step as `STATE_isPost`; when it cannot do both, it fails and runs no phase. A start is a post step when `STATE_isPost` is `true` or the start marker exists; the post step only removes the keystore. | — | §4.2 |
-| T3 | **The module exports pure functions, `run()` and `post()`,** and runs `main()` only when Node.js started it as its entry file, so `sign.test.mjs` can import it. `run()` gets the environment, `fetch` and the log writers as arguments. | — | §4.2 |
-| T4 | **Runner files and workflow commands** are written by small functions: `escapeData` for annotation messages, `appendFileSync` for `GITHUB_OUTPUT`, `GITHUB_STATE` and `GITHUB_STEP_SUMMARY`. | — | §4.4 |
+| T2 | **`post.mjs` is two statements:** it imports `post` from `./sign.mjs` and sets `process.exitCode` to its result. `sign.mjs` runs its main step only when Node.js started `sign.mjs` itself, so importing it from `post.mjs` runs no phase. | — | §4.2 |
+| T3 | **`sign.mjs` exports pure functions, `run()` and `post()`,** and runs `run()` only when Node.js started it as its entry file, so `sign.test.mjs` and `post.mjs` can import it. `run()` gets the environment, `fetch` and the log writers as arguments. | — | §4.2 |
+| T4 | **Runner files and workflow commands** are written by small functions: `escapeData` for annotation messages, `appendFileSync` for `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY`. | — | §4.4 |
 | T5 | **The lists come from the contents API through `fetch`** with the raw media type, the token, a 30-second timeout and no retry, decoded with `Buffer.toString('utf8')`. | **post-build-signing T14**, as far as the lists are read with `gh api` | §4.6 |
-| T6 | **Every tool call goes through one `execFile` wrapper** that never throws, with the workspace as working directory, the relative paths of the Bash steps, and a child environment without `INPUT_*`, `ACTIONS_*` and `STATE_*` variables plus only the password variables that call needs. | — | §4.8 |
+| T6 | **Every tool call goes through one wrapper around the promisified `execFile`** that never throws and returns the error's `code`, with the workspace as working directory, the relative paths of the Bash steps, and a child environment without `INPUT_*`, `ACTIONS_*` and `STATE_*` variables plus only the password variables that call needs. One helper of the sign phase turns `ENOENT` and `EACCES` into the missing-tool error of M11. | — | §4.8 |
 | T7 | **The keystore** is `$RUNNER_TEMP/keltkey-dev.jks`, written with mode `0600` after a strict Base64 check. | **post-build-signing M15**, as far as the keystore is decoded with `umask 077` (its Requirement 8.5) | §4.7 |
 | T8 | **Two kinds of failure:** a check failure sets the summary's reason and gives the check's annotation; an unexpected failure gives one annotation and leaves the reason empty ("the job failed"). `run()` and `post()` return an exit code and never throw. The differences from the Bash steps are exactly those of §6. | — | §5, §6 |
 | T9 | **The shared step list has three steps:** download, *Sign and check* (`id: sign`) and upload with `if: steps.sign.outputs.signed == 'true'`. The job `env` keeps only `VARIANT` and `BUILD_TOOLS`; `defaults.run` goes, because no `run:` step is left. The secrets are inputs of the one action step. | **post-build-signing T14**, as far as the secrets are `env` values of several steps | §3.1 |
@@ -45,32 +46,36 @@ earlier specs are always qualified with their spec folder name.
 Today the signing jobs `sign` and `sign-nolog` run six inline Bash steps (post-build-signing §7.2). After this change
 each job has three steps: the pinned `actions/download-artifact`, the repository's action `.github/actions/sign` as the
 step *Sign and check*, and the pinned `actions/upload-artifact`. The action does what the Bash steps did between the
-download and the upload, in the same order and with the same messages. Its post step removes the keystore.
+download and the upload, with the same messages and in the same order, except that each tool is found when it is
+first called (M11). Its post step, a separate entry file, removes the keystore.
 
 ```
 sign / sign-nolog (no checkout, no Gradle, no cache)
   download-artifact keltkey-dev-‹variant›-unsigned ─► unsigned/
-  Sign and check: uses $/.github/actions/sign  (main)
-      inputs and runner variables ─► secrets ─► tools, app id ─► lists (API) ─► keystore ─► sign phase
+  Sign and check: uses $/.github/actions/sign  (main: sign.mjs)
+      inputs and runner variables ─► secrets ─► app id ─► lists (API) ─► keystore
+      ─► sign phase (aapt2, keytool, zipalign, apksigner, each found at its first call)
       ─► summary, log line, output signed=true|false
   upload-artifact signed/*.apk as keltkey-dev-‹variant›-apk   (only if signed == 'true')
-  Post Sign and check  (post, always): rm $RUNNER_TEMP/keltkey-dev.jks
+  Post Sign and check  (post: post.mjs, always): rm $RUNNER_TEMP/keltkey-dev.jks
 ```
 
 `uses: $/…` makes GitHub take the action from the workflow's repository at the running commit, so the jobs still check
 out nothing. The action runs on the runner's own Node.js 24 (`node24`), not the image's.
 
-**Technology:** JavaScript ES modules (`.mjs`) on Node.js 24, `node:` built-in modules only (`node:fs`, `node:path`,
-`node:child_process`, `node:url`, `node:os` in tests, `node:test`, `node:assert/strict`), the global `fetch`; the SDK's
-build-tools 37.0.0 (`apksigner`, `zipalign`, `aapt2`) preinstalled on the runner image and the JDK's `keytool`; GitHub
-Actions YAML. No new dependency, no `package.json`.
+**Technology:** JavaScript ES modules (`.mjs`, `import` only; `require` is not available) on Node.js 24, `node:`
+built-in modules only (`node:fs`, `node:path`, `node:child_process`, `node:util`, `node:url`, `node:os` in tests,
+`node:test`, `node:assert/strict`), the global `fetch`; the SDK's build-tools 37.0.0 (`apksigner`, `zipalign`,
+`aapt2`) preinstalled on the runner image and the JDK's `keytool` on the runner's `PATH`; GitHub Actions YAML. No new
+dependency, no `package.json`.
 
 ## 2. Files
 
 | File | Change |
 |---|---|
 | `.github/actions/sign/action.yml` | new (§4.1) |
-| `.github/actions/sign/sign.mjs` | new, an estimated 300–350 lines (§4) |
+| `.github/actions/sign/sign.mjs` | new, the main step, about 450 lines (§4) |
+| `.github/actions/sign/post.mjs` | new, the post step, a header comment and two statements (§4.2) |
 | `.github/actions/sign/sign.test.mjs` | new (§7) |
 | `.github/workflows/build-apk.yml` | signing jobs (§3.1), test step in `build` (§3.2) |
 | `TECHNICAL.md` | §8.1 |
@@ -78,7 +83,7 @@ Actions YAML. No new dependency, no `package.json`.
 
 `FORKING.md` and `README.md` stay unchanged: they name the signing jobs, their secrets, their messages and the
 artifacts, and all of these stay. `docs/scripts/sign-dev-apk.sh` and `docs/scripts/sign-dev-apk-test.sh` stay
-unchanged (M10). The files are created with mode `644`; neither module is run directly as a program.
+unchanged (M10). The files are created with mode `644`; no module is run directly as a program.
 
 ## 3. The workflow
 
@@ -108,9 +113,9 @@ unchanged (M10). The files are created with mode `644`; neither module is run di
           name: keltkey-dev-${{ env.VARIANT }}-unsigned
           path: unsigned
 
-      # The checks of post-build-signing M15 and M16 in their order (sign-javascript-action M7). Only this step gets
-      # the four secrets; its post step removes the dev keystore, also after a failure or a cancellation
-      # (sign-javascript-action M6).
+      # The checks of post-build-signing M15 and M16 (sign-javascript-action M7); a missing tool fails at its first
+      # use (sign-javascript-action M11). Only this step gets the four secrets; its post step removes the dev
+      # keystore, also after a failure or a cancellation (sign-javascript-action M6).
       - name: Sign and check
         id: sign
         uses: $/.github/actions/sign
@@ -220,7 +225,7 @@ outputs:
 runs:
   using: node24
   main: sign.mjs
-  post: sign.mjs
+  post: post.mjs
   post-if: always()
 ```
 
@@ -251,6 +256,7 @@ The pure functions, all exported:
 | `renderSummary(row)` | the summary (§4.10) |
 | `decodeBase64(text)` | a `Buffer`, or `null` when `text` without its `\n` characters does not match `/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\|[A-Za-z0-9+/]{3}=)?$/` (canonical padded Base64 with optional line feeds; GNU `base64 --decode` also accepts concatenated padded groups, which `base64 -w0` never produces, §6.3) |
 | `childEnv(env, extra)` | a copy of `env` without the keys matching `/^(INPUT\|ACTIONS\|STATE)_/`, with `extra` added |
+| `missingToolMessage(file)` | for `file` `'keytool'`: `"keytool is missing on this runner image (not on PATH)."`; otherwise `` `${file} is missing on this runner image.` `` (`file` is `BUILD_TOOLS + '/' + tool`) |
 
 In this table `\|` stands for `|` inside the patterns. Lines are split on `\n` only, as `sed` and `grep` do; the `s`
 flag of the DN pattern makes `.` match every character of the line, also `\r`, U+2028 and U+2029. Every pattern is
@@ -265,35 +271,26 @@ The effectful functions:
   the process environment, `fetch` the global `fetch`, `out` an object with `stdout(text)` and `stderr(text)`, by
   default `(text) => process.stdout.write(text)` and `(text) => process.stderr.write(text)`. It catches every
   exception (§5).
-- `export function post({ env, out })` removes the keystore (§4.7) and returns `0` or `1`.
-- `export function markStart({ env, out })` leaves the two marks of the main step's start (R4.2) and returns `true`
-  when both are written. It always attempts both, in this order, each in its own `try`:
-  1. the start marker: `RUNNER_TEMP` blank → error "The runner did not set RUNNER_TEMP."; else
-     `writeFileSync(join(RUNNER_TEMP, STARTED), '', { flag: 'wx', mode: 0o600 })`;
-  2. the post-step marker: `GITHUB_STATE` blank → error "The runner did not set GITHUB_STATE."; else
-     `appendFileSync(GITHUB_STATE, 'isPost=true\n')`.
+- `export function post({ env, out })` removes the keystore (§4.7) and returns `0` or `1`; `out` has the same
+  default as for `run()`. It touches nothing but that one file and the log.
 
-  A write that throws gives the error "The sign action could not mark its start: ‹error.message›". `export const
-  STARTED = 'keltkey-sign-started'`.
-- `export function isPostStart(env)`: `env.STATE_isPost === 'true'`, or `RUNNER_TEMP` is not blank and
-  `existsSync(join(RUNNER_TEMP, STARTED))`.
-- `async function main()`: `isPostStart(process.env)` → return `post(…)`. Otherwise `markStart(…)`; `false` → return
-  `1` without running any phase; `true` → return `run(…)`.
+The entry of `sign.mjs`: `if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
+process.exitCode = await run({ env: process.env, fetch: globalThis.fetch, out: defaultOut });`. The module has no
+other top-level side effect, so importing it runs nothing.
 
-Why two marks: the post step must never sign (R4.2), also when one channel fails. The runner empties `RUNNER_TEMP`
-at the start of each job, so in a job that uses the action once, only a post step can find the start marker. When the
-main step leaves both marks, the post step finds at least the file, even if the runner did not pass `STATE_isPost`.
-When the main step leaves only one mark, it runs no phase and writes no keystore, and its post step finds that mark.
-When it leaves neither, its post step finds none, tries to leave both itself and fails without a phase, unless both
-writes that just failed in the main step now succeed, which needs the runner's files or variables to change between
-two steps. The signing jobs use the
-action once per job; a second use in one job would find the first one's marker and only remove the keystore. The
-`wx` flag makes the write fail instead of reusing a marker that appeared after `isPostStart` looked. The post step
-leaves the marker in place; the runner empties `RUNNER_TEMP`.
+`post.mjs`, the post step (M6, T2), is a header comment and these two statements:
 
-The entry: `if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode
-= await main();`. The module has no other top-level side effect, so importing it in a test runs nothing, and the post
-step, which starts the same file, never runs a main phase.
+```js
+import { post } from './sign.mjs';
+
+process.exitCode = post({ env: process.env });
+```
+
+When the runner starts `post.mjs`, `process.argv[1]` is the path of `post.mjs`, so the entry condition of `sign.mjs`
+is false and no phase runs: the post step can only remove the keystore. The main step writes nothing to
+`GITHUB_STATE` and no file to `RUNNER_TEMP` other than the keystore; the runner alone decides which file it starts,
+from `action.yml`. `post.mjs` is not imported by the tests, because importing it would run `post()`; the entry tests
+of §7.2 start it as a child process.
 
 ### 4.3 Inputs and the runner's variables (T1)
 
@@ -320,8 +317,7 @@ the workflow of §3.1 always satisfies them. No value is ever printed in these m
   (`title`, `file`), so property escaping is not needed.
 - Output: `appendFileSync(GITHUB_OUTPUT, 'signed=true\n')` or `'signed=false\n'`. Only these two fixed lines are
   written, so the heredoc form is not needed.
-- State: `appendFileSync(GITHUB_STATE, 'isPost=true\n')` and the empty start marker file in `RUNNER_TEMP`, both by
-  `markStart` (§4.2).
+- State: none. The action writes nothing to `GITHUB_STATE` (M6).
 - Summary: `appendFileSync(GITHUB_STEP_SUMMARY, renderSummary(…))`, once, at the end of the sign phase.
 - Log lines: `out.stdout(line + '\n')`.
 
@@ -339,26 +335,25 @@ workspace.
    `GITHUB_EVENT_NAME` is `pull_request` → notice "This pull request run has no dev key (‹names›); its APK stays
    unsigned.", output `signed=false`, return `0`. Otherwise → error "Missing repository secrets: ‹names›. See
    FORKING.md.", return `1`. ‹names› is `missing.join(', ')`. No value is printed.
-3. **Tools and app id.** For `apksigner`, `zipalign`, `aapt2` in this order: `accessSync(BUILD_TOOLS + '/' + tool,
-   X_OK)`, else error "‹BUILD_TOOLS›/‹tool› is missing on this runner image.". Then `keytool`: the first entry `dir`
-   of `env.PATH` (split on `:`, empty entries skipped) where `statSync(dir + '/keytool').isFile()` (which follows
-   symlinks, as `command -v` does, so an alternatives link is found) and `accessSync(…, X_OK)` both succeed; else
-   `(JAVA_HOME || '/nonexistent') + '/bin/keytool'` with `X_OK`; else error "keytool is missing on this runner image
-   (neither on PATH nor in $JAVA_HOME/bin)." (with a literal `$JAVA_HOME`). The found path is used in phase 6. Then
-   `isAppId(APPLICATION_ID)`, else error "APPLICATION_ID is not an app id.".
+3. **App id.** `isAppId(APPLICATION_ID)`, else error "APPLICATION_ID is not an app id.". The tools are not checked
+   here: each is found when phase 6 first calls it (M11, §4.8).
 4. **Lists** (§4.6), first `id`'s list, then `APPLICATION_ID`'s.
 5. **Keystore** (§4.7): "Dev keystore decoded.".
 6. **Sign phase.** First `release = releaseRow(releaseText)` and `developer = developerRow(…)`; then `fingerprint =
    null`, `cn = '—'`, `onList = '—'`, `signedWith = ''`, `reason = ''`. Then, in `try`, the checks; a check failure
-   is `fail(message)`: `reason = message`, error annotation, end of the checks.
+   is `fail(message)`: `reason = message`, error annotation, end of the checks. Every tool call goes through the
+   helper `call` of §4.8. When `call` reports a missing tool (`missing: true`), it has already given the error of
+   M11; the check ends at once, before it prints the tool's output or gives its own message, and `reason` stays
+   empty, as for an unexpected failure. The first calls are `aapt2` in check 1, `keytool` in check 2, `zipalign` in
+   check 3 and `apksigner` in check 4.
    1. The entries of `readdirSync(join(GITHUB_WORKSPACE, 'unsigned'))` whose names do not start with `.` (none when
       the folder does not exist) are exactly
       `[input]`, else "The artifact does not hold exactly ‹input›.". `aapt2 dump packagename unsigned/‹input›`; when
       it fails, unexpected failure "aapt2 could not read unsigned/‹input›."; its first stdout line (up to the first
       `\n`) is `package`; `package !== id` → "‹input›'s package is ‹package›, not ‹id›.".
-   2. `keytool -list -v -keystore ‹keystore› -alias ‹alias› -storepass:env KELTKEY_DEV_KEYSTORE_PASSWORD`; when it
-      fails → "keytool could not read the dev keystore.". `fingerprint = keytoolFingerprint(stdout + '\n' + stderr)`;
-      `null` → "keytool printed no SHA-256 fingerprint for the dev keystore.".
+   2. `keytool -list -v -keystore ‹keystore› -alias ‹alias› -storepass:env KELTKEY_DEV_KEYSTORE_PASSWORD`, with
+      `keytool` as the bare file name; when it fails → "keytool could not read the dev keystore.".
+      `fingerprint = keytoolFingerprint(stdout + '\n' + stderr)`; `null` → "keytool printed no SHA-256 fingerprint for the dev keystore.".
       `listLines(devText).includes(fingerprint)` → `onList = 'yes'`; else `onList = 'no'` and "‹id› would be signed with
       ‹fingerprint›, which is not on ‹devList›; add the fingerprint there (with its proof) or use the right key.".
       keytool's output is never printed.
@@ -446,14 +441,54 @@ The path is `path.join(RUNNER_TEMP, 'keltkey-dev.jks')`.
 ### 4.8 Tool calls (M3, T6)
 
 ```js
-function tool(file, args, { cwd, env }) // → Promise<{ ok, stdout, stderr }>
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
+
+// Never throws.
+async function tool(file, args, { cwd, env }) {
+  try {
+    const { stdout, stderr } = await execFileAsync(file, args,
+      { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    return { ok: true, code: 0, stdout, stderr };
+  } catch (error) {
+    return { ok: false, code: error.code ?? null,
+      stdout: typeof error.stdout === 'string' ? error.stdout : '',
+      stderr: typeof error.stderr === 'string' ? error.stderr : `${messageOf(error)}\n` };
+  }
+}
 ```
 
-wraps `execFile(file, args, { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }, callback)`; `ok` is `true`
-when the callback's `error` is `null`. A non-zero exit, a signal, a failed start (`ENOENT`, `EACCES`) and an exceeded
-buffer all give `ok: false`; the wrapper never throws. There is no `shell` option. `cwd` is `GITHUB_WORKSPACE`. There
-is no timeout of its own; the job's `timeout-minutes: 10` stops a hung tool, and the post step still removes the
-keystore.
+The promisified `execFile` resolves with `{ stdout, stderr }` when the tool exits with status 0, and rejects with an
+error that carries `stdout`, `stderr` and `code` otherwise. `code` is the exit status (a number) for a non-zero exit,
+`null` with `error.signal` set for a signal, the system error code for a failed start (`'ENOENT'` when the file or
+its `#!` interpreter does not exist or, for a bare name, when no `PATH` entry has it; `'EACCES'` when it is not
+executable), and `'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'` for an exceeded buffer. An argument that `execFile` refuses
+(such as a NUL byte) throws synchronously inside the `await`, so the same `catch` takes it; such an error has no
+`stdout` or `stderr`, and its message becomes `stderr`. `messageOf(error)` is `String(error?.message ?? error)`. There
+is no `shell` option. `cwd` is `GITHUB_WORKSPACE`. There is no timeout of its own; the job's `timeout-minutes: 10`
+stops a hung tool, and the post step still removes the keystore.
+
+The sign phase calls the tools only through this helper:
+
+```js
+const call = async (name, args, extra) => {
+  const file = name === 'keytool' ? 'keytool' : `${buildTools}/${name}`;
+  const result = await tool(file, args, { cwd: env.GITHUB_WORKSPACE, env: childEnv(env, extra) });
+  const missing = result.code === 'ENOENT' || result.code === 'EACCES';
+  if (missing) out.stdout(command('error', missingToolMessage(file)));
+  return { ...result, missing };
+};
+```
+
+`aapt2`, `zipalign` and `apksigner` are absolute paths, so `execFile` starts them without a `PATH` lookup.
+`keytool` is a bare name, so `execFile` looks it up in the `PATH` of the child environment, which is the job's `PATH`
+(`childEnv` keeps it); Node.js uses `options.env.PATH` for the lookup when `env` is given. A `keytool` that is only in
+`$JAVA_HOME/bin` is not found. Every call checks for `ENOENT` and `EACCES`, so also a later call of the same tool
+(the second `zipalign`, `apksigner verify`) gives the missing-tool error when the tool disappeared in between. The
+workspace exists whenever a tool is called: check 1 reads `unsigned/` in it before the first call, so an `ENOENT` of
+a missing `cwd` cannot be mistaken for a missing tool.
 
 | Call | `extra` of `childEnv` | Printed |
 |---|---|---|
@@ -470,7 +505,7 @@ starts it through its `#!` line, which is not a shell of the action's. The child
 (they hold the secrets and the token) and `ACTIONS_*` (the runtime token the runner gives JavaScript actions), so
 `aapt2` and `zipalign` see no secret at all, where in the Bash step *Sign and check* they saw all three.
 
-### 4.9 DN parser and code cell (R3.7)
+### 4.9 DN parser and code cell (R3.8)
 
 `dnCns(dn)` is the `awk` program of the Bash step, translated statement by statement. With `s = dn`, `n = s.length`,
 `i = 0` and `ch(k) = s.charAt(k)`, which is `''` beyond the end like `awk`'s `substr`:
@@ -512,7 +547,7 @@ return span.replaceAll('|', '\\|');
 
 Only the CN values are escaped; the other cells are written as the Bash step wrote them.
 
-### 4.10 The summary (R3.3)
+### 4.10 The summary (R3.4)
 
 `renderSummary({ file, cn, fingerprint, signedWith, onList, devList, release, developer })` returns these lines, each
 ending in `\n`, with no blank line (as the Bash `echo`s wrote them):
@@ -535,15 +570,15 @@ ending in `\n`, with no blank line (as the Bash `echo`s wrote them):
 
 | Operation | Failure | Kind | Caller gets | Logged |
 |---|---|---|---|---|
-| entry (`markStart`) | `RUNNER_TEMP` or `GITHUB_STATE` unset, or the start marker or the state append cannot be written | fatal | exit 1, no phase runs; the other mark is still attempted | one error annotation per failed mark (§4.2) |
 | phase 1 | runner variable or input invalid (§4.3) | fatal, configuration | exit 1 | error annotation |
 | phase 2 | secrets blank on `pull_request` | expected | exit 0, `signed=false`; the upload is skipped | notice |
 | phase 2 | secrets blank otherwise | fatal | exit 1 | error naming the secrets |
-| phase 3 | tool missing, `keytool` missing, app id invalid | fatal | exit 1 | error annotation |
+| phase 3 | app id invalid | fatal | exit 1 | error annotation |
 | phase 4 | HTTP status other than 200 (and 404 for the release list), network error, timeout, also while the body is read | fatal; a re-run may pass | exit 1 | error with the detail of §4.6 |
 | phase 5 | invalid Base64 | fatal | exit 1, no file | error annotation |
 | phase 5 | write fails | unexpected | exit 1 | error "The sign action failed: ‹message›" |
 | phase 6 | a check of §4.5 fails | fatal | exit 1; `signed/` deleted; summary and fingerprint line written | the check's error annotation |
+| phase 6 | a tool cannot be started (`ENOENT`, `EACCES`) at any call | fatal; the runner image lacks the tool | exit 1; `signed/` deleted; summary with "— (not signed: the job failed)" unless signed; the fingerprint line when known (from check 3 on) | the error of M11, "‹BUILD_TOOLS›/‹tool› is missing on this runner image." or "keytool is missing on this runner image (not on PATH).", then the summary and the fingerprint line |
 | phase 6 | `aapt2` fails, or any exception | unexpected | exit 1; `signed/` deleted; summary with "— (not signed: the job failed)" unless signed | first the error annotation ("aapt2 could not read …" with `aapt2`'s stderr, or "The sign action failed: ‹message›" from phase 6's `catch` with the stack to stderr), then the summary and the fingerprint line |
 | any phase | any other exception | unexpected | exit 1 | error "The sign action failed: ‹message›"; the stack to stderr |
 | post | `RUNNER_TEMP` unset, or the removal fails | fatal | exit 1; the job fails | error annotation |
@@ -553,10 +588,14 @@ there is annotated before the summary is written; only an exception of the `fina
 never contains a password: no password is in an argument, and the wrapper of §4.8 does not throw. The stack trace
 holds only file paths and function names.
 
+A missing tool is a failure of the runner image, not of the APK, so it leaves `reason` empty like `aapt2` failing:
+the annotation names the tool, and the summary says only that the job failed. It is not recoverable within the run;
+a re-run passes only on an image that has the tool.
+
 ## 6. Differences from the Bash steps
 
-These are the only differences of the log, the annotations and the workflow's steps; the summary, the artifacts and
-every other message stay (M7).
+These are the only differences of the log, the annotations and the workflow's steps; the summary (apart from the
+summary that item 10 adds for a missing tool), the artifacts and every other message stay (M7).
 
 1. **Step layout.** The six Bash steps become one step *Sign and check*, whose header lists its inputs, the secrets as
    `***`, and a post step *Post Sign and check* with "Dev keystore removed." or "No dev keystore to remove.". The
@@ -579,11 +618,24 @@ every other message stay (M7).
 8. **Output timing and escaping.** Tool output appears after the tool exits instead of streaming, stdout before
    stderr (§4.8). Annotation messages are escaped (§4.4), so a literal `%0A` in a message stays literal where the
    Bash `echo` made it a line break. The annotations' file and line, which the runner chooses, can differ from the
-   reference run's. Empty `PATH` entries are not searched for `keytool`, where `command -v` read them as the current
-   folder.
+   reference run's.
 9. **Cancellation.** A cancelled run ends the action without its summary and fingerprint line, where the Bash trap
    still wrote them, because Node.js runs no `finally` when the runner's SIGINT or SIGTERM ends it. The upload does
    not run in either case, and the post step removes the keystore.
+10. **A missing tool is found at its first use, not up front** (M11). The Bash step *Check the tools and the app id*
+    checked `apksigner`, `zipalign`, `aapt2` and `keytool` before the app id, the lists and the keystore. The action
+    checks only the app id there and finds each tool when it first calls it in the sign phase: `aapt2` in check 1,
+    `keytool` in check 2, `zipalign` in check 3, `apksigner` in check 4. So a run with a missing tool first reads both
+    lists and decodes the keystore, and fails in the sign phase: after the checks that ran before that call, with the
+    tool's error (for a build tool the message of the Bash step, "‹BUILD_TOOLS›/‹tool› is missing on this runner
+    image."), then the summary with "— (not signed: the job failed)", where the Bash steps wrote no summary, and,
+    from check 3 on, the fingerprint line. A build tool that exists but is not executable gives the same message, as
+    `[ -x ]` did; a tool whose `#!` interpreter is missing gives it too, where the Bash check passed and the call
+    failed later.
+11. **No `$JAVA_HOME/bin/keytool` fallback** (M11). `keytool` is found only on the job's `PATH`, by `execFile`'s own
+    lookup instead of `command -v`; a `keytool` only in `$JAVA_HOME/bin` counts as missing. Its error is "keytool is
+    missing on this runner image (not on PATH).", where the Bash step said "(neither on PATH nor in
+    $JAVA_HOME/bin)".
 
 ## 7. Testing
 
@@ -595,12 +647,6 @@ every other message stay (M7).
   `pull_request` → `kind` `'notice'`, the exact bare message with "KELTKEY_DEV_KEYSTORE_PASSWORD,
   KELTKEY_DEV_KEY_PASSWORD" and `skip` `true`; the same on `push` and `workflow_dispatch` → `kind` `'error'`, the
   exact bare message, `skip` `false`; a secret of whitespace only and a missing key count as blank.
-- `isPostStart`: `STATE_isPost` `true` → `true`; the start marker in `RUNNER_TEMP` → `true`; neither, or `RUNNER_TEMP`
-  unset → `false`.
-- `markStart`: writes the empty marker with mode `0600` and appends `isPost=true\n`; with `RUNNER_TEMP` unset it
-  still appends the state line, gives "The runner did not set RUNNER_TEMP." and returns `false`; with `GITHUB_STATE`
-  unset it still writes the marker and returns `false`; with an existing marker it gives "The sign action could not
-  mark its start: …" and returns `false`.
 - `isAppId`: `app.keltkey`, `a_b.c1` valid; `app`, `1a.b`, `a-b.c`, `a..b`, `a.b\n` invalid.
 - `listLines`: comments, blank lines, leading and trailing spaces and tabs, CRLF lines, `  # x` as a comment, a last
   line without `\n`, a non-breaking space kept.
@@ -619,7 +665,9 @@ every other message stay (M7).
 - `renderSummary`: the exact text of a success and of a failure before signing (fingerprint `—`, "— (not signed:
   ‹reason›)").
 - `decodeBase64`: a valid value with line feeds; with a space, a CR, a missing `=`, a `-` → `null`.
-- `childEnv`: drops `INPUT_X`, `ACTIONS_RUNTIME_TOKEN`, `STATE_isPost`; keeps `PATH`, `JAVA_HOME`; adds `extra`.
+- `childEnv`: drops `INPUT_X`, `ACTIONS_RUNTIME_TOKEN`, `STATE_X`; keeps `PATH`, `JAVA_HOME`; adds `extra`.
+- `missingToolMessage`: `'keytool'` → "keytool is missing on this runner image (not on PATH)."; `/bt/zipalign` →
+  "/bt/zipalign is missing on this runner image.".
 
 ### 7.2 Flow tests (`run()` and `post()`)
 
@@ -635,10 +683,9 @@ The tests never pass `process.env` through, so a `keytool` or `JAVA_HOME` of the
 puts `$JAVA_HOME/bin` on `PATH`) cannot leak into a case. Each case builds its `env` from scratch: the runner
 variables and inputs it needs, `PATH` set to the stub folder alone, and `JAVA_HOME` unset or a temporary folder. The
 stubs therefore call other programs only by absolute path (`/bin/cat`, `/bin/cp`) or use POSIX `sh` built-ins
-(`printf`, `test`, `read`, redirections). In the `keytool` cases of phase 3, `PATH` is a folder without `keytool`;
-"only in `JAVA_HOME/bin`" puts the stub into `‹temp›/jdk/bin` with `JAVA_HOME=‹temp›/jdk`; "neither" sets
-`JAVA_HOME` to an empty temporary folder, and a second case leaves it unset; a third puts a symlink to the stub on
-`PATH`, which is found.
+(`printf`, `test`, `read`, redirections). In the missing-`keytool` cases, `PATH` is a folder without `keytool`; one
+case also puts a working stub into `‹temp›/jdk/bin` with `JAVA_HOME=‹temp›/jdk`, which must not be called; another
+puts a symlink to the stub on `PATH`, which is found.
 
 - **Success:** the exact summary, the log lines in order (notice for the empty release list, "Signed
   signed/x.y.dev-logging.apk.", the fingerprint line), `signed=true`, `signed/x.y.dev-logging.apk` present, the
@@ -649,8 +696,22 @@ stubs therefore call other programs only by absolute path (`/bin/cat`, `/bin/cp`
   not set GITHUB_SHA."; in each case no tool and no `fetch` called.
 - **No secrets** on `pull_request` → the notice, `signed=false`, exit 0, no tool and no `fetch` called, no summary; on
   `push` → the error, exit 1.
-- **Phase 3:** `zipalign` not executable → its message; `keytool` neither on `PATH` nor in `JAVA_HOME` → its message;
-  `keytool` only in `JAVA_HOME/bin` → used; `APPLICATION_ID` `x` → its message.
+- **Phase 3:** `APPLICATION_ID` `x` → its message, no tool and no `fetch` called.
+- **Missing tools (M11)**, each with both lists fetched and the keystore written first, exit 1, no `signed/`, no
+  `signed=true`, and the missing tool's error as the last annotation before the summary "— (not signed: the job
+  failed)":
+  - `aapt2` absent from the build-tools folder → "‹bt›/aapt2 is missing on this runner image.", no other tool
+    called, no fingerprint line;
+  - `keytool` not on `PATH` while a stub is in `‹temp›/jdk/bin` and `JAVA_HOME=‹temp›/jdk` → "keytool is missing on
+    this runner image (not on PATH).", that stub never called, `zipalign` and `apksigner` never called, no
+    fingerprint line; `keytool` as a symlink on `PATH` → found and the run signs;
+  - `zipalign` present but mode `644` (`EACCES`) → "‹bt›/zipalign is missing on this runner image.", `apksigner`
+    never called, the fingerprint line after the summary;
+  - `apksigner` absent → "‹bt›/apksigner is missing on this runner image." after `zipalign`'s first call, the
+    fingerprint line after the summary.
+
+  A tool that starts and exits non-zero keeps its own message (the phase 6 cases), so these cases show that only a
+  failed start gives the missing-tool error.
 - **Phase 4:** the release list `404` → "No folder …" and the row "no folder"; the dev list `404` → "Could not read
   … HTTP 404: Not Found", no summary; `fetch` throwing → its message; a `500` whose body is not JSON → "Could not
   read … HTTP 500" with nothing after the status; a `200` whose `arrayBuffer()` rejects → "Could not read …:
@@ -665,13 +726,13 @@ stubs therefore call other programs only by absolute path (`/bin/cat`, `/bin/cp`
   ("— (not signed: the job failed)") and the fingerprint line, exit 1.
 - **`post()`:** removes an existing keystore and logs "Dev keystore removed."; logs "No dev keystore to remove."
   when there is none; `RUNNER_TEMP` unset → "The runner did not set RUNNER_TEMP.", exit 1.
-- **Entry:** `sign.mjs` started as a child process with `process.execPath` and an `env` built from scratch as above.
-  With `STATE_isPost=true` it removes the keystore in its `RUNNER_TEMP` and touches nothing else. Without
-  `STATE_isPost` while `$RUNNER_TEMP/keltkey-sign-started` exists, it only removes the keystore and appends nothing to
-  `GITHUB_STATE`. Without both, it creates the marker and appends `isPost=true` to its `GITHUB_STATE` first (the run
-  then fails at phase 1 for the missing variables). With `GITHUB_STATE` unset, it writes the marker, gives "The runner
-  did not set GITHUB_STATE.", exits 1 and calls no tool; a second start with the same `RUNNER_TEMP` then only removes
-  the keystore.
+- **Entry files**, each started as a child process with `process.execPath` and an `env` built from scratch as above,
+  with `GITHUB_STATE` set to an empty temporary file:
+  - `post.mjs` with the full `env` of the success case and a keystore in `RUNNER_TEMP` → "Dev keystore removed.",
+    exit 0, the keystore gone, no stub tool called, `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY` and `GITHUB_STATE` empty;
+    without a keystore → "No dev keystore to remove.", exit 0.
+  - `sign.mjs` on `pull_request` without the secrets → the notice, `signed=false`, exit 0; `GITHUB_STATE` stays
+    empty and `RUNNER_TEMP` stays empty.
 
 ### 7.3 In CI
 
@@ -693,8 +754,9 @@ with quoted and escaped CN values that hold `|`, backticks and `+`; the release 
 each developer variable blank; the secrets check for each blank secret on `pull_request` and `push`. Separately it feeds
 a corpus of at least 30 DNs, the cases of §7.1 plus generated combinations of `"`, `\`, `,`, `+`, spaces and non-ASCII
 letters, to the `awk` program (with the system `awk`, and with `mawk` and `gawk` where installed) and to `dnCns`, and
-compares the CN lists. No case, in either part, contains non-ASCII whitespace (§6.7). Expected differences are only
-those of §6.
+compares the CN lists. No case, in either part, contains non-ASCII whitespace (§6.7). Every case has all four stub
+tools; a missing tool is compared by no case, because it differs by §6 items 10 and 11, and §7.2 covers it. Expected
+differences are only those of §6.
 
 ## 8. Documentation (M10, T12)
 
@@ -747,8 +809,10 @@ GitHub before the merge, 366 after the merge)".
 ### 8.3 Comments
 
 The comments of §3.1 and §3.2 and the header of `action.yml` (§4.1). `sign.mjs` starts with a comment that names this
-spec, M1–M3 and M6, and says that it runs as both the main and the post step; each phase has a one-line comment citing
-the post-build-signing decision it implements (M15, M16, T15).
+spec, M1–M3 and M11, and says that it is the main step and that `post.mjs` is the post step; each phase has a
+one-line comment citing the post-build-signing decision it implements (M15, M16, T15). The helper `call` has a
+comment that a tool which cannot be started is missing (M11). `post.mjs` starts with a comment that names this spec
+and M6 and says that it only removes the keystore.
 
 ## 9. Security notes
 
@@ -763,7 +827,10 @@ the post-build-signing decision it implements (M15, M16, T15).
   message of check 1; the escaping keeps it inside that one annotation. Tool output that the Bash steps printed raw is
   printed raw as before.
 - The keystore file has mode `0600`, and the post step removes it whenever the main step ran, also on failure and
-  cancellation.
+  cancellation. The post step is its own file, which loads the signing module but cannot start its main step (§4.2).
+- `keytool`, which gets the keystore password, is found on the job's `PATH`, as `command -v` found it before. That
+  `PATH` comes from the runner image; the job's only earlier step is the SHA-pinned `actions/download-artifact`. The
+  build tools are called by absolute path.
 
 ## 10. Facts to verify first (T13)
 
@@ -771,12 +838,12 @@ the post-build-signing decision it implements (M15, M16, T15).
 |---|---|---|---|
 | F1 | `uses: $/.github/actions/sign` resolves on GitHub-hosted runners (2.338.2 in the reference run) for `push`, `pull_request` and `workflow_dispatch` runs of this private repository, with `permissions: contents: read` and no checkout. | the pull request's first run (check 363) and check 364 | stop and ask the maintainer |
 | F2 | The runner passes the inputs as `INPUT_‹NAME›` with the name upper-cased and the value unchanged. | check 363: no "Missing repository secrets" and a successful signing | adjust the names the action reads (T1); if the values are changed, stop and ask |
-| F3 | The runner passes `isPost` from `GITHUB_STATE` to the post step as `STATE_isPost`, and shows the post step in the job log. | check 363: "Dev keystore removed." in the post step | stop and ask the maintainer |
+| F3 | The runner starts `post.mjs` as the post step after the main step, also after a failure (`post-if: always()`), and shows it in the job log. | check 363: "Dev keystore removed." in the post step | stop and ask the maintainer |
 | F4 | `fetch` with the raw media type and the job token reads `certificates.txt` at `GITHUB_SHA`, also at a pull request's merge commit, and answers `404` for the missing folder. | check 363 ("Read …" twice); the `404` path by §7.2 | stop and ask the maintainer |
 | F5 | The runner image has `node` on `PATH` (image 20261122: Node.js 24.22.3), and `node --test` runs the file. | check 365 | stop and ask the maintainer (`actions/setup-node` is out of scope) |
 | F6 | `bash`, the `C.UTF-8` locale and at least one `awk` are available locally for §7.4. | the differential check | run §7.4 where they are, and report which `awk` and locale it used |
-| F7 | `main: sign.mjs` and `post: sign.mjs` start as ES modules on `node24`: the runner starts `node ‹file›`, and Node.js picks ESM by the `.mjs` extension without a `package.json`. | check 363: the main step's log lines and the post step's "Dev keystore removed." | stop and ask the maintainer (the fallback, a CommonJS module, would change R1.1 and the tests' `import`) |
-| F8 | Each job starts with an empty `RUNNER_TEMP` (GitHub-hosted runners give every job a fresh machine), so only the post step of the same job can find the start marker (§4.2). | checks 363 and 364: the main step runs its phases and the post step logs "Dev keystore removed." | stop and ask the maintainer |
+| F7 | `main: sign.mjs` and `post: post.mjs` start as ES modules on `node24`: the runner starts `node ‹file›`, and Node.js picks ESM by the `.mjs` extension without a `package.json`, so `post.mjs` can `import` from `./sign.mjs`. | check 363: the main step's log lines and the post step's "Dev keystore removed." | stop and ask the maintainer (the fallback, a CommonJS module, would change R1.1 and the tests' `import`) |
+| F8 | `keytool` is on `PATH` in the signing jobs, which run no `actions/setup-java` (the runner image's JDK). | checks 363 and 364: no "keytool is missing on this runner image (not on PATH)." and a successful signing | stop and report to the maintainer; add no fallback (M11) |
 
 ## 11. Manual checks
 
