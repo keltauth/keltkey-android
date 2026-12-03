@@ -15,7 +15,7 @@
 #   --emulator then runs docs/scripts/emulator-tee-bypass.sh --install set|remove.
 #
 # The output is <app id>-logging.apk or <app id>-nolog.apk next to the input, signed by apksigner of the SDK's
-# build-tools 37.0.0 with v2 and v3 only. It is kept only when it has exactly one signer whose fingerprint is on
+# build-tools 37.0.0 without v1 and v4 signatures. It is kept only when it has exactly one signer whose fingerprint is on
 # app/signing-certificates/<app id>/certificates.txt and it is aligned for 16 KB pages; otherwise, and when the run
 # is interrupted, it is deleted.
 #
