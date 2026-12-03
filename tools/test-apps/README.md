@@ -50,8 +50,8 @@ It stands in for an app that probes silently which sites the user has passkeys f
 to KeltKey's provider service (`‹KeltKey package›/app.keltkey.provider.KeltKeyCredentialProviderService`). No system
 sheet appears. No site's `assetlinks.json` names it.
 
-- **KeltKey package:** the application id of the KeltKey build under test. A dev build's id depends on its signing
-  key; find it with `adb shell pm list packages | grep -i keltkey`.
+- **KeltKey package:** the application id of the KeltKey build under test. A dev build's id depends on
+  `APPLICATION_ID` and, for a key-less build, on its signing key; find it with `adb shell pm list packages | grep -i keltkey`.
 - **rpIds:** one per line.
 - **One after another** sends the requests in turn; **Burst** sends them all at once (checks 320, 334). Tap a button
   again to repeat a request for an rpId already asked for (checks 320, 322).

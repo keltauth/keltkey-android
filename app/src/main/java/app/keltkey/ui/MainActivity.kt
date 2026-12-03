@@ -577,6 +577,8 @@ class MainActivity : FragmentActivity() {
                         onOpenSettings = { view = MainView.SETTINGS; requested = AppScreen.MAIN },
                         // The policy or the stub, decided once per process (signed-build-policy M3, M5, T7).
                         policyAccess = appContainer.policyAccess,
+                        // The build line's key hash, once per process (post-build-signing M9, T8).
+                        buildLineKey = appContainer.buildLineKey,
                         // The probe of this process (release-without-logging M18, T13).
                         logProbe = (application as KeltKeyApplication).logProbe,
                     )

@@ -38,6 +38,7 @@ import app.keltkey.verification.DigitalAssetLinks
 import app.keltkey.verification.PolicyAccess
 import app.keltkey.verification.PolicyDecision
 import app.keltkey.verification.PrivilegedAllowlist
+import app.keltkey.verification.buildLineKey
 import app.keltkey.verification.PublicSuffixList
 import app.keltkey.verification.SharedPreferencesAppListStorage
 import app.keltkey.verification.SharedPreferencesNotificationStateStorage
@@ -125,6 +126,22 @@ class AppContainer(context: Context) {
         ) { pm.hasSigningCertificate(appContext.packageName, it, PackageManager.CERT_INPUT_SHA256) }
         logPolicyDecision(decision)
         decision.access
+    }
+
+    /** The build line's key hash, once per process (post-build-signing M9, T8). */
+    val buildLineKey: String? by lazy { buildLineKey(policyAccess, BuildConfig.SIGNING_KEY_ID, ::ownSigner) }
+
+    /** The installed APK's certificate when it has exactly one current signer (singleSignerSha256's rule), else null. */
+    private fun ownSigner(): ByteArray? = try {
+        val info = appContext.packageManager.getPackageInfo(
+            appContext.packageName,
+            PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
+        ).signingInfo
+        val signers = info?.apkContentsSigners
+        if (info == null || info.hasMultipleSigners() || signers == null || signers.size != 1) null else signers[0].toByteArray()
+    } catch (e: Exception) {
+        Log.w(TAG, "BuildKey: own signer not readable", e)
+        null
     }
 }
 

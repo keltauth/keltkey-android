@@ -2,16 +2,16 @@
 
 This file is for developers who build and give out their own version of KeltKey. KeltKey shows its privacy policy only in versions signed with a certificate listed for their app id; every other version shows a short notice instead, the stub. To give out a version that shows a policy, take the steps below in this order. The full behaviour of the build is in the [technical README](TECHNICAL.md), sections [Dev and release builds](TECHNICAL.md#dev-and-release-builds) and [Developer and signed builds](TECHNICAL.md#developer-and-signed-builds).
 
-You do not need any of this to try KeltKey on an emulator: a build without configuration is a key-less build, which installs as its own app and shows the stub (see [Emulator](TECHNICAL.md#emulator)).
+You do not need any of this to try KeltKey on an emulator: a build without configuration is a key-less build, which installs as its own app and shows the stub (see [Emulator](TECHNICAL.md#emulator)). Key-less builds need none of the steps below. A build that shows your policy needs an app id that names a domain you control (step 1) and the proof of possession published there (step 6).
 
 ## 1. Choose your app id
 
-Your version needs its own app id, for example `org.example.keltkey`, in a domain you control. Upstream uses `app.keltkey`; do not reuse it. The build reads it from the variable `APPLICATION_ID`:
+Your version needs its own app id that names a domain you control, for example `org.example.keltkey` for `example.org`; step 6 publishes its proof there. Upstream uses `app.keltkey`; do not reuse it. Write the domain's labels in reverse order and replace each `-` with `_`: `my-site.com` gives `com.my_site.keltkey`. The proof covers app ids, so a domain that cannot be written as an app id cannot be used for one. The build reads the app id from the variable `APPLICATION_ID`:
 
 - two or more segments separated by dots, each starting with a letter, with only letters, digits and `_`;
-- not starting with `localhost.` or `invalid.`: those are the app ids of builds signed with the default debug key.
+- not starting with `localhost.`: those are the app ids of builds signed with the default debug key.
 
-Your dev builds get `‹APPLICATION_ID›.dev`, your release builds `‹APPLICATION_ID›`. Set it locally (`export APPLICATION_ID=org.example.keltkey`) and as a repository variable of your fork (step 6). A build signed with your own key and every release build fail without it.
+Your dev builds get `‹APPLICATION_ID›.dev`, your release builds `‹APPLICATION_ID›`. Set it locally (`export APPLICATION_ID=org.example.keltkey`) and as a repository variable of your fork (step 7). Without it, dev builds are key-less builds, and release builds fail.
 
 ## 2. Check the privacy policy
 
@@ -19,65 +19,96 @@ The privacy policy in the app describes what upstream's code does, under upstrea
 
 ## 3. Set your developer details
 
-The policy's *Developer* section reads "This version is developed by ‹name›. Contact: ‹e-mail›". The build takes them from `DEVELOPER_NAME` and `DEVELOPER_EMAIL`, as plain text. A release build fails without them; a dev build injects them as empty and logs which are missing. Set them locally and as repository variables (step 6).
+The policy's *Developer* section reads "This version is developed by ‹name›. Contact: ‹e-mail›". The build takes them from `DEVELOPER_NAME` and `DEVELOPER_EMAIL`, as plain text. A release build fails without them; a dev build injects them as empty and logs which are missing. Set them locally and as repository variables (step 7).
 
 ## 4. Create your own keystore
 
-Create one key for your dev builds and keep it outside the repository. Back it up privately: with another key, your builds install as a new app and can no longer update the old one.
+Create one key for your dev builds and keep it outside the repository. Back it up privately: with another key, your builds install as a new app and can no longer update the old one. Gradle never gets this key: a separate step signs your builds with it (step 8).
 
 ```sh
 keytool -genkeypair -v -keystore keltkey-dev.jks -alias keltkey-dev -keyalg EC -groupname secp256r1 \
   -validity 10000 -storetype PKCS12                                              # for PKCS12 the key password is the store password
-keytool -list -v -keystore keltkey-dev.jks -alias keltkey-dev | grep 'SHA256:'   # line for debug.txt
+keytool -list -v -keystore keltkey-dev.jks -alias keltkey-dev | grep 'SHA256:'   # line for certificates.txt
 ```
 
-Never use the default debug key (`~/.android/debug.keystore`, alias `androiddebugkey`). A build signed with it is always key-less, also when you name it in the `KELTKEY_DEV_*` variables: it has no certificate list and shows the stub.
+Never use the default debug key (`~/.android/debug.keystore`, alias `androiddebugkey`) as your dev key: Gradle signs key-less builds with it, so it would reach Gradle.
 
-Locally, export the four variables (all four or none):
+For the helper, set the keystore file and alias (no password):
 
 ```sh
 export KELTKEY_DEV_KEYSTORE_FILE=/path/to/keltkey-dev.jks
-export KELTKEY_DEV_KEYSTORE_PASSWORD=…
 export KELTKEY_DEV_KEY_ALIAS=keltkey-dev
-export KELTKEY_DEV_KEY_PASSWORD=…
 ```
+
+Type the passphrase at the helper's prompt (apksigner asks for it), or pipe it through standard input; never store it in `.env` or the shell environment.
 
 ## 5. List your certificate
 
-Create the folder `app/signing-certificates/‹your app id›/` with two files, modelled on upstream's [`app/signing-certificates/app.keltkey/`](app/signing-certificates/app.keltkey/debug.txt):
+Create two folders, each holding only the file `certificates.txt`, modelled on upstream's [`app/signing-certificates/app.keltkey.dev/`](app/signing-certificates/app.keltkey.dev/certificates.txt) and [`app/signing-certificates/app.keltkey/`](app/signing-certificates/app.keltkey/certificates.txt):
 
-- `debug.txt`: your keystore's SHA-256 fingerprint in Play Console format, one line. With your keystore and `APPLICATION_ID` set, `./gradlew assembleDev` fails and prints the line to add: "The signing certificate ‹AA:BB:…› is not on app/signing-certificates/‹your app id›/debug.txt. Add this line there if this is your key (see FORKING.md)." `keytool -list -v -keystore keltkey-dev.jks -alias keltkey-dev` prints the same value on its `SHA256:` line.
-- `release.txt`: only comment lines (starting with `#`) until your first Play upload; then the Play app signing certificates, as in the [release procedure](TECHNICAL.md#release-procedure-google-play).
+- `app/signing-certificates/‹your app id›.dev/certificates.txt`: your keystore's SHA-256 fingerprint in Play Console format, one line. When it is missing, the signing helper (step 8) deletes the APK it signed and prints the line to add: "‹your app id›.dev is signed with ‹AA:BB:…›, which is not on app/signing-certificates/‹your app id›.dev/certificates.txt."; the signing job in CI names the same fingerprint. `keytool -list -v -keystore keltkey-dev.jks -alias keltkey-dev` prints the same value on its `SHA256:` line.
+- `app/signing-certificates/‹your app id›/certificates.txt`: only comment lines (starting with `#`) until your first Play upload; then the Play app signing certificates, as in the [release procedure](TECHNICAL.md#release-procedure-google-play).
 
-A build reads only its own app id's folder, so upstream's `app.keltkey/` folder has no effect on your builds, and yours none on upstream's. Every folder is still checked in every build: its name must be a valid app id and it must hold both files.
+With `APPLICATION_ID` set, a dev build fails without the `.dev` folder, and a release build without the other one. A build compiles in only its own app id's list, so upstream's folders have no effect on your builds, and yours none on upstream's. Every folder is still checked in every build: its name must be a valid app id, it must hold `certificates.txt` and nothing else, and no fingerprint may be on both `‹your app id›/` and `‹your app id›.dev/`.
 
-## 6. Configure your fork's GitHub Actions
+## 6. Publish the proof of possession
+
+A pull request that adds, changes or deletes a folder in `app/signing-certificates/` must show that the owner of the folder's app id controls the domain that app id names. The check *proof of possession* reads the proof when the pull request arrives. The domain is the app id without a final `.dev`, its labels in reverse order with each `_` read as `-`, cut to the registrable domain by the Public Suffix List: `org.example.keltkey` and `org.example.keltkey.dev` name `example.org`, `io.github.jane.keltkey` names `jane.github.io`.
+
+Publish one entry `‹full app id›=‹fingerprint›` for every fingerprint of every folder of the pull request, and `‹full app id›=-` for a folder that is empty or that the pull request deletes:
+
+- **DNS TXT record** at `_keltkey-signing.‹domain›`, for example:
+
+  ```
+  _keltkey-signing.example.org.  TXT  "org.example.keltkey.dev=AA:BB:…"
+  _keltkey-signing.example.org.  TXT  "org.example.keltkey=-"
+  ```
+
+  Each TXT string holds one entry; put several entries in separate strings or records, not in one string.
+- **Or a file**, read only when that name has no TXT record: `https://‹domain›/.well-known/keltkey-signing.txt`, one entry per line, lines starting with `#` ignored. The file is read without following redirects, so serve it at exactly `https://‹domain›/.well-known/keltkey-signing.txt`. On GitHub Pages, add an empty `.nojekyll` file (Jekyll skips folders starting with `.`).
+
+The published fingerprints of each app id must equal its `certificates.txt` exactly; otherwise the check fails and says what differs. The check runs only at pull request time: you may remove the records after the merge, and nothing checks them again. It is not a security boundary, because a pull request runs its own version of the workflow; the maintainer's review is.
+
+## 7. Configure your fork's GitHub Actions
 
 In your fork, under *Settings › Secrets and variables › Actions*:
 
-- **Secrets:** `KELTKEY_DEV_KEYSTORE_BASE64` (the keystore as one line of Base64: `base64 -w0 keltkey-dev.jks` on Linux, `base64 < keltkey-dev.jks` on macOS), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS` (`keltkey-dev`), `KELTKEY_DEV_KEY_PASSWORD`.
+- **Secrets:** `KELTKEY_DEV_KEYSTORE_BASE64` (the keystore as one line of Base64: `base64 -w0 keltkey-dev.jks` on Linux, `base64 < keltkey-dev.jks` on macOS), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS` (`keltkey-dev`), `KELTKEY_DEV_KEY_PASSWORD`. Only the signing jobs `sign` and `sign-nolog` get them; the build jobs, and so Gradle, never do.
 - **Variables:** `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`.
 
-Until all seven are set, every push, manual run and pull request from a branch of your fork fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See FORKING.md."
+Until the three variables are set, every push and manual run fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See FORKING.md.", and a pull request from a branch of your fork fails there too when `APPLICATION_ID` is set but `DEVELOPER_NAME` or `DEVELOPER_EMAIL` is not. Until the four secrets are set, the signing jobs `sign` and `sign-nolog` fail on pushes and manual runs with "Missing repository secrets: ‹names›. See FORKING.md."; on pull requests they skip signing with a notice.
 
-## 7. What to expect
+## 8. Sign your builds
+
+With `APPLICATION_ID` set, `./gradlew assembleDev` writes the unsigned `app/build/outputs/apk/dev/‹APPLICATION_ID›.dev-logging-unsigned.apk` (`-nolog-unsigned.apk` with `LOGGING=off`), which Android does not install. Sign it with the helper:
+
+```sh
+docs/scripts/sign-dev-apk.sh           # signs the APK of the last assembleDev: ‹APPLICATION_ID›.dev-logging.apk or -nolog.apk
+docs/scripts/sign-dev-apk.sh --phone   # the same, then installs it on the phone connected by USB (adb -d install -r)
+```
+
+The helper signs with `apksigner`, checks that the signed APK has exactly one signer and that its certificate is on `‹APPLICATION_ID›.dev/certificates.txt`, and deletes the signed APK otherwise. `docs/scripts/sign-dev-apk.sh ‹file›-unsigned.apk` signs a named file, for example an unsigned CI artifact, next to it. Signing needs the SDK's build-tools 37.0.0 (`sdkmanager "build-tools;37.0.0"`, or Studio's SDK Manager); key-less builds do not.
+
+In Android Studio, the shared run configurations *Phone, …* and *Emulator, …* build, sign in the Terminal tool window and install. Studio's Gradle sees `APPLICATION_ID` only when Studio has it in its environment (see [TECHNICAL.md, Building](TECHNICAL.md#building)). Studio's plain *Run ▶* installs Gradle's output directly, so it works only for key-less builds.
+
+## 9. What to expect
 
 | Build | Signing | App id | Name | Privacy policy section | Warning |
 |---|---|---|---|---|---|
-| local, no `KELTKEY_DEV_*` | default debug key | `localhost.keltkey.k‹khash7›` | KeltKey ‹khash7› | stub | yes |
-| fork or Dependabot pull request in CI | the runner's default debug key | `invalid.keltkey.pr‹n›.k‹khash7›` | KeltKey PR #‹n› | stub (APK not uploaded) | yes |
-| `KELTKEY_DEV_*` with alias `androiddebugkey` | that keystore | as the two rows above | as above | stub | yes |
-| own key, on `‹APPLICATION_ID›/debug.txt` (upstream's CI, a fork's CI, local) | own key | `‹APPLICATION_ID›.dev` | KeltKey Dev (the developer build) | policy | no |
-| own key, not on the list | — | — | — | no build | — |
-| own key, `APPLICATION_ID` unset or invalid | — | — | — | no build | — |
-| release | upload key (later release change) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/release.txt` | no |
-| release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` or `LOGGING` | — | — | — | no build | — |
+| local, no `APPLICATION_ID` | default debug key, by Gradle | `localhost.keltkey.k‹khash7›` | KeltKey ‹khash7› | stub | yes |
+| fork pull request in CI, or a Dependabot one whose run gets no `vars` | the runner's default debug key, by Gradle | `localhost.keltkey.pr‹n›.k‹khash7›` | KeltKey PR #‹n› | stub (APK not uploaded) | yes |
+| `APPLICATION_ID` set: Gradle's output (local; CI's `build`; a Dependabot pull request whose run gets `vars` stops here) | none: `…-unsigned.apk`, not installable | `‹APPLICATION_ID›.dev` | KeltKey Dev | — | no |
+| the same, signed by `docs/scripts/sign-dev-apk.sh` or CI's `sign` / `sign-nolog` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev` | KeltKey Dev | policy | no |
+| the same, key not on that list (also: the list is empty) | — | — | — | not signed: the signing step refuses and names the fingerprint | — |
+| `APPLICATION_ID` invalid, or `app/signing-certificates/‹APPLICATION_ID›.dev/` missing | — | — | — | no dev build | — |
+| release | upload key (later release change) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
+| release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` or `LOGGING`, or without the folder `‹APPLICATION_ID›/` | — | — | — | no build | — |
 | first key-less run without `debug.keystore` | — | — | — | no build; the keystore now exists | — |
 
 ‹khash7› is the key hash, the first 7 hex characters of the signing certificate's SHA-256; ‹n› is the pull request number.
 
-- **An unlisted own key fails the build**, locally and in CI, with the message of step 5.
-- **Pull requests to upstream** come from a fork, so upstream's CI builds them key-less: it builds, tests and lints them and uploads the reports, but no APK.
+- **An unlisted key never gives a signed APK:** the build succeeds, but the signing job refuses before signing, and the helper deletes its signed output, both with the message of step 5.
+- **Pull requests to upstream** come from a fork, so upstream's CI builds them key-less: it builds, tests and lints them and uploads the reports, but no APK. A pull request that changes `app/signing-certificates/` also needs the proof of step 6.
 - **A pull request that adds or changes a dependency** must also update `gradle/verification-metadata.xml`: run `docs/scripts/update-verification-metadata.sh`, or take the file from the artifact `verification-metadata` of the pull request's CI run (see [TECHNICAL.md, Dependency verification](TECHNICAL.md#dependency-verification)). Without it, the build fails with "Dependency verification failed".
 - **The first key-less build on a new machine stops** after creating the default debug keystore, within seconds and without an APK: "Created the default debug keystore. Run the build again; it now gets its app id from this key. (Or run ./gradlew prepareDebugKeystore first.)" Run the build again.
 - **A key-less build that packaged an APK ends with a warning** (the task `packageDev` ran; not when it was up to date) that its APK is for an emulator only (see [Emulator](TECHNICAL.md#emulator)).

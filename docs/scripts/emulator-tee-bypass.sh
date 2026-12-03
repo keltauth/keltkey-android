@@ -8,20 +8,23 @@
 #   remove     deletes it: KeltKey shows the TEE gate again
 #   --install  first installs the dev APK of the last ./gradlew assembleDev
 #              (app/build/outputs/apk/dev/<application id>-logging.apk or -nolog.apk) on the emulator with
-#              adb -e install -r, then sets or removes the file as without it
+#              adb -e install -r, then sets or removes the file as without it. A developer build must be signed
+#              first (docs/scripts/sign-dev-apk.sh); the script says so when it finds only an unsigned APK.
 #
 # Only the emulator is changed (adb -e), never a connected phone. Without a package, the script acts on every
-# KeltKey dev build installed on the emulator: localhost.keltkey.k<khash7>, invalid.keltkey.pr<n>.k<khash7> and
-# <APPLICATION_ID>.dev for every app id with a folder in app/signing-certificates/ (a build signed with an own key
-# needs its certificate there). Then it force-stops each package and starts it, so KeltKey reads the new state at once.
+# KeltKey dev build installed on the emulator: localhost.keltkey.k<khash7>, localhost.keltkey.pr<n>.k<khash7> and
+# each folder name in app/signing-certificates/ that ends in .dev (post-build-signing T12). Then it force-stops each
+# package and starts it, so KeltKey reads the new state at once.
 #
-# adb is taken from $ANDROID_HOME/platform-tools, then from sdk.dir in local.properties, then from
-# ~/Library/Android/sdk (macOS) and ~/Android/Sdk (Linux), then from PATH. Exit status: 0 done, 1 failed, 2 usage.
+# adb comes from find_adb of docs/scripts/sdk-tools.sh: $ANDROID_HOME/platform-tools, then sdk.dir in
+# local.properties, then ~/Library/Android/sdk (macOS) and ~/Android/Sdk (Linux), then PATH. Exit status: 0 done,
+# 1 failed, 2 usage.
 set -eu
 
 BYPASS_FILE=bypass_tee_gate
 ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
 APK_DIR="$ROOT/app/build/outputs/apk/dev"
+. "$ROOT/docs/scripts/sdk-tools.sh"
 
 usage() {
     echo "Usage: $0 [--install] set|remove [package]" >&2
@@ -33,41 +36,16 @@ fail() {
     exit 1
 }
 
-# The adb binary, in the order of the header. Prints its path, or fails naming the places it looked.
-find_adb() {
-    sdk_dir=""
-    if [ -f "$ROOT/local.properties" ]; then
-        sdk_dir=$(sed -n 's/^[[:space:]]*sdk\.dir[[:space:]]*[=:][[:space:]]*//p' "$ROOT/local.properties" | tail -n 1)
-    fi
-    for candidate in \
-        "${ANDROID_HOME:+$ANDROID_HOME/platform-tools/adb}" \
-        "${sdk_dir:+$sdk_dir/platform-tools/adb}" \
-        "${HOME:-}/Library/Android/sdk/platform-tools/adb" \
-        "${HOME:-}/Android/Sdk/platform-tools/adb"; do
-        if [ -n "$candidate" ] && [ -f "$candidate" ] && [ -x "$candidate" ]; then
-            echo "$candidate"
-            return 0
-        fi
-    done
-    if command -v adb >/dev/null 2>&1; then
-        command -v adb
-        return 0
-    fi
-    fail "adb not found. Looked in \$ANDROID_HOME/platform-tools (ANDROID_HOME=${ANDROID_HOME:-unset}), in sdk.dir of" \
-        "$ROOT/local.properties (${sdk_dir:-not set}), in ~/Library/Android/sdk/platform-tools," \
-        "in ~/Android/Sdk/platform-tools and on PATH. Install the Android SDK platform tools or set ANDROID_HOME."
-}
-
-# The app id rules of app/build.gradle.kts; a package name is passed to the emulator's shell only after this check.
+# The app id pattern of buildSrc's AppIds.kt; a package name is passed to the emulator's shell only after this check.
 valid_package() {
     printf '%s\n' "$1" | grep -Eqx '[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+'
 }
 
-# The developer build ids: <folder>.dev for every app id folder in app/signing-certificates/ (fork-ready-builds §4.6).
+# The developer build ids: each folder name in app/signing-certificates/ that ends in .dev (post-build-signing T12).
 dev_ids() {
-    for folder in "$ROOT"/app/signing-certificates/*; do
+    for folder in "$ROOT"/app/signing-certificates/*.dev; do
         [ -d "$folder" ] || continue
-        echo "$(basename "$folder").dev"
+        basename "$folder"
     done
 }
 
@@ -84,6 +62,11 @@ find_apk() {
         names="${names:+$names, }$(basename "$candidate")"
     done
     if [ "$count" -eq 0 ]; then
+        for unsigned in "$APK_DIR"/*-unsigned.apk; do
+            [ -f "$unsigned" ] || continue
+            fail "$(basename "$unsigned") is not signed yet. Sign it with docs/scripts/sign-dev-apk.sh (or use" \
+                "docs/scripts/sign-dev-apk.sh --emulator $action)."
+        done
         fail "No dev APK in $APK_DIR (looked for <application id>-logging.apk and <application id>-nolog.apk)." \
             "Build one with ./gradlew assembleDev."
     fi
@@ -106,7 +89,7 @@ case $action in
     *) usage ;;
 esac
 
-adb=$(find_adb)
+adb=$(find_adb) || exit 1
 echo "adb: $adb"
 
 if ! state=$("$adb" -e get-state) || [ "$state" != device ]; then
@@ -129,13 +112,13 @@ if [ $# -eq 2 ]; then
     packages=$2
 else
     ids=$(dev_ids)
-    packages=$(printf '%s\n' "$installed" | grep -Ex 'localhost\.keltkey\.k[0-9a-f]{7}|invalid\.keltkey\.pr[1-9][0-9]*\.k[0-9a-f]{7}' || true)
+    packages=$(printf '%s\n' "$installed" | grep -Ex 'localhost\.keltkey\.k[0-9a-f]{7}|localhost\.keltkey\.pr[1-9][0-9]*\.k[0-9a-f]{7}' || true)
     if [ -n "$ids" ]; then
         packages=$(printf '%s\n%s\n' "$packages" "$(printf '%s\n' "$installed" | grep -Fx "$ids" || true)" | sed '/^$/d')
     fi
     if [ -z "$packages" ]; then
         fail "No KeltKey dev build is installed on the emulator (looked for localhost.keltkey.k<khash7>," \
-            "invalid.keltkey.pr<n>.k<khash7>$(printf '%s\n' "$ids" | sed '/^$/d; s/^/, /' | tr -d '\n'))." \
+            "localhost.keltkey.pr<n>.k<khash7>$(printf '%s\n' "$ids" | sed '/^$/d; s/^/, /' | tr -d '\n'))." \
             "Build one with ./gradlew assembleDev and run $0 --install $action, or name the package: $0 $action <package>"
     fi
 fi

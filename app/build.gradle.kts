@@ -1,11 +1,23 @@
 import app.keltkey.buildlogic.ArtifactFiles
+import app.keltkey.buildlogic.CERTIFICATES_FILE
+import app.keltkey.buildlogic.CertificateFolder
+import app.keltkey.buildlogic.CertificateListException
 import app.keltkey.buildlogic.LicenseFileException
+import app.keltkey.buildlogic.RELEASE_PLACEHOLDER
+import app.keltkey.buildlogic.appIdProblem
 import app.keltkey.buildlogic.isLicenseFile
 import app.keltkey.buildlogic.isNoticeFile
+import app.keltkey.buildlogic.keyLessAppName
+import app.keltkey.buildlogic.keyLessApplicationId
+import app.keltkey.buildlogic.missingDevFolder
+import app.keltkey.buildlogic.missingReleaseFolder
+import app.keltkey.buildlogic.normalised
 import app.keltkey.buildlogic.originalLicenses
 import app.keltkey.buildlogic.readArchiveEntries
+import app.keltkey.buildlogic.readCertificateFolders
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.BuildConfigField
+import com.android.build.api.variant.BuiltArtifactsLoader
 import com.android.build.api.variant.ResValue
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
@@ -36,32 +48,20 @@ plugins {
     alias(libs.plugins.aboutlibraries.android)
 }
 
-// Optional dev signing key for dev builds (see TECHNICAL.md). All four variables or none.
-// Error messages name missing variables only, never their values.
-val devKeystore: Map<String, String?> = listOf(
-    "KELTKEY_DEV_KEYSTORE_FILE",
-    "KELTKEY_DEV_KEYSTORE_PASSWORD",
-    "KELTKEY_DEV_KEY_ALIAS",
-    "KELTKEY_DEV_KEY_PASSWORD",
-).associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
-
-val devKeystoreMissing = devKeystore.filterValues { it == null }.keys
-if (devKeystoreMissing.isNotEmpty() && devKeystoreMissing.size < devKeystore.size) {
-    throw GradleException(
-        "Dev signing is partially configured. Missing environment variables: " +
-            devKeystoreMissing.joinToString(", ") + ". Set all four KELTKEY_DEV_* variables or none.",
-    )
-}
-val useDevKeystore = devKeystoreMissing.isEmpty()
-// fork-ready-builds T1: the keystore's bytes are a declared configuration input, so a changed keystore reconfigures.
-val devKeystoreBytes: ByteArray? = if (!useDevKeystore) null else {
-    providers.fileContents(objects.fileProperty().fileValue(file(devKeystore.getValue("KELTKEY_DEV_KEYSTORE_FILE")!!)))
-        .asBytes.orNull ?: throw GradleException("The file named by KELTKEY_DEV_KEYSTORE_FILE does not exist.")
-}
+// Gradle never gets the dev key (post-build-signing M1, M24): it reads no variable of the signing helper or of the CI
+// signing jobs, and no keystore but AGP's default debug keystore, and that one only for a key-less build. A separate step signs a developer build
+// (docs/scripts/sign-dev-apk.sh locally, the signing jobs in CI).
 
 // Developer variables (signed-build-policy M1, M9, M11): trimmed, blank = unset, otherwise as given. No validation.
 fun buildVariable(name: String): String? =
     providers.environmentVariable(name).orNull?.trim()?.takeIf(String::isNotEmpty)
+
+// The app id (fork-ready-builds T4; post-build-signing M2, M13, T2): no default. With it, dev builds are the unsigned
+// developer build ‹APPLICATION_ID›.dev; without it, they are key-less. A release build needs it. The value is public,
+// so messages may print it. The rules are in buildSrc's AppIds.kt.
+val applicationIdVariable: String? = buildVariable("APPLICATION_ID")
+val applicationIdProblem: String? = applicationIdVariable?.let(::appIdProblem)
+val validApplicationId: String? = applicationIdVariable?.takeIf { applicationIdProblem == null }
 
 val developerName: String? = buildVariable("DEVELOPER_NAME")
 val developerEmail: String? = buildVariable("DEVELOPER_EMAIL")
@@ -69,7 +69,8 @@ val developerMissing: List<String> =
     listOf("DEVELOPER_NAME" to developerName, "DEVELOPER_EMAIL" to developerEmail).filter { it.second == null }.map { it.first }
 
 // signed-build-policy T16: one line naming the unset variables, never a value. Only the signature decides at run time
-// whether the policy or the stub is shown, so the message claims neither.
+// whether the policy or the stub is shown, so the message claims neither. A warning for a developer build
+// (post-build-signing T6).
 if (developerMissing.isNotEmpty()) {
     val lacking = when {
         developerMissing.size == 2 -> "name and contact"
@@ -79,27 +80,8 @@ if (developerMissing.isNotEmpty()) {
     val message = "Not set: " + developerMissing.joinToString(", ") + ". Where this build shows the privacy policy, " +
         "its developer sentence has no $lacking. A release build fails without both " +
         "(see TECHNICAL.md, Developer and signed builds)."
-    if (developerMissing.size == 1 || useDevKeystore) logger.warn(message) else logger.lifecycle(message)
+    if (developerMissing.size == 1 || applicationIdVariable != null) logger.warn(message) else logger.lifecycle(message)
 }
-
-// The app id (fork-ready-builds M7, T4): no default; required and validated for an own key and for a release build.
-// The value is public, so messages may print it.
-val applicationIdVariable: String? = buildVariable("APPLICATION_ID")
-val appIdPattern = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$")
-val appIdRule = "two or more segments, each starting with a letter, only letters, digits and _."
-val reservedRule = "may not start with localhost. or invalid.; those are the app ids of builds signed with the default debug key."
-fun appIdProblem(value: String): String? = when {
-    !appIdPattern.matches(value) -> "APPLICATION_ID $value is not an app id: $appIdRule"
-    value.startsWith("localhost.") || value.startsWith("invalid.") -> "APPLICATION_ID $reservedRule"
-    else -> null
-}
-// The same rules for a list folder's name (§4.6, T8).
-fun folderNameProblem(value: String): String? = when {
-    !appIdPattern.matches(value) -> appIdRule
-    value.startsWith("localhost.") || value.startsWith("invalid.") -> "it $reservedRule"
-    else -> null
-}
-val validApplicationId: String? = applicationIdVariable?.takeIf { appIdProblem(it) == null }
 
 // The build switch (release-without-logging M1, M23, T1): on or off for dev and release builds alike; unset is on for
 // dev builds, and a release build needs it (checkReleaseVariables). Any other value fails every build.
@@ -110,18 +92,43 @@ if (loggingVariable != null && loggingVariable != "on" && loggingVariable != "of
 val devLogging: Boolean = loggingVariable != "off"
 val releaseLogging: Boolean = loggingVariable == "on"
 
-// fork-ready-builds M7, T5; signed-build-policy M10; release-without-logging M23: a release build exists only for the
-// Play upload, so it needs a valid APPLICATION_ID, both developer variables and LOGGING.
+// The certificate lists (signed-build-policy M6, M8, T3; post-build-signing M4–M7, T4): one folder per effective app
+// id under app/signing-certificates/, each holding only certificates.txt. Every folder is checked in every build; a
+// broken one is a source error. Entries whose name starts with "." (such as .DS_Store) are skipped. Each
+// certificates.txt is read as a declared configuration input. The rules are in buildSrc's SigningCertificates.kt.
+val certificateLists: Map<String, List<String>> = run {
+    val root = layout.projectDirectory.dir("signing-certificates")
+    val entries = (root.asFile.listFiles() ?: emptyArray()).filterNot { it.name.startsWith(".") }.map { entry ->
+        val children = entry.listFiles()?.map { it.name }?.filterNot { it.startsWith(".") }.orEmpty()
+        val certificates = if (entry.isDirectory && entry.resolve(CERTIFICATES_FILE).isFile) {
+            providers.fileContents(root.file("${entry.name}/$CERTIFICATES_FILE")).asText.orNull
+        } else {
+            null
+        }
+        CertificateFolder(entry.name, entry.isDirectory, children, certificates)
+    }
+    try {
+        readCertificateFolders(entries)
+    } catch (e: CertificateListException) {
+        throw GradleException(e.message ?: "app/signing-certificates is broken.")
+    }
+}
+
+// fork-ready-builds T5; signed-build-policy M10; release-without-logging M23; post-build-signing T3: a release build
+// exists only for the Play upload, so it needs a valid APPLICATION_ID with its list folder, both developer variables
+// and LOGGING.
 val checkReleaseVariables = tasks.register("checkReleaseVariables") {
     group = "verification"
-    description = "Fails a release build without a valid APPLICATION_ID, DEVELOPER_NAME, DEVELOPER_EMAIL and LOGGING " +
-        "(fork-ready-builds M7, T5; signed-build-policy M10; release-without-logging M23)."
+    description = "Fails a release build without a valid APPLICATION_ID and its list folder, DEVELOPER_NAME, " +
+        "DEVELOPER_EMAIL and LOGGING (fork-ready-builds T5; signed-build-policy M10; release-without-logging M23; " +
+        "post-build-signing T3)."
     val missing = listOfNotNull("APPLICATION_ID".takeIf { applicationIdVariable == null }) + developerMissing +
         listOfNotNull("LOGGING".takeIf { loggingVariable == null })
-    val invalid = applicationIdVariable?.let(::appIdProblem)
+    val invalid = applicationIdProblem
+    val folder = validApplicationId?.let { missingReleaseFolder(it, certificateLists) }
     doLast {
-        if (missing.isNotEmpty() || invalid != null) {
-            val problems = listOfNotNull(missing.takeIf { it.isNotEmpty() }?.let { "Not set: " + it.joinToString(", ") + "." }, invalid)
+        if (missing.isNotEmpty() || invalid != null || folder != null) {
+            val problems = listOfNotNull(missing.takeIf { it.isNotEmpty() }?.let { "Not set: " + it.joinToString(", ") + "." }, invalid, folder)
             throw GradleException(
                 "A release build needs APPLICATION_ID, DEVELOPER_NAME, DEVELOPER_EMAIL and LOGGING. " + problems.joinToString(" ") +
                     " See TECHNICAL.md, Developer and signed builds.",
@@ -132,55 +139,24 @@ val checkReleaseVariables = tasks.register("checkReleaseVariables") {
 tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach { dependsOn(checkReleaseVariables) }
 tasks.named { it == "preReleaseBuild" }.configureEach { mustRunAfter(checkReleaseVariables) }
 
-// The certificate lists (signed-build-policy M6, M8, T1, T2; fork-ready-builds M10, T8): one folder per app id under
-// app/signing-certificates/, each with debug.txt and release.txt. Play Console format in the files, lowercase hex
-// without colons in BuildConfig. Every folder is checked in every build; a broken one is a source error.
-val playConsoleFingerprint = Regex("^[0-9A-F]{2}(:[0-9A-F]{2}){31}$")
-fun certificateList(folder: String, type: String): List<String> {
-    val path = "app/signing-certificates/$folder/$type.txt"
-    val text = providers.fileContents(layout.projectDirectory.file("signing-certificates/$folder/$type.txt")).asText.orNull
-        ?: throw GradleException("$path is missing.")
-    val lines = mutableMapOf<String, Int>()                                  // fingerprint → first line number
-    text.lines().forEachIndexed { index, raw ->
-        val line = raw.trim()
-        val number = index + 1
-        if (line.isEmpty() || line.startsWith("#")) return@forEachIndexed
-        if (!playConsoleFingerprint.matches(line)) {
-            throw GradleException(
-                "$path line $number is not a SHA-256 fingerprint in Play Console format (AA:BB:…, 32 bytes).",
-            )
-        }
-        lines[line]?.let { throw GradleException("$path line $number repeats line $it.") }
-        lines[line] = number
+// post-build-signing M4, T3: a dev build with an invalid APPLICATION_ID, or without its list folder ‹id›.dev/, fails in
+// every task that compiles, tests, lints or packages it. Configuration, help and a Studio sync never fail for it.
+val checkDevVariables = tasks.register("checkDevVariables") {
+    group = "verification"
+    description = "Fails a dev build whose APPLICATION_ID is invalid or has no app/signing-certificates/‹id›.dev/ " +
+        "(post-build-signing M4, T3)."
+    val problem = when {
+        applicationIdVariable == null -> null
+        applicationIdProblem != null -> applicationIdProblem
+        else -> missingDevFolder(validApplicationId!!, certificateLists)
     }
-    return lines.keys.toList()
+    doLast { problem?.let { throw GradleException(it) } }
 }
-// Folder name → (debug list, release list). A fingerprint may be in several folders; entries whose name starts with
-// "." (such as .DS_Store) are skipped (fork-ready-builds §4.6).
-val certificateEntries =
-    (layout.projectDirectory.dir("signing-certificates").asFile.listFiles() ?: emptyArray()).filterNot { it.name.startsWith(".") }
-val certificateLists: Map<String, Pair<List<String>, List<String>>> =
-    certificateEntries.sortedBy { it.name }.associate { entry ->
-        val folder = entry.name
-        if (!entry.isDirectory) {
-            throw GradleException("app/signing-certificates/$folder must be in a folder named after an app id.")
-        }
-        folderNameProblem(folder)?.let { throw GradleException("app/signing-certificates/$folder is not named after an app id: $it") }
-        val debugList = certificateList(folder, "debug")
-        val releaseList = certificateList(folder, "release")
-        debugList.firstOrNull { it in releaseList }?.let {
-            throw GradleException(
-                "$it is on both the debug and the release list of app/signing-certificates/$folder; a certificate " +
-                    "belongs to one build type (signed-build-policy M6).",
-            )
-        }
-        folder to (debugList to releaseList)
-    }
-fun normalised(list: List<String>): String = list.joinToString(",") { it.replace(":", "").lowercase() }
+tasks.named { it == "preDevBuild" }.configureEach { dependsOn(checkDevVariables) }
 
-// The signing certificate (fork-ready-builds §4.1, T1): read at configuration time from the build's keystore. The
-// default debug keystore's file, password and alias come from AGP's own debug signing configuration, never from
-// literals. Messages name the variable or "the default debug keystore", never a password.
+// The signing certificate of the default debug keystore (fork-ready-builds §4.1, T1): read at configuration time for a
+// key-less build. Its file, password and alias come from AGP's own debug signing configuration, never from literals.
+// Messages name "the default debug keystore", never a password.
 fun certificateSha256(bytes: ByteArray, password: String, alias: String, keystore: String, aliasName: String): ByteArray {
     val store = listOf("PKCS12", "JKS").firstNotNullOfOrNull { type ->
         runCatching { KeyStore.getInstance(type).apply { load(ByteArrayInputStream(bytes), password.toCharArray()) } }.getOrNull()
@@ -190,16 +166,17 @@ fun certificateSha256(bytes: ByteArray, password: String, alias: String, keystor
 }
 // fork-ready-builds T3: the key hash, ‹khash7›.
 fun khash7(sha256: ByteArray): String = sha256.joinToString("") { "%02x".format(it) }.take(7)
-fun playConsoleFormat(sha256: ByteArray): String = sha256.joinToString(":") { "%02X".format(it) }
 
-// The build kind (fork-ready-builds §4.2, T2), decided once, in the order of §4.2.
+// The build kind (post-build-signing T2), decided once at configuration.
 sealed interface BuildKind {
-    object Pending : BuildKind                                    // key-less, debug.keystore missing (§4.5)
-    data class KeyLess(val khash7: String) : BuildKind              // M8
-    data class Listed(val applicationId: String) : BuildKind       // M9
+    object Pending : BuildKind                                     // key-less, debug.keystore missing (fork-ready-builds §4.5)
+    data class KeyLess(val khash7: String) : BuildKind              // post-build-signing M3
+    data class Developer(val applicationId: String?) : BuildKind    // M2; null: APPLICATION_ID invalid (T3)
 }
 val debugSigning = android.signingConfigs.getByName("debug")       // set before android {} (fork-ready-builds §4.8, fact 1)
-val buildKind: BuildKind = if (!useDevKeystore) {
+val buildKind: BuildKind = if (applicationIdVariable != null) {
+    BuildKind.Developer(validApplicationId)                         // reads no keystore (M1)
+} else {
     val storeFile = debugSigning.storeFile ?: throw GradleException("AGP's debug signing configuration names no default debug keystore.")
     val bytes = providers.fileContents(objects.fileProperty().fileValue(storeFile)).asBytes.orNull
     if (bytes == null) {
@@ -209,34 +186,10 @@ val buildKind: BuildKind = if (!useDevKeystore) {
         val alias = debugSigning.keyAlias ?: throw GradleException("The default debug keystore has no key alias in AGP's debug signing configuration.")
         BuildKind.KeyLess(khash7(certificateSha256(bytes, password, alias, "The default debug keystore", "its key alias")))
     }
-} else {
-    val alias = devKeystore.getValue("KELTKEY_DEV_KEY_ALIAS")!!
-    val sha256 = certificateSha256(
-        devKeystoreBytes!!, devKeystore.getValue("KELTKEY_DEV_KEYSTORE_PASSWORD")!!, alias,
-        "The keystore named by KELTKEY_DEV_KEYSTORE_FILE", "KELTKEY_DEV_KEY_ALIAS",
-    )
-    // M8: a keystore with the default key's alias (androiddebugkey, ignoring case) gives a key-less build of that key.
-    if (debugSigning.keyAlias?.let { alias.equals(it, ignoreCase = true) } == true) {
-        BuildKind.KeyLess(khash7(sha256))
-    } else {
-        val id = applicationIdVariable
-            ?: throw GradleException("APPLICATION_ID is not set. A build signed with your own key needs it (see FORKING.md).")
-        appIdProblem(id)?.let { throw GradleException(it) }
-        val fingerprint = playConsoleFormat(sha256)
-        if (fingerprint !in certificateLists[id]?.first.orEmpty()) {
-            throw GradleException(
-                "The signing certificate $fingerprint is not on app/signing-certificates/$id/debug.txt. " +
-                    "Add this line there if this is your key (see FORKING.md).",
-            )
-        }
-        BuildKind.Listed(id)
-    }
-}
-if (buildKind !is BuildKind.Listed && applicationIdVariable != null) {
-    logger.lifecycle("APPLICATION_ID is ignored by the debug build: it is signed with the default debug key (see FORKING.md).")
 }
 
-// The pull request number: validated in the build id below; with GITHUB_ACTIONS it names a key-less debug build (M8).
+// The pull request number: validated in the build id below; with GITHUB_ACTIONS it names a key-less build
+// (fork-ready-builds M8; post-build-signing M12).
 val githubActions: Boolean = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
 val prNumber: String? = buildVariable("PR_NUMBER")
 
@@ -297,9 +250,10 @@ android {
     testBuildType = "dev"
 
     defaultConfig {
-        // fork-ready-builds M7, T5: the release app id; without a valid APPLICATION_ID a placeholder that no release
-        // task packages (checkReleaseVariables fails first). Dev ids are set per variant below (T6).
-        applicationId = validApplicationId ?: "invalid.keltkey.unset"
+        // fork-ready-builds T5; post-build-signing M13: the release app id; without a valid APPLICATION_ID a
+        // placeholder that no release task packages (checkReleaseVariables fails first). Dev ids are set per variant
+        // below (post-build-signing T7).
+        applicationId = validApplicationId ?: RELEASE_PLACEHOLDER
         minSdk = 34
         targetSdk = 37
         versionCode = 2
@@ -310,23 +264,13 @@ android {
         buildConfigField("String", "BUILD_ID", javaString(buildId))
     }
 
-    signingConfigs {
-        if (useDevKeystore) {
-            create("dev") {
-                storeFile = file(devKeystore.getValue("KELTKEY_DEV_KEYSTORE_FILE")!!)
-                storePassword = devKeystore.getValue("KELTKEY_DEV_KEYSTORE_PASSWORD")
-                keyAlias = devKeystore.getValue("KELTKEY_DEV_KEY_ALIAS")
-                keyPassword = devKeystore.getValue("KELTKEY_DEV_KEY_PASSWORD")
-            }
-        }
-    }
-
     buildTypes {
         // release-without-logging M21, T16: the dev build type replaces AGP's debug variant, which is disabled below.
-        // initWith keeps the default debug signing key as the key-less fallback.
+        // initWith keeps the default debug signing key for key-less builds. With APPLICATION_ID the developer build
+        // is unsigned (post-build-signing M2): a separate step signs it, and AGP creates no installDev for it.
         create("dev") {
             initWith(getByName("debug"))
-            signingConfigs.findByName("dev")?.let { signingConfig = it }
+            if (applicationIdVariable != null) signingConfig = null
             // Pseudolocales for layout/i18n testing: en-XA (accented, expanded text) and
             // ar-XB (RTL, mirrored text), generated for dev builds only. Both are selectable as
             // system language under Developer options; ar-XB also per app in the per-app language
@@ -378,37 +322,36 @@ android {
     }
 }
 
-// Per-variant values (fork-ready-builds §4.4, T6, T10): the dev values depend on the signing certificate. The
-// commit hash goes only into BUILD_ID, never into the app id (M8).
-val releaseCertificates: String = validApplicationId?.let { certificateLists[it]?.second }?.let(::normalised) ?: ""
+// Per-variant values (fork-ready-builds §4.4, T10; post-build-signing T7): the dev values depend on the build kind. The
+// commit hash goes only into BUILD_ID, never into the app id (fork-ready-builds M8).
+val releaseCertificates: String = normalised(validApplicationId?.let { certificateLists[it] }.orEmpty())
 // release-without-logging M21, T16: AGP's debug variant is replaced by the dev build type.
 androidComponents.beforeVariants(androidComponents.selector().withBuildType("debug")) { it.enable = false }
 androidComponents.onVariants { variant ->
     var appName = productName
     var policyCertificates = ""
     var signingKeyId = ""
+    var unsigned = false
     if (variant.buildType == "dev") {
         when (val kind = buildKind) {
             is BuildKind.KeyLess -> {
                 signingKeyId = kind.khash7
-                if (githubActions && prNumber != null) {
-                    variant.applicationId.set("invalid.keltkey.pr$prNumber.k${kind.khash7}")
-                    appName = "$productName PR #$prNumber"
-                } else {
-                    variant.applicationId.set("localhost.keltkey.k${kind.khash7}")
-                    appName = "$productName ${kind.khash7}"
-                }
+                val pr = prNumber.takeIf { githubActions }
+                variant.applicationId.set(keyLessApplicationId(kind.khash7, pr))
+                appName = keyLessAppName(productName, kind.khash7, pr)
             }
             BuildKind.Pending -> variant.applicationId.set("localhost.keltkey.pending")
-            is BuildKind.Listed -> {
-                variant.applicationId.set("${kind.applicationId}.dev")
+            is BuildKind.Developer -> {
+                // An invalid APPLICATION_ID fails at checkDevVariables before anything is packaged (T3).
+                variant.applicationId.set(kind.applicationId?.let { "$it.dev" } ?: RELEASE_PLACEHOLDER)
                 appName = "$productName Dev"                          // release-without-logging M17
-                // Only the debug list (signed-build-policy M6, T3).
-                policyCertificates = normalised(certificateLists.getValue(kind.applicationId).first)
+                // Only the list of the effective app id ‹id›.dev (post-build-signing M4).
+                policyCertificates = normalised(kind.applicationId?.let { certificateLists["$it.dev"] }.orEmpty())
+                unsigned = true
             }
         }
     } else {
-        // Only the release list (signed-build-policy M6, M7, T3), of APPLICATION_ID's folder.
+        // Only the list of the effective app id APPLICATION_ID (signed-build-policy M7; post-build-signing M4).
         policyCertificates = releaseCertificates
     }
     variant.resValues.put(variant.makeResValueKey("string", "app_name"), ResValue(appName, null))
@@ -417,10 +360,12 @@ androidComponents.onVariants { variant ->
     // release-without-logging T2: whether this dev or release build writes log messages (T1).
     val logging = if (variant.buildType == "dev") devLogging else releaseLogging
     variant.buildConfigFields?.put("LOGGING", BuildConfigField("boolean", logging.toString(), null))
-    // release-without-logging M27, T17: ‹application id›-logging.apk or ‹application id›-nolog.apk.
+    // release-without-logging M27, T17: ‹application id›-logging.apk or ‹application id›-nolog.apk; a developer build
+    // adds -unsigned (post-build-signing M2).
     if (variant.buildType == "dev") {
+        val suffix = (if (devLogging) "-logging" else "-nolog") + (if (unsigned) "-unsigned" else "") + ".apk"
         variant.outputs.forEach { output ->
-            output.outputFileName.set(variant.applicationId.map { id -> id + if (devLogging) "-logging.apk" else "-nolog.apk" })
+            output.outputFileName.set(variant.applicationId.map { id -> id + suffix })
         }
     }
 }
@@ -430,14 +375,21 @@ androidComponents.onVariants { variant ->
 val pending = buildKind is BuildKind.Pending
 val requestedTasks: List<String> = gradle.startParameter.taskNames.map { it.substringAfterLast(':') }
 val onlyPrepare = requestedTasks == listOf("prepareDebugKeystore")
+// AGP creates no validateSigningDev for the unsigned developer build, so neither task names it then
+// (post-build-signing T5).
+val developerBuild = buildKind is BuildKind.Developer
 tasks.register("prepareDebugKeystore") {
     group = "build setup"
     description = "Creates the default debug keystore through AGP's signing validation (fork-ready-builds M11)."
-    dependsOn("validateSigningDev")
+    if (developerBuild) {
+        doLast { logger.lifecycle("APPLICATION_ID is set, so the dev build is unsigned and needs no debug keystore.") }
+    } else {
+        dependsOn("validateSigningDev")
+    }
 }
 // It depends on validateSigningDev, so the keystore is also created when the requested task does not package.
 val stopAfterKeystore = tasks.register("stopAfterKeystore") {
-    dependsOn("validateSigningDev")
+    if (!developerBuild) dependsOn("validateSigningDev")
     enabled = pending && !onlyPrepare
     doLast {
         throw GradleException(
@@ -632,6 +584,9 @@ androidComponents {
  */
 abstract class CheckReleaseNoLogging @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val apkDirectory: DirectoryProperty
+    // Only the APKs of the directory's output-metadata.json are opened, never a signed copy or a partial file next to
+    // them (post-build-signing T23).
+    @get:Internal abstract val builtArtifactsLoader: Property<BuiltArtifactsLoader>
     @get:Optional @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val bundle: RegularFileProperty
     @get:Input abstract val buildName: Property<String>                    // "release build" or "dev build"
     @get:Input abstract val dexdump: Property<String>
@@ -653,8 +608,9 @@ abstract class CheckReleaseNoLogging @Inject constructor(private val exec: ExecO
                     dexFiles += target
                 }
         }
-        val apks = apkDirectory.get().asFile.listFiles { f -> f.extension == "apk" }.orEmpty().sortedBy { it.name }
-        if (apks.isEmpty()) throw GradleException("$name: no APK in ${apkDirectory.get().asFile}")
+        val apks = builtArtifactsLoader.get().load(apkDirectory.get())?.elements.orEmpty().map { File(it.outputFile) }
+            .sortedBy { it.name }
+        if (apks.isEmpty()) throw GradleException("$name: no APK in the output-metadata.json of ${apkDirectory.get().asFile}")
         apks.forEach { unpack(it, "") }
         if (bundle.isPresent) unpack(bundle.get().asFile, "base/dex/")
         if (dexFiles.isEmpty()) throw GradleException("$name: no classes*.dex in the ${buildName.get()} APK or bundle")
@@ -710,6 +666,7 @@ val checkReleaseNoLogging = tasks.register<CheckReleaseNoLogging>("checkReleaseN
 androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
     checkReleaseNoLogging.configure {
         apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+        builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())
         bundle.set(variant.artifacts.get(SingleArtifact.BUNDLE))
     }
 }
@@ -726,7 +683,10 @@ val checkDevNoLogging = tasks.register<CheckReleaseNoLogging>("checkDevNoLogging
     report.set(layout.buildDirectory.file("reports/checkDevNoLogging.txt"))
 }
 androidComponents.onVariants(androidComponents.selector().withBuildType("dev")) { variant ->
-    checkDevNoLogging.configure { apkDirectory.set(variant.artifacts.get(SingleArtifact.APK)) }
+    checkDevNoLogging.configure {
+        apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+        builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())
+    }
 }
 // The dev build with logging is not minified and keeps its log calls; only the one without logging is scanned (M22).
 if (!devLogging) {
@@ -740,13 +700,17 @@ if (!devLogging) {
  */
 abstract class CheckNoPublicSuffixAsset : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val apkDirectory: DirectoryProperty
+    // Only the APKs of the directory's output-metadata.json are opened, never a signed copy or a partial file next to
+    // them (post-build-signing T23).
+    @get:Internal abstract val builtArtifactsLoader: Property<BuiltArtifactsLoader>
     @get:Optional @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val bundle: RegularFileProperty
     @get:OutputFile abstract val report: RegularFileProperty
 
     @TaskAction
     fun check() {
-        val apks = apkDirectory.get().asFile.listFiles { f -> f.extension == "apk" }.orEmpty().sortedBy { it.name }
-        if (apks.isEmpty()) throw GradleException("$name: no APK in ${apkDirectory.get().asFile}")
+        val apks = builtArtifactsLoader.get().load(apkDirectory.get())?.elements.orEmpty().map { File(it.outputFile) }
+            .sortedBy { it.name }
+        if (apks.isEmpty()) throw GradleException("$name: no APK in the output-metadata.json of ${apkDirectory.get().asFile}")
         val archives = apks.map { it to ASSET } + listOfNotNull(bundle.orNull?.asFile?.let { it to "base/$ASSET" })
         archives.forEach { (archive, entry) ->
             if (ZipFile(archive).use { it.getEntry(entry) != null }) {
@@ -771,6 +735,7 @@ val checkReleaseAssets = tasks.register<CheckNoPublicSuffixAsset>("checkReleaseA
 androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
     checkReleaseAssets.configure {
         apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+        builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())
         bundle.set(variant.artifacts.get(SingleArtifact.BUNDLE))
     }
 }
@@ -781,7 +746,10 @@ val checkDevAssets = tasks.register<CheckNoPublicSuffixAsset>("checkDevAssets") 
     report.set(layout.buildDirectory.file("reports/checkDevAssets.txt"))
 }
 androidComponents.onVariants(androidComponents.selector().withBuildType("dev")) { variant ->
-    checkDevAssets.configure { apkDirectory.set(variant.artifacts.get(SingleArtifact.APK)) }
+    checkDevAssets.configure {
+        apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+        builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())
+    }
 }
 tasks.named { it == "assembleDev" }.configureEach { dependsOn(checkDevAssets) }
 

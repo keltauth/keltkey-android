@@ -66,6 +66,16 @@ Use `--no-daemon`. Verified working in this sandbox with AGP 9.4.1, Gradle 9.8.1
 platform `android-37.1` and build-tools `37.0.0`: `assembleDev` reaches `BUILD SUCCESSFUL`
 (~1m40s cold, ~30s warm) and `compileDevKotlin` emits no Kotlin warnings.
 
+## Signing
+
+The gate builds key-less. With `APPLICATION_ID` set, `assembleDev` writes an unsigned APK
+(`‹APPLICATION_ID›.dev-logging-unsigned.apk`), which `apksigner verify` rejects and Android does not install. To check
+signing, create a throwaway PKCS12 key with `keytool` under `build/` and a scratch folder
+`app/signing-certificates/‹scratch id›.dev/` with its fingerprint, build with `APPLICATION_ID=‹scratch id›`, and sign
+with `docs/scripts/sign-dev-apk.sh`, its passphrase piped to the helper's standard input from a file under `build/`.
+Delete the key and the scratch folder afterwards and never commit either. Gradle names no `KELTKEY_DEV_*` variable, and
+no password is put into an environment variable.
+
 ## Dependency verification
 
 Gradle verifies every dependency against `gradle/verification-metadata.xml` in strict mode (spec
