@@ -10,10 +10,12 @@ import io
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+sys.dont_write_bytecode = True                  # no __pycache__ next to the workflows when run by hand
 HERE = Path(__file__).resolve().parent
 REPOSITORY = HERE.parent.parent
 SPEC = importlib.util.spec_from_file_location("check_signing_proof", HERE / "check-signing-proof.py")
