@@ -6,13 +6,13 @@ Agent artifacts go to `.agents/`, never into the spec folder. Earlier specs are 
 committed executable; no `run:` contains `${{`; every `uses:` is pinned to a full SHA. No throwaway key, keystore or
 scratch list folder is committed. Every Gradle call uses the environment of `keltkey-build-env.md` and `--no-daemon`.
 
-- [ ] 1. **Facts to verify first** — read design §13; F3, F4 and F8 are checked during tasks 2 and 12, F5–F7 on the
-  pull request (task 14). Stop and ask the maintainer where §13 says so. (T22)
+- [ ] 1. **Facts to verify first** — read design §13; F3 is checked during task 3, F4, F8 and F9 during task 12, F5–F7
+  on the pull request (task 14). Stop and ask the maintainer where §13 says so. (T22)
 - [ ] 2. **Build logic in `buildSrc`** — `AppIds.kt` and `SigningCertificates.kt` per design §3.1 and §3.4, with
   `AppIdsTest` and `SigningCertificatesTest` (§10.1). (T1, T4; R2.1–R2.3, R6; acceptance criterion 1)
 - [ ] 3. **`app/build.gradle.kts`** — remove the dev-key path; the build kind, `checkDevVariables`, the release check's
-  folder, the first run, the warning level and the per-variant values of design §3.2–§3.6; then F3. (M1–M4, M12, M13,
-  T2, T3, T5–T7; R1, R2.4, R2.5, R6)
+  folder, the first run, the warning level and the per-variant values of design §3.2–§3.6; the APK checks' input of
+  §3.7; then F3. (M1–M4, M12, M13, T2, T3, T5–T7, T23; R1, R2.4, R2.5, R6)
 - [ ] 4. **The lists** — `app.keltkey.dev/certificates.txt` and `app.keltkey/certificates.txt` per design §3.4; delete
   `debug.txt` and `release.txt`; update `BuildConfigTest` (§10.1). (M7; R2.7)
 - [ ] 5. **The build line** — `BuildKey.kt`, `AppContainer.buildLineKey`, the `InfoScreen` parameter and the
@@ -27,14 +27,21 @@ scratch list folder is committed. Every Gradle call uses the environment of `kel
   (§7.4); `actionlint` where available; the `grep` checks of acceptance criterion 7. (M14–M17, T13, T14, T16; R7, R8,
   R10.1)
 - [ ] 9. **The proof check** — `signing-certificates.yml` (§8.1), `check-signing-proof.py` (§8.2–§8.6) and
-  `check-signing-proof-test.py` (§10.4). (M18, M19, T17–T20; R9.1–R9.5; acceptance criterion 3)
+  `check-signing-proof-test.py` (§10.4). (M18, M19, M23, T17–T20; R9.1–R9.5; acceptance criterion 3)
 - [ ] 10. **Documentation** — `TECHNICAL.md`, `FORKING.md`, `.env.example` and `keltkey-build-env.md` per design §11;
-  `README.md` stays unchanged; afterwards `git grep -n 'invalid\.keltkey\|KELTKEY_DEV_KEYSTORE_PASSWORD\|HAS_DEV_KEY'`
-  matches only earlier specs and the TESTS.md notes. (M21, T21; R5.3, R9.6, R10.3)
+  `README.md` stays unchanged. Afterwards:
+  - `git grep -n 'invalid\.keltkey\|HAS_DEV_KEY' -- ':!.kiro/specs' ':!TESTS.md'` prints nothing (TESTS.md keeps
+    check 344's historical wording next to its note);
+  - `git grep -n 'KELTKEY_DEV_KEYSTORE_PASSWORD\|KELTKEY_DEV_KEY_PASSWORD' -- ':!.kiro/specs'` matches only the jobs
+    `sign` and `sign-nolog` of `.github/workflows/build-apk.yml`, the CI secrets lists of FORKING.md step 7 and
+    TECHNICAL.md, the deletion sentences of FORKING.md step 4, TECHNICAL.md *Local* and `.env.example`, and the
+    password warning in `docs/scripts/sign-dev-apk.sh` and `docs/scripts/sign-dev-apk-test.sh`.
+
+  (M21, T21; R5.3, R9.6, R10.3)
 - [ ] 11. **Tests log** — checks 353–362 in `TESTS.md` with ⬜, and the notes for checks 281, 341 and 344 (design
   §11). (M22; R10.4)
 - [ ] 12. **Local gate** — design §10.5: the key-less gate, the developer build with a throwaway key and scratch list
-  (F4, F8), the helper's rejection with a second key, `docs/scripts/sign-dev-apk-test.sh`,
+  (F4, F8), the helper's rejection with a second key, the APK checks with a foreign file in the dev folder (F9), `docs/scripts/sign-dev-apk-test.sh`,
   `python3 .github/workflows/check-signing-proof-test.py`; then delete the scratch folder and keys;
   `git grep -nE 'FIND-[0-9]+|threat.?model'` prints nothing. (acceptance criteria 1–7, 9)
 - [ ] 13. **The pull request's own proof** — once the pull request is open and *proof of possession* has run (and

@@ -39,19 +39,21 @@ Checks of the signing change ([design](design.md)). They are `TESTS.md` checks *
   install succeeds and keeps passkeys and codes; the Info page shows the privacy policy and the build line
   "Build: keltauth/keltkey-android@‹chash7›" (or "…#‹n› (‹chash7›)" for 354) without a key. **Result:**
 - [ ] **358 — The local helper with the dev key.** `APPLICATION_ID=app.keltkey ./gradlew assembleDev`, then
-  `docs/scripts/sign-dev-apk.sh --phone` with `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` in `.env`.
-  **Expected:** apksigner asks for the passphrase once and does not echo it; the helper prints "Signed
+  `docs/scripts/sign-dev-apk.sh --phone` with `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` in `.env` and
+  the two password variables deleted from `.env` and the shell profile. **Expected:** no warning about a password
+  variable; apksigner asks for the passphrase once and does not echo it; the helper prints "Signed
   app/build/outputs/apk/dev/app.keltkey.dev-logging.apk with 19:DB:…:6A." and installs it over the CI build on the
   phone, keeping its data; no `.idsig` file is left. A wrong passphrase fails without a signed file. **Result:**
 - [ ] **359 — The Phone run configurations.** Android Studio started with `APPLICATION_ID=app.keltkey` in its
   environment; *Phone, with logging*, then *Phone, without logging*. **Expected:** each builds, opens the Terminal
   tool window with apksigner's prompt, signs and installs on the phone; the Info line "System log:" matches the build.
-  Started without `APPLICATION_ID`, the same configuration installs a key-less build without a prompt. **Result:**
+  Restarted without `APPLICATION_ID`, the same configuration installs a key-less build without a prompt. **Result:**
 - [ ] **360 — The Emulator run configurations.** With an emulator running and Studio started with `APPLICATION_ID`:
   *Emulator, with logging, with bypass file* and *Emulator, without logging, without bypass file*. **Expected:** the
   prompt appears in the Terminal tool window; `app.keltkey.dev` is installed on the emulator only, the bypass file is
-  set or removed, and KeltKey restarts. Started without `APPLICATION_ID`, the configurations install the key-less build
-  without a prompt, as before this change. **Result:**
+  set or removed, and KeltKey restarts. Restarted without `APPLICATION_ID`, the configurations install the key-less
+  build without a prompt, as before this change, also while the signed developer APK of the first run is still in
+  `app/build/outputs/apk/dev/`. **Result:**
 - [ ] **361 — The build line of a stub build.** On the emulator, an `APPLICATION_ID=app.keltkey` build signed by hand
   with `apksigner sign` and a throwaway key (not through the helper), installed after uninstalling `app.keltkey.dev`.
   **Expected:** the Info page shows the stub, and the build line reads "Build: local, key ‹khash7›" with the first 7

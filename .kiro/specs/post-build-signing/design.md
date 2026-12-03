@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [manual checks](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [fork-ready-builds design](../fork-ready-builds/design.md) · [signed-build-policy design](../signed-build-policy/design.md) · [release-without-logging design](../release-without-logging/design.md) · [dependency-verification design](../dependency-verification/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M22**, its technical decisions **T1–T22**. Decisions of
+**Citation style.** This spec's maintainer decisions are **M1–M23**, its technical decisions **T1–T23**. Decisions of
 earlier specs are always qualified with their spec folder name.
 
 ## 0. Decision log (authority)
@@ -24,7 +24,7 @@ earlier specs are always qualified with their spec folder name.
 | M11 | **The shared run configurations sign:** the two *Phone, …* configurations become Shell Script configurations (before launch `assembleDev` with `LOGGING`, then sign and `adb -d install -r`); the four *Emulator, …* configurations sign before `docs/scripts/emulator-tee-bypass.sh --install`. The passphrase prompt runs in the Terminal tool window (`EXECUTE_IN_TERMINAL` true). Studio's plain *Run ▶* is for key-less builds only, as documented. | — |
 | M12 | **A key-less CI pull request build is `localhost.keltkey.pr‹n›.k‹khash7›`**, still named *KeltKey PR #‹n›*. | **fork-ready-builds M8**, as far as its app id starts with `invalid.`; **release-without-logging M26**, as far as it lists `invalid.keltkey.pr‹N›.k‹khash7›` |
 | M13 | **The `invalid.` namespace is dropped:** the release placeholder becomes `localhost.keltkey.unset`; only `localhost.` stays reserved for `APPLICATION_ID` and folder names. | **fork-ready-builds T4**, as far as `invalid.` is reserved; **fork-ready-builds T5**, as far as the placeholder is `invalid.keltkey.unset` |
-| M14 | **The CI build jobs `build` and `build-nolog` reference no secret at all**, decode no keystore, build unsigned and upload the unsigned APK as an internal artifact with a short retention. `vars.APPLICATION_ID != ''` replaces the secret-derived flag `HAS_DEV_KEY`. | **dependency-verification M15**, as far as the build jobs get the secrets GitHub passes to the run; **dependency-verification M17**, **T10** and **T11**, as far as the flag `HAS_DEV_KEY` derives from the keystore secret and decides the build job's steps; **fork-ready-builds M15**, as far as a build job that builds a developer build uploads only after signing |
+| M14 | **The CI build jobs `build` and `build-nolog` reference no secret at all**, decode no keystore, build unsigned and upload the unsigned APK as an internal artifact with a short retention. `vars.APPLICATION_ID != ''` replaces the secret-derived flag `HAS_DEV_KEY`. | **dependency-verification M15**, as far as the build jobs get the secrets GitHub passes to the run; **dependency-verification M17**, **T10** and **T11**, as far as the flag `HAS_DEV_KEY` derives from the keystore secret and decides the build job's steps; **fork-ready-builds M15**, as far as a Dependabot pull request run that gets `vars` uploads an unsigned APK; **signed-build-policy T13**, as far as the build job uploads its APK without a signing check |
 | M15 | **New signing jobs `sign` and `sign-nolog`** need their build job; no checkout, no Gradle, no cache; the only jobs with the four `KELTKEY_DEV_*` secrets; the runner's preinstalled build-tools 37.0.0 at a pinned path, failing if missing. Steps: download, decode the keystore to `$RUNNER_TEMP` with `umask 077`, `aapt2` app id check, the keystore's certificate on the build's list **before** signing, `zipalign -c`, `apksigner sign`, `apksigner verify --print-certs` (exactly one signer, the keystore's), `zipalign -c`, the job summary with today's content including the CN, upload under today's artifact names, remove the keystore always. Their logic is inline in the workflow, with a comment saying why. | **signed-build-policy M12** and **T11**, as far as the check is a script next to the workflow run in the build job; **signed-build-policy M13**, as far as the build job checks the signature; **signed-build-policy T12**, as far as the build-tools come from `BUILD_TOOLS_VERSION` and `sdkmanager`; **fork-ready-builds T15**, as far as `check-signing.sh` reads the lists; **release-without-logging T20**, as far as `check-signing.sh` reads `app/build/outputs/apk/dev/*.apk` |
 | M16 | **A signing job skips cleanly only on `pull_request` runs** that lack the secrets. A push or `workflow_dispatch` run without all four `KELTKEY_DEV_*` secrets fails in the signing job and names the missing ones. | **fork-ready-builds M14** and **T14**, as far as the build job checks the keystore secrets |
 | M17 | **`combine` needs the signing jobs.** Fork pull requests build key-less as today; Dependabot pull requests only need to build, and an unsigned artifact upload is fine. The verification canary stays. `check-config.sh`, `check-signing.sh` and `decode-keystore.sh` are reduced or removed, and `update-verification-metadata.sh` names no `KELTKEY_DEV_*` variable. | **release-without-logging M28**, as far as `combine` needs the build jobs; **dependency-verification M16**, as far as a maintainer-triggered run on a Dependabot pull request builds with the dev key (now only its signing job gets it); **dependency-verification T12**, as far as `check-config.sh` checks the secrets |
@@ -33,6 +33,7 @@ earlier specs are always qualified with their spec folder name.
 | M20 | **This change's own proof:** the maintainer publishes the TXT record for `keltkey.app`. When the check is ready, the implementation pauses, sends the maintainer the exact TXT content, and lets the check run for real after the confirmation. | — |
 | M21 | **Documentation:** `FORKING.md` (a real build needs a domain and the TXT proof; key-less local builds need nothing; the helper), `TECHNICAL.md` (signing, CI jobs, lists, proof, run configurations, with no contradiction left), `README.md` only where it describes signing or installation, `.env.example` (the `KELTKEY_DEV_*` variables feed only the helper and CI; no password for Gradle), `.kiro/steering/keltkey-build-env.md`. | — |
 | M22 | **This spec folder** with its four files and this decision log, written and reviewed before the implementation; one row in `TECHNICAL.md`'s *Specs* table; the manual checks continue the global numbering at **353**. | — |
+| M23 | **The proof domain is the domain the app id names.** The proof answers whether the owner of an app id controls the DNS domain that app id names. Every `_` of the reversed base app id becomes `-` before the Public Suffix List lookup, so `com.my_site.keltkey` names `my-site.com` and `xn__…` labels name `xn--…` labels; the mapping is unambiguous because a host name cannot contain `_`. | — |
 
 ### Technical decisions
 
@@ -46,7 +47,7 @@ earlier specs are always qualified with their spec folder name.
 | T6 | **The developer variables' log line is at `warn`** when exactly one is set or `APPLICATION_ID` is set. | **signed-build-policy T16**, as far as the dev keystore decides the level | §3.2 |
 | T7 | **`BuildConfig` keeps its fields.** A `Developer` build has `POLICY_CERTIFICATES` = its `.dev` list and `SIGNING_KEY_ID` = `""`; a key-less build has `""` and ‹khash7›; a release build has its list. | **fork-ready-builds T10**, as far as `SIGNING_KEY_ID` is empty only for an own key | §3.6 |
 | T8 | **The build line's key is one pure function**, `buildLineKey` in `verification/BuildKey.kt`, fed by a lazy `AppContainer.buildLineKey` that reads the own signer with `PackageManager.getPackageInfo(…, GET_SIGNING_CERTIFICATES)` only when the app shows the stub, with the single-signer rule of `singleSignerSha256`; `InfoScreen` gets the result as a parameter. | — | §4 |
-| T9 | **The helper** is POSIX `sh`, finds the SDK through a new shared `docs/scripts/sdk-tools.sh` (also used by `emulator-tee-bypass.sh`), takes `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` from the environment or else from `.env`, signs once per APK and verifies afterwards, so the passphrase is asked once per APK. | — | §5 |
+| T9 | **The helper** is POSIX `sh`, finds the SDK through a new shared `docs/scripts/sdk-tools.sh` (also used by `emulator-tee-bypass.sh`), takes `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` from the environment or else from `.env`, and warns when a password variable is still set. Without APK arguments it takes the one APK that `app/build/outputs/apk/dev/output-metadata.json` names, the output of the last `assembleDev`, and deletes every other APK and `.idsig` in that folder. It signs once per APK and verifies afterwards, so the passphrase is asked once per APK, and a trap deletes a partial output. | — | §5 |
 | T10 | **The helper's test** `docs/scripts/sign-dev-apk-test.sh` runs with stub `apksigner`, `zipalign`, `aapt2` and `adb` in a temporary SDK; the job `build` runs it before Gradle. | — | §10.3 |
 | T11 | **The six run configurations** are `ShConfigurationType` with `SCRIPT_PATH` `$PROJECT_DIR$/docs/scripts/sign-dev-apk.sh`, `EXECUTE_IN_TERMINAL` true, interpreter `/bin/sh` and the before-launch Gradle task `assembleDev` with `LOGGING`; options `--phone`, `--emulator set` or `--emulator remove`. | — | §6.1 |
 | T12 | **`emulator-tee-bypass.sh`** matches `localhost.keltkey.pr‹n›.k‹khash7›`, takes every folder ending in `.dev` as a developer build id, finds `adb` through `sdk-tools.sh`, and points to the helper when the dev folder holds only an unsigned APK. | — | §6.2 |
@@ -56,10 +57,11 @@ earlier specs are always qualified with their spec folder name.
 | T16 | **`check-config.sh`** checks only `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL`; `check-signing.sh` and `decode-keystore.sh` are deleted. | — | §7.4 |
 | T17 | **The proof check is a new workflow `.github/workflows/signing-certificates.yml`** with one job *proof of possession* on `pull_request` filtered to `app/signing-certificates/**` and the check's own files; `permissions: {}` at the top, `contents: read` on the job; it checks out the merge commit with `fetch-depth: 2` and compares it with its first parent. | — | §8.1 |
 | T18 | **The proof script `.github/workflows/check-signing-proof.py`** is Python 3.8+ with the standard library; it reads DNS with `dig` and the file with `urllib`, both behind injectable functions. | — | §8.2–§8.6 |
-| T19 | **The script's Public Suffix List matcher** implements the same formal algorithm as `PublicSuffixList.kt` on the bundled `public_suffix_list.dat`; rules with non-ASCII characters are skipped, because no name derived from an app id can match them. The registrable domain is the longest public-suffix suffix plus one label. | — | §8.3 |
+| T19 | **The script's Public Suffix List matcher** implements the same formal algorithm as `PublicSuffixList.kt` on the bundled `public_suffix_list.dat`, including its conversion of every rule label to the ASCII form (Python's stdlib `idna` codec, IDNA 2003 like `java.net.IDN`; a rule that does not convert is skipped, as in `PublicSuffixList.kt`). The registrable domain is the longest public-suffix suffix plus one label. | — | §8.3 |
 | T20 | **The proof test `.github/workflows/check-signing-proof-test.py`** (`unittest`) runs in the job before the check and by hand. | — | §10.4 |
 | T21 | **Documentation** as §11. | — | §11 |
 | T22 | **Facts to verify first** (task 1): §13. | — | §13 |
+| T23 | **Gradle's APK checks read only the APKs of the build's `output-metadata.json`**: `CheckReleaseNoLogging` and `CheckNoPublicSuffixAsset` load the APK directory with `variant.artifacts.getBuiltArtifactsLoader()`, so a signed copy or a partial file next to Gradle's output is never opened. | **okhttp §5.2**, as far as `CheckNoPublicSuffixAsset` opens every APK of its directory; **release-without-logging §4.3**, as far as `checkDevNoLogging` takes `app/build/outputs/apk/dev/*.apk` | §3.7 |
 
 ## 1. Overview
 
@@ -96,7 +98,7 @@ build-tools 37.0.0 (`apksigner`, `zipalign`, `aapt2`) and the JDK's `keytool`. N
 |---|---|
 | `buildSrc/src/main/kotlin/app/keltkey/buildlogic/AppIds.kt` | new (§3.1) |
 | `buildSrc/src/main/kotlin/app/keltkey/buildlogic/SigningCertificates.kt` | new (§3.1, §3.4) |
-| `app/build.gradle.kts` | dev-key path removed; build kind, checks, per-variant values (§3) |
+| `app/build.gradle.kts` | dev-key path removed; build kind, checks, per-variant values, the APK checks' input (§3) |
 | `app/signing-certificates/app.keltkey/{debug,release}.txt` | deleted |
 | `app/signing-certificates/app.keltkey/certificates.txt`, `app.keltkey.dev/certificates.txt` | new (§3.4) |
 | `app/src/test/java/app/keltkey/buildlogic/AppIdsTest.kt`, `SigningCertificatesTest.kt` | new (§10.1) |
@@ -283,6 +285,30 @@ normalised(lists[validApplicationId].orEmpty())`, `SIGNING_KEY_ID = ""`, as toda
 `output.outputFileName` from `variant.applicationId`, adding `-unsigned` for a developer build. `LOGGING` and the
 key-less warning (`keltkeyKeyLess = buildKind is BuildKind.KeyLess`) are unchanged.
 
+### 3.7 The APK checks' input (T23)
+
+The helper writes its signed output into `app/build/outputs/apk/dev/`, the `SingleArtifact.APK` directory that
+`checkDevNoLogging` and `checkDevAssets` read. Today both open every `*.apk` there, so a signed copy, or a partial file
+an interrupted helper run left, is opened by the next build whose `packageDev` is up to date (a non-zip file there
+fails `checkDevAssets` with `ZipException`). Both task classes get
+
+```kotlin
+@get:Internal abstract val builtArtifactsLoader: Property<BuiltArtifactsLoader>
+```
+
+and replace the `listFiles` line with
+
+```kotlin
+val apks = builtArtifactsLoader.get().load(apkDirectory.get())?.elements.orEmpty().map { File(it.outputFile) }
+    .sortedBy { it.name }
+if (apks.isEmpty()) throw GradleException("$name: no APK in the output-metadata.json of ${apkDirectory.get().asFile}")
+```
+
+Each `onVariants` block sets `builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())` next to
+`apkDirectory`, for all four instances. `apkDirectory` stays the `@InputFiles` input, so a new file in the folder only
+makes the check run again; it is never opened. The release instances get the same code; their folder holds nothing but
+Gradle's output. The import is `com.android.build.api.variant.BuiltArtifactsLoader` (§13 F9).
+
 ## 4. The build line (M9, T8)
 
 `app/src/main/java/app/keltkey/verification/BuildKey.kt`:
@@ -293,13 +319,13 @@ fun keyHash(certificate: ByteArray): String
 
 /**
  * The key hash the build line shows, or null for none (post-build-signing M9): with the stub, the actual signer's
- * hash, or the compiled-in SIGNING_KEY_ID when [signer] returns null; with the policy, the compiled-in one (empty in
- * every build that can show the policy). [signer] is called only for the stub.
+ * hash, or the compiled-in SIGNING_KEY_ID when [signer] returns null (none when that is empty); with the policy, none,
+ * so the line is the origin alone. [signer] is called only for the stub.
  */
 fun buildLineKey(access: PolicyAccess, compiledKeyId: String, signer: () -> ByteArray?): String? =
     when (access) {
         is PolicyAccess.Stub -> signer()?.let(::keyHash) ?: compiledKeyId.ifEmpty { null }
-        is PolicyAccess.Policy -> compiledKeyId.ifEmpty { null }
+        is PolicyAccess.Policy -> null
     }
 ```
 
@@ -341,18 +367,24 @@ the main thread when the Info page first composes; it is a local binder call.
 ### 5.1 Interface
 
 ```
-docs/scripts/sign-dev-apk.sh [--phone | --emulator set|remove] [APK …]
+docs/scripts/sign-dev-apk.sh [--phone | --emulator set|remove]
+docs/scripts/sign-dev-apk.sh APK …
 ```
 
-- Without APKs it signs every `app/build/outputs/apk/dev/*-unsigned.apk`. With `--phone` or `--emulator` exactly one
-  APK is signed and installed.
-- `--phone`: then `adb -d install -r ‹signed APK›`, on the single phone connected by USB.
+- **Build mode** (no APK argument, with or without `--phone` or `--emulator`): the input is the one APK that
+  `app/build/outputs/apk/dev/output-metadata.json` names, the output of the last `assembleDev`. AGP rewrites that file
+  on every packaging, so an older APK in the folder is never taken for the current build. If that APK is an unsigned
+  developer build, the helper signs it; if it is a key-less build, the helper passes it through unsigned (§5.2 step 3).
+- **File mode** (one or more APK arguments, no option): it signs each named `‹app id›-logging-unsigned.apk` or
+  `‹app id›-nolog-unsigned.apk`, for example an unsigned CI artifact, and writes the output next to it. `--phone` and
+  `--emulator` cannot be combined with APK arguments, because the emulator script installs from the dev folder.
+- `--phone`: then `adb -d install -r ‹APK›`, on the single phone connected by USB.
 - `--emulator ACTION`: then `docs/scripts/emulator-tee-bypass.sh --install ACTION`.
 - Inputs: `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS`, each from the environment, else from a line
   `NAME=value` (optionally prefixed by `export `, value optionally in single or double quotes) of the repository's
-  `.env`. No other variable is read from `.env`, and no password is read from anywhere but apksigner's prompt or
-  standard input.
-- Exit status: 0 done, 1 failed, 2 usage.
+  `.env`. The helper reads no other value from `.env`, and no password from anywhere but apksigner's prompt or
+  standard input. It only checks whether the two password variables are still set (§5.2 step 2).
+- Exit status: 0 done, 1 failed or interrupted, 2 usage.
 
 `docs/scripts/sdk-tools.sh` is sourced by the helper and by `emulator-tee-bypass.sh`. It defines `find_sdk` (the
 order of today's `find_adb`: `$ANDROID_HOME`, `sdk.dir` of `local.properties`, `~/Library/Android/sdk`,
@@ -362,33 +394,52 @@ order of today's `find_adb`: `$ANDROID_HOME`, `sdk.dir` of `local.properties`, `
 
 ### 5.2 Algorithm
 
-1. Parse the options; anything else is a usage error. Find the build tools.
-2. Collect the inputs. In default mode, if the dev folder holds no `*-unsigned.apk`:
-   - with `--phone` or `--emulator`, if it holds exactly one `localhost.keltkey.*-logging.apk` or `-nolog.apk`, print
-     "Key-less build ‹file›: nothing to sign." and go to step 6 with that file;
-   - otherwise fail: "No unsigned dev APK in app/build/outputs/apk/dev. Build one with APPLICATION_ID set, for example
-     APPLICATION_ID=app.keltkey ./gradlew assembleDev."
-3. Require `KELTKEY_DEV_KEYSTORE_FILE` (an existing file) and `KELTKEY_DEV_KEY_ALIAS`; name what is missing. In
-   default mode, delete every `*-logging.apk`, `*-nolog.apk` and `*.idsig` in the dev folder, so no stale signed or
-   key-less APK stays next to the new output; with explicit APKs, delete only each target and its `.idsig`.
-4. For each input `‹dir›/‹app id›-‹logging|nolog›-unsigned.apk`:
+1. Parse the arguments. An unknown option, `--emulator` without `set` or `remove`, or an option together with an APK
+   argument is a usage error (exit 2). Find the build tools.
+2. **Password variables.** For each of `KELTKEY_DEV_KEYSTORE_PASSWORD` and `KELTKEY_DEV_KEY_PASSWORD` that is
+   non-empty in the environment, or set to a non-empty value on an uncommented line of `.env`, print to stderr
+   "‹name› is set (in the environment | in .env). Gradle sees it in every build; delete it (the helper never uses
+   it)." and continue. The value is never printed.
+3. **Inputs.** File mode: the arguments, each an existing file. Build mode:
+   1. `app/build/outputs/apk/dev/output-metadata.json` must exist; otherwise fail with "No dev build in
+      app/build/outputs/apk/dev. Build one with ./gradlew assembleDev (with APPLICATION_ID set for a developer
+      build)."
+   2. Its `"outputFile"` values (`sed -n 's/.*"outputFile": *"\([^"]*\)".*/\1/p'`) must be exactly one name, and that
+      file must exist in the folder; otherwise fail with "app/build/outputs/apk/dev/output-metadata.json does not name
+      exactly one existing APK; build again with ./gradlew assembleDev."
+   3. Delete every other `*.apk` and every `*.idsig` in the folder (stale signed outputs, stale unsigned or key-less
+      APKs of an earlier build, partial files), so the emulator script finds exactly one installable APK.
+   4. If the name is `localhost.keltkey.*-logging.apk` or `localhost.keltkey.*-nolog.apk` (a key-less build):
+      without an option, print "Key-less build ‹file› is signed by Gradle; nothing to sign." and exit 0; with
+      `--phone` or `--emulator`, print "Key-less build ‹file›: nothing to sign." and go to step 7 with that file.
+   5. If the name does not end in `-unsigned.apk`: fail with "‹file› is neither an unsigned developer build nor a
+      key-less build."
+4. **Variables.** Require `KELTKEY_DEV_KEYSTORE_FILE` (an existing file) and `KELTKEY_DEV_KEY_ALIAS`; name what is
+   missing. If standard input is not a terminal, at most one APK may be signed (fail with "Signing several APKs
+   needs a terminal for the passphrase; name one APK.").
+5. **Sign**, for each input `‹dir›/‹app id›-‹logging|nolog›-unsigned.apk`; the output is
+   `‹dir›/‹app id›-‹logging|nolog›.apk`:
    1. The name must match that form with `‹app id›` passing the app id pattern; `aapt2 dump packagename` must print
       `‹app id›`; `app/signing-certificates/‹app id›/certificates.txt` must exist.
    2. `zipalign -c -P 16 -v 4 ‹input›` must pass.
-   3. `apksigner sign --ks "$KELTKEY_DEV_KEYSTORE_FILE" --ks-key-alias "$KELTKEY_DEV_KEY_ALIAS"` plus the flags of T15,
-      `--out ‹dir›/‹app id›-‹logging|nolog›.apk ‹input›`. When standard input is a terminal, apksigner prompts for the
-      passphrase itself. Otherwise `--ks-pass stdin` is added, and only one APK may be signed per run. For PKCS12 the
-      key password is the store password; apksigner tries it first.
-   4. `apksigner verify --print-certs ‹output›`; the SHA-256 digests (the `sed` of today's `check-signing.sh`) must be
+   3. Delete `‹output›` and `‹output›.idsig`. Set the trap `trap 'rm -f "$out" "$out.idsig"' EXIT` and
+      `trap 'rm -f "$out" "$out.idsig"; exit 1' INT TERM` (with `$out` the output), so an interrupted or failed run,
+      for example Ctrl-C at the passphrase prompt, leaves no partial file.
+   4. `apksigner sign --ks "$KELTKEY_DEV_KEYSTORE_FILE" --ks-key-alias "$KELTKEY_DEV_KEY_ALIAS"` plus the flags of T15,
+      `--out ‹output› ‹input›`. When standard input is a terminal, apksigner prompts for the passphrase itself.
+      Otherwise `--ks-pass stdin` is added. For PKCS12 the key password is the store password; apksigner tries it
+      first.
+   5. `apksigner verify --print-certs ‹output›`; the SHA-256 digests (the `sed` of today's `check-signing.sh`) must be
       exactly one, and its Play Console form must be on the list (`#` and blank lines ignored, as in Gradle).
-   5. `zipalign -c -P 16 -v 4 ‹output›` must pass.
-   6. On any failure in 3–5: `rm -f ‹output› ‹output›.idsig`, print the reason and exit 1.
-   7. Print "Signed ‹output› with ‹fingerprint›."
-5. Delete `‹output›.idsig` if one exists.
-6. `--phone`: `adb -d install -r ‹APK›` (fail: "Installing ‹file› on the phone failed (adb -d install -r)."). With
+   6. `zipalign -c -P 16 -v 4 ‹output›` must pass.
+   7. On any failure in 4–6: print the reason and exit 1; the trap deletes the output.
+   8. Delete `‹output›.idsig` if one exists, clear the traps (`trap - EXIT INT TERM`) and print "Signed ‹output› with
+      ‹fingerprint›."
+6. Without an option, exit 0.
+7. `--phone`: `adb -d install -r ‹APK›` (fail: "Installing ‹file› on the phone failed (adb -d install -r)."). With
    `--emulator ACTION`: `exec "$ROOT/docs/scripts/emulator-tee-bypass.sh" --install ACTION`.
 
-Messages of step 4 (stderr):
+Messages of step 5 (stderr):
 
 - "‹app id› is signed with ‹fingerprint›, which is not on app/signing-certificates/‹app id›/certificates.txt." For an
   empty list this is the line a fork adds (M5).
@@ -398,7 +449,8 @@ Messages of step 4 (stderr):
   ‹app id›-nolog-unsigned.apk."
 - "app/signing-certificates/‹app id›/certificates.txt does not exist."
 
-The helper never prints the passphrase, the keystore path's content or apksigner's stdin.
+The helper never prints the passphrase, the keystore path's content or apksigner's stdin. Gradle's checks never open
+the helper's output (§3.7).
 
 ## 6. Run configurations and the emulator script
 
@@ -424,10 +476,14 @@ interactive terminal, so apksigner's prompt can read the passphrase; the before-
 (§13 F2). The configurations must stay the outer configuration: used as a before-run step of another configuration,
 a Shell configuration ignores `EXECUTE_IN_TERMINAL`.
 
-Studio passes its own environment to Gradle. Started with `APPLICATION_ID` in its environment, Studio builds the
-unsigned developer build and the configurations sign it; started without, it builds key-less, and the configurations
-install that build without signing (§5.2 step 2). The *Phone, …* configurations now install on the one USB phone
-(`adb -d`), not on every connected device. Studio's plain *Run ▶* installs Gradle's output directly, so it works only
+Studio passes its own environment to Gradle and to the configurations. It gets `APPLICATION_ID` in one of two ways:
+started from a shell where the variable is exported (on macOS `"/Applications/Android Studio.app/Contents/MacOS/studio"`,
+on Linux `studio.sh`), or, when started from the Dock or a desktop launcher, from the login shell's environment, which
+JetBrains IDEs load at startup, so an `export` in the shell profile works too. Studio reads its environment only at
+startup, so a change needs a restart of Studio. With `APPLICATION_ID`, Studio builds the unsigned developer build and
+the configurations sign it; without, it builds key-less, and the configurations install that build without signing
+(§5.2 step 3.4). The *Phone, …* configurations now install on the one USB phone (`adb -d`), not on every connected
+device. Studio's plain *Run ▶* installs Gradle's output directly, so it works only
 for key-less builds.
 
 ### 6.2 `emulator-tee-bypass.sh` (T12)
@@ -502,7 +558,7 @@ The steps; every step after the first has `if: steps.secrets.outputs.skip == 'fa
    (‹names›); its APK stays unsigned." and `skip=true`. Some blank otherwise: error "Missing repository secrets:
    ‹names›. See FORKING.md." and exit 1 (M16). It never prints a value.
 2. **Check the tools and the app id.** `apksigner`, `zipalign` and `aapt2` must be executable in `$BUILD_TOOLS`
-   (error "‹path› is missing on this runner image."); `keytool` must be on `PATH`; `APPLICATION_ID` must match the app
+   (error "‹path› is missing on this runner image."); `keytool` must be on `PATH` or in `$JAVA_HOME/bin` (§13 F6); `APPLICATION_ID` must match the app
    id pattern (it goes into a URL and file names).
 3. `actions/download-artifact` (pinned as in `combine`) with `name: keltkey-dev-${{ env.VARIANT }}-unsigned`,
    `path: unsigned`.
@@ -545,7 +601,7 @@ The summary, under "### Signing certificate of ‹file›":
 |---|---|
 | Certificate CN | the CN values, or "— (the DN has no CN)" |
 | SHA-256 (Play Console format) | the fingerprint |
-| Signed with | dev keystore |
+| Signed with | "dev keystore" once `apksigner sign` (step 6.4) succeeded; before that "— (not signed: ‹reason›)", with the reason of the failed check |
 | On the list app/signing-certificates/‹id›.dev/certificates.txt | yes / no |
 | Release list | "no folder", "empty: release builds show the stub until the Play app signing fingerprints are added (TECHNICAL.md, *Release procedure*)" or "‹n› fingerprints" |
 | Developer variables | "both set" or "not set: ‹names›" |
@@ -573,7 +629,7 @@ unsigned artifacts (`…-unsigned`) do not match.
 - `update-verification-metadata.sh` drops the four `KELTKEY_DEV_*` names from its `unset` line and its comment says
   "no build variable reaches Gradle". Its release step keeps `APPLICATION_ID=app.keltkey`, whose folder exists.
 
-## 8. Proof of possession (M18–M20)
+## 8. Proof of possession (M18–M20, M23)
 
 ### 8.1 The workflow (T17)
 
@@ -625,8 +681,8 @@ A pull request that changes only the check's files has no changed folder and pas
       Otherwise `F/certificates.txt` must exist and parse with the rules of §3.4 (fingerprints compared uppercase);
       a folder that is not one, or a malformed file, fails `F`.
    2. **Proof domain.** `F` must match the app id pattern and not start with `localhost.`. The base app id is `F`
-      without a final `.dev` when that leaves at least two labels, else `F`. Its labels are reversed and lowercased;
-      the registrable domain (§8.3) is the proof domain. None: fail `F` with "‹base› reversed is ‹name›, which is a
+      without a final `.dev` when that leaves at least two labels, else `F`. Its labels are reversed and lowercased,
+      and every `_` becomes `-` (M23); the registrable domain (§8.3) of that name is the proof domain. None: fail `F` with "‹base› reversed is ‹name›, which is a
       public suffix; an app id needs a domain below one (see FORKING.md)."
    3. **Published entries** of the domain (§8.4), read once per domain.
    4. **Comparison** (§8.5).
@@ -641,9 +697,10 @@ test replaces them.
 
 `PublicSuffixList(text)` parses `app/src/main/res/raw/public_suffix_list.dat` like `PublicSuffixList.kt`: each line
 trimmed and cut at its first space or tab, empty lines and `//` comments skipped, `!` exception rules, a wildcard only
-as the whole leftmost label of a normal rule (otherwise the rule is skipped), labels lowercased. Rules with a
-non-ASCII character are skipped. A name derived from an app id has only `[a-z0-9_]` labels, so it can never equal a
-rule's A-label (A-labels contain `-`), and skipping them changes no result for such names.
+as the whole leftmost label of a normal rule (otherwise the rule is skipped), and every other label converted to its
+ASCII form with `label.encode("idna").decode("ascii")` and lowercased; a rule with a label that does not convert is
+skipped. After the mapping of M23 a proof name can hold A-labels (`xn--55qx5d.cn`, the rule `公司.cn`), so the
+conversion is needed for the same results as the app.
 
 - `is_public_suffix(name)` follows `PublicSuffixList.isPublicSuffix` exactly: an exception rule for the name or any
   of its suffixes → false; a single label → true (implicit rule `*`); else `name in rules or "*." + parent in rules`.
@@ -652,7 +709,9 @@ rule's A-label (A-labels contain `-`), and skipping them changes no result for s
   suffix is `name` itself.
 
 Examples: `keltkey.app` → `keltkey.app`; `keltkey.jane.github.io` → `jane.github.io`; `keltkey.example.co.uk` →
-`example.co.uk`; `github.io` → none; `www.ck` → `www.ck`; `b.c.kobe.jp` → `b.c.kobe.jp`.
+`example.co.uk`; `github.io` → none; `www.ck` → `www.ck`; `b.c.kobe.jp` → `b.c.kobe.jp`. With the mapping of M23,
+the base app id `com.my_site.keltkey` gives `keltkey.my-site.com` → `my-site.com`, and
+`cn.xn__55qx5d.example.keltkey` gives `keltkey.example.xn--55qx5d.cn` → `example.xn--55qx5d.cn`.
 
 ### 8.4 Sources
 
@@ -722,8 +781,11 @@ needs `app.keltkey=‹fingerprint›` entries for its release list (§11, *Relea
 | `checkDevVariables` / `checkReleaseVariables` | invalid `APPLICATION_ID`, missing folder | fatal until configured | the task fails with the message | Gradle error |
 | key-less configuration | no `debug.keystore` | recoverable (second run) | `Pending`, then "Created the default debug keystore …" as today | Gradle error |
 | `ownSigner` | `NameNotFoundException`, null `signingInfo`, any exception | recoverable | `null`; the line falls back (§4) | `Log.w` with the exception (builds with logging) |
-| helper: tools, inputs, variables | missing build-tools, no APK, bad name, package mismatch, missing list, missing variable | fatal for the run | exit 1 with the message; nothing signed | stderr |
-| helper: apksigner sign | wrong passphrase, alias, keystore | fatal for the run | exit 1, apksigner's own message; no output left | stderr |
+| helper: arguments | unknown option, option with an APK argument | fatal for the run | exit 2 with the usage | stderr |
+| helper: password variable still set | `KELTKEY_DEV_KEYSTORE_PASSWORD` or `KELTKEY_DEV_KEY_PASSWORD` in the environment or `.env` | warning | the run continues | stderr, name only |
+| helper: tools, inputs, variables | missing build-tools, no or unreadable `output-metadata.json`, bad name, package mismatch, missing list, missing variable, several APKs without a terminal | fatal for the run | exit 1 with the message; nothing signed | stderr |
+| helper: apksigner sign | wrong passphrase, alias, keystore | fatal for the run | exit 1, apksigner's own message; the trap deletes any output | stderr |
+| helper: interrupted | Ctrl-C or `TERM` while signing or checking | fatal for the run | exit 1; the trap deletes the output and its `.idsig` | — |
 | helper: verify, alignment | unlisted signer, several signers, misaligned | fatal for the run | exit 1, output and `.idsig` deleted | stderr |
 | helper: adb | no phone or emulator, install failure | fatal for the run | exit 1; the signed APK stays | stderr |
 | signing job: secrets | missing on a pull request | expected | job succeeds, steps skipped | notice |
@@ -753,8 +815,8 @@ key-less build today. The own-key logic and the `KELTKEY_DEV_*` reads are remove
 ### 10.2 The build line
 
 `BuildKeyTest`: `keyHash` of a fixed byte array equals the first 7 hex characters of its SHA-256; stub with a signer →
-its hash; stub with `null` and `"2a56d07"` → `"2a56d07"`; stub with `null` and `""` → `null`; policy → `null` and the
-signer lambda not called.
+its hash; stub with `null` and `"2a56d07"` → `"2a56d07"`; stub with `null` and `""` → `null`; policy with `"2a56d07"` → `null`
+and the signer lambda not called.
 
 ### 10.3 The helper (`docs/scripts/sign-dev-apk-test.sh`)
 
@@ -762,12 +824,28 @@ The test copies `sign-dev-apk.sh`, `sdk-tools.sh` and a stub `emulator-tee-bypas
 layout with `app/signing-certificates/x.y.dev/certificates.txt` and points `ANDROID_HOME` to a temporary SDK whose
 `build-tools/37.0.0/{apksigner,zipalign,aapt2}` and `platform-tools/adb` are shell stubs. The stubs log their
 arguments and read their behaviour from files: the digest list `verify` prints, whether `zipalign` fails, the package
-name. It covers: a listed signer → output kept, "Signed … with …"; an unlisted signer → output deleted and the
-message of §5.2; two signers; a failed alignment after signing; a stale `.idsig` and a stale signed APK removed; a
-package mismatch, a bad file name, a missing list, a missing variable and no unsigned APK → exit 1; an unknown option →
-exit 2; the variables taken from `.env`; `--ks-pass stdin` passed when standard input is not a terminal; `--phone` →
-`adb -d install -r ‹output›`; `--emulator set` → the emulator script called with `--install set`; the key-less
-pass-through without an `apksigner` call; no password in any stub's argument log. It runs in `build` and by hand.
+name, and whether `apksigner sign` writes a partial `--out` file and then sends `TERM` to the helper. Each case writes
+its own `app/build/outputs/apk/dev/output-metadata.json` in AGP's format. It covers:
+
+- a listed signer → output kept, "Signed … with …"; an unlisted signer → output deleted and the message of §5.2; two
+  signers; a failed alignment of the input (nothing signed) and of the output;
+- the input taken from `output-metadata.json`: with a stale `a.b.dev-logging-unsigned.apk` next to the named
+  `x.y.dev-nolog-unsigned.apk`, only the latter is signed and the stale one is deleted; with `--emulator set` and a
+  stale `x.y.dev-logging.apk` next to a key-less `localhost.keltkey.k1a2b3c4-logging.apk` that the metadata names, the
+  stale APK is deleted, `apksigner` is not called, and the emulator script is called with `--install set`;
+- a stale `.idsig` and a stale signed APK removed; an interrupted `apksigner sign` → exit 1 and neither the partial
+  output nor its `.idsig` left;
+- no `output-metadata.json`, one naming two APKs or a missing file, a package mismatch, a bad file name, a missing
+  list, a missing variable, two APK arguments without a terminal → exit 1; an unknown option and `--phone` with an
+  APK argument → exit 2;
+- the variables taken from `.env`; `KELTKEY_DEV_KEYSTORE_PASSWORD` in the environment and `KELTKEY_DEV_KEY_PASSWORD`
+  in `.env` → the warning of §5.2 step 2 for each, without the value, and the run continues; a commented
+  `# KELTKEY_DEV_KEY_PASSWORD=x` line → no warning;
+- `--ks-pass stdin` passed when standard input is not a terminal; `--phone` → `adb -d install -r ‹output›`;
+  `--emulator set` → the emulator script called with `--install set`; the key-less pass-through without an
+  `apksigner` call; no password in any stub's argument log.
+
+It runs in `build` and by hand.
 
 ### 10.4 The proof check (`check-signing-proof-test.py`)
 
@@ -778,7 +856,8 @@ for an empty list and for a deleted folder; `=-` with listed fingerprints; `=-` 
 malformed entry; lowercase fingerprints accepted; `SERVFAIL` and a `dig` exit status 9; file 404, 500, a redirect, a
 body over 65 536 bytes and invalid UTF-8; the parser of `dig` lines with `\"`, `\\` and `\065`. With the bundled list:
 the `is_public_suffix` cases of `PublicSuffixListTest`'s ASCII lists (the file names that test so they stay in step)
-and the registrable domains of §8.3, including `io.github` without one. With a temporary git repository: an added, a
+and the registrable domains of §8.3, including `io.github` without one, `com.my_site.keltkey` → `my-site.com` (the
+TXT lookup goes to `_keltkey-signing.my-site.com`) and `cn.xn__55qx5d.example.keltkey` → `example.xn--55qx5d.cn`. With a temporary git repository: an added, a
 changed and a deleted folder are found, a dot-file is ignored.
 
 ### 10.5 Local gate and integration
@@ -788,15 +867,20 @@ assembleDev`, with the environment of `keltkey-build-env.md`. Developer build: a
 `keytool` under `build/`, a scratch folder `app/signing-certificates/org.example.scratch.dev/` with its fingerprint (and
 `org.example.scratch/` empty), `APPLICATION_ID=org.example.scratch ./gradlew --no-daemon assembleDev testDevDebugUnitTest`,
 `apksigner verify` rejecting the unsigned output, then the helper with the passphrase on standard input signing it;
-with a second throwaway key the helper deletes its output. The scratch folder and the keys are deleted afterwards and
-never committed. CI integration is checks 353–356.
+with a second throwaway key the helper deletes its output. Then F9: with a signed `‹id›-logging.apk` and a non-zip
+`x-nolog.apk` in the dev folder, `assembleDev` again (`packageDev` up to date) passes `checkDevAssets`; with
+`LOGGING=off`: build, put a non-zip `x-logging.apk` into the folder, build again unchanged, and `checkDevNoLogging`
+and `checkDevAssets` pass. The
+scratch folder and the keys are deleted afterwards and never committed. CI integration is checks 353–356.
 
 ## 11. Documentation (M21, T21)
 
 - **`TECHNICAL.md`:**
   - *Building*: the Studio bullet describes the six run configurations of §6.1, that they sign in the Terminal tool
-    window, that Studio's Gradle sees `APPLICATION_ID` only from Studio's environment (start Studio from a shell
-    where it is exported), and that plain *Run ▶* works only for key-less builds; the command-line block shows the
+    window, that Studio's Gradle sees `APPLICATION_ID` only from Studio's environment (the two ways of §6.1:
+    start Studio from a shell where it is exported, or export it in the shell profile, which Studio started from the
+    Dock or a launcher loads; either way a change needs a restart of Studio), and that plain *Run ▶* works only for
+    key-less builds; the command-line block shows the
     unsigned output with `APPLICATION_ID` and `docs/scripts/sign-dev-apk.sh`.
   - *Getting an APK without building*: fork pull requests upload no APK; the `…-unsigned` artifacts are internal,
     kept one day and not installable.
@@ -808,7 +892,10 @@ never committed. CI integration is checks 353–356.
     the build table's CI column (signing job instead of check-signing.sh), the keytool block ("line for
     certificates.txt"), the CI paragraph (jobs `build`, `build-nolog`, `sign`, `sign-nolog`, `combine`; the run
     types of §7.3; the secrets only in the signing jobs), the caching paragraph, and a new *Local* paragraph: Gradle
-    never gets the dev key; sign with the helper; `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` only.
+    never gets the dev key; sign with the helper; `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` only; and
+    "Delete `KELTKEY_DEV_KEYSTORE_PASSWORD` and `KELTKEY_DEV_KEY_PASSWORD` from `.env` and from your shell profile.
+    `dotenvx run -- ./gradlew` and an exported variable hand them to Gradle and every plugin it runs; the helper warns
+    while one is set."
   - *Developer and signed builds*: `APPLICATION_ID` (only `localhost.` reserved; it chooses the developer build);
     *In GitHub*; *Certificate lists* (§3.4, M5, M6); *Build kinds* (key-less, developer, first run; no unlisted kind
     in Gradle; the signing steps reject an unlisted key); *At run time* (no refusal); *CI* (the signing job and its
@@ -817,28 +904,42 @@ never committed. CI integration is checks 353–356.
     `app.keltkey=‹fingerprint›` published before the pull request.
   - *Specs*: the row "| — | Post-build signing: Gradle never gets the dev key | `post-build-signing` |" after
     `pinned-list-updates`.
-- **`FORKING.md`:** step 1 (an app id in a domain you control, needed for the proof; `localhost.` reserved); steps 2–3
+- **`FORKING.md`:** step 1 (an app id that names a domain you control, needed for the proof; `localhost.` reserved;
+  "Write the domain's labels in reverse order and replace each `-` with `_`: `my-site.com` gives
+  `com.my_site.keltkey`." and the neutral sentence "The proof covers app ids, so a domain that cannot be written as an
+  app id cannot be used for one."); steps 2–3
   unchanged; step 4 (the keystore; `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` for the helper, no
-  passwords anywhere); step 5 (the folders `‹id›.dev/` and `‹id›/`, each `certificates.txt`; the helper's and the
-  signing job's message gives the line to add); a new step 6 (publish the proof: TXT record or file, the entry format,
-  `=-`, PR time only, remove after the merge, not a security boundary); step 7 (GitHub: the secrets reach only the
+  passwords anywhere; the deletion sentence of TECHNICAL.md's *Local* paragraph for `.env` and the shell profile, in
+  place of today's `export` lines of the two passwords); step 5 (the folders `‹id›.dev/` and `‹id›/`, each
+  `certificates.txt`; the helper's and the signing job's message gives the line to add); a new step 6 (publish the
+  proof: TXT record or file, the entry format, `=-`, PR time only, remove after the merge, not a security boundary;
+  and these sentences: "Each TXT string holds one entry; put several entries in separate strings or records, not in
+  one string." "The file is read without following redirects, so serve it at exactly
+  `https://‹domain›/.well-known/keltkey-signing.txt`." "On GitHub Pages, add an empty `.nojekyll` file (Jekyll skips
+  folders starting with `.`)."); step 7 (GitHub: the secrets reach only the
   signing jobs); a new step 8 (signing locally and in Studio); step 9 (the table without the alias and unlisted rows,
   with the unsigned developer build). Key-less local builds need none of this.
 - **`README.md`:** unchanged (§2).
 - **`.env.example`:** `APPLICATION_ID` (with it, dev builds are the unsigned developer build; see the helper),
   `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, then `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` "read only by
-  docs/scripts/sign-dev-apk.sh; Gradle never reads them; there is no password variable: apksigner asks for it", then
-  `LOGGING` as today.
+  docs/scripts/sign-dev-apk.sh; Gradle never reads them; there is no password variable: apksigner asks for it", the
+  two `KELTKEY_DEV_*_PASSWORD` lines removed and replaced by the comment "If your .env still sets
+  KELTKEY_DEV_KEYSTORE_PASSWORD or KELTKEY_DEV_KEY_PASSWORD, delete both lines: dotenvx run -- ./gradlew hands them to
+  Gradle and every plugin it runs.", then `LOGGING` as today.
 - **`.kiro/steering/keltkey-build-env.md`:** a section *Signing*: the gate is key-less; with `APPLICATION_ID` the dev
   APK is unsigned; sign it with the helper and a throwaway key under `build/`, never committed; no `KELTKEY_DEV_*`
   variable reaches Gradle.
-- **`TESTS.md`:** checks 353–362 with ⬜; for checks 281, 341 and 344, whose wording this change makes outdated, the
+- **`TESTS.md`:** checks 353–362 with ⬜; the *Summary* paragraph's list of open checks gains "and 353–362
+  (post-build signing, not run yet; 353–356 on GitHub before the merge, 357–361 by the maintainer, 362 after the
+  merge)"; for checks 281, 341 and 344, whose wording this change makes outdated, the
   current wording and a note "(changed by post-build-signing)", per `keltkey-specs.md`.
 
 ## 12. Security notes
 
 - No build job has a secret, so Gradle, its plugins, its dependencies and the setup-gradle cache never run where the
-  dev key is. Locally the key reaches only `apksigner`, through its prompt or standard input.
+  dev key is. Locally the key reaches only `apksigner`, through its prompt or standard input. A password variable left
+  over from the old setup in `.env` or a shell profile would still be in Gradle's environment; Gradle cannot warn
+  without reading it (M1), so the docs say to delete both (§11) and the helper warns while one is set (§5.2 step 2).
 - The signing job still signs whatever APK the build job produced for a branch of this repository. The app id check
   and the list check limit what it signs, and the list comes from the commit, not from the build job. A GitHub
   environment for the signing jobs is a later step.
@@ -857,12 +958,13 @@ never committed. CI integration is checks 353–356.
 |---|---|---|---|
 | F1 | AGP 9.5.3 creates no `installDev` and no `validateSigningDev` for the unsigned dev variant, and tests, lint, the R8 build without logging, `checkDevNoLogging` and `checkDevAssets` work with and without `APPLICATION_ID`; the unsigned APK fails `apksigner verify`. | verified before this spec (feasibility check) | — |
 | F2 | A Shell Script configuration with `EXECUTE_IN_TERMINAL` true runs in the Terminal tool window and can carry a before-launch Gradle task. | verified in the JetBrains sources before this spec | — |
-| F3 | `preDevBuild` precedes `assembleDev`, `testDevUnitTest` and `lintDev`, so `checkDevVariables` fails each with an invalid `APPLICATION_ID` and with a missing `.dev` folder. | run the three with `APPLICATION_ID=org.example.missing` | also wire `checkDevVariables` to the failing entry tasks |
-| F4 | apksigner 37.0.0 accepts `--alignment-preserved`, and `zipalign -c -P 16 -v 4` passes on its output. | the local gate's signing | drop `--alignment-preserved`; if the check still fails, stop and ask the maintainer |
+| F3 | `preDevBuild` precedes `assembleDev`, `testDevUnitTest` and `lintDev`, so `checkDevVariables` fails each with an invalid `APPLICATION_ID` and with a missing `.dev` folder. | run the three with `APPLICATION_ID=org.example.missing` | make `compileDevKotlin`, `testDevUnitTest` and `lintAnalyzeDev`, whichever did not fail, depend on `checkDevVariables` |
+| F4 | `zipalign -c -P 16 -v 4` passes on AGP's unsigned output; apksigner 37.0.0 accepts `--alignment-preserved`, and the same check passes on its output. | the local gate's signing | input check fails: stop and ask the maintainer; output check fails: drop `--alignment-preserved`, and if it still fails, stop and ask the maintainer |
 | F5 | GitHub accepts the YAML anchor and alias between `sign` and `sign-nolog`. | the pull request's first run | write the step list out twice, identical, with a comment saying they must stay identical |
-| F6 | The runner image has `/usr/local/lib/android/sdk/build-tools/37.0.0` with `apksigner`, `zipalign` and `aapt2`, and `dig` (image 20261122 lists build-tools 37.0.0 and `dnsutils`). | the first `sign` and proof runs | stop and ask the maintainer |
+| F6 | The runner image has `/usr/local/lib/android/sdk/build-tools/37.0.0` with `apksigner`, `zipalign` and `aapt2`, `keytool` on `PATH` (else `$JAVA_HOME/bin/keytool`), and `dig` (image 20261122 lists build-tools 37.0.0 and `dnsutils`). | the first `sign` and proof runs | `keytool` only under `$JAVA_HOME/bin`: call it there; anything else missing: stop and ask the maintainer |
 | F7 | `gh api` with `contents: read` reads a file at the pull request merge commit `GITHUB_SHA`. | check 354 | stop and ask |
 | F8 | `aapt2 dump packagename` exists in build-tools 37.0.0. | the local gate | use `aapt2 dump badging` and its `package: name='…'` |
+| F9 | `variant.artifacts.getBuiltArtifactsLoader().load(…)` in AGP 9.5.3 lists exactly Gradle's APK, so `checkDevAssets` and `checkDevNoLogging` pass with a non-zip `x-nolog.apk` next to it while `packageDev` is up to date. | the local gate (§10.5) | stop and ask the maintainer |
 
 ## 14. Manual checks
 
