@@ -198,9 +198,10 @@ the authority.
    No migration note SHALL be added (M24).
 4. `TECHNICAL.md`'s *Specs* table SHALL have one row for this spec; `TESTS.md` and `device-test.md` SHALL hold checks
    353–362.
-5. `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_PASSWORD` and `KELTKEY_DEV_KEYSTORE_BASE64` SHALL appear only as
-   the secret names of the CI signing jobs: in the jobs `sign` and `sign-nolog`, and where `FORKING.md` and
-   `TECHNICAL.md` list the repository secrets to create for them.
+5. `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_PASSWORD` and `KELTKEY_DEV_KEYSTORE_BASE64` SHALL appear,
+   outside earlier specs and the historical check texts of `TESTS.md`, only as the secret names of the CI signing
+   jobs: in the jobs `sign` and `sign-nolog`, and where `FORKING.md` and `TECHNICAL.md` tell how to create those
+   repository secrets (including the `base64` comment of `TECHNICAL.md`'s keytool block).
 
 ## Non-functional requirements
 

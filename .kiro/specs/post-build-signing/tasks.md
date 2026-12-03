@@ -33,8 +33,8 @@ scratch list folder is committed. Every Gradle call uses the environment of `kel
   - `git grep -n 'invalid\.keltkey\|HAS_DEV_KEY' -- ':!.kiro/specs' ':!TESTS.md'` prints nothing (TESTS.md keeps
     check 344's historical wording next to its note);
   - `git grep -nE 'KELTKEY_DEV_(KEYSTORE_PASSWORD|KEY_PASSWORD|KEYSTORE_BASE64)' -- ':!.kiro/specs' ':!TESTS.md'`
-    matches only the jobs `sign` and `sign-nolog` of `.github/workflows/build-apk.yml` and the lists of repository
-    secrets in FORKING.md step 7 and TECHNICAL.md (M24); TESTS.md keeps the historical wording of its earlier checks;
+    matches only the jobs `sign` and `sign-nolog` of `.github/workflows/build-apk.yml`, the lists of repository
+    secrets in FORKING.md step 7 and TECHNICAL.md, and the `base64` comment of TECHNICAL.md's keytool block (M24); TESTS.md keeps the historical wording of its earlier checks;
   - `.env.example` has no password line, and TECHNICAL.md's *Local* bullet and FORKING.md step 4 have the passphrase
     sentence of design §11; no migration note is added (M24).
 

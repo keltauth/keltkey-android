@@ -653,6 +653,8 @@ on:
       - ".github/workflows/signing-certificates.yml"
       - ".github/workflows/check-signing-proof.py"
       - ".github/workflows/check-signing-proof-test.py"
+      - "app/src/main/res/raw/public_suffix_list.dat"
+      - "app/src/test/java/app/keltkey/verification/PublicSuffixListTest.kt"
 
 permissions: {}
 
@@ -675,7 +677,8 @@ jobs:
         run: python3 .github/workflows/check-signing-proof.py HEAD^1 HEAD
 ```
 
-A pull request that changes only the check's files has no changed folder and passes after the test.
+A pull request that changes only the check's files or the bundled list has no changed folder and passes after the
+test.
 
 ### 8.2 The script (T18)
 
@@ -896,7 +899,7 @@ scratch folder and the keys are deleted afterwards and never committed. CI integ
     recognised ids of §6.2.
   - *Dev and release builds*: the ids and names (developer build = `APPLICATION_ID` set; `localhost.keltkey.pr‹n›…`),
     the build table's CI column (signing job instead of check-signing.sh), the keytool block ("line for
-    certificates.txt"), the CI paragraph (jobs `build`, `build-nolog`, `sign`, `sign-nolog`, `combine`; the run
+    certificates.txt"; its `base64` comment naming the `KELTKEY_DEV_KEYSTORE_BASE64` secret stays, R10.5), the CI paragraph (jobs `build`, `build-nolog`, `sign`, `sign-nolog`, `combine`; the run
     types of §7.3; the secrets only in the signing jobs), the caching paragraph, and today's *Local* bullet (which
     exports both passwords and `APPLICATION_ID`) is replaced by: Gradle never gets the dev key; sign with the
     helper; `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` only; "Signing needs the SDK's build-tools 37.0.0
@@ -914,19 +917,31 @@ scratch folder and the keys are deleted afterwards and never committed. CI integ
 - **`FORKING.md`:** step 1 (an app id that names a domain you control, needed for the proof; `localhost.` reserved;
   "Write the domain's labels in reverse order and replace each `-` with `_`: `my-site.com` gives
   `com.my_site.keltkey`." and the neutral sentence "The proof covers app ids, so a domain that cannot be written as an
-  app id cannot be used for one."); steps 2–3
-  unchanged; step 4 (the keystore; `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` for the helper, no
-  password variable; the passphrase sentence of TECHNICAL.md's *Local* bullet in place of today's `export` lines of
-  the two passwords, which are removed); step 5 (the folders `‹id›.dev/` and `‹id›/`, each
+  app id cannot be used for one."; its "(step 6)" becomes "(step 7)", and "A build signed with your own key and every
+  release build fail without it." becomes "Without it, dev builds are key-less builds, and release builds fail.");
+  step 2 unchanged; step 3 unchanged except its step reference, "(step 6)" becoming "(step 7)"; step 4 (the keystore;
+  the keytool comment `# line for debug.txt` becomes `# line for certificates.txt`; the default-debug-key paragraph
+  becomes "Never use the default debug key (`~/.android/debug.keystore`, alias `androiddebugkey`) as your dev key:
+  Gradle signs key-less builds with it, so it would reach Gradle."; the lead-in "Locally, export the four variables
+  (all four or none):" becomes "For the helper, set the keystore file and alias (no password):", followed by the two
+  `export` lines of `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` and the passphrase sentence of
+  TECHNICAL.md's *Local* bullet; the `export` lines of the two passwords are removed); step 5 (the folders `‹id›.dev/` and `‹id›/`, each
   `certificates.txt`; the helper's and the signing job's message gives the line to add); a new step 6 (publish the
   proof: TXT record or file, the entry format, `=-`, PR time only, remove after the merge, not a security boundary;
   and these sentences: "Each TXT string holds one entry; put several entries in separate strings or records, not in
   one string." "The file is read without following redirects, so serve it at exactly
   `https://‹domain›/.well-known/keltkey-signing.txt`." "On GitHub Pages, add an empty `.nojekyll` file (Jekyll skips
-  folders starting with `.`)."); step 7 (GitHub: the secrets reach only the
-  signing jobs); a new step 8 (signing locally and in Studio, with the sentence "Signing needs the SDK's build-tools 37.0.0
-  (`sdkmanager "build-tools;37.0.0"`, or Studio's SDK Manager); key-less builds do not."); step 9 (the table without the alias and unlisted rows,
-  with the unsigned developer build). Key-less local builds need none of this.
+  folders starting with `.`)."); step 7 (GitHub, today's step 6: the secrets reach only the
+  signing jobs; the sentence "Until all seven are set, …" becomes "Until the three variables are set, every push and
+  manual run fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See
+  FORKING.md.", and a pull request from a branch of your fork fails there too when `APPLICATION_ID` is set but
+  `DEVELOPER_NAME` or `DEVELOPER_EMAIL` is not. Until the four secrets are set, the signing jobs `sign` and
+  `sign-nolog` fail on pushes and manual runs with "Missing repository secrets: ‹names›. See FORKING.md."; on pull
+  requests they skip signing with a notice." (T13, M16, §7.2 step 1)); a new step 8 (signing locally and in Studio, with the sentence "Signing needs the SDK's build-tools 37.0.0
+  (`sdkmanager "build-tools;37.0.0"`, or Studio's SDK Manager); key-less builds do not."); step 9 (today's step 7: the table without the alias and unlisted rows,
+  with the unsigned developer build; the bullet "**An unlisted own key fails the build**, locally and in CI, with the
+  message of step 5." becomes "**An unlisted key is never used for signing:** the build succeeds, but the helper and
+  the signing job refuse to sign, with the message of step 5."). Key-less local builds need none of this.
 - **`README.md`:** unchanged (§2).
 - **`.env.example`:** `APPLICATION_ID` (with it, dev builds are the unsigned developer build; see the helper),
   `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, then `KELTKEY_DEV_KEYSTORE_FILE` and `KELTKEY_DEV_KEY_ALIAS` "read only by
