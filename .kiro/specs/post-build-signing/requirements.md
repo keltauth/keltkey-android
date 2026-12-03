@@ -90,6 +90,8 @@ the authority.
    with `info_build_key` if it is not empty, and the origin alone otherwise.
 4. WHEN the app shows the policy, THEN the build line SHALL be the origin alone, as today.
 5. No string SHALL be added or changed.
+6. The contexts of `info_build` and `info_build_key` in `i18n/TRANSLATION_KEYS.md` SHALL say that the key hash is
+   shown in every build that shows the stub; no catalog folder SHALL change.
 
 ### Requirement 4: Local signing helper (M10, M24)
 
@@ -191,8 +193,11 @@ the authority.
    `DEVELOPER_EMAIL`, `LOGGING`, `PR_NUMBER` and `PR_HEAD_SHA`.
 2. `docs/scripts/emulator-tee-bypass.sh` SHALL recognise `localhost.keltkey.pr‹n›.k‹khash7›` and the developer builds of
    every folder whose name ends in `.dev`, and say to run the helper when only an unsigned APK exists.
-3. `FORKING.md`, `TECHNICAL.md`, `.env.example` and `.kiro/steering/keltkey-build-env.md` SHALL describe the new
-   behaviour with no contradiction left; `README.md` changes only where it describes signing or installation.
+3. `FORKING.md`, `TECHNICAL.md`, `TESTS.md`, `.env.example`, `.kiro/steering/keltkey-build-env.md`,
+   `i18n/TRANSLATION_KEYS.md`, `tools/test-apps/README.md` and the comments of the changed scripts, workflows and run
+   configurations SHALL describe the new behaviour with no contradiction left; every line that the search of design
+   §11.9 finds SHALL be changed as design §11 says, or stay because it is still true. `README.md` changes only where
+   it describes signing or installation.
    `.env.example` SHALL have no password line, and `TECHNICAL.md` and `FORKING.md` SHALL say that the passphrase is
    typed at the helper's prompt or piped through standard input and never stored in `.env` or the shell environment.
    No migration note SHALL be added (M24).

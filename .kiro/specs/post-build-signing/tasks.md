@@ -28,19 +28,22 @@ scratch list folder is committed. Every Gradle call uses the environment of `kel
   R10.1)
 - [ ] 9. **The proof check** — `signing-certificates.yml` (§8.1), `check-signing-proof.py` (§8.2–§8.6) and
   `check-signing-proof-test.py` (§10.4). (M18, M19, M23, T17–T20; R9.1–R9.5; acceptance criterion 3)
-- [ ] 10. **Documentation** — `TECHNICAL.md`, `FORKING.md`, `.env.example` and `keltkey-build-env.md` per design §11;
-  `README.md` stays unchanged. Afterwards:
+- [ ] 10. **Documentation** — `FORKING.md` (the text of design §11.2 with the table of §11.1), `TECHNICAL.md` (§11.3),
+  `.env.example` and `keltkey-build-env.md` (§11.5), `i18n/TRANSLATION_KEYS.md` and `tools/test-apps/README.md`
+  (§11.6), and the comments of §11.7; `README.md` stays unchanged. Afterwards:
+  - the search of design §11.9, run on the branch (with `HEAD` instead of `origin/main`), prints only lines that
+    §11 gives as new text or lists as staying;
   - `git grep -n 'invalid\.keltkey\|HAS_DEV_KEY' -- ':!.kiro/specs' ':!TESTS.md'` prints nothing (TESTS.md keeps
     check 344's historical wording next to its note);
   - `git grep -nE 'KELTKEY_DEV_(KEYSTORE_PASSWORD|KEY_PASSWORD|KEYSTORE_BASE64)' -- ':!.kiro/specs' ':!TESTS.md'`
     matches only the jobs `sign` and `sign-nolog` of `.github/workflows/build-apk.yml`, the lists of repository
     secrets in FORKING.md step 7 and TECHNICAL.md, and the `base64` comment of TECHNICAL.md's keytool block (M24); TESTS.md keeps the historical wording of its earlier checks;
   - `.env.example` has no password line, and TECHNICAL.md's *Local* bullet and FORKING.md step 4 have the passphrase
-    sentence of design §11; no migration note is added (M24).
+    sentence of design §11.2 and §11.3; no migration note is added (M24).
 
-  (M21, M24, T21; R5.3, R9.6, R10.3, R10.5)
-- [ ] 11. **Tests log** — checks 353–362 in `TESTS.md` with ⬜, and the notes for checks 281, 341 and 344 (design
-  §11). (M22; R10.4)
+  (M9, M21, M24, T21; R3.6, R5.3, R9.6, R10.3, R10.5)
+- [ ] 11. **Tests log** — design §11.4: checks 353–362 in `TESTS.md` with ⬜, the *Summary* sentence, and the notes
+  for checks 281, 282, 284, 285, 341 and 344. (M22; R10.3, R10.4)
 - [ ] 12. **Local gate** — design §10.5: the key-less gate, the developer build with a throwaway key and scratch list
   (F4, F8), the helper's rejection with a second key, the APK checks with a foreign file in the dev folder (F9), `docs/scripts/sign-dev-apk-test.sh`,
   `python3 .github/workflows/check-signing-proof-test.py`; then delete the scratch folder and keys;
