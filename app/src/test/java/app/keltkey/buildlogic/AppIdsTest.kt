@@ -31,7 +31,7 @@ class AppIdsTest {
         assertEquals("APPLICATION_ID $RESERVED_RULE", appIdProblem("localhost.x"))
         assertEquals("it $RESERVED_RULE", folderNameProblem("localhost.keltkey.k1a2b3c4"))
         assertNull(appIdProblem("invalid.x"))
-        assertNull(folderNameProblem("invalid.keltkey"))
+        assertNull(folderNameProblem("invalid.example"))
         assertNull(appIdProblem("localhostx.keltkey"))
     }
 
