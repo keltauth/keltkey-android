@@ -7,20 +7,18 @@ import java.io.File
 
 /**
  * The `BuildConfig` fields of signed-build-policy T3 and fork-ready-builds T10, against the environment this test runs
- * in (fork-ready-builds design §9): the developer values as given after trimming (signed-build-policy M11), the debug
- * list of `APPLICATION_ID`'s folder for an own key and none for a key-less build, the key hash of a key-less build
- * (fork-ready-builds M8), the build id of signed-build-policy M19, and `LOGGING` of release-without-logging T2.
+ * in (fork-ready-builds design §9): the developer values as given after trimming (signed-build-policy M11), the list of
+ * `‹APPLICATION_ID›.dev/` for a developer build and none for a key-less build (post-build-signing M4, T7), the key hash
+ * of a key-less build (fork-ready-builds M8), the build id of signed-build-policy M19, and `LOGGING` of
+ * release-without-logging T2.
  */
 class BuildConfigTest {
 
     /** The value the build injects for [name]: trimmed, "" when unset or blank (signed-build-policy §4.1). */
     private fun expected(name: String): String = System.getenv(name)?.trim().orEmpty()
 
-    /** An own key (fork-ready-builds requirements glossary): all four variables set, alias not `androiddebugkey`. */
-    private val ownKey: Boolean =
-        listOf("KELTKEY_DEV_KEYSTORE_FILE", "KELTKEY_DEV_KEYSTORE_PASSWORD", "KELTKEY_DEV_KEY_ALIAS", "KELTKEY_DEV_KEY_PASSWORD")
-            .all { !System.getenv(it).isNullOrBlank() } &&
-            !System.getenv("KELTKEY_DEV_KEY_ALIAS").equals("androiddebugkey", ignoreCase = true)
+    /** A developer build (post-build-signing M2): `APPLICATION_ID` is set. */
+    private val developerBuild: Boolean = expected("APPLICATION_ID").isNotEmpty()
 
     @Test
     fun developerValuesAreTheTrimmedVariables() {
@@ -29,12 +27,12 @@ class BuildConfigTest {
     }
 
     @Test
-    fun policyCertificatesAreTheDebugListOfAnOwnKey() {
-        if (!ownKey) {
+    fun policyCertificatesAreTheDevListOfADeveloperBuild() {
+        if (!developerBuild) {
             assertEquals("", BuildConfig.POLICY_CERTIFICATES)
             return
         }
-        val file = File("signing-certificates/${expected("APPLICATION_ID")}/debug.txt")
+        val file = File("signing-certificates/${expected("APPLICATION_ID")}.dev/certificates.txt")
         assertTrue("missing file ${file.path}", file.isFile)
         val listed = file.readLines().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }
             .map { it.replace(":", "").lowercase() }
@@ -43,7 +41,7 @@ class BuildConfigTest {
 
     @Test
     fun signingKeyIdIsTheKeyHashOfAKeyLessBuild() {
-        if (ownKey) {
+        if (developerBuild) {
             assertEquals("", BuildConfig.SIGNING_KEY_ID)
         } else {
             assertTrue("SIGNING_KEY_ID \"${BuildConfig.SIGNING_KEY_ID}\"", Regex("^[0-9a-f]{7}$").matches(BuildConfig.SIGNING_KEY_ID))

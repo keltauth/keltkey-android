@@ -1,0 +1,4 @@
+# SHA-256 fingerprints of the signing certificates whose builds of app.keltkey show the privacy policy
+# (post-build-signing M4). One per line in Play Console format: 32 uppercase hex bytes separated by colons.
+# Lines starting with # are comments. A change needs the proof of possession (FORKING.md).
+# Empty until the first Play upload; see TECHNICAL.md, Release procedure (Google Play).
