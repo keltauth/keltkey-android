@@ -61,6 +61,8 @@ env_file_value() {
 
 # apksigner sign INPUT to OUTPUT (post-build-signing T15). On a terminal apksigner asks for the passphrase itself;
 # otherwise it reads it from standard input. For PKCS12 the key password is the store password, which it tries first.
+# SIGN_FLAGS is split into its words on purpose.
+# shellcheck disable=SC2086
 sign_apk() {
     if [ -t 0 ]; then
         "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$alias" $SIGN_FLAGS --out "$2" "$1"

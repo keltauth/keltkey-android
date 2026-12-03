@@ -32,6 +32,7 @@ find_sdk() {
             break
         fi
     done | grep . && return 0
+    # shellcheck disable=SC2088
     echo "Android SDK not found. Looked in \$ANDROID_HOME (${ANDROID_HOME:-unset}), in sdk.dir of" \
         "$ROOT/local.properties ($(sdk_dir_property | grep . || echo not set)), in ~/Library/Android/sdk and in" \
         "~/Android/Sdk. Install the Android SDK or set ANDROID_HOME." >&2

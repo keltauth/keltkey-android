@@ -58,9 +58,8 @@ on_exit() {
 trap on_exit EXIT
 trap 'exit 130' INT TERM
 
-# 3. A key-less build: no signing secret and no build variable reaches Gradle.
-unset KELTKEY_DEV_KEYSTORE_FILE KELTKEY_DEV_KEYSTORE_PASSWORD KELTKEY_DEV_KEY_ALIAS KELTKEY_DEV_KEY_PASSWORD \
-  APPLICATION_ID DEVELOPER_NAME DEVELOPER_EMAIL LOGGING PR_NUMBER PR_HEAD_SHA
+# 3. A key-less build: no build variable reaches Gradle.
+unset APPLICATION_ID DEVELOPER_NAME DEVELOPER_EMAIL LOGGING PR_NUMBER PR_HEAD_SHA
 
 # --refresh-dependencies: with a warm Gradle cache, Gradle reuses parsed POMs and reads no imported BOM or parent POM
 # again, so without it the file would lack entries that a build with an empty Gradle home needs.

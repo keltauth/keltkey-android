@@ -27,18 +27,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Secrets are passed directly; GitHub decides which run gets them (dependency-verification M15): a pull_request run
-  # from a fork gets none, also after approval and on a re-run; a run Dependabot triggers gets only Dependabot secrets,
-  # and that store stays empty. A run the maintainer triggers on a Dependabot pull request gets the dev key (M16); a
-  # re-run keeps the privileges of the run's original actor. HAS_DEV_KEY tells the steps whether this run has the
-  # keystore secret (M17); a step can overwrite it through GITHUB_ENV, which is acceptable because it gates no secret.
+  # No build job references a secret (post-build-signing M14): Gradle, its plugins and the cache never run where the
+  # dev key is. Only the signing jobs sign and sign-nolog get the four KELTKEY_DEV_* secrets (post-build-signing
+  # M15). GitHub decides which run gets them (dependency-verification M15): a pull_request run from a fork gets none
+  # and no variables, also after approval and on a re-run; a run Dependabot triggers gets only Dependabot secrets, and
+  # that store stays empty. A run the maintainer triggers on a Dependabot pull request gets the dev key in its signing
+  # jobs (dependency-verification M16); a re-run keeps the privileges of the run's original actor. vars.APPLICATION_ID
+  # decides whether a run builds the developer build.
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager and check-signing.sh (signed-build-policy T12)
+      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager; the signing jobs use the same version at its preinstalled path (post-build-signing M15)
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
-      HAS_DEV_KEY: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -55,44 +56,36 @@ jobs:
         run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
 
       # basic: the open-source cache on the GitHub Actions cache. The default provider, enhanced, loads the proprietary
-      # gradle-actions-caching library into this job, which later gets the signing secrets.
+      # gradle-actions-caching library, and code that cannot be checked does not run in CI.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
         with:
           cache-provider: basic
 
-      # A wrong checksum must fail the build (dependency-verification M21, T19). Before the dev keystore is decoded.
+      # A wrong checksum must fail the build (dependency-verification M21, T19).
       - name: Verification canary
         run: .github/workflows/verification-canary.sh
 
-      # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14). On a pull request only when
-      # the run has the keystore secret (dependency-verification M17, T10).
+      # The local signing helper with stub tools (post-build-signing T10).
+      - name: Test the signing helper
+        run: docs/scripts/sign-dev-apk-test.sh
+
+      # Fails early, naming every missing variable (fork-ready-builds M14). On a pull request only when APPLICATION_ID
+      # is set (post-build-signing T13).
       - name: Check the configuration
-        if: github.event_name != 'pull_request' || env.HAS_DEV_KEY == 'true'
+        if: github.event_name != 'pull_request' || env.APPLICATION_ID != ''
         env:
-          KELTKEY_DEV_KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
-          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
         run: .github/workflows/check-config.sh
 
-      - name: Decode dev keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
-        run: .github/workflows/decode-keystore.sh
-
       # A key-less build creates the default debug keystore first, so the build gets its app id from it
       # (fork-ready-builds M11).
       - name: Prepare the debug keystore
-        if: env.HAS_DEV_KEY != 'true'
+        if: env.APPLICATION_ID == ''
         run: ./gradlew --no-daemon prepareDebugKeystore
 
       - name: Build, test and lint
         env:
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
-          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
           # Configuration variables; empty on fork pull requests, which build key-less and upload no APK (dependency-verification M15).
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
@@ -101,25 +94,16 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           # The dev build with logging; unit tests and lint run only on it (release-without-logging M24).
           LOGGING: "on"
-        # Every Gradle call in this job runs with --no-daemon, so no Gradle process keeps the signing secrets in its
-        # environment after its step.
+        # Every Gradle call in this job runs with --no-daemon, so no Gradle process is left running after its step.
         run: ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug
 
-      # Prints the APK's certificate to the job summary and fails before the upload when the lists do not fit the key
-      # (signed-build-policy M12, M13, T11, T13).
-      - name: Check the signing certificate
-        env:
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
-          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
-          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
-        run: .github/workflows/check-signing.sh
-
+      # The unsigned developer build for sign (post-build-signing T13): internal, kept one day, not installable.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: env.HAS_DEV_KEY == 'true'
+        if: env.APPLICATION_ID != ''
         with:
-          name: keltkey-dev-logging-apk
-          path: app/build/outputs/apk/dev/*.apk
+          name: keltkey-dev-logging-unsigned
+          path: app/build/outputs/apk/dev/*-unsigned.apk
+          retention-days: 1
           if-no-files-found: error
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -133,21 +117,16 @@ jobs:
             build/reports/dependency-verification/
           if-no-files-found: ignore
 
-      - name: Remove dev keystore
-        if: always()
-        run: rm -f "$RUNNER_TEMP/keltkey-dev.jks"
-
   # The dev build without logging (release-without-logging M28), in parallel to build: on pushes to the stable branches
-  # and on manual runs with LOGGING off. Never on pull requests. HAS_DEV_KEY is for check-signing.sh
-  # (dependency-verification M17); the canary runs only in build, which builds the same commit in the same run.
+  # and on manual runs with LOGGING off. Never on pull requests. The canary runs only in build, which builds the same
+  # commit in the same run.
   build-nolog:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.LOGGING == 'off')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager and check-signing.sh (signed-build-policy T12)
+      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager; the signing jobs use the same version at its preinstalled path (post-build-signing M15)
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
-      HAS_DEV_KEY: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -168,46 +147,29 @@ jobs:
         with:
           cache-provider: basic
 
-      # Fails early, naming every missing secret and variable (fork-ready-builds M14, T14).
+      # Fails early, naming every missing variable (fork-ready-builds M14).
       - name: Check the configuration
         env:
-          KELTKEY_DEV_KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
-          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
         run: .github/workflows/check-config.sh
 
-      - name: Decode dev keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
-        run: .github/workflows/decode-keystore.sh
-
       # assembleDev without logging runs the code scan checkDevNoLogging (release-without-logging M22, T5).
       - name: Build without logging
         env:
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
-          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
           LOGGING: "off"
         # --no-daemon, as in build.
         run: ./gradlew --no-daemon assembleDev
 
-      - name: Check the signing certificate
-        env:
-          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
-          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
-          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
-          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
-        run: .github/workflows/check-signing.sh
-
+      # The unsigned developer build for sign-nolog (post-build-signing T13): internal, kept one day, not installable.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: env.APPLICATION_ID != ''
         with:
-          name: keltkey-dev-nolog-apk
-          path: app/build/outputs/apk/dev/*.apk
+          name: keltkey-dev-nolog-unsigned
+          path: app/build/outputs/apk/dev/*-unsigned.apk
+          retention-days: 1
           if-no-files-found: error
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -217,13 +179,332 @@ jobs:
           path: app/build/reports/checkDevNoLogging.txt
           if-no-files-found: ignore
 
-      - name: Remove dev keystore
+  # Signs the developer build of build (post-build-signing M15). The only jobs with the dev key: no checkout, no
+  # Gradle, no cache and no third-party action, so no file of the checked-out tree and no build code runs where the
+  # key is. That is why the signing logic is inline here and not a script next to the workflow (it overrides
+  # signed-build-policy M12). The lists come from the run's commit through the API, never from the build's artifact.
+  sign:
+    needs: build
+    if: vars.APPLICATION_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      VARIANT: logging
+      BUILD_TOOLS: /usr/local/lib/android/sdk/build-tools/37.0.0   # preinstalled on the runner image; pinned
+      APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+      DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+      DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+      EVENT_NAME: ${{ github.event_name }}
+    steps: &sign-steps
+      # A pull request run without the secrets leaves its APK unsigned; any other run needs all four
+      # (post-build-signing M16). Prints only the names of blank secrets, never a value.
+      - name: Check the signing secrets
+        id: secrets
+        env:
+          KELTKEY_DEV_KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
+          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
+        run: |
+          missing=()
+          for name in KELTKEY_DEV_KEYSTORE_BASE64 KELTKEY_DEV_KEYSTORE_PASSWORD KELTKEY_DEV_KEY_ALIAS \
+            KELTKEY_DEV_KEY_PASSWORD; do
+            value="${!name:-}"
+            if [ -z "${value//[[:space:]]/}" ]; then missing+=("$name"); fi
+          done
+          names="$(IFS=,; echo "${missing[*]:-}")"
+          names="${names//,/, }"
+          if [ "${#missing[@]}" -eq 0 ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = pull_request ]; then
+            echo "::notice::This pull request run has no dev key ($names); its APK stays unsigned."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Missing repository secrets: $names. See FORKING.md."
+            exit 1
+          fi
+
+      # The tools are not installed by this job; image contents change, so a missing one fails here.
+      - name: Check the tools and the app id
+        if: steps.secrets.outputs.skip == 'false'
+        run: |
+          for tool in apksigner zipalign aapt2; do
+            if [ ! -x "$BUILD_TOOLS/$tool" ]; then
+              echo "::error::$BUILD_TOOLS/$tool is missing on this runner image."
+              exit 1
+            fi
+          done
+          if ! command -v keytool > /dev/null && [ ! -x "${JAVA_HOME:-/nonexistent}/bin/keytool" ]; then
+            echo "::error::keytool is missing on this runner image (neither on PATH nor in \$JAVA_HOME/bin)."
+            exit 1
+          fi
+          # APPLICATION_ID goes into a URL and file names.
+          if ! [[ "$APPLICATION_ID" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$ ]]; then
+            echo "::error::APPLICATION_ID is not an app id."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: steps.secrets.outputs.skip == 'false'
+        with:
+          name: keltkey-dev-${{ env.VARIANT }}-unsigned
+          path: unsigned
+
+      # Both lists of APPLICATION_ID at the run's commit. A missing release folder is reported, not an error.
+      - name: Read the certificate lists
+        if: steps.secrets.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p lists
+          for name in "$APPLICATION_ID.dev" "$APPLICATION_ID"; do
+            path="app/signing-certificates/$name/certificates.txt"
+            if gh api -H "Accept: application/vnd.github.raw+json" \
+              "repos/$GITHUB_REPOSITORY/contents/$path?ref=$GITHUB_SHA" > "lists/$name.txt" 2> lists/error.txt; then
+              echo "Read $path at $GITHUB_SHA."
+            elif [ "$name" = "$APPLICATION_ID" ] && grep -q 'HTTP 404' lists/error.txt; then
+              rm -f "lists/$name.txt"
+              echo "No folder app/signing-certificates/$name at $GITHUB_SHA."
+            else
+              echo "::error::Could not read $path at $GITHUB_SHA: $(cat lists/error.txt)"
+              exit 1
+            fi
+          done
+
+      - name: Decode the dev keystore
+        if: steps.secrets.outputs.skip == 'false'
+        env:
+          KELTKEY_DEV_KEYSTORE_BASE64: ${{ secrets.KELTKEY_DEV_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$KELTKEY_DEV_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/keltkey-dev.jks"
+          echo "Dev keystore decoded."
+
+      # The checks of post-build-signing M15 in order; the job summary and the fingerprint's log line are written also
+      # when one fails, and a failure deletes the signed APK, so nothing is uploaded.
+      - name: Sign and check
+        if: steps.secrets.outputs.skip == 'false'
+        env:
+          KELTKEY_DEV_KEYSTORE_PASSWORD: ${{ secrets.KELTKEY_DEV_KEYSTORE_PASSWORD }}
+          KELTKEY_DEV_KEY_ALIAS: ${{ secrets.KELTKEY_DEV_KEY_ALIAS }}
+          KELTKEY_DEV_KEY_PASSWORD: ${{ secrets.KELTKEY_DEV_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          keystore="$RUNNER_TEMP/keltkey-dev.jks"
+          id="$APPLICATION_ID.dev"
+          input="$id-$VARIANT-unsigned.apk"
+          output="signed/$id-$VARIANT.apk"
+          dev_list="app/signing-certificates/$id/certificates.txt"
+
+          # The line rule of the build: trimmed, without comments and blank lines.
+          read_list() { sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' "$1" | grep -vE '^(#|$)' || true; }
+          # The CN values of a DN, one per line. apksigner prints the DN in RFC 1779 style ("C=US, O=Android,
+          # CN=Android Debug"): attributes separated by "," or "+", a value with special characters in double quotes
+          # with \" and \\ escaped; a backslash escape outside quotes is read as well.
+          dn_cns() {
+            awk '{
+              s = $0; n = length(s); i = 1
+              while (i <= n) {
+                key = ""
+                while (i <= n && (c = substr(s, i, 1)) != "=") { key = key c; i++ }
+                i++
+                while (i <= n && substr(s, i, 1) == " ") i++
+                val = ""
+                if (substr(s, i, 1) == "\"") {
+                  i++
+                  while (i <= n && (c = substr(s, i, 1)) != "\"") {
+                    if (c == "\\") { i++; c = substr(s, i, 1) }
+                    val = val c; i++
+                  }
+                  while (i <= n && (c = substr(s, i, 1)) != "," && c != "+") i++
+                } else {
+                  while (i <= n && (c = substr(s, i, 1)) != "," && c != "+") {
+                    if (c == "\\") { i++; c = substr(s, i, 1) }
+                    val = val c; i++
+                  }
+                  sub(/ +$/, "", val)
+                }
+                i++
+                gsub(/^ +| +$/, "", key)
+                if (toupper(key) == "CN") print val
+              }
+            }'
+          }
+          # A value as a Markdown code span in a table cell: the fence is longer than any backtick run in it, | is
+          # escaped.
+          code_cell() {
+            local fence='`' span
+            while [[ "$1" == *"$fence"* ]]; do fence+='`'; done
+            if [ "$fence" = '`' ]; then span="$fence$1$fence"; else span="$fence $1 $fence"; fi
+            printf '%s' "${span//|/\\|}"
+          }
+
+          # Known before any check: the release list and the developer variables.
+          if [ ! -f "lists/$APPLICATION_ID.txt" ]; then
+            release="no folder"
+          else
+            release_count="$(read_list "lists/$APPLICATION_ID.txt" | grep -c . || true)"
+            if [ "$release_count" -eq 0 ]; then
+              release="empty: release builds show the stub until the Play app signing fingerprints are added (TECHNICAL.md, *Release procedure*)"
+            else
+              release="$release_count fingerprints"
+            fi
+          fi
+          unset_names=()
+          for name in DEVELOPER_NAME DEVELOPER_EMAIL; do
+            value="${!name:-}"
+            if [ -z "${value//[[:space:]]/}" ]; then unset_names+=("$name"); fi
+          done
+          unset_list="$(IFS=,; echo "${unset_names[*]:-}")"
+          unset_list="${unset_list//,/, }"
+          if [ "${#unset_names[@]}" -eq 0 ]; then developer="both set"; else developer="not set: $unset_list"; fi
+
+          fingerprint=""
+          cn_cell="—"
+          on_list="—"
+          signed_with=""
+          reason=""
+          write_summary() {
+            local status=$?
+            if [ "$status" -ne 0 ]; then rm -rf signed; fi
+            if [ -z "$signed_with" ]; then signed_with="— (not signed: ${reason:-the job failed})"; fi
+            local fingerprint_cell="—"
+            if [ -n "$fingerprint" ]; then fingerprint_cell="\`$fingerprint\`"; fi
+            {
+              echo "### Signing certificate of $(basename "$output")"
+              echo "| | |"
+              echo "|---|---|"
+              echo "| Certificate CN | $cn_cell |"
+              echo "| SHA-256 (Play Console format) | $fingerprint_cell |"
+              echo "| Signed with | $signed_with |"
+              echo "| On the list $dev_list | $on_list |"
+              echo "| Release list | $release |"
+              echo "| Developer variables | $developer |"
+            } >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$fingerprint" ]; then
+              echo "Signing certificate SHA-256 (Play Console format): $fingerprint"
+            fi
+          }
+          trap write_summary EXIT
+          fail() {
+            reason="$1"
+            echo "::error::$1"
+            exit 1
+          }
+
+          # 1. The artifact holds exactly the developer build of APPLICATION_ID.
+          shopt -s nullglob
+          files=(unsigned/*)
+          shopt -u nullglob
+          if [ "${#files[@]}" -ne 1 ] || [ "${files[0]}" != "unsigned/$input" ]; then
+            fail "The artifact does not hold exactly $input."
+          fi
+          package="$("$BUILD_TOOLS/aapt2" dump packagename "unsigned/$input" | head -n 1)"
+          [ "$package" = "$id" ] || fail "$input's package is $package, not $id."
+
+          # 2. The keystore's certificate must be on the dev list before anything is signed. keytool's output is
+          # never printed.
+          keytool="$(command -v keytool || echo "$JAVA_HOME/bin/keytool")"
+          if ! listing="$("$keytool" -list -v -keystore "$keystore" -alias "$KELTKEY_DEV_KEY_ALIAS" \
+            -storepass:env KELTKEY_DEV_KEYSTORE_PASSWORD 2>&1)"; then
+            fail "keytool could not read the dev keystore."
+          fi
+          fingerprint="$(printf '%s\n' "$listing" \
+            | sed -nE 's/^[[:space:]]*SHA256: ([0-9A-F]{2}(:[0-9A-F]{2}){31})$/\1/p' | head -n 1)"
+          [ -n "$fingerprint" ] || fail "keytool printed no SHA-256 fingerprint for the dev keystore."
+          if read_list "lists/$id.txt" | grep -qxF "$fingerprint"; then
+            on_list="yes"
+          else
+            on_list="no"
+            fail "$id would be signed with $fingerprint, which is not on $dev_list; add the fingerprint there (with its proof) or use the right key."
+          fi
+
+          # 3. Alignment of the input.
+          "$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "unsigned/$input" > /dev/null \
+            || fail "$input is not aligned for 16 KB pages (zipalign -c -P 16 -v 4)."
+
+          # 4. Sign (post-build-signing T15).
+          mkdir -p signed
+          "$BUILD_TOOLS/apksigner" sign --ks "$keystore" --ks-key-alias "$KELTKEY_DEV_KEY_ALIAS" \
+            --ks-pass env:KELTKEY_DEV_KEYSTORE_PASSWORD --key-pass env:KELTKEY_DEV_KEY_PASSWORD \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
+            --alignment-preserved --out "$output" "unsigned/$input" \
+            || fail "apksigner could not sign $input."
+          signed_with="dev keystore"
+
+          # 5. Exactly one signer, the keystore's, with exactly one DN.
+          if ! certs="$("$BUILD_TOOLS/apksigner" verify --print-certs "$output" 2>&1)"; then
+            echo "$certs"
+            fail "apksigner could not verify $output."
+          fi
+          digests="$(printf '%s\n' "$certs" \
+            | sed -nE 's/^(Signer #[0-9]+|V[0-9.]+ Signer:) certificate SHA-256 digest: ([0-9a-f]{64})$/\2/p' | sort -u)"
+          count="$(printf '%s\n' "$digests" | grep -c . || true)"
+          [ "$count" -eq 1 ] || fail "$output has $count signing certificates; expected one."
+          signer="$(printf '%s' "$digests" | tr '[:lower:]' '[:upper:]' | sed -E 's/(..)/\1:/g; s/:$//')"
+          [ "$signer" = "$fingerprint" ] || fail "$output is not signed with the dev keystore's certificate."
+          dns="$(printf '%s\n' "$certs" \
+            | sed -nE 's/^(Signer #[0-9]+|V[0-9.]+ Signer:) certificate DN: (.*)$/\2/p' | sort -u)"
+          [ "$(printf '%s\n' "$dns" | grep -c . || true)" -eq 1 ] || fail "Expected one signing certificate DN in $output."
+          cn_cell=""
+          while IFS= read -r cn; do
+            cn_cell="${cn_cell:+$cn_cell, }$(code_cell "$cn")"
+          done < <(printf '%s\n' "$dns" | dn_cns)
+          cn_cell="${cn_cell:-— (the DN has no CN)}"
+
+          # 6. Alignment of the output.
+          "$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$output" > /dev/null \
+            || fail "$output is not aligned for 16 KB pages (zipalign -c -P 16 -v 4)."
+
+          # 7. What the signed build will show.
+          if [ "${#unset_names[@]}" -gt 0 ]; then
+            echo "::warning::The APK is signed with the dev keystore, but $unset_list is not set; its privacy policy names no developer."
+          fi
+          if [ "${release#empty}" != "$release" ]; then
+            echo "::notice::The release list is empty; release builds show the stub."
+          fi
+          echo "Signed $output."
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.secrets.outputs.skip == 'false'
+        with:
+          name: keltkey-dev-${{ env.VARIANT }}-apk
+          path: signed/*.apk
+          if-no-files-found: error
+
+      - name: Remove the dev keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/keltkey-dev.jks"
 
-  # Both dev APKs in one artifact whenever both builds ran (release-without-logging M28); skipped with build-nolog.
+  # The dev build without logging, signed in the same way (post-build-signing M15).
+  sign-nolog:
+    needs: build-nolog
+    if: vars.APPLICATION_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      VARIANT: nolog
+      BUILD_TOOLS: /usr/local/lib/android/sdk/build-tools/37.0.0   # preinstalled on the runner image; pinned
+      APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+      DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+      DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+      EVENT_NAME: ${{ github.event_name }}
+    steps: *sign-steps
+
+  # Both signed dev APKs in one artifact whenever both signing jobs ran (release-without-logging M28); skipped with
+  # sign-nolog.
   combine:
-    needs: [build, build-nolog]
+    needs: [sign, sign-nolog]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

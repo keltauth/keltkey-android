@@ -118,7 +118,7 @@ start() {
     [ -z "$name" ] || check_secret
     name=$1
     cases=$((cases + 1))
-    rm -rf "$REPO/app/build" "$REPO/.env" "$LOG"/* "$BEHAVE"/*
+    rm -rf "$REPO/app/build" "$REPO/.env" "${LOG:?}"/* "${BEHAVE:?}"/*
     mkdir -p "$APK_DIR"
     printf '%s\n' "$LISTED_HEX" > "$BEHAVE/digests"
 }
