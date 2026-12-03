@@ -535,6 +535,9 @@ that do. `build`:
     timeout-minutes: 10
     permissions:
       contents: read
+    defaults:
+      run:
+        shell: bash                     # bash -eo pipefail for every step
     env:
       VARIANT: logging
       BUILD_TOOLS: /usr/local/lib/android/sdk/build-tools/37.0.0   # preinstalled on the runner image; pinned
