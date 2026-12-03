@@ -110,8 +110,8 @@ the authority.
    app/signing-certificates/‹app id›/certificates.txt." (or the alignment or signer-count reason).
 5. With `--phone` it SHALL then install the signed APK with `adb -d install -r`; with `--emulator set|remove` it SHALL
    then run `docs/scripts/emulator-tee-bypass.sh --install set|remove`. In both modes, WHEN the APK of
-   `output-metadata.json` is a key-less build, THEN it SHALL skip signing and install that one. `--phone` and
-   `--emulator` SHALL not take APK arguments.
+   `output-metadata.json` is a key-less build, THEN it SHALL skip signing and install that one, needing no
+   build-tools 37.0.0 for it. `--phone` and `--emulator` SHALL not take APK arguments.
 6. Exit status 0 on success, 1 on failure, 2 on a usage error.
 
 ### Requirement 5: Android Studio (M11)

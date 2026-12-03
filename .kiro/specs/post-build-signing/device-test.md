@@ -53,7 +53,8 @@ Checks of the signing change ([design](design.md)). They are `TESTS.md` checks *
   prompt appears in the Terminal tool window; `app.keltkey.dev` is installed on the emulator only, the bypass file is
   set or removed, and KeltKey restarts. Restarted without `APPLICATION_ID`, the configurations install the key-less
   build without a prompt, as before this change, also while the signed developer APK of the first run is still in
-  `app/build/outputs/apk/dev/`. **Result:**
+  `app/build/outputs/apk/dev/`. The key-less runs need no build-tools 37.0.0 (the helper's test covers an SDK
+  without them). **Result:**
 - [ ] **361 — The build line of a stub build.** On the emulator, an `APPLICATION_ID=app.keltkey` build signed by hand
   with `apksigner sign` and a throwaway key (not through the helper), installed after uninstalling `app.keltkey.dev`.
   **Expected:** the Info page shows the stub, and the build line reads "Build: local, key ‹khash7›" with the first 7
