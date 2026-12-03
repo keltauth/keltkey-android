@@ -1,20 +1,21 @@
-// Tests of the signing action (sign-javascript-action M8, T10): the pure functions, and run(), post() and the entry
-// with stub tools and a stub fetch. Run with: node --test .github/actions/sign/sign.test.mjs
+// Tests of the signing action (sign-javascript-action M8, T10): the pure functions, and run(), post() and both entry
+// files with stub tools and a stub fetch. Run with: node --test .github/actions/sign/sign.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync }
-  from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync,
+  writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  STARTED, childEnv, cnCell, codeCell, command, decodeBase64, developerRow, dnCns, escapeData, isAppId, isBlank,
-  isPostStart, keytoolFingerprint, listLines, markStart, playFormat, post, releaseRow, renderSummary, run,
+  childEnv, cnCell, codeCell, command, decodeBase64, developerRow, dnCns, escapeData, isAppId, isBlank,
+  keytoolFingerprint, listLines, missingToolMessage, playFormat, post, releaseRow, renderSummary, run,
   secretsDecision, signerCerts,
 } from './sign.mjs';
 
 const MODULE = fileURLToPath(new URL('./sign.mjs', import.meta.url));
+const POST = fileURLToPath(new URL('./post.mjs', import.meta.url));
 const HEX = Array.from({ length: 32 }, (_, i) => (i * 7 + 3).toString(16).padStart(2, '0')).join('');
 const FP = playFormat(HEX);
 const OTHER_HEX = 'ff'.repeat(32);
@@ -61,41 +62,6 @@ test('secretsDecision', () => {
   assert.deepEqual(secretsDecision({ ...withoutAlias, KELTKEY_DEV_KEYSTORE_BASE64: ' \n' }, 'push').missing,
     ['KELTKEY_DEV_KEYSTORE_BASE64', 'KELTKEY_DEV_KEY_ALIAS']);
   assert.equal(KELTKEY_DEV_KEY_ALIAS, 'a');
-});
-
-test('isPostStart', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'sign-post-'));
-  assert.equal(isPostStart({ STATE_isPost: 'true' }), true);
-  assert.equal(isPostStart({ RUNNER_TEMP: dir }), false);
-  assert.equal(isPostStart({}), false);
-  writeFileSync(join(dir, STARTED), '');
-  assert.equal(isPostStart({ RUNNER_TEMP: dir }), true);
-});
-
-test('markStart', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'sign-mark-'));
-  const state = join(dir, 'state');
-  let out = collect();
-  assert.equal(markStart({ env: { RUNNER_TEMP: dir, GITHUB_STATE: state }, out }), true);
-  assert.equal(readFileSync(join(dir, STARTED), 'utf8'), '');
-  assert.equal(statSync(join(dir, STARTED)).mode & 0o777, 0o600);
-  assert.equal(readFileSync(state, 'utf8'), 'isPost=true\n');
-  assert.equal(out.stdoutText(), '');
-
-  out = collect();
-  assert.equal(markStart({ env: { RUNNER_TEMP: dir, GITHUB_STATE: state }, out }), false);
-  assert.match(out.stdoutText(), /^::error::The sign action could not mark its start: .+\n$/);
-
-  const other = mkdtempSync(join(tmpdir(), 'sign-mark-'));
-  out = collect();
-  assert.equal(markStart({ env: { GITHUB_STATE: join(other, 'state') }, out }), false);
-  assert.equal(out.stdoutText(), '::error::The runner did not set RUNNER_TEMP.\n');
-  assert.equal(readFileSync(join(other, 'state'), 'utf8'), 'isPost=true\n');
-
-  out = collect();
-  assert.equal(markStart({ env: { RUNNER_TEMP: other }, out }), false);
-  assert.equal(out.stdoutText(), '::error::The runner did not set GITHUB_STATE.\n');
-  assert.equal(existsSync(join(other, STARTED)), true);
 });
 
 test('isAppId', () => {
@@ -191,9 +157,14 @@ test('decodeBase64', () => {
 });
 
 test('childEnv', () => {
-  const env = { INPUT_X: '1', ACTIONS_RUNTIME_TOKEN: '2', STATE_isPost: 'true', PATH: '/p', JAVA_HOME: '/j' };
+  const env = { INPUT_X: '1', ACTIONS_RUNTIME_TOKEN: '2', STATE_X: '3', PATH: '/p', JAVA_HOME: '/j' };
   assert.deepEqual(childEnv(env, { E: 'e' }), { PATH: '/p', JAVA_HOME: '/j', E: 'e' });
   assert.deepEqual(childEnv(env), { PATH: '/p', JAVA_HOME: '/j' });
+});
+
+test('missingToolMessage', () => {
+  assert.equal(missingToolMessage('keytool'), 'keytool is missing on this runner image (not on PATH).');
+  assert.equal(missingToolMessage('/bt/zipalign'), '/bt/zipalign is missing on this runner image.');
 });
 
 // ---- Flow tests ----
@@ -393,42 +364,12 @@ test('run fails on a push without secrets', async () => {
   assert.equal(r.output, '');
 });
 
-test('run fails on a missing build tool', async () => {
-  const r = await go({ before: (paths) => chmodSync(join(paths.bt, 'zipalign'), 0o644) });
-  assert.equal(r.code, 1);
-  assert.equal(r.stdout, `::error::${r.paths.bt}/zipalign is missing on this runner image.\n`);
-  assert.equal(r.requests.length, 0);
-});
-
-test('run fails when keytool is neither on PATH nor in JAVA_HOME', async () => {
-  const empty = mkdtempSync(join(tmpdir(), 'sign-empty-'));
-  const message = '::error::keytool is missing on this runner image (neither on PATH nor in $JAVA_HOME/bin).\n';
-  for (const env of [{ PATH: empty, JAVA_HOME: empty }, { PATH: empty }]) {
-    const r = await go({ env });
-    assert.equal(r.code, 1);
-    assert.equal(r.stdout, message);
-  }
-});
-
-test('run uses keytool from JAVA_HOME/bin and a symlink on PATH', async () => {
-  const empty = mkdtempSync(join(tmpdir(), 'sign-empty-'));
-  let r = await go({ env: (paths) => ({ PATH: empty, JAVA_HOME: join(paths.dir, 'jdk') }), before: (paths) => {
-    mkdirSync(join(paths.dir, 'jdk', 'bin'), { recursive: true });
-    writeStub(join(paths.dir, 'jdk', 'bin', 'keytool'), paths.ctl, 'keytool');
-  } });
-  assert.equal(r.code, 0, r.stdout);
-  assert.match(r.args, /^keytool -list -v -keystore /m);
-  r = await go({ env: (paths) => ({ PATH: join(paths.dir, 'link') }), before: (paths) => {
-    mkdirSync(join(paths.dir, 'link'));
-    symlinkSync(join(paths.kt, 'keytool'), join(paths.dir, 'link', 'keytool'));
-  } });
-  assert.equal(r.code, 0, r.stdout);
-});
-
 test('run fails on an invalid APPLICATION_ID', async () => {
   const r = await go({ env: { INPUT_APPLICATION_ID: 'x' } });
   assert.equal(r.code, 1);
   assert.equal(r.stdout, '::error::APPLICATION_ID is not an app id.\n');
+  assert.equal(r.args, '');
+  assert.equal(r.requests.length, 0);
 });
 
 test('run reports a missing release folder', async () => {
@@ -469,6 +410,7 @@ test('run fails on invalid Base64', async () => {
 async function failing(options, { message, unexpected = false, fingerprint = true, signedWith, ...row }) {
   const r = await go(options);
   assert.equal(r.code, 1);
+  if (typeof message === 'function') message = message(r.paths);
   const annotation = `::error::${message}\n`;
   assert.ok(r.stdout.includes(annotation), r.stdout);
   assert.ok(r.stdout.endsWith(annotation + (fingerprint ? FP_LINE : '')), r.stdout);
@@ -580,6 +522,53 @@ test('run reports an exception of the sign phase before the summary', async () =
   assert.equal(r.output, '');
 });
 
+// A tool that cannot be started fails at its first call (M11), after both lists are read and the keystore is written.
+async function missingTool(options, message, fingerprint) {
+  const r = await failing(options, { message, unexpected: true, fingerprint });
+  assert.equal(r.requests.length, 2);
+  assert.equal(existsSync(join(r.paths.temp, 'keltkey-dev.jks')), true);
+  return r;
+}
+
+test('run fails on a missing aapt2', async () => {
+  const r = await missingTool({ before: (paths) => rmSync(join(paths.bt, 'aapt2')) },
+    (paths) => `${paths.bt}/aapt2 is missing on this runner image.`, false);
+  assert.equal(r.args, '');
+});
+
+test('run fails when keytool is not on PATH, also with one in JAVA_HOME/bin', async () => {
+  const empty = mkdtempSync(join(tmpdir(), 'sign-empty-'));
+  const r = await missingTool({ env: (paths) => ({ PATH: empty, JAVA_HOME: join(paths.dir, 'jdk') }),
+    before: (paths) => {
+      mkdirSync(join(paths.dir, 'jdk', 'bin'), { recursive: true });
+      writeStub(join(paths.dir, 'jdk', 'bin', 'keytool'), paths.ctl, 'keytool');
+    } }, 'keytool is missing on this runner image (not on PATH).', false);
+  assert.equal(r.args, `aapt2 dump packagename unsigned/${INPUT}\n`);
+});
+
+test('run uses keytool through a symlink on PATH', async () => {
+  const r = await go({ env: (paths) => ({ PATH: join(paths.dir, 'link') }), before: (paths) => {
+    mkdirSync(join(paths.dir, 'link'));
+    symlinkSync(join(paths.kt, 'keytool'), join(paths.dir, 'link', 'keytool'));
+  } });
+  assert.equal(r.code, 0, r.stdout);
+  assert.match(r.args, /^keytool -list -v -keystore /m);
+});
+
+test('run fails on a zipalign that is not executable', async () => {
+  const r = await missingTool({ before: (paths) => chmodSync(join(paths.bt, 'zipalign'), 0o644) },
+    (paths) => `${paths.bt}/zipalign is missing on this runner image.`, true);
+  assert.doesNotMatch(r.args, /^(zipalign|apksigner) /m);
+  assert.doesNotMatch(r.stdout, /not aligned/);
+});
+
+test('run fails on a missing apksigner', async () => {
+  const r = await missingTool({ before: (paths) => rmSync(join(paths.bt, 'apksigner')) },
+    (paths) => `${paths.bt}/apksigner is missing on this runner image.`, true);
+  assert.match(r.args, /^zipalign -c -P 16 -v 4 unsigned\//m);
+  assert.doesNotMatch(r.args, /^apksigner /m);
+});
+
 test('post removes the keystore', () => {
   const dir = mkdtempSync(join(tmpdir(), 'sign-post-'));
   writeFileSync(join(dir, 'keltkey-dev.jks'), 'k');
@@ -595,58 +584,35 @@ test('post removes the keystore', () => {
   assert.equal(out.stdoutText(), '::error::The runner did not set RUNNER_TEMP.\n');
 });
 
-// ---- Entry ----
+// ---- Entry files ----
 
-function start(env) {
-  const result = spawnSync(process.execPath, [MODULE], { env, encoding: 'utf8' });
+function start(file, env) {
+  const result = spawnSync(process.execPath, [file], { env, encoding: 'utf8' });
   return { code: result.status, stdout: result.stdout };
 }
 
-function entryDir() {
-  const dir = mkdtempSync(join(tmpdir(), 'sign-entry-'));
-  const temp = join(dir, 'temp');
-  mkdirSync(temp);
-  writeFileSync(join(temp, 'keltkey-dev.jks'), 'k');
-  writeFileSync(join(dir, 'state'), '');
-  return { dir, temp, state: join(dir, 'state'), keystore: join(temp, 'keltkey-dev.jks') };
-}
-
-test('the entry runs the post step with STATE_isPost', () => {
-  const d = entryDir();
-  const r = start({ RUNNER_TEMP: d.temp, GITHUB_STATE: d.state, STATE_isPost: 'true' });
+test('post.mjs only removes the keystore', () => {
+  const { paths, env } = setup();
+  const keystore = join(paths.temp, 'keltkey-dev.jks');
+  writeFileSync(keystore, 'k');
+  let r = start(POST, env);
   assert.equal(r.code, 0);
   assert.equal(r.stdout, 'Dev keystore removed.\n');
-  assert.equal(existsSync(d.keystore), false);
-  assert.equal(existsSync(join(d.temp, STARTED)), false);
-  assert.equal(readFileSync(d.state, 'utf8'), '');
-});
-
-test('the entry runs the post step when the start marker exists', () => {
-  const d = entryDir();
-  writeFileSync(join(d.temp, STARTED), '');
-  const r = start({ RUNNER_TEMP: d.temp, GITHUB_STATE: d.state });
+  assert.equal(existsSync(keystore), false);
+  for (const file of [join(paths.ctl, 'args.log'), paths.output, paths.summary, paths.state]) {
+    assert.equal(readFileSync(file, 'utf8'), '', file);
+  }
+  r = start(POST, env);
   assert.equal(r.code, 0);
-  assert.equal(r.stdout, 'Dev keystore removed.\n');
-  assert.equal(readFileSync(d.state, 'utf8'), '');
+  assert.equal(r.stdout, 'No dev keystore to remove.\n');
 });
 
-test('the entry marks its start before the main phases', () => {
-  const d = entryDir();
-  const r = start({ RUNNER_TEMP: d.temp, GITHUB_STATE: d.state });
-  assert.equal(r.code, 1);
-  assert.equal(r.stdout, '::error::The runner did not set GITHUB_WORKSPACE.\n');
-  assert.equal(existsSync(join(d.temp, STARTED)), true);
-  assert.equal(readFileSync(d.state, 'utf8'), 'isPost=true\n');
-  assert.equal(existsSync(d.keystore), true);
-});
-
-test('the entry runs no phase when it cannot mark its start', () => {
-  const d = entryDir();
-  let r = start({ RUNNER_TEMP: d.temp });
-  assert.equal(r.code, 1);
-  assert.equal(r.stdout, '::error::The runner did not set GITHUB_STATE.\n');
-  assert.equal(existsSync(join(d.temp, STARTED)), true);
-  r = start({ RUNNER_TEMP: d.temp });
+test('sign.mjs runs the main step and writes no state', () => {
+  const { paths, env } = setup({ env: { ...noSecrets, GITHUB_EVENT_NAME: 'pull_request' } });
+  const r = start(MODULE, env);
   assert.equal(r.code, 0);
-  assert.equal(r.stdout, 'Dev keystore removed.\n');
+  assert.equal(r.stdout, `::notice::This pull request run has no dev key (${ALL_SECRETS}); its APK stays unsigned.\n`);
+  assert.equal(readFileSync(paths.output, 'utf8'), 'signed=false\n');
+  assert.equal(readFileSync(paths.state, 'utf8'), '');
+  assert.deepEqual(readdirSync(paths.temp), []);
 });

@@ -1,15 +1,18 @@
 // The signing jobs' logic (spec sign-javascript-action): a JavaScript action of the repository (M1) on Node.js
-// built-ins only (M2), running every tool with execFile and the passwords only in the tool's environment (M3). The
-// runner starts this file as both the main step and the post step; the post step only removes the keystore (M6).
-import { accessSync, appendFileSync, chmodSync, constants, existsSync, mkdirSync, readdirSync, realpathSync, rmSync,
-  statSync, writeFileSync } from 'node:fs';
+// built-ins only (M2), running every tool with execFile and the passwords only in the tool's environment (M3). Each
+// tool is found when it is first called; one that cannot be started is missing (M11). This file is the main step;
+// post.mjs is the post step, which only removes the keystore.
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, writeFileSync }
+  from 'node:fs';
 import { basename, isAbsolute, join } from 'node:path';
 import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
 
 export const SECRET_NAMES = ['KELTKEY_DEV_KEYSTORE_BASE64', 'KELTKEY_DEV_KEYSTORE_PASSWORD', 'KELTKEY_DEV_KEY_ALIAS',
   'KELTKEY_DEV_KEY_PASSWORD'];
-export const STARTED = 'keltkey-sign-started';
 const KEYSTORE = 'keltkey-dev.jks';
 const RUNNER_VARIABLES = ['GITHUB_WORKSPACE', 'GITHUB_OUTPUT', 'GITHUB_STEP_SUMMARY', 'RUNNER_TEMP', 'GITHUB_API_URL',
   'GITHUB_REPOSITORY', 'GITHUB_SHA', 'GITHUB_EVENT_NAME'];
@@ -174,44 +177,27 @@ export function childEnv(env, extra = {}) {
   return { ...result, ...extra };
 }
 
+export function missingToolMessage(file) {
+  return file === 'keytool' ? 'keytool is missing on this runner image (not on PATH).'
+    : `${file} is missing on this runner image.`;
+}
+
 // ---- Effectful functions ----
 
 const messageOf = (error) => String(error?.message ?? error);
 
-// Never throws: a non-zero exit, a signal, a failed start and an exceeded buffer all give ok: false.
-function tool(file, args, { cwd, env }) {
-  return new Promise((resolve) => {
-    try {
-      execFile(file, args, { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
-        resolve({ ok: error === null, stdout: stdout ?? '', stderr: stderr ?? '' });
-      });
-    } catch (error) {
-      resolve({ ok: false, stdout: '', stderr: `${messageOf(error)}\n` });
-    }
-  });
-}
-
-function isExecutable(file) {
+// Never throws: a non-zero exit, a signal, a failed start and an exceeded buffer all give ok: false, with the error's
+// code (the exit status, null for a signal, or a code such as ENOENT).
+async function tool(file, args, { cwd, env }) {
   try {
-    accessSync(file, constants.X_OK);
-    return true;
-  } catch {
-    return false;
+    const { stdout, stderr } = await execFileAsync(file, args,
+      { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    return { ok: true, code: 0, stdout, stderr };
+  } catch (error) {
+    return { ok: false, code: error.code ?? null,
+      stdout: typeof error.stdout === 'string' ? error.stdout : '',
+      stderr: typeof error.stderr === 'string' ? error.stderr : `${messageOf(error)}\n` };
   }
-}
-
-function findKeytool(env) {
-  for (const dir of (env.PATH ?? '').split(':')) {
-    if (dir === '') continue;
-    const file = `${dir}/keytool`;
-    try {
-      if (statSync(file).isFile() && isExecutable(file)) return file;
-    } catch {
-      // not in this folder
-    }
-  }
-  const file = `${env.JAVA_HOME || '/nonexistent'}/bin/keytool`;
-  return isExecutable(file) ? file : null;
 }
 
 // One list of the run's commit through the contents API (post-build-signing M15); null for a missing release folder.
@@ -281,15 +267,7 @@ async function phases(env, fetch, out) {
   }
   if (decision.missing.length > 0) return 1;
 
-  // The tools are not installed by the job; image contents change, so a missing one fails here (post-build-signing
-  // M15).
-  for (const name of ['apksigner', 'zipalign', 'aapt2']) {
-    if (!isExecutable(`${buildTools}/${name}`)) return error(`${buildTools}/${name} is missing on this runner image.`);
-  }
-  const keytool = findKeytool(env);
-  if (keytool === null) {
-    return error('keytool is missing on this runner image (neither on PATH nor in $JAVA_HOME/bin).');
-  }
+  // The tools are not checked here: each is found when the sign phase first calls it (sign-javascript-action M11).
   const applicationId = input('APPLICATION_ID') ?? '';
   // APPLICATION_ID goes into a URL and file names.
   if (!isAppId(applicationId)) return error('APPLICATION_ID is not an app id.');
@@ -311,13 +289,13 @@ async function phases(env, fetch, out) {
   chmodSync(keystore, 0o600);
   out.stdout('Dev keystore decoded.\n');
 
-  return signPhase({ env, out, buildTools, keytool, keystore, applicationId, variant, secrets,
+  return signPhase({ env, out, buildTools, keystore, applicationId, variant, secrets,
     devText: devList.text, releaseText: releaseList.text });
 }
 
 // The checks of post-build-signing M15 in order; the job summary and the fingerprint's log line are written also when
 // one fails, and a failure deletes the signed APK, so nothing is uploaded.
-async function signPhase({ env, out, buildTools, keytool, keystore, applicationId, variant, secrets, devText,
+async function signPhase({ env, out, buildTools, keystore, applicationId, variant, secrets, devText,
   releaseText }) {
   const workspace = env.GITHUB_WORKSPACE;
   const id = `${applicationId}.dev`;
@@ -333,8 +311,16 @@ async function signPhase({ env, out, buildTools, keytool, keystore, applicationI
   let reason = '';
   let passed = false;
 
-  const run = (name, args, extra) => tool(name === 'keytool' ? keytool : `${buildTools}/${name}`, args,
-    { cwd: workspace, env: childEnv(env, extra) });
+  // A tool that cannot be started (ENOENT, EACCES) is missing on the runner image (sign-javascript-action M11): its
+  // error is given here, and the check ends without the tool's output or its own message. keytool is found on the
+  // PATH of the child environment, the build tools by their absolute path.
+  const call = async (name, args, extra) => {
+    const file = name === 'keytool' ? 'keytool' : `${buildTools}/${name}`;
+    const result = await tool(file, args, { cwd: workspace, env: childEnv(env, extra) });
+    const missing = result.code === 'ENOENT' || result.code === 'EACCES';
+    if (missing) out.stdout(command('error', missingToolMessage(file)));
+    return { ...result, missing };
+  };
   const fail = (message) => {
     reason = message;
     out.stdout(command('error', message));
@@ -351,7 +337,8 @@ async function signPhase({ env, out, buildTools, keytool, keystore, applicationI
       if (error.code !== 'ENOENT') throw error;
     }
     if (files.length !== 1 || files[0] !== input) return fail(`The artifact does not hold exactly ${input}.`);
-    const aapt2 = await run('aapt2', ['dump', 'packagename', `unsigned/${input}`]);
+    const aapt2 = await call('aapt2', ['dump', 'packagename', `unsigned/${input}`]);
+    if (aapt2.missing) return false;
     out.stdout(aapt2.stderr);
     if (!aapt2.ok) {
       out.stdout(command('error', `aapt2 could not read unsigned/${input}.`));
@@ -362,8 +349,9 @@ async function signPhase({ env, out, buildTools, keytool, keystore, applicationI
 
     // 2. The keystore's certificate must be on the dev list before anything is signed. keytool's output is never
     // printed.
-    const listing = await run('keytool', ['-list', '-v', '-keystore', keystore, '-alias',
+    const listing = await call('keytool', ['-list', '-v', '-keystore', keystore, '-alias',
       secrets.KELTKEY_DEV_KEY_ALIAS, '-storepass:env', 'KELTKEY_DEV_KEYSTORE_PASSWORD'], storePassword);
+    if (listing.missing) return false;
     if (!listing.ok) return fail('keytool could not read the dev keystore.');
     fingerprint = keytoolFingerprint(`${listing.stdout}\n${listing.stderr}`);
     if (fingerprint === null) return fail('keytool printed no SHA-256 fingerprint for the dev keystore.');
@@ -375,23 +363,26 @@ async function signPhase({ env, out, buildTools, keytool, keystore, applicationI
     onList = 'yes';
 
     // 3. Alignment of the input.
-    const alignedInput = await run('zipalign', ['-c', '-P', '16', '-v', '4', `unsigned/${input}`]);
+    const alignedInput = await call('zipalign', ['-c', '-P', '16', '-v', '4', `unsigned/${input}`]);
+    if (alignedInput.missing) return false;
     out.stdout(alignedInput.stderr);
     if (!alignedInput.ok) return fail(`${input} is not aligned for 16 KB pages (zipalign -c -P 16 -v 4).`);
 
     // 4. Sign (post-build-signing T15).
     mkdirSync(join(workspace, 'signed'), { recursive: true });
-    const sign = await run('apksigner', ['sign', '--ks', keystore, '--ks-key-alias', secrets.KELTKEY_DEV_KEY_ALIAS,
+    const sign = await call('apksigner', ['sign', '--ks', keystore, '--ks-key-alias', secrets.KELTKEY_DEV_KEY_ALIAS,
       '--ks-pass', 'env:KELTKEY_DEV_KEYSTORE_PASSWORD', '--key-pass', 'env:KELTKEY_DEV_KEY_PASSWORD',
       '--v1-signing-enabled', 'false', '--v2-signing-enabled', 'true', '--v3-signing-enabled', 'true',
       '--v4-signing-enabled', 'false', '--alignment-preserved', '--out', output, `unsigned/${input}`],
     { ...storePassword, KELTKEY_DEV_KEY_PASSWORD: secrets.KELTKEY_DEV_KEY_PASSWORD });
+    if (sign.missing) return false;
     out.stdout(sign.stdout + sign.stderr);
     if (!sign.ok) return fail(`apksigner could not sign ${input}.`);
     signedWith = 'dev keystore';
 
     // 5. Exactly one signer, the keystore's, with exactly one DN.
-    const verify = await run('apksigner', ['verify', '--print-certs', output]);
+    const verify = await call('apksigner', ['verify', '--print-certs', output]);
+    if (verify.missing) return false;
     if (!verify.ok) {
       out.stdout(verify.stdout + verify.stderr);
       return fail(`apksigner could not verify ${output}.`);
@@ -405,7 +396,8 @@ async function signPhase({ env, out, buildTools, keytool, keystore, applicationI
     cn = cnCell(dns[0]);
 
     // 6. Alignment of the output.
-    const alignedOutput = await run('zipalign', ['-c', '-P', '16', '-v', '4', output]);
+    const alignedOutput = await call('zipalign', ['-c', '-P', '16', '-v', '4', output]);
+    if (alignedOutput.missing) return false;
     out.stdout(alignedOutput.stderr);
     if (!alignedOutput.ok) return fail(`${output} is not aligned for 16 KB pages (zipalign -c -P 16 -v 4).`);
 
@@ -470,39 +462,7 @@ export function post({ env, out = defaultOut }) {
   }
 }
 
-// The two marks of the main step's start, so that its post step never signs.
-export function markStart({ env, out = defaultOut }) {
-  let ok = true;
-  const mark = (variable, write) => {
-    try {
-      if (isBlank(env[variable])) {
-        out.stdout(command('error', `The runner did not set ${variable}.`));
-        ok = false;
-      } else {
-        write(env[variable]);
-      }
-    } catch (error) {
-      out.stdout(command('error', `The sign action could not mark its start: ${messageOf(error)}`));
-      ok = false;
-    }
-  };
-  mark('RUNNER_TEMP', (dir) => writeFileSync(join(dir, STARTED), '', { flag: 'wx', mode: 0o600 }));
-  mark('GITHUB_STATE', (file) => appendFileSync(file, 'isPost=true\n'));
-  return ok;
-}
-
-export function isPostStart(env) {
-  return env.STATE_isPost === 'true' || (!isBlank(env.RUNNER_TEMP) && existsSync(join(env.RUNNER_TEMP, STARTED)));
-}
-
-async function main() {
-  const env = process.env;
-  if (isPostStart(env)) return post({ env, out: defaultOut });
-  if (!markStart({ env, out: defaultOut })) return 1;
-  return run({ env, fetch: globalThis.fetch, out: defaultOut });
-}
-
-// Only when Node.js started this file, so the tests can import it.
+// The main step, only when Node.js started this file, so the tests and post.mjs can import it.
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = await main();
+  process.exitCode = await run({ env: process.env, fetch: globalThis.fetch, out: defaultOut });
 }

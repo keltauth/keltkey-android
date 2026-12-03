@@ -207,9 +207,9 @@ jobs:
           name: keltkey-dev-${{ env.VARIANT }}-unsigned
           path: unsigned
 
-      # The checks of post-build-signing M15 and M16 in their order (sign-javascript-action M7). Only this step gets
-      # the four secrets; its post step removes the dev keystore, also after a failure or a cancellation
-      # (sign-javascript-action M6).
+      # The checks of post-build-signing M15 and M16 (sign-javascript-action M7); a missing tool fails at its first
+      # use (sign-javascript-action M11). Only this step gets the four secrets; its post step removes the dev
+      # keystore, also after a failure or a cancellation (sign-javascript-action M6).
       - name: Sign and check
         id: sign
         uses: $/.github/actions/sign

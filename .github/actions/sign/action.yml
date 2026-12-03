@@ -39,5 +39,5 @@ outputs:
 runs:
   using: node24
   main: sign.mjs
-  post: sign.mjs
+  post: post.mjs
   post-if: always()
