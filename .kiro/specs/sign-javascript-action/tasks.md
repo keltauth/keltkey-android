@@ -9,21 +9,21 @@ log. `docs/scripts/sign-dev-apk.sh` and its test are not touched. This spec fold
 
 - [ ] 1. **Facts to verify first** — read design §10; F6 is checked in task 5, F1–F4, F7 and F8 on the pull request
   and the manual run (task 9), F5 by check 365. Stop and ask the maintainer where §10 says so. (T13)
-- [ ] 2. **The module** — `.github/actions/sign/sign.mjs` per design §4.2–§4.10 and §5: the pure functions, `run()`,
+- [x] 2. **The module** — `.github/actions/sign/sign.mjs` per design §4.2–§4.10 and §5: the pure functions, `run()`,
   `post()` and the entry, with the comments of §8.3. (M1–M3, M6, M7, T2–T8; R1.2–R1.5, R3, R4)
-- [ ] 3. **`action.yml`** — per design §4.1. (M1, M6, T1; R1.1)
-- [ ] 4. **The tests** — `.github/actions/sign/sign.test.mjs` per design §7.1 and §7.2;
+- [x] 3. **`action.yml`** — per design §4.1. (M1, M6, T1; R1.1)
+- [x] 4. **The tests** — `.github/actions/sign/sign.test.mjs` per design §7.1 and §7.2;
   `node --test .github/actions/sign/sign.test.mjs` passes locally. (M8, T10; R5.1, R5.2; acceptance criterion 1)
-- [ ] 5. **Differential check** — design §7.4 under `.agents/`, not committed, with `LC_ALL=C.UTF-8` and no
+- [x] 5. **Differential check** — design §7.4 under `.agents/`, not committed, with `LC_ALL=C.UTF-8` and no
   non-ASCII whitespace in any case: every compared case equal apart from design §6, and the DN corpus equal; note
   which `awk` and locale ran (F6). Fix the module, not the expectations, on a difference outside design §6. (T11;
   R3; acceptance criterion 3)
-- [ ] 6. **`build-apk.yml`** — the signing jobs per design §3.1 and the step *Test the signing action* in `build` per
+- [x] 6. **`build-apk.yml`** — the signing jobs per design §3.1 and the step *Test the signing action* in `build` per
   §3.2; `actionlint` where available (a complaint about `$/` alone is expected, because the syntax is newer than the
   linter may be); the `grep` checks of acceptance criterion 4. (M4, M5, T9, T10; R2, R5.3; acceptance criterion 4)
-- [ ] 7. **Documentation** — `TECHNICAL.md` per design §8.1; `FORKING.md` and `README.md` unchanged. (M10, T12;
+- [x] 7. **Documentation** — `TECHNICAL.md` per design §8.1; `FORKING.md` and `README.md` unchanged. (M10, T12;
   R6.2, R6.4)
-- [ ] 8. **Tests log and repository checks** — checks 363–366 in `TESTS.md` with ⬜ and the *Summary* insertion of
+- [x] 8. **Tests log and repository checks** — checks 363–366 in `TESTS.md` with ⬜ and the *Summary* insertion of
   design §8.2; then acceptance criteria 2 and 7. No Gradle input changes, so the local Gradle gate is not needed;
   `build` runs it on the pull request. (R6.1, R6.3; acceptance criteria 2, 7)
 - [ ] 9. **Checks on GitHub before the merge** — on the pull request's run: checks 363 and 365 (F1–F5, F7, F8); then one
