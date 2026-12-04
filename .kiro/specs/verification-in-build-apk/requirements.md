@@ -39,7 +39,7 @@ the authority.
   commit's first parent (T3).
 - **Comparison:** `docs/scripts/compare-verification-metadata.sh OLD NEW`, with the results *unchanged* (exit 0),
   *accepted* (exit 10) and *refused* (exit 1), and a usage error (exit 2), which counts as refused (dependency-verification
-  T4; M7).
+  T4; M7). CI runs the copy of the base commit (M15).
 - **The five task sets:** the Gradle calls of `docs/scripts/update-verification-metadata.sh`, each with
   `--no-daemon --refresh-dependencies`: `prepareDebugKeystore`; `help assembleDev testDevDebugUnitTest lintDevDebug`;
   `LOGGING=off assembleDev`; `LOGGING=off assembleRelease bundleRelease` with placeholder release variables;
@@ -90,8 +90,9 @@ the authority.
 
 1. THE job `build` SHALL run the canary and *Check the configuration* as in the normal mode, and SHALL NOT run
    *Prepare the debug keystore* or *Build, test and lint*.
-2. THE job SHALL run the comparison with the base file as OLD and the pull request's metadata file as NEW before any
-   strict run. WHEN the result is refused, THE step SHALL fail and THE job SHALL run no strict run.
+2. THE job SHALL run the base commit's comparison with the base file as OLD and the pull request's metadata file as
+   NEW before any strict run. WHEN the result is refused, THE step SHALL fail and THE job SHALL run no strict run. A
+   pull request that removes an entry or changes the allowed head SHALL be refused (M14, M15).
 3. THE job SHALL then run the strict runs, with the configuration variables, `PR_NUMBER` and `PR_HEAD_SHA` that
    *Build, test and lint* gets for the two dev builds. THE `resolveAapt2AllOs` run SHALL resolve the Linux, macOS and
    Windows jars of every aapt2 version that the metadata file lists. A missing or different checksum SHALL fail the
@@ -110,12 +111,13 @@ the authority.
 
 1. THE job `build` SHALL run the canary and *Check the configuration* as in the normal mode, then the write runs
    key-less, with the build variables unset, and SHALL NOT run *Prepare the debug keystore* or *Build, test and lint*.
-2. THE job SHALL then run the comparison with the base file as OLD and the written file as NEW, and SHALL expose the
-   result (`unchanged`, `accepted` or `refused`) as a job output.
+2. THE job SHALL then run the base commit's comparison with the base file as OLD and the written file as NEW, and
+   SHALL expose the result (`unchanged`, `accepted` or `refused`) as a job output.
 3. WHEN the result is `unchanged`, THE job SHALL pass and upload nothing.
 4. WHEN the result is `accepted`, THE job SHALL upload the written file as the artifact `verification-metadata` and
-   then fail with an error that names `deps-verify/‹Dependabot's branch›` and says to merge the pull request from that
-   branch instead of the Dependabot pull request.
+   then fail with an error that names `deps-verify/‹Dependabot's branch›`, says to merge the pull request from that
+   branch instead of the Dependabot pull request, and says "If this branch was edited by hand, comment @dependabot
+   recreate." (M16)
 5. WHEN the result is `refused`, or a write run fails, THE job SHALL fail and upload nothing.
 6. THE run SHALL upload no APK and no `reports`, and no signing job and no `combine` SHALL run.
 
@@ -137,7 +139,7 @@ the authority.
 ### Requirement 8: Scripts and tests (M7, M8)
 
 1. THE comparison SHALL be the only place that decides between unchanged, accepted and refused, in the local script,
-   in `build` and in the push job.
+   in `build` and in the push job. `build` and the push job SHALL run the base commit's copy of it (M15).
 2. `push-verification-metadata.sh` and `push-verification-metadata-test.sh` SHALL lie in `.github/workflows/build-apk/`
    and behave as before. `report-verification-metadata.sh` SHALL be deleted.
 3. `docs/scripts/update-verification-metadata.sh` SHALL keep its local behaviour without options and SHALL hold the
@@ -165,9 +167,13 @@ the authority.
 1. `TECHNICAL.md` and `FORKING.md` SHALL describe the modes, the push job's place and the tests as design §11 says.
    `TECHNICAL.md` and the comments of `tests.yml` SHALL name `build` and `tests` as the checks to require, and no
    text SHALL still call `tests` the one required check. No file under `.kiro/steering/` SHALL change.
+   `TECHNICAL.md` (*Dependency verification*) SHALL describe that the file is append-only and that CI has no pruning
+   path (M14), the procedure for a deliberate change of the allowed head (M15), and what to do about a Dependabot
+   branch edited by hand (M16).
 2. `TESTS.md` SHALL list checks 376–384 with ⬜, SHALL add them to the not-run list of its summary paragraph, and
    SHALL note, in the earlier checks that name the workflow `verification-metadata` or its jobs (339, 341, 342, 343,
-   345, 350 and 373), that this change moved their work into `build-apk.yml`.
+   345, 350 and 373), that this change moved their work into `build-apk.yml`; the notes on 339 and 342 SHALL give
+   their current expected result (design §11).
 3. The GitHub-side rules that `verification-metadata.yml`'s header states SHALL be stated in `build-apk.yml`
    (dependency-verification T17).
 4. `TECHNICAL.md`'s *Specs* table SHALL have a row for `verification-in-build-apk`.
@@ -210,11 +216,13 @@ the authority.
 - A strict or write run on a push to `main` or on a manual run (M11, M12).
 - A diff of the metadata file in a job summary; the pull request shows it.
 - Changes to the comparison's rules, the canary, the settings check or the push job's push rules.
+- A pruning path in CI, and a workflow path for a change of the allowed head (M14, M15).
+- A workflow condition for a Dependabot branch edited by hand (M16).
 - The ruleset on `main` and the repository settings themselves (dependency-verification M12, R7.2).
 
 ## Assumptions
 
 - `gradle.properties` and `gradle/wrapper/**` count wherever they lie (also under `tools/test-apps/`), and `*.gradle.kts`
   anywhere; the expressions are not anchored at the start, as in `tests/changes.sh`, so a nested match can only add
-  strict runs (T1).
+  strict runs, and they allow a closing quote, so a path that `git` prints quoted still matches (T1).
 - The decision runs only on pull requests; a push and a manual run are `normal` without listing files (M11, M12).

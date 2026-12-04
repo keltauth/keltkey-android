@@ -24,7 +24,8 @@ Checks of the modes of `build`, the push job in `build-apk.yml` and the moved te
   *Find build-system changes* logs, among others, `build-system change: docs/scripts/update-verification-metadata.sh`
   and `build-system change: docs/scripts/compare-verification-metadata.sh`, then `build-system-changed=true` and
   `mode=strict`; *Verification canary* passes; *Compare the verification metadata
-  with the base* logs "gradle/verification-metadata.xml is unchanged against the base."; *Build every task set
+  with the base* logs "Comparing with docs/scripts/compare-verification-metadata.sh of the base commit ‹sha›." with
+  the SHA of the base commit, then "gradle/verification-metadata.xml is unchanged against the base."; *Build every task set
   strictly* logs five Gradle calls without `--write-verification-metadata`, the last one `resolveAapt2AllOs`, and
   "All five task sets passed in strict mode. …"; *Prepare the debug keystore* and *Build, test and lint* are skipped.
   The run has `keltkey-dev-logging-unsigned`, `keltkey-dev-nolog-unsigned`, `reports`, `keltkey-dev-logging-apk`,
@@ -57,7 +58,8 @@ Checks of the modes of `build`, the push job in `build-apk.yml` and the moved te
   `gradle/libs.versions.toml`. **Expected:** in *build-apk*, `mode=write`; *Regenerate the verification metadata*
   passes; *Compare the regenerated verification metadata with the base* reports the new checksums; the run has the
   artifact `verification-metadata` and no APK and no `reports`; *Merge the deps-verify pull request instead* fails
-  `build` with the error naming `deps-verify/dependabot/…`; `sign` is skipped. *push verification metadata* runs
+  `build` with the error naming `deps-verify/dependabot/…` and ending "If this branch was edited by hand, comment
+  @dependabot recreate."; `sign` is skipped. *push verification metadata* runs
   although `build` failed, passes, and its summary names the branch and the link "Open a pull request"; the branch
   has one new commit by `github-actions[bot]` whose parent is Dependabot's head commit and which changes only
   `gradle/verification-metadata.xml`. Open the pull request with the link: its *build-apk* run has `mode=strict`, the
