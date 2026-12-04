@@ -63,7 +63,7 @@ jobs:
 
       # A wrong checksum must fail the build (dependency-verification M21, T19).
       - name: Verification canary
-        run: .github/workflows/verification-canary.sh
+        run: .github/workflows/build-apk/verification-canary.sh
 
       # Fails early, naming every missing variable (fork-ready-builds M14). On a pull request only when APPLICATION_ID
       # is set (post-build-signing T13).
@@ -72,7 +72,7 @@ jobs:
         env:
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
-        run: .github/workflows/check-config.sh
+        run: .github/workflows/build-apk/check-config.sh
 
       # A key-less build creates the default debug keystore first, so the build gets its app id from it
       # (fork-ready-builds M11).
@@ -148,7 +148,7 @@ jobs:
         env:
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
           DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
-        run: .github/workflows/check-config.sh
+        run: .github/workflows/build-apk/check-config.sh
 
       # assembleDev without logging runs the code scan checkDevNoLogging (release-without-logging M22, T5).
       - name: Build without logging

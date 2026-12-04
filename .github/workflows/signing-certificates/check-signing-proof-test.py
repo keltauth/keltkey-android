@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Tests .github/workflows/check-signing-proof.py (post-build-signing T20, design §10.4) with stub dig and HTTPS
-functions, the bundled Public Suffix List and temporary git repositories. Run from anywhere:
-python3 .github/workflows/check-signing-proof-test.py
+"""Tests .github/workflows/signing-certificates/check-signing-proof.py (post-build-signing T20, design §10.4) with
+stub dig and HTTPS functions, the fixed test list test-public-suffix-list.dat next to this file and temporary git
+repositories. Run from anywhere:
+python3 .github/workflows/signing-certificates/check-signing-proof-test.py
 """
 
 import contextlib
@@ -15,9 +16,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.dont_write_bytecode = True                  # no __pycache__ next to the workflows when run by hand
+sys.dont_write_bytecode = True                  # no __pycache__ next to the scripts when run by hand
 HERE = Path(__file__).resolve().parent
-REPOSITORY = HERE.parent.parent
+TEST_LIST = HERE / "test-public-suffix-list.dat"
 SPEC = importlib.util.spec_from_file_location("check_signing_proof", HERE / "check-signing-proof.py")
 proof = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(proof)
@@ -58,13 +59,14 @@ class Stubs:
 
 
 class Repository:
-    """A git repository with a base and a head commit of app/signing-certificates/ and the bundled list."""
+    """A git repository with a base and a head commit of app/signing-certificates/ and the test list at the check's
+    list path."""
 
     def __init__(self, base, head):
         self.root = Path(tempfile.mkdtemp())
         psl = self.root / proof.PSL_FILE
         psl.parent.mkdir(parents=True)
-        shutil.copy(REPOSITORY / proof.PSL_FILE, psl)
+        shutil.copy(TEST_LIST, psl)
         self.git("init", "-q")
         self.write(base)
         self.git("add", "-A")
@@ -321,19 +323,20 @@ class ProofTest(unittest.TestCase):
 
 class PublicSuffixListTest(unittest.TestCase):
     """The same results as PublicSuffixList.kt; the lists below are the ASCII lists of
-    app/src/test/java/app/keltkey/verification/PublicSuffixListTest.kt and must stay in step with it."""
+    app/src/test/java/app/keltkey/verification/PublicSuffixListTest.kt and must stay in step with it. The test list
+    holds the rules of these cases."""
 
-    psl = proof.PublicSuffixList((REPOSITORY / proof.PSL_FILE).read_text(encoding="utf-8"))
+    psl = proof.PublicSuffixList(TEST_LIST.read_text(encoding="utf-8"))
 
-    def test_every_rule_of_the_bundled_list_is_read(self):
+    def test_every_rule_of_the_test_list_is_read(self):
         self.assertEqual([], self.psl.skipped)
 
-    def test_public_suffixes_of_the_bundled_list(self):
+    def test_public_suffixes_of_the_test_list(self):
         for name in ["com", "COM", "co.uk", "github.io", "GitHub.IO", "blogspot.com", "test.ck", "c.kobe.jp",
                      "xn--55qx5d.cn", "example"]:
             self.assertTrue(self.psl.is_public_suffix(name), name)
 
-    def test_registrable_names_of_the_bundled_list(self):
+    def test_registrable_names_of_the_test_list(self):
         for name in ["example.com", "login.example.com", "example.co.uk", "evil.github.io", "foo.blogspot.com",
                      "www.ck", "city.kobe.jp", "b.c.kobe.jp", "www.city.kobe.jp", "b.test.ck", "www.www.ck",
                      "xn--85x722f.xn--55qx5d.cn", "example.example"]:

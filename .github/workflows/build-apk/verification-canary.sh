@@ -4,13 +4,13 @@
 # with Gradle's dependency verification error for that jar. It changes nothing in the checked-out tree: the copy comes
 # from git archive and lives in a temporary folder, which is removed at the end.
 #
-# Usage: .github/workflows/verification-canary.sh (no arguments). Input: RUNNER_TEMP (optional; otherwise TMPDIR or
+# Usage: .github/workflows/build-apk/verification-canary.sh (no arguments). Input: RUNNER_TEMP (optional; otherwise TMPDIR or
 # /tmp). Runs on Linux and macOS.
 set -euo pipefail
 export LC_ALL=C
 
 if [ "$#" -ne 0 ]; then
-  echo "usage: .github/workflows/verification-canary.sh"
+  echo "usage: .github/workflows/build-apk/verification-canary.sh"
   exit 2
 fi
 

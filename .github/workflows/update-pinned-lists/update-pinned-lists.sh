@@ -5,13 +5,13 @@
 # writes no other ref, never force-pushes, creates no pull request and never writes a download to the log.
 #
 # Inputs: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY, RUNNER_TEMP. For the test
-# only: REPO_DIR (default: the clone this script lies in, two folders above it).
+# only: REPO_DIR (default: the clone this script lies in, three folders above it).
 set -euo pipefail
 export LC_ALL=C
 
 here="$(cd "$(dirname "$0")" && pwd)"
 compare="$here/compare-pinned-lists.py"
-REPO_DIR="${REPO_DIR:-$(cd "$here/../.." && pwd)}"
+REPO_DIR="${REPO_DIR:-$(cd "$here/../../.." && pwd)}"
 branch=list-update/pinned-lists
 target="refs/heads/$branch"
 base=main

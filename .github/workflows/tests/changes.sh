@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4) and writes sign-action=true|false and
-# sign-helper=true|false to GITHUB_OUTPUT.
+# Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3) and writes
+# sign-action, sign-helper, signing-proof and pinned-lists, each true|false, to GITHUB_OUTPUT.
 #
 # Environment: GITHUB_EVENT_NAME and GITHUB_OUTPUT are set by the runner. BEFORE and AFTER are set by the step
 # "List the changed files" in tests.yml from github.event.before and github.event.after (the push event's payload);
@@ -52,4 +52,17 @@ if grep -qE 'docs/scripts/(sign-dev-apk|sign-dev-apk-test|sdk-tools)\.sh$' <<< "
   sign_helper=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\n' "$sign_action" "$sign_helper" | tee -a "$GITHUB_OUTPUT"
+# signing-proof
+signing_proof=$all
+if grep -qE '\.github/workflows/signing-certificates/' <<< "$paths"; then
+  signing_proof=true
+fi
+
+# pinned-lists
+pinned_lists=$all
+if grep -qE '\.github/workflows/update-pinned-lists/' <<< "$paths"; then
+  pinned_lists=true
+fi
+
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\n' \
+  "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" | tee -a "$GITHUB_OUTPUT"

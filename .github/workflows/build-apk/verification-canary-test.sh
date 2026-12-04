@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests verification-canary.sh (dependency-verification T14, T19, design §10) in a temporary git repository with a
 # metadata fixture and a stub gradlew. Run by the CI job verification metadata and by hand:
-# .github/workflows/verification-canary-test.sh
+# .github/workflows/build-apk/verification-canary-test.sh
 set -euo pipefail
 export LC_ALL=C
 
@@ -82,11 +82,11 @@ EOF
 # repo NAME METADATA_FUNCTION: a repository with the canary, the metadata fixture and the stub, all committed.
 repo() {
   local dir="$top/$1"
-  mkdir -p "$dir/.github/workflows" "$dir/gradle"
-  cp "$canary" "$dir/.github/workflows/verification-canary.sh"
+  mkdir -p "$dir/.github/workflows/build-apk" "$dir/gradle"
+  cp "$canary" "$dir/.github/workflows/build-apk/verification-canary.sh"
   "$2" > "$dir/gradle/verification-metadata.xml"
   stub > "$dir/gradlew"
-  chmod +x "$dir/gradlew" "$dir/.github/workflows/verification-canary.sh"
+  chmod +x "$dir/gradlew" "$dir/.github/workflows/build-apk/verification-canary.sh"
   git -C "$dir" init -q
   git -C "$dir" add -A
   git -C "$dir" commit -q -m fixture
@@ -100,7 +100,7 @@ check() {
   rm -f "$top/marker"
   before="$(cksum < "$dir/gradle/verification-metadata.xml")"
   out="$(cd "$dir" && RUNNER_TEMP="$temp" CANARY_STUB="$3" CANARY_MARKER="$top/marker" \
-    .github/workflows/verification-canary.sh ${6:+"$6"} 2>&1)" || status=$?
+    .github/workflows/build-apk/verification-canary.sh ${6:+"$6"} 2>&1)" || status=$?
   local problem=""
   if [ "$status" -ne "$4" ]; then problem="exit $status, expected $4"
   elif [[ "$out" != *"$5"* ]]; then problem="output lacks: $5"

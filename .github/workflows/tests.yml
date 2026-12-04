@@ -1,8 +1,8 @@
 name: tests
 
 # The tests of the repository's scripts and actions, each in its own job and only when its files changed
-# (ci-test-workflow M1, M4). Which tests run is decided by .github/workflows/tests/changes.sh (M2, M3); the job tests
-# is the one required check (M5). No secret, no variable.
+# (ci-test-workflow M1, M4; workflow-script-folders M3). Which tests run is decided by
+# .github/workflows/tests/changes.sh (M2, M3); the job tests is the one required check (M5). No secret, no variable.
 on:
   push:
     branches: [main]
@@ -23,6 +23,8 @@ jobs:
     outputs:
       sign-action: ${{ steps.changes.outputs.sign-action }}
       sign-helper: ${{ steps.changes.outputs.sign-helper }}
+      signing-proof: ${{ steps.changes.outputs.signing-proof }}
+      pinned-lists: ${{ steps.changes.outputs.pinned-lists }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -69,10 +71,42 @@ jobs:
       - name: Test the signing helper
         run: docs/scripts/sign-dev-apk-test.sh
 
+  # The proof check's test (post-build-signing T20, workflow-script-folders M3).
+  signing-proof:
+    needs: changes
+    if: needs.changes.outputs.signing-proof == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the proof check
+        run: python3 .github/workflows/signing-certificates/check-signing-proof-test.py
+
+  # The pinned-list scripts' test (pinned-list-updates T12, workflow-script-folders M3).
+  pinned-lists:
+    needs: changes
+    if: needs.changes.outputs.pinned-lists == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the pinned-list scripts
+        run: .github/workflows/update-pinned-lists/update-pinned-lists-test.sh
+
   # The one required check (ci-test-workflow M5): fails when a job it needs failed or was cancelled; a test job that
   # was skipped because its files did not change is fine.
   tests:
-    needs: [changes, sign-action, sign-helper]
+    needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
