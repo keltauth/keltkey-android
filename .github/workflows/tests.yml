@@ -1,0 +1,89 @@
+name: tests
+
+# The tests of the repository's scripts and actions, each in its own job and only when its files changed
+# (ci-test-workflow M1, M4). Which tests run is decided by .github/workflows/tests/changes.sh (M2, M3); the job tests
+# is the one required check (M5). No secret, no variable.
+on:
+  push:
+    branches: [main]
+  # Never pull_request_target (signed-build-policy M12).
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # One output per test, true or false, from git diff on the full history (ci-test-workflow T5); every test runs
+  # when the changed files cannot be listed (T3).
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      sign-action: ${{ steps.changes.outputs.sign-action }}
+      sign-helper: ${{ steps.changes.outputs.sign-helper }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: List the changed files
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: .github/workflows/tests/changes.sh
+
+  # The signing action's tests (sign-javascript-action T10), on the runner image's Node.js; the action itself runs on
+  # the runner's node24.
+  sign-action:
+    needs: changes
+    if: needs.changes.outputs.sign-action == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the signing action
+        run: node --version && node --test .github/actions/sign/sign.test.mjs
+
+  # The local signing helper with stub tools (post-build-signing T10).
+  sign-helper:
+    needs: changes
+    if: needs.changes.outputs.sign-helper == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the signing helper
+        run: docs/scripts/sign-dev-apk-test.sh
+
+  # The one required check (ci-test-workflow M5): fails when a job it needs failed or was cancelled; a test job that
+  # was skipped because its files did not change is fine.
+  tests:
+    needs: [changes, sign-action, sign-helper]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check the results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          if jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' <<< "$NEEDS" > /dev/null; then
+            echo "::error::A test job failed or was cancelled."
+            exit 1
+          fi

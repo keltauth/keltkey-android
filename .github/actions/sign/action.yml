@@ -1,0 +1,43 @@
+# Signs the developer build in the signing jobs of build-apk.yml (sign-javascript-action M1). Node.js built-ins only
+# (sign-javascript-action M2). Reads unsigned/ in the workspace and writes signed/‹APPLICATION_ID›.dev-‹VARIANT›.apk.
+name: Sign the developer build
+description: Checks and signs the unsigned developer build with the dev keystore (post-build-signing M15, M16).
+inputs:
+  VARIANT:
+    description: logging or nolog
+    required: true
+  BUILD_TOOLS:
+    description: Absolute path of the build-tools folder with apksigner, zipalign and aapt2
+    required: true
+  APPLICATION_ID:
+    description: vars.APPLICATION_ID; the developer build's app id is ‹APPLICATION_ID›.dev
+    required: true
+  DEVELOPER_NAME:
+    description: vars.DEVELOPER_NAME (blank gives the warning of check 7)
+    required: false
+  DEVELOPER_EMAIL:
+    description: vars.DEVELOPER_EMAIL (blank gives the warning of check 7)
+    required: false
+  KELTKEY_DEV_KEYSTORE_BASE64:
+    description: secrets.KELTKEY_DEV_KEYSTORE_BASE64; blank on a pull request skips signing
+    required: false
+  KELTKEY_DEV_KEYSTORE_PASSWORD:
+    description: secrets.KELTKEY_DEV_KEYSTORE_PASSWORD; blank on a pull request skips signing
+    required: false
+  KELTKEY_DEV_KEY_ALIAS:
+    description: secrets.KELTKEY_DEV_KEY_ALIAS; blank on a pull request skips signing
+    required: false
+  KELTKEY_DEV_KEY_PASSWORD:
+    description: secrets.KELTKEY_DEV_KEY_PASSWORD; blank on a pull request skips signing
+    required: false
+  TOKEN:
+    description: Token that reads the certificate lists (contents read)
+    default: ${{ github.token }}
+outputs:
+  signed:
+    description: "true when the APK is signed and passed every check, false when a pull request run skipped signing"
+runs:
+  using: node24
+  main: sign.mjs
+  post: post.mjs
+  post-if: always()

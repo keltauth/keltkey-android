@@ -67,6 +67,16 @@ While a feature is in progress, its spec describes only the state that will ship
   remove text, tasks and checks for behaviour that was dropped, and keep every reference
   (also in code comments and docs) pointing at decisions that still exist.
 
+## References to other states of the code or a spec
+
+- A reference to a state on `main` (merged code or a merged spec) is allowed, but avoid
+  it where the target state can be described on its own.
+- A reference to a code or spec state that exists only within the same pull request (an
+  earlier commit or an earlier review round of that pull request) **must not** appear in
+  a spec, a code comment, a test or a document. This includes the names of functions,
+  files, variables and mechanisms that an earlier commit of the pull request added and a
+  later one removed. Describe the target state instead.
+
 ## `design.md` records the outcome, not the history
 
 - **No review-response section.** Do not add "Responses to the design review" or any
