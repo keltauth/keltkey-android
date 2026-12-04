@@ -29,7 +29,10 @@ most 5 lines; every `uses:` stays pinned to a full commit SHA; no job gains a pe
   the `grep` checks of acceptance criteria 1 and 2, every script path named in a workflow exists and is executable.
   (R9; acceptance criteria 1, 2)
 - [ ] 8. **Documentation** — `TECHNICAL.md`, `FORKING.md` and `TESTS.md` per design §11, including checks 376–384
-  with ⬜ and the notes on checks 339–343, 345 and 373. (T12; R10; acceptance criterion 8)
+  with ⬜, the summary paragraph's clause for them and the notes on checks 339, 341, 342, 343, 345, 350 and 373;
+  in `TECHNICAL.md` also the sentence "it is the one check to require" and the bullet *A missing checksum*; the
+  required-check comments of `tests.yml`; the GitHub-side rules in the push job's comment of `build-apk.yml`.
+  (T12; R10; acceptance criterion 8)
 - [ ] 9. **Checks on GitHub before the merge** — push the branch, open the pull request into `main`, and run checks
   376–379 of `device-test.md`: the pull request's own runs (376, 377), then a throwaway pull request without a
   build-system change (378) and one that changes a checksum (379), each closed and its branch deleted afterwards.

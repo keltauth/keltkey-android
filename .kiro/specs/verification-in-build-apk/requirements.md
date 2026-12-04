@@ -122,7 +122,7 @@ the authority.
 ### Requirement 6: The push job (M5, M13)
 
 1. THE push job SHALL run only WHEN `build`'s comparison result is `accepted` and the run is a `pull_request` run of
-   a Dependabot pull request, also though `build` failed; it SHALL NOT run on a cancelled run.
+   a Dependabot pull request, even when `build` failed; it SHALL NOT run on a cancelled run.
 2. THE push job SHALL keep its behaviour: its permissions (`contents: write` and `actions: read`, nothing else), no
    secret, no `uses:`, no Gradle, no code of the pull request, its scripts from the pull request's base commit, the
    artifact treated as data and compared again with the file of Dependabot's head commit, and the push rules of
@@ -163,11 +163,14 @@ the authority.
 ### Requirement 10: Documentation
 
 1. `TECHNICAL.md` and `FORKING.md` SHALL describe the modes, the push job's place and the tests as design §11 says.
-   `TECHNICAL.md` SHALL name `build` and `tests` as the checks to require. No file under `.kiro/steering/` SHALL
-   change.
-2. `TESTS.md` SHALL list checks 376–384 with ⬜ and a summary line, and SHALL note, in the earlier checks that name
-   `verification-metadata.yml` or its jobs, that this change moved their work into `build-apk.yml`.
-3. `TECHNICAL.md`'s *Specs* table SHALL have a row for `verification-in-build-apk`.
+   `TECHNICAL.md` and the comments of `tests.yml` SHALL name `build` and `tests` as the checks to require, and no
+   text SHALL still call `tests` the one required check. No file under `.kiro/steering/` SHALL change.
+2. `TESTS.md` SHALL list checks 376–384 with ⬜, SHALL add them to the not-run list of its summary paragraph, and
+   SHALL note, in the earlier checks that name the workflow `verification-metadata` or its jobs (339, 341, 342, 343,
+   345, 350 and 373), that this change moved their work into `build-apk.yml`.
+3. The GitHub-side rules that `verification-metadata.yml`'s header states SHALL be stated in `build-apk.yml`
+   (dependency-verification T17).
+4. `TECHNICAL.md`'s *Specs* table SHALL have a row for `verification-in-build-apk`.
 
 ## Non-functional requirements
 
@@ -189,8 +192,8 @@ the authority.
    `.github/workflows/build-apk/push-verification-metadata-test.sh` and
    `.github/workflows/build-apk/verification-canary-test.sh` pass locally.
 4. `docs/scripts/update-verification-metadata.sh --verify` passes on the change's tree in the sandbox and leaves
-   `git status --porcelain` empty apart from ignored files; with one aapt2 `-osx.jar` entry removed from a scratch
-   copy of the metadata file, it fails in its last Gradle call.
+   `git status --porcelain` empty apart from ignored files; on a scratch branch with one aapt2 `-osx.jar` entry
+   removed, it fails in its last Gradle call.
 5. `docs/scripts/update-verification-metadata.sh` without options, run twice, reports "unchanged" the second time,
    as before.
 6. On this change's pull request, `tests.yml` runs the four jobs of R8.4 and passes (check 376), and `build-apk` runs

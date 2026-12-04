@@ -21,8 +21,9 @@ Checks of the modes of `build`, the push job in `build-apk.yml` and the moved te
   **Result:**
 - [ ] **377 — A pull request with a build-system change: the strict mode.** The pull request's run of *build-apk*;
   this change modifies `docs/scripts/update-verification-metadata.sh`, so it has a build-system change. **Expected:**
-  *Find build-system changes* logs `build-system change: docs/scripts/update-verification-metadata.sh`,
-  `build-system-changed=true` and `mode=strict`; *Verification canary* passes; *Compare the verification metadata
+  *Find build-system changes* logs, among others, `build-system change: docs/scripts/update-verification-metadata.sh`
+  and `build-system change: docs/scripts/compare-verification-metadata.sh`, then `build-system-changed=true` and
+  `mode=strict`; *Verification canary* passes; *Compare the verification metadata
   with the base* logs "gradle/verification-metadata.xml is unchanged against the base."; *Build every task set
   strictly* logs five Gradle calls without `--write-verification-metadata`, the last one `resolveAapt2AllOs`, and
   "All five task sets passed in strict mode. …"; *Prepare the debug keystore* and *Build, test and lint* are skipped.

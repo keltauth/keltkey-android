@@ -29,7 +29,7 @@ earlier specs are always qualified with their spec folder name.
 
 | # | Decision | Overrules | Where |
 |---|---|---|---|
-| T1 | **The mode is decided by `.github/workflows/build-apk/build-system-change.sh mode`**, the step *Find build-system changes* right after the checkout of `build`. On a pull request it lists `git diff --name-only --no-renames HEAD^1 HEAD` in the merge commit, which the checkout fetches with `fetch-depth: 2`; it matches the paths of M1 with expressions that are not anchored at the start, in the style of `tests/changes.sh`. It writes `build-system-changed` and `mode` (`normal`, `strict`, `write`) to `GITHUB_OUTPUT`. A failed `git diff` counts as a build-system change. On every other event the mode is `normal` and no file is listed. | — | §3 |
+| T1 | **The mode is decided by `.github/workflows/build-apk/build-system-change.sh mode`**, the step *Find build-system changes* right after the checkout of `build`. On a pull request it lists `git diff --name-only --no-renames HEAD^1 HEAD` in the merge commit, which the checkout fetches with `fetch-depth: 2`; it matches the paths of M1 with expressions that are not anchored at the start, in the style of `tests/changes.sh`. It writes `build-system-changed` and `mode` (`normal`, `strict`, `write`) to `GITHUB_OUTPUT`. A failed `git diff` counts as a build-system change. On every other event the mode is `normal` and no file is listed. | **dependency-verification T7**, as far as *verification metadata* checks out the pull request's head commit | §3, §4.1 |
 | T2 | **`build` runs one step list with conditions on the mode** (§4.1). The canary and *Check the configuration* run in every mode. | — | §4 |
 | T3 | **The comparison with the base is `build-system-change.sh compare`:** OLD is `HEAD^1:gradle/verification-metadata.xml`, NEW is the file in the working tree. It writes `result` (`unchanged`, `accepted`, `refused`), the comparison's lines to the log and the job summary, and an annotation, and exits 1 only for *refused* (exit 1 or 2 of the comparison). The strict mode runs it before the strict runs, the write mode after the write runs. | — | §5 |
 | T4 | **`update-verification-metadata.sh` gets two options and loses `--report`.** `--verify` runs the five task sets strictly, keeps the caller's `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `PR_NUMBER` and `PR_HEAD_SHA` for the dev builds, resolves the three aapt2 jars of every listed aapt2 version, never writes the metadata file and copies the two dev APKs to `build/verification-metadata/apks/logging/` and `…/nolog/`. `--no-compare` runs the write runs as before and leaves the written file in place without comparing it. Without an option it is unchanged. | **dependency-verification T2** and **T3**, as far as the generation is the only use of the task sets and aapt2 is resolved only for missing jars; **dependency-verification T6**, as far as `--report DIR` is the CI mode | §6 |
@@ -167,9 +167,13 @@ developer build `‹APPLICATION_ID›.dev`, so the strict runs must build what *
 `APPLICATION_ID` resolve anything the key-less generation does not record is F2 of §13.
 
 **The write mode on a Dependabot pull request with a build-system change** builds the merge commit, as every
-`pull_request` run of `build` does. Its metadata file is the base file, because Dependabot never changes the file, so
-the comparison with the base sees only the new entries, also when `main` has gained entries since Dependabot's branch
-was created.
+`pull_request` run of `build` does. Its metadata file is the base file, because Dependabot never changes the file,
+so `build`'s comparison sees only the entries that the update needs. Every comparison refuses a removed entry, so the
+base file only grows. The written file is therefore a superset of the file of Dependabot's head commit. The push
+job's comparison with that file accepts it, and it lists as additions both the entries that the update needs and the
+entries that `main` gained since Dependabot's branch was created. The deps-verify commit carries both. Only when the
+base has lost an entry that Dependabot's head commit still has (a change that reached `main` without passing the
+comparison) does the push job refuse what `build` accepted (§10).
 
 ### 4.2 Signing jobs and `combine` (M4, M5, T5)
 
@@ -195,9 +199,11 @@ none of the three runs.
 
 `build-system-change.sh compare` takes no other argument and reads `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY`.
 
-1. Write `git show HEAD^1:gradle/verification-metadata.xml` to a temporary file under `RUNNER_TEMP` (or `TMPDIR`);
-   when that fails, the base has no file: `::error::The base commit has no gradle/verification-metadata.xml.`,
-   `result=refused`, exit 1.
+1. Check `git rev-parse --verify --quiet HEAD^1`; when it fails, the base commit is missing from the clone:
+   `::error::The base commit is not available.`, `result=refused`, exit 1. Then write
+   `git show HEAD^1:gradle/verification-metadata.xml` to a temporary file under `RUNNER_TEMP` (or `TMPDIR`); when that
+   fails, the base has no file: `::error::The base commit has no gradle/verification-metadata.xml.`, `result=refused`,
+   exit 1.
 2. Run `docs/scripts/compare-verification-metadata.sh ‹base file› gradle/verification-metadata.xml` and keep its
    output and exit status. The comparison prints only names that passed its format check (dependency-verification
    T4), so its lines may go to the log and the summary.
@@ -229,8 +235,8 @@ uses. The five task sets are written once and called with one of two Gradle pref
 | | Without an option (local) | `--no-compare` (CI, write mode) | `--verify` (CI, strict mode; also locally) |
 |---|---|---|---|
 | Gradle prefix | write | write | strict |
-| Build variables | `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `LOGGING`, `PR_NUMBER`, `PR_HEAD_SHA` unset, as now | the same | only `LOGGING` unset; the caller's other variables reach the first three calls |
-| Calls 1–4 | as now | as now | as now; after call 2 the dev APKs are copied to `build/verification-metadata/apks/logging/`, after call 3 to `…/nolog/` (the folder is emptied first) |
+| Build variables | `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `LOGGING`, `PR_NUMBER`, `PR_HEAD_SHA` unset, as now | the same | only `LOGGING` is unset; the caller's other variables stay set for all five calls, and call 4 overrides `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` and `LOGGING` as now |
+| Calls 1–4 | as now | as now | as now; after call 2 every `app/build/outputs/apk/dev/*-logging*.apk` is copied to `build/verification-metadata/apks/logging/`, after call 3 every `app/build/outputs/apk/dev/*-nolog*.apk` to `…/nolog/` (both folders are emptied first) |
 | Call 4 (release) | `LOGGING=off APPLICATION_ID=app.keltkey DEVELOPER_NAME="Dependency verification" DEVELOPER_EMAIL=placeholder@example.invalid` | the same | the same |
 | aapt2 call | only for versions that lack a jar, as now | the same | always, for every aapt2 version the file lists; a file without an aapt2 component fails with "gradle/verification-metadata.xml lists no aapt2 version." and exit 1 |
 | Metadata file | compared with the previous file, restored on refusal or failure, as now | left as written, not compared, not restored | never written |
@@ -240,8 +246,9 @@ uses. The five task sets are written once and called with one of two Gradle pref
 In the strict prefix Gradle verifies every artifact it resolves against the committed file and fails on a missing
 or different checksum; `--refresh-dependencies` makes it download and verify POMs, BOMs and parents again, as the
 generation does, instead of trusting a warm cache. `resolveAapt2AllOs` in a strict build resolves the three jars of
-each listed version, so a missing or wrong macOS or Windows checksum fails the run on Linux. The copies of the dev
-APKs are needed because each dev build deletes the dev APK of the previous one.
+each listed version, so a missing or wrong macOS or Windows checksum fails the run on Linux. The dev APKs are copied
+by their suffix because both dev builds write to the same output folder, and the sign action needs exactly one file
+per artifact.
 
 The dev APK with logging comes from call 2 with `LOGGING` unset, which is the dev build with logging (the build's
 default for dev builds), named `‹APPLICATION_ID›.dev-logging-unsigned.apk` when `APPLICATION_ID` is set.
@@ -272,7 +279,8 @@ unchanged, so the steering file's instructions stay correct.
 `timeout-minutes: 10`, `permissions: contents: write, actions: read`, and the one step of `main`'s job with its
 `env:` and its four lines; the `git checkout` names `.github/workflows/build-apk/push-verification-metadata.sh` and
 `docs/scripts/compare-verification-metadata.sh` from `BASE_SHA` and runs the first from the clone. The comment
-about the accepted short-term risk of dependency-verification M12 moves with it. The workflow's top-level
+about the accepted short-term risk of dependency-verification M12 moves with it, and the job's comment gains the
+GitHub-side rules of §11. The workflow's top-level
 `permissions: contents: read` stays; only this job raises its token.
 
 The output `verification-metadata` is set only by the write mode's comparison, so it is empty in every other mode.
@@ -334,6 +342,7 @@ outputs; its header comment lists them. `changes` gets the four outputs, and `te
 |---|---|---|---|---|
 | mode: `git diff` | fails (for example a missing parent) | recoverable | counted as a build-system change: `strict` or `write` | `::warning::` |
 | mode: writing `GITHUB_OUTPUT` | fails | fatal | step and `build` fail, nothing uploaded | the shell's message |
+| compare: base commit | `HEAD^1` missing from the clone | fatal | `result=refused`, step and `build` fail, no strict run, nothing uploaded, no push | `::error::The base commit is not available.` |
 | compare: base file | missing in `HEAD^1` | fatal | `result=refused`, step and `build` fail | `::error::` |
 | compare | refused or usage | fatal | `result=refused`, step and `build` fail, no strict run, nothing uploaded, no push | `::error::` with the count; reasons in log and summary |
 | compare | accepted, strict mode | not a failure | the strict runs follow | `::notice::`; `added` lines in the summary |
@@ -347,6 +356,7 @@ outputs; its header comment lists them. `changes` gets the four outputs, and `te
 | `combine` | a signing job skipped cleanly on a pull request without the secrets, so one APK is missing | fatal for `combine` only | `combine` fails; `build` is unaffected | *Check both APKs* |
 | push job | every failure of dependency-verification §6.4 | as there | as there | as there |
 | push job | the base commit lacks `.github/workflows/build-apk/push-verification-metadata.sh` | fatal | job fails, nothing pushed; `@dependabot rebase` repairs | git's message |
+| push job | the artifact is refused against the file of Dependabot's head commit (the base lost an entry after Dependabot's branch was created) | fatal | job fails, nothing pushed; `build` has already failed with the pointer to the deps-verify branch; `@dependabot rebase` repairs | the push script's `::error::` and summary |
 
 ## 11. Documentation (T12)
 
@@ -358,11 +368,15 @@ outputs; its header comment lists them. `changes` gets the four outputs, and `te
   pull request (M13). *Refusal rules* names the local script, `build` and the push job as the users of the
   comparison. The bullet on required checks becomes: require the jobs `build` of `build-apk.yml` and `tests` of
   `tests.yml`; both report on every push and pull request. The M16 bullet adds that a run on a Dependabot pull request
-  with a build-system change uploads no APK (M5).
+  with a build-system change uploads no APK (M5). The bullet *A missing checksum* says that CI adds Gradle's report to
+  the `reports` artifact of a normal-mode run, and that a failed strict run uploads nothing (M6), so the report is in
+  the job log.
 - **`TECHNICAL.md`, *Dev and release builds*, CI paragraph:** the sentence on `verification-metadata.yml` goes; the
   description of `build-apk.yml` names the modes, the push job and that a strict pull request run also signs the dev
   build without logging and combines both APKs. The description of `tests.yml` lists the four new jobs with their
-  commands and paths (§8). The layout sentence drops the exception for the scripts of `verification-metadata.yml`.
+  commands and paths (§8). The sentence that ends "it is the one check to require" names `build` of `build-apk.yml`
+  and `tests` of `tests.yml` as the checks to require. The layout sentence drops the exception for the scripts of
+  `verification-metadata.yml`.
 - **`TECHNICAL.md`, *Specs*:** the row "— | Dependency-verification metadata in build-apk.yml |
   `verification-in-build-apk`".
 - **`FORKING.md`:** the bullet *A pull request that adds or changes a dependency* says to run
@@ -371,17 +385,23 @@ outputs; its header comment lists them. `changes` gets the four outputs, and `te
 - **Header comments:** `compare-verification-metadata.sh`, `update-verification-metadata.sh`,
   `verification-metadata-test.sh` and `verification-canary-test.sh` name `build` of `build-apk.yml`, the push job and
   `tests.yml` where they now name the job *verification metadata*.
-- **`TESTS.md`:** checks 376–384 with ⬜ and a summary line. Checks 339–343, 345 and 373 of earlier specs name the
-  workflow `verification-metadata` or its job *verification metadata*; each list entry gets a short note: "*(Since
-  spec verification-in-build-apk, its work runs in `build` of `build-apk.yml`, and `verification-metadata.yml` is
-  gone.)*". Their `device-test.md` files stay as they are.
+- **`tests.yml`:** the header comment and the comment of the job `tests` say that `tests` and `build` of
+  `build-apk.yml` are the required checks (verification-in-build-apk M2).
+- **`build-apk.yml`:** the push job's comment also carries the GitHub-side rules of `verification-metadata.yml`'s
+  header that `build-apk.yml` does not state yet: *Allow GitHub Actions to create and approve pull requests* stays
+  off, and no `workflow_run` checks out pull request code (dependency-verification T17).
+- **`TESTS.md`:** checks 376–384 with ⬜, and the summary paragraph's not-run list gains the clause "and 376–384
+  (verification metadata in build-apk, not run yet; 376–379 on GitHub before the merge, 380–384 after it)". Checks
+  339, 341, 342, 343, 345, 350 and 373 of earlier specs name the workflow `verification-metadata` or its job
+  *verification metadata*; each list entry gets a short note: "*(Since spec verification-in-build-apk, its work runs
+  in `build-apk.yml`, and `verification-metadata.yml` is gone.)*". Their `device-test.md` files stay as they are.
 
 ## 12. Testing
 
 | What | How | Where |
 |---|---|---|
 | `build-system-change.sh mode` | `build-system-change-test.sh`: a temporary git repository with a base commit and a merge commit per case, the script run with fake `GITHUB_*`, `PR_AUTHOR`, `HEAD_REF`, `HEAD_REPO` and a temporary `GITHUB_OUTPUT`. Cases: `push` and `workflow_dispatch` (`normal`, `false`, no `git` call needed: run outside a repository); a pull request changing only `README.md` (`normal`); one case per path of M1, among them `tools/test-apps/probe/gradle.properties` and `app/build.gradle.kts` (`strict`, `true`, the `build-system change:` line); a Dependabot pull request with a change (`write`) and without one (`normal`); `dependabot[bot]` with the branch `feature/x`, with `dependabot/a b`, and with another head repository (`strict`); a clone without the parent commit (`strict`, the warning) | `tests.yml`, by hand |
-| `build-system-change.sh compare` | the same test, with the base and merge commits holding metadata files built from the committed file's head: identical (`unchanged`, exit 0); one new component (`accepted`, exit 0, the `added` line in the summary); a changed checksum (`refused`, exit 1, the reason in the summary); a base without the file (`refused`, exit 1); an unknown subcommand (exit 2) | `tests.yml`, by hand |
+| `build-system-change.sh compare` | the same test, with the base and merge commits holding metadata files built from the committed file's head: identical (`unchanged`, exit 0); one new component (`accepted`, exit 0, the `added` line in the summary); a changed checksum (`refused`, exit 1, the reason in the summary); a base without the file (`refused`, exit 1); a clone without the parent commit (`refused`, exit 1, "The base commit is not available."); an unknown subcommand (exit 2) | `tests.yml`, by hand |
 | `update-verification-metadata.sh --verify` | in the sandbox on the change's tree: passes, the two APK folders are filled, `git status --porcelain` is clean; on a scratch branch with one aapt2 `-osx.jar` entry removed, it fails in the aapt2 call (acceptance criterion 4) | the implementation |
 | `update-verification-metadata.sh` without an option and with `--no-compare` | without an option twice: "unchanged" (acceptance criterion 5); `--no-compare` once: exit 0, file unchanged | the implementation |
 | The moved tests | `verification-metadata-test.sh`, `push-verification-metadata-test.sh`, `verification-canary-test.sh` pass | `tests.yml`, by hand |
