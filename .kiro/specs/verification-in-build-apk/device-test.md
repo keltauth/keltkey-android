@@ -44,7 +44,7 @@ Checks of the modes of `build`, the push job in `build-apk.yml` and the moved te
 - [ ] **379 — A changed checksum is refused.** A throwaway branch from this change's branch that changes one hex digit
   of the `sha256 value` of the `.aar` of `androidx.core:core` in `gradle/verification-metadata.xml`, and a pull
   request from it into this change's branch. **Expected:** `mode=strict`; *Compare the verification metadata with the base* fails
-  with "gradle/verification-metadata.xml was refused against the base: 1 reasons." and its summary lists `refused:
+  with "gradle/verification-metadata.xml was refused against the base (reasons: 1)." and its summary lists `refused:
   changed checksum androidx.core:core:‹version› core-‹version›.aar`; *Build every task set strictly* and every later
   step are skipped; `build` fails, so the run fails; the run has no artifact at all; `sign`, `sign-nolog`, `combine`
   and *push verification metadata* are skipped. Close the pull request and delete the branch. **Result:**

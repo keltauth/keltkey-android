@@ -25,7 +25,7 @@ earlier specs are always qualified with their spec folder name.
 | M12 | **A `workflow_dispatch` run** gets today's strict build only; the workflow gets no new input. | — |
 | M13 | **A Dependabot pull request whose regenerated file is accepted:** `build` fails after the file is handed to the write job, with an error to merge the deps-verify pull request instead. The write job still runs; its condition requires *accepted*. *Unchanged* passes; *refused* fails without a push. | — |
 | M14 | **The metadata file stays append-only.** The update script and the comparison keep their rules, a removed entry stays refused, and dependency-verification M5 ("only new entries are normal") stays in force. CI has no pruning path: a pull request that removes an entry fails `build`. A one-off manual cleanup is possible as a reviewed commit, verified locally and merged by the maintainer's bypass of the required check. | — |
-| M15 | **CI always runs the base branch's `docs/scripts/compare-verification-metadata.sh`**, so a pull request cannot relax the check that checks it. A deliberate change of the allowed head is therefore always refused; the maintainer merges it by bypassing the required check, after review and local verification with the update script. After a refusal the five strict runs do not run. The workflow has no special path for it; `TECHNICAL.md` (*Dependency verification*) documents the procedure. | — |
+| M15 | **CI always runs the base branch's `docs/scripts/compare-verification-metadata.sh`**, so a pull request cannot relax the check that checks it. A deliberate change of the allowed head is therefore always refused; the maintainer merges it by bypassing the required check, after review and local verification with the update script. After a refusal the five strict runs do not run. The workflow has no special path for it; `TECHNICAL.md` (*Dependency verification*) documents the procedure. | **dependency-verification M13**, as far as the local script and CI apply the same refusal rules while a pull request changes `compare-verification-metadata.sh` |
 | M16 | **A Dependabot branch edited by hand** gets no extra condition in the workflow. The documentation says not to push onto `dependabot/…` branches and, if it happened, to comment `@dependabot recreate`, which rebuilds the pull request and overwrites the edits; closing the pull request or deleting the branch would stop Dependabot from recreating it. The error of `build` on an accepted Dependabot pull request adds "If this branch was edited by hand, comment @dependabot recreate." | — |
 
 ### Technical decisions
@@ -177,8 +177,9 @@ so `build`'s comparison sees only the entries that the update needs. The file is
 refuses a removed entry, so the base file only grows. The written file is therefore a superset of the file of
 Dependabot's head commit. The push job's comparison with that file accepts it, and it lists as additions both the
 entries that the update needs and the entries that `main` gained since Dependabot's branch was created. The
-deps-verify commit carries both. Only when the base has lost an entry that Dependabot's head commit still has (a
-one-off cleanup that the maintainer merged by bypass, M14) does the push job refuse what `build` accepted (§10).
+deps-verify commit carries both. When the base has lost an entry that Dependabot's head commit still has (a one-off
+cleanup that the maintainer merged by bypass, M14), or the base changed the allowed head after Dependabot's branch was
+created (M15), the push job refuses what `build` accepted (§10).
 
 ### 4.2 Signing jobs and `combine` (M4, M5, T5)
 
@@ -221,7 +222,7 @@ none of the three runs.
 |---|---|---|---|---|
 | 0 | `unchanged` | "gradle/verification-metadata.xml is unchanged against the base." | `::notice::` with that text | 0 |
 | 10 | `accepted` | the comparison's lines: the `added …` lines and, when the schema version differs, `schema version changed` | `::notice::gradle/verification-metadata.xml adds ‹n› checksums to the base. See the job summary.`, where ‹n› is the number of lines that start with `added ` | 0 |
-| 1, 2 | `refused` | "Refused (dependency-verification M5):" and the `refused: …` lines (for 2, the comparison's usage message) | `::error::gradle/verification-metadata.xml was refused against the base: ‹n› reasons. See the job summary.`, where ‹n› is the number of lines that start with `refused: `, or 1 when there is none (the usage message) | 1 |
+| 1, 2 | `refused` | "Refused (dependency-verification M5):" and the `refused: …` lines (for 2, the comparison's usage message) | `::error::gradle/verification-metadata.xml was refused against the base (reasons: ‹n›). See the job summary.`, where ‹n› is the number of lines that start with `refused: `, or 1 when there is none (the usage message) | 1 |
 
 The script removes its temporary files on exit. It never writes the metadata file.
 
@@ -376,7 +377,7 @@ outputs; its header comment lists them. `changes` gets the four outputs, and `te
 | push job | every failure of dependency-verification §6.4 | as there | as there | as there |
 | push job | the base commit lacks `.github/workflows/build-apk/push-verification-metadata.sh` | fatal | job fails, nothing pushed; `@dependabot rebase` repairs | git's message |
 | push job | the artifact equals the file of Dependabot's head commit (someone pushed the file onto Dependabot's branch) | not a failure | nothing pushed; `build` stays failed (M13); comment `@dependabot recreate` on the pull request (M16) | the push script's notice "verification-metadata.xml is already current on Dependabot's branch." |
-| push job | the artifact is refused against the file of Dependabot's head commit (the base lost an entry after Dependabot's branch was created) | fatal | job fails, nothing pushed; `build` has already failed with the pointer to the deps-verify branch; `@dependabot rebase` repairs | the push script's `::error::` and summary |
+| push job | the artifact is refused against the file of Dependabot's head commit (the base lost an entry, or changed the allowed head, after Dependabot's branch was created) | fatal | job fails, nothing pushed; `build` has already failed with the pointer to the deps-verify branch; `@dependabot rebase` repairs | the push script's `::error::` and summary |
 
 ## 11. Documentation (T12)
 
@@ -398,12 +399,15 @@ outputs; its header comment lists them. `changes` gets the four outputs, and `te
   request or deleting the branch would stop Dependabot from recreating it (M16). The bullet on required checks becomes: require the jobs `build` of `build-apk.yml` and `tests` of
   `tests.yml`; both report on every push and pull request. The M16 bullet adds that a run on a Dependabot pull request
   with a build-system change uploads no APK (M5). The bullet *A missing checksum* says that CI adds Gradle's report to
-  the `reports` artifact of a normal-mode run, and that a failed strict run uploads nothing (M6), so the report is in
-  the job log.
+  the `reports` artifact of a normal-mode run, and that a failed strict run uploads nothing (M6): the job log holds
+  Gradle's failure message, which names each failing artifact. *Updating the file* gains: `--verify` runs the five
+  task sets strictly, without writing the file, and fails on a missing or different checksum, as `build` does for a
+  pull request with a build-system change; `--no-compare` is for CI.
 - **`TECHNICAL.md`, *Getting an APK without building*:** a pull request run with a build-system change from a branch
   of this repository also produces `keltkey-dev-nolog-apk` and `keltkey-dev-apks`. A Dependabot run with a
   build-system change uploads no APK.
 - **`TECHNICAL.md`, *Dev and release builds*, CI paragraph:** the sentence on `verification-metadata.yml` goes; the
+  sentence "The workflow `build-apk.yml` has five jobs:" says six jobs, and its list gains the push job; the
   description of `build-apk.yml` names the modes, the push job and that a strict pull request run also signs the dev
   build without logging and combines both APKs. The description of `tests.yml` lists the four new jobs with their
   commands and paths (§8). The sentence that ends "it is the one check to require" names `build` of `build-apk.yml`
