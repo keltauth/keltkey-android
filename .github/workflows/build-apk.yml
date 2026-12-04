@@ -34,16 +34,36 @@ jobs:
   # that store stays empty. A run the maintainer triggers on a Dependabot pull request gets the dev key in its signing
   # jobs (dependency-verification M16); a re-run keeps the privileges of the run's original actor. vars.APPLICATION_ID
   # decides whether a run builds the developer build.
+  #
+  # build is a required check and runs on every run, so the mode decides inside it which steps run
+  # (verification-in-build-apk M2, T2): normal (push, manual run, pull request without a build-system change), strict
+  # (own or fork pull request with a build-system change) or write (Dependabot pull request with a build-system change).
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The strict and the write runs take about 18 minutes (verification-in-build-apk T11).
+    timeout-minutes: 60
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+      # Set only in the write mode; the push job needs it (verification-in-build-apk T6).
+      verification-metadata: ${{ steps.compare-written.outputs.result }}
     env:
       BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager; the signing jobs use the same version at its preinstalled path (post-build-signing M15)
       APPLICATION_ID: ${{ vars.APPLICATION_ID }}
     steps:
+      # On a pull request the merge commit; fetch-depth 2 brings the base commit it merges into (verification-in-build-apk T1).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
+
+      # normal, strict or write (verification-in-build-apk M1-M5, M11, M12, T1). Event values only through env:.
+      - name: Find build-system changes
+        id: mode
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: .github/workflows/build-apk/build-system-change.sh mode
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
@@ -77,10 +97,11 @@ jobs:
       # A key-less build creates the default debug keystore first, so the build gets its app id from it
       # (fork-ready-builds M11).
       - name: Prepare the debug keystore
-        if: env.APPLICATION_ID == ''
+        if: steps.mode.outputs.mode == 'normal' && env.APPLICATION_ID == ''
         run: ./gradlew --no-daemon prepareDebugKeystore
 
       - name: Build, test and lint
+        if: steps.mode.outputs.mode == 'normal'
         env:
           # Configuration variables; empty on fork pull requests, which build key-less and upload no APK (dependency-verification M15).
           DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
@@ -93,17 +114,85 @@ jobs:
         # Every Gradle call in this job runs with --no-daemon, so no Gradle process is left running after its step.
         run: ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug
 
+      # The base commit's comparison of the base file with the pull request's file (verification-in-build-apk M4, M15,
+      # T3); a refusal fails build before any strict run.
+      - name: Compare the verification metadata with the base
+        id: compare-pr
+        if: steps.mode.outputs.mode == 'strict'
+        run: .github/workflows/build-apk/build-system-change.sh compare
+
+      # The five task sets in strict mode, in place of Build, test and lint; the dev builds get the same variables
+      # (verification-in-build-apk M4, T4).
+      - name: Build every task set strictly
+        if: steps.mode.outputs.mode == 'strict'
+        env:
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: docs/scripts/update-verification-metadata.sh --verify
+
+      # The five task sets in write mode, key-less (verification-in-build-apk M5, T4).
+      - name: Regenerate the verification metadata
+        if: steps.mode.outputs.mode == 'write'
+        run: docs/scripts/update-verification-metadata.sh --no-compare
+
+      # The base commit's comparison of the base file with the written file (verification-in-build-apk M5, M15, T3).
+      - name: Compare the regenerated verification metadata with the base
+        id: compare-written
+        if: steps.mode.outputs.mode == 'write'
+        run: .github/workflows/build-apk/build-system-change.sh compare
+
       # The unsigned developer build for sign (post-build-signing T13): internal, kept one day, not installable.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: env.APPLICATION_ID != ''
+        if: steps.mode.outputs.mode == 'normal' && env.APPLICATION_ID != ''
         with:
           name: keltkey-dev-logging-unsigned
           path: app/build/outputs/apk/dev/*-unsigned.apk
           retention-days: 1
           if-no-files-found: error
 
+      # The strict mode's dev builds for sign and sign-nolog (verification-in-build-apk M4).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
+        if: steps.mode.outputs.mode == 'strict' && env.APPLICATION_ID != ''
+        with:
+          name: keltkey-dev-logging-unsigned
+          path: build/verification-metadata/apks/logging/*-unsigned.apk
+          retention-days: 1
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.mode.outputs.mode == 'strict' && env.APPLICATION_ID != ''
+        with:
+          name: keltkey-dev-nolog-unsigned
+          path: build/verification-metadata/apks/nolog/*-unsigned.apk
+          retention-days: 1
+          if-no-files-found: error
+
+      # The hand-over to the push job (verification-in-build-apk M5, T7), as data only.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.mode.outputs.mode == 'write' && steps.compare-written.outputs.result == 'accepted'
+        with:
+          name: verification-metadata
+          path: gradle/verification-metadata.xml
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+      # The required check fails on purpose: the deps-verify branch carries the checksums (verification-in-build-apk
+      # M13, M16). HEAD_REF matched the Dependabot pattern, or the mode would not be write.
+      - name: Merge the deps-verify pull request instead
+        if: steps.mode.outputs.mode == 'write' && steps.compare-written.outputs.result == 'accepted'
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          echo "::error::This Dependabot pull request lacks checksums in gradle/verification-metadata.xml. The job push verification metadata pushes the regenerated file to deps-verify/$HEAD_REF; merge the pull request from that branch instead of this one (verification-in-build-apk M13). If this branch was edited by hand, comment @dependabot recreate."
+          exit 1
+
+      # Also after a failure in the normal mode; in the strict mode only after every run passed (verification-in-build-apk
+      # M6); never in the write mode.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ (always() && steps.mode.outputs.mode == 'normal') || (success() && steps.mode.outputs.mode == 'strict') }}
         with:
           name: reports
           path: |
@@ -181,9 +270,10 @@ jobs:
   # commit without a checkout (sign-javascript-action M4), so this workflow and that action are the only files of the
   # commit that take effect here. The lists come from the run's commit through the API, never from the build's
   # artifact.
+  # Not in the write mode, which uploads no APK (verification-in-build-apk M5, T5).
   sign:
     needs: build
-    if: vars.APPLICATION_ID != ''
+    if: vars.APPLICATION_ID != '' && needs.build.outputs.mode != 'write'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -223,10 +313,11 @@ jobs:
           path: signed/*.apk
           if-no-files-found: error
 
-  # The dev build without logging, signed in the same way (post-build-signing M15).
+  # The dev build without logging, signed in the same way (post-build-signing M15): after build-nolog, or after a
+  # strict build, which uploads it too (verification-in-build-apk M4, T5). The two never run in the same run.
   sign-nolog:
-    needs: build-nolog
-    if: vars.APPLICATION_ID != ''
+    needs: [build, build-nolog]
+    if: ${{ !cancelled() && vars.APPLICATION_ID != '' && (needs.build-nolog.result == 'success' || (needs.build.result == 'success' && needs.build.outputs.mode == 'strict')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -236,10 +327,12 @@ jobs:
       BUILD_TOOLS: /usr/local/lib/android/sdk/build-tools/37.0.0   # preinstalled on the runner image; pinned
     steps: *sign-steps
 
-  # Both signed dev APKs in one artifact whenever both signing jobs ran (release-without-logging M28); skipped with
-  # sign-nolog.
+  # Both signed dev APKs in one artifact whenever both signing jobs succeeded (release-without-logging M28;
+  # verification-in-build-apk T5). The results are named, because the implicit success() also counts the skipped
+  # build-nolog of a pull request.
   combine:
     needs: [sign, sign-nolog]
+    if: ${{ !cancelled() && needs.sign.result == 'success' && needs.sign-nolog.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -257,3 +350,42 @@ jobs:
           name: keltkey-dev-apks
           path: apks/*.apk
           if-no-files-found: error
+
+  # Dependabot pull requests only; no code of the pull request, no Gradle, no action (dependency-verification M10, T8;
+  # verification-in-build-apk M5). It runs although build failed, because build fails on purpose after handing over
+  # the file (M13). Its only write permission is contents: write; until the ruleset on main exists (a step after the
+  # repository is public), the token could push to main: an accepted short-term risk (dependency-verification M12).
+  # The rules on the GitHub side (TECHNICAL.md, Dependency verification; dependency-verification T17): the Dependabot
+  # secrets store stays empty; "Allow GitHub Actions to create and approve pull requests" stays off; no workflow
+  # accepts a ref, a SHA or a pull request number as input and checks it out; no pull_request_target and no
+  # workflow_run that checks out pull request code.
+  push-verification-metadata:
+    name: push verification metadata
+    needs: build
+    if: >-
+      !cancelled() &&
+      needs.build.outputs.verification-metadata == 'accepted' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.event.pull_request.head.ref, 'dependabot/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      # The scripts come from the pull request's base commit; Dependabot's commit is read only as git objects.
+      - name: Push the verification metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh auth setup-git
+          git clone --quiet --no-checkout --filter=blob:none "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/repo"
+          git -C "$RUNNER_TEMP/repo" checkout --quiet "$BASE_SHA" -- .github/workflows/build-apk/push-verification-metadata.sh docs/scripts/compare-verification-metadata.sh
+          "$RUNNER_TEMP/repo/.github/workflows/build-apk/push-verification-metadata.sh"
