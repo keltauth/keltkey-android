@@ -374,6 +374,6 @@ Older checks call the debug build "KeltKey Dev" or "KeltKey Beta"; signed with a
 365. ⬜ **The action's tests in CI** — the job `sign-action` of `tests` prints the Node.js version and passes every test. *Not run yet.*
 366. ⬜ **A pull request without the dev key** — on the first Dependabot pull request after the merge, `sign` is skipped or downloads, gives the notice "This pull request run has no dev key …", uploads nothing and logs "Dev keystore removed, if there was one.". *Not run yet (after the merge).*
 367. ⬜ **The test workflow on its pull request** — the run of `tests` on #25 runs `changes`, `sign-action`, `sign-helper` and `tests`, all pass; `changes` lists the pull request's files; `build` of `build-apk` runs no test step. *Not run yet.*
-368. ⬜ **A manual run of the test workflow** — a `workflow_dispatch` of `tests` runs every test, and `changes` logs "Every test runs: a manual run.". *Not run yet (after the merge).*
+368. ⬜ **A manual run of the test workflow** — a `workflow_dispatch` of `tests` runs every test, and `changes` logs "Every test runs.". *Not run yet (after the merge).*
 369. ⬜ **A pull request without test files** — on the first pull request after the merge that changes no test path, `sign-action` and `sign-helper` are skipped and `tests` passes. *Not run yet (after the merge).*
-370. ⬜ **A push to main** — the merge's push to `main` lists its files with the comparison API and runs the tests whose paths changed; `tests` passes. *Not run yet (after the merge).*
+370. ⬜ **A push to main** — the merge's push to `main` lists the files changed between `before` and `after` with `git diff` and runs the tests whose paths changed; `tests` passes. *Not run yet (after the merge).*

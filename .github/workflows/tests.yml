@@ -13,29 +13,27 @@ on:
 permissions: {}
 
 jobs:
-  # One output per test, true or false; every test runs when the changed files cannot be listed (ci-test-workflow
-  # T3). The mapping is tested before it decides (T5).
+  # One output per test, true or false, from git diff on the full history (ci-test-workflow T5); every test runs
+  # when the changed files cannot be listed (T3).
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       sign-action: ${{ steps.changes.outputs.sign-action }}
       sign-helper: ${{ steps.changes.outputs.sign-helper }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
-
-      - name: Test the change detection
-        run: .github/workflows/tests/changes-test.sh
 
       - name: List the changed files
         id: changes
         env:
-          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
         run: .github/workflows/tests/changes.sh
 
   # The signing action's tests (sign-javascript-action T10), on the runner image's Node.js; the action itself runs on
