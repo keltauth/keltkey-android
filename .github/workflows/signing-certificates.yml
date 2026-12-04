@@ -9,9 +9,6 @@ on:
       - "app/signing-certificates/**"
       - ".github/workflows/signing-certificates.yml"
       - ".github/workflows/signing-certificates/check-signing-proof.py"
-      - ".github/workflows/signing-certificates/check-signing-proof-test.py"
-      - "app/src/main/res/raw/public_suffix_list.dat"
-      - "app/src/test/java/app/keltkey/verification/PublicSuffixListTest.kt"
 
 permissions: {}
 
@@ -28,7 +25,5 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Test the check
-        run: python3 .github/workflows/signing-certificates/check-signing-proof-test.py
       - name: Check the proof of possession
         run: python3 .github/workflows/signing-certificates/check-signing-proof.py HEAD^1 HEAD

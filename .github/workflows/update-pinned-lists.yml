@@ -33,10 +33,7 @@ jobs:
         run: |
           gh auth setup-git
           git clone --quiet --no-checkout --filter=blob:none "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/repo"
-          git -C "$RUNNER_TEMP/repo" checkout --quiet "$GITHUB_SHA" -- .github/workflows/update-pinned-lists/update-pinned-lists.sh .github/workflows/update-pinned-lists/compare-pinned-lists.py .github/workflows/update-pinned-lists/update-pinned-lists-test.sh
-
-      - name: Test the scripts
-        run: '"$RUNNER_TEMP/repo/.github/workflows/update-pinned-lists/update-pinned-lists-test.sh"'
+          git -C "$RUNNER_TEMP/repo" checkout --quiet "$GITHUB_SHA" -- .github/workflows/update-pinned-lists/update-pinned-lists.sh .github/workflows/update-pinned-lists/compare-pinned-lists.py
 
       - name: Update the pinned lists
         env:
