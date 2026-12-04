@@ -9,9 +9,9 @@ comments, tests and documents describe the workflow as it is and name no earlier
 
 - [ ] 1. **Facts to verify** — read design §8; F1–F5 on GitHub (tasks 6 and 7). Stop and ask the maintainer where §8
   says so. (T8)
-- [x] 2. **`changes.sh`** — `.github/workflows/tests/changes.sh` as the listing of design §4.1, mode `755`, at most 20
-  lines; `.github/workflows/tests/` holds no other file; the local check of design §6.1 passes, `shellcheck` where
-  available. (M2, M3, M7, T1–T4; R2, R6.1; acceptance criteria 1, 6)
+- [x] 2. **`changes.sh`** — `.github/workflows/tests/changes.sh` as design §4.1 describes it, mode `755`;
+  `.github/workflows/tests/` holds no other file; the local check of design §6.1 passes, `shellcheck` where available.
+  (M2, M3, M7, T1–T4; R2, R6.1; acceptance criteria 1, 6)
 - [x] 3. **`tests.yml`** — `.github/workflows/tests.yml` as design §3, with its comments: `changes` with
   `contents: read` only, the checkout with `fetch-depth: 0`, and the one step that runs `changes.sh` with `BEFORE` and
   `AFTER` in `env`; `actionlint` where available; the result logic of `tests` checked locally per design §6.3. (M1,

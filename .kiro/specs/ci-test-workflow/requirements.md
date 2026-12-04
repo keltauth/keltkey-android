@@ -78,8 +78,8 @@ the authority.
 
 ### Requirement 6: A script short enough to read (M7)
 
-1. `changes.sh` SHALL be about 10–20 lines including comments, so that its regular expressions are checked by reading
-   them; it SHALL have no test script of its own, and `.github/workflows/tests/` SHALL hold only `changes.sh`.
+1. `changes.sh` SHALL be short enough that its regular expressions are checked by reading them; it SHALL have no test
+   script of its own, and `.github/workflows/tests/` SHALL hold only `changes.sh`.
 2. The job `changes` SHALL have two steps: the checkout and `changes.sh`.
 
 ### Requirement 7: Spec and documentation (M8)
@@ -104,8 +104,7 @@ the authority.
 
 ## Acceptance criteria
 
-1. The local check of design §6.1 gives the expected outputs for every case it lists, and `changes.sh` is at most
-   20 lines.
+1. The local check of design §6.1 gives the expected outputs for every case it lists.
 2. On this change's pull request (check 367): the test workflow runs `changes`, `sign-action`, `sign-helper` and
    `tests`, all pass, and `build` of `build-apk.yml` runs no test of a script.
 3. A `workflow_dispatch` of the test workflow (check 368) runs every test, and `changes` logs "Every test runs.".

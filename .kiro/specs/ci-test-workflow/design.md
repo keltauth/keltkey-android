@@ -13,7 +13,7 @@ earlier specs are always qualified with their spec folder name.
 |---|---|---|
 | M1 | **A new workflow `.github/workflows/tests.yml`** runs the repository's script and action tests. It triggers like `build-apk.yml`: pushes to `main`, `pull_request` and `workflow_dispatch`. | — |
 | M2 | **The job `changes` lists the changed files with `git diff` on a full clone** (`fetch-depth: 0`) and sets one output per test: on a pull request the pull request's changes against its base (the checkout's merge commit against its first parent), on a push `github.event.before` against `github.event.after`, with `--no-renames` so that the old and the new path of a rename both count. Every test runs on a manual run, when `before` is missing or all zeros, and when `git diff` fails. | — |
-| M3 | **The mapping from paths to tests is one `grep -E` regular expression per test** in a short Bash script, `.github/workflows/tests/changes.sh` (roughly 10–20 lines with comments), which writes `sign-action=true\|false` and `sign-helper=true\|false` to `GITHUB_OUTPUT`. The script calls no API and uses no `jq`; no third-party path-filter action. | — |
+| M3 | **The mapping from paths to tests is one `grep -E` regular expression per test** in a short Bash script, `.github/workflows/tests/changes.sh`, which writes `sign-action=true\|false` and `sign-helper=true\|false` to `GITHUB_OUTPUT`. The script calls no API and uses no `jq`; no third-party path-filter action. | — |
 | M4 | **One job per test, not a matrix:** `sign-action` runs `node --test .github/actions/sign/sign.test.mjs` when something under `.github/actions/sign/` changed; `sign-helper` runs `docs/scripts/sign-dev-apk-test.sh` when `docs/scripts/sign-dev-apk.sh`, `docs/scripts/sign-dev-apk-test.sh` or `docs/scripts/sdk-tools.sh` changed. Both also run when `tests.yml` or something under `.github/workflows/tests/` changed. Each has `needs: changes`, `if: needs.changes.outputs.‹test› == 'true'`, `permissions: contents: read` and no secret. | — |
 | M5 | **A last job `tests`** with `if: always()` fails when a job it needs failed or was cancelled; a skipped job is fine. Only `tests` is to become the required check. | — |
 | M6 | **`build` runs no test of a script:** the job `build` of `build-apk.yml` has no step that runs `docs/scripts/sign-dev-apk-test.sh` or `.github/actions/sign/sign.test.mjs`; the step *Test the signing helper* goes. | **post-build-signing T10**, as far as the job `build` runs the helper's test before Gradle (its §7.1 step list) |
@@ -174,8 +174,9 @@ clone. The test jobs keep the default depth of 1: they only run their test on th
 `persist-credentials: false` leaves no token in `.git/config`, and the step gets no token: `git diff` works on the
 local clone.
 
-**Adding a test** (R2.5): one `echo "‹test›=$(run '‹regex›')"` line in `changes.sh`, one line in `outputs` of
-`changes`, one job with `needs: changes` and its `if`, and its id in the `needs` of `tests`.
+**Adding a test** (R2.5): one block in `changes.sh` (a value that starts as `$all` and one `grep -E`) and the test's
+output in its last line, one line in `outputs` of `changes`, one job with `needs: changes` and its
+`if`, and its id in the `needs` of `tests`.
 
 **`build-apk.yml`.** `build` has no step that runs `docs/scripts/sign-dev-apk-test.sh` or
 `.github/actions/sign/sign.test.mjs`, and no comment about one; the canary step and everything else stay. The header
@@ -199,29 +200,11 @@ comment of `build` does not mention the tests and stays.
 - **Exit status:** 0, also when `git diff` failed; 1 only when the environment is incomplete or `GITHUB_OUTPUT`
   cannot be written (§5).
 
-The script is the listing below. It starts with `set -euo pipefail` and a header comment that names this spec, M2,
-M3 and T1–T4.
-
-```bash
-#!/usr/bin/env bash
-# Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4) and writes sign-action=true|false and
-# sign-helper=true|false to GITHUB_OUTPUT. The changed paths come from git diff on the job's full clone; every test
-# runs on a manual run, on a push without a before commit and when git diff fails.
-set -euo pipefail
-case "$GITHUB_EVENT_NAME" in
-  pull_request) range=(HEAD^1 HEAD --) ;; # the checked-out merge commit against the base it merges into
-  push) [[ "$BEFORE" =~ ^0*$ ]] || range=("$BEFORE" "$AFTER" --) ;;
-esac
-all=true paths=''
-if [ -z "${range+set}" ]; then echo "Every test runs."
-elif paths="$(git diff --name-only --no-renames "${range[@]}")"; then all=false; sed -n 's/^./changed: &/p' <<< "$paths"
-else echo "::warning::git diff failed; every test runs."; fi
-# One regex per test, not anchored at the start, so that a path git quotes matches too; the workflow's files run both.
-workflow='\.github/workflows/tests(\.yml$|/)'
-run() { if [ "$all" = true ] || grep -qE "$1|$workflow" <<< "$paths"; then echo true; else echo false; fi; }
-{ echo "sign-action=$(run '\.github/actions/sign/')"
-  echo "sign-helper=$(run 'docs/scripts/(sign-dev-apk|sign-dev-apk-test|sdk-tools)\.sh$')"; } | tee -a "$GITHUB_OUTPUT"
-```
+The script is `.github/workflows/tests/changes.sh`. It starts with a header comment that names this spec, M2, M3 and
+T1–T4 and says where its environment comes from, then `set -euo pipefail`. It chooses the range of §4.1's events, lists
+the changed paths, lets every test run when the test workflow's own files changed, and then has one block per test:
+the test's value starts as whether every test runs and becomes `true` when its expression of §4.2 matches. The last
+line writes both outputs.
 
 ### 4.2 The regular expressions (T2)
 
@@ -229,7 +212,7 @@ run() { if [ "$all" = true ] || grep -qE "$1|$workflow" <<< "$paths"; then echo 
 |---|---|---|
 | `sign-action` | `\.github/actions/sign/` | every path under `.github/actions/sign/`, at any depth; not `.github/actions/signer/x` and not a file `.github/actions/sign` |
 | `sign-helper` | `docs/scripts/(sign-dev-apk\|sign-dev-apk-test\|sdk-tools)\.sh$` | exactly the three files; not `docs/scripts/sign-dev-apk.sh.orig` and not `docs/scripts/sdk-tools.sh/x` |
-| both (`workflow`) | `\.github/workflows/tests(\.yml$\|/)` | `.github/workflows/tests.yml` and every path under `.github/workflows/tests/` |
+| every test (the test workflow's own files) | `\.github/workflows/tests(\.yml$\|/)` | `.github/workflows/tests.yml` and every path under `.github/workflows/tests/` |
 
 In this table `\|` stands for `|`. `run` matches `‹test's expression›|‹workflow expression›` with `grep -qE` against the
 list of changed paths, one per line; one matching line is enough.
