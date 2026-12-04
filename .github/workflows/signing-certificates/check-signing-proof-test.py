@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Tests .github/workflows/check-signing-proof.py (post-build-signing T20, design §10.4) with stub dig and HTTPS
-functions, the bundled Public Suffix List and temporary git repositories. Run from anywhere:
-python3 .github/workflows/check-signing-proof-test.py
+"""Tests .github/workflows/signing-certificates/check-signing-proof.py (post-build-signing T20, design §10.4) with
+stub dig and HTTPS functions, the bundled Public Suffix List and temporary git repositories. Run from anywhere:
+python3 .github/workflows/signing-certificates/check-signing-proof-test.py
 """
 
 import contextlib

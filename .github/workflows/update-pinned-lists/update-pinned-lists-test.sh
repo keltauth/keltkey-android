@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tests compare-pinned-lists.py and update-pinned-lists.sh (pinned-list-updates T12, design §9) with inline sample
 # files, a local bare repository as origin (cloned like the job does: no checkout, blobs on demand) and stub curl and
-# gh commands. Runs in the job update pinned lists before the update, and by hand from any folder:
-# .github/workflows/update-pinned-lists-test.sh
+# gh commands. Runs in the job pinned-lists of tests.yml, and by hand from any folder:
+# .github/workflows/update-pinned-lists/update-pinned-lists-test.sh
 # Every script run gets its own job summary, temporary folder and GITHUB_* values, and its output is captured, so
 # nothing of the sample runs reaches the job's summary or annotations. It prints only "ok ‹case›" or "FAIL ‹case›".
 set -euo pipefail

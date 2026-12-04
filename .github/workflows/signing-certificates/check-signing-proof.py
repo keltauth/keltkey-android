@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Proof of possession for app/signing-certificates/ (post-build-signing M18, M19, M23, T18, T19).
 
-Usage: .github/workflows/check-signing-proof.py BASE HEAD
+Usage: .github/workflows/signing-certificates/check-signing-proof.py BASE HEAD
 
 Run from the repository root with HEAD checked out. For every folder of app/signing-certificates/ that the diff from
 BASE to HEAD adds, changes or deletes, it derives the proof domain (the base app id without a final .dev, its labels
