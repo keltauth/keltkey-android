@@ -1,8 +1,9 @@
 name: tests
 
 # The tests of the repository's scripts and actions, each in its own job and only when its files changed
-# (ci-test-workflow M1, M4; workflow-script-folders M3). Which tests run is decided by
-# .github/workflows/tests/changes.sh (M2, M3); the job tests is the one required check (M5). No secret, no variable.
+# (ci-test-workflow M1, M4; workflow-script-folders M3; verification-in-build-apk M8). Which tests run is decided by
+# .github/workflows/tests/changes.sh (M2, M3). The job tests and the job build of build-apk.yml are the required
+# checks (verification-in-build-apk M2). No secret, no variable.
 on:
   push:
     branches: [main]
@@ -25,6 +26,10 @@ jobs:
       sign-helper: ${{ steps.changes.outputs.sign-helper }}
       signing-proof: ${{ steps.changes.outputs.signing-proof }}
       pinned-lists: ${{ steps.changes.outputs.pinned-lists }}
+      metadata-comparison: ${{ steps.changes.outputs.metadata-comparison }}
+      metadata-push: ${{ steps.changes.outputs.metadata-push }}
+      verification-canary: ${{ steps.changes.outputs.verification-canary }}
+      build-system-change: ${{ steps.changes.outputs.build-system-change }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -103,10 +108,75 @@ jobs:
       - name: Test the pinned-list scripts
         run: .github/workflows/update-pinned-lists/update-pinned-lists-test.sh
 
-  # The one required check (ci-test-workflow M5): fails when a job it needs failed or was cancelled; a test job that
-  # was skipped because its files did not change is fine.
+  # The comparison's test (dependency-verification T14, verification-in-build-apk M8, T10).
+  metadata-comparison:
+    needs: changes
+    if: needs.changes.outputs.metadata-comparison == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the comparison
+        run: docs/scripts/verification-metadata-test.sh
+
+  # The push script's test (dependency-verification T14, verification-in-build-apk M8, T10).
+  metadata-push:
+    needs: changes
+    if: needs.changes.outputs.metadata-push == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the push script
+        run: .github/workflows/build-apk/push-verification-metadata-test.sh
+
+  # The canary's test (dependency-verification T19, verification-in-build-apk M8, T10).
+  verification-canary:
+    needs: changes
+    if: needs.changes.outputs.verification-canary == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the canary
+        run: .github/workflows/build-apk/verification-canary-test.sh
+
+  # The build-system change script's test (verification-in-build-apk T1, T3, T10).
+  build-system-change:
+    needs: changes
+    if: needs.changes.outputs.build-system-change == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the build-system change script
+        run: .github/workflows/build-apk/build-system-change-test.sh
+
+  # A required check, with build of build-apk.yml (ci-test-workflow M5, verification-in-build-apk M2): fails when a
+  # job it needs failed or was cancelled; a test job that was skipped because its files did not change is fine.
   tests:
-    needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists]
+    needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
+      verification-canary, build-system-change]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

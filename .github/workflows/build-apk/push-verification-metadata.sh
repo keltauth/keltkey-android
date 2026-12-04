@@ -6,14 +6,14 @@
 # It creates no pull request; the job summary links to opening one.
 #
 # Inputs: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY, RUNNER_TEMP, BASE_REF,
-# HEAD_SHA, HEAD_REF, PR_NUMBER. For the test only: REPO_DIR (default: the clone this script lies in, two folders
+# HEAD_SHA, HEAD_REF, PR_NUMBER. For the test only: REPO_DIR (default: the clone this script lies in, three folders
 # above it) and ARTIFACT_DIR (if set, the download is skipped and that folder is used).
 set -euo pipefail
 export LC_ALL=C
 
 here="$(cd "$(dirname "$0")" && pwd)"
-compare="$here/../../docs/scripts/compare-verification-metadata.sh"
-REPO_DIR="${REPO_DIR:-$(cd "$here/../.." && pwd)}"
+compare="$here/../../../docs/scripts/compare-verification-metadata.sh"
+REPO_DIR="${REPO_DIR:-$(cd "$here/../../.." && pwd)}"
 summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 file=gradle/verification-metadata.xml
 bot_name='github-actions[bot]'
