@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests verification-canary.sh (dependency-verification T14, T19, design §10) in a temporary git repository with a
-# metadata fixture and a stub gradlew. Run by the CI job verification metadata and by hand:
+# metadata fixture and a stub gradlew. Run by tests.yml (job verification-canary) and by hand:
 # .github/workflows/build-apk/verification-canary-test.sh
 set -euo pipefail
 export LC_ALL=C

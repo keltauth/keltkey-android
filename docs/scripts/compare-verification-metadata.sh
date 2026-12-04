@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Decides whether a regenerated gradle/verification-metadata.xml may replace the previous one (dependency-verification
-# M5, T4, design §5.3). The one comparison of the local script update-verification-metadata.sh, of the CI job
-# verification metadata and of the job push verification metadata.
+# M5, T4, design §5.3). The one comparison of the local script update-verification-metadata.sh, of the job build of
+# build-apk.yml and of its job push verification metadata (verification-in-build-apk M7, M15); its tests run in
+# tests.yml.
 #
 # Usage: compare-verification-metadata.sh OLD NEW
 #

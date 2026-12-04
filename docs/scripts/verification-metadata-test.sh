@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests compare-verification-metadata.sh (dependency-verification T4, T14, design §10) with inline fixtures. Run by the
-# CI job verification metadata and by hand: docs/scripts/verification-metadata-test.sh. Bash 3.2 and BSD tools.
+# Tests compare-verification-metadata.sh (dependency-verification T4, T14, design §10) with inline fixtures. Run by
+# tests.yml (job metadata-comparison) and by hand: docs/scripts/verification-metadata-test.sh. Bash 3.2 and BSD tools.
 set -euo pipefail
 export LC_ALL=C
 

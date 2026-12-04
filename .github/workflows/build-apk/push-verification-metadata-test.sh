@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Tests push-verification-metadata.sh (dependency-verification T9, T14, design §10) against a bare repository as
-# origin, cloned like the job does (no checkout, blobs on demand). Run by the CI job verification metadata and by hand:
-# .github/workflows/push-verification-metadata-test.sh
+# origin, cloned like the job does (no checkout, blobs on demand). Run by tests.yml (job metadata-push) and by hand:
+# .github/workflows/build-apk/push-verification-metadata-test.sh
 set -euo pipefail
 export LC_ALL=C
 
 here="$(cd "$(dirname "$0")" && pwd)"
 push="$here/push-verification-metadata.sh"
-root="$(cd "$here/../.." && pwd)"
+root="$(cd "$here/../../.." && pwd)"
 top="$(mktemp -d "${TMPDIR:-/tmp}/push-verification-metadata-test.XXXXXX")"
 trap 'rm -rf "$top"' EXIT
 failures=0
