@@ -77,6 +77,12 @@ While a feature is in progress, its spec describes only the state that will ship
   files, variables and mechanisms that an earlier commit of the pull request added and a
   later one removed. Describe the target state instead.
 
+## Which changes a spec records
+
+A spec records a change of behaviour only where a merged spec specifies that behaviour;
+the new spec's decision log names the merged spec's decision it overrules. Details of
+earlier code that no spec fixed are not recorded; the spec describes the new state.
+
 ## `design.md` records the outcome, not the history
 
 - **No review-response section.** Do not add "Responses to the design review" or any
@@ -93,9 +99,18 @@ A task brief is a starting point, not a contract that outlives the maintainer's 
 decisions. When the two conflict, the maintainer's decision wins.
 
 - Record decisions in a decision log at the top of `design.md`: for each one, **the
-  outcome** and, if it changes a decision of an earlier spec, **exactly which one it
-  overrules**, cited by id. Nothing more: no verbatim quotes of the maintainer, no
-  provenance notes, no account of how the decision was reached.
+  outcome**, **its strength** (MUST, SHOULD, MAY or MUST NOT, in RFC 2119's sense) and,
+  if it changes a decision of an earlier spec, **exactly which one it overrules**, cited by
+  id. Nothing more: no verbatim quotes of the maintainer, no provenance notes, no account
+  of how the decision was reached.
+- The strength follows the maintainer's answer. A proposal the maintainer only confirmed
+  ("yes", "OK", "agreed") is a MAY; it becomes a MUST only when the maintainer was asked
+  whether it must be so, and a confirmed "should not" is a MUST NOT. What the maintainer
+  states with a strength of their own keeps that strength.
+- A MAY is never enforced: the implementer may follow it or not, and a reviewer raises no
+  finding either way. A MUST or MUST NOT is checked strictly.
+- Questions about the spec's scope (what this change includes, what it leaves for later)
+  and their answers do not go into the spec, neither as a decision nor as a requirement.
 - The log overrules **decisions of earlier specs only**. A maintainer decision that revises
   an earlier decision of the current spec replaces that entry (see *Within a spec, keep
   only final-state decisions*). Suggestions made by an agent or an orchestrator during the
