@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3) and writes
-# sign-action, sign-helper, signing-proof and pinned-lists, each true|false, to GITHUB_OUTPUT.
+# Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
+# verification-in-build-apk M8, T10) and writes sign-action, sign-helper, signing-proof, pinned-lists,
+# metadata-comparison, metadata-push, verification-canary and build-system-change, each true|false, to GITHUB_OUTPUT.
 #
 # Environment: GITHUB_EVENT_NAME and GITHUB_OUTPUT are set by the runner. BEFORE and AFTER are set by the step
 # "List the changed files" in tests.yml from github.event.before and github.event.after (the push event's payload);
@@ -64,5 +65,32 @@ if grep -qE '\.github/workflows/update-pinned-lists/' <<< "$paths"; then
   pinned_lists=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\n' \
-  "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" | tee -a "$GITHUB_OUTPUT"
+# metadata-comparison
+metadata_comparison=$all
+if grep -qE 'docs/scripts/(compare-verification-metadata|verification-metadata-test)\.sh$' <<< "$paths"; then
+  metadata_comparison=true
+fi
+
+# metadata-push: its test runs the real comparison.
+metadata_push=$all
+if grep -qE '\.github/workflows/build-apk/push-verification-metadata(-test)?\.sh$|docs/scripts/compare-verification-metadata\.sh$' \
+  <<< "$paths"; then
+  metadata_push=true
+fi
+
+# verification-canary
+verification_canary=$all
+if grep -qE '\.github/workflows/build-apk/verification-canary(-test)?\.sh$' <<< "$paths"; then
+  verification_canary=true
+fi
+
+# build-system-change: its test runs the real comparison.
+build_system_change=$all
+if grep -qE '\.github/workflows/build-apk/build-system-change(-test)?\.sh$|docs/scripts/compare-verification-metadata\.sh$' \
+  <<< "$paths"; then
+  build_system_change=true
+fi
+
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\n' \
+  "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
+  "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" | tee -a "$GITHUB_OUTPUT"
