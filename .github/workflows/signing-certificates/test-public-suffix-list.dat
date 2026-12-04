@@ -1,0 +1,67 @@
+// A fixed part of the Public Suffix List for check-signing-proof-test.py, holding the rules its cases need.
+// It is not kept current: the weekly update changes only app/src/main/res/raw/public_suffix_list.dat.
+
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// ===BEGIN ICANN DOMAINS===
+
+// app
+app
+
+// biz
+biz
+
+// ck
+*.ck
+!www.ck
+
+// cn
+cn
+com.cn
+公司.cn
+
+// 中国
+中国
+
+// com
+com
+
+// io
+io
+
+// jp
+jp
+ac.jp
+kyoto.jp
+ide.kyoto.jp
+*.kobe.jp
+!city.kobe.jp
+
+// mm
+*.mm
+
+// uk
+uk
+co.uk
+
+// us
+us
+ak.us
+k12.ak.us
+
+// ===END ICANN DOMAINS===
+
+// ===BEGIN PRIVATE DOMAINS===
+
+// Blogger
+blogspot.com
+
+// CentralNic
+uk.com
+
+// GitHub
+github.io
+
+// ===END PRIVATE DOMAINS===
