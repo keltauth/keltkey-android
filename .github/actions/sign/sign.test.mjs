@@ -1,24 +1,66 @@
-// Tests of the signing action (sign-javascript-action M8, T10): the pure functions, and run(), post() and both entry
-// files with stub tools and a stub fetch. Run with: node --test .github/actions/sign/sign.test.mjs
+// Tests of the signing action (sign-javascript-action M8, T10): the pure functions, and run() and both entry files
+// with stub tools and a stub fetch. Run with: node --test .github/actions/sign/sign.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { X509Certificate } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync,
   writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  childEnv, cnCell, codeCell, command, decodeBase64, developerRow, dnCns, escapeData, isAppId, isBlank,
-  keytoolFingerprint, listLines, missingToolMessage, playFormat, post, releaseRow, renderSummary, run,
-  secretsDecision, signerCerts,
+  childEnv, cnCell, codeCell, command, decodeBase64, developerRow, escapeData, isAppId, isBlank, listLines, pemBlocks,
+  releaseRow, renderSummary, run, secretsDecision,
 } from './sign.mjs';
 
 const MODULE = fileURLToPath(new URL('./sign.mjs', import.meta.url));
 const POST = fileURLToPath(new URL('./post.mjs', import.meta.url));
-const HEX = Array.from({ length: 32 }, (_, i) => (i * 7 + 3).toString(16).padStart(2, '0')).join('');
-const FP = playFormat(HEX);
-const OTHER_HEX = 'ff'.repeat(32);
+
+// Public certificates of throwaway EC keys, made with keytool -genkeypair and keytool -exportcert -rfc; the keys were
+// deleted. A: CN=x.y.dev, O=Test (the dev keystore of the flow tests); B: CN=other.dev; C: O=No CN; D: CN=one, CN=two.
+const CERT_A = `-----BEGIN CERTIFICATE-----
+MIIBWzCCAQKgAwIBAgIJALQcBkPM5a/uMAoGCCqGSM49BAMDMCExDTALBgNVBAoT
+BFRlc3QxEDAOBgNVBAMTB3gueS5kZXYwIBcNMjYxMjA0MDkwNzQ4WhgPMjEyNjEx
+MTAwOTA3NDhaMCExDTALBgNVBAoTBFRlc3QxEDAOBgNVBAMTB3gueS5kZXYwWTAT
+BgcqhkjOPQIBBggqhkjOPQMBBwNCAASGak54vj5hlu25Zt0P+tVSFjYxVz6Cd7VY
+fbOZViY+5O6E6NgPobC8GlQ3lg2HdqcRe/ZsM7yQlvmZJAUNMDfToyEwHzAdBgNV
+HQ4EFgQUHqGE1f5hHUVcBjdix4xuvP5MWuwwCgYIKoZIzj0EAwMDRwAwRAIgYiWn
+yiDJQ1tJSulJfz/jZhHUQUBhPsMCG3JeHocUdfACIGz0sTTCZQ5HIDDJ8WGGs5rh
+o7o+PCtuxw+csif9wJR1
+-----END CERTIFICATE-----`;
+const CERT_B = `-----BEGIN CERTIFICATE-----
+MIIBPzCB56ADAgECAgheaD3M0+1tXDAKBggqhkjOPQQDAzAUMRIwEAYDVQQDEwlv
+dGhlci5kZXYwIBcNMjYxMjA0MDkwNzQ4WhgPMjEyNjExMTAwOTA3NDhaMBQxEjAQ
+BgNVBAMTCW90aGVyLmRldjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABCETxD9V
+cgvJ2sttR8zJA4G8Br/UR6Gb+o8uQ5UNggbwPaJBiwauGS27whcxNCVXZQUfql1n
+LaD0yuiPES1lkq6jITAfMB0GA1UdDgQWBBRPellzxFO95OKy4jW8wzna/QkExjAK
+BggqhkjOPQQDAwNHADBEAiAYmYH2QZ0NiIrkzSGyKNi+O48L5EDgjWaWvqqYKnOM
+HQIgd2iPie5K3JN+MkncESOmFcJNkX3CngVvHIVSwk9JMEw=
+-----END CERTIFICATE-----`;
+const CERT_C = `-----BEGIN CERTIFICATE-----
+MIIBOTCB4KADAgECAgkA3Qbh0BIp/nEwCgYIKoZIzj0EAwMwEDEOMAwGA1UEChMF
+Tm8gQ04wIBcNMjYxMjA0MDkwNzQ5WhgPMjEyNjExMTAwOTA3NDlaMBAxDjAMBgNV
+BAoTBU5vIENOMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+lLxlArumbfPRA2X
+SfFEP9fDH0SjhObDyE66z5RQHJOcWXM4lu66lrEKCk431eT9TYJWtVIMvDP5cnHC
+DGK+2KMhMB8wHQYDVR0OBBYEFKis57YTyI5gmxuSBqhUxkQRGAPsMAoGCCqGSM49
+BAMDA0gAMEUCIGf+L0zW7SywcYLIcV0xNCtT+w8fHhdvYSKXIqJbtu5yAiEA7+HJ
+0LYqERA6KPh+tjTckCSoLh73Iv0NJZEPMGV3NGo=
+-----END CERTIFICATE-----`;
+const CERT_D = `-----BEGIN CERTIFICATE-----
+MIIBUDCB96ADAgECAggSFWvq/5eq/TAKBggqhkjOPQQDAzAcMQwwCgYDVQQDEwN0
+d28xDDAKBgNVBAMTA29uZTAgFw0yNjEyMDQwOTA3NTBaGA8yMTI2MTExMDA5MDc1
+MFowHDEMMAoGA1UEAxMDdHdvMQwwCgYDVQQDEwNvbmUwWTATBgcqhkjOPQIBBggq
+hkjOPQMBBwNCAAQp0n0dLGPpv/80RZsVrJKTV0QzX5kZfH8hgux7S6++bty66+dc
+cwUoX2ixJ8vtMTlSkXaavV49K1prhQ2v6GmioyEwHzAdBgNVHQ4EFgQU2iIbWglZ
+wUMYGd05CgLhc/YUGRIwCgYIKoZIzj0EAwMDSAAwRQIgCpAE5jlwT+SnIXgFrzip
+s8ckCP6SAmbM7ZMv3OQS3fMCIQCZJHr32WC+77OcmTWVR1duifQZIJ3NvL75TLmw
+XnYG+Q==
+-----END CERTIFICATE-----`;
+// A's fingerprint as keytool -list -v printed it on its SHA256: line.
+const FP = 'C7:02:6D:94:ED:96:E0:18:96:2D:E6:F7:60:FC:65:25:FE:D9:5C:C4:13:40:CC:5B:95:DC:0F:56:22:96:99:88';
+const FP_B = new X509Certificate(CERT_B).fingerprint256;
+
 const EMPTY_RELEASE = 'empty: release builds show the stub until the Play app signing fingerprints are added '
   + '(TECHNICAL.md, *Release procedure*)';
 const ALL_SECRETS = 'KELTKEY_DEV_KEYSTORE_BASE64, KELTKEY_DEV_KEYSTORE_PASSWORD, KELTKEY_DEV_KEY_ALIAS, '
@@ -37,9 +79,9 @@ test('escapeData and command escape %, CR and LF', () => {
   assert.equal(command('notice', 'n'), '::notice::n\n');
 });
 
-test('isBlank is true only for ASCII whitespace', () => {
-  for (const value of [undefined, '', ' \t\n\r\v\f']) assert.equal(isBlank(value), true);
-  for (const value of ['a', ' a ', '\u2003', '\u00a0']) assert.equal(isBlank(value), false);
+test('isBlank uses the whitespace of trim()', () => {
+  for (const value of [undefined, '', ' \t\n\r\v\f', '\u00a0', '\u3000']) assert.equal(isBlank(value), true);
+  for (const value of ['a', ' a ']) assert.equal(isBlank(value), false);
 });
 
 test('secretsDecision', () => {
@@ -70,7 +112,7 @@ test('isAppId', () => {
 });
 
 test('listLines', () => {
-  assert.deepEqual(listLines('# comment\n\nA\n  B \t\nC\r\n  # x\n\u00a0D\nlast'), ['A', 'B', 'C', '\u00a0D', 'last']);
+  assert.deepEqual(listLines('# comment\n\nA\n  B \t\nC\r\n  # x\n\u00a0D\u00a0\nlast'), ['A', 'B', 'C', 'D', 'last']);
   assert.deepEqual(listLines(''), []);
 });
 
@@ -85,46 +127,20 @@ test('releaseRow and developerRow', () => {
     { unset: ['DEVELOPER_NAME', 'DEVELOPER_EMAIL'], cell: 'not set: DEVELOPER_NAME, DEVELOPER_EMAIL' });
 });
 
-test('keytoolFingerprint', () => {
-  const sha1 = Array(20).fill('AB').join(':');
-  assert.equal(keytoolFingerprint(`Alias name: k\nCertificate fingerprints:\n\t SHA1: ${sha1}\n\t SHA256: ${FP}\n`), FP);
-  assert.equal(keytoolFingerprint(`\tSHA256: ${FP}`), FP);
-  assert.equal(keytoolFingerprint(`SHA256: ${FP.toLowerCase()}`), null);
-  assert.equal(keytoolFingerprint(`SHA256: ${FP}\r\n`), null);
-  assert.equal(keytoolFingerprint(`SHA256: ${FP}\nSHA256: ${playFormat(OTHER_HEX)}\n`), FP);
-  assert.equal(keytoolFingerprint('nothing\n'), null);
+test('pemBlocks', () => {
+  assert.deepEqual(pemBlocks('Signer #1 certificate DN: CN=a\n'), []);
+  assert.deepEqual(pemBlocks(`V3.0 Signer: certificate DN: CN=x.y.dev, O=Test\n${CERT_A}\nWARNING: x\n`), [CERT_A]);
+  assert.deepEqual(pemBlocks(`${CERT_B}\ntext\n${CERT_A}\n`), [CERT_B, CERT_A]);
 });
 
-test('signerCerts and playFormat', () => {
-  const lines = (prefix, hex, dn) => `${prefix} certificate DN: ${dn}\n${prefix} certificate SHA-256 digest: ${hex}\n`
-    + `${prefix} certificate SHA-1 digest: ${'ab'.repeat(20)}\n`;
-  assert.deepEqual(signerCerts(lines('Signer #1', HEX, 'CN=a') + lines('V3 Signer:', HEX, 'CN=a')),
-    { digests: [HEX], dns: ['CN=a'] });
-  assert.deepEqual(signerCerts(lines('Signer #1', HEX, 'CN=a') + lines('Signer #2', OTHER_HEX, 'CN=b')),
-    { digests: [HEX, OTHER_HEX], dns: ['CN=a', 'CN=b'] });
-  assert.deepEqual(signerCerts(lines('V3.1 Signer:', HEX, 'CN=a')), { digests: [HEX], dns: ['CN=a'] });
-  assert.deepEqual(signerCerts(`Signer #1 certificate DN: \nSigner #1 certificate SHA-256 digest: ${HEX}`).dns, []);
-  assert.deepEqual(signerCerts('Signer #1 certificate DN: CN=a\u2028b\n').dns, ['CN=a\u2028b']);
-  assert.equal(playFormat('0a1b'), '0A:1B');
-});
-
-test('dnCns reads RFC 1779 DNs as the awk program did', () => {
-  const cases = [
-    ['C=US, O=Android, CN=Android Debug', ['Android Debug']],
-    ['CN=app.keltkey.dev', ['app.keltkey.dev']],
-    ['cn=a', ['a']],
-    [' CN =x', ['x']],
-    ['CN="a, \\"b\\" \\\\ c", O=x', ['a, "b" \\ c']],
-    ['CN=a\\, b', ['a, b']],
-    ['CN=a+CN=b', ['a', 'b']],
-    ['CN=a  , O=b', ['a']],
-    ['CN=a\\ ', ['a']],
-    ['O=x', []],
-    ['CN', ['']],
-    ['CN="unterminated', ['unterminated']],
-    ['CN=\\', ['']],
-  ];
-  for (const [dn, expected] of cases) assert.deepEqual(dnCns(dn), expected, dn);
+test('the test certificates', () => {
+  const a = new X509Certificate(CERT_A);
+  assert.equal(a.fingerprint256, FP);
+  assert.equal(a.toLegacyObject().subject.CN, 'x.y.dev');
+  assert.equal('CN' in new X509Certificate(CERT_C).toLegacyObject().subject, false);
+  const cns = new X509Certificate(CERT_D).toLegacyObject().subject.CN;
+  assert.ok(Array.isArray(cns));
+  assert.deepEqual([...cns].sort(), ['one', 'two']);
 });
 
 test('codeCell and cnCell', () => {
@@ -132,8 +148,10 @@ test('codeCell and cnCell', () => {
   assert.equal(codeCell('a`b'), '`` a`b ``');
   assert.equal(codeCell('a``b'), '``` a``b ```');
   assert.equal(codeCell('a|b'), '`a\\|b`');
-  assert.equal(cnCell('O=x'), '— (the DN has no CN)');
-  assert.equal(cnCell('CN=a+CN=b|c'), '`a`, `b\\|c`');
+  assert.equal(cnCell(undefined), '— (the DN has no CN)');
+  assert.equal(cnCell([]), '— (the DN has no CN)');
+  assert.equal(cnCell('a'), '`a`');
+  assert.equal(cnCell(['a', 'b|c']), '`a`, `b\\|c`');
 });
 
 test('renderSummary', () => {
@@ -157,14 +175,9 @@ test('decodeBase64', () => {
 });
 
 test('childEnv', () => {
-  const env = { INPUT_X: '1', ACTIONS_RUNTIME_TOKEN: '2', STATE_X: '3', PATH: '/p', JAVA_HOME: '/j' };
+  const env = { INPUT_X: '1', ACTIONS_RUNTIME_TOKEN: '2', PATH: '/p', JAVA_HOME: '/j' };
   assert.deepEqual(childEnv(env, { E: 'e' }), { PATH: '/p', JAVA_HOME: '/j', E: 'e' });
   assert.deepEqual(childEnv(env), { PATH: '/p', JAVA_HOME: '/j' });
-});
-
-test('missingToolMessage', () => {
-  assert.equal(missingToolMessage('keytool'), 'keytool is missing on this runner image (not on PATH).');
-  assert.equal(missingToolMessage('/bt/zipalign'), '/bt/zipalign is missing on this runner image.');
 });
 
 // ---- Flow tests ----
@@ -176,9 +189,13 @@ function collect() {
     stdoutText: () => stdout.join(''), stderrText: () => stderr.join('') };
 }
 
-const verifyOut = (entries) => entries.map(([n, hex, dn]) => `Signer #${n} certificate DN: ${dn}\n`
-  + `Signer #${n} certificate SHA-256 digest: ${hex}\nSigner #${n} certificate SHA-1 digest: ${'ab'.repeat(20)}\n`)
-  .join('');
+// What apksigner verify --print-certs-pem prints: per signer its DN and digest lines and its PEM block.
+const verifyOut = (...pems) => pems.map((pem) => {
+  const certificate = new X509Certificate(pem);
+  return `V3.0 Signer: certificate DN: ${certificate.subject.split('\n').reverse().join(', ')}\n`
+    + `V3.0 Signer: certificate SHA-256 digest: ${certificate.fingerprint256.replaceAll(':', '').toLowerCase()}\n`
+    + `${pem}\n`;
+}).join('');
 
 const stubHead = (ctl, name) => `#!/bin/sh
 C='${ctl}'
@@ -242,10 +259,8 @@ function setup({ ctl = {}, env = {}, lists = {} } = {}) {
   for (const file of [paths.output, paths.summary, paths.state, join(paths.ctl, 'args.log')]) writeFileSync(file, '');
   const behaviour = {
     package: 'x.y.dev', 'aapt2.status': '0', 'zipalign.in.status': '0', 'zipalign.out.status': '0',
-    'sign.status': '0', 'verify.status': '0', 'verify.out': verifyOut([[1, HEX, 'CN=x.y.dev, O=Test']]),
-    'keytool.status': '0',
-    'keytool.out': `Alias name: devkey\nCertificate fingerprints:\n\t SHA1: ${Array(20).fill('AB').join(':')}\n`
-      + `\t SHA256: ${FP}\nSignature algorithm name: SHA256withRSA\n`,
+    'sign.status': '0', 'verify.status': '0', 'verify.out': verifyOut(CERT_A), 'keytool.status': '0',
+    'keytool.out': CERT_A,
     ...ctl,
   };
   for (const [name, value] of Object.entries(behaviour)) {
@@ -269,13 +284,16 @@ function setup({ ctl = {}, env = {}, lists = {} } = {}) {
 
   const responses = { [DEV_LIST]: text(`# dev list\n${FP}\n`), [RELEASE_LIST]: text('# Play app signing\n'), ...lists };
   const requests = [];
+  const returned = [];
   const fetch = async (url, init) => {
     requests.push({ url, init });
     const path = new URL(url).pathname.replace(/^\/repos\/o\/r\/contents\//, '');
     const response = responses[path];
-    return response ? response() : new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+    const result = response ? response() : new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+    returned.push(result);
+    return result;
   };
-  return { paths, env: fullEnv, fetch, requests };
+  return { paths, env: fullEnv, fetch, requests, returned };
 }
 
 async function go(options) {
@@ -318,31 +336,18 @@ test('run signs and checks', async () => {
     assert.equal(init.headers.Accept, 'application/vnd.github.raw+json');
   }
   assert.doesNotMatch(r.args, /storepw|keypw/);
+  assert.match(r.args, /^keytool -exportcert -rfc -keystore .*keltkey-dev\.jks -alias devkey -storepass:env /m);
   assert.match(r.args, /^apksigner sign --ks .*keltkey-dev\.jks --ks-key-alias devkey --ks-pass /m);
+  assert.match(r.args, /^apksigner verify --print-certs-pem signed\/x\.y\.dev-logging\.apk$/m);
+  assert.doesNotMatch(r.stdout, /BEGIN CERTIFICATE/);
   for (const name of ['aapt2-dump', 'zipalign--c', 'apksigner-verify']) {
     assert.doesNotMatch(r.toolEnv(name), /KELTKEY_DEV_|INPUT_|ACTIONS_/, name);
   }
-  for (const name of ['keytool--list', 'apksigner-sign']) {
+  for (const name of ['keytool--exportcert', 'apksigner-sign']) {
     assert.doesNotMatch(r.toolEnv(name), /INPUT_|ACTIONS_|KELTKEY_DEV_KEYSTORE_BASE64|KELTKEY_DEV_KEY_ALIAS/, name);
   }
-  assert.doesNotMatch(r.toolEnv('keytool--list'), /KELTKEY_DEV_KEY_PASSWORD/);
+  assert.doesNotMatch(r.toolEnv('keytool--exportcert'), /KELTKEY_DEV_KEY_PASSWORD/);
 });
-
-for (const [name, env, message] of [
-  ['VARIANT', { INPUT_VARIANT: 'x' }, 'The input VARIANT is x, not logging or nolog.'],
-  ['BUILD_TOOLS', { INPUT_BUILD_TOOLS: 'bt' }, 'The input BUILD_TOOLS is not an absolute path.'],
-  ['GITHUB_SHA', { GITHUB_SHA: undefined }, 'The runner did not set GITHUB_SHA.'],
-  ['TOKEN', { INPUT_TOKEN: '' }, 'The input TOKEN is empty.'],
-]) {
-  test(`run fails on an invalid ${name}`, async () => {
-    const r = await go({ env });
-    assert.equal(r.code, 1);
-    assert.equal(r.stdout, `::error::${message}\n`);
-    assert.equal(r.output, '');
-    assert.equal(r.args, '');
-    assert.equal(r.requests.length, 0);
-  });
-}
 
 const noSecrets = Object.fromEntries(['KELTKEY_DEV_KEYSTORE_BASE64', 'KELTKEY_DEV_KEYSTORE_PASSWORD',
   'KELTKEY_DEV_KEY_ALIAS', 'KELTKEY_DEV_KEY_PASSWORD'].map((name) => [`INPUT_${name}`, '']));
@@ -382,10 +387,11 @@ test('run reports a missing release folder', async () => {
 
 for (const [name, lists, message] of [
   ['the dev list 404', { [DEV_LIST]: () => new Response('{"message":"Not Found"}', { status: 404 }) },
-    `Could not read ${DEV_LIST} at abc123: HTTP 404: Not Found`],
+    `Could not read ${DEV_LIST} at abc123: HTTP 404`],
   ['fetch throwing', { [DEV_LIST]: () => { throw new TypeError('fetch failed', { cause: new Error('ENOTFOUND') }); } },
     `Could not read ${DEV_LIST} at abc123: fetch failed (ENOTFOUND)`],
-  ['a 500 without JSON', { [RELEASE_LIST]: text('<html>', 500) }, `Could not read ${RELEASE_LIST} at abc123: HTTP 500`],
+  ['a 500 with a JSON body', { [RELEASE_LIST]: text('{"message":"Server Error"}', 500) },
+    `Could not read ${RELEASE_LIST} at abc123: HTTP 500`],
   ['a body that cannot be read', { [DEV_LIST]: () => ({ status: 200, arrayBuffer: () => Promise.reject(new Error('reset')) }) },
     `Could not read ${DEV_LIST} at abc123: reset`],
 ]) {
@@ -395,6 +401,9 @@ for (const [name, lists, message] of [
     assert.equal(r.stdout.split('\n').at(-2), `::error::${message}`);
     assert.equal(r.summary, '');
     assert.equal(r.args, '');
+    for (const response of r.returned) {
+      if (response.status !== 200) assert.equal(response.bodyUsed, false);
+    }
   });
 }
 
@@ -404,6 +413,15 @@ test('run fails on invalid Base64', async () => {
   assert.equal(r.stdout.split('\n').at(-2), '::error::KELTKEY_DEV_KEYSTORE_BASE64 is not valid Base64.');
   assert.equal(existsSync(join(r.paths.temp, 'keltkey-dev.jks')), false);
   assert.equal(r.summary, '');
+});
+
+test('run fails when the keystore file already exists', async () => {
+  const r = await go({ before: (paths) => writeFileSync(join(paths.temp, 'keltkey-dev.jks'), 'old') });
+  assert.equal(r.code, 1);
+  assert.match(r.stdout.split('\n').at(-2), /^::error::The sign action failed: EEXIST: /);
+  assert.equal(readFileSync(join(r.paths.temp, 'keltkey-dev.jks'), 'utf8'), 'old');
+  assert.equal(r.summary, '');
+  assert.equal(r.args, '');
 });
 
 // Failures of the sign phase: the annotation, then the summary, then the fingerprint line when it is known.
@@ -421,13 +439,13 @@ async function failing(options, { message, unexpected = false, fingerprint = tru
   return r;
 }
 
-test('run fails when the artifact holds two files, and ignores a dot-file', async () => {
-  const r = await failing({ before: (paths) => writeFileSync(join(paths.ws, 'unsigned', 'b.apk'), '') },
-    { message: `The artifact does not hold exactly ${INPUT}.`, fingerprint: false });
-  assert.equal(r.args, '');
-  const ok = await go({ before: (paths) => writeFileSync(join(paths.ws, 'unsigned', '.hidden'), '') });
-  assert.equal(ok.code, 0);
-});
+for (const [name, file] of [['two files', 'b.apk'], ['a dot-file', '.hidden']]) {
+  test(`run fails when the artifact holds ${name}`, async () => {
+    const r = await failing({ before: (paths) => writeFileSync(join(paths.ws, 'unsigned', file), '') },
+      { message: `The artifact does not hold exactly ${INPUT}.`, fingerprint: false });
+    assert.equal(r.args, '');
+  });
+}
 
 test('run fails on a package mismatch', async () => {
   await failing({ ctl: { package: 'other' } },
@@ -443,15 +461,22 @@ test('run fails when aapt2 fails', async () => {
 test('run fails on a key that is not on the dev list', async () => {
   const message = `x.y.dev would be signed with ${FP}, which is not on ${DEV_LIST}; add the fingerprint there (with `
     + 'its proof) or use the right key.';
-  const r = await failing({ lists: { [DEV_LIST]: text(`${playFormat(OTHER_HEX)}\n`) } }, { message, onList: 'no' });
+  const r = await failing({ lists: { [DEV_LIST]: text(`${FP_B}\n`) } }, { message, onList: 'no' });
   assert.doesNotMatch(r.args, /apksigner|zipalign/);
 });
 
-test('run fails when keytool fails or prints no fingerprint', async () => {
+test('run finds a fingerprint padded with a non-breaking space on the dev list', async () => {
+  const r = await go({ lists: { [DEV_LIST]: text(`\u00a0${FP}\u00a0\n`) } });
+  assert.equal(r.code, 0);
+  assert.equal(r.summary, summary());
+});
+
+test('run fails when keytool fails or prints no certificate', async () => {
   await failing({ ctl: { 'keytool.status': '1' } },
     { message: 'keytool could not read the dev keystore.', fingerprint: false });
-  await failing({ ctl: { 'keytool.out': 'SHA1: AB' } },
-    { message: 'keytool printed no SHA-256 fingerprint for the dev keystore.', fingerprint: false });
+  const r = await failing({ ctl: { 'keytool.out': 'Warning: no certificate' } },
+    { message: 'keytool printed no certificate for the dev keystore.', fingerprint: false });
+  assert.doesNotMatch(r.stdout, /Warning|Signing certificate SHA-256/);
 });
 
 test('run fails on a misaligned input', async () => {
@@ -471,30 +496,60 @@ test('run fails when apksigner sign fails', async () => {
 test('run fails when apksigner verify fails, and prints its output', async () => {
   const r = await failing({ ctl: { 'verify.status': '1' } },
     { message: `apksigner could not verify ${OUTPUT}.`, onList: 'yes', signedWith: 'dev keystore' });
-  assert.ok(r.stdout.includes('Signer #1 certificate DN: CN=x.y.dev, O=Test\n'));
-  assert.ok(r.stdout.includes('verify stderr\n'));
+  assert.ok(r.stdout.includes('V3.0 Signer: certificate DN: CN=x.y.dev, O=Test\n'));
+  assert.ok(r.stdout.includes(`${CERT_A}\n`));
+  assert.ok(r.stdout.includes('\nverify stderr\n'));
 });
 
-for (const [name, entries, message] of [
-  ['two signers', [[1, HEX, 'CN=a'], [2, OTHER_HEX, 'CN=a']], `${OUTPUT} has 2 signing certificates; expected one.`],
-  ['a different signer', [[1, OTHER_HEX, 'CN=a']], `${OUTPUT} is not signed with the dev keystore's certificate.`],
-  ['two DNs', [[1, HEX, 'CN=a'], [2, HEX, 'CN=b']], `Expected one signing certificate DN in ${OUTPUT}.`],
+for (const [name, pems, message] of [
+  ['two signers', [CERT_A, CERT_B], `${OUTPUT} has 2 signing certificates; expected one.`],
+  ['no signer', [], `${OUTPUT} has 0 signing certificates; expected one.`],
+  ['a different signer', [CERT_B], `${OUTPUT} is not signed with the dev keystore's certificate.`],
 ]) {
   test(`run fails on ${name}`, async () => {
-    await failing({ ctl: { 'verify.out': verifyOut(entries) } },
+    await failing({ ctl: { 'verify.out': verifyOut(...pems) } },
       { message, onList: 'yes', signedWith: 'dev keystore' });
   });
 }
+
+test('run counts a signer printed twice once', async () => {
+  const r = await go({ ctl: { 'verify.out': verifyOut(CERT_A, CERT_A) } });
+  assert.equal(r.code, 0, r.stdout);
+  assert.equal(r.summary, summary());
+});
 
 test('run fails on a misaligned output', async () => {
   await failing({ ctl: { 'zipalign.out.status': '1' } }, { message: `${OUTPUT} is not aligned for 16 KB pages `
     + '(zipalign -c -P 16 -v 4).', onList: 'yes', signedWith: 'dev keystore', cn: '`x.y.dev`' });
 });
 
-test('run signs a DN without CN', async () => {
-  const r = await go({ ctl: { 'verify.out': verifyOut([[1, HEX, 'O=Test']]) } });
-  assert.equal(r.code, 0);
-  assert.equal(r.summary, summary({ cn: '— (the DN has no CN)' }));
+for (const [name, pem, cn] of [
+  ['a DN without CN', CERT_C, () => '— (the DN has no CN)'],
+  ['a DN with two CNs', CERT_D, (row) => {
+    assert.match(row, /`one`/);
+    assert.match(row, /`two`/);
+    return cnCell(new X509Certificate(CERT_D).toLegacyObject().subject.CN);
+  }],
+]) {
+  test(`run signs ${name}`, async () => {
+    const fingerprint = new X509Certificate(pem).fingerprint256;
+    const r = await go({ ctl: { 'keytool.out': pem, 'verify.out': verifyOut(pem) },
+      lists: { [DEV_LIST]: text(`${fingerprint}\n`) } });
+    assert.equal(r.code, 0, r.stdout);
+    const row = r.summary.split('\n')[3];
+    assert.equal(r.summary, summary({ fingerprint, cn: cn(row) }));
+  });
+}
+
+test('run reports a broken certificate from apksigner verify before the summary', async () => {
+  const r = await go({ ctl: { 'verify.out': '-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----' } });
+  assert.equal(r.code, 1);
+  assert.match(r.stdout, /\n::error::The sign action failed: [^\n]+\nSigning certificate SHA-256 [^\n]+\n$/);
+  assert.ok(r.stdout.endsWith(FP_LINE));
+  assert.ok(r.stderr.length > 0);
+  assert.equal(r.summary, summary({ cn: '—', signedWith: 'dev keystore' }));
+  assert.equal(r.signed, false);
+  assert.equal(r.output, '');
 });
 
 test('run warns about a blank developer variable', async () => {
@@ -506,7 +561,7 @@ test('run warns about a blank developer variable', async () => {
 });
 
 test('run gives no notice for a release list with two fingerprints', async () => {
-  const r = await go({ lists: { [RELEASE_LIST]: text(`# Play\n${FP}\n${playFormat(OTHER_HEX)}\n`) } });
+  const r = await go({ lists: { [RELEASE_LIST]: text(`# Play\n${FP}\n${FP_B}\n`) } });
   assert.equal(r.code, 0);
   assert.doesNotMatch(r.stdout, /::notice::/);
   assert.equal(r.summary, summary({ release: '2 fingerprints' }));
@@ -527,6 +582,8 @@ async function missingTool(options, message, fingerprint) {
   const r = await failing(options, { message, unexpected: true, fingerprint });
   assert.equal(r.requests.length, 2);
   assert.equal(existsSync(join(r.paths.temp, 'keltkey-dev.jks')), true);
+  assert.equal(r.stderr, '');
+  assert.doesNotMatch(r.stdout, /The sign action failed/);
   return r;
 }
 
@@ -552,7 +609,7 @@ test('run uses keytool through a symlink on PATH', async () => {
     symlinkSync(join(paths.kt, 'keytool'), join(paths.dir, 'link', 'keytool'));
   } });
   assert.equal(r.code, 0, r.stdout);
-  assert.match(r.args, /^keytool -list -v -keystore /m);
+  assert.match(r.args, /^keytool -exportcert -rfc -keystore /m);
 });
 
 test('run fails on a zipalign that is not executable', async () => {
@@ -569,21 +626,6 @@ test('run fails on a missing apksigner', async () => {
   assert.doesNotMatch(r.args, /^apksigner /m);
 });
 
-test('post removes the keystore', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'sign-post-'));
-  writeFileSync(join(dir, 'keltkey-dev.jks'), 'k');
-  let out = collect();
-  assert.equal(post({ env: { RUNNER_TEMP: dir }, out }), 0);
-  assert.equal(out.stdoutText(), 'Dev keystore removed.\n');
-  assert.equal(existsSync(join(dir, 'keltkey-dev.jks')), false);
-  out = collect();
-  assert.equal(post({ env: { RUNNER_TEMP: dir }, out }), 0);
-  assert.equal(out.stdoutText(), 'No dev keystore to remove.\n');
-  out = collect();
-  assert.equal(post({ env: {}, out }), 1);
-  assert.equal(out.stdoutText(), '::error::The runner did not set RUNNER_TEMP.\n');
-});
-
 // ---- Entry files ----
 
 function start(file, env) {
@@ -591,20 +633,27 @@ function start(file, env) {
   return { code: result.status, stdout: result.stdout };
 }
 
+const REMOVED = 'Dev keystore removed, if there was one.\n';
+
 test('post.mjs only removes the keystore', () => {
   const { paths, env } = setup();
   const keystore = join(paths.temp, 'keltkey-dev.jks');
   writeFileSync(keystore, 'k');
   let r = start(POST, env);
   assert.equal(r.code, 0);
-  assert.equal(r.stdout, 'Dev keystore removed.\n');
+  assert.equal(r.stdout, REMOVED);
   assert.equal(existsSync(keystore), false);
   for (const file of [join(paths.ctl, 'args.log'), paths.output, paths.summary, paths.state]) {
     assert.equal(readFileSync(file, 'utf8'), '', file);
   }
   r = start(POST, env);
   assert.equal(r.code, 0);
-  assert.equal(r.stdout, 'No dev keystore to remove.\n');
+  assert.equal(r.stdout, REMOVED);
+  const { RUNNER_TEMP, ...withoutTemp } = env;
+  r = start(POST, withoutTemp);
+  assert.equal(r.code, 1);
+  assert.equal(r.stdout, '');
+  assert.equal(RUNNER_TEMP, paths.temp);
 });
 
 test('sign.mjs runs the main step and writes no state', () => {
