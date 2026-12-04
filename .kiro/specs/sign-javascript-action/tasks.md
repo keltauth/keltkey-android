@@ -14,27 +14,27 @@ describe.
   check 363, F1–F4, F7 and F8 on the pull request and the manual run (task 9), F5 by check 365. Stop and ask the
   maintainer where §10 says so; when `keytool` is not on `PATH` in a signing job (F8), stop and report to the
   maintainer instead of adding a fallback. (T13)
-- [ ] 2. **The module** — `.github/actions/sign/sign.mjs` per design §4.2–§4.10 and §5: the pure functions,
+- [x] 2. **The module** — `.github/actions/sign/sign.mjs` per design §4.2–§4.10 and §5: the pure functions,
   `MissingToolError`, `call` on `promisify(execFile)`, `readList`, `checks`, `run()` with the module's only
   `try`/`catch`/`finally`, and the entry guard; `X509Certificate` for every certificate; no checks of the runner's
   variables and of `VARIANT`, `BUILD_TOOLS` and `TOKEN`; the keystore written with `flag: 'wx'`; the comments of §8.3.
   (M1–M3, M6, M7, M11–M14, T2–T8; R1.2–R1.7, R3, R4.2)
-- [ ] 3. **`post.mjs` and `action.yml`** — `.github/actions/sign/post.mjs` per design §4.2 and §4.7, importing only
+- [x] 3. **`post.mjs` and `action.yml`** — `.github/actions/sign/post.mjs` per design §4.2 and §4.7, importing only
   `node:fs` and `node:path`; `action.yml` per §4.1. (M1, M6, T1, T2; R1.1, R4)
-- [ ] 4. **The tests** — `.github/actions/sign/sign.test.mjs` with the cases of design §7.1 and §7.2 and the test
+- [x] 4. **The tests** — `.github/actions/sign/sign.test.mjs` with the cases of design §7.1 and §7.2 and the test
   certificates A–D of §7.1, made with `keytool` from throwaway keystores under `.agents/` that are deleted afterwards;
   `node --test .github/actions/sign/sign.test.mjs` passes locally with Node.js 22. (M8, T10; R5.1, R5.2; acceptance
   criterion 1)
-- [ ] 5. **Differential check** — design §7.4, all three parts, under `.agents/`, not committed: every compared case
+- [x] 5. **Differential check** — design §7.4, all three parts, under `.agents/`, not committed: every compared case
   equal, the reference case byte for byte the expected summary, the real-tool run signing; note which `awk` and
   locale ran (F6). Fix the module, not the expectations, on a difference in a compared case. (T11; R3; acceptance
   criterion 3)
 - [x] 6. **`build-apk.yml`** — the signing jobs per design §3.1, including the comment of the step *Sign and check*;
   `actionlint` where available (a complaint about `$/` alone is expected, because the syntax is newer than the linter
   may be); the `grep` checks of acceptance criterion 4. (M4, M5, M11, T9; R2; acceptance criterion 4)
-- [ ] 7. **Documentation** — `TECHNICAL.md` per design §8.1, together with ci-test-workflow design §7.1;
+- [x] 7. **Documentation** — `TECHNICAL.md` per design §8.1, together with ci-test-workflow design §7.1;
   `FORKING.md` and `README.md` unchanged. (M10, T12; R6.2, R6.4)
-- [ ] 8. **Tests log and repository checks** — checks 363–366 in `TESTS.md` with ⬜ as design §8.2 gives them, and its
+- [x] 8. **Tests log and repository checks** — checks 363–366 in `TESTS.md` with ⬜ as design §8.2 gives them, and its
   *Summary* insertion; then acceptance criteria 2 and 7. No Gradle input changes, so the local Gradle gate is not
   needed; `build` runs it on the pull request. (R6.1, R6.3, R6.6; acceptance criteria 2, 7)
 - [ ] 9. **Checks on GitHub before the merge** — on the pull request's run: checks 363 and 365 (F1–F5, F7–F9); then
