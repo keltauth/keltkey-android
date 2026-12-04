@@ -617,11 +617,11 @@ A missing tool is a failure of the runner image, not of the APK, so it leaves `r
 failing: the annotation names the tool, and the summary says only that the job failed. It is not recoverable within
 the run; a re-run passes only on an image that has the tool.
 
-## 6. Differences from the Bash steps on main
+## 6. Changes of behaviour that post-build-signing specifies
 
-These are the only differences of the steps, the log, the annotations and the summary from the Bash steps of the
-signing jobs on `main` (post-build-signing design §7.2 and §7.3). The artifacts, the summary (apart from the one item 6
-adds for a missing tool) and every other message stay (M7).
+These are the only changes to what post-build-signing design §7.2 and §7.3 specify for the steps, the log, the
+annotations and the summary of the signing jobs. The artifacts, the summary (apart from the one item 6 adds for a
+missing tool) and every message it specifies stay (M7).
 
 1. **Step layout.** The six Bash steps become one step *Sign and check*, whose header lists its inputs, the secrets as
    `***`, and a post step *Post Sign and check*, which replaces *Remove the dev keystore* and logs "Dev keystore
@@ -645,8 +645,7 @@ adds for a missing tool) and every other message stay (M7).
    tool's error (for a build tool the message of post-build-signing §7.2 step 2, "‹BUILD_TOOLS›/‹tool› is missing
    on this runner image."), then the summary with "— (not signed: the job failed)", where the Bash steps wrote no
    summary, and, from check 3 on, the fingerprint line. A build tool that exists but is not executable gives the
-   same message, as `[ -x ]` did; a tool whose `#!` interpreter is missing gives it too, where the Bash check passed
-   and the call failed later.
+   same message.
 7. **No `$JAVA_HOME/bin/keytool` fallback** (M11). `keytool` is found only on the job's `PATH`, by `execFile`'s own
    lookup instead of `command -v`; a `keytool` only in `$JAVA_HOME/bin` counts as missing. Its error is "keytool is
    missing on this runner image (not on PATH).", where the Bash step said "keytool is missing on this runner image
@@ -658,23 +657,7 @@ adds for a missing tool) and every other message stay (M7).
    the verification fails, the log shows the output of `--print-certs-pem`. The check of exactly one DN is gone,
    because one certificate has one subject DN, and with it the error "Expected one signing certificate DN in
    ‹output›.". The CN values are the values stored in the certificate's subject instead of `dn_cns`'s reading of the
-   printed DN; `code_cell` stays. When `keytool` prints no certificate, the error is "keytool printed no certificate
-   for the dev keystore.", where the Bash step said "keytool printed no SHA-256 fingerprint for the dev keystore."
-   (§4.5 check 2).
-9. **Error detail of the lists.** A failed response gives "HTTP ‹status›" alone, and a failed `fetch` gives its
-   message plus its cause, where the Bash step appended the text that `gh api` printed, such as "gh: Not Found (HTTP
-   404)" (§4.6).
-10. **Failures that the Bash steps left to `set -e`** give one error annotation of the action: "aapt2 could not read
-    unsigned/‹input›." (§4.5 check 1), "KELTKEY_DEV_KEYSTORE_BASE64 is not valid Base64." (§4.7) and "The sign action
-    failed: ‹message›" for an unexpected exception (§5). The Bash steps printed the tool's own error, and the step
-    ended with the tool's exit status.
-11. **Dot-files in `unsigned/` count.** A file whose name starts with `.` next to the input fails check 1 with "The
-    artifact does not hold exactly ‹input›.", where the Bash glob `unsigned/*` skipped it (§4.5 check 1).
-12. **Whitespace is that of `trim()`** (M13). Characters such as U+00A0 and U+3000 make a secret or a developer
-    variable blank and are trimmed from list lines, where the Bash steps' `[[:space:]]` depended on the locale (§4.2).
-13. **Output timing and escaping.** Tool output appears after the tool exits, stdout before stderr (§4.8), where the
-    Bash steps printed it while the tool ran. Annotation messages are escaped (§4.4), where the Bash steps' `echo`
-    wrote them raw.
+   printed DN; `code_cell` stays.
 
 ## 7. Testing
 
@@ -811,10 +794,10 @@ Once, locally, before the push, in a folder under `.agents/` that is never commi
    missing, empty and with two lines; each developer variable blank; the secrets check for each blank secret on
    `pull_request` and `push`. Every compared case must be equal. Not compared, because the action does what this
    design specifies where the Bash steps did otherwise: an existing keystore file and a cancellation (§6 items 4 and
-   5), a missing tool (§6 items 6 and 7), `keytool` printing no certificate (§6 item 8), a failed list read (§6 item
-   9), `aapt2` failing, invalid Base64 and an unexpected exception (§6 item 10), dot-files in `unsigned/` (§6 item
-   11), and whitespace that `trim()` and `[[:space:]]` treat differently (§6 item 12). Tool output is not compared,
-   because its timing differs (§6 item 13). Also not compared: a certificate with several
+   5), a missing tool (§6 items 6 and 7), `keytool` printing no certificate (§4.5 check 2), a failed list read
+   (§4.6), `aapt2` failing, invalid Base64 and an unexpected exception (§4.5 check 1, §4.7, §5), dot-files in
+   `unsigned/` (§4.5 check 1), and whitespace that `trim()` and `[[:space:]]` treat differently (M13). Tool output is
+   not compared, because the action prints it after the tool exits (§4.8). Also not compared: a certificate with several
    CNs, whose order this spec does not fix.
 2. **The reference summary.** One case with `APPLICATION_ID` `app.keltkey`, `VARIANT` `logging`, both developer
    variables set, the stub `fetch` serving `app/signing-certificates/app.keltkey.dev/certificates.txt` and

@@ -109,8 +109,8 @@ the authority.
    build-tools error, "‹APPLICATION_ID›.dev would be signed with ‹fingerprint›, which is not on …", the developer
    variables' warning and the empty release list's notice; so SHALL the log lines "Read … at ….", "No
    folder … at ….", "Dev keystore decoded.", "Signed ‹output›." and "Signing certificate SHA-256 (Play Console
-   format): ‹fingerprint›". The steps, the log, the annotations and the summary SHALL differ from the Bash steps only
-   as design §6 lists.
+   format): ‹fingerprint›". What post-build-signing design §7.2 and §7.3 specify for the steps, the log, the
+   annotations and the summary SHALL change only as design §6 lists.
 4. The job summary SHALL have the rows and values of post-build-signing design §7.2 in the format of design §4.10, be
    written only in the sign phase, and also when a check fails. For the dev keystore it SHALL be byte for byte the
    expected summary. A missing tool, which the Bash steps reported before the sign phase without a summary, SHALL
