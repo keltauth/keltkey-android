@@ -91,6 +91,12 @@ if grep -qE '\.github/workflows/build-apk/build-system-change(-test)?\.sh$|docs/
   build_system_change=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\n' \
+# reviewed-versions: okhttp and CameraX are pinned in the version catalog.
+reviewed_versions=$all
+if grep -qE 'gradle/libs\.versions\.toml$' <<< "$paths"; then
+  reviewed_versions=true
+fi
+
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\n' \
   "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
-  "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" | tee -a "$GITHUB_OUTPUT"
+  "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" | tee -a "$GITHUB_OUTPUT"

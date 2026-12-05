@@ -30,6 +30,7 @@ jobs:
       metadata-push: ${{ steps.changes.outputs.metadata-push }}
       verification-canary: ${{ steps.changes.outputs.verification-canary }}
       build-system-change: ${{ steps.changes.outputs.build-system-change }}
+      reviewed-versions: ${{ steps.changes.outputs.reviewed-versions }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -172,11 +173,30 @@ jobs:
       - name: Test the build-system change script
         run: .github/workflows/build-apk/build-system-change-test.sh
 
+  # The versions of okhttp and CameraX that were reviewed (reviewed-versions M1, M2): a change fails until someone
+  # reviews the new version and updates it here, okhttp for non-standard cryptography, CameraX for log messages.
+  reviewed-versions:
+    needs: changes
+    if: needs.changes.outputs.reviewed-versions == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Versions reviewed for cryptography and logging
+        run: |
+          grep -qx 'okhttp = "5.5.1"' gradle/libs.versions.toml || { echo "::error::okhttp changed: check it for non-standard cryptography (reviewed-versions M1), then update the version here"; exit 1; }
+          grep -qx 'camerax = "1.7.0"' gradle/libs.versions.toml || { echo "::error::CameraX changed: repeat the Native code check in TECHNICAL.md (reviewed-versions M2), then update the version here"; exit 1; }
+
   # A required check, with build of build-apk.yml (ci-test-workflow M5, verification-in-build-apk M2): fails when a
   # job it needs failed or was cancelled; a test job that was skipped because its files did not change is fine.
   tests:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
-      verification-canary, build-system-change]
+      verification-canary, build-system-change, reviewed-versions]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
