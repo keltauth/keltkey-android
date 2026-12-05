@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import app.keltkey.R
+import app.keltkey.ui.ListText
 
 /**
  * The logo and the app name at the top of the Welcome page, the setup step, the Info page and the
@@ -59,8 +60,8 @@ fun ColumnScope.AppHeader() {
 }
 
 /**
- * The logo, the app name, the tagline and the *Why* section, shared by the Welcome page and the Info
- * page's KeltKey tab so the two cannot drift.
+ * The logo, the app name, the tagline and the *Why* section (`info_why_heading`, `info_why_intro`,
+ * `info_why_price`), shared by the Welcome page and the Info page's KeltKey tab so the two cannot drift.
  */
 @Composable
 fun ColumnScope.KeltKeyIntro() {
@@ -69,8 +70,7 @@ fun ColumnScope.KeltKeyIntro() {
     Text(stringResource(R.string.info_tagline, productName))
     InfoHeading(stringResource(R.string.info_why_heading))
     Text(stringResource(R.string.info_why_intro, productName))
-    Text(stringResource(R.string.info_why_points))
-    Text(stringResource(R.string.info_why_codes, productName))
+    Text(stringResource(R.string.info_why_price))
 }
 
 /** A plain heading of the Welcome and Info pages: TalkBack reads it as a heading, it does nothing on a tap. */
@@ -105,7 +105,7 @@ fun WarningCard(heading: String, content: @Composable ColumnScope.() -> Unit) {
 fun WarningParagraphs() {
     val productName = stringResource(R.string.product_name)
     Text(stringResource(R.string.welcome_no_backup, productName))
-    Text(stringResource(R.string.welcome_reset, productName))
+    ListText(stringResource(R.string.welcome_reset, productName))
     Text(stringResource(R.string.welcome_safe))
     Text(stringResource(R.string.welcome_sync, productName))
 }

@@ -10,13 +10,16 @@ KeltKey is in development and not yet in an app store. For how it is built and h
 
 ## Why
 
-Synced passkeys (for example in Google Password Manager or iCloud Keychain) are convenient, but their private keys can be copied to other devices and live in a cloud account. KeltKey takes the opposite approach and behaves like a physical security key:
+This way, KeltKey protects your keys about as well as a physical security key, without you having to buy one: your keys cannot leave StrongBox or the TEE.
 
-- Each key is kept in the phone's security chip (**StrongBox**) where possible, otherwise in the phone's trusted execution environment (**TEE**). StrongBox is a separate chip built to resist even physical attacks; the TEE is a protected area of the main processor.
-- StrongBox and the TEE never release a key, not even to KeltKey. So you **cannot export** your keys, sync them or back them up.
-- If you lose the phone, you lose its keys.
+This security comes at a price: because your keys cannot leave the hardware, you **cannot export**, sync or back them up.
 
-KeltKey can also show TOTP codes for sites that offer no passkey. It protects the secret key of each code the same way, so you cannot export that key either.
+## How
+
+KeltKey gives your keys the highest protection your phone's hardware can offer:
+
+- Each key is kept at least in the phone's trusted execution environment (**TEE**), and in its security chip (**StrongBox**) where possible. StrongBox is a separate chip built to resist even physical attacks; the TEE is a protected area of the main processor.
+- StrongBox and the TEE never release a key, not even to KeltKey or to Android backup.
 
 KeltKey does not store passwords. Keep using your password manager for them; KeltKey works next to it.
 
@@ -74,11 +77,11 @@ Apps and other websites work the same way: when a site offers to create a passke
 
 ## Using a passkey in an app
 
-When you sign in to an app (not a browser) with a passkey, or create one in an app, KeltKey checks that the app belongs to the site: right after your fingerprint, face or screen lock it downloads the site's app list, while it shows *Downloading the app list of …* with **Cancel**. If the list does not name the app, KeltKey does not hand over the passkey.
+When you sign in to an app (not a browser) with a passkey, or create one in an app, KeltKey checks that the app belongs to the site: right after your fingerprint, face or screen lock it downloads the site's list of allowed apps, while it shows *Downloading the list of allowed apps from …* with **Cancel**. If the list does not name the app, KeltKey does not hand over the passkey.
 
-An app that the site's stored app list does not name yet is offered nothing. If you have a passkey for that site, KeltKey shows one notification per app, *‹App› wants to use passkeys for N sites.*, with **Check**. **Check** lists the sites and offers:
+An app that the site's stored list does not name yet is offered nothing. If you have a passkey for that site, KeltKey shows one notification per app, *‹App› wants to use passkeys for N sites.*, with **Check**. **Check** lists the sites and offers:
 
-- **Download:** KeltKey downloads the app list of every listed site and shows, per site, whether the app may now use your passkey there.
+- **Download:** KeltKey downloads the list of allowed apps from every listed site and shows, per site, whether the app may now use your passkey there.
 - **Reject:** KeltKey removes the listed sites from the app's request and downloads nothing.
 
 Apps rarely ask for more than one site, and the dialog says so; from four sites on it warns that the app may be probing which accounts you have.
@@ -181,7 +184,7 @@ Your keys cannot be backed up. **Make sure you can sign in to every account you 
 - **Privacy policy.** The full privacy policy is in the app: Info › *KeltKey* › *Legal* › *Privacy policy*. Only the German version is legally binding; *Show German version* shows it.
 - **Copies from someone else.** If your copy of KeltKey is not signed by a developer KeltKey recognises, the app shows a short notice instead of the policy: please ask whoever gave you that copy for their privacy policy.
 - **Site icons.** KeltKey downloads a site's icon directly from the site, and only when you ask: when you tap the icon on a passkey's or code's details (KeltKey asks for confirmation first unless you turned *Confirm before downloading a site icon* off in the Settings tab), when you tap *Download* in the list of missing site icons (KeltKey points out new passkeys without one, and *Show* in the Settings section *Site icons* opens the list too), or when you tick the download box of a code's domain dialog or of the dialog *Code saved*. The site learns your phone's IP address and the time. No third-party icon service is used.
-- **App checks.** When an app (not a browser) creates or uses a passkey, KeltKey downloads that site's app list (Digital Asset Links) after your fingerprint, face or screen lock. It keeps each site's app list on the phone and uses it to decide which apps it offers a site's passkeys to. When an app the stored list does not name asks for a passkey you have, KeltKey stores which app asked, for which sites and when, until you check or reject it, and shows you a notification with the app's name; it downloads those sites' app lists only when you tap **Check** and then **Download**. The app's name is shown only, never stored.
+- **App checks.** When an app (not a browser) creates or uses a passkey, KeltKey downloads that site's list of allowed apps (Digital Asset Links) after your fingerprint, face or screen lock. It keeps each site's list on the phone and uses it to decide which apps it offers a site's passkeys to. When an app the stored list does not name asks for a passkey you have, KeltKey stores which app asked, for which sites and when, until you check or reject it, and shows you a notification with the app's name; it downloads those sites' lists only when you tap **Check** and then **Download**. The app's name is shown only, never stored.
 - **Attestation.** Some sites ask for proof that a passkey's key is kept in secure hardware. If *Send attestation when a site asks for it* is on in the Settings tab (it is off by default), KeltKey then sends a certificate chain from Android. It contains no serial number or other device identifier, but on newer phones (such as the Pixel 7) sites that ask for it can tell that several passkeys come from the same phone for a while. Turn off *Send attestation when a site asks for it* on the Settings tab to stop this for new passkeys.
 - **Camera.** KeltKey asks for the camera only when you scan a code. QR codes are read on the phone, without network access.
 - **Screenshots** are blocked while a code is shown.

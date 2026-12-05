@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.keltkey.BuildConfig
 import app.keltkey.R
+import app.keltkey.ui.ListText
 import app.keltkey.data.Acceptance
 import app.keltkey.verification.PolicyAccess
 
@@ -257,7 +258,7 @@ fun InfoScreen(
                             Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleLarge,
                         )
-                        Text(stringResource(R.string.onboarding_create, appName))
+                        ListText(stringResource(R.string.onboarding_create, appName))
                         Text(stringResource(R.string.onboarding_create_try))      // plain text, not a link (welcome-gate-info-page M8)
                     }
                     // A plain heading block like the one above: no card, no chevron, no state (M26).
@@ -267,7 +268,7 @@ fun InfoScreen(
                             Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleLarge,
                         )
-                        Text(stringResource(R.string.info_computer_steps, appName))
+                        ListText(stringResource(R.string.info_computer_steps, appName))
                     }
                 }
                 InfoTab.CODES -> InfoTabColumn(codesScroll) {
@@ -282,7 +283,7 @@ fun InfoScreen(
                             Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleLarge,
                         )
-                        Text(stringResource(R.string.info_codes_add, productName))
+                        ListText(stringResource(R.string.info_codes_add, productName))
                     }
                 }
             }

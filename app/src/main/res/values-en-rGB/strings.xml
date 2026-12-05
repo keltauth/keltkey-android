@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox or TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey keeps the passkey in this phone’s StrongBox or TEE. It cannot be exported, synced or backed up. Make sure you can sign in to this account even without this phone, for example with a physical security key or with KeltKey on another device.</string>
+    <string name="create_entry_description">KeltKey keeps the passkey in this phone’s StrongBox or TEE. It cannot be exported, synced or backed up. Make sure you can sign in to this account even without this phone, for example with KeltKey on another device or with a physical security key.</string>
     <string name="prompt_create_title">Create passkey for %1$s</string>
     <string name="prompt_get_title">Sign in to %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox failed for this key. Confirm again so that the key is kept in the TEE instead.</string>
@@ -26,7 +26,7 @@
     <string name="error_origin_outside_site">The website %1$s may not use a passkey for %2$s, so KeltKey refused the request.</string>
     <string name="error_several_signers">KeltKey does not accept passkey requests from the app ‘%1$s’, because it is signed with several certificates, which KeltKey does not support.</string>
     <string name="error_app_not_linked">KeltKey could not verify that the app ‘%1$s’ belongs to %2$s, so it refused the request.</string>
-    <string name="error_asset_links_unavailable">KeltKey could not download the app list of %1$s. Make sure you are online and try again.</string>
+    <string name="error_asset_links_unavailable">KeltKey could not download the list of allowed apps from %1$s. Make sure you are online and try again.</string>
     <string name="error_no_screen_lock">KeltKey needs a screen lock (PIN, pattern or password). Set one in the phone’s Settings and try again.</string>
     <string name="error_not_allowed">Verification failed or timed out. Please try again later.</string>
     <string name="error_key_invalidated">Android destroyed this passkey when the screen lock was removed. Delete it in KeltKey and register a new one.</string>
@@ -40,16 +40,15 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s is a FIDO2 security key and TOTP authenticator for Android. It keeps your passkeys and the secret keys of your TOTP codes in this phone\'s security chip (StrongBox) or in its trusted execution environment (TEE).</string>
     <string name="info_why_heading">Why</string>
-    <string name="info_why_intro">Synced passkeys (for example in Google Password Manager or iCloud Keychain) are convenient, but their private keys can be copied to other devices and live in a cloud account. %1$s takes the opposite approach and behaves like a physical security key:</string>
-    <string name="info_why_points">• Each key is kept in StrongBox where possible, otherwise in the TEE.\n• StrongBox and the TEE never release a key, not even to KeltKey. So you cannot export your keys, sync them or back them up.\n• If you lose this phone, you lose its keys.</string>
-    <string name="info_why_codes">%1$s can also show TOTP codes for sites that offer no passkey. It protects the secret key of each code the same way, so you cannot export that key either.</string>
+    <string name="info_why_intro">This way, %1$s protects your keys about as well as a physical security key, without you having to buy one: your keys cannot leave StrongBox or the TEE.</string>
+    <string name="info_why_price">This security comes at a price: because your keys cannot leave the hardware, you cannot export, sync or back them up.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Warning: no backup</string>
     <string name="welcome_reset">All %1$s passkeys and TOTP codes are permanently destroyed if:\n• you uninstall %1$s,\n• you use ‘Clear storage’ on it,\n• you factory-reset this phone,\n• your device administrator wipes this phone,\n• a device administrator or work-profile policy resets your screen lock or\n• you remove the screen lock.</string>
     <string name="welcome_safe">Adding a fingerprint or changing the PIN, pattern or password of the screen lock, on the other hand, is safe: your passkeys and TOTP codes keep working.</string>
-    <string name="welcome_no_backup">Just like with a physical security key or a hardware security token, your keys cannot be backed up. Make sure you can sign in to every account you use with %1$s even without this phone, for example with a physical security key or a hardware security token, with %1$s on another device or with recovery codes kept in a safe place. %1$s adds convenience on this phone, but it must never be your only way to sign in.</string>
-    <string name="welcome_sync">If you want your passkeys synced, use the password manager that comes with this phone instead, and for synced TOTP codes an authenticator app that syncs. %1$s deliberately keeps every key locked in this phone\'s hardware, so no key can ever be shared, just like with a physical security key or a hardware security token.</string>
-    <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s passkeys or TOTP codes even without this phone, for example with a physical security key or a hardware security token, with %1$s on another device or with recovery codes kept in a safe place.</string>
+    <string name="welcome_no_backup">Because %1$s stores your keys the way a physical security key or a hardware security token does, they can be neither exported nor backed up. So make sure you can sign in to every account you use %1$s for even without this phone. For this, use for example %1$s on another device, a physical security key, a hardware security token or recovery codes kept in a safe place. %1$s makes signing in on this phone more convenient than a physical security key does, but it must never be your only way to sign in.</string>
+    <string name="welcome_sync">If you want your passkeys synced, use the password manager that comes with this phone instead, and for synced TOTP codes an authenticator app that syncs. %1$s deliberately keeps every key locked in this phone’s hardware, so no key can ever be shared, just like with a physical security key or a hardware security token.</string>
+    <string name="welcome_confirm">I do not rely on %1$s alone: I make sure I can sign in to every account I use with %1$s passkeys or TOTP codes even without this phone, for example with %1$s on another device, with a physical security key, with a hardware security token or with recovery codes kept in a safe place.</string>
     <string name="welcome_confirmed_on">Confirmed on %1$s:</string>
     <string name="continue_button">Continue</string>
     <string name="warning_accepted">Accepted</string>
@@ -360,7 +359,7 @@
     <string name="settings_provider_heading">Passkey provider</string>
     <string name="provider_off_card">%1$s is turned off as a passkey provider, so sites cannot use your %1$s passkeys.</string>
     <string name="provider_off_card_dismiss">Dismiss</string>
-    <string name="info_codes_intro">TOTP codes are the one-time codes many sites ask for when you sign in. If they are turned on in %2$s, %1$s keeps each code’s secret key in StrongBox where possible, otherwise in the TEE. That is the highest protection this phone can give, comparable to a hardware security token. Every code is shown only after you confirm with your fingerprint, face or screen lock.</string>
+    <string name="info_codes_intro">TOTP codes are the one-time codes many sites ask for when you sign in. If they are turned on in %2$s, %1$s keeps each code’s secret key in StrongBox where possible, but at least in the TEE. That is the highest protection this phone can give, comparable to a hardware security token. Every code is shown only after you confirm with your fingerprint, face or screen lock.</string>
     <string name="info_codes_add_heading">Adding a code</string>
     <string name="info_codes_add">1. When a site shows a QR code for an authenticator app, tap + in %1$s’s Codes view and scan it.\n2. Instead of scanning, you can tap ‘Use text instead’ to type the secret key, or ‘Use a picture instead’ to pick a picture of the QR code.\n3. To move codes from Google Authenticator, scan its export QR codes the same way.</string>
     <string name="screen_lock_heading">Screen lock needed</string>
@@ -381,9 +380,9 @@
     <string name="hardware_state_testing">Testing…</string>
     <string name="hardware_retest">Retest</string>
     <string name="hardware_retest_a11y">Test StrongBox support again</string>
-    <string name="info_passkeys_intro">Passkeys let you sign in to apps and sites without a password. %1$s keeps each passkey’s key in StrongBox where possible, otherwise in the TEE. That is the highest protection this phone can give, comparable to a physical security key.</string>
+    <string name="info_passkeys_intro">Passkeys let you sign in to apps and sites without a password. %1$s keeps each passkey’s key in StrongBox where possible, but at least in the TEE. That is the highest protection this phone can give, comparable to a physical security key.</string>
     <string name="info_keltkey_passkeys">KeltKey creates a passkey\'s key inside StrongBox or the TEE, so it has never existed anywhere else. For details, see %1$s.</string>
-    <string name="info_keltkey_codes">A TOTP code’s secret key comes from outside, for example from the site’s QR code, a typed secret or another authenticator app. Once imported, it cannot be exported from this phone. But copies exist elsewhere: the site knows the key too, because it is a shared secret, and the source it came from may still hold it. For details, see %1$s.</string>
+    <string name="info_keltkey_codes">A TOTP code’s secret key comes from outside, for example from the site’s QR code, a typed secret or another authenticator app. Once imported, it can no longer be exported from this phone. For details, see %1$s.</string>
     <string name="settings_provider_intro">Apps and browsers can use your %1$s passkeys only while %1$s is turned on as a passkey provider in Android’s settings. %1$s works alongside your password manager, which keeps filling your passwords:</string>
     <string name="info_licenses_heading">Open-source licences</string>
     <string name="info_notices_heading">Notices</string>
@@ -430,20 +429,20 @@
     <string name="app_privacy_phone_codes_heading">Code data</string>
     <string name="app_privacy_phone_codes">For a TOTP code, KeltKey stores the following data on your phone, outside StrongBox or the TEE: the issuer, account name, name, domain and icon, the code’s settings (algorithm, digits, period), how it was added (camera, gallery, shared, typed or imported), whether its key is kept in StrongBox or the TEE, and the same three dates as for a passkey.</string>
     <string name="app_privacy_phone_settings_heading">Settings and other app data</string>
-    <string name="app_privacy_phone_settings">KeltKey also stores your settings and a few states of its own: the text you confirmed when setting up KeltKey and when, whether it has already asked for camera access and for permission to show notifications, your phone’s Android build, whether StrongBox works on your phone, when to clear a copied code from the clipboard, whether it asks for confirmation before downloading a site icon, the app list it last downloaded for each site, which apps asked for passkeys you have, for which sites and when, until you check or reject them (so it can show one notification per app, let you check such an app and warn you about an app that asks for many sites), and whether passkeys were created since it last pointed out new passkeys without a site icon.</string>
+    <string name="app_privacy_phone_settings">KeltKey also stores your settings and a few states of its own: the text you confirmed when setting up KeltKey and when, whether it has already asked for camera access and for permission to show notifications, your phone’s Android build, whether StrongBox works on your phone, when to clear a copied code from the clipboard, whether it asks for confirmation before downloading a site icon, the list of allowed apps it last downloaded from each site, which apps asked for passkeys you have, for which sites and when, and the number of passkeys created, both in total and as of the last notice about new passkeys without a site icon.</string>
     <string name="app_privacy_phone_deletion_heading">Backup and deletion</string>
     <string name="app_privacy_phone_backup">App backup and device transfer are turned off for KeltKey, so none of this data is copied to a cloud backup or to another phone. Uninstalling KeltKey or using ‘Clear storage’ on it deletes all of it, and with it the keys in StrongBox or the TEE. Nobody can restore them, not even the developer. So make sure you can sign in to every account you use with KeltKey in another way.</string>
     <string name="app_privacy_phone_trash">An entry you move to the bin is deleted for good after 30 days, or at once if you tap ‘Delete now’.</string>
     <string name="app_privacy_network_heading">Network connections</string>
-    <string name="app_privacy_network_intro">KeltKey connects to the internet only when you ask it to: to download a site icon, or a site’s app list. It connects over HTTPS directly from your phone, with no third-party service in between. Each server it contacts learns your phone’s IP address and the time, and that server’s own privacy policy applies. Every request carries a fixed, generic User-Agent that names no Android version or phone model, and no cookies.</string>
+    <string name="app_privacy_network_intro">KeltKey connects to the internet only when you ask it to: to download a site icon, or a site’s list of allowed apps. It connects over HTTPS directly from your phone, with no third-party service in between. Each server it contacts learns your phone’s IP address and the time, and that server’s own privacy policy applies. Every request carries a fixed, generic User-Agent that names no Android version or phone model, and no cookies.</string>
     <string name="app_privacy_network_icons_heading">Site icons</string>
     <string name="app_privacy_network_icons">KeltKey downloads a site icon when you:</string>
-    <string name="app_privacy_network_icons_tap">tap the icon on a passkey’s or code’s details and confirm the download (no confirmation is asked if you turned off ‘Confirm before downloading a site icon’ in KeltKey’s Settings tab)</string>
+    <string name="app_privacy_network_icons_tap">tap the icon on a passkey’s or code’s details and then confirm the download (without that confirmation if you turned off ‘Confirm before downloading a site icon’ in KeltKey’s Settings tab)</string>
     <string name="app_privacy_network_icons_list">tap ‘Download’ in the list of missing site icons (available from the message about new passkeys or from KeltKey’s Settings tab)</string>
     <string name="app_privacy_network_icons_code">tick the download box after saving a code or while editing its domain</string>
     <string name="app_privacy_network_icons_where">In each of these cases, the download goes to the server named where you ask for it: in the dialog or, if you skipped the confirmation, the site or domain shown in the entry’s details. KeltKey may also try its parent domain (example.com for login.example.com) and, as a browser would, any server that site refers it to.</string>
     <string name="app_privacy_network_assetlinks_heading">Checking an app</string>
-    <string name="app_privacy_network_assetlinks">When an app (not a browser) wants to create or use a passkey, KeltKey downloads the site’s app list after you confirm with your fingerprint, face or screen lock, to check that the app belongs to the site; if the new list does not name the app, KeltKey does not create or use the passkey. KeltKey keeps each site’s app list on your phone, replaces it on every download and uses it to decide which apps it offers a site’s passkeys to. When an app that the stored list does not name asks for a passkey you have, KeltKey offers it nothing and can show you a notification that names the app and the number of sites it asked for; only if you tap ‘Check’ and then ‘Download’ does KeltKey download the app lists of those sites. The list is the file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); redirects are not followed. To show you the app’s name, KeltKey gets it from Android; it does not store the name. It stores the package name and signing-certificate fingerprint of an app that asked for a passkey you have, as described under ‘Settings and other app data’, and it stores and sends nothing about your other apps.</string>
+    <string name="app_privacy_network_assetlinks">When an app (not a browser) wants to create or use a passkey for its site, KeltKey downloads the list of allowed apps from the site after you confirm the download with your fingerprint, face or screen lock. KeltKey uses it to check that the app belongs to the site; if the list does not name the app, KeltKey does not create or use the passkey. KeltKey keeps each site’s list on your phone, replaces it on every new download and uses it to decide which apps it offers a site’s passkeys to. When an app that is not on the list asks for a passkey you have, KeltKey does not offer it to the app at first. Instead, KeltKey can show you a notification that names the app and for how many sites it wants to access passkeys; only if you tap ‘Check’ and then ‘Download’ does KeltKey download the lists of those sites. The list is the file https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links); KeltKey does not follow redirects. To show you the app’s name, KeltKey gets it from Android; KeltKey does not store the name. KeltKey stores the package name and signing-certificate fingerprint of an app that asked for a passkey you have, as described under ‘Settings and other app data’. KeltKey stores and sends nothing about your other apps.</string>
     <string name="app_privacy_passkeys_heading">How KeltKey handles passkeys</string>
     <string name="app_privacy_passkeys_key">The key of a passkey is created inside StrongBox or the TEE and can never leave it. Not even KeltKey can read it, so it cannot be saved in a file or database, written to a log or put on the clipboard.</string>
     <string name="app_privacy_passkeys_counter">With every sign-in, the site receives the passkey’s sign counter, which tells it how often this passkey has been used with it. Each passkey has its own counter, so sites cannot link your passkeys through it.</string>
@@ -467,9 +466,9 @@
     <string name="app_privacy_controller_heading">Responsibility under the GDPR</string>
     <string name="app_privacy_controller_developer">The developer receives no data from the app, does not decide how it is used and is not a controller under the GDPR for the data the app processes.</string>
     <string name="app_privacy_controller_self">If you install and use KeltKey yourself, privately or for your own business, you alone decide how it is used. For private use, the GDPR does not apply; for your own business, you are the controller.</string>
-    <string name="app_privacy_controller_org">If you use KeltKey for an organisation, for example your employer, that organisation is responsible under the GDPR for that use. Ask it for its privacy information.</string>
+    <string name="app_privacy_controller_org">If you use KeltKey for an organisation, for example your employer, that organisation is responsible under the GDPR for that use. It may be able to change settings or read logs through device management (MDM). Ask it for its privacy information.</string>
     <string name="app_privacy_changes_heading">Changes</string>
-    <string name="app_privacy_updated">Last updated: 1 December 2026</string>
+    <string name="app_privacy_updated">Last updated: 4 December 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Allow</string>
@@ -503,9 +502,9 @@
     <string name="tee_gate_hint">%1$s runs the test again the next time it starts, for example after you restart the phone. If the test keeps failing, check for an Android update or ask the phone’s manufacturer whether its TEE works as Android requires.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Sign in and download current app list for %1$s</string>
-    <string name="prompt_create_app_title">Create passkey and download app list for %1$s</string>
-    <string name="app_check_downloading">Downloading the app list of %1$s…</string>
+    <string name="prompt_get_app_title">Sign in and download list of allowed apps for %1$s</string>
+    <string name="prompt_create_app_title">Create passkey and download list of allowed apps for %1$s</string>
+    <string name="app_check_downloading">Downloading the list of allowed apps from %1$s…</string>
     <string name="app_check_notification_channel">Passkey requests from apps</string>
     <plurals name="app_check_notification">
         <item quantity="one">‘%1$s’ wants to use passkeys for %2$d site.</item>
@@ -526,7 +525,7 @@
         <item quantity="one">‘%1$s’ asked for passkeys of more than %2$d site. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.</item>
         <item quantity="other">‘%1$s’ asked for passkeys of more than %2$d sites. It may be probing which accounts you have. If this is unexpected, consider uninstalling it.</item>
     </plurals>
-    <string name="app_check_dialog_body">To let ‘%1$s’ use your passkeys for the sites below, %2$s downloads the app list of each site and checks that it names ‘%1$s’. %2$s keeps the lists on your phone and downloads a site’s list again each time an app uses a passkey for that site. A site’s app list is the file /.well-known/assetlinks.json on that site.</string>
+    <string name="app_check_dialog_body">To let ‘%1$s’ use your passkeys for the sites below, %2$s downloads each site’s list of allowed apps and checks that it names ‘%1$s’. %2$s keeps the lists on your phone and downloads a site’s list again each time an app uses a passkey for that site. A site’s list is the file /.well-known/assetlinks.json on that site.</string>
     <string name="reject">Reject</string>
     <string name="app_check_result_ok">‘%1$s’ can now use your passkey for %2$s.</string>
     <string name="app_check_result_refused">%1$s does not name ‘%2$s’ as its app.</string>

@@ -11,10 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.keltkey.ui.ListText
 
 /**
  * How to recover an entry whose key is gone (setup-settings-info-tabs M35, T23): a neutral information box
- * in the copies box's card style, always open, with a heading and one text per paragraph.
+ * in the copies box's card style, always open, with a heading and one text per paragraph; numbered steps have a
+ * hanging indent ([ListText]).
  */
 @Composable
 fun RecoveryBox(heading: String, paragraphs: List<String>) {
@@ -30,7 +32,7 @@ fun RecoveryBox(heading: String, paragraphs: List<String>) {
                 Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                paragraphs.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                paragraphs.forEach { ListText(it, style = MaterialTheme.typography.bodyMedium) }
             }
         }
     }

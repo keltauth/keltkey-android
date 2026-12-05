@@ -18,6 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.keltkey.R
+import app.keltkey.ui.ListText
 
 // The setup content shared by the setup step and the Settings tab (setup-settings-info-tabs M5, §5.2), so
 // the texts cannot drift. Coexistence model: the password manager stays the Preferred service, KeltKey is
@@ -26,7 +27,7 @@ import app.keltkey.R
 /** The two setup steps (setup-settings-info-tabs M5); the second quotes Android's list, so it names app_name (§8.1). */
 @Composable
 fun ProviderSetupSteps() {
-    Text(stringResource(R.string.onboarding_setup_steps, stringResource(R.string.app_name)))
+    ListText(stringResource(R.string.onboarding_setup_steps, stringResource(R.string.app_name)))
 }
 
 /** The service-limit hint (setup-settings-info-tabs M5), on the setup step and in the Settings tab's Passkey provider explanation. */
