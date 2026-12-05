@@ -42,16 +42,18 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s 是適用於 Android 的 FIDO2 安全金鑰和 TOTP 驗證器。它會將你的密鑰和 TOTP 驗證碼的金鑰存放在此手機的安全芯片 (StrongBox) 或其可信執行環境 (TEE) 中。</string>
     <string name="info_why_heading">為甚麼</string>
-    <string name="info_why_intro">同步的密鑰 (例如 Google 密碼管理工具或 iCloud 鑰匙圈中的密鑰) 很方便，但其私密金鑰可以複製到其他裝置，並存放在雲端帳戶中。%1$s 反其道而行，像實體安全金鑰一樣運作：</string>
-    <string name="info_why_points">• 每個金鑰都會盡可能存放在 StrongBox 中，否則存放在 TEE 中。\n• StrongBox 和 TEE 從不交出任何金鑰，連 KeltKey 亦不例外。因此，你無法匯出、同步或備份你的金鑰。\n• 如果你遺失此手機，亦會失去其中的金鑰。</string>
-    <string name="info_why_codes">%1$s 亦能為不提供密鑰的網站顯示 TOTP 驗證碼。%1$s 以同樣的方式保護每個驗證碼的金鑰，因此你同樣無法匯出該金鑰。</string>
+    <string name="info_why_intro">%1$s 能為你的金鑰提供大致與實體安全金鑰相當的保護，而你不必特地購買一把。</string>
+    <string name="info_why_price">這種安全性是有代價的：由於你的金鑰無法離開硬件，你無法匯出、同步或備份這些金鑰。</string>
+    <string name="info_how_heading">如何</string>
+    <string name="info_how_intro">%1$s 會為你的金鑰提供此手機硬件所能提供的最高級別保護：</string>
+    <string name="info_how_points">• 每個金鑰至少會存放在 TEE 中，並盡可能存放在 StrongBox 中。\n• StrongBox 和 TEE 從不交出任何金鑰，即使是 KeltKey 或 Android 備份亦不例外。</string>
     <string name="info_title">資料</string>
     <string name="warning_heading">警告：沒有備份</string>
     <string name="welcome_reset">發生下列情況時，所有 %1$s 密鑰和 TOTP 驗證碼都會永久銷毀：\n• 你解除安裝 %1$s\n• 你對其使用「清除儲存空間」\n• 你將此手機回復原廠設定\n• 裝置管理員清除此手機的資料\n• 裝置管理員或工作設定檔政策重設你的螢幕鎖定\n• 你移除螢幕鎖定</string>
     <string name="welcome_safe">而新增指紋或變更螢幕鎖定的 PIN、圖案或密碼則很安全，你的密鑰和 TOTP 驗證碼會繼續有效。</string>
-    <string name="welcome_no_backup">就像實體安全金鑰或硬件權杖一樣，你無法備份你的金鑰。請確保即使沒有此手機，亦能登入你使用 %1$s 的每個帳戶，例如使用實體安全金鑰或硬件權杖、其他裝置上的 %1$s，或存放在安全地方的復原碼。%1$s 能讓你在此手機上更方便，但絕不能是你唯一的登入方式。</string>
+    <string name="welcome_no_backup">由於 %1$s 存放金鑰的方式與實體安全金鑰或硬件權杖相同，你的金鑰既無法匯出，亦無法備份。因此，請確保即使沒有此手機，亦能登入你使用 %1$s 的每個帳戶。為此，請使用例如其他裝置上的 %1$s、實體安全金鑰、硬件權杖，或存放在安全地方的復原碼。%1$s 能讓你在此手機上登入時比使用實體安全金鑰更方便，但絕不能成為你唯一的登入方式。</string>
     <string name="welcome_sync">如果你想同步密鑰，請改用此手機內置的密碼管理工具；如果想同步 TOTP 驗證碼，請使用支援同步的驗證器應用程式。%1$s 刻意將每個金鑰鎖在此手機的硬件中，因此任何金鑰都無法分享，就像實體安全金鑰或硬件權杖一樣。</string>
-    <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有此手機亦能登入我使用 %1$s 密鑰或 TOTP 驗證碼的每個帳戶，例如使用實體安全金鑰或硬件權杖、其他裝置上的 %1$s，或存放在安全地方的復原碼。</string>
+    <string name="welcome_confirm">我不會只依賴 %1$s：我會確保即使沒有此手機，亦能登入我使用 %1$s 密鑰或 TOTP 驗證碼的每個帳戶，例如使用其他裝置上的 %1$s、實體安全金鑰、硬件權杖，或存放在安全地方的復原碼。</string>
     <string name="welcome_confirmed_on">已於 %1$s 確認：</string>
     <string name="continue_button">繼續</string>
     <string name="warning_accepted">已接受</string>
@@ -347,7 +349,7 @@
     <string name="settings_provider_heading">密鑰供應商</string>
     <string name="provider_off_card">%1$s 的密鑰供應商功能已關閉，因此網站無法使用你在 %1$s 中的密鑰。</string>
     <string name="provider_off_card_dismiss">關閉</string>
-    <string name="info_codes_intro">TOTP 驗證碼是許多網站在登入時要求輸入的一次性驗證碼。如果在%2$s中開啟了 TOTP 驗證碼，%1$s 會盡可能將每個驗證碼的金鑰存放在 StrongBox 中，否則存放在 TEE 中。這是此手機所能提供的最高級別保護，足以媲美硬件權杖。每個驗證碼只會在你使用指紋、面孔或螢幕鎖定確認後顯示。</string>
+    <string name="info_codes_intro">TOTP 驗證碼是許多網站在登入時要求輸入的一次性驗證碼。如果在%2$s中開啟了 TOTP 驗證碼，%1$s 會盡可能將每個驗證碼的金鑰存放在 StrongBox 中，但至少會存放在 TEE 中。這是此手機所能提供的最高級別保護，足以媲美硬件權杖。每個驗證碼只會在你使用指紋、面孔或螢幕鎖定確認後顯示。</string>
     <string name="info_codes_add_heading">新增驗證碼</string>
     <string name="info_codes_add">1. 當網站顯示供驗證器應用程式使用的 QR 碼時，請在 %1$s 的「驗證碼」檢視畫面中輕按 + 並掃瞄該 QR 碼。\n2. 除了掃瞄，你亦可以輕按「改用文字」輸入秘密金鑰，或輕按「改用圖片」選擇 QR 碼的圖片。\n3. 如要從 Google Authenticator 轉移驗證碼，請以相同方式掃瞄其匯出 QR 碼。</string>
     <string name="screen_lock_heading">需要設定螢幕鎖定</string>
@@ -368,9 +370,9 @@
     <string name="hardware_state_testing">測試中…</string>
     <string name="hardware_retest">重新測試</string>
     <string name="hardware_retest_a11y">重新測試 StrongBox 支援情況</string>
-    <string name="info_passkeys_intro">密鑰可讓你不必輸入密碼就能登入應用程式和網站。%1$s 會盡可能將每個密鑰的私密金鑰存放在 StrongBox 中，否則存放在 TEE 中。這是此手機所能提供的最高級別保護，足以媲美實體安全金鑰。</string>
+    <string name="info_passkeys_intro">密鑰可讓你不必輸入密碼就能登入應用程式和網站。%1$s 會盡可能將每個密鑰的私密金鑰存放在 StrongBox 中，但至少會存放在 TEE 中。這是此手機所能提供的最高級別保護，足以媲美實體安全金鑰。</string>
     <string name="info_keltkey_passkeys">KeltKey 直接在 StrongBox 或 TEE 中產生密鑰的私密金鑰，因此該金鑰從未存在於其他任何地方。詳情請參閱「%1$s」。</string>
-    <string name="info_keltkey_codes">TOTP 驗證碼的金鑰來自外部，例如網站的 QR 碼、手動輸入的金鑰或其他驗證器應用程式。匯入後，就無法從此手機匯出。不過其他地方仍有副本：網站亦知道這個金鑰，因為它是共用的秘密；其來源亦可能仍保有它。詳情請參閱「%1$s」。</string>
+    <string name="info_keltkey_codes">TOTP 驗證碼的金鑰來自外部，例如網站的 QR 碼、手動輸入的金鑰或其他驗證器應用程式。匯入後，就無法再從此手機匯出。詳情請參閱「%1$s」。</string>
     <string name="settings_provider_intro">只有在 Android 設定中將 %1$s 開啟為密鑰供應商時，應用程式和瀏覽器才能使用你的 %1$s 密鑰。%1$s 可與你的密碼管理工具配合使用，密碼仍由密碼管理工具填入：</string>
     <string name="info_licenses_heading">開放原始碼授權</string>
     <string name="info_notices_heading">法律聲明</string>
@@ -417,7 +419,7 @@
     <string name="app_privacy_phone_codes_heading">驗證碼資料</string>
     <string name="app_privacy_phone_codes">對於 TOTP 驗證碼，KeltKey 會在你手機上的 StrongBox 或 TEE 之外儲存以下資料：發行者、帳戶名稱、名稱、網域和圖示、驗證碼的設定 (演算法、位數、週期)、新增方式 (相機、圖庫、已分享、手動輸入或已匯入)、其金鑰存放在 StrongBox 還是 TEE 中，以及與密鑰相同的三個時間。</string>
     <string name="app_privacy_phone_settings_heading">設定和其他應用程式資料</string>
-    <string name="app_privacy_phone_settings">KeltKey 亦會儲存你的設定和它本身的一些狀態：你在設定 KeltKey 時確認的文字及確認時間、它是否已要求過相機存取權和顯示通知的權限、你手機的 Android 版本號碼、StrongBox 在你的手機上是否可用、何時從剪貼簿清除已複製的驗證碼、下載網站圖示前是否先要求確認、它為每個網站最近下載的應用程式清單、哪些應用程式在何時為哪些網站要求過你擁有的密鑰 (保留到你檢查或拒絕為止，以便按應用程式顯示一則通知、讓你檢查這類應用程式，並在某個應用程式要求大量網站時向你發出警告)，以及自它上次提示沒有網站圖示的新密鑰以來是否已建立密鑰。</string>
+    <string name="app_privacy_phone_settings">KeltKey 亦會儲存你的設定和它本身的一些狀態：你在設定 KeltKey 時確認的文字及確認時間、它是否已要求過相機存取權和顯示通知的權限、你手機的 Android 版本號碼、StrongBox 在你的手機上是否可用、何時從剪貼簿清除已複製的驗證碼、下載網站圖示前是否先要求確認、它為每個網站最近下載的應用程式清單、哪些應用程式在何時為哪些網站要求過你擁有的密鑰，以及已建立的密鑰數量，包括總數和截至上次有關沒有網站圖示的新密鑰的訊息時的數量。</string>
     <string name="app_privacy_phone_deletion_heading">備份和刪除</string>
     <string name="app_privacy_phone_backup">KeltKey 已關閉應用程式備份和裝置轉移功能，因此這些資料都不會複製到雲端備份或其他手機。解除安裝 KeltKey 或對其使用「清除儲存空間」會刪除所有資料，存放在 StrongBox 或 TEE 中的金鑰亦會一併刪除。任何人都無法還原這些金鑰，開發者亦不例外。因此，請確認你能以其他方式登入你使用 KeltKey 的每個帳戶。</string>
     <string name="app_privacy_phone_trash">移至垃圾桶的項目會在 30 天後永久刪除；如果你輕按「立即刪除」，則會立即刪除。</string>
@@ -425,12 +427,12 @@
     <string name="app_privacy_network_intro">KeltKey 只會在你要求時連上互聯網：用來下載網站圖示或網站的應用程式清單。它透過 HTTPS 直接從你的手機連接，中間沒有任何第三方服務。它聯絡的每部伺服器都會得知你手機的 IP 地址和時間，並適用該伺服器本身的私隱政策。每項要求都帶有固定的通用 User-Agent，其中不含 Android 版本或手機型號，亦不帶 Cookie。</string>
     <string name="app_privacy_network_icons_heading">網站圖示</string>
     <string name="app_privacy_network_icons">在以下情況下，KeltKey 會下載網站圖示：</string>
-    <string name="app_privacy_network_icons_tap">你在密鑰或驗證碼的詳細資料中輕按圖示並確認下載 (如果你已在 KeltKey 的「設定」分頁中關閉「下載網站圖示前先確認」，就不會要求確認)</string>
+    <string name="app_privacy_network_icons_tap">你在密鑰或驗證碼的詳細資料中輕按圖示，然後確認下載 (如果你已在 KeltKey 的「設定」分頁中關閉「下載網站圖示前先確認」，則輕按後無需確認)</string>
     <string name="app_privacy_network_icons_list">你在缺少的網站圖示清單中輕按「下載」 (可從新密鑰的相關訊息或 KeltKey 的「設定」分頁開啟這份清單)</string>
     <string name="app_privacy_network_icons_code">你在儲存驗證碼後或編輯其網域時勾選下載核取方塊</string>
     <string name="app_privacy_network_icons_where">在上述每種情況下，下載會送往你提出要求之處所顯示的伺服器：對話方塊中顯示的伺服器，或是在你略過確認時，項目詳細資料中顯示的網站或網域。KeltKey 亦可能嘗試其上層網域 (login.example.com 對應 example.com)，並像瀏覽器一樣，連接到該網站將它導向的任何伺服器。</string>
     <string name="app_privacy_network_assetlinks_heading">檢查應用程式</string>
-    <string name="app_privacy_network_assetlinks">當應用程式 (而非瀏覽器) 想要建立或使用密鑰時，KeltKey 會在你透過指紋、面孔或螢幕鎖定確認後，下載該網站的應用程式清單，以檢查該應用程式是否屬於這個網站；如果新清單中沒有這個應用程式，KeltKey 就不會建立或使用該密鑰。KeltKey 會將每個網站的應用程式清單保存在你的手機上，每次下載時予以取代，並據此決定要向哪些應用程式提供某個網站的密鑰。當已儲存的清單中沒有的應用程式要求你擁有的密鑰時，KeltKey 不會向它提供任何內容，並可能向你顯示一則通知，指出該應用程式及其要求的網站數量；只有在你輕按「檢查」再輕按「下載」後，KeltKey 才會下載這些網站的應用程式清單。這份清單是檔案 https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links)；不會跟隨重新導向。為了向你顯示應用程式的名稱，KeltKey 會從 Android 取得該名稱；它不會儲存該名稱。它會依照「設定和其他應用程式資料」中的說明，儲存曾要求你擁有之密鑰的應用程式套件名稱和簽署憑證指紋，且不會儲存或傳送有關你其他應用程式的任何資訊。</string>
+    <string name="app_privacy_network_assetlinks">當應用程式 (而非瀏覽器) 想要為其網站建立或使用密鑰時，KeltKey 會在你透過指紋、面孔或螢幕鎖定確認下載後，從該網站下載允許的應用程式清單。KeltKey 會用這份清單檢查該應用程式是否屬於這個網站；如果清單中沒有這個應用程式，KeltKey 就不會建立或使用該密鑰。KeltKey 會將每個網站的應用程式清單保存在你的手機上，每次重新下載時予以取代，並據此決定要向哪些應用程式提供某個網站的密鑰。當不在清單中的應用程式要求你擁有的密鑰時，KeltKey 起初不會向該應用程式提供這個密鑰，而是可能向你顯示一則通知，指出該應用程式及其想為多少個網站使用密鑰；只有在你輕按「檢查」再輕按「下載」後，KeltKey 才會下載這些網站的應用程式清單。這份清單是檔案 https://&lt;site&gt;/.well-known/assetlinks.json (Digital Asset Links)；KeltKey 不會跟隨重新導向。為了向你顯示應用程式的名稱，KeltKey 會從 Android 取得該名稱；KeltKey 不會儲存該名稱。KeltKey 會依照「設定和其他應用程式資料」中的說明，儲存曾要求你擁有之密鑰的應用程式套件名稱和簽署憑證指紋。KeltKey 不會儲存或傳送有關你其他應用程式的任何資訊。</string>
     <string name="app_privacy_passkeys_heading">KeltKey 如何處理密鑰</string>
     <string name="app_privacy_passkeys_key">密鑰的私密金鑰在 StrongBox 或 TEE 內部產生，永遠無法離開該處。即使是 KeltKey 亦無法讀取它，因此它無法被儲存到任何檔案或資料庫、寫入記錄或放到剪貼簿上。</string>
     <string name="app_privacy_passkeys_counter">每次登入時，網站都會收到密鑰的簽署計數器，從而得知這個密鑰在該網站上已被使用了多少次。每個密鑰都有自己的計數器，因此網站無法透過它將你的各個密鑰互相關聯。</string>
@@ -454,9 +456,9 @@
     <string name="app_privacy_controller_heading">GDPR 規定的責任</string>
     <string name="app_privacy_controller_developer">開發者不會從應用程式收到任何資料，不決定應用程式的使用方式，亦不是 GDPR 所定義、對應用程式處理的資料負責的控制者。</string>
     <string name="app_privacy_controller_self">如果你自行安裝並使用 KeltKey，無論是個人使用或用於你自己的業務，都只有你能決定如何使用。個人使用不適用 GDPR；用於你自己的業務時，你就是控制者。</string>
-    <string name="app_privacy_controller_org">如果你為某個組織 (例如你的雇主) 使用 KeltKey，該組織須依 GDPR 對這項使用負責。請向該組織索取其私隱資訊。</string>
+    <string name="app_privacy_controller_org">如果你為某個組織 (例如你的雇主) 使用 KeltKey，該組織須依 GDPR 對這項使用負責。該組織或許能透過裝置管理 (MDM) 變更設定或讀取記錄檔。請向該組織索取其私隱資訊。</string>
     <string name="app_privacy_changes_heading">變更</string>
-    <string name="app_privacy_updated">上次更新：2026年12月1日</string>
+    <string name="app_privacy_updated">上次更新：2026年12月4日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">允許</string>
