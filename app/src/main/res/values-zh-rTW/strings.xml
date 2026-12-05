@@ -41,11 +41,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s 是適用於 Android 的 FIDO2 安全金鑰和 TOTP 驗證器。它會將你的密碼金鑰和 TOTP 驗證碼的金鑰存放在這支手機的安全晶片 (StrongBox) 或其受信任的執行環境 (TEE) 中。</string>
     <string name="info_why_heading">為什麼</string>
-    <string name="info_why_intro">%1$s 能為你的金鑰提供大致與實體安全金鑰相當的保護，而你不必特地購買一把。</string>
+    <string name="info_why_intro">這樣，%1$s 能為你的金鑰提供大致與實體安全金鑰相當的保護，而你不必特地購買一把：你的金鑰無法離開 StrongBox 或 TEE。</string>
     <string name="info_why_price">這種安全性是有代價的：由於你的金鑰無法離開硬體，你無法匯出、同步處理或備份這些金鑰。</string>
-    <string name="info_how_heading">如何</string>
-    <string name="info_how_intro">%1$s 會為你的金鑰提供這支手機硬體所能提供的最高等級保護：</string>
-    <string name="info_how_points">• 每個金鑰至少會存放在 TEE 中，並盡可能存放在 StrongBox 中。\n• StrongBox 和 TEE 從不交出任何金鑰，即使是 KeltKey 或 Android 備份也不例外。</string>
     <string name="info_title">資訊</string>
     <string name="warning_heading">警告：沒有備份</string>
     <string name="welcome_reset">發生下列情況時，所有 %1$s 密碼金鑰和 TOTP 驗證碼都會永久銷毀：\n• 你解除安裝 %1$s\n• 你對其使用「清除儲存空間」\n• 你將這支手機恢復原廠設定\n• 裝置管理員清除這支手機的資料\n• 裝置管理員或工作資料夾政策重設你的螢幕鎖定\n• 你移除螢幕鎖定</string>

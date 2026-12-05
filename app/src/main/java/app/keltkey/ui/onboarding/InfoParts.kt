@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import app.keltkey.R
+import app.keltkey.ui.ListText
 
 /**
  * The logo and the app name at the top of the Welcome page, the setup step, the Info page and the
@@ -104,7 +105,7 @@ fun WarningCard(heading: String, content: @Composable ColumnScope.() -> Unit) {
 fun WarningParagraphs() {
     val productName = stringResource(R.string.product_name)
     Text(stringResource(R.string.welcome_no_backup, productName))
-    Text(stringResource(R.string.welcome_reset, productName))
+    ListText(stringResource(R.string.welcome_reset, productName))
     Text(stringResource(R.string.welcome_safe))
     Text(stringResource(R.string.welcome_sync, productName))
 }

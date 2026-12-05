@@ -41,11 +41,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s adalah kunci keamanan FIDO2 dan autentikator TOTP untuk Android. Aplikasi ini menyimpan kunci sandi Anda dan kunci rahasia kode TOTP Anda di chip keamanan (StrongBox) ponsel ini atau di Trusted Execution Environment (TEE) ponsel.</string>
     <string name="info_why_heading">Mengapa</string>
-    <string name="info_why_intro">%1$s melindungi kunci Anda kurang lebih sebaik kunci keamanan fisik, tanpa Anda harus membelinya.</string>
+    <string name="info_why_intro">Dengan begitu, %1$s melindungi kunci Anda kurang lebih sebaik kunci keamanan fisik, tanpa Anda harus membelinya: kunci Anda tidak dapat keluar dari StrongBox atau TEE.</string>
     <string name="info_why_price">Keamanan ini ada harganya: karena kunci Anda tidak dapat keluar dari hardware, Anda tidak dapat mengekspor, menyinkronkan, atau mencadangkannya.</string>
-    <string name="info_how_heading">Bagaimana</string>
-    <string name="info_how_intro">%1$s memberi kunci Anda perlindungan tertinggi yang dapat diberikan hardware ponsel ini:</string>
-    <string name="info_how_points">• Setiap kunci disimpan setidaknya di TEE, dan di StrongBox jika memungkinkan.\n• StrongBox dan TEE tidak pernah menyerahkan kunci, bahkan kepada KeltKey atau pencadangan Android.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Peringatan: tidak ada cadangan</string>
     <string name="welcome_reset">Semua kunci sandi dan kode TOTP %1$s akan musnah secara permanen jika:\n• Anda meng-uninstal %1$s,\n• Anda menggunakan “Hapus penyimpanan” untuk aplikasi ini,\n• Anda mereset ponsel ini ke setelan pabrik,\n• administrator perangkat menghapus total ponsel ini,\n• administrator perangkat atau kebijakan profil kerja mereset kunci layar Anda, atau\n• Anda menghapus kunci layar.</string>

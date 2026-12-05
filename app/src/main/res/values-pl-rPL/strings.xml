@@ -40,11 +40,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s to klucz bezpieczeństwa FIDO2 i aplikacja uwierzytelniająca TOTP na Androida. Przechowuje Twoje klucze dostępu i tajne klucze Twoich kodów TOTP w module zabezpieczeń (StrongBox) tego telefonu lub w jego zaufanym środowisku wykonawczym (TEE).</string>
     <string name="info_why_heading">Dlaczego</string>
-    <string name="info_why_intro">%1$s chroni Twoje klucze mniej więcej tak dobrze jak fizyczny klucz bezpieczeństwa, bez konieczności kupowania takiego klucza.</string>
+    <string name="info_why_intro">W ten sposób %1$s chroni Twoje klucze mniej więcej tak dobrze jak fizyczny klucz bezpieczeństwa, bez konieczności kupowania takiego klucza: Twoje klucze nie mogą opuścić modułu StrongBox ani TEE.</string>
     <string name="info_why_price">To bezpieczeństwo ma swoją cenę: ponieważ Twoje klucze nie mogą opuścić sprzętu, nie możesz ich wyeksportować, zsynchronizować ani zapisać w kopii zapasowej.</string>
-    <string name="info_how_heading">Jak</string>
-    <string name="info_how_intro">%1$s daje Twoim kluczom najwyższą ochronę, jaką może zapewnić sprzęt tego telefonu:</string>
-    <string name="info_how_points">• Każdy klucz jest przechowywany co najmniej w TEE, a w miarę możliwości w module StrongBox.\n• Moduł StrongBox i TEE nigdy nie wydają klucza, nawet aplikacji KeltKey ani funkcji kopii zapasowej Androida.</string>
     <string name="info_title">Informacje</string>
     <string name="warning_heading">Ostrzeżenie: brak kopii zapasowej</string>
     <string name="welcome_reset">Wszystkie klucze dostępu i kody TOTP w aplikacji %1$s zostaną trwale zniszczone, jeśli:\n• odinstalujesz aplikację %1$s,\n• użyjesz dla niej opcji „Wyczyść pamięć wewnętrzną”,\n• przywrócisz dane fabryczne tego telefonu,\n• Twój administrator urządzenia wyczyści ten telefon,\n• administrator urządzenia lub zasada profilu służbowego zresetuje Twoją blokadę ekranu albo\n• usuniesz blokadę ekranu.</string>

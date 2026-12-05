@@ -40,11 +40,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s je bezpečnostný kľúč FIDO2 a overovacia aplikácia TOTP pre Android. Uchováva vaše prístupové kľúče a tajné kľúče vašich kódov TOTP v bezpečnostnom čipe (StrongBox) tohto telefónu alebo v jeho dôveryhodnom prostredí na vykonávanie (TEE).</string>
     <string name="info_why_heading">Prečo</string>
-    <string name="info_why_intro">%1$s chráni vaše kľúče zhruba rovnako dobre ako fyzický bezpečnostný kľúč, a to bez toho, aby ste si nejaký museli kupovať.</string>
+    <string name="info_why_intro">%1$s tak chráni vaše kľúče zhruba rovnako dobre ako fyzický bezpečnostný kľúč, a to bez toho, aby ste si nejaký museli kupovať: vaše kľúče nemôžu opustiť modul StrongBox ani prostredie TEE.</string>
     <string name="info_why_price">Táto bezpečnosť má svoju cenu: keďže vaše kľúče nemôžu opustiť hardvér, nemôžete ich exportovať, synchronizovať ani zálohovať.</string>
-    <string name="info_how_heading">Ako</string>
-    <string name="info_how_intro">%1$s dáva vašim kľúčom najvyššiu ochranu, akú môže hardvér tohto telefónu poskytnúť:</string>
-    <string name="info_how_points">• Každý kľúč je uložený prinajmenšom v prostredí TEE, a podľa možnosti v module StrongBox.\n• Modul StrongBox ani prostredie TEE nikdy kľúč nevydajú, ani aplikácii KeltKey, ani zálohovaniu Androidu.</string>
     <string name="info_title">Informácie</string>
     <string name="warning_heading">Upozornenie: žiadna záloha</string>
     <string name="welcome_reset">Všetky prístupové kľúče a kódy TOTP v aplikácii %1$s budú natrvalo zničené, ak:\n• odinštalujete aplikáciu %1$s,\n• pre ňu použijete „Vymazať obsah úložiska“,\n• obnovíte výrobné nastavenia tohto telefónu,\n• správca vášho zariadenia vymaže tento telefón,\n• správca zariadenia alebo pravidlo pracovného profilu resetuje vašu zámku obrazovky, alebo\n• odstránite zámku obrazovky.</string>

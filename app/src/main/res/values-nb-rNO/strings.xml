@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s er en FIDO2-sikkerhetsnøkkel og TOTP-autentisering for Android. Appen oppbevarer passnøklene dine og de hemmelige nøklene til TOTP-kodene dine i sikkerhetsbrikken (StrongBox) på denne telefonen eller i det pålitelige kjøremiljøet (TEE).</string>
     <string name="info_why_heading">Hvorfor</string>
-    <string name="info_why_intro">%1$s beskytter nøklene dine omtrent like godt som en fysisk sikkerhetsnøkkel, uten at du trenger å kjøpe en.</string>
+    <string name="info_why_intro">Dermed beskytter %1$s nøklene dine omtrent like godt som en fysisk sikkerhetsnøkkel, uten at du trenger å kjøpe en: Nøklene dine kan ikke forlate StrongBox eller TEE.</string>
     <string name="info_why_price">Denne sikkerheten har en pris: Fordi nøklene dine ikke kan forlate maskinvaren, kan du verken eksportere, synkronisere eller sikkerhetskopiere dem.</string>
-    <string name="info_how_heading">Hvordan</string>
-    <string name="info_how_intro">%1$s gir nøklene dine den beste beskyttelsen maskinvaren på denne telefonen kan gi:</string>
-    <string name="info_how_points">• Hver nøkkel oppbevares i det minste i TEE, og i StrongBox når det er mulig.\n• StrongBox og TEE slipper aldri ut en nøkkel, ikke engang til KeltKey eller til Androids sikkerhetskopi.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Advarsel: ingen sikkerhetskopi</string>
     <string name="welcome_reset">Alle passnøkler og TOTP-koder i %1$s ødelegges for godt hvis:\n• du avinstallerer %1$s,\n• du bruker «Tøm lagring» på appen,\n• du tilbakestiller denne telefonen til fabrikkstandard,\n• enhetsadministratoren din sletter denne telefonen,\n• en enhetsadministrator eller en regel for jobbprofilen tilbakestiller skjermlåsen din, eller\n• du fjerner skjermlåsen.</string>

@@ -45,11 +45,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">האפליקציה %1$s היא מפתח אבטחה FIDO2 ואפליקציית אימות TOTP ל-Android. היא שומרת את מפתחות הגישה ואת המפתחות הסודיים של קודי ה-TOTP בשבב האבטחה (StrongBox) של הטלפון הזה או בסביבת המחשוב האמינה (TEE) שלו.</string>
     <string name="info_why_heading">למה</string>
-    <string name="info_why_intro">האפליקציה %1$s מגינה על המפתחות בערך באותה רמה כמו מפתח אבטחה פיזי, בלי שצריך לקנות מפתח כזה.</string>
+    <string name="info_why_intro">כך האפליקציה %1$s מגינה על המפתחות בערך באותה רמה כמו מפתח אבטחה פיזי, בלי שצריך לקנות מפתח כזה: המפתחות לא יכולים לצאת מה-StrongBox או מה-TEE.</string>
     <string name="info_why_price">לאבטחה הזו יש מחיר: מכיוון שהמפתחות לא יכולים לצאת מהחומרה, אי אפשר לייצא אותם, לסנכרן אותם או לגבות אותם.</string>
-    <string name="info_how_heading">איך</string>
-    <string name="info_how_intro">האפליקציה %1$s נותנת למפתחות את ההגנה הגבוהה ביותר שהחומרה של הטלפון הזה יכולה לספק:</string>
-    <string name="info_how_points">• כל מפתח נשמר לפחות ב-TEE, וב-StrongBox כשאפשר.\n• ה-StrongBox וה-TEE אף פעם לא מוציאים מפתח החוצה, אפילו לא ל-KeltKey או לגיבוי של Android.</string>
     <string name="info_title">מידע</string>
     <string name="warning_heading">אזהרה: אין גיבוי</string>
     <string name="welcome_reset">כל מפתחות הגישה וקודי ה-TOTP ב-%1$s מושמדים לצמיתות אם:\n• מסירים את ההתקנה של %1$s,\n• משתמשים ב\"מחיקת כל הנתונים מהאחסון\" באפליקציה,\n• מאפסים את הטלפון הזה להגדרות המקוריות,\n• מנהל המכשיר מוחק את הטלפון הזה,\n• מנהל המכשיר או מדיניות של פרופיל העבודה מאפסים את נעילת המסך, או\n• מסירים את נעילת המסך.</string>

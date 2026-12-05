@@ -40,11 +40,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s は Android 向けの FIDO2 セキュリティ キーおよび TOTP 認証システムです。パスキーと TOTP コードの秘密鍵をこのスマートフォンのセキュリティ チップ（StrongBox）またはその Trusted Execution Environment（TEE）に保管します。</string>
     <string name="info_why_heading">理由</string>
-    <string name="info_why_intro">%1$s は、物理的なセキュリティ キーを購入しなくても、それとほぼ同程度に鍵を保護します。</string>
+    <string name="info_why_intro">%1$s はこのようにして、物理的なセキュリティ キーを購入しなくても、それとほぼ同程度に鍵を保護します。鍵が StrongBox や TEE の外に出ることはありません。</string>
     <string name="info_why_price">このセキュリティには代償が伴います。鍵はハードウェアの外に出られないため、鍵をエクスポート、同期、バックアップすることはできません。</string>
-    <string name="info_how_heading">方法</string>
-    <string name="info_how_intro">%1$s は、このスマートフォンのハードウェアが提供できる最高レベルの保護で鍵を守ります：</string>
-    <string name="info_how_points">• 各鍵は少なくとも TEE に、可能な場合は StrongBox に保管されます。\n• StrongBox と TEE は、KeltKey や Android のバックアップに対しても、鍵を外に出すことはありません。</string>
     <string name="info_title">情報</string>
     <string name="warning_heading">警告：バックアップなし</string>
     <string name="welcome_reset">次の場合、%1$s のパスキーと TOTP コードはすべて完全に破棄されます。\n• %1$s をアンインストールした\n• %1$s で「ストレージを消去」を使った\n• このスマートフォンを初期設定にリセットした\n• デバイス管理者がこのスマートフォンをワイプした\n• デバイス管理者または仕事用プロファイルのポリシーが画面ロックをリセットした\n• 画面ロックを削除した</string>

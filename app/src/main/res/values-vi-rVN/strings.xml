@@ -41,11 +41,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s là khoá bảo mật FIDO2 và trình xác thực TOTP cho Android. Ứng dụng lưu giữ các khoá truy cập của bạn và khoá bí mật của các mã TOTP trong chip bảo mật (StrongBox) của điện thoại này hoặc trong môi trường thực thi đáng tin cậy (TEE) của điện thoại.</string>
     <string name="info_why_heading">Tại sao</string>
-    <string name="info_why_intro">%1$s bảo vệ khoá của bạn tốt gần ngang một khoá bảo mật vật lý mà bạn không cần phải mua một chiếc.</string>
+    <string name="info_why_intro">Nhờ vậy, %1$s bảo vệ khoá của bạn tốt gần ngang một khoá bảo mật vật lý mà bạn không cần phải mua một chiếc: khoá của bạn không thể rời khỏi StrongBox hay TEE.</string>
     <string name="info_why_price">Sự bảo mật này có cái giá của nó: vì khoá của bạn không thể rời khỏi phần cứng, bạn không thể xuất, đồng bộ hoá hay sao lưu khoá.</string>
-    <string name="info_how_heading">Như thế nào</string>
-    <string name="info_how_intro">%1$s mang lại cho khoá của bạn mức bảo vệ cao nhất mà phần cứng của điện thoại này có thể cung cấp:</string>
-    <string name="info_how_points">• Mỗi khoá được giữ ít nhất trong TEE, và trong StrongBox khi có thể.\n• StrongBox và TEE không bao giờ để khoá ra ngoài, kể cả cho KeltKey hay cho tính năng sao lưu của Android.</string>
     <string name="info_title">Thông tin</string>
     <string name="warning_heading">Cảnh báo: không có bản sao lưu</string>
     <string name="welcome_reset">Mọi khoá truy cập và mã TOTP của %1$s sẽ bị huỷ vĩnh viễn nếu:\n• bạn gỡ cài đặt %1$s,\n• bạn dùng “Xóa bộ nhớ” cho ứng dụng,\n• bạn đặt lại điện thoại này về trạng thái ban đầu,\n• quản trị viên thiết bị xoá sạch điện thoại này,\n• quản trị viên thiết bị hoặc chính sách hồ sơ công việc đặt lại khoá màn hình của bạn, hoặc\n• bạn gỡ bỏ khoá màn hình.</string>

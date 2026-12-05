@@ -40,11 +40,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s on FIDO2-suojausavain ja TOTP-todennussovellus Androidille. Se säilyttää avainkoodisi ja TOTP-koodiesi salaiset avaimet tämän puhelimen suojaussirussa (StrongBox) tai sen luotetussa suoritusympäristössä (TEE).</string>
     <string name="info_why_heading">Miksi</string>
-    <string name="info_why_intro">%1$s suojaa avaimesi suunnilleen yhtä hyvin kuin fyysinen suojausavain, eikä sinun tarvitse ostaa sellaista.</string>
+    <string name="info_why_intro">Näin %1$s suojaa avaimesi suunnilleen yhtä hyvin kuin fyysinen suojausavain, eikä sinun tarvitse ostaa sellaista: avaimesi eivät voi poistua StrongBoxista eivätkä TEE:stä.</string>
     <string name="info_why_price">Tällä turvallisuudella on hintansa: koska avaimesi eivät voi poistua laitteistosta, et voi viedä, synkronoida etkä varmuuskopioida niitä.</string>
-    <string name="info_how_heading">Miten</string>
-    <string name="info_how_intro">%1$s antaa avaimillesi parhaan suojan, jonka tämän puhelimen laitteisto voi tarjota:</string>
-    <string name="info_how_points">• Jokainen avain säilytetään vähintään TEE:ssä ja mahdollisuuksien mukaan StrongBoxissa.\n• StrongBox ja TEE eivät koskaan luovuta avainta, eivät edes KeltKeylle tai Androidin varmuuskopioinnille.</string>
     <string name="info_title">Tietoja</string>
     <string name="warning_heading">Varoitus: ei varmuuskopiota</string>
     <string name="welcome_reset">Kaikki %1$s-sovelluksen avainkoodit ja TOTP-koodit tuhoutuvat pysyvästi, jos\n• poistat %1$s-sovelluksen,\n• käytät sille toimintoa ”Tyhjennä tallennustila”,\n• palautat tämän puhelimen tehdasasetukset,\n• laitteen järjestelmänvalvoja tyhjentää tämän puhelimen,\n• laitteen järjestelmänvalvoja tai työprofiilin käytäntö nollaa näytön lukituksesi tai\n• poistat näytön lukituksen.</string>

@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">O %1$s é uma chave de segurança FIDO2 e um autenticador TOTP para Android. Ele guarda suas chaves de acesso e as chaves secretas dos seus códigos TOTP no chip de segurança (StrongBox) deste smartphone ou no ambiente de execução confiável (TEE) dele.</string>
     <string name="info_why_heading">Por quê</string>
-    <string name="info_why_intro">O %1$s protege suas chaves quase tão bem quanto uma chave de segurança física, sem que você precise comprar uma.</string>
+    <string name="info_why_intro">Assim, o %1$s protege suas chaves quase tão bem quanto uma chave de segurança física, sem que você precise comprar uma: suas chaves não podem sair do StrongBox nem do TEE.</string>
     <string name="info_why_price">Essa segurança tem um preço: como suas chaves não podem sair do hardware, você não pode exportá-las, sincronizá-las nem fazer backup delas.</string>
-    <string name="info_how_heading">Como</string>
-    <string name="info_how_intro">O %1$s dá às suas chaves a proteção máxima que o hardware deste smartphone pode oferecer:</string>
-    <string name="info_how_points">• Cada chave fica, no mínimo, no TEE e, sempre que possível, no StrongBox.\n• O StrongBox e o TEE nunca entregam uma chave, nem mesmo para o KeltKey ou para o backup do Android.</string>
     <string name="info_title">Informações</string>
     <string name="warning_heading">Aviso: sem backup</string>
     <string name="welcome_reset">Todas as chaves de acesso e todos os códigos TOTP do %1$s são destruídos permanentemente se:\n• você desinstalar o %1$s,\n• você usar “Limpar armazenamento” no app,\n• você redefinir este smartphone para a configuração original,\n• o administrador do dispositivo apagar este smartphone,\n• um administrador do dispositivo ou uma política do perfil de trabalho redefinir o bloqueio de tela ou\n• você remover o bloqueio de tela.</string>

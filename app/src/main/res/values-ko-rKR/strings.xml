@@ -41,11 +41,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s 앱은 Android에서 FIDO2 보안 키와 TOTP 인증 앱 역할을 합니다. 패스키와 TOTP 코드의 비밀 키를 이 휴대전화의 보안 칩(StrongBox) 또는 신뢰할 수 있는 실행 환경(TEE)에 보관합니다.</string>
     <string name="info_why_heading">이유</string>
-    <string name="info_why_intro">%1$s 앱은 물리적 보안 키와 거의 같은 수준으로 키를 보호하며, 보안 키를 따로 구매할 필요가 없습니다.</string>
+    <string name="info_why_intro">이렇게 %1$s 앱은 물리적 보안 키와 거의 같은 수준으로 키를 보호하며, 보안 키를 따로 구매할 필요가 없습니다. 키는 StrongBox나 TEE를 벗어날 수 없습니다.</string>
     <string name="info_why_price">이러한 보안에는 대가가 따릅니다. 키가 하드웨어를 벗어날 수 없으므로 키를 내보내거나 동기화하거나 백업할 수 없습니다.</string>
-    <string name="info_how_heading">방법</string>
-    <string name="info_how_intro">%1$s 앱은 이 휴대전화의 하드웨어가 제공할 수 있는 최고 수준의 보호를 키에 제공합니다:</string>
-    <string name="info_how_points">• 각 키는 최소한 TEE에, 가능한 경우 StrongBox에 보관됩니다.\n• StrongBox와 TEE는 KeltKey나 Android 백업에도 키를 절대 내주지 않습니다.</string>
     <string name="info_title">정보</string>
     <string name="warning_heading">경고: 백업 없음</string>
     <string name="welcome_reset">다음과 같은 경우 %1$s의 모든 패스키와 TOTP 코드가 영구적으로 파기됩니다.\n• %1$s 앱을 제거하는 경우\n• 앱에서 ‘저장용량 비우기’를 사용하는 경우\n• 이 휴대전화를 초기화하는 경우\n• 기기 관리자가 이 휴대전화의 데이터를 삭제하는 경우\n• 기기 관리자나 직장 프로필 정책이 화면 잠금을 재설정하는 경우\n• 화면 잠금을 삭제하는 경우</string>

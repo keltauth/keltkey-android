@@ -10,7 +10,7 @@ KeltKey is in development and not yet in an app store. For how it is built and h
 
 ## Why
 
-KeltKey protects your keys about as well as a physical security key, without you having to buy one.
+This way, KeltKey protects your keys about as well as a physical security key, without you having to buy one: your keys cannot leave StrongBox or the TEE.
 
 This security comes at a price: because your keys cannot leave the hardware, you **cannot export**, sync or back them up.
 

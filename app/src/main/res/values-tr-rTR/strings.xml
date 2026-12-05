@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s, Android için bir FIDO2 güvenlik anahtarı ve TOTP kimlik doğrulayıcıdır. Geçiş anahtarlarınızı ve TOTP kodlarınızın gizli anahtarlarını bu telefonun güvenlik çipinde (StrongBox) ya da güvenilir yürütme ortamında (TEE) saklar.</string>
     <string name="info_why_heading">Neden</string>
-    <string name="info_why_intro">%1$s, anahtarlarınızı bir tane satın almanıza gerek kalmadan aşağı yukarı fiziksel bir güvenlik anahtarı kadar iyi korur.</string>
+    <string name="info_why_intro">Böylece %1$s, anahtarlarınızı bir tane satın almanıza gerek kalmadan aşağı yukarı fiziksel bir güvenlik anahtarı kadar iyi korur: Anahtarlarınız StrongBox’tan veya TEE’den çıkamaz.</string>
     <string name="info_why_price">Bu güvenliğin bir bedeli vardır: Anahtarlarınız donanımdan çıkamadığı için onları dışa aktaramaz, senkronize edemez veya yedekleyemezsiniz.</string>
-    <string name="info_how_heading">Nasıl</string>
-    <string name="info_how_intro">%1$s, anahtarlarınıza bu telefonun donanımının sunabileceği en yüksek korumayı verir:</string>
-    <string name="info_how_points">• Her anahtar en azından TEE’de, mümkün olduğunda da StrongBox’ta saklanır.\n• StrongBox ve TEE bir anahtarı hiçbir zaman dışarı vermez, KeltKey’e veya Android yedeklemesine bile.</string>
     <string name="info_title">Bilgi</string>
     <string name="warning_heading">Uyarı: Yedek yok</string>
     <string name="welcome_reset">Şu durumlarda tüm %1$s geçiş anahtarları ve TOTP kodları kalıcı olarak yok edilir:\n• %1$s uygulamasını kaldırırsanız,\n• uygulamada “Depolama alanını temizle” seçeneğini kullanırsanız,\n• bu telefonu fabrika ayarlarına sıfırlarsanız,\n• cihaz yöneticiniz bu telefonu silerse,\n• bir cihaz yöneticisi veya iş profili politikası ekran kilidinizi sıfırlarsa ya da\n• ekran kilidini kaldırırsanız.</string>

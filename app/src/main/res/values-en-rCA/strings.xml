@@ -41,11 +41,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s is a FIDO2 security key and TOTP authenticator for Android. It keeps your passkeys and the secret keys of your TOTP codes in this phone\'s security chip (StrongBox) or in its trusted execution environment (TEE).</string>
     <string name="info_why_heading">Why</string>
-    <string name="info_why_intro">%1$s protects your keys about as well as a physical security key, without you having to buy one.</string>
+    <string name="info_why_intro">This way, %1$s protects your keys about as well as a physical security key, without you having to buy one: your keys cannot leave StrongBox or the TEE.</string>
     <string name="info_why_price">This security comes at a price: because your keys cannot leave the hardware, you cannot export, sync or back them up.</string>
-    <string name="info_how_heading">How</string>
-    <string name="info_how_intro">%1$s gives your keys the highest protection this phone’s hardware can offer:</string>
-    <string name="info_how_points">• Each key is kept at least in the TEE, and in StrongBox where possible.\n• StrongBox and the TEE never release a key, not even to KeltKey or to Android backup.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Warning: no backup</string>
     <string name="welcome_reset">All %1$s passkeys and TOTP codes are permanently destroyed if:\n• you uninstall %1$s,\n• you use “Clear storage” on it,\n• you factory-reset this phone,\n• your device administrator wipes this phone,\n• a device administrator or work-profile policy resets your screen lock, or\n• you remove the screen lock.</string>

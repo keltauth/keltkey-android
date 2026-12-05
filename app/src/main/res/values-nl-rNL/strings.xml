@@ -40,11 +40,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s is een FIDO2-beveiligingssleutel en TOTP-authenticator voor Android. De app bewaart je toegangssleutels en de geheime sleutels van je TOTP-codes in de beveiligingschip (StrongBox) van deze telefoon of in de vertrouwde uitvoeringsomgeving (TEE) ervan.</string>
     <string name="info_why_heading">Waarom</string>
-    <string name="info_why_intro">%1$s beschermt je sleutels ongeveer even goed als een fysieke beveiligingssleutel, zonder dat je er een hoeft te kopen.</string>
+    <string name="info_why_intro">Zo beschermt %1$s je sleutels ongeveer even goed als een fysieke beveiligingssleutel, zonder dat je er een hoeft te kopen: je sleutels kunnen de StrongBox of de TEE niet verlaten.</string>
     <string name="info_why_price">Deze beveiliging heeft een prijs: omdat je sleutels de hardware niet kunnen verlaten, kun je ze niet exporteren, synchroniseren of er een back-up van maken.</string>
-    <string name="info_how_heading">Hoe</string>
-    <string name="info_how_intro">%1$s geeft je sleutels de beste bescherming die de hardware van deze telefoon kan bieden:</string>
-    <string name="info_how_points">• Elke sleutel wordt minstens in de TEE bewaard, en waar mogelijk in de StrongBox.\n• De StrongBox en de TEE geven een sleutel nooit vrij, zelfs niet aan KeltKey of aan de back-up van Android.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Waarschuwing: geen back-up</string>
     <string name="welcome_reset">Alle toegangssleutels en TOTP-codes van %1$s worden definitief vernietigd als:\n• je %1$s verwijdert,\n• je ‘Opslag wissen’ voor de app gebruikt,\n• je de fabrieksinstellingen van deze telefoon terugzet,\n• je apparaatbeheerder deze telefoon wist,\n• een apparaatbeheerder of een werkprofielbeleid je schermvergrendeling reset, of\n• je de schermvergrendeling verwijdert.</string>

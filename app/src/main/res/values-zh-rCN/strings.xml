@@ -41,11 +41,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s 是适用于 Android 的 FIDO2 安全密钥和 TOTP 身份验证器。它会将您的通行密钥和 TOTP 验证码的密钥存放在这部手机的安全芯片（StrongBox）或其可信执行环境（TEE）中。</string>
     <string name="info_why_heading">为什么</string>
-    <string name="info_why_intro">%1$s 保护您密钥的效果与实体安全密钥大致相当，而且您无需另外购买一个。</string>
+    <string name="info_why_intro">这样，%1$s 保护您密钥的效果与实体安全密钥大致相当，而且您无需另外购买一个：您的密钥无法离开 StrongBox 或 TEE。</string>
     <string name="info_why_price">这种安全性是有代价的：由于您的密钥无法离开硬件，您无法导出、同步或备份这些密钥。</string>
-    <string name="info_how_heading">如何</string>
-    <string name="info_how_intro">%1$s 会为您的密钥提供这部手机硬件所能给予的最高级别保护：</string>
-    <string name="info_how_points">• 每个密钥至少存放在 TEE 中，并会尽可能存放在 StrongBox 中。\n• StrongBox 和 TEE 从不交出任何密钥，即使对 KeltKey 或 Android 备份也不例外。</string>
     <string name="info_title">信息</string>
     <string name="warning_heading">警告：没有备份</string>
     <string name="welcome_reset">出现以下情况时，所有 %1$s 通行密钥和 TOTP 验证码都会被永久销毁：\n• 您卸载 %1$s\n• 您对其使用“清空存储空间”\n• 您将这部手机恢复出厂设置\n• 设备管理员清除这部手机的数据\n• 设备管理员或工作资料政策重置您的屏幕锁定\n• 您移除屏幕锁定</string>

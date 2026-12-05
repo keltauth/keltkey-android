@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s est une clé de sécurité FIDO2 et un authentificateur TOTP pour Android. Il conserve vos clés d’accès et les clés secrètes de vos codes TOTP dans la puce de sécurité (StrongBox) de ce téléphone ou dans son environnement d’exécution sécurisé (TEE).</string>
     <string name="info_why_heading">Pourquoi</string>
-    <string name="info_why_intro">%1$s protège vos clés à peu près aussi bien qu’une clé de sécurité physique, sans que vous ayez besoin d’en acheter une.</string>
+    <string name="info_why_intro">%1$s protège ainsi vos clés à peu près aussi bien qu’une clé de sécurité physique, sans que vous ayez besoin d’en acheter une : vos clés ne peuvent quitter ni la StrongBox ni le TEE.</string>
     <string name="info_why_price">Cette sécurité a un prix : comme vos clés ne peuvent pas quitter le matériel, vous ne pouvez ni les exporter, ni les synchroniser, ni les inclure dans une sauvegarde.</string>
-    <string name="info_how_heading">Comment</string>
-    <string name="info_how_intro">%1$s donne à vos clés la meilleure protection que le matériel de ce téléphone puisse offrir :</string>
-    <string name="info_how_points">• Chaque clé est conservée au moins dans le TEE, et dans la StrongBox lorsque c’est possible.\n• La StrongBox et le TEE ne libèrent jamais une clé, pas même pour KeltKey ou pour la sauvegarde Android.</string>
     <string name="info_title">Renseignements</string>
     <string name="warning_heading">Avertissement : pas de sauvegarde</string>
     <string name="welcome_reset">Toutes les clés d’accès et tous les codes TOTP de %1$s sont définitivement détruits si :\n• vous désinstallez %1$s,\n• vous utilisez « Effacer l’espace de stockage » pour cette application,\n• vous réinitialisez les paramètres par défaut de ce téléphone,\n• l’administrateur de votre appareil efface ce téléphone,\n• un administrateur de l’appareil ou une règle du profil professionnel réinitialise votre verrouillage de l’écran, ou\n• vous supprimez le verrouillage de l’écran.</string>

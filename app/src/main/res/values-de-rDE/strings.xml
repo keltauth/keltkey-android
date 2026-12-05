@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s ist ein FIDO2-Sicherheitsschlüssel und TOTP-Authenticator für Android. %1$s speichert deine Passkeys und die geheimen Schlüssel deiner TOTP-Codes im Sicherheitschip (StrongBox) dieses Smartphones oder in seiner vertrauenswürdigen Ausführungsumgebung (TEE).</string>
     <string name="info_why_heading">Warum</string>
-    <string name="info_why_intro">%1$s schützt deine Schlüssel ähnlich gut wie ein physischer Sicherheitsschlüssel, ohne dass du einen zu kaufen brauchst.</string>
+    <string name="info_why_intro">%1$s schützt deine Schlüssel damit ähnlich gut wie ein physischer Sicherheitsschlüssel, ohne dass du einen zu kaufen brauchst: Deine Schlüssel können die StrongBox oder die TEE nicht verlassen.</string>
     <string name="info_why_price">Für diese Sicherheit zahlst du einen Preis: Da deine Schlüssel die Hardware nicht verlassen können, kannst du sie weder exportieren noch synchronisieren noch in eine Sicherung aufnehmen.</string>
-    <string name="info_how_heading">Wie</string>
-    <string name="info_how_intro">%1$s gibt deinen Schlüsseln den höchsten Schutz, den die Hardware dieses Smartphones bieten kann:</string>
-    <string name="info_how_points">• Jeder Schlüssel liegt mindestens in der TEE, wenn möglich in der StrongBox.\n• Die StrongBox und die TEE geben einen Schlüssel nie heraus, nicht einmal an KeltKey oder an die Android-Sicherung.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Warnung: keine Sicherung</string>
     <string name="welcome_reset">Alle Passkeys und TOTP-Codes von %1$s werden dauerhaft zerstört, wenn:\n• du %1$s deinstallierst,\n• du „Speicherinhalt löschen“ dafür verwendest,\n• du dieses Smartphone auf die Werkseinstellungen zurücksetzt,\n• dein Geräteadministrator dieses Smartphone löscht,\n• ein Geräteadministrator oder eine Arbeitsprofil-Richtlinie deine Displaysperre zurücksetzt oder\n• du die Displaysperre entfernst.</string>

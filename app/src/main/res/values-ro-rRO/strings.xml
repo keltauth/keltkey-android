@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s este o cheie de securitate FIDO2 și un autentificator TOTP pentru Android. Păstrează cheile tale de acces și cheile secrete ale codurilor tale TOTP în cipul de securitate (StrongBox) al acestui telefon sau în mediul său de execuție de încredere (TEE).</string>
     <string name="info_why_heading">De ce</string>
-    <string name="info_why_intro">%1$s îți protejează cheile cam la fel de bine ca o cheie de securitate fizică, fără să trebuiască să cumperi una.</string>
+    <string name="info_why_intro">Astfel, %1$s îți protejează cheile cam la fel de bine ca o cheie de securitate fizică, fără să trebuiască să cumperi una: cheile tale nu pot părăsi StrongBox-ul sau TEE-ul.</string>
     <string name="info_why_price">Această securitate are un preț: pentru că cheile tale nu pot ieși din hardware, nu le poți exporta, sincroniza sau include într-o copie de rezervă.</string>
-    <string name="info_how_heading">Cum</string>
-    <string name="info_how_intro">%1$s le asigură cheilor tale cea mai bună protecție pe care o poate oferi hardware-ul acestui telefon:</string>
-    <string name="info_how_points">• Fiecare cheie este păstrată cel puțin în TEE și, când este posibil, în StrongBox.\n• StrongBox-ul și TEE-ul nu predau niciodată o cheie, nici măcar către KeltKey sau către backupul Android.</string>
     <string name="info_title">Informații</string>
     <string name="warning_heading">Atenție: fără copie de rezervă</string>
     <string name="welcome_reset">Toate cheile de acces și codurile TOTP din %1$s sunt distruse definitiv dacă:\n• dezinstalezi aplicația %1$s,\n• folosești „Șterge datele stocate” pentru ea,\n• revii la setările din fabrică ale acestui telefon,\n• administratorul dispozitivului tău șterge acest telefon,\n• un administrator al dispozitivului sau o politică a profilului de serviciu resetează blocarea ecranului sau\n• elimini blocarea ecranului.</string>

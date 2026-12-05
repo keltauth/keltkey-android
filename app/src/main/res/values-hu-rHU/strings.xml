@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">A(z) %1$s egy FIDO2 biztonsági kulcs és TOTP-hitelesítő Androidra. Az Ön azonosítókulcsait és TOTP-kódjainak titkos kulcsait e telefon biztonsági chipjében (StrongBox) vagy megbízható végrehajtási környezetében (TEE) tárolja.</string>
     <string name="info_why_heading">Miért</string>
-    <string name="info_why_intro">A(z) %1$s alkalmazás nagyjából olyan jól védi a kulcsait, mint egy fizikai biztonsági kulcs, anélkül hogy vásárolnia kellene egyet.</string>
+    <string name="info_why_intro">A(z) %1$s alkalmazás így nagyjából olyan jól védi a kulcsait, mint egy fizikai biztonsági kulcs, anélkül hogy vásárolnia kellene egyet: a kulcsai nem hagyhatják el a StrongBoxot vagy a TEE-t.</string>
     <string name="info_why_price">Ennek a biztonságnak ára van: mivel a kulcsai nem hagyhatják el a hardvert, nem tudja őket exportálni vagy szinkronizálni, és biztonsági mentést sem készíthet róluk.</string>
-    <string name="info_how_heading">Hogyan</string>
-    <string name="info_how_intro">A(z) %1$s alkalmazás a kulcsainak azt a legmagasabb szintű védelmet adja, amelyet e telefon hardvere nyújtani tud:</string>
-    <string name="info_how_points">• Minden kulcs legalább a TEE-ben, lehetőség szerint a StrongBoxban tárolódik.\n• A StrongBox és a TEE soha nem ad ki kulcsot, még a KeltKeynek vagy az Android biztonsági mentésének sem.</string>
     <string name="info_title">Információ</string>
     <string name="warning_heading">Figyelem: nincs biztonsági mentés</string>
     <string name="welcome_reset">A(z) %1$s összes azonosítókulcsa és TOTP-kódja véglegesen megsemmisül, ha:\n• eltávolítja a(z) %1$s alkalmazást,\n• használja rajta a „Tárhely törlése” lehetőséget,\n• visszaállítja e telefon gyári beállításait,\n• az eszköz rendszergazdája törli e telefont,\n• az eszköz rendszergazdája vagy egy munkaprofil-házirend alaphelyzetbe állítja a képernyőzárat, vagy\n• eltávolítja a képernyőzárat.</string>

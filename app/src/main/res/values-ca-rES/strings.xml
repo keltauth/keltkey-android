@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s és una clau de seguretat FIDO2 i un autenticador TOTP per a Android. Desa les teves claus d’accés i les claus secretes dels teus codis TOTP al xip de seguretat (StrongBox) d’aquest telèfon o al seu entorn d’execució de confiança (TEE).</string>
     <string name="info_why_heading">Per què</string>
-    <string name="info_why_intro">%1$s protegeix les teves claus gairebé tan bé com una clau de seguretat física, sense que n’hagis de comprar cap.</string>
+    <string name="info_why_intro">Així, %1$s protegeix les teves claus gairebé tan bé com una clau de seguretat física, sense que n’hagis de comprar cap: les teves claus no poden sortir del StrongBox ni del TEE.</string>
     <string name="info_why_price">Aquesta seguretat té un preu: com que les teves claus no poden sortir del maquinari, no les pots exportar, sincronitzar ni incloure en una còpia de seguretat.</string>
-    <string name="info_how_heading">Com</string>
-    <string name="info_how_intro">%1$s dona a les teves claus la màxima protecció que pot oferir el maquinari d’aquest telèfon:</string>
-    <string name="info_how_points">• Cada clau es desa com a mínim al TEE i, sempre que és possible, al StrongBox.\n• El StrongBox i el TEE no lliuren mai cap clau, ni tan sols a KeltKey ni a la còpia de seguretat d’Android.</string>
     <string name="info_title">Informació</string>
     <string name="warning_heading">Advertiment: sense còpia de seguretat</string>
     <string name="welcome_reset">Totes les claus d’accés i tots els codis TOTP de %1$s es destrueixen per sempre si:\n• desinstal·les %1$s,\n• fas servir «Esborra emmagatzematge» a l’aplicació,\n• restableixes les dades de fàbrica d’aquest telèfon,\n• l’administrador del dispositiu esborra aquest telèfon,\n• un administrador del dispositiu o una política del perfil de treball restableix el bloqueig de pantalla, o\n• treus el bloqueig de pantalla.</string>

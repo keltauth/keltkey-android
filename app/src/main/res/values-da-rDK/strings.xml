@@ -39,11 +39,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s er en FIDO2-sikkerhedsnøgle og TOTP-godkendelsesapp til Android. Appen opbevarer dine adgangsnøgler og de hemmelige nøgler til dine TOTP-koder i denne telefons sikkerhedschip (StrongBox) eller i dens pålidelige eksekveringsmiljø (TEE).</string>
     <string name="info_why_heading">Hvorfor</string>
-    <string name="info_why_intro">%1$s beskytter dine nøgler omtrent lige så godt som en fysisk sikkerhedsnøgle, uden at du behøver at købe en.</string>
+    <string name="info_why_intro">Dermed beskytter %1$s dine nøgler omtrent lige så godt som en fysisk sikkerhedsnøgle, uden at du behøver at købe en: Dine nøgler kan ikke forlade StrongBox eller TEE.</string>
     <string name="info_why_price">Denne sikkerhed har en pris: Da dine nøgler ikke kan forlade hardwaren, kan du hverken eksportere, synkronisere eller sikkerhedskopiere dem.</string>
-    <string name="info_how_heading">Hvordan</string>
-    <string name="info_how_intro">%1$s giver dine nøgler den bedste beskyttelse, som denne telefons hardware kan give:</string>
-    <string name="info_how_points">• Hver nøgle opbevares som minimum i TEE og i StrongBox, hvor det er muligt.\n• StrongBox og TEE udleverer aldrig en nøgle, heller ikke til KeltKey eller til Androids sikkerhedskopiering.</string>
     <string name="info_title">Info</string>
     <string name="warning_heading">Advarsel: ingen sikkerhedskopi</string>
     <string name="welcome_reset">Alle adgangsnøgler og TOTP-koder i %1$s ødelægges permanent, hvis:\n• du afinstallerer %1$s,\n• du bruger »Ryd lagerplads« på appen,\n• du gendanner fabriksindstillingerne på denne telefon,\n• din enhedsadministrator rydder denne telefon,\n• en enhedsadministrator eller en politik for arbejdsprofilen nulstiller din skærmlås, eller\n• du fjerner skærmlåsen.</string>

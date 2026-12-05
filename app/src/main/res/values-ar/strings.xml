@@ -44,11 +44,8 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s هو مفتاح أمان FIDO2 وتطبيق مصادقة TOTP لنظام Android. يحتفظ بمفاتيح المرور والمفاتيح السرية لرموز TOTP في شريحة الأمان (StrongBox) في هذا الهاتف أو في بيئة التنفيذ الموثوقة (TEE) فيه.</string>
     <string name="info_why_heading">لماذا</string>
-    <string name="info_why_intro">يحمي %1$s مفاتيحك بمستوى يقارب ما يوفّره مفتاح الأمان المادي، دون أن تحتاج إلى شراء مفتاح كهذا.</string>
+    <string name="info_why_intro">بهذه الطريقة يحمي %1$s مفاتيحك بمستوى يقارب ما يوفّره مفتاح الأمان المادي، دون أن تحتاج إلى شراء مفتاح كهذا: فلا يمكن لمفاتيحك أن تغادر StrongBox أو TEE.</string>
     <string name="info_why_price">لهذا الأمان ثمن: لأنّ مفاتيحك لا يمكنها مغادرة العتاد، لا يمكنك تصديرها أو مزامنتها أو نسخها احتياطيًا.</string>
-    <string name="info_how_heading">كيف</string>
-    <string name="info_how_intro">يمنح %1$s مفاتيحك أعلى حماية يمكن أن يوفّرها عتاد هذا الهاتف:</string>
-    <string name="info_how_points">• يتم الاحتفاظ بكل مفتاح في TEE على الأقل، وفي StrongBox متى أمكن ذلك.\n• لا يُخرج StrongBox ولا TEE أي مفتاح أبدًا، ولا حتى إلى KeltKey أو إلى النسخ الاحتياطي في Android.</string>
     <string name="info_title">معلومات</string>
     <string name="warning_heading">تحذير: لا توجد نسخة احتياطية</string>
     <string name="welcome_reset">يتم إتلاف جميع مفاتيح المرور ورموز TOTP في %1$s نهائيًا إذا:\n• ألغيت تثبيت %1$s،\n• استخدمت «محو مساحة التخزين» للتطبيق،\n• أعدت ضبط هذا الهاتف على الإعدادات الأصلية،\n• محا مشرف جهازك هذا الهاتف،\n• أعاد مشرف الجهاز أو سياسة الملف الشخصي للعمل ضبط قفل الشاشة،\n• أو أزلت قفل الشاشة.</string>
