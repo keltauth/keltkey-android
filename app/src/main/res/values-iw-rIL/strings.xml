@@ -17,7 +17,7 @@
     <string name="security_level_unknown_secure">StrongBox או TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">האפליקציה KeltKey שומרת את מפתח הגישה ב-StrongBox או ב-TEE של הטלפון הזה. אי אפשר לייצא, לסנכרן או לגבות אותו. חשוב לוודא שאפשר להיכנס גם בלי הטלפון הזה, למשל עם מפתח אבטחה פיזי או עם KeltKey במכשיר אחר.</string>
+    <string name="create_entry_description">האפליקציה KeltKey שומרת את מפתח הגישה ב-StrongBox או ב-TEE של הטלפון הזה. אי אפשר לייצא, לסנכרן או לגבות אותו. חשוב לוודא שאפשר להיכנס גם בלי הטלפון הזה, למשל עם KeltKey במכשיר אחר או עם מפתח אבטחה פיזי.</string>
     <string name="prompt_create_title">יצירת מפתח גישה ל-%1$s</string>
     <string name="prompt_get_title">כניסה לחשבון ב-%1$s</string>
     <string name="prompt_strongbox_failed">ה-StrongBox נכשל עבור המפתח הזה. צריך לאשר שוב כדי שבמקום זאת המפתח יישמר ב-TEE.</string>

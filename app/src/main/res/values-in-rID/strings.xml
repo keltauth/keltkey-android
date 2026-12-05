@@ -13,7 +13,7 @@
     <string name="security_level_unknown_secure">StrongBox atau TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey menyimpan kunci sandi di StrongBox atau TEE ponsel ini. Kunci sandi tidak dapat diekspor, disinkronkan, atau dicadangkan. Pastikan Anda tetap dapat login tanpa ponsel ini, misalnya dengan kunci keamanan fisik atau dengan KeltKey di perangkat lain.</string>
+    <string name="create_entry_description">KeltKey menyimpan kunci sandi di StrongBox atau TEE ponsel ini. Kunci sandi tidak dapat diekspor, disinkronkan, atau dicadangkan. Pastikan Anda tetap dapat login tanpa ponsel ini, misalnya dengan KeltKey di perangkat lain atau dengan kunci keamanan fisik.</string>
     <string name="prompt_create_title">Buat kunci sandi untuk %1$s</string>
     <string name="prompt_get_title">Login ke %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox gagal untuk kunci ini. Konfirmasi lagi agar kunci disimpan di TEE sebagai gantinya.</string>

@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox vagy TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">A KeltKey az azonosítókulcsot e telefon StrongBoxában vagy TEE-jében tárolja. Az azonosítókulcs nem exportálható, nem szinkronizálható és nem menthető. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni, pl. fizikai biztonsági kulccsal vagy egy másik eszközön lévő KeltKey-jel.</string>
+    <string name="create_entry_description">A KeltKey az azonosítókulcsot e telefon StrongBoxában vagy TEE-jében tárolja. Az azonosítókulcs nem exportálható, nem szinkronizálható és nem menthető. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni, pl. egy másik eszközön lévő KeltKey-jel vagy fizikai biztonsági kulccsal.</string>
     <string name="prompt_create_title">Azonosítókulcs létrehozása ehhez: %1$s</string>
     <string name="prompt_get_title">Bejelentkezés ide: %1$s</string>
     <string name="prompt_strongbox_failed">A StrongBox nem működött ennél a kulcsnál. Erősítse meg újra, hogy a kulcs ehelyett a TEE-be kerüljön.</string>

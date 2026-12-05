@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox eller TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey opbevarer adgangsnøglen i denne telefons StrongBox eller TEE. Adgangsnøglen kan ikke eksporteres, synkroniseres eller sikkerhedskopieres. Sørg for, at du kan logge ind selv uden denne telefon, for eksempel med en fysisk sikkerhedsnøgle eller med KeltKey på en anden enhed.</string>
+    <string name="create_entry_description">KeltKey opbevarer adgangsnøglen i denne telefons StrongBox eller TEE. Adgangsnøglen kan ikke eksporteres, synkroniseres eller sikkerhedskopieres. Sørg for, at du kan logge ind selv uden denne telefon, for eksempel med KeltKey på en anden enhed eller med en fysisk sikkerhedsnøgle.</string>
     <string name="prompt_create_title">Opret adgangsnøgle til %1$s</string>
     <string name="prompt_get_title">Log ind på %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox mislykkedes for denne nøgle. Bekræft igen, så nøglen i stedet opbevares i TEE.</string>

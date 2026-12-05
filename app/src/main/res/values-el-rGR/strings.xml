@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox ή TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">Το KeltKey φυλάσσει το κλειδί πρόσβασης στο StrongBox ή στο TEE του τηλεφώνου. Το κλειδί δεν μπορεί να εξαχθεί, να συγχρονιστεί ή να αποθηκευτεί σε αντίγραφο ασφαλείας. Φροντίστε να μπορείτε να συνδεθείτε χωρίς αυτό το τηλέφωνο, π.χ. με φυσικό κλειδί ασφαλείας ή με το KeltKey σε άλλη συσκευή.</string>
+    <string name="create_entry_description">Το KeltKey φυλάσσει το κλειδί πρόσβασης στο StrongBox ή στο TEE του τηλεφώνου. Το κλειδί δεν μπορεί να εξαχθεί, να συγχρονιστεί ή να αποθηκευτεί σε αντίγραφο ασφαλείας. Φροντίστε να μπορείτε να συνδεθείτε χωρίς αυτό το τηλέφωνο, π.χ. με το KeltKey σε άλλη συσκευή ή με φυσικό κλειδί ασφαλείας.</string>
     <string name="prompt_create_title">Δημιουργία κλειδιού πρόσβασης για %1$s</string>
     <string name="prompt_get_title">Σύνδεση στο %1$s</string>
     <string name="prompt_strongbox_failed">Το StrongBox απέτυχε για αυτό το κλειδί. Επιβεβαιώστε ξανά, ώστε το κλειδί να φυλάσσεται αντί γι’ αυτό στο TEE.</string>

@@ -13,7 +13,7 @@
     <string name="security_level_unknown_secure">StrongBox hoặc TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey giữ khoá truy cập trong StrongBox hoặc TEE của điện thoại này. Khoá truy cập không thể xuất, đồng bộ hoá hay sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập khi không có điện thoại này, ví dụ bằng khoá bảo mật vật lý hoặc bằng KeltKey trên thiết bị khác.</string>
+    <string name="create_entry_description">KeltKey giữ khoá truy cập trong StrongBox hoặc TEE của điện thoại này. Khoá truy cập không thể xuất, đồng bộ hoá hay sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập khi không có điện thoại này, ví dụ bằng KeltKey trên thiết bị khác hoặc bằng khoá bảo mật vật lý.</string>
     <string name="prompt_create_title">Tạo khoá truy cập cho %1$s</string>
     <string name="prompt_get_title">Đăng nhập vào %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox không hoạt động với khoá này. Hãy xác nhận lại để khoá được giữ trong TEE thay thế.</string>

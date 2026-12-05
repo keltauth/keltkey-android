@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox oder TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey speichert den Passkey in der StrongBox oder der TEE dieses Smartphones. Er kann nicht exportiert, synchronisiert oder gesichert werden. Stelle sicher, dass du dich auch ohne dieses Smartphone anmelden kannst, z. B. mit einem Sicherheitsschlüssel oder mit KeltKey auf einem anderen Gerät.</string>
+    <string name="create_entry_description">Der Passkey kommt in die StrongBox oder die TEE. Er lässt sich nicht exportieren, synchronisieren oder in eine Sicherung aufnehmen. Stelle sicher, dass du dich auch ohne dieses Smartphone anmelden kannst, z. B. mit KeltKey auf einem anderen Gerät oder mit einem Sicherheitsschlüssel.</string>
     <string name="prompt_create_title">Passkey für %1$s erstellen</string>
     <string name="prompt_get_title">Bei %1$s anmelden</string>
     <string name="prompt_strongbox_failed">StrongBox ist für diesen Schlüssel fehlgeschlagen. Bestätige noch einmal, damit der Schlüssel stattdessen in der TEE liegt.</string>

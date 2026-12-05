@@ -13,7 +13,7 @@
     <string name="security_level_unknown_secure">StrongBox 또는 TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey는 패스키를 이 휴대전화의 StrongBox 또는 TEE에 보관합니다. 패스키는 내보내기, 동기화, 백업할 수 없습니다. 예를 들어 물리적 보안 키 또는 다른 기기의 KeltKey를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요.</string>
+    <string name="create_entry_description">KeltKey는 패스키를 이 휴대전화의 StrongBox 또는 TEE에 보관합니다. 패스키는 내보내기, 동기화, 백업할 수 없습니다. 예를 들어 다른 기기의 KeltKey 또는 물리적 보안 키를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요.</string>
     <string name="prompt_create_title">%1$s의 패스키 생성</string>
     <string name="prompt_get_title">%1$s에 로그인</string>
     <string name="prompt_strongbox_failed">이 키에서 StrongBox가 실패했습니다. 대신 TEE에 키를 보관하려면 다시 확인하세요.</string>

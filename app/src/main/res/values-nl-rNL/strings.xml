@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox of TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey bewaart de toegangssleutel in de StrongBox of de TEE van deze telefoon. Hij kan niet worden geëxporteerd, gesynchroniseerd of geback-upt. Zorg dat je ook zonder deze telefoon kunt inloggen, bijvoorbeeld met een fysieke beveiligingssleutel of met KeltKey op een ander apparaat.</string>
+    <string name="create_entry_description">KeltKey bewaart de toegangssleutel in de StrongBox of de TEE van deze telefoon. Hij kan niet worden geëxporteerd, gesynchroniseerd of geback-upt. Zorg dat je ook zonder deze telefoon kunt inloggen, bijvoorbeeld met KeltKey op een ander apparaat of met een fysieke beveiligingssleutel.</string>
     <string name="prompt_create_title">Toegangssleutel maken voor %1$s</string>
     <string name="prompt_get_title">Inloggen bij %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox is mislukt voor deze sleutel. Bevestig opnieuw zodat de sleutel in plaats daarvan in de TEE wordt bewaard.</string>

@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox tai TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey säilyttää avainkoodin tämän puhelimen StrongBoxissa tai TEE:ssä. Avainkoodia ei voi viedä, synkronoida eikä varmuuskopioida. Varmista, että voit kirjautua myös ilman tätä puhelinta, esimerkiksi fyysisellä suojausavaimella tai KeltKeyllä toisessa laitteessa.</string>
+    <string name="create_entry_description">KeltKey säilyttää avainkoodin tämän puhelimen StrongBoxissa tai TEE:ssä. Avainkoodia ei voi viedä, synkronoida eikä varmuuskopioida. Varmista, että voit kirjautua myös ilman tätä puhelinta, esimerkiksi KeltKeyllä toisessa laitteessa tai fyysisellä suojausavaimella.</string>
     <string name="prompt_create_title">Luo avainkoodi sivustolle %1$s</string>
     <string name="prompt_get_title">Kirjaudu sisään sivustolle %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox epäonnistui tämän avaimen kohdalla. Vahvista uudelleen, jotta avainta säilytetään sen sijaan TEE:ssä.</string>

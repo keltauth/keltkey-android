@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox veya TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey, geçiş anahtarını bu telefonun StrongBox’ında veya TEE’sinde saklar. Geçiş anahtarı dışa aktarılamaz, senkronize edilemez ve yedeklenemez. Bu telefon olmadan da oturum açabildiğinizden emin olun; örneğin fiziksel bir güvenlik anahtarıyla veya başka bir cihazdaki KeltKey ile.</string>
+    <string name="create_entry_description">KeltKey, geçiş anahtarını bu telefonun StrongBox’ında veya TEE’sinde saklar. Geçiş anahtarı dışa aktarılamaz, senkronize edilemez ve yedeklenemez. Bu telefon olmadan da oturum açabildiğinizden emin olun; örneğin başka bir cihazdaki KeltKey ile veya fiziksel bir güvenlik anahtarıyla.</string>
     <string name="prompt_create_title">%1$s için geçiş anahtarı oluştur</string>
     <string name="prompt_get_title">%1$s sitesinde oturum aç</string>
     <string name="prompt_strongbox_failed">StrongBox bu anahtar için başarısız oldu. Anahtarın bunun yerine TEE’de saklanması için tekrar onaylayın.</string>

@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox lub TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey przechowuje klucz dostępu w module StrongBox lub TEE tego telefonu. Klucza dostępu nie można wyeksportować, zsynchronizować ani zapisać w kopii zapasowej. Upewnij się, że zalogujesz się nawet bez tego telefonu, np. fizycznym kluczem bezpieczeństwa lub aplikacją KeltKey na innym urządzeniu.</string>
+    <string name="create_entry_description">KeltKey przechowuje klucz dostępu w module StrongBox lub TEE tego telefonu. Klucza dostępu nie można wyeksportować, zsynchronizować ani zapisać w kopii zapasowej. Upewnij się, że zalogujesz się nawet bez tego telefonu, np. aplikacją KeltKey na innym urządzeniu lub fizycznym kluczem bezpieczeństwa.</string>
     <string name="prompt_create_title">Utwórz klucz dostępu dla %1$s</string>
     <string name="prompt_get_title">Zaloguj się w %1$s</string>
     <string name="prompt_strongbox_failed">Moduł StrongBox zawiódł dla tego klucza. Potwierdź ponownie, aby klucz był zamiast tego przechowywany w TEE.</string>

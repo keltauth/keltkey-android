@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox または TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey は、パスキーをこのスマートフォンの StrongBox または TEE に保管します。パスキーはエクスポート、同期、バックアップできません。たとえば物理的なセキュリティ キーや、別のデバイスの KeltKey を使って、このスマートフォンがなくてもログインできるようにしてください。</string>
+    <string name="create_entry_description">KeltKey は、パスキーをこのスマートフォンの StrongBox または TEE に保管します。パスキーはエクスポート、同期、バックアップできません。たとえば別のデバイスの KeltKey や物理的なセキュリティ キーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
     <string name="prompt_create_title">%1$s のパスキーを作成</string>
     <string name="prompt_get_title">%1$s にログイン</string>
     <string name="prompt_strongbox_failed">この鍵では StrongBox が失敗しました。代わりに TEE に鍵を保管するため、もう一度確認してください。</string>

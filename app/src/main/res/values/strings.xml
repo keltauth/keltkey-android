@@ -13,7 +13,7 @@
     <string name="security_level_unknown_secure">StrongBox or TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey keeps the passkey in this phone\'s StrongBox or TEE. It cannot be exported, synced or backed up. Make sure you can sign in to this account even without this phone, for example with a physical security key or with KeltKey on another device.</string>
+    <string name="create_entry_description">KeltKey keeps the passkey in this phone\'s StrongBox or TEE. It cannot be exported, synced or backed up. Make sure you can sign in to this account even without this phone, for example with KeltKey on another device or with a physical security key.</string>
     <string name="prompt_create_title">Create passkey for %1$s</string>
     <string name="prompt_get_title">Sign in to %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox failed for this key. Confirm again so that the key is kept in the TEE instead.</string>

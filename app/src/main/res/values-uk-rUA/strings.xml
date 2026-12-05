@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox або TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey зберігає ключ доступу в StrongBox або TEE цього телефона. Ключ доступу неможливо експортувати, синхронізувати чи зберегти в резервній копії. Переконайтеся, що можете ввійти без цього телефона, напр. за допомогою фізичного ключа безпеки або KeltKey на іншому пристрої.</string>
+    <string name="create_entry_description">KeltKey зберігає ключ доступу в StrongBox або TEE цього телефона. Ключ доступу неможливо експортувати, синхронізувати чи зберегти в резервній копії. Переконайтеся, що можете ввійти без цього телефона, напр. за допомогою KeltKey на іншому пристрої або фізичного ключа безпеки.</string>
     <string name="prompt_create_title">Створити ключ доступу для %1$s</string>
     <string name="prompt_get_title">Увійти на %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox не спрацював для цього ключа. Підтвердьте ще раз, щоб ключ натомість зберігався в середовищі TEE.</string>

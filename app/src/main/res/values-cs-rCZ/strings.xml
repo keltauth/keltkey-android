@@ -12,7 +12,7 @@
     <string name="security_level_unknown_secure">StrongBox nebo TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey uchovává přístupový klíč v modulu StrongBox nebo TEE tohoto telefonu. Přístupový klíč nelze exportovat, synchronizovat ani zálohovat. Ujistěte se, že se přihlásíte i bez tohoto telefonu, například pomocí fyzického bezpečnostního klíče nebo aplikace KeltKey na jiném zařízení.</string>
+    <string name="create_entry_description">KeltKey uchovává přístupový klíč v modulu StrongBox nebo TEE tohoto telefonu. Přístupový klíč nelze exportovat, synchronizovat ani zálohovat. Ujistěte se, že se přihlásíte i bez tohoto telefonu, například pomocí aplikace KeltKey na jiném zařízení nebo pomocí fyzického bezpečnostního klíče.</string>
     <string name="prompt_create_title">Vytvořit přístupový klíč pro %1$s</string>
     <string name="prompt_get_title">Přihlásit se do %1$s</string>
     <string name="prompt_strongbox_failed">Modul StrongBox u tohoto klíče selhal. Potvrďte znovu, aby byl klíč místo toho uložen v prostředí TEE.</string>

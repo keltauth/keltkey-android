@@ -11,7 +11,7 @@
     <string name="security_level_unknown_secure">StrongBox ou TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey guarda a chave de acesso no StrongBox ou no TEE deste smartphone. Ela não pode ser exportada, sincronizada nem incluída em backup. Certifique-se de que consegue fazer login sem este smartphone, por exemplo, com uma chave de segurança física ou com o KeltKey em outro dispositivo.</string>
+    <string name="create_entry_description">KeltKey guarda a chave de acesso no StrongBox ou no TEE deste smartphone. Ela não pode ser exportada, sincronizada nem incluída em backup. Certifique-se de que consegue fazer login sem este smartphone, por exemplo, com o KeltKey em outro dispositivo ou com uma chave de segurança física.</string>
     <string name="prompt_create_title">Criar chave de acesso para %1$s</string>
     <string name="prompt_get_title">Fazer login em %1$s</string>
     <string name="prompt_strongbox_failed">O StrongBox falhou para esta chave. Confirme de novo para que, em vez disso, a chave fique guardada no TEE.</string>

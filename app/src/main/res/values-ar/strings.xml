@@ -16,7 +16,7 @@
     <string name="security_level_unknown_secure">StrongBox أو TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">يحتفظ KeltKey بمفتاح المرور في StrongBox أو TEE في هذا الهاتف. لا يمكن تصدير مفتاح المرور أو مزامنته أو نسخه احتياطيًا. تأكَّد من أنّك تستطيع تسجيل الدخول بدون هذا الهاتف، مثلاً باستخدام مفتاح أمان مادي أو باستخدام KeltKey على جهاز آخر.</string>
+    <string name="create_entry_description">يحتفظ KeltKey بمفتاح المرور في StrongBox أو TEE في هذا الهاتف. لا يمكن تصدير مفتاح المرور أو مزامنته أو نسخه احتياطيًا. تأكَّد من أنّك تستطيع تسجيل الدخول بدون هذا الهاتف، مثلاً باستخدام KeltKey على جهاز آخر أو باستخدام مفتاح أمان مادي.</string>
     <string name="prompt_create_title">إنشاء مفتاح مرور للموقع %1$s</string>
     <string name="prompt_get_title">تسجيل الدخول إلى %1$s</string>
     <string name="prompt_strongbox_failed">تعذّر استخدام StrongBox مع هذا المفتاح. أكِّد مرة أخرى ليتم الاحتفاظ بالمفتاح في TEE بدلاً من ذلك.</string>

@@ -13,7 +13,7 @@
     <string name="security_level_unknown_secure">StrongBox 或 TEE</string>
 
     <!-- Provider -->
-    <string name="create_entry_description">KeltKey 会将通行密钥存放在这部手机的 StrongBox 或 TEE 中。通行密钥无法导出、同步或备份。请确保即使没有这部手机也能登录，例如使用实体安全密钥或其他设备上的 KeltKey。</string>
+    <string name="create_entry_description">KeltKey 会将通行密钥存放在这部手机的 StrongBox 或 TEE 中。通行密钥无法导出、同步或备份。请确保即使没有这部手机也能登录，例如使用其他设备上的 KeltKey 或实体安全密钥。</string>
     <string name="prompt_create_title">为 %1$s 创建通行密钥</string>
     <string name="prompt_get_title">登录 %1$s</string>
     <string name="prompt_strongbox_failed">StrongBox 无法处理此密钥。请再次确认，以改为将该密钥存放在 TEE 中。</string>
