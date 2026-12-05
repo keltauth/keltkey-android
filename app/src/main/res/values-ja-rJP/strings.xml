@@ -40,16 +40,18 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s は Android 向けの FIDO2 セキュリティ キーおよび TOTP 認証システムです。パスキーと TOTP コードの秘密鍵をこのスマートフォンのセキュリティ チップ（StrongBox）またはその Trusted Execution Environment（TEE）に保管します。</string>
     <string name="info_why_heading">理由</string>
-    <string name="info_why_intro">同期されるパスキー（Google パスワード マネージャーや iCloud キーチェーンなど）は便利ですが、その秘密鍵は他のデバイスにコピーでき、クラウド アカウントに保存されています。%1$s はその逆のアプローチをとり、物理的なセキュリティ キーのように動作します：</string>
-    <string name="info_why_points">• 各鍵は、可能な場合は StrongBox に、それ以外の場合は TEE に保管されます。\n• StrongBox と TEE は、KeltKey に対しても鍵を外に出しません。そのため、鍵をエクスポート、同期、バックアップすることはできません。\n• このスマートフォンを失うと、その鍵も失われます。</string>
-    <string name="info_why_codes">%1$s は、パスキーに対応していないサイト向けの TOTP コードも表示できます。%1$s は各コードの秘密鍵も同じように保護するため、その鍵もエクスポートできません。</string>
+    <string name="info_why_intro">%1$s は、物理的なセキュリティ キーを購入しなくても、それとほぼ同程度に鍵を保護します。</string>
+    <string name="info_why_price">このセキュリティには代償が伴います。鍵はハードウェアの外に出られないため、鍵をエクスポート、同期、バックアップすることはできません。</string>
+    <string name="info_how_heading">方法</string>
+    <string name="info_how_intro">%1$s は、このスマートフォンのハードウェアが提供できる最高レベルの保護で鍵を守ります：</string>
+    <string name="info_how_points">• 各鍵は少なくとも TEE に、可能な場合は StrongBox に保管されます。\n• StrongBox と TEE は、KeltKey や Android のバックアップに対しても、鍵を外に出すことはありません。</string>
     <string name="info_title">情報</string>
     <string name="warning_heading">警告：バックアップなし</string>
     <string name="welcome_reset">次の場合、%1$s のパスキーと TOTP コードはすべて完全に破棄されます。\n• %1$s をアンインストールした\n• %1$s で「ストレージを消去」を使った\n• このスマートフォンを初期設定にリセットした\n• デバイス管理者がこのスマートフォンをワイプした\n• デバイス管理者または仕事用プロファイルのポリシーが画面ロックをリセットした\n• 画面ロックを削除した</string>
     <string name="welcome_safe">一方、指紋の追加や、画面ロックの PIN、パターン、パスワードの変更は安全で、パスキーと TOTP コードは引き続き使用できます。</string>
-    <string name="welcome_no_backup">物理的なセキュリティ キーやハードウェア トークンと同じように、鍵をバックアップすることはできません。%1$s で使用するすべてのアカウントに、このスマートフォンがなくてもログインできるようにしてください。たとえば、物理的なセキュリティ キーやハードウェア トークン、別のデバイスの %1$s、安全な場所に保管したリカバリー コードを使います。%1$s はこのスマートフォンでの利便性を高めるものであり、ログインの唯一の手段にしてはいけません。</string>
+    <string name="welcome_no_backup">%1$s は物理的なセキュリティ キーやハードウェア トークンと同じように鍵を保管するため、鍵をエクスポートすることもバックアップすることもできません。そのため、%1$s を使用するすべてのアカウントに、このスマートフォンがなくてもログインできるようにしてください。これには、たとえば別のデバイスの %1$s、物理的なセキュリティ キー、ハードウェア トークン、または安全な場所に保管したリカバリー コードを使用してください。%1$s を使うと、このスマートフォンでのログインが物理的なセキュリティ キーよりも便利になりますが、ログインの唯一の手段にしてはいけません。</string>
     <string name="welcome_sync">パスキーを同期したい場合は、代わりにこのスマートフォンに付属のパスワード マネージャーを、TOTP コードを同期したい場合は同期に対応した認証システム アプリを使用してください。%1$s は意図的にすべての鍵をこのスマートフォンのハードウェア内に閉じ込めているため、物理的なセキュリティ キーやハードウェア トークンと同じように、鍵を共有することは決してできません。</string>
-    <string name="welcome_confirm">%1$s だけには頼りません：%1$s のパスキーや TOTP コードを使用するすべてのアカウントに、たとえば物理的なセキュリティ キーやハードウェア トークン、別のデバイスの %1$s、安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
+    <string name="welcome_confirm">%1$s だけには頼りません：%1$s のパスキーや TOTP コードを使用するすべてのアカウントに、たとえば別のデバイスの %1$s、物理的なセキュリティ キー、ハードウェア トークン、または安全な場所に保管したリカバリー コードを使って、このスマートフォンがなくてもログインできるようにしています。</string>
     <string name="welcome_confirmed_on">%1$s に確認済み：</string>
     <string name="continue_button">続行</string>
     <string name="warning_accepted">同意済み</string>
@@ -345,7 +347,7 @@
     <string name="settings_provider_heading">パスキー プロバイダ</string>
     <string name="provider_off_card">%1$s はパスキー プロバイダとして無効になっているため、サイトは %1$s のパスキーを使用できません。</string>
     <string name="provider_off_card_dismiss">非表示</string>
-    <string name="info_codes_intro">TOTP コードは、多くのサイトがログイン時に求めるワンタイム コードです。%2$sで有効にしている場合、%1$s は各コードの秘密鍵を可能な場合は StrongBox に、それ以外の場合は TEE に保管します。これはこのスマートフォンが提供できる最高レベルの保護で、ハードウェア トークンに匹敵します。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。</string>
+    <string name="info_codes_intro">TOTP コードは、多くのサイトがログイン時に求めるワンタイム コードです。%2$sで有効にしている場合、%1$s は各コードの秘密鍵を可能な場合は StrongBox に、そうでなくても少なくとも TEE に保管します。これはこのスマートフォンが提供できる最高レベルの保護で、ハードウェア トークンに匹敵します。各コードは、指紋、顔、または画面ロックで確認した後にのみ表示されます。</string>
     <string name="info_codes_add_heading">コードの追加</string>
     <string name="info_codes_add">1. サイトに認証システム アプリ用の QR コードが表示されたら、%1$s の「コード」ビューで + をタップしてスキャンします。\n2. スキャンする代わりに、「代わりにテキストを使用」をタップして秘密鍵を入力するか、「代わりに画像を使用」をタップして QR コードの画像を選択することもできます。\n3. Google Authenticator からコードを移行するには、そのエクスポート QR コードを同じ方法でスキャンします。</string>
     <string name="screen_lock_heading">画面ロックが必要です</string>
@@ -366,9 +368,9 @@
     <string name="hardware_state_testing">テスト中…</string>
     <string name="hardware_retest">再テスト</string>
     <string name="hardware_retest_a11y">StrongBox のサポートを再テスト</string>
-    <string name="info_passkeys_intro">パスキーを使うと、パスワードなしでアプリやサイトにログインできます。%1$s は、各パスキーの秘密鍵を可能な場合は StrongBox に、それ以外の場合は TEE に保管します。これはこのスマートフォンが提供できる最高レベルの保護で、物理的なセキュリティ キーに匹敵します。</string>
+    <string name="info_passkeys_intro">パスキーを使うと、パスワードなしでアプリやサイトにログインできます。%1$s は、各パスキーの秘密鍵を可能な場合は StrongBox に、そうでなくても少なくとも TEE に保管します。これはこのスマートフォンが提供できる最高レベルの保護で、物理的なセキュリティ キーに匹敵します。</string>
     <string name="info_keltkey_passkeys">KeltKey はパスキーの秘密鍵を StrongBox または TEE の内部で作成するため、その鍵が他の場所に存在したことはありません。詳しくは、「%1$s」をご覧ください。</string>
-    <string name="info_keltkey_codes">TOTP コードの秘密鍵は、サイトの QR コード、手入力したシークレット、別の認証システム アプリなど、外部から取り込まれます。インポート後は、このスマートフォンからエクスポートできません。ただし、コピーは他の場所にも存在します。秘密鍵は共有シークレットなのでサイトも知っており、取り込み元にもまだ残っている可能性があります。詳しくは、「%1$s」をご覧ください。</string>
+    <string name="info_keltkey_codes">TOTP コードの秘密鍵は、サイトの QR コード、手入力したシークレット、別の認証システム アプリなど、外部から取り込まれます。インポート後は、このスマートフォンからエクスポートできなくなります。詳しくは、「%1$s」をご覧ください。</string>
     <string name="settings_provider_intro">アプリやブラウザで %1$s のパスキーを使用できるのは、Android の設定で %1$s がパスキー プロバイダとして有効になっている間だけです。%1$s はパスワード マネージャーと併用でき、パスワードは引き続きパスワード マネージャーが自動入力します。</string>
     <string name="info_licenses_heading">オープンソース ライセンス</string>
     <string name="info_notices_heading">法的通知</string>
@@ -415,7 +417,7 @@
     <string name="app_privacy_phone_codes_heading">コードのデータ</string>
     <string name="app_privacy_phone_codes">TOTP コードについては、KeltKey はお使いのスマートフォンの StrongBox や TEE の外に次のデータを保存します：発行元、アカウント名、名前、ドメイン、アイコン、コードの設定（アルゴリズム、桁数、期間）、追加方法（カメラ、ギャラリー、共有、手入力、インポート）、鍵が StrongBox と TEE のどちらに保管されているか、そしてパスキーと同じ 3 つの日時。</string>
     <string name="app_privacy_phone_settings_heading">設定とその他のアプリデータ</string>
-    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスと通知の表示の許可をすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻、サイトのアイコンをダウンロードする前に確認するかどうか、各サイトについて最後にダウンロードしたアプリリスト、お持ちのパスキーをどのアプリが、どのサイトについて、いつ求めたか（アプリごとに 1 つの通知を表示し、そのようなアプリを確認できるようにし、多くのサイトを求めるアプリについて警告するため、確認または拒否するまで保存します）、サイトのアイコンがない新しいパスキーを KeltKey が最後に知らせて以降にパスキーが作成されたかどうかです。</string>
+    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスと通知の表示の許可をすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻、サイトのアイコンをダウンロードする前に確認するかどうか、各サイトについて最後にダウンロードしたアプリリスト、お持ちのパスキーをどのアプリが、どのサイトについて、いつ求めたか、作成されたパスキーの合計数と、サイトのアイコンがない新しいパスキーに関する前回のメッセージ時点での作成数です。</string>
     <string name="app_privacy_phone_deletion_heading">バックアップと削除</string>
     <string name="app_privacy_phone_backup">KeltKey ではアプリのバックアップとデバイス間の転送が無効になっているため、これらのデータがクラウドのバックアップや別のスマートフォンにコピーされることはありません。KeltKey をアンインストールするか、KeltKey で「ストレージを消去」を使うと、すべてのデータが削除され、それとともに StrongBox または TEE 内の鍵も削除されます。開発者を含め、誰も復元できません。KeltKey で使っているすべてのアカウントに、別の方法でもログインできるようにしておいてください。</string>
     <string name="app_privacy_phone_trash">ゴミ箱に移動したエントリは、30 日後に、または「今すぐ削除」をタップするとすぐに、完全に削除されます。</string>
@@ -423,12 +425,12 @@
     <string name="app_privacy_network_intro">KeltKey がインターネットに接続するのは、ユーザーが求めたときだけです。目的は、サイトのアイコンまたはサイトのアプリリストのダウンロードです。接続には HTTPS を使い、第三者のサービスを介さずにお使いのスマートフォンから直接接続します。KeltKey が接続する各サーバーは、お使いのスマートフォンの IP アドレスと時刻を知ることになり、そのサーバーのプライバシー ポリシーが適用されます。どのリクエストにも、Android のバージョンやスマートフォンのモデルを示さない固定の汎用 User-Agent が含まれ、Cookie は含まれません。</string>
     <string name="app_privacy_network_icons_heading">サイトのアイコン</string>
     <string name="app_privacy_network_icons">KeltKey がサイトのアイコンをダウンロードするのは、次の場合です：</string>
-    <string name="app_privacy_network_icons_tap">パスキーまたはコードの詳細でアイコンをタップし、ダウンロードを確認したとき（KeltKey の「設定」タブで「サイトのアイコンをダウンロードする前に確認する」をオフにしている場合、確認は求められません）</string>
+    <string name="app_privacy_network_icons_tap">パスキーまたはコードの詳細でアイコンをタップし、その後ダウンロードを確認したとき（KeltKey の「設定」タブで「サイトのアイコンをダウンロードする前に確認する」をオフにしている場合は、タップ後の確認は省略されます）</string>
     <string name="app_privacy_network_icons_list">未取得のサイトのアイコンのリストで「ダウンロード」をタップしたとき（新しいパスキーに関するメッセージまたは KeltKey の「設定」タブから表示可能）</string>
     <string name="app_privacy_network_icons_code">コードを保存した後、またはドメインを編集しているときに、ダウンロードのチェックボックスをオンにしたとき</string>
     <string name="app_privacy_network_icons_where">いずれの場合も、ダウンロード先は、ダウンロードを求めた場所に示されたサーバーです。つまり、ダイアログに表示されたサーバー、または確認をスキップした場合はエントリの詳細に表示されたサイトかドメインです。KeltKey は親ドメイン（login.example.com なら example.com）も試すことがあり、ブラウザと同様に、そのサイトが転送する先のサーバーにも接続します。</string>
     <string name="app_privacy_network_assetlinks_heading">アプリの確認</string>
-    <string name="app_privacy_network_assetlinks">アプリ（ブラウザ以外）がパスキーを作成または使用しようとすると、KeltKey は、指紋、顔、または画面ロックで確認した後にサイトのアプリリストをダウンロードし、そのアプリがサイトに属していることを確認します。新しいリストにアプリが記載されていない場合、KeltKey はパスキーを作成も使用もしません。KeltKey は各サイトのアプリリストをスマートフォンに保存し、ダウンロードのたびに置き換え、サイトのパスキーをどのアプリに提示するかの判断に使用します。保存されたリストに記載されていないアプリが、お持ちのパスキーを求めた場合、KeltKey はそのアプリに何も提示せず、アプリの名前と、そのアプリが求めたサイトの数を示す通知を表示することがあります。「確認」をタップしてから「ダウンロード」をタップした場合にのみ、KeltKey はそれらのサイトのアプリリストをダウンロードします。リストはファイル https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）です。リダイレクトはたどりません。アプリの名前を表示するため、KeltKey は名前を Android から取得します。その名前は保存しません。お持ちのパスキーを求めたアプリのパッケージ名と署名証明書のフィンガープリントは、「設定とその他のアプリデータ」に記載のとおり保存し、ほかのアプリについては何も保存も送信もしません。</string>
+    <string name="app_privacy_network_assetlinks">アプリ（ブラウザ以外）がそのサイトのパスキーを作成または使用しようとすると、KeltKey は、指紋、顔、または画面ロックでダウンロードを確認した後に、許可されたアプリのリストをサイトからダウンロードします。KeltKey はこのリストを使って、そのアプリがサイトに属していることを確認します。リストにアプリが記載されていない場合、KeltKey はパスキーを作成も使用もしません。KeltKey は各サイトのアプリリストをスマートフォンに保存し、新しくダウンロードするたびに置き換え、サイトのパスキーをどのアプリに提示するかの判断に使用します。リストに記載されていないアプリが、お持ちのパスキーを求めた場合、KeltKey は最初はそのパスキーをアプリに提示しません。代わりに、KeltKey はアプリの名前と、そのアプリが何件のサイトでパスキーを使用しようとしているかを示す通知を表示することがあります。「確認」をタップしてから「ダウンロード」をタップした場合にのみ、KeltKey はそれらのサイトのアプリリストをダウンロードします。リストはファイル https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）です。KeltKey はリダイレクトをたどりません。アプリの名前を表示するため、KeltKey は名前を Android から取得します。KeltKey はその名前を保存しません。KeltKey は、お持ちのパスキーを求めたアプリのパッケージ名と署名証明書のフィンガープリントを、「設定とその他のアプリデータ」に記載のとおり保存します。KeltKey は、ほかのアプリについては何も保存も送信もしません。</string>
     <string name="app_privacy_passkeys_heading">KeltKey によるパスキーの取り扱い</string>
     <string name="app_privacy_passkeys_key">パスキーの秘密鍵は StrongBox または TEE の内部で作成され、そこから外に出ることはできません。KeltKey でさえ鍵を読み取れないため、鍵をファイルやデータベースに保存したり、ログに記録したり、クリップボードにコピーしたりすることはできません。</string>
     <string name="app_privacy_passkeys_counter">ログインのたびに、サイトはパスキーの署名カウンタを受け取り、このパスキーがそのサイトで何回使われたかを知ることができます。カウンタはパスキーごとに別々なので、サイトがカウンタを使ってパスキー同士を結び付けることはできません。</string>
@@ -452,9 +454,9 @@
     <string name="app_privacy_controller_heading">GDPR に基づく責任</string>
     <string name="app_privacy_controller_developer">開発者はアプリからデータを受け取らず、アプリの使い方を決めることもなく、アプリが処理するデータについて GDPR 上の管理者ではありません。</string>
     <string name="app_privacy_controller_self">KeltKey をご自身でインストールして、個人的に、またはご自身の事業のために使用する場合、使い方を決めるのはご自身だけです。個人的な使用には GDPR は適用されません。ご自身の事業のための使用では、ご自身が管理者となります。</string>
-    <string name="app_privacy_controller_org">KeltKey を組織（たとえば勤務先）のために使用する場合、その使用について GDPR 上の責任を負うのはその組織です。その組織のプライバシー情報を組織に確認してください。</string>
+    <string name="app_privacy_controller_org">KeltKey を組織（たとえば勤務先）のために使用する場合、その使用について GDPR 上の責任を負うのはその組織です。組織は、デバイス管理（MDM）を通じて設定を変更したり、ログを読み取ったりできる場合があります。その組織のプライバシー情報を組織に確認してください。</string>
     <string name="app_privacy_changes_heading">変更</string>
-    <string name="app_privacy_updated">最終更新日：2026年12月1日</string>
+    <string name="app_privacy_updated">最終更新日：2026年12月4日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">許可</string>

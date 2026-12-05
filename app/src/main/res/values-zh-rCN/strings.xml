@@ -41,16 +41,18 @@
     <!-- Welcome and Info pages (welcome-gate-info-page §8.1) -->
     <string name="info_tagline">%1$s 是适用于 Android 的 FIDO2 安全密钥和 TOTP 身份验证器。它会将您的通行密钥和 TOTP 验证码的密钥存放在这部手机的安全芯片（StrongBox）或其可信执行环境（TEE）中。</string>
     <string name="info_why_heading">为什么</string>
-    <string name="info_why_intro">同步的通行密钥（例如 Google 密码管理工具或 iCloud 钥匙串中的通行密钥）很方便，但其私钥可以复制到其他设备，并存放在云端账号中。%1$s 反其道而行，像实体安全密钥一样工作：</string>
-    <string name="info_why_points">• 每个密钥都会尽可能存放在 StrongBox 中，否则存放在 TEE 中。\n• StrongBox 和 TEE 从不交出任何密钥，即使对 KeltKey 也不例外。因此，您无法导出、同步或备份您的密钥。\n• 如果您丢失这部手机，也会丢失其中的密钥。</string>
-    <string name="info_why_codes">%1$s 还可以为不提供通行密钥的网站显示 TOTP 验证码。%1$s 以同样的方式保护每个验证码的密钥，因此您同样无法导出该密钥。</string>
+    <string name="info_why_intro">%1$s 保护您密钥的效果与实体安全密钥大致相当，而且您无需另外购买一个。</string>
+    <string name="info_why_price">这种安全性是有代价的：由于您的密钥无法离开硬件，您无法导出、同步或备份这些密钥。</string>
+    <string name="info_how_heading">如何</string>
+    <string name="info_how_intro">%1$s 会为您的密钥提供这部手机硬件所能给予的最高级别保护：</string>
+    <string name="info_how_points">• 每个密钥至少存放在 TEE 中，并会尽可能存放在 StrongBox 中。\n• StrongBox 和 TEE 从不交出任何密钥，即使对 KeltKey 或 Android 备份也不例外。</string>
     <string name="info_title">信息</string>
     <string name="warning_heading">警告：没有备份</string>
     <string name="welcome_reset">出现以下情况时，所有 %1$s 通行密钥和 TOTP 验证码都会被永久销毁：\n• 您卸载 %1$s\n• 您对其使用“清空存储空间”\n• 您将这部手机恢复出厂设置\n• 设备管理员清除这部手机的数据\n• 设备管理员或工作资料政策重置您的屏幕锁定\n• 您移除屏幕锁定</string>
     <string name="welcome_safe">而添加指纹或更改屏幕锁定的 PIN 码、图案或密码则是安全的，您的通行密钥和 TOTP 验证码会继续有效。</string>
-    <string name="welcome_no_backup">与实体安全密钥或硬件令牌一样，您无法备份您的密钥。请确保即使没有这部手机，也能登录您使用 %1$s 的每个账号，例如使用实体安全密钥或硬件令牌、其他设备上的 %1$s，或妥善存放在安全位置的恢复代码。%1$s 能让您在这部手机上更方便，但绝不能是您唯一的登录方式。</string>
+    <string name="welcome_no_backup">由于 %1$s 像实体安全密钥或硬件令牌一样存放您的密钥，这些密钥既无法导出，也无法备份。因此，请确保即使没有这部手机，也能登录您使用 %1$s 的每个账号。为此，请使用诸如其他设备上的 %1$s、实体安全密钥、硬件令牌或妥善存放在安全位置的恢复代码等方式。%1$s 能让您在这部手机上的登录比使用实体安全密钥更方便，但它绝不能成为您唯一的登录方式。</string>
     <string name="welcome_sync">如果您希望同步通行密钥，请改用这部手机自带的密码管理工具；如果希望同步 TOTP 验证码，请使用支持同步的身份验证器应用。%1$s 有意将每个密钥锁在这部手机的硬件中，因此任何密钥都无法共享，就像实体安全密钥或硬件令牌一样。</string>
-    <string name="welcome_confirm">我不会只依赖 %1$s：我会确保即使没有这部手机也能登录我使用 %1$s 通行密钥或 TOTP 验证码的每个账号，例如使用实体安全密钥或硬件令牌、其他设备上的 %1$s，或妥善存放在安全位置的恢复代码。</string>
+    <string name="welcome_confirm">我不会只依赖 %1$s：我会确保即使没有这部手机，也能登录我使用 %1$s 通行密钥或 TOTP 验证码的每个账号，例如使用其他设备上的 %1$s、实体安全密钥、硬件令牌，或妥善存放在安全位置的恢复代码。</string>
     <string name="welcome_confirmed_on">已于 %1$s 确认：</string>
     <string name="continue_button">继续</string>
     <string name="warning_accepted">已接受</string>
@@ -346,7 +348,7 @@
     <string name="settings_provider_heading">通行密钥提供方</string>
     <string name="provider_off_card">%1$s 作为通行密钥提供方已关闭，因此网站无法使用您在 %1$s 中的通行密钥。</string>
     <string name="provider_off_card_dismiss">关闭</string>
-    <string name="info_codes_intro">TOTP 验证码是许多网站在登录时要求输入的一次性验证码。如果在%2$s中开启了 TOTP 验证码，%1$s 会尽可能将每个验证码的密钥存放在 StrongBox 中，否则存放在 TEE 中。这是这部手机所能提供的最高级别保护，可与硬件令牌相媲美。每个验证码只有在您使用指纹、人脸或屏幕锁定确认后才会显示。</string>
+    <string name="info_codes_intro">TOTP 验证码是许多网站在登录时要求输入的一次性验证码。如果在%2$s中开启了 TOTP 验证码，%1$s 会尽可能将每个验证码的密钥存放在 StrongBox 中，但至少会存放在 TEE 中。这是这部手机所能提供的最高级别保护，可与硬件令牌相媲美。每个验证码只有在您使用指纹、人脸或屏幕锁定确认后才会显示。</string>
     <string name="info_codes_add_heading">添加验证码</string>
     <string name="info_codes_add">1. 当网站显示用于身份验证器应用的 QR 码时，在 %1$s 的“验证码”视图中点按 + 并扫描该 QR 码。\n2. 除了扫描，您也可以点按“改用文本”来输入密钥，或点按“改用图片”来选择 QR 码的图片。\n3. 如需从 Google Authenticator 迁移验证码，请以同样的方式扫描其导出 QR 码。</string>
     <string name="screen_lock_heading">需要屏幕锁定</string>
@@ -367,9 +369,9 @@
     <string name="hardware_state_testing">正在测试…</string>
     <string name="hardware_retest">重新测试</string>
     <string name="hardware_retest_a11y">重新测试 StrongBox 支持情况</string>
-    <string name="info_passkeys_intro">通行密钥让您无需密码即可登录应用和网站。%1$s 会尽可能将每个通行密钥的私钥存放在 StrongBox 中，否则存放在 TEE 中。这是这部手机所能提供的最高级别保护，可与实体安全密钥相媲美。</string>
+    <string name="info_passkeys_intro">通行密钥让您无需密码即可登录应用和网站。%1$s 会尽可能将每个通行密钥的私钥存放在 StrongBox 中，但至少会存放在 TEE 中。这是这部手机所能提供的最高级别保护，可与实体安全密钥相媲美。</string>
     <string name="info_keltkey_passkeys">KeltKey 直接在 StrongBox 或 TEE 中生成通行密钥的私钥，因此该私钥从未在其他任何地方存在过。如需了解详情，请参阅“%1$s”。</string>
-    <string name="info_keltkey_codes">TOTP 验证码的密钥来自外部，例如网站的二维码、手动输入的密钥或其他身份验证器应用。导入后，它无法从这部手机中导出。但其他地方存在副本：网站也知道该密钥，因为它是共享的秘密；其来源也可能仍保留着它。如需了解详情，请参阅“%1$s”。</string>
+    <string name="info_keltkey_codes">TOTP 验证码的密钥来自外部，例如网站的二维码、手动输入的密钥或其他身份验证器应用。导入后，它将无法再从这部手机中导出。如需了解详情，请参阅“%1$s”。</string>
     <string name="settings_provider_intro">只有在 Android 设置中将 %1$s 开启为通行密钥提供方时，应用和浏览器才能使用您的 %1$s 通行密钥。%1$s 可与您的密码管理工具配合使用，密码仍由密码管理工具填充：</string>
     <string name="info_licenses_heading">开源许可</string>
     <string name="info_notices_heading">法律声明</string>
@@ -416,7 +418,7 @@
     <string name="app_privacy_phone_codes_heading">验证码数据</string>
     <string name="app_privacy_phone_codes">对于 TOTP 验证码，KeltKey 会在您手机上的 StrongBox 或 TEE 之外存储以下数据：发行方、账号名、名称、域名和图标、验证码的设置（算法、位数、周期）、添加方式（相机、图库、已分享、手动输入或已导入）、其密钥存放在 StrongBox 还是 TEE 中，以及与通行密钥相同的三个时间。</string>
     <string name="app_privacy_phone_settings_heading">设置和其他应用数据</string>
-    <string name="app_privacy_phone_settings">KeltKey 还会存储您的设置和它自身的一些状态：您在设置 KeltKey 时确认的文本及确认时间、它是否已请求过相机访问权限和显示通知的权限、您手机的 Android 内部版本号、StrongBox 在您的手机上是否可用、何时从剪贴板清除已复制的验证码、下载网站图标前是否先请求确认、它为每个网站最近下载的应用列表、哪些应用在何时为哪些网站请求过您拥有的通行密钥（保留到您检查或拒绝为止，以便按应用显示一条通知、让您检查此类应用，并在某个应用请求大量网站时向您发出警告），以及自它上次提示没有网站图标的新通行密钥以来是否创建了通行密钥。</string>
+    <string name="app_privacy_phone_settings">KeltKey 还会存储您的设置和它自身的一些状态：您在设置 KeltKey 时确认的文本及确认时间、它是否已请求过相机访问权限和显示通知的权限、您手机的 Android 内部版本号、StrongBox 在您的手机上是否可用、何时从剪贴板清除已复制的验证码、下载网站图标前是否先请求确认、它为每个网站最近下载的应用列表、哪些应用在何时为哪些网站请求过您拥有的通行密钥，以及已创建的通行密钥数量，包括总数和截至上次有关没有网站图标的新通行密钥的消息时的数量。</string>
     <string name="app_privacy_phone_deletion_heading">备份和删除</string>
     <string name="app_privacy_phone_backup">KeltKey 已关闭应用备份和设备转移，因此这些数据都不会复制到云端备份或其他手机。卸载 KeltKey 或对其使用“清空存储空间”会删除全部数据，存放在 StrongBox 或 TEE 中的密钥也会随之删除。任何人都无法恢复它们，开发者也不能。因此，请确保您能以其他方式登录您在 KeltKey 中使用的每个账号。</string>
     <string name="app_privacy_phone_trash">移至回收站的条目会在 30 天后永久删除；如果您点按“立即删除”，则会立即删除。</string>
@@ -424,12 +426,12 @@
     <string name="app_privacy_network_intro">KeltKey 只会在您要求时连接互联网：用于下载网站图标或网站的应用列表。它通过 HTTPS 直接从您的手机连接，中间没有任何第三方服务。它联系的每个服务器都会得知您手机的 IP 地址和时间，并适用该服务器自己的隐私权政策。每个请求都带有固定的通用 User-Agent，其中不含 Android 版本或手机型号，也不带 Cookie。</string>
     <string name="app_privacy_network_icons_heading">网站图标</string>
     <string name="app_privacy_network_icons">在以下情况下，KeltKey 会下载网站图标：</string>
-    <string name="app_privacy_network_icons_tap">您在通行密钥或验证码的详情中点按图标并确认下载（如果您已在 KeltKey 的“设置”标签页中关闭“下载网站图标前先确认”，则不会请求确认）</string>
+    <string name="app_privacy_network_icons_tap">您在通行密钥或验证码的详情中点按图标，然后确认下载（如果您已在 KeltKey 的“设置”标签页中关闭“下载网站图标前先确认”，则点按后无需确认）</string>
     <string name="app_privacy_network_icons_list">您在缺少的网站图标列表中点按“下载”（可从有关新通行密钥的消息或 KeltKey 的“设置”标签页打开该列表）</string>
     <string name="app_privacy_network_icons_code">您在保存验证码后或编辑其网域时勾选下载复选框</string>
     <string name="app_privacy_network_icons_where">在上述每种情况下，下载会发送到您提出下载请求之处所显示的服务器：对话框中显示的服务器，或者在您跳过确认时，条目详情中显示的网站或网域。KeltKey 还可能尝试其上级网域（login.example.com 对应 example.com），并像浏览器一样，连接该网站将其引导到的任何服务器。</string>
     <string name="app_privacy_network_assetlinks_heading">检查应用</string>
-    <string name="app_privacy_network_assetlinks">当某个应用（而非浏览器）想要创建或使用通行密钥时，KeltKey 会在您通过指纹、面孔或屏幕锁定确认后下载该网站的应用列表，以检查该应用是否属于该网站；如果新列表中没有该应用，KeltKey 不会创建或使用该通行密钥。KeltKey 会将每个网站的应用列表保存在您的手机上，每次下载时予以替换，并据此决定向哪些应用提供某个网站的通行密钥。当已保存的列表中没有的应用请求您拥有的通行密钥时，KeltKey 不会向其提供任何内容，并可能向您显示一条通知，其中注明该应用以及它所请求的网站数量；只有当您点按“检查”，然后点按“下载”时，KeltKey 才会下载这些网站的应用列表。该列表是文件 https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）；不会跟随重定向。为了向您显示应用的名称，KeltKey 会从 Android 获取该名称；它不会存储该名称。它会按照“设置和其他应用数据”中的说明，存储请求过您所拥有通行密钥的应用的软件包名称和签名证书指纹，并且不会存储或发送有关您其他应用的任何信息。</string>
+    <string name="app_privacy_network_assetlinks">当某个应用（而非浏览器）想要为其网站创建或使用通行密钥时，KeltKey 会在您通过指纹、人脸或屏幕锁定确认下载后，从该网站下载允许的应用列表。KeltKey 会据此检查该应用是否属于该网站；如果列表中没有该应用，KeltKey 不会创建或使用该通行密钥。KeltKey 会将每个网站的应用列表保存在您的手机上，每次重新下载时予以替换，并据此决定向哪些应用提供某个网站的通行密钥。当不在列表中的应用请求您拥有的通行密钥时，KeltKey 起初不会向该应用提供该通行密钥。相反，KeltKey 可能会向您显示一条通知，其中注明该应用以及它想为多少个网站使用通行密钥；只有当您点按“检查”，然后点按“下载”时，KeltKey 才会下载这些网站的应用列表。该列表是文件 https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）；KeltKey 不会跟随重定向。为了向您显示应用的名称，KeltKey 会从 Android 获取该名称；KeltKey 不会存储该名称。KeltKey 会按照“设置和其他应用数据”中的说明，存储请求过您所拥有通行密钥的应用的软件包名称和签名证书指纹。KeltKey 不会存储或发送有关您其他应用的任何信息。</string>
     <string name="app_privacy_passkeys_heading">KeltKey 如何处理通行密钥</string>
     <string name="app_privacy_passkeys_key">通行密钥的私钥在 StrongBox 或 TEE 内部生成，永远无法离开该处。即使是 KeltKey 也无法读取它，因此它无法被保存到任何文件或数据库、写入日志或放到剪贴板上。</string>
     <string name="app_privacy_passkeys_counter">每次登录时，网站都会收到通行密钥的签名计数器，从而得知这个通行密钥在该网站上已被使用了多少次。每个通行密钥都有自己的计数器，因此网站无法通过它将您的各个通行密钥相互关联。</string>
@@ -453,9 +455,9 @@
     <string name="app_privacy_controller_heading">GDPR 规定的责任</string>
     <string name="app_privacy_controller_developer">开发者不会从应用接收任何数据，不决定应用的使用方式，也不是 GDPR 所规定的、对应用所处理的数据负责的控制者。</string>
     <string name="app_privacy_controller_self">如果您自己安装并使用 KeltKey，无论是个人使用还是用于您自己的业务，都只有您自己决定如何使用。个人使用不适用 GDPR；用于您自己的业务时，您就是控制者。</string>
-    <string name="app_privacy_controller_org">如果您为某个组织（例如您的雇主）使用 KeltKey，则该组织须根据 GDPR 对这种使用负责。请向该组织索取其隐私信息。</string>
+    <string name="app_privacy_controller_org">如果您为某个组织（例如您的雇主）使用 KeltKey，则该组织须根据 GDPR 对这种使用负责。该组织或许能够通过设备管理（MDM）更改设置或读取日志。请向该组织索取其隐私信息。</string>
     <string name="app_privacy_changes_heading">变更</string>
-    <string name="app_privacy_updated">最后更新：2026年12月1日</string>
+    <string name="app_privacy_updated">最后更新：2026年12月4日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">允许</string>
