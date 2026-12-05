@@ -26,7 +26,7 @@
     <string name="error_origin_outside_site">ウェブサイト %1$s は %2$s のパスキーを使用できないため、KeltKey はリクエストを拒否しました。</string>
     <string name="error_several_signers">アプリ「%1$s」は複数の証明書で署名されており、KeltKey はこれに対応していないため、このアプリからのパスキーのリクエストを受け付けません。</string>
     <string name="error_app_not_linked">KeltKey はアプリ「%1$s」が %2$s に属していることを確認できなかったため、リクエストを拒否しました。</string>
-    <string name="error_asset_links_unavailable">KeltKey は %1$s のアプリリストをダウンロードできませんでした。オンラインになっていることを確認して、もう一度お試しください。</string>
+    <string name="error_asset_links_unavailable">KeltKey は %1$s の許可されたアプリのリストをダウンロードできませんでした。オンラインになっていることを確認して、もう一度お試しください。</string>
     <string name="error_no_screen_lock">KeltKey には画面ロック（PIN、パターン、またはパスワード）が必要です。スマートフォンの「設定」で画面ロックを設定してから、もう一度お試しください。</string>
     <string name="error_not_allowed">認証に失敗したか、タイムアウトしました。しばらくしてからもう一度お試しください。</string>
     <string name="error_key_invalidated">画面ロックが削除されたときに、Android がこのパスキーを破棄しました。KeltKey でこのパスキーを削除し、新しいパスキーを登録してください。</string>
@@ -417,12 +417,12 @@
     <string name="app_privacy_phone_codes_heading">コードのデータ</string>
     <string name="app_privacy_phone_codes">TOTP コードについては、KeltKey はお使いのスマートフォンの StrongBox や TEE の外に次のデータを保存します：発行元、アカウント名、名前、ドメイン、アイコン、コードの設定（アルゴリズム、桁数、期間）、追加方法（カメラ、ギャラリー、共有、手入力、インポート）、鍵が StrongBox と TEE のどちらに保管されているか、そしてパスキーと同じ 3 つの日時。</string>
     <string name="app_privacy_phone_settings_heading">設定とその他のアプリデータ</string>
-    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスと通知の表示の許可をすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻、サイトのアイコンをダウンロードする前に確認するかどうか、各サイトについて最後にダウンロードしたアプリリスト、お持ちのパスキーをどのアプリが、どのサイトについて、いつ求めたか、作成されたパスキーの合計数と、サイトのアイコンがない新しいパスキーに関する前回のメッセージ時点での作成数です。</string>
+    <string name="app_privacy_phone_settings">KeltKey はこのほか、設定といくつかの独自の状態を保存します。KeltKey のセットアップ時に確認したテキストとその日時、カメラへのアクセスと通知の表示の許可をすでに求めたかどうか、お使いのスマートフォンの Android ビルド、StrongBox がスマートフォンで動作するかどうか、コピーしたコードをクリップボードから消去する時刻、サイトのアイコンをダウンロードする前に確認するかどうか、各サイトから最後にダウンロードした、許可されたアプリのリスト、お持ちのパスキーをどのアプリが、どのサイトについて、いつ求めたか、作成されたパスキーの合計数と、サイトのアイコンがない新しいパスキーに関する前回のメッセージ時点での作成数です。</string>
     <string name="app_privacy_phone_deletion_heading">バックアップと削除</string>
     <string name="app_privacy_phone_backup">KeltKey ではアプリのバックアップとデバイス間の転送が無効になっているため、これらのデータがクラウドのバックアップや別のスマートフォンにコピーされることはありません。KeltKey をアンインストールするか、KeltKey で「ストレージを消去」を使うと、すべてのデータが削除され、それとともに StrongBox または TEE 内の鍵も削除されます。開発者を含め、誰も復元できません。KeltKey で使っているすべてのアカウントに、別の方法でもログインできるようにしておいてください。</string>
     <string name="app_privacy_phone_trash">ゴミ箱に移動したエントリは、30 日後に、または「今すぐ削除」をタップするとすぐに、完全に削除されます。</string>
     <string name="app_privacy_network_heading">ネットワーク接続</string>
-    <string name="app_privacy_network_intro">KeltKey がインターネットに接続するのは、ユーザーが求めたときだけです。目的は、サイトのアイコンまたはサイトのアプリリストのダウンロードです。接続には HTTPS を使い、第三者のサービスを介さずにお使いのスマートフォンから直接接続します。KeltKey が接続する各サーバーは、お使いのスマートフォンの IP アドレスと時刻を知ることになり、そのサーバーのプライバシー ポリシーが適用されます。どのリクエストにも、Android のバージョンやスマートフォンのモデルを示さない固定の汎用 User-Agent が含まれ、Cookie は含まれません。</string>
+    <string name="app_privacy_network_intro">KeltKey がインターネットに接続するのは、ユーザーが求めたときだけです。目的は、サイトのアイコンまたはサイトの許可されたアプリのリストのダウンロードです。接続には HTTPS を使い、第三者のサービスを介さずにお使いのスマートフォンから直接接続します。KeltKey が接続する各サーバーは、お使いのスマートフォンの IP アドレスと時刻を知ることになり、そのサーバーのプライバシー ポリシーが適用されます。どのリクエストにも、Android のバージョンやスマートフォンのモデルを示さない固定の汎用 User-Agent が含まれ、Cookie は含まれません。</string>
     <string name="app_privacy_network_icons_heading">サイトのアイコン</string>
     <string name="app_privacy_network_icons">KeltKey がサイトのアイコンをダウンロードするのは、次の場合です：</string>
     <string name="app_privacy_network_icons_tap">パスキーまたはコードの詳細でアイコンをタップし、その後ダウンロードを確認したとき（KeltKey の「設定」タブで「サイトのアイコンをダウンロードする前に確認する」をオフにしている場合は、タップ後の確認は省略されます）</string>
@@ -430,7 +430,7 @@
     <string name="app_privacy_network_icons_code">コードを保存した後、またはドメインを編集しているときに、ダウンロードのチェックボックスをオンにしたとき</string>
     <string name="app_privacy_network_icons_where">いずれの場合も、ダウンロード先は、ダウンロードを求めた場所に示されたサーバーです。つまり、ダイアログに表示されたサーバー、または確認をスキップした場合はエントリの詳細に表示されたサイトかドメインです。KeltKey は親ドメイン（login.example.com なら example.com）も試すことがあり、ブラウザと同様に、そのサイトが転送する先のサーバーにも接続します。</string>
     <string name="app_privacy_network_assetlinks_heading">アプリの確認</string>
-    <string name="app_privacy_network_assetlinks">アプリ（ブラウザ以外）がそのサイトのパスキーを作成または使用しようとすると、KeltKey は、指紋、顔、または画面ロックでダウンロードを確認した後に、許可されたアプリのリストをサイトからダウンロードします。KeltKey はこのリストを使って、そのアプリがサイトに属していることを確認します。リストにアプリが記載されていない場合、KeltKey はパスキーを作成も使用もしません。KeltKey は各サイトのアプリリストをスマートフォンに保存し、新しくダウンロードするたびに置き換え、サイトのパスキーをどのアプリに提示するかの判断に使用します。リストに記載されていないアプリが、お持ちのパスキーを求めた場合、KeltKey は最初はそのパスキーをアプリに提示しません。代わりに、KeltKey はアプリの名前と、そのアプリが何件のサイトでパスキーを使用しようとしているかを示す通知を表示することがあります。「確認」をタップしてから「ダウンロード」をタップした場合にのみ、KeltKey はそれらのサイトのアプリリストをダウンロードします。リストはファイル https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）です。KeltKey はリダイレクトをたどりません。アプリの名前を表示するため、KeltKey は名前を Android から取得します。KeltKey はその名前を保存しません。KeltKey は、お持ちのパスキーを求めたアプリのパッケージ名と署名証明書のフィンガープリントを、「設定とその他のアプリデータ」に記載のとおり保存します。KeltKey は、ほかのアプリについては何も保存も送信もしません。</string>
+    <string name="app_privacy_network_assetlinks">アプリ（ブラウザ以外）がそのサイトのパスキーを作成または使用しようとすると、KeltKey は、指紋、顔、または画面ロックでダウンロードを確認した後に、許可されたアプリのリストをサイトからダウンロードします。KeltKey はこのリストを使って、そのアプリがサイトに属していることを確認します。リストにアプリが記載されていない場合、KeltKey はパスキーを作成も使用もしません。KeltKey は各サイトのリストをスマートフォンに保存し、新しくダウンロードするたびに置き換え、サイトのパスキーをどのアプリに提示するかの判断に使用します。リストに記載されていないアプリが、お持ちのパスキーを求めた場合、KeltKey は最初はそのパスキーをアプリに提示しません。代わりに、KeltKey はアプリの名前と、そのアプリが何件のサイトでパスキーを使用しようとしているかを示す通知を表示することがあります。「確認」をタップしてから「ダウンロード」をタップした場合にのみ、KeltKey はそれらのサイトのリストをダウンロードします。リストはファイル https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）です。KeltKey はリダイレクトをたどりません。アプリの名前を表示するため、KeltKey は名前を Android から取得します。KeltKey はその名前を保存しません。KeltKey は、お持ちのパスキーを求めたアプリのパッケージ名と署名証明書のフィンガープリントを、「設定とその他のアプリデータ」に記載のとおり保存します。KeltKey は、ほかのアプリについては何も保存も送信もしません。</string>
     <string name="app_privacy_passkeys_heading">KeltKey によるパスキーの取り扱い</string>
     <string name="app_privacy_passkeys_key">パスキーの秘密鍵は StrongBox または TEE の内部で作成され、そこから外に出ることはできません。KeltKey でさえ鍵を読み取れないため、鍵をファイルやデータベースに保存したり、ログに記録したり、クリップボードにコピーしたりすることはできません。</string>
     <string name="app_privacy_passkeys_counter">ログインのたびに、サイトはパスキーの署名カウンタを受け取り、このパスキーがそのサイトで何回使われたかを知ることができます。カウンタはパスキーごとに別々なので、サイトがカウンタを使ってパスキー同士を結び付けることはできません。</string>
@@ -489,9 +489,9 @@
     <string name="tee_gate_hint">%1$s は、スマートフォンの再起動後など、次回の起動時にもう一度テストを実行します。テストが引き続き失敗する場合は、Android のアップデートを確認するか、スマートフォンの TEE が Android の要件どおりに動作するかどうかをスマートフォンのメーカーにお問い合わせください。</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">ログインして %1$s の最新のアプリリストをダウンロード</string>
-    <string name="prompt_create_app_title">パスキーを作成して %1$s のアプリリストをダウンロード</string>
-    <string name="app_check_downloading">%1$s のアプリリストをダウンロードしています…</string>
+    <string name="prompt_get_app_title">ログインして %1$s の許可されたアプリのリストの最新版をダウンロード</string>
+    <string name="prompt_create_app_title">パスキーを作成して %1$s の許可されたアプリのリストをダウンロード</string>
+    <string name="app_check_downloading">%1$s の許可されたアプリのリストをダウンロードしています…</string>
     <string name="app_check_notification_channel">アプリからのパスキーのリクエスト</string>
     <plurals name="app_check_notification">
         <item quantity="other">「%1$s」が %2$d 件のサイトでパスキーを使用しようとしています。</item>
@@ -508,7 +508,7 @@
     <plurals name="app_check_dialog_warning_more">
         <item quantity="other">「%1$s」が %2$d 件を超えるサイトのパスキーを求めました。このアプリは、どのアカウントをお持ちかを探っている可能性があります。心当たりがない場合は、アンインストールをご検討ください。</item>
     </plurals>
-    <string name="app_check_dialog_body">「%1$s」が下記のサイトでパスキーを使用できるようにするため、%2$s は各サイトのアプリリストをダウンロードし、そのリストに「%1$s」が記載されていることを確認します。%2$s はリストをスマートフォンに保存し、アプリがサイトのパスキーを使用するたびに、そのサイトのリストを再度ダウンロードします。サイトのアプリリストは、そのサイト上のファイル /.well-known/assetlinks.json です。</string>
+    <string name="app_check_dialog_body">「%1$s」が下記のサイトでパスキーを使用できるようにするため、%2$s は各サイトの許可されたアプリのリストをダウンロードし、そのリストに「%1$s」が記載されていることを確認します。%2$s はリストをスマートフォンに保存し、アプリがサイトのパスキーを使用するたびに、そのサイトのリストを再度ダウンロードします。サイトのリストは、そのサイト上のファイル /.well-known/assetlinks.json です。</string>
     <string name="reject">拒否</string>
     <string name="app_check_result_ok">「%1$s」が %2$s のパスキーを使用できるようになりました。</string>
     <string name="app_check_result_refused">%1$s は「%2$s」を自身のアプリとして記載していません。</string>

@@ -27,7 +27,7 @@
     <string name="error_origin_outside_site">网站 %1$s 不能使用 %2$s 的通行密钥，因此 KeltKey 拒绝了该请求。</string>
     <string name="error_several_signers">KeltKey 不接受来自应用“%1$s”的通行密钥请求，因为该应用使用多个证书签名，而 KeltKey 不支持这种情况。</string>
     <string name="error_app_not_linked">KeltKey 无法验证应用“%1$s”是否属于 %2$s，因此拒绝了该请求。</string>
-    <string name="error_asset_links_unavailable">KeltKey 无法下载 %1$s 的应用列表。请确保您已联网，然后重试。</string>
+    <string name="error_asset_links_unavailable">KeltKey 无法下载 %1$s 允许的应用列表。请确保您已联网，然后重试。</string>
     <string name="error_no_screen_lock">KeltKey 需要屏幕锁定（PIN 码、图案或密码）。请在手机的“设置”中设置屏幕锁定，然后重试。</string>
     <string name="error_not_allowed">验证失败或超时，请稍后重试。</string>
     <string name="error_key_invalidated">移除屏幕锁定时，Android 销毁了此通行密钥。请在 KeltKey 中删除它，然后注册一个新的通行密钥。</string>
@@ -418,12 +418,12 @@
     <string name="app_privacy_phone_codes_heading">验证码数据</string>
     <string name="app_privacy_phone_codes">对于 TOTP 验证码，KeltKey 会在您手机上的 StrongBox 或 TEE 之外存储以下数据：发行方、账号名、名称、域名和图标、验证码的设置（算法、位数、周期）、添加方式（相机、图库、已分享、手动输入或已导入）、其密钥存放在 StrongBox 还是 TEE 中，以及与通行密钥相同的三个时间。</string>
     <string name="app_privacy_phone_settings_heading">设置和其他应用数据</string>
-    <string name="app_privacy_phone_settings">KeltKey 还会存储您的设置和它自身的一些状态：您在设置 KeltKey 时确认的文本及确认时间、它是否已请求过相机访问权限和显示通知的权限、您手机的 Android 内部版本号、StrongBox 在您的手机上是否可用、何时从剪贴板清除已复制的验证码、下载网站图标前是否先请求确认、它为每个网站最近下载的应用列表、哪些应用在何时为哪些网站请求过您拥有的通行密钥，以及已创建的通行密钥数量，包括总数和截至上次有关没有网站图标的新通行密钥的消息时的数量。</string>
+    <string name="app_privacy_phone_settings">KeltKey 还会存储您的设置和它自身的一些状态：您在设置 KeltKey 时确认的文本及确认时间、它是否已请求过相机访问权限和显示通知的权限、您手机的 Android 内部版本号、StrongBox 在您的手机上是否可用、何时从剪贴板清除已复制的验证码、下载网站图标前是否先请求确认、它从每个网站最近下载的允许的应用列表、哪些应用在何时为哪些网站请求过您拥有的通行密钥，以及已创建的通行密钥数量，包括总数和截至上次有关没有网站图标的新通行密钥的消息时的数量。</string>
     <string name="app_privacy_phone_deletion_heading">备份和删除</string>
     <string name="app_privacy_phone_backup">KeltKey 已关闭应用备份和设备转移，因此这些数据都不会复制到云端备份或其他手机。卸载 KeltKey 或对其使用“清空存储空间”会删除全部数据，存放在 StrongBox 或 TEE 中的密钥也会随之删除。任何人都无法恢复它们，开发者也不能。因此，请确保您能以其他方式登录您在 KeltKey 中使用的每个账号。</string>
     <string name="app_privacy_phone_trash">移至回收站的条目会在 30 天后永久删除；如果您点按“立即删除”，则会立即删除。</string>
     <string name="app_privacy_network_heading">网络连接</string>
-    <string name="app_privacy_network_intro">KeltKey 只会在您要求时连接互联网：用于下载网站图标或网站的应用列表。它通过 HTTPS 直接从您的手机连接，中间没有任何第三方服务。它联系的每个服务器都会得知您手机的 IP 地址和时间，并适用该服务器自己的隐私权政策。每个请求都带有固定的通用 User-Agent，其中不含 Android 版本或手机型号，也不带 Cookie。</string>
+    <string name="app_privacy_network_intro">KeltKey 只会在您要求时连接互联网：用于下载网站图标或网站允许的应用列表。它通过 HTTPS 直接从您的手机连接，中间没有任何第三方服务。它联系的每个服务器都会得知您手机的 IP 地址和时间，并适用该服务器自己的隐私权政策。每个请求都带有固定的通用 User-Agent，其中不含 Android 版本或手机型号，也不带 Cookie。</string>
     <string name="app_privacy_network_icons_heading">网站图标</string>
     <string name="app_privacy_network_icons">在以下情况下，KeltKey 会下载网站图标：</string>
     <string name="app_privacy_network_icons_tap">您在通行密钥或验证码的详情中点按图标，然后确认下载（如果您已在 KeltKey 的“设置”标签页中关闭“下载网站图标前先确认”，则点按后无需确认）</string>
@@ -431,7 +431,7 @@
     <string name="app_privacy_network_icons_code">您在保存验证码后或编辑其网域时勾选下载复选框</string>
     <string name="app_privacy_network_icons_where">在上述每种情况下，下载会发送到您提出下载请求之处所显示的服务器：对话框中显示的服务器，或者在您跳过确认时，条目详情中显示的网站或网域。KeltKey 还可能尝试其上级网域（login.example.com 对应 example.com），并像浏览器一样，连接该网站将其引导到的任何服务器。</string>
     <string name="app_privacy_network_assetlinks_heading">检查应用</string>
-    <string name="app_privacy_network_assetlinks">当某个应用（而非浏览器）想要为其网站创建或使用通行密钥时，KeltKey 会在您通过指纹、人脸或屏幕锁定确认下载后，从该网站下载允许的应用列表。KeltKey 会据此检查该应用是否属于该网站；如果列表中没有该应用，KeltKey 不会创建或使用该通行密钥。KeltKey 会将每个网站的应用列表保存在您的手机上，每次重新下载时予以替换，并据此决定向哪些应用提供某个网站的通行密钥。当不在列表中的应用请求您拥有的通行密钥时，KeltKey 起初不会向该应用提供该通行密钥。相反，KeltKey 可能会向您显示一条通知，其中注明该应用以及它想为多少个网站使用通行密钥；只有当您点按“检查”，然后点按“下载”时，KeltKey 才会下载这些网站的应用列表。该列表是文件 https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）；KeltKey 不会跟随重定向。为了向您显示应用的名称，KeltKey 会从 Android 获取该名称；KeltKey 不会存储该名称。KeltKey 会按照“设置和其他应用数据”中的说明，存储请求过您所拥有通行密钥的应用的软件包名称和签名证书指纹。KeltKey 不会存储或发送有关您其他应用的任何信息。</string>
+    <string name="app_privacy_network_assetlinks">当某个应用（而非浏览器）想要为其网站创建或使用通行密钥时，KeltKey 会在您通过指纹、人脸或屏幕锁定确认下载后，从该网站下载允许的应用列表。KeltKey 会据此检查该应用是否属于该网站；如果列表中没有该应用，KeltKey 不会创建或使用该通行密钥。KeltKey 会将每个网站的列表保存在您的手机上，每次重新下载时予以替换，并据此决定向哪些应用提供某个网站的通行密钥。当不在列表中的应用请求您拥有的通行密钥时，KeltKey 起初不会向该应用提供该通行密钥。相反，KeltKey 可能会向您显示一条通知，其中注明该应用以及它想为多少个网站使用通行密钥；只有当您点按“检查”，然后点按“下载”时，KeltKey 才会下载这些网站的列表。该列表是文件 https://&lt;site&gt;/.well-known/assetlinks.json（Digital Asset Links）；KeltKey 不会跟随重定向。为了向您显示应用的名称，KeltKey 会从 Android 获取该名称；KeltKey 不会存储该名称。KeltKey 会按照“设置和其他应用数据”中的说明，存储请求过您所拥有通行密钥的应用的软件包名称和签名证书指纹。KeltKey 不会存储或发送有关您其他应用的任何信息。</string>
     <string name="app_privacy_passkeys_heading">KeltKey 如何处理通行密钥</string>
     <string name="app_privacy_passkeys_key">通行密钥的私钥在 StrongBox 或 TEE 内部生成，永远无法离开该处。即使是 KeltKey 也无法读取它，因此它无法被保存到任何文件或数据库、写入日志或放到剪贴板上。</string>
     <string name="app_privacy_passkeys_counter">每次登录时，网站都会收到通行密钥的签名计数器，从而得知这个通行密钥在该网站上已被使用了多少次。每个通行密钥都有自己的计数器，因此网站无法通过它将您的各个通行密钥相互关联。</string>
@@ -490,9 +490,9 @@
     <string name="tee_gate_hint">%1$s 会在下次启动时重新运行测试，例如在您重启手机之后。如果测试仍然失败，请检查是否有 Android 更新，或咨询手机制造商这部手机的 TEE 是否按照 Android 的要求运行。</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">登录并下载 %1$s 的最新应用列表</string>
-    <string name="prompt_create_app_title">创建通行密钥并下载 %1$s 的应用列表</string>
-    <string name="app_check_downloading">正在下载 %1$s 的应用列表…</string>
+    <string name="prompt_get_app_title">登录并下载 %1$s 允许的应用列表的最新版本</string>
+    <string name="prompt_create_app_title">创建通行密钥并下载 %1$s 允许的应用列表</string>
+    <string name="app_check_downloading">正在下载 %1$s 允许的应用列表…</string>
     <string name="app_check_notification_channel">来自应用的通行密钥请求</string>
     <plurals name="app_check_notification">
         <item quantity="other">“%1$s”想为 %2$d 个网站使用通行密钥。</item>
@@ -509,7 +509,7 @@
     <plurals name="app_check_dialog_warning_more">
         <item quantity="other">“%1$s”请求了超过 %2$d 个网站的通行密钥。它可能在试探您拥有哪些账号。如果这出乎您的意料，请考虑卸载该应用。</item>
     </plurals>
-    <string name="app_check_dialog_body">为了让“%1$s”能够在下列网站上使用您的通行密钥，%2$s 会下载每个网站的应用列表，并检查其中是否列出了“%1$s”。%2$s 会将这些列表保存在您的手机上，并在每次有应用为某个网站使用通行密钥时重新下载该网站的列表。网站的应用列表是该网站上的文件 /.well-known/assetlinks.json。</string>
+    <string name="app_check_dialog_body">为了让“%1$s”能够在下列网站上使用您的通行密钥，%2$s 会下载每个网站允许的应用列表，并检查其中是否列出了“%1$s”。%2$s 会将这些列表保存在您的手机上，并在每次有应用为某个网站使用通行密钥时重新下载该网站的列表。网站的列表是该网站上的文件 /.well-known/assetlinks.json。</string>
     <string name="reject">拒绝</string>
     <string name="app_check_result_ok">“%1$s”现在可以使用您在 %2$s 的通行密钥了。</string>
     <string name="app_check_result_refused">%1$s 未将“%2$s”列为其应用。</string>
