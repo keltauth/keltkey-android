@@ -526,7 +526,7 @@
     <string name="tee_gate_hint">האפליקציה %1$s תריץ את הבדיקה שוב בפעם הבאה שהיא תיפתח, למשל אחרי שמפעילים מחדש את הטלפון. אם הבדיקה ממשיכה להיכשל, כדאי לבדוק אם יש עדכון ל-Android או לשאול את יצרן הטלפון אם ה-TEE שלו פועל לפי הדרישות של Android.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">כניסה לחשבון והורדה של רשימת האפליקציות המורשות העדכנית של %1$s</string>
+    <string name="prompt_get_app_title">כניסה לחשבון והורדה של רשימת האפליקציות המורשות של %1$s</string>
     <string name="prompt_create_app_title">יצירת מפתח גישה והורדה של רשימת האפליקציות המורשות של %1$s</string>
     <string name="app_check_downloading">מתבצעת הורדה של רשימת האפליקציות המורשות של %1$s…</string>
     <string name="app_check_notification_channel">בקשות למפתחות גישה מאפליקציות</string>

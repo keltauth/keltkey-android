@@ -505,7 +505,7 @@
     <string name="tee_gate_hint">%1$s runs the test again the next time it starts, for example after you restart the phone. If the test keeps failing, check for an Android update or ask the phone’s manufacturer whether its TEE works as Android requires.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Sign in and download current list of allowed apps for %1$s</string>
+    <string name="prompt_get_app_title">Sign in and download list of allowed apps for %1$s</string>
     <string name="prompt_create_app_title">Create passkey and download list of allowed apps for %1$s</string>
     <string name="app_check_downloading">Downloading the list of allowed apps from %1$s…</string>
     <string name="app_check_notification_channel">Passkey requests from apps</string>

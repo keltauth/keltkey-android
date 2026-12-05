@@ -490,7 +490,7 @@
     <string name="tee_gate_hint">%1$s 앱은 휴대전화를 다시 시작한 후와 같이 다음에 시작할 때 테스트를 다시 실행합니다. 테스트가 계속 실패하면 Android 업데이트를 확인하거나 휴대전화 제조업체에 휴대전화의 TEE가 Android 요구사항대로 작동하는지 문의하세요.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">로그인 및 %1$s의 허용된 앱 목록 최신 버전 다운로드</string>
+    <string name="prompt_get_app_title">로그인 및 %1$s의 허용된 앱 목록 다운로드</string>
     <string name="prompt_create_app_title">패스키 생성 및 %1$s의 허용된 앱 목록 다운로드</string>
     <string name="app_check_downloading">%1$s의 허용된 앱 목록 다운로드 중…</string>
     <string name="app_check_notification_channel">앱의 패스키 요청</string>

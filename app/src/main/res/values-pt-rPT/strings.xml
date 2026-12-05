@@ -520,7 +520,7 @@
     <string name="tee_gate_hint">%1$s repete o teste da próxima vez que iniciar, por exemplo, depois de reiniciar o telemóvel. Se o teste continuar a falhar, procure uma atualização do Android ou pergunte ao fabricante do telemóvel se o TEE deste funciona como o Android exige.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Iniciar sessão e transferir a lista atual de apps permitidas de %1$s</string>
+    <string name="prompt_get_app_title">Iniciar sessão e transferir a lista de apps permitidas de %1$s</string>
     <string name="prompt_create_app_title">Criar chave de acesso e transferir a lista de apps permitidas de %1$s</string>
     <string name="app_check_downloading">A transferir a lista de apps permitidas de %1$s…</string>
     <string name="app_check_notification_channel">Pedidos de chaves de acesso de apps</string>

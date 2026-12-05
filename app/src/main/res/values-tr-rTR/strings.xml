@@ -504,7 +504,7 @@
     <string name="tee_gate_hint">%1$s uygulaması, örneğin telefonu yeniden başlattıktan sonra, bir sonraki açılışında testi tekrarlar. Test başarısız olmaya devam ederse bir Android güncellemesi olup olmadığını kontrol edin veya telefon üreticisine telefonun TEE’sinin Android’in gerektirdiği şekilde çalışıp çalışmadığını sorun.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Oturum aç ve %1$s sitesinden izin verilen uygulamaların güncel listesini indir</string>
+    <string name="prompt_get_app_title">Oturum aç ve %1$s sitesinden izin verilen uygulamaların listesini indir</string>
     <string name="prompt_create_app_title">Geçiş anahtarı oluştur ve %1$s sitesinden izin verilen uygulamaların listesini indir</string>
     <string name="app_check_downloading">İzin verilen uygulamaların listesi %1$s sitesinden indiriliyor…</string>
     <string name="app_check_notification_channel">Uygulamalardan gelen geçiş anahtarı istekleri</string>

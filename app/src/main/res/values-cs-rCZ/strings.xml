@@ -537,7 +537,7 @@
     <string name="tee_gate_hint">%1$s test zopakuje při příštím spuštění, například až restartujete telefon. Pokud test dál selhává, zkontrolujte, zda je k dispozici aktualizace systému Android, nebo se zeptejte výrobce telefonu, zda jeho prostředí TEE funguje tak, jak Android vyžaduje.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Přihlásit se a stáhnout aktuální seznam povolených aplikací webu %1$s</string>
+    <string name="prompt_get_app_title">Přihlásit se a stáhnout seznam povolených aplikací webu %1$s</string>
     <string name="prompt_create_app_title">Vytvořit přístupový klíč a stáhnout seznam povolených aplikací webu %1$s</string>
     <string name="app_check_downloading">Stahování seznamu povolených aplikací webu %1$s…</string>
     <string name="app_check_notification_channel">Žádosti aplikací o přístupové klíče</string>

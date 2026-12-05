@@ -490,7 +490,7 @@
     <string name="tee_gate_hint">%1$s 會在下次啟動時再次執行測試，例如在你重新啟動手機後。如果測試仍然失敗，請檢查是否有 Android 更新，或詢問手機製造商這支手機的 TEE 是否按照 Android 的要求運作。</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">登入並下載 %1$s 允許的應用程式清單的最新版本</string>
+    <string name="prompt_get_app_title">登入並下載 %1$s 允許的應用程式清單</string>
     <string name="prompt_create_app_title">建立密碼金鑰並下載 %1$s 允許的應用程式清單</string>
     <string name="app_check_downloading">正在下載 %1$s 允許的應用程式清單…</string>
     <string name="app_check_notification_channel">應用程式的密碼金鑰要求</string>

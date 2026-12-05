@@ -505,7 +505,7 @@
     <string name="tee_gate_hint">%1$s voert de test opnieuw uit bij de volgende start, bijvoorbeeld nadat je de telefoon opnieuw hebt opgestart. Als de test blijft mislukken, zoek je naar een Android-update of vraag je de fabrikant of de TEE van de telefoon werkt zoals Android vereist.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Inloggen en actuele lijst met toegestane apps van %1$s downloaden</string>
+    <string name="prompt_get_app_title">Inloggen en lijst met toegestane apps van %1$s downloaden</string>
     <string name="prompt_create_app_title">Toegangssleutel maken en lijst met toegestane apps van %1$s downloaden</string>
     <string name="app_check_downloading">Lijst met toegestane apps van %1$s downloaden…</string>
     <string name="app_check_notification_channel">Verzoeken om toegangssleutels van apps</string>

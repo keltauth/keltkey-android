@@ -504,7 +504,7 @@
     <string name="tee_gate_hint">A(z) %1$s alkalmazás a következő indításkor újra lefuttatja a tesztet, például miután újraindította a telefont. Ha a teszt továbbra is sikertelen, keressen Android-frissítést, vagy kérdezze meg a telefon gyártóját, hogy a telefon TEE-je az Android előírásai szerint működik-e.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Bejelentkezés és az engedélyezett alkalmazások aktuális listájának letöltése ehhez: %1$s</string>
+    <string name="prompt_get_app_title">Bejelentkezés és az engedélyezett alkalmazások listájának letöltése ehhez: %1$s</string>
     <string name="prompt_create_app_title">Azonosítókulcs létrehozása és az engedélyezett alkalmazások listájának letöltése ehhez: %1$s</string>
     <string name="app_check_downloading">Az engedélyezett alkalmazások listájának letöltése a(z) %1$s webhelyről…</string>
     <string name="app_check_notification_channel">Alkalmazások azonosítókulcs-kérései</string>

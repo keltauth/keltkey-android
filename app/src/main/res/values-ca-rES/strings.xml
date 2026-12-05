@@ -520,7 +520,7 @@
     <string name="tee_gate_hint">%1$s torna a fer la prova la propera vegada que s’inicia, per exemple, després que reiniciïs el telèfon. Si la prova continua fallant, cerca actualitzacions d’Android o pregunta al fabricant del telèfon si el seu TEE funciona tal com requereix Android.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Inicia la sessió i baixa la llista actual d’aplicacions permeses de %1$s</string>
+    <string name="prompt_get_app_title">Inicia la sessió i baixa la llista d’aplicacions permeses de %1$s</string>
     <string name="prompt_create_app_title">Crea una clau d’accés i baixa la llista d’aplicacions permeses de %1$s</string>
     <string name="app_check_downloading">S’està baixant la llista d’aplicacions permeses de %1$s…</string>
     <string name="app_check_notification_channel">Sol·licituds de claus d’accés d’aplicacions</string>

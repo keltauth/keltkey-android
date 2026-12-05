@@ -504,7 +504,7 @@
     <string name="tee_gate_hint">%1$s kör testet igen nästa gång appen startar, till exempel när du har startat om telefonen. Om testet fortsätter att misslyckas kan du söka efter en Android-uppdatering eller fråga telefonens tillverkare om dess TEE fungerar som Android kräver.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Logga in och ladda ned aktuell lista över tillåtna appar för %1$s</string>
+    <string name="prompt_get_app_title">Logga in och ladda ned listan över tillåtna appar för %1$s</string>
     <string name="prompt_create_app_title">Skapa nyckel och ladda ned listan över tillåtna appar för %1$s</string>
     <string name="app_check_downloading">Laddar ned listan över tillåtna appar från %1$s…</string>
     <string name="app_check_notification_channel">Nyckelförfrågningar från appar</string>

@@ -505,7 +505,7 @@
     <string name="tee_gate_hint">%1$s-sovellus tekee testin uudelleen, kun se käynnistyy seuraavan kerran, esimerkiksi kun olet käynnistänyt puhelimen uudelleen. Jos testi epäonnistuu edelleen, tarkista, onko Android-päivitystä saatavilla, tai kysy puhelimen valmistajalta, toimiiko puhelimen TEE niin kuin Android edellyttää.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Kirjaudu sisään ja lataa sivuston %1$s nykyinen sallittujen sovellusten lista</string>
+    <string name="prompt_get_app_title">Kirjaudu sisään ja lataa sivuston %1$s sallittujen sovellusten lista</string>
     <string name="prompt_create_app_title">Luo avainkoodi ja lataa sivuston %1$s sallittujen sovellusten lista</string>
     <string name="app_check_downloading">Ladataan sivuston %1$s sallittujen sovellusten listaa…</string>
     <string name="app_check_notification_channel">Sovellusten avainkoodipyynnöt</string>

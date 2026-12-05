@@ -536,7 +536,7 @@
     <string name="tee_gate_hint">%1$s повторить перевірку під час наступного запуску, наприклад після того, як ви перезапустите телефон. Якщо перевірка й надалі не проходить, перевірте наявність оновлення Android або запитайте виробника телефона, чи працює його середовище TEE так, як цього вимагає Android.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Увійти й завантажити актуальний список дозволених додатків сайту %1$s</string>
+    <string name="prompt_get_app_title">Увійти й завантажити список дозволених додатків сайту %1$s</string>
     <string name="prompt_create_app_title">Створити ключ доступу й завантажити список дозволених додатків сайту %1$s</string>
     <string name="app_check_downloading">Завантаження списку дозволених додатків сайту %1$s…</string>
     <string name="app_check_notification_channel">Запити додатків на ключі доступу</string>

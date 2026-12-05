@@ -573,7 +573,7 @@
     <string name="tee_gate_hint">سيعيد %1$s الاختبار في المرة التالية التي يبدأ فيها، مثلًا بعد أن تعيد تشغيل الهاتف. وإذا استمر فشل الاختبار، فتحقّق من توفّر تحديث لنظام Android أو اسأل الشركة المصنّعة للهاتف عمّا إذا كانت بيئة TEE فيه تعمل كما يتطلّب Android.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">تسجيل الدخول وتنزيل القائمة الحالية للتطبيقات المسموح بها للموقع %1$s</string>
+    <string name="prompt_get_app_title">تسجيل الدخول وتنزيل قائمة التطبيقات المسموح بها للموقع %1$s</string>
     <string name="prompt_create_app_title">إنشاء مفتاح مرور وتنزيل قائمة التطبيقات المسموح بها للموقع %1$s</string>
     <string name="app_check_downloading">جارٍ تنزيل قائمة التطبيقات المسموح بها من الموقع %1$s…</string>
     <string name="app_check_notification_channel">طلبات مفاتيح المرور من التطبيقات</string>

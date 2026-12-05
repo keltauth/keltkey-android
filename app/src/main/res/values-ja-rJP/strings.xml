@@ -489,7 +489,7 @@
     <string name="tee_gate_hint">%1$s は、スマートフォンの再起動後など、次回の起動時にもう一度テストを実行します。テストが引き続き失敗する場合は、Android のアップデートを確認するか、スマートフォンの TEE が Android の要件どおりに動作するかどうかをスマートフォンのメーカーにお問い合わせください。</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">ログインして %1$s の許可されたアプリのリストの最新版をダウンロード</string>
+    <string name="prompt_get_app_title">ログインして %1$s の許可されたアプリのリストをダウンロード</string>
     <string name="prompt_create_app_title">パスキーを作成して %1$s の許可されたアプリのリストをダウンロード</string>
     <string name="app_check_downloading">%1$s の許可されたアプリのリストをダウンロードしています…</string>
     <string name="app_check_notification_channel">アプリからのパスキーのリクエスト</string>

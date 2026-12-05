@@ -503,7 +503,7 @@
     <string name="tee_gate_hint">%1$s wiederholt den Test beim nächsten Start, zum Beispiel nachdem du das Smartphone neu gestartet hast. Wenn er weiterhin fehlschlägt, suche nach einem Android-Update oder frage den Hersteller des Smartphones, ob die TEE des Smartphones so funktioniert, wie Android es verlangt.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Anmelden und aktuelle Liste der erlaubten Apps für %1$s herunterladen</string>
+    <string name="prompt_get_app_title">Anmelden und Liste der erlaubten Apps für %1$s herunterladen</string>
     <string name="prompt_create_app_title">Passkey erstellen und Liste der erlaubten Apps für %1$s herunterladen</string>
     <string name="app_check_downloading">Liste der erlaubten Apps von %1$s wird heruntergeladen…</string>
     <string name="app_check_notification_channel">Passkey-Anfragen von Apps</string>

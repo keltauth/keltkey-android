@@ -490,7 +490,7 @@
     <string name="tee_gate_hint">%1$s sẽ chạy lại bài kiểm tra vào lần khởi động tiếp theo, chẳng hạn như sau khi bạn khởi động lại điện thoại. Nếu bài kiểm tra vẫn không thành công, hãy kiểm tra bản cập nhật Android hoặc hỏi nhà sản xuất điện thoại xem TEE của điện thoại có hoạt động đúng như Android yêu cầu không.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Đăng nhập và tải danh sách ứng dụng được phép mới nhất của %1$s xuống</string>
+    <string name="prompt_get_app_title">Đăng nhập và tải danh sách ứng dụng được phép của %1$s xuống</string>
     <string name="prompt_create_app_title">Tạo khoá truy cập và tải danh sách ứng dụng được phép của %1$s xuống</string>
     <string name="app_check_downloading">Đang tải danh sách ứng dụng được phép của %1$s xuống…</string>
     <string name="app_check_notification_channel">Yêu cầu khoá truy cập từ ứng dụng</string>

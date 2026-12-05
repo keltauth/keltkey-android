@@ -520,7 +520,7 @@
     <string name="tee_gate_hint">Aplicația %1$s repetă testul la următoarea pornire, de exemplu după ce repornești telefonul. Dacă testul eșuează în continuare, caută o actualizare Android sau întreabă producătorul telefonului dacă TEE-ul acestuia funcționează așa cum cere Android.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Conectează-te și descarcă lista actuală a aplicațiilor permise pentru site-ul %1$s</string>
+    <string name="prompt_get_app_title">Conectează-te și descarcă lista aplicațiilor permise pentru site-ul %1$s</string>
     <string name="prompt_create_app_title">Creează cheia de acces și descarcă lista aplicațiilor permise pentru site-ul %1$s</string>
     <string name="app_check_downloading">Se descarcă lista aplicațiilor permise a site-ului %1$s…</string>
     <string name="app_check_notification_channel">Solicitări de chei de acces de la aplicații</string>

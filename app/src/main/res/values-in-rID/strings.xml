@@ -490,7 +490,7 @@
     <string name="tee_gate_hint">%1$s akan menjalankan pengujian lagi saat dimulai berikutnya, misalnya setelah Anda memulai ulang ponsel. Jika pengujian terus gagal, periksa update Android atau tanyakan kepada produsen ponsel apakah TEE ponsel berfungsi sesuai persyaratan Android.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Login dan download versi terbaru daftar aplikasi yang diizinkan untuk %1$s</string>
+    <string name="prompt_get_app_title">Login dan download daftar aplikasi yang diizinkan untuk %1$s</string>
     <string name="prompt_create_app_title">Buat kunci sandi dan download daftar aplikasi yang diizinkan untuk %1$s</string>
     <string name="app_check_downloading">Mendownload daftar aplikasi yang diizinkan dari %1$s…</string>
     <string name="app_check_notification_channel">Permintaan kunci sandi dari aplikasi</string>

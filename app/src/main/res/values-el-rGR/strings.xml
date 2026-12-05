@@ -504,7 +504,7 @@
     <string name="tee_gate_hint">Το %1$s επαναλαμβάνει τη δοκιμή την επόμενη φορά που θα ξεκινήσει, για παράδειγμα αφού επανεκκινήσετε το τηλέφωνο. Αν η δοκιμή εξακολουθεί να αποτυγχάνει, ελέγξτε για ενημέρωση Android ή ρωτήστε τον κατασκευαστή του τηλεφώνου αν το TEE του λειτουργεί όπως απαιτεί το Android.</string>
 
     <!-- App checks on use (app-check-on-use §9) -->
-    <string name="prompt_get_app_title">Σύνδεση και λήψη της τρέχουσας λίστας των επιτρεπόμενων εφαρμογών για %1$s</string>
+    <string name="prompt_get_app_title">Σύνδεση και λήψη της λίστας των επιτρεπόμενων εφαρμογών για %1$s</string>
     <string name="prompt_create_app_title">Δημιουργία κλειδιού πρόσβασης και λήψη της λίστας των επιτρεπόμενων εφαρμογών για %1$s</string>
     <string name="app_check_downloading">Λήψη της λίστας των επιτρεπόμενων εφαρμογών του %1$s…</string>
     <string name="app_check_notification_channel">Αιτήματα εφαρμογών για κλειδιά πρόσβασης</string>
