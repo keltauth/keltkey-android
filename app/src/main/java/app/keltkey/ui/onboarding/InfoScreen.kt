@@ -63,7 +63,8 @@ import app.keltkey.verification.PolicyAccess
  * and the app name inside its scrolling content, its intro (M11), then the collapsed red Warning section
  * with the confirmed statement and its date (welcome-gate-info-page M19), then the rest of its content.
  * The KeltKey tab's intro is the tagline and the *Why* section, as on the Welcome page. After the Warning
- * section come the plain headings *Passkeys* and *Codes*, each with how those keys are kept and a link to
+ * section come the plain heading *How* (`info_how_intro`, `info_how_points`; not on the Welcome page), then
+ * the plain headings *Passkeys* and *Codes*, each with how those keys are kept and a link to
  * its Info tab; both are shown also while TOTP codes are off (M17); then the build line (signed-build-policy M18, M19;
  * fork-ready-builds M13), with the key hash [buildLineKey] when it is not null (post-build-signing M9);
  * then the Legal block: the plain heading *Legal*, the copyright line, the collapsed *Privacy policy* section, whose
@@ -164,6 +165,12 @@ fun InfoScreen(
                 InfoTab.KELTKEY -> InfoTabColumn(keltKeyScroll) {
                     KeltKeyIntro()
                     WarningSection(acceptance, keltKeyWarningExpanded) { keltKeyWarningExpanded = !keltKeyWarningExpanded }
+                    // How KeltKey protects the keys: on this tab only, not on the Welcome page.
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        InfoHeading(stringResource(R.string.info_how_heading))
+                        Text(stringResource(R.string.info_how_intro, productName))
+                        Text(stringResource(R.string.info_how_points))
+                    }
                     // Both sections stay while TOTP codes are off, because the Codes tab stays (M10, M17). The
                     // headings are plain; the link at the end of each text opens that Info tab.
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

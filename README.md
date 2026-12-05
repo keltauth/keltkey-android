@@ -10,13 +10,16 @@ KeltKey is in development and not yet in an app store. For how it is built and h
 
 ## Why
 
-Synced passkeys (for example in Google Password Manager or iCloud Keychain) are convenient, but their private keys can be copied to other devices and live in a cloud account. KeltKey takes the opposite approach and behaves like a physical security key:
+KeltKey protects your keys about as well as a physical security key, without you having to buy one.
 
-- Each key is kept in the phone's security chip (**StrongBox**) where possible, otherwise in the phone's trusted execution environment (**TEE**). StrongBox is a separate chip built to resist even physical attacks; the TEE is a protected area of the main processor.
-- StrongBox and the TEE never release a key, not even to KeltKey. So you **cannot export** your keys, sync them or back them up.
-- If you lose the phone, you lose its keys.
+This security comes at a price: because your keys cannot leave the hardware, you **cannot export**, sync or back them up.
 
-KeltKey can also show TOTP codes for sites that offer no passkey. It protects the secret key of each code the same way, so you cannot export that key either.
+## How
+
+KeltKey gives your keys the highest protection your phone's hardware can offer:
+
+- Each key is kept at least in the phone's trusted execution environment (**TEE**), and in its security chip (**StrongBox**) where possible. StrongBox is a separate chip built to resist even physical attacks; the TEE is a protected area of the main processor.
+- StrongBox and the TEE never release a key, not even to KeltKey or to Android backup.
 
 KeltKey does not store passwords. Keep using your password manager for them; KeltKey works next to it.
 

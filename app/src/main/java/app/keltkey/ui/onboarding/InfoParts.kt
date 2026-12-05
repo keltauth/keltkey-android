@@ -59,8 +59,8 @@ fun ColumnScope.AppHeader() {
 }
 
 /**
- * The logo, the app name, the tagline and the *Why* section, shared by the Welcome page and the Info
- * page's KeltKey tab so the two cannot drift.
+ * The logo, the app name, the tagline and the *Why* section (`info_why_heading`, `info_why_intro`,
+ * `info_why_price`), shared by the Welcome page and the Info page's KeltKey tab so the two cannot drift.
  */
 @Composable
 fun ColumnScope.KeltKeyIntro() {
@@ -69,8 +69,7 @@ fun ColumnScope.KeltKeyIntro() {
     Text(stringResource(R.string.info_tagline, productName))
     InfoHeading(stringResource(R.string.info_why_heading))
     Text(stringResource(R.string.info_why_intro, productName))
-    Text(stringResource(R.string.info_why_points))
-    Text(stringResource(R.string.info_why_codes, productName))
+    Text(stringResource(R.string.info_why_price))
 }
 
 /** A plain heading of the Welcome and Info pages: TalkBack reads it as a heading, it does nothing on a tap. */
