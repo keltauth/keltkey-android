@@ -97,17 +97,19 @@ the authority.
    line, `gradle/actions/setup-gradle`) equal those of `build-apk.yml`'s job `build`, SHAs and inputs included.
 4. On the pull request, the workflow's three jobs succeed, and each analyze step reports a successful upload for its
    category (check 385).
-5. The `java-kotlin` job's log shows both Gradle calls without a verification option, `BUILD SUCCESSFUL` for both,
-   and a line starting "CodeQL scanned" in which the pair directly before "Kotlin files" ("‹n› out of ‹m› Kotlin
-   files") has ‹n› at least the number of `.kt` files under `app/src/main/` at the commit the run built (the run's
-   `GITHUB_SHA`, the pull request's merge commit). No log line that check 386's search matches carries one of the
-   warning or error markers that check 386 lists, or says that the Kotlin version is unsupported (check 386).
+5. On the pull request, the `java-kotlin` job's log shows both Gradle calls without a verification option,
+   `BUILD SUCCESSFUL` for both, the task `:app:compileDevKotlin` under CodeQL's tracing, and the `analyze` step's
+   finalized database, queries and upload. No log line that check 386's search matches carries one of the warning
+   or error markers that check 386 lists, or says that the Kotlin version is unsupported (check 386).
 6. On the pull request, `build` of `build-apk.yml` and `tests` of `tests.yml` succeed (check 387).
 7. The alerts that the pull request's analyses raised are recorded, counted by severity per category, and are not
    fixed in this change; the conclusion of GitHub's code-scanning check run *CodeQL* on the pull request is recorded,
    and so is any warning about configurations missing on the pull request (check 388).
-8. After the merge, the merge's push run on `main` succeeds with three analyses, and then a `workflow_dispatch` run
-   on `main`, started after the push run has finished, succeeds with three analyses (checks 389, 390).
+8. After the merge, the merge's push run on `main` succeeds with three analyses, and its `java-kotlin` job logs a
+   line starting "CodeQL scanned" in which the pair directly before "Kotlin files" ("‹n› out of ‹m› Kotlin files")
+   has ‹n› at least the number of `.kt` files under `app/src/main/` at the commit the run built (the run's
+   `GITHUB_SHA`); on a pull request CodeQL logs no file counts. Then a `workflow_dispatch` run on `main`, started
+   after the push run has finished, succeeds with three analyses (checks 389, 390).
 9. `git diff main --stat` lists only `.github/workflows/codeql.yml`, `TECHNICAL.md`, `TESTS.md` and the files of
    `.kiro/specs/codeql-advanced/`.
 

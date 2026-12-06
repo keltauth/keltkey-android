@@ -259,8 +259,9 @@ that both calls ran strictly.
   `analyze` fails with code scanning's message. TECHNICAL.md says the default setup stays off.
 - **A newer Kotlin than the bundle supports:** the extractor skips the Kotlin files, `analyze` may still pass with
   the Java files alone (such as the generated `BuildConfig.java`), and the log reports fewer scanned Kotlin files
-  than `app/src/main/` holds, down to "0 out of ‹m› Kotlin files". Check 386 catches it for this
-  change; afterwards the tool status page shows it. M14 and M15 apply.
+  than `app/src/main/` holds, down to "0 out of ‹m› Kotlin files". The action logs these counts only for runs on
+  `main` (on a pull request it skips file coverage), so check 389 catches it for this change, on the merge's push
+  run; afterwards the tool status page shows it. M14 and M15 apply.
 - **Cancellation:** a newer run for the same ref cancels the older one; the cancelled job uploads nothing. On
   `main`, the push, schedule and `workflow_dispatch` runs share one group, so a manual run started while a push run
   is in progress cancels the push run. Checks 389–391 run in an order that avoids this.
@@ -342,7 +343,7 @@ automatically, and none affects `build` or `tests`.
 | the same | verification mode not strict | fatal | the message of `settings.gradle.kts` (§1) |
 | the same | compile error, invalid `LOGGING` | fatal | Gradle's message, `BUILD FAILED` |
 | `analyze` | no Java or Kotlin file extracted at all | fatal | CodeQL's error that the database holds no source code |
-| `analyze` | Kotlin not or only partly extracted | not a job failure | a line starting "CodeQL scanned" whose pair directly before "Kotlin files" ("‹n› out of ‹m› Kotlin files") has ‹n› below the number of `.kt` files under `app/src/main/`, or an extractor warning or error that the Kotlin version is unsupported; check 386 fails and M14 and M15 apply |
+| `analyze` | Kotlin not or only partly extracted | not a job failure | a line starting "CodeQL scanned" whose pair directly before "Kotlin files" ("‹n› out of ‹m› Kotlin files") has ‹n› below the number of `.kt` files under `app/src/main/` (logged on `main` only), or an extractor warning or error that the Kotlin version is unsupported; check 389 or 386 fails and M14 and M15 apply |
 | `init`, `analyze` | "Resource not accessible by integration" on a call to the Actions API | fatal | the action's error; the fix is `actions: read` for that job (M7), with T6, R3.2 and the expected permissions of §8.1 updated to match |
 | `analyze` (upload) | default setup on, upload refused, processing failed | fatal | code scanning's message; `analyze` waits for processing, so a rejected SARIF fails the step |
 | any job | `timeout-minutes` reached | fatal | GitHub's message that the job exceeded its maximum execution time |

@@ -23,24 +23,23 @@ checkout step of each job logs it (the output of `git log -1 --format=%H`). Chec
   of the three categories, from CodeQL 2.27.6. Each
   `init` step logs "'tools: linked' was requested, so using CodeQL version 2.27.6, the version shipped with the
   Action." **Result:**
-- [ ] **386 — Kotlin extracted, strictly verified.** The log of *Analyze (java-kotlin)* in the same run.
-  **Expected:** *Prepare the debug keystore* runs `./gradlew --no-daemon prepareDebugKeystore` and *Build the dev
-  build* runs `./gradlew --no-daemon assembleDev` with `LOGGING: on`; both end with `BUILD SUCCESSFUL`. A search of
-  the whole job log for `dependency-verification=`, `dependency.verification=off` and `dependency.verification=lenient`
-  finds nothing, and the log has no "Dependency verification must be strict". The `analyze` step logs a line that
-  starts "CodeQL scanned". ‹n› and ‹m› are the pair directly before "Kotlin files" ("‹n› out of ‹m› Kotlin files");
-  the line may name other languages before or after it. ‹n› is at least the number of `.kt` files under
-  `app/src/main/` at the run's `GITHUB_SHA` (`git fetch origin ‹GITHUB_SHA›`, then `git ls-tree -r --name-only
-  ‹GITHUB_SHA› app/src/main | grep -c '\.kt$'`; 173 at `ccca717`). ‹m›
-  also counts the unit tests (`app/src/test/`) and `tools/test-apps/`, which this build does not compile, so ‹n›
-  below ‹m› is expected. Record ‹n›, ‹m› and the expected minimum, and the Java pair if the line has one (the
-  repository has no committed `.java` file, so it may have none). Search the job log case-insensitively for lines
-  that contain `kotlin` together with `not supported`, `unsupported` or `version`, and copy every matched line into
-  the result. A matched line counts as a warning or an error when it carries one of these markers, matched as
-  written: `##[warning]`, `##[error]`, `[WARN]`, `[ERROR]`, `WARNING`, `ERROR`, or Kotlin's `w:` or `e:` prefix.
-  The check fails only if ‹n› is below the minimum, or if a matched line is a warning or an error, or says that the
-  Kotlin version is not supported. Then report the exact lines to the maintainer and change nothing
-  in the build (design M14, M15). **Result:**
+- [ ] **386 — Kotlin compiled under tracing, strictly verified.** The log of *Analyze (java-kotlin)* in the same
+  run. **Expected:** *Prepare the debug keystore* runs `./gradlew --no-daemon prepareDebugKeystore` and *Build the
+  dev build* runs `./gradlew --no-daemon assembleDev` with `LOGGING: on`; both end with `BUILD SUCCESSFUL`. A search
+  of the whole job log for `dependency-verification=`, `dependency.verification=off` and
+  `dependency.verification=lenient` finds nothing, and the log has no "Dependency verification must be strict".
+  *Build the dev build*, which runs after the `init` step has started CodeQL's tracing, logs the task
+  `:app:compileDevKotlin`; the `analyze` step finalizes the database, runs the queries and logs a successful upload
+  with its processing complete. The run's `GITHUB_SHA` has no `.java` file (`git fetch origin ‹GITHUB_SHA›`, then
+  `git ls-tree -r --name-only ‹GITHUB_SHA› | grep -c '\.java$'` prints 0). On a pull request the action logs no
+  file counts ("To speed up pull request analysis, file coverage information is only enabled when analyzing the
+  default branch and protected branches."), so the number of scanned Kotlin files is checked in 389. Search the job
+  log case-insensitively for lines that contain `kotlin` together with `not supported`, `unsupported` or `version`,
+  and copy every matched line into the result. A matched line counts as a warning or an error when it carries one of
+  these markers, matched as written: `##[warning]`, `##[error]`, `[WARN]`, `[ERROR]`, `WARNING`, `ERROR`, or Kotlin's
+  `w:` or `e:` prefix. The check fails only if one of the expected lines is missing, or if a matched line is a
+  warning or an error, or says that the Kotlin version is not supported. Then report the exact lines to the
+  maintainer and change nothing in the build (design M14, M15). **Result:**
 - [ ] **387 — The required checks stay green.** The pull request's runs of *build-apk* and *tests*. **Expected:**
   `build` and `tests` pass; the CodeQL jobs are not among the checks the ruleset of `main` requires. **Result:**
 - [ ] **388 — The alerts of the first analyses.** The alerts of the pull request's three analyses
@@ -60,7 +59,15 @@ progress (T5). The checks therefore run in their order: 390 starts only after th
 
 - [ ] **389 — The push to `main`.** The merge's run of *codeql* on `main`. **Expected:** the three jobs pass; the
   three analyses for `refs/heads/main` appear in *Security › Code scanning*, and its tool status page shows the
-  configurations of `codeql.yml` for the three languages without an error. Configurations of the default setup
+  configurations of `codeql.yml` for the three languages without an error. The `analyze` step of *Analyze
+  (java-kotlin)* logs a line that starts "CodeQL scanned". ‹n› and ‹m› are the pair directly before "Kotlin files"
+  ("‹n› out of ‹m› Kotlin files"); the line may name other languages before or after it. ‹n› is at least the number
+  of `.kt` files under `app/src/main/` at the run's `GITHUB_SHA`, the merge commit on `main` (`git ls-tree -r
+  --name-only ‹GITHUB_SHA› app/src/main | grep -c '\.kt$'`; 173 at `ccca717`). ‹m› also counts the unit tests
+  (`app/src/test/`) and `tools/test-apps/`, which this build does not compile, so ‹n› below ‹m› is expected. Record
+  ‹n›, ‹m› and the expected minimum, and the Java pair if the line has one (the repository has no committed `.java`
+  file, so it may have none). If ‹n› is below the minimum, the check fails: report the exact lines to the
+  maintainer and change nothing in the build (design M14, M15). Configurations of the default setup
   (`dynamic/github-code-scanning/codeql`) that are still listed are recorded, with their last upload and any error.
   They do not fail the check. The maintainer is told that they can be deleted on that page. **Result:**
 - [ ] **390 — A manual run on `main`.** One `workflow_dispatch` of *codeql* on `main`, started only after the

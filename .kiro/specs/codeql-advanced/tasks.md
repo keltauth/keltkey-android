@@ -19,6 +19,6 @@ log lines or the open point to the maintainer and wait (M14, M15).
   repos/keltauth/keltkey-android/pulls`; do not merge. `git diff main --stat` lists only the files of R5.4.
   (acceptance criterion 9)
 - [ ] 6. **Checks on GitHub before the merge** — run checks 385–388 on the pull request's runs (design §8.2).
-  Record the run URLs, the job durations, the Kotlin counts of 386 and the alert counts of 388 in `device-test.md`
-  and `TESTS.md`, and report them with the pull request's URL. Checks 389–391 run after the merge. (acceptance
-  criteria 4–7)
+  Record the run URLs, the job durations, the evidence of 386 and the alert counts of 388 in `device-test.md`
+  and `TESTS.md`, and report them with the pull request's URL. Checks 389–391, with the Kotlin counts of 389, run
+  after the merge. (acceptance criteria 4–7)
