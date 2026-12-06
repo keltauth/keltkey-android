@@ -1,0 +1,143 @@
+name: play-release
+
+# The Google Play release build (play-release-build M1): only when a GitHub release is published, never on a push, a
+# pull request, a schedule or by hand, and never pull_request_target. The release's tag decides the build (M2, M3):
+# vX.Y.Z is a release from main, diagnostic-N a diagnostic build of any commit. Gradle builds the bundle unsigned and
+# never gets the upload key (M5); only the job sign has it, in the environment google-play (M6). The signed bundle is
+# an artifact of this run, uploaded to Play by hand (M8). No job can write to the repository (M20), so the release
+# gets no asset.
+on:
+  release:
+    types: [published]
+
+# Each job sets its own permissions (M6, M20).
+permissions: {}
+
+jobs:
+  # versionCode, versionName and LOGGING of the release's tag (M2, M3, T2). No Gradle, no secret.
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version-code: ${{ steps.version.outputs.version-code }}
+      version-name: ${{ steps.version.outputs.version-name }}
+      logging: ${{ steps.version.outputs.logging }}
+    steps:
+      # The tagged commit with every branch and tag, for the check that a release tag is on main (T5).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Reads the event payload and lists the releases with the job's token (contents: read).
+      - name: Compute the version
+        id: version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/workflows/play-release/version.py
+
+  # The unsigned release bundle (M5, M7, T7). No secret: Gradle never runs where the upload key is.
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      BUILD_TOOLS_VERSION: "37.0.0"          # as in build-apk.yml's job build; change both together
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
+
+      # basic, as in build-apk.yml, and no cache at all: the release bundle depends on nothing another run wrote (T7).
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+          cache-disabled: true
+
+      # With LOGGING=off, bundleRelease runs the code scan checkReleaseNoLogging (release-without-logging M3).
+      # checkReleaseVariables fails without any of these variables (M5, M7).
+      - name: Build the release bundle
+        env:
+          APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+          LOGGING: ${{ needs.version.outputs.logging }}
+          RELEASE_VERSION_CODE: ${{ needs.version.outputs.version-code }}
+          RELEASE_VERSION_NAME: ${{ needs.version.outputs.version-name }}
+        run: ./gradlew --no-daemon bundleRelease
+
+      # The bundle carries the app id and the version the job version computed (T8).
+      - name: Check the bundle
+        env:
+          APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+          RELEASE_VERSION_CODE: ${{ needs.version.outputs.version-code }}
+          RELEASE_VERSION_NAME: ${{ needs.version.outputs.version-name }}
+        run: .github/workflows/play-release/check-bundle.sh
+
+      # The unsigned bundle for sign: internal, kept one day (T9).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: play-bundle-unsigned
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 1
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: reports-release
+          path: |
+            app/build/reports/checkReleaseNoLogging.txt
+            app/build/reports/checkReleaseAssets.txt
+          if-no-files-found: ignore
+
+  # Signs the bundle with the upload key (M5, M6). The only job with the environment google-play and its secrets:
+  # GitHub starts it only for a tag v* or diagnostic-* and only after the maintainer approves it. No checkout, no
+  # Gradle, no cache and no setup-java; the signing logic is the repository's action .github/actions/sign-bundle,
+  # which $/ takes from the run's commit without a checkout (M16), as in build-apk.yml's signing jobs. No permission:
+  # the artifact actions of this run use the runner's own token (M20).
+  sign:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: google-play
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: play-bundle-unsigned
+          path: unsigned
+
+      # Only this step gets the three secrets; its post step removes the upload keystore, also after a failure or a
+      # cancellation (T12).
+      - name: Sign and check
+        uses: $/.github/actions/sign-bundle
+        with:
+          APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+          VERSION_CODE: ${{ needs.version.outputs.version-code }}
+          VERSION_NAME: ${{ needs.version.outputs.version-name }}
+          PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          PLAY_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+
+      # The result (M8): an artifact of this run, uploaded to Play by hand.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: keltkey-play-${{ needs.version.outputs.version-name }}
+          path: signed/*.aab
+          retention-days: 30
+          if-no-files-found: error

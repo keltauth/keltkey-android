@@ -97,7 +97,7 @@ Every key-less build that packaged an APK (the task `packageDev` ran) ends with 
 
 ## Dev and release builds
 
-- Dev builds are a **separate app** from release builds. Their app id and name depend on `APPLICATION_ID` (specs `fork-ready-builds`, `post-build-signing`): with it, a dev build is the **developer build** `‹APPLICATION_ID›.dev`, labelled *KeltKey Dev* (upstream: `app.keltkey.dev`), which Gradle writes unsigned and a separate step signs (see *Local* and *CI* below); without it, a dev build is a **key-less build**, signed by Gradle with the default debug key, `localhost.keltkey.k‹khash7›`, labelled *KeltKey ‹khash7›*, and on a GitHub Actions pull request `localhost.keltkey.pr‹n›.k‹khash7›`, labelled *KeltKey PR #‹n›*. ‹khash7› is the key hash, the first 7 hex characters of the signing certificate's SHA-256, so builds from different keys install side by side. `adb` commands take the installed package name (`adb shell pm list packages | grep keltkey`). A dev build has its own keys and passkeys; treat them as throwaway test credentials. Release builds (`‹APPLICATION_ID›`, upstream `app.keltkey`) have no signing configuration. All builds keep the namespace `app.keltkey`.
+- Dev builds are a **separate app** from release builds. Their app id and name depend on `APPLICATION_ID` (specs `fork-ready-builds`, `post-build-signing`): with it, a dev build is the **developer build** `‹APPLICATION_ID›.dev`, labelled *KeltKey Dev* (upstream: `app.keltkey.dev`), which Gradle writes unsigned and a separate step signs (see *Local* and *CI* below); without it, a dev build is a **key-less build**, signed by Gradle with the default debug key, `localhost.keltkey.k‹khash7›`, labelled *KeltKey ‹khash7›*, and on a GitHub Actions pull request `localhost.keltkey.pr‹n›.k‹khash7›`, labelled *KeltKey PR #‹n›*. ‹khash7› is the key hash, the first 7 hex characters of the signing certificate's SHA-256, so builds from different keys install side by side. `adb` commands take the installed package name (`adb shell pm list packages | grep keltkey`). A dev build has its own keys and passkeys; treat them as throwaway test credentials. Release builds (`‹APPLICATION_ID›`, upstream `app.keltkey`) have no signing configuration; the job `sign` of `play-release.yml` signs the bundle (see [Release procedure (Google Play)](#release-procedure-google-play)). All builds keep the namespace `app.keltkey`.
 - The app name `app_name` derives from the non-translatable `product_name` "KeltKey" in `values/strings.xml`: Gradle generates "KeltKey" for release builds, "KeltKey Dev" for the developer build and "KeltKey ‹khash7›" or "KeltKey PR #‹n›" for key-less builds. The texts say "KeltKey" in the dev build too, except the logo headings and the texts that quote what Android shows, such as *Save another way → KeltKey Dev* or *Additional services*.
 - **Log messages (spec `release-without-logging`).** The build variable `LOGGING` (`on` or `off`) decides whether a build writes log messages, for dev and release builds alike; `BuildConfig.LOGGING` tells the app. Unset means on for dev builds; a release build fails without it (see *Release check* under [Developer and signed builds](#developer-and-signed-builds)), so a Play build never takes its logging from a default. Any other value fails every build ("LOGGING must be on or off."). At every app start the app also writes `Log.i("KeltKey", "Build with diagnostic messages (version for testing and troubleshooting)")` and keeps its result (the probe); the Info line reads "no messages" only when `LOGGING` is off and that call returned 0 or less, which it does in a build without logging because R8 removes it. The probe is a spot check; the code scan is the proof.
   - **Four builds.** The build type `dev` replaces AGP's `debug` build type (AGP's `debug` variant is disabled; the default debug key still signs key-less builds), and `assembleDev` builds both dev builds. The **dev build with logging** (`LOGGING` unset or `on`) is debuggable and not minified. The **dev build without logging** (`LOGGING=off`) is built like a release without logging: not debuggable, because since AGP 8.4 R8 only shrinks a debuggable build and would leave every `Log` call, and minified with R8. `BuildConfig.DEBUG` follows the build: `true` only in the dev build with logging; where it is `false`, R8 removes the StrongBox self-test fault switch it guards.
@@ -113,8 +113,8 @@ Every key-less build that packaged an APK (the task `packageDev` ran) ends with 
   |---|---|---|---|---|---|
   | Dev with logging | `assembleDev` | yes | true | no | configuration check (check-config.sh); unit tests (`testDevDebugUnitTest`); lint (`lintDevDebug`); signing and its certificate check (job `sign`) |
   | Dev without logging | `LOGGING=off assembleDev` | no | false | yes, with proguard-no-logging.pro | configuration check; `checkDevNoLogging` scan (part of the build); signing and its certificate check (job `sign-nolog`) |
-  | Play without logging | `LOGGING=off assembleRelease` / `bundleRelease` | no | false | yes, with proguard-no-logging.pro | none: CI doesn't build releases (out of scope) |
-  | Play with logging | `LOGGING=on assembleRelease` / `bundleRelease` | yes | false | yes, without proguard-no-logging.pro | none: CI doesn't build releases (out of scope) |
+  | Play without logging | `LOGGING=off RELEASE_VERSION_CODE=‹code› RELEASE_VERSION_NAME=‹name› assembleRelease` / `bundleRelease` | no | false | yes, with proguard-no-logging.pro | the workflow `play-release.yml` for a tag `vX.Y.Z`: the main check, `checkReleaseNoLogging`, the bundle check and the upload signature |
+  | Play with logging | `LOGGING=on RELEASE_VERSION_CODE=‹code› RELEASE_VERSION_NAME=‹name› assembleRelease` / `bundleRelease` | yes | false | yes, without proguard-no-logging.pro | the workflow `play-release.yml` for a tag `diagnostic-N`: the bundle check and the upload signature |
 
   The Info line "System log:" reads "no messages (normal version)" in the two builds without logging and "with diagnostic messages (version for testing and troubleshooting)" in the two with logging.
   Android's own messages about the app (a start, the camera, a crash) are written in every build.
@@ -137,7 +137,7 @@ Every key-less build that packaged an APK (the task `packageDev` ran) ends with 
   - `combine` uploads both signed APKs as `keltkey-dev-apks` whenever both signing jobs succeeded: on pushes to the stable branches, manual runs with *LOGGING* `off` and strict pull request runs.
   - *push verification metadata* pushes the regenerated metadata file of a Dependabot pull request to `deps-verify/‹Dependabot's branch›` (see [Dependency verification](#dependency-verification)).
 
-  CI builds no release. The workflow `signing-certificates.yml` checks the proof of possession of a pull request that changes `app/signing-certificates/` (see [Developer and signed builds](#developer-and-signed-builds)). The workflow `tests.yml` runs the tests of the repository's scripts and actions, each in its own job and only when its files changed (specs `ci-test-workflow`, `workflow-script-folders` and `verification-in-build-apk`). Its job `changes` checks out the full history, lists the files that the pull request or the push changed with `git diff`, and decides with `.github/workflows/tests/changes.sh` which test jobs run: `sign-action` runs `node --test .github/actions/sign/sign.test.mjs` when `.github/actions/sign/` changed; `sign-helper` runs `docs/scripts/sign-dev-apk-test.sh` when `docs/scripts/sign-dev-apk.sh`, its test or `docs/scripts/sdk-tools.sh` changed; `signing-proof` runs `python3 .github/workflows/signing-certificates/check-signing-proof-test.py` when `.github/workflows/signing-certificates/` changed, and reads its own fixed test list `test-public-suffix-list.dat` from that folder instead of the bundled Public Suffix List; `pinned-lists` runs `.github/workflows/update-pinned-lists/update-pinned-lists-test.sh` when `.github/workflows/update-pinned-lists/` changed; `metadata-comparison` runs `docs/scripts/verification-metadata-test.sh` when `docs/scripts/compare-verification-metadata.sh` or that test changed; `metadata-push` runs `.github/workflows/build-apk/push-verification-metadata-test.sh` when the push script, that test or the comparison changed; `verification-canary` runs `.github/workflows/build-apk/verification-canary-test.sh` when `.github/workflows/build-apk/verification-canary.sh` or that test changed; `build-system-change` runs `.github/workflows/build-apk/build-system-change-test.sh` when `.github/workflows/build-apk/build-system-change.sh`, that test or the comparison changed. Every test runs when `tests.yml` or `.github/workflows/tests/` changed, on a manual run, and whenever the changed files cannot be listed. The job `tests` fails when a test job failed or was cancelled; it and the job `build` of `build-apk.yml` are the checks to require. Locally the same commands run the tests (`node --test` with Node.js 22 or later). A script that only one workflow uses lies in a folder named after that workflow, such as `.github/workflows/build-apk/`, with its test next to it; local scripts that CI also runs stay in `docs/scripts/`. The job `reviewed-versions` of `tests.yml` (spec `reviewed-versions`) fails when `gradle/libs.versions.toml` names another version of okhttp or CameraX than the one reviewed: a new okhttp is checked for non-standard cryptography, a new CameraX by repeating the *Native code* check under [Dev and release builds](#dev-and-release-builds); then the version in the job is updated in the same pull request (for a Dependabot update, in its `deps-verify/…` pull request).
+  The workflow `play-release.yml` builds the release bundle for Google Play when a GitHub release is published, in three jobs: `version` computes the version from the tag, `build` builds the unsigned bundle and checks it, and `sign` signs it with the upload key in the environment `google-play` (see [Release procedure (Google Play)](#release-procedure-google-play)). The workflow `signing-certificates.yml` checks the proof of possession of a pull request that changes `app/signing-certificates/` (see [Developer and signed builds](#developer-and-signed-builds)). The workflow `tests.yml` runs the tests of the repository's scripts and actions, each in its own job and only when its files changed (specs `ci-test-workflow`, `workflow-script-folders` and `verification-in-build-apk`). Its job `changes` checks out the full history, lists the files that the pull request or the push changed with `git diff`, and decides with `.github/workflows/tests/changes.sh` which test jobs run: `sign-action` runs `node --test .github/actions/sign/sign.test.mjs` when `.github/actions/sign/` changed; `sign-helper` runs `docs/scripts/sign-dev-apk-test.sh` when `docs/scripts/sign-dev-apk.sh`, its test or `docs/scripts/sdk-tools.sh` changed; `signing-proof` runs `python3 .github/workflows/signing-certificates/check-signing-proof-test.py` when `.github/workflows/signing-certificates/` changed, and reads its own fixed test list `test-public-suffix-list.dat` from that folder instead of the bundled Public Suffix List; `pinned-lists` runs `.github/workflows/update-pinned-lists/update-pinned-lists-test.sh` when `.github/workflows/update-pinned-lists/` changed; `metadata-comparison` runs `docs/scripts/verification-metadata-test.sh` when `docs/scripts/compare-verification-metadata.sh` or that test changed; `metadata-push` runs `.github/workflows/build-apk/push-verification-metadata-test.sh` when the push script, that test or the comparison changed; `verification-canary` runs `.github/workflows/build-apk/verification-canary-test.sh` when `.github/workflows/build-apk/verification-canary.sh` or that test changed; `build-system-change` runs `.github/workflows/build-apk/build-system-change-test.sh` when `.github/workflows/build-apk/build-system-change.sh`, that test or the comparison changed; `play-version` runs `python3 .github/workflows/play-release/version-test.py` when `.github/workflows/play-release/version.py` or that test changed; `play-bundle-check` runs `.github/workflows/play-release/check-bundle-test.sh` when `.github/workflows/play-release/check-bundle.sh` or that test changed; `sign-bundle` runs `type -P jarsigner keytool zip unzip` and `node --test .github/actions/sign-bundle/sign-bundle.test.mjs` when `.github/actions/sign-bundle/` changed, and so checks that the tools of the bundle check and of the job `sign` are on the runner image. Every test runs when `tests.yml` or `.github/workflows/tests/` changed, on a manual run, and whenever the changed files cannot be listed. The job `tests` fails when a test job failed or was cancelled; it and the job `build` of `build-apk.yml` are the checks to require. Locally the same commands run the tests (`node --test` with Node.js 22 or later). A script that only one workflow uses lies in a folder named after that workflow, such as `.github/workflows/build-apk/`, with its test next to it; local scripts that CI also runs stay in `docs/scripts/`. The job `reviewed-versions` of `tests.yml` (spec `reviewed-versions`) fails when `gradle/libs.versions.toml` names another version of okhttp or CameraX than the one reviewed: a new okhttp is checked for non-standard cryptography, a new CameraX by repeating the *Native code* check under [Dev and release builds](#dev-and-release-builds); then the version in the job is updated in the same pull request (for a Dependabot update, in its `deps-verify/…` pull request).
 
   Caching and the Gradle daemon: `build` and `build-nolog` set up Gradle with `gradle/actions/setup-gradle` and `cache-provider: basic`, the action's open-source cache, which saves and restores `~/.gradle/caches` and `~/.gradle/wrapper` in the GitHub Actions cache. The cache key is a hash of the build files, so a change to them, such as to `libs.versions.toml`, starts with an empty cache. The action's default provider, `enhanced`, loads the closed-source library `gradle-actions-caching`, which is licensed under the Gradle Technologies Terms of Use and forbids reverse engineering. No build job has a secret, and code that cannot be checked does not run in CI. Wrapper validation stays on; the dependency graph and build scans stay off, as by default. Every `./gradlew` call in both jobs runs with `--no-daemon`: Gradle forks a single-use daemon, which stops at the end of the build, so no Gradle process is left running when the later steps run. The signing jobs use no cache.
 
@@ -187,9 +187,9 @@ The stub names nobody and holds no link. How to start a fork that shows its own 
   ```
 
 - **`APPLICATION_ID`** is the app id, a build variable without a default (upstream sets `app.keltkey`). It must have two or more segments, each starting with a letter, with only letters, digits and `_`, and must not start with `localhost.`, which belongs to key-less builds. It chooses the developer build: with it, dev builds are `‹APPLICATION_ID›.dev` and unsigned, and an invalid value fails every dev build at `checkDevVariables` ("APPLICATION_ID ‹value› is not an app id: …"); without it, dev builds are key-less. A release build fails without it.
-- **Release check.** A release build (`assembleRelease`, `bundleRelease`) fails at the task `checkReleaseVariables` unless `APPLICATION_ID` is set and valid, the folder `app/signing-certificates/‹APPLICATION_ID›/` exists, and `DEVELOPER_NAME`, `DEVELOPER_EMAIL` and `LOGGING` are set. The message names every missing or invalid one: "A release build needs APPLICATION_ID, DEVELOPER_NAME, DEVELOPER_EMAIL and LOGGING. Not set: ‹names›. … See TECHNICAL.md, Developer and signed builds." A missing folder adds "APPLICATION_ID is ‹id›, but app/signing-certificates/‹id›/ does not exist. Create it with certificates.txt (see FORKING.md)." Set `LOGGING` on the command line, not in `.env`, so a dev setting there never turns a release into one with logging.
+- **Release check.** A release build (`assembleRelease`, `bundleRelease`) fails at the task `checkReleaseVariables` unless `APPLICATION_ID` is set and valid, the folder `app/signing-certificates/‹APPLICATION_ID›/` exists, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` and `LOGGING` are set, and `RELEASE_VERSION_CODE` and `RELEASE_VERSION_NAME` are set and valid. `RELEASE_VERSION_CODE` is a whole number from 1 to 2100000000 without leading zeros; `RELEASE_VERSION_NAME` has 1 to 50 letters, digits, `.`, `_` and `-` and starts with a letter or digit. The message names every missing or invalid one: "A release build needs APPLICATION_ID, DEVELOPER_NAME, DEVELOPER_EMAIL, LOGGING, RELEASE_VERSION_CODE and RELEASE_VERSION_NAME. Not set: ‹names›. … See TECHNICAL.md, Developer and signed builds." An invalid version adds "RELEASE_VERSION_CODE ‹value› is not a versionCode: a whole number from 1 to 2100000000, without leading zeros." or "RELEASE_VERSION_NAME ‹value› is not a version name: 1 to 50 letters, digits, ., _ and -, starting with a letter or digit." A missing folder adds "APPLICATION_ID is ‹id›, but app/signing-certificates/‹id›/ does not exist. Create it with certificates.txt (see FORKING.md)." Set `LOGGING` on the command line, not in `.env`, so a dev setting there never turns a release into one with logging. The workflow `play-release.yml` sets the version from the tag; locally set both on the command line, like `LOGGING`. Dev builds keep `versionCode` 2 and `versionName` 0.1.0.
 - **In GitHub,** create the repository variables `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` under *Settings › Secrets and variables › Actions › Variables*. They are configuration variables, not secrets. Pushes and manual runs require them, and so does a pull request run with `APPLICATION_ID`; a fork's pull request gets no variables and builds key-less, uploading no APK. The four keystore secrets reach only the signing jobs (see [Dev and release builds](#dev-and-release-builds)).
-- **Certificate lists.** One list per effective app id: `app/signing-certificates/‹APPLICATION_ID›.dev/certificates.txt` lists the certificates whose developer builds (`‹APPLICATION_ID›.dev`) show the policy, `app/signing-certificates/‹APPLICATION_ID›/certificates.txt` those of release builds (`‹APPLICATION_ID›`). Upstream's are `app/signing-certificates/app.keltkey.dev/certificates.txt`, holding only the dev keystore's certificate, and `app/signing-certificates/app.keltkey/certificates.txt`, for only the Play app signing certificates, empty until the first Play upload (see [Release procedure (Google Play)](#release-procedure-google-play)). A build compiles in only the list of its own effective app id, so a fork's folders have no effect on upstream's builds. One SHA-256 fingerprint per line in Play Console format (32 uppercase hex bytes separated by colons, `AB:CD:…`); lines starting with `#` are comments. A list may be empty, holding only comments: the build then compiles in an empty set and shows the stub, and for a developer build the signing steps refuse every key, naming its fingerprint. Every folder is checked in every build: a file directly in `app/signing-certificates/` (entries whose name starts with `.`, such as `.DS_Store`, are skipped), a folder not named after a valid app id, a folder without `certificates.txt` or with another file, a line in another format, a fingerprint twice in one file, or a fingerprint on both `‹X›/certificates.txt` and `‹X›.dev/certificates.txt` fails the build. A fingerprint may be in several folders otherwise. A listed certificate always comes from a keystore you create and back up, never from the default debug key; the upload key never goes on a list either. A change to a folder needs the proof of possession (below).
+- **Certificate lists.** One list per effective app id: `app/signing-certificates/‹APPLICATION_ID›.dev/certificates.txt` lists the certificates whose developer builds (`‹APPLICATION_ID›.dev`) show the policy, `app/signing-certificates/‹APPLICATION_ID›/certificates.txt` those of release builds (`‹APPLICATION_ID›`). Upstream's are `app/signing-certificates/app.keltkey.dev/certificates.txt`, holding only the dev keystore's certificate, and `app/signing-certificates/app.keltkey/certificates.txt`, for only the Play app signing certificates, empty until the first Play upload (see [Release procedure (Google Play)](#release-procedure-google-play)). A build compiles in only the list of its own effective app id, so a fork's folders have no effect on upstream's builds. One SHA-256 fingerprint per line in Play Console format (32 uppercase hex bytes separated by colons, `AB:CD:…`); lines starting with `#` are comments. A list may be empty, holding only comments: the build then compiles in an empty set and shows the stub, and for a developer build the signing steps refuse every key, naming its fingerprint. Every folder is checked in every build: a file directly in `app/signing-certificates/` (entries whose name starts with `.`, such as `.DS_Store`, are skipped), a folder not named after a valid app id, a folder without `certificates.txt` or with another file, a line in another format, a fingerprint twice in one file, or a fingerprint on both `‹X›/certificates.txt` and `‹X›.dev/certificates.txt` fails the build. A fingerprint may be in several folders otherwise. A listed certificate always comes from a keystore you create and back up, never from the default debug key; the upload key must be an RSA key, so the EC dev key above cannot be it; an RSA upload key may be on a list, but a separate upload key is recommended (see [Release procedure (Google Play)](#release-procedure-google-play)). A change to a folder needs the proof of possession (below).
 - **Build kinds.** `APPLICATION_ID` decides what a dev build is:
   - **Key-less**, without `APPLICATION_ID`: Gradle signs it with the default debug key. It has no certificate list, so it always shows the stub, and its app id and name carry the key hash ‹khash7› (see [Dev and release builds](#dev-and-release-builds)). `BuildConfig.SIGNING_KEY_ID` holds ‹khash7›. A key-less build that packaged an APK ends with the warning shown under [Emulator](#emulator).
   - **Developer**, with `APPLICATION_ID`: Gradle writes `‹APPLICATION_ID›.dev`, *KeltKey Dev*, unsigned, as `‹APPLICATION_ID›.dev-logging-unsigned.apk` or `-nolog-unsigned.apk`, with the list of `‹APPLICATION_ID›.dev/` compiled in. Android installs it only once it is signed. The signing steps, `docs/scripts/sign-dev-apk.sh` locally and the jobs `sign` and `sign-nolog` in CI, sign it only with a key on that list. They refuse an unlisted key, or any key while the list is empty, and name its fingerprint: "‹app id› is signed with ‹AA:BB:…›, which is not on app/signing-certificates/‹app id›/certificates.txt." (the helper, which deletes its signed output) or "‹app id› would be signed with ‹AA:BB:…›, which is not on app/signing-certificates/‹app id›/certificates.txt; add the fingerprint there (with its proof) or use the right key." (CI, before signing). Gradle has no unlisted build kind, because it never sees the key.
@@ -207,8 +207,8 @@ The stub names nobody and holds no link. How to start a fork that shows its own 
 | the same, signed by `docs/scripts/sign-dev-apk.sh` or CI's `sign` / `sign-nolog` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev` | KeltKey Dev | policy | no |
 | the same, key not on that list (also: the list is empty) | — | — | — | not signed: the signing step refuses and names the fingerprint | — |
 | `APPLICATION_ID` invalid, or `app/signing-certificates/‹APPLICATION_ID›.dev/` missing | — | — | — | no dev build | — |
-| release | upload key (later release change) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
-| release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` or `LOGGING`, or without the folder `‹APPLICATION_ID›/` | — | — | — | no build | — |
+| release | upload key, by the job `sign` of `play-release.yml` (`jarsigner`) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
+| release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `LOGGING`, `RELEASE_VERSION_CODE` or `RELEASE_VERSION_NAME`, or without the folder `‹APPLICATION_ID›/` | — | — | — | no build | — |
 | first key-less run without `debug.keystore` | — | — | — | no build; the keystore now exists | — |
 
 Whose name the policy shows follows from the developer variables, not from the key: a build signed with an own, listed certificate shows whatever `DEVELOPER_NAME` it was built with. A foreign build with its own certificate added and the maintainer's name is therefore possible; it is a deliberate act, documented by the changed list and their signature.
@@ -217,30 +217,151 @@ Whose name the policy shows follows from the developer variables, not from the k
 
 ## Release procedure (Google Play)
 
-Building and signing the release bundle is defined by a later release change, which runs in CI. That change must meet these requirements:
+The workflow `play-release.yml` builds and signs the bundle for Google Play when a GitHub release is published (spec
+`play-release-build`). It never runs on a push, a pull request, a schedule or by hand. The release's tag decides what
+it builds:
 
-- The release build gets `DEVELOPER_NAME` and `DEVELOPER_EMAIL` from the repository variables (`vars.*`) and fails without them.
-- It sets `LOGGING` on the command line: `LOGGING=off` for the release, `LOGGING=on` for a diagnostic build; it fails without it.
-- It is signed with the upload key, which never goes on the release list.
-- `versionCode` increases for every upload, including the re-upload of step 4 below.
-- The upload order below applies.
-- A **diagnostic build** is a release build of the same commit with `LOGGING=on`: the same app id and signing, delivered only through a Google Play testing track of its own, never to production (release-without-logging M4).
-- A diagnostic build has a higher `versionCode` than the release it is built from and a lower one than the next release; a proposal is `versionCode = version × 100 + n`, the release with `n = 0`, its diagnostic builds and re-uploads with `n ≥ 1`, all sharing the `versionName` (M5a).
-- Diagnostic builds go to their own testing track with their own tester list (M5b).
-- The closed test before production (12 testers, 14 days) uses the normal release build, and its testers are never on the diagnostic track, because a user on several tracks gets the highest `versionCode` (M5c).
+- **`vX.Y.Z`** (each part 0 to 99, without leading zeros) is a **release**. The tagged commit must be on `main`, or
+  the run fails. It builds with `LOGGING=off`, `versionName` `X.Y.Z` and `versionCode` `(X·10000 + Y·100 + Z)·100`:
+  `v1.2.3` is 1020300. `v0.0.0` fails, because its `versionCode` would be 0.
+- **`diagnostic-N`** (N from 1, without leading zeros; the next unused number, which only names the build) is a
+  **diagnostic build** of any commit on any branch. It builds with `LOGGING=on`, `versionName` `diagnostic-N` and
+  `versionCode` = the newest release's `versionCode` + n. The newest release is the GitHub release with a tag
+  `vX.Y.Z` published most recently before this one (none: 0). n counts the GitHub releases with a tag `diagnostic-*`
+  published after it, this one included. Only GitHub releases published up to this one count, so a re-run gives the
+  same `versionCode`. More than 99 fails. Example, in publish order: `v1.2.3` 1020300, `diagnostic-1` 1020301,
+  `diagnostic-2` 1020302, `v1.2.4` 1020400, `diagnostic-3` 1020401.
+- Any other tag fails the run.
 
-Until that change exists, steps 2–6 cannot be carried out, and the release list stays empty, so a release build shows the stub.
+"Published" means the GitHub release, not Google Play. The order is that of the GitHub releases' publish times. Drafts
+do not count, the *pre-release* flag is ignored, and a GitHub release whose tag has another form counts for nothing. A
+release tag is not compared with earlier ones, so a lower version after a higher one builds.
 
-**Before each release:** check that the pinned lists are current: the last run of the workflow *update-pinned-lists* is green and no branch `list-update/pinned-lists` waits. Otherwise merge its pull request first (see [Updating the privileged-browser list](#updating-the-privileged-browser-list)).
+**Assumption: every release is uploaded to Google Play before the next diagnostic build.** A diagnostic build gets a
+`versionCode` above the newest release's. A release that reaches Play only after diagnostic builds made after it has
+a lower `versionCode` than they, and testers who installed one of them do not get it: Play gives each user the
+highest `versionCode` of their tracks.
 
-1. The app is not yet in Play Console, so no app signing key exists yet.
-2. Upload a bundle to a **draft** release on the internal testing track; neither send it for review nor roll it out.
-3. Copy every app signing SHA-256 fingerprint Play Console shows under *Protected with Play › Play Store protection › Manage Play app signing*, *App signing key certificate*: one per signing scheme Play shows (for a new app with hybrid signing, classical and ML-DSA). Never copy the *Upload key certificate*.
-4. Publish the proof for them, one entry `app.keltkey=‹fingerprint›` per fingerprint in the TXT record `_keltkey-signing.keltkey.app` (see *Proof of possession* under [Developer and signed builds](#developer-and-signed-builds)); then add them to `app/signing-certificates/app.keltkey/certificates.txt` in a pull request, build again with a higher `versionCode` (an uploaded `versionCode` cannot be reused) and replace the bundle in the draft.
-5. Roll out the replaced bundle to internal testers only, then install it from the internal testing track (not internal app sharing, which uses a different key and shows the stub) and check that the policy, not the stub, appears: device checks 286 and 287 in the [tests log](TESTS.md).
+The run has three jobs. `version` computes the version from the tag, checks that a release tag is on `main` and shows
+the result in its summary. `build` builds the bundle with `./gradlew --no-daemon bundleRelease`, unsigned, with
+`APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` from the repository variables, `LOGGING` and the version from
+`version`, and without the Gradle cache. It checks that the bundle carries that app id and version. `sign` signs it
+with the upload key. It runs in the environment `google-play`, only for a tag `v*` or `diagnostic-*` and only after
+the maintainer approves it. It checks out nothing and runs no Gradle. It signs with `jarsigner` of the runner's JDK
+(`-sigalg SHA256withRSA -digestalg SHA-256`) through the repository's action `.github/actions/sign-bundle`. It checks
+that the bundle has exactly one signer, the upload certificate. Its summary shows the version and the upload
+certificate's SHA-256, and the action's post step removes the keystore. The result is the artifact
+`keltkey-play-‹versionName›` with `‹APPLICATION_ID›-‹versionName›.aab`, kept for 30 days, which you upload to Google
+Play by hand. The workflow attaches nothing to the GitHub release and uploads nothing to Google Play.
+
+Tracks: diagnostic builds go only to a testing track of their own with their own tester list, never to production
+(release-without-logging M4, M5b). The closed test before production (12 testers, 14 days) uses releases, and its
+testers are never on the diagnostic track, because a user on several tracks gets the highest `versionCode`
+(release-without-logging M5c).
+
+### One-time setup
+
+1. **Create the upload keystore** on your computer, outside the repository:
+
+   ```sh
+   keytool -genkeypair -v -keystore keltkey-upload.p12 -storetype PKCS12 -alias upload \
+     -keyalg RSA -keysize 4096 -validity 10000          # asks for the passphrase and your name
+   keytool -list -v -keystore keltkey-upload.p12 -alias upload | grep 'SHA256:'   # the upload certificate
+   base64 -w0 keltkey-upload.p12                       # Linux: the value of PLAY_UPLOAD_KEYSTORE_BASE64
+   base64 < keltkey-upload.p12                         # macOS: the same value
+   ```
+
+   In PKCS12 the key password is the passphrase. Back up the file and its passphrase in two places of your own, for
+   example an encrypted offline copy and a password manager; never commit either. If the key is lost, Play Console
+   lets you request a reset of the upload key; Google keeps the app signing key, but no upload is possible until the
+   reset. The upload key must be an RSA key: `sign` signs with `SHA256withRSA`, so the EC key of [Developer
+   and signed builds](#developer-and-signed-builds) cannot be used. A separate upload key is recommended; nothing
+   compares the upload certificate with the certificate lists, so an RSA key that is also on a list still signs.
+2. **Create the environment `google-play`** under *Settings › Environments › New environment*:
+   - *Required reviewers*: on, with yourself. Leave *Prevent self-review* off, or you cannot approve your own runs.
+     Turn *Allow administrators to bypass configured protection rules* off, so every run waits for the approval.
+   - *Deployment branches and tags*: *Selected branches and tags*; add the rules *Tag* `v*` and *Tag*
+     `diagnostic-*`, and no branch rule.
+   - *Environment secrets*: `PLAY_UPLOAD_KEYSTORE_BASE64` (the one-line Base64 of step 1),
+     `PLAY_UPLOAD_KEYSTORE_PASSWORD` and `PLAY_UPLOAD_KEY_ALIAS` (`upload`). Never as repository secrets, which
+     every workflow could reference.
+3. **Create a tag ruleset** under *Settings › Rules › Rulesets › New ruleset › New tag ruleset*: name `release tags`,
+   *Enforcement status* *Active*; *Bypass list*: yourself, as the role *Repository admin* if you are the only admin
+   (otherwise a team that holds only you), *Always allow*; *Target tags*: *Include by pattern* `v*` and
+   `diagnostic-*`; rules *Restrict creations*, *Restrict updates* and *Restrict deletions*. Then only you can create,
+   move or delete these tags, also through a GitHub release that creates its tag.
+4. **Check the repository variables** `APPLICATION_ID` (`app.keltkey`), `DEVELOPER_NAME` and `DEVELOPER_EMAIL` (see
+   [Developer and signed builds](#developer-and-signed-builds)).
+
+**Before each release:** check that the pinned lists are current: the last run of the workflow *update-pinned-lists*
+is green and no branch `list-update/pinned-lists` waits. Otherwise merge its pull request first (see [Updating the
+privileged-browser list](#updating-the-privileged-browser-list)).
+
+### Each release or diagnostic build
+
+1. For a release, the commit is on `main` and its `build` is green. For a diagnostic build, push its branch.
+2. *Releases › Draft a new release*: *Choose a tag*, type the new tag (`vX.Y.Z`, or `diagnostic-N` with the next
+   unused N) and choose *Create new tag on publish*; *Target*: `main` for a release, the branch or commit for a
+   diagnostic build; *Publish release*. The commit must contain `play-release.yml`, or no run starts.
+3. *Actions › play-release*, the run of this release: the summary of `version` shows the `versionName` and
+   `versionCode`. When `build` has passed, the run waits at `sign`: *Review deployments*, tick `google-play`,
+   *Approve and deploy*. Approve within a day: the unsigned bundle is kept for one day; after that, *Re-run all
+   jobs*.
+4. When `sign` has passed, download the artifact `keltkey-play-‹versionName›` from the run's page and unzip it. The
+   summary of `sign` shows the upload certificate's SHA-256; it equals the *Upload key certificate* in Play Console.
+   Because the alias `upload` is a secret, the log of `sign` shows every lowercase "upload" as `***`.
+5. Play Console, on the track: *Create new release*, upload `‹APPLICATION_ID›-‹versionName›.aab`, then roll it out as
+   the track needs. A release goes to internal testing, the closed test and production; a diagnostic build only to
+   its own testing track.
+
+### When a run fails
+
+The GitHub release stays published; the workflow cannot tell that its run failed. A run fails when the release build
+fails (`build-apk.yml` builds release bundles only on pull requests that change the build system, so R8 or
+`checkReleaseNoLogging` can fail here first), when a variable or a secret is missing or wrong, when the approval is
+rejected or not given within 30 days, when GitHub or a download fails, or when the tag is wrong (another form, a release tag not on `main`, more than 99
+diagnostic builds).
+
+- **Setup and transient failures:** fix the cause, then *Re-run all jobs* or *Re-run failed jobs*. A re-run gets the
+  same `versionCode`.
+- A run can be re-run only within 30 days of its start. After that, and when the approval was not given within 30
+  days, publish a new GitHub release with a new tag.
+- **Code or tag problems:** publish a new GitHub release with a new tag, such as `v1.2.5` after a failed `v1.2.4`.
+- **Never delete a published GitHub release, and never turn one back into a draft and publish it again.** Either
+  changes the counting, and a re-run or a later diagnostic build could repeat a `versionCode` Play already has, which
+  Play refuses.
+- **A release whose run failed still counts as the newest release** for later diagnostic builds. That is harmless:
+  their `versionCode`s are above everything in Play and below the next release.
+- **A release tag with a wrong future version** (such as `v9.0.0` instead of `v1.2.4`): do not approve its run, or
+  reject it, and publish the correct release; a lower version after a higher one builds. Diagnostic builds made while
+  the wrong release was the newest get its `versionCode` as their base: never upload them to Play. After such a tag,
+  publish the correct release first, then new diagnostic builds.
+- **A release whose tagged commit has no `play-release.yml`** starts no run, but it still counts.
+
+### The first upload
+
+The app is not yet in Play Console, so no app signing key exists yet.
+
+1. Publish the release `v0.0.1` on `main` and download its bundle (`versionCode` 100), as above.
+2. Upload it to a **draft** release on the internal testing track; neither send it for review nor roll it out. This
+   upload sets up Play app signing and registers the upload key: check that the *Upload key certificate* SHA-256
+   equals the one in the summary of `sign`.
+3. Copy every app signing SHA-256 fingerprint Play Console shows under *Protected with Play › Play Store protection ›
+   Manage Play app signing*, *App signing key certificate*: one per signing scheme Play shows (for a new app with
+   hybrid signing, classical and ML-DSA). Never copy the *Upload key certificate*.
+4. Publish the proof for them, one entry `app.keltkey=‹fingerprint›` per fingerprint in the TXT record
+   `_keltkey-signing.keltkey.app` (see *Proof of possession* under [Developer and signed
+   builds](#developer-and-signed-builds)); then add them to `app/signing-certificates/app.keltkey/certificates.txt` in
+   a pull request and merge it.
+5. Publish the release `v0.1.0` on `main` after that merge (`versionCode` 10000), so that its bundle has the list. In
+   the internal testing draft, replace the bundle of `v0.0.1` with that of `v0.1.0`; `v0.0.1` is never rolled out.
+   Roll it out to internal testers only, then install it from the internal testing track (not internal app sharing,
+   which uses a different key and shows the stub) and check that the policy, not the stub, appears: device checks
+   286 and 287 in the [tests log](TESTS.md).
 6. Then send for review and roll out to the next track.
 
-Google Play accepts the privacy policy as text within the app; the Play Console field for the privacy policy link takes the website's URL.
+Google Play accepts the privacy policy as text within the app; the Play Console field for the privacy policy link
+takes the website's URL.
 
 ## Behaviour reference
 
@@ -464,6 +585,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | Dependency-verification metadata in build-apk.yml | `verification-in-build-apk` |
 | — | Reviewed versions of okhttp and CameraX | `reviewed-versions` |
 | — | Code scanning with CodeQL, advanced setup | `codeql-advanced` |
+| — | CI release build for Google Play | `play-release-build` |
 
 ## Third-party components
 

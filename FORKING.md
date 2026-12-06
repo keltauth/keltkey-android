@@ -78,6 +78,8 @@ In your fork, under *Settings › Secrets and variables › Actions*:
 
 Until the three variables are set, every push and manual run fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See FORKING.md.", and a pull request from a branch of your fork fails there too when `APPLICATION_ID` is set but `DEVELOPER_NAME` or `DEVELOPER_EMAIL` is not. Until the four secrets are set, the signing jobs `sign` and `sign-nolog` fail on pushes and manual runs with "Missing repository secrets: ‹names›. See FORKING.md."; on pull requests they skip signing with a notice.
 
+To publish to Google Play, create your own upload keystore, the environment `google-play` and the tag ruleset as in the [release procedure](TECHNICAL.md#release-procedure-google-play) of TECHNICAL.md. Without them, publishing a GitHub release in your fork fails in the job `sign` of `play-release.yml`. The upload key must be an RSA key, so the EC key of step 4 (*Create your own keystore*) cannot be used; a separate upload key is recommended.
+
 ## 8. Sign your builds
 
 With `APPLICATION_ID` set, `./gradlew assembleDev` writes the unsigned `app/build/outputs/apk/dev/‹APPLICATION_ID›.dev-logging-unsigned.apk` (`-nolog-unsigned.apk` with `LOGGING=off`), which Android does not install. Sign it with the helper:
@@ -101,8 +103,8 @@ In Android Studio, the shared run configurations *Phone, …* and *Emulator, …
 | the same, signed by `docs/scripts/sign-dev-apk.sh` or CI's `sign` / `sign-nolog` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev` | KeltKey Dev | policy | no |
 | the same, key not on that list (also: the list is empty) | — | — | — | not signed: the signing step refuses and names the fingerprint | — |
 | `APPLICATION_ID` invalid, or `app/signing-certificates/‹APPLICATION_ID›.dev/` missing | — | — | — | no dev build | — |
-| release | upload key (later release change) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
-| release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL` or `LOGGING`, or without the folder `‹APPLICATION_ID›/` | — | — | — | no build | — |
+| release | upload key, by the job `sign` of `play-release.yml` (`jarsigner`) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
+| release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `LOGGING`, `RELEASE_VERSION_CODE` or `RELEASE_VERSION_NAME`, or without the folder `‹APPLICATION_ID›/` | — | — | — | no build | — |
 | first key-less run without `debug.keystore` | — | — | — | no build; the keystore now exists | — |
 
 ‹khash7› is the key hash, the first 7 hex characters of the signing certificate's SHA-256; ‹n› is the pull request number.

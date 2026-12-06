@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
-# verification-in-build-apk M8, T10) and writes sign-action, sign-helper, signing-proof, pinned-lists,
-# metadata-comparison, metadata-push, verification-canary and build-system-change, each true|false, to GITHUB_OUTPUT.
+# verification-in-build-apk M8, T10; play-release-build T13) and writes sign-action, sign-helper, signing-proof,
+# pinned-lists, metadata-comparison, metadata-push, verification-canary, build-system-change, play-version,
+# play-bundle-check and sign-bundle, each true|false, to GITHUB_OUTPUT.
 #
 # Environment: GITHUB_EVENT_NAME and GITHUB_OUTPUT are set by the runner. BEFORE and AFTER are set by the step
 # "List the changed files" in tests.yml from github.event.before and github.event.after (the push event's payload);
@@ -97,6 +98,25 @@ if grep -qE 'gradle/libs\.versions\.toml$' <<< "$paths"; then
   reviewed_versions=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\n' \
+# play-version
+play_version=$all
+if grep -qE '\.github/workflows/play-release/version(-test)?\.py$' <<< "$paths"; then
+  play_version=true
+fi
+
+# play-bundle-check
+play_bundle_check=$all
+if grep -qE '\.github/workflows/play-release/check-bundle(-test)?\.sh$' <<< "$paths"; then
+  play_bundle_check=true
+fi
+
+# sign-bundle
+sign_bundle=$all
+if grep -qE '\.github/actions/sign-bundle/' <<< "$paths"; then
+  sign_bundle=true
+fi
+
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nplay-version=%s\nplay-bundle-check=%s\nsign-bundle=%s\n' \
   "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
-  "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" | tee -a "$GITHUB_OUTPUT"
+  "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" \
+  "$play_version" "$play_bundle_check" "$sign_bundle" | tee -a "$GITHUB_OUTPUT"

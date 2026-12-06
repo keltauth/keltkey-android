@@ -60,7 +60,8 @@ Nothing here is committable: the SDK and the Gradle home live outside the repo, 
 ```
 
 The dev build without logging: `LOGGING=off ./gradlew --no-daemon assembleDev`. Release builds need `LOGGING=off`
-(or `on`) with the release variables `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL`.
+(or `on`) with the release variables `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` and `RELEASE_VERSION_CODE`
+and `RELEASE_VERSION_NAME`.
 
 Use `--no-daemon`. Verified working in this sandbox with AGP 9.4.1, Gradle 9.8.1, JDK 25,
 platform `android-37.1` and build-tools `37.0.0`: `assembleDev` reaches `BUILD SUCCESSFUL`
