@@ -1,0 +1,99 @@
+name: codeql
+
+# CodeQL code scanning, advanced setup (codeql-advanced M1). The default setup stays off: its autobuild runs Gradle
+# with dependency verification off, which settings.gradle.kts refuses (dependency-verification M21). No secret, no
+# variable (codeql-advanced M4). Not a required check.
+on:
+  push:
+    branches: [main]
+  # Never pull_request_target (signed-build-policy M12; codeql-advanced M6).
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 3"   # Wednesdays, 04:17 UTC (T5)
+  workflow_dispatch:
+
+# Each job sets its own permissions (M7).
+permissions: {}
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # actions and python need no build (M2; T1, T7).
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          tools: linked   # the CodeQL bundle of this commit (T2)
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  # The key-less dev build under CodeQL's tracing, set up like build-apk.yml's job build (M2-M4; T1-T4, T7).
+  analyze-java-kotlin:
+    name: Analyze (java-kotlin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      BUILD_TOOLS_VERSION: "37.0.0"          # as in build-apk.yml's job build (M2); change both together
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
+
+      # basic, as in build-apk.yml: the open-source cache, no proprietary caching library.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+
+      # Before the first Gradle call: every JVM the build starts gets CodeQL's agent (T3).
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          tools: linked   # the CodeQL bundle of this commit (T2)
+          languages: java-kotlin
+          build-mode: manual
+
+      # Key-less (M4; fork-ready-builds M11): the build takes its app id from the debug keystore this creates.
+      - name: Prepare the debug keystore
+        run: ./gradlew --no-daemon prepareDebugKeystore
+
+      # The key-less dev build with logging, strictly verified: no verification option anywhere (M2, M3).
+      - name: Build the dev build
+        env:
+          LOGGING: "on"
+        run: ./gradlew --no-daemon assembleDev
+
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: /language:java-kotlin
