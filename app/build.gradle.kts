@@ -15,6 +15,8 @@ import app.keltkey.buildlogic.normalised
 import app.keltkey.buildlogic.originalLicenses
 import app.keltkey.buildlogic.readArchiveEntries
 import app.keltkey.buildlogic.readCertificateFolders
+import app.keltkey.buildlogic.releaseVersionCodeProblem
+import app.keltkey.buildlogic.releaseVersionNameProblem
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.BuiltArtifactsLoader
@@ -92,6 +94,16 @@ if (loggingVariable != null && loggingVariable != "on" && loggingVariable != "of
 val devLogging: Boolean = loggingVariable != "off"
 val releaseLogging: Boolean = loggingVariable == "on"
 
+// The release version (play-release-build M5, T6): from the environment, for release builds only. Dev builds keep
+// defaultConfig's versionCode and versionName; a release build fails without both (checkReleaseVariables). The rules
+// are in buildSrc's ReleaseVersion.kt.
+val releaseVersionCodeVariable: String? = buildVariable("RELEASE_VERSION_CODE")
+val releaseVersionNameVariable: String? = buildVariable("RELEASE_VERSION_NAME")
+val releaseVersionCodeInvalid: String? = releaseVersionCodeVariable?.let(::releaseVersionCodeProblem)
+val releaseVersionNameInvalid: String? = releaseVersionNameVariable?.let(::releaseVersionNameProblem)
+val releaseVersionCode: Int? = releaseVersionCodeVariable?.takeIf { releaseVersionCodeInvalid == null }?.toInt()
+val releaseVersionName: String? = releaseVersionNameVariable?.takeIf { releaseVersionNameInvalid == null }
+
 // The certificate lists (signed-build-policy M6, M8, T3; post-build-signing M4–M7, T4): one folder per effective app
 // id under app/signing-certificates/, each holding only certificates.txt. Every folder is checked in every build; a
 // broken one is a source error. Entries whose name starts with "." (such as .DS_Store) are skipped. Each
@@ -114,23 +126,36 @@ val certificateLists: Map<String, List<String>> = run {
     }
 }
 
-// fork-ready-builds T5; signed-build-policy M10; release-without-logging M23; post-build-signing T3: a release build
-// exists only for the Play upload, so it needs a valid APPLICATION_ID with its list folder, both developer variables
-// and LOGGING.
+// fork-ready-builds T5; signed-build-policy M10; release-without-logging M23; post-build-signing T3;
+// play-release-build M5: a release build exists only for the Play upload, so it needs a valid APPLICATION_ID with its
+// list folder, both developer variables, LOGGING and a valid RELEASE_VERSION_CODE and RELEASE_VERSION_NAME.
 val checkReleaseVariables = tasks.register("checkReleaseVariables") {
     group = "verification"
     description = "Fails a release build without a valid APPLICATION_ID and its list folder, DEVELOPER_NAME, " +
-        "DEVELOPER_EMAIL and LOGGING (fork-ready-builds T5; signed-build-policy M10; release-without-logging M23; " +
-        "post-build-signing T3)."
+        "DEVELOPER_EMAIL, LOGGING and a valid RELEASE_VERSION_CODE and RELEASE_VERSION_NAME (fork-ready-builds T5; " +
+        "signed-build-policy M10; release-without-logging M23; post-build-signing T3; play-release-build M5)."
     val missing = listOfNotNull("APPLICATION_ID".takeIf { applicationIdVariable == null }) + developerMissing +
-        listOfNotNull("LOGGING".takeIf { loggingVariable == null })
+        listOfNotNull("LOGGING".takeIf { loggingVariable == null }) +
+        listOfNotNull(
+            "RELEASE_VERSION_CODE".takeIf { releaseVersionCodeVariable == null },
+            "RELEASE_VERSION_NAME".takeIf { releaseVersionNameVariable == null },
+        )
     val invalid = applicationIdProblem
     val folder = validApplicationId?.let { missingReleaseFolder(it, certificateLists) }
+    val codeInvalid = releaseVersionCodeInvalid
+    val nameInvalid = releaseVersionNameInvalid
     doLast {
-        if (missing.isNotEmpty() || invalid != null || folder != null) {
-            val problems = listOfNotNull(missing.takeIf { it.isNotEmpty() }?.let { "Not set: " + it.joinToString(", ") + "." }, invalid, folder)
+        if (missing.isNotEmpty() || invalid != null || folder != null || codeInvalid != null || nameInvalid != null) {
+            val problems = listOfNotNull(
+                missing.takeIf { it.isNotEmpty() }?.let { "Not set: " + it.joinToString(", ") + "." },
+                invalid,
+                folder,
+                codeInvalid,
+                nameInvalid,
+            )
             throw GradleException(
-                "A release build needs APPLICATION_ID, DEVELOPER_NAME, DEVELOPER_EMAIL and LOGGING. " + problems.joinToString(" ") +
+                "A release build needs APPLICATION_ID, DEVELOPER_NAME, DEVELOPER_EMAIL, LOGGING, RELEASE_VERSION_CODE " +
+                    "and RELEASE_VERSION_NAME. " + problems.joinToString(" ") +
                     " See TECHNICAL.md, Developer and signed builds.",
             )
         }
@@ -256,6 +281,8 @@ android {
         applicationId = validApplicationId ?: RELEASE_PLACEHOLDER
         minSdk = 34
         targetSdk = 37
+        // The dev builds' version; release builds take theirs from RELEASE_VERSION_CODE and RELEASE_VERSION_NAME
+        // (play-release-build M5).
         versionCode = 2
         versionName = "0.1.0"
         // signed-build-policy M1, M19, T3: empty when unset or local.
@@ -353,6 +380,14 @@ androidComponents.onVariants { variant ->
     } else {
         // Only the list of the effective app id APPLICATION_ID (signed-build-policy M7; post-build-signing M4).
         policyCertificates = releaseCertificates
+        // play-release-build M5, T6: the release's version; without a valid one checkReleaseVariables fails before
+        // anything is packaged, and defaultConfig's values stay.
+        if (releaseVersionCode != null && releaseVersionName != null) {
+            variant.outputs.forEach { output ->
+                output.versionCode.set(releaseVersionCode)
+                output.versionName.set(releaseVersionName)
+            }
+        }
     }
     variant.resValues.put(variant.makeResValueKey("string", "app_name"), ResValue(appName, null))
     variant.buildConfigFields?.put("POLICY_CERTIFICATES", BuildConfigField("String", javaString(policyCertificates), null))

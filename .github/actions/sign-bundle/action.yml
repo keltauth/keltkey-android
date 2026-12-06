@@ -1,0 +1,28 @@
+# Signs the release bundle in the job sign of play-release.yml (play-release-build M5, M16). Node.js built-ins only.
+# Reads unsigned/app-release.aab in the workspace and writes signed/‹APPLICATION_ID›-‹VERSION_NAME›.aab.
+name: Sign the release bundle
+description: Signs the unsigned release bundle with the upload key and checks its signature (play-release-build M5).
+inputs:
+  APPLICATION_ID:
+    description: vars.APPLICATION_ID; names the signed file
+    required: true
+  VERSION_CODE:
+    description: The versionCode of the job version, for the summary
+    required: true
+  VERSION_NAME:
+    description: The versionName of the job version; names the signed file
+    required: true
+  PLAY_UPLOAD_KEYSTORE_BASE64:
+    description: secrets.PLAY_UPLOAD_KEYSTORE_BASE64 of the environment google-play
+    required: false
+  PLAY_UPLOAD_KEYSTORE_PASSWORD:
+    description: secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD of the environment google-play
+    required: false
+  PLAY_UPLOAD_KEY_ALIAS:
+    description: secrets.PLAY_UPLOAD_KEY_ALIAS of the environment google-play
+    required: false
+runs:
+  using: node24
+  main: sign-bundle.mjs
+  post: post.mjs
+  post-if: always()

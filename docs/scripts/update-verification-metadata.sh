@@ -98,7 +98,8 @@ LOGGING=off gradle assembleDev
 if [ "$mode" = verify ]; then cp app/build/outputs/apk/dev/*-nolog*.apk "$apks/nolog/"; fi
 # An unsigned release build; app.keltkey has its list folder, so checkReleaseVariables and the list checks pass.
 LOGGING=off APPLICATION_ID=app.keltkey DEVELOPER_NAME="Dependency verification" \
-  DEVELOPER_EMAIL=placeholder@example.invalid gradle assembleRelease bundleRelease
+  DEVELOPER_EMAIL=placeholder@example.invalid RELEASE_VERSION_CODE=1 RELEASE_VERSION_NAME=0.0.0 \
+  gradle assembleRelease bundleRelease
 
 # 4.5. aapt2 for all three systems (M3, T3). The write runs: every aapt2 version that lacks one of the three jars.
 # The strict runs: every aapt2 version the file lists, so a missing or wrong jar of any system fails.

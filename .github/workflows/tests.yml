@@ -31,6 +31,9 @@ jobs:
       verification-canary: ${{ steps.changes.outputs.verification-canary }}
       build-system-change: ${{ steps.changes.outputs.build-system-change }}
       reviewed-versions: ${{ steps.changes.outputs.reviewed-versions }}
+      play-version: ${{ steps.changes.outputs.play-version }}
+      play-bundle-check: ${{ steps.changes.outputs.play-bundle-check }}
+      sign-bundle: ${{ steps.changes.outputs.sign-bundle }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -192,11 +195,61 @@ jobs:
           grep -qx 'okhttp = "5.5.1"' gradle/libs.versions.toml || { echo "::error::okhttp changed: check it for non-standard cryptography (reviewed-versions M1), then update the version here"; exit 1; }
           grep -qx 'camerax = "1.7.0"' gradle/libs.versions.toml || { echo "::error::CameraX changed: repeat the Native code check in TECHNICAL.md (reviewed-versions M2), then update the version here"; exit 1; }
 
+  # The version computation's test (play-release-build T13).
+  play-version:
+    needs: changes
+    if: needs.changes.outputs.play-version == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the version computation
+        run: python3 .github/workflows/play-release/version-test.py
+
+  # The bundle check's test with a stub aapt2 (play-release-build T13).
+  play-bundle-check:
+    needs: changes
+    if: needs.changes.outputs.play-bundle-check == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the bundle check
+        run: .github/workflows/play-release/check-bundle-test.sh
+
+  # The bundle signing action's tests (play-release-build T13), on the runner image's Node.js. type -P checks, without
+  # setup-java, that the tools of the job sign of play-release.yml and of its bundle check are on the runner image
+  # (play-release-build §15 F4, F7).
+  sign-bundle:
+    needs: changes
+    if: needs.changes.outputs.sign-bundle == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the bundle signing action
+        run: type -P jarsigner keytool zip unzip && node --version && node --test .github/actions/sign-bundle/sign-bundle.test.mjs
+
   # A required check, with build of build-apk.yml (ci-test-workflow M5, verification-in-build-apk M2): fails when a
   # job it needs failed or was cancelled; a test job that was skipped because its files did not change is fine.
   tests:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
-      verification-canary, build-system-change, reviewed-versions]
+      verification-canary, build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
