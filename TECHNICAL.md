@@ -17,7 +17,7 @@ You need either **Android Studio** (latest stable) or **JDK 17+ plus the Android
   ./gradlew lintDevDebug              # runs lint
   ```
 
-  Unit tests and lint run only on the dev build with logging (see [Dev and release builds](#dev-and-release-builds)). Both dev builds write to the same folder, so the second build deletes the first one's APK; copy it out first if you need both. The build variables can be kept in a `.env` file (start from [`.env.example`](.env.example)) and loaded with `dotenvx run -- ./gradlew …`. A variable set on the command line wins over the file, so a release build sets `LOGGING` there: `LOGGING=off dotenvx run -- ./gradlew bundleRelease`.
+  Unit tests and lint run only on the dev build with logging (see [Dev and release builds](#dev-and-release-builds)). Both dev builds write to the same folder, so the second build deletes the first one's APK; copy it out first if you need both. The build variables can be kept in a `.env` file (start from [`.env.example`](.env.example)) and loaded with `dotenvx run -- ./gradlew …`. A variable set on the command line wins over the file, so a release build sets `LOGGING`, `RELEASE_VERSION_CODE` and `RELEASE_VERSION_NAME` there: `LOGGING=off RELEASE_VERSION_CODE=10000 RELEASE_VERSION_NAME=0.1.0 dotenvx run -- ./gradlew bundleRelease`.
 
 The two small test apps that some device checks need (a probe app that asks for passkeys silently, and an app that occupies Keystore operation slots) are in [`tools/test-apps/`](tools/test-apps/README.md), outside the app build: the root `settings.gradle.kts`, the CI workflow and the release builds never build them. [`tools/test-apps/README.md`](tools/test-apps/README.md) says how to build and install them (spec `app-check-on-use` M13).
 

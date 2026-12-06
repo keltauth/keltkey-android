@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
 # verification-in-build-apk M8, T10; play-release-build T13) and writes sign-action, sign-helper, signing-proof,
-# pinned-lists, metadata-comparison, metadata-push, verification-canary, build-system-change, play-version,
-# play-bundle-check and sign-bundle, each true|false, to GITHUB_OUTPUT.
+# pinned-lists, metadata-comparison, metadata-push, verification-canary, build-system-change, reviewed-versions,
+# play-version, play-bundle-check and sign-bundle, each true|false, to GITHUB_OUTPUT.
 #
 # Environment: GITHUB_EVENT_NAME and GITHUB_OUTPUT are set by the runner. BEFORE and AFTER are set by the step
 # "List the changed files" in tests.yml from github.event.before and github.event.after (the push event's payload);

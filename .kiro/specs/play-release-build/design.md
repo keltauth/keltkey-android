@@ -938,6 +938,9 @@ takes the website's URL.
 
 ### 11.2 `TECHNICAL.md`, other sections
 
+- *Building*: the sentence on the command line winning over `.env` names `LOGGING`, `RELEASE_VERSION_CODE` and
+  `RELEASE_VERSION_NAME`, and its example becomes
+  `LOGGING=off RELEASE_VERSION_CODE=10000 RELEASE_VERSION_NAME=0.1.0 dotenvx run -- ./gradlew bundleRelease`.
 - *Dev and release builds*:
   - The build table's rows *Play without logging* and *Play with logging*: the column *Automated CI checks* becomes
     "the workflow `play-release.yml` for a tag `vX.Y.Z`: the main check, `checkReleaseNoLogging`, the bundle check and
@@ -972,6 +975,8 @@ publishing a GitHub release in the fork fails in `sign`. The upload key must be 
 
 ### 11.4 `.env.example` and `.kiro/steering/keltkey-build-env.md`
 
+- `.env.example`, *Logging*: the example command `(LOGGING=off dotenvx run -- ./gradlew bundleRelease)` becomes
+  `(see Release version below for the full command)`.
 - `.env.example` gets a group after *Logging*:
 
   ```
