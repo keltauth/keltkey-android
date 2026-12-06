@@ -14,7 +14,7 @@ release's tag decides what it builds. A tag `vX.Y.Z` builds a release from `main
 the tag and from the order in which GitHub releases were published. Gradle gets the version from the environment and
 builds the Android App Bundle unsigned. A separate job, the only one with the upload key, signs the bundle with
 `jarsigner`. It runs in the GitHub environment `google-play`, which only the maintainer can approve. The signed
-bundle is an artifact of the run. The maintainer uploads it to Google Play by hand.
+bundle is an artifact of the run, which the maintainer uploads to Google Play by hand.
 
 `TECHNICAL.md` gets a new *Release procedure (Google Play)*: the maintainer's one-time setup, the steps for each
 release, what to do when a run fails, and the first upload. The first upload is a throwaway draft `v0.0.1` that
@@ -107,9 +107,11 @@ the authority.
 
 ### Requirement 5: The result (M8)
 
-1. A run that passes SHALL upload the signed bundle `‹APPLICATION_ID›-‹versionName›.aab` as the artifact
-   `keltkey-play-‹versionName›`.
-2. No job SHALL attach anything to the GitHub release. No job SHALL upload to Google Play.
+1. The result MAY be the signed bundle as a workflow artifact, which the maintainer uploads to Google Play by hand
+   (M8). This design does that: a run that passes uploads the signed bundle `‹APPLICATION_ID›-‹versionName›.aab` as
+   the artifact `keltkey-play-‹versionName›`.
+2. The bundle MAY also be attached to the GitHub release or uploaded to Google Play automatically (M8). This design
+   does neither.
 
 ### Requirement 6: Workflow rules (M6, M20)
 
@@ -175,7 +177,7 @@ the authority.
 5. `ReleaseVersionTest`, `python3 .github/workflows/play-release/version-test.py`,
    `.github/workflows/play-release/check-bundle-test.sh` and `node --test
    .github/actions/sign-bundle/sign-bundle.test.mjs` pass locally.
-6. The action, run once locally on the bundle of criterion 2 with a throwaway PKCS12 key, the real `jarsigner` and
+6. The action, run once locally on the bundle of criterion 2 with a throwaway PKCS12 RSA key, the real `jarsigner` and
    the real `keytool`, writes a bundle that `jarsigner -verify` reports as "jar verified." and whose one certificate is
    the throwaway key's (design §14.4).
 7. `actionlint -ignore 'specifying action "\$/\.github/actions/sign-bundle" in invalid format'
@@ -194,5 +196,6 @@ the authority.
 ## Out of scope
 
 - An automatic upload to Google Play (a service account).
+- Attaching the bundle to the GitHub release.
 - F-Droid.
 - A release build in `build-apk.yml` on `main`.

@@ -20,7 +20,7 @@ that follows a citation of another spec in the same comment.
 | M5 | MUST | **Gradle takes the version from the CI environment for release builds**, and a release build fails without it, as without `LOGGING`; dev builds keep their fixed `versionCode` and `versionName`. **Gradle never gets the upload key:** it builds the bundle unsigned, and a separate job signs it, with no checkout of the repository and no Gradle, as the dev signing jobs do (post-build-signing pattern). | **release-without-logging M23**, as far as `checkReleaseVariables` names four variables |
 | M6 | MUST | **The signing job uses the GitHub environment `google-play`**, which the maintainer creates: deployment restricted to the tags `v*` and `diagnostic-*`, required reviewer the maintainer, and the upload key's secrets. Only that job references the environment and the secrets. Workflow-level `permissions: {}`, minimal permissions per job, every action pinned to a SHA, no `${{ }}` in `run:`, scripts over 5 lines in `.github/workflows/play-release/` with their tests in `tests.yml` (keltkey-workflows.md). | — |
 | M7 | MUST | **`APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` come from the repository variables (`vars.*`)**; the release build fails without them (the existing rule of `checkReleaseVariables`). | — |
-| M8 | MUST | **The result is the signed `.aab` as a workflow artifact,** not attached to the GitHub release. The upload to Google Play stays manual; there is no service account. | — |
+| M8 | MAY | **The result is the signed `.aab` as a workflow artifact, which the maintainer uploads to Google Play by hand;** this design does that. The bundle may also be published elsewhere, for example as an asset of the GitHub release or by an automatic upload to Google Play; this design does neither. | — |
 | M9 | MUST | **The first Play upload is a throwaway draft `v0.0.1`** that yields the app signing fingerprints; then the fingerprint pull request; then `v0.1.0`. `TECHNICAL.md` *Release procedure (Google Play)* is rewritten accordingly, without a re-upload step. | **signed-build-policy M16**, as far as its step 4 builds the same release again with a higher `versionCode`: the throwaway `v0.0.1` is replaced in the draft by the release `v0.1.0`; **signed-build-policy M20**, as far as its (c) names the re-upload of M16 step 4 |
 | M10 | MUST | **This spec overrides decisions of merged specs by id** in this log, among them release-without-logging M4 and M5 (a) and every other merged decision it changes. | — |
 | M11 | MUST NOT | **Edit a merged spec.** | — |
@@ -85,8 +85,8 @@ builds the bundle unsigned, as every release build is today (post-build-signing 
 through two new variables, which a release build requires like `LOGGING`. The job `sign` is the only job with the
 upload key. It runs in the environment `google-play`: GitHub starts it only for a tag `v*` or `diagnostic-*`, and
 only after the maintainer approves it. It checks out nothing and runs the repository's action from the run's commit
-through `$/`, as the dev signing jobs do (sign-javascript-action M4). No job has a write permission, so nothing can
-attach a file to the release.
+through `$/`, as the dev signing jobs do (sign-javascript-action M4). The signed bundle is an artifact of the run
+(M8). No job has a write permission (M20), so the run attaches nothing to the release.
 
 **Technology stack (locked).** GitHub Actions YAML; Python 3.8+ with the standard library only (`json`, `re`,
 `subprocess`, `urllib.request`, `datetime`, `traceback`, `unittest`) and `git` for the version job; Bash with `unzip`, `zip` and
@@ -277,7 +277,8 @@ name: play-release
 # pull request, a schedule or by hand, and never pull_request_target. The release's tag decides the build (M2, M3):
 # vX.Y.Z is a release from main, diagnostic-N a diagnostic build of any commit. Gradle builds the bundle unsigned and
 # never gets the upload key (M5); only the job sign has it, in the environment google-play (M6). The signed bundle is
-# an artifact of this run, never an asset of the release (M8): no job may write to the repository.
+# an artifact of this run, uploaded to Play by hand (M8). No job can write to the repository (M20), so the release
+# gets no asset.
 on:
   release:
     types: [published]
@@ -776,7 +777,7 @@ there (§15 F4, F7), so a missing tool shows on the pull request and not first i
 | Gradle never sees the upload key | the workflow text (only `sign` has the environment and the secrets) | environment secrets reach only jobs that name the environment |
 | Only the maintainer's tags reach the key | the tag ruleset, the environment's tag rules and reviewer (GitHub settings, §11.1) | the workflow comes from the tagged commit, so only GitHub's settings can decide who may run it with the key |
 | The signed bundle has one signer, the keystore's | the action (§8.4 steps 4–5) | it runs where the result is made, before the upload |
-| Nothing is attached to the release | the permissions (no job has `contents: write`) | a token without write permission cannot add an asset |
+| No job writes to the repository: no release asset, no tag change | the permissions (M6, M20: no job has `contents: write`) | the jobs need no write, and a token without it can change nothing |
 
 ## 11. Documentation (M4, M9, M12, M17, M19, T15)
 
@@ -822,8 +823,8 @@ the maintainer approves it. It checks out nothing and runs no Gradle. It signs w
 (`-sigalg SHA256withRSA -digestalg SHA-256`) through the repository's action `.github/actions/sign-bundle`. It checks
 that the bundle has exactly one signer, the upload certificate. Its summary shows the version and the upload
 certificate's SHA-256, and the action's post step removes the keystore. The result is the artifact
-`keltkey-play-‹versionName›` with `‹APPLICATION_ID›-‹versionName›.aab`, kept for 30 days. Nothing is attached to the
-GitHub release, and the upload to Google Play is manual.
+`keltkey-play-‹versionName›` with `‹APPLICATION_ID›-‹versionName›.aab`, kept for 30 days, which you upload to Google
+Play by hand. The workflow attaches nothing to the GitHub release and uploads nothing to Google Play.
 
 Tracks: diagnostic builds go only to a testing track of their own with their own tester list, never to production
 (release-without-logging M4, M5b). The closed test before production (12 testers, 14 days) uses releases, and its
@@ -1033,7 +1034,7 @@ gives the same version; "new release" means a new GitHub release with a new tag 
 | `build`: Gradle | missing or invalid variable | fatal | the message of §4.2 | set the variable, re-run |
 | `build`: Gradle | dependency verification, compile, R8, `checkReleaseNoLogging`, `checkReleaseAssets` | fatal | Gradle's message, `BUILD FAILED`; the reports in `reports-release` | fix the code on `main`, new release |
 | `build`: bundle check | §7 conditions | fatal | §7 messages | fix the cause, new release |
-| `sign`: approval | rejected | the job does not run | GitHub's message | re-run, approve (within 30 days of the run's start; within a day, or *Re-run all jobs*) |
+| `sign`: approval | rejected | the job does not run | GitHub's message | *Re-run failed jobs* and approve within a day of the build (the unsigned bundle is kept one day), else *Re-run all jobs*; either only within 30 days of the run's start |
 | `sign`: approval | not given in 30 days | the job does not run | GitHub's message | new release (a run cannot be re-run after 30 days) |
 | `sign`: download | artifact missing or expired | fatal | the action's message | re-run all jobs |
 | `sign`: action | §8.3 inputs | fatal | §8.3 messages, no summary | fix the secrets or variables, re-run |
