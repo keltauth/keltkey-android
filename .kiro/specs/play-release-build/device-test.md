@@ -14,7 +14,8 @@ release is never deleted. The evidence is the run's page and its job summaries (
 - [ ] **392 — The pull request's checks.** The pull request's runs of *build-apk* and *tests*. **Expected:** `build`
   passes in the strict mode (the change touches `app/build.gradle.kts` and `buildSrc`), so
   `update-verification-metadata.sh --verify` built the release task set with the placeholders of design §4.3. The
-  jobs `play-version`, `play-bundle-check` and `sign-bundle` of *tests* ran and passed, and `tests` passed.
+  jobs `play-version`, `play-bundle-check` and `sign-bundle` of *tests* ran and passed, and `tests` passed. The log
+  of `sign-bundle` shows the paths of `jarsigner`, `keytool`, `zip` and `unzip` (`type -P`).
   `play-release.yml` started no run. **Result:**
 
 ## After the merge
@@ -25,8 +26,9 @@ release is never deleted. The evidence is the run's page and its job summaries (
   `PLAY_UPLOAD_KEYSTORE_BASE64`, `PLAY_UPLOAD_KEYSTORE_PASSWORD` and `PLAY_UPLOAD_KEY_ALIAS`. No repository secret has
   one of these names. The tag ruleset is active, targets `v*` and `diagnostic-*`, has *Restrict creations*, *Restrict
   updates* and *Restrict deletions*, and lists only the maintainer to bypass. The repository variables
-  `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` are set. The upload certificate's SHA-256 (`keytool -list
-  -v … | grep SHA256:`) is recorded, and the keystore and its passphrase are backed up in two places. **Result:**
+  `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` are set. The upload key is an RSA key (`keytool -list -v` shows "Subject
+  Public Key Algorithm: 4096-bit RSA key"). The upload certificate's SHA-256 (`keytool -list -v … | grep SHA256:`) is
+  recorded, and the keystore and its passphrase are backed up in two places. **Result:**
 - [ ] **394 — The release `v0.0.1`.** A GitHub release with the new tag `v0.0.1` on `main`. **Expected:** one run of
   *play-release*. `version` passes; its summary shows *release from main*, `versionName` `0.0.1`, `versionCode` 100,
   `LOGGING` off and the release's commit. `build` passes: `bundleRelease` with `checkReleaseNoLogging` ("0

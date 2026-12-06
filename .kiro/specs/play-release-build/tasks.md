@@ -9,8 +9,9 @@ design §15 does not hold, or a point is not decided by this spec, stop, report 
 
 - [ ] 1. **The spec** — this folder's four files, on the branch `play-release-build`, approved by the maintainer
   before task 2. (M10–M12; R9)
-- [ ] 2. **Facts** — F1–F3 of design §15 are verified; repeat F1 after task 3 with the real change. F4–F9 are
-  checked by the first runs (checks 394 and 398). (T16)
+- [ ] 2. **Facts** — F1–F3 of design §15 are verified; repeat F1 after task 3 with the real change. F4 and F7 are
+  checked first by the job `sign-bundle` of the pull request (check 392); F4–F9 by the first runs (checks 394 and
+  398). (T16)
 - [ ] 3. **Gradle** — `ReleaseVersion.kt` and `ReleaseVersionTest.kt`; `app/build.gradle.kts` per design §4.2;
   `docs/scripts/update-verification-metadata.sh` per §4.3. (M5, M7, T6, T14; R3)
 - [ ] 4. **The version computation** — `.github/workflows/play-release/version.py` and `version-test.py` per design

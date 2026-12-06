@@ -21,7 +21,7 @@ that follows a citation of another spec in the same comment.
 | M6 | MUST | **The signing job uses the GitHub environment `google-play`**, which the maintainer creates: deployment restricted to the tags `v*` and `diagnostic-*`, required reviewer the maintainer, and the upload key's secrets. Only that job references the environment and the secrets. Workflow-level `permissions: {}`, minimal permissions per job, every action pinned to a SHA, no `${{ }}` in `run:`, scripts over 5 lines in `.github/workflows/play-release/` with their tests in `tests.yml` (keltkey-workflows.md). | — |
 | M7 | MUST | **`APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` come from the repository variables (`vars.*`)**; the release build fails without them (the existing rule of `checkReleaseVariables`). | — |
 | M8 | MUST | **The result is the signed `.aab` as a workflow artifact,** not attached to the GitHub release. The upload to Google Play stays manual; there is no service account. | — |
-| M9 | MUST | **The first Play upload is a throwaway draft `v0.0.1`** that yields the app signing fingerprints; then the fingerprint pull request; then `v0.1.0`. `TECHNICAL.md` *Release procedure (Google Play)* is rewritten accordingly, without a re-upload step. | **signed-build-policy M16**, as far as its step 4 builds the same release again with a higher `versionCode` and replaces the bundle in the draft; **signed-build-policy M20**, as far as its (c) names the re-upload of M16 step 4 |
+| M9 | MUST | **The first Play upload is a throwaway draft `v0.0.1`** that yields the app signing fingerprints; then the fingerprint pull request; then `v0.1.0`. `TECHNICAL.md` *Release procedure (Google Play)* is rewritten accordingly, without a re-upload step. | **signed-build-policy M16**, as far as its step 4 builds the same release again with a higher `versionCode`: the throwaway `v0.0.1` is replaced in the draft by the release `v0.1.0`; **signed-build-policy M20**, as far as its (c) names the re-upload of M16 step 4 |
 | M10 | MUST | **This spec overrides decisions of merged specs by id** in this log, among them release-without-logging M4 and M5 (a) and every other merged decision it changes. | — |
 | M11 | MUST NOT | **Edit a merged spec.** | — |
 | M12 | MUST | **The spec documents the maintainer's one-time setup step by step:** create and back up the upload keystore; create the environment `google-play` with its tag rules, reviewer and secrets; create a tag ruleset so that only the maintainer can create, move or delete tags `v*` and `diagnostic-*`. It documents the steps for each release: create the GitHub release with the right tag, approve the run, download the artifact, upload it to Play. | — |
@@ -29,7 +29,7 @@ that follows a citation of another spec in the same comment.
 | M14 | MAY | **`jarsigner` of the runner's preinstalled JDK** signs, with `-sigalg SHA256withRSA -digestalg SHA-256`; no `setup-java` in the signing job. | — |
 | M15 | MAY | **The upload keystore is PKCS12 with an RSA 4096 key, valid for 10000 days, alias `upload`**, and the environment has three secrets: `PLAY_UPLOAD_KEYSTORE_BASE64`, `PLAY_UPLOAD_KEYSTORE_PASSWORD`, `PLAY_UPLOAD_KEY_ALIAS`. In PKCS12 the key password is the store password. | — |
 | M16 | MAY | **The signing logic is a JavaScript action `.github/actions/sign-bundle`,** used as `uses: $/.github/actions/sign-bundle` and built like `.github/actions/sign`: Node.js built-ins only, `execFile` without a shell, a post step that removes the keystore, `node:test` tests in `tests.yml`. | — |
-| M17 | MAY | **Nothing compares the upload certificate with a certificate list.** The upload key may be on a list, for example when one key signs dev builds and uploads. The documentation recommends separate keys. | **signed-build-policy M6**, as far as the upload key never goes on a list; **signed-build-policy M20**, as far as its (b) says the upload key is never on the release list |
+| M17 | MAY | **Nothing compares the upload certificate with a certificate list.** The upload key may be on a list, for example when one RSA key signs dev builds and uploads. The documentation recommends separate keys. | **signed-build-policy M6**, as far as the upload key never goes on a list; **signed-build-policy M20**, as far as its (b) says the upload key is never on the release list |
 | M18 | MAY | **A release tag is not compared with earlier GitHub releases;** a lower version after a higher one builds (for example the correct release after a tag with a wrong future version that never reached Play). | — |
 | M19 | MAY | **Failures are documented, with no code for them:** "published" means the GitHub release, not Play; a run can fail for its code, its configuration, a missing approval, an outage or a wrong tag; setup and transient failures are re-run (same `versionCode`), code and tag problems get a new GitHub release with a new tag; a published GitHub release is never deleted or published a second time; a release whose run failed still counts as the base release; a tag with a wrong future version is corrected by publishing the correct lower release, its run is not approved, and the diagnostic builds made while it was the newest release are never uploaded. | — |
 | M20 | MAY | **Permissions:** `version` `contents: read` (the releases API and the main check on the full history); `build` `contents: read`; `sign` `permissions: {}`. | — |
@@ -89,7 +89,7 @@ through `$/`, as the dev signing jobs do (sign-javascript-action M4). No job has
 attach a file to the release.
 
 **Technology stack (locked).** GitHub Actions YAML; Python 3.8+ with the standard library only (`json`, `re`,
-`subprocess`, `urllib.request`, `datetime`, `unittest`) and `git` for the version job; Bash with `unzip`, `zip` and
+`subprocess`, `urllib.request`, `datetime`, `traceback`, `unittest`) and `git` for the version job; Bash with `unzip`, `zip` and
 `aapt2` of build-tools 37.0.0 for the bundle check; JavaScript ES modules on Node.js 24 with `node:` built-ins only
 (`node:fs`, `node:path`, `node:child_process`, `node:util`, `node:url`, `node:crypto`, `node:test`,
 `node:assert/strict`, `node:os` in tests) for the action, with the runner's preinstalled JDK's `keytool` and
@@ -451,8 +451,8 @@ The runner's variables are used as given. A payload without `release.id` or `rel
 fails as an unexpected error (§13).
 
 Output, on success only: `version-code=‹int›`, `version-name=‹name›` and `logging=on|off`, one line each, appended
-to `GITHUB_OUTPUT`; the job summary of §6.5; exit 0. On failure: one line `::error::‹message›` on stdout, with `%`,
-`\r` and `\n` escaped as `%25`, `%0D` and `%0A`, nothing in `GITHUB_OUTPUT`, exit 1.
+to `GITHUB_OUTPUT`; the job summary of §6.5; exit 0. On failure: one line `::error::‹message›` on stdout, the message
+escaped by `escape_data` (§6.2), nothing in `GITHUB_OUTPUT`, exit 1.
 
 ### 6.2 Functions
 
@@ -467,7 +467,8 @@ so the test imports it with `importlib`.
 | `on_main(sha, git) -> bool` | §6.4 |
 | `list_releases(api_url, repository, token, urlopen) -> list` | §6.3 |
 | `summary(tag, sha, version) -> str` | §6.5 |
-| `main(env, urlopen, git) -> int` | reads the payload; `parse_tag`; for a release tag `on_main`, for a diagnostic tag `list_releases`; `compute`; writes the output and the summary. Catches `VersionError` (its message) and every other `Exception` ("The version script failed: ‹message›") and returns 1. |
+| `escape_data(text) -> str` | `%` → `%25`, `\r` → `%0D`, `\n` → `%0A`, so a message stays one workflow command |
+| `main(env, urlopen, git) -> int` | reads the payload; `parse_tag`; for a release tag `on_main`, for a diagnostic tag `list_releases`; `compute`; writes the output and the summary. Catches `VersionError` (its message) and every other `Exception` ("The version script failed: ‹message›", and prints the traceback to stderr with `traceback.print_exc()`), writes the message as `::error::` with `escape_data`, and returns 1. |
 
 `main` is called with `os.environ`, `urllib.request.urlopen` and a `git` function that runs
 `subprocess.run(["git", *args], capture_output=True, text=True)`; the tests pass stubs or a temporary repository.
@@ -478,8 +479,9 @@ Only a diagnostic tag lists the releases. `list_releases` requests
 `‹GITHUB_API_URL›/repos/‹GITHUB_REPOSITORY›/releases?per_page=100` with the headers `Accept:
 application/vnd.github+json`, `Authorization: Bearer ‹token›`, `X-GitHub-Api-Version: 2022-11-28` and `User-Agent:
 keltkey-play-release`, a timeout of 30 seconds and no retry. It follows the `Link` header's `rel="next"` URL while one
-exists and starts with `GITHUB_API_URL`, at most 100 pages (10,000 releases), and returns every page's array
-concatenated. Each entry needs `id`, `tag_name`, `draft` and `published_at`. A published release is readable with
+exists, at most 100 pages (10,000 releases), and returns every page's array concatenated. A `next` URL that does not
+start with `GITHUB_API_URL` is never requested; it fails the run, because the pages after it hold the oldest
+releases, and a list without them could give a wrong base release or n. Each entry needs `id`, `tag_name`, `draft` and `published_at`. A published release is readable with
 `contents: read`; drafts may be missing from the answer, and they are dropped anyway.
 
 | Failure | `VersionError` message |
@@ -488,6 +490,7 @@ concatenated. Each entry needs `id`, `tag_name`, `draft` and `published_at`. A p
 | network error, timeout | "Could not list the releases of ‹repository›: ‹reason›." |
 | body not a JSON array | "Could not list the releases of ‹repository›: the answer is not a list." |
 | more than 100 pages | "Could not list the releases of ‹repository›: more than 100 pages." |
+| a `rel="next"` URL that does not start with `GITHUB_API_URL` | "Could not list the releases of ‹repository›: the next page is not on ‹GITHUB_API_URL›." |
 
 `compute` fails when no published entry has the event's `release.id`: "Release ‹id› (‹tag›) is not among the
 published releases of ‹repository›. If it was published just now, re-run the job; otherwise it was deleted or turned
@@ -528,7 +531,7 @@ The last two rows only for a diagnostic build. Every value has passed a pattern,
 | `v0.0.0` | "v0.0.0 gives versionCode 0, which Android does not accept." |
 | n > 99 | "‹tag› would be diagnostic build ‹n› after ‹base tag›; at most 99 fit before the next release. Publish a release vX.Y.Z first.", with "before the first release" in place of "after ‹base tag›" when there is no base release |
 
-The tag in the first message comes from the payload; `escapeData` (§6.1) keeps it from starting a second workflow
+The tag in the first message comes from the payload; `escape_data` (§6.2) keeps it from starting a second workflow
 command.
 
 ## 7. `check-bundle.sh` (R3.7, T8)
@@ -653,7 +656,8 @@ used as given (sign-javascript-action M12).
 With `input = 'unsigned/app-release.aab'`, `file = APPLICATION_ID + '-' + VERSION_NAME + '.aab'` and `output =
 'signed/' + file`. Paths are relative to `GITHUB_WORKSPACE`, which is the tools' working directory; every file system
 call joins them with it. The keystore is `join(RUNNER_TEMP, 'play-upload.p12')`, the alias the input
-`PLAY_UPLOAD_KEY_ALIAS`, which the runner masks in the log because it is a secret.
+`PLAY_UPLOAD_KEY_ALIAS`, which the runner masks in the log because it is a secret. Because the alias `upload` is a
+secret, the log of `sign` shows every lowercase "upload" as `***`, for example `play-***.p12`.
 
 1. **Secrets** (§8.3).
 2. **Inputs** (§8.3).
@@ -673,8 +677,10 @@ call joins them with it. The keystore is `join(RUNNER_TEMP, 'play-upload.p12')`,
    3. `mkdirSync(join(GITHUB_WORKSPACE, 'signed'), { recursive: true })`; `jarsigner -keystore ‹keystore› -storetype
       PKCS12 -storepass:env PLAY_UPLOAD_KEYSTORE_PASSWORD -keypass:env PLAY_UPLOAD_KEYSTORE_PASSWORD -sigalg
       SHA256withRSA -digestalg SHA-256 -signedjar ‹output› ‹input› ‹alias›`; its stdout and then its stderr go to
-      the log; fails → "jarsigner could not sign app-release.aab.". `-keypass:env` stops jarsigner from asking for a
-      key password on standard input.
+      the log; fails → "jarsigner could not sign app-release.aab. The upload key must be an RSA key (TECHNICAL.md,
+      Release procedure (Google Play)).". With `-sigalg SHA256withRSA`, jarsigner refuses any other key, such as the EC
+      dev key ("key algorithm not compatible with signature algorithm"). `-keypass:env` stops jarsigner from asking
+      for a key password on standard input.
    4. `jarsigner -verify ‹output›`; its stdout and stderr go to the log; a non-zero exit or `!jarVerified(stdout)` →
       "jarsigner could not verify ‹output›.". Its warnings that the certificate is self-signed and that the
       signature has no timestamp are expected; Play does not need either.
@@ -742,11 +748,13 @@ Three jobs in the style of the existing ones: `needs: changes`, `if:` on their o
 |---|---|---|
 | `play-version` | `python3 .github/workflows/play-release/version-test.py` | `\.github/workflows/play-release/version(-test)?\.py$` |
 | `play-bundle-check` | `.github/workflows/play-release/check-bundle-test.sh` | `\.github/workflows/play-release/check-bundle(-test)?\.sh$` |
-| `sign-bundle` | `node --version && node --test .github/actions/sign-bundle/sign-bundle.test.mjs` | `\.github/actions/sign-bundle/` |
+| `sign-bundle` | `type -P jarsigner keytool zip unzip && node --version && node --test .github/actions/sign-bundle/sign-bundle.test.mjs` | `\.github/actions/sign-bundle/` |
 
 Each job gets a block in `changes.sh` (`play_version=$all`, then the `grep -qE`), an output line in the job
 `changes`, a field in the final `printf`, and its id in the `needs` of `tests`. The header comments of `tests.yml` and
-`changes.sh` name the new outputs. This change edits `tests.yml`, so every test job runs on its pull request.
+`changes.sh` name the new outputs. `type -P` in `sign-bundle`, a Bash builtin that fails when one of the names is
+not on `PATH`, checks on `ubuntu-latest` without `setup-java` that the tools of `sign` and of the bundle check are
+there (§15 F4, F7), so a missing tool shows on the pull request and not first in a release run. This change edits `tests.yml`, so every test job runs on its pull request.
 
 ## 10. Inputs and invariants
 
@@ -837,8 +845,9 @@ testers are never on the diagnostic track, because a user on several tracks gets
    In PKCS12 the key password is the passphrase. Back up the file and its passphrase in two places of your own, for
    example an encrypted offline copy and a password manager; never commit either. If the key is lost, Play Console
    lets you request a reset of the upload key; Google keeps the app signing key, but no upload is possible until the
-   reset. A separate key for uploads is recommended; nothing stops you from using the dev key or a key on a
-   certificate list.
+   reset. The upload key must be an RSA key: `sign` signs with `SHA256withRSA`, so the EC key of [Developer
+   and signed builds](#developer-and-signed-builds) cannot be used. A separate upload key is recommended; nothing
+   compares the upload certificate with the certificate lists, so an RSA key that is also on a list still signs.
 2. **Create the environment `google-play`** under *Settings › Environments › New environment*:
    - *Required reviewers*: on, with yourself. Leave *Prevent self-review* off, or you cannot approve your own runs.
      Turn *Allow administrators to bypass configured protection rules* off, so every run waits for the approval.
@@ -867,9 +876,11 @@ privileged-browser list](#updating-the-privileged-browser-list)).
    diagnostic build; *Publish release*. The commit must contain `play-release.yml`, or no run starts.
 3. *Actions › play-release*, the run of this release: the summary of `version` shows the `versionName` and
    `versionCode`. When `build` has passed, the run waits at `sign`: *Review deployments*, tick `google-play`,
-   *Approve and deploy*.
+   *Approve and deploy*. Approve within a day: the unsigned bundle is kept for one day; after that, *Re-run all
+   jobs*.
 4. When `sign` has passed, download the artifact `keltkey-play-‹versionName›` from the run's page and unzip it. The
    summary of `sign` shows the upload certificate's SHA-256; it equals the *Upload key certificate* in Play Console.
+   Because the alias `upload` is a secret, the log of `sign` shows every lowercase "upload" as `***`.
 5. Play Console, on the track: *Create new release*, upload `‹APPLICATION_ID›-‹versionName›.aab`, then roll it out as
    the track needs. A release goes to internal testing, the closed test and production; a diagnostic build only to
    its own testing track.
@@ -884,6 +895,8 @@ diagnostic builds).
 
 - **Setup and transient failures:** fix the cause, then *Re-run all jobs* or *Re-run failed jobs*. A re-run gets the
   same `versionCode`.
+- A run can be re-run only within 30 days of its start. After that, and when the approval was not given within 30
+  days, publish a new GitHub release with a new tag.
 - **Code or tag problems:** publish a new GitHub release with a new tag, such as `v1.2.5` after a failed `v1.2.4`.
 - **Never delete a published GitHub release, and never turn one back into a draft and publish it again.** Either
   changes the counting, and a re-run or a later diagnostic build could repeat a `versionCode` Play already has, which
@@ -940,8 +953,9 @@ takes the website's URL.
     `RELEASE_VERSION_CODE` and `RELEASE_VERSION_NAME`, with the new message (§4.2) and the rules of §4.1. A sentence
     adds: "The workflow `play-release.yml` sets the version from the tag; locally set both on the command line, like
     `LOGGING`. Dev builds keep `versionCode` 2 and `versionName` 0.1.0."
-  - *Certificate lists*: "the upload key never goes on a list either" becomes "the upload key may be on a list, but a
-    separate upload key is recommended (see [Release procedure (Google Play)](#release-procedure-google-play))".
+  - *Certificate lists*: "the upload key never goes on a list either" becomes "the upload key must be an RSA key, so
+    the EC dev key above cannot be it; an RSA upload key may be on a list, but a separate upload key is recommended
+    (see [Release procedure (Google Play)](#release-procedure-google-play))".
     Upstream's release list remains "for only the Play app signing certificates".
   - The build table: the row *release* gets signing "upload key, by the job `sign` of `play-release.yml`
     (`jarsigner`)"; the row of failing release builds adds `RELEASE_VERSION_CODE` and `RELEASE_VERSION_NAME`.
@@ -952,7 +966,8 @@ takes the website's URL.
 The build table's rows *release* and *release without …* change as in `TECHNICAL.md`. Step 7 (*Configure your fork's
 GitHub Actions*) gets one paragraph: a fork that publishes to Google Play creates its own upload keystore,
 environment `google-play` and tag ruleset as in `TECHNICAL.md`'s *Release procedure (Google Play)*; without them,
-publishing a GitHub release in the fork fails in `sign`.
+publishing a GitHub release in the fork fails in `sign`. The upload key must be an RSA key, so the EC key of step 4
+(*Create your own keystore*) cannot be used; a separate upload key is recommended.
 
 ### 11.4 `.env.example` and `.kiro/steering/keltkey-build-env.md`
 
@@ -977,6 +992,8 @@ publishing a GitHub release in the fork fails in `sign`.
 - The *Summary* paragraph adds, after the insertion for 385–391, "and 392–399 (the CI release build, not run yet;
   392 on GitHub before the merge, 393–399 by the maintainer after it)". The note on 286 and 287 ("they wait for the
   later release change") becomes "they wait for the first upload (`v0.1.0`, check 397)".
+- In checks 286 and 287, "needs the later release change" becomes "waits for the first upload (`v0.1.0`, check
+  397)".
 
 ## 12. Security notes
 
@@ -1008,7 +1025,7 @@ gives the same version; "new release" means a new GitHub release with a new tag 
 | `version`: tag | another form, `v0.0.0` | fatal | §6.6 messages | new release |
 | `version`: main check | not on `main` | fatal | §6.4 message | new release |
 | `version`: main check | `git` fails | fatal | "Could not check whether ‹sha7› is on main: …" | re-run |
-| `version`: releases API | HTTP error, network, timeout, not a list, more than 100 pages | fatal, transient for the first two | §6.3 messages | re-run |
+| `version`: releases API | HTTP error, network, timeout, not a list, more than 100 pages, a `next` page outside `GITHUB_API_URL` | fatal, transient for the first two | §6.3 messages | re-run; if it repeats, stop and ask the maintainer (M13) |
 | `version`: releases | own release missing | fatal | §6.3 message | re-run once; else new release |
 | `version`: n | more than 99 | fatal | §6.6 message | publish a release, then a new diagnostic release |
 | `version`: payload, output files | unexpected | fatal | "The version script failed: ‹message›" and the traceback on stderr | re-run |
@@ -1016,11 +1033,13 @@ gives the same version; "new release" means a new GitHub release with a new tag 
 | `build`: Gradle | missing or invalid variable | fatal | the message of §4.2 | set the variable, re-run |
 | `build`: Gradle | dependency verification, compile, R8, `checkReleaseNoLogging`, `checkReleaseAssets` | fatal | Gradle's message, `BUILD FAILED`; the reports in `reports-release` | fix the code on `main`, new release |
 | `build`: bundle check | §7 conditions | fatal | §7 messages | fix the cause, new release |
-| `sign`: approval | rejected, or not given in 30 days | the job does not run | GitHub's message | re-run, approve |
+| `sign`: approval | rejected | the job does not run | GitHub's message | re-run, approve (within 30 days of the run's start; within a day, or *Re-run all jobs*) |
+| `sign`: approval | not given in 30 days | the job does not run | GitHub's message | new release (a run cannot be re-run after 30 days) |
 | `sign`: download | artifact missing or expired | fatal | the action's message | re-run all jobs |
 | `sign`: action | §8.3 inputs | fatal | §8.3 messages, no summary | fix the secrets or variables, re-run |
 | `sign`: action | invalid Base64 | fatal | "PLAY_UPLOAD_KEYSTORE_BASE64 is not valid Base64." | fix the secret, re-run |
 | `sign`: action | a check of §8.4 step 4 | fatal | the check's message; summary; the fingerprint line once known; `signed/` deleted | fix the secret or the alias, re-run |
+| `sign`: action | `jarsigner` refuses a key that is not RSA (§8.4 step 4.3) | fatal | "jarsigner could not sign app-release.aab. The upload key must be an RSA key (TECHNICAL.md, Release procedure (Google Play))." and jarsigner's own message | replace the keystore secrets with an RSA upload key, re-run |
 | `sign`: action | `keytool` or `jarsigner` not on `PATH` | fatal | "‹tool› is missing on this runner image (not on PATH)." | stop and ask the maintainer (M13) |
 | `sign`: action | any other exception | fatal | "The sign action failed: ‹message›", stack on stderr | re-run; if it repeats, stop and ask |
 | `sign`: post | `RUNNER_TEMP` unset or removal fails | fatal | Node.js's error on stderr | GitHub-hosted runners discard the machine anyway; report it |
@@ -1056,8 +1075,8 @@ masks the secrets' values in the log.
   - `on_main` on a temporary repository (`git init`, commits with `-c user.name=… -c user.email=…`, a branch `main`
     pushed to a bare clone and fetched as `refs/remotes/origin/main`): the tip and an ancestor are on main; a commit
     of another branch is not; an unknown SHA raises.
-  - `list_releases` with a stub `urlopen`: two pages joined through `Link`, a `next` URL outside `GITHUB_API_URL` not
-    followed, HTTP 500, a timeout, a body that is not a list, the 101st page.
+  - `list_releases` with a stub `urlopen`: two pages joined through `Link`, a `next` URL outside `GITHUB_API_URL` raises
+    without being requested, HTTP 500, a timeout, a body that is not a list, the 101st page.
   - `main` with a temporary event file, `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY`: the output lines and the summary
     for a release and a diagnostic build; on failure one `::error::` line, exit 1, nothing in `GITHUB_OUTPUT`; a
     message with a newline is escaped.
@@ -1094,11 +1113,11 @@ masks the secrets' values in the log.
 
 ### 14.3 Static checks
 
-- `actionlint` 1.7.7 or later on `.github/workflows/play-release.yml` and `.github/workflows/tests.yml` reports
-  nothing (a binary under `/projects/sandbox/.agents/bin/actionlint`, or a release checked against its published
-  checksum, kept under `.agents/`).
-- A Python check with `yaml.safe_load` (PyYAML under `.agents/tasks/play-release-build/pylib`; `on` is read as `True`)
-  on `play-release.yml`: the triggers are exactly `{release: {types: [published]}}`; the top-level `permissions` is
+- With actionlint 1.7.7 or later, a release binary checked against its published checksum,
+  `actionlint -ignore 'specifying action "\$/\.github/actions/sign-bundle" in invalid format'
+  .github/workflows/play-release.yml .github/workflows/tests.yml` reports nothing. The ignored message is
+  actionlint's only complaint about `$/`, a syntax newer than actionlint 1.7.7. No other `-ignore` is allowed.
+- A Python check with PyYAML's `yaml.safe_load` (`on` is read as `True`) on `play-release.yml`: the triggers are exactly `{release: {types: [published]}}`; the top-level `permissions` is
   `{}`; `version` and `build` have `{contents: read}`, `sign` `{}`; only `sign` has `environment`, and it is
   `google-play`; `secrets` occurs only in `sign`'s steps (searched in the parsed document as JSON); every job has
   `timeout-minutes`; no `run` contains `${{`; every `run` has at most 5 lines; on the raw file every `uses:` line
@@ -1110,7 +1129,7 @@ masks the secrets' values in the log.
 ### 14.4 The action once with the real tools (local, not committed)
 
 With the bundle of §14.2 step 2 in a temporary workspace as `unsigned/app-release.aab`, a throwaway PKCS12 RSA key
-made with `keytool` under `.agents/`, and the environment variables the runner would set (`INPUT_*`,
+made with `keytool` in a temporary folder outside the repository, and the environment variables the runner would set (`INPUT_*`,
 `GITHUB_WORKSPACE`, `GITHUB_STEP_SUMMARY`, `RUNNER_TEMP`, `GITHUB_REF_NAME`, `GITHUB_SHA`), `node sign-bundle.mjs`
 then `node post.mjs`: exit 0; `signed/app.keltkey-1.2.3.aab` exists; `jarsigner -verify` prints "jar verified.";
 `keytool -printcert -rfc -jarfile` gives one certificate, the throwaway key's; the summary shows the fingerprint; the
@@ -1128,10 +1147,10 @@ Check 392 on the pull request. The workflow itself can run only after the merge 
 | F1 | AGP 9.5.3's `variant.outputs[].versionCode` and `versionName` reach the release APK and the bundle's manifest | verified on 2026-12-06 in a scratch copy (§4.2) | — |
 | F2 | `aapt2` 37.0.0 `dump badging` reads a zip of a bundle's `AndroidManifest.xml` and `resources.pb` | verified on 2026-12-06 with an AGP bundle | — |
 | F3 | `jarsigner` signs an AGP bundle with `-storepass:env`, `-keypass:env`, `-sigalg SHA256withRSA -digestalg SHA-256`; `jarsigner -verify` prints "jar verified." for it and "jar is unsigned." with exit 0 for an unsigned bundle; `keytool -printcert -rfc -jarfile` prints one block per signer | verified on 2026-12-06 with JDK 25 | — |
-| F4 | `jarsigner` and `keytool` are on `PATH` in a job of `ubuntu-latest` without `setup-java` | the first `sign` run (check 394); the image documents a preinstalled JDK | stop and ask the maintainer (M13) |
+| F4 | `jarsigner` and `keytool` are on `PATH` in a job of `ubuntu-latest` without `setup-java` | the job `sign-bundle` of the pull request (`type -P`, §9, check 392), then the first `sign` run (check 394) | stop and ask the maintainer (M13) |
 | F5 | `actions/download-artifact` and `actions/upload-artifact` work in a job with `permissions: {}` | the first `sign` run | stop and ask the maintainer |
-| F6 | `uses: $/…` resolves in a `release` run as in push and pull request runs | the first `sign` run | stop and ask the maintainer |
-| F7 | `zip` and `unzip` are on the runner image | the first `build` run; the image lists both | stop and ask the maintainer |
+| F6 | `uses: $/…` resolves in a `release` run in a job with `permissions: {}` | the first `sign` run | stop and ask the maintainer |
+| F7 | `zip` and `unzip` are on the runner image | the job `sign-bundle` of the pull request (`type -P`, §9, check 392), then the first `build` run | stop and ask the maintainer |
 | F8 | The releases API answers with `contents: read`, and the payload's `release.id` is in its list | check 398 | stop and ask the maintainer |
 | F9 | A checkout with `fetch-depth: 0` in a `release` run has `refs/remotes/origin/main` | check 394 | stop and ask the maintainer |
 

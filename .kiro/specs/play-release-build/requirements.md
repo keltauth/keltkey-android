@@ -139,7 +139,8 @@ the authority.
 1. `TECHNICAL.md` *Release procedure (Google Play)* SHALL be rewritten as design §11.1 says: the tag rules and the
    version scheme, the documented assumption of M4, the jobs, the maintainer's one-time setup step by step, the steps
    for each release, what to do when a run fails (M19), the first upload (`v0.0.1` draft, the fingerprint pull
-   request, `v0.1.0`) without a re-upload step, and the recommendation to keep the upload key separate.
+   request, `v0.1.0`) without a re-upload step, that the upload key must be an RSA key, and the recommendation to keep the upload key
+   separate.
 2. The rest of `TECHNICAL.md`, `FORKING.md`, `.env.example`, `.kiro/steering/keltkey-build-env.md` and `TESTS.md`
    SHALL change as design §11 says. `README.md` and `ROADMAP.md` SHALL NOT change.
 3. `TESTS.md` and `device-test.md` SHALL hold checks 392–399.
@@ -177,7 +178,10 @@ the authority.
 6. The action, run once locally on the bundle of criterion 2 with a throwaway PKCS12 key, the real `jarsigner` and
    the real `keytool`, writes a bundle that `jarsigner -verify` reports as "jar verified." and whose one certificate is
    the throwaway key's (design §14.4).
-7. `actionlint` reports nothing for `play-release.yml` and `tests.yml`. The static check of design §14.3 passes: the
+7. `actionlint -ignore 'specifying action "\$/\.github/actions/sign-bundle" in invalid format'
+   .github/workflows/play-release.yml .github/workflows/tests.yml` (actionlint 1.7.7 or later) reports nothing. The
+   ignored message is actionlint's only complaint about `$/`, a syntax newer than actionlint 1.7.7; no other `-ignore`
+   is allowed. The static check of design §14.3 passes: the
    trigger, the permissions, the pins, no `${{` in `run:`, at most 5 lines per `run:`, `environment` and `secrets.`
    only in the job `sign`, and every job with a `timeout-minutes`.
 8. On the pull request, `build` of `build-apk.yml` (in the strict mode, since the change touches the build system) and
