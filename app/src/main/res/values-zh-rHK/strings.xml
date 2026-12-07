@@ -12,6 +12,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox 或 TEE</string>
+    <string name="security_level_software">軟件</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey 會將密鑰存放在此手機的 StrongBox 或 TEE 中。密鑰無法匯出、同步或備份。請確保即使沒有此手機亦能登入，例如使用其他裝置上的 KeltKey 或實體安全金鑰。</string>
@@ -98,6 +99,7 @@
     <string name="explain_strongbox">此密鑰的私密金鑰存放在此手機獨立的安全芯片 (StrongBox) 中，無法匯出，連 KeltKey 亦不例外。要取出金鑰，需要類似將芯片磨開並用激光探測的手段。</string>
     <string name="explain_tee">此密鑰的私密金鑰存放在此手機的可信執行環境 (TEE) 中，無法匯出，連 KeltKey 亦不例外。</string>
     <string name="explain_unknown_secure">此密鑰的私密金鑰存放在此手機的安全芯片 (StrongBox) 或其可信執行環境 (TEE) 中，無法匯出，連 KeltKey 亦不例外。KeltKey 無法判斷是哪一種。</string>
+    <string name="explain_software">此密鑰的私密金鑰以軟件方式存放在此手機的 StrongBox 和 TEE 之外，因為 Android 沒有為此測試版本提供存放此金鑰的安全硬件。手機的硬件不會保護此金鑰：任何控制此手機的人都可能複製它。</string>
     <string name="explain_attested">註冊此密鑰時，%1$s 已向網站證明其私密金鑰存放在此手機的 StrongBox 或 TEE 中，且無法匯出。</string>
     <string name="explain_attested_via_client">註冊此密鑰時，%1$s 已向瀏覽器證明其私密金鑰存放在此手機的 StrongBox 或 TEE 中，且無法匯出。瀏覽器不一定會將此項證明轉交給網站。</string>
     <string name="explain_broken">此密鑰仍列於 KeltKey 中，但它原本存放在手機 StrongBox 或 TEE 中的私密金鑰已不存在，因此無法再用來登入。</string>
@@ -144,6 +146,7 @@
     <string name="explain_code_strongbox">此驗證碼的金鑰存放在此手機獨立的安全芯片 (StrongBox) 中，無法匯出，連 KeltKey 亦不例外。要取出金鑰，需要類似將芯片磨開並用激光探測的手段。</string>
     <string name="explain_code_tee">此驗證碼的金鑰存放在此手機的可信執行環境 (TEE) 中，無法匯出，連 KeltKey 亦不例外。</string>
     <string name="explain_code_unknown_secure">此驗證碼的金鑰存放在此手機的安全芯片 (StrongBox) 或其可信執行環境 (TEE) 中，無法匯出，連 KeltKey 亦不例外。KeltKey 無法判斷是哪一種。</string>
+    <string name="explain_code_software">此驗證碼的金鑰以軟件方式存放在此手機的 StrongBox 和 TEE 之外，因為 Android 沒有為此測試版本提供存放此金鑰的安全硬件。手機的硬件不會保護此金鑰：任何控制此手機的人都可能複製它。</string>
     <string name="explain_code_broken">此項目仍列於 KeltKey 中，但它原本存放在手機 StrongBox 或 TEE 中的金鑰已不存在，因此 KeltKey 無法再顯示此項目的驗證碼。</string>
     <string name="explain_code_sha1">此網站和大多數網站一樣，使用 SHA-1 產生驗證碼。SHA-1 的已知弱點不會影響這種用途。</string>
     <string name="explain_code_sha256">此網站使用 SHA-256 產生驗證碼。它比大多數網站使用的 SHA-1 更新。</string>
@@ -520,4 +523,10 @@
     <string name="settings_notifications_explanation">%1$s 需要通知權限，才能在有應用程式要求密鑰時通知你。</string>
     <string name="settings_open_notification_settings">開啟通知設定</string>
     <string name="nav_settings_notifications_off">設定，通知已關閉</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">測試版本：金鑰沒有硬件保護</string>
+    <string name="insecure_notice">此版本的 %1$s 僅供測試使用。它亦會接受 Android 以軟件方式存放在 StrongBox 和 TEE 之外的金鑰，例如在模擬器上，或在 TEE 無法正常運作的手機上。手機的硬件不會保護這類金鑰：任何控制此手機的人都可能複製這些金鑰。</string>
+    <string name="insecure_notice_passkeys">此版本的密鑰使用全為零的 AAGUID，而不是 %1$s 的 AAGUID，因此網站無法將這些密鑰誤認為 %1$s 的密鑰。請只在測試帳戶中使用此版本，切勿用於真實帳戶。</string>
+    <string name="insecure_notice_continue">繼續</string>
 </resources>

@@ -9,6 +9,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox ou TEE</string>
+    <string name="security_level_software">Software</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey guarda a chave de acesso no StrongBox ou no TEE deste telemóvel. Não pode ser exportada, sincronizada nem incluída numa cópia de segurança. Certifique-se de que consegue iniciar sessão mesmo sem este telemóvel, p. ex., com o KeltKey noutro dispositivo ou com uma chave de segurança física.</string>
@@ -95,6 +96,7 @@
     <string name="explain_strongbox">A chave privada desta chave de acesso está guardada no chip de segurança separado (StrongBox) deste telemóvel e não pode ser exportada, nem sequer pelo KeltKey. Para a extrair, seria preciso, por exemplo, lixar o chip até o abrir e sondá-lo com lasers.</string>
     <string name="explain_tee">A chave privada desta chave de acesso está guardada no ambiente de execução fidedigno (TEE) deste telemóvel e não pode ser exportada, nem sequer pelo KeltKey.</string>
     <string name="explain_unknown_secure">A chave privada desta chave de acesso está guardada no chip de segurança (StrongBox) deste telemóvel ou no respetivo ambiente de execução fidedigno (TEE) e não pode ser exportada, nem sequer pelo KeltKey. KeltKey não conseguiu determinar qual dos dois.</string>
+    <string name="explain_software">A chave privada desta chave de acesso está guardada por software, fora do StrongBox e do TEE deste telemóvel, porque o Android não deu a esta versão de teste hardware seguro para ela. O hardware do telemóvel não a protege: quem obtiver o controlo do telemóvel poderá copiá-la.</string>
     <string name="explain_attested">Quando esta chave de acesso foi registada, %1$s atestou ao Website que a respetiva chave privada está guardada no StrongBox ou no TEE deste telemóvel e não pode ser exportada.</string>
     <string name="explain_attested_via_client">Quando esta chave de acesso foi registada, %1$s atestou ao navegador que a respetiva chave privada está guardada no StrongBox ou no TEE deste telemóvel e não pode ser exportada. O navegador pode ou não ter transmitido esta informação ao Website.</string>
     <string name="explain_broken">Esta chave de acesso ainda aparece no KeltKey, mas a respetiva chave privada, que estava guardada no StrongBox ou no TEE do telemóvel, já não existe, pelo que já não pode ser utilizada para iniciar sessão.</string>
@@ -147,6 +149,7 @@
     <string name="explain_code_strongbox">A chave deste código está guardada no chip de segurança separado (StrongBox) deste telemóvel e não pode ser exportada, nem sequer pelo KeltKey. Para a extrair, seria preciso, por exemplo, lixar o chip até o abrir e sondá-lo com lasers.</string>
     <string name="explain_code_tee">A chave deste código está guardada no ambiente de execução fidedigno (TEE) deste telemóvel e não pode ser exportada, nem sequer pelo KeltKey.</string>
     <string name="explain_code_unknown_secure">A chave deste código está guardada no chip de segurança (StrongBox) deste telemóvel ou no respetivo ambiente de execução fidedigno (TEE) e não pode ser exportada, nem sequer pelo KeltKey. KeltKey não conseguiu determinar qual dos dois.</string>
+    <string name="explain_code_software">A chave deste código está guardada por software, fora do StrongBox e do TEE deste telemóvel, porque o Android não deu a esta versão de teste hardware seguro para ela. O hardware do telemóvel não a protege: quem obtiver o controlo do telemóvel poderá copiá-la.</string>
     <string name="explain_code_broken">Esta entrada ainda aparece no KeltKey, mas a respetiva chave, que estava guardada no StrongBox ou no TEE do telemóvel, já não existe, pelo que o KeltKey já não pode mostrar os respetivos códigos.</string>
     <string name="explain_code_sha1">O site utiliza SHA-1 para os seus códigos, como a maioria dos sites. As fragilidades conhecidas do SHA-1 não afetam esta utilização.</string>
     <string name="explain_code_sha256">O site utiliza SHA-256 para os seus códigos. É mais recente do que o SHA-1, que a maioria dos sites utiliza.</string>
@@ -557,4 +560,10 @@
     <string name="settings_notifications_explanation">%1$s precisa das notificações para lhe poder dizer quando uma app pede uma chave de acesso.</string>
     <string name="settings_open_notification_settings">Abrir definições de notificações</string>
     <string name="nav_settings_notifications_off">Definições, notificações desativadas</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">VERSÃO DE TESTE sem proteção das chaves por hardware</string>
+    <string name="insecure_notice">Esta versão de %1$s destina-se apenas a testes. Também aceita chaves que o Android guarda por software, fora do StrongBox e do TEE, por exemplo, num emulador ou num telemóvel cujo TEE não funciona. O hardware do telemóvel não protege essas chaves: quem obtiver o controlo do telemóvel poderá copiá-las.</string>
+    <string name="insecure_notice_passkeys">As chaves de acesso desta versão têm o AAGUID composto apenas por zeros em vez do de %1$s, pelo que os Websites não as podem confundir com chaves de acesso de %1$s. Utilize esta versão apenas com contas de teste, nunca com contas reais.</string>
+    <string name="insecure_notice_continue">Continuar</string>
 </resources>

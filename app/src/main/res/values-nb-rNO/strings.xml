@@ -9,6 +9,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox eller TEE</string>
+    <string name="security_level_software">Programvare</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey oppbevarer passnøkkelen i StrongBox eller TEE på denne telefonen. Passnøkkelen kan ikke eksporteres, synkroniseres eller sikkerhetskopieres. Sørg for at du kan logge på selv uten denne telefonen, for eksempel med KeltKey på en annen enhet eller med en fysisk sikkerhetsnøkkel.</string>
@@ -95,6 +96,7 @@
     <string name="explain_strongbox">Den private nøkkelen til denne passnøkkelen ligger i den separate sikkerhetsbrikken (StrongBox) på denne telefonen og kan ikke eksporteres, ikke engang av KeltKey. For å få den ut måtte man for eksempel slipe opp brikken og undersøke den med lasere.</string>
     <string name="explain_tee">Den private nøkkelen til denne passnøkkelen ligger i det pålitelige kjøremiljøet (TEE) på denne telefonen og kan ikke eksporteres, ikke engang av KeltKey.</string>
     <string name="explain_unknown_secure">Den private nøkkelen til denne passnøkkelen ligger i sikkerhetsbrikken (StrongBox) på denne telefonen eller i det pålitelige kjøremiljøet (TEE) på den, og kan ikke eksporteres, ikke engang av KeltKey. KeltKey kunne ikke fastslå hvilken av dem.</string>
+    <string name="explain_software">Den private nøkkelen til denne passnøkkelen ligger i programvare, utenfor StrongBox og TEE på denne telefonen, fordi Android ikke ga denne testversjonen noen sikker maskinvare til den. Maskinvaren på telefonen beskytter den ikke: Alle som får kontroll over telefonen, kan kanskje kopiere den.</string>
     <string name="explain_attested">Da denne passnøkkelen ble registrert, attesterte %1$s overfor nettstedet at den private nøkkelen ligger i StrongBox eller TEE på denne telefonen og ikke kan eksporteres.</string>
     <string name="explain_attested_via_client">Da denne passnøkkelen ble registrert, attesterte %1$s overfor nettleseren at den private nøkkelen ligger i StrongBox eller TEE på denne telefonen og ikke kan eksporteres. Det er usikkert om nettleseren har sendt dette videre til nettstedet.</string>
     <string name="explain_broken">Denne passnøkkelen står fortsatt oppført i KeltKey, men den private nøkkelen, som lå i StrongBox eller TEE på telefonen, er borte, så du kan ikke lenger logge på med den.</string>
@@ -144,6 +146,7 @@
     <string name="explain_code_strongbox">Nøkkelen til denne koden ligger i den separate sikkerhetsbrikken (StrongBox) på denne telefonen og kan ikke eksporteres, ikke engang av KeltKey. For å få den ut måtte man for eksempel slipe opp brikken og undersøke den med lasere.</string>
     <string name="explain_code_tee">Nøkkelen til denne koden ligger i det pålitelige kjøremiljøet (TEE) på denne telefonen og kan ikke eksporteres, ikke engang av KeltKey.</string>
     <string name="explain_code_unknown_secure">Nøkkelen til denne koden ligger i sikkerhetsbrikken (StrongBox) på denne telefonen eller i det pålitelige kjøremiljøet (TEE) på den, og kan ikke eksporteres, ikke engang av KeltKey. KeltKey kunne ikke fastslå hvilken av dem.</string>
+    <string name="explain_code_software">Nøkkelen til denne koden ligger i programvare, utenfor StrongBox og TEE på denne telefonen, fordi Android ikke ga denne testversjonen noen sikker maskinvare til den. Maskinvaren på telefonen beskytter den ikke: Alle som får kontroll over telefonen, kan kanskje kopiere den.</string>
     <string name="explain_code_broken">Denne oppføringen vises fortsatt i KeltKey, men nøkkelen til den, som lå i StrongBox eller TEE på telefonen, er borte, så KeltKey kan ikke lenger vise kodene for den.</string>
     <string name="explain_code_sha1">Nettstedet bruker SHA-1 for kodene sine, som de fleste nettsteder. De kjente svakhetene ved SHA-1 påvirker ikke denne bruken.</string>
     <string name="explain_code_sha256">Nettstedet bruker SHA-256 for kodene sine. Den er nyere enn SHA-1, som de fleste nettsteder bruker.</string>
@@ -537,4 +540,10 @@
     <string name="settings_notifications_explanation">%1$s trenger varsler så den kan si fra når en app vil ha en passnøkkel.</string>
     <string name="settings_open_notification_settings">Åpne varselinnstillinger</string>
     <string name="nav_settings_notifications_off">Innstillinger, varsler slått av</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">TESTVERSJON uten maskinvarebeskyttelse av nøklene</string>
+    <string name="insecure_notice">Denne versjonen av %1$s er bare for testing. Den godtar også nøkler som Android oppbevarer i programvare, utenfor StrongBox og TEE, for eksempel på en emulator eller på en telefon der TEE ikke fungerer. Maskinvaren på telefonen beskytter ikke slike nøkler: Alle som får kontroll over telefonen, kan kanskje kopiere dem.</string>
+    <string name="insecure_notice_passkeys">Passnøklene i denne versjonen har en AAGUID som bare består av nuller, i stedet for den som %1$s bruker, slik at nettsteder ikke kan forveksle dem med passnøkler fra %1$s. Bruk denne versjonen bare med testkontoer, aldri med ekte kontoer.</string>
+    <string name="insecure_notice_continue">Fortsett</string>
 </resources>

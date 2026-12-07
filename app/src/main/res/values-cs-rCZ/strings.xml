@@ -10,6 +10,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox nebo TEE</string>
+    <string name="security_level_software">Software</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey uchovává přístupový klíč v modulu StrongBox nebo TEE tohoto telefonu. Přístupový klíč nelze exportovat, synchronizovat ani zálohovat. Ujistěte se, že se přihlásíte i bez tohoto telefonu, například pomocí aplikace KeltKey na jiném zařízení nebo pomocí fyzického bezpečnostního klíče.</string>
@@ -96,6 +97,7 @@
     <string name="explain_strongbox">Soukromý klíč tohoto přístupového klíče je uložen v samostatném bezpečnostním čipu (StrongBox) tohoto telefonu a nelze ho exportovat – nedokáže to ani KeltKey. Dostat ho ven by vyžadovalo třeba obrousit čip a zkoumat ho lasery.</string>
     <string name="explain_tee">Soukromý klíč tohoto přístupového klíče je uložen v důvěryhodném prostředí pro spouštění (TEE) tohoto telefonu a nelze ho exportovat – nedokáže to ani KeltKey.</string>
     <string name="explain_unknown_secure">Soukromý klíč tohoto přístupového klíče je uložen v bezpečnostním čipu (StrongBox) tohoto telefonu nebo v jeho důvěryhodném prostředí pro spouštění (TEE) a nelze ho exportovat – nedokáže to ani KeltKey. KeltKey nedokázal zjistit, o které z nich jde.</string>
+    <string name="explain_software">Soukromý klíč tohoto přístupového klíče je uložen softwarově, mimo modul StrongBox a TEE tohoto telefonu, protože Android této testovací verzi pro něj neposkytl žádný zabezpečený hardware. Hardware telefonu ho nechrání: kdokoli, kdo získá kontrolu nad telefonem, ho možná dokáže zkopírovat.</string>
     <string name="explain_attested">Při registraci tohoto přístupového klíče %1$s atestací potvrdil webu, že je jeho soukromý klíč uložen v modulu StrongBox nebo TEE tohoto telefonu a nelze ho exportovat.</string>
     <string name="explain_attested_via_client">Při registraci tohoto přístupového klíče %1$s atestací potvrdil prohlížeči, že je jeho soukromý klíč uložen v modulu StrongBox nebo TEE tohoto telefonu a nelze ho exportovat. Prohlížeč to mohl, ale nemusel předat webu.</string>
     <string name="explain_broken">Tento přístupový klíč je v KeltKey stále uveden, ale jeho soukromý klíč, který byl uložen v modulu StrongBox nebo TEE telefonu, už neexistuje, takže se s ním už nelze přihlásit.</string>
@@ -151,6 +153,7 @@
     <string name="explain_code_strongbox">Klíč tohoto kódu je uložen v samostatném bezpečnostním čipu (StrongBox) tohoto telefonu a nelze ho exportovat – nedokáže to ani KeltKey. Dostat ho ven by vyžadovalo třeba obrousit čip a zkoumat ho lasery.</string>
     <string name="explain_code_tee">Klíč tohoto kódu je uložen v důvěryhodném prostředí pro spouštění (TEE) tohoto telefonu a nelze ho exportovat – nedokáže to ani KeltKey.</string>
     <string name="explain_code_unknown_secure">Klíč tohoto kódu je uložen v bezpečnostním čipu (StrongBox) tohoto telefonu nebo v jeho důvěryhodném prostředí pro spouštění (TEE) a nelze ho exportovat – nedokáže to ani KeltKey. KeltKey nedokázal zjistit, o které z nich jde.</string>
+    <string name="explain_code_software">Klíč tohoto kódu je uložen softwarově, mimo modul StrongBox a TEE tohoto telefonu, protože Android této testovací verzi pro něj neposkytl žádný zabezpečený hardware. Hardware telefonu ho nechrání: kdokoli, kdo získá kontrolu nad telefonem, ho možná dokáže zkopírovat.</string>
     <string name="explain_code_broken">Tento záznam je v KeltKey stále uveden, ale jeho klíč, který byl uložen v modulu StrongBox nebo TEE telefonu, už neexistuje, takže KeltKey už nemůže zobrazovat jeho kódy.</string>
     <string name="explain_code_sha1">Web používá pro své kódy SHA-1, stejně jako většina webů. Známé slabiny SHA-1 se tohoto použití netýkají.</string>
     <string name="explain_code_sha256">Web používá pro své kódy SHA-256. Je to novější algoritmus než SHA-1, který používá většina webů.</string>
@@ -578,4 +581,10 @@
     <string name="settings_notifications_explanation">%1$s potřebuje oznámení, aby vás mohl upozornit, když aplikace chce přístupový klíč.</string>
     <string name="settings_open_notification_settings">Otevřít nastavení oznámení</string>
     <string name="nav_settings_notifications_off">Nastavení, oznámení vypnuta</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">TESTOVACÍ VERZE bez hardwarové ochrany klíčů</string>
+    <string name="insecure_notice">Tato verze aplikace %1$s je určena jen k testování. Přijímá i klíče, které Android uchovává softwarově, mimo modul StrongBox a TEE, například v emulátoru nebo v telefonu, jehož TEE nefunguje. Hardware telefonu takové klíče nechrání: kdokoli, kdo získá kontrolu nad telefonem, je možná dokáže zkopírovat.</string>
+    <string name="insecure_notice_passkeys">Přístupové klíče této verze mají AAGUID složený ze samých nul místo AAGUID aplikace %1$s, takže je weby nemohou považovat za přístupové klíče aplikace %1$s. Tuto verzi používejte jen s testovacími účty, nikdy se skutečnými.</string>
+    <string name="insecure_notice_continue">Pokračovat</string>
 </resources>

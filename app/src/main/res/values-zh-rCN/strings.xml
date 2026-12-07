@@ -11,6 +11,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox 或 TEE</string>
+    <string name="security_level_software">软件</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey 会将通行密钥存放在这部手机的 StrongBox 或 TEE 中。通行密钥无法导出、同步或备份。请确保即使没有这部手机也能登录，例如使用其他设备上的 KeltKey 或实体安全密钥。</string>
@@ -97,6 +98,7 @@
     <string name="explain_strongbox">此通行密钥的私钥存放在这部手机独立的安全芯片（StrongBox）中，无法导出，即使 KeltKey 也不能。要取出密钥，需要类似把芯片磨开并用激光探测的手段。</string>
     <string name="explain_tee">此通行密钥的私钥存放在这部手机的可信执行环境（TEE）中，无法导出，即使 KeltKey 也不能。</string>
     <string name="explain_unknown_secure">此通行密钥的私钥存放在这部手机的安全芯片（StrongBox）或其可信执行环境（TEE）中，无法导出，即使 KeltKey 也不能。KeltKey 无法确定是哪一种。</string>
+    <string name="explain_software">此通行密钥的私钥以软件方式存放在这部手机的 StrongBox 和 TEE 之外，因为 Android 没有为这个测试版本提供用于存放该私钥的安全硬件。手机的硬件不会保护该私钥：任何控制了这部手机的人都可能复制它。</string>
     <string name="explain_attested">注册此通行密钥时，%1$s 已向网站证明其私钥存放在这部手机的 StrongBox 或 TEE 中，且无法导出。</string>
     <string name="explain_attested_via_client">注册此通行密钥时，%1$s 已向浏览器证明其私钥存放在这部手机的 StrongBox 或 TEE 中，且无法导出。浏览器不一定会将此证明转交给网站。</string>
     <string name="explain_broken">此通行密钥仍列在 KeltKey 中，但它原先存放在手机 StrongBox 或 TEE 中的私钥已不存在，因此无法再用于登录。</string>
@@ -143,6 +145,7 @@
     <string name="explain_code_strongbox">此验证码的密钥存放在这部手机独立的安全芯片（StrongBox）中，无法导出，即使 KeltKey 也不能。要取出密钥，需要类似把芯片磨开并用激光探测的手段。</string>
     <string name="explain_code_tee">此验证码的密钥存放在这部手机的可信执行环境（TEE）中，无法导出，即使 KeltKey 也不能。</string>
     <string name="explain_code_unknown_secure">此验证码的密钥存放在这部手机的安全芯片（StrongBox）或其可信执行环境（TEE）中，无法导出，即使 KeltKey 也不能。KeltKey 无法确定是哪一种。</string>
+    <string name="explain_code_software">此验证码的密钥以软件方式存放在这部手机的 StrongBox 和 TEE 之外，因为 Android 没有为这个测试版本提供用于存放该密钥的安全硬件。手机的硬件不会保护该密钥：任何控制了这部手机的人都可能复制它。</string>
     <string name="explain_code_broken">此条目仍列在 KeltKey 中，但它原先存放在手机 StrongBox 或 TEE 中的密钥已不存在，因此 KeltKey 无法再显示此条目的验证码。</string>
     <string name="explain_code_sha1">该网站与大多数网站一样，使用 SHA-1 生成验证码。SHA-1 的已知弱点不影响这种用法。</string>
     <string name="explain_code_sha256">该网站使用 SHA-256 生成验证码。它比大多数网站使用的 SHA-1 更新。</string>
@@ -519,4 +522,10 @@
     <string name="settings_notifications_explanation">%1$s 需要通知权限，以便在有应用请求通行密钥时通知您。</string>
     <string name="settings_open_notification_settings">打开通知设置</string>
     <string name="nav_settings_notifications_off">设置，通知已关闭</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">测试版本：密钥没有硬件保护</string>
+    <string name="insecure_notice">此版本的 %1$s 仅供测试使用。它也接受 Android 以软件方式存放在 StrongBox 和 TEE 之外的密钥，例如在模拟器上，或在 TEE 无法正常工作的手机上。手机的硬件不会保护此类密钥：任何控制了这部手机的人都可能复制这些密钥。</string>
+    <string name="insecure_notice_passkeys">此版本的通行密钥使用全零的 AAGUID，而不是 %1$s 的 AAGUID，因此网站无法将其误认为 %1$s 的通行密钥。请仅将此版本用于测试账号，切勿用于真实账号。</string>
+    <string name="insecure_notice_continue">继续</string>
 </resources>

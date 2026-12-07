@@ -9,6 +9,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox veya TEE</string>
+    <string name="security_level_software">Yazılım</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey, geçiş anahtarını bu telefonun StrongBox’ında veya TEE’sinde saklar. Geçiş anahtarı dışa aktarılamaz, senkronize edilemez ve yedeklenemez. Bu telefon olmadan da oturum açabildiğinizden emin olun; örneğin başka bir cihazdaki KeltKey ile veya fiziksel bir güvenlik anahtarıyla.</string>
@@ -95,6 +96,7 @@
     <string name="explain_strongbox">Bu geçiş anahtarının özel anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışa aktarılamaz. Onu çıkarmak için örneğin çipi aşındırarak açmak ve lazerlerle incelemek gerekirdi.</string>
     <string name="explain_tee">Bu geçiş anahtarının özel anahtarı, bu telefonun güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışa aktarılamaz.</string>
     <string name="explain_unknown_secure">Bu geçiş anahtarının özel anahtarı, bu telefonun güvenlik çipinde (StrongBox) veya güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışa aktarılamaz. KeltKey hangisi olduğunu belirleyemedi.</string>
+    <string name="explain_software">Bu geçiş anahtarının özel anahtarı, bu telefonun StrongBox’ı ve TEE’si dışında, yazılımda saklanır; çünkü Android bu test sürümüne bu anahtar için güvenli donanım sağlamadı. Telefonun donanımı bu anahtarı korumaz: Telefonun kontrolünü ele geçiren herkes bu anahtarı kopyalayabilir.</string>
     <string name="explain_attested">Bu geçiş anahtarı kaydedilirken %1$s, özel anahtarının bu telefonun StrongBox’ında veya TEE’sinde saklandığını ve dışa aktarılamayacağını siteye tasdik etti.</string>
     <string name="explain_attested_via_client">Bu geçiş anahtarı kaydedilirken %1$s, özel anahtarının bu telefonun StrongBox’ında veya TEE’sinde saklandığını ve dışa aktarılamayacağını tarayıcıya tasdik etti. Tarayıcı bu bilgiyi siteye iletmiş veya iletmemiş olabilir.</string>
     <string name="explain_broken">Bu geçiş anahtarı KeltKey’de hâlâ listeleniyor ancak telefonun StrongBox’ında veya TEE’sinde saklanan özel anahtarı artık yok. Bu nedenle artık oturum açmak için kullanılamaz.</string>
@@ -144,6 +146,7 @@
     <string name="explain_code_strongbox">Bu kodun anahtarı, bu telefonun ayrı güvenlik çipinde (StrongBox) saklanır ve KeltKey tarafından bile dışa aktarılamaz. Onu çıkarmak için örneğin çipi aşındırarak açmak ve lazerlerle incelemek gerekirdi.</string>
     <string name="explain_code_tee">Bu kodun anahtarı, bu telefonun güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışa aktarılamaz.</string>
     <string name="explain_code_unknown_secure">Bu kodun anahtarı, bu telefonun güvenlik çipinde (StrongBox) veya güvenilir yürütme ortamında (TEE) saklanır ve KeltKey tarafından bile dışa aktarılamaz. KeltKey hangisi olduğunu belirleyemedi.</string>
+    <string name="explain_code_software">Bu kodun anahtarı, bu telefonun StrongBox’ı ve TEE’si dışında, yazılımda saklanır; çünkü Android bu test sürümüne bu anahtar için güvenli donanım sağlamadı. Telefonun donanımı bu anahtarı korumaz: Telefonun kontrolünü ele geçiren herkes bu anahtarı kopyalayabilir.</string>
     <string name="explain_code_broken">Bu kayıt KeltKey’de hâlâ listeleniyor ancak telefonun StrongBox’ında veya TEE’sinde saklanan anahtarı artık yok. Bu nedenle KeltKey artık bu kaydın kodlarını gösteremez.</string>
     <string name="explain_code_sha1">Site, çoğu site gibi kodları için SHA-1 kullanıyor. SHA-1’in bilinen zayıflıkları bu kullanımı etkilemez.</string>
     <string name="explain_code_sha256">Site, kodları için SHA-256 kullanıyor. Bu, çoğu sitenin kullandığı SHA-1’den daha yeni bir algoritmadır.</string>
@@ -537,4 +540,10 @@
     <string name="settings_notifications_explanation">%1$s uygulaması, bir uygulama geçiş anahtarı istediğinde size haber verebilmek için bildirimlere ihtiyaç duyar.</string>
     <string name="settings_open_notification_settings">Bildirim ayarlarını aç</string>
     <string name="nav_settings_notifications_off">Ayarlar, bildirimler kapalı</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">Anahtarlar için donanım koruması olmayan TEST SÜRÜMÜ</string>
+    <string name="insecure_notice">%1$s uygulamasının bu sürümü yalnızca test içindir. Android’in StrongBox ve TEE dışında, yazılımda sakladığı anahtarları da kabul eder; örneğin bir emülatörde veya TEE’si çalışmayan bir telefonda. Telefonun donanımı bu tür anahtarları korumaz: Telefonun kontrolünü ele geçiren herkes bu anahtarları kopyalayabilir.</string>
+    <string name="insecure_notice_passkeys">Bu sürümün geçiş anahtarları, %1$s uygulamasının AAGUID’si yerine tamamı sıfırlardan oluşan AAGUID’yi kullanır; böylece web siteleri bunları %1$s uygulamasının geçiş anahtarları sanamaz. Bu sürümü yalnızca test hesaplarıyla kullanın, asla gerçek hesaplarla kullanmayın.</string>
+    <string name="insecure_notice_continue">Devam</string>
 </resources>

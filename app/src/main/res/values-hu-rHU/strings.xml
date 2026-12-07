@@ -9,6 +9,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox vagy TEE</string>
+    <string name="security_level_software">Szoftver</string>
 
     <!-- Provider -->
     <string name="create_entry_description">A KeltKey az azonosítókulcsot e telefon StrongBoxában vagy TEE-jében tárolja. Nem exportálható, nem szinkronizálható, és biztonsági mentés sem készíthető róla. Győződjön meg arról, hogy e telefon nélkül is be tud jelentkezni, pl. egy másik eszközön lévő KeltKey-jel vagy fizikai biztonsági kulccsal.</string>
@@ -95,6 +96,7 @@
     <string name="explain_strongbox">Ennek az azonosítókulcsnak a titkos kulcsa a telefon különálló biztonsági chipjében (StrongBox) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni. A kinyeréséhez például fel kellene csiszolni a chipet, és lézerekkel kellene vizsgálni.</string>
     <string name="explain_tee">Ennek az azonosítókulcsnak a titkos kulcsa a telefon megbízható végrehajtási környezetében (TEE) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni.</string>
     <string name="explain_unknown_secure">Ennek az azonosítókulcsnak a titkos kulcsa a telefon biztonsági chipjében (StrongBox) vagy megbízható végrehajtási környezetében (TEE) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni. A KeltKey nem tudta megállapítani, melyik.</string>
+    <string name="explain_software">Ennek az azonosítókulcsnak a titkos kulcsa szoftveresen tárolódik, a telefon StrongBoxán és TEE-jén kívül, mert az Android nem adott ennek a tesztverziónak biztonságos hardvert a tárolásához. A telefon hardvere nem védi: aki átveszi az irányítást a telefon felett, akár le is másolhatja.</string>
     <string name="explain_attested">Az azonosítókulcs regisztrálásakor a(z) %1$s igazolta a webhelynek, hogy a titkos kulcsa a telefon StrongBoxában vagy TEE-jében tárolódik, és nem exportálható.</string>
     <string name="explain_attested_via_client">Az azonosítókulcs regisztrálásakor a(z) %1$s igazolta a böngészőnek, hogy a titkos kulcsa a telefon StrongBoxában vagy TEE-jében tárolódik, és nem exportálható. A böngésző vagy továbbította ezt a webhelynek, vagy nem.</string>
     <string name="explain_broken">Ez az azonosítókulcs még szerepel a KeltKey listájában, de a titkos kulcsa, amely a telefon StrongBoxában vagy TEE-jében tárolódott, már nincs meg, ezért többé nem lehet vele bejelentkezni.</string>
@@ -144,6 +146,7 @@
     <string name="explain_code_strongbox">Ennek a kódnak a kulcsa a telefon különálló biztonsági chipjében (StrongBox) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni. A kinyeréséhez például fel kellene csiszolni a chipet, és lézerekkel kellene vizsgálni.</string>
     <string name="explain_code_tee">Ennek a kódnak a kulcsa a telefon megbízható végrehajtási környezetében (TEE) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni.</string>
     <string name="explain_code_unknown_secure">Ennek a kódnak a kulcsa a telefon biztonsági chipjében (StrongBox) vagy megbízható végrehajtási környezetében (TEE) tárolódik, és nem exportálható – még a KeltKey sem tudja exportálni. A KeltKey nem tudta megállapítani, melyik.</string>
+    <string name="explain_code_software">Ennek a kódnak a kulcsa szoftveresen tárolódik, a telefon StrongBoxán és TEE-jén kívül, mert az Android nem adott ennek a tesztverziónak biztonságos hardvert a tárolásához. A telefon hardvere nem védi: aki átveszi az irányítást a telefon felett, akár le is másolhatja.</string>
     <string name="explain_code_broken">Ez a bejegyzés még szerepel a KeltKey listájában, de a kulcsa, amely a telefon StrongBoxában vagy TEE-jében tárolódott, már nincs meg, ezért a KeltKey többé nem tud kódokat megjeleníteni hozzá.</string>
     <string name="explain_code_sha1">A webhely az SHA-1 algoritmust használja a kódjaihoz, ahogy a legtöbb webhely. Az SHA-1 ismert gyengeségei nem érintik ezt a felhasználást.</string>
     <string name="explain_code_sha256">A webhely az SHA-256 algoritmust használja a kódjaihoz. Ez újabb, mint az SHA-1, amelyet a legtöbb webhely használ.</string>
@@ -537,4 +540,10 @@
     <string name="settings_notifications_explanation">A(z) %1$s alkalmazásnak értesítésekre van szüksége, hogy szólhasson, amikor egy alkalmazás azonosítókulcsot kér.</string>
     <string name="settings_open_notification_settings">Értesítési beállítások megnyitása</string>
     <string name="nav_settings_notifications_off">Beállítások, értesítések kikapcsolva</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">TESZTVERZIÓ a kulcsok hardveres védelme nélkül</string>
+    <string name="insecure_notice">A(z) %1$s alkalmazás ezen verziója csak tesztelésre szolgál. Olyan kulcsokat is elfogad, amelyeket az Android szoftveresen tárol a StrongBoxon és a TEE-n kívül, például emulátoron vagy olyan telefonon, amelynek a TEE-je nem működik. A telefon hardvere nem védi az ilyen kulcsokat: aki átveszi az irányítást a telefon felett, akár le is másolhatja őket.</string>
+    <string name="insecure_notice_passkeys">Ennek a verziónak az azonosítókulcsai csupa nullából álló AAGUID-t használnak a(z) %1$s alkalmazás AAGUID-ja helyett, így a webhelyek nem téveszthetik össze őket a(z) %1$s alkalmazás azonosítókulcsaival. Ezt a verziót csak tesztfiókokkal használja, valódi fiókokkal soha.</string>
+    <string name="insecure_notice_continue">Folytatás</string>
 </resources>

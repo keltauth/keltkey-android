@@ -9,6 +9,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox eller TEE</string>
+    <string name="security_level_software">Programvara</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey förvarar nyckeln i den här telefonens StrongBox eller TEE. Nyckeln kan inte exporteras, synkroniseras eller säkerhetskopieras. Se till att du kan logga in även utan den här telefonen, till exempel med KeltKey på en annan enhet eller med en fysisk säkerhetsnyckel.</string>
@@ -95,6 +96,7 @@
     <string name="explain_strongbox">Den här nyckelns privata nyckel finns i telefonens separata säkerhetschip (StrongBox) och kan inte exporteras, inte ens av KeltKey. För att få ut den skulle man till exempel behöva slipa upp chipet och undersöka det med laser.</string>
     <string name="explain_tee">Den här nyckelns privata nyckel finns i telefonens betrodda körmiljö (TEE) och kan inte exporteras, inte ens av KeltKey.</string>
     <string name="explain_unknown_secure">Den här nyckelns privata nyckel finns i telefonens säkerhetschip (StrongBox) eller i dess betrodda körmiljö (TEE) och kan inte exporteras, inte ens av KeltKey. KeltKey kunde inte avgöra vilket.</string>
+    <string name="explain_software">Den här nyckelns privata nyckel finns i programvara, utanför telefonens StrongBox och TEE, eftersom Android inte gav den här testversionen någon säker maskinvara för den. Telefonens maskinvara skyddar den inte: den som får kontroll över telefonen kan kanske kopiera den.</string>
     <string name="explain_attested">När den här nyckeln registrerades attesterade %1$s för webbplatsen att dess privata nyckel finns i telefonens StrongBox eller TEE och inte kan exporteras.</string>
     <string name="explain_attested_via_client">När den här nyckeln registrerades attesterade %1$s för webbläsaren att dess privata nyckel finns i telefonens StrongBox eller TEE och inte kan exporteras. Det är inte säkert att webbläsaren har vidarebefordrat detta till webbplatsen.</string>
     <string name="explain_broken">Den här nyckeln visas fortfarande i KeltKey, men dess privata nyckel, som fanns i telefonens StrongBox eller TEE, är borta, så du kan inte längre logga in med den.</string>
@@ -144,6 +146,7 @@
     <string name="explain_code_strongbox">Den här kodens nyckel finns i telefonens separata säkerhetschip (StrongBox) och kan inte exporteras, inte ens av KeltKey. För att få ut den skulle man till exempel behöva slipa upp chipet och undersöka det med laser.</string>
     <string name="explain_code_tee">Den här kodens nyckel finns i telefonens betrodda körmiljö (TEE) och kan inte exporteras, inte ens av KeltKey.</string>
     <string name="explain_code_unknown_secure">Den här kodens nyckel finns i telefonens säkerhetschip (StrongBox) eller i dess betrodda körmiljö (TEE) och kan inte exporteras, inte ens av KeltKey. KeltKey kunde inte avgöra vilket.</string>
+    <string name="explain_code_software">Den här kodens nyckel finns i programvara, utanför telefonens StrongBox och TEE, eftersom Android inte gav den här testversionen någon säker maskinvara för den. Telefonens maskinvara skyddar den inte: den som får kontroll över telefonen kan kanske kopiera den.</string>
     <string name="explain_code_broken">Den här posten visas fortfarande i KeltKey, men dess nyckel, som fanns i telefonens StrongBox eller TEE, är borta, så KeltKey kan inte längre visa dess koder.</string>
     <string name="explain_code_sha1">Webbplatsen använder SHA-1 för sina koder, liksom de flesta webbplatser. De kända svagheterna i SHA-1 påverkar inte den här användningen.</string>
     <string name="explain_code_sha256">Webbplatsen använder SHA-256 för sina koder. Den är nyare än SHA-1, som de flesta webbplatser använder.</string>
@@ -537,4 +540,10 @@
     <string name="settings_notifications_explanation">%1$s behöver aviseringar för att kunna meddela dig när en app vill ha en nyckel.</string>
     <string name="settings_open_notification_settings">Öppna aviseringsinställningar</string>
     <string name="nav_settings_notifications_off">Inställningar, aviseringar inaktiverade</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">TESTVERSION utan maskinvaruskydd för privata nycklar</string>
+    <string name="insecure_notice">Den här versionen av %1$s är bara avsedd för tester. Den godtar även privata nycklar som Android förvarar i programvara, utanför StrongBox och TEE, till exempel i en emulator eller på en telefon vars TEE inte fungerar. Telefonens maskinvara skyddar inte sådana privata nycklar: den som får kontroll över telefonen kan kanske kopiera dem.</string>
+    <string name="insecure_notice_passkeys">Nycklarna i den här versionen har ett AAGUID med bara nollor i stället för det som %1$s använder, så att webbplatser inte kan förväxla dem med nycklar från %1$s. Använd den här versionen bara med testkonton, aldrig med riktiga konton.</string>
+    <string name="insecure_notice_continue">Fortsätt</string>
 </resources>
