@@ -1,6 +1,6 @@
 #!/bin/sh
-# Tests docs/scripts/sign-dev-apk.sh (post-build-signing T10, design §10.3) with stub apksigner, zipalign, aapt2 and
-# adb in a temporary SDK and a stub emulator-tee-bypass.sh in a temporary repository layout. No real key, keystore or
+# Tests docs/scripts/sign-dev-apk.sh (post-build-signing T10, design §10.3; insecure-build T14, §11) with stub
+# apksigner, zipalign, aapt2 and adb in a temporary SDK and a temporary repository layout. No real key, keystore or
 # APK is used. Run from anywhere: docs/scripts/sign-dev-apk-test.sh. Exit status: 0 all passed, 1 a case failed.
 set -eu
 
@@ -14,6 +14,7 @@ NO_TOOLS_SDK="$TMP/sdk-without-build-tools"
 LOG="$TMP/log"
 BEHAVE="$TMP/behave"
 APK_DIR="$REPO/app/build/outputs/apk/dev"
+INSECURE_DIR="$REPO/app/build/outputs/apk/insecure"
 PASS="$TMP/passphrase"
 OUT="$TMP/stdout"
 ERR="$TMP/stderr"
@@ -33,10 +34,6 @@ printf '%s\n' "$SECRET" > "$PASS"
 : > "$TMP/key.jks"
 
 # The stubs log their arguments, one call per line, and read their behaviour from files in $BEHAVE.
-cat > "$REPO/docs/scripts/emulator-tee-bypass.sh" <<EOF
-#!/bin/sh
-echo "\$*" >> "$LOG/emulator"
-EOF
 cat > "$SDK/build-tools/37.0.0/apksigner" <<EOF
 #!/bin/sh
 echo "\$*" >> "$LOG/apksigner"
@@ -119,11 +116,13 @@ start() {
     name=$1
     cases=$((cases + 1))
     rm -rf "$REPO/app/build" "$REPO/.env" "${LOG:?}"/* "${BEHAVE:?}"/*
-    mkdir -p "$APK_DIR"
+    mkdir -p "$APK_DIR" "$INSECURE_DIR"
+    METADATA_DIR=$APK_DIR
     printf '%s\n' "$LISTED_HEX" > "$BEHAVE/digests"
 }
 
-# output-metadata.json in AGP's format, naming each argument (and creating it unless --no-files comes first).
+# output-metadata.json in AGP's format in $METADATA_DIR (the dev build's folder unless a case sets the insecure one),
+# naming each argument (and creating it unless --no-files comes first).
 metadata() {
     create=true
     if [ "$1" = --no-files ]; then create=false; shift; fi
@@ -140,13 +139,13 @@ metadata() {
             printf '      "versionCode": 2,\n      "versionName": "0.1.0",\n      "outputFile": "%s"\n    }' "$file"
             separator=",
 "
-            if [ "$create" = true ]; then echo apk > "$APK_DIR/$file"; fi
+            if [ "$create" = true ]; then echo apk > "$METADATA_DIR/$file"; fi
         done
         echo
         echo '  ],'
         echo '  "elementType": "File"'
         echo '}'
-    } > "$APK_DIR/output-metadata.json"
+    } > "$METADATA_DIR/output-metadata.json"
 }
 
 # Runs the helper in the repository with a clean environment and standard input from $PASS (not a terminal).
@@ -275,22 +274,16 @@ expect_status 0
 expect_out "Key-less build app/build/outputs/apk/dev/localhost.keltkey.k1a2b3c4-logging.apk is signed by Gradle; nothing to sign."
 expect_no_call apksigner
 
-start "key-less build with --emulator set"
+start "key-less build with --phone and stale files"
 metadata localhost.keltkey.k1a2b3c4-logging.apk
 echo stale > "$APK_DIR/x.y.dev-logging.apk"
-run -- --emulator set
+run -- --phone
 expect_status 0
 expect_no_file "$APK_DIR/x.y.dev-logging.apk"
 expect_file "$APK_DIR/localhost.keltkey.k1a2b3c4-logging.apk"
 expect_no_call apksigner
-expect_log emulator "--install set"
+expect_log adb "-d install -r $APK_DIR/localhost.keltkey.k1a2b3c4-logging.apk"
 expect_out "Key-less build app/build/outputs/apk/dev/localhost.keltkey.k1a2b3c4-logging.apk: nothing to sign."
-
-start "key-less build with --emulator set, no build-tools"
-metadata localhost.keltkey.k1a2b3c4-nolog.apk
-run SDK="$NO_TOOLS_SDK" -- --emulator set
-expect_status 0
-expect_log emulator "--install set"
 
 start "key-less build with --phone"
 metadata localhost.keltkey.k1a2b3c4-logging.apk
@@ -375,15 +368,98 @@ start "unknown option"
 run -- --install
 expect_status 2
 
-start "--emulator without an action"
-run -- --emulator start
+start "--emulator is a usage error"
+run -- --emulator set
 expect_status 2
+expect_no_call apksigner
+expect_no_call adb
 
 start "--phone with an APK argument"
 run -- --phone "$TMP/x.y.dev-logging-unsigned.apk"
 expect_status 2
 
-# --- File mode, .env, --phone and --emulator ---
+start "--insecure with an APK argument"
+run -- --insecure "$TMP/x.y.dev.insecure-logging-unsigned.apk"
+expect_status 2
+
+start "--phone before --insecure"
+run -- --phone --insecure
+expect_status 2
+
+# --- The insecure build (insecure-build T14, T16) ---
+start "--insecure, developer build"
+METADATA_DIR=$INSECURE_DIR
+metadata x.y.dev.insecure-logging-unsigned.apk
+echo stale > "$INSECURE_DIR/x.y.dev.insecure-logging.apk.idsig"
+run -- --insecure
+expect_status 0
+expect_file "$INSECURE_DIR/x.y.dev.insecure-logging.apk"
+expect_no_file "$INSECURE_DIR/x.y.dev.insecure-logging.apk.idsig"
+expect_out "Signed app/build/outputs/apk/insecure/x.y.dev.insecure-logging.apk with $LISTED."
+expect_log aapt2 "dump packagename $INSECURE_DIR/x.y.dev.insecure-logging-unsigned.apk"
+
+start "--insecure, unlisted signer"
+METADATA_DIR=$INSECURE_DIR
+metadata x.y.dev.insecure-logging-unsigned.apk
+printf '%s\n' "$OTHER_HEX" > "$BEHAVE/digests"
+run -- --insecure
+expect_status 1
+expect_no_file "$INSECURE_DIR/x.y.dev.insecure-logging.apk"
+expect_err "x.y.dev.insecure is signed with $OTHER, which is not on app/signing-certificates/x.y.dev/certificates.txt."
+
+start "--insecure, key-less build"
+METADATA_DIR=$INSECURE_DIR
+metadata localhost.keltkey.k1a2b3c4.insecure-logging.apk
+run SDK="$NO_TOOLS_SDK" -- --insecure
+expect_status 0
+expect_out "Key-less build app/build/outputs/apk/insecure/localhost.keltkey.k1a2b3c4.insecure-logging.apk is signed by Gradle; nothing to sign."
+expect_no_call apksigner
+
+start "--insecure --phone, key-less build"
+METADATA_DIR=$INSECURE_DIR
+metadata localhost.keltkey.k1a2b3c4.insecure-logging.apk
+run SDK="$NO_TOOLS_SDK" -- --insecure --phone
+expect_status 0
+expect_no_call apksigner
+expect_log adb "-d install -r $INSECURE_DIR/localhost.keltkey.k1a2b3c4.insecure-logging.apk"
+
+start "--insecure --phone, developer build"
+METADATA_DIR=$INSECURE_DIR
+metadata x.y.dev.insecure-logging-unsigned.apk
+run -- --insecure --phone
+expect_status 0
+expect_log adb "-d install -r $INSECURE_DIR/x.y.dev.insecure-logging.apk"
+
+start "--insecure without an insecure build"
+metadata "$UNSIGNED"
+run -- --insecure
+expect_status 1
+expect_no_sign
+expect_err "No insecure build in app/build/outputs/apk/insecure. Build one with ./gradlew assembleInsecure (with APPLICATION_ID set for a developer build)."
+
+start "--insecure, output-metadata.json naming two APKs"
+METADATA_DIR=$INSECURE_DIR
+metadata x.y.dev.insecure-logging-unsigned.apk a.b.dev.insecure-logging-unsigned.apk
+run -- --insecure
+expect_status 1
+expect_err "app/build/outputs/apk/insecure/output-metadata.json does not name exactly one existing APK; build again with ./gradlew assembleInsecure."
+
+start "named insecure APK without --insecure"
+echo apk > "$TMP/a.b.dev.insecure-logging-unsigned.apk"
+run -- "$TMP/a.b.dev.insecure-logging-unsigned.apk"
+expect_status 0
+expect_file "$TMP/a.b.dev.insecure-logging.apk"
+expect_out "Signed $TMP/a.b.dev.insecure-logging.apk with $LISTED."
+rm -f "$TMP/a.b.dev.insecure-logging.apk"
+
+start "named insecure APK, missing dev list"
+echo apk > "$TMP/z.w.dev.insecure-logging-unsigned.apk"
+run -- "$TMP/z.w.dev.insecure-logging-unsigned.apk"
+expect_status 1
+expect_no_sign
+expect_err "app/signing-certificates/z.w.dev/certificates.txt does not exist."
+
+# --- File mode, .env and --phone ---
 start "file mode"
 echo apk > "$TMP/x.y.dev-nolog-unsigned.apk"
 echo stale > "$TMP/x.y.dev-nolog.apk.idsig"
@@ -415,19 +491,12 @@ run -- --phone
 expect_status 0
 expect_log adb "-d install -r $SIGNED"
 
-start "--emulator set"
-metadata "$UNSIGNED"
-run -- --emulator set
-expect_status 0
-expect_file "$SIGNED"
-expect_log emulator "--install set"
-
-start "--emulator remove after an unlisted signer"
+start "--phone after an unlisted signer"
 metadata "$UNSIGNED"
 printf '%s\n' "$OTHER_HEX" > "$BEHAVE/digests"
-run -- --emulator remove
+run -- --phone
 expect_status 1
-expect_no_call emulator
+expect_no_file "$SIGNED"
 expect_no_call adb
 
 check_secret

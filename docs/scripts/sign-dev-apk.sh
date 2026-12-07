@@ -1,23 +1,24 @@
 #!/bin/sh
 # Signs the unsigned developer build that Gradle writes with APPLICATION_ID set, so Gradle never gets the dev key
-# (spec post-build-signing M1, M10, T9; see TECHNICAL.md, Dev and release builds).
+# (spec post-build-signing M1, M10, T9; insecure-build M13, T14; see TECHNICAL.md, Dev and release builds).
 #
-# Usage: docs/scripts/sign-dev-apk.sh [--phone | --emulator set|remove]
+# Usage: docs/scripts/sign-dev-apk.sh [--insecure] [--phone]
 #        docs/scripts/sign-dev-apk.sh APK...
 #
 #   (no APK)   takes the one APK that app/build/outputs/apk/dev/output-metadata.json names, the output of the last
 #              ./gradlew assembleDev, deletes every other APK and .idsig file there, and signs it when it is an
 #              unsigned developer build (<app id>-logging-unsigned.apk or -nolog-unsigned.apk). A key-less build is
 #              signed by Gradle already and passes through unsigned.
+#   --insecure the same with app/build/outputs/apk/insecure/, the output of the last ./gradlew assembleInsecure.
 #   APK...     signs each named <app id>-logging-unsigned.apk or <app id>-nolog-unsigned.apk, for example an unsigned
 #              CI artifact, next to it.
 #   --phone    then installs the APK on the one phone connected by USB (adb -d install -r).
-#   --emulator then runs docs/scripts/emulator-tee-bypass.sh --install set|remove.
 #
 # The output is <app id>-logging.apk or <app id>-nolog.apk next to the input, signed by apksigner of the SDK's
 # build-tools 37.0.0 without v1 and v4 signatures. It is kept only when it has exactly one signer whose fingerprint is on
-# app/signing-certificates/<app id>/certificates.txt and it is aligned for 16 KB pages; otherwise, and when the run
-# is interrupted, it is deleted.
+# app/signing-certificates/<list>/certificates.txt and it is aligned for 16 KB pages; otherwise, and when the run
+# is interrupted, it is deleted. The list is the app id's own, except that an insecure build <id>.dev.insecure is
+# checked against the dev build's list <id>.dev (insecure-build T16).
 #
 # The keystore is KELTKEY_DEV_KEYSTORE_FILE with the key KELTKEY_DEV_KEY_ALIAS, each from the environment or else
 # from the repository's .env. The script reads no password variable (post-build-signing M24): apksigner asks for the
@@ -27,11 +28,11 @@
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
-APK_DIR="$ROOT/app/build/outputs/apk/dev"
+BUILD=dev
 . "$ROOT/docs/scripts/sdk-tools.sh"
 
 usage() {
-    echo "Usage: $0 [--phone | --emulator set|remove]" >&2
+    echo "Usage: $0 [--insecure] [--phone]" >&2
     echo "       $0 APK..." >&2
     exit 2
 }
@@ -73,36 +74,32 @@ sign_apk() {
 SIGN_FLAGS="--v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false
 --alignment-preserved"
 
-# 1. Arguments.
+# 1. Arguments: [--insecure] [--phone], in this order, each at most once; either option excludes APK arguments.
 mode=sign
-action=""
-case ${1:-} in
-    --phone)
-        mode=phone
-        shift
-        ;;
-    --emulator)
-        [ $# -ge 2 ] || usage
-        case $2 in
-            set | remove) ;;
-            *) usage ;;
-        esac
-        mode=emulator
-        action=$2
-        shift 2
-        ;;
-esac
+option=false
+if [ "${1:-}" = --insecure ]; then
+    BUILD=insecure
+    option=true
+    shift
+fi
+if [ "${1:-}" = --phone ]; then
+    mode=phone
+    option=true
+    shift
+fi
 for argument in "$@"; do
     case $argument in
         -*) usage ;;
     esac
 done
-[ "$mode" = sign ] || [ $# -eq 0 ] || usage
+[ "$option" = false ] || [ $# -eq 0 ] || usage
+APK_DIR="$ROOT/app/build/outputs/apk/$BUILD"
+if [ "$BUILD" = insecure ]; then TASK=assembleInsecure; else TASK=assembleDev; fi
 
 # 2. Inputs. In build mode, the APK of output-metadata.json; it replaces the arguments.
 if [ $# -eq 0 ]; then
     metadata="$APK_DIR/output-metadata.json"
-    [ -f "$metadata" ] || fail "No dev build in app/build/outputs/apk/dev. Build one with ./gradlew assembleDev" \
+    [ -f "$metadata" ] || fail "No $BUILD build in app/build/outputs/apk/$BUILD. Build one with ./gradlew $TASK" \
         "(with APPLICATION_ID set for a developer build)."
     names=$(sed -n 's/.*"outputFile": *"\([^"]*\)".*/\1/p' "$metadata")
     count=$(printf '%s\n' "$names" | sed '/^$/d' | wc -l | tr -d ' ')
@@ -110,8 +107,8 @@ if [ $# -eq 0 ]; then
         */* | "") count=0 ;;
     esac
     if [ "$count" -ne 1 ] || [ ! -f "$APK_DIR/$names" ]; then
-        fail "app/build/outputs/apk/dev/output-metadata.json does not name exactly one existing APK; build again with" \
-            "./gradlew assembleDev."
+        fail "app/build/outputs/apk/$BUILD/output-metadata.json does not name exactly one existing APK; build again with" \
+            "./gradlew $TASK."
     fi
     # Stale signed outputs, older unsigned or key-less APKs and partial files, so exactly one installable APK is left.
     for stale in "$APK_DIR"/*.apk "$APK_DIR"/*.idsig; do
@@ -139,7 +136,7 @@ else
     done
 fi
 
-if [ "$mode" = phone ] || [ "$mode" = emulator ] || [ "$mode" = sign ]; then
+if [ "$mode" = phone ] || [ "$mode" = sign ]; then
     # 3. Variables and tools; needed only when something is signed.
     tools=$(find_build_tools) || exit 1
     keystore=${KELTKEY_DEV_KEYSTORE_FILE:-$(env_file_value KELTKEY_DEV_KEYSTORE_FILE)}
@@ -169,8 +166,13 @@ if [ "$mode" = phone ] || [ "$mode" = emulator ] || [ "$mode" = sign ]; then
         package=$("$tools/aapt2" dump packagename "$input" 2>/dev/null | tr -d '\r' | head -n 1)
         [ -n "$package" ] || fail "aapt2 could not read the package name of $(shown "$input")."
         [ "$package" = "$id" ] || fail "$(shown "$input")'s package is $package, not $id."
-        list="$ROOT/app/signing-certificates/$id/certificates.txt"
-        [ -f "$list" ] || fail "app/signing-certificates/$id/certificates.txt does not exist."
+        # insecure-build T16: an insecure developer build is checked against the dev build's list.
+        case $id in
+            *.dev.insecure) list_id=${id%.insecure} ;;
+            *) list_id=$id ;;
+        esac
+        list="$ROOT/app/signing-certificates/$list_id/certificates.txt"
+        [ -f "$list" ] || fail "app/signing-certificates/$list_id/certificates.txt does not exist."
         "$tools/zipalign" -c -P 16 -v 4 "$input" >/dev/null 2>&1 \
             || fail "$(shown "$input") is not aligned for 16 KB pages (zipalign -c -P 16 -v 4)."
 
@@ -189,7 +191,7 @@ if [ "$mode" = phone ] || [ "$mode" = emulator ] || [ "$mode" = sign ]; then
         [ "$signers" -eq 1 ] || fail "$(shown "$out") has $signers signing certificates; expected one."
         fingerprint=$(printf '%s' "$digests" | tr 'abcdef' 'ABCDEF' | sed -E 's/(..)/\1:/g; s/:$//')
         if ! sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' "$list" | grep -vE '^(#|$)' | grep -qxF "$fingerprint"; then
-            fail "$id is signed with $fingerprint, which is not on app/signing-certificates/$id/certificates.txt."
+            fail "$id is signed with $fingerprint, which is not on app/signing-certificates/$list_id/certificates.txt."
         fi
         "$tools/zipalign" -c -P 16 -v 4 "$out" >/dev/null 2>&1 \
             || fail "$(shown "$out") is not aligned for 16 KB pages (zipalign -c -P 16 -v 4)."
@@ -201,15 +203,12 @@ if [ "$mode" = phone ] || [ "$mode" = emulator ] || [ "$mode" = sign ]; then
     done
 fi
 
-# 5. and 6. Install.
+# 5. Install.
 case $mode in
     phone | phone-keyless)
         adb=$(find_adb) || exit 1
         "$adb" -d install -r "$apk" || fail "Installing $(shown "$apk") on the phone failed (adb -d install -r)."
         echo "Installed $(shown "$apk") on the phone."
-        ;;
-    emulator | emulator-keyless)
-        exec "$ROOT/docs/scripts/emulator-tee-bypass.sh" --install "$action"
         ;;
 esac
 exit 0

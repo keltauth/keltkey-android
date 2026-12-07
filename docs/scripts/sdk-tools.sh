@@ -1,6 +1,6 @@
-# Shared Android SDK lookup of docs/scripts/sign-dev-apk.sh and docs/scripts/emulator-tee-bypass.sh
-# (post-build-signing T9, T12). Sourced, not run: the caller sets ROOT to the repository root. Each function prints
-# its result on standard output, or prints why it failed on standard error and returns 1.
+# Android SDK lookup of docs/scripts/sign-dev-apk.sh (post-build-signing T9; insecure-build T14). Sourced, not run:
+# the caller sets ROOT to the repository root. Each function prints its result on standard output, or prints why it
+# failed on standard error and returns 1.
 #
 # The SDK is looked for in $ANDROID_HOME, then under sdk.dir of local.properties, then in ~/Library/Android/sdk
 # (macOS) and ~/Android/Sdk (Linux).
