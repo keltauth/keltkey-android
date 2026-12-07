@@ -1,6 +1,6 @@
 # KeltKey — Requirements: the insecure test build
 
-Related: [design](design.md) ("M*n*", "T*n*", "Q*n*") · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [tee-hardware-gate design](../tee-hardware-gate/design.md)
+Related: [design](design.md) ("M*n*", "T*n*") · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [tee-hardware-gate design](../tee-hardware-gate/design.md)
 
 ## Summary
 
@@ -13,12 +13,9 @@ it fails, with no way around it. A new, separate Gradle build type `insecure` ta
 keys at whatever security level Android Keystore gives, software included. It shows a red full-screen notice at
 every start, headed "TEST VERSION without hardware key protection" (design T18), gives every passkey the all-zero
 AAGUID, and shows "Software" with a red icon wherever the UI names StrongBox or the TEE. Its software-key code lives
-in its own source set, so no other build compiles it. It has its own app id, name and red launcher icon, shows the
-privacy-policy stub, is signed like the dev build, and CI builds it only on demand. The dev build, with and without
-logging, and both Play builds keep their behaviour.
-
-Design §0.3 holds one open question for the maintainer (Q1, the CI write mode of dependency verification). The
-design follows its stated choice until the maintainer answers.
+in its own source set, so no other build compiles it, and it uses exactly the dev build's dependencies. It has its
+own app id, name and red launcher icon, shows the privacy-policy stub, is signed like the dev build, and CI builds it
+only on demand. The dev build, with and without logging, and both Play builds keep their behaviour.
 
 ## Functional requirements
 
@@ -33,7 +30,7 @@ design follows its stated choice until the maintainer answers.
    new text in `TESTS.md` names the former bypass file only in the summary sentence, the notes of design §13 and
    check 406, never by its file name.
 
-**R2 — The build type `insecure` (M2, M8, M13, M20)**
+**R2 — The build type `insecure` (M2, M8, M13, M15, M20)**
 
 1. A Gradle build type `insecure`, with the tasks `assembleInsecure`, `testInsecureUnitTest` and `lintInsecure`.
 2. Its software-key code is in `app/src/insecure/` and is compiled into no other build.
@@ -49,18 +46,21 @@ design follows its stated choice until the maintainer answers.
 8. It is signed as the dev build is: a developer build is written unsigned and signed with the dev key by
    `docs/scripts/sign-dev-apk.sh --insecure`, the signer checked against `‹APPLICATION_ID›.dev/certificates.txt`; a
    key-less build is signed by Gradle with the default debug key.
-9. Its launcher icon is KeltKey's logo on a red disc.
+9. Its launcher icon is KeltKey's logo on a red disc, and so is the in-app KeltKey chip that a passkey without a
+   stored favicon shows in the passkey list and in its detail header. In every other build both stay white.
 10. Every key-less build that packaged an APK, and every insecure developer build that packaged one, ends with a
     warning that says "Use it for tests only, never with real accounts." (M22).
+11. It adds no dependency of its own: it resolves only libraries the dev build also resolves. Its tasks run in no
+    task set of `update-verification-metadata.sh`, in any mode, and it is verified against the checksums the existing
+    task sets write. A dependency of its own would need the script extended first.
 
-**R3 — The notice (M3, M16)**
+**R3 — The notice (M3, M16, M23)**
 
-1. At every start of the insecure build (once per app process), a fully red full-screen notice is the first screen,
-   before any other screen.
+1. At every start of the insecure build (once per app process), a red full-screen notice is the first screen, before
+   any other screen. It need not be red behind the status bar and the navigation bar, on any Android version.
 2. The notice says that this is a test version without hardware protection of the keys, what that means, and that it
    must not be used for real accounts. One button dismisses it for that process.
 3. Back on the notice leaves the app without dismissing it.
-4. The status-bar icons are readable on the red, in light and dark mode.
 
 **R4 — Keys at any security level (M3, M17)**
 
@@ -76,7 +76,8 @@ design follows its stated choice until the maintainer answers.
 1. Every passkey the insecure build creates has the AAGUID `00000000-0000-0000-0000-000000000000`, in the
    authenticator data and in its stored row, whatever its security level.
 2. Every other build keeps KeltKey's AAGUID `a3b129e7-c506-4636-93af-f263c305f1dd` and its attestation behaviour.
-3. Attestation code and the attestation setting are unchanged; a passkey whose key is in software answers `none`.
+3. Attestation code and the attestation setting are unchanged; a passkey whose key is in software carries no
+   attestation (`none`).
 
 **R6 — "Software" in the UI (M6, M18)**
 
@@ -97,7 +98,8 @@ design follows its stated choice until the maintainer answers.
 
 1. The manual *Run workflow* of `build-apk.yml` has an input that also builds the insecure build and signs it with
    the dev key. No push and no pull request builds it.
-2. The duration of every run without that input stays the same, apart from the open question Q1.
+2. The duration of every run without that input stays the same, the write and strict runs of dependency verification
+   included.
 
 **R9 — The dev build (M11)**
 
@@ -121,8 +123,8 @@ design follows its stated choice until the maintainer answers.
 
 - **N1:** No build but `insecure` contains code that accepts a key outside secure hardware. The build guarantees this
   without a separate scan (design T12).
-- **N2:** `update-verification-metadata.sh` covers every configuration the insecure build resolves whenever it writes
-  the verification file (M15).
+- **N2:** The insecure build passes Gradle's strict dependency verification with `gradle/verification-metadata.xml` as
+  the unchanged `update-verification-metadata.sh` writes it (M15).
 - **N3:** The dev builds still pass `checkDevNoLogging` and `checkDevAssets`, the release builds
   `checkReleaseNoLogging` and `checkReleaseAssets`.
 
@@ -153,6 +155,9 @@ design follows its stated choice until the maintainer answers.
    check listed in design §13 (281, 282, 284, 285, 287–297, 299–302, 361) carries its note; and the `TESTS.md`
    summary no longer says that emulator checks need the bypass file.
 10. The pull request's CI is green.
+11. The pull request changes neither `docs/scripts/update-verification-metadata.sh` nor
+    `gradle/verification-metadata.xml`, and `./gradlew --no-daemon --refresh-dependencies assembleInsecure
+    testInsecureUnitTest lintInsecure` passes strict dependency verification with the file of `main`.
 
 ## Out of scope
 

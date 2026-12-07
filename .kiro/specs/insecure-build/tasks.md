@@ -8,8 +8,7 @@ environment of [`keltkey-build-env.md`](../../steering/keltkey-build-env.md) (`A
 `GRADLE_USER_HOME`, exported in the same command) and with `APPLICATION_ID` unset. Agent artifacts go to
 `.agents/tasks/keltkey-android-insecure-build/`, never into the spec folder. Earlier specs are not modified.
 
-No code before the maintainer has approved this spec and answered the open question Q1 of design §0.3. The answer
-replaces §0.3 with a decision; task 11 follows it.
+No code before the maintainer has approved this spec.
 
 Models: tasks 12 and 13 (every change to user-visible strings, `i18n/TRANSLATION_KEYS.md` and translator contexts) run
 on "claude-opus-5.5", following `keltkey-i18n.md` and `i18n/LANGUAGES.md`, never on "auto". The other coding tasks
@@ -21,8 +20,8 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
 - [ ] 2. **Gradle.** In `app/build.gradle.kts`: the build type, the unit tests of the insecure variant and the
   dependency per §4.1; the source-set loop per §3.4; `checkInsecureLogging` and the `preInsecureBuild` wiring per §4.2;
   the per-variant values and `checkInsecureAssets` per §4.3; the build warnings per §4.5. `AppIds.kt` per §4.3. The red
-  launcher background `app/src/insecure/res/values/colors.xml` per §4.6 (T3–T5, T16, T20, T21; M8, M9, M13, M20, M22).
-  (R2.1, R2.3–R2.10)
+  launcher and chip background `app/src/insecure/res/values/colors.xml` and the KDoc of `KeltKeyIconChip` per §4.6
+  (T3–T5, T15, T16, T19, T20; M8, M9, M13, M15, M20, M22). (R2.1, R2.3–R2.11)
 - [ ] 3. **TEE gate without the bypass.** `TeeGateRules.kt`, `TeeGate.kt`, `StrongBoxProbe.kt` (with `softwareKinds`
   and the KDoc of `requireSecureLevel`), `AppContainer.kt`, `MainActivity.kt`, `KeltKeyCredentialProviderService.kt`
   and `TeeGateCheck.kt` per design §5 (M1, T6). (R1.1, R1.2, R4.1)
@@ -31,7 +30,7 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
 - [ ] 5. **AAGUID.** `WebAuthn.aaguidBytes` and `Authenticator` per design §6.2; attestation code and the Settings
   switch unchanged (M4, M5, T9). (R5)
 - [ ] 6. **The notice.** `InfoRules.kt` per §7.1, the flag in `AppContainer` per §7.2, `MainActivity` per §7.3,
-  `InsecureNoticeScreen.kt` and `KeltKeyTheme(errorSurface)` per §7.4 (M3, M16, M17, T7, T19). (R3)
+  `InsecureNoticeScreen.kt` per §7.4; `KeltKeyTheme` is unchanged (M3, M16, M17, M23, T7). (R3)
 - [ ] 7. **"Software" in the UI.** `PillExplanation` (`SOFTWARE`, `CODE_SOFTWARE`), the level pills of the two detail
   screens, `CapabilityRows.kt`, `SettingsScreen` and `ic_no_encryption.xml` per design §8 (M6, M18, T10). (R6)
 - [ ] 8. **Unit tests.** Per design §14.1, shared and per build type (T17). (Acceptance criteria 4, 5)
@@ -40,9 +39,11 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
   (R1.3, R2.8)
 - [ ] 10. **CI.** `build-apk.yml` (the input, `build-insecure`, `sign-insecure`, the named downloads of `combine`),
   `action.yml`, `sign.mjs` and `sign.test.mjs` per design §10 (M10, M14, T13). (R8)
-- [ ] 11. **Dependency verification.** `update-verification-metadata.sh` per design §12, with the condition the answer
-  to Q1 decides; run it locally without an option, review and commit `gradle/verification-metadata.xml` if it changed
-  (M15, T15). (N2)
+- [ ] 11. **Dependency verification.** No change to `update-verification-metadata.sh` or
+  `gradle/verification-metadata.xml` (design §12). Run `./gradlew --no-daemon --refresh-dependencies assembleInsecure
+  testInsecureUnitTest lintInsecure` once and record the output. If Gradle's verification fails, the insecure build
+  has a dependency of its own: remove it; if it cannot be removed, stop and report to the maintainer instead of
+  changing the script or the file (M15, T15). (R2.11, N2; acceptance criterion 11)
 - [ ] 12. **Strings** (claude-opus-5.5). The seven keys of design §9 in `values/strings.xml` and in every other
   catalog folder of `i18n/LANGUAGES.md`, translated per `keltkey-i18n.md` (registry row, Terms, form of address,
   button verb form, quotation marks); German as in §9.1 (M7, T11). (R7)
@@ -62,4 +63,4 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
 - [ ] 17. **Commit, review, pull request.** Commit with specific paths and no `.agents/` files. After the code review
   passed, rebase onto the then-current `origin/main`, rerun task 16, push the branch and open the pull request into
   `main`. Its body lists checks 400–409 as the device and emulator checks the maintainer still has to run. CI must
-  be green. (Acceptance criteria 8, 10)
+  be green. (Acceptance criteria 8, 10, 11)
