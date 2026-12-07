@@ -1,13 +1,14 @@
 # Test apps for the device checks
 
 Two small apps that some device checks of [`app-check-on-use`](../../.kiro/specs/app-check-on-use/device-test.md)
-need (design §15). They are **not part of the app build**: the root `settings.gradle.kts` does not include them, so
+(design §15) and of [`global-addresses-and-unlisted-origins`](../../.kiro/specs/global-addresses-and-unlisted-origins/device-test.md)
+(design §8.2) need. They are **not part of the app build**: the root `settings.gradle.kts` does not include them, so
 the gate, the CI workflow and the release builds never build them. Build them only when you run those checks. Both
 are debug-signed and never published.
 
 | App | Folder | Application id | Device checks |
 |---|---|---|---|
-| Probe test app, label *Probe* | [`probe/`](probe/) | `app.keltkey.testapp.probe` | 319, 320, 321 (b), (c), 322, 324 (c), 334, 335 |
+| Probe test app, label *Probe* | [`probe/`](probe/) | `app.keltkey.testapp.probe` | 319, 320, 321 (b), (c), 322, 324 (c), 334, 335, 401, 402 |
 | Slot occupier app, label *Slots* | [`slot-occupier/`](slot-occupier/) | `app.keltkey.testapp.slots` | 325 |
 
 ## Building and installing
@@ -45,7 +46,8 @@ and so on.
 ## The probe test app
 
 It stands in for an app that probes silently which sites the user has passkeys for. It declares
-`CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS` and `CREDENTIAL_MANAGER_SET_ALLOWED_PROVIDERS` and calls
+`CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS`, `CREDENTIAL_MANAGER_SET_ALLOWED_PROVIDERS` and
+`CREDENTIAL_MANAGER_SET_ORIGIN` (a normal permission, so it can set an origin like a browser) and calls
 `CredentialManager.prepareGetCredential` with one `GetPublicKeyCredentialOption` per rpId, with `allowedProviders` set
 to KeltKey's provider service (`‹KeltKey package›/app.keltkey.provider.KeltKeyCredentialProviderService`). No system
 sheet appears. No site's `assetlinks.json` names it.
@@ -53,16 +55,23 @@ sheet appears. No site's `assetlinks.json` names it.
 - **KeltKey package:** the application id of the KeltKey build under test. A dev build's id depends on
   `APPLICATION_ID` and, for a key-less build, on its signing key; find it with `adb shell pm list packages | grep -i keltkey`.
 - **rpIds:** one per line.
+- **Origin:** when not empty, every request sets it as typed (`setOrigin`, and the create request's origin). With it
+  the probe counts as a browser that is not on KeltKey's list of trusted browsers (checks 401, 402). Leave it empty
+  for the checks of `app-check-on-use`.
 - **One after another** sends the requests in turn; **Burst** sends them all at once (checks 320, 334). Tap a button
   again to repeat a request for an rpId already asked for (checks 320, 322).
 - **After 15 s** starts a short foreground service that waits 15 s and then sends the requests one after another, so
   the probe asks while KeltKey's Check dialog is in front (check 335).
+- **Sign in with the sheet** sends a sign-in request through `getCredential` for the first rpId of the list. Android
+  shows the system sheet only when KeltKey offers an entry; otherwise the call ends with an error and no sheet
+  appears (check 401).
 - **Create with excludeCredentials** sends a create request for the rpId of its field, with a generated user and
   `excludeCredentials` set to the credential id of its field (base64url; the id of a passkey KeltKey holds, check
-  324 (c)).
+  324 (c)). When the id field is empty, the request has no `excludeCredentials` (check 402).
 
-Each request adds a result line, `‹rpId›: hasCredentialResults=true|false` or `‹rpId›: error …`, on screen and in the
-log (`adb logcat -s KeltKeyProbe`).
+Each request adds a result line, `‹rpId›: hasCredentialResults=true|false` or `‹rpId›: error …`, `sign-in ‹rpId›: ok`
+or `sign-in ‹rpId›: error …`, and `create ‹rpId›: ok` or `create ‹rpId›: error …`, on screen and in the log
+(`adb logcat -s KeltKeyProbe`).
 
 ## The slot occupier app
 

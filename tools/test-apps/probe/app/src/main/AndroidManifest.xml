@@ -4,6 +4,8 @@
     <!-- prepareGetCredential with hasCredentialResults and allowedProviders, without a system sheet. -->
     <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS" />
     <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ALLOWED_PROVIDERS" />
+    <!-- setOrigin: a normal permission, so the probe can act as a browser that is not on KeltKey's list. -->
+    <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ORIGIN" />
     <!-- The 15 s wait runs in a short foreground service, so the app may still ask while it is in the background. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 

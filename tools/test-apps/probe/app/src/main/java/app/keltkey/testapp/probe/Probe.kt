@@ -18,7 +18,8 @@ import java.security.SecureRandom
 
 /**
  * The silent probe: `prepareGetCredential` with `allowedProviders` = KeltKey's provider service, read through
- * `hasCredentialResults`, which shows no system sheet. One request per rpId.
+ * `hasCredentialResults`, which shows no system sheet. One request per rpId, with the *Origin* field's origin when
+ * it is not empty.
  */
 object Probe {
     private const val TAG = "KeltKeyProbe"
@@ -44,14 +45,27 @@ object Probe {
     /** The rpIds of the list field: one per line, trimmed, empty lines dropped. */
     fun rpIds(text: String): List<String> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
 
-    /** Asks KeltKey whether it has a passkey for [rpId] and records `rpId: hasCredentialResults=…`. */
-    suspend fun ask(context: Context, keltkeyPackage: String, rpId: String) {
+    /**
+     * A sign-in request for [rpId] with `allowedProviders` = KeltKey; with [origin] (null or empty: none) set, the
+     * probe counts as a browser (global-addresses-and-unlisted-origins T11).
+     */
+    fun request(keltkeyPackage: String, rpId: String, origin: String?): GetCredentialRequest {
         val json = """{"challenge":"${b64(randomBytes(32))}","rpId":"$rpId","userVerification":"required","timeout":60000}"""
         val option = GetPublicKeyCredentialOption(
             requestJson = json,
             allowedProviders = setOf(ComponentName(keltkeyPackage, PROVIDER_SERVICE)),
         )
-        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+        val builder = GetCredentialRequest.Builder().addCredentialOption(option)
+        if (!origin.isNullOrEmpty()) builder.setOrigin(origin)
+        return builder.build()
+    }
+
+    /**
+     * Asks KeltKey whether it has a passkey for [rpId], with [origin] if not null or empty, and records
+     * `rpId: hasCredentialResults=…`.
+     */
+    suspend fun ask(context: Context, keltkeyPackage: String, rpId: String, origin: String?) {
+        val request = request(keltkeyPackage, rpId, origin)
         try {
             val response = CredentialManager.create(context).prepareGetCredential(request)
             note("$rpId: hasCredentialResults=${response.hasCredentialResults(PublicKeyCredential.TYPE_PUBLIC_KEY_CREDENTIAL)}")
