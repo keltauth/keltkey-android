@@ -6,11 +6,11 @@
 
 **KeltKey is a FIDO2 security key and TOTP authenticator for Android. It keeps your passkeys and the secret keys of your TOTP codes in your phone's security chip (StrongBox) or in its trusted execution environment (TEE).**
 
-KeltKey is in development and not yet in an app store. For how it is built and how it works inside, see the [technical README](TECHNICAL.md).
+KeltKey is in development and is being tested on Google Play; see [Getting KeltKey](#getting-keltkey). For how it is built and how it works inside, see the [technical README](TECHNICAL.md).
 
 ## Why
 
-This way, KeltKey protects your keys about as well as a physical security key, without you having to buy one: your keys cannot leave StrongBox or the TEE.
+KeltKey protects your keys about as well as a physical security key, without you having to buy one: your keys cannot leave StrongBox or the TEE.
 
 This security comes at a price: because your keys cannot leave the hardware, you **cannot export**, sync or back them up.
 
@@ -40,18 +40,7 @@ KeltKey asks you to confirm this on its Welcome page before it adds any passkey 
 
 ## Getting KeltKey
 
-Until KeltKey is in an app store, you install the developer build without logging, which Android shows as **KeltKey Dev**:
-
-1. **Download the APK.** On GitHub, open this repository's *Actions* tab and choose the *build-apk* workflow. Pick the latest successful run on the branch `main`, download the `keltkey-dev-nolog-apk` artifact from *Artifacts* and unzip it. It holds `app.keltkey.dev-nolog.apk`. You need to be signed in to GitHub to download it.
-2. **Turn on developer options** on the phone: *Settings › About phone*, tap *Build number* 7 times.
-3. **Turn on debugging:** *Settings › System › Developer options › USB debugging* (or *Wireless debugging*, then `adb pair` on your computer).
-4. Connect the phone and run:
-
-   ```sh
-   adb install -r app.keltkey.dev-nolog.apk
-   ```
-
-   `-r` updates an existing install and keeps your passkeys and codes. Android accepts the update only if the APK is signed with the same key as the installed one.
+KeltKey is being tested on Google Play and is not yet available to everyone. To join the test, write to [contact@keltkey.app](mailto:contact@keltkey.app) with the e-mail address of the Google account you use on your phone. You then get a link that adds you to the test, and you install KeltKey from Google Play. Updates come from Google Play as for any other app.
 
 ## Setting up
 
@@ -59,7 +48,7 @@ Until KeltKey is in an app store, you install the developer build without loggin
 2. **Welcome page.** Read the warning that your keys cannot be backed up. Tick **I do not rely on KeltKey alone: …** and tap **Continue**. Until you do, KeltKey creates no passkeys and adds no TOTP codes.
 3. **Setup step.** Tap **Open passkey settings** (or go to *Settings › Passwords, passkeys & accounts*).
    - Leave your password manager as the *Preferred service*.
-   - Turn on **KeltKey Dev** under *Additional services*. Android limits how many services can be on at once, usually 5.
+   - Turn on **KeltKey** under *Additional services*. Android limits how many services can be on at once, usually 5.
 4. **Return to KeltKey.** If notifications are off, KeltKey asks for them once: tap **Allow** so KeltKey can tell you when an app wants a passkey (or **Not now**).
 5. KeltKey then opens on the **Passkeys** tab.
 
@@ -70,7 +59,7 @@ If you later turn KeltKey off in Android's settings, a red card on the Passkeys 
 Try it on webauthn.io:
 
 1. In Chrome on the phone, open https://webauthn.io, enter a user name and tap **Register**.
-2. Android offers your password manager first. Tap **Save another way → KeltKey Dev**, then confirm with your fingerprint, face or screen lock.
+2. Android offers your password manager first. Tap **Save another way → KeltKey**, then confirm with your fingerprint, face or screen lock.
 3. Tap **Authenticate** and pick the KeltKey entry. Every sign-in asks for your fingerprint, face or screen lock again.
 
 Apps and other websites work the same way: when a site offers to create a passkey, choose KeltKey.
@@ -188,7 +177,7 @@ Your keys cannot be backed up. **Make sure you can sign in to every account you 
 - **Attestation.** Some sites ask for proof that a passkey's key is kept in secure hardware. If *Send attestation when a site asks for it* is on in the Settings tab (it is off by default), KeltKey then sends a certificate chain from Android. It contains no serial number or other device identifier, but on newer phones (such as the Pixel 7) sites that ask for it can tell that several passkeys come from the same phone for a while. Turn off *Send attestation when a site asks for it* on the Settings tab to stop this for new passkeys.
 - **Camera.** KeltKey asks for the camera only when you scan a code. QR codes are read on the phone, without network access.
 - **Screenshots** are blocked while a code is shown.
-- **System log.** The developer build without logging, which [Getting KeltKey](#getting-keltkey) tells you to install, writes no messages to Android's system log. Neither does the version from Google Play. The developer build with logging (the `keltkey-dev-logging-apk` artifact) is only for testers and for bug reports. It writes diagnostic messages, which can contain the addresses of the sites and the package names of the apps you use passkeys with. It installs over the build without logging and back, and keeps your passkeys and codes. Info › *KeltKey* › *Version* shows which one you have.
+- **System log.** KeltKey from Google Play writes no messages to Android's system log.
 
 The [technical README](TECHNICAL.md#security-model) has the details. To report a security vulnerability, see the [security policy](SECURITY.md).
 
