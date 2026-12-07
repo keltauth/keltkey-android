@@ -10,7 +10,7 @@ KeltKey is in development and is being tested on Google Play; see [Getting KeltK
 
 ## Why
 
-This way, KeltKey protects your keys about as well as a physical security key, without you having to buy one: your keys cannot leave StrongBox or the TEE.
+KeltKey protects your keys about as well as a physical security key, without you having to buy one: your keys cannot leave StrongBox or the TEE.
 
 This security comes at a price: because your keys cannot leave the hardware, you **cannot export**, sync or back them up.
 
