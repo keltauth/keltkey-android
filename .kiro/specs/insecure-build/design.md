@@ -687,6 +687,14 @@ language that has capital letters. The two explanations follow the pattern of `e
   `KELTKEY_DEV_*` secrets: "Only the signing jobs sign, sign-nolog and sign-insecure get the four KELTKEY_DEV_*
   secrets (post-build-signing M15; insecure-build M14)." Its other sentences stay; "No build job references a secret
   (post-build-signing M14)" also holds for `build-insecure`.
+- The two new jobs get a comment above them, as every job has:
+  - above `build-insecure`: "# The insecure test build (insecure-build M2, M10, T13): only on a manual run with
+    INSECURE, never on a push or a pull request. No secret, as every build job (post-build-signing M14)."
+  - above `sign-insecure`: "# Signs the insecure developer build with the dev key, as sign does (insecure-build M14,
+    T13; post-build-signing M15). The list is ‹APPLICATION_ID›.dev/, the package ‹APPLICATION_ID›.dev.insecure
+    (T16)."
+- In the comment above `sign`, "The only jobs with the dev key:" becomes "With sign-nolog and sign-insecure, the only
+  jobs with the dev key:". The rest of that comment stays.
 - No other job, trigger, condition or step changes, so a push and a pull request run the same jobs and the same
   Gradle tasks as before (M10; the verification script is unchanged, §12).
 - `codeql.yml` is unchanged. Its build is `assembleDev`, so CodeQL analyses `src/hardwareOnly/` and not
@@ -767,6 +775,10 @@ language that has capital letters. The two explanations follow the pattern of `e
   `build-insecure` and `sign-insecure` for the input *INSECURE*; `combine` downloads the two dev APKs by name;
   *Code scanning* says that CodeQL
   compiles only `src/hardwareOnly/`, not `src/insecure/`. *Local*: `--insecure`, no `--emulator`.
+  In the **CI** bullet, the sentence on the secrets becomes: "Only the signing jobs `sign`, `sign-nolog` and
+  `sign-insecure` reference the secrets; the build jobs, `build-insecure` included, reference none, so Gradle never
+  runs where the dev key is (post-build-signing M14, M15; insecure-build M14)." The rest of the bullet stays, apart
+  from the job count and job list above.
 - **`TECHNICAL.md` › *Dependency verification*:** the insecure build has no dependency of its own and is in no task
   set of the script, in any mode; it is verified against the checksums the existing task sets write, like every
   build. A dependency of its own would need the script's task sets extended first (insecure-build M15, §12).
@@ -785,6 +797,13 @@ language that has capital letters. The two explanations follow the pattern of `e
 
   The *Certificate lists* bullet says that the insecure build never reads a list folder, so a folder for its app id
   has no effect.
+
+  In the **CI** bullet, the sentence on the signing jobs becomes: "The signing job `sign`, `sign-nolog` for the build
+  without logging, and `sign-insecure` for the insecure build on a manual run with *INSECURE*, then signs the
+  developer build with the action `.github/actions/sign` and checks it: the APK's package is `‹APPLICATION_ID›.dev`
+  (`‹APPLICATION_ID›.dev.insecure` for `sign-insecure`); the keystore's certificate is on
+  `app/signing-certificates/‹APPLICATION_ID›.dev/certificates.txt` before anything is signed; …". The list stays
+  `‹APPLICATION_ID›.dev/` for all three jobs (T16). The rest of the bullet stays.
 - **`TECHNICAL.md` › *Testing*:** `./gradlew testDevDebugUnitTest` runs the shared tests and `src/testDev/`;
   `./gradlew testInsecureUnitTest` runs the shared tests and `src/testInsecure/`.
 - **`TECHNICAL.md` › *Behaviour reference* and *Screen graphs*:** the "Software" row, the "Software" pill with its
@@ -809,6 +828,11 @@ language that has capital letters. The two explanations follow the pattern of `e
     `docs/scripts/sign-dev-apk.sh --insecure` for the developer insecure build.
   - The key-less-warning bullet gives the new second sentence, names `packageDev` and `packageInsecure`, and
     mentions the insecure warning of a developer insecure build.
+  - The *Secrets* bullet and the paragraph after it name `sign`, `sign-nolog` and `sign-insecure` as the signing
+    jobs: "Only the signing jobs `sign`, `sign-nolog` and `sign-insecure` get them; the build jobs, and so Gradle,
+    never do." and "Until the four secrets are set, the signing jobs `sign` and `sign-nolog` fail on pushes and
+    manual runs, and `sign-insecure` on manual runs with *INSECURE*, with "Missing repository secrets: ‹names›. See
+    FORKING.md."; on pull requests they skip signing with a notice." (`sign-insecure` never runs on a pull request.)
 - **`.kiro/steering/keltkey-build-env.md`:** the gate adds `./gradlew --no-daemon assembleInsecure
   testInsecureUnitTest lintInsecure`; `LOGGING=off` fails the insecure build.
 - **`TESTS.md`:**
