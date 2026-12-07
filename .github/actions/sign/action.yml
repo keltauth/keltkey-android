@@ -1,10 +1,11 @@
 # Signs the developer build in the signing jobs of build-apk.yml (sign-javascript-action M1). Node.js built-ins only
-# (sign-javascript-action M2). Reads unsigned/ in the workspace and writes signed/‹APPLICATION_ID›.dev-‹VARIANT›.apk.
+# (sign-javascript-action M2). Reads unsigned/ in the workspace and writes signed/‹APPLICATION_ID›.dev-‹VARIANT›.apk,
+# for VARIANT insecure signed/‹APPLICATION_ID›.dev.insecure-logging.apk (insecure-build T13, T16).
 name: Sign the developer build
 description: Checks and signs the unsigned developer build with the dev keystore (post-build-signing M15, M16).
 inputs:
   VARIANT:
-    description: logging or nolog
+    description: logging, nolog or insecure
     required: true
   BUILD_TOOLS:
     description: Absolute path of the build-tools folder with apksigner, zipalign and aapt2

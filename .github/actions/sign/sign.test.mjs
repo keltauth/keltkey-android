@@ -452,6 +452,45 @@ test('run fails on a package mismatch', async () => {
     { message: `${INPUT}'s package is other, not x.y.dev.`, fingerprint: false });
 });
 
+// insecure-build T13, T16: VARIANT insecure signs ‹APPLICATION_ID›.dev.insecure-logging-unsigned.apk, whose package is
+// ‹APPLICATION_ID›.dev.insecure, and checks the signer against the dev build's list.
+const INSECURE_INPUT = 'x.y.dev.insecure-logging-unsigned.apk';
+const INSECURE_OUTPUT = 'signed/x.y.dev.insecure-logging.apk';
+const insecure = (more = {}) => ({
+  ...more,
+  ctl: { package: 'x.y.dev.insecure', ...more.ctl },
+  env: { INPUT_VARIANT: 'insecure', ...more.env },
+  before: (paths) => {
+    rmSync(join(paths.ws, 'unsigned', INPUT));
+    writeFileSync(join(paths.ws, 'unsigned', INSECURE_INPUT), 'APK');
+  },
+});
+
+test('run signs the insecure build and checks it against the dev list', async () => {
+  const r = await go(insecure());
+  assert.equal(r.code, 0, r.stdout);
+  assert.ok(r.stdout.startsWith(`Read ${DEV_LIST} at abc123.\nRead ${RELEASE_LIST} at abc123.\n`), r.stdout);
+  assert.ok(r.stdout.includes(`Signed ${INSECURE_OUTPUT}.\n`), r.stdout);
+  assert.equal(existsSync(join(r.paths.ws, INSECURE_OUTPUT)), true);
+  assert.equal(r.output, 'signed=true\n');
+  assert.ok(r.summary.includes('x.y.dev.insecure-logging.apk'), r.summary);
+  assert.ok(r.summary.includes(DEV_LIST), r.summary);
+  assert.ok(!r.requests.some(({ url }) => url.includes('x.y.dev.insecure')), 'no list is read for the insecure app id');
+});
+
+test('run fails when the insecure build has the dev build\'s package', async () => {
+  const r = await go(insecure({ ctl: { package: 'x.y.dev' } }));
+  assert.equal(r.code, 1);
+  assert.ok(r.stdout.includes(`::error::${INSECURE_INPUT}'s package is x.y.dev, not x.y.dev.insecure.\n`), r.stdout);
+  assert.equal(r.signed, false);
+});
+
+test('run fails when the insecure variant gets the dev build\'s APK', async () => {
+  const r = await go({ env: { INPUT_VARIANT: 'insecure' } });
+  assert.equal(r.code, 1);
+  assert.ok(r.stdout.includes(`::error::The artifact does not hold exactly ${INSECURE_INPUT}.\n`), r.stdout);
+});
+
 test('run fails when aapt2 fails', async () => {
   const r = await failing({ ctl: { 'aapt2.status': '1', 'aapt2.stderr': 'bad apk' } },
     { message: `aapt2 could not read unsigned/${INPUT}.`, unexpected: true, fingerprint: false });
