@@ -1,16 +1,19 @@
 package app.keltkey.keystore
 
 /**
- * The TEE gate's rules (tee-hardware-gate M2, M3, M4, M8; T1, §3.1). Pure Kotlin without an `android.*`
+ * The TEE gate's rules (tee-hardware-gate M2, M3, M4; T1, §3.1; insecure-build M1, M3, T6). Pure Kotlin without an `android.*`
  * import, so it is JVM-tested.
  */
 
-/** The TEE gate (tee-hardware-gate M3, M4, M8, T1). */
+/** The TEE gate (tee-hardware-gate M3, M4, T1). */
 enum class TeeGateState { OPEN, TESTING, CLOSED }
 
-/** OPEN with the bypass file or once all four kinds passed in the TEE; CLOSED after a failure in this process; else TESTING. */
-fun teeGateState(bypass: Boolean, passed: Set<KeyKind>, failed: Boolean): TeeGateState = when {
-    bypass -> TeeGateState.OPEN
+/**
+ * OPEN in the insecure build or once all four kinds passed in the TEE; CLOSED after a failure in this process; else
+ * TESTING (tee-hardware-gate M3, M4; insecure-build M1, M3).
+ */
+fun teeGateState(insecure: Boolean, passed: Set<KeyKind>, failed: Boolean): TeeGateState = when {
+    insecure -> TeeGateState.OPEN
     passed.containsAll(KeyKind.entries) -> TeeGateState.OPEN
     failed -> TeeGateState.CLOSED
     else -> TeeGateState.TESTING

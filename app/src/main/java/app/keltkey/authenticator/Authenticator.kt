@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import app.keltkey.BuildSecurity
 import app.keltkey.authenticator.AuthenticatorException.Reason
 import app.keltkey.data.AppSettings
 import app.keltkey.data.CredentialEntity
@@ -167,7 +168,7 @@ class Authenticator(
             val cose = CoseKey.ec2P256(key.publicKey)
             val authData = AuthenticatorData.build(
                 client.rpId, userPresent = true, userVerified = true, signCount = 0,
-                attested = AttestedCredentialData(WebAuthn.AAGUID_BYTES, id, cose),
+                attested = AttestedCredentialData(WebAuthn.aaguidBytes(BuildSecurity.AAGUID), id, cose),
             )
             val x5c: List<ByteArray>? = when (val att = key.attestation) {
                 KeyAttestation.NotRequested -> null
@@ -311,7 +312,7 @@ class Authenticator(
                     lastUsedAt = null,
                     signCount = 0,
                     securityLevel = key.securityLevel,
-                    aaguid = WebAuthn.AAGUID.toString(),
+                    aaguid = BuildSecurity.AAGUID.toString(),
                     attestation = tag,
                     displayName = normalizedName(prepared.client.rpId, rpName), // D2: the exact stored rp_id/rp_name
                     icon = null, // only on the user's request: the list of missing site icons or a tap (network-on-request M2, M3)

@@ -51,10 +51,28 @@ class PillExplanationTest {
     }
 
     @Test
-    fun thereAreTwentyTwoStatesWithTwentyTwoDistinctTexts() {
-        assertEquals(22, PillExplanation.entries.size)
+    fun thereAreTwentyFourStatesWithTwentyFourDistinctTexts() {
+        assertEquals(24, PillExplanation.entries.size)
         val bodies = PillExplanation.entries.map { it.body }
         assertEquals("every pill state needs its own text", bodies.size, bodies.distinct().size)
+    }
+
+    @Test
+    fun ofMapsEachLevelToItsPasskeyState() {
+        assertEquals(PillExplanation.STRONGBOX, PillExplanation.of(SecurityLevel.STRONGBOX))
+        assertEquals(PillExplanation.TEE, PillExplanation.of(SecurityLevel.TRUSTED_ENVIRONMENT))
+        assertEquals(PillExplanation.SECURE_HARDWARE, PillExplanation.of(SecurityLevel.UNKNOWN_SECURE))
+        assertEquals(PillExplanation.SOFTWARE, PillExplanation.of(SecurityLevel.SOFTWARE))
+    }
+
+    /** insecure-build T10: both "Software" pills are titled with the level's label and have their own body. */
+    @Test
+    fun theSoftwarePillsTakeTheSoftwareLabelAndTheirOwnBodies() {
+        assertEquals(R.string.security_level_software, SecurityLevel.SOFTWARE.label)
+        assertEquals(R.string.security_level_software, PillExplanation.SOFTWARE.title)
+        assertEquals(R.string.explain_software, PillExplanation.SOFTWARE.body)
+        assertEquals(R.string.security_level_software, PillExplanation.CODE_SOFTWARE.title)
+        assertEquals(R.string.explain_code_software, PillExplanation.CODE_SOFTWARE.body)
     }
 
     @Test
@@ -100,6 +118,7 @@ class PillExplanationTest {
         assertEquals(PillExplanation.CODE_STRONGBOX, PillExplanation.ofCode(SecurityLevel.STRONGBOX))
         assertEquals(PillExplanation.CODE_TEE, PillExplanation.ofCode(SecurityLevel.TRUSTED_ENVIRONMENT))
         assertEquals(PillExplanation.CODE_SECURE_HARDWARE, PillExplanation.ofCode(SecurityLevel.UNKNOWN_SECURE))
+        assertEquals(PillExplanation.CODE_SOFTWARE, PillExplanation.ofCode(SecurityLevel.SOFTWARE))
     }
 
     @Test
@@ -140,9 +159,10 @@ class PillExplanationTest {
             R.string.explain_strongbox,
             R.string.explain_tee,
             R.string.explain_unknown_secure,
+            R.string.explain_software,
         )
         val codeEntries = PillExplanation.entries.filter { it.name.startsWith("CODE_") }
-        assertEquals(14, codeEntries.size)
+        assertEquals(15, codeEntries.size)
         for (e in codeEntries) {
             assertTrue("${e.name} uses a passkey title", e.title !in passkeyKeys)
             assertTrue("${e.name} uses a passkey body", e.body !in passkeyKeys)

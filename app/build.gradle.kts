@@ -5,6 +5,8 @@ import app.keltkey.buildlogic.CertificateListException
 import app.keltkey.buildlogic.LicenseFileException
 import app.keltkey.buildlogic.RELEASE_PLACEHOLDER
 import app.keltkey.buildlogic.appIdProblem
+import app.keltkey.buildlogic.insecureAppName
+import app.keltkey.buildlogic.insecureApplicationId
 import app.keltkey.buildlogic.isLicenseFile
 import app.keltkey.buildlogic.isNoticeFile
 import app.keltkey.buildlogic.keyLessAppName
@@ -20,6 +22,8 @@ import app.keltkey.buildlogic.releaseVersionNameProblem
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.BuiltArtifactsLoader
+import com.android.build.api.variant.HasHostTestsBuilder
+import com.android.build.api.variant.HostTestBuilder
 import com.android.build.api.variant.ResValue
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
@@ -179,6 +183,16 @@ val checkDevVariables = tasks.register("checkDevVariables") {
 }
 tasks.named { it == "preDevBuild" }.configureEach { dependsOn(checkDevVariables) }
 
+// insecure-build M2, T4: the insecure build always writes log messages. Its developer build needs the same valid
+// APPLICATION_ID and list folder ‹id›.dev/ as the dev build (T16).
+val checkInsecureLogging = tasks.register("checkInsecureLogging") {
+    group = "verification"
+    description = "Fails every task of the insecure build with LOGGING=off (insecure-build M2, T4)."
+    val off = loggingVariable == "off"
+    doLast { if (off) throw GradleException("The insecure build always writes log messages; run it with LOGGING unset or on.") }
+}
+tasks.named { it == "preInsecureBuild" }.configureEach { dependsOn(checkInsecureLogging, checkDevVariables) }
+
 // The signing certificate of the default debug keystore (fork-ready-builds §4.1, T1): read at configuration time for a
 // key-less build. Its file, password and alias come from AGP's own debug signing configuration, never from literals.
 // Messages name "the default debug keystore", never a password.
@@ -311,6 +325,14 @@ android {
                 proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "proguard-no-logging.pro")
             }
         }
+        // insecure-build M2, T3: the test build that accepts software keys. Always debuggable with logging, never minified.
+        create("insecure") {
+            initWith(getByName("debug"))
+            if (applicationIdVariable != null) signingConfig = null      // as dev: a separate step signs it (M13)
+            isPseudoLocalesEnabled = true
+            isDebuggable = true
+            isMinifyEnabled = false
+        }
         release {
             // release-without-logging M2, T3: R8 for release builds (and the dev build without logging, M22), without
             // obfuscation and resource shrinking;
@@ -336,7 +358,8 @@ android {
     }
 
     // OkHttp's copy of the Public Suffix List (MPL-2.0) is not shipped: KeltKey uses no OkHttp feature that reads it
-    // (cookies, HttpUrl.topPrivateDomain). checkDevAssets and checkReleaseAssets fail the build if it is packaged.
+    // (cookies, HttpUrl.topPrivateDomain). checkDevAssets, checkInsecureAssets and checkReleaseAssets fail the build
+    // if it is packaged.
     androidResources {
         ignoreAssetsPatterns += "!PublicSuffixDatabase.list"
     }
@@ -346,6 +369,10 @@ android {
         getByName("test") {
             kotlin.directories.add(rootProject.file("buildSrc/src/main/kotlin").path)
         }
+        // insecure-build T1: the hardware-only BuildSecurity for every build but insecure, which has its own in src/insecure/.
+        for (type in listOf("dev", "release")) {
+            getByName(type) { kotlin.directories.add("src/hardwareOnly/java") }
+        }
     }
 }
 
@@ -354,26 +381,36 @@ android {
 val releaseCertificates: String = normalised(validApplicationId?.let { certificateLists[it] }.orEmpty())
 // release-without-logging M21, T16: AGP's debug variant is replaced by the dev build type.
 androidComponents.beforeVariants(androidComponents.selector().withBuildType("debug")) { it.enable = false }
+// insecure-build T3: AGP creates unit-test tasks only for testBuildType unless a variant enables them.
+androidComponents.beforeVariants(androidComponents.selector().withBuildType("insecure")) {
+    (it as HasHostTestsBuilder).hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
+}
 androidComponents.onVariants { variant ->
     var appName = productName
     var policyCertificates = ""
     var signingKeyId = ""
     var unsigned = false
-    if (variant.buildType == "dev") {
+    val insecure = variant.buildType == "insecure"
+    if (variant.buildType == "dev" || insecure) {
+        // insecure-build M24, T5: the insecure build takes the dev values with .insecure appended to the app id and
+        // "Insecure " before the name.
         when (val kind = buildKind) {
             is BuildKind.KeyLess -> {
                 signingKeyId = kind.khash7
                 val pr = prNumber.takeIf { githubActions }
-                variant.applicationId.set(keyLessApplicationId(kind.khash7, pr))
-                appName = keyLessAppName(productName, kind.khash7, pr)
+                val id = keyLessApplicationId(kind.khash7, pr)
+                variant.applicationId.set(if (insecure) insecureApplicationId(id) else id)
+                appName = if (insecure) insecureAppName(productName, kind.khash7, pr) else keyLessAppName(productName, kind.khash7, pr)
             }
-            BuildKind.Pending -> variant.applicationId.set("localhost.keltkey.pending")
+            BuildKind.Pending -> variant.applicationId.set(if (insecure) "localhost.keltkey.pending.insecure" else "localhost.keltkey.pending")
             is BuildKind.Developer -> {
                 // An invalid APPLICATION_ID fails at checkDevVariables before anything is packaged (T3).
-                variant.applicationId.set(kind.applicationId?.let { "$it.dev" } ?: RELEASE_PLACEHOLDER)
-                appName = "$productName Dev"                          // release-without-logging M17
-                // Only the list of the effective app id ‹id›.dev (post-build-signing M4).
-                policyCertificates = normalised(kind.applicationId?.let { certificateLists["$it.dev"] }.orEmpty())
+                val id = kind.applicationId?.let { "$it.dev" }
+                variant.applicationId.set(id?.let { if (insecure) insecureApplicationId(it) else it } ?: RELEASE_PLACEHOLDER)
+                appName = if (insecure) insecureAppName(productName, null, null) else "$productName Dev"   // release-without-logging M17
+                // Only the list of the effective app id ‹id›.dev (post-build-signing M4); the insecure build never
+                // reads a list and always shows the stub (insecure-build M8, M9, T5).
+                if (!insecure) policyCertificates = normalised(kind.applicationId?.let { certificateLists["$it.dev"] }.orEmpty())
                 unsigned = true
             }
         }
@@ -392,13 +429,19 @@ androidComponents.onVariants { variant ->
     variant.resValues.put(variant.makeResValueKey("string", "app_name"), ResValue(appName, null))
     variant.buildConfigFields?.put("POLICY_CERTIFICATES", BuildConfigField("String", javaString(policyCertificates), null))
     variant.buildConfigFields?.put("SIGNING_KEY_ID", BuildConfigField("String", javaString(signingKeyId), null))
-    // release-without-logging T2: whether this dev or release build writes log messages (T1).
-    val logging = if (variant.buildType == "dev") devLogging else releaseLogging
+    // release-without-logging T2: whether this dev or release build writes log messages (T1); the insecure build
+    // always does (insecure-build M2).
+    val logging = when (variant.buildType) {
+        "dev" -> devLogging
+        "insecure" -> true
+        else -> releaseLogging
+    }
     variant.buildConfigFields?.put("LOGGING", BuildConfigField("boolean", logging.toString(), null))
     // release-without-logging M27, T17: ‹application id›-logging.apk or ‹application id›-nolog.apk; a developer build
-    // adds -unsigned (post-build-signing M2).
-    if (variant.buildType == "dev") {
-        val suffix = (if (devLogging) "-logging" else "-nolog") + (if (unsigned) "-unsigned" else "") + ".apk"
+    // adds -unsigned (post-build-signing M2). The insecure build is always ‹application id›-logging[-unsigned].apk
+    // (insecure-build T5).
+    if (variant.buildType == "dev" || insecure) {
+        val suffix = (if (logging) "-logging" else "-nolog") + (if (unsigned) "-unsigned" else "") + ".apk"
         variant.outputs.forEach { output ->
             output.outputFileName.set(variant.applicationId.map { id -> id + suffix })
         }
@@ -444,58 +487,78 @@ if (pending) {
     }
 }
 
-// The warning (fork-ready-builds M12, T9, §4.7): a build service records that packageDev ran; a dataflow action
-// prints the warning once the build has succeeded, directly before Gradle's BUILD SUCCESSFUL line.
-abstract class KeyLessPackaged : BuildService<BuildServiceParameters.None> {
-    @Volatile var packaged: Boolean = false
+// The warnings (fork-ready-builds M12, T9, §4.7; insecure-build M22, T18, §4.5): a build service records which APK was
+// packaged (packageDev, packageInsecure); a dataflow action prints at most one warning once the build has succeeded,
+// directly before Gradle's BUILD SUCCESSFUL line: the key-less warning for a key-less build that packaged a dev or
+// insecure APK, the insecure warning for a developer build that packaged an insecure APK.
+abstract class PackagedApks : BuildService<BuildServiceParameters.None> {
+    @Volatile var dev: Boolean = false
+    @Volatile var insecure: Boolean = false
 }
-val keyLessPackaged = gradle.sharedServices.registerIfAbsent("keyLessPackaged", KeyLessPackaged::class.java) {}
+val packagedApks = gradle.sharedServices.registerIfAbsent("packagedApks", PackagedApks::class.java) {}
 tasks.named { it == "packageDev" }.configureEach {
-    val flag = keyLessPackaged
+    val flag = packagedApks
     usesService(flag)
-    doLast { flag.get().packaged = true }
+    doLast { flag.get().dev = true }
+}
+tasks.named { it == "packageInsecure" }.configureEach {
+    val flag = packagedApks
+    usesService(flag)
+    doLast { flag.get().insecure = true }
 }
 
-abstract class KeyLessWarning : FlowAction<KeyLessWarning.Parameters> {
+abstract class BuildWarning : FlowAction<BuildWarning.Parameters> {
     interface Parameters : FlowParameters {
-        @get:ServiceReference("keyLessPackaged") val flag: Property<KeyLessPackaged>
+        @get:ServiceReference("packagedApks") val flag: Property<PackagedApks>
         @get:Input val keyLess: Property<Boolean>
         @get:Input val result: Property<BuildWorkResult>
     }
 
     override fun execute(parameters: Parameters) {
-        if (parameters.keyLess.get() && parameters.flag.get().packaged && !parameters.result.get().failure.isPresent) {
-            Logging.getLogger(KeyLessWarning::class.java).warn(WARNING.joinToString("\n"))
+        if (parameters.result.get().failure.isPresent) return
+        val packaged = parameters.flag.get()
+        val warning = when {
+            parameters.keyLess.get() && (packaged.dev || packaged.insecure) -> KEY_LESS_WARNING
+            !parameters.keyLess.get() && packaged.insecure -> INSECURE_WARNING
+            else -> return
         }
+        Logging.getLogger(BuildWarning::class.java).warn(warning.joinToString("\n"))
     }
 
     private companion object {
-        val WARNING = listOf(
+        val KEY_LESS_WARNING = listOf(
             "==============================================================================",
             "==  WARNING: This APK is signed with a debug key of this build environment. ==",
-            "==  Use it in an emulator only, never on a real phone. The key can change,  ==",
+            "==  Use it for tests only, never with real accounts. The key can change,    ==",
             "==  for example on another computer. Later builds then install as a new     ==",
             "==  app, and this one can never be updated again; uninstalling it           ==",
             "==  deletes all its passkeys and codes for good.                            ==",
             "==============================================================================",
         )
+        val INSECURE_WARNING = listOf(
+            "==============================================================================",
+            "==  WARNING: This is the insecure test build. It accepts keys that the      ==",
+            "==  phone's hardware does not protect. Use it for tests only, never with    ==",
+            "==  real accounts.                                                          ==",
+            "==============================================================================",
+        )
     }
 }
 
-abstract class KeyLessWarningPlugin @Inject constructor(
+abstract class BuildWarningPlugin @Inject constructor(
     private val flowScope: FlowScope,
     private val flowProviders: FlowProviders,
 ) : Plugin<Project> {
     override fun apply(project: Project) {
         val keyLess = project.extensions.extraProperties.get("keltkeyKeyLess") as Boolean
-        flowScope.always(KeyLessWarning::class.java) {
+        flowScope.always(BuildWarning::class.java) {
             parameters.keyLess.set(keyLess)
             parameters.result.set(flowProviders.buildWorkResult)
         }
     }
 }
 extra["keltkeyKeyLess"] = buildKind is BuildKind.KeyLess
-apply<KeyLessWarningPlugin>()
+apply<BuildWarningPlugin>()
 
 kotlin {
     compilerOptions {
@@ -730,8 +793,9 @@ if (!devLogging) {
 
 /**
  * The asset check: fails when a build's APKs or bundle contain OkHttp's copy of the Public Suffix List, which
- * `androidResources.ignoreAssetsPatterns` leaves out. Two instances: `checkReleaseAssets` (release APK and bundle) and
- * `checkDevAssets` (dev APK). Unlike the log scan, both run for every LOGGING value.
+ * `androidResources.ignoreAssetsPatterns` leaves out. Three instances: `checkReleaseAssets` (release APK and bundle),
+ * `checkDevAssets` (dev APK) and `checkInsecureAssets` (insecure APK). Unlike the log scan, all run for every LOGGING
+ * value.
  */
 abstract class CheckNoPublicSuffixAsset : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val apkDirectory: DirectoryProperty
@@ -787,6 +851,19 @@ androidComponents.onVariants(androidComponents.selector().withBuildType("dev")) 
     }
 }
 tasks.named { it == "assembleDev" }.configureEach { dependsOn(checkDevAssets) }
+// insecure-build T5: the same check for the insecure APK.
+val checkInsecureAssets = tasks.register<CheckNoPublicSuffixAsset>("checkInsecureAssets") {
+    group = "verification"
+    description = "Fails when the insecure APK contains OkHttp's Public Suffix List."
+    report.set(layout.buildDirectory.file("reports/checkInsecureAssets.txt"))
+}
+androidComponents.onVariants(androidComponents.selector().withBuildType("insecure")) { variant ->
+    checkInsecureAssets.configure {
+        apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+        builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())
+    }
+}
+tasks.named { it == "assembleInsecure" }.configureEach { dependsOn(checkInsecureAssets) }
 
 // Unit tests and lint run only on the dev build with logging (release-without-logging M24, T18, T19): with LOGGING=off
 // they fail at once, under AGP's names and under the aliases used in CI and the docs.
@@ -871,6 +948,9 @@ dependencies {
     // HTTPS downloads with a checking Dns: site icons, code pictures, assetlinks.json.
     implementation(libs.okhttp)
     "devImplementation"(libs.androidx.compose.ui.tooling)
+    // insecure-build M15, T15: the insecure build has no dependency of its own, only artifacts the dev build also
+    // resolves, so update-verification-metadata.sh does not run it. A dependency of its own needs that script extended first.
+    "insecureImplementation"(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
     testImplementation(libs.json)

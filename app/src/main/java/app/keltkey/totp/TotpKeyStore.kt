@@ -5,6 +5,7 @@ import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.security.keystore.KeyProtection
 import android.util.Log
+import app.keltkey.BuildSecurity
 import app.keltkey.keystore.SecurityLevel
 import app.keltkey.totp.TotpKeyException.Reason
 import java.security.KeyStore
@@ -17,7 +18,8 @@ import javax.crypto.SecretKeyFactory
  * HMAC keys of TOTP entries in Android Keystore (totp-codes §5.2, T5, M7, M10; strongbox-self-test M4). Imports a
  * secret into StrongBox or the TEE with the passkeys' authentication parameters. A StrongBox import
  * reads no `KeyInfo`, because Android imports a StrongBox-backed key into StrongBox or throws; a TEE
- * import reads the actual level and refuses software keys (setup-settings-info-tabs M33). All
+ * import reads the actual level and refuses software keys (setup-settings-info-tabs M33), except in the insecure
+ * build, which accepts them (insecure-build T8). All
  * functions block and run on `Dispatchers.IO`.
  */
 class TotpKeyStore {
@@ -72,16 +74,17 @@ class TotpKeyStore {
             delete(alias)
             throw TotpKeyException(Reason.IMPORT_FAILED, "import failed", e)
         }
-        val level = when (info.securityLevel) {
-            KeyProperties.SECURITY_LEVEL_STRONGBOX -> SecurityLevel.STRONGBOX
-            KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT -> SecurityLevel.TRUSTED_ENVIRONMENT
-            KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE -> SecurityLevel.UNKNOWN_SECURE
-            else -> null
-        }
-        if (level == null || !info.isUserAuthenticationRequirementEnforcedBySecureHardware) {
+        // insecure-build T8: BuildSecurity.keyLevel decides; null refuses, SOFTWARE is accepted only by the insecure build.
+        val inHardware = info.isUserAuthenticationRequirementEnforcedBySecureHardware
+        val level = BuildSecurity.keyLevel(info.securityLevel, inHardware)
+        if (level == null) {
             Log.e(TAG, "TotpKeyStore: refusing key that is not in secure hardware (level=${info.securityLevel})")
             delete(alias)
             throw TotpKeyException(Reason.SOFTWARE, "key is not hardware-backed")
+        }
+        if (level == SecurityLevel.SOFTWARE) {
+            Log.w(TAG, "TotpKeyStore: accepting a key outside secure hardware (level=${info.securityLevel}, " +
+                "auth in secure hardware=$inHardware); insecure build")
         }
         Log.i(TAG, "TOTP: imported ${alias.take(11)} into ${level.name}")
         return level

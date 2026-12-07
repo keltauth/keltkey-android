@@ -6,7 +6,8 @@ import org.junit.Test
 
 /**
  * The app id rules of buildSrc's AppIds.kt (fork-ready-builds T4; post-build-signing M12, M13, T1): the pattern, only
- * `localhost.` reserved, and the key-less app ids and names, with and without a pull request number.
+ * `localhost.` reserved, the key-less app ids and names, with and without a pull request number, and the insecure
+ * build's (insecure-build T5).
  */
 class AppIdsTest {
 
@@ -47,5 +48,16 @@ class AppIdsTest {
         assertEquals("localhost.keltkey.k1a2b3c4", keyLessApplicationId("1a2b3c4", null))
         assertEquals("KeltKey PR #12", keyLessAppName("KeltKey", "1a2b3c4", "12"))
         assertEquals("KeltKey 1a2b3c4", keyLessAppName("KeltKey", "1a2b3c4", null))
+    }
+
+    /** insecure-build M2, M24, T5: the dev ids with .insecure appended and the names with "Insecure " before them. */
+    @Test
+    fun insecureIds() {
+        assertEquals("org.example.keltkey.dev.insecure", insecureApplicationId("org.example.keltkey.dev"))
+        assertEquals("localhost.keltkey.k1a2b3c4.insecure", insecureApplicationId(keyLessApplicationId("1a2b3c4", null)))
+        assertEquals("localhost.keltkey.pr12.k1a2b3c4.insecure", insecureApplicationId(keyLessApplicationId("1a2b3c4", "12")))
+        assertEquals("Insecure KeltKey", insecureAppName("KeltKey", null, null))
+        assertEquals("Insecure KeltKey 1a2b3c4", insecureAppName("KeltKey", "1a2b3c4", null))
+        assertEquals("Insecure KeltKey PR #12", insecureAppName("KeltKey", "1a2b3c4", "12"))
     }
 }

@@ -15,12 +15,13 @@ import app.keltkey.keystore.TeeGateState
 enum class ProviderState { Enabled, Disabled, Unknown, NoCredentialManager }
 
 /**
- * The main activity's destinations (setup-settings-info-tabs T2; app-check-on-use T11). The gate screens [TEE_GATE],
- * [SCREEN_LOCK], [NO_CREDENTIAL_MANAGER], [WELCOME] and [SETUP] are shown, never requested for their own sake.
+ * The main activity's destinations (setup-settings-info-tabs T2; app-check-on-use T11; insecure-build T7). The gate
+ * screens [INSECURE_NOTICE], [TEE_GATE], [SCREEN_LOCK], [NO_CREDENTIAL_MANAGER], [WELCOME] and [SETUP] are shown,
+ * never requested for their own sake.
  * [NOTIFICATIONS] is the one-time notifications step after the gates, not a gate. [MAIN] is the Passkeys, the Codes
  * or the Settings tab, chosen by a separate [MainView].
  */
-enum class AppScreen { TEE_GATE, SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, NOTIFICATIONS, INFO, MAIN }
+enum class AppScreen { INSECURE_NOTICE, TEE_GATE, SCREEN_LOCK, NO_CREDENTIAL_MANAGER, WELCOME, SETUP, NOTIFICATIONS, INFO, MAIN }
 
 /** The tabs of [AppScreen.MAIN], in the order of the navigation bar (setup-settings-info-tabs M7, T3). */
 enum class MainView { PASSKEYS, CODES, SETTINGS }
@@ -28,13 +29,18 @@ enum class MainView { PASSKEYS, CODES, SETTINGS }
 /** The tabs of the Info page, in their order (setup-settings-info-tabs M10, T4). */
 enum class InfoTab { KELTKEY, PASSKEYS, CODES }
 
-/** What the gates depend on (setup-settings-info-tabs M2, T2; tee-hardware-gate T8). */
+/**
+ * What the gates depend on (setup-settings-info-tabs M2, T2; tee-hardware-gate T8; insecure-build T7).
+ * [insecureNotice] is true in the insecure build until its notice is dismissed for the process, always false
+ * elsewhere.
+ */
 data class Gates(
     val deviceSecure: Boolean,
     val accepted: Boolean,
     val provider: ProviderState,
     val setupDone: Boolean,
     val tee: TeeGateState,
+    val insecureNotice: Boolean,
 )
 
 /**
@@ -45,11 +51,12 @@ fun setupPending(g: Gates): Boolean =
     g.accepted && !g.setupDone && (g.provider == ProviderState.Disabled || g.provider == ProviderState.Unknown)
 
 /**
- * The first gate that applies, in the order of tee-hardware-gate M4 (the TEE gate first) and
- * setup-settings-info-tabs M2 (Credential Manager, screen lock, Welcome, setup), or null once all are
- * passed (T2).
+ * The first gate that applies, in the order of insecure-build M3, T7 (the insecure notice first),
+ * tee-hardware-gate M4 (then the TEE gate) and setup-settings-info-tabs M2 (Credential Manager, screen
+ * lock, Welcome, setup), or null once all are passed (T2).
  */
 fun gateScreen(g: Gates): AppScreen? = when {
+    g.insecureNotice -> AppScreen.INSECURE_NOTICE
     g.tee != TeeGateState.OPEN -> AppScreen.TEE_GATE
     g.provider == ProviderState.NoCredentialManager -> AppScreen.NO_CREDENTIAL_MANAGER
     !g.deviceSecure -> AppScreen.SCREEN_LOCK

@@ -6,6 +6,9 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import app.keltkey.authenticator.Authenticator
 import app.keltkey.data.AppSettings
 import app.keltkey.data.CredentialRepository
@@ -109,7 +112,15 @@ class AppContainer(context: Context) {
     }
 
     /** The TEE gate (tee-hardware-gate T7). */
-    val teeGate: TeeGate by lazy { TeeGate(appContext, hardwareCapabilities, strongBoxProbe, totpKeyCleanup) }
+    val teeGate: TeeGate by lazy { TeeGate(hardwareCapabilities, strongBoxProbe, totpKeyCleanup) }
+
+    /** insecure-build M3, M16, T7: true from process start in the insecure build until Continue; always false elsewhere. */
+    private val _insecureNotice = MutableStateFlow(BuildSecurity.INSECURE)
+    val insecureNotice: StateFlow<Boolean> = _insecureNotice.asStateFlow()
+    fun dismissInsecureNotice() {
+        _insecureNotice.value = false
+        Log.i(TAG, "InsecureNotice: dismissed for this process")
+    }
     val qrImageReader: QrImageReader by lazy { QrImageReader(appContext.contentResolver) }
     val receivedInbox: ReceivedInbox by lazy { ReceivedInbox() }
     val codeClipboard: CodeClipboard by lazy {

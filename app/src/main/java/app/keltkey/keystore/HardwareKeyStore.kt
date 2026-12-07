@@ -9,6 +9,7 @@ import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import android.util.Log
+import app.keltkey.BuildSecurity
 import app.keltkey.authenticator.AuthenticatorException
 import app.keltkey.authenticator.AuthenticatorException.Reason
 import app.keltkey.webauthn.AttestationFallback
@@ -71,7 +72,7 @@ class HardwareKeyStore(private val context: Context, val capabilities: HardwareC
         )
 
         val level = try {
-            enforceHardware(alias)
+            acceptedLevel(alias)
         } catch (e: AuthenticatorException) {
             delete(alias)
             throw e
@@ -162,19 +163,19 @@ class HardwareKeyStore(private val context: Context, val capabilities: HardwareC
         }
     }
 
-    /** Maps the KeyInfo security level; throws SoftwareKeyRefused for anything not in secure hardware. */
-    private fun enforceHardware(alias: String): SecurityLevel {
+    /** The level of the new key per BuildSecurity.keyLevel (insecure-build T8); throws SoftwareKeyRefused when it is null. */
+    private fun acceptedLevel(alias: String): SecurityLevel {
         val key = keyStore().getKey(alias, null) as PrivateKey
         val info = KeyFactory.getInstance(key.algorithm, ANDROID_KEYSTORE).getKeySpec(key, KeyInfo::class.java)
-        val level = when (info.securityLevel) {
-            KeyProperties.SECURITY_LEVEL_STRONGBOX -> SecurityLevel.STRONGBOX
-            KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT -> SecurityLevel.TRUSTED_ENVIRONMENT
-            KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE -> SecurityLevel.UNKNOWN_SECURE
-            else -> null
-        }
-        if (level == null || !info.isUserAuthenticationRequirementEnforcedBySecureHardware) {
+        val inHardware = info.isUserAuthenticationRequirementEnforcedBySecureHardware
+        val level = BuildSecurity.keyLevel(info.securityLevel, inHardware)
+        if (level == null) {
             Log.e(TAG, "HardwareKeyStore: refusing key that is not in secure hardware (level=${info.securityLevel})")
             throw AuthenticatorException(Reason.SoftwareKeyRefused, "key is not hardware-backed")
+        }
+        if (level == SecurityLevel.SOFTWARE) {
+            Log.w(TAG, "HardwareKeyStore: accepting a key outside secure hardware (level=${info.securityLevel}, " +
+                "auth in secure hardware=$inHardware); insecure build")
         }
         return level
     }

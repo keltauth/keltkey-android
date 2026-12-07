@@ -8,12 +8,13 @@ import app.keltkey.totp.TotpAlgorithm
 import app.keltkey.ui.codes.ShownOrigin
 
 /**
- * The twenty-two pill states and their short explanations (design §12.1; the fourteen `CODE_*` states,
- * totp-codes §10.3). Each explanation describes only the state its pill shows, never the other
- * possible states (R5.2). The code states use the code twins, never the passkey keys (T29).
+ * The twenty-four pill states and their short explanations (design §12.1; the fifteen `CODE_*` states,
+ * totp-codes §10.3; `SOFTWARE` and `CODE_SOFTWARE`, insecure-build T10). Each explanation describes
+ * only the state its pill shows, never the other possible states (R5.2). The code states use the
+ * code twins, never the passkey keys (T29).
  *
- * In the UI package because `keystore/SecurityLevel.kt` does not change (AC22). The title is the
- * pill's own label resource, reused, so a renamed pill cannot disagree with its explanation title.
+ * The title is the pill's own label resource, reused, so a renamed pill cannot disagree with its
+ * explanation title.
  */
 enum class PillExplanation(
     @param:StringRes val title: Int,
@@ -26,6 +27,7 @@ enum class PillExplanation(
     STRONGBOX(R.string.security_level_strongbox, R.string.explain_strongbox),
     TEE(R.string.security_level_tee, R.string.explain_tee),
     SECURE_HARDWARE(R.string.security_level_unknown_secure, R.string.explain_unknown_secure),
+    SOFTWARE(R.string.security_level_software, R.string.explain_software),
     ATTESTED(R.string.attestation_pill, R.string.explain_attested, takesProductName = true),
     ATTESTED_VIA_CLIENT(R.string.attestation_pill, R.string.explain_attested_via_client, takesProductName = true),
     BROKEN(R.string.broken_pill, R.string.explain_broken),
@@ -34,6 +36,7 @@ enum class PillExplanation(
     CODE_STRONGBOX(R.string.security_level_strongbox, R.string.explain_code_strongbox),
     CODE_TEE(R.string.security_level_tee, R.string.explain_code_tee),
     CODE_SECURE_HARDWARE(R.string.code_security_level_unknown_secure, R.string.explain_code_unknown_secure),
+    CODE_SOFTWARE(R.string.security_level_software, R.string.explain_code_software),
     CODE_BROKEN(R.string.code_broken_pill, R.string.explain_code_broken),
     CODE_DELETED(R.string.code_deleted_pill, R.string.explain_code_deleted, takesCountdown = true),
     CODE_DELETED_BROKEN(R.string.code_deleted_pill, R.string.explain_code_deleted_broken, takesCountdown = true),
@@ -49,7 +52,7 @@ enum class PillExplanation(
 
     companion object {
         /**
-         * Total over the three security levels. Deliberately not extended to brokenness: [BROKEN]
+         * Total over the four security levels. Deliberately not extended to brokenness: [BROKEN]
          * is selected by the `!hasKey` branch in `Pills`, which keeps a stored column and a
          * computed Keystore fact apart.
          */
@@ -57,6 +60,7 @@ enum class PillExplanation(
             SecurityLevel.STRONGBOX -> STRONGBOX
             SecurityLevel.TRUSTED_ENVIRONMENT -> TEE
             SecurityLevel.UNKNOWN_SECURE -> SECURE_HARDWARE
+            SecurityLevel.SOFTWARE -> SOFTWARE
         }
 
         /**
@@ -83,6 +87,7 @@ enum class PillExplanation(
             SecurityLevel.STRONGBOX -> CODE_STRONGBOX
             SecurityLevel.TRUSTED_ENVIRONMENT -> CODE_TEE
             SecurityLevel.UNKNOWN_SECURE -> CODE_SECURE_HARDWARE
+            SecurityLevel.SOFTWARE -> CODE_SOFTWARE
         }
 
         /** A trashed code's Deleted pill: a broken ghost cannot be restored (totp-codes M37). */
