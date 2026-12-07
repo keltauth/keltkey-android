@@ -692,7 +692,7 @@ language that has capital letters. The two explanations follow the pattern of `e
     INSECURE, never on a push or a pull request. No secret, as every build job (post-build-signing M14)."
   - above `sign-insecure`: "# Signs the insecure developer build with the dev key, as sign does (insecure-build M14,
     T13; post-build-signing M15). The list is ‹APPLICATION_ID›.dev/, the package ‹APPLICATION_ID›.dev.insecure
-    (T16)."
+    (insecure-build T16)."
 - In the comment above `sign`, "The only jobs with the dev key:" becomes "With sign-nolog and sign-insecure, the only
   jobs with the dev key:". The rest of that comment stays.
 - No other job, trigger, condition or step changes, so a push and a pull request run the same jobs and the same
