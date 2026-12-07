@@ -34,14 +34,29 @@ class CheckingDnsTest {
 
     @Test
     fun onePrivateAddressAmongPublicOnesRefusesTheName() {
-        assertRefused(InetAddress.getByName("203.0.113.10"), InetAddress.getByName("10.0.0.1"))
+        assertRefused(InetAddress.getByName("93.184.215.14"), InetAddress.getByName("10.0.0.1"))
         assertRefused(InetAddress.getByName("2606:4700:4700::1111"), mapped(127, 0, 0, 1))
     }
 
     @Test
     fun publicAddressesAreReturnedUnchangedAndInOrder() {
-        val v4 = InetAddress.getByName("203.0.113.10")
+        val v4 = InetAddress.getByName("93.184.215.14")
         val v6 = InetAddress.getByName("2606:4700:4700::1111")
+        val result = dns(v4, v6).lookup("a.example.com")
+        assertEquals(2, result.size)
+        assertSame(v4, result[0])
+        assertSame(v6, result[1])
+    }
+
+    @Test
+    fun aNat64AddressOfAPrivateIpv4AddressRefusesTheName() {
+        assertRefused(InetAddress.getByName("93.184.215.14"), InetAddress.getByName("64:ff9b::a00:1"))
+    }
+
+    @Test
+    fun aNat64AddressOfAPublicIpv4AddressIsReturnedUnchanged() {
+        val v4 = InetAddress.getByName("93.184.215.14")
+        val v6 = InetAddress.getByName("64:ff9b::808:808")
         val result = dns(v4, v6).lookup("a.example.com")
         assertEquals(2, result.size)
         assertSame(v4, result[0])
@@ -60,7 +75,7 @@ class CheckingDnsTest {
 
     @Test
     fun theNameIsLookedUpOncePerLookup() {
-        val d = dns(InetAddress.getByName("203.0.113.10"))
+        val d = dns(InetAddress.getByName("93.184.215.14"))
         d.lookup("a.example.com")
         assertEquals(1, calls)
         d.lookup("a.example.com")
