@@ -250,6 +250,43 @@ class AppCheckNotificationsTest {
         assertNull(queue.take())
     }
 
+    // global-addresses-and-unlisted-origins T8: untrusted-browser posts.
+
+    @Test
+    fun twoBrowserPostsOfOnePackageStayTwoPostsInOrder() {
+        val queue = PostQueue()
+        queue.requestBrowser("b.browser")
+        queue.requestBrowser("b.browser")
+        queue.requestBrowser("c.browser")
+        assertEquals("b.browser", queue.takeBrowser())
+        assertEquals("b.browser", queue.takeBrowser())
+        assertEquals("c.browser", queue.takeBrowser())
+        assertNull(queue.takeBrowser())
+    }
+
+    @Test
+    fun aBrowserPostWaitsWhileAPerAppPostWaits() {
+        val queue = PostQueue()
+        queue.requestBrowser("b.browser")
+        queue.request(pkg)
+        assertNull(queue.takeBrowser())
+        assertEquals(QueuedPost(pkg, alert = true, ifShown = false), queue.take())
+        assertEquals("b.browser", queue.takeBrowser())
+        assertNull(queue.takeBrowser())
+    }
+
+    @Test
+    fun aBrowserPostLeavesThePerAppPostsUnchanged() {
+        val queue = PostQueue()
+        queue.mark("a", alert = false, ifShown = true)
+        queue.requestBrowser("a")
+        queue.mark("b", alert = true, ifShown = false)
+        assertEquals(QueuedPost("a", alert = false, ifShown = true), queue.take())
+        assertEquals(QueuedPost("b", alert = true, ifShown = false), queue.take())
+        assertNull(queue.take())
+        assertEquals("a", queue.takeBrowser())
+    }
+
     @Test
     fun notificationsAreOffWhenTheAppsNotificationsAreOffOrTheChannelIsBlocked() {
         assertTrue(notificationsOn(appEnabled = true, channelImportance = 3))

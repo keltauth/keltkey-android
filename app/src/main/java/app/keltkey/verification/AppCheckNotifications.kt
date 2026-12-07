@@ -132,9 +132,14 @@ fun randomToken(): String {
 private fun hex(bytes: ByteArray): String =
     bytes.joinToString("") { String.format(Locale.ROOT, "%02x", it.toInt() and 0xFF) }
 
-/** Packages waiting for a post, merged per package (alert OR-ed, ifShown AND-ed). Not synchronized: the notifier locks it. */
+/**
+ * Packages waiting for a post, merged per package (alert OR-ed, ifShown AND-ed), and a FIFO of untrusted-browser
+ * posts, one per request and never merged (global-addresses-and-unlisted-origins T8). A browser post is handed out
+ * only while no per-app post waits. Not synchronized: the notifier locks it.
+ */
 class PostQueue {
     private val waiting = LinkedHashMap<String, QueuedPost>()
+    private val browsers = ArrayDeque<String>()
 
     /**
      * An app's request reached the notification logic (M3): its post alerts whether or not N rose, and it is posted
@@ -156,6 +161,14 @@ class PostQueue {
         val first = waiting.keys.firstOrNull() ?: return null
         return waiting.remove(first)
     }
+
+    /** An unlisted browser's request (M8): one post per request, never merged. */
+    fun requestBrowser(packageName: String) {
+        browsers.addLast(packageName)
+    }
+
+    /** The oldest browser post, removed, while no per-app post waits; null otherwise. */
+    fun takeBrowser(): String? = if (waiting.isNotEmpty()) null else browsers.removeFirstOrNull()
 }
 
 data class QueuedPost(val packageName: String, val alert: Boolean, val ifShown: Boolean)
