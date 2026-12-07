@@ -38,7 +38,7 @@ import java.util.UUID
  * A second kind of post on the same channel (global-addresses-and-unlisted-origins M8, T8): the untrusted-browser
  * notification, with the text of `error_untrusted_browser`, for a browser not on the trusted-browser list whose
  * request KeltKey holds a usable passkey for. One per request, never merged, posted after every waiting per-app post;
- * it has no button and a tap only dismisses it.
+ * it has no button and no tap action, and the user swipes it away.
  */
 class AppCheckNotifier(
     private val context: Context,
@@ -199,23 +199,18 @@ class AppCheckNotifier(
     }
 
     /**
-     * The untrusted-browser notification (M8, T8): a new notification for every request, with no button; the content
-     * intent reaches no component, so a tap only dismisses it.
+     * The untrusted-browser notification (M8, T8): a new notification for every request, with no button and no tap
+     * action (no content intent); the user swipes it away.
      */
     private fun postBrowser(packageName: String) {
         val text = context.getString(R.string.error_untrusted_browser, packageName)
-        val dismissOnly = PendingIntent.getBroadcast(
-            context, 0, Intent(ACTION_DISMISS_ONLY).setPackage(context.packageName), PendingIntent.FLAG_IMMUTABLE,
-        )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_warning)
             .setContentTitle(context.getString(R.string.product_name))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setSilent(false)
-            .setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setContentIntent(dismissOnly)
             .build()
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -231,8 +226,6 @@ class AppCheckNotifier(
         const val CHANNEL_ID = "app_checks"
         const val APP_CHECK_ID = 1
         const val BROWSER_POST_ID = 1
-        /** No receiver exists for it: the untrusted-browser notification's tap only dismisses it. */
-        const val ACTION_DISMISS_ONLY = "app.keltkey.action.DISMISS_ONLY"
         const val ACTION_APP_CHECK = "app.keltkey.action.APP_CHECK"
         const val EXTRA_CHECK_TOKEN = "app.keltkey.extra.CHECK_TOKEN"
         private const val POST_SPACING = 250L

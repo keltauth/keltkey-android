@@ -99,7 +99,7 @@ the authority.
    merge into an earlier one (M8).
 4. The notification SHALL alert like the app notification of app-check-on-use M3 (sound and pop-up as the channel
    `app_checks` sets them), SHALL be posted on that channel ("Passkey requests from apps"), SHALL have no action
-   button, and a tap on it SHALL only dismiss it (M8).
+   button and no tap action, and SHALL be possible to swipe away (M8).
 5. WHILE notifications are off (app-check-on-use M3: `POST_NOTIFICATIONS` not granted, or the app's notifications or
    the channel turned off), THE app SHALL NOT read passkey rows for this purpose and SHALL post nothing (M8, T8).
 6. A waiting per-app notification of app-check-on-use SHALL be posted before any waiting untrusted-browser
@@ -157,7 +157,7 @@ the authority.
 5. `tools/test-apps/README.md` SHALL describe the probe's *Origin* field, its sheet sign-in and the create request
    without `excludeCredentials`, and list the new checks (M12).
 6. `TECHNICAL.md` *Behaviour reference › Passkeys in apps* SHALL describe the untrusted-browser notification (one per
-   request, alerting like the per-app notification, no button, a tap only dismisses it, nothing while notifications
+   request, alerting like the per-app notification, no button, no tap action, it can be swiped away, nothing while notifications
    are off), and its bullet on the channel *Passkey requests from apps* SHALL say that the channel carries both
    notifications (M8, M13).
 

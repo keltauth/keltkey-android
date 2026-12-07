@@ -47,8 +47,8 @@ keys, so all of them need a real phone and are the maintainer's. Check 401 exten
   site.* does not come back; the log shows `Service: app.keltkey.testapp.probe set an origin but is not on the
   trusted-browser list; no entries` for each request and never the origin. (b) Tap *One after another* again.
   **Expected:** the same answers and a second notification with the same text, again with sound and a pop-up; the
-  first one is still there (Android may bundle them). (c) Tap one of the notifications. **Expected:** it disappears,
-  and nothing opens. (d) Tap *Sign in with the sheet*. **Expected:** no system sheet appears, because no provider
+  first one is still there (Android may bundle them). (c) Tap one of the notifications, then swipe it away. **Expected:** the tap
+  does nothing (nothing opens and the notification stays); the swipe removes it. (d) Tap *Sign in with the sheet*. **Expected:** no system sheet appears, because no provider
   offers an entry (if Android shows a sheet anyway, it has no KeltKey entry and no account name of A); the probe shows
   `sign-in ‹A›: error …`; one more notification with the same text appears; the log shows the `not on the
   trusted-browser list` line once more. **Result:**
