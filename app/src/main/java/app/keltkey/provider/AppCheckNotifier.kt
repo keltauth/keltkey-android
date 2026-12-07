@@ -24,6 +24,7 @@ import app.keltkey.verification.AppCheckNotifications
 import app.keltkey.verification.QueuedPost
 import app.keltkey.verification.PostQueue
 import app.keltkey.verification.notificationsOn
+import java.util.UUID
 
 /**
  * One notification per calling app on the channel `app_checks` (app-check-on-use M2, M3, T8): *‹App› wants to use
@@ -33,6 +34,11 @@ import app.keltkey.verification.notificationsOn
  * notifications are off nothing is counted, recorded or posted. Every post goes through one poster coroutine on
  * [scope], 250 ms apart, so Android's limit on notification updates never drops the post with the current N.
  * The app's label is shown only, never logged.
+ *
+ * A second kind of post on the same channel (global-addresses-and-unlisted-origins M8, T8): the untrusted-browser
+ * notification, with the text of `error_untrusted_browser`, for a browser not on the trusted-browser list whose
+ * request KeltKey holds a usable passkey for. One per request, never merged, posted after every waiting per-app post;
+ * it has no button and no tap action, and the user swipes it away.
  */
 class AppCheckNotifier(
     private val context: Context,
@@ -89,6 +95,24 @@ class AppCheckNotifier(
         }
     }
 
+    /**
+     * After the query's empty answer to a browser not on the trusted-browser list was sent (M8, T8): queues one
+     * untrusted-browser post if KeltKey holds a passkey any of [requests] could use. Returns at once while
+     * notifications are off; touches no pending list.
+     */
+    fun afterUntrustedBrowserQuery(packageName: String, requests: List<UnnamedRequest>) {
+        scope.launch {
+            try {
+                if (!isOn()) return@launch
+                if (requests.none { holdsUsablePasskey(it) }) return@launch
+                synchronized(queueLock) { queue.requestBrowser(packageName) }
+                wake.trySend(Unit)
+            } catch (e: Exception) {
+                Log.w(TAG, "AppCheck: notification failed", e)
+            }
+        }
+    }
+
     /** The rows the listing would show: not in the trash, Keystore key present, within `allowCredentials`. */
     private suspend fun holdsUsablePasskey(request: UnnamedRequest): Boolean =
         repository.findByRpId(request.rpId)
@@ -111,9 +135,14 @@ class AppCheckNotifier(
         while (true) {
             wake.receive()
             while (true) {
-                val next = synchronized(queueLock) { queue.take() } ?: break
+                // A waiting per-app post first; a browser post only when none waits (T8).
+                val (next, browser) = synchronized(queueLock) {
+                    val app = queue.take()
+                    app to (if (app == null) queue.takeBrowser() else null)
+                }
+                if (next == null && browser == null) break
                 try {
-                    post(next)
+                    if (next != null) post(next) else if (browser != null) postBrowser(browser)
                 } catch (e: Exception) {
                     Log.w(TAG, "AppCheck: notification failed", e)
                 }
@@ -169,10 +198,34 @@ class AppCheckNotifier(
         nm.notify(tag, APP_CHECK_ID, notification)
     }
 
+    /**
+     * The untrusted-browser notification (M8, T8): a new notification for every request, with no button and no tap
+     * action (no content intent); the user swipes it away.
+     */
+    private fun postBrowser(packageName: String) {
+        val text = context.getString(R.string.error_untrusted_browser, packageName)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_warning)
+            .setContentTitle(context.getString(R.string.product_name))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setSilent(false)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .build()
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        NotificationManagerCompat.from(context)
+            .notify("browser:$packageName:${UUID.randomUUID()}", BROWSER_POST_ID, notification)
+    }
+
     companion object {
         private const val TAG = "KeltKey"
         const val CHANNEL_ID = "app_checks"
         const val APP_CHECK_ID = 1
+        const val BROWSER_POST_ID = 1
         const val ACTION_APP_CHECK = "app.keltkey.action.APP_CHECK"
         const val EXTRA_CHECK_TOKEN = "app.keltkey.extra.CHECK_TOKEN"
         private const val POST_SPACING = 250L

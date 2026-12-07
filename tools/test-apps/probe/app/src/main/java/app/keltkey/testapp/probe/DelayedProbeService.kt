@@ -27,11 +27,12 @@ class DelayedProbeService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val keltkey = intent?.getStringExtra(EXTRA_PACKAGE).orEmpty()
         val rpIds = intent?.getStringArrayListExtra(EXTRA_RP_IDS).orEmpty()
+        val origin = intent?.getStringExtra(EXTRA_ORIGIN)
         startForeground(1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
         Probe.note("after 15 s: waiting for ${rpIds.size} rpIds")
         scope.launch {
             delay(15_000)
-            for (rpId in rpIds) Probe.ask(this@DelayedProbeService, keltkey, rpId)
+            for (rpId in rpIds) Probe.ask(this@DelayedProbeService, keltkey, rpId, origin)
             stopSelf(startId)
         }
         return START_NOT_STICKY
@@ -60,11 +61,13 @@ class DelayedProbeService : Service() {
         private const val CHANNEL = "delayed_probe"
         private const val EXTRA_PACKAGE = "package"
         private const val EXTRA_RP_IDS = "rp_ids"
+        private const val EXTRA_ORIGIN = "origin"
 
-        fun start(context: Context, keltkeyPackage: String, rpIds: List<String>) {
+        fun start(context: Context, keltkeyPackage: String, rpIds: List<String>, origin: String?) {
             val intent = Intent(context, DelayedProbeService::class.java)
                 .putExtra(EXTRA_PACKAGE, keltkeyPackage)
                 .putStringArrayListExtra(EXTRA_RP_IDS, ArrayList(rpIds))
+                .putExtra(EXTRA_ORIGIN, origin)
             context.startForegroundService(intent)
         }
     }

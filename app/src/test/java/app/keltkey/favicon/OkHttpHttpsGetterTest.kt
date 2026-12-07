@@ -40,7 +40,7 @@ class OkHttpHttpsGetterTest {
     private val deadline get() = monotonicMillis() + 30_000
     /** Not /favicon.ico: MockWebServer's QueueDispatcher answers that path with 404 itself. */
     private val iconUrl = URI("https://a.example.com/icon.ico")
-    private val publicA = mapOf("a.example.com" to listOf(listOf("203.0.113.10")))
+    private val publicA = mapOf("a.example.com" to listOf(listOf("93.184.215.14")))
 
     private class RecordingSelector(private val proxy: Proxy?) : ProxySelector() {
         val uris = ArrayList<URI?>()
@@ -65,7 +65,7 @@ class OkHttpHttpsGetterTest {
     fun eachPrivateAnswerIsRefusedBeforeAnyConnection() {
         val refused = listOf(
             listOf("10.0.0.1"), listOf("192.168.1.1"), listOf("127.0.0.1"), listOf("100.64.0.1"), listOf("169.254.1.1"),
-            listOf("fd00::1"), listOf("::ffff:192.168.1.1"), listOf("0.0.0.0"), listOf("203.0.113.10", "10.0.0.1"),
+            listOf("fd00::1"), listOf("::ffff:192.168.1.1"), listOf("0.0.0.0"), listOf("93.184.215.14", "10.0.0.1"),
         )
         for (answer in refused) {
             val r = getter(FakeLookup(mapOf("a.example.com" to listOf(answer)))).get(iconUrl, 32 * 1024, false, deadline)
@@ -81,19 +81,19 @@ class OkHttpHttpsGetterTest {
 
     @Test
     fun onlyTheCheckedAddressesAreConnectedAndTheNameIsLookedUpOnce() {
-        val lookup = FakeLookup(mapOf("a.example.com" to listOf(listOf("203.0.113.10", "203.0.113.11"), listOf("192.168.1.1"))))
-        t.refusing += InetAddress.getByName("203.0.113.10")
+        val lookup = FakeLookup(mapOf("a.example.com" to listOf(listOf("93.184.215.14", "93.184.215.15"), listOf("192.168.1.1"))))
+        t.refusing += InetAddress.getByName("93.184.215.14")
         server.enqueue(ok("IMG:a"))
         val r = getter(lookup).get(iconUrl, 32 * 1024, false, deadline)
 
         assertEquals("IMG:a", String((r as HttpResponse.Ok).body))
         assertEquals(listOf("a.example.com"), lookup.calls)
         val checked = setOf<SocketAddress>(
-            InetSocketAddress(InetAddress.getByName("203.0.113.10"), 443),
-            InetSocketAddress(InetAddress.getByName("203.0.113.11"), 443),
+            InetSocketAddress(InetAddress.getByName("93.184.215.14"), 443),
+            InetSocketAddress(InetAddress.getByName("93.184.215.15"), 443),
         )
         assertTrue("${t.endpoints}", t.endpoints.isNotEmpty() && checked.containsAll(t.endpoints))
-        assertTrue(t.endpoints.contains(InetSocketAddress(InetAddress.getByName("203.0.113.11"), 443)))
+        assertTrue(t.endpoints.contains(InetSocketAddress(InetAddress.getByName("93.184.215.15"), 443)))
     }
 
     @Test
@@ -170,7 +170,7 @@ class OkHttpHttpsGetterTest {
 
     // --- OkHttp's automatic resends (kept by maintainer decision)
 
-    private val checkedA = InetSocketAddress(InetAddress.getByName("203.0.113.10"), 443)
+    private val checkedA = InetSocketAddress(InetAddress.getByName("93.184.215.14"), 443)
 
     private fun assertOnlyCheckedEndpoints() =
         assertTrue("${t.endpoints}", t.endpoints.isNotEmpty() && t.endpoints.all { it == checkedA })
@@ -194,7 +194,7 @@ class OkHttpHttpsGetterTest {
     @Test
     fun aResendOnANewConnectionIsCheckedAgain() {
         // The 408 closes its connection, so the resend needs a new one and OkHttp looks the name up again.
-        val lookup = FakeLookup(mapOf("a.example.com" to listOf(listOf("203.0.113.10"), listOf("192.168.1.1"))))
+        val lookup = FakeLookup(mapOf("a.example.com" to listOf(listOf("93.184.215.14"), listOf("192.168.1.1"))))
         server.enqueue(MockResponse.Builder().code(408).addHeader("Connection", "close").build())
         server.enqueue(ok("IMG:a"))
         val r = getter(lookup).get(iconUrl, 32 * 1024, false, deadline)
@@ -283,7 +283,7 @@ class OkHttpHttpsGetterTest {
 
     @Test
     fun theProxyChoiceIsMadeForEveryHop() {
-        val lookup = FakeLookup(publicA + ("b.example.com" to listOf(listOf("203.0.113.11"))))
+        val lookup = FakeLookup(publicA + ("b.example.com" to listOf(listOf("93.184.215.15"))))
         val selector = RecordingSelector(null)
         server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "https://b.example.com/x").build())
         server.enqueue(ok("IMG:b"))

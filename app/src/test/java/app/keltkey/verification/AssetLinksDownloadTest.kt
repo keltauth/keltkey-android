@@ -31,7 +31,7 @@ class AssetLinksDownloadTest {
 
     private val t = TlsTestServer(listOf("rp.example.com"))
     private val server get() = t.server
-    private val publicRp = FakeLookup(mapOf("rp.example.com" to listOf(listOf("203.0.113.10"))))
+    private val publicRp = FakeLookup(mapOf("rp.example.com" to listOf(listOf("93.184.215.14"))))
 
     @After
     fun close() = t.close()
@@ -77,7 +77,7 @@ class AssetLinksDownloadTest {
         assertEquals("HTTP 301", failed(download()).why)
         assertEquals(2, server.requestCount)
         assertEquals(listOf("rp.example.com"), publicRp.calls)
-        val checked = InetSocketAddress(InetAddress.getByName("203.0.113.10"), 443)
+        val checked = InetSocketAddress(InetAddress.getByName("93.184.215.14"), 443)
         assertTrue("${t.endpoints}", t.endpoints.isNotEmpty() && t.endpoints.all { it == checked })
     }
 
