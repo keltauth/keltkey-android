@@ -50,6 +50,11 @@ import java.time.Instant
  * otherwise it gets nothing, byte for byte the answer for a site without a passkey, sent before the site's rows are
  * read, and the notifier runs only afterwards (M2). The entries set neither `isAutoSelectAllowed` nor
  * `BiometricPromptData` (M9): the selection activity must always run, because it performs the use-time app check.
+ *
+ * A caller that sets an origin is a browser. A browser not on the trusted-browser list gets nothing in the query
+ * phase, the same answer before any row is read, and after the answer the untrusted-browser notification if KeltKey
+ * holds a passkey the request could use (global-addresses-and-unlisted-origins M7, M8). Its origin is never read
+ * or logged. The create query is unchanged (T10).
  */
 class KeltKeyCredentialProviderService : CredentialProviderService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -150,6 +155,12 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
                     appContainer.appCheckNotifier.afterUnnamedQuery(unnamed.packageName, unnamed.certSha256, unnamed.requests)
                 }.onFailure { Log.w(TAG, "AppCheck: notification failed", it) }
             }
+            val untrustedBrowser = listing.untrustedBrowser
+            if (untrustedBrowser != null) {
+                runCatching {
+                    appContainer.appCheckNotifier.afterUntrustedBrowserQuery(untrustedBrowser.packageName, untrustedBrowser.requests)
+                }.onFailure { Log.w(TAG, "AppCheck: notification failed", it) }
+            }
         }
         cancellationSignal.setOnCancelListener { job.cancel() }
     }
@@ -157,38 +168,51 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
     /** The sites an unnamed native caller asked for, handed to the notifier after the answer (§4). */
     private class Unnamed(val packageName: String, val certSha256: ByteArray, val requests: List<AppCheckNotifier.UnnamedRequest>)
 
-    private class QueryResult(val entries: List<CredentialEntry>, val unnamed: Unnamed?)
+    /** The sites a browser not on the trusted-browser list asked for, handed to the notifier after the answer (M8). */
+    private class UntrustedBrowser(val packageName: String, val requests: List<AppCheckNotifier.UnnamedRequest>)
+
+    private class QueryResult(val entries: List<CredentialEntry>, val unnamed: Unnamed?, val untrustedBrowser: UntrustedBrowser?)
 
     private suspend fun entriesFor(request: BeginGetCredentialRequest): QueryResult {
         val container = appContainer
         val unnamedAccount = getString(R.string.unnamed_account)
         val icon = Icon.createWithResource(this, R.mipmap.ic_launcher)
         val entries = mutableListOf<CredentialEntry>()
-        // The caller's facts, once per request (app-check-on-use §4, T7).
+        // The caller's facts, once per request (app-check-on-use §4, T7; global-addresses-and-unlisted-origins T5).
         val info = request.callingAppInfo
-        val hasCallingInfo = info != null
-        val originPopulated = info?.isOriginPopulated() == true
-        val certSha256 = if (info != null && !originPopulated) singleSignerSha256(info) else null
+        val origin = info?.let { i -> originCheck(i.isOriginPopulated()) { i.getOrigin(container.allowlist.json) } }
+        val browserHost = (origin as? OriginCheck.Listed)?.origin?.let(::validatedHost)
+        val certSha256 = if (info != null && origin == OriginCheck.NoOrigin) singleSignerSha256(info) else null
+        // T9: the origin of an unlisted browser is never read, so never logged.
+        if (info != null) {
+            when (origin) {
+                OriginCheck.Unlisted -> Log.i(
+                    TAG, "Service: ${info.packageName} set an origin but is not on the trusted-browser list; no entries",
+                )
+                OriginCheck.Unreadable -> Log.e(TAG, "Service: trusted-browser list unreadable; no entries for ${info.packageName}")
+                else -> Unit
+            }
+        }
         val requests = mutableListOf<AppCheckNotifier.UnnamedRequest>()
+        val browserRequests = mutableListOf<AppCheckNotifier.UnnamedRequest>()
         var noInfoLogged = false
         for (option in request.beginGetCredentialOptions) {
             if (option !is BeginGetPublicKeyCredentialOption) continue
             // Lenient, display-only rpId resolution; the selection phase verifies the caller.
             val parsed = runCatching { RequestOptions.parse(option.requestJson) }.getOrNull() ?: continue
-            val browserHost = originHost(info, container.allowlist.json)
             val rpId = parsed.rpId ?: browserHost ?: continue
             if (!rpIdAllowed(rpId, browserHost)) continue
 
             // Read only for a native caller with one signer: the cache, no network (M1).
-            val cachedAllows = info != null && !originPopulated && certSha256 != null &&
+            val cachedAllows = info != null && origin == OriginCheck.NoOrigin && certSha256 != null &&
                 container.appCheck.cachedAllows(rpId, info.packageName, certSha256)
-            when (queryListing(hasCallingInfo, originPopulated, certSha256 != null, cachedAllows)) {
+            when (queryListing(origin, certSha256 != null, cachedAllows)) {
                 Listing.LIST -> Unit
                 Listing.NOTHING -> {
                     if (info == null) {
                         if (!noInfoLogged) Log.i(TAG, "Service: no callingAppInfo; native caller cannot be checked")
                         noInfoLogged = true
-                    } else {
+                    } else if (origin == OriginCheck.NoOrigin) {
                         Log.i(TAG, "Service: ${info.packageName} has not exactly one signer; no entry")
                     }
                     continue
@@ -197,6 +221,11 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
                     // No row is read before the answer (M2).
                     Log.i(TAG, "Service: ${info?.packageName} not named by $rpId's cached list; no entry")
                     requests += AppCheckNotifier.UnnamedRequest(rpId, parsed.allowCredentialIds)
+                    continue
+                }
+                Listing.NOTHING_NOTIFY_BROWSER_IF_HELD -> {
+                    // No row is read before the answer (M7).
+                    browserRequests += AppCheckNotifier.UnnamedRequest(rpId, parsed.allowCredentialIds)
                     continue
                 }
             }
@@ -227,13 +256,22 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
         } else {
             null
         }
-        return QueryResult(entries, unnamed)
+        val untrustedBrowser = if (info != null && browserRequests.isNotEmpty()) {
+            UntrustedBrowser(info.packageName, browserRequests)
+        } else {
+            null
+        }
+        return QueryResult(entries, unnamed, untrustedBrowser)
     }
 
     private fun originHost(info: CallingAppInfo?, allowlist: String): String? = runCatching {
         val origin = info?.getOrigin(allowlist) ?: return null
-        URI(origin).host?.let(RpIdValidator::validate)
+        validatedHost(origin)
     }.getOrNull()
+
+    /** The origin's host if it is a valid rpId; null otherwise. */
+    private fun validatedHost(origin: String): String? =
+        runCatching { URI(origin).host?.let(RpIdValidator::validate) }.getOrNull()
 
     /** CallerVerifier's public-suffix rule (design §9), so no entry is offered for a request it would refuse. */
     private fun rpIdAllowed(rpId: String, browserHost: String?): Boolean =
