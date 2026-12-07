@@ -86,6 +86,8 @@ An app that the site's stored list does not name yet is offered nothing. If you 
 
 Apps rarely ask for more than one site, and the dialog says so; from four sites on it warns that the app may be probing which accounts you have.
 
+A browser that is not on KeltKey's list of trusted browsers is offered nothing. If you have a passkey for the site, KeltKey shows a notification that it does not accept passkey requests from that browser.
+
 You can make these notifications silent in Android's notification settings: long-press the notification, or tap **Open notification settings** in the Settings tab.
 
 ## Signing in on a computer
