@@ -2,8 +2,8 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [i18n rules](../../steering/keltkey-i18n.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [workflow scripts](../../steering/keltkey-workflows.md) · [tee-hardware-gate design](../tee-hardware-gate/design.md) · [release-without-logging design](../release-without-logging/design.md) · [post-build-signing design](../post-build-signing/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M10**, its technical decisions **T1–T18**, its open
-questions for the maintainer **Q1–Q13**. Decisions of earlier specs are always qualified with their spec folder name.
+**Citation style.** This spec's maintainer decisions are **M1–M22**, its technical decisions **T1–T21**, its open
+question for the maintainer **Q1**. Decisions of earlier specs are always qualified with their spec folder name.
 
 ## 0. Decision log (authority)
 
@@ -14,125 +14,65 @@ questions for the maintainer **Q1–Q13**. Decisions of earlier specs are always
 | M1 | **The bypass file mechanism is removed from all builds:** `bypass_tee_gate`, `docs/scripts/emulator-tee-bypass.sh`, `docs/scripts/sign-dev-apk.sh --emulator`, the four *Emulator, …* run configurations in `.run/`, and their docs and checks. Without the insecure build, every build runs the TEE test and shows the TEE gate when it fails; there is no way around it. | MUST | **tee-hardware-gate M8, M10, M11, T5, T6** (the bypass file, its reads and its use on emulators); **post-build-signing M11** and **T11**, as far as they name the four *Emulator, …* run configurations and `--emulator`; **post-build-signing T12** (`emulator-tee-bypass.sh`) |
 | M2 | **A new Gradle build type `insecure`** (tasks `assembleInsecure`, `testInsecureUnitTest`, `lintInsecure`) is a separate test build that accepts software keys. Its software-key code lives in its own source set, `app/src/insecure/`, so that no other build compiles it. It is always debuggable and always writes log messages; `LOGGING=off` with it fails the build. It has its own app id suffix and its own app name, so it never installs over another build and never shares data with one. | MUST | **release-without-logging M21** (four builds), as far as there are now five; **release-without-logging M24** and **T16**, as far as unit tests and lint also run on the insecure build; **tee-hardware-gate M7**, **fork-ready-builds M17** and **fork-ready-builds M21**, as far as the insecure build accepts software keys and KeltKey refuses the emulator's keys |
 | M3 | **The insecure build shows a fully red full-screen notice at every start**, "TEST VERSION without hardware enforcement" (the spec refines the wording, T18), dismissable for that start. Then it runs on emulators and on phones with broken hardware, and creates and uses passkeys and TOTP keys with whatever security level Keystore gives, software included. | MUST | **tee-hardware-gate M4** and **M5**, as far as the insecure build shows the notice first and never the TEE gate, and its provider never refuses because of the TEE test |
-| M4 | **The insecure build's passkeys use the all-zero AAGUID and no attestation**, never KeltKey's AAGUID (scope: Q5). The other builds keep KeltKey's AAGUID and their attestation behaviour unchanged. | MUST | **android-key-attestation §4.1** and **ctap2-attestation-state decision 2**, as far as the insecure build never answers `android-key` |
-| M5 | **Where the UI shows TEE or StrongBox** (Settings › *Hardware capabilities*, the level pill of a passkey or a code), a key or a capability in software shows "Software" with a red icon. The icon is a Material Symbol the app already draws from; this spec proposes "no_encryption" (T10). | MUST (the icon: MAY) | **strongbox-self-test M10**, as far as a row shows only StrongBox or TEE once its state is known |
-| M6 | **All new texts are translated into every language of `i18n/LANGUAGES.md`.** | MUST | — |
-| M7 | **The insecure build shows the privacy-policy stub:** no certificate list is compiled into it, whatever folders exist. | MUST | — |
-| M8 | **CI builds the insecure build only on demand,** through an input of the manual *Run workflow* of `build-apk.yml`, never on a push or a pull request. The duration of CI runs is otherwise unchanged (see Q4). | MUST | — |
-| M9 | **The normal dev build stays as it is**: debuggable, hardware-only, the TEE gate, KeltKey's AAGUID, real attestation. It remains the build for device checks of real behaviour. | MUST | — |
-| M10 | **New emulator checks for the insecure build** (the notice, creating and using a passkey and a TOTP code in software, the all-zero AAGUID, the "Software" display); existing emulator checks that relied on the bypass file are reworked or retired. The checks are added to `TESTS.md` as not run. | MUST | **tee-hardware-gate M10** (emulator checks need the bypass file) |
+| M4 | **Every passkey of the insecure build uses the all-zero AAGUID**, never KeltKey's AAGUID. The other builds keep KeltKey's AAGUID and their attestation behaviour unchanged. | MUST | **on-device-passkeys §8.1** (KeltKey's AAGUID, never changed), as far as the insecure build's passkeys carry the all-zero AAGUID |
+| M5 | **The insecure build's passkeys may carry no attestation, and the attestation code stays as it is:** Keystore's attestation of a software key has a software-only certificate or fails. The setting *Send attestation when a site asks for it* is unchanged in the insecure build. | MAY | — |
+| M6 | **Where the UI shows TEE or StrongBox** (Settings › *Hardware capabilities*, the level pill of a passkey or a code), a key or a capability in software shows "Software" with a red icon. The icon is a Material Symbol the app already draws from; this spec proposes "no_encryption" (T10). | MUST (the icon: MAY) | **strongbox-self-test M10**, as far as a row shows only StrongBox or TEE once its state is known |
+| M7 | **All new texts are translated into every language of `i18n/LANGUAGES.md`.** | MUST | — |
+| M8 | **The insecure build shows the privacy-policy stub:** there is no certificate list for its app id. | MUST | — |
+| M9 | **No folder rule for the insecure app id** is added to the certificate-list checks. | MAY | — |
+| M10 | **CI builds the insecure build only on demand,** through an input of the manual *Run workflow* of `build-apk.yml`, never on a push or a pull request. The duration of CI runs is otherwise unchanged. | MUST | — |
+| M11 | **The normal dev build stays as it is**: debuggable, hardware-only, the TEE gate, KeltKey's AAGUID, real attestation. It remains the build for device checks of real behaviour. | MUST | — |
+| M12 | **New emulator checks for the insecure build** (the notice, creating and using a passkey and a TOTP code in software, the all-zero AAGUID, the "Software" display); existing emulator checks that relied on the bypass file are reworked or retired. The checks are added to `TESTS.md` as not run. | MUST | **tee-hardware-gate M10** (emulator checks need the bypass file) |
+| M13 | **Local signing as the dev build:** with `APPLICATION_ID`, Gradle writes the insecure build unsigned and `docs/scripts/sign-dev-apk.sh` signs it with the dev key; without `APPLICATION_ID`, Gradle signs it key-less with the default debug key. | MAY | — |
+| M14 | **CI signs the insecure build with the dev key**, as it signs the dev build. | MAY | — |
+| M15 | **The insecure tasks run whenever `update-verification-metadata.sh` writes the verification file, not with `--verify`.** | MAY | **dependency-verification M4**, as far as its task list does not name the insecure tasks; **verification-in-build-apk M4** and **T4**, as far as the strict mode runs the same task sets as the write modes |
+| M16 | **"Every start" of the insecure build is once per app process.** | MAY | — |
+| M17 | **The insecure build's passkey provider works before the notice is dismissed.** | MAY | — |
+| M18 | **The level pill "Software" on a detail screen opens its explanation like every other level pill**, with the new texts `explain_software` and `explain_code_software`. The rows of *Hardware capabilities* keep having no tap action. | MAY | — |
+| M19 | **Texts that say keys are kept in StrongBox or the TEE stay unchanged** in the insecure build. | MAY | — |
+| M20 | **The insecure build has a red variant of the launcher icon:** KeltKey's logo on a red disc, as the red background layer of the adaptive icon, in the insecure build's own resources. | MAY | — |
+| M21 | **No new shared run configuration** for the insecure build; the documented command lines (the signing helper, `adb`) are enough. | MAY | — |
+| M22 | **The build warning reads "Use it for tests only, never with real accounts."** It is shown for every key-less build (dev and insecure) and for every insecure build, also the one signed with the dev key. | MAY | **fork-ready-builds M12** and **T9**, as far as the warning's second sentence changes and an insecure developer build also ends with a warning |
 
 ### 0.2 Technical decisions
 
 | # | Decision | Overrules | Where |
 |---|---|---|---|
-| T1 | **One object per side, same name:** `app.keltkey.BuildSecurity` exists twice, in `app/src/hardwareOnly/java/` (compiled into `dev` and `release`) and in `app/src/insecure/java/` (compiled into `insecure` only). It holds `INSECURE`, `AAGUID`, `ATTESTS` and `keyLevel(securityLevel, authInSecureHardware)`. Shared code calls only it; nothing reads a build type at run time. | — | §3 |
+| T1 | **One object per side, same name:** `app.keltkey.BuildSecurity` exists twice, in `app/src/hardwareOnly/java/` (compiled into `dev` and `release`) and in `app/src/insecure/java/` (compiled into `insecure` only). It holds `INSECURE`, `AAGUID` and `keyLevel(securityLevel, authInSecureHardware)`. Shared code calls only it; nothing reads a build type at run time. | — | §3 |
 | T2 | **`SecurityLevel.SOFTWARE`** joins the enum in `main`; the pure `secureHardwareLevel` maps a Keystore level to StrongBox, TEE or unknown-secure, or null. Only the insecure `BuildSecurity.keyLevel` turns null into `SOFTWARE`. | — | §3.3 |
 | T3 | **The build type:** `create("insecure") { initWith(getByName("debug")) … }`, debuggable, not minified, pseudolocales on, unsigned with `APPLICATION_ID` as `dev` is; unit tests enabled for it in `beforeVariants`; `"insecureImplementation"(libs.androidx.compose.ui.tooling)`. | **release-without-logging T16**, as far as unit-test tasks exist only for `testBuildType` | §4.1 |
 | T4 | **`checkInsecureLogging`** fails every insecure task that compiles, tests, lints or packages when `LOGGING` is `off`; it is a task, so configuration and other builds never fail for it. | — | §4.2 |
-| T5 | **App id, name, file name and BuildConfig per build kind** (§4.3): the dev values plus `.insecure` and the prefix "Insecure "; `POLICY_CERTIFICATES` always empty; `LOGGING` always true; `‹app id›-logging.apk` or `-logging-unsigned.apk` in `app/build/outputs/apk/insecure/`; `checkDevVariables`, the key-less warning and a new `checkInsecureAssets` apply to it. | — | §4.3 |
+| T5 | **App id, name, file name and BuildConfig per build kind** (§4.3): the dev values plus `.insecure` and the prefix "Insecure "; `POLICY_CERTIFICATES` always empty, whatever folders exist, so M8 holds without a folder rule (M9); `LOGGING` always true; `‹app id›-logging.apk` or `-logging-unsigned.apk` in `app/build/outputs/apk/insecure/`; `checkDevVariables` and a new `checkInsecureAssets` apply to it. | — | §4.3 |
 | T6 | **The TEE gate's rule takes `insecure` instead of `bypass`:** `teeGateState(insecure, passed, failed)`, `OPEN` whenever `insecure`. `TeeGate` loses `bypassed()` and its `Context`. The insecure build's TEE phase tests every kind and does not stop at a failure; the probe keeps, besides `teeFailed`, the kinds whose TEE test key Keystore put into software as `softwareKinds`. | **tee-hardware-gate T1** (the parameter `bypass`), **T3**, as far as the insecure build tests on after a failure, and **T7**, as far as `TeeGate` joins a bypass file | §5 |
 | T7 | **The notice is the gate `AppScreen.INSECURE_NOTICE`, first in `gateScreen`,** driven by `Gates.insecureNotice`. The process-wide flag lives in `AppContainer`, starts as `BuildSecurity.INSECURE` and is cleared by the button. | **tee-hardware-gate T8**, as far as `TEE_GATE` is the first gate and `Gates` has five fields | §7 |
 | T8 | **`HardwareKeyStore` and `TotpKeyStore` ask `BuildSecurity.keyLevel`** after each key creation; null refuses as today, `SOFTWARE` is accepted with a WARN log line. | — | §6.1 |
-| T9 | **`Authenticator` takes the AAGUID from `BuildSecurity.AAGUID`; `AttestationPolicy.decide` gets the parameter `buildAttests`** and returns the new `AttestationDecision.INSECURE_BUILD` (no attempt) when it is false. The Settings switch *Send attestation when a site asks for it* is shown off and disabled in the insecure build (Q8). | — | §6.2 |
-| T10 | **"Software" in the UI:** the label `security_level_software`; a level pill "Software" without a tap action (`SoftwarePill`; `PillExplanation.of` and `ofCode` return null for `SOFTWARE`); the icon `ic_no_encryption.xml` (Material Symbols Outlined "no_encryption") tinted `colorScheme.error`; and the pure row rule `capabilityShown` in `ui/settings/CapabilityRows.kt` for *Hardware capabilities*. | — | §8 |
-| T11 | **New strings:** the section *Insecure build* (`insecure_notice_heading`, `insecure_notice`, `insecure_notice_passkeys`, `insecure_notice_continue`) and `security_level_software` in the section *Security levels*. | — | §9 |
+| T9 | **`Authenticator` takes the AAGUID from `BuildSecurity.AAGUID`.** The attestation decision, the key challenge and the check of the chain are unchanged; `AndroidKeyAttestation.checkDescription` already turns a software key's attestation into `none`. | — | §6.2 |
+| T10 | **"Software" in the UI:** the label `security_level_software`; the pill states `SOFTWARE` and `CODE_SOFTWARE` with the explanations `explain_software` and `explain_code_software`; the level pill "Software" has the leading icon `ic_no_encryption.xml` (Material Symbols Outlined "no_encryption") tinted `colorScheme.error`; and the pure row rule `capabilityShown` in `ui/settings/CapabilityRows.kt` for *Hardware capabilities*. | — | §8 |
+| T11 | **New strings:** the section *Insecure build* (`insecure_notice_heading`, `insecure_notice`, `insecure_notice_passkeys`, `insecure_notice_continue`), `security_level_software` in the section *Security levels*, and `explain_software` and `explain_code_software` next to the other level explanations. | — | §9 |
 | T12 | **No build check beyond the source sets:** a dex scan is not added, because the source-set layout of T1 already makes a non-insecure build with the software path impossible to compile (§3.4). | — | §3.4 |
-| T13 | **CI:** a boolean input `INSECURE` of `workflow_dispatch`; a job `build-insecure` (only for that input) builds, tests and lints the insecure build and uploads `keltkey-dev-insecure-unsigned`; a job `sign-insecure` signs it with the dev key as `sign` does and uploads `keltkey-dev-insecure-apk` (Q1, Q2). `combine` downloads the two dev APKs by name instead of by pattern, so it never picks up the insecure APK. | — | §10 |
-| T14 | **Scripts:** `emulator-tee-bypass.sh` and the four *Emulator, …* run configurations are deleted; `sign-dev-apk.sh` loses `--emulator` and gains `--insecure`, which selects the insecure build's output folder; for every input whose package ends in `.dev.insecure`, the signer is checked against the list of the package without its final `.insecure` (Q1). | **post-build-signing T9**, as far as `sdk-tools.sh` also serves `emulator-tee-bypass.sh` | §11 |
-| T15 | **Dependency verification:** the second task set of `update-verification-metadata.sh` also runs `assembleInsecure testInsecureUnitTest lintInsecure` in its local write mode (no option), not with `--verify` or `--no-compare`, so the CI runs of `build` keep their duration (M8, Q4). | **dependency-verification M4**, as far as its task list does not name the insecure tasks; **verification-in-build-apk M4** and **T4**, as far as the strict mode and CI's write mode run the same task sets as the local write mode | §12 |
-| T16 | **Certificate lists:** the insecure developer build needs `app/signing-certificates/‹APPLICATION_ID›.dev/` as the dev build does; a list folder whose name ends in `.dev.insecure` is refused by the build and by *proof of possession* (Q3). | **post-build-signing M13**, as far as folder names ending in `.dev.insecure` are also refused | §4.4 |
+| T13 | **CI:** a boolean input `INSECURE` of `workflow_dispatch`; a job `build-insecure` (only for that input) builds, tests and lints the insecure developer build and uploads `keltkey-dev-insecure-unsigned`; a job `sign-insecure` signs it with the dev key as `sign` does and uploads `keltkey-dev-insecure-apk` (M14). `combine` downloads the two dev APKs by name instead of by pattern, so it never picks up the insecure APK. | — | §10 |
+| T14 | **Scripts:** `emulator-tee-bypass.sh` and the four *Emulator, …* run configurations are deleted; `sign-dev-apk.sh` loses `--emulator` and gains `--insecure`, which selects the insecure build's output folder; for every input whose package ends in `.dev.insecure`, the signer is checked against the list of the package without its final `.insecure` (M13). | **post-build-signing T9**, as far as `sdk-tools.sh` also serves `emulator-tee-bypass.sh` | §11 |
+| T15 | **Dependency verification:** the second task set of `update-verification-metadata.sh` also runs `assembleInsecure testInsecureUnitTest lintInsecure` in its write modes (no option, `--no-compare`), not with `--verify` (M15; Q1). | — | §12 |
+| T16 | **The signer of an insecure developer build is checked against `app/signing-certificates/‹APPLICATION_ID›.dev/`**, the dev build's list, by the signing helper and the sign action; the build needs that folder as the dev build does (`checkDevVariables`). No list folder is read for the insecure app id. | — | §4.4 |
 | T17 | **Tests by build type:** shared JVM tests stay in `src/test/`; `src/testDev/` checks the hardware-only `BuildSecurity`, `src/testInsecure/` the insecure one. `BuildConfigTest` reads `BuildConfig.BUILD_TYPE`. | — | §14 |
 | T18 | **The notice's heading is "TEST VERSION without hardware key protection"** (§9). | — | §9 |
+| T19 | **The status-bar icons on the notice are set by `KeltKeyTheme`**, through a parameter `errorSurface` that `MainActivity` sets while the notice is shown. | — | §7.4 |
+| T20 | **The red launcher icon** is `app/src/insecure/res/values/colors.xml`, which overrides `ic_launcher_background` with `#C62828`. | — | §4.6 |
+| T21 | **Two warning texts:** the key-less warning with M22's sentence, for every key-less build that packaged a dev or insecure APK; an insecure warning for an insecure developer build that packaged an APK. | — | §4.5 |
 
-### 0.3 Open questions for the maintainer
+### 0.3 Open question for the maintainer
 
-Each question names the proposal the rest of this design follows until the maintainer answers, and what changes
-with the other answer. The answers replace this section with decisions.
-
-- **Q1 — Signing of the insecure build, locally: dev key or key-less only?**
-  - *Proposal (followed here):* as the dev build. With `APPLICATION_ID`, Gradle writes the unsigned
-    `‹APPLICATION_ID›.dev.insecure-logging-unsigned.apk`, and `docs/scripts/sign-dev-apk.sh --insecure` signs it with
-    the dev key, which must be on `‹APPLICATION_ID›.dev/certificates.txt`. Without `APPLICATION_ID` it is key-less,
-    signed by Gradle with the default debug key. *For:* the app id shape `‹APPLICATION_ID›.dev.insecure` of M2's
-    example; a build on a phone can be updated by later builds. *Against:* the dev key then also signs a build that
-    accepts software keys. Its app id differs from the dev build's, so no Digital Asset Links entry, no certificate
-    list and no update path of the dev build applies to it (M7).
-  - *Alternative (key-less only):* the insecure build is always signed by Gradle with the default debug key, never
-    with the dev key. Then either every insecure task fails while `APPLICATION_ID` is set (a Studio started with
-    `APPLICATION_ID` cannot build it), or Gradle reads the default debug keystore for the insecure build also while
-    `APPLICATION_ID` is set (an exception to post-build-signing M1's "only for a key-less build" wording; the app id is
-    then always `localhost.keltkey.k‹khash7›.insecure`). `sign-dev-apk.sh` needs no `--insecure`, T16's first half
-    goes, and Q3 becomes moot, because `localhost.` folder names are refused already.
-- **Q2 — Signing in CI: dev key or key-less?**
-  - *Proposal (followed here):* `build-insecure` builds the developer build, and `sign-insecure` signs it with the dev
-    key in the same way as `sign` (T13). The artifact `keltkey-dev-insecure-apk` then updates the previous one.
-  - *Alternative:* `build-insecure` builds key-less and uploads the APK directly; no signing job, no secret. The job
-    then sets no `APPLICATION_ID`, skips *Check the configuration* and runs `./gradlew --no-daemon
-    prepareDebugKeystore` before the build, as `build` does for a key-less run. The APK is signed with the runner's
-    fresh debug key, so each run's APK is a new app (`localhost.keltkey.k‹khash7›.insecure`) that cannot update the
-    previous one.
-- **Q3 — Certificate-list folder checks.** *Proposal (followed here, T16):* (a) an insecure developer build fails
-  without `app/signing-certificates/‹APPLICATION_ID›.dev/`, as the dev build does, because its signer is checked
-  against that list; (b) `readCertificateFolders` and `check-signing-proof.py` refuse a folder whose name ends in
-  `.dev.insecure`, the app id of an insecure developer build, so nobody adds a list that the insecure build would
-  ignore anyway (M7). A release folder such as `org.example.insecure/` stays valid. This reserves a second name
-  shape besides `localhost.` (overrules post-build-signing M13 that far). *Alternative for (b):* no refusal; such a
-  folder is accepted and has no effect.
-- **Q4 — Verification task set and the duration of CI runs.** `update-verification-metadata.sh` must cover every
-  configuration the builds use, and CI's `build` runs it in two modes: `--verify` for an own or fork pull request with
-  a build-system change (strict), `--no-compare` for a Dependabot pull request with one (write). Both take about 18
-  minutes now. *Proposal (followed here, T15):* the insecure tasks join the second task set only in the local write
-  mode (the script without an option), so every CI run keeps its duration (M8). The insecure build resolves the same
-  artifacts as the dev build with logging (the same libraries, `ui-tooling` included, and the same lint and test
-  jars); on 2026-12-07 its tasks passed strict verification offline with the current file. A checksum that only the
-  insecure build needs, if one ever appears, is then first noticed by a manual run with *INSECURE* or a local build,
-  and the local script adds it. This overrules verification-in-build-apk M4 and T4, as far as the strict mode and
-  CI's write mode run the same task sets as the local write mode. *Alternative:* the insecure tasks join the second
-  task set in every mode. A strict or a Dependabot write run then also builds, tests and lints the insecure build,
-  without uploading it, which lengthens those runs by an estimated 3–5 minutes; M8 would then need an exception for
-  them.
-- **Q5 — Scope of the all-zero AAGUID and of no attestation.** *Proposal (followed here):* every passkey of the
-  insecure build, also one whose key Keystore puts into the TEE or StrongBox on a working phone, because the build
-  itself is not KeltKey's released code (debuggable, software path compiled in). *Alternative:* only passkeys whose
-  key is in software; a hardware passkey of the insecure build would then carry KeltKey's AAGUID and could attest.
-- **Q6 — "Every start".** *Proposal (followed here):* once per app process. A rotation, or leaving the app and
-  returning while its process lives, does not show the notice again; a force-stop, a process death or a phone
-  restart does. *Alternative:* every time the main activity is created; then a rotation would show it again unless
-  the activity keeps the dismissal in its saved state.
-- **Q7 — The passkey provider before the notice is dismissed.** *Proposal (followed here):* the provider of the
-  insecure build works whether or not the notice was dismissed in this process; the passkey sheet shows the name
-  "Insecure KeltKey". *Alternative:* the provider refuses (like a closed TEE gate) until the notice was dismissed in
-  the current process, so a tester must open the app after every process death before a sign-in.
-- **Q8 — The attestation switch in the insecure build.** *Proposal (followed here, T9):* *Send attestation when a
-  site asks for it* is shown off and disabled; its explanation is unchanged and the notice says that the build never
-  attests. *Alternative:* the switch is hidden, or shown as it is and ignored.
-- **Q9 — "No tap action at all".** The conversation that led to this spec agreed to "no tap action at all".
-  *Proposal (followed here, T10):* nothing of the "Software" display has a tap action: not the red icon, not the
-  "Software" value in *Hardware capabilities* (whose rows have none today), and not the level pill "Software" on a
-  detail screen, which therefore differs from the other level pills, which open an explanation. No explanation text
-  is added. *Alternative:* the "Software" pill opens an explanation like the other level pills, with two new
-  translated keys `explain_software` and `explain_code_software`.
-- **Q10 — Texts that promise StrongBox or the TEE.** Some texts say that keys are kept in StrongBox or the TEE, for
-  example `create_entry_description` in the system passkey sheet, the Info pages and the privacy texts. *Proposal
-  (followed here):* they stay unchanged in the insecure build; the notice, the "Software" display and the name
-  "Insecure KeltKey" carry the warning. *Alternative:* the insecure build gets its own `create_entry_description`
-  (a new translated key) that says the key may be kept in software.
-- **Q11 — Launcher icon.** *Proposal (followed here):* the insecure build keeps KeltKey's launcher icon; the name
-  "Insecure KeltKey" tells it apart (the launcher shortens it from the end, so "Insecure" stays visible).
-  *Alternative:* a red variant of the icon in `app/src/insecure/res/`.
-- **Q12 — Android Studio run configuration.** *Proposal (followed here):* no new shared run configuration. A key-less
-  insecure build is installed with Studio's *Build Variants* set to `insecure` and plain *Run ▶*, which installs on
-  the selected device only; a developer build with `docs/scripts/sign-dev-apk.sh --insecure` and `adb -e install -r`.
-  *Alternative:* a shared run configuration *Emulator, insecure* (before launch `assembleInsecure`, then the helper
-  and an install on the emulator only).
-- **Q13 — The key-less warning.** Every key-less build that packaged an APK ends with the warning of
-  fork-ready-builds M12, whose text says "Use it in an emulator only, never on a real phone." After M1, a key-less
-  dev build shows only the TEE gate on an emulator; only the key-less insecure build runs there. *Proposal (followed
-  here):* the text stays exactly as fork-ready-builds M12 fixes it, for the key-less dev and the key-less insecure
-  build alike; its point is that the key can change and the app then cannot be updated. `TECHNICAL.md` › *Emulator*
-  says that the key-less dev build stops at the TEE gate there. *Alternative:* the line becomes "Use it for tests
-  only, never with real accounts." (overrules fork-ready-builds M12 that far).
+- **Q1 — Does CI's write mode run the insecure tasks too?** M15 runs them whenever the script writes the
+  verification file. CI's job `build` writes it in one case: `--no-compare`, for a Dependabot pull request that
+  changes the build system. That run then also builds, tests and lints the insecure build, which adds an estimated
+  3–5 minutes to its about 18, while M10 keeps the duration of CI runs otherwise unchanged. Pushes, own and fork pull
+  requests and the strict mode `--verify` are not affected.
+  - *Followed here (§12):* M15 as stated: the local write mode and `--no-compare` run the insecure tasks. The file CI
+    writes then covers the insecure build too, also if Gradle's write mode ever drops entries that no task it ran
+    needed.
+  - *Other answer:* only the local write mode runs them, and every CI run keeps its duration. A checksum that only the
+    insecure build needs is then first noticed by a manual run with *INSECURE* or a local insecure build, and the
+    local script adds it. The script's condition becomes `[ "$mode" = local ]` instead of `[ "$mode" != verify ]`.
 
 ## 1. Overview
 
@@ -141,51 +81,52 @@ with the other answer. The answers replace this section with decisions.
  src/main ───────── shared code: TEE gate, notice gate, key stores, Authenticator, UI ─────────
                        │ calls app.keltkey.BuildSecurity                    │
  src/hardwareOnly ── BuildSecurity: INSECURE=false,          src/insecure ── BuildSecurity: INSECURE=true,
-                     AAGUID=KeltKey's, ATTESTS=true,                         AAGUID=0…0, ATTESTS=false,
+                     AAGUID=KeltKey's,                                       AAGUID=0…0,
                      keyLevel: secure hardware or null                       keyLevel: secure hardware or SOFTWARE
+                                                              src/insecure/res ── red launcher background
 ```
 
 The dev and release builds behave as today without the bypass file: the TEE test runs at every start until it has
 passed, the TEE gate shows when it fails, and every key outside secure hardware is refused. The insecure build starts
 with the red notice; after *Continue* it follows the usual gates (Credential Manager, screen lock, Welcome, setup)
 and never the TEE gate. It creates keys in StrongBox, else the TEE, as the other builds do, and accepts a key that
-Keystore puts into software. Its passkeys carry the all-zero AAGUID and the attestation `none`. A key or a
-capability in software shows "Software" with a red icon.
+Keystore puts into software. Its passkeys carry the all-zero AAGUID. A software key's attestation fails KeltKey's
+existing chain check, so such a passkey answers `none`. A key or a capability in software shows "Software" with a red
+icon. The launcher shows the logo on a red disc.
 
 **Technology stack.** The existing one, unchanged: Kotlin, Jetpack Compose with Material 3, Android Gradle Plugin
 (build types, source sets, the `androidComponents` variant API), the Gradle Kotlin DSL and `buildSrc`, JUnit 4 on the
-JVM, POSIX `sh` for the helper, Node.js for the sign action, Python for the proof check, GitHub Actions. No new
-dependency.
+JVM, POSIX `sh` for the helper, Node.js for the sign action, GitHub Actions. No new dependency.
 
 ## 2. Files
 
 | File | Change |
 |---|---|
-| `app/build.gradle.kts` | The build type, source sets, unit tests, `checkInsecureLogging`, per-variant values, `checkInsecureAssets`, key-less warning, dependency (§4) |
+| `app/build.gradle.kts` | The build type, source sets, unit tests, `checkInsecureLogging`, per-variant values, `checkInsecureAssets`, the build warnings, dependency (§4) |
 | `buildSrc/src/main/kotlin/app/keltkey/buildlogic/AppIds.kt` | `insecureApplicationId`, `insecureAppName` (§4.3) |
-| `buildSrc/src/main/kotlin/app/keltkey/buildlogic/SigningCertificates.kt` | Refuse folder names ending in `.dev.insecure` (§4.4) |
 | `app/src/hardwareOnly/java/app/keltkey/BuildSecurity.kt` (**new**) | §3.1 |
 | `app/src/insecure/java/app/keltkey/BuildSecurity.kt` (**new**) | §3.2 |
+| `app/src/insecure/res/values/colors.xml` (**new**) | The red launcher background (§4.6) |
 | `app/src/main/java/app/keltkey/keystore/SecurityLevel.kt` | `SOFTWARE`, `secureHardwareLevel` (§3.3) |
 | `app/src/main/java/app/keltkey/keystore/HardwareKeyStore.kt` | `acceptedLevel` replaces `enforceHardware` (§6.1) |
 | `app/src/main/java/app/keltkey/totp/TotpKeyStore.kt` | `import` asks `BuildSecurity.keyLevel` (§6.1) |
 | `app/src/main/java/app/keltkey/keystore/TeeGateRules.kt`, `TeeGate.kt`, `StrongBoxProbe.kt` | §5 |
 | `app/src/main/java/app/keltkey/AppContainer.kt` | `TeeGate` without `Context`; the notice flag (§5.2, §7.2) |
 | `app/src/main/java/app/keltkey/provider/KeltKeyCredentialProviderService.kt`, `provider/TeeGateCheck.kt` | Read the gate without the bypass (§5.3) |
-| `app/src/main/java/app/keltkey/ui/MainActivity.kt` | No bypass; the notice gate (§5.3, §7.3) |
+| `app/src/main/java/app/keltkey/ui/MainActivity.kt` | No bypass; the notice gate; `errorSurface` (§5.3, §7.3) |
+| `app/src/main/java/app/keltkey/ui/theme/Theme.kt` | `errorSurface` (§7.4) |
 | `app/src/main/java/app/keltkey/ui/onboarding/InfoRules.kt` | `INSECURE_NOTICE`, `Gates.insecureNotice` (§7.1) |
 | `app/src/main/java/app/keltkey/ui/onboarding/InsecureNoticeScreen.kt` (**new**) | §7.4 |
-| `app/src/main/java/app/keltkey/authenticator/Authenticator.kt`, `AttestationPolicy.kt` | §6.2 |
-| `app/src/main/java/app/keltkey/ui/credentials/PillExplanation.kt`, `ui/credentials/SoftwarePill.kt` (**new**), `CredentialDetailScreen.kt`, `ui/codes/CodeDetailScreen.kt` | The "Software" pill (§8.1) |
-| `app/src/main/java/app/keltkey/ui/settings/SettingsScreen.kt`, `ui/settings/CapabilityRows.kt` (**new**) | The capability rows, the disabled switch (§8.2, §6.2) |
+| `app/src/main/java/app/keltkey/authenticator/Authenticator.kt`, `webauthn/WebAuthn.kt` | The AAGUID (§6.2) |
+| `app/src/main/java/app/keltkey/ui/credentials/PillExplanation.kt`, `CredentialDetailScreen.kt`, `ui/codes/CodeDetailScreen.kt` | The "Software" pill (§8.1) |
+| `app/src/main/java/app/keltkey/ui/settings/SettingsScreen.kt`, `ui/settings/CapabilityRows.kt` (**new**) | The capability rows (§8.2) |
 | `app/src/main/res/drawable/ic_no_encryption.xml` (**new**) | §8.3 |
 | `app/src/main/res/values*/strings.xml` (every catalog folder), `i18n/TRANSLATION_KEYS.md` | §9 |
 | `app/src/test/…`, `app/src/testDev/…` (**new**), `app/src/testInsecure/…` (**new**) | §14 |
 | `docs/scripts/emulator-tee-bypass.sh`, `.run/Emulator, *.run.xml` (4 files) | **deleted** (M1) |
 | `docs/scripts/sign-dev-apk.sh`, `sign-dev-apk-test.sh`, `sdk-tools.sh` | §11 |
 | `docs/scripts/update-verification-metadata.sh` | §12 |
-| `.github/workflows/build-apk.yml`, `.github/actions/sign/sign.mjs`, `sign.test.mjs` | §10 (`codeql.yml` unchanged) |
-| `.github/workflows/signing-certificates/check-signing-proof.py`, `check-signing-proof-test.py` | §4.4 |
+| `.github/workflows/build-apk.yml`, `.github/actions/sign/action.yml`, `sign.mjs`, `sign.test.mjs` | §10 (`codeql.yml` unchanged) |
 | `TECHNICAL.md`, `FORKING.md`, `TESTS.md`, `.kiro/steering/keltkey-build-env.md` | §13 |
 
 ## 3. `BuildSecurity` and the source sets
@@ -201,7 +142,7 @@ import app.keltkey.webauthn.WebAuthn
 import java.util.UUID
 
 /**
- * What this build accepts and claims (insecure-build M1, M4, M9; T1). The dev and release builds compile this file
+ * What this build accepts and claims (insecure-build M1, M4, M11; T1). The dev and release builds compile this file
  * from src/hardwareOnly/; the insecure build compiles its own BuildSecurity from src/insecure/ instead.
  */
 object BuildSecurity {
@@ -211,9 +152,6 @@ object BuildSecurity {
     /** KeltKey's AAGUID, the one in FIDO MDS. */
     val AAGUID: UUID = WebAuthn.AAGUID
 
-    /** Registrations may attest with android-key. */
-    val ATTESTS: Boolean = true
-
     /** The level a new key is recorded with, or null: every key outside secure hardware is refused. */
     fun keyLevel(securityLevel: Int, authInSecureHardware: Boolean): SecurityLevel? =
         secureHardwareLevel(securityLevel, authInSecureHardware)
@@ -222,7 +160,7 @@ object BuildSecurity {
 
 ### 3.2 Insecure (`app/src/insecure/java/app/keltkey/BuildSecurity.kt`)
 
-The same declarations, with `INSECURE = true`, `AAGUID = UUID(0L, 0L)`, `ATTESTS = false`, and:
+The same declarations, with `INSECURE = true`, `AAGUID = UUID(0L, 0L)` and:
 
 ```kotlin
     /** The level a new key is recorded with: secure hardware as Keystore reports it, anything else SOFTWARE (M3). */
@@ -273,7 +211,8 @@ for (type in listOf("dev", "release")) {
 }
 ```
 
-`src/insecure/java` is AGP's default source directory of the build type `insecure` and needs no line.
+`src/insecure/java` and `src/insecure/res` are AGP's default source directories of the build type `insecure` and
+need no line.
 
 Verified on 2026-12-07 in a throwaway copy of `main` in this sandbox (AGP 9.4.1): with these lines and a stub
 `BuildSecurity` in each folder, `compileReleaseKotlin`, `assembleInsecure` and `lintInsecure` succeed, and
@@ -299,7 +238,7 @@ The guarantee of M2 and N1 needs no dex scan:
 // insecure-build M2, T3: the test build that accepts software keys. Always debuggable with logging, never minified.
 create("insecure") {
     initWith(getByName("debug"))
-    if (applicationIdVariable != null) signingConfig = null      // as dev: a separate step signs it (Q1)
+    if (applicationIdVariable != null) signingConfig = null      // as dev: a separate step signs it (M13)
     isPseudoLocalesEnabled = true
     isDebuggable = true
     isMinifyEnabled = false
@@ -334,7 +273,8 @@ tasks.named { it == "preInsecureBuild" }.configureEach { dependsOn(checkInsecure
 `preInsecureBuild` precedes every task that compiles, tests, lints or packages the variant, as `preDevBuild` does
 for `checkDevVariables`. The check is a task, so `LOGGING=off ./gradlew assembleDev`, a Studio sync and `help` never
 fail for it. The guard `checkDevTestLogging` is not extended; with `LOGGING=off` the insecure test and lint tasks
-already fail here.
+already fail here. Acceptance criterion 2 checks `assembleInsecure`, `testInsecureUnitTest` and `lintInsecure` each
+with `LOGGING=off`, so the wiring is shown for lint's analysis tasks too.
 
 ### 4.3 Per-variant values (T5)
 
@@ -344,7 +284,7 @@ insecure build takes the dev values with these changes:
 | Build kind | App id | `app_name` | Signed by |
 |---|---|---|---|
 | `KeyLess(khash7)` | `insecureApplicationId(keyLessApplicationId(khash7, pr))` = `localhost.keltkey[.pr‹n›].k‹khash7›.insecure` | `insecureAppName(productName, khash7, pr)` = "Insecure KeltKey ‹khash7›" or "Insecure KeltKey PR #‹n›" | Gradle, default debug key |
-| `Developer(id)` | `insecureApplicationId("$id.dev")` = `‹id›.dev.insecure`; `RELEASE_PLACEHOLDER` for an invalid id (`checkDevVariables` fails first) | `insecureAppName(productName, null, null)` = "Insecure KeltKey" | nobody: unsigned (Q1) |
+| `Developer(id)` | `insecureApplicationId("$id.dev")` = `‹id›.dev.insecure`; `RELEASE_PLACEHOLDER` for an invalid id (`checkDevVariables` fails first) | `insecureAppName(productName, null, null)` = "Insecure KeltKey" | nobody: unsigned; the signing helper or CI's `sign-insecure` signs it with the dev key (M13, M14) |
 | `Pending` | `localhost.keltkey.pending.insecure` | as today | — (the build stops after creating the keystore) |
 
 - `buildSrc/…/AppIds.kt` gets two pure functions, tested in `AppIdsTest`:
@@ -352,13 +292,13 @@ insecure build takes the dev values with these changes:
   `fun insecureAppName(productName: String, khash7: String?, prNumber: String?): String`, which returns
   "Insecure ‹product›" without a key hash, "Insecure ‹product› PR #‹n›" with a pull request number, and
   "Insecure ‹product› ‹khash7›" otherwise.
-- `POLICY_CERTIFICATES` is `""` for every insecure variant (M7): it never reads `certificateLists`.
+- `POLICY_CERTIFICATES` is `""` for every insecure variant (M8, T5): it never reads `certificateLists`, so no folder
+  under `app/signing-certificates/` can give it a list. A folder named like an insecure app id therefore has no
+  effect on any build, and the certificate-list checks need no rule for it (M9).
 - `SIGNING_KEY_ID` is the key hash for a key-less insecure build, as for dev.
 - `LOGGING` is `true` (M2).
 - File name: `‹app id›-logging.apk`, a developer build `‹app id›-logging-unsigned.apk`, in
   `app/build/outputs/apk/insecure/`. The `-logging` part keeps the helper's and the sign action's name patterns.
-- The key-less warning (fork-ready-builds M12) is also recorded by `packageInsecure`: the `tasks.named` of
-  `KeyLessPackaged` matches `packageDev` and `packageInsecure`.
 - `checkInsecureAssets`, a third `CheckNoPublicSuffixAsset`, checks the insecure APK, and `assembleInsecure` depends
   on it, as `checkDevAssets` for dev.
 - The code scans and the lint-vital switch do not apply: the insecure build always logs and is debuggable.
@@ -367,17 +307,68 @@ The name begins with "Insecure" because a launcher shortens a long label at its 
 recognisable as "Insecure Kel…". The name is generated like every `app_name` and is the same in every language, as
 "KeltKey Dev" is.
 
-### 4.4 Certificate lists (T16, Q3)
+### 4.4 Certificate lists (T16)
 
 - `checkDevVariables` also runs for `preInsecureBuild` (§4.2): an insecure developer build fails, as a dev build
-  does, with an invalid `APPLICATION_ID` or without `app/signing-certificates/‹APPLICATION_ID›.dev/`.
-- `readCertificateFolders`: after `folderNameProblem`, a name ending in `.dev.insecure` (`name.endsWith(".dev.insecure")`)
-  throws
-  `CertificateListException("$ROOT/$name is the app id of an insecure build, which never shows the privacy policy and has no certificate list (insecure-build M7).")`.
-  Every other valid name is accepted as today, also one ending in `.insecure` without `.dev` before it, such as the
-  release folder `org.example.insecure/` of a fork with that `APPLICATION_ID`.
-- `check-signing-proof.py`'s `folder_problem` returns the same sentence for a folder whose name ends in
-  `.dev.insecure` (`folder.endswith(".dev.insecure")`), so *proof of possession* fails the pull request that adds it.
+  does, with an invalid `APPLICATION_ID` or without `app/signing-certificates/‹APPLICATION_ID›.dev/`. That folder's
+  `certificates.txt` is the list the signing helper (§11) and the sign action (§10) check the insecure build's signer
+  against.
+- `SigningCertificates.kt`, `AppIds.kt`'s folder and app id rules and `check-signing-proof.py` are unchanged (M9).
+
+### 4.5 The build warnings (M22, T21)
+
+The build service records which APK was packaged, and the dataflow action prints at most one warning, once the build
+has succeeded, directly before Gradle's `BUILD SUCCESSFUL` line, at `warn`:
+
+- `KeyLessPackaged` becomes `PackagedApks` with `@Volatile var dev = false` and `@Volatile var insecure = false`;
+  `packageDev` sets `dev`, `packageInsecure` sets `insecure`. `KeyLessWarning` becomes `BuildWarning`, its plugin
+  `BuildWarningPlugin`; the parameters stay `flag`, `keyLess` and `result`.
+- A key-less build that packaged a dev or an insecure APK prints the key-less warning:
+
+  ```
+  ==============================================================================
+  ==  WARNING: This APK is signed with a debug key of this build environment. ==
+  ==  Use it for tests only, never with real accounts. The key can change,    ==
+  ==  for example on another computer. Later builds then install as a new     ==
+  ==  app, and this one can never be updated again; uninstalling it           ==
+  ==  deletes all its passkeys and codes for good.                            ==
+  ==============================================================================
+  ```
+
+- A developer build (`APPLICATION_ID` set) that packaged an insecure APK prints the insecure warning:
+
+  ```
+  ==============================================================================
+  ==  WARNING: This is the insecure test build. It accepts keys that the      ==
+  ==  phone's hardware does not protect. Use it for tests only, never with    ==
+  ==  real accounts.                                                          ==
+  ==============================================================================
+  ```
+
+- Nothing is printed when no APK of those was packaged (for example `testInsecureUnitTest` or `lintDevDebug` alone),
+  when the build failed, for a developer dev build or for a release build. The key-less insecure build gets the
+  key-less warning, which already holds M22's sentence; the notice of §7 carries the rest.
+- Each line is 78 characters wide, as today. The comment above the classes cites fork-ready-builds M12, T9 and
+  insecure-build M22, T21.
+
+### 4.6 The red launcher icon (M20, T20)
+
+`app/src/insecure/res/values/colors.xml`:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<!-- insecure-build M20, T20: the insecure build's launcher icon is KeltKey's logo on a red disc. -->
+<resources>
+    <color name="ic_launcher_background">#C62828</color>
+</resources>
+```
+
+`mipmap-anydpi/ic_launcher.xml` and `ic_launcher_round.xml` take their background layer from this colour (white in
+`main`), and AGP merges a build type's resources over `main`'s, so only the insecure build gets the red layer. The
+foreground (the logo) and the monochrome layer are unchanged. `#C62828` is a dark red against which the logo's dark
+outline, gold and light blue stay distinct. A launcher that draws themed icons uses the monochrome layer and shows no
+red; the name "Insecure KeltKey" tells the builds apart there. `ic_launcher_background` is used only by the two
+launcher files.
 
 ## 5. The TEE gate without the bypass (M1, T6)
 
@@ -425,6 +416,9 @@ The KDoc names tee-hardware-gate M3, M4 and insecure-build M1, M3. `teeKindsToTe
   In every build but `insecure` the phase still stops at the first failure (tee-hardware-gate T3). The insecure build
   tests all four kinds, because *Hardware capabilities* shows each kind's result (§8.2). A TEE success is stored in
   the insecure build too; its preferences file belongs to its own app id.
+- The KDoc of `requireSecureLevel` says that it accepts the levels `secureHardwareLevel` maps to secure hardware,
+  which `HardwareKeyStore.acceptedLevel` and `TotpKeyStore.import` accept in every build, and that any other level
+  throws `SoftwareLevel` before the key is used (tee-hardware-gate T4; insecure-build T2, T8).
 
 ### 5.3 Callers
 
@@ -433,10 +427,10 @@ The KDoc names tee-hardware-gate M3, M4 and insecure-build M1, M3. `teeKindsToTe
 - `KeltKeyCredentialProviderService.readTeeGate()`: `gate.state().also { if (it == TESTING) gate.startProbe() }`,
   inside the existing `runCatching`.
 - `TeeGateCheck.requireTeeGate`: `gate.awaitDecided()`.
-- Comments that cite tee-hardware-gate M8, T5 or T6 for the bypass are removed; the ones that remain cite decisions
-  that still exist.
+- Comments that cite tee-hardware-gate M8, T5 or T6 for the bypass are removed, and comments that name
+  `enforceHardware` name `acceptedLevel`; the ones that remain cite decisions and functions that still exist.
 
-## 6. Keys, AAGUID and attestation
+## 6. Keys and the AAGUID
 
 ### 6.1 Accepting the level (T8)
 
@@ -465,31 +459,30 @@ private fun acceptedLevel(alias: String): SecurityLevel {
 `TotpKeyException(Reason.SOFTWARE)` as today; `SOFTWARE` logs
 `TotpKeyStore: accepting a key outside secure hardware (level=…, auth in secure hardware=…); insecure build` at
 WARN. Then, for every accepted level, `SOFTWARE` included, the existing INFO line
-`TOTP: imported ‹alias› into ‹level›` follows and the level is returned. The StrongBox branch is unchanged. Key generation, the StrongBox-first order, the self-test of
-each new key and the use-time prompt are unchanged: a software key with `setUserAuthenticationRequired(true)` still
-needs the prompt, which Keystore's software implementation enforces itself.
+`TOTP: imported ‹alias› into ‹level›` follows and the level is returned. The StrongBox branch is unchanged. Key
+generation, the StrongBox-first order, the self-test of each new key and the use-time prompt are unchanged: a
+software key with `setUserAuthenticationRequired(true)` still needs the prompt, which Keystore's software
+implementation enforces itself.
 
-### 6.2 AAGUID and attestation (M4, T9)
+### 6.2 The AAGUID, and attestation unchanged (M4, M5, T9)
 
 - `Authenticator.keyedRegistration` builds `AttestedCredentialData(aaguidBytes(BuildSecurity.AAGUID), id, cose)`,
   and `completeRegistration` stores `aaguid = BuildSecurity.AAGUID.toString()`. `WebAuthn` gets
   `fun aaguidBytes(uuid: UUID): ByteArray` (the existing big-endian encoding); `AAGUID_BYTES` becomes
-  `aaguidBytes(AAGUID)`.
-- `AttestationPolicy.decide(preference, presence, caller, sendAttestation, buildAttests)`:
+  `aaguidBytes(AAGUID)`. Every passkey of the insecure build, whatever its level, carries the all-zero AAGUID.
+- Attestation is unchanged (M5): `AttestationPolicy`, the key challenge, `AndroidKeyAttestation` and the Settings
+  switch stay as they are. What follows in the insecure build:
+  - A software key with a challenge either fails to generate with attestation (`GENERATION_FAILED`, then retried
+    without), returns no chain (`CHAIN_UNAVAILABLE`), or returns a chain whose key description has the security
+    level *Software*, which `checkDescription` refuses as `SOFTWARE_ATTESTATION` (on Google Play emulator images the
+    chain has level *Software*, fork-ready-builds M21). Each case logs
+    `Authenticator: android-key unavailable (‹reason›) for ‹rp›; answering none`, answers `none` and tags the
+    passkey `NONE`.
+  - A key in StrongBox or the TEE on a working phone attests as in the other builds when a site asks and the setting
+    is on: `android-key` with the phone's real chain, the all-zero AAGUID in the authenticator data, and the
+    *Attested* pill.
 
-  ```kotlin
-  !buildAttests -> AttestationDecision.INSECURE_BUILD          // new entry, attempts = false
-  !sendAttestation -> AttestationDecision.SETTING_OFF
-  …                                                            // unchanged
-  ```
-
-  `Authenticator` passes `BuildSecurity.ATTESTS`. No challenge goes to Keystore, so the key has no attestation
-  chain, the statement is `none`, the tag `NONE`, and the log line reads `decision=INSECURE_BUILD`.
-- Settings (Q8): `SwitchRow` gets `enabled: Boolean = true`, passed to `toggleable` and the `Switch`. The attestation
-  row passes `checked = sendAttestation && BuildSecurity.ATTESTS` and `enabled = BuildSecurity.ATTESTS`. The stored
-  setting is untouched.
-
-## 7. The notice (M3, T7)
+## 7. The notice (M3, T7, T19)
 
 ### 7.1 `InfoRules.kt`
 
@@ -503,13 +496,13 @@ needs the prompt, which Keystore's software implementation enforces itself.
 ### 7.2 The flag (`AppContainer`)
 
 ```kotlin
-/** insecure-build M3, T7: true from process start in the insecure build until Continue; always false elsewhere. */
+/** insecure-build M3, M16, T7: true from process start in the insecure build until Continue; always false elsewhere. */
 private val _insecureNotice = MutableStateFlow(BuildSecurity.INSECURE)
 val insecureNotice: StateFlow<Boolean> = _insecureNotice.asStateFlow()
 fun dismissInsecureNotice() { _insecureNotice.value = false }
 ```
 
-`AppContainer` lives as long as the process (Q6), so a rotation keeps the dismissal and a new process shows the
+`AppContainer` lives as long as the process (M16), so a rotation keeps the dismissal and a new process shows the
 notice again. Nothing is stored.
 
 ### 7.3 `MainActivity`
@@ -517,14 +510,17 @@ notice again. Nothing is stored.
 - `private var insecureNotice by mutableStateOf(false)`; in `onCreate`, before `startScreen` and `handleIncoming`
   read the gates: `insecureNotice = container.insecureNotice.value`, then
   `lifecycleScope.launch { container.insecureNotice.collect { insecureNotice = it } }`. `gates` passes it.
-- `setContent`: `AppScreen.INSECURE_NOTICE -> InsecureNoticeScreen(onContinue = container::dismissInsecureNotice)`.
+- `setContent`: `KeltKeyTheme(errorSurface = insecureNotice) { … }`. `INSECURE_NOTICE` is the first branch of
+  `gateScreen`, and `shownScreen` shows the gate screen whenever one applies (`InfoRulesTest`, §14.1), so
+  `insecureNotice` is true exactly while the notice is the shown screen.
+- The screen switch: `AppScreen.INSECURE_NOTICE -> InsecureNoticeScreen(onContinue = container::dismissInsecureNotice)`.
   The existing `LaunchedEffect(screen)` then moves on to the next gate or the start view.
 - `gateName(INSECURE_NOTICE) = "insecure notice"`, so a share or link received while the notice shows is dropped
   with `Receive: dropped (insecure notice)`, like under every gate.
 - On *Continue*, an INFO line `InsecureNotice: dismissed for this process`.
-- The provider and its activities do not read the flag (Q7).
+- The provider and its activities do not read the flag (M17); they call `KeltKeyTheme()` with the default.
 
-### 7.4 `InsecureNoticeScreen.kt`
+### 7.4 `InsecureNoticeScreen.kt` and the theme (T19)
 
 - `Surface(Modifier.fillMaxSize(), color = colorScheme.error, contentColor = colorScheme.onError)`, so the whole
   screen, system-bar areas included, is the theme's error red in light and dark mode; no top bar, no logo card.
@@ -535,37 +531,52 @@ notice again. Nothing is stored.
   - `Text(insecure_notice, productName)` and `Text(insecure_notice_passkeys, productName)`;
   - `Button(onClick = onContinue, colors = buttonColors(containerColor = onError, contentColor = error))` with
     `insecure_notice_continue`.
-- Status-bar icons: a `DisposableEffect` sets `isAppearanceLightStatusBars` to `onError.luminance() < 0.5f` (dark
-  icons on a light red, light icons on a dark red) and restores `!isSystemInDarkTheme()` on dispose, which is the
-  value `KeltKeyTheme` sets.
+- The screen itself does not touch the status bar. `KeltKeyTheme` (`ui/theme/Theme.kt`) keeps setting the
+  status-bar icons, as status-bar-contrast D1 decides, and gets a parameter for the notice:
+
+  ```kotlin
+  /** App theme. [errorSurface]: the screen is the insecure notice, drawn on colorScheme.error (insecure-build T19). */
+  @Composable
+  fun KeltKeyTheme(errorSurface: Boolean = false, content: @Composable () -> Unit) {
+      …
+      SideEffect {
+          val window = (view.context as? Activity)?.window ?: return@SideEffect
+          WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars =
+              if (errorSurface) colors.onError.luminance() < 0.5f else !darkTheme
+      }
+      MaterialTheme(colorScheme = colors, content = content)
+  }
+  ```
+
+  On the notice the icons are dark on a light red and light on a dark red. The `SideEffect` runs again whenever
+  `errorSurface` changes, so *Continue* restores the theme's usual value.
 - TalkBack reads the heading, the two paragraphs and the button in that order.
 
-## 8. "Software" in the UI (M5, T10)
+## 8. "Software" in the UI (M6, M18, T10)
 
 ### 8.1 The level pill
 
-The "Software" pill has no tap action (Q9), so it has no explanation.
-
-- `PillExplanation` keeps its twenty-two states. `of(level)` and `ofCode(level)` return `PillExplanation?`:
-  `SecurityLevel.SOFTWARE -> null`, the other levels as today. Their KDoc says that null means the pill "Software",
-  which has no explanation and no tap action (insecure-build T10, Q9). The class KDoc's sentence that
-  `SecurityLevel.kt` does not change goes.
-- `ui/credentials/SoftwarePill.kt` (**new**), `@Composable fun SoftwarePill()`: a pill that looks like the
-  `AssistChip` of the other level pills and cannot be tapped. A `Surface` with `AssistChipDefaults.shape`, the
-  border of `AssistChipDefaults.assistChipBorder(enabled = true)` and the default colours, height
-  `AssistChipDefaults.Height`, holding a `Row` with 8 dp horizontal padding: `Icon(painterResource(R.drawable.ic_no_encryption), contentDescription = null, Modifier.size(AssistChipDefaults.IconSize), tint = colorScheme.error)`,
-  8 dp, then `Text(stringResource(R.string.security_level_software), style = MaterialTheme.typography.labelLarge)`.
-  It has no `clickable`, no `minimumInteractiveComponentSize` and no role; `semantics(mergeDescendants = true)`
-  makes TalkBack read it as the one text "Software", without the "Tap to learn what this means." of `pill_a11y`.
-- `CredentialDetailScreen.Pills`: when `item.hasKey`, `PillExplanation.of(e.securityLevel)` decides: null draws
-  `SoftwarePill()`, any other value the `AssistChip` of today with that value in `onClick`.
-- `CodeDetailScreen.Pills`: when `item.hasKey`,
-  `PillExplanation.ofCode(item.entity.securityLevel)?.let { Pill(it, error = false, onExplain) } ?: SoftwarePill()`.
+- `PillExplanation` gets two states, twenty-four in all: `SOFTWARE(R.string.security_level_software,
+  R.string.explain_software)` after `SECURE_HARDWARE`, and `CODE_SOFTWARE(R.string.security_level_software,
+  R.string.explain_code_software)` after `CODE_SECURE_HARDWARE`. `of(SecurityLevel.SOFTWARE)` is `SOFTWARE` and
+  `ofCode(SecurityLevel.SOFTWARE)` is `CODE_SOFTWARE`; both stay total and non-null. The class KDoc counts twenty-four
+  states and fifteen `CODE_*` states, and its sentence that `SecurityLevel.kt` does not change goes; `of`'s KDoc says
+  "Total over the four security levels".
+- `CredentialDetailScreen.Pills`: the level `AssistChip` is unchanged (its `onClick` opens
+  `PillExplanation.of(e.securityLevel)`, its description is `pill_a11y`) and gets, when
+  `e.securityLevel == SecurityLevel.SOFTWARE`, the leading icon
+  `Icon(painterResource(R.drawable.ic_no_encryption), contentDescription = null, Modifier.size(AssistChipDefaults.IconSize), tint = MaterialTheme.colorScheme.error)`,
+  as the *Attested* pill draws `ic_verified`.
+- `CodeDetailScreen`: `Pill` gets `iconTint: Color? = null`, used as `tint = iconTint ?: LocalContentColor.current`.
+  The level pill passes, for `CODE_SOFTWARE`, `icon = R.drawable.ic_no_encryption` and
+  `iconTint = MaterialTheme.colorScheme.error`; every other pill is unchanged.
+- Tapping the pill opens the explanation dialog with the title "Software" and the body `explain_software` or
+  `explain_code_software`, as for every other level pill; TalkBack reads "Software. Tap to learn what this means."
 
 ### 8.2 *Hardware capabilities* (`ui/settings/CapabilityRows.kt`, new, pure)
 
 ```kotlin
-/** What a row of Hardware capabilities shows (strongbox-self-test M10; insecure-build M5, T10). */
+/** What a row of Hardware capabilities shows (strongbox-self-test M10; insecure-build M6, T10). */
 enum class CapabilityShown { STRONGBOX, TEE, SOFTWARE, TESTING, UNKNOWN }
 
 fun capabilityShown(state: StrongBoxState, inSoftware: Boolean, probeRunning: Boolean): CapabilityShown = when (state) {
@@ -583,7 +594,7 @@ fun capabilityShown(state: StrongBoxState, inSoftware: Boolean, probeRunning: Bo
   rows read as today.
 - The row: `SOFTWARE` shows `Icon(ic_no_encryption, null, size 18 dp, tint = colorScheme.error)`, 4 dp, then
   `Text(security_level_software)`; the other values as today. The row keeps `mergeDescendants` and has no tap action
-  (Q9).
+  (M18).
 
 ### 8.3 The icon
 
@@ -592,7 +603,7 @@ diagonal bar), weight 400, grade 0, optical size 24, fill 0, as a 24 dp vector w
 `@android:color/white` fill, with the same header comment as the other icons ("Material Symbols Outlined
 "no_encryption" by Google (https://fonts.google.com/icons), Apache License 2.0."). It is tinted wherever it is drawn.
 
-## 9. Texts (M6, T11)
+## 9. Texts (M7, T11, T18)
 
 ### 9.1 English and German (reference)
 
@@ -600,24 +611,27 @@ diagonal bar), weight 400, grade 0, optical size 24, fill 0, as a 24 dp vector w
 |---|---|---|
 | `insecure_notice_heading` | TEST VERSION without hardware key protection | TESTVERSION ohne Hardware-Schutz der Schlüssel |
 | `insecure_notice` | This version of %1$s is for tests only. It also accepts keys that Android keeps in software, outside StrongBox and the TEE, for example on an emulator or on a phone whose TEE does not work. The phone's hardware does not protect such keys: anyone who gains control of the phone may be able to copy them. | Diese Version von %1$s ist nur für Tests gedacht. Sie akzeptiert auch Schlüssel, die Android in Software aufbewahrt, außerhalb der StrongBox und der TEE, zum Beispiel auf einem Emulator oder auf einem Smartphone, dessen TEE nicht funktioniert. Die Hardware des Smartphones schützt solche Schlüssel nicht: Wer die Kontrolle über das Smartphone erlangt, kann sie unter Umständen kopieren. |
-| `insecure_notice_passkeys` | Its passkeys never carry an attestation and have the all-zero AAGUID instead of the one of %1$s, so sites cannot take them for passkeys of %1$s. Use this version only with test accounts, never with real ones. | Ihre Passkeys enthalten nie eine Attestierung und haben die AAGUID aus lauter Nullen statt der von %1$s, damit Websites sie nicht für Passkeys von %1$s halten. Verwende diese Version nur mit Testkonten, nie mit echten. |
+| `insecure_notice_passkeys` | Its passkeys have the all-zero AAGUID instead of the one of %1$s, so sites cannot take them for passkeys of %1$s. Use this version only with test accounts, never with real ones. | Ihre Passkeys haben die AAGUID aus lauter Nullen statt der von %1$s, damit Websites sie nicht für Passkeys von %1$s halten. Verwende diese Version nur mit Testkonten, nie mit echten. |
 | `insecure_notice_continue` | Continue | Weiter |
 | `security_level_software` | Software | Software |
+| `explain_software` | This passkey's key is kept in software, outside this phone's StrongBox and TEE, because Android gave this test version no secure hardware for it. The phone's hardware does not protect it: anyone who gains control of the phone may be able to copy it. | Der Schlüssel dieses Passkeys liegt in Software, außerhalb der StrongBox und der TEE dieses Smartphones, weil Android dieser Testversion keine sichere Hardware dafür gegeben hat. Die Hardware des Smartphones schützt ihn nicht: Wer die Kontrolle über das Smartphone erlangt, kann ihn unter Umständen kopieren. |
+| `explain_code_software` | This code's key is kept in software, outside this phone's StrongBox and TEE, because Android gave this test version no secure hardware for it. The phone's hardware does not protect it: anyone who gains control of the phone may be able to copy it. | Der Schlüssel dieses Codes liegt in Software, außerhalb der StrongBox und der TEE dieses Smartphones, weil Android dieser Testversion keine sichere Hardware dafür gegeben hat. Die Hardware des Smartphones schützt ihn nicht: Wer die Kontrolle über das Smartphone erlangt, kann ihn unter Umständen kopieren. |
 
 The heading refines the wording of M3 (T18): "hardware key protection" names what is missing in words a user knows,
-where "enforcement" leaves open what is enforced. In `strings.xml`, ASCII
-apostrophes are escaped as `\'`. `%1$s` is `product_name` ("KeltKey") in every build.
-`security_level_software` is translatable, unlike the
-non-translatable `security_level_strongbox` and `security_level_tee`, because "Software" is a word; each language
-uses the word its Android UI uses for software. The heading keeps the capital letters of "TEST VERSION" (German
-"TESTVERSION") in every language that has capital letters.
+where "enforcement" leaves open what is enforced. In `strings.xml`, ASCII apostrophes are escaped as `\'`. `%1$s` is
+`product_name` ("KeltKey") in every build. `security_level_software` is translatable, unlike the non-translatable
+`security_level_strongbox` and `security_level_tee`, because "Software" is a word; each language uses the word its
+Android UI uses for software. The heading keeps the capital letters of "TEST VERSION" (German "TESTVERSION") in every
+language that has capital letters. The two explanations follow the pattern of `explain_tee` and `explain_code_tee`
+("This passkey's key is kept in …", "This code's key is kept in …") and do not use the term *export*.
 
 ### 9.2 Placement and catalog
 
 - A new section `<!-- Insecure build (insecure-build §9) -->` at the end of `strings.xml` with the four
   `insecure_notice*` keys, and a new catalog section `### Insecure build` after `### App checks on use`.
-- `security_level_software` after `security_level_unknown_secure` (section *Security levels*), in `strings.xml`,
-  every catalog folder and the catalog.
+- `security_level_software` after `security_level_unknown_secure` (section *Security levels*);
+  `explain_software` after `explain_unknown_secure`; `explain_code_software` after `explain_code_unknown_secure`; in
+  `strings.xml`, every catalog folder and the catalog alike.
 - Contexts, per the catalog's rules:
   - `insecure_notice_heading`: Heading of the full-screen red notice that the insecure test build of KeltKey shows at
     every start, before any other screen. It warns that this build does not protect keys with the phone's hardware.
@@ -626,20 +640,27 @@ uses the word its Android UI uses for software. The heading keeps the capital le
     accepts keys that Android keeps in software, outside StrongBox and the TEE (see Terms: *StrongBox or TEE*), with
     the emulator and a phone with a broken TEE as examples. Sentence 3: the phone's hardware does not protect such
     keys, so whoever controls the phone may copy them. `%1$s` is `product_name`, "KeltKey", never translated.
-  - `insecure_notice_passkeys`: Second paragraph. Passkeys of this build never carry an attestation (see Terms:
-    *attestation*) and have an AAGUID of all zeros instead of KeltKey's, so websites do not take them for real
-    KeltKey passkeys; then the instruction to use the build only with test accounts, in the folder's form of
-    address. "AAGUID" is a WebAuthn term and stays as it is. `%1$s` as above, twice.
+  - `insecure_notice_passkeys`: Second paragraph. Passkeys of this build have an AAGUID of all zeros instead of
+    KeltKey's, so websites do not take them for real KeltKey passkeys; then the instruction to use the build only
+    with test accounts, in the folder's form of address. "AAGUID" is a WebAuthn term and stays as it is. `%1$s` as
+    above, twice.
   - `insecure_notice_continue`: Button at the end of the notice that closes it until the app is started again. The
     folder's button verb form; the same meaning as `continue_button`.
   - `security_level_software`: Label meaning that a key is kept in software, not in StrongBox or the TEE. Shown on
-    the level pill of a passkey or code (a pill that cannot be tapped) and as the state of a row in Settings ›
-    *Hardware capabilities*, after a red crossed-out padlock, in the insecure test build only. A single word or a
-    short noun, as the language's Android UI names software; sentence case.
-- Every catalog folder of `i18n/LANGUAGES.md` gets the five keys, translated per `keltkey-i18n.md` and its registry
+    the level pill of a passkey or code (tapping it opens `explain_software` or `explain_code_software`) and as the
+    state of a row in Settings › *Hardware capabilities*, after a red crossed-out padlock, in the insecure test build
+    only. A single word or a short noun, as the language's Android UI names software; sentence case.
+  - `explain_software`: Explanation that the passkey's key is kept in software, outside the phone's StrongBox and TEE
+    (see Terms: *StrongBox or TEE*), because Android gave the test version no secure hardware for it, and that the
+    phone's hardware therefore does not protect it, so whoever controls the phone may copy it. Body of the
+    explanation dialog opened by tapping a pill on the passkey detail screen (title: the pill's label). Pill
+    "Software", insecure test build only. Same sentence pattern as `explain_tee`.
+  - `explain_code_software`: The code twin of `explain_software`, for a TOTP code's key. Body of the explanation
+    dialog opened by tapping a pill on the TOTP code management screen. Same sentence pattern as `explain_code_tee`.
+- Every catalog folder of `i18n/LANGUAGES.md` gets the seven keys, translated per `keltkey-i18n.md` and its registry
   row, on the model of §9.1's German. No key is removed.
 
-## 10. CI (M8, T13; Q2)
+## 10. CI (M10, M14, T13)
 
 `build-apk.yml`:
 
@@ -660,8 +681,11 @@ uses the word its Android UI uses for software. The heading keeps the capital le
 - `.github/actions/sign/sign.mjs`: `VARIANT` `insecure` gives the app id `‹APPLICATION_ID›.dev.insecure` (passed to
   `checks` as `id`, so the APK's package must be that id), the input `‹that id›-logging-unsigned.apk` and the output
   `signed/‹that id›-logging.apk`, with the signer checked against `‹APPLICATION_ID›.dev/certificates.txt`, the list
-  that `readList` already reads. Every other value is used as today (sign-javascript-action M12). `sign.test.mjs`
-  covers `logging`, `nolog` and `insecure`.
+  that `readList` already reads (T16). Every other value is used as today (sign-javascript-action M12).
+  `sign.test.mjs` covers `logging`, `nolog` and `insecure`.
+- `.github/actions/sign/action.yml`: `VARIANT` is described as "logging, nolog or insecure", and the header names
+  both output shapes, `signed/‹APPLICATION_ID›.dev-‹VARIANT›.apk` and, for `insecure`,
+  `signed/‹APPLICATION_ID›.dev.insecure-logging.apk`.
 - `combine`: the download by `pattern: keltkey-dev-*-apk` with `merge-multiple: true`, which would also match
   `keltkey-dev-insecure-apk` on a manual run with *LOGGING* `off` and *INSECURE*, becomes two downloads by name into
   `apks`:
@@ -674,16 +698,17 @@ uses the word its Android UI uses for software. The heading keeps the capital le
   ```
 
   Its `needs`, its condition, the step *Check both APKs* and the upload of `keltkey-dev-apks` stay as they are.
-- No other job, trigger, condition or step changes, so a push and a pull request run the same jobs as before with
-  the same Gradle tasks (§12).
+- No other job, trigger, condition or step changes, so a push and a pull request run the same jobs as before, and
+  every run but the write mode of §12 the same Gradle tasks.
 - `codeql.yml` is unchanged. Its build is `assembleDev`, so CodeQL analyses `src/hardwareOnly/` and not
-  `src/insecure/`, whose only file sets three constants and maps one level.
+  `src/insecure/`, whose only code file sets two constants and maps one level.
 
-## 11. Scripts and run configurations (M1, T14; Q1, Q12)
+## 11. Scripts and run configurations (M1, M13, M21, T14)
 
 - Deleted: `docs/scripts/emulator-tee-bypass.sh` and `.run/Emulator, with logging, with bypass file.run.xml`,
   `… with logging, without bypass file …`, `… without logging, with bypass file …`,
-  `… without logging, without bypass file …`. The two *Phone, …* configurations stay.
+  `… without logging, without bypass file …`. The two *Phone, …* configurations stay; no configuration is added
+  (M21).
 - `docs/scripts/sign-dev-apk.sh`:
   - Usage `[--insecure] [--phone]` (in this order, each at most once) and `APK...`. `--emulator` is gone and, like
     any other option, is a usage error (exit 2).
@@ -705,14 +730,23 @@ uses the word its Android UI uses for software. The heading keeps the capital le
   `.dev` list), for `--insecure` with an APK argument and for `--emulator`, both usage errors.
 - `docs/scripts/sdk-tools.sh`: the header names only `sign-dev-apk.sh`.
 
-## 12. Dependency verification (T15; Q4)
+## 12. Dependency verification (M15, T15; Q1)
 
-`docs/scripts/update-verification-metadata.sh`: in the local write mode (no option), the second task set becomes
-`help assembleDev testDevDebugUnitTest lintDevDebug assembleInsecure testInsecureUnitTest lintInsecure`. With
-`--verify` (CI's strict mode) and `--no-compare` (CI's write mode) it stays
-`help assembleDev testDevDebugUnitTest lintDevDebug`, so `build` runs the same Gradle tasks as today and keeps its
-duration (M8). The number of task sets stays five. The header comment says which mode runs which tasks and why, and
-the local write mode's final message names the insecure tasks.
+`docs/scripts/update-verification-metadata.sh`, step 4:
+
+```bash
+gradle help assembleDev testDevDebugUnitTest lintDevDebug
+if [ "$mode" != verify ]; then gradle assembleInsecure testInsecureUnitTest lintInsecure; fi
+```
+
+- The write modes (no option, locally; `--no-compare`, CI's write mode) run the insecure tasks as a sixth task set,
+  key-less like every write run. `--verify` (CI's strict mode) runs the five task sets of today, so the strict runs of
+  `build` keep their duration.
+- The header comment lists the six task sets, says that the sixth runs only when the file is written (insecure-build
+  M15), and the strict mode's final message keeps "All five task sets passed in strict mode."; the local write mode's
+  `note` also says that the insecure APK is in `app/build/outputs/apk/insecure/`.
+- `--no-compare` adds the insecure tasks to CI's write run, about 3–5 minutes for a Dependabot pull request that
+  changes the build system; whether that run keeps its duration instead is Q1.
 
 After the Gradle change, run the script locally without an option (environment of `keltkey-build-env.md`), review
 `git diff gradle/verification-metadata.xml` and commit the file if it changed. On 2026-12-07 the insecure tasks
@@ -725,59 +759,63 @@ artifact; the fix is the same local run of the script.
 
 - **`TECHNICAL.md` › *Building*:** two shared run configurations (*Phone, with logging*, *Phone, without logging*);
   no bypass file. The command block gets `./gradlew assembleInsecure` (the insecure test build, see *Emulator*) and
-  `docs/scripts/sign-dev-apk.sh --insecure`.
+  `docs/scripts/sign-dev-apk.sh --insecure`. The sentence "Unit tests and lint run only on the dev build with
+  logging" also names the insecure build's `testInsecureUnitTest` and `lintInsecure`.
 - **`TECHNICAL.md` › *Getting an APK without building*:** a manual run with *INSECURE* also uploads
-  `keltkey-dev-insecure-apk`; nothing else does.
+  `keltkey-dev-insecure-apk`, signed with the dev key; nothing else does.
 - **`TECHNICAL.md` › *Emulator*:** rewritten. The emulator serves UI work and tests with the insecure build. Steps:
   create the AVD; set a screen lock and a fingerprint; build and install the insecure build (key-less:
   `./gradlew assembleInsecure`, then `adb -e install -r app/build/outputs/apk/insecure/‹app id›-logging.apk`, or
-  Studio's *Build Variants* `insecure` and *Run ▶*; developer build: sign with `--insecure` first); dismiss the red
-  notice; turn on "Insecure KeltKey" as a passkey service. A paragraph: the dev and Play builds show only the TEE
-  gate on an emulator and have no way around it (insecure-build M1); the insecure build accepts the emulator's
-  software keys, shows "Software" for them, uses the all-zero AAGUID and never attests, so it cannot check KeltKey's
-  real key protection or attestation, which needs a real phone with the dev build (M9). A key-less dev build
-  (`./gradlew assembleDev` without `APPLICATION_ID`) still installs on an emulator, but stops at the TEE gate.
-  *Limitations* keeps the emulator facts (fork-ready-builds M21) and says that the insecure build accepts what the
-  dev build refuses. The paragraph on the key-less warning says that `packageInsecure` ends with it too, with the
-  text unchanged (Q13).
-- **`TECHNICAL.md` › *Dev and release builds*:** five builds; the insecure build's app id, name, signing, stub and
-  logging rule; the table gets the row
+  Studio's *Build Variants* `insecure` and *Run ▶*; developer build: `docs/scripts/sign-dev-apk.sh --insecure`
+  first, or the CI artifact); dismiss the red notice; turn on "Insecure KeltKey" as a passkey service. A paragraph:
+  the dev and Play builds show only the TEE gate on an emulator and have no way around it (insecure-build M1); the
+  insecure build accepts the emulator's software keys, shows "Software" for them and uses the all-zero AAGUID, and
+  its software passkeys answer `none`, so it cannot check KeltKey's real key protection or attestation, which needs
+  a real phone with the dev build (M11). A key-less dev build (`./gradlew assembleDev` without `APPLICATION_ID`)
+  still installs on an emulator, but stops at the TEE gate. *Limitations* keeps the emulator facts
+  (fork-ready-builds M21) and says that the insecure build accepts what the dev build refuses. The paragraph on the
+  key-less warning gives its new second sentence and the insecure warning of §4.5.
+- **`TECHNICAL.md` › *Dev and release builds*:** five builds; the insecure build's app id, name, red launcher icon,
+  signing (M13, M14), stub and logging rule; the table gets the row
   `| Insecure (test) | assembleInsecure | yes, always | true | no | on demand: the job build-insecure (unit tests, lint) and sign-insecure |`;
   the paragraph *Tests and lint* names `testInsecureUnitTest` and `lintInsecure`; *Installing over each other* says
   that the insecure build never installs over another build. CI: `build-apk.yml` has eight jobs, the new
   `build-insecure` and `sign-insecure` for the input *INSECURE*; `combine` downloads the two dev APKs by name; the
-  strict and write modes run the task sets without the insecure tasks (§12); *Code scanning* says that CodeQL
+  write mode also runs the insecure tasks, the strict mode does not (§12); *Code scanning* says that CodeQL
   compiles only `src/hardwareOnly/`, not `src/insecure/`. *Local*: `--insecure`, no `--emulator`.
-- **`TECHNICAL.md` › *Dependency verification*:** the local run of the script also runs the insecure tasks; CI's
-  strict and write modes do not (§12).
+- **`TECHNICAL.md` › *Dependency verification*:** the write modes of the script also run the insecure tasks; the
+  strict mode does not (§12).
 - **`TECHNICAL.md` › *Security model*:** the first bullet's "Keys in software are refused." holds for every build but
   the insecure test build. The TEE-gate bullet loses the bypass file: every build except the insecure test build runs
   the test and shows the gate, with no way around it. A new bullet: the insecure build, its source set, its notice,
-  its acceptance of software keys, the all-zero AAGUID and no attestation, its own app id and the stub. The AAGUID
+  its acceptance of software keys, the all-zero AAGUID for every passkey, that its software keys never get an
+  `android-key` attestation because KeltKey refuses a *Software* chain, its own app id and the stub. The AAGUID
   bullet adds that the insecure build uses `00000000-0000-0000-0000-000000000000`.
 - **`TECHNICAL.md` › *Developer and signed builds*:** the build-kinds list says that the insecure build has the
   same kinds with `.insecure` appended to the app id and "Insecure " before the name, and never compiles a list. The
-  table gets four rows after the dev rows:
+  table gets three rows after the dev rows:
   - local, no `APPLICATION_ID`, `assembleInsecure` | default debug key, by Gradle | `localhost.keltkey.k‹khash7›.insecure` | Insecure KeltKey ‹khash7› | stub | yes;
   - `APPLICATION_ID` set, `assembleInsecure`: Gradle's output (local; CI's `build-insecure`) | none: `…-unsigned.apk`, not installable | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | — | no;
-  - the same, signed by `docs/scripts/sign-dev-apk.sh --insecure` or CI's `sign-insecure` with a key on `‹APPLICATION_ID›.dev/certificates.txt` (Q1) | that key | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | stub | no;
-  - a folder `app/signing-certificates/‹…›.dev.insecure/` | — | — | — | every build fails (§4.4) | —.
+  - the same, signed by `docs/scripts/sign-dev-apk.sh --insecure` or CI's `sign-insecure` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | stub | no.
 
-  The *Certificate lists* bullet says that a folder ending in `.dev.insecure` is refused, with the message of §4.4.
+  The *Certificate lists* bullet says that the insecure build never reads a list folder, so a folder for its app id
+  has no effect.
 - **`TECHNICAL.md` › *Testing*:** `./gradlew testDevDebugUnitTest` runs the shared tests and `src/testDev/`;
   `./gradlew testInsecureUnitTest` runs the shared tests and `src/testInsecure/`.
 - **`TECHNICAL.md` › *Behaviour reference* and *Screen graphs*:** the insecure notice before the TEE gate
-  (`open --> insecure{"Insecure build, notice not dismissed?"}`), and the "Software" row and pill.
+  (`open --> insecure{"Insecure build, notice not dismissed?"}`), the "Software" row, and the "Software" pill with
+  its explanation.
 - **`TECHNICAL.md` › *Specs*:** `| — | The insecure test build | `insecure-build` |`.
 - **`TECHNICAL.md` › *Third-party components*:** `ic_no_encryption.xml` joins the Material Symbols list.
 - **`FORKING.md`:**
   - The paragraph after the introduction (line 5): to try KeltKey on an emulator, build the key-less insecure build
     (`./gradlew assembleInsecure` without configuration; see [Emulator](TECHNICAL.md#emulator)); a key-less dev
     build installs there too, but stops at the TEE gate. Key-less builds need none of the steps below.
-  - The builds table gets the four rows of *Developer and signed builds* above.
+  - The builds table gets the three rows of *Developer and signed builds* above.
   - The run-configuration sentence names only the *Phone, …* configurations; the signing paragraph names
     `docs/scripts/sign-dev-apk.sh --insecure` for the developer insecure build.
-  - The key-less-warning bullet names `packageDev` and `packageInsecure`.
+  - The key-less-warning bullet gives the new second sentence, names `packageDev` and `packageInsecure`, and
+    mentions the insecure warning of a developer insecure build.
 - **`.kiro/steering/keltkey-build-env.md`:** the gate adds `./gradlew --no-daemon assembleInsecure
   testInsecureUnitTest lintInsecure`; `LOGGING=off` fails the insecure build.
 - **`TESTS.md`:**
@@ -787,12 +825,16 @@ artifact; the fix is the same local run of the script.
     on an emulator the dev and Play builds show only the TEE gate. Emulator checks past the start use the insecure
     build; a check of the dev, key-less or Play build past the start runs on a phone, and a check that needs a
     refused software key or a closed gate past the start is retired."
-  - Every check whose procedure goes past the start on an emulator gets a note, without a change to its text or
-    result (keltkey-specs, *Device tests of earlier specs are historical records*):
+  - The not-run checks 7 and 360 take the existing withdrawn form, which replaces their text and marker as for
+    checks 11 and 19:
+    - "7. *Withdrawn by insecure-build: on an emulator the dev build shows the TEE gate (checks 299, 406), and the
+      insecure build records the emulator's keys as software (checks 402, 404).*"
+    - "360. *Withdrawn by insecure-build: the Emulator run configurations were removed.*"
+  - Every other check whose procedure goes past the start on an emulator keeps its text and result and gets a note
+    (keltkey-specs, *Device tests of earlier specs are historical records*):
 
     | Check | Outcome | Note |
     |---|---|---|
-    | 7 (⬜) | retired | *(Retired by insecure-build: on an emulator the dev build shows the TEE gate (checks 299, 406), and the insecure build records the emulator's keys as software (checks 402, 404).)* |
     | 281, 282, 284, 288, 291, 292 (✅) | reworked: re-run on a phone | *(Since insecure-build, a key-less dev build shows only the TEE gate on an emulator; a re-run uses a phone.)* |
     | 285 (✅), 287 (⬜) | reworked: on a phone with Android 14 or 15 | *(Since insecure-build, the dev and Play builds show only the TEE gate on an emulator; this check runs on a phone with Android 14 or 15.)* |
     | 290 (✅) | reworked: the phone part stands | *(Since insecure-build, the emulator part cannot be re-run: the dev build shows only the TEE gate there.)* |
@@ -802,11 +844,10 @@ artifact; the fix is the same local run of the script.
     | 299 (✅) | stands | *(Since insecure-build there is no bypass file; check 406 shows that a file of its former name changes nothing.)* |
     | 300, 301 (✅) | retired | *(Retired by insecure-build: the bypass file was removed; the refusal of 301 is that of 289.)* |
     | 302 (✅) | retired | *(Retired by insecure-build: without the bypass file, Welcome cannot be accepted on an emulator, so KeltKey offers no create entry there, and a phone's working TEE never closes the gate; the provider's rule is covered by `CreateOfferTest`.)* |
-    | 360 (⬜) | retired | *(Retired by insecure-build: the Emulator run configurations were removed.)* |
     | 361 (⬜) | reworked: on a phone | *(Since insecure-build, a stub build shows only the TEE gate on an emulator; this check runs on a phone.)* |
 
-    Checks 281–292 ran before the TEE gate existed; their notes concern a re-run. 7, 287, 360 and 361 are not run;
-    the summary's not-run list drops 7 and 360 as retired and keeps 287 and 361 with their new place.
+    Checks 281–292 ran before the TEE gate existed; their notes concern a re-run. The summary's not-run list drops
+    the withdrawn 7 and 360 and keeps 287 and 361 with their new place.
   - Checks 400–409 in their short form, each ⬜ *Not run yet*, and the summary names them as not run. Check 406's
     short form says "a file of the former bypass file's name" and does not spell the name.
 
@@ -821,31 +862,29 @@ Shared (`src/test/`, run on `dev` and `insecure`):
 - **`TeeGateRulesTest`:** `insecure` replaces `bypass`: `OPEN` whenever `insecure`; otherwise as today.
 - **`InfoRulesTest`:** `allGates` also varies `insecureNotice`; with it true, `gateScreen`, `startScreen` and
   `shownScreen` are `INSECURE_NOTICE` for every other input; the existing expectations hold with it false.
-- **`AttestationPolicyTest`:** with `buildAttests = false`, `INSECURE_BUILD` for every input, and `attempts` false;
-  the existing table with `true`.
-- **`PillExplanationTest`:** `of(SOFTWARE)` and `ofCode(SOFTWARE)` are null, the other levels map as today; the
-  number of states stays twenty-two.
+- **`PillExplanationTest`:** `of(SOFTWARE)` is `SOFTWARE` and `ofCode(SOFTWARE)` is `CODE_SOFTWARE`, both with the
+  title `security_level_software` and their own body; the other levels map as today; the number of states is
+  twenty-four.
 - **`CapabilityRowsTest` (new):** `capabilityShown` for every state, `inSoftware` and `probeRunning`.
 - **`AppIdsTest`:** `insecureApplicationId` and `insecureAppName` for the three build kinds.
-- **`SigningCertificatesTest`:** a folder ending in `.dev.insecure` is refused with the message of §4.4; a folder
-  `org.example.insecure` is accepted.
 - **`BuildConfigTest`:** with `BuildConfig.BUILD_TYPE == "insecure"`, `POLICY_CERTIFICATES` is `""`; the other tests
   hold in both builds.
 - **`AuthenticatorDataTest`:** `aaguidBytes(UUID(0, 0))` is sixteen zero bytes; `AAGUID_BYTES` unchanged.
+- **`TranslationCatalogTest`:** unchanged; it covers the seven new keys in every catalog folder.
 
 Per build type:
 
-- **`src/testDev/java/app/keltkey/BuildSecurityTest.kt`:** `INSECURE` false, `ATTESTS` true, `AAGUID` equals
-  `WebAuthn.AAGUID`, `keyLevel` returns null for software, for unknown and for every level without authentication in
-  secure hardware, and the hardware levels otherwise.
-- **`src/testInsecure/java/app/keltkey/BuildSecurityTest.kt`:** `INSECURE` true, `ATTESTS` false, `AAGUID` is
+- **`src/testDev/java/app/keltkey/BuildSecurityTest.kt`:** `INSECURE` false, `AAGUID` equals `WebAuthn.AAGUID`,
+  `keyLevel` returns null for software, for unknown and for every level without authentication in secure hardware,
+  and the hardware levels otherwise.
+- **`src/testInsecure/java/app/keltkey/BuildSecurityTest.kt`:** `INSECURE` true, `AAGUID` is
   `00000000-0000-0000-0000-000000000000`, `keyLevel` returns `SOFTWARE` for every input that `secureHardwareLevel`
   maps to null and the hardware level otherwise.
-- **Script and action tests:** `sign-dev-apk-test.sh` (§11), `sign.test.mjs` (§10), `check-signing-proof-test.py`
-  (§4.4).
+- **Script and action tests:** `sign-dev-apk-test.sh` (§11), `sign.test.mjs` (§10).
 
-The key stores, the probe, the screens and the provider use Android APIs and are covered by the emulator and phone
-checks of `device-test.md` (there is no instrumented-test setup).
+The key stores, the probe, the attestation of a software key, the screens, the build warnings and the provider use
+Android APIs or Gradle's build flow and are covered by the build gate and the emulator and phone checks of
+`device-test.md` (there is no instrumented-test setup).
 
 ### 14.2 Build gate (sandbox)
 
@@ -854,15 +893,18 @@ With the environment of `keltkey-build-env.md`, `APPLICATION_ID` unset:
 ```sh
 ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug
 LOGGING=off ./gradlew --no-daemon assembleDev
-./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure
+./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure   # ends with the key-less warning of §4.5
 LOGGING=off ./gradlew --no-daemon assembleInsecure     # must fail with the message of §4.2
+LOGGING=off ./gradlew --no-daemon testInsecureUnitTest # the same
+LOGGING=off ./gradlew --no-daemon lintInsecure         # the same
 ```
 
-Then `aapt2 dump badging` of the insecure APK (package, label, `application-debuggable`), the grep of acceptance
+Then `aapt2 dump badging` of the insecure APK (package, label, `application-debuggable`), `aapt2 dump resources` of
+the insecure and the dev APK (`ic_launcher_background`, acceptance criterion 3), the grep of acceptance
 criterion 6 (outside `.kiro/specs/` no `bypass_tee_gate` and no `emulator-tee-bypass`; outside `.kiro/specs/` and
-`TESTS.md` no "bypass file"; `--emulator` only in the helper test's usage-error case), and the script tests
-(`docs/scripts/sign-dev-apk-test.sh`, `node --test .github/actions/sign/sign.test.mjs`,
-`python3 .github/workflows/signing-certificates/check-signing-proof-test.py`). Lint must report no new error.
+`TESTS.md` no "bypass file"; outside `.kiro/specs/`, `--emulator` only in the case of `docs/scripts/sign-dev-apk-test.sh`
+that checks it is a usage error), and the script tests (`docs/scripts/sign-dev-apk-test.sh`,
+`node --test .github/actions/sign/sign.test.mjs`). Lint must report no new error.
 
 ### 14.3 Device checks
 
@@ -875,10 +917,10 @@ recorded as not run; the pull request lists them for the maintainer.
 |---|---|---|---|---|
 | Any insecure task with `LOGGING=off` | `checkInsecureLogging` | yes: unset `LOGGING` | build fails with the message of §4.2 | Gradle error |
 | Insecure developer build | invalid `APPLICATION_ID`, or no `‹id›.dev/` | yes: fix the variable or add the folder | build fails with `checkDevVariables`' message | Gradle error |
-| Configuration | a list folder ending in `.dev.insecure` | yes: remove the folder | every build fails with the message of §4.4 | Gradle error |
 | `acceptedLevel` / `import` | `keyLevel` returns null (dev, release) | per request | `SoftwareKeyRefused` / `TotpKeyException(SOFTWARE)`, as today | ERROR, as today |
 | `acceptedLevel` / `import` | `keyLevel` returns `SOFTWARE` (insecure) | — (accepted) | the key and its level | WARN `… accepting a key outside secure hardware …; insecure build` |
 | `acceptedLevel` / `import` | `KeyInfo` cannot be read | per request | `KeyGenerationFailed` / `IMPORT_FAILED`, as today | as today |
+| Attestation of a software key (insecure) | no chain, generation with attestation fails, or a *Software* chain | — (answered `none`) | the registration with `none`, tag `NONE` | WARN `Authenticator: android-key unavailable (‹reason›) for ‹rp›; answering none`, as today |
 | TEE phase (insecure) | a kind fails | yes: next process | `teeFailed` is set and the gate stays open; a kind whose test key was in software joins `softwareKinds` | INFO probe line; WARN `TeeGate: the TEE test failed for ‹kind›; the insecure build tests on` |
 | Notice | none: dismissal is an in-memory write | — | — | INFO `InsecureNotice: dismissed for this process` |
 | Share or link under the notice | dropped | yes: share again after *Continue* | nothing read | INFO `Receive: dropped (insecure notice)` |
@@ -893,10 +935,12 @@ recorded as not run; the pull request lists them for the maintainer.
   is a property of the binary, not of any input at run time.
 - **No build but `insecure` gets past a failed TEE test.** `teeGateState` (pure, tested) with
   `BuildSecurity.INSECURE`, a value fixed per build; no file, setting or intent changes it (M1).
-- **The insecure build never claims KeltKey's AAGUID or attests.** `Authenticator` reads `BuildSecurity.AAGUID`;
-  `AttestationPolicy.decide` refuses every attempt while `ATTESTS` is false; both are tested per build type.
+- **The insecure build never claims KeltKey's AAGUID.** `Authenticator` reads `BuildSecurity.AAGUID`, which the
+  insecure unit test checks.
+- **A software key never gets an `android-key` attestation.** `AndroidKeyAttestation.checkDescription` refuses a
+  chain whose key description is not at the TEE or StrongBox level, in every build; its existing tests cover it.
 - **The insecure build never shows a certificate list.** The build script compiles an empty `POLICY_CERTIFICATES`
-  into every insecure variant (M7); the folder refusal of §4.4 keeps the repository consistent with it.
+  into every insecure variant, whatever folders exist (M8, T5); `BuildConfigTest` checks it.
 - **The insecure build never installs over another build.** For one `APPLICATION_ID` ‹X›, its id `‹X›.dev.insecure`
   differs from the dev id `‹X›.dev` and the release id `‹X›`, and a key-less insecure id differs from the key-less
   dev id of the same key by its suffix `.insecure`. `insecureApplicationId` alone builds these ids (`AppIdsTest`).
@@ -905,10 +949,12 @@ recorded as not run; the pull request lists them for the maintainer.
 ## 17. Edge cases
 
 - **The insecure build on a working phone.** Keys go to StrongBox or the TEE and show those levels; the TEE test
-  passes and is stored; the notice still shows at every start; passkeys still have the all-zero AAGUID and `none`
-  (Q5).
+  passes and is stored; the notice still shows at every start; passkeys still have the all-zero AAGUID. A site that
+  asks for attestation gets `android-key` with the phone's real chain, as from the dev build, and the passkey shows
+  the *Attested* pill.
 - **The insecure build and the dev build on one phone.** Two apps with separate data; both can be turned on as
-  passkey services, and the sheet names them "KeltKey Dev" and "Insecure KeltKey".
+  passkey services, and the sheet names them "KeltKey Dev" and "Insecure KeltKey". The launcher shows the insecure
+  build's logo on a red disc.
 - **A TEE that puts the keys of some kinds only into software.** The insecure build shows "Software" for exactly
   those kinds in *Hardware capabilities*; a new key of such a kind gets the level Keystore reports, which the level
   pill shows.
@@ -920,8 +966,12 @@ recorded as not run; the pull request lists them for the maintainer.
   this time.
 - **Rotation on the notice.** `AppContainer` keeps the flag, so the notice stays until *Continue*; after *Continue*
   a rotation does not bring it back.
-- **The provider starts the process.** The insecure build's provider works at once (Q7); the next opening of the
+- **Dark-mode switch on the notice.** The activity is recreated, `KeltKeyTheme` composes again with the new scheme
+  and `errorSurface` still true, so the status-bar icons follow the new error red.
+- **The provider starts the process.** The insecure build's provider works at once (M17); the next opening of the
   app shows the notice, because the process has not dismissed it.
+- **Themed launcher icons.** The launcher draws the monochrome layer in system colours, without the red; the name
+  "Insecure KeltKey" remains.
 - **An existing `bypass_tee_gate` file on a device.** Nothing reads it any more; uninstalling the app or *Clear
   storage* removes it with the directory.
 - **Self-test fault switch.** `BuildConfig.DEBUG` is true in the insecure build, so the switch of strongbox-self-test
