@@ -37,7 +37,7 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
 - [ ] 9. **Scripts and run configurations.** Delete `emulator-tee-bypass.sh` and the four *Emulator, …* run
   configurations; `sign-dev-apk.sh`, `sign-dev-apk-test.sh` and `sdk-tools.sh` per design §11 (M1, M13, M21, T14).
   (R1.3, R2.8)
-- [ ] 10. **CI.** `build-apk.yml` (the input, `build-insecure`, `sign-insecure`, the named downloads of `combine`),
+- [ ] 10. **CI.** `build-apk.yml` (the input, `build-insecure`, `sign-insecure`, the named downloads of `combine`, the header comment),
   `action.yml`, `sign.mjs` and `sign.test.mjs` per design §10 (M10, M14, T13). (R8)
 - [ ] 11. **Dependency verification.** No change to `update-verification-metadata.sh` or
   `gradle/verification-metadata.xml` (design §12). Run `./gradlew --no-daemon --refresh-dependencies assembleInsecure

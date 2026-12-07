@@ -104,7 +104,8 @@ been run yet; the pull request lists them for the maintainer.
 ## Phone checks (maintainer)
 
 - [ ] **408 — The dev build keeps its real behaviour.** On the maintainer's Pixel 7 with D of the pull request's CI
-  build: register on webauthn.io with attestation **direct**. **Expected:** the format is `android-key`, the AAGUID
+  build, with *Send attestation when a site asks for it* turned on in Settings: register on webauthn.io with
+  attestation **direct**. **Expected:** the format is `android-key`, the AAGUID
   is `a3b129e7-c506-4636-93af-f263c305f1dd`, the level pill is "StrongBox" (or "TEE"), no notice shows, and
   *Hardware capabilities* shows "StrongBox" or "TEE" in every row, never "Software". The launcher icon of D is the
   logo on white, and a passkey without a stored favicon shows the logo on a white disc in the list.
@@ -113,8 +114,8 @@ been run yet; the pull request lists them for the maintainer.
   **Expected:**
   - The notice shows at every start; D's passkeys and codes do not appear in I, and I's do not appear in D.
   - A passkey of I has the level pill "StrongBox" (or "TEE") and the AAGUID `00000000-0000-0000-0000-000000000000`;
-    with attestation **direct** its format is `android-key` with the phone's chain, and it shows the *Attested*
-    pill.
+    with *Send attestation when a site asks for it* turned on in I's Settings and attestation **direct**, its
+    format is `android-key` with the phone's chain, and it shows the *Attested* pill.
   - *Hardware capabilities* shows "StrongBox" or "TEE", as D does.
   - The passkey sheet names "Insecure KeltKey" for I's entries.
   - A later CI artifact of I installs over the first with `adb install -r` and keeps its passkeys (the same dev key).

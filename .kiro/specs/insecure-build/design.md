@@ -24,7 +24,7 @@ of earlier specs are always qualified with their spec folder name.
 | M11 | **The normal dev build stays as it is**: debuggable, hardware-only, the TEE gate, KeltKey's AAGUID, real attestation. It remains the build for device checks of real behaviour. | MUST | — |
 | M12 | **New emulator checks for the insecure build** (the notice, creating and using a passkey and a TOTP code in software, the all-zero AAGUID, the "Software" display); existing emulator checks that relied on the bypass file are reworked or retired. The checks are added to `TESTS.md` as not run. | MUST | **tee-hardware-gate M10** (emulator checks need the bypass file) |
 | M13 | **Local signing as the dev build:** with `APPLICATION_ID`, Gradle writes the insecure build unsigned and `docs/scripts/sign-dev-apk.sh` signs it with the dev key; without `APPLICATION_ID`, Gradle signs it key-less with the default debug key. | MAY | — |
-| M14 | **CI signs the insecure build with the dev key**, as it signs the dev build. | MAY | — |
+| M14 | **CI signs the insecure build with the dev key**, as it signs the dev build. | MAY | **post-build-signing M15**, as far as `sign-insecure` is a third signing job with the four `KELTKEY_DEV_*` secrets |
 | M15 | **The insecure build adds no dependency of its own:** it resolves only libraries the dev build also resolves and differs from it only in its own source set. A dependency of its own would need `update-verification-metadata.sh` extended first. **The insecure tasks join no task set of `update-verification-metadata.sh`, in no mode** (not the local write mode, not `--no-compare`, not `--verify`). The checksums the existing task sets write suffice, and the insecure build is verified against them like every other build. | MUST | **dependency-verification M4**, as far as the generation does not run the insecure build's configurations |
 | M16 | **"Every start" of the insecure build is once per app process.** | MAY | — |
 | M17 | **The insecure build's passkey provider works before the notice is dismissed.** | MAY | — |
@@ -51,7 +51,7 @@ of earlier specs are always qualified with their spec folder name.
 | T10 | **"Software" in the UI:** the label `security_level_software`; the pill states `SOFTWARE` and `CODE_SOFTWARE` with the explanations `explain_software` and `explain_code_software`; the level pill "Software" has the leading icon `ic_no_encryption.xml` (Material Symbols Outlined "no_encryption") tinted `colorScheme.error`; and the pure row rule `capabilityShown` in `ui/settings/CapabilityRows.kt` for *Hardware capabilities*. | — | §8 |
 | T11 | **New strings:** the section *Insecure build* (`insecure_notice_heading`, `insecure_notice`, `insecure_notice_passkeys`, `insecure_notice_continue`), `security_level_software` in the section *Security levels*, and `explain_software` and `explain_code_software` next to the other level explanations. | — | §9 |
 | T12 | **No build check beyond the source sets:** a dex scan is not added, because the source-set layout of T1 already makes a non-insecure build with the software path impossible to compile (§3.4). | — | §3.4 |
-| T13 | **CI:** a boolean input `INSECURE` of `workflow_dispatch`; a job `build-insecure` (only for that input) builds, tests and lints the insecure developer build and uploads `keltkey-dev-insecure-unsigned`; a job `sign-insecure` signs it with the dev key as `sign` does and uploads `keltkey-dev-insecure-apk` (M14). `combine` downloads the two dev APKs by name instead of by pattern, so it never picks up the insecure APK. | — | §10 |
+| T13 | **CI:** a boolean input `INSECURE` of `workflow_dispatch`; a job `build-insecure` (only for that input) builds, tests and lints the insecure developer build and uploads `keltkey-dev-insecure-unsigned`; a job `sign-insecure` signs it with the dev key as `sign` does and uploads `keltkey-dev-insecure-apk` (M14). `combine` downloads the two dev APKs by name instead of by pattern, so it never picks up the insecure APK. | **release-without-logging T11** (§7), as far as `combine` downloads by pattern and the workflow has no insecure jobs | §10 |
 | T14 | **Scripts:** `emulator-tee-bypass.sh` and the four *Emulator, …* run configurations are deleted; `sign-dev-apk.sh` loses `--emulator` and gains `--insecure`, which selects the insecure build's output folder; for every input whose package ends in `.dev.insecure`, the signer is checked against the list of the package without its final `.insecure` (M13). | **post-build-signing T9**, as far as `sdk-tools.sh` also serves `emulator-tee-bypass.sh` | §11 |
 | T15 | **Dependency verification:** `update-verification-metadata.sh` is unchanged. The insecure build declares only `"insecureImplementation"(libs.androidx.compose.ui.tooling)`, the artifact of the existing `devImplementation` line; Gradle's strict verification (dependency-verification M1) fails any insecure task that resolves an artifact without a checksum in the file, so a dependency of its own shows up at its first build. A comment above the `insecureImplementation` line states M15. | — | §12 |
 | T16 | **The signer of an insecure developer build is checked against `app/signing-certificates/‹APPLICATION_ID›.dev/`**, the dev build's list, by the signing helper and the sign action; the build needs that folder as the dev build does (`checkDevVariables`). No list folder is read for the insecure app id. | — | §4.4 |
@@ -653,7 +653,8 @@ language that has capital letters. The two explanations follow the pattern of `e
 - Job `build-insecure`, `if: github.event_name == 'workflow_dispatch' && inputs.INSECURE`, `timeout-minutes: 30`,
   the env and setup steps of `build-nolog` (`APPLICATION_ID: ${{ vars.APPLICATION_ID }}`, checkout without
   credentials, Java 25, Android SDK, platform and build tools, `setup-gradle` with `cache-provider: basic`, *Check
-  the configuration*), then `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure` with
+  the configuration*). It references no secret and decodes no keystore, as `build` and `build-nolog`
+  (post-build-signing M14). Then `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure` with
   `LOGGING: "on"` and the two developer variables. *Check the configuration* fails every manual run without
   `APPLICATION_ID`, so the job always builds the developer build. It uploads `keltkey-dev-insecure-unsigned`
   (`app/build/outputs/apk/insecure/*-unsigned.apk`, `retention-days: 1`, `if-no-files-found: error`) without a
@@ -682,6 +683,10 @@ language that has capital letters. The two explanations follow the pattern of `e
   ```
 
   Its `needs`, its condition, the step *Check both APKs* and the upload of `keltkey-dev-apks` stay as they are.
+- The header comment above `build` names `sign`, `sign-nolog` and `sign-insecure` as the only jobs with the four
+  `KELTKEY_DEV_*` secrets: "Only the signing jobs sign, sign-nolog and sign-insecure get the four KELTKEY_DEV_*
+  secrets (post-build-signing M15; insecure-build M14)." Its other sentences stay; "No build job references a secret
+  (post-build-signing M14)" also holds for `build-insecure`.
 - No other job, trigger, condition or step changes, so a push and a pull request run the same jobs and the same
   Gradle tasks as before (M10; the verification script is unchanged, §12).
 - `codeql.yml` is unchanged. Its build is `assembleDev`, so CodeQL analyses `src/hardwareOnly/` and not
@@ -775,8 +780,8 @@ language that has capital letters. The two explanations follow the pattern of `e
   same kinds with `.insecure` appended to the app id and "Insecure " before the name, and never compiles a list. The
   table gets three rows after the dev rows:
   - local, no `APPLICATION_ID`, `assembleInsecure` | default debug key, by Gradle | `localhost.keltkey.k‹khash7›.insecure` | Insecure KeltKey ‹khash7› | stub | yes;
-  - `APPLICATION_ID` set, `assembleInsecure`: Gradle's output (local; CI's `build-insecure`) | none: `…-unsigned.apk`, not installable | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | — | no;
-  - the same, signed by `docs/scripts/sign-dev-apk.sh --insecure` or CI's `sign-insecure` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | stub | no.
+  - `APPLICATION_ID` set, `assembleInsecure`: Gradle's output (local; CI's `build-insecure`) | none: `…-unsigned.apk`, not installable | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | — | yes: the insecure warning (§4.5);
+  - the same, signed by `docs/scripts/sign-dev-apk.sh --insecure` or CI's `sign-insecure` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | stub | yes: the insecure warning (§4.5), at its Gradle build.
 
   The *Certificate lists* bullet says that the insecure build never reads a list folder, so a folder for its app id
   has no effect.
