@@ -11,7 +11,7 @@ or TOTP key can be created there, because every build refuses software keys.
 This change removes the bypass file from all builds. Every build then runs the TEE test and shows the TEE gate when
 it fails, with no way around it. A new, separate Gradle build type `insecure` takes over the emulator use: it accepts
 keys at whatever security level Android Keystore gives, software included. It shows a red full-screen notice at
-every start, headed "TEST VERSION without hardware key protection" (design T18), gives every passkey the all-zero
+every start, headed "TEST VERSION without hardware key protection" (design M25), gives every passkey the all-zero
 AAGUID, and shows "Software" with a red icon wherever the UI names StrongBox or the TEE. Its software-key code lives
 in its own source set, so no other build compiles it, and it uses exactly the dev build's dependencies. It has its
 own app id, name and red launcher icon, shows the privacy-policy stub, is signed like the dev build, and CI builds it
@@ -30,7 +30,7 @@ only on demand. The dev build, with and without logging, and both Play builds ke
    new text in `TESTS.md` names the former bypass file only in the summary sentence, the notes of design §13 and
    check 406, never by its file name.
 
-**R2 — The build type `insecure` (M2, M8, M13, M15, M20)**
+**R2 — The build type `insecure` (M2, M8, M13, M15, M20, M24)**
 
 1. A Gradle build type `insecure`, with the tasks `assembleInsecure`, `testInsecureUnitTest` and `lintInsecure`.
 2. Its software-key code is in `app/src/insecure/` and is compiled into no other build.
@@ -54,7 +54,7 @@ only on demand. The dev build, with and without logging, and both Play builds ke
     task set of `update-verification-metadata.sh`, in any mode, and it is verified against the checksums the existing
     task sets write. A dependency of its own would need the script extended first.
 
-**R3 — The notice (M3, M16, M23)**
+**R3 — The notice (M3, M16, M23, M25)**
 
 1. At every start of the insecure build (once per app process), a red full-screen notice is the first screen, before
    any other screen. It need not be red behind the status bar and the navigation bar, on any Android version.
@@ -94,7 +94,7 @@ only on demand. The dev build, with and without logging, and both Play builds ke
    `i18n/TRANSLATION_KEYS.md`, translated per `keltkey-i18n.md`.
 2. Existing texts that say keys are kept in StrongBox or the TEE stay unchanged.
 
-**R8 — CI (M10, M14)**
+**R8 — CI (M10, M14, M27)**
 
 1. The manual *Run workflow* of `build-apk.yml` has an input that also builds the insecure build and signs it with
    the dev key. No push and no pull request builds it.
@@ -122,7 +122,7 @@ only on demand. The dev build, with and without logging, and both Play builds ke
 ## Non-functional requirements
 
 - **N1:** No build but `insecure` contains code that accepts a key outside secure hardware. The build guarantees this
-  without a separate scan (design T12).
+  without a separate scan (design M26).
 - **N2:** The insecure build passes Gradle's strict dependency verification with `gradle/verification-metadata.xml` as
   the unchanged `update-verification-metadata.sh` writes it (M15).
 - **N3:** The dev builds still pass `checkDevNoLogging` and `checkDevAssets`, the release builds

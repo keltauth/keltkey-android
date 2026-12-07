@@ -21,7 +21,7 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
   dependency per §4.1; the source-set loop per §3.4; `checkInsecureLogging` and the `preInsecureBuild` wiring per §4.2;
   the per-variant values and `checkInsecureAssets` per §4.3; the build warnings per §4.5. `AppIds.kt` per §4.3. The red
   launcher and chip background `app/src/insecure/res/values/colors.xml` and the KDoc of `KeltKeyIconChip` per §4.6
-  (T3–T5, T15, T16, T19, T20; M8, M9, M13, M15, M20, M22). (R2.1, R2.3–R2.11)
+  (T3–T5, T12, T15, T16, T18; M8, M9, M13, M15, M20, M22, M24). (R2.1, R2.3–R2.11)
 - [ ] 3. **TEE gate without the bypass.** `TeeGateRules.kt`, `TeeGate.kt`, `StrongBoxProbe.kt` (with `softwareKinds`
   and the KDoc of `requireSecureLevel`), `AppContainer.kt`, `MainActivity.kt`, `KeltKeyCredentialProviderService.kt`
   and `TeeGateCheck.kt` per design §5 (M1, T6). (R1.1, R1.2, R4.1)
@@ -30,7 +30,7 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
 - [ ] 5. **AAGUID.** `WebAuthn.aaguidBytes` and `Authenticator` per design §6.2; attestation code and the Settings
   switch unchanged (M4, M5, T9). (R5)
 - [ ] 6. **The notice.** `InfoRules.kt` per §7.1, the flag in `AppContainer` per §7.2, `MainActivity` per §7.3,
-  `InsecureNoticeScreen.kt` per §7.4; `KeltKeyTheme` is unchanged (M3, M16, M17, M23, T7). (R3)
+  `InsecureNoticeScreen.kt` per §7.4; `KeltKeyTheme` is unchanged (M3, M16, M17, M23, M25, T7). (R3)
 - [ ] 7. **"Software" in the UI.** `PillExplanation` (`SOFTWARE`, `CODE_SOFTWARE`), the level pills of the two detail
   screens, `CapabilityRows.kt`, `SettingsScreen` and `ic_no_encryption.xml` per design §8 (M6, M18, T10). (R6)
 - [ ] 8. **Unit tests.** Per design §14.1, shared and per build type (T17). (Acceptance criteria 4, 5)
@@ -39,7 +39,7 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
   (R1.3, R2.8)
 - [ ] 10. **CI.** `build-apk.yml` (the input, `build-insecure`, `sign-insecure`, the named downloads of `combine`, the header comment,
   the comments above `build-insecure`, `sign-insecure` and `sign`),
-  `action.yml`, `sign.mjs` and `sign.test.mjs` per design §10 (M10, M14, T13). (R8)
+  `action.yml`, `sign.mjs` and `sign.test.mjs` per design §10 (M10, M14, M27, T13). (R8)
 - [ ] 11. **Dependency verification.** No change to `update-verification-metadata.sh` or
   `gradle/verification-metadata.xml` (design §12). Run `./gradlew --no-daemon --refresh-dependencies assembleInsecure
   testInsecureUnitTest lintInsecure` once and record the output. If Gradle's verification fails, the insecure build
