@@ -55,7 +55,7 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
   (R10.2). `README.md` stays unchanged.
 - [ ] 15. **Tests log.** `TESTS.md` per design §13: the intro's test commands, the new summary sentence and the
   summary's not-run list, checks 7 and 360 withdrawn, the notes of the table in §13 at checks 281, 282, 284, 285,
-  287–297, 299–302 and 361, and checks 400–409 as not run. If `main` has meanwhile used numbers from 400 on, renumber
+  287–297, 299–302 and 361, and checks 404–413 as not run. If `main` has meanwhile used numbers from 400 on, renumber
   the new checks to the next free numbers here, in `device-test.md`, in `requirements.md` and in design §13–§14.
   (R10.1; acceptance criterion 9)
 - [ ] 16. **Build gate.** The six commands of design §14.2, `aapt2 dump badging` and `aapt2 dump resources` of the
@@ -63,5 +63,5 @@ and the build, test and lint steps run on "auto"; the code review on "claude-opu
   `.agents/tasks/keltkey-android-insecure-build/`. (Acceptance criteria 1–3, 6, 7)
 - [ ] 17. **Commit, review, pull request.** Commit with specific paths and no `.agents/` files. After the code review
   passed, rebase onto the then-current `origin/main`, rerun task 16, push the branch and open the pull request into
-  `main`. Its body lists checks 400–409 as the device and emulator checks the maintainer still has to run. CI must
+  `main`. Its body lists checks 404–413 as the device and emulator checks the maintainer still has to run. CI must
   be green. (Acceptance criteria 8, 10, 11)

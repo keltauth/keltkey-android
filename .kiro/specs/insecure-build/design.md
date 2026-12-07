@@ -846,8 +846,8 @@ language that has capital letters. The two explanations follow the pattern of `e
     refused software key or a closed gate past the start is retired."
   - The not-run checks 7 and 360 take the existing withdrawn form, which replaces their text and marker as for
     checks 11 and 19:
-    - "7. *Withdrawn by insecure-build: on an emulator the dev build shows the TEE gate (checks 299, 406), and the
-      insecure build records the emulator's keys as software (checks 402, 404).*"
+    - "7. *Withdrawn by insecure-build: on an emulator the dev build shows the TEE gate (checks 299, 410), and the
+      insecure build records the emulator's keys as software (checks 406, 408).*"
     - "360. *Withdrawn by insecure-build: the Emulator run configurations were removed.*"
   - Every other check whose procedure goes past the start on an emulator keeps its text and result and gets a note
     (keltkey-specs, *Device tests of earlier specs are historical records*):
@@ -860,14 +860,14 @@ language that has capital letters. The two explanations follow the pattern of `e
     | 293, 294, 295, 297 (✅) | reworked: re-run on a phone | *(Since insecure-build, the dev and Play builds show only the TEE gate on an emulator; a re-run uses a phone.)* |
     | 296 (✅) | reworked: re-run on a phone | *(Since insecure-build, the dev builds show only the TEE gate on an emulator; a re-run uses a phone, where the code and the passkey are created in secure hardware as with D.)* |
     | 289 (✅) | retired | *(Retired by insecure-build: on an emulator the dev build no longer gets past the TEE gate, and a phone gives no software keys; the refusal is covered by the unit tests of the dev build's `BuildSecurity`.)* |
-    | 299 (✅) | stands | *(Since insecure-build there is no bypass file; check 406 shows that a file of its former name changes nothing.)* |
+    | 299 (✅) | stands | *(Since insecure-build there is no bypass file; check 410 shows that a file of its former name changes nothing.)* |
     | 300, 301 (✅) | retired | *(Retired by insecure-build: the bypass file was removed; the refusal of 301 is that of 289.)* |
     | 302 (✅) | retired | *(Retired by insecure-build: without the bypass file, Welcome cannot be accepted on an emulator, so KeltKey offers no create entry there, and a phone's working TEE never closes the gate; the provider's rule is covered by `CreateOfferTest`.)* |
     | 361 (⬜) | reworked: on a phone | *(Since insecure-build, a stub build shows only the TEE gate on an emulator; this check runs on a phone.)* |
 
     Checks 281–292 ran before the TEE gate existed; their notes concern a re-run. The summary's not-run list drops
     the withdrawn 7 and 360 and keeps 287 and 361 with their new place.
-  - Checks 400–409 in their short form, each ⬜ *Not run yet*, and the summary names them as not run. Check 406's
+  - Checks 404–413 in their short form, each ⬜ *Not run yet*, and the summary names them as not run. Check 410's
     short form says "a file of the former bypass file's name" and does not spell the name.
 
 ## 14. Testing
@@ -927,7 +927,7 @@ that checks it is a usage error), and the script tests (`docs/scripts/sign-dev-a
 
 ### 14.3 Device checks
 
-Checks 400–407 on emulators and 408–409 on the maintainer's phone, in [device-test.md](device-test.md). They are
+Checks 404–411 on emulators and 412–413 on the maintainer's phone, in [device-test.md](device-test.md). They are
 recorded as not run; the pull request lists them for the maintainer.
 
 ## 15. Error handling

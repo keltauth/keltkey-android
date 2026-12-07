@@ -28,7 +28,7 @@ only on demand. The dev build, with and without logging, and both Play builds ke
    *Emulator, …* run configurations in `.run/` are removed, and every instruction to use the bypass file is removed
    from the docs. `TESTS.md` keeps the texts of earlier checks except the two it withdraws (design §13), and every
    new text in `TESTS.md` names the former bypass file only in the summary sentence, the notes of design §13 and
-   check 406, never by its file name.
+   check 410, never by its file name.
 
 **R2 — The build type `insecure` (M2, M8, M13, M15, M20, M24)**
 
@@ -151,7 +151,7 @@ only on demand. The dev build, with and without logging, and both Play builds ke
 7. `TranslationCatalogTest` and lint's translation checks pass with the seven new keys in every catalog folder.
 8. `build-apk.yml` builds the insecure build only on a manual run with its input set. A push and a pull request run
    have the same jobs and steps as before; `combine` downloads the two dev APKs by name.
-9. Checks 400–409 are in `device-test.md` and `TESTS.md`, all not run. Checks 7 and 360 are withdrawn; each other
+9. Checks 404–413 are in `device-test.md` and `TESTS.md`, all not run. Checks 7 and 360 are withdrawn; each other
    check listed in design §13 (281, 282, 284, 285, 287–297, 299–302, 361) carries its note; and the `TESTS.md`
    summary no longer says that emulator checks need the bypass file.
 10. The pull request's CI is green.
