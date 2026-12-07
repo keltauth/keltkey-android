@@ -1,0 +1,105 @@
+# The insecure test build: device checklist
+
+Checks of the insecure build and of the dev build without the bypass file ([design](design.md)). They are
+`TESTS.md` checks **400–409**. Checks 400–407 run on emulators, checks 408–409 on the maintainer's phone. None has
+been run yet; the pull request lists them for the maintainer.
+
+**Result:** not run.
+
+**Prerequisites.**
+
+- **Emulators:** Google Play x86_64 system images of API 34 (Android 14) and API 37 (Android 17), profile pixel_6. A
+  PIN is set (`adb shell locksettings set-pin 1111`) and, where a check needs biometrics, a fingerprint enrolled
+  (`adb -e emu finger touch 1` for each touch). Passkey steps run on API 37 only, because API 34's Chrome 113 does not
+  offer KeltKey (check 289).
+- **APKs** of one commit:
+  - **I**: the insecure build, as the open questions Q1 and Q2 decide: the CI artifact `keltkey-dev-insecure-apk`
+    (`‹APPLICATION_ID›.dev.insecure`, "Insecure KeltKey") or a key-less build (`localhost.keltkey.k‹khash7›.insecure`,
+    "Insecure KeltKey ‹khash7›"). ‹pkg› below is its package.
+  - **D**: the dev build with logging, `app.keltkey.dev-logging.apk`; **N**: the dev build without logging,
+    `app.keltkey.dev-nolog.apk`.
+- "Start" means `adb shell am force-stop ‹pkg›`, then `adb shell am start -W -n ‹pkg›/app.keltkey.ui.MainActivity`.
+- **Log:** `adb logcat -c` before each start; read the app's process with `adb logcat --pid=$(adb shell pidof ‹pkg›)`.
+- **Screens** are read from the accessibility tree (`uiautomator dump`) and recorded as screenshots.
+
+## Emulator checks
+
+- [ ] **400 — The insecure build installs as its own app.** Install D, then I. **Expected:**
+  - Both are installed side by side (`adb shell pm list packages | grep keltkey` lists `app.keltkey.dev` and ‹pkg›);
+    the launcher shows "KeltKey Dev" and the name of I, which starts with "Insecure".
+  - `aapt2 dump badging` of I shows ‹pkg›, its label and `application-debuggable`; `adb shell run-as ‹pkg› true`
+    succeeds.
+  - I's *KeltKey* tab shows "System log: with diagnostic messages (version for testing and troubleshooting)" and the
+    privacy-policy section holds only the stub paragraphs; the log holds `PolicyAccess: stub (NO_LIST)`.
+
+- [ ] **401 — The notice at every start.** Start I. **Expected:**
+  - The first screen is the red notice: the whole screen, behind the status bar too, in the theme's error red; a
+    crossed-out padlock; the heading "TEST VERSION without hardware key protection"; the paragraphs "This version of
+    KeltKey is for tests only. …" and "Its passkeys never carry an attestation …"; one button "Continue". There is no
+    TEE gate and no progress line "Testing this phone's trusted execution environment (TEE)…". The status-bar icons
+    are readable on the red.
+  - TalkBack (or the accessibility tree) reads the heading as a heading, then the paragraphs, then the button.
+  - Back leaves the app; starting it from the launcher while its process lives shows the notice again, because it
+    was not dismissed.
+  - *Continue* opens the Welcome page (first start) and logs `InsecureNotice: dismissed for this process`. A rotation
+    afterwards does not bring the notice back; leaving with Home and returning does not either.
+  - After `adb shell am force-stop ‹pkg›` and a start, the notice shows again.
+  - The same in dark mode, with the dark theme's error red.
+
+- [ ] **402 — A passkey in software.** On API 37, with I set up and turned on as a passkey service: register on
+  webauthn.io through "Insecure KeltKey", then sign in with it. **Expected:**
+  - Registration and sign-in succeed after the biometric prompt.
+  - The log holds `HardwareKeyStore: accepting a key outside secure hardware (level=0, auth in secure hardware=false);
+    insecure build` and `Authenticator: registered … (SOFTWARE)`.
+  - The passkey's detail screen shows the level pill "Software" with a red crossed-out padlock before the label;
+    tapping it opens "This passkey's key is kept in software, outside this phone's StrongBox and TEE, …".
+  - A second sign-in increases the sign counter.
+
+- [ ] **403 — The all-zero AAGUID and no attestation.** On API 37 with I, register on webauthn.io with attestation
+  **direct**, and once with **none**. **Expected:**
+  - Both registrations answer the format `none`; the AAGUID in the response the site shows (webauthn.io's
+    registration details, or another site that shows the attested credential data) is
+    `00000000-0000-0000-0000-000000000000`.
+  - The log holds `decision=INSECURE_BUILD` and `attestation=none` for both.
+  - Settings shows *Send attestation when a site asks for it* off and disabled.
+
+- [ ] **404 — A TOTP code in software.** On API 34 and API 37 with I: *Add code* › *Use text instead* with the test
+  key `JBSWY3DPEHPK3PXP` (SHA-1, 6 digits, 30 s), confirm, then open the code. **Expected:**
+  - The code is saved; the log holds `TotpKeyStore: accepting a key outside secure hardware (level=0, …); insecure
+    build` and `TOTP: imported … into SOFTWARE`.
+  - After the prompt, the shown code equals `oathtool --totp -b JBSWY3DPEHPK3PXP` for the same time step.
+  - The code's detail screen shows the level pill "Software" with the red crossed-out padlock; tapping it opens
+    "This code's key is kept in software, …".
+
+- [ ] **405 — "Software" in Hardware capabilities.** With I on API 37, after the probe has finished, open Settings ›
+  *Hardware capabilities*. **Expected:**
+  - All four rows (Passkeys, Codes (SHA-1), Codes (SHA-256), Codes (SHA-512)) show the red crossed-out padlock and
+    "Software"; no row shows "TEE".
+  - The log holds one `Probe: TEE … FAILED_FINAL (software key, level=0)` line for each of the four kinds (the
+    insecure build does not stop at the first failure) and four `TeeGate: … the insecure build keeps such keys in
+    software` lines.
+  - The rows have no tap action. *Retest* runs and the rows show "Software" again.
+
+- [ ] **406 — No way around the gate in the dev builds.** Install D, create
+  `/sdcard/Android/data/app.keltkey.dev/files/bypass_tee_gate` with `adb shell "mkdir -p … && touch …"`, and start D;
+  then the same with N. **Expected:** both show the TEE gate as the first screen, exactly as check 299 describes; D's
+  log holds no line with "bypass".
+
+- [ ] **407 — German and right to left.** With I in `de-DE`: the notice reads „TESTVERSION ohne Hardware-Schutz der
+  Schlüssel“, its button „Weiter“, and the level pill of a software passkey „Software“. With I in `ar`: the notice
+  is mirrored (the padlock and the texts start on the right, the button follows the text) and its texts are Arabic.
+
+## Phone checks (maintainer)
+
+- [ ] **408 — The dev build keeps its real behaviour.** On the maintainer's Pixel 7 with D of the pull request's CI
+  build: register on webauthn.io with attestation **direct**. **Expected:** the format is `android-key`, the AAGUID
+  is `a3b129e7-c506-4636-93af-f263c305f1dd`, the level pill is "StrongBox" (or "TEE"), no notice shows, and
+  *Hardware capabilities* shows "StrongBox" or "TEE" in every row, never "Software".
+
+- [ ] **409 — The insecure build on a working phone.** On the same phone, install I next to D. **Expected:**
+  - The notice shows at every start; D's passkeys and codes do not appear in I, and I's do not appear in D.
+  - A passkey of I has the level pill "StrongBox" (or "TEE"), the AAGUID
+    `00000000-0000-0000-0000-000000000000` and the format `none` also with attestation **direct** (open question
+    Q5).
+  - *Hardware capabilities* shows "StrongBox" or "TEE", as D does.
+  - The passkey sheet names "Insecure KeltKey" for I's entries.
