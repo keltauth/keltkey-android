@@ -2,7 +2,7 @@
 
 This file is for developers who build and give out their own version of KeltKey. KeltKey shows its privacy policy only in versions signed with a certificate listed for their app id; every other version shows a short notice instead, the stub. To give out a version that shows a policy, take the steps below in this order. The full behaviour of the build is in the [technical README](TECHNICAL.md), sections [Dev and release builds](TECHNICAL.md#dev-and-release-builds) and [Developer and signed builds](TECHNICAL.md#developer-and-signed-builds).
 
-You do not need any of this to try KeltKey on an emulator: a build without configuration is a key-less build, which installs as its own app and shows the stub (see [Emulator](TECHNICAL.md#emulator)). Key-less builds need none of the steps below. A build that shows your policy needs an app id that names a domain you control (step 1) and the proof of possession published there (step 6).
+You do not need any of this to try KeltKey on an emulator: build the key-less insecure test build, `./gradlew assembleInsecure` without configuration, which installs as its own app, accepts the emulator's software keys and shows the stub (see [Emulator](TECHNICAL.md#emulator)). A key-less dev build installs there too, but stops at the TEE gate. Key-less builds need none of the steps below. A build that shows your policy needs an app id that names a domain you control (step 1) and the proof of possession published there (step 6).
 
 ## 1. Choose your app id
 
@@ -73,10 +73,10 @@ The published fingerprints of each app id must equal its `certificates.txt` exac
 
 In your fork, under *Settings › Secrets and variables › Actions*:
 
-- **Secrets:** `KELTKEY_DEV_KEYSTORE_BASE64` (the keystore as one line of Base64: `base64 -w0 keltkey-dev.jks` on Linux, `base64 < keltkey-dev.jks` on macOS), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS` (`keltkey-dev`), `KELTKEY_DEV_KEY_PASSWORD`. Only the signing jobs `sign` and `sign-nolog` get them; the build jobs, and so Gradle, never do.
+- **Secrets:** `KELTKEY_DEV_KEYSTORE_BASE64` (the keystore as one line of Base64: `base64 -w0 keltkey-dev.jks` on Linux, `base64 < keltkey-dev.jks` on macOS), `KELTKEY_DEV_KEYSTORE_PASSWORD`, `KELTKEY_DEV_KEY_ALIAS` (`keltkey-dev`), `KELTKEY_DEV_KEY_PASSWORD`. Only the signing jobs `sign`, `sign-nolog` and `sign-insecure` get them; the build jobs, and so Gradle, never do.
 - **Variables:** `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`.
 
-Until the three variables are set, every push and manual run fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See FORKING.md.", and a pull request from a branch of your fork fails there too when `APPLICATION_ID` is set but `DEVELOPER_NAME` or `DEVELOPER_EMAIL` is not. Until the four secrets are set, the signing jobs `sign` and `sign-nolog` fail on pushes and manual runs with "Missing repository secrets: ‹names›. See FORKING.md."; on pull requests they skip signing with a notice.
+Until the three variables are set, every push and manual run fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See FORKING.md.", and a pull request from a branch of your fork fails there too when `APPLICATION_ID` is set but `DEVELOPER_NAME` or `DEVELOPER_EMAIL` is not. Until the four secrets are set, the signing jobs `sign` and `sign-nolog` fail on pushes and manual runs, and `sign-insecure` on manual runs with *INSECURE*, with "Missing repository secrets: ‹names›. See FORKING.md."; on pull requests they skip signing with a notice.
 
 To publish to Google Play, create your own upload keystore, the environment `google-play` and the tag ruleset as in the [release procedure](TECHNICAL.md#release-procedure-google-play) of TECHNICAL.md. Without them, publishing a GitHub release in your fork fails in the job `sign` of `play-release.yml`. The upload key must be an RSA key, so the EC key of step 4 (*Create your own keystore*) cannot be used; a separate upload key is recommended.
 
@@ -87,11 +87,12 @@ With `APPLICATION_ID` set, `./gradlew assembleDev` writes the unsigned `app/buil
 ```sh
 docs/scripts/sign-dev-apk.sh           # signs the APK of the last assembleDev: ‹APPLICATION_ID›.dev-logging.apk or -nolog.apk
 docs/scripts/sign-dev-apk.sh --phone   # the same, then installs it on the phone connected by USB (adb -d install -r)
+docs/scripts/sign-dev-apk.sh --insecure   # signs the insecure test build of the last assembleInsecure: ‹APPLICATION_ID›.dev.insecure-logging.apk
 ```
 
-The helper signs with `apksigner`, checks that the signed APK has exactly one signer and that its certificate is on `‹APPLICATION_ID›.dev/certificates.txt`, and deletes the signed APK otherwise. `docs/scripts/sign-dev-apk.sh ‹file›-unsigned.apk` signs a named file, for example an unsigned CI artifact, next to it. Signing needs the SDK's build-tools 37.0.0 (`sdkmanager "build-tools;37.0.0"`, or Studio's SDK Manager); key-less builds do not.
+The helper signs with `apksigner`, checks that the signed APK has exactly one signer and that its certificate is on `‹APPLICATION_ID›.dev/certificates.txt`, and deletes the signed APK otherwise; the insecure build's signer is checked against the same `.dev` list. `docs/scripts/sign-dev-apk.sh ‹file›-unsigned.apk` signs a named file, for example an unsigned CI artifact, next to it. Signing needs the SDK's build-tools 37.0.0 (`sdkmanager "build-tools;37.0.0"`, or Studio's SDK Manager); key-less builds do not.
 
-In Android Studio, the shared run configurations *Phone, …* and *Emulator, …* build, sign in the Terminal tool window and install. Studio's Gradle sees `APPLICATION_ID` only when Studio has it in its environment (see [TECHNICAL.md, Building](TECHNICAL.md#building)). Studio's plain *Run ▶* installs Gradle's output directly, so it works only for key-less builds.
+In Android Studio, the shared run configurations *Phone, with logging* and *Phone, without logging* build, sign in the Terminal tool window and install on the phone. Studio's Gradle sees `APPLICATION_ID` only when Studio has it in its environment (see [TECHNICAL.md, Building](TECHNICAL.md#building)). Studio's plain *Run ▶* installs Gradle's output directly, so it works only for key-less builds.
 
 ## 9. What to expect
 
@@ -102,6 +103,9 @@ In Android Studio, the shared run configurations *Phone, …* and *Emulator, …
 | `APPLICATION_ID` set: Gradle's output (local; CI's `build`; a Dependabot pull request whose run gets `vars` stops here) | none: `…-unsigned.apk`, not installable | `‹APPLICATION_ID›.dev` | KeltKey Dev | — | no |
 | the same, signed by `docs/scripts/sign-dev-apk.sh` or CI's `sign` / `sign-nolog` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev` | KeltKey Dev | policy | no |
 | the same, key not on that list (also: the list is empty) | — | — | — | not signed: the signing step refuses and names the fingerprint | — |
+| local, no `APPLICATION_ID`, `assembleInsecure` | default debug key, by Gradle | `localhost.keltkey.k‹khash7›.insecure` | Insecure KeltKey ‹khash7› | stub | yes |
+| `APPLICATION_ID` set, `assembleInsecure`: Gradle's output (local; CI's `build-insecure`) | none: `…-unsigned.apk`, not installable | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | — | yes: the insecure warning |
+| the same, signed by `docs/scripts/sign-dev-apk.sh --insecure` or CI's `sign-insecure` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | stub | yes: the insecure warning, at its Gradle build |
 | `APPLICATION_ID` invalid, or `app/signing-certificates/‹APPLICATION_ID›.dev/` missing | — | — | — | no dev build | — |
 | release | upload key, by the job `sign` of `play-release.yml` (`jarsigner`) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
 | release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `LOGGING`, `RELEASE_VERSION_CODE` or `RELEASE_VERSION_NAME`, or without the folder `‹APPLICATION_ID›/` | — | — | — | no build | — |
@@ -113,4 +117,4 @@ In Android Studio, the shared run configurations *Phone, …* and *Emulator, …
 - **Pull requests to upstream** come from a fork, so upstream's CI builds them key-less: it builds, tests and lints them and uploads the reports, but no APK. A pull request that changes `app/signing-certificates/` also needs the proof of step 6.
 - **A pull request that adds or changes a dependency** must also update `gradle/verification-metadata.xml`: run `docs/scripts/update-verification-metadata.sh` and commit the file (see [TECHNICAL.md, Dependency verification](TECHNICAL.md#dependency-verification)). Without it, CI's `build` fails on the missing checksums for such a pull request, with "Dependency verification failed".
 - **The first key-less build on a new machine stops** after creating the default debug keystore, within seconds and without an APK: "Created the default debug keystore. Run the build again; it now gets its app id from this key. (Or run ./gradlew prepareDebugKeystore first.)" Run the build again.
-- **A key-less build that packaged an APK ends with a warning** (the task `packageDev` ran; not when it was up to date) that its APK is for an emulator only (see [Emulator](TECHNICAL.md#emulator)).
+- **A key-less build that packaged an APK ends with a warning** (the task `packageDev` or `packageInsecure` ran; not when it was up to date): "Use it for tests only, never with real accounts.", and that its key can change. A developer build that packaged an insecure APK ends with the insecure warning instead: it accepts keys that the phone's hardware does not protect, for tests only (see [Emulator](TECHNICAL.md#emulator)).

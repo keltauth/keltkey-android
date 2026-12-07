@@ -57,9 +57,12 @@ Nothing here is committable: the SDK and the Gradle home live outside the repo, 
 
 ```sh
 ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug
+./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure
 ```
 
-The dev build without logging: `LOGGING=off ./gradlew --no-daemon assembleDev`. Release builds need `LOGGING=off`
+The second line is the insecure test build (spec `insecure-build`), which always writes log messages: with
+`LOGGING=off` every insecure task fails ("The insecure build always writes log messages; run it with LOGGING unset or
+on."). The dev build without logging: `LOGGING=off ./gradlew --no-daemon assembleDev`. Release builds need `LOGGING=off`
 (or `on`) with the release variables `APPLICATION_ID`, `DEVELOPER_NAME` and `DEVELOPER_EMAIL` and `RELEASE_VERSION_CODE`
 and `RELEASE_VERSION_NAME`.
 
@@ -73,7 +76,8 @@ The gate builds key-less. With `APPLICATION_ID` set, `assembleDev` writes an uns
 (`‹APPLICATION_ID›.dev-logging-unsigned.apk`), which `apksigner verify` rejects and Android does not install. To check
 signing, create a throwaway PKCS12 key with `keytool` under `build/` and a scratch folder
 `app/signing-certificates/‹scratch id›.dev/` with its fingerprint, build with `APPLICATION_ID=‹scratch id›`, and sign
-with `docs/scripts/sign-dev-apk.sh`, its passphrase piped to the helper's standard input from a file under `build/`.
+with `docs/scripts/sign-dev-apk.sh` (`--insecure` for `assembleInsecure`, whose `‹scratch id›.dev.insecure` is checked
+against the same `.dev` folder), its passphrase piped to the helper's standard input from a file under `build/`.
 Delete the key and the scratch folder afterwards and never commit either. Gradle names no `KELTKEY_DEV_*` variable, and
 no password is put into an environment variable.
 
