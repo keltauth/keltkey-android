@@ -11,7 +11,7 @@ or TOTP key can be created there, because every build refuses software keys.
 This change removes the bypass file from all builds. Every build then runs the TEE test and shows the TEE gate when
 it fails, with no way around it. A new, separate Gradle build type `insecure` takes over the emulator use: it accepts
 keys at whatever security level Android Keystore gives, software included. It shows a red full-screen notice at
-every start, uses the all-zero AAGUID and never attests, and shows "Software" with a red icon wherever the UI names
+every start, headed "TEST VERSION without hardware key protection" (design T18), uses the all-zero AAGUID and never attests, and shows "Software" with a red icon wherever the UI names
 StrongBox or the TEE. Its software-key code lives in its own source set, so no other build compiles it. It has its own
 app id and name, shows the privacy-policy stub, and CI builds it only on demand. The dev build, with and without
 logging, and both Play builds keep their behaviour.
@@ -26,9 +26,10 @@ maintainer answers.
 1. No build reads `bypass_tee_gate` or any other file, setting or input that skips the TEE gate.
 2. In every build except `insecure`, the TEE test runs at start and the TEE gate shows when it fails, as
    tee-hardware-gate specifies without its bypass.
-3. `docs/scripts/emulator-tee-bypass.sh`, the `--emulator` option of `docs/scripts/sign-dev-apk.sh`, the four
-   *Emulator, …* run configurations in `.run/`, and every mention of the bypass file in the docs and the tests log are
-   removed.
+3. `docs/scripts/emulator-tee-bypass.sh`, the `--emulator` option of `docs/scripts/sign-dev-apk.sh` and the four
+   *Emulator, …* run configurations in `.run/` are removed, and every instruction to use the bypass file is removed
+   from the docs. `TESTS.md` keeps the texts of earlier checks, gets the notes of design §13, and names the former
+   bypass file only in its summary sentence, those notes and check 406, never by its file name.
 
 **R2 — The build type `insecure` (M2, M7)**
 
@@ -69,9 +70,9 @@ maintainer answers.
 **R6 — "Software" in the UI (M5)**
 
 1. A passkey or TOTP code whose key is in software shows the level pill "Software" with a red icon on its detail
-   screen. Tapping the pill opens an explanation, as for the other level pills (Q9).
-2. In Settings › *Hardware capabilities*, a kind whose keys go into software on this phone shows "Software" with the
-   same red icon.
+   screen. The pill has no tap action and no explanation (Q9).
+2. In Settings › *Hardware capabilities*, a kind whose TEE test key Keystore put into software on this phone shows
+   "Software" with the same red icon, without a tap action.
 3. The icon is the Material Symbols Outlined "no_encryption" (a lock with a slash), tinted with the theme's error
    colour.
 
@@ -94,17 +95,21 @@ maintainer answers.
 **R10 — Checks and documentation (M10)**
 
 1. New emulator checks for the insecure build: the notice, creating and using a passkey and a TOTP code in software,
-   the all-zero AAGUID, and the "Software" display. Emulator checks that relied on the bypass file are retired in
-   `TESTS.md`. The new checks are in `device-test.md` and `TESTS.md` as not run.
-2. `TECHNICAL.md` (*Building*, build table, *Emulator*, *Security model*, *Dev and release builds*, CI, *Specs*,
-   *Third-party components*), `FORKING.md` (builds table, run configurations), `.kiro/steering/keltkey-build-env.md`
-   and `TESTS.md` describe the result. `README.md` does not change.
+   the all-zero AAGUID, and the "Software" display. Every existing check whose procedure goes past the start on an
+   emulator, and so relied on the bypass file since the TEE gate, is reworked (it runs on a phone) or retired in
+   `TESTS.md`, as design §13 lists. The new checks are in `device-test.md` and `TESTS.md` as not run.
+2. `TECHNICAL.md` (*Building*, *Getting an APK without building*, *Dependency verification*, *Emulator*, *Dev and
+   release builds* with its build table and CI, *Security model*, *Developer and signed builds* with its table,
+   *Behaviour reference*, *Testing*, *Specs*, *Third-party components*), `FORKING.md` (the emulator paragraph, the
+   builds table, run configurations, signing, the key-less warning), `.kiro/steering/keltkey-build-env.md` and
+   `TESTS.md` describe the result. `README.md` does not change.
 
 ## Non-functional requirements
 
 - **N1:** No build but `insecure` contains code that accepts a key outside secure hardware. The build guarantees this
   without a separate scan (design T12).
-- **N2:** `update-verification-metadata.sh` covers every configuration the insecure build resolves (Q4).
+- **N2:** `update-verification-metadata.sh` covers every configuration the insecure build resolves, in its local
+  write mode (Q4).
 - **N3:** The dev builds still pass `checkDevNoLogging` and `checkDevAssets`, the release builds
   `checkReleaseNoLogging` and `checkReleaseAssets`.
 
@@ -121,15 +126,18 @@ maintainer answers.
    secure hardware, uses KeltKey's AAGUID and attests. The insecure unit tests (`testInsecureUnitTest`) show that the
    insecure build's `BuildSecurity` accepts software keys as `SOFTWARE`, uses the all-zero AAGUID and never attests.
 5. Unit tests cover: the level mapping of keys, the TEE gate rule with the insecure build, the gate order with the
-   notice first, the attestation decision with a build that does not attest, the "Software" pill explanations, the
-   capability row rule, and the insecure app ids and names.
-6. Outside `.kiro/specs/`, no file contains `bypass_tee_gate` or `emulator-tee-bypass`, and `--emulator` occurs
-   only in the case of `docs/scripts/sign-dev-apk-test.sh` that checks it is a usage error.
+   notice first, the attestation decision with a build that does not attest, the absence of an explanation for the
+   "Software" pill, the capability row rule, the refusal of `.dev.insecure` list folders, and the insecure app ids
+   and names.
+6. Outside `.kiro/specs/`, no file contains `bypass_tee_gate` or `emulator-tee-bypass`; outside `.kiro/specs/` and
+   `TESTS.md`, no file contains "bypass file"; and `--emulator` occurs only in the case of
+   `docs/scripts/sign-dev-apk-test.sh` that checks it is a usage error.
 7. `TranslationCatalogTest` and lint's translation checks pass with the new keys in every catalog folder.
 8. `build-apk.yml` builds the insecure build only on a manual run with its input set. A push and a pull request run
-   have the same jobs and steps as before, apart from the changed verification task set of Q4.
-9. Checks 400–409 are in `device-test.md` and `TESTS.md`, all not run. Checks 289, 300, 301 and 360 carry a note that
-   this change retired them, and the `TESTS.md` summary no longer says that emulator checks need the bypass file.
+   have the same jobs, steps and Gradle tasks as before; `combine` downloads the two dev APKs by name.
+9. Checks 400–409 are in `device-test.md` and `TESTS.md`, all not run. Each check listed in design §13 (7, 281, 282,
+   284, 285, 287–297, 299–302, 360, 361) carries its note, and the `TESTS.md` summary no longer says that emulator
+   checks need the bypass file.
 10. The pull request's CI is green.
 
 ## Out of scope

@@ -51,8 +51,9 @@ been run yet; the pull request lists them for the maintainer.
   - Registration and sign-in succeed after the biometric prompt.
   - The log holds `HardwareKeyStore: accepting a key outside secure hardware (level=0, auth in secure hardware=false);
     insecure build` and `Authenticator: registered … (SOFTWARE)`.
-  - The passkey's detail screen shows the level pill "Software" with a red crossed-out padlock before the label;
-    tapping it opens "This passkey's key is kept in software, outside this phone's StrongBox and TEE, …".
+  - The passkey's detail screen shows the level pill "Software" with a red crossed-out padlock before the label.
+    Tapping it does nothing (no dialog, no ripple), and TalkBack reads it as "Software" without "Tap to learn what
+    this means."; the other pills still open their explanations.
   - A second sign-in increases the sign counter.
 
 - [ ] **403 — The all-zero AAGUID and no attestation.** On API 37 with I, register on webauthn.io with attestation
@@ -66,24 +67,24 @@ been run yet; the pull request lists them for the maintainer.
 - [ ] **404 — A TOTP code in software.** On API 34 and API 37 with I: *Add code* › *Use text instead* with the test
   key `JBSWY3DPEHPK3PXP` (SHA-1, 6 digits, 30 s), confirm, then open the code. **Expected:**
   - The code is saved; the log holds `TotpKeyStore: accepting a key outside secure hardware (level=0, …); insecure
-    build` and `TOTP: imported … into SOFTWARE`.
+    build` at WARN, followed by `TOTP: imported … into SOFTWARE` at INFO.
   - After the prompt, the shown code equals `oathtool --totp -b JBSWY3DPEHPK3PXP` for the same time step.
-  - The code's detail screen shows the level pill "Software" with the red crossed-out padlock; tapping it opens
-    "This code's key is kept in software, …".
+  - The code's detail screen shows the level pill "Software" with the red crossed-out padlock; tapping it does
+    nothing, as in check 402.
 
 - [ ] **405 — "Software" in Hardware capabilities.** With I on API 37, after the probe has finished, open Settings ›
   *Hardware capabilities*. **Expected:**
   - All four rows (Passkeys, Codes (SHA-1), Codes (SHA-256), Codes (SHA-512)) show the red crossed-out padlock and
     "Software"; no row shows "TEE".
   - The log holds one `Probe: TEE … FAILED_FINAL (software key, level=0)` line for each of the four kinds (the
-    insecure build does not stop at the first failure) and four `TeeGate: … the insecure build keeps such keys in
-    software` lines.
+    insecure build does not stop at the first failure) and four `TeeGate: the TEE test failed for ‹kind›; the
+    insecure build tests on` lines.
   - The rows have no tap action. *Retest* runs and the rows show "Software" again.
 
 - [ ] **406 — No way around the gate in the dev builds.** Install D, create
   `/sdcard/Android/data/app.keltkey.dev/files/bypass_tee_gate` with `adb shell "mkdir -p … && touch …"`, and start D;
   then the same with N. **Expected:** both show the TEE gate as the first screen, exactly as check 299 describes; D's
-  log holds no line with "bypass".
+  log holds no line with "bypass". (In `TESTS.md` the short form says "a file of the former bypass file's name".)
 
 - [ ] **407 — German and right to left.** With I in `de-DE`: the notice reads „TESTVERSION ohne Hardware-Schutz der
   Schlüssel“, its button „Weiter“, and the level pill of a software passkey „Software“. With I in `ar`: the notice
