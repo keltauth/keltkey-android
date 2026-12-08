@@ -12,14 +12,18 @@ on:
   # (dependency-verification M18).
   workflow_dispatch:
     inputs:
-      LOGGING:
-        description: "off: also build the dev build without logging and combine both APKs"
-        type: choice
-        # Quoted: YAML 1.1 reads bare on and off as booleans.
-        options: ["on", "off"]
-        default: "on"
+      # Also combines both dev APKs (build-apk-inputs M4, T1).
+      NOLOG:
+        description: "Also build the dev build without logging"
+        type: boolean
+        default: false
       INSECURE:
         description: "also build the insecure test build (accepts software keys; for emulators and broken phones only)"
+        type: boolean
+        default: false
+      # A release APK without logging as ‹APPLICATION_ID›.fakerelease (build-apk-inputs M1, M2, T1).
+      FAKERELEASE:
+        description: "Also build a release build signed with a throwaway key"
         type: boolean
         default: false
 
@@ -207,10 +211,10 @@ jobs:
           if-no-files-found: ignore
 
   # The dev build without logging (release-without-logging M28), in parallel to build: on pushes to the stable branches
-  # and on manual runs with LOGGING off. Never on pull requests. The canary runs only in build, which builds the same
-  # commit in the same run.
+  # and on manual runs with "Also build the dev build without logging" (build-apk-inputs M4). Never on pull requests.
+  # The canary runs only in build, which builds the same commit in the same run.
   build-nolog:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.LOGGING == 'off')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.NOLOG)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -330,6 +334,71 @@ jobs:
             app/build/reports/tests/
             app/build/test-results/
           if-no-files-found: ignore
+
+  # The release build signed with a throwaway key (build-apk-inputs M1–M3, T2–T4): only on a manual run with
+  # FAKERELEASE, never on a push or a pull request. A release APK without logging with the app id
+  # <APPLICATION_ID>.fakerelease, so it never stands in the way of the Play version; its list
+  # <APPLICATION_ID>.fakerelease/ is empty, so it shows the stub. No secret, as every build job (post-build-signing M14):
+  # the key is created in this job and used for nothing else.
+  build-fakerelease:
+    if: github.event_name == 'workflow_dispatch' && inputs.FAKERELEASE
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager; the signing jobs use the same version at its preinstalled path (post-build-signing M15)
+      APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
+
+      # basic, as in build.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+
+      # Fails early, naming every missing variable (fork-ready-builds M14); with the repository's APPLICATION_ID, before
+      # the suffix is added.
+      - name: Check the configuration
+        env:
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+        run: .github/workflows/build-apk/check-config.sh
+
+      # assembleRelease runs checkReleaseVariables and checkReleaseNoLogging; the version is the placeholder of
+      # update-verification-metadata.sh (build-apk-inputs T2). --no-daemon, as in build.
+      - name: Build the release APK
+        env:
+          APPLICATION_ID: ${{ vars.APPLICATION_ID }}.fakerelease
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+          LOGGING: "off"
+          RELEASE_VERSION_CODE: "1"
+          RELEASE_VERSION_NAME: "0.0.0"
+        run: ./gradlew --no-daemon assembleRelease
+
+      # Writes the certificate's SHA-256 to the job summary (build-apk-inputs T3).
+      - name: Sign with a throwaway key
+        env:
+          APPLICATION_ID: ${{ vars.APPLICATION_ID }}.fakerelease
+        run: .github/workflows/build-apk/sign-fakerelease.sh
+
+      # Only the signed APK, with the default retention; combine does not take it (build-apk-inputs T4).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: keltkey-fakerelease-apk
+          path: signed/*.apk
+          if-no-files-found: error
 
   # Signs the developer build of build (post-build-signing M15). With sign-nolog and sign-insecure, the only jobs with
   # the dev key: no checkout, no
