@@ -10,6 +10,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox lub TEE</string>
+    <string name="security_level_software">Oprogramowanie</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey przechowuje klucz dostępu w module StrongBox lub TEE tego telefonu. Klucza dostępu nie można wyeksportować, zsynchronizować ani zapisać w kopii zapasowej. Upewnij się, że zalogujesz się nawet bez tego telefonu, np. aplikacją KeltKey na innym urządzeniu lub fizycznym kluczem bezpieczeństwa.</string>
@@ -96,6 +97,7 @@
     <string name="explain_strongbox">Klucz prywatny tego klucza dostępu jest przechowywany w osobnym układzie zabezpieczeń (StrongBox) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. Wydobycie go wymagałoby na przykład rozszlifowania układu i badania go laserami.</string>
     <string name="explain_tee">Klucz prywatny tego klucza dostępu jest przechowywany w zaufanym środowisku wykonawczym (TEE) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey.</string>
     <string name="explain_unknown_secure">Klucz prywatny tego klucza dostępu jest przechowywany w układzie zabezpieczeń (StrongBox) tego telefonu lub w jego zaufanym środowisku wykonawczym (TEE) i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. KeltKey nie udało się ustalić, które z nich.</string>
+    <string name="explain_software">Klucz prywatny tego klucza dostępu jest przechowywany programowo, poza modułem StrongBox i TEE tego telefonu, ponieważ Android nie przydzielił tej wersji testowej bezpiecznego sprzętu do jego przechowywania. Sprzęt telefonu go nie chroni: każdy, kto przejmie kontrolę nad telefonem, może zdołać go skopiować.</string>
     <string name="explain_attested">Podczas rejestracji tego klucza dostępu %1$s przekazał stronie atestację potwierdzającą, że jego klucz prywatny jest przechowywany w module StrongBox lub TEE tego telefonu i nie można go wyeksportować.</string>
     <string name="explain_attested_via_client">Podczas rejestracji tego klucza dostępu %1$s przekazał przeglądarce atestację potwierdzającą, że jego klucz prywatny jest przechowywany w module StrongBox lub TEE tego telefonu i nie można go wyeksportować. Przeglądarka mogła, ale nie musiała przekazać jej stronie.</string>
     <string name="explain_broken">Ten klucz dostępu nadal widnieje w KeltKey, ale jego klucz prywatny, który był przechowywany w module StrongBox lub TEE telefonu, już nie istnieje, więc nie można się nim już zalogować.</string>
@@ -151,6 +153,7 @@
     <string name="explain_code_strongbox">Klucz tego kodu jest przechowywany w osobnym układzie zabezpieczeń (StrongBox) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. Wydobycie go wymagałoby na przykład rozszlifowania układu i badania go laserami.</string>
     <string name="explain_code_tee">Klucz tego kodu jest przechowywany w zaufanym środowisku wykonawczym (TEE) tego telefonu i nie można go wyeksportować – nie może tego zrobić nawet KeltKey.</string>
     <string name="explain_code_unknown_secure">Klucz tego kodu jest przechowywany w układzie zabezpieczeń (StrongBox) tego telefonu lub w jego zaufanym środowisku wykonawczym (TEE) i nie można go wyeksportować – nie może tego zrobić nawet KeltKey. KeltKey nie udało się ustalić, które z nich.</string>
+    <string name="explain_code_software">Klucz tego kodu jest przechowywany programowo, poza modułem StrongBox i TEE tego telefonu, ponieważ Android nie przydzielił tej wersji testowej bezpiecznego sprzętu do jego przechowywania. Sprzęt telefonu go nie chroni: każdy, kto przejmie kontrolę nad telefonem, może zdołać go skopiować.</string>
     <string name="explain_code_broken">Ten wpis nadal widnieje w KeltKey, ale jego klucz, który był przechowywany w module StrongBox lub TEE telefonu, już nie istnieje, więc KeltKey nie może już wyświetlać jego kodów.</string>
     <string name="explain_code_sha1">Witryna używa SHA-1 do swoich kodów, jak większość witryn. Znane słabości SHA-1 nie mają wpływu na to zastosowanie.</string>
     <string name="explain_code_sha256">Witryna używa SHA-256 do swoich kodów. Jest to algorytm nowszy niż SHA-1, którego używa większość witryn.</string>
@@ -578,4 +581,10 @@
     <string name="settings_notifications_explanation">%1$s potrzebuje powiadomień, aby informować Cię, gdy aplikacja chce klucza dostępu.</string>
     <string name="settings_open_notification_settings">Otwórz ustawienia powiadomień</string>
     <string name="nav_settings_notifications_off">Ustawienia, powiadomienia wyłączone</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">WERSJA TESTOWA bez sprzętowej ochrony kluczy</string>
+    <string name="insecure_notice">Ta wersja aplikacji %1$s służy tylko do testów. Akceptuje też klucze kryptograficzne, które Android przechowuje programowo, poza modułem StrongBox i TEE, na przykład w emulatorze lub na telefonie, którego TEE nie działa. Sprzęt telefonu nie chroni takich kluczy: każdy, kto przejmie kontrolę nad telefonem, może zdołać je skopiować.</string>
+    <string name="insecure_notice_passkeys">Klucze dostępu tej wersji mają AAGUID złożony z samych zer zamiast AAGUID aplikacji %1$s, więc strony nie mogą ich pomylić z kluczami dostępu aplikacji %1$s. Używaj tej wersji tylko z kontami testowymi, nigdy z prawdziwymi.</string>
+    <string name="insecure_notice_continue">Dalej</string>
 </resources>

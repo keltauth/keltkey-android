@@ -12,10 +12,13 @@ object WebAuthn {
 
     /** [AAGUID] as 16 bytes, big-endian most-significant half then least-significant half. */
     val AAGUID_BYTES: ByteArray
-        get() = ByteBuffer.allocate(16)
-            .putLong(AAGUID.mostSignificantBits)
-            .putLong(AAGUID.leastSignificantBits)
-            .array()
+        get() = aaguidBytes(AAGUID)
+
+    /** [uuid] as 16 bytes, big-endian most-significant half then least-significant half (insecure-build T9). */
+    fun aaguidBytes(uuid: UUID): ByteArray = ByteBuffer.allocate(16)
+        .putLong(uuid.mostSignificantBits)
+        .putLong(uuid.leastSignificantBits)
+        .array()
 
     const val COSE_ALG_ES256 = -7
     const val CREDENTIAL_ID_LENGTH = 32

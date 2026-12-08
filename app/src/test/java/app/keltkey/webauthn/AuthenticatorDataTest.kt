@@ -4,6 +4,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.util.UUID
 
 class AuthenticatorDataTest {
     private val rpId = "webauthn.io"
@@ -44,6 +45,13 @@ class AuthenticatorDataTest {
     @Test
     fun aaguidBytesMatchUuid() {
         assertEquals("a3b129e7c506463693aff263c305f1dd", WebAuthn.AAGUID_BYTES.hex())
+    }
+
+    /** insecure-build M4, T9: the insecure build's all-zero AAGUID is sixteen zero bytes. */
+    @Test
+    fun aaguidBytesOfTheAllZeroUuidAreSixteenZeroBytes() {
+        assertArrayEquals(ByteArray(16), WebAuthn.aaguidBytes(UUID(0, 0)))
+        assertArrayEquals(WebAuthn.AAGUID_BYTES, WebAuthn.aaguidBytes(WebAuthn.AAGUID))
     }
 
     @Test

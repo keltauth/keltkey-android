@@ -14,6 +14,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox أو TEE</string>
+    <string name="security_level_software">البرامج</string>
 
     <!-- Provider -->
     <string name="create_entry_description">يحتفظ KeltKey بمفتاح المرور في StrongBox أو TEE في هذا الهاتف. لا يمكن تصدير مفتاح المرور أو مزامنته أو نسخه احتياطيًا. تأكَّد من أنّك تستطيع تسجيل الدخول حتى بدون هذا الهاتف، مثلاً باستخدام KeltKey على جهاز آخر أو باستخدام مفتاح أمان مادي.</string>
@@ -100,6 +101,7 @@
     <string name="explain_strongbox">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في شريحة الأمان المنفصلة في هذا الهاتف (StrongBox)، ولا يمكن تصديره، ولا حتى بواسطة KeltKey. ولإخراجه، سيلزم مثلاً بَرْد الشريحة لفتحها وفحصها بأشعة الليزر.</string>
     <string name="explain_tee">المفتاح الخاص لمفتاح المرور هذا محفوظ في بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف، ولا يمكن تصدير المفتاح، ولا حتى بواسطة KeltKey.</string>
     <string name="explain_unknown_secure">يتم الاحتفاظ بالمفتاح الخاص لمفتاح المرور هذا في شريحة الأمان (StrongBox) في هذا الهاتف أو في بيئة التنفيذ الموثوقة (TEE) فيه، ولا يمكن تصدير المفتاح، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة أيّهما.</string>
+    <string name="explain_software">المفتاح الخاص لمفتاح المرور هذا محفوظ برمجيًا خارج StrongBox وTEE في هذا الهاتف، لأنّ Android لم يمنح هذه النسخة التجريبية مكوّنات آمنة لحفظه. لا تحمي مكوّنات الهاتف هذا المفتاح: فأي شخص يتمكّن من التحكّم في الهاتف قد يستطيع نسخه.</string>
     <string name="explain_attested">عند تسجيل مفتاح المرور هذا، قدَّم %1$s للموقع توثيقًا بأنّ مفتاحه الخاص محفوظ في StrongBox أو TEE في هذا الهاتف ولا يمكن تصديره.</string>
     <string name="explain_attested_via_client">عند تسجيل مفتاح المرور هذا، قدَّم %1$s للمتصفّح توثيقًا بأنّ مفتاحه الخاص محفوظ في StrongBox أو TEE في هذا الهاتف ولا يمكن تصديره. وقد يكون المتصفّح قد مرّر هذا التوثيق إلى الموقع أو لا.</string>
     <string name="explain_broken">لا يزال مفتاح المرور هذا مُدرجًا في KeltKey، لكنّ مفتاحه الخاص، الذي كان محفوظًا في StrongBox أو TEE في الهاتف، لم يعُد موجودًا، لذا لم يعُد بإمكانه تسجيل الدخول.</string>
@@ -161,6 +163,7 @@
     <string name="explain_code_strongbox">يتم الاحتفاظ بمفتاح هذا الرمز في شريحة الأمان المنفصلة في هذا الهاتف (StrongBox)، ولا يمكن تصديره، ولا حتى بواسطة KeltKey. ولإخراجه، سيلزم مثلاً بَرْد الشريحة لفتحها وفحصها بأشعة الليزر.</string>
     <string name="explain_code_tee">مفتاح هذا الرمز محفوظ في بيئة التنفيذ الموثوقة (TEE) في هذا الهاتف، ولا يمكن تصدير المفتاح، ولا حتى بواسطة KeltKey.</string>
     <string name="explain_code_unknown_secure">يتم الاحتفاظ بمفتاح هذا الرمز في شريحة الأمان (StrongBox) في هذا الهاتف أو في بيئة التنفيذ الموثوقة (TEE) فيه، ولا يمكن تصدير المفتاح، ولا حتى بواسطة KeltKey. لم يتمكّن KeltKey من معرفة أيّهما.</string>
+    <string name="explain_code_software">مفتاح هذا الرمز محفوظ برمجيًا خارج StrongBox وTEE في هذا الهاتف، لأنّ Android لم يمنح هذه النسخة التجريبية مكوّنات آمنة لحفظه. لا تحمي مكوّنات الهاتف هذا المفتاح: فأي شخص يتمكّن من التحكّم في الهاتف قد يستطيع نسخه.</string>
     <string name="explain_code_broken">لا يزال هذا الإدخال مُدرجًا في KeltKey، لكنّ مفتاحه، الذي كان محفوظًا في StrongBox أو TEE في الهاتف، لم يعُد موجودًا، لذا لم يعُد بإمكان KeltKey عرض رموز هذا الإدخال.</string>
     <string name="explain_code_sha1">يستخدم الموقع SHA-1 لرموزه، مثل معظم المواقع. ولا تؤثر نقاط الضعف المعروفة في SHA-1 على هذا الاستخدام.</string>
     <string name="explain_code_sha256">يستخدم الموقع SHA-256 لرموزه، وهي خوارزمية أحدث من SHA-1 التي تستخدمها معظم المواقع.</string>
@@ -622,4 +625,10 @@
     <string name="settings_notifications_explanation">يحتاج %1$s إلى الإشعارات حتى يتمكّن من إعلامك عندما يطلب تطبيق مفتاح مرور.</string>
     <string name="settings_open_notification_settings">فتح إعدادات الإشعارات</string>
     <string name="nav_settings_notifications_off">الإعدادات، الإشعارات متوقّفة</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">نسخة تجريبية بلا حماية للمفاتيح بمكوّنات الهاتف</string>
+    <string name="insecure_notice">هذه النسخة من %1$s مخصّصة للاختبار فقط. وهي تقبل أيضًا المفاتيح التي يحفظها Android برمجيًا خارج StrongBox وTEE، على سبيل المثال في محاكي أو في هاتف لا تعمل فيه بيئة TEE. لا تحمي مكوّنات الهاتف هذه المفاتيح: فأي شخص يتمكّن من التحكّم في الهاتف قد يستطيع نسخها.</string>
+    <string name="insecure_notice_passkeys">تستخدم مفاتيح المرور في هذه النسخة معرّف AAGUID المكوّن من أصفار فقط بدلاً من معرّف %1$s، لذا لا يمكن للمواقع الإلكترونية أن تظنّها مفاتيح مرور من %1$s. استخدِم هذه النسخة مع حسابات الاختبار فقط، ولا تستخدمها أبدًا مع حسابات حقيقية.</string>
+    <string name="insecure_notice_continue">متابعة</string>
 </resources>

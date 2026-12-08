@@ -11,6 +11,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox 또는 TEE</string>
+    <string name="security_level_software">소프트웨어</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey는 패스키를 이 휴대전화의 StrongBox 또는 TEE에 보관합니다. 패스키는 내보내기, 동기화, 백업할 수 없습니다. 예를 들어 다른 기기의 KeltKey 또는 물리적 보안 키를 사용하여 이 휴대전화 없이도 로그인할 수 있도록 하세요.</string>
@@ -97,6 +98,7 @@
     <string name="explain_strongbox">이 패스키의 비공개 키는 이 휴대전화의 별도 보안 칩(StrongBox)에 보관되며 내보낼 수 없습니다. KeltKey도 내보낼 수 없습니다. 키를 꺼내려면 칩을 갈아서 열고 레이저로 살펴보는 정도의 작업이 필요합니다.</string>
     <string name="explain_tee">이 패스키의 비공개 키는 이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)에 보관되며 내보낼 수 없습니다. KeltKey도 내보낼 수 없습니다.</string>
     <string name="explain_unknown_secure">이 패스키의 비공개 키는 이 휴대전화의 보안 칩(StrongBox) 또는 신뢰할 수 있는 실행 환경(TEE)에 보관되며 내보낼 수 없습니다. KeltKey도 내보낼 수 없습니다. KeltKey에서 둘 중 어느 것인지 확인할 수 없었습니다.</string>
+    <string name="explain_software">이 패스키의 비공개 키는 이 휴대전화의 StrongBox와 TEE 밖의 소프트웨어에 보관됩니다. Android에서 이 테스트 버전에 이 키를 위한 보안 하드웨어를 제공하지 않았기 때문입니다. 휴대전화의 하드웨어는 이 키를 보호하지 않으므로 휴대전화를 장악한 사람은 누구나 이 키를 복사할 수도 있습니다.</string>
     <string name="explain_attested">이 패스키가 등록될 때 %1$s에서 비공개 키가 이 휴대전화의 StrongBox 또는 TEE에 보관되며 내보낼 수 없음을 사이트에 증명했습니다.</string>
     <string name="explain_attested_via_client">이 패스키가 등록될 때 %1$s에서 비공개 키가 이 휴대전화의 StrongBox 또는 TEE에 보관되며 내보낼 수 없음을 브라우저에 증명했습니다. 브라우저에서 이를 사이트에 전달했는지는 알 수 없습니다.</string>
     <string name="explain_broken">이 패스키는 KeltKey에 계속 표시되지만 휴대전화의 StrongBox 또는 TEE에 보관되던 비공개 키가 없어졌으므로 더 이상 로그인할 수 없습니다.</string>
@@ -143,6 +145,7 @@
     <string name="explain_code_strongbox">이 코드의 키는 이 휴대전화의 별도 보안 칩(StrongBox)에 보관되며 내보낼 수 없습니다. KeltKey도 내보낼 수 없습니다. 키를 꺼내려면 칩을 갈아서 열고 레이저로 살펴보는 정도의 작업이 필요합니다.</string>
     <string name="explain_code_tee">이 코드의 키는 이 휴대전화의 신뢰할 수 있는 실행 환경(TEE)에 보관되며 내보낼 수 없습니다. KeltKey도 내보낼 수 없습니다.</string>
     <string name="explain_code_unknown_secure">이 코드의 키는 이 휴대전화의 보안 칩(StrongBox) 또는 신뢰할 수 있는 실행 환경(TEE)에 보관되며 내보낼 수 없습니다. KeltKey도 내보낼 수 없습니다. KeltKey에서 둘 중 어느 것인지 확인할 수 없었습니다.</string>
+    <string name="explain_code_software">이 코드의 키는 이 휴대전화의 StrongBox와 TEE 밖의 소프트웨어에 보관됩니다. Android에서 이 테스트 버전에 이 키를 위한 보안 하드웨어를 제공하지 않았기 때문입니다. 휴대전화의 하드웨어는 이 키를 보호하지 않으므로 휴대전화를 장악한 사람은 누구나 이 키를 복사할 수도 있습니다.</string>
     <string name="explain_code_broken">이 항목은 KeltKey에 계속 표시되지만 휴대전화의 StrongBox 또는 TEE에 보관되던 키가 없어졌으므로 KeltKey에서 더 이상 이 항목의 코드를 표시할 수 없습니다.</string>
     <string name="explain_code_sha1">이 사이트는 대부분의 사이트처럼 코드에 SHA-1을 사용합니다. SHA-1의 알려진 약점은 이 용도에 영향을 주지 않습니다.</string>
     <string name="explain_code_sha256">이 사이트는 코드에 SHA-256을 사용합니다. 이는 대부분의 사이트가 사용하는 SHA-1보다 새로운 알고리즘입니다.</string>
@@ -519,4 +522,10 @@
     <string name="settings_notifications_explanation">%1$s에서 앱의 패스키 요청을 알려 드리려면 알림이 필요합니다.</string>
     <string name="settings_open_notification_settings">알림 설정 열기</string>
     <string name="nav_settings_notifications_off">설정, 알림 사용 중지됨</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">테스트 버전: 하드웨어 키 보호 없음</string>
+    <string name="insecure_notice">이 %1$s 버전은 테스트 전용입니다. Android에서 StrongBox와 TEE 밖의 소프트웨어에 보관하는 키도 허용합니다(예: 에뮬레이터 또는 TEE가 작동하지 않는 휴대전화). 휴대전화의 하드웨어는 이러한 키를 보호하지 않으므로 휴대전화를 장악한 사람은 누구나 키를 복사할 수도 있습니다.</string>
+    <string name="insecure_notice_passkeys">이 버전의 패스키에는 %1$s의 AAGUID 대신 모두 0으로 된 AAGUID가 사용되므로 사이트에서 이 패스키를 %1$s의 패스키로 오인할 수 없습니다. 이 버전은 테스트 계정에만 사용하고 실제 계정에는 절대 사용하지 마세요.</string>
+    <string name="insecure_notice_continue">계속</string>
 </resources>

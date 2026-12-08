@@ -11,6 +11,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox hoặc TEE</string>
+    <string name="security_level_software">Phần mềm</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey giữ khoá truy cập trong StrongBox hoặc TEE của điện thoại này. Khoá truy cập không thể xuất, đồng bộ hoá hay sao lưu. Hãy đảm bảo bạn vẫn có thể đăng nhập ngay cả khi không có điện thoại này, ví dụ bằng KeltKey trên thiết bị khác hoặc bằng khoá bảo mật vật lý.</string>
@@ -97,6 +98,7 @@
     <string name="explain_strongbox">Khoá riêng tư của khoá truy cập này được giữ trong chip bảo mật riêng biệt (StrongBox) của điện thoại này và không thể xuất ra, ngay cả KeltKey cũng không thể. Muốn lấy khoá ra thì phải làm những việc như mài mở con chip và dò bằng tia laser.</string>
     <string name="explain_tee">Khoá riêng tư của khoá truy cập này được giữ trong môi trường thực thi đáng tin cậy (TEE) của điện thoại này và không thể xuất ra, ngay cả KeltKey cũng không thể.</string>
     <string name="explain_unknown_secure">Khoá riêng tư của khoá truy cập này được giữ trong chip bảo mật (StrongBox) của điện thoại này hoặc trong môi trường thực thi đáng tin cậy (TEE) của điện thoại và không thể xuất ra, ngay cả KeltKey cũng không thể. KeltKey không xác định được là loại nào.</string>
+    <string name="explain_software">Khoá riêng tư của khoá truy cập này được giữ bằng phần mềm, bên ngoài StrongBox và TEE của điện thoại này, vì Android không cung cấp phần cứng bảo mật cho khoá này trong phiên bản thử nghiệm này. Phần cứng của điện thoại không bảo vệ khoá này: bất kỳ ai giành được quyền kiểm soát điện thoại đều có thể sao chép khoá này.</string>
     <string name="explain_attested">Khi khoá truy cập này được đăng ký, %1$s đã chứng thực với trang web rằng khoá riêng tư của nó được giữ trong StrongBox hoặc TEE của điện thoại này và không thể xuất ra.</string>
     <string name="explain_attested_via_client">Khi khoá truy cập này được đăng ký, %1$s đã chứng thực với trình duyệt rằng khoá riêng tư của nó được giữ trong StrongBox hoặc TEE của điện thoại này và không thể xuất ra. Trình duyệt có thể đã hoặc chưa chuyển thông tin này cho trang web.</string>
     <string name="explain_broken">Khoá truy cập này vẫn có trong danh sách của KeltKey, nhưng khoá riêng tư của nó, vốn được giữ trong StrongBox hoặc TEE của điện thoại, không còn nữa, nên không thể dùng để đăng nhập được nữa.</string>
@@ -143,6 +145,7 @@
     <string name="explain_code_strongbox">Khoá của mã này được giữ trong chip bảo mật riêng biệt (StrongBox) của điện thoại này và không thể xuất ra, ngay cả KeltKey cũng không thể. Muốn lấy khoá ra thì phải làm những việc như mài mở con chip và dò bằng tia laser.</string>
     <string name="explain_code_tee">Khoá của mã này được giữ trong môi trường thực thi đáng tin cậy (TEE) của điện thoại này và không thể xuất ra, ngay cả KeltKey cũng không thể.</string>
     <string name="explain_code_unknown_secure">Khoá của mã này được giữ trong chip bảo mật (StrongBox) của điện thoại này hoặc trong môi trường thực thi đáng tin cậy (TEE) của điện thoại và không thể xuất ra, ngay cả KeltKey cũng không thể. KeltKey không xác định được là loại nào.</string>
+    <string name="explain_code_software">Khoá của mã này được giữ bằng phần mềm, bên ngoài StrongBox và TEE của điện thoại này, vì Android không cung cấp phần cứng bảo mật cho khoá này trong phiên bản thử nghiệm này. Phần cứng của điện thoại không bảo vệ khoá này: bất kỳ ai giành được quyền kiểm soát điện thoại đều có thể sao chép khoá này.</string>
     <string name="explain_code_broken">Mục này vẫn có trong danh sách của KeltKey, nhưng khoá của nó, vốn được giữ trong StrongBox hoặc TEE của điện thoại, không còn nữa, nên KeltKey không thể hiển thị mã của mục này được nữa.</string>
     <string name="explain_code_sha1">Trang web này dùng SHA-1 cho các mã của mình, như hầu hết các trang web. Những điểm yếu đã biết của SHA-1 không ảnh hưởng đến cách dùng này.</string>
     <string name="explain_code_sha256">Trang web này dùng SHA-256 cho các mã của mình. Thuật toán này mới hơn SHA-1, thuật toán mà hầu hết các trang web sử dụng.</string>
@@ -519,4 +522,10 @@
     <string name="settings_notifications_explanation">%1$s cần quyền thông báo để có thể báo cho bạn khi có ứng dụng muốn dùng khoá truy cập.</string>
     <string name="settings_open_notification_settings">Mở cài đặt thông báo</string>
     <string name="nav_settings_notifications_off">Cài đặt, thông báo đang tắt</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">PHIÊN BẢN THỬ NGHIỆM không có tính năng bảo vệ khoá bằng phần cứng</string>
+    <string name="insecure_notice">Phiên bản %1$s này chỉ dành cho việc thử nghiệm. Phiên bản này cũng chấp nhận các khoá mà Android giữ bằng phần mềm, bên ngoài StrongBox và TEE, chẳng hạn như trên trình mô phỏng hoặc trên điện thoại có TEE không hoạt động. Phần cứng của điện thoại không bảo vệ các khoá như vậy: bất kỳ ai giành được quyền kiểm soát điện thoại đều có thể sao chép các khoá đó.</string>
+    <string name="insecure_notice_passkeys">Khoá truy cập của phiên bản này có AAGUID toàn số 0 thay vì AAGUID của %1$s, nên các trang web không thể nhầm chúng là khoá truy cập của %1$s. Hãy chỉ dùng phiên bản này với tài khoản thử nghiệm, không bao giờ dùng với tài khoản thật.</string>
+    <string name="insecure_notice_continue">Tiếp tục</string>
 </resources>

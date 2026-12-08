@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import app.keltkey.R
 import app.keltkey.data.AttestationTag
 import app.keltkey.data.scheduledDeletion
+import app.keltkey.keystore.SecurityLevel
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
@@ -238,6 +239,19 @@ private fun Pills(item: CredentialItem, countdownWords: String?, texts: EntryTex
             AssistChip(
                 onClick = { onExplain(PillExplanation.of(e.securityLevel)) },
                 label = { Text(levelLabel) },
+                // insecure-build M6, T10: a key in software shows the crossed-out padlock in the error colour.
+                leadingIcon = if (e.securityLevel == SecurityLevel.SOFTWARE) {
+                    {
+                        Icon(
+                            painterResource(R.drawable.ic_no_encryption),
+                            contentDescription = null,
+                            Modifier.size(AssistChipDefaults.IconSize),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                } else {
+                    null
+                },
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .semantics(mergeDescendants = true) { contentDescription = levelDesc },

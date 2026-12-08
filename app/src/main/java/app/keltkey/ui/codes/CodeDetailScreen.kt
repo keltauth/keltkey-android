@@ -28,6 +28,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -44,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -257,7 +259,13 @@ fun CodeDetailScreen(
 private fun Pills(item: CodeItem, countdownWords: String?, onExplain: (PillExplanation) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (item.hasKey) {
-            Pill(PillExplanation.ofCode(item.entity.securityLevel), error = false, onExplain)
+            val level = PillExplanation.ofCode(item.entity.securityLevel)
+            if (level == PillExplanation.CODE_SOFTWARE) {
+                // insecure-build M6, T10: a key in software shows the crossed-out padlock in the error colour.
+                Pill(level, error = false, onExplain, icon = R.drawable.ic_no_encryption, iconTint = MaterialTheme.colorScheme.error)
+            } else {
+                Pill(level, error = false, onExplain)
+            }
         } else {
             Pill(PillExplanation.CODE_BROKEN, error = true, onExplain)
         }
@@ -270,17 +278,31 @@ private fun Pills(item: CodeItem, countdownWords: String?, onExplain: (PillExpla
 
 /**
  * One pill: its title as the label, `code_pill_a11y` for TalkBack, error colours for *Broken*. [icon], if
- * set, leads the label, so the icon after the name is explained by the word next to it (M46).
+ * set, leads the label, so the icon after the name is explained by the word next to it (M46); [iconTint], if
+ * set, colours it (insecure-build T10), else it takes the chip's content colour.
  */
 @Composable
-private fun Pill(state: PillExplanation, error: Boolean, onExplain: (PillExplanation) -> Unit, @DrawableRes icon: Int? = null) {
+private fun Pill(
+    state: PillExplanation,
+    error: Boolean,
+    onExplain: (PillExplanation) -> Unit,
+    @DrawableRes icon: Int? = null,
+    iconTint: Color? = null,
+) {
     val label = stringResource(state.title)
     val desc = stringResource(CODE_TEXTS.pillA11y, label)
     AssistChip(
         onClick = { onExplain(state) },
         label = { Text(label) },
         leadingIcon = icon?.let {
-            { Icon(painterResource(it), contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) }
+            {
+                Icon(
+                    painterResource(it),
+                    contentDescription = null,
+                    Modifier.size(AssistChipDefaults.IconSize),
+                    tint = iconTint ?: LocalContentColor.current,
+                )
+            }
         },
         colors = if (error) {
             AssistChipDefaults.assistChipColors(

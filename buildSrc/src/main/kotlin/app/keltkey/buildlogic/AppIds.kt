@@ -35,3 +35,19 @@ fun keyLessApplicationId(khash7: String, prNumber: String?): String =
 /** The name of a key-less build: "‹product› PR #‹n›" or "‹product› ‹khash7›". */
 fun keyLessAppName(productName: String, khash7: String, prNumber: String?): String =
     if (prNumber != null) "$productName PR #$prNumber" else "$productName $khash7"
+
+/**
+ * The app id of an insecure build (insecure-build M2, T5): the dev build's app id of the same build kind with
+ * `.insecure` appended, so it never installs over another build: `‹APPLICATION_ID›.dev.insecure` for a developer
+ * build, `localhost.keltkey[.pr‹n›].k‹khash7›.insecure` for a key-less one.
+ */
+fun insecureApplicationId(devApplicationId: String): String = "$devApplicationId.insecure"
+
+/**
+ * The name of an insecure build (insecure-build M24): "Insecure ‹product›" without a key hash (the developer build),
+ * "Insecure ‹product› PR #‹n›" for a key-less pull request build, else "Insecure ‹product› ‹khash7›".
+ */
+fun insecureAppName(productName: String, khash7: String?, prNumber: String?): String = when {
+    khash7 == null -> "Insecure $productName"
+    else -> "Insecure " + keyLessAppName(productName, khash7, prNumber)
+}

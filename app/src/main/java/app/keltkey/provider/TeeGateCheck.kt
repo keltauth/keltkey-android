@@ -9,6 +9,6 @@ import app.keltkey.keystore.TeeGateState
 
 /** tee-hardware-gate M5, T9: waits for a decided TEE gate; throws TeeUnavailable while it is closed. */
 suspend fun requireTeeGate(gate: TeeGate) {
-    val state = withContext(Dispatchers.IO) { gate.awaitDecided(gate.bypassed()) }
+    val state = withContext(Dispatchers.IO) { gate.awaitDecided() }
     if (state == TeeGateState.CLOSED) throw AuthenticatorException(Reason.TeeUnavailable, "TEE gate closed")
 }

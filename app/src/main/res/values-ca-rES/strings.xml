@@ -9,6 +9,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox o TEE</string>
+    <string name="security_level_software">Programari</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey desa la clau d’accés al StrongBox o al TEE d’aquest telèfon. No es pot exportar, sincronitzar ni incloure en una còpia de seguretat. Assegura’t de poder iniciar la sessió fins i tot sense aquest telèfon, per exemple, amb KeltKey en un altre dispositiu o amb una clau de seguretat física.</string>
@@ -95,6 +96,7 @@
     <string name="explain_strongbox">La clau privada d’aquesta clau d’accés es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho. Per extreure-la caldria, per exemple, obrir el xip polint-lo i sondejar-lo amb làsers.</string>
     <string name="explain_tee">La clau privada d’aquesta clau d’accés es desa a l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho.</string>
     <string name="explain_unknown_secure">La clau privada d’aquesta clau d’accés es desa al xip de seguretat (StrongBox) d’aquest telèfon o al seu entorn d’execució de confiança (TEE) i no es pot exportar; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin dels dos.</string>
+    <string name="explain_software">La clau privada d’aquesta clau d’accés es desa per programari, fora del StrongBox i del TEE d’aquest telèfon, perquè Android no ha donat a aquesta versió de prova maquinari segur per a ella. El maquinari del telèfon no la protegeix: qualsevol persona que aconsegueixi el control del telèfon podria copiar-la.</string>
     <string name="explain_attested">Quan es va registrar aquesta clau d’accés, %1$s va atestar davant del lloc web que la seva clau privada es desa al StrongBox o al TEE d’aquest telèfon i que no es pot exportar.</string>
     <string name="explain_attested_via_client">Quan es va registrar aquesta clau d’accés, %1$s va atestar davant del navegador que la seva clau privada es desa al StrongBox o al TEE d’aquest telèfon i que no es pot exportar. És possible que el navegador ho hagi transmès al lloc web o no.</string>
     <string name="explain_broken">Aquesta clau d’accés encara apareix a KeltKey, però la seva clau privada, que estava desada al StrongBox o al TEE del telèfon, ja no existeix, de manera que ja no es pot utilitzar per iniciar la sessió.</string>
@@ -147,6 +149,7 @@
     <string name="explain_code_strongbox">La clau d’aquest codi es desa al xip de seguretat independent (StrongBox) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho. Per extreure-la caldria, per exemple, obrir el xip polint-lo i sondejar-lo amb làsers.</string>
     <string name="explain_code_tee">La clau d’aquest codi es desa a l’entorn d’execució de confiança (TEE) d’aquest telèfon i no es pot exportar; ni tan sols KeltKey pot fer-ho.</string>
     <string name="explain_code_unknown_secure">La clau d’aquest codi es desa al xip de seguretat (StrongBox) d’aquest telèfon o al seu entorn d’execució de confiança (TEE) i no es pot exportar; ni tan sols KeltKey pot fer-ho. KeltKey no ha pogut determinar quin dels dos.</string>
+    <string name="explain_code_software">La clau d’aquest codi es desa per programari, fora del StrongBox i del TEE d’aquest telèfon, perquè Android no ha donat a aquesta versió de prova maquinari segur per a ella. El maquinari del telèfon no la protegeix: qualsevol persona que aconsegueixi el control del telèfon podria copiar-la.</string>
     <string name="explain_code_broken">Aquesta entrada encara apareix a KeltKey, però la seva clau, que estava desada al StrongBox o al TEE del telèfon, ja no existeix, de manera que KeltKey ja no en pot mostrar els codis.</string>
     <string name="explain_code_sha1">El lloc web fa servir SHA-1 per als seus codis, com la majoria de llocs web. Els punts febles coneguts de SHA-1 no afecten aquest ús.</string>
     <string name="explain_code_sha256">El lloc web fa servir SHA-256 per als seus codis. És més recent que SHA-1, que fan servir la majoria de llocs web.</string>
@@ -557,4 +560,10 @@
     <string name="settings_notifications_explanation">%1$s necessita les notificacions per poder avisar-te quan una aplicació demani una clau d’accés.</string>
     <string name="settings_open_notification_settings">Obre la configuració de notificacions</string>
     <string name="nav_settings_notifications_off">Configuració, notificacions desactivades</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">VERSIÓ DE PROVA sense protecció de les claus per maquinari</string>
+    <string name="insecure_notice">Aquesta versió de %1$s només és per a proves. També accepta claus que Android desa per programari, fora del StrongBox i del TEE, per exemple en un emulador o en un telèfon el TEE del qual no funciona. El maquinari del telèfon no protegeix aquestes claus: qualsevol persona que aconsegueixi el control del telèfon podria copiar-les.</string>
+    <string name="insecure_notice_passkeys">Les claus d’accés d’aquesta versió tenen l’AAGUID format només per zeros en lloc del de %1$s, de manera que els llocs web no les poden confondre amb claus d’accés de %1$s. Fes servir aquesta versió només amb comptes de prova, mai amb comptes reals.</string>
+    <string name="insecure_notice_continue">Continua</string>
 </resources>

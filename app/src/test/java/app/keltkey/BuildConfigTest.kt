@@ -10,7 +10,7 @@ import java.io.File
  * in (fork-ready-builds design §9): the developer values as given after trimming (signed-build-policy M11), the list of
  * `‹APPLICATION_ID›.dev/` for a developer build and none for a key-less build (post-build-signing M4, T7), the key hash
  * of a key-less build (fork-ready-builds M8), the build id of signed-build-policy M19, and `LOGGING` of
- * release-without-logging T2.
+ * release-without-logging T2. In the insecure build `POLICY_CERTIFICATES` is always empty (insecure-build M8, T5).
  */
 class BuildConfigTest {
 
@@ -28,7 +28,8 @@ class BuildConfigTest {
 
     @Test
     fun policyCertificatesAreTheDevListOfADeveloperBuild() {
-        if (!developerBuild) {
+        // insecure-build M8, T5: the insecure build never has a list, whatever folders exist.
+        if (BuildConfig.BUILD_TYPE == "insecure" || !developerBuild) {
             assertEquals("", BuildConfig.POLICY_CERTIFICATES)
             return
         }
@@ -59,7 +60,7 @@ class BuildConfigTest {
         }
     }
 
-    /** Unit tests run only on the dev build with logging (release-without-logging M24, T2). */
+    /** Unit tests run only on the dev build with logging and the insecure build (release-without-logging M24, T2; insecure-build M2). */
     @Test
     fun loggingIsOnInDevUnitTests() {
         assertTrue("BuildConfig.LOGGING", BuildConfig.LOGGING)

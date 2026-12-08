@@ -10,6 +10,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox または TEE</string>
+    <string name="security_level_software">ソフトウェア</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey は、パスキーをこのスマートフォンの StrongBox または TEE に保管します。パスキーはエクスポート、同期、バックアップできません。たとえば別のデバイスの KeltKey や物理的なセキュリティ キーを使って、このスマートフォンがなくてもログインできるようにしてください。</string>
@@ -96,6 +97,7 @@
     <string name="explain_strongbox">このパスキーの秘密鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、エクスポートすることはできません（KeltKey でもできません）。鍵を取り出すには、チップを削って開き、レーザーで探るといった作業が必要になります。</string>
     <string name="explain_tee">このパスキーの秘密鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、エクスポートすることはできません（KeltKey でもできません）。</string>
     <string name="explain_unknown_secure">このパスキーの秘密鍵は、このスマートフォンのセキュリティ チップ（StrongBox）またはその Trusted Execution Environment（TEE）に保管されており、エクスポートすることはできません（KeltKey でもできません）。KeltKey はどちらかを判別できませんでした。</string>
+    <string name="explain_software">このパスキーの秘密鍵は、このスマートフォンの StrongBox と TEE の外で、ソフトウェアに保管されています。Android がこのテスト版に、この鍵用の安全なハードウェアを割り当てなかったためです。スマートフォンのハードウェアはこの鍵を保護しないため、スマートフォンを乗っ取った人がこの鍵をコピーできるおそれがあります。</string>
     <string name="explain_attested">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの StrongBox または TEE に保管されていてエクスポートできないことをサイトに証明しました。</string>
     <string name="explain_attested_via_client">このパスキーが登録されたとき、%1$s は、その秘密鍵がこのスマートフォンの StrongBox または TEE に保管されていてエクスポートできないことをブラウザに証明しました。ブラウザがこれをサイトに渡したかどうかはわかりません。</string>
     <string name="explain_broken">このパスキーは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE に保管されていた秘密鍵がなくなっているため、ログインには使用できなくなりました。</string>
@@ -142,6 +144,7 @@
     <string name="explain_code_strongbox">このコードの鍵は、このスマートフォンの独立したセキュリティ チップ（StrongBox）に保管されており、エクスポートすることはできません（KeltKey でもできません）。鍵を取り出すには、チップを削って開き、レーザーで探るといった作業が必要になります。</string>
     <string name="explain_code_tee">このコードの鍵は、このスマートフォンの Trusted Execution Environment（TEE）に保管されており、エクスポートすることはできません（KeltKey でもできません）。</string>
     <string name="explain_code_unknown_secure">このコードの鍵は、このスマートフォンのセキュリティ チップ（StrongBox）またはその Trusted Execution Environment（TEE）に保管されており、エクスポートすることはできません（KeltKey でもできません）。KeltKey はどちらかを判別できませんでした。</string>
+    <string name="explain_code_software">このコードの鍵は、このスマートフォンの StrongBox と TEE の外で、ソフトウェアに保管されています。Android がこのテスト版に、この鍵用の安全なハードウェアを割り当てなかったためです。スマートフォンのハードウェアはこの鍵を保護しないため、スマートフォンを乗っ取った人がこの鍵をコピーできるおそれがあります。</string>
     <string name="explain_code_broken">このエントリは KeltKey に表示されたままですが、スマートフォンの StrongBox または TEE に保管されていた鍵がなくなっているため、KeltKey ではこのエントリのコードを表示できなくなりました。</string>
     <string name="explain_code_sha1">このサイトは、多くのサイトと同じく SHA-1 でコードを生成しています。SHA-1 の既知の弱点は、この用途には影響しません。</string>
     <string name="explain_code_sha256">このサイトは SHA-256 でコードを生成しています。これは、多くのサイトが使う SHA-1 より新しいアルゴリズムです。</string>
@@ -518,4 +521,10 @@
     <string name="settings_notifications_explanation">%1$s は、アプリがパスキーを求めたときにお知らせするために通知を必要とします。</string>
     <string name="settings_open_notification_settings">通知設定を開く</string>
     <string name="nav_settings_notifications_off">設定、通知は無効になっています</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">テスト版：ハードウェアによる鍵の保護なし</string>
+    <string name="insecure_notice">このバージョンの %1$s はテスト専用です。Android が StrongBox と TEE の外でソフトウェアに保管する鍵も受け入れます（エミュレーターや、TEE が動作しないスマートフォンなど）。スマートフォンのハードウェアはこのような鍵を保護しないため、スマートフォンを乗っ取った人がその鍵をコピーできるおそれがあります。</string>
+    <string name="insecure_notice_passkeys">このバージョンのパスキーには、%1$s の AAGUID ではなく、すべてゼロの AAGUID が付いているため、サイトがこれらを %1$s のパスキーと見なすことはできません。このバージョンはテスト用のアカウントでのみ使用し、実際のアカウントでは使用しないでください。</string>
+    <string name="insecure_notice_continue">続行</string>
 </resources>

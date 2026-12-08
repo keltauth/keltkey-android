@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -36,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -111,6 +113,8 @@ fun SettingsScreen(
     /** The StrongBox state of each key kind (strongbox-self-test R7.1). */
     capabilities: Map<KeyKind, StrongBoxState>,
     probeRunning: Boolean,
+    /** The kinds whose TEE test key Keystore put into software in this process (insecure-build M6, T10). */
+    softwareKinds: Set<KeyKind>,
     onRetest: () -> Unit,
     hardwareExplained: Boolean,
     onToggleHardwareExplained: () -> Unit,
@@ -241,14 +245,27 @@ fun SettingsScreen(
                     KeyKind.HMAC_SHA512 to stringResource(R.string.hardware_kind_codes, stringResource(R.string.algorithm_sha512)),
                 )
                 kinds.forEach { (kind, label) ->
-                    val state = when (capabilities[kind] ?: StrongBoxState.UNKNOWN) {
-                        // Where new keys of this kind go, so no state reads as if the kind did not work.
-                        StrongBoxState.SUPPORTED -> R.string.security_level_strongbox
-                        StrongBoxState.NOT_SUPPORTED -> R.string.security_level_tee
-                        StrongBoxState.UNKNOWN -> if (probeRunning) R.string.hardware_state_testing else R.string.hardware_state_unknown
+                    // Where new keys of this kind go, so no state reads as if the kind did not work.
+                    val shown = capabilityShown(capabilities[kind] ?: StrongBoxState.UNKNOWN, kind in softwareKinds, probeRunning)
+                    val state = when (shown) {
+                        CapabilityShown.STRONGBOX -> R.string.security_level_strongbox
+                        CapabilityShown.TEE -> R.string.security_level_tee
+                        CapabilityShown.SOFTWARE -> R.string.security_level_software
+                        CapabilityShown.TESTING -> R.string.hardware_state_testing
+                        CapabilityShown.UNKNOWN -> R.string.hardware_state_unknown
                     }
                     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
                         Text(label, Modifier.weight(1f))
+                        if (shown == CapabilityShown.SOFTWARE) {
+                            // insecure-build M6, T10: the crossed-out padlock in the error colour; no tap action (M18).
+                            Icon(
+                                painterResource(R.drawable.ic_no_encryption),
+                                contentDescription = null,
+                                Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                            Spacer(Modifier.width(4.dp))
+                        }
                         Text(stringResource(state))
                     }
                 }

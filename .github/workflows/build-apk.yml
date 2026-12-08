@@ -18,6 +18,10 @@ on:
         # Quoted: YAML 1.1 reads bare on and off as booleans.
         options: ["on", "off"]
         default: "on"
+      INSECURE:
+        description: "also build the insecure test build (accepts software keys; for emulators and broken phones only)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,8 +32,8 @@ concurrency:
 
 jobs:
   # No build job references a secret (post-build-signing M14): Gradle, its plugins and the cache never run where the
-  # dev key is. Only the signing jobs sign and sign-nolog get the four KELTKEY_DEV_* secrets (post-build-signing
-  # M15). GitHub decides which run gets them (dependency-verification M15): a pull_request run from a fork gets none
+  # dev key is. Only the signing jobs sign, sign-nolog and sign-insecure get the four KELTKEY_DEV_* secrets
+  # (post-build-signing M15; insecure-build M14). GitHub decides which run gets them (dependency-verification M15): a pull_request run from a fork gets none
   # and no variables, also after approval and on a re-run; a run Dependabot triggers gets only Dependabot secrets, and
   # that store stays empty. A run the maintainer triggers on a Dependabot pull request gets the dev key in its signing
   # jobs (dependency-verification M16); a re-run keeps the privileges of the run's original actor. vars.APPLICATION_ID
@@ -264,7 +268,71 @@ jobs:
           path: app/build/reports/checkDevNoLogging.txt
           if-no-files-found: ignore
 
-  # Signs the developer build of build (post-build-signing M15). The only jobs with the dev key: no checkout, no
+  # The insecure test build (insecure-build M2, M10, T13): only on a manual run with INSECURE, never on a push or a
+  # pull request. No secret, as every build job (post-build-signing M14).
+  build-insecure:
+    if: github.event_name == 'workflow_dispatch' && inputs.INSECURE
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager; the signing jobs use the same version at its preinstalled path (post-build-signing M15)
+      APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
+
+      # basic, as in build.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+
+      # Fails early, naming every missing variable (fork-ready-builds M14); so the job always builds the developer build.
+      - name: Check the configuration
+        env:
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+        run: .github/workflows/build-apk/check-config.sh
+
+      # The insecure build always writes log messages (insecure-build M2, T4); --no-daemon, as in build.
+      - name: Build, test and lint the insecure build
+        env:
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+          LOGGING: "on"
+        run: ./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure
+
+      # The unsigned insecure developer build for sign-insecure (insecure-build M27): internal, kept one day, not
+      # installable.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: keltkey-dev-insecure-unsigned
+          path: app/build/outputs/apk/insecure/*-unsigned.apk
+          retention-days: 1
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: reports-insecure
+          path: |
+            app/build/reports/lint-results-insecure.*
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+  # Signs the developer build of build (post-build-signing M15). With sign-nolog and sign-insecure, the only jobs with
+  # the dev key: no checkout, no
   # Gradle, no cache and no third-party action, so no build code runs where the key is. The signing logic is the
   # repository's own JavaScript action .github/actions/sign (sign-javascript-action M1); $/ takes it from the run's
   # commit without a checkout (sign-javascript-action M4), so this workflow and that action are the only files of the
@@ -327,9 +395,23 @@ jobs:
       BUILD_TOOLS: /usr/local/lib/android/sdk/build-tools/37.0.0   # preinstalled on the runner image; pinned
     steps: *sign-steps
 
+  # Signs the insecure developer build with the dev key, as sign does (insecure-build M14, T13; post-build-signing M15).
+  # The list is <APPLICATION_ID>.dev/, the package <APPLICATION_ID>.dev.insecure (insecure-build T16).
+  sign-insecure:
+    needs: build-insecure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      VARIANT: insecure
+      BUILD_TOOLS: /usr/local/lib/android/sdk/build-tools/37.0.0   # preinstalled on the runner image; pinned
+    steps: *sign-steps
+
   # Both signed dev APKs in one artifact whenever both signing jobs succeeded (release-without-logging M28;
   # verification-in-build-apk T5). The results are named, because the implicit success() also counts the skipped
-  # build-nolog of a pull request.
+  # build-nolog of a pull request. The two APKs are downloaded by name, so the insecure APK of a manual run with
+  # INSECURE never joins them (insecure-build T13).
   combine:
     needs: [sign, sign-nolog]
     if: ${{ !cancelled() && needs.sign.result == 'success' && needs.sign-nolog.result == 'success' }}
@@ -337,10 +419,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          pattern: keltkey-dev-*-apk
-          merge-multiple: true
-          path: apks
+        with: { name: keltkey-dev-logging-apk, path: apks }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: keltkey-dev-nolog-apk, path: apks }
 
       - name: Check both APKs
         run: test "$(ls apks/*.apk | wc -l)" -eq 2

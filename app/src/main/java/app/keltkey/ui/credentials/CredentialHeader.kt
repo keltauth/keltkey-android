@@ -60,8 +60,9 @@ private const val FOREGROUND_SCALE = 108f / 72f
 val HEADER_GAP = 12.dp
 
 /**
- * The KeltKey icon on its white disc, composed from the same two resources the launcher icon uses
- * (design §5), so the in-app white can never drift from the launcher background.
+ * The KeltKey icon on the launcher icon's background disc: white, red in the insecure build
+ * (insecure-build M20). Composed from the same two resources the launcher icon uses (design §5), so the
+ * in-app colour can never drift from the launcher background.
  */
 @Composable
 fun KeltKeyIconChip(size: Dp, modifier: Modifier = Modifier) {

@@ -9,6 +9,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox oder TEE</string>
+    <string name="security_level_software">Software</string>
 
     <!-- Provider -->
     <string name="create_entry_description">Der Passkey kommt in die StrongBox oder die TEE. Er lässt sich nicht exportieren, synchronisieren oder in eine Sicherung aufnehmen. Stelle sicher, dass du dich auch ohne dieses Smartphone anmelden kannst, z. B. mit KeltKey auf einem anderen Gerät oder mit einem Sicherheitsschlüssel.</string>
@@ -95,6 +96,7 @@
     <string name="explain_strongbox">Der Schlüssel dieses Passkeys liegt im separaten Sicherheitschip (StrongBox) dieses Smartphones und lässt sich nicht exportieren, auch nicht von KeltKey. Um ihn herauszuholen, müsste man etwa den Chip aufschleifen und mit Lasern abtasten.</string>
     <string name="explain_tee">Der Schlüssel dieses Passkeys liegt in der vertrauenswürdigen Ausführungsumgebung (TEE) dieses Smartphones und lässt sich nicht exportieren, auch nicht von KeltKey.</string>
     <string name="explain_unknown_secure">Der Schlüssel dieses Passkeys liegt im Sicherheitschip (StrongBox) dieses Smartphones oder in seiner vertrauenswürdigen Ausführungsumgebung (TEE) und lässt sich nicht exportieren, auch nicht von KeltKey. Welche von beiden es ist, konnte KeltKey nicht feststellen.</string>
+    <string name="explain_software">Der Schlüssel dieses Passkeys liegt in Software, außerhalb der StrongBox und der TEE dieses Smartphones, weil Android dieser Testversion keine sichere Hardware dafür gegeben hat. Die Hardware des Smartphones schützt ihn nicht: Wer die Kontrolle über das Smartphone erlangt, kann ihn unter Umständen kopieren.</string>
     <string name="explain_attested">Bei der Registrierung dieses Passkeys hat %1$s der Website attestiert, dass sein Schlüssel in der StrongBox oder der TEE dieses Smartphones liegt und nicht exportiert werden kann.</string>
     <string name="explain_attested_via_client">Bei der Registrierung dieses Passkeys hat %1$s dem Browser attestiert, dass sein Schlüssel in der StrongBox oder der TEE dieses Smartphones liegt und nicht exportiert werden kann. Ob der Browser das an die Website weitergegeben hat, ist offen.</string>
     <string name="explain_broken">Dieser Passkey ist noch in KeltKey aufgeführt, aber sein Schlüssel, der in der StrongBox oder der TEE des Smartphones lag, ist nicht mehr vorhanden, sodass du dich damit nicht mehr anmelden kannst.</string>
@@ -144,6 +146,7 @@
     <string name="explain_code_strongbox">Der Schlüssel dieses Codes liegt im separaten Sicherheitschip (StrongBox) dieses Smartphones und lässt sich nicht exportieren, auch nicht von KeltKey. Um ihn herauszuholen, müsste man etwa den Chip aufschleifen und mit Lasern abtasten.</string>
     <string name="explain_code_tee">Der Schlüssel dieses Codes liegt in der vertrauenswürdigen Ausführungsumgebung (TEE) dieses Smartphones und lässt sich nicht exportieren, auch nicht von KeltKey.</string>
     <string name="explain_code_unknown_secure">Der Schlüssel dieses Codes liegt im Sicherheitschip (StrongBox) dieses Smartphones oder in seiner vertrauenswürdigen Ausführungsumgebung (TEE) und lässt sich nicht exportieren, auch nicht von KeltKey. Welche von beiden es ist, konnte KeltKey nicht feststellen.</string>
+    <string name="explain_code_software">Der Schlüssel dieses Codes liegt in Software, außerhalb der StrongBox und der TEE dieses Smartphones, weil Android dieser Testversion keine sichere Hardware dafür gegeben hat. Die Hardware des Smartphones schützt ihn nicht: Wer die Kontrolle über das Smartphone erlangt, kann ihn unter Umständen kopieren.</string>
     <string name="explain_code_broken">Dieser Eintrag ist noch in KeltKey aufgeführt, aber sein Schlüssel, der in der StrongBox oder der TEE des Smartphones lag, ist nicht mehr vorhanden, sodass KeltKey keine Codes mehr dafür anzeigen kann.</string>
     <string name="explain_code_sha1">Die Website verwendet für ihre Codes SHA-1, wie die meisten Websites. Die bekannten Schwächen von SHA-1 betreffen diese Verwendung nicht.</string>
     <string name="explain_code_sha256">Die Website verwendet für ihre Codes SHA-256. Es ist neuer als SHA-1, das die meisten Websites verwenden.</string>
@@ -536,4 +539,10 @@
     <string name="settings_notifications_explanation">%1$s braucht Benachrichtigungen, damit es dir mitteilen kann, wenn eine App nach einem Passkey fragt.</string>
     <string name="settings_open_notification_settings">Benachrichtigungseinstellungen öffnen</string>
     <string name="nav_settings_notifications_off">Einstellungen, Benachrichtigungen deaktiviert</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">TESTVERSION ohne Hardware-Schutz der Schlüssel</string>
+    <string name="insecure_notice">Diese Version von %1$s ist nur für Tests gedacht. Sie akzeptiert auch Schlüssel, die Android in Software aufbewahrt, außerhalb der StrongBox und der TEE, zum Beispiel auf einem Emulator oder auf einem Smartphone, dessen TEE nicht funktioniert. Die Hardware des Smartphones schützt solche Schlüssel nicht: Wer die Kontrolle über das Smartphone erlangt, kann sie unter Umständen kopieren.</string>
+    <string name="insecure_notice_passkeys">Ihre Passkeys haben die AAGUID aus lauter Nullen statt der von %1$s, damit Websites sie nicht für Passkeys von %1$s halten. Verwende diese Version nur mit Testkonten, nie mit echten.</string>
+    <string name="insecure_notice_continue">Weiter</string>
 </resources>

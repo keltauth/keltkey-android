@@ -9,6 +9,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox o TEE</string>
+    <string name="security_level_software">Software</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey conserva la passkey nello StrongBox o nel TEE di questo telefono. Non può essere esportata, sincronizzata né inclusa in un backup. Assicurati di poter accedere anche senza questo telefono, ad esempio con KeltKey su un altro dispositivo o con un token di sicurezza fisico.</string>
@@ -95,6 +96,7 @@
     <string name="explain_strongbox">La chiave di questa passkey è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere esportata, nemmeno da KeltKey. Per estrarla servirebbe, ad esempio, aprire il chip levigandolo e sondarlo con il laser.</string>
     <string name="explain_tee">La chiave di questa passkey è conservata nel Trusted Execution Environment (TEE) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
     <string name="explain_unknown_secure">La chiave di questa passkey è conservata nel chip di sicurezza (StrongBox) di questo telefono o nel suo Trusted Execution Environment (TEE) e non può essere esportata, nemmeno da KeltKey. KeltKey non è riuscito a stabilire quale dei due.</string>
+    <string name="explain_software">La chiave di questa passkey è conservata via software, fuori dallo StrongBox e dal TEE di questo telefono, perché Android non ha dato a questa versione di test hardware sicuro per conservarla. L’hardware del telefono non la protegge: chiunque ottenga il controllo del telefono potrebbe riuscire a copiarla.</string>
     <string name="explain_attested">Quando questa passkey è stata registrata, %1$s ha attestato al sito che la sua chiave è conservata nello StrongBox o nel TEE di questo telefono e non può essere esportata.</string>
     <string name="explain_attested_via_client">Quando questa passkey è stata registrata, %1$s ha attestato al browser che la sua chiave è conservata nello StrongBox o nel TEE di questo telefono e non può essere esportata. Il browser potrebbe aver trasmesso o meno questa informazione al sito.</string>
     <string name="explain_broken">Questa passkey è ancora presente in KeltKey, ma la sua chiave, che era conservata nello StrongBox o nel TEE del telefono, non esiste più, quindi non può più essere usata per accedere.</string>
@@ -147,6 +149,7 @@
     <string name="explain_code_strongbox">La chiave di questo codice è conservata nel chip di sicurezza separato (StrongBox) di questo telefono e non può essere esportata, nemmeno da KeltKey. Per estrarla servirebbe, ad esempio, aprire il chip levigandolo e sondarlo con il laser.</string>
     <string name="explain_code_tee">La chiave di questo codice è conservata nel Trusted Execution Environment (TEE) di questo telefono e non può essere esportata, nemmeno da KeltKey.</string>
     <string name="explain_code_unknown_secure">La chiave di questo codice è conservata nel chip di sicurezza (StrongBox) di questo telefono o nel suo Trusted Execution Environment (TEE) e non può essere esportata, nemmeno da KeltKey. KeltKey non è riuscito a stabilire quale dei due.</string>
+    <string name="explain_code_software">La chiave di questo codice è conservata via software, fuori dallo StrongBox e dal TEE di questo telefono, perché Android non ha dato a questa versione di test hardware sicuro per conservarla. L’hardware del telefono non la protegge: chiunque ottenga il controllo del telefono potrebbe riuscire a copiarla.</string>
     <string name="explain_code_broken">Questa voce è ancora presente in KeltKey, ma la sua chiave, che era conservata nello StrongBox o nel TEE del telefono, non esiste più, quindi KeltKey non può più mostrarne i codici.</string>
     <string name="explain_code_sha1">Il sito usa SHA-1 per i suoi codici, come la maggior parte dei siti. I punti deboli noti di SHA-1 non riguardano questo uso.</string>
     <string name="explain_code_sha256">Il sito usa SHA-256 per i suoi codici. È più recente di SHA-1, usato dalla maggior parte dei siti.</string>
@@ -557,4 +560,10 @@
     <string name="settings_notifications_explanation">%1$s ha bisogno delle notifiche per avvisarti quando un’app chiede una passkey.</string>
     <string name="settings_open_notification_settings">Apri impostazioni notifiche</string>
     <string name="nav_settings_notifications_off">Impostazioni, notifiche non attive</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">VERSIONE DI TEST senza protezione hardware delle chiavi</string>
+    <string name="insecure_notice">Questa versione di %1$s è solo per i test. Accetta anche chiavi che Android conserva via software, fuori dallo StrongBox e dal TEE, ad esempio su un emulatore o su un telefono il cui TEE non funziona. L’hardware del telefono non protegge queste chiavi: chiunque ottenga il controllo del telefono potrebbe riuscire a copiarle.</string>
+    <string name="insecure_notice_passkeys">Le passkey di questa versione hanno l’AAGUID composto da soli zeri invece di quello di %1$s, quindi i siti non possono scambiarle per passkey di %1$s. Usa questa versione solo con account di prova, mai con account reali.</string>
+    <string name="insecure_notice_continue">Continua</string>
 </resources>

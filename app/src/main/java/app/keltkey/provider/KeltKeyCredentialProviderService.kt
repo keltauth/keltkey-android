@@ -111,8 +111,7 @@ class KeltKeyCredentialProviderService : CredentialProviderService() {
      */
     private fun readTeeGate(): TeeGateState = runCatching {
         val gate = appContainer.teeGate
-        val bypass = gate.bypassed()
-        gate.state(bypass).also { if (it == TeeGateState.TESTING) gate.startProbe() }
+        gate.state().also { if (it == TeeGateState.TESTING) gate.startProbe() }
     }.getOrElse { Log.w(TAG, "Service: TEE gate unreadable; treating it as closed", it); TeeGateState.CLOSED }
 
     private fun readWelcomeAccepted(): Boolean = runCatching { appContainer.settings.welcomeAccepted }

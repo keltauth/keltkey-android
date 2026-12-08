@@ -4,10 +4,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The TEE gate's rules (tee-hardware-gate §3.1, §13.1, T1). What this pins is M3, M4, M8: the gate is open
- * with the bypass file or once all four kinds passed in the TEE, closed only after a failure in this
- * process without the bypass file and without all four passed, and testing otherwise; and M2, T3: a TEE
- * phase tests the kinds without a stored success, in KeyKind order.
+ * The TEE gate's rules (tee-hardware-gate §3.1, §13.1, T1; insecure-build M1, M3, T6). What this pins is
+ * tee-hardware-gate M3, M4 and insecure-build M3: the gate is open in the insecure build or once all four kinds
+ * passed in the TEE, closed only after a failure in this process outside the insecure build and without all four
+ * passed, and testing otherwise; and tee-hardware-gate M2, T3: a TEE phase tests the kinds without a stored
+ * success, in KeyKind order.
  */
 class TeeGateRulesTest {
 
@@ -21,19 +22,19 @@ class TeeGateRulesTest {
     @Test
     fun everyCombinationHasItsState() {
         assertEquals(16, subsets.size)
-        for (bypass in booleans) for (passed in subsets) for (failed in booleans) {
+        for (insecure in booleans) for (passed in subsets) for (failed in booleans) {
             val all = passed.size == KeyKind.entries.size
             val expected = when {
-                bypass || all -> TeeGateState.OPEN
+                insecure || all -> TeeGateState.OPEN
                 failed -> TeeGateState.CLOSED
                 else -> TeeGateState.TESTING
             }
-            assertEquals("($bypass, $passed, $failed)", expected, teeGateState(bypass, passed, failed))
+            assertEquals("($insecure, $passed, $failed)", expected, teeGateState(insecure, passed, failed))
         }
     }
 
     @Test
-    fun theBypassFileAlwaysOpensTheGate() {
+    fun theInsecureBuildAlwaysOpensTheGate() {
         for (passed in subsets) for (failed in booleans) {
             assertEquals("($passed, $failed)", TeeGateState.OPEN, teeGateState(true, passed, failed))
         }

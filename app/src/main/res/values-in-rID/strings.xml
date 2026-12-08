@@ -11,6 +11,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox atau TEE</string>
+    <string name="security_level_software">Software</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey menyimpan kunci sandi di StrongBox atau TEE ponsel ini. Kunci sandi tidak dapat diekspor, disinkronkan, atau dicadangkan. Pastikan Anda tetap dapat login meskipun tanpa ponsel ini, misalnya dengan KeltKey di perangkat lain atau dengan kunci keamanan fisik.</string>
@@ -97,6 +98,7 @@
     <string name="explain_strongbox">Kunci pribadi dari kunci sandi ini disimpan di chip keamanan terpisah (StrongBox) di ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey. Untuk mengeluarkannya, perlu sesuatu seperti mengikis chip hingga terbuka dan memeriksanya dengan laser.</string>
     <string name="explain_tee">Kunci pribadi dari kunci sandi ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey.</string>
     <string name="explain_unknown_secure">Kunci pribadi dari kunci sandi ini disimpan di chip keamanan (StrongBox) ponsel ini atau di Trusted Execution Environment (TEE) ponsel dan tidak dapat diekspor, bahkan oleh KeltKey. KeltKey tidak dapat menentukan yang mana.</string>
+    <string name="explain_software">Kunci pribadi dari kunci sandi ini disimpan di software, di luar StrongBox dan TEE ponsel ini, karena Android tidak memberikan hardware yang aman untuk kunci ini kepada versi uji ini. Hardware ponsel tidak melindunginya: siapa pun yang menguasai ponsel mungkin dapat menyalinnya.</string>
     <string name="explain_attested">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada situs bahwa kunci pribadinya disimpan di StrongBox atau TEE ponsel ini dan tidak dapat diekspor.</string>
     <string name="explain_attested_via_client">Saat kunci sandi ini didaftarkan, %1$s memberikan atestasi kepada browser bahwa kunci pribadinya disimpan di StrongBox atau TEE ponsel ini dan tidak dapat diekspor. Browser mungkin meneruskan informasi ini ke situs, mungkin juga tidak.</string>
     <string name="explain_broken">Kunci sandi ini masih tercantum di KeltKey, tetapi kunci pribadinya, yang disimpan di StrongBox atau TEE ponsel, sudah tidak ada, sehingga kunci sandi ini tidak dapat lagi digunakan untuk login.</string>
@@ -143,6 +145,7 @@
     <string name="explain_code_strongbox">Kunci dari kode ini disimpan di chip keamanan terpisah (StrongBox) di ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey. Untuk mengeluarkannya, perlu sesuatu seperti mengikis chip hingga terbuka dan memeriksanya dengan laser.</string>
     <string name="explain_code_tee">Kunci dari kode ini disimpan di Trusted Execution Environment (TEE) ponsel ini dan tidak dapat diekspor, bahkan oleh KeltKey.</string>
     <string name="explain_code_unknown_secure">Kunci dari kode ini disimpan di chip keamanan (StrongBox) ponsel ini atau di Trusted Execution Environment (TEE) ponsel dan tidak dapat diekspor, bahkan oleh KeltKey. KeltKey tidak dapat menentukan yang mana.</string>
+    <string name="explain_code_software">Kunci dari kode ini disimpan di software, di luar StrongBox dan TEE ponsel ini, karena Android tidak memberikan hardware yang aman untuk kunci ini kepada versi uji ini. Hardware ponsel tidak melindunginya: siapa pun yang menguasai ponsel mungkin dapat menyalinnya.</string>
     <string name="explain_code_broken">Entri ini masih tercantum di KeltKey, tetapi kuncinya, yang disimpan di StrongBox atau TEE ponsel, sudah tidak ada, sehingga KeltKey tidak dapat lagi menampilkan kode untuk entri ini.</string>
     <string name="explain_code_sha1">Situs ini menggunakan SHA-1 untuk kodenya, seperti sebagian besar situs. Kelemahan SHA-1 yang sudah diketahui tidak memengaruhi penggunaan ini.</string>
     <string name="explain_code_sha256">Situs ini menggunakan SHA-256 untuk kodenya. Algoritme ini lebih baru daripada SHA-1, yang digunakan sebagian besar situs.</string>
@@ -519,4 +522,10 @@
     <string name="settings_notifications_explanation">%1$s memerlukan notifikasi agar dapat memberi tahu Anda saat aplikasi menginginkan kunci sandi.</string>
     <string name="settings_open_notification_settings">Buka setelan notifikasi</string>
     <string name="nav_settings_notifications_off">Setelan, notifikasi nonaktif</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">VERSI UJI tanpa perlindungan hardware untuk kunci</string>
+    <string name="insecure_notice">Versi %1$s ini hanya untuk pengujian. Versi ini juga menerima kunci yang disimpan Android di software, di luar StrongBox dan TEE, misalnya di emulator atau di ponsel yang TEE-nya tidak berfungsi. Hardware ponsel tidak melindungi kunci tersebut: siapa pun yang menguasai ponsel mungkin dapat menyalinnya.</string>
+    <string name="insecure_notice_passkeys">Kunci sandi versi ini memiliki AAGUID yang semuanya nol, bukan AAGUID %1$s, sehingga situs tidak dapat mengira kunci sandi tersebut sebagai kunci sandi %1$s. Gunakan versi ini hanya dengan akun pengujian, jangan pernah dengan akun sungguhan.</string>
+    <string name="insecure_notice_continue">Lanjutkan</string>
 </resources>

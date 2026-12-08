@@ -288,9 +288,9 @@ export async function run({ env, fetch, out = defaultOut }) {
 
     // Both lists of APPLICATION_ID at the run's commit; a missing release folder is reported, not an error
     // (post-build-signing M15).
-    const id = `${applicationId}.dev`;
+    const listId = `${applicationId}.dev`;
     const lists = { env, fetch, out, token: input('TOKEN') };
-    const dev = await readList(id, false, lists);
+    const dev = await readList(listId, false, lists);
     if (!dev.ok) return 1;
     const releaseList = await readList(applicationId, true, lists);
     if (!releaseList.ok) return 1;
@@ -303,15 +303,19 @@ export async function run({ env, fetch, out = defaultOut }) {
     out.stdout('Dev keystore decoded.\n');
 
     // The sign phase (post-build-signing M15): from here on the summary is written.
+    // insecure-build T16: the insecure build's package is ‹APPLICATION_ID›.dev.insecure, always with logging; its
+    // signer is checked against the dev build's list.
     const variant = input('VARIANT');
-    const output = `signed/${id}-${variant}.apk`;
-    const devList = `app/signing-certificates/${id}/certificates.txt`;
+    const id = variant === 'insecure' ? `${listId}.insecure` : listId;
+    const shape = variant === 'insecure' ? 'logging' : variant;
+    const output = `signed/${id}-${shape}.apk`;
+    const devList = `app/signing-certificates/${listId}/certificates.txt`;
     const release = releaseRow(releaseList.text);
     const developer = developerRow(input('DEVELOPER_NAME'), input('DEVELOPER_EMAIL'));
     summary = { output, devList, release, developer };
     row = { fingerprint: null, cn: '—', onList: '—', signedWith: '', reason: '', passed: false };
     row.passed = await checks(row, { env, out, buildTools: input('BUILD_TOOLS'), keystore, secrets, id,
-      input: `${id}-${variant}-unsigned.apk`, output, devList, devText: dev.text, release, developer });
+      input: `${id}-${shape}-unsigned.apk`, output, devList, devText: dev.text, release, developer });
     if (!row.passed) return 1;
     appendFileSync(env.GITHUB_OUTPUT, 'signed=true\n');
     return 0;

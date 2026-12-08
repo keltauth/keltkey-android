@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- insecure-build M20, T12: in the insecure build, the launcher icon and the in-app KeltKey chip show KeltKey's
+     logo on a red disc. -->
+<resources>
+    <color name="ic_launcher_background">#C62828</color>
+</resources>

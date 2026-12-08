@@ -127,6 +127,7 @@ import app.keltkey.ui.onboarding.AppScreen
 import app.keltkey.ui.onboarding.Gates
 import app.keltkey.ui.onboarding.InfoScreen
 import app.keltkey.ui.onboarding.InfoTab
+import app.keltkey.ui.onboarding.InsecureNoticeScreen
 import app.keltkey.ui.onboarding.MainView
 import app.keltkey.ui.onboarding.NoCredentialManagerScreen
 import app.keltkey.ui.onboarding.NotificationsAction
@@ -203,15 +204,15 @@ class MainActivity : FragmentActivity() {
     /** The chosen start view (setup-settings-info-tabs M19, T11): read in [onCreate], changed only by the Settings tab. */
     private var startViewChoice by mutableStateOf(StartView.PASSKEYS)
 
-    /** Whether the TEE gate's bypass file exists (tee-hardware-gate T6): read in every [onCreate], never cached beyond it. */
-    private var teeBypass = false
-
     /** The TEE gate (tee-hardware-gate T8): read in [onCreate], then kept current by the gate's flow. */
     private var teeState by mutableStateOf(TeeGateState.TESTING)
 
-    /** What the gates depend on (setup-settings-info-tabs M2, T2; tee-hardware-gate T8). */
+    /** The insecure notice (insecure-build T7): read in [onCreate], then kept current by the container's flow. */
+    private var insecureNotice by mutableStateOf(false)
+
+    /** What the gates depend on (setup-settings-info-tabs M2, T2; tee-hardware-gate T8; insecure-build T7). */
     private val gates: Gates
-        get() = Gates(deviceSecure, acceptance != null, providerState, setupDone, teeState)
+        get() = Gates(deviceSecure, acceptance != null, providerState, setupDone, teeState, insecureNotice)
 
     /** The foreground loop's wall-clock tick (passkey-trash T5). */
     private var now by mutableLongStateOf(System.currentTimeMillis())
@@ -347,11 +348,12 @@ class MainActivity : FragmentActivity() {
         startViewChoice = container.settings.startView
         providerState = readProviderState()
         noteSetup()                                     // before mayReceive and startScreen read it (setup-settings-info-tabs T1)
-        teeBypass = container.teeGate.bypassed()        // at every onCreate, never remembered (tee-hardware-gate M8, T6)
-        teeState = container.teeGate.state(teeBypass)   // before startScreen and handleIncoming read the gates (T8)
+        teeState = container.teeGate.state()            // before startScreen and handleIncoming read the gates (T8)
+        insecureNotice = container.insecureNotice.value // the same (insecure-build T7)
         container.totpKeyCleanup.start()                // once per process (totp-codes T10)
         container.strongBoxProbe.start()                // once per process, after the cleanup it awaits (strongbox-self-test T6)
-        lifecycleScope.launch { container.teeGate.states(teeBypass).collect { teeState = it } }
+        lifecycleScope.launch { container.teeGate.states().collect { teeState = it } }
+        lifecycleScope.launch { container.insecureNotice.collect { insecureNotice = it } }
         // After the gates' inputs and totpEnabled are read, so a share on a fresh start is not dropped wrongly
         // (setup-settings-info-tabs §3.1); never after a rotation or a process restore, which would read the
         // intent again (totp-codes §7.7).
@@ -512,6 +514,7 @@ class MainActivity : FragmentActivity() {
                 // The probe's banner while a state is unknown (strongbox-self-test M9, T15, §9.2).
                 val probeProgress by container.strongBoxProbe.progress.collectAsStateWithLifecycle()
                 val probeRunning by container.strongBoxProbe.running.collectAsStateWithLifecycle()
+                val softwareKinds by container.strongBoxProbe.softwareKinds.collectAsStateWithLifecycle()
                 val capabilities by container.hardwareCapabilities.states.collectAsStateWithLifecycle()
                 val probeShown = probeProgress.takeIf { capabilities.values.any { it == StrongBoxState.UNKNOWN } }
                 // The card above the Passkeys and Codes lists (setup-settings-info-tabs M12, M13, §4), with the
@@ -532,6 +535,7 @@ class MainActivity : FragmentActivity() {
                     requested = AppScreen.INFO
                 }
                 when (screen) {
+                    AppScreen.INSECURE_NOTICE -> InsecureNoticeScreen(onContinue = container::dismissInsecureNotice)
                     AppScreen.TEE_GATE -> TeeGateScreen(testing = teeState == TeeGateState.TESTING)
                     AppScreen.SCREEN_LOCK -> ScreenLockScreen(keysDestroyed = entriesExist, onSetScreenLock = ::openScreenLockSettings)
                     AppScreen.NO_CREDENTIAL_MANAGER -> NoCredentialManagerScreen()
@@ -744,6 +748,7 @@ class MainActivity : FragmentActivity() {
                                 onToggleStartViewExplained = { startViewExplained = !startViewExplained },
                                 capabilities = capabilities,
                                 probeRunning = probeRunning,
+                                softwareKinds = softwareKinds,
                                 onRetest = { container.strongBoxProbe.retest() },     // runs on the app scope
                                 hardwareExplained = hardwareExplained,
                                 onToggleHardwareExplained = { hardwareExplained = !hardwareExplained },
@@ -1347,6 +1352,7 @@ class MainActivity : FragmentActivity() {
 
     /** The log name of a gate screen, null for anything else. */
     private fun gateName(screen: AppScreen?): String? = when (screen) {
+        AppScreen.INSECURE_NOTICE -> "insecure notice"
         AppScreen.TEE_GATE -> "TEE gate"
         AppScreen.NO_CREDENTIAL_MANAGER -> "no Credential Manager"
         AppScreen.SCREEN_LOCK -> "no screen lock"

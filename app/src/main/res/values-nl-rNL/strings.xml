@@ -10,6 +10,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox of TEE</string>
+    <string name="security_level_software">Software</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey bewaart de toegangssleutel in de StrongBox of de TEE van deze telefoon. Hij kan niet worden geëxporteerd, gesynchroniseerd of geback-upt. Zorg dat je ook zonder deze telefoon kunt inloggen, bijvoorbeeld met KeltKey op een ander apparaat of met een fysieke beveiligingssleutel.</string>
@@ -96,6 +97,7 @@
     <string name="explain_strongbox">De privésleutel van deze toegangssleutel wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan niet worden geëxporteerd, zelfs niet door KeltKey. Om hem eruit te krijgen, zou je bijvoorbeeld de chip open moeten slijpen en met lasers moeten aftasten.</string>
     <string name="explain_tee">De privésleutel van deze toegangssleutel wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan niet worden geëxporteerd, zelfs niet door KeltKey.</string>
     <string name="explain_unknown_secure">De privésleutel van deze toegangssleutel wordt bewaard in de beveiligingschip (StrongBox) van deze telefoon of in de vertrouwde uitvoeringsomgeving (TEE) ervan en kan niet worden geëxporteerd, zelfs niet door KeltKey. KeltKey kon niet vaststellen welke van de twee.</string>
+    <string name="explain_software">De privésleutel van deze toegangssleutel wordt in software bewaard, buiten de StrongBox en de TEE van deze telefoon, omdat Android deze testversie er geen beveiligde hardware voor heeft gegeven. De hardware van de telefoon beschermt hem niet: iedereen die de controle over de telefoon krijgt, kan hem mogelijk kopiëren.</string>
     <string name="explain_attested">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de site geattesteerd dat de privésleutel ervan wordt bewaard in de StrongBox of de TEE van deze telefoon en niet kan worden geëxporteerd.</string>
     <string name="explain_attested_via_client">Toen deze toegangssleutel werd geregistreerd, heeft %1$s aan de browser geattesteerd dat de privésleutel ervan wordt bewaard in de StrongBox of de TEE van deze telefoon en niet kan worden geëxporteerd. Het is niet zeker of de browser dit aan de site heeft doorgegeven.</string>
     <string name="explain_broken">Deze toegangssleutel staat nog in KeltKey, maar de privésleutel ervan, die werd bewaard in de StrongBox of de TEE van de telefoon, is verdwenen, dus je kunt er niet meer mee inloggen.</string>
@@ -145,6 +147,7 @@
     <string name="explain_code_strongbox">De sleutel van deze code wordt bewaard in de aparte beveiligingschip (StrongBox) van deze telefoon en kan niet worden geëxporteerd, zelfs niet door KeltKey. Om hem eruit te krijgen, zou je bijvoorbeeld de chip open moeten slijpen en met lasers moeten aftasten.</string>
     <string name="explain_code_tee">De sleutel van deze code wordt bewaard in de vertrouwde uitvoeringsomgeving (TEE) van deze telefoon en kan niet worden geëxporteerd, zelfs niet door KeltKey.</string>
     <string name="explain_code_unknown_secure">De sleutel van deze code wordt bewaard in de beveiligingschip (StrongBox) van deze telefoon of in de vertrouwde uitvoeringsomgeving (TEE) ervan en kan niet worden geëxporteerd, zelfs niet door KeltKey. KeltKey kon niet vaststellen welke van de twee.</string>
+    <string name="explain_code_software">De sleutel van deze code wordt in software bewaard, buiten de StrongBox en de TEE van deze telefoon, omdat Android deze testversie er geen beveiligde hardware voor heeft gegeven. De hardware van de telefoon beschermt hem niet: iedereen die de controle over de telefoon krijgt, kan hem mogelijk kopiëren.</string>
     <string name="explain_code_broken">Dit item staat nog in KeltKey, maar de sleutel ervan, die werd bewaard in de StrongBox of de TEE van de telefoon, is verdwenen, dus KeltKey kan er geen codes meer voor tonen.</string>
     <string name="explain_code_sha1">De site gebruikt SHA-1 voor zijn codes, zoals de meeste sites. De bekende zwakheden van SHA-1 hebben geen invloed op dit gebruik.</string>
     <string name="explain_code_sha256">De site gebruikt SHA-256 voor zijn codes. Dat is nieuwer dan SHA-1, dat de meeste sites gebruiken.</string>
@@ -538,4 +541,10 @@
     <string name="settings_notifications_explanation">%1$s heeft meldingen nodig om je te laten weten wanneer een app een toegangssleutel wil.</string>
     <string name="settings_open_notification_settings">Instellingen voor meldingen openen</string>
     <string name="nav_settings_notifications_off">Instellingen, meldingen staan uit</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">TESTVERSIE zonder hardwarebescherming van de sleutels</string>
+    <string name="insecure_notice">Deze versie van %1$s is alleen bedoeld voor tests. Ze accepteert ook sleutels die Android in software bewaart, buiten de StrongBox en de TEE, bijvoorbeeld op een emulator of op een telefoon waarvan de TEE niet werkt. De hardware van de telefoon beschermt zulke sleutels niet: iedereen die de controle over de telefoon krijgt, kan ze mogelijk kopiëren.</string>
+    <string name="insecure_notice_passkeys">De toegangssleutels van deze versie hebben de AAGUID met alleen nullen in plaats van die van %1$s, zodat websites ze niet kunnen aanzien voor toegangssleutels van %1$s. Gebruik deze versie alleen met testaccounts, nooit met echte accounts.</string>
+    <string name="insecure_notice_continue">Doorgaan</string>
 </resources>

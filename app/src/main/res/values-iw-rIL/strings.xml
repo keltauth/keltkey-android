@@ -15,6 +15,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox או TEE</string>
+    <string name="security_level_software">תוכנה</string>
 
     <!-- Provider -->
     <string name="create_entry_description">האפליקציה KeltKey שומרת את מפתח הגישה ב-StrongBox או ב-TEE של הטלפון הזה. אי אפשר לייצא, לסנכרן או לגבות אותו. חשוב לוודא שאפשר להיכנס גם בלי הטלפון הזה, למשל עם KeltKey במכשיר אחר או עם מפתח אבטחה פיזי.</string>
@@ -101,6 +102,7 @@
     <string name="explain_strongbox">המפתח הפרטי של מפתח הגישה הזה שמור בשבב האבטחה הנפרד של הטלפון הזה (StrongBox), ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. כדי להוציא אותו, היה צריך למשל לשייף את השבב עד שייפתח ולבדוק אותו בלייזרים.</string>
     <string name="explain_tee">המפתח הפרטי של מפתח הגישה הזה שמור בסביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey.</string>
     <string name="explain_unknown_secure">המפתח הפרטי של מפתח הגישה הזה שמור בשבב האבטחה (StrongBox) של הטלפון הזה או בסביבת המחשוב האמינה (TEE) שלו, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה מהשניים זה.</string>
+    <string name="explain_software">המפתח הפרטי של מפתח הגישה הזה שמור בתוכנה, מחוץ ל-StrongBox ול-TEE של הטלפון הזה, כי מערכת Android לא נתנה לגרסת הבדיקה הזו חומרה מאובטחת עבורו. החומרה של הטלפון לא מגינה עליו: כל מי שמשיג שליטה בטלפון עלול להצליח להעתיק אותו.</string>
     <string name="explain_attested">כשמפתח הגישה הזה נרשם, האפליקציה %1$s סיפקה לאתר אטסטציה לכך שהמפתח הפרטי שלו שמור ב-StrongBox או ב-TEE של הטלפון הזה ושאי אפשר לייצא אותו.</string>
     <string name="explain_attested_via_client">כשמפתח הגישה הזה נרשם, האפליקציה %1$s סיפקה לדפדפן אטסטציה לכך שהמפתח הפרטי שלו שמור ב-StrongBox או ב-TEE של הטלפון הזה ושאי אפשר לייצא אותו. ייתכן שהדפדפן העביר את זה לאתר, וייתכן שלא.</string>
     <string name="explain_broken">מפתח הגישה הזה עדיין מופיע ב-KeltKey, אבל המפתח הפרטי שלו, שהיה שמור ב-StrongBox או ב-TEE של הטלפון, כבר לא קיים, ולכן אי אפשר יותר להיכנס איתו לחשבון.</string>
@@ -153,6 +155,7 @@
     <string name="explain_code_strongbox">המפתח של הקוד הזה שמור בשבב האבטחה הנפרד של הטלפון הזה (StrongBox), ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. כדי להוציא אותו, היה צריך למשל לשייף את השבב עד שייפתח ולבדוק אותו בלייזרים.</string>
     <string name="explain_code_tee">המפתח של הקוד הזה שמור בסביבת המחשוב האמינה (TEE) של הטלפון הזה, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey.</string>
     <string name="explain_code_unknown_secure">המפתח של הקוד הזה שמור בשבב האבטחה (StrongBox) של הטלפון הזה או בסביבת המחשוב האמינה (TEE) שלו, ואי אפשר לייצא אותו, אפילו לא ב-KeltKey. האפליקציה KeltKey לא הצליחה לזהות איזה מהשניים זה.</string>
+    <string name="explain_code_software">המפתח של הקוד הזה שמור בתוכנה, מחוץ ל-StrongBox ול-TEE של הטלפון הזה, כי מערכת Android לא נתנה לגרסת הבדיקה הזו חומרה מאובטחת עבורו. החומרה של הטלפון לא מגינה עליו: כל מי שמשיג שליטה בטלפון עלול להצליח להעתיק אותו.</string>
     <string name="explain_code_broken">הרשומה הזו עדיין מופיעה ב-KeltKey, אבל המפתח שלה, שהיה שמור ב-StrongBox או ב-TEE של הטלפון, כבר לא קיים, ולכן KeltKey כבר לא יכולה להציג את הקודים של הרשומה.</string>
     <string name="explain_code_sha1">האתר משתמש ב-SHA-1 לקודים שלו, כמו רוב האתרים. החולשות הידועות של SHA-1 לא משפיעות על השימוש הזה.</string>
     <string name="explain_code_sha256">האתר משתמש ב-SHA-256 לקודים שלו. זה אלגוריתם חדש יותר מ-SHA-1, שבו משתמשים רוב האתרים.</string>
@@ -563,4 +566,10 @@
     <string name="settings_notifications_explanation">האפליקציה %1$s צריכה התראות כדי להודיע כשאפליקציה מבקשת מפתח גישה.</string>
     <string name="settings_open_notification_settings">פתיחת הגדרות ההתראות</string>
     <string name="nav_settings_notifications_off">הגדרות, ההתראות מושבתות</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">גרסת בדיקה ללא הגנת חומרה על המפתחות</string>
+    <string name="insecure_notice">הגרסה הזו של האפליקציה %1$s מיועדת לבדיקות בלבד. היא מקבלת גם מפתחות שמערכת Android שומרת בתוכנה, מחוץ ל-StrongBox ול-TEE, למשל באמולטור או בטלפון שה-TEE שלו לא פועל. החומרה של הטלפון לא מגינה על מפתחות כאלה: כל מי שמשיג שליטה בטלפון עלול להצליח להעתיק אותם.</string>
+    <string name="insecure_notice_passkeys">למפתחות הגישה של הגרסה הזו יש AAGUID שכולו אפסים במקום ה-AAGUID של האפליקציה %1$s, כך שאתרים לא יכולים לחשוב שהם מפתחות גישה של %1$s. צריך להשתמש בגרסה הזו רק עם חשבונות בדיקה, אף פעם לא עם חשבונות אמיתיים.</string>
+    <string name="insecure_notice_continue">המשך</string>
 </resources>

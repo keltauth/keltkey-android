@@ -6,6 +6,7 @@ import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.security.keystore.KeyProtection
 import android.util.Log
+import app.keltkey.BuildSecurity
 import app.keltkey.totp.TotpAlgorithm
 import app.keltkey.totp.TotpKeyCleanup
 import app.keltkey.totp.TotpKeyStore
@@ -39,7 +40,7 @@ data class ProbeProgress(val done: Int, val total: Int)
  * The background StrongBox probe (strongbox-self-test M7, M9; T4–T6; §4), which also runs the TEE test
  * (tee-hardware-gate M1, M3, T3, T4; §4). A run first tests in the TEE every kind without a stored TEE
  * success, stores each success and stops at the first failure, which sets [teeFailed] for the rest of the
- * process. Then it tests in StrongBox every kind that is unknown when the run starts and records the
+ * process; the insecure build tests on after a failure (insecure-build T6). Then it tests in StrongBox every kind that is unknown when the run starts and records the
  * outcomes with cause `probe`. All probe keys need no user authentication and are deleted. Their aliases start with
  * `kt_probe_`, so [TotpKeyCleanup] removes a key left by a process death; a run awaits
  * [TotpKeyCleanup.done] before it creates one. Runs on the app scope under a [Mutex].
@@ -71,6 +72,14 @@ class StrongBoxProbe(
 
     /** True once a TEE test failed in this process (tee-hardware-gate M2, M3); never reset, never stored. */
     val teeFailed: StateFlow<Boolean> = _teeFailed.asStateFlow()
+
+    private val _softwareKinds = MutableStateFlow<Set<KeyKind>>(emptySet())
+
+    /**
+     * The kinds whose TEE test key Keystore put outside secure hardware in this process (insecure-build M6, T6);
+     * empty at process start, never reset, never stored.
+     */
+    val softwareKinds: StateFlow<Set<KeyKind>> = _softwareKinds.asStateFlow()
 
     /** Idempotent per process: only the first call launches a run (T6). */
     fun start() {
@@ -107,15 +116,21 @@ class StrongBoxProbe(
         runStrongBox()
     }
 
-    /** tee-hardware-gate M1, M2, M3, T3: the kinds without a stored TEE success; stops at the first failure. */
+    /**
+     * tee-hardware-gate M1, M2, M3, T3: the kinds without a stored TEE success; stops at the first failure. The
+     * insecure build tests every kind, because *Hardware capabilities* shows each kind's result (insecure-build T6).
+     */
     private fun runTee() {
         for (kind in teeKindsToTest(capabilities.teePassed.value)) {
             if (probe(kind, strongBox = false) == Outcome.PASSED) {
                 capabilities.recordTeePassed(kind, "probe")
             } else {
                 _teeFailed.value = true
-                Log.w(TAG, "TeeGate: the TEE test failed for ${kind.name}; the gate is closed until the next start")
-                return
+                if (!BuildSecurity.INSECURE) {
+                    Log.w(TAG, "TeeGate: the TEE test failed for ${kind.name}; the gate is closed until the next start")
+                    return
+                }
+                Log.w(TAG, "TeeGate: the TEE test failed for ${kind.name}; the insecure build tests on")
             }
         }
     }
@@ -166,6 +181,7 @@ class StrongBoxProbe(
                 Outcome.FAILED_FINAL
             }
         } catch (e: SoftwareLevel) {
+            if (!strongBox) _softwareKinds.value = _softwareKinds.value + kind
             Log.i(TAG, "Probe: $label ${Outcome.FAILED_FINAL} (software key, level=${e.level})")
             Outcome.FAILED_FINAL
         } catch (e: Exception) {
@@ -250,8 +266,9 @@ class StrongBoxProbe(
     }
 
     /**
-     * tee-hardware-gate T4: the levels `HardwareKeyStore.enforceHardware` and `TotpKeyStore.import` accept;
-     * any other level throws [SoftwareLevel] before the key is used.
+     * tee-hardware-gate T4; insecure-build T2, T8: the levels `secureHardwareLevel` maps to secure hardware, which
+     * `HardwareKeyStore.acceptedLevel` and `TotpKeyStore.import` accept in every build; any other level throws
+     * [SoftwareLevel] before the key is used.
      */
     private fun requireSecureLevel(info: KeyInfo) {
         when (info.securityLevel) {

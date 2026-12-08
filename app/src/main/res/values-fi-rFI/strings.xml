@@ -10,6 +10,7 @@
 
     <!-- Security levels -->
     <string name="security_level_unknown_secure">StrongBox tai TEE</string>
+    <string name="security_level_software">Ohjelmisto</string>
 
     <!-- Provider -->
     <string name="create_entry_description">KeltKey säilyttää avainkoodin tämän puhelimen StrongBoxissa tai TEE:ssä. Avainkoodia ei voi viedä, synkronoida eikä varmuuskopioida. Varmista, että voit kirjautua myös ilman tätä puhelinta, esimerkiksi KeltKeyllä toisessa laitteessa tai fyysisellä suojausavaimella.</string>
@@ -96,6 +97,7 @@
     <string name="explain_strongbox">Tämän avainkoodin yksityistä avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey. Sen saaminen ulos vaatisi esimerkiksi sirun hiomista auki ja sen tutkimista lasereilla.</string>
     <string name="explain_tee">Tämän avainkoodin yksityinen avain on tallessa puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi viedä, ei edes KeltKey.</string>
     <string name="explain_unknown_secure">Tämän avainkoodin yksityistä avainta säilytetään puhelimen suojaussirussa (StrongBox) tai puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi viedä, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kumpi.</string>
+    <string name="explain_software">Tämän avainkoodin yksityinen avain on tallessa ohjelmistossa puhelimen StrongBoxin ja TEE:n ulkopuolella, koska Android ei antanut tälle testiversiolle suojattua laitteistoa avaimen säilyttämiseen. Puhelimen laitteisto ei suojaa sitä: kuka tahansa, joka saa puhelimen hallintaansa, voi ehkä kopioida sen.</string>
     <string name="explain_attested">Kun tämä avainkoodi rekisteröitiin, %1$s todisti sivustolle, että sen yksityinen avain on tallessa tämän puhelimen StrongBoxissa tai TEE:ssä eikä sitä voi viedä.</string>
     <string name="explain_attested_via_client">Kun tämä avainkoodi rekisteröitiin, %1$s todisti selaimelle, että sen yksityinen avain on tallessa tämän puhelimen StrongBoxissa tai TEE:ssä eikä sitä voi viedä. Selain on voinut välittää tiedon sivustolle tai jättää sen välittämättä.</string>
     <string name="explain_broken">Tämä avainkoodi näkyy vielä KeltKey-sovelluksessa, mutta sen yksityinen avain, joka oli tallessa puhelimen StrongBoxissa tai TEE:ssä, on kadonnut, joten sillä ei voi enää kirjautua sisään.</string>
@@ -145,6 +147,7 @@
     <string name="explain_code_strongbox">Tämän koodin avainta säilytetään puhelimen erillisessä suojaussirussa (StrongBox), eikä sitä voi viedä, ei edes KeltKey. Sen saaminen ulos vaatisi esimerkiksi sirun hiomista auki ja sen tutkimista lasereilla.</string>
     <string name="explain_code_tee">Tämän koodin avain on tallessa puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi viedä, ei edes KeltKey.</string>
     <string name="explain_code_unknown_secure">Tämän koodin avainta säilytetään puhelimen suojaussirussa (StrongBox) tai puhelimen luotetussa suoritusympäristössä (TEE), eikä sitä voi viedä, ei edes KeltKey. KeltKey ei pystynyt selvittämään, kumpi.</string>
+    <string name="explain_code_software">Tämän koodin avain on tallessa ohjelmistossa puhelimen StrongBoxin ja TEE:n ulkopuolella, koska Android ei antanut tälle testiversiolle suojattua laitteistoa avaimen säilyttämiseen. Puhelimen laitteisto ei suojaa sitä: kuka tahansa, joka saa puhelimen hallintaansa, voi ehkä kopioida sen.</string>
     <string name="explain_code_broken">Tämä merkintä näkyy vielä KeltKey-sovelluksessa, mutta sen avain, joka oli tallessa puhelimen StrongBoxissa tai TEE:ssä, on kadonnut, joten KeltKey-sovellus ei voi enää näyttää sen koodeja.</string>
     <string name="explain_code_sha1">Sivusto käyttää koodeissaan SHA-1:tä, kuten useimmat sivustot. SHA-1:n tunnetut heikkoudet eivät vaikuta tähän käyttöön.</string>
     <string name="explain_code_sha256">Sivusto käyttää koodeissaan SHA-256:ta. Se on uudempi kuin SHA-1, jota useimmat sivustot käyttävät.</string>
@@ -538,4 +541,10 @@
     <string name="settings_notifications_explanation">%1$s tarvitsee ilmoituksia, jotta se voi kertoa sinulle, kun sovellus haluaa avainkoodin.</string>
     <string name="settings_open_notification_settings">Avaa ilmoitusasetukset</string>
     <string name="nav_settings_notifications_off">Asetukset, ilmoitukset pois päältä</string>
+
+    <!-- Insecure build (insecure-build §9) -->
+    <string name="insecure_notice_heading">TESTIVERSIO ilman avainten laitteistosuojausta</string>
+    <string name="insecure_notice">Tämä %1$s-versio on tarkoitettu vain testaukseen. Se hyväksyy myös avaimet, joita Android säilyttää ohjelmistossa StrongBoxin ja TEE:n ulkopuolella, esimerkiksi emulaattorissa tai puhelimessa, jonka TEE ei toimi. Puhelimen laitteisto ei suojaa tällaisia avaimia: kuka tahansa, joka saa puhelimen hallintaansa, voi ehkä kopioida ne.</string>
+    <string name="insecure_notice_passkeys">Tämän version avainkoodeilla on pelkistä nollista koostuva AAGUID-tunnus %1$s-sovelluksen tunnuksen sijaan, joten sivustot eivät voi pitää niitä %1$s-sovelluksen avainkoodeina. Käytä tätä versiota vain testitileillä, älä koskaan oikeilla tileillä.</string>
+    <string name="insecure_notice_continue">Jatka</string>
 </resources>
