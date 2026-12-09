@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests verification-canary.sh (dependency-verification T14, T19, design §10) in a temporary git repository with a
-# metadata fixture and a stub gradlew. Run by tests.yml (job verification-canary) and by hand:
+# Tests verification-canary.sh (dependency-verification T14, T19, design §10; test-app-verification T2) in a temporary
+# git repository with a metadata fixture for the app's build and each test app, and a stub gradlew. Run by tests.yml (job verification-canary) and by hand:
 # .github/workflows/build-apk/verification-canary-test.sh
 set -euo pipefail
 export LC_ALL=C
@@ -54,19 +54,25 @@ metadata_without_plugin() {
 EOF
 }
 
-# The stub: exits 0 unless the copy has the wrong jar checksum and the POM and module unchanged; then acts by
-# CANARY_STUB. It leaves a marker so the test sees whether it ran.
+# The stub: exits 0 unless the file of the build it is called for (-p DIR) has the wrong jar checksum and the POM and
+# module unchanged; then acts by CANARY_STUB, or by CANARY_STUB_SLOTS for the slot occupier when that is set. It
+# leaves a marker so the test sees whether it ran, and records each build's folder in CANARY_CALLS.
 stub() {
   cat <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 touch "$CANARY_MARKER"
-f=gradle/verification-metadata.xml
+dir=.
+if [ "${1:-}" = --no-daemon ] && [ "${2:-}" = -p ]; then dir="$3"; fi
+echo "$dir" >> "$CANARY_CALLS"
+f="$dir/gradle/verification-metadata.xml"
+behaviour="$CANARY_STUB"
+if [ "$dir" = tools/test-apps/slot-occupier ] && [ -n "${CANARY_STUB_SLOTS:-}" ]; then behaviour="$CANARY_STUB_SLOTS"; fi
 grep -qF 'value="0000000000000000000000000000000000000000000000000000000000000000"' "$f" || exit 0
 grep -qF 'value="3333333333333333333333333333333333333333333333333333333333333333"' "$f" || exit 0
 grep -qF 'value="4444444444444444444444444444444444444444444444444444444444444444"' "$f" || exit 0
 grep -qF 'value="1111111111111111111111111111111111111111111111111111111111111111"' "$f" || exit 0
-case "$CANARY_STUB" in
+case "$behaviour" in
   verification)
     echo "> Dependency verification failed for configuration 'classpath'"
     echo "    One artifact failed verification: gradle-9.5.3.jar (com.android.tools.build:gradle:9.5.3) from repository Google"
@@ -79,12 +85,17 @@ exit 3
 EOF
 }
 
-# repo NAME METADATA_FUNCTION: a repository with the canary, the metadata fixture and the stub, all committed.
+# repo NAME METADATA_FUNCTION [PROBE_METADATA_FUNCTION]: a repository with the canary, the metadata fixtures of the
+# app's build (METADATA_FUNCTION) and of both test apps (the slot occupier's METADATA_FUNCTION, the probe's
+# PROBE_METADATA_FUNCTION or METADATA_FUNCTION) and the stub, all committed.
 repo() {
   local dir="$top/$1"
-  mkdir -p "$dir/.github/workflows/build-apk" "$dir/gradle"
+  mkdir -p "$dir/.github/workflows/build-apk" "$dir/gradle" "$dir/tools/test-apps/probe/gradle" \
+    "$dir/tools/test-apps/slot-occupier/gradle"
   cp "$canary" "$dir/.github/workflows/build-apk/verification-canary.sh"
   "$2" > "$dir/gradle/verification-metadata.xml"
+  "${3:-$2}" > "$dir/tools/test-apps/probe/gradle/verification-metadata.xml"
+  "$2" > "$dir/tools/test-apps/slot-occupier/gradle/verification-metadata.xml"
   stub > "$dir/gradlew"
   chmod +x "$dir/gradlew" "$dir/.github/workflows/build-apk/verification-canary.sh"
   git -C "$dir" init -q
@@ -93,20 +104,22 @@ repo() {
   printf '%s' "$dir"
 }
 
-# check NAME REPO STUB WANT_STATUS WANT_TEXT [ARG]
+# check NAME REPO STUB WANT_STATUS WANT_TEXT [ARG]; SLOTS (the slot occupier's stub behaviour) and CALLS (the builds the
+# stub must have been called for, one per line) are read from the environment of the call.
 check() {
-  local name="$1" dir="$2" status=0 out before temp="$top/temp-$1"
+  local name="$1" dir="$2" status=0 out temp="$top/temp-$1" calls
   mkdir -p "$temp"
   rm -f "$top/marker"
-  before="$(cksum < "$dir/gradle/verification-metadata.xml")"
-  out="$(cd "$dir" && RUNNER_TEMP="$temp" CANARY_STUB="$3" CANARY_MARKER="$top/marker" \
-    .github/workflows/build-apk/verification-canary.sh ${6:+"$6"} 2>&1)" || status=$?
+  : > "$top/calls"
+  out="$(cd "$dir" && RUNNER_TEMP="$temp" CANARY_STUB="$3" CANARY_STUB_SLOTS="${SLOTS:-}" CANARY_MARKER="$top/marker" \
+    CANARY_CALLS="$top/calls" .github/workflows/build-apk/verification-canary.sh ${6:+"$6"} 2>&1)" || status=$?
+  calls="$(cat "$top/calls")"
   local problem=""
   if [ "$status" -ne "$4" ]; then problem="exit $status, expected $4"
   elif [[ "$out" != *"$5"* ]]; then problem="output lacks: $5"
-  elif [ "$before" != "$(cksum < "$dir/gradle/verification-metadata.xml")" ]; then problem="the metadata file changed"
-  elif [ -n "$(git -C "$dir" status --porcelain)" ]; then problem="git status is not empty"
+  elif [ -n "$(git -C "$dir" status --porcelain)" ]; then problem="a metadata file changed or git status is not empty"
   elif [ -n "$(ls -A "$temp")" ]; then problem="the work folder was not removed"
+  elif [ -n "${CALLS+set}" ] && [ "$calls" != "$CALLS" ]; then problem="the stub ran for: $(tr '\n' ' ' <<< "$calls")"
   fi
   if [ -z "$problem" ] && [ "$3" = "none" ] && [ -e "$top/marker" ]; then problem="the stub ran"; fi
   if [ -n "$problem" ]; then
@@ -120,14 +133,29 @@ check() {
 
 with="$(repo with metadata_with_plugin)"
 without="$(repo without metadata_without_plugin)"
+probe_without="$(repo probe-without metadata_with_plugin metadata_without_plugin)"
+# The canary builds all three, also after a failure of one.
+all_three=".
+tools/test-apps/probe
+tools/test-apps/slot-occupier"
 
-check verification "$with" verification 0 \
-  "::notice::The verification canary passed: Gradle refused a wrong checksum of the Android Gradle plugin."
-check passed "$with" pass 1 "::error::The verification canary failed: a build with a wrong checksum of the Android Gradle plugin passed"
+CALLS="$all_three" check verification "$with" verification 0 \
+  "::notice::The verification canary passed: Gradle refused a wrong checksum of the Android Gradle plugin in the app's build and in both test apps."
+CALLS="$all_three" check passed "$with" pass 1 \
+  "::error::The verification canary failed for the app: a build with a wrong checksum of the Android Gradle plugin passed"
 check resolve "$with" resolve 1 "failed for another reason"
 check only-first-text "$with" only-first 1 "failed for another reason"
-check no-plugin "$without" none 1 "::error::The verification canary found no SHA-256 of the Android Gradle plugin's jar"
+check no-plugin "$without" none 1 \
+  "::error::The verification canary found no SHA-256 of the Android Gradle plugin's jar (com.android.tools.build:gradle) in gradle/verification-metadata.xml."
 check argument "$with" none 2 "usage:" extra
+
+# One test app only (test-app-verification T2).
+CALLS="$all_three" SLOTS=pass check slot-occupier-passes "$with" verification 1 \
+  "::error::The verification canary failed for tools/test-apps/slot-occupier: a build with a wrong checksum of the Android Gradle plugin passed"
+SLOTS=resolve check slot-occupier-other-reason "$with" verification 1 \
+  "::error::The verification canary failed for tools/test-apps/slot-occupier: the build with a wrong checksum failed for another reason"
+check probe-without-plugin "$probe_without" none 1 \
+  "::error::The verification canary found no SHA-256 of the Android Gradle plugin's jar (com.android.tools.build:gradle) in tools/test-apps/probe/gradle/verification-metadata.xml."
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures test(s) failed."

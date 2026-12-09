@@ -3,7 +3,8 @@
 Two small apps that some device checks of [`app-check-on-use`](../../.kiro/specs/app-check-on-use/device-test.md)
 (design §15) and of [`global-addresses-and-unlisted-origins`](../../.kiro/specs/global-addresses-and-unlisted-origins/device-test.md)
 (design §8.2) need. They are **not part of the app build**: the root `settings.gradle.kts` does not include them, so
-the gate, the CI workflow and the release builds never build them. Build them only when you run those checks. Both
+the gate and the release builds never build them; `build-apk` builds them strictly for a pull request with a
+build-system change (see *Dependency verification* below). Build them yourself only when you run those checks. Both
 are debug-signed and never published.
 
 | App | Folder | Application id | Device checks |
@@ -26,10 +27,6 @@ adb install -r tools/test-apps/probe/app/build/outputs/apk/debug/app-debug.apk
 adb install -r tools/test-apps/slot-occupier/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The test apps take their dependencies from the same repositories as the app, with the same filters
-(dependency-verification M20), but Gradle does not verify their checksums: the root `gradle/verification-metadata.xml`
-does not apply to a separate build. Verification follows when CI builds them.
-
 **Copies.** The Gradle property `copy=‹n›` appends `.copy‹n›` to the application id and ` ‹n›` to the label
 (*Probe 2*, *Slots 3*, …). Build and install one copy at a time, because every build writes the same APK path:
 
@@ -42,6 +39,25 @@ done
 
 Remove them afterwards with `adb uninstall app.keltkey.testapp.probe`, `adb uninstall app.keltkey.testapp.probe.copy2`
 and so on.
+
+## Dependency verification
+
+The test apps take their dependencies from the same repositories as the app, with the same filters
+(dependency-verification M20), and are verified like the app (test-app-verification M1). The root
+`gradle/verification-metadata.xml` does not apply to a separate build, so each test app has its own file,
+[`probe/gradle/verification-metadata.xml`](probe/gradle/verification-metadata.xml) and
+[`slot-occupier/gradle/verification-metadata.xml`](slot-occupier/gradle/verification-metadata.xml), with the app's
+rules: the same allowed head, only new entries, and aapt2 for Linux, macOS and Windows. As in the app's build, each
+test app's `settings.gradle.kts` fails a build whose verification mode is not strict, and its `gradle.properties` sets
+strict mode.
+
+**Updating their files.** Do not edit them by hand. After changing a dependency, run
+`docs/scripts/update-verification-metadata.sh` from the repository root: it writes the app's file and both test apps'
+files, accepts only new entries, and restores all three when it refuses one. Review the new checksums with
+`git diff`, and commit the files together. `docs/scripts/update-verification-metadata.sh --verify` builds the app and
+both test apps strictly without writing a file. In `build-apk`, a pull request with a build-system change compares each
+file with the base and builds both test apps strictly, and a Dependabot update gets the regenerated files on its
+`deps-verify` branch together with the app's. See `TECHNICAL.md`, *Dependency verification*.
 
 ## The probe test app
 

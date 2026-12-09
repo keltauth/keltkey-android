@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The job push verification metadata (dependency-verification M10, M11, T9, design §6.3): pushes the verification
-# metadata artifact of a Dependabot pull request's run as one commit to deps-verify/‹Dependabot's branch›. Runs no code
+# The job push verification metadata (dependency-verification M10, M11, T9, design §6.3; test-app-verification M1,
+# T2): pushes the verification metadata artifact of a Dependabot pull request's run, the three metadata files, as one
+# commit to deps-verify/‹Dependabot's branch›. Runs no code
 # of the pull request and no Gradle: it treats the artifact as data, decides with compare-verification-metadata.sh of
 # the same checkout (the pull request's base commit in CI), builds the commit with git plumbing and never force-pushes.
 # It creates no pull request; the job summary links to opening one.
@@ -15,7 +16,21 @@ here="$(cd "$(dirname "$0")" && pwd)"
 compare="$here/../../../docs/scripts/compare-verification-metadata.sh"
 REPO_DIR="${REPO_DIR:-$(cd "$here/../../.." && pwd)}"
 summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
-file=gradle/verification-metadata.xml
+# The three metadata files, under their repository paths in the artifact and in the commit.
+files='gradle/verification-metadata.xml
+tools/test-apps/probe/gradle/verification-metadata.xml
+tools/test-apps/slot-occupier/gradle/verification-metadata.xml'
+# Every entry the artifact may hold: the three files and their folders, sorted as find | sort prints them.
+artifact_entries='./gradle
+./gradle/verification-metadata.xml
+./tools
+./tools/test-apps
+./tools/test-apps/probe
+./tools/test-apps/probe/gradle
+./tools/test-apps/probe/gradle/verification-metadata.xml
+./tools/test-apps/slot-occupier
+./tools/test-apps/slot-occupier/gradle
+./tools/test-apps/slot-occupier/gradle/verification-metadata.xml'
 bot_name='github-actions[bot]'
 bot_email='41898282+github-actions[bot]@users.noreply.github.com'
 export GIT_AUTHOR_NAME="$bot_name" GIT_AUTHOR_EMAIL="$bot_email" GIT_COMMITTER_NAME="$bot_name" \
@@ -46,13 +61,16 @@ else
   fi
 fi
 
-# 3. The artifact as data: exactly one regular file verification-metadata.xml of at most 16 MiB.
-[ -d "$artifact" ] || fail "The artifact folder is missing."
-entries="$(find "$artifact" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')"
-[ "$entries" -eq 1 ] || fail "The artifact must hold exactly one file, verification-metadata.xml; it holds $entries entries."
-new="$artifact/verification-metadata.xml"
-[ -f "$new" ] && [ ! -L "$new" ] || fail "The artifact must hold exactly one regular file, verification-metadata.xml."
-[ "$(wc -c < "$new" | tr -d ' ')" -le 16777216 ] || fail "verification-metadata.xml in the artifact is larger than 16 MiB."
+# 3. The artifact as data: exactly the three metadata files under their repository paths, each a regular file of at
+# most 16 MiB, and no other entry.
+[ -d "$artifact" ] && [ ! -L "$artifact" ] || fail "The artifact folder is missing."
+entries="$(cd "$artifact" && find . -mindepth 1 | sort)"
+[ "$entries" = "$artifact_entries" ] ||
+  fail "The artifact must hold exactly the three verification metadata files under their repository paths, and nothing else."
+for path in $files; do
+  [ -f "$artifact/$path" ] && [ ! -L "$artifact/$path" ] || fail "$path in the artifact is not a regular file."
+  [ "$(wc -c < "$artifact/$path" | tr -d ' ')" -le 16777216 ] || fail "$path in the artifact is larger than 16 MiB."
+done
 
 # 4. Dependabot's branch must still point at the run's head commit.
 if ! remote="$(g ls-remote origin "refs/heads/$HEAD_REF")"; then fail "git ls-remote failed for Dependabot's branch."; fi
@@ -61,37 +79,59 @@ if [ "${remote%%[[:space:]]*}" != "$HEAD_SHA" ]; then
   exit 0
 fi
 
-# 5. The file of Dependabot's head commit.
+# 5. The files of Dependabot's head commit. A test app's file it lacks is compared against the allowed head (the head
+# of its gradle/verification-metadata.xml, which the same comparison checks) with an empty <components>.
 g fetch --quiet origin "$HEAD_SHA" || fail "git fetch of Dependabot's head commit failed."
 previous="$(mktemp "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/verification-metadata-previous.XXXXXX")"
+root_previous="$(mktemp "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/verification-metadata-root.XXXXXX")"
 index="$(mktemp "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/verification-metadata-index.XXXXXX")"
-trap 'rm -f "$previous" "$index"' EXIT
-g show "$HEAD_SHA:$file" > "$previous" 2> /dev/null \
+trap 'rm -f "$previous" "$root_previous" "$index"' EXIT
+g show "$HEAD_SHA:gradle/verification-metadata.xml" > "$root_previous" 2> /dev/null \
   || fail "Dependabot's head commit has no gradle/verification-metadata.xml."
 
-# 6. The comparison (design §5.3).
-status=0
-result="$("$compare" "$previous" "$new")" || status=$?
-case "$status" in
-  0)
-    notice "verification-metadata.xml is already current on Dependabot's branch."
-    exit 0 ;;
-  10) ;;
-  *)
-    reasons="$(printf '%s\n' "$result" | grep -c . || true)"
-    {
-      echo "Refused (dependency-verification M5):"
-      echo
-      printf '%s\n' "$result" | sed 's/^/- /'
-    } >> "$summary"
-    fail "The verification metadata artifact was refused: $reasons reasons. See the job summary." ;;
-esac
+# 6. The comparison of each file (design §5.3): any refusal refuses the artifact; it is pushed when one file adds
+# entries.
+result=""
+refused=""
+accepted=0
+for path in $files; do
+  if [ "$path" = gradle/verification-metadata.xml ]; then
+    cp "$root_previous" "$previous"
+  elif ! g show "$HEAD_SHA:$path" > "$previous" 2> /dev/null; then
+    { sed -n '1,/^   <components>$/p' "$root_previous"; printf '   </components>\n</verification-metadata>\n'; } > "$previous"
+  fi
+  status=0
+  out="$("$compare" "$previous" "$artifact/$path")" || status=$?
+  case "$status" in
+    0) ;;
+    10)
+      accepted=1
+      result="$result$(printf '%s\n' "$out" | sed "s#^#$path: #")"$'\n' ;;
+    *)
+      refused="$refused$(printf '%s\n' "$out" | sed "s#^#$path: #")"$'\n' ;;
+  esac
+done
+if [ -n "$refused" ]; then
+  reasons="$(printf '%s' "$refused" | grep -c . || true)"
+  {
+    echo "Refused (dependency-verification M5):"
+    echo
+    printf '%s' "$refused" | sed 's/^/- /'
+  } >> "$summary"
+  fail "The verification metadata artifact was refused: $reasons reasons. See the job summary."
+fi
+if [ "$accepted" -eq 0 ]; then
+  notice "The verification metadata files are already current on Dependabot's branch."
+  exit 0
+fi
 
-# 7. The tree: Dependabot's head commit with only the metadata file replaced.
+# 7. The tree: Dependabot's head commit with only the three metadata files replaced.
 rm -f "$index"
-blob="$(g hash-object -w "$new")"
 GIT_INDEX_FILE="$index" g read-tree "$HEAD_SHA"
-GIT_INDEX_FILE="$index" g update-index --cacheinfo "100644,$blob,$file"
+for path in $files; do
+  blob="$(g hash-object -w "$artifact/$path")"
+  GIT_INDEX_FILE="$index" g update-index --add --cacheinfo "100644,$blob,$path"
+done
 tree="$(GIT_INDEX_FILE="$index" g write-tree)"
 
 # 8. The branch.
@@ -108,7 +148,7 @@ if [ -n "$tip" ]; then
   if [ "$made_by_job" -eq 1 ]; then
     if ! changed="$(g diff --no-renames --name-only "$tip_head" "$tip" 2> /dev/null)"; then
       made_by_job=0
-    elif [ -n "$changed" ] && [ "$changed" != "$file" ]; then
+    elif [ -n "$(grep -vxF "$files" <<< "$changed" || true)" ]; then
       made_by_job=0
     fi
   fi
@@ -158,7 +198,7 @@ fi
 {
   echo "### Verification metadata pushed to \`$branch\`"
   echo
-  printf '%s\n' "$result" | sed 's/^/- /'
+  printf '%s' "$result" | sed 's/^/- /'
   echo
   echo "[Open a pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE_REF...$branch?expand=1)"
   echo

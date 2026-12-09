@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests push-verification-metadata.sh (dependency-verification T9, T14, design §10) against a bare repository as
+# Tests push-verification-metadata.sh (dependency-verification T9, T14, design §10; test-app-verification T2) against a bare repository as
 # origin, cloned like the job does (no checkout, blobs on demand). Run by tests.yml (job metadata-push) and by hand:
 # .github/workflows/build-apk/push-verification-metadata-test.sh
 set -euo pipefail
@@ -41,9 +41,25 @@ tail_part() { printf '   </components>\n</verification-metadata>\n'; }
 committed() { head_part; component org.example lib 1.0 lib-1.0.jar 1; tail_part; }
 generated() { head_part; component org.example lib 1.0 lib-1.0.jar 1; component org.example lib 2.0 lib-2.0.jar 2; tail_part; }
 changed() { head_part; component org.example lib 1.0 lib-1.0.jar 3; tail_part; }
+# The test apps' files (test-app-verification T2): the probe's gets a new entry, the slot occupier's stays.
+probe=tools/test-apps/probe/gradle/verification-metadata.xml
+occupier=tools/test-apps/slot-occupier/gradle/verification-metadata.xml
+app_committed() { head_part; component org.example app 1.0 app-1.0.jar 4; tail_part; }
+app_generated() { head_part; component org.example app 1.0 app-1.0.jar 4; component org.example app 2.0 app-2.0.jar 5; tail_part; }
+app_changed() { head_part; component org.example app 1.0 app-1.0.jar 6; tail_part; }
+app_removed() { head_part; tail_part; }
+# artifact DIR ROOT PROBE OCCUPIER: an artifact folder with the three files, each written by its function.
+artifact_dir() {
+  mkdir -p "$1/gradle" "$1/$(dirname "$probe")" "$1/$(dirname "$occupier")"
+  "$2" > "$1/gradle/verification-metadata.xml"
+  "$3" > "$1/$probe"
+  "$4" > "$1/$occupier"
+}
 
-mkdir -p "$seed/gradle" "$seed/.github/workflows"
+mkdir -p "$seed/gradle" "$seed/.github/workflows" "$seed/$(dirname "$probe")" "$seed/$(dirname "$occupier")"
 committed > "$seed/gradle/verification-metadata.xml"
+app_committed > "$seed/$probe"
+app_committed > "$seed/$occupier"
 echo 'lib = "1.0"' > "$seed/gradle/libs.versions.toml"
 echo 'name: build' > "$seed/.github/workflows/build.yml"
 git -C "$seed" add -A
@@ -70,8 +86,7 @@ main_commit() { # PATH TEXT
 clone="$top/clone"
 git clone -q --no-checkout --filter=blob:none "file://$origin" "$clone"
 artifact="$top/artifact"
-mkdir "$artifact"
-generated > "$artifact/verification-metadata.xml"
+artifact_dir "$artifact" generated app_generated app_committed
 
 tip() { git -C "$origin" rev-parse -q --verify "refs/heads/deps-verify/dependabot/gradle/test" || true; }
 
@@ -101,8 +116,14 @@ ok() { echo "ok   $1"; }
 not() { ! "$@"; }
 in_summary() { grep -qF "$1" "$summary"; }
 parents_of() { git -C "$origin" rev-list --parents -n 1 "$1" | cut -d' ' -f2-; }
-only_metadata() { [ "$(git -C "$origin" diff --name-only "$1" "$2")" = "gradle/verification-metadata.xml" ]; }
-same_file() { [ "$(git -C "$origin" show "$1:gradle/verification-metadata.xml")" = "$(cat "$artifact/verification-metadata.xml")" ]; }
+only_metadata() { [ "$(git -C "$origin" diff --name-only "$1" "$2")" = "gradle/verification-metadata.xml
+$probe" ]; }
+same_file() { # COMMIT [ARTIFACT_DIR]: the commit holds the artifact's three files.
+  local path
+  for path in gradle/verification-metadata.xml "$probe" "$occupier"; do
+    [ "$(git -C "$origin" show "$1:$path")" = "$(cat "${2:-$artifact}/$path")" ] || return 1
+  done
+}
 
 # 1. A new branch: one commit on Dependabot's head that changes only the metadata file.
 head1="$(dependabot_head "bump lib")"
@@ -172,26 +193,76 @@ expect stale "exit 0" [ "$status" -eq 0 ] \
 
 # 7. A refused artifact: nothing pushed.
 git -C "$origin" update-ref -d refs/heads/deps-verify/dependabot/gradle/test
-mkdir "$top/refused"
-changed > "$top/refused/verification-metadata.xml"
+artifact_dir "$top/refused" changed app_generated app_committed
 run refused "$head3" dependabot/gradle/test "$top/refused"
 expect refused "exit 1" [ "$status" -eq 1 ] \
   && expect refused "nothing pushed" [ -z "$(tip)" ] \
-  && expect refused "the reason" in_summary "refused: changed checksum org.example:lib:1.0 lib-1.0.jar" \
+  && expect refused "the reason" in_summary "gradle/verification-metadata.xml: refused: changed checksum org.example:lib:1.0 lib-1.0.jar" \
   && ok "a refused artifact"
 
-# 8. An artifact folder with two files.
-mkdir "$top/two"
-generated > "$top/two/verification-metadata.xml"
+# 7a. A changed checksum or a removed entry in a test app's file: nothing pushed.
+artifact_dir "$top/app-changed" generated app_changed app_committed
+run app-changed "$head3" dependabot/gradle/test "$top/app-changed"
+expect app-changed "exit 1" [ "$status" -eq 1 ] \
+  && expect app-changed "nothing pushed" [ -z "$(tip)" ] \
+  && expect app-changed "the reason" in_summary "$probe: refused: changed checksum org.example:app:1.0 app-1.0.jar" \
+  && ok "a changed checksum in a test app's file"
+artifact_dir "$top/app-removed" generated app_generated app_removed
+run app-removed "$head3" dependabot/gradle/test "$top/app-removed"
+expect app-removed "exit 1" [ "$status" -eq 1 ] \
+  && expect app-removed "nothing pushed" [ -z "$(tip)" ] \
+  && expect app-removed "the reason" in_summary "$occupier: refused: removed org.example:app:1.0 app-1.0.jar" \
+  && ok "a removed entry in a test app's file"
+
+# 7b. An artifact without changes: nothing pushed.
+artifact_dir "$top/current" committed app_committed app_committed
+run current "$head3" dependabot/gradle/test "$top/current"
+expect current "exit 0" [ "$status" -eq 0 ] \
+  && expect current "nothing pushed" [ -z "$(tip)" ] \
+  && expect current "the notice" in_summary "The verification metadata files are already current on Dependabot's branch." \
+  && ok "an artifact without changes"
+
+# 8. An artifact folder with another file, without a test app's file, or with the file at its top.
+artifact_dir "$top/two" generated app_generated app_committed
 echo extra > "$top/two/other.txt"
 run two "$head3" dependabot/gradle/test "$top/two"
-expect two "exit 1" [ "$status" -eq 1 ] && expect two "nothing pushed" [ -z "$(tip)" ] && ok "two files in the artifact"
+expect two "exit 1" [ "$status" -eq 1 ] && expect two "nothing pushed" [ -z "$(tip)" ] && ok "another file in the artifact"
+artifact_dir "$top/no-probe" generated app_generated app_committed
+rm "$top/no-probe/$probe"
+run no-probe "$head3" dependabot/gradle/test "$top/no-probe"
+expect no-probe "exit 1" [ "$status" -eq 1 ] && expect no-probe "nothing pushed" [ -z "$(tip)" ] \
+  && ok "an artifact without a test app's file"
+mkdir "$top/flat"
+generated > "$top/flat/verification-metadata.xml"
+run flat "$head3" dependabot/gradle/test "$top/flat"
+expect flat "exit 1" [ "$status" -eq 1 ] && expect flat "nothing pushed" [ -z "$(tip)" ] && ok "one file at the artifact's top"
+artifact_dir "$top/link" generated app_generated app_committed
+rm "$top/link/$occupier"
+ln -s "$top/artifact/$occupier" "$top/link/$occupier"
+run link "$head3" dependabot/gradle/test "$top/link"
+expect link "exit 1" [ "$status" -eq 1 ] && expect link "nothing pushed" [ -z "$(tip)" ] && ok "a symbolic link in the artifact"
 
 # 9. An invalid HEAD_REF.
 run ref "$head3" "dependabot/../main"
 expect ref "exit 1" [ "$status" -eq 1 ] && expect ref "nothing pushed" [ -z "$(tip)" ] && ok "an invalid HEAD_REF"
 run ref2 "$head3" "feature/x"
 expect ref2 "exit 1" [ "$status" -eq 1 ] && ok "a branch outside dependabot/"
+
+# 10. Dependabot's head commit lacks a test app's file: compared against the allowed head with an empty <components>.
+git -C "$seed" checkout -q -B dependabot main
+git -C "$seed" rm -q "$probe"
+echo 'lib = "2.0"' > "$seed/gradle/libs.versions.toml"
+git -C "$seed" add -A
+as_person git -C "$seed" commit -q -m "bump lib, without the probe's file"
+git -C "$seed" push -q -f origin HEAD:refs/heads/dependabot/gradle/test
+head4="$(git -C "$seed" rev-parse HEAD)"
+run head-without-probe "$head4"
+t4="$(tip)"
+expect head-without-probe "exit 0" [ "$status" -eq 0 ] \
+  && expect head-without-probe "parent is Dependabot's head" [ "$(parents_of "$t4")" = "$head4" ] \
+  && expect head-without-probe "the artifact's files" same_file "$t4" \
+  && expect head-without-probe "the new entries" in_summary "$probe: added org.example:app:1.0 app-1.0.jar" \
+  && ok "Dependabot's head commit without a test app's file"
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures test(s) failed."
