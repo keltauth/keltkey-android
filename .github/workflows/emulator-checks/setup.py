@@ -96,7 +96,7 @@ def passkeys(job, count):
     booted Play image, Google Play services may update itself and Chrome may die meanwhile, so a registration that
     did not finish is tried again in a newly opened Chrome, with a new account name."""
     label = kk.apks()["I"]["label"]
-    web = kk.Web(job, label)
+    web = kk.Web(job, label, kk.pkg("I"))
     users = []
     for n in range(count):
         offered, done, answer, error = False, False, [], ""
@@ -126,7 +126,7 @@ def passkeys(job, count):
             web.close()
             time.sleep(20)
         if n == 0:
-            evidence = (f"Chrome {'offered' if offered else 'did not offer'} {label!r} in Android's sheet; webauthn.io "
+            evidence = (f"Chrome {'offered' if offered else 'did not offer'} {label!r} for webauthn.io; webauthn.io "
                         f"answered {answer or 'nothing'}")
             job.feasibility["F9"] = {"holds": bool(offered and done), "evidence": evidence}
             job.write()
