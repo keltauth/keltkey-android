@@ -89,7 +89,8 @@ jobs:
         with:
           cache-provider: basic
 
-      # A wrong checksum must fail the build (dependency-verification M21, T19).
+      # A wrong checksum must fail the build, in the app's build and in each test app's (dependency-verification M21,
+      # T19; test-app-verification M1, T2).
       - name: Verification canary
         run: .github/workflows/build-apk/verification-canary.sh
 
@@ -122,15 +123,16 @@ jobs:
         # Every Gradle call in this job runs with --no-daemon, so no Gradle process is left running after its step.
         run: ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug
 
-      # The base commit's comparison of the base file with the pull request's file (verification-in-build-apk M4, M15,
-      # T3); a refusal fails build before any strict run.
+      # The base commit's comparison of the base files with the pull request's files, the app's and both test apps'
+      # (verification-in-build-apk M4, M15, T3; test-app-verification M1, T2); a refusal fails build before any strict
+      # run.
       - name: Compare the verification metadata with the base
         id: compare-pr
         if: steps.mode.outputs.mode == 'strict'
         run: .github/workflows/build-apk/build-system-change.sh compare
 
-      # The five task sets in strict mode, in place of Build, test and lint; the dev builds get the same variables
-      # (verification-in-build-apk M4, T4).
+      # The five task sets and both test apps in strict mode, in place of Build, test and lint; the dev builds get the
+      # same variables (verification-in-build-apk M4, T4; test-app-verification M1, T2).
       - name: Build every task set strictly
         if: steps.mode.outputs.mode == 'strict'
         env:
@@ -140,12 +142,14 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: docs/scripts/update-verification-metadata.sh --verify
 
-      # The five task sets in write mode, key-less (verification-in-build-apk M5, T4).
+      # The five task sets and both test apps in write mode, key-less (verification-in-build-apk M5, T4;
+      # test-app-verification M1, T2).
       - name: Regenerate the verification metadata
         if: steps.mode.outputs.mode == 'write'
         run: docs/scripts/update-verification-metadata.sh --no-compare
 
-      # The base commit's comparison of the base file with the written file (verification-in-build-apk M5, M15, T3).
+      # The base commit's comparison of the base files with the written files (verification-in-build-apk M5, M15, T3;
+      # test-app-verification T2).
       - name: Compare the regenerated verification metadata with the base
         id: compare-written
         if: steps.mode.outputs.mode == 'write'
@@ -177,12 +181,16 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      # The hand-over to the push job (verification-in-build-apk M5, T7), as data only.
+      # The hand-over to the push job (verification-in-build-apk M5, T7), as data only: the three files under their
+      # repository paths (test-app-verification M1, T2).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.mode.outputs.mode == 'write' && steps.compare-written.outputs.result == 'accepted'
         with:
           name: verification-metadata
-          path: gradle/verification-metadata.xml
+          path: |
+            gradle/verification-metadata.xml
+            tools/test-apps/probe/gradle/verification-metadata.xml
+            tools/test-apps/slot-occupier/gradle/verification-metadata.xml
           if-no-files-found: error
           retention-days: 7
           overwrite: true
@@ -194,7 +202,7 @@ jobs:
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
-          echo "::error::This Dependabot pull request lacks checksums in gradle/verification-metadata.xml. The job push verification metadata pushes the regenerated file to deps-verify/$HEAD_REF; merge the pull request from that branch instead of this one (verification-in-build-apk M13). If this branch was edited by hand, comment @dependabot recreate."
+          echo "::error::This Dependabot pull request lacks checksums in the verification metadata files. The job push verification metadata pushes the regenerated files to deps-verify/$HEAD_REF; merge the pull request from that branch instead of this one (verification-in-build-apk M13). If this branch was edited by hand, comment @dependabot recreate."
           exit 1
 
       # Also after a failure in the normal mode; in the strict mode only after every run passed (verification-in-build-apk
@@ -525,7 +533,8 @@ jobs:
       contents: write
       actions: read
     steps:
-      # The scripts come from the pull request's base commit; Dependabot's commit is read only as git objects.
+      # The scripts come from the pull request's base commit; Dependabot's commit is read only as git objects. It pushes
+      # the three metadata files (test-app-verification M1, T2).
       - name: Push the verification metadata
         env:
           GH_TOKEN: ${{ github.token }}

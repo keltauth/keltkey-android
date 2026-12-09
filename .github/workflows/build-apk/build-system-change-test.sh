@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests build-system-change.sh (verification-in-build-apk T1, T3, design §12) in temporary git repositories whose HEAD
+# Tests build-system-change.sh (verification-in-build-apk T1, T3, design §12; test-app-verification T2) in temporary git repositories whose HEAD
 # is a merge commit, as the checkout of a pull request run. Run by tests.yml (job build-system-change) and by hand:
 # .github/workflows/build-apk/build-system-change-test.sh
 set -euo pipefail
@@ -31,6 +31,14 @@ metadata_base() { head_part; component org.example lib 1.0 lib-1.0.jar 1; tail_p
 metadata_added() { head_part; component org.example lib 1.0 lib-1.0.jar 1; component org.example lib 2.0 lib-2.0.jar 2; tail_part; }
 metadata_changed() { head_part; component org.example lib 1.0 lib-1.0.jar 3; tail_part; }
 metadata_removed() { head_part; tail_part; }
+# A test app's file (test-app-verification T2): its own entry org.example:app:1.0.
+probe=tools/test-apps/probe/gradle/verification-metadata.xml
+occupier=tools/test-apps/slot-occupier/gradle/verification-metadata.xml
+app_base() { head_part; component org.example app 1.0 app-1.0.jar 4; tail_part; }
+app_added() { head_part; component org.example app 1.0 app-1.0.jar 4; component org.example app 2.0 app-2.0.jar 5; tail_part; }
+app_changed() { head_part; component org.example app 1.0 app-1.0.jar 6; tail_part; }
+app_trust_all() { app_base | sed 's#^      </trusted-artifacts>#         <trust group=".*" regex="true"/>\
+      </trusted-artifacts>#'; }
 
 # Setups and changes, run inside the repository.
 base_files() {
@@ -38,9 +46,13 @@ base_files() {
   echo 'org.gradle.jvmargs=-Xmx2g' > gradle.properties
   mkdir -p gradle docs/scripts
   metadata_base > gradle/verification-metadata.xml
+  mkdir -p "$(dirname "$probe")" "$(dirname "$occupier")"
+  app_base > "$probe"
+  app_base > "$occupier"
   cp "$root/docs/scripts/compare-verification-metadata.sh" docs/scripts/
 }
 base_without_metadata() { base_files; rm gradle/verification-metadata.xml; }
+base_without_test_apps() { base_files; rm -r tools; }
 base_without_comparison() { base_files; rm docs/scripts/compare-verification-metadata.sh; }
 change_readme() { echo change >> README.md; }
 change_added() { metadata_added > gradle/verification-metadata.xml; }
@@ -51,6 +63,13 @@ change_own_comparison() {
   printf '#!/usr/bin/env bash\nexit 0\n' > docs/scripts/compare-verification-metadata.sh
 }
 change_rename() { git mv gradle.properties notes.txt; }
+change_app_added() { app_added > "$probe"; }
+change_app_checksum() { app_changed > "$probe"; }
+change_app_entry_removed() { metadata_removed > "$occupier"; }
+change_app_file_removed() { rm "$probe"; }
+change_app_new() { mkdir -p tools/test-apps/probe/gradle tools/test-apps/slot-occupier/gradle; app_base > "$probe"; app_base > "$occupier"; }
+change_app_new_trust_all() { change_app_new; app_trust_all > "$probe"; }
+change_root_added_app_changed() { change_added; change_app_checksum; }
 add_path() { mkdir -p "$(dirname "$change_path")"; echo change > "$change_path"; }
 
 # pr_repo NAME SETUP CHANGE: a repository whose HEAD merges a branch with CHANGE into a base commit with SETUP.
@@ -125,7 +144,8 @@ check_mode readme "$readme" pull_request person feature/x "$repository" normal f
 
 for path in gradle/libs.versions.toml gradle/verification-metadata.xml gradle/wrapper/gradle-wrapper.properties \
   app/build.gradle.kts settings.gradle.kts buildSrc/src/main/kotlin/Plugin.kt gradle.properties \
-  tools/test-apps/probe/gradle.properties docs/scripts/update-verification-metadata.sh \
+  tools/test-apps/probe/gradle.properties tools/test-apps/probe/gradle/verification-metadata.xml \
+  tools/test-apps/slot-occupier/settings.gradle.kts docs/scripts/update-verification-metadata.sh \
   docs/scripts/compare-verification-metadata.sh docs/scripts/aapt2-all-os.init.gradle.kts; do
   mode_path "${path//\//_}" "$path" strict true "build-system change: $path"
 done
@@ -190,12 +210,36 @@ check_compare removed "$(pr_repo compare-removed base_files change_removed)" 1 r
   "::error::gradle/verification-metadata.xml was refused against the base (reasons: 1)." \
   "refused: removed org.example:lib:1.0 lib-1.0.jar"
 check_compare own-comparison "$(pr_repo compare-own base_files change_own_comparison)" 1 refused \
-  "refused: changed checksum org.example:lib:1.0 lib-1.0.jar" "Refused (dependency-verification M5):"
+  "refused: changed checksum org.example:lib:1.0 lib-1.0.jar" \
+  "gradle/verification-metadata.xml: refused (dependency-verification M5):"
 check_compare base-without-metadata "$(pr_repo compare-no-metadata base_without_metadata change_added)" 1 refused \
   "::error::The base commit has no gradle/verification-metadata.xml."
 check_compare base-without-comparison "$(pr_repo compare-no-comparison base_without_comparison change_readme)" 1 \
   refused "::error::The base commit has no docs/scripts/compare-verification-metadata.sh."
 check_compare no-parent "$single" 1 refused "::error::The base commit is not available."
+
+# The test apps' files (test-app-verification T2).
+check_compare unchanged-test-apps "$unchanged" 0 unchanged \
+  "$probe is unchanged against the base." "$occupier is unchanged against the base."
+check_compare test-app-added "$(pr_repo compare-app-added base_files change_app_added)" 0 accepted \
+  "::notice::$probe adds 1 checksums to the base. See the job summary." "added org.example:app:2.0 app-2.0.jar"
+check_compare test-app-changed "$(pr_repo compare-app-changed base_files change_app_checksum)" 1 refused \
+  "::error::$probe was refused against the base (reasons: 1). See the job summary." \
+  "refused: changed checksum org.example:app:1.0 app-1.0.jar"
+check_compare test-app-entry-removed "$(pr_repo compare-app-entry-removed base_files change_app_entry_removed)" 1 \
+  refused "::error::$occupier was refused against the base (reasons: 1)." "refused: removed org.example:app:1.0 app-1.0.jar"
+check_compare test-app-file-removed "$(pr_repo compare-app-file-removed base_files change_app_file_removed)" 1 \
+  refused "::error::$probe was refused against the base (reasons: 1)." "refused: $probe is missing in the pull request"
+check_compare test-app-new "$(pr_repo compare-app-new base_without_test_apps change_app_new)" 0 accepted \
+  "$probe is new: it is compared against the allowed head with an empty <components>." \
+  "added org.example:app:1.0 app-1.0.jar"
+check_compare test-app-new-trust-all "$(pr_repo compare-app-new-trust base_without_test_apps change_app_new_trust_all)" \
+  1 refused "::error::$probe was refused against the base" "refused: the configuration of NEW is not the allowed one"
+check_compare test-app-missing-in-both "$(pr_repo compare-app-missing base_without_test_apps change_readme)" 1 \
+  refused "::error::$occupier was refused against the base" "refused: $occupier is missing in the pull request"
+check_compare root-accepted-test-app-refused "$(pr_repo compare-mixed base_files change_root_added_app_changed)" 1 \
+  refused "::notice::gradle/verification-metadata.xml adds 1 checksums to the base." \
+  "refused: changed checksum org.example:app:1.0 app-1.0.jar"
 
 # The usage.
 for args in "" unknown "mode extra"; do
