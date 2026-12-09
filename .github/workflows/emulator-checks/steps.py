@@ -68,6 +68,7 @@ class Job:
         self.current = None
         self.used_strings = set()
         self.uids = set()                   # KeltKey's uids seen during the job (check 252)
+        self.log = None                     # the job's ui.Logcat, set by run.py
         self.setup_log = []
         os.makedirs(evidence, exist_ok=True)
 

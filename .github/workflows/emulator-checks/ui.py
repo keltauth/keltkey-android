@@ -116,6 +116,8 @@ class Node:
         self.checkable = a.get("checkable") == "true"
         self.enabled = a.get("enabled") == "true"
         self.focused = a.get("focused") == "true"
+        self.selected = a.get("selected") == "true"
+        self.long_clickable = a.get("long-clickable") == "true"
         self.password = a.get("password") == "true"
         self.hint = a.get("hint", "")
         m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", a.get("bounds", "[0,0][0,0]"))
@@ -279,6 +281,21 @@ def size():
     return int(m.group(1)), int(m.group(2))
 
 
+_density = []
+
+
+def density():
+    """Pixels per dp, from `wm density` (read once)."""
+    if not _density:
+        m = re.findall(r"density: (\d+)", sh("wm density"))
+        _density.append(int(m[-1]) / 160 if m else 2.625)
+    return _density[0]
+
+
+def dp(n):
+    return int(round(n * density()))
+
+
 def swipe_up(fraction=0.5):
     w, h = size()
     y1 = int(h * 0.75)
@@ -366,6 +383,34 @@ def is_red(c, dark=False):
         # The dark theme's error colour is a light, desaturated red (for example #F2B8B5 or #FFB4AB).
         return r >= 200 and r - g >= 40 and r - b >= 40
     return r >= 140 and g <= 110 and b <= 110 and r - max(g, b) >= 70
+
+
+def is_reddish(c):
+    """A red tint, as the light and dark error containers (#F9DEDC, #8C1D18) and the error colours."""
+    r, g, b = c
+    return r - max(g, b) >= 20
+
+
+def is_primary(c):
+    """A saturated colour that is not red: the theme's primary (for example a checked box or the check circle)."""
+    r, g, b = c
+    return max(r, g, b) - min(r, g, b) >= 60 and not (r > g and r > b)
+
+
+def drawn(frame, x1, y1, x2, y2, step=3):
+    """The share of the region's sampled pixels that differ from its most frequent colour."""
+    cols = region_colours(frame, x1, y1, x2, y2, step)
+    return round(1 - cols[0][1], 3) if cols else 0.0
+
+
+def xs_of(frame, x1, y1, x2, y2, pred, step=2):
+    """The x positions of the region's pixels for which pred(colour) holds."""
+    out = []
+    for y in range(max(0, y1), min(frame[1], y2), step):
+        for x in range(max(0, x1), min(frame[0], x2), step):
+            if pred(pixel(frame, x, y)):
+                out.append(x)
+    return out
 
 
 def hexc(c):

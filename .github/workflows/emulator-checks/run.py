@@ -27,22 +27,9 @@ import setup  # noqa: E402
 import ui  # noqa: E402
 from steps import Job, Step  # noqa: E402
 
-KELTKEY = ("D", "N", "R", "I")
-
-
-def keltkey_uids():
-    """The uids of KeltKey's builds that are installed now, as numbers and as logcat's names (u0_a‹n›)."""
-    out = set()
-    for name in KELTKEY:
-        uid = kk.uid(kk.pkg(name))
-        if uid is not None:
-            out.update({str(uid), f"u0_a{uid - 10000}" if 10000 <= uid < 20000 else str(uid)})
-    return out
-
-
 def log_privacy(job, log):
     """Check 252: no log line of KeltKey's uids holds an account name, issuer, secret or link the job used."""
-    uids = job.uids | keltkey_uids()
+    uids = job.uids | kk.keltkey_uids()
     lines = [ln for ln in log.all() if (m := re.match(r"^\S+\s+\S+\s+(\S+)\s+\d+\s+\d+\s", ln)) and m.group(1) in uids]
     with open(ui.path("logs", "252-keltkey.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -60,10 +47,11 @@ def main(env):
     module = importlib.import_module(f"g{group[1]}")
     job = Job(group, api, env.get("BUILD_RUN", ""), env["EVIDENCE"])
     log = ui.Logcat()
+    job.log = log                           # the steps read the log through job.log
     try:
         def start_state(j):
             setup.run(j, module.SETUP)
-            j.uids |= keltkey_uids()
+            kk.track(j)
         if job.run_setup(start_state):
             job.run_steps(module.STEPS + [Step("252", ["252"], "Log privacy: KeltKey's lines hold none of the strings "
                                                               "the job used", fn=lambda j: log_privacy(j, log))])

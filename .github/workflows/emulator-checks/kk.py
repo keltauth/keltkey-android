@@ -27,28 +27,52 @@ SERVICE = "app.keltkey.provider.KeltKeyCredentialProviderService"
 CHROME = "com.android.chrome"
 SYSTEMUI = "com.android.systemui"
 WEBAUTHN_IO = "https://webauthn.io/"
+RUN_ID = os.environ.get("GITHUB_RUN_ID", "local")
 APKS = os.environ.get("APKS", "apks")
 RES = os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), "app", "src", "main", "res")
 
 
 # ---------------------------------------------------------------- texts and packages
 
-def strings(folder):
+def strings(folder, product="KeltKey"):
     """name -> text of app/src/main/res/‹folder›/strings.xml, with Android's escapes resolved and %1$s and %2$s as
-    the product name (plurals are left out)."""
+    the product name (plurals are left out). With product None the placeholders stay, for fmt()."""
     root = ET.parse(os.path.join(RES, folder, "strings.xml")).getroot()
     out = {}
     for el in root.findall("string"):
-        t = "".join(el.itertext())
-        t = t.replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n")
-        t = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), t)
-        t = t.replace("%1$s", "KeltKey").replace("%2$s", "KeltKey")
+        t = unescape("".join(el.itertext()))
+        if product is not None:
+            t = t.replace("%1$s", product).replace("%2$s", product)
         out[el.get("name")] = t
     return out
 
 
+def unescape(t):
+    t = t.replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n")
+    return re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), t)
+
+
+def plurals(folder):
+    """name -> {quantity: text} of the plurals of ‹folder›/strings.xml, placeholders kept (for fmt())."""
+    root = ET.parse(os.path.join(RES, folder, "strings.xml")).getroot()
+    return {el.get("name"): {i.get("quantity"): unescape("".join(i.itertext())) for i in el.findall("item")}
+            for el in root.findall("plurals")}
+
+
+def fmt(text, *args):
+    """Fills a resource's placeholders (%1$s, %2$d, %s, %d) in order with args."""
+    for k, a in enumerate(args, 1):
+        text = re.sub(rf"%{k}\$[sd]", lambda m: str(a), text)
+    for a in args:
+        text = re.sub(r"%[sd]", lambda m: str(a), text, count=1)
+    return text
+
+
 EN = strings("values")
 AR = strings("values-ar")
+# With placeholders, for the texts that name the build's app_name (for example status_disabled) or take a number.
+EN_RAW = strings("values", None)
+AR_RAW = strings("values-ar", None)
 
 
 def norm(t):
@@ -63,6 +87,11 @@ def apks():
 
 def pkg(name):
     return apks()[name]["package"]
+
+
+def label(name):
+    """The build's app_name (its launcher label), from aapt2 badging in apks.json."""
+    return apks()[name]["label"]
 
 
 def apk(name):
@@ -102,6 +131,11 @@ def set_pin(job):
     out = sh(f"locksettings set-pin {ui.PIN}").strip()
     job.info(f"locksettings set-pin: {out}")
     return "set" in out.lower()
+
+
+def has_lock():
+    """Whether a screen lock is set: without one, `locksettings verify` succeeds with no old credential."""
+    return "verified successfully" not in sh("locksettings verify").lower()
 
 
 def clear_lock(job):
@@ -163,6 +197,24 @@ def enable_provider(job, package):
     return comp in now
 
 
+def disable_provider(job, package):
+    """Removes package from the passkey providers (Additional services)."""
+    cur = sh("settings get secure credential_service").strip()
+    comp = f"{package}/{SERVICE}"
+    rest = [c for c in cur.split(":") if c and c != "null" and c != comp]
+    if rest:
+        sh(f"settings put secure credential_service '{':'.join(rest)}'")
+    else:
+        sh("settings delete secure credential_service")
+    now = sh("settings get secure credential_service").strip()
+    job.info(f"credential_service: {cur!r} -> {now!r}")
+    return comp not in now
+
+
+def provider_on(package):
+    return f"{package}/{SERVICE}" in sh("settings get secure credential_service")
+
+
 def grant_notifications(job, package):
     out = sh(f"pm grant {package} android.permission.POST_NOTIFICATIONS").strip()
     granted = "granted=true" in sh(f"dumpsys package {package} | grep POST_NOTIFICATIONS")
@@ -205,6 +257,75 @@ def uid(package):
 
 def pid(package):
     return sh(f"pidof {package}").strip()
+
+
+def uid_names(package):
+    """The package's uid as logcat's -v uid prints it: the number and the name u0_a‹n›; empty when not installed."""
+    u = uid(package)
+    if u is None:
+        return set()
+    return {str(u), f"u0_a{u - 10000}"} if 10000 <= u < 20000 else {str(u)}
+
+
+KELTKEY = ("D", "N", "R", "I")
+
+
+def keltkey_uids():
+    """The uids of KeltKey's builds that are installed now (check 252)."""
+    out = set()
+    for name in KELTKEY:
+        out |= uid_names(pkg(name))
+    return out
+
+
+def track(job):
+    """Adds the uids of KeltKey's builds installed now to the job's (check 252 reads them at the end)."""
+    job.uids |= keltkey_uids()
+
+
+UID_LINE = re.compile(r"^\S+\s+\S+\s+(\S+)\s+\d+\s+\d+\s+[VDIWEF]\s+(.*?)\s*: ")
+
+
+def app_lines(log, names, since=None, until=None):
+    """The log lines between the marks whose uid is one of names: [(tag, line)]."""
+    out = []
+    for ln in log.lines(since, until, tag=None):
+        m = UID_LINE.match(ln)
+        if m and m.group(1) in names:
+            out.append((m.group(2).strip(), ln))
+    return out
+
+
+def tagged(lines, tag="KeltKey"):
+    return [ln for t, ln in lines if t == tag]
+
+
+def texts_of(s, package):
+    """The labels of the package's nodes, in tree order, without the invisible word joiner."""
+    return [norm(n.label) for n in s.nodes if n.pkg == package and n.label]
+
+
+def collect(package, swipes=10):
+    """Scrolls the screen down to its end and back to the top; the package's labels seen, in order of appearance."""
+    seen = []
+    s = dump()
+    for _ in range(swipes):
+        new = [t for t in texts_of(s, package) if t not in seen]
+        seen += new
+        ui.swipe_up(0.5)
+        s2 = dump()
+        if texts_of(s2, package) == texts_of(s, package):
+            break
+        s = s2
+    for _ in range(swipes):
+        ui.swipe_down(0.6)
+    return seen
+
+
+def device_date():
+    """The emulator's date (year, month, day) in its own time zone."""
+    y, m, d = sh("date +%Y-%m-%d").strip().split("-")
+    return int(y), int(m), int(d)
 
 
 def ime_shown():
@@ -344,6 +465,78 @@ def open_passkey(package, tag, username):
     tap(holder[0] if holder else row)
     return wait(lambda s: s.has(text=EN["delete"], pkg=package) or s.has(text=EN["edit_name"], pkg=package)
                 or s.has(text=EN["security_level_software"], pkg=package), 15, tag=f"{tag}-detail")
+
+
+# ---------------------------------------------------------------- notifications, pictures and the probe
+
+def notifications(package):
+    """The package's posted notifications from `dumpsys notification --noredact`: [{title, text, channel}]."""
+    out = []
+    for block in sh("dumpsys notification --noredact").split("NotificationRecord(")[1:]:
+        if f"pkg={package} " not in block.split("\n", 1)[0]:
+            continue
+        title = re.search(r"android\.title=\S+ \((.*)\)\s*$", block, re.M)
+        text = re.search(r"android\.text=\S+ \((.*)\)\s*$", block, re.M)
+        channel = re.search(r"channel=(\S+)", block)
+        out.append({"title": title.group(1) if title else "", "text": text.group(1) if text else "",
+                    "channel": channel.group(1) if channel else ""})
+    return out
+
+
+def push_picture(job, name, data):
+    """Pushes a picture to /sdcard/Pictures and indexes it; returns its content:// URI (a file:// URI when the media
+    store did not index it)."""
+    local = ui.path("pictures", name)
+    with open(local, "wb") as f:
+        f.write(data)
+    dest = f"/sdcard/Pictures/{name}"
+    adb("push", local, dest, check=False)
+    sh(f"am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://{dest}")
+    uri = None
+    for _ in range(10):
+        out = sh(f"content query --uri content://media/external/images/media --projection _id "
+                 f"--where \"_display_name='{name}'\"")
+        m = re.search(r"_id=(\d+)", out)
+        if m:
+            uri = f"content://media/external/images/media/{m.group(1)}"
+            break
+        time.sleep(1)
+    job.info(f"picture {dest}: {uri or 'not indexed by the media store; file:// URI used'}")
+    return uri or f"file://{dest}"
+
+
+PROBE_ACTIVITY = "app.keltkey.testapp.probe.MainActivity"
+
+
+def probe_ask(job, probe, keltkey, rp_ids, button="One after another", origin="", tag="probe"):
+    """Fills the probe's fields through its preferences (KeltKey's package, the rpIds, the origin), starts it and taps
+    button; returns the probe's result lines (tag KeltKeyProbe) of this request."""
+    prefs = ("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
+             f'    <string name="keltkey">{keltkey}</string>\n'
+             f'    <string name="rp_ids">{chr(10).join(rp_ids)}</string>\n'
+             f'    <string name="origin">{origin}</string>\n</map>\n')
+    b64 = base64.b64encode(prefs.encode()).decode()
+    sh(f"am force-stop {probe}")
+    sh(f"echo {b64} | base64 -d | run-as {probe} sh -c 'mkdir -p shared_prefs && cat > shared_prefs/probe.xml'")
+    sh(f"am start -W -n {probe}/{PROBE_ACTIVITY}")
+    s = wait(lambda s: s.has(regex=rf"(?i)^{re.escape(button)}$", pkg=probe), 20, tag=f"{tag}-probe")
+    if s is None:
+        job.info(f"{tag}: the probe's button {button!r} not found")
+        return []
+    fields = [n.text for n in s.nodes if n.pkg == probe and n.cls.endswith("EditText")]
+    job.info(f"{tag}: probe fields {fields[:3]}")
+    mark = job.log.mark(f"{tag} probe")
+    ui.tap_text(s, regex=rf"(?i)^{re.escape(button)}$", pkg=probe)
+    lines = []
+    end = time.time() + 30
+    while time.time() < end:
+        lines = [ln for ln in job.log.lines(mark, tag="KeltKeyProbe")]
+        if len(lines) >= len(rp_ids):
+            break
+        time.sleep(2)
+    capture(f"{tag}-probe-result")
+    job.info(f"{tag}: probe lines {[ln.split(': ', 1)[-1] for ln in lines]}")
+    return lines
 
 
 # ---------------------------------------------------------------- TOTP codes
@@ -667,6 +860,53 @@ class Web:
         steps, offered = self.through_sheet(tag)
         rec = self.wait_record("create", since)
         return rec, self._finish(tag), steps, offered
+
+    def offers(self, username, tag, timeout=30):
+        """Starts a registration for username and only looks at Android's sheet: whether it offers the provider
+        (an entry with its label, also behind "Save another way", or its own sheet), choosing no entry; then
+        cancels with back. Returns (offered, [what each sheet showed])."""
+        self.js("window.__kk = window.__kk || []")
+        if not self.js("!!window.__kkWrapped"):
+            self.js(WRAP)
+        self.home()
+        self.job.info(f"webauthn.io form: {self.set_form(username, None)}")
+        since = int(time.time() * 1000) - 5000
+        self.job.info(f"Register tapped by {self.press('Register', tag, 'register-button')}")
+        seen, offered, expanded, k = [], False, 0, 0
+        end = time.time() + timeout
+        while time.time() < end:
+            s = dump()
+            k += 1
+            other = [n for n in s.nodes if n.pkg not in (CHROME, SYSTEMUI, "")]
+            if other:
+                if k <= 10:
+                    capture(f"{tag}-sheet-{k:02d}")
+                text = " | ".join(n.label for n in other if n.label)[:400]
+                if not seen or seen[-1] != text:
+                    seen.append(text)
+                if any(self.provider in n.label for n in other) or self.package in {n.pkg for n in other}:
+                    offered = True
+                    break
+                more = [n for n in other if re.search(
+                    r"(?i)save another way|sign in another way|more options|use a different|other ways", n.label)]
+                if more and expanded < 2:
+                    tap(more[0])
+                    expanded += 1
+                    continue
+            else:
+                recs = [r for r in self.records() if r["op"] == "create" and r.get("t", 0) >= since]
+                if recs and recs[-1].get("done"):
+                    break
+            time.sleep(1.5)
+        for _ in range(4):
+            recs = [r for r in self.records() if r["op"] == "create" and r.get("t", 0) >= since]
+            if recs and recs[-1].get("done"):
+                break
+            key(4)
+            time.sleep(1.5)
+        capture(f"{tag}-after")
+        self.job.info(f"{tag}: sheets {seen}; {self.provider!r} {'offered' if offered else 'not offered'}")
+        return offered, seen
 
     def sign_in(self, username, tag):
         self.home()
