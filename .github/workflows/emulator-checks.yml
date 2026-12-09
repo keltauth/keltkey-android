@@ -1,7 +1,9 @@
 name: emulator-checks
 
-# The stub of emulator-checks (M20, T10): the inputs of T1 and one job, so that GitHub dispatches this workflow on the
-# change's branch while the suite is developed. Started by hand only; no secret, no variable.
+# The emulator suite of KeltKey's device checks (emulator-checks M1-M4, M13-M16, T1-T8): the ticked groups of
+# .kiro/specs/emulator-checks/design.md §3 on the ticked API levels, one job per group and API level with its own
+# emulator, all in parallel, with the APKs of the build-apk run BUILD_RUN; a last job combines the jobs' reports.
+# Started by hand only (M2). No secret, no variable; the scripts are in .github/workflows/emulator-checks/ (T8).
 on:
   workflow_dispatch:
     inputs:
@@ -57,17 +59,184 @@ on:
 permissions: {}
 
 jobs:
-  stub:
+  # The inputs and the build-apk run they name become the matrix, or a refusal with its reason (R1.3). Inputs only
+  # through env:.
+  plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Fact F7 (design §5): the branch's own workflow file runs, with its inputs. Inputs only through env:.
-    env:
-      BUILD_RUN: ${{ inputs.BUILD_RUN }}
-      API_34: ${{ inputs.API_34 }}
-      API_37: ${{ inputs.API_37 }}
-      G1: ${{ inputs.G1 }}
-      G9: ${{ inputs.G9 }}
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      build_branch: ${{ steps.plan.outputs.build_branch }}
+      build_sha: ${{ steps.plan.outputs.build_sha }}
     steps:
-      - run: |
-          echo "The emulator suite is not implemented yet. This is the branch's workflow file (F7)."
-          printf 'BUILD_RUN=%s API_34=%s API_37=%s G1=%s G9=%s\n' "$BUILD_RUN" "$API_34" "$API_37" "$G1" "$G9"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check the inputs and the build-apk run
+        id: plan
+        env:
+          BUILD_RUN: ${{ inputs.BUILD_RUN }}
+          API_34: ${{ inputs.API_34 }}
+          API_37: ${{ inputs.API_37 }}
+          G1: ${{ inputs.G1 }}
+          G2: ${{ inputs.G2 }}
+          G3: ${{ inputs.G3 }}
+          G4: ${{ inputs.G4 }}
+          G5: ${{ inputs.G5 }}
+          G6: ${{ inputs.G6 }}
+          G7: ${{ inputs.G7 }}
+          G8: ${{ inputs.G8 }}
+          G9: ${{ inputs.G9 }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/workflows/emulator-checks/plan.py
+
+  # D, N, R and I from the build-apk run, and the test apps built with strict dependency verification (M19, T11),
+  # once for every emulator job.
+  apks:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    env:
+      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager; aapt2 reads each APK's package
+      APKS: _apks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
+
+      # basic: the open-source cache on the GitHub Actions cache, as in build-apk.yml.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+
+      - name: Download D, N, R and I
+        env:
+          BUILD_RUN: ${{ inputs.BUILD_RUN }}
+          GH_TOKEN: ${{ github.token }}
+        run: .github/workflows/emulator-checks/apks.sh
+
+      - name: Build the test apps
+        run: .github/workflows/emulator-checks/test-apps.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: apks
+          path: |
+            _apks/*.apk
+            _apks/apks.json
+            _apks/apks.txt
+          retention-days: 1
+          if-no-files-found: error
+
+  # One job per group and API level (M13, R2.1), each on a fresh emulator with the shared setup (M16, R2.2).
+  run:
+    needs: [plan, apks]
+    if: needs.plan.outputs.count != '0'
+    name: ${{ matrix.group }} API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      GROUP: ${{ matrix.group }}
+      API: ${{ matrix.api }}
+      BUILD_RUN: ${{ inputs.BUILD_RUN }}
+      APKS: _apks
+      EVIDENCE: _evidence
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install oathtool
+        run: sudo apt-get install -y -qq oathtool >/dev/null && oathtool --version | head -n1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: apks
+          path: _apks
+
+      - name: Boot the emulator
+        run: .github/workflows/emulator-checks/boot.sh
+
+      - name: Run the group
+        run: python3 .github/workflows/emulator-checks/run.py
+
+      - name: Summary
+        if: always()
+        run: cat "$EVIDENCE/report.md" >> "$GITHUB_STEP_SUMMARY" || true
+
+      # Screenshots, UI dumps, the emulator's log and logcat with the report (T6).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: evidence-${{ matrix.group }}-api${{ matrix.api }}
+          path: _evidence
+          if-no-files-found: warn
+
+      # Only the report, for the job report.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: result-${{ matrix.group }}-api${{ matrix.api }}
+          path: _evidence/report.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+  # One summary of the run, also after failed, cancelled or refused jobs (M15, R4.2).
+  report:
+    needs: [plan, apks, run]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # No result artifact is fine: report.py then shows each job as not reported.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        continue-on-error: true
+        with:
+          pattern: result-*
+          path: results
+
+      - name: Combine the reports
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          BUILD_RUN: ${{ inputs.BUILD_RUN }}
+          BUILD_BRANCH: ${{ needs.plan.outputs.build_branch }}
+          BUILD_SHA: ${{ needs.plan.outputs.build_sha }}
+        run: python3 .github/workflows/emulator-checks/report.py results
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: emulator-report
+          path: emulator-report
+          if-no-files-found: warn

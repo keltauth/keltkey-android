@@ -34,6 +34,7 @@ jobs:
       play-version: ${{ steps.changes.outputs.play-version }}
       play-bundle-check: ${{ steps.changes.outputs.play-bundle-check }}
       sign-bundle: ${{ steps.changes.outputs.sign-bundle }}
+      emulator-checks: ${{ steps.changes.outputs.emulator-checks }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -245,11 +246,29 @@ jobs:
       - name: Test the bundle signing action
         run: type -P jarsigner keytool zip unzip && node --version && node --test .github/actions/sign-bundle/sign-bundle.test.mjs
 
+  # The tests of emulator-checks' scripts that need no device: the job plan and the combined report (emulator-checks
+  # M21).
+  emulator-checks:
+    needs: changes
+    if: needs.changes.outputs.emulator-checks == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the plan and the report
+        run: python3 .github/workflows/emulator-checks/plan-test.py && python3 .github/workflows/emulator-checks/report-test.py
+
   # A required check, with build of build-apk.yml (ci-test-workflow M5, verification-in-build-apk M2): fails when a
   # job it needs failed or was cancelled; a test job that was skipped because its files did not change is fine.
   tests:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
-      verification-canary, build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle]
+      verification-canary, build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle,
+      emulator-checks]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

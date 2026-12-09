@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
-# verification-in-build-apk M8, T10; play-release-build T13) and writes sign-action, sign-helper, signing-proof,
-# pinned-lists, metadata-comparison, metadata-push, verification-canary, build-system-change, reviewed-versions,
-# play-version, play-bundle-check and sign-bundle, each true|false, to GITHUB_OUTPUT.
+# verification-in-build-apk M8, T10; play-release-build T13; emulator-checks M21) and writes sign-action, sign-helper,
+# signing-proof, pinned-lists, metadata-comparison, metadata-push, verification-canary, build-system-change,
+# reviewed-versions, play-version, play-bundle-check, sign-bundle and emulator-checks, each true|false, to GITHUB_OUTPUT.
 #
 # Environment: GITHUB_EVENT_NAME and GITHUB_OUTPUT are set by the runner. BEFORE and AFTER are set by the step
 # "List the changed files" in tests.yml from github.event.before and github.event.after (the push event's payload);
@@ -116,7 +116,13 @@ if grep -qE '\.github/actions/sign-bundle/' <<< "$paths"; then
   sign_bundle=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nplay-version=%s\nplay-bundle-check=%s\nsign-bundle=%s\n' \
+# emulator-checks: the scripts that need no device (emulator-checks M21).
+emulator_checks=$all
+if grep -qE '\.github/workflows/emulator-checks/(plan|report)(-test)?\.py$' <<< "$paths"; then
+  emulator_checks=true
+fi
+
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nplay-version=%s\nplay-bundle-check=%s\nsign-bundle=%s\nemulator-checks=%s\n' \
   "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
   "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" \
-  "$play_version" "$play_bundle_check" "$sign_bundle" | tee -a "$GITHUB_OUTPUT"
+  "$play_version" "$play_bundle_check" "$sign_bundle" "$emulator_checks" | tee -a "$GITHUB_OUTPUT"
