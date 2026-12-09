@@ -11,14 +11,11 @@ needs a device is verified by a dispatch of `emulator-checks` on the change's br
   it. (M20, T10)
 - [x] 2. **Facts to verify** — design §5, F7–F9 first; stop and ask the maintainer where a fact fails or where F8
   would change a decision of an earlier spec. (T12)
-- [ ] 3. **Test apps' verification** — design §4.1 (T11, T13): the test apps' metadata files, settings checks and
-  strict mode; `update-verification-metadata.sh`, `build-system-change.sh`, the write mode's hand-over in
-  `build-apk.yml`, `push-verification-metadata.sh` and the canary, with `build-system-change-test.sh`,
-  `push-verification-metadata-test.sh` and `verification-canary-test.sh` covering the test apps; the docs that describe
-  them (design §6). (M19, M26; R7.1)
+- [ ] 3. **Wait for test-app-verification** — PAUSE until the maintainer confirms that its PR is merged, then rebase
+  `emulator-checks` onto `main`.
 - [ ] 4. **Workflow and scaffolding** — `plan`, `apks`, `run`, `report` (§1, §2), `boot.sh`, the shared setup, the
   helpers, `plan.py` and `report.py` with their unit tests in `tests.yml`; a dispatch with no group ticked and one with
-  a wrong run number are refused. (M1–M4, M13–M16, M21, M23, M24, T1–T8; R1, R2, R4, R5, R7.2)
+  a wrong run number are refused. (M1–M4, M13–M16, M19, M21, M23, M24, T1–T8, T11; R1, R2, R4, R5, R7.1, R7.2)
 - [ ] 5. **G1 and G2** — design §3; dispatch and fix until every step is `passed` or has a named reason. (R3)
 - [ ] 6. **G3 and G4** (R3; M11 for 325)
 - [ ] 7. **G5 and G6** (R3)

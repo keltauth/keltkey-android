@@ -74,11 +74,8 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 1. `TECHNICAL.md` SHALL describe the workflow, its start form and its results; `TESTS.md` SHALL say which checks the
    suite covers and list the suite's own checks as not run.
 
-### Requirement 7: Test apps, script tests and app changes (M18, M19, M21, M26)
+### Requirement 7: Test apps, script tests and app changes (M18, M19, M21)
 
-1. The test apps SHALL be built in CI with strict dependency verification, each with its own metadata file under the
-   app's rules. `build-apk` SHOULD check the test apps' files as it checks the app's: a pull request with a
-   build-system change compares them with the base and builds both test apps strictly, and a Dependabot pull request
-   gets them regenerated and pushed to its `deps-verify` branch with the root file.
+1. The test apps SHALL be built in CI with strict dependency verification.
 2. The parts of the scripts that need no device SHALL have unit tests that run in `tests.yml`.
 3. An app change for the suite SHALL only add test tags and SHALL change nothing a user sees or hears.
