@@ -131,8 +131,9 @@ val certificateLists: Map<String, List<String>> = run {
 }
 
 // fork-ready-builds T5; signed-build-policy M10; release-without-logging M23; post-build-signing T3;
-// play-release-build M5: a release build exists only for the Play upload, so it needs a valid APPLICATION_ID with its
-// list folder, both developer variables, LOGGING and a valid RELEASE_VERSION_CODE and RELEASE_VERSION_NAME.
+// play-release-build M5: a release build exists only for the Play upload and for the release build of build-apk.yml
+// that is signed with a throwaway key as ‹id›.fakerelease (build-apk-inputs M1–M3), so it needs a valid APPLICATION_ID
+// with its list folder, both developer variables, LOGGING and a valid RELEASE_VERSION_CODE and RELEASE_VERSION_NAME.
 val checkReleaseVariables = tasks.register("checkReleaseVariables") {
     group = "verification"
     description = "Fails a release build without a valid APPLICATION_ID and its list folder, DEVELOPER_NAME, " +
