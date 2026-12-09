@@ -1,0 +1,64 @@
+name: emulator-checks
+
+# The stub of emulator-checks (M20, T10): the inputs of T1 and one job, so that GitHub dispatches this workflow on the
+# change's branch while the suite is developed. Started by hand only; no secret, no variable.
+on:
+  workflow_dispatch:
+    inputs:
+      BUILD_RUN:
+        description: "Run ID of the build-apk run whose APKs are checked"
+        type: string
+        required: true
+      API_34:
+        description: "API 34"
+        type: boolean
+        default: true
+      API_37:
+        description: "API 37"
+        type: boolean
+        default: true
+      G1:
+        description: "G1: Gate builds D, N, R"
+        type: boolean
+        default: true
+      G2:
+        description: "G2: First start of I and every gate up to a set-up app"
+        type: boolean
+        default: true
+      G3:
+        description: "G3: Passkeys"
+        type: boolean
+        default: true
+      G4:
+        description: "G4: App checks (probe)"
+        type: boolean
+        default: true
+      G5:
+        description: "G5: TOTP codes"
+        type: boolean
+        default: true
+      G6:
+        description: "G6: Settings and Info"
+        type: boolean
+        default: true
+      G7:
+        description: "G7: Clock"
+        type: boolean
+        default: true
+      G8:
+        description: "G8: Broken entries (removing the screen lock)"
+        type: boolean
+        default: true
+      G9:
+        description: "G9: TalkBack"
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  stub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "The emulator suite is not implemented yet."
