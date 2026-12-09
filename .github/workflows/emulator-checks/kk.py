@@ -511,6 +511,11 @@ class Web:
         self.cdp.call("Page.addScriptToEvaluateOnNewDocument", source=WRAP)
         self.job.info(f"wrapper: {self.cdp.eval(WRAP)}; user agent: {self.cdp.eval('navigator.userAgent')}")
 
+    def close(self):
+        if self.cdp is not None:
+            self.cdp.close()
+            self.cdp = None
+
     def js(self, expr):
         try:
             return self.cdp.eval(expr)
@@ -592,6 +597,12 @@ class Web:
                 time.sleep(2)
                 continue
             other = [n for n in s.nodes if n.pkg not in (CHROME, SYSTEMUI, "")]
+            front = {n.pkg for n in other}
+            if any(main_shown(s, p) for p in front):
+                # Chrome left the front, for example because it died; no sheet will come.
+                capture(f"{tag}-chrome-gone-{k:02d}")
+                steps.append("Chrome left; the provider's start view is in front")
+                break
             if other:
                 capture(f"{tag}-sheet-{k:02d}")
                 steps.append("sheet " + " | ".join(n.label for n in other if n.label)[:400])

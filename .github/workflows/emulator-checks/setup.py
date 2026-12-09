@@ -88,29 +88,51 @@ def run(job, options):
     sh("input keyevent 3")
 
 
+ATTEMPTS = 3
+
+
 def passkeys(job, count):
-    """Registers count passkeys on webauthn.io through I; records F9 (design §5) from the first one."""
-    web = kk.Web(job, kk.apks()["I"]["label"])
-    try:
-        web.open()
-    except SiteUnavailable as e:
-        raise SetupFailed(f"site unavailable: {e}") from None
+    """Registers count passkeys on webauthn.io through I; records F9 (design §5) from the first one. On a freshly
+    booted Play image, Google Play services may update itself and Chrome may die meanwhile, so a registration that
+    did not finish is tried again in a newly opened Chrome, with a new account name."""
+    label = kk.apks()["I"]["label"]
+    web = kk.Web(job, label)
     users = []
     for n in range(count):
-        user = f"kk-setup{n + 1}-{RUN[-6:]}"
-        job.used(user)
-        rec, page, steps, offered = web.register(user, None, f"setup-passkey-{n + 1}")
-        answer = kk.page_line(page, r"(?i)success|error|fail")
-        done = bool(rec and rec.get("attestationObject")) and any(re.search(r"(?i)success", ln) for ln in answer)
-        job.info(f"passkey {user}: offered={offered}, response {'yes' if rec and rec.get('attestationObject') else (rec or {}).get('error')}, "
-                 f"webauthn.io: {answer}; sheet: {steps}")
+        offered, done, answer, error = False, False, [], ""
+        for attempt in range(1, ATTEMPTS + 1):
+            user = f"kk-setup{n + 1}-{RUN[-6:]}" + (f"-{attempt}" if attempt > 1 else "")
+            job.used(user)
+            try:
+                if web.cdp is None:
+                    web.open()
+                rec, page, steps, seen = web.register(user, None, f"setup-passkey-{n + 1}-{attempt}")
+            except SiteUnavailable as e:
+                raise SetupFailed(f"site unavailable: {e}") from None
+            except RuntimeError as e:
+                job.info(f"passkey {user}, attempt {attempt}: {e}")
+                web.close()
+                time.sleep(20)
+                continue
+            offered = offered or seen
+            answer = kk.page_line(page, r"(?i)success|error|fail")
+            error = (rec or {}).get("error") or ""
+            done = bool(rec and rec.get("attestationObject")) and any(re.search(r"(?i)success", ln) for ln in answer)
+            job.info(f"passkey {user}, attempt {attempt}: offered={seen}, response "
+                     f"{'yes' if rec and rec.get('attestationObject') else error or 'none'}, webauthn.io: {answer}; "
+                     f"sheet: {steps}")
+            if done:
+                break
+            web.close()
+            time.sleep(20)
         if n == 0:
-            evidence = (f"Chrome {'offered' if offered else 'did not offer'} {kk.apks()['I']['label']!r} in Android's "
-                        f"sheet; webauthn.io answered {answer or 'nothing'}")
+            evidence = (f"Chrome {'offered' if offered else 'did not offer'} {label!r} in Android's sheet; webauthn.io "
+                        f"answered {answer or 'nothing'}")
             job.feasibility["F9"] = {"holds": bool(offered and done), "evidence": evidence}
             job.write()
-        need(done, f"passkey {user} not registered on webauthn.io: {answer or (rec or {}).get('error')}")
+        need(done, f"passkey {user} not registered on webauthn.io after {ATTEMPTS} attempts: {answer or error}")
         users.append(user)
+    web.close()
     sh(f"am force-stop {kk.CHROME}")
     return users
 
