@@ -60,5 +60,14 @@ jobs:
   stub:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Fact F7 (design §5): the branch's own workflow file runs, with its inputs. Inputs only through env:.
+    env:
+      BUILD_RUN: ${{ inputs.BUILD_RUN }}
+      API_34: ${{ inputs.API_34 }}
+      API_37: ${{ inputs.API_37 }}
+      G1: ${{ inputs.G1 }}
+      G9: ${{ inputs.G9 }}
     steps:
-      - run: echo "The emulator suite is not implemented yet."
+      - run: |
+          echo "The emulator suite is not implemented yet. This is the branch's workflow file (F7)."
+          printf 'BUILD_RUN=%s API_34=%s API_37=%s G1=%s G9=%s\n' "$BUILD_RUN" "$API_34" "$API_37" "$G1" "$G9"
