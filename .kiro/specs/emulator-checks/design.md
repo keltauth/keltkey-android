@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow scripts](../../steering/keltkey-workflows.md) · [build-apk-inputs design](../build-apk-inputs/design.md) · [insecure-build design](../insecure-build/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M25**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
+**Citation style.** This spec's maintainer decisions are **M1–M26**, its technical decisions **T1–T13**. Decisions of earlier specs are qualified with their spec folder name.
 
 ## 0. Decision log (authority)
 
@@ -28,13 +28,14 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | M16 | MAY | **One shared setup for all groups.** | — |
 | M17 | MAY | **The UI is driven by Python scripts (standard library only) over `adb`, `uiautomator dump` and Chrome's DevTools socket**, reusing the throw-away harness of the insecure-build checks. | — |
 | M18 | MAY | **Elements are found by their string's resource name:** the harness reads `strings.xml` (and `values-ar/` for the RTL pass) of the checked-out commit and looks for the current text. **Where that fails** (an element without its own text, a merged row or button, the same text twice on a screen), **the app gets a `testTag`**, named after the resource name where there is one, with `testTagsAsResourceId` on at the root. Users see and hear no difference. | — |
-| M19 | MAY | **The test apps get their own dependency verification** before CI builds them, as their README plans. | — |
+| M19 | MAY | **The test apps get their own dependency verification** before CI builds them, as their README plans; `build-apk` covers it as M26 says. | — |
 | M20 | MAY | **A stub `emulator-checks.yml` is merged first**, so that GitHub dispatches the workflow on the change's branch during development. | — |
 | M21 | MAY | **The parts of the scripts that need no device** (the inputs to the matrix, the combined report) **get unit tests in `tests.yml`.** | — |
 | M22 | MAY | **`TESTS.md` results are recorded by hand** from the run's report; the summary names the suite and the checks it covers. | — |
 | M23 | MAY | **Any successful `build-apk` run of this repository is accepted;** the report names its branch and commit. | — |
 | M24 | MAY | **Each emulator job has a time limit of 120 minutes.** | — |
 | M25 | MAY | **The suite's own checks are 416–419** (§7). | — |
+| M26 | SHOULD | **The dependency verification covers the test apps as it covers the app.** Each test app has its own metadata file with the app's rules (allowed head, only new entries, aapt2 for Linux, macOS and Windows), its own settings check and a canary. `build-apk`'s strict mode compares both test apps' files with the base and builds both apps strictly; its write mode regenerates them, and the push job pushes them to the `deps-verify` branch together with the root file. | **dependency-verification M4**, **M13** and **T2**, as far as the generation and the local script cover only the app's build; **dependency-verification M20**, as far as the test apps' verification is out of scope and the documentation says that they are not verified; **dependency-verification M10** and **T9**, as far as the push job validates and pushes one file; **dependency-verification M21**, **T18** and **T19**, as far as the settings check and the canary cover only the root build; **verification-in-build-apk M4**, **T3** and **T4**, as far as the comparison with the base and the strict runs cover only the root file and the app's five task sets; **verification-in-build-apk M5** and **T7**, as far as the write mode regenerates, compares and hands over only the root file |
 
 ### Technical decisions
 
@@ -50,8 +51,9 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | T8 | **Scripts** in `.github/workflows/emulator-checks/` (keltkey-workflows). | §4 |
 | T9 | **Feasibility points** F1–F6 (§5) are checked in the suite's first run; a failed point makes its steps `not feasible`, and the maintainer decides whether they leave the suite. | §5 |
 | T10 | **The stub** (M20) is `.github/workflows/emulator-checks.yml` with the inputs of T1 and one job that prints that the suite is not implemented yet, with `permissions: {}`; it is merged with this spec folder in a first pull request. | §1 |
-| T11 | **The test apps' verification** (M19): `tools/test-apps/probe/gradle/verification-metadata.xml` and `tools/test-apps/slot-occupier/gradle/verification-metadata.xml`, written by `docs/scripts/update-verification-metadata.sh` with the same rules as the app's file; the `apks` job builds the test apps (and the probe copies 2 and 3, the occupier copies the checks need) with strict verification. | §4 |
-| T12 | **Facts to verify** (task 1): §5, F7–F9. | §5 |
+| T11 | **The test apps' verification** (M19, M26): `tools/test-apps/probe/gradle/verification-metadata.xml` and `tools/test-apps/slot-occupier/gradle/verification-metadata.xml`, created once with the root file's allowed head and an empty `<components>`, then written by `docs/scripts/update-verification-metadata.sh` with the same rules as the app's file (`assembleDebug` of each test app, and the aapt2 jars of the three systems); each test app's `settings.gradle.kts` has the root's settings check and its `gradle.properties` sets strict mode; the `apks` job builds the test apps (and the probe copies 2 and 3, the occupier copies the checks need) with strict verification. | §4.1 |
+| T13 | **`build-apk` and the test apps** (M26): the comparison, the strict runs, the write runs, the hand-over and the push cover the three files; a test app's file the base lacks is compared against the allowed head with an empty `<components>`, a removed one is refused; the existing tests of the changed scripts cover the test apps. | §4.1 |
+| T12 | **Facts to verify** (task 2): §5, F7–F9. | §5 |
 
 ## 1. Workflow
 
@@ -281,6 +283,33 @@ one module per group, the helpers that read the screen, drive Chrome and compare
 App changes (M18) are only `testTag`s, the root's `testTagsAsResourceId` and nothing that changes what a user sees or
 hears; each tag is added with the step that needs it.
 
+### 4.1 Dependency verification of the test apps (M19, M26, T11, T13)
+
+The three metadata files are the root `gradle/verification-metadata.xml` and the two test apps' files of T11. All
+three have the same allowed head and are checked by the same `docs/scripts/compare-verification-metadata.sh`, of the
+base commit in CI (verification-in-build-apk M7, M15).
+
+- **Detection:** unchanged. `build-system-change.sh`'s expressions already match a test app's metadata file,
+  `*.gradle.kts` and `gradle.properties`, so such a pull request is a build-system change.
+- **Comparison with the base** (`build-system-change.sh compare`): each of the three files against the same file of
+  the base commit. A test app's file the base lacks is compared against the allowed head with an empty
+  `<components>`, so it may only add entries; a file the base has and the working tree lacks is refused. The result
+  is `refused` when one file is refused, else `accepted` when one file adds entries, else `unchanged`; the log and the
+  job summary list the lines per file.
+- **Strict runs** (`update-verification-metadata.sh --verify`): after the app's five task sets, `assembleDebug` of each
+  test app with `--refresh-dependencies`, and `resolveAapt2AllOs` for every aapt2 version the test app's file lists.
+- **Write runs** (local and `--no-compare`): the same calls with `--write-verification-metadata sha256`, each writing
+  its own build's file; locally, a refusal of any file restores all three.
+- **Hand-over and push:** the artifact `verification-metadata` holds the three files under their repository paths; the
+  push job accepts exactly those three regular files, compares each with the file of Dependabot's head commit as
+  above, and replaces all three in the deps-verify commit.
+- **Settings check and canary:** each test app's `settings.gradle.kts` fails a build whose mode is not strict, as the
+  root's does; the canary also zeroes the Android Gradle plugin's checksums in each test app's file of its temporary
+  copy and requires each test app's `help` to fail with a verification error.
+- **Tests:** `build-system-change-test.sh`, `push-verification-metadata-test.sh` and `verification-canary-test.sh` cover
+  the test apps' files: an added, a changed and a removed entry, a file the base lacks, a removed file, and a canary
+  that fails for one test app only.
+
 ## 5. Feasibility points
 
 | # | Point | Steps that depend on it |
@@ -292,7 +321,7 @@ hears; each tag is added with the step that needs it.
 | F5 | `adb` can read the clipboard on API 34 and 37 | 144 |
 | F6 | keystore2 prunes I's software-key operations when the occupier holds the slots | 325 |
 | F7 | Once the stub is on `main`, a dispatch on another branch runs that branch's workflow file with its inputs | development (M20) |
-| F8 | `update-verification-metadata.sh` can write the test apps' files; whether `build-apk`'s build-system detection and comparison must cover them (which would change decisions of dependency-verification or verification-in-build-apk) | M19 |
+| F8 | Gradle writes each test app's metadata file with `--write-verification-metadata sha256` and verifies the test app's build (also a copy) strictly with it | M19, M26 |
 | F9 | Chrome on the API 37 image offers KeltKey and reaches webauthn.io, as in run 48019143514 | G2–G4, G7, G8 |
 
 ## 6. Documentation
@@ -300,6 +329,8 @@ hears; each tag is added with the step that needs it.
 - `TECHNICAL.md`: a section on the emulator suite: starting it, the `build-apk` run it needs, the groups, the results.
 - `TESTS.md`: the summary names the suite and which checks it covers; the suite's own checks 416–419 as not run.
 - `TECHNICAL.md`'s *Specs* table: the row `emulator-checks`.
+- `TECHNICAL.md`, *Dependency verification*, and `tools/test-apps/README.md`: the test apps are verified like the app,
+  with their own files, in `build-apk` and in the suite's `apks` job (M19, M26).
 
 ## 7. The suite's own checks
 
