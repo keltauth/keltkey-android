@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Boots a fresh emulator for one job of emulator-checks (emulator-checks T4): installs the Google Play x86_64 image of
+# API $API, creates a pixel_6 AVD with a 6 GB data partition, 4 GB RAM and no hardware keyboard, and boots it headless
+# with KVM and SwiftShader. The emulator's output goes to $EVIDENCE/emulator.log, the image and build to
+# $EVIDENCE/image.txt.
+#
+# Environment: API (34 or 37), EVIDENCE (the job's evidence folder), ANDROID_HOME (the runner image's SDK).
+set -euo pipefail
+: "${API:?}" "${EVIDENCE:?}"
+mkdir -p "$EVIDENCE"
+
+# KVM for the runner user.
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+sudo udevadm control --reload-rules
+sudo udevadm trigger --name-match=kvm
+
+# The emulator's shared libraries, which the runner image lacks.
+sudo apt-get update -qq >/dev/null
+for p in libpulse0 libnss3 libxcomposite1 libxcursor1 libxdamage1 libxi6 libxtst6 libgl1 libegl1 libxkbfile1 libbsd0 \
+  libasound2t64 libdrm2 libgbm1 libxshmfence1; do
+  sudo apt-get install -y -qq "$p" >/dev/null 2>&1 || echo "apt: $p not installed"
+done
+
+sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+yes | "$sdk/sdkmanager" --licenses >/dev/null || true
+"$sdk/sdkmanager" --list 2>/dev/null | grep -E "system-images;android-$API[.;]" | grep x86_64 > "$EVIDENCE/system-images.txt" || true
+cat "$EVIDENCE/system-images.txt"
+image=$(awk '{print $1}' "$EVIDENCE/system-images.txt" | grep -E "^system-images;android-$API(\.0)?;google_apis_playstore;x86_64$" | head -n1)
+if [ -z "$image" ]; then
+  echo "::error::no Google Play x86_64 image for API $API"
+  exit 1
+fi
+echo "image: $image" | tee "$EVIDENCE/image.txt"
+"$sdk/sdkmanager" "emulator" "platform-tools" "$image" >/dev/null
+ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep "not found" | grep -v -E "AndroidEmu|libandroid-emu|libemugl|libc\+\+|libglib2_linux|libprotobuf|libabseil" || true
+"$ANDROID_HOME/emulator/emulator" -version | head -n1 | tee -a "$EVIDENCE/image.txt"
+
+# One AVD folder for avdmanager and the emulator (avdmanager alone would use the XDG folder).
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | "$sdk/avdmanager" create avd -n checks -k "$image" -d pixel_6 --force
+# A larger data partition and RAM for Chrome; the hardware keyboard off so the soft keyboard behaves as on a phone.
+cfg="$ANDROID_AVD_HOME/checks.avd/config.ini"
+{
+  echo "disk.dataPartition.size=6G"
+  echo "hw.ramSize=4096"
+  echo "hw.keyboard=no"
+  echo "hw.camera.back=none"
+  echo "hw.camera.front=none"
+} >> "$cfg"
+
+nohup "$ANDROID_HOME/emulator/emulator" -avd checks -no-window -no-audio -no-boot-anim -no-snapshot \
+  -gpu swiftshader_indirect -cores 4 > "$EVIDENCE/emulator.log" 2>&1 &
+
+adb="$ANDROID_HOME/platform-tools/adb"
+timeout 300 "$adb" wait-for-device || { tail -n 30 "$EVIDENCE/emulator.log"; echo "::error::no emulator device"; exit 1; }
+for _ in $(seq 1 180); do
+  if [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
+  sleep 2
+done
+[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
+"$adb" shell getprop ro.build.fingerprint | tee -a "$EVIDENCE/image.txt"
+"$adb" shell getprop ro.build.version.sdk | tee -a "$EVIDENCE/image.txt"
+# Let the launcher and Play services settle.
+sleep 30

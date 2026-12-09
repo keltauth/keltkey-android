@@ -1,8 +1,8 @@
 # A permanent emulator suite for KeltKey's device checks: manual checklist
 
 Checks of the workflow `emulator-checks` ([design](design.md)). They are `TESTS.md` checks **416–419** and run on
-GitHub, on this change's branch, before the merge, with a `build-apk` run of `main` that has all three checkboxes
-ticked.
+GitHub, on this change's branch, before the merge, with a `build-apk` run of this branch's head that has all
+three checkboxes ticked.
 
 **Result:** not run yet.
 

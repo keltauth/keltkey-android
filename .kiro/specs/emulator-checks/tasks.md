@@ -4,8 +4,8 @@ Related: [requirements](requirements.md) · [design](design.md) · [manual check
 
 Agent artifacts go to `.agents/`, never into the spec folder. Earlier specs are not modified. No secret; every `uses:`
 is pinned to a full SHA; no `run:` contains `${{`; scripts in `.github/workflows/emulator-checks/`. Each task that
-needs a device is verified by a dispatch of `emulator-checks` on the change's branch with a `build-apk` run of `main`
-(all three checkboxes ticked).
+needs a device is verified by a dispatch of `emulator-checks` on the change's branch with a `build-apk` run of the
+change's branch (all three checkboxes ticked).
 
 - [x] 1. **Stub pull request** — this spec folder and the stub of T10, in their own pull request; the maintainer merges
   it. (M20, T10)

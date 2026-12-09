@@ -1,0 +1,221 @@
+"""The step runner of emulator-checks (emulator-checks R3.1, R3.2, T5, T6): a group's steps in order, each with the
+TESTS.md checks it covers, its result and its observations, in report.json and report.md after every step.
+
+A step's result is one of report.RESULTS:
+- not on this API: the step runs on API 37 only and the job runs on API 34;
+- blocked: a step it depends on did not pass (the reason names that step);
+- not feasible: its feasibility point of design §5 failed (the reason names the point);
+- site unavailable: the test site did not answer (M7, R3.4);
+- failed: an observation failed (the first one is the reason) or the step raised an exception;
+- passed: every observation held.
+"""
+
+import json
+import os
+import time
+import traceback
+
+from report import RESULTS
+
+
+class SiteUnavailable(Exception):
+    """webauthn.io or another test site did not answer."""
+
+
+class NotFeasible(Exception):
+    """A feasibility point of design §5 failed: NotFeasible("F1", "evidence")."""
+
+    def __init__(self, point, evidence):
+        super().__init__(f"{point}: {evidence}")
+        self.point = point
+        self.evidence = evidence
+
+
+class Failed(Exception):
+    """An observation that ends the step (Job.require)."""
+
+
+class SetupFailed(Exception):
+    """The shared setup could not bring the emulator into the group's start state (R2.3)."""
+
+
+class Step:
+    """One step of design §3. api is "both" or "37"; depends names steps of the same group; feasibility names the
+    point of design §5 the step needs; fn(job) runs it, None while it is not written."""
+
+    def __init__(self, number, checks, title, api="both", depends=(), feasibility=None, fn=None):
+        self.number = str(number)
+        self.checks = [str(c) for c in checks]
+        self.title = title
+        self.api = api
+        self.depends = tuple(str(d) for d in depends)
+        self.feasibility = feasibility
+        self.fn = fn
+
+
+class Job:
+    """One group on one API level: its setup, its steps' results and the strings it used (check 252)."""
+
+    def __init__(self, group, api, build_run, evidence):
+        self.group = group
+        self.api = int(api)
+        self.build_run = build_run
+        self.evidence = evidence
+        self.status = "running"
+        self.setup = {"result": "", "reason": ""}
+        self.feasibility = {}
+        self.steps = []
+        self.current = None
+        self.used_strings = set()
+        self.uids = set()                   # KeltKey's uids seen during the job (check 252)
+        self.setup_log = []
+        os.makedirs(evidence, exist_ok=True)
+
+    # ------------------------------------------------ observations
+
+    def _observe(self, ok, text):
+        print(f"[{self.group} API {self.api} {self.current['step'] if self.current else 'setup'}] "
+              f"{'ok' if ok else 'FAILED'}: {text}", flush=True)
+        entry = {"ok": bool(ok), "text": str(text)}
+        if self.current is not None:
+            self.current["observations"].append(entry)
+        else:
+            self.setup_log.append(entry)
+
+    def ok(self, cond, text):
+        """Records an observation; a false one fails the step, which goes on."""
+        self._observe(cond, text)
+        return bool(cond)
+
+    def require(self, cond, text):
+        """Records an observation; a false one fails and ends the step."""
+        if not self.ok(cond, text):
+            raise Failed(text)
+        return True
+
+    def info(self, text):
+        """A note in the step's (or the setup's) observations; it has no result."""
+        print(f"[{self.group} API {self.api} {self.current['step'] if self.current else 'setup'}] {text}", flush=True)
+        entry = {"ok": None, "text": str(text)}
+        (self.current["observations"] if self.current is not None else self.setup_log).append(entry)
+
+    def used(self, *strings):
+        """Account names, issuers, secrets and links this job used; no line of KeltKey's may hold one (check 252)."""
+        self.used_strings.update(s for s in strings if s)
+
+    def feasible(self, point, probe):
+        """Whether point holds; probe() -> (holds, evidence) runs once per job. A failed point raises NotFeasible."""
+        if point not in self.feasibility:
+            holds, evidence = probe()
+            self.feasibility[point] = {"holds": bool(holds), "evidence": str(evidence)}
+            self.write()
+        if not self.feasibility[point]["holds"]:
+            raise NotFeasible(point, self.feasibility[point]["evidence"])
+        return True
+
+    # ------------------------------------------------ running
+
+    def run_setup(self, fn):
+        """fn(job) brings the emulator into the group's start state; False when it failed (R2.3)."""
+        self.write()
+        try:
+            fn(self)
+            self.setup = {"result": "passed", "reason": ""}
+        except Exception as e:
+            reason = str(e) if isinstance(e, (SetupFailed, Failed)) else f"{type(e).__name__}: {e}"
+            self._error("setup", traceback.format_exc())
+            self.setup = {"result": "failed", "reason": reason}
+            self.status = "setup failed"
+        self.write()
+        return self.setup["result"] == "passed"
+
+    def run_steps(self, steps):
+        results = {}
+        for step in steps:
+            entry = {"step": step.number, "checks": step.checks, "title": step.title, "result": "", "reason": "",
+                     "observations": [], "seconds": 0}
+            self.steps.append(entry)
+            self.current = entry
+            t0 = time.time()
+            entry["result"], entry["reason"] = self._run_one(step, results)
+            entry["seconds"] = int(time.time() - t0)
+            results[step.number] = entry["result"]
+            self.current = None
+            print(f"[{self.group} API {self.api} {step.number}] {entry['result']}"
+                  f"{': ' + entry['reason'] if entry['reason'] else ''}", flush=True)
+            self.write()
+
+    def _run_one(self, step, results):
+        if step.api == "37" and self.api != 37:
+            return "not on this API", "runs on API 37 only (design §1)"
+        for d in step.depends:
+            if results.get(d) != "passed":
+                return "blocked", f"waits for step {d} ({results.get(d) or 'not run'})"
+        point = self.feasibility.get(step.feasibility) if step.feasibility else None
+        if point is not None and not point["holds"]:
+            return "not feasible", f"{step.feasibility}: {point['evidence']}"
+        if step.fn is None:
+            return "failed", "not implemented yet"
+        try:
+            step.fn(self)
+        except SiteUnavailable as e:
+            return "site unavailable", str(e)
+        except NotFeasible as e:
+            self.feasibility.setdefault(e.point, {"holds": False, "evidence": e.evidence})
+            return "not feasible", str(e)
+        except Failed:
+            pass
+        except Exception as e:
+            self._error(step.number, traceback.format_exc())
+            self.ok(False, f"{type(e).__name__}: {e}")
+        failed = [o for o in self.current["observations"] if o["ok"] is False]
+        if failed:
+            return "failed", failed[0]["text"]
+        return "passed", ""
+
+    def _error(self, where, text):
+        with open(os.path.join(self.evidence, "errors.txt"), "a") as f:
+            f.write(f"--- {self.group} API {self.api} {where}\n{text}\n")
+        try:
+            import ui
+            ui.capture(f"error-{where}-{int(time.time())}")
+        except Exception:
+            pass
+
+    def finish(self):
+        if self.status == "running":
+            self.status = "finished"
+        self.write()
+
+    def failed(self):
+        """Whether the job failed: its setup failed, or a step failed or was blocked."""
+        return self.status == "setup failed" or any(s["result"] in ("failed", "blocked") for s in self.steps)
+
+    # ------------------------------------------------ reports
+
+    def data(self):
+        return {"group": self.group, "api": self.api, "build_run": self.build_run, "status": self.status,
+                "setup": self.setup, "feasibility": self.feasibility, "steps": self.steps}
+
+    def write(self):
+        with open(os.path.join(self.evidence, "report.json"), "w", encoding="utf-8") as f:
+            json.dump(self.data(), f, indent=1, ensure_ascii=False)
+        with open(os.path.join(self.evidence, "setup.json"), "w", encoding="utf-8") as f:
+            json.dump(self.setup_log, f, indent=1, ensure_ascii=False)
+        with open(os.path.join(self.evidence, "report.md"), "w", encoding="utf-8") as f:
+            f.write(self.markdown())
+
+    def markdown(self):
+        n = {r: sum(1 for s in self.steps if s["result"] == r) for r in RESULTS}
+        lines = [f"## {self.group} API {self.api}", "",
+                 f"Status: {self.status}. Setup: {self.setup['result'] or 'running'}"
+                 f"{': ' + self.setup['reason'] if self.setup['reason'] else ''}.", "",
+                 ", ".join(f"{r} {n[r]}" for r in RESULTS), ""]
+        if self.steps:
+            lines += ["| Step | Checks | Result | Reason |", "|---|---|---|---|"]
+            for s in self.steps:
+                reason = s["reason"].replace("|", "\\|").replace("\n", " ")
+                lines.append(f"| {s['step']} {s['title']} | {', '.join(s['checks'])} | {s['result']} | {reason} |")
+        for point, v in sorted(self.feasibility.items()):
+            lines.append(f"\n{point}: {'holds' if v['holds'] else 'fails'}: {v['evidence']}")
+        return "\n".join(lines) + "\n"

@@ -1,0 +1,670 @@
+"""KeltKey helpers of emulator-checks (emulator-checks M17, M18), standard library only: the app's texts by resource
+name, the packages of the builds under test, starting and navigating the app, the device state (screen lock,
+fingerprint, provider, app language), TOTP codes and webauthn.io in Chrome.
+
+Texts come from the checked-out commit's strings.xml (values/ for English, values-ar/ for the RTL pass, M8, T7), so a
+changed text needs no change here. Package names come from $APKS/apks.json, which the job apks writes.
+"""
+
+import base64
+import hmac
+import json
+import os
+import re
+import struct
+import subprocess
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+import zlib
+
+import ui
+from steps import SiteUnavailable
+from ui import adb, sh, dump, capture, wait, tap, key, type_text
+
+MAIN = "app.keltkey.ui.MainActivity"
+SERVICE = "app.keltkey.provider.KeltKeyCredentialProviderService"
+CHROME = "com.android.chrome"
+SYSTEMUI = "com.android.systemui"
+WEBAUTHN_IO = "https://webauthn.io/"
+APKS = os.environ.get("APKS", "apks")
+RES = os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), "app", "src", "main", "res")
+
+
+# ---------------------------------------------------------------- texts and packages
+
+def strings(folder):
+    """name -> text of app/src/main/res/‹folder›/strings.xml, with Android's escapes resolved and %1$s and %2$s as
+    the product name (plurals are left out)."""
+    root = ET.parse(os.path.join(RES, folder, "strings.xml")).getroot()
+    out = {}
+    for el in root.findall("string"):
+        t = "".join(el.itertext())
+        t = t.replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n")
+        t = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), t)
+        t = t.replace("%1$s", "KeltKey").replace("%2$s", "KeltKey")
+        out[el.get("name")] = t
+    return out
+
+
+EN = strings("values")
+AR = strings("values-ar")
+
+
+def norm(t):
+    return t.replace("\u2060", "").strip()
+
+
+def apks():
+    """name -> {file, package, label, sha256} of apks.json: D, N, R, I, probe, probe-2, slots, slots-2, ..."""
+    with open(os.path.join(APKS, "apks.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def pkg(name):
+    return apks()[name]["package"]
+
+
+def apk(name):
+    return os.path.join(APKS, apks()[name]["file"])
+
+
+def install(name):
+    """adb install -r of one APK of apks.json; True on success."""
+    out = adb("install", "-r", apk(name), check=False, timeout=300)
+    return "Success" in out, out.strip()[-200:]
+
+
+# ---------------------------------------------------------------- the device
+
+def prepare(job):
+    """Before the setup: animations off, the screen on and unlocked, rotation fixed, light mode; the device's build
+    and Chrome's version into device.txt."""
+    for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        sh(f"settings put global {k} 0")
+    sh("svc power stayon true")
+    sh("settings put system screen_off_timeout 1800000")
+    key(224)
+    sh("wm dismiss-keyguard")
+    sh("settings put system accelerometer_rotation 0")
+    sh("settings put system user_rotation 0")
+    night(False)
+    with open(ui.path("device.txt"), "w") as f:
+        for p in ("ro.build.fingerprint", "ro.build.version.release", "ro.build.version.sdk", "ro.build.id",
+                  "ro.product.model", "ro.build.type"):
+            f.write(f"{p}={sh('getprop ' + p).strip()}\n")
+        f.write(sh(f"dumpsys package {CHROME} | grep -m1 versionName"))
+        f.write(sh("pm list packages | grep -i -E 'talkback|accessibility'"))
+    job.info("device: " + open(ui.path("device.txt")).read().replace("\n", "; "))
+
+
+def set_pin(job):
+    out = sh(f"locksettings set-pin {ui.PIN}").strip()
+    job.info(f"locksettings set-pin: {out}")
+    return "set" in out.lower()
+
+
+def clear_lock(job):
+    out = sh(f"locksettings clear --old {ui.PIN}").strip()
+    job.info(f"locksettings clear: {out}")
+    return out
+
+
+def enroll_fingerprint(job):
+    """Enrols one fingerprint through Android's settings with the emulator's finger; True when Android counts one."""
+    sh("am start -a android.settings.FINGERPRINT_ENROLL")
+    time.sleep(3)
+    done = False
+    n = 0
+    end = time.time() + 150
+    while time.time() < end:
+        s = dump()
+        n += 1
+        if n % 5 == 1:
+            capture(f"setup-fingerprint-{n:02d}")
+        labels = [x.label for x in s.nodes]
+        pw = [x for x in s.nodes if x.password or (x.cls.endswith("EditText") and x.pkg == "com.android.settings")]
+        if pw and not done:
+            tap(pw[0])
+            type_text(ui.PIN)
+            key(66)
+            time.sleep(2)
+            continue
+        if any(re.search(r"(?i)fingerprint added|^all set", t) for t in labels) or s.has(regex=r"(?i)^done$"):
+            done = True
+            capture("setup-fingerprint-added")
+            ui.tap_text(s, regex=r"(?i)^done$")
+            break
+        b = [x for x in s.nodes if re.fullmatch(r"(?i)more|i agree|agree|next|start|continue|ok|got it|agree and continue",
+                                                 x.label.strip()) and (x.clickable or x.cls.endswith("Button"))]
+        if b:
+            tap(b[0])
+            continue
+        ui.finger()
+    out = sh("dumpsys fingerprint")
+    with open(ui.path("fingerprint-dumpsys.txt"), "w") as f:
+        f.write(out)
+    m = re.search(r'"count"\s*:\s*(\d+)', out)
+    count = int(m.group(1)) if m else 0
+    job.info(f"fingerprint enrolment {'finished' if done else 'not confirmed'}; dumpsys fingerprint count={count}")
+    key(3)
+    return count >= 1
+
+
+def enable_provider(job, package):
+    """Turns package on as passkey provider (Additional services) through the secure setting."""
+    cur = sh("settings get secure credential_service").strip()
+    comp = f"{package}/{SERVICE}"
+    if comp not in cur:
+        new = comp if cur in ("", "null") else f"{cur}:{comp}"
+        sh(f"settings put secure credential_service '{new}'")
+    now = sh("settings get secure credential_service").strip()
+    job.info(f"credential_service: {cur!r} -> {now!r}")
+    return comp in now
+
+
+def grant_notifications(job, package):
+    out = sh(f"pm grant {package} android.permission.POST_NOTIFICATIONS").strip()
+    granted = "granted=true" in sh(f"dumpsys package {package} | grep POST_NOTIFICATIONS")
+    job.info(f"pm grant {package} POST_NOTIFICATIONS: {out or 'ok'}; granted={granted}")
+    return granted
+
+
+def app_locale(package, tag):
+    """The app language of package (T7), for example "ar"; "" for the system language."""
+    sh(f"cmd locale set-app-locales {package} --locales '{tag}'")
+    time.sleep(1)
+
+
+def keyguard_unlock():
+    if "isStatusBarKeyguard=true" in sh("dumpsys window | grep isStatusBarKeyguard") or \
+            "mDreamingLockscreen=true" in sh("dumpsys window | grep mDreamingLockscreen"):
+        key(224)
+        key(82)
+        ui.swipe_up(0.4)
+        type_text(ui.PIN)
+        key(66)
+
+
+def night(on):
+    sh(f"cmd uimode night {'yes' if on else 'no'}")
+    time.sleep(3)
+
+
+def rotate(quarter):
+    sh("settings put system accelerometer_rotation 0")
+    sh(f"settings put system user_rotation {quarter}")
+    time.sleep(3)
+
+
+def uid(package):
+    """The app's uid, from pm list packages -U; None when it is not installed."""
+    m = re.search(rf"package:{re.escape(package)} uid:(\d+)", sh(f"pm list packages -U {package}"))
+    return int(m.group(1)) if m else None
+
+
+def pid(package):
+    return sh(f"pidof {package}").strip()
+
+
+def ime_shown():
+    return "mInputShown=true" in sh("dumpsys input_method | grep mInputShown")
+
+
+def hide_ime():
+    if ime_shown():
+        key(4)
+
+
+# ---------------------------------------------------------------- pictures
+
+def png(w, h, rows):
+    """A PNG of RGB rows (bytes of 3*w each)."""
+    raw = b"".join(b"\x00" + r for r in rows)
+
+    def chunk(t, d):
+        c = struct.pack(">I", len(d)) + t + d
+        return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+
+def crop(frame, tag, x1, y1, x2, y2):
+    """Writes the region of a raw frame as screens/‹tag›.png."""
+    w, h, px = frame
+    x1, y1, x2, y2 = max(0, x1), max(0, y1), min(w, x2), min(h, y2)
+    rows = []
+    for y in range(y1, y2):
+        row = bytearray()
+        for x in range(x1, x2):
+            i = (y * w + x) * 4
+            row += px[i:i + 3]
+        rows.append(bytes(row))
+    with open(ui.path("screens", f"{tag}.png"), "wb") as f:
+        f.write(png(x2 - x1, y2 - y1, rows))
+
+
+# ---------------------------------------------------------------- the app
+
+def start(package, wait_launch=True):
+    sh(f"am force-stop {package}")
+    time.sleep(1)
+    sh(f"am start {'-W ' if wait_launch else ''}-n {package}/{MAIN}")
+    time.sleep(2)
+
+
+def launcher_start(package):
+    sh(f"monkey -p {package} -c android.intent.category.LAUNCHER 1")
+    time.sleep(3)
+
+
+def notice_shown(s, package, texts=EN):
+    return s.has(text=texts["insecure_notice_heading"], pkg=package)
+
+
+def main_shown(s, package):
+    return s.has(desc=EN["info_title"], pkg=package) and s.has(text=EN["nav_passkeys"], pkg=package)
+
+
+def to_main(package, tag, accept=True):
+    """From a start of the app to its start view: past the insecure build's notice, the Welcome page (accepted when
+    accept), the setup step and the notifications step. Returns the last screen; main_shown() tells whether it is
+    the start view."""
+    confirm = "^" + re.escape(EN["welcome_confirm"][:30])
+    welcome = "|".join("^" + re.escape(EN[name][:30]) for name in ("welcome_confirm", "warning_heading", "info_tagline"))
+    for _ in range(14):
+        s = dump()
+        if notice_shown(s, package) or notice_shown(s, package, AR):
+            for label in (EN["insecure_notice_continue"], AR["insecure_notice_continue"]):
+                if ui.tap_text(s, text=label, pkg=package):
+                    break
+            continue
+        if accept and s.has(regex=welcome, pkg=package) and not main_shown(s, package):
+            capture(f"{tag}-welcome")
+            s, box = ui.scroll_to(regex=confirm, pkg=package)
+            if box is None:
+                continue
+            holder = [n for n in s.nodes if n.pkg == package and n.checkable and n.y1 <= box.cy <= n.y2]
+            if not (holder and holder[0].checked):
+                tap(holder[0] if holder else box)
+            s, b = ui.scroll_to(text=EN["continue_button"], pkg=package)
+            capture(f"{tag}-welcome-confirmed")
+            if b is not None:
+                tap(b)
+            time.sleep(2)
+            continue
+        if s.has(text=EN["notifications_step_heading"], pkg=package) and s.has(text=EN["not_now"], pkg=package):
+            capture(f"{tag}-notifications-step")
+            ui.tap_text(s, text=EN["not_now"], pkg=package)
+            continue
+        if s.has(text=EN["onboarding_setup_heading"], pkg=package) and s.has(text=EN["continue_button"], pkg=package):
+            capture(f"{tag}-setup-step-continue")
+            ui.tap_text(s, text=EN["continue_button"], pkg=package)
+            continue
+        if s.has(text=EN["onboarding_setup_heading"], pkg=package) and s.has(text=EN["open_passkey_settings"], pkg=package):
+            # Continue shows only after the passkey settings were opened while the status is unknown.
+            capture(f"{tag}-setup-step")
+            ui.tap_text(s, text=EN["open_passkey_settings"], pkg=package)
+            time.sleep(3)
+            capture(f"{tag}-passkey-settings")
+            key(4)
+            time.sleep(2)
+            if ui.top_package() != package:
+                launcher_start(package)
+            continue
+        if main_shown(s, package):
+            return s
+        if not s.find(pkg=package):
+            launcher_start(package)
+        time.sleep(1.5)
+    return dump()
+
+
+def nav(package, label_regex):
+    """Taps the bottom navigation item whose label matches."""
+    s = dump()
+    w, h = ui.size()
+    for n in s.find(regex=label_regex, pkg=package):
+        if n.cy > h * 0.8:
+            tap(n)
+            return True
+    return False
+
+
+def open_passkey(package, tag, username):
+    """The detail screen of the passkey of username, from a fresh start; the screen, or None."""
+    start(package)
+    to_main(package, tag)
+    nav(package, "^" + re.escape(EN["nav_passkeys"]) + "$")
+    s = capture(f"{tag}-list")
+    row = s.first(contains=username, pkg=package)
+    if row is None:
+        return None
+    holder = [n for n in s.nodes if n.pkg == package and n.clickable and n.y1 <= row.cy <= n.y2]
+    tap(holder[0] if holder else row)
+    return wait(lambda s: s.has(text=EN["delete"], pkg=package) or s.has(text=EN["edit_name"], pkg=package)
+                or s.has(text=EN["security_level_software"], pkg=package), 15, tag=f"{tag}-detail")
+
+
+# ---------------------------------------------------------------- TOTP codes
+
+def totp(secret_b32, t=None, step=30, digits=6, digest="sha1"):
+    k = base64.b32decode(secret_b32)
+    c = int((t if t is not None else time.time()) // step)
+    d = hmac.new(k, struct.pack(">Q", c), digest).digest()
+    o = d[-1] & 0x0F
+    v = (struct.unpack(">I", d[o:o + 4])[0] & 0x7FFFFFFF) % (10 ** digits)
+    return f"{v:0{digits}d}"
+
+
+def oathtool(secret_b32, t, *options):
+    """oathtool --totp -b at time t, with further options such as --totp=sha256 or -d 8."""
+    r = subprocess.run(["oathtool", "--totp", "-b", f"--now=@{int(t)}", *options, secret_b32],
+                       capture_output=True, text=True)
+    return r.stdout.strip() or r.stderr.strip()
+
+
+def add_code(job, package, secret, issuer, account, tag):
+    """Adds a typed SHA-1 code through + and *Use text instead*, past the check screen; True when it is listed."""
+    start(package)
+    to_main(package, tag)
+    nav(package, "^" + re.escape(EN["nav_codes"]) + "$")
+    s = capture(f"{tag}-codes")
+    tap(s.first(desc=EN["add_code"], pkg=package))
+    time.sleep(2)
+    for _ in range(3):
+        s = dump()
+        deny = s.first(regex=r"(?i)^don.t allow$")
+        if deny is None:
+            break
+        tap(deny)
+    s = dump()
+    ui.tap_text(s, text=EN["use_text_instead"], pkg=package)
+    s = capture(f"{tag}-text")
+    fields = [n for n in s.nodes if n.pkg == package and n.cls.endswith("EditText")]
+    if len(fields) < 3:
+        job.info(f"{tag}: {len(fields)} text fields on the text screen")
+        return False
+    for field, value in zip(fields, (secret, issuer, account)):
+        tap(field)
+        type_text(value)
+    hide_ime()
+    s, n = ui.scroll_to(text=EN["continue_button"], pkg=package)
+    tap(n)
+    ui.answer_prompt(f"{tag}-prompt", timeout=20)
+    s = wait(lambda s: s.has(text=EN["code_confirm"], pkg=package), 30, tag=f"{tag}-check")
+    if s is None:
+        return False
+    ui.tap_text(s, text=EN["code_confirm"], pkg=package)
+    s = wait(lambda s: s.has(text=EN["after_save_skip"], pkg=package) or s.has(desc=EN["add_code"], pkg=package), 15)
+    if s is not None and s.has(text=EN["after_save_skip"], pkg=package):
+        ui.tap_text(s, text=EN["after_save_skip"], pkg=package)
+    s = capture(f"{tag}-listed")
+    return s.has(contains=issuer, pkg=package)
+
+
+# ---------------------------------------------------------------- webauthn.io in Chrome
+
+WRAP = r"""
+(() => {
+  if (window.__kkWrapped) return 'already';
+  window.__kkWrapped = true;
+  // Kept in sessionStorage too, so a record survives webauthn.io's navigation after a sign-in.
+  try { window.__kk = JSON.parse(sessionStorage.getItem('__kk') || '[]'); } catch (e) { window.__kk = []; }
+  const save = () => { try { sessionStorage.setItem('__kk', JSON.stringify(window.__kk)); } catch (e) {} };
+  const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (const x of u) s += String.fromCharCode(x); return btoa(s); };
+  const cc = navigator.credentials;
+  const oc = cc.create.bind(cc), og = cc.get.bind(cc);
+  cc.create = async (o) => {
+    const rec = { op: 'create', t: Date.now(), attestation: o && o.publicKey && o.publicKey.attestation,
+                  user: o && o.publicKey && o.publicKey.user && o.publicKey.user.name,
+                  rp: o && o.publicKey && o.publicKey.rp && o.publicKey.rp.id };
+    window.__kk.push(rec); save();
+    try {
+      const c = await oc(o);
+      rec.id = c.id; rec.type = c.type; rec.attachment = c.authenticatorAttachment;
+      rec.attestationObject = b64(c.response.attestationObject);
+      rec.clientDataJSON = b64(c.response.clientDataJSON);
+      rec.done = true; save();
+      return c;
+    } catch (e) { rec.error = String(e); rec.done = true; save(); throw e; }
+  };
+  cc.get = async (o) => {
+    const rec = { op: 'get', t: Date.now(), mediation: o && o.mediation };
+    window.__kk.push(rec); save();
+    try {
+      const c = await og(o);
+      if (c && c.response) {
+        rec.id = c.id; rec.authenticatorData = b64(c.response.authenticatorData);
+        rec.userHandle = c.response.userHandle ? b64(c.response.userHandle) : null;
+      }
+      rec.done = true; save();
+      return c;
+    } catch (e) { rec.error = String(e); rec.done = true; save(); throw e; }
+  };
+  return 'wrapped';
+})()
+"""
+
+
+def site_answers(url=WEBAUTHN_IO):
+    """Whether the test site answers from the runner (M7, R3.4)."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20) as r:
+            return r.status < 500
+    except Exception:
+        return False
+
+
+class Web:
+    """webauthn.io in Chrome, read and driven through the DevTools socket. provider is the label of the KeltKey build
+    whose entry is chosen in Android's sheet."""
+
+    def __init__(self, job, provider):
+        self.job = job
+        self.provider = provider
+        self.cdp = None
+
+    def open(self):
+        if not site_answers():
+            raise SiteUnavailable("webauthn.io does not answer")
+        sh(f"am set-debug-app --persistent {CHROME}")
+        sh("echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-signin-promo' > /data/local/tmp/chrome-command-line")
+        sh(f"am force-stop {CHROME}")
+        sh(f"am start -a android.intent.action.VIEW -d {WEBAUTHN_IO} -p {CHROME}")
+        time.sleep(5)
+        n = 0
+        end = time.time() + 120
+        while time.time() < end:
+            s = dump()
+            n += 1
+            if s.has(regex=r"^Register$", pkg=CHROME):
+                break
+            fre = [x for x in s.nodes if x.pkg == CHROME and re.fullmatch(
+                r"(?i)use without an account|accept & continue|accept and continue|no thanks|no, thanks|not now|skip|got it|continue|done|ok|dismiss|close|no thanks, use chrome",
+                x.label.strip()) and (x.clickable or x.cls.endswith("Button"))]
+            if fre:
+                capture(f"chrome-fre-{n:02d}")
+                tap(fre[0])
+                continue
+            if n % 6 == 0:
+                capture(f"chrome-wait-{n:02d}")
+                sh(f"am start -a android.intent.action.VIEW -d {WEBAUTHN_IO} -p {CHROME}")
+            time.sleep(2)
+        capture("chrome-webauthn-io")
+        self.connect()
+
+    def connect(self):
+        for _ in range(10):
+            try:
+                cdp, page = ui.chrome_page("webauthn.io")
+                if cdp is not None:
+                    self.cdp = cdp
+                    break
+                self.job.info(f"DevTools pages: {[p.get('url') for p in page] if isinstance(page, list) else page}")
+            except Exception as e:
+                self.job.info(f"DevTools connect: {e}")
+            time.sleep(3)
+        if self.cdp is None:
+            raise RuntimeError("no DevTools page for webauthn.io")
+        self.cdp.call("Page.enable")
+        self.cdp.call("Page.addScriptToEvaluateOnNewDocument", source=WRAP)
+        self.job.info(f"wrapper: {self.cdp.eval(WRAP)}; user agent: {self.cdp.eval('navigator.userAgent')}")
+
+    def js(self, expr):
+        try:
+            return self.cdp.eval(expr)
+        except Exception:
+            self.cdp.close()
+            self.cdp = None
+            self.connect()
+            return self.cdp.eval(expr)
+
+    def set_form(self, username, attestation):
+        js = r"""
+        ((name, att) => {
+          const out = {};
+          const inp = document.querySelector('#input-email') || document.querySelector('input[type=text]') || document.querySelector('input');
+          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          setter.call(inp, name);
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+          out.input = inp.id + '=' + inp.value;
+          if (att) {
+            for (const sel of document.querySelectorAll('select')) {
+              const opts = [...sel.options].map(o => o.value);
+              const hit = [...sel.options].find(o => o.value.toLowerCase() === att || o.text.toLowerCase() === att);
+              if (hit && opts.some(v => v.toLowerCase() === 'direct')) {
+                sel.value = hit.value;
+                sel.dispatchEvent(new Event('input', { bubbles: true }));
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                out.select = (sel.id || sel.name) + '=' + sel.value + ' of ' + opts.join('/');
+              }
+            }
+          }
+          return JSON.stringify(out);
+        })(%s, %s)
+        """ % (json.dumps(username), json.dumps(attestation))
+        return self.js(js)
+
+    def records(self):
+        return json.loads(self.js("JSON.stringify(window.__kk || [])") or "[]")
+
+    def press(self, label, tag, element_id):
+        """Taps the page's button; when Chrome has not exposed the page to accessibility yet, at the button's
+        position from getBoundingClientRect below the toolbar."""
+        b = []
+        for _ in range(6):
+            s = dump()
+            b = [n for n in s.nodes if n.pkg == CHROME and n.label.strip() == label and n.cls.endswith("Button")]
+            if b:
+                break
+            time.sleep(1.5)
+        capture(f"{tag}-before-{label.lower()}")
+        if b:
+            tap(b[0])
+            return "accessibility node"
+        r = json.loads(self.js(f"JSON.stringify((() => {{ const e = document.getElementById({json.dumps(element_id)}); e.scrollIntoView({{block: 'center'}}); const r = e.getBoundingClientRect(); return {{x: r.left + r.width / 2, y: r.top + r.height / 2, dpr: window.devicePixelRatio, text: e.innerText}}; }})())"))
+        time.sleep(1)
+        s = dump()
+        bar = s.first(cls="EditText", pkg=CHROME)
+        top = bar.y2 if bar else 275
+        x, y = int(r["x"] * r["dpr"]), int(top + r["y"] * r["dpr"])
+        tap(x, y)
+        return f"position ({x}, {y}) of #{element_id} {r['text']!r}"
+
+    def through_sheet(self, tag, username=None):
+        """Android's sheet, KeltKey's activity and the prompt; returns what was seen and done, and whether the
+        provider's entry was offered."""
+        steps = []
+        offered = False
+        end = time.time() + 60
+        k = 0
+        prompted = False
+        while time.time() < end:
+            s = dump()
+            k += 1
+            if any(n.pkg == SYSTEMUI and re.search(r"(?i)fingerprint|sensor|use pin|screen lock", n.label) for n in s.nodes):
+                capture(f"{tag}-prompt")
+                how = ui.answer_prompt(None)
+                steps.append(f"prompt answered by {how}")
+                prompted = True
+                time.sleep(2)
+                continue
+            other = [n for n in s.nodes if n.pkg not in (CHROME, SYSTEMUI, "")]
+            if other:
+                capture(f"{tag}-sheet-{k:02d}")
+                steps.append("sheet " + " | ".join(n.label for n in other if n.label)[:400])
+                ent = [n for n in other if self.provider in n.label]
+                offered = offered or bool(ent)
+                if username:
+                    ent = [n for n in other if username in n.label] or ent
+                cont = [n for n in other if re.fullmatch(r"(?i)continue|create|sign in|use passkey|save|use", n.label.strip())]
+                if cont:
+                    tap(cont[0])
+                    continue
+                if ent:
+                    tap(ent[0])
+                    continue
+                more = [n for n in other if re.search(r"(?i)save another way|sign in another way|more options|use a different", n.label)]
+                if more:
+                    tap(more[0])
+                    continue
+            else:
+                recs = [r for r in self.records() if r.get("mediation") != "conditional"]
+                if recs and recs[-1].get("done") and prompted:
+                    break
+            time.sleep(1.5)
+        return steps, offered
+
+    def wait_record(self, op, since_ms, timeout=40):
+        """The first modal call of op made after since_ms (conditional-mediation calls of the page are skipped)."""
+        end = time.time() + timeout
+        while time.time() < end:
+            recs = [r for r in self.records() if r["op"] == op and r.get("t", 0) >= since_ms and r.get("mediation") != "conditional"]
+            if recs and recs[0].get("done"):
+                return recs[0]
+            time.sleep(2)
+        return None
+
+    def home(self):
+        """Back to webauthn.io's start page when the page has no login button (after a sign-in)."""
+        if not self.js("!!document.getElementById('login-button')"):
+            self.cdp.call("Page.navigate", url=WEBAUTHN_IO)
+            time.sleep(5)
+            if not self.js("!!window.__kkWrapped"):
+                self.js(WRAP)
+
+    def _finish(self, tag):
+        time.sleep(3)
+        capture(f"{tag}-result")
+        page = self.js("document.body.innerText")
+        with open(ui.path(f"{tag}-page.txt"), "w") as f:
+            f.write(page or "")
+        return page
+
+    def register(self, username, attestation, tag):
+        """(record of the create call, the page's text, the sheet's steps, whether the provider was offered)."""
+        self.js("window.__kk = window.__kk || []")
+        if not self.js("!!window.__kkWrapped"):
+            self.js(WRAP)
+        self.home()
+        self.job.info(f"webauthn.io form: {self.set_form(username, attestation)}")
+        since = int(time.time() * 1000) - 5000
+        self.job.info(f"Register tapped by {self.press('Register', tag, 'register-button')}")
+        steps, offered = self.through_sheet(tag)
+        rec = self.wait_record("create", since)
+        return rec, self._finish(tag), steps, offered
+
+    def sign_in(self, username, tag):
+        self.home()
+        self.set_form(username, None)
+        since = int(time.time() * 1000) - 5000
+        self.job.info(f"Authenticate tapped by {self.press('Authenticate', tag, 'login-button')}")
+        steps, offered = self.through_sheet(tag, username)
+        rec = self.wait_record("get", since)
+        return rec, self._finish(tag), steps, offered
+
+
+def page_line(page, pattern):
+    return [ln.strip() for ln in (page or "").splitlines() if re.search(pattern, ln)][:3]
