@@ -458,11 +458,12 @@ def site_answers(url=WEBAUTHN_IO):
 
 class Web:
     """webauthn.io in Chrome, read and driven through the DevTools socket. provider is the label of the KeltKey build
-    whose entry is chosen in Android's sheet."""
+    whose entry is chosen in Android's sheet, package its package name."""
 
-    def __init__(self, job, provider):
+    def __init__(self, job, provider, package):
         self.job = job
         self.provider = provider
+        self.package = package
         self.cdp = None
 
     def open(self):
@@ -580,7 +581,7 @@ class Web:
 
     def through_sheet(self, tag, username=None):
         """Android's sheet, KeltKey's activity and the prompt; returns what was seen and done, and whether the
-        provider's entry was offered."""
+        provider was offered: its entry in Android's sheet, or its own sheet."""
         steps = []
         offered = False
         end = time.time() + 60
@@ -607,7 +608,7 @@ class Web:
                 capture(f"{tag}-sheet-{k:02d}")
                 steps.append("sheet " + " | ".join(n.label for n in other if n.label)[:400])
                 ent = [n for n in other if self.provider in n.label]
-                offered = offered or bool(ent)
+                offered = offered or bool(ent) or self.package in front
                 if username:
                     ent = [n for n in other if username in n.label] or ent
                 cont = [n for n in other if re.fullmatch(r"(?i)continue|create|sign in|use passkey|save|use", n.label.strip())]
