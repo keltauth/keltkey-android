@@ -36,8 +36,9 @@ def job(group, api, status="finished", steps=(), setup=("passed", ""), feasibili
 
 G1_34 = job("G1", 34, steps=[step("1", ["299"], "passed"), step("2", ["293"], "passed"),
                              step("5", ["new"], "not on this API", "API 34's Chrome does not offer KeltKey")])
-G6_37 = job("G6", 37, steps=[step("1", ["178"], "passed"), step("2", ["179", "195", "205"], "failed", "no Info tab"),
-                             step("3", ["180", "329"], "blocked", "waits for step 2 (failed)")],
+G6_37 = job("G6", 37, steps=[step("1", ["178"], "passed"), step("2", ["179", "195", "205"], "failed",
+                                                                    "expected the Info tab; seen tabs ['KeltKey']"),
+                             step("3", ["180", "329"], "blocked", "waits for step 2 (step 2: failed)")],
             feasibility={"F9": {"holds": True, "evidence": "KeltKey offered | webauthn.io answered"}})
 G2_34 = job("G2", 34, status="setup failed", setup=("failed", "install D: INSTALL_FAILED"))
 G5_37 = job("G5", 37, status="running", steps=[step("1", ["408", "134"], "passed")])
@@ -81,8 +82,9 @@ class SummariseTest(unittest.TestCase):
 
     def test_not_passed_list(self):
         self.assertIn("- G1 API 34 step 5 (new): not on this API: API 34's Chrome does not offer KeltKey", self.text)
-        self.assertIn("- G6 API 37 step 2 (179, 195, 205): failed: no Info tab", self.text)
-        self.assertIn("- G6 API 37 step 3 (180, 329): blocked: waits for step 2 (failed)", self.text)
+        self.assertIn("- G6 API 37 step 2 (179, 195, 205): failed: expected the Info tab; seen tabs ['KeltKey']",
+                      self.text)
+        self.assertIn("- G6 API 37 step 3 (180, 329): blocked: waits for step 2 (step 2: failed)", self.text)
         self.assertEqual(3, len(self.data["not_passed"]))
         self.assertNotIn("step 1 (178)", self.text)
 

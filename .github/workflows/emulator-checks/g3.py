@@ -1288,19 +1288,19 @@ def step12(job):
     p = pi()
     s = open_detail(u("g"), "12")
     job.require(s is not None, "the detail screen of g")
-    throttle(job, True, "full", "1000")    # each round trip 1 s: slow, within KeltKey's 5 s read timeout
+    throttle(job, True, "full", "1500")    # each round trip 1.5 s: a download of several seconds, each read within
+    #                                        KeltKey's 5 s timeout
     mark = job.log.mark("12 in flight")
     try:
         b = chip_box(header_chip(s))
         before = samples(ui.raw_frame(), b)
         frames = tap_frames((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
         kk.crop(frames[-1], "12-spin", *b)
-        s = dump()
-        seen = busy(s) or max(differs(before, samples(f, b)) for f in frames) > 0.2
-        capture("12-busy")
-        tap((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
-        tap((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
-        kk.rotate(1)
+        x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+        sh(f"input tap {x} {y}; sleep 0.3; input tap {x} {y}")      # two more taps during the spin
+        seen = max(differs(before, samples(f, b)) for f in frames) > 0.2
+        sh("settings put system user_rotation 1")                      # at once, while the download runs
+        ui.ROTATION[0] = 1
         s = capture("12-busy-rotated")
         seen_rot = busy(s)
         kk.rotate(0)
@@ -1318,14 +1318,22 @@ def step12(job):
             if len(lines) >= 2:
                 break
             time.sleep(2)
+        time.sleep(6)                       # a third line would come from a tap that was not ignored
+        lines = grep(favicon_lines(mark), r"Favicon refresh: ")
     finally:
         throttle(job, False)
     job.info(f"spinner seen: right after the tap {seen}, after the rotation {seen_rot}")
     job.ok(seen, "the spinner shows while the download runs")
-    job.ok(len(lines) == 2, f"three taps on g and one on b give one refresh each: {short(lines)}")
-    s = open_detail(u("g"), "12-g-again", fresh=False)
-    n = reds(chip_box(header_chip(s))) if s is not None and header_chip(s) else None
-    job.ok(n is not None and n < 300, f"after leaving the screen, g's icon still arrived ({n} red pixels in its chip)")
+    job.ok(seen_rot, "the spinner is still shown after a rotation during the download",
+           seen="no 'Refreshing site icon' after the rotation")
+    job.ok(len(lines) == 2, "three taps on g and one on b give one refresh each", seen=short(lines))
+    found = [ln for ln in lines if re.search(rf"Favicon refresh: {re.escape(SITE)} from ", ln)]
+    if job.ok(len(lines) == 2 and len(found) == 2, "both throttled downloads find the icon (else the arrival after "
+                                                   "leaving cannot be judged)", seen=short(lines)):
+        s = open_detail(u("g"), "12-g-again", fresh=False)
+        n = reds(chip_box(header_chip(s))) if s is not None and header_chip(s) else None
+        job.ok(n is not None and n < 300, "after leaving the screen, g's icon arrived in its header",
+               seen=f"{n} red pixels of the KeltKey chip")
     # 48: the whole chip, and the largest font size
     s = wait(is_detail, 5) or dump()
     mark = job.log.mark("12 corners")
@@ -1546,8 +1554,10 @@ def step15(job):
     s, hd = ui.scroll_to(regex=TRASH_HEADER, pkg=p)
     tap(holder(s, hd) or hd)
     kk.rotate(1)
+    wait(lambda s: s.has(regex=TRASH_HEADER, pkg=pi()) or row(s, u("a")) is not None, 10)
     s, r = find_row(u("c"), "15-rotated")
-    job.ok(r is not None, "a rotation keeps it expanded")
+    job.ok(r is not None, "a rotation keeps it expanded: c's ghost row in the landscape list",
+           seen=f"rows {[n.text for n in s.nodes if n.pkg == pi() and n.text.startswith('kk-')]}")
     kk.rotate(0)
     s, r = find_row(u("c"))
     if r is not None:

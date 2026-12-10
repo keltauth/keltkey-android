@@ -6,7 +6,9 @@ A step's result is one of report.RESULTS:
 - blocked: a step it depends on did not pass (the reason names that step);
 - not feasible: its feasibility point of design §5 failed (the reason names the point);
 - site unavailable: the test site did not answer (M7, R3.4);
-- failed: an observation failed (the first one is the reason) or the step raised an exception;
+- failed: an observation failed (the reason is "expected ‹what the check expects›; seen ‹what was seen›" of the
+  first one, without "seen" where the observation names no separate value) or the step raised an exception (the
+  reason is "error: ‹exception›");
 - passed: every observation held.
 """
 
@@ -74,23 +76,28 @@ class Job:
 
     # ------------------------------------------------ observations
 
-    def _observe(self, ok, text):
+    def _observe(self, ok, text, seen=None, error=False):
+        if seen is not None:
+            text = f"{text}; seen {seen}"
         print(f"[{self.group} API {self.api} {self.current['step'] if self.current else 'setup'}] "
               f"{'ok' if ok else 'FAILED'}: {text}", flush=True)
         entry = {"ok": bool(ok), "text": str(text)}
+        if not ok:
+            entry["reason"] = f"error: {text}" if error else f"expected {text}"
         if self.current is not None:
             self.current["observations"].append(entry)
         else:
             self.setup_log.append(entry)
 
-    def ok(self, cond, text):
-        """Records an observation; a false one fails the step, which goes on."""
-        self._observe(cond, text)
+    def ok(self, cond, text, seen=None):
+        """Records an observation: text states what the check expects, seen (when given) what was observed. A false
+        one fails the step, which goes on."""
+        self._observe(cond, text, seen)
         return bool(cond)
 
-    def require(self, cond, text):
-        """Records an observation; a false one fails and ends the step."""
-        if not self.ok(cond, text):
+    def require(self, cond, text, seen=None):
+        """Records an observation as ok(); a false one fails and ends the step."""
+        if not self.ok(cond, text, seen):
             raise Failed(text)
         return True
 
@@ -132,6 +139,7 @@ class Job:
 
     def run_steps(self, steps):
         results = {}
+        self.titles = {s.number: s.title for s in steps}
         for step in steps:
             entry = {"step": step.number, "checks": step.checks, "title": step.title, "result": "", "reason": "",
                      "observations": [], "seconds": 0}
@@ -151,7 +159,7 @@ class Job:
             return "not on this API", "runs on API 37 only (design §1)"
         for d in step.depends:
             if results.get(d) != "passed":
-                return "blocked", f"waits for step {d} ({results.get(d) or 'not run'})"
+                return "blocked", f"waits for step {d} ({self.titles.get(d, '')}: {results.get(d) or 'not run'})"
         point = self.feasibility.get(step.feasibility) if step.feasibility else None
         if point is not None and not point["holds"]:
             return "not feasible", f"{step.feasibility}: {point['evidence']}"
@@ -168,10 +176,10 @@ class Job:
             pass
         except Exception as e:
             self._error(step.number, traceback.format_exc())
-            self.ok(False, f"{type(e).__name__}: {e}")
+            self._observe(False, f"{type(e).__name__}: {e}", error=True)
         failed = [o for o in self.current["observations"] if o["ok"] is False]
         if failed:
-            return "failed", failed[0]["text"]
+            return "failed", failed[0].get("reason", failed[0]["text"])
         return "passed", ""
 
     def _error(self, where, text):
