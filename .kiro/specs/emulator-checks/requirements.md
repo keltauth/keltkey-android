@@ -6,7 +6,7 @@ Related: [design](design.md) ("M*n*", "T*n*") · [spec conventions](../../steeri
 
 KeltKey's device checks are run by hand on a phone, or on emulators in GitHub Actions from throw-away branches whose
 workflow and scripts were written anew each time. After this change, one workflow on `main`,
-`.github/workflows/emulator-checks.yml`, runs a fixed suite of 152 checks of `TESTS.md` on emulators. It is started by
+`.github/workflows/emulator-checks.yml`, runs a fixed suite of 153 checks of `TESTS.md` on emulators. It is started by
 hand, runs the groups and Android versions ticked at the start, each group in its own job, and ends with one combined
 report.
 
@@ -23,7 +23,8 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 - **Group:** one of G1–G9 (design §3), a fixed sequence of steps that run on one emulator.
 - **Job:** one group on one API level, with its own emulator.
 - **Setup:** the steps that bring a fresh emulator into a group's start state, without assertions.
-- **Step result:** `passed`, `failed`, `blocked` (an earlier step it depends on failed), `not feasible` (a feasibility
+- **Step result:** `passed`, `known behaviour` (the step deviated only where the Android version behaves as its reason
+  names, not the app), `failed`, `blocked` (an earlier step it depends on failed), `not feasible` (a feasibility
   point of design §5 failed), `site unavailable` (webauthn.io or another test site did not answer), `not on this API`.
 
 ## Requirements

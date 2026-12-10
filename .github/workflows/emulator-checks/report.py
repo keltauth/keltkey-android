@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # The step results of the requirements' glossary, in the report's column order (T5).
-RESULTS = ("passed", "failed", "blocked", "not feasible", "site unavailable", "not on this API")
+RESULTS = ("passed", "known behaviour", "failed", "blocked", "not feasible", "site unavailable", "not on this API")
 NO_REPORT = "no report: failed, cancelled or not started"
 NOT_FINISHED = "did not finish (failed or cancelled)"
 RUN_NUMBER = re.compile(r"[0-9]+")

@@ -54,8 +54,18 @@ adb="$ANDROID_HOME/platform-tools/adb"
 "$adb" start-server
 [ -s "$HOME/.android/adbkey" ] || { echo "::error::adb wrote no key"; exit 1; }
 
+# G5 only: the back camera shows a picture file, which G5 replaces with the QR code a check scans (F4); every
+# other group keeps the cameras off.
+camera=()
+if [ "${GROUP:-}" = "G5" ]; then
+  mkdir -p _camera
+  python3 -c 'import sys; sys.path.insert(0, ".github/workflows/emulator-checks"); import qr; open("_camera/scene.png", "wb").write(qr.blank(640))'
+  camera=(-camera-back "imagefile:$PWD/_camera/scene.png")
+  echo "camera: back imagefile:$PWD/_camera/scene.png" | tee -a "$EVIDENCE/image.txt"
+fi
+
 nohup "$ANDROID_HOME/emulator/emulator" -avd checks -no-window -no-audio -no-boot-anim -no-snapshot \
-  -gpu swiftshader_indirect -cores 4 > "$EVIDENCE/emulator.log" 2>&1 &
+  -gpu swiftshader_indirect -cores 4 "${camera[@]}" > "$EVIDENCE/emulator.log" 2>&1 &
 
 timeout 300 "$adb" wait-for-device || { tail -n 30 "$EVIDENCE/emulator.log"; echo "::error::no emulator device"; exit 1; }
 for _ in $(seq 1 180); do

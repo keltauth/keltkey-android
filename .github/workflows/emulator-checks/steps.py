@@ -2,13 +2,15 @@
 TESTS.md checks it covers, its result and its observations, in report.json and report.md after every step.
 
 A step's result is one of report.RESULTS:
-- not on this API: the step runs on API 37 only and the job runs on API 34;
-- blocked: a step it depends on did not pass (the reason names that step);
+- not on this API: the step runs on one API level only (api "37" or "34") and the job runs on the other;
+- blocked: a step it depends on neither passed nor ended as known behaviour (the reason names that step);
 - not feasible: its feasibility point of design §5 failed (the reason names the point);
 - site unavailable: the test site did not answer (M7, R3.4);
 - failed: an observation failed (the reason is "expected ‹what the check expects›; seen ‹what was seen›" of the
   first one, without "seen" where the observation names no separate value) or the step raised an exception (the
   reason is "error: ‹exception›");
+- known behaviour: every observation that failed was recorded with Job.known, a named behaviour of the Android
+  version rather than of the app (the reason is the first one's);
 - passed: every observation held.
 """
 
@@ -42,8 +44,8 @@ class SetupFailed(Exception):
 
 
 class Step:
-    """One step of design §3. api is "both" or "37"; depends names steps of the same group; feasibility names the
-    point of design §5 the step needs; fn(job) runs it, None while it is not written."""
+    """One step of design §3. api is "both", "37" or "34"; depends names steps of the same group; feasibility names
+    the point of design §5 the step needs; fn(job) runs it, None while it is not written."""
 
     def __init__(self, number, checks, title, api="both", depends=(), feasibility=None, fn=None):
         self.number = str(number)
@@ -76,14 +78,16 @@ class Job:
 
     # ------------------------------------------------ observations
 
-    def _observe(self, ok, text, seen=None, error=False):
+    def _observe(self, ok, text, seen=None, error=False, known=None):
         if seen is not None and not ok:
             text = f"{text}; seen {seen}"
         print(f"[{self.group} API {self.api} {self.current['step'] if self.current else 'setup'}] "
-              f"{'ok' if ok else 'FAILED'}: {text}", flush=True)
+              f"{'ok' if ok else 'KNOWN' if known else 'FAILED'}: {text}", flush=True)
         entry = {"ok": bool(ok), "text": str(text)}
         if not ok:
             entry["reason"] = f"error: {text}" if error else f"expected {text}"
+            if known:
+                entry["known"] = str(known)
         if self.current is not None:
             self.current["observations"].append(entry)
         else:
@@ -93,6 +97,13 @@ class Job:
         """Records an observation: text states what the check expects, seen (when given) what was observed, added to
         the text only when the observation fails. A false one fails the step, which goes on."""
         self._observe(cond, text, seen)
+        return bool(cond)
+
+    def known(self, cond, text, reason, seen=None):
+        """Records an observation as ok() whose failure, when reason is given, is a named behaviour of the Android
+        version rather than of the app: the step then ends as known behaviour with reason, unless another
+        observation failed. reason None records an ordinary observation."""
+        self._observe(cond, text, seen, known=reason if not cond else None)
         return bool(cond)
 
     def require(self, cond, text, seen=None):
@@ -157,8 +168,10 @@ class Job:
     def _run_one(self, step, results):
         if step.api == "37" and self.api != 37:
             return "not on this API", "runs on API 37 only (design §1)"
+        if step.api == "34" and self.api != 34:
+            return "not on this API", "runs on API 34 only (design §3)"
         for d in step.depends:
-            if results.get(d) != "passed":
+            if results.get(d) not in ("passed", "known behaviour"):
                 return "blocked", f"waits for step {d} ({self.titles.get(d, '')}: {results.get(d) or 'not run'})"
         point = self.feasibility.get(step.feasibility) if step.feasibility else None
         if point is not None and not point["holds"]:
@@ -177,9 +190,12 @@ class Job:
         except Exception as e:
             self._error(step.number, traceback.format_exc())
             self._observe(False, f"{type(e).__name__}: {e}", error=True)
-        failed = [o for o in self.current["observations"] if o["ok"] is False]
+        failed = [o for o in self.current["observations"] if o["ok"] is False and not o.get("known")]
         if failed:
             return "failed", failed[0].get("reason", failed[0]["text"])
+        known = [o for o in self.current["observations"] if o["ok"] is False]
+        if known:
+            return "known behaviour", known[0]["known"]
         return "passed", ""
 
     def _error(self, where, text):
