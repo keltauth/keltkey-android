@@ -146,9 +146,13 @@ def notified(job, name, n, what):
 # ---------------------------------------------------------------- the shade and the Check dialog
 
 def shade(tag):
-    """The notification shade, with KeltKey's notification group expanded so each notification is its own row."""
-    sh("cmd statusbar expand-notifications")
-    time.sleep(2)
+    """The notification shade, with KeltKey's notification group expanded so each notification is its own row. The
+    shade is read once it has the focus (a dump right after the expand can still show the app below it)."""
+    for _ in range(3):
+        sh("cmd statusbar expand-notifications")
+        time.sleep(2)
+        if shade_open():
+            break
     s = dump()
     heads = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and n.rid.endswith("app_name_text") and n.text == kk.label("I")]
     for h in heads:
@@ -162,9 +166,16 @@ def shade(tag):
     return capture(tag)
 
 
+def shade_open():
+    return "NotificationShade" in ui.focus()
+
+
 def collapse():
-    sh("cmd statusbar collapse")
-    time.sleep(1)
+    for _ in range(3):
+        sh("cmd statusbar collapse")
+        time.sleep(1)
+        if not shade_open():
+            break
 
 
 def in_shade(s, name):
