@@ -137,8 +137,9 @@ def badge(job, s, tag, expected):
         return job.ok(False, f"{tag}: the Settings item not found")
     frame = ui.raw_frame()
     holder = [x for x in s.nodes if x.pkg == pi() and x.clickable and x.y1 <= n.cy <= x.y2 and x.x1 <= n.cx <= x.x2]
-    area = holder[0] if holder else n
-    red = ui.red_pixels(frame, area.x1, area.y1, area.x2, n.y1 if n.y1 > area.y1 + ui.dp(12) else area.cy)
+    # The selected item is not clickable, so without a holder the icon's area above the label is read.
+    x1, y1, x2 = (holder[0].x1, holder[0].y1, holder[0].x2) if holder else (n.x1 - ui.dp(30), n.y1 - ui.dp(48), n.x2 + ui.dp(30))
+    red = ui.red_pixels(frame, x1, y1, x2, n.y1 if n.y1 > y1 + ui.dp(12) else (y1 + n.y2) // 2)
     descs = sorted({x.desc for x in s.nodes if x.pkg == pi() and x.desc.startswith(EN["nav_settings"])})
     if expected is None:
         return job.ok(red < 10 and not descs, f"{tag}: no red dot on Settings ({red} red pixels; {descs})")
@@ -170,6 +171,13 @@ def provider_row(s, label):
         gear = next((n for n in row if n.clickable and n.cls.endswith(("ImageView", "ImageButton")) and n.x1 > nm.x2
                      and n is not switch), None)
     return nm, switch, gear
+
+
+def row_target(s, nm, switch):
+    """Without a gear, the row's own target: its clickable part around the name, left of the switch (Android's
+    passkey settings list a provider as a switch preference whose title part opens the provider's settings)."""
+    return next((n for n in s.nodes if n.pkg == SETTINGS and n.clickable and n.x1 <= nm.cx <= n.x2
+                 and n.y1 <= nm.cy <= n.y2 and (switch is None or n.x2 <= switch.x2 + ui.dp(8))), None)
 
 
 def provider_ui(job, on, tag):
@@ -844,8 +852,14 @@ def gear(job, tag, expect):
     nm, switch, g = provider_row(s, app())
     job.info(f"{tag}: the row {nm}, switch {switch}, gear {g}; row nodes "
              f"{[x for x in s.nodes if nm and x.pkg == SETTINGS and x.y1 - ui.dp(24) <= nm.cy <= x.y2 + ui.dp(24)]}")
-    job.require(g is not None, f"{tag}: the settings gear next to {app()!r}")
-    tap(g)
+    if g is None and nm is not None:
+        target = row_target(s, nm, switch)
+        job.info(f"{tag}: no separate gear; the row's settings target {target}")
+        job.require(target is not None, f"{tag}: the settings target of {app()!r}'s row")
+        tap(nm)
+    else:
+        job.require(g is not None, f"{tag}: the settings gear next to {app()!r}")
+        tap(g)
     s = wait(lambda s: ui.top_package() == pi() and bool(kk.texts_of(s, pi())), 15) or dump()
     if is_notice(s):
         ui.tap_text(s, text=EN["insecure_notice_continue"], pkg=pi())
@@ -959,6 +973,19 @@ def settings_tab(tag):
     return capture(tag)
 
 
+def unused_categories():
+    """Android's notification settings list a channel without posts only under "Show unused categories"."""
+    s, n = ui.scroll_to(timeout_swipes=4, text=EN["app_check_notification_channel"], pkg=SETTINGS)
+    if n is None:
+        ui.swipe_down(0.8)
+        more = dump().first(regex=r"(?i)^show unused categories$", pkg=SETTINGS)
+        if more is not None:
+            tap(more)
+            time.sleep(1)
+        s, n = ui.scroll_to(timeout_swipes=4, text=EN["app_check_notification_channel"], pkg=SETTINGS)
+    return s
+
+
 def channel_switch(s):
     names = [n for n in s.nodes if n.pkg == SETTINGS and n.text == EN["app_check_notification_channel"]]
     if not names:
@@ -1009,7 +1036,7 @@ def step18(job):
         time.sleep(1)
         sh(f"am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE {p}")
         time.sleep(3)
-    s, _ = ui.scroll_to(text=EN["app_check_notification_channel"], pkg=SETTINGS)
+    s = unused_categories()
     sw = channel_switch(s)
     capture("18-channel")
     job.require(sw is not None, f"the channel {EN['app_check_notification_channel']!r} in Android's settings")
@@ -1023,7 +1050,7 @@ def step18(job):
     # Allow: the channel on again.
     ui.tap_text(s, text=EN["settings_notifications_enable"], pkg=p)
     time.sleep(3)
-    s, _ = ui.scroll_to(text=EN["app_check_notification_channel"], pkg=SETTINGS)
+    s = unused_categories()
     sw = channel_switch(s)
     if sw is not None and not sw.checked:
         tap(sw)

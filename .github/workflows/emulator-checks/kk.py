@@ -118,6 +118,17 @@ def prepare(job):
     sh("settings put system accelerometer_rotation 0")
     sh("settings put system user_rotation 0")
     night(False)
+    if sh("getprop ro.build.version.sdk").strip() == "34":
+        # API 34's image lists Google Play services' credential service with no service info, and Android 14's
+        # isEnabledCredentialProviderService then throws a NullPointerException for every caller, so KeltKey reads
+        # its status as unknown. Without that entry the status is read; Chrome 113 offers no provider on API 34.
+        cur = sh("settings get secure credential_service").strip()
+        rest = [c for c in cur.split(":") if c and c != "null" and not c.startswith("com.google.android.gms/")]
+        if rest:
+            sh(f"settings put secure credential_service '{':'.join(rest)}'")
+        else:
+            sh("settings delete secure credential_service")
+        job.info(f"API 34: credential_service {cur!r} -> {sh('settings get secure credential_service').strip()!r}")
     with open(ui.path("device.txt"), "w") as f:
         for p in ("ro.build.fingerprint", "ro.build.version.release", "ro.build.version.sdk", "ro.build.id",
                   "ro.product.model", "ro.build.type"):
@@ -705,6 +716,12 @@ class Web:
         self.cdp.call("Page.addScriptToEvaluateOnNewDocument", source=WRAP)
         self.job.info(f"wrapper: {self.cdp.eval(WRAP)}; user agent: {self.cdp.eval('navigator.userAgent')}")
 
+    @staticmethod
+    def entry(nodes):
+        """Whether Android's sheet shows KeltKey's create entry, which it may show with KeltKey's description
+        instead of the provider's name when KeltKey is the only provider offering one."""
+        return any(norm(n.label).startswith(norm(EN["create_entry_description"])[:40]) for n in nodes)
+
     def close(self):
         if self.cdp is not None:
             self.cdp.close()
@@ -801,7 +818,7 @@ class Web:
                 capture(f"{tag}-sheet-{k:02d}")
                 steps.append("sheet " + " | ".join(n.label for n in other if n.label)[:400])
                 ent = [n for n in other if self.provider in n.label]
-                offered = offered or bool(ent) or self.package in front
+                offered = offered or bool(ent) or self.package in front or self.entry(other)
                 if username:
                     ent = [n for n in other if username in n.label] or ent
                 cont = [n for n in other if re.fullmatch(r"(?i)continue|create|sign in|use passkey|save|use", n.label.strip())]
@@ -884,7 +901,8 @@ class Web:
                 text = " | ".join(n.label for n in other if n.label)[:400]
                 if not seen or seen[-1] != text:
                     seen.append(text)
-                if any(self.provider in n.label for n in other) or self.package in {n.pkg for n in other}:
+                if any(self.provider in n.label for n in other) or self.package in {n.pkg for n in other} \
+                        or self.entry(other):
                     offered = True
                     break
                 more = [n for n in other if re.search(
