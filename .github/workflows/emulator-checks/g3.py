@@ -219,6 +219,12 @@ def to_list(tag, fresh=True):
     return capture(tag)
 
 
+def enabled(s, n):
+    """Whether the control around text node n is enabled (the clickable node carries the state)."""
+    h = holder(s, n)
+    return (h or n).enabled
+
+
 def area(n):
     return (n.x2 - n.x1) * (n.y2 - n.y1)
 
@@ -624,10 +630,11 @@ def step3(job):
     job.used(name)
     with Site(job) as web:
         mark = job.log.mark("3 airplane")
+        web.hold_autofill()
         sh("cmd connectivity airplane-mode enable")
         time.sleep(4)
         try:
-            rec, steps, offered = web.create(SITE, name, "3-airplane", path="/robots.txt")
+            rec, steps, offered = web.create(SITE, name, "3-airplane")
         finally:
             sh("cmd connectivity airplane-mode disable")
             time.sleep(4)
@@ -771,7 +778,7 @@ def step4(job):
         tap(box_)
         s = capture("4-c-unticked")
         b = s.first(text=EN["download"], pkg=p)
-        job.ok(b is not None and not b.enabled, f"unticked: 'Download' disabled ({b})")
+        job.ok(b is not None and not enabled(s, b), f"unticked: 'Download' disabled ({b})")
         tap(box_)
         s = capture("4-c-ticked")
     ui.tap_text(s, text=EN["cancel"], pkg=p)
@@ -1092,7 +1099,7 @@ def step10(job):
     ui.type_text("   ")
     s = capture("10-spaces-typed")
     d = s.first(text=EN["name_default"], pkg=p)
-    job.ok(d is not None and d.enabled, "whitespace only: the button reads 'Default'")
+    job.ok(d is not None and enabled(s, d), "whitespace only: the button reads 'Default'")
     if d is not None:
         tap(d)
     s = wait(lambda s: is_detail(s) and not edit_dialog(s), 8, tag="10-default") or dump()
@@ -1103,7 +1110,8 @@ def step10(job):
     s = capture("10-long-typed")
     err = kk.fmt(PLURALS["name_error_too_long"]["other"], 65, 64)
     save = s.first(text=EN["save"], pkg=p)
-    job.ok(s.has(text=err, pkg=p) and save is not None and not save.enabled, f"65 characters: {err!r}, Save disabled")
+    job.ok(s.has(text=err, pkg=p) and save is not None and not enabled(s, save),
+           f"65 characters: {err!r}, Save disabled")
     kk.hide_ime()
     ui.tap_text(dump(), text=EN["cancel"], pkg=p)
     ok = forbidden(job)
@@ -1238,13 +1246,13 @@ def step11(job):
                                             "icon' off")
 
 
-def throttle(job, on):
+def throttle(job, on, speed="edge", delay="edge"):
     """Slows the emulator's network so a download takes seconds: Wi-Fi off, so traffic goes through the emulated
     mobile network, whose speed and delay the console sets (network speed, network delay)."""
     if on:
         sh("svc wifi disable")
-    out = [adb("emu", "network", "speed", "gsm" if on else "full", check=False).strip(),
-           adb("emu", "network", "delay", "gprs" if on else "none", check=False).strip()]
+    out = [adb("emu", "network", "speed", speed if on else "full", check=False).strip(),
+           adb("emu", "network", "delay", delay if on else "none", check=False).strip()]
     if not on:
         sh("svc wifi enable")
     time.sleep(6)
@@ -1252,12 +1260,15 @@ def throttle(job, on):
     job.info(f"network {'slowed' if on else 'restored'}: {out}; {net}")
 
 
-def tap_frame(x, y):
-    """Taps and takes a raw frame right after it in the same shell command, within the spinner's 450 ms."""
-    sh(f"input tap {x} {y}; screencap /sdcard/kk-frame.raw")
-    data = adb("exec-out", "cat /sdcard/kk-frame.raw", binary=True, check=False)
-    w, h, _ = struct.unpack_from("<III", data, 0)
-    return w, h, data[len(data) - w * h * 4:]
+def tap_frames(x, y):
+    """Taps and takes two raw frames right after it in the same shell command, within the spinner's 450 ms."""
+    sh(f"input tap {x} {y}; screencap /sdcard/kk-frame1.raw; screencap /sdcard/kk-frame2.raw")
+    out = []
+    for k in (1, 2):
+        data = adb("exec-out", f"cat /sdcard/kk-frame{k}.raw", binary=True, check=False)
+        w, h, _ = struct.unpack_from("<III", data, 0)
+        out.append((w, h, data[len(data) - w * h * 4:]))
+    return out
 
 
 def busy(s):
@@ -1275,10 +1286,10 @@ def step12(job):
     try:
         b = chip_box(header_chip(s))
         before = samples(ui.raw_frame(), b)
-        f = tap_frame((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
-        kk.crop(f, "12-spin", *b)
+        frames = tap_frames((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+        kk.crop(frames[-1], "12-spin", *b)
         s = dump()
-        seen = busy(s) or differs(before, samples(f, b)) > 0.2
+        seen = busy(s) or max(differs(before, samples(f, b)) for f in frames) > 0.2
         capture("12-busy")
         tap((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
         tap((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
@@ -1354,9 +1365,10 @@ def step13(job):
     time.sleep(4)
     mark = job.log.mark("13 airplane")
     try:
-        f = tap_frame((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
-        kk.crop(f, "13-spin", *b)
-        spin = differs(before, samples(f, b))
+        frames = tap_frames((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+        for k, f in enumerate(frames):
+            kk.crop(f, f"13-spin-{k}", *b)
+        spin = max(differs(before, samples(f, b)) for f in frames)
         time.sleep(4)
         s = capture("13-after")
         after = samples(ui.raw_frame(), b)

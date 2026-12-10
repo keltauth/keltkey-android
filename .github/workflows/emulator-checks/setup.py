@@ -138,6 +138,10 @@ def passkeys(job, count):
                         f"answered {answer or 'nothing'}")
             job.feasibility["F9"] = {"holds": bool(offered and done), "evidence": evidence}
             job.write()
+        if not done and any(re.search(r"(?i)registration failed", ln) for ln in answer):
+            # KeltKey answered; webauthn.io's server refused the response (R2.3: the reason names the site).
+            raise SetupFailed(f"site error: webauthn.io answered {answer} to all {ATTEMPTS} registrations of "
+                              f"{user}, after KeltKey created the passkey")
         need(done, f"passkey {user} not registered on webauthn.io after {ATTEMPTS} attempts: {answer or error}")
         users.append(user)
     web.close()
