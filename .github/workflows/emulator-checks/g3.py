@@ -11,6 +11,7 @@ passkeys registered after step 4 (e, f, g) start without one.
 
 import base64
 import re
+import struct
 import time
 
 import kk
@@ -197,10 +198,17 @@ def nav(name):
 
 
 def main(tag, fresh=True):
+    """I's start view: after a new start (fresh), or brought back to the front, leaving a detail screen or dialog."""
     if fresh:
         kk.start(pi())
     else:
         kk.launcher_start(pi())
+        for _ in range(3):
+            s = dump()
+            if kk.main_shown(s, pi()) or kk.notice_shown(s, pi()):
+                break
+            key(4)
+            time.sleep(1)
     return kk.to_main(pi(), tag)
 
 
@@ -619,7 +627,7 @@ def step3(job):
         sh("cmd connectivity airplane-mode enable")
         time.sleep(4)
         try:
-            rec, steps, offered = web.create(SITE, name, "3-airplane")
+            rec, steps, offered = web.create(SITE, name, "3-airplane", path="/robots.txt")
         finally:
             sh("cmd connectivity airplane-mode disable")
             time.sleep(4)
@@ -653,18 +661,27 @@ def new_passkey(job, key_, tag):
     return r
 
 
+def with_snackbar(tag):
+    """A new start of I to its start view (Passkeys), read as soon as it shows, since the Snackbar lasts 10 s; the
+    screen with the Snackbar, or the start view without it."""
+    kk.start(pi())
+    s = kk.to_main(pi(), tag)
+    if snackbar(s) is None:
+        s = wait_snackbar(4) or s
+    ui.screenshot(tag)
+    return s
+
+
 def step4(job):
     """266, 267: the Snackbar after a new passkey; its time-out, its swipe and Show; it waits on other screens;
     Missing site icons, its choices; Download."""
     p = pi()
     # (a) time-out, and waiting on the detail screen, a received code's check screen and the add screens
-    r = new_passkey(job, "b", "4-b")
-    mark = r["mark"]
-    s = to_list("4-a-list")
-    sb = wait_snackbar(8, tag="4-a-snackbar")
-    job.ok(sb is not None and sb.has(text=EN["passkey_icons_show"], pkg=p),
+    new_passkey(job, "b", "4-b")
+    sb = with_snackbar("4-a-list")
+    job.ok(snackbar(sb) is not None and sb.has(text=EN["passkey_icons_show"], pkg=p),
            "returning to KeltKey shows 'New passkeys without a site icon' with Show")
-    s, rr = find_row(u("b"))
+    rr = row(sb, u("b"))
     if rr is not None:
         tap(rr)
         s = wait(is_detail, 10, tag="4-a-detail")
@@ -677,6 +694,7 @@ def step4(job):
     link = f"otpauth://totp/G3:{account}?secret={SECRET}&issuer=G3"
     job.used(account, SECRET, link)
     sh(f"am start -a android.intent.action.VIEW -d '{link}' -p {p}")
+    ui.answer_prompt("4-a-link-prompt", timeout=15)          # showing the received code asks first
     s = wait(lambda s: s.has(text=EN["code_confirm"], pkg=p), 15, tag="4-a-check-screen")
     if job.ok(s is not None, "a received link shows the check screen"):
         time.sleep(12)
@@ -719,9 +737,8 @@ def step4(job):
     job.ok(snackbar(dump()) is None, "after the time-out, a fresh start shows no Snackbar")
     # (b) a swipe ends it
     new_passkey(job, "c", "4-c")
-    to_list("4-b-list")
-    sb = wait_snackbar(8, tag="4-b-snackbar")
-    if job.ok(sb is not None, "a new passkey: the Snackbar again"):
+    sb = with_snackbar("4-b-list")
+    if job.ok(snackbar(sb) is not None, "a new passkey: the Snackbar again"):
         sn = snackbar(sb)
         w, _ = ui.size()
         sh(f"input swipe {w // 3} {sn.cy} {w - 10} {sn.cy} 200")
@@ -733,9 +750,8 @@ def step4(job):
     # (c) Show: the list of missing site icons
     new_passkey(job, "d", "4-d")
     mark = job.log.mark("4 show")
-    to_list("4-c-list")
-    sb = wait_snackbar(8, tag="4-c-snackbar")
-    job.require(sb is not None, "a new passkey: the Snackbar again")
+    sb = with_snackbar("4-c-list")
+    job.require(snackbar(sb) is not None, "a new passkey: the Snackbar again")
     ui.tap_text(sb, text=EN["passkey_icons_show"], pkg=p)
     s = wait(lambda s: s.has(text=EN["passkey_icons_offer_title"], pkg=p), 10, tag="4-c-offer")
     job.require(s is not None, "Show opens 'Missing site icons'")
@@ -808,8 +824,9 @@ def step5(job):
     job.ok((r["rec"].get("ext") or {}).get("credProps", {}).get("rk") is True,
            f"credProps rk: {r['rec'].get('ext')}")
     text = page_texts()
-    job.ok(re.search(r"(?i)device[- ]bound credential", text) is not None,
-           f"webauthn.io shows 'device bound credential' ({kk.page_line(text, r'(?i)device|bound|passkey')})")
+    desc = kk.page_line(text, r"(?i)device[- ]bound|synced|multi-device|discoverab")
+    job.ok(re.search(r"(?i)device[- ]bound (credential|passkey)", text) is not None,
+           f"webauthn.io describes the credential as device-bound: {desc} (its current wording for BE=0)")
     job.ok(re.search(r"(?i)device[- ]bound passkey", text) is not None and "unknown discoverability" not in text.lower(),
            "webauthn.io shows 'device-bound passkey', not 'unknown discoverability'")
 
@@ -1081,7 +1098,8 @@ def step10(job):
     s = wait(lambda s: is_detail(s) and not edit_dialog(s), 8, tag="10-default") or dump()
     job.ok(header_name(s) == original, f"Default restores {original!r} ({header_name(s)!r})")
     s = open_editor("10-long")
-    ui.type_text("L" * 65)
+    for _ in range(5):
+        ui.type_text("L" * 13)                 # in parts: a long `input text` loses characters
     s = capture("10-long-typed")
     err = kk.fmt(PLURALS["name_error_too_long"]["other"], 65, 64)
     save = s.first(text=EN["save"], pkg=p)
@@ -1221,10 +1239,25 @@ def step11(job):
 
 
 def throttle(job, on):
-    """Slows the emulator's network (console commands network speed and delay), so a download takes seconds."""
+    """Slows the emulator's network so a download takes seconds: Wi-Fi off, so traffic goes through the emulated
+    mobile network, whose speed and delay the console sets (network speed, network delay)."""
+    if on:
+        sh("svc wifi disable")
     out = [adb("emu", "network", "speed", "gsm" if on else "full", check=False).strip(),
            adb("emu", "network", "delay", "gprs" if on else "none", check=False).strip()]
-    job.info(f"network {'slowed' if on else 'restored'}: {out}")
+    if not on:
+        sh("svc wifi enable")
+    time.sleep(6)
+    net = sh("dumpsys connectivity | grep -m1 -i 'Active default network'").strip()
+    job.info(f"network {'slowed' if on else 'restored'}: {out}; {net}")
+
+
+def tap_frame(x, y):
+    """Taps and takes a raw frame right after it in the same shell command, within the spinner's 450 ms."""
+    sh(f"input tap {x} {y}; screencap /sdcard/kk-frame.raw")
+    data = adb("exec-out", "cat /sdcard/kk-frame.raw", binary=True, check=False)
+    w, h, _ = struct.unpack_from("<III", data, 0)
+    return w, h, data[len(data) - w * h * 4:]
 
 
 def busy(s):
@@ -1240,9 +1273,12 @@ def step12(job):
     throttle(job, True)
     mark = job.log.mark("12 in flight")
     try:
-        b = tap_chip(s)
+        b = chip_box(header_chip(s))
+        before = samples(ui.raw_frame(), b)
+        f = tap_frame((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+        kk.crop(f, "12-spin", *b)
         s = dump()
-        seen = busy(s)
+        seen = busy(s) or differs(before, samples(f, b)) > 0.2
         capture("12-busy")
         tap((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
         tap((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
@@ -1318,9 +1354,9 @@ def step13(job):
     time.sleep(4)
     mark = job.log.mark("13 airplane")
     try:
-        sh(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}")
-        frames = [ui.raw_frame() for _ in range(2)]
-        spin = max(differs(before, samples(f, b)) for f in frames)
+        f = tap_frame((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+        kk.crop(f, "13-spin", *b)
+        spin = differs(before, samples(f, b))
         time.sleep(4)
         s = capture("13-after")
         after = samples(ui.raw_frame(), b)
@@ -1648,18 +1684,18 @@ def step18(job):
     with Site(job) as web:
         seen = drive(job, web, "18-cancel", "Register", "register-button", name, cancel_prompt=True, timeout=40)
         job.ok(bool(seen["prompts"]) and not seen["watched"], f"not refused: the prompt came ({seen['prompts']})")
-        s = to_list("18-after-cancel")
+        to_list("18-after-cancel")
         expand_trash_if(name)
-        s = capture("18-after-cancel-expanded")
+        s, r = find_row(name, "18-after-cancel-expanded")
         job.ok(in_trash(s, name), "cancelled: the ghost stays")
     with Site(job) as web:
         r = register(job, web, name, None, "18-confirm")
     job.ok(r["ok"], f"confirmed: registered ({r['rec'].get('error') or 'ok'})")
-    s = to_list("18-after-confirm")
-    expand_trash_if(name)
-    s = capture("18-after-confirm-expanded")
-    rows = [n for n in s.nodes if n.pkg == p and n.text == name]
-    job.ok(len(rows) == 1 and in_main(s, name), f"the new passkey replaced the ghost ({len(rows)} rows of {name})")
+    to_list("18-after-confirm")
+    s, r = find_row(name, "18-after-confirm-row")
+    working = in_main(s, name)
+    s, h, n = header_now()
+    job.ok(working and n == 0, f"the new passkey replaced the ghost: a working row, trash count {n}")
 
 
 def step19(job):

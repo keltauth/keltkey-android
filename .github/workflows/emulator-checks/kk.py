@@ -967,10 +967,14 @@ class Web:
         self.job.info(f"{tag}: sheets {seen}; {self.provider!r} {'offered' if offered else 'not offered'}")
         return offered, seen
 
-    def create(self, rp_id, username, tag):
+    def create(self, rp_id, username, tag, path=None):
         """A create call made by the open page itself through DevTools, with rp.id rp_id (the page's domain), so no
-        site server takes part; drives Android's sheet and the prompt. Returns (record, the sheet's steps, whether
-        the provider was offered)."""
+        site server takes part; drives Android's sheet and the prompt. path first loads another page of the site,
+        for example one that does not start a sign-in of its own (Chrome allows one pending request). Returns
+        (record, the sheet's steps, whether the provider was offered)."""
+        if path:
+            self.cdp.call("Page.navigate", url=f"https://{self.host}{path}")
+            time.sleep(4)
         if not self.js("!!window.__kkWrapped"):
             self.js(WRAP)
         call = r"""
