@@ -13,6 +13,7 @@ import os
 import re
 import struct
 import subprocess
+import threading
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -685,11 +686,13 @@ class Web:
     """webauthn.io in Chrome, read and driven through the DevTools socket. provider is the label of the KeltKey build
     whose entry is chosen in Android's sheet, package its package name."""
 
-    def __init__(self, job, provider, package):
+    def __init__(self, job, provider, package, wrap=True):
         self.job = job
         self.provider = provider
         self.package = package
+        self.wrap = wrap                    # False: nothing is added to the page (emulator-checks M26)
         self.cdp = None
+        self.ws = None
 
     def open(self, url=WEBAUTHN_IO, ready=r"^Register$"):
         """Chrome on url, past its first-run screens until a node matching ready shows (webauthn.io's Register by
@@ -745,6 +748,7 @@ class Web:
                 cdp, page = ui.chrome_page(host)
                 if cdp is not None:
                     self.cdp = cdp
+                    self.ws = page["webSocketDebuggerUrl"].replace("localhost", "127.0.0.1")
                     break
                 self.job.info(f"DevTools pages: {[p.get('url') for p in page] if isinstance(page, list) else page}")
             except Exception as e:
@@ -753,8 +757,9 @@ class Web:
         if self.cdp is None:
             raise RuntimeError(f"no DevTools page for {host}")
         self.cdp.call("Page.enable")
-        self.cdp.call("Page.addScriptToEvaluateOnNewDocument", source=WRAP)
-        self.job.info(f"wrapper: {self.cdp.eval(WRAP)}; user agent: {self.cdp.eval('navigator.userAgent')}")
+        if self.wrap:
+            self.cdp.call("Page.addScriptToEvaluateOnNewDocument", source=WRAP)
+            self.job.info(f"wrapper: {self.cdp.eval(WRAP)}; user agent: {self.cdp.eval('navigator.userAgent')}")
 
     @staticmethod
     def entry(nodes):
@@ -804,6 +809,8 @@ class Web:
         return self.js(js)
 
     def records(self):
+        if not self.wrap:
+            return []
         return json.loads(self.js("JSON.stringify(window.__kk || [])") or "[]")
 
     def press(self, label, tag, element_id):
@@ -829,9 +836,10 @@ class Web:
         tap(x, y)
         return f"position ({x}, {y}) of #{element_id} {r['text']!r}"
 
-    def through_sheet(self, tag, username=None):
+    def through_sheet(self, tag, username=None, done=None):
         """Android's sheet, KeltKey's activity and the prompt; returns what was seen and done, and whether the
-        provider was offered: its entry in Android's sheet, or its own sheet."""
+        provider was offered: its entry in Android's sheet, or its own sheet. done() tells when the call ended where
+        the page keeps no record (create_isolated)."""
         steps = []
         offered = False
         end = time.time() + 60
@@ -874,6 +882,8 @@ class Web:
                     tap(more[0])
                     continue
             else:
+                if done is not None and done() and prompted:
+                    break
                 recs = [r for r in self.records() if r.get("mediation") != "conditional"]
                 if recs and recs[-1].get("done") and prompted:
                     break
@@ -992,6 +1002,45 @@ class Web:
         self.job.info(f"create call for {rp_id} on the page: {self.js(call)}")
         steps, offered = self.through_sheet(tag)
         return self.wait_record("create", since), steps, offered
+
+    def create_isolated(self, rp_id, username, tag):
+        """A create call on the open page with rp.id rp_id whose result stays in the harness (emulator-checks M26):
+        it runs on a second DevTools connection that awaits it and gets back only whether it succeeded and the
+        credential id; nothing is stored in the page or sent anywhere. Returns ({id} or {error}, the sheet's steps,
+        whether the provider was offered)."""
+        call = r"""
+        (async (rp, name) => {
+          if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create)
+            return JSON.stringify({ error: 'no navigator.credentials.create on this page' });
+          const r = (n) => crypto.getRandomValues(new Uint8Array(n));
+          try {
+            const c = await navigator.credentials.create({ publicKey: {
+              rp: { id: rp, name: rp }, user: { id: r(16), name: name, displayName: name }, challenge: r(32),
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }], timeout: 120000,
+              authenticatorSelection: { residentKey: 'required', userVerification: 'required' } } });
+            return JSON.stringify({ id: c.id });
+          } catch (e) { return JSON.stringify({ error: String(e) }); }
+        })(%s, %s)
+        """ % (json.dumps(rp_id), json.dumps(username))
+        probe = self.cdp.eval("!!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create)")
+        if not probe:
+            return {"error": "no navigator.credentials.create on this page"}, [], False
+        second = ui.Cdp(self.ws)
+        second.sock.settimeout(180)
+        out = {}
+
+        def run():
+            try:
+                out["r"] = json.loads(second.eval(call) or "{}")
+            except Exception as e:
+                out["r"] = {"error": f"{type(e).__name__}: {e}"}
+        t = threading.Thread(target=run, daemon=True)
+        t.start()
+        time.sleep(1)
+        steps, offered = self.through_sheet(tag, done=lambda: "r" in out)
+        t.join(30)
+        second.close()
+        return out.get("r", {"error": "no answer"}), steps, offered
 
     def sign_in(self, username, tag):
         self.home()

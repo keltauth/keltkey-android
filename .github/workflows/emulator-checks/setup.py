@@ -9,8 +9,9 @@ Options, applied in this order:
 - accept: I started and taken past its notice, the Welcome page and the setup step to its start view;
 - probe: the probe installed (copies: further apks.json names such as "probe-2");
 - passkeys: on API 37, that many passkeys registered on webauthn.io through I in Chrome (fact F9);
-- sites: on API 37, one passkey through I for each of these further rpIds: Chrome opens the site's start page and
-  the page makes the create call through DevTools, so the site's server takes no part;
+- sites: on API 37, one passkey through I for each of these further rpIds (M26): Chrome loads the site's robots.txt
+  (else its start page) and the harness makes the create call through DevTools on a connection of its own, so the
+  credential stays in the harness and the site sees no registration;
 - rename: how many of those passkeys get a custom name; trash: how many go to the trash (the last ones);
 - codes: that many typed TOTP codes; trash_codes: how many of those go to the trash;
 - talkback: TalkBack turned on with verbose logging (F1).
@@ -145,18 +146,25 @@ def passkeys(job, count):
 
 
 def sites(job, rp_ids):
-    """One passkey through I for each rpId, made by the site's start page in Chrome (the create call through
-    DevTools); a site that does not answer fails the setup as site unavailable."""
+    """One passkey through I for each rpId (M26): on a light page of the site in Chrome, the harness's own create
+    call through DevTools, whose result stays in the harness; nothing is signed in, submitted or sent to the site. A
+    site that does not answer fails the setup as site unavailable."""
     label = kk.apks()["I"]["label"]
     for rp in rp_ids:
         done, error = False, ""
         for attempt in range(1, ATTEMPTS + 1):
             user = f"kk-site{rp_ids.index(rp) + 1}-{RUN[-6:]}" + (f"-{attempt}" if attempt > 1 else "")
             job.used(user)
-            web = kk.Web(job, label, kk.pkg("I"))
+            web = kk.Web(job, label, kk.pkg("I"), wrap=False)
             try:
-                web.open(f"https://{rp}/", ready=None)
-                rec, steps, offered = web.create(rp, user, f"setup-site-{rp}-{attempt}")
+                rec, steps = {"error": "no page"}, []
+                for path in ("/robots.txt", "/"):        # a light page first (M26)
+                    web.open(f"https://{rp}{path}", ready=None)
+                    rec, steps, offered = web.create_isolated(rp, user, f"setup-site-{rp}-{attempt}")
+                    if "no navigator.credentials.create" not in rec.get("error", ""):
+                        break
+                    job.info(f"{rp}{path}: {rec['error']}")
+                    web.close()
             except SiteUnavailable as e:
                 raise SetupFailed(f"site unavailable: {e}") from None
             except RuntimeError as e:
@@ -166,7 +174,7 @@ def sites(job, rp_ids):
                 web.close()
                 sh(f"am force-stop {kk.CHROME}")
             error = (rec or {}).get("error") or ""
-            done = bool(rec and rec.get("attestationObject"))
+            done = bool(rec and rec.get("id"))
             job.info(f"passkey for {rp}, attempt {attempt}: {'created' if done else error or 'no response'}; "
                      f"sheet {steps}")
             if done:
