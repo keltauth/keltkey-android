@@ -249,7 +249,7 @@ def find_row(name, tag=None):
     r = row(s, name)
     for up in (True, False):
         k = 0
-        while r is None and k < 6:
+        while r is None and k < 12:
             (ui.swipe_up if up else ui.swipe_down)(0.35)
             s = dump()
             r = row(s, name)
@@ -265,7 +265,7 @@ def row_texts(s, r):
 
 
 def is_detail(s):
-    return s.has(desc=EN["back"], pkg=pi()) and s.has(text=EN["label_url"], pkg=pi())
+    return any(s.has(desc=t["back"], pkg=pi()) and s.has(text=t["label_url"], pkg=pi()) for t in (EN, AR))
 
 
 def open_detail(name, tag, fresh=True):
@@ -313,15 +313,18 @@ def chip_box(n):
 
 
 def list_chip_box(s, r):
-    """The chip of a list row: left of the name, as tall as the name and the username together."""
+    """The chip of a list row, as tall as the name and the username together, at the row's start: the row's end
+    padding (12 dp) from its left edge, or from its right edge in a right-to-left layout, whichever is drawn."""
     texts = [n for n in s.nodes if n.pkg == pi() and n.text and r.x1 <= n.cx <= r.x2 and r.y1 <= n.cy <= r.y2]
     if len(texts) < 2:
         return None
     name, usr = sorted(texts, key=lambda n: n.y1)[:2]
     side = usr.y2 - name.y1
-    if name.x1 - r.x1 > side:               # left-to-right: the chip before the name
-        return (name.x1 - ui.dp(12) - side, name.y1, name.x1 - ui.dp(12), usr.y2)
-    return (name.x2 + ui.dp(12), name.y1, name.x2 + ui.dp(12) + side, usr.y2)
+    pad = ui.dp(12)
+    left = (r.x1 + pad, name.y1, r.x1 + pad + side, usr.y2)
+    right = (r.x2 - pad - side, name.y1, r.x2 - pad, usr.y2)
+    frame = ui.raw_frame()
+    return left if ui.drawn(frame, *left) >= ui.drawn(frame, *right) else right
 
 
 def reds(box_, frame=None):
@@ -1282,7 +1285,7 @@ def step12(job):
     p = pi()
     s = open_detail(u("g"), "12")
     job.require(s is not None, "the detail screen of g")
-    throttle(job, True)
+    throttle(job, True, "umts", "gprs")    # slow, but within KeltKey's 5 s read timeout
     mark = job.log.mark("12 in flight")
     try:
         b = chip_box(header_chip(s))
@@ -1705,7 +1708,8 @@ def step17(job):
     restore_in_section(job, name, "17-restored")
     with Site(job) as web:
         g = sign_in(job, web, name, "17-signin")
-    job.ok(g["ok"] and g["offered"], f"restored, it is offered and signs in ({g['rec'].get('error') or 'ok'})")
+    job.ok(g["ok"] and bool(prompts(g["steps"])), f"restored, it is offered and signs in through KeltKey's prompt "
+                                                  f"({g['rec'].get('error') or 'ok'}; {prompts(g['steps'])})")
 
 
 def step18(job):
