@@ -209,7 +209,7 @@ def close_dialog(how):
     if how == "back":
         key(4)
     else:
-        tap(ui.size()[0] // 2, ui.dp(40))
+        tap(*ui.outside())
     time.sleep(1.5)
 
 

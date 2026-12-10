@@ -796,7 +796,7 @@ def step4(job):
         if how == "back":
             key(4)
         else:
-            tap(ui.size()[0] // 2, ui.dp(60))
+            tap(*ui.outside())
         s = capture(f"4-c-closed-{how}")
         job.ok(not s.has(text=EN["passkey_icons_offer_title"], pkg=p), f"{how} closes the list")
     job.ok(not favicon_lines(mark), f"Cancel, back and an outside tap download nothing ({short(favicon_lines(mark)[:2])})")
@@ -1004,7 +1004,7 @@ def step9(job):
             heads = [n for n in s2.nodes if n.pkg == p and n.text == EN["security_level_software"]]
             buttons = [n for n in s2.nodes if n.pkg == p and n.cls.endswith("Button")]
             job.ok(bool(heads) and not buttons, f"titled 'Software', no button ({len(buttons)} buttons)")
-            tap(ui.size()[0] // 2, ui.dp(40))
+            tap(*ui.outside())
         elif how == "itself":
             b = s2.first(regex="^" + re.escape(T("explain_software")[:40]), pkg=p)
             tap(b)
@@ -1127,7 +1127,7 @@ def step10(job):
         if how == "cancel":
             ui.tap_text(s, text=EN["cancel"], pkg=p)
         elif how == "outside":
-            tap(ui.size()[0] // 2, ui.dp(60))
+            tap(*ui.outside())
         else:
             key(4)
         s = wait(lambda s: is_detail(s) and not edit_dialog(s), 8, tag=f"10-{how}-closed") or dump()
@@ -1246,7 +1246,7 @@ def step11(job):
                                             "icon' off")
 
 
-def throttle(job, on, speed="edge", delay="edge"):
+def throttle(job, on, speed="edge", delay="none"):
     """Slows the emulator's network so a download takes seconds: Wi-Fi off, so traffic goes through the emulated
     mobile network, whose speed and delay the console sets (network speed, network delay)."""
     if on:
@@ -1262,9 +1262,10 @@ def throttle(job, on, speed="edge", delay="edge"):
 
 def tap_frames(x, y):
     """Taps and takes two raw frames right after it in the same shell command, within the spinner's 450 ms."""
-    sh(f"input tap {x} {y}; screencap /sdcard/kk-frame1.raw; screencap /sdcard/kk-frame2.raw")
+    sh(f"input tap {x} {y} & sleep 0.15; screencap /sdcard/kk-frame1.raw; screencap /sdcard/kk-frame2.raw; "
+       "screencap /sdcard/kk-frame3.raw; wait")
     out = []
-    for k in (1, 2):
+    for k in (1, 2, 3):
         data = adb("exec-out", f"cat /sdcard/kk-frame{k}.raw", binary=True, check=False)
         w, h, _ = struct.unpack_from("<III", data, 0)
         out.append((w, h, data[len(data) - w * h * 4:]))
@@ -1485,9 +1486,25 @@ def step14(job):
             job.ok(d is None and bool(lines), f"off: the code's icon downloads at once ({short(lines[:1])})")
 
 
+def rename(job, name, new, tag):
+    """Gives name's passkey the display name new (the search matches names and rpIds, not account names)."""
+    s = open_detail(name, tag, fresh=False)
+    job.require(s is not None, f"{tag}: {name}'s details")
+    s = open_editor(f"{tag}-editor")
+    job.require(s is not None, f"{tag}: the editor")
+    ui.type_text(new)
+    kk.hide_ime()
+    ui.tap_text(dump(), text=EN["save"], pkg=pi())
+    s = wait(lambda s: is_detail(s) and not edit_dialog(s), 8, tag=f"{tag}-saved") or dump()
+    job.require(header_name(s) == new, f"{tag}: renamed to {new!r} ({header_name(s)!r})")
+    key(4)
+
+
 def step15(job):
     """53, 54, 55: swipes and Move to trash, the Trash section, the ghost's card, restore and search."""
     p = pi()
+    rename(job, u("b"), "Ghostb", "15-name-b")
+    rename(job, u("d"), "Workd", "15-name-d")
     s = to_list("15")
     s = to_trash(job, u("b"), "15-b-trashed")
     job.ok(not s.has(text=EN["cancel"], pkg=p) and not in_main(s, u("b")), "a swipe towards the start moves b, no "
@@ -1585,16 +1602,19 @@ def step15(job):
         s, h, n = header_now()
         job.ok(back and n == 1, "Restore on the card brings c back; the count goes down")
     s = to_list("15-search")
-    s = search(u("b")[-10:])
-    job.ok(row(s, u("b")) is not None and trash_header(s) is not None, "a search matching a ghost: the section expanded")
+    s = search("Ghostb")
+    capture("15-search-ghost")
+    job.ok(row(s, u("b")) is not None and trash_header(s) is not None and row(s, u("a")) is None,
+           "a search matching a ghost: the section expanded with only the match")
     hd = trash_header(s)
     if hd is not None:
         tap(holder(s, hd) or hd)
         s = capture("15-search-tap")
         job.ok(row(s, u("b")) is not None, "its header does not toggle")
     s = clear_search()
-    s = search(u("a")[-10:])
-    job.ok(trash_header(s) is None, "a search matching no ghost hides the header")
+    s = search("Workd")
+    capture("15-search-working")
+    job.ok(trash_header(s) is None and row(s, u("d")) is not None, "a search matching no ghost hides the header")
     s = clear_search()
     job.ok(trash_header(s) is not None and row(s, u("b")) is None, "clearing restores the collapsed section")
 
@@ -1673,8 +1693,9 @@ def sign_in_offered(job, web, name, tag):
 
 
 def step17(job):
-    """57: a passkey in the trash is not offered for sign-in; restored, it is, and signs in."""
-    name = u("air")
+    """57: a passkey in the trash is not offered for sign-in; restored, it is, and signs in. The passkey is one
+    webauthn.io registered (f), since the site asks for its own credentials."""
+    name = u("f")
     s = to_list("17")
     to_trash(job, name, "17-trashed")
     with Site(job) as web:
@@ -1693,6 +1714,7 @@ def step18(job):
     name = u("e")
     to_list("18")
     to_trash(job, name, "18-trashed")
+    _, _, ghosts = header_now()
     with Site(job) as web:
         seen = drive(job, web, "18-cancel", "Register", "register-button", name, cancel_prompt=True, timeout=40)
         job.ok(bool(seen["prompts"]) and not seen["watched"], f"not refused: the prompt came ({seen['prompts']})")
@@ -1707,37 +1729,42 @@ def step18(job):
     s, r = find_row(name, "18-after-confirm-row")
     working = in_main(s, name)
     s, h, n = header_now()
-    job.ok(working and n == 0, f"the new passkey replaced the ghost: a working row, trash count {n}")
+    job.ok(working and n == ghosts - 1, f"the new passkey replaced the ghost: a working row, trash count {ghosts} "
+                                        f"-> {n}")
 
 
 def step19(job):
-    """66: repeated quick swipes into the trash and back, expanded and collapsed: no flapping."""
-    p = pi()
+    """66: repeated quick swipes into the trash and back, with the section expanded and collapsed: no flapping."""
     name = u("c")
     to_list("19")
     flaps = []
     for k in range(3):
         s, r = find_row(name)
-        if r is None:
-            flaps.append(f"round {k}: row not found")
-            continue
-        sh(f"input swipe {int(ui.size()[0] * 0.85)} {r.cy} {int(ui.size()[0] * 0.08)} {r.cy} 150")
+        if r is None or not in_main(s, name):
+            flaps.append(f"round {k}: {name} not in the main list")
+            break
+        swipe(r, ms=150)
         expand_trash_if(name)
         s, r = find_row(name)
-        if r is not None:
-            sh(f"input swipe {int(ui.size()[0] * 0.15)} {r.cy} {int(ui.size()[0] * 0.92)} {r.cy} 150")
-        counts = []
-        places = []
+        if r is None:
+            flaps.append(f"round {k}: {name} not in the trash")
+            break
+        swipe(r, towards_start=False, ms=150)
+        counts, places = [], []
         for _ in range(4):
             s = dump()
             counts.append(trash_count(s))
-            places.append("main" if in_main(s, name) else "trash" if in_trash(s, name) else "none")
+            places.append("main" if in_main(s, name) else "trash" if in_trash(s, name) else "off screen")
             time.sleep(0.5)
+        job.info(f"round {k}: counts {counts}, places {places}")
         if len(set(counts)) > 1 or len(set(places)) > 1:
             flaps.append(f"round {k}: counts {counts}, places {places}")
-        job.info(f"round {k}: counts {counts}, places {places}")
-    s = capture("19-end")
-    job.ok(not flaps and in_main(s, name), f"no flapping: {flaps or 'stable'}; c ends in the main list")
+        if k == 1:
+            s, h, _ = header_now()                  # the last round with the section collapsed
+            if h is not None and ghost_marks(s, h) == [] and any(in_trash(s, x) for x in STATE["users"].values()):
+                tap(holder(s, h) or h)
+    s, r = find_row(name, "19-end")
+    job.ok(not flaps and in_main(s, name), f"no flapping: {flaps or 'stable'}; {name} ends in the main list")
 
 
 def mirrored(job, what, en, ar, width, tol=None):
@@ -1759,6 +1786,11 @@ def layout(job, tag, texts):
     p = pi()
     out = {}
     s = to_list(f"20-{tag}")
+    if tag == "en":
+        expand_trash_if(u("c"))
+        s, r = find_row(u("c"))
+        if r is not None and in_trash(s, u("c")):
+            swipe(r, towards_start=False)
     s, r = find_row(u("a"))
     out["chip"] = list_chip_box(s, r) if r else None
     s = to_trash(job, u("c"), f"20-{tag}-trashed") if tag == "en" else s
@@ -1866,7 +1898,7 @@ STEPS = [
          depends=(2, 4), fn=bind(step15)),
     Step(16, ["56"], "Delete now with the fingerprint: cancel, lock during the prompt, rotation, confirm",
          depends=(15,), fn=bind(step16)),
-    Step(17, ["57"], "A passkey in the trash is not offered for sign-in; restored, it is", depends=(3,),
+    Step(17, ["57"], "A passkey in the trash is not offered for sign-in; restored, it is", depends=(8,),
          fn=bind(step17)),
     Step(18, ["58"], "Re-registering a trashed passkey's account: cancelled keeps it, confirmed replaces it",
          depends=(7,), fn=bind(step18)),
