@@ -54,7 +54,7 @@ TRASH_HEADER = "^" + pattern(EN_RAW["recently_deleted_header"]) + "$"
 
 
 def user(key_):
-    u = f"kk-g3{key_}-{kk.RUN_ID[-6:]}"
+    u = f"kk-{key_}-{kk.JOB}"
     STATE["users"][key_] = u
     return u
 
@@ -250,10 +250,13 @@ def find_row(name, tag=None):
     for up in (True, False):
         k = 0
         while r is None and k < 12:
+            before = kk.texts_of(s, pi())
             (ui.swipe_up if up else ui.swipe_down)(0.35)
             s = dump()
             r = row(s, name)
             k += 1
+            if kk.texts_of(s, pi()) == before:
+                break                       # the list's end in this direction
     if tag:
         s = capture(tag)
         r = row(s, name)
@@ -1285,7 +1288,7 @@ def step12(job):
     p = pi()
     s = open_detail(u("g"), "12")
     job.require(s is not None, "the detail screen of g")
-    throttle(job, True, "umts", "gprs")    # slow, but within KeltKey's 5 s read timeout
+    throttle(job, True, "full", "1000")    # each round trip 1 s: slow, within KeltKey's 5 s read timeout
     mark = job.log.mark("12 in flight")
     try:
         b = chip_box(header_chip(s))
@@ -1576,7 +1579,7 @@ def step15(job):
     # Only ghosts left: the empty-list text above the section.
     working = [x for k, x in STATE["users"].items() if k not in ("b", "c")]
     s = to_list("15-all", fresh=False)
-    setup_rows = [n.text for n in s.nodes if n.pkg == p and n.text.startswith("kk-setup")]
+    setup_rows = [n.text for n in s.nodes if n.pkg == p and re.match(r"kk-s\d+-", n.text)]
     for name in working + setup_rows:
         s, r = find_row(name)
         if r is not None and in_main(s, name):

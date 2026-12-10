@@ -181,7 +181,17 @@ def dialog_shown(s, name="probe"):
 
 
 def open_check(job, tag, name="probe", via="action"):
-    """Opens the Check dialog from name's notification in the shade (its Check button, or its body); the screen."""
+    """Opens the Check dialog from name's notification in the shade (its Check button, or its body); the screen.
+    I's process runs past its notice first: in a new process the notice comes first and KeltKey drops the Check
+    ("AppCheck: Check dropped (insecure notice)")."""
+    if not dialog_shown(dump(), name):
+        kk.launcher_start(pi())
+        s = dump()
+        if kk.notice_shown(s, pi()):
+            ui.tap_text(s, text=EN["insecure_notice_continue"], pkg=pi())
+            time.sleep(1.5)
+        sh("input keyevent 3")
+        time.sleep(1)
     s = shade(tag)
     ns = in_shade(s, name)
     if not ns:
@@ -692,7 +702,7 @@ def step10(job):
     want = T("error_asset_links_unavailable", UNREACHABLE)
     job.ok(bool(seen["prompts"]) and want in seen["messages"], f"after the prompt: {want!r} ({seen['messages']})")
     job.ok(bool(grep(seen["kk"], r"Authenticator: key of an unfinished registration deleted")), "the key is deleted")
-    g3.throttle(job, True, "gsm", "gprs")
+    g3.throttle(job, True, "full", "1500")    # each round trip 1.5 s, so the download lasts seconds
     try:
         seen = create(job, HELD[0], "10-cancel", cancel_download=True)
         job.ok(seen["downloading"] and seen["cancelled"], f"Cancel while downloading (downloading "
@@ -715,6 +725,29 @@ def occupiers():
                   key=lambda n: int(n.split("-")[1]) if "-" in n else 1)
 
 
+def select_tee(job, p, field, ups):
+    """Selects TEE (the emulator has no StrongBox) with the keyboard: the occupier's radio buttons sit under its app
+    bar, where a tap does not reach them. From the delay field, DPAD up until TEE has the focus, then DPAD center;
+    ups is the count of the first copy, reused for the others. Returns that count."""
+    sh(f"input tap {field.cx} {field.cy}")
+    if ups is not None:
+        sh("input keyevent " + " ".join(["19"] * ups) + " 23")
+    else:
+        ups = 0
+        for _ in range(5):
+            t = dump().first(text="TEE", pkg=p)
+            if t is not None and t.focused:
+                sh("input keyevent 23")
+                break
+            sh("input keyevent 19")
+            ups += 1
+    time.sleep(0.5)
+    t = dump().first(text="TEE", pkg=p)
+    if t is None or not t.checked:
+        job.info(f"{p}: TEE not selected after {ups} DPAD up")
+    return ups
+
+
 def start_occupiers(job, names):
     """Starts every occupier copy (TEE) with a start delay that makes them all open their operation at one time,
     about 25 s after the last start; (log mark, that time). The copies share one layout, so the positions come from
@@ -727,17 +760,14 @@ def start_occupiers(job, names):
     tee = s.first(text="TEE", pkg=first)
     field = s.first(cls="EditText", pkg=first)
     start = s.first(regex=r"(?i)^start$", pkg=first)
-    target = time.time() + 6 * len(names) + 25
+    target = time.time() + 20 * len(names) + 25
+    ups = None
     for n in names:
+        p = kk.pkg(n)
         if n != names[0]:
-            sh(f"am start -W -n {kk.pkg(n)}/app.keltkey.testapp.slots.MainActivity")
+            sh(f"am start -W -n {p}/app.keltkey.testapp.slots.MainActivity")
             time.sleep(1)
-        for _ in range(3):                  # TEE: the emulator has no StrongBox
-            sh(f"input tap {tee.cx} {tee.cy}")
-            time.sleep(0.5)
-            t = dump().first(text="TEE", pkg=kk.pkg(n))
-            if t is not None and t.checked:
-                break
+        ups = select_tee(job, p, field, ups)
         sh(f"input tap {field.cx} {field.cy}")
         sh("input keyevent 123 67 67 67 67")
         sh(f"input text {max(5, int(target - time.time()))}")
@@ -757,7 +787,7 @@ def step11(job):
         ok, out = kk.install(n)
         job.require(ok, f"install {n}: {out}")
     job.info(f"{len(names)} occupier copies installed")
-    user = f"kk-g4slots-{kk.RUN_ID[-6:]}"
+    user = f"kk-slots-{kk.JOB}"
     job.used(user)
     holding, prompts, answered = [], [], 0
     with g3.Site(job) as web:

@@ -310,8 +310,9 @@ def dp(n):
 
 def swipe_up(fraction=0.5):
     w, h = size()
-    y1 = int(h * 0.75)
-    y2 = int(h * (0.75 - fraction))
+    # In landscape the bottom navigation bar starts at about 0.75 of the height, so the swipe starts above it.
+    y1 = int(h * (0.62 if ROTATION[0] in (1, 3) else 0.75))
+    y2 = max(0, y1 - int(h * fraction))
     sh(f"input swipe {w // 2} {y1} {w // 2} {y2} 400")
     time.sleep(1.0)
 

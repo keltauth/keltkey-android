@@ -18,7 +18,6 @@ Options, applied in this order:
 """
 
 import os
-import random
 import re
 import time
 
@@ -94,14 +93,7 @@ def run(job, options):
     sh("input keyevent 3")
 
 
-ATTEMPTS = 4
-
-
-def pause():
-    """A random wait between attempts: jobs that run at the same time (two groups on API 37) otherwise retry in
-    step, and webauthn.io then answered "no options for user" or "Client data challenge was not expected challenge"
-    to both (runs 48479025325, 48501579868)."""
-    time.sleep(random.uniform(15, 60))
+ATTEMPTS = 3
 # rpId -> [(account name, credential id)] of the passkeys the setup registered.
 CREDENTIALS = {}
 
@@ -113,11 +105,10 @@ def passkeys(job, count):
     label = kk.apks()["I"]["label"]
     web = kk.Web(job, label, kk.pkg("I"))
     users = []
-    time.sleep(random.uniform(0, 30))      # out of step with another job's registration (pause())
     for n in range(count):
         offered, done, answer, error = False, False, [], ""
         for attempt in range(1, ATTEMPTS + 1):
-            user = f"kk-setup{n + 1}-{RUN[-6:]}" + (f"-{attempt}" if attempt > 1 else "")
+            user = f"kk-s{n + 1}-{kk.JOB}" + (f"-{attempt}" if attempt > 1 else "")
             job.used(user)
             try:
                 if web.cdp is None:
@@ -128,7 +119,7 @@ def passkeys(job, count):
             except RuntimeError as e:
                 job.info(f"passkey {user}, attempt {attempt}: {e}")
                 web.close()
-                pause()
+                time.sleep(20)
                 continue
             offered = offered or seen
             answer = kk.page_line(page, r"(?i)success|error|fail")
@@ -141,16 +132,12 @@ def passkeys(job, count):
                 CREDENTIALS.setdefault("webauthn.io", []).append((user, rec.get("id")))
                 break
             web.close()
-            pause()
+            time.sleep(20)
         if n == 0:
             evidence = (f"Chrome {'offered' if offered else 'did not offer'} {label!r} for webauthn.io; webauthn.io "
                         f"answered {answer or 'nothing'}")
             job.feasibility["F9"] = {"holds": bool(offered and done), "evidence": evidence}
             job.write()
-        if not done and any(re.search(r"(?i)registration failed", ln) for ln in answer):
-            # KeltKey answered; webauthn.io's server refused the response (R2.3: the reason names the site).
-            raise SetupFailed(f"site error: webauthn.io answered {answer} to all {ATTEMPTS} registrations of "
-                              f"{user}, after KeltKey created the passkey")
         need(done, f"passkey {user} not registered on webauthn.io after {ATTEMPTS} attempts: {answer or error}")
         users.append(user)
     web.close()
@@ -166,7 +153,7 @@ def sites(job, rp_ids):
     for rp in rp_ids:
         done, error = False, ""
         for attempt in range(1, ATTEMPTS + 1):
-            user = f"kk-site{rp_ids.index(rp) + 1}-{RUN[-6:]}" + (f"-{attempt}" if attempt > 1 else "")
+            user = f"kk-x{rp_ids.index(rp) + 1}-{kk.JOB}" + (f"-{attempt}" if attempt > 1 else "")
             job.used(user)
             web = kk.Web(job, label, kk.pkg("I"), wrap=False)
             try:

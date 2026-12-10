@@ -650,7 +650,7 @@ def step8(job):
     """68: I as provider before acceptance: no KeltKey create entry; the log line; then I off again."""
     p = pi()
     job.require(kk.enable_provider(job, p), "I turned on as passkey provider")
-    user = f"kk-g2a-{kk.RUN_ID[-6:]}"
+    user = f"kk-a-{kk.JOB}"
     job.used(user)
     mark = job.log.mark("G2 8")
     web = kk.Web(job, app(), p)
@@ -899,7 +899,7 @@ def step14(job):
     """176: (37) webauthn.io with KeltKey off: no entry; KeltKey on and back: the notifications step first."""
     p = pi()
     if job.api == 37:
-        user = f"kk-g2b-{kk.RUN_ID[-6:]}"
+        user = f"kk-b-{kk.JOB}"
         job.used(user)
         web = kk.Web(job, app(), p)
         try:
@@ -959,7 +959,7 @@ def step15(job):
 def step16(job):
     """2: the first passkey, registered on webauthn.io through KeltKey."""
     p = pi()
-    user = f"kk-g2c-{kk.RUN_ID[-6:]}"
+    user = f"kk-c-{kk.JOB}"
     job.used(user)
     web = kk.Web(job, app(), p)
     try:
