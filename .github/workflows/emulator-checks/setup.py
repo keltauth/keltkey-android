@@ -18,6 +18,7 @@ Options, applied in this order:
 """
 
 import os
+import random
 import re
 import time
 
@@ -93,7 +94,14 @@ def run(job, options):
     sh("input keyevent 3")
 
 
-ATTEMPTS = 3
+ATTEMPTS = 4
+
+
+def pause():
+    """A random wait between attempts: jobs that run at the same time (two groups on API 37) otherwise retry in
+    step, and webauthn.io then answered "no options for user" or "Client data challenge was not expected challenge"
+    to both (runs 48479025325, 48501579868)."""
+    time.sleep(random.uniform(15, 60))
 # rpId -> [(account name, credential id)] of the passkeys the setup registered.
 CREDENTIALS = {}
 
@@ -105,6 +113,7 @@ def passkeys(job, count):
     label = kk.apks()["I"]["label"]
     web = kk.Web(job, label, kk.pkg("I"))
     users = []
+    time.sleep(random.uniform(0, 30))      # out of step with another job's registration (pause())
     for n in range(count):
         offered, done, answer, error = False, False, [], ""
         for attempt in range(1, ATTEMPTS + 1):
@@ -119,7 +128,7 @@ def passkeys(job, count):
             except RuntimeError as e:
                 job.info(f"passkey {user}, attempt {attempt}: {e}")
                 web.close()
-                time.sleep(20)
+                pause()
                 continue
             offered = offered or seen
             answer = kk.page_line(page, r"(?i)success|error|fail")
@@ -132,7 +141,7 @@ def passkeys(job, count):
                 CREDENTIALS.setdefault("webauthn.io", []).append((user, rec.get("id")))
                 break
             web.close()
-            time.sleep(20)
+            pause()
         if n == 0:
             evidence = (f"Chrome {'offered' if offered else 'did not offer'} {label!r} for webauthn.io; webauthn.io "
                         f"answered {answer or 'nothing'}")
