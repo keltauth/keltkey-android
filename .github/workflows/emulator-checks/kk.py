@@ -630,6 +630,7 @@ WRAP = r"""
       rec.id = c.id; rec.type = c.type; rec.attachment = c.authenticatorAttachment;
       rec.attestationObject = b64(c.response.attestationObject);
       rec.clientDataJSON = b64(c.response.clientDataJSON);
+      try { rec.ext = c.getClientExtensionResults(); } catch (e) {}
       rec.done = true; save();
       return c;
     } catch (e) { rec.error = String(e); rec.done = true; save(); throw e; }
@@ -803,8 +804,9 @@ class Web:
             k += 1
             if any(n.pkg == SYSTEMUI and re.search(r"(?i)fingerprint|sensor|use pin|screen lock", n.label) for n in s.nodes):
                 capture(f"{tag}-prompt")
+                title = prompt_title(s)
                 how = ui.answer_prompt(None)
-                steps.append(f"prompt answered by {how}")
+                steps.append(f"prompt {title!r} answered by {how}")
                 prompted = True
                 time.sleep(2)
                 continue
@@ -927,6 +929,28 @@ class Web:
         self.job.info(f"{tag}: sheets {seen}; {self.provider!r} {'offered' if offered else 'not offered'}")
         return offered, seen
 
+    def create(self, rp_id, username, tag):
+        """A create call made by the open page itself through DevTools, with rp.id rp_id (the page's domain), so no
+        site server takes part; drives Android's sheet and the prompt. Returns (record, the sheet's steps, whether
+        the provider was offered)."""
+        if not self.js("!!window.__kkWrapped"):
+            self.js(WRAP)
+        call = r"""
+        ((rp, name) => {
+          const r = (n) => crypto.getRandomValues(new Uint8Array(n));
+          navigator.credentials.create({ publicKey: {
+            rp: { id: rp, name: rp }, user: { id: r(16), name: name, displayName: name }, challenge: r(32),
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }], timeout: 120000,
+            authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+            extensions: { credProps: true } } }).catch(() => {});
+          return 'started';
+        })(%s, %s)
+        """ % (json.dumps(rp_id), json.dumps(username))
+        since = int(time.time() * 1000) - 5000
+        self.job.info(f"create call for {rp_id} on the page: {self.js(call)}")
+        steps, offered = self.through_sheet(tag)
+        return self.wait_record("create", since), steps, offered
+
     def sign_in(self, username, tag):
         self.home()
         self.set_form(username, None)
@@ -935,6 +959,12 @@ class Web:
         steps, offered = self.through_sheet(tag, username)
         rec = self.wait_record("get", since)
         return rec, self._finish(tag), steps, offered
+
+
+def prompt_title(s):
+    """The title of System UI's biometric prompt on screen s, or None."""
+    t = [n.text for n in s.nodes if n.pkg == SYSTEMUI and n.rid.endswith(":id/title") and n.text]
+    return t[0] if t else None
 
 
 def page_line(page, pattern):
