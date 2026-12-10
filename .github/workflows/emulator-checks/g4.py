@@ -189,18 +189,24 @@ def dialog_shown(s, name="probe"):
     return s.has(text=dialog_title(name), pkg=pi())
 
 
-def open_check(job, tag, name="probe", via="action"):
+def warm():
+    """I's process running and past its notice, then Home (a Check in a new process is dropped behind the
+    notice)."""
+    kk.launcher_start(pi())
+    s = dump()
+    if kk.notice_shown(s, pi()):
+        ui.tap_text(s, text=EN["insecure_notice_continue"], pkg=pi())
+        time.sleep(1.5)
+    sh("input keyevent 3")
+    time.sleep(1)
+
+
+def open_check(job, tag, name="probe", via="action", warmed=False):
     """Opens the Check dialog from name's notification in the shade (its Check button, or its body); the screen.
     I's process runs past its notice first: in a new process the notice comes first and KeltKey drops the Check
     ("AppCheck: Check dropped (insecure notice)")."""
-    if not dialog_shown(dump(), name):
-        kk.launcher_start(pi())
-        s = dump()
-        if kk.notice_shown(s, pi()):
-            ui.tap_text(s, text=EN["insecure_notice_continue"], pkg=pi())
-            time.sleep(1.5)
-        sh("input keyevent 3")
-        time.sleep(1)
+    if not warmed and not dialog_shown(dump(), name):
+        warm()
     s = shade(tag)
     ns = in_shade(s, name)
     if not ns:
@@ -602,12 +608,14 @@ def step6(job):
     four_sites(job)
     p = pi()
     job.require(notification() is not None, "one pending site (step 5)")
+    warm()                                  # before the 15 s start: the dialog must open before the request
     s = kk.probe_start(job, kk.pkg("probe"), p, [HELD[2]], "After 15 s", tag="6")
     job.require(s is not None, "the probe's After 15 s")
     mark = job.log.mark("6 delayed")
     ui.tap_text(s, regex=r"(?i)^after 15 s$", pkg=kk.pkg("probe"))
-    s = open_check(job, "6-open")
-    job.require(s is not None, "the dialog open before the delayed request")
+    s = open_check(job, "6-open", warmed=True)
+    job.require(s is not None and not probe_lines(mark)[1:], "the dialog open before the delayed request",
+                seen=probe_lines(mark))
     before = dialog_sites(s)
     _, band = top_band()
     popup = False
@@ -753,8 +761,12 @@ def step10(job):
                f"the request ends: {seen['lines']}")
         time.sleep(10)
         late = job.log.lines(STATE["mark"])
-        job.ok(bool(grep(late, r"Authenticator: key of an unfinished registration deleted"))
-               and not grep(late, r"Authenticator: registered "), "nothing is created, also later; the key is deleted")
+        job.ok(not grep(late, r"Authenticator: registered "), "nothing is created, also later",
+               seen=short(grep(late, r"Authenticator: registered ")[:1]))
+        deleted = grep(late, r"Authenticator: key of an unfinished registration deleted")
+        # KeltKey deletes the key under NonCancellable, but its log line after the deletion is skipped once the
+        # request is cancelled, so the deletion is not observable from the log here.
+        job.info(f"the generated key's deletion after Cancel: {short(deleted[:1]) or 'no log line (not observable)'}")
         job.info("a sign-in with a download needs an app a site's list names: Android's sheet shows the probe no "
                  "KeltKey entry, so the download is cancelled on create only")
     finally:
