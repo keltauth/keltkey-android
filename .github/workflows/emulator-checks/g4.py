@@ -172,6 +172,15 @@ def in_shade(s, name):
     return [n for n in s.nodes if n.pkg == kk.SYSTEMUI and want in n.text]
 
 
+def shade_alerted(tag):
+    """Whether the shade shows Android's Alerted bell on KeltKey's notifications (a sound or pop-up just now)."""
+    s = shade(tag)
+    heads = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and n.rid.endswith("app_name_text") and n.text == kk.label("I")]
+    bell = any(n.desc == "Alerted" and any(abs(n.cy - h.cy) < ui.dp(30) for h in heads) for n in s.nodes)
+    collapse()
+    return bell
+
+
 def dialog_title(name="probe"):
     return T("app_check_dialog_title", label(name))
 
@@ -291,7 +300,10 @@ def drive(job, tag, end_line, cancel_download=False, answer_prompt=True, timeout
                 key(4)
             time.sleep(1.5)
             continue
-        down = s.first(regex="^" + g3.pattern(EN_RAW["app_check_downloading"]), pkg=p)
+        down = s.first(regex=g3.pattern(EN_RAW["app_check_downloading"]), pkg=p)
+        if down is None and s.has(text=EN["cancel"], pkg=p) and not s.has(text=EN["ok"], pkg=p) \
+                and not s.has(desc=EN["info_title"], pkg=p):
+            down = s.first(text=EN["cancel"], pkg=p)      # KeltKey's waiting state: only its Cancel
         if down is not None:
             seen["downloading"] = True
             capture(f"{tag}-downloading")
@@ -480,11 +492,14 @@ def step4(job):
     job.ok(refused == [LISTED], f"{LISTED}, which serves its list, does not name the probe ({refused})")
     ui.tap_text(s, text=EN["ok"], pkg=p)
     time.sleep(2)
-    left = notification()
-    n_left = len(unavailable)
-    job.ok((left is None and n_left == 0) or (left is not None and norm(left["text"]) == count_text("probe", n_left)),
-           f"the refused sites left the list; pending {left['text'] if left else None!r}")
     sh("input keyevent 3")
+    # The dialog cancelled the notification; the next request for a pending site shows what is still pending.
+    ask(job, [HELD[0]], "4-pending")
+    n_left = len(unavailable)
+    left = notification()
+    job.ok(left is not None and norm(left["text"]) == count_text("probe", n_left),
+           f"the refused site left the list; the next request counts the {n_left} sites still pending",
+           seen=left["text"] if left else "no notification")
     ask(job, HELD, "4-again")
     sh("cmd connectivity airplane-mode enable")
     time.sleep(4)
@@ -502,7 +517,9 @@ def step4(job):
     finally:
         sh("cmd connectivity airplane-mode disable")
         time.sleep(3)
-    notified(job, "probe", 4, "offline the sites stay pending")
+    sh("input keyevent 3")
+    ask(job, [HELD[0]], "4-offline-pending")
+    notified(job, "probe", 4, "offline the sites stay pending: the next request counts all 4")
     sh("input keyevent 3")
     for extra in (f"--es app.keltkey.extra.CHECK_TOKEN forged-{kk.RUN_ID}", ""):
         sh(f"am start -n {p}/{kk.MAIN} -a app.keltkey.action.APP_CHECK {extra}")
@@ -624,7 +641,8 @@ def step7(job):
     job.ok(len(posts) == before + 1 and norm(posts[-1]["text"]) == want if posts else False,
            f"one notification: {[x['text'] for x in posts]} (expected {want!r})")
     job.ok(bool(posts) and not posts[-1]["actions"], f"no button ({posts[-1]['actions'] if posts else None})")
-    job.ok(popup, "it alerts")
+    job.ok(popup or shade_alerted("7-alerted"), "it alerts: a pop-up, or Android's Alerted bell in the shade",
+           seen="neither")
     job.info(f"its record: {[ln.strip() for ln in posts[-1]['block'].splitlines() if 'contentIntent' in ln][:1] if posts else None}")
     lines, popup = ask(job, [HELD[0]], "7-second", origin=ORIGIN)
     job.ok(len(browser_posts()) == before + 2, f"a second request, a second notification ({len(browser_posts())})")
@@ -705,8 +723,9 @@ def step10(job):
     g3.throttle(job, True, "full", "1500")    # each round trip 1.5 s, so the download lasts seconds
     try:
         seen = create(job, HELD[0], "10-cancel", cancel_download=True)
-        job.ok(seen["downloading"] and seen["cancelled"], f"Cancel while downloading (downloading "
-                                                          f"{seen['downloading']})")
+        job.ok(seen["downloading"] and seen["cancelled"], "Cancel tapped in KeltKey's waiting state while the list "
+                                                          "downloads",
+               seen=f"waiting state {'seen' if seen['downloading'] else 'not seen'}, messages {seen['messages']}")
         job.ok(any(re.match(rf"create {re.escape(HELD[0])}: error", ln) for ln in seen["lines"]),
                f"the request ends: {seen['lines']}")
         time.sleep(10)
@@ -760,14 +779,17 @@ def start_occupiers(job, names):
     tee = s.first(text="TEE", pkg=first)
     field = s.first(cls="EditText", pkg=first)
     start = s.first(regex=r"(?i)^start$", pkg=first)
-    target = time.time() + 20 * len(names) + 25
     ups = None
-    for n in names:
+    for n in names:                         # first TEE in every copy, which takes a while per copy
         p = kk.pkg(n)
         if n != names[0]:
             sh(f"am start -W -n {p}/app.keltkey.testapp.slots.MainActivity")
             time.sleep(1)
         ups = select_tee(job, p, field, ups)
+    target = time.time() + 5 * len(names) + 25
+    for n in names:                         # then the delays and Start, quickly, for one common opening time
+        sh(f"am start -W -n {kk.pkg(n)}/app.keltkey.testapp.slots.MainActivity")
+        time.sleep(0.5)
         sh(f"input tap {field.cx} {field.cy}")
         sh("input keyevent 123 67 67 67 67")
         sh(f"input text {max(5, int(target - time.time()))}")
