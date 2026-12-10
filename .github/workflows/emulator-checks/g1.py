@@ -157,7 +157,7 @@ def step5(job):
     names = kk.uid_names(package)
     job.require(kk.enable_provider(job, package), "D is turned on as passkey provider")
     web = kk.Web(job, kk.label("D"), package)
-    user = f"kk-g1-{kk.RUN_ID[-6:]}"
+    user = f"kk-1-{kk.JOB}"
     job.used(user)
     mark = job.log.mark("G1 5")
     try:

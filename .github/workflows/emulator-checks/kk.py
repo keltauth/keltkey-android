@@ -11,6 +11,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import struct
 import subprocess
 import threading
@@ -30,6 +31,11 @@ CHROME = "com.android.chrome"
 SYSTEMUI = "com.android.systemui"
 WEBAUTHN_IO = "https://webauthn.io/"
 RUN_ID = os.environ.get("GITHUB_RUN_ID", "local")
+# This job's mark in every account name sent to a site: group, API level and a random part drawn once per job, so
+# names never collide between the jobs of a run, re-runs, local runs or other users of webauthn.io, which keeps a
+# registration's options under the user name alone (two jobs registering one name at the same time overwrite each
+# other's challenge).
+JOB = f"{os.environ.get('GROUP', 'gx').lower()}a{os.environ.get('API', '0')}-{secrets.token_hex(3)}"
 APKS = os.environ.get("APKS", "apks")
 RES = os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), "app", "src", "main", "res")
 
