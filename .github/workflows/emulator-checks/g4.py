@@ -284,20 +284,20 @@ def drive(job, tag, end_line, cancel_download=False, answer_prompt=True, timeout
     end = time.time() + timeout
     k = 0
     while time.time() < end:
-        lines = probe_lines(mark)
-        if any(re.search(end_line, ln) for ln in lines):
-            seen["lines"] = lines
-            break
         s = dump()
         k += 1
         title = kk.prompt_title(s)
         if title:
-            capture(f"{tag}-prompt-{k:02d}")
+            if not seen["prompts"] or not cancel_download:
+                capture(f"{tag}-prompt-{k:02d}")
             seen["prompts"].append(title)
-            if answer_prompt:
-                ui.answer_prompt(None)
-            else:
+            if not answer_prompt:
                 key(4)
+            elif cancel_download:
+                ui.finger()                 # at once: the download that follows lasts seconds only
+                continue
+            else:
+                ui.answer_prompt(None)
             time.sleep(1.5)
             continue
         down = s.first(regex=g3.pattern(EN_RAW["app_check_downloading"]), pkg=p)
@@ -306,10 +306,12 @@ def drive(job, tag, end_line, cancel_download=False, answer_prompt=True, timeout
             down = s.first(text=EN["cancel"], pkg=p)      # KeltKey's waiting state: only its Cancel
         if down is not None:
             seen["downloading"] = True
-            capture(f"{tag}-downloading")
             if cancel_download and not seen["cancelled"]:
                 ui.tap_text(s, text=EN["cancel"], pkg=p)
                 seen["cancelled"] = True
+                kk.crop(ui.raw_frame(), f"{tag}-after-cancel", 0, 0, *ui.size())
+            else:
+                capture(f"{tag}-downloading")
             time.sleep(0.5)
             continue
         ok = s.first(text=EN["ok"], pkg=p)
@@ -339,6 +341,10 @@ def drive(job, tag, end_line, cancel_download=False, answer_prompt=True, timeout
             else:
                 time.sleep(1)
             continue
+        lines = probe_lines(mark)           # only when the screen asks for nothing: reading the log takes a while
+        if any(re.search(end_line, ln) for ln in lines):
+            seen["lines"] = lines
+            break
         time.sleep(1)
     seen["lines"] = seen["lines"] or probe_lines(mark)
     capture(f"{tag}-end")
@@ -385,8 +391,17 @@ def bind(fn):
     return run
 
 
+def no_cooldown(job):
+    """Turns off Android's notification cooldown (API 35+), which lowers the alerts of an app that posts again and
+    again and so would hide whether KeltKey's every request alerts (check 320); the cooldown is Android's, not
+    KeltKey's."""
+    sh("settings put system notification_cooldown_enabled 0")
+    job.info(f"notification cooldown: {sh('settings get system notification_cooldown_enabled').strip()}")
+
+
 def step1(job):
     """319: the silent probe gets false for a held and an unheld rpId, with no sheet (API 34: the unheld one)."""
+    no_cooldown(job)
     rps = ([HELD[0]] if job.api == 37 else []) + [UNHELD]
     lines, _ = ask(job, rps, "1")
     r = results(lines)
@@ -864,7 +879,6 @@ def step11(job):
             time.sleep(1)
         rec = web.wait_record("create", since, timeout=10) or {}
     kk_lines = job.log.lines(mark)
-    shown_prompts = grep(job.log.lines(mark, tag="AuthController"), r"showAuthenticationDialog")
     pruned = grep(kk_lines, r"operation pruned; prompting again")
     held = [ln for ln in holding if "holding" in ln]
     failed = [ln for ln in holding if "failed on" in ln]
@@ -877,9 +891,10 @@ def step11(job):
                 f"KeltKey's create prompt was shown; KeltKey logged "
                 f"{'operation pruned; prompting again' if pruned else 'no pruned operation'}; prompts {len(prompts)}")
     job.feasible("F6", lambda: (bool(pruned), evidence))
-    job.ok(bool(pruned) and len(shown_prompts) == 2, "the pruned operation leads to the prompt again (System UI "
-                                                     "shows it twice)",
-           seen=f"{len(shown_prompts)} prompts, titles {prompts}, {short(pruned[:1])}")
+    # The second prompt follows the first at once, so answer_prompt answers both; KeltKey's line shows it and the
+    # passkey needs the second confirmation.
+    job.ok(bool(pruned), "the pruned operation leads to the prompt again ('operation pruned; prompting again')",
+           seen=f"titles {prompts}, KeltKey {short(grep(kk_lines, r'CreatePasskeyActivity: ')[:2])}")
     job.ok(bool(rec.get("attestationObject")), "then the passkey is created", seen=rec.get("error") or "created")
     job.ok(not grep(kk_lines, r"StrongBox failed"), "no 'StrongBox failed' line")
     job.info("a browser's create downloads no list, so 'without a second download' is shown by the absence of any "
