@@ -12,6 +12,7 @@ passkeys registered after step 4 (e, f, g) start without one.
 import base64
 import re
 import struct
+import subprocess
 import time
 
 import kk
@@ -1252,18 +1253,17 @@ def step11(job):
                                             "icon' off")
 
 
-def throttle(job, on, speed="edge", delay="none"):
-    """Slows the emulator's network so a download takes seconds: Wi-Fi off, so traffic goes through the emulated
-    mobile network, whose speed and delay the console sets (network speed, network delay)."""
-    if on:
-        sh("svc wifi disable")
-    out = [adb("emu", "network", "speed", speed if on else "full", check=False).strip(),
-           adb("emu", "network", "delay", delay if on else "none", check=False).strip()]
-    if not on:
-        sh("svc wifi enable")
-    time.sleep(6)
-    net = sh("dumpsys connectivity | grep -m1 -i 'Active default network'").strip()
-    job.info(f"network {'slowed' if on else 'restored'}: {out}; {net}")
+def throttle(job, on, delay_ms=1000):
+    """Slows the emulator's network so a download takes seconds, within KeltKey's 5 s per read: a netem delay on
+    the runner's default interface, which the emulator's traffic leaves by. The emulator console's network speed and
+    delay did not slow the downloads (runs 48541687376, 48555199919: a download of 2 s)."""
+    dev = subprocess.run(["sh", "-c", "ip route show default | awk '{print $5; exit}'"], capture_output=True,
+                         text=True).stdout.strip()
+    cmd = (["sudo", "tc", "qdisc", "replace", "dev", dev, "root", "netem", "delay", f"{delay_ms}ms"] if on
+           else ["sudo", "tc", "qdisc", "del", "dev", dev, "root"])
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    job.info(f"network {'slowed' if on else 'restored'}: {' '.join(cmd)}: {r.returncode} {r.stderr.strip()[:120]}")
+    time.sleep(2)
 
 
 def tap_frames(x, y):
@@ -1288,8 +1288,7 @@ def step12(job):
     p = pi()
     s = open_detail(u("g"), "12")
     job.require(s is not None, "the detail screen of g")
-    throttle(job, True, "full", "1500")    # each round trip 1.5 s: a download of several seconds, each read within
-    #                                        KeltKey's 5 s timeout
+    throttle(job, True)
     mark = job.log.mark("12 in flight")
     try:
         b = chip_box(header_chip(s))

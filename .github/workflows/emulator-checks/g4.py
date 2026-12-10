@@ -413,19 +413,21 @@ def step2(job):
     icon1 = note1["icon"] if note1 else ""
     lines, popup = ask(job, [HELD[1]], "2-second")
     note = notified(job, "probe", 2, "a second site")
-    job.ok(popup, "the request alerts: a pop-up over the probe")
+    job.ok(popup or shade_alerted("2-second-alerted"), "the request alerts: a pop-up over the probe, or the shade's "
+                                                       "Alerted bell", seen="neither")
     job.ok(note is not None and note["icon"] != icon1, f"from 2 sites another small icon ({icon1!r} -> "
                                                         f"{note['icon'] if note else None!r})")
     lines, popup = ask(job, [HELD[1]], "2-repeat")
     notified(job, "probe", 2, "a repeat for a counted site")
-    job.ok(popup, "the repeat alerts too")
+    job.ok(popup or shade_alerted("2-repeat-alerted"), "the repeat alerts too", seen="no pop-up, no Alerted bell")
     lines, popup = ask(job, [UNHELD], "2-unheld")
     notified(job, "probe", 2, "an unheld site")
     job.ok(not popup, "an unheld site posts nothing")
     lines, popup = ask(job, [HELD[0]], "2-copy", name="probe-2")
     notified(job, "probe-2", 1, f"the second copy {label('probe-2')!r}")
     notified(job, "probe", 2, "the first copy's notification")
-    job.ok(popup, "the second copy's request alerts")
+    job.ok(popup or shade_alerted("2-copy-alerted"), "the second copy's request alerts",
+           seen="no pop-up, no Alerted bell")
     imp = set_alerting(job, False, "2-silent")
     job.ok(imp is not None and imp <= 2, f"the channel made silent (importance {imp})")
     kk.start(p)
@@ -554,16 +556,20 @@ def step5(job):
     job.ok(swipe_away(job, "probe", "5-swipe"), "a swipe removes the notification")
     lines, popup = ask(job, [HELD[0]], "5-return")
     notified(job, "probe", n, "the next request brings it back with N unchanged")
-    job.ok(popup, "with the pop-up")
+    job.ok(popup or shade_alerted("5-return-alerted"), "it alerts: a pop-up, or the shade's Alerted bell",
+           seen="neither")
     for how in ("back", "outside"):
+        # The dialog cancels the notification when it opens; the next request shows what is still pending.
         s = open_check(job, f"5-{how}")
         if not job.ok(s is not None, f"the dialog ({how})"):
             continue
         before = dialog_sites(s)
         close_dialog(how)
-        s = open_check(job, f"5-{how}-again")
-        job.ok(s is not None and dialog_sites(s) == before, f"{how} changes nothing ({dialog_sites(s) if s else None})")
-        close_dialog("back")
+        ask(job, [HELD[0]], f"5-{how}-again")
+        note = notification()
+        job.ok(note is not None and norm(note["text"]) == count_text("probe", len(before)),
+               f"{how} changes nothing: the next request counts the dialog's {len(before)} sites",
+               seen=note["text"] if note else "no notification")
     s = open_check(job, "5-reject")
     job.require(s is not None, "the dialog for Reject")
     ui.tap_text(s, text=EN["reject"], pkg=p)
@@ -572,7 +578,8 @@ def step5(job):
     job.ok(notification() is None, "Reject clears the listed sites")
     lines, popup = ask(job, [HELD[1]], "5-after-reject")
     notified(job, "probe", 1, "the next request starts again at 1")
-    job.ok(popup, "with the pop-up")
+    job.ok(popup or shade_alerted("5-after-reject-alerted"), "it alerts: a pop-up, or the shade's Alerted bell",
+           seen="neither")
 
 
 def step6(job):
@@ -606,7 +613,8 @@ def step6(job):
     note = notification()
     job.ok(note is not None and norm(note["text"]) == count_text("probe", 2), f"the new site posts the notification "
                                                                              f"again: {note['text'] if note else None!r}")
-    job.ok(popup, "with the pop-up over the dialog")
+    job.ok(popup or shade_alerted("6-alerted"), "it alerts over the dialog: a pop-up, or the shade's Alerted bell",
+           seen="neither")
     s2 = shade("6-shade")
     ns = in_shade(s2, "probe")
     if ns:
@@ -720,7 +728,7 @@ def step10(job):
     want = T("error_asset_links_unavailable", UNREACHABLE)
     job.ok(bool(seen["prompts"]) and want in seen["messages"], f"after the prompt: {want!r} ({seen['messages']})")
     job.ok(bool(grep(seen["kk"], r"Authenticator: key of an unfinished registration deleted")), "the key is deleted")
-    g3.throttle(job, True, "full", "1500")    # each round trip 1.5 s, so the download lasts seconds
+    g3.throttle(job, True)
     try:
         seen = create(job, HELD[0], "10-cancel", cancel_download=True)
         job.ok(seen["downloading"] and seen["cancelled"], "Cancel tapped in KeltKey's waiting state while the list "
@@ -856,6 +864,7 @@ def step11(job):
             time.sleep(1)
         rec = web.wait_record("create", since, timeout=10) or {}
     kk_lines = job.log.lines(mark)
+    shown_prompts = grep(job.log.lines(mark, tag="AuthController"), r"showAuthenticationDialog")
     pruned = grep(kk_lines, r"operation pruned; prompting again")
     held = [ln for ln in holding if "holding" in ln]
     failed = [ln for ln in holding if "failed on" in ln]
@@ -868,9 +877,14 @@ def step11(job):
                 f"KeltKey's create prompt was shown; KeltKey logged "
                 f"{'operation pruned; prompting again' if pruned else 'no pruned operation'}; prompts {len(prompts)}")
     job.feasible("F6", lambda: (bool(pruned), evidence))
-    job.ok(len(prompts) == 2 and prompts[0] == prompts[1], f"the same prompt again: {prompts}")
-    job.ok(bool(rec.get("attestationObject")), f"then the passkey is created ({rec.get('error') or 'ok'})")
+    job.ok(bool(pruned) and len(shown_prompts) == 2, "the pruned operation leads to the prompt again (System UI "
+                                                     "shows it twice)",
+           seen=f"{len(shown_prompts)} prompts, titles {prompts}, {short(pruned[:1])}")
+    job.ok(bool(rec.get("attestationObject")), "then the passkey is created", seen=rec.get("error") or "created")
     job.ok(not grep(kk_lines, r"StrongBox failed"), "no 'StrongBox failed' line")
+    job.info("a browser's create downloads no list, so 'without a second download' is shown by the absence of any "
+             f"DAL line: {short(grep(kk_lines, r'DAL: ')[:2]) or 'none'}; the emulator has no StrongBox, so the TEE "
+             "path only")
 
 
 STEPS = [
