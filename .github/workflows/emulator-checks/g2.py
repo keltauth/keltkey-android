@@ -750,7 +750,8 @@ def status_row(job, s, texts, tag, state):
     p = pi()
     line = T(texts, f"status_{state}", app()) if state != "enabled" else norm(texts["status_enabled"])
     n = s.first(text=line, pkg=p) or s.first(regex="^" + re.escape(line[:25]), pkg=p)
-    if not job.ok(n is not None, f"{tag}: the status line {line!r}"):
+    if n is None:
+        state_ok(job, tag, state, provider_state())
         return None
     w, _ = ui.size()
     frame = ui.raw_frame()
@@ -764,6 +765,23 @@ def status_row(job, s, texts, tag, state):
                           f"icon at the start of the first line ({'right' if rtl else 'left'} of x {n.x2 if rtl else n.x1}; "
                           f"{len(xs)} pixels)")
     return n
+
+
+def status_unreadable(job):
+    """API 34's reason for an unknown status: Android 14's CredentialManager.isEnabledCredentialProviderService
+    throws a NullPointerException, which I logs as 'provider status check failed'."""
+    if job.api != 34:
+        return ""
+    lines = kk.tagged(kk.app_lines(job.log, kk.uid_names(pi())))
+    if any("MainActivity: provider status check failed" in ln for ln in lines):
+        return (" (API 34: Android 14's CredentialManager.isEnabledCredentialProviderService throws a "
+                "NullPointerException, logged by I as 'provider status check failed', so I reads the status as unknown)")
+    return ""
+
+
+def state_ok(job, tag, want, got):
+    """Records whether I reports the provider status want; an unknown status names API 34's reason."""
+    return job.ok(got == want, f"{tag}: the status reads {want} ({got})" + (status_unreadable(job) if got == "unknown" else ""))
 
 
 def provider_state():
@@ -782,7 +800,7 @@ def setup_step(job, texts, tag):
     p = pi()
     s = capture(f"{tag}-setup")
     state = provider_state()
-    job.ok(state == "disabled", f"{tag}: the status reads turned off ({state})")
+    state_ok(job, tag, "disabled", state)
     status_row(job, s, texts, tag, state or "disabled")
     seen = kk.collect(p)
     wants = [app(), norm(texts["onboarding_setup_heading"]), T(texts, "setup_step_intro"),
@@ -852,6 +870,10 @@ def gear(job, tag, expect):
     nm, switch, g = provider_row(s, app())
     job.info(f"{tag}: the row {nm}, switch {switch}, gear {g}; row nodes "
              f"{[x for x in s.nodes if nm and x.pkg == SETTINGS and x.y1 - ui.dp(24) <= nm.cy <= x.y2 + ui.dp(24)]}")
+    if g is None and switch is not None and not switch.clickable:
+        # API 34's settings: the whole row is the switch and only the preferred service has a gear.
+        return job.ok(False, f"{tag}: Android's passkey settings show no settings gear for {app()!r}: its row is "
+                             f"only its switch ({nm}, {switch})")
     if g is None and nm is not None:
         target = row_target(s, nm, switch)
         job.info(f"{tag}: no separate gear; the row's settings target {target}")
@@ -898,10 +920,18 @@ def step14(job):
     provider_ui(job, True, "14")
     back_to_app()
     s = wait(lambda s: not is_setup(s), 15, tag="14-returned") or dump()
-    job.ok(is_notifications_step(s), f"returning: the notifications step comes first ({screen_name(s)})")
+    reason = status_unreadable(job) if is_setup(s) else ""
+    job.ok(is_notifications_step(s), f"returning: the notifications step comes first ({screen_name(s)}){reason}")
     job.ok(not s.has(regex=r"^System log:", pkg=p), "never the Info page")
     lines = kk.tagged(kk.app_lines(job.log, kk.uid_names(p), mark))
-    job.ok(any("provider setup done" in ln for ln in lines), "the setup flag is stored (MainActivity: provider setup done)")
+    job.ok(any("provider setup done" in ln for ln in lines),
+           f"the setup flag is stored (MainActivity: provider setup done){reason}")
+    if is_setup(s) and s.has(text=EN["continue_button"], pkg=p):
+        # The status stays unknown: the setup step's Continue (setup-settings-info-tabs M15) finishes the setup, so
+        # the steps after this one start from a set-up app.
+        ui.tap_text(s, text=EN["continue_button"], pkg=p)
+        s = wait(is_notifications_step, 10, tag="14-continued") or dump()
+        job.info(f"setup finished with Continue (status unknown): {screen_name(s)}")
 
 
 def step15(job):
@@ -1006,7 +1036,7 @@ def step18(job):
     s = settings_tab("18-settings")
     job.ok(s.has(text=T(EN, "settings_notifications_off"), pkg=p), "Passkey provider: Notifications turned off …")
     state = provider_state()
-    job.ok(state == "enabled", f"Passkey provider: {state} ('Passkeys turned on.' first)")
+    state_ok(job, "Passkey provider ('Passkeys turned on.' first)", "enabled", state)
     for k in (1, 2):
         s = dump()
         job.require(ui.tap_text(s, text=EN["settings_notifications_enable"], pkg=p), f"Turn on notifications ({k})")
@@ -1241,7 +1271,7 @@ STEPS = [
     Step(13, ["1"], "The settings gear under Additional services opens the setup step", depends=("10",), fn=step13),
     Step(14, ["176"], "webauthn.io with KeltKey off (37): no entry; KeltKey on and back: the notifications step first",
          depends=("10",), fn=step14),
-    Step(15, ["328"], "Not now: the red dot on Settings", depends=("14",), fn=step15),
+    Step(15, ["328"], "Not now: the red dot on Settings", depends=("10",), fn=step15),
     Step(16, ["2"], "Register the first passkey on webauthn.io through KeltKey", api="37", depends=("15",),
          fn=step16),
     Step(17, ["322"], "The probe asks for webauthn.io while notifications are off: nothing is counted (322, part)",
