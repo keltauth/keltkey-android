@@ -177,7 +177,7 @@ def row_target(s, nm, switch):
     """Without a gear, the row's own target: its clickable part around the name, left of the switch (Android's
     passkey settings list a provider as a switch preference whose title part opens the provider's settings)."""
     return next((n for n in s.nodes if n.pkg == SETTINGS and n.clickable and n.x1 <= nm.cx <= n.x2
-                 and n.y1 <= nm.cy <= n.y2 and (switch is None or n.x2 <= switch.x2 + ui.dp(8))), None)
+                 and n.y1 <= nm.cy <= n.y2 and n is not switch), None)
 
 
 def provider_ui(job, on, tag):
@@ -974,14 +974,17 @@ def settings_tab(tag):
 
 
 def unused_categories():
-    """Android's notification settings list a channel without posts only under "Show unused categories"."""
+    """Android's notification settings list a channel without posts only under "Show unused categories", and API
+    37's in a collapsed group "Other"; both are opened until the channel shows."""
     s, n = ui.scroll_to(timeout_swipes=4, text=EN["app_check_notification_channel"], pkg=SETTINGS)
-    if n is None:
+    for label in (r"(?i)^show unused categories$", r"(?i)^other$"):
+        if n is not None:
+            break
         ui.swipe_down(0.8)
-        more = dump().first(regex=r"(?i)^show unused categories$", pkg=SETTINGS)
+        more = dump().first(regex=label, pkg=SETTINGS)
         if more is not None:
             tap(more)
-            time.sleep(1)
+            time.sleep(1.5)
         s, n = ui.scroll_to(timeout_swipes=4, text=EN["app_check_notification_channel"], pkg=SETTINGS)
     return s
 
