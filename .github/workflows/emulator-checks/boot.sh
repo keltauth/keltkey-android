@@ -49,10 +49,14 @@ cfg="$ANDROID_AVD_HOME/checks.avd/config.ini"
   echo "hw.camera.front=none"
 } >> "$cfg"
 
+adb="$ANDROID_HOME/platform-tools/adb"
+# The adb server writes its key before the emulator starts, so the image trusts it (else "device unauthorized").
+"$adb" start-server
+[ -s "$HOME/.android/adbkey" ] || { echo "::error::adb wrote no key"; exit 1; }
+
 nohup "$ANDROID_HOME/emulator/emulator" -avd checks -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -cores 4 > "$EVIDENCE/emulator.log" 2>&1 &
 
-adb="$ANDROID_HOME/platform-tools/adb"
 timeout 300 "$adb" wait-for-device || { tail -n 30 "$EVIDENCE/emulator.log"; echo "::error::no emulator device"; exit 1; }
 for _ in $(seq 1 180); do
   if [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
