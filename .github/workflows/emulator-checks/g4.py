@@ -421,7 +421,7 @@ def step1(job):
 
 
 def four_sites(job):
-    job.require(len(HELD) >= 4, f"passkeys for four sites; held: {HELD} (the three further sites are not chosen yet)")
+    job.require(len(HELD) >= 4, f"passkeys for four sites; held: {HELD}")
 
 
 def step2(job):
@@ -613,22 +613,31 @@ def step6(job):
     job.require(s is not None, "the probe's After 15 s")
     mark = job.log.mark("6 delayed")
     ui.tap_text(s, regex=r"(?i)^after 15 s$", pkg=kk.pkg("probe"))
+    tapped = time.time()
+
+    def answered():
+        # The probe logs "after 15 s: waiting for …" at the tap and "<rpId>: …" when the delayed request is answered.
+        return [ln for ln in probe_lines(mark) if ln.startswith(f"{HELD[2]}: ")]
+
     s = open_check(job, "6-open", warmed=True)
-    job.require(s is not None and not probe_lines(mark)[1:], "the dialog open before the delayed request",
+    job.require(s is not None and not answered(), "the dialog open before the delayed request",
                 seen=probe_lines(mark))
     before = dialog_sites(s)
+    # The top band is sampled from shortly before the request's start (15 s after the tap) until its answer, and 3 s
+    # beyond, for the pop-up over the dialog.
+    time.sleep(max(0.0, tapped + 13 - time.time()))
     _, band = top_band()
-    popup = False
+    popup, done = False, None
     end = time.time() + 30
-    while time.time() < end and not probe_lines(mark):
-        time.sleep(1)
-    for _ in range(10):
+    while time.time() < end and not (done and (popup or time.time() > done)):
         _, now = top_band()
-        if g3.differs(band, now) > 0.02:
+        if not popup and g3.differs(band, now) > 0.02:
             popup = True
             ui.screenshot("6-popup")
-            break
+        if done is None and answered():
+            done = time.time() + 3
         time.sleep(0.3)
+    job.ok(done is not None, "the delayed request is answered within 30 s", seen=probe_lines(mark))
     time.sleep(2)
     s = capture("6-arrived")
     job.ok(dialog_shown(s) and dialog_sites(s) == before, f"the open dialog keeps listing {before} "
