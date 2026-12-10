@@ -15,6 +15,7 @@ import struct
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zlib
@@ -259,6 +260,7 @@ def night(on):
 def rotate(quarter):
     sh("settings put system accelerometer_rotation 0")
     sh(f"settings put system user_rotation {quarter}")
+    ui.ROTATION[0] = quarter
     time.sleep(3)
 
 
@@ -682,6 +684,8 @@ def site_answers(url=WEBAUTHN_IO):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20) as r:
             return r.status < 500
+    except urllib.error.HTTPError as e:
+        return e.code < 500                 # a 404 or 403 page still answers
     except Exception:
         return False
 

@@ -276,9 +276,21 @@ def type_text(t):
     time.sleep(0.8)
 
 
+# The user rotation kk.rotate set: 1 and 3 are landscape, where width and height swap.
+ROTATION = [0]
+
+
 def size():
+    """The screen's width and height in the current rotation."""
     m = re.search(r"(\d+)x(\d+)", sh("wm size"))
-    return int(m.group(1)), int(m.group(2))
+    w, h = int(m.group(1)), int(m.group(2))
+    return (h, w) if ROTATION[0] in (1, 3) else (w, h)
+
+
+def outside():
+    """A point of the scrim above a centred dialog, below the status bar."""
+    w, h = size()
+    return w // 2, int(h * 0.12)
 
 
 _density = []
