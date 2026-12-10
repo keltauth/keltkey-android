@@ -458,10 +458,10 @@ def nav(package, label_regex):
     """Taps the bottom navigation item whose label matches."""
     s = dump()
     w, h = ui.size()
-    for n in s.find(regex=label_regex, pkg=package):
-        if n.cy > h * 0.8:
-            tap(n)
-            return True
+    low = [n for n in s.find(regex=label_regex, pkg=package) if n.cy > h * 0.8]
+    if low:
+        tap(max(low, key=lambda n: n.cy))   # the bar's item, not a control of the same name above it
+        return True
     return False
 
 
@@ -656,6 +656,10 @@ WRAP = r"""
     } catch (e) { rec.error = String(e); rec.done = true; save(); throw e; }
   };
   cc.get = async (o) => {
+    if (window.__kkNoConditional && o && o.mediation === 'conditional') {
+      // The page's own autofill request is held here, so a create call of the harness is not "already pending".
+      return new Promise((res, rej) => { if (o.signal) o.signal.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError'))); });
+    }
     const rec = { op: 'get', t: Date.now(), mediation: o && o.mediation };
     window.__kk.push(rec); save();
     try {
@@ -976,6 +980,13 @@ class Web:
         capture(f"{tag}-after")
         self.job.info(f"{tag}: sheets {seen}; {self.provider!r} {'offered' if offered else 'not offered'}")
         return offered, seen
+
+    def hold_autofill(self):
+        """Reloads the page with its own autofill request held by the wrapper, since Chrome allows one pending
+        request and webauthn.io starts one on every load."""
+        self.cdp.call("Page.addScriptToEvaluateOnNewDocument", source="window.__kkNoConditional = true;")
+        self.cdp.call("Page.reload")
+        time.sleep(5)
 
     def create(self, rp_id, username, tag, path=None):
         """A create call made by the open page itself through DevTools, with rp.id rp_id (the page's domain), so no

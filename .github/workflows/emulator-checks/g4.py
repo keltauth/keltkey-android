@@ -25,8 +25,9 @@ from ui import capture, dump, key, sh, tap, wait
 # the site whose list "does not name" the probe in check 321.
 EXTRA_SITES = ["example.com", "example.org", "github.com"]
 LISTED = "github.com"
-# The site of check 324, whose list KeltKey must read; None until the maintainer chooses it (plan.md).
-LIST_324 = None
+# The site of check 324, whose list KeltKey must read (M26: KeltKey's own download, plain and with the excluded
+# passkey).
+LIST_324 = "github.com"
 HELD = ["webauthn.io"] + EXTRA_SITES
 UNHELD = "kk-unheld.example"
 UNREACHABLE = "kk-unreachable.invalid"
@@ -681,7 +682,7 @@ def step10(job):
     want = T("error_asset_links_unavailable", UNREACHABLE)
     job.ok(bool(seen["prompts"]) and want in seen["messages"], f"after the prompt: {want!r} ({seen['messages']})")
     job.ok(bool(grep(seen["kk"], r"Authenticator: key of an unfinished registration deleted")), "the key is deleted")
-    g3.throttle(job, True)
+    g3.throttle(job, True, "gsm", "gprs")
     try:
         seen = create(job, HELD[0], "10-cancel", cancel_download=True)
         job.ok(seen["downloading"] and seen["cancelled"], f"Cancel while downloading (downloading "

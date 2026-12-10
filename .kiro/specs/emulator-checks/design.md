@@ -35,7 +35,7 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | M23 | MAY | **Any successful `build-apk` run of this repository is accepted;** the report names its branch and commit. | — |
 | M24 | MAY | **Each emulator job has a time limit of 120 minutes.** | — |
 | M25 | MAY | **The suite's own checks are 416–419** (§7). | — |
-| M26 | MUST | **G4's four sites are webauthn.io, example.com, example.org and github.com.** The passkeys for the last three are created without the sites: Chrome loads a light page of the site, the harness makes the create call through DevTools, and the credential stays in the harness; the harness never signs in, never submits a form and never passes a created credential to the page or the network. Besides plain anonymous page loads, the only request to github.com is KeltKey's own download of its `/.well-known/assetlinks.json` in check 321 (§3, G4). | — |
+| M26 | MUST | **G4's four sites are webauthn.io, example.com, example.org and github.com.** The passkeys for the last three are created without the sites: Chrome loads a light page of the site, the harness makes the create call through DevTools, and the credential stays in the harness; the harness never signs in, never submits a form and never passes a created credential to the page or the network. Besides plain anonymous page loads, the only requests to github.com are KeltKey's own downloads of its `/.well-known/assetlinks.json` in checks 321 and 324 (§3, G4). | — |
 
 ### Technical decisions
 
@@ -174,8 +174,10 @@ Setup: ready + passkeys for four sites (on 37, M26): webauthn.io (the passkey of
 github.com. For each of the last three, Chrome loads the site's `robots.txt` (its start page where that page offers no
 `navigator.credentials.create`), and the harness calls `navigator.credentials.create` on it through DevTools with the
 site's domain as rpId, over a DevTools connection of its own, so the result comes back to the harness only. KeltKey
-stores a real passkey; the sites never see a registration, a sign-in or a form. Steps that count sites KeltKey holds a
-passkey for run on 37 only; on API 34 the group runs 319 (b), 402, 324 and 326.
+stores a real passkey; the sites never see a registration, a sign-in or a form. github.com is the one site whose
+`/.well-known/assetlinks.json` KeltKey can read, so checks 321 and 324 use it for the refusal "does not name" / "could
+not verify"; 324's request with an excluded passkey names the github.com passkey. Steps that count sites KeltKey holds
+a passkey for run on 37 only; on API 34 the group runs 319 (b), 402, 324 and 326.
 
 | Step | Check | What happens |
 |---|---|---|
