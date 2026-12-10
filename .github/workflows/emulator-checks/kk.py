@@ -119,9 +119,10 @@ def prepare(job):
     sh("settings put system user_rotation 0")
     night(False)
     if sh("getprop ro.build.version.sdk").strip() == "34":
-        # API 34's image lists Google Play services' credential service with no service info, and Android 14's
-        # isEnabledCredentialProviderService then throws a NullPointerException for every caller, so KeltKey reads
-        # its status as unknown. Without that entry the status is read; Chrome 113 offers no provider on API 34.
+        # With API 34's image's entry of Google Play services' credential service, Android 14's
+        # isEnabledCredentialProviderService throws a NullPointerException, so KeltKey reads its status as unknown.
+        # Without that entry a provider that is turned off reads as off (turned on, it still throws; G2 names that).
+        # Chrome 113 offers no provider on API 34 anyway.
         cur = sh("settings get secure credential_service").strip()
         rest = [c for c in cur.split(":") if c and c != "null" and not c.startswith("com.google.android.gms/")]
         if rest:
