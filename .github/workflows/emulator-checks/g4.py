@@ -198,7 +198,17 @@ def open_check(job, tag, name="probe", via="action"):
         else:
             job.info(f"{tag}: no Check button shown, the body is tapped")
     tap(target)
-    return wait(lambda s: dialog_shown(s, name), 10, tag=f"{tag}-dialog")
+    end = time.time() + 15
+    while time.time() < end:                # a new process of KeltKey shows the insecure notice first
+        s = dump()
+        if dialog_shown(s, name):
+            capture(f"{tag}-dialog")
+            return s
+        if kk.notice_shown(s, pi()):
+            ui.tap_text(s, text=EN["insecure_notice_continue"], pkg=pi())
+        time.sleep(1)
+    capture(f"{tag}-dialog-timeout")
+    return None
 
 
 def dialog_sites(s):
@@ -611,11 +621,11 @@ def step7(job):
     s = shade("7-shade")
     mine = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and want[:40] in n.text]
     if mine:
-        before = ui.focus()
+        focus = ui.focus()
         tap(mine[0])
         time.sleep(2)
         after = ui.focus()
-        job.ok(p not in after or p in before, f"a tap opens nothing ({after})")
+        job.ok(p not in after or p in focus, f"a tap opens nothing ({after})")
         s = shade("7-shade-again")
         mine = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and want[:40] in n.text]
     if mine:
@@ -722,7 +732,12 @@ def start_occupiers(job, names):
         if n != names[0]:
             sh(f"am start -W -n {kk.pkg(n)}/app.keltkey.testapp.slots.MainActivity")
             time.sleep(1)
-        sh(f"input tap {tee.cx} {tee.cy}")
+        for _ in range(3):                  # TEE: the emulator has no StrongBox
+            sh(f"input tap {tee.cx} {tee.cy}")
+            time.sleep(0.5)
+            t = dump().first(text="TEE", pkg=kk.pkg(n))
+            if t is not None and t.checked:
+                break
         sh(f"input tap {field.cx} {field.cy}")
         sh("input keyevent 123 67 67 67 67")
         sh(f"input text {max(5, int(target - time.time()))}")
