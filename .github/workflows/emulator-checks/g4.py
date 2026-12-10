@@ -20,12 +20,13 @@ from kk import EN, EN_RAW, norm
 from steps import Step
 from ui import capture, dump, key, sh, tap, wait
 
-# The three sites besides webauthn.io; their pages make the create call. Empty until the maintainer chooses them
-# (plan.md, item 11), so the steps that count four sites fail with that reason.
-EXTRA_SITES = []
-# Sites whose /.well-known/assetlinks.json the runner reads, for the choice of the further sites (check 321).
-CANDIDATES = ["webauthn.io", "webauthn.me", "passkeys.io", "www.passkeys.io", "demo.yubico.com", "example.com",
-              "example.org", "example.net", "github.com", "google.com", "www.google.com"]
+# The three sites besides webauthn.io (M26). The harness makes their passkeys on a light page of each site; the
+# sites see no registration. Of the four, only github.com serves /.well-known/assetlinks.json (HTTP 200), so it is
+# the site whose list "does not name" the probe in check 321.
+EXTRA_SITES = ["example.com", "example.org", "github.com"]
+LISTED = "github.com"
+# The site of check 324, whose list KeltKey must read; None until the maintainer chooses it (plan.md).
+LIST_324 = None
 HELD = ["webauthn.io"] + EXTRA_SITES
 UNHELD = "kk-unheld.example"
 UNREACHABLE = "kk-unreachable.invalid"
@@ -340,28 +341,6 @@ def passkey_rows():
     return [n.text for n in s.nodes if n.pkg == pi() and n.text.startswith("kk-")]
 
 
-def assetlinks(job):
-    """The HTTP status of /.well-known/assetlinks.json of the held and the candidate sites, from the runner; read
-    once."""
-    if "assetlinks" not in STATE:
-        out = {}
-        import urllib.request
-
-        class NoRedirect(urllib.request.HTTPRedirectHandler):
-            def redirect_request(self, *a, **kw):
-                return None                 # KeltKey counts a redirect as a failed download
-        opener = urllib.request.build_opener(NoRedirect)
-        for rp in dict.fromkeys(HELD + CANDIDATES):
-            try:
-                with opener.open(f"https://{rp}/.well-known/assetlinks.json", timeout=15) as r:
-                    out[rp] = r.status
-            except Exception as e:
-                out[rp] = getattr(e, "code", type(e).__name__)
-        STATE["assetlinks"] = out
-        job.info(f"assetlinks.json from the runner (no redirect followed by KeltKey): {out}")
-    return STATE["assetlinks"]
-
-
 # ---------------------------------------------------------------- steps
 
 def bind(fn):
@@ -375,7 +354,6 @@ def bind(fn):
 
 def step1(job):
     """319: the silent probe gets false for a held and an unheld rpId, with no sheet (API 34: the unheld one)."""
-    assetlinks(job)
     rps = ([HELD[0]] if job.api == 37 else []) + [UNHELD]
     lines, _ = ask(job, rps, "1")
     r = results(lines)
@@ -465,7 +443,6 @@ def step4(job):
     forged APP_CHECK intent opens nothing."""
     four_sites(job)
     p = pi()
-    links = assetlinks(job)
     s = open_check(job, "4-body", via="body")
     job.require(s is not None, "the notification's body opens the dialog")
     sites = dialog_sites(s)
@@ -479,7 +456,7 @@ def step4(job):
     unavailable = [rp for rp in HELD if T("error_asset_links_unavailable", rp) in texts]
     job.ok(len(refused) + len(unavailable) == len(HELD), f"one line per site: 'does not name' {refused}, "
                                                          f"'could not download' {unavailable}")
-    job.ok(bool(refused), f"a site that serves its list does not name the probe ({refused}; assetlinks.json {links})")
+    job.ok(refused == [LISTED], f"{LISTED}, which serves its list, does not name the probe ({refused})")
     ui.tap_text(s, text=EN["ok"], pkg=p)
     time.sleep(2)
     left = notification()
@@ -670,9 +647,12 @@ def step8(job):
 def step9(job):
     """324: create in the probe: the prompt title, the download, the refusal, the key deleted; also with an
     excluded passkey (API 37)."""
-    links = assetlinks(job)
-    rp = next((x for x in HELD + CANDIDATES if links.get(x) == 200), HELD[0])
-    job.info(f"create for {rp}: its assetlinks.json answers {links.get(rp)} (a site whose list KeltKey can read)")
+    rp = LIST_324
+    if rp is None:
+        rp = HELD[0]
+        job.info("the site for check 324 is not chosen yet; webauthn.io serves no list, so its refusal reads "
+                 "'could not download'")
+    job.info(f"create for {rp}")
     rows = passkey_rows()
     excluded = [c for c in setup.CREDENTIALS.get(rp, []) if c[1]] if job.api == 37 else []
     if job.api == 37 and not excluded:
@@ -684,7 +664,7 @@ def step9(job):
         job.ok(seen["prompts"][:1] == [want], f"{what}: the prompt {seen['prompts']} ({want!r})")
         job.ok(seen["downloading"] or grep(seen["kk"], r"DAL: "), f"{what}: after the prompt the list downloads "
                                                                 f"({short(grep(seen['kk'], r'DAL: ')[:1])})")
-        refusal = T("error_app_not_linked", label(), rp)
+        refusal = T("error_app_not_linked", kk.pkg("probe"), rp)
         job.ok(refusal in seen["messages"], f"{what}: refused with {refusal!r} ({seen['messages']})")
         job.ok(bool(grep(seen["kk"], r"Authenticator: key of an unfinished registration deleted")),
                f"{what}: the generated key is deleted ({short(grep(seen['kk'], r'Authenticator: ')[:3])})")

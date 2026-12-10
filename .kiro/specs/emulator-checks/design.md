@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow scripts](../../steering/keltkey-workflows.md) · [build-apk-inputs design](../build-apk-inputs/design.md) · [insecure-build design](../insecure-build/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M25**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
+**Citation style.** This spec's maintainer decisions are **M1–M26**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
 
 ## 0. Decision log (authority)
 
@@ -35,6 +35,7 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | M23 | MAY | **Any successful `build-apk` run of this repository is accepted;** the report names its branch and commit. | — |
 | M24 | MAY | **Each emulator job has a time limit of 120 minutes.** | — |
 | M25 | MAY | **The suite's own checks are 416–419** (§7). | — |
+| M26 | MUST | **G4's four sites are webauthn.io, example.com, example.org and github.com.** The passkeys for the last three are created without the sites: Chrome loads a light page of the site, the harness makes the create call through DevTools, and the credential stays in the harness; the harness never signs in, never submits a form and never passes a created credential to the page or the network. Besides plain anonymous page loads, the only request to github.com is KeltKey's own download of its `/.well-known/assetlinks.json` in check 321 (§3, G4). | — |
 
 ### Technical decisions
 
@@ -83,7 +84,7 @@ allowed, the probe installed; on API 37 also one passkey for webauthn.io.
 | G1 | Gate builds D, N, R | nothing (fresh emulator) | both | 4 |
 | G2 | First start of I and every gate up to a set-up app | D installed, the probe installed | both | 22 |
 | G3 | Passkeys | ready | 37 | 34 |
-| G4 | App checks (probe) | ready + passkeys for 4 sites (37) | both | 12 |
+| G4 | App checks (probe) | ready + passkeys for 4 sites (37, M26) | both | 12 |
 | G5 | TOTP codes | ready | both | 46 |
 | G6 | Settings and Info | ready | both | 9 |
 | G7 | Clock | ready + a passkey in the trash (37) | both | 3 |
@@ -169,8 +170,12 @@ this group as they come.
 
 ### G4 — App checks (probe)
 
-Setup: ready + passkeys for four sites (on 37). Steps that count sites KeltKey holds a passkey for run on 37 only; on
-API 34 the group runs 319 (b), 402, 324 and 326.
+Setup: ready + passkeys for four sites (on 37, M26): webauthn.io (the passkey of ready), example.com, example.org and
+github.com. For each of the last three, Chrome loads the site's `robots.txt` (its start page where that page offers no
+`navigator.credentials.create`), and the harness calls `navigator.credentials.create` on it through DevTools with the
+site's domain as rpId, over a DevTools connection of its own, so the result comes back to the harness only. KeltKey
+stores a real passkey; the sites never see a registration, a sign-in or a form. Steps that count sites KeltKey holds a
+passkey for run on 37 only; on API 34 the group runs 319 (b), 402, 324 and 326.
 
 | Step | Check | What happens |
 |---|---|---|
