@@ -767,21 +767,28 @@ def status_row(job, s, texts, tag, state):
     return n
 
 
+# Known behaviour of Android 14 (API 34), not of the app (emulator-checks glossary, step result known behaviour).
+UNKNOWN_34 = ("API 34: Android 14's CredentialManager.isEnabledCredentialProviderService throws a NullPointerException "
+              "once KeltKey is turned on (I logs 'provider status check failed'), so I reads the status as unknown")
+NO_GEAR_34 = ("API 34: Android 14's passkey settings show a settings gear only for the preferred service; an "
+              "additional provider's row is only its switch")
+
+
 def status_unreadable(job):
-    """API 34's reason for an unknown status: Android 14's CredentialManager.isEnabledCredentialProviderService
-    throws a NullPointerException, which I logs as 'provider status check failed'."""
+    """API 34's reason for an unknown status (UNKNOWN_34) when I logged it, else None."""
     if job.api != 34:
-        return ""
+        return None
     lines = kk.tagged(kk.app_lines(job.log, kk.uid_names(pi())))
     if any("MainActivity: provider status check failed" in ln for ln in lines):
-        return (" (API 34: Android 14's CredentialManager.isEnabledCredentialProviderService throws a "
-                "NullPointerException, logged by I as 'provider status check failed', so I reads the status as unknown)")
-    return ""
+        return UNKNOWN_34
+    return None
 
 
 def state_ok(job, tag, want, got):
-    """Records whether I reports the provider status want; an unknown status names API 34's reason."""
-    return job.ok(got == want, f"{tag}: the status reads {want} ({got})" + (status_unreadable(job) if got == "unknown" else ""))
+    """Records whether I reports the provider status want; on API 34 an unknown status that I logged as unreadable
+    is known behaviour."""
+    reason = status_unreadable(job) if got == "unknown" and want == "enabled" else None
+    return job.known(got == want, f"{tag}: the status reads {want} ({got})", reason)
 
 
 def provider_state():
@@ -872,8 +879,8 @@ def gear(job, tag, expect):
              f"{[x for x in s.nodes if nm and x.pkg == SETTINGS and x.y1 - ui.dp(24) <= nm.cy <= x.y2 + ui.dp(24)]}")
     if g is None and switch is not None and not switch.clickable:
         # API 34's settings: the whole row is the switch and only the preferred service has a gear.
-        return job.ok(False, f"{tag}: Android's passkey settings show no settings gear for {app()!r}: its row is "
-                             f"only its switch ({nm}, {switch})")
+        return job.known(False, f"{tag}: Android's passkey settings show a settings gear for {app()!r}",
+                         NO_GEAR_34 if job.api == 34 else None, seen=f"its row is only its switch ({nm}, {switch})")
     if g is None and nm is not None:
         target = row_target(s, nm, switch)
         job.info(f"{tag}: no separate gear; the row's settings target {target}")
@@ -920,12 +927,12 @@ def step14(job):
     provider_ui(job, True, "14")
     back_to_app()
     s = wait(lambda s: not is_setup(s), 15, tag="14-returned") or dump()
-    reason = status_unreadable(job) if is_setup(s) else ""
-    job.ok(is_notifications_step(s), f"returning: the notifications step comes first ({screen_name(s)}){reason}")
+    reason = status_unreadable(job) if is_setup(s) and provider_state() == "unknown" else None
+    job.known(is_notifications_step(s), "returning: the notifications step comes first", reason, seen=screen_name(s))
     job.ok(not s.has(regex=r"^System log:", pkg=p), "never the Info page")
     lines = kk.tagged(kk.app_lines(job.log, kk.uid_names(p), mark))
-    job.ok(any("provider setup done" in ln for ln in lines),
-           f"the setup flag is stored (MainActivity: provider setup done){reason}")
+    job.known(any("provider setup done" in ln for ln in lines),
+              "the setup flag is stored (MainActivity: provider setup done)", reason)
     if is_setup(s) and s.has(text=EN["continue_button"], pkg=p):
         # The status stays unknown: the setup step's Continue (setup-settings-info-tabs M15) finishes the setup, so
         # the steps after this one start from a set-up app.
@@ -1205,7 +1212,9 @@ def step22(job):
     notif = s.first(text=EN["settings_notifications_on"], pkg=p)
     between = [n for n in s.nodes if n.pkg == p and n.text == EN["open_passkey_settings"]
                and head is not None and notif is not None and head.y2 <= n.cy <= notif.y1]
-    job.ok(not between, "190: no button below the header")
+    # While the status reads unknown, Open passkey settings stays below the row (check 192).
+    job.known(not between, "190: no button below the header",
+              status_unreadable(job) if provider_state() == "unknown" else None)
 
 
 def step23(job):
@@ -1237,6 +1246,64 @@ def step24(job):
                                                           f"({n.label[:160] if n else None!r})")
     if n is not None:
         job.ok(n.x1 <= ui.dp(40), f"start-aligned (x {n.x1})")
+
+
+def step25(job):
+    """192 (API 34, where Android 14 reads the status of a turned-on KeltKey as unknown): after Clear storage and the
+    Welcome page, the setup step shows the status-unknown row with its question-mark circle and Continue only after
+    Open passkey settings, which leads on; the Settings tab shows the row with Open passkey settings below it."""
+    p = pi()
+    job.require(kk.enable_provider(job, p), "I turned on as passkey provider")
+    job.info(f"Clear storage: pm clear {p}: {sh(f'pm clear {p}').strip()}")
+    kk.grant_notifications(job, p)
+    fresh_start("25-start")
+    s = past_notice(job, "25")
+    job.require(is_welcome(s), f"the Welcome page ({screen_name(s)})")
+    s, row, text, cont = to_confirm()
+    job.require(row is not None and cont is not None, "the statement's row and Continue")
+    if not row.checked:
+        tap(row)
+    s, row, text, cont = to_confirm()
+    tap(cont)
+    s = wait(lambda s: is_setup(s) and provider_state() is not None, 20, tag="25-setup") or dump()
+    job.require(is_setup(s), f"Continue leads to the setup step ({screen_name(s)})")
+    unknown = T(EN, "status_unknown", app())
+    job.ok(provider_state() == "unknown", f"the setup step reads {unknown!r}", seen=provider_state())
+    status_row(job, s, EN, "192 setup step", "unknown")
+    seen = kk.collect(p)
+    job.ok(norm(EN["continue_button"]) not in seen, "no Continue before Open passkey settings", seen=seen)
+    s, b = ui.scroll_to(text=EN["open_passkey_settings"], pkg=p)
+    job.require(b is not None, "Open passkey settings on the setup step")
+    tap(b)
+    time.sleep(3)
+    capture("25-passkey-settings")
+    job.ok(ui.top_package() == SETTINGS, "Open passkey settings opens Android's passkey settings",
+           seen=ui.top_package())
+    back_to_app()
+    s, c = ui.scroll_to(text=EN["continue_button"], pkg=p)
+    capture("25-continue")
+    job.require(c is not None and is_setup(s), f"after Open passkey settings: Continue on the setup step "
+                                               f"({screen_name(s)})")
+    mark = job.log.mark("G2 25 continue")
+    tap(c)
+    s = wait(lambda s: is_notifications_step(s) or is_main(s), 15, tag="25-continued") or dump()
+    job.ok(is_notifications_step(s) or is_main(s), "Continue leads on: the notifications step, then the start view",
+           seen=screen_name(s))
+    lines = kk.tagged(kk.app_lines(job.log, kk.uid_names(p), mark))
+    job.ok(any("provider setup done (status unknown, continued by the user)" in ln for ln in lines),
+           "I logs 'provider setup done (status unknown, continued by the user)'", seen=[ln[-90:] for ln in lines][:3])
+    if is_notifications_step(s):
+        ui.tap_text(s, text=EN["not_now"], pkg=p)
+        s = wait(is_main, 15) or dump()
+    job.require(is_main(s), f"the start view ({screen_name(s)})")
+    nav_to("nav_settings")
+    time.sleep(1)
+    s = capture("25-settings")
+    job.ok(provider_state() == "unknown", f"the Settings tab reads {unknown!r}", seen=provider_state())
+    n = status_row(job, s, EN, "192 Settings tab", "unknown")
+    below = [x for x in s.nodes if x.pkg == p and x.text == EN["open_passkey_settings"] and n is not None
+             and x.y1 >= n.y2]
+    job.ok(bool(below), "the Settings tab: Open passkey settings below the row")
 
 
 STEPS = [
@@ -1290,4 +1357,7 @@ STEPS = [
     Step(24, ["121", "122"],
          "In English, the Info page's Warning section: Confirmed on today's date and the Arabic statement",
          depends=("10",), fn=step24),
+    Step(25, ["192"],
+         "34: KeltKey on, the status unknown: setup step and Settings tab with the unknown row; Continue only after "
+         "Open passkey settings", api="34", depends=("5",), fn=step25),
 ]

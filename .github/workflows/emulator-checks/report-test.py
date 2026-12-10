@@ -35,6 +35,7 @@ def job(group, api, status="finished", steps=(), setup=("passed", ""), feasibili
 
 
 G1_34 = job("G1", 34, steps=[step("1", ["299"], "passed"), step("2", ["293"], "passed"),
+                             step("3", ["410"], "known behaviour", "API 34: Android 14 shows no gear"),
                              step("5", ["new"], "not on this API", "API 34's Chrome does not offer KeltKey")])
 G6_37 = job("G6", 37, steps=[step("1", ["178"], "passed"), step("2", ["179", "195", "205"], "failed",
                                                                     "expected the Info tab; seen tabs ['KeltKey']"),
@@ -62,22 +63,23 @@ class SummariseTest(unittest.TestCase):
                       ", branch `main`, commit `0123456`.", self.text)
 
     def test_one_line_per_job_with_counts(self):
-        self.assertEqual("| Job | Status | passed | failed | blocked | not feasible | site unavailable | not on this API |",
+        self.assertEqual("| Job | Status | passed | known behaviour | failed | blocked | not feasible | site unavailable | "
+                         "not on this API |",
                          self.line("| Job "))
-        self.assertEqual("| G1 API 34 | finished | 2 | 0 | 0 | 0 | 0 | 1 |", self.line("| G1 API 34"))
-        self.assertEqual("| G6 API 37 | finished | 1 | 1 | 1 | 0 | 0 | 0 |", self.line("| G6 API 37"))
+        self.assertEqual("| G1 API 34 | finished | 2 | 1 | 0 | 0 | 0 | 0 | 1 |", self.line("| G1 API 34"))
+        self.assertEqual("| G6 API 37 | finished | 1 | 0 | 1 | 1 | 0 | 0 | 0 |", self.line("| G6 API 37"))
         self.assertEqual(5, len([ln for ln in self.text.splitlines() if ln.startswith("| G")]))
 
     def test_setup_failed(self):
-        self.assertEqual("| G2 API 34 | setup failed: install D: INSTALL_FAILED | 0 | 0 | 0 | 0 | 0 | 0 |",
+        self.assertEqual("| G2 API 34 | setup failed: install D: INSTALL_FAILED | 0 | 0 | 0 | 0 | 0 | 0 | 0 |",
                          self.line("| G2 API 34"))
 
     def test_running_report_did_not_finish(self):
-        self.assertEqual("| G5 API 37 | did not finish (failed or cancelled) | 1 | 0 | 0 | 0 | 0 | 0 |",
+        self.assertEqual("| G5 API 37 | did not finish (failed or cancelled) | 1 | 0 | 0 | 0 | 0 | 0 | 0 |",
                          self.line("| G5 API 37"))
 
     def test_missing_report(self):
-        self.assertEqual("| G8 API 34 | no report: failed, cancelled or not started | 0 | 0 | 0 | 0 | 0 | 0 |",
+        self.assertEqual("| G8 API 34 | no report: failed, cancelled or not started | 0 | 0 | 0 | 0 | 0 | 0 | 0 |",
                          self.line("| G8 API 34"))
 
     def test_not_passed_list(self):
@@ -85,8 +87,13 @@ class SummariseTest(unittest.TestCase):
         self.assertIn("- G6 API 37 step 2 (179, 195, 205): failed: expected the Info tab; seen tabs ['KeltKey']",
                       self.text)
         self.assertIn("- G6 API 37 step 3 (180, 329): blocked: waits for step 2 (step 2: failed)", self.text)
-        self.assertEqual(3, len(self.data["not_passed"]))
+        self.assertEqual(4, len(self.data["not_passed"]))
         self.assertNotIn("step 1 (178)", self.text)
+
+    def test_known_behaviour_is_listed_with_its_reason(self):
+        self.assertIn("- G1 API 34 step 3 (410): known behaviour: API 34: Android 14 shows no gear", self.text)
+        self.assertEqual({"passed": 2, "known behaviour": 1, "failed": 0, "blocked": 0, "not feasible": 0,
+                          "site unavailable": 0, "not on this API": 1}, self.data["jobs"][0]["counts"])
 
     def test_feasibility(self):
         self.assertIn("- G6 API 37: F9 holds: KeltKey offered \\| webauthn.io answered", self.text)
@@ -147,7 +154,7 @@ class MainTest(unittest.TestCase):
             text = summary.read_text()
             self.assertEqual(text, Path(folder, "emulator-report", "report.md").read_text())
             self.assertIn(f"build-apk run [{BUILD['id']}]({BUILD['url']}), branch `main`, commit `0123456`.", text)
-            self.assertIn("| G6 API 37 | finished | 1 | 1 | 1 |", text)
+            self.assertIn("| G6 API 37 | finished | 1 | 0 | 1 | 1 |", text)
             data = json.loads(Path(folder, "emulator-report", "report.json").read_text())
             self.assertEqual(5, len(data["jobs"]))
 

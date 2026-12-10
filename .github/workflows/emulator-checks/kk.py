@@ -38,6 +38,8 @@ RUN_ID = os.environ.get("GITHUB_RUN_ID", "local")
 JOB = f"{os.environ.get('GROUP', 'gx').lower()}a{os.environ.get('API', '0')}-{secrets.token_hex(3)}"
 APKS = os.environ.get("APKS", "apks")
 RES = os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), "app", "src", "main", "res")
+# The picture the emulator's back camera shows in G5 (boot.sh starts it with -camera-back imagefile:‹this›, F4).
+CAMERA = os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), "_camera", "scene.png")
 
 
 # ---------------------------------------------------------------- texts and packages
@@ -347,6 +349,15 @@ def device_date():
     """The emulator's date (year, month, day) in its own time zone."""
     y, m, d = sh("date +%Y-%m-%d").strip().split("-")
     return int(y), int(m), int(d)
+
+
+def camera_shows(data):
+    """Replaces the picture of the emulator's back camera (G5, F4); it shows from the camera's next opening."""
+    os.makedirs(os.path.dirname(CAMERA), exist_ok=True)
+    tmp = CAMERA + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, CAMERA)
 
 
 def ime_shown():

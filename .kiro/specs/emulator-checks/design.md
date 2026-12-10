@@ -82,7 +82,7 @@ allowed, the probe installed; on API 37 also one passkey for webauthn.io.
 | Group | Content | Setup builds | API | Checks |
 |---|---|---|---|---|
 | G1 | Gate builds D, N, R | nothing (fresh emulator) | both | 4 |
-| G2 | First start of I and every gate up to a set-up app | D installed, the probe installed | both | 22 |
+| G2 | First start of I and every gate up to a set-up app | D installed, the probe installed | both | 23 |
 | G3 | Passkeys | ready | 37 | 34 |
 | G4 | App checks (probe) | ready + passkeys for 4 sites (37, M26) | both | 12 |
 | G5 | TOTP codes | ready | both | 46 |
@@ -137,8 +137,13 @@ lock, try a passkey, turn passkeys on, try again, use an app, turn notifications
 | 22 | 188, 189, 190 | KeltKey turned off after setup: badge and card; a dismissed card stays gone until a fresh start; turned on again, badge and card go |
 | 23 | 202 | The status row on the Settings tab |
 | 24 | 121, 122 | In English, the Info page's Warning section shows "Confirmed on" with today's date and the Arabic statement that was accepted |
+| 25 | 192 | 34: KeltKey turned on and *Clear storage*: after the Welcome page the setup step shows the status-unknown row with its question-mark circle and *Continue* only after *Open passkey settings*, which leads on; the Settings tab shows the row with *Open passkey settings* below it |
 
 Steps 16, 17 and 19 need a stored passkey, so they run on 37 only; on API 34 the group goes from 15 to 18 and skips 19.
+Step 25 runs on API 34 only: Android 14 reads the status of a turned-on KeltKey as unknown (its
+`isEnabledCredentialProviderService` throws), which Android 17 never does. For the same reason, and because Android
+14's passkey settings show a settings gear only for the preferred service, steps 13, 14, 18, 21, 22 and 23 end as
+`known behaviour` on API 34 where only those two behaviours of Android 14 differ from the check.
 
 ### G3 — Passkeys (37 only)
 
