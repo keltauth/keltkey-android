@@ -106,12 +106,13 @@ def back_to_app(package=None):
     return ui.top_package() == package
 
 
-def mirrored(job, what, en, ar, width, tol=None):
-    """Whether ar's bounds mirror en's about the screen's middle (M8: positions, not texts)."""
+def mirrored(job, what, en, ar, width, tol=None, start_only=False):
+    """Whether ar's bounds mirror en's about the screen's middle (M8: positions, not texts). start_only compares the
+    start edge alone, for a text whose width differs between the languages."""
     tol = tol if tol is not None else ui.dp(16)
     if en is None or ar is None:
         return job.ok(False, f"RTL: {what}: not found (en {en}, ar {ar})")
-    d1, d2 = abs(en[0] - (width - ar[2])), abs(en[2] - (width - ar[0]))
+    d1, d2 = abs(en[0] - (width - ar[2])), 0 if start_only else abs(en[2] - (width - ar[0]))
     return job.ok(d1 <= tol and d2 <= tol,
                   f"RTL: {what} mirrored: en x {en[0]}–{en[2]}, ar x {ar[0]}–{ar[2]} of {width} (off by {d1}, {d2})")
 
@@ -218,7 +219,7 @@ def accepted_round(job):
     texts = kk.texts_of(s, p)
     after = texts[texts.index(norm(EN["info_privacy_heading"])) + 1:] if norm(EN["info_privacy_heading"]) in texts else texts
     stops = {norm(EN[k]) for k in ("info_licenses_heading", "info_notices_heading", "info_components_heading",
-                                   "info_title", "nav_passkeys", "nav_codes")}
+                                   "info_title", "nav_passkeys", "nav_codes")} | {"Back", "Navigate up"}
     body = after[:next((k for k, t in enumerate(after) if t in stops), len(after))]
     stub = [norm(EN["app_privacy_open_source"]), norm(EN["app_privacy_stub"]), norm(EN["app_privacy_stub_developer"])]
     job.ok(body == stub, f"the privacy-policy section shows the stub: {body}")
@@ -713,7 +714,7 @@ def step10(job):
     capture("10-ar-welcome")
     head = dump().first(text=AR["warning_heading"], pkg=p)
     en = STATE.get("en", {})
-    mirrored(job, "the card's heading", en.get("heading"), box(head), w)
+    mirrored(job, "the card's heading (its start)", en.get("heading"), box(head), w, start_only=True)
     s, row, text, cont = to_confirm(AR)
     job.require(row is not None, "ar: the statement's row")
     mirrored(job, "the statement", en.get("text"), box(text), w)
@@ -809,7 +810,7 @@ def step11(job):
     job.require(is_setup(s), f"English: the setup step ({screen_name(s)})")
     se = setup_step(job, EN, "11-en")
     ne = se.first(text=EN["onboarding_setup_heading"], pkg=p)
-    mirrored(job, "Setup", box(ne), box(n), w)
+    mirrored(job, "Setup (its start)", box(ne), box(n), w, start_only=True)
 
 
 def step12(job):
