@@ -9,6 +9,7 @@ asks for it afresh.
 import os
 import re
 import subprocess
+import threading
 import time
 import urllib.parse
 
@@ -373,7 +374,8 @@ def manage(job, name, tag):
     """The management screen of name from its row's "…" control."""
     s, r = find_row(name)
     job.require(r is not None, f"{tag}: the row of {name}")
-    m = [n for n in s.nodes if n.pkg == pi() and n.desc == EN["code_manage"] and r.y1 - 2 <= n.cy <= r.y2 + 2]
+    m = sorted([n for n in s.nodes if n.pkg == pi() and n.desc == EN["code_manage"] and
+                (r.y1 - 2 <= n.cy <= r.y2 + 2 or abs(n.cy - r.cy) <= ui.dp(48))], key=lambda n: abs(n.cy - r.cy))
     job.require(bool(m), f"{tag}: the row's {EN['code_manage']!r} control")
     tap(m[0])
     s = wait(lambda s: s.has(text=EN["label_origin"], pkg=pi()), 10, tag=f"{tag}-manage")
@@ -475,14 +477,23 @@ def send_link(job, link, tag):
     return mark
 
 
-def share(job, uri, tag, flags=None):
-    """Shares one picture with KeltKey (SEND with read permission); the log mark."""
+def am_share(job, uri, tag, flags=None):
+    """A SEND intent from adb's shell (which cannot grant KeltKey the picture's read permission); the log mark."""
     mark = job.log.mark(f"G5 {tag}")
     extra = f" -f {flags}" if flags else ""
     sh(f"am start -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM '{uri}' "
        f"--grant-read-uri-permission -p {pi()}{extra}")
     time.sleep(2)
     return mark
+
+
+def share(job, name, data, tag):
+    """Shares one picture with KeltKey from the Files app (a share of another app, with its read permission): the
+    picture alone in /sdcard/Pictures/kk5s; the log mark, or None."""
+    sh("rm -rf /sdcard/Pictures/kk5s")
+    sh("content delete --uri content://media/external/images/media --where \"relative_path LIKE 'Pictures/kk5s%'\"")
+    picture(job, name, data, folder="kk5s")
+    return files_share(job, "kk5s", tag)
 
 
 def files_share(job, folder, tag):
@@ -498,13 +509,16 @@ def files_share(job, folder, tag):
         return None
     sh(f"input swipe {items[0].cx} {items[0].cy} {items[0].cx} {items[0].cy} 900")     # long press: select
     time.sleep(1.5)
-    s = dump()
-    more = s.first(desc="More options") or s.first(regex=r"(?i)^more options$")
-    if more is not None:
-        tap(more)
-        time.sleep(1)
-        ui.tap_text(dump(), regex=r"(?i)^select all$")
-        time.sleep(1)
+    s = capture(f"{tag}-long-press")
+    if len(items) > 1 or re.search(r"\.png", " ".join(n.label for n in s.nodes if DOCUMENTS.search(n.pkg))):
+        more = s.first(desc="More options") or s.first(regex=r"(?i)^more options$")
+        if more is not None:
+            tap(more)
+            time.sleep(1)
+            m = capture(f"{tag}-menu")
+            if not ui.tap_text(m, regex=r"(?i)^select all$"):
+                key(4)
+            time.sleep(1)
     s = capture(f"{tag}-selected")
     share_btn = s.first(desc="Share") or s.first(regex=r"(?i)^share$")
     if share_btn is None:
@@ -532,11 +546,10 @@ def pick(job, tag, count=1):
     s = wait(lambda s: any(PICKER.search(n.pkg) for n in s.nodes), 10, tag=f"{tag}-picker")
     if s is None:
         return False
-    photos = [n for n in s.nodes if PICKER.search(n.pkg) and re.search(r"(?i)photo|image|picture", n.desc)
-              and n.clickable]
+    photos = [n for n in s.nodes if PICKER.search(n.pkg) and re.search(r"(?i)^(photo|image|picture)", n.desc)]
     if not photos:
-        photos = [n for n in s.nodes if PICKER.search(n.pkg) and n.clickable and n.y1 > ui.size()[1] * 0.2
-                  and (n.x2 - n.x1) < ui.size()[0] * 0.5]
+        photos = [n for n in s.nodes if PICKER.search(n.pkg) and n.y1 > ui.size()[1] * 0.2
+                  and ui.dp(60) < (n.x2 - n.x1) < ui.size()[0] * 0.5 and abs((n.x2 - n.x1) - (n.y2 - n.y1)) < ui.dp(8)]
     job.info(f"{tag}: picker items {[n.desc or n.text for n in photos][:6]}")
     for n in photos[:count]:
         tap(n)
@@ -690,7 +703,8 @@ def step2(job):
 def bar_extent(frame, r):
     """The countdown bar of a closed row: the x extent of the pixels along its bottom edge that differ from the
     row's own background."""
-    y1, y2 = r.y2 - ui.dp(5), r.y2 - 1
+    # The bar is drawn below the row's clickable part, at the bottom of its card.
+    y1, y2 = r.y2 - ui.dp(2), r.y2 + ui.dp(8)
     bg = ui.region_colours(frame, r.x1 + ui.dp(16), r.y1 + ui.dp(4), r.x2 - ui.dp(16), r.y1 + ui.dp(12), step=4)
     if not bg:
         return 0
@@ -778,16 +792,75 @@ def step3(job):
     job.info("221: the open row's bar colour cannot be read: FLAG_SECURE blacks the screenshots while a code shows")
 
 
+def chrome_clipboard(job, tag, write=None):
+    """The clipboard read (or, with write, set) by Chrome, another app, through its DevTools socket over adb: Chrome
+    in front on webauthn.io, navigator.clipboard with Chrome's permission prompt answered. (text or None, note)."""
+    web = kk.Web(job, app(), pi(), wrap=False)
+    out, note = {}, ""
+    try:
+        web.open()
+        try:
+            web.cdp.call("Browser.grantPermissions", origin="https://webauthn.io",
+                         permissions=["clipboardReadWrite", "clipboardSanitizedWrite"])
+        except Exception as e:
+            note = f"grantPermissions: {e}"[:120]
+        expr = (f"navigator.clipboard.writeText({write!r}).then(() => 'written')" if write is not None
+                else "navigator.clipboard.readText()")
+        second = ui.Cdp(web.ws)
+        second.sock.settimeout(40)
+
+        def run():
+            try:
+                out["v"] = second.eval(expr)
+            except Exception as e:
+                out["e"] = str(e)[:200]
+        th = threading.Thread(target=run, daemon=True)
+        th.start()
+        end = time.time() + 30
+        while th.is_alive() and time.time() < end:
+            s = dump()
+            allow = [n for n in s.nodes if n.pkg == kk.CHROME and re.fullmatch(r"(?i)allow|allow this time", n.label.strip())]
+            if allow:
+                capture(f"{tag}-chrome-prompt")
+                tap(allow[0])
+            time.sleep(1.5)
+        th.join(5)
+        second.close()
+    except Exception as e:
+        out["e"] = f"{type(e).__name__}: {e}"[:200]
+    finally:
+        web.close()
+        sh(f"am force-stop {kk.CHROME}")
+    note = "; ".join(x for x in (note, out.get("e", "")) if x)
+    job.info(f"{tag}: Chrome's clipboard {'write' if write is not None else 'read'}: {out.get('v')!r} {note}")
+    return out.get("v"), note
+
+
 def clipboard_probe(job):
-    """F5: whether adb reads the clipboard. Tries the shell commands Android offers; returns (holds, evidence,
-    reader) with reader() -> text or None."""
+    """F5: whether adb reads the clipboard: a shell command, else Chrome's navigator.clipboard through DevTools.
+    Returns (holds, evidence, how): how "shell ‹command›", "chrome" or None."""
     tries = []
     for cmd in ("cmd clipboard get-primary-clip", "cmd clipboard get-text", "cmd clipboard get"):
-        out = sh(cmd).strip()
-        tries.append(f"{cmd!r}: {out[:120]!r}")
-        if out and not re.search(r"(?i)unknown|no shell command|not found|error|usage|can't find service", out):
-            return True, "; ".join(tries), (lambda c=cmd: sh(c).strip())
+        out = sh(cmd + " 2>&1").strip()
+        tries.append(f"{cmd!r}: {out[:100]!r}")
+        if out and not re.search(r"(?i)unknown|no shell command|not found|error|usage|can't find service|exception", out):
+            return True, "; ".join(tries), f"shell {cmd}"
     return False, "no shell command reads the clipboard: " + "; ".join(tries), None
+
+
+def copy_open(job, name, tag):
+    """Opens name's row and copies its code with a tap on it; the code, or None."""
+    s, code, _ = open_row(job, name, tag)
+    codes = shown_codes(dump())
+    if codes:
+        tap(codes[0][1])
+        time.sleep(1)
+    return code
+
+
+def clear_wait():
+    """Seconds until one period after the current code's expiry (30 s codes), plus a margin."""
+    return 30 - device_time() % 30 + 30 + 6
 
 
 def step4(job):
@@ -803,8 +876,9 @@ def step4(job):
     job.ok(secure_window() and black_frame(), "143: a code shown: FLAG_SECURE, the screenshot is black")
     for q in (1, 0):
         kk.rotate(q)
-        s = dump()
-        job.ok(len(shown_codes(s)) == 1, f"142: rotated to {q * 90}°: the row stays open")
+        s = capture(f"4-rotated-{q}")
+        job.ok(len(shown_codes(s)) == 1, f"142: rotated to {q * 90}°: the row stays open",
+               seen=kk.texts_of(s, p)[:6])
     for what in ("Home", "Info", "view switch"):
         s, code, _ = open_row(job, a, f"4-{what.split()[0].lower()}")
         if what == "Home":
@@ -824,51 +898,83 @@ def step4(job):
         job.ok(code is not None and not shown_codes(s), f"142: {what} closes the open row")
         job.ok(not secure_window(), f"143: after {what}, FLAG_SECURE is off again")
     job.info("143: the recents thumbnail follows FLAG_SECURE; the suite reads only the window flag and the screenshots")
-    # 144: the clipboard.
-    holds, evidence, read = clipboard_probe(job)
+    # 144: the clipboard, read by a shell command or by Chrome (F5).
+    holds, evidence, how = clipboard_probe(job)
+    if not holds:
+        code = copy_open(job, a, "4-probe")
+        v, note = chrome_clipboard(job, "4-probe")
+        holds = code is not None and v == code
+        how = "chrome" if holds else None
+        evidence += (f"; Chrome's navigator.clipboard.readText() through DevTools over adb read "
+                     f"{'the copied code' if holds else repr(v)} {note}")
+        kk.launcher_start(p)
+        time.sleep(3)
+        g3.nav("nav_codes")
     job.feasibility["F5"] = {"holds": holds, "evidence": evidence}
     job.write()
+
+    def read(tag):
+        if how and how.startswith("shell"):
+            return sh(how[6:] + " 2>&1").strip()
+        if how == "chrome":
+            v, _ = chrome_clipboard(job, tag)
+            kk.launcher_start(p)
+            time.sleep(3)
+            return v
+        return None
+    # In front: cleared one period after expiry.
     mark = job.log.mark("G5 4 copy")
-    s, code, _ = open_row(job, a, "4-copy")
-    codes = shown_codes(dump())
-    if codes:
-        tap(codes[0][1])
-        time.sleep(1)
-    left = 30 - device_time() % 30
-    s = wait(lambda s: not shown_codes(s), left + 8, interval=3) or dump()
-    time.sleep(32)
+    code = copy_open(job, a, "4-copy")
+    time.sleep(clear_wait())
     lines = lines_since(job, mark)
-    job.ok(bool(grep(lines, r"Clipboard: cleared")), "144: in front, KeltKey clears its clip one period after expiry",
-           seen=short(grep(lines, "Clipboard")))
-    if read is not None:
-        job.ok(code not in (read() or ""), "144: the clip no longer holds the code", seen=read())
-    # On return from the background.
+    job.ok(code is not None and bool(grep(lines, r"Clipboard: cleared")),
+           "144: in front, KeltKey clears its clip one period after expiry", seen=short(grep(lines, "Clipboard")))
+    if holds:
+        v = read("4-after-front")
+        job.ok(code not in (v or ""), "144: the clip no longer holds the code", seen=repr(v))
+    # In the background nothing is cleared; on return KeltKey clears it.
     mark = job.log.mark("G5 4 background")
-    s, code, _ = open_row(job, a, "4-copy-bg")
-    codes = shown_codes(dump())
-    if codes:
-        tap(codes[0][1])
+    code = copy_open(job, a, "4-copy-bg")
     key(3)
-    time.sleep(30 - device_time() % 30 + 32)
+    time.sleep(clear_wait())
+    if holds:
+        v = read("4-in-background")
+        job.ok(v == code, "144: while KeltKey is in the background its clip stays", seen=repr(v))
     kk.launcher_start(p)
-    time.sleep(3)
+    time.sleep(4)
     lines = lines_since(job, mark)
     job.ok(bool(grep(lines, r"Clipboard: cleared")), "144: on return from the background KeltKey clears its clip",
            seen=short(grep(lines, "Clipboard")))
     # When a new code is shown.
     others = [n for n in STATE["codes"] if n != a]
     if others:
-        mark = job.log.mark("G5 4 new code")
         g3.nav("nav_codes")
-        s, code, _ = open_row(job, a, "4-copy-new")
-        codes = shown_codes(dump())
-        if codes:
-            tap(codes[0][1])
-        s, code2, _ = open_row(job, others[0], "4-new")
+        time.sleep(1)
+        mark = job.log.mark("G5 4 new code")
+        copy_open(job, a, "4-copy-new")
+        close_open_row()
+        open_row(job, others[0], "4-new")
+        time.sleep(4)
         lines = lines_since(job, mark)
         job.ok(bool(grep(lines, r"Clipboard: cleared")), "144: showing a new code clears KeltKey's clip",
                seen=short(grep(lines, "Clipboard")))
-    job.info("144: another app's clip (left alone) needs a clip from another app, which adb cannot set here")
+        close_open_row()
+    # Another app's clip is left alone.
+    if how == "chrome":
+        mark = job.log.mark("G5 4 other")
+        copy_open(job, a, "4-copy-other")
+        other = f"kk5-other-{kk.JOB[-6:]}"
+        chrome_clipboard(job, "4-other-write", write=other)
+        time.sleep(clear_wait())
+        kk.launcher_start(p)
+        time.sleep(4)
+        lines = lines_since(job, mark)
+        job.ok(bool(grep(lines, r"Clipboard: not ours; left alone")), "144: another app's clip is left alone",
+               seen=short(grep(lines, "Clipboard")))
+        v = read("4-other-read")
+        job.ok(v == other, "144: Chrome's clip is still there", seen=repr(v))
+    else:
+        job.info("144: another app's clip needs an app that writes one; without F5 it is not set")
     if not holds:
         raise NotFeasible("F5", evidence)
 
@@ -1142,6 +1248,7 @@ def step9(job):
     link = otpauth(issuer, account, SECRET["SHA512"][:26] + "BBBBBB")
     job.used(issuer, account, link)
     picture(job, "kk5-gallery.png", qr.png(link, size=480))
+    time.sleep(1)
     for where in ("camera", "text"):
         if where == "camera":
             s = codes_view("9-camera")
@@ -1223,12 +1330,12 @@ def step10(job):
     secret = SECRET["SHA256"][:26] + "CCCCCC"
     link = otpauth(issuer, account, secret)
     job.used(issuer, account, link)
-    uri = picture(job, "kk5-shared.png", qr.png(link, size=480))
-    job.require(uri is not None, "the picture is in the media store")
     g3.main("10-start")
     g3.nav("nav_settings")
     time.sleep(1)
-    mark = share(job, uri, "10-share")
+    key(3)
+    mark = share(job, "kk5-shared.png", qr.png(link, size=480), "10-share")
+    job.require(mark is not None, "the Files app shares the picture with KeltKey")
     s, code, t = check_screen(job, "10-share")
     lines = lines_since(job, mark)
     job.ok(code is not None, "157: a shared image opens the check screen from the Settings tab",
@@ -1250,7 +1357,8 @@ def step10(job):
                seen=[lb for lb, _ in pills(s)])
         back_to_list()
     # Reopening from the recents delivers the share again with FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY.
-    mark = share(job, uri, "10-recents", flags="0x00100000")
+    uri = picture(job, "kk5-recents.png", qr.png(link, size=480))
+    mark = am_share(job, uri, "10-recents", flags="0x00100000")
     time.sleep(2)
     lines = lines_since(job, mark)
     s = dump()
@@ -1536,8 +1644,9 @@ def step13(job):
     s = search("G5Ga1")
     rows = [n for n in s.find(text="G5Ga1", pkg=p) if not n.cls.endswith("EditText")]
     job.ok(len(rows) == 2, "138: duplicates are added: G5Ga1 twice", seen=len(rows))
-    stamps = [n.text for n in s.nodes if n.pkg == p and STAMP.search(n.text)]
-    job.ok(len(stamps) == 2, "148: both duplicates show their creation stamp", seen=stamps)
+    stamps = [n.label for n in s.nodes if n.pkg == p and STAMP.search(n.label)]
+    job.ok(len(stamps) == 2, "148: both duplicates show their creation stamp",
+           seen=[g3.row_texts(s, g3.holder(s, n) or n) for n in rows])
     clear_search()
     # 246: nothing to import.
     only = qr.migration([acc[2]])
@@ -1564,12 +1673,12 @@ def step14(job):
         job.used(a["name"], a["issuer"], a["secret"])
     parts = [qr.migration([a], 3, i, 5150) for i, a in enumerate(acc)]
     job.used(*parts)
-    uris = [picture(job, f"kk5-mix{i}.png", qr.png(pt, size=480)) for i, pt in enumerate(parts)]
-    mark = share(job, uris[0], "14-share1")
+    pngs = [qr.png(pt, size=480) for pt in parts]
+    mark = share(job, "kk5-mix0.png", pngs[0], "14-share1")
     s = wait(lambda s: s.has(text=T("received_batch_progress", 1, 3), pkg=p), 15, tag="14-1of3") or dump()
     job.ok(s.has(text=T("received_batch_progress", 1, 3), pkg=p), "248: one shared part: '1 of 3 QR codes …'",
            seen=kk.texts_of(s, p)[:5])
-    mark2 = share(job, uris[1], "14-share2")
+    mark2 = share(job, "kk5-mix1.png", pngs[1], "14-share2")
     s = wait(lambda s: s.has(text=T("received_batch_progress", 2, 3), pkg=p), 15, tag="14-2of3") or dump()
     job.ok(s.has(text=T("received_batch_progress", 2, 3), pkg=p), "248: shared one by one: '2 of 3 …'",
            seen=kk.texts_of(s, p)[:5])
@@ -1580,7 +1689,7 @@ def step14(job):
         kk.camera_shows(qr.blank(640))
         job.ok(is_import(s), "248: the last part from the camera: one import screen", seen=screen_name(s))
     else:
-        share(job, uris[2], "14-share3")
+        share(job, "kk5-mix2.png", pngs[2], "14-share3")
         s = wait(is_import, 20, tag="14-share3") or dump()
         job.ok(is_import(s), "248: the last part shared: one import screen (the camera is not feasible, F4)",
                seen=screen_name(s))
@@ -1622,9 +1731,8 @@ def step14(job):
     clear_pictures(job)
     other = [qr.migration([a], 2, i, 6262) for i, a in enumerate(acc[:2])]
     job.used(*other)
-    u0 = picture(job, "kk5-r0.png", qr.png(other[0], size=480))
     for ender in ("single code", "HOTP link", "another export"):
-        mark = share(job, u0, f"14-{ender.split()[0]}")
+        mark = share(job, "kk5-r0.png", qr.png(other[0], size=480), f"14-{ender.split()[0]}")
         wait(lambda s: s.has(text=T("received_batch_progress", 1, 2), pkg=p), 15)
         if ender == "single code":
             s, code, _ = check_by_link(job, "14-single", SECRET["SHA1"][:26] + "IIIIII", "G5Single")
@@ -1639,8 +1747,7 @@ def step14(job):
         lines = lines_since(job, mark)
         job.ok(bool(grep(lines, r"TOTP: export (discarded|replaced)")), f"251: {ender} ends the incomplete export",
                seen=short(grep(lines, "export")))
-        u1 = picture(job, f"kk5-r1-{ender.split()[0]}.png", qr.png(other[1], size=480))
-        share(job, u1, f"14-next-{ender.split()[0]}")
+        share(job, f"kk5-r1-{ender.split()[0]}.png", qr.png(other[1], size=480), f"14-next-{ender.split()[0]}")
         s = wait(lambda s: s.has(text=T("received_batch_progress", 1, 2), pkg=p) or is_import(s), 15,
                  tag=f"14-next-{ender.split()[0]}") or dump()
         job.ok(s.has(text=T("received_batch_progress", 1, 2), pkg=p), f"251: after {ender}, the next part starts a "
@@ -1657,8 +1764,7 @@ def step15(job):
     secret = SECRET["SHA1"][:26] + "JJJJJJ"
     link = otpauth(issuer, account, secret, image="https://webauthn.io/static/images/favicon.png")
     job.used(account, secret, link)
-    uri = picture(job, "kk5-image.png", qr.png(link, size=480))
-    mark = share(job, uri, "15-share")
+    mark = share(job, "kk5-image.png", qr.png(link, size=480), "15-share")
     s, code, t = check_screen(job, "15")
     job.require(code is not None, "the check screen of the picture's code")
     ui.tap_text(s, text=EN["code_confirm"], pkg=p)
@@ -1696,8 +1802,7 @@ def step15(job):
     # A picture without an icon offer: only the title, the reminder and OK.
     plain = otpauth("G5Plain", unique("g5-pl-"), SECRET["SHA1"][:26] + "KKKKKK")
     job.used(plain)
-    uri2 = picture(job, "kk5-plain.png", qr.png(plain, size=480))
-    share(job, uri2, "15-plain")
+    share(job, "kk5-plain.png", qr.png(plain, size=480), "15-plain")
     s, code, t = check_screen(job, "15-plain")
     if code is not None:
         ui.tap_text(s, text=EN["code_confirm"], pkg=p)
@@ -1943,7 +2048,7 @@ def step17(job):
         back_to_list()
     job.info(f"161: origins seen {sorted(seen)}")
     # 148: case- and accent-insensitive order.
-    names = ["g5zeta", "G5Ärger", "g5alpha", "G5Beta"]
+    names = ["srtzeta", "SrtÄrger", "srtalpha", "SrtBeta"]
     for n in names:
         l = otpauth(n, unique("g5-o-"), SECRET["SHA1"][:24] + "OOOOOOOO")
         send_link(job, l, f"17-sort-{n[-4:]}")
@@ -1952,14 +2057,14 @@ def step17(job):
             ui.tap_text(s, text=EN["code_confirm"], pkg=p)
             after_save(job, "17-sort")
     s = codes_view("17-sort", fresh=False)
-    s = search("g5")
+    s = search("srt")
     order = [n.text for n in sorted(s.nodes, key=lambda n: n.y1) if n.pkg == p and n.text in names]
     for _ in range(4):
         ui.swipe_up(0.4)
         s2 = dump()
         order += [n.text for n in sorted(s2.nodes, key=lambda n: n.y1) if n.pkg == p and n.text in names
                   and n.text not in order]
-    job.ok(order == ["g5alpha", "G5Ärger", "G5Beta", "g5zeta"], "148: sorted case- and accent-insensitively",
+    job.ok(order == ["srtalpha", "SrtÄrger", "SrtBeta", "srtzeta"], "148: sorted case- and accent-insensitively",
            seen=order)
     clear_search()
     # 244: a search that hides the saved row is cleared; an off-screen row is jumped to; a visible one is not.
@@ -2082,8 +2187,8 @@ def step19(job):
     g3.settings("19-off")
     g3.set_switch(job, label, False, "19-off-switch")
     s = dump()
-    items = [n.text for n in s.nodes if n.pkg == p and n.cy > ui.size()[1] * 0.85 and n.text in
-             (EN["nav_passkeys"], EN["nav_codes"], EN["nav_settings"])]
+    items = [n.text for n in sorted(s.nodes, key=lambda n: n.cx) if n.pkg == p and n.cy > ui.size()[1] * 0.9
+             and n.text in (EN["nav_passkeys"], EN["nav_codes"], EN["nav_settings"])]
     job.ok(items == [EN["nav_passkeys"], EN["nav_settings"]], "182: off, the bar reads Passkeys, Settings", seen=items)
     s, hd = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p)
     s = dump()
@@ -2114,10 +2219,9 @@ def step19(job):
     # 183: shares and links while off.
     clear_pictures(job)
     link = otpauth("G5Off", unique("g5-off-"), SECRET["SHA1"][:24] + "QQQQQQQQ")
-    uri = picture(job, "kk5-off.png", qr.png(link, size=480))
     for what in ("a shared picture", "an otpauth link", "an otpauth-migration link"):
         if what == "a shared picture":
-            mark = share(job, uri, "19-share")
+            mark = share(job, "kk5-off.png", qr.png(link, size=480), "19-share") or job.log.mark("G5 19 no share")
         elif what == "an otpauth link":
             mark = send_link(job, link, "19-link")
         else:

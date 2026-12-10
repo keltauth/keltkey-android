@@ -212,10 +212,14 @@ def to_trash(job, package, name, kind):
                   and re.search(r"(?i)manage", n.desc)]
         need(bool(manage), f"the code {name}'s manage button not found")
         tap(manage[0])
-        s = wait(lambda s: s.has(text=kk.EN["code_delete"], pkg=package), 10, tag=f"{tag}-detail")
+        s = wait(lambda s: s.has(text=kk.EN["code_delete"], pkg=package) or s.has(desc=kk.EN["code_delete"], pkg=package),
+                 10, tag=f"{tag}-detail")
         label = kk.EN["code_delete"]
     need(s is not None, f"the {kind} {name}'s detail screen not found")
-    s, b = ui.scroll_to(text=label, pkg=package)
+    # The top bar's action is an icon with the label as its description; elsewhere it is a text.
+    b = s.first(desc=label, pkg=package)
+    if b is None:
+        s, b = ui.scroll_to(text=label, pkg=package)
     need(b is not None, f"{label} not found for {name}")
     tap(b)
     time.sleep(1)
