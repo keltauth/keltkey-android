@@ -250,7 +250,8 @@ def launcher_icons(job):
     job.ok(d is not None and i is not None, f"the launcher shows {d.label if d else None!r} and {i.label if i else None!r}")
     if i is not None:
         frame = ui.raw_frame()
-        area = (i.cx - ui.dp(38), max(0, i.y1 - ui.dp(76)), i.cx + ui.dp(38), i.y1)
+        # The launcher's item node holds the icon above its label.
+        area = (i.cx - ui.dp(30), i.y1, i.cx + ui.dp(30), i.y1 + (i.y2 - i.y1) * 6 // 10)
         kk.crop(frame, "1-launcher-icon-I", *area)
         cols = ui.region_colours(frame, *area, step=3)
         reds = sum(share for c, share in cols if ui.is_red(c))
@@ -457,6 +458,11 @@ def lock_ui(job, tag):
             typed += 1
             time.sleep(2)
             continue
+        # The picker first offers fingerprint combinations; the plain PIN is behind "Continue without …".
+        plain = [x for x in s.nodes if x.pkg == SETTINGS and re.match(r"(?i)^continue without", x.label.strip())]
+        if plain and not field:
+            tap(plain[0])
+            continue
         pin = [x for x in s.nodes if x.pkg == SETTINGS and re.fullmatch(r"(?i)pin", x.label.strip())]
         if pin and not field:
             tap(pin[0])
@@ -660,10 +666,10 @@ def step9(job):
     fresh_start("9-start")
     s = past_notice(job, "9")
     job.require(is_welcome(s), f"the Welcome page ({screen_name(s)})")
+    heading = box(dump().first(text=EN["warning_heading"], pkg=p))
     s, row, text, cont = to_confirm()
     job.require(row is not None and text is not None, f"the statement's row ({row}, {text})")
-    STATE["en"] = {"row": box(row), "text": box(text), "continue": box(cont),
-                   "heading": box(dump().first(text=EN["warning_heading"], pkg=p))}
+    STATE["en"] = {"row": box(row), "text": box(text), "continue": box(cont), "heading": heading}
     box_x = row.x1 + ui.dp(12)
     for where, x, y in (("the box", box_x, row.cy), ("the label", text.cx, text.cy)):
         before = row.checked
