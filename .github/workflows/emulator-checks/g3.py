@@ -671,8 +671,25 @@ def new_passkey(job, key_, tag):
     name = user(key_)
     with Site(job) as web:
         r = register(job, web, name, None, tag)
-    job.require(r["ok"], f"{tag}: registration of {name}: {r['rec'].get('error') or 'no response'}")
+    job.require(r["ok"], f"{tag}: registration of {name}", seen=r["rec"].get("error") or "no response")
     return r
+
+
+A11Y_TIMEOUT = "accessibility_interactive_ui_timeout_ms"
+
+
+def long_snackbar(job, on):
+    """Android's "Time to take action" (Accessibility timeout) at 30 s, or back as it was: a Snackbar with an action
+    (Show) then lasts 30 s instead of 10 s, so the harness's slow dumps neither miss it on Settings nor take its
+    time-out for a swipe. The setting is Android's, not KeltKey's."""
+    if on:
+        STATE["a11y_timeout"] = sh(f"settings get secure {A11Y_TIMEOUT}").strip()
+        sh(f"settings put secure {A11Y_TIMEOUT} 30000")
+    elif STATE.get("a11y_timeout") in (None, "", "null"):
+        sh(f"settings delete secure {A11Y_TIMEOUT}")
+    else:
+        sh(f"settings put secure {A11Y_TIMEOUT} {STATE['a11y_timeout']}")
+    job.info(f"Time to take action: {sh(f'settings get secure {A11Y_TIMEOUT}').strip()} ms")
 
 
 def with_snackbar(tag):
@@ -749,65 +766,76 @@ def step4(job):
     to_list("4-a-fresh")
     time.sleep(4)
     job.ok(snackbar(dump()) is None, "after the time-out, a fresh start shows no Snackbar")
-    # (b) a swipe ends it
-    new_passkey(job, "c", "4-c")
-    sb = with_snackbar("4-b-list")
-    if job.ok(snackbar(sb) is not None, "a new passkey: the Snackbar again"):
-        sn = snackbar(sb)
-        w, _ = ui.size()
-        sh(f"input swipe {w // 3} {sn.cy} {w - 10} {sn.cy} 200")
-        time.sleep(2)
-        job.ok(snackbar(capture("4-b-swiped")) is None, "a swipe dismisses it")
-        to_list("4-b-fresh")
-        time.sleep(4)
-        job.ok(snackbar(dump()) is None, "after the swipe, a fresh start shows no Snackbar")
-    # (c) Show: the list of missing site icons
-    new_passkey(job, "d", "4-d")
-    mark = job.log.mark("4 show")
-    sb = with_snackbar("4-c-list")
-    job.require(snackbar(sb) is not None, "a new passkey: the Snackbar again")
-    ui.tap_text(sb, text=EN["passkey_icons_show"], pkg=p)
-    s = wait(lambda s: s.has(text=EN["passkey_icons_offer_title"], pkg=p), 10, tag="4-c-offer")
-    job.require(s is not None, "Show opens 'Missing site icons'")
-    n = 1 + sum(1 for k in ("a", "air", "b", "c", "d") if u(k))     # the setup's passkey and the group's so far
-    site_row = s.first(text=kk.fmt(PLURALS["passkey_icons_offer_site"]["other"], SITE, n), pkg=p) \
-        or s.first(regex="^" + re.escape(SITE), pkg=p)
-    job.ok(site_row is not None, f"one ticked row for {SITE} ({site_row.text if site_row else None!r}; "
-                                 f"{n} passkeys without an icon)")
-    texts = kk.texts_of(s, p)
-    job.ok(EN["passkey_icons_offer_body"] in texts, "the text 'Select sites to download from:'")
-    job.info(f"one site only, so no 'All' row: {EN['passkey_icons_offer_all'] in texts}")
-    dl = s.first(text=kk.fmt(EN_RAW["download_count"], 1), pkg=p)
-    job.ok(dl is not None, f"'Download (1)' ({[t for t in texts if t.startswith(EN['download'])]})")
-    job.ok(not favicon_lines(mark), "nothing is fetched before Download")
-    if site_row is not None:
-        box_ = holder(s, site_row, checkable=True) or site_row
-        tap(box_)
-        s = capture("4-c-unticked")
-        b = s.first(text=EN["download"], pkg=p)
-        job.ok(b is not None and not enabled(s, b), f"unticked: 'Download' disabled ({b})")
-        tap(box_)
-        s = capture("4-c-ticked")
-    ui.tap_text(s, text=EN["cancel"], pkg=p)
-    s = capture("4-c-cancelled")
-    job.ok(not s.has(text=EN["passkey_icons_offer_title"], pkg=p) and snackbar(s) is None,
-           "Cancel closes the list; Show ended the Snackbar")
-    for how in ("back", "outside"):
-        s = settings(f"4-c-settings-{how}")
-        s = section(job, "settings_icons_heading", True, f"4-c-icons-{how}")
-        s, show = ui.scroll_to(text=EN["passkey_icons_show"], pkg=p)
-        if not job.ok(show is not None, f"Settings: 'Passkeys without a site icon' with Show ({how})"):
-            break
-        tap(show)
-        s = wait(lambda s: s.has(text=EN["passkey_icons_offer_title"], pkg=p), 10, tag=f"4-c-offer-{how}")
-        if how == "back":
-            key(4)
-        else:
-            tap(*ui.outside())
-        s = capture(f"4-c-closed-{how}")
-        job.ok(not s.has(text=EN["passkey_icons_offer_title"], pkg=p), f"{how} closes the list")
-    job.ok(not favicon_lines(mark), f"Cancel, back and an outside tap download nothing ({short(favicon_lines(mark)[:2])})")
-    settings_snackbar(job)
+    # From (b) on, Android's 'Time to take action' lengthens the Snackbar (long_snackbar).
+    long_snackbar(job, True)
+    try:
+        # (b) a swipe ends it
+        new_passkey(job, "c", "4-c")
+        sb = with_snackbar("4-b-list")
+        if job.ok(snackbar(sb) is not None, "a new passkey: the Snackbar again"):
+            sn = snackbar(sb)
+            w, _ = ui.size()
+            # A second swipe when the emulator missed the first (seen once); the long time-out rules out its end.
+            for k in (1, 2):
+                sh(f"input swipe {w // 3} {sn.cy} {w - 10} {sn.cy} 200")
+                time.sleep(2)
+                left = snackbar(capture(f"4-b-swiped-{k}"))
+                if left is None:
+                    break
+            job.ok(left is None, f"a swipe dismisses it (swipes: {k})")
+            to_list("4-b-fresh")
+            time.sleep(4)
+            job.ok(snackbar(dump()) is None, "after the swipe, a fresh start shows no Snackbar")
+        # (c) Show: the list of missing site icons
+        new_passkey(job, "d", "4-d")
+        mark = job.log.mark("4 show")
+        sb = with_snackbar("4-c-list")
+        job.require(snackbar(sb) is not None, "a new passkey: the Snackbar again")
+        ui.tap_text(sb, text=EN["passkey_icons_show"], pkg=p)
+        s = wait(lambda s: s.has(text=EN["passkey_icons_offer_title"], pkg=p), 10, tag="4-c-offer")
+        job.require(s is not None, "Show opens 'Missing site icons'")
+        n = 1 + sum(1 for k in ("a", "air", "b", "c", "d") if u(k))     # the setup's passkey and the group's so far
+        site_row = s.first(text=kk.fmt(PLURALS["passkey_icons_offer_site"]["other"], SITE, n), pkg=p) \
+            or s.first(regex="^" + re.escape(SITE), pkg=p)
+        job.ok(site_row is not None, f"one ticked row for {SITE} ({site_row.text if site_row else None!r}; "
+                                     f"{n} passkeys without an icon)")
+        texts = kk.texts_of(s, p)
+        job.ok(EN["passkey_icons_offer_body"] in texts, "the text 'Select sites to download from:'")
+        job.info(f"one site only, so no 'All' row: {EN['passkey_icons_offer_all'] in texts}")
+        dl = s.first(text=kk.fmt(EN_RAW["download_count"], 1), pkg=p)
+        job.ok(dl is not None, f"'Download (1)' ({[t for t in texts if t.startswith(EN['download'])]})")
+        job.ok(not favicon_lines(mark), "nothing is fetched before Download")
+        if site_row is not None:
+            box_ = holder(s, site_row, checkable=True) or site_row
+            tap(box_)
+            s = capture("4-c-unticked")
+            b = s.first(text=EN["download"], pkg=p)
+            job.ok(b is not None and not enabled(s, b), f"unticked: 'Download' disabled ({b})")
+            tap(box_)
+            s = capture("4-c-ticked")
+        ui.tap_text(s, text=EN["cancel"], pkg=p)
+        s = capture("4-c-cancelled")
+        job.ok(not s.has(text=EN["passkey_icons_offer_title"], pkg=p) and snackbar(s) is None,
+               "Cancel closes the list; Show ended the Snackbar")
+        for how in ("back", "outside"):
+            s = settings(f"4-c-settings-{how}")
+            s = section(job, "settings_icons_heading", True, f"4-c-icons-{how}")
+            s, show = ui.scroll_to(text=EN["passkey_icons_show"], pkg=p)
+            if not job.ok(show is not None, f"Settings: 'Passkeys without a site icon' with Show ({how})"):
+                break
+            tap(show)
+            s = wait(lambda s: s.has(text=EN["passkey_icons_offer_title"], pkg=p), 10, tag=f"4-c-offer-{how}")
+            if how == "back":
+                key(4)
+            else:
+                tap(*ui.outside())
+            s = capture(f"4-c-closed-{how}")
+            job.ok(not s.has(text=EN["passkey_icons_offer_title"], pkg=p), f"{how} closes the list")
+        job.ok(not favicon_lines(mark),
+               f"Cancel, back and an outside tap download nothing ({short(favicon_lines(mark)[:2])})")
+        settings_snackbar(job)
+    finally:
+        long_snackbar(job, False)
     s, show = ui.scroll_to(text=EN["passkey_icons_show"], pkg=p)
     job.require(show is not None, "Show in Settings")
     tap(show)
@@ -826,7 +854,7 @@ def step4(job):
 def settings_snackbar(job):
     """267's last clause: closing the list from Settings leaves a shown Snackbar until it ends. I stays on its
     Settings tab, Show in view, while Chrome makes a new passkey; brought back to the front without a new start, I
-    shows the Snackbar (10 s) on Settings, where Settings' Show opens the list and back closes it."""
+    shows the Snackbar on Settings (30 s by long_snackbar), where Settings' Show opens the list and back closes it."""
     p = pi()
     s, show = ui.scroll_to(text=EN["passkey_icons_show"], pkg=p)
     _, h = ui.size()
@@ -837,6 +865,7 @@ def settings_snackbar(job):
     new_passkey(job, "sb", "4-sb")
     sh(f"monkey -p {p} -c android.intent.category.LAUNCHER 1")
     s = wait_snackbar(8, tag="4-sb-settings")
+    seen_at = time.time()
     sn = snackbar(s) if s is not None else None
     shows = [n for n in s.nodes if n.pkg == p and n.text == EN["passkey_icons_show"]
              and abs(n.cy - sn.cy) > ui.dp(40)] if sn is not None else []
@@ -851,9 +880,10 @@ def settings_snackbar(job):
     job.ok(not s.has(text=EN["passkey_icons_offer_title"], pkg=p) and snackbar(s) is not None,
            "back closes the list; the Snackbar is still shown",
            seen=f"list {s.has(text=EN['passkey_icons_offer_title'], pkg=p)}, Snackbar {snackbar(s) is not None}")
-    gone = wait(lambda s: snackbar(s) is None, 14, tag="4-sb-ended")
+    gone = wait(lambda s: snackbar(s) is None, 40, tag="4-sb-ended")
     job.ok(gone is not None, "then the Snackbar ends after its time-out")
-    job.info(f"the Snackbar ended {time.time() - closed:.1f} s after the list was closed")
+    job.info(f"the Snackbar ended {time.time() - closed:.1f} s after the list was closed, "
+             f"{time.time() - seen_at:.1f} s after it was first read")
 
 
 def page_texts():
