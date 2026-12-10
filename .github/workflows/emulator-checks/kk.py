@@ -482,16 +482,22 @@ def open_passkey(package, tag, username):
 # ---------------------------------------------------------------- notifications, pictures and the probe
 
 def notifications(package):
-    """The package's posted notifications from `dumpsys notification --noredact`: [{title, text, channel}]."""
+    """The package's posted notifications from `dumpsys notification --noredact`: [{title, text, channel, tag,
+    icon, actions, block}], block being the record's whole dump."""
     out = []
     for block in sh("dumpsys notification --noredact").split("NotificationRecord(")[1:]:
-        if f"pkg={package} " not in block.split("\n", 1)[0]:
+        head = block.split("\n", 1)[0]
+        if f"pkg={package} " not in head:
             continue
         title = re.search(r"android\.title=\S+ \((.*)\)\s*$", block, re.M)
         text = re.search(r"android\.text=\S+ \((.*)\)\s*$", block, re.M)
         channel = re.search(r"channel=(\S+)", block)
+        tag = re.search(r" tag=(\S+)", head)
+        icon = re.search(r"icon=Icon\(([^)]*)\)", block)
+        actions = re.findall(r'^\s*\[\d+\] "([^"]*)"', block, re.M)
         out.append({"title": title.group(1) if title else "", "text": text.group(1) if text else "",
-                    "channel": channel.group(1) if channel else ""})
+                    "channel": channel.group(1) if channel else "", "tag": tag.group(1) if tag else "",
+                    "icon": icon.group(1) if icon else "", "actions": actions, "block": block[:4000]})
     return out
 
 
@@ -520,20 +526,33 @@ def push_picture(job, name, data):
 PROBE_ACTIVITY = "app.keltkey.testapp.probe.MainActivity"
 
 
-def probe_ask(job, probe, keltkey, rp_ids, button="One after another", origin="", tag="probe"):
-    """Fills the probe's fields through its preferences (KeltKey's package, the rpIds, the origin), starts it and taps
-    button; returns the probe's result lines (tag KeltKeyProbe) of this request."""
+def probe_start(job, probe, keltkey, rp_ids, button, origin="", create_rp_id="", credential_id="", tag="probe"):
+    """Fills the probe's fields through its preferences (KeltKey's package, the rpIds, the origin, the create fields)
+    and starts it; the screen with button on it, or None."""
     prefs = ("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
              f'    <string name="keltkey">{keltkey}</string>\n'
              f'    <string name="rp_ids">{chr(10).join(rp_ids)}</string>\n'
-             f'    <string name="origin">{origin}</string>\n</map>\n')
+             f'    <string name="origin">{origin}</string>\n'
+             f'    <string name="create_rp_id">{create_rp_id}</string>\n'
+             f'    <string name="credential_id">{credential_id}</string>\n</map>\n')
     b64 = base64.b64encode(prefs.encode()).decode()
     sh(f"am force-stop {probe}")
     sh(f"echo {b64} | base64 -d | run-as {probe} sh -c 'mkdir -p shared_prefs && cat > shared_prefs/probe.xml'")
     sh(f"am start -W -n {probe}/{PROBE_ACTIVITY}")
     s = wait(lambda s: s.has(regex=rf"(?i)^{re.escape(button)}$", pkg=probe), 20, tag=f"{tag}-probe")
     if s is None:
-        job.info(f"{tag}: the probe's button {button!r} not found")
+        s, _ = ui.scroll_to(regex=rf"(?i)^{re.escape(button)}$", pkg=probe)
+        if not s.has(regex=rf"(?i)^{re.escape(button)}$", pkg=probe):
+            job.info(f"{tag}: the probe's button {button!r} not found")
+            return None
+    return s
+
+
+def probe_ask(job, probe, keltkey, rp_ids, button="One after another", origin="", tag="probe"):
+    """Fills the probe's fields through its preferences (KeltKey's package, the rpIds, the origin), starts it and taps
+    button; returns the probe's result lines (tag KeltKeyProbe) of this request."""
+    s = probe_start(job, probe, keltkey, rp_ids, button, origin, tag=tag)
+    if s is None:
         return []
     fields = [n.text for n in s.nodes if n.pkg == probe and n.cls.endswith("EditText")]
     job.info(f"{tag}: probe fields {fields[:3]}")
@@ -672,20 +691,23 @@ class Web:
         self.package = package
         self.cdp = None
 
-    def open(self):
-        if not site_answers():
-            raise SiteUnavailable("webauthn.io does not answer")
+    def open(self, url=WEBAUTHN_IO, ready=r"^Register$"):
+        """Chrome on url, past its first-run screens until a node matching ready shows (webauthn.io's Register by
+        default; for another page, a text of it), connected through DevTools."""
+        host = re.sub(r"^https://([^/]+).*", r"\1", url)
+        if not site_answers(url):
+            raise SiteUnavailable(f"{host} does not answer")
         sh(f"am set-debug-app --persistent {CHROME}")
         sh("echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-signin-promo' > /data/local/tmp/chrome-command-line")
         sh(f"am force-stop {CHROME}")
-        sh(f"am start -a android.intent.action.VIEW -d {WEBAUTHN_IO} -p {CHROME}")
+        sh(f"am start -a android.intent.action.VIEW -d {url} -p {CHROME}")
         time.sleep(5)
         n = 0
         end = time.time() + 120
         while time.time() < end:
             s = dump()
             n += 1
-            if s.has(regex=r"^Register$", pkg=CHROME):
+            if ready is not None and s.has(regex=ready, pkg=CHROME):
                 break
             fre = [x for x in s.nodes if x.pkg == CHROME and re.fullmatch(
                 r"(?i)use without an account|accept & continue|accept and continue|no thanks|no, thanks|not now|skip|got it|continue|done|ok|dismiss|close|no thanks, use chrome",
@@ -694,17 +716,33 @@ class Web:
                 capture(f"chrome-fre-{n:02d}")
                 tap(fre[0])
                 continue
+            if ready is None and s.has(cls="EditText", pkg=CHROME) and self.page_loaded(host):
+                break
             if n % 6 == 0:
                 capture(f"chrome-wait-{n:02d}")
-                sh(f"am start -a android.intent.action.VIEW -d {WEBAUTHN_IO} -p {CHROME}")
+                sh(f"am start -a android.intent.action.VIEW -d {url} -p {CHROME}")
             time.sleep(2)
-        capture("chrome-webauthn-io")
+        capture("chrome-" + host.replace(".", "-"))
+        self.host = host
         self.connect()
 
+    @staticmethod
+    def page_loaded(host):
+        """Whether Chrome's DevTools lists a page of host."""
+        try:
+            cdp, _ = ui.chrome_page(host)
+        except Exception:
+            return False
+        if cdp is None:
+            return False
+        cdp.close()
+        return True
+
     def connect(self):
+        host = getattr(self, "host", "webauthn.io")
         for _ in range(10):
             try:
-                cdp, page = ui.chrome_page("webauthn.io")
+                cdp, page = ui.chrome_page(host)
                 if cdp is not None:
                     self.cdp = cdp
                     break
@@ -713,7 +751,7 @@ class Web:
                 self.job.info(f"DevTools connect: {e}")
             time.sleep(3)
         if self.cdp is None:
-            raise RuntimeError("no DevTools page for webauthn.io")
+            raise RuntimeError(f"no DevTools page for {host}")
         self.cdp.call("Page.enable")
         self.cdp.call("Page.addScriptToEvaluateOnNewDocument", source=WRAP)
         self.job.info(f"wrapper: {self.cdp.eval(WRAP)}; user agent: {self.cdp.eval('navigator.userAgent')}")

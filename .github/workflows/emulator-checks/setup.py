@@ -9,6 +9,8 @@ Options, applied in this order:
 - accept: I started and taken past its notice, the Welcome page and the setup step to its start view;
 - probe: the probe installed (copies: further apks.json names such as "probe-2");
 - passkeys: on API 37, that many passkeys registered on webauthn.io through I in Chrome (fact F9);
+- sites: on API 37, one passkey through I for each of these further rpIds: Chrome opens the site's start page and
+  the page makes the create call through DevTools, so the site's server takes no part;
 - rename: how many of those passkeys get a custom name; trash: how many go to the trash (the last ones);
 - codes: that many typed TOTP codes; trash_codes: how many of those go to the trash;
 - talkback: TalkBack turned on with verbose logging (F1).
@@ -40,7 +42,7 @@ def need(cond, reason):
 def run(job, options):
     """Applies options (a dict as READY) to the emulator; SetupFailed names the part that failed."""
     unknown = set(options) - {"install", "lock", "fingerprint", "notifications", "provider", "accept", "probe", "copies",
-                              "passkeys", "rename", "trash", "codes", "trash_codes", "talkback"}
+                              "passkeys", "sites", "rename", "trash", "codes", "trash_codes", "talkback"}
     need(not unknown, f"unknown setup options {sorted(unknown)}")
     kk.prepare(job)
     i = kk.pkg("I")
@@ -71,6 +73,8 @@ def run(job, options):
     users = []
     if options.get("passkeys") and job.api == 37:
         users = passkeys(job, options["passkeys"])
+    if options.get("sites") and job.api == 37:
+        sites(job, options["sites"])
     for user in users[:options.get("rename", 0)]:
         rename(job, i, user)
     for user in users[len(users) - options.get("trash", 0):] if options.get("trash") else []:
@@ -89,6 +93,8 @@ def run(job, options):
 
 
 ATTEMPTS = 3
+# rpId -> [(account name, credential id)] of the passkeys the setup registered.
+CREDENTIALS = {}
 
 
 def passkeys(job, count):
@@ -122,6 +128,7 @@ def passkeys(job, count):
                      f"{'yes' if rec and rec.get('attestationObject') else error or 'none'}, webauthn.io: {answer}; "
                      f"sheet: {steps}")
             if done:
+                CREDENTIALS.setdefault("webauthn.io", []).append((user, rec.get("id")))
                 break
             web.close()
             time.sleep(20)
@@ -135,6 +142,38 @@ def passkeys(job, count):
     web.close()
     sh(f"am force-stop {kk.CHROME}")
     return users
+
+
+def sites(job, rp_ids):
+    """One passkey through I for each rpId, made by the site's start page in Chrome (the create call through
+    DevTools); a site that does not answer fails the setup as site unavailable."""
+    label = kk.apks()["I"]["label"]
+    for rp in rp_ids:
+        done, error = False, ""
+        for attempt in range(1, ATTEMPTS + 1):
+            user = f"kk-site{rp_ids.index(rp) + 1}-{RUN[-6:]}" + (f"-{attempt}" if attempt > 1 else "")
+            job.used(user)
+            web = kk.Web(job, label, kk.pkg("I"))
+            try:
+                web.open(f"https://{rp}/", ready=None)
+                rec, steps, offered = web.create(rp, user, f"setup-site-{rp}-{attempt}")
+            except SiteUnavailable as e:
+                raise SetupFailed(f"site unavailable: {e}") from None
+            except RuntimeError as e:
+                job.info(f"passkey for {rp}, attempt {attempt}: {e}")
+                rec, steps = None, []
+            finally:
+                web.close()
+                sh(f"am force-stop {kk.CHROME}")
+            error = (rec or {}).get("error") or ""
+            done = bool(rec and rec.get("attestationObject"))
+            job.info(f"passkey for {rp}, attempt {attempt}: {'created' if done else error or 'no response'}; "
+                     f"sheet {steps}")
+            if done:
+                CREDENTIALS.setdefault(rp, []).append((user, rec.get("id")))
+                break
+            time.sleep(15)
+        need(done, f"no passkey for {rp} after {ATTEMPTS} attempts: {error}")
 
 
 def rename(job, package, user):
