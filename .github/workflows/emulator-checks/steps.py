@@ -77,7 +77,7 @@ class Job:
     # ------------------------------------------------ observations
 
     def _observe(self, ok, text, seen=None, error=False):
-        if seen is not None:
+        if seen is not None and not ok:
             text = f"{text}; seen {seen}"
         print(f"[{self.group} API {self.api} {self.current['step'] if self.current else 'setup'}] "
               f"{'ok' if ok else 'FAILED'}: {text}", flush=True)
@@ -90,8 +90,8 @@ class Job:
             self.setup_log.append(entry)
 
     def ok(self, cond, text, seen=None):
-        """Records an observation: text states what the check expects, seen (when given) what was observed. A false
-        one fails the step, which goes on."""
+        """Records an observation: text states what the check expects, seen (when given) what was observed, added to
+        the text only when the observation fails. A false one fails the step, which goes on."""
         self._observe(cond, text, seen)
         return bool(cond)
 

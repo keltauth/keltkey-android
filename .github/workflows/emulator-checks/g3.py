@@ -5,7 +5,7 @@ the Snackbar checks use the registrations of this group as they come. Where a ch
 keys are in software (design §3).
 
 Passkeys of the group, by STATE key: "a" (step 2, renamed in step 10), "air" (step 3, made in airplane mode),
-"b", "c", "d" (step 4), "e" (step 7), "f", "g" (step 8). Steps 4 and 11 download webauthn.io's icon, so the
+"b", "c", "d", "sb" (step 4), "e" (step 7), "f", "g" (step 8). Steps 4 and 11 download webauthn.io's icon, so the
 passkeys registered after step 4 (e, f, g) start without one.
 """
 
@@ -807,6 +807,7 @@ def step4(job):
         s = capture(f"4-c-closed-{how}")
         job.ok(not s.has(text=EN["passkey_icons_offer_title"], pkg=p), f"{how} closes the list")
     job.ok(not favicon_lines(mark), f"Cancel, back and an outside tap download nothing ({short(favicon_lines(mark)[:2])})")
+    settings_snackbar(job)
     s, show = ui.scroll_to(text=EN["passkey_icons_show"], pkg=p)
     job.require(show is not None, "Show in Settings")
     tap(show)
@@ -820,8 +821,39 @@ def step4(job):
     if rr is not None:
         b = list_chip_box(s, rr)
         job.info(f"after the download, {u('d')}'s chip has {reds(b) if b else '?'} red pixels")
-    section_note = "the Snackbar while the list is closed from Settings is not observed"
-    job.info(section_note)
+
+
+def settings_snackbar(job):
+    """267's last clause: closing the list from Settings leaves a shown Snackbar until it ends. I stays on its
+    Settings tab, Show in view, while Chrome makes a new passkey; brought back to the front without a new start, I
+    shows the Snackbar (10 s) on Settings, where Settings' Show opens the list and back closes it."""
+    p = pi()
+    s, show = ui.scroll_to(text=EN["passkey_icons_show"], pkg=p)
+    _, h = ui.size()
+    if show is not None and show.cy > h * 0.55:          # above the Snackbar's place at the bottom
+        ui.swipe_up(0.25)
+        s, show = ui.scroll_to(text=EN["passkey_icons_show"], pkg=p)
+    job.require(show is not None, "Settings' Show in view before the new passkey")
+    new_passkey(job, "sb", "4-sb")
+    sh(f"monkey -p {p} -c android.intent.category.LAUNCHER 1")
+    s = wait_snackbar(8, tag="4-sb-settings")
+    sn = snackbar(s) if s is not None else None
+    shows = [n for n in s.nodes if n.pkg == p and n.text == EN["passkey_icons_show"]
+             and abs(n.cy - sn.cy) > ui.dp(40)] if sn is not None else []
+    job.require(sn is not None and shows, "back in front, the Snackbar shows on the Settings tab, beside its Show",
+                seen=f"Snackbar {sn is not None}, Settings' Show {len(shows)}")
+    tap(shows[0])
+    s = wait(lambda s: s.has(text=EN["passkey_icons_offer_title"], pkg=p), 6, tag="4-sb-offer")
+    job.require(s is not None, "Settings' Show opens 'Missing site icons' while the Snackbar shows")
+    key(4)
+    closed = time.time()
+    s = capture("4-sb-closed")
+    job.ok(not s.has(text=EN["passkey_icons_offer_title"], pkg=p) and snackbar(s) is not None,
+           "back closes the list; the Snackbar is still shown",
+           seen=f"list {s.has(text=EN['passkey_icons_offer_title'], pkg=p)}, Snackbar {snackbar(s) is not None}")
+    gone = wait(lambda s: snackbar(s) is None, 14, tag="4-sb-ended")
+    job.ok(gone is not None, "then the Snackbar ends after its time-out")
+    job.info(f"the Snackbar ended {time.time() - closed:.1f} s after the list was closed")
 
 
 def page_texts():
