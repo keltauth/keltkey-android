@@ -89,7 +89,7 @@ def ask(job, rp_ids, tag, name="probe", button="One after another", origin="", c
         f, now = top_band()
         d = g3.differs(before, now)
         shares.append(round(d, 2))
-        if d > 0.08:
+        if d > 0.02:
             popup = True
             ui.screenshot(f"{tag}-popup")
             break
@@ -144,8 +144,19 @@ def notified(job, name, n, what):
 # ---------------------------------------------------------------- the shade and the Check dialog
 
 def shade(tag):
+    """The notification shade, with KeltKey's notification group expanded so each notification is its own row."""
     sh("cmd statusbar expand-notifications")
     time.sleep(2)
+    s = dump()
+    heads = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and n.rid.endswith("app_name_text") and n.text == kk.label("I")]
+    for h in heads:
+        exp = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and n.rid.endswith("expand_button") and n.desc == "Expand"
+               and abs(n.cy - h.cy) < ui.dp(40)]
+        nums = [n for n in s.nodes if n.rid.endswith("expand_button_number") and n.text and abs(n.cy - h.cy) < ui.dp(40)]
+        if exp and nums:
+            tap(exp[0])
+            time.sleep(1.5)
+            break
     return capture(tag)
 
 
@@ -334,10 +345,15 @@ def assetlinks(job):
     once."""
     if "assetlinks" not in STATE:
         out = {}
+        import urllib.request
+
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **kw):
+                return None                 # KeltKey counts a redirect as a failed download
+        opener = urllib.request.build_opener(NoRedirect)
         for rp in dict.fromkeys(HELD + CANDIDATES):
             try:
-                import urllib.request
-                with urllib.request.urlopen(f"https://{rp}/.well-known/assetlinks.json", timeout=15) as r:
+                with opener.open(f"https://{rp}/.well-known/assetlinks.json", timeout=15) as r:
                     out[rp] = r.status
             except Exception as e:
                 out[rp] = getattr(e, "code", type(e).__name__)
@@ -563,7 +579,7 @@ def step6(job):
         time.sleep(1)
     for _ in range(10):
         _, now = top_band()
-        if g3.differs(band, now) > 0.08:
+        if g3.differs(band, now) > 0.02:
             popup = True
             ui.screenshot("6-popup")
             break
@@ -617,9 +633,11 @@ def step7(job):
     s = shade("7-shade")
     mine = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and want[:40] in n.text]
     if mine:
+        before = ui.focus()
         tap(mine[0])
         time.sleep(2)
-        job.ok(ui.top_package() != p, f"a tap opens nothing ({ui.top_package()})")
+        after = ui.focus()
+        job.ok(p not in after or p in before, f"a tap opens nothing ({after})")
         s = shade("7-shade-again")
         mine = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and want[:40] in n.text]
     if mine:
@@ -653,10 +671,12 @@ def step9(job):
     """324: create in the probe: the prompt title, the download, the refusal, the key deleted; also with an
     excluded passkey (API 37)."""
     links = assetlinks(job)
-    rp = next((x for x in HELD if links.get(x) == 200), HELD[0])
-    job.info(f"create for {rp} (assetlinks.json {links.get(rp)})")
+    rp = next((x for x in HELD + CANDIDATES if links.get(x) == 200), HELD[0])
+    job.info(f"create for {rp}: its assetlinks.json answers {links.get(rp)} (a site whose list KeltKey can read)")
     rows = passkey_rows()
     excluded = [c for c in setup.CREDENTIALS.get(rp, []) if c[1]] if job.api == 37 else []
+    if job.api == 37 and not excluded:
+        job.ok(False, f"KeltKey holds no passkey for {rp}, so the request with an excluded passkey cannot be sent")
     for cred in [""] + ([excluded[0][1]] if excluded else []):
         what = "with an excluded passkey" if cred else "plain"
         seen = create(job, rp, f"9-{'excluded' if cred else 'plain'}", credential_id=cred)
@@ -692,14 +712,8 @@ def step10(job):
         late = job.log.lines(STATE["mark"])
         job.ok(bool(grep(late, r"Authenticator: key of an unfinished registration deleted"))
                and not grep(late, r"Authenticator: registered "), "nothing is created, also later; the key is deleted")
-        if job.api == 37:
-            seen = sign_in(job, HELD[0], "10-signin-cancel", cancel_download=True)
-            job.ok(seen["downloading"] and seen["cancelled"], "sign-in: Cancel while downloading")
-            time.sleep(10)
-            late = probe_lines(STATE["mark"])
-            job.ok(any(re.match(rf"sign-in {re.escape(HELD[0])}: error", ln) for ln in late)
-                   and not any(re.match(rf"sign-in {re.escape(HELD[0])}: ok", ln) for ln in late),
-                   f"sign-in signs nothing, also later ({late})")
+        job.info("a sign-in with a download needs an app a site's list names: Android's sheet shows the probe no "
+                 "KeltKey entry, so the download is cancelled on create only")
     finally:
         g3.throttle(job, False)
     job.ok(passkey_rows() == rows, "no passkey was created")
@@ -710,6 +724,35 @@ def occupiers():
                   key=lambda n: int(n.split("-")[1]) if "-" in n else 1)
 
 
+def start_occupiers(job, names):
+    """Starts every occupier copy (TEE) with a start delay that makes them all open their operation at one time,
+    about 25 s after the last start; (log mark, that time). The copies share one layout, so the positions come from
+    the first copy's screen."""
+    mark = job.log.mark("11 occupiers")
+    first = kk.pkg(names[0])
+    sh(f"am start -W -n {first}/app.keltkey.testapp.slots.MainActivity")
+    s = wait(lambda s: s.has(regex=r"(?i)^start$", pkg=first), 15, tag="11-occupier")
+    job.require(s is not None, "the occupier's Start button")
+    tee = s.first(text="TEE", pkg=first)
+    field = s.first(cls="EditText", pkg=first)
+    start = s.first(regex=r"(?i)^start$", pkg=first)
+    target = time.time() + 6 * len(names) + 25
+    for n in names:
+        if n != names[0]:
+            sh(f"am start -W -n {kk.pkg(n)}/app.keltkey.testapp.slots.MainActivity")
+            time.sleep(1)
+        sh(f"input tap {tee.cx} {tee.cy}")
+        sh(f"input tap {field.cx} {field.cy}")
+        sh("input keyevent 123 67 67 67 67")
+        sh(f"input text {max(5, int(target - time.time()))}")
+        sh(f"input tap {start.cx} {start.cy}")
+        time.sleep(0.5)
+    capture("11-occupiers-started")
+    waiting = grep(job.log.lines(mark, tag="KeltKeySlots"), r"waiting")
+    job.info(f"{len(waiting)} of {len(names)} occupier copies wait: {short(waiting[:2])}")
+    return mark, target
+
+
 def step11(job):
     """325 (trial, M11): the occupier copies open their operations while KeltKey's create prompt is shown; whether
     keystore2 prunes KeltKey's operation (F6), and the prompt then shown again."""
@@ -718,48 +761,37 @@ def step11(job):
         ok, out = kk.install(n)
         job.require(ok, f"install {n}: {out}")
     job.info(f"{len(names)} occupier copies installed")
-    target = time.time() + 30 + 5 * len(names)
-    mark = job.log.mark("11 occupiers")
-    for n in names:
-        p = kk.pkg(n)
-        sh(f"am start -W -n {p}/app.keltkey.testapp.slots.MainActivity")
-        s = wait(lambda s: s.has(text="Start", pkg=p), 10)
-        if s is None:
-            continue
-        ui.tap_text(s, text="TEE", pkg=p)
-        field = s.first(cls="EditText", pkg=p)
-        tap(field)
-        for _ in range(4):
-            key(67)
-        ui.type_text(str(max(5, int(target - time.time()))))
-        kk.hide_ime()
-        ui.tap_text(dump(), text="Start", pkg=p)
-    holding = []
     user = f"kk-g4slots-{kk.RUN_ID[-6:]}"
     job.used(user)
+    holding, prompts, answered = [], [], 0
     with g3.Site(job) as web:
         web.home()
         web.set_form(user, None)
+        mark, target = start_occupiers(job, names)
+        sh(f"monkey -p {kk.CHROME} -c android.intent.category.LAUNCHER 1")
+        time.sleep(3)
         since = int(time.time() * 1000) - 5000
         web.press("Register", "11", "register-button")
-        prompts = []
+        shown = False
         end = time.time() + 240
-        answered = 0
         while time.time() < end:
             s = dump()
             title = kk.prompt_title(s)
             holding = grep(job.log.lines(mark, tag="KeltKeySlots"), r"holding one operation|failed on")
             if title:
-                if not prompts or answered:
+                if not shown:
                     prompts.append(title)
                     capture(f"11-prompt-{len(prompts)}")
+                    shown = True
                 if answered == 0 and len(holding) < len(names) and time.time() < target + 25:
                     time.sleep(2)
                     continue
                 ui.answer_prompt(None)
                 answered += 1
+                shown = False
                 time.sleep(2)
                 continue
+            shown = False
             other = [n for n in s.nodes if n.pkg not in (kk.CHROME, kk.SYSTEMUI, "")]
             if other:
                 ent = [n for n in other if kk.label("I") in n.label]
@@ -784,9 +816,9 @@ def step11(job):
              f"response {rec.get('error') or ('ok' if rec.get('attestationObject') else 'none')}")
     for n in names:
         sh(f"am force-stop {kk.pkg(n)}")
-    evidence = (f"{len(held)} of {len(names)} occupier copies held a TEE operation while KeltKey's prompt was shown; "
-                f"KeltKey logged {'operation pruned; prompting again' if pruned else 'no pruned operation'}; "
-                f"prompts {len(prompts)}")
+    evidence = (f"{len(held)} of {len(names)} occupier copies held a TEE operation and {len(failed)} failed while "
+                f"KeltKey's create prompt was shown; KeltKey logged "
+                f"{'operation pruned; prompting again' if pruned else 'no pruned operation'}; prompts {len(prompts)}")
     job.feasible("F6", lambda: (bool(pruned), evidence))
     job.ok(len(prompts) == 2 and prompts[0] == prompts[1], f"the same prompt again: {prompts}")
     job.ok(bool(rec.get("attestationObject")), f"then the passkey is created ({rec.get('error') or 'ok'})")
