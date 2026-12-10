@@ -75,5 +75,10 @@ done
 [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
 "$adb" shell getprop ro.build.fingerprint | tee -a "$EVIDENCE/image.txt"
 "$adb" shell getprop ro.build.version.sdk | tee -a "$EVIDENCE/image.txt"
+if [ "${#camera[@]}" -gt 0 ]; then
+  grep -i -E "camera|imagefile" "$EVIDENCE/emulator.log" | head -n 20 | tee -a "$EVIDENCE/image.txt" || true
+  "$adb" shell dumpsys media.camera | grep -i -E "number of camera|camera id|facing|device version" | head -n 12 \
+    | tee -a "$EVIDENCE/image.txt" || true
+fi
 # Let the launcher and Play services settle.
 sleep 30

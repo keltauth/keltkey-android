@@ -38,8 +38,13 @@ def app():
 
 
 def T(name, *args, texts=EN):
-    raw = (kk.EN_RAW if texts is EN else kk.AR_RAW)[name]
-    return norm(kk.fmt(raw, *args) if args else texts[name])
+    raw = (kk.EN_RAW if texts is EN else kk.AR_RAW).get(name, kk.EN_RAW[name])
+    return norm(kk.fmt(raw, *args) if args else txt(texts, name))
+
+
+def txt(texts, name):
+    """A text of texts; the product name and other untranslated strings come from English."""
+    return texts.get(name, EN[name])
 
 
 def prefix(name, n=30, texts=EN, *args):
@@ -77,7 +82,7 @@ def selected_nav(s, texts=EN):
 def is_info(s, texts=EN):
     p = pi()
     return s.has(desc=texts["back"], pkg=p) and any(s.has(text=texts[t], pkg=p) for t in ("nav_passkeys", "nav_codes")) \
-        and s.has(text=texts["product_name"], pkg=p) and not nav_items(s, texts)
+        and s.has(text=txt(texts, "product_name"), pkg=p) and not nav_items(s, texts)
 
 
 def info_tab(s, texts=EN):
@@ -85,18 +90,18 @@ def info_tab(s, texts=EN):
     p = pi()
     _, h = ui.size()
     for name in ("product_name", "nav_passkeys", "nav_codes"):
-        for n in s.find(text=texts[name], pkg=p):
+        for n in s.find(text=txt(texts, name), pkg=p):
             if n.cy > h * 0.3:
                 continue                    # a heading in the content, not the tab
             holders = [x for x in s.nodes if x.pkg == p and x.x1 <= n.cx <= x.x2 and x.y1 <= n.cy <= x.y2 and x.selected]
             if holders or n.selected:
-                return texts[name]
+                return txt(texts, name)
     return None
 
 
 def tab_node(s, name, texts=EN):
     _, h = ui.size()
-    c = [n for n in s.find(text=texts[name], pkg=pi()) if n.cy < h * 0.3]
+    c = [n for n in s.find(text=txt(texts, name), pkg=pi()) if n.cy < h * 0.3]
     return c[0] if c else None
 
 
@@ -118,11 +123,17 @@ def top_bar(job, s, tag):
            seen=f"{len(titles)} titles, {len(info)} (i) buttons")
 
 
+def is_link(c):
+    """The link's primary colour (a blue) or its anti-aliased edge, not the body text's grey."""
+    r, g, b = c
+    return b >= r + 30 and b >= g + 15
+
+
 def link_point(s, text_node):
-    """The centre of the primary-coloured (link) pixels inside a text node, or None."""
+    """The centre of the link-coloured pixels inside a text node, or None."""
     frame = ui.raw_frame()
     pts = [(x, y) for y in range(text_node.y1, text_node.y2, 2) for x in range(text_node.x1, text_node.x2, 2)
-           if ui.is_primary(ui.pixel(frame, x, y))]
+           if is_link(ui.pixel(frame, x, y))]
     if len(pts) < 6:
         return None
     # The link's last line: the lowest band of link pixels.
@@ -134,6 +145,13 @@ def link_point(s, text_node):
 def tap_link(job, s, text_name, tag, *args):
     """Taps the link inside the text of text_name (its link pixels, or a clickable child node with the link text)."""
     s, n = ui.scroll_to(regex=prefix(text_name, 30, EN, *args), pkg=pi())
+    _, h = ui.size()
+    for _ in range(3):
+        if n is None or n.y2 < h * 0.8:
+            break
+        ui.swipe_up(0.25)                   # the whole text above the bottom edge, so its link is drawn
+        s = dump()
+        n = s.first(regex=prefix(text_name, 30, EN, *args), pkg=pi())
     if n is None:
         return job.ok(False, f"{tag}: the text {T(text_name, *args)[:40]!r}")
     pt = link_point(s, n)
@@ -555,18 +573,18 @@ def step4(job):
         after = dump()
         job.ok(kk.texts_of(after, p) == before and ui.top_package() == p, "409: a tap on a row opens nothing")
     retest = s.first(text=EN["hardware_retest"], pkg=p)
-    holder = g3.holder(s, retest) if retest else None
-    job.ok(retest is not None and (holder or retest).enabled, "225: Retest enabled with TOTP codes on")
-    job.ok(holder is not None and holder.desc == EN["hardware_retest_a11y"] or
-           (retest is not None and EN["hardware_retest_a11y"] in (retest.desc, (holder.desc if holder else ""))),
+    button = s.first(desc=EN["hardware_retest_a11y"], pkg=p)
+    job.ok(retest is not None and (button or retest).enabled, "225: Retest enabled with TOTP codes on")
+    job.ok(button is not None and retest is not None and button.x1 <= retest.cx <= button.x2
+           and button.y1 <= retest.cy <= button.y2,
            f"212: Retest's label for TalkBack {EN['hardware_retest_a11y']!r}",
-           seen=(holder.desc if holder else None, retest.desc if retest else None))
+           seen=[n.desc for n in s.nodes if n.pkg == p and n.desc][-6:])
     # TOTP codes off: Retest stays enabled.
     g3.settings("4-totp")
     g3.set_switch(job, T("settings_totp_toggle", EN["product_name"]), False, "4-totp-off")
     s = to_hardware("4-hardware-off")
-    r = s.first(text=EN["hardware_retest"], pkg=p)
-    job.ok(r is not None and (g3.holder(s, r) or r).enabled, "225: Retest enabled with TOTP codes off")
+    r = s.first(desc=EN["hardware_retest_a11y"], pkg=p) or s.first(text=EN["hardware_retest"], pkg=p)
+    job.ok(r is not None and r.enabled, "225: Retest enabled with TOTP codes off")
     g3.settings("4-totp-on")
     g3.set_switch(job, T("settings_totp_toggle", EN["product_name"]), True, "4-totp-on")
     # 212: Retest.
@@ -584,8 +602,8 @@ def step4(job):
             for t in texts:
                 if EN["hardware_state_testing"] in t or EN["hardware_state_unknown"] in t:
                     states.add(t)
-        r2 = s.first(text=EN["hardware_retest"], pkg=p)
-        disabled = disabled or (r2 is not None and not (g3.holder(s, r2) or r2).enabled)
+        r2 = s.first(desc=EN["hardware_retest_a11y"], pkg=p) or s.first(text=EN["hardware_retest"], pkg=p)
+        disabled = disabled or (r2 is not None and not r2.enabled)
         banner = banner or s.has(regex=banner_re, pkg=p)
         if k == 0:
             capture("4-testing")
@@ -645,7 +663,7 @@ def layout(job, texts, tag):
     time.sleep(1)
     s = capture(f"{tag}-settings")
     for name in ("settings_provider_heading", "attestation_heading"):
-        out[name] = bounds(s.first(text=texts[name], pkg=p))
+        out[name] = bounds(s.first(text=txt(texts, name), pkg=p))
     s, t = ui.scroll_to(text=texts["attestation_toggle"], pkg=p)
     sw = [n for n in s.nodes if n.pkg == p and n.cls.endswith("Switch")] if t is not None else []
     h = g3.holder(s, t, checkable=True) if t is not None else None

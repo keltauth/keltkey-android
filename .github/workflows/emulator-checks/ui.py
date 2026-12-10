@@ -34,7 +34,10 @@ def sh(cmd, check=False, timeout=120):
 
 
 def path(*parts):
-    p = os.path.join(EVIDENCE, *parts)
+    # The artifact upload refuses names with : < > | * ? " and line breaks; a tag may come from a link.
+    *folders, name = parts
+    name = re.sub(r'[\\/:<>|*?"\r\n]', "-", name)
+    p = os.path.join(EVIDENCE, *folders, name)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     return p
 
