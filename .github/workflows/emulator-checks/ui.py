@@ -359,6 +359,8 @@ def top_package():
 def raw_frame():
     """(width, height, bytes RGBA) from `screencap` without -p."""
     data = adb("exec-out", "screencap", binary=True, check=False)
+    if len(data) < 12:
+        return 0, 0, b""                    # Android 14 gives no frame at all while a secure window shows
     w, h, fmt = struct.unpack_from("<III", data, 0)
     header = len(data) - w * h * 4
     return w, h, data[header:]
@@ -453,6 +455,19 @@ def answer_prompt(tag=None, timeout=40, use_finger=True):
         sysn = [n for n in s.nodes if n.pkg == "com.android.systemui"]
         prompt = [n for n in sysn if re.search(r"(?i)fingerprint|sensor|use pin|screen lock|enter your pin|biometric", n.label)]
         pin = [n for n in sysn if n.password or "lockPassword" in n.rid or n.cls.endswith("EditText")]
+        # Android 17's PIN view of the prompt: a digit pad without a text field.
+        pad = {n.text: n for n in sysn if len(n.text) == 1 and n.text.isdigit()}
+        if len(pad) == 10 and not pin:
+            if tag:
+                capture(tag)
+                tag = None
+            for d in PIN:
+                tap(pad[d])
+            enter = [n for n in sysn if n.desc == "Enter" or n.text == "Enter"]
+            tap(enter[0]) if enter else key(66)
+            how = "pin"
+            time.sleep(2)
+            continue
         if not prompt and not pin:
             if how:
                 return how

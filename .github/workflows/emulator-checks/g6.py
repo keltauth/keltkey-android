@@ -80,9 +80,11 @@ def selected_nav(s, texts=EN):
 
 
 def is_info(s, texts=EN):
+    """The Info page: the back arrow and its three tabs at the top (its content may show the headings Passkeys and
+    Codes low on the screen, where the navigation bar would be)."""
     p = pi()
-    return s.has(desc=texts["back"], pkg=p) and any(s.has(text=texts[t], pkg=p) for t in ("nav_passkeys", "nav_codes")) \
-        and s.has(text=txt(texts, "product_name"), pkg=p) and not nav_items(s, texts)
+    return s.has(desc=texts["back"], pkg=p) and all(tab_node(s, t, texts) is not None
+                                                     for t in ("product_name", "nav_passkeys", "nav_codes"))
 
 
 def info_tab(s, texts=EN):
@@ -659,7 +661,7 @@ def layout(job, texts, tag):
     p = pi()
     out = {}
     g3.main(f"{tag}-main")
-    g3.nav("nav_settings")
+    kk.nav(p, "^" + re.escape(texts["nav_settings"]) + "$")
     time.sleep(1)
     s = capture(f"{tag}-settings")
     for name in ("settings_provider_heading", "attestation_heading"):
