@@ -425,8 +425,11 @@ def expanded(name, texts=EN):
 def toggle(name, texts=EN):
     s, n = header(name, texts)
     if n is not None:
+        time.sleep(0.8)                     # a tap during a scroll's fling only stops it
+        s = dump()
+        n = s.first(text=texts[name], pkg=pi()) or n
         tap(g3.holder(s, n) or n)
-        time.sleep(1)
+        time.sleep(1.5)
     return n is not None
 
 
@@ -495,6 +498,7 @@ def step3(job):
             job.ok(c is not None, f"{EN[name]}: its control shows while expanded")
         toggle(name)
         job.ok(not expanded(name), f"{EN[name]}: a second tap collapses it")
+        capture(f"3-{name}-collapsed")
     for state in ("enabled", "disabled"):
         (kk.enable_provider if state == "enabled" else kk.disable_provider)(job, p)
         provider_block(job, f"3-{state}", state)
