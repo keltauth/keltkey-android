@@ -11,6 +11,7 @@ import re
 import subprocess
 import threading
 import time
+import traceback
 import urllib.parse
 
 import g3
@@ -863,12 +864,34 @@ def step3_bars(job, names):
 
 
 def chrome_clipboard(job, tag, write=None):
-    """The clipboard read (or, with write, set) by Chrome, another app, through its DevTools socket over adb: Chrome
-    in front on webauthn.io, navigator.clipboard with Chrome's permission prompt answered. (text or None, note)."""
+    """The clipboard read (or, with write, set) by Chrome, another app, through its DevTools socket over adb (F5),
+    tried twice."""
+    for attempt in (1, 2):
+        v, note = chrome_clipboard_once(job, f"{tag}-{attempt}", write)
+        if v is not None:
+            return v, note
+        time.sleep(3)
+    return v, note
+
+
+CLIP_PAGES = [0]
+
+
+def chrome_clipboard_once(job, tag, write=None):
+    """Chrome in front on a page of example.com of its own (a plain anonymous load, M26; a restored tab of the same
+    site may be frozen in the background), navigator.clipboard with Chrome's permission prompt answered.
+    (text or None, note)."""
     web = kk.Web(job, app(), pi(), wrap=False)
     out, note = {}, ""
+    CLIP_PAGES[0] += 1
+    marker = f"kk5clip={CLIP_PAGES[0]}"
     try:
-        web.open("https://example.com/", ready=None)       # any HTTPS page; a plain anonymous load (M26)
+        web.open(f"https://example.com/?{marker}", ready=None)
+        web.close()
+        cdp, page = ui.chrome_page(marker)
+        if cdp is None:
+            raise RuntimeError(f"no DevTools page with {marker}")
+        web.cdp, web.ws = cdp, page["webSocketDebuggerUrl"].replace("localhost", "127.0.0.1")
         try:
             web.cdp.call("Browser.grantPermissions", origin="https://example.com",
                          permissions=["clipboardReadWrite", "clipboardSanitizedWrite"])
@@ -900,7 +923,8 @@ def chrome_clipboard(job, tag, write=None):
         th.join(5)
         second.close()
     except Exception as e:
-        out["e"] = f"{type(e).__name__}: {e}"[:200]
+        where = [ln.strip() for ln in traceback.format_exc().splitlines() if ln.strip().startswith("File")][-2:]
+        out["e"] = f"{type(e).__name__}: {e} at {where}"[:300]
     finally:
         web.close()
         sh(f"am force-stop {kk.CHROME}")
@@ -1598,11 +1622,20 @@ def check_by_link(job, tag, secret, issuer, answer=True, pin=False):
     account = unique(f"g5-{tag}-")
     link = otpauth(issuer, account, secret)
     job.used(issuer, account, link)
+    if pin:
+        wait_period(26)                     # the PIN takes longer than a fingerprint
     mark = send_link(job, link, tag)
     if not answer:
         return wait(lambda s: kk.prompt_title(s) is not None, 15) or dump(), None, mark
     ui.answer_prompt(f"{tag}-prompt", timeout=20, use_finger=not pin)
-    s = wait(lambda s: is_check(s) and bool(shown_codes(s)), 15, tag=f"{tag}-check") or dump()
+    s = wait(lambda s: is_check(s) and (bool(shown_codes(s)) or s.has(text=EN["show_new_code"], pkg=pi())), 15,
+             tag=f"{tag}-check") or dump()
+    if is_check(s) and not shown_codes(s) and s.has(text=EN["show_new_code"], pkg=pi()):
+        job.info(f"{tag}: the code expired before it was read; Show new code")
+        wait_period(26 if pin else 16)
+        ui.tap_text(s, text=EN["show_new_code"], pkg=pi())
+        ui.answer_prompt(f"{tag}-prompt-2", timeout=20, use_finger=not pin)
+        s = wait(lambda s: is_check(s) and bool(shown_codes(s)), 15, tag=f"{tag}-check-2") or dump()
     codes = shown_codes(s)
     return s, (codes[0][0] if codes else None), mark
 
@@ -2211,11 +2244,13 @@ def step18(job):
     p = pi()
     a, b = "G5SHA512", "G5SHA256"
     s = codes_view("18-list")
-    s, r = find_row(a)
+    s = search(a)                           # the row at the top, away from the + button
+    r = row(s, a)
     job.require(r is not None, f"the row of {a}")
     mark = job.log.mark("G5 18 swipe")
     g3.swipe(r)
     time.sleep(1)
+    clear_search()
     s = manage(job, b, "18-b")
     ui.tap_text(s, desc=EN["code_delete"], pkg=p) or ui.tap_text(s, text=EN["code_delete"], pkg=p)
     time.sleep(2)
@@ -2238,13 +2273,15 @@ def step18(job):
     if tap_title:
         tap(tap_title[0])
     # Restore one.
-    s, r = find_row(a)
+    s = search(a)
+    r = row(s, a)
     if r is not None:
         mark = job.log.mark("G5 18 restore")
         g3.swipe(r, towards_start=False)
         time.sleep(1.5)
         lines = lines_since(job, mark)
         job.ok(bool(grep(lines, r"Trash: code \S+ restored")), "145: a swipe restores", seen=short(grep(lines, "Trash")))
+    clear_search()
     # Delete now with its prompt.
     s, r = find_row(b)
     if job.ok(r is not None, f"145: {b} in the trash"):

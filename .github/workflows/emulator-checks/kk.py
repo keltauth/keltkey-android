@@ -696,14 +696,20 @@ WRAP = r"""
 """
 
 
+SITE_ERROR = [""]
+
+
 def site_answers(url=WEBAUTHN_IO):
-    """Whether the test site answers from the runner (M7, R3.4)."""
+    """Whether the test site answers from the runner (M7, R3.4); SITE_ERROR[0] then names what failed."""
     try:
         with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20) as r:
+            SITE_ERROR[0] = f"HTTP {r.status}"
             return r.status < 500
     except urllib.error.HTTPError as e:
+        SITE_ERROR[0] = f"HTTP {e.code}"
         return e.code < 500                 # a 404 or 403 page still answers
-    except Exception:
+    except Exception as e:
+        SITE_ERROR[0] = f"{type(e).__name__}: {e}"[:160]
         return False
 
 
@@ -724,7 +730,7 @@ class Web:
         default; for another page, a text of it), connected through DevTools."""
         host = re.sub(r"^https://([^/]+).*", r"\1", url)
         if not site_answers(url):
-            raise SiteUnavailable(f"{host} does not answer")
+            raise SiteUnavailable(f"{host} does not answer ({SITE_ERROR[0]})")
         sh(f"am set-debug-app --persistent {CHROME}")
         sh("echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-signin-promo' > /data/local/tmp/chrome-command-line")
         sh(f"am force-stop {CHROME}")
