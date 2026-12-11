@@ -378,6 +378,15 @@ def find_row(name, tag=None):
             k += 1
             if kk.texts_of(s, pi()) == before:
                 break
+    # A row under the + button (or the navigation bar) is scrolled up, so taps reach the row and its "…" control.
+    f = s.first(desc=EN["add_code"], pkg=pi())
+    for _ in range(2):
+        if r is None or f is None or r.y2 < f.y1 - ui.dp(8):
+            break
+        ui.swipe_up(0.3)
+        s = dump()
+        r = row(s, name) or r
+        f = s.first(desc=EN["add_code"], pkg=pi())
     if tag:
         s = capture(tag)
         r = row(s, name)
@@ -641,7 +650,8 @@ def pick(job, tag, count=1):
     s = wait(lambda s: any(PICKER.search(n.pkg) for n in s.nodes), 10, tag=f"{tag}-picker")
     if s is None:
         return False
-    photos = [n for n in s.nodes if PICKER.search(n.pkg) and re.search(r"(?i)^(photo|image|picture)", n.desc)]
+    # A photo's description ("Photo taken on …"), not the picker's "Photos" tab.
+    photos = [n for n in s.nodes if PICKER.search(n.pkg) and re.search(r"(?i)^(photo|image|picture)\s+\S", n.desc)]
     if not photos:
         photos = [n for n in s.nodes if PICKER.search(n.pkg) and n.y1 > ui.size()[1] * 0.2
                   and ui.dp(60) < (n.x2 - n.x1) < ui.size()[0] * 0.5 and abs((n.x2 - n.x1) - (n.y2 - n.y1)) < ui.dp(8)]
