@@ -8,7 +8,9 @@ Options, applied in this order:
 - notifications: POST_NOTIFICATIONS granted to I; provider: I turned on as passkey provider (Additional services);
 - accept: I started and taken past its notice, the Welcome page and the setup step to its start view;
 - probe: the probe installed (copies: further apks.json names such as "probe-2");
-- passkeys: on API 37, that many passkeys registered on webauthn.io through I in Chrome (fact F9);
+- passkeys: on API 37, that many passkeys registered on webauthn.io through I in Chrome (fact F9); while webauthn.io
+  does not answer, the setup goes on without them (design M27): job.without names why, the report says so, and the
+  steps marked passkey=True are site unavailable;
 - sites: on API 37, one passkey through I for each of these further rpIds (M26): Chrome loads the site's robots.txt
   (else its start page) and the harness makes the create call through DevTools on a connection of its own, so the
   credential stays in the harness and the site sees no registration;
@@ -105,6 +107,8 @@ def passkeys(job, count):
     label = kk.apks()["I"]["label"]
     web = kk.Web(job, label, kk.pkg("I"))
     users = []
+    if not kk.site_answers():
+        return without(job, f"webauthn.io does not answer ({kk.SITE_ERROR[0]})")
     for n in range(count):
         offered, done, answer, error = False, False, [], ""
         for attempt in range(1, ATTEMPTS + 1):
@@ -115,7 +119,8 @@ def passkeys(job, count):
                     web.open()
                 rec, page, steps, seen = web.register(user, None, f"setup-passkey-{n + 1}-{attempt}")
             except SiteUnavailable as e:
-                raise SetupFailed(f"site unavailable: {e}") from None
+                web.close()
+                return without(job, str(e), users)
             except RuntimeError as e:
                 job.info(f"passkey {user}, attempt {attempt}: {e}")
                 web.close()
@@ -143,6 +148,14 @@ def passkeys(job, count):
     web.close()
     sh(f"am force-stop {kk.CHROME}")
     return users
+
+
+def without(job, reason, users=()):
+    """The setup goes on without (the rest of) its webauthn.io passkeys (design M27); the job's report says so."""
+    job.without = f"the setup ran without the webauthn.io passkey: {reason}"
+    job.info(job.without)
+    sh(f"am force-stop {kk.CHROME}")
+    return list(users)
 
 
 def sites(job, rp_ids):

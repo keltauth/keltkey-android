@@ -95,6 +95,14 @@ class SummariseTest(unittest.TestCase):
         self.assertEqual({"passed": 2, "known behaviour": 1, "failed": 0, "blocked": 0, "not feasible": 0,
                           "site unavailable": 0, "not on this API": 1}, self.data["jobs"][0]["counts"])
 
+    def test_setup_without_the_passkey(self):
+        rep = job("G6", 37, steps=[step("1", ["178"], "passed")])
+        rep["setup"]["without"] = "the setup ran without the webauthn.io passkey: webauthn.io does not answer"
+        text, data = report.summarise([{"group": "G6", "api": 37}], {("G6", 37): rep}, "success", BUILD)
+        self.assertIn("| G6 API 37 | finished; the setup ran without the webauthn.io passkey: webauthn.io does not "
+                      "answer | 1 |", text)
+        self.assertTrue(data["jobs"][0]["status"].startswith("finished; the setup ran without"))
+
     def test_feasibility(self):
         self.assertIn("- G6 API 37: F9 holds: KeltKey offered \\| webauthn.io answered", self.text)
 

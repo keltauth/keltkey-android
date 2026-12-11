@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow scripts](../../steering/keltkey-workflows.md) · [build-apk-inputs design](../build-apk-inputs/design.md) · [insecure-build design](../insecure-build/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M26**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
+**Citation style.** This spec's maintainer decisions are **M1–M27**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
 
 ## 0. Decision log (authority)
 
@@ -36,6 +36,7 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | M24 | MAY | **Each emulator job has a time limit of 120 minutes.** | — |
 | M25 | MAY | **The suite's own checks are 416–419** (§7). | — |
 | M26 | MUST | **G4's four sites are webauthn.io, example.com, example.org and github.com.** The passkeys for the last three are created without the sites: Chrome loads a light page of the site, the harness makes the create call through DevTools, and the credential stays in the harness; the harness never signs in, never submits a form and never passes a created credential to the page or the network. Besides plain anonymous page loads, the only requests to github.com are KeltKey's own downloads of its `/.well-known/assetlinks.json` in checks 321 and 324 (§3, G4). | — |
+| M27 | MAY | **While webauthn.io does not answer, the setup goes on without its webauthn.io passkeys.** The job's report states that its setup ran without them and why; the steps that need such a passkey, or the site, report `site unavailable` with that reason. When the site answers, the setup creates the passkeys as before. | — |
 
 ### Technical decisions
 
@@ -77,7 +78,7 @@ someone with write access starts a run.
 
 Builds: D, N, R, I and the test apps as the requirements' glossary. "Ready" means: I installed and past its notice, a
 PIN and a fingerprint set, the Welcome page accepted, setup done, KeltKey turned on as passkey provider, notifications
-allowed, the probe installed; on API 37 also one passkey for webauthn.io.
+allowed, the probe installed; on API 37 also one passkey for webauthn.io, unless webauthn.io does not answer (M27).
 
 | Group | Content | Setup builds | API | Checks |
 |---|---|---|---|---|

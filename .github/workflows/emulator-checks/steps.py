@@ -5,7 +5,8 @@ A step's result is one of report.RESULTS:
 - not on this API: the step runs on one API level only (api "37" or "34") and the job runs on the other;
 - blocked: a step it depends on neither passed nor ended as known behaviour (the reason names that step);
 - not feasible: its feasibility point of design §5 failed (the reason names the point);
-- site unavailable: the test site did not answer (M7, R3.4);
+- site unavailable: the test site did not answer (M7, R3.4), or the step needs the setup's webauthn.io passkey and
+  the setup ran without it (M27);
 - failed: an observation failed (the reason is "expected ‹what the check expects›; seen ‹what was seen›" of the
   first one, without "seen" where the observation names no separate value) or the step raised an exception (the
   reason is "error: ‹exception›");
@@ -45,9 +46,10 @@ class SetupFailed(Exception):
 
 class Step:
     """One step of design §3. api is "both", "37" or "34"; depends names steps of the same group; feasibility names
-    the point of design §5 the step needs; fn(job) runs it, None while it is not written."""
+    the point of design §5 the step needs; passkey marks a step that needs the setup's webauthn.io passkey; fn(job)
+    runs it, None while it is not written."""
 
-    def __init__(self, number, checks, title, api="both", depends=(), feasibility=None, fn=None):
+    def __init__(self, number, checks, title, api="both", depends=(), feasibility=None, fn=None, passkey=False):
         self.number = str(number)
         self.checks = [str(c) for c in checks]
         self.title = title
@@ -55,6 +57,7 @@ class Step:
         self.depends = tuple(str(d) for d in depends)
         self.feasibility = feasibility
         self.fn = fn
+        self.passkey = passkey
 
 
 class Job:
@@ -74,6 +77,7 @@ class Job:
         self.uids = set()                   # KeltKey's uids seen during the job (check 252)
         self.log = None                     # the job's ui.Logcat, set by run.py
         self.setup_log = []
+        self.without = ""                   # why the setup ran without its webauthn.io passkey (M27), or ""
         os.makedirs(evidence, exist_ok=True)
 
     # ------------------------------------------------ observations
@@ -140,6 +144,8 @@ class Job:
         try:
             fn(self)
             self.setup = {"result": "passed", "reason": ""}
+            if self.without:
+                self.setup["without"] = self.without
         except Exception as e:
             reason = str(e) if isinstance(e, (SetupFailed, Failed)) else f"{type(e).__name__}: {e}"
             self._error("setup", traceback.format_exc())
@@ -173,6 +179,8 @@ class Job:
         for d in step.depends:
             if results.get(d) not in ("passed", "known behaviour"):
                 return "blocked", f"waits for step {d} ({self.titles.get(d, '')}: {results.get(d) or 'not run'})"
+        if step.passkey and self.without:
+            return "site unavailable", self.without
         point = self.feasibility.get(step.feasibility) if step.feasibility else None
         if point is not None and not point["holds"]:
             return "not feasible", f"{step.feasibility}: {point['evidence']}"
@@ -234,7 +242,8 @@ class Job:
         n = {r: sum(1 for s in self.steps if s["result"] == r) for r in RESULTS}
         lines = [f"## {self.group} API {self.api}", "",
                  f"Status: {self.status}. Setup: {self.setup['result'] or 'running'}"
-                 f"{': ' + self.setup['reason'] if self.setup['reason'] else ''}.", "",
+                 f"{': ' + self.setup['reason'] if self.setup['reason'] else ''}"
+                 f"{'; ' + self.setup['without'] if self.setup.get('without') else ''}.", "",
                  ", ".join(f"{r} {n[r]}" for r in RESULTS), ""]
         if self.steps:
             lines += ["| Step | Checks | Result | Reason |", "|---|---|---|---|"]

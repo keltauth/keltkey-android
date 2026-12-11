@@ -364,7 +364,24 @@ def row(s, name):
 
 
 def find_row(name, tag=None):
-    return g3.find_row(name, tag)
+    """The list's row of name, scrolled into view: (screen, row or None); g3's search for passkeys, with g5.row so
+    a search field holding the name is not taken for the row."""
+    s = dump()
+    r = row(s, name)
+    for up in (True, False):
+        k = 0
+        while r is None and k < 12:
+            before = kk.texts_of(s, pi())
+            (ui.swipe_up if up else ui.swipe_down)(0.35)
+            s = dump()
+            r = row(s, name)
+            k += 1
+            if kk.texts_of(s, pi()) == before:
+                break
+    if tag:
+        s = capture(tag)
+        r = row(s, name)
+    return s, r
 
 
 def search(text):
@@ -376,7 +393,15 @@ def clear_search():
 
 
 def open_row(job, name, tag, pin=False):
-    """Opens name's row (a tap and the prompt); the screen and the shown code, or None."""
+    """Opens name's row (a tap and the prompt), tried twice; (screen, the shown code or None, the prompt's title)."""
+    for attempt in (1, 2):
+        s, code, title = open_row_once(job, name, tag if attempt == 1 else f"{tag}-again", pin)
+        if code is not None or attempt == 2 or title is None and s is not None and row(s, name) is None:
+            return s, code, title
+        job.info(f"{tag}: no code shown after the prompt; the row tapped once more")
+
+
+def open_row_once(job, name, tag, pin=False):
     s, r = find_row(name)
     if r is None:
         job.info(f"{tag}: the row of {name} not found")
@@ -2465,7 +2490,7 @@ def step20(job):
         out["row"] = (r.x1, r.y1, r.x2, r.y2) if r else None
         m = [n for n in s.nodes if n.pkg == p and n.desc == texts["code_manage"] and r and r.y1 <= n.cy <= r.y2]
         out["manage"] = (m[0].x1, m[0].y1, m[0].x2, m[0].y2) if m else None
-        t = s.first(text=name, pkg=p)
+        t = next((n for n in s.find(text=name, pkg=p) if not n.cls.endswith("EditText")), None)
         out["name"] = (t.x1, t.y1, t.x2, t.y2) if t else None
         if r is not None:
             s, _, _ = open_row(job, name, f"{tag}-open")

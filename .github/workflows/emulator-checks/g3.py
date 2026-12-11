@@ -1944,7 +1944,7 @@ def step20(job):
 
 
 STEPS = [
-    Step(1, ["277"], "Attestation is off after installation", fn=bind(step1)),
+    Step(1, ["277"], "Attestation is off after installation", fn=bind(step1), passkey=True),
     Step(2, ["406", "2", "3", "13"],
          "Register and sign in: one prompt, Software pill, red chip, the sign counter goes up", fn=bind(step2)),
     Step(3, ["265", "330"], "No Favicon line, the KeltKey chip; the browser titles; no app-list download",
