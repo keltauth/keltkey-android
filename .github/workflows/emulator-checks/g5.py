@@ -108,7 +108,7 @@ def oathtool(secret, t, alg="SHA1", digits=6, period=30):
     return r.stdout.strip() or r.stderr.strip()
 
 
-def wait_period(min_left=20):
+def wait_period(min_left=16):
     """Waits for the next 30 s time step when the current one has less than min_left seconds left, so a code shown
     after the next prompt (up to 6 s for the fingerprint, 2-3 s per screen dump) is read before it expires."""
     left = 30 - device_time() % 30
@@ -877,7 +877,7 @@ def chrome_clipboard(job, tag, write=None):
         expr = (f"navigator.clipboard.writeText({write!r}).then(() => 'written')" if write is not None
                 else "navigator.clipboard.readText()")
         second = ui.Cdp(web.ws)
-        second.sock.settimeout(40)
+        second.sock.settimeout(25)
 
         def run():
             try:
@@ -886,10 +886,13 @@ def chrome_clipboard(job, tag, write=None):
                 out["e"] = str(e)[:200]
         th = threading.Thread(target=run, daemon=True)
         th.start()
-        end = time.time() + 30
+        end = time.time() + 22
+        k = 0
         while th.is_alive() and time.time() < end:
-            s = dump()
-            allow = [n for n in s.nodes if n.pkg == kk.CHROME and re.fullmatch(r"(?i)allow|allow this time", n.label.strip())]
+            k += 1
+            s = capture(f"{tag}-chrome-{k}") if k <= 2 else dump()
+            allow = [n for n in s.nodes if n.pkg == kk.CHROME and re.fullmatch(
+                r"(?i)allow|allow this time|allow on every visit|allow while visiting the site|paste", n.label.strip())]
             if allow:
                 capture(f"{tag}-chrome-prompt")
                 tap(allow[0])
@@ -1001,7 +1004,7 @@ def step4(job):
            "144: in front, KeltKey clears its clip one period after expiry", seen=short(grep(lines, "Clipboard")))
     if holds:
         v = read("4-after-front")
-        job.ok(code not in (v or ""), "144: the clip no longer holds the code", seen=repr(v))
+        job.ok(v is not None and code not in v, "144: the clip no longer holds the code", seen=repr(v))
     # In the background nothing is cleared; on return KeltKey clears it.
     mark = job.log.mark("G5 4 background")
     code = copy_open(job, a, "4-copy-bg")
@@ -1215,7 +1218,8 @@ def step7(job):
         else:
             camera_scan(job, qr.scene(parts[i]), tag)
         return wait(lambda s: s.has(regex=pat("import_batch_progress"), pkg=p) or
-                    s.has(text=EN["import_batch_duplicate"], pkg=p) or is_import(s), 20, tag=tag) or dump()
+                    s.has(regex="^" + re.escape(EN["import_batch_duplicate"]), pkg=p) or is_import(s), 20,
+                    tag=tag) or dump()
 
     for round_ in ("leave", "import"):
         mark = job.log.mark(f"G5 7 {round_}")
@@ -1228,8 +1232,8 @@ def step7(job):
                                                                     f"scanned.'", seen=kk.texts_of(s, p)[:6])
         if round_ == "leave":
             s = scan(1, "7-repeat")
-            job.ok(s.has(text=EN["import_batch_duplicate"], pkg=p), "247: a repeated QR code: 'You already scanned "
-                                                                    "this QR code.'", seen=kk.texts_of(s, p)[:6])
+            job.ok(s.has(regex="^" + re.escape(EN["import_batch_duplicate"]), pkg=p),
+                   "247: a repeated QR code: 'You already scanned this QR code.'", seen=kk.texts_of(s, p)[:6])
         s = scan(0, f"7-{round_}-part1")
         job.ok(is_import(s), f"247 ({round_}): both parts: the import screen", seen=screen_name(s))
         kk.camera_shows(qr.scene(None))
@@ -1266,7 +1270,13 @@ def step8(job):
     for k in (1, 2):
         s = codes_view(f"8-deny-{k}") if k == 1 else dump()
         if k == 1:
+            # KeltKey remembers that it asked before (step 6), so "+" takes the revoked permission as denied for
+            # good and opens the text screen; its Use camera instead opens the camera screen, which asks (T21).
             tap(fab(s))
+            s = wait(lambda s: is_text_screen(s) or is_camera_screen(s) or bool(permission_dialog(s)), 8) or dump()
+            if is_text_screen(s):
+                s, b = ui.scroll_to(text=EN["use_camera_instead"], pkg=p)
+                tap(b)
         else:
             b = s.first(text=EN["camera_allow"], pkg=p)
             job.ok(b is not None and s.has(text=EN["camera_permission_needed"], pkg=p),
@@ -2276,7 +2286,10 @@ def segments():
         names = (EN["nav_passkeys"], EN["nav_codes"])
         texts = [n for n in s.nodes if n.pkg == p and n.text in names]
         low = max((n.cy for n in texts), default=0)
-        segs = [n for n in texts if n.cy < low - ui.dp(24)]
+        head = s.first(text=EN["settings_start_view_heading"], pkg=p)
+        nxt = s.first(text=EN["settings_hardware_heading"], pkg=p)
+        segs = [n for n in texts if n.cy < low - ui.dp(24) and (head is None or n.cy > head.cy)
+                and (nxt is None or n.cy < nxt.cy)]
         if len(segs) == 2:
             return s, [(n.text, n, g3.holder(s, n, checkable=True) or g3.holder(s, n) or n) for n in segs]
         ui.swipe_up(0.25)
@@ -2327,13 +2340,13 @@ def step19(job):
     s, hd = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p, up=False)
     explained = "^" + re.escape(T("settings_start_view", EN["product_name"])[:30])
     if hd is not None:
-        before = s.has(regex=explained, pkg=p)
+        was = s.has(regex=explained, pkg=p)
         tap(g3.holder(s, hd) or hd)
         time.sleep(1)
         s, _ = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p)
         ui.swipe_up(0.2)
-        after = dump().has(regex=explained, pkg=p)
-        job.ok(before != after, "182: its header still expands and collapses", seen=(before, after))
+        now = dump().has(regex=explained, pkg=p)
+        job.ok(was != now, "182: its header still expands and collapses", seen=(was, now))
     kk.start(p)
     s = kk.to_main(p, "19-fresh-off")
     sel = [n.text for n in s.nodes if n.pkg == p and n.selected and n.text in (EN["nav_passkeys"], EN["nav_codes"])]
