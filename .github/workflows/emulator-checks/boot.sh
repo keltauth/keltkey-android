@@ -59,7 +59,7 @@ adb="$ANDROID_HOME/platform-tools/adb"
 camera=()
 if [ "${GROUP:-}" = "G5" ]; then
   mkdir -p _camera
-  python3 -c 'import sys; sys.path.insert(0, ".github/workflows/emulator-checks"); import qr; open("_camera/scene.png", "wb").write(qr.blank(640))'
+  python3 -c 'import sys; sys.path.insert(0, ".github/workflows/emulator-checks"); import qr; open("_camera/scene.png", "wb").write(qr.scene(None))'
   camera=(-camera-back "imagefile:$PWD/_camera/scene.png")
   echo "camera: back imagefile:$PWD/_camera/scene.png" | tee -a "$EVIDENCE/image.txt"
 fi

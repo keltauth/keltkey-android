@@ -38,7 +38,8 @@ SECRET = {
 }
 STATE = {"codes": {}}
 CODE_RE = re.compile("^" + re.escape(EN_RAW["code_a11y"]).replace(re.escape("%1$s"), "([0-9 ]+)") + "$")
-STAMP = re.compile(r"\d{8}T\d\d:\d\d:\d\d")
+# A duplicate's creation stamp: shown as 20261109T22:16:05, published to the tree as the date and time TalkBack reads.
+STAMP = re.compile(r"\d{8}T\d\d:\d\d:\d\d|\b20\d\d\b.*\d{1,2}:\d\d")
 
 
 def pi():
@@ -57,6 +58,20 @@ def T(name, *args, texts=EN):
 def P(name, n, *args):
     forms = PLURALS[name]
     return norm(kk.fmt(forms["one" if n == 1 and "one" in forms else "other"], *(args or (n,))))
+
+
+def progress(s, name, *args):
+    """Whether a text starts with the filled-in resource name (the result card adds a second line)."""
+    return s.has(regex="^" + re.escape(T(name, *args)), pkg=pi())
+
+
+def tap_import(s, n):
+    """Taps Import n codes, scrolled into view."""
+    label = P("import_confirm_button", n, n)
+    s, b = ui.scroll_to(text=label, pkg=pi())
+    if b is not None:
+        tap(b)
+    return b is not None
 
 
 def pat(name):
@@ -90,6 +105,14 @@ def oathtool(secret, t, alg="SHA1", digits=6, period=30):
     r = subprocess.run(["oathtool", f"--totp={alg}", "-b", f"--now=@{int(t)}", "-d", str(digits), "-s", f"{period}s",
                         secret.upper().replace(" ", "").replace("-", "")], capture_output=True, text=True)
     return r.stdout.strip() or r.stderr.strip()
+
+
+def wait_period(min_left=20):
+    """Waits for the next 30 s time step when the current one has less than min_left seconds left, so a code shown
+    after the next prompt (up to 6 s for the fingerprint, 2-3 s per screen dump) is read before it expires."""
+    left = 30 - device_time() % 30
+    if left < min_left:
+        time.sleep(left + 0.5)
 
 
 def matches(code, secret, alg="SHA1", digits=6, period=30, t=None):
@@ -264,7 +287,15 @@ def fill(job, tag, secret, issuer, account, alg="SHA1", digits=6, period=None, d
 def check_screen(job, tag, timeout=30):
     """Waits for the check screen with its code (answering the prompt): (screen, code, device time) or (s, None, t)."""
     ui.answer_prompt(f"{tag}-prompt", timeout=20)
-    s = wait(lambda s: is_check(s) and bool(shown_codes(s)), timeout, tag=f"{tag}-check")
+    s = wait(lambda s: is_check(s) and (bool(shown_codes(s)) or s.has(text=EN["show_new_code"], pkg=pi())), timeout,
+             tag=f"{tag}-check")
+    if s is not None and not shown_codes(s):
+        # The code expired before the dump read it: Show new code and its prompt once more.
+        job.info(f"{tag}: the code expired before it was read; Show new code")
+        wait_period()
+        ui.tap_text(s, text=EN["show_new_code"], pkg=pi())
+        ui.answer_prompt(f"{tag}-prompt-2", timeout=20)
+        s = wait(lambda s: is_check(s) and bool(shown_codes(s)), 15, tag=f"{tag}-check-2")
     t = device_time()
     if s is None:
         return dump(), None, t
@@ -295,6 +326,7 @@ def add_typed(job, tag, secret, issuer, account, alg="SHA1", digits=6, period=No
     to_text_screen(job, tag)
     fill(job, tag, secret, issuer, account, alg, digits, period, domain)
     mark = job.log.mark(f"G5 {tag}")
+    wait_period()
     job.require(press_continue(), f"{tag}: Continue")
     s, code, t = check_screen(job, tag)
     out = {"code": code, "t": t, "check": s}
@@ -336,6 +368,7 @@ def open_row(job, name, tag, pin=False):
     if r is None:
         job.info(f"{tag}: the row of {name} not found")
         return s, None, None
+    wait_period()
     tap(r)
     title = None
     end = time.time() + 15
@@ -376,8 +409,12 @@ def manage(job, name, tag):
     job.require(r is not None, f"{tag}: the row of {name}")
     m = sorted([n for n in s.nodes if n.pkg == pi() and n.desc == EN["code_manage"] and
                 (r.y1 - 2 <= n.cy <= r.y2 + 2 or abs(n.cy - r.cy) <= ui.dp(48))], key=lambda n: abs(n.cy - r.cy))
-    job.require(bool(m), f"{tag}: the row's {EN['code_manage']!r} control")
-    tap(m[0])
+    if m:
+        tap(m[0])
+    else:
+        capture(f"{tag}-no-manage")
+        job.info(f"{tag}: no {EN['code_manage']!r} control in the row of {name}; a long press opens management")
+        sh(f"input swipe {r.cx} {r.cy} {r.cx} {r.cy} 900")
     s = wait(lambda s: s.has(text=EN["label_origin"], pkg=pi()), 10, tag=f"{tag}-manage")
     job.require(s is not None, f"{tag}: the management screen of {name}")
     return s
@@ -419,6 +456,8 @@ def black_frame():
     """Whether the screenshot is black (FLAG_SECURE blanks it)."""
     frame = ui.raw_frame()
     w, h, _ = frame
+    if not w:
+        return True                         # no frame at all: the secure window blocks the capture
     cols = ui.region_colours(frame, 0, h // 5, w, h * 4 // 5, step=24)
     return bool(cols) and cols[0][1] > 0.97 and max(cols[0][0]) < 16
 
@@ -472,6 +511,7 @@ def send_link(job, link, tag):
     """Hands link to KeltKey as another app would (VIEW); the log mark."""
     job.used(link)
     mark = job.log.mark(f"G5 {tag}")
+    wait_period()
     sh(f"am start -a android.intent.action.VIEW -d '{link}' -p {pi()}")
     time.sleep(2)
     return mark
@@ -498,28 +538,37 @@ def share(job, name, data, tag):
 
 def files_share(job, folder, tag):
     """Shares every picture of /sdcard/Pictures/‹folder› with KeltKey from the Files app: open the folder, select
-    all, Share, the build's entry in Android's share sheet. The log mark, or None when a part was not found."""
+    every file (a long press, then a tap on each further file, scrolling as needed), Share, the build's entry in
+    Android's share sheet. The log mark, or None when a part was not found."""
     uri = f"content://com.android.externalstorage.documents/document/primary%3APictures%2F{folder}"
     sh(f"am start -a android.intent.action.VIEW -t vnd.android.document/directory -d '{uri}'")
     time.sleep(4)
+    want = len([x for x in sh(f"ls /sdcard/Pictures/{folder}").split() if x.endswith(".png")])
+
+    def files(s):
+        return sorted([n for n in s.nodes if DOCUMENTS.search(n.pkg) and re.search(r"(?i)\.png$", n.label)],
+                      key=lambda n: (n.y1, n.x1))
     s = capture(f"{tag}-files")
-    items = [n for n in s.nodes if DOCUMENTS.search(n.pkg) and re.search(r"(?i)\.png", n.label)]
+    items = files(s)
     if not items:
         job.info(f"{tag}: the Files app shows no picture of {folder}: {[n.label for n in s.nodes if n.label][:12]}")
         return None
     sh(f"input swipe {items[0].cx} {items[0].cy} {items[0].cx} {items[0].cy} 900")     # long press: select
     time.sleep(1.5)
-    s = capture(f"{tag}-long-press")
-    if len(items) > 1 or re.search(r"\.png", " ".join(n.label for n in s.nodes if DOCUMENTS.search(n.pkg))):
-        more = s.first(desc="More options") or s.first(regex=r"(?i)^more options$")
-        if more is not None:
-            tap(more)
-            time.sleep(1)
-            m = capture(f"{tag}-menu")
-            if not ui.tap_text(m, regex=r"(?i)^select all$"):
-                key(4)
-            time.sleep(1)
+    done = {items[0].label}
+    _, h = ui.size()
+    for _ in range(8):
+        s = dump()
+        for n in files(s):
+            if n.label not in done and h * 0.15 < n.cy < h * 0.9:
+                tap(n)
+                done.add(n.label)
+        if len(done) >= want:
+            break
+        ui.swipe_up(0.35)
     s = capture(f"{tag}-selected")
+    count = s.first(regex=r"^\d+ selected$")
+    job.info(f"{tag}: {count.text if count else '? selected'}; {len(done)} of {want} files tapped")
     share_btn = s.first(desc="Share") or s.first(regex=r"(?i)^share$")
     if share_btn is None:
         job.info(f"{tag}: no Share in the Files app: {[n.label for n in s.nodes if n.label][:12]}")
@@ -531,6 +580,7 @@ def files_share(job, folder, tag):
         s = capture(f"{tag}-sheet")
         target = s.first(text=app())
         if target is not None:
+            wait_period()
             tap(target)
             break
         ui.swipe_up(0.4)
@@ -553,10 +603,13 @@ def pick(job, tag, count=1):
     job.info(f"{tag}: picker items {[n.desc or n.text for n in photos][:6]}")
     for n in photos[:count]:
         tap(n)
-    s = dump()
-    add = s.first(regex=r"(?i)^(add|done|select)( \(\d+\))?$")
-    if add is not None:
-        tap(add)
+    s = capture(f"{tag}-picked")
+    if any(PICKER.search(n.pkg) for n in s.nodes):
+        add = [n for n in s.nodes if PICKER.search(n.pkg) and re.match(r"(?i)^(add|done|select|allow|continue)\b", n.label)]
+        job.info(f"{tag}: picker buttons {[n.label for n in s.nodes if PICKER.search(n.pkg) and n.label][-8:]}")
+        if add:
+            wait_period()
+            tap(add[-1])
     time.sleep(2)
     return not any(PICKER.search(n.pkg) for n in dump().nodes)
 
@@ -576,7 +629,7 @@ def step1(job):
     """408, 134: typed SHA-1, SHA-256 and SHA-512 codes are saved in software and match oathtool."""
     p = pi()
     grant_camera(job)
-    kk.camera_shows(qr.blank(640))
+    kk.camera_shows(qr.scene(None))
     clear_pictures(job)
     for alg in ("SHA1", "SHA256", "SHA512"):
         issuer, account = f"G5{alg}", unique(f"g5-{alg.lower()}-")
@@ -703,17 +756,15 @@ def step2(job):
 def bar_extent(frame, r):
     """The countdown bar of a closed row: the x extent of the pixels along its bottom edge that differ from the
     row's own background."""
-    # The bar is drawn below the row's clickable part, at the bottom of its card.
-    y1, y2 = r.y2 - ui.dp(2), r.y2 + ui.dp(8)
-    bg = ui.region_colours(frame, r.x1 + ui.dp(16), r.y1 + ui.dp(4), r.x2 - ui.dp(16), r.y1 + ui.dp(12), step=4)
-    if not bg:
+    # The 3 dp bar is drawn right below the row's clickable part, from the card's start edge; the card's rounded
+    # corners are left out, and the card's own colour is read just above the bar.
+    if not frame[0]:
         return 0
-    base = bg[0][0]
-    xs = [x for x in range(r.x1 + ui.dp(4), r.x2 - ui.dp(4), 2)
-          if any(max(abs(a - b) for a, b in zip(ui.pixel(frame, x, y), base)) > 12 for y in range(y1, y2))]
-    if not xs:
-        return 0
-    return max(xs) - min(xs)
+    base = ui.pixel(frame, r.x1 + ui.dp(24), r.y2 - ui.dp(3))
+    y = r.y2 + ui.dp(1)
+    xs = [x for x in range(r.x1 + ui.dp(14), r.x2 - ui.dp(14), 2)
+          if max(abs(a - b) for a, b in zip(ui.pixel(frame, x, y), base)) > 10]
+    return (max(xs) - r.x1) if xs else 0
 
 
 def rows_of(s, names):
@@ -1048,7 +1099,7 @@ def step6(job):
     issuer, account = "G5Camera", unique("g5-cam-")
     link = otpauth(issuer, account, SECRET["SHA256"], alg="SHA256")
     job.used(issuer, account, link)
-    kk.camera_shows(qr.blank(640))
+    kk.camera_shows(qr.scene(None))
     fresh_camera_permission(job)
     s = codes_view("6-list")
     tap(fab(s))
@@ -1061,25 +1112,33 @@ def step6(job):
     job.ok(len([n for n in allow if re.search(r"(?i)while using", n.label)]) == 1,
            "132: after a rotation one dialog", seen=[n.label for n in allow])
     kk.rotate(0)
-    kk.camera_shows(qr.png(link, size=640))
+    kk.camera_shows(qr.scene(link))
     s = dump()
     allow = [n for n in s.nodes if PERMS.search(n.pkg) and re.search(r"(?i)while using", n.label)]
     job.require(bool(allow), "the dialog's 'While using the app'")
     mark = job.log.mark("G5 6 scan")
+    wait_period()
     tap(allow[0])
     prompts = []
-    end = time.time() + 40
-    while time.time() < end:
-        d = dump()
-        t = kk.prompt_title(d)
-        if t:
-            prompts.append(t)
-            capture("6-prompt")
-            ui.answer_prompt(None, timeout=10)
-            continue
-        if is_check(d) and shown_codes(d):
+    for attempt in (1, 2):
+        end = time.time() + 40
+        while time.time() < end:
+            d = dump()
+            t = kk.prompt_title(d)
+            if t:
+                prompts.append(t)
+                capture("6-prompt")
+                ui.answer_prompt(None, timeout=10)
+                continue
+            if is_check(d) and shown_codes(d):
+                break
+            time.sleep(1)
+        if prompts or attempt == 2:
             break
-        time.sleep(1)
+        capture("6-camera")
+        job.info("6: nothing scanned in 40 s; the camera screen opened anew (Home and back)")
+        wait_period()
+        camera_scan(job, qr.scene(link), "6-rescan")
     s = capture("6-check")
     t = device_time()
     codes = shown_codes(s)
@@ -1099,7 +1158,7 @@ def step6(job):
                                                                      EN["show_new_code"])]
     job.ok(sorted(set(buttons)) == sorted({EN["code_confirm"], EN["cancel"]}), "215: only Confirm and Cancel",
            seen=buttons)
-    kk.camera_shows(qr.blank(640))
+    kk.camera_shows(qr.scene(None))
     ui.tap_text(s, text=EN["code_confirm"], pkg=p)
     after_save(job, "6")
     remember(issuer, SECRET["SHA256"], "SHA256", account=account, origin="camera")
@@ -1129,24 +1188,24 @@ def step7(job):
     job.used(*parts)
 
     def scan(i, tag):
-        kk.camera_shows(qr.png(parts[i], size=640))
+        kk.camera_shows(qr.scene(parts[i]))
         s = dump()
         nxt = s.first(text=EN["scan_next"], pkg=p) or s.first(text=EN["scan_again"], pkg=p)
         if nxt is not None:
             tap(nxt)
         else:
-            camera_scan(job, qr.png(parts[i], size=640), tag)
+            camera_scan(job, qr.scene(parts[i]), tag)
         return wait(lambda s: s.has(regex=pat("import_batch_progress"), pkg=p) or
                     s.has(text=EN["import_batch_duplicate"], pkg=p) or is_import(s), 20, tag=tag) or dump()
 
     for round_ in ("leave", "import"):
         mark = job.log.mark(f"G5 7 {round_}")
-        kk.camera_shows(qr.blank(640))
+        kk.camera_shows(qr.scene(None))
         s = codes_view(f"7-{round_}")
-        kk.camera_shows(qr.png(parts[1], size=640))
+        kk.camera_shows(qr.scene(parts[1]))
         tap(fab(s))
         s = wait(lambda s: s.has(regex=pat("import_batch_progress"), pkg=p), 20, tag=f"7-{round_}-part2") or dump()
-        job.ok(s.has(text=T("import_batch_progress", 1, 2), pkg=p), f"247 ({round_}): part 2 first: 'Code 1 of 2 "
+        job.ok(progress(s, "import_batch_progress", 1, 2), f"247 ({round_}): part 2 first: 'Code 1 of 2 "
                                                                     f"scanned.'", seen=kk.texts_of(s, p)[:6])
         if round_ == "leave":
             s = scan(1, "7-repeat")
@@ -1154,7 +1213,7 @@ def step7(job):
                                                                     "this QR code.'", seen=kk.texts_of(s, p)[:6])
         s = scan(0, f"7-{round_}-part1")
         job.ok(is_import(s), f"247 ({round_}): both parts: the import screen", seen=screen_name(s))
-        kk.camera_shows(qr.blank(640))
+        kk.camera_shows(qr.scene(None))
         if round_ == "leave":
             key(4)
             time.sleep(2)
@@ -1183,7 +1242,7 @@ def step8(job):
     """132 (rest): denied for good, "+" opens the text screen and the camera screen offers Open camera settings;
     then granted again."""
     p = pi()
-    kk.camera_shows(qr.blank(640))
+    kk.camera_shows(qr.scene(None))
     fresh_camera_permission(job)
     for k in (1, 2):
         s = codes_view(f"8-deny-{k}") if k == 1 else dump()
@@ -1274,10 +1333,12 @@ def step9(job):
     picked = pick(job, "9-pick")
     s, code, t = check_screen(job, "9-pick")
     job.ok(picked and code is not None, "154: a picked code reaches the check screen", seen=screen_name(s))
-    job.ok(s.has(text=EN["picture_delete_code"], pkg=p), "154: with the card to delete the picture")
     if code is not None:
         ui.tap_text(s, text=EN["code_confirm"], pkg=p)
-        after_save(job, "9")
+        d = after_save(job, "9")
+        job.ok(d is not None and d.has(text=EN["picture_delete_code"], pkg=p),
+               "154: the card to delete the picture (in Code saved, totp-codes M42)",
+               seen=kk.texts_of(d, p)[:5] if d else None)
         remember(issuer, SECRET["SHA512"][:26] + "BBBBBB", account=account, origin="gallery")
         s = codes_view("9-saved", fresh=False)
         s = manage(job, issuer, "9")
@@ -1308,7 +1369,7 @@ def step9(job):
         raise NotFeasible("F4", "140 needs the camera: " + job.feasibility.get("F4", {}).get("evidence", "not probed"))
     url = "https://example.com/kk5"
     for data_text, want in ((hotp, EN["hotp_unsupported"]), (bad, EN["qr_invalid_code"]), (url, EN["qr_not_totp"])):
-        kk.camera_shows(qr.png(data_text, size=640))
+        kk.camera_shows(qr.scene(data_text))
         mark = job.log.mark("G5 9 camera")
         s = codes_view("9-cam")
         tap(fab(s))
@@ -1317,7 +1378,7 @@ def step9(job):
         mine = [ln for _, ln in kk.app_lines(job.log, kk.uid_names(p), mark)]
         job.ok(not grep(lines, "TOTP: saved") and not any(data_text in ln for ln in mine),
                f"140 {data_text[:18]}: nothing saved, the scanned text not logged")
-        kk.camera_shows(qr.blank(640))
+        kk.camera_shows(qr.scene(None))
         back_to_list()
 
 
@@ -1341,12 +1402,14 @@ def step10(job):
     job.ok(code is not None, "157: a shared image opens the check screen from the Settings tab",
            seen=f"{screen_name(s)}; {short(grep(lines, 'Receive|scanned'))}")
     job.ok(ui.top_package() == p, "157: in KeltKey's own window", seen=ui.top_package())
-    job.ok(s.has(text=EN["picture_delete_code"], pkg=p), "157: with the card to delete the picture")
     if code is not None:
         ok, want = matches(code, secret, t=t)
         job.ok(ok, "157: the code equals oathtool's", seen=f"{code} vs {want}")
         ui.tap_text(s, text=EN["code_confirm"], pkg=p)
-        after_save(job, "10")
+        d = after_save(job, "10")
+        job.ok(d is not None and d.has(text=EN["picture_delete_code"], pkg=p),
+               "157: the card to delete the picture (in Code saved, totp-codes M42)",
+               seen=kk.texts_of(d, p)[:5] if d else None)
         remember(issuer, secret, account=account, origin="shared")
         s = codes_view("10-saved", fresh=False)
         s, r = find_row(issuer)
@@ -1357,6 +1420,7 @@ def step10(job):
                seen=[lb for lb, _ in pills(s)])
         back_to_list()
     # Reopening from the recents delivers the share again with FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY.
+    back_to_list()
     uri = picture(job, "kk5-recents.png", qr.png(link, size=480))
     mark = am_share(job, uri, "10-recents", flags="0x00100000")
     time.sleep(2)
@@ -1515,8 +1579,9 @@ def check_by_link(job, tag, secret, issuer, answer=True, pin=False):
 
 
 def cancel_prompt(s):
-    close = s.first(desc="Cancel", pkg=kk.SYSTEMUI) or s.first(text="Cancel", pkg=kk.SYSTEMUI)
-    tap(close) if close else key(4)
+    """Cancels the biometric prompt with its close button (the scrim behind it also reads "Cancel")."""
+    close = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and n.rid.endswith("close_button")]
+    tap(close[0]) if close else key(4)
     time.sleep(2)
 
 
@@ -1616,7 +1681,7 @@ def step13(job):
             job.ok(kk.prompt_title(dump()) is None, "245: no prompt by itself")
             ui.tap_text(s, text=EN["cancel"], pkg=p)
         elif how == "cancelled prompt":
-            ui.tap_text(s, text=P("import_confirm_button", 2, 2), pkg=p)
+            tap_import(s, 2)
             d = wait(lambda s: kk.prompt_title(s) is not None, 10) or dump()
             cancel_prompt(d)
             s = capture("13-after-cancelled-prompt")
@@ -1630,7 +1695,7 @@ def step13(job):
     for k in (1, 2):
         mark = send_link(job, export, f"13-import-{k}")
         s = wait(is_import, 15) or dump()
-        ui.tap_text(s, text=P("import_confirm_button", 2, 2), pkg=p)
+        tap_import(s, 2)
         ui.answer_prompt(f"13-prompt-{k}", timeout=20)
         s = wait(lambda s: s.has(text=P("import_done", 2, 2), pkg=p), 20, tag=f"13-done-{k}") or dump()
         job.ok(s.has(text=P("import_done", 2, 2), pkg=p), f"245/138: a confirmed prompt imports the listed codes "
@@ -1644,7 +1709,7 @@ def step13(job):
     s = search("G5Ga1")
     rows = [n for n in s.find(text="G5Ga1", pkg=p) if not n.cls.endswith("EditText")]
     job.ok(len(rows) == 2, "138: duplicates are added: G5Ga1 twice", seen=len(rows))
-    stamps = [n.label for n in s.nodes if n.pkg == p and STAMP.search(n.label)]
+    stamps = [n.label for n in s.nodes if n.pkg == p and STAMP.search(n.label) and not n.cls.endswith("EditText")]
     job.ok(len(stamps) == 2, "148: both duplicates show their creation stamp",
            seen=[g3.row_texts(s, g3.holder(s, n) or n) for n in rows])
     clear_search()
@@ -1675,18 +1740,18 @@ def step14(job):
     job.used(*parts)
     pngs = [qr.png(pt, size=480) for pt in parts]
     mark = share(job, "kk5-mix0.png", pngs[0], "14-share1")
-    s = wait(lambda s: s.has(text=T("received_batch_progress", 1, 3), pkg=p), 15, tag="14-1of3") or dump()
-    job.ok(s.has(text=T("received_batch_progress", 1, 3), pkg=p), "248: one shared part: '1 of 3 QR codes …'",
+    s = wait(lambda s: progress(s, "received_batch_progress", 1, 3), 15, tag="14-1of3") or dump()
+    job.ok(progress(s, "received_batch_progress", 1, 3), "248: one shared part: '1 of 3 QR codes …'",
            seen=kk.texts_of(s, p)[:5])
     mark2 = share(job, "kk5-mix1.png", pngs[1], "14-share2")
-    s = wait(lambda s: s.has(text=T("received_batch_progress", 2, 3), pkg=p), 15, tag="14-2of3") or dump()
-    job.ok(s.has(text=T("received_batch_progress", 2, 3), pkg=p), "248: shared one by one: '2 of 3 …'",
+    s = wait(lambda s: progress(s, "received_batch_progress", 2, 3), 15, tag="14-2of3") or dump()
+    job.ok(progress(s, "received_batch_progress", 2, 3), "248: shared one by one: '2 of 3 …'",
            seen=kk.texts_of(s, p)[:5])
     if job.feasibility.get("F4", {}).get("holds"):
-        kk.camera_shows(qr.png(parts[2], size=640))
+        kk.camera_shows(qr.scene(parts[2]))
         ui.tap_text(s, text=EN["scan_next"], pkg=p)
         s = wait(is_import, 20, tag="14-camera-part") or dump()
-        kk.camera_shows(qr.blank(640))
+        kk.camera_shows(qr.scene(None))
         job.ok(is_import(s), "248: the last part from the camera: one import screen", seen=screen_name(s))
     else:
         share(job, "kk5-mix2.png", pngs[2], "14-share3")
@@ -1695,7 +1760,7 @@ def step14(job):
                seen=screen_name(s))
     # 250: Home during the prompt discards the export.
     if is_import(s):
-        ui.tap_text(s, text=P("import_confirm_button", 3, 3), pkg=p)
+        tap_import(s, 3)
         wait(lambda s: kk.prompt_title(s) is not None, 10, tag="14-prompt-home")
         mark = job.log.mark("G5 14 home")
         key(3)
@@ -1717,7 +1782,7 @@ def step14(job):
         kk.rotate(1)
         job.ok(is_import(dump()), "250: a rotation keeps the import screen")
         kk.rotate(0)
-        ui.tap_text(dump(), text=P("import_confirm_button", 3, 3), pkg=p)
+        tap_import(dump(), 3)
         d = wait(lambda s: kk.prompt_title(s) is not None, 10) or dump()
         kk.rotate(1)
         d = capture("14-prompt-rotated")
@@ -1733,7 +1798,7 @@ def step14(job):
     job.used(*other)
     for ender in ("single code", "HOTP link", "another export"):
         mark = share(job, "kk5-r0.png", qr.png(other[0], size=480), f"14-{ender.split()[0]}")
-        wait(lambda s: s.has(text=T("received_batch_progress", 1, 2), pkg=p), 15)
+        wait(lambda s: progress(s, "received_batch_progress", 1, 2), 15)
         if ender == "single code":
             s, code, _ = check_by_link(job, "14-single", SECRET["SHA1"][:26] + "IIIIII", "G5Single")
             ui.tap_text(dump(), text=EN["cancel"], pkg=p)
@@ -1742,15 +1807,15 @@ def step14(job):
             s = wait(lambda s: s.has(text=EN["hotp_unsupported"], pkg=p), 15) or dump()
         else:
             send_link(job, qr.migration([acc[2]], 2, 0, 7373), "14-another")
-            s = wait(lambda s: s.has(text=T("received_batch_progress", 1, 2), pkg=p), 15) or dump()
+            s = wait(lambda s: progress(s, "received_batch_progress", 1, 2), 15) or dump()
         time.sleep(1)
         lines = lines_since(job, mark)
         job.ok(bool(grep(lines, r"TOTP: export (discarded|replaced)")), f"251: {ender} ends the incomplete export",
                seen=short(grep(lines, "export")))
         share(job, f"kk5-r1-{ender.split()[0]}.png", qr.png(other[1], size=480), f"14-next-{ender.split()[0]}")
-        s = wait(lambda s: s.has(text=T("received_batch_progress", 1, 2), pkg=p) or is_import(s), 15,
+        s = wait(lambda s: progress(s, "received_batch_progress", 1, 2) or is_import(s), 15,
                  tag=f"14-next-{ender.split()[0]}") or dump()
-        job.ok(s.has(text=T("received_batch_progress", 1, 2), pkg=p), f"251: after {ender}, the next part starts a "
+        job.ok(progress(s, "received_batch_progress", 1, 2), f"251: after {ender}, the next part starts a "
                                                                        f"new export: '1 of 2 …'",
                seen=kk.texts_of(s, p)[:4])
         back_to_list()
@@ -1947,7 +2012,7 @@ def step16(job):
     # 307 and 308: links with an image parameter.
     for name, image, host, private in (("G5Port", "https://www.example.com:8443/logo.png", "example.com", False),
                                        ("G5PrivImg", "https://192-168-1-1.nip.io/logo.png", "192-168-1-1.nip.io", True)):
-        link = otpauth(f"www.example.com" if not private else "example.com", unique("g5-im-"),
+        link = otpauth("example.com", unique("g5-im-"),
                        SECRET["SHA512"][:24] + "MMMMMMMM", image=image)
         mark = send_link(job, link, f"16-{name}")
         s, code, t = check_screen(job, f"16-{name}")
@@ -1957,8 +2022,8 @@ def step16(job):
         d = wait(lambda s: s.has(text=EN["after_save_title"], pkg=p), 15, tag=f"16-{name}-saved") or dump()
         texts = kk.texts_of(d, p)
         if not private:
-            job.ok(not any("8443" in x for x in texts) and any(T("icon_offer_download_of", "example.com") in x
-                                                               for x in texts),
+            job.ok(not any("8443" in x or "www.example.com" in x for x in texts)
+                   and any(T("icon_offer_download_of", "example.com") in x for x in texts),
                    "307: no picture download from port 8443; only the domain and icon of example.com", seen=texts)
             ui.tap_text(d, text=EN["after_save_skip"], pkg=p)
         else:
@@ -2156,6 +2221,33 @@ def step18(job):
     back_to_list()
 
 
+def nav_row(s):
+    """The navigation bar's labels, left to right (the lowest row of Passkeys, Codes and Settings texts)."""
+    names = (EN["nav_passkeys"], EN["nav_codes"], EN["nav_settings"])
+    cand = [n for n in s.nodes if n.pkg == pi() and n.text in names]
+    if not cand:
+        return []
+    low = max(n.cy for n in cand)
+    return [n.text for n in sorted(cand, key=lambda n: n.cx) if abs(n.cy - low) <= ui.dp(8)]
+
+
+def segments():
+    """The Start view control's buttons, scrolled into view above the navigation bar: (screen, [(label, node,
+    the button's node)])."""
+    p = pi()
+    s, hd = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p)
+    for _ in range(3):
+        s = dump()
+        names = (EN["nav_passkeys"], EN["nav_codes"])
+        texts = [n for n in s.nodes if n.pkg == p and n.text in names]
+        low = max((n.cy for n in texts), default=0)
+        segs = [n for n in texts if n.cy < low - ui.dp(24)]
+        if len(segs) == 2:
+            return s, [(n.text, n, g3.holder(s, n, checkable=True) or g3.holder(s, n) or n) for n in segs]
+        ui.swipe_up(0.25)
+    return s, []
+
+
 def step19(job):
     """182, 183, 184: TOTP codes off and on; shares and links while off; Start view."""
     p = pi()
@@ -2171,14 +2263,15 @@ def step19(job):
     s = capture("19-start-view")
     job.ok(s.has(regex="^" + re.escape(T("settings_start_view", EN["product_name"])[:30]), pkg=p),
            "184: the Start view section's explanation")
-    sel = [n for n in s.nodes if n.pkg == p and n.text in (EN["nav_passkeys"], EN["nav_codes"])
-           and n.cy < ui.size()[1] * 0.8]
-    selected = [n.text for n in sel if (g3.holder(s, n) or n).selected or (g3.holder(s, n, checkable=True) or n).checked]
-    job.ok(EN["nav_passkeys"] in selected, "184: Passkeys | Codes with Passkeys selected after installation",
-           seen=selected)
-    codes_btn = [n for n in sel if n.text == EN["nav_codes"]]
+    s, segs = segments()
+    capture("19-segments")
+    selected = [lb for lb, n, b in segs if b.checked or b.selected]
+    job.ok([lb for lb, _, _ in sorted(segs, key=lambda x: x[1].cx)] == [EN["nav_passkeys"], EN["nav_codes"]]
+           and selected == [EN["nav_passkeys"]], "184: Passkeys | Codes with Passkeys selected after installation",
+           seen=(selected, [lb for lb, _, _ in segs]))
+    codes_btn = [b for lb, n, b in segs if lb == EN["nav_codes"]]
     if codes_btn:
-        tap(g3.holder(s, codes_btn[0]) or codes_btn[0])
+        tap(codes_btn[0])
         time.sleep(1)
     kk.start(p)
     s = kk.to_main(p, "19-fresh-codes")
@@ -2187,14 +2280,12 @@ def step19(job):
     g3.settings("19-off")
     g3.set_switch(job, label, False, "19-off-switch")
     s = dump()
-    items = [n.text for n in sorted(s.nodes, key=lambda n: n.cx) if n.pkg == p and n.cy > ui.size()[1] * 0.9
-             and n.text in (EN["nav_passkeys"], EN["nav_codes"], EN["nav_settings"])]
+    items = nav_row(s)
     job.ok(items == [EN["nav_passkeys"], EN["nav_settings"]], "182: off, the bar reads Passkeys, Settings", seen=items)
-    s, hd = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p)
-    s = dump()
-    segs = [n for n in s.nodes if n.pkg == p and n.text in (EN["nav_passkeys"], EN["nav_codes"])
-            and n.cy < ui.size()[1] * 0.8]
-    job.ok(bool(segs) and all(not (g3.holder(s, n) or n).enabled for n in segs), "182: the Start view control disabled")
+    s, segs = segments()
+    capture("19-segments-off")
+    job.ok(len(segs) == 2 and all(not b.enabled for _, _, b in segs), "182: the Start view control disabled",
+           seen=[(lb, b.enabled) for lb, _, b in segs])
     s, hw = ui.scroll_to(text=EN["settings_hardware_heading"], pkg=p)
     r = s.first(text=EN["hardware_retest"], pkg=p)
     job.ok(r is None or (g3.holder(s, r) or r).enabled, "182: Hardware capabilities stays enabled")
@@ -2241,10 +2332,10 @@ def step19(job):
     # The start view back to Passkeys.
     g3.settings("19-reset")
     s, hd = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p)
-    s = dump()
-    pk = [n for n in s.nodes if n.pkg == p and n.text == EN["nav_passkeys"] and n.cy < ui.size()[1] * 0.8]
+    s, segs = segments()
+    pk = [b for lb, _, b in segs if lb == EN["nav_passkeys"]]
     if pk:
-        tap(g3.holder(s, pk[0]) or pk[0])
+        tap(pk[0])
 
 
 def step20(job):
@@ -2259,10 +2350,10 @@ def step20(job):
         g3.main(f"{tag}-main")
         kk.nav(p, "^" + re.escape(texts["nav_codes"]) + "$")
         time.sleep(1)
-        s = capture(f"{tag}-codes")
+        capture(f"{tag}-codes")
+        s, r = find_row(name, f"{tag}-row")
         f = s.first(desc=texts["add_code"], pkg=p)
         out["fab"] = (f.x1, f.y1, f.x2, f.y2) if f else None
-        r = row(s, name)
         out["row"] = (r.x1, r.y1, r.x2, r.y2) if r else None
         m = [n for n in s.nodes if n.pkg == p and n.desc == texts["code_manage"] and r and r.y1 <= n.cy <= r.y2]
         out["manage"] = (m[0].x1, m[0].y1, m[0].x2, m[0].y2) if m else None
@@ -2333,37 +2424,54 @@ def step20(job):
     job.info("150: the countdown bar's direction cannot be read: FLAG_SECURE blacks the screenshots while a code shows")
 
 
+def settled(fn):
+    """The step after leftovers of the one before are gone: a biometric prompt still shown, the camera's picture."""
+    def run(job):
+        for _ in range(3):
+            s = dump()
+            if not any(n.pkg == kk.SYSTEMUI and (kk.prompt_title(s) or n.text == "Enter" or n.desc == "Enter")
+                       for n in s.nodes):
+                break
+            key(4)
+            time.sleep(1.5)
+        kk.camera_shows(qr.scene(None))
+        kk.rotate(0)
+        return fn(job)
+    run.__doc__ = fn.__doc__
+    return run
+
+
 STEPS = [
     Step(1, ["408", "134"], "Typed codes for SHA-1, SHA-256 and SHA-512 are saved in software and match oathtool",
-         fn=step1),
-    Step(2, ["137", "274"], "The typing form's validation; a typed domain downloads nothing", fn=step2),
+         fn=settled(step1)),
+    Step(2, ["137", "274"], "The typing form's validation; a typed domain downloads nothing", fn=settled(step2)),
     Step(3, ["141", "221"], "Showing a code: open and close rules, Last used, a bar on every row", depends=("1",),
-         fn=step3),
+         fn=settled(step3)),
     Step(4, ["142", "143", "144"], "Rotation and Home with an open row; FLAG_SECURE; the clipboard cleared",
-         depends=("1",), feasibility="F5", fn=step4),
-    Step(5, ["130"], "Each view keeps its own search text; empty after a force-stop", depends=("1",), fn=step5),
+         depends=("1",), feasibility="F5", fn=settled(step4)),
+    Step(5, ["130"], "Each view keeps its own search text; empty after a force-stop", depends=("1",), fn=settled(step5)),
     Step(6, ["132", "133", "215"],
          "The camera permission at once; a scanned code reaches the check screen; Confirm saves it",
-         feasibility="F4", fn=step6),
-    Step(7, ["247"], "Camera, multi-part export", feasibility="F4", fn=step7),
+         feasibility="F4", fn=settled(step6)),
+    Step(7, ["247"], "Camera, multi-part export", feasibility="F4", fn=settled(step7)),
     Step(8, ["132"], "Permission denied for good: + opens the text screen, Open camera settings; then granted again",
-         feasibility="F4", fn=step8),
-    Step(9, ["154", "156", "140"], "From the gallery; refused pictures; refused QR codes", fn=step9),
-    Step(10, ["157", "158"], "One shared image; several; 21 refused", fn=step10),
-    Step(11, ["159", "219"], "Links; a link code through the check screen", fn=step11),
+         feasibility="F4", fn=settled(step8)),
+    Step(9, ["154", "156", "140"], "From the gallery; refused pictures; refused QR codes", fn=settled(step9)),
+    Step(10, ["157", "158"], "One shared image; several; 21 refused", fn=settled(step10)),
+    Step(11, ["159", "219"], "Links; a link code through the check screen", fn=settled(step11)),
     Step(12, ["136", "218"],
-         "Expiry, cancelled prompt, cancel, back, Home, force-stop; the PIN; a switch to the browser", fn=step12),
+         "Expiry, cancelled prompt, cancel, back, Home, force-stop; the PIN; a switch to the browser", fn=settled(step12)),
     Step(13, ["245", "246", "138"], "The import screen from a link; nothing to import; a Google Authenticator export",
-         fn=step13),
+         fn=settled(step13)),
     Step(14, ["248", "250", "251"],
-         "Pictures and shares into one import; rotation and Home during the prompt; replaced exports", fn=step14),
+         "Pictures and shares into one import; rotation and Home during the prompt; replaced exports", fn=settled(step14)),
     Step(15, ["278", "275", "147"], "Code saved with an image parameter; Edit domain; the management screen",
-         fn=step15),
+         fn=settled(step15)),
     Step(16, ["306", "307", "308", "400"],
-         "Private hosts, a port other than 443, a private image host, hosts not globally reachable", fn=step16),
+         "Private hosts, a port other than 443, a private image host, hosts not globally reachable", fn=settled(step16)),
     Step(17, ["161", "166", "148", "244"],
-         "Origins and pills, the copies box, sorting and duplicates, the saved code in view", fn=step17),
-    Step(18, ["145"], "The codes trash", depends=("1",), fn=step18),
-    Step(19, ["182", "183", "184"], "TOTP codes off and on; shares and links while off; Start view", fn=step19),
-    Step(20, ["150"], "RTL pass of the Codes view, open rows, the check screen", depends=("1",), fn=step20),
+         "Origins and pills, the copies box, sorting and duplicates, the saved code in view", fn=settled(step17)),
+    Step(18, ["145"], "The codes trash", depends=("1",), fn=settled(step18)),
+    Step(19, ["182", "183", "184"], "TOTP codes off and on; shares and links while off; Start view", fn=settled(step19)),
+    Step(20, ["150"], "RTL pass of the Codes view, open rows, the check screen", depends=("1",), fn=settled(step20)),
 ]

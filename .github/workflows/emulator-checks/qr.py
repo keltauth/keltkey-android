@@ -222,6 +222,28 @@ def encode_png(w, h, rows):
             + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
 
 
+def scene(text, w=1280, h=960, side=440):
+    """The picture of the emulator's back camera (F4): the QR code of text, side × side with its quiet zone, in the
+    middle of a white w × h picture, so that the camera's scaling and cropping leave the whole code in its frames.
+    Without text, white only."""
+    rows = [b"\xff\xff\xff" * w for _ in range(h)]
+    if text:
+        m = matrix(text)
+        quiet = 4
+        n = len(m) + 2 * quiet
+        scale = max(1, side // n)
+        x0, y0 = (w - n * scale) // 2, (h - n * scale) // 2
+        for my, line in enumerate(m):
+            dark_row = bytearray(b"\xff\xff\xff" * w)
+            for mx, dark in enumerate(line):
+                if dark:
+                    x = x0 + (mx + quiet) * scale
+                    dark_row[3 * x:3 * (x + scale)] = b"\x00\x00\x00" * scale
+            for k in range(scale):
+                rows[y0 + (my + quiet) * scale + k] = bytes(dark_row)
+    return encode_png(w, h, rows)
+
+
 def blank(size=64):
     """A white PNG without a QR code."""
     return encode_png(size, size, [b"\xff\xff\xff" * size] * size)

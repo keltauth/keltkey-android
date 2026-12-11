@@ -742,6 +742,7 @@ def step10(job):
     job.ok(s is not None and is_setup(s, AR), f"ar: Continue leads to the setup step ({screen_name(s) if s else None})")
     lines = kk.tagged(kk.app_lines(job.log, kk.uid_names(p), mark))
     job.ok(any("welcome accepted" in ln for ln in lines), "the acceptance is stored (MainActivity: welcome accepted)")
+    STATE["accepted"] = kk.device_date()          # the day step 24 expects, also when the run passes midnight
 
 
 def status_row(job, s, texts, tag, state):
@@ -1238,7 +1239,7 @@ def step24(job):
     time.sleep(1)
     s, n = ui.scroll_to(regex="^" + re.escape(T(EN, "welcome_confirmed_on", "")[:10]), pkg=p)
     capture("24-warning")
-    y, m, d = kk.device_date()
+    y, m, d = STATE.get("accepted") or kk.device_date()
     date = f"{calendar.month_abbr[m]} {d}, {y}"
     confirmed = kk.fmt(EN_RAW["welcome_confirmed_on"], date)
     want = f"{confirmed} {EN['warning_accepted']}, {AR['welcome_confirm']}"
