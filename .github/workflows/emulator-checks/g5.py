@@ -84,6 +84,17 @@ def lines_since(job, mark):
     return kk.tagged(kk.app_lines(job.log, kk.uid_names(pi()), mark))
 
 
+def wait_lines(job, mark, regex, timeout=10):
+    """KeltKey's log lines since mark, as soon as one matches regex (at most timeout seconds)."""
+    end = time.time() + timeout
+    lines = []
+    while time.time() < end:
+        lines = lines_since(job, mark)
+        if grep(lines, regex):
+            break
+    return lines
+
+
 def short(lines, n=4):
     return [ln.split("KeltKey", 1)[-1].lstrip(" :")[:150] for ln in lines][:n]
 
@@ -345,8 +356,8 @@ def add_typed(job, tag, secret, issuer, account, alg="SHA1", digits=6, period=No
 # ---------------------------------------------------------------- the list
 
 def row(s, name):
-    """The clickable row of name in the Codes list."""
-    t = [n for n in s.nodes if n.pkg == pi() and n.text == name]
+    """The clickable row of name in the Codes list (not the search field holding the same text)."""
+    t = [n for n in s.nodes if n.pkg == pi() and n.text == name and not n.cls.endswith("EditText")]
     if not t:
         return None
     return g3.holder(s, t[0]) or t[0]
@@ -886,12 +897,7 @@ def chrome_clipboard_once(job, tag, write=None):
     CLIP_PAGES[0] += 1
     marker = f"kk5clip={CLIP_PAGES[0]}"
     try:
-        web.open(f"https://example.com/?{marker}", ready=None)
-        web.close()
-        cdp, page = ui.chrome_page(marker)
-        if cdp is None:
-            raise RuntimeError(f"no DevTools page with {marker}")
-        web.cdp, web.ws = cdp, page["webSocketDebuggerUrl"].replace("localhost", "127.0.0.1")
+        web.open(f"https://example.com/?{marker}", ready=None, match=marker)
         try:
             web.cdp.call("Browser.grantPermissions", origin="https://example.com",
                          permissions=["clipboardReadWrite", "clipboardSanitizedWrite"])
@@ -968,6 +974,7 @@ def step4(job):
     job.require(a is not None, "a code from step 1")
     codes_view("4-list")
     job.ok(not secure_window() and not black_frame(), "143: no code shown: no FLAG_SECURE, the screenshot shows the list")
+    wait_period(28)                         # the prompt and two rotations before the code expires
     s, code, _ = open_row(job, a, "4-open")
     job.require(code is not None, f"{a} open")
     job.ok(secure_window() and black_frame(), "143: a code shown: FLAG_SECURE, the screenshot is black")
@@ -1163,7 +1170,7 @@ def step6(job):
     allow = [n for n in s.nodes if PERMS.search(n.pkg) and re.search(r"(?i)while using", n.label)]
     job.require(bool(allow), "the dialog's 'While using the app'")
     mark = job.log.mark("G5 6 scan")
-    wait_period()
+    wait_period(24)
     tap(allow[0])
     prompts = []
     for attempt in (1, 2):
@@ -1176,7 +1183,7 @@ def step6(job):
                 capture("6-prompt")
                 ui.answer_prompt(None, timeout=10)
                 continue
-            if is_check(d) and shown_codes(d):
+            if is_check(d) and (shown_codes(d) or d.has(text=EN["show_new_code"], pkg=p)):
                 break
             time.sleep(1)
         if prompts or attempt == 2:
@@ -1186,6 +1193,15 @@ def step6(job):
         wait_period()
         camera_scan(job, qr.scene(link), "6-rescan")
     s = capture("6-check")
+    first_prompts = list(prompts)
+    if is_check(s) and not shown_codes(s) and s.has(text=EN["show_new_code"], pkg=p):
+        # The camera's scan came late in the time step and the code expired before the dump read it.
+        job.info("6: the code expired before it was read; Show new code")
+        wait_period()
+        ui.tap_text(s, text=EN["show_new_code"], pkg=p)
+        ui.answer_prompt("6-prompt-2", timeout=20)
+        s = wait(lambda s: bool(shown_codes(s)), 15, tag="6-check-2") or dump()
+    prompts = first_prompts
     t = device_time()
     codes = shown_codes(s)
     lines = lines_since(job, mark)
@@ -1451,6 +1467,12 @@ def step10(job):
     mark = share(job, "kk5-shared.png", qr.png(link, size=480), "10-share")
     job.require(mark is not None, "the Files app shares the picture with KeltKey")
     s, code, t = check_screen(job, "10-share")
+    if code is None and s.has(text=EN["picture_no_qr"], pkg=p):
+        job.info("10: KeltKey found no QR code in the first share (run 48783540222 once); shared again")
+        ui.tap_text(s, text=EN["done"], pkg=p)
+        key(3)
+        mark = share(job, "kk5-shared2.png", qr.png(link, size=480), "10-share-2")
+        s, code, t = check_screen(job, "10-share-2")
     lines = lines_since(job, mark)
     job.ok(code is not None, "157: a shared image opens the check screen from the Settings tab",
            seen=f"{screen_name(s)}; {short(grep(lines, 'Receive|scanned'))}")
@@ -2034,8 +2056,7 @@ def step15(job):
                 tap(g3.holder(d, box, checkable=True) or box)
             mark = job.log.mark("G5 15 download")
             ui.tap_text(dump(), text=EN["download"], pkg=p)
-            time.sleep(8)
-            lines = lines_since(job, mark)
+            lines = wait_lines(job, mark, r"Favicon code", 12)
             job.ok(bool(grep(lines, r"Favicon code.*webauthn\.io")), "275/147: only a tick downloads: the domain "
                                                                       "fetches its icon",
                    seen=short(grep(lines, "Favicon|Icon")))
@@ -2113,8 +2134,7 @@ def step16(job):
             b = dump().first(text=EN["download"], pkg=p)
             if b is not None:
                 tap(b)
-            time.sleep(8)
-            lines = lines_since(job, mark)
+            lines = wait_lines(job, mark, r"Icon offer|Favicon", 12)
             job.ok(bool(grep(lines, rf"no image from {re.escape(host)}: PrivateAddress")),
                    f"308: 'no image from {host}: PrivateAddress'", seen=short(grep(lines, "Icon offer|Favicon")))
         back_to_list()
@@ -2136,8 +2156,7 @@ def step16(job):
         b = dump().first(text=EN["download"], pkg=p)
         if b is not None:
             tap(b)
-        time.sleep(8)
-        lines = lines_since(job, mark)
+        lines = wait_lines(job, mark, r"Icon offer|Favicon", 12)
         job.ok(bool(grep(lines, rf"no image from {re.escape(host)}: PrivateAddress")),
                f"400: {host} ({addr.replace('-', '.')}) is not downloaded: PrivateAddress",
                seen=short(grep(lines, "Icon offer|Favicon")))

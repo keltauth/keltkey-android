@@ -725,9 +725,10 @@ class Web:
         self.cdp = None
         self.ws = None
 
-    def open(self, url=WEBAUTHN_IO, ready=r"^Register$"):
+    def open(self, url=WEBAUTHN_IO, ready=r"^Register$", match=None):
         """Chrome on url, past its first-run screens until a node matching ready shows (webauthn.io's Register by
-        default; for another page, a text of it), connected through DevTools."""
+        default; for another page, a text of it), connected through DevTools to the page whose address holds match
+        (by default the host)."""
         host = re.sub(r"^https://([^/]+).*", r"\1", url)
         if not site_answers(url):
             raise SiteUnavailable(f"{host} does not answer ({SITE_ERROR[0]})")
@@ -757,7 +758,7 @@ class Web:
                 sh(f"am start -a android.intent.action.VIEW -d {url} -p {CHROME}")
             time.sleep(2)
         capture("chrome-" + host.replace(".", "-"))
-        self.host = host
+        self.host = match or host
         self.connect()
 
     @staticmethod
