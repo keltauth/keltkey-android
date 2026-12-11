@@ -45,7 +45,7 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 2. Every job SHALL boot a fresh emulator and run the shared setup with its group's options, whatever else is ticked.
 3. A failed setup SHALL end the job with the result *setup failed* and no step results.
 
-### Requirement 3: The checks (M4–M12)
+### Requirement 3: The checks (M4–M12, M27)
 
 1. Each group SHALL run its steps of design §3 in order; a failed step SHALL not stop the group, and steps that
    depend on it SHALL be `blocked`.
@@ -53,6 +53,8 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 3. Texts SHALL be checked in English, except the RTL pass and check 122; each screen a group visits SHALL also be
    checked once in a right-to-left language for the positions of menus and controls.
 4. A step that needs a test site SHALL report `site unavailable` instead of `failed` when the site does not answer.
+   When webauthn.io does not answer during the setup, the setup SHALL go on without its webauthn.io passkeys, the
+   job's report SHALL say so, and the steps that need such a passkey SHALL report `site unavailable` (M27).
 5. TalkBack's spoken text SHALL be read from logcat; if feasibility point F1 fails, the TalkBack steps SHALL be
    `not feasible`.
 6. Each job SHALL check at its end that its process logs hold none of the account names, issuers, secrets and links

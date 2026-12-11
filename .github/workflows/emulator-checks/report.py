@@ -10,7 +10,8 @@ the job plan), BUILD_RUN, BUILD_BRANCH, BUILD_SHA, GITHUB_SERVER_URL, GITHUB_REP
 It writes the summary to GITHUB_STEP_SUMMARY and to emulator-report/report.md, and the combined data to
 emulator-report/report.json: the build-apk run with its branch and commit, one line per job with its status and
 counts per result, every step that is not passed with its checks and reason, and the feasibility points. A job
-without a report shows as not reported, a job whose report still says running as not finished. It exits 0 once the
+without a report shows as not reported, a job whose report still says running as not finished, and a job whose
+setup ran without the webauthn.io passkey (design M27) says so in its status. It exits 0 once the
 report is written. Python 3.8+ standard library only.
 """
 
@@ -59,7 +60,8 @@ def status(report):
     if report.get("status") == "setup failed":
         return f"setup failed: {cell((report.get('setup') or {}).get('reason', ''))}"
     if report.get("status") == "finished":
-        return "finished"
+        without = (report.get("setup") or {}).get("without")
+        return f"finished; {cell(without)}" if without else "finished"
     return NOT_FINISHED
 
 
