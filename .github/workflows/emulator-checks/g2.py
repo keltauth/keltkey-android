@@ -15,7 +15,7 @@ import time
 import kk
 import ui
 from kk import AR, AR_RAW, EN, EN_RAW, norm
-from steps import Step
+from steps import SiteUnavailable, Step
 from ui import capture, dump, key, sh, tap, wait
 
 SETUP = {"install": ["D"], "probe": True}
@@ -906,6 +906,7 @@ def step13(job):
 def step14(job):
     """176: (37) webauthn.io with KeltKey off: no entry; KeltKey on and back: the notifications step first."""
     p = pi()
+    unavailable = None
     if job.api == 37:
         user = f"kk-b-{kk.JOB}"
         job.used(user)
@@ -913,10 +914,14 @@ def step14(job):
         try:
             web.open()
             offered, seen = web.offers(user, "14")
+            job.ok(not offered, f"webauthn.io with KeltKey off: no {app()!r} entry ({seen})")
+        except SiteUnavailable as e:
+            # The setup part below still runs, so the steps after this one start from a set-up app.
+            unavailable = e
+            job.info(f"webauthn.io part not run: {e}")
         finally:
             web.close()
             sh(f"am force-stop {kk.CHROME}")
-        job.ok(not offered, f"webauthn.io with KeltKey off: no {app()!r} entry ({seen})")
     fresh_start("14-start")
     s = past_notice(job, "14")
     job.require(is_setup(s), f"the setup step ({screen_name(s)})")
@@ -940,6 +945,8 @@ def step14(job):
         ui.tap_text(s, text=EN["continue_button"], pkg=p)
         s = wait(is_notifications_step, 10, tag="14-continued") or dump()
         job.info(f"setup finished with Continue (status unknown): {screen_name(s)}")
+    if unavailable is not None and not any(o["ok"] is False for o in job.current["observations"]):
+        raise unavailable
 
 
 def step15(job):
