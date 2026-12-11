@@ -392,7 +392,7 @@ def open_row(job, name, tag, pin=False):
             break
         time.sleep(0.5)
     ui.answer_prompt(f"{tag}-prompt", timeout=15, use_finger=not pin)
-    s = wait(lambda s: bool(shown_codes(s)), 10) or dump()
+    s = wait(lambda s: bool(shown_codes(s)), 15) or capture(f"{tag}-no-code")
     codes = shown_codes(s)
     return s, (codes[0][0] if codes else None), title
 
@@ -1058,8 +1058,7 @@ def step4(job):
         copy_open(job, a, "4-copy-new")
         close_open_row()
         open_row(job, others[0], "4-new")
-        time.sleep(4)
-        lines = lines_since(job, mark)
+        lines = wait_lines(job, mark, r"Clipboard: cleared", 15)
         job.ok(bool(grep(lines, r"Clipboard: cleared")), "144: showing a new code clears KeltKey's clip",
                seen=short(grep(lines, "Clipboard")))
         close_open_row()
@@ -2459,6 +2458,7 @@ def step20(job):
         kk.nav(p, "^" + re.escape(texts["nav_codes"]) + "$")
         time.sleep(1)
         capture(f"{tag}-codes")
+        search(name)                        # the row at the top, clear of the + button
         s, r = find_row(name, f"{tag}-row")
         f = s.first(desc=texts["add_code"], pkg=p)
         out["fab"] = (f.x1, f.y1, f.x2, f.y2) if f else None
@@ -2474,6 +2474,7 @@ def step20(job):
             tt = [n for n in s.find(text=app(), pkg=p) if n.cy < ui.size()[1] * 0.15]
             if tt:
                 tap(tt[0])
+        clear_search()
         link = otpauth("G5Rtl", unique(f"g5-{tag}-"), SECRET["SHA256"][:24] + "RRRRRRRR")
         send_link(job, link, f"20-{tag}")
         ui.answer_prompt(None, timeout=20)
