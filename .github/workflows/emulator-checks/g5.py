@@ -37,7 +37,8 @@ SECRET = {
     "typed": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
 }
 STATE = {"codes": {}}
-CODE_RE = re.compile("^" + re.escape(EN_RAW["code_a11y"]).replace(re.escape("%1$s"), "([0-9 ]+)") + "$")
+CODE_RE = re.compile("|".join("^" + re.escape(raw["code_a11y"]).replace(re.escape("%1$s"), "([0-9 ]+)") + "$"
+                              for raw in (EN_RAW, kk.AR_RAW)))
 # A duplicate's creation stamp: shown as 20261109T22:16:05, published to the tree as the date and time TalkBack reads.
 STAMP = re.compile(r"\d{8}T\d\d:\d\d:\d\d|\b20\d\d\b.*\d{1,2}:\d\d")
 
@@ -128,7 +129,7 @@ def shown_codes(s):
     for n in s.nodes:
         m = CODE_RE.match(n.desc) if n.pkg == pi() else None
         if m:
-            out.append((m.group(1).replace(" ", ""), n))
+            out.append((next(g for g in m.groups() if g).replace(" ", ""), n))
     return out
 
 
@@ -557,7 +558,14 @@ def files_share(job, folder, tag):
     time.sleep(1.5)
     done = {items[0].label}
     _, h = ui.size()
-    for _ in range(8):
+    if want > 1:
+        sh("input keycombination 113 29")   # Ctrl+A selects every file
+        time.sleep(1.5)
+        c = dump().first(regex=r"^\d+ selected$")
+        if c is not None and c.text == f"{want} selected":
+            done = {f"all {want}"}
+            want = 0
+    for _ in range(8 if want else 0):
         s = dump()
         for n in files(s):
             if n.label not in done and h * 0.15 < n.cy < h * 0.9:
@@ -568,7 +576,7 @@ def files_share(job, folder, tag):
         ui.swipe_up(0.35)
     s = capture(f"{tag}-selected")
     count = s.first(regex=r"^\d+ selected$")
-    job.info(f"{tag}: {count.text if count else '? selected'}; {len(done)} of {want} files tapped")
+    job.info(f"{tag}: {count.text if count else '? selected'}; tapped {sorted(done)[:3]}…")
     share_btn = s.first(desc="Share") or s.first(regex=r"(?i)^share$")
     if share_btn is None:
         job.info(f"{tag}: no Share in the Files app: {[n.label for n in s.nodes if n.label][:12]}")
@@ -777,6 +785,17 @@ def step3(job):
     p = pi()
     names = [n for n in ("G5SHA1", "G5SHA256", "G5SHA512", "G5Typed") if n in STATE["codes"]]
     job.require(len(names) >= 2, "two codes from steps 1 and 2", seen=names)
+    # prepare() turns animations off, which ends every countdown bar's animation at once (an empty bar); this
+    # step turns them on for a fresh start of I and off again at its end.
+    sh("settings put global animator_duration_scale 1")
+    try:
+        step3_bars(job, names)
+    finally:
+        sh("settings put global animator_duration_scale 0")
+
+
+def step3_bars(job, names):
+    p = pi()
     s = codes_view("3-list")
     # 221: the bars.
     rows = rows_of(s, names)
@@ -849,9 +868,9 @@ def chrome_clipboard(job, tag, write=None):
     web = kk.Web(job, app(), pi(), wrap=False)
     out, note = {}, ""
     try:
-        web.open()
+        web.open("https://example.com/", ready=None)       # any HTTPS page; a plain anonymous load (M26)
         try:
-            web.cdp.call("Browser.grantPermissions", origin="https://webauthn.io",
+            web.cdp.call("Browser.grantPermissions", origin="https://example.com",
                          permissions=["clipboardReadWrite", "clipboardSanitizedWrite"])
         except Exception as e:
             note = f"grantPermissions: {e}"[:120]
@@ -1784,10 +1803,17 @@ def step14(job):
         kk.rotate(0)
         tap_import(dump(), 3)
         d = wait(lambda s: kk.prompt_title(s) is not None, 10) or dump()
+        mark = job.log.mark("G5 14 rotate")
         kk.rotate(1)
-        d = capture("14-prompt-rotated")
-        job.ok(kk.prompt_title(d) is not None, "250: a rotation does not cancel the prompt")
+        s = capture("14-prompt-rotated")
+        lines = lines_since(job, mark)
+        # A rotation ends the prompt's coroutine and keeps the import screen (import-confirmation T10).
+        job.ok(is_import(s) and not grep(lines, r"TOTP: export discarded|TOTP: saved"),
+               "250: a rotation during the prompt keeps the import screen and the export",
+               seen=f"{screen_name(s)}; prompt {kk.prompt_title(s)!r}; {short(grep(lines, 'TOTP|prompt'))}")
         kk.rotate(0)
+        if kk.prompt_title(dump()) is None:
+            tap_import(dump(), 3)
         ui.answer_prompt("14-prompt", timeout=20)
         s = wait(lambda s: s.has(text=P("import_done", 3, 3), pkg=p), 20, tag="14-imported") or dump()
         job.ok(s.has(text=P("import_done", 3, 3), pkg=p), "248: '3 codes imported.'", seen=kk.texts_of(s, p)[:5])
@@ -1805,6 +1831,8 @@ def step14(job):
         elif ender == "HOTP link":
             send_link(job, otpauth("G5EndHotp", unique("g5-eh-"), SECRET["SHA1"], kind="hotp"), "14-hotp")
             s = wait(lambda s: s.has(text=EN["hotp_unsupported"], pkg=p), 15) or dump()
+            # The message's Done ends the collection (import-confirmation R3.6, design §8).
+            ui.tap_text(s, text=EN["done"], pkg=p)
         else:
             send_link(job, qr.migration([acc[2]], 2, 0, 7373), "14-another")
             s = wait(lambda s: progress(s, "received_batch_progress", 1, 2), 15) or dump()
@@ -1904,13 +1932,20 @@ def step15(job):
             ui.tap_text(dump(), text=EN["save"], pkg=p)
             time.sleep(1.5)
             job.ok(dump().has(text="G5Renamed", pkg=p), "147: rename")
+            # An empty name: the button reads Default, which restores the name from the issuer.
+            s, e = ui.scroll_to(desc=EN["code_edit_name"], pkg=p, up=False)
             tap(e)
-            d = wait(lambda s: s.has(text=EN["code_name_default"], pkg=p), 8) or dump()
-            if ui.tap_text(d, text=EN["code_name_default"], pkg=p):
-                time.sleep(1)
-                ui.tap_text(dump(), text=EN["save"], pkg=p)
-                time.sleep(1.5)
-            job.ok(not dump().has(text="G5Renamed", pkg=p), "147: Default restores the name")
+            d = wait(lambda s: s.first(cls="EditText", pkg=p) is not None, 8) or dump()
+            f = d.first(cls="EditText", pkg=p)
+            if f is not None:
+                clear_field(f)
+                kk.hide_ime()
+            d = capture("15-default")
+            ok = ui.tap_text(d, text=EN["code_name_default"], pkg=p)
+            time.sleep(1.5)
+            s = capture("15-defaulted")
+            job.ok(ok and not s.has(text="G5Renamed", pkg=p) and s.has(text=issuer, pkg=p),
+                   "147: Default restores the name", seen=kk.texts_of(s, p)[:4])
     # 275: Edit domain.
     for attempt in range(2):
         s, ed = ui.scroll_to(text=EN["edit_domain"], pkg=p)
@@ -2290,11 +2325,15 @@ def step19(job):
     r = s.first(text=EN["hardware_retest"], pkg=p)
     job.ok(r is None or (g3.holder(s, r) or r).enabled, "182: Hardware capabilities stays enabled")
     s, hd = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p, up=False)
+    explained = "^" + re.escape(T("settings_start_view", EN["product_name"])[:30])
     if hd is not None:
+        before = s.has(regex=explained, pkg=p)
         tap(g3.holder(s, hd) or hd)
         time.sleep(1)
-        job.ok(not dump().has(regex="^" + re.escape(T("settings_start_view", EN["product_name"])[:30]), pkg=p),
-               "182: its header still expands and collapses")
+        s, _ = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p)
+        ui.swipe_up(0.2)
+        after = dump().has(regex=explained, pkg=p)
+        job.ok(before != after, "182: its header still expands and collapses", seen=(before, after))
     kk.start(p)
     s = kk.to_main(p, "19-fresh-off")
     sel = [n.text for n in s.nodes if n.pkg == p and n.selected and n.text in (EN["nav_passkeys"], EN["nav_codes"])]
@@ -2360,9 +2399,7 @@ def step20(job):
         t = s.first(text=name, pkg=p)
         out["name"] = (t.x1, t.y1, t.x2, t.y2) if t else None
         if r is not None:
-            tap(r)
-            ui.answer_prompt(None, timeout=15)
-            s = wait(lambda s: bool(shown_codes(s)), 10) or dump()
+            s, _, _ = open_row(job, name, f"{tag}-open")
             c = shown_codes(s)
             out["code"] = (c[0][1].x1, c[0][1].y1, c[0][1].x2, c[0][1].y2) if c else None
             tt = [n for n in s.find(text=app(), pkg=p) if n.cy < ui.size()[1] * 0.15]
