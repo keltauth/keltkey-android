@@ -700,17 +700,29 @@ SITE_ERROR = [""]
 
 
 def site_answers(url=WEBAUTHN_IO):
-    """Whether the test site answers from the runner (M7, R3.4); SITE_ERROR[0] then names what failed."""
+    """Whether the test site answers from the runner (M7, R3.4): a HEAD request, then a GET as a browser sends it;
+    SITE_ERROR[0] then names what each attempt saw (with the address the host resolves to)."""
+    import socket
+    host = re.sub(r"^https?://([^/:]+).*", r"\1", url)
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20) as r:
-            SITE_ERROR[0] = f"HTTP {r.status}"
-            return r.status < 500
-    except urllib.error.HTTPError as e:
-        SITE_ERROR[0] = f"HTTP {e.code}"
-        return e.code < 500                 # a 404 or 403 page still answers
+        addr = socket.getaddrinfo(host, 443)[0][4][0]
     except Exception as e:
-        SITE_ERROR[0] = f"{type(e).__name__}: {e}"[:160]
-        return False
+        addr = f"no address ({type(e).__name__})"
+    seen = []
+    for method, headers in (("HEAD", {}), ("GET", {"User-Agent": "Mozilla/5.0 (Linux; Android 17) Chrome/145.0"})):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, method=method, headers=headers), timeout=30) as r:
+                SITE_ERROR[0] = f"{method} HTTP {r.status}"
+                return r.status < 500
+        except urllib.error.HTTPError as e:
+            SITE_ERROR[0] = f"{method} HTTP {e.code}"
+            if e.code < 500:
+                return True                 # a 404 or 403 page still answers
+            seen.append(SITE_ERROR[0])
+        except Exception as e:
+            seen.append(f"{method} {type(e).__name__}: {e}"[:120])
+    SITE_ERROR[0] = f"{host} = {addr}; " + "; ".join(seen)
+    return False
 
 
 class Web:
