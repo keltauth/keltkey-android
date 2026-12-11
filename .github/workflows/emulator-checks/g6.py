@@ -204,7 +204,11 @@ def step1(job):
     time.sleep(1)
     s = capture("1-trash-open")
     job.require(s.has(contains=trashed, pkg=p), f"the Trash expanded shows {trashed}")
-    if job.api == 37:
+    # The Passkeys view has a search field only with a passkey: the setup's (API 37), unless it ran without it (M27).
+    has_passkeys = job.api == 37 and not job.without
+    if not has_passkeys and job.api == 37:
+        job.info("178: the Passkeys search part is not run: " + job.without)
+    if has_passkeys:
         g3.nav("nav_passkeys")
         time.sleep(1)
         g3.search("kk")
@@ -217,7 +221,7 @@ def step1(job):
         time.sleep(1)
         s, _ = ui.scroll_to(contains=trashed, pkg=p)
         job.ok(s.has(contains=trashed, pkg=p), f"{what}: the Codes view's Trash stays expanded")
-        if job.api == 37:
+        if has_passkeys:
             g3.nav("nav_passkeys")
             time.sleep(1)
             s = dump()

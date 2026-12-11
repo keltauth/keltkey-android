@@ -1115,7 +1115,10 @@ def step5(job):
     s = search("SHA2")
     job.require(s.has(text="G5SHA256", pkg=p), "the Codes search 'SHA2' shows G5SHA256")
     job.ok(not s.has(text="G5SHA1", pkg=p), "the search filters the Codes list")
-    has_passkeys = job.api == 37
+    # The Passkeys view has a search field only with a passkey: the setup's (API 37), unless it ran without it (M27).
+    has_passkeys = job.api == 37 and not job.without
+    if job.api == 37 and not has_passkeys:
+        job.info("130: the Passkeys view's own search text is not checked: " + job.without)
     if has_passkeys:
         g3.nav("nav_passkeys")
         time.sleep(1)
