@@ -82,6 +82,16 @@ def struck(frame, n):
     return best >= 0.85, round(best, 2)
 
 
+def chip_before(name, user):
+    """The chip at the start of a header: as tall as the name and the username lines together, ending 12 dp before
+    the name (CredentialHeader's HEADER_GAP)."""
+    if name is None:
+        return None
+    bottom = user.y2 if user is not None else name.y2 + (name.y2 - name.y1)
+    x2 = name.x1 - ui.dp(12)
+    return (max(0, x2 - (bottom - name.y1)), name.y1, x2, bottom)
+
+
 def broken_row(s, user):
     """The list row of user (found by its username line) with its broken name node: (row, name node)."""
     r = g3.row(s, user)
@@ -215,7 +225,7 @@ def step2(job):
     st, share = struck(frame, user_node(s, user))
     job.ok(not st, "36: the username is not struck", seen=share)
     job.ok(not any("\u274c" in (n.label or "") for n in s.nodes), "36: no ❌")
-    box = g3.list_chip_box(s, r)
+    box = chip_before(name, user_node(s, user))
     reds = g3.reds(box, frame) if box else 0
     job.ok(reds >= 150, "49: the list row's chip carries the red prohibition sign", seen=f"{reds} red pixels")
     job.info("36: no passkey here is attested (attestation is off), so the broken and attested row is not shown")
@@ -240,13 +250,7 @@ def step2(job):
                seen=[ui.hexc(c) for c, _ in cols[:2]])
     job.ok(g3.header_chip(s) is None, "49: the chip is not a button (no 'Refresh site icon')")
     # The chip: the prohibition sign, and a tap does nothing.
-    chip = None
-    if header is not None:
-        side = header.y2 - header.y1
-        rows = [n for n in s.nodes if n.pkg == p and n.text == user]
-        bottom = rows[0].y2 if rows else header.y2 + side
-        x2 = header.x1 - ui.dp(12)
-        chip = (max(0, x2 - (bottom - header.y1)), header.y1, x2, bottom)
+    chip = chip_before(header, user_node(s, user))
     n_red = g3.reds(chip, frame) if chip else 0
     job.ok(n_red >= 150, "49: the detail header's chip carries the prohibition sign",
            seen=f"{n_red} red pixels in {chip}")
