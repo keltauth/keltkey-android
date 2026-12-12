@@ -5,21 +5,18 @@ itself with TalkBack on.
 
 TalkBack's spoken text is read from logcat (M6, F1): with its log level VERBOSE (set by the setup in TalkBack's
 developer settings), its SpeechControllerImpl logs `Speaking fragment text="…", utteranceId=…` for everything it
-says. An element is read the way a user explores by touch: a tap on it (`input tap`), which TalkBack's touch
-exploration turns into its accessibility focus and its spoken description. A double tap activates the focused
-element; it is sent through the monkey's network interface (two taps 120 ms apart), since two `input tap` commands
-are too far apart for TalkBack to see one double tap.
+says. An element is read the way a user explores by touch: a tap on it, which TalkBack's touch exploration turns
+into its accessibility focus and its spoken description; a double tap activates the focused element. Both are written
+to the emulator's touchscreen with `sendevent`, because `input` and the monkey inject their events past TalkBack's
+touch exploration (they act as plain taps).
 
 `uiautomator dump` suppresses every accessibility service while it reads the screen (UiAutomation's default), so
 TalkBack is unbound during a dump and bound again after it: the steps read positions with a dump, wait until TalkBack
-is back, and only then touch. Steps that need a scrolled screen or a site scroll and register with TalkBack paused
-(turned off and on again), because TalkBack takes a one-finger swipe as a gesture and `input` sends no two-finger
-swipe.
+is back and quiet, and only then touch. State building (navigation, scrolling, registering, typing) runs with
+TalkBack paused (turned off and on again), so that what TalkBack says then stays out of the readings.
 """
 
 import re
-import socket
-import subprocess
 import time
 
 import g3
@@ -164,7 +161,7 @@ def touch(job, target, what, settle=3.0):
     text = ""
     for attempt in (1, 2):
         mark = job.log.mark(f"G9 touch {what}")
-        sh(f"input tap {x} {y}")
+        real_tap(x, y)
         time.sleep(settle)
         text = said(job, mark)
         if text:
@@ -172,95 +169,110 @@ def touch(job, target, what, settle=3.0):
         # TalkBack says nothing for the element that already has its focus: the focus goes elsewhere first.
         w, h = ui.size()
         other = (w // 2, int(h * 0.06)) if y > h * 0.2 else (w // 2, int(h * 0.5))
-        sh(f"input tap {other[0]} {other[1]}")
+        real_tap(*other)
         time.sleep(2)
         quiet()
     job.info(f"{what}: TalkBack said {text[:300]!r}")
     return text
 
 
-MONKEY = {}
+TOUCH = {}
+EV_SYN, EV_KEY, EV_ABS = 0, 1, 3
+ABS = {"ABS_MT_SLOT": 0x2f, "ABS_MT_TOUCH_MAJOR": 0x30, "ABS_MT_POSITION_X": 0x35, "ABS_MT_POSITION_Y": 0x36,
+       "ABS_MT_TRACKING_ID": 0x39, "ABS_MT_PRESSURE": 0x3a}
+BTN_TOUCH = 0x14a
 
 
-def monkey():
-    """A socket to the monkey's network interface (started once)."""
-    if MONKEY.get("sock") is not None:
-        return MONKEY["sock"]
-    if MONKEY.get("proc") is None:
-        MONKEY["proc"] = subprocess.Popen([ui.ADB, "shell", "monkey", "--port", "1080"], stdout=subprocess.DEVNULL,
-                                          stderr=subprocess.DEVNULL)
-        time.sleep(3)
-        ui.adb("forward", "tcp:1080", "tcp:1080", check=False)
-    for _ in range(5):
-        try:
-            MONKEY["sock"] = socket.create_connection(("127.0.0.1", 1080), timeout=10)
-            return MONKEY["sock"]
-        except OSError:
-            time.sleep(2)
-    return None
+def touchscreen():
+    """The emulator's touchscreen from `getevent -lp`: {dev, xmax, ymax, codes}. Events written to it with
+    sendevent come from the kernel's input device, so TalkBack's touch exploration sees them; `input` and the monkey
+    inject events past it."""
+    if TOUCH:
+        return TOUCH
+    out = sh("getevent -lp")
+    for block in out.split("add device ")[1:]:
+        dev = re.search(r"(/dev/input/event\d+)", block)
+        if not dev or "ABS_MT_POSITION_X" not in block:
+            continue
+        xmax = re.search(r"ABS_MT_POSITION_X\s*:.*?max (\d+)", block)
+        ymax = re.search(r"ABS_MT_POSITION_Y\s*:.*?max (\d+)", block)
+        TOUCH.update(dev=dev.group(1), xmax=int(xmax.group(1)), ymax=int(ymax.group(1)),
+                     codes={k for k in ABS if k in block}, tid=100)
+        break
+    return TOUCH
 
 
-def monkey_cmd(sock, cmd):
-    sock.sendall((cmd + "\n").encode())
-    data = b""
-    while not data.endswith(b"\n"):
-        chunk = sock.recv(256)
-        if not chunk:
-            break
-        data += chunk
-    return data.decode(errors="replace").strip()
+def ev_touch(points, hold=0.0):
+    """sendevent commands for one finger down at points[0], moved through the rest, and up."""
+    t = touchscreen()
+    w, h = ui.size()
+    dev = t["dev"]
+    t["tid"] += 1
+    cmds = []
+
+    def ev(typ, code, val):
+        cmds.append(f"sendevent {dev} {typ} {code} {val}")
+
+    def at(x, y):
+        ev(EV_ABS, ABS["ABS_MT_POSITION_X"], int(x * (t["xmax"] + 1) / w))
+        ev(EV_ABS, ABS["ABS_MT_POSITION_Y"], int(y * (t["ymax"] + 1) / h))
+        ev(EV_SYN, 0, 0)
+    if "ABS_MT_SLOT" in t["codes"]:
+        ev(EV_ABS, ABS["ABS_MT_SLOT"], 0)
+    ev(EV_ABS, ABS["ABS_MT_TRACKING_ID"], t["tid"])
+    if "ABS_MT_TOUCH_MAJOR" in t["codes"]:
+        ev(EV_ABS, ABS["ABS_MT_TOUCH_MAJOR"], 5)
+    if "ABS_MT_PRESSURE" in t["codes"]:
+        ev(EV_ABS, ABS["ABS_MT_PRESSURE"], 50)
+    ev(EV_KEY, BTN_TOUCH, 1)
+    at(*points[0])
+    for pt in points[1:]:
+        at(*pt)
+    if hold:
+        cmds.append(f"sleep {hold}")
+    ev(EV_ABS, ABS["ABS_MT_TRACKING_ID"], 4294967295)
+    ev(EV_KEY, BTN_TOUCH, 0)
+    ev(EV_SYN, 0, 0)
+    return cmds
 
 
-def double_tap(x, y, method):
-    if method == "monkey":
-        sock = monkey()
-        if sock is None:
-            return False
-        try:
-            monkey_cmd(sock, f"tap {x} {y}")
-            time.sleep(0.12)
-            monkey_cmd(sock, f"tap {x} {y}")
-        except OSError:
-            MONKEY["sock"] = None
-            return False
-        return True
-    if method == "input":
-        sh(f"(input tap {x} {y} &) ; sleep 0.15 ; input tap {x} {y}")
-        return True
-    return False
+def real_tap(x, y):
+    sh(" ; ".join(ev_touch([(x, y)])))
+
+
+def double_tap(x, y):
+    sh(" ; ".join(ev_touch([(x, y)]) + ["sleep 0.08"] + ev_touch([(x, y)])))
+
+
+def swipe_next():
+    """TalkBack's swipe right: the next element."""
+    w, h = ui.size()
+    pts = [(int(w * (0.25 + 0.5 * k / 6)), h // 2) for k in range(7)]
+    sh(" ; ".join(ev_touch(pts)))
 
 
 def activate(job, target, what, done=None, timeout=6):
     """Activates the element at target as a TalkBack user does: focus by touch, then a double tap. done(screen)
-    tells whether it acted; without it the double tap is taken as done. Falls back to a tap with TalkBack paused.
+    tells whether it acted; without it the double tap is taken as done. When the touch read nothing (the focus may
+    be elsewhere) or the double tap did not act, a plain `input tap`, which TalkBack does not see, acts instead.
     Returns (what TalkBack said on focus, how it was activated)."""
     text = touch(job, target, what)
     x, y = centre(target)
-    methods = [STATE["method"]] if STATE["method"] else ["monkey", "input"]
-    if not text:
-        methods = []                        # the focus may be on another element: a double tap would act there
-    for method in methods:
-        mark = job.log.mark(f"G9 activate {what} ({method})")
-        if not double_tap(x, y, method):
-            continue
+    if text:
+        mark = job.log.mark(f"G9 activate {what}")
+        double_tap(x, y)
         time.sleep(1.5)
         if done is None:
-            return text, method
+            return text, "double tap"
         s = wait(done, timeout)
         wait_bound()
         if s is not None:
-            if STATE["method"] is None:
-                STATE["method"] = method
-                job.info(f"a double tap through {method} activates the focused element")
-            return text, method
-        job.info(f"{what}: the double tap through {method} did not act (TalkBack said {said(job, mark)[:120]!r})")
-        if not touch(job, target, f"{what} again"):
-            break
-    with Paused():
-        tap(x, y)
-        time.sleep(1)
-    job.info(f"{what}: activated by a tap with TalkBack paused")
-    return text, "paused"
+            return text, "double tap"
+        job.info(f"{what}: the double tap did not act (TalkBack said {said(job, mark)[:120]!r})")
+    tap(x, y)
+    time.sleep(1)
+    job.info(f"{what}: activated by a plain tap, which TalkBack does not see")
+    return text, "tap"
 
 
 def has(text, *parts):
@@ -348,10 +360,11 @@ def F1(job):
             if text:
                 break
         if not text:
-            return False, (f"no 'Speaking fragment text=' line (TalkBack's log level: {st.get('log level')}; "
-                           f"TalkBack bound: {bound()})")
+            return False, (f"no 'Speaking fragment text=' line after touches (TalkBack's log level: "
+                           f"{st.get('log level')}; TalkBack bound: {bound()}; touchscreen {touchscreen()})")
         return True, (f"TalkBack on with adb (settings put secure enabled_accessibility_services); log level "
-                      f"{st.get('log level')}; SpeechControllerImpl logged 'Speaking fragment text=\"{text[:80]}\"'")
+                      f"{st.get('log level')}; a touch through sendevent on {touchscreen().get('dev')}: "
+                      f"SpeechControllerImpl logged 'Speaking fragment text=\"{text[:80]}\"'")
     return job.feasible("F1", probe)
 
 
@@ -727,9 +740,8 @@ def step9(job):
     job.ok(len(played) >= 2, "232: on the Codes list tones play every 10 s ('Tones: played')", seen=played)
     # 234: while navigating (swipes between elements).
     mark = job.log.mark("G9 9 navigating")
-    w, h = ui.size()
     for _ in range(8):
-        sh(f"input swipe {w // 4} {h // 2} {w * 3 // 4} {h // 2} 120")
+        swipe_next()
         time.sleep(1.5)
     lines = tone_lines(job, mark)
     job.ok(any("Tones: played" in ln for ln in lines), "234: tones play while navigating too (#49)",
