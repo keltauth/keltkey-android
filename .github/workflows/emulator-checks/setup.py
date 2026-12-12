@@ -219,7 +219,7 @@ def rename(job, package, user):
                             or ui.tap_text(s, text=kk.EN["edit_name"], pkg=package)), f"Edit name of {user} not found")
     s = wait(lambda s: s.first(cls="EditText", pkg=package) is not None, 10, tag=f"setup-rename-{user}")
     need(s is not None, f"no name field for {user}")
-    tap(s.first(cls="EditText", pkg=package))
+    # The dialog opens with the whole name selected (check 41), so typing replaces it; a tap would deselect it.
     ui.type_text(f"Renamed-{user[-6:]}")
     kk.hide_ime()
     need(ui.tap_text(dump(), text=kk.EN["save"], pkg=package), f"Save for the name of {user} not found")

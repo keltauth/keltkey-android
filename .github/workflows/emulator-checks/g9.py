@@ -280,6 +280,28 @@ def activate(job, target, what, done=None, timeout=6):
     return text, "tap"
 
 
+def link_announced(job, mark, word):
+    """Whether TalkBack spoke word as a link since mark: TalkBack gives a ClickableSpan its own fragment, plays its
+    hyperlink earcon (FeedbackController.playAuditory) and lowers the pitch (FeedbackProcessingUtils
+    .handleClickableSpan). Returns (holds, evidence)."""
+    lines = [ln for ln in job.log.lines(mark, tag=None) if " talkback: " in ln]
+    pitches = {}
+    for ln in lines:
+        m = re.search(r"speechInfo=SpeechInfo\{utteranceId=\S+, text=(.*?), pitch=(\d+)", ln)
+        if m:
+            pitches.setdefault(m.group(1), m.group(2))
+    for i, ln in enumerate(lines):
+        if f'{SPEAK}{word}' not in ln:
+            continue
+        earcon = any("playAuditory()" in x for x in lines[max(0, i - 4):i])
+        frag = ln.split(SPEAK, 1)[1].split(END, 1)[0]
+        own, other = pitches.get(frag), [p for t, p in pitches.items() if t != frag]
+        lowered = own is not None and bool(other) and all(int(own) < int(p) for p in other)
+        return earcon and (lowered or own is None), (f"fragment {frag!r}, earcon before it {earcon}, pitch {own} "
+                                                     f"(other parts {sorted(set(other))})")
+    return False, f"no fragment starting with {word!r}"
+
+
 def has(text, *parts):
     low = text.lower()
     return all(p.lower() in low for p in parts)
@@ -599,18 +621,12 @@ def step5(job):
     wait_bound()
     if job.ok(pt is not None, "the Settings link in the Codes intro"):
         # The intro is long: TalkBack logs each part of it as it starts speaking it, the link's part a few seconds on.
+        mark = job.log.mark("G9 5 link")
         text = touch(job, pt, "the Settings link", settle=20)
-        for k in range(3):
-            if has(text, EN["info_codes_settings_link"], "link"):
-                break
-            # The touch may land on the text before the link, a node of its own: TalkBack's next element.
-            mark = job.log.mark(f"G9 5 next {k}")
-            swipe_next()
-            time.sleep(3)
-            text = said(job, mark)
-            job.info(f"the next element: TalkBack said {text[:160]!r}")
-        job.ok(has(text, EN["info_codes_settings_link"], "link"), "205: the Settings link is announced as a link",
-               seen=text)
+        link, evidence = link_announced(job, mark, EN["info_codes_settings_link"])
+        job.info(f"the link: {evidence}")
+        job.ok(link, "205: TalkBack announces the Settings link as a link: its own part, with TalkBack's link earcon "
+                     "and pitch (TalkBack 17 says no word 'link')", seen=evidence)
     key(4)
 
 
@@ -724,14 +740,16 @@ def step7(job):
     s = open_code(job, r, "7-open-again")
     plus = node_of(s, desc=EN["add_code"])
     if job.ok(bool(g5.shown_codes(s)) and plus is not None, "the row open again, and +"):
+        # The camera granted, so + opens the camera screen rather than Android's permission dialog.
+        sh(f"pm grant {pi()} android.permission.CAMERA")
         activate(job, plus, "+", done=lambda s: not s.has(desc=EN["add_code"], pkg=pi()))
         with Paused():
-            for _ in range(3):
+            for _ in range(4):
                 d = dump()
-                if d.has(desc=EN["add_code"], pkg=pi()) or ui.top_package() != pi():
+                if d.has(desc=EN["add_code"], pkg=pi()):
                     break
                 key(4)
-                time.sleep(1)
+                time.sleep(1.5)
             s = capture("7-after-plus")
         job.ok(s.has(desc=EN["add_code"], pkg=pi()) and not g5.shown_codes(s),
                "149: after +, back on the list no row is open")
