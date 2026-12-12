@@ -100,17 +100,22 @@ def recovery(job, tag, code=False):
     s, h = ui.scroll_to(text=head, pkg=p)
     capture(tag)
     job.ok(h is not None, f"{tag}: the box {head!r}")
-    if code:
-        parts = [T("code_recovery_intro", kk.EN["product_name"])]
-        steps_text = T("code_recovery_steps", kk.EN["product_name"])
-    else:
-        parts = [EN["recovery_intro"], T("recovery_step_sign_in", kk.EN["product_name"])]
-        steps_text = T("recovery_steps", kk.EN["product_name"])
+    product = kk.EN["product_name"]
+    intro = T("code_recovery_intro", product) if code else EN["recovery_intro"]
+    numbered = [T("recovery_step_sign_in", product), T("code_recovery_steps" if code else "recovery_steps", product)]
+    # The box draws each numbered step as its number and its text.
+    items = []
+    for text in numbered:
+        items += [m.groups() for m in re.finditer(r"(?m)^(\d+)\. (.+)$", text)]
     seen = kk.texts_of(s, p)
-    for part in parts + [steps_text]:
-        job.ok(any(norm(t).startswith(part[:40]) for t in seen), f"{tag}: the box shows {part[:50]!r}…")
-    numbered = sorted({m.group(1) for t in [*parts, steps_text] for m in re.finditer(r"(?m)^(\d)\. ", t)})
-    job.info(f"{tag}: numbered steps {numbered}")
+    ui.swipe_up(0.4)
+    seen += kk.texts_of(dump(), p)
+    job.ok(any(t.startswith(intro[:40]) for t in seen), f"{tag}: the box's intro {intro[:50]!r}…")
+    want = 4 if code else 3
+    job.ok(len(items) == want and all(f"{n}." in seen for n, _ in items), f"{tag}: {want} numbered steps",
+           seen=[n for n, _ in items])
+    for n, text in items:
+        job.ok(any(t.startswith(norm(text)[:40]) for t in seen), f"{tag}: step {n}, {text[:50]!r}…")
     for _ in range(4):
         ui.swipe_down(0.6)
     return s
