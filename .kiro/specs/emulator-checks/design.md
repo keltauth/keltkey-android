@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow scripts](../../steering/keltkey-workflows.md) · [build-apk-inputs design](../build-apk-inputs/design.md) · [insecure-build design](../insecure-build/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M27**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
+**Citation style.** This spec's maintainer decisions are **M1–M28**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
 
 ## 0. Decision log (authority)
 
@@ -35,8 +35,9 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | M23 | MAY | **Any successful `build-apk` run of this repository is accepted;** the report names its branch and commit. | — |
 | M24 | MAY | **Each emulator job has a time limit of 120 minutes.** | — |
 | M25 | MAY | **The suite's own checks are 416–419** (§7). | — |
-| M26 | MUST | **G4's four sites are webauthn.io, example.com, example.org and github.com.** The passkeys for the last three are created without the sites: Chrome loads a light page of the site, the harness makes the create call through DevTools, and the credential stays in the harness; the harness never signs in, never submits a form and never passes a created credential to the page or the network. Besides plain anonymous page loads, the only requests to github.com are KeltKey's own downloads of its `/.well-known/assetlinks.json` in checks 321 and 324 (§3, G4). | — |
-| M27 | MAY | **While webauthn.io does not answer, the setup goes on without its webauthn.io passkeys.** The job's report states that its setup ran without them and why; the steps that need such a passkey, or the site, report `site unavailable` with that reason. When the site answers, the setup creates the passkeys as before. | — |
+| M26 | MUST | **G4's four sites are webauthn.io, example.com, example.org and github.com.** The passkeys for the last three are created without the sites: Chrome loads a light page of the site, the harness makes the create call through DevTools, and the credential stays in the harness; the harness never signs in, never submits a form and never passes a created credential to the page or the network. Besides plain anonymous page loads, the only requests to github.com are KeltKey's own downloads of its `/.well-known/assetlinks.json` in checks 321 and 324 (§3, G4). G7, G8 and G9 create their passkeys the same way on example.com (M28). | — |
+| M27 | MAY | **While webauthn.io does not answer, the setup goes on without its webauthn.io passkeys.** It applies to the groups whose setup has such a passkey (not G7, G8 and G9, M28). The job's report states that its setup ran without them and why; the steps that need such a passkey, or the site, report `site unavailable` with that reason. When the site answers, the setup creates the passkeys as before. | — |
+| M28 | MAY | **G7, G8 and G9 do not use webauthn.io.** Every passkey they need is created as M26 creates G4's further sites' passkeys, on example.com: Chrome loads `https://example.com/robots.txt` (its start page where that page offers no `navigator.credentials.create`), the harness makes the create call on a DevTools connection of its own, and the credential stays in the harness; nothing else is sent to the site. Their setups on API 37 therefore have no webauthn.io passkey, and M27 does not apply to them. G3 keeps webauthn.io for the steps that check the site's side. | — |
 
 ### Technical decisions
 
@@ -78,7 +79,8 @@ someone with write access starts a run.
 
 Builds: D, N, R, I and the test apps as the requirements' glossary. "Ready" means: I installed and past its notice, a
 PIN and a fingerprint set, the Welcome page accepted, setup done, KeltKey turned on as passkey provider, notifications
-allowed, the probe installed; on API 37 also one passkey for webauthn.io, unless webauthn.io does not answer (M27).
+allowed, the probe installed; on API 37 also one passkey for webauthn.io, unless webauthn.io does not answer (M27), except
+in G7 and G8, whose passkeys are example.com's (M28).
 
 | Group | Content | Setup builds | API | Checks |
 |---|---|---|---|---|
@@ -88,8 +90,8 @@ allowed, the probe installed; on API 37 also one passkey for webauthn.io, unless
 | G4 | App checks (probe) | ready + passkeys for 4 sites (37, M26) | both | 12 |
 | G5 | TOTP codes | ready | both | 46 |
 | G6 | Settings and Info | ready | both | 9 |
-| G7 | Clock | ready + a passkey in the trash (37) | both | 3 |
-| G8 | Broken entries (removing the screen lock) | ready + passkeys (37, one renamed, one in the trash) and codes (one in the trash) | both | 8 |
+| G7 | Clock | ready + a passkey for example.com in the trash (37, M28) | both | 3 |
+| G8 | Broken entries (removing the screen lock) | ready + passkeys for example.com (37, M28; one renamed, one in the trash) and codes (one in the trash) | both | 8 |
 | G9 | TalkBack | a screen lock and a fingerprint; TalkBack on with verbose logging | 37 | 15 |
 
 Where a check expects *StrongBox* or *TEE*, the suite expects *Software* (I's keys); where it reads an attestation
@@ -243,7 +245,9 @@ Setup: ready.
 
 ### G7 — Clock
 
-Setup: ready + a passkey in the trash (on 37). The clock is set through the Settings app with automatic time off.
+Setup: ready without its webauthn.io passkey, and on 37 a passkey for example.com in the trash (M28). The clock is set
+through the Settings app with automatic time off. The further passkeys of step 2 are example.com's too, and its
+sign-in request is the probe's.
 
 | Step | Check | What happens |
 |---|---|---|
@@ -253,7 +257,8 @@ Setup: ready + a passkey in the trash (on 37). The clock is set through the Sett
 
 ### G8 — Broken entries
 
-Setup: ready + passkeys (on 37, one with a custom name, one in the trash) and codes (one in the trash).
+Setup: ready without its webauthn.io passkey, and on 37 three passkeys for example.com (M28: one with a custom name,
+one in the trash) and codes (one in the trash).
 
 | Step | Check | What happens |
 |---|---|---|
@@ -267,7 +272,8 @@ Setup: ready + passkeys (on 37, one with a custom name, one in the trash) and co
 ### G9 — TalkBack (37 only)
 
 Setup: a screen lock and a fingerprint, I installed, TalkBack on with verbose logging. The group builds its app state
-itself with TalkBack on, reading TalkBack's spoken text from logcat (F1).
+itself with TalkBack on, reading TalkBack's spoken text from logcat (F1). The passkeys of steps 6 and 10 are
+example.com's (M28).
 
 | Step | Check | What happens |
 |---|---|---|
@@ -306,7 +312,7 @@ hears; each tag is added with the step that needs it.
 | F6 | keystore2 prunes I's software-key operations when the occupier holds the slots | 325 |
 | F7 | Once the stub is on `main`, a dispatch on another branch runs that branch's workflow file with its inputs | development (M20) |
 | F8 | Gradle writes each test app's metadata file with `--write-verification-metadata sha256` and verifies the test app's build (also a copy) strictly with it | M19 |
-| F9 | Chrome on the API 37 image offers KeltKey and reaches webauthn.io, as in run 48019143514 | G2–G4, G7, G8 |
+| F9 | Chrome on the API 37 image offers KeltKey and reaches webauthn.io, as in run 48019143514 | G2–G4 |
 
 ## 6. Documentation
 

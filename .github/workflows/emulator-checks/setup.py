@@ -14,7 +14,10 @@ Options, applied in this order:
 - sites: on API 37, one passkey through I for each of these further rpIds (M26): Chrome loads the site's robots.txt
   (else its start page) and the harness makes the create call through DevTools on a connection of its own, so the
   credential stays in the harness and the site sees no registration;
-- rename: how many of those passkeys get a custom name; trash: how many go to the trash (the last ones);
+- local: on API 37, that many passkeys through I for LOCAL (example.com) made as the sites' passkeys are (design
+  M28; G7, G8 and G9 use no webauthn.io passkey);
+- rename: how many of the passkeys (of passkeys, else of local) get a custom name; trash: how many go to the trash
+  (the last ones);
 - codes: that many typed TOTP codes; trash_codes: how many of those go to the trash;
 - talkback: TalkBack turned on with verbose logging (F1).
 """
@@ -28,6 +31,8 @@ import ui
 from steps import SetupFailed, SiteUnavailable
 from ui import capture, dump, sh, tap, wait
 
+# The site of the passkeys of G7, G8 and G9 (design M28).
+LOCAL = "example.com"
 # "Ready" (design §3).
 READY = {"install": ["I"], "lock": True, "fingerprint": True, "notifications": True, "provider": True, "accept": True,
          "probe": True, "passkeys": 1}
@@ -45,7 +50,7 @@ def need(cond, reason):
 def run(job, options):
     """Applies options (a dict as READY) to the emulator; SetupFailed names the part that failed."""
     unknown = set(options) - {"install", "lock", "fingerprint", "notifications", "provider", "accept", "probe", "copies",
-                              "passkeys", "sites", "rename", "trash", "codes", "trash_codes", "talkback"}
+                              "passkeys", "sites", "local", "rename", "trash", "codes", "trash_codes", "talkback"}
     need(not unknown, f"unknown setup options {sorted(unknown)}")
     kk.prepare(job)
     i = kk.pkg("I")
@@ -78,6 +83,9 @@ def run(job, options):
         users = passkeys(job, options["passkeys"])
     if options.get("sites") and job.api == 37:
         sites(job, options["sites"])
+    if options.get("local") and job.api == 37:
+        users = [isolated(job, LOCAL, f"kk-l{n + 1}-{kk.JOB}", f"setup-local-{n + 1}")
+                 for n in range(options["local"])]
     for user in users[:options.get("rename", 0)]:
         rename(job, i, user)
     for user in users[len(users) - options.get("trash", 0):] if options.get("trash") else []:
@@ -159,42 +167,49 @@ def without(job, reason, users=()):
 
 
 def sites(job, rp_ids):
-    """One passkey through I for each rpId (M26): on a light page of the site in Chrome, the harness's own create
-    call through DevTools, whose result stays in the harness; nothing is signed in, submitted or sent to the site. A
-    site that does not answer fails the setup as site unavailable."""
-    label = kk.apks()["I"]["label"]
+    """One passkey through I for each rpId (M26), made by isolated()."""
     for rp in rp_ids:
-        done, error = False, ""
-        for attempt in range(1, ATTEMPTS + 1):
-            user = f"kk-x{rp_ids.index(rp) + 1}-{kk.JOB}" + (f"-{attempt}" if attempt > 1 else "")
-            job.used(user)
-            web = kk.Web(job, label, kk.pkg("I"), wrap=False)
-            try:
-                rec, steps = {"error": "no page"}, []
-                for path in ("/robots.txt", "/"):        # a light page first (M26)
-                    web.open(f"https://{rp}{path}", ready=None)
-                    rec, steps, offered = web.create_isolated(rp, user, f"setup-site-{rp}-{attempt}")
-                    if "no navigator.credentials.create" not in rec.get("error", ""):
-                        break
-                    job.info(f"{rp}{path}: {rec['error']}")
-                    web.close()
-            except SiteUnavailable as e:
-                raise SetupFailed(f"site unavailable: {e}") from None
-            except RuntimeError as e:
-                job.info(f"passkey for {rp}, attempt {attempt}: {e}")
-                rec, steps = None, []
-            finally:
+        isolated(job, rp, f"kk-x{rp_ids.index(rp) + 1}-{kk.JOB}", f"setup-site-{rp}")
+
+
+def isolated(job, rp, name, tag):
+    """A passkey through I for rp and the account name (M26, M28): on a light page of the site in Chrome (its
+    robots.txt, else its start page), the harness's own create call through DevTools, whose result stays in the
+    harness; nothing is signed in, submitted or sent to the site. A site that does not answer fails the setup as
+    site unavailable; a call that does not end with a credential is tried again with a new account name, up to
+    ATTEMPTS times. Returns the account name of the passkey made, recorded in CREDENTIALS."""
+    label = kk.apks()["I"]["label"]
+    error = ""
+    for attempt in range(1, ATTEMPTS + 1):
+        user = name + (f"-{attempt}" if attempt > 1 else "")
+        job.used(user)
+        web = kk.Web(job, label, kk.pkg("I"), wrap=False)
+        try:
+            rec, steps = {"error": "no page"}, []
+            for path in ("/robots.txt", "/"):        # a light page first (M26)
+                web.open(f"https://{rp}{path}", ready=None)
+                rec, steps, offered = web.create_isolated(rp, user, f"{tag}-{attempt}")
+                if "no navigator.credentials.create" not in rec.get("error", ""):
+                    break
+                job.info(f"{rp}{path}: {rec['error']}")
                 web.close()
-                sh(f"am force-stop {kk.CHROME}")
-            error = (rec or {}).get("error") or ""
-            done = bool(rec and rec.get("id"))
-            job.info(f"passkey for {rp}, attempt {attempt}: {'created' if done else error or 'no response'}; "
-                     f"sheet {steps}")
-            if done:
-                CREDENTIALS.setdefault(rp, []).append((user, rec.get("id")))
-                break
-            time.sleep(15)
-        need(done, f"no passkey for {rp} after {ATTEMPTS} attempts: {error}")
+        except SiteUnavailable as e:
+            raise SetupFailed(f"site unavailable: {e}") from None
+        except RuntimeError as e:
+            job.info(f"passkey for {rp}, attempt {attempt}: {e}")
+            rec, steps = None, []
+        finally:
+            web.close()
+            sh(f"am force-stop {kk.CHROME}")
+        error = (rec or {}).get("error") or ""
+        done = bool(rec and rec.get("id"))
+        job.info(f"passkey {user} for {rp}, attempt {attempt}: {'created' if done else error or 'no response'}; "
+                 f"sheet {steps}")
+        if done:
+            CREDENTIALS.setdefault(rp, []).append((user, rec.get("id")))
+            return user
+        time.sleep(15)
+    raise SetupFailed(f"no passkey for {rp} after {ATTEMPTS} attempts: {error}")
 
 
 def rename(job, package, user):
@@ -288,7 +303,8 @@ def developer_settings(tag):
     sh("am force-stop com.google.android.marvin.talkback")
     sh("am start -W -n com.google.android.marvin.talkback/com.android.talkback.TalkBackPreferencesActivity")
     time.sleep(3)
-    for label, rx in (("Advanced settings", r"(?i)^advanced settings$"), ("Developer settings", r"(?i)^developer settings$")):
+    for label, rx in (("Advanced settings", r"(?i)^advanced settings$"),
+                      ("Developer settings", r"(?i)^developer settings$")):
         s, n = ui.scroll_to(timeout_swipes=14, regex=rx)
         if n is None:
             capture(f"{tag}-no-{label.split()[0].lower()}")
