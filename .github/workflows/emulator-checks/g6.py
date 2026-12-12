@@ -11,7 +11,7 @@ import kk
 import setup
 import ui
 from kk import AR, EN, norm
-from steps import Step
+from steps import SiteUnavailable, Step
 from ui import capture, dump, key, sh, tap, wait
 
 SETUP = setup.READY
@@ -208,6 +208,8 @@ def step1(job):
     has_passkeys = job.api == 37 and not job.without
     if not has_passkeys and job.api == 37:
         job.info("178: the Passkeys search part is not run: " + job.without)
+    if job.api != 37:
+        job.info("178: the Passkeys search part is not run: it needs a passkey, which API 34 cannot hold")
     if has_passkeys:
         g3.nav("nav_passkeys")
         time.sleep(1)
@@ -259,6 +261,9 @@ def step1(job):
                seen=f.text if f else None)
     kk.rotate(0)
     g3.clear_search()
+    # The rest ran; the Passkeys search part needs the setup's passkey (M27, R3.4).
+    if job.api == 37 and job.without and not any(o["ok"] is False for o in job.current["observations"]):
+        raise SiteUnavailable(job.without)
 
 
 def info_texts(job, tag):

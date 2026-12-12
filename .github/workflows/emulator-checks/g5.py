@@ -20,7 +20,7 @@ import qr
 import setup
 import ui
 from kk import AR, EN, EN_RAW, norm
-from steps import NotFeasible, Step
+from steps import NotFeasible, SiteUnavailable, Step
 from ui import capture, dump, key, sh, tap, wait
 
 SETUP = setup.READY
@@ -1133,6 +1133,8 @@ def step5(job):
     has_passkeys = job.api == 37 and not job.without
     if job.api == 37 and not has_passkeys:
         job.info("130: the Passkeys view's own search text is not checked: " + job.without)
+    if job.api != 37:
+        job.info("130: the Passkeys view's own search text is not checked: it needs a passkey, which API 34 cannot hold")
     if has_passkeys:
         g3.nav("nav_passkeys")
         time.sleep(1)
@@ -1177,6 +1179,9 @@ def step5(job):
     f = dump().first(cls="EditText", pkg=p)
     job.ok(f is None or f.text in ("", EN["codes_search_hint"]), "130: after a force-stop the search is empty",
            seen=f.text if f else None)
+    # The rest ran; the Passkeys view's part needs the setup's passkey (M27, R3.4).
+    if job.api == 37 and job.without and not any(o["ok"] is False for o in job.current["observations"]):
+        raise SiteUnavailable(job.without)
 
 
 def f4_probe(job, scanned_ok, evidence):
