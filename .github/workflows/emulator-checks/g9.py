@@ -309,6 +309,22 @@ def is_setup(s):
     return s.has(text=EN["onboarding_setup_heading"], pkg=pi())
 
 
+def start_view(tag):
+    """The start view from wherever I is (the Info page, a detail screen), without a new start when back gets
+    there; call with TalkBack paused."""
+    p = pi()
+    for _ in range(4):
+        s = dump()
+        if kk.main_shown(s, p):
+            return s
+        if ui.top_package() != p:
+            break
+        key(4)
+        time.sleep(1)
+    kk.launcher_start(p)
+    return kk.to_main(p, tag)
+
+
 def to_main_paused(job, tag):
     """The start view, with TalkBack paused (state building)."""
     with Paused():
@@ -339,8 +355,9 @@ def ensure_code(job):
 def info_page(job, tag, tab=None):
     """The Info page (and one of its tabs), with TalkBack paused for the navigation."""
     with Paused():
-        kk.to_main(pi(), f"{tag}-main")
-        g6.open_info(job, tag)
+        if not g6.is_info(dump()):
+            start_view(f"{tag}-main")
+            g6.open_info(job, tag)
         if tab:
             n = g6.tab_node(dump(), tab)
             if n is not None:
@@ -424,8 +441,10 @@ def step2(job):
     job.require(box is not None and cont is not None, "the statement's row and Continue on one screen")
     row = g3.holder(s, box, checkable=True) or box
     text = touch(job, row, "the statement's row")
-    job.ok(has(text, "not checked", EN["welcome_confirm"][:40]), "76: the checkbox row is one element read with its "
-                                                                 "state ('Not checked')", seen=text[:200])
+    first = text.split(" | ")[0]
+    job.ok(has(first, EN["welcome_confirm"][:40], "check box") and not re.search(r"(?i)(?<!not )\bchecked\b", first),
+           "76: the checkbox row is one element, the statement and 'Check box', not ticked (TalkBack 17 names only "
+           "the ticked state)", seen=first[-80:])
     text = touch(job, cont, "Continue (disabled)")
     job.ok(has(text, EN["continue_button"], "disabled"), "76: a disabled Continue is announced as disabled",
            seen=text)
@@ -439,7 +458,9 @@ def step2(job):
                 seen=s.texts()[:4])
     row = g3.holder(s, box, checkable=True) or box
     text = touch(job, row, "the ticked row")
-    job.ok(has(text, "checked") and not has(text, "not checked"), "76: ticked, it reads 'Checked'", seen=text[:120])
+    first = text.split(" | ")[0]
+    job.ok(re.match(r"(?i)checked\b", first) is not None and has(first, EN["welcome_confirm"][:40], "check box"),
+           "76: ticked, the same element reads 'checked' first", seen=first[:80])
     text = touch(job, cont, "Continue (enabled)")
     job.ok(has(text, EN["continue_button"]) and not has(text, "disabled"), "76: then Continue is not disabled",
            seen=text)
@@ -464,7 +485,7 @@ def step3(job):
     ready(job, "3-ready")
     p = pi()
     with Paused():
-        s = kk.to_main(p, "3-main")
+        start_view("3-main")
         g3.nav("nav_settings")
         time.sleep(1.5)
     s = look("3-settings")
@@ -552,7 +573,7 @@ def step5(job):
     ready(job, "5-ready")
     p = pi()
     with Paused():
-        s = kk.to_main(p, "5-main")
+        start_view("5-main")
         g3.nav("nav_settings")
         time.sleep(1)
         g3.section(job, "settings_hardware_heading", True, "5-hardware")
@@ -745,7 +766,6 @@ def step9(job):
     """232, 233, 234, 235: the tones by their Tones: log lines: on the list, for a shown code, while navigating,
     none on the other tabs and none without TalkBack."""
     ready(job, "9-ready")
-    p = pi()
     issuer, _ = ensure_code(job)
     with Paused():
         g5.codes_view("9-list")
@@ -781,7 +801,7 @@ def step9(job):
     # 235: none on the Passkeys and Settings tabs, none without TalkBack, none in the background.
     for tab in ("nav_passkeys", "nav_settings"):
         with Paused():
-            kk.to_main(p, f"9-{tab}")
+            start_view(f"9-{tab}")
             g3.nav(tab)
             time.sleep(1)
         wait_bound()
