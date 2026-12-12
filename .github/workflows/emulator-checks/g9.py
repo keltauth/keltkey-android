@@ -6,9 +6,9 @@ itself with TalkBack on.
 TalkBack's spoken text is read from logcat (M6, F1): with its log level VERBOSE (set by the setup in TalkBack's
 developer settings), its SpeechControllerImpl logs `Speaking fragment text="…", utteranceId=…` for everything it
 says. An element is read the way a user explores by touch: a tap on it, which TalkBack's touch exploration turns
-into its accessibility focus and its spoken description; a double tap activates the focused element. Both are written
-to the emulator's touchscreen with `sendevent`, because `input` and the monkey inject their events past TalkBack's
-touch exploration (they act as plain taps).
+into its accessibility focus and its spoken description; a double tap activates the focused element. Both go through
+the emulator's console (its virtual touchscreen), because `input` and the monkey inject their events past TalkBack's
+touch exploration (they act as plain taps) and shell may not write /dev/input.
 
 `uiautomator dump` suppresses every accessibility service while it reads the screen (UiAutomation's default), so
 TalkBack is unbound during a dump and bound again after it: the steps read positions with a dump, wait until TalkBack
@@ -16,7 +16,9 @@ is back and quiet, and only then touch. State building (navigation, scrolling, r
 TalkBack paused (turned off and on again), so that what TalkBack says then stays out of the readings.
 """
 
+import os
 import re
+import socket
 import time
 
 import g3
@@ -176,79 +178,82 @@ def touch(job, target, what, settle=3.0):
     return text
 
 
-TOUCH = {}
-EV_SYN, EV_KEY, EV_ABS = 0, 1, 3
-ABS = {"ABS_MT_SLOT": 0x2f, "ABS_MT_TOUCH_MAJOR": 0x30, "ABS_MT_POSITION_X": 0x35, "ABS_MT_POSITION_Y": 0x36,
-       "ABS_MT_TRACKING_ID": 0x39, "ABS_MT_PRESSURE": 0x3a}
-BTN_TOUCH = 0x14a
+class Console:
+    """The emulator's console (localhost:5554, with the runner's ~/.emulator_console_auth_token). Its touch events
+    enter through the emulator's virtual touchscreen, so TalkBack's touch exploration sees them; `input` and the
+    monkey inject their events past it, and shell may not write /dev/input (SELinux)."""
+
+    def __init__(self, port=5554):
+        self.sock = socket.create_connection(("127.0.0.1", port), timeout=10)
+        self.buf = b""
+        self.read()
+        tok = os.path.expanduser("~/.emulator_console_auth_token")
+        if os.path.exists(tok):
+            self.cmd("auth " + open(tok).read().strip())
+
+    def read(self):
+        while not re.search(rb"(^|\n)(OK|KO[^\n]*)\r?\n", self.buf):
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                break
+            self.buf += chunk
+        out, self.buf = self.buf.decode(errors="replace"), b""
+        return out
+
+    def cmd(self, c):
+        self.sock.sendall((c + "\n").encode())
+        return self.read()
 
 
-def touchscreen():
-    """The emulator's touchscreen from `getevent -lp`: {dev, xmax, ymax, codes}. Events written to it with
-    sendevent come from the kernel's input device, so TalkBack's touch exploration sees them; `input` and the monkey
-    inject events past it."""
-    if TOUCH:
-        return TOUCH
-    out = sh("getevent -lp")
-    for block in out.split("add device ")[1:]:
-        dev = re.search(r"(/dev/input/event\d+)", block)
-        if not dev or "ABS_MT_POSITION_X" not in block:
-            continue
-        xmax = re.search(r"ABS_MT_POSITION_X\s*:.*?max (\d+)", block)
-        ymax = re.search(r"ABS_MT_POSITION_Y\s*:.*?max (\d+)", block)
-        TOUCH.update(dev=dev.group(1), xmax=int(xmax.group(1)), ymax=int(ymax.group(1)),
-                     codes={k for k in ABS if k in block}, tid=100)
-        break
-    return TOUCH
+TOUCH = {"console": None, "method": None}
 
 
-def ev_touch(points, hold=0.0):
-    """sendevent commands for one finger down at points[0], moved through the rest, and up."""
-    t = touchscreen()
-    w, h = ui.size()
-    dev = t["dev"]
-    t["tid"] += 1
-    cmds = []
-
-    def ev(typ, code, val):
-        cmds.append(f"sendevent {dev} {typ} {code} {val}")
-
-    def at(x, y):
-        ev(EV_ABS, ABS["ABS_MT_POSITION_X"], int(x * (t["xmax"] + 1) / w))
-        ev(EV_ABS, ABS["ABS_MT_POSITION_Y"], int(y * (t["ymax"] + 1) / h))
-        ev(EV_SYN, 0, 0)
-    if "ABS_MT_SLOT" in t["codes"]:
-        ev(EV_ABS, ABS["ABS_MT_SLOT"], 0)
-    ev(EV_ABS, ABS["ABS_MT_TRACKING_ID"], t["tid"])
-    if "ABS_MT_TOUCH_MAJOR" in t["codes"]:
-        ev(EV_ABS, ABS["ABS_MT_TOUCH_MAJOR"], 5)
-    if "ABS_MT_PRESSURE" in t["codes"]:
-        ev(EV_ABS, ABS["ABS_MT_PRESSURE"], 50)
-    ev(EV_KEY, BTN_TOUCH, 1)
-    at(*points[0])
-    for pt in points[1:]:
-        at(*pt)
-    if hold:
-        cmds.append(f"sleep {hold}")
-    ev(EV_ABS, ABS["ABS_MT_TRACKING_ID"], 4294967295)
-    ev(EV_KEY, BTN_TOUCH, 0)
-    ev(EV_SYN, 0, 0)
-    return cmds
+def console():
+    if TOUCH["console"] is None:
+        TOUCH["console"] = Console()
+    return TOUCH["console"]
 
 
-def real_tap(x, y):
-    sh(" ; ".join(ev_touch([(x, y)])))
+def press(x, y, down, method):
+    """One touch event at (x, y) through the console: "mouse" (event mouse, screen pixels) or "mt" (multi-touch
+    axes through event send, screen pixels)."""
+    c = console()
+    if method == "mouse":
+        return c.cmd(f"event mouse {x} {y} 0 {1 if down else 0}")
+    if down:
+        return c.cmd(f"event send EV_ABS:ABS_MT_SLOT:0 EV_ABS:ABS_MT_TRACKING_ID:7 EV_ABS:ABS_MT_POSITION_X:{x} "
+                     f"EV_ABS:ABS_MT_POSITION_Y:{y} EV_ABS:ABS_MT_PRESSURE:50 EV_KEY:BTN_TOUCH:1 EV_SYN:SYN_REPORT:0")
+    return c.cmd("event send EV_ABS:ABS_MT_TRACKING_ID:-1 EV_KEY:BTN_TOUCH:0 EV_SYN:SYN_REPORT:0")
+
+
+def real_tap(x, y, method=None):
+    m = method or TOUCH["method"] or "mouse"
+    out = press(x, y, True, m)
+    time.sleep(0.05)
+    out += press(x, y, False, m)
+    return out
 
 
 def double_tap(x, y):
-    sh(" ; ".join(ev_touch([(x, y)]) + ["sleep 0.08"] + ev_touch([(x, y)])))
+    real_tap(x, y)
+    time.sleep(0.1)
+    real_tap(x, y)
 
 
 def swipe_next():
     """TalkBack's swipe right: the next element."""
     w, h = ui.size()
+    m = TOUCH["method"] or "mouse"
     pts = [(int(w * (0.25 + 0.5 * k / 6)), h // 2) for k in range(7)]
-    sh(" ; ".join(ev_touch(pts)))
+    press(*pts[0], True, m)
+    for pt in pts[1:]:
+        time.sleep(0.02)
+        if m == "mouse":
+            console().cmd(f"event mouse {pt[0]} {pt[1]} 0 1")
+        else:
+            console().cmd(f"event send EV_ABS:ABS_MT_POSITION_X:{pt[0]} EV_ABS:ABS_MT_POSITION_Y:{pt[1]} "
+                          "EV_SYN:SYN_REPORT:0")
+    press(*pts[-1], False, m)
 
 
 def activate(job, target, what, done=None, timeout=6):
@@ -354,16 +359,28 @@ def F1(job):
         if not st.get("on"):
             return False, "TalkBack could not be turned on with adb"
         s = look("f1")
-        text = ""
-        for target in [n for n in s.nodes if n.pkg == pi() and n.label][:3] or s.nodes[:1]:
-            text = touch(job, target, "F1 probe")
+        text, seen = "", []
+        targets = [n for n in s.nodes if n.pkg == pi() and n.label][:3] or s.nodes[:1]
+        for method in ("mouse", "mt"):
+            TOUCH["method"] = method
+            for target in targets:
+                mark = job.log.mark(f"G9 F1 {method}")
+                out = real_tap(target.cx, target.cy)
+                time.sleep(3)
+                text = said(job, mark)
+                seen.append(f"{method}: {out.strip()[-40:]!r} -> {text[:60]!r}")
+                if text:
+                    break
             if text:
                 break
+        job.info(f"F1 touches: {seen}")
+        if not text:
+            TOUCH["method"] = None
         if not text:
             return False, (f"no 'Speaking fragment text=' line after touches (TalkBack's log level: "
-                           f"{st.get('log level')}; TalkBack bound: {bound()}; touchscreen {touchscreen()})")
+                           f"{st.get('log level')}; TalkBack bound: {bound()}; console touches {seen})")
         return True, (f"TalkBack on with adb (settings put secure enabled_accessibility_services); log level "
-                      f"{st.get('log level')}; a touch through sendevent on {touchscreen().get('dev')}: "
+                      f"{st.get('log level')}; a touch through the emulator console ({TOUCH['method']}): "
                       f"SpeechControllerImpl logged 'Speaking fragment text=\"{text[:80]}\"'")
     return job.feasible("F1", probe)
 
