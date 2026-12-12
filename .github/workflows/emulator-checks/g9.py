@@ -307,6 +307,11 @@ def has(text, *parts):
     return all(p.lower() in low for p in parts)
 
 
+def says_selected(text):
+    """Whether text names the selected (or checked) state, not "not selected"."""
+    return re.search(r"(?i)(?<!not )\b(selected|checked)\b", text) is not None
+
+
 def finger():
     ui.finger()
 
@@ -503,7 +508,8 @@ def step2(job):
 
 def step3(job):
     """202 (part), 191, 199: the status row reads only its text; the Settings item, the Info tabs, headings,
-    section headers, switches and segmented buttons."""
+    section headers, switches and segmented buttons (the Start view's, and the typing form's algorithm options after
+    their label)."""
     ready(job, "3-ready")
     p = pi()
     with Paused():
@@ -540,6 +546,60 @@ def step3(job):
         text = touch(job, row, "the attestation switch")
         job.ok(has(text, EN["attestation_toggle"]) and re.search(r"(?i)\b(off|on|not checked|checked)\b", text),
                "191: the switch row reads its state", seen=text)
+    # The Start view's segmented buttons read their label and their state.
+    _, h = ui.size()
+    with Paused():
+        s, sv = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p)
+        if sv is None:
+            s, sv = ui.scroll_to(text=EN["settings_start_view_heading"], pkg=p, up=False)
+        if sv is not None and sv.cy > h * 0.5:
+            ui.swipe_up(0.25)
+    s = look("3-start-view")
+    sv = node_of(s, text=EN["settings_start_view_heading"])
+    selected = []
+    for name in ("nav_passkeys", "nav_codes"):
+        n = [x for x in s.find(text=EN[name], pkg=p) if sv is not None and sv.cy < x.cy < h * 0.8]
+        if not job.ok(bool(n), f"the Start view's segmented button {EN[name]!r}"):
+            continue
+        b = g3.holder(s, n[0], checkable=True) or g3.holder(s, n[0]) or n[0]
+        first = touch(job, b, f"the segmented button {EN[name]}").split(" | ")[0]
+        on = says_selected(first)
+        selected.append(on)
+        if b.checked or b.selected:
+            job.ok(has(first, EN[name]) and on,
+                   f"191: the selected segmented button {EN[name]!r} reads its label and 'selected'", seen=first)
+        else:
+            job.ok(has(first, EN[name]) and not on,
+                   f"191: the unselected segmented button {EN[name]!r} reads its label, not 'selected'"
+                   f"{' (TalkBack says not selected)' if has(first, 'not selected') else ''}", seen=first)
+    job.ok(selected.count(True) == 1, "191: exactly one Start view button reads 'selected'", seen=selected)
+    # The typing form: the algorithm label comes before its options, which read their state.
+    with Paused():
+        g5.to_text_screen(job, "3-text")
+        s, lab = ui.scroll_to(text=EN["algorithm_label"], pkg=p)
+        if lab is not None and lab.cy > h * 0.6:
+            ui.swipe_up(0.25)
+    s = look("3-algorithm")
+    lab = node_of(s, text=EN["algorithm_label"])
+    if job.ok(lab is not None, "the typing form's algorithm label"):
+        text = touch(job, lab, "the algorithm label")
+        job.ok(has(text.split(" | ")[0], EN["algorithm_label"]), f"191: the label reads {EN['algorithm_label']!r}",
+               seen=text)
+        mark = job.log.mark("G9 3 next after the algorithm label")
+        swipe_next()
+        time.sleep(3)
+        first = said(job, mark).split(" | ")[0]
+        job.ok(has(first, EN["algorithm_sha1"]),
+               f"191: the algorithm label comes before its options: TalkBack's next element is "
+               f"{EN['algorithm_sha1']!r}", seen=first)
+        job.ok(says_selected(first), f"191: the selected option {EN['algorithm_sha1']!r} reads 'selected'",
+               seen=first)
+        n = node_of(s, text=EN["algorithm_sha256"])
+        if job.ok(n is not None, f"the option {EN['algorithm_sha256']!r}"):
+            first = touch(job, g3.holder(s, n) or n, EN["algorithm_sha256"]).split(" | ")[0]
+            job.ok(has(first, EN["algorithm_sha256"]) and not says_selected(first),
+                   f"191: the unselected option {EN['algorithm_sha256']!r} reads its label, not 'selected'",
+                   seen=first)
     # The Info page's tabs and the KeltKey tab's headings; the Passkeys tab's two how-to headings (199).
     s = info_page(job, "3")
     for name in ("product_name", "nav_passkeys", "nav_codes"):
@@ -669,11 +729,13 @@ def step6(job):
         text = touch(job, g3.holder(s, hd) or hd, "the trash header")
         job.ok(has(text, "heading", EN["section_collapsed"]), "63: the header is one heading reading 'collapsed'",
                seen=text)
-        activate(job, g3.holder(s, hd) or hd, "the trash header", done=lambda s: g3.row(s, names[1]) is not None)
+        _, how = activate(job, g3.holder(s, hd) or hd, "the trash header",
+                          done=lambda s: g3.row(s, names[1]) is not None)
         s = look("6-expanded")
         hd = g3.trash_header(s)
         text = touch(job, g3.holder(s, hd) or hd, "the trash header (expanded)") if hd else ""
-        job.ok(has(text, EN["section_expanded"]), "63: a double tap toggles it: 'expanded'", seen=text)
+        job.ok(how == "double tap" and has(text, EN["section_expanded"]), "63: a double tap toggles it: 'expanded'",
+               seen=f"activated by {how}; {text}")
         gr = g3.row(s, names[1])
         if job.ok(gr is not None, "the ghost row"):
             text = touch(job, gr, "the ghost row")
@@ -822,11 +884,70 @@ def tone_lines(job, mark):
     return [ln for ln in kk.tagged(kk.app_lines(job.log, kk.uid_names(pi()), mark)) if "Tones:" in ln]
 
 
+SECOND = re.compile(r"^\S+\s+\d+:\d+:(\d+(?:\.\d+)?)\s")
+
+
+def tone_for(left):
+    """ToneSchedule.toneFor: HIGH from 20 s left, MEDIUM from 10 s, else LOW."""
+    return "HIGH" if left >= 20 else "MEDIUM" if left >= 10 else "LOW"
+
+
+def code_tone(t, period):
+    """The tone of a code of period seconds (expiring at every multiple of period) at its mark nearest epoch t."""
+    return tone_for((period - round(t % period / 10) * 10) % period)
+
+
+def grid_tone(t):
+    """The list's grid at its mark nearest epoch t (ToneSchedule.nextGridEvent): LOW at :00 and :30, HIGH at :10
+    and :40, MEDIUM at :20 and :50."""
+    return ("LOW", "HIGH", "MEDIUM")[round(t % 30 / 10) % 3]
+
+
+def code_tones(job, period, what, grid):
+    """Listens from now to the shown code's expiry. The 'Tones: played' lines, placed by their logcat time stamps,
+    must be the code's marks after now (ToneSchedule.nextCodeEvent), each with the code's tone, ending with LOW at
+    expiry; with grid (the list), at least one of them where the grid plays another tone, so the code's tones are
+    told apart from the grid's. Returns (holds, evidence). The window is shorter than a minute."""
+    start = g5.device_time()
+    mark = job.log.mark(f"G9 9 {what}")
+    expiry = start - start % period + period
+    want = [tone_for(left) for left in range(period - 10, -1, -10) if expiry - left > start + 1.5]
+    time.sleep(max(0, expiry - g5.device_time()) + 2.5)
+    lines = tone_lines(job, mark)
+    got = []
+    for ln in lines:
+        m, t = SECOND.match(ln), re.search(r"Tones: played (\w+)", ln)
+        if m and t:
+            at = start + (float(m.group(1)) - start % 60) % 60
+            if start + 1.5 < at <= expiry + 2:
+                got.append((at, t.group(1)))
+    tones = [t for _, t in got]
+    at_marks = all(t == code_tone(at, period) for at, t in got)
+    apart = [f"{at % 60:.0f}s" for at, t in got if t != grid_tone(at)]
+    skipped = [ln.split("Tones: ", 1)[1] for ln in lines if "Tones: skipped" in ln]
+    holds = bool(want) and tones == want and at_marks and (not grid or bool(apart))
+    played = [(f"{at % 60:.1f}s", t) for at, t in got]
+    return holds, (f"{period} s code, expiry at {expiry % 60}s: want {want}, played {played}"
+                   + (f", where the grid differs {apart}" if grid else "")
+                   + (f", skipped {skipped}" if skipped else ""))
+
+
+def link_check(job, link, tag):
+    """Opens link's check screen as another app would and answers the prompt with the fingerprint; the screen once
+    it shows the code, or None."""
+    sh(f"am start -a android.intent.action.VIEW -d '{link}' -p {pi()}")
+    wait(lambda s: kk.prompt_title(s) is not None, 15)
+    finger()
+    s = wait(lambda s: g5.is_check(s) and bool(g5.shown_codes(s)), 10, tag=tag)
+    wait_bound()
+    return s
+
+
 def step9(job):
     """232, 233, 234, 235: the tones by their Tones: log lines: on the list, for a shown code, while navigating,
     none on the other tabs and none without TalkBack."""
     ready(job, "9-ready")
-    issuer, _ = ensure_code(job)
+    ensure_code(job)
     with Paused():
         g5.codes_view("9-list")
     wait_bound()
@@ -843,21 +964,57 @@ def step9(job):
     lines = tone_lines(job, mark)
     job.ok(any("Tones: played" in ln for ln in lines), "234: tones play while navigating too (#49)",
            seen=[ln.split('Tones: ', 1)[1] for ln in lines])
-    # 233: a shown code.
-    s = look("9-list-2")
-    r = g5.row(s, issuer)
-    if job.ok(r is not None, f"the row of {issuer}"):
-        g5.wait_period(25)
-        activate(job, r, "the code row", done=None)
-        time.sleep(2)
-        finger()
-        mark = job.log.mark("G9 9 shown")
-        left = 30 - g5.device_time() % 30
-        time.sleep(min(left + 3, 33))
-        lines = tone_lines(job, mark)
-        job.ok(any("Tones: played LOW" in ln for ln in lines) and any("Tones: played" in ln for ln in lines),
-               "233: a shown 30 s code plays its tones, LOW at expiry",
-               seen=[ln.split('Tones: ', 1)[1] for ln in lines])
+    # 233: a shown code's tones. On the list an open 30 s code has its marks at the grid's instants with the grid's
+    # tones, so the 30 s code is heard on the check screen, where the grid is off, and the open row on the list
+    # with a 60 s code, whose HIGH at 40 and 30 s left falls on the grid's MEDIUM and LOW.
+    p = pi()
+    acc = f"g9t-{kk.JOB}"
+    link = g5.otpauth("G9Thirty", acc, setup.SECRETS[2])
+    job.used("G9Thirty", acc, setup.SECRETS[2], link)
+    g5.wait_period(26)
+    s = link_check(job, link, "9-check-30")
+    if job.ok(s is not None, "233: the check screen of a 30 s link code shows its code after the fingerprint"):
+        holds, evidence = code_tones(job, 30, "check screen 30 s", grid=False)
+        job.ok(holds, "233: the check screen's 30 s code plays its tones up to LOW at expiry, each at its mark",
+               seen=evidence)
+    with Paused():
+        key(4)
+        time.sleep(1)
+    job.info("233: an open 30 s row on the list sounds like the grid alone (the same tones at the same instants); "
+             "the open row is checked with a 60 s code")
+    acc6 = f"g9s-{kk.JOB}"
+    link6 = g5.otpauth("G9Sixty", acc6, setup.SECRETS[2], period=60)
+    job.used("G9Sixty", acc6, setup.SECRETS[2], link6)
+    with Paused():
+        sh(f"am start -a android.intent.action.VIEW -d '{link6}' -p {p}")
+        ui.answer_prompt("9-check-60-prompt", timeout=20)
+        s = wait(lambda s: g5.is_check(s) and s.has(text=EN["code_confirm"], pkg=p), 15, tag="9-check-60")
+        job.require(s is not None, "the check screen of the 60 s link code")
+        ui.tap_text(s, text=EN["code_confirm"], pkg=p)
+        g5.after_save(job, "9-60")
+        g5.codes_view("9-list-60", fresh=False)
+    s = look("9-list-60")
+    r = g5.row(s, "G9Sixty")
+    if job.ok(r is not None, "the row of the saved 60 s code G9Sixty"):
+        touch(job, r, "the 60 s code row")
+        left = 60 - g5.device_time() % 60
+        if left < 57:
+            time.sleep(left + 0.5)          # the row opens early in the minute, before the marks at :20 and :30
+        double_tap(*centre(r))
+        time.sleep(1.5)
+        prompt = wait(lambda s: kk.prompt_title(s) is not None, 8)
+        if job.ok(prompt is not None, "233: a double tap on the focused 60 s row asks for the fingerprint"):
+            finger()
+            s = wait(lambda s: bool(g5.shown_codes(s)), 10, tag="9-open-60")
+            wait_bound()
+            shown = g5.shown_codes(s) if s is not None else []
+            if job.ok(any(g5.matches(c, setup.SECRETS[2], period=60)[0] for c, _ in shown),
+                      "233: the open row shows the 60 s code", seen=[c for c, _ in shown]):
+                holds, evidence = code_tones(job, 60, "open 60 s row", grid=True)
+                job.ok(holds, "233: an open 60 s code plays its marks from then on, HIGH down to 20 s left, "
+                              "MEDIUM at 10 s and LOW at expiry, apart from the grid", seen=evidence)
+        with Paused():
+            g5.close_open_row()
     # 235: none on the Passkeys and Settings tabs, none without TalkBack, none in the background.
     for tab in ("nav_passkeys", "nav_settings"):
         with Paused():
@@ -928,7 +1085,8 @@ STEPS = [
     Step(2, ["76"], "Welcome: (i) Info, the checkbox row with its state, the disabled Continue; accept",
          feasibility="F1", fn=bind(step2)),
     Step(3, ["202", "191", "199"],
-         "The status row reads only its text (202, part); Settings, Info tabs, headings, switches",
+         "The status row reads only its text (202, part); Settings, Info tabs, headings, switches and segmented "
+        "buttons",
          feasibility="F1", fn=bind(step3)),
     Step(4, ["127"], "The date line and the statement as one element", feasibility="F1",
          fn=bind(step4)),
