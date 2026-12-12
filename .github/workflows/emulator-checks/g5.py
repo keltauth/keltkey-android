@@ -379,14 +379,16 @@ def find_row(name, tag=None):
             if kk.texts_of(s, pi()) == before:
                 break
     # A row under the + button (or the navigation bar) is scrolled up, so taps reach the row and its "…" control.
-    f = s.first(desc=EN["add_code"], pkg=pi())
+    def plus(s):
+        return s.first(desc=EN["add_code"], pkg=pi()) or s.first(desc=kk.AR["add_code"], pkg=pi())
+    f = plus(s)
     for _ in range(2):
         if r is None or f is None or r.y2 < f.y1 - ui.dp(8):
             break
         ui.swipe_up(0.3)
         s = dump()
         r = row(s, name) or r
-        f = s.first(desc=EN["add_code"], pkg=pi())
+        f = plus(s)
     if tag:
         s = capture(tag)
         r = row(s, name)
@@ -415,7 +417,9 @@ def open_row_once(job, name, tag, pin=False):
     if r is None:
         job.info(f"{tag}: the row of {name} not found")
         return s, None, None
-    wait_period()
+    # The prompt, its answer and the dumps take up to about 20 s on the emulator; a code read later than that
+    # expires (and its row closes) before the checks after it.
+    wait_period(24)
     tap(r)
     title = None
     end = time.time() + 15
@@ -2222,8 +2226,12 @@ def step17(job):
         s, r = find_row(issuer)
         if not job.ok(r is not None, f"161 {o}: the row of {issuer}"):
             continue
-        job.ok(EN[word] in g3.row_texts(s, r), f"161 {o}: the origin icon after the name ({EN[word]})",
-               seen=g3.row_texts(s, r))
+        texts = g3.row_texts(s, r)
+        if EN[word] not in texts:
+            time.sleep(1)                   # the row's icon may join the tree a frame later
+            s, r = find_row(issuer)
+            texts = g3.row_texts(s, r) if r is not None else texts
+        job.ok(EN[word] in texts, f"161 {o}: the origin icon after the name ({EN[word]})", seen=texts)
         s = manage(job, issuer, f"17-{o}")
         pl = dict(pills(s))
         job.ok(EN[word] in pl, f"161 {o}: the pill {EN[word]}", seen=list(pl))
