@@ -64,13 +64,14 @@ def bound():
     return "TalkBackService" in out
 
 
-def wait_bound(timeout=10):
-    """Waits until TalkBack is bound and has finished what it says on (re)connecting (its window announcement and
-    the focus it restores), so a touch after it is read on its own."""
+def wait_bound(timeout=10, settle=True):
+    """Waits until TalkBack is bound and, with settle, has finished what it says on (re)connecting (its window
+    announcement and the focus it restores), so a touch after it is read on its own."""
     end = time.time() + timeout
     while time.time() < end:
         if TALKBACK in sh("settings get secure enabled_accessibility_services") and bound():
-            quiet()
+            if settle:
+                quiet()
             return True
         time.sleep(0.7)
     return False
@@ -585,21 +586,28 @@ def step3(job):
         text = touch(job, lab, "the algorithm label")
         job.ok(has(text.split(" | ")[0], EN["algorithm_label"]), f"191: the label reads {EN['algorithm_label']!r}",
                seen=text)
-        mark = job.log.mark("G9 3 next after the algorithm label")
-        swipe_next()
-        time.sleep(3)
-        first = said(job, mark).split(" | ")[0]
-        job.ok(has(first, EN["algorithm_sha1"]),
-               f"191: the algorithm label comes before its options: TalkBack's next element is "
-               f"{EN['algorithm_sha1']!r}", seen=first)
-        job.ok(says_selected(first), f"191: the selected option {EN['algorithm_sha1']!r} reads 'selected'",
-               seen=first)
-        n = node_of(s, text=EN["algorithm_sha256"])
-        if job.ok(n is not None, f"the option {EN['algorithm_sha256']!r}"):
-            first = touch(job, g3.holder(s, n) or n, EN["algorithm_sha256"]).split(" | ")[0]
-            job.ok(has(first, EN["algorithm_sha256"]) and not says_selected(first),
-                   f"191: the unselected option {EN['algorithm_sha256']!r} reads its label, not 'selected'",
-                   seen=first)
+        # The next three elements (TalkBack's swipe right) are the three options, each with its state.
+        options = [EN[f"algorithm_{a}"] for a in ("sha1", "sha256", "sha512")]
+        heard = []
+        for k in range(3):
+            mark = job.log.mark(f"G9 3 next {k + 1} after the algorithm label")
+            swipe_next()
+            time.sleep(3)
+            heard.append(said(job, mark).split(" | ")[0])
+        named = [next((o for o in options if re.search(rf"(?<![\w-]){re.escape(o)}(?![\w-])", h)), None)
+                 for h in heard]
+        job.info(f"191: after the algorithm label TalkBack reads {heard}")
+        job.ok(sorted(filter(None, named)) == sorted(options),
+               "191: the algorithm label comes before its options: the next three elements are the three options",
+               seen=heard)
+        for o, h in zip(named, heard):
+            if o is None:
+                continue
+            want = o == EN["algorithm_sha1"]            # SHA-1 is the typing form's default
+            job.ok(says_selected(h) == want, f"191: the option {o!r} reads {'selected' if want else 'not selected'}",
+                   seen=h)
+        if named != options and sorted(filter(None, named)) == sorted(options):
+            job.info(f"191: TalkBack reads the options in the order {named}, not in their screen order {options}")
     # The Info page's tabs and the KeltKey tab's headings; the Passkeys tab's two how-to headings (199).
     s = info_page(job, "3")
     for name in ("product_name", "nav_passkeys", "nav_codes"):
@@ -939,7 +947,7 @@ def link_check(job, link, tag):
     wait(lambda s: kk.prompt_title(s) is not None, 15)
     finger()
     s = wait(lambda s: g5.is_check(s) and bool(g5.shown_codes(s)), 10, tag=tag)
-    wait_bound()
+    wait_bound(settle=False)
     return s
 
 
@@ -971,10 +979,11 @@ def step9(job):
     acc = f"g9t-{kk.JOB}"
     link = g5.otpauth("G9Thirty", acc, setup.SECRETS[2])
     job.used("G9Thirty", acc, setup.SECRETS[2], link)
-    g5.wait_period(26)
+    time.sleep(30 - g5.device_time() % 30 + 0.5)    # from a period's start, so its HIGH at 20 s left is heard
     s = link_check(job, link, "9-check-30")
     if job.ok(s is not None, "233: the check screen of a 30 s link code shows its code after the fingerprint"):
         holds, evidence = code_tones(job, 30, "check screen 30 s", grid=False)
+        job.info(f"233, check screen: {evidence}")
         job.ok(holds, "233: the check screen's 30 s code plays its tones up to LOW at expiry, each at its mark",
                seen=evidence)
     with Paused():
@@ -1006,11 +1015,12 @@ def step9(job):
         if job.ok(prompt is not None, "233: a double tap on the focused 60 s row asks for the fingerprint"):
             finger()
             s = wait(lambda s: bool(g5.shown_codes(s)), 10, tag="9-open-60")
-            wait_bound()
+            wait_bound(settle=False)
             shown = g5.shown_codes(s) if s is not None else []
             if job.ok(any(g5.matches(c, setup.SECRETS[2], period=60)[0] for c, _ in shown),
                       "233: the open row shows the 60 s code", seen=[c for c, _ in shown]):
                 holds, evidence = code_tones(job, 60, "open 60 s row", grid=True)
+                job.info(f"233, open row: {evidence}")
                 job.ok(holds, "233: an open 60 s code plays its marks from then on, HIGH down to 20 s left, "
                               "MEDIUM at 10 s and LOW at expiry, apart from the grid", seen=evidence)
         with Paused():
