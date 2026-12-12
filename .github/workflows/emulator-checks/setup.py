@@ -245,15 +245,56 @@ def to_trash(job, package, name, kind):
     job.info(f"{kind} {name} moved to the trash")
 
 
+# What the setup's TalkBack part found, for feasibility point F1 (G9 records it): installed, log level, on.
+TALKBACK_STATE = {}
+
+
 def talkback(job):
-    """TalkBack on with verbose logging; its spoken text then goes to logcat (F1, checked by G9)."""
+    """TalkBack on with verbose logging; its spoken text then goes to logcat (F1, checked by G9). TalkBack's own log
+    level (its developer setting "Log output level", default ERROR) is set to VERBOSE in its settings while it is
+    still off. A part that fails is recorded for F1, which G9 checks; the setup goes on."""
     installed = "talkback" in sh("pm list packages com.google.android.marvin.talkback")
-    need(installed, "TalkBack is not installed on this image")
-    sh("setprop log.tag.SpeechControllerImpl VERBOSE")
-    sh("setprop log.tag.TalkBack VERBOSE")
+    TALKBACK_STATE["installed"] = installed
+    if not installed:
+        job.info("TalkBack is not installed on this image")
+        return
+    TALKBACK_STATE["log level"] = talkback_log_level(job)
+    job.info(f"TalkBack's log level: {TALKBACK_STATE['log level']}")
     sh(f"settings put secure enabled_accessibility_services {TALKBACK}")
     sh("settings put secure accessibility_enabled 1")
-    time.sleep(5)
+    time.sleep(6)
     on = TALKBACK in sh("settings get secure enabled_accessibility_services")
-    need(on, "TalkBack could not be turned on")
-    job.info("TalkBack turned on")
+    TALKBACK_STATE["on"] = on
+    job.info(f"TalkBack {'turned on' if on else 'could not be turned on'} with adb")
+
+
+def talkback_log_level(job):
+    """TalkBack's settings > Advanced settings > Developer settings > Log output level > VERBOSE; what was done."""
+    sh("am start -W -n com.google.android.marvin.talkback/com.android.talkback.TalkBackPreferencesActivity")
+    time.sleep(3)
+    path = []
+    for label, rx in (("Advanced settings", r"(?i)^advanced settings$"), ("Developer settings", r"(?i)^developer settings$"),
+                      ("Log output level", r"(?i)^log output level$")):
+        s, n = ui.scroll_to(timeout_swipes=14, regex=rx)
+        capture(f"setup-talkback-{label.split()[0].lower()}")
+        if n is None:
+            sh("input keyevent 3")
+            return f"{label!r} not found in TalkBack's settings after {path}"
+        tap(n)
+        time.sleep(2)
+        path.append(label)
+    s = wait(lambda s: s.has(regex=r"^VERBOSE$"), 8, tag="setup-talkback-levels")
+    if s is None:
+        sh("input keyevent 3")
+        return "the log levels' list did not open"
+    ui.tap_text(s, regex=r"^VERBOSE$")
+    time.sleep(1.5)
+    s = dump()
+    yes = s.first(regex=r"(?i)^yes")
+    if yes is not None:
+        tap(yes)                            # "Enable verbose logging?"
+        time.sleep(1.5)
+    s = capture("setup-talkback-verbose")
+    done = s.has(regex=r"^VERBOSE$")
+    sh("input keyevent 3")
+    return "VERBOSE" if done else "VERBOSE chosen, but the setting's summary does not show it"
