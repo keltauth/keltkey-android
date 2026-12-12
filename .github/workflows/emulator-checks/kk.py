@@ -179,6 +179,13 @@ def enroll_fingerprint(job):
         if n % 5 == 1:
             capture(f"setup-fingerprint-{n:02d}")
         labels = [x.label for x in s.nodes]
+        if any(re.search(r"(?i)keeps stopping|isn.t responding", t) for t in labels):
+            # Another app's crash dialog (for example Digital Wellbeing's on a fresh image) over the enrolment.
+            capture(f"setup-fingerprint-crash-{n:02d}")
+            ui.tap_text(s, regex=r"(?i)^(close app|wait)$")
+            sh("am start -a android.settings.FINGERPRINT_ENROLL")
+            time.sleep(3)
+            continue
         pw = [x for x in s.nodes if x.password or (x.cls.endswith("EditText") and x.pkg == "com.android.settings")]
         if pw and not done:
             tap(pw[0])
