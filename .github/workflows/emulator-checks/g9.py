@@ -701,7 +701,9 @@ def add_code(job, issuer, account, tag):
 
 
 def open_code(job, r, tag):
-    """Opens code row r as a TalkBack user does (a double tap and the fingerprint); the screen after it."""
+    """Opens code row r as a TalkBack user does (a double tap and the fingerprint); the screen after it. The touch,
+    the double tap and TalkBack's quiet waits take about 15 s, so it starts with at least 26 s of the code left."""
+    g5.wait_period(26)
     activate(job, r, "the code row", done=lambda s: kk.prompt_title(s) is not None, timeout=8)
     finger()
     time.sleep(4)
