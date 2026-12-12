@@ -1013,11 +1013,18 @@ def step4(job):
     job.require(a is not None, "a code from step 1")
     codes_view("4-list")
     job.ok(not secure_window() and not black_frame(), "143: no code shown: no FLAG_SECURE, the screenshot shows the list")
-    wait_period(28)                         # the prompt and two rotations before the code expires
+    wait_period(28)                         # the prompt and a rotation before the code expires
     s, code, _ = open_row(job, a, "4-open")
     job.require(code is not None, f"{a} open")
     job.ok(secure_window() and black_frame(), "143: a code shown: FLAG_SECURE, the screenshot is black")
     for q in (1, 0):
+        if q == 0:
+            # Two rotations after one prompt take the whole 30 s step (run 48921982453: the code expired during
+            # the second), so the row is opened again for the rotation back.
+            close_open_row()
+            wait_period(28)
+            s, code, _ = open_row(job, a, "4-open-90")
+            job.require(code is not None, f"{a} open at 90°")
         kk.rotate(q)
         s = capture(f"4-rotated-{q}")
         job.ok(len(shown_codes(s)) == 1, f"142: rotated to {q * 90}°: the row stays open",
