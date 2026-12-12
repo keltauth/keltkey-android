@@ -599,23 +599,33 @@ def step5(job):
     wait_bound()
     if job.ok(pt is not None, "the Settings link in the Codes intro"):
         text = touch(job, pt, "the Settings link")
-        job.ok(has(text, EN["nav_settings"]) and "link" in text.lower(), "205: the link is announced as a link",
+        for k in range(3):
+            if has(text, EN["info_codes_settings_link"], "link"):
+                break
+            # The touch may land on the text before the link, a node of its own: TalkBack's next element.
+            mark = job.log.mark(f"G9 5 next {k}")
+            swipe_next()
+            time.sleep(3)
+            text = said(job, mark)
+            job.info(f"the next element: TalkBack said {text[:160]!r}")
+        job.ok(has(text, EN["info_codes_settings_link"], "link"), "205: the Settings link is announced as a link",
                seen=text)
     key(4)
 
 
 def register_passkeys(job, n):
-    """n passkeys on webauthn.io through I, with TalkBack paused (state building); their account names."""
+    """n passkeys for example.com through I (design M28: on its robots.txt with the harness's own create call), with
+    TalkBack paused (state building); their account names."""
     names = []
     with Paused():
-        if not kk.site_answers():
-            STATE["site"] = f"webauthn.io does not answer ({kk.SITE_ERROR[0]})"
-            raise SiteUnavailable(STATE["site"])
-        with g3.Site(job) as web:
-            for k in range(n):
-                r = g3.register(job, web, g3.user(f"g9{k}"), None, f"6-register-{k}")
-                job.require(r["ok"], "a passkey registered on webauthn.io", seen=r["answer"])
-                names.append(r["user"])
+        for k in range(n):
+            try:
+                names.append(setup.isolated(job, setup.LOCAL, f"kk-g9{k}-{kk.JOB}", f"6-create-{k}"))
+            except setup.SetupFailed as e:
+                if str(e).startswith("site unavailable"):
+                    STATE["site"] = str(e)
+                    raise SiteUnavailable(str(e)) from None
+                job.require(False, f"a passkey for {setup.LOCAL}", seen=str(e))
     STATE["passkeys"] = names
     return names
 
@@ -633,7 +643,7 @@ def step6(job):
     job.require(r is not None, f"the row of {names[0]}")
     text = touch(job, r, "a passkey row")
     first = text.split(" | ")[0]
-    job.ok(has(first, names[0]) and has(first, g3.SITE), "35: the row is one element with its site and account",
+    job.ok(has(first, names[0]) and has(first, setup.LOCAL), "35: the row is one element with its site and account",
            seen=first)
     job.ok(not re.search(r"(?i)\b(image|icon|unlabeled|unlabelled)\b", first), "35: nothing is said for the icon",
            seen=first)
@@ -692,11 +702,34 @@ def step7(job):
     time.sleep(4)
     s = look("7-open")
     job.ok(bool(g5.shown_codes(s)), "149: the row opens with its code", seen=s.texts()[:6])
+    # 149: focusing the search field closes the open row; activating + leaves the list, so no row is open after it.
+    f = s.first(cls="EditText", pkg=pi())
+    if job.ok(f is not None, "the search field"):
+        activate(job, f, "the search field", done=lambda s: not g5.shown_codes(s))
+        s = look("7-after-search")
+        job.ok(not g5.shown_codes(s), "149: focusing the search field closes the open row")
+        with Paused():
+            kk.hide_ime()
+            g5.clear_search()
+    with Paused():
+        g5.wait_period(22)
+        s, code, _ = g5.open_row(job, issuer, "7-again")
+    s = look("7-open-again")
     plus = node_of(s, desc=EN["add_code"])
-    if plus is not None:
-        touch(job, plus, "+")
-        s = look("7-after-plus")
-        job.ok(not g5.shown_codes(s), "149: focusing + closes the open row")
+    if job.ok(bool(g5.shown_codes(s)) and plus is not None, "the row open again, and +"):
+        activate(job, plus, "+", done=lambda s: not s.has(desc=EN["add_code"], pkg=pi()))
+        with Paused():
+            for _ in range(3):
+                d = dump()
+                if d.has(desc=EN["add_code"], pkg=pi()) or ui.top_package() != pi():
+                    break
+                key(4)
+                time.sleep(1)
+            s = capture("7-after-plus")
+        job.ok(s.has(desc=EN["add_code"], pkg=pi()) and not g5.shown_codes(s),
+               "149: after +, back on the list no row is open")
+    job.info("149: another row, the bar and (i) are not tapped here; G5 step 3 checks another row and a tap "
+             "elsewhere without TalkBack")
 
 
 def step8(job):

@@ -1,11 +1,13 @@
 """G7 — Clock: the steps of emulator-checks design §3, in order.
 
-Setup: Ready, and on API 37 a passkey in the trash. The clock is set through the Settings app's Date & time page with
-automatic time off (F2): its Date dialog (the calendar) and its Time dialog (in text input mode, 24-hour format).
+Setup: Ready without its webauthn.io passkey, and on API 37 a passkey for example.com in the trash (design M28: made
+as G4's further sites' passkeys are, on example.com/robots.txt with the harness's own create call). The clock is set
+through the Settings app's Date & time page with automatic time off (F2): its Date dialog (the calendar) and its Time
+dialog (in text input mode, 24-hour format).
 
 Step 1 moves the clock towards the end of the setup's ghost's 30 days. Step 2 sets the clock back to the real time,
-registers two more passkeys on webauthn.io, moves them to the trash one and two days later, and then lets each of the
-three ghosts expire at one of the purge's three moments: the return to the app, the minute tick in the foreground and
+makes two more example.com passkeys the same way, moves them to the trash one and two days later, and then lets each
+of the three ghosts expire at one of the purge's three moments: the return to the app, the minute tick in the foreground and
 a sign-in request (the probe's, which needs no site). Step 3 restarts the app on a later day.
 """
 
@@ -18,12 +20,12 @@ import g6
 import kk
 import ui
 from kk import EN, EN_RAW, norm
-from steps import Step
+from steps import SiteUnavailable, Step
 from ui import capture, dump, key, sh, tap, wait
 
 import setup
 
-SETUP = {**setup.READY, "trash": 1}
+SETUP = {**{k: v for k, v in setup.READY.items() if k != "passkeys"}, "local": 1, "trash": 1}
 
 SETTINGS = "com.android.settings"
 DAY = 86400
@@ -283,7 +285,7 @@ def back_to_app(tag):
 
 def ghost_user(job):
     """The account name of the setup's passkey, which the setup moved to the trash."""
-    names = [u for rp, creds in setup.CREDENTIALS.items() for u, _ in creds if rp == "webauthn.io"]
+    names = [u for u, _ in setup.CREDENTIALS.get(setup.LOCAL, [])]
     job.require(bool(names), "the setup's passkey")
     return names[-1]
 
@@ -361,14 +363,16 @@ def step2(job):
     STATE["job"] = job
     p = pi()
     a_name, a8, a_at = STATE.get("a") or (ghost_user(job), *trash_moves(job)[0])
-    # The real time back, so Chrome's certificate checks hold for the two registrations.
+    # The real time back, so Chrome's certificate checks hold for example.com.
     set_clock(job, time.time() + 30, "2-real")
     names = {}
-    with g3.Site(job) as web:
-        for k in ("b", "c"):
-            r = g3.register(job, web, g3.user(f"g7{k}"), None, f"2-register-{k}")
-            job.require(r["ok"], f"the passkey {k} registered on webauthn.io", seen=r["answer"])
-            names[k] = r["user"]
+    for k in ("b", "c"):
+        try:
+            names[k] = setup.isolated(job, setup.LOCAL, f"kk-g7{k}-{kk.JOB}", f"2-create-{k}")
+        except setup.SetupFailed as e:
+            if str(e).startswith("site unavailable"):
+                raise SiteUnavailable(str(e)) from None
+            job.require(False, f"the passkey {k} for {setup.LOCAL}", seen=str(e))
     moved = {}
     for k, offset in (("b", DAY), ("c", 2 * DAY)):
         set_clock(job, time.time() + offset, f"2-trash-{k}")
@@ -427,7 +431,7 @@ def step2(job):
     set_clock(job, c_at + GRACE + 10 * 60, "2-sign-in")
     sh(f"am force-stop {p}")
     mark = job.log.mark("G7 2 sign-in")
-    kk.probe_ask(job, kk.pkg("probe"), p, ["webauthn.io"], tag="2-sign-in")
+    kk.probe_ask(job, kk.pkg("probe"), p, [setup.LOCAL], tag="2-sign-in")
     prompt = kk.prompt_title(dump())
     time.sleep(3)
     lines = purged(job, mark)
@@ -473,9 +477,9 @@ def step3(job):
 
 STEPS = [
     Step(1, ["60"], "Near the end of the 30 days the card reads in 4 hours, then in less than an hour",
-         api="37", feasibility="F2", fn=step1, passkey=True),
+         api="37", feasibility="F2", fn=step1),
     Step(2, ["59"], "31 days forward, the passkey in the trash is purged: at return, in the foreground, on a sign-in",
-         api="37", feasibility="F2", fn=step2, passkey=True),
+         api="37", feasibility="F2", fn=step2),
     Step(3, ["81"], "The confirmation date stays the acceptance day after a restart on a later day", feasibility="F2",
          fn=step3),
 ]

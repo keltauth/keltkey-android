@@ -1,6 +1,7 @@
 """G8 — Broken entries: the steps of emulator-checks design §3, in order.
 
-Setup: Ready, and on API 37 passkeys (one with a custom name, one in the trash) and codes (one in the trash). Step 1
+Setup: Ready without its webauthn.io passkey, and on API 37 three passkeys for example.com (design M28: made as G4's
+further sites' passkeys are; one with a custom name, one in the trash) and codes (one in the trash). Step 1
 removes the screen lock, which destroys I's software keys (F3), and sets a new PIN; every later step reads the
 entries it left broken. Of the setup's three passkeys, s1 has the custom name, s2 keeps the site's name and s3 is in
 the trash; of its two codes, Setup1 stays in the list and Setup2 is in the trash.
@@ -21,7 +22,8 @@ from kk import EN, EN_RAW, norm
 from steps import Step
 from ui import capture, dump, key, sh, tap, wait
 
-SETUP = {**setup.READY, "passkeys": 3, "rename": 1, "trash": 1, "codes": 2, "trash_codes": 1}
+SETUP = {**{k: v for k, v in setup.READY.items() if k != "passkeys"}, "local": 3, "rename": 1, "trash": 1, "codes": 2,
+         "trash_codes": 1}
 
 PLURALS = kk.plurals("values")
 STATE = {}
@@ -37,7 +39,7 @@ def T(name, *args):
 
 def users():
     """The setup's passkeys' account names: s1 (custom name), s2, s3 (in the trash)."""
-    return [u for u, _ in setup.CREDENTIALS.get("webauthn.io", [])]
+    return [u for u, _ in setup.CREDENTIALS.get(setup.LOCAL, [])]
 
 
 def renamed(user):
@@ -471,13 +473,12 @@ STEPS = [
     Step(1, ["172"], "Removing the screen lock shows the gate with Keys destroyed; a new PIN opens the start view",
          feasibility="F3", fn=step1),
     Step(2, ["36", "49", "206"], "The broken passkey's cues, the inert chip, Recovering this passkey",
-         api="37", feasibility="F3", fn=step2, passkey=True),
+         api="37", feasibility="F3", fn=step2),
     Step(3, ["32", "43"], "The Broken pill explanation (32, part); a broken passkey with a custom name can be renamed",
-         api="37", feasibility="F3", fn=step3, passkey=True),
+         api="37", feasibility="F3", fn=step3),
     Step(4, ["62"], "The broken passkey in the trash: both pills, no restore, removed at once",
-         api="37", feasibility="F3", fn=step4, passkey=True),
-    Step(5, ["61"], "A broken passkey is deleted at once", api="37", feasibility="F3", fn=step5,
-         passkey=True),
+         api="37", feasibility="F3", fn=step4),
+    Step(5, ["61"], "A broken passkey is deleted at once", api="37", feasibility="F3", fn=step5),
     Step(6, ["146", "221"], "Broken codes: cues, Key destroyed, no bar, deleted at once (221, part)",
          feasibility="F3", fn=step6),
 ]
