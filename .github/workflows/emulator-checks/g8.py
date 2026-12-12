@@ -116,6 +116,19 @@ def recovery(job, tag, code=False):
     return s
 
 
+def bar_rows(frame, r):
+    """The pixel rows along the bottom of row r's card (where a countdown bar is drawn) that are not one colour
+    across the card's width: [(y, share of the most frequent colour)]. A bar covers only part of the width."""
+    out = []
+    if not frame[0]:
+        return out
+    for y in range(r.y2 - ui.dp(6), r.y2 + ui.dp(5)):
+        cols = ui.region_colours(frame, r.x1 + ui.dp(16), y, r.x2 - ui.dp(16), y + 1, step=2)
+        if cols and cols[0][1] < 0.97:
+            out.append((y, cols[0][1]))
+    return out
+
+
 def no_prompt(timeout=4):
     """Whether no biometric prompt shows within timeout seconds."""
     end = time.time() + timeout
@@ -394,8 +407,9 @@ def step6(job):
         f1 = ui.raw_frame()
         time.sleep(4)
         f2 = ui.raw_frame()
-        ext = (g5.bar_extent(f1, r), g5.bar_extent(f2, r))
-        job.ok(max(ext) <= ui.dp(4), "221: the broken row has no countdown bar", seen=ext)
+        bars = bar_rows(f1, r) + bar_rows(f2, r)
+        job.ok(not bars, "221: the broken row has no countdown bar (its card's bottom is one colour across)",
+               seen=bars[:4])
         st, share = struck(f1, name)
         job.ok(st, "146: the name is struck through", seen=share)
         tap(r)
@@ -405,7 +419,14 @@ def step6(job):
         job.ok(s.has(text=EN["code_key_destroyed"], pkg=p), f"146: the row opens {EN['code_key_destroyed']!r}")
         job.ok(not g5.shown_codes(s) and not s.has(desc=EN["code_copy_a11y"], pkg=p),
                "146: no code and no copy action")
-        g5.close_open_row()
+        frame = ui.raw_frame()
+        bars = bar_rows(frame, g3.holder(s, s.first(text=EN["code_key_destroyed"], pkg=p)) or r)
+        job.ok(not bars, "146: no bar on the open broken row", seen=bars[:4])
+        _, h = ui.size()
+        title = [n for n in s.find(text=kk.label("I"), pkg=p) if n.cy < h * 0.15]
+        if title:
+            tap(title[0])                   # a tap outside the row closes it
+        wait(lambda s: not s.has(text=EN["code_key_destroyed"], pkg=p), 6)
         s = g5.manage(job, account(1), "6-manage")
         job.ok(any(lab == EN["code_broken_pill"] for lab, _ in g5.pills(s)), "146: the management screen's Broken pill",
                seen=[lab for lab, _ in g5.pills(s)])
@@ -423,8 +444,8 @@ def step6(job):
         f1 = ui.raw_frame()
         time.sleep(4)
         f2 = ui.raw_frame()
-        ext = (g5.bar_extent(f1, t), g5.bar_extent(f2, t))
-        job.ok(max(ext) <= ui.dp(4), "221: the broken row in the trash has no countdown bar", seen=ext)
+        bars = bar_rows(f1, t) + bar_rows(f2, t)
+        job.ok(not bars, "221: the broken row in the trash has no countdown bar", seen=bars[:4])
         for code in (account(2), account(1)):
             s, rr = g5.find_row(code)
             if not job.ok(rr is not None, f"the row of {code}"):

@@ -258,6 +258,9 @@ def talkback(job):
     if not installed:
         job.info("TalkBack is not installed on this image")
         return
+    # TalkBack (Android Accessibility Suite) asks for notifications when it starts; granted here so its dialog does
+    # not cover the app.
+    sh("pm grant com.google.android.marvin.talkback android.permission.POST_NOTIFICATIONS")
     TALKBACK_STATE["log level"] = talkback_log_level(job)
     job.info(f"TalkBack's log level: {TALKBACK_STATE['log level']}")
     sh(f"settings put secure enabled_accessibility_services {TALKBACK}")

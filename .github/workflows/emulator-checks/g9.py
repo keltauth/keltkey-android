@@ -29,7 +29,7 @@ import kk
 import setup
 import ui
 from kk import EN, EN_RAW, norm
-from steps import Step
+from steps import SiteUnavailable, Step
 from ui import capture, dump, key, sh, tap, wait
 
 SETUP = {"install": ["I"], "lock": True, "fingerprint": True, "talkback": True}
@@ -332,10 +332,6 @@ def step2(job):
                  done=lambda s: not is_notice(s))
         s = look("2-welcome")
     job.require(is_welcome(s), "the Welcome page")
-    info = node_of(s, desc=EN["info_title"])
-    job.require(info is not None, "the (i) button")
-    text = touch(job, info, "(i)")
-    job.ok(has(text, EN["info_title"]) and "button" in text.lower(), f"76: (i) reads {EN['info_title']!r}", seen=text)
     with Paused():
         s, box = ui.scroll_to(regex="^" + re.escape(EN["welcome_confirm"][:30]), pkg=p)
         s, cont = ui.scroll_to(text=EN["continue_button"], pkg=p)
@@ -366,6 +362,13 @@ def step2(job):
     kk.enable_provider(job, p)
     s = to_main_paused(job, "2-main")
     job.require(kk.main_shown(s, p), "the start view after the Welcome page")
+    # The (i) button is in the start view's top bar (the Welcome page has none since setup-settings-info-tabs).
+    s = look("2-start-view")
+    info = node_of(s, desc=EN["info_title"])
+    if job.ok(info is not None, "the (i) button of the start view"):
+        text = touch(job, info, "(i)")
+        job.ok(has(text, EN["info_title"]) and "button" in text.lower(), f"76: (i) reads {EN['info_title']!r}",
+               seen=text)
 
 
 def step3(job):
@@ -494,6 +497,9 @@ def register_passkeys(job, n):
     """n passkeys on webauthn.io through I, with TalkBack paused (state building); their account names."""
     names = []
     with Paused():
+        if not kk.site_answers():
+            STATE["site"] = f"webauthn.io does not answer ({kk.SITE_ERROR[0]})"
+            raise SiteUnavailable(STATE["site"])
         with g3.Site(job) as web:
             for k in range(n):
                 r = g3.register(job, web, g3.user(f"g9{k}"), None, f"6-register-{k}")
@@ -712,6 +718,8 @@ def step10(job):
     broken row is read as broken."""
     p = pi()
     names = STATE.get("passkeys") or []
+    if not names and STATE.get("site"):
+        raise SiteUnavailable(f"step 6 registered no passkey: {STATE['site']}")
     job.require(bool(names), "the passkeys of step 6")
     with Paused():
         kk.clear_lock(job)
@@ -755,5 +763,5 @@ STEPS = [
          depends=(7,), feasibility="F1", fn=step9),
     Step(10, ["43", "35"],
          "After removing the screen lock: Edit name on a broken passkey; a broken row read as broken (both part)",
-         depends=(6,), feasibility="F1", fn=step10),
+         depends=(2,), feasibility="F1", fn=step10),
 ]
