@@ -114,6 +114,10 @@ def fragments(job, mark, until=None):
         if not m or m.group(2).strip() != "talkback":
             continue
         msg = ln.split(" talkback: ", 1)[-1] if " talkback: " in ln else ln[m.end():]
+        if "TTS is not ready" in msg and "fragments:[{text:" in msg:
+            # Before its TTS engine is ready TalkBack logs what it would have said, at level E.
+            out += re.findall(r"\{text:(.*?), earcons:", msg)
+            continue
         if SPEAK in msg:
             cur = msg.split(SPEAK, 1)[1]
         elif cur is not None:
@@ -292,8 +296,11 @@ def F1(job):
         if not st.get("on"):
             return False, "TalkBack could not be turned on with adb"
         s = look("f1")
-        target = s.first(pkg=pi()) or s.first()
-        text = touch(job, target, "F1 probe") if target else ""
+        text = ""
+        for target in [n for n in s.nodes if n.pkg == pi() and n.label][:3] or s.nodes[:1]:
+            text = touch(job, target, "F1 probe")
+            if text:
+                break
         if not text:
             return False, (f"no 'Speaking fragment text=' line (TalkBack's log level: {st.get('log level')}; "
                            f"TalkBack bound: {bound()})")

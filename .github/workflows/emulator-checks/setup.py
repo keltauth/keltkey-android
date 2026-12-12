@@ -272,32 +272,66 @@ def talkback(job):
 
 
 def talkback_log_level(job):
-    """TalkBack's settings > Advanced settings > Developer settings > Log output level > VERBOSE; what was done."""
+    """TalkBack's settings > Advanced settings > Developer settings > Log output level > VERBOSE, confirmed in its
+    dialog and read back from the setting's summary; tried three times. Returns what was found."""
+    out = ""
+    for attempt in range(1, 4):
+        out = talkback_log_level_once(attempt)
+        if out == "VERBOSE":
+            break
+        job.info(f"TalkBack's log level, attempt {attempt}: {out}")
+    return out
+
+
+def developer_settings(tag):
+    """TalkBack's Developer settings page, opened from its settings; the screen, or (None, reason)."""
+    sh("am force-stop com.google.android.marvin.talkback")
     sh("am start -W -n com.google.android.marvin.talkback/com.android.talkback.TalkBackPreferencesActivity")
     time.sleep(3)
-    path = []
-    for label, rx in (("Advanced settings", r"(?i)^advanced settings$"), ("Developer settings", r"(?i)^developer settings$"),
-                      ("Log output level", r"(?i)^log output level$")):
+    for label, rx in (("Advanced settings", r"(?i)^advanced settings$"), ("Developer settings", r"(?i)^developer settings$")):
         s, n = ui.scroll_to(timeout_swipes=14, regex=rx)
-        capture(f"setup-talkback-{label.split()[0].lower()}")
         if n is None:
-            sh("input keyevent 3")
-            return f"{label!r} not found in TalkBack's settings after {path}"
+            capture(f"{tag}-no-{label.split()[0].lower()}")
+            return None, f"{label!r} not found in TalkBack's settings"
         tap(n)
         time.sleep(2)
-        path.append(label)
-    s = wait(lambda s: s.has(regex=r"^VERBOSE$"), 8, tag="setup-talkback-levels")
+    s, n = ui.scroll_to(timeout_swipes=14, regex=r"(?i)^log output level$")
+    capture(f"{tag}-developer")
+    if n is None:
+        return None, "'Log output level' not found in TalkBack's developer settings"
+    return s, n
+
+
+def level_shown(s, n):
+    """The summary below 'Log output level'."""
+    below = [x for x in s.nodes if x.text and x.y1 >= n.y2 - 2 and x.y1 <= n.y2 + ui.dp(40)
+             and abs(x.x1 - n.x1) <= ui.dp(8)]
+    return below[0].text if below else ""
+
+
+def talkback_log_level_once(attempt):
+    tag = f"setup-talkback-{attempt}"
+    s, n = developer_settings(tag)
     if s is None:
         sh("input keyevent 3")
-        return "the log levels' list did not open"
-    ui.tap_text(s, regex=r"^VERBOSE$")
-    time.sleep(1.5)
-    s = dump()
-    yes = s.first(regex=r"(?i)^yes")
-    if yes is not None:
-        tap(yes)                            # "Enable verbose logging?"
-        time.sleep(1.5)
-    s = capture("setup-talkback-verbose")
-    done = s.has(regex=r"^VERBOSE$")
+        return n
+    if level_shown(s, n) != "VERBOSE":
+        tap(n)
+        s = wait(lambda s: s.has(regex=r"^VERBOSE$") and s.has(regex=r"^ERROR$"), 8, tag=f"{tag}-levels")
+        if s is None:
+            sh("input keyevent 3")
+            return "the log levels' list did not open"
+        ui.tap_text(s, regex=r"^VERBOSE$")
+        end = time.time() + 10
+        while time.time() < end:            # "Enable verbose logging?"
+            s = dump()
+            yes = s.first(regex=r"(?i)^yes")
+            if yes is not None:
+                capture(f"{tag}-confirm")
+                tap(yes)
+                break
+            time.sleep(1)
+    s, n = developer_settings(f"{tag}-check")
+    shown = level_shown(s, n) if s is not None else n
     sh("input keyevent 3")
-    return "VERBOSE" if done else "VERBOSE chosen, but the setting's summary does not show it"
+    return "VERBOSE" if shown == "VERBOSE" else f"the setting reads {shown!r} after choosing VERBOSE"
