@@ -7,8 +7,8 @@ dialog (in text input mode, 24-hour format).
 
 Step 1 moves the clock towards the end of the setup's ghost's 30 days. Step 2 sets the clock back to the real time,
 makes two more example.com passkeys the same way, moves them to the trash one and two days later, and then lets each
-of the three ghosts expire at one of the purge's three moments: the return to the app, the minute tick in the foreground and
-a sign-in request (the probe's, which needs no site). Step 3 restarts the app on a later day.
+of the three ghosts expire at one of the purge's three moments: the return to the app, the minute tick in the
+foreground and a sign-in request (the probe's, which needs no site). Step 3 restarts the app on a later day.
 """
 
 import calendar

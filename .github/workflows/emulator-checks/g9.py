@@ -598,7 +598,8 @@ def step5(job):
         capture("5-link")
     wait_bound()
     if job.ok(pt is not None, "the Settings link in the Codes intro"):
-        text = touch(job, pt, "the Settings link")
+        # The intro is long: TalkBack logs each part of it as it starts speaking it, the link's part a few seconds on.
+        text = touch(job, pt, "the Settings link", settle=20)
         for k in range(3):
             if has(text, EN["info_codes_settings_link"], "link"):
                 break
@@ -683,6 +684,14 @@ def add_code(job, issuer, account, tag):
     job.require(ok, f"the code {issuer} saved")
 
 
+def open_code(job, r, tag):
+    """Opens code row r as a TalkBack user does (a double tap and the fingerprint); the screen after it."""
+    activate(job, r, "the code row", done=lambda s: kk.prompt_title(s) is not None, timeout=8)
+    finger()
+    time.sleep(4)
+    return look(tag)
+
+
 def step7(job):
     """149, 161 (part): a code row reads name, origin and username; the open row; what closes it."""
     ready(job, "7-ready")
@@ -696,11 +705,7 @@ def step7(job):
     first = text.split(" | ")[0]
     job.ok(has(first, issuer, EN["origin_typed"], account), "161: the row reads name, origin and username",
            seen=first)
-    # Open it: a double tap and the prompt.
-    activate(job, r, "the code row", done=lambda s: kk.prompt_title(s) is not None, timeout=8)
-    finger()
-    time.sleep(4)
-    s = look("7-open")
+    s = open_code(job, r, "7-open")
     job.ok(bool(g5.shown_codes(s)), "149: the row opens with its code", seen=s.texts()[:6])
     # 149: focusing the search field closes the open row; activating + leaves the list, so no row is open after it.
     f = s.first(cls="EditText", pkg=pi())
@@ -713,8 +718,10 @@ def step7(job):
             g5.clear_search()
     with Paused():
         g5.wait_period(22)
-        s, code, _ = g5.open_row(job, issuer, "7-again")
-    s = look("7-open-again")
+    s = look("7-list-again")
+    r = g5.row(s, issuer)
+    job.require(r is not None, f"the row of {issuer}")
+    s = open_code(job, r, "7-open-again")
     plus = node_of(s, desc=EN["add_code"])
     if job.ok(bool(g5.shown_codes(s)) and plus is not None, "the row open again, and +"):
         activate(job, plus, "+", done=lambda s: not s.has(desc=EN["add_code"], pkg=pi()))

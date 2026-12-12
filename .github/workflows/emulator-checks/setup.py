@@ -214,7 +214,9 @@ def isolated(job, rp, name, tag):
 
 def rename(job, package, user):
     s = kk.open_passkey(package, f"setup-rename-{user}", user)
-    need(s is not None and ui.tap_text(s, text=kk.EN["edit_name"], pkg=package), f"Edit name of {user} not found")
+    # The pencil is an icon button: its label is its description.
+    need(s is not None and (ui.tap_text(s, desc=kk.EN["edit_name"], pkg=package)
+                            or ui.tap_text(s, text=kk.EN["edit_name"], pkg=package)), f"Edit name of {user} not found")
     s = wait(lambda s: s.first(cls="EditText", pkg=package) is not None, 10, tag=f"setup-rename-{user}")
     need(s is not None, f"no name field for {user}")
     tap(s.first(cls="EditText", pkg=package))
