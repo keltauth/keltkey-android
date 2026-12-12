@@ -257,11 +257,12 @@ def swipe_next():
     press(*pts[-1], False, m)
 
 
-def activate(job, target, what, done=None, timeout=6):
+def activate(job, target, what, done=None, timeout=6, settle=True):
     """Activates the element at target as a TalkBack user does: focus by touch, then a double tap. done(screen)
     tells whether it acted; without it the double tap is taken as done. When the touch read nothing (the focus may
     be elsewhere) or the double tap did not act, a plain `input tap`, which TalkBack does not see, acts instead.
-    Returns (what TalkBack said on focus, how it was activated)."""
+    Without settle it returns as soon as TalkBack is bound again after done's dumps (for a prompt that is answered
+    at once). Returns (what TalkBack said on focus, how it was activated)."""
     text = touch(job, target, what)
     x, y = centre(target)
     if text:
@@ -271,7 +272,7 @@ def activate(job, target, what, done=None, timeout=6):
         if done is None:
             return text, "double tap"
         s = wait(done, timeout)
-        wait_bound()
+        wait_bound(settle=settle)
         if s is not None:
             return text, "double tap"
         job.info(f"{what}: the double tap did not act (TalkBack said {said(job, mark)[:120]!r})")
@@ -772,9 +773,10 @@ def add_code(job, issuer, account, tag):
 
 def open_code(job, r, tag):
     """Opens code row r as a TalkBack user does (a double tap and the fingerprint); the screen after it. The touch,
-    the double tap and TalkBack's quiet waits take about 15 s, so it starts with at least 26 s of the code left."""
+    the double tap and TalkBack's quiet waits take about 15 s, so it starts with at least 26 s of the code left, and
+    the fingerprint follows the prompt without waiting for TalkBack to be quiet."""
     g5.wait_period(26)
-    activate(job, r, "the code row", done=lambda s: kk.prompt_title(s) is not None, timeout=8)
+    activate(job, r, "the code row", done=lambda s: kk.prompt_title(s) is not None, timeout=8, settle=False)
     finger()
     time.sleep(4)
     return look(tag)
