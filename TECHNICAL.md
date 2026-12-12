@@ -103,6 +103,42 @@ A developer build (`APPLICATION_ID` set) that packaged an insecure APK ends with
 ==============================================================================
 ```
 
+### Emulator checks on GitHub
+
+The workflow *emulator-checks* (spec `emulator-checks`) runs 152 of the [device checks](TESTS.md#summary) on Android 14 (API 34) and Android 17 (API 37) emulators in GitHub Actions. It starts only by hand and uses no secret. The scripts are in [`.github/workflows/emulator-checks/`](.github/workflows/emulator-checks/): Python 3 with the standard library only, driving the emulator over `adb` and `uiautomator`, and Chrome over its DevTools socket.
+
+**Starting it.** In the *Actions* tab, choose *emulator-checks* and *Run workflow*. Choose the branch whose workflow file and scripts should run, enter the run ID of a *build-apk* run (the number at the end of the run's URL, `…/actions/runs/‹id›`) and untick the groups and API levels that should not run; every box is ticked by default. Each ticked group runs on each ticked API level as a job of its own, on its own emulator, all in parallel; G3 and G9 run only on API 37. The job `plan` refuses the start and names the reason in its log when no group or no API level is ticked, or when the run is not a successful run of this repository's `build-apk.yml` with the four artifacts below. Ticked boxes that give no job (only G3 or G9, with only API 34) are not refused: no emulator starts, and the report says that no job matched.
+
+**The build-apk run it needs.** Any successful run of *build-apk* of this repository, on any branch, with *Also build the dev build without logging*, *INSECURE* and *Also build a release build signed with a throwaway key* ticked (see [Getting an APK without building](#getting-an-apk-without-building)). The suite takes four builds from it: D, the dev build with logging (`keltkey-dev-logging-apk`); N, the dev build without logging (`keltkey-dev-nolog-apk`); R, the release build with a throwaway key (`keltkey-fakerelease-apk`); and I, the insecure test build (`keltkey-dev-insecure-apk`). A run whose artifacts have expired is refused. The report names the run's branch and commit. The scripts find the app's elements by the texts of `strings.xml` of the branch they run on, so use a *build-apk* run with the same app code. The job `apks` also builds the probe and the slot occupier of [`tools/test-apps/`](tools/test-apps/README.md), with strict dependency verification, and the copies of them that some checks need.
+
+**The groups** (the steps of each are in [design §3](.kiro/specs/emulator-checks/design.md#3-groups) of the spec):
+
+| Group | Content | API levels |
+|---|---|---|
+| G1 | The gate builds D, N and R | 34, 37 |
+| G2 | The first start of I and every gate up to a set-up app | 34, 37 |
+| G3 | Passkeys on webauthn.io in Chrome | 37 |
+| G4 | App checks with the probe and the slot occupier | 34, 37 |
+| G5 | TOTP codes | 34, 37 |
+| G6 | Settings and Info | 34, 37 |
+| G7 | The clock (the date set in the Settings app) | 34, 37 |
+| G8 | Broken entries after the screen lock is removed | 34, 37 |
+| G9 | TalkBack's spoken text, read from its log | 37 |
+
+Each job boots a fresh Google Play x86_64 emulator of its API level, runs the shared setup that brings it to its group's start state (for example I installed and past its notice, a PIN and a fingerprint set, the Welcome page accepted, KeltKey turned on as passkey provider), then the group's steps in order, and at the end check 252: no log line of KeltKey holds an account name, issuer, secret or link the job used. A job has a time limit of 120 minutes. On API 34, the steps that need Chrome to offer KeltKey or need TalkBack are `not on this API`: API 34's Chrome 113 does not offer KeltKey, and API 34 has no TalkBack. Where a check expects *StrongBox* or *TEE*, the suite expects *Software*, the level of I's keys; where a check reads an attestation decision, the suite reads I's log line, because a software key always answers `none`. The test site is webauthn.io; when it does not answer, the setup goes on without its passkeys, and the steps that need them report `site unavailable`. G4 also uses example.com, example.org and github.com, and G7, G8 and G9 use example.com: Chrome only loads a light page of the site, and the scripts make the passkey call in Chrome themselves; they never sign in, submit a form or send a created passkey to the site (spec `emulator-checks` M26, M28).
+
+**The results.** Each job's summary shows its own steps. The last job, `report`, runs also after failed, cancelled or refused jobs, and combines every job's results into its summary and the artifact `emulator-report` (`report.md` and `report.json`): the *build-apk* run with its branch and commit, one line per job with its status and the number of steps per result, every step that did not pass with its checks and reason, and the feasibility points of design §5 the jobs checked. A job's status is *finished*, *setup failed* (with its reason and no step results), *did not finish* (it failed, was cancelled or timed out after its setup; the steps it finished are shown) or *no report* (the job failed before its setup, was cancelled or did not start). Each step has one of these results:
+
+- `passed`;
+- `known behaviour`: the step deviated only where the Android version behaves as its reason names, not the app;
+- `failed`: the reason is the first observation that failed, or the error;
+- `blocked`: an earlier step it depends on did not pass, and the reason names that step;
+- `not feasible`: a feasibility point of design §5 failed, and the reason names it;
+- `site unavailable`: webauthn.io or another test site did not answer;
+- `not on this API`.
+
+A job fails when its setup failed or a step failed or was blocked. Each job uploads the artifact `evidence-‹group›-api‹n›`: its `report.json` and `report.md`, screenshots (black where KeltKey's screen is secure), UI dumps, logcat and the emulator's log. The suite does not change [`TESTS.md`](TESTS.md): the maintainer records the results there by hand from the report (spec `emulator-checks` M22).
+
 ## Dev and release builds
 
 - Dev builds are a **separate app** from release builds. Their app id and name depend on `APPLICATION_ID` (specs `fork-ready-builds`, `post-build-signing`): with it, a dev build is the **developer build** `‹APPLICATION_ID›.dev`, labelled *KeltKey Dev* (upstream: `app.keltkey.dev`), which Gradle writes unsigned and a separate step signs (see *Local* and *CI* below); without it, a dev build is a **key-less build**, signed by Gradle with the default debug key, `localhost.keltkey.k‹khash7›`, labelled *KeltKey ‹khash7›*, and on a GitHub Actions pull request `localhost.keltkey.pr‹n›.k‹khash7›`, labelled *KeltKey PR #‹n›*. ‹khash7› is the key hash, the first 7 hex characters of the signing certificate's SHA-256, so builds from different keys install side by side. `adb` commands take the installed package name (`adb shell pm list packages | grep keltkey`). A dev build has its own keys and passkeys; treat them as throwaway test credentials. The **insecure test build** (`assembleInsecure`, spec `insecure-build`) is a third app: `‹APPLICATION_ID›.dev.insecure`, labelled *Insecure KeltKey*, for a developer build, and `localhost.keltkey[.pr‹n›].k‹khash7›.insecure`, labelled *Insecure KeltKey ‹khash7›* or *Insecure KeltKey PR #‹n›*, for a key-less one. Its launcher icon and its in-app KeltKey chip show the logo on a red disc. It is signed like the dev build: key-less by Gradle with the default debug key, or written unsigned with `APPLICATION_ID` and signed with the dev key by `docs/scripts/sign-dev-apk.sh --insecure` or CI's `sign-insecure` (M13, M14). It never compiles a certificate list, so it always shows the stub (M8). Release builds (`‹APPLICATION_ID›`, upstream `app.keltkey`) have no signing configuration; the job `sign` of `play-release.yml` signs the bundle (see [Release procedure (Google Play)](#release-procedure-google-play)). All builds keep the namespace `app.keltkey`.
@@ -558,7 +594,7 @@ Then run `./gradlew testDevDebugUnitTest` and commit the file.
 
 ## Testing
 
-`./gradlew testDevDebugUnitTest` runs the JVM unit tests (WebAuthn/CBOR encoding, attestation checks, request/response JSON, public-suffix matching, the translation catalog): the shared tests in `app/src/test/` and the dev build's in `app/src/testDev/`. `./gradlew testInsecureUnitTest` runs the shared tests and the insecure build's in `app/src/testInsecure/`. There are no instrumented tests: on-device behaviour is checked by hand by the maintainer on a Pixel 7. Every check and its latest result is in the [tests log](TESTS.md); the full procedure of each check is in the `device-test.md` of its spec folder.
+`./gradlew testDevDebugUnitTest` runs the JVM unit tests (WebAuthn/CBOR encoding, attestation checks, request/response JSON, public-suffix matching, the translation catalog): the shared tests in `app/src/test/` and the dev build's in `app/src/testDev/`. `./gradlew testInsecureUnitTest` runs the shared tests and the insecure build's in `app/src/testInsecure/`. There are no instrumented tests: on-device behaviour is checked by hand by the maintainer on a Pixel 7, and a part of it also by the emulator suite (see [Emulator checks on GitHub](#emulator-checks-on-github)). Every check and its latest result is in the [tests log](TESTS.md); the full procedure of each check is in the `device-test.md` of its spec folder.
 
 ## Specs
 
@@ -610,6 +646,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | The insecure test build | `insecure-build` |
 | — | Two checkboxes for the manual build-apk run | `build-apk-inputs` |
 | — | Dependency verification for the test apps | `test-app-verification` |
+| — | A permanent emulator suite for the device checks | `emulator-checks` |
 
 ## Third-party components
 
