@@ -66,13 +66,26 @@ def bound():
 
 
 def wait_bound(timeout=10):
+    """Waits until TalkBack is bound and has finished what it says on (re)connecting (its window announcement and
+    the focus it restores), so a touch after it is read on its own."""
     end = time.time() + timeout
     while time.time() < end:
         if TALKBACK in sh("settings get secure enabled_accessibility_services") and bound():
-            time.sleep(1)
+            quiet()
             return True
         time.sleep(0.7)
     return False
+
+
+def quiet(timeout=10):
+    """Waits until TalkBack logs no spoken fragment for 2 s."""
+    job = STATE.get("job")
+    end = time.time() + timeout
+    while job is not None and time.time() < end:
+        mark = job.log.mark("G9 quiet")
+        time.sleep(2)
+        if not fragments(job, mark):
+            return
 
 
 def look(tag=None):
@@ -134,7 +147,8 @@ def fragments(job, mark, until=None):
 
 
 def said(job, mark, until=None):
-    return " | ".join(fragments(job, mark, until))
+    """TalkBack's spoken text since mark, its own "TalkBack on/off" left out."""
+    return " | ".join(f for f in fragments(job, mark, until) if f not in ("TalkBack on", "TalkBack off"))
 
 
 def centre(n_or_xy):
@@ -147,10 +161,20 @@ def touch(job, target, what, settle=3.0):
     """Explores by touch at target (a node or (x, y)): TalkBack focuses the element there and reads it. Returns
     what TalkBack said."""
     x, y = centre(target)
-    mark = job.log.mark(f"G9 touch {what}")
-    sh(f"input tap {x} {y}")
-    time.sleep(settle)
-    text = said(job, mark)
+    text = ""
+    for attempt in (1, 2):
+        mark = job.log.mark(f"G9 touch {what}")
+        sh(f"input tap {x} {y}")
+        time.sleep(settle)
+        text = said(job, mark)
+        if text:
+            break
+        # TalkBack says nothing for the element that already has its focus: the focus goes elsewhere first.
+        w, h = ui.size()
+        other = (w // 2, int(h * 0.06)) if y > h * 0.2 else (w // 2, int(h * 0.5))
+        sh(f"input tap {other[0]} {other[1]}")
+        time.sleep(2)
+        quiet()
     job.info(f"{what}: TalkBack said {text[:300]!r}")
     return text
 
@@ -213,6 +237,8 @@ def activate(job, target, what, done=None, timeout=6):
     text = touch(job, target, what)
     x, y = centre(target)
     methods = [STATE["method"]] if STATE["method"] else ["monkey", "input"]
+    if not text:
+        methods = []                        # the focus may be on another element: a double tap would act there
     for method in methods:
         mark = job.log.mark(f"G9 activate {what} ({method})")
         if not double_tap(x, y, method):
@@ -228,7 +254,8 @@ def activate(job, target, what, done=None, timeout=6):
                 job.info(f"a double tap through {method} activates the focused element")
             return text, method
         job.info(f"{what}: the double tap through {method} did not act (TalkBack said {said(job, mark)[:120]!r})")
-        touch(job, target, f"{what} again")
+        if not touch(job, target, f"{what} again"):
+            break
     with Paused():
         tap(x, y)
         time.sleep(1)
@@ -271,6 +298,25 @@ def to_main_paused(job, tag):
         kk.launcher_start(pi())
         s = kk.to_main(pi(), tag)
     return s
+
+
+def ready(job, tag):
+    """The start view, accepted and set up (with TalkBack paused) when step 2 did not get there."""
+    p = pi()
+    if STATE.get("ready"):
+        return
+    kk.enable_provider(job, p)
+    s = to_main_paused(job, tag)
+    job.require(kk.main_shown(s, p), "I's start view")
+    STATE["ready"] = True
+
+
+def ensure_code(job):
+    if STATE.get("code") is None:
+        issuer, account = "G9Alpha", f"g9a-{kk.JOB}"
+        add_code(job, issuer, account, "code")
+        STATE["code"] = (issuer, account)
+    return STATE["code"]
 
 
 def info_page(job, tag, tab=None):
@@ -357,10 +403,13 @@ def step2(job):
              done=lambda s: (lambda r: r is not None and (g3.holder(s, r, checkable=True) or r).checked)(
                  s.first(regex="^" + re.escape(EN["welcome_confirm"][:30]), pkg=p)))
     s = look("2-ticked")
-    row = g3.holder(s, s.first(regex="^" + re.escape(EN["welcome_confirm"][:30]), pkg=p), checkable=True) or row
+    box = s.first(regex="^" + re.escape(EN["welcome_confirm"][:30]), pkg=p)
+    cont = node_of(s, text=EN["continue_button"])
+    job.require(box is not None and cont is not None, "the Welcome page with the ticked row and Continue",
+                seen=s.texts()[:4])
+    row = g3.holder(s, box, checkable=True) or box
     text = touch(job, row, "the ticked row")
     job.ok(has(text, "checked") and not has(text, "not checked"), "76: ticked, it reads 'Checked'", seen=text[:120])
-    cont = node_of(s, text=EN["continue_button"])
     text = touch(job, cont, "Continue (enabled)")
     job.ok(has(text, EN["continue_button"]) and not has(text, "disabled"), "76: then Continue is not disabled",
            seen=text)
@@ -369,6 +418,7 @@ def step2(job):
     kk.enable_provider(job, p)
     s = to_main_paused(job, "2-main")
     job.require(kk.main_shown(s, p), "the start view after the Welcome page")
+    STATE["ready"] = True
     # The (i) button is in the start view's top bar (the Welcome page has none since setup-settings-info-tabs).
     s = look("2-start-view")
     info = node_of(s, desc=EN["info_title"])
@@ -381,6 +431,7 @@ def step2(job):
 def step3(job):
     """202 (part), 191, 199: the status row reads only its text; the Settings item, the Info tabs, headings,
     section headers, switches and segmented buttons."""
+    ready(job, "3-ready")
     p = pi()
     with Paused():
         s = kk.to_main(p, "3-main")
@@ -446,6 +497,7 @@ def step3(job):
 
 def step4(job):
     """127: TalkBack reads the date line and the statement as one element, "Confirmed on …: Accepted, …"."""
+    ready(job, "4-ready")
     p = pi()
     s = info_page(job, "4")
     with Paused():
@@ -467,6 +519,7 @@ def step4(job):
 
 def step5(job):
     """212 (part), 205 (part): Retest's label; the Settings link in the Codes intro is announced as a link."""
+    ready(job, "5-ready")
     p = pi()
     with Paused():
         s = kk.to_main(p, "5-main")
@@ -519,6 +572,7 @@ def register_passkeys(job, n):
 def step6(job):
     """35, 51, 63: a passkey row is one element (site and account, nothing for the icon); the chip is the button
     Refresh site icon; the trash header reads its state and a ghost row adds its mark."""
+    ready(job, "6-ready")
     names = register_passkeys(job, 2)
     with Paused():
         g3.to_list("6-list")
@@ -570,9 +624,8 @@ def add_code(job, issuer, account, tag):
 
 def step7(job):
     """149, 161 (part): a code row reads name, origin and username; the open row; what closes it."""
-    issuer, account = "G9Alpha", f"g9a-{kk.JOB}"
-    add_code(job, issuer, account, "7-code")
-    STATE["code"] = (issuer, account)
+    ready(job, "7-ready")
+    issuer, account = ensure_code(job)
     with Paused():
         g5.codes_view("7-list")
     s = look("7-list")
@@ -598,8 +651,9 @@ def step7(job):
 def step8(job):
     """222, 223, 224: after the prompt TalkBack's focus moves to the code and reads only the code, digit by digit;
     a closed row is read once; the check screen the same."""
+    ready(job, "8-ready")
     p = pi()
-    issuer, account = STATE.get("code") or ("G9Alpha", f"g9a-{kk.JOB}")
+    issuer, account = ensure_code(job)
     with Paused():
         g5.codes_view("8-list")
     s = look("8-list")
@@ -660,8 +714,9 @@ def tone_lines(job, mark):
 def step9(job):
     """232, 233, 234, 235: the tones by their Tones: log lines: on the list, for a shown code, while navigating,
     none on the other tabs and none without TalkBack."""
+    ready(job, "9-ready")
     p = pi()
-    issuer, _ = STATE.get("code") or ("G9Alpha", "")
+    issuer, _ = ensure_code(job)
     with Paused():
         g5.codes_view("9-list")
     wait_bound()
@@ -692,7 +747,8 @@ def step9(job):
         time.sleep(min(left + 3, 33))
         lines = tone_lines(job, mark)
         job.ok(any("Tones: played LOW" in ln for ln in lines) and any("Tones: played" in ln for ln in lines),
-               "233: a shown 30 s code plays its tones, LOW at expiry", seen=[ln.split('Tones: ', 1)[1] for ln in lines])
+               "233: a shown 30 s code plays its tones, LOW at expiry",
+               seen=[ln.split('Tones: ', 1)[1] for ln in lines])
     # 235: none on the Passkeys and Settings tabs, none without TalkBack, none in the background.
     for tab in ("nav_passkeys", "nav_settings"):
         with Paused():
@@ -723,6 +779,7 @@ def step9(job):
 def step10(job):
     """43 (part), 35 (part): after removing the screen lock, the pencil of a broken passkey reads Edit name and a
     broken row is read as broken."""
+    ready(job, "10-ready")
     p = pi()
     names = STATE.get("passkeys") or []
     if not names and STATE.get("site"):
@@ -749,26 +806,35 @@ def step10(job):
     key(4)
 
 
+def bind(fn):
+    def run(job):
+        STATE["job"] = job
+        return fn(job)
+    run.__doc__ = fn.__doc__
+    return run
+
+
 STEPS = [
-    Step(1, ["405"], "The notice's heading is read as a heading (405, part)", feasibility="F1", fn=step1),
+    Step(1, ["405"], "The notice's heading is read as a heading (405, part)", feasibility="F1", fn=bind(step1)),
     Step(2, ["76"], "Welcome: (i) Info, the checkbox row with its state, the disabled Continue; accept",
-         feasibility="F1", fn=step2),
+         feasibility="F1", fn=bind(step2)),
     Step(3, ["202", "191", "199"],
          "The status row reads only its text (202, part); Settings, Info tabs, headings, switches",
-         depends=(2,), feasibility="F1", fn=step3),
-    Step(4, ["127"], "The date line and the statement as one element", depends=(2,), feasibility="F1", fn=step4),
-    Step(5, ["212", "205"], "Retest's label; the Settings link announced as a link (both part)", depends=(2,),
-         feasibility="F1", fn=step5),
+         feasibility="F1", fn=bind(step3)),
+    Step(4, ["127"], "The date line and the statement as one element", feasibility="F1",
+         fn=bind(step4)),
+    Step(5, ["212", "205"], "Retest's label; the Settings link announced as a link (both part)",
+         feasibility="F1", fn=bind(step5)),
     Step(6, ["35", "51", "63"], "A passkey row, the chip button, the trash header and its row actions",
-         depends=(2,), feasibility="F1", fn=step6),
+         feasibility="F1", fn=bind(step6)),
     Step(7, ["149", "161"], "Code rows, what closes an open row, origins read with the name (161, part)",
-         depends=(2,), feasibility="F1", fn=step7),
+         feasibility="F1", fn=bind(step7)),
     Step(8, ["222", "223", "224"], "Focus and reading after the prompt, on a closed row, on the check screen",
-         depends=(7,), feasibility="F1", fn=step8),
+         feasibility="F1", fn=bind(step8)),
     Step(9, ["232", "233", "234", "235"],
          "Tones by their Tones: log lines: list, shown code, navigating, none without TalkBack",
-         depends=(7,), feasibility="F1", fn=step9),
+         feasibility="F1", fn=bind(step9)),
     Step(10, ["43", "35"],
          "After removing the screen lock: Edit name on a broken passkey; a broken row read as broken (both part)",
-         depends=(2,), feasibility="F1", fn=step10),
+         feasibility="F1", fn=bind(step10)),
 ]

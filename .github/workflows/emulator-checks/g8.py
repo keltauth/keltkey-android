@@ -234,7 +234,8 @@ def step2(job):
     if pill is not None:
         ph = g3.holder(s, pill) or pill
         cols = ui.region_colours(frame, ph.x1, ph.y1 + ui.dp(8), ph.x2, ph.y2 - ui.dp(8))
-        job.ok(any(ui.is_reddish(c) for c, _ in cols[:2]), "36: the pill is red", seen=[ui.hexc(c) for c, _ in cols[:2]])
+        job.ok(any(ui.is_reddish(c) for c, _ in cols[:2]), "36: the pill is red",
+               seen=[ui.hexc(c) for c, _ in cols[:2]])
     job.ok(g3.header_chip(s) is None, "49: the chip is not a button (no 'Refresh site icon')")
     # The chip: the prohibition sign, and a tap does nothing.
     chip = None
@@ -245,7 +246,8 @@ def step2(job):
         x2 = header.x1 - ui.dp(12)
         chip = (max(0, x2 - (bottom - header.y1)), header.y1, x2, bottom)
     n_red = g3.reds(chip, frame) if chip else 0
-    job.ok(n_red >= 150, "49: the detail header's chip carries the prohibition sign", seen=f"{n_red} red pixels in {chip}")
+    job.ok(n_red >= 150, "49: the detail header's chip carries the prohibition sign",
+           seen=f"{n_red} red pixels in {chip}")
     if chip:
         mark = job.log.mark("G8 2 chip")
         before = g3.samples(ui.raw_frame(), chip)
