@@ -202,7 +202,11 @@ Tested by the maintainer on a **Pixel 7** with these sites:
 - webauthn.io
 - Yubico demo (demo.yubico.com)
 
-Of apps, the Deutsche Bahn *DB Navigator* app was tested.
+And with these apps:
+
+- *Amazon Shopping*
+- *PayPal*
+- *DB Navigator*: sign-in works, but the app opens a browser to create a passkey, so the passkey is created for the website in that browser.
 
 The results of every manual check are in the [tests log](TESTS.md).
 
