@@ -84,6 +84,15 @@ prop() {
 [ "$(prop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
 prop ro.build.fingerprint | tee -a "$EVIDENCE/image.txt"
 prop ro.build.version.sdk | tee -a "$EVIDENCE/image.txt"
+# design M29: the Play Store is turned off before any group starts, so it installs no update during the job (an
+# update of Google Play services kills every process that loaded its code, Chrome too) and every job runs the
+# image's own versions. No check uses the Play Store.
+vending=$("$adb" shell pm disable-user --user 0 com.android.vending 2>&1 | tr -d '\r')
+echo "Play Store: $vending" | tee -a "$EVIDENCE/image.txt"
+case "$vending" in
+  *"new state: disabled-user"*) ;;
+  *) echo "::warning::the Play Store could not be turned off: $vending" ;;
+esac
 if [ "${#camera[@]}" -gt 0 ]; then
   grep -i -E "camera|imagefile" "$EVIDENCE/emulator.log" | head -n 20 | tee -a "$EVIDENCE/image.txt" || true
   "$adb" shell dumpsys media.camera | grep -i -E "number of camera|camera id|facing|device version" | head -n 12 \
