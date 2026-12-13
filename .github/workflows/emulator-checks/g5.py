@@ -866,7 +866,18 @@ def step3_bars(job, names):
     ok, want = matches(code or "", info["secret"], info["alg"])
     job.ok(ok, f"141: a confirmed tap opens {a} with its code", seen=f"{code} vs {want}; prompt {title!r}")
     job.ok(title == T("code_prompt_title", a), f"141: the prompt 'Show code for {a}'", seen=title)
-    job.ok(black_frame() and secure_window(), "the shown code blacks the screenshot (FLAG_SECURE)")
+    black, secure = black_frame(), secure_window()
+    if not (black and secure):
+        # The prompt and the dumps can take most of the code's time step, so the row may have closed by expiry
+        # before the screenshot; then the row is opened again and both are read once more while it shows.
+        still = bool(shown_codes(dump()))
+        job.info(f"the shown code's screenshot: black {black}, FLAG_SECURE {secure}, row still open {still}; "
+                 f"read again with the row open")
+        if not still:
+            open_row(job, a, "3-a-again")
+        black, secure = black_frame(), secure_window()
+    job.ok(black and secure, "the shown code blacks the screenshot (FLAG_SECURE)",
+           seen=f"black {black}, FLAG_SECURE {secure}")
     s, code_b, _ = open_row(job, b, "3-b")
     # Judged on the screen that showed b's code: a later dump can come after b's code expired and closed its row.
     job.ok(code_b is not None and len(shown_codes(s)) == 1, f"141: opening {b} closes {a}: one open row",
