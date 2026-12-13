@@ -40,7 +40,7 @@ KeltKey asks you to confirm this on its Welcome page before it adds any passkey 
 
 ## Getting KeltKey
 
-KeltKey is being tested on Google Play and is not yet available to everyone. To join the test, write to [contact@keltkey.app](mailto:contact@keltkey.app) with the e-mail address of the Google account you use on your phone. You then get a link that adds you to the test, and you install KeltKey from Google Play. Updates come from Google Play as for any other app.
+KeltKey is being tested on Google Play and is not yet available to everyone. A way to join the test is coming soon. You will then install KeltKey from Google Play, and updates come from Google Play as for any other app.
 
 ## Setting up
 
@@ -185,10 +185,28 @@ The [technical README](TECHNICAL.md#security-model) has the details. To report a
 
 ## Tested with
 
-Tested by the maintainer on a **Pixel 7**:
+Tested by the maintainer on a **Pixel 7** with these sites:
 
-- **On the phone:** https://webauthn.io in Chrome, and the Deutsche Bahn *DB Navigator* app.
-- **On a computer via QR code:** [Yubico demo](https://demo.yubico.com), [Deutsche Bahn](https://www.bahn.de), [GitHub](https://github.com), [webauthn.io](https://webauthn.io).
+- Amazon
+- Cloudflare
+- Deutsche Bahn
+- GitHub
+- GoDaddy
+- Google
+- Microsoft accounts
+- MyMDS of the FIDO Alliance (mymds.fidoalliance.org)
+- Oracle Cloud Infrastructure IAM
+- PayPal
+- REWE
+- Synology DSM
+- webauthn.io
+- Yubico demo (demo.yubico.com)
+
+And with these apps:
+
+- *Amazon Shopping*
+- *PayPal*
+- *DB Navigator*: sign-in works, but the app opens a browser to create a passkey, so the passkey is created for the website in that browser.
 
 The results of every manual check are in the [tests log](TESTS.md).
 
