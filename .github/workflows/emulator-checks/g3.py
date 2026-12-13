@@ -82,16 +82,8 @@ class Site:
         self.web = kk.Web(job, app(), pi())
 
     def __enter__(self):
-        for attempt in (1, 2):
-            try:
-                self.web.open()
-                return self.web
-            except RuntimeError as e:
-                self.job.info(f"Chrome, attempt {attempt}: {e}")
-                self.web.close()
-                sh(f"am force-stop {kk.CHROME}")
-                time.sleep(15)
-        raise RuntimeError("no DevTools page for webauthn.io after two starts of Chrome")
+        self.web.open()                     # Web.open starts Chrome again when it dies (up to three tries)
+        return self.web
 
     def __exit__(self, *exc):
         self.web.close()

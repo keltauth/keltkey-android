@@ -109,9 +109,9 @@ CREDENTIALS = {}
 
 
 def passkeys(job, count):
-    """Registers count passkeys on webauthn.io through I; records F9 (design §5) from the first one. On a freshly
-    booted Play image, Google Play services may update itself and Chrome may die meanwhile, so a registration that
-    did not finish is tried again in a newly opened Chrome, with a new account name."""
+    """Registers count passkeys on webauthn.io through I; records F9 (design §5) from the first one. Chrome is
+    opened by Web.open, which starts it again when it dies; a registration that did not finish (for example
+    because Chrome died during it) is tried again in a newly opened Chrome, with a new account name."""
     label = kk.apks()["I"]["label"]
     web = kk.Web(job, label, kk.pkg("I"))
     users = []
@@ -125,6 +125,12 @@ def passkeys(job, count):
             try:
                 if web.cdp is None:
                     web.open()
+            except SiteUnavailable as e:
+                web.close()
+                return without(job, str(e), users)
+            except RuntimeError as e:
+                raise SetupFailed(f"Chrome on webauthn.io: {e}") from None
+            try:
                 rec, page, steps, seen = web.register(user, None, f"setup-passkey-{n + 1}-{attempt}")
             except SiteUnavailable as e:
                 web.close()
@@ -187,7 +193,10 @@ def isolated(job, rp, name, tag):
         try:
             rec, steps = {"error": "no page"}, []
             for path in ("/robots.txt", "/"):        # a light page first (M26)
-                web.open(f"https://{rp}{path}", ready=None)
+                try:
+                    web.open(f"https://{rp}{path}", ready=None)     # starts Chrome again when it dies
+                except RuntimeError as e:
+                    raise SetupFailed(f"Chrome on {rp}{path}: {e}") from None
                 rec, steps, offered = web.create_isolated(rp, user, f"{tag}-{attempt}")
                 if "no navigator.credentials.create" not in rec.get("error", ""):
                     break
