@@ -38,6 +38,7 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | M26 | MUST | **G4's four sites are webauthn.io, example.com, example.org and github.com.** The passkeys for the last three are created without the sites: Chrome loads a light page of the site, the harness makes the create call through DevTools, and the credential stays in the harness; the harness never signs in, never submits a form and never passes a created credential to the page or the network. Besides plain anonymous page loads, the only requests to github.com are KeltKey's own downloads of its `/.well-known/assetlinks.json` in checks 321 and 324 (§3, G4). G7, G8 and G9 create their passkeys the same way on example.com (M28). | — |
 | M27 | MAY | **While webauthn.io does not answer, the setup goes on without its webauthn.io passkeys.** It applies to the groups whose setup has such a passkey (not G7, G8 and G9, M28). The job's report states that its setup ran without them and why; the steps that need such a passkey, or the site, report `site unavailable` with that reason. When the site answers, the setup creates the passkeys as before. | — |
 | M28 | MAY | **G7, G8 and G9 do not use webauthn.io.** Every passkey they need is created as M26 creates G4's further sites' passkeys, on example.com: Chrome loads `https://example.com/robots.txt` (its start page where that page offers no `navigator.credentials.create`), the harness makes the create call on a DevTools connection of its own, and the credential stays in the harness; nothing else is sent to the site. Their setups on API 37 therefore have no webauthn.io passkey, and M27 does not apply to them. G3 keeps webauthn.io for the steps that check the site's side. | — |
+| M29 | MAY | **The Play Store is turned off on the emulator before any group starts.** After the boot, `boot.sh` turns it off for the user (`pm disable-user`), so it installs no update during a job: an update of Google Play services kills every process that has loaded its code, Chrome too, and every job runs the image's own versions of Chrome and Google Play services. No check uses the Play Store. Opening Chrome still starts it again when it dies or shows no DevTools page, up to three tries (§4). | — |
 
 ### Technical decisions
 
@@ -46,7 +47,7 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | T1 | **Inputs:** `BUILD_RUN` (string, required), `API_34` and `API_37` (boolean, default `true`), `G1` … `G9` (boolean, default `true`), each with the group's name as description; 12 of the 25 inputs GitHub allows. | §1 |
 | T2 | **Jobs:** `plan` checks the inputs and the `build-apk` run and writes the matrix; `apks` downloads D, N, R and I and builds the test apps once; `run` is the matrix of (group, API); `report` runs with `if: always()`. No secret; permissions as §2. | §1, §2 |
 | T3 | **R is the release build of `build-apk-inputs`,** the artifact `keltkey-fakerelease-apk`; the `build-apk` run needs all three checkboxes of that spec ticked. | §1 |
-| T4 | **The emulator** is booted as in the throw-away runs: the Google Play x86_64 image of the API level, a `pixel_6` AVD with a 6 GB data partition, 4 GB RAM and no hardware keyboard, headless with KVM and SwiftShader. | §4 |
+| T4 | **The emulator** is booted as in the throw-away runs: the Google Play x86_64 image of the API level, a `pixel_6` AVD with a 6 GB data partition, 4 GB RAM and no hardware keyboard, headless with KVM and SwiftShader; the Play Store is turned off after the boot (M29). | §4 |
 | T5 | **Step results** as the requirements' glossary; a step lists its checks; `blocked` names the step it waited for. | §4 |
 | T6 | **Evidence per job:** `report.json`, `report.md`, screenshots (black where FLAG_SECURE applies, as expected), UI dumps, the emulator's log and logcat; the artifact `evidence-‹group›-api‹n›`. | §4 |
 | T7 | **RTL** uses Arabic (`ar`), which KeltKey ships, set as the app language. | §3 |
@@ -296,6 +297,9 @@ one module per group, the helpers that read the screen, drive Chrome and compare
 `emulator-checks/insecure-build`, run 48019143514, commit 879371c) is the starting point; nothing in it is binding.
 `plan.py` (inputs to matrix) and `report.py` (combined report) have unit tests next to them, run by a job of `tests.yml`
 (M21, keltkey-workflows).
+
+The helper that opens a page in Chrome stops Chrome and opens it again when Chrome dies or no DevTools page shows,
+up to three tries in total, each logged; the groups and the shared setup open Chrome only through it (M29).
 
 App changes (M18) are only `testTag`s, the root's `testTagsAsResourceId` and nothing that changes what a user sees or
 hears; each tag is added with the step that needs it.
