@@ -1821,19 +1821,38 @@ def step19(job):
         if r is None or not in_main(s, name):
             flaps.append(f"round {k}: {name} not in the main list")
             break
+        mark = job.log.mark(f"19 round {k} trash")
         swipe(r, ms=150)
         expand_trash_if(name)
         s, r = find_row(name)
+        moved = [ln for ln in kk_lines(mark) if "Trash:" in ln and "moved to the trash" in ln]
+        if r is not None and in_main(s, name) and not moved:
+            # The emulator sometimes misses a quick swipe: nothing moved, which is not a flap.
+            job.info(f"round {k}: the swipe into the trash had no effect ({name} still in the main list); "
+                     f"repeated once")
+            s, r = find_row(name, f"19-round{k}-trash-retry")
+            swipe(r, ms=150)
+            expand_trash_if(name)
+            s, r = find_row(name)
         if r is None:
             flaps.append(f"round {k}: {name} not in the trash")
             break
-        swipe(r, towards_start=False, ms=150)
-        counts, places = [], []
-        for _ in range(4):
-            s = dump()
-            counts.append(trash_count(s))
-            places.append("main" if in_main(s, name) else "trash" if in_trash(s, name) else "off screen")
-            time.sleep(0.5)
+        for attempt in (1, 2):
+            mark = job.log.mark(f"19 round {k} back {attempt}")
+            swipe(r, towards_start=False, ms=150)
+            counts, places = [], []
+            for _ in range(4):
+                s = dump()
+                counts.append(trash_count(s))
+                places.append("main" if in_main(s, name) else "trash" if in_trash(s, name) else "off screen")
+                time.sleep(0.5)
+            restored = [ln for ln in kk_lines(mark) if "Trash:" in ln and "restored" in ln]
+            if attempt == 2 or set(places) != {"trash"} or len(set(counts)) > 1 or restored:
+                break
+            job.info(f"round {k}: the swipe back had no effect (counts {counts}, places {places}); repeated once")
+            s, r = find_row(name, f"19-round{k}-back-retry")
+            if r is None:
+                break
         job.info(f"round {k}: counts {counts}, places {places}")
         if len(set(counts)) > 1 or len(set(places)) > 1:
             flaps.append(f"round {k}: counts {counts}, places {places}")
@@ -1874,9 +1893,7 @@ def layout(job, tag, texts):
     s = to_trash(job, u("c"), f"20-{tag}-trashed") if tag == "en" else s
     s, hd = ui.scroll_to(regex="^" + pattern((EN_RAW if texts is EN else AR_RAW)["recently_deleted_header"]) + "$", pkg=p)
     out["header"] = bounds(hd)
-    if hd is not None and row(s, u("c")) is None:
-        tap(holder(s, hd) or hd)
-        time.sleep(1)
+    expand_trash_if(u("c"))                 # looks through the whole list, so an expanded section stays expanded
     s, r = find_row(u("c"), f"20-{tag}-ghost")
     m = ghost_marks(s, r) if r else []
     out["mark"] = bounds(m[0]) if m else None
