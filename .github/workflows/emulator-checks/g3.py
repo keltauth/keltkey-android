@@ -1392,9 +1392,13 @@ def step12(job):
     mark = job.log.mark("12 corners")
     chip = header_chip(s)
     b = chip_box(chip)
-    for x, y in ((b[0] + 4, b[1] + 4), (b[2] - 4, b[3] - 4)):
+    for k, (x, y) in enumerate(((b[0] + 4, b[1] + 4), (b[2] - 4, b[3] - 4))):
         tap(x, y)
-        time.sleep(3)
+        # A tap during a download is ignored (47), so the next corner is tapped once this tap's refresh is logged.
+        for _ in range(10):
+            if len(grep(favicon_lines(mark), r"Favicon refresh: ")) > k:
+                break
+            time.sleep(2)
     lines = grep(favicon_lines(mark), r"Favicon refresh: ")
     job.ok(len(lines) == 2, f"taps at the chip's corners refresh ({len(lines)} lines)")
     for scale in ("1.0", "2.0"):

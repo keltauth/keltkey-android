@@ -868,8 +868,9 @@ def step3_bars(job, names):
     job.ok(title == T("code_prompt_title", a), f"141: the prompt 'Show code for {a}'", seen=title)
     job.ok(black_frame() and secure_window(), "the shown code blacks the screenshot (FLAG_SECURE)")
     s, code_b, _ = open_row(job, b, "3-b")
-    job.ok(code_b is not None and len(shown_codes(dump())) == 1, f"141: opening {b} closes {a}: one open row",
-           seen=len(shown_codes(dump())))
+    # Judged on the screen that showed b's code: a later dump can come after b's code expired and closed its row.
+    job.ok(code_b is not None and len(shown_codes(s)) == 1, f"141: opening {b} closes {a}: one open row",
+           seen=len(shown_codes(s)))
     # A tap elsewhere: the top bar's title.
     s = dump()
     title_node = [n for n in s.find(text=app(), pkg=p) if n.cy < ui.size()[1] * 0.15]
