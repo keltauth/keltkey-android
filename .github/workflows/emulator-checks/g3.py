@@ -1834,6 +1834,9 @@ def step19(job):
             swipe(r, ms=150)
             expand_trash_if(name)
             s, r = find_row(name)
+            if r is not None and in_main(s, name):
+                flaps.append(f"round {k}: {name} stayed in the main list after two swipes into the trash")
+                break
         if r is None:
             flaps.append(f"round {k}: {name} not in the trash")
             break
@@ -1891,9 +1894,15 @@ def layout(job, tag, texts):
     s, r = find_row(u("a"))
     out["chip"] = list_chip_box(s, r) if r else None
     s = to_trash(job, u("c"), f"20-{tag}-trashed") if tag == "en" else s
-    s, hd = ui.scroll_to(regex="^" + pattern((EN_RAW if texts is EN else AR_RAW)["recently_deleted_header"]) + "$", pkg=p)
+    header_re = "^" + pattern((EN_RAW if texts is EN else AR_RAW)["recently_deleted_header"]) + "$"
+    s, hd = ui.scroll_to(regex=header_re, pkg=p)
     out["header"] = bounds(hd)
-    expand_trash_if(u("c"))                 # looks through the whole list, so an expanded section stays expanded
+    s, r = find_row(u("c"))                 # the whole list, so a section that is already expanded stays expanded
+    if r is None:
+        s, hd = ui.scroll_to(regex=header_re, pkg=p)
+        if hd is not None:
+            tap(holder(s, hd) or hd)
+            time.sleep(1)
     s, r = find_row(u("c"), f"20-{tag}-ghost")
     m = ghost_marks(s, r) if r else []
     out["mark"] = bounds(m[0]) if m else None

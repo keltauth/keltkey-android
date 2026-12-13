@@ -72,15 +72,16 @@ for _ in $(seq 1 180); do
   if [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
   sleep 2
 done
-[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
-# adb may drop the connection once right after the boot ("error: closed"); each read waits for the device again.
+# adb may drop the connection once right after the boot ("error: closed", "device offline"); each read waits for
+# the device again.
 prop() {
   for _ in 1 2 3; do
-    "$adb" wait-for-device && "$adb" shell getprop "$1" && return 0
+    timeout 60 "$adb" wait-for-device && "$adb" shell getprop "$1" && return 0
     sleep 5
   done
   return 1
 }
+[ "$(prop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
 prop ro.build.fingerprint | tee -a "$EVIDENCE/image.txt"
 prop ro.build.version.sdk | tee -a "$EVIDENCE/image.txt"
 if [ "${#camera[@]}" -gt 0 ]; then
