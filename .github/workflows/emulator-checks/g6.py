@@ -442,6 +442,13 @@ def toggle(name, texts=EN):
     return n is not None
 
 
+def toggled(job, name, want, texts=EN):
+    """A tap on name's header that should leave the section expanded (want True) or collapsed, through
+    kk.act_verified: a tap after which the section is unchanged is repeated once (the emulator missed it)."""
+    return kk.act_verified(job, f"{texts[name]}: the tap on the header", lambda n: toggle(name, texts),
+                           lambda: expanded(name, texts) == want)
+
+
 def provider_block(job, tag, state):
     """180, 329: the provider row for state ("enabled", "disabled" or "unknown") and Open passkey settings: below
     the header when off or unknown, as the explanation's last item when on."""
@@ -500,13 +507,11 @@ def step3(job):
         if name in controls:
             s, c = ui.scroll_to(text=controls[name], pkg=p)
             job.ok(c is not None, f"{EN[name]}: its control {controls[name]!r} shows while collapsed")
-        toggle(name)
-        job.ok(expanded(name), f"{EN[name]}: a tap on the header expands its explanation")
+        job.ok(toggled(job, name, True), f"{EN[name]}: a tap on the header expands its explanation")
         if name in controls:
             s, c = ui.scroll_to(text=controls[name], pkg=p)
             job.ok(c is not None, f"{EN[name]}: its control shows while expanded")
-        toggle(name)
-        job.ok(not expanded(name), f"{EN[name]}: a second tap collapses it")
+        job.ok(toggled(job, name, False), f"{EN[name]}: a second tap collapses it")
         capture(f"3-{name}-collapsed")
     for state in ("enabled", "disabled"):
         (kk.enable_provider if state == "enabled" else kk.disable_provider)(job, p)

@@ -395,6 +395,12 @@ def find_row(name, tag=None):
     return s, r
 
 
+def swipe_code(job, name, what, effect, towards_start=True, rtl=False, first=None):
+    """g3.swipe_row for name's row in the Codes list (repeated once when the emulator missed the swipe)."""
+    return g3.swipe_row(job, what, lambda: find_row(name), lambda s: row(s, name), effect, towards_start, rtl,
+                        first=first)
+
+
 def search(text):
     return g3.search(text)
 
@@ -905,7 +911,7 @@ def step3_bars(job, names):
     t = names[-1]
     s, r = find_row(t)
     job.require(r is not None, f"the row of {t}")
-    g3.swipe(r)
+    swipe_code(job, t, f"221: the swipe of {t} into the trash", lambda s, lines: g3.moved(lines), first=(s, r))
     s, h = ui.scroll_to(regex=pat("codes_recently_deleted_header"), pkg=p)
     if h is not None:
         tap(g3.holder(s, h) or h)
@@ -917,8 +923,8 @@ def step3_bars(job, names):
         f2 = ui.raw_frame()
         e = (bar_extent(f1, r), bar_extent(f2, r))
         job.ok(max(e) > ui.dp(4) and e[0] != e[1], "221: the trashed row has a moving bar too", seen=e)
-        g3.swipe(r, towards_start=False)
-        time.sleep(1)
+        swipe_code(job, t, f"221: the swipe of {t} out of the trash", lambda s, lines: g3.restored(lines),
+                   towards_start=False, first=(s, r))
     s = capture("3-restored")
     s, r = find_row(t)
     job.ok(r is not None and not ghost(s, r), f"{t} restored")
@@ -2336,8 +2342,7 @@ def step18(job):
     r = row(s, a)
     job.require(r is not None, f"the row of {a}")
     mark = job.log.mark("G5 18 swipe")
-    g3.swipe(r)
-    time.sleep(1)
+    swipe_code(job, a, f"145: the swipe of {a} into the trash", lambda s, lines: g3.moved(lines), first=(s, r))
     clear_search()
     s = manage(job, b, "18-b")
     ui.tap_text(s, desc=EN["code_delete"], pkg=p) or ui.tap_text(s, text=EN["code_delete"], pkg=p)
@@ -2365,8 +2370,8 @@ def step18(job):
     r = row(s, a)
     if r is not None:
         mark = job.log.mark("G5 18 restore")
-        g3.swipe(r, towards_start=False)
-        time.sleep(1.5)
+        swipe_code(job, a, f"145: the swipe of {a} out of the trash", lambda s, lines: g3.restored(lines),
+                   towards_start=False, first=(s, r))
         lines = lines_since(job, mark)
         job.ok(bool(grep(lines, r"Trash: code \S+ restored")), "145: a swipe restores", seen=short(grep(lines, "Trash")))
     clear_search()
@@ -2575,8 +2580,8 @@ def step20(job):
         s, r = find_row(name)
         mark = job.log.mark("G5 20 rtl swipe")
         if r is not None:
-            g3.swipe(r, rtl=True)
-            time.sleep(1.5)
+            swipe_code(job, name, f"150: the RTL swipe of {name} into the trash", lambda s, lines: g3.moved(lines),
+                       rtl=True, first=(s, r))
             lines = lines_since(job, mark)
             job.ok(bool(grep(lines, r"Trash: code \S+ moved to the trash")), "150: in RTL a swipe to the right trashes",
                    seen=short(grep(lines, "Trash")))
@@ -2586,8 +2591,8 @@ def step20(job):
                 time.sleep(1)
             s, r = find_row(name)
             if r is not None:
-                g3.swipe(r, towards_start=False, rtl=True)
-                time.sleep(1.5)
+                swipe_code(job, name, f"150: the RTL swipe of {name} out of the trash",
+                           lambda s, lines: g3.restored(lines), towards_start=False, rtl=True, first=(s, r))
                 job.ok(bool(grep(lines_since(job, mark), r"Trash: code \S+ restored")),
                        "150: in RTL the swipe to the left restores")
     finally:

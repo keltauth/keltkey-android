@@ -476,20 +476,64 @@ def clear_search():
     return dump()
 
 
-def to_trash(job, name, tag):
-    """Moves name's working passkey to the trash with a swipe towards the start in the list."""
+def swipe_row(job, what, find, locate, effect, towards_start=True, rtl=False, ms=250, first=None):
+    """A swipe on a list row through kk.act_verified (the emulator sometimes misses a swipe). find() gives
+    (screen, row) with the row scrolled into view, locate(screen) the row on a screen without scrolling, and
+    effect(screen, lines) whether the expected effect came, with lines KeltKey's 'Trash:' lines since the swipe.
+    The swipe counts as missed, and is repeated once, when the row is still at its place, no prompt shows and
+    KeltKey logged no 'Trash:' line. first: the (screen, row) to swipe first. Returns (done, screen)."""
+    st = {"r": (first or find())[1]}
+    mark = job.log.mark(f"swipe {what}")
+
+    def lines():
+        return [ln for ln in job.log.lines(mark) if "Trash:" in ln]
+
+    def act(n):
+        if n == 2:
+            st["r"] = find()[1]
+        if st["r"] is not None:
+            swipe(st["r"], towards_start, rtl, ms)
+        st["s"] = dump()
+
+    def untouched():
+        now = locate(st["s"])
+        return (st["r"] is not None and now is not None and abs(now.cy - st["r"].cy) < ui.dp(8) and not lines()
+                and kk.prompt_title(st["s"]) is None)
+
+    done = kk.act_verified(job, what, act, lambda: effect(st["s"], lines()), untouched)
+    return done, st["s"]
+
+
+def moved(lines):
+    return any("moved to the trash" in ln for ln in lines)
+
+
+def restored(lines):
+    return any(" restored" in ln for ln in lines)
+
+
+def swipe_passkey(job, name, what, effect, towards_start=True, rtl=False, ms=250, first=None):
+    """swipe_row for name's passkey row in the Passkeys list."""
+    return swipe_row(job, what, lambda: find_row(name), lambda s: row(s, name), effect, towards_start, rtl, ms, first)
+
+
+def to_trash(job, name, tag, rtl=False, ms=250):
+    """Moves name's working passkey to the trash with a swipe towards the start in the list (repeated once when
+    the emulator missed it); returns the screen after it, captured as tag."""
     s, r = find_row(name)
     job.require(r is not None, f"{tag}: the row of {name}")
-    swipe(r)
-    s = capture(tag)
-    return s
+    swipe_passkey(job, name, f"{tag}: the swipe of {name} into the trash", lambda s, lines: not in_main(s, name) or moved(lines),
+                  rtl=rtl, ms=ms, first=(s, r))
+    return capture(tag)
 
 
-def restore_in_section(job, name, tag):
+def restore_in_section(job, name, tag, rtl=False, ms=250):
+    """Restores name's ghost with a swipe towards the end (repeated once when the emulator missed it)."""
     expand_trash_if(name)
     s, r = find_row(name)
     job.require(r is not None, f"{tag}: the trash row of {name}")
-    swipe(r, towards_start=False)
+    swipe_passkey(job, name, f"{tag}: the swipe of {name} out of the trash", lambda s, lines: in_main(s, name) or restored(lines),
+                  towards_start=False, rtl=rtl, ms=ms, first=(s, r))
     return capture(tag)
 
 
@@ -767,14 +811,16 @@ def step4(job):
         if job.ok(snackbar(sb) is not None, "a new passkey: the Snackbar again"):
             sn = snackbar(sb)
             w, _ = ui.size()
-            # A second swipe when the emulator missed the first (seen once); the long time-out rules out its end.
-            for k in (1, 2):
+            # The long time-out rules out the Snackbar's end before a repeated swipe.
+            st = {}
+
+            def act(k):
                 sh(f"input swipe {w // 3} {sn.cy} {w - 10} {sn.cy} 200")
                 time.sleep(2)
-                left = snackbar(capture(f"4-b-swiped-{k}"))
-                if left is None:
-                    break
-            job.ok(left is None, f"a swipe dismisses it (swipes: {k})")
+                st["left"] = snackbar(capture(f"4-b-swiped-{k}"))
+
+            job.ok(kk.act_verified(job, "the swipe on the Snackbar", act, lambda: st["left"] is None),
+                   "a swipe dismisses it")
             to_list("4-b-fresh")
             time.sleep(4)
             job.ok(snackbar(dump()) is None, "after the swipe, a fresh start shows no Snackbar")
@@ -1650,7 +1696,9 @@ def step15(job):
     for name in working + setup_rows:
         s, r = find_row(name)
         if r is not None and in_main(s, name):
-            swipe(r)
+            swipe_passkey(job, name, f"15: the swipe of {name} into the trash",
+                          lambda s, lines, name=name: not in_main(s, name) or moved(lines),
+                          first=(s, r))
     s = capture("15-only-ghosts")
     empty = s.first(regex="^" + re.escape(T("list_empty")[:30]), pkg=p)
     hd = trash_header(s)
@@ -1715,9 +1763,11 @@ def step16(job):
         if not job.ok(r is not None, f"{how}: the ghost's row"):
             continue
         before = samples(ui.raw_frame(), (r.x1, r.y1, r.x2, r.y2))
-        swipe(r)
-        pr = wait(lambda s: kk.prompt_title(s) is not None, 10, tag=f"16-swipe-{how}")
-        if not job.ok(pr is not None, f"{how}: a swipe towards the start asks for the fingerprint"):
+        asked, _ = swipe_passkey(job, name, f"16 {how}: the swipe on the ghost of {name}",
+                                 lambda s, _: kk.prompt_title(s) is not None or wait(
+                                     lambda d: kk.prompt_title(d) is not None, 10, tag=f"16-swipe-{how}") is not None,
+                                 first=(s, r))
+        if not job.ok(asked, f"{how}: a swipe towards the start asks for the fingerprint"):
             continue
         out = differs(before, samples(ui.raw_frame(), (r.x1, r.y1, r.x2, r.y2)))
         job.ok(out > 0.3, f"{how}: the row stays swiped out while the prompt is open ({out:.0%} of it changed)")
@@ -1752,7 +1802,9 @@ def step16(job):
     expand_trash_if(u("d"))
     s, r = find_row(u("d"))
     if job.ok(r is not None, "d in the trash"):
-        swipe(r)
+        swipe_passkey(job, u("d"), "16: the swipe on the ghost of d",
+                      lambda s, _: kk.prompt_title(s) is not None or wait(
+                          lambda d: kk.prompt_title(d) is not None, 10) is not None, first=(s, r))
         how = ui.answer_prompt("16-swipe-confirm-prompt")
         time.sleep(2)
         s = capture("16-d-deleted")
@@ -1817,41 +1869,27 @@ def step19(job):
         if r is None or not in_main(s, name):
             flaps.append(f"round {k}: {name} not in the main list")
             break
-        mark = job.log.mark(f"19 round {k} trash")
-        swipe(r, ms=150)
+        moved, _ = swipe_passkey(job, name, f"19 round {k}: the quick swipe into the trash",
+                                 lambda s, lines: not in_main(s, name) or moved(lines), ms=150,
+                                 first=(s, r))
+        if not moved:
+            flaps.append(f"round {k}: {name} stayed in the main list after two swipes into the trash")
+            break
         expand_trash_if(name)
         s, r = find_row(name)
-        moved = [ln for ln in kk_lines(mark) if "Trash:" in ln and "moved to the trash" in ln]
-        if r is not None and in_main(s, name) and not moved:
-            # The emulator sometimes misses a quick swipe: nothing moved, which is not a flap.
-            job.info(f"round {k}: the swipe into the trash had no effect ({name} still in the main list); "
-                     f"repeated once")
-            s, r = find_row(name, f"19-round{k}-trash-retry")
-            swipe(r, ms=150)
-            expand_trash_if(name)
-            s, r = find_row(name)
-            if r is not None and in_main(s, name):
-                flaps.append(f"round {k}: {name} stayed in the main list after two swipes into the trash")
-                break
         if r is None:
             flaps.append(f"round {k}: {name} not in the trash")
             break
-        for attempt in (1, 2):
-            mark = job.log.mark(f"19 round {k} back {attempt}")
-            swipe(r, towards_start=False, ms=150)
-            counts, places = [], []
-            for _ in range(4):
-                s = dump()
-                counts.append(trash_count(s))
-                places.append("main" if in_main(s, name) else "trash" if in_trash(s, name) else "off screen")
-                time.sleep(0.5)
-            restored = [ln for ln in kk_lines(mark) if "Trash:" in ln and "restored" in ln]
-            if attempt == 2 or set(places) != {"trash"} or len(set(counts)) > 1 or restored:
-                break
-            job.info(f"round {k}: the swipe back had no effect (counts {counts}, places {places}); repeated once")
-            s, r = find_row(name, f"19-round{k}-back-retry")
-            if r is None:
-                break
+        back, _ = swipe_passkey(job, name, f"19 round {k}: the quick swipe back", lambda s, lines: in_main(s, name) or restored(lines),
+                                towards_start=False, ms=150, first=(s, r))
+        counts, places = [], []
+        for _ in range(4):
+            s = dump()
+            counts.append(trash_count(s))
+            places.append("main" if in_main(s, name) else "trash" if in_trash(s, name) else "off screen")
+            time.sleep(0.5)
+        if not back:
+            flaps.append(f"round {k}: the swipe back did not restore {name}")
         job.info(f"round {k}: counts {counts}, places {places}")
         if len(set(counts)) > 1 or len(set(places)) > 1:
             flaps.append(f"round {k}: counts {counts}, places {places}")
@@ -1886,7 +1924,7 @@ def layout(job, tag, texts):
         expand_trash_if(u("c"))
         s, r = find_row(u("c"))
         if r is not None and in_trash(s, u("c")):
-            swipe(r, towards_start=False)
+            restore_in_section(job, u("c"), "20-en-restored")
     s, r = find_row(u("a"))
     out["chip"] = list_chip_box(s, r) if r else None
     s = to_trash(job, u("c"), f"20-{tag}-trashed") if tag == "en" else s
@@ -1945,15 +1983,12 @@ def step20(job):
         swipe(r, towards_start=False, rtl=True)              # right to left: nothing for a working passkey
         s = capture("20-ar-end-swipe")
         job.ok(in_main(s, name), "RTL: a swipe towards the end (to the left) does nothing")
-        s, r = find_row(name)
-        swipe(r, towards_start=True, rtl=True)
-        s = capture("20-ar-trashed")
+        s = to_trash(job, name, "20-ar-trashed", rtl=True)
         job.ok(not in_main(s, name), "RTL: a swipe to the right moves it to the trash")
         expand_trash_if(name)
         s, r = find_row(name)
         if r is not None:
-            swipe(r, towards_start=False, rtl=True)
-            s = capture("20-ar-restored")
+            s = restore_in_section(job, name, "20-ar-restored", rtl=True)
             job.ok(in_main(s, name), "RTL: in the trash, a swipe to the left restores it")
     finally:
         kk.app_locale(p, "")
@@ -1962,7 +1997,7 @@ def step20(job):
     expand_trash_if(u("c"))
     s, r = find_row(u("c"))
     if r is not None and not in_main(s, u("c")):
-        swipe(r, towards_start=False)
+        restore_in_section(job, u("c"), "20-end-restored")
 
 
 STEPS = [
