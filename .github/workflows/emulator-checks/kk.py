@@ -732,6 +732,25 @@ def site_answers(url=WEBAUTHN_IO):
     return False
 
 
+def act_verified(job, what, act, effect, untouched=None):
+    """An input the emulator may miss (a swipe or a tap): act(1), then effect() tells whether the expected effect
+    came. When it did not and nothing at all happened (untouched(); without it, any missing effect counts as
+    nothing), the input is repeated once with act(2) and that is recorded. Returns whether the effect came; a
+    repeat without effect, or a different effect, returns False, so the step fails."""
+    act(1)
+    if effect():
+        return True
+    if untouched is not None and not untouched():
+        job.info(f"{what}: the input did not have the expected effect; not repeated (something else happened)")
+        return False
+    job.info(f"{what}: the input had no effect (the emulator missed it); repeated once")
+    act(2)
+    if effect():
+        return True
+    job.info(f"{what}: no effect after the repeat either")
+    return False
+
+
 def chrome_pid():
     """The pid of Chrome's main process, or "" when it does not run."""
     return sh(f"pidof {CHROME}").strip().split(" ")[0]

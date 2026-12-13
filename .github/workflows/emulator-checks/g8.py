@@ -464,20 +464,22 @@ def step6(job):
             if not job.ok(rr is not None, f"the row of {code}"):
                 continue
             mark = job.log.mark(f"G8 6 swipe {code}")
-            g3.swipe(rr)
-            none = no_prompt(3)
-            s = capture(f"6-swiped-{code}")
-            removed = [ln for ln in job.log.lines(mark) if "Trash: code" in ln and "removed" in ln]
-            if g5.row(s, code) is not None and none and not removed:
-                # The emulator sometimes misses a swipe: the row stayed and KeltKey logged nothing, so it is
-                # swiped once more and that is recorded.
-                job.info(f"146: the swipe on {code} had no effect (no 'Trash: code … removed' line); repeated once")
-                s, rr = g5.find_row(code, f"6-swipe-again-{code}")
-                if rr is not None:
-                    g3.swipe(rr)
-                    none = no_prompt(3)
-                    s = capture(f"6-swiped-again-{code}")
-            job.ok(g5.row(s, code) is None and none, f"146: a swipe deletes {code} at once, without a prompt")
+            st = {"row": rr}
+
+            def act(n, code=code, st=st):
+                r_ = st["row"] if n == 1 else g5.find_row(code, f"6-swipe-again-{code}")[1]
+                if r_ is not None:
+                    g3.swipe(r_)
+                st["none"] = no_prompt(3)
+                st["s"] = capture(f"6-swiped-{code}" + ("" if n == 1 else "-again"))
+
+            def untouched(code=code, st=st, mark=mark):
+                removed = [ln for ln in job.log.lines(mark) if "Trash: code" in ln and "removed" in ln]
+                return st["none"] and not removed
+
+            done = kk.act_verified(job, f"146: the swipe on {code}", act,
+                                   lambda code=code, st=st: g5.row(st["s"], code) is None, untouched)
+            job.ok(done and st["none"], f"146: a swipe deletes {code} at once, without a prompt")
         s = g5.codes_view("6-after")
         job.ok(g5.find_row(account(1))[1] is None and g5.find_row(account(2))[1] is None, "146: both stay deleted")
     finally:
