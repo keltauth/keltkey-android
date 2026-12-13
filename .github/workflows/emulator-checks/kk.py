@@ -732,6 +732,11 @@ def site_answers(url=WEBAUTHN_IO):
     return False
 
 
+def chrome_pid():
+    """The pid of Chrome's main process, or "" when it does not run."""
+    return sh(f"pidof {CHROME}").strip().split(" ")[0]
+
+
 class Web:
     """webauthn.io in Chrome, read and driven through the DevTools socket. provider is the label of the KeltKey build
     whose entry is chosen in Android's sheet, package its package name."""
@@ -744,21 +749,45 @@ class Web:
         self.cdp = None
         self.ws = None
 
+    OPEN_TRIES = 3
+
     def open(self, url=WEBAUTHN_IO, ready=r"^Register$", match=None):
         """Chrome on url, past its first-run screens until a node matching ready shows (webauthn.io's Register by
         default; for another page, a text of it), connected through DevTools to the page whose address holds match
-        (by default the host)."""
+        (by default the host). On a Play image an update of a Google package can kill Chrome (replacing Google Play
+        services kills every process that loaded its code), so when Chrome dies or no DevTools page shows, Chrome is
+        stopped and opened again after 20 s, up to OPEN_TRIES tries in total; each try is logged."""
         host = re.sub(r"^https://([^/]+).*", r"\1", url)
         if not site_answers(url):
             raise SiteUnavailable(f"{host} does not answer ({SITE_ERROR[0]})")
+        for attempt in range(1, self.OPEN_TRIES + 1):
+            try:
+                self.open_once(url, host, ready, match, attempt)
+                if attempt > 1:
+                    self.job.info(f"Chrome on {host}: open on try {attempt} of {self.OPEN_TRIES}")
+                return
+            except RuntimeError as e:
+                self.job.info(f"Chrome on {host}, try {attempt} of {self.OPEN_TRIES}: {e}")
+                self.close()
+                sh(f"am force-stop {CHROME}")
+                if attempt == self.OPEN_TRIES:
+                    raise RuntimeError(f"{e} (after {self.OPEN_TRIES} tries)") from None
+                time.sleep(20)
+
+    def open_once(self, url, host, ready, match, attempt):
         sh(f"am set-debug-app --persistent {CHROME}")
         sh("echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-signin-promo' > /data/local/tmp/chrome-command-line")
         sh(f"am force-stop {CHROME}")
         sh(f"am start -a android.intent.action.VIEW -d {url} -p {CHROME}")
         time.sleep(5)
+        pid = chrome_pid()
         n = 0
         end = time.time() + 120
         while time.time() < end:
+            now = chrome_pid()
+            if pid and now != pid:
+                raise RuntimeError(f"Chrome died while opening {host} (pid {pid} -> {now or 'none'})")
+            pid = pid or now
             s = dump()
             n += 1
             if ready is not None and s.has(regex=ready, pkg=CHROME):
@@ -776,7 +805,7 @@ class Web:
                 capture(f"chrome-wait-{n:02d}")
                 sh(f"am start -a android.intent.action.VIEW -d {url} -p {CHROME}")
             time.sleep(2)
-        capture("chrome-" + host.replace(".", "-"))
+        capture("chrome-" + host.replace(".", "-") + (f"-try{attempt}" if attempt > 1 else ""))
         self.host = match or host
         self.connect()
 

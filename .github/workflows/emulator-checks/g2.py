@@ -655,19 +655,8 @@ def step8(job):
     mark = job.log.mark("G2 8")
     web = kk.Web(job, app(), p)
     try:
-        for attempt in (1, 2):
-            try:
-                web.open()
-                offered, seen = web.offers(user, "8" if attempt == 1 else "8-again")
-                break
-            except RuntimeError as e:
-                # On a freshly booted Play image the Play Store may update a package and Chrome die meanwhile
-                # (as in setup.passkeys); the registration is tried once more in a newly opened Chrome.
-                if attempt == 2:
-                    raise
-                job.info(f"attempt 1: {e}; Chrome is opened again")
-                web.close()
-                time.sleep(20)
+        web.open()
+        offered, seen = web.offers(user, "8")
     finally:
         web.close()
         sh(f"am force-stop {kk.CHROME}")
