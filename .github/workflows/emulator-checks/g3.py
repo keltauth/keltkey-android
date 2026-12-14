@@ -437,6 +437,14 @@ def swipe(r, towards_start=True, rtl=False, ms=250):
     time.sleep(1.5)
 
 
+def swipe_no_effect(job, r, what, towards_start=True, rtl=False):
+    """A swipe on row r that should change nothing, with kk.swipe_without_effect's proof that it arrived."""
+    w, _ = ui.size()
+    left = towards_start != rtl
+    x1, x2 = (int(w * 0.85), int(w * 0.08)) if left else (int(w * 0.15), int(w * 0.92))
+    return kk.swipe_without_effect(job, what, x1, r.cy, x2, pi())
+
+
 def held_swipe(r, towards_start=True, rtl=False):
     """Starts a swipe that stays held at a third of the width; returns a function that moves back and lifts."""
     w, _ = ui.size()
@@ -1637,7 +1645,7 @@ def step15(job):
     job.ok(n == 2, f"Move to trash on the card: the header reads {h.text if h else None!r}")
     s, r = find_row(u("d"))
     job.require(r is not None, "d's row")
-    swipe(r, towards_start=False)
+    swipe_no_effect(job, r, "15: the swipe towards the end of d", towards_start=False)
     s = capture("15-d-end")
     still = in_main(s, u("d"))
     s, h, n = header_now()
@@ -1980,7 +1988,7 @@ def step20(job):
                f"({[ui.hexc(c) for c, _ in cols[:3]]})")
         s = dump()
         r = row(s, name)
-        swipe(r, towards_start=False, rtl=True)              # right to left: nothing for a working passkey
+        swipe_no_effect(job, r, "20: the RTL swipe towards the end", towards_start=False, rtl=True)  # nothing
         s = capture("20-ar-end-swipe")
         job.ok(in_main(s, name), "RTL: a swipe towards the end (to the left) does nothing")
         s = to_trash(job, name, "20-ar-trashed", rtl=True)

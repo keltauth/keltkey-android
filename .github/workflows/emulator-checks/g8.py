@@ -337,7 +337,7 @@ def step4(job):
     job.require(r is not None, f"the trashed passkey {user} in the Trash section")
     job.ok(bool(g3.ghost_marks(s, r)) and broken_row(s, user)[1] is not None,
            "62: listed in the Trash section, broken, with the trash mark")
-    g3.swipe(r, towards_start=False)
+    g3.swipe_no_effect(job, r, "62: the swipe towards the end of the broken ghost", towards_start=False)
     s = capture("4-swiped-end")
     r2 = g3.row(s, user)
     job.ok(r2 is not None and g3.ghost_marks(s, r2), "62: no swipe towards the end: it stays in the trash")

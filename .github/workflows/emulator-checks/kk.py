@@ -751,6 +751,39 @@ def act_verified(job, what, act, effect, untouched=None):
     return False
 
 
+def touched_window(package):
+    """While a finger is down: whether Android's input dispatcher routes the touch to a window of package
+    (`dumpsys input`, its TouchStatesByDisplay section); (bool, the excerpt read)."""
+    out = sh("dumpsys input")
+    i = out.find("TouchStates")
+    part = out[i:i + 4000] if i >= 0 else ""
+    names = re.findall(r"name='([^']*)'", part)
+    return any(package in n for n in names), ("; ".join(names[:4]) or (part[:200] if part else "no TouchStates"))
+
+
+def swipe_without_effect(job, what, x1, y, x2, package, steps=8):
+    """A swipe whose expected result is that nothing changes: the finger goes down at (x1, y), moves to (x2, y)
+    and, while still down, Android's input dispatcher must show the touch on a window of package, which proves
+    that the swipe reached KeltKey. Without that proof the swipe is repeated once (recorded); if the proof is
+    still missing, the step fails as input not delivered. The caller checks that nothing changed."""
+    seen = ""
+    for attempt in (1, 2):
+        sh(f"input motionevent DOWN {x1} {y}")
+        for k in range(1, steps + 1):
+            sh(f"input motionevent MOVE {x1 + (x2 - x1) * k // steps} {y}")
+        ok, seen = touched_window(package)
+        sh(f"input motionevent UP {x2} {y}")
+        time.sleep(1.5)
+        if ok:
+            if attempt == 2:
+                job.info(f"{what}: delivered on the repeat")
+            break
+        job.info(f"{what}: no proof that the swipe reached {package}'s window ({seen})"
+                 + ("; repeated once" if attempt == 1 else ""))
+    return job.ok(ok, f"{what}: the swipe reached {package}'s window (dumpsys input)",
+                  seen=f"input not delivered: {seen}")
+
+
 def chrome_pid():
     """The pid of Chrome's main process, or "" when it does not run."""
     return sh(f"pidof {CHROME}").strip().split(" ")[0]
