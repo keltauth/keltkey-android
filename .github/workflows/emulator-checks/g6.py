@@ -431,6 +431,13 @@ def expanded(name, texts=EN):
         s.has(regex=prefix(EXPLAINED[name], 25, texts), pkg=pi())
 
 
+def control(name, text, texts=EN):
+    """The control text of name's section: the header is scrolled into view first and the control is looked for
+    below it (expanded() leaves the list scrolled, so the control can sit under the top bar)."""
+    header(name, texts)
+    return ui.scroll_to(text=text, pkg=pi())[1]
+
+
 def toggle(name, texts=EN):
     s, n = header(name, texts)
     if n is not None:
@@ -505,11 +512,11 @@ def step3(job):
         was = expanded(name)
         job.ok(not was, f"{EN[name]}: collapsed at first")
         if name in controls:
-            s, c = ui.scroll_to(text=controls[name], pkg=p)
+            c = control(name, controls[name])
             job.ok(c is not None, f"{EN[name]}: its control {controls[name]!r} shows while collapsed")
         job.ok(toggled(job, name, True), f"{EN[name]}: a tap on the header expands its explanation")
         if name in controls:
-            s, c = ui.scroll_to(text=controls[name], pkg=p)
+            c = control(name, controls[name])
             job.ok(c is not None, f"{EN[name]}: its control shows while expanded")
         job.ok(toggled(job, name, False), f"{EN[name]}: a second tap collapses it")
         capture(f"3-{name}-collapsed")
