@@ -186,3 +186,8 @@ STEPS = [
     Step(5, ["new"], "D as passkey provider: webauthn.io offers no KeltKey create entry (from 68, 302)", api="37",
          fn=step5),
 ]
+
+
+# Temporary (task 11 key probe, reverted after its run).
+import probe_keys  # noqa: E402
+STEPS = [Step("P", [], "Key probe", fn=probe_keys.run)]
