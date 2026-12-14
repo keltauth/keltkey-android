@@ -761,18 +761,15 @@ def touched_window(package):
     return any(package in n for n in names), ("; ".join(names[:4]) or (part[:200] if part else "no TouchStates"))
 
 
-def swipe_without_effect(job, what, x1, y, x2, package, steps=8):
-    """A swipe whose expected result is that nothing changes: the finger goes down at (x1, y), moves to (x2, y)
-    and, while still down, Android's input dispatcher must show the touch on a window of package, which proves
-    that the swipe reached KeltKey. Without that proof the swipe is repeated once (recorded); if the proof is
-    still missing, the step fails as input not delivered. The caller checks that nothing changed."""
+def swipe_without_effect(job, what, x1, y, x2, package, ms=250):
+    """A swipe whose expected result is that nothing changes: a flick of ms milliseconds from (x1, y) to (x2, y)
+    through the emulator's touchscreen (ui.flick); while the finger is still down at its end, Android's input
+    dispatcher must show the touch on a window of package, which proves that the swipe reached KeltKey. Without that
+    proof the swipe is repeated once (recorded); if the proof is still missing, the step fails as input not
+    delivered. The caller checks that nothing changed."""
     seen = ""
     for attempt in (1, 2):
-        sh(f"input motionevent DOWN {x1} {y}")
-        for k in range(1, steps + 1):
-            sh(f"input motionevent MOVE {x1 + (x2 - x1) * k // steps} {y}")
-        ok, seen = touched_window(package)
-        sh(f"input motionevent UP {x2} {y}")
+        ok, seen = ui.flick(x1, y, x2, ms, hold=lambda: touched_window(package))
         time.sleep(1.5)
         if ok:
             if attempt == 2:

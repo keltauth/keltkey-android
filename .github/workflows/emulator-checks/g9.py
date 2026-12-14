@@ -18,7 +18,6 @@ TalkBack paused (turned off and on again), so that what TalkBack says then stays
 
 import os
 import re
-import socket
 import time
 
 import g3
@@ -179,31 +178,7 @@ def touch(job, target, what, settle=3.0):
     return text
 
 
-class Console:
-    """The emulator's console (localhost:5554, with the runner's ~/.emulator_console_auth_token). Its touch events
-    enter through the emulator's virtual touchscreen, so TalkBack's touch exploration sees them; `input` and the
-    monkey inject their events past it, and shell may not write /dev/input (SELinux)."""
-
-    def __init__(self, port=5554):
-        self.sock = socket.create_connection(("127.0.0.1", port), timeout=10)
-        self.buf = b""
-        self.read()
-        tok = os.path.expanduser("~/.emulator_console_auth_token")
-        if os.path.exists(tok):
-            self.cmd("auth " + open(tok).read().strip())
-
-    def read(self):
-        while not re.search(rb"(^|\n)(OK|KO[^\n]*)\r?\n", self.buf):
-            chunk = self.sock.recv(4096)
-            if not chunk:
-                break
-            self.buf += chunk
-        out, self.buf = self.buf.decode(errors="replace"), b""
-        return out
-
-    def cmd(self, c):
-        self.sock.sendall((c + "\n").encode())
-        return self.read()
+Console = ui.Console
 
 
 TOUCH = {"console": None, "method": None}
@@ -211,7 +186,7 @@ TOUCH = {"console": None, "method": None}
 
 def console():
     if TOUCH["console"] is None:
-        TOUCH["console"] = Console()
+        TOUCH["console"] = ui.console()
     return TOUCH["console"]
 
 

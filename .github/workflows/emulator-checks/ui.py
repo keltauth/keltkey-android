@@ -283,6 +283,65 @@ def type_text(t):
 ROTATION = [0]
 
 
+class Console:
+    """The emulator's console (localhost:5554, with the runner's ~/.emulator_console_auth_token). Its touch events
+    enter through the emulator's virtual touchscreen, as a finger's do: TalkBack's touch exploration sees them
+    (`input` and the monkey inject their events past it, and shell may not write /dev/input, SELinux), and a fast
+    swipe arrives as a fling (in the swipe trial, run 49307903595, `input swipe … 150` missed 67 of 3,173 swipes on
+    a list row, this flick none of 3,173)."""
+
+    def __init__(self, port=5554):
+        self.sock = socket.create_connection(("127.0.0.1", port), timeout=10)
+        self.buf = b""
+        self.read()
+        tok = os.path.expanduser("~/.emulator_console_auth_token")
+        if os.path.exists(tok):
+            self.cmd("auth " + open(tok).read().strip())
+
+    def read(self):
+        while not re.search(rb"(^|\n)(OK|KO[^\n]*)\r?\n", self.buf):
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                break
+            self.buf += chunk
+        out, self.buf = self.buf.decode(errors="replace"), b""
+        return out
+
+    def cmd(self, c):
+        self.sock.sendall((c + "\n").encode())
+        return self.read()
+
+
+CONSOLE = [None]
+
+
+def console():
+    """The one console connection of the job."""
+    if CONSOLE[0] is None:
+        CONSOLE[0] = Console()
+    return CONSOLE[0]
+
+
+def flick(x1, y, x2, ms, moves=10, hold=None):
+    """A horizontal swipe from (x1, y) to (x2, y) through the emulator's virtual touchscreen (the console's event
+    mouse): finger down, moves evenly spread over ms milliseconds, finger up. With hold, hold() is called while the
+    finger is still down at (x2, y), before it lifts, and its result is returned. Screen pixels of the portrait
+    orientation only: in another rotation it raises, rather than swipe somewhere else."""
+    if ROTATION[0] != 0:
+        raise RuntimeError(f"flick: the console's touch coordinates are portrait ones; rotation is {ROTATION[0]}")
+    c = console()
+    t0 = time.monotonic()
+    c.cmd(f"event mouse {x1} {y} 0 1")
+    for k in range(1, moves + 1):
+        wait_s = t0 + k * ms / 1000 / moves - time.monotonic()
+        if wait_s > 0:
+            time.sleep(wait_s)
+        c.cmd(f"event mouse {x1 + (x2 - x1) * k // moves} {y} 0 1")
+    out = hold() if hold is not None else None
+    c.cmd(f"event mouse {x2} {y} 0 0")
+    return out
+
+
 def size():
     """The screen's width and height in the current rotation."""
     m = re.search(r"(\d+)x(\d+)", sh("wm size"))

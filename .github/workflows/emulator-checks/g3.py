@@ -429,11 +429,12 @@ def expand_trash_if(name):
 
 
 def swipe(r, towards_start=True, rtl=False, ms=250):
-    """A horizontal swipe on a row: towards its start (left in left-to-right) or its end."""
+    """A horizontal swipe on a row: towards its start (left in left-to-right) or its end, as a flick of ms
+    milliseconds through the emulator's touchscreen (ui.flick)."""
     w, _ = ui.size()
     left = towards_start != rtl
     x1, x2 = (int(w * 0.85), int(w * 0.08)) if left else (int(w * 0.15), int(w * 0.92))
-    sh(f"input swipe {x1} {r.cy} {x2} {r.cy} {ms}")
+    ui.flick(x1, r.cy, x2, ms)
     time.sleep(1.5)
 
 
