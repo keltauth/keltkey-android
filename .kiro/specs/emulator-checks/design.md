@@ -39,6 +39,7 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | M27 | MAY | **While webauthn.io does not answer, the setup goes on without its webauthn.io passkeys.** It applies to the groups whose setup has such a passkey (not G7, G8 and G9, M28). The job's report states that its setup ran without them and why; the steps that need such a passkey, or the site, report `site unavailable` with that reason. When the site answers, the setup creates the passkeys as before. | — |
 | M28 | MAY | **G7, G8 and G9 do not use webauthn.io.** Every passkey they need is created as M26 creates G4's further sites' passkeys, on example.com: Chrome loads `https://example.com/robots.txt` (its start page where that page offers no `navigator.credentials.create`), the harness makes the create call on a DevTools connection of its own, and the credential stays in the harness; nothing else is sent to the site. Their setups on API 37 therefore have no webauthn.io passkey, and M27 does not apply to them. G3 keeps webauthn.io for the steps that check the site's side. | — |
 | M29 | MAY | **The Play Store is turned off on the emulator before any group starts.** After the boot, `boot.sh` turns it off for the user (`pm disable-user`), so it installs no update during a job: an update of Google Play services kills every process that has loaded its code, Chrome too, and every job runs the image's own versions of Chrome and Google Play services. No check uses the Play Store. Opening Chrome still starts it again when it dies or shows no DevTools page, up to three tries (§4). | — |
+| M30 | MAY | **Touches go through the emulator's touchscreen; keys and text go through `input`.** Every tap, swipe, drag and long press of the harness is sent as touchscreen events through the emulator console (`event mouse`, the coordinates of the current rotation mapped to the portrait ones), with a swipe's moves spread over its duration: `input swipe … 150` missed 67 of 3,173 swipes on a list row, the console flick none of 3,173 (trial run 49307903595). An input whose effect a step checks is repeated once, recorded, when nothing at all happened; a swipe whose expected effect is none must show its touch on KeltKey's window in `dumpsys input` while the finger is down, else it is repeated once and then fails as input not delivered. Key presses go through one helper on `input keyevent` and `input keycombination`, because the console's `EV_KEY` events reach no input device on these images (probe runs 49377419592, 49380417792 and 49383527769 on API 34 and 37: named and numeric codes were accepted, BACK and HOME did not act, `getevent` showed the console's touches and no key). Text goes through `input text`. While TalkBack is on (G9) a touchscreen tap only moves its focus: a step activates an element by a touch and a double tap, and only navigation that is not the subject of a check uses the one `input tap` of the harness, which bypasses TalkBack. G3 step 12's extra taps during a download, which must be ignored, are not proven to have arrived. | — |
 
 ### Technical decisions
 
@@ -300,6 +301,13 @@ one module per group, the helpers that read the screen, drive Chrome and compare
 
 The helper that opens a page in Chrome stops Chrome and opens it again when Chrome dies or no DevTools page shows,
 up to three tries in total, each logged; the groups and the shared setup open Chrome only through it (M29).
+
+Input (M30): `ui.drag`, `ui.flick`, `ui.tap` and `ui.long_press` send touchscreen events through the emulator console;
+`kk.act_verified` repeats a checked input once when it had no effect; `kk.swipe_without_effect` proves a swipe that
+must change nothing through `dumpsys input`; `ui.press_keys`, `ui.key` and `ui.key_combo` are the only key presses
+(`input keyevent`); `ui.type_text` types (`input text`); `g9.tap_past_talkback` is the only `input tap`. `boot.sh`
+sends its adb calls through one function that waits for the device and tries again, up to three tries, on a lost
+connection.
 
 App changes (M18) are only `testTag`s, the root's `testTagsAsResourceId` and nothing that changes what a user sees or
 hears; each tag is added with the step that needs it.
