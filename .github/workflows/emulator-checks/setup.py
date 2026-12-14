@@ -100,7 +100,7 @@ def run(job, options):
         to_trash(job, i, issuer, "code")
     if options.get("talkback"):
         talkback(job)
-    sh("input keyevent 3")
+    ui.press_keys(3)
 
 
 ATTEMPTS = 3
@@ -294,6 +294,7 @@ def talkback(job):
     time.sleep(6)
     on = TALKBACK in sh("settings get secure enabled_accessibility_services")
     TALKBACK_STATE["on"] = on
+    ui.TALKBACK_ON[0] = on
     job.info(f"TalkBack {'turned on' if on else 'could not be turned on'} with adb")
 
 
@@ -340,13 +341,13 @@ def talkback_log_level_once(attempt):
     tag = f"setup-talkback-{attempt}"
     s, n = developer_settings(tag)
     if s is None:
-        sh("input keyevent 3")
+        ui.press_keys(3)
         return n
     if level_shown(s, n) != "VERBOSE":
         tap(n)
         s = wait(lambda s: s.has(regex=r"^VERBOSE$") and s.has(regex=r"^ERROR$"), 8, tag=f"{tag}-levels")
         if s is None:
-            sh("input keyevent 3")
+            ui.press_keys(3)
             return "the log levels' list did not open"
         ui.tap_text(s, regex=r"^VERBOSE$")
         end = time.time() + 10
@@ -360,5 +361,5 @@ def talkback_log_level_once(attempt):
             time.sleep(1)
     s, n = developer_settings(f"{tag}-check")
     shown = level_shown(s, n) if s is not None else n
-    sh("input keyevent 3")
+    ui.press_keys(3)
     return "VERBOSE" if shown == "VERBOSE" else f"the setting reads {shown!r} after choosing VERBOSE"

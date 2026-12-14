@@ -84,7 +84,7 @@ def ask(job, rp_ids, tag, name="probe", button="One after another", origin="", c
     _, before = top_band()
     mark = job.log.mark(f"{tag} {name}")
     b = s.first(regex=rf"(?i)^{re.escape(button)}$", pkg=p)
-    sh(f"input tap {b.cx} {b.cy}")
+    tap(b, wait=0)
     popup, shares = False, []
     end = time.time() + 7
     while time.time() < end:
@@ -208,7 +208,7 @@ def warm():
     if kk.notice_shown(s, pi()):
         ui.tap_text(s, text=EN["insecure_notice_continue"], pkg=pi())
         time.sleep(1.5)
-    sh("input keyevent 3")
+    ui.press_keys(3)
     time.sleep(1)
 
 
@@ -285,7 +285,7 @@ def set_alerting(job, alerting, tag):
     capture(f"{tag}-set")
     imp = channel_importance()
     job.info(f"channel {CHANNEL}: importance {imp}")
-    sh("input keyevent 3")
+    ui.press_keys(3)
     return imp
 
 
@@ -463,7 +463,7 @@ def step2(job):
     imp = set_alerting(job, False, "2-silent")
     job.ok(imp is not None and imp <= 2, f"the channel made silent (importance {imp})")
     kk.start(p)
-    sh("input keyevent 3")
+    ui.press_keys(3)
     imp2 = channel_importance()
     lines, popup = ask(job, [HELD[2]], "2-silenced")
     notified(job, "probe", 3, "a third site with the channel silenced")
@@ -498,7 +498,7 @@ def step3(job):
                                                                         f"({dialog_sites(s)})")
     ui.tap_text(s, text=EN["reject"], pkg=p)
     time.sleep(2)
-    sh("input keyevent 3")
+    ui.press_keys(3)
     job.ok(notification() is None, "Reject: the notification is gone")
     ask(job, HELD, "3-burst", button="Burst")
     time.sleep(3)
@@ -526,7 +526,7 @@ def step4(job):
     job.ok(refused == [LISTED], f"{LISTED}, which serves its list, does not name the probe ({refused})")
     ui.tap_text(s, text=EN["ok"], pkg=p)
     time.sleep(2)
-    sh("input keyevent 3")
+    ui.press_keys(3)
     # The dialog cancelled the notification; the next request for a pending site shows what is still pending.
     ask(job, [HELD[0]], "4-pending")
     n_left = len(unavailable)
@@ -551,17 +551,17 @@ def step4(job):
     finally:
         sh("cmd connectivity airplane-mode disable")
         time.sleep(3)
-    sh("input keyevent 3")
+    ui.press_keys(3)
     ask(job, [HELD[0]], "4-offline-pending")
     notified(job, "probe", 4, "offline the sites stay pending: the next request counts all 4")
-    sh("input keyevent 3")
+    ui.press_keys(3)
     for extra in (f"--es app.keltkey.extra.CHECK_TOKEN forged-{kk.RUN_ID}", ""):
         sh(f"am start -n {p}/{kk.MAIN} -a app.keltkey.action.APP_CHECK {extra}")
         time.sleep(4)
         s = capture(f"4-forged-{'token' if extra else 'none'}")
         job.ok(not s.has(regex=r'^".*" wants to use passkeys$', pkg=p),
                f"an APP_CHECK intent {'with a made-up token' if extra else 'without a token'} opens nothing")
-    sh("input keyevent 3")
+    ui.press_keys(3)
 
 
 def swipe_away(job, name, tag):
@@ -617,7 +617,7 @@ def step5(job):
     job.require(s is not None, "the dialog for Reject")
     ui.tap_text(s, text=EN["reject"], pkg=p)
     time.sleep(2)
-    sh("input keyevent 3")
+    ui.press_keys(3)
     job.ok(notification() is None, "Reject clears the listed sites")
     lines, popup = ask(job, [HELD[1]], "5-after-reject")
     notified(job, "probe", 1, "the next request starts again at 1")
@@ -680,14 +680,14 @@ def step6(job):
         s = open_check(job, "6-reopen") or s
     ui.tap_text(s, text=EN["reject"], pkg=p)
     time.sleep(2)
-    sh("input keyevent 3")
+    ui.press_keys(3)
     notified(job, "probe", 1, "Reject acts only on the listed site; the new one stays pending")
     s = open_check(job, "6-pending")
     job.ok(s is not None and dialog_sites(s) == [HELD[2]], f"the pending site is {dialog_sites(s) if s else None}")
     if s is not None:
         ui.tap_text(s, text=EN["reject"], pkg=p)
         time.sleep(2)
-    sh("input keyevent 3")
+    ui.press_keys(3)
 
 
 def step7(job):
@@ -824,17 +824,17 @@ def select_tee(job, p, field, ups):
     """Selects TEE (the emulator has no StrongBox) with the keyboard: the occupier's radio buttons sit under its app
     bar, where a tap does not reach them. From the delay field, DPAD up until TEE has the focus, then DPAD center;
     ups is the count of the first copy, reused for the others. Returns that count."""
-    sh(f"input tap {field.cx} {field.cy}")
+    tap(field, wait=0)
     if ups is not None:
-        sh("input keyevent " + " ".join(["19"] * ups) + " 23")
+        ui.press_keys(*([19] * ups), 23)
     else:
         ups = 0
         for _ in range(5):
             t = dump().first(text="TEE", pkg=p)
             if t is not None and t.focused:
-                sh("input keyevent 23")
+                ui.press_keys(23)
                 break
-            sh("input keyevent 19")
+            ui.press_keys(19)
             ups += 1
     time.sleep(0.5)
     t = dump().first(text="TEE", pkg=p)
@@ -866,10 +866,10 @@ def start_occupiers(job, names):
     for n in names:                         # then the delays and Start, quickly, for one common opening time
         sh(f"am start -W -n {kk.pkg(n)}/app.keltkey.testapp.slots.MainActivity")
         time.sleep(0.5)
-        sh(f"input tap {field.cx} {field.cy}")
-        sh("input keyevent 123 67 67 67 67")
-        sh(f"input text {max(5, int(target - time.time()))}")
-        sh(f"input tap {start.cx} {start.cy}")
+        tap(field, wait=0)
+        ui.press_keys(123, 67, 67, 67, 67)
+        ui.type_text(str(max(5, int(target - time.time()))))
+        tap(start, wait=0)
         time.sleep(0.5)
     capture("11-occupiers-started")
     waiting = grep(job.log.lines(mark, tag="KeltKeySlots"), r"waiting")

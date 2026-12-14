@@ -1374,8 +1374,11 @@ def throttle(job, on, delay_ms=1000):
 
 def tap_frames(x, y):
     """Taps and takes two raw frames right after it in the same shell command, within the spinner's 450 ms."""
-    sh(f"input tap {x} {y} & sleep 0.15; screencap /sdcard/kk-frame1.raw; screencap /sdcard/kk-frame2.raw; "
-       "screencap /sdcard/kk-frame3.raw; wait")
+    shots = subprocess.Popen([ui.ADB, "shell", "sleep 0.15; screencap /sdcard/kk-frame1.raw; "
+                              "screencap /sdcard/kk-frame2.raw; screencap /sdcard/kk-frame3.raw"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    tap(x, y, wait=0)
+    shots.wait(timeout=60)
     out = []
     for k in (1, 2, 3):
         data = adb("exec-out", f"cat /sdcard/kk-frame{k}.raw", binary=True, check=False)
@@ -1402,7 +1405,8 @@ def step12(job):
         frames = tap_frames((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
         kk.crop(frames[-1], "12-spin", *b)
         x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
-        sh(f"input tap {x} {y}; sleep 0.3; input tap {x} {y}")      # two more taps during the spin
+        tap(x, y, wait=0.3)                                            # two more taps during the spin
+        tap(x, y, wait=0)
         seen = max(differs(before, samples(f, b)) for f in frames) > 0.2
         sh("settings put system user_rotation 1")                      # at once, while the download runs
         ui.ROTATION[0] = 1

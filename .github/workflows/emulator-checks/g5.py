@@ -249,8 +249,8 @@ def period_field():
 
 def clear_field(node, n=48):
     tap(node)
-    sh("input keyevent 123")                                # MOVE_END
-    sh("input keyevent " + " ".join(["67"] * n))            # DEL
+    ui.press_keys(123)                                      # MOVE_END
+    ui.press_keys(*([67] * n))                              # DEL
     time.sleep(0.5)
 
 
@@ -615,7 +615,7 @@ def files_share(job, folder, tag):
     done = {items[0].label}
     _, h = ui.size()
     if want > 1:
-        sh("input keycombination 113 29")   # Ctrl+A selects every file
+        ui.key_combo(113, 29)               # Ctrl+A selects every file
         time.sleep(1.5)
         c = dump().first(regex=r"^\d+ selected$")
         if c is not None and c.text == f"{want} selected":

@@ -248,15 +248,25 @@ def wait(pred, timeout=30, interval=1.0, tag=None):
     return None
 
 
-def tap(n_or_x, y=None):
+# Whether TalkBack is on (set where the harness turns it on and off). A touchscreen tap then only moves TalkBack's
+# focus, so ui.tap refuses: G9 chooses its TalkBack activation or g9.tap_past_talkback explicitly.
+TALKBACK_ON = [False]
+
+
+def tap(n_or_x, y=None, wait=1.2):
+    """A tap through the emulator's virtual touchscreen (finger down and up), then wait seconds."""
     if n_or_x is None:
         raise RuntimeError("tap: element not found")
     if y is None:
         x, y = n_or_x.cx, n_or_x.cy
     else:
         x = n_or_x
-    sh(f"input tap {x} {y}")
-    time.sleep(1.2)
+    if TALKBACK_ON[0]:
+        raise RuntimeError("tap: TalkBack is on, so a touchscreen tap would only move its focus")
+    touch(x, y)
+    time.sleep(0.08)
+    touch(x, y, down=False)
+    time.sleep(wait)
 
 
 def tap_text(screen, **kw):
@@ -267,9 +277,22 @@ def tap_text(screen, **kw):
     return True
 
 
+def press_keys(*codes):
+    """Key presses (Android key codes), one after the other, without a wait: the harness's one way to press keys.
+    They go through `input keyevent`, not the emulator console as touches do: on these images the console's
+    EV_KEY events reach no input device (key probes 49380417792 and 49383527769 on API 34 and 37: named and
+    numeric codes accepted with OK, BACK and HOME did not act, getevent saw the console's touches but no key)."""
+    sh("input keyevent " + " ".join(str(c) for c in codes))
+
+
 def key(code):
-    sh(f"input keyevent {code}")
+    press_keys(code)
     time.sleep(1.0)
+
+
+def key_combo(modifier, code):
+    """A chord, for example Ctrl+A (113, 29), through `input keycombination` (see press_keys)."""
+    sh(f"input keycombination {modifier} {code}")
 
 
 def type_text(t):

@@ -95,6 +95,7 @@ def look(tag=None):
 
 
 def tb_on():
+    ui.TALKBACK_ON[0] = True
     sh(f"settings put secure enabled_accessibility_services {TALKBACK}")
     sh("settings put secure accessibility_enabled 1")
     time.sleep(3)
@@ -104,6 +105,7 @@ def tb_on():
 
 def tb_off():
     sh("settings delete secure enabled_accessibility_services")
+    ui.TALKBACK_ON[0] = False
     time.sleep(2)
 
 
@@ -233,28 +235,38 @@ def swipe_next():
 
 
 def activate(job, target, what, done=None, timeout=6, settle=True):
-    """Activates the element at target as a TalkBack user does: focus by touch, then a double tap. done(screen)
-    tells whether it acted; without it the double tap is taken as done. When the touch read nothing (the focus may
-    be elsewhere) or the double tap did not act, a plain `input tap`, which TalkBack does not see, acts instead.
-    Without settle it returns as soon as TalkBack is bound again after done's dumps (for a prompt that is answered
-    at once). Returns (what TalkBack said on focus, how it was activated)."""
+    """Activates the element at target as a TalkBack user does: a touch through the touchscreen moves TalkBack's
+    focus to it, then a double tap activates it. done(screen) tells whether it acted; without it the double tap is
+    taken as done. There is no fallback: when the touch reads nothing or the double tap does not act, the step
+    fails. Without settle it returns as soon as TalkBack is bound again after done's dumps (for a prompt that is
+    answered at once). Returns (what TalkBack said on focus, "double tap")."""
     text = touch(job, target, what)
+    job.require(bool(text), f"{what}: TalkBack read it on a touch, so its focus is there")
     x, y = centre(target)
-    if text:
-        mark = job.log.mark(f"G9 activate {what}")
-        double_tap(x, y)
-        time.sleep(1.5)
-        if done is None:
-            return text, "double tap"
+    mark = job.log.mark(f"G9 activate {what}")
+    double_tap(x, y)
+    time.sleep(1.5)
+    if done is None:
+        return text, "double tap"
+    s = wait(done, timeout)
+    wait_bound(settle=settle)
+    job.require(s is not None, f"{what}: TalkBack's double tap activated it",
+                seen=f"TalkBack said {said(job, mark)[:120]!r}")
+    return text, "double tap"
+
+
+def tap_past_talkback(job, target, what, done=None, timeout=6):
+    """A tap that acts whatever TalkBack does, for navigation that is not the subject of a check: `input tap`
+    injects its events past the accessibility input filter, so TalkBack's touch exploration does not see them (a
+    touch through the touchscreen would only move TalkBack's focus). The one `input tap` of the harness."""
+    x, y = centre(target)
+    sh(f"input tap {x} {y}")
+    time.sleep(1.5)
+    job.info(f"{what}: tapped past TalkBack (navigation)")
+    if done is not None:
         s = wait(done, timeout)
-        wait_bound(settle=settle)
-        if s is not None:
-            return text, "double tap"
-        job.info(f"{what}: the double tap did not act (TalkBack said {said(job, mark)[:120]!r})")
-    tap(x, y)
-    time.sleep(1)
-    job.info(f"{what}: activated by a plain tap, which TalkBack does not see")
-    return text, "tap"
+        wait_bound()
+        job.require(s is not None, f"{what}: the tap past TalkBack acted")
 
 
 def link_announced(job, mark, word):
@@ -423,7 +435,7 @@ def step1(job):
            f"405: TalkBack reads {EN['insecure_notice_heading']!r} as a heading", seen=text[:200])
     cont = node_of(s, text=EN["insecure_notice_continue"])
     job.require(cont is not None, "Continue on the notice")
-    activate(job, cont, "Continue", done=lambda s: not is_notice(s) and s.find(pkg=p))
+    tap_past_talkback(job, cont, "Continue on the notice", done=lambda s: not is_notice(s) and s.find(pkg=p))
 
 
 def step2(job):
@@ -432,8 +444,8 @@ def step2(job):
     p = pi()
     s = look("2-welcome")
     if is_notice(s):
-        activate(job, node_of(s, text=EN["insecure_notice_continue"]), "Continue",
-                 done=lambda s: not is_notice(s))
+        tap_past_talkback(job, node_of(s, text=EN["insecure_notice_continue"]), "Continue on the notice",
+                          done=lambda s: not is_notice(s))
         s = look("2-welcome")
     job.require(is_welcome(s), "the Welcome page")
     with Paused():
@@ -468,7 +480,7 @@ def step2(job):
     text = touch(job, cont, "Continue (enabled)")
     job.ok(has(text, EN["continue_button"]) and not has(text, "disabled"), "76: then Continue is not disabled",
            seen=text)
-    activate(job, cont, "Continue", done=lambda s: not is_welcome(s))
+    tap_past_talkback(job, cont, "Continue on the Welcome page", done=lambda s: not is_welcome(s))
     # The setup step and the notifications step lead to the start view (state building).
     kk.enable_provider(job, p)
     s = to_main_paused(job, "2-main")
