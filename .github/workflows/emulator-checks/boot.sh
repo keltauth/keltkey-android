@@ -50,8 +50,38 @@ cfg="$ANDROID_AVD_HOME/checks.avd/config.ini"
 } >> "$cfg"
 
 adb="$ANDROID_HOME/platform-tools/adb"
+# Every adb call below goes through adbr (except the first wait for the device, which is itself the wait). On a
+# connection error ("device offline", "no devices/emulators found", "device '…' not found", "error: closed") it
+# waits for the device (at most 60 s) and tries again, up to 3 tries in all, each retry logged; any other error ends
+# the script as before (set -e). Its output is adb's standard output; adb's error output goes to standard error.
+adbr() {
+  local try out rc err msg
+  err=$(mktemp)
+  for try in 1 2 3; do
+    rc=0
+    out=$("$adb" "$@" 2>"$err") || rc=$?
+    msg="$(cat "$err") $out"
+    if [ "$rc" -eq 0 ] || ! grep -q -E "device offline|no devices/emulators found|device '.*' not found|error: closed" <<< "$msg"; then
+      [ "$rc" -eq 0 ] || cat "$err" >&2
+      rm -f "$err"
+      printf '%s\n' "$out"
+      return "$rc"
+    fi
+    echo "adbr: adb $* failed on try $try of 3 ($(tr '\n' ' ' <<< "$msg" | cut -c1-160))" >&2
+    if [ "$try" -lt 3 ]; then
+      echo "adbr: waiting for the device (at most 60 s), then try $((try + 1))" >&2
+      timeout 60 "$adb" wait-for-device || true
+      sleep 2
+    fi
+  done
+  cat "$err" >&2
+  rm -f "$err"
+  printf '%s\n' "$out"
+  return "$rc"
+}
+
 # The adb server writes its key before the emulator starts, so the image trusts it (else "device unauthorized").
-"$adb" start-server
+adbr start-server >/dev/null
 [ -s "$HOME/.android/adbkey" ] || { echo "::error::adb wrote no key"; exit 1; }
 
 # G5 only: the back camera shows a picture file, which G5 replaces with the QR code a check scans (F4); every
@@ -69,17 +99,12 @@ nohup "$ANDROID_HOME/emulator/emulator" -avd checks -no-window -no-audio -no-boo
 
 timeout 300 "$adb" wait-for-device || { tail -n 30 "$EVIDENCE/emulator.log"; echo "::error::no emulator device"; exit 1; }
 for _ in $(seq 1 180); do
-  if [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
+  if [ "$(adbr shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
   sleep 2
 done
-# adb may drop the connection once right after the boot ("error: closed", "device offline"); each read waits for
-# the device again.
+# adb may drop the connection right after the boot ("error: closed", "device offline"); adbr waits and retries.
 prop() {
-  for _ in 1 2 3; do
-    timeout 60 "$adb" wait-for-device && "$adb" shell getprop "$1" && return 0
-    sleep 5
-  done
-  return 1
+  adbr shell getprop "$1"
 }
 [ "$(prop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
 prop ro.build.fingerprint | tee -a "$EVIDENCE/image.txt"
@@ -87,7 +112,7 @@ prop ro.build.version.sdk | tee -a "$EVIDENCE/image.txt"
 # design M29: the Play Store is turned off before any group starts, so it installs no update during the job (an
 # update of Google Play services kills every process that loaded its code, Chrome too) and every job runs the
 # image's own versions. No check uses the Play Store.
-vending=$("$adb" shell pm disable-user --user 0 com.android.vending 2>&1 | tr -d '\r')
+vending=$(adbr shell pm disable-user --user 0 com.android.vending | tr -d '\r')
 echo "Play Store: $vending" | tee -a "$EVIDENCE/image.txt"
 case "$vending" in
   *"new state: disabled-user"*) ;;
@@ -95,7 +120,7 @@ case "$vending" in
 esac
 if [ "${#camera[@]}" -gt 0 ]; then
   grep -i -E "camera|imagefile" "$EVIDENCE/emulator.log" | head -n 20 | tee -a "$EVIDENCE/image.txt" || true
-  "$adb" shell dumpsys media.camera | grep -i -E "number of camera|camera id|facing|device version" | head -n 12 \
+  adbr shell dumpsys media.camera | grep -i -E "number of camera|camera id|facing|device version" | head -n 12 \
     | tee -a "$EVIDENCE/image.txt" || true
 fi
 # Let the launcher and Play services settle.
