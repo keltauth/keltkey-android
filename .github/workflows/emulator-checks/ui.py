@@ -322,24 +322,58 @@ def console():
     return CONSOLE[0]
 
 
-def flick(x1, y, x2, ms, moves=10, hold=None):
-    """A horizontal swipe from (x1, y) to (x2, y) through the emulator's virtual touchscreen (the console's event
-    mouse): finger down, moves evenly spread over ms milliseconds, finger up. With hold, hold() is called while the
-    finger is still down at (x2, y), before it lifts, and its result is returned. Screen pixels of the portrait
-    orientation only: in another rotation it raises, rather than swipe somewhere else."""
-    if ROTATION[0] != 0:
-        raise RuntimeError(f"flick: the console's touch coordinates are portrait ones; rotation is {ROTATION[0]}")
-    c = console()
+def physical(x, y):
+    """Screen pixels of the current rotation -> the touchscreen's pixels, which stay those of the portrait
+    orientation (the console's event mouse); Android's ROTATION_90 shows the portrait's top edge at the left."""
+    m = re.search(r"(\d+)x(\d+)", sh("wm size")) if PHYS[0] is None else None
+    if m:
+        PHYS[0] = (int(m.group(1)), int(m.group(2)))
+    w, h = PHYS[0]
+    r = ROTATION[0]
+    if r == 1:
+        return w - 1 - y, x
+    if r == 3:
+        return y, h - 1 - x
+    if r == 2:
+        return w - 1 - x, h - 1 - y
+    return x, y
+
+
+PHYS = [None]
+
+
+def touch(x, y, down=True):
+    """One event of the touchscreen at (x, y) of the current rotation: the finger down (or moved) or up."""
+    px, py = physical(x, y)
+    return console().cmd(f"event mouse {px} {py} 0 {1 if down else 0}")
+
+
+def drag(x1, y1, x2, y2, ms, moves=10, hold=None, lift=True):
+    """A gesture through the emulator's virtual touchscreen (every swipe of the harness): the finger down at
+    (x1, y1), moves evenly spread over ms milliseconds to (x2, y2) (with moves=0 it rests there for ms: a long
+    press), then hold() while it is still down (its result is returned), then up unless lift is False."""
     t0 = time.monotonic()
-    c.cmd(f"event mouse {x1} {y} 0 1")
+    touch(x1, y1)
     for k in range(1, moves + 1):
         wait_s = t0 + k * ms / 1000 / moves - time.monotonic()
         if wait_s > 0:
             time.sleep(wait_s)
-        c.cmd(f"event mouse {x1 + (x2 - x1) * k // moves} {y} 0 1")
+        touch(x1 + (x2 - x1) * k // moves, y1 + (y2 - y1) * k // moves)
+    if moves == 0:
+        time.sleep(ms / 1000)
     out = hold() if hold is not None else None
-    c.cmd(f"event mouse {x2} {y} 0 0")
+    if lift:
+        touch(x2, y2, down=False)
     return out
+
+
+def flick(x1, y, x2, ms, moves=10, hold=None):
+    """A horizontal swipe from (x1, y) to (x2, y) through the emulator's touchscreen (drag)."""
+    return drag(x1, y, x2, y, ms, moves, hold)
+
+
+def long_press(x, y, ms=900):
+    drag(x, y, x, y, ms, moves=0)
 
 
 def size():
@@ -375,7 +409,7 @@ def swipe_up(fraction=0.5):
     # In landscape the bottom navigation bar starts at about 0.75 of the height, so the swipe starts above it.
     y1 = int(h * (0.62 if ROTATION[0] in (1, 3) else 0.75))
     y2 = max(0, y1 - int(h * fraction))
-    sh(f"input swipe {w // 2} {y1} {w // 2} {y2} 400")
+    drag(w // 2, y1, w // 2, y2, 400, moves=20)
     time.sleep(1.0)
 
 
@@ -383,7 +417,7 @@ def swipe_down(fraction=0.5):
     w, h = size()
     y1 = int(h * 0.3)
     y2 = int(h * (0.3 + fraction))
-    sh(f"input swipe {w // 2} {y1} {w // 2} {y2} 400")
+    drag(w // 2, y1, w // 2, y2, 400, moves=20)
     time.sleep(1.0)
 
 

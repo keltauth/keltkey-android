@@ -246,7 +246,7 @@ def launcher_icons(job):
         if k % 2 == 0:
             key(284)                        # KEYCODE_ALL_APPS
         else:
-            sh(f"input swipe {w // 2} {int(h * 0.65)} {w // 2} {int(h * 0.15)} 300")
+            ui.drag(w // 2, int(h * 0.65), w // 2, int(h * 0.15), 300, moves=15)
         time.sleep(3)
         s = capture("1-app-drawer")
         names = [n for n in s.nodes if "KeltKey" in n.label]

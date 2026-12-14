@@ -571,10 +571,21 @@ def swipe_away(job, name, tag):
         collapse()
         return False
     w, _ = ui.size()
-    sh(f"input swipe {w // 4} {ns[0].cy} {w - 10} {ns[0].cy} 200")
-    time.sleep(1.5)
+    st = {"n": ns[0]}
+
+    def act(k):
+        if k == 2:
+            found = in_shade(shade(f"{tag}-again"), name)
+            st["n"] = found[0] if found else None
+        if st["n"] is not None:
+            ui.flick(w // 4, st["n"].cy, w - 10, 200)
+        time.sleep(1.5)
+
+    # The shade stays open between the swipe and its check, so a repeat swipes the same notification again.
+    done = kk.act_verified(job, f"{tag}: the swipe on the notification of {name}", act,
+                           lambda: notification(name) is None)
     collapse()
-    return notification(name) is None
+    return done and notification(name) is None
 
 
 def step5(job):
@@ -709,8 +720,18 @@ def step7(job):
         mine = [n for n in s.nodes if n.pkg == kk.SYSTEMUI and want[:40] in n.text]
     if mine:
         w, _ = ui.size()
-        sh(f"input swipe {w // 4} {mine[0].cy} {w - 10} {mine[0].cy} 200")
-        time.sleep(1.5)
+        st = {"n": mine[0]}
+
+        def act(k):
+            if k == 2:
+                found = [n for n in dump().nodes if n.pkg == kk.SYSTEMUI and want[:40] in n.text]
+                st["n"] = found[0] if found else None
+            if st["n"] is not None:
+                ui.flick(w // 4, st["n"].cy, w - 10, 200)
+            time.sleep(1.5)
+
+        kk.act_verified(job, "7: the swipe on the second notification", act,
+                        lambda: len(browser_posts()) <= before + 1)
     collapse()
     job.ok(len(browser_posts()) == before + 1, f"a swipe removes one ({len(browser_posts())})")
     seen = sign_in(job, HELD[0], "7-signin", origin=ORIGIN, timeout=30)

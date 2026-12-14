@@ -471,7 +471,7 @@ def manage(job, name, tag):
     else:
         capture(f"{tag}-no-manage")
         job.info(f"{tag}: no {EN['code_manage']!r} control in the row of {name}; a long press opens management")
-        sh(f"input swipe {r.cx} {r.cy} {r.cx} {r.cy} 900")
+        ui.long_press(r.cx, r.cy, 900)
     s = wait(lambda s: s.has(text=EN["label_origin"], pkg=pi()), 10, tag=f"{tag}-manage")
     job.require(s is not None, f"{tag}: the management screen of {name}")
     return s
@@ -610,7 +610,7 @@ def files_share(job, folder, tag):
     if not items:
         job.info(f"{tag}: the Files app shows no picture of {folder}: {[n.label for n in s.nodes if n.label][:12]}")
         return None
-    sh(f"input swipe {items[0].cx} {items[0].cy} {items[0].cx} {items[0].cy} 900")     # long press: select
+    ui.long_press(items[0].cx, items[0].cy, 900)     # long press: select
     time.sleep(1.5)
     done = {items[0].label}
     _, h = ui.size()

@@ -452,14 +452,11 @@ def held_swipe(r, towards_start=True, rtl=False):
     left = towards_start != rtl
     x0 = int(w * 0.8) if left else int(w * 0.2)
     x1 = x0 - w // 3 if left else x0 + w // 3
-    sh(f"input motionevent DOWN {x0} {r.cy}")
-    for k in range(1, 6):
-        sh(f"input motionevent MOVE {x0 + (x1 - x0) * k // 5} {r.cy}")
+    ui.drag(x0, r.cy, x1, r.cy, 250, moves=5, lift=False)
     time.sleep(0.5)
 
     def release():
-        sh(f"input motionevent MOVE {x0} {r.cy}")
-        sh(f"input motionevent UP {x0} {r.cy}")
+        ui.drag(x1, r.cy, x0, r.cy, 250, moves=5)
         time.sleep(1.5)
     return release, (min(x0, x1), max(x0, x1))
 
@@ -824,7 +821,7 @@ def step4(job):
             st = {}
 
             def act(k):
-                sh(f"input swipe {w // 3} {sn.cy} {w - 10} {sn.cy} 200")
+                ui.flick(w // 3, sn.cy, w - 10, 200)
                 time.sleep(2)
                 st["left"] = snackbar(capture(f"4-b-swiped-{k}"))
 
