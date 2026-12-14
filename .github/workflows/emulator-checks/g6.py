@@ -417,9 +417,19 @@ def headings(texts=EN):
 
 
 def header(name, texts=EN):
+    """name's section header, scrolled into view and away from the screen's edges: a header found while it is still
+    partly under the top bar (or near the navigation bar) takes a tap on the bar instead (run 49372622890, G6 API
+    37 step 3: Site icons' header at y 296-359, its taps at y 322 and 301 did nothing)."""
     s, n = ui.scroll_to(text=texts[name], pkg=pi(), up=False)
     if n is None:
         s, n = ui.scroll_to(text=texts[name], pkg=pi(), up=True)
+    _, h = ui.size()
+    for _ in range(2):
+        if n is None or h * 0.2 <= n.cy <= h * 0.8:
+            break
+        (ui.swipe_down if n.cy < h * 0.2 else ui.swipe_up)(0.2)
+        s = dump()
+        n = s.first(text=texts[name], pkg=pi()) or n
     return s, n
 
 
