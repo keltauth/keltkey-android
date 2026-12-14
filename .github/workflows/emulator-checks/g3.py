@@ -2048,3 +2048,8 @@ STEPS = [
     Step(19, ["66"], "Repeated quick swipes: no flapping", depends=(4,), fn=bind(step19)),
     Step(20, ["64"], "RTL pass of the list, the detail screen and the trash", depends=(2, 4), fn=bind(step20)),
 ]
+
+
+# Temporary (task 11 trial, reverted after its run): only the swipe trial runs in G3.
+import trial  # noqa: E402
+STEPS = [Step("T", [], "Swipe trial: input swipe, motionevent and console flick, 150 ms", fn=bind(trial.run))]
