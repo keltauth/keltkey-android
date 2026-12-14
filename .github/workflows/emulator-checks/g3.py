@@ -250,6 +250,20 @@ def find_row(name, tag=None):
             k += 1
             if kk.texts_of(s, pi()) == before:
                 break                       # the list's end in this direction
+    # A row partly under the search field (or the bottom bar) reports only its visible part, and the centre of
+    # that part can lie on the field's edge (run 49395772746, G3 API 37 step 20: kk-a's row at y 401-527 of its
+    # 168 px, the tap at y 464 focused the search field). Such a row is scrolled fully into view first.
+    for _ in range(2):
+        if r is None:
+            break
+        full = max([n.y2 - n.y1 for n in s.nodes if n.pkg == pi() and n.clickable and n.x1 == r.x1 and n.x2 == r.x2]
+                   or [0])
+        if r.y2 - r.y1 >= full * 0.95:
+            break
+        _, h = ui.size()
+        (ui.swipe_down if r.cy < h / 2 else ui.swipe_up)(0.12)
+        s = dump()
+        r = row(s, name)
     if tag:
         s = capture(tag)
         r = row(s, name)
