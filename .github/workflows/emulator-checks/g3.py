@@ -8,10 +8,11 @@ Passkeys of the group, by STATE key: "a" (step 2, renamed in step 10), "air" (st
 "b", "c", "d", "sb" (step 4), "e" (step 7), "f", "g" (step 8). Steps 4 and 11 download webauthn.io's icon, so the
 passkeys registered after step 4 (e, f, g) start without one.
 
-Parts (emulator-checks-split M5, M6; plan.PARTS): G3a runs steps 1-8 after the setup; G3b steps 9-14 and G3c steps
-15-20, each after PART_SETUP made the passkeys its steps read, as the earlier steps would have: G3b a and b, the
+Parts (emulator-checks-split M5, M6; plan.PARTS): G3a runs steps 1-9 after the setup; G3b steps 10-15 and G3c steps
+16-20, each after PART_SETUP made the passkeys its steps read, as the earlier steps would have: G3b a, b, c and d, the
 icon downloaded through Settings, then e (direct, attestation off), f (direct) and g (none) with attestation on, which
-is off again at the end; G3c a, b, c, d, e and f, all with the icon.
+is off again at the end; G3c a, b, c, d, e and f, all with the icon, then b and d renamed Ghostb and Workd and b in
+the trash, as step 15 leaves them.
 """
 
 import base64
@@ -2083,11 +2084,12 @@ def setup_icons(job, tag):
 
 
 def part_b(job):
-    """G3b's start state (steps 9-14): a and b with webauthn.io's icon; e registered with direct while attestation is
-    off (step 7), f with direct and g with none while it is on (step 8); attestation off again."""
+    """G3b's start state (steps 10-15): a, b, c and d with webauthn.io's icon (steps 2 and 4); e registered with
+    direct while attestation is off (step 7), f with direct and g with none while it is on (step 8); attestation off
+    again."""
     STATE["job"] = job
     with Site(job) as web:
-        for k in ("a", "b"):
+        for k in ("a", "b", "c", "d"):
             setup_register(job, web, k, None, f"setup-{k}")
     setup_icons(job, "setup-icons")
     with Site(job) as web:
@@ -2100,13 +2102,20 @@ def part_b(job):
 
 
 def part_c(job):
-    """G3c's start state (steps 15-20): a, b, c, d, e and f, all with webauthn.io's icon, as by step 15 of a whole
-    run."""
+    """G3c's start state (steps 16-20): a, b, c, d, e and f, all with webauthn.io's icon; b and d renamed Ghostb and
+    Workd, and b in the trash, as step 15 leaves them."""
     STATE["job"] = job
     with Site(job) as web:
         for k in ("a", "b", "c", "d", "e", "f"):
             setup_register(job, web, k, None, f"setup-{k}")
     setup_icons(job, "setup-icons")
+    rename(job, u("b"), "Ghostb", "setup-name-b")
+    rename(job, u("d"), "Workd", "setup-name-d")
+    to_list("setup-list")
+    s = to_trash(job, u("b"), "setup-b-trashed")
+    if in_main(s, u("b")):
+        raise SetupFailed(f"setup: {u('b')} did not move to the trash")
+    job.info(f"setup: {u('b')} (Ghostb) in the trash, {u('d')} renamed Workd")
 
 
 STEPS = [
