@@ -6,6 +6,7 @@ oathtool. The camera permission is granted at the start, so "+" opens the scanne
 asks for it afresh.
 """
 
+import hashlib
 import os
 import re
 import subprocess
@@ -1439,6 +1440,16 @@ def message_screen(job, mark, want, tag, button):
     return s
 
 
+# Check 156, static sub-check (maintainer decision 2026-12-15): the picture of otpauth://totp/G5Bad:g5-b-2957a0?secret=1
+# that failed in run 49421034010 (G5 API 34), committed as qr-zxing-miss.png. KeltKey must answer qr_invalid_code
+# ("cannot use"); it answers picture_no_qr, because ZXing core 3.5.4's QRCodeReader with HybridBinarizer and
+# TRY_HARDER, as QrImageReader uses it, misses this valid code (FormatException), while ZXing's Decoder on the same
+# matrix, zxing-cpp and ZXing with PURE_BARCODE read it. The sub-check stays, and fails, until the app is fixed.
+ZXING_MISS_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr-zxing-miss.png")
+ZXING_MISS_SHA256 = "7dac50cf2dc95f293d632ab6e9b4dfd5db03ccd3f4036290e0a9e9f4676dfc1c"
+ZXING_MISS_TEXT = "otpauth://totp/G5Bad:g5-b-2957a0?secret=1"
+
+
 def step9(job):
     """154, 156, 140: a code from the gallery; pictures KeltKey refuses; QR codes KeltKey refuses (camera, F4)."""
     p = pi()
@@ -1488,10 +1499,15 @@ def step9(job):
     # 156: refused pictures, through the picker.
     hotp = otpauth("G5Hotp", unique("g5-h-"), SECRET["SHA1"], kind="hotp")
     bad = f"otpauth://totp/G5Bad:{unique('g5-b-')}?secret=1"
-    job.used(hotp, bad)
+    job.used(hotp, bad, ZXING_MISS_TEXT)
+    with open(ZXING_MISS_PNG, "rb") as f:
+        miss = f.read()
+    job.info(f"156 static {os.path.basename(ZXING_MISS_PNG)}: SHA-256 {hashlib.sha256(miss).hexdigest()} "
+             f"(expected {ZXING_MISS_SHA256}); a known app defect, it fails until QrImageReader reads it")
     for name, data, want in (("kk5-noqr.png", qr.blank(480), EN["picture_no_qr"]),
                              ("kk5-hotp.png", qr.png(hotp, size=480), EN["hotp_unsupported"]),
-                             ("kk5-bad.png", qr.png(bad, size=480), EN["qr_invalid_code"])):
+                             ("kk5-bad.png", qr.png(bad, size=480), EN["qr_invalid_code"]),
+                             ("kk5-zxing-miss.png", miss, EN["qr_invalid_code"])):
         clear_pictures(job)
         picture(job, name, data)
         to_text_screen(job, f"9-{name}")
