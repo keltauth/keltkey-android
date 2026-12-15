@@ -15,6 +15,6 @@ checkboxes) unless the app code changes.
 - [x] 4. **Parts and order** — T2, T3, T5: the parts table, `plan.py`, `run.py`, each part's setup, the report, their
   unit tests; the final boundaries recorded in design §2. Run each split group on its API levels until every part
   passes or has its named reason. (M4–M9; R2, R3)
-- [ ] 5. **Documentation** — design §5. (R5)
+- [x] 5. **Documentation** — design §5. (R5)
 - [ ] 6. **Checks 425 and 426** — device-test.md; record the run URLs and outcomes in `device-test.md` and
   `TESTS.md`.
