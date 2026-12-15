@@ -60,13 +60,7 @@ adbr() {
   err=$(mktemp)
   for try in 1 2 3; do
     rc=0
-    if [ "${ADBR_HOOK:-}" = 1 ] && [ "$1" = shell ]; then   # temporary test hook: an empty read with adb down
-      unset ADBR_HOOK
-      "$adb" kill-server || true
-      out="" && : > "$err"
-    else
-      out=$("$adb" "$@" 2>"$err") || rc=$?
-    fi
+    out=$("$adb" "$@" 2>"$err") || rc=$?
     msg="$(cat "$err") $out"
     state=device
     if [ "$rc" -eq 0 ] && [ "$1" = shell ] && [ -z "$out" ]; then
@@ -126,7 +120,7 @@ done
 prop() {
   adbr shell getprop "$1"
 }
-[ "$(ADBR_HOOK=1 prop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
+[ "$(prop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
 prop ro.build.fingerprint | tee -a "$EVIDENCE/image.txt"
 prop ro.build.version.sdk | tee -a "$EVIDENCE/image.txt"
 # design M29: the Play Store is turned off before any group starts, so it installs no update during the job (an
