@@ -4,7 +4,8 @@ Two small apps that some device checks of [`app-check-on-use`](../../.kiro/specs
 (design §15) and of [`global-addresses-and-unlisted-origins`](../../.kiro/specs/global-addresses-and-unlisted-origins/device-test.md)
 (design §8.2) need. They are **not part of the app build**: the root `settings.gradle.kts` does not include them, so
 the gate and the release builds never build them; `build-apk` builds them strictly for a pull request with a
-build-system change (see *Dependency verification* below). Build them yourself only when you run those checks. Both
+build-system change (see *Dependency verification* below) and on a manual run with *Also build the test apps* (see
+*From GitHub without building* below). Build them yourself only when you run those checks. Both
 are debug-signed and never published.
 
 | App | Folder | Application id | Device checks |
@@ -39,6 +40,15 @@ done
 
 Remove them afterwards with `adb uninstall app.keltkey.testapp.probe`, `adb uninstall app.keltkey.testapp.probe.copy2`
 and so on.
+
+**From GitHub without building.** A manual run of *build-apk* (*Run workflow*, any branch) with *Also build the test
+apps* ticked builds the probe as copies 1 to 3 and the slot occupier as copies 1 to 17, each with `-Pcopy=‹n›` and strict
+dependency verification, and uploads them as the artifact `keltkey-test-apps`. Each APK is named after its application
+id, `app.keltkey.testapp.probe.copy1.apk` to `app.keltkey.testapp.probe.copy3.apk` and
+`app.keltkey.testapp.slots.copy1.apk` to `app.keltkey.testapp.slots.copy17.apk`, with the labels *Probe 1* … *Probe 3*
+and *Slots 1* … *Slots 17*. The unnumbered originals are not in it. The APKs are signed with the run's debug key, which
+is new on every run, so uninstall the copies of an earlier run before installing those of another (spec
+`build-test-apps` M1–M4).
 
 ## Dependency verification
 
