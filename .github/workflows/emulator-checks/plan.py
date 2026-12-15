@@ -46,18 +46,19 @@ APIS = (34, 37)
 API_37_ONLY = {"G3", "G9"}
 # The jobs of each group (emulator-checks-split M5, M9, T2): (part, first step, last step, expected minutes per API
 # level); part "" with no steps is a whole group. The boundaries follow the steps' dependencies, and each part's setup
-# (PART_SETUP in gN.py) creates the state of the steps before it (M6, design §2); the minutes are measured (T3).
+# (PART_SETUP in gN.py) creates the state of the steps before it (M6, design §2); the minutes are the measured
+# job minutes of design §2, rounded up (T3).
 PARTS = {
-    "G1": [("", None, None, {34: 4, 37: 6})],
+    "G1": [("", None, None, {34: 5, 37: 6})],
     "G2": [("", None, None, {34: 25, 37: 28})],
-    "G3": [("a", 1, 9, {37: 33}), ("b", 10, 15, {37: 35}), ("c", 16, 20, {37: 32})],
-    "G4": [("", None, None, {34: 9, 37: 25})],
-    "G5": [("a", 1, 5, {34: 35, 37: 35}), ("b", 6, 12, {34: 32, 37: 32}), ("c", 13, 16, {34: 31, 37: 33}),
-           ("d", 17, 20, {34: 35, 37: 35})],
-    "G6": [("a", 1, 2, {34: 20, 37: 20}), ("b", 3, 5, {34: 20, 37: 20})],
-    "G7": [("", None, None, {34: 6, 37: 25})],
-    "G8": [("", None, None, {34: 10, 37: 20})],
-    "G9": [("a", 1, 5, {37: 23}), ("b", 6, 10, {37: 22})],
+    "G3": [("a", 1, 9, {37: 32}), ("b", 10, 15, {37: 35}), ("c", 16, 20, {37: 32})],
+    "G4": [("", None, None, {34: 10, 37: 27})],
+    "G5": [("a", 1, 5, {34: 30, 37: 34}), ("b", 6, 12, {34: 31, 37: 31}), ("c", 13, 16, {34: 32, 37: 33}),
+           ("d", 17, 20, {34: 34, 37: 35})],
+    "G6": [("a", 1, 2, {34: 17, 37: 18}), ("b", 3, 5, {34: 23, 37: 22})],
+    "G7": [("", None, None, {34: 7, 37: 25})],
+    "G8": [("", None, None, {34: 11, 37: 20})],
+    "G9": [("a", 1, 5, {37: 19}), ("b", 6, 10, {37: 30})],
 }
 WORKFLOW = ".github/workflows/build-apk.yml"
 # D, N, R and I (requirements glossary; T3: R needs FAKERELEASE ticked, N NOLOG, I INSECURE) and the test apps

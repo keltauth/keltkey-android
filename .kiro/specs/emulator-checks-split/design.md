@@ -26,8 +26,8 @@ earlier specs are qualified with their spec folder name.
 | # | Decision | Where |
 |---|---|---|
 | T1 | **`apks.sh`** downloads `keltkey-test-apps` with the four app artifacts, checks that it holds the 20 copies, and records each as `probe-‹n›` and `slots-‹n›` in `apks.json`; `test-apps.sh` and the `apks` job's Java, SDK and Gradle setup are removed. `plan` refuses a run without the artifact (R1.2). The harness's names `probe` / `probe-2` / … become `probe-1` / `probe-2` / … | §1 |
-| T2 | **The parts** are a table in `plan.py`: group, part, steps, expected minutes. The matrix holds one entry per part and API level; `run.py` gets the part and runs only its steps after the group's setup with the part's options. The boundaries of §2 are a starting point; the implementer sets them by the steps' dependencies (M6) and records the final table in §2. | §2 |
-| T3 | **The order** comes from the expected minutes in the table, ascending; ties by group and API level. | §2 |
+| T2 | **The parts** are a table in `plan.py` (`PARTS`): group, part, first and last step, expected minutes per API level. The matrix holds one entry per part and API level; `run.py` gets the part and runs only its steps, after the group's setup and the part's own setup (`PART_SETUP` in the group's module), which creates the state the part's steps read (M6). The boundaries are §2's. | §2 |
+| T3 | **The order** comes from the expected minutes in the table, ascending; ties by group, part and API level. The minutes are §2's measured job minutes, rounded up. | §2 |
 | T4 | **`adbr` in `boot.sh`** also retries when a read returns nothing while `adb get-state` does not answer `device`, as for a connection error; a command that fails with its own error still ends the script. | §3 |
 | T5 | **The report** keeps one line per job, now per part ("G5c API 34"); `report.py`'s tests and `plan.py`'s tests cover parts, the order and the refusal. | §1, §2 |
 | T6 | **Facts to verify** (task 1): §4. | §4 |
@@ -41,35 +41,49 @@ checkboxes ticked (today's three plus *Also build the test apps*).
 
 ## 2. Parts, run times and order
 
-Expected minutes per job: about 5 minutes of runner start, boot and setup, plus the steps' measured times (full runs
-49421034010, 49488317704, 49395772746). Boundaries for G3, G5 and G9 by time; G6's is open.
+The boundaries follow the steps' dependencies (their `depends` and the state they read), so that a part's setup
+recreates as little as possible (M6), and by the measured minutes, so that no part runs over about 35 minutes
+(M4). Each part's setup runs after the group's setup (§3 of the emulator-checks design) and adds what the table
+names; the passkeys and codes are made as the group's earlier steps make them. Minutes are job minutes (runner start,
+boot, setup and steps) of run [49620103969](https://github.com/keltauth/keltkey-android/actions/runs/49620103969)
+for the whole groups, G6 and G9, run [49631801635](https://github.com/keltauth/keltkey-android/actions/runs/49631801635)
+for G3 and G5, and run [49605850492](https://github.com/keltauth/keltkey-android/actions/runs/49605850492) for G2;
+`PARTS` holds them rounded up, which gives the order.
 
-| Order | Job | Parts of its group | Steps | Expected min |
+| Order | Job | Steps | The part's setup adds | Measured min |
 |---|---|---|---|---|
-| 1 | G1 API 34 | 1 | all | ~4 |
-| 2 | G1 API 37 | 1 | all | ~6 |
-| 3 | G7 API 34 | 1 | all | ~6 |
-| 4 | G4 API 34 | 1 | all | ~9 |
-| 5 | G8 API 34 | 1 | all | ~10 |
-| 6–7 | G6a API 34, 37 | 2 | open | ~20 |
-| 8–9 | G6b API 34, 37 | 2 | open | ~20 |
-| 10 | G8 API 37 | 1 | all | ~20 |
-| 11 | G9b API 37 | 2 | 7–10 | ~22 |
-| 12 | G9a API 37 | 2 | 1–6 | ~23 |
-| 13 | G4 API 37 | 1 | all | ~25 |
-| 14 | G7 API 37 | 1 | all | ~25 |
-| 15 | G2 API 34 | 1 | all | ~25 |
-| 16 | G3c API 37 | 3 | 16–20 | ~25 |
-| 17–18 | G5d API 34, 37 | 4 | 17–20 | ~26 |
-| 19 | G2 API 37 | 1 | all | ~28 |
-| 20 | G3a API 37 | 3 | 1–8 | ~29 |
-| 21–22 | G5a API 34, 37 | 4 | 1–4 | ~32 |
-| 23–24 | G5c API 34, 37 | 4 | 13–16 | ~32 |
-| 25–26 | G5b API 34, 37 | 4 | 5–12 | ~33 |
-| 27 | G3b API 37 | 3 | 9–15 | ~33 |
+| 1 | G1 API 34 | all | — | 4.4 |
+| 2 | G1 API 37 | all | — | 5.6 |
+| 3 | G7 API 34 | all | — | 6.8 |
+| 4 | G4 API 34 | all | — | 9.4 |
+| 5 | G8 API 34 | all | — | 10.9 |
+| 6 | G6a API 34 | 1–2 | nothing | 16.3 |
+| 7 | G6a API 37 | 1–2 | nothing | 18.0 |
+| 8 | G9a API 37 | 1–5 | nothing | 18.2 |
+| 9 | G8 API 37 | all | — | 19.6 |
+| 10 | G6b API 37 | 3–5 | nothing (no step of G6 reads another's state) | 22.0 |
+| 11 | G6b API 34 | 3–5 | nothing | 22.3 |
+| 12 | G2 API 34 | all | — | 24.7 |
+| 13 | G7 API 37 | all | — | 24.6 |
+| 14 | G4 API 37 | all | — | 26.4 |
+| 15 | G2 API 37 | all | — | 27.4 |
+| 16 | G5a API 34 | 1–5 | nothing | 30.0 |
+| 17 | G9b API 37 | 6–10 | I accepted and set up as by step 2, with TalkBack paused; F1 probed (step 10 reads only step 6's passkeys) | 29.2 |
+| 18 | G5b API 34 | 6–12 | step 1's device state: the camera granted and showing no code, no picture of the group | 30.3 |
+| 19 | G5b API 37 | 6–12 | as G5b API 34 | 30.9 |
+| 20 | G3a API 37 | 1–9 | nothing | 31.1 |
+| 21 | G3c API 37 | 16–20 | webauthn.io passkeys a, b, c, d, e, f with webauthn.io's icon; b and d renamed Ghostb and Workd, b in the trash (as step 15 leaves them) | 31.9 |
+| 22 | G5c API 34 | 13–16 | step 1's device state (steps 13–16 read no earlier code) | 31.1 |
+| 23 | G5c API 37 | 13–16 | as G5c API 34 | 32.1 |
+| 24 | G5a API 37 | 1–5 | nothing | 33.6 |
+| 25 | G5d API 34 | 17–20 | step 1's device state and typed codes G5SHA1, G5SHA256, G5SHA512; one code each from the camera, the gallery, a shared image and a link, and an export link with the imported-link code and 12 further codes (20 codes, as by step 17 of a whole run) | 33.7 |
+| 26 | G3b API 37 | 10–15 | webauthn.io passkeys a, b, c, d, then webauthn.io's icon through Settings; e registered with `direct` while attestation is off; f (`direct`) and g (`none`) while it is on; attestation off again | 34.7 |
+| 27 | G5d API 37 | 17–20 | as G5d API 34 | 34.7 |
 
-27 jobs; GitHub Free runs 20 at once, so jobs 21–27 start when the first ones end (minutes 4–20). A full run is
-expected to take about 55 minutes including `plan` and `apks`.
+27 jobs; GitHub Free runs 20 at once, so 7 jobs wait until the first ones end. GitHub starts the waiting jobs in no
+controlled order (F1), so a part of about 35 minutes may start only when the seventh-shortest running job ends (about
+18 minutes after the start). A full run is therefore expected to take about 55 minutes including `plan`, `apks` and
+`report`; the 25-job run 49620103969 took 53 minutes.
 
 ## 3. Boot
 
@@ -79,9 +93,19 @@ covers every `adb` call of `boot.sh`, not only that check.
 
 ## 4. Facts to verify
 
-- F1: GitHub starts a matrix's jobs in their listed order when more are queued than run.
-- F2: check 325 (G4) holds with the occupier copies 1–17.
-- F3: the final boundaries keep every part at about 35 minutes or less in a full run.
+- F1: GitHub starts a matrix's jobs in their listed order when more are queued than run. **Does not hold:** in run
+  [49620103969](https://github.com/keltauth/keltkey-android/actions/runs/49620103969) (25 jobs, listed shortest
+  first) G1 API 34 and G1 API 37, listed first and second, waited while G3b and G5b, listed last, started; the waiting
+  jobs then started as G6a API 37, G1 API 34, G1 API 37, G5c API 34, G5d API 37 (listed 7, 1, 2, 23, 18). The jobs
+  stay listed shortest first (M8); §2's run time allows for any start order.
+- F2: check 325 (G4) holds with the occupier copies 1–17. **Holds:** G4 API 37 step 11 passed with 17 of 17 copies
+  holding their slots in runs [49605850492](https://github.com/keltauth/keltkey-android/actions/runs/49605850492)
+  and [49612205006](https://github.com/keltauth/keltkey-android/actions/runs/49612205006).
+- F3: the final boundaries keep every part at about 35 minutes or less in a full run. **Holds:** every job of §2 took
+  34.7 minutes or less (runs 49620103969 and
+  [49631801635](https://github.com/keltauth/keltkey-android/actions/runs/49631801635)), every part's setup passed, and
+  every step passed or ended with its named reason; G5b step 9 fails on both API levels on its two static pictures,
+  as expected until KeltKey's picture reader is fixed.
 
 ## 5. Documentation
 
