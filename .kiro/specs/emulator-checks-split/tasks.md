@@ -8,9 +8,9 @@ checkboxes) unless the app code changes.
 
 - [ ] 1. **Facts to verify** — design §4; F1 from GitHub's documentation or a short dispatch, F2 and F3 with the runs
   of tasks 3 and 4. Stop and ask the maintainer if one fails. (T6)
-- [ ] 2. **Test apps from build-apk** — T1: `apks.sh`, the `apks` job, `plan`'s refusal, the copies from 1 in the
+- [x] 2. **Test apps from build-apk** — T1: `apks.sh`, the `apks` job, `plan`'s refusal, the copies from 1 in the
   harness; G2 and G4 on both API levels pass, check 325 included. (M1, M2; R1)
-- [ ] 3. **Boot** — T4 in `boot.sh`; one dispatch with a temporary hook that empties a read while the device is
+- [x] 3. **Boot** — T4 in `boot.sh`; one dispatch with a temporary hook that empties a read while the device is
   offline proves the retry; the hook is removed again. (M3; R4)
 - [ ] 4. **Parts and order** — T2, T3, T5: the parts table, `plan.py`, `run.py`, each part's setup, the report, their
   unit tests; the final boundaries recorded in design §2. Run each split group on its API levels until every part
