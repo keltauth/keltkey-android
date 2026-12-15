@@ -42,7 +42,7 @@ KeltKey asks you to confirm this on its Welcome page before it adds any passkey 
 
 KeltKey is being tested on Google Play and is not yet available to everyone. To join the test, you need a Google account, the one you use on your phone:
 
-1. **Join the test group** [keltkey-testers](https://groups.google.com/g/keltkey-testers) (keltkey-testers@googlegroups.com) on Google Groups.
+1. **Join the test group** [keltkey-testers](https://groups.google.com/g/keltkey-testers) on Google Groups.
 2. **Join the test** at [play.google.com/apps/testing/app.keltkey](https://play.google.com/apps/testing/app.keltkey) and tap *Become a tester*.
 3. **Install KeltKey** from [Google Play](https://play.google.com/store/apps/details?id=app.keltkey). It can take one or two hours after joining until Google Play offers it.
 
