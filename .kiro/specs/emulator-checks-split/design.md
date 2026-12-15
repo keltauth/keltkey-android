@@ -48,37 +48,39 @@ names; the passkeys and codes are made as the group's earlier steps make them. M
 boot, setup and steps) of run [49620103969](https://github.com/keltauth/keltkey-android/actions/runs/49620103969)
 for the whole groups, G6 and G9, run [49631801635](https://github.com/keltauth/keltkey-android/actions/runs/49631801635)
 for G3 and G5, and run [49605850492](https://github.com/keltauth/keltkey-android/actions/runs/49605850492) for G2;
-`PARTS` holds them rounded up, which gives the order.
+`PARTS` holds them rounded up, which gives the order. *Check 425 min* are the job minutes of check 425's full run
+[49642592503](https://github.com/keltauth/keltkey-android/actions/runs/49642592503) (first step to end); G3a API 37,
+G3b API 37 and G5d API 34 took 35.9, 36.2 and 37.7 minutes, counted as about 35 (M4; [checks](device-test.md), 425).
 
-| Order | Job | Steps | The part's setup adds | Measured min |
-|---|---|---|---|---|
-| 1 | G1 API 34 | all | — | 4.4 |
-| 2 | G1 API 37 | all | — | 5.6 |
-| 3 | G7 API 34 | all | — | 6.8 |
-| 4 | G4 API 34 | all | — | 9.4 |
-| 5 | G8 API 34 | all | — | 10.9 |
-| 6 | G6a API 34 | 1–2 | nothing | 16.3 |
-| 7 | G6a API 37 | 1–2 | nothing | 18.0 |
-| 8 | G9a API 37 | 1–5 | nothing | 18.2 |
-| 9 | G8 API 37 | all | — | 19.6 |
-| 10 | G6b API 37 | 3–5 | nothing (no step of G6 reads another's state) | 22.0 |
-| 11 | G6b API 34 | 3–5 | nothing | 22.3 |
-| 12 | G2 API 34 | all | — | 24.7 |
-| 13 | G7 API 37 | all | — | 24.6 |
-| 14 | G4 API 37 | all | — | 26.4 |
-| 15 | G2 API 37 | all | — | 27.4 |
-| 16 | G5a API 34 | 1–5 | nothing | 30.0 |
-| 17 | G9b API 37 | 6–10 | I accepted and set up as by step 2, with TalkBack paused; F1 probed (step 10 reads only step 6's passkeys) | 29.2 |
-| 18 | G5b API 34 | 6–12 | step 1's device state: the camera granted and showing no code, no picture of the group | 30.3 |
-| 19 | G5b API 37 | 6–12 | as G5b API 34 | 30.9 |
-| 20 | G3a API 37 | 1–9 | nothing | 31.1 |
-| 21 | G3c API 37 | 16–20 | webauthn.io passkeys a, b, c, d, e, f with webauthn.io's icon; b and d renamed Ghostb and Workd, b in the trash (as step 15 leaves them) | 31.9 |
-| 22 | G5c API 34 | 13–16 | step 1's device state (steps 13–16 read no earlier code) | 31.1 |
-| 23 | G5c API 37 | 13–16 | as G5c API 34 | 32.1 |
-| 24 | G5a API 37 | 1–5 | nothing | 33.6 |
-| 25 | G5d API 34 | 17–20 | step 1's device state and typed codes G5SHA1, G5SHA256, G5SHA512; one code each from the camera, the gallery, a shared image and a link, and an export link with the imported-link code and 12 further codes (20 codes, as by step 17 of a whole run) | 33.7 |
-| 26 | G3b API 37 | 10–15 | webauthn.io passkeys a, b, c, d, then webauthn.io's icon through Settings; e registered with `direct` while attestation is off; f (`direct`) and g (`none`) while it is on; attestation off again | 34.7 |
-| 27 | G5d API 37 | 17–20 | as G5d API 34 | 34.7 |
+| Order | Job | Steps | The part's setup adds | Measured min | Check 425 min |
+|---|---|---|---|---|---:|
+| 1 | G1 API 34 | all | — | 4.4 | 4.2 |
+| 2 | G1 API 37 | all | — | 5.6 | 6.3 |
+| 3 | G7 API 34 | all | — | 6.8 | 6.0 |
+| 4 | G4 API 34 | all | — | 9.4 | 9.2 |
+| 5 | G8 API 34 | all | — | 10.9 | 11.3 |
+| 6 | G6a API 34 | 1–2 | nothing | 16.3 | 16.7 |
+| 7 | G6a API 37 | 1–2 | nothing | 18.0 | 16.8 |
+| 8 | G9a API 37 | 1–5 | nothing | 18.2 | 18.3 |
+| 9 | G8 API 37 | all | — | 19.6 | 19.5 |
+| 10 | G6b API 37 | 3–5 | nothing (no step of G6 reads another's state) | 22.0 | 22.9 |
+| 11 | G6b API 34 | 3–5 | nothing | 22.3 | 21.3 |
+| 12 | G2 API 34 | all | — | 24.7 | 25.3 |
+| 13 | G7 API 37 | all | — | 24.6 | 24.6 |
+| 14 | G4 API 37 | all | — | 26.4 | 30.1 |
+| 15 | G2 API 37 | all | — | 27.4 | 29.3 |
+| 16 | G5a API 34 | 1–5 | nothing | 30.0 | 34.1 |
+| 17 | G9b API 37 | 6–10 | I accepted and set up as by step 2, with TalkBack paused; F1 probed (step 10 reads only step 6's passkeys) | 29.2 | 27.6 |
+| 18 | G5b API 34 | 6–12 | step 1's device state: the camera granted and showing no code, no picture of the group | 30.3 | 30.7 |
+| 19 | G5b API 37 | 6–12 | as G5b API 34 | 30.9 | 31.2 |
+| 20 | G3a API 37 | 1–9 | nothing | 31.1 | 35.9 |
+| 21 | G3c API 37 | 16–20 | webauthn.io passkeys a, b, c, d, e, f with webauthn.io's icon; b and d renamed Ghostb and Workd, b in the trash (as step 15 leaves them) | 31.9 | 33.9 |
+| 22 | G5c API 34 | 13–16 | step 1's device state (steps 13–16 read no earlier code) | 31.1 | 31.1 |
+| 23 | G5c API 37 | 13–16 | as G5c API 34 | 32.1 | 32.0 |
+| 24 | G5a API 37 | 1–5 | nothing | 33.6 | 31.5 |
+| 25 | G5d API 34 | 17–20 | step 1's device state and typed codes G5SHA1, G5SHA256, G5SHA512; one code each from the camera, the gallery, a shared image and a link, and an export link with the imported-link code and 12 further codes (20 codes, as by step 17 of a whole run) | 33.7 | 37.7 |
+| 26 | G3b API 37 | 10–15 | webauthn.io passkeys a, b, c, d, then webauthn.io's icon through Settings; e registered with `direct` while attestation is off; f (`direct`) and g (`none`) while it is on; attestation off again | 34.7 | 36.2 |
+| 27 | G5d API 37 | 17–20 | as G5d API 34 | 34.7 | 34.3 |
 
 27 jobs; GitHub Free runs 20 at once, so 7 jobs wait until the first ones end. GitHub starts the waiting jobs in no
 controlled order (F1), so a part of about 35 minutes may start only when the seventh-shortest running job ends (about

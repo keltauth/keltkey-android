@@ -16,5 +16,5 @@ checkboxes) unless the app code changes.
   unit tests; the final boundaries recorded in design §2. Run each split group on its API levels until every part
   passes or has its named reason. (M4–M9; R2, R3)
 - [x] 5. **Documentation** — design §5. (R5)
-- [ ] 6. **Checks 425 and 426** — device-test.md; record the run URLs and outcomes in `device-test.md` and
+- [x] 6. **Checks 425 and 426** — device-test.md; record the run URLs and outcomes in `device-test.md` and
   `TESTS.md`.
