@@ -647,6 +647,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | Two checkboxes for the manual build-apk run | `build-apk-inputs` |
 | — | Dependency verification for the test apps | `test-app-verification` |
 | — | A permanent emulator suite for the device checks | `emulator-checks` |
+| — | The slot occupier's folder is `tools/test-apps/slots` | `rename-slots-folder` |
 
 ## Third-party components
 
