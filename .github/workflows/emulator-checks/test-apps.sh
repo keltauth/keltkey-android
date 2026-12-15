@@ -23,5 +23,5 @@ build() {
 
 build probe probe
 for n in 2 3; do build probe probe "$n"; done
-build slot-occupier slots
-for n in ${OCCUPIER_COPIES:-$(seq -s ' ' 2 17)}; do build slot-occupier slots "$n"; done
+build slots slots
+for n in ${OCCUPIER_COPIES:-$(seq -s ' ' 2 17)}; do build slots slots "$n"; done

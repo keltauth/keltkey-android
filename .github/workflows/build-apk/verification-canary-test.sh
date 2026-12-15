@@ -67,7 +67,7 @@ if [ "${1:-}" = --no-daemon ] && [ "${2:-}" = -p ]; then dir="$3"; fi
 echo "$dir" >> "$CANARY_CALLS"
 f="$dir/gradle/verification-metadata.xml"
 behaviour="$CANARY_STUB"
-if [ "$dir" = tools/test-apps/slot-occupier ] && [ -n "${CANARY_STUB_SLOTS:-}" ]; then behaviour="$CANARY_STUB_SLOTS"; fi
+if [ "$dir" = tools/test-apps/slots ] && [ -n "${CANARY_STUB_SLOTS:-}" ]; then behaviour="$CANARY_STUB_SLOTS"; fi
 grep -qF 'value="0000000000000000000000000000000000000000000000000000000000000000"' "$f" || exit 0
 grep -qF 'value="3333333333333333333333333333333333333333333333333333333333333333"' "$f" || exit 0
 grep -qF 'value="4444444444444444444444444444444444444444444444444444444444444444"' "$f" || exit 0
@@ -91,11 +91,11 @@ EOF
 repo() {
   local dir="$top/$1"
   mkdir -p "$dir/.github/workflows/build-apk" "$dir/gradle" "$dir/tools/test-apps/probe/gradle" \
-    "$dir/tools/test-apps/slot-occupier/gradle"
+    "$dir/tools/test-apps/slots/gradle"
   cp "$canary" "$dir/.github/workflows/build-apk/verification-canary.sh"
   "$2" > "$dir/gradle/verification-metadata.xml"
   "${3:-$2}" > "$dir/tools/test-apps/probe/gradle/verification-metadata.xml"
-  "$2" > "$dir/tools/test-apps/slot-occupier/gradle/verification-metadata.xml"
+  "$2" > "$dir/tools/test-apps/slots/gradle/verification-metadata.xml"
   stub > "$dir/gradlew"
   chmod +x "$dir/gradlew" "$dir/.github/workflows/build-apk/verification-canary.sh"
   git -C "$dir" init -q
@@ -137,7 +137,7 @@ probe_without="$(repo probe-without metadata_with_plugin metadata_without_plugin
 # The canary builds all three, also after a failure of one.
 all_three=".
 tools/test-apps/probe
-tools/test-apps/slot-occupier"
+tools/test-apps/slots"
 
 CALLS="$all_three" check verification "$with" verification 0 \
   "::notice::The verification canary passed: Gradle refused a wrong checksum of the Android Gradle plugin in the app's build and in both test apps."
@@ -150,10 +150,10 @@ check no-plugin "$without" none 1 \
 check argument "$with" none 2 "usage:" extra
 
 # One test app only (test-app-verification T2).
-CALLS="$all_three" SLOTS=pass check slot-occupier-passes "$with" verification 1 \
-  "::error::The verification canary failed for tools/test-apps/slot-occupier: a build with a wrong checksum of the Android Gradle plugin passed"
-SLOTS=resolve check slot-occupier-other-reason "$with" verification 1 \
-  "::error::The verification canary failed for tools/test-apps/slot-occupier: the build with a wrong checksum failed for another reason"
+CALLS="$all_three" SLOTS=pass check slots-passes "$with" verification 1 \
+  "::error::The verification canary failed for tools/test-apps/slots: a build with a wrong checksum of the Android Gradle plugin passed"
+SLOTS=resolve check slots-other-reason "$with" verification 1 \
+  "::error::The verification canary failed for tools/test-apps/slots: the build with a wrong checksum failed for another reason"
 check probe-without-plugin "$probe_without" none 1 \
   "::error::The verification canary found no SHA-256 of the Android Gradle plugin's jar (com.android.tools.build:gradle) in tools/test-apps/probe/gradle/verification-metadata.xml."
 

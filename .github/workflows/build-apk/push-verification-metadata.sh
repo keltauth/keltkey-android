@@ -19,7 +19,7 @@ summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 # The three metadata files, under their repository paths in the artifact and in the commit.
 files='gradle/verification-metadata.xml
 tools/test-apps/probe/gradle/verification-metadata.xml
-tools/test-apps/slot-occupier/gradle/verification-metadata.xml'
+tools/test-apps/slots/gradle/verification-metadata.xml'
 # Every entry the artifact may hold: the three files and their folders, sorted as find | sort prints them.
 artifact_entries='./gradle
 ./gradle/verification-metadata.xml
@@ -28,9 +28,9 @@ artifact_entries='./gradle
 ./tools/test-apps/probe
 ./tools/test-apps/probe/gradle
 ./tools/test-apps/probe/gradle/verification-metadata.xml
-./tools/test-apps/slot-occupier
-./tools/test-apps/slot-occupier/gradle
-./tools/test-apps/slot-occupier/gradle/verification-metadata.xml'
+./tools/test-apps/slots
+./tools/test-apps/slots/gradle
+./tools/test-apps/slots/gradle/verification-metadata.xml'
 bot_name='github-actions[bot]'
 bot_email='41898282+github-actions[bot]@users.noreply.github.com'
 export GIT_AUTHOR_NAME="$bot_name" GIT_AUTHOR_EMAIL="$bot_email" GIT_COMMITTER_NAME="$bot_name" \
