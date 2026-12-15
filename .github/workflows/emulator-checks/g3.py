@@ -1893,10 +1893,10 @@ def step19(job):
         if r is None or not in_main(s, name):
             flaps.append(f"round {k}: {name} not in the main list")
             break
-        moved, _ = swipe_passkey(job, name, f"19 round {k}: the quick swipe into the trash",
-                                 lambda s, lines: not in_main(s, name) or moved(lines), ms=150,
-                                 first=(s, r))
-        if not moved:
+        into, _ = swipe_passkey(job, name, f"19 round {k}: the quick swipe into the trash",
+                                lambda s, lines: not in_main(s, name) or moved(lines), ms=150,
+                                first=(s, r))
+        if not into:
             flaps.append(f"round {k}: {name} stayed in the main list after two swipes into the trash")
             break
         expand_trash_if(name)
