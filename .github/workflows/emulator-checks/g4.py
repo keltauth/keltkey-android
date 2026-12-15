@@ -595,7 +595,7 @@ def step5(job):
     p = pi()
     note = notification()
     job.require(note is not None, "the probe's pending notification (step 4)")
-    n = int(re.search(r"(\d+)", note["text"]).group(1))
+    n = int(re.search(r"(\d+)", norm(note["text"]).replace(label(), "")).group(1))   # the label holds a number too
     job.ok(swipe_away(job, "probe-1", "5-swipe"), "a swipe removes the notification")
     lines, popup = ask(job, [HELD[0]], "5-return")
     notified(job, "probe-1", n, "the next request brings it back with N unchanged")
