@@ -5,11 +5,10 @@ Related: [design](design.md) ("M*n*", "T*n*") · [tasks](tasks.md) · [manual ch
 ## Introduction
 
 The emulator suite (spec `emulator-checks`) installs the test apps `tools/test-apps/probe` and
-`tools/test-apps/slot-occupier` in several copies, and its `apks` job builds them anew in every run: 20 Gradle builds,
+`tools/test-apps/slots` in several copies, and its `apks` job builds them anew in every run: 20 Gradle builds,
 about 7 minutes, and the only place where Maven Central's rate limit (HTTP 429) has hit the suite. After this change,
 a manual run of `.github/workflows/build-apk.yml` builds them once, under a checkbox, like the app builds, and keeps
-them as an artifact. The slot occupier's folder takes the name its application id and label already have, and every
-copy is numbered from 1. The suite switches to the artifact in a later change.
+them as an artifact, every copy numbered from 1. The suite switches to the artifact in a later change.
 
 The decisions are in the [design's decision log](design.md#0-decision-log-authority), which is the authority.
 
@@ -29,12 +28,7 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 2. It SHALL upload them as one artifact `keltkey-test-apps`, each APK named `‹application id›.apk`, signed with the
    job's debug key, with the repository's default retention.
 
-### Requirement 3: The folder (M3)
+### Requirement 3: Documentation (T4)
 
-1. The slot occupier's folder SHALL be `tools/test-apps/slots`; no file SHALL refer to `tools/test-apps/slot-occupier`
-   except merged specs.
-
-### Requirement 4: Documentation (T4)
-
-1. `TECHNICAL.md` and `tools/test-apps/README.md` SHALL describe the checkbox, the artifact, the copies and the folder;
+1. `TECHNICAL.md` and `tools/test-apps/README.md` SHALL describe the checkbox, the artifact and the copies;
    `TESTS.md` SHALL list checks 423 and 424 as not run.
