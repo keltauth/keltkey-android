@@ -7,6 +7,11 @@ keys are in software (design §3).
 Passkeys of the group, by STATE key: "a" (step 2, renamed in step 10), "air" (step 3, made in airplane mode),
 "b", "c", "d", "sb" (step 4), "e" (step 7), "f", "g" (step 8). Steps 4 and 11 download webauthn.io's icon, so the
 passkeys registered after step 4 (e, f, g) start without one.
+
+Parts (emulator-checks-split M5, M6; plan.PARTS): G3a runs steps 1-8 after the setup; G3b steps 9-14 and G3c steps
+15-20, each after PART_SETUP made the passkeys its steps read, as the earlier steps would have: G3b a and b, the
+icon downloaded through Settings, then e (direct, attestation off), f (direct) and g (none) with attestation on, which
+is off again at the end; G3c a, b, c, d, e and f, all with the icon.
 """
 
 import base64
@@ -19,7 +24,7 @@ import kk
 import setup
 import ui
 from kk import AR, AR_RAW, EN, EN_RAW, norm
-from steps import Step
+from steps import SetupFailed, Step
 from ui import adb, capture, dump, key, sh, tap, wait
 
 SETUP = setup.READY
@@ -2024,6 +2029,86 @@ def step20(job):
         restore_in_section(job, u("c"), "20-end-restored")
 
 
+# ---------------------------------------------------------------- parts (emulator-checks-split M6)
+
+def setup_register(job, web, key_, attestation, tag):
+    """A part's setup: registers the passkey of STATE key key_ on webauthn.io as its step does; SetupFailed when it
+    is not made."""
+    name = user(key_)
+    r = register(job, web, name, attestation, tag)
+    if not r["ok"]:
+        raise SetupFailed(f"{tag}: the registration of {name} failed: {r['rec'].get('error') or 'no response'}")
+    return r
+
+
+def setup_attestation(job, on, tag):
+    """A part's setup: the attestation switch turned on or off, as steps 7 and 8 do."""
+    label = EN["attestation_toggle"]
+    settings(tag)
+    s, t, h = switch(label)
+    if h is None:
+        raise SetupFailed(f"{tag}: no attestation switch in Settings")
+    if h.checked != on:
+        tap(t)
+    s, t, h = switch(label, f"{tag}-switched")
+    if h is None or h.checked != on:
+        raise SetupFailed(f"{tag}: the attestation switch did not turn {'on' if on else 'off'}")
+    job.info(f"{tag}: attestation {'on' if on else 'off'}")
+
+
+def setup_icons(job, tag):
+    """A part's setup: webauthn.io's icon for every passkey without one, through Settings > Site icons > Show >
+    Download, as at the end of step 4."""
+    p = pi()
+    mark = job.log.mark(f"{tag} download")
+    settings(tag)
+    section(job, "settings_icons_heading", True, f"{tag}-section")
+    s, show = ui.scroll_to(text=EN["passkey_icons_show"], pkg=p)
+    if show is None:
+        raise SetupFailed(f"{tag}: Settings shows no {EN['passkey_icons_show']!r} for passkeys without a site icon")
+    tap(show)
+    s = wait(lambda s: s.has(text=EN["passkey_icons_offer_title"], pkg=p), 10, tag=f"{tag}-offer")
+    if s is None:
+        raise SetupFailed(f"{tag}: Show did not open {EN['passkey_icons_offer_title']!r}")
+    ui.tap_text(s, regex="^" + re.escape(EN["download"]), pkg=p)
+    lines = []
+    for _ in range(10):
+        time.sleep(1.5)
+        lines = grep(favicon_lines(mark), r"Favicon offer")
+        if lines:
+            break
+    if not lines or not all(SITE in ln for ln in lines):
+        raise SetupFailed(f"{tag}: Download fetched no icon of {SITE}: {short(favicon_lines(mark)[:3])}")
+    job.info(f"{tag}: {short(lines[:3])}")
+
+
+def part_b(job):
+    """G3b's start state (steps 9-14): a and b with webauthn.io's icon; e registered with direct while attestation is
+    off (step 7), f with direct and g with none while it is on (step 8); attestation off again."""
+    STATE["job"] = job
+    with Site(job) as web:
+        for k in ("a", "b"):
+            setup_register(job, web, k, None, f"setup-{k}")
+    setup_icons(job, "setup-icons")
+    with Site(job) as web:
+        setup_register(job, web, "e", "direct", "setup-e")
+    setup_attestation(job, True, "setup-attestation-on")
+    with Site(job) as web:
+        for att, k in (("direct", "f"), ("none", "g")):
+            setup_register(job, web, k, att, f"setup-{k}")
+    setup_attestation(job, False, "setup-attestation-off")
+
+
+def part_c(job):
+    """G3c's start state (steps 15-20): a, b, c, d, e and f, all with webauthn.io's icon, as by step 15 of a whole
+    run."""
+    STATE["job"] = job
+    with Site(job) as web:
+        for k in ("a", "b", "c", "d", "e", "f"):
+            setup_register(job, web, k, None, f"setup-{k}")
+    setup_icons(job, "setup-icons")
+
+
 STEPS = [
     Step(1, ["277"], "Attestation is off after installation", fn=bind(step1), passkey=True),
     Step(2, ["406", "2", "3", "13"],
@@ -2064,3 +2149,6 @@ STEPS = [
     Step(19, ["66"], "Repeated quick swipes: no flapping", depends=(4,), fn=bind(step19)),
     Step(20, ["64"], "RTL pass of the list, the detail screen and the trash", depends=(2, 4), fn=bind(step20)),
 ]
+
+# The setup of each part after the first (emulator-checks-split M6); run.py runs it after the shared setup.
+PART_SETUP = {"b": part_b, "c": part_c}

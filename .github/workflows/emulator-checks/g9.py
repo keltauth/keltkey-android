@@ -14,6 +14,10 @@ touch exploration (they act as plain taps) and shell may not write /dev/input.
 TalkBack is unbound during a dump and bound again after it: the steps read positions with a dump, wait until TalkBack
 is back and quiet, and only then touch. State building (navigation, scrolling, registering, typing) runs with
 TalkBack paused (turned off and on again), so that what TalkBack says then stays out of the readings.
+
+Parts (emulator-checks-split M5, M6; plan.PARTS): G9a runs steps 1-5 after the setup; G9b steps 6-10 after PART_SETUP
+took I to its start view as step 2 does (accepted, provider on, with TalkBack paused) and probed F1 there; step 10
+reads only the passkeys of step 6, which is in G9b.
 """
 
 import os
@@ -27,7 +31,7 @@ import kk
 import setup
 import ui
 from kk import EN, EN_RAW, norm
-from steps import SiteUnavailable, Step
+from steps import NotFeasible, SiteUnavailable, Step
 from ui import capture, dump, key, sh, tap, wait
 
 SETUP = {"install": ["I"], "lock": True, "fingerprint": True, "talkback": True}
@@ -1071,6 +1075,17 @@ def step10(job):
     key(4)
 
 
+def part_b(job):
+    """G9b's start state (steps 6-10): I accepted and set up (ready), and F1 probed on its start view; when F1 fails,
+    the steps that need it end as not feasible."""
+    STATE["job"] = job
+    ready(job, "setup-part")
+    try:
+        F1(job)
+    except NotFeasible as e:
+        job.info(f"setup: F1 fails: {e.evidence}")
+
+
 def bind(fn):
     def run(job):
         STATE["job"] = job
@@ -1104,3 +1119,6 @@ STEPS = [
          "After removing the screen lock: Edit name on a broken passkey; a broken row read as broken (both part)",
          feasibility="F1", fn=bind(step10)),
 ]
+
+# The setup of each part after the first (emulator-checks-split M6); run.py runs it after the shared setup.
+PART_SETUP = {"b": part_b}

@@ -3,7 +3,8 @@ TESTS.md checks it covers, its result and its observations, in report.json and r
 
 A step's result is one of report.RESULTS:
 - not on this API: the step runs on one API level only (api "37" or "34") and the job runs on the other;
-- blocked: a step it depends on neither passed nor ended as known behaviour (the reason names that step);
+- blocked: a step of this job it depends on neither passed nor ended as known behaviour (the reason names that
+  step); a step of an earlier part counts as met, since the part's setup made its state;
 - not feasible: its feasibility point of design §5 failed (the reason names the point);
 - site unavailable: the test site did not answer (M7, R3.4), or the step needs the setup's webauthn.io passkey and
   the setup ran without it (M27);
@@ -61,10 +62,14 @@ class Step:
 
 
 class Job:
-    """One group on one API level: its setup, its steps' results and the strings it used (check 252)."""
+    """One group or one part of it on one API level: its setup, its steps' results and the strings it used (check
+    252). part is the letter of a split group's part, "" for a whole group; name is group and part, as in "G5c"
+    (emulator-checks-split M9)."""
 
-    def __init__(self, group, api, build_run, evidence):
+    def __init__(self, group, api, build_run, evidence, part=""):
         self.group = group
+        self.part = part
+        self.name = group + part
         self.api = int(api)
         self.build_run = build_run
         self.evidence = evidence
@@ -85,7 +90,7 @@ class Job:
     def _observe(self, ok, text, seen=None, error=False, known=None):
         if seen is not None and not ok:
             text = f"{text}; seen {seen}"
-        print(f"[{self.group} API {self.api} {self.current['step'] if self.current else 'setup'}] "
+        print(f"[{self.name} API {self.api} {self.current['step'] if self.current else 'setup'}] "
               f"{'ok' if ok else 'KNOWN' if known else 'FAILED'}: {text}", flush=True)
         entry = {"ok": bool(ok), "text": str(text)}
         if not ok:
@@ -118,7 +123,7 @@ class Job:
 
     def info(self, text):
         """A note in the step's (or the setup's) observations; it has no result."""
-        print(f"[{self.group} API {self.api} {self.current['step'] if self.current else 'setup'}] {text}", flush=True)
+        print(f"[{self.name} API {self.api} {self.current['step'] if self.current else 'setup'}] {text}", flush=True)
         entry = {"ok": None, "text": str(text)}
         (self.current["observations"] if self.current is not None else self.setup_log).append(entry)
 
@@ -167,7 +172,7 @@ class Job:
             entry["seconds"] = int(time.time() - t0)
             results[step.number] = entry["result"]
             self.current = None
-            print(f"[{self.group} API {self.api} {step.number}] {entry['result']}"
+            print(f"[{self.name} API {self.api} {step.number}] {entry['result']}"
                   f"{': ' + entry['reason'] if entry['reason'] else ''}", flush=True)
             self.write()
 
@@ -177,7 +182,8 @@ class Job:
         if step.api == "34" and self.api != 34:
             return "not on this API", "runs on API 34 only (design §3)"
         for d in step.depends:
-            if results.get(d) not in ("passed", "known behaviour"):
+            # A step of an earlier part is not in this job: the part's setup made its state (emulator-checks-split M6).
+            if d in self.titles and results.get(d) not in ("passed", "known behaviour"):
                 return "blocked", f"waits for step {d} ({self.titles.get(d, '')}: {results.get(d) or 'not run'})"
         if step.passkey and self.without:
             return "site unavailable", self.without
@@ -208,7 +214,7 @@ class Job:
 
     def _error(self, where, text):
         with open(os.path.join(self.evidence, "errors.txt"), "a") as f:
-            f.write(f"--- {self.group} API {self.api} {where}\n{text}\n")
+            f.write(f"--- {self.name} API {self.api} {where}\n{text}\n")
         try:
             import ui
             ui.capture(f"error-{where}-{int(time.time())}")
@@ -227,8 +233,8 @@ class Job:
     # ------------------------------------------------ reports
 
     def data(self):
-        return {"group": self.group, "api": self.api, "build_run": self.build_run, "status": self.status,
-                "setup": self.setup, "feasibility": self.feasibility, "steps": self.steps}
+        return {"group": self.group, "part": self.part, "api": self.api, "build_run": self.build_run,
+                "status": self.status, "setup": self.setup, "feasibility": self.feasibility, "steps": self.steps}
 
     def write(self):
         with open(os.path.join(self.evidence, "report.json"), "w", encoding="utf-8") as f:
@@ -240,7 +246,7 @@ class Job:
 
     def markdown(self):
         n = {r: sum(1 for s in self.steps if s["result"] == r) for r in RESULTS}
-        lines = [f"## {self.group} API {self.api}", "",
+        lines = [f"## {self.name} API {self.api}", "",
                  f"Status: {self.status}. Setup: {self.setup['result'] or 'running'}"
                  f"{': ' + self.setup['reason'] if self.setup['reason'] else ''}"
                  f"{'; ' + self.setup['without'] if self.setup.get('without') else ''}.", "",

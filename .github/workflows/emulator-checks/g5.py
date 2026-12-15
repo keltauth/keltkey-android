@@ -4,6 +4,12 @@ Setup: Ready. Pictures are generated here (qr.py), pushed to the emulator and in
 camera shows a picture file (boot.sh, F4); links and shares are sent with `am start`; codes are compared with
 oathtool. The camera permission is granted at the start, so "+" opens the scanner without a dialog until step 6
 asks for it afresh.
+
+Parts (emulator-checks-split M5, M6; plan.PARTS): G5a runs steps 1-4 after the setup; G5b steps 5-12, G5c steps
+13-16 and G5d steps 17-20, each after PART_SETUP made step 1's device state (the camera granted and showing no code,
+no picture of the group); G5b and G5d also get step 1's typed codes G5SHA1, G5SHA256 and G5SHA512, and G5d one code
+of each origin step 17 reads (camera, gallery, shared image, link, imported link), made as steps 6, 9, 10 and 11
+make them, and further link codes up to 20 codes in the list.
 """
 
 import hashlib
@@ -21,7 +27,7 @@ import qr
 import setup
 import ui
 from kk import AR, EN, EN_RAW, norm
-from steps import NotFeasible, SiteUnavailable, Step
+from steps import NotFeasible, SetupFailed, SiteUnavailable, Step
 from ui import capture, dump, key, sh, tap, wait
 
 SETUP = setup.READY
@@ -2658,6 +2664,185 @@ def step20(job):
     job.info("150: the countdown bar's direction cannot be read: FLAG_SECURE blacks the screenshots while a code shows")
 
 
+# ---------------------------------------------------------------- parts (emulator-checks-split M6)
+
+def setup_device(job):
+    """Step 1's device state: the camera granted and showing no code, no picture of the group."""
+    grant_camera(job)
+    kk.camera_shows(qr.scene(None))
+    clear_pictures(job)
+
+
+def setup_typed(job):
+    """Step 1's typed codes G5SHA1, G5SHA256 and G5SHA512, each remembered."""
+    for alg in ("SHA1", "SHA256", "SHA512"):
+        issuer, account = f"G5{alg}", unique(f"g5-{alg.lower()}-")
+        r = add_typed(job, f"setup-{alg}", SECRET[alg], issuer, account, alg=alg)
+        if not r["saved"]:
+            raise SetupFailed(f"the typed code {issuer} was not saved: {short(grep(r['lines'], 'TOTP:'))}")
+    back_to_list()
+    job.info("setup: the typed codes G5SHA1, G5SHA256 and G5SHA512")
+
+
+def setup_confirm(job, tag, origin, mark, s, code):
+    """Confirms the code of the check screen s; SetupFailed naming its origin when none is shown or it is not
+    saved."""
+    if code is None:
+        raise SetupFailed(f"the {origin} code: no code on the check screen ({screen_name(s)})")
+    ui.tap_text(s, text=EN["code_confirm"], pkg=pi())
+    after_save(job, tag)
+    lines = wait_lines(job, mark, r"TOTP: saved", 10)
+    if not grep(lines, r"TOTP: saved"):
+        raise SetupFailed(f"the {origin} code was not saved: {short(grep(lines, 'TOTP:'))}")
+    back_to_list()
+
+
+def setup_scanned(job, tag, timeout=40):
+    """The camera screen after "+", until the check screen shows its code, answering each prompt; (screen, code)."""
+    end = time.time() + timeout
+    while time.time() < end:
+        d = dump()
+        if kk.prompt_title(d):
+            ui.answer_prompt(None, timeout=10)
+            continue
+        if is_check(d) and (shown_codes(d) or d.has(text=EN["show_new_code"], pkg=pi())):
+            break
+        time.sleep(1)
+    s = capture(f"{tag}-check")
+    if is_check(s) and not shown_codes(s) and s.has(text=EN["show_new_code"], pkg=pi()):
+        wait_period()
+        ui.tap_text(s, text=EN["show_new_code"], pkg=pi())
+        ui.answer_prompt(f"{tag}-prompt-2", timeout=20)
+        s = wait(lambda s: bool(shown_codes(s)), 15, tag=f"{tag}-check-2") or dump()
+    codes = shown_codes(s) if is_check(s) else []
+    return s, (codes[0][0] if codes else None)
+
+
+def setup_origins(job):
+    """One code of each origin step 17 reads, made as its step makes it and remembered with its origin: camera (step
+    6), gallery (step 9's valid picture), shared image (step 10), link and imported link (step 11). Returns how many
+    codes it saved."""
+    p = pi()
+    # Camera, as step 6 (the permission granted, so "+" opens the scanner at once).
+    issuer, account = "G5Camera", unique("g5-cam-")
+    link = otpauth(issuer, account, SECRET["SHA256"], alg="SHA256")
+    job.used(issuer, account, link)
+    kk.camera_shows(qr.scene(link))
+    s = codes_view("setup-camera-list")
+    mark = job.log.mark("G5 setup camera")
+    wait_period(24)
+    tap(fab(s))
+    s, code = setup_scanned(job, "setup-camera")
+    if code is None:
+        job.info("setup: nothing scanned in 40 s; the camera screen opened anew (Home and back)")
+        wait_period()
+        camera_scan(job, qr.scene(link), "setup-camera-rescan")
+        s, code = setup_scanned(job, "setup-camera-2")
+    kk.camera_shows(qr.scene(None))
+    setup_confirm(job, "setup-camera", "camera", mark, s, code)
+    remember(issuer, SECRET["SHA256"], "SHA256", account=account, origin="camera")
+    # Gallery, as step 9's valid picture.
+    issuer, account = "G5Gallery", unique("g5-gal-")
+    secret = SECRET["SHA512"][:26] + "BBBBBB"
+    link = otpauth(issuer, account, secret)
+    job.used(issuer, account, link)
+    clear_pictures(job)
+    picture(job, "kk5-gallery.png", qr.png(link, size=480))
+    time.sleep(1)
+    to_text_screen(job, "setup-gallery")
+    s, b = ui.scroll_to(text=EN["use_picture_instead"], pkg=p)
+    if b is None:
+        raise SetupFailed(f"the gallery code: no {EN['use_picture_instead']!r} on the text screen")
+    mark = job.log.mark("G5 setup gallery")
+    tap(b)
+    pick(job, "setup-gallery")
+    s, code, _ = check_screen(job, "setup-gallery")
+    setup_confirm(job, "setup-gallery", "gallery", mark, s, code)
+    remember(issuer, secret, account=account, origin="gallery")
+    clear_pictures(job)
+    # Shared image, as step 10.
+    issuer, account = "G5Shared", unique("g5-sh-")
+    secret = SECRET["SHA256"][:26] + "CCCCCC"
+    link = otpauth(issuer, account, secret)
+    job.used(issuer, account, link)
+    key(3)
+    mark = share(job, "kk5-shared.png", qr.png(link, size=480), "setup-share")
+    if mark is None:
+        raise SetupFailed("the shared code: the Files app did not share the picture with KeltKey")
+    s, code, _ = check_screen(job, "setup-share")
+    if code is None and s.has(text=EN["picture_no_qr"], pkg=p):
+        job.info("setup: KeltKey found no QR code in the first share; shared again")
+        ui.tap_text(s, text=EN["done"], pkg=p)
+        key(3)
+        mark = share(job, "kk5-shared2.png", qr.png(link, size=480), "setup-share-2") or mark
+        s, code, _ = check_screen(job, "setup-share-2")
+    setup_confirm(job, "setup-share", "shared", mark, s, code)
+    remember(issuer, secret, account=account, origin="shared")
+    # Link, as step 11.
+    issuer, account = "G5Link", unique("g5-ln-")
+    secret = SECRET["SHA1"][:26] + "EEEEEE"
+    link = otpauth(issuer, account, secret)
+    job.used(issuer, account, secret, link)
+    mark = send_link(job, link, "setup-link")
+    s, code, _ = check_screen(job, "setup-link")
+    setup_confirm(job, "setup-link", "link", mark, s, code)
+    remember(issuer, secret, account=account, origin="link")
+    # Imported link, as step 11's export.
+    acc = {"secret": SECRET["SHA256"][:26] + "EEEEEE", "name": unique("g5-lx-"), "issuer": "G5LinkExport"}
+    job.used(acc["name"], acc["issuer"], acc["secret"])
+    mark = send_link(job, qr.migration([acc]), "setup-export")
+    s = wait(is_import, 15, tag="setup-import") or dump()
+    if not is_import(s) or not tap_import(s, 1):
+        raise SetupFailed(f"the imported-link code: no import screen with one code ({screen_name(s)})")
+    ui.answer_prompt("setup-import-prompt", timeout=20)
+    s = wait(lambda s: s.has(text=P("import_done", 1, 1), pkg=p), 20, tag="setup-imported")
+    if s is None or not grep(lines_since(job, mark), r"TOTP: saved"):
+        raise SetupFailed("the imported-link code: the export was not imported")
+    ui.tap_text(s, text=EN["done"], pkg=p)
+    remember(acc["issuer"], acc["secret"], account=acc["name"], origin="imported-link")
+    back_to_list()
+    job.info("setup: one code each from the camera, the gallery, a shared image, a link and an imported link")
+    return 5
+
+
+def setup_links(job, count):
+    """count further link codes (G5Fill01 ...), so the Codes list is as long as in a whole run by step 17."""
+    for k in range(1, count + 1):
+        issuer, account = f"G5Fill{k:02d}", unique(f"g5-fill{k:02d}-")
+        secret = SECRET["typed"][:24] + "FFFFFF" + chr(ord("A") + k % 26) + "A"
+        link = otpauth(issuer, account, secret)
+        job.used(issuer, account, secret, link)
+        mark = send_link(job, link, f"setup-fill-{k:02d}")
+        s, code, _ = check_screen(job, f"setup-fill-{k:02d}")
+        setup_confirm(job, f"setup-fill-{k:02d}", f"link {issuer}", mark, s, code)
+        remember(issuer, secret, account=account, origin="link")
+    job.info(f"setup: {count} further link codes")
+
+
+def part_b(job):
+    """G5b's start state (steps 5-12): step 1's device state and typed codes."""
+    setup_device(job)
+    setup_typed(job)
+
+
+def part_c(job):
+    """G5c's start state (steps 13-16): step 1's device state; steps 13-16 read no earlier code."""
+    setup_device(job)
+
+
+# The Codes list's length by step 17 of a whole run: 244's last row is then off screen.
+CODES_BY_STEP_17 = 20
+
+
+def part_d(job):
+    """G5d's start state (steps 17-20): step 1's device state and typed codes, a code of each origin step 17 reads,
+    and link codes up to CODES_BY_STEP_17 codes."""
+    setup_device(job)
+    setup_typed(job)
+    made = 3 + setup_origins(job)
+    setup_links(job, CODES_BY_STEP_17 - made)
+
+
 def settled(fn):
     """The step after leftovers of the one before are gone: a biometric prompt still shown, the camera's picture."""
     def run(job):
@@ -2709,3 +2894,6 @@ STEPS = [
     Step(19, ["182", "183", "184"], "TOTP codes off and on; shares and links while off; Start view", fn=settled(step19)),
     Step(20, ["150"], "RTL pass of the Codes view, open rows, the check screen", depends=("1",), fn=settled(step20)),
 ]
+
+# The setup of each part after the first (emulator-checks-split M6); run.py runs it after the shared setup.
+PART_SETUP = {"b": part_b, "c": part_c, "d": part_d}

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""The combined report of emulator-checks.yml (emulator-checks R4.2, M15, T2), for the job report.
+"""The combined report of emulator-checks.yml (emulator-checks R4.2, M15, T2; emulator-checks-split M9, T5), for the
+job report.
 
-Usage: python3 .github/workflows/emulator-checks/report.py ‹folder›, where ‹folder› holds the result-‹group›-api‹n›
-artifacts, each with the report.json of one job (steps.py writes it).
+Usage: python3 .github/workflows/emulator-checks/report.py ‹folder›, where ‹folder› holds the result-‹job›-api‹n›
+artifacts, each with the report.json of one job (steps.py writes it); ‹job› is a group and its part, as in G5c, or a
+whole group, as in G1.
 
 Inputs (environment): MATRIX (the plan's matrix, JSON; empty when plan did not succeed), PLAN_RESULT (the result of
 the job plan), BUILD_RUN, BUILD_BRANCH, BUILD_SHA, GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_STEP_SUMMARY.
 
 It writes the summary to GITHUB_STEP_SUMMARY and to emulator-report/report.md, and the combined data to
-emulator-report/report.json: the build-apk run with its branch and commit, one line per job with its status and
-counts per result, every step that is not passed with its checks and reason, and the feasibility points. A job
+emulator-report/report.json: the build-apk run with its branch and commit, one line per job (a part of a split group
+is a job of its own, "G5c API 34") with its status and counts per result, every step that is not passed with its checks and reason, and the feasibility points. A job
 without a report shows as not reported, a job whose report still says running as not finished, and a job whose
 setup ran without the webauthn.io passkey (design M27) says so in its status. It exits 0 once the
 report is written. Python 3.8+ standard library only.
@@ -30,12 +32,13 @@ SHA = re.compile(r"[0-9a-f]{40}")
 
 
 def load(folder):
-    """{(group, api): report} of every report.json below folder; a file that cannot be read is skipped."""
+    """{(job, api): report} of every report.json below folder, job being group and part ("G5c", "G1"); a file that
+    cannot be read is skipped."""
     reports = {}
     for path in sorted(Path(folder).glob("**/report.json")):
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
-            reports[(str(report["group"]), int(report["api"]))] = report
+            reports[(str(report["group"]) + str(report.get("part") or ""), int(report["api"]))] = report
         except (OSError, ValueError, KeyError, TypeError):
             print(f"::warning::{path} is not a job report; skipped.")
     return reports
@@ -88,25 +91,27 @@ def summarise(matrix, reports, plan_result, build):
     lines += ["| Job | Status | " + " | ".join(RESULTS) + " |", "|---|---|" + "---:|" * len(RESULTS)]
     feasibility = []
     for job in matrix:
-        group, api = job["group"], int(job["api"])
-        report = reports.get((group, api))
+        group, part, api = job["group"], job.get("part") or "", int(job["api"])
+        name = group + part
+        report = reports.get((name, api))
         n = counts(report or {})
-        data["jobs"].append({"group": group, "api": api, "status": status(report), "counts": n})
-        lines.append(f"| {group} API {api} | {status(report)} | " + " | ".join(str(n[r]) for r in RESULTS) + " |")
+        data["jobs"].append({"job": name, "group": group, "part": part, "api": api, "status": status(report),
+                             "counts": n})
+        lines.append(f"| {name} API {api} | {status(report)} | " + " | ".join(str(n[r]) for r in RESULTS) + " |")
         for step in (report or {}).get("steps", []):
             if step.get("result") == "passed":
                 continue
-            entry = {"group": group, "api": api, "step": step.get("step"), "checks": step.get("checks", []),
-                     "result": step.get("result"), "reason": step.get("reason", "")}
+            entry = {"job": name, "group": group, "part": part, "api": api, "step": step.get("step"),
+                     "checks": step.get("checks", []), "result": step.get("result"), "reason": step.get("reason", "")}
             data["not_passed"].append(entry)
         for point, value in sorted(((report or {}).get("feasibility") or {}).items()):
             holds = "holds" if value.get("holds") else "fails"
-            feasibility.append(f"- {group} API {api}: {cell(point)} {holds}: {cell(value.get('evidence', ''))}")
+            feasibility.append(f"- {name} API {api}: {cell(point)} {holds}: {cell(value.get('evidence', ''))}")
     lines += ["", "### Steps that did not pass", ""]
     if data["not_passed"]:
         for e in data["not_passed"]:
             checks = ", ".join(str(c) for c in e["checks"]) or "no check"
-            lines.append(f"- {e['group']} API {e['api']} step {cell(e['step'])} ({cell(checks)}): {cell(e['result'])}: "
+            lines.append(f"- {e['job']} API {e['api']} step {cell(e['step'])} ({cell(checks)}): {cell(e['result'])}: "
                          f"{cell(e['reason'])}")
     else:
         lines.append("None.")
