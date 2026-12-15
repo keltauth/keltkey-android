@@ -9,7 +9,8 @@ three checkboxes ticked.
 three checkboxes ticked; the app code is the same at every later commit of the branch). 417, 418 and 419 passed; 416 is
 partly verified (G8 on API 37 did not get past its boot) and found an app defect of the picture reader (see 416).
 Commits named below are the runs' head commits; the branch was later rebased onto `main`, which changed their ids but
-not the harness (the harness of the branch head equals `2f68784`'s).
+not the harness. The harness of the branch head equals `2f68784`'s except for one later fix in `g3.py` (G3 step 19,
+`d0214e4`), which G3 on API 37 passed in [run 49511063580](https://github.com/keltauth/keltkey-android/actions/runs/49511063580) (see 416).
 
 - [ ] **416 — Every group on both API levels.** A dispatch with every box ticked. **Expected:** 16 emulator jobs (G3
   and G9 only on API 37) and the report run; every step is `passed` or has a named reason (`not on this API`,
@@ -45,6 +46,11 @@ not the harness (the harness of the branch head equals `2f68784`'s).
       800 random valid TOTP links at 480 px, 9 failed locally.
   - Feasibility: F1 (G9), F2 (G7 34, 37), F3 (G8 34), F4 and F5 (G5 34, 37), F6 (G4 37) and F9 (G3, G4, G5, G6 on 37)
     hold; F3 on API 37 held in the earlier runs (G8 37 below). F7 and F8 were settled in task 2.
+  - G3 step 19 fix after 49488317704 (`d0214e4`): the step's result variable `moved` hid the function `moved()`
+    that its effect check calls when the list still shows the row, so a missed quick swipe would have failed the step
+    with a Python error instead of the one recorded repeat. G3 on API 37 with the fix, [run
+    49511063580](https://github.com/keltauth/keltkey-android/actions/runs/49511063580) (BUILD_RUN 49035374205, 09:45–11:07
+    UTC): passed 21 of 21, F9 holds; no input was repeated, so the fixed path was not taken in that run.
   - Accepted limit (maintainer decision, design M30): G3 step 12's extra taps during a download, which must be
     ignored, are not proven to have arrived.
   - Runs before it on every box, each with what it found and the fix (harness commit, then the fix's commit):
