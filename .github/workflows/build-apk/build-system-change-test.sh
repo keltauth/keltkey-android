@@ -33,7 +33,7 @@ metadata_changed() { head_part; component org.example lib 1.0 lib-1.0.jar 3; tai
 metadata_removed() { head_part; tail_part; }
 # A test app's file (test-app-verification T2): its own entry org.example:app:1.0.
 probe=tools/test-apps/probe/gradle/verification-metadata.xml
-occupier=tools/test-apps/slot-occupier/gradle/verification-metadata.xml
+occupier=tools/test-apps/slots/gradle/verification-metadata.xml
 app_base() { head_part; component org.example app 1.0 app-1.0.jar 4; tail_part; }
 app_added() { head_part; component org.example app 1.0 app-1.0.jar 4; component org.example app 2.0 app-2.0.jar 5; tail_part; }
 app_changed() { head_part; component org.example app 1.0 app-1.0.jar 6; tail_part; }
@@ -67,7 +67,7 @@ change_app_added() { app_added > "$probe"; }
 change_app_checksum() { app_changed > "$probe"; }
 change_app_entry_removed() { metadata_removed > "$occupier"; }
 change_app_file_removed() { rm "$probe"; }
-change_app_new() { mkdir -p tools/test-apps/probe/gradle tools/test-apps/slot-occupier/gradle; app_base > "$probe"; app_base > "$occupier"; }
+change_app_new() { mkdir -p tools/test-apps/probe/gradle tools/test-apps/slots/gradle; app_base > "$probe"; app_base > "$occupier"; }
 change_app_new_trust_all() { change_app_new; app_trust_all > "$probe"; }
 change_root_added_app_changed() { change_added; change_app_checksum; }
 add_path() { mkdir -p "$(dirname "$change_path")"; echo change > "$change_path"; }
@@ -145,7 +145,7 @@ check_mode readme "$readme" pull_request person feature/x "$repository" normal f
 for path in gradle/libs.versions.toml gradle/verification-metadata.xml gradle/wrapper/gradle-wrapper.properties \
   app/build.gradle.kts settings.gradle.kts buildSrc/src/main/kotlin/Plugin.kt gradle.properties \
   tools/test-apps/probe/gradle.properties tools/test-apps/probe/gradle/verification-metadata.xml \
-  tools/test-apps/slot-occupier/settings.gradle.kts docs/scripts/update-verification-metadata.sh \
+  tools/test-apps/slots/settings.gradle.kts docs/scripts/update-verification-metadata.sh \
   docs/scripts/compare-verification-metadata.sh docs/scripts/aapt2-all-os.init.gradle.kts; do
   mode_path "${path//\//_}" "$path" strict true "build-system change: $path"
 done

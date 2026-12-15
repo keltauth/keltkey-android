@@ -190,7 +190,7 @@ jobs:
           path: |
             gradle/verification-metadata.xml
             tools/test-apps/probe/gradle/verification-metadata.xml
-            tools/test-apps/slot-occupier/gradle/verification-metadata.xml
+            tools/test-apps/slots/gradle/verification-metadata.xml
           if-no-files-found: error
           retention-days: 7
           overwrite: true

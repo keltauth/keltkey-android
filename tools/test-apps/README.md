@@ -10,7 +10,7 @@ are debug-signed and never published.
 | App | Folder | Application id | Device checks |
 |---|---|---|---|
 | Probe test app, label *Probe* | [`probe/`](probe/) | `app.keltkey.testapp.probe` | 319, 320, 321 (b), (c), 322, 324 (c), 334, 335, 401, 402 |
-| Slot occupier app, label *Slots* | [`slot-occupier/`](slot-occupier/) | `app.keltkey.testapp.slots` | 325 |
+| Slot occupier app, label *Slots* | [`slots/`](slots/) | `app.keltkey.testapp.slots` | 325 |
 
 ## Building and installing
 
@@ -23,8 +23,8 @@ same environment as the app (`ANDROID_HOME` or a `local.properties` in the test 
 ./gradlew -p tools/test-apps/probe assembleDebug
 adb install -r tools/test-apps/probe/app/build/outputs/apk/debug/app-debug.apk
 
-./gradlew -p tools/test-apps/slot-occupier assembleDebug
-adb install -r tools/test-apps/slot-occupier/app/build/outputs/apk/debug/app-debug.apk
+./gradlew -p tools/test-apps/slots assembleDebug
+adb install -r tools/test-apps/slots/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 **Copies.** The Gradle property `copy=‹n›` appends `.copy‹n›` to the application id and ` ‹n›` to the label
@@ -46,7 +46,7 @@ The test apps take their dependencies from the same repositories as the app, wit
 (dependency-verification M20), and are verified like the app (test-app-verification M1). The root
 `gradle/verification-metadata.xml` does not apply to a separate build, so each test app has its own file,
 [`probe/gradle/verification-metadata.xml`](probe/gradle/verification-metadata.xml) and
-[`slot-occupier/gradle/verification-metadata.xml`](slot-occupier/gradle/verification-metadata.xml), with the app's
+[`slots/gradle/verification-metadata.xml`](slots/gradle/verification-metadata.xml), with the app's
 rules: the same allowed head, only new entries, and aapt2 for Linux, macOS and Windows. As in the app's build, each
 test app's `settings.gradle.kts` fails a build whose verification mode is not strict, and its `gradle.properties` sets
 strict mode.

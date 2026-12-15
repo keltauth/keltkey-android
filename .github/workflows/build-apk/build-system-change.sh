@@ -73,7 +73,7 @@ refuse() {
 # The three metadata files (test-app-verification M1, T2): the app's build's and each test app's.
 metadata_files='gradle/verification-metadata.xml
 tools/test-apps/probe/gradle/verification-metadata.xml
-tools/test-apps/slot-occupier/gradle/verification-metadata.xml'
+tools/test-apps/slots/gradle/verification-metadata.xml'
 
 # compare_file PATH: compares PATH of the working tree with PATH of the base commit and sets any_refused or
 # any_accepted. A test app's file the base lacks is compared against the base's allowed head (the head of the base's
