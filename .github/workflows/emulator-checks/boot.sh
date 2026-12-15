@@ -70,7 +70,7 @@ adbr() {
     msg="$(cat "$err") $out"
     state=device
     if [ "$rc" -eq 0 ] && [ "$1" = shell ] && [ -z "$out" ]; then
-      state=$("$adb" get-state 2>&1 | tr -d '\r') || true
+      state=$("$adb" get-state 2>&1 | tr -d '\r' | tail -n 1) || true
     fi
     if [ "$rc" -eq 0 ] && [ "$state" = device ]; then
       rm -f "$err"
