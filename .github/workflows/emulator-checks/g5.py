@@ -2244,7 +2244,7 @@ def step16(job):
         d = wait(lambda s: s.has(text=EN["after_save_title"], pkg=p), 15, tag=f"16-{name}-saved") or dump()
         texts = kk.texts_of(d, p)
         if not private:
-            job.ok(not any("8443" in x or "www.example.com" in x for x in texts)
+            job.ok(not any("8443" in x or re.search(r"www\.example\.com", x) for x in texts)
                    and any(T("icon_offer_download_of", "example.com") in x for x in texts),
                    "307: no picture download from port 8443; only the domain and icon of example.com", seen=texts)
             ui.tap_text(d, text=EN["after_save_skip"], pkg=p)
