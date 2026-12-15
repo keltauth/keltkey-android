@@ -1,0 +1,52 @@
+name: cleanup-runs
+
+# Started by hand. Deletes finished runs of all workflows of this repository that have one of the selected outcomes
+# and are at least min_age_days old. Runs that have not finished are never deleted.
+on:
+  workflow_dispatch:
+    inputs:
+      succeeded:
+        description: Delete succeeded runs
+        type: boolean
+        default: false
+      aborted:
+        description: Delete aborted (cancelled) runs
+        type: boolean
+        default: true
+      failed:
+        description: Delete failed runs (every finished run that neither succeeded nor was aborted)
+        type: boolean
+        default: true
+      min_age_days:
+        description: Minimum age of a run in days
+        type: number
+        default: 2
+
+permissions: {}
+
+concurrency:
+  group: cleanup-runs
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: delete old runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/workflows/cleanup-runs
+      - name: Delete old workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DELETE_SUCCEEDED: ${{ inputs.succeeded }}
+          DELETE_ABORTED: ${{ inputs.aborted }}
+          DELETE_FAILED: ${{ inputs.failed }}
+          MIN_AGE_DAYS: ${{ inputs.min_age_days }}
+        run: .github/workflows/cleanup-runs/cleanup-runs.sh
