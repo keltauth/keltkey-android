@@ -1,6 +1,9 @@
 """G6 — Settings and Info: the steps of emulator-checks design §3, in order.
 
 Setup: Ready.
+
+Parts (emulator-checks-split M5, M6; plan.PARTS): G6a runs steps 1-2 and G6b steps 3-5, each after the setup alone:
+no step of the group reads another's state, so G6 has no PART_SETUP.
 """
 
 import re

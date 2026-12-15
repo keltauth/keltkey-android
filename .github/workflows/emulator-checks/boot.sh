@@ -51,23 +51,36 @@ cfg="$ANDROID_AVD_HOME/checks.avd/config.ini"
 
 adb="$ANDROID_HOME/platform-tools/adb"
 # Every adb call below goes through adbr (except the first wait for the device, which is itself the wait). On a
-# connection error ("device offline", "no devices/emulators found", "device '…' not found", "error: closed") it
+# connection error ("device offline", "no devices/emulators found", "device '…' not found", "error: closed"), and on a
+# shell call that exits 0 with no output while adb get-state does not answer "device" (emulator-checks-split T4), it
 # waits for the device (at most 60 s) and tries again, up to 3 tries in all, each retry logged; any other error ends
 # the script as before (set -e). Its output is adb's standard output; adb's error output goes to standard error.
 adbr() {
-  local try out rc err msg
+  local try out rc err msg state
   err=$(mktemp)
   for try in 1 2 3; do
     rc=0
     out=$("$adb" "$@" 2>"$err") || rc=$?
     msg="$(cat "$err") $out"
-    if [ "$rc" -eq 0 ] || ! grep -q -E "device offline|no devices/emulators found|device '.*' not found|error: closed" <<< "$msg"; then
-      [ "$rc" -eq 0 ] || cat "$err" >&2
+    state=device
+    if [ "$rc" -eq 0 ] && [ "$1" = shell ] && [ -z "$out" ]; then
+      state=$("$adb" get-state 2>&1 | tr -d '\r' | tail -n 1) || true
+    fi
+    if [ "$rc" -eq 0 ] && [ "$state" = device ]; then
+      rm -f "$err"
+      printf '%s\n' "$out"
+      return 0
+    fi
+    if [ "$rc" -eq 0 ]; then
+      echo "adbr: adb $* returned nothing while get-state answered ${state:-nothing} (try $try of 3)" >&2
+    elif grep -q -E "device offline|no devices/emulators found|device '.*' not found|error: closed" <<< "$msg"; then
+      echo "adbr: adb $* failed on try $try of 3 ($(tr '\n' ' ' <<< "$msg" | cut -c1-160))" >&2
+    else
+      cat "$err" >&2
       rm -f "$err"
       printf '%s\n' "$out"
       return "$rc"
     fi
-    echo "adbr: adb $* failed on try $try of 3 ($(tr '\n' ' ' <<< "$msg" | cut -c1-160))" >&2
     if [ "$try" -lt 3 ]; then
       echo "adbr: waiting for the device (at most 60 s), then try $((try + 1))" >&2
       timeout 60 "$adb" wait-for-device || true
@@ -102,7 +115,8 @@ for _ in $(seq 1 180); do
   if [ "$(adbr shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
   sleep 2
 done
-# adb may drop the connection right after the boot ("error: closed", "device offline"); adbr waits and retries.
+# adb may drop the connection right after the boot ("error: closed", "device offline", or a read that returns nothing
+# while the device is offline); adbr waits and retries.
 prop() {
   adbr shell getprop "$1"
 }

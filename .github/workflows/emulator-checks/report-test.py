@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests .github/workflows/emulator-checks/report.py (emulator-checks R4.2, M15, M21) with job reports in a temporary
-folder. Run from anywhere: python3 .github/workflows/emulator-checks/report-test.py
+"""Tests .github/workflows/emulator-checks/report.py (emulator-checks R4.2, M15, M21; emulator-checks-split M9, T5:
+one line per part) with job reports in a temporary folder. Run from anywhere: python3 .github/workflows/emulator-checks/report-test.py
 """
 
 import contextlib
@@ -29,8 +29,8 @@ def step(number, checks, result, reason=""):
             "observations": []}
 
 
-def job(group, api, status="finished", steps=(), setup=("passed", ""), feasibility=None):
-    return {"group": group, "api": api, "build_run": BUILD["id"], "status": status,
+def job(group, api, status="finished", steps=(), setup=("passed", ""), feasibility=None, part=""):
+    return {"group": group, "part": part, "api": api, "build_run": BUILD["id"], "status": status,
             "setup": {"result": setup[0], "reason": setup[1]}, "feasibility": feasibility or {}, "steps": list(steps)}
 
 
@@ -112,6 +112,53 @@ class SummariseTest(unittest.TestCase):
         self.assertEqual([("G1", 34), ("G2", 34), ("G5", 37), ("G6", 37), ("G8", 34)],
                          [(j["group"], j["api"]) for j in self.data["jobs"]])
         self.assertEqual(report.NO_REPORT, self.data["jobs"][4]["status"])
+
+
+G5A_34 = job("G5", 34, part="a", steps=[step("1", ["408", "134"], "passed"), step("4", ["142"], "passed")])
+G5B_34 = job("G5", 34, part="b", steps=[step("5", ["130"], "passed"),
+                                        step("9", ["154", "156", "140"], "failed", "expected the picked valid code")],
+             feasibility={"F4": {"holds": True, "evidence": "scanned"}})
+PART_MATRIX = [{"group": "G1", "part": "", "api": 34, "steps": "all"},
+               {"group": "G5", "part": "a", "api": 34, "steps": "1–4"},
+               {"group": "G5", "part": "b", "api": 34, "steps": "5–12"},
+               {"group": "G5", "part": "c", "api": 34, "steps": "13–16"}]
+PART_REPORTS = {("G1", 34): G1_34, ("G5a", 34): G5A_34, ("G5b", 34): G5B_34}
+
+
+class PartsTest(unittest.TestCase):
+
+    def setUp(self):
+        self.text, self.data = report.summarise(PART_MATRIX, PART_REPORTS, "success", BUILD)
+
+    def test_one_line_per_part(self):
+        rows = [ln for ln in self.text.splitlines() if ln.startswith("| G")]
+        self.assertEqual(["| G1 API 34", "| G5a API 34", "| G5b API 34", "| G5c API 34"],
+                         [ln.split(" | ")[0] for ln in rows])
+        self.assertIn("| G5a API 34 | finished | 2 | 0 | 0 | 0 | 0 | 0 | 0 |", self.text)
+        self.assertIn("| G5b API 34 | finished | 1 | 0 | 1 | 0 | 0 | 0 | 0 |", self.text)
+
+    def test_missing_part_has_no_report(self):
+        self.assertIn(f"| G5c API 34 | {report.NO_REPORT} | 0 | 0 | 0 | 0 | 0 | 0 | 0 |", self.text)
+
+    def test_not_passed_with_the_part(self):
+        self.assertIn("- G5b API 34 step 9 (154, 156, 140): failed: expected the picked valid code", self.text)
+        entry = [e for e in self.data["not_passed"] if e["step"] == "9"][0]
+        self.assertEqual(("G5b", "G5", "b", 34), (entry["job"], entry["group"], entry["part"], entry["api"]))
+        self.assertIn("- G5b API 34: F4 holds: scanned", self.text)
+
+    def test_data_jobs_carry_job_and_part(self):
+        self.assertEqual([("G1", "G1", ""), ("G5a", "G5", "a"), ("G5b", "G5", "b"), ("G5c", "G5", "c")],
+                         [(j["job"], j["group"], j["part"]) for j in self.data["jobs"]])
+
+    def test_load_two_parts_of_one_group(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, rep in (("G5a", G5A_34), ("G5b", G5B_34), ("G1", G1_34)):
+                path = Path(folder, f"result-{name}-api34", "report.json")
+                path.parent.mkdir()
+                path.write_text(json.dumps(rep))
+            loaded = report.load(folder)
+        self.assertEqual({("G1", 34), ("G5a", 34), ("G5b", 34)}, set(loaded))
+        self.assertEqual("5", loaded[("G5b", 34)]["steps"][0]["step"])
 
 
 class OtherRunsTest(unittest.TestCase):

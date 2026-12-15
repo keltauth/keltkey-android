@@ -1,9 +1,10 @@
 name: emulator-checks
 
-# The emulator suite of KeltKey's device checks (emulator-checks M1-M4, M13-M16, T1-T8): the ticked groups of
-# .kiro/specs/emulator-checks/design.md §3 on the ticked API levels, one job per group and API level with its own
-# emulator, all in parallel, with the APKs of the build-apk run BUILD_RUN; a last job combines the jobs' reports.
-# Started by hand only (M2). No secret, no variable; the scripts are in .github/workflows/emulator-checks/ (T8).
+# The emulator suite of KeltKey's device checks (emulator-checks M1-M4, M14-M16, T1-T8; emulator-checks-split M4-M9):
+# the ticked groups of .kiro/specs/emulator-checks/design.md §3 on the ticked API levels, one job per group, or per
+# part of a split group, and API level, each with its own emulator, shortest first, with the APKs of the build-apk run
+# BUILD_RUN; a last job combines the jobs' reports. Started by hand only (emulator-checks M2). No secret, no variable;
+# the scripts are in .github/workflows/emulator-checks/ (emulator-checks T8).
 on:
   workflow_dispatch:
     inputs:
@@ -59,8 +60,9 @@ on:
 permissions: {}
 
 jobs:
-  # The inputs and the build-apk run they name become the matrix, or a refusal with its reason (R1.3). Inputs only
-  # through env:.
+  # The inputs and the build-apk run they name become the matrix, or a refusal with its reason (emulator-checks R1.3).
+  # A ticked group gives all its parts (emulator-checks-split M7), listed shortest first (M8). Inputs only through
+  # env:.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -96,8 +98,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/workflows/emulator-checks/plan.py
 
-  # D, N, R and I from the build-apk run, and the test apps built with strict dependency verification (M19, T11),
-  # once for every emulator job.
+  # D, N, R and I and the test apps (artifact keltkey-test-apps) from the build-apk run, once for every emulator job;
+  # nothing is built (emulator-checks-split M1, T1).
   apks:
     needs: plan
     if: needs.plan.outputs.count != '0'
@@ -107,36 +109,17 @@ jobs:
       contents: read
       actions: read
     env:
-      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager; aapt2 reads each APK's package
       APKS: _apks
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with:
-          distribution: temurin
-          java-version: 25
-
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
-
-      # basic: the open-source cache on the GitHub Actions cache, as in build-apk.yml.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
-        with:
-          cache-provider: basic
-
-      - name: Download D, N, R and I
+      - name: Download D, N, R, I and the test apps
         env:
           BUILD_RUN: ${{ inputs.BUILD_RUN }}
           GH_TOKEN: ${{ github.token }}
         run: .github/workflows/emulator-checks/apks.sh
-
-      - name: Build the test apps
-        run: .github/workflows/emulator-checks/test-apps.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -148,11 +131,12 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  # One job per group and API level (M13, R2.1), each on a fresh emulator with the shared setup (M16, R2.2).
+  # One job per whole group or part (G3a, G5c, ...) and API level, in the plan's order (emulator-checks-split M5, M8,
+  # M9), each on a fresh emulator with the shared setup (emulator-checks M16, R2.2) and the part's own setup (M6).
   run:
     needs: [plan, apks]
     if: needs.plan.outputs.count != '0'
-    name: ${{ matrix.group }} API ${{ matrix.api }}
+    name: ${{ matrix.group }}${{ matrix.part }} API ${{ matrix.api }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -162,6 +146,7 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       GROUP: ${{ matrix.group }}
+      PART: ${{ matrix.part }}
       API: ${{ matrix.api }}
       BUILD_RUN: ${{ inputs.BUILD_RUN }}
       APKS: _apks
@@ -193,7 +178,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: evidence-${{ matrix.group }}-api${{ matrix.api }}
+          name: evidence-${{ matrix.group }}${{ matrix.part }}-api${{ matrix.api }}
           path: _evidence
           if-no-files-found: warn
 
@@ -201,7 +186,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: result-${{ matrix.group }}-api${{ matrix.api }}
+          name: result-${{ matrix.group }}${{ matrix.part }}-api${{ matrix.api }}
           path: _evidence/report.json
           retention-days: 1
           if-no-files-found: ignore

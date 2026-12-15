@@ -51,7 +51,7 @@ def P(name, n, *args):
     return norm(kk.fmt(PLURALS[name]["one" if n == 1 else "other"], *args))
 
 
-def label(name="probe"):
+def label(name="probe-1"):
     return kk.label(name)
 
 
@@ -75,7 +75,7 @@ def probe_lines(mark):
     return [ln.split("KeltKeyProbe", 1)[-1].lstrip(" :") for ln in STATE["job"].log.lines(mark, tag="KeltKeyProbe")]
 
 
-def ask(job, rp_ids, tag, name="probe", button="One after another", origin="", count=None):
+def ask(job, rp_ids, tag, name="probe-1", button="One after another", origin="", count=None):
     """The probe's button with rp_ids (and origin); (its result lines, whether a pop-up showed over it)."""
     p = kk.pkg(name)
     s = kk.probe_start(job, p, pi(), rp_ids, button, origin, tag=tag)
@@ -120,7 +120,7 @@ def results(lines):
     return out
 
 
-def notification(name="probe"):
+def notification(name="probe-1"):
     tag = "app:" + kk.pkg(name)
     ns = [n for n in kk.notifications(pi()) if n["tag"] == tag]
     return ns[0] if ns else None
@@ -192,11 +192,11 @@ def shade_alerted(tag):
     return bell
 
 
-def dialog_title(name="probe"):
+def dialog_title(name="probe-1"):
     return T("app_check_dialog_title", label(name))
 
 
-def dialog_shown(s, name="probe"):
+def dialog_shown(s, name="probe-1"):
     return s.has(text=dialog_title(name), pkg=pi())
 
 
@@ -212,7 +212,7 @@ def warm():
     time.sleep(1)
 
 
-def open_check(job, tag, name="probe", via="action", warmed=False):
+def open_check(job, tag, name="probe-1", via="action", warmed=False):
     """Opens the Check dialog from name's notification in the shade (its Check button, or its body); the screen.
     I's process runs past its notice first: in a new process the notice comes first and KeltKey drops the Check
     ("AppCheck: Check dropped (insecure notice)")."""
@@ -338,7 +338,7 @@ def drive(job, tag, end_line, cancel_download=False, answer_prompt=True, timeout
             seen["messages"] += msg
             tap(ok)
             continue
-        other = [n for n in s.nodes if n.pkg not in (p, kk.SYSTEMUI, kk.pkg("probe"), kk.pkg("probe-2"), "")]
+        other = [n for n in s.nodes if n.pkg not in (p, kk.SYSTEMUI, kk.pkg("probe-1"), kk.pkg("probe-2"), "")]
         if other:
             if k <= 10:
                 capture(f"{tag}-sheet-{k:02d}")
@@ -372,21 +372,21 @@ def drive(job, tag, end_line, cancel_download=False, answer_prompt=True, timeout
 
 def create(job, rp, tag, origin="", credential_id="", **kw):
     """The probe's Create with excludeCredentials for rp; what drive() saw, plus the log lines of KeltKey."""
-    s = kk.probe_start(job, kk.pkg("probe"), pi(), [rp], "Create with excludeCredentials", origin, rp, credential_id,
+    s = kk.probe_start(job, kk.pkg("probe-1"), pi(), [rp], "Create with excludeCredentials", origin, rp, credential_id,
                        tag=tag)
     job.require(s is not None, f"{tag}: the probe's Create button")
     STATE["mark"] = job.log.mark(f"{tag} create")
-    ui.tap_text(s, regex=r"(?i)^create with excludeCredentials$", pkg=kk.pkg("probe"))
+    ui.tap_text(s, regex=r"(?i)^create with excludeCredentials$", pkg=kk.pkg("probe-1"))
     seen = drive(job, tag, rf"^create {re.escape(rp)}: ", **kw)
     seen["kk"] = job.log.lines(STATE["mark"])
     return seen
 
 
 def sign_in(job, rp, tag, origin="", **kw):
-    s = kk.probe_start(job, kk.pkg("probe"), pi(), [rp], "Sign in with the sheet", origin, tag=tag)
+    s = kk.probe_start(job, kk.pkg("probe-1"), pi(), [rp], "Sign in with the sheet", origin, tag=tag)
     job.require(s is not None, f"{tag}: the probe's Sign in button")
     STATE["mark"] = job.log.mark(f"{tag} sign-in")
-    ui.tap_text(s, regex=r"(?i)^sign in with the sheet$", pkg=kk.pkg("probe"))
+    ui.tap_text(s, regex=r"(?i)^sign in with the sheet$", pkg=kk.pkg("probe-1"))
     seen = drive(job, tag, rf"^sign-in {re.escape(rp)}: ", **kw)
     seen["kk"] = job.log.lines(STATE["mark"])
     return seen
@@ -425,8 +425,8 @@ def step1(job):
     for rp in rps:
         job.ok(r.get(rp) == "hasCredentialResults=false", f"{rp} ({'held' if rp in HELD else 'unheld'}): {r.get(rp)!r}")
     s = dump()
-    other = sorted({n.pkg for n in s.nodes if n.pkg not in (kk.pkg("probe"), kk.SYSTEMUI, "")})
-    job.ok(ui.top_package() == kk.pkg("probe") and not other, f"no sheet: {ui.top_package()} in front ({other})")
+    other = sorted({n.pkg for n in s.nodes if n.pkg not in (kk.pkg("probe-1"), kk.SYSTEMUI, "")})
+    job.ok(ui.top_package() == kk.pkg("probe-1") and not other, f"no sheet: {ui.top_package()} in front ({other})")
     if job.api != 37:
         job.info("API 34: KeltKey holds no passkey, so only the unheld rpId is asked (319 (b))")
 
@@ -441,23 +441,23 @@ def step2(job):
     four_sites(job)
     p = pi()
     mark = job.log.mark("2 start")
-    note1 = notified(job, "probe", 1, "after step 1's request for a held site")
+    note1 = notified(job, "probe-1", 1, "after step 1's request for a held site")
     icon1 = note1["icon"] if note1 else ""
     lines, popup = ask(job, [HELD[1]], "2-second")
-    note = notified(job, "probe", 2, "a second site")
+    note = notified(job, "probe-1", 2, "a second site")
     job.ok(popup or shade_alerted("2-second-alerted"), "the request alerts: a pop-up over the probe, or the shade's "
                                                        "Alerted bell", seen="neither")
     job.ok(note is not None and note["icon"] != icon1, f"from 2 sites another small icon ({icon1!r} -> "
                                                         f"{note['icon'] if note else None!r})")
     lines, popup = ask(job, [HELD[1]], "2-repeat")
-    notified(job, "probe", 2, "a repeat for a counted site")
+    notified(job, "probe-1", 2, "a repeat for a counted site")
     job.ok(popup or shade_alerted("2-repeat-alerted"), "the repeat alerts too", seen="no pop-up, no Alerted bell")
     lines, popup = ask(job, [UNHELD], "2-unheld")
-    notified(job, "probe", 2, "an unheld site")
+    notified(job, "probe-1", 2, "an unheld site")
     job.ok(not popup, "an unheld site posts nothing")
     lines, popup = ask(job, [HELD[0]], "2-copy", name="probe-2")
     notified(job, "probe-2", 1, f"the second copy {label('probe-2')!r}")
-    notified(job, "probe", 2, "the first copy's notification")
+    notified(job, "probe-1", 2, "the first copy's notification")
     job.ok(popup or shade_alerted("2-copy-alerted"), "the second copy's request alerts",
            seen="no pop-up, no Alerted bell")
     imp = set_alerting(job, False, "2-silent")
@@ -466,7 +466,7 @@ def step2(job):
     ui.press_keys(3)
     imp2 = channel_importance()
     lines, popup = ask(job, [HELD[2]], "2-silenced")
-    notified(job, "probe", 3, "a third site with the channel silenced")
+    notified(job, "probe-1", 3, "a third site with the channel silenced")
     job.ok(imp2 == imp and not popup, f"after a restart of KeltKey the channel stays silent (importance {imp2}, "
                                       f"pop-up {popup})")
     imp = set_alerting(job, True, "2-alerting")
@@ -490,7 +490,7 @@ def step3(job):
            f"3 sites: the hint, no warning ({dialog_sites(s)})")
     close_dialog("back")
     ask(job, [HELD[3]], "3-fourth")
-    notified(job, "probe", 4, "a fourth site")
+    notified(job, "probe-1", 4, "a fourth site")
     s = open_check(job, "3-four")
     job.require(s is not None, "the dialog with 4 sites")
     warning = P("app_check_dialog_warning", 4, label(), 4)
@@ -502,7 +502,7 @@ def step3(job):
     job.ok(notification() is None, "Reject: the notification is gone")
     ask(job, HELD, "3-burst", button="Burst")
     time.sleep(3)
-    notified(job, "probe", 4, "after a burst of 4 requests")
+    notified(job, "probe-1", 4, "after a burst of 4 requests")
 
 
 def step4(job):
@@ -531,7 +531,7 @@ def step4(job):
     ask(job, [HELD[0]], "4-pending")
     n_left = len(unavailable)
     left = notification()
-    job.ok(left is not None and norm(left["text"]) == count_text("probe", n_left),
+    job.ok(left is not None and norm(left["text"]) == count_text("probe-1", n_left),
            f"the refused site left the list; the next request counts the {n_left} sites still pending",
            seen=left["text"] if left else "no notification")
     ask(job, HELD, "4-again")
@@ -553,7 +553,7 @@ def step4(job):
         time.sleep(3)
     ui.press_keys(3)
     ask(job, [HELD[0]], "4-offline-pending")
-    notified(job, "probe", 4, "offline the sites stay pending: the next request counts all 4")
+    notified(job, "probe-1", 4, "offline the sites stay pending: the next request counts all 4")
     ui.press_keys(3)
     for extra in (f"--es app.keltkey.extra.CHECK_TOKEN forged-{kk.RUN_ID}", ""):
         sh(f"am start -n {p}/{kk.MAIN} -a app.keltkey.action.APP_CHECK {extra}")
@@ -595,10 +595,10 @@ def step5(job):
     p = pi()
     note = notification()
     job.require(note is not None, "the probe's pending notification (step 4)")
-    n = int(re.search(r"(\d+)", note["text"]).group(1))
-    job.ok(swipe_away(job, "probe", "5-swipe"), "a swipe removes the notification")
+    n = int(re.search(r"(\d+)", norm(note["text"]).replace(label(), "")).group(1))   # the label holds a number too
+    job.ok(swipe_away(job, "probe-1", "5-swipe"), "a swipe removes the notification")
     lines, popup = ask(job, [HELD[0]], "5-return")
-    notified(job, "probe", n, "the next request brings it back with N unchanged")
+    notified(job, "probe-1", n, "the next request brings it back with N unchanged")
     job.ok(popup or shade_alerted("5-return-alerted"), "it alerts: a pop-up, or the shade's Alerted bell",
            seen="neither")
     for how in ("back", "outside"):
@@ -610,7 +610,7 @@ def step5(job):
         close_dialog(how)
         ask(job, [HELD[0]], f"5-{how}-again")
         note = notification()
-        job.ok(note is not None and norm(note["text"]) == count_text("probe", len(before)),
+        job.ok(note is not None and norm(note["text"]) == count_text("probe-1", len(before)),
                f"{how} changes nothing: the next request counts the dialog's {len(before)} sites",
                seen=note["text"] if note else "no notification")
     s = open_check(job, "5-reject")
@@ -620,7 +620,7 @@ def step5(job):
     ui.press_keys(3)
     job.ok(notification() is None, "Reject clears the listed sites")
     lines, popup = ask(job, [HELD[1]], "5-after-reject")
-    notified(job, "probe", 1, "the next request starts again at 1")
+    notified(job, "probe-1", 1, "the next request starts again at 1")
     job.ok(popup or shade_alerted("5-after-reject-alerted"), "it alerts: a pop-up, or the shade's Alerted bell",
            seen="neither")
 
@@ -631,10 +631,10 @@ def step6(job):
     p = pi()
     job.require(notification() is not None, "one pending site (step 5)")
     warm()                                  # before the 15 s start: the dialog must open before the request
-    s = kk.probe_start(job, kk.pkg("probe"), p, [HELD[2]], "After 15 s", tag="6")
+    s = kk.probe_start(job, kk.pkg("probe-1"), p, [HELD[2]], "After 15 s", tag="6")
     job.require(s is not None, "the probe's After 15 s")
     mark = job.log.mark("6 delayed")
-    ui.tap_text(s, regex=r"(?i)^after 15 s$", pkg=kk.pkg("probe"))
+    ui.tap_text(s, regex=r"(?i)^after 15 s$", pkg=kk.pkg("probe-1"))
     tapped = time.time()
 
     def answered():
@@ -665,12 +665,12 @@ def step6(job):
     job.ok(dialog_shown(s) and dialog_sites(s) == before, f"the open dialog keeps listing {before} "
                                                           f"({dialog_sites(s)}; probe {probe_lines(mark)})")
     note = notification()
-    job.ok(note is not None and norm(note["text"]) == count_text("probe", 2), f"the new site posts the notification "
+    job.ok(note is not None and norm(note["text"]) == count_text("probe-1", 2), f"the new site posts the notification "
                                                                              f"again: {note['text'] if note else None!r}")
     job.ok(popup or shade_alerted("6-alerted"), "it alerts over the dialog: a pop-up, or the shade's Alerted bell",
            seen="neither")
     s2 = shade("6-shade")
-    ns = in_shade(s2, "probe")
+    ns = in_shade(s2, "probe-1")
     if ns:
         tap(ns[0])
         time.sleep(2)
@@ -681,7 +681,7 @@ def step6(job):
     ui.tap_text(s, text=EN["reject"], pkg=p)
     time.sleep(2)
     ui.press_keys(3)
-    notified(job, "probe", 1, "Reject acts only on the listed site; the new one stays pending")
+    notified(job, "probe-1", 1, "Reject acts only on the listed site; the new one stays pending")
     s = open_check(job, "6-pending")
     job.ok(s is not None and dialog_sites(s) == [HELD[2]], f"the pending site is {dialog_sites(s) if s else None}")
     if s is not None:
@@ -699,7 +699,7 @@ def step7(job):
     job.ok(results(lines).get(HELD[0]) == "hasCredentialResults=false", f"no result: {lines}")
     job.ok(dump().first(pkg="com.google.android.gms") is None, "no sheet")
     posts = browser_posts()
-    want = T("error_untrusted_browser", kk.pkg("probe"))
+    want = T("error_untrusted_browser", kk.pkg("probe-1"))
     job.ok(len(posts) == before + 1 and norm(posts[-1]["text"]) == want if posts else False,
            f"one notification: {[x['text'] for x in posts]} (expected {want!r})")
     job.ok(bool(posts) and not posts[-1]["actions"], f"no button ({posts[-1]['actions'] if posts else None})")
@@ -747,7 +747,7 @@ def step8(job):
     rows = passkey_rows()
     posts = len(kk.notifications(pi()))
     seen = create(job, HELD[0], "8", origin=ORIGIN, timeout=45)
-    want = T("error_untrusted_browser", kk.pkg("probe"))
+    want = T("error_untrusted_browser", kk.pkg("probe-1"))
     job.ok(want in seen["messages"], f"KeltKey shows {want!r} ({seen['messages']})")
     job.ok(not seen["prompts"], f"before any prompt ({seen['prompts']})")
     job.ok(any(re.match(rf"create {re.escape(HELD[0])}: error", ln) for ln in seen["lines"]), f"probe: {seen['lines']}")
@@ -775,7 +775,7 @@ def step9(job):
         job.ok(seen["prompts"][:1] == [want], f"{what}: the prompt {seen['prompts']} ({want!r})")
         job.ok(seen["downloading"] or grep(seen["kk"], r"DAL: "), f"{what}: after the prompt the list downloads "
                                                                 f"({short(grep(seen['kk'], r'DAL: ')[:1])})")
-        refusal = T("error_app_not_linked", kk.pkg("probe"), rp)
+        refusal = T("error_app_not_linked", kk.pkg("probe-1"), rp)
         job.ok(refusal in seen["messages"], f"{what}: refused with {refusal!r} ({seen['messages']})")
         job.ok(bool(grep(seen["kk"], r"Authenticator: key of an unfinished registration deleted")),
                f"{what}: the generated key is deleted ({short(grep(seen['kk'], r'Authenticator: ')[:3])})")
@@ -816,8 +816,7 @@ def step10(job):
 
 
 def occupiers():
-    return sorted((n for n in kk.apks() if n == "slots" or n.startswith("slots-")),
-                  key=lambda n: int(n.split("-")[1]) if "-" in n else 1)
+    return sorted((n for n in kk.apks() if n.startswith("slots-")), key=lambda n: int(n.split("-")[1]))
 
 
 def select_tee(job, p, field, ups):
