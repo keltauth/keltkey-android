@@ -22,13 +22,24 @@ gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" \
   --jq '"build-apk run \(.id): \(.event) on \(.head_branch) at \(.head_sha), \(.conclusion)"' | tee "$APKS/apks.txt"
 echo "aapt2: build-tools $BUILD_TOOLS_VERSION of the runner image" | tee -a "$APKS/apks.txt"
 
-# download ‹artifact›: unpacks the artifact of $BUILD_RUN into $APKS/‹artifact› and prints its id.
+# download ‹artifact›: unpacks the artifact of $BUILD_RUN into $APKS/‹artifact› and prints its id. It runs inside
+# $(…), where set -e does not end the script, so it checks each command itself: a failed gh api or unzip ends it with
+# an error that names the artifact, the run and the command's message, and the caller's assignment then ends the
+# script (emulator-image-cache T4).
 download() {
-  local artifact=$1 id
-  id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/artifacts?name=$artifact" --jq '.artifacts[0].id')
-  gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$APKS/$artifact.zip"
-  unzip -o -q "$APKS/$artifact.zip" -d "$APKS/$artifact"
-  rm "$APKS/$artifact.zip"
+  local artifact=$1 id err
+  err=$(mktemp)
+  # failed ‹what›: the error, on standard error, because standard output is the id.
+  failed() {
+    echo "::error::$artifact of build-apk run $BUILD_RUN: $1 failed: $(tr '\n' ' ' < "$err" | cut -c1-300)" >&2
+    exit 1
+  }
+  id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/artifacts?name=$artifact" --jq '.artifacts[0].id' 2>"$err") \
+    || failed "gh api (the artifact's id)"
+  gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$APKS/$artifact.zip" 2>"$err" \
+    || failed "gh api (the artifact $id's zip)"
+  unzip -o -q "$APKS/$artifact.zip" -d "$APKS/$artifact" > "$err" 2>&1 || failed "unzip of artifact $id"
+  rm "$APKS/$artifact.zip" "$err"
   echo "$id"
 }
 
