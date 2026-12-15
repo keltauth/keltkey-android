@@ -6,7 +6,7 @@ Related: [design](design.md) ("M*n*", "T*n*") · [spec conventions](../../steeri
 
 KeltKey's device checks are run by hand on a phone, or on emulators in GitHub Actions from throw-away branches whose
 workflow and scripts were written anew each time. After this change, one workflow on `main`,
-`.github/workflows/emulator-checks.yml`, runs a fixed suite of 152 checks of `TESTS.md` on emulators. It is started by
+`.github/workflows/emulator-checks.yml`, runs a fixed suite of 153 checks of `TESTS.md` on emulators. It is started by
 hand, runs the groups and Android versions ticked at the start, each group in its own job, and ends with one combined
 report.
 
@@ -23,7 +23,8 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 - **Group:** one of G1–G9 (design §3), a fixed sequence of steps that run on one emulator.
 - **Job:** one group on one API level, with its own emulator.
 - **Setup:** the steps that bring a fresh emulator into a group's start state, without assertions.
-- **Step result:** `passed`, `failed`, `blocked` (an earlier step it depends on failed), `not feasible` (a feasibility
+- **Step result:** `passed`, `known behaviour` (the step deviated only where the Android version behaves as its reason
+  names, not the app), `failed`, `blocked` (an earlier step it depends on failed), `not feasible` (a feasibility
   point of design §5 failed), `site unavailable` (webauthn.io or another test site did not answer), `not on this API`.
 
 ## Requirements
@@ -44,7 +45,7 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 2. Every job SHALL boot a fresh emulator and run the shared setup with its group's options, whatever else is ticked.
 3. A failed setup SHALL end the job with the result *setup failed* and no step results.
 
-### Requirement 3: The checks (M4–M12)
+### Requirement 3: The checks (M4–M12, M27)
 
 1. Each group SHALL run its steps of design §3 in order; a failed step SHALL not stop the group, and steps that
    depend on it SHALL be `blocked`.
@@ -52,6 +53,8 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 3. Texts SHALL be checked in English, except the RTL pass and check 122; each screen a group visits SHALL also be
    checked once in a right-to-left language for the positions of menus and controls.
 4. A step that needs a test site SHALL report `site unavailable` instead of `failed` when the site does not answer.
+   When webauthn.io does not answer during the setup, the setup SHALL go on without its webauthn.io passkeys, the
+   job's report SHALL say so, and the steps that need such a passkey SHALL report `site unavailable` (M27).
 5. TalkBack's spoken text SHALL be read from logcat; if feasibility point F1 fails, the TalkBack steps SHALL be
    `not feasible`.
 6. Each job SHALL check at its end that its process logs hold none of the account names, issuers, secrets and links
