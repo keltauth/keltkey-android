@@ -40,7 +40,13 @@ KeltKey asks you to confirm this on its Welcome page before it adds any passkey 
 
 ## Getting KeltKey
 
-KeltKey is being tested on Google Play and is not yet available to everyone. A way to join the test is coming soon. You will then install KeltKey from Google Play, and updates come from Google Play as for any other app.
+KeltKey is being tested on Google Play and is not yet available to everyone. To join the test, you need a Google account, the one you use on your phone:
+
+1. **Join the test group** [keltkey-testers](https://groups.google.com/g/keltkey-testers) (keltkey-testers@googlegroups.com) on Google Groups.
+2. **Join the test** at [play.google.com/apps/testing/app.keltkey](https://play.google.com/apps/testing/app.keltkey) and tap *Become a tester*.
+3. **Install KeltKey** from [Google Play](https://play.google.com/store/apps/details?id=app.keltkey). It can take a few minutes after joining until Google Play offers it.
+
+Updates then come from Google Play as for any other app. Please stay in the test for at least 14 days: Google Play publishes KeltKey for everyone only after enough testers have taken part that long. To report a problem or give feedback, open an [issue on GitHub](https://github.com/keltauth/keltkey-android/issues).
 
 ## Setting up
 
