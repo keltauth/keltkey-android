@@ -1440,14 +1440,35 @@ def message_screen(job, mark, want, tag, button):
     return s
 
 
-# Check 156, static sub-check (maintainer decision 2026-12-15): the picture of otpauth://totp/G5Bad:g5-b-2957a0?secret=1
-# that failed in run 49421034010 (G5 API 34), committed as qr-zxing-miss.png. KeltKey must answer qr_invalid_code
-# ("cannot use"); it answers picture_no_qr, because ZXing core 3.5.4's QRCodeReader with HybridBinarizer and
-# TRY_HARDER, as QrImageReader uses it, misses this valid code (FormatException), while ZXing's Decoder on the same
-# matrix, zxing-cpp and ZXing with PURE_BARCODE read it. The sub-check stays, and fails, until the app is fixed.
-ZXING_MISS_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr-zxing-miss.png")
-ZXING_MISS_SHA256 = "7dac50cf2dc95f293d632ab6e9b4dfd5db03ccd3f4036290e0a9e9f4676dfc1c"
-ZXING_MISS_TEXT = "otpauth://totp/G5Bad:g5-b-2957a0?secret=1"
+# Two static sub-checks (maintainer decision 2026-12-15), each a committed picture that KeltKey's still-picture
+# reader cannot read although the QR code is valid: ZXing core 3.5.4's QRCodeReader with HybridBinarizer and
+# TRY_HARDER, as QrImageReader uses it, misses them, while ZXing's Decoder on the same matrix and ZXing with
+# PURE_BARCODE (and zxing-cpp for the first) read them. They stay, and fail, until the app is fixed.
+# 156: the refused code that failed in run 49421034010 (G5 API 34): ZXing throws FormatException, so KeltKey answers
+#      picture_no_qr instead of qr_invalid_code ("cannot use").
+# 154: a valid TOTP code (the QR of ZXING_MISS_154's link, qr.png size 480): ZXing throws NotFoundException, so KeltKey
+#      answers picture_no_qr instead of opening the check screen with oathtool's code.
+HERE = os.path.dirname(os.path.abspath(__file__))
+ZXING_MISS_156 = (os.path.join(HERE, "qr-zxing-miss-156.png"),
+                  "7dac50cf2dc95f293d632ab6e9b4dfd5db03ccd3f4036290e0a9e9f4676dfc1c",
+                  "otpauth://totp/G5Bad:g5-b-2957a0?secret=1")
+ZXING_MISS_154_SECRET = "4QPQ7O7QCMD4LUJB734QBEHLPJDT3CUQ"
+ZXING_MISS_154 = (os.path.join(HERE, "qr-zxing-miss-154.png"),
+                  "5d4d0d8756f761e86f40cd7c03e4de1b25ffbb687f5ef27bd40979cb5ac744b3",
+                  f"otpauth://totp/G5Miss:g5-miss-0036?secret={ZXING_MISS_154_SECRET}&issuer=G5Miss")
+
+
+def static_picture(job, check, spec):
+    """The committed picture of a static sub-check, with its SHA-256 checked and recorded."""
+    path, sha, text = spec
+    with open(path, "rb") as f:
+        data = f.read()
+    got = hashlib.sha256(data).hexdigest()
+    job.used(text)
+    job.info(f"{check} static {os.path.basename(path)}: SHA-256 {got}; ZXing 3.5.4 misses this valid code, so this "
+             f"sub-check fails until KeltKey's picture reader is fixed")
+    job.require(got == sha, f"{check} static {os.path.basename(path)}: the committed picture", seen=got)
+    return data
 
 
 def step9(job):
@@ -1496,18 +1517,33 @@ def step9(job):
         job.ok(EN["origin_gallery"] in [lb for lb, _ in pills(s)], "154: saved with the pill Gallery",
                seen=[lb for lb, _ in pills(s)])
         back_to_list()
+    # 154, static sub-check: a valid TOTP code that ZXing 3.5.4 misses (see ZXING_MISS_154).
+    data = static_picture(job, "154", ZXING_MISS_154)
+    clear_pictures(job)
+    picture(job, "kk5-zxing-miss-154.png", data)
+    to_text_screen(job, "9-zxing-miss-154")
+    s, b = ui.scroll_to(text=EN["use_picture_instead"], pkg=p)
+    tap(b)
+    picked = pick(job, "9-zxing-miss-154")
+    s, code, t = check_screen(job, "9-zxing-miss-154", timeout=15)
+    ok, want = matches(code or "", ZXING_MISS_154_SECRET, "SHA1", t=t)
+    job.ok(picked and code is not None and ok, "154 static kk5-zxing-miss-154.png: the picked valid code reaches the "
+                                               "check screen with oathtool's code",
+           seen=f"{code} vs {want}; {kk.texts_of(s, p)[:4]}")
+    if code is not None:
+        key(4)                              # not saved: the later steps count the saved codes
+        time.sleep(1)
+    else:
+        ui.tap_text(s, text=EN["done"], pkg=p)
     # 156: refused pictures, through the picker.
     hotp = otpauth("G5Hotp", unique("g5-h-"), SECRET["SHA1"], kind="hotp")
     bad = f"otpauth://totp/G5Bad:{unique('g5-b-')}?secret=1"
-    job.used(hotp, bad, ZXING_MISS_TEXT)
-    with open(ZXING_MISS_PNG, "rb") as f:
-        miss = f.read()
-    job.info(f"156 static {os.path.basename(ZXING_MISS_PNG)}: SHA-256 {hashlib.sha256(miss).hexdigest()} "
-             f"(expected {ZXING_MISS_SHA256}); a known app defect, it fails until QrImageReader reads it")
+    job.used(hotp, bad)
+    miss = static_picture(job, "156", ZXING_MISS_156)
     for name, data, want in (("kk5-noqr.png", qr.blank(480), EN["picture_no_qr"]),
                              ("kk5-hotp.png", qr.png(hotp, size=480), EN["hotp_unsupported"]),
                              ("kk5-bad.png", qr.png(bad, size=480), EN["qr_invalid_code"]),
-                             ("kk5-zxing-miss.png", miss, EN["qr_invalid_code"])):
+                             ("kk5-zxing-miss-156.png", miss, EN["qr_invalid_code"])):
         clear_pictures(job)
         picture(job, name, data)
         to_text_screen(job, f"9-{name}")
