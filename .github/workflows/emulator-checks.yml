@@ -164,8 +164,38 @@ jobs:
           name: apks
           path: _apks
 
+      # The emulator and the API level's system image from GitHub's cache (emulator-image-cache M1, T1, T2): the key
+      # holds the API level and the revisions sdkmanager would install; on a miss boot.sh downloads them (T3) and the
+      # job saves them after the boot, whatever its checks find.
+      - name: Read the cache key
+        id: sdk
+        run: .github/workflows/emulator-checks/cache-key.sh
+
+      - name: Restore the emulator and the image
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk.outputs.key }}
+          path: |
+            ${{ steps.sdk.outputs.image-path }}
+            ${{ steps.sdk.outputs.emulator-path }}
+
       - name: Boot the emulator
+        env:
+          IMAGE: ${{ steps.sdk.outputs.image }}
+          IMAGE_REVISION: ${{ steps.sdk.outputs.image-revision }}
+          EMULATOR_REVISION: ${{ steps.sdk.outputs.emulator-revision }}
         run: .github/workflows/emulator-checks/boot.sh
+
+      # Only after a boot whose emulator and image have the key's revisions (T3).
+      - name: Save the emulator and the image
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk.outputs.key }}
+          path: |
+            ${{ steps.sdk.outputs.image-path }}
+            ${{ steps.sdk.outputs.emulator-path }}
 
       - name: Run the group
         run: python3 .github/workflows/emulator-checks/run.py

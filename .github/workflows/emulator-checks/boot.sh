@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Boots a fresh emulator for one job of emulator-checks (emulator-checks T4): installs the Google Play x86_64 image of
 # API $API, creates a pixel_6 AVD with a 6 GB data partition, 4 GB RAM and no hardware keyboard, and boots it headless
-# with KVM and SwiftShader. The emulator's output goes to $EVIDENCE/emulator.log, the image and build to
-# $EVIDENCE/image.txt.
+# with KVM and SwiftShader. The image and the emulator that the cache restored are used as they are; sdkmanager
+# downloads only what is not installed in the revision cache-key.sh read (emulator-image-cache T3). The emulator's
+# output goes to $EVIDENCE/emulator.log, the image, the revisions and the build to $EVIDENCE/image.txt.
 #
-# Environment: API (34 or 37), EVIDENCE (the job's evidence folder), ANDROID_HOME (the runner image's SDK).
+# Environment: API (34 or 37), EVIDENCE (the job's evidence folder), ANDROID_HOME (the runner image's SDK), IMAGE,
+# IMAGE_REVISION and EMULATOR_REVISION (the outputs image, image-revision and emulator-revision of cache-key.sh).
 set -euo pipefail
-: "${API:?}" "${EVIDENCE:?}"
+: "${API:?}" "${EVIDENCE:?}" "${IMAGE:?}" "${IMAGE_REVISION:?}" "${EMULATOR_REVISION:?}"
 mkdir -p "$EVIDENCE"
 
 # KVM for the runner user.
@@ -23,15 +25,30 @@ done
 
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
 yes | "$sdk/sdkmanager" --licenses >/dev/null || true
-"$sdk/sdkmanager" --list 2>/dev/null | grep -E "system-images;android-$API[.;]" | grep x86_64 > "$EVIDENCE/system-images.txt" || true
-cat "$EVIDENCE/system-images.txt"
-image=$(awk '{print $1}' "$EVIDENCE/system-images.txt" | grep -E "^system-images;android-$API(\.0)?;google_apis_playstore;x86_64$" | head -n1)
-if [ -z "$image" ]; then
-  echo "::error::no Google Play x86_64 image for API $API"
-  exit 1
-fi
+image=$IMAGE
 echo "image: $image" | tee "$EVIDENCE/image.txt"
+# revisions ‹when›: whether the emulator and the image are installed in the expected revisions, into image.txt;
+# returns 1 when one is not.
+revisions() {
+  local installed rc=0 package expected found
+  installed=$("$sdk/sdkmanager" --list_installed 2>/dev/null)
+  for package in "emulator=$EMULATOR_REVISION" "$image=$IMAGE_REVISION"; do
+    expected=${package#*=}
+    package=${package%%=*}
+    found=$(awk -F'|' -v p="$package" '{ gsub(/[ \t\r]/, "", $1); gsub(/[ \t\r]/, "", $2) } $1 == p { print $2; exit }' <<< "$installed")
+    if [ "$found" = "$expected" ]; then
+      echo "$1: $package $expected installed" | tee -a "$EVIDENCE/image.txt"
+    else
+      echo "$1: $package $expected not installed (installed: ${found:-none})" | tee -a "$EVIDENCE/image.txt"
+      rc=1
+    fi
+  done
+  return "$rc"
+}
+revisions "before sdkmanager" || echo "sdkmanager downloads what is not installed" | tee -a "$EVIDENCE/image.txt"
 "$sdk/sdkmanager" "emulator" "platform-tools" "$image" >/dev/null
+# What the job saves in the cache under the key of these revisions (T2).
+revisions "after sdkmanager" || { echo "::error::sdkmanager installed other revisions than the cache key's"; exit 1; }
 ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep "not found" | grep -v -E "AndroidEmu|libandroid-emu|libemugl|libc\+\+|libglib2_linux|libprotobuf|libabseil" || true
 "$ANDROID_HOME/emulator/emulator" -version | head -n1 | tee -a "$EVIDENCE/image.txt"
 
