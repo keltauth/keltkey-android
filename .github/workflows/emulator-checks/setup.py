@@ -1,6 +1,6 @@
 """The shared setup of emulator-checks (emulator-checks M13, M16, R2.2, R2.3): brings a freshly booted emulator into
-a group's start state, without assertions. Each group passes its options (design §3, the "Setup" lines); a part that
-fails raises SetupFailed with its reason, and the job then ends as setup failed with no step results.
+a group's start state, without assertions. Each group passes its options (design §3, the "Setup" lines); an option
+that fails raises SetupFailed with its reason, and the job then ends as setup failed with no step results.
 
 Options, applied in this order:
 - install: builds of apks.json to install ("D", "N", "R", "I"), I last;
