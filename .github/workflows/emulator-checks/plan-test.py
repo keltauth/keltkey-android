@@ -23,7 +23,7 @@ SPEC.loader.exec_module(plan)
 REPOSITORY = "keltauth/keltkey-android"
 SHA = "0123456789abcdef0123456789abcdef01234567"
 ALL_ARTIFACTS = ["keltkey-dev-logging-apk", "keltkey-dev-nolog-apk", "keltkey-fakerelease-apk",
-                 "keltkey-dev-insecure-apk", "keltkey-dev-logging-unsigned", "reports"]
+                 "keltkey-dev-insecure-apk", "keltkey-test-apps", "keltkey-dev-logging-unsigned", "reports"]
 
 
 def form(build_run="123", groups=plan.GROUPS, apis=plan.APIS):
@@ -142,7 +142,19 @@ class RunTest(unittest.TestCase):
 
     def test_every_missing_artifact_named(self):
         reason = self.refusal(run(), artifacts(["keltkey-dev-logging-apk"]))
-        self.assertIn("lacks keltkey-dev-nolog-apk, keltkey-fakerelease-apk, keltkey-dev-insecure-apk.", reason)
+        self.assertIn("lacks keltkey-dev-nolog-apk, keltkey-fakerelease-apk, keltkey-dev-insecure-apk, "
+                      "keltkey-test-apps.", reason)
+        self.assertIn("Start build-apk with NOLOG, INSECURE, FAKERELEASE and TEST_APPS ticked", reason)
+
+    def test_missing_test_apps(self):
+        names = [n for n in ALL_ARTIFACTS if n != "keltkey-test-apps"]
+        reason = self.refusal(run(), artifacts(names))
+        self.assertIn("lacks keltkey-test-apps.", reason)
+        self.assertIn("TEST_APPS ticked", reason)
+
+    def test_expired_test_apps(self):
+        reason = self.refusal(run(), artifacts(expired=["keltkey-test-apps"]))
+        self.assertIn("lacks keltkey-test-apps (expired).", reason)
 
     def test_expired_artifact(self):
         reason = self.refusal(run(), artifacts(expired=["keltkey-dev-insecure-apk"]))
@@ -237,6 +249,14 @@ class MainTest(unittest.TestCase):
     def test_refused_expired_artifact(self):
         self.assert_refused(form(), stub(the_artifacts=artifacts(expired=["keltkey-dev-nolog-apk"])),
                             "lacks keltkey-dev-nolog-apk (expired)")
+
+    def test_refused_missing_test_apps(self):
+        names = [n for n in ALL_ARTIFACTS if n != "keltkey-test-apps"]
+        self.assert_refused(form(), stub(the_artifacts=artifacts(names)), "lacks keltkey-test-apps")
+
+    def test_refused_expired_test_apps(self):
+        self.assert_refused(form(), stub(the_artifacts=artifacts(expired=["keltkey-test-apps"])),
+                            "lacks keltkey-test-apps (expired)")
 
     def test_refused_other_repository(self):
         self.assert_refused(form(), stub(run(repository="someone/fork")), "not a run of this repository")

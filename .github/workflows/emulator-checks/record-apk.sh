@@ -3,8 +3,9 @@
 # aapt2 dump badging, and its SHA-256; and one line in $APKS/apks.txt. The emulator jobs read the package names from
 # apks.json instead of constants.
 #
-# Usage: record-apk.sh ‹name› ‹file in $APKS›, for example record-apk.sh I I.apk.
-# Environment: APKS, ANDROID_HOME, BUILD_TOOLS_VERSION.
+# Usage: record-apk.sh ‹name› ‹file in $APKS›, for example record-apk.sh I I.apk or record-apk.sh probe-1 probe-1.apk
+# (the test apps are named probe-‹n› and slots-‹n›, emulator-checks-split T1).
+# Environment: APKS, ANDROID_HOME, BUILD_TOOLS_VERSION (apks.sh sets it).
 set -euo pipefail
 : "${APKS:?}" "${ANDROID_HOME:?}" "${BUILD_TOOLS_VERSION:?}"
 name=$1

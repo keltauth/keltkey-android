@@ -9,8 +9,9 @@ REPOSITORY (owner/name), GH_TOKEN (the job's token, actions: read), GITHUB_API_U
 GITHUB_STEP_SUMMARY.
 
 It refuses (R1.3) when BUILD_RUN is not a run number, when no group or no API level is ticked, when the run is not a
-run of this repository's build-apk.yml, did not succeed, or lacks one of the artifacts of D, N, R and I (T3). Any
-successful build-apk run of this repository is accepted (M23); the summary names its branch and commit.
+run of this repository's build-apk.yml, did not succeed, or lacks one of the artifacts of D, N, R and I (T3) or the
+test apps' artifact keltkey-test-apps (emulator-checks-split M1, R1.2). Any successful build-apk run of this
+repository is accepted (M23); the summary names its branch and commit.
 
 On success it appends matrix= (JSON {"include": [{"group": "G1", "api": 34}, ...]}), count=, build_branch= and
 build_sha= to GITHUB_OUTPUT and the job list to GITHUB_STEP_SUMMARY, and exits 0. Ticked boxes that give no job (G3
@@ -42,8 +43,10 @@ APIS = (34, 37)
 # Design §1: API 34's Chrome does not offer KeltKey, and API 34 has no TalkBack.
 API_37_ONLY = {"G3", "G9"}
 WORKFLOW = ".github/workflows/build-apk.yml"
-# D, N, R and I (requirements glossary; T3: R needs FAKERELEASE ticked, N NOLOG, I INSECURE).
-ARTIFACTS = ("keltkey-dev-logging-apk", "keltkey-dev-nolog-apk", "keltkey-fakerelease-apk", "keltkey-dev-insecure-apk")
+# D, N, R and I (requirements glossary; T3: R needs FAKERELEASE ticked, N NOLOG, I INSECURE) and the test apps
+# (emulator-checks-split M1: TEST_APPS ticked).
+ARTIFACTS = ("keltkey-dev-logging-apk", "keltkey-dev-nolog-apk", "keltkey-fakerelease-apk", "keltkey-dev-insecure-apk",
+             "keltkey-test-apps")
 RUN_NUMBER = re.compile(r"[0-9]+")
 
 
@@ -94,8 +97,8 @@ def check_run(run, artifacts, repository):
     missing = [name for name in ARTIFACTS if name not in present]
     if missing:
         named = ", ".join(f"{name} (expired)" if name in expired else name for name in missing)
-        raise Refusal(f"build-apk run {number} lacks {named}. Start build-apk with NOLOG, INSECURE and FAKERELEASE "
-                      f"ticked and use that run.")
+        raise Refusal(f"build-apk run {number} lacks {named}. Start build-apk with NOLOG, INSECURE, FAKERELEASE "
+                      f"and TEST_APPS ticked and use that run.")
     return {"id": str(number), "branch": run.get("head_branch") or "", "sha": run.get("head_sha") or ""}
 
 

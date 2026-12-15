@@ -90,7 +90,7 @@ def norm(t):
 
 
 def apks():
-    """name -> {file, package, label, sha256} of apks.json: D, N, R, I, probe, probe-2, slots, slots-2, ..."""
+    """name -> {file, package, label, sha256} of apks.json: D, N, R, I, probe-1 to probe-3, slots-1 to slots-17"""
     with open(os.path.join(APKS, "apks.json"), encoding="utf-8") as f:
         return json.load(f)
 

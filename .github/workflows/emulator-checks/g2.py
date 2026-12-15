@@ -994,7 +994,7 @@ def step16(job):
 def step17(job):
     """322 (part): the probe asks while notifications are off: nothing is counted."""
     p = pi()
-    lines = kk.probe_ask(job, kk.pkg("probe"), p, ["webauthn.io"], tag="17")
+    lines = kk.probe_ask(job, kk.pkg("probe-1"), p, ["webauthn.io"], tag="17")
     job.ok(any("webauthn.io: hasCredentialResults=" in ln for ln in lines), f"the probe got an answer ({lines})")
     time.sleep(5)
     posted = kk.notifications(p)
@@ -1113,9 +1113,9 @@ def step18(job):
 def step19(job):
     """320 (part): the probe asks again: the notification for 1 site."""
     p = pi()
-    lines = kk.probe_ask(job, kk.pkg("probe"), p, ["webauthn.io"], tag="19")
+    lines = kk.probe_ask(job, kk.pkg("probe-1"), p, ["webauthn.io"], tag="19")
     job.ok(any("webauthn.io: hasCredentialResults=false" in ln for ln in lines), f"the silent probe gets false ({lines})")
-    want = kk.fmt(kk.plurals("values")["app_check_notification"]["one"], kk.label("probe") or "Probe", 1)
+    want = kk.fmt(kk.plurals("values")["app_check_notification"]["one"], kk.label("probe-1"), 1)
     posted = []
     end = time.time() + 20
     while time.time() < end:
