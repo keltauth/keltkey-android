@@ -13,6 +13,8 @@ file=$2
 badging=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" dump badging "$APKS/$file")
 package=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$badging")
 label=$(sed -n "s/^application-label:'\(.*\)'$/\1/p" <<< "$badging")
+# aapt2 prints no application-label line for the occupier; its label is then read from the application: line.
+[ -n "$label" ] || label=$(sed -n "s/^application: label='\([^']*\)'.*/\1/p" <<< "$badging")
 sha=$(sha256sum "$APKS/$file" | cut -d' ' -f1)
 [ -n "$package" ] || { echo "::error::$file: aapt2 found no package name"; exit 1; }
 [ -f "$APKS/apks.json" ] || echo '{}' > "$APKS/apks.json"
