@@ -106,16 +106,7 @@ done
 prop() {
   adbr shell getprop "$1"
 }
-# The last check polls too: right after the boot adb may answer once with nothing at all, which is no connection
-# error for adbr to retry (run 49488317704, G8 API 37: "Boot completed" in the emulator's log, then "device offline").
-booted=""
-for _ in $(seq 1 30); do
-  booted=$(prop sys.boot_completed | tr -d '\r') || true
-  [ "$booted" = "1" ] && break
-  echo "boot: sys.boot_completed read '$booted'; reading again" >&2
-  sleep 2
-done
-[ "$booted" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
+[ "$(prop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "::error::the emulator did not boot"; exit 1; }
 prop ro.build.fingerprint | tee -a "$EVIDENCE/image.txt"
 prop ro.build.version.sdk | tee -a "$EVIDENCE/image.txt"
 # design M29: the Play Store is turned off before any group starts, so it installs no update during the job (an
