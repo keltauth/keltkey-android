@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# The cache entry of one emulator job of emulator-checks (emulator-image-cache M1, T1, T2): finds the Google Play x86_64
-# image of API $API and the revisions of the image and of the emulator package that sdkmanager would install, and
-# writes to GITHUB_OUTPUT the image, both revisions, both folders and the cache key, which holds the API level and both
-# revisions. An emulator of the runner image in another revision is removed first, so a restored emulator is not mixed
-# with its files. The image list goes to $EVIDENCE/system-images.txt.
+# The cache entry of one API level of emulator-checks, read by the job apks, which fills the entry, and by each
+# emulator job, which restores it (emulator-image-cache M1, M3, T1, T2): finds the Google Play x86_64 image of API
+# $API and the revisions of the image and of the emulator package that sdkmanager would install, and writes to
+# GITHUB_OUTPUT the image, both revisions, both folders and the cache key, which holds the API level and both
+# revisions. An emulator of the runner image in another revision is removed first, so a restored or downloaded
+# emulator is not mixed with its files. The image list goes to $EVIDENCE/system-images.txt.
 #
-# Environment: API (34 or 37), EVIDENCE (the job's evidence folder), ANDROID_HOME (the runner image's SDK),
-# GITHUB_OUTPUT.
+# Environment: API (34 or 37), EVIDENCE (the job's evidence folder, or a folder for the list), ANDROID_HOME (the
+# runner image's SDK), GITHUB_OUTPUT.
 set -euo pipefail
 : "${API:?}" "${EVIDENCE:?}" "${ANDROID_HOME:?}" "${GITHUB_OUTPUT:?}"
 mkdir -p "$EVIDENCE"
