@@ -31,8 +31,8 @@ earlier specs are qualified with their spec folder name.
 
 ## 1. The cache
 
-GitHub's cache is per repository, with a size limit (10 GB by default); the cache already holds about 4.7 GB (Gradle
-caches of `build-apk`). When it outgrows the limit, GitHub removes the least recently used entries (M5). An entry
+GitHub's cache is per repository, with a size limit (10 GB by default); the cache already holds about 4.9 GB (Gradle
+caches of `build-apk`, §3). When it outgrows the limit, GitHub removes the least recently used entries (M5). An entry
 saved by a run on `main` is readable by runs on every branch; an entry saved on a branch only by that branch. The
 emulator suite starts only by hand, by someone with write access, so no foreign run writes its entries. A restored
 package is not checked by `sdkmanager` again; the key's revisions (T2) make sure it is the version `sdkmanager` would
@@ -54,8 +54,19 @@ Today `id=$(download …)` hides a failure of `gh api` or `unzip` inside `downlo
 ## 3. Facts to verify
 
 - F1: the size of one API level's entry, and the cache's total with both entries and the existing caches against the
-  repository's limit (M5).
-- F2: 27 jobs restoring the same entry at the same time all succeed.
+  repository's limit (M5). **Measured** after run
+  [49669484581](https://github.com/keltauth/keltkey-android/actions/runs/49669484581) (2026-12-15, G1 on API 34 and
+  37), which saved both entries: `emulator-checks-api34-image14-emulator37.3.10` holds 1,815,542,934 bytes (1.82 GB),
+  `emulator-checks-api37-image8-emulator37.3.10` 2,581,207,909 bytes (2.58 GB), 4.40 GB together. With the 7 Gradle
+  entries of `build-apk` (4,883,586,191 bytes) the cache held 9 entries with 9,280,337,034 bytes, under the default
+  limit of 10 GB; the repository's own limit cannot be read (`actions/cache/storage-limit` answers HTTP 402). No Gradle
+  entry was evicted, and the totals were the same after check 427's run 49683068411. The entries were saved on a
+  branch and so serve only that branch's runs; the first run on `main` saves its own pair, the total then exceeds
+  10 GB, and GitHub removes the least recently used entries (M5).
+- F2: 27 jobs restoring the same entry at the same time all succeed. **Holds**, in check 427's run
+  [49683068411](https://github.com/keltauth/keltkey-android/actions/runs/49683068411): 20 jobs, as many as GitHub runs
+  at once, started their restore within 50 s (00:25:30–00:26:20 UTC) and ran them side by side; the other 7 restored
+  as runners freed up (00:27:56–00:42:47 UTC). All 27 hit their API level's entry and restored it in 19–41 s.
 
 ## 4. adb after the boot
 

@@ -36,8 +36,8 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 
 ### Requirement 3: Documentation
 
-1. `TECHNICAL.md` (*Emulator checks on GitHub*) SHALL mention the cache; `TESTS.md` SHALL list checks 427 and 428 as
-   not run.
+1. `TECHNICAL.md` (*Emulator checks on GitHub*) SHALL mention the cache; `TESTS.md` SHALL list checks 427 and 428 with
+   their results.
 
 ### Requirement 4: Boot (M6, T6)
 
