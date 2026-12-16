@@ -49,11 +49,11 @@ cfg="$ANDROID_AVD_HOME/checks.avd/config.ini"
 } >> "$cfg"
 
 adb="$ANDROID_HOME/platform-tools/adb"
-# Every adb call below goes through adbr (except the first wait for the device, which is itself the wait). On a
-# connection error ("device offline", "no devices/emulators found", "device '…' not found", "error: closed"), and on a
-# shell call that exits 0 with no output while adb get-state does not answer "device" (emulator-checks-split T4), it
-# waits for the device (at most 60 s) and tries again, up to 3 tries in all, each retry logged; any other error ends
-# the script as before (set -e). Its output is adb's standard output; adb's error output goes to standard error.
+# Every adb call below goes through adbr (except the first wait for the device, which is itself the wait). When a call
+# fails (any exit code but 0, whatever its output), or a shell call exits 0 with no output, adbr asks adb get-state
+# (emulator-image-cache M6, T6): when it does not answer "device", adbr waits for the device (at most 60 s) and tries
+# again, up to 3 tries in all, each retry logged; when it answers "device", the error is real and ends the script as
+# before (set -e). Its output is adb's standard output; adb's error output goes to standard error.
 adbr() {
   local try out rc err msg state
   err=$(mktemp)
@@ -62,23 +62,20 @@ adbr() {
     out=$("$adb" "$@" 2>"$err") || rc=$?
     msg="$(cat "$err") $out"
     state=device
-    if [ "$rc" -eq 0 ] && [ "$1" = shell ] && [ -z "$out" ]; then
+    if [ "$rc" -ne 0 ] || { [ "$1" = shell ] && [ -z "$out" ]; }; then
       state=$("$adb" get-state 2>&1 | tr -d '\r' | tail -n 1) || true
     fi
-    if [ "$rc" -eq 0 ] && [ "$state" = device ]; then
-      rm -f "$err"
-      printf '%s\n' "$out"
-      return 0
-    fi
-    if [ "$rc" -eq 0 ]; then
-      echo "adbr: adb $* returned nothing while get-state answered ${state:-nothing} (try $try of 3)" >&2
-    elif grep -q -E "device offline|no devices/emulators found|device '.*' not found|error: closed" <<< "$msg"; then
-      echo "adbr: adb $* failed on try $try of 3 ($(tr '\n' ' ' <<< "$msg" | cut -c1-160))" >&2
-    else
-      cat "$err" >&2
+    if [ "$state" = device ]; then
+      [ "$rc" -eq 0 ] || cat "$err" >&2
       rm -f "$err"
       printf '%s\n' "$out"
       return "$rc"
+    fi
+    if [ "$rc" -eq 0 ]; then
+      echo "adbr: adb $* returned nothing while get-state answered ${state:-nothing} (try $try of 3)" >&2
+    else
+      echo "adbr: adb $* failed with exit $rc while get-state answered ${state:-nothing} (try $try of 3;" \
+        "$(tr '\n' ' ' <<< "$msg" | cut -c1-160))" >&2
     fi
     if [ "$try" -lt 3 ]; then
       echo "adbr: waiting for the device (at most 60 s), then try $((try + 1))" >&2

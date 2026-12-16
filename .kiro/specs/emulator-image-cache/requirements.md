@@ -10,7 +10,7 @@ level with `sdkmanager` in `boot.sh`. Usually that takes seconds, but in check 4
 49620103969). After this change the job `apks` makes sure GitHub's cache holds the emulator and the images before any
 emulator job starts, and the emulator jobs take them only from the cache.
 Separately, `apks.sh` names the real cause when an artifact cannot be downloaded, instead of a later, misleading
-error.
+error. And `boot.sh` tries a failed `adb` call again whenever the emulator has lost its connection.
 
 The decisions are in the [design's decision log](design.md#0-decision-log-authority), which is the authority.
 
@@ -38,3 +38,8 @@ The decisions are in the [design's decision log](design.md#0-decision-log-author
 
 1. `TECHNICAL.md` (*Emulator checks on GitHub*) SHALL mention the cache; `TESTS.md` SHALL list checks 427 and 428 as
    not run.
+
+### Requirement 4: Boot (M6, T6)
+
+1. When an `adb` call in `boot.sh` fails while the emulator is not connected, the job SHALL wait for the emulator and
+   try the call again, up to 3 tries in all; when the emulator is connected, the call's error SHALL end the job.
