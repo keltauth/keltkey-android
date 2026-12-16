@@ -36,7 +36,6 @@ download() {
   }
   id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/artifacts?name=$artifact" --jq '.artifacts[0].id' 2>"$err") \
     || failed "gh api (the artifact's id)"
-  [ "$artifact" = keltkey-dev-nolog-apk ] && id=1 # TEMPORARY HOOK for check 428 (emulator-image-cache); remove
   gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$APKS/$artifact.zip" 2>"$err" \
     || failed "gh api (the artifact $id's zip)"
   unzip -o -q "$APKS/$artifact.zip" -d "$APKS/$artifact" > "$err" 2>&1 || failed "unzip of artifact $id"
