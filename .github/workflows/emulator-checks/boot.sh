@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Boots a fresh emulator for one job of emulator-checks (emulator-checks T4): installs the Google Play x86_64 image of
-# API $API, creates a pixel_6 AVD with a 6 GB data partition, 4 GB RAM and no hardware keyboard, and boots it headless
-# with KVM and SwiftShader. The emulator's output goes to $EVIDENCE/emulator.log, the image and build to
+# Boots a fresh emulator for one job of emulator-checks (emulator-checks T4): creates a pixel_6 AVD of the Google Play
+# x86_64 image of API $API with a 6 GB data partition, 4 GB RAM and no hardware keyboard, and boots it headless with
+# KVM and SwiftShader. The image and the emulator come only from the cache (emulator-image-cache M4, T3): the
+# script ends when they are not installed in the revisions cache-key.sh read, and sdkmanager installs only
+# platform-tools. The emulator's output goes to $EVIDENCE/emulator.log, the image, the revisions and the build to
 # $EVIDENCE/image.txt.
 #
-# Environment: API (34 or 37), EVIDENCE (the job's evidence folder), ANDROID_HOME (the runner image's SDK).
+# Environment: API (34 or 37), EVIDENCE (the job's evidence folder), ANDROID_HOME (the runner image's SDK), IMAGE,
+# IMAGE_REVISION and EMULATOR_REVISION (the outputs image, image-revision and emulator-revision of cache-key.sh).
 set -euo pipefail
-: "${API:?}" "${EVIDENCE:?}"
+: "${API:?}" "${EVIDENCE:?}" "${IMAGE:?}" "${IMAGE_REVISION:?}" "${EMULATOR_REVISION:?}"
 mkdir -p "$EVIDENCE"
 
 # KVM for the runner user.
@@ -23,15 +26,11 @@ done
 
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
 yes | "$sdk/sdkmanager" --licenses >/dev/null || true
-"$sdk/sdkmanager" --list 2>/dev/null | grep -E "system-images;android-$API[.;]" | grep x86_64 > "$EVIDENCE/system-images.txt" || true
-cat "$EVIDENCE/system-images.txt"
-image=$(awk '{print $1}' "$EVIDENCE/system-images.txt" | grep -E "^system-images;android-$API(\.0)?;google_apis_playstore;x86_64$" | head -n1)
-if [ -z "$image" ]; then
-  echo "::error::no Google Play x86_64 image for API $API"
-  exit 1
-fi
+image=$IMAGE
 echo "image: $image" | tee "$EVIDENCE/image.txt"
-"$sdk/sdkmanager" "emulator" "platform-tools" "$image" >/dev/null
+"$(dirname "$0")/revisions.sh" "restored" \
+  || { echo "::error::the cache restored other revisions than its key's"; exit 1; }
+"$sdk/sdkmanager" "platform-tools" >/dev/null
 ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep "not found" | grep -v -E "AndroidEmu|libandroid-emu|libemugl|libc\+\+|libglib2_linux|libprotobuf|libabseil" || true
 "$ANDROID_HOME/emulator/emulator" -version | head -n1 | tee -a "$EVIDENCE/image.txt"
 
@@ -50,11 +49,11 @@ cfg="$ANDROID_AVD_HOME/checks.avd/config.ini"
 } >> "$cfg"
 
 adb="$ANDROID_HOME/platform-tools/adb"
-# Every adb call below goes through adbr (except the first wait for the device, which is itself the wait). On a
-# connection error ("device offline", "no devices/emulators found", "device '…' not found", "error: closed"), and on a
-# shell call that exits 0 with no output while adb get-state does not answer "device" (emulator-checks-split T4), it
-# waits for the device (at most 60 s) and tries again, up to 3 tries in all, each retry logged; any other error ends
-# the script as before (set -e). Its output is adb's standard output; adb's error output goes to standard error.
+# Every adb call below goes through adbr (except the first wait for the device, which is itself the wait). When a call
+# fails (any exit code but 0, whatever its output), or a shell call exits 0 with no output, adbr asks adb get-state
+# (emulator-image-cache M6, T6): when it does not answer "device", adbr waits for the device (at most 60 s) and tries
+# again, up to 3 tries in all, each retry logged; when it answers "device", the error is real and ends the script as
+# before (set -e). Its output is adb's standard output; adb's error output goes to standard error.
 adbr() {
   local try out rc err msg state
   err=$(mktemp)
@@ -63,23 +62,20 @@ adbr() {
     out=$("$adb" "$@" 2>"$err") || rc=$?
     msg="$(cat "$err") $out"
     state=device
-    if [ "$rc" -eq 0 ] && [ "$1" = shell ] && [ -z "$out" ]; then
+    if [ "$rc" -ne 0 ] || { [ "$1" = shell ] && [ -z "$out" ]; }; then
       state=$("$adb" get-state 2>&1 | tr -d '\r' | tail -n 1) || true
     fi
-    if [ "$rc" -eq 0 ] && [ "$state" = device ]; then
-      rm -f "$err"
-      printf '%s\n' "$out"
-      return 0
-    fi
-    if [ "$rc" -eq 0 ]; then
-      echo "adbr: adb $* returned nothing while get-state answered ${state:-nothing} (try $try of 3)" >&2
-    elif grep -q -E "device offline|no devices/emulators found|device '.*' not found|error: closed" <<< "$msg"; then
-      echo "adbr: adb $* failed on try $try of 3 ($(tr '\n' ' ' <<< "$msg" | cut -c1-160))" >&2
-    else
-      cat "$err" >&2
+    if [ "$state" = device ]; then
+      [ "$rc" -eq 0 ] || cat "$err" >&2
       rm -f "$err"
       printf '%s\n' "$out"
       return "$rc"
+    fi
+    if [ "$rc" -eq 0 ]; then
+      echo "adbr: adb $* returned nothing while get-state answered ${state:-nothing} (try $try of 3)" >&2
+    else
+      echo "adbr: adb $* failed with exit $rc while get-state answered ${state:-nothing} (try $try of 3;" \
+        "$(tr '\n' ' ' <<< "$msg" | cut -c1-160))" >&2
     fi
     if [ "$try" -lt 3 ]; then
       echo "adbr: waiting for the device (at most 60 s), then try $((try + 1))" >&2

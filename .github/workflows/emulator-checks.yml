@@ -99,7 +99,8 @@ jobs:
         run: python3 .github/workflows/emulator-checks/plan.py
 
   # D, N, R and I and the test apps (artifact keltkey-test-apps) from the build-apk run, once for every emulator job;
-  # nothing is built (emulator-checks-split M1, T1).
+  # nothing is built (emulator-checks-split M1, T1). Then the emulator and the system images of the emulator jobs in
+  # GitHub's cache (emulator-image-cache M3).
   apks:
     needs: plan
     if: needs.plan.outputs.count != '0'
@@ -130,6 +131,117 @@ jobs:
             _apks/apks.txt
           retention-days: 1
           if-no-files-found: error
+
+      # The cache entry of each API level of the matrix, before any emulator job starts (emulator-image-cache M3, T1,
+      # T2): looked up only; on a miss sdkmanager downloads the emulator and the level's system image (T3), the job
+      # saves them under the key the emulator jobs restore and looks the entry up again, failing when it is missing
+      # (a failed save is only a warning of actions/cache).
+      - name: The API levels of the matrix
+        id: levels
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          for api in 34 37; do
+            echo "api$api=$(jq --argjson a "$api" 'any(.include[]; .api == $a)' <<< "$MATRIX")" | tee -a "$GITHUB_OUTPUT"
+          done
+
+      - name: Read the cache key (API 34)
+        id: sdk34
+        if: steps.levels.outputs.api34 == 'true'
+        env:
+          API: 34
+          EVIDENCE: _sdk/api34
+        run: .github/workflows/emulator-checks/cache-key.sh
+
+      - name: Look up the emulator and the image (API 34)
+        id: cache34
+        if: steps.levels.outputs.api34 == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk34.outputs.key }}
+          path: |
+            ${{ steps.sdk34.outputs.image-path }}
+            ${{ steps.sdk34.outputs.emulator-path }}
+          lookup-only: true
+
+      - name: Download the emulator and the image (API 34)
+        if: steps.levels.outputs.api34 == 'true' && steps.cache34.outputs.cache-hit != 'true'
+        env:
+          API: 34
+          EVIDENCE: _sdk/api34
+          IMAGE: ${{ steps.sdk34.outputs.image }}
+          IMAGE_REVISION: ${{ steps.sdk34.outputs.image-revision }}
+          EMULATOR_REVISION: ${{ steps.sdk34.outputs.emulator-revision }}
+        run: .github/workflows/emulator-checks/fill-cache.sh
+
+      - name: Save the emulator and the image (API 34)
+        if: steps.levels.outputs.api34 == 'true' && steps.cache34.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk34.outputs.key }}
+          path: |
+            ${{ steps.sdk34.outputs.image-path }}
+            ${{ steps.sdk34.outputs.emulator-path }}
+
+      - name: Check the saved entry (API 34)
+        if: steps.levels.outputs.api34 == 'true' && steps.cache34.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk34.outputs.key }}
+          path: |
+            ${{ steps.sdk34.outputs.image-path }}
+            ${{ steps.sdk34.outputs.emulator-path }}
+          lookup-only: true
+          fail-on-cache-miss: true
+
+      - name: Read the cache key (API 37)
+        id: sdk37
+        if: steps.levels.outputs.api37 == 'true'
+        env:
+          API: 37
+          EVIDENCE: _sdk/api37
+        run: .github/workflows/emulator-checks/cache-key.sh
+
+      - name: Look up the emulator and the image (API 37)
+        id: cache37
+        if: steps.levels.outputs.api37 == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk37.outputs.key }}
+          path: |
+            ${{ steps.sdk37.outputs.image-path }}
+            ${{ steps.sdk37.outputs.emulator-path }}
+          lookup-only: true
+
+      - name: Download the emulator and the image (API 37)
+        if: steps.levels.outputs.api37 == 'true' && steps.cache37.outputs.cache-hit != 'true'
+        env:
+          API: 37
+          EVIDENCE: _sdk/api37
+          IMAGE: ${{ steps.sdk37.outputs.image }}
+          IMAGE_REVISION: ${{ steps.sdk37.outputs.image-revision }}
+          EMULATOR_REVISION: ${{ steps.sdk37.outputs.emulator-revision }}
+        run: .github/workflows/emulator-checks/fill-cache.sh
+
+      - name: Save the emulator and the image (API 37)
+        if: steps.levels.outputs.api37 == 'true' && steps.cache37.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk37.outputs.key }}
+          path: |
+            ${{ steps.sdk37.outputs.image-path }}
+            ${{ steps.sdk37.outputs.emulator-path }}
+
+      - name: Check the saved entry (API 37)
+        if: steps.levels.outputs.api37 == 'true' && steps.cache37.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk37.outputs.key }}
+          path: |
+            ${{ steps.sdk37.outputs.image-path }}
+            ${{ steps.sdk37.outputs.emulator-path }}
+          lookup-only: true
+          fail-on-cache-miss: true
 
   # One job per whole group or part (G3a, G5c, ...) and API level, in the plan's order (emulator-checks-split M5, M8,
   # M9), each on a fresh emulator with the shared setup (emulator-checks M16, R2.2) and the part's own setup (M6).
@@ -164,7 +276,34 @@ jobs:
           name: apks
           path: _apks
 
+      # The emulator and the API level's system image only from GitHub's cache, which the job apks filled
+      # (emulator-image-cache M1, M4, T1, T2): the key holds the API level and the revisions sdkmanager would install;
+      # a miss ends the job here, and boot.sh downloads neither (T3).
+      - name: Read the cache key
+        id: sdk
+        run: .github/workflows/emulator-checks/cache-key.sh
+
+      - name: Restore the emulator and the image
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk.outputs.key }}
+          path: |
+            ${{ steps.sdk.outputs.image-path }}
+            ${{ steps.sdk.outputs.emulator-path }}
+          fail-on-cache-miss: true
+
+      - name: Name the cache miss
+        if: failure() && steps.cache.outcome == 'failure'
+        env:
+          KEY: ${{ steps.sdk.outputs.key }}
+        run: echo "::error::the cache holds no entry $KEY for API $API, which the job apks should have filled; re-run all jobs"
+
       - name: Boot the emulator
+        env:
+          IMAGE: ${{ steps.sdk.outputs.image }}
+          IMAGE_REVISION: ${{ steps.sdk.outputs.image-revision }}
+          EMULATOR_REVISION: ${{ steps.sdk.outputs.emulator-revision }}
         run: .github/workflows/emulator-checks/boot.sh
 
       - name: Run the group
