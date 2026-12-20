@@ -21,7 +21,7 @@ sections of earlier specs are always qualified with their spec folder name.
 |---|---|---|---|
 | T1 | **The second try runs on the first try's `BinaryBitmap`.** `HybridBinarizer` is deterministic and `BinaryBitmap` caches its black matrix; the first try's detector only reads that matrix, because sampling writes into a new matrix. Reusing it saves a second binarization of up to 2560 × 2560 px. The second try uses the same hints, `POSSIBLE_FORMATS = QR_CODE` and `TRY_HARDER = true`. | — | §3.1 |
 | T2 | **`QrResults.takeFirstText(results: Array<Result>): String?`** calls `takeText` on every result, so every result's raw bytes and `BYTE_SEGMENTS` arrays are zeroed, and returns the first text, or `null` for an empty array. | — | §3.2 |
-| T3 | **The second try gives `NoQr` on an empty array and on `NotFoundException`, `ChecksumException` or `FormatException`.** In 3.5.4, `decodeMultiple` throws `NotFoundException` when the detector finds no candidate triangle, and returns an empty array when it finds triangles of which none decodes; it catches each candidate's `ReaderException` itself. The other two exceptions are caught as well because Kotlin does not check exceptions, and an uncaught `ReaderException` would not reach `read`'s handlers (it is not a `RuntimeException`). | — | §3.1, §4 |
+| T3 | **The second try gives `NoQr` on an empty array and on `NotFoundException`, `ChecksumException` or `FormatException`.** In 3.5.4, `decodeMultiple` throws `NotFoundException` when the detector finds no candidate triangle, and returns an empty array when it finds triangles of which none decodes; it catches each candidate's `ReaderException` itself. `ChecksumException` and `FormatException` cannot come from 3.5.4's `decodeMultiple`. They are caught so that a later ZXing version cannot let a checked `ReaderException` escape `read`'s handlers, which catch only `RuntimeException`s. | — | §3.1, §4 |
 | T4 | **No new or upgraded dependency.** `com.google.zxing.multi.qrcode.QRCodeMultiReader` is part of `com.google.zxing:core` 3.5.4, already pinned as `zxing = "3.5.4"` in `gradle/libs.versions.toml`; `gradle/verification-metadata.xml` does not change. Rejected: a second try with **`PURE_BARCODE`** (it reads a picture that holds nothing but the code; it missed all 9 codes placed inside a 1080 × 2400 screenshot), a second try **rotated by 90°** (a different scan order that only happens to reach the real pattern first; a code can have false patterns in both orientations), **rescaling, cropping, padding, `GlobalHistogramBinarizer` and inversion** (none reads both pictures, or only at single scale factors by chance), **zxing-cpp** and **ML Kit** (totp-codes T1), **BoofCV** (a large new dependency for one feature), **ZXing core 3.6.0** (its QR change relaxes the candidate filter for few candidates, a different failure from the early stop here). | — | §2 |
 
 ## 1. Overview
@@ -122,11 +122,11 @@ The object's KDoc cites this spec next to totp-codes §6.5, §6.6, T22 and T30.
 
 | Case | Outcome | Logged |
 |---|---|---|
-| The first try reads the picture | its text; no second try (R1.4) | no, as before |
+| The first try reads the picture | its text, as before (R1.4); no second try (M1) | no, as before |
 | The first try throws one of its three exceptions, the second try finds one code | that code's text (R1.1, R1.2) | no |
 | The second try finds several codes | the first in ZXing's order (M2); all are zeroed | no |
 | The second try throws `NotFoundException`, `ChecksumException` or `FormatException`, or returns an empty array | `NoQr` → `picture_no_qr` (R1.3, T3) | no, as before for `NoQr` |
-| Any other exception in either try (`IllegalArgumentException`, another `RuntimeException`) | `Unreadable` through `read`'s existing handlers | WARN with the class name only, as before |
+| Any other exception in either try (`IllegalArgumentException`, another `RuntimeException`) | `Unreadable` through `read`'s existing handlers (R1.6) | WARN with the class name only, as before |
 | `OutOfMemoryError` in either try | `Unreadable` through `read`'s existing handler | WARN with the class name only, as before |
 | Structured-append parts in one picture | `decodeMultiple` merges them into one result, which is zeroed; ZXing drops the parts' own arrays, which are left to garbage collection like ZXing's other internal copies (totp-codes T1) | no |
 | Several pictures at once (up to 20, totp-codes T31) | each picture is decoded on its own; each that the first try cannot read takes the second try (M3) | as before |
@@ -154,12 +154,24 @@ it and it is the one place that touches a ZXing `Result` before its text leaves 
   *Specs* table, after the `emulator-checks-run-number` row. Its sentences that QR codes are decoded with ZXing inside
   KeltKey's own process stay true and stay unchanged.
 - `.github/workflows/emulator-checks/g5.py`, without a change to any check, file name, SHA-256 or expected text:
-  - The comment above `HERE =` keeps its account of what ZXing misses, says that `QRCodeReader` is KeltKey's first
-    try, and replaces "They stay, and fail, until the app is fixed." with a sentence that KeltKey's second try with
-    `QRCodeMultiReader` reads them (spec `picture-reader-second-try`).
+  - The whole comment block above `HERE =` becomes:
+
+    ```python
+    # Two static sub-checks (maintainer decision 2026-12-15), each a committed picture with a valid QR code that ZXing
+    # core 3.5.4's QRCodeReader with HybridBinarizer and TRY_HARDER, KeltKey's first try, misses, while ZXing's Decoder on
+    # the same matrix and ZXing with PURE_BARCODE (and zxing-cpp for the first) read them. KeltKey's second try with
+    # QRCodeMultiReader reads both (spec picture-reader-second-try).
+    # 156: the refused code that failed in run 49421034010 (G5 API 34): QRCodeReader throws FormatException; KeltKey must
+    #      answer qr_invalid_code ("cannot use"), not picture_no_qr.
+    # 154: a valid TOTP code (the QR of ZXING_MISS_154's link, qr.png size 480): QRCodeReader throws NotFoundException;
+    #      KeltKey must open the check screen with oathtool's code, not answer picture_no_qr.
+    ```
+
   - `static_picture`'s `job.info` text "ZXing 3.5.4 misses this valid code, so this sub-check fails until KeltKey's
     picture reader is fixed" becomes "ZXing 3.5.4's QRCodeReader misses this valid code; KeltKey's second try must
     read it".
+  - The comment in `step9` `# 154, static sub-check: a valid TOTP code that ZXing 3.5.4 misses (see ZXING_MISS_154).`
+    becomes `# 154, static sub-check: a valid TOTP code that ZXing 3.5.4's QRCodeReader misses (see ZXING_MISS_154).`
 - `README.md`, `ROADMAP.md`, `TESTS.md`, the strings and `i18n/TRANSLATION_KEYS.md` are unchanged. Merged
   `device-test.md` files that describe the two sub-checks as failing are historical records and stay unchanged.
 
@@ -169,7 +181,7 @@ Unit tests (JVM, no device; `ImageDecoder` and `Bitmap` cannot run there, so the
 
 | Class | What it covers |
 |---|---|
-| `totp/QrImageReaderTest` | the existing `decodesTheValidTotpCodeOfCheck154` and `decodesTheUnusableTotpCodeOfCheck156` (R1.1, R1.2), which read the committed pictures, check their SHA-256, convert them with `QrResults.luminance` and expect the texts of R1.1 and R1.2; new: `decodesACodeTheFirstTryReads`, a 480 × 480 luminance array from `QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 480, 480)`, dark modules 0 and light 255, gives its text (R1.4); new: `aPictureWithoutAQrCodeHasNoQr`, an all-white 480 × 480 array gives `NoQr` (R1.3). The class KDoc names this spec. |
+| `totp/QrImageReaderTest` | the existing `decodesTheValidTotpCodeOfCheck154` and `decodesTheUnusableTotpCodeOfCheck156` (R1.1, R1.2), which read the committed pictures, check their SHA-256, convert them with `QrResults.luminance` and expect the texts of R1.1 and R1.2; new: `decodesACodeTheFirstTryReads`, the text `otpauth://totp/Test:alice?secret=JBSWY3DPEHPK3PXP&issuer=Test` encoded with `QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 480, 480)` and turned into a 480 × 480 luminance array with `if (matrix[x, y]) 0 else 0xFF.toByte()` for each pixel, gives that text (R1.4; ZXing 3.5.4's `QRCodeReader` reads it on the first try); new: `aPictureWithoutAQrCodeHasNoQr`, an all-white 480 × 480 array gives `NoQr` (R1.3). The class KDoc names this spec. |
 | `totp/QrResultsTest` | new: two results, built like the existing tests from `Result` with `BarcodeFormat.QR_CODE` and `ResultMetadataType.BYTE_SEGMENTS`, give the first text, and both raw-bytes arrays and both byte segments are zeroed; new: an empty array gives `null` (T2, T3) |
 
 Filtered run: `./gradlew --no-daemon testDevUnitTest --tests 'app.keltkey.totp.QrImageReaderTest' --tests 'app.keltkey.totp.QrResultsTest'`
@@ -184,6 +196,9 @@ The gate, in the environment of [`keltkey-build-env.md`](../../steering/keltkey-
 If `g5.py` changes, `python3 .github/workflows/emulator-checks/plan-test.py` and
 `python3 .github/workflows/emulator-checks/report-test.py` pass, as `tests.yml` runs them.
 
-On the emulator: sub-checks 154 and 156 of job G5b in an `emulator-checks` run with part G5 and both API levels, on
-the change's branch, with the APKs of a `build-apk` run of that branch. This needs no physical device, so the spec has
-no `device-test.md`.
+On the emulator: a `build-apk` run on the change's branch, after its last commit under `app/`, with all four
+checkboxes ticked (`NOLOG`, `INSECURE`, `FAKERELEASE`, `TEST_APPS`), because `emulator-checks` uses only a run with
+the artifacts of builds D, N, R and I and the test apps (emulator-checks T3, emulator-checks-split M1). Then an
+`emulator-checks` run on that branch with group G5 only, `API_34` and `API_37`, and that run's number as `BUILD_RUN`;
+sub-checks 154 and 156 of job G5b pass on both API levels. This needs no physical device, so the spec has no
+`device-test.md`.

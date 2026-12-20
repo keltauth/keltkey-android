@@ -22,7 +22,6 @@ the authority.
 - **First try:** ZXing core's `QRCodeReader` with `HybridBinarizer`, `POSSIBLE_FORMATS = QR_CODE` and `TRY_HARDER`, as
   before this change.
 - **Second try:** ZXing core's `QRCodeMultiReader` on the same binarized picture with the same hints (M1, T1).
-- **Readable QR code:** a QR code that the first or the second try decodes.
 - **The two pictures:** `.github/workflows/emulator-checks/qr-zxing-miss-154.png` (SHA-256
   `5d4d0d8756f761e86f40cd7c03e4de1b25ffbb687f5ef27bd40979cb5ac744b3`) and
   `.github/workflows/emulator-checks/qr-zxing-miss-156.png` (SHA-256
@@ -38,13 +37,14 @@ the authority.
 2. WHEN the picture reader decodes `qr-zxing-miss-156.png`, IT SHALL return the text
    `otpauth://totp/G5Bad:g5-b-2957a0?secret=1`, so the app shows "This QR code contains a TOTP code that KeltKey
    cannot use." (`qr_invalid_code`) with *Done*.
-3. WHEN a picture holds no readable QR code, THE picture reader SHALL return `NoQr`, so the app shows "KeltKey found
+3. WHEN neither try decodes a QR code and neither throws an exception other than `NotFoundException`,
+   `ChecksumException` or `FormatException`, THE picture reader SHALL return `NoQr`, so the app shows "KeltKey found
    no QR code in this picture." (`picture_no_qr`).
-4. WHEN the first try reads a picture, THE picture reader SHALL return the first try's text and SHALL NOT make the
-   second try (M1).
+4. WHEN the first try reads a picture, THE picture reader SHALL return the same text as before this change.
 5. THE picture SHALL be decoded on the phone, inside KeltKey's process, and THE picture reader SHALL zero the raw
    bytes and every `BYTE_SEGMENTS` array of every result it receives from either try, as totp-codes R3.10 requires.
-6. A picture the app cannot load SHALL still give `Unreadable`, as before.
+6. A picture the app cannot load, or whose decoding fails with any other exception, SHALL still give `Unreadable`,
+   as before.
 
 ### Requirement 2: Verification and documentation
 
@@ -53,8 +53,9 @@ the authority.
 2. THE change SHALL add, replace or upgrade no dependency; `gradle/libs.versions.toml` and
    `gradle/verification-metadata.xml` SHALL stay unchanged (T4).
 3. No user-visible string in any language and no line of `i18n/TRANSLATION_KEYS.md` SHALL change.
-4. `TECHNICAL.md` SHALL list this spec in its *Specs* table, and the comments of `g5.py` that say the two sub-checks
-   fail until the picture reader is fixed SHALL describe the fixed state (design §6).
+4. `TECHNICAL.md` SHALL list this spec in its *Specs* table, and every comment and `job.info` text of `g5.py` that
+   describes KeltKey or ZXing 3.5.4 as missing the two pictures, or the two sub-checks as failing until the picture
+   reader is fixed, SHALL describe the fixed state (design §6).
 5. The gate of design §7 SHALL pass, with no new lint baseline or suppression.
 
 ## Acceptance criteria
