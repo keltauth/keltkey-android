@@ -356,9 +356,16 @@ privileged-browser list](#updating-the-privileged-browser-list)).
    unused N) and choose *Create new tag on publish*; *Target*: `main` for a release, the branch or commit for a
    diagnostic build; *Publish release*. The commit must contain `play-release.yml`, or no run starts.
 3. *Actions › play-release*, the run of this release: the summary of `version` shows the `versionName` and
-   `versionCode`. When `build` has passed, the run waits at `sign`: *Review deployments*, tick `google-play`,
-   *Approve and deploy*. Approve within a day: the unsigned bundle is kept for one day; after that, *Re-run all
-   jobs*.
+   `versionCode`. When `build` has passed, the run waits at `sign`. Before approving it, open
+   `https://github.com/keltauth/keltkey-android/compare/main...‹tag›` (the tag is in the run's title). `sign` runs
+   `play-release.yml` and `.github/actions/sign-bundle` from the tagged commit, not from `main`, and only GitHub's
+   comparison page shows that commit independently of it:
+   - for a tag `vX.Y.Z`, the page must show no commits ahead of `main` ("There isn't anything to compare");
+   - for a tag `diagnostic-N`, *Files changed* must list no file under `.github/`.
+
+   If it shows anything else, *Review deployments*, *Reject*, and publish a new release with a new tag once the cause
+   is fixed. Otherwise *Review deployments*, tick `google-play`, *Approve and deploy*. Approve within a day: the
+   unsigned bundle is kept for one day; after that, *Re-run all jobs*.
 4. When `sign` has passed, download the artifact `keltkey-play-‹versionName›` from the run's page and unzip it. The
    summary of `sign` shows the upload certificate's SHA-256; it equals the *Upload key certificate* in Play Console.
    Because the alias `upload` is a secret, the log of `sign` shows every lowercase "upload" as `***`.
