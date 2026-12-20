@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests .github/workflows/emulator-checks/report.py (emulator-checks R4.2, M15, M21; emulator-checks-split M9, T5:
-one line per part) with job reports in a temporary folder. Run from anywhere: python3 .github/workflows/emulator-checks/report-test.py
+one line per part; emulator-checks-run-number M3: the run's number and the warning) with job reports in a temporary
+folder. Run from anywhere: python3 .github/workflows/emulator-checks/report-test.py
 """
 
 import contextlib
@@ -20,8 +21,10 @@ report = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(report)
 
 SHA = "0123456789abcdef0123456789abcdef01234567"
-BUILD = {"id": "48417128109", "branch": "main", "sha": SHA,
-         "url": "https://github.com/keltauth/keltkey-android/actions/runs/48417128109"}
+SUITE_SHA = "89abcdef0123456789abcdef0123456789abcdef"
+BUILD = {"id": "48417128109", "number": "164", "given": "#164", "branch": "main", "sha": SHA,
+         "url": "https://github.com/keltauth/keltkey-android/actions/runs/48417128109", "differs": [],
+         "suite_sha": SUITE_SHA}
 
 
 def step(number, checks, result, reason=""):
@@ -59,8 +62,9 @@ class SummariseTest(unittest.TestCase):
         return hits[0]
 
     def test_header_names_run_branch_and_commit(self):
-        self.assertIn("build-apk run [48417128109](https://github.com/keltauth/keltkey-android/actions/runs/48417128109)"
+        self.assertIn("build-apk run [#164](https://github.com/keltauth/keltkey-android/actions/runs/48417128109)"
                       ", branch `main`, commit `0123456`.", self.text)
+        self.assertNotIn("Warning", self.text)
 
     def test_one_line_per_job_with_counts(self):
         self.assertEqual("| Job | Status | passed | known behaviour | failed | blocked | not feasible | site unavailable | "
@@ -161,10 +165,29 @@ class PartsTest(unittest.TestCase):
         self.assertEqual("5", loaded[("G5b", 34)]["steps"][0]["step"])
 
 
+class WarningTest(unittest.TestCase):
+
+    def test_build_files_differ(self):
+        text, _ = report.summarise(MATRIX, REPORTS, "success",
+                                   dict(BUILD, differs=["app/", "settings.gradle.kts"]))
+        self.assertIn("commit `0123456`.\n\n**Warning:** the build is older than the code under test: `app/`, "
+                      "`settings.gradle.kts` differ between the build's commit `0123456` and the suite's commit "
+                      "`89abcde`.\n\n| Job", text)
+
+    def test_one_build_file_differs(self):
+        text, _ = report.summarise(MATRIX, REPORTS, "success", dict(BUILD, differs=["gradle.properties"]))
+        self.assertIn("`gradle.properties` differs between the build's commit", text)
+
+    def test_not_compared(self):
+        text, _ = report.summarise(MATRIX, REPORTS, "success", dict(BUILD, differs="unknown"))
+        self.assertIn("**Warning:** the build may be older than the code under test: the build's commit `0123456` "
+                      "and the suite's commit `89abcde` could not be compared.", text)
+
+
 class OtherRunsTest(unittest.TestCase):
 
     def test_refused_plan(self):
-        build = {"id": "abc", "branch": "", "sha": "", "url": ""}
+        build = {"id": "", "number": "", "given": "abc", "branch": "", "sha": "", "url": "", "differs": []}
         text, data = report.summarise([], {}, "failure", build)
         self.assertIn("build-apk run abc.", text)
         self.assertIn("No emulator job ran: the job plan did not succeed (failure), so it refused the start.", text)
@@ -194,8 +217,9 @@ class MainTest(unittest.TestCase):
             (results / "result-G9-api37").mkdir()
             (results / "result-G9-api37" / "report.json").write_text("not json")
             summary = Path(folder, "summary")
-            env = {"MATRIX": json.dumps({"include": MATRIX}), "PLAN_RESULT": "success", "BUILD_RUN": BUILD["id"],
-                   "BUILD_BRANCH": "main", "BUILD_SHA": SHA, "GITHUB_SERVER_URL": "https://github.com",
+            env = {"MATRIX": json.dumps({"include": MATRIX}), "PLAN_RESULT": "success", "BUILD_RUN": "",
+                   "BUILD_ID": BUILD["id"], "BUILD_NUMBER": "164", "BUILD_BRANCH": "main", "BUILD_SHA": SHA,
+                   "BUILD_DIFFERS": "app/ gradle/", "GITHUB_SHA": SUITE_SHA, "GITHUB_SERVER_URL": "https://github.com",
                    "GITHUB_REPOSITORY": "keltauth/keltkey-android", "GITHUB_STEP_SUMMARY": str(summary)}
             cwd = os.getcwd()
             os.chdir(folder)
@@ -208,10 +232,17 @@ class MainTest(unittest.TestCase):
             self.assertIn("is not a job report; skipped", printed.getvalue())
             text = summary.read_text()
             self.assertEqual(text, Path(folder, "emulator-report", "report.md").read_text())
-            self.assertIn(f"build-apk run [{BUILD['id']}]({BUILD['url']}), branch `main`, commit `0123456`.", text)
+            self.assertIn(f"build-apk run [#164]({BUILD['url']}), branch `main`, commit `0123456`.", text)
+            self.assertIn("**Warning:** the build is older than the code under test: `app/`, `gradle/` differ", text)
             self.assertIn("| G6 API 37 | finished | 1 | 0 | 1 | 1 |", text)
             data = json.loads(Path(folder, "emulator-report", "report.json").read_text())
             self.assertEqual(5, len(data["jobs"]))
+            self.assertEqual(dict(BUILD, given="", differs=["app/", "gradle/"]), data["build_run"])
+
+    def test_differs_unknown(self):
+        build = report.build_of({"BUILD_ID": "1", "BUILD_NUMBER": "2", "BUILD_DIFFERS": "unknown"})
+        self.assertEqual("unknown", build["differs"])
+        self.assertEqual([], report.build_of({"BUILD_ID": "1", "BUILD_NUMBER": "2", "BUILD_DIFFERS": ""})["differs"])
 
     def test_refused_plan_without_outputs(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -220,7 +251,8 @@ class MainTest(unittest.TestCase):
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
                     code = report.main(["report.py", "results"], {"MATRIX": "", "PLAN_RESULT": "failure",
-                                                                  "BUILD_RUN": "abc"})
+                                                                  "BUILD_RUN": "abc", "BUILD_ID": "",
+                                                                  "BUILD_NUMBER": ""})
             finally:
                 os.chdir(cwd)
             self.assertEqual(0, code)

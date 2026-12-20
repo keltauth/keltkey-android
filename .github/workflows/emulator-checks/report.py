@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""The combined report of emulator-checks.yml (emulator-checks R4.2, M15, T2; emulator-checks-split M9, T5), for the
-job report.
+"""The combined report of emulator-checks.yml (emulator-checks R4.2, M15, T2; emulator-checks-split M9, T5;
+emulator-checks-run-number M3), for the job report.
 
 Usage: python3 .github/workflows/emulator-checks/report.py ‹folder›, where ‹folder› holds the result-‹job›-api‹n›
 artifacts, each with the report.json of one job (steps.py writes it); ‹job› is a group and its part, as in G5c, or a
 whole group, as in G1.
 
 Inputs (environment): MATRIX (the plan's matrix, JSON; empty when plan did not succeed), PLAN_RESULT (the result of
-the job plan), BUILD_RUN, BUILD_BRANCH, BUILD_SHA, GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_STEP_SUMMARY.
+the job plan), BUILD_RUN (the start form's input), BUILD_ID, BUILD_NUMBER, BUILD_BRANCH, BUILD_SHA and BUILD_DIFFERS
+(the plan's outputs), GITHUB_SHA (the suite's commit), GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_STEP_SUMMARY.
 
 It writes the summary to GITHUB_STEP_SUMMARY and to emulator-report/report.md, and the combined data to
-emulator-report/report.json: the build-apk run with its branch and commit, one line per job (a part of a split group
+emulator-report/report.json: the build-apk run with its number, branch and commit, a warning when the build is older
+than the code under test (BUILD_DIFFERS names build files, or is "unknown"), one line per job (a part of a split group
 is a job of its own, "G5c API 34") with its status and counts per result, every step that is not passed with its checks and reason, and the feasibility points. A job
 without a report shows as not reported, a job whose report still says running as not finished, and a job whose
 setup ran without the webauthn.io passkey (design M27) says so in its status. It exits 0 once the
@@ -69,17 +71,26 @@ def status(report):
 
 
 def summarise(matrix, reports, plan_result, build):
-    """(Markdown, data) of the combined report. build: id, branch, sha, url (any may be empty)."""
+    """(Markdown, data) of the combined report. build: id, number, given (the start form's BUILD_RUN), branch, sha,
+    url, differs (a list of build files, or "unknown") and suite_sha (any may be empty)."""
     data = {"build_run": build, "plan": plan_result, "jobs": [], "not_passed": []}
     if build.get("url"):
-        run = f"[{build['id']}]({build['url']})"
+        run = f"[#{build['number']}]({build['url']})"
     else:
-        run = cell(build.get("id")) or "not given"
+        run = cell(build.get("given")) or "not given"
     lines = ["## emulator-checks report", ""]
     if build.get("branch") or build.get("sha"):
         lines.append(f"build-apk run {run}, branch `{cell(build.get('branch'))}`, commit `{build.get('sha', '')[:7]}`.")
     else:
         lines.append(f"build-apk run {run}.")
+    commits = (f"the build's commit `{build.get('sha', '')[:7]}` and the suite's commit "
+               f"`{build.get('suite_sha', '')[:7]}`")
+    if build.get("differs") == "unknown":
+        lines += ["", f"**Warning:** the build may be older than the code under test: {commits} could not be compared."]
+    elif build.get("differs"):
+        files = ", ".join(f"`{cell(name)}`" for name in build["differs"])
+        lines += ["", f"**Warning:** the build is older than the code under test: {files} "
+                      f"differ{'s' if len(build['differs']) == 1 else ''} between {commits}."]
     lines.append("")
     if plan_result != "success":
         lines.append(f"No emulator job ran: the job plan did not succeed ({cell(plan_result) or 'unknown'}), so it "
@@ -121,13 +132,18 @@ def summarise(matrix, reports, plan_result, build):
 
 
 def build_of(env):
-    """The build-apk run from the plan's outputs; the link only for a run number."""
-    number = env.get("BUILD_RUN", "")
-    sha = env.get("BUILD_SHA", "")
-    build = {"id": number, "branch": env.get("BUILD_BRANCH", ""), "sha": sha if SHA.fullmatch(sha) else "", "url": ""}
-    if RUN_NUMBER.fullmatch(number):
+    """The build-apk run from the plan's outputs, or only the start form's input when the plan refused; the link only
+    for a run id and a run number."""
+    run_id, number = env.get("BUILD_ID", ""), env.get("BUILD_NUMBER", "")
+    sha, suite_sha = env.get("BUILD_SHA", ""), env.get("GITHUB_SHA", "")
+    differs = env.get("BUILD_DIFFERS", "").split()
+    build = {"id": run_id, "number": number, "given": env.get("BUILD_RUN", ""), "branch": env.get("BUILD_BRANCH", ""),
+             "sha": sha if SHA.fullmatch(sha) else "", "url": "",
+             "differs": "unknown" if differs == ["unknown"] else differs,
+             "suite_sha": suite_sha if SHA.fullmatch(suite_sha) else ""}
+    if RUN_NUMBER.fullmatch(run_id) and RUN_NUMBER.fullmatch(number):
         build["url"] = (f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{env.get('GITHUB_REPOSITORY', '')}"
-                        f"/actions/runs/{number}")
+                        f"/actions/runs/{run_id}")
     return build
 
 
