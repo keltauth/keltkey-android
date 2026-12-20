@@ -35,6 +35,7 @@ jobs:
       play-bundle-check: ${{ steps.changes.outputs.play-bundle-check }}
       sign-bundle: ${{ steps.changes.outputs.sign-bundle }}
       emulator-checks: ${{ steps.changes.outputs.emulator-checks }}
+      codeql-kotlin-hold: ${{ steps.changes.outputs.codeql-kotlin-hold }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -263,12 +264,28 @@ jobs:
       - name: Test the plan and the report
         run: python3 .github/workflows/emulator-checks/plan-test.py && python3 .github/workflows/emulator-checks/report-test.py
 
+  # The Kotlin hold check's test (codeql-kotlin-hold T4).
+  codeql-kotlin-hold:
+    needs: changes
+    if: needs.changes.outputs.codeql-kotlin-hold == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the Kotlin hold check
+        run: python3 .github/workflows/codeql-kotlin-hold/check-hold-test.py
+
   # A required check, with build of build-apk.yml (ci-test-workflow M5, verification-in-build-apk M2): fails when a
   # job it needs failed or was cancelled; a test job that was skipped because its files did not change is fine.
   tests:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
       verification-canary, build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle,
-      emulator-checks]
+      emulator-checks, codeql-kotlin-hold]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

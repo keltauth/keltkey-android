@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
-# verification-in-build-apk M8, T10; play-release-build T13; emulator-checks M21; emulator-checks-split T5) and writes
+# verification-in-build-apk M8, T10; play-release-build T13; emulator-checks M21; emulator-checks-split T5;
+# codeql-kotlin-hold T4) and writes
 # sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push, verification-canary,
-# build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle and emulator-checks, each
+# build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle, emulator-checks and
+# codeql-kotlin-hold, each
 # true|false, to GITHUB_OUTPUT.
 #
 # Environment: GITHUB_EVENT_NAME and GITHUB_OUTPUT are set by the runner. BEFORE and AFTER are set by the step
@@ -67,6 +69,12 @@ if grep -qE '\.github/workflows/update-pinned-lists/' <<< "$paths"; then
   pinned_lists=true
 fi
 
+# codeql-kotlin-hold: the check reads dependabot.yml and codeql.yml.
+codeql_kotlin_hold=$all
+if grep -qE '\.github/workflows/codeql-kotlin-hold/|\.github/dependabot\.yml$|\.github/workflows/codeql\.yml$' <<< "$paths"; then
+  codeql_kotlin_hold=true
+fi
+
 # metadata-comparison
 metadata_comparison=$all
 if grep -qE 'docs/scripts/(compare-verification-metadata|verification-metadata-test)\.sh$' <<< "$paths"; then
@@ -124,7 +132,7 @@ if grep -qE '\.github/workflows/emulator-checks/((plan|report)(-test)?|g[1-9])\.
   emulator_checks=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nplay-version=%s\nplay-bundle-check=%s\nsign-bundle=%s\nemulator-checks=%s\n' \
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nplay-version=%s\nplay-bundle-check=%s\nsign-bundle=%s\nemulator-checks=%s\ncodeql-kotlin-hold=%s\n' \
   "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
   "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" \
-  "$play_version" "$play_bundle_check" "$sign_bundle" "$emulator_checks" | tee -a "$GITHUB_OUTPUT"
+  "$play_version" "$play_bundle_check" "$sign_bundle" "$emulator_checks" "$codeql_kotlin_hold" | tee -a "$GITHUB_OUTPUT"

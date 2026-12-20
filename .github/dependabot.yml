@@ -23,3 +23,9 @@ updates:
     groups:
       gradle-minor-and-patch:
         update-types: [minor, patch]
+    # The Kotlin hold (codeql-kotlin-hold M1): Kotlin stays below 2.5.0 until the CodeQL bundle of codeql.yml supports
+    # it; the plugin's version is the catalog's `kotlin`. The workflow codeql-kotlin-hold.yml reads this rule and opens
+    # an issue when the hold can be lifted (M2). Keep the two lines in this form.
+    ignore:
+      - dependency-name: org.jetbrains.kotlin.plugin.compose
+        versions: [">= 2.5.0"]

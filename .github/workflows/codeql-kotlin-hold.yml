@@ -1,0 +1,35 @@
+name: codeql-kotlin-hold
+
+# Opens one issue when the Kotlin hold in .github/dependabot.yml can be lifted: when the CodeQL bundle of the
+# codeql-action commit pinned in codeql.yml supports the held Kotlin version (codeql-kotlin-hold M2, T1-T3). Without a
+# hold it does nothing. No secret, no variable.
+on:
+  schedule:
+    - cron: "41 5 * * 1"   # Mondays, 05:41 UTC
+  workflow_dispatch:
+
+# The job sets its own permissions.
+permissions: {}
+
+jobs:
+  check:
+    name: check the Kotlin hold
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/dependabot.yml
+            .github/workflows/codeql.yml
+            .github/workflows/codeql-kotlin-hold/check-hold.py
+          sparse-checkout-cone-mode: false
+
+      - name: Check the Kotlin hold
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/workflows/codeql-kotlin-hold/check-hold.py
