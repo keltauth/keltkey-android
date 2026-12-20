@@ -96,13 +96,9 @@ def issue_body(hold, cli, sha):
     return (
         f"CodeQL CLI {cli}, the bundle of the codeql-action commit `{sha}` pinned in `.github/workflows/codeql.yml`, "
         f"supports Kotlin {hold} (`java/kotlin-extractor/versions.bzl` at `codeql-cli/v{cli}`).\n\n"
-        "**Next steps** (spec codeql-kotlin-hold), in one pull request:\n\n"
-        f"1. Remove the `ignore` rule for `{DEPENDENCY}` (`versions: [\">= {hold}\"]`) from the gradle entry of "
-        "`.github/dependabot.yml`.\n"
-        "2. Remove the workflow `.github/workflows/codeql-kotlin-hold.yml`, its folder "
-        "`.github/workflows/codeql-kotlin-hold/`, the job `codeql-kotlin-hold` of `tests.yml` and its block in "
-        "`.github/workflows/tests/changes.sh`.\n\n"
-        "Dependabot then proposes the newer Kotlin; its deps-verify pull request must pass *Analyze (java-kotlin)* of "
+        f"**Next step** (spec codeql-kotlin-hold): remove the `ignore` rule for `{DEPENDENCY}` "
+        f"(`versions: [\">= {hold}\"]`) from the gradle entry of `.github/dependabot.yml`. The workflow stays; "
+        "without the rule it does nothing, and a new rule arms it again. Dependabot then proposes the newer Kotlin; its deps-verify pull request must pass *Analyze (java-kotlin)* of "
         "`codeql.yml`. Close this issue after the merge.\n\n"
         "Opened by the workflow `codeql-kotlin-hold.yml`."
     )

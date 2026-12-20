@@ -101,7 +101,7 @@ class CheckHoldTest(unittest.TestCase):
         self.assertIn("CodeQL CLI 2.28.0", body)
         self.assertIn(SHA, body)
         self.assertIn('`versions: [">= 2.5.0"]`', body)
-        self.assertIn("Remove the workflow `.github/workflows/codeql-kotlin-hold.yml`", body)
+        self.assertIn("The workflow stays", body)
         self.assertIn("::warning::CodeQL CLI 2.28.0 supports Kotlin 2.5.0-Beta1: the hold can be lifted. Opened", out)
 
     def test_supported_issue_already_open(self):

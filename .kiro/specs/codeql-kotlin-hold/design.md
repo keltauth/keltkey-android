@@ -9,7 +9,7 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
 | M1 | MAY | **The Kotlin hold:** the gradle entry of `.github/dependabot.yml` ignores `org.jetbrains.kotlin.plugin.compose` `>= 2.5.0`. The plugin's version is the catalog's `kotlin`, so Kotlin stays at 2.4.x. | — |
-| M2 | MAY | **A scheduled workflow opens an issue** when the hold can be lifted. The issue SHOULD also say to remove the workflow. | — |
+| M2 | MAY | **A scheduled workflow opens an issue** when the hold can be lifted. | — |
 | M3 | MUST NOT | **The issue is not opened for a codeql-action that is not pinned** in `codeql.yml` of the checked-out commit. | — |
 
 ### Technical decisions
@@ -23,9 +23,9 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 
 ## 1. Lifting the hold
 
-In one pull request, remove the rule (and the `ignore:` key) from `.github/dependabot.yml`, and remove
-`codeql-kotlin-hold.yml`, its folder, its job in `tests.yml` and its block in `tests/changes.sh` (M2). Close the issue
-after Dependabot's Kotlin pull request is merged through its deps-verify pull request.
+Remove the rule (and the `ignore:` key) from `.github/dependabot.yml`; close the issue after Dependabot's Kotlin pull
+request is merged through its deps-verify pull request. The workflow stays: without a hold it does nothing (T2), and a
+new rule with a new version arms it again.
 
 ## 2. Verification
 
