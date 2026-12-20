@@ -40,11 +40,6 @@ const val MAX_PICTURE_SIDE = 2560
  * text are never logged; a failure logs its exception class only.
  */
 class QrImageReader(private val resolver: ContentResolver) {
-    private val hints = mapOf(
-        DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
-        DecodeHintType.TRY_HARDER to true,
-    )
-
     suspend fun read(uri: Uri): PictureText = withContext(Dispatchers.IO) {
         try {
             val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
@@ -83,17 +78,7 @@ class QrImageReader(private val resolver: ContentResolver) {
                 val offset = y * width
                 for (x in 0 until width) buf[offset + x] = QrResults.luminance(row[x])
             }
-            val source = PlanarYUVLuminanceSource(buf, width, height, 0, 0, width, height, false)
-            val result = try {
-                QRCodeReader().decode(BinaryBitmap(HybridBinarizer(source)), hints)
-            } catch (e: NotFoundException) {
-                return PictureText.NoQr
-            } catch (e: ChecksumException) {
-                return PictureText.NoQr
-            } catch (e: FormatException) {
-                return PictureText.NoQr
-            }
-            return PictureText.Text(QrResults.takeText(result))
+            return decodeLuminance(buf, width, height)
         } finally {
             row.fill(0)
             buf.fill(0)
@@ -110,4 +95,28 @@ class QrImageReader(private val resolver: ContentResolver) {
     private companion object {
         const val TAG = "KeltKey"
     }
+}
+
+private val pictureHints = mapOf(
+    DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+    DecodeHintType.TRY_HARDER to true,
+)
+
+/**
+ * The QR code in a picture's [luminance], one byte per pixel, row by row, [width] × [height] (§6.6): `QRCodeReader`
+ * with `HybridBinarizer` and `TRY_HARDER`. The caller owns and zeroes [luminance]; the result's bytes are zeroed by
+ * [QrResults.takeText]. Pure, JVM-tested.
+ */
+internal fun decodeLuminance(luminance: ByteArray, width: Int, height: Int): PictureText {
+    val source = PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
+    val result = try {
+        QRCodeReader().decode(BinaryBitmap(HybridBinarizer(source)), pictureHints)
+    } catch (e: NotFoundException) {
+        return PictureText.NoQr
+    } catch (e: ChecksumException) {
+        return PictureText.NoQr
+    } catch (e: FormatException) {
+        return PictureText.NoQr
+    }
+    return PictureText.Text(QrResults.takeText(result))
 }
