@@ -95,8 +95,10 @@ jobs:
           cache-provider: basic
 
       # A wrong checksum must fail the build, in the app's build and in each test app's (dependency-verification M21,
-      # T19; test-app-verification M1, T2).
+      # T19; test-app-verification M1, T2). Not in the write mode, whose metadata lacks checksums by design; the
+      # deps-verify pull request runs it in the strict mode (canary-not-in-write-mode M1).
       - name: Verification canary
+        if: steps.mode.outputs.mode != 'write'
         run: .github/workflows/build-apk/verification-canary.sh
 
       # Fails early, naming every missing variable (fork-ready-builds M14). On a pull request only when APPLICATION_ID
