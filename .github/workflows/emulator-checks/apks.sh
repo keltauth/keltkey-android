@@ -5,8 +5,9 @@
 # whose package is not app.keltkey.testapp.‹app›.copy‹n› ends the script. The job plan has checked the run and its
 # artifacts.
 #
-# Environment: BUILD_RUN, APKS, GH_TOKEN (actions: read), GITHUB_REPOSITORY, ANDROID_HOME, BUILD_TOOLS_VERSION
-# (optional: by default the newest build-tools folder of the runner image's SDK, for aapt2).
+# Environment: BUILD_RUN (the run's id, from the job plan), APKS, GH_TOKEN (actions: read), GITHUB_REPOSITORY,
+# ANDROID_HOME, BUILD_TOOLS_VERSION (optional: by default the newest build-tools folder of the runner image's SDK, for
+# aapt2).
 set -euo pipefail
 : "${BUILD_RUN:?}" "${APKS:?}" "${GH_TOKEN:?}" "${GITHUB_REPOSITORY:?}" "${ANDROID_HOME:?}"
 [[ "$BUILD_RUN" =~ ^[0-9]+$ ]] || { echo "::error::BUILD_RUN is not a run number"; exit 1; }

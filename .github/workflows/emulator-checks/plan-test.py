@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests .github/workflows/emulator-checks/plan.py (emulator-checks R1, R2.1, M21; emulator-checks-split T2, T3,
-T5: the parts, their order and the refusal) with a stub fetch and temporary GITHUB_OUTPUT and GITHUB_STEP_SUMMARY
+T5: the parts, their order and the refusal; emulator-checks-run-number M1-M3, T1: the run by its number or the newest
+one, and the build files that differ) with a stub fetch and temporary GITHUB_OUTPUT and GITHUB_STEP_SUMMARY
 files; the steps of g1.py ... g9.py are read as text. Run from anywhere:
 python3 .github/workflows/emulator-checks/plan-test.py
 """
@@ -15,6 +16,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+import urllib.parse
 from pathlib import Path
 
 sys.dont_write_bytecode = True                  # no __pycache__ next to the scripts when run by hand
@@ -25,38 +27,58 @@ SPEC.loader.exec_module(plan)
 
 REPOSITORY = "keltauth/keltkey-android"
 SHA = "0123456789abcdef0123456789abcdef01234567"
+SUITE_SHA = "89abcdef0123456789abcdef0123456789abcdef"
 ALL_ARTIFACTS = ["keltkey-dev-logging-apk", "keltkey-dev-nolog-apk", "keltkey-fakerelease-apk",
                  "keltkey-dev-insecure-apk", "keltkey-test-apps", "keltkey-dev-logging-unsigned", "reports"]
+RUNS_PATH = (f"repos/{REPOSITORY}/actions/workflows/build-apk.yml/runs"
+             f"?event=workflow_dispatch&status=success&per_page=100")
+TOP = [{"name": "app", "sha": "a1"}, {"name": "gradle", "sha": "b1"}, {"name": "build.gradle.kts", "sha": "c1"},
+       {"name": "settings.gradle.kts", "sha": "d1"}, {"name": "gradle.properties", "sha": "e1"},
+       {"name": "README.md", "sha": "f1"}]
 
 
-def form(build_run="123", groups=plan.GROUPS, apis=plan.APIS):
+def form(build_run="#123", groups=plan.GROUPS, apis=plan.APIS, branch="emulator-checks-run-number"):
     """The start form's inputs as the runner passes them: every box as "true" or "false"."""
-    env = {"BUILD_RUN": build_run, "REPOSITORY": REPOSITORY}
+    env = {"BUILD_RUN": build_run, "REPOSITORY": REPOSITORY, "GITHUB_REF_NAME": branch, "GITHUB_SHA": SUITE_SHA}
     env.update({g: "true" if g in groups else "false" for g in plan.GROUPS})
     env.update({f"API_{api}": "true" if api in apis else "false" for api in plan.APIS})
     return env
 
 
-def run(number=123, path=".github/workflows/build-apk.yml", conclusion="success", repository=REPOSITORY):
-    return {"id": number, "path": path, "conclusion": conclusion, "status": "completed", "head_branch": "main",
-            "head_sha": SHA, "repository": {"full_name": repository}}
+def run(number=123, run_id=None, branch="main", sha=SHA):
+    return {"id": run_id or 49000000000 + number, "run_number": number, "path": ".github/workflows/build-apk.yml",
+            "conclusion": "success", "status": "completed", "head_branch": branch, "head_sha": sha}
 
 
 def artifacts(names=ALL_ARTIFACTS, expired=()):
     return {"artifacts": [{"name": n, "expired": n in expired} for n in names]}
 
 
-def stub(the_run=None, the_artifacts=None, missing=False):
-    """A fetch that answers the run and its artifacts, or 404 for every path when missing."""
+def stub(runs=None, artifacts_of=None, tops=None):
+    """A fetch that answers build-apk's run list (newest first, 100 a page, filtered by &branch=), each run's
+    artifacts (artifacts_of by run id, all of them by default) and a commit's top-level entries (tops by commit, TOP
+    by default); 404 for a commit tops maps to None."""
+    runs = [run()] if runs is None else runs
+    artifacts_of, tops = artifacts_of or {}, tops or {}
     calls = []
 
     def fetch(path):
         calls.append(path)
-        if missing:
-            raise plan.NotFound(path)
-        if path.endswith("/artifacts?per_page=100"):
-            return the_artifacts if the_artifacts is not None else artifacts()
-        return the_run if the_run is not None else run()
+        if path.startswith(RUNS_PATH):
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)
+            page = int(query["page"][0])
+            listed = [r for r in runs if "branch" not in query or r["head_branch"] == query["branch"][0]]
+            return {"total_count": len(listed), "workflow_runs": listed[(page - 1) * 100:page * 100]}
+        match = re.fullmatch(rf"repos/{REPOSITORY}/actions/runs/(\d+)/artifacts\?per_page=100", path)
+        if match:
+            return artifacts_of.get(int(match.group(1)), artifacts())
+        match = re.fullmatch(rf"repos/{REPOSITORY}/contents/\?ref=([0-9a-f]+)", path)
+        if match:
+            top = tops.get(match.group(1), TOP)
+            if top is None:
+                raise plan.NotFound(path)
+            return top
+        raise AssertionError(f"unexpected path {path}")
     fetch.calls = calls
     return fetch
 
@@ -139,8 +161,13 @@ class InputTest(unittest.TestCase):
         return str(caught.exception)
 
     def test_parse(self):
-        self.assertEqual(("48417128109", ["G2", "G6"], [37]),
-                         plan.parse_inputs(form("48417128109", ["G2", "G6"], [37])))
+        self.assertEqual((164, ["G2", "G6"], [37]), plan.parse_inputs(form("164", ["G2", "G6"], [37])))
+        self.assertEqual(164, plan.parse_inputs(form("#164"))[0])
+        self.assertEqual(164, plan.parse_inputs(form(" #164 "))[0])
+
+    def test_empty_is_the_newest(self):
+        self.assertIsNone(plan.parse_inputs(form(""))[0])
+        self.assertIsNone(plan.parse_inputs(form("  "))[0])
 
     def test_no_group(self):
         self.assertIn("No group is ticked", self.refusal(form(groups=[])))
@@ -149,71 +176,105 @@ class InputTest(unittest.TestCase):
         self.assertIn("No API level is ticked", self.refusal(form(apis=[])))
 
     def test_build_run_not_a_number(self):
-        for value in ["abc", "", "12 34", "12;rm", "-1", "1e5"]:
-            self.assertIn("is not a run number", self.refusal(form(build_run=value)), value)
+        for value in ["abc", "##164", "# 164", "164#", "12 34", "12;rm", "-1", "1e5"]:
+            self.assertIn("is not a build-apk run number (164 or #164)", self.refusal(form(build_run=value)), value)
 
     def test_every_problem_named(self):
         reason = self.refusal(form(build_run="abc", groups=[], apis=[]))
-        for part in ["is not a run number", "No group is ticked", "No API level is ticked"]:
+        for part in ["is not a build-apk run number", "No group is ticked", "No API level is ticked"]:
             self.assertIn(part, reason)
 
 
-class RunTest(unittest.TestCase):
+class FindRunTest(unittest.TestCase):
 
-    def refusal(self, the_run, the_artifacts=None):
+    def find(self, fetch, number=123, branch="emulator-checks-run-number"):
+        return plan.find_run(fetch, REPOSITORY, number, branch)
+
+    def refusal(self, fetch, number=123, branch="emulator-checks-run-number"):
         with self.assertRaises(plan.Refusal) as caught:
-            plan.check_run(the_run, (the_artifacts or artifacts())["artifacts"], REPOSITORY)
+            self.find(fetch, number, branch)
         return str(caught.exception)
 
-    def test_accepted(self):
-        self.assertEqual({"id": "123", "branch": "main", "sha": SHA},
-                         plan.check_run(run(), artifacts()["artifacts"], REPOSITORY))
+    def test_by_number_on_any_branch(self):
+        fetch = stub([run(125, branch="other"), run(124), run(123, branch="main"), run(122)])
+        self.assertEqual({"id": "49000000123", "number": "123", "branch": "main", "sha": SHA}, self.find(fetch))
+        self.assertTrue(all("&branch=" not in path for path in fetch.calls))
 
-    def test_any_branch_accepted(self):
-        the_run = dict(run(), head_branch="emulator-checks")
-        self.assertEqual("emulator-checks", plan.check_run(the_run, artifacts()["artifacts"], REPOSITORY)["branch"])
+    def test_by_number_on_a_later_page(self):
+        fetch = stub([run(n) for n in range(300, 50, -1)])
+        self.assertEqual("164", self.find(fetch, 164)["number"])
+        self.assertIn(RUNS_PATH + "&page=2", fetch.calls)
 
-    def test_path_with_ref_accepted(self):
-        the_run = run(path=".github/workflows/build-apk.yml@refs/heads/main")
-        self.assertEqual("123", plan.check_run(the_run, artifacts()["artifacts"], REPOSITORY)["id"])
+    def test_unknown_number(self):
+        fetch = stub([run(n) for n in range(250, 50, -1)])
+        self.assertEqual("build-apk run #1 is not a successful manual run of build-apk in this repository.",
+                         self.refusal(fetch, 1))
+        self.assertEqual([RUNS_PATH + "&page=1", RUNS_PATH + "&page=2", RUNS_PATH + "&page=3"], fetch.calls)
 
-    def test_other_workflow(self):
-        self.assertIn("is a run of .github/workflows/tests.yml, not of .github/workflows/build-apk.yml",
-                      self.refusal(run(path=".github/workflows/tests.yml")))
-
-    def test_other_repository(self):
-        self.assertIn("not a run of this repository", self.refusal(run(repository="someone/fork")))
-
-    def test_not_successful(self):
-        for conclusion in ["failure", "cancelled", None]:
-            self.assertIn("did not succeed", self.refusal(run(conclusion=conclusion)), conclusion)
-        self.assertIn("(failure)", self.refusal(run(conclusion="failure")))
-
-    def test_missing_fakerelease(self):
+    def test_number_lacks_fakerelease(self):
         names = [n for n in ALL_ARTIFACTS if n != "keltkey-fakerelease-apk"]
-        reason = self.refusal(run(), artifacts(names))
-        self.assertIn("lacks keltkey-fakerelease-apk.", reason)
+        reason = self.refusal(stub(artifacts_of={49000000123: artifacts(names)}))
+        self.assertIn("build-apk run #123 lacks keltkey-fakerelease-apk.", reason)
         self.assertNotIn("keltkey-dev-nolog-apk", reason)
 
-    def test_every_missing_artifact_named(self):
-        reason = self.refusal(run(), artifacts(["keltkey-dev-logging-apk"]))
+    def test_number_lacks_every_artifact_named(self):
+        reason = self.refusal(stub(artifacts_of={49000000123: artifacts(["keltkey-dev-logging-apk"])}))
         self.assertIn("lacks keltkey-dev-nolog-apk, keltkey-fakerelease-apk, keltkey-dev-insecure-apk, "
                       "keltkey-test-apps.", reason)
         self.assertIn("Start build-apk with NOLOG, INSECURE, FAKERELEASE and TEST_APPS ticked", reason)
 
-    def test_missing_test_apps(self):
+    def test_number_expired_test_apps(self):
+        reason = self.refusal(stub(artifacts_of={49000000123: artifacts(expired=["keltkey-test-apps"])}))
+        self.assertIn("build-apk run #123 lacks keltkey-test-apps (expired).", reason)
+
+    def test_newest_suitable_on_the_branch(self):
+        branch = "emulator-checks-run-number"
+        fetch = stub([run(130, branch="main"), run(129, branch=branch), run(128, branch=branch),
+                      run(127, branch=branch)],
+                     artifacts_of={49000000129: artifacts(expired=["keltkey-dev-nolog-apk"])})
+        self.assertEqual({"id": "49000000128", "number": "128", "branch": branch, "sha": SHA},
+                         self.find(fetch, None, branch))
+        self.assertEqual(RUNS_PATH + "&branch=emulator-checks-run-number&page=1", fetch.calls[0])
+        self.assertNotIn(f"repos/{REPOSITORY}/actions/runs/49000000130/artifacts?per_page=100", fetch.calls)
+        self.assertNotIn(f"repos/{REPOSITORY}/actions/runs/49000000127/artifacts?per_page=100", fetch.calls)
+
+    def test_branch_name_is_quoted(self):
+        fetch = stub([run(5, branch="fix/a&b")])
+        self.assertEqual("5", self.find(fetch, None, "fix/a&b")["number"])
+        self.assertEqual(RUNS_PATH + "&branch=fix%2Fa%26b&page=1", fetch.calls[0])
+
+    def test_no_suitable_run_on_the_branch(self):
         names = [n for n in ALL_ARTIFACTS if n != "keltkey-test-apps"]
-        reason = self.refusal(run(), artifacts(names))
-        self.assertIn("lacks keltkey-test-apps.", reason)
-        self.assertIn("TEST_APPS ticked", reason)
+        fetch = stub([run(130, branch="main"), run(129, branch="topic")], artifacts_of={49000000129: artifacts(names)})
+        reason = self.refusal(fetch, None, "topic")
+        self.assertTrue(reason.startswith("No suitable build-apk run on branch topic."), reason)
+        self.assertIn("NOLOG, INSECURE, FAKERELEASE and TEST_APPS ticked", reason)
+        self.assertEqual("No suitable build-apk run on branch main.",
+                         self.refusal(stub([run(3, branch="topic")]), None, "main").split(" A suitable")[0])
 
-    def test_expired_test_apps(self):
-        reason = self.refusal(run(), artifacts(expired=["keltkey-test-apps"]))
-        self.assertIn("lacks keltkey-test-apps (expired).", reason)
 
-    def test_expired_artifact(self):
-        reason = self.refusal(run(), artifacts(expired=["keltkey-dev-insecure-apk"]))
-        self.assertIn("lacks keltkey-dev-insecure-apk (expired).", reason)
+class DiffersTest(unittest.TestCase):
+
+    def test_same_commit_asks_nothing(self):
+        fetch = stub()
+        self.assertEqual([], plan.differs(fetch, REPOSITORY, SHA, SHA))
+        self.assertEqual([], fetch.calls)
+
+    def test_same_files(self):
+        self.assertEqual([], plan.differs(stub(), REPOSITORY, SHA, SUITE_SHA))
+
+    def test_changed_build_files(self):
+        changed = [dict(e, sha="x") if e["name"] in ("app", "settings.gradle.kts", "README.md") else e for e in TOP]
+        self.assertEqual(["app/", "settings.gradle.kts"],
+                         plan.differs(stub(tops={SUITE_SHA: changed}), REPOSITORY, SHA, SUITE_SHA))
+
+    def test_added_file(self):
+        without = [e for e in TOP if e["name"] != "gradle.properties"]
+        self.assertEqual(["gradle.properties"],
+                         plan.differs(stub(tops={SHA: without}), REPOSITORY, SHA, SUITE_SHA))
+
+    def test_unreadable_commit(self):
+        self.assertIsNone(plan.differs(stub(tops={SHA: None}), REPOSITORY, SHA, SUITE_SHA))
 
 
 class MainTest(unittest.TestCase):
@@ -245,16 +306,39 @@ class MainTest(unittest.TestCase):
         out = self.outputs()
         self.assertEqual({"include": plan.matrix(["G1", "G6"], [34, 37])}, json.loads(out["matrix"]))
         self.assertEqual("6", out["count"])
+        self.assertEqual("49000000123", out["build_id"])
+        self.assertEqual("123", out["build_number"])
         self.assertEqual("main", out["build_branch"])
         self.assertEqual(SHA, out["build_sha"])
+        self.assertEqual("", out["build_differs"])
         text = self.summary.read_text()
-        self.assertIn("build-apk run [123](https://github.com/keltauth/keltkey-android/actions/runs/123)", text)
-        self.assertIn("branch `main`, commit `0123456`", text)
+        self.assertIn("build-apk run [#123](https://github.com/keltauth/keltkey-android/actions/runs/49000000123)",
+                      text)
+        self.assertIn("branch `main`, commit `0123456` (named by BUILD_RUN)", text)
         self.assertIn("6 emulator jobs:", text)
         self.assertIn("- G1 API 34: Gate builds D, N, R, all steps", text)
         self.assertIn("- G6a API 34: Settings and Info, steps 1–2", text)
         self.assertIn("- G6b API 37: Settings and Info, steps 3–5", text)
         self.assertLess(text.index("- G1 API 37:"), text.index("- G6a API 34:"))
+
+    def test_newest_run(self):
+        fetch = stub([run(124, branch="main"), run(123, branch="emulator-checks-run-number")])
+        code, _ = self.main(form(""), fetch)
+        self.assertEqual(0, code)
+        self.assertEqual(("49000000123", "123"), (self.outputs()["build_id"], self.outputs()["build_number"]))
+        self.assertIn("branch `emulator-checks-run-number`, commit `0123456` (the newest suitable run on this "
+                      "branch)", self.summary.read_text())
+
+    def test_build_differs(self):
+        changed = [dict(e, sha="x") if e["name"] in ("app", "gradle") else e for e in TOP]
+        code, _ = self.main(form(), stub(tops={SUITE_SHA: changed}))
+        self.assertEqual(0, code)
+        self.assertEqual("app/ gradle/", self.outputs()["build_differs"])
+
+    def test_build_differs_unknown(self):
+        code, _ = self.main(form(), stub(tops={SHA: None}))
+        self.assertEqual(0, code)
+        self.assertEqual("unknown", self.outputs()["build_differs"])
 
     def test_everything_ticked(self):
         code, _ = self.main(form(), stub())
@@ -286,37 +370,29 @@ class MainTest(unittest.TestCase):
         self.assert_refused(form(apis=[]), stub(), "No API level is ticked")
 
     def test_refused_build_run(self):
-        self.assert_refused(form(build_run="abc"), stub(), "BUILD_RUN 'abc' is not a run number")
-        self.output.write_text("")
-        self.assert_refused(form(build_run=""), stub(), "BUILD_RUN '' is not a run number")
+        fetch = stub()
+        self.assert_refused(form(build_run="abc"), fetch, "BUILD_RUN 'abc' is not a build-apk run number")
+        self.assertEqual([], fetch.calls)
 
-    def test_refused_unknown_run(self):
-        self.assert_refused(form(), stub(missing=True), "Run 123 is not a run of this repository.")
+    def test_refused_unknown_number(self):
+        self.assert_refused(form(build_run="#1"), stub(),
+                            "build-apk run #1 is not a successful manual run of build-apk")
 
-    def test_refused_other_workflow(self):
-        self.assert_refused(form(), stub(run(path=".github/workflows/tests.yml")), "not of .github/workflows/build-apk.yml")
-
-    def test_refused_failed_run(self):
-        self.assert_refused(form(), stub(run(conclusion="failure")), "did not succeed (failure)")
+    def test_refused_no_run_on_the_branch(self):
+        self.assert_refused(form(build_run="", branch="topic"), stub(), "No suitable build-apk run on branch topic.")
 
     def test_refused_missing_artifact(self):
         names = [n for n in ALL_ARTIFACTS if n != "keltkey-fakerelease-apk"]
-        self.assert_refused(form(), stub(the_artifacts=artifacts(names)), "lacks keltkey-fakerelease-apk")
+        self.assert_refused(form(), stub(artifacts_of={49000000123: artifacts(names)}),
+                            "build-apk run #123 lacks keltkey-fakerelease-apk")
 
     def test_refused_expired_artifact(self):
-        self.assert_refused(form(), stub(the_artifacts=artifacts(expired=["keltkey-dev-nolog-apk"])),
+        self.assert_refused(form(), stub(artifacts_of={49000000123: artifacts(expired=["keltkey-dev-nolog-apk"])}),
                             "lacks keltkey-dev-nolog-apk (expired)")
 
     def test_refused_missing_test_apps(self):
         names = [n for n in ALL_ARTIFACTS if n != "keltkey-test-apps"]
-        self.assert_refused(form(), stub(the_artifacts=artifacts(names)), "lacks keltkey-test-apps")
-
-    def test_refused_expired_test_apps(self):
-        self.assert_refused(form(), stub(the_artifacts=artifacts(expired=["keltkey-test-apps"])),
-                            "lacks keltkey-test-apps (expired)")
-
-    def test_refused_other_repository(self):
-        self.assert_refused(form(), stub(run(repository="someone/fork")), "not a run of this repository")
+        self.assert_refused(form(), stub(artifacts_of={49000000123: artifacts(names)}), "lacks keltkey-test-apps")
 
     def test_other_failure_is_one_annotation(self):
         def broken(path):

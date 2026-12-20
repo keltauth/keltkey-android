@@ -3,15 +3,16 @@ name: emulator-checks
 # The emulator suite of KeltKey's device checks (emulator-checks M1-M4, M14-M16, T1-T8; emulator-checks-split M4-M9):
 # the ticked groups of .kiro/specs/emulator-checks/design.md §3 on the ticked API levels, one job per group, or per
 # part of a split group, and API level, each with its own emulator, shortest first, with the APKs of the build-apk run
-# BUILD_RUN; a last job combines the jobs' reports. Started by hand only (emulator-checks M2). No secret, no variable;
+# number BUILD_RUN, or of the newest suitable one on this branch (emulator-checks-run-number M1, M2); a last job
+# combines the jobs' reports. Started by hand only (emulator-checks M2). No secret, no variable;
 # the scripts are in .github/workflows/emulator-checks/ (emulator-checks T8).
 on:
   workflow_dispatch:
     inputs:
       BUILD_RUN:
-        description: "Run ID of the build-apk run whose APKs are checked"
+        description: "Run number of the build-apk run whose APKs are checked (164 or #164); empty: the newest suitable run on this branch"
         type: string
-        required: true
+        required: false
       API_34:
         description: "API 34"
         type: boolean
@@ -61,8 +62,9 @@ permissions: {}
 
 jobs:
   # The inputs and the build-apk run they name become the matrix, or a refusal with its reason (emulator-checks R1.3).
-  # A ticked group gives all its parts (emulator-checks-split M7), listed shortest first (M8). Inputs only through
-  # env:.
+  # A ticked group gives all its parts (emulator-checks-split M7), listed shortest first (M8). build_id is the run's id,
+  # build_differs the build files that differ between its commit and this run's (emulator-checks-run-number T1, M3).
+  # Inputs only through env:.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -72,8 +74,11 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
+      build_id: ${{ steps.plan.outputs.build_id }}
+      build_number: ${{ steps.plan.outputs.build_number }}
       build_branch: ${{ steps.plan.outputs.build_branch }}
       build_sha: ${{ steps.plan.outputs.build_sha }}
+      build_differs: ${{ steps.plan.outputs.build_differs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -118,7 +123,7 @@ jobs:
 
       - name: Download D, N, R, I and the test apps
         env:
-          BUILD_RUN: ${{ inputs.BUILD_RUN }}
+          BUILD_RUN: ${{ needs.plan.outputs.build_id }}
           GH_TOKEN: ${{ github.token }}
         run: .github/workflows/emulator-checks/apks.sh
 
@@ -260,7 +265,7 @@ jobs:
       GROUP: ${{ matrix.group }}
       PART: ${{ matrix.part }}
       API: ${{ matrix.api }}
-      BUILD_RUN: ${{ inputs.BUILD_RUN }}
+      BUILD_RUN: ${{ needs.plan.outputs.build_id }}
       APKS: _apks
       EVIDENCE: _evidence
     steps:
@@ -354,8 +359,11 @@ jobs:
           MATRIX: ${{ needs.plan.outputs.matrix }}
           PLAN_RESULT: ${{ needs.plan.result }}
           BUILD_RUN: ${{ inputs.BUILD_RUN }}
+          BUILD_ID: ${{ needs.plan.outputs.build_id }}
+          BUILD_NUMBER: ${{ needs.plan.outputs.build_number }}
           BUILD_BRANCH: ${{ needs.plan.outputs.build_branch }}
           BUILD_SHA: ${{ needs.plan.outputs.build_sha }}
+          BUILD_DIFFERS: ${{ needs.plan.outputs.build_differs }}
         run: python3 .github/workflows/emulator-checks/report.py results
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
