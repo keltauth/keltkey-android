@@ -29,9 +29,9 @@ sections of earlier specs are always qualified with their spec folder name.
 `decodeLuminance` decodes the picture with `QRCodeReader` and makes a second try with `QRCodeMultiReader` only when
 the first one throws. ZXing core stays the only decoder, on the phone and inside KeltKey's process, as totp-codes
 R3.10 and R15.3 require; the first try is the camera's reader with `TRY_HARDER` added, as before. Only the pictures
-that the first try cannot read take longer. `QrImageReader.decode(bitmap)` copies the bitmap's luminance into one app-owned array, passes it to
-`decodeLuminance`, and zeroes the row, the array and the bitmap in `finally`. `QrImageReader.read`, the camera's
-`QrAnalyzer` and every caller of `PictureText` are unchanged.
+that the first try cannot read take longer. `QrImageReader.decode(bitmap)` copies the bitmap's luminance into one
+app-owned array, passes it to `decodeLuminance`, and zeroes the row, the array and the bitmap in `finally`.
+`QrImageReader.read`, the camera's `QrAnalyzer` and every caller of `PictureText` are unchanged.
 
 **Technology stack (locked):** the app's own (Kotlin, JVM unit tests with JUnit 4) and ZXing core 3.5.4, already a
 dependency. No new dependency, no new permission, no new string, no schema change.
