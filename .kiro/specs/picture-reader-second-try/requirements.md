@@ -49,7 +49,7 @@ the authority.
 ### Requirement 2: Verification and documentation
 
 1. `QrImageReaderTest` SHALL decode both pictures through `decodeLuminance` and SHALL expect the texts of R1.1 and
-   R1.2. These tests fail before this change and pass after it.
+   R1.2.
 2. THE change SHALL add, replace or upgrade no dependency; `gradle/libs.versions.toml` and
    `gradle/verification-metadata.xml` SHALL stay unchanged (T4).
 3. No user-visible string in any language and no line of `i18n/TRANSLATION_KEYS.md` SHALL change.

@@ -26,11 +26,12 @@ sections of earlier specs are always qualified with their spec folder name.
 
 ## 1. Overview
 
-`decodeLuminance` keeps its first try unchanged and adds a second try only when the first one throws. ZXing core
-stays the only decoder, on the phone and inside KeltKey's process, as totp-codes R3.10 and R15.3 require; the first
-try is the camera's reader with `TRY_HARDER` added, as before. Only the pictures that the first try cannot read take
-longer. `QrImageReader.read`, its `decode(bitmap)` with the zeroing of the row, the luminance array and the bitmap, the
-camera's `QrAnalyzer` and every caller of `PictureText` are unchanged.
+`decodeLuminance` decodes the picture with `QRCodeReader` and makes a second try with `QRCodeMultiReader` only when
+the first one throws. ZXing core stays the only decoder, on the phone and inside KeltKey's process, as totp-codes
+R3.10 and R15.3 require; the first try is the camera's reader with `TRY_HARDER` added, as before. Only the pictures
+that the first try cannot read take longer. `QrImageReader.decode(bitmap)` copies the bitmap's luminance into one app-owned array, passes it to
+`decodeLuminance`, and zeroes the row, the array and the bitmap in `finally`. `QrImageReader.read`, the camera's
+`QrAnalyzer` and every caller of `PictureText` are unchanged.
 
 **Technology stack (locked):** the app's own (Kotlin, JVM unit tests with JUnit 4) and ZXing core 3.5.4, already a
 dependency. No new dependency, no new permission, no new string, no schema change.
@@ -73,7 +74,8 @@ same JVM; a phone is slower (M3).
 ### 3.1 `decodeLuminance` (M1, T1, T3)
 
 In `app/src/main/java/app/keltkey/totp/QrImageReader.kt`, with the import
-`com.google.zxing.multi.qrcode.QRCodeMultiReader`; `pictureHints` is unchanged:
+`com.google.zxing.multi.qrcode.QRCodeMultiReader`. Both tries use the file-level `pictureHints`,
+`POSSIBLE_FORMATS = QR_CODE` and `TRY_HARDER = true`:
 
 ```kotlin
 internal fun decodeLuminance(luminance: ByteArray, width: Int, height: Int): PictureText {
@@ -181,7 +183,7 @@ Unit tests (JVM, no device; `ImageDecoder` and `Bitmap` cannot run there, so the
 
 | Class | What it covers |
 |---|---|
-| `totp/QrImageReaderTest` | the existing `decodesTheValidTotpCodeOfCheck154` and `decodesTheUnusableTotpCodeOfCheck156` (R1.1, R1.2), which read the committed pictures, check their SHA-256, convert them with `QrResults.luminance` and expect the texts of R1.1 and R1.2; new: `decodesACodeTheFirstTryReads`, the text `otpauth://totp/Test:alice?secret=JBSWY3DPEHPK3PXP&issuer=Test` encoded with `QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 480, 480)` and turned into a 480 × 480 luminance array with `if (matrix[x, y]) 0 else 0xFF.toByte()` for each pixel, gives that text (R1.4; ZXing 3.5.4's `QRCodeReader` reads it on the first try); new: `aPictureWithoutAQrCodeHasNoQr`, an all-white 480 × 480 array gives `NoQr` (R1.3). The class KDoc names this spec. |
+| `totp/QrImageReaderTest` | `decodesTheValidTotpCodeOfCheck154` and `decodesTheUnusableTotpCodeOfCheck156` (R1.1, R1.2), which read the committed pictures, check their SHA-256, convert them with `QrResults.luminance` and expect the texts of R1.1 and R1.2; `decodesACodeTheFirstTryReads`, the text `otpauth://totp/Test:alice?secret=JBSWY3DPEHPK3PXP&issuer=Test` encoded with `QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 480, 480)` and turned into a 480 × 480 luminance array with `if (matrix[x, y]) 0 else 0xFF.toByte()` for each pixel, gives that text (R1.4; ZXing 3.5.4's `QRCodeReader` reads it on the first try); `aPictureWithoutAQrCodeHasNoQr`, an all-white 480 × 480 array gives `NoQr` (R1.3). The class KDoc names this spec. |
 | `totp/QrResultsTest` | new: two results, built like the existing tests from `Result` with `BarcodeFormat.QR_CODE` and `ResultMetadataType.BYTE_SEGMENTS`, give the first text, and both raw-bytes arrays and both byte segments are zeroed; new: an empty array gives `null` (T2, T3) |
 
 Filtered run: `./gradlew --no-daemon testDevUnitTest --tests 'app.keltkey.totp.QrImageReaderTest' --tests 'app.keltkey.totp.QrResultsTest'`
