@@ -4,7 +4,8 @@
 The hold is the ignore rule of the gradle entry for org.jetbrains.kotlin.plugin.compose with `versions: [">= X.Y.Z"]`
 (M1). The check reads the codeql-action commit pinned in .github/workflows/codeql.yml, that commit's CLI version
 (src/defaults.json of github/codeql-action) and that CLI's Kotlin versions (java/kotlin-extractor/versions.bzl of
-github/codeql at the tag codeql-cli/v‹version›). When one of them is X.Y.Z or later, it opens one issue, unless an
+github/codeql at the tag codeql-cli/v‹version›). codeql.yml is read from the checked-out commit, so the commit
+pinned at run time counts, also after a Dependabot update; a newer, unpinned codeql-action never does (M3). When one of them is X.Y.Z or later, it opens one issue, unless an
 open issue with the same title exists. Without a hold it does nothing.
 
 Run from the repository root, with GH_TOKEN and GITHUB_REPOSITORY set (GITHUB_STEP_SUMMARY optional):
@@ -95,10 +96,14 @@ def issue_body(hold, cli, sha):
     return (
         f"CodeQL CLI {cli}, the bundle of the codeql-action commit `{sha}` pinned in `.github/workflows/codeql.yml`, "
         f"supports Kotlin {hold} (`java/kotlin-extractor/versions.bzl` at `codeql-cli/v{cli}`).\n\n"
-        "**Next step:** remove the `ignore` rule for "
-        f"`{DEPENDENCY}` (`versions: [\">= {hold}\"]`) from the gradle entry of `.github/dependabot.yml` "
-        "(spec codeql-kotlin-hold). Dependabot then proposes the newer Kotlin; its deps-verify pull request must pass "
-        "*Analyze (java-kotlin)* of `codeql.yml`. Close this issue after the merge.\n\n"
+        "**Next steps** (spec codeql-kotlin-hold), in one pull request:\n\n"
+        f"1. Remove the `ignore` rule for `{DEPENDENCY}` (`versions: [\">= {hold}\"]`) from the gradle entry of "
+        "`.github/dependabot.yml`.\n"
+        "2. Remove the workflow `.github/workflows/codeql-kotlin-hold.yml`, its folder "
+        "`.github/workflows/codeql-kotlin-hold/`, the job `codeql-kotlin-hold` of `tests.yml` and its block in "
+        "`.github/workflows/tests/changes.sh`.\n\n"
+        "Dependabot then proposes the newer Kotlin; its deps-verify pull request must pass *Analyze (java-kotlin)* of "
+        "`codeql.yml`. Close this issue after the merge.\n\n"
         "Opened by the workflow `codeql-kotlin-hold.yml`."
     )
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests .github/workflows/codeql-kotlin-hold/check-hold.py (codeql-kotlin-hold M2, T1-T4) with temporary
+"""Tests .github/workflows/codeql-kotlin-hold/check-hold.py (codeql-kotlin-hold M2, M3, T1-T4) with temporary
 repository files and a stub `gh api`; the real dependabot.yml and codeql.yml are checked too. Run from anywhere:
 python3 .github/workflows/codeql-kotlin-hold/check-hold-test.py
 """
@@ -101,6 +101,7 @@ class CheckHoldTest(unittest.TestCase):
         self.assertIn("CodeQL CLI 2.28.0", body)
         self.assertIn(SHA, body)
         self.assertIn('`versions: [">= 2.5.0"]`', body)
+        self.assertIn("Remove the workflow `.github/workflows/codeql-kotlin-hold.yml`", body)
         self.assertIn("::warning::CodeQL CLI 2.28.0 supports Kotlin 2.5.0-Beta1: the hold can be lifted. Opened", out)
 
     def test_supported_issue_already_open(self):
@@ -121,6 +122,19 @@ class CheckHoldTest(unittest.TestCase):
         self.assertIsNone(url)
         self.assertEqual(stub.calls, [])
         self.assertIn("::notice::No Kotlin hold", out)
+
+    def test_pin_is_read_at_run_time(self):
+        """A changed pin in codeql.yml (a merged Dependabot update) is the commit whose CLI version is read (M3)."""
+        new_sha = "b" * 40
+        self.write(HOLD, CODEQL.replace(SHA, new_sha))
+        stub = Stub()
+        stub.answers[f"repos/github/codeql-action/contents/src/defaults.json?ref={new_sha}"] = json.dumps(
+            {"cliVersion": "2.28.0"})
+        stub.answers["repos/github/codeql/contents/java/kotlin-extractor/versions.bzl?ref=codeql-cli/v2.28.0"] = VERSIONS_25
+        url, _ = self.run_check(stub)
+        self.assertIsNotNone(url)
+        self.assertNotIn(f"repos/github/codeql-action/contents/src/defaults.json?ref={SHA}",
+                         [arg for call in stub.calls for arg in call])
 
     def test_two_pinned_commits_fail(self):
         self.write(HOLD, CODEQL + "      - uses: github/codeql-action/init@" + "a" * 40 + "\n")
