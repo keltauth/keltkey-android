@@ -4,7 +4,7 @@ import com.google.zxing.Result
 import com.google.zxing.ResultMetadataType
 
 /**
- * The shared handling of a ZXing decode (totp-codes §6.5, §6.6, T22, T30), for the camera
+ * The shared handling of a ZXing decode (totp-codes §6.5, §6.6, T22, T30; picture-reader-second-try T2), for the camera
  * ([QrAnalyzer]) and still pictures ([QrImageReader]). Pure, JVM-tested.
  */
 object QrResults {
@@ -16,6 +16,12 @@ object QrResults {
             ?.forEach { (it as? ByteArray)?.fill(0) }
         return text
     }
+
+    /**
+     * Zeroes every result of [results] as [takeText] does, and returns the first one's text, or null if there is
+     * none (picture-reader-second-try M2, T2).
+     */
+    fun takeFirstText(results: Array<Result>): String? = results.map { takeText(it) }.firstOrNull()
 
     /**
      * The luminance of a non-premultiplied ARGB pixel (as `Bitmap.getPixels` returns them), `(r + 2g + b) / 4`

@@ -1446,14 +1446,14 @@ def message_screen(job, mark, want, tag, button):
     return s
 
 
-# Two static sub-checks (maintainer decision 2026-12-15), each a committed picture that KeltKey's still-picture
-# reader cannot read although the QR code is valid: ZXing core 3.5.4's QRCodeReader with HybridBinarizer and
-# TRY_HARDER, as QrImageReader uses it, misses them, while ZXing's Decoder on the same matrix and ZXing with
-# PURE_BARCODE (and zxing-cpp for the first) read them. They stay, and fail, until the app is fixed.
-# 156: the refused code that failed in run 49421034010 (G5 API 34): ZXing throws FormatException, so KeltKey answers
-#      picture_no_qr instead of qr_invalid_code ("cannot use").
-# 154: a valid TOTP code (the QR of ZXING_MISS_154's link, qr.png size 480): ZXing throws NotFoundException, so KeltKey
-#      answers picture_no_qr instead of opening the check screen with oathtool's code.
+# Two static sub-checks (maintainer decision 2026-12-15), each a committed picture with a valid QR code that ZXing
+# core 3.5.4's QRCodeReader with HybridBinarizer and TRY_HARDER, KeltKey's first try, misses, while ZXing's Decoder on
+# the same matrix and ZXing with PURE_BARCODE (and zxing-cpp for the first) read them. KeltKey's second try with
+# QRCodeMultiReader reads both (spec picture-reader-second-try).
+# 156: the refused code that failed in run 49421034010 (G5 API 34): QRCodeReader throws FormatException; KeltKey must
+#      answer qr_invalid_code ("cannot use"), not picture_no_qr.
+# 154: a valid TOTP code (the QR of ZXING_MISS_154's link, qr.png size 480): QRCodeReader throws NotFoundException;
+#      KeltKey must open the check screen with oathtool's code, not answer picture_no_qr.
 HERE = os.path.dirname(os.path.abspath(__file__))
 ZXING_MISS_156 = (os.path.join(HERE, "qr-zxing-miss-156.png"),
                   "7dac50cf2dc95f293d632ab6e9b4dfd5db03ccd3f4036290e0a9e9f4676dfc1c",
@@ -1471,8 +1471,8 @@ def static_picture(job, check, spec):
         data = f.read()
     got = hashlib.sha256(data).hexdigest()
     job.used(text)
-    job.info(f"{check} static {os.path.basename(path)}: SHA-256 {got}; ZXing 3.5.4 misses this valid code, so this "
-             f"sub-check fails until KeltKey's picture reader is fixed")
+    job.info(f"{check} static {os.path.basename(path)}: SHA-256 {got}; ZXing 3.5.4's QRCodeReader misses this valid "
+             f"code; KeltKey's second try must read it")
     job.require(got == sha, f"{check} static {os.path.basename(path)}: the committed picture", seen=got)
     return data
 
@@ -1523,7 +1523,7 @@ def step9(job):
         job.ok(EN["origin_gallery"] in [lb for lb, _ in pills(s)], "154: saved with the pill Gallery",
                seen=[lb for lb, _ in pills(s)])
         back_to_list()
-    # 154, static sub-check: a valid TOTP code that ZXing 3.5.4 misses (see ZXING_MISS_154).
+    # 154, static sub-check: a valid TOTP code that ZXing 3.5.4's QRCodeReader misses (see ZXING_MISS_154).
     data = static_picture(job, "154", ZXING_MISS_154)
     clear_pictures(job)
     picture(job, "kk5-zxing-miss-154.png", data)

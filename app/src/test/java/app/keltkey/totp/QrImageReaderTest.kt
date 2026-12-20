@@ -1,14 +1,18 @@
 package app.keltkey.totp
 
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Test
 import java.io.File
 import java.security.MessageDigest
 import javax.imageio.ImageIO
 
 /**
- * Still-picture decoding (totp-codes §6.6) of the committed pictures of emulator checks 154 and 156: valid QR codes,
- * each converted to luminance as `QrImageReader` converts a decoded bitmap, must give their text.
+ * Still-picture decoding (totp-codes §6.6, spec picture-reader-second-try) of the committed pictures of emulator checks
+ * 154 and 156: valid QR codes that the first try misses, each converted to luminance as `QrImageReader` converts a
+ * decoded bitmap, must give their text; a code the first try reads gives its text, and a picture without one `NoQr`.
  */
 class QrImageReaderTest {
 
@@ -26,6 +30,20 @@ class QrImageReaderTest {
             "otpauth://totp/G5Bad:g5-b-2957a0?secret=1",
             textOf(picture("qr-zxing-miss-156.png", "7dac50cf2dc95f293d632ab6e9b4dfd5db03ccd3f4036290e0a9e9f4676dfc1c")),
         )
+    }
+
+    @Test
+    fun decodesACodeTheFirstTryReads() {
+        val text = "otpauth://totp/Test:alice?secret=JBSWY3DPEHPK3PXP&issuer=Test"
+        val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 480, 480)
+        val luminance = ByteArray(480 * 480) { if (matrix[it % 480, it / 480]) 0 else 0xFF.toByte() }
+        val result = decodeLuminance(luminance, 480, 480)
+        assertEquals(text, (result as PictureText.Text).text)
+    }
+
+    @Test
+    fun aPictureWithoutAQrCodeHasNoQr() {
+        assertSame(PictureText.NoQr, decodeLuminance(ByteArray(480 * 480) { 0xFF.toByte() }, 480, 480))
     }
 
     /** The committed picture [name] of the emulator checks, after checking its SHA-256 against [sha256]. */

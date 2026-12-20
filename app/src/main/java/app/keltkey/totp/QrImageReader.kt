@@ -13,6 +13,7 @@ import com.google.zxing.FormatException
 import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.multi.qrcode.QRCodeMultiReader
 import com.google.zxing.qrcode.QRCodeReader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -32,12 +33,13 @@ sealed interface PictureText {
 const val MAX_PICTURE_SIDE = 2560
 
 /**
- * The QR decoder for still pictures (totp-codes §6.6, T30, R15), with ZXing core as the camera (T1).
- * [ImageDecoder] decodes into a mutable software bitmap whose longest side is at most
- * [MAX_PICTURE_SIDE]; its luminance is copied row by row into one app-owned array and decoded with
- * `QRCodeReader` and `TRY_HARDER`. The row, the array and the bitmap are zeroed in `finally`, the
- * bitmap recycled, and the result's bytes zeroed by [QrResults.takeText]. The URI, the picture and the
- * text are never logged; a failure logs its exception class only.
+ * The QR decoder for still pictures (totp-codes §6.6, T30, R15; picture-reader-second-try M1, M2), with
+ * ZXing core as the camera (totp-codes T1). [ImageDecoder] decodes into a mutable software bitmap whose
+ * longest side is at most [MAX_PICTURE_SIDE]; its luminance is copied row by row into one app-owned array
+ * and decoded with `QRCodeReader` and `TRY_HARDER` and, if that finds no code, with `QRCodeMultiReader`.
+ * The row, the array and the bitmap are zeroed in `finally`, the bitmap recycled, and the results' bytes
+ * zeroed by [QrResults]. The URI, the picture and the text are never logged; a failure logs its
+ * exception class only.
  */
 class QrImageReader(private val resolver: ContentResolver) {
     suspend fun read(uri: Uri): PictureText = withContext(Dispatchers.IO) {
@@ -103,14 +105,27 @@ private val pictureHints = mapOf(
 )
 
 /**
- * The QR code in a picture's [luminance], one byte per pixel, row by row, [width] × [height] (§6.6): `QRCodeReader`
- * with `HybridBinarizer` and `TRY_HARDER`. The caller owns and zeroes [luminance]; the result's bytes are zeroed by
- * [QrResults.takeText]. Pure, JVM-tested.
+ * The QR code in a picture's [luminance], one byte per pixel, row by row, [width] × [height] (totp-codes §6.6):
+ * `QRCodeReader` with `HybridBinarizer` and `TRY_HARDER` and, when that finds no code, a second try with
+ * `QRCodeMultiReader` on the same binarized bitmap and hints, whose first result is taken (picture-reader-second-try
+ * M1, M2, T1, T3). The caller owns and zeroes [luminance]; every result's bytes are zeroed by [QrResults]. Pure,
+ * JVM-tested.
  */
 internal fun decodeLuminance(luminance: ByteArray, width: Int, height: Int): PictureText {
     val source = PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
-    val result = try {
-        QRCodeReader().decode(BinaryBitmap(HybridBinarizer(source)), pictureHints)
+    val bitmap = BinaryBitmap(HybridBinarizer(source))
+    val first = try {
+        QRCodeReader().decode(bitmap, pictureHints)
+    } catch (e: NotFoundException) {
+        null
+    } catch (e: ChecksumException) {
+        null
+    } catch (e: FormatException) {
+        null
+    }
+    if (first != null) return PictureText.Text(QrResults.takeText(first))
+    val results = try {
+        QRCodeMultiReader().decodeMultiple(bitmap, pictureHints)
     } catch (e: NotFoundException) {
         return PictureText.NoQr
     } catch (e: ChecksumException) {
@@ -118,5 +133,5 @@ internal fun decodeLuminance(luminance: ByteArray, width: Int, height: Int): Pic
     } catch (e: FormatException) {
         return PictureText.NoQr
     }
-    return PictureText.Text(QrResults.takeText(result))
+    return QrResults.takeFirstText(results)?.let { PictureText.Text(it) } ?: PictureText.NoQr
 }
