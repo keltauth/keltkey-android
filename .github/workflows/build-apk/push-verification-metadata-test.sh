@@ -43,7 +43,7 @@ generated() { head_part; component org.example lib 1.0 lib-1.0.jar 1; component 
 changed() { head_part; component org.example lib 1.0 lib-1.0.jar 3; tail_part; }
 # The test apps' files (test-app-verification T2): the probe's gets a new entry, the slot occupier's stays.
 probe=tools/test-apps/probe/gradle/verification-metadata.xml
-occupier=tools/test-apps/slot-occupier/gradle/verification-metadata.xml
+occupier=tools/test-apps/slots/gradle/verification-metadata.xml
 app_committed() { head_part; component org.example app 1.0 app-1.0.jar 4; tail_part; }
 app_generated() { head_part; component org.example app 1.0 app-1.0.jar 4; component org.example app 2.0 app-2.0.jar 5; tail_part; }
 app_changed() { head_part; component org.example app 1.0 app-1.0.jar 6; tail_part; }

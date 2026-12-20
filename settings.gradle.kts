@@ -2,7 +2,7 @@ import org.gradle.api.artifacts.verification.DependencyVerificationMode
 
 // Each group comes from one repository (dependency-verification M6). A new group that exists only on Google Maven (such
 // as com.google.android.material) needs a line in both google() filters, here and in the settings.gradle.kts of
-// tools/test-apps/probe and tools/test-apps/slot-occupier (M8, M20).
+// tools/test-apps/probe and tools/test-apps/slots (M8, M20).
 pluginManagement {
     repositories {
         // dependency-verification M6: these groups only from Google Maven, and Google Maven only for them.

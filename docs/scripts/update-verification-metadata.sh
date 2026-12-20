@@ -7,7 +7,7 @@
 # Usage: docs/scripts/update-verification-metadata.sh [--verify | --no-compare]
 #
 # The three files: gradle/verification-metadata.xml of the app's build, and gradle/verification-metadata.xml of each
-# test app, tools/test-apps/probe and tools/test-apps/slot-occupier. Each build writes and reads only its own file.
+# test app, tools/test-apps/probe and tools/test-apps/slots. Each build writes and reads only its own file.
 #
 # The app's five task sets: prepareDebugKeystore; help assembleDev testDevDebugUnitTest lintDevDebug; LOGGING=off
 # assembleDev; LOGGING=off assembleRelease bundleRelease with placeholder release variables; resolveAapt2AllOs
@@ -49,7 +49,7 @@ fi
 scripts="$(cd "$(dirname "$0")" && pwd)"
 cd "$(git -C "$scripts" rev-parse --show-toplevel)"
 file=gradle/verification-metadata.xml
-test_apps="probe slot-occupier"
+test_apps="probe slots"
 app_file() { printf 'tools/test-apps/%s/gradle/verification-metadata.xml' "$1"; }
 if [ ! -f "$file" ]; then
   echo "gradle/verification-metadata.xml is missing. It is created once by hand (dependency-verification design §4)."

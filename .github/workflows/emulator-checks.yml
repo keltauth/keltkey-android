@@ -1,14 +1,18 @@
 name: emulator-checks
 
-# The stub of emulator-checks (M20, T10): the inputs of T1 and one job, so that GitHub dispatches this workflow on the
-# change's branch while the suite is developed. Started by hand only; no secret, no variable.
+# The emulator suite of KeltKey's device checks (emulator-checks M1-M4, M14-M16, T1-T8; emulator-checks-split M4-M9):
+# the ticked groups of .kiro/specs/emulator-checks/design.md §3 on the ticked API levels, one job per group, or per
+# part of a split group, and API level, each with its own emulator, shortest first, with the APKs of the build-apk run
+# number BUILD_RUN, or of the newest suitable one on this branch (emulator-checks-run-number M1, M2); a last job
+# combines the jobs' reports. Started by hand only (emulator-checks M2). No secret, no variable;
+# the scripts are in .github/workflows/emulator-checks/ (emulator-checks T8).
 on:
   workflow_dispatch:
     inputs:
       BUILD_RUN:
-        description: "Run ID of the build-apk run whose APKs are checked"
+        description: "Run number of the build-apk run whose APKs are checked (164 or #164); empty: the newest suitable run on this branch"
         type: string
-        required: true
+        required: false
       API_34:
         description: "API 34"
         type: boolean
@@ -57,8 +61,314 @@ on:
 permissions: {}
 
 jobs:
-  stub:
+  # The inputs and the build-apk run they name become the matrix, or a refusal with its reason (emulator-checks R1.3).
+  # A ticked group gives all its parts (emulator-checks-split M7), listed shortest first (M8). build_id is the run's id,
+  # build_differs the build files that differ between its commit and this run's (emulator-checks-run-number T1, M3).
+  # Inputs only through env:.
+  plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      build_id: ${{ steps.plan.outputs.build_id }}
+      build_number: ${{ steps.plan.outputs.build_number }}
+      build_branch: ${{ steps.plan.outputs.build_branch }}
+      build_sha: ${{ steps.plan.outputs.build_sha }}
+      build_differs: ${{ steps.plan.outputs.build_differs }}
     steps:
-      - run: echo "The emulator suite is not implemented yet."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check the inputs and the build-apk run
+        id: plan
+        env:
+          BUILD_RUN: ${{ inputs.BUILD_RUN }}
+          API_34: ${{ inputs.API_34 }}
+          API_37: ${{ inputs.API_37 }}
+          G1: ${{ inputs.G1 }}
+          G2: ${{ inputs.G2 }}
+          G3: ${{ inputs.G3 }}
+          G4: ${{ inputs.G4 }}
+          G5: ${{ inputs.G5 }}
+          G6: ${{ inputs.G6 }}
+          G7: ${{ inputs.G7 }}
+          G8: ${{ inputs.G8 }}
+          G9: ${{ inputs.G9 }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/workflows/emulator-checks/plan.py
+
+  # D, N, R and I and the test apps (artifact keltkey-test-apps) from the build-apk run, once for every emulator job;
+  # nothing is built (emulator-checks-split M1, T1). Then the emulator and the system images of the emulator jobs in
+  # GitHub's cache (emulator-image-cache M3).
+  apks:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APKS: _apks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download D, N, R, I and the test apps
+        env:
+          BUILD_RUN: ${{ needs.plan.outputs.build_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: .github/workflows/emulator-checks/apks.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: apks
+          path: |
+            _apks/*.apk
+            _apks/apks.json
+            _apks/apks.txt
+          retention-days: 1
+          if-no-files-found: error
+
+      # The cache entry of each API level of the matrix, before any emulator job starts (emulator-image-cache M3, T1,
+      # T2): looked up only; on a miss sdkmanager downloads the emulator and the level's system image (T3), the job
+      # saves them under the key the emulator jobs restore and looks the entry up again, failing when it is missing
+      # (a failed save is only a warning of actions/cache).
+      - name: The API levels of the matrix
+        id: levels
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          for api in 34 37; do
+            echo "api$api=$(jq --argjson a "$api" 'any(.include[]; .api == $a)' <<< "$MATRIX")" | tee -a "$GITHUB_OUTPUT"
+          done
+
+      - name: Read the cache key (API 34)
+        id: sdk34
+        if: steps.levels.outputs.api34 == 'true'
+        env:
+          API: 34
+          EVIDENCE: _sdk/api34
+        run: .github/workflows/emulator-checks/cache-key.sh
+
+      - name: Look up the emulator and the image (API 34)
+        id: cache34
+        if: steps.levels.outputs.api34 == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk34.outputs.key }}
+          path: |
+            ${{ steps.sdk34.outputs.image-path }}
+            ${{ steps.sdk34.outputs.emulator-path }}
+          lookup-only: true
+
+      - name: Download the emulator and the image (API 34)
+        if: steps.levels.outputs.api34 == 'true' && steps.cache34.outputs.cache-hit != 'true'
+        env:
+          API: 34
+          EVIDENCE: _sdk/api34
+          IMAGE: ${{ steps.sdk34.outputs.image }}
+          IMAGE_REVISION: ${{ steps.sdk34.outputs.image-revision }}
+          EMULATOR_REVISION: ${{ steps.sdk34.outputs.emulator-revision }}
+        run: .github/workflows/emulator-checks/fill-cache.sh
+
+      - name: Save the emulator and the image (API 34)
+        if: steps.levels.outputs.api34 == 'true' && steps.cache34.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk34.outputs.key }}
+          path: |
+            ${{ steps.sdk34.outputs.image-path }}
+            ${{ steps.sdk34.outputs.emulator-path }}
+
+      - name: Check the saved entry (API 34)
+        if: steps.levels.outputs.api34 == 'true' && steps.cache34.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk34.outputs.key }}
+          path: |
+            ${{ steps.sdk34.outputs.image-path }}
+            ${{ steps.sdk34.outputs.emulator-path }}
+          lookup-only: true
+          fail-on-cache-miss: true
+
+      - name: Read the cache key (API 37)
+        id: sdk37
+        if: steps.levels.outputs.api37 == 'true'
+        env:
+          API: 37
+          EVIDENCE: _sdk/api37
+        run: .github/workflows/emulator-checks/cache-key.sh
+
+      - name: Look up the emulator and the image (API 37)
+        id: cache37
+        if: steps.levels.outputs.api37 == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk37.outputs.key }}
+          path: |
+            ${{ steps.sdk37.outputs.image-path }}
+            ${{ steps.sdk37.outputs.emulator-path }}
+          lookup-only: true
+
+      - name: Download the emulator and the image (API 37)
+        if: steps.levels.outputs.api37 == 'true' && steps.cache37.outputs.cache-hit != 'true'
+        env:
+          API: 37
+          EVIDENCE: _sdk/api37
+          IMAGE: ${{ steps.sdk37.outputs.image }}
+          IMAGE_REVISION: ${{ steps.sdk37.outputs.image-revision }}
+          EMULATOR_REVISION: ${{ steps.sdk37.outputs.emulator-revision }}
+        run: .github/workflows/emulator-checks/fill-cache.sh
+
+      - name: Save the emulator and the image (API 37)
+        if: steps.levels.outputs.api37 == 'true' && steps.cache37.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk37.outputs.key }}
+          path: |
+            ${{ steps.sdk37.outputs.image-path }}
+            ${{ steps.sdk37.outputs.emulator-path }}
+
+      - name: Check the saved entry (API 37)
+        if: steps.levels.outputs.api37 == 'true' && steps.cache37.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk37.outputs.key }}
+          path: |
+            ${{ steps.sdk37.outputs.image-path }}
+            ${{ steps.sdk37.outputs.emulator-path }}
+          lookup-only: true
+          fail-on-cache-miss: true
+
+  # One job per whole group or part (G3a, G5c, ...) and API level, in the plan's order (emulator-checks-split M5, M8,
+  # M9), each on a fresh emulator with the shared setup (emulator-checks M16, R2.2) and the part's own setup (M6).
+  run:
+    needs: [plan, apks]
+    if: needs.plan.outputs.count != '0'
+    name: ${{ matrix.group }}${{ matrix.part }} API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      GROUP: ${{ matrix.group }}
+      PART: ${{ matrix.part }}
+      API: ${{ matrix.api }}
+      BUILD_RUN: ${{ needs.plan.outputs.build_id }}
+      APKS: _apks
+      EVIDENCE: _evidence
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install oathtool
+        run: sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq oathtool >/dev/null && oathtool --version | head -n1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: apks
+          path: _apks
+
+      # The emulator and the API level's system image only from GitHub's cache, which the job apks filled
+      # (emulator-image-cache M1, M4, T1, T2): the key holds the API level and the revisions sdkmanager would install;
+      # a miss ends the job here, and boot.sh downloads neither (T3).
+      - name: Read the cache key
+        id: sdk
+        run: .github/workflows/emulator-checks/cache-key.sh
+
+      - name: Restore the emulator and the image
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.sdk.outputs.key }}
+          path: |
+            ${{ steps.sdk.outputs.image-path }}
+            ${{ steps.sdk.outputs.emulator-path }}
+          fail-on-cache-miss: true
+
+      - name: Name the cache miss
+        if: failure() && steps.cache.outcome == 'failure'
+        env:
+          KEY: ${{ steps.sdk.outputs.key }}
+        run: echo "::error::the cache holds no entry $KEY for API $API, which the job apks should have filled; re-run all jobs"
+
+      - name: Boot the emulator
+        env:
+          IMAGE: ${{ steps.sdk.outputs.image }}
+          IMAGE_REVISION: ${{ steps.sdk.outputs.image-revision }}
+          EMULATOR_REVISION: ${{ steps.sdk.outputs.emulator-revision }}
+        run: .github/workflows/emulator-checks/boot.sh
+
+      - name: Run the group
+        run: python3 .github/workflows/emulator-checks/run.py
+
+      - name: Summary
+        if: always()
+        run: cat "$EVIDENCE/report.md" >> "$GITHUB_STEP_SUMMARY" || true
+
+      # Screenshots, UI dumps, the emulator's log and logcat with the report (T6).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: evidence-${{ matrix.group }}${{ matrix.part }}-api${{ matrix.api }}
+          path: _evidence
+          if-no-files-found: warn
+
+      # Only the report, for the job report.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: result-${{ matrix.group }}${{ matrix.part }}-api${{ matrix.api }}
+          path: _evidence/report.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+  # One summary of the run, also after failed, cancelled or refused jobs (M15, R4.2).
+  report:
+    needs: [plan, apks, run]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # No result artifact is fine: report.py then shows each job as not reported.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        continue-on-error: true
+        with:
+          pattern: result-*
+          path: results
+
+      - name: Combine the reports
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          BUILD_RUN: ${{ inputs.BUILD_RUN }}
+          BUILD_ID: ${{ needs.plan.outputs.build_id }}
+          BUILD_NUMBER: ${{ needs.plan.outputs.build_number }}
+          BUILD_BRANCH: ${{ needs.plan.outputs.build_branch }}
+          BUILD_SHA: ${{ needs.plan.outputs.build_sha }}
+          BUILD_DIFFERS: ${{ needs.plan.outputs.build_differs }}
+        run: python3 .github/workflows/emulator-checks/report.py results
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: emulator-report
+          path: emulator-report
+          if-no-files-found: warn

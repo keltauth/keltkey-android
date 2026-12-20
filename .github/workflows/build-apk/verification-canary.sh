@@ -26,7 +26,7 @@ mkdir "$work/tree"
 git archive --format=tar HEAD | tar -xf - -C "$work/tree"
 
 # The builds: the project folder relative to the copy's root ("." for the app's build).
-builds=". tools/test-apps/probe tools/test-apps/slot-occupier"
+builds=". tools/test-apps/probe tools/test-apps/slots"
 label() { if [ "$1" = . ]; then printf 'the app'; else printf '%s' "$1"; fi; }
 metadata_path() { if [ "$1" = . ]; then printf 'gradle/verification-metadata.xml'; else printf '%s/gradle/verification-metadata.xml' "$1"; fi; }
 

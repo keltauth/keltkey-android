@@ -4,18 +4,18 @@ Related: [requirements](requirements.md) · [design](design.md) · [manual check
 
 Agent artifacts go to `.agents/`, never into the spec folder. Earlier specs are not modified. No secret; every `uses:`
 is pinned to a full SHA; no `run:` contains `${{`; scripts in `.github/workflows/emulator-checks/`. Each task that
-needs a device is verified by a dispatch of `emulator-checks` on the change's branch with a `build-apk` run of `main`
-(all three checkboxes ticked).
+needs a device is verified by a dispatch of `emulator-checks` on the change's branch with a `build-apk` run of the
+change's branch (all three checkboxes ticked).
 
-- [ ] 1. **Stub pull request** — this spec folder and the stub of T10, in their own pull request; the maintainer merges
+- [x] 1. **Stub pull request** — this spec folder and the stub of T10, in their own pull request; the maintainer merges
   it. (M20, T10)
-- [ ] 2. **Facts to verify** — design §5, F7–F9 first; stop and ask the maintainer where a fact fails or where F8
+- [x] 2. **Facts to verify** — design §5, F7–F9 first; stop and ask the maintainer where a fact fails or where F8
   would change a decision of an earlier spec. (T12)
-- [ ] 3. **Test apps' verification** — T11; `update-verification-metadata.sh` and the docs that describe it.
-  (M19; R7.1)
+- [ ] 3. **Wait for test-app-verification** — PAUSE until the maintainer confirms that its PR is merged, then rebase
+  `emulator-checks` onto `main`.
 - [ ] 4. **Workflow and scaffolding** — `plan`, `apks`, `run`, `report` (§1, §2), `boot.sh`, the shared setup, the
   helpers, `plan.py` and `report.py` with their unit tests in `tests.yml`; a dispatch with no group ticked and one with
-  a wrong run number are refused. (M1–M4, M13–M16, M21, M23, M24, T1–T8; R1, R2, R4, R5, R7.2)
+  a wrong run number are refused. (M1–M4, M13–M16, M19, M21, M23, M24, T1–T8, T11; R1, R2, R4, R5, R7.1, R7.2)
 - [ ] 5. **G1 and G2** — design §3; dispatch and fix until every step is `passed` or has a named reason. (R3)
 - [ ] 6. **G3 and G4** (R3; M11 for 325)
 - [ ] 7. **G5 and G6** (R3)

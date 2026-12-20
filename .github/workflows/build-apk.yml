@@ -26,6 +26,11 @@ on:
         description: "Also build a release build signed with a throwaway key"
         type: boolean
         default: false
+      # The probe and the slot occupier in their numbered copies as keltkey-test-apps (build-test-apps M1, T1).
+      TEST_APPS:
+        description: "Also build the test apps"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -85,7 +90,7 @@ jobs:
 
       # basic: the open-source cache on the GitHub Actions cache. The default provider, enhanced, loads the proprietary
       # gradle-actions-caching library, and code that cannot be checked does not run in CI.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           cache-provider: basic
 
@@ -190,7 +195,7 @@ jobs:
           path: |
             gradle/verification-metadata.xml
             tools/test-apps/probe/gradle/verification-metadata.xml
-            tools/test-apps/slot-occupier/gradle/verification-metadata.xml
+            tools/test-apps/slots/gradle/verification-metadata.xml
           if-no-files-found: error
           retention-days: 7
           overwrite: true
@@ -244,7 +249,7 @@ jobs:
         run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
 
       # basic, as in build.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           cache-provider: basic
 
@@ -305,7 +310,7 @@ jobs:
         run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
 
       # basic, as in build.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           cache-provider: basic
 
@@ -371,7 +376,7 @@ jobs:
         run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
 
       # basic, as in build.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           cache-provider: basic
 
@@ -406,6 +411,48 @@ jobs:
         with:
           name: keltkey-fakerelease-apk
           path: signed/*.apk
+          if-no-files-found: error
+
+  # The test apps (build-test-apps M1-M4, T2, T3): only on a manual run with TEST_APPS, never on a push or a pull
+  # request. No secret, as every build job (post-build-signing M14), and no configuration check, because no
+  # APPLICATION_ID is involved. The job's Gradle signs the APKs with its debug key; no signing job.
+  build-test-apps:
+    if: github.event_name == 'workflow_dispatch' && inputs.TEST_APPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      BUILD_TOOLS_VERSION: "37.0.0"          # sdkmanager; aapt2 reads each APK's package and label
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
+
+      # basic, as in build.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with:
+          cache-provider: basic
+
+      # Strict dependency verification, one Gradle call per copy; --no-daemon, as in build.
+      - name: Build the test apps
+        run: .github/workflows/build-apk/build-test-apps.sh
+
+      # Each APK as ‹application id›.apk, with the default retention (build-test-apps T3).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: keltkey-test-apps
+          path: test-apps/*.apk
           if-no-files-found: error
 
   # Signs the developer build of build (post-build-signing M15). With sign-nolog and sign-insecure, the only jobs with

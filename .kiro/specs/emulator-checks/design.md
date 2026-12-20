@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow scripts](../../steering/keltkey-workflows.md) · [build-apk-inputs design](../build-apk-inputs/design.md) · [insecure-build design](../insecure-build/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M25**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
+**Citation style.** This spec's maintainer decisions are **M1–M28**, its technical decisions **T1–T12**. Decisions of earlier specs are qualified with their spec folder name.
 
 ## 0. Decision log (authority)
 
@@ -27,14 +27,19 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | M15 | MUST | **A last job combines the jobs' results into one message.** | — |
 | M16 | MAY | **One shared setup for all groups.** | — |
 | M17 | MAY | **The UI is driven by Python scripts (standard library only) over `adb`, `uiautomator dump` and Chrome's DevTools socket**, reusing the throw-away harness of the insecure-build checks. | — |
-| M18 | MAY | **Elements are found by their string's resource name:** the harness reads `strings.xml` (and `values-ar/` for the RTL pass) of the checked-out commit and looks for the current text. **Where that fails** (an element without its own text, a merged row or button, the same text twice on a screen), **the app gets a `testTag`**, named after the resource name where there is one, with `testTagsAsResourceId` on at the root. Users see and hear no difference. | — |
-| M19 | MAY | **The test apps get their own dependency verification** before CI builds them, as their README plans. | — |
+| M18 | MAY | **Elements are found by their string's resource name:** the harness reads `strings.xml` (and `values-ar/` for the RTL pass) of the checked-out commit and looks for the current text. **Where that fails** (an element without its own text, a merged row or button, the same text twice on a screen), **the app gets a `testTag`**, named after the resource name where there is one, with `testTagsAsResourceId` on at the root. Users see and hear no difference. | talkback-focus-after-prompt M14 (as far as it says no `testTagsAsResourceId`) |
+| M19 | MAY | **The test apps are built with strict dependency verification;** their metadata files and `build-apk`'s coverage of them come from spec `test-app-verification`. | — |
 | M20 | MAY | **A stub `emulator-checks.yml` is merged first**, so that GitHub dispatches the workflow on the change's branch during development. | — |
 | M21 | MAY | **The parts of the scripts that need no device** (the inputs to the matrix, the combined report) **get unit tests in `tests.yml`.** | — |
 | M22 | MAY | **`TESTS.md` results are recorded by hand** from the run's report; the summary names the suite and the checks it covers. | — |
 | M23 | MAY | **Any successful `build-apk` run of this repository is accepted;** the report names its branch and commit. | — |
 | M24 | MAY | **Each emulator job has a time limit of 120 minutes.** | — |
 | M25 | MAY | **The suite's own checks are 416–419** (§7). | — |
+| M26 | MUST | **G4's four sites are webauthn.io, example.com, example.org and github.com.** The passkeys for the last three are created without the sites: Chrome loads a light page of the site, the harness makes the create call through DevTools, and the credential stays in the harness; the harness never signs in, never submits a form and never passes a created credential to the page or the network. Besides plain anonymous page loads, the only requests to github.com are KeltKey's own downloads of its `/.well-known/assetlinks.json` in checks 321 and 324 (§3, G4). G7, G8 and G9 create their passkeys the same way on example.com (M28). | — |
+| M27 | MAY | **While webauthn.io does not answer, the setup goes on without its webauthn.io passkeys.** It applies to the groups whose setup has such a passkey (not G7, G8 and G9, M28). The job's report states that its setup ran without them and why; the steps that need such a passkey, or the site, report `site unavailable` with that reason. When the site answers, the setup creates the passkeys as before. | — |
+| M28 | MAY | **G7, G8 and G9 do not use webauthn.io.** Every passkey they need is created as M26 creates G4's further sites' passkeys, on example.com: Chrome loads `https://example.com/robots.txt` (its start page where that page offers no `navigator.credentials.create`), the harness makes the create call on a DevTools connection of its own, and the credential stays in the harness; nothing else is sent to the site. Their setups on API 37 therefore have no webauthn.io passkey, and M27 does not apply to them. G3 keeps webauthn.io for the steps that check the site's side. | — |
+| M29 | MAY | **The Play Store is turned off on the emulator before any group starts.** After the boot, `boot.sh` turns it off for the user (`pm disable-user`), so it installs no update during a job: an update of Google Play services kills every process that has loaded its code, Chrome too, and every job runs the image's own versions of Chrome and Google Play services. No check uses the Play Store. Opening Chrome still starts it again when it dies or shows no DevTools page, up to three tries (§4). | — |
+| M30 | MAY | **Touches go through the emulator's touchscreen; keys and text go through `input`.** Every tap, swipe, drag and long press of the harness is sent as touchscreen events through the emulator console (`event mouse`, the coordinates of the current rotation mapped to the portrait ones), with a swipe's moves spread over its duration: `input swipe … 150` missed 67 of 3,173 swipes on a list row, the console flick none of 3,173 (trial run 49307903595). An input whose effect a step checks is repeated once, recorded, when nothing at all happened; a swipe whose expected effect is none must show its touch on KeltKey's window in `dumpsys input` while the finger is down, else it is repeated once and then fails as input not delivered. Key presses go through one helper on `input keyevent` and `input keycombination`, because the console's `EV_KEY` events reach no input device on these images (probe runs 49377419592, 49380417792 and 49383527769 on API 34 and 37: named and numeric codes were accepted, BACK and HOME did not act, `getevent` showed the console's touches and no key). Text goes through `input text`. While TalkBack is on (G9) a touchscreen tap only moves its focus: a step activates an element by a touch and a double tap, and only navigation that is not the subject of a check uses the one `input tap` of the harness, which bypasses TalkBack. G3 step 12's extra taps during a download, which must be ignored, are not proven to have arrived. | — |
 
 ### Technical decisions
 
@@ -43,15 +48,15 @@ Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../st
 | T1 | **Inputs:** `BUILD_RUN` (string, required), `API_34` and `API_37` (boolean, default `true`), `G1` … `G9` (boolean, default `true`), each with the group's name as description; 12 of the 25 inputs GitHub allows. | §1 |
 | T2 | **Jobs:** `plan` checks the inputs and the `build-apk` run and writes the matrix; `apks` downloads D, N, R and I and builds the test apps once; `run` is the matrix of (group, API); `report` runs with `if: always()`. No secret; permissions as §2. | §1, §2 |
 | T3 | **R is the release build of `build-apk-inputs`,** the artifact `keltkey-fakerelease-apk`; the `build-apk` run needs all three checkboxes of that spec ticked. | §1 |
-| T4 | **The emulator** is booted as in the throw-away runs: the Google Play x86_64 image of the API level, a `pixel_6` AVD with a 6 GB data partition, 4 GB RAM and no hardware keyboard, headless with KVM and SwiftShader. | §4 |
+| T4 | **The emulator** is booted as in the throw-away runs: the Google Play x86_64 image of the API level, a `pixel_6` AVD with a 6 GB data partition, 4 GB RAM and no hardware keyboard, headless with KVM and SwiftShader; the Play Store is turned off after the boot (M29). | §4 |
 | T5 | **Step results** as the requirements' glossary; a step lists its checks; `blocked` names the step it waited for. | §4 |
 | T6 | **Evidence per job:** `report.json`, `report.md`, screenshots (black where FLAG_SECURE applies, as expected), UI dumps, the emulator's log and logcat; the artifact `evidence-‹group›-api‹n›`. | §4 |
 | T7 | **RTL** uses Arabic (`ar`), which KeltKey ships, set as the app language. | §3 |
 | T8 | **Scripts** in `.github/workflows/emulator-checks/` (keltkey-workflows). | §4 |
 | T9 | **Feasibility points** F1–F6 (§5) are checked in the suite's first run; a failed point makes its steps `not feasible`, and the maintainer decides whether they leave the suite. | §5 |
 | T10 | **The stub** (M20) is `.github/workflows/emulator-checks.yml` with the inputs of T1 and one job that prints that the suite is not implemented yet, with `permissions: {}`; it is merged with this spec folder in a first pull request. | §1 |
-| T11 | **The test apps' verification** (M19): `tools/test-apps/probe/gradle/verification-metadata.xml` and `tools/test-apps/slot-occupier/gradle/verification-metadata.xml`, written by `docs/scripts/update-verification-metadata.sh` with the same rules as the app's file; the `apks` job builds the test apps (and the probe copies 2 and 3, the occupier copies the checks need) with strict verification. | §4 |
-| T12 | **Facts to verify** (task 1): §5, F7–F9. | §5 |
+| T11 | **The test apps' strict build** (M19): the `apks` job builds the test apps (and the probe copies 2 and 3, the occupier copies the checks need) with strict verification. | §1 |
+| T12 | **Facts to verify** (task 2): §5, F7–F9. | §5 |
 
 ## 1. Workflow
 
@@ -76,18 +81,19 @@ someone with write access starts a run.
 
 Builds: D, N, R, I and the test apps as the requirements' glossary. "Ready" means: I installed and past its notice, a
 PIN and a fingerprint set, the Welcome page accepted, setup done, KeltKey turned on as passkey provider, notifications
-allowed, the probe installed; on API 37 also one passkey for webauthn.io.
+allowed, the probe installed; on API 37 also one passkey for webauthn.io, unless webauthn.io does not answer (M27), except
+in G7 and G8, whose passkeys are example.com's (M28).
 
 | Group | Content | Setup builds | API | Checks |
 |---|---|---|---|---|
 | G1 | Gate builds D, N, R | nothing (fresh emulator) | both | 4 |
-| G2 | First start of I and every gate up to a set-up app | D installed, the probe installed | both | 22 |
+| G2 | First start of I and every gate up to a set-up app | D installed, the probe installed | both | 23 |
 | G3 | Passkeys | ready | 37 | 34 |
-| G4 | App checks (probe) | ready + passkeys for 4 sites (37) | both | 12 |
+| G4 | App checks (probe) | ready + passkeys for 4 sites (37, M26) | both | 12 |
 | G5 | TOTP codes | ready | both | 46 |
 | G6 | Settings and Info | ready | both | 9 |
-| G7 | Clock | ready + a passkey in the trash (37) | both | 3 |
-| G8 | Broken entries (removing the screen lock) | ready + passkeys (37, one renamed, one in the trash) and codes (one in the trash) | both | 8 |
+| G7 | Clock | ready + a passkey for example.com in the trash (37, M28) | both | 3 |
+| G8 | Broken entries (removing the screen lock) | ready + passkeys for example.com (37, M28; one renamed, one in the trash) and codes (one in the trash) | both | 8 |
 | G9 | TalkBack | a screen lock and a fingerprint; TalkBack on with verbose logging | 37 | 15 |
 
 Where a check expects *StrongBox* or *TEE*, the suite expects *Software* (I's keys); where it reads an attestation
@@ -136,8 +142,13 @@ lock, try a passkey, turn passkeys on, try again, use an app, turn notifications
 | 22 | 188, 189, 190 | KeltKey turned off after setup: badge and card; a dismissed card stays gone until a fresh start; turned on again, badge and card go |
 | 23 | 202 | The status row on the Settings tab |
 | 24 | 121, 122 | In English, the Info page's Warning section shows "Confirmed on" with today's date and the Arabic statement that was accepted |
+| 25 | 192 | 34: KeltKey turned on and *Clear storage*: after the Welcome page the setup step shows the status-unknown row with its question-mark circle and *Continue* only after *Open passkey settings*, which leads on; the Settings tab shows the row with *Open passkey settings* below it |
 
 Steps 16, 17 and 19 need a stored passkey, so they run on 37 only; on API 34 the group goes from 15 to 18 and skips 19.
+Step 25 runs on API 34 only: Android 14 reads the status of a turned-on KeltKey as unknown (its
+`isEnabledCredentialProviderService` throws), which Android 17 never does. For the same reason, and because Android
+14's passkey settings show a settings gear only for the preferred service, steps 13, 14, 18, 21, 22 and 23 end as
+`known behaviour` on API 34 where only those two behaviours of Android 14 differ from the check.
 
 ### G3 — Passkeys (37 only)
 
@@ -169,8 +180,14 @@ this group as they come.
 
 ### G4 — App checks (probe)
 
-Setup: ready + passkeys for four sites (on 37). Steps that count sites KeltKey holds a passkey for run on 37 only; on
-API 34 the group runs 319 (b), 402, 324 and 326.
+Setup: ready + passkeys for four sites (on 37, M26): webauthn.io (the passkey of ready), example.com, example.org and
+github.com. For each of the last three, Chrome loads the site's `robots.txt` (its start page where that page offers no
+`navigator.credentials.create`), and the harness calls `navigator.credentials.create` on it through DevTools with the
+site's domain as rpId, over a DevTools connection of its own, so the result comes back to the harness only. KeltKey
+stores a real passkey; the sites never see a registration, a sign-in or a form. github.com is the one site whose
+`/.well-known/assetlinks.json` KeltKey can read, so checks 321 and 324 use it for the refusal "does not name" / "could
+not verify"; 324's request with an excluded passkey names the github.com passkey. Steps that count sites KeltKey holds
+a passkey for run on 37 only; on API 34 the group runs 319 (b), 402, 324 and 326.
 
 | Step | Check | What happens |
 |---|---|---|
@@ -230,7 +247,9 @@ Setup: ready.
 
 ### G7 — Clock
 
-Setup: ready + a passkey in the trash (on 37). The clock is set through the Settings app with automatic time off.
+Setup: ready without its webauthn.io passkey, and on 37 a passkey for example.com in the trash (M28). The clock is set
+through the Settings app with automatic time off. The further passkeys of step 2 are example.com's too, and its
+sign-in request is the probe's.
 
 | Step | Check | What happens |
 |---|---|---|
@@ -240,7 +259,8 @@ Setup: ready + a passkey in the trash (on 37). The clock is set through the Sett
 
 ### G8 — Broken entries
 
-Setup: ready + passkeys (on 37, one with a custom name, one in the trash) and codes (one in the trash).
+Setup: ready without its webauthn.io passkey, and on 37 three passkeys for example.com (M28: one with a custom name,
+one in the trash) and codes (one in the trash).
 
 | Step | Check | What happens |
 |---|---|---|
@@ -254,7 +274,8 @@ Setup: ready + passkeys (on 37, one with a custom name, one in the trash) and co
 ### G9 — TalkBack (37 only)
 
 Setup: a screen lock and a fingerprint, I installed, TalkBack on with verbose logging. The group builds its app state
-itself with TalkBack on, reading TalkBack's spoken text from logcat (F1).
+itself with TalkBack on, reading TalkBack's spoken text from logcat (F1). The passkeys of steps 6 and 10 are
+example.com's (M28).
 
 | Step | Check | What happens |
 |---|---|---|
@@ -278,6 +299,16 @@ one module per group, the helpers that read the screen, drive Chrome and compare
 `plan.py` (inputs to matrix) and `report.py` (combined report) have unit tests next to them, run by a job of `tests.yml`
 (M21, keltkey-workflows).
 
+The helper that opens a page in Chrome stops Chrome and opens it again when Chrome dies or no DevTools page shows,
+up to three tries in total, each logged; the groups and the shared setup open Chrome only through it (M29).
+
+Input (M30): `ui.drag`, `ui.flick`, `ui.tap` and `ui.long_press` send touchscreen events through the emulator console;
+`kk.act_verified` repeats a checked input once when it had no effect; `kk.swipe_without_effect` proves a swipe that
+must change nothing through `dumpsys input`; `ui.press_keys`, `ui.key` and `ui.key_combo` are the only key presses
+(`input keyevent`); `ui.type_text` types (`input text`); `g9.tap_past_talkback` is the only `input tap`. `boot.sh`
+sends its adb calls through one function that waits for the device and tries again, up to three tries, on a lost
+connection.
+
 App changes (M18) are only `testTag`s, the root's `testTagsAsResourceId` and nothing that changes what a user sees or
 hears; each tag is added with the step that needs it.
 
@@ -292,8 +323,8 @@ hears; each tag is added with the step that needs it.
 | F5 | `adb` can read the clipboard on API 34 and 37 | 144 |
 | F6 | keystore2 prunes I's software-key operations when the occupier holds the slots | 325 |
 | F7 | Once the stub is on `main`, a dispatch on another branch runs that branch's workflow file with its inputs | development (M20) |
-| F8 | `update-verification-metadata.sh` can write the test apps' files; whether `build-apk`'s build-system detection and comparison must cover them (which would change decisions of dependency-verification or verification-in-build-apk) | M19 |
-| F9 | Chrome on the API 37 image offers KeltKey and reaches webauthn.io, as in run 48019143514 | G2–G4, G7, G8 |
+| F8 | Gradle writes each test app's metadata file with `--write-verification-metadata sha256` and verifies the test app's build (also a copy) strictly with it | M19 |
+| F9 | Chrome on the API 37 image offers KeltKey and reaches webauthn.io, as in run 48019143514 | G2–G4 |
 
 ## 6. Documentation
 
