@@ -655,6 +655,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | Emulator checks in shorter jobs, with the test apps from build-apk | `emulator-checks-split` |
 | — | The emulator's image from a cache, and download errors named | `emulator-image-cache` |
 | — | The build-apk run of the emulator checks by its number, or the newest one | `emulator-checks-run-number` |
+| — | The picture reader's second try | `picture-reader-second-try` |
 
 ## Third-party components
 

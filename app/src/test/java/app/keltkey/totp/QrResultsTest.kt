@@ -5,6 +5,7 @@ import com.google.zxing.Result
 import com.google.zxing.ResultMetadataType
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** The shared handling of a ZXing decode: the luminance of a pixel and the zeroed result (totp-codes §6.6, T22, T30). */
@@ -69,5 +70,27 @@ class QrResultsTest {
         QrResults.takeText(result)
         assertArrayEquals(ByteArray(3), first)
         assertArrayEquals(ByteArray(2), second)
+    }
+
+    @Test
+    fun takeFirstTextReturnsTheFirstTextAndZeroesEveryResult() {
+        val firstRaw = byteArrayOf(1, 2, 3)
+        val secondRaw = byteArrayOf(4, 5)
+        val firstSegment = byteArrayOf(6, 7)
+        val secondSegment = byteArrayOf(8, 9, 10)
+        val first = Result("first", firstRaw, null, BarcodeFormat.QR_CODE)
+        first.putMetadata(ResultMetadataType.BYTE_SEGMENTS, listOf(firstSegment))
+        val second = Result("second", secondRaw, null, BarcodeFormat.QR_CODE)
+        second.putMetadata(ResultMetadataType.BYTE_SEGMENTS, listOf(secondSegment))
+        assertEquals("first", QrResults.takeFirstText(arrayOf(first, second)))
+        assertArrayEquals(ByteArray(3), firstRaw)
+        assertArrayEquals(ByteArray(2), secondRaw)
+        assertArrayEquals(ByteArray(2), firstSegment)
+        assertArrayEquals(ByteArray(3), secondSegment)
+    }
+
+    @Test
+    fun takeFirstTextOfNoResultsIsNull() {
+        assertNull(QrResults.takeFirstText(emptyArray()))
     }
 }
