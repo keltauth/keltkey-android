@@ -1,11 +1,11 @@
 # Tasks: the network's NAT64 prefixes in the address rule
 
-Related: [requirements](requirements.md) · [design](design.md)
+Related: [requirements](requirements.md) · [design](design.md) · [device test](device-test.md)
 
 Every Gradle command runs with the environment of [`keltkey-build-env.md`](../../steering/keltkey-build-env.md) and
 `unset APPLICATION_ID`. Agent artifacts go to `.agents/`, never into the spec folder. Earlier specs are not modified
-(M2). No task starts before the maintainer has approved the spec. All tests are JVM unit tests; there is no device
-check (M3).
+(M2). No task starts before the maintainer has approved the spec. The automated tests are JVM unit tests (M3, T10);
+the one device check is emulator check 432 (T12).
 
 - [ ] 1. **Pure NAT64 code** — `net/Nat64.kt` per design §3 and §4.1: `Nat64Prefix`, `Nat64Answer`,
   `Nat64Sources`, `Nat64UnknownException`, `reportedAnswer`, `ipv4OnlyAnswer`, `ipv4OnlyError`, `awaitAnswer`,
@@ -39,10 +39,14 @@ check (M3).
 - [ ] 6. **Documentation** — `TECHNICAL.md` per design §7: *Security model › Site icons* (citation, the known
   prefixes and their order, the failure and the home-router consequence, the sentence on unrecognised prefixes, the
   proxy sentence), the app-check bullet, the bullet *Network state permission*, and the *Specs* row. Privacy texts
-  and `global-addresses-and-unlisted-origins` unchanged (M2, M17, M18). (R5, R6.1–R6.4)
+  and `global-addresses-and-unlisted-origins` unchanged (M2, M17, M18). `TESTS.md` check 432 as not run and the
+  summary per design §7 (T12). (R5, R6.1–R6.4, R7.4; acceptance criterion 11)
 - [ ] 7. **Gate** — `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`,
   `LOGGING=off ./gradlew --no-daemon assembleDev`, and
   `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure`, with no new lint baseline or
   suppression of a lint check; CI on the pull request. (R7; acceptance criterion 10)
-- [ ] 8. **Pull request** — its body says that there is no device check (M3) and lists the points the spec could not
-  verify (design §0, U1–U6), U2 first.
+- [ ] 8. **Pull request** — its body lists check 432 as the emulator check still to run before the merge, and the
+  points the spec could not verify (design §0, U1–U6), U2 first, with check 432 as the check of U2.
+- [ ] 9. **Emulator check** — check 432 per [`device-test.md`](device-test.md) on an emulator, before the merge;
+  record the result in `device-test.md` and `TESTS.md`. If it fails, stop and put the result to the maintainer
+  (T12). (R7.4; acceptance criterion 11)

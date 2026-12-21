@@ -1,6 +1,6 @@
 # Requirements: the network's NAT64 prefixes in the address rule
 
-Related: [design](design.md) · [tasks](tasks.md) · [spec conventions](../../steering/keltkey-specs.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [global-addresses-and-unlisted-origins](../global-addresses-and-unlisted-origins/requirements.md)
+Related: [design](design.md) · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [global-addresses-and-unlisted-origins](../global-addresses-and-unlisted-origins/requirements.md)
 
 ## Introduction
 
@@ -121,13 +121,17 @@ the authority. A requirement marked *proposal* comes from a technical decision o
 
 ### Requirement 7: Tests and gate
 
-1. Unit tests MAY be the only tests; there is no device check (M3).
+1. Unit tests MAY be the only tests: the spec need not plan a device check. Device checks are not forbidden; where
+   the spec finds one necessary, it MAY plan one, preferably on an emulator (M3).
 2. With `export ANDROID_HOME=/projects/sandbox/.android-sdk ANDROID_USER_HOME=/projects/sandbox/.android
    GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID`, these SHALL pass, with no new lint baseline or
    suppression of a lint check: `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`,
    `LOGGING=off ./gradlew --no-daemon assembleDev`, and
    `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure`.
 3. CI on the pull request SHALL pass.
+4. *Proposal (T12):* an emulator check (`TESTS.md` check 432) shows on a network without DNS64 that a picture
+   download without a proxy succeeds, so that NODATA for `ipv4only.arpa` gives no prefix and not a failure. It runs
+   before the merge; if it fails, the change is not merged and the result goes to the maintainer.
 
 ## Non-functional requirements
 
@@ -136,8 +140,8 @@ the authority. A requirement marked *proposal* comes from a technical decision o
 2. *Proposal (T6):* `CheckingDns` keeps no state between name resolutions and is safe for concurrent use.
 3. *Proposal (T9):* no new dependency, database schema, stored setting, notification channel or user-visible string
    is added. The only new permission is `ACCESS_NETWORK_STATE` (M17).
-4. The decoding of prefixes and answers, the order of the checks and the classification of every lookup result are
-   covered by JVM unit tests; the thin Android adapter is covered by the build and lint (M3, T10).
+4. *Proposal (T10):* the decoding of prefixes and answers, the order of the checks and the classification of every
+   lookup result are covered by JVM unit tests; the thin Android adapter is covered by the build and lint.
 
 ## Acceptance criteria
 
@@ -171,3 +175,4 @@ the authority. A requirement marked *proposal* comes from a technical decision o
    host asks the sources again for it; a proxied request asks neither source.
 9. All existing unit tests pass, adapted only to the new constructor parameter.
 10. The gate of Requirement 7.2 passes locally and CI passes on the pull request.
+11. *Proposal (T12):* check 432 is in `device-test.md` and in `TESTS.md`, and passes on an emulator before the merge.

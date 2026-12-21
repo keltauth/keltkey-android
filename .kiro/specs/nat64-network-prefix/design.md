@@ -1,9 +1,9 @@
 # KeltKey — Design: the network's NAT64 prefixes in the address rule
 
-Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [spec conventions](../../steering/keltkey-specs.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [okhttp design](../okhttp/design.md) · [global-addresses-and-unlisted-origins design](../global-addresses-and-unlisted-origins/design.md)
+Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [okhttp design](../okhttp/design.md) · [global-addresses-and-unlisted-origins design](../global-addresses-and-unlisted-origins/design.md)
 
 **Citation style.** This spec's maintainer decisions are **M1–M20**, its verified facts **F1–F5**, the points it
-could not verify **U1–U6**, and the technical decisions of the spec's author **T1–T11**, which are proposals.
+could not verify **U1–U6**, and the technical decisions of the spec's author **T1–T12**, which are proposals.
 Decisions of earlier specs are always qualified with their spec folder name. In code comments the first citation is
 qualified (`nat64-network-prefix M1`).
 
@@ -15,7 +15,7 @@ qualified (`nat64-network-prefix M1`).
 |---|---|---|---|
 | M1 | MUST | **An address inside any known NAT64 prefix is judged by the IPv4 address embedded at the RFC 6052 position for that prefix's length** (/32, /40, /48, /56, /64, /96); the host is refused when that IPv4 address is refused. Every prefix found is used. | **global-addresses-and-unlisted-origins M5** and **§3.7**, as far as KeltKey does not recognise a NAT64 prefix that an operator chose itself; **global-addresses-and-unlisted-origins M13** and **Requirement 7.2**, as far as `TECHNICAL.md` states that limit |
 | M2 | MUST | **The spec `global-addresses-and-unlisted-origins` stays unchanged;** this spec overrules its stated limit (M1). | — |
-| M3 | MAY | **Unit tests are enough;** there is no device check. | — |
+| M3 | MAY | **Unit tests are enough;** the spec need not plan a device check. Device checks are not forbidden: where the spec finds one necessary, it may plan one, preferably on an emulator. | — |
 | M4 | MAY | **A prefix only adds refusals:** an address the address rule refuses stays refused. | — |
 | M5 | MAY | **The reserved bits are ignored** (byte 8 and the suffix) when the embedded IPv4 address is read. | — |
 | M6 | MAY | **No prefix known: nothing more;** `64:ff9b::/96` and the other fixed forms are decoded as today. | — |
@@ -49,7 +49,7 @@ qualified (`nat64-network-prefix M1`).
 | # | Point | Why not, and the source used | Consequence |
 |---|---|---|---|
 | U1 | Whether the resolver hands NXDOMAIN, a server failure and a resolver timeout to `onAnswer` with their rcode or to `onError(ERROR_SYSTEM)`. | No AOSP source in the build environment; only the API documentation of F1. | None for the results: both paths fail closed (§4.3). |
-| U2 | That NODATA arrives as `onAnswer` with an empty list and rcode 0. | Inferred from the API documentation of F1; the stub of `Callback.onError` says only that it is "invoked when there is no valid answer", which does not settle NODATA either. Not run on a phone (M3). | If NODATA arrived as an error, every download without a proxy on a network without DNS64 would fail. The unit tests cannot show this; the first use on a phone does. |
+| U2 | That NODATA arrives as `onAnswer` with an empty list and rcode 0. | Inferred from the API documentation of F1; the stub of `Callback.onError` says only that it is "invoked when there is no valid answer", which does not settle NODATA either. No AOSP source in the build environment, and no emulator image or KVM to run one. | If NODATA arrived as an error, every download without a proxy on a network without DNS64 would fail. The unit tests cannot show this; emulator check 432 does (T12, §8.1). |
 | U3 | That `getInstance()` watches for replies on the main looper. | From memory; the documentation of the constructor says only that a `null` looper means the main looper. | A callback waits while the main thread is blocked; the wait limit (T5) bounds it. Downloads never run on the main thread (`HttpsGetter`: "called on Dispatchers.IO"; `DigitalAssetLinks.appEntries` uses `withContext(Dispatchers.IO)`). |
 | U4 | That `query` with `FLAG_EMPTY` uses Private DNS and the resolver's per-network cache. | From memory. | M11 relies on the cache for speed only; no result depends on it. |
 | U5 | That Android's resolver synthesises AAAA records on the phone with the reported prefix (for example under strict Private DNS, or with a prefix from the router advertisement and no DNS64), and never synthesises `ipv4only.arpa`. | From memory of AOSP `DnsResolver`. | Background for M7 only: the reported prefix covers this case, the lookup the network's DNS64. |
@@ -68,8 +68,9 @@ qualified (`nat64-network-prefix M1`).
 | T7 | **`Nat64UnknownException`** extends `UnknownHostException`, as `PrivateAddressException` does, so it fits OkHttp's `Dns` contract and every caller handles it as an ordinary failed download without a code change (F4). | — | §5.2 |
 | T8 | **`HttpClients` takes a required `nat64: Nat64Sources`**, passed to its `CheckingDns`; `AppContainer` passes `AndroidNat64Sources(appContext)`, tests a fake. No default, so production cannot omit it. | — | §5.3 |
 | T9 | **Logs:** nothing in `net/` logs, as today. A failure's message is the host and a fixed reason with at most an rcode or an error code; no prefix, answer or network information is logged or stored. No new dependency, database schema, stored setting, notification channel or user-visible string is added. | — | §6.1 |
-| T10 | **Unit tests only** (M3): the pure parts, `CheckingDns`, `HttpClients` and both downloads run on the JVM with fakes of `Nat64Sources`; `AndroidNat64Sources` and the manifest are covered by the build and lint. | — | §8 |
+| T10 | **Unit tests for the logic** (M3): the pure parts, `CheckingDns`, `HttpClients` and both downloads run on the JVM with fakes of `Nat64Sources`; `AndroidNat64Sources` and the manifest are covered by the build and lint. | — | §8 |
 | T11 | **Documentation:** `TECHNICAL.md` *Security model* (*Site icons*, the app-check bullet, a bullet on the permission) and *Specs*; KDoc of `AddressPolicy`, `CheckingDns`, `HttpClients`. | — | §7 |
+| T12 | **One emulator check for U2** (M3 allows it): `TESTS.md` check 432, a picture download without a proxy on the emulator's network, which has no DNS64. It is necessary because U2 decides whether every direct download on such a network fails, and no unit test can show how Android's resolver reports NODATA. It runs by hand before the merge; a failure stops the merge and goes to the maintainer, since the fix would change how a lookup result is classified (M16). | — | §8.1, `device-test.md` |
 
 ## 1. Overview
 
@@ -102,6 +103,8 @@ permission, `ACCESS_NETWORK_STATE` (M17).
 | `test/.../net/CheckingDnsTest.kt`, `HttpClientsTest.kt`, `TlsTestServer.kt` | the new parameter; the cases of §8 |
 | `test/.../favicon/OkHttpHttpsGetterTest.kt`, `test/.../verification/AssetLinksDownloadTest.kt` | the cases of §8 |
 | `TECHNICAL.md` | §7 |
+| `TESTS.md` | check 432 as not run, and the summary (§7, T12) |
+| `.kiro/specs/nat64-network-prefix/device-test.md` (new) | check 432 (§8.1, T12) |
 
 `OkHttpHttpsGetter`, `FaviconFetcher`, `FaviconService`, `downloadAssetLinks`, `DigitalAssetLinks` and every string
 stay unchanged.
@@ -364,7 +367,8 @@ Nothing in `net/` logs (T9). The reasons name no prefix, address or network.
   when it is asked, and every check must pass; nothing is aborted (M13), and a pooled connection may be reused (M14).
 - **A pooled connection** makes no name resolution, so no check runs for it; its address was checked when it was
   opened. A redirect or resend on a new connection resolves and checks again (M12).
-- **OkHttp tries the route planning again** after the failure: it calls `CheckingDns` again, which checks again.
+- **A failed check is not retried by OkHttp:** the direct client has one route choice (`NO_PROXY`), so the call
+  fails; the caller's next attempt resolves and checks again.
 - **A VPN:** the VPN's reported prefix and the VPN's DNS (M8).
 - **Both sources give the same prefix, or a DNS64 uses several:** each known prefix applies (M1).
 - **A prefix inside `64:ff9b:1::/48`:** the whole /48 stays refused (global-addresses-and-unlisted-origins M3), so
@@ -376,7 +380,7 @@ Nothing in `net/` logs (T9). The reasons name no prefix, address or network.
 - **Main thread:** downloads never resolve on it (U3); were one to, the wait limit would end it after 5 s with a
   failure.
 
-## 7. Documentation (M1, M2, M15, M17, T11)
+## 7. Documentation (M1, M2, M15, M17, T11, T12)
 
 `TECHNICAL.md` *Security model › Site icons*:
 
@@ -415,11 +419,16 @@ network's own NAT64 prefixes are applied by [CheckingDns] (nat64-network-prefix 
 order of §5.1 and the failures; `HttpClients`' bullet *No proxy* names the two sources and `Nat64UnknownException`.
 
 The privacy texts (`app_privacy_*`, `README.md` *Privacy*) are not changed (M17, M18). The spec folder
-`global-addresses-and-unlisted-origins` is not edited (M2). `TESTS.md` gets no check (M3).
+`global-addresses-and-unlisted-origins` is not edited (M2).
 
-## 8. Testing (M3, T10)
+`TESTS.md` gets check 432 after check 431, as not run: "432. ⬜ **A picture download works on a network without
+DNS64** — on an emulator, a code's `image` picture from a public host is downloaded without a proxy, so an empty
+`ipv4only.arpa` answer does not fail the download. *Not run yet (on an emulator).*" The summary lists 432 among the
+checks not run yet (T12).
 
-All tests are JVM unit tests. `FakeNat64(reported, found)` answers each call with its current answer (default
+## 8. Testing (M3, T10, T12)
+
+All automated tests are JVM unit tests; one emulator check (§8.1) covers U2. `FakeNat64(reported, found)` answers each call with its current answer (default
 `Prefixes(empty)`) and counts the calls of each source; `TlsTestServer.clients` takes it as a parameter, default a
 new `FakeNat64()`.
 
@@ -433,8 +442,8 @@ new `FakeNat64()`.
 | `verification/AssetLinksDownloadTest` | with `reported` `2a02:db8:64::/96` and `rp.example.com` resolving to `2a02:db8:64::a00:1`: `Failed("fetch failed", …)` with `PrivateAddressException` in the cause chain, no endpoint, no request; with `found` `Unknown`: `Failed("fetch failed", …)` with `Nat64UnknownException` in the cause chain, no endpoint, no request. |
 
 `AndroidNat64Sources`, `AppContainer` and the manifest use Android classes and are covered by the build and lint
-(`MissingPermission` reports a missing declaration). There is no device check (M3); U2 is the one point only a phone
-shows.
+(`MissingPermission` reports a missing declaration). U2 is the one point only Android itself
+shows; check 432 (§8.1) covers it.
 
 **Prefixes per length** (`10.0.0.1` = `0a 00 00 01`, `8.8.8.8` = `08 08 08 08`, at the positions of §3.1; none of
 these prefixes lies in a block the address rule refuses):
@@ -459,6 +468,18 @@ well-known address at the position of its own length only):
 | `2a02:db8:56:5600::/56` | `2a02:db8:56:56c0:0:aa::` | `2a02:db8:56:56c0:0:ab::` |
 | `2a02:db8:64:64::/64` | `2a02:db8:64:64:c0:0:aa00:0` | `2a02:db8:64:64:c0:0:ab00:0` |
 | `2a02:db8:64::/96` | `2a02:db8:64::c000:aa` | `2a02:db8:64::c000:ab` |
+
+### 8.1 Emulator check 432 (T12)
+
+The emulator's network has no DNS64, so its DNS answers the AAAA query for `ipv4only.arpa` with NODATA (the name has
+only A records). The insecure test build with logging, on an emulator of API 34 or newer set up as in `TECHNICAL.md`
+*Emulator*, downloads a code's `image` picture from a public host without a proxy. When NODATA arrives as `onAnswer`
+with rcode 0 (U2), `found()` gives no prefix and the picture appears (`Icon offer: image from ‹host›, …`). When it
+arrives otherwise, `CheckingDns` throws `Nat64UnknownException` and the log reads `Icon offer: no image from ‹host›:
+Nat64UnknownException`. A prerequisite rules out the other cause of that line, a DNS that does not answer NODATA:
+on the computer that runs the emulator, `dig AAAA ipv4only.arpa` shows `status: NOERROR` and no answer section. The
+procedure is in [`device-test.md`](device-test.md). It is a hand check; adding it to the *emulator-checks* suite is
+not part of this change.
 
 ## 9. Gate
 
