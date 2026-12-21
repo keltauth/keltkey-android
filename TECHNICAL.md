@@ -361,8 +361,9 @@ or diagnostic branches.
      every workflow could reference.
 3. **Create a tag ruleset** under *Settings › Rules › Rulesets › New ruleset › New tag ruleset*: name `release tags`,
    *Enforcement status* *Active*; *Bypass list*: the team `keltkey-maintainers`, *Always allow*; *Target tags*:
-   *Include by pattern* `v*` and `diagnostic-*`; rules *Restrict creations*, *Restrict updates* and *Restrict deletions*. Then only the maintainers
-   can create, move or delete these tags, also through a GitHub release that creates its tag.
+   *Include by pattern* `v*` and `diagnostic-*`; rules *Restrict creations*, *Restrict updates* and *Restrict
+   deletions*. Then only the maintainers can create, move or delete these tags, also through a GitHub release that
+   creates its tag.
 4. **Protect the diagnostic branches.** Create a branch ruleset under *Settings › Rules › Rulesets › New ruleset ›
    New branch ruleset*: name `diagnostic branches`, *Enforcement status* *Active*; *Bypass list* as in step 3;
    *Target branches*: *Include by pattern* `diagnostic/*`; rules *Restrict creations* and *Restrict deletions*. Then
