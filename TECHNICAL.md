@@ -286,12 +286,15 @@ it builds:
   the run fails. It builds with `LOGGING=off`, `versionName` `X.Y.Z` and `versionCode` `(X·10000 + Y·100 + Z)·100`:
   `v1.2.3` is 1020300. `v0.0.0` fails, because its `versionCode` would be 0.
 - **`diagnostic-N`** (N from 1, without leading zeros; the next unused number, which only names the build) is a
-  **diagnostic build** of any commit on any branch. It builds with `LOGGING=on`, `versionName` `diagnostic-N` and
-  `versionCode` = the newest release's `versionCode` + n. The newest release is the GitHub release with a tag
-  `vX.Y.Z` published most recently before this one (none: 0). n counts the GitHub releases with a tag `diagnostic-*`
-  published after it, this one included. Only GitHub releases published up to this one count, so a re-run gives the
-  same `versionCode`. More than 99 fails. Example, in publish order: `v1.2.3` 1020300, `diagnostic-1` 1020301,
-  `diagnostic-2` 1020302, `v1.2.4` 1020400, `diagnostic-3` 1020401.
+  **diagnostic build**. Diagnostic builds go to users and need the same review as a release, so the tag goes only on the
+  tip of a branch `diagnostic/‹topic›`, which only you can create and which changes only through approved pull requests
+  (step 4 of [One-time setup](#one-time-setup)). The workflow itself accepts a diagnostic tag on any commit; the
+  comparison in step 3 of [Each release or diagnostic build](#each-release-or-diagnostic-build) is the check. It builds
+  with `LOGGING=on`, `versionName` `diagnostic-N` and `versionCode` = the newest release's `versionCode` + n. The newest
+  release is the GitHub release with a tag `vX.Y.Z` published most recently before this one (none: 0). n counts the
+  GitHub releases with a tag `diagnostic-*` published after it, this one included. Only GitHub releases published up to
+  this one count, so a re-run gives the same `versionCode`. More than 99 fails. Example, in publish order: `v1.2.3`
+  1020300, `diagnostic-1` 1020301, `diagnostic-2` 1020302, `v1.2.4` 1020400, `diagnostic-3` 1020401.
 - Any other tag fails the run.
 
 "Published" means the GitHub release, not Google Play. The order is that of the GitHub releases' publish times. Drafts
@@ -351,7 +354,13 @@ testers are never on the diagnostic track, because a user on several tracks gets
    (otherwise a team that holds only you), *Always allow*; *Target tags*: *Include by pattern* `v*` and
    `diagnostic-*`; rules *Restrict creations*, *Restrict updates* and *Restrict deletions*. Then only you can create,
    move or delete these tags, also through a GitHub release that creates its tag.
-4. **Check the repository variables** `APPLICATION_ID` (`app.keltkey`), `DEVELOPER_NAME` and `DEVELOPER_EMAIL` (see
+4. **Protect the diagnostic branches.** Create a branch ruleset under *Settings › Rules › Rulesets › New ruleset ›
+   New branch ruleset*: name `diagnostic branches`, *Enforcement status* *Active*; *Bypass list* as in step 3;
+   *Target branches*: *Include by pattern* `diagnostic/*`; rules *Restrict creations* and *Restrict deletions*. Then
+   add *Include by pattern* `diagnostic/*` to the targets of the ruleset that requires the code owner's approval on
+   `main` (`approval`). So only you can create or delete a `diagnostic/*` branch, and every change to it needs an
+   approved pull request, as on `main`.
+5. **Check the repository variables** `APPLICATION_ID` (`app.keltkey`), `DEVELOPER_NAME` and `DEVELOPER_EMAIL` (see
    [Developer and signed builds](#developer-and-signed-builds)).
 
 **Before each release:** check that the pinned lists are current: the last run of the workflow *update-pinned-lists*
@@ -360,17 +369,19 @@ privileged-browser list](#updating-the-privileged-browser-list)).
 
 ### Each release or diagnostic build
 
-1. For a release, the commit is on `main` and its `build` is green. For a diagnostic build, push its branch.
+1. For a release, the commit is on `main` and its `build` is green. For a diagnostic build, create the branch
+   `diagnostic/‹topic›` from `main` or from a release tag, and bring the diagnostic changes in by pull requests that
+   you approve.
 2. *Releases › Draft a new release*: *Choose a tag*, type the new tag (`vX.Y.Z`, or `diagnostic-N` with the next
-   unused N) and choose *Create new tag on publish*; *Target*: `main` for a release, the branch or commit for a
-   diagnostic build; *Publish release*. The commit must contain `play-release.yml`, or no run starts.
+   unused N) and choose *Create new tag on publish*; *Target*: `main` for a release, the branch `diagnostic/‹topic›`
+   for a diagnostic build; *Publish release*. The commit must contain `play-release.yml`, or no run starts.
 3. *Actions › play-release*, the run of this release: the summary of `version` shows the `versionName` and
    `versionCode`. When `build` has passed, the run waits at `sign`. Before approving it, open
-   `https://github.com/keltauth/keltkey-android/compare/main...‹tag›` (the tag is in the run's title). `sign` runs
-   `play-release.yml` and `.github/actions/sign-bundle` from the tagged commit, not from `main`, and only GitHub's
-   comparison page shows that commit independently of it:
-   - for a tag `vX.Y.Z`, the page must show no commits ahead of `main` ("There isn't anything to compare");
-   - for a tag `diagnostic-N`, *Files changed* must list no file under `.github/`.
+   `https://github.com/keltauth/keltkey-android/compare/main...‹tag›` for a release, or
+   `https://github.com/keltauth/keltkey-android/compare/diagnostic/‹topic›...‹tag›` for a diagnostic build (the tag is
+   in the run's title). `sign` runs `play-release.yml` and `.github/actions/sign-bundle` from the tagged commit, not
+   from `main`, and only GitHub's comparison page shows that commit independently of it: the page must show no commits
+   ahead of `main` or of the diagnostic branch ("There isn't anything to compare").
 
    If it shows anything else, *Review deployments*, *Reject*, and publish a new release with a new tag once the cause
    is fixed. Otherwise *Review deployments*, tick `google-play`, *Approve and deploy*. Approve within a day: the
