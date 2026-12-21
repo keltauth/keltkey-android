@@ -18,7 +18,8 @@ starts and the active network reports a NAT64 prefix, an address inside that pre
 embedded at the RFC 6052 position for the prefix's length, and the host is refused when that IPv4 address is refused.
 
 The maintainer's decisions are recorded in the [design's decision log](design.md#0-decision-log-authority), which is
-the authority.
+the authority. One point is still open for the maintainer: design Q1, a NAT64 prefix that Android reports only after
+the network has become the active network (Requirement 2.8).
 
 ## Glossary
 
@@ -75,6 +76,9 @@ the authority.
    different reported prefix (or none).
 7. WHILE the network state is unknown, a download SHALL NOT start and SHALL count as a failed download, with the
    results of 2 and 3 (M12).
+8. WHEN Android reports the active network's NAT64 prefix only after the network has become the active network, THE
+   app SHALL behave as the maintainer's answer to the open question design Q1 decides; until then, this requirement
+   fixes no behaviour beyond 1.6 and the glossary's *Network change*.
 
 ### Requirement 3: Network information and the permission
 
@@ -109,7 +113,7 @@ GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID`:
 1. `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug` SHALL pass.
 2. `LOGGING=off ./gradlew --no-daemon assembleDev` SHALL pass.
 3. `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure` SHALL pass.
-4. The unit tests of acceptance criteria 1–3 SHALL be among the tests that pass, with no new lint baseline or
+4. The unit tests of acceptance criteria 1–7 SHALL be among the tests that pass, with no new lint baseline or
    suppression.
 5. CI on the pull request SHALL pass.
 
@@ -129,21 +133,24 @@ GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID`:
    `2a02:db8:64::/96`, `2a02:db8:64::a00:1` refused and `2a02:db8:64::808:808` allowed.
 2. `AddressPolicyTest` shows that each refused address of criterion 1 is allowed without an injected prefix, that an
    address outside the injected prefix is decided as without one, that every existing case passes unchanged without
-   an injected prefix, and the M7 and M8 cases of design §8.
+   an injected prefix, the M7 and M8 cases of design §8, and that with the injected prefix `64:ff9b::/64` the
+   address `64:ff9b::808:808` is refused.
 3. `CheckingDnsTest` shows that, with the injected prefix `2a02:db8:64::/96`, a name answering one public A record
    and the AAAA record `2a02:db8:64::a00:1` is refused with `PrivateAddressException`, and one answering
    `2a02:db8:64::808:808` is returned unchanged.
 4. `Nat64PrefixTest` shows that each RFC 6052 length is accepted, every other length is rejected, and the bits beyond
    the length do not matter.
 5. `NetworkStateTest` shows that a switch to another network and a loss are network changes, that a prefix change on
-   the same network is not, and that an unusable prefix makes the state unknown.
+   the same network is not, that an unusable prefix makes the state unknown, and that a switch whose first update
+   already carries a prefix records that prefix.
 6. `HttpClientsTest` shows: a download started under an injected prefix refuses `‹prefix›::a00:1`; a network change
    during a running call aborts it; a download started after the change reads the new prefix; a pooled connection is
-   not reused across a network change or across different prefixes; an unknown state makes the download fail before
-   any connection.
+   not reused across a network change or across different prefixes, also not a connection that a call cancelled by
+   the change released; an unknown state makes the download fail before any connection.
 7. `FaviconFetcherTest` shows that a run ends after the first `NetworkChanged` or `NetworkUnknown` result without
-   trying a further source; `AssetLinksDownloadTest` shows `Failed("network changed", …)` and
-   `Failed("network unknown", …)`.
+   trying a further source; `AssetLinksDownloadTest` shows `Failed("network changed", …)` for a network change while
+   the call runs and before it is created, `Failed("network unknown", …)` for an unknown state, and
+   `Failed("fetch failed", …)` for a cancel without a network change.
 8. The gate of Requirement 5 passes locally and in CI.
 
 ## Out of scope

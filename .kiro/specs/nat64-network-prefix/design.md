@@ -2,9 +2,9 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [spec conventions](../../steering/keltkey-specs.md) · [docs rules](../../steering/keltkey-docs.md) · [build environment](../../steering/keltkey-build-env.md) · [global-addresses-and-unlisted-origins design](../global-addresses-and-unlisted-origins/design.md) · [okhttp design](../okhttp/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M13**, its technical decisions **T1–T9**. Decisions of
-earlier specs are always qualified with their spec folder name. In code comments the first citation is qualified
-(`nat64-network-prefix M1`).
+**Citation style.** This spec's maintainer decisions are **M1–M13**, its technical decisions **T1–T9**, its open
+question **Q1**. Decisions of earlier specs are always qualified with their spec folder name. In code comments the
+first citation is qualified (`nat64-network-prefix M1`).
 
 ## 0. Decision log (authority)
 
@@ -25,6 +25,33 @@ earlier specs are always qualified with their spec folder name. In code comments
 | M11 | MAY / MUST | **The permission `android.permission.ACCESS_NETWORK_STATE`.** While KeltKey stores none of the network information it reads, it MAY declare the permission and document it in `TECHNICAL.md` only, with no change of the privacy texts. If KeltKey ever stores this information, the privacy texts (`app_privacy_*` in every language) MUST mention it. | — |
 | M12 | MUST | **Fail closed.** When the active network's state cannot be read or watched, or Android reports a NAT64 prefix whose length is not an RFC 6052 length, the download does not start and counts as a failed download. | — |
 | M13 | MUST | **Spec `global-addresses-and-unlisted-origins` stays unchanged.** Its statements of the old limit are overruled by M1 and M2 of this spec, not edited. | — |
+
+### Open questions for the maintainer
+
+This question is not decided. The design marks where its answer plugs in (§4.3, §6.4, §7).
+
+**Q1. A NAT64 prefix that Android reports only after the network has become the active network.** Android learns an
+IPv6-only network's NAT64 prefix after the network has connected: by its own query for `ipv4only.arpa` (RFC 7050,
+started by `Nat464Xlat` in `packages/modules/Connectivity/service/src/com/android/server/connectivity/Nat464Xlat.java`
+through the resolver's prefix discovery) or from the PREF64 option of a router advertisement (RFC 8781). It sets the
+prefix in the network's `LinkProperties` when the result arrives (`ConnectivityService.handleNat64PrefixEvent`), and
+the default-network callback then delivers `onLinkPropertiesChanged`. The network's DNS64 synthesises
+`‹prefix›::a00:1` from its first answer on. No API documentation orders the prefix's arrival after the switch of the
+active network, and this spec has not measured the gap; it may be short or, when the discovery query is lost or
+retried, last longer. A download that starts in this window reads no prefix (M3) and is decided as today (M5), so an
+address in the operator's prefix is allowed. Under M9 the download keeps "no prefix" until it ends, also after the
+prefix arrives. A network that never reports a prefix is M5 and not part of this question.
+- *(a) Accept the window and document it.* No further code. `TECHNICAL.md` *Site icons* says that until Android has
+  found the network's NAT64 prefix, addresses in it are not recognised. The protection right after connecting to such
+  a network is that of today.
+- *(b) A prefix that appears or is replaced on the same network counts as a network change* and aborts the running
+  downloads (revises M9). Closes the window for downloads that are still running when the prefix arrives; a download
+  that ended inside the window is not covered. Aborts more downloads, also on a network whose prefix is renewed.
+- *(c) Fail closed while an IPv6-only active network has reported no prefix yet:* for a fixed time after the switch
+  (to be chosen, for example 10 s), a download on an active network without an IPv4 address and without a reported
+  prefix fails as in M12 (revises M5 for that time). Closes the window for every download in it; first icons, pictures
+  and app checks after connecting fail, and on an IPv6-only network without NAT64 every download in that time fails.
+  Needs the network's addresses from `LinkProperties` as a further input.
 
 ### Technical decisions
 
@@ -119,7 +146,10 @@ refuses it, the address is refused (M1). Otherwise the existing IPv6 rule decide
 blocks), M7. For an address the prefix does not contain, a 4-byte address, or `prefix = null`, the existing rule
 decides unchanged. `allowed` stays total: it never throws and does no I/O.
 
-Consequences: a reported prefix equal to `64:ff9b::/96` gives the same results as today. A reported prefix inside
+Consequences: a reported prefix equal to `64:ff9b::/96` gives the same results as today. A reported prefix shorter
+than /96 that contains `64:ff9b::/96` (for example `64:ff9b::/64`) decodes a Well-Known-Prefix address at its own RFC
+6052 position (M1) and, under M7, refuses it also when its Well-Known-Prefix reading is allowed: `64:ff9b::808:808`
+embeds `0.0.0.8` at the /64 position and is refused, although today's rule allows it. A reported prefix inside
 `fc00::/7` or `64:ff9b:1::/48` refuses every address in it, as today. A reported prefix inside 6to4 `2002::/16` or
 Teredo `2001::/32` refuses an address when either the RFC 6052 IPv4 address or the form's own embedded addresses are
 refused.
@@ -178,12 +208,20 @@ At each `current()` while the callback is not registered (under a lock): registe
 read `getActiveNetwork()` and its NAT64 prefix synchronously and pass them to `NetworkState.update`. When the
 registration or the read throws (for example `SecurityException`, or the per-app callback limit), the callback is
 unregistered if it was registered, and `current()` throws `NetworkUnknownException` (M12); the next download tries
-again. Once registered, `current()` returns `NetworkState.snapshot()`. The callback passes each event to `update`
-(`onLost` as network null, prefix null); a returned generation goes to the listeners. Because the callback starts
+again. Once registered, `current()` returns `NetworkState.snapshot()`. The callback passes each event to `update`:
+`onAvailable(network)` reads `cm.getLinkProperties(network)` and calls `update` with `network` and the prefix of
+those properties, because `onAvailable` carries no `LinkProperties` and a download may start before the following
+`onLinkPropertiesChanged`; `onLinkPropertiesChanged(network, lp)` calls `update` with `network` and the prefix of
+`lp`; `onLost` calls `update(null, null, true)`. The prefix of a `LinkProperties` (null properties give no prefix)
+is `lp.nat64Prefix` mapped through `Nat64Prefix.of(rawAddress, prefixLength)`, with `prefixUsable = true`; a
+non-null `IpPrefix` that `of` rejects gives prefix null and `prefixUsable = false`. A returned generation goes to the
+listeners. Because the callback starts
 with the current state, an event that arrives after the synchronous read and names another network is counted as a
 change, so no switch between the read and the registration is missed. A reported prefix that `Nat64Prefix.of`
 rejects is recorded as unusable, so `snapshot()` throws until Android reports a usable prefix or none (M12). As far
 as known, AOSP's `LinkProperties.setNat64Prefix` accepts only /96, so an unusable length needs a changed Android.
+A prefix that Android reports only after the switch is recorded when its `onLinkPropertiesChanged` arrives; whether
+it then also affects running downloads is Q1.
 
 ## 5. Downloads (M3, M4, M12, T4–T7)
 
@@ -204,13 +242,15 @@ class Download : Closeable {
     val prefix: Nat64Prefix?
     /** True once a network change aborted this download. */
     val networkChanged: Boolean
-    /** A call for [request] on the client of the proxy rule for [uri]; throws NetworkChangedException when already aborted. */
+    /** The client of the proxy rule for [uri]: the direct client of [prefix], or the proxy's client. */
+    internal fun clientFor(uri: URI): OkHttpClient
+    /** A tracked call for [request] on [clientFor] ([uri]); throws NetworkChangedException when already aborted. */
     fun newCall(uri: URI, request: Request): Call
     override fun close()
 }
 
-/** A network change aborted the download (nat64-network-prefix M4). */
-class NetworkChangedException : IOException()
+/** A network change aborted the download (nat64-network-prefix M4); [cause] is the cancelled call's exception. */
+class NetworkChangedException(cause: IOException? = null) : IOException(null, cause)
 ```
 
 `startDownload` takes `network.current()`, adds the download to the set of open downloads, and reads
@@ -218,8 +258,8 @@ class NetworkChangedException : IOException()
 download whose generation is older is marked and its tracked calls are cancelled (`Call.cancel()`); a call created
 later on it throws `NetworkChangedException`. `close` removes the download from the set. The proxy rule of today's
 `forUri` (first entry of `ProxySelector.select`, `IllegalArgumentException` as no proxy) is unchanged and moves into
-`newCall`; with a proxy the client and its `Dns.SYSTEM` are as before, and the download is still aborted on a change
-and still fails when the state is unknown, so every download kind behaves alike.
+`clientFor`, which `newCall` uses; with a proxy the client and its `Dns.SYSTEM` are as before, and the download is
+still aborted on a change and still fails when the state is unknown, so every download kind behaves alike.
 
 ### 5.2 Clients per prefix (T5)
 
@@ -227,9 +267,11 @@ and still fails when the state is unknown, so every download kind behaves alike.
 `base.newBuilder().proxy(NO_PROXY).dns(CheckingDns(lookup) { AddressPolicy.allowed(it, prefix) })`, built at first
 use. All clients share the base client's pool and dispatcher; OkHttp reuses a pooled connection only when its
 `Address` is equal, which includes the `Dns` instance, so a connection opened under one prefix is never reused under
-another (R2.6). On a network change `HttpClients` calls `connectionPool.evictAll()`, which closes idle connections;
-connections in use belong to aborted downloads and are closed with their cancelled calls (R2.5). The map grows by one
-entry per distinct prefix seen in the process's lifetime.
+another (R2.6). On a network change `HttpClients` first marks every older open download and cancels its tracked calls
+(§5.1), and only then calls `connectionPool.evictAll()`, which closes idle connections, so a connection that a
+cancelled call releases is closed with the pool's other idle connections and not reused; connections still in use
+belong to aborted downloads and are closed with their cancelled calls (R2.5). The map grows by one entry per distinct
+prefix seen in the process's lifetime.
 
 ### 5.3 Site icons and code pictures (T6, T7)
 
@@ -250,10 +292,31 @@ class-name reasons. `FaviconFetcher`'s `Run` opens the session when `fetch` or `
 ### 5.4 The app-list download (T7)
 
 `downloadAssetLinks` starts one `Download`, creates its call through `download.newCall`, passes it to `onCall` as
-today, and closes the download in a `finally`. `NetworkChangedException` and `NetworkUnknownException` are
-`IOException`s and end as `Failed("network changed", e)` or `Failed("network unknown", e)`; `DigitalAssetLinks`
-logs them with its existing WARN line and the app check shows the error for a list that cannot be downloaded. A
-cancel by the user still ends as the caller's cancellation (`ensureActive`).
+today, and closes the download in a `finally`. `startDownload()` throws before a `Download` exists, so its
+`NetworkUnknownException` is caught around it on its own. A call that a network change cancels while it runs throws
+OkHttp's plain `IOException("Canceled")`, so the result is chosen by `download.networkChanged`, not by the
+exception's class:
+
+```kotlin
+val download = try { clients.startDownload() } catch (e: NetworkUnknownException) {
+    return AssetLinksDownload.Failed("network unknown", e)
+}
+download.use {
+    try {
+        // newCall, onCall, execute and the body read as today
+    } catch (e: IOException) {
+        when {
+            download.networkChanged -> AssetLinksDownload.Failed(
+                "network changed", e as? NetworkChangedException ?: NetworkChangedException(e))
+            else -> AssetLinksDownload.Failed("fetch failed", e)
+        }
+    }
+}
+```
+
+`DigitalAssetLinks` logs these results with its existing WARN line and the app check shows the error for a list that
+cannot be downloaded. A cancel by the user does not set `networkChanged`; it still ends as `Failed("fetch failed",
+e)` and then as the caller's cancellation (`ensureActive`).
 
 ## 6. Error handling, validation, invariants, edge cases
 
@@ -295,8 +358,12 @@ cancel by the user still ends as the caller's cancellation (`ensureActive`).
 ### 6.4 Edge cases
 
 - The network switches after the synchronous read but before the first DNS answer: the callback arrives, the download
-  is aborted; until Android delivers the event (milliseconds), a lookup can run under the old prefix. This window is
-  inherent in reading the prefix at the start (M3).
+  is aborted; until Android delivers the event, a lookup can run under the old prefix. This spec has not measured how
+  long the delivery takes. The window is inherent in reading the prefix at the start (M3).
+- Android reports the prefix only some time after the network became the active network (§0 Q1): a download that
+  starts before the prefix arrives reads no prefix; whether a running one is aborted when it arrives is Q1.
+- A reported prefix shorter than /96 that contains `64:ff9b::/96` decodes Well-Known-Prefix addresses at its own
+  position; some that are allowed today are then refused (§3.2, M1, M7).
 - The prefix appears, disappears or changes on the same network during a download: no network change (M9); the
   running download keeps the prefix it read, the next one reads the new one.
 - The reported prefix is `64:ff9b::/96`: same results as today.
@@ -318,7 +385,8 @@ cancel by the user still ends as the caller's cancellation (`ensureActive`).
   state. Replace the sentence "A NAT64 prefix that a network operator chose itself is not recognised …" by: a NAT64
   prefix that Android does not report for the active network, for example one that only a VPN's underlying network
   or a VPN's DNS uses, is not recognised, and the operator of that network or VPN is responsible for DNS rebinding
-  protection there. The `64:ff9b:1::/48` sentences stay.
+  protection there. The `64:ff9b:1::/48` sentences stay. What the section says about a prefix that Android reports
+  only after connecting follows the answer to Q1.
 - `TECHNICAL.md` *Security model*, bullet on browsers and apps: after "a site whose name resolves to an address the
   address rule refuses (see *Site icons*) gets the error for a list that cannot be downloaded", add that a download
   that a network change aborts, or that cannot start because the network's state is unknown, gets the same error.
@@ -336,13 +404,13 @@ cancel by the user still ends as the caller's cancellation (`ensureActive`).
 | Test | Cases |
 |---|---|
 | `net/Nat64PrefixTest` (new) | each RFC 6052 length accepted; 0, 31, 33, 72, 128 and a 4-byte address rejected (null); bits beyond the length cleared (`2a02:db8:64::ffff/96` equals `2a02:db8:64::/96`); `contains` at the first and last address of the prefix and one outside each side; `embeddedIpv4` for each length; changing the input array after `of` changes nothing |
-| `net/AddressPolicyTest`, injected prefixes | the table below; each refused address allowed with `prefix = null`; with the /96 prefix, `2a02:db8:65::a00:1` (outside) allowed; prefix `64:ff9b::/96` gives today's results; every existing case unchanged with `prefix = null`; M7: prefix `fd00:64::/96` with `fd00:64::808:808` refused, prefix `64:ff9b:1::/96` with `64:ff9b:1::808:808` refused; M8: with `2a02:db8:48::/48`, `2a02:db8:48:a00:ff00:100::` (byte 8 = `ff`) refused and `2a02:db8:48:808:ff08:800::` allowed, and `2a02:db8:64::/96` is unaffected; with `2a02:db8::/32`, `2a02:db8:a00:1::1` (suffix not zero) refused |
+| `net/AddressPolicyTest`, injected prefixes | the table below; each refused address allowed with `prefix = null`; with the /96 prefix, `2a02:db8:65::a00:1` (outside) allowed; prefix `64:ff9b::/96` gives today's results; every existing case unchanged with `prefix = null`; M7: prefix `fd00:64::/96` with `fd00:64::808:808` refused, prefix `64:ff9b:1::/96` with `64:ff9b:1::808:808` refused; M8: with `2a02:db8:48::/48`, `2a02:db8:48:a00:ff00:100::` (byte 8 = `ff`) refused and `2a02:db8:48:808:ff08:800::` allowed; with `2a02:db8::/32`, `2a02:db8:a00:1::1` (suffix not zero) refused; with `2a02:db8:64::/96`, `2a02:db8:64:0:ff00::a00:1` (byte 8 = `ff`) is outside the prefix and allowed, as without a prefix; prefix `64:ff9b::/64`: `64:ff9b::808:808` refused (embeds `0.0.0.8`), allowed with `prefix = null` |
 | `net/CheckingDnsTest` | with the /96 prefix: public A plus `2a02:db8:64::a00:1` refused; public A plus `2a02:db8:64::808:808` returned unchanged |
-| `net/NetworkStateTest` (new) | first update is no change; another network is a change; lost (null) is a change; null to a network is a change; same network and prefix is no change; same network with a new, removed or added prefix is no change and the snapshot has the new prefix; an unusable prefix makes `snapshot()` throw `NetworkUnknownException` until a usable prefix or none is recorded |
-| `net/HttpClientsTest` | with a fake `NetworkWatch` and `TlsTestServer`: a download under the /96 prefix refuses a name resolving to `2a02:db8:64::a00:1`; a change during a stalled call fails it with `networkChanged` true; `newCall` after the change throws `NetworkChangedException`; a change between the two reads in `startDownload` aborts at once; a download after the change gets the new prefix; two downloads with different prefixes open two connections; after a change, the next download opens a new connection; a watch that throws makes `startDownload` throw `NetworkUnknownException` and opens no connection; the existing proxy cases through `newCall` |
+| `net/NetworkStateTest` (new) | first update is no change; another network is a change; lost (null) is a change; null to a network is a change; same network and prefix is no change; same network with a new, removed or added prefix is no change and the snapshot has the new prefix; an unusable prefix makes `snapshot()` throw `NetworkUnknownException` until a usable prefix or none is recorded; a switch whose first update (the one `onAvailable` makes) already carries a prefix gives a snapshot with that prefix and the new generation, before any further update |
+| `net/HttpClientsTest` | with a fake `NetworkWatch` and `TlsTestServer`: a download under the /96 prefix refuses a name resolving to `2a02:db8:64::a00:1`; a change during a stalled call fails it with `networkChanged` true; `newCall` after the change throws `NetworkChangedException`; a change between the two reads in `startDownload` aborts at once; a download after the change gets the new prefix; two downloads with different prefixes open two connections; after a change, the next download opens a new connection; a watch that throws makes `startDownload` throw `NetworkUnknownException` and opens no connection; on a change, the calls are cancelled before the pool is evicted (a connection released by a cancelled call is not reused by the next download); the existing proxy cases rewritten against `Download.clientFor` with the same assertions |
 | `favicon/FaviconFetcherTest` | the fakes implement `open()`; a run whose first get returns `NetworkChanged` makes no further get and returns `NotFound`; the same for `NetworkUnknown`; the session is closed after every run |
 | `favicon/OkHttpHttpsGetterTest` | an aborted download maps to `NetworkChanged`; `NetworkUnknown` from `open()` |
-| `verification/AssetLinksDownloadTest` | an aborted download returns `Failed("network changed", NetworkChangedException)`; an unknown state returns `Failed("network unknown", NetworkUnknownException)` |
+| `verification/AssetLinksDownloadTest` | a change while the call is stalled (an in-flight abort) returns `Failed("network changed", NetworkChangedException)`; a change before the call is created returns the same; an unknown state returns `Failed("network unknown", NetworkUnknownException)`; a cancel through `onCall` without a network change still returns `Failed("fetch failed", …)` |
 
 **Injected prefixes** (`10.0.0.1` = `0a 00 00 01`, `8.8.8.8` = `08 08 08 08`, at the positions of §3.1):
 
