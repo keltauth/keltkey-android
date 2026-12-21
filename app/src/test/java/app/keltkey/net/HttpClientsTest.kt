@@ -29,7 +29,7 @@ class HttpClientsTest {
         override fun connectFailed(uri: URI?, sa: SocketAddress?, ioe: IOException?) = Unit
     }
 
-    private fun clientsWith(answer: () -> List<Proxy>) = HttpClients({ error("no lookup expected") }, { selector(answer) })
+    private fun clientsWith(answer: () -> List<Proxy>) = HttpClients(FakeNat64(), { error("no lookup expected") }, { selector(answer) })
 
     private fun assertDirect(client: OkHttpClient) {
         assertTrue(client.dns is CheckingDns)
@@ -41,7 +41,7 @@ class HttpClientsTest {
         assertDirect(clientsWith { listOf(Proxy.NO_PROXY) }.forUri(uri))
         assertDirect(clientsWith { emptyList() }.forUri(uri))
         assertDirect(clientsWith { throw IllegalArgumentException("bad uri") }.forUri(uri))
-        assertDirect(HttpClients(proxies = { null }).forUri(uri))
+        assertDirect(HttpClients(FakeNat64(), proxies = { null }).forUri(uri))
     }
 
     @Test
@@ -108,5 +108,20 @@ class HttpClientsTest {
         assertEquals("CONNECT", connect?.method)
         assertEquals(GENERIC_USER_AGENT, connect?.header("User-Agent"))
         assertNull(client.proxyAuthenticator.authenticate(null, proxyChallenge("Basic realm=\"proxy\"")))
+    }
+
+    @Test
+    fun theDirectClientAsksTheSourcesAndAProxiedOneAsksNeither() {
+        val nat64 = FakeNat64()
+        val clients = HttpClients(nat64, { listOf(java.net.InetAddress.getByName("93.184.215.14")) }, { selector { emptyList() } })
+        clients.forUri(uri).dns.lookup("a.example.com")
+        assertEquals(1, nat64.reportedCalls.get())
+        assertEquals(1, nat64.foundCalls.get())
+        val proxied = HttpClients(nat64, { error("no lookup expected") }, {
+            selector { listOf(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", 8080))) }
+        }).forUri(uri)
+        assertSame(Dns.SYSTEM, proxied.dns)
+        assertEquals(1, nat64.reportedCalls.get())
+        assertEquals(1, nat64.foundCalls.get())
     }
 }

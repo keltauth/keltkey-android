@@ -23,6 +23,7 @@ import app.keltkey.keystore.HardwareCapabilities
 import app.keltkey.keystore.HardwareKeyStore
 import app.keltkey.keystore.StrongBoxProbe
 import app.keltkey.keystore.TeeGate
+import app.keltkey.net.AndroidNat64Sources
 import app.keltkey.net.HttpClients
 import app.keltkey.provider.AppCheckNotifier
 import app.keltkey.totp.CodeClipboard
@@ -66,7 +67,7 @@ class AppContainer(context: Context) {
     val settings: AppSettings by lazy { AppSettings(appContext) }
     val allowlist: PrivilegedAllowlist by lazy { PrivilegedAllowlist(appContext) }
     /** The OkHttp clients of every download: site icons, code pictures, assetlinks.json. */
-    val httpClients: HttpClients by lazy { HttpClients() }
+    val httpClients: HttpClients by lazy { HttpClients(AndroidNat64Sources(appContext)) }
     val assetLinks: DigitalAssetLinks by lazy { DigitalAssetLinks(httpClients) }
     /** Each site's app list as last downloaded (app-check-on-use T1). */
     val appListCache: AppListCache by lazy { AppListCache(SharedPreferencesAppListStorage(appContext)) }

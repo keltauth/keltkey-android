@@ -1,6 +1,10 @@
 package app.keltkey.verification
 
 import app.keltkey.net.FakeLookup
+import app.keltkey.net.FakeNat64
+import app.keltkey.net.Nat64Answer
+import app.keltkey.net.Nat64UnknownException
+import app.keltkey.net.prefixAnswer
 import app.keltkey.net.GENERIC_USER_AGENT
 import app.keltkey.net.PrivateAddressException
 import app.keltkey.net.TlsTestServer
@@ -36,8 +40,8 @@ class AssetLinksDownloadTest {
     @After
     fun close() = t.close()
 
-    private fun download(lookup: FakeLookup = publicRp, selector: ProxySelector? = null) =
-        downloadAssetLinks(t.clients(lookup, { selector }), "rp.example.com")
+    private fun download(lookup: FakeLookup = publicRp, selector: ProxySelector? = null, nat64: FakeNat64 = FakeNat64()) =
+        downloadAssetLinks(t.clients(lookup, { selector }, nat64), "rp.example.com")
 
     private fun failed(r: AssetLinksDownload) = r as AssetLinksDownload.Failed
 
@@ -56,6 +60,25 @@ class AssetLinksDownloadTest {
         val r = failed(download(FakeLookup(mapOf("rp.example.com" to listOf(listOf("10.0.0.1"))))))
         assertEquals("fetch failed", r.why)
         assertTrue("${r.cause}", generateSequence<Throwable>(r.cause) { it.cause }.any { it is PrivateAddressException })
+        assertTrue(t.endpoints.isEmpty())
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun aSiteInAReportedPrefixThatEmbedsAPrivateAddressIsNotContacted() {
+        val lookup = FakeLookup(mapOf("rp.example.com" to listOf(listOf("2a02:db8:64::a00:1"))))
+        val r = failed(download(lookup, nat64 = FakeNat64(reported = prefixAnswer("2a02:db8:64::", 96))))
+        assertEquals("fetch failed", r.why)
+        assertTrue("${r.cause}", generateSequence<Throwable>(r.cause) { it.cause }.any { it is PrivateAddressException })
+        assertTrue(t.endpoints.isEmpty())
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun aSiteWhosePrefixesCannotBeDeterminedIsNotContacted() {
+        val r = failed(download(nat64 = FakeNat64(found = Nat64Answer.Unknown("ipv4only.arpa rcode 3"))))
+        assertEquals("fetch failed", r.why)
+        assertTrue("${r.cause}", generateSequence<Throwable>(r.cause) { it.cause }.any { it is Nat64UnknownException })
         assertTrue(t.endpoints.isEmpty())
         assertEquals(0, server.requestCount)
     }

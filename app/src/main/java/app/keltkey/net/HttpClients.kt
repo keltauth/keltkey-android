@@ -21,8 +21,12 @@ import java.util.concurrent.TimeUnit
  * setting (`ProxySelector.getDefault().select(uri)`; Wi-Fi proxy, PAC, VPN, work profile). Only the first
  * entry is used; an empty answer or an IllegalArgumentException means no proxy.
  * - **No proxy:** [Proxy.NO_PROXY] and [CheckingDns]. The host is resolved once and refused if ANY address
- *   fails [AddressPolicy]; OkHttp connects only to the checked addresses, so DNS rebinding cannot change the
- *   target.
+ *   fails [AddressPolicy], or is inside a NAT64 prefix of the network and embeds an IPv4 address that fails it.
+ *   The two sources of those prefixes, the prefix Android reports for the active network and KeltKey's
+ *   `ipv4only.arpa` query, are [nat64]; they are asked at every name resolution, in that order, and the query only
+ *   when everything before it allowed the host. When they cannot determine the prefixes, [Nat64UnknownException]
+ *   fails the download (nat64-network-prefix M8, M10, M16). OkHttp connects only to the checked addresses, so DNS
+ *   rebinding cannot change the target.
  * - **HTTP or SOCKS proxy:** that proxy and OkHttp's normal lookup ([Dns.SYSTEM]). The target is neither
  *   resolved nor checked locally; OkHttp sends `CONNECT <host>:443` (SOCKS: the host name). Resolving the name
  *   and protecting internal hosts are the proxy's job. The proxy's own address is not checked either (proxies
@@ -55,10 +59,12 @@ import java.util.concurrent.TimeUnit
  * - [GENERIC_USER_AGENT] on every request (never OkHttp's default), also on the proxy's CONNECT request.
  * - 5 s connect, read and write timeouts; a caller sets the call timeout for its overall budget.
  *
- * [lookup] and [proxies] are injectable for tests; [configure] is for tests only (socket and TLS factories).
+ * [nat64] gives the network's NAT64 prefixes to [CheckingDns]. [lookup] and [proxies] are injectable for tests;
+ * [configure] is for tests only (socket and TLS factories).
  * Nothing here logs.
  */
 class HttpClients(
+    nat64: Nat64Sources,
     lookup: (String) -> List<InetAddress> = Dns.SYSTEM::lookup,
     private val proxies: () -> ProxySelector? = { ProxySelector.getDefault() },
     configure: OkHttpClient.Builder.() -> Unit = {},
@@ -79,7 +85,7 @@ class HttpClients(
         .apply(configure)
         .build()
 
-    private val direct: OkHttpClient = base.newBuilder().proxy(Proxy.NO_PROXY).dns(CheckingDns(lookup)).build()
+    private val direct: OkHttpClient = base.newBuilder().proxy(Proxy.NO_PROXY).dns(CheckingDns(nat64, lookup)).build()
 
     /** The client for [uri] under the connection rule above. Call it again for every redirect hop. */
     fun forUri(uri: URI): OkHttpClient {
