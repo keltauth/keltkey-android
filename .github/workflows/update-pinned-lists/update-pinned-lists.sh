@@ -243,7 +243,7 @@ body="$work/issue.md"
       echo
     fi
   done
-  echo "**Next step:** [open the pull request]($compare_url) from the branch \`$branch\`; GitHub fills in the commit subject as its title. Review the entries, wait for CI and merge it. Write $closes into the pull request's description, or close this issue after the merge."
+  echo "**Next step:** someone other than the code owner who will approve it, for example another maintainer or a coding agent, [opens the pull request]($compare_url) from the branch \`$branch\`; GitHub fills in the commit subject as its title. A pull request's author cannot approve it, so a code owner who opens it cannot merge it. Write $closes into the pull request's description, or close this issue after the merge. A code owner reviews the entries, approves once CI is green, and merges it."
   echo
   if [ "$recreated" -eq 1 ]; then
     echo "The branch was deleted and pushed anew with this update. A pull request opened from it before was closed by that; open a new one with the link above."
