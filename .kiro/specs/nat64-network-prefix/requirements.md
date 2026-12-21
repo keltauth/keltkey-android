@@ -18,8 +18,7 @@ starts and the active network reports a NAT64 prefix, an address inside that pre
 embedded at the RFC 6052 position for the prefix's length, and the host is refused when that IPv4 address is refused.
 
 The maintainer's decisions are recorded in the [design's decision log](design.md#0-decision-log-authority), which is
-the authority. Points the maintainer has not decided yet are listed in
-[design §0, *Open questions*](design.md#open-questions-for-the-maintainer); requirements that depend on them say so.
+the authority.
 
 ## Glossary
 
@@ -28,15 +27,16 @@ the authority. Points the maintainer has not decided yet are listed in
   `fetchImage` run with its redirects), or one `assetlinks.json` download of a site.
 - **Direct connection:** a download hop for which the system proxy setting names no proxy (okhttp M4).
 - **Active network:** the network Android reports as the app's default network (`ConnectivityManager.getActiveNetwork()`);
-  with a VPN on, the VPN. KeltKey's lookups and sockets use this network, because KeltKey binds nothing to another one.
-- **Reported prefix:** the NAT64 prefix that Android reports for the active network (`LinkProperties.getNat64Prefix()`),
-  read when a download starts.
+  with a VPN on, the VPN.
+- **Reported prefix:** the NAT64 prefix that Android reports for the active network (`LinkProperties.getNat64Prefix()`).
 - **RFC 6052 lengths:** the prefix lengths /32, /40, /48, /56, /64 and /96 (RFC 6052 §2.2).
 - **Embedded IPv4 address (of a reported prefix):** the 32 bits at the RFC 6052 §2.2 position for the prefix's length
   (design §3.1).
 - **Refused IPv4 address:** an IPv4 address that the address rule of global-addresses-and-unlisted-origins refuses.
-- **Network change:** what design §0 Q3 decides; until then, at least a switch of the active network to another
-  network.
+- **Network change:** a switch of the active network to another network, or its loss (M9). A change of the reported
+  prefix on the same network is not a network change.
+- **Unknown network state:** the active network's state cannot be read or watched, or Android reports a NAT64 prefix
+  whose length is not an RFC 6052 length (M12).
 
 ## Requirements
 
@@ -47,51 +47,61 @@ the authority. Points the maintainer has not decided yet are listed in
    reported prefix by its embedded IPv4 address, and SHALL refuse the host, before any connection, when that IPv4
    address is a refused IPv4 address (M1).
 2. THE rule of 1 SHALL hold for each RFC 6052 length: /32, /40, /48, /56, /64 and /96 (M1).
-3. WHEN the embedded IPv4 address is not refused, THE app SHALL decide the address as design §0 Q1 answers (M1
-   leaves this open).
-4. An address inside the reported prefix whose bits that RFC 6052 reserves (bits 64–71, and the suffix after the IPv4
-   address) are not zero SHALL be decided as design §0 Q2 answers.
+3. WHEN the embedded IPv4 address is not refused, THE app MAY decide the address by the existing address rule, so
+   that the reported prefix only adds refusals (M7).
+4. THE app MAY read the embedded IPv4 address also when byte 8 or the suffix after it is not zero (M8).
 5. An address outside the reported prefix SHALL be decided exactly as without a reported prefix.
-6. THE app SHALL read the reported prefix at the beginning of each download, and use it for every lookup of that
-   download, its redirect hops and OkHttp's automatic resends included (M3).
+6. THE app SHALL read the reported prefix at the beginning of each download (M3), and SHALL use it for every lookup
+   of that download, its redirect hops and OkHttp's automatic resends included.
 7. WHEN the active network reports no NAT64 prefix, THE app MAY do nothing more: the address rule stays as it is,
    and the Well-Known Prefix `64:ff9b::/96` and the other fixed forms are decided as today (M5).
-8. A refused host SHALL count as a failed download, exactly as a host refused by the existing rule: an icon or
+8. THE app MAY take only the active network's prefix into account; with a VPN on, that is the VPN's (M10).
+9. A refused host SHALL count as a failed download, exactly as a host refused by the existing rule: an icon or
    picture download logs `PrivateAddress` and shows no message; an app check shows the existing error for a list
    that cannot be downloaded.
-9. WHEN an HTTP or SOCKS proxy is configured for the hop, THE app MAY keep the documented behaviour: it neither
-   resolves nor checks the target (global-addresses-and-unlisted-origins M6).
+10. WHEN an HTTP or SOCKS proxy is configured for the hop, THE app MAY keep the documented behaviour: it neither
+    resolves nor checks the target (global-addresses-and-unlisted-origins M6).
 
-### Requirement 2: Network changes during a download
+### Requirement 2: Network changes and an unknown state
 
 1. WHEN a network change happens while a download runs, THE app SHALL abort that download (M4).
 2. An aborted icon or picture download SHALL count as a failed download: it tries no further source, the entry keeps
    the icon it had, and no message is shown.
 3. An aborted app-check download SHALL show the existing error for a list that cannot be downloaded.
 4. A download that starts after the network change, by the user or by any automatic path, SHALL read the reported
-   prefix again (M3, M4).
+   prefix again (M4).
 5. A connection opened before a network change SHALL NOT be reused by a download that started after it.
 6. A connection opened by a download with one reported prefix (or none) SHALL NOT be reused by a download with a
    different reported prefix (or none).
-7. WHEN the app cannot read or watch the active network's state, a download SHALL behave as design §0 Q6 answers.
+7. WHILE the network state is unknown, a download SHALL NOT start and SHALL count as a failed download, with the
+   results of 2 and 3 (M12).
 
-### Requirement 3: Documentation
+### Requirement 3: Network information and the permission
 
-1. `TECHNICAL.md` *Security model › Site icons* SHALL describe the rule of Requirement 1 and the abort of
-   Requirement 2, and SHALL no longer state that a NAT64 prefix chosen by a network operator is not recognised. It
-   SHALL state what remains the operator's responsibility (a NAT64 prefix that Android does not report for the
-   active network, for example one that a VPN's DNS uses) (M2).
+1. THE app MAY declare `android.permission.ACCESS_NETWORK_STATE` and document it in `TECHNICAL.md` only, without a
+   change of the privacy texts, while it stores none of the network information it reads (M11).
+2. IF the app ever stores that network information, THE privacy texts (`app_privacy_*` in every language) SHALL
+   mention it (M11).
+
+### Requirement 4: Documentation
+
+1. `TECHNICAL.md` *Security model › Site icons* SHALL describe the rule of Requirement 1, the abort of Requirement 2
+   and the failure while the network state is unknown, and SHALL no longer state that a NAT64 prefix chosen by a
+   network operator is not recognised. It SHALL state that a NAT64 prefix that Android does not report for the
+   active network (for example one that only a VPN's underlying network or a VPN's DNS uses) is not recognised (M2,
+   M10).
 2. `TECHNICAL.md` *Security model*, in the bullet on browsers and apps, SHALL say that an app-check download that a
-   network change aborts gets the error for a list that cannot be downloaded (M2).
-3. The KDoc of `AddressPolicy`, `CheckingDns`, `HttpClients`, `OkHttpHttpsGetter`, `downloadAssetLinks` and
+   network change aborts, or that cannot start because the network state is unknown, gets the error for a list that
+   cannot be downloaded (M2).
+3. `TECHNICAL.md` *Security model* SHALL document the permission of Requirement 3 (M11).
+4. The KDoc of `AddressPolicy`, `CheckingDns`, `HttpClients`, `OkHttpHttpsGetter`, `downloadAssetLinks` and
    `DigitalAssetLinks` SHALL describe the new state, and no code comment SHALL keep the statement that an operator's
    NAT64 prefix is not recognised (M2).
-4. `TECHNICAL.md` *Specs* SHALL list this spec (keltkey-docs.md).
-5. The places in spec `global-addresses-and-unlisted-origins` that state the old limit SHALL be handled as design §0
-   Q7 answers.
-6. The declaration of `android.permission.ACCESS_NETWORK_STATE` SHALL be documented where design §0 Q5 answers.
+5. `TECHNICAL.md` *Specs* SHALL list this spec (keltkey-docs.md).
+6. The spec folder `global-addresses-and-unlisted-origins` SHALL NOT be modified; this spec's M1 and M2 overrule its
+   statements of the old limit (M13).
 
-### Requirement 4: Gate
+### Requirement 5: Gate
 
 With `export ANDROID_HOME=/projects/sandbox/.android-sdk ANDROID_USER_HOME=/projects/sandbox/.android
 GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID`:
@@ -109,7 +119,7 @@ GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID`:
    Android framework classes, so JVM unit tests cover them completely.
 2. Reading the prefix SHALL make no network request.
 3. No user-visible string, dependency, database schema, stored setting or notification channel SHALL be added. The
-   only new permission is `android.permission.ACCESS_NETWORK_STATE` (a normal permission, design §4.1).
+   only new permission is `android.permission.ACCESS_NETWORK_STATE`.
 4. Unit tests are enough to verify this change; it MAY have no device check (M6).
 
 ## Acceptance criteria
@@ -118,27 +128,28 @@ GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID`:
    refused and one embedding `8.8.8.8` allowed (design §8, table *Injected prefixes*), among them, with the prefix
    `2a02:db8:64::/96`, `2a02:db8:64::a00:1` refused and `2a02:db8:64::808:808` allowed.
 2. `AddressPolicyTest` shows that each refused address of criterion 1 is allowed without an injected prefix, that an
-   address outside the injected prefix is decided as without one, and that every existing case passes unchanged
-   without an injected prefix.
+   address outside the injected prefix is decided as without one, that every existing case passes unchanged without
+   an injected prefix, and the M7 and M8 cases of design §8.
 3. `CheckingDnsTest` shows that, with the injected prefix `2a02:db8:64::/96`, a name answering one public A record
    and the AAAA record `2a02:db8:64::a00:1` is refused with `PrivateAddressException`, and one answering
    `2a02:db8:64::808:808` is returned unchanged.
-4. `Nat64PrefixTest` shows that each RFC 6052 length is accepted, that the bits beyond the length do not matter, and
-   that every other length is handled as design §0 Q6 answers.
-5. `NetworkStateTest` shows which state transitions count as a network change, per design §0 Q3.
+4. `Nat64PrefixTest` shows that each RFC 6052 length is accepted, every other length is rejected, and the bits beyond
+   the length do not matter.
+5. `NetworkStateTest` shows that a switch to another network and a loss are network changes, that a prefix change on
+   the same network is not, and that an unusable prefix makes the state unknown.
 6. `HttpClientsTest` shows: a download started under an injected prefix refuses `‹prefix›::a00:1`; a network change
-   during a running call aborts it with `NetworkChangedException`; a download started after the change reads the new
-   prefix; a pooled connection is not reused across a network change or across different prefixes.
-7. `FaviconFetcherTest` shows that a run ends after the first `NetworkChanged` result without trying a further
-   source; `AssetLinksDownloadTest` shows that an aborted download returns `Failed("network changed", …)`.
-8. The gate of Requirement 4 passes locally and in CI.
+   during a running call aborts it; a download started after the change reads the new prefix; a pooled connection is
+   not reused across a network change or across different prefixes; an unknown state makes the download fail before
+   any connection.
+7. `FaviconFetcherTest` shows that a run ends after the first `NetworkChanged` or `NetworkUnknown` result without
+   trying a further source; `AssetLinksDownloadTest` shows `Failed("network changed", …)` and
+   `Failed("network unknown", …)`.
+8. The gate of Requirement 5 passes locally and in CI.
 
 ## Out of scope
 
-- NAT64 prefixes of networks other than the active network, for example a VPN's underlying networks, unless design
-  §0 Q4 brings them in.
+- NAT64 prefixes of networks other than the active network, for example a VPN's underlying networks.
 - Discovering a NAT64 prefix by KeltKey's own DNS queries (RFC 7050).
 - Checking the target or the proxy's own address when a proxy is configured.
 - IP literals in download addresses, which `UrlPolicy` already refuses.
-- Any change to the address blocks of global-addresses-and-unlisted-origins §3.2–§3.4 other than what design §0 Q1
-  answers.
+- Any change to the address blocks of global-addresses-and-unlisted-origins §3.2–§3.4.
