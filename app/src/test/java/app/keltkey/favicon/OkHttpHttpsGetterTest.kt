@@ -1,7 +1,11 @@
 package app.keltkey.favicon
 
 import app.keltkey.net.FakeLookup
+import app.keltkey.net.FakeNat64
 import app.keltkey.net.GENERIC_USER_AGENT
+import app.keltkey.net.Nat64Answer
+import app.keltkey.net.Nat64Sources
+import app.keltkey.net.prefixAnswer
 import app.keltkey.net.TlsTestServer
 import mockwebserver3.MockResponse
 import mockwebserver3.SocketEffect
@@ -52,8 +56,12 @@ class OkHttpHttpsGetterTest {
         override fun connectFailed(uri: URI?, sa: SocketAddress?, ioe: IOException?) = Unit
     }
 
-    private fun getter(lookup: FakeLookup, selector: ProxySelector? = null, server: TlsTestServer = t) =
-        OkHttpHttpsGetter(server.clients(lookup, { selector }))
+    private fun getter(
+        lookup: FakeLookup,
+        selector: ProxySelector? = null,
+        server: TlsTestServer = t,
+        nat64: Nat64Sources = FakeNat64(),
+    ) = OkHttpHttpsGetter(server.clients(lookup, { selector }, nat64))
 
     private fun ok(body: String) = MockResponse.Builder().body(body).build()
 
@@ -292,5 +300,49 @@ class OkHttpHttpsGetterTest {
         assertTrue(o is FaviconOutcome.Found)
         assertEquals(listOf<URI?>(URI("https://a.example.com/a.png"), URI("https://b.example.com/x")), selector.uris)
         assertEquals(listOf("a.example.com", "b.example.com"), lookup.calls)
+    }
+
+    // --- the network's NAT64 prefixes
+
+    @Test
+    fun aHostInAFoundPrefixThatEmbedsAPrivateAddressIsRefusedBeforeAnyConnection() {
+        val nat64 = FakeNat64(found = prefixAnswer("2a02:db8:64::", 96))
+        val lookup = FakeLookup(mapOf("a.example.com" to listOf(listOf("2a02:db8:64::a00:1"))))
+        val r = getter(lookup, nat64 = nat64).get(iconUrl, 32 * 1024, false, deadline)
+        assertEquals(PRIVATE_ADDRESS, (r as HttpResponse.Error).kind)
+        assertTrue(t.endpoints.isEmpty())
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun aHostWhosePrefixesCannotBeDeterminedGetsNoConnection() {
+        val nat64 = FakeNat64(found = Nat64Answer.Unknown("ipv4only.arpa rcode 3"))
+        val r = getter(FakeLookup(publicA), nat64 = nat64).get(iconUrl, 32 * 1024, false, deadline)
+        assertEquals("Nat64UnknownException", (r as HttpResponse.Error).kind)
+        assertTrue(t.endpoints.isEmpty())
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun aRedirectToASecondHostAsksBothSourcesAgain() {
+        val nat64 = FakeNat64()
+        val lookup = FakeLookup(publicA + ("b.example.com" to listOf(listOf("93.184.215.15"))))
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "https://b.example.com/x").build())
+        server.enqueue(ok("IMG:b"))
+        val o = FaviconFetcher(getter(lookup, nat64 = nat64), decoder).fetchImage(URI("https://a.example.com/a.png"))
+        assertTrue(o is FaviconOutcome.Found)
+        assertEquals(2, nat64.reportedCalls.get())
+        assertEquals(2, nat64.foundCalls.get())
+    }
+
+    @Test
+    fun aProxiedRequestAsksNeitherSource() {
+        val nat64 = FakeNat64()
+        val selector = RecordingSelector(Proxy(Proxy.Type.HTTP, InetSocketAddress(InetAddress.getByName("127.0.0.1"), server.port)))
+        server.enqueue(MockResponse.Builder().inTunnel().build())
+        server.enqueue(ok("IMG:a"))
+        assertTrue(getter(FakeLookup(emptyMap()), selector, nat64 = nat64).get(iconUrl, 32 * 1024, false, deadline) is HttpResponse.Ok)
+        assertEquals(0, nat64.reportedCalls.get())
+        assertEquals(0, nat64.foundCalls.get())
     }
 }

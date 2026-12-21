@@ -53,11 +53,12 @@ class TlsTestServer(hosts: List<String> = listOf("a.example.com", "b.example.com
             throw UnsupportedOperationException()
     }
 
-    /** [HttpClients] with this server's sockets and trust; [lookup] and [proxies] as given. */
+    /** [HttpClients] with this server's sockets and trust; [lookup], [proxies] and [nat64] as given. */
     fun clients(
         lookup: (String) -> List<InetAddress>,
         proxies: () -> java.net.ProxySelector? = { null },
-    ) = HttpClients(lookup, proxies) {
+        nat64: Nat64Sources = FakeNat64(),
+    ) = HttpClients(nat64, lookup, proxies) {
         socketFactory(sockets)
         sslSocketFactory(trust.sslSocketFactory(), trust.trustManager)
     }
@@ -76,3 +77,30 @@ class FakeLookup(private val answers: Map<String, List<List<String>>>) : (String
         return list[minOf(n, list.size - 1)].map(InetAddress::getByName)
     }
 }
+
+/** Both prefix sources of [CheckingDns], each answering with its current answer (default: no prefix); counts the calls. */
+class FakeNat64(
+    @Volatile var reported: Nat64Answer = Nat64Answer.Prefixes(emptyList()),
+    @Volatile var found: Nat64Answer = Nat64Answer.Prefixes(emptyList()),
+) : Nat64Sources {
+    @Volatile var reportedThrows: RuntimeException? = null
+    @Volatile var foundThrows: RuntimeException? = null
+    val reportedCalls = java.util.concurrent.atomic.AtomicInteger()
+    val foundCalls = java.util.concurrent.atomic.AtomicInteger()
+
+    override fun reported(): Nat64Answer {
+        reportedCalls.incrementAndGet()
+        reportedThrows?.let { throw it }
+        return reported
+    }
+
+    override fun found(): Nat64Answer {
+        foundCalls.incrementAndGet()
+        foundThrows?.let { throw it }
+        return found
+    }
+}
+
+/** The prefix [address]/[length] as an answer. */
+fun prefixAnswer(address: String, length: Int): Nat64Answer =
+    Nat64Answer.Prefixes(listOf(Nat64Prefix.of(InetAddress.getByName(address).address, length)!!))

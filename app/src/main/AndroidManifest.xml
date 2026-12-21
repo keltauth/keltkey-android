@@ -4,6 +4,9 @@
     <!-- Used only at the user's request: (1) the Digital Asset Links check of a native app: when it creates or uses a passkey, after the biometric confirmation, and when you tap Check in KeltKey's notification and then Download (app-check-on-use M3, M4), and (2) site icons, when the user taps an icon and confirms (no confirmation if it is turned off), taps Download in the list of missing site icons, ticks the download box of the Edit domain dialog, or ticks the download box after saving a code. Each contacted host learns the phone's IP address and the time. No third-party service. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Used only to read the NAT64 prefix Android reports for the active network, when KeltKey checks a name for a download without a proxy (nat64-network-prefix M18). Nothing is stored or logged. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- Requested only by the camera screen for adding a TOTP code, never at start and never for passkeys (totp-codes M32, M35). Frames are decoded on the phone and never stored or sent. -->
     <uses-permission android:name="android.permission.CAMERA" />
 

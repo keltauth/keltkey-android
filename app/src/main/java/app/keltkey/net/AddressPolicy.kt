@@ -21,7 +21,7 @@ import java.net.InetAddress
  * (server at bytes 4–7 as is, client at bytes 12–15 with every bit inverted; refused when either is refused).
  * The NAT64 local-use prefix `64:ff9b:1::/48` is refused as a whole (M3): an operator may use the /48 or any
  * longer prefix inside it, and the IPv4 address sits at different bytes for each length, so it cannot be read
- * from the address alone. A NAT64 prefix that an operator chose itself is not recognised (M5).
+ * from the address alone. The network's own NAT64 prefixes are applied by [CheckingDns] (nat64-network-prefix M1).
  */
 internal object AddressPolicy {
 

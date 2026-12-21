@@ -1,5 +1,6 @@
 package app.keltkey.net
 
+import mockwebserver3.MockResponse
 import okhttp3.CookieJar
 import okhttp3.Dns
 import okhttp3.OkHttpClient
@@ -10,9 +11,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.ProxySelector
@@ -29,7 +32,7 @@ class HttpClientsTest {
         override fun connectFailed(uri: URI?, sa: SocketAddress?, ioe: IOException?) = Unit
     }
 
-    private fun clientsWith(answer: () -> List<Proxy>) = HttpClients({ error("no lookup expected") }, { selector(answer) })
+    private fun clientsWith(answer: () -> List<Proxy>) = HttpClients(FakeNat64(), { error("no lookup expected") }, { selector(answer) })
 
     private fun assertDirect(client: OkHttpClient) {
         assertTrue(client.dns is CheckingDns)
@@ -41,7 +44,7 @@ class HttpClientsTest {
         assertDirect(clientsWith { listOf(Proxy.NO_PROXY) }.forUri(uri))
         assertDirect(clientsWith { emptyList() }.forUri(uri))
         assertDirect(clientsWith { throw IllegalArgumentException("bad uri") }.forUri(uri))
-        assertDirect(HttpClients(proxies = { null }).forUri(uri))
+        assertDirect(HttpClients(FakeNat64(), proxies = { null }).forUri(uri))
     }
 
     @Test
@@ -108,5 +111,50 @@ class HttpClientsTest {
         assertEquals("CONNECT", connect?.method)
         assertEquals(GENERIC_USER_AGENT, connect?.header("User-Agent"))
         assertNull(client.proxyAuthenticator.authenticate(null, proxyChallenge("Basic realm=\"proxy\"")))
+    }
+
+    @Test
+    fun theDirectClientAsksTheSourcesAndAProxiedOneAsksNeither() {
+        val nat64 = FakeNat64()
+        val clients = HttpClients(nat64, { listOf(java.net.InetAddress.getByName("93.184.215.14")) }, { selector { emptyList() } })
+        clients.forUri(uri).dns.lookup("a.example.com")
+        assertEquals(1, nat64.reportedCalls.get())
+        assertEquals(1, nat64.foundCalls.get())
+        val proxied = HttpClients(nat64, { error("no lookup expected") }, {
+            selector { listOf(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", 8080))) }
+        }).forUri(uri)
+        assertSame(Dns.SYSTEM, proxied.dns)
+        assertEquals(1, nat64.reportedCalls.get())
+        assertEquals(1, nat64.foundCalls.get())
+    }
+
+    private fun inReportedPrefix(t: TlsTestServer, address: String) = t.clients(
+        FakeLookup(mapOf("a.example.com" to listOf(listOf(address)))),
+        nat64 = FakeNat64(reported = prefixAnswer("2a02:db8:64::", 96)),
+    ).forUri(uri)
+
+    @Test
+    fun anAddressInAReportedPrefixThatEmbedsAPrivateAddressGetsNoConnection() {
+        TlsTestServer().use { t ->
+            val call = inReportedPrefix(t, "2a02:db8:64::a00:1").newCall(Request.Builder().url("https://a.example.com/").build())
+            val e = assertThrows(IOException::class.java) { call.execute().close() }
+            assertTrue("$e", generateSequence<Throwable>(e) { it.cause }.any { it is PrivateAddressException })
+            assertTrue(t.endpoints.isEmpty())
+            assertEquals(0, t.server.requestCount)
+        }
+    }
+
+    @Test
+    fun anAddressInAReportedPrefixThatEmbedsAPublicAddressGetsAResponse() {
+        TlsTestServer().use { t ->
+            t.server.enqueue(MockResponse.Builder().body("ok").build())
+            val call = inReportedPrefix(t, "2a02:db8:64::808:808").newCall(Request.Builder().url("https://a.example.com/").build())
+            call.execute().use { response ->
+                assertEquals(200, response.code)
+                assertEquals("ok", response.body.string())
+            }
+            assertEquals(listOf<SocketAddress>(InetSocketAddress(InetAddress.getByName("2a02:db8:64::808:808"), 443)), t.endpoints.toList())
+            assertEquals(1, t.server.requestCount)
+        }
     }
 }
