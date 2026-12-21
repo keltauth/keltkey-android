@@ -63,3 +63,7 @@ Thumbs.db
 .kiro/specs/*/plan.md
 .kiro/specs/*/validation.*
 .kiro/specs/*/verification-note.*
+
+# --- Python ---
+__pycache__/
+*.pyc
