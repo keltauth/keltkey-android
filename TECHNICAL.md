@@ -325,6 +325,15 @@ testers are never on the diagnostic track, because a user on several tracks gets
 
 ### One-time setup
 
+The maintainers are the team `keltkey-maintainers` of the organisation. It is the code owner (`.github/CODEOWNERS`),
+the required reviewer of the environment `google-play` and the only bypass of the rulesets `release tags` and
+`diagnostic branches`, so a change of maintainers is a change of the team's members only. Create it under the
+organisation's *Teams › New team*: *Visible* (`CODEOWNERS` ignores a secret team), with only the maintainers as
+members, and give it the role *Write* on this repository (`CODEOWNERS` ignores a team without write access). Never add
+the coding agent's account to it. The bypasses name the team, not the role *Repository admin*, so an account that
+holds the admin role, for example for a read-only check of the settings, can still not create or move release tags
+or diagnostic branches.
+
 1. **Create the upload keystore** on your computer, outside the repository:
 
    ```sh
@@ -342,7 +351,8 @@ testers are never on the diagnostic track, because a user on several tracks gets
    and signed builds](#developer-and-signed-builds) cannot be used. A separate upload key is recommended; nothing
    compares the upload certificate with the certificate lists, so an RSA key that is also on a list still signs.
 2. **Create the environment `google-play`** under *Settings › Environments › New environment*:
-   - *Required reviewers*: on, with yourself. Leave *Prevent self-review* off, or you cannot approve your own runs.
+   - *Required reviewers*: on, with the team `keltkey-maintainers`. Leave *Prevent self-review* off, or you cannot
+     approve your own runs.
      Turn *Allow administrators to bypass configured protection rules* off, so every run waits for the approval.
    - *Deployment branches and tags*: *Selected branches and tags*; add the rules *Tag* `v*` and *Tag*
      `diagnostic-*`, and no branch rule.
@@ -350,16 +360,15 @@ testers are never on the diagnostic track, because a user on several tracks gets
      `PLAY_UPLOAD_KEYSTORE_PASSWORD` and `PLAY_UPLOAD_KEY_ALIAS` (`upload`). Never as repository secrets, which
      every workflow could reference.
 3. **Create a tag ruleset** under *Settings › Rules › Rulesets › New ruleset › New tag ruleset*: name `release tags`,
-   *Enforcement status* *Active*; *Bypass list*: yourself, as the role *Repository admin* if you are the only admin
-   (otherwise a team that holds only you), *Always allow*; *Target tags*: *Include by pattern* `v*` and
-   `diagnostic-*`; rules *Restrict creations*, *Restrict updates* and *Restrict deletions*. Then only you can create,
-   move or delete these tags, also through a GitHub release that creates its tag.
+   *Enforcement status* *Active*; *Bypass list*: the team `keltkey-maintainers`, *Always allow*; *Target tags*:
+   *Include by pattern* `v*` and `diagnostic-*`; rules *Restrict creations*, *Restrict updates* and *Restrict deletions*. Then only the maintainers
+   can create, move or delete these tags, also through a GitHub release that creates its tag.
 4. **Protect the diagnostic branches.** Create a branch ruleset under *Settings › Rules › Rulesets › New ruleset ›
    New branch ruleset*: name `diagnostic branches`, *Enforcement status* *Active*; *Bypass list* as in step 3;
    *Target branches*: *Include by pattern* `diagnostic/*`; rules *Restrict creations* and *Restrict deletions*. Then
    add *Include by pattern* `diagnostic/*` to the targets of the ruleset that requires the code owner's approval on
-   `main` (`approval`). So only you can create or delete a `diagnostic/*` branch, and every change to it needs an
-   approved pull request, as on `main`.
+   `main` (`approval`). So only the maintainers can create or delete a `diagnostic/*` branch, and every change to
+   it needs an approved pull request, as on `main`.
 5. **Check the repository variables** `APPLICATION_ID` (`app.keltkey`), `DEVELOPER_NAME` and `DEVELOPER_EMAIL` (see
    [Developer and signed builds](#developer-and-signed-builds)).
 

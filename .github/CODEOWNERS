@@ -1,2 +1,3 @@
-# Every change to main needs the maintainer's approval (ruleset "approval", Require review from Code Owners).
-* @jkeltsc
+# Every change to main needs a maintainer's approval (ruleset "approval", Require review from Code Owners).
+# The maintainers are the members of the team keltkey-maintainers (see TECHNICAL.md, One-time setup).
+* @keltauth/keltkey-maintainers
