@@ -19,7 +19,7 @@ embedded at the RFC 6052 position for the prefix's length, and the host is refus
 
 The maintainer's decisions are recorded in the [design's decision log](design.md#0-decision-log-authority), which is
 the authority. One point is still open for the maintainer: design Q1, a NAT64 prefix that Android reports only after
-the network has become the active network (Requirement 2.8).
+the network has become the active network (Requirement 2.7).
 
 ## Glossary
 
@@ -71,12 +71,11 @@ the network has become the active network (Requirement 2.8).
 3. An aborted app-check download SHALL show the existing error for a list that cannot be downloaded.
 4. A download that starts after the network change, by the user or by any automatic path, SHALL read the reported
    prefix again (M4).
-5. A connection opened before a network change SHALL NOT be reused by a download that started after it.
-6. A connection opened by a download with one reported prefix (or none) SHALL NOT be reused by a download with a
+5. A connection opened by a download with one reported prefix (or none) SHALL NOT be reused by a download with a
    different reported prefix (or none).
-7. WHILE the network state is unknown, a download SHALL NOT start and SHALL count as a failed download, with the
+6. WHILE the network state is unknown, a download SHALL NOT start and SHALL count as a failed download, with the
    results of 2 and 3 (M12).
-8. WHEN Android reports the active network's NAT64 prefix only after the network has become the active network, THE
+7. WHEN Android reports the active network's NAT64 prefix only after the network has become the active network, THE
    app SHALL behave as the maintainer's answer to the open question design Q1 decides; until then, this requirement
    fixes no behaviour beyond 1.6 and the glossary's *Network change*.
 
@@ -145,8 +144,7 @@ GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID`:
    already carries a prefix records that prefix.
 6. `HttpClientsTest` shows: a download started under an injected prefix refuses `‹prefix›::a00:1`; a network change
    during a running call aborts it; a download started after the change reads the new prefix; a pooled connection is
-   not reused across a network change or across different prefixes, also not a connection that a call cancelled by
-   the change released; an unknown state makes the download fail before any connection.
+   not reused across different prefixes; an unknown state makes the download fail before any connection.
 7. `FaviconFetcherTest` shows that a run ends after the first `NetworkChanged` or `NetworkUnknown` result without
    trying a further source; `AssetLinksDownloadTest` shows `Failed("network changed", …)` for a network change while
    the call runs and before it is created, `Failed("network unknown", …)` for an unknown state, and

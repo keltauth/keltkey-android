@@ -19,16 +19,17 @@ answered design Q1; the tasks that Q1 touches (2, 3 and 6) follow that answer.
 - [ ] 2. **Network watch** — `net/NetworkWatch.kt` (`NetworkWatch`, `NetworkSnapshot`, `NetworkState`,
   `NetworkUnknownException`) per design §4.2 and `net/ConnectivityNetworkWatch.kt` per §4.3 (M9, M10, M12, T3, T8);
   `ACCESS_NETWORK_STATE` in `app/src/main/AndroidManifest.xml` (M11); the wiring in `AppContainer.kt`;
-  `onAvailable` records the prefix of `getLinkProperties(network)`; `NetworkStateTest` (new) per §8. Nothing of the
-  network state is stored or logged. (R1.6–R1.8, R2.1, R2.7, R2.8, R3; acceptance criterion 5)
-- [ ] 3. **Downloads in `HttpClients`** — `startDownload()`, `Download`, `NetworkChangedException`, the per-prefix
-  direct clients and the eviction on a change (calls cancelled first, then `evictAll()`), per design §5.1 and §5.2
+  `onAvailable` records the prefix of `getLinkProperties(network)`; each callback catches `RuntimeException` and
+  records the state as unknown (§4.3); `NetworkStateTest` (new) per §8. Nothing of the
+  network state is stored or logged. (R1.6–R1.8, R2.1, R2.6, R2.7, R3; acceptance criterion 5)
+- [ ] 3. **Downloads in `HttpClients`** — `startDownload()`, `Download`, `NetworkChangedException` and the per-prefix
+  direct clients, per design §5.1 and §5.2
   (M3, M4, M12, T4, T5); `forUri` replaced by `Download.clientFor` and `Download.newCall`; `HttpClientsTest` per §8,
-  its proxy cases against `clientFor`. (R1.6, R2.1, R2.4–R2.7; acceptance criterion 6)
+  its proxy cases against `clientFor`. (R1.6, R2.1, R2.4–R2.6; acceptance criterion 6)
 - [ ] 4. **Icons, pictures and app lists** — `HttpsGetter.open()`, `HttpsSession`, `NETWORK_CHANGED`,
   `NETWORK_UNKNOWN`, `OkHttpHttpsGetter` and `FaviconFetcher` per design §5.3; `downloadAssetLinks` per §5.4, the
   result chosen by `download.networkChanged` (T6, T7); `FaviconFetcherTest`, `OkHttpHttpsGetterTest` and
-  `AssetLinksDownloadTest` per §8. (R2.2, R2.3, R2.7; acceptance criterion 7)
+  `AssetLinksDownloadTest` per §8. (R2.2, R2.3, R2.6; acceptance criterion 7)
 - [ ] 5. **Code comments** — the KDoc of `AddressPolicy` (the reported prefix and the RFC 6052 positions; the sentence
   that an operator's NAT64 prefix is not recognised removed), `CheckingDns`, `HttpClients`, `OkHttpHttpsGetter`,
   `downloadAssetLinks` and `DigitalAssetLinks` per design §7; `grep -rn "not recognised" app/src` finds no statement
@@ -37,7 +38,7 @@ answered design Q1; the tasks that Q1 touches (2, 3 and 6) follow that answer.
   unknown, the prefixes that stay unrecognised per M10; the `64:ff9b:1::/48` sentences stay), the bullet on browsers
   and apps (the aborted or unstarted app-list download), the bullet *Network state permission* (M11), and the *Specs*
   row, per design §7; the sentence on a prefix that Android reports only after connecting per the answer to Q1. (M2;
-  R2.8, R4.1–R4.3, R4.5)
+  R2.7, R4.1–R4.3, R4.5)
 - [ ] 7. **Gate** — `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`,
   `LOGGING=off ./gradlew --no-daemon assembleDev` and
   `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure` pass, including the new unit tests for the
