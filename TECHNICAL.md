@@ -267,6 +267,15 @@ Whose name the policy shows follows from the developer variables, not from the k
 
 **Proof of possession** (spec `post-build-signing`). A pull request that adds, changes or deletes a folder in `app/signing-certificates/` runs the job *proof of possession* of the workflow `signing-certificates.yml`, read-only and without secrets. The proof is about app ids: does the owner of an app id control the DNS domain that app id names? For each changed folder the check takes the base app id (the folder name without a final `.dev`), writes its labels in reverse order with every `_` as `-`, and takes the registrable domain of that name by the bundled Public Suffix List (`app.keltkey` → `keltkey.app`, `io.github.jane.keltkey` → `jane.github.io`, `com.my_site.keltkey` → `my-site.com`). It reads the DNS TXT record `_keltkey-signing.‹domain›` and, only when that name has no TXT record, `https://‹domain›/.well-known/keltkey-signing.txt`, without following a redirect. Each entry is `‹full app id›=‹fingerprint›`, one per TXT string or per line of the file, several allowed; `‹full app id›=-` says that the app id has no certificates, and an empty or deleted folder needs it. The folder's resulting `certificates.txt` must equal the published fingerprints of its full app id as a set; otherwise the check fails, naming the folder, the domain and the source. The check runs only at pull request time: owners may remove the record after the merge, and nothing checks it again. It is not a security boundary, because a pull request runs its own version of the workflow; the maintainer's review is. [FORKING.md](FORKING.md), step 6, says how to publish a proof.
 
+### What developer builds are for
+
+A developer build is a tool for review. It lets a developer install and test a branch before it is approved, so building and signing every branch is part of the review process. A developer build is not trusted, is no proof that its code was reviewed, and is not for users.
+
+- It must be signed with this repository's dev key, so that a developer's phone accepts only builds from this repository.
+- The run a developer downloads it from must show its commit. GitHub shows the commit of every run. The APK's file name and the *Build* line on the Info page are no proof of it.
+- It is tested when it is downloaded and has no value later. To test a branch again, run the workflow again: it builds the APK anew. Deleting runs, their logs or their artifacts therefore loses nothing.
+- A developer installation should not hold user payload: no real passkeys and no TOTP secrets of real accounts.
+
 ## Release procedure (Google Play)
 
 The workflow `play-release.yml` builds and signs the bundle for Google Play when a GitHub release is published (spec
