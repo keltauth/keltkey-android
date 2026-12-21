@@ -93,9 +93,8 @@ the authority. A requirement marked *Proposal* comes from a technical decision o
    called for a proxied connection (M21).
 4. WHEN a proxy is configured for a connection, THE app MAY make neither the host's name resolution nor the
    `ipv4only.arpa` lookup; the proxy resolves the name (M11).
-5. A host refused by a known prefix SHALL count as a failed download, exactly as a host the address rule refuses: an
-   icon or picture download logs `PrivateAddress` and shows no message; an app check shows the existing error for a
-   list that cannot be downloaded (M20; okhttp T6, unchanged).
+5. A host refused by a known prefix SHALL count as a failed download, exactly as a host the address rule refuses
+   (M20). *Proposal (T7):* an icon or picture attempt keeps the label `PrivateAddress` (okhttp T6).
 6. A download whose prefixes cannot be determined SHALL count as a failed download like any other failed connection:
    an icon or picture download shows no message and keeps the icon the entry had; an app check shows the existing
    error for a list that cannot be downloaded (M16, M20).
@@ -146,6 +145,9 @@ the authority. A requirement marked *Proposal* comes from a technical decision o
    is added; the only new permission is `ACCESS_NETWORK_STATE` (M18).
 
 ## Acceptance criteria
+
+*Proposal (T10):* these criteria check this design. Where they test a MAY decision (M5, M10, M11, M13), they check
+the design's choice, which binds nobody beyond this design.
 
 1. `Nat64PrefixTest` shows, for each RFC 6052 length, with the prefixes of design §8 *Prefixes per length*: the
    address embedding `10.0.0.1` gives `10.0.0.1` and the one embedding `8.8.8.8` gives `8.8.8.8`; the first and last

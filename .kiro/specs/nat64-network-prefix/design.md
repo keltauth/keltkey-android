@@ -68,10 +68,10 @@ qualified (`nat64-network-prefix M1`).
 | T4 | **The lookup** is `DnsResolver.getInstance().query(null, "ipv4only.arpa", TYPE_AAAA, FLAG_EMPTY, direct executor, CancellationSignal, callback)`. `null` is the DNS network, the one `Dns.SYSTEM` resolves the host on (F2). `query` rather than `rawQuery`, because it already parses the response and keeps the rcode (F2). `getInstance()`, because the constructor needs API 37 (F1). | — | §4.3 |
 | T5 | **The wait** for the callback is at most 5 s (`LOOKUP_WAIT_MS`, the clients' connect and read timeout), because OkHttp's call timeout cannot end it (F4); past it the query is cancelled and the prefixes cannot be determined. An interrupt also fails closed and keeps the thread's interrupt flag. | — | §4.1, §4.3 |
 | T6 | **`CheckingDns(nat64, lookup, allowed)`** runs the order of §5.1, keeps no state, and judges an embedded IPv4 address with its own `allowed` rule. An exception from a source counts as "cannot be determined". | **okhttp T2**, as far as `CheckingDns` takes `(lookup, allowed)` | §5.1 |
-| T7 | **`Nat64UnknownException`** extends `UnknownHostException`, as `PrivateAddressException` does, so it fits OkHttp's `Dns` contract and every caller handles it as an ordinary failed download without a code change (F6). | — | §5.2 |
+| T7 | **Failures the callers see:** a host refused by a known prefix gets the existing `PrivateAddressException`, so an icon or picture attempt keeps the label `PrivateAddress` (okhttp T6). **`Nat64UnknownException`** extends `UnknownHostException`, as `PrivateAddressException` does, so it fits OkHttp's `Dns` contract and every caller handles it as an ordinary failed download without a code change (F6). | — | §5.2, §5.3 |
 | T8 | **`HttpClients` takes a required `nat64: Nat64Sources`**, passed to its `CheckingDns`; `AppContainer` passes `AndroidNat64Sources(appContext)`, tests a fake. No default, so production code cannot leave it out. | — | §5.3 |
 | T9 | **Logs and data:** nothing in `net/` logs, as today. A failure's message is the host and a fixed reason with at most an rcode or error code; no prefix, answer or network information is logged or stored. No new dependency, database schema, stored setting, notification channel or user-visible string. | — | §6.1 |
-| T10 | **Unit tests for the logic** (M3): the pure parts, `CheckingDns`, `HttpClients` and both downloads run on the JVM with a fake of `Nat64Sources`; `AndroidNat64Sources`, `AppContainer` and the manifest are covered by the build and lint, with no new lint baseline or suppressed lint check. | — | §8 |
+| T10 | **Unit tests for the logic** (M3): the pure parts, `CheckingDns`, `HttpClients` and both downloads run on the JVM with a fake of `Nat64Sources`; `AndroidNat64Sources`, `AppContainer` and the manifest are covered by the build and lint, with no new lint baseline or suppressed lint check. The acceptance criteria check this design's choice of the MAY decisions M5, M10, M11 and M13 and bind nobody beyond it. | — | §8 |
 | T11 | **Documentation:** `TECHNICAL.md` *Security model* (*Site icons*, the app-check bullet, a bullet on the permission) and *Specs*; the KDoc of `AddressPolicy`, `CheckingDns` and `HttpClients`. | — | §7 |
 
 ## 1. Overview
@@ -491,8 +491,8 @@ suite, and nothing is added to it, to `TESTS.md` or to a `device-test.md`:
    (U1), or the runner's DNS has DNS64 (U2), the download succeeds and step 11 passes. When Android hands NODATA over
    in another way, `CheckingDns` throws `Nat64UnknownException`, the log has
    `Favicon refresh: none for webauthn.io: …: Nat64UnknownException`, and step 11 fails (F8).
-4. A failure of that download, or a `site unavailable` result, goes to the maintainer before the merge, with the
-   job's evidence artifact. The change is not merged until the maintainer has decided.
+4. A failure of that download goes to the maintainer before the merge (M4); so does a `site unavailable` result,
+   which shows nothing about U1 (proposal). Both go with the job's evidence artifact. The change is not merged until the maintainer has decided.
 
 Whether the runner's DNS has DNS64 is not known (U2); the pull request says so.
 
