@@ -107,17 +107,17 @@ the authority. A requirement marked *proposal* comes from a technical decision o
 
 ### Requirement 6: Documentation and code comments
 
-1. `TECHNICAL.md` *Security model › Site icons* SHALL describe the known prefixes, their two sources, the order of
-   the checks, and that a download fails when the prefixes cannot be determined, including the consequence for a
-   network whose DNS server does not answer the `ipv4only.arpa` query; it SHALL no longer state that a NAT64 prefix
-   an operator chose itself is not recognised (M1, M2, M15).
-2. `TECHNICAL.md` *Security model*, in the bullet on the app check, SHALL state that a download whose prefixes
-   cannot be determined gets the error for a list that cannot be downloaded (M15, M19).
-3. `TECHNICAL.md` *Security model* SHALL describe the permission `ACCESS_NETWORK_STATE` (M17).
-4. `TECHNICAL.md` *Specs* SHALL list this spec (keltkey-docs.md).
-5. The spec folder `global-addresses-and-unlisted-origins` SHALL stay unchanged (M2).
-6. The KDoc of `AddressPolicy`, `CheckingDns` and `HttpClients` SHALL describe the new rule and SHALL no longer state
-   that an operator's NAT64 prefix is not recognised (M1).
+1. `TECHNICAL.md` *Security model › Site icons* SHALL no longer state that a NAT64 prefix an operator chose itself
+   is not recognised (M1, keltkey-docs.md). *Proposal (T11):* it describes the known prefixes, their two sources,
+   the order of the checks, and that a download fails when the prefixes cannot be determined, including the
+   consequence for a network whose DNS server does not answer the `ipv4only.arpa` query.
+2. *Proposal (T11):* `TECHNICAL.md` *Security model*, in the bullet on the app check, states that a download whose
+   prefixes cannot be determined gets the error for a list that cannot be downloaded.
+3. `TECHNICAL.md` *Specs* SHALL list this spec (keltkey-docs.md).
+4. The spec folder `global-addresses-and-unlisted-origins` SHALL stay unchanged (M2).
+5. The KDoc of `AddressPolicy` SHALL no longer state that an operator's NAT64 prefix is not recognised (M1,
+   keltkey-docs.md). *Proposal (T11):* the KDoc of `AddressPolicy`, `CheckingDns` and `HttpClients` describes the
+   new rule.
 
 ### Requirement 7: Tests and gate
 
@@ -134,8 +134,8 @@ the authority. A requirement marked *proposal* comes from a technical decision o
 1. *Proposal (T9):* nothing in `net/` logs. No prefix, lookup answer or network information is logged, stored or
    sent anywhere; a failure's message names only the host and a fixed reason.
 2. *Proposal (T6):* `CheckingDns` keeps no state between name resolutions and is safe for concurrent use.
-3. No new dependency, database schema, stored setting, notification channel or user-visible string is added. The
-   only new permission is `ACCESS_NETWORK_STATE` (M17).
+3. *Proposal (T9):* no new dependency, database schema, stored setting, notification channel or user-visible string
+   is added. The only new permission is `ACCESS_NETWORK_STATE` (M17).
 4. The decoding of prefixes and answers, the order of the checks and the classification of every lookup result are
    covered by JVM unit tests; the thin Android adapter is covered by the build and lint (M3, T10).
 
@@ -162,8 +162,8 @@ the authority. A requirement marked *proposal* comes from a technical decision o
 6. `CheckingDnsTest` shows that a source that cannot determine the prefixes, or that throws, gives
    `Nat64UnknownException` before any address is returned, and that after a failed reported prefix no lookup is made.
 7. `CheckingDnsTest` shows that a known prefix `64:ff9b::/64` refuses `64:ff9b::808:808`, which embeds `0.0.0.8` at
-   the /64 position (M1), and, where the implementation follows M4, that an address the address rule refuses stays
-   refused inside a known prefix (`fd00:64::808:808` with `fd00:64::/96`).
+   the /64 position (M1), and that an address the address rule refuses stays refused inside a known prefix
+   (`fd00:64::808:808` with `fd00:64::/96`, M4).
 8. `HttpClientsTest`, `OkHttpHttpsGetterTest` and `AssetLinksDownloadTest` show: a host refused by a known prefix
    gets no connection (`PrivateAddress` / `Failed("fetch failed", …)` with `PrivateAddressException` in the cause
    chain); a host whose prefixes cannot be determined gets no connection (an icon or picture attempt fails, the app
@@ -171,7 +171,3 @@ the authority. A requirement marked *proposal* comes from a technical decision o
    host asks the sources again for it; a proxied request asks neither source.
 9. All existing unit tests pass, adapted only to the new constructor parameter.
 10. The gate of Requirement 7.2 passes locally and CI passes on the pull request.
-
-## Out of scope
-
-- Downloads from local addresses for an approved name (design §10, a possible future extension).

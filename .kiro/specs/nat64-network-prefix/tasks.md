@@ -22,8 +22,8 @@ check (M3).
   and once as a found prefix (refused and allowed address); the order and short cut (address rule refuses: no source
   asked; reported prefix refuses: no lookup; both allow: one call of each source per lookup, asked again at the next
   lookup); `Unknown` or a throw of either source gives `Nat64UnknownException` with no address returned, and no
-  lookup after a failed reported prefix; `64:ff9b::/64` refuses `64:ff9b::808:808`; where M4 is followed,
-  `fd00:64::808:808` stays refused. `HttpClientsTest` per design §8. (R1.2, R1.3, R1.5, R2, R3.1, R4.1, R4.3, R4.4;
+  lookup after a failed reported prefix; `64:ff9b::/64` refuses `64:ff9b::808:808`; `fd00:64::808:808` stays
+  refused (M4). `HttpClientsTest` per design §8. (R1.2, R1.3, R1.5, R2, R3.1, R4.1, R4.3, R4.4;
   acceptance criteria 4–7, 9)
 - [ ] 3. **The downloads** — no production change (F4). Tests in `OkHttpHttpsGetterTest` and
   `AssetLinksDownloadTest` per design §8: a host refused by a known prefix and a host whose prefixes cannot be
@@ -35,11 +35,11 @@ check (M3).
   `AndroidManifest.xml`; `HttpClients(AndroidNat64Sources(appContext))` in `AppContainer` (M7, M8, M11, M16, M17,
   T3–T5). Covered by the build and lint. (R2.3, R5.1)
 - [ ] 5. **KDoc** — `AddressPolicy`, `CheckingDns` and `HttpClients` per design §7, without the sentence that an
-  operator's NAT64 prefix is not recognised (M1, T11). (R6.6)
+  operator's NAT64 prefix is not recognised (M1, T11). (R6.5)
 - [ ] 6. **Documentation** — `TECHNICAL.md` per design §7: *Security model › Site icons* (citation, the known
   prefixes and their order, the failure and the home-router consequence, the sentence on unrecognised prefixes, the
   proxy sentence), the app-check bullet, the bullet *Network state permission*, and the *Specs* row. Privacy texts
-  and `global-addresses-and-unlisted-origins` unchanged (M2, M17, M18). (R5, R6.1–R6.5)
+  and `global-addresses-and-unlisted-origins` unchanged (M2, M17, M18). (R5, R6.1–R6.4)
 - [ ] 7. **Gate** — `./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`,
   `LOGGING=off ./gradlew --no-daemon assembleDev`, and
   `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure`, with no new lint baseline or
