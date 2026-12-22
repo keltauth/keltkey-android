@@ -1,22 +1,19 @@
 #!/usr/bin/env python3
-"""Tests .github/workflows/play-release/version.py (play-release-build T2-T5, design §14.1) with release lists, a stub
-urlopen, stub git functions and a temporary git repository. Run from anywhere:
-python3 .github/workflows/play-release/version-test.py
+"""Tests .github/workflows/prepare-play/version.py (prepare-play M2, M5, M7, M9-M14, T2-T6, design §12.1) with a stub
+urlopen that records every request. Run from anywhere:
+python3 .github/workflows/prepare-play/version-test.py
 """
 
 import contextlib
-import datetime
 import importlib.util
 import io
 import json
-import os
-import shutil
 import socket
-import subprocess
 import sys
 import tempfile
 import unittest
 import urllib.error
+import urllib.parse
 from pathlib import Path
 
 sys.dont_write_bytecode = True                  # no __pycache__ next to the scripts when run by hand
@@ -26,396 +23,478 @@ version = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(version)
 
 API = "https://api.github.com"
+SERVER = "https://github.com"
 REPOSITORY = "keltauth/keltkey-android"
 SHA = "0123456789abcdef0123456789abcdef01234567"
-START = datetime.datetime(2026, 1, 1)
-
-
-def published(minutes):
-    return (START + datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def releases(*tags):
-    """Releases with ids 1, 2, … published one minute apart in the given order."""
-    return [{"id": i, "tag_name": tag, "draft": False, "prerelease": False, "published_at": published(i)}
-            for i, tag in enumerate(tags, start=1)]
-
-
-def last_code(entries):
-    """The versionCode of the last entry, counted with the entries published up to it."""
-    return version.compute(entries[-1]["id"], entries[-1]["tag_name"], entries, REPOSITORY).code
-
-
-class ParseTagTest(unittest.TestCase):
-
-    def test_release_tags(self):
-        for tag, code, name in [("v1.2.3", 1020300, "1.2.3"), ("v0.0.1", 100, "0.0.1"), ("v0.1.0", 10000, "0.1.0"),
-                                ("v99.99.99", 99999900, "99.99.99"), ("v0.0.0", 0, "0.0.0")]:
-            self.assertEqual(version.Tag("release", code, name), version.parse_tag(tag), tag)
-
-    def test_diagnostic_tags(self):
-        for tag in ["diagnostic-1", "diagnostic-123456789"]:
-            self.assertEqual(version.Tag("diagnostic", None, tag), version.parse_tag(tag), tag)
-
-    def test_other_tags(self):
-        for tag in ["v1.02.3", "V1.2.3", "v1.2", "v1.2.3.4", "v100.0.0", "v1.2.3 ", "v1.2.3\n", "diagnostic-0",
-                    "diagnostic-01", "diagnostic-", "diagnostic-1234567890", "diagnostic-x", "release-1"]:
-            self.assertIsNone(version.parse_tag(tag), repr(tag))
-
-
-class ComputeTest(unittest.TestCase):
-
-    def test_release_tag(self):
-        self.assertEqual(version.Version(1020300, "1.2.3", "off", None, None),
-                         version.compute(7, "v1.2.3", None, REPOSITORY))
-
-    def test_v0_0_0_raises(self):
-        with self.assertRaises(version.VersionError) as raised:
-            version.compute(7, "v0.0.0", None, REPOSITORY)
-        self.assertEqual("v0.0.0 gives versionCode 0, which Android does not accept.", str(raised.exception))
-
-    def test_example(self):
-        entries = releases("v1.2.3", "diagnostic-1", "diagnostic-2", "v1.2.4", "diagnostic-3")
-        codes = [last_code(entries[:i]) for i in range(1, len(entries) + 1)]
-        self.assertEqual([1020300, 1020301, 1020302, 1020400, 1020401], codes)
-
-    def test_diagnostic_values(self):
-        entries = releases("v1.2.3", "diagnostic-1", "diagnostic-2")
-        self.assertEqual(version.Version(1020302, "diagnostic-2", "on", "v1.2.3", 2),
-                         version.compute(3, "diagnostic-2", entries, REPOSITORY))
-
-    def test_rerun_ignores_later_releases(self):
-        entries = releases("v1.2.3", "diagnostic-1", "diagnostic-2", "v1.2.4", "diagnostic-3")
-        self.assertEqual(1020302, version.compute(3, "diagnostic-2", entries, REPOSITORY).code)
-
-    def test_no_release_before(self):
-        entries = releases("diagnostic-1", "diagnostic-2")
-        self.assertEqual(version.Version(1, "diagnostic-1", "on", None, 1),
-                         version.compute(1, "diagnostic-1", entries[:1], REPOSITORY))
-        self.assertEqual(2, version.compute(2, "diagnostic-2", entries, REPOSITORY).code)
-
-    def test_drafts_and_unpublished_ignored(self):
-        entries = releases("v1.2.3", "diagnostic-1", "v1.2.4", "diagnostic-2", "diagnostic-3")
-        entries[1]["draft"] = True                  # a draft diagnostic build: not counted
-        entries[2]["published_at"] = None           # a release without a publish time: never the base
-        del entries[3]["published_at"]
-        self.assertEqual(1020301, last_code(entries))
-
-    def test_prerelease_counts(self):
-        entries = releases("v1.2.3", "diagnostic-1", "v1.2.4", "diagnostic-2")
-        entries[1]["prerelease"] = True
-        entries[2]["prerelease"] = True
-        self.assertEqual(1020401, last_code(entries))
-        self.assertEqual(1020301, last_code(entries[:2]))
-
-    def test_other_tag_forms_count_for_nothing(self):
-        entries = releases("v1.2.3", "diagnostic-1", "v1.3", "release-2", "diagnostic-01", "diagnostic-2")
-        self.assertEqual(version.Version(1020302, "diagnostic-2", "on", "v1.2.3", 2),
-                         version.compute(6, "diagnostic-2", entries, REPOSITORY))
-
-    def test_ties_ordered_by_id(self):
-        entries = releases("v1.2.3", "diagnostic-1", "diagnostic-2")
-        entries[1]["published_at"] = entries[2]["published_at"]
-        entries[1]["id"], entries[2]["id"] = 30, 20       # diagnostic-2 has the lower id, so it comes first
-        listed = [entries[0], entries[1], entries[2]]
-        self.assertEqual(1020301, version.compute(20, "diagnostic-2", listed, REPOSITORY).code)
-        self.assertEqual(1020302, version.compute(30, "diagnostic-1", listed, REPOSITORY).code)
-
-    def test_99_fit_and_the_100th_raises(self):
-        entries = releases("v1.2.3", *(f"diagnostic-{i}" for i in range(1, 101)))
-        self.assertEqual(1020399, last_code(entries[:100]))
-        with self.assertRaises(version.VersionError) as raised:
-            last_code(entries)
-        self.assertEqual("diagnostic-100 would be diagnostic build 100 after v1.2.3; at most 99 fit before the next "
-                         "release. Publish a release vX.Y.Z first.", str(raised.exception))
-
-    def test_the_100th_before_the_first_release_raises(self):
-        entries = releases(*(f"diagnostic-{i}" for i in range(1, 101)))
-        self.assertEqual(99, last_code(entries[:99]))
-        with self.assertRaises(version.VersionError) as raised:
-            last_code(entries)
-        self.assertEqual("diagnostic-100 would be diagnostic build 100 before the first release; at most 99 fit "
-                         "before the next release. Publish a release vX.Y.Z first.", str(raised.exception))
-
-    def test_lower_version_after_higher(self):
-        self.assertEqual(1020401, last_code(releases("v9.0.0", "v1.2.4", "diagnostic-1")))
-
-    def test_failed_release_still_counts(self):
-        # A list holds no run results: the release v1.2.4 is the base whether or not its own run passed.
-        self.assertEqual(1020401, last_code(releases("v1.2.3", "diagnostic-1", "v1.2.4", "diagnostic-2")))
-
-    def test_base_release_v0_0_0(self):
-        self.assertEqual(1, last_code(releases("v0.0.0", "diagnostic-1")))
-
-    def test_own_release_missing_raises(self):
-        entries = releases("v1.2.3", "diagnostic-1")
-        entries[1]["draft"] = True
-        with self.assertRaises(version.VersionError) as raised:
-            version.compute(2, "diagnostic-1", entries, REPOSITORY)
-        self.assertEqual("Release 2 (diagnostic-1) is not among the published releases of keltauth/keltkey-android. "
-                         "If it was published just now, re-run the job; otherwise it was deleted or turned back into "
-                         "a draft (TECHNICAL.md, Release procedure (Google Play)).", str(raised.exception))
-
-    def test_malformed_published_at_raises(self):
-        entries = releases("v1.2.3", "diagnostic-1")
-        entries[0]["published_at"] = "2026-01-01 00:00:00"
-        with self.assertRaises(version.VersionError) as raised:
-            last_code(entries)
-        self.assertEqual("Release 1 has a publish time in an unknown format: 2026-01-01 00:00:00.",
-                         str(raised.exception))
-
-
-class OnMainTest(unittest.TestCase):
-
-    @classmethod
-    def setUpClass(cls):
-        cls.root = Path(tempfile.mkdtemp())
-        cls.work = cls.root / "work"
-        cls.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
-        cls.run_git(cls.root, "-c", "init.defaultBranch=main", "init", "-q", str(cls.work))
-        cls.run_git(cls.root, "init", "-q", "--bare", str(cls.root / "bare.git"))
-        cls.commit("one")
-        cls.ancestor = cls.head()
-        cls.commit("two")
-        cls.tip = cls.head()
-        cls.run_git(cls.work, "checkout", "-q", "-b", "other")
-        cls.commit("three")
-        cls.other = cls.head()
-        cls.run_git(cls.work, "remote", "add", "origin", str(cls.root / "bare.git"))
-        cls.run_git(cls.work, "push", "-q", "origin", "main")
-        cls.run_git(cls.work, "fetch", "-q", "origin")
-
-    @classmethod
-    def tearDownClass(cls):
-        shutil.rmtree(cls.root)
-
-    @classmethod
-    def run_git(cls, cwd, *args):
-        return subprocess.run(["git", *args], cwd=cwd, env=cls.env, check=True, capture_output=True, text=True)
-
-    @classmethod
-    def commit(cls, message):
-        cls.run_git(cls.work, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
-                    "--allow-empty", "-m", message)
-
-    @classmethod
-    def head(cls):
-        return cls.run_git(cls.work, "rev-parse", "HEAD").stdout.strip()
-
-    def git(self, *args):
-        return subprocess.run(["git", *args], cwd=self.work, env=self.env, capture_output=True, text=True)
-
-    def test_tip_and_ancestor_are_on_main(self):
-        self.assertTrue(version.on_main(self.tip, self.git))
-        self.assertTrue(version.on_main(self.ancestor, self.git))
-
-    def test_other_branch_is_not_on_main(self):
-        self.assertFalse(version.on_main(self.other, self.git))
-
-    def test_unknown_sha_raises(self):
-        with self.assertRaises(version.VersionError) as raised:
-            version.on_main("f" * 40, self.git)
-        self.assertRegex(str(raised.exception), r"^Could not check whether fffffff is on main: \S")
-        self.assertNotIn("\n", str(raised.exception))
+TOKEN = "ghs_secret_token_value"
+RUN_ID = "424242"
+CREATED = "2027-01-05T23:59:59Z"
+RUN_URL = f"{API}/repos/{REPOSITORY}/actions/runs/{RUN_ID}"
 
 
 class Response:
-    def __init__(self, body, link=None, status=200):
-        self.status = status
-        self.headers = {"Link": link} if link else {}
-        self.body = body if isinstance(body, bytes) else json.dumps(body).encode()
+    def __init__(self, status, body):
+        self.status, self.body = status, body
 
     def __enter__(self):
         return self
 
-    def __exit__(self, *exc):
+    def __exit__(self, *args):
         return False
 
     def read(self):
-        return self.body
+        return self.body if isinstance(self.body, bytes) else self.body.encode("utf-8")
 
 
-class Urlopen:
-    """Records every request; answers with the next of the given answers (a Response or an exception)."""
+class Stub:
+    """urlopen: answers per URL with a status and a body, an exception, or a callable; records each request."""
 
-    def __init__(self, *answers, repeat=False):
-        self.answers = list(answers)
-        self.repeat = repeat
+    def __init__(self, answers=None):
+        self.answers = answers or {}
         self.requests = []
+        self.timeouts = []
 
     def __call__(self, request, timeout=None):
-        self.requests.append((request, timeout))
-        answer = self.answers[0] if self.repeat else self.answers.pop(0)
-        if isinstance(answer, Exception):
+        self.requests.append(request)
+        self.timeouts.append(timeout)
+        answer = self.answers.get(request.full_url, (404, "{}"))
+        if isinstance(answer, BaseException):
             raise answer
-        return answer
+        status, body = answer
+        if status == 200:
+            return Response(200, body)
+        raise urllib.error.HTTPError(request.full_url, status, "error", {}, io.BytesIO(body.encode("utf-8")))
+
+    def urls(self):
+        return [request.full_url for request in self.requests]
 
 
-def page_url(page):
-    return f"{API}/repos/{REPOSITORY}/releases?per_page=100&page={page}"
+def tag_url(tag):
+    return f"{API}/repos/{REPOSITORY}/git/ref/tags/{tag}"
 
 
-class ListReleasesTest(unittest.TestCase):
-
-    def fails(self, urlopen, message):
-        with self.assertRaises(version.VersionError) as raised:
-            version.list_releases(API, REPOSITORY, "token-x", urlopen)
-        self.assertEqual(f"Could not list the releases of {REPOSITORY}: {message}", str(raised.exception))
-
-    def test_two_pages_joined(self):
-        first, second = releases("v1.2.3", "diagnostic-1"), releases("diagnostic-2")
-        urlopen = Urlopen(Response(first, link=f'<{page_url(2)}>; rel="next", <{page_url(2)}>; rel="last"'),
-                          Response(second, link=f'<{page_url(1)}>; rel="prev", <{page_url(1)}>; rel="first"'))
-        self.assertEqual(first + second, version.list_releases(API, REPOSITORY, "token-x", urlopen))
-        (request, timeout), (request2, _) = urlopen.requests
-        self.assertEqual(f"{API}/repos/{REPOSITORY}/releases?per_page=100", request.full_url)
-        self.assertEqual(page_url(2), request2.full_url)
-        self.assertEqual(30, timeout)
-        self.assertEqual({"Accept": "application/vnd.github+json", "Authorization": "Bearer token-x",
-                          "X-github-api-version": "2022-11-28", "User-agent": "keltkey-play-release"},
-                         dict(request.header_items()))
-
-    def test_next_page_off_host_raises_without_request(self):
-        urlopen = Urlopen(Response([], link='<https://example.com/releases?page=2>; rel="next"'))
-        self.fails(urlopen, f"the next page is not on {API}.")
-        self.assertEqual(1, len(urlopen.requests))
-        urlopen = Urlopen(Response([], link='<https://api.github.com.example.com/releases?page=2>; rel="next"'))
-        self.fails(urlopen, f"the next page is not on {API}.")
-        self.assertEqual(1, len(urlopen.requests))
-
-    def test_http_500(self):
-        self.fails(Urlopen(urllib.error.HTTPError(page_url(1), 500, "Internal Server Error", {}, None)), "HTTP 500.")
-
-    def test_status_other_than_200(self):
-        self.fails(Urlopen(Response([], status=203)), "HTTP 203.")
-
-    def test_timeout(self):
-        self.fails(Urlopen(socket.timeout("timed out")), "timed out.")
-        self.fails(Urlopen(urllib.error.URLError(socket.timeout("timed out"))), "timed out.")
-
-    def test_network_error(self):
-        self.fails(Urlopen(urllib.error.URLError("Name or service not known")), "Name or service not known.")
-
-    def test_not_a_list(self):
-        self.fails(Urlopen(Response({"message": "Not Found"})), "the answer is not a list.")
-        self.fails(Urlopen(Response(b"<html>")), "the answer is not a list.")
-
-    def test_101st_page_raises_without_request(self):
-        urlopen = Urlopen(Response([], link=f'<{page_url(2)}>; rel="next"'), repeat=True)
-        self.fails(urlopen, "more than 100 pages.")
-        self.assertEqual(100, len(urlopen.requests))
+def run_answer(created_at=CREATED):
+    return 200, json.dumps({"id": int(RUN_ID), "created_at": created_at})
 
 
-def no_git(*args):
-    raise AssertionError(f"git {args} was called")
+def env_for(tmp, ref="refs/heads/main", run_number="7", code_offset=None, run_offset=None):
+    env = {"GITHUB_REF": ref, "GITHUB_RUN_NUMBER": run_number, "GITHUB_RUN_ID": RUN_ID, "GITHUB_API_URL": API,
+           "GITHUB_SERVER_URL": SERVER, "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_SHA": SHA, "GITHUB_TOKEN": TOKEN,
+           "GITHUB_OUTPUT": str(Path(tmp) / "output"), "GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary")}
+    if code_offset is not None:
+        env["PLAY_VERSION_CODE_OFFSET"] = code_offset
+    if run_offset is not None:
+        env["VERSION_RUN_OFFSET"] = run_offset
+    return env
 
 
-def git_exit(code, stderr=""):
-    return lambda *args: subprocess.CompletedProcess(["git", *args], code, "", stderr)
+def run_main(env, stub):
+    """(exit code, stdout, stderr, GITHUB_OUTPUT text or None, GITHUB_STEP_SUMMARY text or None)."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = version.main(env, stub)
+
+    def read(key):
+        path = Path(env[key])
+        return path.read_text(encoding="utf-8") if path.exists() else None
+    return code, out.getvalue(), err.getvalue(), read("GITHUB_OUTPUT"), read("GITHUB_STEP_SUMMARY")
+
+
+def outputs(text):
+    return dict(line.split("=", 1) for line in text.splitlines())
+
+
+BAD_VALUES = ["-1", "+5", "1.5", "1e3", " 5", "5 ", "0x10", "abc", "\u0661\u0662", "1\n2", "5\n", "\u0665", "1_0"]
+
+
+class KindTest(unittest.TestCase):
+
+    def test_main_is_a_release(self):
+        self.assertEqual(version.Kind("release", "off", "main"), version.kind("refs/heads/main"))
+
+    def test_diagnostic_branch(self):
+        self.assertEqual(version.Kind("diagnostic", "on", "diagnostic/camera"),
+                         version.kind("refs/heads/diagnostic/camera"))
+
+    def test_other_refs_fail_naming_the_ref(self):
+        for ref in ["refs/heads/diagnostic/", "refs/heads/diagnostic/a/b", "refs/heads/mainline", "refs/heads/feature",
+                    "refs/tags/v1.2.3", "refs/pull/1/merge", "refs/heads/Main", "refs/heads/diagnostic", ""]:
+            with self.assertRaises(version.VersionError, msg=ref) as caught:
+                version.kind(ref)
+            self.assertIn(f"not on {ref}.", str(caught.exception))
+            self.assertTrue(str(caught.exception).endswith("See TECHNICAL.md, Release procedure (Google Play)."))
+
+
+class OffsetTest(unittest.TestCase):
+
+    def test_empty_is_zero(self):
+        self.assertEqual(0, version.offset("X", ""))
+
+    def test_digits(self):
+        for value, expected in [("0", 0), ("10000", 10000), ("007", 7), ("1" * 30, int("1" * 30))]:
+            self.assertEqual(expected, version.offset("X", value), value)
+
+    def test_every_other_value_fails_naming_the_variable_and_value(self):
+        for value in BAD_VALUES:
+            with self.assertRaises(version.VersionError, msg=repr(value)) as caught:
+                version.offset("VERSION_RUN_OFFSET", value)
+            self.assertIn(f'VERSION_RUN_OFFSET is "{value}"', str(caught.exception))
+
+
+class VersionCodeTest(unittest.TestCase):
+
+    def test_sum(self):
+        self.assertEqual(10001, version.version_code(10000, 1))
+        self.assertEqual(1, version.version_code(0, 1))
+
+    def test_limit(self):
+        self.assertEqual(2100000000, version.version_code(2099999999, 1))
+        for code_offset, run in [(2100000000, 1), (int("9" * 30), 1), (2099999999, 2)]:
+            with self.assertRaises(version.VersionError) as caught:
+                version.version_code(code_offset, run)
+            self.assertIn("is above Google Play's limit 2100000000", str(caught.exception))
+
+    def test_zero_fails(self):
+        with self.assertRaises(version.VersionError) as caught:
+            version.version_code(0, 0)
+        self.assertIn("versionCode 0 (PLAY_VERSION_CODE_OFFSET 0 + run number 0) is not above 0.",
+                      str(caught.exception))
+
+    def test_negative_fails(self):
+        with self.assertRaises(version.VersionError):
+            version.version_code(0, -1)
+
+
+class RunNTest(unittest.TestCase):
+
+    def test_difference(self):
+        self.assertEqual(1, version.run_n(712, 711))
+        self.assertEqual(712, version.run_n(712, 0))
+        self.assertEqual(1, version.run_n(713, 712))
+
+    def test_zero_and_negative_fail(self):
+        for run, run_offset in [(712, 712), (712, 713), (1, 1000)]:
+            with self.assertRaises(version.VersionError, msg=(run, run_offset)) as caught:
+                version.run_n(run, run_offset)
+            self.assertIn(f"run number {run}", str(caught.exception))
+            self.assertIn(f"Set VERSION_RUN_OFFSET below {run}.", str(caught.exception))
+
+
+class NamesTest(unittest.TestCase):
+
+    def test_date(self):
+        self.assertEqual("2027.01.05", version.run_date("2027-01-05T23:59:59Z"))
+        self.assertEqual("2026.12.31", version.run_date("2026-12-31T00:00:00Z"))
+
+    def test_other_formats_fail(self):
+        for created in ["2027-01-05T23:59:59+00:00", "2027-1-5T23:59:59Z", "2027-01-05", "", "2027-13-05T00:00:00Z",
+                        "2027-01-05T23:59:59.123Z", None, 5, ["2027-01-05T23:59:59Z"], "\u0662027-01-05T00:00:00Z"]:
+            with self.assertRaises(version.VersionError, msg=repr(created)):
+                version.run_date(created)
+
+    def test_release_and_diagnostic_names(self):
+        release = version.kind("refs/heads/main")
+        diagnostic = version.kind("refs/heads/diagnostic/camera")
+        self.assertEqual(("2027.01.05.7", "v2027.01.05.7"), version.names(release, "2027.01.05", 7))
+        self.assertEqual(("2027.01.05.7-diagnostic", "diagnostic-2027.01.05.7"),
+                         version.names(diagnostic, "2027.01.05", 7))
+        self.assertEqual(("2027.01.05.10", "v2027.01.05.10"), version.names(release, "2027.01.05", 10))
+
+
+class ApiTest(unittest.TestCase):
+
+    def test_run_request(self):
+        stub = Stub({RUN_URL: run_answer()})
+        self.assertEqual(CREATED, version.run_created_at(API, REPOSITORY, RUN_ID, TOKEN, stub))
+        self.assertEqual([RUN_URL], stub.urls())
+        self.assertEqual([30], stub.timeouts)
+
+    def test_headers_and_token_only_in_authorization(self):
+        stub = Stub({RUN_URL: run_answer(), tag_url("v1"): (404, "{}")})
+        version.run_created_at(API, REPOSITORY, RUN_ID, TOKEN, stub)
+        version.tag_exists(API, REPOSITORY, "v1", TOKEN, stub)
+        for request in stub.requests:
+            headers = {key.lower(): value for key, value in request.header_items()}
+            self.assertEqual("Bearer " + TOKEN, headers["authorization"])
+            self.assertEqual("application/vnd.github+json", headers["accept"])
+            self.assertEqual("2022-11-28", headers["x-github-api-version"])
+            self.assertEqual("keltkey-prepare-play", headers["user-agent"])
+            self.assertNotIn(TOKEN, request.full_url)
+            self.assertEqual("GET", request.get_method())
+            self.assertIsNone(request.data)
+            for key, value in headers.items():
+                if key != "authorization":
+                    self.assertNotIn(TOKEN, value)
+
+    def test_run_failures(self):
+        cases = [(500, "HTTP 500"), (403, "HTTP 403"), (404, "HTTP 404")]
+        for status, text in cases:
+            with self.assertRaises(version.VersionError, msg=status) as caught:
+                version.run_created_at(API, REPOSITORY, RUN_ID, TOKEN, Stub({RUN_URL: (status, "{}")}))
+            self.assertIn("Could not read the run's creation time: " + text + ".", str(caught.exception))
+
+    def test_run_network_errors(self):
+        for error, text in [(urllib.error.URLError("no route"), "no route"),
+                            (socket.timeout("timed out"), "timed out")]:
+            with self.assertRaises(version.VersionError) as caught:
+                version.run_created_at(API, REPOSITORY, RUN_ID, TOKEN, Stub({RUN_URL: error}))
+            self.assertIn("Could not read the run's creation time: " + text + ".", str(caught.exception))
+
+    def test_run_bad_bodies(self):
+        for body in ["not json", "[]", "{}", '{"created_at": 5}', '{"created_at": null}', "null", '"x"']:
+            with self.assertRaises(version.VersionError, msg=body) as caught:
+                version.run_created_at(API, REPOSITORY, RUN_ID, TOKEN, Stub({RUN_URL: (200, body)}))
+            self.assertIn("Could not read the run's creation time:", str(caught.exception))
+
+    def test_tag_check(self):
+        url = tag_url("v2027.01.05.7")
+        self.assertFalse(version.tag_exists(API, REPOSITORY, "v2027.01.05.7", TOKEN, Stub({url: (404, "{}")})))
+        stub = Stub({url: (200, "{}")})
+        self.assertTrue(version.tag_exists(API, REPOSITORY, "v2027.01.05.7", TOKEN, stub))
+        self.assertEqual([url], stub.urls())
+
+    def test_tag_url_is_percent_encoded(self):
+        stub = Stub()
+        version.tag_exists(API, REPOSITORY, "a b/c", TOKEN, stub)
+        self.assertEqual([f"{API}/repos/{REPOSITORY}/git/ref/tags/a%20b%2Fc"], stub.urls())
+
+    def test_tag_check_failures(self):
+        url = tag_url("t")
+        for answer, text in [((500, "{}"), "HTTP 500"), ((403, "{}"), "HTTP 403"), ((301, "{}"), "HTTP 301"),
+                             (urllib.error.URLError("down"), "down"), (socket.timeout("timed out"), "timed out")]:
+            with self.assertRaises(version.VersionError, msg=text) as caught:
+                version.tag_exists(API, REPOSITORY, "t", TOKEN, Stub({url: answer}))
+            self.assertIn(f"Could not read whether the tag t exists: {text}.", str(caught.exception))
+
+
+class ReleaseFormTest(unittest.TestCase):
+
+    def form(self, ref="refs/heads/main", **overrides):
+        kind = version.kind(ref)
+        version_name, tag = version.names(kind, "2027.01.05", 7)
+        arguments = dict(server_url=SERVER, repository=REPOSITORY, run_id=RUN_ID, run_number="9", kind=kind, sha=SHA,
+                         version_name=version_name, code=10009, tag=tag)
+        arguments.update(overrides)
+        return version.release_form(**arguments)
+
+    def parts(self, url):
+        base, query = url.split("?", 1)
+        return base, urllib.parse.parse_qs(query, keep_blank_values=True, strict_parsing=True), query
+
+    def test_release(self):
+        base, query, raw = self.parts(self.form())
+        self.assertEqual(f"{SERVER}/{REPOSITORY}/releases/new", base)
+        self.assertEqual(["v2027.01.05.7"], query["tag"])
+        self.assertEqual(["v2027.01.05.7"], query["title"])
+        self.assertEqual([SHA], query["target"])
+        self.assertNotIn("prerelease", query)
+        self.assertEqual(["tag", "target", "title", "body"], [pair.split("=")[0] for pair in raw.split("&")])
+        self.assertEqual([f"Prepared by [prepare-play run #9]({SERVER}/{REPOSITORY}/actions/runs/{RUN_ID}) from "
+                          f"`main` at {SHA}: versionName `2027.01.05.7`, versionCode 10009."], query["body"])
+
+    def test_diagnostic(self):
+        _, query, raw = self.parts(self.form("refs/heads/diagnostic/camera"))
+        self.assertEqual(["diagnostic-2027.01.05.7"], query["tag"])
+        self.assertEqual(["diagnostic-2027.01.05.7"], query["title"])
+        self.assertEqual(["1"], query["prerelease"])
+        self.assertEqual(["tag", "target", "title", "prerelease", "body"],
+                         [pair.split("=")[0] for pair in raw.split("&")])
+        body = query["body"][0]
+        self.assertIn("from `diagnostic/camera` at " + SHA, body)
+        self.assertIn("versionName `2027.01.05.7-diagnostic`, versionCode 10009.", body)
+        self.assertTrue(body.endswith("\nA diagnostic build with log messages, for its own testing track only."))
+
+    def test_special_characters_arrive_unchanged_apart_from_the_backtick(self):
+        _, query, raw = self.parts(self.form("refs/heads/diagnostic/a`b&c#d e%f=g?h"))
+        self.assertIn("from `diagnostic/a'b&c#d e%f=g?h` at", query["body"][0])
+        allowed = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~%&=?/:")
+        self.assertTrue(set(raw + SERVER + REPOSITORY) <= allowed, set(raw) - allowed)
+        self.assertEqual(5, len(raw.split("&")))
+
+
+class SummaryTest(unittest.TestCase):
+
+    def test_summary_rows(self):
+        kind = version.kind("refs/heads/diagnostic/a`b")
+        text = version.summary("9", kind, SHA, 10009, 10000, "2027.01.05.7-diagnostic", "diagnostic-2027.01.05.7",
+                               "2027.01.05", 7, 2)
+        self.assertEqual("### Version of run #9\n| | |\n|---|---|\n"
+                         "| Kind | diagnostic build from `diagnostic/a'b` |\n"
+                         "| Commit | `0123456` |\n"
+                         "| versionCode | 10009 (PLAY_VERSION_CODE_OFFSET 10000 + run number 9) |\n"
+                         "| versionName | `2027.01.05.7-diagnostic` |\n"
+                         "| Tag | `diagnostic-2027.01.05.7`, created when the release is published from the link of "
+                         "the job release-link |\n"
+                         "| Date | 2027-01-05, the run's creation (UTC) |\n"
+                         "| n | 7 (run number 9 \u2212 VERSION_RUN_OFFSET 2) |\n"
+                         "| LOGGING | on |\n", text)
+
+    def test_release_kind_row(self):
+        text = version.summary("9", version.kind("refs/heads/main"), SHA, 9, 0, "n", "t", "2027.01.05", 9, 0)
+        self.assertIn("| Kind | release from main |\n", text)
+        self.assertIn("| LOGGING | off |\n", text)
+
+
+class EscapeTest(unittest.TestCase):
+
+    def test_escape(self):
+        self.assertEqual("a%25b%0Dc%0Ad", version.escape_data("a%b\rc\nd"))
 
 
 class MainTest(unittest.TestCase):
 
-    def setUp(self):
-        self.root = Path(tempfile.mkdtemp())
-        self.output = self.root / "output"
-        self.summary = self.root / "summary"
-        self.output.write_text("", encoding="utf-8")
-        self.summary.write_text("", encoding="utf-8")
+    def run_in_tmp(self, stub, **env):
+        with tempfile.TemporaryDirectory() as tmp:
+            return run_main(env_for(tmp, **env), stub)
 
-    def tearDown(self):
-        shutil.rmtree(self.root)
-
-    def run_main(self, payload, urlopen=None, git=no_git):
-        event = self.root / "event.json"
-        event.write_text(json.dumps(payload), encoding="utf-8")
-        env = {"GITHUB_EVENT_PATH": str(event), "GITHUB_SHA": SHA, "GITHUB_API_URL": API,
-               "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_TOKEN": "token-x", "GITHUB_OUTPUT": str(self.output),
-               "GITHUB_STEP_SUMMARY": str(self.summary)}
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = version.main(env, urlopen or Urlopen(), git)
-        return status, out.getvalue(), err.getvalue()
-
-    def assertFailed(self, result, message):
-        status, out, _ = result
-        self.assertEqual(1, status)
-        self.assertEqual("::error::" + message + "\n", out)
-        self.assertEqual("", self.output.read_text(encoding="utf-8"))
+    def stub(self, tag=None, created=CREATED):
+        answers = {RUN_URL: run_answer(created)}
+        if tag:
+            answers[tag_url(tag)] = (200, "{}")
+        return Stub(answers)
 
     def test_release(self):
-        status, out, _ = self.run_main({"release": {"id": 5, "tag_name": "v1.2.3"}}, git=git_exit(0))
-        self.assertEqual((0, ""), (status, out))
-        self.assertEqual("version-code=1020300\nversion-name=1.2.3\nlogging=off\n",
-                         self.output.read_text(encoding="utf-8"))
-        self.assertEqual("### Version of v1.2.3\n| | |\n|---|---|\n| Kind | release from main |\n"
-                         "| Commit | `0123456` |\n| versionName | `1.2.3` |\n| versionCode | 1020300 |\n"
-                         "| LOGGING | off |\n", self.summary.read_text(encoding="utf-8"))
-
-    def test_release_checks_the_tagged_commit(self):
-        calls = []
-
-        def git(*args):
-            calls.append(args)
-            return subprocess.CompletedProcess(["git", *args], 0, "", "")
-        self.run_main({"release": {"id": 5, "tag_name": "v1.2.3"}}, git=git)
-        self.assertEqual([("merge-base", "--is-ancestor", SHA, "refs/remotes/origin/main")], calls)
+        stub = self.stub()
+        code, out, err, output, summary = self.run_in_tmp(stub, code_offset="10000", run_number="7")
+        self.assertEqual((0, "", ""), (code, out, err))
+        values = outputs(output)
+        self.assertEqual(["version-code", "version-name", "logging", "tag", "release-form"], list(values))
+        self.assertEqual("10007", values["version-code"])
+        self.assertEqual("2027.01.05.7", values["version-name"])
+        self.assertEqual("off", values["logging"])
+        self.assertEqual("v2027.01.05.7", values["tag"])
+        self.assertTrue(values["release-form"].startswith(f"{SERVER}/{REPOSITORY}/releases/new?tag=v2027.01.05.7&"))
+        self.assertIn("| versionCode | 10007 (PLAY_VERSION_CODE_OFFSET 10000 + run number 7) |", summary)
+        self.assertEqual([RUN_URL, tag_url("v2027.01.05.7")], stub.urls())
 
     def test_diagnostic(self):
-        urlopen = Urlopen(Response(releases("v1.2.3", "diagnostic-1", "diagnostic-2", "v1.2.4")))
-        status, out, _ = self.run_main({"release": {"id": 3, "tag_name": "diagnostic-2"}}, urlopen=urlopen)
-        self.assertEqual((0, ""), (status, out))
-        self.assertEqual("version-code=1020302\nversion-name=diagnostic-2\nlogging=on\n",
-                         self.output.read_text(encoding="utf-8"))
-        self.assertEqual("### Version of diagnostic-2\n| | |\n|---|---|\n| Kind | diagnostic build |\n"
-                         "| Commit | `0123456` |\n| versionName | `diagnostic-2` |\n| versionCode | 1020302 |\n"
-                         "| LOGGING | on |\n| Base release | `v1.2.3` (1020300) |\n"
-                         "| Diagnostic build after it | 2 of at most 99 |\n", self.summary.read_text(encoding="utf-8"))
+        code, _, _, output, _ = self.run_in_tmp(self.stub(), ref="refs/heads/diagnostic/camera", code_offset="10000",
+                                                run_number="8")
+        values = outputs(output)
+        self.assertEqual(0, code)
+        self.assertEqual(("10008", "2027.01.05.8-diagnostic", "on", "diagnostic-2027.01.05.8"),
+                         (values["version-code"], values["version-name"], values["logging"], values["tag"]))
+        self.assertIn("prerelease=1", values["release-form"])
 
-    def test_diagnostic_without_base(self):
-        urlopen = Urlopen(Response(releases("diagnostic-1")))
-        status, _, _ = self.run_main({"release": {"id": 1, "tag_name": "diagnostic-1"}}, urlopen=urlopen)
-        self.assertEqual(0, status)
-        self.assertIn("| Base release | none (0) |\n| Diagnostic build after it | 1 of at most 99 |\n",
-                      self.summary.read_text(encoding="utf-8"))
+    def test_run_offset_changes_n_and_not_the_code(self):
+        _, _, _, output, summary = self.run_in_tmp(self.stub(), code_offset="10000", run_offset="5", run_number="9")
+        values = outputs(output)
+        self.assertEqual("10009", values["version-code"])
+        self.assertEqual("2027.01.05.4", values["version-name"])
+        self.assertIn("| n | 4 (run number 9 \u2212 VERSION_RUN_OFFSET 5) |", summary)
 
-    def test_not_on_main(self):
-        self.assertFailed(self.run_main({"release": {"id": 5, "tag_name": "v1.2.3"}}, git=git_exit(1)),
-                          "v1.2.3 points to 0123456, which is not on main. A release tag must be on main; publish a "
-                          "new release with a new tag on main (TECHNICAL.md, Release procedure (Google Play)).")
+    def test_both_variables_absent_or_empty(self):
+        for env in [{}, {"code_offset": "", "run_offset": ""}]:
+            code, out, err, output, _ = self.run_in_tmp(self.stub(), run_number="3", **env)
+            self.assertEqual((0, "", ""), (code, out, err), env)
+            self.assertEqual(["3", "2027.01.05.3"], [outputs(output)["version-code"], outputs(output)["version-name"]])
 
-    def test_git_fails(self):
-        self.assertFailed(self.run_main({"release": {"id": 5, "tag_name": "v1.2.3"}},
-                                        git=git_exit(128, "fatal: bad object\nmore\n")),
-                          "Could not check whether 0123456 is on main: fatal: bad object")
+    def test_example_with_run_offset(self):
+        code, _, _, output, _ = self.run_in_tmp(self.stub(created="2027-01-02T08:00:00Z"), code_offset="10000",
+                                                run_offset="712", run_number="713")
+        self.assertEqual(0, code)
+        self.assertEqual(["10713", "2027.01.02.1", "v2027.01.02.1"],
+                         [outputs(output)[key] for key in ("version-code", "version-name", "tag")])
 
-    def test_unknown_tag(self):
-        self.assertFailed(self.run_main({"release": {"id": 5, "tag_name": "v1.2"}}),
-                          "v1.2 is not a release tag vX.Y.Z (each part 0 to 99, without leading zeros) or a "
-                          "diagnostic tag diagnostic-N (N from 1, without leading zeros). See TECHNICAL.md, Release "
-                          "procedure (Google Play).")
+    def test_same_inputs_give_the_same_outputs(self):
+        first = self.run_in_tmp(self.stub(), code_offset="10000")[3]
+        second = self.run_in_tmp(self.stub(), code_offset="10000")[3]
+        self.assertEqual(first, second)
 
-    def test_message_with_newline_is_escaped(self):
-        status, out, _ = self.run_main({"release": {"id": 5, "tag_name": "x\n::warning::y 100%\r"}})
-        self.assertEqual(1, status)
-        self.assertEqual(1, len(out.splitlines()))
-        self.assertTrue(out.startswith("::error::x%0A::warning::y 100%25%0D is not a release tag"), out)
-        self.assertEqual("", self.output.read_text(encoding="utf-8"))
+    def test_versioncode_limit(self):
+        self.assertEqual("2100000000", outputs(self.run_in_tmp(self.stub(), code_offset="2099999999",
+                                                                run_number="1")[3])["version-code"])
+        for code_offset, run in [("2100000000", "1"), ("9" * 30, "1"), ("0", "0")]:
+            stub = self.stub()
+            code, out, _, output, summary = self.run_in_tmp(stub, code_offset=code_offset, run_number=run,
+                                                            run_offset="0")
+            self.assertEqual(1, code, (code_offset, run))
+            self.assertTrue(out.startswith("::error::versionCode "), out)
+            self.assertEqual((None, None), (output, summary))
+            self.assertEqual([], stub.requests)
 
-    def test_releases_api_failure(self):
-        urlopen = Urlopen(urllib.error.HTTPError(page_url(1), 502, "Bad Gateway", {}, None))
-        self.assertFailed(self.run_main({"release": {"id": 1, "tag_name": "diagnostic-1"}}, urlopen=urlopen),
-                          f"Could not list the releases of {REPOSITORY}: HTTP 502.")
+    def test_n_failures(self):
+        for run_offset in ["712", "713"]:
+            stub = self.stub()
+            code, out, _, output, _ = self.run_in_tmp(stub, run_number="712", run_offset=run_offset)
+            self.assertEqual(1, code)
+            self.assertIn("::error::n is ", out)
+            self.assertIsNone(output)
+            self.assertEqual([], stub.requests)
+        code, _, _, output, _ = self.run_in_tmp(self.stub(), run_number="712", run_offset="711")
+        self.assertEqual((0, "2027.01.05.1"), (code, outputs(output)["version-name"]))
 
-    def test_unexpected_payload(self):
-        status, out, err = self.run_main({"release": {"id": "5", "tag_name": "v1.2.3"}})
-        self.assertEqual(1, status)
-        self.assertTrue(out.startswith("::error::The version script failed: "), out)
-        self.assertEqual(1, len(out.splitlines()))
+    def test_bad_variables_fail_without_output_or_request(self):
+        for name in ["code_offset", "run_offset"]:
+            variable = "PLAY_VERSION_CODE_OFFSET" if name == "code_offset" else "VERSION_RUN_OFFSET"
+            for value in BAD_VALUES:
+                stub = self.stub()
+                code, out, _, output, summary = self.run_in_tmp(stub, **{name: value})
+                self.assertEqual(1, code, (variable, value))
+                self.assertEqual(1, out.count("\n"), out)
+                self.assertTrue(out.startswith(f"::error::{variable} is "), out)
+                self.assertEqual((None, None), (output, summary))
+                self.assertEqual([], stub.requests, (variable, value))
+
+    def test_bad_ref_fails_without_request(self):
+        for ref in ["refs/heads/feature", "refs/tags/v1", "refs/heads/diagnostic/a/b"]:
+            stub = self.stub()
+            code, out, _, output, _ = self.run_in_tmp(stub, ref=ref)
+            self.assertEqual(1, code)
+            self.assertIn(f"not on {ref}.", out)
+            self.assertIsNone(output)
+            self.assertEqual([], stub.requests)
+
+    def test_existing_tag_fails_naming_it(self):
+        for ref, tag in [("refs/heads/main", "v2027.01.05.7"), ("refs/heads/diagnostic/x", "diagnostic-2027.01.05.7")]:
+            code, out, _, output, summary = self.run_in_tmp(self.stub(tag), ref=ref)
+            self.assertEqual(1, code)
+            self.assertIn(f"::error::The tag {tag} already exists, so this run's release would not be new. Start a new "
+                          f"run.", out)
+            self.assertEqual((None, None), (output, summary))
+
+    def test_api_failures(self):
+        tag = tag_url("v2027.01.05.7")
+        cases = [({RUN_URL: (500, "{}")}, "Could not read the run's creation time: HTTP 500."),
+                 ({RUN_URL: socket.timeout("timed out")}, "Could not read the run's creation time: timed out."),
+                 ({RUN_URL: run_answer("yesterday")}, "Could not read the run's creation time:"),
+                 ({RUN_URL: (200, "[]")}, "Could not read the run's creation time:"),
+                 ({RUN_URL: run_answer(), tag: (500, "{}")}, "Could not read whether the tag v2027.01.05.7 exists: "
+                                                              "HTTP 500."),
+                 ({RUN_URL: run_answer(), tag: urllib.error.URLError("down")},
+                  "Could not read whether the tag v2027.01.05.7 exists: down.")]
+        for answers, text in cases:
+            code, out, _, output, summary = self.run_in_tmp(Stub(answers))
+            self.assertEqual(1, code, text)
+            self.assertEqual(f"::error::{text}", out.strip()[:len(text) + 9], out)
+            self.assertEqual((None, None), (output, summary))
+
+    def test_unexpected_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = env_for(tmp, run_number="x7")
+            code, out, err, output, _ = run_main(env, self.stub())
+        self.assertEqual(1, code)
+        self.assertTrue(out.startswith("::error::The version script failed: GITHUB_RUN_NUMBER is 'x7'"), out)
         self.assertIn("Traceback", err)
-        self.assertEqual("", self.output.read_text(encoding="utf-8"))
-        status, out, _ = self.run_main({"action": "published"})
-        self.assertEqual((1, "::error::The version script failed: 'release'\n"), (status, out))
+        self.assertIsNone(output)
+        with tempfile.TemporaryDirectory() as tmp:
+            env = env_for(tmp)
+            del env["GITHUB_SHA"]
+            code, out, _, output, _ = run_main(env, self.stub())
+        self.assertEqual(1, code)
+        self.assertTrue(out.startswith("::error::The version script failed:"), out)
+        self.assertIsNone(output)
+
+    def test_a_line_break_in_a_value_gives_one_escaped_line(self):
+        _, out, _, _, _ = self.run_in_tmp(self.stub(), code_offset="1\n::notice::x")
+        self.assertEqual(1, out.count("\n"))
+        self.assertIn("%0A::notice::x", out)
+
+    def test_token_is_never_printed(self):
+        for kwargs in [{}, {"code_offset": "x"}, {"run_offset": "9"}]:
+            _, out, err, output, summary = self.run_in_tmp(self.stub(), **kwargs)
+            for text in (out, err, output or "", summary or ""):
+                self.assertNotIn(TOKEN, text)
 
 
 if __name__ == "__main__":
