@@ -18,7 +18,7 @@ A MUST or MUST NOT is checked strictly. The maintainer gave M3, M5, M6 and M14 t
 
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
-| M1 | MAY | **The workflow `play-release` becomes `prepare-play`** (`.github/workflows/prepare-play.yml`), started by hand (`workflow_dispatch`) on a branch. | **play-release-build M1** (only when a GitHub release is published, no manual trigger) |
+| M1 | MAY | **The workflow `play-release` becomes `prepare-play`** (`.github/workflows/prepare-play.yml`), started by hand (`workflow_dispatch`) on a branch. | **play-release-build M1** (only when a GitHub release is published, no manual trigger); **play-release-build M6 and T8**, as far as the scripts lie in `.github/workflows/play-release/`: they move with the renamed workflow (keltkey-workflows.md) |
 | M2 | MAY | **The kind of build follows the branch:** `main` gives a release (`LOGGING=off`), `diagnostic/*` a diagnostic build (`LOGGING=on`). | **play-release-build M2**, as far as the tag `vX.Y.Z` decides a release and the workflow checks that its commit is on `main`; **play-release-build M3**, as far as the tag `diagnostic-N` decides a diagnostic build of any commit on any branch |
 | M3 | MUST | **The environment `google-play` MUST be bound to the branches `main` and `diagnostic/*`** instead of the tags `v*` and `diagnostic-*`. | **play-release-build M6**, as far as the deployment is restricted to the tags; **play-release-build M12**, as far as the one-time setup creates the environment with tag rules |
 | M4 | MUST NOT | **The version is an input of the run.** | — |
@@ -47,7 +47,7 @@ A MUST or MUST NOT is checked strictly. The maintainer gave M3, M5, M6 and M14 t
 | # | Decision | Overrules | Where |
 |---|---|---|---|
 | T1 | **Four jobs:** `version`, `build`, `sign` as today, and `release-link`, which writes the "create release" link. Every job works on the run's commit `GITHUB_SHA`, the branch's tip when the run started. | **play-release-build T1** (three jobs) | §4 |
-| T2 | **`version.py` is rewritten** in `.github/workflows/prepare-play/`, Python 3.8+ with the standard library only. It reads the ref, the run number, the two variables, the run's creation time and whether the tag exists, and writes `version-code`, `version-name`, `logging`, `tag` and `release-form`. The scripts move with their workflow (keltkey-workflows.md): `check-bundle.sh` and its test move unchanged apart from comments. | **play-release-build T2** (the event payload and the releases list), **T4** (publish order); **play-release-build M6**, as far as the scripts lie in `.github/workflows/play-release/`; **play-release-build T8**, as far as its path `.github/workflows/play-release/check-bundle.sh` | §5, §7 |
+| T2 | **`version.py` is rewritten** in `.github/workflows/prepare-play/`, Python 3.8+ with the standard library only. It reads the ref, the run number, the two variables, the run's creation time and whether the tag exists, and writes `version-code`, `version-name`, `logging`, `tag` and `release-form`. The scripts move with their workflow (keltkey-workflows.md): `check-bundle.sh` and its test move unchanged apart from comments. | **play-release-build T2** (the event payload and the releases list), **T4** (publish order) | §5, §7 |
 | T3 | **The run date (M11) is read from the run's `created_at`** in the API, with the permission `actions: read` for `version` (M11). A re-run reads the variables again, so its numbers equal the first attempt's only while both variables are unchanged. | — (play-release-build M20 counts as unchanged, M11) | §3.3, §5.3 |
 | T4 | **The tag check** asks `GET /repos/‹repository›/git/ref/tags/‹tag›`: 404 is free, 200 fails the run, anything else fails the run. | — | §5.3 |
 | T5 | **The refs:** `refs/heads/main` is a release, `refs/heads/diagnostic/‹topic›` with a non-empty topic without `/` a diagnostic build (the pattern `diagnostic/*` of the environment and of the ruleset `diagnostic branches`); any other ref fails the run. The workflow has no input and no other trigger. | **play-release-build T3** (tag patterns), **T5** (main check) | §3, §5 |
@@ -56,7 +56,7 @@ A MUST or MUST NOT is checked strictly. The maintainer gave M3, M5, M6 and M14 t
 | T8 | **`build` and `sign` are unchanged** apart from the bundle check's path and the comments; the artifacts keep their names and retention (`play-bundle-unsigned` 1 day, `reports-release`, `keltkey-play-‹versionName›` 30 days). The action `.github/actions/sign-bundle` changes only in its comments and in the label of M15 (T14). | — | §4, §7 |
 | T9 | **Messages and summaries** as §5.4, §5.5 and §6. | — | §5, §6 |
 | T10 | **Tests:** `version-test.py` (`unittest`) as §12.1 in the job `play-version`; `check-bundle-test.sh` in `play-bundle-check`, both from the new folder. | **play-release-build T13**, as far as the paths are under `play-release/` | §8, §12 |
-| T11 | **Documentation** as §9, the failure guidance of §9.1 included. | **play-release-build T15**; **play-release-build M19**, as far as its guidance rests on tags chosen by hand and the counting of published GitHub releases | §9 |
+| T11 | **Documentation** as §9, the failure guidance of §9.1 included. | **play-release-build T15**; **play-release-build M19** (with M8), as far as its guidance rests on tags chosen by hand and the counting of published GitHub releases | §9 |
 | T12 | **Manual checks** are `TESTS.md` checks 432–441. | **play-release-build T17**, as far as checks 393–399 are the checks of the Play build | §13 |
 | T13 | **Facts to verify:** §14. | **play-release-build T16** | §14 |
 | T14 | **The label of M15 is *Branch*:** in `renderSummary` of `sign-bundle.mjs` the row reads `\| Branch \| ‹GITHUB_REF_NAME› at ‹sha7› \|`, and the field `tag` becomes `branch`. Only refs `main` and `diagnostic/*` reach `sign` (M3), so the value is always a branch. | **play-release-build design §8.6**, the row's label and field name | §7 |
@@ -64,12 +64,13 @@ A MUST or MUST NOT is checked strictly. The maintainer gave M3, M5, M6 and M14 t
 ### Decisions of `play-release-build` this spec revises
 
 In this paragraph, a decision outside the parentheses is one of `play-release-build`, and a decision inside them is
-one of this spec. Revised: M1, M2, M3, M12 and M18 (by M1–M3, M7, M9, M11 and M13), M4 in its wording (by M22), M6
-(by M3 and T2), M9 (by M20), M19 (by T11), requirement 4.7 and design §8.6 (by M15 and T14), and the technical
-decisions T1–T5, T8, T13, T15, T16 and T17 (by T1, T2, T5, T10–T13). Each row above names the part it revises. M5,
-M7, M8, M10, M11 and M13–M17 stay as they are. M20 stays unchanged (M6): `version` also gets `actions: read` (M11),
-its `contents: read` now serves the checkout and the tag check, and the new job `release-link` has
-`permissions: {}`; by M6 and M11 none of this counts as a change.
+one of this spec. Revised: M1, M2, M3, M12 and M18 (by M1–M3, M7, M9, M11 and M13), M4 in its wording (by M22), M6 (by
+M3, and by M1 with keltkey-workflows.md for the scripts' folder), M9 (by M20), M19 (by M8 and T11), requirement 4.7
+and design §8.6 (by M15 and T14), and the technical decisions T1–T5, T13, T15, T16 and T17 (by T1, T2, T5, T10–T13)
+and T8 (by M1 with keltkey-workflows.md, for its path). Each row above names the part it revises. M5, M7, M8, M10, M11
+and M13–M17 stay as they are. M20 stays unchanged (M6): `version` also gets `actions: read` (M11), its
+`contents: read` now serves the checkout and the tag check, and the new job `release-link` has `permissions: {}`; by M6 and M11
+none of this counts as a change.
 
 ## 1. Overview
 
@@ -414,7 +415,7 @@ in this order, each value percent-encoded with `urllib.parse.quote(value, safe="
 |---|---|---|
 | `tag` | the tag | M7 |
 | `target` | `GITHUB_SHA`, the full 40-character commit | M7 |
-| `title` | the tag | M7 |
+| `title` | the tag | M7; the value is a *proposal* |
 | `prerelease` | `1`, only for a diagnostic build; absent for a release | M21 |
 | `body` | the release text below | M21 |
 

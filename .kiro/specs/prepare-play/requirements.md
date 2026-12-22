@@ -18,8 +18,8 @@ carries no bundle; release immutability keeps its tag on its commit.
 
 The maintainer's decisions are M1–M22 and M8a in the [design's decision log](design.md#0-decision-log-authority),
 with the strength given there. Everything else in this spec is a proposal (T1–T14 and the text marked *proposal*);
-the maintainer has not confirmed it. The points this spec does not decide are listed under
-[Open points for the maintainer](#open-points-for-the-maintainer).
+the maintainer has not confirmed it. No point is left open
+([Open points for the maintainer](#open-points-for-the-maintainer)).
 
 ## Glossary
 
@@ -94,28 +94,29 @@ enforced.
 ### Requirement 5: The summary, the link and the release (M6–M8a, M21)
 
 1. (M6, MUST) The workflow MUST stay read-only: no job has write access to the repository, and the run creates no
-   draft release; `play-release-build` M20 stays unchanged. (M11, MAY) The job `version` may get the read-only permission `actions: read` to read the
-   run's creation date; M20 counts as unchanged, because no job writes. This design gives it that permission.
-2. (M7, MUST) The run's summary MUST name the run, the built commit, the `versionName`, the `versionCode`, the
+   draft release; `play-release-build` M20 stays unchanged.
+2. (M11, MAY) The job `version` may get the read-only permission `actions: read` to read the run's creation date; M20
+   counts as unchanged, because no job writes. This design gives it that permission.
+3. (M7, MUST) The run's summary MUST name the run, the built commit, the `versionName`, the `versionCode`, the
    bundle's file name and its SHA-256.
-3. (M7, MUST) The run's summary MUST carry a prominent "create release" link to GitHub's form `releases/new`,
+4. (M7, MUST) The run's summary MUST carry a prominent "create release" link to GitHub's form `releases/new`,
    pre-filled with the tag, the exact built commit as target, and the title.
-4. (M7, MAY) The release created through the link references the source code only and carries no bundle; it need not
+5. (M7, MAY) The release created through the link references the source code only and carries no bundle; it need not
    name the bundle's file name or SHA-256. The maintainer publishes it from the link, which creates the tag, and
    uploads the run's bundle artifact to Play.
-5. (M8, MAY) A bundle needed after the artifact's retention, or after the run was deleted, may be recreated by a new
+6. (M8, MAY) A bundle needed after the artifact's retention, or after the run was deleted, may be recreated by a new
    run of the same commit, with new version numbers. A release's exact bundle cannot be rebuilt once `main` has
    moved on; `TECHNICAL.md` says so. A diagnostic build of an older release is made from a branch `diagnostic/‹topic›`
    created from that release's commit. Only releases built with `prepare-play` count as older releases; such a branch
    needs no pull request. Releases from before `prepare-play` (`v0.0.1`, `v0.1.0`) are not supported for diagnostic
    builds.
-6. (M8a, MUST) GitHub's release immutability MUST be on for the repository before the first release under
+7. (M8a, MUST) GitHub's release immutability MUST be on for the repository before the first release under
    `prepare-play`; `TECHNICAL.md` *One-time setup* names it.
-7. (M21, MAY) The link of a diagnostic build presets *Set as a pre-release*, so *Latest* is always a release, and
+8. (M21, MAY) The link of a diagnostic build presets *Set as a pre-release*, so *Latest* is always a release, and
    every link fills a short release text naming the run, the branch, the commit and the version.
-8. (M21, MUST) `TECHNICAL.md` MUST state that a diagnostic release is marked as a pre-release only so that it is
+9. (M21, MUST) `TECHNICAL.md` MUST state that a diagnostic release is marked as a pre-release only so that it is
    never *Latest*, and that it is not a pre-release in the usual sense (a build before a release).
-9. *Proposal (T7):* the run shows no link unless the signed artifact holds exactly one bundle.
+10. *Proposal (T7):* the run shows no link unless the signed artifact holds exactly one bundle.
 
 ### Requirement 6: Workflow rules
 
@@ -148,6 +149,11 @@ enforced.
    with `prepare-play` runs.
 6. (M22, MUST, as `play-release-build` M4) `TECHNICAL.md` states the assumption that bundles reach Play in run order.
 
+### Requirement 9: Spec
+
+1. (play-release-build M10, M11; keltkey-specs.md) The decision log names every decision of `play-release-build`
+   that this spec revises. No other spec changes.
+
 ### Requirement 10: Switch-over and checks (M16, M17)
 
 1. (M16, MAY) The maintainer sets the repository variables before the merge and changes the environment's deployment
@@ -155,11 +161,6 @@ enforced.
 2. (M17, MAY) Before the merge, the change is checked offline only: the unit tests, `actionlint`, the static checks
    and the pull request's `tests`. After the merge and the settings, one trial run on a branch `diagnostic/‹topic›`,
    whose link the maintainer opens to check the form, without publishing.
-
-### Requirement 9: Spec
-
-1. (play-release-build M10, M11; keltkey-specs.md) The decision log names every decision of `play-release-build`
-   that this spec revises. No other spec changes.
 
 ## Non-functional requirements
 
@@ -185,7 +186,7 @@ enforced.
    Gradle file changes, so the Gradle gate is not needed.
 7. After the merge and the maintainer's settings, checks 433–441 (design §13) pass, in the order of design §13
    (M17).
-8. `TECHNICAL.md` contains the statement of M21 on diagnostic releases (R5.8), the approval rule of M18 and the
+8. `TECHNICAL.md` contains the statement of M21 on diagnostic releases (R5.9), the approval rule of M18 and the
    assumption of M22, and no comparison step before the approval (M19).
 
 ## Out of scope
@@ -197,23 +198,5 @@ enforced.
 
 ## Open points for the maintainer
 
-The spec does not decide this point. It needs the maintainer's answer before tasks 8 and 10.
-
-### 1. A Play build through `play-release.yml` before the switch-over is complete
-
-`PLAY_VERSION_CODE_OFFSET` 10000 (M10) rests on `v0.1.0`'s `versionCode` 10000 being the highest in Play. Until the
-environment's deployment branches change, right after the merge (M16), a GitHub release published with an old-form
-tag still starts `play-release.yml` from its commit and is signed after the approval. Only a maintainer can create
-such a tag (the ruleset `release tags`). A `v0.2.0` gets `versionCode` 20000, a `diagnostic-1` 10001. Once such a
-bundle is in Play, Play refuses every `prepare-play` bundle whose `versionCode` is not above it; with the offset 10000
-that is the first 10000 runs after `v0.2.0`, or the first run after `diagnostic-1`. After the environment change, the
-`sign` of such a run is refused and nothing reaches Play.
-
-- **(a) No rule.** The spec and `TECHNICAL.md` stay as they are; the maintainer simply publishes no old-form release.
-- **(b) A note.** The pull request body and `TECHNICAL.md` *One-time setup* say: publish no GitHub release while the
-  switch-over is in progress; if a bundle built by `play-release.yml` after `v0.1.0` reached Play, set
-  `PLAY_VERSION_CODE_OFFSET` to its `versionCode` before the next `prepare-play` run. One note more; no decision
-  changes.
-- **(c) The environment's deployment branches before the merge too** (a change of M16): no old-form run can be signed
-  after that, but no Play build at all is possible until the merge, and a `prepare-play` run is not yet possible
-  either.
+None is open. The maintainer's answers to the earlier open points are M16–M22 in the
+[design's decision log](design.md#0-decision-log-authority).

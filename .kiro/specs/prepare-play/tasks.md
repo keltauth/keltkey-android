@@ -10,11 +10,11 @@ not hold, or a point is not decided by this spec, stop, report it to the maintai
 
 - [ ] 1. **The spec** — this folder's three files on the branch `prepare-play`, approved by the maintainer before
   task 3. (R9)
-- [ ] 2. **Open point** — the maintainer's answer to the [open point](requirements.md#open-points-for-the-maintainer)
-  is recorded in the decision log with its strength, and the design follows it, before tasks 8 and 10.
+- [x] 2. **Open points** — the maintainer's answers are recorded in the decision log (M16–M22) with their strength;
+  none is open.
 - [ ] 3. **The version computation** — `git mv` `version.py` and `version-test.py` to
   `.github/workflows/prepare-play/`, then rewrite them per design §3 and §5, the release form link of §5.6 included,
-  with the cases of §12.1. (M2, M4, M5, M7, M9–M14, M21, T2–T6, T9; R1, R2, R3.1, R5.1, R5.3, R5.7, R7.1)
+  with the cases of §12.1. (M2, M4, M5, M7, M9–M14, M21, T2–T6, T9; R1, R2, R3.1, R5.1, R5.2, R5.4, R5.8, R7.1)
 - [ ] 4. **The bundle check** — `git mv` `check-bundle.sh` and `check-bundle-test.sh` to
   `.github/workflows/prepare-play/`; comments and the usage line per design §7. (T2; R7.2)
 - [ ] 5. **The workflow** — `.github/workflows/prepare-play.yml` per design §4 and §6, the job `release-link` and its
@@ -30,7 +30,7 @@ not hold, or a point is not decided by this spec, stop, report it to the maintai
   M8a), `TESTS.md` per §9.3, `FORKING.md` and `.env.example` per §9.4; `README.md` unchanged (§9.5). The settings are
   written as the maintainer's steps; *When a run fails* offers new runs only and states the limit of M8; step 4 of
   *Each release or diagnostic build* carries the statement of M21 on diagnostic releases. (M8, M8a, T11, T12,
-  M18–M22; R2.12, R5.5, R5.6, R5.8, R8)
+  M18–M22; R2.12, R5.6, R5.7, R5.9, R8)
 - [ ] 9. **Scope** — `git diff main --stat` lists only the files of design §2; `play-release.yml` and
   `.github/workflows/play-release/` are named only where acceptance criterion 4 allows. (acceptance
   criteria 4, 6)
