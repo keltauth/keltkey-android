@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
-# verification-in-build-apk M8, T10; play-release-build T13; emulator-checks M21; emulator-checks-split T5;
-# codeql-kotlin-hold T4) and writes
+# verification-in-build-apk M8, T10; play-release-build T13; prepare-play T10; emulator-checks M21;
+# emulator-checks-split T5; codeql-kotlin-hold T4) and writes
 # sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push, verification-canary,
 # build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle, emulator-checks and
 # codeql-kotlin-hold, each
@@ -109,13 +109,13 @@ fi
 
 # play-version
 play_version=$all
-if grep -qE '\.github/workflows/play-release/version(-test)?\.py$' <<< "$paths"; then
+if grep -qE '\.github/workflows/prepare-play/version(-test)?\.py$' <<< "$paths"; then
   play_version=true
 fi
 
 # play-bundle-check
 play_bundle_check=$all
-if grep -qE '\.github/workflows/play-release/check-bundle(-test)?\.sh$' <<< "$paths"; then
+if grep -qE '\.github/workflows/prepare-play/check-bundle(-test)?\.sh$' <<< "$paths"; then
   play_bundle_check=true
 fi
 

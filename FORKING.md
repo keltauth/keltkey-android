@@ -79,7 +79,7 @@ In your fork, under *Settings › Secrets and variables › Actions*:
 
 Until the three variables are set, every push and manual run fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See FORKING.md.", and a pull request from a branch of your fork fails there too when `APPLICATION_ID` is set but `DEVELOPER_NAME` or `DEVELOPER_EMAIL` is not. Until the four secrets are set, the signing jobs `sign` and `sign-nolog` fail on pushes and manual runs, and `sign-insecure` on manual runs with *INSECURE*, with "Missing repository secrets: ‹names›. See FORKING.md."; on pull requests they skip signing with a notice.
 
-To publish to Google Play, create your own upload keystore, the environment `google-play` and the tag ruleset as in the [release procedure](TECHNICAL.md#release-procedure-google-play) of TECHNICAL.md. Without them, publishing a GitHub release in your fork fails in the job `sign` of `play-release.yml`. The upload key must be an RSA key, so the EC key of step 4 (*Create your own keystore*) cannot be used; a separate upload key is recommended.
+To publish to Google Play, create your own upload keystore, the environment `google-play` with the deployment branches `main` and `diagnostic/*`, and the rulesets, and turn on release immutability, as in the [release procedure](TECHNICAL.md#release-procedure-google-play) of TECHNICAL.md. It needs no repository variable for the version: `PLAY_VERSION_CODE_OFFSET` and `VERSION_RUN_OFFSET` count as 0 when unset. Without the environment's secrets, a run of `prepare-play` in your fork fails in the job `sign`. The upload key must be an RSA key, so the EC key of step 4 (*Create your own keystore*) cannot be used; a separate upload key is recommended.
 
 ## 8. Sign your builds
 
@@ -108,7 +108,7 @@ In Android Studio, the shared run configurations *Phone, with logging* and *Phon
 | `APPLICATION_ID` set, `assembleInsecure`: Gradle's output (local; CI's `build-insecure`) | none: `…-unsigned.apk`, not installable | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | — | yes: the insecure warning |
 | the same, signed by `docs/scripts/sign-dev-apk.sh --insecure` or CI's `sign-insecure` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | stub | yes: the insecure warning, at its Gradle build |
 | `APPLICATION_ID` invalid, or `app/signing-certificates/‹APPLICATION_ID›.dev/` missing | — | — | — | no dev build | — |
-| release | upload key, by the job `sign` of `play-release.yml` (`jarsigner`) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
+| release | upload key, by the job `sign` of `prepare-play.yml` (`jarsigner`) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
 | release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `LOGGING`, `RELEASE_VERSION_CODE` or `RELEASE_VERSION_NAME`, or without the folder `‹APPLICATION_ID›/` | — | — | — | no build | — |
 | first key-less run without `debug.keystore` | — | — | — | no build; the keystore now exists | — |
 

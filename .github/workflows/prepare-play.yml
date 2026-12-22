@@ -1,44 +1,47 @@
-name: play-release
+name: prepare-play
 
-# The Google Play release build (play-release-build M1): only when a GitHub release is published, never on a push, a
-# pull request, a schedule or by hand, and never pull_request_target. The release's tag decides the build (M2, M3):
-# vX.Y.Z is a release from main, diagnostic-N a diagnostic build of any commit. Gradle builds the bundle unsigned and
-# never gets the upload key (M5); only the job sign has it, in the environment google-play (M6). The signed bundle is
-# an artifact of this run, uploaded to Play by hand (M8). No job can write to the repository (M20), so the release
-# gets no asset.
+# The Google Play build, started by hand (prepare-play M1): on main a release without logging, on a branch
+# diagnostic/<topic> a diagnostic build with logging (M2). The version comes from the run number and two repository
+# variables, never from an input (M4, M9-M14). Gradle builds the bundle unsigned and never gets the upload key; only
+# the job sign has it, in the environment google-play (play-release-build M5, M6; prepare-play M3). No job can write
+# to the repository (M6): the job release-link only writes a link to GitHub's release form into the summary, and the
+# maintainer publishes the release from it (M7).
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
 
-# Each job sets its own permissions (M6, M20).
+# Each job sets its own permissions (play-release-build M6, M20; prepare-play M6).
 permissions: {}
 
 jobs:
-  # versionCode, versionName and LOGGING of the release's tag (M2, M3, T2). No Gradle, no secret.
+  # versionCode, versionName, LOGGING, tag and the release form link of this run (M2, M5, M7, M9-M14, T2). No Gradle,
+  # no secret.
   version:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: read
+      contents: read                       # the checkout and the tag check (M5, T4)
+      actions: read                        # the run's creation time (M11, T3)
     outputs:
       version-code: ${{ steps.version.outputs.version-code }}
       version-name: ${{ steps.version.outputs.version-name }}
       logging: ${{ steps.version.outputs.logging }}
+      tag: ${{ steps.version.outputs.tag }}
+      release-form: ${{ steps.version.outputs.release-form }}
     steps:
-      # The tagged commit with every branch and tag, for the check that a release tag is on main (T5).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      # Reads the event payload and lists the releases with the job's token (contents: read).
+      # An unset variable reaches the script as the empty string, which counts as 0 (M10, M12).
       - name: Compute the version
         id: version
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 .github/workflows/play-release/version.py
+          PLAY_VERSION_CODE_OFFSET: ${{ vars.PLAY_VERSION_CODE_OFFSET }}
+          VERSION_RUN_OFFSET: ${{ vars.VERSION_RUN_OFFSET }}
+        run: python3 .github/workflows/prepare-play/version.py
 
-  # The unsigned release bundle (M5, M7, T7). No secret: Gradle never runs where the upload key is.
+  # The unsigned release bundle (play-release-build M5, M7, T7). No secret: Gradle never runs where the upload key is.
   build:
     needs: version
     runs-on: ubuntu-latest
@@ -86,7 +89,7 @@ jobs:
           APPLICATION_ID: ${{ vars.APPLICATION_ID }}
           RELEASE_VERSION_CODE: ${{ needs.version.outputs.version-code }}
           RELEASE_VERSION_NAME: ${{ needs.version.outputs.version-name }}
-        run: .github/workflows/play-release/check-bundle.sh
+        run: .github/workflows/prepare-play/check-bundle.sh
 
       # The unsigned bundle for sign: internal, kept one day (T9).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -106,7 +109,8 @@ jobs:
           if-no-files-found: ignore
 
   # Signs the bundle with the upload key (M5, M6). The only job with the environment google-play and its secrets:
-  # GitHub starts it only for a tag v* or diagnostic-* and only after the maintainer approves it. No checkout, no
+  # GitHub starts it only for a run on main or diagnostic/* (the environment's deployment branches, prepare-play M3)
+  # and only after the maintainer approves it. No checkout, no
   # Gradle, no cache and no setup-java; the signing logic is the repository's action .github/actions/sign-bundle,
   # which $/ takes from the run's commit without a checkout (M16), as in build-apk.yml's signing jobs. No permission:
   # the artifact actions of this run use the runner's own token (M20).
@@ -141,3 +145,30 @@ jobs:
           path: signed/*.aab
           retention-days: 30
           if-no-files-found: error
+
+  # The "create release" link (M7, T7). No permission, no checkout, no repository code: the artifact actions of this
+  # run use the runner's own token. It needs sign, so it never runs without the approval.
+  release-link:
+    needs: [version, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION_CODE: ${{ needs.version.outputs.version-code }}
+      VERSION_NAME: ${{ needs.version.outputs.version-name }}
+      RELEASE_FORM: ${{ needs.version.outputs.release-form }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: keltkey-play-${{ needs.version.outputs.version-name }}
+          path: signed
+
+      # Exactly one bundle with a plain file name, or the step fails (T7); the summary names it and its SHA-256 (M7).
+      - name: Write the release link
+        run: |
+          set -- signed/*.aab
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "::error::The artifact must hold exactly one bundle, found: $*"; exit 1; fi
+          file=$(basename "$1"); if ! [[ "$file" =~ ^[A-Za-z0-9._-]+\.aab$ ]]; then echo "::error::Unexpected bundle name: $file"; exit 1; fi
+          sum=$(sha256sum "$1"); sum=${sum%% *}; if ! [[ "$sum" =~ ^[0-9a-f]{64}$ ]]; then echo "::error::Could not compute the SHA-256 of $file"; exit 1; fi
+          printf '## Create the release %s\n\n**[Create the release %s from this run](%s)**\n\nGitHub\047s release form opens filled in: tag `%s` (new), target `%s`, title. Check that the form shows the tag as new, then choose *Publish release* without changing a field. This creates the tag at the run\047s commit. Then download the artifact `keltkey-play-%s` of this run, unzip it and upload `%s` to Google Play.\n\n| | |\n|---|---|\n| Run | prepare-play run #%s |\n| Commit | `%s` |\n| versionName | `%s` |\n| versionCode | %s |\n| Bundle | `%s` |\n| SHA-256 | `%s` |\n' "$TAG" "$TAG" "$RELEASE_FORM" "$TAG" "$GITHUB_SHA" "$VERSION_NAME" "$file" "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" "$VERSION_NAME" "$VERSION_CODE" "$file" "$sum" >> "$GITHUB_STEP_SUMMARY"

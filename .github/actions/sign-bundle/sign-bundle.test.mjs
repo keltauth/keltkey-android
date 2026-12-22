@@ -148,14 +148,14 @@ test('codeCell and cnCell', () => {
 });
 
 test('renderSummary', () => {
-  const row = { file: 'x.aab', versionName: '1.2.3', versionCode: '1020300', tag: 'v1.2.3', sha: SHA, cn: '`x`',
+  const row = { file: 'x.aab', versionName: '1.2.3', versionCode: '1020300', branch: 'main', sha: SHA, cn: '`x`',
     fingerprint: FP, signed: 'yes' };
   assert.equal(renderSummary(row), '### Upload signature of x.aab\n| | |\n|---|---|\n'
-    + '| Version | `1.2.3`, versionCode 1020300 |\n| Tag | `v1.2.3` at `0123456` |\n| Upload certificate CN | `x` |\n'
+    + '| Version | `1.2.3`, versionCode 1020300 |\n| Branch | `main` at `0123456` |\n| Upload certificate CN | `x` |\n'
     + `| Upload certificate SHA-256 (Play Console format) | \`${FP}\` |\n| Signed | yes |\n`);
-  const failed = { ...row, tag: 'diagnostic-`1|', cn: '—', fingerprint: null, signed: '— (not signed: r)' };
+  const failed = { ...row, branch: 'diagnostic/`1|', cn: '—', fingerprint: null, signed: '— (not signed: r)' };
   assert.equal(renderSummary(failed), '### Upload signature of x.aab\n| | |\n|---|---|\n'
-    + '| Version | `1.2.3`, versionCode 1020300 |\n| Tag | `` diagnostic-`1\\| `` at `0123456` |\n'
+    + '| Version | `1.2.3`, versionCode 1020300 |\n| Branch | `` diagnostic/`1\\| `` at `0123456` |\n'
     + '| Upload certificate CN | — |\n| Upload certificate SHA-256 (Play Console format) | — |\n'
     + '| Signed | — (not signed: r) |\n');
 });
@@ -245,7 +245,7 @@ function setup({ ctl = {}, env = {} } = {}) {
 
   const fullEnv = {
     PATH: paths.tools, GITHUB_WORKSPACE: paths.ws, GITHUB_STEP_SUMMARY: paths.summary, RUNNER_TEMP: paths.temp,
-    GITHUB_REF_NAME: 'v1.2.3', GITHUB_SHA: SHA, ACTIONS_RUNTIME_TOKEN: 'runtime',
+    GITHUB_REF_NAME: 'main', GITHUB_SHA: SHA, ACTIONS_RUNTIME_TOKEN: 'runtime',
     INPUT_APPLICATION_ID: 'x.y', INPUT_VERSION_CODE: '1020300', INPUT_VERSION_NAME: '1.2.3',
     INPUT_PLAY_UPLOAD_KEYSTORE_BASE64: Buffer.from('keystore bytes').toString('base64'),
     INPUT_PLAY_UPLOAD_KEYSTORE_PASSWORD: 'storepw', INPUT_PLAY_UPLOAD_KEY_ALIAS: 'upkey',
@@ -270,7 +270,7 @@ async function go(options) {
 const SIGNED = 'yes, with jarsigner (SHA256withRSA, SHA-256)';
 
 function summary({ cn = '`upload.test`', fingerprint = FP, signed = SIGNED } = {}) {
-  return renderSummary({ file: FILE, versionName: '1.2.3', versionCode: '1020300', tag: 'v1.2.3', sha: SHA, cn,
+  return renderSummary({ file: FILE, versionName: '1.2.3', versionCode: '1020300', branch: 'main', sha: SHA, cn,
     fingerprint, signed });
 }
 
@@ -311,11 +311,11 @@ test('run signs and checks', async () => {
 
 test('run names the inputs in the signed file and the summary', async () => {
   const r = await go({ env: { INPUT_APPLICATION_ID: 'app.keltkey', INPUT_VERSION_NAME: 'diagnostic-3',
-    INPUT_VERSION_CODE: '1020401', GITHUB_REF_NAME: 'diagnostic-3' } });
+    INPUT_VERSION_CODE: '1020401', GITHUB_REF_NAME: 'diagnostic/camera' } });
   assert.equal(r.code, 0, r.stdout);
   assert.ok(existsSync(join(r.paths.ws, 'signed', 'app.keltkey-diagnostic-3.aab')));
   assert.equal(r.summary, renderSummary({ file: 'app.keltkey-diagnostic-3.aab', versionName: 'diagnostic-3',
-    versionCode: '1020401', tag: 'diagnostic-3', sha: SHA, cn: '`upload.test`', fingerprint: FP, signed: SIGNED }));
+    versionCode: '1020401', branch: 'diagnostic/camera', sha: SHA, cn: '`upload.test`', fingerprint: FP, signed: SIGNED }));
 });
 
 test('run counts a signer printed twice once', async () => {

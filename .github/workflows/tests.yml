@@ -197,7 +197,7 @@ jobs:
           grep -qx 'okhttp = "5.5.1"' gradle/libs.versions.toml || { echo "::error::okhttp changed: check it for non-standard cryptography (reviewed-versions M1), then update the version here"; exit 1; }
           grep -qx 'camerax = "1.7.0"' gradle/libs.versions.toml || { echo "::error::CameraX changed: repeat the Native code check in TECHNICAL.md (reviewed-versions M2), then update the version here"; exit 1; }
 
-  # The version computation's test (play-release-build T13).
+  # The version computation's test (play-release-build T13; prepare-play T10).
   play-version:
     needs: changes
     if: needs.changes.outputs.play-version == 'true'
@@ -211,9 +211,9 @@ jobs:
           persist-credentials: false
 
       - name: Test the version computation
-        run: python3 .github/workflows/play-release/version-test.py
+        run: python3 .github/workflows/prepare-play/version-test.py
 
-  # The bundle check's test with a stub aapt2 (play-release-build T13).
+  # The bundle check's test with a stub aapt2 (play-release-build T13; prepare-play T10).
   play-bundle-check:
     needs: changes
     if: needs.changes.outputs.play-bundle-check == 'true'
@@ -227,10 +227,10 @@ jobs:
           persist-credentials: false
 
       - name: Test the bundle check
-        run: .github/workflows/play-release/check-bundle-test.sh
+        run: .github/workflows/prepare-play/check-bundle-test.sh
 
   # The bundle signing action's tests (play-release-build T13), on the runner image's Node.js. type -P checks, without
-  # setup-java, that the tools of the job sign of play-release.yml and of its bundle check are on the runner image
+  # setup-java, that the tools of the job sign of prepare-play.yml and of its bundle check are on the runner image
   # (play-release-build §15 F4, F7).
   sign-bundle:
     needs: changes
