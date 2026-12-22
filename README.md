@@ -227,3 +227,4 @@ KeltKey is available in English (United States, United Kingdom, Canada), German 
 ## AI assistance
 
 This project is developed with AI assistance ([Kiro](https://kiro.dev)).
+
