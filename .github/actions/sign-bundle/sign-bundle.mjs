@@ -1,4 +1,4 @@
-// The signing logic of the job sign of play-release.yml (spec play-release-build M5, M16): a JavaScript action of the
+// The signing logic of the job sign of prepare-play.yml (spec play-release-build M5, M16): a JavaScript action of the
 // repository on Node.js built-ins only, running jarsigner and keytool of the runner's JDK (M14) with execFile and the
 // password only in the tool's environment (T11). It imports nothing from .github/actions/sign/; the helpers both need
 // are written in each (T10). The keystore is a new file readable only by its owner (T12). This file is the main step;
@@ -88,13 +88,14 @@ export function cnCell(cn) {
   return values.length === 0 ? '— (the DN has no CN)' : values.map(codeCell).join(', ');
 }
 
-export function renderSummary({ file, versionName, versionCode, tag, sha, cn, fingerprint, signed }) {
+export function renderSummary({ file, versionName, versionCode, branch, sha, cn, fingerprint, signed }) {
+  // The run's ref is a branch, main or diagnostic/<topic> (prepare-play M15).
   return [
     `### Upload signature of ${file}`,
     '| | |',
     '|---|---|',
     `| Version | \`${versionName}\`, versionCode ${versionCode} |`,
-    `| Tag | ${codeCell(tag)} at \`${sha.slice(0, 7)}\` |`,
+    `| Branch | ${codeCell(branch)} at \`${sha.slice(0, 7)}\` |`,
     `| Upload certificate CN | ${cn} |`,
     `| Upload certificate SHA-256 (Play Console format) | ${fingerprint ? `\`${fingerprint}\`` : '—'} |`,
     `| Signed | ${signed} |`,
@@ -235,7 +236,7 @@ export async function run({ env, out = defaultOut }) {
   } finally {
     if (row !== null) {
       if (!row.passed) rmSync(join(env.GITHUB_WORKSPACE, 'signed'), { recursive: true, force: true });
-      appendFileSync(env.GITHUB_STEP_SUMMARY, renderSummary({ ...summary, tag: env.GITHUB_REF_NAME,
+      appendFileSync(env.GITHUB_STEP_SUMMARY, renderSummary({ ...summary, branch: env.GITHUB_REF_NAME,
         sha: env.GITHUB_SHA, cn: row.cn, fingerprint: row.fingerprint,
         signed: row.signed || `— (not signed: ${row.reason || 'the job failed'})` }));
       if (row.fingerprint !== null) {

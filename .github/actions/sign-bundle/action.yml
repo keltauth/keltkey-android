@@ -1,4 +1,4 @@
-# Signs the release bundle in the job sign of play-release.yml (play-release-build M5, M16). Node.js built-ins only.
+# Signs the release bundle in the job sign of prepare-play.yml (play-release-build M5, M16). Node.js built-ins only.
 # Reads unsigned/app-release.aab in the workspace and writes signed/‹APPLICATION_ID›-‹VERSION_NAME›.aab.
 name: Sign the release bundle
 description: Signs the unsigned release bundle with the upload key and checks its signature (play-release-build M5).
