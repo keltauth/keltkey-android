@@ -2,10 +2,11 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [open points](requirements.md#open-points-for-the-maintainer) · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [play-release-build design](../play-release-build/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M14**, its proposals (technical decisions the
-maintainer has not confirmed) **T1–T14**. Decisions of earlier specs are always qualified with their spec folder name.
-In the workflow, the scripts and the comments of this change, the first citation in a comment is qualified
-(`prepare-play M9`), and so is any citation of this spec that follows a citation of another spec in the same comment.
+**Citation style.** This spec's maintainer decisions are **M1–M14** and **M8a** (the numbers of the maintainer's
+list), its proposals (technical decisions the maintainer has not confirmed) **T1–T14**. Decisions of earlier specs
+are always qualified with their spec folder name. In the workflow, the scripts and the comments of this change, the
+first citation in a comment is qualified (`prepare-play M9`), and so is any citation of this spec that follows a
+citation of another spec in the same comment.
 
 ## 0. Decision log (authority)
 
@@ -21,12 +22,13 @@ A MUST or MUST NOT is checked strictly. Open point 3.1 asks whether any MAY is t
 | M3 | MAY | **The environment `google-play` is bound to the branches `main` and `diagnostic/*`** instead of the tags `v*` and `diagnostic-*`. | **play-release-build M6**, as far as the deployment is restricted to the tags; **play-release-build M12**, as far as the one-time setup creates the environment with tag rules |
 | M4 | MUST NOT | **The version is an input of the run.** | — |
 | M5 | MAY | **Before the build, the run fails if a tag for the computed name already exists** (read access only). | — |
-| M6 | MAY | **One final job after `sign`, with `contents: write` and no build code, creates a draft release:** the tag name, the exact commit as target, a text naming the run, the `versionCode` and the bundle's SHA-256, and the signed bundle attached. | **play-release-build M20**, for that one job; **play-release-build M8**, as far as this design attaches nothing to a GitHub release |
-| M7 | MAY | **The run's summary links to the draft;** the maintainer publishes it without editing any field, which creates the tag, and uploads the attached bundle to Play. | **play-release-build M12**, as far as each release starts with a GitHub release and its tag and the bundle is downloaded from the run's artifact |
-| M8 | MAY | **Release assets are public;** publishing the signed bundle with the release is wanted as the lasting record. | **play-release-build M8**, as far as the result is the run's artifact only |
+| M6 | MAY | **No draft release and no job with write access:** the workflow stays read-only, so play-release-build M20 ("no job can write to the repository") stays unchanged. | — |
+| M7 | MUST for the summary's content and the link; MAY for the rest | **The run's summary MUST name the run, the built commit, the `versionName`, the `versionCode`, the bundle's file name and its SHA-256, and MUST carry a prominent, pre-filled "create release" link** (GitHub's form `releases/new` with `tag`, `target` = the exact built commit, and `title`). The release created through the link does not need to name the bundle's file name or SHA-256; it references the source code only and carries no bundle. The maintainer publishes the release from the link, which creates the tag, and uploads the run's bundle artifact to Play. | **play-release-build M12**, as far as each release starts with a GitHub release and its tag chosen by hand |
+| M8 | MAY | **A bundle after the artifact's retention, or after the run was deleted, MAY be recreated by a new run of the same commit, with new version numbers;** within 30 days a re-run gives the same version numbers. The release's exact source reference is sufficient. | — |
+| M8a | MUST | **GitHub's release immutability MUST be on for the repository before the first release under `prepare-play`** (*Settings › General › Releases*); `TECHNICAL.md` *One-time setup* names it. The maintainer turned it on on 2026-12-22; `v0.0.1` and `v0.1.0`, published before, stay mutable. | — |
 | M9 | MAY | **`versionCode` = code offset + the run number.** It never uses the run offset. Releases and diagnostic builds share the run counter. | **play-release-build M2**, as far as `versionCode` is `(X·10000 + Y·100 + Z)·100`; **play-release-build M3**, as far as a diagnostic build's `versionCode` is the base release's + n; **play-release-build M18** (no longer applies: no version is chosen by hand) |
 | M10 | MAY; MUST where stated | **The code offset is the repository variable `PLAY_VERSION_CODE_OFFSET`** (Play-specific in its name; upstream 10000, the `versionCode` of `v0.1.0`). It MUST count as 0 if absent, without a warning. It MUST fail the run if set and not a number, or below 0. The run MUST fail if the resulting `versionCode` is 0 or negative. | — |
-| M11 | MAY | **A release's `versionName` is `YYYY.MM.DD.n`;** the date is the run's start date in UTC. | **play-release-build M2**, as far as the `versionName` is `X.Y.Z` |
+| M11 | MAY | **A release's `versionName` is `YYYY.MM.DD.n`;** the date is the run's creation date in UTC, so a re-run keeps it. | **play-release-build M2**, as far as the `versionName` is `X.Y.Z` |
 | M12 | MAY; MUST where stated | **n = the run number − `VERSION_RUN_OFFSET`,** a repository variable, not in code, so forks do not receive the maintainer's offset. `VERSION_RUN_OFFSET` MUST count as 0 if absent, without a warning. It MUST fail the run if set and not a number, or below 0. The run MUST fail if n is 0 or negative. | — |
 | M13 | MAY | **A diagnostic build's `versionName` is `YYYY.MM.DD.n-diagnostic`;** the tags are `v‹versionName›` for releases and `diagnostic-‹YYYY.MM.DD.n›` for diagnostic builds, so the tag patterns `v*` and `diagnostic-*` stay. | **play-release-build M2** and **M3**, as far as the tags are `vX.Y.Z` and `diagnostic-N` and the `versionName` of a diagnostic build is `diagnostic-N` |
 | M14 | MAY | **"A number" means decimal digits only;** the run fails if the resulting `versionCode` is above Play's limit 2100000000. | — |
@@ -35,14 +37,14 @@ A MUST or MUST NOT is checked strictly. Open point 3.1 asks whether any MAY is t
 
 | # | Decision | Overrules | Where |
 |---|---|---|---|
-| T1 | **Four jobs:** `version`, `build`, `sign` as today, and `release`. Every job works on the run's commit `GITHUB_SHA`, the branch's tip when the run started. | **play-release-build T1** (three jobs) | §4 |
-| T2 | **`version.py` is rewritten** in `.github/workflows/prepare-play/`, Python 3.8+ with the standard library only. It reads the ref, the run number, the two variables, the run's start time and whether the tag exists, and writes `version-code`, `version-name`, `logging` and `tag`. The scripts move with their workflow (keltkey-workflows.md): `check-bundle.sh` and its test move unchanged apart from comments. | **play-release-build T2** (the event payload and the releases list), **T4** (publish order); **play-release-build M6**, as far as the scripts lie in `.github/workflows/play-release/`; **play-release-build T8**, as far as its path `.github/workflows/play-release/check-bundle.sh` | §5, §7 |
-| T3 | **The run date is the date of the run's `created_at`** (the first attempt's start, unchanged by a re-run), read from the API with `actions: read`. Open point 3.4. | **play-release-build M20**, as far as `version` has only `contents: read` | §5.3 |
+| T1 | **Four jobs:** `version`, `build`, `sign` as today, and `release-link`, which writes the "create release" link. Every job works on the run's commit `GITHUB_SHA`, the branch's tip when the run started. | **play-release-build T1** (three jobs) | §4 |
+| T2 | **`version.py` is rewritten** in `.github/workflows/prepare-play/`, Python 3.8+ with the standard library only. It reads the ref, the run number, the two variables, the run's creation time and whether the tag exists, and writes `version-code`, `version-name`, `logging`, `tag` and `release-form`. The scripts move with their workflow (keltkey-workflows.md): `check-bundle.sh` and its test move unchanged apart from comments. | **play-release-build T2** (the event payload and the releases list), **T4** (publish order); **play-release-build M6**, as far as the scripts lie in `.github/workflows/play-release/`; **play-release-build T8**, as far as its path `.github/workflows/play-release/check-bundle.sh` | §5, §7 |
+| T3 | **The run date (M11) is read from the run's `created_at`** in the API, with the permission `actions: read` for `version`. Open point 3.4. | **play-release-build M20**, as far as `version` has only `contents: read` (open point 3.4) | §5.3 |
 | T4 | **The tag check** asks `GET /repos/‹repository›/git/ref/tags/‹tag›`: 404 is free, 200 fails the run, anything else fails the run. | — | §5.3 |
-| T5 | **The refs:** `refs/heads/main` is a release, `refs/heads/diagnostic/‹topic›` with a non-empty topic without `/` a diagnostic build (the pattern `diagnostic/*` of the environment and of the ruleset `diagnostic branches`); any other ref fails the run. The workflow has no input. | **play-release-build T3** (tag patterns), **T5** (main check) | §3, §5 |
+| T5 | **The refs:** `refs/heads/main` is a release, `refs/heads/diagnostic/‹topic›` with a non-empty topic without `/` a diagnostic build (the pattern `diagnostic/*` of the environment and of the ruleset `diagnostic branches`); any other ref fails the run. The workflow has no input and no other trigger. | **play-release-build T3** (tag patterns), **T5** (main check) | §3, §5 |
 | T6 | **The variables:** an empty value is absent (GitHub gives an unset variable as the empty string); otherwise the whole value must match `[0-9]+` (ASCII), leading zeros allowed; nothing is trimmed. | — | §3.2 |
-| T7 | **The job `release`** has no checkout and runs no repository code: the pinned `download-artifact` and the runner's `gh`. It fails, before creating anything, when a release (draft or published) with the tag name exists (open point 3.5); then it creates the draft with `gh release create --draft`, a diagnostic build's as a pre-release (open point 3.8), and writes the link to the job summary. | — | §6 |
-| T8 | **`build` and `sign` are unchanged** apart from the bundle check's path and the comments; the artifacts keep their names and retention (`play-bundle-unsigned` 1 day, `reports-release`, `keltkey-play-‹versionName›` 30 days). The action `.github/actions/sign-bundle` changes only in its comments (open point 3.6). | **play-release-build T9**, as far as the signed bundle is only an artifact | §4, §7 |
+| T7 | **The job `release-link`** has `permissions: {}`, no checkout and runs no repository code: the pinned `download-artifact`, `sha256sum` and Bash. It checks that the artifact holds exactly one bundle and writes to its job summary the link that `version` prepared (§5.6) and the table of M7 (run, commit, `versionName`, `versionCode`, file name, SHA-256). The link also carries a short `body` naming the run and the commit, and for a diagnostic build ticks *Set as a pre-release* (open point 3.8). | — | §6 |
+| T8 | **`build` and `sign` are unchanged** apart from the bundle check's path and the comments; the artifacts keep their names and retention (`play-bundle-unsigned` 1 day, `reports-release`, `keltkey-play-‹versionName›` 30 days). The action `.github/actions/sign-bundle` changes only in its comments (open point 3.6). | — | §4, §7 |
 | T9 | **Messages and summaries** as §5.4, §5.5 and §6. | — | §5, §6 |
 | T10 | **Tests:** `version-test.py` (`unittest`) as §12.1 in the job `play-version`; `check-bundle-test.sh` in `play-bundle-check`, both from the new folder. | **play-release-build T13**, as far as the paths are under `play-release/` | §8, §12 |
 | T11 | **Documentation** as §9, the failure guidance of §9.1 included. | **play-release-build T15**; **play-release-build M19**, as far as its guidance rests on tags chosen by hand and the counting of published GitHub releases | §9 |
@@ -52,11 +54,11 @@ A MUST or MUST NOT is checked strictly. Open point 3.1 asks whether any MAY is t
 
 ### Decisions of `play-release-build` this spec revises
 
-M1, M2, M3, M8, M12 and M18 (by M1–M3 and M6–M13), M6 (by M3 and T2), M20 (by M6 and T3), M19 (by T11), and the
-technical decisions T1–T5, T8, T9, T13, T15, T16 and T17 (by T1, T2, T5, T8, T10–T13). Each row above names the part
-it revises. M5, M7, M10, M11 and
-M13–M17 stay as they are. M4 and M9 depend on open points 3.9 and 3.7; requirement 4.7 of `play-release-build` (the
-summary of `sign`) stays as long as open point 3.6 is answered with (a).
+M1, M2, M3, M12 and M18 (by M1–M3, M7, M9, M11 and M13), M6 (by M3 and T2), M19 (by T11), M20 only as far as
+`version` gets `actions: read` (by T3, open point 3.4), and the technical decisions T1–T5, T8, T13, T15, T16 and T17
+(by T1, T2, T5, T10–T13). Each row above names the part it revises. M5, M7, M8, M10, M11 and M13–M17 stay as they
+are; M20 stays as far as no job can write to the repository (M6). M4 and M9 depend on open points 3.9 and 3.7;
+requirement 4.7 of `play-release-build` (the summary of `sign`) stays as long as open point 3.6 is answered with (a).
 
 ## 1. Overview
 
@@ -64,35 +66,37 @@ summary of `sign`) stays as long as open point 3.6 is answered with (a).
 maintainer: Actions › prepare-play › Run workflow, on main or diagnostic/‹topic›   (no input)
   │
   ▼  .github/workflows/prepare-play.yml, from the branch's tip (GITHUB_SHA)
-version   checkout → version.py: ref → kind, LOGGING; run number + PLAY_VERSION_CODE_OFFSET → versionCode;
-          run number − VERSION_RUN_OFFSET → n; run's created_at → date; name and tag; tag exists? → fail
-  │       outputs version-code, version-name, logging, tag; job summary
+version       checkout → version.py: ref → kind, LOGGING; run number + PLAY_VERSION_CODE_OFFSET → versionCode;
+              run number − VERSION_RUN_OFFSET → n; run's created_at → date; name and tag; tag exists? → fail;
+              the "create release" link
+  │           outputs version-code, version-name, logging, tag, release-form; job summary
   ▼
-build     as today: Gradle bundleRelease unsigned, check-bundle.sh, artifact play-bundle-unsigned
+build         as today: Gradle bundleRelease unsigned, check-bundle.sh, artifact play-bundle-unsigned
   │
   ▼  environment google-play (branches main, diagnostic/*): the maintainer approves
-sign      as today: $/.github/actions/sign-bundle → artifact keltkey-play-‹versionName›
+sign          as today: $/.github/actions/sign-bundle → artifact keltkey-play-‹versionName›
   │
   ▼
-release   contents: write, no checkout: download the signed bundle → no release with the tag yet?
-          → gh release create --draft (target GITHUB_SHA, text, bundle attached) → summary link
+release-link  permissions {}, no checkout: download the signed bundle → exactly one? → SHA-256
+              → summary: "Create the release ‹tag›" link; run, commit, versionName, versionCode, file name, SHA-256
   │
   ▼
-maintainer: opens the link, Edit › Publish release (creates the tag), downloads the asset, uploads it to Play
+maintainer: opens the link, Publish release (creates the tag at the run's commit), downloads the run's artifact,
+            uploads the bundle to Play
 ```
 
 The maintainer starts the run on a protected branch. The branch decides the kind, the run counter the version. The
-run builds and signs as `play-release-build` does. A last job turns the signed bundle into a draft GitHub release.
-The maintainer publishes the draft, which creates the tag on the run's commit, and uploads its bundle to Play. A
-workflow artifact goes away with its run (for example when `cleanup-runs` deletes runs); a release asset stays.
+run builds and signs as `play-release-build` does. A last job, without any permission, writes a link to GitHub's
+pre-filled release form into the run's summary. The maintainer publishes the release from it, which creates the tag
+on the run's commit, and uploads the run's signed bundle to Play. No job can write to the repository; the release
+carries no bundle, and release immutability (M8a) keeps the published tag on its commit.
 
 **Technology stack (locked).** GitHub Actions YAML; Python 3.8+ with the standard library only (`json`, `re`,
 `datetime`, `traceback`, `urllib.request`, `urllib.parse`, `urllib.error`, `unittest`) for `version.py` and its
-test; the GitHub CLI `gh` preinstalled on `ubuntu-latest`, `sha256sum` and Bash for the job `release`; the existing
-Bash bundle check and the existing JavaScript action for `build` and `sign`. Actions: `actions/checkout`,
-`actions/setup-java`, `android-actions/setup-android`, `gradle/actions/setup-gradle`, `actions/upload-artifact` and
-`actions/download-artifact` at the SHAs of today's `play-release.yml`. No new dependency of the build or of the app;
-no Gradle, `buildSrc` or app file changes.
+test; `sha256sum` and Bash for the job `release-link`; the existing Bash bundle check and the existing JavaScript
+action for `build` and `sign`. Actions: `actions/checkout`, `actions/setup-java`, `android-actions/setup-android`,
+`gradle/actions/setup-gradle`, `actions/upload-artifact` and `actions/download-artifact` at the SHAs of today's
+`play-release.yml`. No new dependency of the build or of the app; no Gradle, `buildSrc` or app file changes.
 
 ## 2. Files
 
@@ -127,7 +131,7 @@ no Gradle, `buildSrc` or app file changes.
 
 Upstream with `PLAY_VERSION_CODE_OFFSET=10000` and `VERSION_RUN_OFFSET` unset:
 
-| Run | Branch | Started (UTC) | `versionCode` | `versionName` | Tag |
+| Run | Branch | Created (UTC) | `versionCode` | `versionName` | Tag |
 |---|---|---|---|---|---|
 | #1 | `main` | 2026-12-23 09:10 | 10001 | `2026.12.23.1` | `v2026.12.23.1` |
 | #2 | `diagnostic/camera` | 2026-12-23 14:00 | 10002 | `2026.12.23.2-diagnostic` | `diagnostic-2026.12.23.2` |
@@ -155,39 +159,45 @@ at or above the run number fails at n.
 ### 3.3 Edge cases
 
 - **Re-run.** *Re-run all jobs* and *Re-run failed jobs* keep the run number and the run's `created_at`, so they
-  compute the same `versionCode`, name and tag (T3), as long as `PLAY_VERSION_CODE_OFFSET` and `VERSION_RUN_OFFSET`
-  are unchanged: a re-run of `version` reads the variables again. *Re-run failed jobs* keeps `version`'s outputs when
-  `version` passed. After a change of a variable, `TECHNICAL.md` says to start a new run instead of a re-run.
+  compute the same `versionCode`, name and tag (M8, M11, T3), as long as `PLAY_VERSION_CODE_OFFSET` and
+  `VERSION_RUN_OFFSET` are unchanged: a re-run of `version` reads the variables again. *Re-run failed jobs* keeps
+  `version`'s outputs when `version` passed. After a change of a variable, `TECHNICAL.md` says to start a new run
+  instead of a re-run.
+- **A re-run signs anew.** A re-run of `sign` writes a new signed bundle, whose SHA-256 can differ from the earlier
+  attempt's. The link of each attempt names that attempt's bundle; `TECHNICAL.md` says to use the link and the
+  artifact of the same, latest attempt.
+- **A re-run after the release was published:** the tag exists, so `version` fails (M5) and nothing is built. This
+  limits M8's re-run within 30 days to runs whose release is not yet published (open point 3.5). The run's artifact
+  stays for 30 days, so a bundle is needed again only when the artifact or the run was deleted; then a new run of
+  the same commit gives a new bundle with new numbers (M8).
 - **The branch's content.** A run uses `prepare-play.yml`, `version.py`, the bundle check and the action from the
   tip of the branch it is started on. A branch without `.github/workflows/prepare-play.yml`, such as a
   `diagnostic/‹topic›` branch created from `v0.1.0` or from any commit before the merge, cannot be started: GitHub
   does not offer it under *Run workflow*. A branch created from an older commit after the merge runs that commit's
-  `version.py`. `TECHNICAL.md` says to create a diagnostic branch from `main` after the merge or from a tag that
-  `prepare-play` created; for a diagnostic build of an older release, first bring `.github/workflows/prepare-play.yml`,
-  `.github/workflows/prepare-play/` and `.github/actions/sign-bundle/` onto the branch through an approved pull
-  request (check 440).
-- **A re-run after the draft was published:** the tag exists, so `version` fails (M5) and nothing is built.
-- **A re-run after the draft was created but not published:** `version` passes (a draft has no tag), the bundle is
-  built and signed again after a new approval, and `release` fails, naming the existing draft (T7). The maintainer
-  uses the existing draft, or deletes it and re-runs `release` (*Re-run failed jobs*).
-- **The branch moves during the run.** Every job uses `GITHUB_SHA`, the tip at the start; the draft's target is
-  that commit.
+  `version.py`. `TECHNICAL.md` says to create a diagnostic branch from `main` after the merge or from a tag created
+  from a `prepare-play` link; for a diagnostic build of an older release, first bring
+  `.github/workflows/prepare-play.yml`, `.github/workflows/prepare-play/` and `.github/actions/sign-bundle/` onto
+  the branch through an approved pull request (check 440).
+- **The branch moves during the run.** Every job uses `GITHUB_SHA`, the tip at the start; the link's target is that
+  commit.
 - **Two runs at once.** Each has its own run number, so its own `versionCode`, name and tag.
 - **The run offset raised during a day** can repeat a name of the same day with a lower n. A published one is caught by
-  the tag check (M5), a draft by `release` (T7).
+  the tag check (M5). Two unpublished links with one tag name are possible; the first one published creates the tag,
+  and the form of the second then shows the existing tag (§6.3).
+- **A tag created between the check and the publishing** (only a maintainer can, through the ruleset `release tags`):
+  the form then uses the existing tag, not the target. `TECHNICAL.md` says to check that the published release shows
+  the run's commit; with immutability (M8a) a wrong release cannot be corrected by moving the tag, so the check comes
+  before *Publish release*: the form shows whether the tag is new.
 - **The code offset lowered** can repeat a `versionCode` that Play already has; Play refuses it. `TECHNICAL.md` says
   never to lower it (§9.1).
 - **A run that fails or is never published** uses up its run number. The numbers have gaps; Play needs only that
   each upload's `versionCode` is new and, for an update, higher.
-- **A draft never published** creates no tag. Its bundle is not meant for Play; if it was uploaded anyway, the
-  `versionCode` is used up in Play.
-- **The diagnostic branch deleted before the draft is published:** the target commit may no longer be reachable, and
-  publishing can fail. `TECHNICAL.md` says to publish before deleting the branch.
-- **A tag created between the check and the publishing** (only a maintainer can, through the ruleset `release tags`):
-  publishing the draft then uses that tag, not the target. `TECHNICAL.md` says to check that the published release
-  shows the run's commit.
-- **Old releases** `v0.0.1` and `v0.1.0` stay; their tags never collide with the new names (their first part is not
-  a year).
+- **A link never used** creates nothing. Its bundle is not meant for Play; if it was uploaded anyway, the
+  `versionCode` is used up in Play and the release should be published from the link so the record exists.
+- **The diagnostic branch deleted before the release is published:** the target commit may no longer be reachable,
+  and publishing can fail. `TECHNICAL.md` says to publish before deleting the branch.
+- **Old releases** `v0.0.1` and `v0.1.0` stay, mutable (M8a); their tags never collide with the new names (their first
+  part is not a year).
 - **A fork** has its own run counter and no upstream variables: its first run is `versionCode` 1, n 1.
 
 ## 4. The workflow `.github/workflows/prepare-play.yml` (M1–M7, T1, T7, T8)
@@ -200,28 +210,30 @@ name: prepare-play
 # The Google Play build, started by hand (prepare-play M1): on main a release without logging, on a branch
 # diagnostic/‹topic› a diagnostic build with logging (M2). The version comes from the run number and two repository
 # variables, never from an input (M4, M9-M14). Gradle builds the bundle unsigned and never gets the upload key; only
-# the job sign has it, in the environment google-play (play-release-build M5, M6; prepare-play M3). The job release,
-# the only one that can write, attaches the signed bundle to a draft GitHub release for the maintainer to publish
-# (M6, M7).
+# the job sign has it, in the environment google-play (play-release-build M5, M6; prepare-play M3). No job can write
+# to the repository (M6): the job release-link only writes a link to GitHub's release form into the summary, and the
+# maintainer publishes the release from it (M7).
 on:
   workflow_dispatch:
 
-# Each job sets its own permissions (play-release-build M6; prepare-play M6).
+# Each job sets its own permissions (play-release-build M6, M20; prepare-play M6).
 permissions: {}
 
 jobs:
-  # versionCode, versionName, LOGGING and tag of this run (M2, M5, M9-M14, T2). No Gradle, no secret.
+  # versionCode, versionName, LOGGING, tag and the release form link of this run (M2, M5, M7, M9-M14, T2). No Gradle,
+  # no secret.
   version:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read                       # the checkout and the tag check (M5, T4)
-      actions: read                        # the run's start time (T3)
+      actions: read                        # the run's creation time (M11, T3)
     outputs:
       version-code: ${{ steps.version.outputs.version-code }}
       version-name: ${{ steps.version.outputs.version-name }}
       logging: ${{ steps.version.outputs.logging }}
       tag: ${{ steps.version.outputs.tag }}
+      release-form: ${{ steps.version.outputs.release-form }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -241,71 +253,52 @@ jobs:
   # sign: as in play-release.yml. Its comment says: GitHub starts it only for a run on main or diagnostic/* (the
   # environment's deployment branches, prepare-play M3) and only after the maintainer approves it.
 
-  # The draft release with the signed bundle (M6, M7, T7): the only job that can write to the repository. No checkout
-  # and no repository code; gh is the runner's. It needs sign, so it never runs without the approval.
-  release:
+  # The "create release" link (M7, T7). No permission, no checkout, no repository code: the artifact actions of this
+  # run use the runner's own token. It needs sign, so it never runs without the approval.
+  release-link:
     needs: [version, sign]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
+    timeout-minutes: 5
+    permissions: {}
     env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.version.outputs.tag }}
       VERSION_CODE: ${{ needs.version.outputs.version-code }}
       VERSION_NAME: ${{ needs.version.outputs.version-name }}
-      PRERELEASE: ${{ needs.version.outputs.logging == 'on' }}
+      RELEASE_FORM: ${{ needs.version.outputs.release-form }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: keltkey-play-${{ needs.version.outputs.version-name }}
           path: signed
 
-      # Drafts have no tag, so the tag check of version cannot see them (T7).
-      - name: Check that no release has this tag
-        run: |
-          found=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name == env.TAG) | .html_url')
-          if [ -n "$found" ]; then echo "::error::A release with the tag $TAG already exists: $found. Use it, or delete the draft and re-run this job (TECHNICAL.md, Release procedure (Google Play))."; exit 1; fi
-
-      # Exactly one bundle, or the step fails (T7).
-      - name: Write the release text
-        id: text
+      # Exactly one bundle with a plain file name, or the step fails (T7); the summary names it and its SHA-256 (M7).
+      - name: Write the release link
         run: |
           set -- signed/*.aab
           if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "::error::The artifact must hold exactly one bundle, found: $*"; exit 1; fi
-          file=$(basename "$1"); sum=$(sha256sum "$1" | cut -d' ' -f1); echo "file=$file" >> "$GITHUB_OUTPUT"
-          printf '…' … > "$RUNNER_TEMP/notes.md"          # the text of §6.2
-          if [ "$PRERELEASE" = true ]; then printf '…' >> "$RUNNER_TEMP/notes.md"; fi
-
-      - name: Create the draft release
-        env:
-          FILE: ${{ steps.text.outputs.file }}
-        run: |
-          url=$(gh release create "$TAG" "signed/$FILE" --draft --prerelease="$PRERELEASE" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md")
-          printf '…' "$TAG" "$url" "$FILE" >> "$GITHUB_STEP_SUMMARY"   # the summary of §6.3
+          file=$(basename "$1"); if ! [[ "$file" =~ ^[A-Za-z0-9._-]+\.aab$ ]]; then echo "::error::Unexpected bundle name: $file"; exit 1; fi
+          sum=$(sha256sum "$1" | cut -d' ' -f1)
+          printf '…' "$TAG" "$RELEASE_FORM" … "$file" "$sum" >> "$GITHUB_STEP_SUMMARY"   # the summary of §6.3
 ```
 
-The `…` stand for the format strings and arguments of §6.2 and §6.3; each `run:` stays at 5 lines or fewer. Notes:
+The `…` stand for the format string and arguments of §6.3; each `run:` stays at 5 lines or fewer. Notes:
 
-- **Permissions.** `version` `contents: read` and `actions: read`; `build` `contents: read`; `sign` `{}`; `release`
-  `contents: write`. An explicit `permissions:` key sets the job's token regardless of the repository's default
-  workflow permissions, which stay read-only (§14 F8).
-- **The approval** works as today: the run waits at `sign` under *Review deployments*. `release` starts by itself
-  once `sign` has passed.
+- **Permissions.** `version` `contents: read` and `actions: read`; `build` `contents: read`; `sign` `{}`;
+  `release-link` `{}`. No job has a write permission (M6).
+- **The approval** works as today: the run waits at `sign` under *Review deployments*. `release-link` starts by
+  itself once `sign` has passed.
 - **Expressions.** `${{ }}` stands only in `env:`, `with:` and `outputs:`. The values from `needs.version.outputs`
-  passed `version.py`'s rules; the jq program compares with `env.TAG` and never contains a value.
-- **The shell.** GitHub runs each `run:` with `bash -e -o pipefail`, so a failing `gh` or `sha256sum` fails the
-  step. The text step counts the files that match `signed/*.aab` and fails unless there is exactly one regular file;
-  with no match the glob stays literal and is not a file, so that fails too. The create step attaches only that one
-  file, whose name it takes from the text step's output `file`. The upload in `sign` writes exactly one bundle, so
-  the check guards against a change of `sign`, not against a normal run.
-- **Conditional lines.** An optional line, such as the diagnostic line of §6.2, is written with
-  `if …; then …; fi`, never as a trailing `[ … ] && …`, which would end the step with the false test's status and
-  fail it for every release.
+  passed `version.py`'s rules; `release-form` is a complete URL whose query values `version.py` has percent-encoded
+  (§5.6), so `release-link` writes it as it is.
+- **The shell.** GitHub runs each `run:` with `bash -e -o pipefail`, so a failing `sha256sum` fails the step. The
+  step counts the files that match `signed/*.aab` and fails unless there is exactly one regular file; with no match
+  the glob stays literal and is not a file, so that fails too. The upload in `sign` writes exactly one bundle, so the
+  check guards against a change of `sign`, not against a normal run.
+- **Conditional lines.** An optional part is written with `if …; then …; fi`, never as a trailing `[ … ] && …`, which
+  would end the step with the false test's status and fail it.
 - **No concurrency group.** Runs never share a number, so they need no serialisation.
 
-## 5. `version.py` (M2, M4, M5, M9–M14, T2–T6)
+## 5. `version.py` (M2, M4, M5, M7, M9–M14, T2–T6)
 
 ### 5.1 Interface
 
@@ -315,14 +308,15 @@ The `…` stand for the format strings and arguments of §6.2 and §6.3; each `r
 |---|---|---|
 | `GITHUB_REF` | runner | the kind (§3.1) |
 | `GITHUB_RUN_NUMBER` | runner | `versionCode` and n |
-| `GITHUB_RUN_ID`, `GITHUB_API_URL`, `GITHUB_REPOSITORY`, `GITHUB_SHA` | runner | the API requests, the summary |
+| `GITHUB_RUN_ID`, `GITHUB_API_URL`, `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`, `GITHUB_SHA` | runner | the API requests, the release form, the summary |
 | `GITHUB_TOKEN` | the step's `env` | the job's token |
 | `PLAY_VERSION_CODE_OFFSET`, `VERSION_RUN_OFFSET` | the step's `env`, from `vars.*` | §3.2; a missing key counts as the empty string |
 | `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY` | runner | results |
 
-Output on success: `version-code=‹int›`, `version-name=‹name›`, `logging=on|off` and `tag=‹tag›`, one line each,
-appended to `GITHUB_OUTPUT` after the summary; exit 0. On failure: one line `::error::‹message›` on stdout, escaped by
-`escape_data`, nothing in `GITHUB_OUTPUT`, exit 1. The script never writes a warning or notice.
+Output on success: `version-code=‹int›`, `version-name=‹name›`, `logging=on|off`, `tag=‹tag›` and
+`release-form=‹url›`, one line each, appended to `GITHUB_OUTPUT` after the summary; exit 0. On failure: one line
+`::error::‹message›` on stdout, escaped by `escape_data`, nothing in `GITHUB_OUTPUT`, exit 1. The script never writes
+a warning or notice.
 
 ### 5.2 Functions
 
@@ -336,12 +330,13 @@ Top-level functions; `sys.exit(main(...))` only under `if __name__ == "__main__"
 | `run_n(run_number, run_offset) -> int` | the difference; raises when it is 0 or below |
 | `run_date(created_at) -> str` | `created_at` parsed as `%Y-%m-%dT%H:%M:%SZ` → `YYYY.MM.DD`; raises for another format |
 | `names(kind, date, n) -> (version_name, tag)` | §3.1 |
+| `release_form(server_url, repository, run_id, run_number, kind, sha, version_name, version_code, tag) -> str` | §5.6 |
 | `api_get(url, token, urlopen) -> (status, body)` | one GET with the headers `Accept: application/vnd.github+json`, `Authorization: Bearer ‹token›`, `X-GitHub-Api-Version: 2022-11-28`, `User-Agent: keltkey-prepare-play`, timeout 30 s, no retry; an `HTTPError` gives its status and body, a network error or timeout raises |
 | `run_created_at(api_url, repository, run_id, token, urlopen) -> str` | `GET ‹api›/repos/‹repository›/actions/runs/‹run_id›`; 200 and a JSON object with a string `created_at`, else raises |
 | `tag_exists(api_url, repository, tag, token, urlopen) -> bool` | `GET ‹api›/repos/‹repository›/git/ref/tags/‹tag, percent-encoded›`; 200 → `True`, 404 → `False`, else raises |
 | `summary(...) -> str` | §5.5 |
 | `escape_data(text) -> str` | `%` → `%25`, `\r` → `%0D`, `\n` → `%0A` |
-| `main(env, urlopen) -> int` | in this order: `kind`; both `offset`s; `GITHUB_RUN_NUMBER` must match `[0-9]+` (else an unexpected error); `version_code`; `run_n`; `run_created_at`; `run_date`; `names`; `tag_exists` (True raises); then the summary and the output. Catches `VersionError` (its message) and every other `Exception` ("The version script failed: ‹message›", traceback on stderr) |
+| `main(env, urlopen) -> int` | in this order: `kind`; both `offset`s; `GITHUB_RUN_NUMBER` must match `[0-9]+` (else an unexpected error); `version_code`; `run_n`; `run_created_at`; `run_date`; `names`; `tag_exists` (True raises); `release_form`; then the summary and the output. Catches `VersionError` (its message) and every other `Exception` ("The version script failed: ‹message›", traceback on stderr) |
 
 `main` is called with `os.environ` and `urllib.request.urlopen`. The runner's variables are used as given. Every
 check that needs no network runs before the first request, so a wrong variable fails without one. `main` accepts the
@@ -350,9 +345,9 @@ run number 0, so the test can reach the rule "`versionCode` 0 or below fails" an
 ### 5.3 The API requests (T3, T4)
 
 Both go only to `GITHUB_API_URL`, with the job's token. `actions/runs/‹id›` needs `actions: read`; `git/ref/tags/…`
-needs `contents: read`. `created_at` is the run's creation, the same for every attempt; `run_started_at` would change
-with a re-run and is not used. `git/ref/` (singular) matches the full ref name only; `git/matching-refs/` would match
-prefixes and is not used.
+needs `contents: read`. `created_at` is the run's creation, the same for every attempt (M11); `run_started_at` would
+change with a re-run and is not used. `git/ref/` (singular) matches the full ref name only; `git/matching-refs/` would
+match prefixes and is not used.
 
 ### 5.4 Messages
 
@@ -366,9 +361,9 @@ Every message ends with " See TECHNICAL.md, Release procedure (Google Play)." wh
 | `versionCode` above 2100000000 | "versionCode ‹code› (PLAY_VERSION_CODE_OFFSET ‹o› + run number ‹r›) is above Google Play's limit 2100000000. (→)" |
 | n 0 or below | "n is ‹n› (run number ‹r› − VERSION_RUN_OFFSET ‹o›); it must be 1 or more. Set VERSION_RUN_OFFSET below ‹r›. (→)" |
 | the tag exists | "The tag ‹tag› already exists, so this run's release would not be new. Start a new run (→)." |
-| HTTP status other than 200 (and 404 for the tag) | "Could not read ‹the run's start time / whether the tag ‹tag› exists›: HTTP ‹status›." |
+| HTTP status other than 200 (and 404 for the tag) | "Could not read ‹the run's creation time / whether the tag ‹tag› exists›: HTTP ‹status›." |
 | network error, timeout | "Could not read …: ‹reason›." |
-| a body that is not the expected JSON, a `created_at` in another format | "Could not read the run's start time: ‹what is wrong›." |
+| a body that is not the expected JSON, a `created_at` in another format | "Could not read the run's creation time: ‹what is wrong›." |
 
 A value from a variable or the ref goes through `escape_data` with the whole message, so it cannot start a second
 workflow command.
@@ -383,54 +378,82 @@ workflow command.
 | Commit | `‹sha7›` |
 | versionCode | ‹code› (PLAY_VERSION_CODE_OFFSET ‹o› + run number ‹r›) |
 | versionName | `‹name›` |
-| Tag | `‹tag›`, created when the draft release is published |
-| Date | ‹YYYY-MM-DD›, the run's start (UTC) |
+| Tag | `‹tag›`, created when the release is published from the link of the job release-link |
+| Date | ‹YYYY-MM-DD›, the run's creation (UTC) |
 | n | ‹n› (run number ‹r› − VERSION_RUN_OFFSET ‹ro›) |
 | LOGGING | off · on |
 ```
 
 The topic is the only free text; branch names under `diagnostic/` are created only by the maintainers (ruleset
-`diagnostic branches`), and a backtick in it is replaced by `'`.
+`diagnostic branches`), and a backtick in it is replaced by `'`, here and in the release text (§5.6).
 
-## 6. The job `release` (M6–M8, T7)
+### 5.6 The release form link (M7)
+
+`release_form` returns `‹GITHUB_SERVER_URL›/‹GITHUB_REPOSITORY›/releases/new?` followed by these query parameters,
+in this order, each value percent-encoded with `urllib.parse.quote(value, safe="")`:
+
+| Parameter | Value | Source |
+|---|---|---|
+| `tag` | the tag | M7 |
+| `target` | `GITHUB_SHA`, the full 40-character commit | M7 |
+| `title` | the tag | M7 |
+| `prerelease` | `1`, only for a diagnostic build; absent for a release | *proposal*, open point 3.8 |
+| `body` | the release text below | *proposal* |
+
+The release text (*proposal*), with ‹branch› the run's branch with a backtick replaced by `'`:
+
+```
+Prepared by [prepare-play run #‹r›](‹GITHUB_SERVER_URL›/‹GITHUB_REPOSITORY›/actions/runs/‹GITHUB_RUN_ID›) from `‹branch›` at ‹GITHUB_SHA›: versionName `‹versionName›`, versionCode ‹versionCode›.
+A diagnostic build with log messages, for its own testing track only.        ← only for a diagnostic build
+```
+
+The release references the source only (M7): the text names no bundle, and the release carries no asset; GitHub
+adds the source archives itself. The link to the run lets a reader find the run's summary, with the bundle's file
+name and SHA-256, while the run exists.
+
+## 6. The job `release-link` (M6, M7, T7)
 
 ### 6.1 Steps
 
 1. Download `keltkey-play-‹versionName›` into `signed/`.
-2. List every release, drafts included (`contents: write` can see drafts), and fail when one has the tag name, with
-   the message of §4 naming its URL.
-3. Fail unless the artifact holds exactly one bundle (§4); compute its SHA-256, give its file name as the step's
-   output `file`, and write the text of §6.2 to `$RUNNER_TEMP/notes.md`.
-4. `gh release create ‹tag› signed/‹file› --draft --prerelease=‹true for a diagnostic build› --target ‹GITHUB_SHA›
-   --title ‹tag› --notes-file …`. With `--draft`, GitHub creates no tag; publishing creates it at the target. `gh`
-   prints the draft's URL. Then the summary of §6.3.
+2. Fail unless the artifact holds exactly one regular file `*.aab` whose name matches `^[A-Za-z0-9._-]+\.aab$`
+   (§4); compute its SHA-256.
+3. Write the summary of §6.3 with the link `release-form` (§5.6) as `version` gave it.
 
-### 6.2 The release text
+The job has `permissions: {}` and makes no API request; its summary is part of the run and cannot be edited by any
+account.
+
+### 6.2 Why a separate job
+
+M7 requires the bundle's file name and SHA-256 in the run's summary. `version` runs before the bundle exists, so it
+cannot know them. `sign` holds the upload key, and its summary
+comes from the action, which this change touches only in comments (T8). A job without any permission and without
+repository code keeps M6 and `play-release-build` M5 as they are.
+
+### 6.3 The summary
 
 ```
-Prepared by [prepare-play run #‹r›](‹GITHUB_SERVER_URL›/‹GITHUB_REPOSITORY›/actions/runs/‹GITHUB_RUN_ID›) from `‹branch›` at ‹GITHUB_SHA›.
+## Create the release ‹tag›
+
+**[Create the release ‹tag› from this run](‹release-form›)**
+
+GitHub's release form opens filled in: tag `‹tag›` (new), target `‹GITHUB_SHA›`, title. Check that the form shows the
+tag as new, then choose *Publish release* without changing a field. This creates the tag at the run's commit. Then
+download the artifact `keltkey-play-‹versionName›` of this run, unzip it and upload `‹file›` to Google Play.
 
 | | |
 |---|---|
+| Run | prepare-play run #‹r› |
+| Commit | `‹GITHUB_SHA›` |
 | versionName | `‹versionName›` |
 | versionCode | ‹versionCode› |
 | Bundle | `‹file›` |
 | SHA-256 | `‹sha256›` |
 ```
 
-For a diagnostic build one more line follows: "A diagnostic build with log messages, for its own testing track only."
-
-‹branch› is the run's branch (`main` or `diagnostic/‹topic›`); a backtick in it is replaced by `'`, as in §5.5, so
-it cannot end the code span.
-
-### 6.3 The summary
-
-```
-### Draft release ‹tag›
-
-**[Open the draft release ‹tag›](‹url›)**, choose *Edit* and then *Publish release* without changing a field. Then
-download `‹file›` from the release and upload it to Google Play.
-```
+This summary carries everything M7 requires; the heading and the bold link make it the most prominent part of the
+run's summary. No account can edit it: `TECHNICAL.md` says to compare the published release's commit and the
+SHA-256 of the bundle uploaded to Play with it.
 
 ## 7. Moved and touched files (T2, T8)
 
@@ -460,31 +483,34 @@ every test job runs on its pull request.
 The section is rewritten; the paragraph *Before each release* on the pinned lists, the paragraph on tracks and the
 last paragraph on the privacy policy link stay. The new text states:
 
-- **Introduction.** `prepare-play.yml` (spec `prepare-play`) builds, signs and prepares a draft GitHub release for
-  Google Play. You start it by hand under *Actions › prepare-play › Run workflow* on `main` (a release, `LOGGING=off`)
-  or on `diagnostic/‹topic›` (a diagnostic build, `LOGGING=on`); it has no input, and any other branch fails. The
-  table of §3.1, the formulas, the upstream example of §3.1 and the run offset example. "A number" is decimal digits
-  only.
+- **Introduction.** `prepare-play.yml` (spec `prepare-play`) builds and signs the bundle for Google Play and gives a
+  link to create the GitHub release. You start it by hand under *Actions › prepare-play › Run workflow* on `main` (a
+  release, `LOGGING=off`) or on `diagnostic/‹topic›` (a diagnostic build, `LOGGING=on`); it has no input, and any
+  other branch fails. The table of §3.1, the formulas, the upstream example of §3.1 and the run offset example. "A
+  number" is decimal digits only. No job can write to the repository; the release carries no bundle and references
+  the source; the signed bundle is the run's artifact for 30 days.
 - **The two variables**, with what each does, that unset is 0, which values fail, and why they are variables (a fork
   never receives upstream's values). Upstream's `PLAY_VERSION_CODE_OFFSET` is 10000, the `versionCode` of `v0.1.0`.
   Never lower it: Play refuses a `versionCode` it has seen. Raise `VERSION_RUN_OFFSET` to the last run number to start
-  n at 1 again, for example once a year; never set it above the next run number.
+  n at 1 again, for example once a year; never set it above the next run number. After changing a variable, start a
+  new run; a re-run would compute numbers from the new values.
 - **The assumption (play-release-build M4, worded for run order, open point 3.9):** bundles reach Play in run order.
   A release that reaches Play only after a later diagnostic build has a lower `versionCode`, and testers on both
   tracks do not get it.
-- **The jobs:** `version` (what it computes and checks, its summary), `build` and `sign` as today, `release` (the
-  draft, the duplicate check, the summary link). The signed bundle is also the run's artifact for 30 days; the release
-  asset is the lasting record and is public once published.
+- **The jobs:** `version` (what it computes and checks, its summary), `build` and `sign` as today, `release-link` (the
+  link, the file name and the SHA-256).
 - ***One-time setup*:** steps 1, 3, 4 and 5 as today (keystore, ruleset `release tags`, diagnostic branches,
   repository variables) and step 2 with *Deployment branches and tags*: *Selected branches and tags*, the rules
   *Branch* `main` and *Branch* `diagnostic/*`, and no tag rule. Step 5 adds `PLAY_VERSION_CODE_OFFSET` (upstream
-  10000; a new app id may leave it unset) and, optionally, `VERSION_RUN_OFFSET`. The rulesets do not change; the
-  ruleset `release tags` is why only a maintainer can publish a draft (publishing creates the tag).
+  10000; a new app id may leave it unset) and, optionally, `VERSION_RUN_OFFSET`. A new step: turn on release
+  immutability under *Settings › General › Releases* before the first release under `prepare-play` (M8a); upstream
+  did so on 2026-12-22, so `v0.0.1` and `v0.1.0` stay mutable. The rulesets do not change; the ruleset `release
+  tags` is why only a maintainer can publish a release from the link (publishing creates the tag).
 - ***Each release or diagnostic build*:**
   1. For a release, `main`'s `build` is green. For a diagnostic build, the branch `diagnostic/‹topic›` as today,
      with one addition: the run uses `prepare-play.yml`, `version.py` and the action from the branch's tip, so the
-     branch must contain `prepare-play.yml`. Create it from `main` after the merge or from a tag that `prepare-play`
-     created. For a diagnostic build of an older release such as `v0.1.0`, first bring
+     branch must contain `prepare-play.yml`. Create it from `main` after the merge or from a tag created from a
+     `prepare-play` link. For a diagnostic build of an older release such as `v0.1.0`, first bring
      `.github/workflows/prepare-play.yml`, `.github/workflows/prepare-play/` and `.github/actions/sign-bundle/` onto
      the branch through an approved pull request (§3.3).
   2. *Actions › prepare-play › Run workflow*, choose the branch, *Run workflow*.
@@ -492,21 +518,23 @@ last paragraph on the privacy policy link stay. The new text states:
      at `sign`: approve only a run you started yourself (the run's page names who started it) (*proposal*, open
      point 3.2); *Review deployments*, tick `google-play`, *Approve and deploy*, within a day. The comparison page
      step of today is dropped (*proposal*, open point 3.3).
-  4. When `release` has passed, open the link in its summary, choose *Edit*, then *Publish release* without changing
-     a field. Check that the published release shows the run's commit.
-  5. Download the bundle from the release (check its SHA-256 against the release text) and upload it in Play Console
-     as today. Publish a diagnostic build's draft before deleting its branch.
+  4. When `release-link` has passed, open *Create the release ‹tag›* in the run's summary. Check that the form shows
+     the tag as new; then choose *Publish release* without changing a field. Check that the published release shows
+     the run's commit, as in the summary's table. If the run was re-run, use the link of the latest attempt.
+  5. Download the artifact `keltkey-play-‹versionName›` from the same run, unzip it, check that the bundle's SHA-256
+     equals the summary's, and upload it in Play Console as today. Publish a diagnostic build's release before
+     deleting its branch.
 - ***When a run fails*:** every failure of `version` (wrong branch, variable, limit, n, existing tag) builds nothing:
-  fix the cause and start a new run. A re-run gets the same numbers only while both variables are unchanged; after
-  changing a variable, start a new run, because a re-run would compute numbers from the new values. Setup and transient failures: re-run. A rejected
-  or late approval: re-run within 30 days, else a new run. `release` failing on an existing release: use that draft,
-  or delete it and *Re-run failed jobs*. A draft that is not wanted (a wrong commit, a trial): delete it; never
-  publish it, and never upload its bundle. A published release is never deleted. A failed run's number is never
-  reused.
+  fix the cause and start a new run. A re-run gets the same numbers only while both variables are unchanged. Setup
+  and transient failures: re-run. A rejected or late approval: re-run within 30 days, else a new run. `release-link`
+  failing: re-run it. A link that is not wanted (a wrong commit, a trial): leave it unused, and never upload its
+  bundle. A published release is never deleted; with immutability, its tag stays on its commit. A failed run's
+  number is never reused. A bundle needed again after its artifact or run is gone: a new run of the same commit
+  (create `diagnostic/‹topic›` or use `main` at that commit), with new numbers (M8, MAY).
 - ***The first upload*:** as open point 3.7 decides. *Proposal (a):* for a new app id, the first `prepare-play` run
-  on `main` gives the bundle for the Play draft that yields the app signing fingerprints; publish its draft as usual;
-  then the fingerprint pull request as today; then a second run, whose bundle replaces the first in the Play draft.
-  Upstream's first upload is done (`v0.0.1`, `v0.1.0`).
+  on `main` gives the bundle for the Play draft that yields the app signing fingerprints; publish its release from
+  the link as usual; then the fingerprint pull request as today; then a second run, whose bundle replaces the first
+  in the Play draft. Upstream's first upload is done (`v0.0.1`, `v0.1.0`).
 
 ### 9.2 `TECHNICAL.md`, other sections
 
@@ -517,36 +545,36 @@ last paragraph on the privacy policy link stay. The new text states:
   instead of "of `play-release.yml`".
 - The signing table, row *release*: "upload key, by the job `sign` of `prepare-play.yml` (`jarsigner`)".
 - The *CI* paragraph: `prepare-play.yml` is started by hand on `main` or `diagnostic/‹topic›`, in four jobs:
-  `version`, `build`, `sign` in the environment `google-play`, and `release`, which creates the draft release with
-  the signed bundle. The `tests.yml` list gives `play-version` and `play-bundle-check` their new paths, and `sign-bundle`
-  "the job `sign` of `prepare-play.yml`".
+  `version`, `build`, `sign` in the environment `google-play`, and `release-link`, which gives the link to create
+  the GitHub release; no job can write to the repository. The `tests.yml` list gives `play-version` and
+  `play-bundle-check` their new paths, and `sign-bundle` "the job `sign` of `prepare-play.yml`".
 - *Developer and signed builds*, *Release check*: "The workflow `prepare-play.yml` sets the version from the run
   number; …".
-- *Specs* table, after the row of `play-release-build`: `| — | Google Play build started by hand, with a draft
-  release | `prepare-play` |`.
+- *Specs* table, after the row of `play-release-build`: `| — | Google Play build started by hand, with a release
+  link | `prepare-play` |`.
 
 ### 9.3 `TESTS.md`
 
 - Checks 432–440 of §13 after 431, with ⬜ and *Not run yet* and where they run.
-- 392–399 keep their text and status (all are ⬜ *Not run yet* today). Each gets the note "*(play-release.yml was replaced by prepare-play.yml in
-  spec `prepare-play`; see checks 432–440.)*" (keltkey-specs.md: the current state only in general files).
+- 392–399 keep their text and status (all are ⬜ *Not run yet* today). Each gets the note "*(play-release.yml was
+  replaced by prepare-play.yml in spec `prepare-play`; see checks 432–440.)*" (keltkey-specs.md: the current state
+  only in general files).
 - The *Summary* paragraph adds "and 432–440 (the Google Play build started by hand, not run yet; 432 on GitHub before
   the merge, 433–440 by the maintainer after it)", and its entry for 392–399 adds "replaced by 432–440".
 
 ### 9.4 `FORKING.md` and `.env.example`
 
 - `FORKING.md` step 7: a fork that publishes to Google Play creates its upload keystore, the environment
-  `google-play` with the deployment branches `main` and `diagnostic/*`, and the rulesets, as in the release
-  procedure; it needs no variable (`PLAY_VERSION_CODE_OFFSET` and `VERSION_RUN_OFFSET` count as 0 when unset). Without
-  the environment's secrets, a run of `prepare-play` fails in `sign`. The table row *release*: "by the job `sign` of
-  `prepare-play.yml`".
+  `google-play` with the deployment branches `main` and `diagnostic/*`, the rulesets, and turns on release
+  immutability, as in the release procedure; it needs no variable (`PLAY_VERSION_CODE_OFFSET` and
+  `VERSION_RUN_OFFSET` count as 0 when unset). Without the environment's secrets, a run of `prepare-play` fails in
+  `sign`. The table row *release*: "by the job `sign` of `prepare-play.yml`".
 - `.env.example`, *Release version*: "The workflow prepare-play.yml sets them from its run number." instead of "The
   workflow play-release.yml sets them from the release's tag."
 
 ### 9.5 `README.md`
 
-No change. It names no release workflow, and keltkey-docs.md lets it direct users only to Google Play, so it does not
-point to the release assets.
+No change. It names no release workflow, and keltkey-docs.md lets it direct users only to Google Play.
 
 ## 10. Inputs and invariants
 
@@ -557,17 +585,17 @@ point to the release assets.
 | the run number | digits, from GitHub | `version.py` | an unexpected error |
 | the run's `created_at` | `%Y-%m-%dT%H:%M:%SZ` | `version.py` | the run fails in `version` |
 | the tag name | not an existing tag | `version.py` (M5) | the run fails in `version` |
-| the tag name | no release or draft with it | `release` (T7) | `release` fails, nothing created |
+| the signed artifact | exactly one `*.aab` with a plain name | `release-link` (T7) | `release-link` fails, no link |
 | `RELEASE_VERSION_*`, the bundle, the secrets | as today | Gradle, `check-bundle.sh`, the action | as today |
 
 | Invariant | Owner | Why there |
 |---|---|---|
 | The version is never an input (M4) | the workflow text: `workflow_dispatch` without `inputs` | nothing else can add one |
+| No job can write to the repository (M6) | the workflow text (top-level `permissions: {}`, no job with a `write` permission) | the token's permissions are fixed by the file |
 | A run's numbers are unique and stable across re-runs | `version.py`, from GitHub's run number and `created_at` | GitHub owns both values; no state of the repository is involved |
 | Releases build only from `main`, diagnostic builds only from `diagnostic/*`, both without a foreign commit | the rulesets `approval` and `diagnostic branches` (who can change the branches), the environment (which refs get the key), `version.py` (the kind) | the branch's protection decides what its tip can be; the environment keeps the key from any other ref, also for a changed workflow file |
 | Gradle never sees the upload key | the workflow text (only `sign` names the environment and the secrets) | as today |
-| Only `release` can write, and it runs no repository code | the workflow text (permissions; no checkout in `release`) | the write token never meets code the run built or checked out |
-| The tag points to the bundle's commit | `release` (`--target GITHUB_SHA`) and the publishing by the maintainer | the draft carries the target until publishing creates the tag |
+| The tag points to the bundle's commit | the link's `target` (`GITHUB_SHA`), the maintainer publishing without changes, and immutability (M8a) after publishing | the run cannot create the tag; the maintainer does, from the run's link |
 
 ## 11. Error handling
 
@@ -577,20 +605,19 @@ jobs; nothing retries automatically.
 | Operation | Failure | Kind | What the run shows | Recovery |
 |---|---|---|---|---|
 | `version`: ref | another branch or a tag | fatal | §5.4 | start the run on `main` or `diagnostic/‹topic›` |
-| `version`: variable | not digits only | fatal | §5.4, names the variable and value | fix the variable, new run (a re-run would also read the new value, but `TECHNICAL.md` asks for a new run after any change of a variable, §3.3) |
-| `version`: `versionCode` | 0 or below, above 2100000000 | fatal | §5.4 | fix `PLAY_VERSION_CODE_OFFSET` |
-| `version`: n | 0 or below | fatal | §5.4 | lower `VERSION_RUN_OFFSET` |
+| `version`: variable | not digits only | fatal | §5.4, names the variable and value | fix the variable, new run (§3.3) |
+| `version`: `versionCode` | 0 or below, above 2100000000 | fatal | §5.4 | fix `PLAY_VERSION_CODE_OFFSET`, new run |
+| `version`: n | 0 or below | fatal | §5.4 | lower `VERSION_RUN_OFFSET`, new run |
 | `version`: API | HTTP error, network, timeout, bad body | fatal, mostly transient | §5.4 | re-run; if it repeats, report it to the maintainer |
 | `version`: tag | exists | fatal | §5.4 | new run |
 | `version`: anything else | unexpected | fatal | "The version script failed: …", traceback on stderr | re-run; report it |
 | `build`, `sign` | as `play-release-build` §13 | as there | as there | re-run or new run instead of "new release" |
-| `sign`: environment | ref not allowed | the job does not run | GitHub's message | the environment's deployment branches (§9.1 step 2) |
-| `release`: download | artifact missing | fatal | the action's message | *Re-run all jobs* |
-| `release`: duplicate | a release with the tag exists | fatal, nothing created | §4 message with its URL | use it, or delete the draft and re-run `release` |
-| `release`: `gh` | API error, refused, asset upload failed | fatal | `gh`'s message | re-run `release`; a draft left behind is caught by the duplicate check: delete it first |
-| publishing (maintainer) | tag creation refused, target gone | — | GitHub's page | as §3.3 |
+| `sign`: environment | ref not allowed | the job does not run | GitHub's message | the environment's deployment branches (§9.1) |
+| `release-link`: download | artifact missing | fatal | the action's message | *Re-run all jobs* |
+| `release-link`: bundle | not exactly one, or an unexpected name | fatal, no link | the step's `::error::` | report it; `sign` was changed |
+| publishing (maintainer) | tag exists, tag creation refused, target gone | — | GitHub's form | as §3.3; do not publish |
 
-No message prints a token. `gh` reads `GH_TOKEN` from the environment; the runner masks it.
+No message prints a token. No job of this workflow has a write token.
 
 ## 12. Testing
 
@@ -613,12 +640,17 @@ The module is imported with `importlib`; `urlopen` is a stub that records each r
 - **Names and tags (M11, M13):** `created_at` `2027-01-05T23:59:59Z` → `2027.01.05`; release `2027.01.05.7`, tag
   `v2027.01.05.7`; diagnostic `2027.01.05.7-diagnostic`, tag `diagnostic-2027.01.05.7`; n without leading zeros;
   `created_at` in another format, missing or not a string fails.
-- **Re-run (T3):** the same inputs give the same outputs; the date comes only from `created_at` (two calls with
+- **Re-run (M11, T3):** the same inputs give the same outputs; the date comes only from `created_at` (two calls with
   stubs whose answers are equal give equal names, whatever the local clock).
 - **Tag check (M5, T4):** 404 passes; 200 fails naming the tag; 500, a network error and a timeout fail; the URL is
   `‹api›/repos/‹repo›/git/ref/tags/‹tag›`; the run's URL is `‹api›/repos/‹repo›/actions/runs/‹id›`; both carry the
   token only in `Authorization`.
-- **`main`:** the four output lines and the summary for a release and for a diagnostic build; on failure one
+- **Release form (M7, §5.6):** the URL starts with `‹server›/‹repo›/releases/new?`; parsed with
+  `urllib.parse.parse_qs`, it gives `tag` and `title` = the tag, `target` = the full `GITHUB_SHA`, and `body` with the
+  run's link, the branch, the `versionName` and the `versionCode`; `prerelease=1` only for a diagnostic build; a
+  backtick, `&`, `#` and a space in a topic arrive unchanged after decoding (the backtick as `'`); the URL contains no
+  character outside the unreserved set, `%`, `&`, `=`, `?`, `/` and `:`.
+- **`main`:** the five output lines and the summary for a release and for a diagnostic build; on failure one
   `::error::` line, exit 1, nothing in `GITHUB_OUTPUT`; a variable value with a line break gives one escaped line.
 
 ### 12.2 Static checks
@@ -626,30 +658,32 @@ The module is imported with `importlib`; `urlopen` is a stub that records each r
 - `actionlint` as acceptance criterion 3, if available.
 - A Python check with `yaml.safe_load` on `prepare-play.yml`: the triggers are exactly `{workflow_dispatch: None}`
   (no `inputs`); top-level `permissions` `{}`; `version` `{contents: read, actions: read}`, `build` `{contents:
-  read}`, `sign` `{}`, `release` `{contents: write}`; only `sign` has `environment` (`google-play`) and `secrets.`;
-  `release` has no `actions/checkout` and no `$/`; every job has `timeout-minutes`; no `run` contains `${{`; every
-  `run` has at most 5 lines; every `uses:` line ends in `@‹40 hex› # v‹n›` except `uses:
-  $/.github/actions/sign-bundle`; the jobs `build` and `sign` equal those of `main`'s `play-release.yml` apart from
-  the bundle check's path and the comments.
+  read}`, `sign` `{}`, `release-link` `{}`; no permission anywhere is `write`; only `sign` has `environment`
+  (`google-play`) and `secrets.`; `release-link` has no `actions/checkout` and no `$/`; every job has
+  `timeout-minutes`; no `run` contains `${{`; every `run` has at most 5 lines; every `uses:` line ends in
+  `@‹40 hex› # v‹n›` except `uses: $/.github/actions/sign-bundle`; the jobs `build` and `sign` equal those of
+  `main`'s `play-release.yml` apart from the bundle check's path and the comments.
+- The step of `release-link` run locally with Bash on a folder with one, two and no `.aab` files and a file name
+  with a space: one passes and writes the summary of §6.3 with the six rows of M7; the others fail.
 
 ### 12.3 What only GitHub can show
 
-The workflow cannot run before its file is on the default branch (open point 2). The behaviour of `gh release
-create`, the environment's branch rules, the API answers and the publishing are checked by checks 433–440 and the
-facts of §14.
+The workflow cannot run before its file is on the default branch (open point 2). The release form's handling of the
+query parameters, the environment's branch rules, the API answers, the publishing and immutability are checked by
+checks 433–440 and the facts of §14.
 
 ## 13. Manual checks (T12)
 
 | # | Check | Where |
 |---|---|---|
 | 432 | **The pull request's checks:** `tests` passes with `play-version`, `play-bundle-check` and `sign-bundle` run and passed; `prepare-play` is not yet listed under *Actions*. | GitHub, before the merge |
-| 433 | **The settings:** the environment `google-play` allows the branches `main` and `diagnostic/*` and no tag; reviewer and secrets as before; `PLAY_VERSION_CODE_OFFSET` is 10000; `VERSION_RUN_OFFSET` unset or below the next run number; the rulesets unchanged. | the maintainer, after the merge |
-| 434 | **A release run on `main`:** `version` shows `versionCode` 10000 + run number, `‹date›.‹n›`, tag `v‹date›.‹n›`, `LOGGING` off; `build` passes; `sign` waits for the approval and passes; `release` creates a draft with the tag name, target the run's commit, the text of §6.2 and the bundle attached, not a pre-release; the summary links to it. | the maintainer |
-| 435 | **Publishing without editing:** *Edit*, *Publish release*: the tag exists at the run's commit; the asset downloads while logged out and its SHA-256 equals the text; no run of another workflow starts. | the maintainer |
-| 436 | **The Play upload:** Play Console accepts the asset of 435 with its `versionCode` above 10000. | the maintainer |
-| 437 | **A diagnostic run on `diagnostic/‹topic›`:** `‹date›.‹n›-diagnostic`, tag `diagnostic-‹date›.‹n›`, `LOGGING` on; the draft is a pre-release; publishing creates the tag. | the maintainer |
+| 433 | **The settings:** the environment `google-play` allows the branches `main` and `diagnostic/*` and no tag; reviewer and secrets as before; `PLAY_VERSION_CODE_OFFSET` is 10000; `VERSION_RUN_OFFSET` unset or below the next run number; release immutability is on; the rulesets unchanged. | the maintainer, after the merge |
+| 434 | **A release run on `main`:** `version` shows `versionCode` 10000 + run number, `‹date›.‹n›`, tag `v‹date›.‹n›`, `LOGGING` off; `build` passes; `sign` waits for the approval and passes; `release-link`'s summary shows *Create the release ‹tag›* and the run, the commit, the `versionName`, the `versionCode`, the file name and the SHA-256 (M7). | the maintainer |
+| 435 | **Publishing from the link:** the form opens with the tag (new), the target the run's commit, the title and the text of §5.6 (no bundle named), *Set as a pre-release* not ticked; *Publish release* without changing a field creates the tag at the run's commit; the release has no asset apart from GitHub's source archives and shows as immutable; no run of any workflow starts. | the maintainer |
+| 436 | **The Play upload:** the bundle from the run's artifact has the SHA-256 of the summary, and Play Console accepts it with its `versionCode` above 10000. | the maintainer |
+| 437 | **A diagnostic run on `diagnostic/‹topic›`:** `‹date›.‹n›-diagnostic`, tag `diagnostic-‹date›.‹n›`, `LOGGING` on; the form has *Set as a pre-release* ticked; publishing creates the tag. | the maintainer |
 | 438 | **A refused branch:** a run on a branch other than `main` and `diagnostic/*` fails in `version` with the ref named; nothing else runs. | the maintainer or the coding agent |
-| 439 | **A re-run after publishing:** *Re-run all jobs* of 434's run fails in `version` with the tag-exists message. | the maintainer |
+| 439 | **A re-run after publishing:** *Re-run all jobs* of 434's run fails in `version` with the tag-exists message (as open point 3.5 decides). | the maintainer |
 | 440 | **A diagnostic branch without the workflow:** a branch `diagnostic/‹topic›` created from `v0.1.0` is not offered under *Actions › prepare-play › Run workflow*, so no run starts on it. | the maintainer |
 
 ## 14. Facts to verify (T13)
@@ -659,26 +693,26 @@ facts of §14.
 | F1 | A new workflow file starts `github.run_number` at 1; a re-run keeps it | check 434, 439 | stop and ask the maintainer |
 | F2 | `GET actions/runs/‹id›` answers with `actions: read`; `created_at` is the same for every attempt | check 434, 439 | stop and ask (open point 3.4) |
 | F3 | `GET git/ref/tags/‹tag›` answers 404 for a missing tag and 200 for an existing one, with `contents: read` | checks 434, 439 | stop and ask |
-| F4 | `gh release create --draft --target ‹sha›` with a tag that does not exist creates a draft without a tag, attaches the asset and prints the draft's URL, with the job token, under the ruleset `release tags` | check 434 | stop and ask |
-| F5 | `gh api …/releases` lists drafts with `contents: write`, and gh's `--jq` knows `env` | check 434 (and a re-run of `release` once the draft exists) | stop and ask |
+| F4 | GitHub's form `releases/new` fills tag, target (a full commit SHA), title, body and the pre-release box from the query parameters `tag`, `target`, `title`, `body` and `prerelease` | checks 435, 437 | stop and ask |
+| F5 | Publishing from the form creates the tag at the target commit, for a maintainer under the ruleset `release tags` | check 435 | stop and ask |
 | F6 | The environment's branch rule `diagnostic/*` allows `diagnostic/‹topic›` for a `workflow_dispatch` run and refuses other branches | checks 437, 438 | stop and ask |
-| F10 | A `workflow_dispatch` run cannot be started on a branch whose tip has no file of the workflow | check 440 | stop and ask |
-| F7 | Publishing the draft without editing creates the tag at the target commit | check 435 | stop and ask |
-| F8 | `permissions: contents: write` in a job takes effect while the repository's default workflow permissions stay read-only | check 434 | stop and ask |
+| F7 | With release immutability on, a published release's tag cannot be moved or deleted | check 435 (the release shows as immutable) | stop and ask |
+| F8 | A job with `permissions: {}` downloads an artifact of its own run (as `sign` does today) | check 434 | stop and ask |
 | F9 | An unset repository variable reaches `env` as the empty string | check 434 with `VERSION_RUN_OFFSET` unset | stop and ask |
+| F10 | A `workflow_dispatch` run cannot be started on a branch whose tip has no file of the workflow | check 440 | stop and ask |
 
 ## 15. Security notes
 
 - **Who gets the key.** As today, only `sign` names the environment, and GitHub gives its secrets only after the
   required reviewer approves, now only for runs on `main` and `diagnostic/*`. A run on any other branch, with any
   workflow file, cannot use the environment. A pull request run's ref is never one of them.
-- **Who can start a run.** Anyone with *Write* (open point 3.2). Starting a run gives no key and no write token
-  without the approval: `release` needs `sign`.
-- **The write token.** Only `release` has `contents: write`. It runs only the pinned `download-artifact`, `gh`,
-  `sha256sum` and Bash builtins; the tag and names it uses passed `version.py`'s rules. It cannot create a tag:
-  the draft has none, and publishing is the maintainer's (the ruleset `release tags`).
-- **The bundle** reaches `release` from `sign` of the same run over the artifact store; the release text gives its
-  SHA-256, so a later download can be compared. Until it is published, a draft can be edited by any account with
-  *Write* (open point 3.10).
-- **Public assets (M8).** The signed bundle holds no secret; only the Play developer account can upload it to this
-  app. A diagnostic bundle with logging is public too once its draft is published.
+- **Who can start a run.** Anyone with *Write* (open point 3.2). Starting a run gives no key without the approval,
+  and no run gives a write token.
+- **No write token (M6).** No job can write to the repository, so no code of the run, built, checked out or
+  downloaded, can create a release, a tag or an asset. The release and its tag come only from the maintainer
+  publishing the form; the ruleset `release tags` lets only the maintainers create the tag.
+- **The link and its reference.** The link and the table of §6.3 (M7) are in the run's summary, which no account can
+  edit. The form is filled in the maintainer's browser from the link; what is published is what the maintainer sees.
+  Once published, immutability (M8a) keeps the tag on its commit.
+- **The bundle** stays a workflow artifact, visible to accounts that can see the run, for 30 days. The release
+  carries no bundle (M7), so a public download of the signed bundle does not exist.
