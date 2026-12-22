@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests check-bundle.sh (play-release-build T8, design §14.1) in temporary repository roots with a zip as the bundle
 # and a stub aapt2. Run by tests.yml (job play-bundle-check) and by hand:
-# .github/workflows/play-release/check-bundle-test.sh
+# .github/workflows/prepare-play/check-bundle-test.sh
 set -euo pipefail
 export LC_ALL=C
 

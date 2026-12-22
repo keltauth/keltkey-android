@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that the release bundle carries the app id and the version the job version computed (play-release-build
-# T8, R3.7), in the job build of play-release.yml after bundleRelease. Run from the repository root.
+# T8, R3.7), in the job build of prepare-play.yml after bundleRelease. Run from the repository root.
 # Inputs: APPLICATION_ID, RELEASE_VERSION_CODE, RELEASE_VERSION_NAME, ANDROID_HOME, BUILD_TOOLS_VERSION and
 # GITHUB_STEP_SUMMARY. aapt2 does not read a bundle, but it reads a zip of the bundle's
 # base/manifest/AndroidManifest.xml and base/resources.pb as a proto-format APK.
