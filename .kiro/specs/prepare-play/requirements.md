@@ -42,7 +42,8 @@ enforced.
 
 ### Requirement 1: Start (M1, M2, M4)
 
-1. (M1, MAY) The workflow is `prepare-play`, started by hand on a branch; this design gives it no other trigger.
+1. (M1, MAY) The workflow is `prepare-play`, started by hand on a branch. *Proposal (T5):* the workflow has no other
+   trigger.
 2. (M2, MAY) A run on `main` builds a release (`LOGGING=off`); a run on `diagnostic/‹topic›` builds a diagnostic
    build (`LOGGING=on`).
 3. (M4, MUST NOT) The version MUST NOT be an input of the run. *Proposal (T5):* the run has no input at all.
@@ -65,7 +66,7 @@ enforced.
 11. (M13, MAY) A diagnostic build's `versionName` is `‹run date›.n-diagnostic`. The tag is `v‹versionName›` for a
     release (`v2026.12.22.7`) and `diagnostic-‹run date›.n` for a diagnostic build (`diagnostic-2026.12.22.8`).
 12. *Proposal (T3):* a re-run of a run gets the same `versionCode`, `versionName` and tag as the run's first attempt,
-    also on a later day.
+    also on a later day, as long as `PLAY_VERSION_CODE_OFFSET` and `VERSION_RUN_OFFSET` are unchanged.
 13. *Proposal:* every failure of this requirement happens before anything is built, and its message names the
     variable or the value that failed.
 
@@ -114,7 +115,8 @@ enforced.
 ### Requirement 8: Documentation
 
 1. *Proposal:* `TECHNICAL.md` (*Release procedure (Google Play)* with *One-time setup*, *Each release or diagnostic
-   build*, *When a run fails* and *The first upload*, the build table under *Dev and release builds*, the CI and
+   build*, *When a run fails* and *The first upload*, the build table and the paragraph on release builds under
+   *Dev and release builds*, the row *release* of the signing table, the CI and
    `tests.yml` paragraphs, the *Release check* sentence and the *Specs* table), `TESTS.md`, `FORKING.md` and
    `.env.example` describe the new workflow (design §9). The settings the coding agent cannot change are written as
    the maintainer's steps.
@@ -147,7 +149,7 @@ enforced.
    and passed (check 432).
 6. `git diff main --stat` lists only the files of design §2. No file under `app/`, `buildSrc/` or `gradle/` and no
    Gradle file changes, so the Gradle gate is not needed.
-7. After the merge and the maintainer's settings, checks 433–439 (design §13) pass.
+7. After the merge and the maintainer's settings, checks 433–440 (design §13) pass.
 
 ## Out of scope
 
@@ -241,3 +243,13 @@ Before the merge, `prepare-play` cannot run in this repository.
   diagnostic build). With one counter, a later run always gets a higher `versionCode`, so the assumption becomes:
   bundles reach Play in run order. Options: (a) keep M4 with that wording (*proposal*); (b) revise it in another
   way.
+- **3.10 A draft can be changed before it is published (risk).** Any account with *Write*, the coding agent's
+  account included, can edit a draft release: its target commit, its text (the only place of the bundle's SHA-256)
+  and its assets. Publishing an edited draft creates the tag on whatever commit the target names, and the release
+  then records whatever bundle is attached. A swapped bundle must still be signed with the upload key for Play to
+  accept it, for example one from another run. Options: (a) `release` also writes the bundle's SHA-256, its file name
+  and the target commit into its job summary, which no account can edit, and `TECHNICAL.md` says to compare the
+  published release's commit and the SHA-256 of the downloaded asset with the run's summary instead of the release
+  text; (b) accept the risk as it is, together with 3.2, since only maintainers and trusted accounts hold *Write*;
+  (c) another rule of the maintainer's, for example GitHub's immutable releases, which protect a release only after
+  it is published.

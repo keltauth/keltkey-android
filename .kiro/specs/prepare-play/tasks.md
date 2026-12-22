@@ -32,9 +32,9 @@ contains `${{`. The rulesets and the repository's settings are not changed by th
   criteria 4, 6)
 - [ ] 10. **The pull request body** — lists the maintainer's settings (the environment's deployment branches `main`
   and `diagnostic/*`, `PLAY_VERSION_CODE_OFFSET` 10000, `VERSION_RUN_OFFSET` if wanted) in the order of open point 1,
-  and the checks after the merge (433–439). (R8.1)
+  and the checks after the merge (433–440). (R8.1)
 - [ ] 11. **The pull request** — push the branch and open the pull request into `main` with `gh api
   repos/keltauth/keltkey-android/pulls`; do not approve or merge it. Run check 432 and record it in `TESTS.md`. If the
   pull request shows "Commits must have verified signatures", report it and change nothing. (acceptance criterion 5)
-- [ ] 12. **After the merge** — the maintainer's settings and checks 433–439 as open point 2 decides, with their
+- [ ] 12. **After the merge** — the maintainer's settings and checks 433–440 as open point 2 decides, with their
   results in `TESTS.md`. (acceptance criterion 7)
