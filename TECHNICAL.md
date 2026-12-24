@@ -362,7 +362,8 @@ or diagnostic branches.
    ```
 
    In PKCS12 the key password is the passphrase. Back up the file and its passphrase in two places of your own, for
-   example an encrypted offline copy and a password manager; never commit either. If the key is lost, Play Console
+   example an encrypted offline copy and a password manager, or both encrypted to security keys as in [Keeping the
+   upload key encrypted to security keys](#keeping-the-upload-key-encrypted-to-security-keys); never commit either. If the key is lost, Play Console
    lets you request a reset of the upload key; Google keeps the app signing key, but no upload is possible until the
    reset. The upload key must be an RSA key: `sign` signs with `SHA256withRSA`, so the EC key of [Developer
    and signed builds](#developer-and-signed-builds) cannot be used. A separate upload key is recommended; nothing
@@ -395,6 +396,84 @@ or diagnostic branches.
 6. **Turn on release immutability** under *Settings › General › Releases*, before the first release under
    `prepare-play`. A published release's tag can then no longer be moved or deleted. Upstream turned it on on
    2026-12-22; `v0.0.1` and `v0.1.0`, published before, stay mutable.
+
+### Keeping the upload key encrypted to security keys
+
+One way to keep your copy of the upload key: the keystore and its passphrase each encrypted with
+[age](https://github.com/FiloSottile/age) to several FIDO2 security keys, through the plugin
+[age-plugin-fido2-hmac](https://github.com/olastor/age-plugin-fido2-hmac). Each security key can decrypt both files on
+its own, and only after its PIN or fingerprint, so the encrypted files can live in a cloud folder. Neither the
+passphrase nor the plain keystore needs to be stored anywhere else. It works with every FIDO2 key that supports
+`hmac-secret`, also FIDO-only keys, and uses none of the key's passkey slots. The plugin calls itself experimental
+until v1.0.0: keep the exact release you used next to the encrypted files. If every key is lost, Play Console lets you
+request a reset of the upload key.
+
+**Tools** (macOS; on Linux, `age` and `libfido2` from the distribution):
+
+```sh
+brew install age libfido2
+# age-plugin-fido2-hmac: the binary of its release page, in a directory on PATH
+age-plugin-fido2-hmac --version
+```
+
+**One recipient per security key.** Plug in only that key and run `age-plugin-fido2-hmac -g`. Answer *require a PIN for
+decryption* with `y` (the secret depends on this answer) and *separate identity* with `n`, so no identity file is
+needed. Put the printed `age1…` line into `recipients.txt`, one per key, each with a `# ‹name›` comment above it, so
+you know which line is which key. The file holds no secret.
+
+**Change the passphrase and encrypt** (the passphrase stays in shell variables and is written only encrypted):
+
+```sh
+read -rs OLD; export OLD                       # the current passphrase, not echoed
+export NEW=$(openssl rand -base64 32)          # the new passphrase
+cp keltkey-upload.p12 keltkey-upload-new.p12
+keytool -storepasswd -storetype PKCS12 -keystore keltkey-upload-new.p12 -storepass:env OLD -new:env NEW
+keytool -list -v -storetype PKCS12 -keystore keltkey-upload-new.p12 -alias upload -storepass:env NEW \
+  | grep 'SHA256:'                             # must still be the upload certificate
+echo x > /tmp/x.txt && jar cf /tmp/x.jar -C /tmp x.txt
+jarsigner -storetype PKCS12 -keystore keltkey-upload-new.p12 -storepass:env NEW /tmp/x.jar upload \
+  && rm /tmp/x.txt /tmp/x.jar                  # the key itself opens with the new passphrase
+printf '%s' "$NEW" | age -R recipients.txt -o keltkey-upload-pass.age
+age -R recipients.txt -o keltkey-upload.p12.age keltkey-upload-new.p12
+```
+
+The key and the upload certificate stay the same, so Play notices nothing.
+
+**Check each security key on its own** (plug in only that key):
+
+```sh
+age -d -j fido2-hmac keltkey-upload.p12.age | cmp - keltkey-upload-new.p12 && echo keystore ok
+age -d -j fido2-hmac keltkey-upload-pass.age | cmp - <(printf '%s' "$NEW") && echo passphrase ok
+```
+
+**Update the environment secrets** from the encrypted files, so nothing is written in plain:
+
+```sh
+age -d -j fido2-hmac keltkey-upload.p12.age | base64 | tr -d '\n' \
+  | gh secret set PLAY_UPLOAD_KEYSTORE_BASE64 --env google-play -R ‹owner›/‹repo›
+age -d -j fido2-hmac keltkey-upload-pass.age \
+  | gh secret set PLAY_UPLOAD_KEYSTORE_PASSWORD --env google-play -R ‹owner›/‹repo›
+unset OLD NEW
+```
+
+Then start one diagnostic build (see [Each release or diagnostic build](#each-release-or-diagnostic-build)): its
+summary must show the same upload certificate SHA-256. Keep the old keystore and the old passphrase until every
+security key you intend to use decrypts both new files; then delete the plain keystores and the old passphrase.
+
+**Add a security key later.** Create its recipient as above and add it to `recipients.txt`. With any key that is
+already a recipient plugged in, encrypt both files again; the plain content goes through the pipe only:
+
+```sh
+age -d -j fido2-hmac keltkey-upload.p12.age  | age -R recipients.txt -o keltkey-upload.p12.age.new
+age -d -j fido2-hmac keltkey-upload-pass.age | age -R recipients.txt -o keltkey-upload-pass.age.new
+```
+
+Check the new files with the new key and with one of the old keys on its own (`.age.new` in place of `.age` in the
+check above), then replace the old files with them.
+
+**Remove a security key** the same way, after deleting its line from `recipients.txt`. Copies of the old files, for
+example in the cloud folder's version history, can still be decrypted with the removed key. If it was lost or stolen,
+change the passphrase again as above and update the environment secrets.
 
 **Before each release:** check that the pinned lists are current: the last run of the workflow *update-pinned-lists*
 is green and no branch `list-update/pinned-lists` waits. Otherwise merge its pull request first (see [Updating the
