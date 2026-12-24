@@ -422,6 +422,9 @@ export PATH="$(go env GOPATH)/bin:$PATH"     # age finds the plugin on PATH
 age-plugin-fido2-hmac --version
 ```
 
+Never set `AGEDEBUG=plugin` while doing this: age then copies everything it exchanges with the plugin to stderr,
+including the security key's PIN in clear.
+
 **One recipient per security key.** Plug in only that key and run `age-plugin-fido2-hmac -g`. Answer *require a PIN for
 decryption* with `y` (the secret depends on this answer) and *separate identity* with `n`, so no identity file is
 needed. Put the printed `age1…` line into `recipients.txt`, one per key, each with a `# ‹name›` comment above it, so
