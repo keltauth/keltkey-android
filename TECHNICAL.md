@@ -405,15 +405,19 @@ One way to keep your copy of the upload key: the keystore and its passphrase eac
 its own, and only after its PIN or fingerprint, so the encrypted files can live in a cloud folder. Neither the
 passphrase nor the plain keystore needs to be stored anywhere else. It works with every FIDO2 key that supports
 `hmac-secret`, also FIDO-only keys, and uses none of the key's passkey slots. The plugin calls itself experimental
-until v1.0.0: note the exact version you used next to the encrypted files, and keep that binary there too. If every key is lost, Play Console lets you
+until v1.0.0: note the exact version you used next to the encrypted files, and keep that binary there too (built as above, it needs Homebrew's `libfido2` to run). If every key is lost, Play Console lets you
 request a reset of the upload key.
 
 **Tools** (macOS; on Linux, `age` and `libfido2` from the distribution):
 
 ```sh
-brew install age libfido2 go
-# age-plugin-fido2-hmac is not in Homebrew, and recent releases have no macOS binary: build it
-go install github.com/olastor/age-plugin-fido2-hmac/cmd/age-plugin-fido2-hmac@‹version›
+brew install age libfido2 libcbor openssl@3 go
+# age-plugin-fido2-hmac is not in Homebrew, and recent releases have no macOS binary: build it.
+# The default static link fails on Apple Silicon (its bundled libcbor is too old for Homebrew's
+# libfido2), so link against Homebrew's shared libraries with the tag `dynamic`.
+export CGO_CFLAGS="-I$(brew --prefix libfido2)/include -I$(brew --prefix openssl@3)/include"
+export CGO_LDFLAGS="-L$(brew --prefix libfido2)/lib"
+go install -tags dynamic github.com/olastor/age-plugin-fido2-hmac/cmd/age-plugin-fido2-hmac@‹version›
 export PATH="$(go env GOPATH)/bin:$PATH"     # age finds the plugin on PATH
 age-plugin-fido2-hmac --version
 ```
