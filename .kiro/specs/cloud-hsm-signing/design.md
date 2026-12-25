@@ -3,7 +3,7 @@
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [prepare-play design](../prepare-play/design.md) · [play-release-build design](../play-release-build/design.md)
 
 **Citation style.** This spec's maintainer decisions are **M1–M31**, its proposals (technical decisions the
-maintainer has not confirmed) **T1–T16**. Decisions of earlier specs are always qualified with their spec folder
+maintainer has not confirmed) **T1–T17**. Decisions of earlier specs are always qualified with their spec folder
 name. In the workflow, the scripts, the configuration and the comments of this change, the first citation in a
 comment is qualified (`cloud-hsm-signing M22`), and so is any citation of this spec that follows a citation of
 another spec in the same comment.
@@ -13,8 +13,8 @@ another spec in the same comment.
 ### Maintainer decisions
 
 A MAY is a decision the maintainer stated or confirmed without a keyword; this design follows it, and it binds no
-later change. A MUST or MUST NOT is checked strictly. The maintainer gave M9 and M11 the strength MUST; M8 applies
-the decisions of `prepare-play` to the HSM workflow with their own strength.
+later change. A MUST or MUST NOT is checked strictly. The maintainer gave M9 the strength MUST, and M11 MUST where it says
+so.
 
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
@@ -25,14 +25,14 @@ the decisions of `prepare-play` to the HSM workflow with their own strength.
 | M5 | MAY | **Manual step by the maintainer: Google Play exchanges the upload key through an upload key reset, reason "migration to HSM".** | — |
 | M6 | MAY | **Forks should also be able to use the HSM path;** a minimal infrastructure-as-code project goes into this repository. The HSM key costs about as much as the DNS domain, which a publishing fork needs anyway. | — |
 | M7 | MAY | **A fork that does not publish, and only runs the app on the forker's own device, can use the dev build, if the forker consciously decides so.** Such a fork can use an unregistered DNS domain, and it does not need the HSM. `FORKING.md` says so at the top and in step 1, recommends a name that can never be registered (for example under `.internal`), and says that such a fork's proof-of-possession check fails and that the forker may merge anyway. | — |
-| M8 | MAY | **The current signing path keeps working during the changeover: the current signing workflow is duplicated, the HSM adjustments are applied to the copy, and the old workflow continues to work unchanged.** The decisions of `prepare-play` apply to the copy with their strength, except where this log overrules them. | — |
+| M8 | MAY | **The current signing path keeps working during the changeover: the current signing workflow is duplicated, the HSM adjustments are applied to the copy, and the old workflow continues to work unchanged.** | — |
 | M9 | MUST | **`prepare-play.yml`, `.github/workflows/prepare-play/` and `.github/actions/sign-bundle/` MUST stay byte for byte unchanged.** | — |
 | M10 | MAY | **The configuration is plain HCL that both OpenTofu and Terraform accept;** CI checks it with OpenTofu; `TECHNICAL.md` gives the commands for both tools and says that only OpenTofu is tested by CI. The design decides how the provider lock file is handled (T10). | — |
-| M11 | MUST | **The state MUST be kept in a Cloud Storage bucket in the same project.** The design MUST solve the bootstrap, the bucket MUST be private, with uniform bucket-level access and object versioning, and the steps for a fork MUST be documented. | — |
+| M11 | MAY; MUST where stated | **The state is kept in a Cloud Storage bucket in the same project, not in a local file.** The design MUST solve the bootstrap (the bucket has to exist before the state can move there); the bucket MUST be private, with uniform bucket-level access and object versioning; the steps for a fork MUST be documented. | — |
 | M12 | MAY | **The maintainer creates the Google Cloud project and links billing in the console;** the configuration creates everything inside the project. | — |
-| M13 | MAY | **The location is an input of the configuration with no default; upstream uses the multi-region `europe`.** Cloud HSM is available there (§14). | — |
+| M13 | MAY | **The location is an input of the configuration with no default; upstream uses the multi-region `europe`.** | — |
 | M14 | MAY | **The configuration lies in `infra/play-signing/`,** documented in `TECHNICAL.md`. | — |
-| M15 | MAY | **The key's algorithm is `RSA_SIGN_PKCS1_4096_SHA256`;** a quantum-safe variant only if it is already usable today for this purpose (it is not, §14). The configuration protects the key against accidental deletion. | — |
+| M15 | MAY | **The key's algorithm is `RSA_SIGN_PKCS1_4096_SHA256`;** a quantum-safe variant only if it is already usable today for this purpose; the design states what it verified about this (§14 item 7). The configuration protects the key against accidental deletion. | — |
 | M16 | MAY | **The signing right is granted directly to the federated identity; no service account exists.** A service account would be used only if Google's PKCS #11 library does not work with such credentials, and then only after asking the maintainer. | — |
 | M17 | MAY | **The configuration grants the signing right to the federated identity only and to no person;** `TECHNICAL.md` says so. | — |
 | M18 | MAY | **Only the HSM workflow's job `sign` gets `id-token: write`;** every other job keeps its permissions. prepare-play M6 (MUST) applies to the HSM workflow as "no job has write access to the repository". | **play-release-build M20**, for the HSM workflow, as far as `sign` has `permissions: {}`; **prepare-play design §12.2**, for the HSM workflow, as far as no permission may be `write` |
@@ -55,7 +55,7 @@ the decisions of `prepare-play` to the HSM workflow with their own strength.
 | # | Decision | Overrules | Where |
 |---|---|---|---|
 | T1 | **Jobs and modes:** the HSM workflow has the old workflow's four jobs and one boolean input `certificate` (default off). Off: `version`, `build`, `sign`, `release-link` as in the old workflow. On: only `sign` runs, in certificate mode. | **prepare-play T1**, for the HSM workflow, as far as every job always runs | §4 |
-| T2 | **`version.py` of the HSM workflow** is the old script plus the run base `PLAY_HSM_RUN_BASE` (repository variable; empty is 0, otherwise digits only), the check of the old workflow's latest run number and the name `prepare-play-hsm` in its texts. | — | §5 |
+| T2 | **`version.py` of the HSM workflow** is the old script plus the run base `PLAY_UPLOAD_HSM_RUN_BASE` (repository variable; empty is 0, otherwise digits only), the check of the old workflow's latest run number and the name `prepare-play-hsm` in its texts. | — | §5 |
 | T3 | **`check-bundle.sh` and its test are copied** to `.github/workflows/prepare-play-hsm/` (comments only differ), because a workflow's scripts lie in its own folder and the old folder must not change (M9). | — | §2 |
 | T4 | **The action `sign-bundle-hsm`** has two modes, `bundle` and `certificate`. In `bundle` mode it downloads `libkmsp11`, checks its SHA-256, writes the library's configuration with the upload certificate, checks that the PKCS #11 key store holds exactly one key with exactly that certificate, signs with `jarsigner` and checks the result as `sign-bundle` does. | **play-release-build T10–T12**, for the HSM workflow (tool calls and keystore file) | §7 |
 | T5 | **`libkmsp11` 1.9** (`libkmsp11-1.9-linux-amd64.tar.gz`, SHA-256 `5397f965073cd5d1e2c43e5148f102f31a7c835902f97eb41c7c9c0f1b876a40`) from Google's GitHub release `pkcs11-v1.9`. | — | §7.3 |
@@ -63,19 +63,21 @@ the decisions of `prepare-play` to the HSM workflow with their own strength.
 | T7 | **The environment's variables:** `PLAY_UPLOAD_HSM_PROVIDER`, `PLAY_UPLOAD_HSM_KEY_RING`, `PLAY_UPLOAD_HSM_KEY`, `PLAY_UPLOAD_HSM_CERTIFICATE`. | — | §4.3 |
 | T8 | **The configuration's resources:** the APIs, the state bucket, a key ring with one HSM key, a Workload Identity pool and GitHub provider with the attribute condition of M3, a custom role with exactly the four permissions the library and certificate mode need, bound on the key ring to the federated identity, and the KMS audit log configuration. | — | §6 |
 | T9 | **The bootstrap of the state bucket** uses an override file with a local backend for the first `apply`, then `init -migrate-state` into the bucket that apply created. | — | §6.4 |
-| T10 | **The lock file** `.terraform.lock.hcl` is OpenTofu's, committed, with hashes for `linux_amd64`, `darwin_amd64`, `darwin_arm64` and `windows_amd64`. Terraform adds its own entry locally; that change is not committed. | — | §6.5 |
+| T10 | **The lock file** `.terraform.lock.hcl` is OpenTofu's, committed, with hashes for `linux_amd64`, `darwin_amd64`, `darwin_arm64` and `windows_amd64`. Terraform's `init` changes it locally to its own entry; that change is not committed. | — | §6.5 |
 | T11 | **Pins:** `google-github-actions/auth` v3.1.0 at `9f7340860df7cdfaba9f643d21e26ff0024a5e77`; `opentofu/setup-opentofu` v2.0.2 at `a1320f892987e89d278cc92dc5adc984fb93aca4` with OpenTofu 1.13.13; the provider `hashicorp/google` `~> 8.12`. | — | §4, §6, §8 |
-| T12 | **Documentation** as §9. | — | §9 |
+| T12 | **Documentation** as §9. | **prepare-play M20**, as far as *The first upload* of a new app id uses `prepare-play` runs | §9 |
 | T13 | **Tests** as §12, in the jobs `play-hsm-version`, `play-hsm-bundle-check`, `sign-bundle-hsm` and `play-signing-infra` of `tests.yml`. | — | §8, §12 |
 | T14 | **Manual checks** are `TESTS.md` checks 442–452. | — | §13 |
 | T15 | **Facts** as §14. | — | §14 |
 | T16 | **Messages and summaries** as §5.3, §7.6 and §11. | — | §5, §7, §11 |
+| T17 | **The copy keeps every `prepare-play` decision with its strength, unless this log overrules it.** | — | §4, §5 |
 
 ### Decisions of earlier specs this spec revises
 
 All revisions apply to the HSM workflow only; the old workflow keeps every decision of `play-release-build` and
 `prepare-play` (M9). Revised: play-release-build M6 (by M4), M15 (by M1), M16 (by M19, M20), M20 (by M18) and T10–T12
-(by T4); prepare-play M9 and M12 (by M22), T1 (by T1), T5 (by M24) and the static check of its design §12.2 (by M18).
+(by T4); prepare-play M9 and M12 (by M22), M20 (by T12), T1 (by T1), T5 (by M24) and the static check of its design §12.2
+(by M18).
 
 ## 1. Overview
 
@@ -120,7 +122,7 @@ No change to Gradle, `buildSrc`, the app or any dependency of the build.
 | `.github/workflows/prepare-play-hsm/version.py`, `version-test.py` | new: copies of the old files, changed per §5 and §12.1 (mode `755`) |
 | `.github/workflows/prepare-play-hsm/check-bundle.sh`, `check-bundle-test.sh` | new: copies, comments and usage line only (T3; mode `755`) |
 | `.github/actions/sign-bundle-hsm/action.yml`, `sign-bundle-hsm.mjs`, `post.mjs`, `sign-bundle-hsm.test.mjs` | new (§7, §12.3) |
-| `infra/play-signing/versions.tf`, `backend.tf`, `variables.tf`, `main.tf`, `outputs.tf`, `terraform.tfvars.example`, `.terraform.lock.hcl` | new (§6) |
+| `infra/play-signing/versions.tf`, `providers.tf`, `backend.tf`, `variables.tf`, `main.tf`, `outputs.tf`, `terraform.tfvars.example`, `.terraform.lock.hcl` | new (§6) |
 | `.github/workflows/tests.yml`, `.github/workflows/tests/changes.sh` | four new jobs and blocks (§8) |
 | `.gitignore` | the configuration's local files (§6.6) |
 | `TECHNICAL.md`, `FORKING.md`, `TESTS.md` | §9 |
@@ -144,8 +146,12 @@ Unchanged (M9): `prepare-play.yml`, `.github/workflows/prepare-play/`, `.github/
 5. The old workflow's `sign` runs in the same environment but has `permissions: {}`, so it cannot request a token,
    and the condition on `job_workflow_ref` refuses its token even if a later change gave it one.
 
-Owner. The project's owner can grant himself any role, so the configuration's restriction keeps the key from being
-used by mistake, not from the owner. Whether the basic role *Owner* alone can call `asymmetricSign` is check 445.
+Owner. The configuration grants the signing right to no person, but the project's owner can still sign: the basic
+role *Owner* includes `cloudkms.cryptoKeyVersions.useToSign` and `viewPublicKey` on every key of the project, and
+`cloudkms.keyRings.setIamPolicy`, so he can also grant the right to anyone (§14 item 11). The basic role *Editor*
+does not include `useToSign`. Each signature by the owner is in the audit log like the workflow's (M29). The
+restriction of this section therefore keeps the key from every GitHub job but the HSM workflow's `sign`, not from the
+owner, whose account is the hardened one of M2. Check 445 confirms it against the real project.
 
 ## 4. The workflow `.github/workflows/prepare-play-hsm.yml` (M8, M18, M21, M24, T1, T7)
 
@@ -164,7 +170,7 @@ permissions: {}
 
 | Job | `if` | Permissions | As the old workflow, except |
 |---|---|---|---|
-| `version` | `${{ !inputs.certificate }}` | `contents: read`, `actions: read` | runs `.github/workflows/prepare-play-hsm/version.py` with `PLAY_HSM_RUN_BASE` in its environment |
+| `version` | `${{ !inputs.certificate }}` | `contents: read`, `actions: read` | runs `.github/workflows/prepare-play-hsm/version.py` with `PLAY_UPLOAD_HSM_RUN_BASE` in its environment |
 | `build` | `${{ !inputs.certificate }}` | `contents: read` | runs `.github/workflows/prepare-play-hsm/check-bundle.sh` |
 | `sign` | `${{ !cancelled() && (inputs.certificate \|\| (needs.version.result == 'success' && needs.build.result == 'success')) }}` | `id-token: write` | §4.2; `timeout-minutes: 15` |
 | `release-link` | `${{ !inputs.certificate }}` (and by default only after `sign` succeeded) | `{}` | the summary's table names `prepare-play-hsm run #‹r›` |
@@ -185,10 +191,11 @@ Steps, in order:
    TECHNICAL.md, Signing with the Cloud HSM key.` unless it matches
    `^projects/[0-9]{1,20}/locations/global/workloadIdentityPools/[a-z0-9-]{4,32}/providers/[a-z0-9-]{4,32}$`.
 3. **`google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0`**, `id: auth`, with
-   `workload_identity_provider: ${{ vars.PLAY_UPLOAD_HSM_PROVIDER }}` and the defaults otherwise (no
-   `service_account`, `create_credentials_file: true`, `export_environment_variables: true`,
-   `cleanup_credentials: true`). It writes the credentials file, sets `GOOGLE_APPLICATION_CREDENTIALS` for the later
-   steps and removes the file in its post step.
+   `workload_identity_provider: ${{ vars.PLAY_UPLOAD_HSM_PROVIDER }}`, `create_credentials_file:
+   ${{ !inputs.certificate }}`, `export_environment_variables: ${{ !inputs.certificate }}` and the defaults
+   otherwise (no `service_account`, `cleanup_credentials: true`). In bundle mode it writes the credentials file, sets
+   `GOOGLE_APPLICATION_CREDENTIALS` for the later steps and removes the file in its post step. In certificate mode it
+   writes no file; the action uses only its output `auth_token`, which `auth` always sets.
 4. **`$/.github/actions/sign-bundle-hsm`** with:
    `MODE` (`certificate` or `bundle`, from an expression on `inputs.certificate`), `APPLICATION_ID`,
    `VERSION_CODE`, `VERSION_NAME` (from `version`; empty in certificate mode), `KEY_RING:
@@ -209,29 +216,31 @@ No checkout, no Gradle, no cache, no `setup-java`: `jarsigner` and `keytool` are
 | `PLAY_UPLOAD_HSM_KEY_RING` | variable of the environment | output `key_ring` (`projects/‹id›/locations/‹location›/keyRings/‹ring›`) |
 | `PLAY_UPLOAD_HSM_KEY` | variable of the environment | output `key` (the key's id, for example `upload`) |
 | `PLAY_UPLOAD_HSM_CERTIFICATE` | variable of the environment | the PEM from the certificate-mode run (§7.5) |
-| `PLAY_HSM_RUN_BASE` | repository variable (job `version` has no environment) | above every run number the old workflow reaches; upstream for example 1000 |
+| `PLAY_UPLOAD_HSM_RUN_BASE` | repository variable (job `version` has no environment) | above every run number the old workflow reaches; upstream for example 1000 |
 
-None is secret. Environment variables, unlike repository variables, reach only jobs in the environment.
+None is secret. Environment variables, unlike repository variables, reach only jobs in the environment. The run
+base belongs to the family `PLAY_UPLOAD_HSM_*` (M25) although it is a repository variable, because only the HSM
+workflow reads it.
 
 ## 5. `version.py` of the HSM workflow (M22, M23, T2)
 
 The copy keeps every function and rule of the old script (prepare-play §5) and changes:
 
-1. **Run base.** `PLAY_HSM_RUN_BASE` is read with the old `offset()` rules (empty is 0; otherwise `[0-9]+`, else
+1. **Run base.** `PLAY_UPLOAD_HSM_RUN_BASE` is read with the old `offset()` rules (empty is 0; otherwise `[0-9]+`, else
    fails naming the variable). `count = run base + run number`. `versionCode = code offset + count` (same limits
-   and messages, the message naming both parts: `(PLAY_VERSION_CODE_OFFSET ‹o› + PLAY_HSM_RUN_BASE ‹b› + run number
+   and messages, the message naming both parts: `(PLAY_VERSION_CODE_OFFSET ‹o› + PLAY_UPLOAD_HSM_RUN_BASE ‹b› + run number
    ‹r›)`), `n = count − VERSION_RUN_OFFSET` (must be 1 or more).
 2. **The old workflow's runs.** Before the tag check:
    `GET ‹api›/repos/‹repository›/actions/workflows/prepare-play.yml/runs?per_page=1` with the job's token. 200: the
    first run's `run_number` (0 when `workflow_runs` is empty); 404: 0 (the file does not exist, for example in a fork
    that removed it); anything else, or a body without an integer `run_number`, fails ("Could not read the runs of
    prepare-play.yml: …"). When that number is ≥ the run base the run fails:
-   `prepare-play.yml has reached run #‹r›, which is not below PLAY_HSM_RUN_BASE ‹b›, so the versions of the two
-   workflows could repeat. Set PLAY_HSM_RUN_BASE above ‹r› (with room for the changeover). See TECHNICAL.md,
+   `prepare-play.yml has reached run #‹r›, which is not below PLAY_UPLOAD_HSM_RUN_BASE ‹b›, so the versions of the two
+   workflows could repeat. Set PLAY_UPLOAD_HSM_RUN_BASE above ‹r› (with room for the changeover). See TECHNICAL.md,
    Changeover.` The runs are listed newest first, so the first run has the highest number.
 3. **Texts.** "prepare-play" becomes "prepare-play-hsm" in the error messages (the ref check), the release form's
    body (`Prepared by [prepare-play-hsm run #‹r›](…)`), the `User-Agent` and the docstring. The summary gets a row
-   `| Run base | ‹b› (PLAY_HSM_RUN_BASE) |`, and its rows *versionCode* and *n* name the base.
+   `| Run base | ‹b› (PLAY_UPLOAD_HSM_RUN_BASE) |`, and its rows *versionCode* and *n* name the base.
 
 Everything else (kinds, the date, the tag names, the tag check, the outputs, failures without an output) is
 unchanged. The job's `actions: read` covers the new request.
@@ -253,19 +262,20 @@ workflows' numbers; `TECHNICAL.md` says not to.
 | `location` | string | — (upstream `europe`) | non-empty, `^[a-z0-9-]+$` |
 | `state_bucket` | string | — | Cloud Storage bucket name, `^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$` (globally unique; upstream for example `‹project_id›-tfstate`) |
 | `state_bucket_location` | string | — (upstream `EU`) | non-empty |
-| `github_repository` | string | — | `owner/name`, `^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$` |
+| `github_repository` | string | — | `owner/name`, `^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$`, exactly as `gh api repos/‹owner›/‹name› --jq .full_name` prints it: the condition compares it with `job_workflow_ref` case-sensitively, so another case refuses every token |
 | `github_repository_id` | string | — | digits only (`gh api repos/‹owner›/‹name› --jq .id`) |
 | `key_ring` | string | `play-signing` | `^[A-Za-z0-9_-]{1,63}$` |
 | `key` | string | `upload` | as `key_ring` |
 | `pool_id` | string | `github` | `^[a-z0-9-]{4,32}$` |
+| `provider_id` | string | `github-actions` | `^[a-z0-9-]{4,32}$` |
 
 Values are set in a local, uncommitted `terraform.tfvars` (both tools read it); `terraform.tfvars.example` shows the
 fields with placeholders and upstream's location.
 
 ### 6.2 Resources (`main.tf`)
 
-- `google_project_service` for `cloudkms.googleapis.com`, `iam.googleapis.com`, `sts.googleapis.com` and
-  `storage.googleapis.com`, each with `disable_on_destroy = false`. `iamcredentials.googleapis.com` is not enabled:
+- `google_project_service` for `cloudresourcemanager.googleapis.com`, `cloudkms.googleapis.com`,
+  `iam.googleapis.com`, `sts.googleapis.com` and `storage.googleapis.com`, each with `disable_on_destroy = false`. `iamcredentials.googleapis.com` is not enabled:
   without a service account nothing is impersonated.
 - `google_storage_bucket.state`: `location = var.state_bucket_location`, `uniform_bucket_level_access = true`,
   `public_access_prevention = "enforced"`, `versioning { enabled = true }`, `force_destroy = false`, a lifecycle rule
@@ -276,8 +286,8 @@ fields with placeholders and upstream's location.
   "RSA_SIGN_PKCS1_4096_SHA256", protection_level = "HSM" }`, `destroy_scheduled_duration = "2592000s"` (30 days),
   `lifecycle { prevent_destroy = true }` (M15). No rotation (asymmetric keys do not rotate). Cloud KMS keys are never
   exportable; an HSM key's material never leaves the HSM.
-- `google_iam_workload_identity_pool.github` and `google_iam_workload_identity_pool_provider.github`:
-  issuer `https://token.actions.githubusercontent.com`, attribute mapping `google.subject = assertion.sub`,
+- `google_iam_workload_identity_pool.github` (id `var.pool_id`) and
+  `google_iam_workload_identity_pool_provider.github` (id `var.provider_id`): issuer `https://token.actions.githubusercontent.com`, attribute mapping `google.subject = assertion.sub`,
   `attribute.repository_id = assertion.repository_id`, `attribute.environment = assertion.environment`,
   `attribute.job_workflow_ref = assertion.job_workflow_ref`, `attribute.ref = assertion.ref`, and the condition
 
@@ -295,7 +305,8 @@ fields with placeholders and upstream's location.
 - `google_project_iam_audit_config.kms`: service `cloudkms.googleapis.com`, log types `DATA_READ` and `DATA_WRITE`
   (M29).
 
-Resources that need an API `depends_on` its `google_project_service`.
+Resources that need an API `depends_on` its `google_project_service`; `google_project_iam_custom_role.signer` and
+`google_project_iam_audit_config.kms` `depends_on` the one for `cloudresourcemanager.googleapis.com`.
 
 ### 6.3 Outputs (`outputs.tf`)
 
@@ -308,13 +319,17 @@ Resources that need an API `depends_on` its `google_project_service`.
 (`-backend-config=bucket=‹state_bucket›`), so a fork needs no code change. The bootstrap, documented in
 `TECHNICAL.md` for upstream and forks:
 
-1. `gcloud auth application-default login` with the maintainer's account (the project's owner).
+1. `gcloud auth application-default login` with the maintainer's account (the project's owner), then
+   `gcloud auth application-default set-quota-project ‹project_id›` and `gcloud services enable
+   serviceusage.googleapis.com cloudresourcemanager.googleapis.com --project ‹project_id›`, so that the provider's
+   calls are billed to the project and its first calls find these two APIs on.
 2. Write `backend_override.tf` with `terraform { backend "local" {} }` (gitignored, §6.6). Override files replace the
    backend block in both tools.
 3. `tofu init` (or `terraform init`), then `tofu apply`: creates everything, the bucket included, with a local
    state.
 4. Delete `backend_override.tf`, then `tofu init -migrate-state -backend-config=bucket=‹state_bucket›`: the state
-   moves into the bucket; answer *yes*. Delete the local `terraform.tfstate*`.
+   moves into the bucket; answer *yes*. Delete the local `terraform.tfstate*`. The local state of step 3 exists
+   only until this step.
 5. Later changes: `tofu init -backend-config=bucket=‹state_bucket›` and `tofu apply`.
 
 Failure in step 3 (for example a missing billing link): fix and run `apply` again; the local state keeps what was
@@ -324,12 +339,14 @@ created. Failure in step 4: the local state is still there; run step 4 again.
 
 `.terraform.lock.hcl` is committed with OpenTofu's entry for `registry.opentofu.org/hashicorp/google`, created with
 `tofu providers lock -platform=linux_amd64 -platform=darwin_amd64 -platform=darwin_arm64 -platform=windows_amd64`.
-The two tools record different registry addresses; Terraform's `init` adds an entry for
-`registry.terraform.io/hashicorp/google` to the file locally. `TECHNICAL.md` says not to commit that change. CI runs
+The two tools record different registry addresses; Terraform's `init` changes the file to its own entry for
+`registry.terraform.io/hashicorp/google`. `TECHNICAL.md` says not to commit that change (`git restore
+.terraform.lock.hcl`). CI runs
 `tofu init -backend=false -lockfile=readonly`, so a lock file that does not match fails the job.
 
 `versions.tf`: `required_version = ">= 1.10.0"` (both tools are 1.x), `google = { source = "hashicorp/google",
-version = "~> 8.12" }`.
+version = "~> 8.12" }`. `providers.tf`: `provider "google" { project = var.project_id }`, so every resource lies in
+the project without its own `project` argument.
 
 ### 6.6 `.gitignore`
 
@@ -361,7 +378,7 @@ an injectable `fetch`, so the tests need no network.
 | `APPLICATION_ID`, `VERSION_CODE`, `VERSION_NAME` | bundle | as `sign-bundle` (app id pattern, 1–2100000000, version name pattern) |
 | `KEY_RING` | both | `^projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z0-9-]+/keyRings/[A-Za-z0-9_-]{1,63}$`; message names `PLAY_UPLOAD_HSM_KEY_RING` |
 | `KEY` | both | `^[A-Za-z0-9_-]{1,63}$`; names `PLAY_UPLOAD_HSM_KEY` |
-| `CERTIFICATE` | bundle: required; certificate: optional | exactly one PEM certificate block, parsed by `X509Certificate`, an RSA public key of 4096 bits; names `PLAY_UPLOAD_HSM_CERTIFICATE` and, when empty, says to run certificate mode first |
+| `CERTIFICATE` | bundle: required; certificate: optional | exactly one PEM certificate block, parsed by `X509Certificate`, an RSA public key of 4096 bits; names `PLAY_UPLOAD_HSM_CERTIFICATE` and, when empty, says to run certificate mode first. When not empty, the rule applies in both modes; in certificate mode a malformed value fails with the rule's message and creates nothing |
 | `DEVELOPER_NAME` | certificate | not blank; the CN `‹DEVELOPER_NAME› upload key (Cloud HSM)` at most 64 characters (X.520's limit) |
 | `AUTH_TOKEN` | certificate | not blank |
 | env `GOOGLE_APPLICATION_CREDENTIALS` | bundle | names an existing file; else "No Google credentials: the step google-github-actions/auth did not run." |
@@ -386,7 +403,7 @@ shell.
    fixed dummy). SunPKCS11 lists a private key only with a matching certificate, and the library exposes the given
    certificate only alongside the key whose public key it matches. Exactly one entry, aliased `‹KEY›`, whose
    certificate's SHA-256 equals the configured certificate's, else: "The HSM key ‹KEY› in ‹KEY_RING› does not match
-   PLAY_UPLOAD_HSM_CERTIFICATE, or the key ring holds more than one key version." A failed `keytool` prints its
+   PLAY_UPLOAD_HSM_CERTIFICATE." A failed `keytool` prints its
    output (it holds no secret) and "Could not reach the HSM key; check the settings PLAY_UPLOAD_HSM_* and the
    configuration's permissions."
 5. **Sign.** `jarsigner -keystore NONE -storetype PKCS11 -addprovider SunPKCS11 -providerArg ‹cfg› -storepass:env
@@ -405,7 +422,8 @@ keeps `GOOGLE_APPLICATION_CREDENTIALS`.
 exposes it with the key version's `CKA_ID` and the key's id as `CKA_LABEL` (source `object_loader.cc`, `object.cc`
 of release 1.9). The JDK's key store then lists one entry per key version, aliased by the label. Because the
 configuration creates exactly one key version and `skip_initial_version_creation` stays off, the alias `‹KEY›` is
-unique; a second version makes step 4 fail.
+unique. Only the version whose public key matches the configured certificate has a certificate, so signing uses the
+version Play registered.
 
 ### 7.5 Certificate mode (M24, M26, T6)
 
@@ -458,28 +476,41 @@ as today.
 - **First paragraph:** one sentence: `prepare-play` is replaced by `prepare-play-hsm`, which signs with a key in
   Google Cloud HSM, once Play shows that key as the upload key (see *Changeover*).
 - **New subsection *Signing with the Cloud HSM key*** after *The first upload*:
-  - What it is (§1, §3 in prose): the key cannot be exported; only the job `sign` of `prepare-play-hsm` in
-    `google-play`, after the approval, can sign; no person has the signing right, the project's owner can grant it
-    to himself; each signature is in the audit log (*Logging › Logs Explorer*, service `cloudkms.googleapis.com`,
+  - What it is (§1, §3 in prose): the key cannot be exported; of all GitHub jobs, only the job `sign` of
+    `prepare-play-hsm` in `google-play`, after the approval, can sign; the configuration grants the signing right to no
+    person, but the project's owner can sign through the basic role *Owner* and can grant the right to anyone (§3);
+    each signature is in the audit log (*Logging › Logs Explorer*, service `cloudkms.googleapis.com`,
     method `AsymmetricSign`).
   - The differences from `prepare-play`: the run base and its rule, the input *certificate*, no secrets, the
     variables of §4.3.
   - *One-time setup*: (1) create a Google Cloud project and link billing, signed in with the Play developer account's
-    Google account; (2) install OpenTofu (tested by CI) or Terraform (same commands with `terraform`; not tested by
-    CI) and `gcloud`; (3) `terraform.tfvars` from the example; (4) the bootstrap of §6.4; (5) the environment's
-    variables from the outputs, and `PLAY_HSM_RUN_BASE`; (6) a run in certificate mode, then
+    Google account; (2) install OpenTofu (tested by CI) or Terraform (not tested by CI) and `gcloud`; (3)
+    `terraform.tfvars` from the example; (4) the bootstrap of §6.4, with the commands of both tools written out as
+    in the table below; (5) the environment's
+    variables from the outputs, and `PLAY_UPLOAD_HSM_RUN_BASE`; (6) a run in certificate mode, then
     `PLAY_UPLOAD_HSM_CERTIFICATE`; (7) a trial run on `diagnostic/‹topic›`, whose bundle is not uploaded; (8) in Play
     Console, on the app signing page (*Manage Play app signing*), *Request upload key reset*, reason "migration to
     HSM", with the PEM of step 6 as the new upload certificate.
+  - The commands of the bootstrap and of later changes, run in `infra/play-signing/`. The `gcloud` commands of
+    §6.4 step 1 and the override file of step 2 are the same for both tools:
+
+    | Step (§6.4) | OpenTofu | Terraform |
+    |---|---|---|
+    | 3, first `init` | `tofu init` | `terraform init` |
+    | 3, first `apply` | `tofu apply` | `terraform apply` |
+    | 4, move the state | `tofu init -migrate-state -backend-config=bucket=‹state_bucket›` | `terraform init -migrate-state -backend-config=bucket=‹state_bucket›` |
+    | 5, later changes | `tofu init -backend-config=bucket=‹state_bucket›`, then `tofu apply` | `terraform init -backend-config=bucket=‹state_bucket›`, then `terraform apply` |
+    | the values for §4.3 | `tofu output` | `terraform output` |
+
   - The lock file note of §6.5; protection: the key cannot be destroyed by `apply`, and a destroyed version is kept
     30 days.
   - *Changeover*: until Play shows the new upload key as active, releases use `prepare-play`; from then on only
-    `prepare-play-hsm`. Set `PLAY_HSM_RUN_BASE` above the old workflow's run number with room for the changeover;
+    `prepare-play-hsm`. Set `PLAY_UPLOAD_HSM_RUN_BASE` above the old workflow's run number with room for the changeover;
     do not change `PLAY_VERSION_CODE_OFFSET` or `VERSION_RUN_OFFSET` until the cleanup; a run of `prepare-play-hsm`
     fails while the old workflow's latest run number has reached the base. A branch `diagnostic/‹topic›` for the HSM
     workflow must contain `prepare-play-hsm.yml`.
   - *When a run of `prepare-play-hsm` fails*: the failures of §11 that are new, with their fix.
-- ***The first upload:*** one sentence: a new app id uses `prepare-play-hsm` with the setup above (without the
+- ***The first upload:*** one sentence (T12): a new app id uses `prepare-play-hsm` with the setup above (without the
   upload key reset: the first upload registers the HSM certificate).
 - **Other sections:** the paragraph on `prepare-play.yml` under *CI* gets one sentence on `prepare-play-hsm.yml`; the
   `tests.yml` paragraph names the four new jobs; the *Specs* table gets the row `cloud-hsm-signing`.
@@ -494,7 +525,7 @@ as today.
   pull request anyway; such a folder cannot be sent upstream.
 - **Step 7, publishing:** the paragraph describes the HSM path only: the one-time setup of *Signing with the Cloud
   HSM key*, the environment `google-play` with its deployment branches, the rulesets, release immutability; no
-  upload keystore. `PLAY_HSM_RUN_BASE` may stay unset.
+  upload keystore. `PLAY_UPLOAD_HSM_RUN_BASE` may stay unset.
 - **Step 9, the table:** the row *release* says "the HSM key, by the job `sign` of `prepare-play-hsm.yml`".
 
 ### 9.3 `TESTS.md`
@@ -506,7 +537,7 @@ Checks 442–452 (§13) in a new group *Signing with the Cloud HSM key*, and the
 
 | Invariant | Owner | Why there |
 |---|---|---|
-| Only `sign` of `prepare-play-hsm.yml` in `google-play` on `main`/`diagnostic/*` can sign | Google Cloud: the provider's condition and the key ring's IAM binding | it is enforced where the key is, independent of any workflow file |
+| Of all GitHub jobs, only `sign` of `prepare-play-hsm.yml` in `google-play` on `main`/`diagnostic/*` can sign | Google Cloud: the provider's condition and the key ring's IAM binding | it is enforced where the key is, independent of any workflow file |
 | The maintainer approves each signing | GitHub: the environment's required reviewers | prepare-play M3, unchanged |
 | The bundle's signer is the registered upload certificate | the action (§7.3 steps 4 and 6) | a wrong certificate is caught before upload, not by Play |
 | The library is the reviewed release | the action's SHA-256 constant | the download source is outside the repository |
@@ -543,7 +574,7 @@ No message and no log contains a token or the credentials file's content; the ac
 ### 12.1 `version-test.py` of the HSM workflow
 
 All cases of the old test, adjusted to the run base, plus: base unset is 0; base `100` and run 3 give `versionCode`
-offset + 103 and n 103 − run offset; base not digits fails naming `PLAY_HSM_RUN_BASE`; old runs: empty list, 404,
+offset + 103 and n 103 − run offset; base not digits fails naming `PLAY_UPLOAD_HSM_RUN_BASE`; old runs: empty list, 404,
 latest below base pass; latest equal to and above base fail with the message of §5; 500 and a body without
 `run_number` fail; the release form body and the messages name `prepare-play-hsm`; the summary shows the base.
 
@@ -579,13 +610,15 @@ The STS exchange, the condition, `libkmsp11` against the real KMS, the audit log
 In the order of M31, after the merge, each recorded in `TESTS.md`:
 
 - **442** — the pull request's `tests` passes with the four new jobs.
-- **443** — project and billing created; bootstrap of §6.4 done; the state object is in the bucket, which shows
+- **443** — project and billing created; bootstrap of §6.4 done, the first `apply` passing with the APIs of §6.2
+  and the commands of §6.4 step 1 and nothing else; the state object is in the bucket, which shows
   uniform access, public access prevention and versioning; no local state left.
 - **444** — the key in the console: protection level HSM, `RSA_SIGN_PKCS1_4096_SHA256`, one version; the key ring's
   IAM shows only the custom role for the `principalSet`; no service account exists.
-- **445** — signed in as the owner, `gcloud kms asymmetric-sign` with the key is refused (or, if it is allowed,
-  `TECHNICAL.md` is corrected to say so).
-- **446** — the environment's variables and `PLAY_HSM_RUN_BASE` set; the certificate-mode run on `main` waits for
+- **445** — signed in as the owner, the REST method `cryptoKeys.testIamPermissions` on the key (`curl` with
+  `gcloud auth print-access-token`) with `cloudkms.cryptoKeyVersions.useToSign` lists that permission, as
+  `TECHNICAL.md` says (§3); no signature is made. The result is recorded either way.
+- **446** — the environment's variables and `PLAY_UPLOAD_HSM_RUN_BASE` set; the certificate-mode run on `main` waits for
   approval, then shows a PEM with the CN of M26 and 30 years; `openssl x509 -noout -text` on it shows a self-signed
   certificate; set `PLAY_UPLOAD_HSM_CERTIFICATE`.
 - **447** — a second certificate-mode run fails with the message of §7.5 item 3.
@@ -628,6 +661,16 @@ Verified while writing this spec (2026-12-24):
 9. **GitHub's OIDC token** carries `repository_id`, `environment`, `job_workflow_ref` and `ref` as standard claims.
 10. **Pins** of T11 resolved through GitHub's API: `auth` v3.1.0 (2026-12-18) and `setup-opentofu` v2.0.2 are commits;
     OpenTofu 1.13.13 (2026-12-22) and the provider 8.12.0 are the latest releases.
+11. **The basic role *Owner* can sign.** Google's documentation does not list the basic roles' permissions outside
+    the console. The dataset of Google Cloud role definitions `iann0036/iam-dataset` (`gcp/role_permissions.json`,
+    commit `dc664121c6`, 2026-12-14) lists `roles/owner` for `cloudkms.cryptoKeyVersions.useToSign`,
+    `cloudkms.cryptoKeyVersions.viewPublicKey` and `cloudkms.keyRings.setIamPolicy`, and `roles/editor` for none of
+    them. Cloud KMS's *IAM* page: "Only IAM principals with Owner (`roles/owner`) or Cloud KMS Admin
+    (`roles/cloudkms.admin`) roles can grant or revoke access to Cloud KMS resources." Check 445 confirms it in the
+    project.
+
+To verify by the maintainer at check 443: that the first `apply` in a new project passes with exactly the APIs of
+§6.2 and the commands of §6.4 step 1 (the agent cannot create a project).
 
 To verify by the implementation: that `tofu validate` passes offline with a filesystem mirror of the provider
 (registry.opentofu.org is not reachable from the agent's sandbox; GitHub's release of

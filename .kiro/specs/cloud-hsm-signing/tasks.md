@@ -13,13 +13,13 @@ stop, report it to the maintainer and wait.
 - [ ] 1. **The spec** — this folder's three files on the branch `cloud-hsm-signing`, approved by the maintainer
   before task 2. (R10)
 - [ ] 2. **The version script** — copy `version.py` and `version-test.py` to `.github/workflows/prepare-play-hsm/`
-  and change them per design §5 and §12.1. (M22, M23, T2; R4, acceptance criterion 2)
+  and change them per design §5 and §12.1. (M22, M23, T2, T17; R4, acceptance criterion 2)
 - [ ] 3. **The bundle check** — copy `check-bundle.sh` and `check-bundle-test.sh` to
   `.github/workflows/prepare-play-hsm/`, comments and usage line only. (T3; acceptance criterion 3)
 - [ ] 4. **The action** — `.github/actions/sign-bundle-hsm/` per design §7, with the tests of §12.3. (M19, M20,
   M24–M26, T4–T6, T16; R3.4–R3.8, R5; acceptance criterion 4)
 - [ ] 5. **The workflow** — `.github/workflows/prepare-play-hsm.yml` per design §4, with comments citing this spec.
-  (M8, M18, M21, M24, T1, T7, T11; R2.5, R3, R4.6)
+  (M8, M18, M21, M24, T1, T7, T11, T17; R2.5, R3, R4.6)
 - [ ] 6. **The configuration** — `infra/play-signing/` per design §6, the lock file per §6.5 (from a filesystem
   mirror of the provider's GitHub release, checked against its `SHA256SUMS`), and `.gitignore` per §6.6. Run
   `tofu fmt -check -recursive` and `tofu validate` locally with OpenTofu 1.13.13 downloaded outside the repository.

@@ -15,7 +15,7 @@ fork can do the same. The maintainer then asks Google Play for an upload key res
 the new upload key as active, `prepare-play.yml` keeps working unchanged; a later cleanup change removes it.
 
 The maintainer's decisions are M1–M31 in the [design's decision log](design.md#0-decision-log-authority), with the
-strength given there. Everything else in this spec is a proposal (T1–T16 and the text marked *proposal*); the
+strength given there. Everything else in this spec is a proposal (T1–T17 and the text marked *proposal*); the
 maintainer has not confirmed it. No point is left open.
 
 ## Glossary
@@ -29,7 +29,7 @@ maintainer has not confirmed it. No point is left open.
   certificate.
 - **The configuration:** the OpenTofu/Terraform configuration in `infra/play-signing/`.
 - **The environment:** the GitHub environment `google-play`.
-- **Run base:** the repository variable `PLAY_HSM_RUN_BASE`.
+- **Run base:** the repository variable `PLAY_UPLOAD_HSM_RUN_BASE`.
 - **Changeover:** the time from the merge of this change until Play shows the HSM key as the active upload key.
 - **Certificate mode:** a run of the HSM workflow with the input *certificate* ticked.
 
@@ -45,8 +45,9 @@ enforced.
 2. (M15, MAY) The key's algorithm is RSA 4096, PKCS #1 v1.5 with SHA-256. The design states what it verified about
    quantum-safe algorithms (design §14).
 3. (M15, MAY) The configuration protects the key against accidental deletion.
-4. (M2, MAY) The key lies in Google Cloud, so the only account that can change its permissions is the maintainer's
-   Google account that already owns the Play developer account.
+4. (M2, MAY) Google Cloud is chosen so that no new authentication path needs hardening: the maintainer's Google
+   account that owns the Play developer account is already hardened (Advanced Protection, passkeys only).
+   *Proposal (T12):* `TECHNICAL.md` says to create the project signed in with that account.
 
 ### Requirement 2: Who can sign
 
@@ -54,19 +55,21 @@ enforced.
 2. (M3, MAY) Google Cloud accepts a GitHub token only when the repository id is the configured one, the environment
    is `google-play`, the workflow file is `prepare-play-hsm.yml` and the ref is `main` or `diagnostic/‹topic›`.
 3. (M16, MAY) The signing right is granted to the federated GitHub identity itself; no service account exists.
-4. (M17, MAY) The configuration grants the signing right to no person. `TECHNICAL.md` says so, and says that the
-   project's owner can grant himself the right.
+4. (M17, MAY) The configuration grants the signing right to the federated identity only and to no person;
+   `TECHNICAL.md` says so. *Proposal (T12):* `TECHNICAL.md` also says that the project's owner can still sign
+   through the basic role *Owner* (design §3).
 5. (M18, MAY) Only the HSM workflow's job `sign` may request an OIDC token. (prepare-play M6, MUST, applied to the
-   HSM workflow by M8) No job of the HSM workflow has write access to the repository.
+   HSM workflow by M18) No job of the HSM workflow has write access to the repository.
 6. (M29, MAY) Every signature with the key is recorded in Google Cloud's audit log.
 
 ### Requirement 3: The HSM workflow
 
-1. (M8, MAY) The HSM workflow is a copy of the old workflow with the HSM adjustments. Unless this spec says
-   otherwise, the decisions of `prepare-play` apply to it with their strength: among them M3, M5, M6, M7, M10, M12
-   and M14 (MUST) and M4 (MUST NOT).
+1. (M8, MAY) The HSM workflow is a copy of the old workflow with the HSM adjustments applied.
+   *Proposal (T17):* unless this spec says otherwise, the decisions of `prepare-play` apply to it with their
+   strength: among them M3, M5, M6 and M14 (MUST), M7 (MUST for the summary's content and the link; MAY for the
+   rest), M10 and M12 (MAY; MUST where stated) and M4 (MUST NOT).
 2. (M21, MAY) The HSM workflow is `.github/workflows/prepare-play-hsm.yml`.
-3. (M4, MAY) The job `sign` signs the bundle with the HSM key. It needs no secret.
+3. (M4, MAY) The job `sign` signs the bundle with the HSM key. *Proposal (T7):* it needs no secret.
 4. (M19, MAY) The signing uses Google's PKCS #11 library, downloaded on the runner; the repository holds only the
    library's fixed release and SHA-256, and the job refuses a download with another SHA-256. No copy of the library
    is in the repository.
@@ -85,7 +88,7 @@ enforced.
    digits only fails the run.
 3. (M22, MAY) The HSM workflow's job `version` fails when the latest run number of the old workflow has reached the
    run base.
-4. (M22) With that check passing and the run base above every run number the old workflow reaches, no run of either
+4. (M22, MAY) With that check passing and the run base above every run number the old workflow reaches, no run of either
    workflow produces a `versionCode` or tag that a run of the other produced. `TECHNICAL.md` states this condition
    and that `VERSION_RUN_OFFSET` and `PLAY_VERSION_CODE_OFFSET` must not change during the changeover.
 5. (M23, MAY) The HSM workflow has its own copy of `version.py` and of its test, which name `prepare-play-hsm` in the
@@ -112,9 +115,10 @@ enforced.
    gives the commands for both tools and says that only OpenTofu is tested by CI.
 4. (M12, MAY) The maintainer creates the Google Cloud project and links billing in the console; the configuration
    creates everything inside the project.
-5. (M11, MUST) The state MUST be kept in a Cloud Storage bucket in the same project. The design MUST solve the
-   bootstrap (the bucket has to exist before the state can move there), the bucket MUST be private, with uniform
-   bucket-level access and object versioning, and the steps for a fork MUST be documented.
+5. (M11, MAY; MUST where stated) The state is kept in a Cloud Storage bucket in the same project, not in a local
+   file. The design MUST solve the bootstrap (the bucket has to exist before the state can move there); the bucket
+   MUST be private, with uniform bucket-level access and object versioning; the steps for a fork MUST be
+   documented.
 6. (M13, MAY) The location is an input without a default; upstream uses the multi-region `europe`.
 7. (M30, MAY) A job of `tests.yml` runs OpenTofu's format check and validation when `infra/play-signing/` changes.
 
