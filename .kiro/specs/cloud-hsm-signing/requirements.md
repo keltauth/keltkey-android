@@ -213,7 +213,7 @@ enforced.
     `cloudresourcemanager.googleapis.com`), each `id` built only from input variables, and no backend override
     file; `terraform fmt -check` and, after `terraform init -backend=false`, `terraform validate` pass with
     Terraform 1.10 or later (M32 MUST; the lock file change of that `init` is not committed).
-13. The static checks of the MUSTs in design §17 pass.
+13. The static checks of the MUSTs in design §16 pass.
 
 ## Out of scope
 

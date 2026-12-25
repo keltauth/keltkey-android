@@ -14,7 +14,7 @@ another spec in the same comment.
 
 A MAY is a decision the maintainer stated or confirmed without a keyword; this design follows it, and it binds no
 later change. A MUST or MUST NOT is checked strictly. The maintainer gave M1, M3, M4, M9 and M29 the strength MUST, and M11 and M32 MUST where they say
-so. §17 names how each of these MUSTs is checked.
+so. §16 names how each of these MUSTs is checked.
 
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
@@ -49,7 +49,7 @@ so. §17 names how each of these MUSTs is checked.
 | M29 | MUST | **Cloud KMS data-access audit logs are on,** so each signature is recorded in Google Cloud. | — |
 | M30 | MAY | **Checks:** a job of `tests.yml` runs `tofu fmt -check` and `tofu validate` when `infra/play-signing/` changes; the action's unit tests replace Google's library and the token exchange with fakes; the first real signature is a check for the maintainer. | — |
 | M31 | MAY | **The order of the switch-over:** project and billing, then the configuration; the environment's variables; the certificate; one trial run on `diagnostic/‹topic›`, its bundle not uploaded; the upload key reset; releases with `prepare-play` until Play shows the new key as active, then with `prepare-play-hsm`; then the cleanup change. | — |
-| M32 | MAY; MUST where stated | **The bootstrap of the state (M11) through imports:** the maintainer creates the empty state bucket by hand (one `gcloud` command, documented) and enables the APIs `serviceusage` and `cloudresourcemanager` by hand; `init` uses the bucket as backend from the start (no override file, no local state, no `-migrate-state`); the first `apply` imports the bucket and the two APIs through `import` blocks, so that mistakes in the manual setup are corrected through HCL. The project and its billing link are not imported (M12 stays). The design notes what cannot be corrected through HCL and protects the bucket against destruction. **The `import` blocks MUST work in both OpenTofu and Terraform.** Check 443 covers the bootstrap. | — |
+| M32 | MAY; MUST where stated | **The bootstrap of the state (M11) through imports:** the maintainer creates the empty state bucket by hand (one `gcloud` command, documented) and enables the APIs `serviceusage` and `cloudresourcemanager` by hand; `init` uses the bucket as backend from the start (no override file, no local state, no `-migrate-state`); the first `apply` imports the bucket and the two APIs through `import` blocks, so that mistakes in the manual setup are corrected through HCL. The project and its billing link are not imported (M12). The design notes what cannot be corrected through HCL and protects the bucket against destruction. **The `import` blocks MUST work in both OpenTofu and Terraform.** Check 443 covers the bootstrap. | — |
 | M33 | MAY | **Confirmed proposals:** the owner can sign and `TECHNICAL.md` says so (R2.4, §3); certificate mode builds the certificate in the action's own code (T6); R4.4 is a MAY; the two APIs are enabled outside the configuration (and imported, M32); `libkmsp11` in the signing job, with the credentials of M19; OpenTofu's lock file (T10). | — |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
@@ -64,7 +64,7 @@ so. §17 names how each of these MUSTs is checked.
 | T6 | **Certificate mode builds the certificate in the action's own code** (DER with Node.js built-ins), signs its to-be-signed part with Cloud KMS's REST method `asymmetricSign` using the federated access token of §4.2, and checks it with the key's public key. It refuses when the environment's certificate is already set and belongs to the key. | — | §7.5 |
 | T7 | **The environment's variables:** `PLAY_UPLOAD_HSM_PROVIDER`, `PLAY_UPLOAD_HSM_KEY_RING`, `PLAY_UPLOAD_HSM_KEY`, `PLAY_UPLOAD_HSM_CERTIFICATE`. | — | §4.3 |
 | T8 | **The configuration's resources:** the APIs, the state bucket, a key ring with one HSM key, a Workload Identity pool and GitHub provider with the attribute condition of M3, a custom role with exactly the four permissions the library and certificate mode need, bound on the key ring to the federated identity, and the KMS audit log configuration. | — | §6 |
-| T9 | **The mechanism of M32:** `import` blocks in `imports.tf` with `id` from `var.project_id` and `var.state_bucket`; `serviceusage.googleapis.com` joins the managed APIs; the bucket keeps `prevent_destroy` and gets a postcondition on its project number; `gcloud storage buckets create` with uniform bucket-level access and public access prevention, versioning set by the first `apply`. | — | §6.2, §6.4 |
+| T9 | **The mechanism of M32:** `import` blocks in `imports.tf` with `id` from `var.project_id` and `var.state_bucket`; `serviceusage.googleapis.com` joins the managed APIs; the bucket has `prevent_destroy` and a postcondition on its project number; `gcloud storage buckets create` with uniform bucket-level access and public access prevention, versioning set by the first `apply`. | — | §6.2, §6.4 |
 | T10 | **The lock file** `.terraform.lock.hcl` is OpenTofu's, committed, with hashes for `linux_amd64`, `darwin_amd64`, `darwin_arm64` and `windows_amd64`. Terraform's `init` changes it locally to its own entry; that change is not committed. | — | §6.5 |
 | T11 | **Pins:** `google-github-actions/auth` v3.1.0 at `9f7340860df7cdfaba9f643d21e26ff0024a5e77` (when it is used, §4.2); `opentofu/setup-opentofu` v2.0.2 at `a1320f892987e89d278cc92dc5adc984fb93aca4` with OpenTofu 1.13.13; the provider `hashicorp/google` `~> 8.12`. | — | §4, §6, §8 |
 | T12 | **Documentation** as §9. | **prepare-play M20**, as far as *The first upload* of a new app id uses `prepare-play` runs | §9 |
@@ -311,9 +311,11 @@ fields with placeholders and upstream's location.
   `public_access_prevention = "enforced"`, `versioning { enabled = true }`, `force_destroy = false`, a lifecycle rule
   deleting non-current versions after 10 newer ones exist, `lifecycle { prevent_destroy = true }` with the postcondition of §6.4. No IAM binding of its own: the bucket is
   private (public access prevention), and only principals with a basic role on the project can read it, which here
-  is only the owner (check 444) (M11).
+  are only the owner and Google's service agents (check 444) (M11).
 - `data "google_project" "this" {}`: the provider's project (`var.project_id`), for its `number` in the bucket's
-  postcondition (§6.4).
+  postcondition (§6.4). It has no `depends_on`: the API it calls, `cloudresourcemanager.googleapis.com`, is turned
+  on by the bootstrap (§6.4 step 2), so both tools read it at plan time and the postcondition is checked in the
+  first plan.
 - `google_kms_key_ring.ring` in `var.location`.
 - `google_kms_crypto_key.upload`: `purpose = "ASYMMETRIC_SIGN"`, `version_template { algorithm =
   "RSA_SIGN_PKCS1_4096_SHA256", protection_level = "HSM" }`, `destroy_scheduled_duration = "2592000s"` (30 days),
@@ -338,7 +340,7 @@ fields with placeholders and upstream's location.
 - `google_project_iam_audit_config.kms`: service `cloudkms.googleapis.com`, log types `DATA_READ` and `DATA_WRITE`
   (M29).
 
-Every other resource `depends_on` `google_project_service.api`. The bucket and the two APIs that the bootstrap
+Every other managed resource `depends_on` `google_project_service.api`; the data source does not. The bucket and the two APIs that the bootstrap
 creates by hand are imported (§6.4).
 
 ### 6.3 Outputs (`outputs.tf`)
@@ -398,8 +400,7 @@ configuration does not make; the configuration then imports and manages all thre
 **What the import cannot correct.** The bucket's location and its project are fixed when it is created.
 - *Location:* a value of `state_bucket_location` that differs from the real bucket plans a replacement of
   `google_storage_bucket.state`, which `prevent_destroy` refuses, so the plan fails and nothing changes. The fix is
-  the variable (set it to the bucket's real location) or, while the bucket holds no state object, deleting the
-  bucket by hand and creating it again with step 3.
+  the variable (set it to the bucket's real location) or *Starting again*.
 - *Project:* the import does not notice a bucket in another project (the provider stores the import id's project
   unchecked and reads the bucket by its global name). The bucket therefore carries a postcondition:
 
@@ -413,15 +414,21 @@ configuration does not make; the configuration then imports and manages all thre
   }
   ```
 
-  A bucket in another project fails this postcondition at the first plan; the fix is to create the bucket in the
-  right project (while it holds no state object) and run `init` and `apply` again. Postconditions exist in
+  A bucket in another project fails this postcondition at the first plan; the fix is *Starting again*. Postconditions exist in
   Terraform 1.2 and later and in every OpenTofu release.
 - *Name:* the bucket's name is the backend's; another name in `state_bucket` makes the import fail unless a bucket
   of that name exists and is readable; `init` and the import must name the same bucket.
+- *Starting again.* The backend writes an empty state object (`play-signing/default.tfstate`) at the first `init`.
+  As long as `tofu state list` (or `terraform state list`) prints nothing, no `apply` has managed anything, and the
+  bucket may be deleted: `gcloud storage rm --recursive gs://‹state_bucket›`, then step 3 again with the right
+  location and project, then `init` and `apply`. The name is free again within seconds; a bucket of the same name
+  in another location may answer 404 for up to 10 minutes (§14 item 17). With a new name in `state_bucket` instead,
+  run `init -reconfigure -backend-config=bucket=‹state_bucket›`. As soon as the state lists resources, do not
+  delete the bucket; for a wrong location, set `state_bucket_location` to the bucket's real location.
 
 The project id itself and the billing link stay outside the configuration (M12).
 
-**Protection.** `google_storage_bucket.state` keeps `lifecycle { prevent_destroy = true }` and `force_destroy =
+**Protection.** `google_storage_bucket.state` has `lifecycle { prevent_destroy = true }` and `force_destroy =
 false`, like the key (M15), so neither `apply` nor `destroy` can delete the bucket with the state; versioning keeps
 the earlier states.
 
@@ -690,7 +697,8 @@ latest below base pass; latest equal to and above base fail with the message of 
 - `google_storage_bucket.state` has `uniform_bucket_level_access = true`, `public_access_prevention = "enforced"`,
   `versioning { enabled = true }` and the postcondition of §6.4 comparing `project_number` with
   `data.google_project.this.number`; no `google_storage_bucket_iam_*` resource exists.
-- The checks of the MUSTs in §17.
+- `data.google_project.this` has no `depends_on`.
+- The checks of the MUSTs in §16.
 
 ### 12.3 `sign-bundle-hsm.test.mjs` (`node:test`)
 
@@ -743,11 +751,13 @@ In the order of M31, after the merge, each recorded in `TESTS.md`:
   `DATA_READ` and `DATA_WRITE`; the audit log shows the `AsymmetricSign` calls of 446 and 448 with the federated
   principal.
 - **450** — (M3) `gcloud iam workload-identity-pools providers describe` shows the attribute condition of §6.2 with
-  upstream's repository id and name; a run of `prepare-play-hsm` from a branch that is not `main` or
-  `diagnostic/*` is refused (environment), and a token of the old workflow cannot be used (the old `sign` has no
+  upstream's repository id and name; a certificate-mode run of `prepare-play-hsm` from a branch that is not
+  `main` or `diagnostic/*` is refused by the environment's deployment branch rule (a bundle-mode run fails earlier,
+  in `version`), and a token of the old workflow cannot be used (the old `sign` has no
   `id-token`; checked by reading the condition). *Optional extra step:* on a branch `diagnostic/‹topic›`, a
-  throwaway workflow file with `environment: google-play`, `id-token: write` and the same `auth` step is approved
-  and fails at `auth` with STS's refusal; the branch is deleted afterwards.
+  throwaway workflow file with `on: push` (branches `diagnostic/**`), one job with `environment: google-play`,
+  `permissions: id-token: write` and the `auth` step of §4.2 step 3 (provider `vars.PLAY_UPLOAD_HSM_PROVIDER`),
+  pushed to that branch, is approved and fails at `auth` with STS's refusal; the branch is deleted afterwards.
 - **451** — the upload key reset requested with the PEM and the reason "migration to HSM"; Play shows the new upload
   certificate as active; until then a release still works with `prepare-play`.
 - **452** — the first release with `prepare-play-hsm` on `main`: Play Console accepts the bundle.
@@ -804,13 +814,17 @@ Verified on 2026-12-25:
 15. **CEL `matches` in attribute conditions is not documented.** Google's REST reference of
     `WorkloadIdentityPoolProvider.attributeCondition` says only "A Common Expression Language expression" and names
     the keywords `assertion`, `google` and `attribute`; its guides use `==`, `&&`, `in`, `startsWith` and `split`, never
-    `matches`. The agent cannot call STS, so it cannot verify `matches`. The condition therefore keeps
+    `matches`. The agent cannot call STS, so it cannot verify `matches`. The condition therefore uses
     `startsWith("refs/heads/diagnostic/")`, and R2.2 states exactly that; the environment's deployment branch pattern
     `diagnostic/*` admits only `diagnostic/‹topic›` (prepare-play M3).
 16. **The bucket's import does not check the project.** In the provider's `resource_storage_bucket.go`
     (`resourceStorageBucketStateImporter`) the import id `‹project›/‹bucket›` is split and its project stored
     unchecked; the read fetches the bucket by name and sets `project_number` from the API's `projectNumber`. The
     data source `google_project` exports `number`. Hence the postcondition of §6.4.
+17. **A deleted bucket's name** (Cloud Storage *About buckets*): "After you delete a bucket, anyone can reuse its
+    name for a new bucket. The time it takes … is typically on the order of seconds"; a bucket of the same name
+    created in another location within 10 minutes may answer 404 during that time. Hence *Starting again* (§6.4)
+    deletes and recreates the bucket under the same name.
 
 To verify by the maintainer at check 443: that the first `apply` in a new project imports the bucket and the two
 APIs and passes with exactly the manual steps 1–3 of §6.4 (the agent cannot create a project).
@@ -832,7 +846,7 @@ To verify by the implementation: that `tofu validate` passes offline with a file
   Dependabot's updates of it are reviewed like any change of the action. Variant B has no such action and more own
   code to review.
 
-## 17. How each MUST is checked
+## 16. How each MUST is checked
 
 | MUST | Static check (agent, acceptance criterion 13) | Check against the real system (maintainer, §13) |
 |---|---|---|
