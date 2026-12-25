@@ -36,6 +36,9 @@ jobs:
       sign-bundle: ${{ steps.changes.outputs.sign-bundle }}
       emulator-checks: ${{ steps.changes.outputs.emulator-checks }}
       codeql-kotlin-hold: ${{ steps.changes.outputs.codeql-kotlin-hold }}
+      play-hsm-version: ${{ steps.changes.outputs.play-hsm-version }}
+      play-hsm-bundle-check: ${{ steps.changes.outputs.play-hsm-bundle-check }}
+      sign-bundle-hsm: ${{ steps.changes.outputs.sign-bundle-hsm }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -247,6 +250,56 @@ jobs:
       - name: Test the bundle signing action
         run: type -P jarsigner keytool zip unzip && node --version && node --test .github/actions/sign-bundle/sign-bundle.test.mjs
 
+  # The HSM workflow's version computation's test (cloud-hsm-signing T13).
+  play-hsm-version:
+    needs: changes
+    if: needs.changes.outputs.play-hsm-version == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the version computation of prepare-play-hsm
+        run: python3 .github/workflows/prepare-play-hsm/version-test.py
+
+  # The HSM workflow's bundle check's test with a stub aapt2 (cloud-hsm-signing T13).
+  play-hsm-bundle-check:
+    needs: changes
+    if: needs.changes.outputs.play-hsm-bundle-check == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the bundle check of prepare-play-hsm
+        run: .github/workflows/prepare-play-hsm/check-bundle-test.sh
+
+  # The HSM signing action's tests with stub tools and a fake fetch (cloud-hsm-signing T13), on the runner image's
+  # Node.js. type -P checks, without setup-java, that the tools of the job sign of prepare-play-hsm.yml are on the
+  # runner image.
+  sign-bundle-hsm:
+    needs: changes
+    if: needs.changes.outputs.sign-bundle-hsm == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the HSM signing action
+        run: type -P jarsigner keytool tar && node --version && node --test .github/actions/sign-bundle-hsm/sign-bundle-hsm.test.mjs
+
   # The tests of emulator-checks' scripts that need no device: the job plan and the combined report (emulator-checks
   # M21).
   emulator-checks:
@@ -285,7 +338,7 @@ jobs:
   tests:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
       verification-canary, build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle,
-      emulator-checks, codeql-kotlin-hold]
+      emulator-checks, codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
