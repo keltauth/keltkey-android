@@ -75,7 +75,7 @@ const PUBLIC_KEY_URL = `${KMS}${VERSION}/publicKey`;
 const SIGN_URL = `${KMS}${VERSION}:asymmetricSign`;
 const ALGORITHM = 'RSA_SIGN_PKCS1_4096_SHA256';
 const TOKEN = 'ya29.secret-access-token';
-const ARCHIVE_BYTES = Buffer.from('a fake libkmsp11 archive');
+const ARCHIVE_BYTES = Buffer.from('a fake libkmsp11 archive\n');
 const ARCHIVE_SHA = createHash('sha256').update(ARCHIVE_BYTES).digest('hex');
 const INPUT = 'app-release.aab';
 const FILE = 'x.y-1.2.3.aab';
@@ -276,6 +276,11 @@ esac
   ;;
 esac
 `,
+  curl: `out=; prev=
+for a in "$@"; do if [ "$prev" = --output ]; then out=$a; fi; prev=$a; done
+s=$(v curl.status); if [ "$s" != 0 ]; then echo 'curl: (22) The requested URL returned error: 404' >&2; exit "$s"; fi
+/bin/cat "$C/curl.body" > "$out" || exit 23
+`,
   tar: `s=$(v tar.status); if [ "$s" != 0 ]; then echo 'tar failed' >&2; exit "$s"; fi
 /bin/mkdir -p "$4/libkmsp11-1.9-linux-amd64" && : > "$4/libkmsp11-1.9-linux-amd64/libkmsp11.so"
 `,
@@ -305,7 +310,6 @@ const versionOf = (fields = {}) => ({ name: VERSION, state: 'ENABLED', algorithm
   ...fields });
 
 const ROUTES = {
-  download: () => new Response(ARCHIVE_BYTES),
   list: () => json({ cryptoKeyVersions: [versionOf()], totalSize: 1 }),
   publicKey: () => json({ pem: HSM_KEY.publicKey.export({ type: 'spki', format: 'pem' }), algorithm: ALGORITHM }),
   sign: (options) => json({ name: VERSION, signature: kmsSign(HSM_KEY.privateKey,
@@ -313,10 +317,10 @@ const ROUTES = {
 };
 
 function routeOf(url) {
-  return { [LIBKMSP11_URL]: 'download', [LIST_URL]: 'list', [PUBLIC_KEY_URL]: 'publicKey', [SIGN_URL]: 'sign' }[url];
+  return { [LIST_URL]: 'list', [PUBLIC_KEY_URL]: 'publicKey', [SIGN_URL]: 'sign' }[url];
 }
 
-// A fake fetch answering the library download and Cloud KMS; routes overrides the answers.
+// A fake fetch answering Cloud KMS; routes overrides the answers.
 function fakeFetch(routes = {}) {
   const calls = [];
   const fetch = async (url, options = {}) => {
@@ -344,7 +348,7 @@ function setup({ ctl = {}, env = {} } = {}) {
   const behaviour = {
     'list.status': '0', 'list.out': listOut([KEY, CERT_HSM]), 'sign.status': '0', 'verify.status': '0',
     'verify.out': VERIFY_OUT, 'printcert.status': '0', 'printcert.out': printcertOut(CERT_HSM), 'tar.status': '0',
-    ...ctl,
+    'curl.status': '0', 'curl.body': ARCHIVE_BYTES.toString().trimEnd(), ...ctl,
   };
   for (const [name, value] of Object.entries(behaviour)) {
     if (value !== undefined) writeFileSync(join(paths.ctl, name), `${value}\n`);
@@ -391,6 +395,9 @@ function summary({ signed = SIGNED } = {}) {
 const notSigned = (reason) => `— (not signed: ${reason})`;
 const FP_LINE = `Upload certificate SHA-256 (Play Console format): ${FP}\n`;
 const DOWNLOADED = 'libkmsp11 downloaded; its SHA-256 is the reviewed one.\n';
+// The one curl call of the download.
+const curlLine = (kmsp11) => 'curl --proto =https --proto-redir =https --location --fail --silent --show-error '
+  + `--max-time 60 --output ${join(kmsp11, 'libkmsp11-1.9-linux-amd64.tar.gz')} ${LIBKMSP11_URL}`;
 
 // ---- Bundle mode ----
 
@@ -405,7 +412,8 @@ test('bundle mode signs with the HSM key and checks', async () => {
   assert.match(r.summary, /\| HSM key \| `projects\/keltkey-play\/locations\/europe\/keyRings\/play-signing\/cryptoKeys\/upload` \|/);
   assert.deepEqual(readdirSync(join(r.paths.ws, 'signed')), [FILE]);
   const archive = join(r.kmsp11, 'libkmsp11-1.9-linux-amd64.tar.gz');
-  assert.equal(r.args, `tar -xzf ${archive} -C ${r.kmsp11}\n`
+  assert.equal(r.args, `${curlLine(r.kmsp11)}\n`
+    + `tar -xzf ${archive} -C ${r.kmsp11}\n`
     + `keytool -list -rfc -keystore NONE -storetype PKCS11 -addprovider SunPKCS11 -providerArg ${r.cfg} `
     + '-storepass:env KMSP11_PIN\n'
     + `jarsigner -keystore NONE -storetype PKCS11 -addprovider SunPKCS11 -providerArg ${r.cfg} -storepass:env `
@@ -413,18 +421,21 @@ test('bundle mode signs with the HSM key and checks', async () => {
     + `jarsigner -verify ${OUTPUT}\n`
     + `keytool -printcert -rfc -jarfile ${OUTPUT}\n`);
   assert.deepEqual(readFileSync(archive), ARCHIVE_BYTES);
+  assert.equal(statSync(archive).mode & 0o777, 0o600);
   assert.equal(readFileSync(r.cfg, 'utf8'),
     `name = kms\nlibrary = ${join(r.kmsp11, 'libkmsp11-1.9-linux-amd64', 'libkmsp11.so')}\n`);
   assert.equal(statSync(r.kmsp11).mode & 0o777, 0o700);
   assert.doesNotMatch(r.stdout + r.summary + r.args, new RegExp(TOKEN));
 });
 
-test('bundle mode downloads the library once, following redirects, with a timeout', async () => {
+test('bundle mode downloads the library with one curl call, HTTPS only, then checks its SHA-256', async () => {
   const r = await go();
-  assert.deepEqual(r.calls.map((call) => call.url), [LIBKMSP11_URL]);
-  assert.equal(r.calls[0].options.redirect, 'follow');
-  assert.ok(r.calls[0].options.signal instanceof AbortSignal);
-  assert.equal(r.calls[0].options.headers, undefined);
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(r.calls, []);
+  const lines = r.args.split('\n');
+  assert.deepEqual(lines.filter((line) => line.startsWith('curl ')), [curlLine(r.kmsp11)]);
+  assert.equal(lines[0], curlLine(r.kmsp11));
+  assert.ok(r.stdout.startsWith(DOWNLOADED), r.stdout);
 });
 
 test('the library configuration holds the key ring and the certificate, mode 0600', async () => {
@@ -447,7 +458,7 @@ test('quotes and newlines of the certificate stay inside its JSON string', async
 
 test('the tools get no INPUT_* and no ACTIONS_* and keep GOOGLE_APPLICATION_CREDENTIALS', async () => {
   const r = await go();
-  const names = ['tar--xzf', 'keytool--list', 'jarsigner--keystore', 'jarsigner--verify', 'keytool--printcert'];
+  const names = ['curl---proto', 'tar--xzf', 'keytool--list', 'jarsigner--keystore', 'jarsigner--verify', 'keytool--printcert'];
   for (const name of names) {
     const dump = r.toolEnv(name);
     assert.doesNotMatch(dump, /INPUT_|ACTIONS_/, name);
@@ -459,7 +470,7 @@ test('the tools get no INPUT_* and no ACTIONS_* and keep GOOGLE_APPLICATION_CRED
     assert.match(r.toolEnv(name), /KMS_PKCS11_CONFIG=.[^\n]*kmsp11\/kms\.yaml/, name);
     assert.match(r.toolEnv(name), /KMSP11_PIN=.unused/, name);
   }
-  for (const name of ['tar--xzf', 'jarsigner--verify', 'keytool--printcert']) {
+  for (const name of ['curl---proto', 'tar--xzf', 'jarsigner--verify', 'keytool--printcert']) {
     assert.doesNotMatch(r.toolEnv(name), /KMS_PKCS11_CONFIG|KMSP11_PIN/, name);
   }
 });
@@ -556,23 +567,15 @@ for (const [name, before] of [
 test('bundle mode refuses a library with another SHA-256', async () => {
   const r = await failing({ sha256: LIBKMSP11_SHA256 }, { message: `libkmsp11 has SHA-256 ${ARCHIVE_SHA}, expected `
     + `${LIBKMSP11_SHA256}; nothing was signed.` });
-  assert.equal(r.args, '');
-  assert.deepEqual(readdirSync(r.kmsp11), []);
+  assert.equal(r.args, `${curlLine(r.kmsp11)}\n`);
+  assert.deepEqual(readdirSync(r.kmsp11), ['libkmsp11-1.9-linux-amd64.tar.gz']);
 });
 
-test('bundle mode fails when the download answers 404', async () => {
-  const r = await failing({ routes: { download: () => new Response('Not Found', { status: 404 }) } },
-    { message: `Could not download libkmsp11: GET ${LIBKMSP11_URL} answered HTTP 404.` });
-  assert.equal(r.args, '');
-});
-
-test('bundle mode fails when the download fails', async () => {
-  const routes = { download: () => {
-    throw new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND github.com') });
-  } };
-  const r = await failing({ routes }, { message: `Could not download libkmsp11: GET ${LIBKMSP11_URL} failed: fetch `
-    + 'failed (getaddrinfo ENOTFOUND github.com)' });
-  assert.equal(r.args, '');
+test('bundle mode fails when curl cannot download the library', async () => {
+  const r = await failing({ ctl: { 'curl.status': '22' } }, { message: `Could not download libkmsp11: GET `
+    + `${LIBKMSP11_URL} failed: curl exited with status 22: curl: (22) The requested URL returned error: 404` });
+  assert.equal(r.args, `${curlLine(r.kmsp11)}\n`);
+  assert.doesNotMatch(r.stdout, new RegExp(TOKEN));
 });
 
 test('bundle mode fails when tar cannot extract the library', async () => {
@@ -644,7 +647,7 @@ test('bundle mode fails when tar is not on PATH', async () => {
   const r = await failing({ before: (paths) => rmSync(join(paths.tools, 'tar')) },
     { message: 'tar is missing on this runner image (not on PATH).', unexpected: true });
   assert.equal(r.stderr, '');
-  assert.equal(r.args, '');
+  assert.equal(r.args, `${curlLine(r.kmsp11)}\n`);
 });
 
 test('bundle mode fails when jarsigner is not executable', async () => {
