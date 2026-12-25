@@ -71,7 +71,7 @@ so. §16 names how each of these MUSTs is checked.
 | T13 | **Tests** as §12, in the jobs `play-hsm-version`, `play-hsm-bundle-check`, `sign-bundle-hsm` and `play-signing-infra` of `tests.yml`. | — | §8, §12 |
 | T14 | **Manual checks** are `TESTS.md` checks 442–452. | — | §13 |
 | T15 | **Facts** as §14. | — | §14 |
-| T16 | **Messages and summaries** as §5.3, §7.6 and §11. | — | §5, §7, §11 |
+| T16 | **Messages and summaries** as §5 items 2 and 3, §7.6 and §11. | — | §5, §7, §11 |
 | T17 | **The copy keeps every `prepare-play` decision with its strength, unless this log overrules it.** | — | §4, §5 |
 
 ### Decisions of earlier specs this spec revises
@@ -419,10 +419,14 @@ configuration does not make; the configuration then imports and manages all thre
 - *Name:* the bucket's name is the backend's; another name in `state_bucket` makes the import fail unless a bucket
   of that name exists and is readable; `init` and the import must name the same bucket.
 - *Starting again.* The backend writes an empty state object (`play-signing/default.tfstate`) at the first `init`.
-  As long as `tofu state list` (or `terraform state list`) prints nothing, no `apply` has managed anything, and the
-  bucket may be deleted: `gcloud storage rm --recursive gs://‹state_bucket›`, then step 3 again with the right
-  location and project, then `init` and `apply`. The name is free again within seconds; a bucket of the same name
-  in another location may answer 404 for up to 10 minutes (§14 item 17). With a new name in `state_bucket` instead,
+  As long as `tofu state list` (or `terraform state list`) prints nothing, no `apply` has managed anything. If
+  `gcloud storage ls --all-versions --recursive gs://‹state_bucket›` lists only `play-signing/default.tfstate`, the
+  bucket is the one of step 3 and may be deleted: `gcloud storage rm --recursive gs://‹state_bucket›`, then step 3
+  again with the right location and project, then `init` and `apply`. If it lists anything else, the bucket belongs
+  to something else: do not delete it; remove only `gs://‹state_bucket›/play-signing/default.tfstate` (and
+  `default.tflock`, if present) and continue with a new name. The name is free again within seconds; a bucket of
+  the same name in another location may answer 404 for up to 10 minutes after the deletion (§14 item 17); after a
+  change of location, wait 10 minutes after the deletion before `init`. With a new name in `state_bucket` instead,
   run `init -reconfigure -backend-config=bucket=‹state_bucket›`. As soon as the state lists resources, do not
   delete the bucket; for a wrong location, set `state_bucket_location` to the bucket's real location.
 
