@@ -55,11 +55,12 @@ enforced.
 1. (M3, MUST) Of all GitHub jobs, only jobs in the environment, which still need the maintainer's approval, can
    sign with the key (for the project's owner see 4).
 2. (M3, MUST) Google Cloud accepts a GitHub token only when the repository id is the configured one, the environment
-   is `google-play`, the workflow file is `prepare-play-hsm.yml` and the ref is `main` or `diagnostic/‹topic›`.
+   is `google-play`, the workflow file is `prepare-play-hsm.yml` and the ref is `refs/heads/main` or starts
+   with `refs/heads/diagnostic/` (the environment admits only `diagnostic/‹topic›`, prepare-play M3).
 3. (M16, MAY) The signing right is granted to the federated GitHub identity itself; no service account exists.
 4. (M17, MAY) The configuration grants the signing right to the federated identity only and to no person;
    `TECHNICAL.md` says so. (M33, MAY) `TECHNICAL.md` also says that the project's owner can still sign
-   through the basic role *Owner* (design §3); this is the documented exception to R2.1 and R2.6 (M33).
+   through the basic role *Owner* (design §3); this is the documented exception to R2.1 (M33).
 5. (M18, MAY) Only the HSM workflow's job `sign` may request an OIDC token. (prepare-play M6, MUST, applied to the
    HSM workflow by M18) No job of the HSM workflow has write access to the repository.
 6. (M29, MUST) Cloud KMS data-access audit logs are on, so every signature with the key is recorded in Google
@@ -135,8 +136,8 @@ enforced.
    bucket and the two APIs through `import` blocks, so that mistakes in the manual setup are corrected through HCL.
    The project and its billing link are not imported (6.4).
 9. (M32, MUST) The `import` blocks work in both OpenTofu and Terraform.
-10. (M32, MAY) The design states what the import cannot correct (the bucket's location, the project id), protects
-    the bucket against destruction like the key, and names the manual checks that change.
+10. (M32, MAY) The design states what the import cannot correct (the bucket's location, the project id) and
+    protects the bucket against destruction like the key; check 443 covers the bootstrap.
 
 ### Requirement 7: The old workflow during the changeover
 
@@ -212,7 +213,7 @@ enforced.
     `cloudresourcemanager.googleapis.com`), each `id` built only from input variables, and no backend override
     file; `terraform fmt -check` and, after `terraform init -backend=false`, `terraform validate` pass with
     Terraform 1.10 or later (M32 MUST; the lock file change of that `init` is not committed).
-13. The static checks of the MUSTs M1, M3, M4 and M29 in design §17 pass.
+13. The static checks of the MUSTs in design §17 pass.
 
 ## Out of scope
 

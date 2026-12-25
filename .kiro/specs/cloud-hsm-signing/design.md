@@ -14,7 +14,7 @@ another spec in the same comment.
 
 A MAY is a decision the maintainer stated or confirmed without a keyword; this design follows it, and it binds no
 later change. A MUST or MUST NOT is checked strictly. The maintainer gave M1, M3, M4, M9 and M29 the strength MUST, and M11 and M32 MUST where they say
-so. §17 names how each MUST is checked.
+so. §17 names how each of these MUSTs is checked.
 
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
@@ -29,7 +29,7 @@ so. §17 names how each MUST is checked.
 | M9 | MUST | **`prepare-play.yml`, `.github/workflows/prepare-play/` and `.github/actions/sign-bundle/` MUST stay byte for byte unchanged.** | — |
 | M10 | MAY | **The configuration is plain HCL that both OpenTofu and Terraform accept;** CI checks it with OpenTofu; `TECHNICAL.md` gives the commands for both tools and says that only OpenTofu is tested by CI. The design decides how the provider lock file is handled (T10). | — |
 | M11 | MAY; MUST where stated | **The state is kept in a Cloud Storage bucket in the same project, not in a local file.** The design MUST solve the bootstrap (the bucket has to exist before the state can be kept there); the bucket MUST be private, with uniform bucket-level access and object versioning; the steps for a fork MUST be documented. | — |
-| M12 | MAY | **The maintainer creates the Google Cloud project and links billing in the console;** the configuration creates everything inside the project. | — |
+| M12 | MAY | **The maintainer creates the Google Cloud project and links billing in the console;** the configuration creates everything inside the project, apart from the bootstrap of M32, whose results it then manages. | — |
 | M13 | MAY | **The location is an input of the configuration with no default; upstream uses the multi-region `europe`.** | — |
 | M14 | MAY | **The configuration lies in `infra/play-signing/`,** documented in `TECHNICAL.md`. | — |
 | M15 | MAY | **The key's algorithm is `RSA_SIGN_PKCS1_4096_SHA256`;** a quantum-safe variant only if it is already usable today for this purpose; the design states what it verified about this (§14 item 7). The configuration protects the key against accidental deletion. | — |
@@ -49,8 +49,8 @@ so. §17 names how each MUST is checked.
 | M29 | MUST | **Cloud KMS data-access audit logs are on,** so each signature is recorded in Google Cloud. | — |
 | M30 | MAY | **Checks:** a job of `tests.yml` runs `tofu fmt -check` and `tofu validate` when `infra/play-signing/` changes; the action's unit tests replace Google's library and the token exchange with fakes; the first real signature is a check for the maintainer. | — |
 | M31 | MAY | **The order of the switch-over:** project and billing, then the configuration; the environment's variables; the certificate; one trial run on `diagnostic/‹topic›`, its bundle not uploaded; the upload key reset; releases with `prepare-play` until Play shows the new key as active, then with `prepare-play-hsm`; then the cleanup change. | — |
-| M32 | MAY; MUST where stated | **The bootstrap of the state (M11) through imports:** the maintainer creates the empty state bucket by hand (one `gcloud` command, documented) and enables the APIs `serviceusage` and `cloudresourcemanager` by hand; `init` uses the bucket as backend from the start (no override file, no local state, no `-migrate-state`); the first `apply` imports the bucket and the two APIs through `import` blocks, so that mistakes in the manual setup are corrected through HCL. The project and its billing link are not imported (M12 stays). The design notes what cannot be corrected through HCL and protects the bucket against destruction. **The `import` blocks MUST work in both OpenTofu and Terraform.** The design tells the maintainer which manual checks change (§16). | **M12**, as far as the bucket and the two APIs are first created by hand (the configuration then manages them); **T9** of revision `241d1d1` (override file and state migration) |
-| M33 | MAY | **Confirmed proposals:** the owner can sign and `TECHNICAL.md` says so (R2.4, §3); certificate mode builds the certificate in the action's own code (T6); R4.4 stays a MAY; the two APIs are enabled outside the configuration (and imported, M32); `libkmsp11` in the signing job, with the credentials of M19; OpenTofu's lock file (T10). | — |
+| M32 | MAY; MUST where stated | **The bootstrap of the state (M11) through imports:** the maintainer creates the empty state bucket by hand (one `gcloud` command, documented) and enables the APIs `serviceusage` and `cloudresourcemanager` by hand; `init` uses the bucket as backend from the start (no override file, no local state, no `-migrate-state`); the first `apply` imports the bucket and the two APIs through `import` blocks, so that mistakes in the manual setup are corrected through HCL. The project and its billing link are not imported (M12 stays). The design notes what cannot be corrected through HCL and protects the bucket against destruction. **The `import` blocks MUST work in both OpenTofu and Terraform.** Check 443 covers the bootstrap. | — |
+| M33 | MAY | **Confirmed proposals:** the owner can sign and `TECHNICAL.md` says so (R2.4, §3); certificate mode builds the certificate in the action's own code (T6); R4.4 is a MAY; the two APIs are enabled outside the configuration (and imported, M32); `libkmsp11` in the signing job, with the credentials of M19; OpenTofu's lock file (T10). | — |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
 
@@ -64,7 +64,7 @@ so. §17 names how each MUST is checked.
 | T6 | **Certificate mode builds the certificate in the action's own code** (DER with Node.js built-ins), signs its to-be-signed part with Cloud KMS's REST method `asymmetricSign` using the federated access token of §4.2, and checks it with the key's public key. It refuses when the environment's certificate is already set and belongs to the key. | — | §7.5 |
 | T7 | **The environment's variables:** `PLAY_UPLOAD_HSM_PROVIDER`, `PLAY_UPLOAD_HSM_KEY_RING`, `PLAY_UPLOAD_HSM_KEY`, `PLAY_UPLOAD_HSM_CERTIFICATE`. | — | §4.3 |
 | T8 | **The configuration's resources:** the APIs, the state bucket, a key ring with one HSM key, a Workload Identity pool and GitHub provider with the attribute condition of M3, a custom role with exactly the four permissions the library and certificate mode need, bound on the key ring to the federated identity, and the KMS audit log configuration. | — | §6 |
-| T9 | **The mechanism of M32:** `import` blocks in `imports.tf` with `id` from `var.project_id` and `var.state_bucket`; `serviceusage.googleapis.com` joins the managed APIs; the bucket keeps `prevent_destroy`; `gcloud storage buckets create` with uniform bucket-level access and public access prevention, versioning set by the first `apply`. | — | §6.2, §6.4 |
+| T9 | **The mechanism of M32:** `import` blocks in `imports.tf` with `id` from `var.project_id` and `var.state_bucket`; `serviceusage.googleapis.com` joins the managed APIs; the bucket keeps `prevent_destroy` and gets a postcondition on its project number; `gcloud storage buckets create` with uniform bucket-level access and public access prevention, versioning set by the first `apply`. | — | §6.2, §6.4 |
 | T10 | **The lock file** `.terraform.lock.hcl` is OpenTofu's, committed, with hashes for `linux_amd64`, `darwin_amd64`, `darwin_arm64` and `windows_amd64`. Terraform's `init` changes it locally to its own entry; that change is not committed. | — | §6.5 |
 | T11 | **Pins:** `google-github-actions/auth` v3.1.0 at `9f7340860df7cdfaba9f643d21e26ff0024a5e77` (when it is used, §4.2); `opentofu/setup-opentofu` v2.0.2 at `a1320f892987e89d278cc92dc5adc984fb93aca4` with OpenTofu 1.13.13; the provider `hashicorp/google` `~> 8.12`. | — | §4, §6, §8 |
 | T12 | **Documentation** as §9. | **prepare-play M20**, as far as *The first upload* of a new app id uses `prepare-play` runs | §9 |
@@ -79,7 +79,7 @@ so. §17 names how each MUST is checked.
 All revisions apply to the HSM workflow only; the old workflow keeps every decision of `play-release-build` and
 `prepare-play` (M9). Revised: play-release-build M6 (by M4), M15 (by M1), M16 (by M19, M20), M20 (by M18) and T10–T12
 (by T4); prepare-play M9 and M12 (by M22), M20 (by T12), T1 (by T1), T5 (by M24) and the static check of its design §12.2
-(by M18). Within this spec, M32 revises M12 and replaces T9 of revision `241d1d1`.
+(by M18).
 
 ## 1. Overview
 
@@ -229,11 +229,9 @@ id-token: write."). It first writes `::add-mask::` for the request token. The OI
   "subject_token_field_name":"value"}}}`, the format of §14 item 1, and sets `GOOGLE_APPLICATION_CREDENTIALS` to it
   in the child environment only. `post.mjs` removes it with the folder.
 - *Certificate mode:* `GET ‹request URL›&audience=‹OIDC audience›` with `Authorization: Bearer ‹request token›` gives
-  the GitHub token (`value`); `POST https://sts.googleapis.com/v1/token` with `grant_type`
-  `urn:ietf:params:oauth:grant-type:token-exchange`, `audience` the STS audience, `scope`
-  `https://www.googleapis.com/auth/cloud-platform`, `requested_token_type`
-  `urn:ietf:params:oauth:token-type:access_token`, `subject_token_type` `urn:ietf:params:oauth:token-type:jwt` and
-  `subject_token` gives `access_token`. Both tokens are masked with `::add-mask::` before anything else is written.
+  the GitHub token (`value`); `POST https://sts.googleapis.com/v1/token` with `Content-Type: application/json` and the body
+  `{"audience":‹STS audience›,"grantType":"urn:ietf:params:oauth:grant-type:token-exchange","requestedTokenType":"urn:ietf:params:oauth:token-type:access_token","scope":"https://www.googleapis.com/auth/cloud-platform","subjectTokenType":"urn:ietf:params:oauth:token-type:jwt","subjectToken":‹GitHub token›}`
+  (the request `auth` sends) gives `access_token`. Both tokens are masked with `::add-mask::` before anything else is written.
   HTTP failures follow §7.5's last paragraph; an STS refusal is the row *`auth`* of §11.
 
 Everything else of the job and the action is the same in both variants. The rest of this design describes
@@ -311,8 +309,11 @@ fields with placeholders and upstream's location.
   without a service account nothing is impersonated.
 - `google_storage_bucket.state`: `location = var.state_bucket_location`, `uniform_bucket_level_access = true`,
   `public_access_prevention = "enforced"`, `versioning { enabled = true }`, `force_destroy = false`, a lifecycle rule
-  deleting non-current versions after 10 newer ones exist, `lifecycle { prevent_destroy = true }`. No IAM binding:
-  only the project's owners can read it (M11).
+  deleting non-current versions after 10 newer ones exist, `lifecycle { prevent_destroy = true }` with the postcondition of §6.4. No IAM binding of its own: the bucket is
+  private (public access prevention), and only principals with a basic role on the project can read it, which here
+  is only the owner (check 444) (M11).
+- `data "google_project" "this" {}`: the provider's project (`var.project_id`), for its `number` in the bucket's
+  postcondition (§6.4).
 - `google_kms_key_ring.ring` in `var.location`.
 - `google_kms_crypto_key.upload`: `purpose = "ASYMMETRIC_SIGN"`, `version_template { algorithm =
   "RSA_SIGN_PKCS1_4096_SHA256", protection_level = "HSM" }`, `destroy_scheduled_duration = "2592000s"` (30 days),
@@ -394,13 +395,31 @@ configuration does not make; the configuration then imports and manages all thre
    (versioning, the lifecycle rule, uniform bucket-level access, public access prevention).
 5. Later changes: the same `init` and `apply`. A second `apply` right after step 4 shows no changes.
 
-**What the import cannot correct.** The bucket's location and its project are fixed when it is created; a value of
-`state_bucket_location` or `project_id` that differs from the real bucket plans a replacement of
-`google_storage_bucket.state`, which `prevent_destroy` refuses, so the plan fails and nothing changes. The fix is
-the variable (set it to the bucket's real location or project) or, as long as the bucket holds no state object
-(before the first successful `apply`), deleting the bucket by hand and creating it again with step 3. The project
-id itself and the billing link stay outside the configuration (M12). The bucket's name is the backend's; another
-name in `state_bucket` makes the import fail.
+**What the import cannot correct.** The bucket's location and its project are fixed when it is created.
+- *Location:* a value of `state_bucket_location` that differs from the real bucket plans a replacement of
+  `google_storage_bucket.state`, which `prevent_destroy` refuses, so the plan fails and nothing changes. The fix is
+  the variable (set it to the bucket's real location) or, while the bucket holds no state object, deleting the
+  bucket by hand and creating it again with step 3.
+- *Project:* the import does not notice a bucket in another project (the provider stores the import id's project
+  unchecked and reads the bucket by its global name). The bucket therefore carries a postcondition:
+
+  ```hcl
+  lifecycle {
+    prevent_destroy = true
+    postcondition {
+      condition     = tostring(self.project_number) == data.google_project.this.number
+      error_message = "The state bucket is not in the project var.project_id; create it there (TECHNICAL.md, Signing with the Cloud HSM key)."
+    }
+  }
+  ```
+
+  A bucket in another project fails this postcondition at the first plan; the fix is to create the bucket in the
+  right project (while it holds no state object) and run `init` and `apply` again. Postconditions exist in
+  Terraform 1.2 and later and in every OpenTofu release.
+- *Name:* the bucket's name is the backend's; another name in `state_bucket` makes the import fail unless a bucket
+  of that name exists and is readable; `init` and the import must name the same bucket.
+
+The project id itself and the billing link stay outside the configuration (M12).
 
 **Protection.** `google_storage_bucket.state` keeps `lifecycle { prevent_destroy = true }` and `force_destroy =
 false`, like the key (M15), so neither `apply` nor `destroy` can delete the bucket with the state; versioning keeps
@@ -666,7 +685,11 @@ latest below base pass; latest equal to and above base fail with the message of 
   `*_iam_*` resource apart from the custom role and the audit config; exactly the three `import` blocks of §6.4, each
   `id` built only from variables; no `backend "local"` and no `*_override.tf`; `google_storage_bucket.state` and
   `google_kms_crypto_key.upload` have `prevent_destroy = true`.
-- No file of this change mentions the secrets `PLAY_UPLOAD_KEYSTORE_*` apart from documentation of the old workflow.
+- No file of this change mentions the secrets `PLAY_UPLOAD_KEYSTORE_BASE64`, `PLAY_UPLOAD_KEYSTORE_PASSWORD` or
+  `PLAY_UPLOAD_KEY_ALIAS` apart from documentation of the old workflow.
+- `google_storage_bucket.state` has `uniform_bucket_level_access = true`, `public_access_prevention = "enforced"`,
+  `versioning { enabled = true }` and the postcondition of §6.4 comparing `project_number` with
+  `data.google_project.this.number`; no `google_storage_bucket_iam_*` resource exists.
 - The checks of the MUSTs in §17.
 
 ### 12.3 `sign-bundle-hsm.test.mjs` (`node:test`)
@@ -694,10 +717,10 @@ In the order of M31, after the merge, each recorded in `TESTS.md`:
 
 - **442** — the pull request's `tests` passes with the four new jobs.
 - **443** — project and billing created; the manual steps 1–3 of §6.4 done (two APIs, quota project, empty bucket);
-  `init` with the bucket, then the first `apply`: its plan shows *3 to import*, it passes with the APIs of §6.2 and
+  `init` with the bucket, then the first `apply`: its plan shows *3 to import* (plus changes on the imported objects), it passes with the APIs of §6.2 and
   nothing else by hand, and it turns on the bucket's versioning; a second `apply` shows no changes; the state object
   `play-signing/default.tfstate` is in the bucket, which shows uniform access, public access prevention and
-  versioning; no `terraform.tfstate` exists in `infra/play-signing/`.
+  versioning; the bucket's postcondition (§6.4) passes; no `terraform.tfstate` exists in `infra/play-signing/`.
 - **444** — the key (M1): `gcloud kms keys describe` shows `ASYMMETRIC_SIGN`, `protectionLevel: HSM`, algorithm
   `RSA_SIGN_PKCS1_4096_SHA256` and no `importOnly: true`; `gcloud kms keys versions list` shows one version, and
   `gcloud kms keys versions describe` on it shows `protectionLevel: HSM`, no `importJob` (the key was generated
@@ -722,7 +745,9 @@ In the order of M31, after the merge, each recorded in `TESTS.md`:
 - **450** — (M3) `gcloud iam workload-identity-pools providers describe` shows the attribute condition of §6.2 with
   upstream's repository id and name; a run of `prepare-play-hsm` from a branch that is not `main` or
   `diagnostic/*` is refused (environment), and a token of the old workflow cannot be used (the old `sign` has no
-  `id-token`; checked by reading the condition).
+  `id-token`; checked by reading the condition). *Optional extra step:* on a branch `diagnostic/‹topic›`, a
+  throwaway workflow file with `environment: google-play`, `id-token: write` and the same `auth` step is approved
+  and fails at `auth` with STS's refusal; the branch is deleted afterwards.
 - **451** — the upload key reset requested with the PEM and the reason "migration to HSM"; Play shows the new upload
   certificate as active; until then a release still works with `prepare-play`.
 - **452** — the first release with `prepare-play-hsm` on `main`: Play Console accepts the bundle.
@@ -763,7 +788,7 @@ Verified while writing this spec (2026-12-24):
     (`roles/cloudkms.admin`) roles can grant or revoke access to Cloud KMS resources." Check 445 confirms it in the
     project.
 
-Verified for the revision of the bootstrap (2026-12-25):
+Verified on 2026-12-25:
 
 12. **`import` blocks in both tools.** Terraform's documentation of `import` (v1.10.x): `id` is "a literal string
     … or an expression that evaluates to a string, such as `var.instance_id`", known at plan time; the block is
@@ -776,6 +801,16 @@ Verified for the revision of the bootstrap (2026-12-25):
     and `--[no-]public-access-prevention`, and no versioning flag; hence the first `apply` sets versioning.
 14. **The bucket's `location`** is `ForceNew` in the provider and stored in upper case (`StateFunc` `ToUpper`), so
     `eu` and `EU` do not differ, and another location plans a replacement, which `prevent_destroy` refuses.
+15. **CEL `matches` in attribute conditions is not documented.** Google's REST reference of
+    `WorkloadIdentityPoolProvider.attributeCondition` says only "A Common Expression Language expression" and names
+    the keywords `assertion`, `google` and `attribute`; its guides use `==`, `&&`, `in`, `startsWith` and `split`, never
+    `matches`. The agent cannot call STS, so it cannot verify `matches`. The condition therefore keeps
+    `startsWith("refs/heads/diagnostic/")`, and R2.2 states exactly that; the environment's deployment branch pattern
+    `diagnostic/*` admits only `diagnostic/‹topic›` (prepare-play M3).
+16. **The bucket's import does not check the project.** In the provider's `resource_storage_bucket.go`
+    (`resourceStorageBucketStateImporter`) the import id `‹project›/‹bucket›` is split and its project stored
+    unchecked; the read fetches the bucket by name and sets `project_number` from the API's `projectNumber`. The
+    data source `google_project` exports `number`. Hence the postcondition of §6.4.
 
 To verify by the maintainer at check 443: that the first `apply` in a new project imports the bucket and the two
 APIs and passes with exactly the manual steps 1–3 of §6.4 (the agent cannot create a project).
@@ -797,39 +832,17 @@ To verify by the implementation: that `tofu validate` passes offline with a file
   Dependabot's updates of it are reviewed like any change of the action. Variant B has no such action and more own
   code to review.
 
-## 16. Revision of 2026-12-25: the maintainer's conditions and the review's findings
-
-Changes compared with `241d1d1`, in answer to the maintainer's conditional approval and to the second spec review
-(`.kiro/artifacts/cloud-hsm-signing/spec-review.md`):
-
-| Item | Response | Where |
-|---|---|---|
-| Review 17 (R2.1 and the owner) | applied as proposed | R2.1 |
-| Review 18 (check 445 contradicting `TECHNICAL.md`) | applied as proposed | §13 check 445 |
-| Review 19 (quota project before the APIs) | applied: the APIs first, then the quota project; `TECHNICAL.md` in the same order | §6.4 step 2 |
-| Review 20 (SunPKCS11 listing) | applied as proposed | §7.4 |
-| Review 21 (APIs outside the configuration) | applied in the new form of M32: the manual steps are the only changes inside the project the configuration does not make, and it imports and manages them | §6.4 |
-| Condition 2 (credentials) | M19 and R3.5 allow `auth` or own code; variant A (`auth`) is the default, variant B is specified completely; the pull request names the variant used | M19, R3.5, §4.2, §7.2, §11, §12.3, §15 |
-| Condition 3 (imports) | M32, R6.8–R6.10 and acceptance criterion 12; T9 replaced; `imports.tf`; `serviceusage` managed; override file and `-migrate-state` removed | M32, T9, §2, §6.2, §6.4, §6.6, §9.1, §12.2, §14 items 12–14 |
-| Condition 4 (six points) | recorded as M33 | M33, R2.4, R5.4 |
-| M1, M3, M4, M29 set to MUST (after `5ebb2bb`) | strength changed in the log and in R1.1, R2.1, R2.2, R2.6, R3.3; how each is checked in §17; acceptance criterion 13; checks 444, 449, 450 | §0, §3, §12.2, §13, §17 |
-
-**Manual checks that change.** Only **443**: it now checks the manual steps 1–3 of §6.4, the *3 to import* of the
-first plan, the versioning turned on by that `apply`, a second `apply` without changes, and no local state file.
-Check **445** gets one sentence (review 18). 442 and 444, 446–452 are unchanged; 448 proves `libkmsp11` with the
-federated credentials in either variant of M19.
-
-**Strength.** M32 is MUST only where the maintainer wrote "must" (the `import` blocks work in both tools); the rest
-is MAY. Since CI tests only OpenTofu (M10), acceptance criterion 12 checks Terraform locally.
-
 ## 17. How each MUST is checked
 
 | MUST | Static check (agent, acceptance criterion 13) | Check against the real system (maintainer, §13) |
 |---|---|---|
 | M1: the key is created in Cloud HSM and cannot be exported | `google_kms_crypto_key.upload` has `purpose = "ASYMMETRIC_SIGN"`, `version_template.protection_level = "HSM"`, no `import_only = true`, no `skip_initial_version_creation = true`; no `google_kms_key_ring_import_job` and no `google_kms_crypto_key_version` resource in `infra/play-signing/` | 444: protection level HSM, one version, no `importJob`, an attestation. Cloud KMS has no method that returns private key material (§1, §6.2); the check therefore proves "not exportable" by the HSM protection level and the generation inside the HSM |
-| M3: of all GitHub jobs, only the environment's `sign` of `prepare-play-hsm.yml`, with approval, can sign | the provider's `attribute_condition` names `repository_id`, `environment == "google-play"`, `job_workflow_ref` with `prepare-play-hsm.yml@` and the two refs (§6.2); exactly one IAM binding of a KMS resource (`google_kms_key_ring_iam_member.signer`) for the `principalSet`; no `google_service_account`, no other `*_iam_member`, `*_iam_binding` or `*_iam_policy`; `sign` is the only job of `prepare-play-hsm.yml` with `environment:` and with `id-token: write` | 444 (only the `principalSet` is bound; the project grants roles only to the owner and service agents), 450 (the condition in the real provider; refused branch), 446 and 448 (a run waits for approval) |
+| M3: of all GitHub jobs, only the environment's `sign` of `prepare-play-hsm.yml`, with approval, can sign | the provider's `attribute_condition` names `repository_id`, `environment == "google-play"`, `job_workflow_ref` with `prepare-play-hsm.yml@` and the two refs (§6.2); exactly one IAM binding of a KMS resource (`google_kms_key_ring_iam_member.signer`) for the `principalSet`; no `google_service_account`, no other `*_iam_member`, `*_iam_binding` or `*_iam_policy`; `sign` is the only job of `prepare-play-hsm.yml` with `environment:` and with `id-token: write` | 444 (only the `principalSet` is bound; the project grants roles only to the owner and service agents), 450 (the condition in the real provider; refused branch; the refusal of another workflow's token by reading the condition, or observed in 450's optional extra step), 446 and 448 (a run waits for approval) |
 | M3, exception: the project's owner can sign (M33) | `TECHNICAL.md` *Signing with the Cloud HSM key* says so | 445 |
-| M4: `sign` signs with the HSM key and references no keystore secret | `prepare-play-hsm.yml` contains no `secrets.` and no `PLAY_UPLOAD_KEYSTORE`; `sign-bundle-hsm` reads no `PLAY_UPLOAD_KEYSTORE_*` and calls `jarsigner` only with `-storetype PKCS11`; the unit tests of §12.3 (the bundle's signer must equal the HSM key's certificate) | 448: `sign` signs, its summary says "the Cloud HSM key" and its SHA-256 equals the certificate of 446; 452: Play accepts the bundle |
+| M4: `sign` signs with the HSM key and references no keystore secret | `prepare-play-hsm.yml` contains no `secrets.`; neither it nor `sign-bundle-hsm` contains `PLAY_UPLOAD_KEYSTORE_BASE64`, `PLAY_UPLOAD_KEYSTORE_PASSWORD` or `PLAY_UPLOAD_KEY_ALIAS`; `sign-bundle-hsm` calls `jarsigner` only with `-storetype PKCS11`; the unit tests of §12.3 (the bundle's signer must equal the HSM key's certificate) | 448: `sign` signs, its summary says "the Cloud HSM key" and its SHA-256 equals the certificate of 446; 452: Play accepts the bundle |
+| M9: the old workflow's files stay byte for byte unchanged | acceptance criterion 1 | — |
+| M11: the state bucket is private, with uniform bucket-level access and object versioning; the bootstrap is solved; the fork's steps are documented | `google_storage_bucket.state` has `uniform_bucket_level_access = true`, `public_access_prevention = "enforced"`, `versioning { enabled = true }`; no `google_storage_bucket_iam_*`; `TECHNICAL.md` has the fork's steps (§9.1) | 443 |
+| M32: the `import` blocks work in both OpenTofu and Terraform | acceptance criterion 12 (three `import` blocks, ids from variables; `tofu validate` and `terraform validate`); CI tests only OpenTofu (M10), so Terraform is checked locally | 443 (with the tool the maintainer uses; Terraform's import at apply time is covered only by §14 item 12) |
 | M29: Cloud KMS data-access audit logs are on | `google_project_iam_audit_config.kms` for `cloudkms.googleapis.com` with `DATA_READ` and `DATA_WRITE` | 449: the audit config in the project's policy and the `AsymmetricSign` entries of 446 and 448 |
 
 The agent can check only the static column; the MUSTs count as met when the checks of the right column pass after
