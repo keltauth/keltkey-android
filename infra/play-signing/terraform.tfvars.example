@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (not committed) and fill in (cloud-hsm-signing T8).
+project_id            = "my-play-signing-project"
+location              = "europe"
+state_bucket          = "my-play-signing-project-tfstate"
+state_bucket_location = "EU"
+# As gh api repos/<owner>/<name> --jq .full_name and --jq .id print them.
+github_repository    = "owner/name"
+github_repository_id = "123456789"

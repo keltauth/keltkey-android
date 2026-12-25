@@ -1,0 +1,220 @@
+name: prepare-play-hsm
+
+# The Google Play build signed with the upload key in Google Cloud HSM (cloud-hsm-signing M1, M4, M8, M21): a copy of
+# prepare-play.yml, which keeps working unchanged during the changeover (M8, M9). Started by hand (prepare-play M1):
+# on main a release without logging, on a branch diagnostic/<topic> a diagnostic build with logging (prepare-play M2).
+# The version comes from the run number, the run base and two repository variables, never from an input
+# (prepare-play M4, M9-M14; cloud-hsm-signing M22). Gradle builds the bundle unsigned; only the job sign, in the
+# environment google-play, can sign, and it has no secret: GitHub's OIDC token gives it a federated Google token that
+# only this job of this workflow file may use for the HSM key (cloud-hsm-signing M3, M18). No job can write to the
+# repository (prepare-play M6, M7). With the input certificate only the job sign runs, and it creates the key's upload
+# certificate instead of a bundle (cloud-hsm-signing M24, T1).
+on:
+  workflow_dispatch:
+    inputs:
+      certificate:
+        description: Create the upload certificate of the HSM key instead of a bundle (once, see TECHNICAL.md)
+        type: boolean
+        default: false
+
+# Each job sets its own permissions (play-release-build M6, M20; prepare-play M6; cloud-hsm-signing M18).
+permissions: {}
+
+jobs:
+  # versionCode, versionName, LOGGING, tag and the release form link of this run (prepare-play M2, M5, M7, M9-M14, T2)
+  # with the run base (cloud-hsm-signing M22, T2). No Gradle, no secret.
+  version:
+    if: ${{ !inputs.certificate }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read                       # the checkout and the tag check (prepare-play M5, T4)
+      actions: read                        # the run's creation time and prepare-play.yml's runs (cloud-hsm-signing M22)
+    outputs:
+      version-code: ${{ steps.version.outputs.version-code }}
+      version-name: ${{ steps.version.outputs.version-name }}
+      logging: ${{ steps.version.outputs.logging }}
+      tag: ${{ steps.version.outputs.tag }}
+      release-form: ${{ steps.version.outputs.release-form }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # An unset variable reaches the script as the empty string, which counts as 0 (prepare-play M10, M12;
+      # cloud-hsm-signing T2).
+      - name: Compute the version
+        id: version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PLAY_VERSION_CODE_OFFSET: ${{ vars.PLAY_VERSION_CODE_OFFSET }}
+          VERSION_RUN_OFFSET: ${{ vars.VERSION_RUN_OFFSET }}
+          PLAY_UPLOAD_HSM_RUN_BASE: ${{ vars.PLAY_UPLOAD_HSM_RUN_BASE }}
+        run: python3 .github/workflows/prepare-play-hsm/version.py
+
+  # The unsigned release bundle, as in prepare-play.yml (play-release-build M5, M7, T7). No secret.
+  build:
+    if: ${{ !inputs.certificate }}
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      BUILD_TOOLS_VERSION: "37.0.0"          # as in build-apk.yml's job build; change both together
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.1" "build-tools;$BUILD_TOOLS_VERSION"
+
+      # basic, as in build-apk.yml, and no cache at all: the release bundle depends on nothing another run wrote
+      # (play-release-build T7).
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with:
+          cache-provider: basic
+          cache-disabled: true
+
+      # With LOGGING=off, bundleRelease runs the code scan checkReleaseNoLogging (release-without-logging M3).
+      # checkReleaseVariables fails without any of these variables (play-release-build M5, M7).
+      - name: Build the release bundle
+        env:
+          APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          DEVELOPER_EMAIL: ${{ vars.DEVELOPER_EMAIL }}
+          LOGGING: ${{ needs.version.outputs.logging }}
+          RELEASE_VERSION_CODE: ${{ needs.version.outputs.version-code }}
+          RELEASE_VERSION_NAME: ${{ needs.version.outputs.version-name }}
+        run: ./gradlew --no-daemon bundleRelease
+
+      # The bundle carries the app id and the version the job version computed (play-release-build T8), checked by
+      # this workflow's copy of the script (cloud-hsm-signing T3).
+      - name: Check the bundle
+        env:
+          APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+          RELEASE_VERSION_CODE: ${{ needs.version.outputs.version-code }}
+          RELEASE_VERSION_NAME: ${{ needs.version.outputs.version-name }}
+        run: .github/workflows/prepare-play-hsm/check-bundle.sh
+
+      # The unsigned bundle for sign: internal, kept one day (play-release-build T9).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: play-bundle-unsigned
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 1
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: reports-release
+          path: |
+            app/build/reports/checkReleaseNoLogging.txt
+            app/build/reports/checkReleaseAssets.txt
+          if-no-files-found: ignore
+
+  # Signs the bundle with the HSM key, or with the input certificate creates the key's upload certificate
+  # (cloud-hsm-signing M4, M24, T1, design §4.2). The only job with the environment google-play: GitHub starts it only
+  # for a run on main or diagnostic/* (prepare-play M3) and only after the maintainer approves it. The only job with
+  # id-token: write (cloud-hsm-signing M18), and no secret: google-github-actions/auth exchanges the job's OIDC token
+  # for a federated Google token, which Google accepts only for this repository, environment, workflow file and ref
+  # (M3, M19). No checkout, no Gradle, no cache and no setup-java; the signing logic is the repository's action
+  # .github/actions/sign-bundle-hsm, which $/ takes from the run's commit without a checkout (M20).
+  sign:
+    needs: [version, build]
+    if: ${{ !cancelled() && (inputs.certificate || (needs.version.result == 'success' && needs.build.result == 'success')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: google-play
+    permissions:
+      id-token: write                      # the OIDC token for Workload Identity Federation (cloud-hsm-signing M18)
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: ${{ !inputs.certificate }}
+        with:
+          name: play-bundle-unsigned
+          path: unsigned
+
+      # The provider name goes to auth unchanged, so it is checked first (cloud-hsm-signing T7, design §4.2).
+      - name: Check the HSM settings
+        env:
+          PROVIDER: ${{ vars.PLAY_UPLOAD_HSM_PROVIDER }}
+        run: |
+          if ! [[ "$PROVIDER" =~ ^projects/[0-9]{1,20}/locations/global/workloadIdentityPools/[a-z0-9-]{4,32}/providers/[a-z0-9-]{4,32}$ ]]; then
+            echo "::error::PLAY_UPLOAD_HSM_PROVIDER of the environment google-play is not a Workload Identity provider name. See TECHNICAL.md, Signing with the Cloud HSM key."
+            exit 1
+          fi
+
+      # Direct Workload Identity Federation, no service account (cloud-hsm-signing M16, M19, T11). In bundle mode it
+      # writes the credentials file for libkmsp11 and sets GOOGLE_APPLICATION_CREDENTIALS; its post step removes the
+      # file. In certificate mode the action uses only the output auth_token.
+      - name: Get the federated Google credentials
+        id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.PLAY_UPLOAD_HSM_PROVIDER }}
+          create_credentials_file: ${{ !inputs.certificate }}
+          export_environment_variables: ${{ !inputs.certificate }}
+
+      # Its post step removes the downloaded library and its configuration, also after a failure or a cancellation
+      # (cloud-hsm-signing T4).
+      - name: Sign and check
+        uses: $/.github/actions/sign-bundle-hsm
+        with:
+          MODE: ${{ inputs.certificate && 'certificate' || 'bundle' }}
+          APPLICATION_ID: ${{ vars.APPLICATION_ID }}
+          VERSION_CODE: ${{ needs.version.outputs.version-code }}
+          VERSION_NAME: ${{ needs.version.outputs.version-name }}
+          KEY_RING: ${{ vars.PLAY_UPLOAD_HSM_KEY_RING }}
+          KEY: ${{ vars.PLAY_UPLOAD_HSM_KEY }}
+          CERTIFICATE: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE }}
+          DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          AUTH_TOKEN: ${{ steps.auth.outputs.auth_token }}
+
+      # The result (play-release-build M8): an artifact of this run, uploaded to Play by hand.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !inputs.certificate }}
+        with:
+          name: keltkey-play-${{ needs.version.outputs.version-name }}
+          path: signed/*.aab
+          retention-days: 30
+          if-no-files-found: error
+
+  # The "create release" link, as in prepare-play.yml (prepare-play M7, T7), naming prepare-play-hsm
+  # (cloud-hsm-signing M23). No permission, no checkout, no repository code. It needs sign, so it never runs without
+  # the approval, and only after sign succeeded.
+  release-link:
+    if: ${{ !inputs.certificate }}
+    needs: [version, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION_CODE: ${{ needs.version.outputs.version-code }}
+      VERSION_NAME: ${{ needs.version.outputs.version-name }}
+      RELEASE_FORM: ${{ needs.version.outputs.release-form }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: keltkey-play-${{ needs.version.outputs.version-name }}
+          path: signed
+
+      # Exactly one bundle with a plain file name, or the step fails (prepare-play T7); the summary names it and its
+      # SHA-256 (M7).
+      - name: Write the release link
+        run: |
+          set -- signed/*.aab
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "::error::The artifact must hold exactly one bundle, found: $*"; exit 1; fi
+          file=$(basename "$1"); if ! [[ "$file" =~ ^[A-Za-z0-9._-]+\.aab$ ]]; then echo "::error::Unexpected bundle name: $file"; exit 1; fi
+          sum=$(sha256sum "$1"); sum=${sum%% *}; if ! [[ "$sum" =~ ^[0-9a-f]{64}$ ]]; then echo "::error::Could not compute the SHA-256 of $file"; exit 1; fi
+          printf '## Create the release %s\n\n**[Create the release %s from this run](%s)**\n\nGitHub\047s release form opens filled in: tag `%s` (new), target `%s`, title. Check that the form shows the tag as new, then choose *Publish release* without changing a field. This creates the tag at the run\047s commit. Then download the artifact `keltkey-play-%s` of this run, unzip it and upload `%s` to Google Play.\n\n| | |\n|---|---|\n| Run | prepare-play-hsm run #%s |\n| Commit | `%s` |\n| versionName | `%s` |\n| versionCode | %s |\n| Bundle | `%s` |\n| SHA-256 | `%s` |\n' "$TAG" "$TAG" "$RELEASE_FORM" "$TAG" "$GITHUB_SHA" "$VERSION_NAME" "$file" "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" "$VERSION_NAME" "$VERSION_CODE" "$file" "$sum" >> "$GITHUB_STEP_SUMMARY"

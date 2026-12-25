@@ -4,12 +4,16 @@ This file is for developers who build and give out their own version of KeltKey.
 
 You do not need any of this to try KeltKey on an emulator: build the key-less insecure test build, `./gradlew assembleInsecure` without configuration, which installs as its own app, accepts the emulator's software keys and shows the stub (see [Emulator](TECHNICAL.md#emulator)). A key-less dev build installs there too, but stops at the TEE gate. Key-less builds need none of the steps below. A build that shows your policy needs an app id that names a domain you control (step 1) and the proof of possession published there (step 6).
 
+A fork that does not publish, and only runs KeltKey on your own phones, may stay with the dev build, if you consciously decide so. Its app id may then name a domain that is not registered (step 1), and it needs no Google Cloud and no HSM, which only publishing to Google Play needs (step 7).
+
 ## 1. Choose your app id
 
 Your version needs its own app id that names a domain you control, for example `org.example.keltkey` for `example.org`; step 6 publishes its proof there. Upstream uses `app.keltkey`; do not reuse it. Write the domain's labels in reverse order and replace each `-` with `_`: `my-site.com` gives `com.my_site.keltkey`. The proof covers app ids, so a domain that cannot be written as an app id cannot be used for one. The build reads the app id from the variable `APPLICATION_ID`:
 
 - two or more segments separated by dots, each starting with a letter, with only letters, digits and `_`;
 - not starting with `localhost.`: those are the app ids of builds signed with the default debug key.
+
+For a fork that does not publish and stays with the dev build (see the top), you may use a name that can never be registered, for example under `.internal`: `internal.example.keltkey` names `example.internal`. Its own proof-of-possession check (step 6) then fails, because nobody can publish a proof for that name, and you may merge your pull request in your fork anyway. Such a folder cannot be sent upstream.
 
 Your dev builds get `‹APPLICATION_ID›.dev`, your release builds `‹APPLICATION_ID›`. Set it locally (`export APPLICATION_ID=org.example.keltkey`) and as a repository variable of your fork (step 7). Without it, dev builds are key-less builds, and release builds fail.
 
@@ -79,7 +83,7 @@ In your fork, under *Settings › Secrets and variables › Actions*:
 
 Until the three variables are set, every push and manual run fails at the step *Check the configuration* with "Missing repository configuration: ‹names›. See FORKING.md.", and a pull request from a branch of your fork fails there too when `APPLICATION_ID` is set but `DEVELOPER_NAME` or `DEVELOPER_EMAIL` is not. Until the four secrets are set, the signing jobs `sign` and `sign-nolog` fail on pushes and manual runs, and `sign-insecure` on manual runs with *INSECURE*, with "Missing repository secrets: ‹names›. See FORKING.md."; on pull requests they skip signing with a notice.
 
-To publish to Google Play, create your own upload keystore, the environment `google-play` with the deployment branches `main` and `diagnostic/*`, and the rulesets, and turn on release immutability, as in the [release procedure](TECHNICAL.md#release-procedure-google-play) of TECHNICAL.md. It needs no repository variable for the version: `PLAY_VERSION_CODE_OFFSET` and `VERSION_RUN_OFFSET` count as 0 when unset. Without the environment's secrets, a run of `prepare-play` in your fork fails in the job `sign`. The upload key must be an RSA key, so the EC key of step 4 (*Create your own keystore*) cannot be used; a separate upload key is recommended.
+To publish to Google Play, sign with your own key in Google Cloud HSM: take the one-time setup of [Signing with the Cloud HSM key](TECHNICAL.md#signing-with-the-cloud-hsm-key) in TECHNICAL.md, which creates your Google Cloud project's HSM key with the configuration `infra/play-signing/` and sets its variables in the environment `google-play`. Create that environment with the deployment branches `main` and `diagnostic/*`, create the rulesets, and turn on release immutability, as in the [release procedure](TECHNICAL.md#release-procedure-google-play); the environment needs no secret, and you create no upload keystore. You publish with the workflow `prepare-play-hsm`, and your first upload registers the HSM key's certificate (see [The first upload](TECHNICAL.md#the-first-upload)), so you need no upload key reset. It needs no repository variable for the version: `PLAY_VERSION_CODE_OFFSET` and `VERSION_RUN_OFFSET` count as 0 when unset, and `PLAY_UPLOAD_HSM_RUN_BASE` may stay unset.
 
 ## 8. Sign your builds
 
@@ -108,7 +112,7 @@ In Android Studio, the shared run configurations *Phone, with logging* and *Phon
 | `APPLICATION_ID` set, `assembleInsecure`: Gradle's output (local; CI's `build-insecure`) | none: `…-unsigned.apk`, not installable | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | — | yes: the insecure warning |
 | the same, signed by `docs/scripts/sign-dev-apk.sh --insecure` or CI's `sign-insecure` with a key on `‹APPLICATION_ID›.dev/certificates.txt` | that key | `‹APPLICATION_ID›.dev.insecure` | Insecure KeltKey | stub | yes: the insecure warning, at its Gradle build |
 | `APPLICATION_ID` invalid, or `app/signing-certificates/‹APPLICATION_ID›.dev/` missing | — | — | — | no dev build | — |
-| release | upload key, by the job `sign` of `prepare-play.yml` (`jarsigner`) | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
+| release | the HSM key, by the job `sign` of `prepare-play-hsm.yml` | `‹APPLICATION_ID›` | KeltKey | per `‹APPLICATION_ID›/certificates.txt` | no |
 | release without `APPLICATION_ID`, `DEVELOPER_NAME`, `DEVELOPER_EMAIL`, `LOGGING`, `RELEASE_VERSION_CODE` or `RELEASE_VERSION_NAME`, or without the folder `‹APPLICATION_ID›/` | — | — | — | no build | — |
 | first key-less run without `debug.keystore` | — | — | — | no build; the keystore now exists | — |
 
