@@ -13,15 +13,15 @@ another spec in the same comment.
 ### Maintainer decisions
 
 A MAY is a decision the maintainer stated or confirmed without a keyword; this design follows it, and it binds no
-later change. A MUST or MUST NOT is checked strictly. The maintainer gave M9 the strength MUST, and M11 and M32 MUST where they say
-so.
+later change. A MUST or MUST NOT is checked strictly. The maintainer gave M1, M3, M4, M9 and M29 the strength MUST, and M11 and M32 MUST where they say
+so. §17 names how each MUST is checked.
 
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
-| M1 | MAY | **The upload key becomes a key created in Google Cloud's HSM that cannot be exported, so it cannot be stolen, only misused.** | **play-release-build M15**, for the HSM workflow: no PKCS12 keystore and no secrets `PLAY_UPLOAD_*` |
+| M1 | MUST | **The upload key becomes a key created in Google Cloud's HSM that cannot be exported, so it cannot be stolen, only misused.** | **play-release-build M15**, for the HSM workflow: no PKCS12 keystore and no secrets `PLAY_UPLOAD_*` |
 | M2 | MAY | **Google Cloud is chosen so that no new authentication path needs hardening:** the maintainer's Google account that owns the Play developer account is already hardened (Advanced Protection, passkeys only). | — |
-| M3 | MAY | **To prevent misuse, federated credentials from the existing GitHub environment `google-play` are added, so only that environment (still with the maintainer's approval) can use the key.** Google Cloud accepts a token only when the repository id, the environment `google-play`, the workflow file (claim `job_workflow_ref`) and the ref `main` or `diagnostic/*` all match; these are standard claims of GitHub's OIDC token, so no change of the token format is needed. | — |
-| M4 | MAY | **The workflow is adjusted to sign using the HSM key.** | **play-release-build M6**, for the HSM workflow, as far as the job `sign` references the environment's secrets |
+| M3 | MUST | **To prevent misuse, federated credentials from the existing GitHub environment `google-play` are added, so only that environment (still with the maintainer's approval) can use the key.** Google Cloud accepts a token only when the repository id, the environment `google-play`, the workflow file (claim `job_workflow_ref`) and the ref `main` or `diagnostic/*` all match; these are standard claims of GitHub's OIDC token, so no change of the token format is needed. The project's owner is the documented exception (M33, §3): the MUST applies to every GitHub job and to every principal the configuration binds. | — |
+| M4 | MUST | **The workflow is adjusted to sign using the HSM key.** | **play-release-build M6**, for the HSM workflow, as far as the job `sign` references the environment's secrets |
 | M5 | MAY | **Manual step by the maintainer: Google Play exchanges the upload key through an upload key reset, reason "migration to HSM".** | — |
 | M6 | MAY | **Forks should also be able to use the HSM path;** a minimal infrastructure-as-code project goes into this repository. The HSM key costs about as much as the DNS domain, which a publishing fork needs anyway. | — |
 | M7 | MAY | **A fork that does not publish, and only runs the app on the forker's own device, can use the dev build, if the forker consciously decides so.** Such a fork can use an unregistered DNS domain, and it does not need the HSM. `FORKING.md` says so at the top and in step 1, recommends a name that can never be registered (for example under `.internal`), and says that such a fork's proof-of-possession check fails and that the forker may merge anyway. | — |
@@ -46,7 +46,7 @@ so.
 | M26 | MAY | **The certificate's subject is `CN=‹DEVELOPER_NAME› upload key (Cloud HSM)`, its validity 30 years.** | — |
 | M27 | MAY | **The keystore path goes away with the old workflow, in the cleanup;** `FORKING.md` describes the HSM path only. | — |
 | M28 | MAY | **Documentation during the changeover:** `TECHNICAL.md` *Release procedure (Google Play)* describes `prepare-play-hsm` as the path that replaces `prepare-play`, in a subsection *Signing with the Cloud HSM key* and a list *Changeover*; the existing `prepare-play` text stays and gets one sentence that it is replaced after the changeover. | — |
-| M29 | MAY | **Cloud KMS data-access audit logs are on,** so each signature is recorded in Google Cloud. | — |
+| M29 | MUST | **Cloud KMS data-access audit logs are on,** so each signature is recorded in Google Cloud. | — |
 | M30 | MAY | **Checks:** a job of `tests.yml` runs `tofu fmt -check` and `tofu validate` when `infra/play-signing/` changes; the action's unit tests replace Google's library and the token exchange with fakes; the first real signature is a check for the maintainer. | — |
 | M31 | MAY | **The order of the switch-over:** project and billing, then the configuration; the environment's variables; the certificate; one trial run on `diagnostic/‹topic›`, its bundle not uploaded; the upload key reset; releases with `prepare-play` until Play shows the new key as active, then with `prepare-play-hsm`; then the cleanup change. | — |
 | M32 | MAY; MUST where stated | **The bootstrap of the state (M11) through imports:** the maintainer creates the empty state bucket by hand (one `gcloud` command, documented) and enables the APIs `serviceusage` and `cloudresourcemanager` by hand; `init` uses the bucket as backend from the start (no override file, no local state, no `-migrate-state`); the first `apply` imports the bucket and the two APIs through `import` blocks, so that mistakes in the manual setup are corrected through HCL. The project and its billing link are not imported (M12 stays). The design notes what cannot be corrected through HCL and protects the bucket against destruction. **The `import` blocks MUST work in both OpenTofu and Terraform.** The design tells the maintainer which manual checks change (§16). | **M12**, as far as the bucket and the two APIs are first created by hand (the configuration then manages them); **T9** of revision `241d1d1` (override file and state migration) |
@@ -152,7 +152,9 @@ Unchanged (M9): `prepare-play.yml`, `.github/workflows/prepare-play/`, `.github/
 Owner. The configuration grants the signing right to no person, but the project's owner can still sign: the basic
 role *Owner* includes `cloudkms.cryptoKeyVersions.useToSign` and `viewPublicKey` on every key of the project, and
 `cloudkms.keyRings.setIamPolicy`, so he can also grant the right to anyone (§14 item 11). The basic role *Editor*
-does not include `useToSign`. Each signature by the owner is in the audit log like the workflow's (M29). The
+does not include `useToSign`. Each signature by the owner is in the audit log like the workflow's (M29). The owner
+can also change the audit configuration and the provider's condition; such a change is written to the Admin
+Activity audit log, which is always on and cannot be turned off, and the next `plan` shows it as drift. The
 restriction of this section therefore keeps the key from every GitHub job but the HSM workflow's `sign`, not from the
 owner, whose account is the hardened one of M2. Check 445 confirms it against the real project.
 
@@ -665,6 +667,7 @@ latest below base pass; latest equal to and above base fail with the message of 
   `id` built only from variables; no `backend "local"` and no `*_override.tf`; `google_storage_bucket.state` and
   `google_kms_crypto_key.upload` have `prevent_destroy = true`.
 - No file of this change mentions the secrets `PLAY_UPLOAD_KEYSTORE_*` apart from documentation of the old workflow.
+- The checks of the MUSTs in §17.
 
 ### 12.3 `sign-bundle-hsm.test.mjs` (`node:test`)
 
@@ -695,8 +698,13 @@ In the order of M31, after the merge, each recorded in `TESTS.md`:
   nothing else by hand, and it turns on the bucket's versioning; a second `apply` shows no changes; the state object
   `play-signing/default.tfstate` is in the bucket, which shows uniform access, public access prevention and
   versioning; no `terraform.tfstate` exists in `infra/play-signing/`.
-- **444** — the key in the console: protection level HSM, `RSA_SIGN_PKCS1_4096_SHA256`, one version; the key ring's
-  IAM shows only the custom role for the `principalSet`; no service account exists.
+- **444** — the key (M1): `gcloud kms keys describe` shows `ASYMMETRIC_SIGN`, `protectionLevel: HSM`, algorithm
+  `RSA_SIGN_PKCS1_4096_SHA256` and no `importOnly: true`; `gcloud kms keys versions list` shows one version, and
+  `gcloud kms keys versions describe` on it shows `protectionLevel: HSM`, no `importJob` (the key was generated
+  inside Cloud KMS, not imported) and an `attestation` (Cloud HSM's statement that the HSM generated the key).
+  The bindings (M3): `gcloud kms keyrings get-iam-policy` shows only the custom role for the `principalSet`;
+  `gcloud kms keys get-iam-policy` shows no binding; `gcloud projects get-iam-policy` grants roles only to the
+  maintainer's account (`roles/owner`) and to Google's service agents; no service account of the project exists.
 - **445** — signed in as the owner, the REST method `cryptoKeys.testIamPermissions` on the key (`curl` with
   `gcloud auth print-access-token`) with `cloudkms.cryptoKeyVersions.useToSign` lists that permission, as
   `TECHNICAL.md` says (§3); no signature is made. The result is recorded either way. If it is not listed,
@@ -708,10 +716,13 @@ In the order of M31, after the merge, each recorded in `TESTS.md`:
 - **448** — the trial run on `diagnostic/‹topic›`: `version` shows the base, `sign` signs, its summary's SHA-256
   equals that of 446; the bundle is not uploaded. (This is the first proof that `libkmsp11` works with the federated
   credentials; if `sign` fails there, stop and report before anything else.)
-- **449** — the audit log shows the `AsymmetricSign` calls of 446 and 448 with the federated principal.
-- **450** — a run of `prepare-play-hsm` from a branch that is not `main` or `diagnostic/*` is refused (environment),
-  and a token of the old workflow cannot be used (the old `sign` has no `id-token`; checked by reading the
-  condition).
+- **449** — (M29) `gcloud projects get-iam-policy` shows the `auditConfigs` entry for `cloudkms.googleapis.com` with
+  `DATA_READ` and `DATA_WRITE`; the audit log shows the `AsymmetricSign` calls of 446 and 448 with the federated
+  principal.
+- **450** — (M3) `gcloud iam workload-identity-pools providers describe` shows the attribute condition of §6.2 with
+  upstream's repository id and name; a run of `prepare-play-hsm` from a branch that is not `main` or
+  `diagnostic/*` is refused (environment), and a token of the old workflow cannot be used (the old `sign` has no
+  `id-token`; checked by reading the condition).
 - **451** — the upload key reset requested with the PEM and the reason "migration to HSM"; Play shows the new upload
   certificate as active; until then a release still works with `prepare-play`.
 - **452** — the first release with `prepare-play-hsm` on `main`: Play Console accepts the bundle.
@@ -801,6 +812,7 @@ Changes compared with `241d1d1`, in answer to the maintainer's conditional appro
 | Condition 2 (credentials) | M19 and R3.5 allow `auth` or own code; variant A (`auth`) is the default, variant B is specified completely; the pull request names the variant used | M19, R3.5, §4.2, §7.2, §11, §12.3, §15 |
 | Condition 3 (imports) | M32, R6.8–R6.10 and acceptance criterion 12; T9 replaced; `imports.tf`; `serviceusage` managed; override file and `-migrate-state` removed | M32, T9, §2, §6.2, §6.4, §6.6, §9.1, §12.2, §14 items 12–14 |
 | Condition 4 (six points) | recorded as M33 | M33, R2.4, R5.4 |
+| M1, M3, M4, M29 set to MUST (after `5ebb2bb`) | strength changed in the log and in R1.1, R2.1, R2.2, R2.6, R3.3; how each is checked in §17; acceptance criterion 13; checks 444, 449, 450 | §0, §3, §12.2, §13, §17 |
 
 **Manual checks that change.** Only **443**: it now checks the manual steps 1–3 of §6.4, the *3 to import* of the
 first plan, the versioning turned on by that `apply`, a second `apply` without changes, and no local state file.
@@ -810,3 +822,16 @@ federated credentials in either variant of M19.
 **Strength.** M32 is MUST only where the maintainer wrote "must" (the `import` blocks work in both tools); the rest
 is MAY. Since CI tests only OpenTofu (M10), acceptance criterion 12 checks Terraform locally.
 
+## 17. How each MUST is checked
+
+| MUST | Static check (agent, acceptance criterion 13) | Check against the real system (maintainer, §13) |
+|---|---|---|
+| M1: the key is created in Cloud HSM and cannot be exported | `google_kms_crypto_key.upload` has `purpose = "ASYMMETRIC_SIGN"`, `version_template.protection_level = "HSM"`, no `import_only = true`, no `skip_initial_version_creation = true`; no `google_kms_key_ring_import_job` and no `google_kms_crypto_key_version` resource in `infra/play-signing/` | 444: protection level HSM, one version, no `importJob`, an attestation. Cloud KMS has no method that returns private key material (§1, §6.2); the check therefore proves "not exportable" by the HSM protection level and the generation inside the HSM |
+| M3: of all GitHub jobs, only the environment's `sign` of `prepare-play-hsm.yml`, with approval, can sign | the provider's `attribute_condition` names `repository_id`, `environment == "google-play"`, `job_workflow_ref` with `prepare-play-hsm.yml@` and the two refs (§6.2); exactly one IAM binding of a KMS resource (`google_kms_key_ring_iam_member.signer`) for the `principalSet`; no `google_service_account`, no other `*_iam_member`, `*_iam_binding` or `*_iam_policy`; `sign` is the only job of `prepare-play-hsm.yml` with `environment:` and with `id-token: write` | 444 (only the `principalSet` is bound; the project grants roles only to the owner and service agents), 450 (the condition in the real provider; refused branch), 446 and 448 (a run waits for approval) |
+| M3, exception: the project's owner can sign (M33) | `TECHNICAL.md` *Signing with the Cloud HSM key* says so | 445 |
+| M4: `sign` signs with the HSM key and references no keystore secret | `prepare-play-hsm.yml` contains no `secrets.` and no `PLAY_UPLOAD_KEYSTORE`; `sign-bundle-hsm` reads no `PLAY_UPLOAD_KEYSTORE_*` and calls `jarsigner` only with `-storetype PKCS11`; the unit tests of §12.3 (the bundle's signer must equal the HSM key's certificate) | 448: `sign` signs, its summary says "the Cloud HSM key" and its SHA-256 equals the certificate of 446; 452: Play accepts the bundle |
+| M29: Cloud KMS data-access audit logs are on | `google_project_iam_audit_config.kms` for `cloudkms.googleapis.com` with `DATA_READ` and `DATA_WRITE` | 449: the audit config in the project's policy and the `AsymmetricSign` entries of 446 and 448 |
+
+The agent can check only the static column; the MUSTs count as met when the checks of the right column pass after
+the merge (acceptance criterion 11). A check of the right column that fails stops the switch-over at that check
+(M31), and the maintainer decides how to go on.

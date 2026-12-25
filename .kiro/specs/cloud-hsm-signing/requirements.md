@@ -41,7 +41,7 @@ enforced.
 
 ### Requirement 1: The upload key
 
-1. (M1, MAY) The upload key of the HSM workflow is a key created in Google Cloud's HSM that cannot be exported, so
+1. (M1, MUST) The upload key of the HSM workflow is a key created in Google Cloud's HSM that cannot be exported, so
    it cannot be stolen, only misused.
 2. (M15, MAY) The key's algorithm is RSA 4096, PKCS #1 v1.5 with SHA-256. The design states what it verified about
    quantum-safe algorithms (design §14).
@@ -52,17 +52,18 @@ enforced.
 
 ### Requirement 2: Who can sign
 
-1. (M3, MAY) Of all GitHub jobs, only jobs in the environment, which still need the maintainer's approval, can
+1. (M3, MUST) Of all GitHub jobs, only jobs in the environment, which still need the maintainer's approval, can
    sign with the key (for the project's owner see 4).
-2. (M3, MAY) Google Cloud accepts a GitHub token only when the repository id is the configured one, the environment
+2. (M3, MUST) Google Cloud accepts a GitHub token only when the repository id is the configured one, the environment
    is `google-play`, the workflow file is `prepare-play-hsm.yml` and the ref is `main` or `diagnostic/‹topic›`.
 3. (M16, MAY) The signing right is granted to the federated GitHub identity itself; no service account exists.
 4. (M17, MAY) The configuration grants the signing right to the federated identity only and to no person;
    `TECHNICAL.md` says so. (M33, MAY) `TECHNICAL.md` also says that the project's owner can still sign
-   through the basic role *Owner* (design §3).
+   through the basic role *Owner* (design §3); this is the documented exception to R2.1 and R2.6 (M33).
 5. (M18, MAY) Only the HSM workflow's job `sign` may request an OIDC token. (prepare-play M6, MUST, applied to the
    HSM workflow by M18) No job of the HSM workflow has write access to the repository.
-6. (M29, MAY) Every signature with the key is recorded in Google Cloud's audit log.
+6. (M29, MUST) Cloud KMS data-access audit logs are on, so every signature with the key is recorded in Google
+   Cloud's audit log.
 
 ### Requirement 3: The HSM workflow
 
@@ -71,7 +72,8 @@ enforced.
    strength: among them M3, M5, M6 and M14 (MUST), M7 (MUST for the summary's content and the link; MAY for the
    rest), M10 and M12 (MAY; MUST where stated) and M4 (MUST NOT).
 2. (M21, MAY) The HSM workflow is `.github/workflows/prepare-play-hsm.yml`.
-3. (M4, MAY) The job `sign` signs the bundle with the HSM key. *Proposal (T7):* it needs no secret.
+3. (M4, MUST) The job `sign` signs the bundle with the HSM key and references no secret `PLAY_UPLOAD_*` of the
+   keystore. *Proposal (T7):* it needs no secret at all.
 4. (M19, MAY) The signing uses Google's PKCS #11 library, downloaded on the runner; the repository holds only the
    library's fixed release and SHA-256, and the job refuses a download with another SHA-256. No copy of the library
    is in the repository.
@@ -210,6 +212,7 @@ enforced.
     `cloudresourcemanager.googleapis.com`), each `id` built only from input variables, and no backend override
     file; `terraform fmt -check` and, after `terraform init -backend=false`, `terraform validate` pass with
     Terraform 1.10 or later (M32 MUST; the lock file change of that `init` is not committed).
+13. The static checks of the MUSTs M1, M3, M4 and M29 in design §17 pass.
 
 ## Out of scope
 

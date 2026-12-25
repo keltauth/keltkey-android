@@ -28,7 +28,7 @@ stop, report it to the maintainer and wait.
   `releases.hashicorp.com` in a filesystem mirror; Terraform's lock file change is not committed).
   (M10–M17, M29, M32, T8–T10; R1, R2, R6; acceptance criteria 6 and 12)
 - [ ] 7. **Test jobs** — `tests.yml` and `changes.sh` per design §8. (M30, T13; acceptance criterion 9)
-- [ ] 8. **Local checks** — acceptance criteria 1–8 and 12 and the static checks of design §12.2.
+- [ ] 8. **Local checks** — acceptance criteria 1–8, 12 and 13 and the static checks of design §12.2 and §17.
 - [ ] 9. **Documentation** — `TECHNICAL.md` per design §9.1, `FORKING.md` per §9.2, `TESTS.md` checks 442–452 per
   §9.3 and §13. (M7, M27, M28, T12, T14; R8, R9)
 - [ ] 10. **Scope** — `git diff 9a02ed5 --stat` lists only the files of design §2. (acceptance criterion 10)
