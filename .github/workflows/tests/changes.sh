@@ -4,7 +4,7 @@
 # emulator-checks-split T5; codeql-kotlin-hold T4; cloud-hsm-signing T13) and writes
 # sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push, verification-canary,
 # build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle, emulator-checks,
-# codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check and sign-bundle-hsm, each
+# codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm and play-signing-infra, each
 # true|false, to GITHUB_OUTPUT.
 #
 # Environment: GITHUB_EVENT_NAME and GITHUB_OUTPUT are set by the runner. BEFORE and AFTER are set by the step
@@ -143,6 +143,12 @@ if grep -qE '\.github/actions/sign-bundle-hsm/' <<< "$paths"; then
   sign_bundle_hsm=true
 fi
 
+# play-signing-infra
+play_signing_infra=$all
+if grep -qE 'infra/play-signing/' <<< "$paths"; then
+  play_signing_infra=true
+fi
+
 # emulator-checks: the scripts that need no device (emulator-checks M21), and the groups' steps, which plan-test.py
 # checks against the parts table (emulator-checks-split T5).
 emulator_checks=$all
@@ -150,8 +156,8 @@ if grep -qE '\.github/workflows/emulator-checks/((plan|report)(-test)?|g[1-9])\.
   emulator_checks=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nplay-version=%s\nplay-bundle-check=%s\nsign-bundle=%s\nemulator-checks=%s\ncodeql-kotlin-hold=%s\nplay-hsm-version=%s\nplay-hsm-bundle-check=%s\nsign-bundle-hsm=%s\n' \
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nplay-version=%s\nplay-bundle-check=%s\nsign-bundle=%s\nemulator-checks=%s\ncodeql-kotlin-hold=%s\nplay-hsm-version=%s\nplay-hsm-bundle-check=%s\nsign-bundle-hsm=%s\nplay-signing-infra=%s\n' \
   "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
   "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" \
   "$play_version" "$play_bundle_check" "$sign_bundle" "$emulator_checks" "$codeql_kotlin_hold" \
-  "$play_hsm_version" "$play_hsm_bundle_check" "$sign_bundle_hsm" | tee -a "$GITHUB_OUTPUT"
+  "$play_hsm_version" "$play_hsm_bundle_check" "$sign_bundle_hsm" "$play_signing_infra" | tee -a "$GITHUB_OUTPUT"

@@ -39,6 +39,7 @@ jobs:
       play-hsm-version: ${{ steps.changes.outputs.play-hsm-version }}
       play-hsm-bundle-check: ${{ steps.changes.outputs.play-hsm-bundle-check }}
       sign-bundle-hsm: ${{ steps.changes.outputs.sign-bundle-hsm }}
+      play-signing-infra: ${{ steps.changes.outputs.play-signing-infra }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -300,6 +301,32 @@ jobs:
       - name: Test the HSM signing action
         run: type -P jarsigner keytool tar && node --version && node --test .github/actions/sign-bundle-hsm/sign-bundle-hsm.test.mjs
 
+  # The signing infrastructure's format and validity with the OpenTofu version of the lock file (cloud-hsm-signing
+  # T13). -lockfile=readonly fails when the committed lock file does not match the configuration.
+  play-signing-infra:
+    needs: changes
+    if: needs.changes.outputs.play-signing-infra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.13
+          tofu_wrapper: false
+
+      - name: Check and validate the configuration
+        working-directory: infra/play-signing
+        run: |
+          tofu fmt -check -recursive
+          tofu init -backend=false -lockfile=readonly -input=false
+          tofu validate
+
   # The tests of emulator-checks' scripts that need no device: the job plan and the combined report (emulator-checks
   # M21).
   emulator-checks:
@@ -338,7 +365,7 @@ jobs:
   tests:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
       verification-canary, build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle,
-      emulator-checks, codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm]
+      emulator-checks, codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm, play-signing-infra]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

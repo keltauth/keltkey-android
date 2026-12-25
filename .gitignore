@@ -64,6 +64,12 @@ Thumbs.db
 .kiro/specs/*/validation.*
 .kiro/specs/*/verification-note.*
 
+# --- OpenTofu / Terraform (infra/play-signing) ---
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+
 # --- Python ---
 __pycache__/
 *.pyc
