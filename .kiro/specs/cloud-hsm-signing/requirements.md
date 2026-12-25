@@ -14,9 +14,10 @@ Federation. A small OpenTofu/Terraform configuration in the repository creates t
 fork can do the same. The maintainer then asks Google Play for an upload key reset to the HSM key. Until Play shows
 the new upload key as active, `prepare-play.yml` keeps working unchanged; a later cleanup change removes it.
 
-The maintainer's decisions are M1–M31 in the [design's decision log](design.md#0-decision-log-authority), with the
-strength given there. Everything else in this spec is a proposal (T1–T17 and the text marked *proposal*); the
-maintainer has not confirmed it. No point is left open.
+The maintainer's decisions are M1–M33 in the [design's decision log](design.md#0-decision-log-authority), with the
+strength given there. M33 lists the proposals he confirmed (T6, T10 and the owner's signing right in `TECHNICAL.md`).
+Everything else in this spec is a proposal (the other T1–T17 and the text marked *proposal*); the maintainer has not
+confirmed it. No point is left open.
 
 ## Glossary
 
@@ -51,12 +52,13 @@ enforced.
 
 ### Requirement 2: Who can sign
 
-1. (M3, MAY) Only jobs in the environment, which still need the maintainer's approval, can sign with the key.
+1. (M3, MAY) Of all GitHub jobs, only jobs in the environment, which still need the maintainer's approval, can
+   sign with the key (for the project's owner see 4).
 2. (M3, MAY) Google Cloud accepts a GitHub token only when the repository id is the configured one, the environment
    is `google-play`, the workflow file is `prepare-play-hsm.yml` and the ref is `main` or `diagnostic/‹topic›`.
 3. (M16, MAY) The signing right is granted to the federated GitHub identity itself; no service account exists.
 4. (M17, MAY) The configuration grants the signing right to the federated identity only and to no person;
-   `TECHNICAL.md` says so. *Proposal (T12):* `TECHNICAL.md` also says that the project's owner can still sign
+   `TECHNICAL.md` says so. (M33, MAY) `TECHNICAL.md` also says that the project's owner can still sign
    through the basic role *Owner* (design §3).
 5. (M18, MAY) Only the HSM workflow's job `sign` may request an OIDC token. (prepare-play M6, MUST, applied to the
    HSM workflow by M18) No job of the HSM workflow has write access to the repository.
@@ -73,7 +75,9 @@ enforced.
 4. (M19, MAY) The signing uses Google's PKCS #11 library, downloaded on the runner; the repository holds only the
    library's fixed release and SHA-256, and the job refuses a download with another SHA-256. No copy of the library
    is in the repository.
-5. (M19, MAY) The job gets its Google credentials with `google-github-actions/auth`, pinned to a full commit SHA.
+5. (M19, MAY) The job gets its Google credentials either with `google-github-actions/auth`, pinned to a full commit
+   SHA, or with the action's own code, as certificate mode builds the certificate in own code (T6). This spec fixes
+   neither; the design names its default (design §4.2).
 6. (M20, MAY) The signing logic is a new action, `.github/actions/sign-bundle-hsm/`.
 7. *Proposal (T4):* a bundle reaches the artifact only when it verifies and has exactly one signer, whose
    certificate equals the configured upload certificate.
@@ -102,7 +106,8 @@ enforced.
 2. (M26, MAY) Its subject is `CN=‹DEVELOPER_NAME› upload key (Cloud HSM)` and it is valid for 30 years.
 3. (M25, MAY) The certificate is kept in the variable `PLAY_UPLOAD_HSM_CERTIFICATE` of the environment, and the
    other HSM settings in variables of the family `PLAY_UPLOAD_HSM_*`.
-4. *Proposal (T6):* certificate mode fails, and creates nothing, when the environment's certificate is already set
+4. (M33, MAY; details T6) Certificate mode builds the certificate in the action's own code. *Proposal (T6):*
+   certificate mode fails, and creates nothing, when the environment's certificate is already set
    and belongs to the key.
 5. *Proposal (T4):* a run that builds a bundle fails in `sign`, naming the variable, while the certificate is not
    set or does not belong to the key.
@@ -114,13 +119,22 @@ enforced.
 3. (M10, MAY) It is plain HCL that both OpenTofu and Terraform accept. CI checks it with OpenTofu; `TECHNICAL.md`
    gives the commands for both tools and says that only OpenTofu is tested by CI.
 4. (M12, MAY) The maintainer creates the Google Cloud project and links billing in the console; the configuration
-   creates everything inside the project.
+   creates everything inside the project, apart from the bootstrap of 6.8, whose results the configuration then
+   manages.
 5. (M11, MAY; MUST where stated) The state is kept in a Cloud Storage bucket in the same project, not in a local
-   file. The design MUST solve the bootstrap (the bucket has to exist before the state can move there); the bucket
+   file. The design MUST solve the bootstrap (the bucket has to exist before the state can be kept there); the bucket
    MUST be private, with uniform bucket-level access and object versioning; the steps for a fork MUST be
    documented.
 6. (M13, MAY) The location is an input without a default; upstream uses the multi-region `europe`.
 7. (M30, MAY) A job of `tests.yml` runs OpenTofu's format check and validation when `infra/play-signing/` changes.
+8. (M32, MAY) The bootstrap: the maintainer creates the empty state bucket by hand (one documented `gcloud`
+   command) and enables the APIs `serviceusage` and `cloudresourcemanager` by hand. The first `init` uses the bucket
+   as backend; there is no override file, no local state and no state migration. The first `apply` imports the
+   bucket and the two APIs through `import` blocks, so that mistakes in the manual setup are corrected through HCL.
+   The project and its billing link are not imported (6.4).
+9. (M32, MUST) The `import` blocks work in both OpenTofu and Terraform.
+10. (M32, MAY) The design states what the import cannot correct (the bucket's location, the project id), protects
+    the bucket against destruction like the key, and names the manual checks that change.
 
 ### Requirement 7: The old workflow during the changeover
 
@@ -192,6 +206,10 @@ enforced.
 9. On the pull request, `tests` of `tests.yml` passes with the new jobs of design §8 run and passed.
 10. `git diff 9a02ed5 --stat` lists only the files of design §2.
 11. After the merge, the maintainer's checks of design §13 pass in the order of M31.
+12. `infra/play-signing/` has exactly three `import` blocks (the state bucket, `serviceusage.googleapis.com`,
+    `cloudresourcemanager.googleapis.com`), each `id` built only from input variables, and no backend override
+    file; `terraform fmt -check` and, after `terraform init -backend=false`, `terraform validate` pass with
+    Terraform 1.10 or later (M32 MUST; the lock file change of that `init` is not committed).
 
 ## Out of scope
 
