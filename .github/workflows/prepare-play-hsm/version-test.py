@@ -30,8 +30,6 @@ TOKEN = "ghs_secret_token_value"
 RUN_ID = "424242"
 CREATED = "2027-01-05T23:59:59Z"
 RUN_URL = f"{API}/repos/{REPOSITORY}/actions/runs/{RUN_ID}"
-RUNS_URL = f"{API}/repos/{REPOSITORY}/actions/workflows/prepare-play.yml/runs?per_page=1"
-OLD_RUN = 712                                   # the latest run of prepare-play.yml, below BASE
 BASE = "1000"
 
 
@@ -78,18 +76,6 @@ def tag_url(tag):
 
 def run_answer(created_at=CREATED):
     return 200, json.dumps({"id": int(RUN_ID), "created_at": created_at})
-
-
-def runs_answer(*numbers):
-    """The answer listing prepare-play.yml's runs, newest first."""
-    runs = [{"id": 900 + number, "run_number": number} for number in numbers]
-    return 200, json.dumps({"total_count": len(runs), "workflow_runs": runs})
-
-
-def reached(old_run, base):
-    return (f"prepare-play.yml has reached run #{old_run}, which is not below PLAY_UPLOAD_HSM_RUN_BASE {base}, so the "
-            f"versions of the two workflows could repeat. Set PLAY_UPLOAD_HSM_RUN_BASE above {old_run} (with room for "
-            f"the changeover). See TECHNICAL.md, Changeover.")
 
 
 def env_for(tmp, ref="refs/heads/main", run_number="7", code_offset=None, run_offset=None, run_base=None):
@@ -212,19 +198,6 @@ class RunNTest(unittest.TestCase):
             self.assertIn(f"Set VERSION_RUN_OFFSET below {run_base + run}.", str(caught.exception))
 
 
-class OldRunsCheckTest(unittest.TestCase):
-
-    def test_below_the_base_or_no_run_passes(self):
-        for old_run, run_base in [(0, 0), (0, 1000), (999, 1000), (1, 2)]:
-            version.check_old_runs(old_run, run_base)
-
-    def test_reaching_the_base_fails(self):
-        for old_run, run_base in [(1000, 1000), (1001, 1000), (1, 0), (712, 100)]:
-            with self.assertRaises(version.VersionError, msg=(old_run, run_base)) as caught:
-                version.check_old_runs(old_run, run_base)
-            self.assertEqual(reached(old_run, run_base), str(caught.exception))
-
-
 class NamesTest(unittest.TestCase):
 
     def test_date(self):
@@ -255,11 +228,10 @@ class ApiTest(unittest.TestCase):
         self.assertEqual([30], stub.timeouts)
 
     def test_headers_and_token_only_in_authorization(self):
-        stub = Stub({RUN_URL: run_answer(), RUNS_URL: runs_answer(OLD_RUN), tag_url("v1"): (404, "{}")})
+        stub = Stub({RUN_URL: run_answer(), tag_url("v1"): (404, "{}")})
         version.run_created_at(API, REPOSITORY, RUN_ID, TOKEN, stub)
-        version.old_run_number(API, REPOSITORY, TOKEN, stub)
         version.tag_exists(API, REPOSITORY, "v1", TOKEN, stub)
-        self.assertEqual(3, len(stub.requests))
+        self.assertEqual(2, len(stub.requests))
         for request in stub.requests:
             headers = {key.lower(): value for key, value in request.header_items()}
             self.assertEqual("Bearer " + TOKEN, headers["authorization"])
@@ -292,34 +264,6 @@ class ApiTest(unittest.TestCase):
             with self.assertRaises(version.VersionError, msg=body) as caught:
                 version.run_created_at(API, REPOSITORY, RUN_ID, TOKEN, Stub({RUN_URL: (200, body)}))
             self.assertIn("Could not read the run's creation time:", str(caught.exception))
-
-    def test_old_runs_request(self):
-        stub = Stub({RUNS_URL: runs_answer(OLD_RUN, OLD_RUN - 1)})
-        self.assertEqual(OLD_RUN, version.old_run_number(API, REPOSITORY, TOKEN, stub))
-        self.assertEqual([RUNS_URL], stub.urls())
-        self.assertEqual([30], stub.timeouts)
-
-    def test_old_runs_none_or_no_file_is_zero(self):
-        for answer in [runs_answer(), (200, '{"total_count": 0, "workflow_runs": []}'), (404, '{"message": "x"}')]:
-            self.assertEqual(0, version.old_run_number(API, REPOSITORY, TOKEN, Stub({RUNS_URL: answer})), answer)
-
-    def test_old_runs_failures(self):
-        for answer, text in [((500, "{}"), "HTTP 500."), ((403, "{}"), "HTTP 403."), ((301, "{}"), "HTTP 301."),
-                             (urllib.error.URLError("down"), "down."), (socket.timeout("timed out"), "timed out."),
-                             ((200, '{"workflow_runs": [{"id": 5}]}'), "the answer is not a list of runs with a "
-                                                                       "run_number"),
-                             ((200, "not json"), "the answer is not"), ((200, "{}"), "the answer is not"),
-                             ((200, "[]"), "the answer is not"), ((200, "null"), "the answer is not"),
-                             ((200, '{"workflow_runs": {}}'), "the answer is not"),
-                             ((200, '{"workflow_runs": ["x"]}'), "the answer is not"),
-                             ((200, '{"workflow_runs": [{"run_number": "5"}]}'), "run_number is '5', not a whole"),
-                             ((200, '{"workflow_runs": [{"run_number": null}]}'), "run_number is None, not a whole"),
-                             ((200, '{"workflow_runs": [{"run_number": 1.5}]}'), "run_number is 1.5, not a whole"),
-                             ((200, '{"workflow_runs": [{"run_number": true}]}'), "run_number is True, not a whole"),
-                             ((200, '{"workflow_runs": [{"run_number": -1}]}'), "run_number is -1, not a whole")]:
-            with self.assertRaises(version.VersionError, msg=text) as caught:
-                version.old_run_number(API, REPOSITORY, TOKEN, Stub({RUNS_URL: answer}))
-            self.assertIn(f"Could not read the runs of prepare-play.yml: {text}", str(caught.exception))
 
     def test_tag_check(self):
         url = tag_url("v2027.01.05.7")
@@ -421,15 +365,15 @@ class EscapeTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
-    """main() with the run base BASE and prepare-play.yml's latest run OLD_RUN unless a test says otherwise."""
+    """main() with the run base BASE unless a test says otherwise."""
 
     def run_in_tmp(self, stub, **env):
         env.setdefault("run_base", BASE)
         with tempfile.TemporaryDirectory() as tmp:
             return run_main(env_for(tmp, **env), stub)
 
-    def stub(self, tag=None, created=CREATED, old=runs_answer(OLD_RUN)):
-        answers = {RUN_URL: run_answer(created), RUNS_URL: old}
+    def stub(self, tag=None, created=CREATED):
+        answers = {RUN_URL: run_answer(created)}
         if tag:
             answers[tag_url(tag)] = (200, "{}")
         return Stub(answers)
@@ -451,7 +395,7 @@ class MainTest(unittest.TestCase):
                       "number 7) |", summary)
         self.assertIn("| n | 1007 (PLAY_UPLOAD_HSM_RUN_BASE 1000 + run number 7 \u2212 VERSION_RUN_OFFSET 0) |",
                       summary)
-        self.assertEqual([RUN_URL, RUNS_URL, tag_url("v2027.01.05.1007")], stub.urls())
+        self.assertEqual([RUN_URL, tag_url("v2027.01.05.1007")], stub.urls())
 
     def test_release_form_names_prepare_play_hsm(self):
         _, _, _, output, _ = self.run_in_tmp(self.stub(), code_offset="10000", run_number="7")
@@ -485,7 +429,7 @@ class MainTest(unittest.TestCase):
 
     def test_run_base_absent_or_empty_is_zero(self):
         for run_base in [None, ""]:
-            code, out, err, output, summary = self.run_in_tmp(self.stub(old=runs_answer()), code_offset="10000",
+            code, out, err, output, summary = self.run_in_tmp(self.stub(), code_offset="10000",
                                                               run_number="3", run_base=run_base)
             self.assertEqual((0, "", ""), (code, out, err), run_base)
             self.assertEqual(["10003", "2027.01.05.3"],
@@ -493,7 +437,7 @@ class MainTest(unittest.TestCase):
             self.assertIn("| Run base | 0 (PLAY_UPLOAD_HSM_RUN_BASE) |", summary)
 
     def test_run_base_100_and_run_3(self):
-        stub = self.stub(old=runs_answer(99))
+        stub = self.stub()
         code, _, _, output, summary = self.run_in_tmp(stub, code_offset="10000", run_offset="5", run_number="3",
                                                       run_base="100")
         self.assertEqual(0, code)
@@ -569,23 +513,6 @@ class MainTest(unittest.TestCase):
             self.assertIsNone(output)
             self.assertEqual([], stub.requests)
 
-    def test_old_runs_below_the_base_pass(self):
-        for old in [runs_answer(), runs_answer(999, 998), (404, '{"message": "Not Found"}'), None]:
-            stub = self.stub(old=old) if old else Stub({RUN_URL: run_answer()})   # None: the stub's default 404
-            code, out, err, output, _ = self.run_in_tmp(stub, code_offset="10000", run_number="7")
-            self.assertEqual((0, "", ""), (code, out, err), old)
-            self.assertEqual("11007", outputs(output)["version-code"])
-            self.assertIn(RUNS_URL, stub.urls())
-
-    def test_old_runs_reaching_the_base_fail(self):
-        for old_run, run_base in [(1000, "1000"), (1001, "1000"), (1, ""), (5, "0")]:
-            stub = self.stub(old=runs_answer(old_run))
-            code, out, _, output, summary = self.run_in_tmp(stub, run_base=run_base)
-            self.assertEqual(1, code, (old_run, run_base))
-            self.assertEqual(f"::error::{reached(old_run, int(run_base or 0))}\n", out)
-            self.assertEqual((None, None), (output, summary))
-            self.assertEqual([RUN_URL, RUNS_URL], stub.urls())        # no tag check
-
     def test_existing_tag_fails_naming_it(self):
         for ref, tag in [("refs/heads/main", "v2027.01.05.1007"),
                          ("refs/heads/diagnostic/x", "diagnostic-2027.01.05.1007")]:
@@ -597,20 +524,13 @@ class MainTest(unittest.TestCase):
 
     def test_api_failures(self):
         tag = tag_url("v2027.01.05.1007")
-        old = runs_answer(OLD_RUN)
         cases = [({RUN_URL: (500, "{}")}, "Could not read the run's creation time: HTTP 500."),
                  ({RUN_URL: socket.timeout("timed out")}, "Could not read the run's creation time: timed out."),
                  ({RUN_URL: run_answer("yesterday")}, "Could not read the run's creation time:"),
                  ({RUN_URL: (200, "[]")}, "Could not read the run's creation time:"),
-                 ({RUN_URL: run_answer(), RUNS_URL: (500, "{}")}, "Could not read the runs of prepare-play.yml: "
-                                                                  "HTTP 500."),
-                 ({RUN_URL: run_answer(), RUNS_URL: (200, '{"workflow_runs": [{"id": 1}]}')},
-                  "Could not read the runs of prepare-play.yml: the answer is not a list of runs with a run_number"),
-                 ({RUN_URL: run_answer(), RUNS_URL: urllib.error.URLError("down")},
-                  "Could not read the runs of prepare-play.yml: down."),
-                 ({RUN_URL: run_answer(), RUNS_URL: old, tag: (500, "{}")},
+                 ({RUN_URL: run_answer(), tag: (500, "{}")},
                   "Could not read whether the tag v2027.01.05.1007 exists: HTTP 500."),
-                 ({RUN_URL: run_answer(), RUNS_URL: old, tag: urllib.error.URLError("down")},
+                 ({RUN_URL: run_answer(), tag: urllib.error.URLError("down")},
                   "Could not read whether the tag v2027.01.05.1007 exists: down.")]
         for answers, text in cases:
             code, out, _, output, summary = self.run_in_tmp(Stub(answers))

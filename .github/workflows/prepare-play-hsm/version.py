@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The version of a Google Play build started by hand (prepare-play M2, M5, M7, M9-M14, T2-T6), for the job version of
-prepare-play-hsm.yml: the copy of .github/workflows/prepare-play/version.py with the run base (cloud-hsm-signing M22,
-M23, T2, design §5). Citations without a spec name are prepare-play's.
+prepare-play-hsm.yml: the version script of that workflow, with the run base (cloud-hsm-signing M22, M23, T2, design
+§5; cloud-hsm-cleanup M5). Citations without a spec name are prepare-play's.
 
 Usage: python3 .github/workflows/prepare-play-hsm/version.py (no arguments), run from the repository root.
 
@@ -9,13 +9,12 @@ The ref of the run decides the kind (T5): refs/heads/main is a release (LOGGING 
 diagnostic build (LOGGING on); any other ref fails the run. The count is PLAY_UPLOAD_HSM_RUN_BASE + the run number
 (cloud-hsm-signing M22); versionCode is PLAY_VERSION_CODE_OFFSET + the count (M9, M10), n is the count -
 VERSION_RUN_OFFSET (M12). The three variables count as 0 when empty and otherwise must be decimal digits only (M14,
-T6; cloud-hsm-signing T2). The run fails when the latest run number of prepare-play.yml is not below the run base
-(cloud-hsm-signing M22). The date is the run's created_at in UTC (M11, T3). The versionName is <date>.<n>, with
+T6; cloud-hsm-signing T2). The date is the run's created_at in UTC (M11, T3). The versionName is <date>.<n>, with
 -diagnostic for a diagnostic build, and the tag v<versionName> or diagnostic-<date>.<n> (M13). The run fails when the
 tag already exists (M5, T4).
 
 Inputs (environment): GITHUB_REF, GITHUB_RUN_NUMBER, GITHUB_RUN_ID, GITHUB_API_URL, GITHUB_SERVER_URL,
-GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_TOKEN (the job's token, contents: read and actions: read),
+GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_TOKEN (the job's token, contents: read and actions: read: the run's creation time and the tag check),
 PLAY_VERSION_CODE_OFFSET, VERSION_RUN_OFFSET, PLAY_UPLOAD_HSM_RUN_BASE (a missing key counts as empty), GITHUB_OUTPUT,
 GITHUB_STEP_SUMMARY.
 
@@ -41,7 +40,6 @@ CREATED_AT_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 DIAGNOSTIC_REF = re.compile(r"refs/heads/diagnostic/([^/]+)")
 PROCEDURE = " See TECHNICAL.md, Release procedure (Google Play)."
 RUN_TIME = "the run's creation time"
-OLD_RUNS = "the runs of prepare-play.yml"
 
 Kind = collections.namedtuple("Kind", "name logging branch")
 
@@ -169,40 +167,6 @@ def run_created_at(api_url, repository, run_id, token, urlopen):
     return created_at
 
 
-def old_run_number(api_url, repository, token, urlopen):
-    """The latest run number of prepare-play.yml (cloud-hsm-signing M22, design §5): 0 when it has no run or the file
-    does not exist (404); anything else fails. The runs are listed newest first."""
-    url = f"{api_url}/repos/{repository}/actions/workflows/prepare-play.yml/runs?per_page=1"
-    status, body = read_api(OLD_RUNS, url, token, urlopen)
-    if status == 404:
-        return 0
-    if status != 200:
-        raise VersionError(f"Could not read {OLD_RUNS}: HTTP {status}.")
-    try:
-        runs = json.loads(body)["workflow_runs"]
-        if not isinstance(runs, list):
-            raise TypeError("workflow_runs is not a list")
-        if not runs:
-            return 0
-        number = runs[0]["run_number"]
-    except (ValueError, KeyError, TypeError) as error:
-        raise VersionError(f"Could not read {OLD_RUNS}: the answer is not a list of runs with a run_number "
-                           f"({error!r}).")
-    if not isinstance(number, int) or isinstance(number, bool) or number < 0:
-        raise VersionError(f"Could not read {OLD_RUNS}: run_number is {number!r}, not a whole number.")
-    return number
-
-
-def check_old_runs(old_run, run_base):
-    """Fails when prepare-play.yml has a run whose number is not below the run base (cloud-hsm-signing M22, R4.3), so
-    that the versions of the two workflows never repeat. 0 is no run at all."""
-    if old_run > 0 and old_run >= run_base:
-        raise VersionError(f"prepare-play.yml has reached run #{old_run}, which is not below PLAY_UPLOAD_HSM_RUN_BASE "
-                           f"{run_base}, so the versions of the two workflows could repeat. Set "
-                           f"PLAY_UPLOAD_HSM_RUN_BASE above {old_run} (with room for the changeover). See "
-                           f"TECHNICAL.md, Changeover.")
-
-
 def tag_exists(api_url, repository, tag, token, urlopen):
     """Whether the tag exists (M5, T4): 404 is free, 200 taken, anything else fails."""
     what = f"whether the tag {tag} exists"
@@ -256,7 +220,6 @@ def main(env, urlopen):
         run_id, sha = env["GITHUB_RUN_ID"], env["GITHUB_SHA"]
         date = run_date(run_created_at(api_url, repository, run_id, token, urlopen))
         version_name, tag = names(run_kind, date, n)
-        check_old_runs(old_run_number(api_url, repository, token, urlopen), run_base)
         if tag_exists(api_url, repository, tag, token, urlopen):
             raise VersionError(f"The tag {tag} already exists, so this run's release would not be new. Start a new run."
                                + PROCEDURE)
