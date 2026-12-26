@@ -118,13 +118,14 @@ jobs:
             app/build/reports/checkReleaseAssets.txt
           if-no-files-found: ignore
 
-  # Signs the bundle with the HSM key when PLAY_UPLOAD_HSM_CERTIFICATE belongs to it; otherwise creates the key's
-  # upload certificate and fails (cloud-hsm-signing M4, M26; certificate-by-state M1–M3). The only job with the environment google-play: GitHub starts it only
-  # for a run on main or diagnostic/* (prepare-play M3) and only after the maintainer approves it. The only job with
-  # id-token: write (cloud-hsm-signing M18), and no secret: google-github-actions/auth exchanges the job's OIDC token
-  # for a federated Google token, which Google accepts only for this repository, environment, workflow file and ref
-  # (M3, M19). No checkout, no Gradle, no cache and no setup-java; the signing logic is the repository's action
-  # .github/actions/sign-bundle-hsm, which $/ takes from the run's commit without a checkout (M20).
+  # Signs the bundle with the HSM key when PLAY_UPLOAD_HSM_CERTIFICATE belongs to it; otherwise creates the key's upload
+  # certificate and fails (cloud-hsm-signing M4, M26; certificate-by-state M1–M3). The only job with the environment
+  # google-play: GitHub starts it only for a run on main or diagnostic/* (prepare-play M3) and only after the maintainer
+  # approves it. The only job with id-token: write (cloud-hsm-signing M18), and no secret: google-github-actions/auth
+  # exchanges the job's OIDC token for a federated Google token, which Google accepts only for this repository,
+  # environment, workflow file and ref (M3, M19). No checkout, no Gradle, no cache and no setup-java; the signing logic
+  # is the repository's action .github/actions/sign-bundle-hsm, which $/ takes from the run's commit without a checkout
+  # (M20).
   sign:
     needs: [version, build]
     if: ${{ !cancelled() && (vars.PLAY_UPLOAD_HSM_CERTIFICATE == '' || (needs.version.result == 'success' && needs.build.result == 'success')) }}
