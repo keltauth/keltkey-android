@@ -16,7 +16,7 @@ variables of the environment. It no longer reads the old workflow's runs. The do
 only and records the checks of the switch-over.
 
 The maintainer's decisions are M1–M11 in the [design's decision log](design.md#0-decision-log-authority), with the
-strength given there. Everything else in this spec is a proposal (T1–T9 and the text marked *proposal*); the
+strength given there. Everything else in this spec is a proposal (T1–T8 and the text marked *proposal*); the
 maintainer has not confirmed it.
 
 ## Glossary
@@ -44,7 +44,7 @@ enforced.
    `tests.yml` runs no test of them.
 2. (M2, MAY) The environment holds none of the three keystore secrets. The maintainer deletes them.
 3. (M6, MAY) The old upload keystore (`.p12`) and its copies outside GitHub are deleted, if at all, only after the
-   first release with the HSM key (check 452). *Proposal (T6):* a note on check 452 in `TESTS.md` says so;
+   first release with the HSM key (check 452). *Proposal (T5):* a note on check 452 in `TESTS.md` says so;
    `TECHNICAL.md` does not mention the old keystore (M9).
 
 ### Requirement 2: The HSM workflow keeps its names
@@ -84,7 +84,7 @@ enforced.
    `versionCode` = `PLAY_VERSION_CODE_OFFSET` + run base + run number, n = run base + run number − `VERSION_RUN_OFFSET`.
 3. (M5, MAY) The run base's documentation says only what it does and that it must never be lowered.
 4. (M5, MAY) `version.py`, its test and every text that names `prepare-play.yml` or "the old workflow" follow.
-   Whether `version` keeps `actions: read` follows from what else uses it (*proposal (T2):* it keeps it for the run's
+   Whether `version` keeps `actions: read` follows from what else uses it (*proposal (T1):* it keeps it for the run's
    creation time).
 
 ### Requirement 5: Documentation
@@ -92,16 +92,20 @@ enforced.
 1. (M7, MAY) `TECHNICAL.md` *Release procedure (Google Play)*, `FORKING.md` and the notes of `TESTS.md` describe
    `prepare-play-hsm` as the only Play workflow, without the changeover text.
 2. (M9, MAY) `TECHNICAL.md` should always only reference the current state, without any backreferences to previous
-   state. In this change, `TECHNICAL.md`, `FORKING.md` and the code comments the change touches say nothing like
-   "migration", "changeover", "replaces", "formerly", "old workflow", "copy of prepare-play" or "no longer". History
-   stays only in `TESTS.md` (the check records) and in the specs and pull requests.
+   state. The spec may contain everything about the state before the spec, but other docu shouldn't. In this
+   change, the release sections of `TECHNICAL.md`, `FORKING.md`, every passage of the documentation the change writes
+   or edits (among them the sentence on release immutability in the one-time setup, stated without a date), the code
+   comments the change touches and the certificate-mode summary say nothing like "migration", "changeover",
+   "replaces", "formerly", "old workflow", "copy of prepare-play" or "no longer". History stays only in `TESTS.md`
+   (the check records) and in the specs and pull requests.
+   The certificate-mode summary names no upload key reset and no reason; its next steps are to set
+   `PLAY_UPLOAD_HSM_CERTIFICATE` to the PEM and to start a trial run.
 3. (M8, MAY) `TESTS.md` (check 451) names the reason of the upload key reset as *Other* ("Sonstiger"): Play offers
    only fixed reasons and no text field. `TECHNICAL.md` does not mention an upload key reset; its one-time setup
-   describes only the HSM key as the upload key of a new app and the first upload. *Proposal (T1):* the next step
-   of the certificate-mode summary for an app already on Google Play names the reason *Other*.
+   describes only the HSM key as the upload key of a new app and the first upload.
 4. (M7, MAY) `TESTS.md` records checks 442–451 as in design §10, with 451 requested and active from
    2026-12-28 07:45 UTC; 452 stays open.
-5. *Proposal (T6):* `TESTS.md` lists the checks of this change (design §10), the *Specs* table of `TECHNICAL.md`
+5. *Proposal (T5):* `TESTS.md` lists the checks of this change (design §10), the *Specs* table of `TECHNICAL.md`
    gets a row for this spec, and no text outside `.kiro/specs/` and the historical checks of `TESTS.md` names a file
    of the keystore path.
 
@@ -112,7 +116,7 @@ enforced.
    secrets are removed; the spec records these two steps as done for upstream, the repository variables are expected
    and check 455 shows them, and design §6 and the pull request body give the order of all three steps for forks
    and later readers.
-2. *Proposal (T7):* after the merge, a trial run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` shows the
+2. *Proposal (T6):* after the merge, a trial run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` shows the
    same certificate SHA-256 as check 446. The steps and the checks are listed in `TESTS.md` and in the pull request
    body, in the order of design §6.
 
@@ -143,10 +147,11 @@ enforced.
    ':!.kiro/specs' ':!TESTS.md'` finds nothing; `TESTS.md` names these files only in checks 392–439 and in notes
    that say they were removed in `cloud-hsm-cleanup` (M1, M5, M7).
 9. `git grep -n -E 'PLAY_UPLOAD_HSM_[A-Z_]+ of the environment|variable of the environment|migration to HSM' --
-   ':!.kiro/specs'` finds nothing (M4, M8, M10, T1).
+   ':!.kiro/specs'` finds nothing (M4, M8, M9, M10).
 10. These two searches find nothing (M8, M9):
     - `git grep -n -i -E 'changeover|formerly|old workflow|copy of .?prepare-play|replaced by|until the cleanup|upload keystore' -- TECHNICAL.md FORKING.md`
-    - `git grep -n -i -E 'upload key reset|reset of the upload key|Sonstiger' -- TECHNICAL.md`
+    - `git grep -n -i -E 'upload key reset|reset of the upload key|Sonstiger' -- TECHNICAL.md
+      .github/actions/sign-bundle-hsm/sign-bundle-hsm.mjs`
 
     The first pattern also finds nothing in the comments this change writes or edits in the files of design §2.
 11. `TECHNICAL.md` has no subsection *Changeover*, still has the subsection *Signing with the Cloud HSM key* (named by

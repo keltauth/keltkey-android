@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [cloud-hsm-signing design](../cloud-hsm-signing/design.md) · [prepare-play design](../prepare-play/design.md) · [play-release-build design](../play-release-build/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M11**, its proposals **T1–T9**. Decisions of earlier
+**Citation style.** This spec's maintainer decisions are **M1–M11**, its proposals **T1–T8**. Decisions of earlier
 specs are always qualified with their spec folder name. In the code and comments of this change, the first citation
 of this spec in a comment is qualified (`cloud-hsm-cleanup M5`).
 
@@ -23,7 +23,7 @@ later change. None of M1–M11 has the strength MUST; the MUSTs of earlier specs
 | M6 | MAY | **The old upload keystore (`.p12`) and its copies outside GitHub are deleted, if at all, only after the first release with the HSM key (check 452).** This is outside the repository; the documentation may say so. | — |
 | M7 | MAY | **`TECHNICAL.md` *Release procedure (Google Play)*, `FORKING.md` and the notes of `TESTS.md` are rewritten without the changeover text: `prepare-play-hsm` is the only Play workflow.** `TESTS.md` records checks 442–451 (§10.1); 452 stays open. | **cloud-hsm-signing M28** (the documentation during the changeover) and **T12**, as far as its design §9 describes the changeover; **cloud-hsm-signing M31**, as far as releases use `prepare-play` until Play shows the new key as active |
 | M8 | MAY | **The reason of the upload key reset is *Other* ("Sonstiger"):** Play offers only fixed reasons and no text field. `TESTS.md` says so (check 451). `TECHNICAL.md` does not mention an upload key reset: its one-time setup describes only the HSM key as the upload key of a new app and the first upload. | **cloud-hsm-signing M5**, as far as the reason is "migration to HSM" |
-| M9 | MAY | **`TECHNICAL.md` should always only reference the current state, without any backreferences to previous state.** This change applies it to `TECHNICAL.md`, `FORKING.md` and the code comments it touches: no "migration", "changeover", "replaces", "formerly", "old workflow", "copy of prepare-play", "no longer" or similar. History stays only in `TESTS.md` (the check records) and in the specs and pull requests. | — |
+| M9 | MAY | **`TECHNICAL.md` should always only reference the current state, without any backreferences to previous state. The spec may contain everything about the state before the spec, but other docu shouldn't.** This change applies it to the release sections of `TECHNICAL.md`, to `FORKING.md`, to every passage of the documentation it writes or edits, to the code comments it touches and to the certificate-mode summary: no "migration", "changeover", "replaces", "formerly", "old workflow", "copy of prepare-play", "no longer" or similar. History stays only in `TESTS.md` (the check records) and in the specs and pull requests. The certificate-mode summary names no upload key reset and no reason; its next steps are to set `PLAY_UPLOAD_HSM_CERTIFICATE` to the PEM and to start a trial run. | **cloud-hsm-signing T16**, as far as the certificate-mode summary's step on the upload key reset |
 | M10 | MAY | **Every message, input description and summary line that calls one of the four HSM settings a variable of the environment calls it a repository variable.** Texts about `google-play` as the protected environment of the job `sign` stay. | **cloud-hsm-signing T16**, as far as these texts |
 | M11 | MAY | **The comment on line 1 of `infra/play-signing/outputs.tf` names the repository variables** instead of the GitHub environment's variables. It is the only change under `infra/`; it changes no resource, variable, output or condition and needs no `apply`. | — |
 
@@ -31,15 +31,14 @@ later change. None of M1–M11 has the strength MUST; the MUSTs of earlier specs
 
 | # | Decision | Overrules | Where |
 |---|---|---|---|
-| T1 | **The reason in the certificate-mode summary:** its next step for an app already on Google Play names the reason *Other* (M8). | **cloud-hsm-signing T16**, as far as that line | §5 |
-| T2 | **`version.py`** loses the request for the old workflow's runs and its check; `version` keeps `actions: read`, which the run's creation time needs. | — | §4 |
-| T3 | **Comments** that name a deleted file or the changeover describe the target state instead. | — | §3, §4, §5 |
-| T4 | **Test jobs:** `tests.yml` and `changes.sh` as §3.2. | — | §3.2 |
-| T5 | **`TECHNICAL.md`** as §7.1, the subsection *Signing with the Cloud HSM key* kept under its name. | — | §7.1 |
-| T6 | **`FORKING.md`, `TESTS.md`, `.env.example`** as §7.2–§7.4; the new checks 453–455 (§10.2). | — | §7, §10 |
-| T7 | **The order of the maintainer's steps** as §6. | — | §6 |
-| T8 | **Error handling** as §8: only the old runs' failures go. | — | §8 |
-| T9 | **Facts** as §11. | — | §11 |
+| T1 | **`version.py`** loses the request for the old workflow's runs and its check; `version` keeps `actions: read`, which the run's creation time needs. | — | §4 |
+| T2 | **Comments** that name a deleted file or the changeover describe the target state instead. | — | §3, §4, §5 |
+| T3 | **Test jobs:** `tests.yml` and `changes.sh` as §3.2. | — | §3.2 |
+| T4 | **`TECHNICAL.md`** as §7.1, the subsection *Signing with the Cloud HSM key* kept under its name. | — | §7.1 |
+| T5 | **`FORKING.md`, `TESTS.md`, `.env.example`** as §7.2–§7.4; the new checks 453–455 (§10.2). | — | §7, §10 |
+| T6 | **The order of the maintainer's steps** as §6. | — | §6 |
+| T7 | **Error handling** as §8: only the old runs' failures go. | — | §8 |
+| T8 | **Facts** as §11. | — | §11 |
 
 ### Decisions of earlier specs this spec keeps
 
@@ -81,8 +80,8 @@ for `version.py`; Bash; the JavaScript action on Node.js 24 built-ins; Markdown.
 | `.github/workflows/tests.yml`, `.github/workflows/tests/changes.sh` | the three old jobs and blocks removed (§3.2) |
 | `.github/workflows/prepare-play-hsm.yml` | comments; the message of *Check the HSM settings* (§4.1, §5) |
 | `.github/workflows/prepare-play-hsm/version.py`, `version-test.py` | the old runs' check removed (§4.2) |
-| `.github/workflows/prepare-play-hsm/check-bundle.sh`, `check-bundle-test.sh` | header comments only (T3) |
-| `.github/actions/sign-bundle-hsm/action.yml`, `sign-bundle-hsm.mjs`, `sign-bundle-hsm.test.mjs` | texts of M10 and T1, comments of T3 (§5) |
+| `.github/workflows/prepare-play-hsm/check-bundle.sh`, `check-bundle-test.sh` | header comments only (T2) |
+| `.github/actions/sign-bundle-hsm/action.yml`, `sign-bundle-hsm.mjs`, `sign-bundle-hsm.test.mjs` | texts of M9 and M10, comments of T2 (§5) |
 | `infra/play-signing/outputs.tf` | the comment on line 1 (M11, §3.4) |
 | `TECHNICAL.md`, `FORKING.md`, `TESTS.md`, `.env.example` | §7 |
 | `.kiro/specs/cloud-hsm-cleanup/` | this spec |
@@ -98,14 +97,14 @@ Unchanged: every other file of `infra/play-signing/` and every other line of `ou
 `git rm` the nine files of §2. Nothing else in the repository imports or runs them: `sign-bundle-hsm` copies its
 helpers instead of importing them (cloud-hsm-signing §7.1), and `prepare-play-hsm.yml` uses its own folder.
 
-### 3.2 `tests.yml` and `changes.sh` (T4)
+### 3.2 `tests.yml` and `changes.sh` (T3)
 
 - `tests.yml`: delete the jobs `play-version`, `play-bundle-check` and `sign-bundle`, their three outputs of the job
   `changes`, and their ids in the `needs` of the job `tests` (its result check reads `needs` as a whole and needs no change). The four HSM
   jobs keep their steps; the comment of `sign-bundle-hsm` stays.
 - `changes.sh`: delete the blocks `play-version`, `play-bundle-check` and `sign-bundle`, their names in the header
   comment and their keys and arguments in the final `printf`; the header's citation list drops `play-release-build
-  T13; prepare-play T10` and adds `cloud-hsm-cleanup T4`.
+  T13; prepare-play T10` and adds `cloud-hsm-cleanup T3`.
 - The removed job `sign-bundle` also checked with `type -P` that `zip` and `unzip` are on the runner image, for the
   bundle check. `play-hsm-bundle-check` runs `check-bundle-test.sh`, which itself calls `zip` and `unzip`
   (§11 item 3), so a missing tool still fails a test job; no `type -P` is added.
@@ -122,7 +121,7 @@ Line 1 of `infra/play-signing/outputs.tf` becomes
 No other line under `infra/` changes, so `tofu plan` shows no changes and no `apply` is needed; the job
 `play-signing-infra` checks the configuration as before.
 
-## 4. The HSM workflow (M3, M5, T2, T3)
+## 4. The HSM workflow (M3, M5, T1, T2)
 
 ### 4.1 `prepare-play-hsm.yml`
 
@@ -167,9 +166,9 @@ after the merge, so no number below the run base can be reached again. A branch 
 the merge still carries the old `version.py`; its request for the old runs gives run #3 (below 10) or 404 (no run),
 and both pass.
 
-## 5. Texts of the four settings (M10, T1)
+## 5. Texts of the four settings and the certificate-mode summary (M9, M10)
 
-New texts, each replacing the old one in full (M10; the row *step 3*: T1):
+New texts, each replacing the old one in full (M10; the row *step 3*: M9):
 
 | File | Old | New |
 |---|---|---|
@@ -179,18 +178,19 @@ New texts, each replacing the old one in full (M10; the row *step 3*: T1):
 | `sign-bundle-hsm.mjs` | `PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play is not set; create it first with a run of prepare-play-hsm with the input certificate. ‹SEE›` | `The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not set; create it first with a run of prepare-play-hsm with the input certificate. ‹SEE›` |
 | `sign-bundle-hsm.mjs` | `PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play is not one PEM certificate of an RSA 4096 key. ‹SEE›` | `The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not one PEM certificate of an RSA 4096 key. ‹SEE›` |
 | `sign-bundle-hsm.mjs`, certificate-mode summary, step 1 | `1. Set the variable PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play to the PEM below.` | `1. Set the repository variable PLAY_UPLOAD_HSM_CERTIFICATE to the PEM below.` |
-| `sign-bundle-hsm.mjs`, certificate-mode summary, step 3 | `… Request upload key reset with the reason "migration to HSM", and upload the PEM below as the new upload certificate.` | `… Request upload key reset with the reason Other, and upload the PEM below as the new upload certificate.` |
+| `sign-bundle-hsm.mjs`, certificate-mode summary, step 3 | `3. For an app that is already on Google Play: in Play Console, Manage Play app signing, Request upload key reset with the reason "migration to HSM", and upload the PEM below as the new upload certificate.` | removed; the next steps are step 1 (above) and step 2, the trial run, unchanged |
 | `action.yml`, inputs `KEY_RING`, `KEY`, `CERTIFICATE` | `vars.PLAY_UPLOAD_HSM_‹NAME› of the environment google-play` | `vars.PLAY_UPLOAD_HSM_‹NAME›, a repository variable` (`CERTIFICATE` keeps `(required in bundle mode)`) |
 
 `‹SEE›` stays `See TECHNICAL.md, Signing with the Cloud HSM key.`. `sign-bundle-hsm.test.mjs` changes its constants
-`CERT_NOT_SET`, `CERT_RULE`, `KEY_RING_RULE`, `KEY_RULE` and the assertions on the two summary lines to these texts;
-no test case is added or removed. Comments (T3): `sign-bundle-hsm.mjs` says it imports nothing from
+`CERT_NOT_SET`, `CERT_RULE`, `KEY_RING_RULE`, `KEY_RULE` and the assertion on step 1 of the summary to these texts;
+the assertion on `"migration to HSM"` becomes an assertion that the summary does not contain `upload key reset`; no
+test case is added or removed. Comments (T2): `sign-bundle-hsm.mjs` says it imports nothing from
 `.github/actions/sign/` and that its helpers are written in the file (play-release-build T10), without naming the
 deleted action; the test's comment on its throwaway certificates drops "(from sign-bundle.test.mjs)".
 `check-bundle.sh` and `check-bundle-test.sh` lose the words "the copy of .github/workflows/prepare-play/…" and keep
 their citations.
 
-## 6. The maintainer's steps and their order (M2, M4, T7)
+## 6. The maintainer's steps and their order (M2, M4, T6)
 
 Upstream state: the maintainer stated on 2026-12-26 that he removed the secrets and the variables from the
 environment (steps 2 and 3); step 1 is expected done, and check 455 shows it (§11 item 4). The steps below are the
@@ -214,7 +214,7 @@ Steps 1–3 need no code of this change: the workflow on `main` before the merge
 may happen before or after the merge. Deleting the secrets stops `prepare-play.yml` on `main` until the merge; it can
 no longer upload anyway.
 
-## 7. Documentation (M4–M9, T5, T6)
+## 7. Documentation (M4–M9, T4, T5)
 
 ### 7.1 `TECHNICAL.md`
 
@@ -237,8 +237,9 @@ keystore", "no longer", "until the cleanup", names a deleted file, or compares `
   file).
 - ***One-time setup*:** the step that creates the upload keystore goes; the step that creates the environment has no
   *Environment secrets*, says that the environment holds no secret and no variable, and refers to *Signing with the
-  Cloud HSM key* for the key and its settings. The step *Turn on release immutability* reads "before the first
-  release" and says that upstream's releases `v0.0.1` and `v0.1.0` are mutable. The other steps stay, renumbered.
+  Cloud HSM key* for the key and its settings. The step *Turn on release immutability* states the
+  current state without a date: turn it on before the first release; a published release's tag cannot be moved or
+  deleted; upstream's releases `v0.0.1` and `v0.1.0` are mutable. The other steps stay, renumbered.
 - ***Each release or diagnostic build*:** step 1: the branch must contain `.github/workflows/prepare-play-hsm.yml`;
   a diagnostic build of an older release works only from the tag of a release whose commit contains that file;
   other releases, such as `v0.0.1` and `v0.1.0`, give no diagnostic build. Step 2: *Actions › prepare-play-hsm ›
@@ -310,7 +311,7 @@ from its run number and the run base".
   (442 on the pull request, 443–451 by the maintainer, 2026-12-24 to 2026-12-26), 452 and 455 not run yet, 453 on
   the pull request, 454 ◩ from the maintainer's statement (remainder: 455).
 
-## 8. Error handling (T8)
+## 8. Error handling (T7)
 
 | Operation | Failure | Recoverable? | Caller gets | Logged |
 |---|---|---|---|---|
@@ -385,7 +386,7 @@ Recorded in `TESTS.md` as stated by the maintainer and the runs:
   `18:5E:CB:63:EF:A5:02:E3:42:BB:6A:DC:FC:DC:64:21`, valid from 2026-12-28 07:45 UTC; the maintainer verified that
   the PEM's SHA-1 and SHA-256 match Play's mail and the certificate run. Remainder: Play showing the key as active.
 
-### 10.2 New checks (T6)
+### 10.2 New checks (T5)
 
 - **453** — the pull request's `tests` passes; the jobs `play-version`, `play-bundle-check` and `sign-bundle` are not
   in it; `play-hsm-version`, `play-hsm-bundle-check`, `sign-bundle-hsm` and `play-signing-infra` run and pass (the
@@ -401,7 +402,7 @@ Recorded in `TESTS.md` as stated by the maintainer and the runs:
   without reading another workflow's runs; `sign` waits for the approval, signs, and its summary's SHA-256 equals
   that of 446; the bundle is not uploaded and the link is left unused.
 
-## 11. Facts (T9)
+## 11. Facts (T8)
 
 1. **The `vars` context in a job with an environment** holds the environment's variables and the repository's (and
    the organisation's); a name defined at several levels takes the lowest level's value, the environment's
