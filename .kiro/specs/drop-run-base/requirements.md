@@ -47,20 +47,24 @@ run base; runs #13–#15 compute 10013–10015 again, with other version names. 
 1. (M1, MAY) `TECHNICAL.md`, `FORKING.md` and `.env.example` give the two formulas of R1.1 and no longer document the
    run base: its formula parts, the row *Run base*, its entry in the list and table of variables, its setup step and
    its failure.
-2. (cloud-hsm-cleanup M9, kept) Those texts describe only the current state, with no reference to the run base or to
-   any earlier numbering.
-3. (keltkey-docs, kept) `TECHNICAL.md`'s *Specs* table gets a row for `drop-run-base`.
-4. (keltkey-docs, kept) Every `TESTS.md` entry that this change adds or edits states the date and time and the result. It does not link to
-   a workflow run and gives no run id or run number.
+2. (cloud-hsm-cleanup M9, MAY, kept) Those texts describe only the current state, with no reference to the run base
+   or to any earlier numbering. Acceptance criteria 2 and 3 enforce it for this change.
+3. (steering `keltkey-docs`, kept; the steering states no strength) `TECHNICAL.md`'s *Specs* table gets a row for
+   `drop-run-base`, and the spec lists of `prepare-play-hsm.yml` in `TECHNICAL.md` name `drop-run-base`.
+4. (steering `keltkey-docs`, kept; the steering states no strength) Every `TESTS.md` entry that this change adds or
+   edits states the date and time and the result. It does not link to a workflow run and gives no run id or run
+   number. Acceptance criterion 8 enforces it for this change.
 
 ## Requirement 4: Checks
 
 1. (M4, MAY) The texts of checks 448 and 455 stay as they are.
 2. (M5, MAY) Check 455 is recorded as passed, from the run created 2026-12-26 14:06 UTC on `diagnostic/hsm-trial3`,
-   with its observed `versionCode` and certificate SHA-256.
-3. (M6, MAY) A new check 456 covers the first run after the merge and after the variable is deleted: no row *Run
-   base*, `versionCode` 10000 + the run number, n the run number, `sign` signs, nothing uploaded. It stays *Not run
-   yet* until the maintainer has run it.
+   with its observed `versionCode` and certificate SHA-256. Check 454, whose remainder that run shows, is recorded as
+   passed with it.
+3. (M6, MAY) A new check 456 covers the first run after the merge and after the maintainer's steps: the summary of
+   `version` has the rows *Kind*, *Commit*, *versionCode*, *versionName*, *Tag*, *Date*, *n* and *LOGGING*,
+   `versionCode` is 10000 + the run number, n is the run number, `sign` signs, and nothing is uploaded. It stays *Not
+   run yet* until the maintainer has run it.
 
 ## Acceptance criteria
 
@@ -72,12 +76,15 @@ run base; runs #13–#15 compute 10013–10015 again, with other version names. 
 4. `git diff --stat main...` lists no file under `.kiro/specs/` other than `.kiro/specs/drop-run-base/`.
 5. The Gradle gate passes:
    `export ANDROID_HOME=/projects/sandbox/.android-sdk ANDROID_USER_HOME=/projects/sandbox/.android GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID; ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`.
-6. Every other test command of `tests.yml` passes locally where its tool is installed (design §7).
+6. The `run:` command of every job of `tests.yml` except `changes`, `play-hsm-version`, `play-signing-infra` and
+   `tests` passes locally where its tool is installed (design §7 lists them).
 7. `prepare-play-hsm.yml` parses as YAML. Its step *Compute the version* passes exactly `GITHUB_TOKEN`,
    `PLAY_VERSION_CODE_OFFSET` and `VERSION_RUN_OFFSET` in its `env`.
-8. In `TESTS.md`, check 455 is ✅ with the result of design §6, check 456 exists as ⬜, the text of 448 is
-   unchanged, check 454 is unchanged, and the Summary lists 455 among the checks that ran and 456 among those not run. The lines that `git diff main... -- TESTS.md` adds contain no `actions/runs/`, no `run #` and no run id
-   (a number of ten or more digits).
+8. In `TESTS.md`, checks 454 and 455 are ✅ with the results of design §6, and their texts before the result are
+   unchanged. Check 456 exists as ⬜. The text of 448 is unchanged. The Summary lists 454 and 455 among the checks that
+   ran, 456 among those not run, and 454 no longer among the partly verified ones. The lines that
+   `git diff main... -- TESTS.md` adds contain no `actions/runs/`, no `run #` and no run id (a number of ten or more
+   digits).
 
 ## Out of scope
 

@@ -16,8 +16,8 @@ test, and GitHub Actions YAML. In comments, the first citation of this spec is q
 | M2 | MAY | **`PLAY_VERSION_CODE_OFFSET` stays 10000 and `VERSION_RUN_OFFSET` stays unset.** Run #6 gets `versionCode` 10006 and n 6. | — |
 | M3 | MAY | **The maintainer deletes the repository variable `PLAY_UPLOAD_HSM_RUN_BASE` after the merge.** | — |
 | M4 | MAY | **The texts of checks 448 and 455 in `TESTS.md` stay as they are.** | — |
-| M5 | MAY | **This change records check 455 as passed**, with the date and time of the run, its branch and commit, and the observed `versionCode` and certificate SHA-256. The entry has no run link, run id or run number, and the expectation text stays as it is. | — |
-| M6 | MAY | **This change adds check 456**, which the maintainer runs after the merge and after he deletes the variable: a run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main`. Expected: the summary of `version` has no row *Run base*, `versionCode` is 10000 + the run number (for example 10006 for the next run), n is the run number, `sign` signs, and nothing is uploaded. It shows *Not run yet* until he has run it. | — |
+| M5 | MAY | **This change records check 455 as passed**, with the date and time of the run, its branch and commit, and the observed `versionCode` and certificate SHA-256. The entry has no run link, run id or run number, and the expectation text stays as it is. Check 454, whose remainder that run shows, is recorded as passed with it. | — |
+| M6 | MAY | **This change adds check 456**, which the maintainer runs after the merge and after he deletes the variable: a run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main`. Expected: the summary of `version` has the rows *Kind*, *Commit*, *versionCode*, *versionName*, *Tag*, *Date*, *n* and *LOGGING*, `versionCode` is 10000 + the run number (for example 10006 for the next run), n is the run number, `sign` signs, and nothing is uploaded. It shows *Not run yet* until he has run it. | — |
 | M7 | MAY | **The maintainer may delete the runs of `prepare-play-hsm` created before the merge, with their artifacts.** | — |
 
 ## Design tasks
@@ -34,8 +34,8 @@ These decisions of earlier specs stay in force and are checked strictly: the tag
 MUSTs of prepare-play M12 (an absent `VERSION_RUN_OFFSET` counts as 0 without a warning, a set value that is not a
 number fails, n of 0 or below fails); the MUSTs of prepare-play M10 (an absent `PLAY_VERSION_CODE_OFFSET` counts as 0
 without a warning, a set value that is not a number fails, a `versionCode` of 0 or below fails) and M14 (a number is
-decimal digits only; a `versionCode` above 2100000000 fails); and the rule that documents other than specs describe
-only the current state (cloud-hsm-cleanup M9).
+decimal digits only; a `versionCode` above 2100000000 fails). Acceptance criteria 2 and 3 enforce, for this change,
+the rule that documents other than specs describe only the current state (cloud-hsm-cleanup M9, MAY).
 
 ## 1. Files
 
@@ -96,6 +96,7 @@ follows. All other tests stay as they are.
   - The sums: `(10000, 1)` → 10001, `(0, 1)` → 1, `(10000, 3)` → 10003.
   - The limit: `(2099999999, 1)` → 2100000000. `(2100000000, 1)`, `(9…9 with 30 digits, 1)` and `(2099999999, 2)` are
     above the limit.
+  - `test_message_names_the_three_parts` becomes `test_message_names_the_two_parts`.
   - The message: `version_code(2099999999, 2)` contains `versionCode 2100000001 (PLAY_VERSION_CODE_OFFSET 2099999999
     + run number 2) is above`.
   - Zero: `version_code(0, 0)` contains `versionCode 0 (PLAY_VERSION_CODE_OFFSET 0 + run number 0) is not above 0.`
@@ -150,7 +151,8 @@ Every text below describes only the current state (cloud-hsm-cleanup M9).
 
 **`TECHNICAL.md`**
 
-- In the CI overview, `version` "computes the version from the run number".
+- In the CI overview, the spec list becomes (specs `prepare-play`, `cloud-hsm-signing`, `drop-run-base`), and
+  `version` "computes the version from the run number".
 - *Release check*: "The workflow `prepare-play-hsm.yml` sets the version from the run number; locally set
   `RELEASE_VERSION_CODE` and `RELEASE_VERSION_NAME` on the command line, like `LOGGING`."
 - *Release procedure (Google Play)*:
@@ -182,9 +184,9 @@ command line for a local release build:", reflowed to the file's line width.
 
 ## 6. `TESTS.md` (M4, M5, M6, T4)
 
-Checks 455 and 456 and the Summary paragraph change. The text of 448 stays as it is, and so does the expectation text
-of 455 (M4). Check 454 and its Summary entry stay as they are. The
-results follow `keltkey-docs.md`: a date and time and the observed values, with no run link, run id or run number.
+Checks 454, 455 and 456 and the Summary paragraph change. The texts of 448 and 455 stay as they are (M4), and so
+does the text of 454 before its result. The results follow `keltkey-docs.md`: a date and time and the observed
+values, with no run link, run id or run number.
 
 **Check 455** (M5): `⬜` becomes `✅`, and the result *Not run yet (by the maintainer after the merge).* is replaced
 by:
@@ -200,22 +202,30 @@ These values come from that run: the bundle check of `build` logged `versionCode
 approval, the commit `8378296` is the merge of cloud-hsm-cleanup (its `version.py` makes no request for other runs),
 and the tag `diagnostic-2026.12.26.15` does not exist.
 
+**Check 454** (M5): `◩` becomes `✅`. Its text before the result stays. After the existing result *Partly verified
+(maintainer's statement, 2026-12-26): … (455 waits for the approval).*, this sentence is appended:
+
+> *Remainder shown by 455 (2026-12-26 14:06 UTC): `sign` waited for the approval in `google-play`, then signed with
+> the four repository variables, with the certificate SHA-256 of 446.*
+
 **The Summary paragraph** (line 11):
 - "and 442–451, which ran between 2026-12-24 and 2026-12-26 (442 on the pull request, 443–451 by the maintainer, …)"
-  becomes "and 442–451 and 455, which ran between 2026-12-24 and 2026-12-26 (442 on the pull request, 443–451 and 455
-  by the maintainer, …)".
+  becomes "and 442–451, 454 and 455, which ran between 2026-12-24 and 2026-12-26 (442 on the pull request, 443–451,
+  454 and 455 by the maintainer, …)".
+- In the partly-verified list, "and 454 (the repository variables and the environment's protection are shown by 455;
+  the maintainer states that the environment holds no variable and no secret)" goes, and the comma before 451
+  becomes " and", so the list reads "… 422 (…) and 451 (…);".
 - "452, 453 and 455 (signing with the Cloud HSM key, not run yet; 453 on the pull request, 452 and 455 by the
   maintainer after the merge)" becomes "452, 453 and 456 (signing with the Cloud HSM key, not run yet; 453 on the pull
   request, 452 and 456 by the maintainer after the merge)".
 
-**Check 456** (M6), new, after 455. It does not name the variable, because acceptance criterion 2 allows that name
-only in spec folders:
+**Check 456** (M6), new, after 455. It describes the expected state only:
 
-> 456. ⬜ **A run after drop-run-base** — after the merge, and after the maintainer has deleted the repository
-> variable of the run base, a run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main`: the
-> summary of `version` has no row *Run base*; `versionCode` is 10000 + the run number (for example 10006 for the next
-> run), and n is the run number; `sign` signs; nothing is uploaded and the link is left unused. *Not run yet (by the
-> maintainer after the merge).*
+> 456. ⬜ **A run after drop-run-base** — after the merge and the maintainer's steps of drop-run-base, a run of
+> `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main`: the summary of `version` has the rows
+> *Kind*, *Commit*, *versionCode*, *versionName*, *Tag*, *Date*, *n* and *LOGGING*; `versionCode` is 10000 + the run
+> number (for example 10006 for the next run), and n is the run number; `sign` signs; nothing is uploaded and the
+> link is left unused. *Not run yet (by the maintainer after the merge).*
 
 ## 7. Verification
 
@@ -225,14 +235,15 @@ These checks can run without GitHub and without the HSM.
 - **Static checks**:
   - acceptance criteria 2–4 and 8 with `git grep` and `git diff`
   - criterion 7: `ruby -ryaml -e 'YAML.load_file(ARGV[0])' .github/workflows/prepare-play-hsm.yml` succeeds, and
-    `git grep -n -A4 'name: Compute the version' .github/workflows/prepare-play-hsm.yml` shows the three `env`
-    entries
+    `git grep -n -A6 'name: Compute the version' .github/workflows/prepare-play-hsm.yml` shows the three `env`
+    entries and then the `run:` line
   - `git grep -n 'cloud-hsm-signing M22\|cloud-hsm-signing T2\|cloud-hsm-cleanup M5'` finds no hit in `.github/`
-- **The other tests**, the same commands that `tests.yml` runs, each where its tool is installed. OpenTofu and
-  actionlint are not installed in the agent's environment. Their jobs are not affected, and they run in the pull
-  request's `tests` job.
-  - `node --test .github/actions/sign/sign.test.mjs`
-  - `node --test .github/actions/sign-bundle-hsm/sign-bundle-hsm.test.mjs`
+- **The other tests** (acceptance criterion 6): the `run:` command of every job of `tests.yml` except `changes`,
+  `play-hsm-version`, `play-signing-infra` and `tests`, each where its tool is installed. OpenTofu is not installed in
+  the agent's environment. Its job `play-signing-infra` is not affected and runs in the pull request's `tests` job.
+  The commands, as in `tests.yml`:
+  - `node --version && node --test .github/actions/sign/sign.test.mjs`
+  - `type -P jarsigner keytool tar && node --version && node --test .github/actions/sign-bundle-hsm/sign-bundle-hsm.test.mjs`
   - `docs/scripts/sign-dev-apk-test.sh`
   - `python3 .github/workflows/signing-certificates/check-signing-proof-test.py`
   - `.github/workflows/update-pinned-lists/update-pinned-lists-test.sh`
@@ -241,6 +252,9 @@ These checks can run without GitHub and without the HSM.
   - `.github/workflows/build-apk/verification-canary-test.sh`
   - `.github/workflows/build-apk/build-system-change-test.sh`
   - `.github/workflows/prepare-play-hsm/check-bundle-test.sh`
+  - `python3 .github/workflows/emulator-checks/plan-test.py && python3 .github/workflows/emulator-checks/report-test.py`
+  - `python3 .github/workflows/codeql-kotlin-hold/check-hold-test.py`
+  - the two `grep -qx` lines of the job `reviewed-versions` against `gradle/libs.versions.toml`
 - **The Gradle gate** (acceptance criterion 5). The change touches no Gradle input, so the gate shows that the build
   is unaffected.
 
