@@ -472,8 +472,8 @@ terraform.tfvars
 `sign-bundle-hsm.mjs`, `post.mjs` (removes `$RUNNER_TEMP/kmsp11/` with `force`, loads no code of the main file),
 `sign-bundle-hsm.test.mjs`. It imports nothing from `sign-bundle` or `sign`; helpers it needs (`escapeData`,
 `command`, `isAppId`, `isVersionCode`, `isVersionName`, `childEnv`, `pemBlocks`, `jarVerified`, `codeCell`,
-`cnCell`, the tool call wrapper) are copied (play-release-build T10). The download, the KMS REST calls and, in variant B (§4.2), the OIDC and STS calls go through
-an injectable `fetch`, so the tests need no network.
+`cnCell`, the tool call wrapper) are copied (play-release-build T10). The download goes through the runner image's `curl` (a tool like `tar`), the KMS REST calls
+and, in variant B (§4.2), the OIDC and STS calls through an injectable `fetch`, so the tests need no network.
 
 ### 7.2 Inputs and validation
 
@@ -495,7 +495,7 @@ shell.
 ### 7.3 Bundle mode
 
 1. Check the artifact holds exactly `unsigned/app-release.aab` (as `sign-bundle`).
-2. **The library.** `fetch` `https://github.com/GoogleCloudPlatform/kms-integrations/releases/download/pkcs11-v1.9/libkmsp11-1.9-linux-amd64.tar.gz`
+2. **The library.** `curl` (HTTPS only, also after redirects) `https://github.com/GoogleCloudPlatform/kms-integrations/releases/download/pkcs11-v1.9/libkmsp11-1.9-linux-amd64.tar.gz`
    (redirects followed, 60 s timeout) into `$RUNNER_TEMP/kmsp11/`; its SHA-256 must equal the constant of T5, else
    "libkmsp11 has SHA-256 ‹x›, expected ‹y›; nothing was signed." Extract with `tar -xzf` (execFile) and use
    `libkmsp11-1.9-linux-amd64/libkmsp11.so`.
@@ -706,7 +706,7 @@ latest below base pass; latest equal to and above base fail with the message of 
 
 ### 12.3 `sign-bundle-hsm.test.mjs` (`node:test`)
 
-Fake `keytool`, `jarsigner` and `tar` on `PATH` (as `sign-bundle.test.mjs`) and a fake `fetch`. Cases: each input
+Fake `keytool`, `jarsigner`, `tar` and `curl` on `PATH` (as `sign-bundle.test.mjs`) and a fake `fetch`. Cases: each input
 rule of §7.2; the download's SHA-256 mismatch and HTTP failure; the configuration file's content and mode `0600`
 and that a value with quotes or newlines stays inside its JSON string; `keytool -list` with no entry, two entries,
 another fingerprint; jarsigner failure; verify failures (not verified, two signers, other signer) delete `signed/`;

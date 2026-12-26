@@ -6,7 +6,7 @@
 // (play-release-build T10). This file is the main step; post.mjs is the post step, which only removes
 // $RUNNER_TEMP/kmsp11/. The Google credentials come from google-github-actions/auth (cloud-hsm-signing §4.2,
 // variant A).
-import { appendFileSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync,
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync,
   writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -271,7 +271,7 @@ class MissingToolError extends Error {}
 class Failure extends Error {}
 
 // A tool that cannot be started (ENOENT, EACCES) is missing on the runner image. Any other failure (a non-zero exit, a
-// signal, an exceeded buffer) gives ok: false with the tool's output.
+// signal, an exceeded buffer) gives ok: false with the tool's output and its exit status (or the signal or error code).
 async function call(file, args, { cwd, env }) {
   try {
     const { stdout, stderr } = await execFileAsync(file, args,
@@ -281,7 +281,7 @@ async function call(file, args, { cwd, env }) {
     if (error.code === 'ENOENT' || error.code === 'EACCES') {
       throw new MissingToolError(`${file} is missing on this runner image (not on PATH).`);
     }
-    return { ok: false,
+    return { ok: false, status: error.code ?? error.signal,
       stdout: typeof error.stdout === 'string' ? error.stdout : '',
       stderr: typeof error.stderr === 'string' ? error.stderr : `${messageOf(error)}\n` };
   }
@@ -348,7 +348,7 @@ function readSettings(env) {
 }
 
 // Bundle mode (§7.3). Returns when the bundle is signed and checked; a failed check throws its Failure.
-async function signBundle(row, settings, { env, out, fetch, sha256, output }) {
+async function signBundle(row, settings, { env, out, sha256, output }) {
   const workspace = env.GITHUB_WORKSPACE;
   const dir = join(env.RUNNER_TEMP, 'kmsp11');
   const config = join(dir, 'kms.yaml');
@@ -365,23 +365,19 @@ async function signBundle(row, settings, { env, out, fetch, sha256, output }) {
   const files = existsSync(unsigned) ? readdirSync(unsigned) : [];
   if (files.length !== 1 || files[0] !== INPUT) throw new Failure(`The artifact does not hold exactly ${INPUT}.`);
 
-  // 2. The library, the reviewed release only (T5).
+  // 2. The library, the reviewed release only (T5). curl of the runner image downloads it, HTTPS only, also after the
+  // redirect, into the archive, which is created first with mode 0600; nothing in it is used before its SHA-256 matches.
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  let response;
-  let bytes;
-  try {
-    response = await fetch(LIBKMSP11_URL, { redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT) });
-    if (response.ok) bytes = Buffer.from(await response.arrayBuffer());
-  } catch (error) {
-    throw new Failure(`Could not download libkmsp11: GET ${LIBKMSP11_URL} failed: ${networkMessage(error)}`);
-  }
-  if (!response.ok) {
-    throw new Failure(`Could not download libkmsp11: GET ${LIBKMSP11_URL} answered HTTP ${response.status}.`);
-  }
-  const actual = createHash('sha256').update(bytes).digest('hex');
-  if (actual !== sha256) throw new Failure(`libkmsp11 has SHA-256 ${actual}, expected ${sha256}; nothing was signed.`);
   const archive = join(dir, ARCHIVE);
-  writeFileSync(archive, bytes, { flag: 'wx', mode: 0o600 });
+  writeFileSync(archive, '', { flag: 'wx', mode: 0o600 });
+  const downloaded = await tool('curl', ['--proto', '=https', '--proto-redir', '=https', '--location', '--fail',
+    '--silent', '--show-error', '--max-time', String(TIMEOUT / 1000), '--output', archive, LIBKMSP11_URL]);
+  if (!downloaded.ok) {
+    throw new Failure(`Could not download libkmsp11: GET ${LIBKMSP11_URL} failed: curl exited with status `
+      + `${downloaded.status}: ${downloaded.stderr.trim() || 'no message'}`);
+  }
+  const actual = createHash('sha256').update(readFileSync(archive)).digest('hex');
+  if (actual !== sha256) throw new Failure(`libkmsp11 has SHA-256 ${actual}, expected ${sha256}; nothing was signed.`);
   const extracted = await tool('tar', ['-xzf', archive, '-C', dir]);
   if (!extracted.ok) {
     out.stdout(extracted.stdout + extracted.stderr);
@@ -559,7 +555,7 @@ export async function run({ env, out = defaultOut, fetch = globalThis.fetch, sha
       hsmKey: `${settings.keyRing}/cryptoKeys/${settings.key}` };
     row = { fingerprint: settings.x509.fingerprint256, cn: cnCell(settings.x509.toLegacyObject().subject.CN),
       signed: '', reason: '', passed: false };
-    await signBundle(row, settings, { env, out, fetch, sha256, output: `signed/${file}` });
+    await signBundle(row, settings, { env, out, sha256, output: `signed/${file}` });
     row.passed = true;
     return 0;
   } catch (thrown) {
