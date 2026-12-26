@@ -153,7 +153,10 @@ effects. A `__pycache__` folder that an import leaves in `.github/scripts/` is i
 
 ### 4.1 The import
 
-Right after its standard-library imports, `plan.py` adds the module's folder to `sys.path` and imports from it:
+`plan.py` adds `from pathlib import Path` to its standard-library imports and removes `import urllib.error`,
+`import urllib.parse` and `import urllib.request`, which only `runs` and `gh_api` used and which move to the module.
+`json`, `os`, `re`, `sys` and `traceback` stay, because `main`, `parse_inputs` and the outputs still use them. Right
+after the standard-library imports, `plan.py` adds the module's folder to `sys.path` and imports from it:
 
 ```python
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -307,9 +310,9 @@ extended; the header comment adds `cleanup-keeps-reference-build T5` and the two
 `printf` the two outputs.
 
 ```bash
-# reference-builds
+# reference-builds: its test also checks that plan.py imports the shared definition.
 reference_builds=$all
-if grep -qE '\.github/scripts/(reference_builds|reference-builds-test)\.py$' <<< "$paths"; then
+if grep -qE '\.github/scripts/(reference_builds|reference-builds-test)\.py$|\.github/workflows/emulator-checks/plan\.py$' <<< "$paths"; then
   reference_builds=true
 fi
 
@@ -330,7 +333,7 @@ because `plan-test.py` exercises the shared module through `plan.py`.
 | `.github/scripts/reference-builds-test.py` | true | false | false |
 | `.github/workflows/cleanup-runs.yml` | false | true | false |
 | `.github/workflows/cleanup-runs/cleanup-runs.sh` | false | true | false |
-| `.github/workflows/emulator-checks/plan.py` | false | false | true |
+| `.github/workflows/emulator-checks/plan.py` | true | false | true |
 
 ## 8. Testing (T5)
 
@@ -421,7 +424,7 @@ own checks are 416–419 and 425–431." becomes "The suite's own checks are 416
 460. ⬜ **No succeeded run deleted** — *Actions › cleanup-runs › Run workflow*: *Delete succeeded runs* is a dropdown with *No*, *Yes, keep the reference builds* and *Yes, including the reference builds*, and *No* is chosen. A run with *No*: no succeeded run is deleted; the summary's table has no row *succeeded*, and the summary does not mention reference builds. *Not run yet (by the maintainer).*
 461. ⬜ **The reference builds kept** — with at least one reference build older than *Minimum age of a run in days* (a successful manual *build-apk* run with *NOLOG*, *INSECURE*, *FAKERELEASE* and *TEST_APPS* ticked whose artifacts have not expired), a run with *Yes, keep the reference builds*: the succeeded runs old enough are deleted, except the reference builds; the summary lists each kept reference build under *Skipped: reference builds* with its run number, branch and creation time, and these runs still exist. Then *emulator-checks* with the number of one listed run as `BUILD_RUN` and only G1 and API 37 ticked: `plan` passes and names that run. *Not run yet (by the maintainer).*
 462. ⬜ **The reference builds deleted too** *(optional)* — a run with *Yes, including the reference builds* and the same minimum age as 461: the reference builds that 461 listed are deleted; the summary does not mention reference builds. Afterwards *emulator-checks* needs a new *build-apk* run. *Not run yet (optional, by the maintainer).*
-463. ⬜ **emulator-checks unchanged** — on the branch `cleanup-keeps-reference-build`, after a *build-apk* run with the four boxes ticked on that branch: *emulator-checks* with `BUILD_RUN` empty and only G1 and API 37 ticked names that run in its report; with `BUILD_RUN` = `#1`, `plan` refuses with "build-apk run #1 is not a successful manual run of build-apk in this repository." and no emulator job starts. *Not run yet (by the maintainer).*
+463. ⬜ **emulator-checks unchanged** — on the branch `cleanup-keeps-reference-build`, after a *build-apk* run with the four boxes ticked on that branch: *emulator-checks* with `BUILD_RUN` empty and only G1 and API 37 ticked names that run in its report; with `BUILD_RUN` set to a number that no *build-apk* run has (for example `99999`), `plan` refuses with the message that the number names no successful manual run of *build-apk* in this repository, and no emulator job starts. *Not run yet (by the maintainer).*
 ```
 
 ## 10. Edge cases
@@ -457,7 +460,7 @@ own checks are 416–419 and 425–431." becomes "The suite's own checks are 416
 
 `TESTS.md` 460–463 on GitHub: the form and *No* (460), *Yes, keep the reference builds* and `emulator-checks` with a
 kept run (461), *Yes, including the reference builds* (462, optional), and `emulator-checks` after the change with an
-empty and an unknown `BUILD_RUN` (463).
+empty `BUILD_RUN` and with a number that no `build-apk` run has (463).
 
 ## 13. How the MUST NOT is checked
 

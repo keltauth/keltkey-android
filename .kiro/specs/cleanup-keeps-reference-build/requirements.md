@@ -20,7 +20,8 @@ builds it kept. *Yes, including the reference builds* deletes every succeeded ru
   `keltkey-fakerelease-apk`, `keltkey-dev-insecure-apk`, `keltkey-test-apps`), none of them expired. This is the
   definition `emulator-checks` uses today (emulator-checks T3, emulator-checks-split M1, emulator-checks-run-number
   T1); a run of another event never has the last three artifacts.
-- *Old enough*: created before the cutoff, `min_age_days` days before the start of the `cleanup-runs` run.
+- *Old enough*: created before the cutoff, `min_age_days` days before the moment `cleanup-runs.sh` computes it, as
+  shown in the summary's *Created before* line.
 
 ## Requirement 1: The form
 
@@ -45,9 +46,10 @@ builds it kept. *Yes, including the reference builds* deletes every succeeded ru
 ## Requirement 3: The summary
 
 1. (M7, MAY) With *Yes, keep the reference builds*, the summary lists as skipped the reference builds that were old
-   enough to be deleted and were kept, each with its workflow, run number (linked to the run), branch and creation
-   time. When there is none, the summary says so.
-2. (M7, MAY) With *No* and with *Yes, including the reference builds*, the summary does not mention reference
+   enough to be deleted and were kept.
+2. (T4) Each listed run shows its workflow, run number (linked to the run), branch and creation time. When no run was
+   kept, the summary says so.
+3. (M7, MAY) With *No* and with *Yes, including the reference builds*, the summary does not mention reference
    builds.
 
 ## Requirement 4: One definition for both workflows
@@ -64,7 +66,7 @@ builds it kept. *Yes, including the reference builds* deletes every succeeded ru
 1. `cleanup-runs.yml` keeps `permissions: {}` at the top and the job's `contents: read` and `actions: write`, and
    gets no other permission. It uses no secret and no variable.
 2. Every `uses:` stays pinned to a full commit SHA; no `run:` contains `${{`; inputs reach the scripts through
-   `env:` only (steering `keltkey-workflows`).
+   `env:` only (as `cleanup-runs.yml` has today).
 
 ## Requirement 6: Tests and documentation
 
