@@ -1,4 +1,5 @@
-// Tests of the Cloud HSM signing action (spec cloud-hsm-signing T13, design §12.3, variant A): the pure functions, and
+// Tests of the Cloud HSM signing action (spec cloud-hsm-signing T13, design §12.3, variant A; certificate-by-state
+// design §10.1): the pure functions, and
 // run() and both entry files with stub tools and a fake fetch, so no test needs Google Cloud or the network.
 // Run with: node --test .github/actions/sign-bundle-hsm/sign-bundle-hsm.test.mjs
 import { test } from 'node:test';
@@ -11,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  LIBKMSP11_SHA256, LIBKMSP11_URL, certificateDer, childEnv, cnCell, codeCell, command, der, derInteger, derLength,
+  LIBKMSP11_SHA256, LIBKMSP11_URL, certificateAnnotation, certificateDer, certificateState, childEnv, cnCell, codeCell, command, der, derInteger, derLength,
   derOid, derTime, escapeData, isAppId, isBlank, isKey, isKeyRing, isVersionCode, isVersionName, jarVerified,
   listEntries, pemBlocks, renderCertificateSummary, renderSummary, run, serialNumber, subjectCn, tbsCertificate,
   uploadCertificate, validity,
@@ -82,17 +83,28 @@ const FILE = 'x.y-1.2.3.aab';
 const OUTPUT = `signed/${FILE}`;
 const SHA = '0123456789abcdef0123456789abcdef01234567';
 const SEE = 'See TECHNICAL.md, Signing with the Cloud HSM key.';
-const CERT_NOT_SET = 'The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not set; create it first with a '
-  + `run of prepare-play-hsm with the input certificate. ${SEE}`;
-const CERT_RULE = 'The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not one PEM certificate of an RSA '
-  + `4096 key. ${SEE}`;
 const KEY_RING_RULE = `The repository variable PLAY_UPLOAD_HSM_KEY_RING is not a Cloud KMS key ring name. ${SEE}`;
 const KEY_RULE = `The repository variable PLAY_UPLOAD_HSM_KEY is not a Cloud KMS key id. ${SEE}`;
 const NO_CREDENTIALS = 'No Google credentials: the step google-github-actions/auth did not run.';
 const NO_TOKEN = 'No Google access token: the step google-github-actions/auth did not run.';
 const MISMATCH = `The HSM key ${KEY} in ${KEY_RING} does not match PLAY_UPLOAD_HSM_CERTIFICATE.`;
-const REFUSAL = 'PLAY_UPLOAD_HSM_CERTIFICATE already belongs to this key; nothing was created. To replace it, delete '
-  + 'the variable first.';
+const EMPTY_ANNOTATION = 'The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is empty, so no upload certificate is set: '
+  + 'this run built no bundle and created the upload certificate of the HSM key. Set the variable, then start the '
+  + 'workflow again. (1) If a certificate of this key is already registered in Play Console, set the variable to exactly '
+  + 'that certificate, not to the one this run offers: a new certificate needs an upload key reset. (2) If nothing is '
+  + 'registered in Play yet, set it to the offered certificate, start the workflow again and upload that bundle: the '
+  + 'first upload registers it. The summary of sign shows the certificate. See TECHNICAL.md, Signing with the Cloud HSM '
+  + 'key.';
+const wrongAnnotation = (detail) => `PLAY_UPLOAD_HSM_CERTIFICATE has the wrong content: ${detail}. Nothing was signed. `
+  + 'Replace the variable, then start the workflow again. (1) If a certificate of this key is already registered in '
+  + 'Play Console, replace the variable with exactly that certificate, not with the one this run offers: a new '
+  + 'certificate needs an upload key reset. (2) If nothing is registered in Play yet, replace it with the offered '
+  + 'certificate and register that in Play: start the workflow again and upload that bundle, and the first upload '
+  + 'registers it. The summary of sign offers the certificate. See TECHNICAL.md, Signing with the Cloud HSM key.';
+const OTHER_DETAIL = (fp) => `the certificate in it (SHA-256 ${fp}) does not belong to the HSM key`;
+const MALFORMED_DETAIL = 'it is not one PEM certificate of an RSA 4096 key, so it holds no certificate of the HSM key';
+const CREATED_LOG = (fp) => 'Upload certificate created; its PEM is in the job summary.\n'
+  + `Upload certificate SHA-256 (Play Console format): ${fp}\n`;
 
 // ---- Pure functions ----
 
@@ -361,7 +373,7 @@ function setup({ ctl = {}, env = {} } = {}) {
     PATH: paths.tools, GITHUB_WORKSPACE: paths.ws, GITHUB_STEP_SUMMARY: paths.summary, RUNNER_TEMP: paths.temp,
     GITHUB_REF_NAME: 'main', GITHUB_SHA: SHA, ACTIONS_RUNTIME_TOKEN: 'runtime',
     GOOGLE_APPLICATION_CREDENTIALS: paths.credentials,
-    INPUT_MODE: 'bundle', INPUT_APPLICATION_ID: 'x.y', INPUT_VERSION_CODE: '1020300', INPUT_VERSION_NAME: '1.2.3',
+    INPUT_APPLICATION_ID: 'x.y', INPUT_VERSION_CODE: '1020300', INPUT_VERSION_NAME: '1.2.3',
     INPUT_KEY_RING: KEY_RING, INPUT_KEY: KEY, INPUT_CERTIFICATE: CERT_HSM, INPUT_DEVELOPER_NAME: 'Test Developer',
     INPUT_AUTH_TOKEN: TOKEN,
     ...(typeof env === 'function' ? env(paths) : env),
@@ -399,9 +411,9 @@ const DOWNLOADED = 'libkmsp11 downloaded; its SHA-256 is the reviewed one.\n';
 const curlLine = (kmsp11) => 'curl --proto =https --proto-redir =https --location --fail --silent --show-error '
   + `--max-time 60 --output ${join(kmsp11, 'libkmsp11-1.9-linux-amd64.tar.gz')} ${LIBKMSP11_URL}`;
 
-// ---- Bundle mode ----
+// ---- The correct state: signing ----
 
-test('bundle mode signs with the HSM key and checks', async () => {
+test('signing signs with the HSM key and checks', async () => {
   const r = await go();
   assert.equal(r.code, 0, r.stdout);
   assert.equal(r.stdout, `${DOWNLOADED}sign stdout\nsign stderr\n${VERIFY_OUT}\nverify stderr\nSigned ${OUTPUT}.\n`
@@ -428,10 +440,10 @@ test('bundle mode signs with the HSM key and checks', async () => {
   assert.doesNotMatch(r.stdout + r.summary + r.args, new RegExp(TOKEN));
 });
 
-test('bundle mode downloads the library with one curl call, HTTPS only, then checks its SHA-256', async () => {
+test('signing downloads the library with one curl call, HTTPS only, then checks its SHA-256', async () => {
   const r = await go();
   assert.equal(r.code, 0, r.stdout);
-  assert.deepEqual(r.calls, []);
+  assert.deepEqual(r.calls.map((call) => call.route), ['list', 'publicKey']);
   const lines = r.args.split('\n');
   assert.deepEqual(lines.filter((line) => line.startsWith('curl ')), [curlLine(r.kmsp11)]);
   assert.equal(lines[0], curlLine(r.kmsp11));
@@ -475,7 +487,7 @@ test('the tools get no INPUT_* and no ACTIONS_* and keep GOOGLE_APPLICATION_CRED
   }
 });
 
-test('bundle mode names the inputs in the signed file and the summary', async () => {
+test('signing names the inputs in the signed file and the summary', async () => {
   const r = await go({ env: { INPUT_APPLICATION_ID: 'app.keltkey', INPUT_VERSION_NAME: 'diagnostic-3',
     INPUT_VERSION_CODE: '1020401', GITHUB_REF_NAME: 'diagnostic/camera' } });
   assert.equal(r.code, 0, r.stdout);
@@ -485,58 +497,46 @@ test('bundle mode names the inputs in the signed file and the summary', async ()
     hsmKey: HSM_KEY_NAME, signed: SIGNED }));
 });
 
-test('bundle mode does not need DEVELOPER_NAME or AUTH_TOKEN', async () => {
-  const r = await go({ env: { INPUT_DEVELOPER_NAME: undefined, INPUT_AUTH_TOKEN: '' } });
+test('signing does not need DEVELOPER_NAME', async () => {
+  const r = await go({ env: { INPUT_DEVELOPER_NAME: undefined } });
   assert.equal(r.code, 0, r.stdout);
 });
 
 // Failures before the sign phase: one error, no summary, no tool call, no download, no folder kmsp11.
-async function early(options, message) {
+async function early(options, message, routes = []) {
   const r = await go(options);
   assert.equal(r.code, 1);
   assert.equal(r.stdout, `::error::${message}\n`);
   assert.equal(r.stderr, '');
   assert.equal(r.summary, '');
   assert.equal(r.args, '');
-  assert.deepEqual(r.calls, []);
+  assert.deepEqual(r.calls.map((call) => call.route), routes);
   assert.equal(existsSync(r.kmsp11), false);
   assert.equal(r.signed, false);
   return r;
 }
 
-const MODE_RULE = 'MODE is neither bundle nor certificate.';
+const AFTER_LOOKUP = ['list', 'publicKey'];
 
-for (const [name, env, message] of [
-  ['a missing MODE', { INPUT_MODE: undefined }, MODE_RULE],
-  ['MODE Bundle', { INPUT_MODE: 'Bundle' }, MODE_RULE],
-  ['an untrimmed MODE', { INPUT_MODE: 'bundle\n' }, MODE_RULE],
-  ['APPLICATION_ID', { INPUT_APPLICATION_ID: 'x' }, 'APPLICATION_ID is not an app id.'],
-  ['VERSION_CODE', { INPUT_VERSION_CODE: '0' }, 'VERSION_CODE is not a versionCode.'],
-  ['an untrimmed VERSION_CODE', { INPUT_VERSION_CODE: '1020300 ' }, 'VERSION_CODE is not a versionCode.'],
-  ['VERSION_NAME', { INPUT_VERSION_NAME: '../x' }, 'VERSION_NAME is not a version name.'],
-  ['a missing KEY_RING', { INPUT_KEY_RING: undefined }, KEY_RING_RULE],
-  ['an untrimmed KEY_RING', { INPUT_KEY_RING: `${KEY_RING} ` }, KEY_RING_RULE],
-  ['a KEY_RING with a quote', { INPUT_KEY_RING: `${KEY_RING}"` }, KEY_RING_RULE],
-  ['an empty KEY', { INPUT_KEY: '' }, KEY_RULE],
-  ['a KEY with a slash', { INPUT_KEY: 'upload/x' }, KEY_RULE],
-  ['an empty CERTIFICATE', { INPUT_CERTIFICATE: '' }, CERT_NOT_SET],
-  ['a missing CERTIFICATE', { INPUT_CERTIFICATE: undefined }, CERT_NOT_SET],
-  ['a blank CERTIFICATE', { INPUT_CERTIFICATE: ' \n' }, CERT_NOT_SET],
-  ['a CERTIFICATE without a PEM block', { INPUT_CERTIFICATE: 'MIIC8DCC' }, CERT_RULE],
-  ['two certificates', { INPUT_CERTIFICATE: `${CERT_HSM}\n${CERT_OTHER}` }, CERT_RULE],
-  ['a broken certificate', { INPUT_CERTIFICATE: '-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----' },
-    CERT_RULE],
-  ['an RSA 2048 certificate', { INPUT_CERTIFICATE: CERT_RSA2048 }, CERT_RULE],
-  ['an EC certificate', { INPUT_CERTIFICATE: CERT_EC }, CERT_RULE],
-  ['no GOOGLE_APPLICATION_CREDENTIALS', { GOOGLE_APPLICATION_CREDENTIALS: undefined }, NO_CREDENTIALS],
-  ['a blank GOOGLE_APPLICATION_CREDENTIALS', { GOOGLE_APPLICATION_CREDENTIALS: '' }, NO_CREDENTIALS],
+for (const [name, env, message, routes] of [
+  ['APPLICATION_ID', { INPUT_APPLICATION_ID: 'x' }, 'APPLICATION_ID is not an app id.', AFTER_LOOKUP],
+  ['VERSION_CODE', { INPUT_VERSION_CODE: '0' }, 'VERSION_CODE is not a versionCode.', AFTER_LOOKUP],
+  ['an untrimmed VERSION_CODE', { INPUT_VERSION_CODE: '1020300 ' }, 'VERSION_CODE is not a versionCode.', AFTER_LOOKUP],
+  ['VERSION_NAME', { INPUT_VERSION_NAME: '../x' }, 'VERSION_NAME is not a version name.', AFTER_LOOKUP],
+  ['a missing KEY_RING', { INPUT_KEY_RING: undefined }, KEY_RING_RULE, []],
+  ['an untrimmed KEY_RING', { INPUT_KEY_RING: `${KEY_RING} ` }, KEY_RING_RULE, []],
+  ['a KEY_RING with a quote', { INPUT_KEY_RING: `${KEY_RING}"` }, KEY_RING_RULE, []],
+  ['an empty KEY', { INPUT_KEY: '' }, KEY_RULE, []],
+  ['a KEY with a slash', { INPUT_KEY: 'upload/x' }, KEY_RULE, []],
+  ['no GOOGLE_APPLICATION_CREDENTIALS', { GOOGLE_APPLICATION_CREDENTIALS: undefined }, NO_CREDENTIALS, AFTER_LOOKUP],
+  ['a blank GOOGLE_APPLICATION_CREDENTIALS', { GOOGLE_APPLICATION_CREDENTIALS: '' }, NO_CREDENTIALS, AFTER_LOOKUP],
   ['GOOGLE_APPLICATION_CREDENTIALS of a missing file',
-    (paths) => ({ GOOGLE_APPLICATION_CREDENTIALS: join(paths.dir, 'missing.json') }), NO_CREDENTIALS],
+    (paths) => ({ GOOGLE_APPLICATION_CREDENTIALS: join(paths.dir, 'missing.json') }), NO_CREDENTIALS, AFTER_LOOKUP],
   ['GOOGLE_APPLICATION_CREDENTIALS of a folder', (paths) => ({ GOOGLE_APPLICATION_CREDENTIALS: paths.ws }),
-    NO_CREDENTIALS],
+    NO_CREDENTIALS, AFTER_LOOKUP],
 ]) {
-  test(`bundle mode fails on ${name}`, async () => {
-    await early({ env }, message);
+  test(`signing fails on ${name}`, async () => {
+    await early({ env }, message, routes);
   });
 }
 
@@ -557,34 +557,34 @@ for (const [name, before] of [
   ['two files', (paths) => writeFileSync(join(paths.ws, 'unsigned', 'b.aab'), '')],
   ['no folder unsigned', (paths) => rmSync(join(paths.ws, 'unsigned'), { recursive: true })],
 ]) {
-  test(`bundle mode fails when the artifact holds ${name}`, async () => {
+  test(`signing fails when the artifact holds ${name}`, async () => {
     const r = await failing({ before }, { message: `The artifact does not hold exactly ${INPUT}.` });
     assert.equal(r.args, '');
-    assert.deepEqual(r.calls, []);
+    assert.deepEqual(r.calls.map((call) => call.route), ['list', 'publicKey']);
   });
 }
 
-test('bundle mode refuses a library with another SHA-256', async () => {
+test('signing refuses a library with another SHA-256', async () => {
   const r = await failing({ sha256: LIBKMSP11_SHA256 }, { message: `libkmsp11 has SHA-256 ${ARCHIVE_SHA}, expected `
     + `${LIBKMSP11_SHA256}; nothing was signed.` });
   assert.equal(r.args, `${curlLine(r.kmsp11)}\n`);
   assert.deepEqual(readdirSync(r.kmsp11), ['libkmsp11-1.9-linux-amd64.tar.gz']);
 });
 
-test('bundle mode fails when curl cannot download the library', async () => {
+test('signing fails when curl cannot download the library', async () => {
   const r = await failing({ ctl: { 'curl.status': '22' } }, { message: `Could not download libkmsp11: GET `
     + `${LIBKMSP11_URL} failed: curl exited with status 22: curl: (22) The requested URL returned error: 404` });
   assert.equal(r.args, `${curlLine(r.kmsp11)}\n`);
   assert.doesNotMatch(r.stdout, new RegExp(TOKEN));
 });
 
-test('bundle mode fails when tar cannot extract the library', async () => {
+test('signing fails when tar cannot extract the library', async () => {
   const r = await failing({ ctl: { 'tar.status': '2' } }, { message: 'tar could not extract libkmsp11.' });
   assert.ok(r.stdout.startsWith('tar failed\n'));
   assert.doesNotMatch(r.args, /^keytool /m);
 });
 
-test('bundle mode fails when keytool cannot reach the HSM key, and prints its output', async () => {
+test('signing fails when keytool cannot reach the HSM key, and prints its output', async () => {
   const r = await failing({ ctl: { 'list.status': '1', 'list.out': 'keytool error: java.security.KeyStoreException' } },
     { message: 'Could not reach the HSM key; check the settings PLAY_UPLOAD_HSM_* and the configuration\'s '
       + 'permissions.' });
@@ -600,31 +600,31 @@ for (const [name, out] of [
   ['another alias', listOut(['other', CERT_HSM])],
   ['an entry without a certificate', 'Alias name: upload\nEntry type: PrivateKeyEntry\n'],
 ]) {
-  test(`bundle mode gives no signed bundle when the key store holds ${name}`, async () => {
+  test(`signing gives no signed bundle when the key store holds ${name}`, async () => {
     const r = await failing({ ctl: { 'list.out': out } }, { message: MISMATCH });
     assert.doesNotMatch(r.args, /^jarsigner /m);
     assert.doesNotMatch(r.stdout, /BEGIN CERTIFICATE/);
   });
 }
 
-test('bundle mode fails when jarsigner cannot sign, and prints its message', async () => {
+test('signing fails when jarsigner cannot sign, and prints its message', async () => {
   const r = await failing({ ctl: { 'sign.status': '1' } },
     { message: `jarsigner could not sign ${INPUT} with the HSM key.` });
   assert.ok(r.stdout.includes('sign failed\n'));
   assert.doesNotMatch(r.args, /-verify/);
 });
 
-test('bundle mode fails when jarsigner -verify fails, and deletes signed/', async () => {
+test('signing fails when jarsigner -verify fails, and deletes signed/', async () => {
   const r = await failing({ ctl: { 'verify.status': '1' } }, { message: `jarsigner could not verify ${OUTPUT}.` });
   assert.ok(r.stdout.includes(`${VERIFY_OUT}\nverify stderr\n`));
   assert.doesNotMatch(r.args, /-printcert/);
 });
 
-test('bundle mode fails when jarsigner -verify exits 0 without "jar verified."', async () => {
+test('signing fails when jarsigner -verify exits 0 without "jar verified."', async () => {
   await failing({ ctl: { 'verify.out': 'jar is unsigned.' } }, { message: `jarsigner could not verify ${OUTPUT}.` });
 });
 
-test('bundle mode fails when keytool cannot read the signers', async () => {
+test('signing fails when keytool cannot read the signers', async () => {
   await failing({ ctl: { 'printcert.status': '1' } }, { message: `keytool could not read the signers of ${OUTPUT}.` });
 });
 
@@ -633,30 +633,30 @@ for (const [name, pems, message] of [
   ['no signer', [], `${OUTPUT} has 0 signing certificates; expected one.`],
   ['another signer', [CERT_OTHER], `${OUTPUT} is not signed with PLAY_UPLOAD_HSM_CERTIFICATE.`],
 ]) {
-  test(`bundle mode fails on ${name}, and deletes signed/`, async () => {
+  test(`signing fails on ${name}, and deletes signed/`, async () => {
     await failing({ ctl: { 'printcert.out': printcertOut(...pems) } }, { message });
   });
 }
 
-test('bundle mode counts a signer printed twice once', async () => {
+test('signing counts a signer printed twice once', async () => {
   const r = await go({ ctl: { 'printcert.out': printcertOut(CERT_HSM, CERT_HSM) } });
   assert.equal(r.code, 0, r.stdout);
 });
 
-test('bundle mode fails when tar is not on PATH', async () => {
+test('signing fails when tar is not on PATH', async () => {
   const r = await failing({ before: (paths) => rmSync(join(paths.tools, 'tar')) },
     { message: 'tar is missing on this runner image (not on PATH).', unexpected: true });
   assert.equal(r.stderr, '');
   assert.equal(r.args, `${curlLine(r.kmsp11)}\n`);
 });
 
-test('bundle mode fails when jarsigner is not executable', async () => {
+test('signing fails when jarsigner is not executable', async () => {
   const r = await failing({ before: (paths) => chmodSync(join(paths.tools, 'jarsigner'), 0o644) },
     { message: 'jarsigner is missing on this runner image (not on PATH).', unexpected: true });
   assert.match(r.args, /^keytool -list /m);
 });
 
-test('bundle mode reports an exception of the sign phase before the summary', async () => {
+test('signing reports an exception of the sign phase before the summary', async () => {
   const r = await go({ before: (paths) => writeFileSync(join(paths.ws, 'signed'), '') });
   assert.equal(r.code, 1);
   assert.match(r.stdout, /\n::error::The sign action failed: [^\n]+\nUpload certificate SHA-256 [^\n]+\n$/);
@@ -666,26 +666,45 @@ test('bundle mode reports an exception of the sign phase before the summary', as
   assert.doesNotMatch(r.args, /^jarsigner /m);
 });
 
-// ---- Certificate mode ----
+// ---- The empty and the wrong-content state ----
 
-const CERTIFICATE_ENV = { INPUT_MODE: 'certificate', INPUT_CERTIFICATE: '', INPUT_APPLICATION_ID: undefined,
-  INPUT_VERSION_CODE: undefined, INPUT_VERSION_NAME: undefined, GOOGLE_APPLICATION_CREDENTIALS: undefined };
+const EMPTY_ENV = { INPUT_CERTIFICATE: '', INPUT_APPLICATION_ID: undefined, INPUT_VERSION_CODE: undefined,
+  INPUT_VERSION_NAME: undefined, GOOGLE_APPLICATION_CREDENTIALS: undefined };
 const CN = 'Test Developer upload key (Cloud HSM)';
 
-const certificateGo = ({ env = {}, ...options } = {}) => go({ ...options, env: { ...CERTIFICATE_ENV, ...env } });
+const emptyGo = ({ env = {}, ...options } = {}) => go({ ...options, env: { ...EMPTY_ENV, ...env } });
 
 // The PEM of the summary's code block.
 const summaryPem = (text) => pemBlocks(text)[0];
 
-test('certificate mode creates a certificate that verifies with the HSM key', async () => {
-  const start = Math.floor(Date.now() / 1000) * 1000;
-  const r = await certificateGo();
-  const end = Date.now();
-  assert.equal(r.code, 0, r.stdout);
+// The states of the variable, as environments: the correct state is the default.
+const STATES = [['empty', EMPTY_ENV], ['wrong', { INPUT_CERTIFICATE: CERT_OTHER }], ['correct', {}]];
+
+// A run that created a certificate: the certificate verifies with the HSM key, the summary is the one of the state.
+function checkCreated(r, { state, previous, annotation }) {
+  assert.equal(r.code, 1, r.stdout);
   assert.equal(r.stderr, '');
   const pem = summaryPem(r.summary);
   const certificate = new X509Certificate(pem);
   assert.equal(certificate.verify(HSM_KEY.publicKey), true);
+  assert.equal(r.stdout, CREATED_LOG(certificate.fingerprint256) + `::error::${annotation}\n`);
+  assert.equal(r.summary, renderCertificateSummary({ state, previous, pem: certificate.toString(),
+    fingerprint: certificate.fingerprint256, subject: `CN=${CN}`, notBefore: new Date(certificate.validFrom),
+    notAfter: new Date(certificate.validTo), version: VERSION }));
+  assert.doesNotMatch(r.stdout + r.summary, new RegExp(TOKEN));
+  // No tool, no library, no file, no bundle.
+  assert.equal(r.args, '');
+  assert.equal(existsSync(r.kmsp11), false);
+  assert.equal(r.signed, false);
+  assert.equal(r.aab, false);
+  return certificate;
+}
+
+test('the empty state creates a certificate that verifies with the HSM key, and fails', async () => {
+  const start = Math.floor(Date.now() / 1000) * 1000;
+  const r = await emptyGo();
+  const end = Date.now();
+  const certificate = checkCreated(r, { state: 'empty', previous: undefined, annotation: EMPTY_ANNOTATION });
   assert.equal(certificate.verify(OTHER_KEY.publicKey), false);
   assert.ok(certificate.publicKey.equals(HSM_KEY.publicKey));
   assert.equal(certificate.checkIssued(certificate), true);
@@ -709,28 +728,23 @@ test('certificate mode creates a certificate that verifies with the HSM key', as
   assert.equal(certificate.serialNumber.length, 32);
   assert.ok(parseInt(certificate.serialNumber.slice(0, 2), 16) < 0x80);
   assert.ok(parseInt(certificate.serialNumber.slice(0, 2), 16) > 0);
-  // The summary and the log.
-  assert.equal(r.summary, renderCertificateSummary({ pem: certificate.toString(), fingerprint: certificate.fingerprint256,
-    subject: `CN=${CN}`, notBefore, notAfter, version: VERSION, previous: null }));
+  // The summary.
+  assert.ok(r.summary.startsWith('### `PLAY_UPLOAD_HSM_CERTIFICATE` is empty: nothing was built or signed\n'));
   assert.ok(r.summary.includes(`| Subject | \`CN=${CN}\` |\n`));
   assert.ok(r.summary.includes(`| SHA-256 (Play Console format) | \`${certificate.fingerprint256}\` |\n`));
   assert.ok(r.summary.includes(' (30 years) |\n'));
-  assert.ok(r.summary.includes(`\`\`\`\n${pem}\n\`\`\`\n`));
-  assert.ok(r.summary.includes('1. Set the repository variable PLAY_UPLOAD_HSM_CERTIFICATE to the PEM below.'));
-  assert.ok(!r.summary.includes('upload key reset'));
-  assert.doesNotMatch(r.summary, /PLAY_UPLOAD_HSM_CERTIFICATE \|/);
-  assert.equal(r.stdout, 'Upload certificate created; its PEM is in the job summary.\n'
-    + `Upload certificate SHA-256 (Play Console format): ${certificate.fingerprint256}\n`);
-  assert.doesNotMatch(r.stdout + r.summary, new RegExp(TOKEN));
-  // No tool, no library, no file.
-  assert.equal(r.args, '');
-  assert.equal(existsSync(r.kmsp11), false);
+  assert.ok(r.summary.includes(`\`\`\`\n${summaryPem(r.summary)}\n\`\`\`\n`));
   assert.deepEqual(readdirSync(r.paths.ws).sort(), ['gha-creds-1.json', 'unsigned']);
 });
 
-test('certificate mode calls Cloud KMS with the token', async () => {
-  const r = await certificateGo();
-  assert.equal(r.code, 0, r.stdout);
+test('a missing CERTIFICATE is the empty state', async () => {
+  const r = await emptyGo({ env: { INPUT_CERTIFICATE: undefined } });
+  checkCreated(r, { state: 'empty', previous: undefined, annotation: EMPTY_ANNOTATION });
+});
+
+test('the empty state calls Cloud KMS with the token', async () => {
+  const r = await emptyGo();
+  assert.equal(r.code, 1, r.stdout);
   assert.deepEqual(r.calls.map((call) => [call.options.method, call.url]),
     [['GET', LIST_URL], ['GET', PUBLIC_KEY_URL], ['POST', SIGN_URL]]);
   for (const call of r.calls) {
@@ -750,70 +764,80 @@ test('certificate mode calls Cloud KMS with the token', async () => {
   assert.equal(body.digest.sha256, createHash('sha256').update(raw.subarray(4, 4 + tbsLength)).digest('base64'));
 });
 
-test('certificate mode takes a non-ASCII name and a CN of 64 characters', async () => {
+test('the empty state takes a non-ASCII name and a CN of 64 characters', async () => {
   const name = 'Jürgen Ä'.padEnd(64 - [...subjectCn('')].length, 'x');
   assert.equal([...subjectCn(name)].length, 64);
-  const r = await certificateGo({ env: { INPUT_DEVELOPER_NAME: name } });
-  assert.equal(r.code, 0, r.stdout);
+  const r = await emptyGo({ env: { INPUT_DEVELOPER_NAME: name } });
+  assert.equal(r.code, 1, r.stdout);
   assert.equal(new X509Certificate(summaryPem(r.summary)).toLegacyObject().subject.CN, subjectCn(name));
 });
 
-test('certificate mode refuses when the certificate already belongs to the key', async () => {
-  const r = await certificateGo({ env: { INPUT_CERTIFICATE: CERT_HSM } });
-  assert.equal(r.code, 1);
-  assert.equal(r.stdout, `::error::${REFUSAL}\n`);
-  assert.equal(r.summary, '');
-  assert.deepEqual(r.calls.map((call) => call.route), ['list', 'publicKey']);
+test('wrong content, another key: a new certificate of the HSM key is offered, the bundle is not signed', async () => {
+  const r = await go({ env: { INPUT_CERTIFICATE: CERT_OTHER } });
+  checkCreated(r, { state: 'wrong', previous: FP_OTHER, annotation: wrongAnnotation(OTHER_DETAIL(FP_OTHER)) });
+  assert.ok(r.summary.startsWith('### `PLAY_UPLOAD_HSM_CERTIFICATE` has the wrong content: nothing was signed\n'));
+  assert.ok(r.summary.includes(`(SHA-256 \`${FP_OTHER}\`)`));
+  assert.equal(readdirSync(r.paths.ws).includes('signed'), false);
 });
 
-test('certificate mode continues when the certificate belongs to another key, and says so', async () => {
-  const r = await certificateGo({ env: { INPUT_CERTIFICATE: CERT_OTHER } });
-  assert.equal(r.code, 0, r.stdout);
-  assert.ok(r.summary.includes(`| PLAY_UPLOAD_HSM_CERTIFICATE | set to a certificate of another key (SHA-256 `
-    + `\`${FP_OTHER}\`); this run did not change it |\n`));
-  assert.equal(new X509Certificate(summaryPem(r.summary)).verify(HSM_KEY.publicKey), true);
-});
+const MALFORMED = ['not a certificate', ' \n', CERT_RSA2048, CERT_EC, `${CERT_HSM}\n${CERT_OTHER}`,
+  '-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----'];
 
-// Failures before any request: one error, nothing created.
-async function certificateEarly(env, message) {
-  const r = await certificateGo({ env });
-  assert.equal(r.code, 1);
-  assert.equal(r.stdout, `::error::${message}\n`);
-  assert.equal(r.summary, '');
-  assert.deepEqual(r.calls, []);
-  assert.equal(r.args, '');
-}
-
-const longName = 'n'.repeat(65 - [...subjectCn('')].length);
-
-for (const [name, env, message] of [
-  ['a malformed CERTIFICATE', { INPUT_CERTIFICATE: 'not a certificate' }, CERT_RULE],
-  ['an RSA 2048 CERTIFICATE', { INPUT_CERTIFICATE: CERT_RSA2048 }, CERT_RULE],
-  ['a KEY_RING', { INPUT_KEY_RING: 'projects/x/locations/europe/keyRings/r' }, KEY_RING_RULE],
-  ['a KEY', { INPUT_KEY: 'a b' }, KEY_RULE],
-  ['a blank DEVELOPER_NAME', { INPUT_DEVELOPER_NAME: ' ' },
-    'DEVELOPER_NAME is not set; the upload certificate\'s subject needs it.'],
-  ['a missing DEVELOPER_NAME', { INPUT_DEVELOPER_NAME: undefined },
-    'DEVELOPER_NAME is not set; the upload certificate\'s subject needs it.'],
-  ['a CN of 65 characters', { INPUT_DEVELOPER_NAME: longName }, `The subject CN ${subjectCn(longName)} has 65 `
-    + 'characters, more than the 64 of X.520; shorten DEVELOPER_NAME.'],
-  ['a missing AUTH_TOKEN', { INPUT_AUTH_TOKEN: undefined }, NO_TOKEN],
-  ['a blank AUTH_TOKEN', { INPUT_AUTH_TOKEN: '\n' }, NO_TOKEN],
-]) {
-  test(`certificate mode fails on ${name} and creates nothing`, async () => {
-    await certificateEarly(env, message);
+for (const value of MALFORMED) {
+  test(`wrong content, malformed (${JSON.stringify(value.slice(0, 24))}): a certificate is offered`, async () => {
+    const r = await go({ env: { INPUT_CERTIFICATE: value } });
+    checkCreated(r, { state: 'wrong', previous: null, annotation: wrongAnnotation(MALFORMED_DETAIL) });
   });
 }
 
+test('the empty and the wrong-content state need DEVELOPER_NAME and a short subject', async () => {
+  const longName = 'n'.repeat(65 - [...subjectCn('')].length);
+  for (const [, state] of STATES.slice(0, 2)) {
+    for (const [env, message] of [
+      [{ INPUT_DEVELOPER_NAME: ' ' }, 'DEVELOPER_NAME is not set; the upload certificate\'s subject needs it.'],
+      [{ INPUT_DEVELOPER_NAME: undefined }, 'DEVELOPER_NAME is not set; the upload certificate\'s subject needs it.'],
+      [{ INPUT_DEVELOPER_NAME: longName }, `The subject CN ${subjectCn(longName)} has 65 characters, more than the 64 of `
+        + 'X.520; shorten DEVELOPER_NAME.'],
+    ]) {
+      const r = await go({ env: { ...state, ...env } });
+      assert.equal(r.code, 1);
+      assert.equal(r.stdout, `::error::${message}\n`);
+      assert.equal(r.summary, '');
+      assert.deepEqual(r.calls.map((call) => call.route), ['list', 'publicKey']);
+      assert.equal(r.args, '');
+    }
+  }
+});
+
+// The inputs every state needs: one error, no request, no tool call, nothing created.
+for (const [stateName, state] of STATES.filter(([name]) => name !== 'wrong')) {
+  for (const [name, env, message] of [
+    ['a missing KEY_RING', { INPUT_KEY_RING: undefined }, KEY_RING_RULE],
+    ['a malformed KEY_RING', { INPUT_KEY_RING: 'projects/x/locations/europe/keyRings/r' }, KEY_RING_RULE],
+    ['a malformed KEY', { INPUT_KEY: 'a b' }, KEY_RULE],
+    ['a missing AUTH_TOKEN', { INPUT_AUTH_TOKEN: undefined }, NO_TOKEN],
+    ['a blank AUTH_TOKEN', { INPUT_AUTH_TOKEN: '\n' }, NO_TOKEN],
+  ]) {
+    test(`the ${stateName} state fails on ${name} and does nothing`, async () => {
+      await early({ env: { ...state, ...env } }, message);
+    });
+  }
+}
+
 // Failures of Cloud KMS or of the key: one error, no summary, never the token.
-async function certificateFailing(routes, message) {
-  const r = await certificateGo({ routes });
-  assert.equal(r.code, 1);
-  assert.equal(r.stdout, command('error', message));
-  assert.equal(r.stderr, '');
-  assert.equal(r.summary, '');
-  assert.doesNotMatch(r.stdout, new RegExp(TOKEN));
-  return r;
+async function lookupFailing(routes, message, expected = ['list']) {
+  for (const [, state] of STATES) {
+    const r = await go({ routes, env: state });
+    assert.equal(r.code, 1);
+    assert.equal(r.stdout, command('error', message));
+    assert.equal(r.stderr, '');
+    assert.equal(r.summary, '');
+    assert.equal(r.args, '');
+    assert.equal(r.signed, false);
+    assert.equal(r.calls.some((call) => call.route === 'sign'), false);
+    assert.doesNotMatch(r.stdout, new RegExp(TOKEN));
+    assert.deepEqual(r.calls.map((call) => call.route), expected);
+  }
 }
 
 for (const [name, versions, message] of [
@@ -829,49 +853,154 @@ for (const [name, versions, message] of [
   ['a list that is not a list', { cryptoKeyVersions: 'x' }, `GET ${LIST_URL} answered HTTP 200 without a list of key `
     + 'versions.'],
 ]) {
-  test(`certificate mode fails on ${name}`, async () => {
-    const r = await certificateFailing({ list: () => json(versions) }, message);
-    assert.deepEqual(r.calls.map((call) => call.route), ['list']);
+  test(`the key lookup fails on ${name}`, async () => {
+    await lookupFailing({ list: () => json(versions) }, message);
   });
 }
 
-test('certificate mode fails on an HTTP error with Google\'s message and without the token', async () => {
+test('the key lookup fails on an HTTP error with Google\'s message and without the token', async () => {
   const routes = { list: () => json({ error: { code: 403, status: 'PERMISSION_DENIED',
     message: `Permission 'cloudkms.cryptoKeyVersions.list' denied on resource '${HSM_KEY_NAME}'.` } }, 403) };
-  await certificateFailing(routes, `GET ${LIST_URL} failed with HTTP 403: Permission 'cloudkms.cryptoKeyVersions.list' `
+  await lookupFailing(routes, `GET ${LIST_URL} failed with HTTP 403: Permission 'cloudkms.cryptoKeyVersions.list' `
     + `denied on resource '${HSM_KEY_NAME}'.`);
 });
 
-test('certificate mode fails on an HTTP error without a JSON body', async () => {
-  await certificateFailing({ publicKey: () => new Response('<html>bad gateway</html>', { status: 502 }) },
-    `GET ${PUBLIC_KEY_URL} failed with HTTP 502: no error message`);
+test('the key lookup fails on an HTTP error without a JSON body', async () => {
+  await lookupFailing({ publicKey: () => new Response('<html>bad gateway</html>', { status: 502 }) },
+    `GET ${PUBLIC_KEY_URL} failed with HTTP 502: no error message`, ['list', 'publicKey']);
 });
 
-test('certificate mode fails on a network error', async () => {
+test('the key lookup fails on a public key without pem or one that cannot be read', async () => {
+  await lookupFailing({ publicKey: () => json({ algorithm: ALGORITHM }) },
+    `GET ${PUBLIC_KEY_URL} answered HTTP 200 without a public key.`, ['list', 'publicKey']);
+  await lookupFailing({ publicKey: () => json({ pem: 'not a key' }) },
+    `GET ${PUBLIC_KEY_URL} answered a public key that cannot be read.`, ['list', 'publicKey']);
+});
+
+// Failures of asymmetricSign: one error, no summary, never the token.
+async function signFailing(routes, message) {
+  const r = await emptyGo({ routes });
+  assert.equal(r.code, 1);
+  assert.equal(r.stdout, command('error', message));
+  assert.equal(r.stderr, '');
+  assert.equal(r.summary, '');
+  assert.doesNotMatch(r.stdout, new RegExp(TOKEN));
+}
+
+test('the empty state fails on a network error of asymmetricSign', async () => {
   const routes = { sign: () => {
     throw new TypeError('fetch failed', { cause: new Error('connect ECONNREFUSED') });
   } };
-  await certificateFailing(routes, `POST ${SIGN_URL} failed: fetch failed (connect ECONNREFUSED)`);
+  await signFailing(routes, `POST ${SIGN_URL} failed: fetch failed (connect ECONNREFUSED)`);
 });
 
-test('certificate mode fails on answers without the expected fields', async () => {
-  await certificateFailing({ publicKey: () => json({ algorithm: ALGORITHM }) },
-    `GET ${PUBLIC_KEY_URL} answered HTTP 200 without a public key.`);
-  await certificateFailing({ publicKey: () => json({ pem: 'not a key' }) },
-    `GET ${PUBLIC_KEY_URL} answered a public key that cannot be read.`);
-  await certificateFailing({ sign: () => json({ name: VERSION }) },
-    `POST ${SIGN_URL} answered HTTP 200 without a signature.`);
-  await certificateFailing({ sign: () => new Response('not json') },
+test('the empty state fails on an answer of asymmetricSign without a signature', async () => {
+  await signFailing({ sign: () => json({ name: VERSION }) }, `POST ${SIGN_URL} answered HTTP 200 without a signature.`);
+  await signFailing({ sign: () => new Response('not json') },
     `POST ${SIGN_URL} answered HTTP 200 without a signature.`);
 });
 
-test('certificate mode shows nothing when the signature does not verify', async () => {
+test('the empty state shows nothing when the signature does not verify', async () => {
   const routes = { sign: (options) => json({ signature: kmsSign(OTHER_KEY.privateKey,
     Buffer.from(JSON.parse(options.body).digest.sha256, 'base64')).toString('base64') }) };
-  await certificateFailing(routes, 'The certificate signed with the HSM key does not verify with the key\'s public '
+  await signFailing(routes, 'The certificate signed with the HSM key does not verify with the key\'s public '
     + 'key; nothing was created.');
-  await certificateFailing({ sign: () => json({ signature: 'AAAA' }) }, 'The certificate signed with the HSM key does '
+  await signFailing({ sign: () => json({ signature: 'AAAA' }) }, 'The certificate signed with the HSM key does '
     + 'not verify with the key\'s public key; nothing was created.');
+});
+
+// ---- The texts of the three states ----
+
+// One fixed input; the expected summaries are written out, not composed from the module.
+const FIXED = { pem: CERT_HSM, fingerprint: 'AA:BB', subject: 'CN=x', notBefore: new Date('2026-12-25T10:00:00Z'),
+  notAfter: new Date('2056-12-25T10:00:00Z'), version: VERSION };
+const FIXED_TABLE = `| | |
+|---|---|
+| Subject | \`CN=x\` |
+| Valid | 2026-12-25T10:00:00Z to 2056-12-25T10:00:00Z (30 years) |
+| SHA-256 (Play Console format) | \`AA:BB\` |
+| HSM key version | \`${VERSION}\` |
+
+\`\`\`
+${CERT_HSM}
+\`\`\`
+`;
+const EMPTY_SUMMARY = `### \`PLAY_UPLOAD_HSM_CERTIFICATE\` is empty: nothing was built or signed
+
+**Reason:** no upload certificate is set: the repository variable \`PLAY_UPLOAD_HSM_CERTIFICATE\` is empty. This run built no bundle and offers no release. It created the upload certificate of the HSM key, below.
+
+**Fix:** set the repository variable \`PLAY_UPLOAD_HSM_CERTIFICATE\`, then start the workflow again.
+
+1. If a certificate of this key is already registered in Play Console, set the variable to exactly that certificate: the upload key certificate downloaded from *Manage Play app signing* in Play Console. Do not use the offered certificate: a new certificate needs an upload key reset.
+2. If nothing is registered in Play yet, set it to the offered certificate, start the workflow again and upload that bundle: the first upload registers it.
+
+**The certificate** (its PEM follows the table):
+
+${FIXED_TABLE}`;
+const wrongSummary = (reason) => `### \`PLAY_UPLOAD_HSM_CERTIFICATE\` has the wrong content: nothing was signed
+
+**Reason:** wrong content. ${reason} This run signed no bundle and offers no release. It created a new upload certificate of the HSM key, below, and did not change the variable.
+
+**Fix:** replace the repository variable \`PLAY_UPLOAD_HSM_CERTIFICATE\`, then start the workflow again.
+
+1. If a certificate of this key is already registered in Play Console, replace the variable with exactly that certificate: the upload key certificate downloaded from *Manage Play app signing* in Play Console. Do not use the offered certificate: a new certificate needs an upload key reset.
+2. If nothing is registered in Play yet, replace it with the offered certificate and register that in Play: start the workflow again and upload that bundle, and the first upload registers it.
+
+**The offered certificate** (its PEM follows the table):
+
+${FIXED_TABLE}`;
+const OTHER_REASON = 'The certificate in `PLAY_UPLOAD_HSM_CERTIFICATE` (SHA-256 `AA:BB`) does not belong to the HSM key.';
+const MALFORMED_REASON = '`PLAY_UPLOAD_HSM_CERTIFICATE` is not one PEM certificate of an RSA 4096 key, so it holds no '
+  + 'certificate of the HSM key.';
+
+const TEXTS = [
+  ['empty', { state: 'empty' }, EMPTY_ANNOTATION, EMPTY_SUMMARY],
+  ['wrong, another key', { state: 'wrong', previous: 'AA:BB' }, wrongAnnotation(OTHER_DETAIL('AA:BB')),
+    wrongSummary(OTHER_REASON)],
+  ['wrong, malformed', { state: 'wrong', previous: null }, wrongAnnotation(MALFORMED_DETAIL),
+    wrongSummary(MALFORMED_REASON)],
+];
+
+test('certificateAnnotation and renderCertificateSummary give the texts of the states', () => {
+  for (const [name, decided, annotation, text] of TEXTS) {
+    assert.equal(certificateAnnotation(decided), annotation, name);
+    assert.equal(renderCertificateSummary({ ...decided, ...FIXED }), text, name);
+  }
+});
+
+test('the texts say set for the empty state, replace for wrong content, and name the Play cases', () => {
+  for (const [name, decided, annotation, text] of TEXTS) {
+    for (const part of [annotation, text]) {
+      assert.match(part, /already registered/, name);
+      assert.match(part, /first upload registers it/, name);
+      assert.equal(part.split('upload key reset').length - 1, 1, name);
+      assert.doesNotMatch(part, /another upload key|saved/, name);
+      if (decided.state === 'empty') {
+        assert.match(part, /\bset\b/, name);
+        assert.doesNotMatch(part, /replace/i, name);
+      } else {
+        assert.match(part, /wrong content/, name);
+        assert.match(part, /replace/i, name);
+        assert.doesNotMatch(part, /\bempty\b/i, name);
+        assert.doesNotMatch(part, /\bset\b/i, name);
+      }
+    }
+  }
+});
+
+test('certificateState', () => {
+  const spki = HSM_KEY.publicKey.export({ type: 'spki', format: 'der' });
+  assert.deepEqual(certificateState('', spki), { state: 'empty' });
+  for (const value of [CERT_HSM, `note "x"\n${CERT_HSM}\n`, ` \n${CERT_HSM}\n `]) {
+    const decided = certificateState(value, spki);
+    assert.equal(decided.state, 'correct', value);
+    assert.equal(decided.x509.fingerprint256, FP);
+  }
+  assert.deepEqual(certificateState(CERT_OTHER, spki), { state: 'wrong', previous: FP_OTHER });
+  for (const value of [`${CERT_HSM}\n${CERT_OTHER}`, CERT_HSM.replace('-----END', '-----FIN'), 'not a certificate',
+    CERT_RSA2048, CERT_EC, ' \n']) {
+    assert.deepEqual(certificateState(value, spki), { state: 'wrong', previous: null }, value);
+  }
 });
 
 // ---- Entry files ----
@@ -884,10 +1013,10 @@ function start(file, env) {
 const REMOVED = 'libkmsp11 and its configuration removed, if there were any.\n';
 
 test('sign-bundle-hsm.mjs runs the main step', () => {
-  const { paths, env } = setup({ env: { INPUT_MODE: '' } });
+  const { paths, env } = setup({ env: { INPUT_KEY_RING: '' } });
   const r = start(MODULE, env);
   assert.equal(r.code, 1);
-  assert.equal(r.stdout, `::error::${MODE_RULE}\n`);
+  assert.equal(r.stdout, `::error::${KEY_RING_RULE}\n`);
   assert.deepEqual(readdirSync(paths.temp), []);
   assert.equal(readFileSync(paths.summary, 'utf8'), '');
 });

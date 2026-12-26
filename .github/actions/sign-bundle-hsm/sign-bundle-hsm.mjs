@@ -1,8 +1,11 @@
 // The signing logic of the job sign of prepare-play-hsm.yml (spec cloud-hsm-signing M20, T4): a JavaScript action of
-// the repository on Node.js built-ins only. Bundle mode signs the bundle with jarsigner through the JDK's SunPKCS11
-// provider and Google's PKCS #11 library libkmsp11 (M19, T5), so the key never leaves Cloud HSM (M1); certificate mode
-// builds the key's self-signed upload certificate in this file and has Cloud KMS sign it (M24, M26, T6). It imports
-// nothing from .github/actions/sign/; the helpers it needs are written in this file (play-release-build T10). This file is the main step; post.mjs is the post step, which only removes
+// the repository on Node.js built-ins only. It reads the public key of the HSM key through Cloud KMS and compares it
+// with PLAY_UPLOAD_HSM_CERTIFICATE (certificate-by-state M1, M2, T1, T3). When the certificate belongs to the key, it
+// signs the bundle with jarsigner through the JDK's SunPKCS11 provider and Google's PKCS #11 library libkmsp11 (M19,
+// T5), so the key never leaves Cloud HSM (M1); when the variable is empty or holds anything else, it builds the key's
+// self-signed upload certificate in this file, has Cloud KMS sign it, shows it in the job summary and fails (M26, T6;
+// certificate-by-state M3, M5-M8). It imports nothing from .github/actions/sign/; the helpers it needs are written in
+// this file (play-release-build T10). This file is the main step; post.mjs is the post step, which only removes
 // $RUNNER_TEMP/kmsp11/. The Google credentials come from google-github-actions/auth (cloud-hsm-signing §4.2,
 // variant A).
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync,
@@ -28,6 +31,7 @@ const KMS = 'https://cloudkms.googleapis.com/v1/';
 const TIMEOUT = 60000;
 const INPUT = 'app-release.aab';
 const SEE = 'See TECHNICAL.md, Signing with the Cloud HSM key.';
+const VARIABLE = '`PLAY_UPLOAD_HSM_CERTIFICATE`';
 const defaultOut = { stdout: (text) => process.stdout.write(text), stderr: (text) => process.stderr.write(text) };
 
 // ---- Pure functions ----
@@ -95,6 +99,39 @@ export function uploadCertificate(value) {
     ? certificate : null;
 }
 
+// The state of PLAY_UPLOAD_HSM_CERTIFICATE against the DER SubjectPublicKeyInfo of the HSM key's version
+// (certificate-by-state T2): empty is the empty string only; a whitespace-only value is malformed.
+export function certificateState(value, spki) {
+  if (value === '') return { state: 'empty' };
+  const x509 = uploadCertificate(value);
+  if (x509 === null) return { state: 'wrong', previous: null };
+  if (!x509.publicKey.export({ type: 'spki', format: 'der' }).equals(spki)) {
+    return { state: 'wrong', previous: x509.fingerprint256 };
+  }
+  return { state: 'correct', x509 };
+}
+
+// The annotation of a run that created a certificate, one line (certificate-by-state M5, M7, M8).
+export function certificateAnnotation({ state, previous }) {
+  if (state === 'empty') {
+    return 'The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is empty, so no upload certificate is set: this run '
+      + 'built no bundle and created the upload certificate of the HSM key. Set the variable, then start the workflow '
+      + 'again. (1) If a certificate of this key is already registered in Play Console, set the variable to exactly '
+      + 'that certificate, not to the one this run offers: a new certificate needs an upload key reset. (2) If nothing '
+      + 'is registered in Play yet, set it to the offered certificate, start the workflow again and upload that '
+      + `bundle: the first upload registers it. The summary of sign shows the certificate. ${SEE}`;
+  }
+  const detail = previous === null
+    ? 'it is not one PEM certificate of an RSA 4096 key, so it holds no certificate of the HSM key'
+    : `the certificate in it (SHA-256 ${previous}) does not belong to the HSM key`;
+  return `PLAY_UPLOAD_HSM_CERTIFICATE has the wrong content: ${detail}. Nothing was signed. Replace the variable, then `
+    + 'start the workflow again. (1) If a certificate of this key is already registered in Play Console, replace the '
+    + 'variable with exactly that certificate, not with the one this run offers: a new certificate needs an upload key '
+    + 'reset. (2) If nothing is registered in Play yet, replace it with the offered certificate and register that in '
+    + 'Play: start the workflow again and upload that bundle, and the first upload registers it. The summary of sign '
+    + `offers the certificate. ${SEE}`;
+}
+
 // The entries of keytool -list -rfc: each alias with the PEM blocks of its chain.
 export function listEntries(text) {
   return text.split(/^Alias name: /m).slice(1).map((part) => {
@@ -127,7 +164,7 @@ export function subjectCn(developerName) {
   return `${developerName} upload key (Cloud HSM)`;
 }
 
-// ---- DER (certificate mode, T6) ----
+// ---- DER (the upload certificate, T6) ----
 
 // The short form below 128, else the long form with one or two length bytes.
 export function derLength(length) {
@@ -234,27 +271,50 @@ export function renderSummary({ file, versionName, versionCode, branch, sha, cn,
 
 const utc = (date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 
-export function renderCertificateSummary({ pem, fingerprint, subject, notBefore, notAfter, version, previous }) {
-  return [
-    '### Upload certificate of the HSM key',
+export function renderCertificateSummary({ state, previous, pem, fingerprint, subject, notBefore, notAfter, version }) {
+  const table = [
     '| | |',
     '|---|---|',
     `| Subject | ${codeCell(subject)} |`,
     `| Valid | ${utc(notBefore)} to ${utc(notAfter)} (30 years) |`,
     `| SHA-256 (Play Console format) | \`${fingerprint}\` |`,
     `| HSM key version | ${codeCell(version)} |`,
-    ...(previous ? [`| PLAY_UPLOAD_HSM_CERTIFICATE | set to a certificate of another key (SHA-256 \`${previous}\`); `
-      + 'this run did not change it |'] : []),
+  ];
+  const head = state === 'empty' ? [
+    `### ${VARIABLE} is empty: nothing was built or signed`,
     '',
-    'Next steps (TECHNICAL.md, Signing with the Cloud HSM key):',
+    `**Reason:** no upload certificate is set: the repository variable ${VARIABLE} is empty. This run built no bundle `
+      + 'and offers no release. It created the upload certificate of the HSM key, below.',
     '',
-    '1. Set the repository variable PLAY_UPLOAD_HSM_CERTIFICATE to the PEM below.',
-    '2. Start a trial run of prepare-play-hsm on a branch diagnostic/‹topic›; its bundle is not uploaded.',
+    `**Fix:** set the repository variable ${VARIABLE}, then start the workflow again.`,
     '',
-    '```',
-    pem.trimEnd(),
-    '```',
-  ].map((line) => `${line}\n`).join('');
+    '1. If a certificate of this key is already registered in Play Console, set the variable to exactly that '
+      + 'certificate: the upload key certificate downloaded from *Manage Play app signing* in Play Console. Do not use '
+      + 'the offered certificate: a new certificate needs an upload key reset.',
+    '2. If nothing is registered in Play yet, set it to the offered certificate, start the workflow again and upload '
+      + 'that bundle: the first upload registers it.',
+    '',
+    '**The certificate** (its PEM follows the table):',
+  ] : [
+    `### ${VARIABLE} has the wrong content: nothing was signed`,
+    '',
+    `**Reason:** wrong content. ${previous === null
+      ? `${VARIABLE} is not one PEM certificate of an RSA 4096 key, so it holds no certificate of the HSM key.`
+      : `The certificate in ${VARIABLE} (SHA-256 \`${previous}\`) does not belong to the HSM key.`} This run signed no `
+      + 'bundle and offers no release. It created a new upload certificate of the HSM key, below, and did not change '
+      + 'the variable.',
+    '',
+    `**Fix:** replace the repository variable ${VARIABLE}, then start the workflow again.`,
+    '',
+    '1. If a certificate of this key is already registered in Play Console, replace the variable with exactly that '
+      + 'certificate: the upload key certificate downloaded from *Manage Play app signing* in Play Console. Do not use '
+      + 'the offered certificate: a new certificate needs an upload key reset.',
+    '2. If nothing is registered in Play yet, replace it with the offered certificate and register that in Play: start '
+      + 'the workflow again and upload that bundle, and the first upload registers it.',
+    '',
+    '**The offered certificate** (its PEM follows the table):',
+  ];
+  return [...head, '', ...table, '', '```', pem.trimEnd(), '```'].map((line) => `${line}\n`).join('');
 }
 
 // ---- Effectful functions ----
@@ -284,67 +344,57 @@ async function call(file, args, { cwd, env }) {
   }
 }
 
-// The inputs of §7.2, never trimmed; the first rule that fails throws its message.
+// The inputs every run needs, never trimmed; the first rule that fails throws its message. The certificate is not
+// checked here: its state decides what the run does.
 function readSettings(env) {
   const input = (name) => env[`INPUT_${name}`] ?? '';
-  const mode = input('MODE');
-  if (mode !== 'bundle' && mode !== 'certificate') throw new Failure('MODE is neither bundle nor certificate.');
-  const settings = { mode };
-  if (mode === 'bundle') {
-    settings.applicationId = input('APPLICATION_ID');
-    settings.versionCode = input('VERSION_CODE');
-    settings.versionName = input('VERSION_NAME');
-    if (!isAppId(settings.applicationId)) throw new Failure('APPLICATION_ID is not an app id.');
-    if (!isVersionCode(settings.versionCode)) throw new Failure('VERSION_CODE is not a versionCode.');
-    if (!isVersionName(settings.versionName)) throw new Failure('VERSION_NAME is not a version name.');
-  }
-  settings.keyRing = input('KEY_RING');
-  if (!isKeyRing(settings.keyRing)) {
+  const keyRing = input('KEY_RING');
+  if (!isKeyRing(keyRing)) {
     throw new Failure('The repository variable PLAY_UPLOAD_HSM_KEY_RING is not a Cloud KMS key ring name. '
       + SEE);
   }
-  settings.key = input('KEY');
-  if (!isKey(settings.key)) {
+  const key = input('KEY');
+  if (!isKey(key)) {
     throw new Failure(`The repository variable PLAY_UPLOAD_HSM_KEY is not a Cloud KMS key id. ${SEE}`);
   }
-  settings.certificate = input('CERTIFICATE');
-  settings.x509 = null;
-  if (isBlank(settings.certificate)) {
-    if (mode === 'bundle') {
-      throw new Failure('The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not set; create it first with a '
-        + `run of prepare-play-hsm with the input certificate. ${SEE}`);
-    }
-  } else {
-    settings.x509 = uploadCertificate(settings.certificate);
-    if (settings.x509 === null) {
-      throw new Failure('The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not one PEM certificate of an '
-        + `RSA 4096 key. ${SEE}`);
-    }
+  const token = input('AUTH_TOKEN');
+  if (isBlank(token)) {
+    throw new Failure('No Google access token: the step google-github-actions/auth did not run.');
   }
-  if (mode === 'certificate') {
-    settings.developerName = input('DEVELOPER_NAME');
-    if (isBlank(settings.developerName)) {
-      throw new Failure('DEVELOPER_NAME is not set; the upload certificate\'s subject needs it.');
-    }
-    const length = [...subjectCn(settings.developerName)].length;
-    if (length > 64) {
-      throw new Failure(`The subject CN ${subjectCn(settings.developerName)} has ${length} characters, more than `
-        + 'the 64 of X.520; shorten DEVELOPER_NAME.');
-    }
-    settings.token = input('AUTH_TOKEN');
-    if (isBlank(settings.token)) {
-      throw new Failure('No Google access token: the step google-github-actions/auth did not run.');
-    }
-  } else {
-    const credentials = env.GOOGLE_APPLICATION_CREDENTIALS;
-    if (isBlank(credentials) || !existsSync(credentials) || !statSync(credentials).isFile()) {
-      throw new Failure('No Google credentials: the step google-github-actions/auth did not run.');
-    }
-  }
-  return settings;
+  return { keyRing, key, token, certificate: input('CERTIFICATE') };
 }
 
-// Bundle mode (§7.3). Returns when the bundle is signed and checked; a failed check throws its Failure.
+// The inputs of signing, when the certificate belongs to the key.
+function readBundleSettings(env) {
+  const input = (name) => env[`INPUT_${name}`] ?? '';
+  const applicationId = input('APPLICATION_ID');
+  const versionCode = input('VERSION_CODE');
+  const versionName = input('VERSION_NAME');
+  if (!isAppId(applicationId)) throw new Failure('APPLICATION_ID is not an app id.');
+  if (!isVersionCode(versionCode)) throw new Failure('VERSION_CODE is not a versionCode.');
+  if (!isVersionName(versionName)) throw new Failure('VERSION_NAME is not a version name.');
+  const credentials = env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (isBlank(credentials) || !existsSync(credentials) || !statSync(credentials).isFile()) {
+    throw new Failure('No Google credentials: the step google-github-actions/auth did not run.');
+  }
+  return { applicationId, versionCode, versionName };
+}
+
+// The name of the upload certificate's subject, when the run creates a certificate.
+function readDeveloperName(env) {
+  const developerName = env.INPUT_DEVELOPER_NAME ?? '';
+  if (isBlank(developerName)) {
+    throw new Failure('DEVELOPER_NAME is not set; the upload certificate\'s subject needs it.');
+  }
+  const length = [...subjectCn(developerName)].length;
+  if (length > 64) {
+    throw new Failure(`The subject CN ${subjectCn(developerName)} has ${length} characters, more than `
+      + 'the 64 of X.520; shorten DEVELOPER_NAME.');
+  }
+  return developerName;
+}
+
+// Signing (cloud-hsm-signing §7.3). Returns when the bundle is signed and checked; a failed check throws its Failure.
 async function signBundle(row, settings, { env, out, sha256, output }) {
   const workspace = env.GITHUB_WORKSPACE;
   const dir = join(env.RUNNER_TEMP, 'kmsp11');
@@ -455,9 +505,8 @@ async function google(fetch, { method, path, token, body, expect, what }) {
   return json;
 }
 
-// Certificate mode (§7.5): nothing is written but the job summary.
-async function createCertificate(settings, { env, out, fetch }) {
-  const { keyRing, key, token } = settings;
+// Exactly one enabled version, RSA 4096 in the HSM, and its public key.
+async function lookUpKey({ keyRing, key, token }, fetch) {
   const keyPath = `${keyRing}/cryptoKeys/${key}`;
 
   // 1. Exactly one enabled version, RSA 4096 in the HSM.
@@ -491,27 +540,23 @@ async function createCertificate(settings, { env, out, fetch }) {
   } catch {
     throw new Failure(`GET ${KMS}${version.name}/publicKey answered a public key that cannot be read.`);
   }
-  const spki = publicKey.export({ type: 'spki', format: 'der' });
+  return { version, publicKey, spki: publicKey.export({ type: 'spki', format: 'der' }) };
+}
 
-  // 3. A certificate that already belongs to this key is not replaced.
-  let previous = null;
-  if (settings.x509 !== null) {
-    if (settings.x509.publicKey.export({ type: 'spki', format: 'der' }).equals(spki)) {
-      throw new Failure('PLAY_UPLOAD_HSM_CERTIFICATE already belongs to this key; nothing was created. To replace it, '
-        + 'delete the variable first.');
-    }
-    previous = settings.x509.fingerprint256;
-  }
+// Creating the upload certificate (cloud-hsm-signing §7.5): nothing is written but the job summary, then it fails.
+async function createCertificate(settings, { version, publicKey, spki }, decided, { env, out, fetch }) {
+  const { token } = settings;
+  const developerName = readDeveloperName(env);
 
-  // 4. and 5. The to-be-signed part, signed in the HSM.
-  const cn = subjectCn(settings.developerName);
+  // 3. and 4. The to-be-signed part, signed in the HSM.
+  const cn = subjectCn(developerName);
   const { notBefore, notAfter } = validity(new Date());
   const tbs = tbsCertificate({ serial: serialNumber(), cn, notBefore, notAfter, publicKey });
   const { signature } = await google(fetch, { method: 'POST', path: `${version.name}:asymmetricSign`, token,
     body: { digest: { sha256: createHash('sha256').update(tbs).digest('base64') } },
     expect: (json) => typeof json.signature === 'string', what: 'a signature' });
 
-  // 6. The result parses, verifies with the key and has its public key and subject.
+  // 5. The result parses, verifies with the key and has its public key and subject.
   let certificate = null;
   try {
     certificate = new X509Certificate(certificateDer(tbs, Buffer.from(signature, 'base64')));
@@ -525,15 +570,16 @@ async function createCertificate(settings, { env, out, fetch }) {
       + 'created.');
   }
 
-  // 7. The summary.
-  appendFileSync(env.GITHUB_STEP_SUMMARY, renderCertificateSummary({ pem: certificate.toString(),
-    fingerprint: certificate.fingerprint256, subject: `CN=${cn}`, notBefore, notAfter, version: version.name,
-    previous }));
+  // 6. The summary, the log and the failure.
+  appendFileSync(env.GITHUB_STEP_SUMMARY, renderCertificateSummary({ state: decided.state,
+    previous: decided.previous ?? null, pem: certificate.toString(), fingerprint: certificate.fingerprint256,
+    subject: `CN=${cn}`, notBefore, notAfter, version: version.name }));
   out.stdout('Upload certificate created; its PEM is in the job summary.\n'
     + `Upload certificate SHA-256 (Play Console format): ${certificate.fingerprint256}\n`);
+  throw new Failure(certificateAnnotation(decided));
 }
 
-// The main step. Returns 0 or 1. Once bundle mode's sign phase has started, the job summary and the fingerprint's log
+// The main step. Returns 0 or 1. Once the sign phase has started, the job summary and the fingerprint's log
 // line are written also when it fails, after the failure's error, and a failure deletes signed/, so nothing is
 // uploaded. fetch and sha256 are parameters for the tests only.
 export async function run({ env, out = defaultOut, fetch = globalThis.fetch, sha256 = LIBKMSP11_SHA256 }) {
@@ -541,16 +587,16 @@ export async function run({ env, out = defaultOut, fetch = globalThis.fetch, sha
   let summary = null;
   try {
     const settings = readSettings(env);
-    if (settings.mode === 'certificate') {
-      await createCertificate(settings, { env, out, fetch });
-      return 0;
-    }
+    const key = await lookUpKey(settings, fetch);
+    const decided = certificateState(settings.certificate, key.spki);
+    if (decided.state !== 'correct') await createCertificate(settings, key, decided, { env, out, fetch }); // throws
+    const bundle = readBundleSettings(env);
 
     // The sign phase: from here on the summary is written.
-    const file = `${settings.applicationId}-${settings.versionName}.aab`;
-    summary = { file, versionName: settings.versionName, versionCode: settings.versionCode,
+    const file = `${bundle.applicationId}-${bundle.versionName}.aab`;
+    summary = { file, versionName: bundle.versionName, versionCode: bundle.versionCode,
       hsmKey: `${settings.keyRing}/cryptoKeys/${settings.key}` };
-    row = { fingerprint: settings.x509.fingerprint256, cn: cnCell(settings.x509.toLegacyObject().subject.CN),
+    row = { fingerprint: decided.x509.fingerprint256, cn: cnCell(decided.x509.toLegacyObject().subject.CN),
       signed: '', reason: '', passed: false };
     await signBundle(row, settings, { env, out, sha256, output: `signed/${file}` });
     row.passed = true;

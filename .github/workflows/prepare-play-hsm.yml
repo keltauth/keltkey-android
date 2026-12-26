@@ -7,24 +7,21 @@ name: prepare-play-hsm
 # (prepare-play M4, M9-M14; drop-run-base M1). Gradle builds the bundle unsigned; only the job sign, in the
 # environment google-play, can sign, and it has no secret: GitHub's OIDC token gives it a federated Google token that
 # only this job of this workflow file may use for the HSM key (cloud-hsm-signing M3, M18). No job can write to the
-# repository (prepare-play M6, M7). With the input certificate only the job sign runs, and it creates the key's upload
-# certificate instead of a bundle (cloud-hsm-signing M24, T1).
+# repository (prepare-play M6, M7). The repository variable PLAY_UPLOAD_HSM_CERTIFICATE decides what a run does
+# (certificate-by-state M1, M2): when it is empty, only the job sign runs, creates the upload certificate of the HSM key
+# and fails; when it is set, version and build run and sign compares it with the HSM key: the key's certificate signs
+# the bundle, any other content gives a new certificate, no bundle and a failed run.
 on:
   workflow_dispatch:
-    inputs:
-      certificate:
-        description: Create the upload certificate of the HSM key instead of a bundle (once, see TECHNICAL.md)
-        type: boolean
-        default: false
 
 # Each job sets its own permissions (play-release-build M6, M20; prepare-play M6; cloud-hsm-signing M18).
 permissions: {}
 
 jobs:
   # versionCode, versionName, LOGGING, tag and the release form link of this run (prepare-play M2, M5, M7, M9-M14, T2).
-  # No Gradle, no secret.
+  # No Gradle, no secret. Only when PLAY_UPLOAD_HSM_CERTIFICATE is set (certificate-by-state M2).
   version:
-    if: ${{ !inputs.certificate }}
+    if: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -50,9 +47,10 @@ jobs:
           VERSION_RUN_OFFSET: ${{ vars.VERSION_RUN_OFFSET }}
         run: python3 .github/workflows/prepare-play-hsm/version.py
 
-  # The unsigned release bundle, (play-release-build M5, M7, T7). No secret.
+  # The unsigned release bundle, (play-release-build M5, M7, T7). No secret. Only when PLAY_UPLOAD_HSM_CERTIFICATE is
+  # set (certificate-by-state M2).
   build:
-    if: ${{ !inputs.certificate }}
+    if: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE != '' }}
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -120,16 +118,17 @@ jobs:
             app/build/reports/checkReleaseAssets.txt
           if-no-files-found: ignore
 
-  # Signs the bundle with the HSM key, or with the input certificate creates the key's upload certificate
-  # (cloud-hsm-signing M4, M24, T1, design §4.2). The only job with the environment google-play: GitHub starts it only
-  # for a run on main or diagnostic/* (prepare-play M3) and only after the maintainer approves it. The only job with
-  # id-token: write (cloud-hsm-signing M18), and no secret: google-github-actions/auth exchanges the job's OIDC token
-  # for a federated Google token, which Google accepts only for this repository, environment, workflow file and ref
-  # (M3, M19). No checkout, no Gradle, no cache and no setup-java; the signing logic is the repository's action
-  # .github/actions/sign-bundle-hsm, which $/ takes from the run's commit without a checkout (M20).
+  # Signs the bundle with the HSM key when PLAY_UPLOAD_HSM_CERTIFICATE belongs to it; otherwise creates the key's upload
+  # certificate and fails (cloud-hsm-signing M4, M26; certificate-by-state M1–M3). The only job with the environment
+  # google-play: GitHub starts it only for a run on main or diagnostic/* (prepare-play M3) and only after the maintainer
+  # approves it. The only job with id-token: write (cloud-hsm-signing M18), and no secret: google-github-actions/auth
+  # exchanges the job's OIDC token for a federated Google token, which Google accepts only for this repository,
+  # environment, workflow file and ref (M3, M19). No checkout, no Gradle, no cache and no setup-java; the signing logic
+  # is the repository's action .github/actions/sign-bundle-hsm, which $/ takes from the run's commit without a checkout
+  # (M20).
   sign:
     needs: [version, build]
-    if: ${{ !cancelled() && (inputs.certificate || (needs.version.result == 'success' && needs.build.result == 'success')) }}
+    if: ${{ !cancelled() && (vars.PLAY_UPLOAD_HSM_CERTIFICATE == '' || (needs.version.result == 'success' && needs.build.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: google-play
@@ -137,7 +136,7 @@ jobs:
       id-token: write                      # the OIDC token for Workload Identity Federation (cloud-hsm-signing M18)
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        if: ${{ !inputs.certificate }}
+        if: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE != '' }}
         with:
           name: play-bundle-unsigned
           path: unsigned
@@ -152,23 +151,23 @@ jobs:
             exit 1
           fi
 
-      # Direct Workload Identity Federation, no service account (cloud-hsm-signing M16, M19, T11). In bundle mode it
-      # writes the credentials file for libkmsp11 and sets GOOGLE_APPLICATION_CREDENTIALS; its post step removes the
-      # file. In certificate mode the action uses only the output auth_token.
+      # Direct Workload Identity Federation, no service account (cloud-hsm-signing M16, M19, T11). It writes the
+      # credentials file for libkmsp11 and sets GOOGLE_APPLICATION_CREDENTIALS only when PLAY_UPLOAD_HSM_CERTIFICATE is
+      # set, because only then can a bundle be signed; its post step removes the file. Its output auth_token serves the
+      # action's Cloud KMS calls.
       - name: Get the federated Google credentials
         id: auth
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.PLAY_UPLOAD_HSM_PROVIDER }}
-          create_credentials_file: ${{ !inputs.certificate }}
-          export_environment_variables: ${{ !inputs.certificate }}
+          create_credentials_file: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE != '' }}
+          export_environment_variables: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE != '' }}
 
       # Its post step removes the downloaded library and its configuration, also after a failure or a cancellation
       # (cloud-hsm-signing T4).
       - name: Sign and check
         uses: $/.github/actions/sign-bundle-hsm
         with:
-          MODE: ${{ inputs.certificate && 'certificate' || 'bundle' }}
           APPLICATION_ID: ${{ vars.APPLICATION_ID }}
           VERSION_CODE: ${{ needs.version.outputs.version-code }}
           VERSION_NAME: ${{ needs.version.outputs.version-name }}
@@ -180,7 +179,6 @@ jobs:
 
       # The result (play-release-build M8): an artifact of this run, uploaded to Play by hand.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: ${{ !inputs.certificate }}
         with:
           name: keltkey-play-${{ needs.version.outputs.version-name }}
           path: signed/*.aab
@@ -189,9 +187,9 @@ jobs:
 
   # The "create release" link, (prepare-play M7, T7), naming prepare-play-hsm
   # (cloud-hsm-signing M23). No permission, no checkout, no repository code. It needs sign, so it never runs without
-  # the approval, and only after sign succeeded.
+  # the approval, and only after sign succeeded. Only when PLAY_UPLOAD_HSM_CERTIFICATE is set (certificate-by-state M2).
   release-link:
-    if: ${{ !inputs.certificate }}
+    if: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE != '' }}
     needs: [version, sign]
     runs-on: ubuntu-latest
     timeout-minutes: 5
