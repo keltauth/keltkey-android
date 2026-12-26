@@ -43,8 +43,8 @@ decides what a run does:
 2. (M1, MAY) Its summary shows the reason "no upload certificate is set", the certificate's PEM and its SHA-256 in
    Play Console format.
 3. (M8, MAY) The fix has the two cases of R3.3 with the verb **set** instead of "replace": (1) if a certificate of
-   this key is already registered in Play, set the variable to exactly that certificate (Play Console, or the saved
-   PEM), not to the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in
+   this key is already registered in Play, set the variable to exactly that certificate (the upload key certificate
+   downloaded from Play Console), not to the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in
    Play yet, set it to the offered certificate, start the workflow again and upload that bundle: the first upload
    registers it. The message has no sentence on an upload key reset for an app with another upload key.
 4. (M3, SHOULD) The run fails, so it cannot be mistaken for a release.
@@ -56,7 +56,8 @@ decides what a run does:
 2. (M5, MUST) The reason is **wrong content**, not an empty variable, and the fix tells to **replace** the variable,
    not to set it.
 3. (M7, MAY) The fix has two cases: (1) if a certificate of this key is already registered in Play Console, replace
-   the variable with exactly that certificate, not with the offered one, because a new certificate needs an upload
+   the variable with exactly that certificate (the upload key certificate downloaded from Play Console), not with
+   the offered one, because a new certificate needs an upload
    key reset; (2) if nothing is registered in Play yet, replace the variable with the offered certificate and
    register that in Play: start the workflow again, and the first upload registers it. The message has no sentence
    on an upload key reset for an app with another upload key.

@@ -30,9 +30,9 @@ citation of this spec in a comment is qualified (`certificate-by-state M1`).
 | M4 | SHOULD NOT | **A run without a bundle offers a release.** | — |
 | M5 | MUST | **With wrong content, the reason is "wrong content", not an empty variable, and the fix is to replace the variable, not to set it.** | — |
 | M6 | MAY | **Wrong content fails loudly: instead of requiring the variable to be deleted and the run started again, the run creates the certificate and offers it.** | **cloud-hsm-signing T6**, as far as a certificate is created only in certificate mode |
-| M7 | MAY | **The wrong-content fix has two cases:** (1) if a certificate of this key is already registered in Play Console, replace the variable with exactly that certificate (Play Console's upload key certificate, or the saved PEM), not with the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in Play yet, replace the variable with the offered certificate and register that in Play: start the workflow again, and the first upload registers it. The message has no sentence on an upload key reset for an app with another upload key. | **cloud-hsm-cleanup M9**, as far as the summary that shows a new certificate names no upload key reset and its next steps are to set the variable and start a trial run; **cloud-hsm-signing T16**, as far as the certificate-mode summary's texts |
-| M8 | MAY | **The empty-state fix has the same two cases, with "set" instead of "replace":** (1) if a certificate of this key is already registered in Play, set the variable to exactly that certificate (Play Console, or the saved PEM), not to the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in Play yet, set the variable to the offered certificate, start the workflow again and upload that bundle: the first upload registers it. The message has no sentence on an upload key reset for an app with another upload key. | **cloud-hsm-cleanup M9**, as far as the summary that shows a new certificate names no upload key reset; **cloud-hsm-signing T16**, as far as the certificate-mode summary's texts |
-| M9 | MAY | **`TESTS.md`: checks 446 and 447 are withdrawn** under the existing convention: they keep their numbers and texts, get a note that the input no longer exists, and are listed among the withdrawn checks. **New checks cover the three states:** for upstream the correct state; the empty and the wrong state are optional, with a procedure for the maintainer. | — |
+| M7 | MAY | **The wrong-content fix has two cases:** (1) if a certificate of this key is already registered in Play Console, replace the variable with exactly that certificate (the upload key certificate downloaded from Play Console), not with the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in Play yet, replace the variable with the offered certificate and register that in Play: start the workflow again, and the first upload registers it. The message has no sentence on an upload key reset for an app with another upload key. Case (1) names only the certificate downloaded from Play Console, and the message uses only the verb "replace" (maintainer's corrections after the first draft). | **cloud-hsm-cleanup M9**, as far as the summary that shows a new certificate names no upload key reset and its next steps are to set the variable and start a trial run; **cloud-hsm-signing T16**, as far as the certificate-mode summary's texts |
+| M8 | MAY | **The empty-state fix has the same two cases, with "set" instead of "replace":** (1) if a certificate of this key is already registered in Play, set the variable to exactly that certificate (the upload key certificate downloaded from Play Console), not to the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in Play yet, set the variable to the offered certificate, start the workflow again and upload that bundle: the first upload registers it. The message has no sentence on an upload key reset for an app with another upload key. Case (1) names only the certificate downloaded from Play Console, and the message uses only the verb "set" (maintainer's corrections after the first draft). | **cloud-hsm-cleanup M9**, as far as the summary that shows a new certificate names no upload key reset; **cloud-hsm-signing T16**, as far as the certificate-mode summary's texts |
+| M9 | MAY | **`TESTS.md`: checks 446 and 447 are withdrawn** under the existing convention: they keep their numbers and texts, get a note that the input no longer exists, and are listed among the withdrawn checks. **New checks cover the three states:** for upstream the correct state; the empty and the wrong state are optional, with a procedure for the maintainer. | **cloud-hsm-signing T14** and **cloud-hsm-cleanup M7**, as far as checks 446 and 447 are active checks |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
 
@@ -43,7 +43,7 @@ citation of this spec in a comment is qualified (`certificate-by-state M1`).
 | T3 | **The key lookup runs in every state, first:** exactly one enabled version, `RSA_SIGN_PKCS1_4096_SHA256`, protection level `HSM`, and its public key, as certificate mode did. The correct state compares before it downloads `libkmsp11`. | — | §5.2 |
 | T4 | **`auth` writes the credentials file only when the variable is set;** its output `auth_token` serves the Cloud KMS calls in every state. | — | §4.2 |
 | T5 | **Messages and summaries** as §5.3. | **cloud-hsm-signing T16** and **cloud-hsm-cleanup design §5**, as far as the texts for an unset or malformed variable, the refusal and the certificate-mode summary | §5.3 |
-| T6 | **Documentation** as §6 and §7. | — | §6, §7 |
+| T6 | **Documentation** as §6 and §7. | **cloud-hsm-cleanup T4** (design §7.1), as far as `TECHNICAL.md` describes the input *certificate*, certificate mode, its refusal and step 6 with *certificate* ticked | §6, §7 |
 | T7 | **Tests** as §10. | — | §10 |
 | T8 | **Facts** as §11. | — | §11 |
 
@@ -234,7 +234,7 @@ code span. Each annotation is one `::error::` line (`command('error', …)` esca
 > The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is empty, so no upload certificate is set: this run built no
 > bundle and created the upload certificate of the HSM key. Set the variable, then start the workflow again. (1) If a
 > certificate of this key is already registered in Play Console, set the variable to exactly that certificate, not to
-> the one this run offers. (2) If nothing is registered in Play yet, set it to the offered certificate, start the
+> the one this run offers: a new certificate needs an upload key reset. (2) If nothing is registered in Play yet, set it to the offered certificate, start the
 > workflow again and upload that bundle: the first upload registers it. The summary of sign shows the certificate.
 > ‹SEE›
 
@@ -242,7 +242,7 @@ code span. Each annotation is one `::error::` line (`command('error', …)` esca
 
 > PLAY_UPLOAD_HSM_CERTIFICATE has the wrong content: ‹detail›. Nothing was signed. Replace the variable, then start
 > the workflow again. (1) If a certificate of this key is already registered in Play Console, replace the variable
-> with exactly that certificate, not with the one this run offers. (2) If nothing is registered in Play yet, replace
+> with exactly that certificate, not with the one this run offers: a new certificate needs an upload key reset. (2) If nothing is registered in Play yet, replace
 > it with the offered certificate and register that in Play: start the workflow again and upload that bundle, and the
 > first upload registers it. The summary of sign offers the certificate. ‹SEE›
 
@@ -251,7 +251,12 @@ code span. Each annotation is one `::error::` line (`command('error', …)` esca
 | another key | `the certificate in it (SHA-256 ‹previous›) does not belong to the HSM key` |
 | malformed | `it is not one PEM certificate of an RSA 4096 key, so it holds no certificate of the HSM key` |
 
-**Summary, empty** (`renderCertificateSummary` with `state: 'empty'`). `‹V›` stands for the code span
+**The renderer.** `renderCertificateSummary({ state, previous, pem, fingerprint, subject, notBefore, notAfter, version })`
+renders both summaries: `state` is `'empty'` or `'wrong'`; for `'wrong'`, `previous` is the other key's
+fingerprint, or `null` for malformed content; for `'empty'` it is ignored. The cells Subject and HSM key version stay
+`codeCell`s and the validity stays `utc(…)` to `utc(…)`, as today; the SHA-256 stays a code span.
+
+**Summary, empty** (`state: 'empty'`). `‹V›` stands for the code span
 `` `PLAY_UPLOAD_HSM_CERTIFICATE` ``:
 
 ~~~
@@ -261,17 +266,17 @@ code span. Each annotation is one `::error::` line (`command('error', …)` esca
 
 **Fix:** set the repository variable ‹V›, then start the workflow again.
 
-1. If a certificate of this key is already registered in Play Console, set the variable to exactly that certificate: the upload key certificate under *Manage Play app signing* in Play Console, or the PEM you saved when it was registered. Do not use the offered certificate: a new certificate needs an upload key reset.
+1. If a certificate of this key is already registered in Play Console, set the variable to exactly that certificate: the upload key certificate downloaded from *Manage Play app signing* in Play Console. Do not use the offered certificate: a new certificate needs an upload key reset.
 2. If nothing is registered in Play yet, set it to the offered certificate, start the workflow again and upload that bundle: the first upload registers it.
 
 **The certificate** (its PEM follows the table):
 
 | | |
 |---|---|
-| Subject | ‹subject› |
+| Subject | `‹subject›` |
 | Valid | ‹notBefore› to ‹notAfter› (30 years) |
 | SHA-256 (Play Console format) | `‹SHA-256›` |
-| HSM key version | ‹version› |
+| HSM key version | `‹version›` |
 
 ```
 ‹PEM›
@@ -287,7 +292,7 @@ code span. Each annotation is one `::error::` line (`command('error', …)` esca
 
 **Fix:** replace the repository variable ‹V›, then start the workflow again.
 
-1. If a certificate of this key is already registered in Play Console, replace the variable with exactly that certificate: the upload key certificate under *Manage Play app signing* in Play Console, or the PEM you saved when it was registered. Do not use the offered certificate: a new certificate needs an upload key reset.
+1. If a certificate of this key is already registered in Play Console, replace the variable with exactly that certificate: the upload key certificate downloaded from *Manage Play app signing* in Play Console. Do not use the offered certificate: a new certificate needs an upload key reset.
 2. If nothing is registered in Play yet, replace it with the offered certificate and register that in Play: start the workflow again and upload that bundle, and the first upload registers it.
 
 **The offered certificate** (its PEM follows the table):
@@ -350,7 +355,7 @@ any reference to an earlier behaviour (cloud-hsm-cleanup M9), and names no uploa
   >   `CN=‹DEVELOPER_NAME› upload key (Cloud HSM)`, valid 30 years. The summary shows its subject, its validity, its
   >   SHA-256 in Play Console format, the key version and the PEM. A run that creates a certificate has no artifact and
   >   no release link. Each such run creates another certificate of the same key, with its own serial number, validity
-  >   and SHA-256; only the certificate that Play has registered is the right one for the variable.
+  >   and SHA-256. Once Play has registered a certificate, only that certificate is the right one for the variable.
 - The settings table's row `PLAY_UPLOAD_HSM_CERTIFICATE`: value "the PEM of the HSM key's upload certificate (step 6
   below)".
 - "A release or a diagnostic build with `prepare-play-hsm` follows …, under *Actions › prepare-play-hsm › Run
@@ -358,7 +363,7 @@ any reference to an earlier behaviour (cloud-hsm-cleanup M9), and names no uploa
 - ***One-time setup*, step 6** becomes: "**Create the upload certificate.** Leave `PLAY_UPLOAD_HSM_CERTIFICATE`
   unset. *Actions › prepare-play-hsm › Run workflow* on `main`, *Run workflow*, and approve the run. Only `sign`
   runs; it fails on purpose, and its summary shows the certificate. Copy the PEM from the summary, with its `BEGIN`
-  and `END` lines, into the repository variable `PLAY_UPLOAD_HSM_CERTIFICATE`, and keep a copy of it."
+  and `END` lines, into the repository variable `PLAY_UPLOAD_HSM_CERTIFICATE`."
 - **Step 7** loses "with *certificate* off".
 - ***When a run of `prepare-play-hsm` fails***:
   - The bullet on "… is not set; …" and "… is not one PEM certificate of an RSA 4096 key." is replaced by two
@@ -366,8 +371,9 @@ any reference to an earlier behaviour (cloud-hsm-cleanup M9), and names no uploa
     - "**`sign`: "The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is empty, …":** the run created the upload
       certificate of the HSM key, as in step 6. Follow the fix in the summary of `sign`."
     - "**`sign`: "PLAY_UPLOAD_HSM_CERTIFICATE has the wrong content: …":** nothing was signed. Replace the variable
-      as the summary of `sign` says: with the upload key certificate that Play Console shows, if it is a certificate
-      of this key, and otherwise with the offered certificate, which the first upload then registers. `openssl x509 -noout
+      as the summary of `sign` says: with the upload key certificate that Play Console shows, if a certificate of
+      this key is registered there, or, if nothing is registered in Play yet, with the offered certificate, which the
+      first upload then registers. `openssl x509 -noout
       -fingerprint -sha256 -in ‹file›` prints a certificate's SHA-256 in Play Console format, to compare them. If
       Play Console gives the certificate as a DER file, `openssl x509 -inform DER -in ‹file› -out upload.pem`
       converts it to PEM."
@@ -393,7 +399,8 @@ is merged before this change, the edits below apply to its text in the same way.
 - 447: *(Withdrawn by certificate-by-state: the input certificate no longer exists, and a run whose
   `PLAY_UPLOAD_HSM_CERTIFICATE` belongs to the HSM key signs the bundle, check 457.)*
 
-The other checks that name 446 (448, 451, 454–456) stay as they are: the certificate of 446 is still upstream's.
+The other checks that name 446 or certificate mode (448–451, 454–456) stay as they are: they record what was run
+then, and the certificate of 446 is still upstream's.
 
 **Summary paragraph:** "Checks 7, 11, 19 and 360 are withdrawn." becomes "Checks 7, 11, 19, 360, 446 and 447 are
 withdrawn." The list of checks not run gets, after the item on signing with the Cloud HSM key, "and 457–459 (the
@@ -508,7 +515,8 @@ come in. Tests named "bundle mode …" and "certificate mode …" are renamed af
 - **The texts of M5, M7 and M8**: the wrong-content annotation and summary contain "wrong content" and "replace",
   and match neither `/\bempty\b/i` nor `/\bset\b/i`; the empty annotation and summary contain "set" and not
   "replace". Both name the two cases: they contain "already registered", "first upload registers it" and, once,
-  "upload key reset" (in case 1 only), and they do not contain "another upload key".
+  "upload key reset" (in case 1 only), and they contain neither "another upload key" nor "saved" (case 1 names only the certificate downloaded from
+  Play Console).
 - **The correct state**: today's signing tests, with the key lookup's two requests before the first tool call and no
   `asymmetricSign`; they pass without `DEVELOPER_NAME`; the summary, the stdout and the tool calls stay as today.
 - **The correct state's failures**: today's failure tests of the sign phase, unchanged in their expectations.
@@ -593,3 +601,27 @@ Not verified:
 | prepare-play M5 (tag check), M10, M12, M14 | `version.py` and its test unchanged (§10.2); `version` runs in the wrong and the correct state | 457 |
 | prepare-play M4 (MUST NOT): the version is not an input | acceptance criterion 2 | — |
 | prepare-play M3, M6: the environment's branches; no job can write | acceptance criterion 8; `environment: google-play` unchanged | 457 |
+
+## 14. Revisions
+
+### Maintainer's corrections after the first draft
+
+1. Case (1) of M7 and M8 names only the upload key certificate downloaded from Play Console; "or the saved PEM" is
+   gone from M7, M8, R2.3, R3.3, the summaries of §5.3, and §6 step 6 no longer asks to keep a copy. The test of
+   §10.1 checks that no text contains "saved".
+2. The empty state uses only "set", the wrong-content state only "replace"; each message names its own verb. No text
+   of this spec says "set, or replace"; §10.1 already checks the verbs.
+
+### Responses to spec review round 1
+
+1. *The text test of §10.1 contradicts the annotations of §5.3*: addressed with option (a). Case (1) of both
+   annotations ends with ": a new certificate needs an upload key reset.", so annotations and summaries each contain
+   "upload key reset" once, in case 1, as M7 and M8 say.
+2. *§6 widens case (2)*: addressed with the review's wording; the wrong-content bullet names case (2) as "if nothing
+   is registered in Play yet", and the variable's bullet ends with "Once Play has registered a certificate, only that
+   certificate is the right one for the variable."
+3. *The decision log does not name every overruled decision*: addressed; T6 names cloud-hsm-cleanup T4 (design
+   §7.1), M9 names cloud-hsm-signing T14 and cloud-hsm-cleanup M7, each with its scope.
+4. *The renderer's signature and cells*: addressed in §5.3, *The renderer*; the Subject and key-version cells of the
+   template are code spans.
+5. *The list of checks that name 446*: addressed in §7 (448–451, 454–456).
