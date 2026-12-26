@@ -1,8 +1,8 @@
 name: prepare-play-hsm
 
-# The Google Play build signed with the upload key in Google Cloud HSM (cloud-hsm-signing M1, M4, M8, M21): a copy of
-# prepare-play.yml, which keeps working unchanged during the changeover (M8, M9). Started by hand (prepare-play M1):
-# on main a release without logging, on a branch diagnostic/<topic> a diagnostic build with logging (prepare-play M2).
+# The Google Play build signed with the upload key in Google Cloud HSM (cloud-hsm-signing M1, M4, M8, M21). Started by
+# hand (prepare-play M1): on main a release without logging, on a branch diagnostic/<topic> a diagnostic build with
+# logging (prepare-play M2).
 # The version comes from the run number, the run base and two repository variables, never from an input
 # (prepare-play M4, M9-M14; cloud-hsm-signing M22). Gradle builds the bundle unsigned; only the job sign, in the
 # environment google-play, can sign, and it has no secret: GitHub's OIDC token gives it a federated Google token that
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read                       # the checkout and the tag check (prepare-play M5, T4)
-      actions: read                        # the run's creation time and prepare-play.yml's runs (cloud-hsm-signing M22)
+      actions: read                        # the run's creation time (prepare-play M11, T3)
     outputs:
       version-code: ${{ steps.version.outputs.version-code }}
       version-name: ${{ steps.version.outputs.version-name }}
@@ -52,7 +52,7 @@ jobs:
           PLAY_UPLOAD_HSM_RUN_BASE: ${{ vars.PLAY_UPLOAD_HSM_RUN_BASE }}
         run: python3 .github/workflows/prepare-play-hsm/version.py
 
-  # The unsigned release bundle, as in prepare-play.yml (play-release-build M5, M7, T7). No secret.
+  # The unsigned release bundle, (play-release-build M5, M7, T7). No secret.
   build:
     if: ${{ !inputs.certificate }}
     needs: version
@@ -97,7 +97,7 @@ jobs:
         run: ./gradlew --no-daemon bundleRelease
 
       # The bundle carries the app id and the version the job version computed (play-release-build T8), checked by
-      # this workflow's copy of the script (cloud-hsm-signing T3).
+      # the script in this workflow's folder (cloud-hsm-signing T3).
       - name: Check the bundle
         env:
           APPLICATION_ID: ${{ vars.APPLICATION_ID }}
@@ -150,7 +150,7 @@ jobs:
           PROVIDER: ${{ vars.PLAY_UPLOAD_HSM_PROVIDER }}
         run: |
           if ! [[ "$PROVIDER" =~ ^projects/[0-9]{1,20}/locations/global/workloadIdentityPools/[a-z0-9-]{4,32}/providers/[a-z0-9-]{4,32}$ ]]; then
-            echo "::error::PLAY_UPLOAD_HSM_PROVIDER of the environment google-play is not a Workload Identity provider name. See TECHNICAL.md, Signing with the Cloud HSM key."
+            echo "::error::The repository variable PLAY_UPLOAD_HSM_PROVIDER is not a Workload Identity provider name. See TECHNICAL.md, Signing with the Cloud HSM key."
             exit 1
           fi
 
@@ -189,7 +189,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-  # The "create release" link, as in prepare-play.yml (prepare-play M7, T7), naming prepare-play-hsm
+  # The "create release" link, (prepare-play M7, T7), naming prepare-play-hsm
   # (cloud-hsm-signing M23). No permission, no checkout, no repository code. It needs sign, so it never runs without
   # the approval, and only after sign succeeded.
   release-link:

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
-# verification-in-build-apk M8, T10; play-release-build T13; prepare-play T10; emulator-checks M21;
-# emulator-checks-split T5; codeql-kotlin-hold T4; cloud-hsm-signing T13) and writes
+# verification-in-build-apk M8, T10; emulator-checks M21;
+# emulator-checks-split T5; codeql-kotlin-hold T4; cloud-hsm-signing T13; cloud-hsm-cleanup T3) and writes
 # sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push, verification-canary,
-# build-system-change, reviewed-versions, play-version, play-bundle-check, sign-bundle, emulator-checks,
+# build-system-change, reviewed-versions, emulator-checks,
 # codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm and play-signing-infra, each
 # true|false, to GITHUB_OUTPUT.
 #
@@ -107,24 +107,6 @@ if grep -qE 'gradle/libs\.versions\.toml$' <<< "$paths"; then
   reviewed_versions=true
 fi
 
-# play-version
-play_version=$all
-if grep -qE '\.github/workflows/prepare-play/version(-test)?\.py$' <<< "$paths"; then
-  play_version=true
-fi
-
-# play-bundle-check
-play_bundle_check=$all
-if grep -qE '\.github/workflows/prepare-play/check-bundle(-test)?\.sh$' <<< "$paths"; then
-  play_bundle_check=true
-fi
-
-# sign-bundle
-sign_bundle=$all
-if grep -qE '\.github/actions/sign-bundle/' <<< "$paths"; then
-  sign_bundle=true
-fi
-
 # play-hsm-version
 play_hsm_version=$all
 if grep -qE '\.github/workflows/prepare-play-hsm/version(-test)?\.py$' <<< "$paths"; then
@@ -156,8 +138,8 @@ if grep -qE '\.github/workflows/emulator-checks/((plan|report)(-test)?|g[1-9])\.
   emulator_checks=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nplay-version=%s\nplay-bundle-check=%s\nsign-bundle=%s\nemulator-checks=%s\ncodeql-kotlin-hold=%s\nplay-hsm-version=%s\nplay-hsm-bundle-check=%s\nsign-bundle-hsm=%s\nplay-signing-infra=%s\n' \
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nemulator-checks=%s\ncodeql-kotlin-hold=%s\nplay-hsm-version=%s\nplay-hsm-bundle-check=%s\nsign-bundle-hsm=%s\nplay-signing-infra=%s\n' \
   "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
   "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" \
-  "$play_version" "$play_bundle_check" "$sign_bundle" "$emulator_checks" "$codeql_kotlin_hold" \
+  "$emulator_checks" "$codeql_kotlin_hold" \
   "$play_hsm_version" "$play_hsm_bundle_check" "$sign_bundle_hsm" "$play_signing_infra" | tee -a "$GITHUB_OUTPUT"

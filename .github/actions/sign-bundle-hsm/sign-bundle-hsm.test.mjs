@@ -36,7 +36,7 @@ const CERT_OTHER = makeCertificate(OTHER_KEY, 'other.test');
 const FP = new X509Certificate(CERT_HSM).fingerprint256;
 const FP_OTHER = new X509Certificate(CERT_OTHER).fingerprint256;
 
-// Public certificates of throwaway keys (from sign-bundle.test.mjs): RSA 2048, CN=upload.test, and EC, CN=other.test.
+// Public certificates of throwaway keys: RSA 2048, CN=upload.test, and EC, CN=other.test.
 const CERT_RSA2048 = `-----BEGIN CERTIFICATE-----
 MIIC8DCCAdigAwIBAgIJAJWe2oDtrUc1MA0GCSqGSIb3DQEBDAUAMCUxDTALBgNV
 BAoTBFRlc3QxFDASBgNVBAMTC3VwbG9hZC50ZXN0MCAXDTI2MTIwNjExNTczM1oY
@@ -82,12 +82,12 @@ const FILE = 'x.y-1.2.3.aab';
 const OUTPUT = `signed/${FILE}`;
 const SHA = '0123456789abcdef0123456789abcdef01234567';
 const SEE = 'See TECHNICAL.md, Signing with the Cloud HSM key.';
-const CERT_NOT_SET = 'PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play is not set; create it first with a '
+const CERT_NOT_SET = 'The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not set; create it first with a '
   + `run of prepare-play-hsm with the input certificate. ${SEE}`;
-const CERT_RULE = 'PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play is not one PEM certificate of an RSA '
+const CERT_RULE = 'The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not one PEM certificate of an RSA '
   + `4096 key. ${SEE}`;
-const KEY_RING_RULE = `PLAY_UPLOAD_HSM_KEY_RING of the environment google-play is not a Cloud KMS key ring name. ${SEE}`;
-const KEY_RULE = `PLAY_UPLOAD_HSM_KEY of the environment google-play is not a Cloud KMS key id. ${SEE}`;
+const KEY_RING_RULE = `The repository variable PLAY_UPLOAD_HSM_KEY_RING is not a Cloud KMS key ring name. ${SEE}`;
+const KEY_RULE = `The repository variable PLAY_UPLOAD_HSM_KEY is not a Cloud KMS key id. ${SEE}`;
 const NO_CREDENTIALS = 'No Google credentials: the step google-github-actions/auth did not run.';
 const NO_TOKEN = 'No Google access token: the step google-github-actions/auth did not run.';
 const MISMATCH = `The HSM key ${KEY} in ${KEY_RING} does not match PLAY_UPLOAD_HSM_CERTIFICATE.`;
@@ -716,8 +716,8 @@ test('certificate mode creates a certificate that verifies with the HSM key', as
   assert.ok(r.summary.includes(`| SHA-256 (Play Console format) | \`${certificate.fingerprint256}\` |\n`));
   assert.ok(r.summary.includes(' (30 years) |\n'));
   assert.ok(r.summary.includes(`\`\`\`\n${pem}\n\`\`\`\n`));
-  assert.ok(r.summary.includes('1. Set the variable PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play'));
-  assert.ok(r.summary.includes('"migration to HSM"'));
+  assert.ok(r.summary.includes('1. Set the repository variable PLAY_UPLOAD_HSM_CERTIFICATE to the PEM below.'));
+  assert.ok(!r.summary.includes('upload key reset'));
   assert.doesNotMatch(r.summary, /PLAY_UPLOAD_HSM_CERTIFICATE \|/);
   assert.equal(r.stdout, 'Upload certificate created; its PEM is in the job summary.\n'
     + `Upload certificate SHA-256 (Play Console format): ${certificate.fingerprint256}\n`);
