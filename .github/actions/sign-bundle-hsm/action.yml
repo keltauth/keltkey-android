@@ -17,13 +17,13 @@ inputs:
     description: The versionName of the job version; names the signed file (bundle mode)
     required: false
   KEY_RING:
-    description: vars.PLAY_UPLOAD_HSM_KEY_RING of the environment google-play
+    description: vars.PLAY_UPLOAD_HSM_KEY_RING, a repository variable
     required: false
   KEY:
-    description: vars.PLAY_UPLOAD_HSM_KEY of the environment google-play
+    description: vars.PLAY_UPLOAD_HSM_KEY, a repository variable
     required: false
   CERTIFICATE:
-    description: vars.PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play (required in bundle mode)
+    description: vars.PLAY_UPLOAD_HSM_CERTIFICATE, a repository variable (required in bundle mode)
     required: false
   DEVELOPER_NAME:
     description: vars.DEVELOPER_NAME; names the upload certificate's subject (certificate mode)

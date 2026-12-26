@@ -2,8 +2,7 @@
 // the repository on Node.js built-ins only. Bundle mode signs the bundle with jarsigner through the JDK's SunPKCS11
 // provider and Google's PKCS #11 library libkmsp11 (M19, T5), so the key never leaves Cloud HSM (M1); certificate mode
 // builds the key's self-signed upload certificate in this file and has Cloud KMS sign it (M24, M26, T6). It imports
-// nothing from .github/actions/sign-bundle/ or .github/actions/sign/; the helpers it needs are copied
-// (play-release-build T10). This file is the main step; post.mjs is the post step, which only removes
+// nothing from .github/actions/sign/; the helpers it needs are written in this file (play-release-build T10). This file is the main step; post.mjs is the post step, which only removes
 // $RUNNER_TEMP/kmsp11/. The Google credentials come from google-github-actions/auth (cloud-hsm-signing §4.2,
 // variant A).
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync,
@@ -249,10 +248,8 @@ export function renderCertificateSummary({ pem, fingerprint, subject, notBefore,
     '',
     'Next steps (TECHNICAL.md, Signing with the Cloud HSM key):',
     '',
-    '1. Set the variable PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play to the PEM below.',
+    '1. Set the repository variable PLAY_UPLOAD_HSM_CERTIFICATE to the PEM below.',
     '2. Start a trial run of prepare-play-hsm on a branch diagnostic/‹topic›; its bundle is not uploaded.',
-    '3. For an app that is already on Google Play: in Play Console, Manage Play app signing, Request upload key reset '
-      + 'with the reason "migration to HSM", and upload the PEM below as the new upload certificate.',
     '',
     '```',
     pem.trimEnd(),
@@ -303,24 +300,24 @@ function readSettings(env) {
   }
   settings.keyRing = input('KEY_RING');
   if (!isKeyRing(settings.keyRing)) {
-    throw new Failure('PLAY_UPLOAD_HSM_KEY_RING of the environment google-play is not a Cloud KMS key ring name. '
+    throw new Failure('The repository variable PLAY_UPLOAD_HSM_KEY_RING is not a Cloud KMS key ring name. '
       + SEE);
   }
   settings.key = input('KEY');
   if (!isKey(settings.key)) {
-    throw new Failure(`PLAY_UPLOAD_HSM_KEY of the environment google-play is not a Cloud KMS key id. ${SEE}`);
+    throw new Failure(`The repository variable PLAY_UPLOAD_HSM_KEY is not a Cloud KMS key id. ${SEE}`);
   }
   settings.certificate = input('CERTIFICATE');
   settings.x509 = null;
   if (isBlank(settings.certificate)) {
     if (mode === 'bundle') {
-      throw new Failure('PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play is not set; create it first with a '
+      throw new Failure('The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not set; create it first with a '
         + `run of prepare-play-hsm with the input certificate. ${SEE}`);
     }
   } else {
     settings.x509 = uploadCertificate(settings.certificate);
     if (settings.x509 === null) {
-      throw new Failure('PLAY_UPLOAD_HSM_CERTIFICATE of the environment google-play is not one PEM certificate of an '
+      throw new Failure('The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is not one PEM certificate of an '
         + `RSA 4096 key. ${SEE}`);
     }
   }

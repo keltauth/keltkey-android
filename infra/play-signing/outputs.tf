@@ -1,4 +1,4 @@
-# The values that TECHNICAL.md maps to the GitHub environment's variables (cloud-hsm-signing T8).
+# The values that TECHNICAL.md maps to the repository variables PLAY_UPLOAD_HSM_* (cloud-hsm-signing T8; cloud-hsm-cleanup M4).
 output "workload_identity_provider" {
   description = "The provider's full name."
   value       = google_iam_workload_identity_pool_provider.github.name

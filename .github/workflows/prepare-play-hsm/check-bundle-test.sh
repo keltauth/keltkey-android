@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests check-bundle.sh (play-release-build T8, design §14.1; the copy of cloud-hsm-signing T3) in temporary
+# Tests check-bundle.sh (play-release-build T8, design §14.1; cloud-hsm-signing T3) in temporary
 # repository roots with a zip as the bundle and a stub aapt2. Run by tests.yml (job play-hsm-bundle-check) and by hand:
 # .github/workflows/prepare-play-hsm/check-bundle-test.sh
 set -euo pipefail
