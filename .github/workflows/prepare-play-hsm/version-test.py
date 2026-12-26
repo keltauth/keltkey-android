@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests .github/workflows/prepare-play-hsm/version.py (prepare-play M2, M5, M7, M9-M14, T2-T6, design §12.1;
-cloud-hsm-signing M22, M23, T2, design §12.1) with a stub urlopen that records every request. Run from anywhere:
+cloud-hsm-signing M23; drop-run-base M1) with a stub urlopen that records every request. Run from anywhere:
 python3 .github/workflows/prepare-play-hsm/version-test.py
 """
 
@@ -30,7 +30,6 @@ TOKEN = "ghs_secret_token_value"
 RUN_ID = "424242"
 CREATED = "2027-01-05T23:59:59Z"
 RUN_URL = f"{API}/repos/{REPOSITORY}/actions/runs/{RUN_ID}"
-BASE = "1000"
 
 
 class Response:
@@ -78,7 +77,7 @@ def run_answer(created_at=CREATED):
     return 200, json.dumps({"id": int(RUN_ID), "created_at": created_at})
 
 
-def env_for(tmp, ref="refs/heads/main", run_number="7", code_offset=None, run_offset=None, run_base=None):
+def env_for(tmp, ref="refs/heads/main", run_number="7", code_offset=None, run_offset=None):
     env = {"GITHUB_REF": ref, "GITHUB_RUN_NUMBER": run_number, "GITHUB_RUN_ID": RUN_ID, "GITHUB_API_URL": API,
            "GITHUB_SERVER_URL": SERVER, "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_SHA": SHA, "GITHUB_TOKEN": TOKEN,
            "GITHUB_OUTPUT": str(Path(tmp) / "output"), "GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary")}
@@ -86,8 +85,6 @@ def env_for(tmp, ref="refs/heads/main", run_number="7", code_offset=None, run_of
         env["PLAY_VERSION_CODE_OFFSET"] = code_offset
     if run_offset is not None:
         env["VERSION_RUN_OFFSET"] = run_offset
-    if run_base is not None:
-        env["PLAY_UPLOAD_HSM_RUN_BASE"] = run_base
     return env
 
 
@@ -148,54 +145,49 @@ class OffsetTest(unittest.TestCase):
 class VersionCodeTest(unittest.TestCase):
 
     def test_sum(self):
-        self.assertEqual(10001, version.version_code(10000, 0, 1))
-        self.assertEqual(1, version.version_code(0, 0, 1))
-        self.assertEqual(10103, version.version_code(10000, 100, 3))
-        self.assertEqual(1000, version.version_code(0, 1000, 0))
+        self.assertEqual(10001, version.version_code(10000, 1))
+        self.assertEqual(1, version.version_code(0, 1))
+        self.assertEqual(10003, version.version_code(10000, 3))
 
     def test_limit(self):
-        self.assertEqual(2100000000, version.version_code(2099999999, 0, 1))
-        self.assertEqual(2100000000, version.version_code(2099998999, 1000, 1))
-        for code_offset, run_base, run in [(2100000000, 0, 1), (int("9" * 30), 0, 1), (2099999999, 0, 2),
-                                           (2099999000, 1000, 1), (0, int("9" * 30), 1)]:
+        self.assertEqual(2100000000, version.version_code(2099999999, 1))
+        for code_offset, run in [(2100000000, 1), (int("9" * 30), 1), (2099999999, 2)]:
             with self.assertRaises(version.VersionError) as caught:
-                version.version_code(code_offset, run_base, run)
+                version.version_code(code_offset, run)
             self.assertIn("is above Google Play's limit 2100000000", str(caught.exception))
 
-    def test_message_names_the_three_parts(self):
+    def test_message_names_the_two_parts(self):
         with self.assertRaises(version.VersionError) as caught:
-            version.version_code(2099999000, 1000, 1)
-        self.assertIn("versionCode 2100000001 (PLAY_VERSION_CODE_OFFSET 2099999000 + PLAY_UPLOAD_HSM_RUN_BASE 1000 + "
-                      "run number 1) is above", str(caught.exception))
+            version.version_code(2099999999, 2)
+        self.assertIn("versionCode 2100000001 (PLAY_VERSION_CODE_OFFSET 2099999999 + run number 2) is above",
+                      str(caught.exception))
 
     def test_zero_fails(self):
         with self.assertRaises(version.VersionError) as caught:
-            version.version_code(0, 0, 0)
-        self.assertIn("versionCode 0 (PLAY_VERSION_CODE_OFFSET 0 + PLAY_UPLOAD_HSM_RUN_BASE 0 + run number 0) is not "
-                      "above 0.", str(caught.exception))
+            version.version_code(0, 0)
+        self.assertIn("versionCode 0 (PLAY_VERSION_CODE_OFFSET 0 + run number 0) is not above 0.",
+                      str(caught.exception))
 
     def test_negative_fails(self):
         with self.assertRaises(version.VersionError):
-            version.version_code(0, 0, -1)
+            version.version_code(0, -1)
 
 
 class RunNTest(unittest.TestCase):
 
     def test_difference(self):
-        self.assertEqual(1, version.run_n(0, 712, 711))
-        self.assertEqual(712, version.run_n(0, 712, 0))
-        self.assertEqual(1, version.run_n(0, 713, 712))
-        self.assertEqual(103, version.run_n(100, 3, 0))
-        self.assertEqual(98, version.run_n(100, 3, 5))
-        self.assertEqual(289, version.run_n(1000, 1, 712))
+        self.assertEqual(1, version.run_n(712, 711))
+        self.assertEqual(712, version.run_n(712, 0))
+        self.assertEqual(1, version.run_n(713, 712))
+        self.assertEqual(3, version.run_n(3, 0))
+        self.assertEqual(4, version.run_n(9, 5))
 
     def test_zero_and_negative_fail(self):
-        for run_base, run, run_offset in [(0, 712, 712), (0, 712, 713), (0, 1, 1000), (100, 3, 103), (1000, 1, 2000)]:
-            with self.assertRaises(version.VersionError, msg=(run_base, run, run_offset)) as caught:
-                version.run_n(run_base, run, run_offset)
-            self.assertIn(f"(PLAY_UPLOAD_HSM_RUN_BASE {run_base} + run number {run} \u2212 VERSION_RUN_OFFSET "
-                          f"{run_offset})", str(caught.exception))
-            self.assertIn(f"Set VERSION_RUN_OFFSET below {run_base + run}.", str(caught.exception))
+        for run, run_offset in [(712, 712), (712, 713), (1, 1000), (3, 3)]:
+            with self.assertRaises(version.VersionError, msg=(run, run_offset)) as caught:
+                version.run_n(run, run_offset)
+            self.assertIn(f"(run number {run} \u2212 VERSION_RUN_OFFSET {run_offset})", str(caught.exception))
+            self.assertIn(f"Set VERSION_RUN_OFFSET below {run}.", str(caught.exception))
 
 
 class NamesTest(unittest.TestCase):
@@ -336,26 +328,23 @@ class SummaryTest(unittest.TestCase):
 
     def test_summary_rows(self):
         kind = version.kind("refs/heads/diagnostic/a`b")
-        text = version.summary("9", kind, SHA, 10109, 10000, 100, "2027.01.05.107-diagnostic",
-                               "diagnostic-2027.01.05.107", "2027.01.05", 107, 2)
+        text = version.summary("9", kind, SHA, 10009, 10000, "2027.01.05.7-diagnostic",
+                               "diagnostic-2027.01.05.7", "2027.01.05", 7, 2)
         self.assertEqual("### Version of run #9\n| | |\n|---|---|\n"
                          "| Kind | diagnostic build from `diagnostic/a'b` |\n"
                          "| Commit | `0123456` |\n"
-                         "| Run base | 100 (PLAY_UPLOAD_HSM_RUN_BASE) |\n"
-                         "| versionCode | 10109 (PLAY_VERSION_CODE_OFFSET 10000 + PLAY_UPLOAD_HSM_RUN_BASE 100 + run "
-                         "number 9) |\n"
-                         "| versionName | `2027.01.05.107-diagnostic` |\n"
-                         "| Tag | `diagnostic-2027.01.05.107`, created when the release is published from the link of "
+                         "| versionCode | 10009 (PLAY_VERSION_CODE_OFFSET 10000 + run number 9) |\n"
+                         "| versionName | `2027.01.05.7-diagnostic` |\n"
+                         "| Tag | `diagnostic-2027.01.05.7`, created when the release is published from the link of "
                          "the job release-link |\n"
                          "| Date | 2027-01-05, the run's creation (UTC) |\n"
-                         "| n | 107 (PLAY_UPLOAD_HSM_RUN_BASE 100 + run number 9 \u2212 VERSION_RUN_OFFSET 2) |\n"
+                         "| n | 7 (run number 9 \u2212 VERSION_RUN_OFFSET 2) |\n"
                          "| LOGGING | on |\n", text)
 
     def test_release_kind_row(self):
-        text = version.summary("9", version.kind("refs/heads/main"), SHA, 9, 0, 0, "n", "t", "2027.01.05", 9, 0)
+        text = version.summary("9", version.kind("refs/heads/main"), SHA, 9, 0, "n", "t", "2027.01.05", 9, 0)
         self.assertIn("| Kind | release from main |\n", text)
         self.assertIn("| LOGGING | off |\n", text)
-        self.assertIn("| Run base | 0 (PLAY_UPLOAD_HSM_RUN_BASE) |\n", text)
 
 
 class EscapeTest(unittest.TestCase):
@@ -365,10 +354,9 @@ class EscapeTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
-    """main() with the run base BASE unless a test says otherwise."""
+    """main() in a temporary directory, with the environment of env_for."""
 
     def run_in_tmp(self, stub, **env):
-        env.setdefault("run_base", BASE)
         with tempfile.TemporaryDirectory() as tmp:
             return run_main(env_for(tmp, **env), stub)
 
@@ -384,75 +372,50 @@ class MainTest(unittest.TestCase):
         self.assertEqual((0, "", ""), (code, out, err))
         values = outputs(output)
         self.assertEqual(["version-code", "version-name", "logging", "tag", "release-form"], list(values))
-        self.assertEqual("11007", values["version-code"])
-        self.assertEqual("2027.01.05.1007", values["version-name"])
+        self.assertEqual("10007", values["version-code"])
+        self.assertEqual("2027.01.05.7", values["version-name"])
         self.assertEqual("off", values["logging"])
-        self.assertEqual("v2027.01.05.1007", values["tag"])
+        self.assertEqual("v2027.01.05.7", values["tag"])
         self.assertTrue(values["release-form"].startswith(
-            f"{SERVER}/{REPOSITORY}/releases/new?tag=v2027.01.05.1007&"))
-        self.assertIn("| Run base | 1000 (PLAY_UPLOAD_HSM_RUN_BASE) |", summary)
-        self.assertIn("| versionCode | 11007 (PLAY_VERSION_CODE_OFFSET 10000 + PLAY_UPLOAD_HSM_RUN_BASE 1000 + run "
-                      "number 7) |", summary)
-        self.assertIn("| n | 1007 (PLAY_UPLOAD_HSM_RUN_BASE 1000 + run number 7 \u2212 VERSION_RUN_OFFSET 0) |",
-                      summary)
-        self.assertEqual([RUN_URL, tag_url("v2027.01.05.1007")], stub.urls())
+            f"{SERVER}/{REPOSITORY}/releases/new?tag=v2027.01.05.7&"))
+        self.assertIn("| versionCode | 10007 (PLAY_VERSION_CODE_OFFSET 10000 + run number 7) |", summary)
+        self.assertIn("| n | 7 (run number 7 \u2212 VERSION_RUN_OFFSET 0) |", summary)
+        self.assertEqual([RUN_URL, tag_url("v2027.01.05.7")], stub.urls())
 
     def test_release_form_names_prepare_play_hsm(self):
         _, _, _, output, _ = self.run_in_tmp(self.stub(), code_offset="10000", run_number="7")
         query = urllib.parse.parse_qs(outputs(output)["release-form"].split("?", 1)[1])
         self.assertEqual([f"Prepared by [prepare-play-hsm run #7]({SERVER}/{REPOSITORY}/actions/runs/{RUN_ID}) from "
-                          f"`main` at {SHA}: versionName `2027.01.05.1007`, versionCode 11007."], query["body"])
+                          f"`main` at {SHA}: versionName `2027.01.05.7`, versionCode 10007."], query["body"])
 
     def test_diagnostic(self):
         code, _, _, output, _ = self.run_in_tmp(self.stub(), ref="refs/heads/diagnostic/camera", code_offset="10000",
                                                 run_number="8")
         values = outputs(output)
         self.assertEqual(0, code)
-        self.assertEqual(("11008", "2027.01.05.1008-diagnostic", "on", "diagnostic-2027.01.05.1008"),
+        self.assertEqual(("10008", "2027.01.05.8-diagnostic", "on", "diagnostic-2027.01.05.8"),
                          (values["version-code"], values["version-name"], values["logging"], values["tag"]))
         self.assertIn("prerelease=1", values["release-form"])
 
     def test_run_offset_changes_n_and_not_the_code(self):
         _, _, _, output, summary = self.run_in_tmp(self.stub(), code_offset="10000", run_offset="5", run_number="9")
         values = outputs(output)
-        self.assertEqual("11009", values["version-code"])
-        self.assertEqual("2027.01.05.1004", values["version-name"])
-        self.assertIn("| n | 1004 (PLAY_UPLOAD_HSM_RUN_BASE 1000 + run number 9 \u2212 VERSION_RUN_OFFSET 5) |",
-                      summary)
+        self.assertEqual("10009", values["version-code"])
+        self.assertEqual("2027.01.05.4", values["version-name"])
+        self.assertIn("| n | 4 (run number 9 \u2212 VERSION_RUN_OFFSET 5) |", summary)
 
     def test_both_offsets_absent_or_empty(self):
         for env in [{}, {"code_offset": "", "run_offset": ""}]:
             code, out, err, output, _ = self.run_in_tmp(self.stub(), run_number="3", **env)
             self.assertEqual((0, "", ""), (code, out, err), env)
-            self.assertEqual(["1003", "2027.01.05.1003"],
+            self.assertEqual(["3", "2027.01.05.3"],
                              [outputs(output)["version-code"], outputs(output)["version-name"]])
-
-    def test_run_base_absent_or_empty_is_zero(self):
-        for run_base in [None, ""]:
-            code, out, err, output, summary = self.run_in_tmp(self.stub(), code_offset="10000",
-                                                              run_number="3", run_base=run_base)
-            self.assertEqual((0, "", ""), (code, out, err), run_base)
-            self.assertEqual(["10003", "2027.01.05.3"],
-                             [outputs(output)["version-code"], outputs(output)["version-name"]])
-            self.assertIn("| Run base | 0 (PLAY_UPLOAD_HSM_RUN_BASE) |", summary)
-
-    def test_run_base_100_and_run_3(self):
-        stub = self.stub()
-        code, _, _, output, summary = self.run_in_tmp(stub, code_offset="10000", run_offset="5", run_number="3",
-                                                      run_base="100")
-        self.assertEqual(0, code)
-        self.assertEqual(["10103", "2027.01.05.98", "v2027.01.05.98"],
-                         [outputs(output)[key] for key in ("version-code", "version-name", "tag")])
-        self.assertIn("| Run base | 100 (PLAY_UPLOAD_HSM_RUN_BASE) |", summary)
-        self.assertIn("| versionCode | 10103 (PLAY_VERSION_CODE_OFFSET 10000 + PLAY_UPLOAD_HSM_RUN_BASE 100 + run "
-                      "number 3) |", summary)
-        self.assertIn("| n | 98 (PLAY_UPLOAD_HSM_RUN_BASE 100 + run number 3 \u2212 VERSION_RUN_OFFSET 5) |", summary)
 
     def test_example_with_run_offset(self):
         code, _, _, output, _ = self.run_in_tmp(self.stub(created="2027-01-02T08:00:00Z"), code_offset="10000",
-                                                run_offset="712", run_number="1")
+                                                run_offset="712", run_number="713")
         self.assertEqual(0, code)
-        self.assertEqual(["11001", "2027.01.02.289", "v2027.01.02.289"],
+        self.assertEqual(["10713", "2027.01.02.1", "v2027.01.02.1"],
                          [outputs(output)[key] for key in ("version-code", "version-name", "tag")])
 
     def test_same_inputs_give_the_same_outputs(self):
@@ -461,33 +424,31 @@ class MainTest(unittest.TestCase):
         self.assertEqual(first, second)
 
     def test_versioncode_limit(self):
-        self.assertEqual("2100000000", outputs(self.run_in_tmp(self.stub(), code_offset="2099998999",
+        self.assertEqual("2100000000", outputs(self.run_in_tmp(self.stub(), code_offset="2099999999",
                                                                 run_number="1")[3])["version-code"])
-        for code_offset, run_base, run in [("2099999000", BASE, "1"), ("9" * 30, BASE, "1"), ("0", "9" * 30, "1"),
-                                           ("0", "0", "0"), ("0", "", "0")]:
+        for code_offset, run in [("2099999999", "2"), ("9" * 30, "1"), ("0", "0"), ("", "0")]:
             stub = self.stub()
             code, out, _, output, summary = self.run_in_tmp(stub, code_offset=code_offset, run_number=run,
-                                                            run_offset="0", run_base=run_base)
-            self.assertEqual(1, code, (code_offset, run_base, run))
+                                                            run_offset="0")
+            self.assertEqual(1, code, (code_offset, run))
             self.assertTrue(out.startswith("::error::versionCode "), out)
             self.assertEqual((None, None), (output, summary))
             self.assertEqual([], stub.requests)
 
     def test_n_failures(self):
-        for run_offset in ["1712", "1713"]:
+        for run_offset in ["712", "713"]:
             stub = self.stub()
             code, out, _, output, _ = self.run_in_tmp(stub, run_number="712", run_offset=run_offset)
             self.assertEqual(1, code)
             self.assertIn("::error::n is ", out)
-            self.assertIn("Set VERSION_RUN_OFFSET below 1712.", out)
+            self.assertIn("Set VERSION_RUN_OFFSET below 712.", out)
             self.assertIsNone(output)
             self.assertEqual([], stub.requests)
-        code, _, _, output, _ = self.run_in_tmp(self.stub(), run_number="712", run_offset="1711")
+        code, _, _, output, _ = self.run_in_tmp(self.stub(), run_number="712", run_offset="711")
         self.assertEqual((0, "2027.01.05.1"), (code, outputs(output)["version-name"]))
 
     def test_bad_variables_fail_without_output_or_request(self):
-        for name, variable in [("code_offset", "PLAY_VERSION_CODE_OFFSET"), ("run_offset", "VERSION_RUN_OFFSET"),
-                               ("run_base", "PLAY_UPLOAD_HSM_RUN_BASE")]:
+        for name, variable in [("code_offset", "PLAY_VERSION_CODE_OFFSET"), ("run_offset", "VERSION_RUN_OFFSET")]:
             for value in BAD_VALUES:
                 stub = self.stub()
                 code, out, _, output, summary = self.run_in_tmp(stub, **{name: value})
@@ -496,12 +457,6 @@ class MainTest(unittest.TestCase):
                 self.assertTrue(out.startswith(f"::error::{variable} is "), out)
                 self.assertEqual((None, None), (output, summary))
                 self.assertEqual([], stub.requests, (variable, value))
-
-    def test_run_base_not_digits_names_it(self):
-        code, out, _, _, _ = self.run_in_tmp(self.stub(), run_base="1k")
-        self.assertEqual(1, code)
-        self.assertEqual('::error::PLAY_UPLOAD_HSM_RUN_BASE is "1k"; it must be a whole number of decimal digits, 0 or '
-                         'more, or unset. See TECHNICAL.md, Release procedure (Google Play).\n', out)
 
     def test_bad_ref_fails_without_request(self):
         for ref in ["refs/heads/feature", "refs/tags/v1", "refs/heads/diagnostic/a/b"]:
@@ -514,8 +469,8 @@ class MainTest(unittest.TestCase):
             self.assertEqual([], stub.requests)
 
     def test_existing_tag_fails_naming_it(self):
-        for ref, tag in [("refs/heads/main", "v2027.01.05.1007"),
-                         ("refs/heads/diagnostic/x", "diagnostic-2027.01.05.1007")]:
+        for ref, tag in [("refs/heads/main", "v2027.01.05.7"),
+                         ("refs/heads/diagnostic/x", "diagnostic-2027.01.05.7")]:
             code, out, _, output, summary = self.run_in_tmp(self.stub(tag), ref=ref)
             self.assertEqual(1, code)
             self.assertIn(f"::error::The tag {tag} already exists, so this run's release would not be new. Start a new "
@@ -523,15 +478,15 @@ class MainTest(unittest.TestCase):
             self.assertEqual((None, None), (output, summary))
 
     def test_api_failures(self):
-        tag = tag_url("v2027.01.05.1007")
+        tag = tag_url("v2027.01.05.7")
         cases = [({RUN_URL: (500, "{}")}, "Could not read the run's creation time: HTTP 500."),
                  ({RUN_URL: socket.timeout("timed out")}, "Could not read the run's creation time: timed out."),
                  ({RUN_URL: run_answer("yesterday")}, "Could not read the run's creation time:"),
                  ({RUN_URL: (200, "[]")}, "Could not read the run's creation time:"),
                  ({RUN_URL: run_answer(), tag: (500, "{}")},
-                  "Could not read whether the tag v2027.01.05.1007 exists: HTTP 500."),
+                  "Could not read whether the tag v2027.01.05.7 exists: HTTP 500."),
                  ({RUN_URL: run_answer(), tag: urllib.error.URLError("down")},
-                  "Could not read whether the tag v2027.01.05.1007 exists: down.")]
+                  "Could not read whether the tag v2027.01.05.7 exists: down.")]
         for answers, text in cases:
             code, out, _, output, summary = self.run_in_tmp(Stub(answers))
             self.assertEqual(1, code, text)
@@ -540,14 +495,14 @@ class MainTest(unittest.TestCase):
 
     def test_unexpected_errors(self):
         with tempfile.TemporaryDirectory() as tmp:
-            env = env_for(tmp, run_number="x7", run_base=BASE)
+            env = env_for(tmp, run_number="x7")
             code, out, err, output, _ = run_main(env, self.stub())
         self.assertEqual(1, code)
         self.assertTrue(out.startswith("::error::The version script failed: GITHUB_RUN_NUMBER is 'x7'"), out)
         self.assertIn("Traceback", err)
         self.assertIsNone(output)
         with tempfile.TemporaryDirectory() as tmp:
-            env = env_for(tmp, run_base=BASE)
+            env = env_for(tmp)
             del env["GITHUB_SHA"]
             code, out, _, output, _ = run_main(env, self.stub())
         self.assertEqual(1, code)
@@ -555,14 +510,13 @@ class MainTest(unittest.TestCase):
         self.assertIsNone(output)
 
     def test_a_line_break_in_a_value_gives_one_escaped_line(self):
-        for name in ["code_offset", "run_base"]:
+        for name in ["code_offset", "run_offset"]:
             _, out, _, _, _ = self.run_in_tmp(self.stub(), **{name: "1\n::notice::x"})
             self.assertEqual(1, out.count("\n"), name)
             self.assertIn("%0A::notice::x", out)
 
     def test_token_is_never_printed(self):
-        for kwargs in [{}, {"code_offset": "x"}, {"run_offset": "9"}, {"run_base": "x"}, {"run_base": "1"},
-                       {"run_base": ""}]:
+        for kwargs in [{}, {"code_offset": "x"}, {"run_offset": "9"}, {"run_offset": "x"}]:
             _, out, err, output, summary = self.run_in_tmp(self.stub(), **kwargs)
             for text in (out, err, output or "", summary or ""):
                 self.assertNotIn(TOKEN, text)
