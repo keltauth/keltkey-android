@@ -42,11 +42,12 @@ decides what a run does:
    HSM)`, valid 30 years (cloud-hsm-signing M26, kept). No bundle is built or signed, and there is no release link.
 2. (M1, MAY) Its summary shows the reason "no upload certificate is set", the certificate's PEM and its SHA-256 in
    Play Console format.
-3. (M8, MAY) The fix has the two cases of R3.3 with the verb **set** instead of "replace": (1) if a certificate of
-   this key is already registered in Play, set the variable to exactly that certificate (the upload key certificate
-   downloaded from Play Console), not to the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in
-   Play yet, set it to the offered certificate, start the workflow again and upload that bundle: the first upload
-   registers it. The message has no sentence on an upload key reset for an app with another upload key.
+3. (M8, MAY) The fix has the two cases of R3.3 with the verb **set** instead of "replace": (1) if a certificate of this
+   key is already registered in Play, set the variable to exactly that certificate (the upload key certificate
+   downloaded from Play Console), not to the offered one, because a new certificate needs an upload key reset; (2) if
+   nothing is registered in Play yet, set it to the offered certificate, start the workflow again and upload that
+   bundle: the first upload registers it. The message has no sentence on an upload key reset for an app with another
+   upload key.
 4. (M3, SHOULD) The run fails, so it cannot be mistaken for a release.
 
 ## Requirement 3: The wrong-content state

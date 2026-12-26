@@ -234,17 +234,18 @@ code span. Each annotation is one `::error::` line (`command('error', …)` esca
 > The repository variable PLAY_UPLOAD_HSM_CERTIFICATE is empty, so no upload certificate is set: this run built no
 > bundle and created the upload certificate of the HSM key. Set the variable, then start the workflow again. (1) If a
 > certificate of this key is already registered in Play Console, set the variable to exactly that certificate, not to
-> the one this run offers: a new certificate needs an upload key reset. (2) If nothing is registered in Play yet, set it to the offered certificate, start the
-> workflow again and upload that bundle: the first upload registers it. The summary of sign shows the certificate.
-> ‹SEE›
+> the one this run offers: a new certificate needs an upload key reset. (2) If nothing is registered in Play yet, set it
+> to the offered certificate, start the workflow again and upload that bundle: the first upload registers it. The
+> summary of sign shows the certificate. ‹SEE›
 
 **Annotation, wrong content** (‹detail› below):
 
-> PLAY_UPLOAD_HSM_CERTIFICATE has the wrong content: ‹detail›. Nothing was signed. Replace the variable, then start
-> the workflow again. (1) If a certificate of this key is already registered in Play Console, replace the variable
-> with exactly that certificate, not with the one this run offers: a new certificate needs an upload key reset. (2) If nothing is registered in Play yet, replace
-> it with the offered certificate and register that in Play: start the workflow again and upload that bundle, and the
-> first upload registers it. The summary of sign offers the certificate. ‹SEE›
+> PLAY_UPLOAD_HSM_CERTIFICATE has the wrong content: ‹detail›. Nothing was signed. Replace the variable, then start the
+> workflow again. (1) If a certificate of this key is already registered in Play Console, replace the variable with
+> exactly that certificate, not with the one this run offers: a new certificate needs an upload key reset. (2) If
+> nothing is registered in Play yet, replace it with the offered certificate and register that in Play: start the
+> workflow again and upload that bundle, and the first upload registers it. The summary of sign offers the certificate.
+> ‹SEE›
 
 | Case | ‹detail› |
 |---|---|
