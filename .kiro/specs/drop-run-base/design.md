@@ -18,7 +18,7 @@ test, and GitHub Actions YAML. In comments, the first citation of this spec is q
 | M4 | MAY | **The texts of checks 448 and 455 in `TESTS.md` stay as they are.** | — |
 | M5 | MAY | **This change records check 455 as passed**, with the date and time of the run, its branch and commit, and the observed `versionCode` and certificate SHA-256. The entry has no run link, run id or run number, and the expectation text stays as it is. Check 454, whose remainder that run shows, is recorded as passed with it. | — |
 | M6 | MAY | **This change adds check 456**, which the maintainer runs after the merge and after he deletes the variable: a run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main`. Expected: the summary of `version` has the rows *Kind*, *Commit*, *versionCode*, *versionName*, *Tag*, *Date*, *n* and *LOGGING*, `versionCode` is 10000 + the run number (for example 10006 for the next run), n is the run number, `sign` signs, and nothing is uploaded. It shows *Not run yet* until he has run it. | — |
-| M7 | MAY | **The maintainer may delete the runs of `prepare-play-hsm` created on 2026-12-26, with their artifacts.** In his words: "To remove ambiguities of today, I would remove today's runs which will remove their artifacts, too." | — |
+| M7 | MAY | **The maintainer may delete the runs of `prepare-play-hsm` created on 2026-12-26, with their artifacts.** | — |
 
 ## Design tasks
 
