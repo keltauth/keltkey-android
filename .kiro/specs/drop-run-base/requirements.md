@@ -14,7 +14,8 @@ Google Play, Play has seen `versionCode` 10002 at most, and the repository's onl
 - n = the run number − `VERSION_RUN_OFFSET`
 
 The values stay as they are: `PLAY_VERSION_CODE_OFFSET` is 10000 and `VERSION_RUN_OFFSET` is unset. The next run, #6,
-gets `versionCode` 10006 and n 6.
+gets `versionCode` 10006 and n 6. The runs created before the merge computed `versionCode` up to 10015 with the
+run base; runs #13–#15 compute 10013–10015 again, with other version names. Play never received those bundles.
 
 **Terms.** *Run number*: `GITHUB_RUN_NUMBER` of a run of `prepare-play-hsm`. *n*: the last part of the `versionName`
 (`‹date›.‹n›`). *The run base*: the repository variable `PLAY_UPLOAD_HSM_RUN_BASE`.
@@ -28,7 +29,7 @@ gets `versionCode` 10006 and n 6.
 3. (M1, MAY) The summary of the job `version` has no row *Run base*. Its rows *versionCode* and *n*, and the messages
    for an out-of-range `versionCode` or n, name only `PLAY_VERSION_CODE_OFFSET`, `VERSION_RUN_OFFSET` and the run
    number.
-4. (prepare-play M10, M12, M14, kept) Everything else about these two variables stays the same. An unset variable
+4. (prepare-play M10, M12, M14, MUST, kept) Everything else about these two variables stays the same. An unset variable
    counts as 0, without a warning. A set value must be decimal digits only. `versionCode` must be from 1 to
    2100000000, and n must be 1 or more. Each of these failures stops the run before the build, with one error
    annotation and no output.
@@ -39,6 +40,7 @@ gets `versionCode` 10006 and n 6.
 1. (M2, MAY) `PLAY_VERSION_CODE_OFFSET` stays 10000 and `VERSION_RUN_OFFSET` stays unset. Run #6 gets `versionCode`
    10006 and n 6.
 2. (M3, MAY) The maintainer deletes the repository variable `PLAY_UPLOAD_HSM_RUN_BASE` after the merge.
+3. (M7, MAY) The maintainer may delete the runs of `prepare-play-hsm` created before the merge, with their artifacts.
 
 ## Requirement 3: Documentation
 
@@ -47,8 +49,8 @@ gets `versionCode` 10006 and n 6.
    its failure.
 2. (cloud-hsm-cleanup M9, kept) Those texts describe only the current state, with no reference to the run base or to
    any earlier numbering.
-3. `TECHNICAL.md`'s *Specs* table gets a row for `drop-run-base`.
-4. Every `TESTS.md` entry that this change adds or edits states the date and time and the result. It does not link to
+3. (keltkey-docs, kept) `TECHNICAL.md`'s *Specs* table gets a row for `drop-run-base`.
+4. (keltkey-docs, kept) Every `TESTS.md` entry that this change adds or edits states the date and time and the result. It does not link to
    a workflow run and gives no run id or run number.
 
 ## Requirement 4: Checks
@@ -73,8 +75,8 @@ gets `versionCode` 10006 and n 6.
 6. Every other test command of `tests.yml` passes locally where its tool is installed (design §7).
 7. `prepare-play-hsm.yml` parses as YAML. Its step *Compute the version* passes exactly `GITHUB_TOKEN`,
    `PLAY_VERSION_CODE_OFFSET` and `VERSION_RUN_OFFSET` in its `env`.
-8. In `TESTS.md`, check 455 is ✅ with the result of design §6, check 456 exists as ⬜, and the text of 448 is
-   unchanged. The lines that `git diff main... -- TESTS.md` adds contain no `actions/runs/`, no `run #` and no run id
+8. In `TESTS.md`, check 455 is ✅ with the result of design §6, check 456 exists as ⬜, the text of 448 is
+   unchanged, check 454 is unchanged, and the Summary lists 455 among the checks that ran and 456 among those not run. The lines that `git diff main... -- TESTS.md` adds contain no `actions/runs/`, no `run #` and no run id
    (a number of ten or more digits).
 
 ## Out of scope

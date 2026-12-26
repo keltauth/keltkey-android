@@ -18,16 +18,24 @@ test, and GitHub Actions YAML. In comments, the first citation of this spec is q
 | M4 | MAY | **The texts of checks 448 and 455 in `TESTS.md` stay as they are.** | — |
 | M5 | MAY | **This change records check 455 as passed**, with the date and time of the run, its branch and commit, and the observed `versionCode` and certificate SHA-256. The entry has no run link, run id or run number, and the expectation text stays as it is. | — |
 | M6 | MAY | **This change adds check 456**, which the maintainer runs after the merge and after he deletes the variable: a run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main`. Expected: the summary of `version` has no row *Run base*, `versionCode` is 10000 + the run number (for example 10006 for the next run), n is the run number, `sign` signs, and nothing is uploaded. It shows *Not run yet* until he has run it. | — |
-| T1 | — | **`version.py`** as §2. | — |
-| T2 | — | **`version-test.py`** as §3. | — |
-| T3 | — | **`prepare-play-hsm.yml`**: one `env` entry and the comments, as §4. | — |
-| T4 | — | **Documentation** as §5, and `TESTS.md` as §6. | — |
-| T5 | — | **The maintainer's steps** as §8. | — |
+| M7 | MAY | **The maintainer may delete the runs of `prepare-play-hsm` created before the merge, with their artifacts.** | — |
+
+## Design tasks
+
+| # | Task | Section |
+|---|---|---|
+| T1 | **`version.py`** | §2 |
+| T2 | **`version-test.py`** | §3 |
+| T3 | **`prepare-play-hsm.yml`**: one `env` entry and the comments | §4 |
+| T4 | **Documentation**, and `TESTS.md` | §5, §6 |
+| T5 | **The maintainer's steps** | §8 |
 
 These decisions of earlier specs stay in force and are checked strictly: the tag check (prepare-play M5, MUST); the
 MUSTs of prepare-play M12 (an absent `VERSION_RUN_OFFSET` counts as 0 without a warning, a set value that is not a
-number fails, n of 0 or below fails); and the rule that documents other than specs describe only the current state
-(cloud-hsm-cleanup M9).
+number fails, n of 0 or below fails); the MUSTs of prepare-play M10 (an absent `PLAY_VERSION_CODE_OFFSET` counts as 0
+without a warning, a set value that is not a number fails, a `versionCode` of 0 or below fails) and M14 (a number is
+decimal digits only; a `versionCode` above 2100000000 fails); and the rule that documents other than specs describe
+only the current state (cloud-hsm-cleanup M9).
 
 ## 1. Files
 
@@ -68,13 +76,9 @@ changes.
   - It says the two variables count as 0 when empty. Its *Inputs* list names only those two.
   - No docstring mentions the run base, cloud-hsm-signing M22 or T2, or cloud-hsm-cleanup M5.
 
-**Error handling.** No failure is added. The failure "`PLAY_UPLOAD_HSM_RUN_BASE` is not digits" no longer exists,
-because nothing reads the variable. Every remaining failure behaves as before. It is fatal for the run: one
-`::error::` annotation, nothing in `GITHUB_OUTPUT`, exit 1, before the build. The maintainer recovers by fixing the
-variable or starting a new run. This covers an invalid `PLAY_VERSION_CODE_OFFSET` or `VERSION_RUN_OFFSET`, a
-`versionCode` out of range, n of 0 or below, a failed API read and an existing tag. An unexpected exception still
-becomes one annotation, with the traceback on stderr. Validation stays in `version.py`, the only layer that sees the
-values: the job has no other step that reads them.
+**Error handling.** No failure is added. The failure for a `PLAY_UPLOAD_HSM_RUN_BASE` that is not digits goes,
+because nothing reads the variable. Every other failure is unchanged: one `::error::` annotation, nothing in
+`GITHUB_OUTPUT`, exit 1, before the build.
 
 **Edge cases.**
 - A variable `PLAY_UPLOAD_HSM_RUN_BASE` that is still set, even to a value that is not digits, changes nothing. The
@@ -123,6 +127,8 @@ follows. All other tests stay as they are.
   - The token test uses `{}`, `{"code_offset": "x"}`, `{"run_offset": "9"}` and `{"run_offset": "x"}`.
   - These tests go: `test_run_base_absent_or_empty_is_zero`, `test_run_base_100_and_run_3` and
     `test_run_base_not_digits_names_it`.
+  - `MainTest`'s docstring becomes `main() in a temporary directory, with the environment of env_for.`, and
+    `run_in_tmp` no longer sets a default for `run_base`.
 
 The test cannot name the old variable (acceptance criterion 2). It needs no test for it, because the variable no
 longer appears in the workflow or the script, and criteria 2 and 7 check that statically.
@@ -176,7 +182,8 @@ command line for a local release build:", reflowed to the file's line width.
 
 ## 6. `TESTS.md` (M4, M5, M6, T4)
 
-Only checks 455 and 456 change. The text of 448 stays as it is, and so does the expectation text of 455 (M4). The
+Checks 455 and 456 and the Summary paragraph change. The text of 448 stays as it is, and so does the expectation text
+of 455 (M4). Check 454 and its Summary entry stay as they are. The
 results follow `keltkey-docs.md`: a date and time and the observed values, with no run link, run id or run number.
 
 **Check 455** (M5): `⬜` becomes `✅`, and the result *Not run yet (by the maintainer after the merge).* is replaced
@@ -192,6 +199,14 @@ These values come from that run: the bundle check of `build` logged `versionCode
 2026.12.26.15-diagnostic`, `sign` logged the SHA-256 above, the environment `google-play` shows the maintainer's
 approval, the commit `8378296` is the merge of cloud-hsm-cleanup (its `version.py` makes no request for other runs),
 and the tag `diagnostic-2026.12.26.15` does not exist.
+
+**The Summary paragraph** (line 11):
+- "and 442–451, which ran between 2026-12-24 and 2026-12-26 (442 on the pull request, 443–451 by the maintainer, …)"
+  becomes "and 442–451 and 455, which ran between 2026-12-24 and 2026-12-26 (442 on the pull request, 443–451 and 455
+  by the maintainer, …)".
+- "452, 453 and 455 (signing with the Cloud HSM key, not run yet; 453 on the pull request, 452 and 455 by the
+  maintainer after the merge)" becomes "452, 453 and 456 (signing with the Cloud HSM key, not run yet; 453 on the pull
+  request, 452 and 456 by the maintainer after the merge)".
 
 **Check 456** (M6), new, after 455. It does not name the variable, because acceptance criterion 2 allows that name
 only in spec folders:
@@ -236,12 +251,17 @@ What remains for GitHub: the pull request's `tests` job, and the maintainer's ru
 1. Merge the pull request.
 2. Delete the repository variable `PLAY_UPLOAD_HSM_RUN_BASE` (M3). Until then, start no run from a branch that does not
    contain this change. Such a run still adds 10, and its numbers would be repeated by later runs.
-3. Leave `PLAY_VERSION_CODE_OFFSET` (10000) and `VERSION_RUN_OFFSET` (unset) as they are (M2).
-4. Run check 456 and record its result in `TESTS.md` (M6).
+3. Optionally delete the runs of `prepare-play-hsm` created before the merge, with their artifacts (M7). `TESTS.md`
+   links to none of them.
+4. Leave `PLAY_VERSION_CODE_OFFSET` (10000) and `VERSION_RUN_OFFSET` (unset) as they are (M2).
+5. Run check 456 and record its result in `TESTS.md` (M6).
 
-**Why no number repeats.**
+**Why Play and the tags see no repeated number.**
 - Play has seen `versionCode` 10002 at most, and no bundle of `prepare-play-hsm` was uploaded. The next run, #6, gets
-  10006, and every later run gets a higher number.
+  10006, and every later run gets a higher number than Play has seen.
 - The repository's tags are `v0.0.1`, `v0.1.0` and `v2026.12.22.2`. A new tag carries the date of its run, and no run
   can have a date in the past.
 - The tag check (prepare-play M5) still stops a run before the build if its tag exists.
+- The runs created before the merge computed `versionCode` up to 10015 with the run base. Runs #13–#15 compute
+  10013–10015 again, with other version names. Play never received those bundles, so it refuses none of them.
+
