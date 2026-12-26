@@ -23,5 +23,5 @@ this spec, stop, report it to the maintainer and wait.
 - [ ] 7. **Local checks** — acceptance criteria 3–13 and the static checks of design §9.2.
 - [ ] 8. **The pull request** — push the branch and open the pull request into `main` with `gh api
   repos/keltauth/keltkey-android/pulls`; do not approve or merge it. Its body lists the maintainer's steps of design
-  §6 in order (steps 1–3 recorded as done for upstream) and checks 452–455. (R6; acceptance criterion 14)
+  §6 in order (steps 2–3 recorded as done for upstream, step 1 shown by check 455) and checks 452–455. (R6; acceptance criterion 14)
 - [ ] 9. **After the merge** — the maintainer's checks 454, 455 and then 452, with their results in `TESTS.md`.

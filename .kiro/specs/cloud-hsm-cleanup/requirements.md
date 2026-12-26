@@ -17,7 +17,10 @@ only and records the checks of the switch-over.
 
 The maintainer's decisions are M1–M8 in the [design's decision log](design.md#0-decision-log-authority), with the
 strength given there. Everything else in this spec is a proposal (T1–T9 and the text marked *proposal*); the
-maintainer has not confirmed it. No point is left open.
+maintainer has not confirmed it. One point awaits the maintainer's answer at the approval of this spec: T1 (whether
+the texts of the HSM workflow, its action and the action's test call the four settings repository variables and name
+the reason *Other*). The comment on line 1 of `infra/play-signing/outputs.tf` stays as it is, because
+`infra/play-signing/` stays unchanged.
 
 ## Glossary
 
@@ -67,7 +70,7 @@ enforced.
    static check or test that assumes environment variables follow. The documentation gives an order of the move in
    which no run is without the values, and says that in a job with an environment, an environment variable
    overrides a repository variable of the same name.
-4. *Proposal (T1):* every message, input description and summary of the HSM workflow and its action that calls one
+4. *Proposal (T1), awaiting the maintainer's answer:* every message, input description and summary of the HSM workflow and its action that calls one
    of the four HSM settings a variable of the environment calls it a repository variable. Texts about the
    environment as the protected environment of the job `sign` stay.
 
@@ -98,8 +101,8 @@ enforced.
 
 1. (M2, M4, MAY) The maintainer creates the four repository variables, deletes the four environment variables and
    deletes the three keystore secrets. For upstream he stated on 2026-12-26 that the environment's variables and
-   secrets are removed; the spec records these steps as done for upstream, and the documentation keeps their order
-   for forks and later readers.
+   secrets are removed; the spec records these two steps as done for upstream, the repository variables are expected
+   and check 455 shows them, and the documentation keeps the order of all three steps for forks and later readers.
 2. *Proposal (T7):* after the merge, a trial run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` shows the
    same certificate SHA-256 as check 446. The steps and the checks are listed in `TESTS.md` and in the pull request
    body, in the order of design §6.
