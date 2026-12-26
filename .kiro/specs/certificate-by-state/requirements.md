@@ -76,8 +76,8 @@ decides what a run does:
 
 ## Requirement 5: No release without a bundle
 
-1. (M4, SHOULD NOT) A run that creates a certificate offers no release: `release-link` does not run, and no artifact
-   `keltkey-play-‹versionName›` exists.
+1. (M4, SHOULD NOT) A run that creates a certificate offers a release. In such a run `release-link` does not run,
+   and no artifact `keltkey-play-‹versionName›` exists.
 
 ## Requirement 6: Documentation and checks
 
@@ -126,6 +126,7 @@ decides what a run does:
 10. The other tests of `tests.yml` pass locally where their tool is installed (design §10.3), and `actionlint`, if
     available, reports nothing on `prepare-play-hsm.yml` apart from its known message on `$/.github/actions/…`.
 11. The Gradle gate passes: `export ANDROID_HOME=/projects/sandbox/.android-sdk ANDROID_USER_HOME=/projects/sandbox/.android GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID; ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`.
+12. `git grep -nE 'FIND-[0-9]+|threat.?model'` prints nothing.
 
 ## Out of scope
 

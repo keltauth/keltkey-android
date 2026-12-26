@@ -30,8 +30,8 @@ citation of this spec in a comment is qualified (`certificate-by-state M1`).
 | M4 | SHOULD NOT | **A run without a bundle offers a release.** | — |
 | M5 | MUST | **With wrong content, the reason is "wrong content", not an empty variable, and the fix is to replace the variable, not to set it.** | — |
 | M6 | MAY | **Wrong content fails loudly: instead of requiring the variable to be deleted and the run started again, the run creates the certificate and offers it.** | **cloud-hsm-signing T6**, as far as a certificate is created only in certificate mode |
-| M7 | MAY | **The wrong-content fix has two cases:** (1) if a certificate of this key is already registered in Play Console, replace the variable with exactly that certificate (the upload key certificate downloaded from Play Console), not with the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in Play yet, replace the variable with the offered certificate and register that in Play: start the workflow again, and the first upload registers it. The message has no sentence on an upload key reset for an app with another upload key. Case (1) names only the certificate downloaded from Play Console, and the message uses only the verb "replace" (maintainer's corrections after the first draft). | **cloud-hsm-cleanup M9**, as far as the summary that shows a new certificate names no upload key reset and its next steps are to set the variable and start a trial run; **cloud-hsm-signing T16**, as far as the certificate-mode summary's texts |
-| M8 | MAY | **The empty-state fix has the same two cases, with "set" instead of "replace":** (1) if a certificate of this key is already registered in Play, set the variable to exactly that certificate (the upload key certificate downloaded from Play Console), not to the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in Play yet, set the variable to the offered certificate, start the workflow again and upload that bundle: the first upload registers it. The message has no sentence on an upload key reset for an app with another upload key. Case (1) names only the certificate downloaded from Play Console, and the message uses only the verb "set" (maintainer's corrections after the first draft). | **cloud-hsm-cleanup M9**, as far as the summary that shows a new certificate names no upload key reset; **cloud-hsm-signing T16**, as far as the certificate-mode summary's texts |
+| M7 | MAY | **The wrong-content fix has two cases:** (1) if a certificate of this key is already registered in Play Console, replace the variable with exactly that certificate (the upload key certificate downloaded from Play Console), not with the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in Play yet, replace the variable with the offered certificate and register that in Play: start the workflow again, and the first upload registers it. The message has no sentence on an upload key reset for an app with another upload key. Case (1) names only the certificate downloaded from Play Console, and the message uses only the verb "replace". | **cloud-hsm-cleanup M9**, as far as the summary that shows a new certificate names no upload key reset and its next steps are to set the variable and start a trial run; **cloud-hsm-signing T16**, as far as the certificate-mode summary's texts |
+| M8 | MAY | **The empty-state fix has the same two cases, with "set" instead of "replace":** (1) if a certificate of this key is already registered in Play, set the variable to exactly that certificate (the upload key certificate downloaded from Play Console), not to the offered one, because a new certificate needs an upload key reset; (2) if nothing is registered in Play yet, set the variable to the offered certificate, start the workflow again and upload that bundle: the first upload registers it. The message has no sentence on an upload key reset for an app with another upload key. Case (1) names only the certificate downloaded from Play Console, and the message uses only the verb "set". | **cloud-hsm-cleanup M9**, as far as the summary that shows a new certificate names no upload key reset; **cloud-hsm-signing T16**, as far as the certificate-mode summary's texts |
 | M9 | MAY | **`TESTS.md`: checks 446 and 447 are withdrawn** under the existing convention: they keep their numbers and texts, get a note that the input no longer exists, and are listed among the withdrawn checks. **New checks cover the three states:** for upstream the correct state; the empty and the wrong state are optional, with a procedure for the maintainer. | **cloud-hsm-signing T14** and **cloud-hsm-cleanup M7**, as far as checks 446 and 447 are active checks |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
@@ -601,27 +601,3 @@ Not verified:
 | prepare-play M5 (tag check), M10, M12, M14 | `version.py` and its test unchanged (§10.2); `version` runs in the wrong and the correct state | 457 |
 | prepare-play M4 (MUST NOT): the version is not an input | acceptance criterion 2 | — |
 | prepare-play M3, M6: the environment's branches; no job can write | acceptance criterion 8; `environment: google-play` unchanged | 457 |
-
-## 14. Revisions
-
-### Maintainer's corrections after the first draft
-
-1. Case (1) of M7 and M8 names only the upload key certificate downloaded from Play Console; "or the saved PEM" is
-   gone from M7, M8, R2.3, R3.3, the summaries of §5.3, and §6 step 6 no longer asks to keep a copy. The test of
-   §10.1 checks that no text contains "saved".
-2. The empty state uses only "set", the wrong-content state only "replace"; each message names its own verb. No text
-   of this spec says "set, or replace"; §10.1 already checks the verbs.
-
-### Responses to spec review round 1
-
-1. *The text test of §10.1 contradicts the annotations of §5.3*: addressed with option (a). Case (1) of both
-   annotations ends with ": a new certificate needs an upload key reset.", so annotations and summaries each contain
-   "upload key reset" once, in case 1, as M7 and M8 say.
-2. *§6 widens case (2)*: addressed with the review's wording; the wrong-content bullet names case (2) as "if nothing
-   is registered in Play yet", and the variable's bullet ends with "Once Play has registered a certificate, only that
-   certificate is the right one for the variable."
-3. *The decision log does not name every overruled decision*: addressed; T6 names cloud-hsm-cleanup T4 (design
-   §7.1), M9 names cloud-hsm-signing T14 and cloud-hsm-cleanup M7, each with its scope.
-4. *The renderer's signature and cells*: addressed in §5.3, *The renderer*; the Subject and key-version cells of the
-   template are code spans.
-5. *The list of checks that name 446*: addressed in §7 (448–451, 454–456).

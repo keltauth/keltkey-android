@@ -14,7 +14,7 @@ point is not decided by this spec, stop, report it to the maintainer and wait.
   and 8)
 - [ ] 4. **Documentation**: `TECHNICAL.md` per design §6 and `TESTS.md` per §7. (M9, T6; R6; acceptance criteria 5, 6
   and 9)
-- [ ] 5. **Local checks**: design §10.1–§10.3, acceptance criteria 1–11.
+- [ ] 5. **Local checks**: design §10.1–§10.3, acceptance criteria 1–12.
 - [ ] 6. **The pull request**: push the branch and open the pull request into `main` with
   `gh api repos/keltauth/keltkey-android/pulls -f title=… -f body=… -f head=certificate-by-state -f base=main`; do
   not approve or merge it. Its body lists the maintainer's checks of design §12.
