@@ -18,7 +18,7 @@ test, and GitHub Actions YAML. In comments, the first citation of this spec is q
 | M4 | MAY | **The texts of checks 448 and 455 in `TESTS.md` stay as they are.** | — |
 | M5 | MAY | **This change records check 455 as passed**, with the date and time of the run, its branch and commit, and the observed `versionCode` and certificate SHA-256. The entry has no run link, run id or run number, and the expectation text stays as it is. Check 454, whose remainder that run shows, is recorded as passed with it. | — |
 | M6 | MAY | **This change adds check 456**, which the maintainer runs after the merge and after he deletes the variable: a run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main`. Expected: the summary of `version` has the rows *Kind*, *Commit*, *versionCode*, *versionName*, *Tag*, *Date*, *n* and *LOGGING*, `versionCode` is 10000 + the run number (for example 10006 for the next run), n is the run number, `sign` signs, and nothing is uploaded. It shows *Not run yet* until he has run it. | — |
-| M7 | MAY | **The maintainer may delete the runs of `prepare-play-hsm` created before the merge, with their artifacts.** | — |
+| M7 | MAY | **The maintainer may delete the runs of `prepare-play-hsm` created on 2026-12-26, with their artifacts.** In his words: "To remove ambiguities of today, I would remove today's runs which will remove their artifacts, too." | — |
 
 ## Design tasks
 
@@ -77,8 +77,8 @@ changes.
   - No docstring mentions the run base, cloud-hsm-signing M22 or T2, or cloud-hsm-cleanup M5.
 
 **Error handling.** No failure is added. The failure for a `PLAY_UPLOAD_HSM_RUN_BASE` that is not digits goes,
-because nothing reads the variable. Every other failure is unchanged: one `::error::` annotation, nothing in
-`GITHUB_OUTPUT`, exit 1, before the build.
+because nothing reads the variable. Every other failure is unchanged, as in prepare-play design §5: it stops the run
+before the build, with one `::error::` annotation, nothing in `GITHUB_OUTPUT` and exit 1.
 
 **Edge cases.**
 - A variable `PLAY_UPLOAD_HSM_RUN_BASE` that is still set, even to a value that is not digits, changes nothing. The
@@ -109,7 +109,8 @@ follows. All other tests stay as they are.
   - The exact text for `summary("9", diagnostic/a`b, SHA, 10009, 10000, "2027.01.05.7-diagnostic",
     "diagnostic-2027.01.05.7", "2027.01.05", 7, 2)` has no row *Run base*. It contains `| versionCode | 10009
     (PLAY_VERSION_CODE_OFFSET 10000 + run number 9) |` and `| n | 7 (run number 9 − VERSION_RUN_OFFSET 2) |`.
-  - The release-kind test asserts that `Run base` is not in the text.
+  - The release-kind test calls `summary` with the new signature. Its assertions stay as they are, except that the
+    assertion of the row *Run base* goes. The exact text of `test_summary_rows` shows that the row is absent.
 - **`MainTest`** (default run 7, date 2027-01-05):
   - A release with offset 10000 gives `10007`, `2027.01.05.7` and `v2027.01.05.7`. The summary rows are as above, and
     the release-form body ends with `versionCode 10007.`
@@ -265,7 +266,7 @@ What remains for GitHub: the pull request's `tests` job, and the maintainer's ru
 1. Merge the pull request.
 2. Delete the repository variable `PLAY_UPLOAD_HSM_RUN_BASE` (M3). Until then, start no run from a branch that does not
    contain this change. Such a run still adds 10, and its numbers would be repeated by later runs.
-3. Optionally delete the runs of `prepare-play-hsm` created before the merge, with their artifacts (M7). `TESTS.md`
+3. Optionally delete the runs of `prepare-play-hsm` created on 2026-12-26, with their artifacts (M7). `TESTS.md`
    links to none of them.
 4. Leave `PLAY_VERSION_CODE_OFFSET` (10000) and `VERSION_RUN_OFFSET` (unset) as they are (M2).
 5. Run check 456 and record its result in `TESTS.md` (M6).

@@ -6,16 +6,13 @@ Related: [design](design.md) · [tasks](tasks.md) · [spec conventions](../../st
 
 `prepare-play-hsm` adds the repository variable `PLAY_UPLOAD_HSM_RUN_BASE` (upstream 10) to its run number, for
 `versionCode` and for n of the `versionName`. The base kept the workflow's numbers above those of `prepare-play.yml`,
-which cloud-hsm-cleanup deleted. Nothing needs the base any more. No bundle of `prepare-play-hsm` has been uploaded to
-Google Play, Play has seen `versionCode` 10002 at most, and the repository's only tags are `v0.0.1`, `v0.1.0` and
-`v2026.12.22.2`. After this change:
+which cloud-hsm-cleanup deleted. Nothing needs the base any more (design §8 gives the reasons). After this change:
 
 - `versionCode` = `PLAY_VERSION_CODE_OFFSET` + the run number
 - n = the run number − `VERSION_RUN_OFFSET`
 
 The values stay as they are: `PLAY_VERSION_CODE_OFFSET` is 10000 and `VERSION_RUN_OFFSET` is unset. The next run, #6,
-gets `versionCode` 10006 and n 6. The runs created before the merge computed `versionCode` up to 10015 with the
-run base; runs #13–#15 compute 10013–10015 again, with other version names. Play never received those bundles.
+gets `versionCode` 10006 and n 6.
 
 **Terms.** *Run number*: `GITHUB_RUN_NUMBER` of a run of `prepare-play-hsm`. *n*: the last part of the `versionName`
 (`‹date›.‹n›`). *The run base*: the repository variable `PLAY_UPLOAD_HSM_RUN_BASE`.
@@ -31,8 +28,7 @@ run base; runs #13–#15 compute 10013–10015 again, with other version names. 
    number.
 4. (prepare-play M10, M12, M14, MUST, kept) Everything else about these two variables stays the same. An unset variable
    counts as 0, without a warning. A set value must be decimal digits only. `versionCode` must be from 1 to
-   2100000000, and n must be 1 or more. Each of these failures stops the run before the build, with one error
-   annotation and no output.
+   2100000000, and n must be 1 or more.
 5. (prepare-play M5, MUST, kept) Before the build, a run fails when the tag it computed already exists.
 
 ## Requirement 2: The values
@@ -40,7 +36,7 @@ run base; runs #13–#15 compute 10013–10015 again, with other version names. 
 1. (M2, MAY) `PLAY_VERSION_CODE_OFFSET` stays 10000 and `VERSION_RUN_OFFSET` stays unset. Run #6 gets `versionCode`
    10006 and n 6.
 2. (M3, MAY) The maintainer deletes the repository variable `PLAY_UPLOAD_HSM_RUN_BASE` after the merge.
-3. (M7, MAY) The maintainer may delete the runs of `prepare-play-hsm` created before the merge, with their artifacts.
+3. (M7, MAY) The maintainer may delete the runs of `prepare-play-hsm` created on 2026-12-26, with their artifacts.
 
 ## Requirement 3: Documentation
 
@@ -74,7 +70,7 @@ run base; runs #13–#15 compute 10013–10015 again, with other version names. 
 2. `git grep -n PLAY_UPLOAD_HSM_RUN_BASE -- ':!.kiro/specs/'` prints nothing.
 3. `git grep -n -i 'run base' -- ':!.kiro/specs/' ':!TESTS.md'` prints nothing.
 4. `git diff --stat main...` lists no file under `.kiro/specs/` other than `.kiro/specs/drop-run-base/`.
-5. The Gradle gate passes:
+5. The first line of the Gradle gate passes:
    `export ANDROID_HOME=/projects/sandbox/.android-sdk ANDROID_USER_HOME=/projects/sandbox/.android GRADLE_USER_HOME=/projects/sandbox/.gradle; unset APPLICATION_ID; ./gradlew --no-daemon assembleDev testDevDebugUnitTest lintDevDebug`.
 6. The `run:` command of every job of `tests.yml` except `changes`, `play-hsm-version`, `play-signing-infra` and
    `tests` passes locally where its tool is installed (design §7 lists them).
