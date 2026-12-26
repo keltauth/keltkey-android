@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """The version of a Google Play build started by hand (prepare-play M2, M5, M7, M9-M14, T2-T6), for the job version of
-prepare-play-hsm.yml: the version script of that workflow, with the run base (cloud-hsm-signing M22, M23, T2, design
-§5; cloud-hsm-cleanup M5). Citations without a spec name are prepare-play's.
+prepare-play-hsm.yml: the version script of that workflow (cloud-hsm-signing M23; drop-run-base M1). Citations
+without a spec name are prepare-play's.
 
 Usage: python3 .github/workflows/prepare-play-hsm/version.py (no arguments), run from the repository root.
 
 The ref of the run decides the kind (T5): refs/heads/main is a release (LOGGING off), refs/heads/diagnostic/<topic> a
-diagnostic build (LOGGING on); any other ref fails the run. The count is PLAY_UPLOAD_HSM_RUN_BASE + the run number
-(cloud-hsm-signing M22); versionCode is PLAY_VERSION_CODE_OFFSET + the count (M9, M10), n is the count -
-VERSION_RUN_OFFSET (M12). The three variables count as 0 when empty and otherwise must be decimal digits only (M14,
-T6; cloud-hsm-signing T2). The date is the run's created_at in UTC (M11, T3). The versionName is <date>.<n>, with
+diagnostic build (LOGGING on); any other ref fails the run. versionCode is PLAY_VERSION_CODE_OFFSET + the run number
+(M9, M10), n is the run number - VERSION_RUN_OFFSET (M12). The two variables count as 0 when empty and otherwise must
+be decimal digits only (M14, T6). The date is the run's created_at in UTC (M11, T3). The versionName is <date>.<n>, with
 -diagnostic for a diagnostic build, and the tag v<versionName> or diagnostic-<date>.<n> (M13). The run fails when the
 tag already exists (M5, T4).
 
 Inputs (environment): GITHUB_REF, GITHUB_RUN_NUMBER, GITHUB_RUN_ID, GITHUB_API_URL, GITHUB_SERVER_URL,
 GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_TOKEN (the job's token, contents: read and actions: read: the run's creation time and the tag check),
-PLAY_VERSION_CODE_OFFSET, VERSION_RUN_OFFSET, PLAY_UPLOAD_HSM_RUN_BASE (a missing key counts as empty), GITHUB_OUTPUT,
+PLAY_VERSION_CODE_OFFSET, VERSION_RUN_OFFSET (a missing key counts as empty), GITHUB_OUTPUT,
 GITHUB_STEP_SUMMARY.
 
 On success it appends a table to GITHUB_STEP_SUMMARY, then version-code=, version-name=, logging=, tag= and
@@ -69,11 +68,10 @@ def offset(name, value):
     return int(value)
 
 
-def version_code(code_offset, run_base, run_number):
-    """PLAY_VERSION_CODE_OFFSET + PLAY_UPLOAD_HSM_RUN_BASE + the run number (M9; cloud-hsm-signing M22), which must be
-    above 0 and at most Play's limit (M10, M14)."""
-    code = code_offset + run_base + run_number
-    where = f"(PLAY_VERSION_CODE_OFFSET {code_offset} + PLAY_UPLOAD_HSM_RUN_BASE {run_base} + run number {run_number})"
+def version_code(code_offset, run_number):
+    """PLAY_VERSION_CODE_OFFSET + the run number (M9), which must be above 0 and at most Play's limit (M10, M14)."""
+    code = code_offset + run_number
+    where = f"(PLAY_VERSION_CODE_OFFSET {code_offset} + run number {run_number})"
     if code <= 0:
         raise VersionError(f"versionCode {code} {where} is not above 0." + PROCEDURE)
     if code > MAX_VERSION_CODE:
@@ -81,15 +79,12 @@ def version_code(code_offset, run_base, run_number):
     return code
 
 
-def run_n(run_base, run_number, run_offset):
-    """PLAY_UPLOAD_HSM_RUN_BASE + the run number - VERSION_RUN_OFFSET (M12; cloud-hsm-signing M22), which must be 1 or
-    more."""
-    count = run_base + run_number
-    n = count - run_offset
+def run_n(run_number, run_offset):
+    """The run number - VERSION_RUN_OFFSET (M12), which must be 1 or more."""
+    n = run_number - run_offset
     if n <= 0:
-        raise VersionError(f"n is {n} (PLAY_UPLOAD_HSM_RUN_BASE {run_base} + run number {run_number} \u2212 "
-                           f"VERSION_RUN_OFFSET {run_offset}); it must be 1 or more. Set VERSION_RUN_OFFSET below "
-                           f"{count}." + PROCEDURE)
+        raise VersionError(f"n is {n} (run number {run_number} \u2212 VERSION_RUN_OFFSET {run_offset}); it must be 1 "
+                           f"or more. Set VERSION_RUN_OFFSET below {run_number}." + PROCEDURE)
     return n
 
 
@@ -179,22 +174,18 @@ def tag_exists(api_url, repository, tag, token, urlopen):
     raise VersionError(f"Could not read {what}: HTTP {status}.")
 
 
-def summary(run_number, kind, sha, code, code_offset, run_base, version_name, tag, created_at_date, n, run_offset):
-    """The job summary (§5.5), with the run base (cloud-hsm-signing M22, design §5). A backtick in the branch is
-    replaced, as in the release text."""
+def summary(run_number, kind, sha, code, code_offset, version_name, tag, created_at_date, n, run_offset):
+    """The job summary (§5.5). A backtick in the branch is replaced, as in the release text."""
     branch = kind.branch.replace("`", "'")
     shown = "release from main" if kind.name == "release" else f"diagnostic build from `{branch}`"
     lines = [f"### Version of run #{run_number}", "| | |", "|---|---|",
              f"| Kind | {shown} |",
              f"| Commit | `{sha[:7]}` |",
-             f"| Run base | {run_base} (PLAY_UPLOAD_HSM_RUN_BASE) |",
-             f"| versionCode | {code} (PLAY_VERSION_CODE_OFFSET {code_offset} + PLAY_UPLOAD_HSM_RUN_BASE {run_base} + "
-             f"run number {run_number}) |",
+             f"| versionCode | {code} (PLAY_VERSION_CODE_OFFSET {code_offset} + run number {run_number}) |",
              f"| versionName | `{version_name}` |",
              f"| Tag | `{tag}`, created when the release is published from the link of the job release-link |",
              f"| Date | {created_at_date.replace('.', '-')}, the run's creation (UTC) |",
-             f"| n | {n} (PLAY_UPLOAD_HSM_RUN_BASE {run_base} + run number {run_number} \u2212 VERSION_RUN_OFFSET "
-             f"{run_offset}) |",
+             f"| n | {n} (run number {run_number} \u2212 VERSION_RUN_OFFSET {run_offset}) |",
              f"| LOGGING | {kind.logging} |"]
     return "\n".join(lines) + "\n"
 
@@ -209,13 +200,12 @@ def main(env, urlopen):
         run_kind = kind(env["GITHUB_REF"])
         code_offset = offset("PLAY_VERSION_CODE_OFFSET", env.get("PLAY_VERSION_CODE_OFFSET", ""))
         run_offset = offset("VERSION_RUN_OFFSET", env.get("VERSION_RUN_OFFSET", ""))
-        run_base = offset("PLAY_UPLOAD_HSM_RUN_BASE", env.get("PLAY_UPLOAD_HSM_RUN_BASE", ""))
         run_number_text = env["GITHUB_RUN_NUMBER"]
         if re.fullmatch(r"[0-9]+", run_number_text) is None:
             raise ValueError(f"GITHUB_RUN_NUMBER is {run_number_text!r}, not a number")
         run_number = int(run_number_text)
-        code = version_code(code_offset, run_base, run_number)
-        n = run_n(run_base, run_number, run_offset)
+        code = version_code(code_offset, run_number)
+        n = run_n(run_number, run_offset)
         api_url, repository, token = env["GITHUB_API_URL"], env["GITHUB_REPOSITORY"], env["GITHUB_TOKEN"]
         run_id, sha = env["GITHUB_RUN_ID"], env["GITHUB_SHA"]
         date = run_date(run_created_at(api_url, repository, run_id, token, urlopen))
@@ -227,8 +217,7 @@ def main(env, urlopen):
                             code, tag)
         # The output comes last, after every check and the summary, so a failed run never has one.
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
-            file.write(summary(run_number, run_kind, sha, code, code_offset, run_base, version_name, tag, date, n,
-                               run_offset))
+            file.write(summary(run_number, run_kind, sha, code, code_offset, version_name, tag, date, n, run_offset))
         with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
             file.write(f"version-code={code}\nversion-name={version_name}\nlogging={run_kind.logging}\n"
                        f"tag={tag}\nrelease-form={form}\n")

@@ -3,8 +3,8 @@ name: prepare-play-hsm
 # The Google Play build signed with the upload key in Google Cloud HSM (cloud-hsm-signing M1, M4, M8, M21). Started by
 # hand (prepare-play M1): on main a release without logging, on a branch diagnostic/<topic> a diagnostic build with
 # logging (prepare-play M2).
-# The version comes from the run number, the run base and two repository variables, never from an input
-# (prepare-play M4, M9-M14; cloud-hsm-signing M22). Gradle builds the bundle unsigned; only the job sign, in the
+# The version comes from the run number and two repository variables, never from an input
+# (prepare-play M4, M9-M14; drop-run-base M1). Gradle builds the bundle unsigned; only the job sign, in the
 # environment google-play, can sign, and it has no secret: GitHub's OIDC token gives it a federated Google token that
 # only this job of this workflow file may use for the HSM key (cloud-hsm-signing M3, M18). No job can write to the
 # repository (prepare-play M6, M7). With the input certificate only the job sign runs, and it creates the key's upload
@@ -21,8 +21,8 @@ on:
 permissions: {}
 
 jobs:
-  # versionCode, versionName, LOGGING, tag and the release form link of this run (prepare-play M2, M5, M7, M9-M14, T2)
-  # with the run base (cloud-hsm-signing M22, T2). No Gradle, no secret.
+  # versionCode, versionName, LOGGING, tag and the release form link of this run (prepare-play M2, M5, M7, M9-M14, T2).
+  # No Gradle, no secret.
   version:
     if: ${{ !inputs.certificate }}
     runs-on: ubuntu-latest
@@ -41,15 +41,13 @@ jobs:
         with:
           persist-credentials: false
 
-      # An unset variable reaches the script as the empty string, which counts as 0 (prepare-play M10, M12;
-      # cloud-hsm-signing T2).
+      # An unset variable reaches the script as the empty string, which counts as 0 (prepare-play M10, M12).
       - name: Compute the version
         id: version
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PLAY_VERSION_CODE_OFFSET: ${{ vars.PLAY_VERSION_CODE_OFFSET }}
           VERSION_RUN_OFFSET: ${{ vars.VERSION_RUN_OFFSET }}
-          PLAY_UPLOAD_HSM_RUN_BASE: ${{ vars.PLAY_UPLOAD_HSM_RUN_BASE }}
         run: python3 .github/workflows/prepare-play-hsm/version.py
 
   # The unsigned release bundle, (play-release-build M5, M7, T7). No secret.
