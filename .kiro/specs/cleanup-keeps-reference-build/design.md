@@ -70,7 +70,7 @@ cleanup-runs (Run workflow)
     └─ summary: the table; with "keep" also "Skipped: reference builds"
 
 emulator-checks, job plan
-  plan.py ── imports ── reference_builds.py (runs, artifacts_of, missing, suitable, gh_api, NotFound)
+  plan.py ── imports ── reference_builds.py (ARTIFACTS, RUNS, NotFound, artifacts_of, gh_api, missing, runs, suitable; `# noqa: E402`)
 ```
 
 ## 2. Files
@@ -83,7 +83,7 @@ emulator-checks, job plan
 | `.github/workflows/emulator-checks.yml` | the comment at the top names the shared module (§4.3) |
 | `.github/workflows/cleanup-runs.yml` | the dropdown, the sparse checkout, comments (§5) |
 | `.github/workflows/cleanup-runs/cleanup-runs.sh` | the dropdown's three options, the reference builds, the summary (§6) |
-| `.github/workflows/cleanup-runs/cleanup-runs-test.sh` | new: its test with a stub `gh` (§8.2) |
+| `.github/workflows/cleanup-runs/cleanup-runs-test.sh` | new, executable (mode 755, like `cleanup-runs.sh`): its test with a stub `gh` (§8.2) |
 | `.github/workflows/tests.yml` | jobs `reference-builds` and `cleanup-runs` (§7.1) |
 | `.github/workflows/tests/changes.sh` | outputs `reference-builds` and `cleanup-runs`; `emulator-checks` also on the module (§7.2) |
 | `TECHNICAL.md` | §9.1 |
