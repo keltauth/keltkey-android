@@ -350,7 +350,7 @@ function fakeFetch(routes = {}) {
 function setup({ ctl = {}, env = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'sign-bundle-hsm-flow-'));
   const paths = { dir, ws: join(dir, 'ws'), temp: join(dir, 'temp'), tools: join(dir, 'tools'), ctl: join(dir, 'ctl'),
-    summary: join(dir, 'summary'), credentials: join(dir, 'ws', 'gha-creds-1.json') };
+    summary: join(dir, 'summary'), output: join(dir, 'output'), credentials: join(dir, 'ws', 'gha-creds-1.json') };
   for (const folder of [paths.ws, join(paths.ws, 'unsigned'), paths.temp, paths.tools, paths.ctl]) {
     mkdirSync(folder, { recursive: true });
   }
@@ -370,7 +370,7 @@ function setup({ ctl = {}, env = {} } = {}) {
   }
 
   const fullEnv = {
-    PATH: paths.tools, GITHUB_WORKSPACE: paths.ws, GITHUB_STEP_SUMMARY: paths.summary, RUNNER_TEMP: paths.temp,
+    PATH: paths.tools, GITHUB_WORKSPACE: paths.ws, GITHUB_STEP_SUMMARY: paths.summary, GITHUB_OUTPUT: paths.output, RUNNER_TEMP: paths.temp,
     GITHUB_REF_NAME: 'main', GITHUB_SHA: SHA, ACTIONS_RUNTIME_TOKEN: 'runtime',
     GOOGLE_APPLICATION_CREDENTIALS: paths.credentials,
     INPUT_APPLICATION_ID: 'x.y', INPUT_VERSION_CODE: '1020300', INPUT_VERSION_NAME: '1.2.3',
@@ -391,7 +391,7 @@ async function go({ routes, sha256 = ARCHIVE_SHA, before, ...options } = {}) {
   const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null);
   const kmsp11 = join(context.paths.temp, 'kmsp11');
   return { ...context, code, calls, stdout: out.stdoutText(), stderr: out.stderrText(),
-    summary: read(context.paths.summary), args: read(join(context.paths.ctl, 'args.log')),
+    summary: read(context.paths.summary), output: read(context.paths.output), args: read(join(context.paths.ctl, 'args.log')),
     toolEnv: (name) => read(join(context.paths.ctl, `env.${name}`)), kmsp11,
     config: join(kmsp11, 'kms.yaml'), cfg: join(kmsp11, 'pkcs11.cfg'),
     signed: existsSync(join(context.paths.ws, 'signed')), aab: existsSync(join(context.paths.ws, OUTPUT)) };
@@ -419,6 +419,7 @@ test('signing signs with the HSM key and checks', async () => {
   assert.equal(r.stdout, `${DOWNLOADED}sign stdout\nsign stderr\n${VERIFY_OUT}\nverify stderr\nSigned ${OUTPUT}.\n`
     + FP_LINE);
   assert.equal(r.stderr, '');
+  assert.equal(r.output, `certificate-sha256=${FP}\n`);
   assert.equal(r.summary, summary());
   assert.match(r.summary, /\| Signed \| yes, with jarsigner and the Cloud HSM key \(SHA256withRSA, SHA-256\) \|\n$/);
   assert.match(r.summary, /\| HSM key \| `projects\/keltkey-play\/locations\/europe\/keyRings\/play-signing\/cryptoKeys\/upload` \|/);
@@ -550,6 +551,7 @@ async function failing(options, { message, unexpected = false }) {
   assert.equal(r.summary, summary({ signed: notSigned(unexpected ? 'the job failed' : message) }));
   assert.equal(r.signed, false);
   assert.equal(r.aab, false);
+  assert.ok(r.output === null || !/^certificate-sha256=/m.test(r.output), r.output);
   return r;
 }
 
@@ -666,6 +668,15 @@ test('signing reports an exception of the sign phase before the summary', async 
   assert.doesNotMatch(r.args, /^jarsigner /m);
 });
 
+test('signing fails when GITHUB_OUTPUT is unset, and deletes signed/', async () => {
+  const r = await go({ env: { GITHUB_OUTPUT: undefined } });
+  assert.equal(r.code, 1);
+  assert.match(r.stdout, /\n::error::The sign action failed: [^\n]+\nUpload certificate SHA-256 [^\n]+\n$/);
+  assert.ok(r.stderr.length > 0);
+  assert.equal(r.signed, false);
+  assert.equal(r.summary, summary({ signed: notSigned('the job failed') }));
+});
+
 // ---- The empty and the wrong-content state ----
 
 const EMPTY_ENV = { INPUT_CERTIFICATE: '', INPUT_APPLICATION_ID: undefined, INPUT_VERSION_CODE: undefined,
@@ -697,6 +708,7 @@ function checkCreated(r, { state, previous, annotation }) {
   assert.equal(existsSync(r.kmsp11), false);
   assert.equal(r.signed, false);
   assert.equal(r.aab, false);
+  assert.equal(r.output, null);
   return certificate;
 }
 

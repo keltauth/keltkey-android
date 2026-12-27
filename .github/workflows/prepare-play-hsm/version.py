@@ -18,7 +18,7 @@ PLAY_VERSION_CODE_OFFSET, VERSION_RUN_OFFSET (a missing key counts as empty), GI
 GITHUB_STEP_SUMMARY.
 
 On success it appends a table to GITHUB_STEP_SUMMARY, then version-code=, version-name=, logging=, tag= and
-release-form= to GITHUB_OUTPUT and exits 0. On failure it prints one ::error:: line, writes nothing to GITHUB_OUTPUT
+release-form= (with the placeholders for the two SHA-256 values, release-text-hashes T1) to GITHUB_OUTPUT and exits 0. On failure it prints one ::error:: line, writes nothing to GITHUB_OUTPUT
 and exits 1. It never writes a warning. Python 3.8+ standard library only.
 """
 
@@ -37,6 +37,8 @@ MAX_VERSION_CODE = 2100000000
 CREATED_AT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 CREATED_AT_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 DIAGNOSTIC_REF = re.compile(r"refs/heads/diagnostic/([^/]+)")
+BUNDLE_SHA256 = ":bundle-sha256:"
+CERTIFICATE_SHA256 = ":certificate-sha256:"
 PROCEDURE = " See TECHNICAL.md, Release procedure (Google Play)."
 RUN_TIME = "the run's creation time"
 
@@ -108,10 +110,13 @@ def names(kind, date, n):
 
 
 def release_form(server_url, repository, run_id, run_number, kind, sha, version_name, code, tag):
-    """The link to GitHub's release form, filled in (M7, M21)."""
+    """The link to GitHub's release form, filled in (M7, M21; release-text-hashes M2, T1). The two SHA-256 lines hold
+    placeholders, which the job release-link fills in."""
     branch = kind.branch.replace("`", "'")
     body = (f"Prepared by [prepare-play-hsm run #{run_number}]({server_url}/{repository}/actions/runs/{run_id}) "
             f"from `{branch}` at {sha}: versionName `{version_name}`, versionCode {code}.")
+    body += f"\nBundle SHA-256: `{BUNDLE_SHA256}` (as sha256sum and the Play Console's original file show it)"
+    body += f"\nUpload certificate SHA-256: `{CERTIFICATE_SHA256}` (Play Console format)"
     if kind.name == "diagnostic":
         body += "\nA diagnostic build with log messages, for its own testing track only."
     parameters = [("tag", tag), ("target", sha), ("title", tag)]

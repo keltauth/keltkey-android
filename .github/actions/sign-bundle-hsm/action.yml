@@ -30,6 +30,9 @@ inputs:
   AUTH_TOKEN:
     description: The output auth_token of google-github-actions/auth, for the Cloud KMS calls
     required: false
+outputs:
+  certificate-sha256:
+    description: The SHA-256 of PLAY_UPLOAD_HSM_CERTIFICATE in Play Console format, set only after the bundle was signed with it and its only signer checked
 runs:
   using: node24
   main: sign-bundle-hsm.mjs
