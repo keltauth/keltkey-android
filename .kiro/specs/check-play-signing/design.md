@@ -199,7 +199,7 @@ M3).
 | `cloudkms.cryptoKeyVersions.list` | assertion §6.1 |
 | `iam.roles.get` | plan: the two custom roles |
 | `iam.workloadIdentityPools.get` | plan: the two pools; assertion §6.6 |
-| `iam.workloadIdentityPools.getAttestationRules` | plan: the two pools (the provider's read of a pool also lists its attestation rules, §13 item 7) |
+| `iam.workloadIdentityPools.getAttestationRules` | plan: the two pools (the Google provider `hashicorp/google` reads a pool's attestation rules too, §13 item 7) |
 | `iam.workloadIdentityPoolProviders.get` | plan: the two providers |
 | `iam.workloadIdentityPoolProviders.list` | assertion §6.6 |
 | `iam.serviceAccounts.list` | assertion §6.5 |
@@ -207,7 +207,9 @@ M3).
 These are 19 permissions, in this order in `main.tf`, all supported in custom roles (§13 item 2). The rule for the
 role is this list (T3): every permission is a read permission named in it, none is
 `cloudkms.cryptoKeyVersions.useToSign` or a write permission (M3), and a permission joins the list only with the row
-of the plan or the assertion that needs it. `testIamPermissions` needs no permission. The role is bound on the project because the project's policy,
+of the plan or the assertion that needs it. A read permission is one that Google's REST reference requires only
+for methods that return data (`get`, `list`, `getIamPolicy` and other `get*` or `list*` methods) and that allows
+neither `cloudkms.cryptoKeyVersions.useToSign` nor any change. `testIamPermissions` needs no permission. The role is bound on the project because the project's policy,
 its services, its service accounts and the pools exist only at the project level; one binding is simpler to check
 than several bindings on single resources. The bucket gets no binding of its own. Bound on the project,
 `storage.objects.get` lets the check read every object of the project's buckets, and the only bucket is the state
@@ -461,6 +463,8 @@ environment, and stay.
   its permissions (the list of §4.3), that it is optional and changes nothing, that its log shows the project's
   ids, the list of pending changes (addresses and actions, not the plan's diff) and the policies' roles but no
   person's address, and its failures (§7.2) with the fix of each.
+  The sentence on the role reads: "The federated identity has the custom role `playSigningChecker` on the project
+  and nothing else: 19 read permissions (‹the list of §4.3, in its order›)." It names no pattern of endings.
   Running it while an `apply` runs can show changes that the `apply` is making; start it again afterwards.
 
 **`FORKING.md`, the Google Play paragraph:** one sentence: "Optionally, set `PLAY_SIGNING_CHECK_PROVIDER` and
@@ -471,13 +475,13 @@ neither."
 **`TECHNICAL.md`, *Specs*:** `| — | A check of the Google Cloud setup of the Play upload signing | check-play-signing |`.
 
 **`TESTS.md`:** checks 464–470 (§11) after 463. 464–466 are ✅, passed on 2026-12-27 by the maintainer (his
-statement: §9 steps 2–7 done, the trial signing run signed, the full `apply` passed). 467 is ◩: *Partly verified:
+statement: §9 steps 1–7 done, the trial signing run (step 4) signed, the full `apply` (step 6) passed). 467 is ◩: *Partly verified:
 the first run, on 2026-12-27 at 19:34 UTC on `main` at `af3d618`, passed the steps Check the settings, Set up
 OpenTofu and Get the federated Google credentials (so the check pool, its condition and the role's binding work),
 and failed 3 of the 11 checks: `tofu plan` with HTTP 403 because the role lacked
 `iam.workloadIdentityPools.getAttestationRules`, and the key ring's and the key's policy with HTTP 404 because the
 script sent `getIamPolicy` to Cloud KMS as `POST` instead of `GET`; the other eight checks passed. The run after
-the fix is open.* 468–470 stay ⬜. The Summary lists 464–466 among the checks that ran (on 2026-12-27, by the
+the fix is open.* 468–470 stay ⬜; in 470, "18 permissions" becomes "19 permissions". The Summary lists 464–466 among the checks that ran (on 2026-12-27, by the
 maintainer, in Google Cloud and on GitHub), 467 among the partly verified ones (the run after the fix is open)
 and 468–470 among those not run (by the maintainer, after 467). No run link, run id or run number.
 
@@ -709,7 +713,11 @@ Verified on 2026-12-27; items 2, 7 and 8 on 2026-12-28:
    `GET …/providers/‹id›` (`iam.workloadIdentityPoolProviders.get`). The IAM members read the policies with Cloud
    KMS `keyRings.getIamPolicy` (`google/services/kms/iam_kms_key_ring.go`) and Resource Manager
    `projects.getIamPolicy` (`google/services/resourcemanager/iam_project.go`), whose permissions §4.3 holds. No
-   further permission is read for the resources of §4.2.
+   further permission is read for the resources of §4.2. The permission's name is the one Google's HTTP 403 named
+   in the first run of check 467. In that run, the plan read every resource that does not depend on a pool
+   (`data.google_project.this`, the services, the bucket, the key ring, the key, the custom roles, the audit
+   configuration) without an error. The resources that depend on a pool are the providers and the two IAM members,
+   and the source above covers them.
 8. **HTTP methods** (Google's REST references): Cloud KMS `getIamPolicy` of a key ring and of a key is `GET
    https://cloudkms.googleapis.com/v1/{resource}:getIamPolicy` with `options.requestedPolicyVersion` as a query
    parameter, and a `POST` to it answers HTTP 404; Cloud KMS `testIamPermissions`, Resource Manager v1

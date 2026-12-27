@@ -31,8 +31,8 @@ maintainer and wait.
 - [ ] 10. **The role's list and the methods after the first run of 467** — on a branch `fix-check-play-signing` from
   `main`: `iam.workloadIdentityPools.getAttestationRules` in `playSigningChecker` per design §4.3; `check.py` with
   the methods of §6; `check-test.py` with the cases *methods* and *the configuration* of §10.1, the method cases
-  failing before the change of `check.py`; `TECHNICAL.md` (the role's 19 permissions, *Checking the Google Cloud
-  setup*) and `TESTS.md` per design §8, check 470 with the 19 permissions; acceptance criteria 1–3, 5, 8–11. The
+  failing before the change of `check.py`; `TECHNICAL.md` (*Checking the Google Cloud setup*: the sentence on the role
+  of design §8, 19 read permissions and no pattern of endings) and `TESTS.md` per design §8, check 470 with the 19 permissions; acceptance criteria 1–3, 5, 8–11. The
   pull request body lists the maintainer's steps: pull the branch and run `tofu apply` in `infra/play-signing/`
   (the plan shows 1 to change, the role `playSigningChecker`, and nothing else; otherwise answer *no* and report),
   merge, then start `check-play-signing` on `main` again (check 467). (T3, T6; R2.4, R4.5)

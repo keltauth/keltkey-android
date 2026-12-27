@@ -62,7 +62,8 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
    `cloudkms.cryptoKeyVersions.useToSign` and no write permission, and the check never runs `apply`.
 4. *Proposal (T3):* the role holds exactly the read permissions of the explicit list of design §4.3, and the state
    is read with `-lock=false`. Every permission of the role is a read permission from that list; a permission is
-   added to the list only with what needs it.
+   added to the list only with what needs it. A read permission is one that Google's REST reference requires only
+   for methods that return data and that allows neither `cloudkms.cryptoKeyVersions.useToSign` nor any change.
 
 ## Requirement 3: The plan
 
