@@ -5,7 +5,7 @@ name: prepare-play-hsm
 # logging (prepare-play M2).
 # The version comes from the run number and two repository variables, never from an input
 # (prepare-play M4, M9-M14; drop-run-base M1). Gradle builds the bundle unsigned; only the job sign, in the
-# environment google-play, can sign, and it has no secret: GitHub's OIDC token gives it a federated Google token that
+# environment play-signing, can sign, and it has no secret: GitHub's OIDC token gives it a federated Google token that
 # only this job of this workflow file may use for the HSM key (cloud-hsm-signing M3, M18). No job can write to the
 # repository (prepare-play M6, M7). The repository variable PLAY_UPLOAD_HSM_CERTIFICATE decides what a run does
 # (certificate-by-state M1, M2): when it is empty, only the job sign runs, creates the upload certificate of the HSM key
@@ -120,7 +120,7 @@ jobs:
 
   # Signs the bundle with the HSM key when PLAY_UPLOAD_HSM_CERTIFICATE belongs to it; otherwise creates the key's upload
   # certificate and fails (cloud-hsm-signing M4, M26; certificate-by-state M1–M3). The only job with the environment
-  # google-play: GitHub starts it only for a run on main or diagnostic/* (prepare-play M3) and only after the maintainer
+  # play-signing: GitHub starts it only for a run on main or diagnostic/* (prepare-play M3) and only after the maintainer
   # approves it. The only job with id-token: write (cloud-hsm-signing M18), and no secret: google-github-actions/auth
   # exchanges the job's OIDC token for a federated Google token, which Google accepts only for this repository,
   # environment, workflow file and ref (M3, M19). No checkout, no Gradle, no cache and no setup-java; the signing logic
@@ -131,7 +131,7 @@ jobs:
     if: ${{ !cancelled() && (vars.PLAY_UPLOAD_HSM_CERTIFICATE == '' || (needs.version.result == 'success' && needs.build.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: google-play
+    environment: play-signing
     permissions:
       id-token: write                      # the OIDC token for Workload Identity Federation (cloud-hsm-signing M18)
     steps:
