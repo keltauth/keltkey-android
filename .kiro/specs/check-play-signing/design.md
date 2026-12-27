@@ -406,7 +406,7 @@ GitHub masks it too.
 All texts describe the current state only (cloud-hsm-cleanup M9).
 
 **The environment (M14):** every mention of the environment `google-play` in `TECHNICAL.md` and `FORKING.md`
-names `play-signing` instead: in `TECHNICAL.md` the description of `sign`, the team as the environment's required
+names `play-signing` instead: in `TECHNICAL.md` the workflow overview, the description of `sign`, the team as the environment's required
 reviewer, step 1 of the one-time setup (*Create the environment `play-signing`*, with the same rules),
 *Review deployments, tick `play-signing`*, and the bullet on who can sign with the condition's claims; in
 `FORKING.md` the Google Play paragraph. Anchors such as `#release-procedure-google-play` name a section, not the
