@@ -41,6 +41,7 @@ CHECK_PRINCIPAL = f"principalSet://iam.googleapis.com/{POOLS}/github-check/attri
 CHECKER_ROLE = f"projects/{PROJECT}/roles/playSigningChecker"
 TOKEN = "ya29.secret-token-value"
 PERSON = "user:someone@example.com"
+OLD_ENVIRONMENT = "google" + "-play"  # the environment that play-signing replaces
 
 ENV = {
     "GITHUB_REF": "refs/heads/main",
@@ -606,7 +607,7 @@ class AssertionTest(Case):
     def test_signing_condition_names_play_signing(self):
         url = f"{IAM}{POOLS}/play-signing/providers"
         providers = self.body("GET", url)
-        providers["workloadIdentityPoolProviders"][0]["attributeCondition"] = providers["workloadIdentityPoolProviders"][0]["attributeCondition"].replace("play-signing", "google-play")
+        providers["workloadIdentityPoolProviders"][0]["attributeCondition"] = providers["workloadIdentityPoolProviders"][0]["attributeCondition"].replace("play-signing", OLD_ENVIRONMENT)
         self.put("GET", url, providers)
         self.fails("The signing pool `play-signing`", "another attribute condition")
 
@@ -741,7 +742,7 @@ class ConfigurationTest(unittest.TestCase):
     def test_the_signing_condition_names_the_environment_play_signing(self):
         condition = self.condition("signing")
         self.assertIn('assertion.environment == "play-signing"', condition)
-        self.assertNotIn("google-play", self.text)
+        self.assertNotIn(OLD_ENVIRONMENT, self.text)
 
     def test_the_checker_role_only_reads(self):
         body = self.block("google_project_iam_custom_role", "checker")
