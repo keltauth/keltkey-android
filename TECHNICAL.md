@@ -659,13 +659,12 @@ it can show changes that the `apply` is making; start it again afterwards.
 
 **What it does.** The job `check` asks GitHub for an OIDC token. Google exchanges it through the pool `github-check`
 only when the repository id matches and the token's workflow is `check-play-signing.yml` on `main` of this repository.
-The federated identity has the custom role `playSigningChecker` on the project and nothing else: 18 permissions, each
-ending in `.get`, `.list` or `.getIamPolicy` (`resourcemanager.projects.get`, `resourcemanager.projects.getIamPolicy`,
+The federated identity has the custom role `playSigningChecker` on the project and nothing else: 19 read permissions (`resourcemanager.projects.get`, `resourcemanager.projects.getIamPolicy`,
 `serviceusage.services.get`, `serviceusage.services.list`, `storage.buckets.get`, `storage.objects.get`,
 `storage.objects.list`, `cloudkms.keyRings.get`, `cloudkms.keyRings.getIamPolicy`, `cloudkms.cryptoKeys.get`,
 `cloudkms.cryptoKeys.list`, `cloudkms.cryptoKeys.getIamPolicy`, `cloudkms.cryptoKeyVersions.list`, `iam.roles.get`,
-`iam.workloadIdentityPools.get`, `iam.workloadIdentityPoolProviders.get`, `iam.workloadIdentityPoolProviders.list` and
-`iam.serviceAccounts.list`). It can read the state object, so `tofu plan` works; the plan runs with `-lock=false` and
+`iam.workloadIdentityPools.get`, `iam.workloadIdentityPools.getAttestationRules`, `iam.workloadIdentityPoolProviders.get`,
+`iam.workloadIdentityPoolProviders.list` and `iam.serviceAccounts.list`). It can read the state object, so `tofu plan` works; the plan runs with `-lock=false` and
 the check never runs `apply`. Every row below runs, whatever another row returned, so one run lists every reason.
 
 | Row of the job summary | What it checks |
