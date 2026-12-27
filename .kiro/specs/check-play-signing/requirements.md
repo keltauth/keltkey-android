@@ -47,6 +47,7 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
 4. (M10, MAY) Every failed check fails the run, with the reasons in the job summary. Nothing else is notified.
 5. (M5, MAY) The log and the summary show the values the check needs (project id and number, pool and provider
    names, key ring and key) unmasked, and nothing more; in particular no e-mail address of a person and no token.
+   The plan's diff stays out of the log; the log lists the pending changes by address and action (design §5.3).
 6. *Proposal (T1):* the job follows the workflow rules: `permissions: {}` at the top, the job only `contents: read`
    and `id-token: write`, every `uses:` pinned to a full commit SHA, no `${{` inside `run:`, `timeout-minutes` set.
 
@@ -138,6 +139,9 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
    change; `sign` stays the only job of
    `prepare-play-hsm.yml` with `id-token: write`. The job `check` has it too (M7, which overrules cloud-hsm-signing
    M18 as far as `sign` was the only such job of the repository).
+4. (prepare-play M3, play-release-build M6, MUST, kept for `play-signing`, M14) The environment `play-signing` has
+   the deployment branches `main` and `diagnostic/*` and the required reviewer `keltkey-maintainers`, and the job
+   `sign` of `prepare-play-hsm.yml` is the only job that names it (design §0, §12).
 
 ## Acceptance criteria
 

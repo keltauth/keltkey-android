@@ -24,7 +24,7 @@ maintainer and wait.
 - [ ] 8. **The pull request** — push the branch and open the pull request into `main` with
   `gh api repos/keltauth/keltkey-android/pulls -f title=… -f body=… -f head=check-play-signing -f base=main`; do
   not approve or merge it. Its body lists the maintainer's steps of design §9 in order (the first release with the
-  HSM key before; the environment `play-signing`; the targeted `apply` from the branch; the trial run; the
-  variable and the merge, with no release on `main` between them; the `apply` that removes the old pool; deleting
+  HSM key before; the environment `play-signing`; the targeted `apply` from the branch; the variable and
+  the trial run; the merge right after it, with no release on `main` between the variable and the merge; the `apply` that removes the old pool; deleting
   `google-play`; the check) and checks 464–470. (M12, M15; acceptance criterion 12)
 - [ ] 9. **After the merge** — the maintainer's checks 466–470, with their results in `TESTS.md`.
