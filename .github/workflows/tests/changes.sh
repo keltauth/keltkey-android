@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
 # verification-in-build-apk M8, T10; emulator-checks M21;
-# emulator-checks-split T5; codeql-kotlin-hold T4; cloud-hsm-signing T13; cloud-hsm-cleanup T3) and writes
+# emulator-checks-split T5; cleanup-keeps-reference-build T5; codeql-kotlin-hold T4; cloud-hsm-signing T13; cloud-hsm-cleanup T3) and writes
 # sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push, verification-canary,
-# build-system-change, reviewed-versions, emulator-checks,
+# build-system-change, reviewed-versions, emulator-checks, reference-builds, cleanup-runs,
 # codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm and play-signing-infra, each
 # true|false, to GITHUB_OUTPUT.
 #
@@ -134,12 +134,24 @@ fi
 # emulator-checks: the scripts that need no device (emulator-checks M21), and the groups' steps, which plan-test.py
 # checks against the parts table (emulator-checks-split T5).
 emulator_checks=$all
-if grep -qE '\.github/workflows/emulator-checks/((plan|report)(-test)?|g[1-9])\.py$' <<< "$paths"; then
+if grep -qE '\.github/workflows/emulator-checks/((plan|report)(-test)?|g[1-9])\.py$|\.github/scripts/reference_builds\.py$' <<< "$paths"; then
   emulator_checks=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nemulator-checks=%s\ncodeql-kotlin-hold=%s\nplay-hsm-version=%s\nplay-hsm-bundle-check=%s\nsign-bundle-hsm=%s\nplay-signing-infra=%s\n' \
+# reference-builds: its test also checks that plan.py imports the shared definition.
+reference_builds=$all
+if grep -qE '\.github/scripts/(reference_builds|reference-builds-test)\.py$|\.github/workflows/emulator-checks/plan\.py$' <<< "$paths"; then
+  reference_builds=true
+fi
+
+# cleanup-runs: its test also reads the workflow's options.
+cleanup_runs=$all
+if grep -qE '\.github/workflows/cleanup-runs(\.yml$|/)' <<< "$paths"; then
+  cleanup_runs=true
+fi
+
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nemulator-checks=%s\nreference-builds=%s\ncleanup-runs=%s\ncodeql-kotlin-hold=%s\nplay-hsm-version=%s\nplay-hsm-bundle-check=%s\nsign-bundle-hsm=%s\nplay-signing-infra=%s\n' \
   "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
   "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" \
-  "$emulator_checks" "$codeql_kotlin_hold" \
+  "$emulator_checks" "$reference_builds" "$cleanup_runs" "$codeql_kotlin_hold" \
   "$play_hsm_version" "$play_hsm_bundle_check" "$sign_bundle_hsm" "$play_signing_infra" | tee -a "$GITHUB_OUTPUT"

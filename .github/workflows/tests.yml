@@ -32,6 +32,8 @@ jobs:
       build-system-change: ${{ steps.changes.outputs.build-system-change }}
       reviewed-versions: ${{ steps.changes.outputs.reviewed-versions }}
       emulator-checks: ${{ steps.changes.outputs.emulator-checks }}
+      reference-builds: ${{ steps.changes.outputs.reference-builds }}
+      cleanup-runs: ${{ steps.changes.outputs.cleanup-runs }}
       codeql-kotlin-hold: ${{ steps.changes.outputs.codeql-kotlin-hold }}
       play-hsm-version: ${{ steps.changes.outputs.play-hsm-version }}
       play-hsm-bundle-check: ${{ steps.changes.outputs.play-hsm-bundle-check }}
@@ -291,6 +293,38 @@ jobs:
       - name: Test the plan and the report
         run: python3 .github/workflows/emulator-checks/plan-test.py && python3 .github/workflows/emulator-checks/report-test.py
 
+  # The test of the shared definition of a suitable build-apk run (cleanup-keeps-reference-build M2, T5).
+  reference-builds:
+    needs: changes
+    if: needs.changes.outputs.reference-builds == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the reference builds
+        run: python3 .github/scripts/reference-builds-test.py
+
+  # The test of cleanup-runs.sh with a stub gh (cleanup-keeps-reference-build T5).
+  cleanup-runs:
+    needs: changes
+    if: needs.changes.outputs.cleanup-runs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test cleanup-runs
+        run: .github/workflows/cleanup-runs/cleanup-runs-test.sh
+
   # The Kotlin hold check's test (codeql-kotlin-hold T4).
   codeql-kotlin-hold:
     needs: changes
@@ -312,7 +346,7 @@ jobs:
   tests:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
       verification-canary, build-system-change, reviewed-versions,
-      emulator-checks, codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm, play-signing-infra]
+      emulator-checks, reference-builds, cleanup-runs, codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm, play-signing-infra]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

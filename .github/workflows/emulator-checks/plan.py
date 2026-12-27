@@ -12,9 +12,11 @@ REPOSITORY (owner/name), GH_TOKEN (the job's token, actions: read), GITHUB_REF_N
 BUILD_RUN is a build-apk run number, 164 or #164 (emulator-checks-run-number M1), or empty: then the newest suitable
 run on the suite's branch (M2). Suitable is a successful manual (workflow_dispatch) build-apk run with the artifacts of
 D, N, R and I (emulator-checks T3) and the test apps' artifact keltkey-test-apps (emulator-checks-split M1), none
-expired; build-apk's runs are listed newest first (T1). It refuses (R1.3) when BUILD_RUN is neither, when no group or no
-API level is ticked, when the number names no successful manual build-apk run of this repository or one that lacks an
-artifact, and when the suite's branch has no suitable run. The summary names the run's number, branch and commit.
+expired; build-apk's runs are listed newest first (T1). The definition and the run listing are in
+.github/scripts/reference_builds.py, shared with cleanup-runs (cleanup-keeps-reference-build M2). It refuses (R1.3)
+when BUILD_RUN is neither, when no group or no API level is ticked, when the number names no successful manual
+build-apk run of this repository or one that lacks an artifact, and when the suite's branch has no suitable run. The
+summary names the run's number, branch and commit.
 build_differs lists the build files of M3 whose contents differ between the run's commit and the suite's commit
 ("unknown" when a commit cannot be read), for the report's warning.
 
@@ -32,9 +34,10 @@ import os
 import re
 import sys
 import traceback
-import urllib.error
-import urllib.parse
-import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from reference_builds import ARTIFACTS, RUNS, NotFound, artifacts_of, gh_api, missing, runs, suitable  # noqa: E402
 
 # The groups of design §3 with their start-form descriptions, in their order (M12).
 GROUPS = {
@@ -67,12 +70,6 @@ PARTS = {
     "G8": [("", None, None, {34: 11, 37: 20})],
     "G9": [("a", 1, 5, {37: 19}), ("b", 6, 10, {37: 30})],
 }
-# build-apk's successful manual runs, newest first (emulator-checks-run-number T1).
-RUNS = "actions/workflows/build-apk.yml/runs?event=workflow_dispatch&status=success&per_page=100"
-# D, N, R and I (requirements glossary; T3: R needs FAKERELEASE ticked, N NOLOG, I INSECURE) and the test apps
-# (emulator-checks-split M1: TEST_APPS ticked).
-ARTIFACTS = ("keltkey-dev-logging-apk", "keltkey-dev-nolog-apk", "keltkey-fakerelease-apk", "keltkey-dev-insecure-apk",
-             "keltkey-test-apps")
 RUN_NUMBER = re.compile(r"#?([0-9]+)")
 # The build files of emulator-checks-run-number M3, as the report names them; a folder ends with "/".
 BUILD_FILES = ("app/", "gradle/", "build.gradle.kts", "settings.gradle.kts", "gradle.properties")
@@ -80,10 +77,6 @@ BUILD_FILES = ("app/", "gradle/", "build.gradle.kts", "settings.gradle.kts", "gr
 
 class Refusal(Exception):
     """A reason not to start the emulator jobs, for the run's annotation."""
-
-
-class NotFound(Exception):
-    """The API answered 404."""
 
 
 def parse_inputs(env):
@@ -126,29 +119,6 @@ def steps_of(group, part):
     raise ValueError(f"{group}{part} is not a job of the parts table (plan.PARTS)")
 
 
-def missing(artifacts):
-    """The artifacts of ARTIFACTS that artifacts, the API's artifact list of a run, lacks, an expired one marked."""
-    present = {a.get("name") for a in artifacts if not a.get("expired")}
-    expired = {a.get("name") for a in artifacts if a.get("expired")}
-    return [f"{name} (expired)" if name in expired else name for name in ARTIFACTS if name not in present]
-
-
-def runs(fetch, repository, branch=None):
-    """build-apk's successful manual runs, newest first, all pages; only those on branch when it is given."""
-    query = RUNS + (f"&branch={urllib.parse.quote(branch, safe='')}" if branch is not None else "")
-    page = 1
-    while True:
-        batch = fetch(f"repos/{repository}/{query}&page={page}").get("workflow_runs", [])
-        yield from batch
-        if len(batch) < 100:
-            return
-        page += 1
-
-
-def artifacts_of(fetch, repository, run):
-    return fetch(f"repos/{repository}/actions/runs/{run.get('id')}/artifacts?per_page=100").get("artifacts", [])
-
-
 def find_run(fetch, repository, number, branch):
     """The build-apk run with this number, or for None the newest suitable run on branch (emulator-checks-run-number
     M1, M2, T1), as id, number, branch and commit; a Refusal naming the number or the branch."""
@@ -161,8 +131,7 @@ def find_run(fetch, repository, number, branch):
             raise Refusal(f"build-apk run #{number} lacks {', '.join(lacks)}. Start build-apk with NOLOG, INSECURE, "
                           f"FAKERELEASE and TEST_APPS ticked and use that run.")
     else:
-        run = next((r for r in runs(fetch, repository, branch) if not missing(artifacts_of(fetch, repository, r))),
-                   None)
+        run = next((r for r in runs(fetch, repository, branch) if suitable(fetch, repository, r)), None)
         if run is None:
             raise Refusal(f"No suitable build-apk run on branch {branch}. A suitable run is a successful manual run of "
                           f"build-apk with NOLOG, INSECURE, FAKERELEASE and TEST_APPS ticked whose artifacts have not "
@@ -183,22 +152,6 @@ def differs(fetch, repository, build_sha, suite_sha):
     except NotFound:
         return None
     return [name for name in BUILD_FILES if tops[0].get(name.rstrip("/")) != tops[1].get(name.rstrip("/"))]
-
-
-def gh_api(api_url, token):
-    """A GET of the GitHub REST API that returns the parsed JSON; NotFound on 404."""
-    def fetch(path):
-        request = urllib.request.Request(f"{api_url}/{path}", headers={
-            "Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}",
-            "X-GitHub-Api-Version": "2022-11-28"})
-        try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                return json.load(response)
-        except urllib.error.HTTPError as error:
-            if error.code == 404:
-                raise NotFound(path) from None
-            raise
-    return fetch
 
 
 def summary(build, url, jobs, newest):
