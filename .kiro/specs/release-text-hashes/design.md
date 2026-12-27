@@ -19,6 +19,20 @@ A MUST or MUST NOT is checked strictly; §9 says how.
 | M2 | MAY | **The release text and the summary:** after the line *Prepared by …*, a line ``Bundle SHA-256: `‹hex›` (as sha256sum and the Play Console's original file show it)`` and a line ``Upload certificate SHA-256: `‹AA:BB:…›` (Play Console format)``; for a diagnostic build, the line *A diagnostic build with log messages, for its own testing track only.* follows them. The bundle's file name is not in the release text. The summary's table of `release-link` gets a row *Upload certificate SHA-256 (Play Console format)*. | **prepare-play M21**, as far as the release text names only the run, the branch, the commit and the version; **prepare-play T7**, as far as the table of `release-link` holds the run, the commit, the `versionName`, the `versionCode`, the file name and the SHA-256 only |
 | M3 | MUST, MUST NOT | **`release-link` MUST keep `permissions: {}` and MUST NOT run repository code;** it uses only the pinned `actions/download-artifact`, coreutils and Bash. | — |
 
+How each decision was asked and answered:
+
+- M1. Asked: "Should the certificate SHA-256 be an output of the job `sign` (the certificate it signed with and checked
+  as the bundle's only signer), rather than the hash of the DER of `PLAY_UPLOAD_HSM_CERTIFICATE` in `release-link`?"
+  Answer: "yes". A confirmed "should" gives MAY.
+- M2. Asked: "I write the release text and the summary row as proposed" (the wording of §3 and the new row of §5).
+  Answer: "yes". A confirmed "I do X" gives MAY.
+- M3. Asked: "`release-link` MUST keep `permissions: {}` and MUST NOT run repository code; it uses only the pinned
+  `actions/download-artifact`, coreutils and Bash?" Answer: "yes". The maintainer's MUST and MUST NOT keep their
+  strength.
+
+Under M3, `release-link` adds the two values to the link in Bash: T1 places the two lines with placeholders in the
+link that `version.py` builds, and §5 gives the exact Bash that checks and fills in the placeholders.
+
 ### Proposals (technical decisions, not confirmed by the maintainer)
 
 | # | Decision | Overrules | Where |
@@ -27,7 +41,7 @@ A MUST or MUST NOT is checked strictly; §9 says how.
 | T2 | **The action `sign-bundle-hsm` gets an output `certificate-sha256`,** written only after the bundle was signed and its signer checked; the job `sign` passes it on as a job output. | — | §4 |
 | T3 | **`release-link` checks both values and both placeholders before it writes anything;** any failed check fails the job with one annotation and no link. | — | §5 |
 | T4 | **Messages** as §5 and §6. | — | §5, §6 |
-| T5 | **Tests** as §8. | — | §8 |
+| T5 | **Tests** as §8, including the required local dry run of §8.3. | — | §8 |
 | T6 | **Documentation and manual checks** as §7: `TESTS.md` checks 471 and 472. | — | §7 |
 
 ## 1. Overview
@@ -103,18 +117,26 @@ outputs:
     description: The SHA-256 of PLAY_UPLOAD_HSM_CERTIFICATE in Play Console format, set only after the bundle was signed with it and its only signer checked
 ```
 
-In `run()` of `sign-bundle-hsm.mjs`, after `await signBundle(...)` returned and before `row.passed = true`, the action
-appends `certificate-sha256=${row.fingerprint}\n` to `env.GITHUB_OUTPUT` with `appendFileSync`. `row.fingerprint` is
-`X509Certificate.fingerprint256` of `PLAY_UPLOAD_HSM_CERTIFICATE`, the value `signBundle` already compared with the
-key store's certificate and the bundle's signer, and the value of the summary row *Upload certificate SHA-256 (Play
-Console format)*. Node.js gives it as 32 upper-case hex pairs separated by `:`.
+In `signBundle` of `sign-bundle-hsm.mjs`, after the last signer check (step 7, *Exactly one signing certificate, the
+configured one*) and before `row.signed` is set, the action appends `certificate-sha256=${row.fingerprint}\n` to
+`env.GITHUB_OUTPUT` with `appendFileSync`:
+
+```js
+appendFileSync(env.GITHUB_OUTPUT, `certificate-sha256=${row.fingerprint}\n`);   // release-text-hashes M1, T2
+row.signed = 'yes, with jarsigner and the Cloud HSM key (SHA256withRSA, SHA-256)';
+```
+
+`row.fingerprint` is `X509Certificate.fingerprint256` of `PLAY_UPLOAD_HSM_CERTIFICATE`, the value `signBundle` has
+just compared with the key store's certificate and the bundle's only signer, and the value of the summary row *Upload
+certificate SHA-256 (Play Console format)*. Node.js gives it as 32 upper-case hex pairs separated by `:`.
 
 Nothing is written to `GITHUB_OUTPUT` on any other path: not when a certificate is created (that path throws before
 the sign phase), not when signing or a check fails. If the write itself fails (for example `GITHUB_OUTPUT` unset),
-the exception reaches the existing `catch` as a non-`Failure`: the action prints `::error::The sign action failed:
-‹message›`, logs the stack to stderr, deletes `signed/` in `finally` because `row.passed` is still false, and returns
-1. Nothing is uploaded and `release-link` does not run. This is fatal for the run; a new run is the remedy, as for
-every failure of `sign`.
+the exception reaches the existing `catch` of `run()` as a non-`Failure`: the action prints `::error::The sign action
+failed: ‹message›`, logs the stack to stderr, deletes `signed/` in `finally` because `row.passed` is still false, and
+returns 1. Because `row.signed` is still empty, the summary row *Signed* shows `— (not signed: the job failed)`.
+Nothing is uploaded and `release-link` does not run. This is fatal for the run; a new run is the remedy, as for every
+failure of `sign`.
 
 **The workflow.** The step *Sign and check* gets `id: sign`; the job `sign` gets
 
@@ -141,8 +163,25 @@ exit 1, before anything is written to `GITHUB_STEP_SUMMARY`:
 | 3 | `sha256sum` gives `^[0-9a-f]{64}$` (unchanged) | `Could not compute the SHA-256 of ‹file›` (unchanged) |
 | 4 | `CERTIFICATE_SHA256` matches `^([0-9A-F]{2}:){31}[0-9A-F]{2}$` | `The job sign gave no upload certificate SHA-256 in Play Console format.` |
 | 5 | `RELEASE_FORM` contains `%3Abundle-sha256%3A` exactly once and `%3Acertificate-sha256%3A` exactly once | `The release link of the job version does not hold the SHA-256 placeholders exactly once.` |
-| 6 | replace the first placeholder by the bundle's SHA-256, the second by `CERTIFICATE_SHA256` with every `:` written as `%3A` | — |
+| 6 | replace the first placeholder by the bundle's SHA-256, the second by `CERTIFICATE_SHA256` with every `:` written as `%3A`, in the form given below | — |
+| 6a | the replaced link holds neither placeholder and holds the bundle's SHA-256 | `Could not fill the SHA-256 values into the release link.` |
 | 7 | append the summary: as today, with the replaced link and a new last table row `\| Upload certificate SHA-256 (Play Console format) \| \`‹AA:BB:…›\` \|` | — |
+
+Checks 5, 6 and 6a are written in this form. Each pattern is a quoted variable expansion (`"$bundle_p"`), because in
+Bash a pattern that starts with `%` is anchored at the end of the string, and both a literal `%3A…` pattern and an
+unquoted `$p` match nothing, which would leave the placeholders in the link without an error:
+
+```bash
+bundle_p='%3Abundle-sha256%3A'; cert_p='%3Acertificate-sha256%3A'   # version.py BUNDLE_SHA256 / CERTIFICATE_SHA256, encoded
+once() { local rest=${RELEASE_FORM#*"$1"}; [[ "$rest" != "$RELEASE_FORM" && "$rest" != *"$1"* ]]; }
+once "$bundle_p" && once "$cert_p" || { echo "::error::The release link of the job version does not hold the SHA-256 placeholders exactly once."; exit 1; }
+link=${RELEASE_FORM/"$bundle_p"/$sum}
+link=${link/"$cert_p"/${CERTIFICATE_SHA256//:/%3A}}
+[[ "$link" != *"$bundle_p"* && "$link" != *"$cert_p"* && "$link" == *"$sum"* ]] || { echo "::error::Could not fill the SHA-256 values into the release link."; exit 1; }
+```
+
+With `patsub_replacement` (on by default in Bash 5.2), a `&` in a replacement would stand for the match. The inserted
+values hold only `[0-9a-f]`, `[0-9A-F]` and `%3A` after checks 3 and 4, so no `&` can occur.
 
 Annotation 4 does not echo the value: it comes from another job and is not trusted to be printable. A missing output
 (empty string) fails at 4. The inserted values contain only `[0-9a-f]`, `[0-9A-F]` and `%3A`, so the link stays a
@@ -235,14 +274,27 @@ The test environment gets `GITHUB_OUTPUT` pointing to a file in the test's tempo
 - Every failing sign-phase case (for example the key store with another certificate, a failed `jarsigner`, another
   signer in the bundle) and the certificate-creating cases (empty, wrong, malformed variable): the file is missing or
   holds no `certificate-sha256=` line.
-- `GITHUB_OUTPUT` unset in a run that would sign: exit 1, `::error::The sign action failed: …`, `signed/` removed.
+- `GITHUB_OUTPUT` unset in a run that would sign: exit 1, `::error::The sign action failed: …`, `signed/` removed,
+  and the summary's row *Signed* begins with `— (not signed`.
 
 ### 8.3 The workflow (static and manual)
 
-`release-link`'s Bash is inline in the workflow and runs only on GitHub, so it is checked by `actionlint` in
-`tests.yml` and by checks 471 and 472. The patterns and the replacement are small enough to review directly; a local
-dry run of the step with a sample link and values is part of the implementation's own verification, not a committed
-test.
+`release-link`'s Bash is inline in the workflow and runs only on GitHub. No workflow of the repository runs
+`actionlint`; the implementer runs it locally if it is available, and it reports nothing new on
+`prepare-play-hsm.yml`.
+
+**Local dry run (required, R5.4).** The implementer runs the `run:` script of the step *Write the release link*
+locally in Bash, with `GITHUB_STEP_SUMMARY` pointing to a temporary file and these fixed inputs:
+
+| Input | Expected result |
+|---|---|
+| `RELEASE_FORM` from `version.py` for a release, a sample `signed/‹name›.aab`, a valid `CERTIFICATE_SHA256` | exit 0; the link in the summary parses with `urllib.parse.parse_qs` to the §3 body with both values filled in; the summary's last row holds the certificate value |
+| the same for a diagnostic build | as above, with the diagnostic line last and `prerelease=1` |
+| `CERTIFICATE_SHA256` empty | exit 1, one `::error::` (annotation 4), the summary file empty |
+| `CERTIFICATE_SHA256` of the wrong format (lower case, or 31 pairs) | exit 1, one `::error::` (annotation 4), the summary file empty |
+| `RELEASE_FORM` without a placeholder, or with one twice | exit 1, one `::error::` (annotation 5), the summary file empty |
+
+The pull request's description records the outcome of each row. Checks 471 and 472 test the step on GitHub.
 
 ## 9. How the MUST and MUST NOT are checked
 
@@ -250,3 +302,13 @@ test.
 |---|---|
 | M3, `permissions: {}` | review of the diff: the job `release-link` keeps `permissions: {}` and the workflow's top-level `permissions: {}` |
 | M3, no repository code | review of the diff: `release-link` has no `actions/checkout`, no `uses: ./…` or `$/…`, and its `run:` calls no file of the repository; its only `uses:` is the pinned `actions/download-artifact` |
+
+## 10. Responses to the spec review
+
+| Finding | Response |
+|---|---|
+| The placeholder replacement in Bash was unspecified | Addressed: §5 gives the exact Bash with quoted patterns, and the new check 6a fails the job if a placeholder remains |
+| `actionlint` is not run by any workflow | Addressed: R5.3 runs `actionlint` locally, if available; R5.4 and §8.3 require a local dry run with fixed inputs, its outcome recorded in the pull request |
+| The summary of `sign` could say "signed" after a failed output write | Addressed: §4 writes the output inside `signBundle` before `row.signed` is set; §8.2 asserts the row *Signed* |
+| *Out of scope* conflicted with the new output | Addressed: the item names the output `certificate-sha256` as the job `sign`'s only change |
+| The origin of M1–M3 was not recorded | Addressed: §0 records each question with its RFC 2119 word and the maintainer's answer |

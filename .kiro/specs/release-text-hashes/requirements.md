@@ -68,7 +68,10 @@ given there. Everything else is a proposal (T1–T6). No point is left open.
    two new lines in place.
 2. The test of the action `.github/actions/sign-bundle-hsm` covers that the certificate's SHA-256 is handed on after
    a signed bundle only, and not after a failure or a created certificate.
-3. The checks of the pull request pass: the Gradle gate, the workflow-script tests of `tests.yml` and `actionlint`.
+3. The checks of the pull request pass: the Gradle gate and the workflow-script tests of `tests.yml`. `actionlint`, if
+   available, reports nothing new on `prepare-play-hsm.yml`.
+4. Before the pull request is opened, the step *Write the release link* of `release-link` has been run locally with
+   fixed inputs (design §8.3), and the pull request's description records the outcome.
 
 ## Requirement 6: Documentation
 
@@ -83,5 +86,6 @@ given there. Everything else is a proposal (T1–T6). No point is left open.
 ## Out of scope
 
 - Checking the values automatically against Play Console or Play's API.
-- Any change to the job `sign`'s signing, its summary or the certificate handling.
+- Any change to how the job `sign` signs, checks or creates certificates, or to its summary. Its only change is the
+  output `certificate-sha256`.
 - The release text of builds other than those of `prepare-play-hsm.yml`.
