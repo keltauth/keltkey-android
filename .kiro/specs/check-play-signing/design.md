@@ -38,10 +38,10 @@ strictly; §12 says how.
 |---|---|---|---|
 | T1 | **The workflow** `check-play-signing.yml`: one job `check`, steps as §5.1. | — | §5 |
 | T2 | **Names:** pool `play-signing` and `github-check`, provider `github-actions` in each, role `playSigningChecker`, repository variables `PLAY_SIGNING_CHECK_PROVIDER` and `PLAY_SIGNING_STATE_BUCKET`, the resource addresses of §4.2. | — | §4 |
-| T3 | **The role's permissions** as §4.3, bound once on the project. | — | §4.3 |
+| T3 | **The role's permissions** as §4.3, bound once on the project. Every permission is a read permission from the explicit list of §4.3; the rule is the list, not a pattern of endings, because the Google provider reads a pool's attestation rules with `iam.workloadIdentityPools.getAttestationRules`, a read permission that ends in no `.get`, `.list` or `.getIamPolicy`. | — | §4.3 |
 | T4 | **The principal** of the binding: the check pool's `principalSet` of the repository id. | — | §4.2 |
 | T5 | **The plan's inputs** derived from the repository variables and the run's repository (§5.2); the state bucket's location read from the bucket. | — | §5.2 |
-| T6 | **The assertions** as §6, among them the check's own rights by `testIamPermissions`; every assertion runs. | — | §6 |
+| T6 | **The assertions** as §6, each REST call with the HTTP method Google documents for it, among them the check's own rights by `testIamPermissions`; every assertion runs. | — | §6 |
 | T7 | **The job summary and the messages** as §7. | — | §7 |
 | T8 | **The script** `check.py` (Python 3 standard library) with the subcommands `settings` and `check`, and its test `check-test.py`. | — | §5, §10 |
 | T10 | **Documentation** as §8. | — | §8 |
@@ -63,8 +63,8 @@ of `prepare-play-hsm.yml` is the only job that names it.
 
 cloud-hsm-signing M3 is kept for every principal that can use the key: only the signing provider's tokens reach a
 principal with a right on the key ring or the key. The check provider (M7) issues tokens whose principal has only
-`playSigningChecker` on the project, whose only `cloudkms.*` permissions end in `.get`, `.list` or
-`.getIamPolicy`, so it can neither sign with the key nor change it (M3 of this spec). M3's sentence "Google
+`playSigningChecker` on the project, whose permissions are only the read permissions listed in §4.3 (its
+`cloudkms.*` permissions are `get`, `list` and `getIamPolicy` ones), so it can neither sign with the key nor change it (M3 of this spec). M3's sentence "Google
 Cloud accepts a token only when … the environment … match", applied to every principal the
 configuration binds, is read in this sense, with the environment `play-signing` (M14): the check's tokens are
 accepted, but cannot use the key.
@@ -85,8 +85,7 @@ check (no environment; contents: read, id-token: write)
 
 The check exchanges the job's OIDC token through a pool of its own. The signing role is bound to a principal of
 the signing pool, which names that pool, so no token of the check pool can ever fall under it, whatever the check
-provider maps. The check's own role, bound on the project, holds only `get`, `list` and `getIamPolicy`
-permissions.
+provider maps. The check's own role, bound on the project, holds only the read permissions listed in §4.3.
 
 **Technology stack (locked).** GitHub Actions YAML; Python 3.8+ standard library (`json`, `os`, `re`, `subprocess`,
 `sys`, `urllib`, `pathlib`) for `check.py` and `check-test.py` (`unittest`); OpenTofu 1.13.13 with the provider
@@ -200,12 +199,17 @@ M3).
 | `cloudkms.cryptoKeyVersions.list` | assertion §6.1 |
 | `iam.roles.get` | plan: the two custom roles |
 | `iam.workloadIdentityPools.get` | plan: the two pools; assertion §6.6 |
+| `iam.workloadIdentityPools.getAttestationRules` | plan: the two pools (the Google provider `hashicorp/google` reads a pool's attestation rules too, §13 item 7) |
 | `iam.workloadIdentityPoolProviders.get` | plan: the two providers |
 | `iam.workloadIdentityPoolProviders.list` | assertion §6.6 |
 | `iam.serviceAccounts.list` | assertion §6.5 |
 
-These are 18 permissions, each ending in `.get`, `.list` or `.getIamPolicy`, all supported in custom roles (§13
-item 2). `testIamPermissions` needs no permission. The role is bound on the project because the project's policy,
+These are 19 permissions, in this order in `main.tf`, all supported in custom roles (§13 item 2). The rule for the
+role is this list (T3): every permission is a read permission named in it, none is
+`cloudkms.cryptoKeyVersions.useToSign` or a write permission (M3), and a permission joins the list only with the row
+of the plan or the assertion that needs it. A read permission is one that Google's REST reference requires only
+for methods that return data (`get`, `list`, `getIamPolicy` and other `get*` or `list*` methods) and that allows
+neither `cloudkms.cryptoKeyVersions.useToSign` nor any change. `testIamPermissions` needs no permission. The role is bound on the project because the project's policy,
 its services, its service accounts and the pools exist only at the project level; one binding is simpler to check
 than several bindings on single resources. The bucket gets no binding of its own. Bound on the project,
 `storage.objects.get` lets the check read every object of the project's buckets, and the only bucket is the state
@@ -312,8 +316,12 @@ there is no HTTP call and no `tofu` call.
 ## 6. The assertions (M4, T6)
 
 Each assertion is one function that returns a list of reasons (empty when it passed). Every one runs, whatever the
-plan or another assertion returned. All calls are `GET` (or the read-only `POST` methods `getIamPolicy` and
-`testIamPermissions`) with `Authorization: Bearer ‹AUTH_TOKEN›`, a timeout of 30 s and no retry; list calls follow
+plan or another assertion returned. Each call uses the HTTP method of Google's REST reference: `GET`, without a
+body, for every `get` and `list` call and for Cloud KMS `getIamPolicy` (`GET
+/v1/{resource}:getIamPolicy?options.requestedPolicyVersion=3`); `POST` only for Resource Manager's `getIamPolicy`
+(item 4) and for the three `testIamPermissions` calls (item 9), which are read-only. The bucket's location (§5.2)
+and the project number (below) are `GET` calls too. Every call has
+`Authorization: Bearer ‹AUTH_TOKEN›`, a timeout of 30 s and no retry; list calls follow
 `nextPageToken` up to 20 pages, and a 21st page is a reason of that row, `more than 20 pages`. `‹kr›` is
 `KEY_RING`, `‹k›` is `‹kr›/cryptoKeys/‹key›`, `‹p›` is
 `projects/‹number›/locations/global/workloadIdentityPools`.
@@ -324,10 +332,10 @@ plan or another assertion returned. All calls are `GET` (or the read-only `POST`
    `protectionLevel` `HSM`, the algorithm above, no `importJob` and an `attestation`; every other version is in
    state `DISABLED`, `DESTROY_SCHEDULED` or `DESTROYED`, and each of them also has `protectionLevel` `HSM` and no
    `importJob`.
-2. **The key ring's policy.** `POST cloudkms/v1/‹kr›:getIamPolicy?options.requestedPolicyVersion=3`: exactly one
+2. **The key ring's policy.** `GET cloudkms/v1/‹kr›:getIamPolicy?options.requestedPolicyVersion=3`: exactly one
    binding, role `projects/‹project_id›/roles/playUploadSigner`, members exactly
    `principalSet://iam.googleapis.com/‹p›/‹pool_id›/attribute.repository_id/‹id›`, no `condition`.
-3. **The key's policy.** `POST cloudkms/v1/‹k›:getIamPolicy?…=3`: no `bindings`.
+3. **The key's policy.** `GET cloudkms/v1/‹k›:getIamPolicy?options.requestedPolicyVersion=3`: no `bindings`.
 4. **The project's policy.** `POST cloudresourcemanager/v1/projects/‹project_id›:getIamPolicy` with
    `{"options":{"requestedPolicyVersion":3}}`. No binding has a `condition`. Every member of every binding is one of:
    - in the binding of `roles/owner`, a `user:` member, and there is exactly one such member;
@@ -455,6 +463,8 @@ environment, and stay.
   its permissions (the list of §4.3), that it is optional and changes nothing, that its log shows the project's
   ids, the list of pending changes (addresses and actions, not the plan's diff) and the policies' roles but no
   person's address, and its failures (§7.2) with the fix of each.
+  The sentence on the role reads: "The federated identity has the custom role `playSigningChecker` on the project
+  and nothing else: 19 read permissions (‹the list of §4.3, in its order›)." It names no pattern of endings.
   Running it while an `apply` runs can show changes that the `apply` is making; start it again afterwards.
 
 **`FORKING.md`, the Google Play paragraph:** one sentence: "Optionally, set `PLAY_SIGNING_CHECK_PROVIDER` and
@@ -464,9 +474,16 @@ neither."
 
 **`TECHNICAL.md`, *Specs*:** `| — | A check of the Google Cloud setup of the Play upload signing | check-play-signing |`.
 
-**`TESTS.md`:** checks 464–470 (§11) as ⬜ after 463, and in the Summary "464–470 (the check of the Google Cloud
-setup, not run yet; by the maintainer, 464–465 before the merge, 466–470 after it)". No run link, run id or run
-number.
+**`TESTS.md`:** checks 464–470 (§11) after 463. 464–466 are ✅, passed on 2026-12-27 by the maintainer (his
+statement: §9 steps 1–7 done, the trial signing run (step 4) signed, the full `apply` (step 6) passed). 467 is ◩: *Partly verified:
+the first run, on 2026-12-27 at 19:34 UTC on `main` at `af3d618`, passed the steps Check the settings, Set up
+OpenTofu and Get the federated Google credentials (so the check pool, its condition and the role's binding work),
+and failed 3 of the 11 checks: `tofu plan` with HTTP 403 because the role lacked
+`iam.workloadIdentityPools.getAttestationRules`, and the key ring's and the key's policy with HTTP 404 because the
+script sent `getIamPolicy` to Cloud KMS as `POST` instead of `GET`; the other eight checks passed. The run after
+the fix is open.* 468–470 stay ⬜; in 470, "18 permissions" becomes "19 permissions". The Summary lists 464–466 among the checks that ran (on 2026-12-27, by the
+maintainer, in Google Cloud and on GitHub), 467 among the partly verified ones (the run after the fix is open)
+and 468–470 among those not run (by the maintainer, after 467). No run link, run id or run number.
 
 `README.md` does not change.
 
@@ -572,6 +589,10 @@ plan JSON for `show -json`. Cases:
   `allowedAudiences`, a deleted pool; a second key; a granted permission in
   `testIamPermissions`; HTTP 404 for the key's `getIamPolicy` and for `testIamPermissions` on the key (each fails
   its row); a 21st page of a list; an HTTP 403 and a network error in one assertion while the others still run.
+- *methods*: the fake answers only the method §6 gives for each URL and answers HTTP 404 for any other method, as
+  Google does; a passing run asserts the method of every recorded call: `GET` without a body for the two Cloud KMS
+  `getIamPolicy` calls and for every `get` and `list` call, `POST` for Resource Manager's `getIamPolicy` and the
+  three `testIamPermissions` calls. Rows *The key ring's policy* and *The key's policy* pass only with `GET`.
 - *plan without `tofu`*: `tofu` not on `PATH` fails the plan row with its reason; the assertions still run.
 - *summary*: all passed (no annotation, exit 0); some failed (rows, list, one annotation, exit 1); escaping of `|`,
   backticks, `<` and line breaks; no `user:` address in the output; the 300-character cut; `auth` failed and `auth`
@@ -579,7 +600,8 @@ plan JSON for `show -json`. Cases:
 - *the configuration* (reads the repository's `infra/play-signing/main.tf`): the two condition `format()` strings
   and the two attribute mappings equal the constants of §6.8; the signing condition holds
   `assertion.environment == "play-signing"` and no `google-play`; the role `playSigningChecker` has exactly the
-  permissions of §4.3, each ending in `.get`, `.list` or `.getIamPolicy`, none `useToSign`; the role `playUploadSigner`
+  permissions of §4.3, each once, compared as a set with a constant list in the test that is §4.3's table (no
+  pattern of endings), none `useToSign` and none in the script's lists of §6.9; the role `playUploadSigner`
   is bound only by `google_kms_key_ring_iam_member.signing`; the check pool's principal set is bound only by
   `google_project_iam_member.checker`.
 
@@ -635,7 +657,7 @@ checks 464–470.
      §7.2, and requests no token.
 470. ⬜ **The check cannot sign** — the row *The check's own rights* of 467 passed, and the owner's
      `gcloud projects get-iam-policy` shows `playSigningChecker` only for the principal set of `github-check`, and
-     `gcloud iam roles describe playSigningChecker --project ‹project_id›` lists exactly the 18 permissions of
+     `gcloud iam roles describe playSigningChecker --project ‹project_id›` lists exactly the 19 permissions of
      §4.3.
 
 ## 12. Invariants, MUSTs and how each is checked
@@ -644,7 +666,7 @@ checks 464–470.
 |---|---|---|---|---|
 | M3: the check cannot sign or change | the configuration: the role's permissions and its one binding; the workflow: no `apply` | Google enforces the role wherever the token is used; the workflow file alone cannot widen it | acceptance criteria 3 and 4; §10.1 *the configuration* | 467 (row *own rights*), 470 |
 | M9: no window in which a second provider can sign (only the old and the new signing provider, never the check provider); a signing path works throughout | the order of §9 and the resource addresses of §4.2 | the addresses make a create-only first `apply` possible | §10.1 (the signing role bound only by the signing pool's binding); the addresses in `main.tf` | 464 (0 to destroy), 465 (signs), 466 (3 to destroy, exactly the old) |
-| cloud-hsm-signing M3 (read as in §0, with M14): of all GitHub jobs only `sign` in `play-signing` can sign; the check's tokens cannot use the key | Google Cloud: the signing provider's condition (only the environment's name changed), the key ring's one binding and the check role's permissions | as before; the check principal's only right comes from its role | the signing provider's condition in `main.tf` is byte for byte the one on `main` with `google-play` replaced by `play-signing`; one binding of `playUploadSigner`; no `google_service_account`; the only other IAM resources are `google_project_iam_member.checker` with `playSigningChecker` and the audit configuration; the check principal's only role is `playSigningChecker`, and that role has no `cloudkms.*` permission except ones ending in `.get`, `.list` and `.getIamPolicy` (§10.1 *the configuration*) | 466, 467, 470 |
+| cloud-hsm-signing M3 (read as in §0, with M14): of all GitHub jobs only `sign` in `play-signing` can sign; the check's tokens cannot use the key | Google Cloud: the signing provider's condition (only the environment's name changed), the key ring's one binding and the check role's permissions | as before; the check principal's only right comes from its role | the signing provider's condition in `main.tf` is byte for byte the one on `main` with `google-play` replaced by `play-signing`; one binding of `playUploadSigner`; no `google_service_account`; the only other IAM resources are `google_project_iam_member.checker` with `playSigningChecker` and the audit configuration; the check principal's only role is `playSigningChecker`, and that role has exactly the read permissions listed in §4.3, none `useToSign` (§10.1 *the configuration*) | 466, 467, 470 |
 | M13: the check can read the state object | the configuration: `storage.objects.get` and `storage.objects.list` in `playSigningChecker`, bound on the project | the state bucket has no binding of its own | acceptance criterion 3 (§4.3's list) | 467 (the plan row passes) |
 | prepare-play M3 and play-release-build M6 (kept for `play-signing`, M14): deployment branches `main` and `diagnostic/*`, required reviewer `keltkey-maintainers`, only `sign` of `prepare-play-hsm.yml` names the environment | GitHub's environment `play-signing` (the maintainer) | GitHub enforces the environment's rules for every job that names it | acceptance criterion 7; no workflow except `prepare-play-hsm.yml`'s `sign` has `environment: play-signing` | 464 |
 | cloud-hsm-signing M1: HSM key, not exportable | Cloud KMS, the configuration (unchanged) | as before | the key's resource unchanged | 467 (row *The HSM key*) |
@@ -655,14 +677,15 @@ checks 464–470.
 
 ## 13. Facts (T12)
 
-Verified while writing this spec (2026-12-27):
+Verified on 2026-12-27; items 2, 7 and 8 on 2026-12-28:
 
 1. **Direct federation** (Google's *Identity federation: products and limitations*): Cloud Key Management Service,
    Identity and Access Management and Resource Manager: GA, "Google Cloud API: No known limitations" (Resource
    Manager: only the Organizations API is unsupported, which the check does not call). Cloud Storage: GA, "supported
    only for uniform bucket-level access buckets", which the state bucket is. Service Usage belongs to *Service
    Infrastructure*, Preview, whose only listed API limitation concerns creating a managed service.
-2. **Custom roles:** all 18 permissions of §4.3 are `SUPPORTED` in Google's *Custom roles permissions support*.
+2. **Custom roles:** all 19 permissions of §4.3 are `SUPPORTED` in Google's *Custom roles permissions support*,
+   `iam.workloadIdentityPools.getAttestationRules` among them.
 3. **Protection:** in `main.tf` only the key and the state bucket have `prevent_destroy`; the pool and the provider
    have no `lifecycle` block.
 4. **Deleted pools** (*Manage workload identity pools and providers*; REST `workloadIdentityPools.delete`): a
@@ -682,12 +705,29 @@ Verified while writing this spec (2026-12-27):
    granted no role on the project. A user-managed service account's address is
    `‹account-id›@‹its project›.iam.gserviceaccount.com`, so a pattern such as `service-‹number›@‹any›` can be
    matched by an account of another project; §6.4 therefore admits only the two exact addresses.
+7. **What the provider reads** (`hashicorp/google` 8.12.0, the version of the lock file; its source
+   `google/services/iambeta/resource_iam_workload_identity_pool.go` and `…_provider.go`): reading
+   `google_iam_workload_identity_pool` sends `GET …/workloadIdentityPools/‹id›` and then `GET
+   …/workloadIdentityPools/‹id›:listAttestationRules`, which Google refuses without
+   `iam.workloadIdentityPools.getAttestationRules`; reading `google_iam_workload_identity_pool_provider` sends only
+   `GET …/providers/‹id›` (`iam.workloadIdentityPoolProviders.get`). The IAM members read the policies with Cloud
+   KMS `keyRings.getIamPolicy` (`google/services/kms/iam_kms_key_ring.go`) and Resource Manager
+   `projects.getIamPolicy` (`google/services/resourcemanager/iam_project.go`), whose permissions §4.3 holds. No
+   further permission is read for the resources of §4.2. The permission's name is the one Google's HTTP 403 named
+   in the first run of check 467. In that run, the plan read every resource that does not depend on a pool
+   (`data.google_project.this`, the services, the bucket, the key ring, the key, the custom roles, the audit
+   configuration) without an error. The resources that depend on a pool are the providers and the two IAM members,
+   and the source above covers them.
+8. **HTTP methods** (Google's REST references): Cloud KMS `getIamPolicy` of a key ring and of a key is `GET
+   https://cloudkms.googleapis.com/v1/{resource}:getIamPolicy` with `options.requestedPolicyVersion` as a query
+   parameter, and a `POST` to it answers HTTP 404; Cloud KMS `testIamPermissions`, Resource Manager v1
+   `projects.getIamPolicy` and `projects.testIamPermissions` are `POST`; every `get` and `list` method of §6 is `GET`.
 
 To verify by the implementation: that `tofu validate` passes offline with the provider from a filesystem mirror and
 the committed lock file, as for cloud-hsm-signing (its §14).
 
 To verify by the maintainer at check 467: that the federated token works for each API of §6 and for the provider
-and the backend in `plan`, and that the 18 permissions suffice. If the plan or an API refuses for a missing
+and the backend in `plan`, and that the 19 permissions suffice. If the plan or an API refuses for a missing
 permission or a missing quota project, or the row *The project's policy* names a Google service agent that §6.4
 does not list, the check fails with Google's message or that reason; the fix is a follow-up change of the
 role or the provider configuration, decided by the maintainer.

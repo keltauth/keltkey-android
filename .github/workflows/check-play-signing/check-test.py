@@ -62,6 +62,30 @@ CRM = "https://cloudresourcemanager.googleapis.com/v1/projects/"
 IAM = "https://iam.googleapis.com/v1/"
 
 
+# The read permissions of playSigningChecker (design §4.3): the rule is this list, not a pattern of endings.
+CHECKER_PERMISSIONS = {
+    "resourcemanager.projects.get",
+    "resourcemanager.projects.getIamPolicy",
+    "serviceusage.services.get",
+    "serviceusage.services.list",
+    "storage.buckets.get",
+    "storage.objects.get",
+    "storage.objects.list",
+    "cloudkms.keyRings.get",
+    "cloudkms.keyRings.getIamPolicy",
+    "cloudkms.cryptoKeys.get",
+    "cloudkms.cryptoKeys.list",
+    "cloudkms.cryptoKeys.getIamPolicy",
+    "cloudkms.cryptoKeyVersions.list",
+    "iam.roles.get",
+    "iam.workloadIdentityPools.get",
+    "iam.workloadIdentityPools.getAttestationRules",
+    "iam.workloadIdentityPoolProviders.get",
+    "iam.workloadIdentityPoolProviders.list",
+    "iam.serviceAccounts.list",
+}
+
+
 def provider(name, pool, condition, mapping):
     return {
         "name": f"{POOLS}/{pool}/providers/{name}",
@@ -98,11 +122,11 @@ def healthy():
             },
         ),
         ("GET", f"{KMS}{KEY_RING}/cryptoKeys"): (200, {"cryptoKeys": [{"name": KEY}]}),
-        ("POST", f"{KMS}{KEY_RING}:getIamPolicy?options.requestedPolicyVersion=3"): (
+        ("GET", f"{KMS}{KEY_RING}:getIamPolicy?options.requestedPolicyVersion=3"): (
             200,
             {"bindings": [{"role": f"projects/{PROJECT}/roles/playUploadSigner", "members": [SIGNING_PRINCIPAL]}]},
         ),
-        ("POST", f"{KMS}{KEY}:getIamPolicy?options.requestedPolicyVersion=3"): (200, {"etag": "x"}),
+        ("GET", f"{KMS}{KEY}:getIamPolicy?options.requestedPolicyVersion=3"): (200, {"etag": "x"}),
         ("POST", f"{CRM}{PROJECT}:getIamPolicy"): (
             200,
             {
@@ -494,17 +518,17 @@ class AssertionTest(Case):
             ([{"role": role, "members": [CHECK_PRINCIPAL]}], "other members:"),
             ([], "0 bindings, not one"),
         ):
-            self.put("POST", url, {"bindings": bindings})
+            self.put("GET", url, {"bindings": bindings})
             summary = self.fails("The key ring's policy", text)
             self.assertNotIn("someone@example.com", summary)
             self.assertNotIn("team@example.com", summary)
 
     def test_the_key_policy(self):
         url = f"{KMS}{KEY}:getIamPolicy?options.requestedPolicyVersion=3"
-        self.put("POST", url, {"bindings": [{"role": "roles/cloudkms.admin", "members": [PERSON]}]})
+        self.put("GET", url, {"bindings": [{"role": "roles/cloudkms.admin", "members": [PERSON]}]})
         summary = self.fails("The key's policy", "binding for roles/cloudkms.admin (user)")
         self.assertNotIn("someone@example.com", summary)
-        self.put("POST", url, {}, status=404)
+        self.put("GET", url, {}, status=404)
         self.fails("The key's policy", "failed with HTTP 404")
 
     def test_the_project_policy(self):
@@ -669,6 +693,34 @@ class AssertionTest(Case):
             self.assertNotIn(TOKEN, url)
 
 
+class MethodsTest(Case):
+    """Each REST call uses the HTTP method of Google's REST reference (design §6); the fake answers 404 to any other."""
+
+    def test_every_call_has_its_documented_method(self):
+        code, out, err, summary = self.run_main()
+        self.assertEqual(code, 0, summary + out + err)
+        sent = {(method, url): body for method, url, _token, body in self.calls}
+        for resource in (KEY_RING, KEY):
+            self.assertIn(("GET", f"{KMS}{resource}:getIamPolicy?options.requestedPolicyVersion=3"), sent)
+            self.assertIsNone(sent[("GET", f"{KMS}{resource}:getIamPolicy?options.requestedPolicyVersion=3")])
+            self.assertNotIn(("POST", f"{KMS}{resource}:getIamPolicy?options.requestedPolicyVersion=3"), sent)
+        post = {url for method, url in sent if method == "POST"}
+        self.assertEqual(post, {f"{CRM}{PROJECT}:getIamPolicy", f"{KMS}{KEY}:testIamPermissions", f"{KMS}{KEY_RING}:testIamPermissions", f"{CRM}{PROJECT}:testIamPermissions"})
+        for method, url in sent:
+            if method == "GET":
+                self.assertFalse(url.endswith(("testIamPermissions",)), url)
+                self.assertIsNone(sent[(method, url)])
+
+    def test_the_key_ring_and_key_rows_pass_only_with_get(self):
+        for resource in (KEY_RING, KEY):
+            url = f"{KMS}{resource}:getIamPolicy?options.requestedPolicyVersion=3"
+            self.answers[("POST", url)] = self.answers.pop(("GET", url))
+        code, _out, _err, summary = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("failed with HTTP 404", self.row(summary, "The key ring's policy"))
+        self.assertIn("failed with HTTP 404", self.row(summary, "The key's policy"))
+
+
 class SummaryTest(Case):
     def test_failure_summary_has_rows_list_and_one_annotation(self):
         self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": "a|b`c<d>\ne@x.com"}]})
@@ -747,11 +799,10 @@ class ConfigurationTest(unittest.TestCase):
     def test_the_checker_role_only_reads(self):
         body = self.block("google_project_iam_custom_role", "checker")
         permissions = re.findall(r'^\s+"([A-Za-z.]+)",$', body, re.M)
-        self.assertEqual(len(permissions), 18)
-        self.assertEqual(len(set(permissions)), 18)
-        for permission in permissions:
-            self.assertRegex(permission, r"\.(get|list|getIamPolicy)$")
-            self.assertNotEqual(permission, "cloudkms.cryptoKeyVersions.useToSign")
+        self.assertEqual(len(permissions), 19)
+        self.assertEqual(len(set(permissions)), 19)
+        self.assertEqual(set(permissions), CHECKER_PERMISSIONS)
+        self.assertNotIn("cloudkms.cryptoKeyVersions.useToSign", permissions)
         self.assertIn('role_id = "playSigningChecker"', body)
         for permission in permissions:
             self.assertNotIn(permission, check.KEY_FORBIDDEN + check.KEY_RING_FORBIDDEN + check.PROJECT_FORBIDDEN)

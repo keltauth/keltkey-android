@@ -192,6 +192,7 @@ resource "google_project_iam_custom_role" "checker" {
     "cloudkms.cryptoKeyVersions.list",
     "iam.roles.get",
     "iam.workloadIdentityPools.get",
+    "iam.workloadIdentityPools.getAttestationRules",
     "iam.workloadIdentityPoolProviders.get",
     "iam.workloadIdentityPoolProviders.list",
     "iam.serviceAccounts.list",

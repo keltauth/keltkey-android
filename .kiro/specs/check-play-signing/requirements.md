@@ -60,8 +60,10 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
 2. (M7, MAY) The check's read-only role is bound to a principal of the check pool only.
 3. (M3, MUST NOT) The check's identity has no right to sign and no right to change anything: its role holds no
    `cloudkms.cryptoKeyVersions.useToSign` and no write permission, and the check never runs `apply`.
-4. *Proposal (T3):* the role holds exactly the read permissions of design §4.3, and the state is read with
-   `-lock=false`.
+4. *Proposal (T3):* the role holds exactly the read permissions of the explicit list of design §4.3, and the state
+   is read with `-lock=false`. Every permission of the role is a read permission from that list; a permission is
+   added to the list only with what needs it. A read permission is one that Google's REST reference requires only
+   for methods that return data and that allows neither `cloudkms.cryptoKeyVersions.useToSign` nor any change.
 
 ## Requirement 3: The plan
 
@@ -90,6 +92,8 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
 3. *Proposal (T6):* each assertion runs even when another one or the plan failed, so one run lists every reason.
 4. *Proposal (T6):* a service agent in the project's policy is recognized by its exact address and role (design
    §6.4), never by a pattern another project could match.
+5. *Proposal (T6):* each REST call uses the HTTP method of Google's REST reference (design §6); in particular Cloud
+   KMS `getIamPolicy` is a `GET`.
 
 ## Requirement 5: The signing pool and the signing environment
 
@@ -150,7 +154,7 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
 2. In `infra/play-signing/`, `tofu fmt -check -recursive` and, after `tofu init -backend=false
    -lockfile=readonly`, `tofu validate` pass with OpenTofu 1.13.13; the lock file is unchanged.
 3. `main.tf` has the resources of design §4.2 and no others; the role `playSigningChecker` has exactly the
-   permissions of design §4.3; every one of them ends in `.get`, `.list` or `.getIamPolicy`, and none is
+   permissions of design §4.3, the 19 read permissions of its explicit list, and none is
    `cloudkms.cryptoKeyVersions.useToSign`.
 4. `check-play-signing.yml` parses as YAML; its `on:` is only `workflow_dispatch`, without `inputs`; it has
    `permissions: {}` at the top, one job with exactly `contents: read` and `id-token: write`, no `environment:`, no
@@ -166,7 +170,8 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
    and comment lines; `git grep -nP '(?<!procedure-)google-play' -- ':!TESTS.md' ':!.kiro/specs/'` prints
    nothing (the anchor `#release-procedure-google-play` names a section and stays).
 8. The lines that `git diff main... -- TESTS.md` adds contain no `actions/runs/`, no `run #` and no number of ten or
-   more digits; checks 464–470 exist as ⬜ and the Summary lists them among those not run.
+   more digits; checks 464–470 exist, 464–466 as ✅, 467 as ◩ with the first run's result and 468–470 as ⬜, as
+   design §8 says, and the Summary lists each of them accordingly.
 9. `TECHNICAL.md` gives the defaults `pool_id` (`play-signing`), `check_pool_id` (`github-check`) and
    `check_provider_id` (`github-actions`) and names no pool `github`; the lines that `git diff main... --
    TECHNICAL.md FORKING.md infra .github` adds contain none of the words "changeover", "old pool", "renamed",

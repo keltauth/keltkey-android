@@ -378,7 +378,7 @@ def assert_key_ring_keys(api, cfg):
 
 
 def assert_key_ring_policy(api, cfg):
-    policy = api.post(f"{KMS}{cfg['key_ring_name']}:getIamPolicy?{POLICY_V3}")
+    policy = api.get(f"{KMS}{cfg['key_ring_name']}:getIamPolicy?{POLICY_V3}")
     bindings = policy.get("bindings", [])
     role = f"projects/{cfg['project_id']}/roles/playUploadSigner"
     reasons = []
@@ -399,7 +399,7 @@ def assert_key_ring_policy(api, cfg):
 
 
 def assert_key_policy(api, cfg):
-    policy = api.post(f"{KMS}{key_path(cfg)}:getIamPolicy?{POLICY_V3}")
+    policy = api.get(f"{KMS}{key_path(cfg)}:getIamPolicy?{POLICY_V3}")
     reasons = []
     for binding in policy.get("bindings", []):
         kinds = ", ".join(clean(member_type(m)) for m in binding.get("members", []))
