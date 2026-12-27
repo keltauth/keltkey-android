@@ -341,7 +341,7 @@ def assert_key(api, cfg):
     if key.get("purpose") != "ASYMMETRIC_SIGN":
         reasons.append(f"the key's purpose is {clean(key.get('purpose'))}, not ASYMMETRIC_SIGN")
     if template.get("protectionLevel") != "HSM":
-        reasons.append(f"the key's protection level is {clean(template.get('protectionLevel'))}, not HSM (a software key)")
+        reasons.append(f"the key's protection level is {clean(template.get('protectionLevel'))}, not HSM")
     if template.get("algorithm") != ALGORITHM:
         reasons.append(f"the key's algorithm is {clean(template.get('algorithm'))}, not {ALGORITHM}")
     if key.get("importOnly"):
@@ -349,7 +349,7 @@ def assert_key(api, cfg):
     versions = api.pages(f"{KMS}{key_path(cfg)}/cryptoKeyVersions?view=FULL", "cryptoKeyVersions")
     enabled = [v for v in versions if v.get("state") == "ENABLED"]
     if len(enabled) != 1:
-        reasons.append(f"{len(enabled)} enabled versions, not one")
+        reasons.append(f"the key has {len(enabled)} enabled versions, not one")
     for version in versions:
         name = clean(version.get("name", "").rsplit("/", 1)[-1])
         state = version.get("state")
@@ -373,7 +373,7 @@ def assert_key_ring_keys(api, cfg):
     expected = key_path(cfg)
     reasons = []
     if names != [expected]:
-        reasons.append(f"the key ring holds {len(names)} keys: " + ", ".join(clean(n.rsplit("/", 1)[-1]) for n in names) + f"; expected only {clean(cfg['key'])}")
+        reasons.append(f"the key ring holds {len(names)} keys, not only {clean(cfg['key'])}: " + (", ".join(clean(n.rsplit("/", 1)[-1]) for n in names) or "none"))
     return reasons, f"only {q(cfg['key'])}"
 
 
@@ -392,7 +392,7 @@ def assert_key_ring_policy(api, cfg):
         extra = [m for m in binding.get("members", []) if m != signing_principal(cfg)]
         if extra or not binding.get("members"):
             reasons.append(
-                f"the binding for {clean(binding.get('role'))} has members other than the signing pool's principal set: "
+                f"the binding for {clean(binding.get('role'))} does not hold only the signing pool's principal set; other members: "
                 + (", ".join(clean(member_type(m)) if not m.startswith("serviceAccount:") else clean(m) for m in extra) or "none")
             )
     return reasons, f"only `playUploadSigner` for the signing pool"
@@ -456,7 +456,7 @@ def assert_no_service_account(api, cfg):
     accounts = api.pages(f"{IAM}projects/{cfg['project_id']}/serviceAccounts", "accounts")
     reasons = []
     if accounts:
-        reasons.append(f"{len(accounts)} service accounts: " + ", ".join(clean(a.get("email")) for a in accounts))
+        reasons.append(f"the project has {len(accounts)} service accounts: " + ", ".join(clean(a.get("email")) for a in accounts))
     return reasons, "none"
 
 
@@ -470,7 +470,7 @@ def assert_pool(api, cfg, pool_id, provider_id, condition, mapping):
         reasons.append("the pool is disabled")
     providers = api.pages(f"{pool_url}/providers", "workloadIdentityPoolProviders")
     if len(providers) != 1:
-        reasons.append(f"the pool has {len(providers)} providers, not one: " + ", ".join(clean(p.get("name", "").rsplit("/", 1)[-1]) for p in providers))
+        reasons.append(f"the pool has {len(providers)} providers, not one: " + (", ".join(clean(p.get("name", "").rsplit("/", 1)[-1]) for p in providers) or "none"))
     for provider in providers:
         name = clean(provider.get("name", "").rsplit("/", 1)[-1])
         if name != provider_id:
@@ -481,7 +481,7 @@ def assert_pool(api, cfg, pool_id, provider_id, condition, mapping):
             reasons.append(f"provider {name} is disabled")
         oidc = provider.get("oidc", {})
         if oidc.get("issuerUri") != ISSUER:
-            reasons.append(f"provider {name} has the issuer {clean(oidc.get('issuerUri'))}")
+            reasons.append(f"provider {name} has the issuer {clean(oidc.get('issuerUri'))}, not {ISSUER}")
         if oidc.get("jwksJson"):
             reasons.append(f"provider {name} has jwksJson")
         if oidc.get("allowedAudiences"):
@@ -490,9 +490,9 @@ def assert_pool(api, cfg, pool_id, provider_id, condition, mapping):
         if extra:
             reasons.append(f"provider {name} has the extra keys " + ", ".join(clean(k) for k in extra) + " in oidc")
         if provider.get("attributeMapping") != mapping:
-            reasons.append(f"provider {name} has another attribute mapping: {clean(json.dumps(provider.get('attributeMapping'), sort_keys=True))}")
+            reasons.append(f"provider {name} has a different attribute mapping: {clean(json.dumps(provider.get('attributeMapping'), sort_keys=True))}")
         if provider.get("attributeCondition") != condition:
-            reasons.append(f"provider {name} has another attribute condition: {clean(provider.get('attributeCondition'))}")
+            reasons.append(f"provider {name} has a different attribute condition: {clean(provider.get('attributeCondition'))}")
     return reasons, f"one provider {q(provider_id)} with the expected condition and mapping"
 
 

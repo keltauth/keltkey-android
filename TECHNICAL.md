@@ -696,7 +696,8 @@ the pending changes appear as a list of addresses and actions. The plan's full o
 
 **When it fails.** A failed run has the reasons in the job summary, one row each, and one annotation. Nothing else is
 notified.
-- **"The repository variable ‹NAME› is not set."** Set it as step 8 of the one-time setup says.
+- **"The repository variable ‹NAME› is not set."** Set it as the one-time setup says: step 5 for `PLAY_UPLOAD_HSM_*`,
+  step 8 for `PLAY_SIGNING_*`.
 - **"The repository variable ‹NAME› is not ‹what›: ‹value›."** Set it to the output the message names.
 - **"Start check-play-signing on main: …"** Start the workflow with the branch `main`.
 - **"PLAY_SIGNING_CHECK_PROVIDER must name the check pool's provider …"** The variable names the signing provider or a
@@ -708,7 +709,7 @@ notified.
   apply the change from its branch, or undo the change that was made outside it. A variable that names something other
   than the configuration's resources shows here too.
 - **"tofu init failed", "tofu plan failed" or "tofu was not found: the step Set up OpenTofu failed"** The message gives
-  the tool's last lines. A failed *Set up OpenTofu* is a network failure; start a new run.
+  the tool's last lines. When *Set up OpenTofu* failed, its log shows why, often a failed download; start a new run.
 - **"changes are pending, but tofu show failed"** The plan found changes, but its list could not be read; run `tofu plan` yourself.
 - **"‹METHOD› ‹URL› failed with HTTP 403"** The role lacks a permission or an API is off: compare the role with the list
   above and the last `apply`. **HTTP 404** means that the resource does not exist, for example a variable names a key

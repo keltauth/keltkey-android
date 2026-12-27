@@ -487,11 +487,11 @@ class AssertionTest(Case):
         url = f"{KMS}{KEY_RING}:getIamPolicy?options.requestedPolicyVersion=3"
         role = f"projects/{PROJECT}/roles/playUploadSigner"
         for bindings, text in (
-            ([{"role": role, "members": [SIGNING_PRINCIPAL, "group:team@example.com"]}], "members other than the signing pool's principal set: group"),
+            ([{"role": role, "members": [SIGNING_PRINCIPAL, "group:team@example.com"]}], "does not hold only the signing pool's principal set; other members: group"),
             ([{"role": role, "members": [SIGNING_PRINCIPAL]}, {"role": "roles/viewer", "members": [PERSON]}], "2 bindings, not one"),
             ([{"role": role, "members": [SIGNING_PRINCIPAL], "condition": {"title": "t"}}], "is conditional"),
             ([{"role": "roles/cloudkms.signerVerifier", "members": [SIGNING_PRINCIPAL]}], "not projects/"),
-            ([{"role": role, "members": [CHECK_PRINCIPAL]}], "members other than"),
+            ([{"role": role, "members": [CHECK_PRINCIPAL]}], "other members:"),
             ([], "0 bindings, not one"),
         ):
             self.put("POST", url, {"bindings": bindings})
@@ -589,9 +589,9 @@ class AssertionTest(Case):
             with_provider(lambda p: p.update(state="DELETED"))
             self.fails(row, "DELETED, not ACTIVE")
             with_provider(lambda p: p.update(attributeCondition="assertion.repository_id == 'x'"))
-            self.fails(row, "another attribute condition")
+            self.fails(row, "a different attribute condition")
             with_provider(lambda p: p["attributeMapping"].update({"attribute.x": "assertion.x"}))
-            self.fails(row, "another attribute mapping")
+            self.fails(row, "a different attribute mapping")
             with_provider(lambda p: p["oidc"].update(jwksJson="{}"))
             self.fails(row, "has jwksJson")
             with_provider(lambda p: p["oidc"].update(allowedAudiences=["x"]))
@@ -609,11 +609,11 @@ class AssertionTest(Case):
         providers = self.body("GET", url)
         providers["workloadIdentityPoolProviders"][0]["attributeCondition"] = providers["workloadIdentityPoolProviders"][0]["attributeCondition"].replace("play-signing", OLD_ENVIRONMENT)
         self.put("GET", url, providers)
-        self.fails("The signing pool `play-signing`", "another attribute condition")
+        self.fails("The signing pool `play-signing`", "a different attribute condition")
 
     def test_keys_of_the_key_ring(self):
         self.put("GET", f"{KMS}{KEY_RING}/cryptoKeys", {"cryptoKeys": [{"name": KEY}, {"name": f"{KEY_RING}/cryptoKeys/other"}]})
-        self.fails("The keys of the key ring", "2 keys: other, upload")
+        self.fails("The keys of the key ring", "2 keys, not only upload: other, upload")
 
     def test_own_rights(self):
         self.put("POST", f"{KMS}{KEY}:testIamPermissions", {"permissions": ["cloudkms.cryptoKeyVersions.useToSign"]})
