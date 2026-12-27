@@ -70,7 +70,7 @@ cleanup-runs (Run workflow)
     └─ summary: the table; with "keep" also "Skipped: reference builds"
 
 emulator-checks, job plan
-  plan.py ── imports ── reference_builds.py (ARTIFACTS, RUNS, NotFound, artifacts_of, gh_api, missing, runs, suitable; `# noqa: E402`)
+  plan.py ── imports ── reference_builds.py (ARTIFACTS, RUNS, NotFound, artifacts_of, gh_api, missing, runs, suitable; # noqa: E402)
 ```
 
 ## 2. Files
