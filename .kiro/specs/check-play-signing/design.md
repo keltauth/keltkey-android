@@ -297,7 +297,9 @@ In `infra/play-signing/`, with `TF_IN_AUTOMATION=1` and `TF_INPUT=0`:
    `resource_changes` whose `actions` is not `["no-op"]` or `["read"]`, as `‹address›: ‹actions›`, and each
    `output_changes` entry that is not a no-op, at most 30 entries and then "and ‹n› more". Any other exit code, a
    failed `init` or a timeout: failed, with the last 20 lines of the tool's standard error. The list goes to the
-   log and the summary.
+   log and the summary. The output of `show -json` is parsed only, never printed. When `show -json` fails or its
+   output does not parse, the row fails with "changes are pending, but tofu show failed (exit ‹code›): ‹last
+   lines›".
 
 The plan does not run when the bucket's location could not be read; that is its reason. When `tofu` is not found
 on `PATH` (the step *Set up OpenTofu* failed, and `auth` still ran), the plan row fails with `tofu was not found:
@@ -413,6 +415,7 @@ and exit 1. When everything passed, exit 0 and no annotation.
 | an HTTP call failed | the row's reason "‹method› ‹URL› failed with HTTP ‹status›: ‹Google's message›" (or the network error) |
 | plan: changes | the row's reason "‹n› changes pending: run tofu plan with the configuration to see them, and apply from the change's branch", and the list |
 | plan: error | "tofu ‹init|plan› failed (exit ‹code›): ‹last lines›" |
+| plan: changes, `show -json` failed | the row's reason "changes are pending, but tofu show failed (exit ‹code›): ‹last lines›" |
 | unexpected exception | "::error::check-play-signing failed: ‹message›", the stack on standard error, exit 1 |
 
 The token never reaches the log, the summary or a subprocess's command line; `auth` registers it as a secret, so
@@ -552,7 +555,10 @@ plan JSON for `show -json`. Cases:
   in another project, all valid (the derived `TF_VAR_*` values exactly as §5.2).
 - *plan*: exit 0 passes; exit 2 lists the changes (with the cut after 30); exit 1, a failed `init` and a timeout
   fail with the last lines; `tofu` is called with `-lock=false`, `-lockfile=readonly`, `-detailed-exitcode`, never
-  with `apply` or `import`; the token is not in any argument.
+  with `apply` or `import`; the token is not in any argument; exit 2 with a failing `show -json` and with output
+  that does not parse (each fails with the reason of §5.3 item 3); the stub's `plan` output and its `show -json`
+  plan both contain `user:someone@example.com`, and neither the script's standard output, nor its standard error,
+  nor the summary contains it.
 - *assertions*, each with a passing and every failing answer of §6: an imported key, a software key, two enabled
   versions, a disabled second version (passes), a destroy-scheduled and a destroyed second version (pass), a
   second version pending import or imported (fails); a second binding or member on the key ring, a condition; a
@@ -645,7 +651,7 @@ checks 464–470.
 | cloud-hsm-signing M29: the audit logs on | the configuration (unchanged) | as before | the audit configuration unchanged | 467 (row *The project's policy*) |
 | cloud-hsm-signing M4: `sign` signs with the HSM key, no secret | `prepare-play-hsm.yml` (only the environment's name changed) | as before | acceptance criterion 7 | 465 |
 | The check's expectations equal the configuration | `check-test.py` | the constants would otherwise drift | §10.1 *the configuration* | 467 |
-| No person's address in the log | `check.py` | the logs are public | §10.1 *summary* | 467 |
+| No person's address in the log | `check.py` | the logs are public | §10.1 *summary* and *plan* | 467 |
 
 ## 13. Facts (T12)
 

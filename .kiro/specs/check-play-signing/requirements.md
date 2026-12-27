@@ -47,9 +47,10 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
 4. (M10, MAY) Every failed check fails the run, with the reasons in the job summary. Nothing else is notified.
 5. (M5, MAY) The log and the summary show the values the check needs (project id and number, pool and provider
    names, key ring and key) unmasked, and nothing more; in particular no e-mail address of a person and no token.
-   The plan's diff stays out of the log; the log lists the pending changes by address and action (design §5.3).
 6. *Proposal (T1):* the job follows the workflow rules: `permissions: {}` at the top, the job only `contents: read`
    and `id-token: write`, every `uses:` pinned to a full commit SHA, no `${{` inside `run:`, `timeout-minutes` set.
+7. *Proposal (T7):* the plan's diff stays out of the log; the log and the summary list the pending changes by
+   address and action (design §5.3).
 
 ## Requirement 2: The identity of the check
 
