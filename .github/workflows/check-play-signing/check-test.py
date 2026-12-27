@@ -1,0 +1,773 @@
+#!/usr/bin/env python3
+"""Tests .github/workflows/check-play-signing/check.py (check-play-signing T5-T8) with a fake HTTP function, a stub
+`tofu` and temporary files; the real infra/play-signing/main.tf is checked against the script's constants. Run from
+anywhere: python3 .github/workflows/check-play-signing/check-test.py
+"""
+
+import contextlib
+import copy
+import importlib.util
+import io
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+import unittest.mock
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+SPEC = importlib.util.spec_from_file_location("check_play_signing", HERE / "check.py")
+check = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(check)
+
+REPOSITORY = "keltauth/keltkey-android"
+REPOSITORY_ID = "1476348927"
+PROJECT = "keltkey-play-signing"
+NUMBER = "123456789012"
+BUCKET = "keltkey-play-signing-tfstate"
+KEY_RING = f"projects/{PROJECT}/locations/europe/keyRings/play-signing"
+KEY = f"{KEY_RING}/cryptoKeys/upload"
+POOLS = f"projects/{NUMBER}/locations/global/workloadIdentityPools"
+SIGNING_PROVIDER = f"{POOLS}/play-signing/providers/github-actions"
+CHECK_PROVIDER = f"{POOLS}/github-check/providers/github-actions"
+SIGNING_PRINCIPAL = f"principalSet://iam.googleapis.com/{POOLS}/play-signing/attribute.repository_id/{REPOSITORY_ID}"
+CHECK_PRINCIPAL = f"principalSet://iam.googleapis.com/{POOLS}/github-check/attribute.repository_id/{REPOSITORY_ID}"
+CHECKER_ROLE = f"projects/{PROJECT}/roles/playSigningChecker"
+TOKEN = "ya29.secret-token-value"
+PERSON = "user:someone@example.com"
+
+ENV = {
+    "GITHUB_REF": "refs/heads/main",
+    "GITHUB_REPOSITORY": REPOSITORY,
+    "GITHUB_REPOSITORY_ID": REPOSITORY_ID,
+    "GITHUB_SHA": "0123456789abcdef0123456789abcdef01234567",
+    "HSM_PROVIDER": SIGNING_PROVIDER,
+    "CHECK_PROVIDER": CHECK_PROVIDER,
+    "KEY_RING": KEY_RING,
+    "KEY": "upload",
+    "STATE_BUCKET": BUCKET,
+    "AUTH_OUTCOME": "success",
+    "AUTH_TOKEN": TOKEN,
+}
+
+KMS = "https://cloudkms.googleapis.com/v1/"
+CRM = "https://cloudresourcemanager.googleapis.com/v1/projects/"
+IAM = "https://iam.googleapis.com/v1/"
+
+
+def provider(name, pool, condition, mapping):
+    return {
+        "name": f"{POOLS}/{pool}/providers/{name}",
+        "state": "ACTIVE",
+        "attributeMapping": dict(mapping),
+        "attributeCondition": condition,
+        "oidc": {"issuerUri": check.ISSUER},
+    }
+
+
+def healthy():
+    """The answers of a project that is set up as the configuration says."""
+    signing_condition = check.SIGNING_CONDITION % (REPOSITORY_ID, REPOSITORY)
+    check_condition = check.CHECK_CONDITION % (REPOSITORY_ID, REPOSITORY)
+    return {
+        ("GET", CRM + PROJECT): (200, {"projectNumber": NUMBER}),
+        ("GET", f"https://storage.googleapis.com/storage/v1/b/{BUCKET}"): (200, {"location": "EU"}),
+        ("GET", KMS + KEY): (
+            200,
+            {"purpose": "ASYMMETRIC_SIGN", "versionTemplate": {"protectionLevel": "HSM", "algorithm": check.ALGORITHM}},
+        ),
+        ("GET", f"{KMS}{KEY}/cryptoKeyVersions?view=FULL"): (
+            200,
+            {
+                "cryptoKeyVersions": [
+                    {
+                        "name": f"{KEY}/cryptoKeyVersions/1",
+                        "state": "ENABLED",
+                        "protectionLevel": "HSM",
+                        "algorithm": check.ALGORITHM,
+                        "attestation": {"format": "CAVIUM_V2_COMPRESSED"},
+                    }
+                ]
+            },
+        ),
+        ("GET", f"{KMS}{KEY_RING}/cryptoKeys"): (200, {"cryptoKeys": [{"name": KEY}]}),
+        ("POST", f"{KMS}{KEY_RING}:getIamPolicy?options.requestedPolicyVersion=3"): (
+            200,
+            {"bindings": [{"role": f"projects/{PROJECT}/roles/playUploadSigner", "members": [SIGNING_PRINCIPAL]}]},
+        ),
+        ("POST", f"{KMS}{KEY}:getIamPolicy?options.requestedPolicyVersion=3"): (200, {"etag": "x"}),
+        ("POST", f"{CRM}{PROJECT}:getIamPolicy"): (
+            200,
+            {
+                "bindings": [
+                    {"role": "roles/owner", "members": [PERSON]},
+                    {
+                        "role": "roles/cloudkms.serviceAgent",
+                        "members": [f"serviceAccount:service-{NUMBER}@gcp-sa-cloudkms.iam.gserviceaccount.com"],
+                    },
+                    {"role": "roles/editor", "members": [f"serviceAccount:{NUMBER}@cloudservices.gserviceaccount.com"]},
+                    {"role": CHECKER_ROLE, "members": [CHECK_PRINCIPAL]},
+                ],
+                "auditConfigs": [
+                    {
+                        "service": "cloudkms.googleapis.com",
+                        "auditLogConfigs": [{"logType": "DATA_READ"}, {"logType": "DATA_WRITE"}],
+                    }
+                ],
+            },
+        ),
+        ("GET", f"{IAM}projects/{PROJECT}/serviceAccounts"): (200, {}),
+        ("GET", f"{IAM}{POOLS}/play-signing"): (200, {"state": "ACTIVE"}),
+        ("GET", f"{IAM}{POOLS}/play-signing/providers"): (
+            200,
+            {"workloadIdentityPoolProviders": [provider("github-actions", "play-signing", signing_condition, check.SIGNING_MAPPING)]},
+        ),
+        ("GET", f"{IAM}{POOLS}/github-check"): (200, {"state": "ACTIVE"}),
+        ("GET", f"{IAM}{POOLS}/github-check/providers"): (
+            200,
+            {"workloadIdentityPoolProviders": [provider("github-actions", "github-check", check_condition, check.CHECK_MAPPING)]},
+        ),
+        ("POST", f"{KMS}{KEY}:testIamPermissions"): (200, {}),
+        ("POST", f"{KMS}{KEY_RING}:testIamPermissions"): (200, {}),
+        ("POST", f"{CRM}{PROJECT}:testIamPermissions"): (200, {}),
+    }
+
+
+STUB = """\
+#!/usr/bin/env python3
+import json, os, sys
+with open(os.environ["STUB_LOG"], "a") as log:
+    log.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(), "env": dict(os.environ)}) + "\\n")
+command = sys.argv[1]
+if command == "init":
+    sys.exit(int(os.environ.get("STUB_INIT_EXIT", "0")))
+if command == "plan":
+    sys.stdout.write(os.environ.get("STUB_PLAN_STDOUT", ""))
+    sys.stderr.write(os.environ.get("STUB_PLAN_STDERR", ""))
+    sys.exit(int(os.environ.get("STUB_PLAN_EXIT", "0")))
+if command == "show":
+    sys.stdout.write(os.environ.get("STUB_SHOW_STDOUT", "{}"))
+    sys.exit(int(os.environ.get("STUB_SHOW_EXIT", "0")))
+sys.exit(99)
+"""
+
+
+def plan_json(*changes, outputs=None):
+    return json.dumps(
+        {
+            "resource_changes": [{"address": a, "change": {"actions": actions}} for a, actions in changes],
+            "output_changes": outputs or {},
+        }
+    )
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        tmp = Path(self.tmp.name)
+        (tmp / "bin").mkdir()
+        stub = tmp / "bin" / "tofu"
+        stub.write_text(STUB)
+        stub.chmod(stub.stat().st_mode | stat.S_IXUSR)
+        self.summary = tmp / "summary.md"
+        self.log = tmp / "tofu.log"
+        self.answers = healthy()
+        self.calls = []
+        patches = {
+            "PATH": f"{tmp / 'bin'}{os.pathsep}{os.environ['PATH']}",
+            "GITHUB_STEP_SUMMARY": str(self.summary),
+            "RUNNER_TEMP": str(tmp),
+            "STUB_LOG": str(self.log),
+        }
+        env = unittest.mock.patch.dict(os.environ, patches)
+        env.start()
+        self.addCleanup(env.stop)
+        http = unittest.mock.patch.object(check, "http", self.fake_http)
+        http.start()
+        self.addCleanup(http.stop)
+        directory = unittest.mock.patch.object(check, "TERRAFORM_DIR", str(tmp))
+        directory.start()
+        self.addCleanup(directory.stop)
+
+    def fake_http(self, method, url, token, body=None):
+        self.calls.append((method, url, token, body))
+        if (method, url) not in self.answers:
+            return 404, {"error": {"message": "not found"}}
+        status, data = self.answers[(method, url)]
+        if isinstance(data, Exception):
+            raise data
+        return status, copy.deepcopy(data)
+
+    def tofu_calls(self):
+        if not self.log.exists():
+            return []
+        return [json.loads(line) for line in self.log.read_text().splitlines()]
+
+    def run_main(self, command="check", **changes):
+        env = {**ENV, **changes}
+        self.summary.unlink(missing_ok=True)
+        self.calls.clear()
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = check.main(["check.py", command], env)
+        return code, out.getvalue(), err.getvalue(), (self.summary.read_text() if self.summary.exists() else "")
+
+    def row(self, summary, name):
+        line = next(l for l in summary.splitlines() if l.startswith(f"| {name} |"))
+        return line
+
+    def assert_only_row_fails(self, summary, name, *texts):
+        for row in check.ROWS:
+            line = self.row(summary, row)
+            self.assertEqual(row == name, "❌" in line, line)
+        for text in texts:
+            self.assertIn(text, self.row(summary, name))
+
+    def put(self, method, url, data, status=200):
+        self.answers[(method, url)] = (status, data)
+
+    def body(self, method, url):
+        return self.answers[(method, url)][1]
+
+
+class SettingsTest(Case):
+    def test_valid_settings_derive_the_values(self):
+        values, problems = check.read_settings(ENV)
+        self.assertEqual(problems, [])
+        self.assertEqual(
+            values,
+            {
+                "github_repository": REPOSITORY,
+                "github_repository_id": REPOSITORY_ID,
+                "project_number": NUMBER,
+                "pool_id": "play-signing",
+                "provider_id": "github-actions",
+                "check_pool_id": "github-check",
+                "check_provider_id": "github-actions",
+                "project_id": PROJECT,
+                "location": "europe",
+                "key_ring": "play-signing",
+                "key_ring_name": KEY_RING,
+                "key": "upload",
+                "state_bucket": BUCKET,
+            },
+        )
+        code, out, _, summary = self.run_main("settings")
+        self.assertEqual(code, 0)
+        self.assertNotIn("::error", out)
+
+    def test_every_variable_missing(self):
+        for name, (variable, _, _) in check.VARIABLES.items():
+            code, out, _, summary = self.run_main("settings", **{name: ""})
+            self.assertEqual(code, 1, name)
+            self.assertIn(f"The repository variable {variable} is not set.", out)
+            self.assertIn("The check is optional; to use it, set it as TECHNICAL.md, Checking the Google Cloud setup, says.", summary)
+            self.assertEqual(out.count("::error::"), 1)
+            self.assertEqual(self.tofu_calls(), [])
+            self.summary.unlink(missing_ok=True)
+
+    def test_every_variable_malformed(self):
+        for name, (variable, what, output) in check.VARIABLES.items():
+            code, out, _, _ = self.run_main("settings", **{name: "not valid!"})
+            self.assertEqual(code, 1, name)
+            self.assertIn(f"The repository variable {variable} is not {what}: not valid!. Set it to the output {output} of the configuration.", out)
+
+    def test_malformed_repository_and_id(self):
+        code, out, _, _ = self.run_main("settings", GITHUB_REPOSITORY="nonsense", GITHUB_REPOSITORY_ID="12a")
+        self.assertEqual(code, 1)
+        self.assertIn("GITHUB_REPOSITORY is not owner/name: nonsense.", out)
+        self.assertIn("GITHUB_REPOSITORY_ID is not a number: 12a.", out)
+
+    def test_ref_not_main(self):
+        code, out, _, summary = self.run_main("settings", GITHUB_REF="refs/heads/other", HSM_PROVIDER="")
+        self.assertEqual(code, 1)
+        self.assertIn(
+            "::error::Start check-play-signing on main: Google accepts the check's token only from main, and this run is on refs/heads/other.",
+            out,
+        )
+        self.assertNotIn("PLAY_UPLOAD_HSM_PROVIDER", out)
+
+    def test_check_provider_in_the_signing_pool_or_another_project(self):
+        for value in (SIGNING_PROVIDER.replace("providers/github-actions", "providers/other-one"), CHECK_PROVIDER.replace(NUMBER, "999")):
+            code, out, _, _ = self.run_main("settings", CHECK_PROVIDER=value)
+            self.assertEqual(code, 1)
+            self.assertIn("PLAY_SIGNING_CHECK_PROVIDER must name the check pool's provider (output check_workload_identity_provider), in the project of PLAY_UPLOAD_HSM_PROVIDER.", out)
+
+    def test_check_re_validates_and_does_not_call_google(self):
+        code, out, _, _ = self.run_main("check", KEY="")
+        self.assertEqual(code, 1)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.tofu_calls(), [])
+
+
+class PlanTest(Case):
+    def test_exit_0_passes_with_the_right_arguments(self):
+        code, out, err, summary = self.run_main()
+        self.assertEqual(code, 0, out + err)
+        calls = self.tofu_calls()
+        self.assertEqual([c["argv"][0] for c in calls], ["init", "plan"])
+        init, plan = calls[0]["argv"], calls[1]["argv"]
+        self.assertIn("-lockfile=readonly", init)
+        self.assertIn(f"-backend-config=bucket={BUCKET}", init)
+        self.assertIn("-lock=false", plan)
+        self.assertIn("-detailed-exitcode", plan)
+        for call in calls:
+            self.assertNotIn(TOKEN, json.dumps(call["argv"]))
+            self.assertNotIn("AUTH_TOKEN", call["env"])
+            self.assertEqual(call["env"]["TF_IN_AUTOMATION"], "1")
+            self.assertEqual(call["env"]["TF_INPUT"], "0")
+            self.assertTrue(set(call["argv"]).isdisjoint({"apply", "import", "destroy"}))
+        env = calls[1]["env"]
+        for name, value in {
+            "project_id": PROJECT, "location": "europe", "key_ring": "play-signing", "key": "upload",
+            "state_bucket": BUCKET, "state_bucket_location": "EU", "github_repository": REPOSITORY,
+            "github_repository_id": REPOSITORY_ID, "pool_id": "play-signing", "provider_id": "github-actions",
+            "check_pool_id": "github-check", "check_provider_id": "github-actions",
+        }.items():
+            self.assertEqual(env[f"TF_VAR_{name}"], value)
+        self.assertTrue(summary.startswith("## Google Cloud setup of the Play upload signing: passed"))
+        self.assertNotIn("::error", out)
+
+    def test_exit_2_lists_the_changes_and_never_leaks_the_diff(self):
+        listing = plan_json(
+            ("google_kms_key_ring.ring", ["no-op"]),
+            ("data.google_project.this", ["read"]),
+            ("google_project_iam_audit_config.kms", ["update"]),
+            ("google_iam_workload_identity_pool.signing", ["delete", "create"]),
+            outputs={"key": {"actions": ["update"]}, "state_bucket": {"actions": ["no-op"]}},
+        )
+        os.environ.update(
+            STUB_PLAN_EXIT="2", STUB_SHOW_STDOUT=listing,
+            STUB_PLAN_STDOUT=f"~ exempted_members = [ {PERSON!r} ]\n", STUB_PLAN_STDERR=f"warning: {PERSON}\n",
+        )
+        self.addCleanup(lambda: [os.environ.pop(k, None) for k in ("STUB_PLAN_EXIT", "STUB_SHOW_STDOUT", "STUB_PLAN_STDOUT", "STUB_PLAN_STDERR")])
+        code, out, err, summary = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertEqual([c["argv"][0] for c in self.tofu_calls()], ["init", "plan", "show"])
+        self.assertIn("-json", self.tofu_calls()[2]["argv"])
+        self.assertIn("3 changes pending: run tofu plan with the configuration to see them, and apply from the change's branch", summary)
+        self.assertIn("- google_project_iam_audit_config.kms: update", summary)
+        self.assertIn("- google_iam_workload_identity_pool.signing: delete,create", summary)
+        self.assertIn("- output key: update", summary)
+        self.assertNotIn("google_kms_key_ring.ring", summary)
+        self.assertNotIn("data.google_project.this", summary)
+        for text in (out, err, summary):
+            self.assertNotIn("someone@example.com", text)
+        plan_file = Path(os.environ["RUNNER_TEMP"]) / "check-play-signing.plan.txt"
+        self.assertIn("someone@example.com", plan_file.read_text())
+        self.assert_only_row_fails(summary, check.ROWS[1])
+        self.assertEqual(out.count("::error::"), 1)
+
+    def test_changes_are_cut_after_30(self):
+        listing = plan_json(*[(f"google_thing.n{i}", ["update"]) for i in range(35)])
+        os.environ.update(STUB_PLAN_EXIT="2", STUB_SHOW_STDOUT=listing)
+        self.addCleanup(lambda: [os.environ.pop(k, None) for k in ("STUB_PLAN_EXIT", "STUB_SHOW_STDOUT")])
+        _, _, _, summary = self.run_main()
+        self.assertIn("35 changes pending", summary)
+        self.assertIn("- google_thing.n29: update", summary)
+        self.assertNotIn("google_thing.n30", summary)
+        self.assertIn("- and 5 more", summary)
+
+    def test_other_exit_codes_fail_with_the_last_lines(self):
+        for variables, reason in (
+            ({"STUB_PLAN_EXIT": "1", "STUB_PLAN_STDERR": "Error: boom\n"}, "tofu plan failed (exit 1): Error: boom"),
+            ({"STUB_INIT_EXIT": "1"}, "tofu init failed (exit 1)"),
+        ):
+            with unittest.mock.patch.dict(os.environ, variables):
+                _, _, _, summary = self.run_main()
+            self.assert_only_row_fails(summary, check.ROWS[1], reason)
+            self.log.unlink(missing_ok=True)
+
+    def test_timeout_fails(self):
+        real = subprocess.run
+
+        def slow(arguments, **kwargs):
+            if arguments[1] == "plan":
+                raise subprocess.TimeoutExpired(arguments, 600)
+            return real(arguments, **kwargs)
+
+        with unittest.mock.patch.object(check.subprocess, "run", slow):
+            _, _, _, summary = self.run_main()
+        self.assert_only_row_fails(summary, check.ROWS[1], "tofu plan timed out after 600 s")
+
+    def test_show_fails_or_does_not_parse(self):
+        for variables, reason in (
+            ({"STUB_SHOW_EXIT": "1"}, "changes are pending, but tofu show failed (exit 1)"),
+            ({"STUB_SHOW_STDOUT": f"not json {PERSON}"}, "changes are pending, but tofu show failed (exit 0)"),
+        ):
+            with unittest.mock.patch.dict(os.environ, {"STUB_PLAN_EXIT": "2", **variables}):
+                code, out, err, summary = self.run_main()
+            self.assert_only_row_fails(summary, check.ROWS[1], reason)
+            for text in (out, err, summary):
+                self.assertNotIn("someone@example.com", text)
+
+    def test_without_tofu_the_plan_fails_and_the_assertions_run(self):
+        with unittest.mock.patch.object(check.shutil, "which", return_value=None):
+            code, _, _, summary = self.run_main()
+        self.assertEqual(code, 1)
+        self.assert_only_row_fails(summary, check.ROWS[1], "tofu was not found: the step Set up OpenTofu failed")
+        self.assertIn(("POST", f"{CRM}{PROJECT}:testIamPermissions"), [(c[0], c[1]) for c in self.calls])
+
+    def test_unreadable_bucket_skips_the_plan(self):
+        del self.answers[("GET", f"https://storage.googleapis.com/storage/v1/b/{BUCKET}")]
+        _, _, _, summary = self.run_main()
+        self.assert_only_row_fails(summary, check.ROWS[1], "the state bucket's location could not be read, so the plan did not run")
+        self.assertEqual(self.tofu_calls(), [])
+
+
+class AssertionTest(Case):
+    def fails(self, row, *texts):
+        code, out, err, summary = self.run_main()
+        self.assertEqual(code, 1, summary)
+        self.assert_only_row_fails(summary, row, *texts)
+        self.assertEqual(out.count("::error::"), 1)
+        self.assertIn("1 checks failed", out)
+        self.assertNotIn(TOKEN, out + err + summary)
+        return summary
+
+    def passes(self):
+        code, out, err, summary = self.run_main()
+        self.assertEqual(code, 0, summary + out + err)
+        self.assertEqual(summary.count("✅"), len(check.ROWS))
+        self.assertEqual(out.count("::error::"), 0)
+        self.assertNotIn("someone@example.com", out + err + summary)
+
+    def versions(self, *extra):
+        return self.body("GET", f"{KMS}{KEY}/cryptoKeyVersions?view=FULL")["cryptoKeyVersions"] + list(extra)
+
+    def set_versions(self, versions):
+        self.put("GET", f"{KMS}{KEY}/cryptoKeyVersions?view=FULL", {"cryptoKeyVersions": versions})
+
+    def test_healthy_project_passes(self):
+        self.passes()
+
+    def test_the_key(self):
+        key = self.body("GET", KMS + KEY)
+        imported = copy.deepcopy(key)
+        imported["importOnly"] = True
+        self.put("GET", KMS + KEY, imported)
+        self.fails("The HSM key", "import-only")
+        software = copy.deepcopy(key)
+        software["versionTemplate"]["protectionLevel"] = "SOFTWARE"
+        self.put("GET", KMS + KEY, software)
+        self.fails("The HSM key", "SOFTWARE, not HSM")
+        self.put("GET", KMS + KEY, key)
+        first = self.versions()[0]
+        self.set_versions([first, {**first, "name": f"{KEY}/cryptoKeyVersions/2"}])
+        self.fails("The HSM key", "2 enabled versions, not one")
+        self.set_versions([])
+        self.fails("The HSM key", "0 enabled versions, not one")
+        self.set_versions([{**first, "attestation": None}])
+        self.fails("The HSM key", "has no HSM attestation")
+        self.set_versions([{**first, "importJob": "x"}])
+        self.fails("The HSM key", "was imported")
+
+    def test_other_versions(self):
+        first = self.versions()[0]
+        for state in ("DISABLED", "DESTROY_SCHEDULED", "DESTROYED"):
+            self.set_versions([first, {"name": f"{KEY}/cryptoKeyVersions/2", "state": state, "protectionLevel": "HSM"}])
+            self.passes()
+        for state in ("PENDING_IMPORT", "IMPORT_FAILED"):
+            self.set_versions([first, {"name": f"{KEY}/cryptoKeyVersions/2", "state": state, "protectionLevel": "HSM"}])
+            self.fails("The HSM key", f"in state {state}")
+        self.set_versions([first, {"name": f"{KEY}/cryptoKeyVersions/2", "state": "DISABLED", "protectionLevel": "HSM", "importJob": "j"}])
+        self.fails("The HSM key", "was imported")
+        self.set_versions([first, {"name": f"{KEY}/cryptoKeyVersions/2", "state": "DISABLED", "protectionLevel": "SOFTWARE"}])
+        self.fails("The HSM key", "not HSM")
+
+    def test_the_key_ring_policy(self):
+        url = f"{KMS}{KEY_RING}:getIamPolicy?options.requestedPolicyVersion=3"
+        role = f"projects/{PROJECT}/roles/playUploadSigner"
+        for bindings, text in (
+            ([{"role": role, "members": [SIGNING_PRINCIPAL, "group:team@example.com"]}], "members other than the signing pool's principal set: group"),
+            ([{"role": role, "members": [SIGNING_PRINCIPAL]}, {"role": "roles/viewer", "members": [PERSON]}], "2 bindings, not one"),
+            ([{"role": role, "members": [SIGNING_PRINCIPAL], "condition": {"title": "t"}}], "is conditional"),
+            ([{"role": "roles/cloudkms.signerVerifier", "members": [SIGNING_PRINCIPAL]}], "not projects/"),
+            ([{"role": role, "members": [CHECK_PRINCIPAL]}], "members other than"),
+            ([], "0 bindings, not one"),
+        ):
+            self.put("POST", url, {"bindings": bindings})
+            summary = self.fails("The key ring's policy", text)
+            self.assertNotIn("someone@example.com", summary)
+            self.assertNotIn("team@example.com", summary)
+
+    def test_the_key_policy(self):
+        url = f"{KMS}{KEY}:getIamPolicy?options.requestedPolicyVersion=3"
+        self.put("POST", url, {"bindings": [{"role": "roles/cloudkms.admin", "members": [PERSON]}]})
+        summary = self.fails("The key's policy", "binding for roles/cloudkms.admin (user)")
+        self.assertNotIn("someone@example.com", summary)
+        self.put("POST", url, {}, status=404)
+        self.fails("The key's policy", "failed with HTTP 404")
+
+    def test_the_project_policy(self):
+        url = f"{CRM}{PROJECT}:getIamPolicy"
+        base = self.body("POST", url)
+
+        def changed(edit):
+            policy = copy.deepcopy(base)
+            edit(policy)
+            self.put("POST", url, policy)
+
+        agents = {
+            "kms": f"serviceAccount:service-{NUMBER}@gcp-sa-cloudkms.iam.gserviceaccount.com",
+            "services": f"serviceAccount:{NUMBER}@cloudservices.gserviceaccount.com",
+        }
+        changed(lambda p: p["bindings"][0]["members"].append("user:second@example.com"))
+        self.fails("The project's policy", "2 owners")
+        changed(lambda p: p["bindings"].append({"role": "roles/viewer", "members": ["group:g@example.com"]}))
+        summary = self.fails("The project's policy", "granted to a member of type group")
+        self.assertNotIn("g@example.com", summary)
+        changed(lambda p: p["bindings"].append({"role": "roles/viewer", "members": ["deleted:user:x@example.com?uid=1"]}))
+        summary = self.fails("The project's policy", "type deleted:user")
+        self.assertNotIn("x@example.com", summary)
+        changed(lambda p: p["bindings"].append({"role": "roles/viewer", "members": ["principal://iam.googleapis.com/locations/global/workforcePools/p/subject/x@example.com"]}))
+        summary = self.fails("The project's policy", "type principal")
+        self.assertNotIn("x@example.com", summary)
+        changed(lambda p: p["bindings"].append({"role": "roles/viewer", "members": ["allUsers"]}))
+        self.fails("The project's policy", "type allUsers")
+        changed(lambda p: p["bindings"][0].update(condition={"title": "t"}))
+        self.fails("The project's policy", "is conditional")
+        changed(lambda p: p["bindings"].append({"role": "roles/editor", "members": ["serviceAccount:me@keltkey-play-signing.iam.gserviceaccount.com"]}))
+        self.fails("The project's policy", "service account serviceAccount:me@keltkey-play-signing.iam.gserviceaccount.com")
+        changed(lambda p: p["bindings"].append({"role": "roles/cloudkms.signerVerifier", "members": ["serviceAccount:service-1@other-project.iam.gserviceaccount.com"]}))
+        self.fails("The project's policy", "roles/cloudkms.signerVerifier is granted to the service account")
+        changed(lambda p: p["bindings"].append({"role": "roles/editor", "members": [agents["kms"]]}))
+        self.fails("The project's policy", "roles/editor is granted to the service account")
+        changed(lambda p: p["bindings"].append({"role": "roles/owner", "members": [agents["services"]]}))
+        self.fails("The project's policy", "roles/owner is granted")
+        changed(lambda p: p["bindings"].append({"role": "roles/viewer", "members": [CHECK_PRINCIPAL]}))
+        self.fails("The project's policy", "roles/viewer is granted")
+        changed(lambda p: p["bindings"].__delitem__(3))
+        self.fails("The project's policy", "does not hold playSigningChecker")
+        changed(lambda p: p["bindings"].__delitem__(slice(1, 3)))
+        self.passes()
+        changed(lambda p: p["bindings"].__delitem__(slice(1, 2)))
+        self.passes()
+        changed(lambda p: p.pop("auditConfigs"))
+        self.fails("The project's policy", "0 audit configurations")
+        changed(lambda p: p["auditConfigs"][0]["auditLogConfigs"].pop())
+        self.fails("The project's policy", "DATA_READ, not DATA_READ and DATA_WRITE")
+        changed(lambda p: p["auditConfigs"][0]["auditLogConfigs"].append({"logType": "ADMIN_READ"}))
+        self.fails("The project's policy", "ADMIN_READ")
+        changed(lambda p: p["auditConfigs"][0]["auditLogConfigs"][0].update(exemptedMembers=[PERSON]))
+        summary = self.fails("The project's policy", "exempts members")
+        self.assertNotIn("someone@example.com", summary)
+
+    def test_service_accounts(self):
+        self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": f"a@{PROJECT}.iam.gserviceaccount.com"}]})
+        self.fails("No service account", f"1 service accounts: a@{PROJECT}.iam.gserviceaccount.com")
+
+    def test_pools_and_providers(self):
+        for pool, row in (("play-signing", check.ROWS[8]), ("github-check", check.ROWS[9])):
+            pool_url = f"{IAM}{POOLS}/{pool}"
+            providers_url = pool_url + "/providers"
+            pool_body = self.body("GET", pool_url)
+            first = self.body("GET", providers_url)["workloadIdentityPoolProviders"][0]
+
+            def with_provider(edit, extra=None):
+                changed = copy.deepcopy(first)
+                edit(changed)
+                self.put("GET", providers_url, {"workloadIdentityPoolProviders": [changed] + (extra or [])})
+
+            self.put("GET", pool_url, {"state": "DELETED"})
+            self.fails(row, "DELETED, not ACTIVE")
+            self.put("GET", pool_url, {"state": "ACTIVE", "disabled": True})
+            self.fails(row, "pool is disabled")
+            self.put("GET", pool_url, pool_body)
+            with_provider(lambda p: None, [{**first, "name": f"{POOLS}/{pool}/providers/by-hand"}])
+            self.fails(row, "2 providers, not one")
+            with_provider(lambda p: p.update(disabled=True))
+            self.fails(row, "is disabled")
+            with_provider(lambda p: p.update(state="DELETED"))
+            self.fails(row, "DELETED, not ACTIVE")
+            with_provider(lambda p: p.update(attributeCondition="assertion.repository_id == 'x'"))
+            self.fails(row, "another attribute condition")
+            with_provider(lambda p: p["attributeMapping"].update({"attribute.x": "assertion.x"}))
+            self.fails(row, "another attribute mapping")
+            with_provider(lambda p: p["oidc"].update(jwksJson="{}"))
+            self.fails(row, "has jwksJson")
+            with_provider(lambda p: p["oidc"].update(allowedAudiences=["x"]))
+            self.fails(row, "has allowedAudiences")
+            with_provider(lambda p: p["oidc"].update(allowedAudiences=[]))
+            self.passes()
+            with_provider(lambda p: p["oidc"].update(other="x"))
+            self.fails(row, "extra keys other")
+            with_provider(lambda p: p["oidc"].update(issuerUri="https://evil.example"))
+            self.fails(row, "issuer https://evil.example")
+            self.put("GET", providers_url, {"workloadIdentityPoolProviders": [first]})
+
+    def test_signing_condition_names_play_signing(self):
+        url = f"{IAM}{POOLS}/play-signing/providers"
+        providers = self.body("GET", url)
+        providers["workloadIdentityPoolProviders"][0]["attributeCondition"] = providers["workloadIdentityPoolProviders"][0]["attributeCondition"].replace("play-signing", "google-play")
+        self.put("GET", url, providers)
+        self.fails("The signing pool `play-signing`", "another attribute condition")
+
+    def test_keys_of_the_key_ring(self):
+        self.put("GET", f"{KMS}{KEY_RING}/cryptoKeys", {"cryptoKeys": [{"name": KEY}, {"name": f"{KEY_RING}/cryptoKeys/other"}]})
+        self.fails("The keys of the key ring", "2 keys: other, upload")
+
+    def test_own_rights(self):
+        self.put("POST", f"{KMS}{KEY}:testIamPermissions", {"permissions": ["cloudkms.cryptoKeyVersions.useToSign"]})
+        self.fails("The check's own rights", "holds cloudkms.cryptoKeyVersions.useToSign")
+        sent = [c for c in self.calls if c[0] == "POST" and c[1].endswith(":testIamPermissions")]
+        self.assertEqual(len(sent), 3)
+        self.assertIn("cloudkms.cryptoKeyVersions.useToSign", sent[0][3]["permissions"])
+
+    def test_http_404_on_the_key_and_on_test_iam_permissions(self):
+        self.put("POST", f"{KMS}{KEY}:testIamPermissions", {"error": {"message": "gone"}}, status=404)
+        self.fails("The check's own rights", f"POST {KMS}{KEY}:testIamPermissions failed with HTTP 404: gone")
+        self.put("POST", f"{KMS}{KEY}:testIamPermissions", {})
+        del self.answers[("GET", KMS + KEY)]
+        code, _, _, summary = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("failed with HTTP 404", self.row(summary, "The HSM key"))
+
+    def test_a_21st_page_fails_its_row(self):
+        first = self.body("GET", f"{KMS}{KEY_RING}/cryptoKeys")
+        url = f"{KMS}{KEY_RING}/cryptoKeys"
+        self.put("GET", url, {**first, "nextPageToken": "t0"})
+        for i in range(20):
+            self.put("GET", f"{url}?pageToken=t{i}", {**first, "nextPageToken": f"t{i + 1}"})
+        self.fails("The keys of the key ring", "more than 20 pages")
+
+    def test_pages_are_followed(self):
+        first = self.versions()[0]
+        url = f"{KMS}{KEY}/cryptoKeyVersions?view=FULL"
+        self.put("GET", url, {"cryptoKeyVersions": [first], "nextPageToken": "n"})
+        self.put("GET", url + "&pageToken=n", {"cryptoKeyVersions": [{"name": "x/2", "state": "DESTROYED", "protectionLevel": "HSM"}]})
+        self.passes()
+
+    def test_a_403_and_a_network_error_do_not_stop_the_others(self):
+        self.put("POST", f"{CRM}{PROJECT}:getIamPolicy", {"error": {"message": "denied"}}, status=403)
+        self.answers[("GET", f"{IAM}projects/{PROJECT}/serviceAccounts")] = (200, OSError("timed out"))
+        code, out, _, summary = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertEqual(summary.count("❌"), 2)
+        self.assertIn("failed with HTTP 403: denied", self.row(summary, "The project's policy"))
+        self.assertIn("timed out", self.row(summary, "No service account"))
+        self.assertIn("2 checks failed", out)
+        self.assertEqual(len([c for c in self.calls if c[0] == "POST" and c[1].endswith(":testIamPermissions")]), 3)
+
+    def test_project_number_mismatch(self):
+        self.put("GET", CRM + PROJECT, {"projectNumber": "999"})
+        self.fails("The settings", "has 999")
+
+    def test_all_calls_are_reads_with_the_token_in_the_header_only(self):
+        self.passes()
+        for method, url, token, body in self.calls:
+            self.assertEqual(token, TOKEN)
+            self.assertTrue(method == "GET" or url.endswith((":getIamPolicy", ":getIamPolicy?options.requestedPolicyVersion=3", ":testIamPermissions")), url)
+            self.assertNotIn(TOKEN, url)
+
+
+class SummaryTest(Case):
+    def test_failure_summary_has_rows_list_and_one_annotation(self):
+        self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": "a|b`c<d>\ne@x.com"}]})
+        code, out, _, summary = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("failed, 1 of 11 checks", summary)
+        self.assertEqual(sum(1 for l in summary.splitlines() if l.startswith("| ") and "|---" not in l and l != "| Check | Result | Details |"), 11)
+        self.assertIn("a¦b'c‹d› e@x.com", summary)
+        self.assertEqual(out.count("::error::The Google Cloud setup of the Play upload signing differs from the configuration: 1 checks failed. See the job summary."), 1)
+
+    def test_values_are_cut_at_300_characters(self):
+        self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": "x" * 500}]})
+        _, _, _, summary = self.run_main()
+        self.assertIn("x" * 299 + "…", summary)
+        self.assertNotIn("x" * 300, summary)
+
+    def test_auth_failed_or_skipped_makes_no_call(self):
+        for outcome, text in (
+            ("failure", "Google refused the check's token, so nothing was checked."),
+            ("skipped", "The step Get the federated Google credentials did not run (skipped), so nothing was checked."),
+            ("", "did not run (no outcome)"),
+        ):
+            self.summary.unlink(missing_ok=True)
+            code, out, _, summary = self.run_main(AUTH_OUTCOME=outcome)
+            self.assertEqual(code, 1)
+            self.assertIn(text, summary)
+            self.assertIn(text, out)
+            self.assertEqual(out.count("::error::"), 1)
+            self.assertEqual(self.calls, [])
+            self.assertEqual(self.tofu_calls(), [])
+
+    def test_unexpected_exception(self):
+        with unittest.mock.patch.object(check, "cmd_check", side_effect=RuntimeError("boom")):
+            code, out, err, _ = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("::error::check-play-signing failed: boom", out)
+        self.assertIn("Traceback", err)
+
+    def test_usage(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(check.main(["check.py"], ENV), 1)
+
+
+class ConfigurationTest(unittest.TestCase):
+    """The repository's infra/play-signing/main.tf against the script's constants (design §6.8, §10.1)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = (ROOT / "infra/play-signing/main.tf").read_text()
+
+    def block(self, kind, name):
+        start = self.text.index(f'resource "{kind}" "{name}" {{')
+        end = self.text.index("\n}\n", start)
+        return self.text[start:end]
+
+    def condition(self, name):
+        found = re.search(r'attribute_condition = format\(\n\s*"((?:[^"\\]|\\.)*)",', self.block("google_iam_workload_identity_pool_provider", name))
+        return found.group(1).replace('\\"', '"')
+
+    def mapping(self, name):
+        body = re.search(r"attribute_mapping = \{(.*?)\}", self.block("google_iam_workload_identity_pool_provider", name), re.S).group(1)
+        return dict(re.findall(r'"([^"]+)"\s*=\s*"([^"]+)"', body))
+
+    def test_conditions_and_mappings_equal_the_constants(self):
+        self.assertEqual(self.condition("signing"), check.SIGNING_CONDITION)
+        self.assertEqual(self.condition("check"), check.CHECK_CONDITION)
+        self.assertEqual(self.mapping("signing"), check.SIGNING_MAPPING)
+        self.assertEqual(self.mapping("check"), check.CHECK_MAPPING)
+
+    def test_the_signing_condition_names_the_environment_play_signing(self):
+        condition = self.condition("signing")
+        self.assertIn('assertion.environment == "play-signing"', condition)
+        self.assertNotIn("google-play", self.text)
+
+    def test_the_checker_role_only_reads(self):
+        body = self.block("google_project_iam_custom_role", "checker")
+        permissions = re.findall(r'^\s+"([A-Za-z.]+)",$', body, re.M)
+        self.assertEqual(len(permissions), 18)
+        self.assertEqual(len(set(permissions)), 18)
+        for permission in permissions:
+            self.assertRegex(permission, r"\.(get|list|getIamPolicy)$")
+            self.assertNotEqual(permission, "cloudkms.cryptoKeyVersions.useToSign")
+        self.assertIn('role_id = "playSigningChecker"', body)
+        for permission in permissions:
+            self.assertNotIn(permission, check.KEY_FORBIDDEN + check.KEY_RING_FORBIDDEN + check.PROJECT_FORBIDDEN)
+
+    def test_the_roles_are_bound_only_where_they_should_be(self):
+        self.assertEqual(len(re.findall(r'resource "google_kms_key_ring_iam_member"', self.text)), 1)
+        self.assertEqual(len(re.findall(r'resource "google_project_iam_member"', self.text)), 1)
+        signing = self.block("google_kms_key_ring_iam_member", "signing")
+        self.assertIn("google_project_iam_custom_role.signer.id", signing)
+        self.assertIn("google_iam_workload_identity_pool.signing.name", signing)
+        self.assertEqual(self.text.count("google_project_iam_custom_role.signer.id"), 1)
+        checker = self.block("google_project_iam_member", "checker")
+        self.assertIn("google_project_iam_custom_role.checker.id", checker)
+        self.assertEqual(self.text.count("google_iam_workload_identity_pool.check.name"), 1)
+        self.assertIn("google_iam_workload_identity_pool.check.name", checker)
+        self.assertNotIn("google_service_account", self.text)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
