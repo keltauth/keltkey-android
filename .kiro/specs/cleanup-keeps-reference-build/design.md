@@ -243,7 +243,7 @@ keep the reference builds* also sets `keep=true`. The header comment lists the t
 2. With `keep=true`, list the reference builds: `REPOSITORY="$REPO" python3 "$REFERENCE_BUILDS"` into a variable.
    - The command fails: `::error::Nothing was deleted, because the reference builds could not be listed.` and exit 1.
      The command's own annotation names the cause.
-   - A non-empty line is not `^[0-9]+$`: `::error::Nothing was deleted: the list of reference builds holds a line
+   - A non-empty line is not `^[0-9]+$`: `::error::Nothing was deleted, because the list of reference builds holds a line
      that is not a run id: '‹line›'` and exit 1.
    - Otherwise the ids go into an associative array, and the log says `Reference builds (kept): ‹n›`.
 3. The existing cutoff and the log line `Deleting runs with outcome [‹selected›] created before ‹cutoff›`.
@@ -286,7 +286,7 @@ These succeeded runs are old enough to delete but were kept, because emulator-ch
 
 Each line is `- ‹name› run [#‹run_number›](‹html_url›), branch \`‹head_branch›\`, created \`‹created_at›\``, in the
 order of the candidates (newest first). When the skipped list is empty, the paragraph and the list are replaced by
-the line `None: no succeeded run that is old enough to delete is a reference build.` With *No* and with *Yes,
+the line `None: no reference build is old enough to delete.` With *No* and with *Yes,
 including the reference builds* the summary has no such section and no other word on reference builds (M7). The
 branch comes from the API and is shown as code, as in `plan.py`'s summary.
 

@@ -57,7 +57,7 @@ if [[ "$keep" == true ]]; then
   while IFS= read -r line; do
     [[ -z "$line" ]] && continue
     if ! [[ "$line" =~ ^[0-9]+$ ]]; then
-      echo "::error::Nothing was deleted: the list of reference builds holds a line that is not a run id: '$line'"
+      echo "::error::Nothing was deleted, because the list of reference builds holds a line that is not a run id: '$line'"
       exit 1
     fi
     reference[$line]=1
@@ -124,7 +124,7 @@ summary() {
     echo "### Skipped: reference builds"
     echo
     if [[ ${#skipped[@]} -eq 0 ]]; then
-      echo "None: no succeeded run that is old enough to delete is a reference build."
+      echo "None: no reference build is old enough to delete."
     else
       echo "These succeeded runs are old enough to delete but were kept, because emulator-checks can use them:"
       echo

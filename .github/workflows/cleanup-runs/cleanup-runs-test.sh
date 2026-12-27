@@ -110,7 +110,7 @@ check "3 Yes, keep the reference builds" case3
 
 # 4
 exec_case DELETE_SUCCEEDED="$YES_KEEP" STUB_IDS=6001
-case4() { eq "$code" 0 && eq "$(deleted)" "1001 1002 2001 " && has "$top/summary.md" "None: no succeeded run that is old enough to delete is a reference build." \
+case4() { eq "$code" 0 && eq "$(deleted)" "1001 1002 2001 " && has "$top/summary.md" "None: no reference build is old enough to delete." \
   && absent "$top/summary.md" "These succeeded runs"; }
 check "4 Yes, keep, no old reference build" case4
 
@@ -124,7 +124,7 @@ exec_case DELETE_SUCCEEDED="$YES_KEEP" STUB_FAIL=1
 case6a() { eq "$code" 1 && has "$top/out.txt" "::error::Nothing was deleted, because the reference builds could not be listed." && [[ ! -e "$top/calls.log" ]]; }
 check "6a Yes, keep, the listing fails" case6a
 exec_case DELETE_SUCCEEDED="$YES_KEEP" STUB_IDS=abc
-case6b() { eq "$code" 1 && has "$top/out.txt" "::error::Nothing was deleted: the list of reference builds holds a line that is not a run id: 'abc'" && [[ ! -e "$top/calls.log" ]]; }
+case6b() { eq "$code" 1 && has "$top/out.txt" "::error::Nothing was deleted, because the list of reference builds holds a line that is not a run id: 'abc'" && [[ ! -e "$top/calls.log" ]]; }
 check "6b Yes, keep, a line that is not an id" case6b
 
 # 7
