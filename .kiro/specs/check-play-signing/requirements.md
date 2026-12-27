@@ -21,7 +21,7 @@ to tell apart. The signing provider's condition, its attribute mapping and the s
 changeover keeps signing working, and at no time can a provider without the signing provider's condition sign;
 the check provider never can.
 
-The maintainer's decisions are M1–M12 in the [design's decision log](design.md#0-decision-log), with the strength
+The maintainer's decisions are M1–M13 in the [design's decision log](design.md#0-decision-log), with the strength
 given there. Everything else is a proposal (T1–T12). No point is left open.
 
 **Terms.**
@@ -36,7 +36,7 @@ given there. Everything else is a proposal (T1–T12). No point is left open.
 
 ## Requirement 1: The workflow
 
-1. (M1, MAY) A workflow `.github/workflows/check-play-signing.yml` checks that the Google Cloud setup of the Play
+1. (M1, SHOULD) A workflow `.github/workflows/check-play-signing.yml` checks that the Google Cloud setup of the Play
    upload signing is as the configuration and `TECHNICAL.md` describe. It uses only the job's own GitHub OIDC
    token: no service account, no key, no secret.
 2. (M6, MAY) It is started by hand only (`workflow_dispatch`, no inputs); no schedule, no push trigger.
@@ -62,18 +62,21 @@ given there. Everything else is a proposal (T1–T12). No point is left open.
 
 1. (M2, MAY) The check runs OpenTofu in plan mode against the state in the bucket and passes this part only when no
    changes are pending. It never applies.
-2. (M2, MAY) The check's role can read the state object.
+2. (M13, MUST) The check can read the state object; its role allows it, and the plan runs with `-lock=false`
+   (M2, MAY).
 3. *Proposal (T5):* the configuration's input values come from the repository variables and the run's repository
    (design §5.2); a variable that does not match the configuration shows as a pending change.
 
 ## Requirement 4: The assertions
 
 1. (M4, MAY) In addition to the plan, the check asserts through Google Cloud's REST APIs:
-   1. the key: protection level HSM, exactly one enabled version, not imported;
+   1. the key: protection level HSM, exactly one enabled version, not imported (other versions may exist when they
+      are disabled, scheduled for destruction or destroyed, design §6.1);
    2. the key ring's policy is exactly the one signing binding;
    3. the key's own policy is empty;
    4. the project's policy grants roles only to the owner, to Google's service agents and (M7) to the check's
-      principal, and holds the Cloud KMS audit configuration;
+      principal, and holds the Cloud KMS audit configuration; a service agent is recognized by its exact address
+      and role (design §6.4), never by a pattern another project could match;
    5. the project has no service account;
    6. each of the two pools holds exactly its one expected provider, with the expected attribute condition and
       attribute mapping;
@@ -111,10 +114,14 @@ given there. Everything else is a proposal (T1–T12). No point is left open.
 
 1. (cloud-hsm-signing M1, M3, M4, M29, MUST, kept) Only the job `sign` of `prepare-play-hsm.yml`, in `google-play`
    after the approval, can sign; the key is HSM and not exportable; every signature is logged. The check weakens
-   none of them.
+   none of them. cloud-hsm-signing M3 holds for every principal that can use the key: Google Cloud also accepts
+   the check provider's tokens, without the environment `google-play`, but their principal holds only
+   `playSigningChecker`, which can neither sign with the key nor change it (design §0).
 2. (cloud-hsm-signing M10, M32, kept) The configuration stays plain HCL for OpenTofu and Terraform; its `import`
    blocks and the bootstrap stay as they are.
-3. `prepare-play-hsm.yml` and `.github/actions/sign-bundle-hsm/` do not change.
+3. `prepare-play-hsm.yml` and `.github/actions/sign-bundle-hsm/` do not change; `sign` stays the only job of
+   `prepare-play-hsm.yml` with `id-token: write`. The job `check` has it too (M7, which overrules cloud-hsm-signing
+   M18 as far as `sign` was the only such job of the repository).
 
 ## Acceptance criteria
 

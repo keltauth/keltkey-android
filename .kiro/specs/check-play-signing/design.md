@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [cloud-hsm-signing design](../cloud-hsm-signing/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M12**, its proposals **T1–T12**. Decisions of earlier
+**Citation style.** This spec's maintainer decisions are **M1–M13**, its proposals **T1–T12**. Decisions of earlier
 specs are qualified with their spec folder name. In the workflow, the script, the configuration and the comments of
 this change, the first citation in a comment is qualified (`check-play-signing M7`).
 
@@ -11,22 +11,24 @@ this change, the first citation in a comment is qualified (`check-play-signing M
 ### Maintainer decisions
 
 A MAY is a decision the maintainer stated or confirmed without a keyword; this design follows it and it binds no
-later change. A MUST or MUST NOT is checked strictly; §12 says how.
+later change. A SHOULD is followed unless a stated reason requires otherwise. A MUST or MUST NOT is checked
+strictly; §12 says how.
 
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
-| M1 | MAY | **A check workflow for the Google Cloud setup of the Play upload signing.** It uses the workflow's own credentials only: GitHub's OIDC token exchanged through Workload Identity Federation; no service account, no key, no secret. | — |
-| M2 | MAY | **It checks with a plan only:** OpenTofu in plan mode validates that no changes are pending. The check's role allows reading the state object; the plan runs with `-lock=false`. | — |
+| M1 | SHOULD | **A check workflow for the Google Cloud setup of the Play upload signing.** It uses the workflow's own credentials only: GitHub's OIDC token exchanged through Workload Identity Federation; no service account, no key, no secret. | — |
+| M2 | MAY | **It checks with a plan only:** OpenTofu in plan mode validates that no changes are pending. The plan runs with `-lock=false`. | — |
 | M3 | MUST NOT | **The check's identity has a right to sign or to change anything.** Its read-only role has only the permissions the plan and the assertions need; never `cloudkms.cryptoKeyVersions.useToSign`, never a write permission; the check never applies. | — |
 | M4 | MAY | **Explicit assertions in addition to the plan,** through Google Cloud's REST API: the key (protection level HSM, exactly one enabled version, not imported); the key ring's policy is exactly the one binding; the key's own policy is empty; the project's policy grants roles only to the owner and to Google's service agents and holds the KMS audit config; the project has no service account; each Workload Identity pool holds exactly its one expected provider, with the expected attribute condition and attribute mapping; the key ring holds exactly the one key. | — |
 | M5 | MAY | **The values stay unmasked** in the logs: the project number and ids may appear as they do in the signing workflow's logs; the logs print no more than needed. | — |
 | M6 | MAY | **Trigger: by hand only** (`workflow_dispatch`); no schedule and no push trigger. | — |
-| M7 | MAY | **The check has its own pool `github-check` with one provider,** whose attribute condition is the repository id plus `job_workflow_ref` equal to `‹owner›/‹name›/.github/workflows/check-play-signing.yml@refs/heads/main`. No environment: no new environment is created and the check job runs in none. The read-only role is bound to a principal of that pool only. | **cloud-hsm-signing T8** and its design §6.2, as far as the configuration has one pool with one provider, one custom role and no IAM resource besides the key ring's binding and the audit configuration; **cloud-hsm-signing design §6.2**, as far as only principals with a basic role on the project can read the state bucket; **cloud-hsm-signing design §16**, row M3, static check, as far as there is no other `*_iam_member` |
+| M7 | MAY | **The check has its own pool `github-check` with one provider,** whose attribute condition is the repository id plus `job_workflow_ref` equal to `‹owner›/‹name›/.github/workflows/check-play-signing.yml@refs/heads/main`. No environment: no new environment is created and the check job runs in none. The read-only role is bound to a principal of that pool only. | **cloud-hsm-signing T8** and its design §6.2, as far as the configuration has one pool with one provider, one custom role and no IAM resource besides the key ring's binding and the audit configuration; **cloud-hsm-signing design §6.2**, as far as only principals with a basic role on the project can read the state bucket; **cloud-hsm-signing design §16**, row M3, static check, as far as there is no other `*_iam_member`, and right column, as far as the project grants roles only to the owner and service agents; **cloud-hsm-signing M18**, as far as `sign` is the only job of the repository with `id-token: write`: the job `check` of `check-play-signing.yml` has it too, and `sign` stays the only job of `prepare-play-hsm.yml` with it |
 | M8 | MAY | **The signing pool is renamed from `github` to `play-signing`.** The value of the repository variable `PLAY_UPLOAD_HSM_PROVIDER` changes to the new provider's name; the variable keeps its name. The signing provider's condition, its attribute mapping and the signing role stay as they are, only in the new pool. | **cloud-hsm-signing design §6.1** (T8), as far as the default of `pool_id` is `github` |
 | M9 | MUST | **The changeover keeps signing working and leaves no window in which a second provider can sign.** The old pool is removed after the new one has signed; the old pool's id is not reused. | — |
 | M10 | MAY | **A failure is only a failed run with the reasons in the job summary;** no notification. | — |
 | M11 | MAY | **Forks need not set the check up;** it is optional and documented as such. The workflow is not skipped for them beyond not being started. | — |
 | M12 | MAY | **A change of the configuration is pushed on its branch first and applied from there before the merge.** The order in the docs and in the pull request body: apply from the branch, merge, then start the check by hand. | — |
+| M13 | MUST | **The check can read the state object;** otherwise `tofu plan` fails. | — |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
 
@@ -52,6 +54,13 @@ do not overrule holds unchanged, with its strength; among them the MUSTs cloud-h
 exception for the project's owner, M33), M4, M29, and M32 (the `import` blocks work in both tools), and M10 (plain
 HCL, CI checks OpenTofu), M16 (no service account) and M17 (the configuration grants the signing right to no
 person). `prepare-play-hsm.yml` and `.github/actions/sign-bundle-hsm/` do not change.
+
+cloud-hsm-signing M3 is kept for every principal that can use the key: only the signing provider's tokens reach a
+principal with a right on the key ring or the key. The check provider (M7) issues tokens whose principal has only
+`playSigningChecker` on the project, whose only `cloudkms.*` permissions end in `.get`, `.list` or
+`.getIamPolicy`, so it can neither sign with the key nor change it (M3 of this spec). M3's sentence "Google
+Cloud accepts a token only when … the environment `google-play` … match", applied to every principal the
+configuration binds, is read in this sense: the check's tokens are accepted, but cannot use the key.
 
 ## 1. Overview
 
@@ -277,20 +286,25 @@ In `infra/play-signing/`, with `TF_IN_AUTOMATION=1` and `TF_INPUT=0`:
    `output_changes` entry that is not a no-op, at most 30 entries and then "and ‹n› more". Any other exit code, a
    failed `init` or a timeout: failed, with the last 20 lines of the tool's standard error.
 
-The plan does not run when the bucket's location could not be read; that is its reason.
+The plan does not run when the bucket's location could not be read; that is its reason. When `tofu` is not found
+on `PATH` (the step *Set up OpenTofu* failed), the plan row fails with `tofu was not found: the step Set up OpenTofu
+failed`; the assertions still run.
 
 ## 6. The assertions (M4, T6)
 
 Each assertion is one function that returns a list of reasons (empty when it passed). Every one runs, whatever the
 plan or another assertion returned. All calls are `GET` (or the read-only `POST` methods `getIamPolicy` and
 `testIamPermissions`) with `Authorization: Bearer ‹AUTH_TOKEN›`, a timeout of 30 s and no retry; list calls follow
-`nextPageToken` up to 20 pages. `‹kr›` is `KEY_RING`, `‹k›` is `‹kr›/cryptoKeys/‹key›`, `‹p›` is
+`nextPageToken` up to 20 pages, and a 21st page is a reason of that row, `more than 20 pages`. `‹kr›` is
+`KEY_RING`, `‹k›` is `‹kr›/cryptoKeys/‹key›`, `‹p›` is
 `projects/‹number›/locations/global/workloadIdentityPools`.
 
 1. **The key.** `GET cloudkms/v1/‹k›`: `purpose` `ASYMMETRIC_SIGN`, `versionTemplate.protectionLevel` `HSM`,
    `versionTemplate.algorithm` `RSA_SIGN_PKCS1_4096_SHA256`, `importOnly` absent or false.
-   `GET cloudkms/v1/‹k›/cryptoKeyVersions?view=FULL`: of the versions whose `state` is not `DESTROYED`, exactly one,
-   in state `ENABLED`, with `protectionLevel` `HSM`, the algorithm above, no `importJob` and an `attestation`.
+   `GET cloudkms/v1/‹k›/cryptoKeyVersions?view=FULL`: exactly one version in state `ENABLED`, with
+   `protectionLevel` `HSM`, the algorithm above, no `importJob` and an `attestation`; every other version is in
+   state `DISABLED`, `DESTROY_SCHEDULED` or `DESTROYED`, and each of them also has `protectionLevel` `HSM` and no
+   `importJob`.
 2. **The key ring's policy.** `POST cloudkms/v1/‹kr›:getIamPolicy?options.requestedPolicyVersion=3`: exactly one
    binding, role `projects/‹project_id›/roles/playUploadSigner`, members exactly
    `principalSet://iam.googleapis.com/‹p›/‹pool_id›/attribute.repository_id/‹id›`, no `condition`.
@@ -298,15 +312,18 @@ plan or another assertion returned. All calls are `GET` (or the read-only `POST`
 4. **The project's policy.** `POST cloudresourcemanager/v1/projects/‹project_id›:getIamPolicy` with
    `{"options":{"requestedPolicyVersion":3}}`. No binding has a `condition`. Every member of every binding is one of:
    - in the binding of `roles/owner`, a `user:` member, and there is exactly one such member;
-   - a service agent: `serviceAccount:service-‹number›@‹name›.iam.gserviceaccount.com` with a `‹name›` other than
-     `‹project_id›`, or `serviceAccount:‹number›@cloudservices.gserviceaccount.com`, in a binding of a role that
-     starts with `roles/` and is not `roles/owner`;
+   - one of the two Google service agents that hold a role on a project with the six APIs of `local.services` (§13
+     item 6), each in the binding of exactly its role: `serviceAccount:service-‹number›@gcp-sa-cloudkms.iam.gserviceaccount.com`
+     in `roles/cloudkms.serviceAgent`, and `serviceAccount:‹number›@cloudservices.gserviceaccount.com` in
+     `roles/editor`; either may be absent;
    - the check's principal set (§3 item 3), only in the binding of `projects/‹project_id›/roles/playSigningChecker`,
      which has no other member.
-   Anything else is a reason that names the role and the member's type (`user`, `group`, `domain`,
-   `serviceAccount`, `principal`, `principalSet`, `allUsers`, …) but not the member itself when it is a `user:` or
-   `group:` address (M5). `auditConfigs` holds an entry for `cloudkms.googleapis.com` whose `auditLogConfigs` are
-   `DATA_READ` and `DATA_WRITE`, each without `exemptedMembers`.
+   Anything else, including any other `service-‹number›@…` address and a service agent in another role, is a
+   reason. The reason names the role and the member's type only: the prefix before the first `:` (`user`, `group`,
+   `domain`, `principal`, `principalSet`, …), for `deleted:` the first two prefixes (`deleted:user`), and
+   `allUsers` or `allAuthenticatedUsers` as they are. It prints the member itself only for `serviceAccount:`
+   members (M5). `auditConfigs` holds an entry for `cloudkms.googleapis.com` whose `auditLogConfigs` holds exactly
+   the two entries `DATA_READ` and `DATA_WRITE`, each without `exemptedMembers`.
 5. **No service account.** `GET iam/v1/projects/‹project_id›/serviceAccounts`: no `accounts`. The reason gives
    their number and e-mail addresses (a service account's address is not a person's).
 6. **The pools and their providers.** For the signing pool and the check pool: `GET iam/v1/‹p›/‹pool›`: `state`
@@ -387,7 +404,9 @@ All texts describe the current state only (cloud-hsm-cleanup M9).
 - The bullet on who can sign keeps its text; a new bullet: "**The check can only read.** The workflow
   `check-play-signing` gets its credentials through a pool of its own, `github-check`, whose provider admits only
   `check-play-signing.yml` on `main` of this repository; its role `playSigningChecker` holds only read permissions,
-  on the project. The signing role is bound to the pool `play-signing`, so the check's credentials cannot sign."
+  on the project. The signing role is bound to the pool `play-signing`, so the check's credentials cannot sign.
+  The job `sign` is the only job of `prepare-play-hsm` with `id-token: write`; the job `check` of
+  `check-play-signing` has it too, for its own pool."
 - *One-time setup*: the configuration creates "two Workload Identity pools: `play-signing` with the GitHub provider
   of `sign` and the condition above, and `github-check` with the provider of the check (§ Checking the Google Cloud
   setup)", "the custom roles `playUploadSigner`, bound on the key ring to the signing pool's identity, and
@@ -481,12 +500,18 @@ plan JSON for `show -json`. Cases:
   fail with the last lines; `tofu` is called with `-lock=false`, `-lockfile=readonly`, `-detailed-exitcode`, never
   with `apply` or `import`; the token is not in any argument.
 - *assertions*, each with a passing and every failing answer of §6: an imported key, a software key, two enabled
-  versions, a disabled second version, a destroyed second version (passes); a second binding or member on the key
-  ring, a condition; a binding on the key; a second owner, a group, a conditional binding, a user-created service
-  account in a role, the check principal in another role, the audit config missing a type or with exempted
-  members; a service account; a second provider, a disabled provider, another condition, another mapping, a deleted
-  pool; a second key; a granted permission in `testIamPermissions`; an HTTP 403 and a network error in one
-  assertion while the others still run.
+  versions, a disabled second version (passes), a destroy-scheduled and a destroyed second version (pass), a
+  second version pending import or imported (fails); a second binding or member on the key ring, a condition; a
+  binding on the key; a second owner, a group, a conditional binding, a user-created service account in a role, a
+  `service-‹number›@other-project.iam.gserviceaccount.com` member in `roles/cloudkms.signerVerifier` (fails), the
+  KMS service agent in `roles/editor` (fails), both service agents in their roles and neither of them (pass), the
+  check principal in another role, the audit config missing a type, with an added `ADMIN_READ` or with exempted
+  members; for a `user:`, `group:`, `deleted:user:` and `principal://…/subject/‹address›` member, the reason holds
+  only the type, for a `serviceAccount:` member the address; a service account; a second provider, a disabled
+  provider, another condition, another mapping, a deleted pool; a second key; a granted permission in
+  `testIamPermissions`; HTTP 404 for the key's `getIamPolicy` and for `testIamPermissions` on the key (each fails
+  its row); a 21st page of a list; an HTTP 403 and a network error in one assertion while the others still run.
+- *plan without `tofu`*: `tofu` not on `PATH` fails the plan row with its reason; the assertions still run.
 - *summary*: all passed (no annotation, exit 0); some failed (rows, list, one annotation, exit 1); escaping of `|`,
   backticks, `<` and line breaks; no `user:` address in the output; the 300-character cut; `auth` failed (only that
   reason, no HTTP call, no `tofu` call).
@@ -500,7 +525,7 @@ plan JSON for `show -json`. Cases:
 
 `grep` and a YAML parse (Python's `yaml` if installed, else the review) on `check-play-signing.yml` and `main.tf`
 as the acceptance criteria say; `tofu fmt -check` and `tofu validate` with OpenTofu 1.13.13 downloaded outside the
-repository and the provider from a filesystem mirror, as for cloud-hsm-signing (§13 item 6).
+repository and the provider from a filesystem mirror, as for cloud-hsm-signing (§13 below, *To verify by the implementation*).
 
 ### 10.3 `tests.yml` and `changes.sh`
 
@@ -535,7 +560,9 @@ checks 464–470.
 468. ⬜ **A deviation is reported** *(optional)* — save `PLAY_UPLOAD_HSM_KEY`, set it to `upload-x`, start the
      check on `main`: it fails; the row of the plan fails because the plan refuses to replace the protected key
      (`prevent_destroy`), the row *The HSM key* fails with HTTP 404 and the row *The keys of the key ring* names
-     `upload` instead of `upload-x`; the other rows pass; one annotation. Restore the variable; a new run passes.
+     `upload` instead of `upload-x`; the rows *The key's policy* and *The check's own rights* fail with HTTP 404
+     (or 403) for `upload-x`; the rows *The settings*, *The key ring's policy*, *The project's policy*, *No service
+     account* and the two pool rows pass; one annotation. Restore the variable; a new run passes.
      While it is set, do not start `prepare-play-hsm`.
 469. ⬜ **Only from main** — the check started on another branch fails at *Check the settings* with the message of
      §7.2, and requests no token.
@@ -550,7 +577,8 @@ checks 464–470.
 |---|---|---|---|---|
 | M3: the check cannot sign or change | the configuration: the role's permissions and its one binding; the workflow: no `apply` | Google enforces the role wherever the token is used; the workflow file alone cannot widen it | acceptance criteria 3 and 4; §10.1 *the configuration* | 467 (row *own rights*), 470 |
 | M9: no window in which a second provider can sign (only providers with the signing condition, never the check provider); signing works throughout | the order of §9 and the resource addresses of §4.2 | the addresses make a create-only first `apply` possible | §10.1 (the signing role bound only by the signing pool's binding); the addresses in `main.tf` | 464 (0 to destroy), 465 (signs), 466 (3 to destroy, exactly the old) |
-| cloud-hsm-signing M3: of all GitHub jobs only `sign` in `google-play` can sign | Google Cloud: the signing provider's condition (unchanged) and the key ring's one binding | as before | the signing provider's condition in `main.tf` is byte for byte the earlier one; one binding of `playUploadSigner`; no `google_service_account`; the only other IAM resources are `google_project_iam_member.checker` with `playSigningChecker` and the audit configuration | 466, 467 |
+| cloud-hsm-signing M3 (read as in §0): of all GitHub jobs only `sign` in `google-play` can sign; the check's tokens cannot use the key | Google Cloud: the signing provider's condition (unchanged), the key ring's one binding and the check role's permissions | as before; the check principal's only right comes from its role | the signing provider's condition in `main.tf` is byte for byte the earlier one; one binding of `playUploadSigner`; no `google_service_account`; the only other IAM resources are `google_project_iam_member.checker` with `playSigningChecker` and the audit configuration; the check principal's only role is `playSigningChecker`, and that role has no `cloudkms.*` permission except ones ending in `.get`, `.list` and `.getIamPolicy` (§10.1 *the configuration*) | 466, 467, 470 |
+| M13: the check can read the state object | the configuration: `storage.objects.get` and `storage.objects.list` in `playSigningChecker`, bound on the project | the state bucket has no binding of its own | acceptance criterion 3 (§4.3's list) | 467 (the plan row passes) |
 | cloud-hsm-signing M1: HSM key, not exportable | Cloud KMS, the configuration (unchanged) | as before | the key's resource unchanged | 467 (row *The HSM key*) |
 | cloud-hsm-signing M29: the audit logs on | the configuration (unchanged) | as before | the audit configuration unchanged | 467 (row *The project's policy*) |
 | cloud-hsm-signing M4: `sign` signs with the HSM key, no secret | `prepare-play-hsm.yml` (unchanged) | as before | acceptance criterion 7 | 465 |
@@ -577,6 +605,15 @@ Verified while writing this spec (2026-12-27):
 5. **Replacements:** `workload_identity_pool_id` of the pool and `member` of `google_kms_key_ring_iam_member` force
    a new resource in the provider `hashicorp/google`, hence the new addresses (§4.2). `-target` exists in both
    OpenTofu and Terraform and does not destroy resources that are not targeted.
+6. **Service agents** (Google's *Service agents* reference, updated 2026-12-16): of the six APIs of
+   `local.services`, only Cloud KMS has a service agent that is granted a role on the project,
+   `service-PROJECT_NUMBER@gcp-sa-cloudkms.iam.gserviceaccount.com` with `roles/cloudkms.serviceAgent`. The Google
+   APIs Service Agent `PROJECT_NUMBER@cloudservices.gserviceaccount.com` is granted `roles/editor` on the project.
+   The other agents of these APIs (`…@gs-project-accounts.iam.gserviceaccount.com` of Cloud Storage,
+   `…@gcp-ri-identitypool.iam.gserviceaccount.com` of IAM, and further ones of Cloud Storage and Cloud KMS) are
+   granted no role on the project. A user-managed service account's address is
+   `‹account-id›@‹its project›.iam.gserviceaccount.com`, so a pattern such as `service-‹number›@‹any›` can be
+   matched by an account of another project; §6.4 therefore admits only the two exact addresses.
 
 To verify by the implementation: that `tofu validate` passes offline with the provider from a filesystem mirror and
 the committed lock file, as for cloud-hsm-signing (its §14).

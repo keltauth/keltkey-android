@@ -11,7 +11,7 @@ maintainer and wait.
 - [ ] 1. **The spec** — this folder's three files on the branch `check-play-signing`, approved by the maintainer
   before task 2.
 - [ ] 2. **The configuration** — `variables.tf`, `main.tf` and `outputs.tf` per design §4; `tofu fmt` and
-  `tofu validate` per §10.2. (M7, M8, M3, T2–T4; R2, R5; acceptance criteria 2 and 3)
+  `tofu validate` per §10.2. (M7, M8, M3, M13, T2–T4; R2, R3.2, R5; acceptance criteria 2 and 3)
 - [ ] 3. **The script and its test** — `check.py` per design §5.2, §5.3, §6 and §7, `check-test.py` per §10.1, both
   mode `755`. (M2–M5, M10, T5–T8; R3, R4; acceptance criterion 1)
 - [ ] 4. **The workflow** — `check-play-signing.yml` per design §5.1. (M1, M6, M7, T1; R1; acceptance criteria 4
