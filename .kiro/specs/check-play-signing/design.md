@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [tasks](tasks.md) · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [cloud-hsm-signing design](../cloud-hsm-signing/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M13**, its proposals **T1–T12**. Decisions of earlier
+**Citation style.** This spec's maintainer decisions are **M1–M15**, its proposals **T1–T8** and **T10–T12**. Decisions of earlier
 specs are qualified with their spec folder name. In the workflow, the script, the configuration and the comments of
 this change, the first citation in a comment is qualified (`check-play-signing M7`).
 
@@ -23,12 +23,14 @@ strictly; §12 says how.
 | M5 | MAY | **The values stay unmasked** in the logs: the project number and ids may appear as they do in the signing workflow's logs; the logs print no more than needed. | — |
 | M6 | MAY | **Trigger: by hand only** (`workflow_dispatch`); no schedule and no push trigger. | — |
 | M7 | MAY | **The check has its own pool `github-check` with one provider,** whose attribute condition is the repository id plus `job_workflow_ref` equal to `‹owner›/‹name›/.github/workflows/check-play-signing.yml@refs/heads/main`. No environment: no new environment is created and the check job runs in none. The read-only role is bound to a principal of that pool only. | **cloud-hsm-signing T8** and its design §6.2, as far as the configuration has one pool with one provider, one custom role and no IAM resource besides the key ring's binding and the audit configuration; **cloud-hsm-signing design §6.2**, as far as only principals with a basic role on the project can read the state bucket; **cloud-hsm-signing design §16**, row M3, static check, as far as there is no other `*_iam_member`, and right column, as far as the project grants roles only to the owner and service agents; **cloud-hsm-signing M18**, as far as `sign` is the only job of the repository with `id-token: write`: the job `check` of `check-play-signing.yml` has it too, and `sign` stays the only job of `prepare-play-hsm.yml` with it |
-| M8 | MAY | **The signing pool is renamed from `github` to `play-signing`.** The value of the repository variable `PLAY_UPLOAD_HSM_PROVIDER` changes to the new provider's name; the variable keeps its name. The signing provider's condition, its attribute mapping and the signing role stay as they are, only in the new pool. | **cloud-hsm-signing design §6.1** (T8), as far as the default of `pool_id` is `github` |
+| M8 | MAY | **The signing pool is renamed from `github` to `play-signing`.** The value of the repository variable `PLAY_UPLOAD_HSM_PROVIDER` changes to the new provider's name; the variable keeps its name. The signing provider's attribute mapping and the signing role stay as they are, only in the new pool; its condition stays as it is except for the environment's name (M14). | **cloud-hsm-signing design §6.1** (T8), as far as the default of `pool_id` is `github` |
 | M9 | MUST | **The changeover keeps signing working and leaves no window in which a second provider can sign.** The old pool is removed after the new one has signed; the old pool's id is not reused. | — |
 | M10 | MAY | **A failure is only a failed run with the reasons in the job summary;** no notification. | — |
 | M11 | MAY | **Forks need not set the check up;** it is optional and documented as such. The workflow is not skipped for them beyond not being started. | — |
 | M12 | MAY | **A change of the configuration is pushed on its branch first and applied from there before the merge.** The order in the docs and in the pull request body: apply from the branch, merge, then start the check by hand. | — |
 | M13 | MUST | **The check can read the state object;** otherwise `tofu plan` fails. | — |
+| M14 | MAY | **The signing environment is renamed from `google-play` to `play-signing`.** The maintainer creates the environment `play-signing` with the protection rules of `google-play` (required reviewer the team `keltkey-maintainers`, deployment branches `main` and `diagnostic/*`, administrators cannot bypass) and deletes `google-play` afterwards; the agent does neither. The job `sign` of `prepare-play-hsm.yml` uses `environment: play-signing`, and the signing provider in the pool `play-signing` admits `assertion.environment == "play-signing"`. The old provider in the pool `github` keeps `google-play` until it is destroyed. The documentation and the assertions name `play-signing`; `TESTS.md` and the merged specs keep `google-play` as history. | **play-release-build M6** and **prepare-play M3**, as far as the environment is named `google-play`; **cloud-hsm-signing M3**, as far as Google Cloud accepts a token only with the environment `google-play` |
+| M15 | MAY | **The order of the changeover** (§9): the first release with the HSM key (check 452) before it; create the environment `play-signing`; the targeted create-only `apply` from the branch; the trial signing run on a branch `diagnostic/‹topic›` created from the pull request's branch, with `PLAY_UPLOAD_HSM_PROVIDER` naming the new provider; that variable and the merge together, with no release on `main` possible between them; after the merge, the full `apply` that destroys the old pool, its provider and its binding; deleting the environment `google-play`; then starting the check. | — |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
 
@@ -42,7 +44,6 @@ strictly; §12 says how.
 | T6 | **The assertions** as §6, among them the check's own rights by `testIamPermissions`; every assertion runs. | — | §6 |
 | T7 | **The job summary and the messages** as §7. | — | §7 |
 | T8 | **The script** `check.py` (Python 3 standard library) with the subcommands `settings` and `check`, and its test `check-test.py`. | — | §5, §10 |
-| T9 | **The changeover** as §9: a targeted `apply` that only creates, then the variable and a trial signing run, then a full `apply` that only destroys the old pool, its provider and its binding. | — | §9 |
 | T10 | **Documentation** as §8. | — | §8 |
 | T11 | **Manual checks** 464–470 (§11). | — | §11 |
 | T12 | **Facts** as §13. | — | §13 |
@@ -53,14 +54,16 @@ Every decision of cloud-hsm-signing, cloud-hsm-cleanup, drop-run-base and certif
 do not overrule holds unchanged, with its strength; among them the MUSTs cloud-hsm-signing M1, M3 (with its
 exception for the project's owner, M33), M4, M29, and M32 (the `import` blocks work in both tools), and M10 (plain
 HCL, CI checks OpenTofu), M16 (no service account) and M17 (the configuration grants the signing right to no
-person). `prepare-play-hsm.yml` and `.github/actions/sign-bundle-hsm/` do not change.
+person). In `prepare-play-hsm.yml` only the environment's name changes (M14); `.github/actions/sign-bundle-hsm/` does
+not change.
 
 cloud-hsm-signing M3 is kept for every principal that can use the key: only the signing provider's tokens reach a
 principal with a right on the key ring or the key. The check provider (M7) issues tokens whose principal has only
 `playSigningChecker` on the project, whose only `cloudkms.*` permissions end in `.get`, `.list` or
 `.getIamPolicy`, so it can neither sign with the key nor change it (M3 of this spec). M3's sentence "Google
-Cloud accepts a token only when … the environment `google-play` … match", applied to every principal the
-configuration binds, is read in this sense: the check's tokens are accepted, but cannot use the key.
+Cloud accepts a token only when … the environment … match", applied to every principal the
+configuration binds, is read in this sense, with the environment `play-signing` (M14): the check's tokens are
+accepted, but cannot use the key.
 
 ## 1. Overview
 
@@ -97,12 +100,14 @@ Usage REST APIs v1. HCL for OpenTofu and Terraform as before.
 | `infra/play-signing/main.tf` | the signing pool's resources under new addresses, the check pool, provider, role and binding, comments (§4.2) |
 | `infra/play-signing/variables.tf` | `pool_id` default `play-signing`; new `check_pool_id`, `check_provider_id` (§4.1) |
 | `infra/play-signing/outputs.tf` | `workload_identity_provider` from the new address; new `check_workload_identity_provider` (§4.4) |
+| `.github/workflows/prepare-play-hsm.yml` | the job `sign`: `environment: play-signing`; the comments that name the environment (M14) |
 | `.github/workflows/tests.yml`, `.github/workflows/tests/changes.sh` | the job and block `check-play-signing` (§10.3) |
 | `TECHNICAL.md`, `FORKING.md`, `TESTS.md` | §8 |
 | `.kiro/specs/check-play-signing/` | this spec |
 
 Unchanged: `versions.tf`, `providers.tf`, `backend.tf`, `imports.tf`, `terraform.tfvars.example`,
-`.terraform.lock.hcl`, `prepare-play-hsm.yml` and its folder, `.github/actions/`, `README.md`, every other spec.
+`.terraform.lock.hcl`, the folder of `prepare-play-hsm.yml` and every other line of the workflow, `.github/actions/`,
+`README.md`, every other spec.
 
 ## 3. Trust path of the check (M1, M3, M7)
 
@@ -128,7 +133,7 @@ Unchanged: `versions.tf`, `providers.tf`, `backend.tf`, `imports.tf`, `terraform
 The project's owner keeps the rights of cloud-hsm-signing §3; the check reports what he changes outside the
 configuration.
 
-## 4. The configuration (M7, M8, T2–T4)
+## 4. The configuration (M7, M8, M14, T2–T4)
 
 ### 4.1 Variables (`variables.tf`)
 
@@ -154,7 +159,7 @@ Changed or new (addresses are part of the design, because the changeover of §9 
 | Address | Content |
 |---|---|
 | `google_iam_workload_identity_pool.signing` | was `….github`; `workload_identity_pool_id = var.pool_id`; `depends_on` the APIs |
-| `google_iam_workload_identity_pool_provider.signing` | was `….github`; in the signing pool; id `var.provider_id`; attribute mapping, condition and `oidc` exactly as before |
+| `google_iam_workload_identity_pool_provider.signing` | was `….github`; in the signing pool; id `var.provider_id`; attribute mapping and `oidc` exactly as before; the condition as before with `assertion.environment == "play-signing"` instead of `"google-play"` (M14) |
 | `google_kms_key_ring_iam_member.signing` | was `….signer`; role `google_project_iam_custom_role.signer.id`; member the `principalSet` of the signing pool and the repository id, as before |
 | `google_iam_workload_identity_pool.check` (new) | `workload_identity_pool_id = var.check_pool_id`; `depends_on` the APIs; `lifecycle { precondition { condition = var.check_pool_id != var.pool_id, error_message = "check_pool_id must differ from pool_id." } }` |
 | `google_iam_workload_identity_pool_provider.check` (new) | in the check pool; id `var.check_provider_id`; mapping `google.subject = assertion.sub`, `attribute.repository_id = assertion.repository_id`, `attribute.job_workflow_ref = assertion.job_workflow_ref`; condition of §3 item 2 built with `format()` from `var.github_repository_id` and `var.github_repository`; `oidc { issuer_uri = "https://token.actions.githubusercontent.com" }` |
@@ -168,7 +173,7 @@ replacement. No `removed` block: the full `apply` of §9 destroys the old resour
 longer in the configuration. Neither pools nor providers carry `prevent_destroy` (only the key and the bucket do),
 so nothing stops their destruction.
 
-Comments: the file header says that the configuration has two pools, the signing pool, whose principal alone has
+The file's first comment names the environment `play-signing`. Comments: the file header says that the configuration has two pools, the signing pool, whose principal alone has
 the signing role on the key ring, and the check pool, whose principal alone has the read-only role on the project;
 no service account. The comment on the signing provider stays. The comment on the check role says that it holds
 only read permissions, and that a permission is added only when the plan or an assertion needs it (check-play-signing
@@ -396,9 +401,16 @@ and exit 1. When everything passed, exit 0 and no annotation.
 The token never reaches the log, the summary or a subprocess's command line; `auth` registers it as a secret, so
 GitHub masks it too.
 
-## 8. Documentation (M11, M12, T10)
+## 8. Documentation (M11, M12, M14, T10)
 
 All texts describe the current state only (cloud-hsm-cleanup M9).
+
+**The environment (M14):** every mention of the environment `google-play` in `TECHNICAL.md` and `FORKING.md`
+names `play-signing` instead: in `TECHNICAL.md` the description of `sign`, the team as the environment's required
+reviewer, step 1 of the one-time setup (*Create the environment `play-signing`*, with the same rules),
+*Review deployments, tick `play-signing`*, and the bullet on who can sign with the condition's claims; in
+`FORKING.md` the Google Play paragraph. Anchors such as `#release-procedure-google-play` name a section, not the
+environment, and stay.
 
 **`TECHNICAL.md`, *Signing with the Cloud HSM key*:**
 - The bullet on who can sign keeps its text; a new bullet: "**The check can only read.** The workflow
@@ -432,18 +444,28 @@ neither."
 **`TECHNICAL.md`, *Specs*:** `| — | A check of the Google Cloud setup of the Play upload signing | check-play-signing |`.
 
 **`TESTS.md`:** checks 464–470 (§11) as ⬜ after 463, and in the Summary "464–470 (the check of the Google Cloud
-setup, not run yet; by the maintainer, 464–466 before the merge, 467–470 after it)". No run link, run id or run
+setup, not run yet; by the maintainer, 464–465 before the merge, 466–470 after it)". No run link, run id or run
 number.
 
 `README.md` does not change.
 
-## 9. The changeover (M8, M9, M12, T9)
+## 9. The changeover (M8, M9, M12, M14, M15)
 
-These are the maintainer's steps; the agent runs none of them. The pull request body lists them in this order.
+These are the maintainer's steps; the agent runs none of them. The pull request body lists them in this order. A run
+of `sign` gets a token only when its environment and the provider in `PLAY_UPLOAD_HSM_PROVIDER` match: the old
+provider admits `google-play`, the new one `play-signing`.
+
+The first release with the HSM key (check 452) is made before the changeover, so it starts from a signing path that
+Play has accepted.
 
 1. **Before.** In his `terraform.tfvars`, no line sets `pool_id` or `provider_id` (a `pool_id = "github"` makes
-   step 2 fail with "already exists"; remove the line).
-2. **Create, from the branch.** `git pull` the branch `check-play-signing`; in `infra/play-signing/`:
+   step 3 fail with "already exists"; remove the line).
+2. **Create the environment `play-signing`** under *Settings › Environments › New environment*, with the rules of
+   `google-play`: required reviewer the team `keltkey-maintainers`, *Prevent self-review* off, *Allow administrators
+   to bypass configured protection rules* off, deployment branches `main` and `diagnostic/*` and no tag rule, no
+   secret and no variable. It must exist before step 4: GitHub creates a missing environment that a job names
+   without any protection rule.
+3. **Create, from the branch.** `git pull` the branch `check-play-signing`; in `infra/play-signing/`:
    `tofu init -backend-config=bucket=‹state_bucket›`, then
    ```sh
    tofu apply \
@@ -455,32 +477,42 @@ These are the maintainer's steps; the agent runs none of them. The pull request 
    The plan must show **7 to add, 0 to change, 0 to destroy** (the two pools, the two providers, the role
    `playSigningChecker` and the two bindings). If it shows anything to change or destroy, answer *no*, stop and
    report. The targets bring their dependencies; the old pool, its provider and its binding are not targeted and
-   stay, so `sign` keeps signing through the old provider.
-3. **Point the signing job at the new provider.** `gh variable set PLAY_UPLOAD_HSM_PROVIDER --body
+   stay, so `sign` on `main` keeps signing through the old provider in `google-play`.
+4. **Trial signing run** (check 465). Set `PLAY_UPLOAD_HSM_PROVIDER` to the new provider:
+   `gh variable set PLAY_UPLOAD_HSM_PROVIDER --body
    "projects/‹number›/locations/global/workloadIdentityPools/play-signing/providers/github-actions"` (the old value
-   with the pool `github` replaced by `play-signing`). Set `PLAY_SIGNING_CHECK_PROVIDER` to
-   `projects/‹number›/locations/global/workloadIdentityPools/github-check/providers/github-actions` and
-   `PLAY_SIGNING_STATE_BUCKET` to the state bucket's name.
-4. **Trial signing run** (check 465): `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main`;
-   `sign` signs with the certificate SHA-256 of 446. IAM can take a few minutes to apply a new binding: if `sign`
-   fails at *Get the federated Google credentials* or reaching the key, wait 10 minutes and run again. If it still
-   fails, set `PLAY_UPLOAD_HSM_PROVIDER` back to the old value, which still signs, and report. Do not upload the
-   bundle.
-5. **Remove the old pool, from the branch.** `tofu apply`: the plan must show **0 to add, 0 to change, 3 to
-   destroy**: `google_iam_workload_identity_pool.github`, `google_iam_workload_identity_pool_provider.github` and
-   `google_kms_key_ring_iam_member.signer`. A second `tofu plan` shows no changes; `tofu output` shows the values of
-   step 3.
-6. **Merge** the pull request.
-7. **Start the check** on `main` (check 467).
+   with the pool `github` replaced by `play-signing`). Create a branch `diagnostic/‹topic›` from the pull request's
+   branch, which already has `environment: play-signing`, and start `prepare-play-hsm` on it; approve `sign` in
+   `play-signing`; it signs with the certificate SHA-256 of 446. Do not upload the bundle. IAM can take a few
+   minutes to apply a new binding: if `sign` fails at *Get the federated Google credentials* or reaching the key,
+   wait 10 minutes and run again. If it still fails, set `PLAY_UPLOAD_HSM_PROVIDER` back to the old value, which
+   signs again on `main`, and report.
+5. **Merge** the pull request right after the trial run passed. From setting the variable in step 4 until the merge,
+   no release on `main` is possible: `main`'s `sign` still names `google-play`, which the new provider refuses. After
+   the merge, `main`'s `sign` names `play-signing` and signs through the new provider. A branch `diagnostic/*`
+   created before the merge still names `google-play` and fails the same way; create it again from `main`.
+6. **Remove the old pool, from `main`.** Pull `main`; `tofu apply`: the plan must show **0 to add, 0 to change, 3
+   to destroy**: `google_iam_workload_identity_pool.github`, `google_iam_workload_identity_pool_provider.github`
+   and `google_kms_key_ring_iam_member.signer`. A second `tofu plan` shows no changes; `tofu output` shows the new
+   provider's name in `workload_identity_provider`.
+7. **Delete the environment `google-play`** under *Settings › Environments*; no workflow names it any more.
+8. **Start the check.** Set `PLAY_SIGNING_CHECK_PROVIDER` to the output `check_workload_identity_provider` and
+   `PLAY_SIGNING_STATE_BUCKET` to the state bucket's name, then start `check-play-signing` on `main` (check 467).
 
-Why this meets M9: at every step, only providers with the signing condition (repository id, `google-play`,
-`prepare-play-hsm.yml` at `main` or `diagnostic/*`) have a principal set bound to the signing role. Between steps 2
-and 5 these are the old provider, which signs today, and the new one, with the same condition; the check provider's
-principal set never has the signing role. Signing works at every step: through the old provider until step 3,
-through the new one from then on, before the old one goes in step 5. After step 5, Google keeps the old pool
-deleted for 30 days, during which the owner could undelete it, and then removes it; its id `github` stays reserved
-until then and the configuration never names it again. Its binding on the key ring is gone in step 5, so an
-undeleted old pool could not sign.
+Why this meets M9: at every step, only the signing providers have a principal set bound to the signing role: the
+old provider (repository id, environment `google-play`, `prepare-play-hsm.yml` at `main` or `diagnostic/*`) until
+step 6, and the new one with the same condition and the environment `play-signing` from step 3. Both environments
+have the same protection rules, so either provider signs only after the maintainer's approval; the check
+provider's principal set never has the signing role. A signing path works at every step: on `main` through the
+old provider until step 4, on the trial branch through the new one in step 4, and on `main` through the new one
+from step 5, before the old one goes in step 6. Releases on `main` pause only between the variable of step 4 and
+the merge (M15); setting the variable back ends the pause at any time. After step 6, Google keeps the old
+pool deleted for 30 days, during which the owner could undelete it, and then removes it; its id `github` stays
+reserved until then and the configuration never names it again. Its binding on the key ring is gone in step 6, so
+an undeleted old pool could not sign.
+
+Step 6 applies after the merge, from `main`, whose configuration is the branch's; every other `apply` of this change
+runs from the branch before the merge (M12).
 
 A fork with an existing setup follows the same steps with its own values; `TECHNICAL.md` does not describe them,
 because they concern only setups created before this change.
@@ -516,7 +548,8 @@ plan JSON for `show -json`. Cases:
   backticks, `<` and line breaks; no `user:` address in the output; the 300-character cut; `auth` failed (only that
   reason, no HTTP call, no `tofu` call).
 - *the configuration* (reads the repository's `infra/play-signing/main.tf`): the two condition `format()` strings
-  and the two attribute mappings equal the constants of §6.8; the role `playSigningChecker` has exactly the
+  and the two attribute mappings equal the constants of §6.8; the signing condition holds
+  `assertion.environment == "play-signing"` and no `google-play`; the role `playSigningChecker` has exactly the
   permissions of §4.3, each ending in `.get`, `.list` or `.getIamPolicy`, none `useToSign`; the role `playUploadSigner`
   is bound only by `google_kms_key_ring_iam_member.signing`; the check pool's principal set is bound only by
   `google_project_iam_member.checker`.
@@ -543,17 +576,21 @@ checks 464–470.
 
 ## 11. Manual checks (T11)
 
-464. ⬜ **The first apply of the change** — §9 steps 1–2 from the branch: the plan shows 7 to add, 0 to change, 0 to
-     destroy; afterwards `gcloud iam workload-identity-pools list --location global` lists `github`,
+464. ⬜ **The environment and the first apply** — §9 steps 1–3: *Settings › Environments* lists `play-signing`
+     with the required reviewer `keltkey-maintainers`, administrators cannot bypass, the deployment branches `main`
+     and `diagnostic/*` and no tag, no secret and no variable; the plan from the branch shows 7 to add, 0 to
+     change, 0 to destroy; afterwards `gcloud iam workload-identity-pools list --location global` lists `github`,
      `play-signing` and `github-check`.
-465. ⬜ **Signing through the new pool** — §9 steps 3–4: `PLAY_UPLOAD_HSM_PROVIDER` names the provider in
-     `play-signing`; a run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from `main` waits for the
-     approval and signs, with the certificate SHA-256 of 446; the bundle is not uploaded. *(Optional:)* the audit
-     log's `AsymmetricSign` entry of that run names a principal of the pool `play-signing`.
-466. ⬜ **The old pool removed** — §9 step 5: the plan shows 0 to add, 0 to change, 3 to destroy, exactly the old
-     pool, its provider and its binding; a second plan shows no changes; `gcloud iam workload-identity-pools list
-     --location global` lists `play-signing` and `github-check`, and with `--show-deleted` `github` as `DELETED`;
-     `gcloud kms keyrings get-iam-policy` shows only `playUploadSigner` for the principal set of `play-signing`.
+465. ⬜ **Signing through the new pool** — §9 step 4: `PLAY_UPLOAD_HSM_PROVIDER` names the provider in
+     `play-signing`; a run of `prepare-play-hsm` on a branch `diagnostic/‹topic›` created from the pull request's
+     branch waits for the approval in `play-signing` and signs, with the certificate SHA-256 of 446; the bundle is
+     not uploaded. *(Optional:)* the audit log's `AsymmetricSign` entry of that run names a principal of the pool
+     `play-signing`.
+466. ⬜ **The old pool and environment removed** — §9 steps 6–7, after the merge: the plan from `main` shows 0 to
+     add, 0 to change, 3 to destroy, exactly the old pool, its provider and its binding; a second plan shows no
+     changes; `gcloud iam workload-identity-pools list --location global` lists `play-signing` and `github-check`,
+     and with `--show-deleted` `github` as `DELETED`; `gcloud kms keyrings get-iam-policy` shows only
+     `playUploadSigner` for the principal set of `play-signing`; *Settings › Environments* lists no `google-play`.
 467. ⬜ **The check passes** — after the merge, *Actions › check-play-signing › Run workflow* on `main`: the run
      waits for no approval, `check` passes, and its summary shows the eleven rows of §7.1 as passed; the log shows
      no e-mail address of a person.
@@ -576,12 +613,12 @@ checks 464–470.
 | Invariant | Owner | Why there | Static check (agent) | Real system (maintainer) |
 |---|---|---|---|---|
 | M3: the check cannot sign or change | the configuration: the role's permissions and its one binding; the workflow: no `apply` | Google enforces the role wherever the token is used; the workflow file alone cannot widen it | acceptance criteria 3 and 4; §10.1 *the configuration* | 467 (row *own rights*), 470 |
-| M9: no window in which a second provider can sign (only providers with the signing condition, never the check provider); signing works throughout | the order of §9 and the resource addresses of §4.2 | the addresses make a create-only first `apply` possible | §10.1 (the signing role bound only by the signing pool's binding); the addresses in `main.tf` | 464 (0 to destroy), 465 (signs), 466 (3 to destroy, exactly the old) |
-| cloud-hsm-signing M3 (read as in §0): of all GitHub jobs only `sign` in `google-play` can sign; the check's tokens cannot use the key | Google Cloud: the signing provider's condition (unchanged), the key ring's one binding and the check role's permissions | as before; the check principal's only right comes from its role | the signing provider's condition in `main.tf` is byte for byte the earlier one; one binding of `playUploadSigner`; no `google_service_account`; the only other IAM resources are `google_project_iam_member.checker` with `playSigningChecker` and the audit configuration; the check principal's only role is `playSigningChecker`, and that role has no `cloudkms.*` permission except ones ending in `.get`, `.list` and `.getIamPolicy` (§10.1 *the configuration*) | 466, 467, 470 |
+| M9: no window in which a second provider can sign (only the old and the new signing provider, never the check provider); a signing path works throughout | the order of §9 and the resource addresses of §4.2 | the addresses make a create-only first `apply` possible | §10.1 (the signing role bound only by the signing pool's binding); the addresses in `main.tf` | 464 (0 to destroy), 465 (signs), 466 (3 to destroy, exactly the old) |
+| cloud-hsm-signing M3 (read as in §0, with M14): of all GitHub jobs only `sign` in `play-signing` can sign; the check's tokens cannot use the key | Google Cloud: the signing provider's condition (only the environment's name changed), the key ring's one binding and the check role's permissions | as before; the check principal's only right comes from its role | the signing provider's condition in `main.tf` is byte for byte the one on `main` with `google-play` replaced by `play-signing`; one binding of `playUploadSigner`; no `google_service_account`; the only other IAM resources are `google_project_iam_member.checker` with `playSigningChecker` and the audit configuration; the check principal's only role is `playSigningChecker`, and that role has no `cloudkms.*` permission except ones ending in `.get`, `.list` and `.getIamPolicy` (§10.1 *the configuration*) | 466, 467, 470 |
 | M13: the check can read the state object | the configuration: `storage.objects.get` and `storage.objects.list` in `playSigningChecker`, bound on the project | the state bucket has no binding of its own | acceptance criterion 3 (§4.3's list) | 467 (the plan row passes) |
 | cloud-hsm-signing M1: HSM key, not exportable | Cloud KMS, the configuration (unchanged) | as before | the key's resource unchanged | 467 (row *The HSM key*) |
 | cloud-hsm-signing M29: the audit logs on | the configuration (unchanged) | as before | the audit configuration unchanged | 467 (row *The project's policy*) |
-| cloud-hsm-signing M4: `sign` signs with the HSM key, no secret | `prepare-play-hsm.yml` (unchanged) | as before | acceptance criterion 7 | 465 |
+| cloud-hsm-signing M4: `sign` signs with the HSM key, no secret | `prepare-play-hsm.yml` (only the environment's name changed) | as before | acceptance criterion 7 | 465 |
 | The check's expectations equal the configuration | `check-test.py` | the constants would otherwise drift | §10.1 *the configuration* | 467 |
 | No person's address in the log | `check.py` | the logs are public | §10.1 *summary* | 467 |
 
@@ -620,5 +657,6 @@ the committed lock file, as for cloud-hsm-signing (its §14).
 
 To verify by the maintainer at check 467: that the federated token works for each API of §6 and for the provider
 and the backend in `plan`, and that the 18 permissions suffice. If the plan or an API refuses for a missing
-permission or a missing quota project, the check fails with Google's message; the fix is a follow-up change of the
+permission or a missing quota project, or the row *The project's policy* names a Google service agent that §6.4
+does not list, the check fails with Google's message or that reason; the fix is a follow-up change of the
 role or the provider configuration, decided by the maintainer.

@@ -17,17 +17,20 @@ service accounts, the providers of each pool and the keys of the key ring. A fai
 reasons in the job summary.
 
 The signing pool is renamed from `github` to `play-signing`, so that the signing pool and the check pool are easy
-to tell apart. The signing provider's condition, its attribute mapping and the signing role stay as they are. The
-changeover keeps signing working, and at no time can a provider without the signing provider's condition sign;
-the check provider never can.
+to tell apart, and the signing environment from `google-play` to `play-signing`. The signing provider's attribute
+mapping and the signing role stay as they are, and its condition changes only in the environment's name. The
+changeover keeps a signing path working, and at no time can a provider other than the old or the new signing
+provider sign; the check provider never can.
 
-The maintainer's decisions are M1–M13 in the [design's decision log](design.md#0-decision-log), with the strength
-given there. Everything else is a proposal (T1–T12). No point is left open.
+The maintainer's decisions are M1–M15 in the [design's decision log](design.md#0-decision-log), with the strength
+given there. Everything else is a proposal (T1–T8, T10–T12). No point is left open.
 
 **Terms.**
 - *The configuration*: `infra/play-signing/`.
 - *The signing pool / provider*: the pool `play-signing` and its provider `github-actions`, used by the job `sign`
   of `prepare-play-hsm.yml`.
+- *The signing environment*: the GitHub environment `play-signing` of the job `sign`; *the old environment*:
+  `google-play`, which it replaces.
 - *The old pool*: the pool `github` with its provider `github-actions`, which the signing pool replaces.
 - *The check pool / provider*: the pool `github-check` and its provider `github-actions`, used only by the check.
 - *The check*: the job `check` of `.github/workflows/check-play-signing.yml`.
@@ -75,8 +78,7 @@ given there. Everything else is a proposal (T1–T12). No point is left open.
    2. the key ring's policy is exactly the one signing binding;
    3. the key's own policy is empty;
    4. the project's policy grants roles only to the owner, to Google's service agents and (M7) to the check's
-      principal, and holds the Cloud KMS audit configuration; a service agent is recognized by its exact address
-      and role (design §6.4), never by a pattern another project could match;
+      principal, and holds the Cloud KMS audit configuration;
    5. the project has no service account;
    6. each of the two pools holds exactly its one expected provider, with the expected attribute condition and
       attribute mapping;
@@ -84,42 +86,56 @@ given there. Everything else is a proposal (T1–T12). No point is left open.
 2. *Proposal (T6):* the check also asserts, with `testIamPermissions`, that its own identity holds none of a list of
    signing and write permissions (design §6.9).
 3. *Proposal (T6):* each assertion runs even when another one or the plan failed, so one run lists every reason.
+4. *Proposal (T6):* a service agent in the project's policy is recognized by its exact address and role (design
+   §6.4), never by a pattern another project could match.
 
-## Requirement 5: The signing pool
+## Requirement 5: The signing pool and the signing environment
 
-1. (M8, MAY) The signing pool is `play-signing` instead of `github`. The signing provider's condition, its attribute
-   mapping and the signing role stay as they are. The repository variable `PLAY_UPLOAD_HSM_PROVIDER` keeps its name;
+1. (M8, MAY) The signing pool is `play-signing` instead of `github`. The signing provider's attribute mapping and
+   the signing role stay as they are; its condition changes only in the environment's name (R5.4). The repository variable `PLAY_UPLOAD_HSM_PROVIDER` keeps its name;
    its value becomes the new provider's name.
 2. (M9, MUST) The changeover keeps signing working and leaves no window in which a second provider can sign: at
-   every step only providers with the signing provider's condition (the old one until its removal, the new one from
-   its creation) can sign, and the check provider never. The old pool's id `github` is not used again.
-3. *Proposal (T9):* the changeover is design §9: a targeted `apply` that only creates, the variable, a trial
-   signing run, a full `apply` that only removes the old pool, its provider and its binding, the merge, the check.
+   every step only the signing providers (the old one, with `google-play`, until its removal; the new one, with
+   `play-signing`, from its creation) can sign, and the check provider never. The old pool's id `github` is not
+   used again.
+3. (M15, MAY) The changeover is design §9, in this order, after the first release with the HSM key (check 452):
+   create the environment `play-signing`; the targeted create-only `apply` from the branch; the trial signing run
+   on a branch `diagnostic/‹topic›` created from the pull request's branch, with `PLAY_UPLOAD_HSM_PROVIDER` naming
+   the new provider; the merge right after it (between the variable and the merge no release on `main` is
+   possible, and the spec says so); after the merge the full `apply` that only removes the old pool, its provider
+   and its binding; deleting the environment `google-play`; starting the check.
+4. (M14, MAY) The signing environment is `play-signing` instead of `google-play`, with the same protection rules;
+   the job `sign` of `prepare-play-hsm.yml` names it, and the signing provider admits only it. The maintainer
+   creates `play-signing` and deletes `google-play`; the agent does neither. The documentation and the assertions
+   name `play-signing`; `TESTS.md` and the merged specs keep `google-play`.
 
 ## Requirement 6: Forks and the order of changes
 
 1. (M11, MAY) The check is optional for a fork, and documented as such. A fork that never starts it has nothing to
    do.
 2. (M12, MAY) A change of the configuration is applied from its branch before the merge; the check is started by
-   hand after the merge. `TECHNICAL.md` and the pull request body give this order.
+   hand after the merge. For this change, the `apply` that removes the old pool follows the merge (M15).
+   `TECHNICAL.md` and the pull request body give this order.
 
 ## Requirement 7: Documentation and tests
 
-1. *Proposal (T10):* `TECHNICAL.md` describes the check and the second pool; `FORKING.md` names the check as
-   optional; `TESTS.md` gets checks 464–470; the *Specs* table gets a row.
+1. *Proposal (T10):* `TECHNICAL.md` describes the check and the second pool; `TECHNICAL.md` and `FORKING.md` name
+   the environment `play-signing`; `FORKING.md` names the check as optional; `TESTS.md` gets checks 464–470; the *Specs* table gets a row.
 2. *Proposal (T8):* the check's script and its test lie in `.github/workflows/check-play-signing/`; the test runs in
    a job of `tests.yml` when they or `infra/play-signing/main.tf` change.
 
 ## Kept decisions of earlier specs
 
-1. (cloud-hsm-signing M1, M3, M4, M29, MUST, kept) Only the job `sign` of `prepare-play-hsm.yml`, in `google-play`
+1. (cloud-hsm-signing M1, M3, M4, M29, MUST, kept; M3 with the environment `play-signing`, M14) Only the job `sign`
+   of `prepare-play-hsm.yml`, in `play-signing`
    after the approval, can sign; the key is HSM and not exportable; every signature is logged. The check weakens
    none of them. cloud-hsm-signing M3 holds for every principal that can use the key: Google Cloud also accepts
-   the check provider's tokens, without the environment `google-play`, but their principal holds only
+   the check provider's tokens, without the environment `play-signing`, but their principal holds only
    `playSigningChecker`, which can neither sign with the key nor change it (design §0).
 2. (cloud-hsm-signing M10, M32, kept) The configuration stays plain HCL for OpenTofu and Terraform; its `import`
    blocks and the bootstrap stay as they are.
-3. `prepare-play-hsm.yml` and `.github/actions/sign-bundle-hsm/` do not change; `sign` stays the only job of
+3. In `prepare-play-hsm.yml` only the environment's name changes (M14); `.github/actions/sign-bundle-hsm/` does not
+   change; `sign` stays the only job of
    `prepare-play-hsm.yml` with `id-token: write`. The job `check` has it too (M7, which overrules cloud-hsm-signing
    M18 as far as `sign` was the only such job of the repository).
 
@@ -140,8 +156,9 @@ given there. Everything else is a proposal (T1–T12). No point is left open.
 6. `tests.yml` and `changes.sh` have the job and block of design §10.3, and `changes.sh` run locally on a diff that
    touches only `.github/workflows/check-play-signing/check.py` prints `check-play-signing=true` and every other
    output `false`.
-7. `git diff --stat main...` lists only the files of design §2; `prepare-play-hsm.yml`, `.github/actions/` and every
-   merged spec are unchanged.
+7. `git diff --stat main...` lists only the files of design §2; `.github/actions/` and every merged spec are
+   unchanged; `git diff main... -- .github/workflows/prepare-play-hsm.yml` changes only `environment: play-signing`
+   and comment lines; `git grep -n google-play -- ':!TESTS.md' ':!.kiro/specs/'` prints nothing.
 8. The lines that `git diff main... -- TESTS.md` adds contain no `actions/runs/`, no `run #` and no number of ten or
    more digits; checks 464–470 exist as ⬜ and the Summary lists them among those not run.
 9. `TECHNICAL.md` gives the defaults `pool_id` (`play-signing`), `check_pool_id` (`github-check`) and
