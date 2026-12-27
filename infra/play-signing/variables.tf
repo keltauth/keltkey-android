@@ -82,10 +82,11 @@ variable "key" {
   }
 }
 
+# A deleted pool's id stays reserved for 30 days, so a changed default must not be an id used before.
 variable "pool_id" {
   type        = string
-  default     = "github"
-  description = "The id of the workload identity pool."
+  default     = "play-signing"
+  description = "The id of the signing workload identity pool, the one the job sign of prepare-play-hsm gets its credentials from."
 
   validation {
     condition     = can(regex("^[a-z0-9-]{4,32}$", var.pool_id))
@@ -101,5 +102,27 @@ variable "provider_id" {
   validation {
     condition     = can(regex("^[a-z0-9-]{4,32}$", var.provider_id))
     error_message = "provider_id must be 4 to 32 lower-case letters, digits and hyphens."
+  }
+}
+
+variable "check_pool_id" {
+  type        = string
+  default     = "github-check"
+  description = "The id of the workload identity pool of the workflow check-play-signing. It must differ from pool_id."
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]{4,32}$", var.check_pool_id))
+    error_message = "check_pool_id must be 4 to 32 lower-case letters, digits and hyphens."
+  }
+}
+
+variable "check_provider_id" {
+  type        = string
+  default     = "github-actions"
+  description = "The id of the provider in the pool of the workflow check-play-signing."
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]{4,32}$", var.check_provider_id))
+    error_message = "check_provider_id must be 4 to 32 lower-case letters, digits and hyphens."
   }
 }

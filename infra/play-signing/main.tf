@@ -1,6 +1,7 @@
-# The Cloud HSM signing key and the trust path from GitHub's environment to it (cloud-hsm-signing M1, M3, M11,
-# M15, M29, T8-T11). No service account and no IAM resource besides the role binding on the key ring and the audit
-# configuration.
+# The Cloud HSM signing key and the trust path from GitHub's environment play-signing to it (check-play-signing M7;
+# cloud-hsm-signing M1, M3, M11, M15, M29, T8-T11). Two workload identity pools and no service account: the signing
+# pool, whose principal alone has the signing role on the key ring, and the check pool, whose principal alone has
+# the read-only role on the project.
 
 locals {
   services = toset([
@@ -82,15 +83,15 @@ resource "google_kms_crypto_key" "upload" {
   depends_on = [google_project_service.api]
 }
 
-resource "google_iam_workload_identity_pool" "github" {
+resource "google_iam_workload_identity_pool" "signing" {
   workload_identity_pool_id = var.pool_id
 
   depends_on = [google_project_service.api]
 }
 
 # The condition names the workflow file; the cleanup that renames it changes this condition (M3).
-resource "google_iam_workload_identity_pool_provider" "github" {
-  workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
+resource "google_iam_workload_identity_pool_provider" "signing" {
+  workload_identity_pool_id          = google_iam_workload_identity_pool.signing.workload_identity_pool_id
   workload_identity_pool_provider_id = var.provider_id
 
   attribute_mapping = {
@@ -102,7 +103,7 @@ resource "google_iam_workload_identity_pool_provider" "github" {
   }
 
   attribute_condition = format(
-    "assertion.repository_id == \"%s\" && assertion.environment == \"google-play\" && assertion.job_workflow_ref == \"%s/.github/workflows/prepare-play-hsm.yml@\" + assertion.ref && (assertion.ref == \"refs/heads/main\" || assertion.ref.startsWith(\"refs/heads/diagnostic/\"))",
+    "assertion.repository_id == \"%s\" && assertion.environment == \"play-signing\" && assertion.job_workflow_ref == \"%s/.github/workflows/prepare-play-hsm.yml@\" + assertion.ref && (assertion.ref == \"refs/heads/main\" || assertion.ref.startsWith(\"refs/heads/diagnostic/\"))",
     var.github_repository_id,
     var.github_repository,
   )
@@ -126,10 +127,83 @@ resource "google_project_iam_custom_role" "signer" {
   depends_on = [google_project_service.api]
 }
 
-resource "google_kms_key_ring_iam_member" "signer" {
+resource "google_kms_key_ring_iam_member" "signing" {
   key_ring_id = google_kms_key_ring.ring.id
   role        = google_project_iam_custom_role.signer.id
-  member      = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${var.github_repository_id}"
+  member      = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.signing.name}/attribute.repository_id/${var.github_repository_id}"
+}
+
+# The pool of the workflow check-play-signing, apart from the signing pool: the signing role is bound to a principal
+# set of the signing pool, so no token of this pool can fall under it.
+resource "google_iam_workload_identity_pool" "check" {
+  workload_identity_pool_id = var.check_pool_id
+
+  lifecycle {
+    precondition {
+      condition     = var.check_pool_id != var.pool_id
+      error_message = "check_pool_id must differ from pool_id."
+    }
+  }
+
+  depends_on = [google_project_service.api]
+}
+
+# No environment: the token's job_workflow_ref names the workflow file and the ref, so only check-play-signing.yml on
+# main gets a token (check-play-signing M7).
+resource "google_iam_workload_identity_pool_provider" "check" {
+  workload_identity_pool_id          = google_iam_workload_identity_pool.check.workload_identity_pool_id
+  workload_identity_pool_provider_id = var.check_provider_id
+
+  attribute_mapping = {
+    "google.subject"             = "assertion.sub"
+    "attribute.repository_id"    = "assertion.repository_id"
+    "attribute.job_workflow_ref" = "assertion.job_workflow_ref"
+  }
+
+  attribute_condition = format(
+    "assertion.repository_id == \"%s\" && assertion.job_workflow_ref == \"%s/.github/workflows/check-play-signing.yml@refs/heads/main\"",
+    var.github_repository_id,
+    var.github_repository,
+  )
+
+  oidc {
+    issuer_uri = "https://token.actions.githubusercontent.com"
+  }
+}
+
+# Only read permissions: never useToSign, never a write permission (check-play-signing M3). A permission is added
+# only when the plan or an assertion of the check needs it.
+resource "google_project_iam_custom_role" "checker" {
+  role_id = "playSigningChecker"
+  title   = "Play signing checker"
+  permissions = [
+    "resourcemanager.projects.get",
+    "resourcemanager.projects.getIamPolicy",
+    "serviceusage.services.get",
+    "serviceusage.services.list",
+    "storage.buckets.get",
+    "storage.objects.get",
+    "storage.objects.list",
+    "cloudkms.keyRings.get",
+    "cloudkms.keyRings.getIamPolicy",
+    "cloudkms.cryptoKeys.get",
+    "cloudkms.cryptoKeys.list",
+    "cloudkms.cryptoKeys.getIamPolicy",
+    "cloudkms.cryptoKeyVersions.list",
+    "iam.roles.get",
+    "iam.workloadIdentityPools.get",
+    "iam.workloadIdentityPoolProviders.get",
+    "iam.workloadIdentityPoolProviders.list",
+    "iam.serviceAccounts.list",
+  ]
+
+  depends_on = [google_project_service.api]
+}
+
+resource "google_project_iam_member" "checker" {
+  project = var.project_id
+  role    = google_project_iam_custom_role.checker.id
+  member  = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.check.name}/attribute.repository_id/${var.github_repository_id}"
 }
 
 # Data-access audit logs of Cloud KMS (M29).

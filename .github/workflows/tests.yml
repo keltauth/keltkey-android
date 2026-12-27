@@ -39,6 +39,7 @@ jobs:
       play-hsm-bundle-check: ${{ steps.changes.outputs.play-hsm-bundle-check }}
       sign-bundle-hsm: ${{ steps.changes.outputs.sign-bundle-hsm }}
       play-signing-infra: ${{ steps.changes.outputs.play-signing-infra }}
+      check-play-signing: ${{ steps.changes.outputs.check-play-signing }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -276,6 +277,23 @@ jobs:
           tofu init -backend=false -lockfile=readonly -input=false
           tofu validate
 
+  # The test of the check of the Google Cloud setup, with the conditions it expects compared against main.tf
+  # (check-play-signing T8).
+  check-play-signing:
+    needs: changes
+    if: needs.changes.outputs.check-play-signing == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the check of the Google Cloud setup
+        run: python3 .github/workflows/check-play-signing/check-test.py
+
   # The tests of emulator-checks' scripts that need no device: the job plan and the combined report (emulator-checks
   # M21).
   emulator-checks:
@@ -346,7 +364,8 @@ jobs:
   tests:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
       verification-canary, build-system-change, reviewed-versions,
-      emulator-checks, reference-builds, cleanup-runs, codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm, play-signing-infra]
+      emulator-checks, reference-builds, cleanup-runs, codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm, play-signing-infra,
+      check-play-signing]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Decides which test jobs of tests.yml run (ci-test-workflow M2, M3, T1-T4; workflow-script-folders M3;
 # verification-in-build-apk M8, T10; emulator-checks M21;
-# emulator-checks-split T5; cleanup-keeps-reference-build T5; codeql-kotlin-hold T4; cloud-hsm-signing T13; cloud-hsm-cleanup T3) and writes
+# emulator-checks-split T5; cleanup-keeps-reference-build T5; codeql-kotlin-hold T4; cloud-hsm-signing T13; cloud-hsm-cleanup T3;
+# check-play-signing T8) and writes
 # sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push, verification-canary,
 # build-system-change, reviewed-versions, emulator-checks, reference-builds, cleanup-runs,
-# codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm and play-signing-infra, each
+# codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm, play-signing-infra and check-play-signing, each
 # true|false, to GITHUB_OUTPUT.
 #
 # Environment: GITHUB_EVENT_NAME and GITHUB_OUTPUT are set by the runner. BEFORE and AFTER are set by the step
@@ -131,6 +132,12 @@ if grep -qE 'infra/play-signing/' <<< "$paths"; then
   play_signing_infra=true
 fi
 
+# check-play-signing: the check's script and test, and the main.tf whose conditions the test compares them with.
+check_play_signing=$all
+if grep -qE '\.github/workflows/check-play-signing/|infra/play-signing/main\.tf$' <<< "$paths"; then
+  check_play_signing=true
+fi
+
 # emulator-checks: the scripts that need no device (emulator-checks M21), and the groups' steps, which plan-test.py
 # checks against the parts table (emulator-checks-split T5).
 emulator_checks=$all
@@ -150,8 +157,9 @@ if grep -qE '\.github/workflows/cleanup-runs(\.yml$|/)' <<< "$paths"; then
   cleanup_runs=true
 fi
 
-printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nemulator-checks=%s\nreference-builds=%s\ncleanup-runs=%s\ncodeql-kotlin-hold=%s\nplay-hsm-version=%s\nplay-hsm-bundle-check=%s\nsign-bundle-hsm=%s\nplay-signing-infra=%s\n' \
+printf 'sign-action=%s\nsign-helper=%s\nsigning-proof=%s\npinned-lists=%s\nmetadata-comparison=%s\nmetadata-push=%s\nverification-canary=%s\nbuild-system-change=%s\nreviewed-versions=%s\nemulator-checks=%s\nreference-builds=%s\ncleanup-runs=%s\ncodeql-kotlin-hold=%s\nplay-hsm-version=%s\nplay-hsm-bundle-check=%s\nsign-bundle-hsm=%s\nplay-signing-infra=%s\ncheck-play-signing=%s\n' \
   "$sign_action" "$sign_helper" "$signing_proof" "$pinned_lists" \
   "$metadata_comparison" "$metadata_push" "$verification_canary" "$build_system_change" "$reviewed_versions" \
   "$emulator_checks" "$reference_builds" "$cleanup_runs" "$codeql_kotlin_hold" \
-  "$play_hsm_version" "$play_hsm_bundle_check" "$sign_bundle_hsm" "$play_signing_infra" | tee -a "$GITHUB_OUTPUT"
+  "$play_hsm_version" "$play_hsm_bundle_check" "$sign_bundle_hsm" "$play_signing_infra" \
+  "$check_play_signing" | tee -a "$GITHUB_OUTPUT"

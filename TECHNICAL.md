@@ -185,7 +185,7 @@ A job fails when its setup failed or a step failed or was blocked. Each job uplo
   - `combine` uploads both signed APKs as `keltkey-dev-apks` whenever both signing jobs succeeded: on pushes to the stable branches, manual runs with *Also build the dev build without logging* ticked and strict pull request runs. It downloads `keltkey-dev-logging-apk` and `keltkey-dev-nolog-apk` by name, so the insecure APK never joins them.
   - *push verification metadata* pushes the regenerated metadata file of a Dependabot pull request to `deps-verify/‹Dependabot's branch›` (see [Dependency verification](#dependency-verification)).
 
-  The workflow `prepare-play-hsm.yml` (specs `prepare-play`, `cloud-hsm-signing`, `drop-run-base`, `certificate-by-state`) builds the release bundle for Google Play. The maintainer starts it by hand on `main` or `diagnostic/‹topic›`, in four jobs: `version` computes the version from the run number, `build` builds the unsigned bundle and checks it, `sign` signs it with the upload key in Google Cloud HSM, through Workload Identity Federation and without a secret, in the environment `google-play`, and `release-link` writes the link that creates the GitHub release into the run's summary; no job can write to the repository. When the repository variable `PLAY_UPLOAD_HSM_CERTIFICATE` is empty or does not hold the HSM key's upload certificate, `sign` creates that certificate instead and the run fails (see [Release procedure (Google Play)](#release-procedure-google-play) and [Signing with the Cloud HSM key](#signing-with-the-cloud-hsm-key)). The workflow `signing-certificates.yml` checks the proof of possession of a pull request that changes `app/signing-certificates/` (see [Developer and signed builds](#developer-and-signed-builds)). The workflow `tests.yml` runs the tests of the repository's scripts and actions, each in its own job and only when its files changed (specs `ci-test-workflow`, `workflow-script-folders` and `verification-in-build-apk`). Its job `changes` checks out the full history, lists the files that the pull request or the push changed with `git diff`, and decides with `.github/workflows/tests/changes.sh` which test jobs run: `sign-action` runs `node --test .github/actions/sign/sign.test.mjs` when `.github/actions/sign/` changed; `sign-helper` runs `docs/scripts/sign-dev-apk-test.sh` when `docs/scripts/sign-dev-apk.sh`, its test or `docs/scripts/sdk-tools.sh` changed; `signing-proof` runs `python3 .github/workflows/signing-certificates/check-signing-proof-test.py` when `.github/workflows/signing-certificates/` changed, and reads its own fixed test list `test-public-suffix-list.dat` from that folder instead of the bundled Public Suffix List; `pinned-lists` runs `.github/workflows/update-pinned-lists/update-pinned-lists-test.sh` when `.github/workflows/update-pinned-lists/` changed; `metadata-comparison` runs `docs/scripts/verification-metadata-test.sh` when `docs/scripts/compare-verification-metadata.sh` or that test changed; `metadata-push` runs `.github/workflows/build-apk/push-verification-metadata-test.sh` when the push script, that test or the comparison changed; `verification-canary` runs `.github/workflows/build-apk/verification-canary-test.sh` when `.github/workflows/build-apk/verification-canary.sh` or that test changed; `build-system-change` runs `.github/workflows/build-apk/build-system-change-test.sh` when `.github/workflows/build-apk/build-system-change.sh`, that test or the comparison changed; `play-hsm-version` runs `python3 .github/workflows/prepare-play-hsm/version-test.py` when `.github/workflows/prepare-play-hsm/version.py` or that test changed; `play-hsm-bundle-check` runs `.github/workflows/prepare-play-hsm/check-bundle-test.sh` when `.github/workflows/prepare-play-hsm/check-bundle.sh` or that test changed; `sign-bundle-hsm` runs `type -P jarsigner keytool tar` and `node --test .github/actions/sign-bundle-hsm/sign-bundle-hsm.test.mjs` when `.github/actions/sign-bundle-hsm/` changed, and so checks that the tools of the job `sign` of `prepare-play-hsm.yml` are on the runner image; `play-signing-infra` sets up OpenTofu 1.13.13 with `opentofu/setup-opentofu` and runs `tofu fmt -check -recursive`, `tofu init -backend=false -lockfile=readonly -input=false` and `tofu validate` in `infra/play-signing/` when that folder changed, so a lock file that does not match the configuration fails it. Every test runs when `tests.yml` or `.github/workflows/tests/` changed, on a manual run, and whenever the changed files cannot be listed. The job `tests` fails when a test job failed or was cancelled; it and the job `build` of `build-apk.yml` are the checks to require. Locally the same commands run the tests (`node --test` with Node.js 22 or later). A script that only one workflow uses lies in a folder named after that workflow, such as `.github/workflows/build-apk/`, with its test next to it; local scripts that CI also runs stay in `docs/scripts/`. The job `reviewed-versions` of `tests.yml` (spec `reviewed-versions`) fails when `gradle/libs.versions.toml` names another version of okhttp or CameraX than the one reviewed: a new okhttp is checked for non-standard cryptography, a new CameraX by repeating the *Native code* check under [Dev and release builds](#dev-and-release-builds); then the version in the job is updated in the same pull request (for a Dependabot update, in its `deps-verify/…` pull request).
+  The workflow `prepare-play-hsm.yml` (specs `prepare-play`, `cloud-hsm-signing`, `drop-run-base`, `certificate-by-state`) builds the release bundle for Google Play. The maintainer starts it by hand on `main` or `diagnostic/‹topic›`, in four jobs: `version` computes the version from the run number, `build` builds the unsigned bundle and checks it, `sign` signs it with the upload key in Google Cloud HSM, through Workload Identity Federation and without a secret, in the environment `play-signing`, and `release-link` writes the link that creates the GitHub release into the run's summary; no job can write to the repository. When the repository variable `PLAY_UPLOAD_HSM_CERTIFICATE` is empty or does not hold the HSM key's upload certificate, `sign` creates that certificate instead and the run fails (see [Release procedure (Google Play)](#release-procedure-google-play) and [Signing with the Cloud HSM key](#signing-with-the-cloud-hsm-key)). The workflow `check-play-signing.yml` (spec `check-play-signing`) is started by hand on `main` and checks the Google Cloud setup of the Play upload signing, without a secret and without a right to sign or change anything (see [Checking the Google Cloud setup](#checking-the-google-cloud-setup)). The workflow `signing-certificates.yml` checks the proof of possession of a pull request that changes `app/signing-certificates/` (see [Developer and signed builds](#developer-and-signed-builds)). The workflow `tests.yml` runs the tests of the repository's scripts and actions, each in its own job and only when its files changed (specs `ci-test-workflow`, `workflow-script-folders` and `verification-in-build-apk`). Its job `changes` checks out the full history, lists the files that the pull request or the push changed with `git diff`, and decides with `.github/workflows/tests/changes.sh` which test jobs run: `sign-action` runs `node --test .github/actions/sign/sign.test.mjs` when `.github/actions/sign/` changed; `sign-helper` runs `docs/scripts/sign-dev-apk-test.sh` when `docs/scripts/sign-dev-apk.sh`, its test or `docs/scripts/sdk-tools.sh` changed; `signing-proof` runs `python3 .github/workflows/signing-certificates/check-signing-proof-test.py` when `.github/workflows/signing-certificates/` changed, and reads its own fixed test list `test-public-suffix-list.dat` from that folder instead of the bundled Public Suffix List; `pinned-lists` runs `.github/workflows/update-pinned-lists/update-pinned-lists-test.sh` when `.github/workflows/update-pinned-lists/` changed; `metadata-comparison` runs `docs/scripts/verification-metadata-test.sh` when `docs/scripts/compare-verification-metadata.sh` or that test changed; `metadata-push` runs `.github/workflows/build-apk/push-verification-metadata-test.sh` when the push script, that test or the comparison changed; `verification-canary` runs `.github/workflows/build-apk/verification-canary-test.sh` when `.github/workflows/build-apk/verification-canary.sh` or that test changed; `build-system-change` runs `.github/workflows/build-apk/build-system-change-test.sh` when `.github/workflows/build-apk/build-system-change.sh`, that test or the comparison changed; `play-hsm-version` runs `python3 .github/workflows/prepare-play-hsm/version-test.py` when `.github/workflows/prepare-play-hsm/version.py` or that test changed; `play-hsm-bundle-check` runs `.github/workflows/prepare-play-hsm/check-bundle-test.sh` when `.github/workflows/prepare-play-hsm/check-bundle.sh` or that test changed; `sign-bundle-hsm` runs `type -P jarsigner keytool tar` and `node --test .github/actions/sign-bundle-hsm/sign-bundle-hsm.test.mjs` when `.github/actions/sign-bundle-hsm/` changed, and so checks that the tools of the job `sign` of `prepare-play-hsm.yml` are on the runner image; `play-signing-infra` sets up OpenTofu 1.13.13 with `opentofu/setup-opentofu` and runs `tofu fmt -check -recursive`, `tofu init -backend=false -lockfile=readonly -input=false` and `tofu validate` in `infra/play-signing/` when that folder changed, so a lock file that does not match the configuration fails it; `check-play-signing` runs `python3 .github/workflows/check-play-signing/check-test.py` when `.github/workflows/check-play-signing/` or `infra/play-signing/main.tf` changed, and so compares the conditions that the check expects with the ones in `main.tf`. Every test runs when `tests.yml` or `.github/workflows/tests/` changed, on a manual run, and whenever the changed files cannot be listed. The job `tests` fails when a test job failed or was cancelled; it and the job `build` of `build-apk.yml` are the checks to require. Locally the same commands run the tests (`node --test` with Node.js 22 or later). A script that only one workflow uses lies in a folder named after that workflow, such as `.github/workflows/build-apk/`, with its test next to it; local scripts that CI also runs stay in `docs/scripts/`. The job `reviewed-versions` of `tests.yml` (spec `reviewed-versions`) fails when `gradle/libs.versions.toml` names another version of okhttp or CameraX than the one reviewed: a new okhttp is checked for non-standard cryptography, a new CameraX by repeating the *Native code* check under [Dev and release builds](#dev-and-release-builds); then the version in the job is updated in the same pull request (for a Dependabot update, in its `deps-verify/…` pull request).
 
   Caching and the Gradle daemon: `build` and `build-nolog` set up Gradle with `gradle/actions/setup-gradle` and `cache-provider: basic`, the action's open-source cache, which saves and restores `~/.gradle/caches` and `~/.gradle/wrapper` in the GitHub Actions cache. The cache key is a hash of the build files, so a change to them, such as to `libs.versions.toml`, starts with an empty cache. The action's default provider, `enhanced`, loads the closed-source library `gradle-actions-caching`, which is licensed under the Gradle Technologies Terms of Use and forbids reverse engineering. No build job has a secret, and code that cannot be checked does not run in CI. Wrapper validation stays on; the dependency graph and build scans stay off, as by default. Every `./gradlew` call in both jobs runs with `--no-daemon`: Gradle forks a single-use daemon, which stops at the end of the build, so no Gradle process is left running when the later steps run. The signing jobs use no cache.
 
@@ -326,7 +326,7 @@ The run has four jobs; `version`, `build` and `release-link` run only when `PLAY
 summary. `build` builds the bundle with `./gradlew --no-daemon bundleRelease`, unsigned, with `APPLICATION_ID`,
 `DEVELOPER_NAME` and `DEVELOPER_EMAIL` from the repository variables, `LOGGING` and the version from `version`, and
 without the Gradle cache. It checks that the bundle carries that app id and version. `sign` signs it with the upload
-key. It runs in the environment `google-play`, only for a run on `main` or `diagnostic/*` and only after the
+key. It runs in the environment `play-signing`, only for a run on `main` or `diagnostic/*` and only after the
 maintainer approves it. It checks out nothing and runs no Gradle. It holds no secret: the action
 `.github/actions/sign-bundle-hsm` signs with `jarsigner` of the runner's JDK through Google's PKCS #11 library, and the
 key stays in Cloud HSM. It checks that the bundle has exactly one signer, the upload certificate. Its summary shows the
@@ -345,7 +345,7 @@ testers are never on the diagnostic track, because a user on several tracks gets
 ### One-time setup
 
 The maintainers are the team `keltkey-maintainers` of the organisation. It is the code owner (`.github/CODEOWNERS`),
-the required reviewer of the environment `google-play` and the only bypass of the rulesets `release tags` and
+the required reviewer of the environment `play-signing` and the only bypass of the rulesets `release tags` and
 `diagnostic branches`, so a change of maintainers is a change of the team's members only. Create it under the
 organisation's *Teams › New team*: *Visible* (`CODEOWNERS` ignores a secret team), with only the maintainers as
 members, and give it the role *Write* on this repository (`CODEOWNERS` ignores a team without write access). Never add
@@ -353,7 +353,7 @@ the coding agent's account to it. The bypasses name the team, not the role *Repo
 holds the admin role, for example for a read-only check of the settings, can still not create or move release tags
 or diagnostic branches.
 
-1. **Create the environment `google-play`** under *Settings › Environments › New environment*:
+1. **Create the environment `play-signing`** under *Settings › Environments › New environment*:
    - *Required reviewers*: on, with the team `keltkey-maintainers`. Leave *Prevent self-review* off, or you cannot
      approve your own runs.
      Turn *Allow administrators to bypass configured protection rules* off, so every run waits for the approval.
@@ -395,7 +395,7 @@ privileged-browser list](#updating-the-privileged-browser-list)).
 2. *Actions › prepare-play-hsm › Run workflow*, choose the branch, *Run workflow*.
 3. The summary of `version` shows the `versionCode`, the `versionName` and the tag. When `build` has passed, the run
    waits at `sign`. Approve only a run that you started yourself: anyone with the role *Write* can start a run, and the
-   run's page names who did. *Review deployments*, tick `google-play`, *Approve and deploy*. Approve within a day: the
+   run's page names who did. *Review deployments*, tick `play-signing`, *Approve and deploy*. Approve within a day: the
    unsigned bundle is kept for one day; after that, start a new run.
 4. When `release-link` has passed, open the link *Create the release ‹tag›* in the run's summary. The form opens with the
    tag, the target (the run's commit), the title and a short text filled in. Check that the form shows the tag as new,
@@ -468,9 +468,9 @@ The job `sign` of `prepare-play-hsm.yml` (spec `cloud-hsm-signing`) signs the bu
 Cloud HSM (Cloud KMS, protection level HSM).
 
 - **The key cannot be exported.** Its material never leaves the HSM, so it cannot be stolen, only used to sign.
-- **Of all GitHub jobs, only `sign` of `prepare-play-hsm` can sign,** in the environment `google-play`, so only on
+- **Of all GitHub jobs, only `sign` of `prepare-play-hsm` can sign,** in the environment `play-signing`, so only on
   `main` or `diagnostic/*` and only after the maintainer's approval. The job asks GitHub for an OIDC token, and
-  Google Cloud exchanges it for short-lived credentials only when the repository id, the environment `google-play`,
+  Google Cloud exchanges it for short-lived credentials only when the repository id, the environment `play-signing`,
   the workflow file `prepare-play-hsm.yml` and the ref `main` or `diagnostic/*` all match (Workload Identity
   Federation, no service account). The signing right, a custom role with the four permissions Google's library
   needs, is bound on the key ring to that federated identity only.
@@ -478,6 +478,11 @@ Cloud HSM (Cloud KMS, protection level HSM).
   *Owner* includes `cloudkms.cryptoKeyVersions.useToSign` on every key of the project and the right to change the key
   ring's IAM policy, so the owner can also grant the signing right to anyone. The basic role *Editor* cannot sign.
   The owner is the Google account that owns the Play developer account (step 1 of the one-time setup).
+- **The check can only read.** The workflow `check-play-signing` gets its credentials through a pool of its own,
+  `github-check`, whose provider admits only `check-play-signing.yml` on `main` of this repository; its role
+  `playSigningChecker` holds only read permissions, on the project. The signing role is bound to the pool
+  `play-signing`, so the check's credentials cannot sign. The job `sign` is the only job of `prepare-play-hsm` with
+  `id-token: write`; the job `check` of `check-play-signing` has it too, for its own pool.
 - **Each signature is in the audit log,** the workflow's and the owner's: *Logging › Logs Explorer* of the project,
   service `cloudkms.googleapis.com`, method `AsymmetricSign`. The configuration turns on the data-access audit logs
   of Cloud KMS. A change of the audit configuration or of the provider's condition is in the Admin Activity audit
@@ -531,9 +536,11 @@ run #‹r›`. Its log of `sign` does not hide the word "upload", because the ke
 
 The configuration [`infra/play-signing/`](infra/play-signing/) is plain HCL that both OpenTofu and Terraform accept;
 CI checks it with OpenTofu only. It creates everything inside the project: the APIs, the state bucket's settings, a
-key ring with one HSM key (`RSA_SIGN_PKCS1_4096_SHA256`, purpose `ASYMMETRIC_SIGN`), a Workload Identity pool and its
-GitHub provider with the condition above, the custom role `playUploadSigner` bound on the key ring to the federated
-identity, and the data-access audit logs of Cloud KMS. It creates no service account. Its state lies in the bucket
+key ring with one HSM key (`RSA_SIGN_PKCS1_4096_SHA256`, purpose `ASYMMETRIC_SIGN`), two Workload Identity pools:
+`play-signing` with the GitHub provider of `sign` and the condition above, and `github-check` with the provider of the
+check (see [Checking the Google Cloud setup](#checking-the-google-cloud-setup)), the custom roles `playUploadSigner`,
+bound on the key ring to the signing pool's identity, and `playSigningChecker`, bound on the project to the check
+pool's identity, and the data-access audit logs of Cloud KMS. It creates no service account. Its state lies in the bucket
 from the first `apply` on.
 
 1. **Create a Google Cloud project and link billing** in the Google Cloud console, signed in with the Google account
@@ -546,7 +553,8 @@ from the first `apply` on.
    `github_repository` exactly as `gh api repos/‹owner›/‹name› --jq .full_name` prints it, because the condition
    compares it case-sensitively and another case refuses every token; `github_repository_id`, as
    `gh api repos/‹owner›/‹name› --jq .id` prints it. `key_ring` (`play-signing`), `key` (`upload`), `pool_id`
-   (`github`) and `provider_id` (`github-actions`) have defaults.
+   (`play-signing`), `provider_id` (`github-actions`), `check_pool_id` (`github-check`) and `check_provider_id`
+   (`github-actions`) have defaults.
 4. **The bootstrap.** The state bucket has to exist before the state can be kept there, so three things are done by
    hand once; the first `apply` then imports them and manages them from then on. With the project's owner:
 
@@ -572,6 +580,9 @@ from the first `apply` on.
    | first `apply` (imports) | `tofu apply` | `terraform apply` |
    | later changes | `tofu init -backend-config=bucket=‹state_bucket›`, then `tofu apply` | `terraform init -backend-config=bucket=‹state_bucket›`, then `terraform apply` |
    | the values for the variables | `tofu output` | `terraform output` |
+
+   A change of the configuration is applied from its branch before the merge: pull the branch, `init`, `apply`; then
+   merge it and start `check-play-signing` on `main`.
 
    The first plan shows *3 to import* (the two APIs and the bucket) and creates the rest. It also sets on the bucket
    what the manual step left out or got wrong: versioning, the lifecycle rule, uniform bucket-level access and public
@@ -617,6 +628,9 @@ from the first `apply` on.
 7. **A trial run** on a branch `diagnostic/‹topic›` that contains `prepare-play-hsm.yml`:
    `version` shows the version, `sign` signs, and its summary's SHA-256 equals that of step 6. Do not upload its bundle,
    and leave its release link unused.
+8. **Optional: the check.** Set the repository variables `PLAY_SIGNING_CHECK_PROVIDER` and `PLAY_SIGNING_STATE_BUCKET`
+   from the outputs `check_workload_identity_provider` and `state_bucket`, then start `check-play-signing` on `main`
+   (see [Checking the Google Cloud setup](#checking-the-google-cloud-setup)).
 
 The first upload registers the upload certificate with Play (see [The first upload](#the-first-upload)).
 
@@ -629,6 +643,80 @@ run `tofu init -upgrade`, then `tofu providers lock -platform=linux_amd64 -platf
 **Protection.** The key and the state bucket have `prevent_destroy`, so neither `apply` nor `destroy` can delete them;
 the bucket also has `force_destroy` off, and its versioning keeps the earlier states. A key version that is destroyed
 anyway, for example in the console, is kept for 30 days before Cloud KMS deletes it, and can be restored until then.
+
+#### Checking the Google Cloud setup
+
+The workflow `check-play-signing` (spec `check-play-signing`) checks that the Google Cloud setup of the Play upload
+signing is as `infra/play-signing/` and this document describe it. It is optional: a fork that never starts it has
+nothing to set up. It changes nothing, has no secret, no service account and no environment, and can only read.
+
+**Start it** under *Actions › check-play-signing › Run workflow*, with the branch `main`. Google accepts its token
+only from `main`; a run on another branch fails at *Check the settings* and requests no token. Set the repository
+variables first (step 8 of the one-time setup): `PLAY_SIGNING_CHECK_PROVIDER` (output
+`check_workload_identity_provider`) and `PLAY_SIGNING_STATE_BUCKET` (output `state_bucket`). The check also reads
+`PLAY_UPLOAD_HSM_PROVIDER`, `PLAY_UPLOAD_HSM_KEY_RING` and `PLAY_UPLOAD_HSM_KEY`. Do not start it while an `apply` runs:
+it can show changes that the `apply` is making; start it again afterwards.
+
+**What it does.** The job `check` asks GitHub for an OIDC token. Google exchanges it through the pool `github-check`
+only when the repository id matches and the token's workflow is `check-play-signing.yml` on `main` of this repository.
+The federated identity has the custom role `playSigningChecker` on the project and nothing else: 18 permissions, each
+ending in `.get`, `.list` or `.getIamPolicy` (`resourcemanager.projects.get`, `resourcemanager.projects.getIamPolicy`,
+`serviceusage.services.get`, `serviceusage.services.list`, `storage.buckets.get`, `storage.objects.get`,
+`storage.objects.list`, `cloudkms.keyRings.get`, `cloudkms.keyRings.getIamPolicy`, `cloudkms.cryptoKeys.get`,
+`cloudkms.cryptoKeys.list`, `cloudkms.cryptoKeys.getIamPolicy`, `cloudkms.cryptoKeyVersions.list`, `iam.roles.get`,
+`iam.workloadIdentityPools.get`, `iam.workloadIdentityPoolProviders.get`, `iam.workloadIdentityPoolProviders.list` and
+`iam.serviceAccounts.list`). It can read the state object, so `tofu plan` works; the plan runs with `-lock=false` and
+the check never runs `apply`. Every row below runs, whatever another row returned, so one run lists every reason.
+
+| Row of the job summary | What it checks |
+|---|---|
+| The settings | The variables are set and well formed, and the project number in `PLAY_UPLOAD_HSM_PROVIDER` is the project's. |
+| No changes pending (`tofu plan`) | `tofu plan` against the state in the bucket shows no changes. |
+| The HSM key | The key has the purpose `ASYMMETRIC_SIGN`, protection level HSM and `RSA_SIGN_PKCS1_4096_SHA256`, is not import-only, and has exactly one enabled version, generated in the HSM. Other versions may exist when they are disabled, scheduled for destruction or destroyed. |
+| The keys of the key ring | The key ring holds exactly the one key. |
+| The key ring's policy | Exactly one binding: `playUploadSigner` for the signing pool's identity, without a condition. |
+| The key's policy | The key has no binding of its own. |
+| The project's policy | Roles go only to the owner (one user account), to Google's service agents of the project (`service-‹number›@gcp-sa-cloudkms.iam.gserviceaccount.com` with `roles/cloudkms.serviceAgent` and `‹number›@cloudservices.gserviceaccount.com` with `roles/editor`, each may be absent) and to the check pool's identity with `playSigningChecker`; no binding has a condition; Cloud KMS logs `DATA_READ` and `DATA_WRITE` without exempted members. |
+| No service account | The project has no service account. |
+| The signing pool `play-signing` | The pool is active and holds exactly one provider, `github-actions`, with the expected attribute condition and mapping and no `jwksJson` or `allowedAudiences`. |
+| The check pool `github-check` | The same for the check pool and its provider. |
+| The check's own rights | `testIamPermissions` shows that the check's identity holds none of a list of signing and write permissions, on the key, the key ring and the project. |
+
+**What `plan` cannot see** and the rows therefore assert: `plan` compares only what the configuration manages. It does
+not see an IAM member added by hand next to the managed ones (`…_iam_member` adds, it does not replace), the project's
+owner binding, a second key version or a second key created by hand, a service account, or a third provider in a pool.
+The expected conditions and mappings are constants in the check's script, which its test keeps equal to `main.tf`; a
+condition changed in `main.tf` and applied passes the plan but fails its pool row until the script's constants change
+too.
+
+**What the log shows.** The log and the summary show the project's id and number, the pool, provider, key ring and key
+names, the roles of the project's policy and the e-mail addresses of service accounts, unmasked, as the log of `sign`
+does. They show no person's address (a policy's member is named by its type only), no token and not the plan's diff:
+the pending changes appear as a list of addresses and actions. The plan's full output stays on the runner.
+
+**When it fails.** A failed run has the reasons in the job summary, one row each, and one annotation. Nothing else is
+notified.
+- **"The repository variable ‹NAME› is not set."** Set it as the one-time setup says: step 5 for `PLAY_UPLOAD_HSM_*`,
+  step 8 for `PLAY_SIGNING_*`.
+- **"The repository variable ‹NAME› is not ‹what›: ‹value›."** Set it to the output the message names.
+- **"Start check-play-signing on main: …"** Start the workflow with the branch `main`.
+- **"PLAY_SIGNING_CHECK_PROVIDER must name the check pool's provider …"** The variable names the signing provider or a
+  provider in another project; set it to the output `check_workload_identity_provider`.
+- **"Google refused the check's token, so nothing was checked."** Check `PLAY_SIGNING_CHECK_PROVIDER` and that the last
+  `apply` of the configuration passed; the log of *Get the federated Google credentials* shows Google's answer.
+- **"The step Get the federated Google credentials did not run (‹outcome›), so nothing was checked."** Start the run again.
+- **"‹n› changes pending: …"** The list names the addresses and actions. Run `tofu plan` with the configuration and
+  apply the change from its branch, or undo the change that was made outside it. A variable that names something other
+  than the configuration's resources shows here too.
+- **"tofu init failed", "tofu plan failed" or "tofu was not found: the step Set up OpenTofu failed"** The message gives
+  the tool's last lines. When *Set up OpenTofu* failed, its log shows why, often a failed download; start a new run.
+- **"changes are pending, but tofu show failed"** The plan found changes, but its list could not be read; run `tofu plan` yourself.
+- **"‹METHOD› ‹URL› failed with HTTP 403"** The role lacks a permission or an API is off: compare the role with the list
+  above and the last `apply`. **HTTP 404** means that the resource does not exist, for example a variable names a key
+  that is not there.
+- **A row of an assertion fails.** Its reasons say what differs. Undo the change that was made by hand (for example
+  delete the extra binding, provider or service account), or, when it was meant, change the configuration and the
+  script's constants together.
 
 #### When a run of `prepare-play-hsm` fails
 
@@ -924,6 +1012,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | The network's NAT64 prefixes in the address rule | `nat64-network-prefix` |
 | — | The Play upload key in Google Cloud HSM | `cloud-hsm-signing` |
 | — | cleanup-runs keeps the build-apk runs that emulator-checks can use | `cleanup-keeps-reference-build` |
+| — | A check of the Google Cloud setup of the Play upload signing | `check-play-signing` |
 
 ## Third-party components
 
