@@ -158,7 +158,8 @@ given there. Everything else is a proposal (T1–T8, T10–T12). No point is lef
    output `false`.
 7. `git diff --stat main...` lists only the files of design §2; `.github/actions/` and every merged spec are
    unchanged; `git diff main... -- .github/workflows/prepare-play-hsm.yml` changes only `environment: play-signing`
-   and comment lines; `git grep -n google-play -- ':!TESTS.md' ':!.kiro/specs/'` prints nothing.
+   and comment lines; `git grep -nP '(?<!procedure-)google-play' -- ':!TESTS.md' ':!.kiro/specs/'` prints
+   nothing (the anchor `#release-procedure-google-play` names a section and stays).
 8. The lines that `git diff main... -- TESTS.md` adds contain no `actions/runs/`, no `run #` and no number of ten or
    more digits; checks 464–470 exist as ⬜ and the Summary lists them among those not run.
 9. `TECHNICAL.md` gives the defaults `pool_id` (`play-signing`), `check_pool_id` (`github-check`) and
