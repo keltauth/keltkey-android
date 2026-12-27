@@ -5,7 +5,8 @@ name: emulator-checks
 # part of a split group, and API level, each with its own emulator, shortest first, with the APKs of the build-apk run
 # number BUILD_RUN, or of the newest suitable one on this branch (emulator-checks-run-number M1, M2); a last job
 # combines the jobs' reports. Started by hand only (emulator-checks M2). No secret, no variable;
-# the scripts are in .github/workflows/emulator-checks/ (emulator-checks T8).
+# the scripts are in .github/workflows/emulator-checks/ (emulator-checks T8), the definition of a suitable build-apk run in
+# .github/scripts/reference_builds.py, shared with cleanup-runs (cleanup-keeps-reference-build M2).
 on:
   workflow_dispatch:
     inputs:
