@@ -7,7 +7,8 @@
 // certificate-by-state M3, M5-M8). It imports nothing from .github/actions/sign/; the helpers it needs are written in
 // this file (play-release-build T10). This file is the main step; post.mjs is the post step, which only removes
 // $RUNNER_TEMP/kmsp11/. The Google credentials come from google-github-actions/auth (cloud-hsm-signing §4.2,
-// variant A).
+// variant A). When the action signs, it writes the output certificate-sha256 after the signer check
+// (release-text-hashes M1, T2).
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync,
   writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -471,6 +472,7 @@ async function signBundle(row, settings, { env, out, sha256, output }) {
   if (signers.size !== 1) throw new Failure(`${output} has ${signers.size} signing certificates; expected one.`);
   if (!signers.has(row.fingerprint)) throw new Failure(`${output} is not signed with PLAY_UPLOAD_HSM_CERTIFICATE.`);
 
+  appendFileSync(env.GITHUB_OUTPUT, `certificate-sha256=${row.fingerprint}\n`);   // release-text-hashes M1, T2
   row.signed = 'yes, with jarsigner and the Cloud HSM key (SHA256withRSA, SHA-256)';
   out.stdout(`Signed ${output}.\n`);
 }

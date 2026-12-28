@@ -301,7 +301,9 @@ class ReleaseFormTest(unittest.TestCase):
         self.assertNotIn("prerelease", query)
         self.assertEqual(["tag", "target", "title", "body"], [pair.split("=")[0] for pair in raw.split("&")])
         self.assertEqual([f"Prepared by [prepare-play-hsm run #9]({SERVER}/{REPOSITORY}/actions/runs/{RUN_ID}) from "
-                          f"`main` at {SHA}: versionName `2027.01.05.7`, versionCode 10009."], query["body"])
+                          f"`main` at {SHA}: versionName `2027.01.05.7`, versionCode 10009.\n"
+                          "Bundle SHA-256: `:bundle-sha256:` (as sha256sum and the Play Console's original file show it)\n"
+                          "Upload certificate SHA-256: `:certificate-sha256:` (Play Console format)"], query["body"])
 
     def test_diagnostic(self):
         _, query, raw = self.parts(self.form("refs/heads/diagnostic/camera"))
@@ -311,10 +313,23 @@ class ReleaseFormTest(unittest.TestCase):
         self.assertEqual(["tag", "target", "title", "prerelease", "body"],
                          [pair.split("=")[0] for pair in raw.split("&")])
         body = query["body"][0]
-        self.assertTrue(body.startswith("Prepared by [prepare-play-hsm run #9]("), body)
-        self.assertIn("from `diagnostic/camera` at " + SHA, body)
-        self.assertIn("versionName `2027.01.05.7-diagnostic`, versionCode 10009.", body)
-        self.assertTrue(body.endswith("\nA diagnostic build with log messages, for its own testing track only."))
+        lines = body.split("\n")
+        self.assertEqual(4, len(lines), body)
+        self.assertTrue(lines[0].startswith("Prepared by [prepare-play-hsm run #9]("), body)
+        self.assertIn("from `diagnostic/camera` at " + SHA, lines[0])
+        self.assertTrue(lines[0].endswith("versionName `2027.01.05.7-diagnostic`, versionCode 10009."), body)
+        self.assertEqual("Bundle SHA-256: `:bundle-sha256:` (as sha256sum and the Play Console's original file show it)",
+                         lines[1])
+        self.assertEqual("Upload certificate SHA-256: `:certificate-sha256:` (Play Console format)", lines[2])
+        self.assertEqual("A diagnostic build with log messages, for its own testing track only.", lines[3])
+
+    def test_placeholders_occur_once_in_the_link(self):
+        for ref in ("refs/heads/main", "refs/heads/diagnostic/camera", "refs/heads/diagnostic/a`b&c#d e%f=g?h"):
+            _, _, raw = self.parts(self.form(ref))
+            self.assertEqual(1, raw.count("%3Abundle-sha256%3A"), ref)
+            self.assertEqual(1, raw.count("%3Acertificate-sha256%3A"), ref)
+        self.assertEqual("%3Abundle-sha256%3A", urllib.parse.quote(version.BUNDLE_SHA256, safe=""))
+        self.assertEqual("%3Acertificate-sha256%3A", urllib.parse.quote(version.CERTIFICATE_SHA256, safe=""))
 
     def test_special_characters_arrive_unchanged_apart_from_the_backtick(self):
         _, query, raw = self.parts(self.form("refs/heads/diagnostic/a`b&c#d e%f=g?h"))
@@ -386,7 +401,9 @@ class MainTest(unittest.TestCase):
         _, _, _, output, _ = self.run_in_tmp(self.stub(), code_offset="10000", run_number="7")
         query = urllib.parse.parse_qs(outputs(output)["release-form"].split("?", 1)[1])
         self.assertEqual([f"Prepared by [prepare-play-hsm run #7]({SERVER}/{REPOSITORY}/actions/runs/{RUN_ID}) from "
-                          f"`main` at {SHA}: versionName `2027.01.05.7`, versionCode 10007."], query["body"])
+                          f"`main` at {SHA}: versionName `2027.01.05.7`, versionCode 10007.\n"
+                          "Bundle SHA-256: `:bundle-sha256:` (as sha256sum and the Play Console's original file show it)\n"
+                          "Upload certificate SHA-256: `:certificate-sha256:` (Play Console format)"], query["body"])
 
     def test_diagnostic(self):
         code, _, _, output, _ = self.run_in_tmp(self.stub(), ref="refs/heads/diagnostic/camera", code_offset="10000",

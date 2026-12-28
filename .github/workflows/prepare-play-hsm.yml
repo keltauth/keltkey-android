@@ -134,6 +134,8 @@ jobs:
     environment: play-signing
     permissions:
       id-token: write                      # the OIDC token for Workload Identity Federation (cloud-hsm-signing M18)
+    outputs:
+      certificate-sha256: ${{ steps.sign.outputs.certificate-sha256 }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         if: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE != '' }}
@@ -166,6 +168,7 @@ jobs:
       # Its post step removes the downloaded library and its configuration, also after a failure or a cancellation
       # (cloud-hsm-signing T4).
       - name: Sign and check
+        id: sign
         uses: $/.github/actions/sign-bundle-hsm
         with:
           APPLICATION_ID: ${{ vars.APPLICATION_ID }}
@@ -188,6 +191,8 @@ jobs:
   # The "create release" link, (prepare-play M7, T7), naming prepare-play-hsm
   # (cloud-hsm-signing M23). No permission, no checkout, no repository code. It needs sign, so it never runs without
   # the approval, and only after sign succeeded. Only when PLAY_UPLOAD_HSM_CERTIFICATE is set (certificate-by-state M2).
+  # It fills the two SHA-256 values of release-text-hashes M2 into the link: the certificate's from sign (M1), the
+  # bundle's from the artifact. It still has no permission, checks out nothing and runs no repository code (M3).
   release-link:
     if: ${{ vars.PLAY_UPLOAD_HSM_CERTIFICATE != '' }}
     needs: [version, sign]
@@ -199,6 +204,7 @@ jobs:
       VERSION_CODE: ${{ needs.version.outputs.version-code }}
       VERSION_NAME: ${{ needs.version.outputs.version-name }}
       RELEASE_FORM: ${{ needs.version.outputs.release-form }}
+      CERTIFICATE_SHA256: ${{ needs.sign.outputs.certificate-sha256 }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -206,11 +212,20 @@ jobs:
           path: signed
 
       # Exactly one bundle with a plain file name, or the step fails (prepare-play T7); the summary names it and its
-      # SHA-256 (M7).
+      # SHA-256 (M7). It then checks the certificate's SHA-256 from sign and that the release link holds each SHA-256
+      # placeholder exactly once, fills both values in, and checks the result, all before it writes the summary
+      # (release-text-hashes T3).
       - name: Write the release link
         run: |
           set -- signed/*.aab
           if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "::error::The artifact must hold exactly one bundle, found: $*"; exit 1; fi
           file=$(basename "$1"); if ! [[ "$file" =~ ^[A-Za-z0-9._-]+\.aab$ ]]; then echo "::error::Unexpected bundle name: $file"; exit 1; fi
           sum=$(sha256sum "$1"); sum=${sum%% *}; if ! [[ "$sum" =~ ^[0-9a-f]{64}$ ]]; then echo "::error::Could not compute the SHA-256 of $file"; exit 1; fi
-          printf '## Create the release %s\n\n**[Create the release %s from this run](%s)**\n\nGitHub\047s release form opens filled in: tag `%s` (new), target `%s`, title. Check that the form shows the tag as new, then choose *Publish release* without changing a field. This creates the tag at the run\047s commit. Then download the artifact `keltkey-play-%s` of this run, unzip it and upload `%s` to Google Play.\n\n| | |\n|---|---|\n| Run | prepare-play-hsm run #%s |\n| Commit | `%s` |\n| versionName | `%s` |\n| versionCode | %s |\n| Bundle | `%s` |\n| SHA-256 | `%s` |\n' "$TAG" "$TAG" "$RELEASE_FORM" "$TAG" "$GITHUB_SHA" "$VERSION_NAME" "$file" "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" "$VERSION_NAME" "$VERSION_CODE" "$file" "$sum" >> "$GITHUB_STEP_SUMMARY"
+          if ! [[ "$CERTIFICATE_SHA256" =~ ^([0-9A-F]{2}:){31}[0-9A-F]{2}$ ]]; then echo "::error::The job sign gave no upload certificate SHA-256 in Play Console format."; exit 1; fi
+          bundle_p='%3Abundle-sha256%3A'; cert_p='%3Acertificate-sha256%3A'   # version.py BUNDLE_SHA256 / CERTIFICATE_SHA256, encoded
+          once() { local rest=${RELEASE_FORM#*"$1"}; [[ "$rest" != "$RELEASE_FORM" && "$rest" != *"$1"* ]]; }
+          once "$bundle_p" && once "$cert_p" || { echo "::error::The release link of the job version does not hold the SHA-256 placeholders exactly once."; exit 1; }
+          link=${RELEASE_FORM/"$bundle_p"/$sum}
+          link=${link/"$cert_p"/${CERTIFICATE_SHA256//:/%3A}}
+          [[ "$link" != *"$bundle_p"* && "$link" != *"$cert_p"* && "$link" == *"$sum"* ]] || { echo "::error::Could not fill the SHA-256 values into the release link."; exit 1; }
+          printf '## Create the release %s\n\n**[Create the release %s from this run](%s)**\n\nGitHub\047s release form opens filled in: tag `%s` (new), target `%s`, title. Check that the form shows the tag as new, then choose *Publish release* without changing a field. This creates the tag at the run\047s commit. Then download the artifact `keltkey-play-%s` of this run, unzip it and upload `%s` to Google Play.\n\n| | |\n|---|---|\n| Run | prepare-play-hsm run #%s |\n| Commit | `%s` |\n| versionName | `%s` |\n| versionCode | %s |\n| Bundle | `%s` |\n| SHA-256 | `%s` |\n| Upload certificate SHA-256 (Play Console format) | `%s` |\n' "$TAG" "$TAG" "$link" "$TAG" "$GITHUB_SHA" "$VERSION_NAME" "$file" "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" "$VERSION_NAME" "$VERSION_CODE" "$file" "$sum" "$CERTIFICATE_SHA256" >> "$GITHUB_STEP_SUMMARY"
