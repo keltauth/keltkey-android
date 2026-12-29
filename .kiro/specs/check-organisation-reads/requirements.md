@@ -82,7 +82,8 @@ everything else is a proposal (T1–T4). No point is open.
 5. `TECHNICAL.md` lists the three permissions of `playSigningOrganizationChecker` and the super admin's steps of
    design §4 with placeholders only, the schedule as design §7 says, and *What the log shows* names the organisation's policy and the exposure of
    design §7; neither `TECHNICAL.md` nor the workflow's
-   comments say that the check runs by hand only or that nothing else is notified.
+   comments say that the check runs by hand only, that nothing else is notified, or that `playSigningChecker` is
+   the check's only role; wherever they name the check's rights, they name both roles.
 6. The lines that `git diff main...` adds contain no real address of the organisation and not the alert address
    (M25); `TESTS.md`'s added lines hold no `actions/runs/`, no `run #` and no number of ten or more digits.
 7. `tests/changes.sh` prints `check-play-signing=true` for a diff that touches only `check-play-signing.yml`, and

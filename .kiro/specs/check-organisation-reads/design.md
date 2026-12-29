@@ -108,12 +108,14 @@ empty `rules` counts as not enforced. Reason: "iam.disableServiceAccountKeyUploa
 
 **No organisation** (`PLAY_SIGNING_ORGANIZATION` empty): the two rows show `➖` and "skipped, no organisation",
 and the own-rights row asks only the project's resources; its detail is "no right to sign or change; the
-organisation skipped, no organisation". A skipped row is not failed;
-the heading counts only failed rows.
+organisation skipped, no organisation". The heading stays "failed, ‹failed› of 14 checks" or "passed"; a skipped
+row is neither failed nor subtracted from 14.
 
-**Failures.** An HTTP 403 of a call of §2 that needs a permission makes the row's reason the call, the status and
-"the check's identity lacks ‹permission› at the organisation: the super admin's steps in TECHNICAL.md, Checking
-the Google Cloud setup" with that permission. A 403 or any other failure of the organisation's
+**Failures.** An HTTP 403 (`error.status == 403`) of a call of §2 that needs a permission gives the reason
+`str(error)` (the call, the status and Google's message, as for every `ApiError`), followed by "; the check's
+identity needs ‹permission› at the organisation: the super admin's steps in TECHNICAL.md, Checking the Google
+Cloud setup". Google's message stays in the reason because a 403 can also be a refused consumer project or a
+disabled service (§5's fallback) or name another permission (§2's fallback). A 403 or any other failure of the organisation's
 `testIamPermissions`, and any other failure of the other calls, gives the existing `ApiError` reason, without a
 permission. Nothing is retried. `ApiError` gets an attribute `status`: the HTTP status, or `None` for a network
 or JSON failure; a row turns a 403 into the permission reason by `error.status == 403`, not by parsing the message.
@@ -148,7 +150,8 @@ hand on `main` (check 491).
 not set up shows the job as skipped, requests no token and is not a failure (M7). A scheduled run is on `main`,
 so *Check the settings* and the pool's condition accept it; it needs no input. The header comment says it runs by
 hand and every Saturday, and that a failure is the failed run, which GitHub mails to the account that last changed
-the `cron` line or last enabled the workflow. The summary and the log of a scheduled run are public like every
+the `cron` line or last enabled the workflow; its "whose only role holds read permissions" becomes "whose two
+roles, on the project and at the organisation, hold read permissions only". The summary and the log of a scheduled run are public like every
 run's; they hold rows and counts only.
 
 A scheduled run can overlap an `apply` and then show pending changes; the documentation says to start it again.
@@ -173,7 +176,8 @@ Unit tests with the replaced `http` function, as today:
 - own rights fail for a granted organisation permission and for a role with one permission more, one less, or
   `deleted`; the organisation's `testIamPermissions` sends exactly `ORGANIZATION_FORBIDDEN`;
 - without `PLAY_SIGNING_ORGANIZATION`: the two rows are `➖`, no organisation URL is called, the run passes;
-- a 403 on each organisation call that needs a permission fails only its row and names the permission; a 403 of
+- a 403 on each organisation call that needs a permission fails only its row, and the reason holds both Google's
+  message from the fixture and the permission; a 403 of
   the organisation's `testIamPermissions` gives the `ApiError` reason; the other rows run;
 - every new call uses its documented method (§2);
 - the workflow file, read as text (the standard library has no YAML parser): the lines from `on:` up to the next
@@ -191,7 +195,10 @@ without activity (turn it on again under *Actions*), and that GitHub mails a fai
 that last changed the `cron` line or last enabled the workflow. As an option (M10): to receive the mail on his own
 account, the maintainer disables and enables the workflow under *Actions › check-play-signing*, with e-mail for
 failed workflows on under *Settings › Notifications › Actions*, and repeats this after the 60-day disable or after
-another account changes the schedule. "Nothing else is notified" is replaced. *The organisation*: the check's role
+another account changes the schedule. "Nothing else is notified" is replaced. *The check can only read*: its
+roles `playSigningChecker` on the project and `playSigningOrganizationChecker` at the organisation hold only read
+permissions. *What it does*: "and nothing else" becomes "and `playSigningOrganizationChecker` at the organisation
+(three reads, see below), and nothing else". *The organisation*: the check's role
 among the organisation's roles. The workflows paragraph: "started by hand" becomes "by hand and weekly", and the
 `check-play-signing` test job also runs when `check-play-signing.yml` changed. *What the log shows*: "the roles of
 the project's and the organisation's policies and the e-mail addresses of service accounts", and the sentence "The
@@ -237,3 +244,11 @@ information, not a right to change anything." Current state only.
 4. Propagation: §4 step 2 says to wait two minutes and repeat.
 5. No organisation: §3 gives the own-rights detail; R2.5 aligned.
 6. Date: 2026-12-29.
+
+## Responses to the spec review (round 3)
+
+1. MEDIUM, 403 reason: §3 *Failures* keeps Google's message (`str(error)`) and appends the permission; §6's test
+   asserts both.
+2. Old-state texts: §7 replaces *The check can only read* and *What it does*, §5 the header comment's "whose only
+   role"; AC5 extended.
+3. Heading: §3 *No organisation* says a skipped row is neither failed nor subtracted from 14.
