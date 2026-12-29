@@ -94,6 +94,7 @@ CHECKER_PERMISSIONS = {
     "iam.serviceAccounts.get",
     "iam.serviceAccounts.getIamPolicy",
     "iam.serviceAccountKeys.list",
+    "logging.sinks.get",
 }
 
 
@@ -1044,8 +1045,8 @@ class ConfigurationTest(unittest.TestCase):
     def test_the_checker_role_only_reads(self):
         body = self.block("google_project_iam_custom_role", "checker")
         permissions = re.findall(r'^\s+"([A-Za-z.]+)",$', body, re.M)
-        self.assertEqual(len(permissions), 24)
-        self.assertEqual(len(set(permissions)), 24)
+        self.assertEqual(len(permissions), 25)
+        self.assertEqual(len(set(permissions)), 25)
         self.assertEqual(set(permissions), CHECKER_PERMISSIONS)
         self.assertNotIn("cloudkms.cryptoKeyVersions.useToSign", permissions)
         self.assertIn('role_id = "playSigningChecker"', body)
@@ -1078,6 +1079,14 @@ class ConfigurationTest(unittest.TestCase):
         self.assertNotIn("ignore_changes", self.text)
         self.assertEqual(self.text.count("var.alert_email"), 1)
         self.assertIn("var.alert_email", self.block("google_monitoring_notification_channel", "email"))
+
+    def test_the_project_sink_stores_the_organisation_entries(self):
+        self.assertEqual(re.findall(r'resource "google_logging_project_sink" "([a-z_]+)"', self.text), ["org_entries"])
+        body = self.block("google_logging_project_sink", "org_entries")
+        self.assertIn('name                   = "play-signing-org-entries"', body)
+        self.assertRegex(body, re.compile(r'^\s*destination\s*=\s*"[^"]*/locations/global/buckets/_Default"$', re.M))
+        self.assertIn("data.google_project.this.org_id", re.search(r"^\s*filter\s*=.*$", body, re.M).group(0))
+        self.assertIn("data.google_project.this.org_id", re.search(r"^\s*count\s*=.*$", body, re.M).group(0))
 
 
 if __name__ == "__main__":
