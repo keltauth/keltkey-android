@@ -1069,6 +1069,18 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(self.text.count("var.alert_email"), 1)
         self.assertIn("var.alert_email", self.block("google_monitoring_notification_channel", "email"))
 
+    def test_the_alert_filters_escape_a_dot_with_one_backslash(self):
+        # In the Logging query language "\\." is a literal backslash and any character: it matches no principal, so
+        # alert A never fires and alert B fires for every signature of the signing pool. One backslash is the regex "\.".
+        found = re.search(r'replace\("principal://[^"]*", "\.", "((?:[^"\\]|\\.)*)"\)', self.text)
+        self.assertIsNotNone(found)
+        replacement = found.group(1).replace("\\\\", "\\")  # HCL: two backslashes in a string are one
+        self.assertEqual(replacement, "\\.")
+        prefix = "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/"
+        regex = "^" + prefix.replace(".", replacement)
+        self.assertTrue(re.match(regex, prefix + "subject/repo:o@1/r@2:environment:play-signing"))
+        self.assertFalse(re.match(regex, prefix.replace("iam.googleapis", "iamXgoogleapis") + "subject/x"))
+
     def test_no_log_sink_is_managed(self):
         # The check's role cannot read a sink, so a managed sink would make its plan fail.
         self.assertNotIn('resource "google_logging_project_sink"', self.text)
