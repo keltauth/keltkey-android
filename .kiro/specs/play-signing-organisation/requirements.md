@@ -19,8 +19,8 @@ lists the maintainer's checks 473–489.
 The maintainer does every step in the Google Cloud console, the Admin console and every `tofu` run himself; this
 change prepares them. The maintainer's decisions are M1–M41 in the [design's decision log](design.md#0-decision-log),
 with the strength given there; M23–M30 are revision 1 and replace M17, M22 and T7; M38–M41 are amendment 2 and
-replace M16 and M34. Everything else is a proposal (T1–T14, T16–T22, T25–T29; T14, T18, T19, T21 and T22 are
-withdrawn by amendment 2).
+replace M16 and M34. Everything else is a proposal (T1–T14, T16–T22, T25–T29; T14, T18, T19 and T21 are
+withdrawn by amendment 2, and T22 as far as it concerns the project's sink).
 
 **Amendment 1 (2026-12-29).** After the move, check 479 showed that the organisation's changes do not reach alert C:
 the organisation's sink routes them into the project, but no sink of the project stores them. A sink of the project,
@@ -286,7 +286,7 @@ changes of Requirement 8 item 7.
    fails when a constant of `check.py` (the reviewer account's id, its four roles) differs from `main.tf`.
 2. `tests/changes.sh`'s test passes; the Gradle gate of the brief passes; `tofu fmt -check` and `tofu validate` pass
    in `infra/play-signing/` where OpenTofu is available, and in the job `play-signing-infra` of the pull request.
-3. `main.tf` holds the resources of design §4.2 and §17.2 and nothing else new, and no `ignore_changes`;
+3. `main.tf` holds the resources of design §4.2, as §18.2 amends it, and nothing else new, and no `ignore_changes`;
    `playSigningChecker`'s permission list in `main.tf` equals `CHECKER_PERMISSIONS` of `check-test.py`, which holds
    exactly the 24 permissions of design §7.5 (amendment 2, §18.4).
 4. The variables of design §4.3 and the outputs of §4.4, except `org_log_sink_writer` (§18.2), exist with exactly
@@ -307,7 +307,7 @@ changes of Requirement 8 item 7.
 8. Directly after the consolidation of M27 and before the first implementation commit, `git log origin/main..HEAD`
    shows exactly one commit; every later commit of the branch lies on top of it (M27).
 9. The summary's twelve rows and every message are those of design §7.2, §7.4 and §7.6, as §18.4 amends them.
-10. `TECHNICAL.md` contains the text of design §8.1 verbatim, and its *Specs* table the row of design §8.1.
+10. `TECHNICAL.md` contains the text of design §8.1 verbatim, as §17.6, §17.13 and §18.5 amend it, and its *Specs* table the row of design §8.1.
 11. `TESTS.md` contains checks 473–486 of design §8.2 with the status lines of design §17.7, and checks 487 and 488 of §17.7 and §17.13, as §18.6 amends them, and check 489 of §18.6.
 12. No `TECHNICAL.md` text, comment or test names a state of this pull request that is not its final state.
 13. After the move (maintainer): checks 473–489 pass, or their results are recorded; 487 is withdrawn.
