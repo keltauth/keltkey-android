@@ -344,7 +344,7 @@ resource "google_monitoring_alert_policy" "sign_workflow" {
   }
 
   documentation {
-    content   = "A key of the Play signing project signed, or was asked to sign, for a principal outside the signing workflow's pool. Open the entry in the Logs Explorer and read protoPayload.status. A status code other than 0, for example 7 (PERMISSION_DENIED), means that the request was refused and nothing was signed: check who tried, and the project's IAM policy and the organisation's. Without a status code, or with 0, the key signed: unless you signed yourself, treat it as a misuse of the upload key, check the project's IAM policy and the organisation's and the audit log, and request an upload key reset in Play Console."
+    content   = "A key of the Play signing project signed through the signing workflow's pool: a release or certificate run of prepare-play-hsm. If you did not approve such a run, check the runs of prepare-play-hsm and the environment play-signing."
     mime_type = "text/markdown"
   }
 
@@ -378,7 +378,7 @@ resource "google_monitoring_alert_policy" "sign_other" {
   }
 
   documentation {
-    content   = "A key of the Play signing project signed for a principal outside the signing workflow's pool. Unless you signed yourself, treat it as a misuse of the upload key: check the project's IAM policy and the organisation's, and the audit log, and request an upload key reset in Play Console if the key was misused."
+    content   = "A key of the Play signing project signed, or was asked to sign, for a principal outside the signing workflow's pool. Open the entry in the Logs Explorer and read protoPayload.status. A status code other than 0, for example 7 (PERMISSION_DENIED), means that the request was refused and nothing was signed: check who tried, and the project's IAM policy and the organisation's. Without a status code, or with 0, the key signed: unless you signed yourself, treat it as a misuse of the upload key, check the project's IAM policy and the organisation's and the audit log, and request an upload key reset in Play Console."
     mime_type = "text/markdown"
   }
 
