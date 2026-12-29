@@ -1,7 +1,8 @@
 # The Cloud HSM signing key and the trust path from GitHub's environment play-signing to it (check-play-signing M7;
-# cloud-hsm-signing M1, M3, M11, M15, M29, T8-T11). Two workload identity pools and no service account: the signing
-# pool, whose principal alone has the signing role on the key ring, and the check pool, whose principal alone has
-# the read-only role on the project.
+# cloud-hsm-signing M1, M3, M11, M15, M29, T8-T11), the reviewer's read-only account and the alerts
+# (play-signing-organisation M8-M11, M14-M18, M23). Two workload identity pools: the signing pool, whose principal
+# alone has the signing role on the key ring, and the check pool, whose principal alone has the read-only role on the
+# project. One service account, the reviewer's, without a key.
 
 locals {
   services = toset([
@@ -11,7 +12,23 @@ locals {
     "iam.googleapis.com",
     "sts.googleapis.com",
     "storage.googleapis.com",
+    "monitoring.googleapis.com",
+    "logging.googleapis.com",
+    "iamcredentials.googleapis.com",
+    "cloudbilling.googleapis.com",
+    "orgpolicy.googleapis.com",
   ])
+
+  reviewer_roles = [
+    "roles/iam.securityReviewer",
+    "roles/cloudkms.viewer",
+    "roles/logging.privateLogViewer",
+    "roles/monitoring.viewer",
+  ]
+
+  # The signing pool's principals, as an anchored regular expression with the dots escaped for the Logging query
+  # language (play-signing-organisation M14).
+  signing_principal_regex = "^${replace("principal://iam.googleapis.com/projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/${var.pool_id}/", ".", "\\\\.")}"
 }
 
 resource "google_project_service" "api" {
@@ -172,7 +189,8 @@ resource "google_iam_workload_identity_pool_provider" "check" {
 }
 
 # Only read permissions: never useToSign, never a write permission (check-play-signing M3). A permission is added
-# only when the plan or an assertion of the check needs it.
+# only when the plan or an assertion of the check needs it. The reviewer's account and the alerts add the reads their
+# plan and rows need (play-signing-organisation M19).
 resource "google_project_iam_custom_role" "checker" {
   role_id = "playSigningChecker"
   title   = "Play signing checker"
@@ -196,6 +214,11 @@ resource "google_project_iam_custom_role" "checker" {
     "iam.workloadIdentityPoolProviders.get",
     "iam.workloadIdentityPoolProviders.list",
     "iam.serviceAccounts.list",
+    "monitoring.alertPolicies.get",
+    "monitoring.notificationChannels.get",
+    "iam.serviceAccounts.get",
+    "iam.serviceAccounts.getIamPolicy",
+    "iam.serviceAccountKeys.list",
   ]
 
   depends_on = [google_project_service.api]
@@ -221,4 +244,160 @@ resource "google_project_iam_audit_config" "kms" {
   }
 
   depends_on = [google_project_service.api]
+}
+
+# The reviewer reads the setup with access tokens that a token creator makes by impersonation (one hour); the account
+# has no key, and the organisation's policies refuse one (play-signing-organisation M8, M9, M26).
+resource "google_service_account" "reviewer" {
+  account_id   = "play-signing-reviewer"
+  display_name = "Play signing reviewer"
+  description  = "Read-only access for a reviewer. No key; tokens by impersonation only."
+
+  depends_on = [google_project_service.api]
+}
+
+# Authoritative: any other member or role on the account is drift. The members are lowered, so their case in
+# terraform.tfvars does not matter (play-signing-organisation M10, M28).
+data "google_iam_policy" "reviewer" {
+  binding {
+    role    = "roles/iam.serviceAccountTokenCreator"
+    members = sort([for m in var.reviewer_token_creators : lower(m)])
+  }
+}
+
+resource "google_service_account_iam_policy" "reviewer" {
+  service_account_id = google_service_account.reviewer.name
+  policy_data        = data.google_iam_policy.reviewer.policy_data
+}
+
+resource "google_project_iam_member" "reviewer" {
+  for_each = toset(local.reviewer_roles)
+
+  project = var.project_id
+  role    = each.key
+  member  = "serviceAccount:${google_service_account.reviewer.email}"
+}
+
+# The writer of the organisation's log sink writes into the project, so that the organisation's entries pass through
+# the project's Log Router, where alert C sees them (play-signing-organisation M16, T14).
+resource "google_project_iam_member" "org_log_sink_writer" {
+  count = var.org_log_sink_writer == "" ? 0 : 1
+
+  project = var.project_id
+  role    = "roles/logging.logWriter"
+  member  = var.org_log_sink_writer
+}
+
+# The address is used here and nowhere else (play-signing-organisation M23, M24).
+resource "google_monitoring_notification_channel" "email" {
+  type         = "email"
+  display_name = "Play signing alerts"
+
+  labels = {
+    email_address = var.alert_email
+  }
+
+  depends_on = [google_project_service.api]
+}
+
+# A: the signing workflow's signatures (play-signing-organisation M15).
+resource "google_monitoring_alert_policy" "sign_workflow" {
+  display_name = "Play upload key used by the signing workflow"
+  combiner     = "OR"
+
+  conditions {
+    display_name = "AsymmetricSign by the signing pool"
+
+    condition_matched_log {
+      filter = "log_id(\"cloudaudit.googleapis.com/data_access\") AND protoPayload.serviceName=\"cloudkms.googleapis.com\" AND protoPayload.methodName=\"AsymmetricSign\" AND protoPayload.authenticationInfo.principalSubject=~\"${local.signing_principal_regex}\""
+
+      label_extractors = {
+        principal = "EXTRACT(protoPayload.authenticationInfo.principalSubject)"
+        email     = "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+      }
+    }
+  }
+
+  alert_strategy {
+    notification_rate_limit {
+      period = "300s"
+    }
+    auto_close = "1800s"
+  }
+
+  documentation {
+    content   = "A key of the Play signing project signed through the signing workflow's pool: a release or certificate run of prepare-play-hsm. If you did not approve such a run, check the runs of prepare-play-hsm and the environment play-signing."
+    mime_type = "text/markdown"
+  }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
+}
+
+# B: every signature by another principal (play-signing-organisation M14).
+resource "google_monitoring_alert_policy" "sign_other" {
+  display_name = "Play upload key used outside the signing workflow"
+  severity     = "CRITICAL"
+  combiner     = "OR"
+
+  conditions {
+    display_name = "AsymmetricSign by another principal"
+
+    condition_matched_log {
+      filter = "log_id(\"cloudaudit.googleapis.com/data_access\") AND protoPayload.serviceName=\"cloudkms.googleapis.com\" AND protoPayload.methodName=\"AsymmetricSign\" AND NOT protoPayload.authenticationInfo.principalSubject=~\"${local.signing_principal_regex}\""
+
+      label_extractors = {
+        principal = "EXTRACT(protoPayload.authenticationInfo.principalSubject)"
+        email     = "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+      }
+    }
+  }
+
+  alert_strategy {
+    notification_rate_limit {
+      period = "300s"
+    }
+    auto_close = "1800s"
+  }
+
+  documentation {
+    content   = "A key of the Play signing project signed for a principal outside the signing workflow's pool. Unless you signed yourself, treat it as a misuse of the upload key: check the project's IAM policy and the organisation's, and the audit log, and request an upload key reset in Play Console if the key was misused."
+    mime_type = "text/markdown"
+  }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
+}
+
+# C: every Admin Activity entry of the project and, through the organisation's log sink, of the organisation
+# (play-signing-organisation M14, M16).
+resource "google_monitoring_alert_policy" "change" {
+  display_name = "Change in the Play signing project"
+  severity     = "WARNING"
+  combiner     = "OR"
+
+  conditions {
+    display_name = "Admin Activity audit log entry"
+
+    condition_matched_log {
+      filter = "log_id(\"cloudaudit.googleapis.com/activity\")"
+
+      label_extractors = {
+        principal = "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+        method    = "EXTRACT(protoPayload.methodName)"
+      }
+    }
+  }
+
+  alert_strategy {
+    notification_rate_limit {
+      period = "300s"
+    }
+    auto_close = "1800s"
+  }
+
+  documentation {
+    content   = "The Admin Activity audit log of the Play signing project or of its organisation has a new entry: a change of IAM, the audit configuration, a pool or provider, a role, a key, a service account, an alert, a log sink, an organisation policy or the project. If it is not your apply or your step, check the entry in the Logs Explorer."
+    mime_type = "text/markdown"
+  }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
 }

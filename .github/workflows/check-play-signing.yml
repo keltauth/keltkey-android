@@ -3,8 +3,11 @@ name: check-play-signing
 # Checks that the Google Cloud setup of the Play upload signing is as infra/play-signing/ and TECHNICAL.md describe it
 # (check-play-signing M1, M6, M7): `tofu plan` against the state, which must show no changes, and assertions through
 # Google's REST APIs for what a plan cannot see. Started by hand on main only; no schedule, no push trigger. It
-# changes nothing and has no secret and no service account: GitHub's OIDC token is exchanged through the pool
-# github-check, whose provider admits only this workflow file on main and whose only role holds read permissions.
+# changes nothing, has no static credential in a GitHub secret and no service account: GitHub's OIDC token is
+# exchanged through the pool github-check, whose provider admits only this workflow file on main and whose only role
+# holds read permissions. Its only secrets are the alert address and the reviewer's token creators, addresses and no
+# credentials, which only the step Check the Google Cloud setup gets, for tofu (play-signing-organisation M23, M28,
+# M31).
 # It runs in no environment. A failure is a failed run with the reasons in the job summary.
 on:
   workflow_dispatch:
@@ -32,6 +35,9 @@ jobs:
           KEY_RING: ${{ vars.PLAY_UPLOAD_HSM_KEY_RING }}
           KEY: ${{ vars.PLAY_UPLOAD_HSM_KEY }}
           STATE_BUCKET: ${{ vars.PLAY_SIGNING_STATE_BUCKET }}
+          ORGANIZATION: ${{ vars.PLAY_SIGNING_ORGANIZATION }}
+          ORGANIZATION_DOMAIN: ${{ vars.PLAY_SIGNING_ORGANIZATION_DOMAIN }}
+          ORG_LOG_SINK_WRITER: ${{ vars.PLAY_SIGNING_ORG_LOG_SINK_WRITER }}
         run: python3 .github/workflows/check-play-signing/check.py settings
 
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
@@ -59,6 +65,13 @@ jobs:
           KEY_RING: ${{ vars.PLAY_UPLOAD_HSM_KEY_RING }}
           KEY: ${{ vars.PLAY_UPLOAD_HSM_KEY }}
           STATE_BUCKET: ${{ vars.PLAY_SIGNING_STATE_BUCKET }}
+          ORGANIZATION: ${{ vars.PLAY_SIGNING_ORGANIZATION }}
+          ORGANIZATION_DOMAIN: ${{ vars.PLAY_SIGNING_ORGANIZATION_DOMAIN }}
+          ORG_LOG_SINK_WRITER: ${{ vars.PLAY_SIGNING_ORG_LOG_SINK_WRITER }}
           AUTH_TOKEN: ${{ steps.auth.outputs.auth_token }}
           AUTH_OUTCOME: ${{ steps.auth.outcome }}
+          # The two secrets go to tofu only; check.py checks that they are set and prints neither
+          # (play-signing-organisation M23, M24, M28).
+          TF_VAR_alert_email: ${{ secrets.PLAY_SIGNING_ALERT_EMAIL }}
+          TF_VAR_reviewer_token_creators: ${{ secrets.PLAY_SIGNING_REVIEWER_TOKEN_CREATORS }}
         run: python3 .github/workflows/check-play-signing/check.py check
