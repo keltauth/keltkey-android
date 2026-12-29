@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [check-play-signing design](../check-play-signing/design.md) · [cloud-hsm-signing design](../cloud-hsm-signing/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M36** (M23–M30 are revision 1, 2026-12-29; M31–M33 are his instructions of the approval and the plan step, 2026-12-29; M34–M36 are amendment 1, 2026-12-29, §17), its proposals **T1–T14** and **T16–T22** (T15 is confirmed as M29, T23 as M36; T18–T23 are amendment 1). Decisions of earlier
+**Citation style.** This spec's maintainer decisions are **M1–M36** (M23–M30 are revision 1, 2026-12-29; M31–M33 are his instructions of the approval and the plan step, 2026-12-29; M34–M36 are amendment 1, 2026-12-29, §17), its proposals **T1–T14**, **T16–T22** and **T24** (T15 is confirmed as M29, T23 as M36; T18–T24 are amendment 1). Decisions of earlier
 specs are qualified with their spec folder name. In the configuration, the script and the workflow, the first
 citation in a comment is qualified (`play-signing-organisation M9`).
 
@@ -49,7 +49,7 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | M32 | MAY | **FORKING.md §7 gets the text of §8.1** (maintainer, 2026-12-29). | — |
 | M33 | MAY | **The alert address is not lowered** (maintainer, 2026-12-29). The secret `PLAY_SIGNING_ALERT_EMAIL` is written in exactly the case of `alert_email` in `terraform.tfvars`, and `TECHNICAL.md` says so in step 8. His reason: `lower()` could create the drift itself if the address was not lower case when applied. | — |
 | M34 | MAY | **A sink in the project stores the entries the organisation routes in** (maintainer, 2026-12-29, amendment 1: "So, yes, please go for (a)"). A log sink of the project, managed by OpenTofu, whose filter matches only the entries the organisation routes into the project (log names `organizations/‹org_id›/logs/…`), with the project's own bucket `_Default` as its destination, so that alert C sees the organisation's changes. The organisation's sink `play-signing-org-activity` stays as it is: its destination stays the project as a whole. His reason, verbatim: "Assume other projects need the same notifications, but have different internal routing. So Org always sends messages to the project in total, and the project decides how to handle the routing. That's clean." So the organisation routes to the project as a whole, and the project's own sinks decide where routed entries are stored. | **T14**, as far as T14 assumed that routed entries reach alert C without a sink of the project |
-| M35 | MAY | **How amendment 1's open facts are settled, and the markers of the records** (maintainer, 2026-12-29, answers to §17.11). Q1: "accepted as stated": check 487 verifies that alert C matches the entries that the project's sink stores in `_Default`; the fallback of §17.9 is decided only if 487 fails. The same for Q2–Q6 with their checks and fallbacks. The markers of §17.7 (the brief's Q7): "agreed": ◩ with the remainder named for 473, 475, 476, 478, 483 and 484, ✅ for 480, 481, 482 and 486 (§17.7). *Correction after the spec review (2026-12-29, the orchestrator's observations):* the observations cover 480 and 482 only in part (480: the downloaded log was searched, not the job summary; 482: 477 has not run, and the pools were listed but their providers not read), so by the rule the maintainer accepted (◩ where the observations cover a part) both are ◩ with the remainder named; 486 stays ✅, because the search covered `18712ec`, the last commit of pull request #117 before its merge. So: ◩ for 473, 475, 476, 478, 480, 482, 483 and 484, ✅ for 481 and 486. | — |
+| M35 | MAY | **How amendment 1's open facts are settled, and the markers of the records** (maintainer, 2026-12-29, answers to §17.11). Q1: "accepted as stated": check 487 verifies that alert C matches the entries that the project's sink stores in `_Default`; the fallback of §17.9 is decided only if 487 fails. The same for Q2–Q6 with their checks and fallbacks. The markers of §17.7 (the brief's Q7): "agreed": ◩ with the remainder named for 473, 475, 476, 478, 483 and 484, ✅ for 480, 481, 482 and 486 (§17.7). | — |
 | M36 | MAY | **The reviewer reads the billing account's IAM policy** (maintainer, 2026-12-29, accepting T23 of §17.13). If the reviewer's token cannot already read the IAM policy of the organisation's billing account, the super admin grants the reviewer account *Billing Account Viewer* (`roles/billing.viewer`) on that billing account by hand; check 488. On the role also showing costs and invoices, his words, verbatim: "The role also shows costs and invoices to the reviewer - that's acceptable." | — |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
@@ -79,6 +79,7 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | T21 | **check-play-signing:** `playSigningChecker` gains `logging.sinks.get` (25 permissions), so that the plan can refresh the project's sink; no new row, because the plan covers the managed sink. The summary keeps its twelve rows. | §17.4 |
 | T22 | **Documentation and records:** the texts of §17.6 in `TECHNICAL.md` (including the step for a setup that lacks the project's sink: `plan` and `apply` on the branch, then the test of step 9 of the move again), the records of checks 473–486 and the new check 487 of §17.7 in `TESTS.md`. | §17.6, §17.7 |
 | T23 | *Confirmed as M36 (amendment 1).* | §17.13 |
+| T24 | **The markers of 480 and 482 are ◩** (after the spec review, 2026-12-29): the observations cover them only in part (480: the downloaded log was searched, not the job summary; 482: 477 has not run, and the pools' providers were not read). By the markers rule of `TESTS.md`, ◩ with the remainder named. This revises M35's ✅ for these two checks and needs the maintainer's confirmation. 486 stays ✅: the search covered `18712ec`, the last commit of #117 before its merge. | §17.7 |
 
 ### Decisions of earlier specs this spec keeps
 
@@ -1107,7 +1108,7 @@ Every finding is addressed; none is backlogged or ignored. No maintainer decisio
 ## 17. Amendment 1: the organisation's entries reach alert C (2026-12-29)
 
 This amendment belongs to the same change and amends this spec in place. Its maintainer decisions are M34–M36, its
-proposals are T18–T22 and T23 (confirmed as M36). Where §17 and an earlier section differ, §17 holds; the earlier sections point to it. The
+proposals are T18–T22, T23 (confirmed as M36) and T24. Where §17 and an earlier section differ, §17 holds; the earlier sections point to it. The
 branch is `play-signing-org-routing`, off `main` at `e66ebdd` (the merge of the original change).
 
 ### 17.1 What was observed, and the cause
@@ -1287,7 +1288,7 @@ of the texts above applies to it beyond step 5's sentence.
 **The records.** Each check's status line (the italic text at its end) is replaced as follows; the check's text and
 its number stay. The values were read with the reviewer's token or come from the maintainer's mails; they name no
 run link, run id or run number and no user address (M25). The markers follow *Markers* of `TESTS.md`: ✅ where the
-observations cover the whole check, ◩ with the remainder named where they cover a part (M35, as corrected there).
+observations cover the whole check, ◩ with the remainder named where they cover a part (M35, and T24 for 480 and 482).
 
 - 473 ◩: "*Partly verified on 2026-12-29 (read with the reviewer's token): the project's parent is `organizations/107731719982`, state `ACTIVE`; its billing and its policy as 475 records. Remainder: the run of `prepare-play-hsm` that signs with the upload certificate.*"
 - 474: "*Not run as written: the `apply` of step 7 ran before the records; with the project's sink the plan of step 7 counts 16 to add (check 487 covers the sink).*"
@@ -1360,7 +1361,8 @@ not hold, the maintainer is told and decides; the fallback is a proposal, not de
   maintainer's behalf, and the agent pushes only after they find nothing; before every later push the agent runs its
   own search (T17).
 - **Open points, answered (M35):** Q1–Q6 of §17.9 are verified by their checks, and a fallback is decided only if
-  its check fails; the markers of §17.7 (the brief's Q7), as proposed. The maintainer's further question (the billing account's
+  its check fails; the markers of §17.7 (the brief's Q7), as proposed. T24 (◩ for 480 and 482) revises two of
+  those markers and is put to the maintainer at the approval pause. The maintainer's further question (the billing account's
   IAM policy for the reviewer) is §17.13.
 
 ### 17.12 Responses to the orchestrator's proposals of the brief
@@ -1370,7 +1372,7 @@ not hold, the maintainer is told and decides; the fallback is a proposal, not de
 | Alert B's text also covers a refused attempt; detection stays | Taken as T20 (§17.3), with the status code as the distinction. |
 | The organisation's number from a variable or a data source | The data source (T19, §17.2). |
 | A further read permission or a new row for `check-play-signing` | `logging.sinks.get` (25 permissions); no new row (T21, §17.4). |
-| The records of 473–486 as "passed" | Recorded with the observed values; ◩ with the remainder named where the observations cover only part of the check (§17.7), confirmed by the maintainer (M35; 480 and 482 corrected to ◩ after the spec review). |
+| The records of 473–486 as "passed" | Recorded with the observed values; ◩ with the remainder named where the observations cover only part of the check (§17.7), confirmed by the maintainer (M35), and T24 for 480 and 482. |
 
 ### 17.13 The reviewer reads the billing account's IAM policy (T23, M36)
 
@@ -1411,7 +1413,7 @@ the narrowest grant that works, made by hand.
    ‹billing_account› --access-token-file=‹file›`. If that is refused with `billing.accounts.getIamPolicy`, the super
    admin runs `gcloud billing accounts add-iam-policy-binding ‹billing_account›
    --member=serviceAccount:play-signing-reviewer@‹project_id›.iam.gserviceaccount.com --role=roles/billing.viewer`.
-   *Billing Account Viewer* only reads, but it shows the billing account's costs, transactions and budgets too."
+   *Billing Account Viewer* only reads, but it shows the billing account's costs, transactions and budgets too. This change of the billing account sends no mail: it is written to the billing account's own audit log."
 8. *Reviewer access*, the table gains after the row *Organization Policy Viewer*: "| billing account (only if the
    organisation's roles do not suffice) | *Billing Account Viewer* (`roles/billing.viewer`) | the billing account's
    IAM policy; also its costs, transactions, budgets and prices |". The sentence "The project roles include
@@ -1434,3 +1436,13 @@ until 488 and the closing have been done.
 
 **Requirements.** R3 gains item 7 (M36); acceptance criterion 18 covers the texts. The configuration,
 `check.py` and the check's rows do not change for T23 (the billing account is outside what the check reads, M19).
+
+### 17.14 Responses to the spec review of amendment 1, round 2
+
+| # | Finding | Response |
+|---|---|---|
+| 11 | MEDIUM: the correction of the markers of 480 and 482 was written into M35 | Addressed. M35 holds only the maintainer's answer again (✅ for 480, 481, 482 and 486). The correction is the proposal T24 (◩ for 480 and 482); R7.6, §17.7 and §17.12 cite "M35, and T24 for 480 and 482". At the approval pause the maintainer is asked about T24 by name: "480 and 482 ◩ instead of the ✅ you agreed to?" If he confirms, T24 becomes a maintainer decision (MAY) with his answer quoted; if he declines, §17.7 and R7.6 get ✅ for both again. |
+| 12 | NIT: the requirements' introduction omits 487, 488 and M36; 482's pools | Addressed: "checks 473–488"; the *Amendment 1* paragraph names M36 and the new checks 487 and 488; R7.6's 482 says "both pools (listed, active)". |
+| 13 | NIT: text 7 adds a change to step 6 that sends no mail | Addressed: text 7 ends with "This change of the billing account sends no mail: it is written to the billing account's own audit log." |
+
+Round 1's findings 1–10 were closed by commit `d0a9b52` (the review of round 2 records each).

@@ -15,17 +15,17 @@ organisation. A read-only service account without a key lets a reviewer read the
 maintainer creates by impersonation and that is valid for one hour. The check `check-play-signing` knows the new
 parts; the alert address and the reviewer's token creators reach it as two repository secrets. `TECHNICAL.md`
 describes the organisation, the move, OpenTofu's credentials, the alerts and the reviewer access, and `TESTS.md`
-lists the maintainer's checks 473–486.
+lists the maintainer's checks 473–488.
 
 The maintainer does every step in the Google Cloud console, the Admin console and every `tofu` run himself; this
 change prepares them. The maintainer's decisions are M1–M36 in the [design's decision log](design.md#0-decision-log),
 with the strength given there; M23–M30 are revision 1 and replace M17, M22 and T7. Everything else is a proposal
-(T1–T14, T16–T22).
+(T1–T14, T16–T22, T24).
 
 **Amendment 1 (2026-12-29).** After the move, check 479 showed that the organisation's changes do not reach alert C:
 the organisation's sink routes them into the project, but no sink of the project stores them. A sink of the project,
 managed by OpenTofu, now stores them in the project's bucket `_Default` (M34, Requirement 7); alert B's text also
-covers a refused attempt; `TESTS.md` records what the move showed. Design §17 holds the amendment.
+covers a refused attempt; `TESTS.md` records what the move showed. The reviewer account can also read the billing account's IAM policy (M36, Requirement 3 item 7); checks 487 and 488 are new. Design §17 holds the amendment.
 
 **Terms.**
 - *The project*: `keltkey-play-signing`. *The organisation*: the maintainer's Cloud Identity Free organisation.
@@ -194,7 +194,7 @@ and by placeholders such as `‹owner account›` (M25).
    - 480: `check-play-signing` on `main` at `e66ebdd` passed; its downloaded log shows both secrets only masked and
      no organisation user's address (partly: the job summary was not searched).
    - 481: `playSigningChecker` has 24 permissions, all reads, stage GA.
-   - 482: the reviewer read the key `upload` (HSM, RSA 4096, version 1 enabled), both pools (active), the service
+   - 482: the reviewer read the key `upload` (HSM, RSA 4096, version 1 enabled), both pools (listed, active), the service
      accounts (only the reviewer's, no user-managed key), the three alert policies (A without severity, B CRITICAL,
      C WARNING, 300 s, one channel each), the e-mail channel (enabled), the IAM policies and the audit logs (partly: 477's entries and the pools' providers not read).
    - 483: `testIamPermissions` grants the reviewer account only reads on the project, the key and its own account; a
@@ -207,7 +207,7 @@ and by placeholders such as `‹owner account›` (M25).
    - A new check 487 for the project's sink, the repeated change of step 9 and the role's 25 permissions.
 
    No record names a run link, a run id or a run number. Where the observations cover only part of a check, the
-   check is marked partly verified with the remainder named (design §17.7; M35, MAY, as corrected there: ◩ for 473,
+   check is marked partly verified with the remainder named (design §17.7; M35, MAY, and T24 for 480 and 482: ◩ for 473,
    475, 476, 478, 480, 482, 483 and 484, ✅ for 481 and 486; and 479, partly verified per the brief).
 7. (M35, MAY) The facts the project's sink relies on are verified by check 487 (alert C matches the entries the
    sink stores in `_Default`) and the checks of design §17.9; a fallback is decided only if its check fails.
