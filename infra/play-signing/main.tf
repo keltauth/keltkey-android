@@ -1,9 +1,8 @@
 # The Cloud HSM signing key and the trust path from GitHub's environment play-signing to it (check-play-signing M7;
 # cloud-hsm-signing M1, M3, M11, M15, M29, T8-T11), the reviewer's read-only account and the alerts
-# (play-signing-organisation M8-M11, M14-M18, M23, M34). Two workload identity pools: the signing pool, whose principal
-# alone has the signing role on the key ring, and the check pool, whose principal alone has the read-only role on the
-# project. One service account, the reviewer's, without a key. One log sink, which
-# stores the entries the organisation routes into the project.
+# (play-signing-organisation M8-M11, M14, M15, M18, M23). Two workload identity pools: the signing pool, whose
+# principal alone has the signing role on the key ring, and the check pool, whose principal alone has the read-only
+# role on the project. One service account, the reviewer's, without a key.
 
 locals {
   services = toset([
@@ -191,8 +190,7 @@ resource "google_iam_workload_identity_pool_provider" "check" {
 
 # Only read permissions: never useToSign, never a write permission (check-play-signing M3). A permission is added
 # only when the plan or an assertion of the check needs it. The reviewer's account and the alerts add the reads their
-# plan and rows need (play-signing-organisation M19). The project's sink adds logging.sinks.get for its plan
-# (play-signing-organisation T21).
+# plan and rows need (play-signing-organisation M19).
 resource "google_project_iam_custom_role" "checker" {
   role_id = "playSigningChecker"
   title   = "Play signing checker"
@@ -221,7 +219,6 @@ resource "google_project_iam_custom_role" "checker" {
     "iam.serviceAccounts.get",
     "iam.serviceAccounts.getIamPolicy",
     "iam.serviceAccountKeys.list",
-    "logging.sinks.get",
   ]
 
   depends_on = [google_project_service.api]
@@ -279,31 +276,6 @@ resource "google_project_iam_member" "reviewer" {
   project = var.project_id
   role    = each.key
   member  = "serviceAccount:${google_service_account.reviewer.email}"
-}
-
-# The writer of the organisation's log sink writes into the project as a whole; the project's sink org_entries stores
-# the routed entries (play-signing-organisation M16, M34, T14).
-resource "google_project_iam_member" "org_log_sink_writer" {
-  count = var.org_log_sink_writer == "" ? 0 : 1
-
-  project = var.project_id
-  role    = "roles/logging.logWriter"
-  member  = var.org_log_sink_writer
-}
-
-# The organisation routes its Admin Activity entries into the project as a whole; the project decides where they are
-# stored. This sink stores them in the project's bucket _Default, where alert C sees them (play-signing-organisation
-# M34, T18, T19).
-resource "google_logging_project_sink" "org_entries" {
-  count = data.google_project.this.org_id == "" ? 0 : 1
-
-  name                   = "play-signing-org-entries"
-  description            = "Stores the entries that the organisation's log sink routes into the project."
-  destination            = "logging.googleapis.com/projects/${var.project_id}/locations/global/buckets/_Default"
-  filter                 = "logName=~\"^organizations/${data.google_project.this.org_id}/logs/\""
-  unique_writer_identity = true
-
-  depends_on = [google_project_service.api]
 }
 
 # The address is used here and nowhere else (play-signing-organisation M23, M24).
@@ -385,8 +357,7 @@ resource "google_monitoring_alert_policy" "sign_other" {
   notification_channels = [google_monitoring_notification_channel.email.id]
 }
 
-# C: every Admin Activity entry of the project and, through the organisation's log sink and the project's sink
-# org_entries, of the organisation (play-signing-organisation M14, M16, M34).
+# C: every Admin Activity entry of the project (play-signing-organisation M14, M38, M39).
 resource "google_monitoring_alert_policy" "change" {
   display_name = "Change in the Play signing project"
   severity     = "WARNING"
@@ -413,7 +384,7 @@ resource "google_monitoring_alert_policy" "change" {
   }
 
   documentation {
-    content   = "The Admin Activity audit log of the Play signing project or of its organisation has a new entry: a change of IAM, the audit configuration, a pool or provider, a role, a key, a service account, an alert, a log sink, an organisation policy or the project. If it is not your apply or your step, check the entry in the Logs Explorer."
+    content   = "The Admin Activity audit log of the Play signing project has a new entry: a change of IAM, the audit configuration, a pool or provider, a role, a key, a service account, an alert, a log sink or the project. If it is not your apply or your step, check the entry in the Logs Explorer."
     mime_type = "text/markdown"
   }
 

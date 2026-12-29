@@ -34,8 +34,3 @@ output "organization_domain" {
   description = "The organisation's domain; the repository variable PLAY_SIGNING_ORGANIZATION_DOMAIN of check-play-signing."
   value       = var.organization_domain
 }
-
-output "org_log_sink_writer" {
-  description = "The writer identity of the organisation's log sink, or empty; the repository variable PLAY_SIGNING_ORG_LOG_SINK_WRITER of check-play-signing."
-  value       = var.org_log_sink_writer
-}

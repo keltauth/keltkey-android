@@ -37,7 +37,6 @@ jobs:
           STATE_BUCKET: ${{ vars.PLAY_SIGNING_STATE_BUCKET }}
           ORGANIZATION: ${{ vars.PLAY_SIGNING_ORGANIZATION }}
           ORGANIZATION_DOMAIN: ${{ vars.PLAY_SIGNING_ORGANIZATION_DOMAIN }}
-          ORG_LOG_SINK_WRITER: ${{ vars.PLAY_SIGNING_ORG_LOG_SINK_WRITER }}
         run: python3 .github/workflows/check-play-signing/check.py settings
 
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
@@ -67,7 +66,6 @@ jobs:
           STATE_BUCKET: ${{ vars.PLAY_SIGNING_STATE_BUCKET }}
           ORGANIZATION: ${{ vars.PLAY_SIGNING_ORGANIZATION }}
           ORGANIZATION_DOMAIN: ${{ vars.PLAY_SIGNING_ORGANIZATION_DOMAIN }}
-          ORG_LOG_SINK_WRITER: ${{ vars.PLAY_SIGNING_ORG_LOG_SINK_WRITER }}
           AUTH_TOKEN: ${{ steps.auth.outputs.auth_token }}
           AUTH_OUTCOME: ${{ steps.auth.outcome }}
           # The two secrets go to tofu only; check.py checks that they are set and prints neither

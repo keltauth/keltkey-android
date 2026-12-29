@@ -45,7 +45,6 @@ REVIEWER = f"play-signing-reviewer@{PROJECT}.iam.gserviceaccount.com"
 ALERT_EMAIL = "alerts@example.com"
 TOKEN_CREATORS = '["user:owner@example.com"]'
 OLD_ENVIRONMENT = "google" + "-play"  # the environment that play-signing replaces
-SINK_WRITER = "serviceAccount:service-org-1@gcp-sa-logging.iam.gserviceaccount.com"
 
 ENV = {
     "GITHUB_REF": "refs/heads/main",
@@ -94,7 +93,6 @@ CHECKER_PERMISSIONS = {
     "iam.serviceAccounts.get",
     "iam.serviceAccounts.getIamPolicy",
     "iam.serviceAccountKeys.list",
-    "logging.sinks.get",
 }
 
 
@@ -156,7 +154,6 @@ def healthy():
                         "members": [f"serviceAccount:service-{NUMBER}@gcp-sa-monitoring-notification.iam.gserviceaccount.com"],
                     },
                     {"role": "roles/logging.serviceAgent", "members": [f"serviceAccount:service-{NUMBER}@gcp-sa-logging.iam.gserviceaccount.com"]},
-                    {"role": "roles/logging.logWriter", "members": [SINK_WRITER]},
                 ],
                 "auditConfigs": [
                     {
@@ -311,7 +308,6 @@ class SettingsTest(Case):
                 "state_bucket": BUCKET,
                 "organization": "123456789",
                 "organization_domain": "example.com",
-                "org_log_sink_writer": "",
             },
         )
         code, out, _, summary = self.run_main("settings")
@@ -385,7 +381,7 @@ class PlanTest(Case):
             "state_bucket": BUCKET, "state_bucket_location": "EU", "github_repository": REPOSITORY,
             "github_repository_id": REPOSITORY_ID, "pool_id": "play-signing", "provider_id": "github-actions",
             "check_pool_id": "github-check", "check_provider_id": "github-actions",
-            "organization_domain": "example.com", "org_log_sink_writer": "",
+            "organization_domain": "example.com",
             "alert_email": ALERT_EMAIL, "reviewer_token_creators": TOKEN_CREATORS,
         }.items():
             self.assertEqual(env[f"TF_VAR_{name}"], value)
@@ -741,28 +737,21 @@ class OrganisationTest(Case):
             problems,
             ["The repository variable PLAY_SIGNING_ORGANIZATION_DOMAIN is not a domain in lower case: Example.com. Set it to the output organization_domain of the configuration."],
         )
-        for value, ok in (("", True), (SINK_WRITER, True), ("user:owner@example.com", False)):
-            values, problems = check.read_settings({**ENV, "ORG_LOG_SINK_WRITER": value})
-            self.assertEqual(problems == [], ok, value)
-            if ok:
-                self.assertEqual(values["org_log_sink_writer"], value)
-        _, problems = check.read_settings({**ENV, "ORG_LOG_SINK_WRITER": "user:owner@example.com"})
-        self.assertEqual(
-            problems,
-            ["The repository variable PLAY_SIGNING_ORG_LOG_SINK_WRITER is not the writer identity of a log sink: user:owner@example.com. Set it to the output org_log_sink_writer of the configuration, or delete it while the organisation's log sink does not exist."],
-        )
 
     def test_plan_inputs(self):
-        code, out, err, summary = self.run_main(ORG_LOG_SINK_WRITER=SINK_WRITER)
+        code, out, err, summary = self.run_main()
         self.assertEqual(code, 0, out + err)
         env = self.tofu_calls()[1]["env"]
         self.assertEqual(env["TF_VAR_organization_domain"], "example.com")
-        self.assertEqual(env["TF_VAR_org_log_sink_writer"], SINK_WRITER)
         self.assertEqual(env["TF_VAR_alert_email"], ALERT_EMAIL)
         self.assertEqual(env["TF_VAR_reviewer_token_creators"], TOKEN_CREATORS)
         self.log.unlink()
-        self.run_main()
-        self.assertEqual(self.tofu_calls()[1]["env"]["TF_VAR_org_log_sink_writer"], "")
+        code, out, err, _ = self.run_main(ORG_LOG_SINK_WRITER="serviceAccount:service-org-1@gcp-sa-logging.iam.gserviceaccount.com")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("TF_VAR_org_log_sink_writer", self.tofu_calls()[1]["env"])
+        values, problems = check.read_settings({**ENV, "ORG_LOG_SINK_WRITER": "user:owner@example.com"})
+        self.assertEqual(problems, [])
+        self.assertNotIn("org_log_sink_writer", values)
         self.log.unlink()
         alert = "the repository secret PLAY_SIGNING_ALERT_EMAIL is not set, so the plan did not run: set it as TECHNICAL.md, Checking the Google Cloud setup, says"
         creators = "the repository secret PLAY_SIGNING_REVIEWER_TOKEN_CREATORS is not set, so the plan did not run: set it as TECHNICAL.md, Checking the Google Cloud setup, says"
@@ -843,22 +832,22 @@ class OrganisationTest(Case):
         code, _, _, summary = self.run_main()
         self.assertEqual(code, 0, summary)
         self.assertIn("4 service agents", self.row(summary, check.ROWS[7]))
-        self.assertIn("1 log sink writers", self.row(summary, check.ROWS[7]))
+        self.assertNotIn("log sink writer", self.row(summary, check.ROWS[7]))
         self.policy_fails(lambda p: p["bindings"].pop(4), f"the reviewer's service account lacks the role {check.REVIEWER_ROLES[0]}")
         self.policy_fails(
             lambda p: p["bindings"].append({"role": "roles/viewer", "members": [f"serviceAccount:{REVIEWER}"]}),
             "the reviewer's service account holds the role roles/viewer, which is not one of its four roles",
         )
         self.policy_fails(
-            lambda p: p["bindings"].append({"role": "roles/logging.logWriter", "members": ["serviceAccount:service-org-2@gcp-sa-logging.iam.gserviceaccount.com"]}),
-            "the project has 2 log sink writers, not at most one",
+            lambda p: p["bindings"].append({"role": "roles/logging.logWriter", "members": ["serviceAccount:service-org-1@gcp-sa-logging.iam.gserviceaccount.com"]}),
+            "the role roles/logging.logWriter is granted to the service account serviceAccount:service-org-1@gcp-sa-logging.iam.gserviceaccount.com",
         )
         self.policy_fails(lambda p: p["bindings"][0]["members"].append("user:second@example.com"), "2 owners")
         self.policy_fails(lambda p: p["bindings"][0].update(members=["user:owner@elsewhere.example"]), "the project's owner is not an account of the organisation's domain")
         url = f"{CRM}{PROJECT}:getIamPolicy"
         policy = self.body("POST", url)
         policy["bindings"][0]["members"] = ["user:Owner@Example.com"]
-        policy["bindings"] = [b for b in policy["bindings"] if b["role"] not in ("roles/monitoring.notificationServiceAgent", "roles/logging.serviceAgent", "roles/logging.logWriter")]
+        policy["bindings"] = [b for b in policy["bindings"] if b["role"] not in ("roles/monitoring.notificationServiceAgent", "roles/logging.serviceAgent")]
         self.put("POST", url, policy)
         code, _, _, summary = self.run_main()
         self.assertEqual(code, 0, summary)
@@ -1045,8 +1034,8 @@ class ConfigurationTest(unittest.TestCase):
     def test_the_checker_role_only_reads(self):
         body = self.block("google_project_iam_custom_role", "checker")
         permissions = re.findall(r'^\s+"([A-Za-z.]+)",$', body, re.M)
-        self.assertEqual(len(permissions), 25)
-        self.assertEqual(len(set(permissions)), 25)
+        self.assertEqual(len(permissions), 24)
+        self.assertEqual(len(set(permissions)), 24)
         self.assertEqual(set(permissions), CHECKER_PERMISSIONS)
         self.assertNotIn("cloudkms.cryptoKeyVersions.useToSign", permissions)
         self.assertIn('role_id = "playSigningChecker"', body)
@@ -1057,7 +1046,7 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(len(re.findall(r'resource "google_kms_key_ring_iam_member"', self.text)), 1)
         self.assertEqual(
             re.findall(r'resource "google_project_iam_member" "([a-z_]+)"', self.text),
-            ["checker", "reviewer", "org_log_sink_writer"],
+            ["checker", "reviewer"],
         )
         signing = self.block("google_kms_key_ring_iam_member", "signing")
         self.assertIn("google_project_iam_custom_role.signer.id", signing)
@@ -1080,14 +1069,9 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(self.text.count("var.alert_email"), 1)
         self.assertIn("var.alert_email", self.block("google_monitoring_notification_channel", "email"))
 
-    def test_the_project_sink_stores_the_organisation_entries(self):
-        self.assertEqual(re.findall(r'resource "google_logging_project_sink" "([a-z_]+)"', self.text), ["org_entries"])
-        body = self.block("google_logging_project_sink", "org_entries")
-        self.assertIn('name                   = "play-signing-org-entries"', body)
-        self.assertRegex(body, re.compile(r'^\s*destination\s*=\s*"[^"]*/locations/global/buckets/_Default"$', re.M))
-        self.assertIn("data.google_project.this.org_id", re.search(r"^\s*filter\s*=.*$", body, re.M).group(0))
-        self.assertIn("data.google_project.this.org_id", re.search(r"^\s*count\s*=.*$", body, re.M).group(0))
-
+    def test_no_log_sink_is_managed(self):
+        # The check's role cannot read a sink, so a managed sink would make its plan fail.
+        self.assertNotIn('resource "google_logging_project_sink"', self.text)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

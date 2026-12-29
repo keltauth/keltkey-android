@@ -7,7 +7,7 @@ Two subcommands, run from the repository root by .github/workflows/check-play-si
   check     validates them again, runs `tofu plan` (init, plan, show only; never apply) against the state in the bucket,
             asserts through Google Cloud's REST APIs what the plan cannot see, and writes the job summary.
 Inputs (environment): GITHUB_REF, GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID, GITHUB_SHA, HSM_PROVIDER, CHECK_PROVIDER,
-KEY_RING, KEY, STATE_BUCKET, ORGANIZATION_DOMAIN; optional ORGANIZATION and ORG_LOG_SINK_WRITER; for `check` also
+KEY_RING, KEY, STATE_BUCKET, ORGANIZATION_DOMAIN; optional ORGANIZATION; for `check` also
 AUTH_OUTCOME and AUTH_TOKEN, and TF_VAR_alert_email and TF_VAR_reviewer_token_creators, which only reach `tofu`;
 GITHUB_STEP_SUMMARY and RUNNER_TEMP optional.
 Standard library only. Exits 0 when everything passed, 1 when a check failed or an input is missing or malformed.
@@ -131,7 +131,6 @@ KEY_RING_PATTERN = r"projects/([a-z][a-z0-9-]{4,28}[a-z0-9])/locations/([a-z0-9-
 REPOSITORY_PATTERN = r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+"
 DOMAIN_PATTERN = r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+"
 ORGANIZATION_PATTERN = r"[0-9]{1,20}"
-SINK_WRITER_PATTERN = r"serviceAccount:[a-z0-9-]+@gcp-sa-logging\.iam\.gserviceaccount\.com"
 
 # variable (environment name) -> (repository variable, what it should be, the configuration's output)
 VARIABLES = {
@@ -257,14 +256,6 @@ def read_settings(env):
             "organisation."
         )
     values["organization"] = organization
-    sink_writer = env.get("ORG_LOG_SINK_WRITER", "")
-    if sink_writer and not re.fullmatch(SINK_WRITER_PATTERN, sink_writer):
-        problems.append(
-            f"The repository variable PLAY_SIGNING_ORG_LOG_SINK_WRITER is not the writer identity of a log sink: "
-            f"{clean(sink_writer)}. Set it to the output org_log_sink_writer of the configuration, or delete it while the "
-            "organisation's log sink does not exist."
-        )
-    values["org_log_sink_writer"] = sink_writer
     return (None if problems else values), problems
 
 
@@ -501,7 +492,7 @@ def assert_project_policy(api, cfg):
     logging_agent = f"serviceAccount:service-{number}@gcp-sa-logging.iam.gserviceaccount.com"
     reviewer = f"serviceAccount:{reviewer_email(cfg)}"
     reasons = []
-    owners = agents = checkers = writers = 0
+    owners = agents = checkers = 0
     foreign_owner = False
     reviewer_roles = set()
     for binding in policy.get("bindings", []):
@@ -526,8 +517,6 @@ def assert_project_policy(api, cfg):
                 reviewer_roles.add(role)
             elif member == reviewer:
                 reasons.append(f"the reviewer's service account holds the role {clean(role)}, which is not one of its four roles")
-            elif role == "roles/logging.logWriter" and re.fullmatch(SINK_WRITER_PATTERN, member):
-                writers += 1
             elif member.startswith("serviceAccount:"):
                 reasons.append(f"the role {clean(role)} is granted to the service account {clean(member)}")
             else:
@@ -541,8 +530,6 @@ def assert_project_policy(api, cfg):
     for role in REVIEWER_ROLES:
         if role not in reviewer_roles:
             reasons.append(f"the reviewer's service account lacks the role {role}")
-    if writers > 1:
-        reasons.append(f"the project has {writers} log sink writers, not at most one")
     configs = [c for c in policy.get("auditConfigs", []) if c.get("service") == "cloudkms.googleapis.com"]
     if len(configs) != 1:
         reasons.append(f"the project has {len(configs)} audit configurations for cloudkms.googleapis.com, not one")
@@ -555,7 +542,7 @@ def assert_project_policy(api, cfg):
             reasons.append("the Cloud KMS audit configuration exempts members")
     return reasons, (
         f"one owner (a user account of the organisation's domain), {agents} service agents, `playSigningChecker` for "
-        f"the check pool, the reviewer's four roles, {writers} log sink writers; KMS audit logs DATA_READ, DATA_WRITE"
+        f"the check pool, the reviewer's four roles; KMS audit logs DATA_READ, DATA_WRITE"
     )
 
 
@@ -713,7 +700,7 @@ def run_plan(cfg, location, token):
     for name in (
         "project_id", "location", "key_ring", "key", "state_bucket", "github_repository", "github_repository_id",
         "pool_id", "provider_id", "check_pool_id", "check_provider_id",
-        "organization_domain", "org_log_sink_writer",
+        "organization_domain",
     ):
         env[f"TF_VAR_{name}"] = cfg[name]
     env["TF_VAR_state_bucket_location"] = location
