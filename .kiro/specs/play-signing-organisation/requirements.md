@@ -18,9 +18,9 @@ describes the organisation, the move, OpenTofu's credentials, the alerts and the
 lists the maintainer's checks 473–488.
 
 The maintainer does every step in the Google Cloud console, the Admin console and every `tofu` run himself; this
-change prepares them. The maintainer's decisions are M1–M36 in the [design's decision log](design.md#0-decision-log),
+change prepares them. The maintainer's decisions are M1–M37 in the [design's decision log](design.md#0-decision-log),
 with the strength given there; M23–M30 are revision 1 and replace M17, M22 and T7. Everything else is a proposal
-(T1–T14, T16–T22, T24).
+(T1–T14, T16–T22).
 
 **Amendment 1 (2026-12-29).** After the move, check 479 showed that the organisation's changes do not reach alert C:
 the organisation's sink routes them into the project, but no sink of the project stores them. A sink of the project,
@@ -192,7 +192,7 @@ and by placeholders such as `‹owner account›` (M25).
      organisation's changes did not reach the project. 479 stays partly verified until the change of step 9 is
      repeated after the fix (check 487).
    - 480: `check-play-signing` on `main` at `e66ebdd` passed; its downloaded log shows both secrets only masked and
-     no organisation user's address (partly: the job summary was not searched).
+     no organisation user's address; the job summary reads "The settings are valid" with all twelve rows ✅ and holds no organisation user address and no alert address.
    - 481: `playSigningChecker` has 24 permissions, all reads, stage GA.
    - 482: the reviewer read the key `upload` (HSM, RSA 4096, version 1 enabled), both pools (listed, active), the service
      accounts (only the reviewer's, no user-managed key), the three alert policies (A without severity, B CRITICAL,
@@ -207,8 +207,8 @@ and by placeholders such as `‹owner account›` (M25).
    - A new check 487 for the project's sink, the repeated change of step 9 and the role's 25 permissions.
 
    No record names a run link, a run id or a run number. Where the observations cover only part of a check, the
-   check is marked partly verified with the remainder named (design §17.7; M35, MAY, and T24 for 480 and 482: ◩ for 473,
-   475, 476, 478, 480, 482, 483 and 484, ✅ for 481 and 486; and 479, partly verified per the brief).
+   check is marked partly verified with the remainder named (design §17.7; M35, MAY, and M37 for 480 and 482: ◩ for 473,
+   475, 476, 478, 482, 483 and 484, ✅ for 480, 481 and 486; and 479, partly verified per the brief).
 7. (M35, MAY) The facts the project's sink relies on are verified by check 487 (alert C matches the entries the
    sink stores in `_Default`) and the checks of design §17.9; a fallback is decided only if its check fails.
 
