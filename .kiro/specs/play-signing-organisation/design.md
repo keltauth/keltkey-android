@@ -891,6 +891,9 @@ check 486 the status line "*Not run yet (by the maintainer, before the first pus
 
 ### 10.1 check-test.py (unit)
 
+*(Amendment 2, §18.9: the `ORG_LOG_SINK_WRITER` and `TF_VAR_org_log_sink_writer` cases and the sink writers of
+*project policy* are removed.)*
+
 New and changed cases, with the fake HTTP function of today:
 - *settings*: `ORGANIZATION` empty accepted; `123` accepted; `org-1` refused with the message of §7.2.
   `ORGANIZATION_DOMAIN` unset and `Example.com` each refused with their message; `ORG_LOG_SINK_WRITER` empty and
@@ -1595,7 +1598,7 @@ removal step or an earlier state (M41).
    3–8, with the `apply` of step 5." becomes "For a new project: steps 0–2, then the one-time setup up to its first
    `apply`, then steps 3–7."
 9. *The organisation*, "From step 5 on, each of these steps sends a mail of *Change in the Play signing project*."
-   becomes "These steps send no mail: they change the organisation or its billing account, not the project."
+   becomes "Steps 0, 1 and 3–7 send no mail: they change the organisation or its billing account, not the project."
 10. *The organisation*, the paragraph "**A setup without the project's sink.** …" is deleted.
 11. *Moving a project into an organisation*, steps 8 and 9 become one step 8; steps 10 and 11 become steps 9 and 10,
     with their texts unchanged:
@@ -1634,7 +1637,7 @@ them.
 - 478 ◩: the status line gains before "Remainder:": "After the `apply` at 14:37 UTC, the policy's documentation text says that the key signed or was asked to sign and how the entry's status tells the two apart (read with the reviewer's token)."
 - 479 ✅: the text becomes "**Alert C** — an `apply` that changes the project sends a mail *Change in the Play signing project* within 15 minutes." and the status line "*Passed on 2026-12-29 (the maintainer's mails): alert C mailed the project's `SetIamPolicy`, `UpdateRole` and `CreateSink` by the owner account. The organisation part of this check (a change of the organisation mails alert C) is withdrawn: log-based alerts do not evaluate entries of an organisation, even when a sink routes them into the project (check 487).*"
 - 481 ✅: the status line loses "(Since the project's sink the role has 25 permissions; check 487.)". The text's "24 permissions" holds again.
-- 487 ✗: the status line becomes "*Run on 2026-12-29 (read with the reviewer's token, and the maintainer's mails): after the `apply` at 14:37 UTC, the organisation's `SetIamPolicy` entries of 14:58:48 UTC and 16:29:13 UTC were stored in the project's bucket `_Default` within two seconds, with the log name `organizations/107731719982/logs/cloudaudit.googleapis.com%2Factivity` and `resource.type` `organization`; alert C opened no incident for either, and no mail came. Google's troubleshooting documentation for log-based alerts: they do not support entries of non-project parent resources such as organisations, even when a sink routes them into a project.* *(Withdrawn by play-signing-organisation, amendment 2: the organisation's changes are not alerted, and neither sink exists any more; check 489.)*" ✗ because the check was exercised, its alert part behaves differently, and the maintainer accepted that (M38).
+- 487 ✗: the status line becomes "*Run on 2026-12-29 (read with the reviewer's token, and the maintainer's mails): after the `apply` at 14:37 UTC, the organisation's `SetIamPolicy` entries of 14:58:48 UTC and 16:29:13 UTC were stored in the project's bucket `_Default` within two seconds, with the log name `organizations/107731719982/logs/cloudaudit.googleapis.com%2Factivity` and `resource.type` `organization`; alert C opened no incident for either, and no mail came. Google's troubleshooting documentation for log-based alerts: they do not support entries of non-project parent resources such as organisations, even when a sink routes them into a project.* *(Withdrawn by play-signing-organisation, amendment 2: the organisation's changes are not alerted, and neither sink exists any more; check 489. Its step numbers and its count of 25 permissions refer to `TECHNICAL.md` before this withdrawal.)*" ✗ because the check was exercised, its alert part behaves differently, and the maintainer accepted that (M38).
 - 488 ✅: the status line becomes "*Passed on 2026-12-29 (read with the reviewer's token): the billing account's IAM policy grants *Billing Account Administrator* and *Billing Account User* only to accounts of the organisation's domain; the personal account holds no role.*" followed by the sentence on the role, as the open point of §18.10 settles it.
 - 480: the text's "the repository variables `PLAY_SIGNING_ORGANIZATION`, `PLAY_SIGNING_ORGANIZATION_DOMAIN` and `PLAY_SIGNING_ORG_LOG_SINK_WRITER`" becomes "the repository variables `PLAY_SIGNING_ORGANIZATION` and `PLAY_SIGNING_ORGANIZATION_DOMAIN`"; the status line stays.
 - 473, 476, 477, 482–486: unchanged.
@@ -1756,3 +1759,12 @@ comes before the merge so that no step is left after it. The entries of the orga
 | 7 | Check 480 still names the removed repository variable | Addressed: §18.6 drops the variable from 480's text; the status line stays. |
 | 8 | Removal step 2 leaves the comment line | Addressed: the line and its comment are deleted. |
 | 9 | New move step 8 names only the super admin | Addressed: "(super admin; in step 5 also the owner account)". |
+
+### 18.14 Responses to the spec review of amendment 2, round 2
+
+| # | Finding | Response |
+|---|---|---|
+| 1 | Acceptance criterion 1 still requires the sink-writer cases of §10.1 | Addressed: criterion 1 names §10.1's cases "as §17.10 and §18.9 amend them"; §10.1 has a note that §18.9 removes the `ORG_LOG_SINK_WRITER` and `TF_VAR_org_log_sink_writer` cases and the sink writers of *project policy*. |
+| 2 | Criterion 20 says "a fourth `google_project_iam_member`" | Addressed: "a `google_project_iam_member` resource other than `checker` and `reviewer`". |
+| 3 | Text 9 of §18.5 also covers step 2, which mails alert C in a move | Addressed: "Steps 0, 1 and 3–7 send no mail: they change the organisation or its billing account, not the project." |
+| 4 | Withdrawn check 487 points to a renumbered step and to 25 permissions | Addressed: 487's new status line adds "Its step numbers and its count of 25 permissions refer to `TECHNICAL.md` before this withdrawal." |

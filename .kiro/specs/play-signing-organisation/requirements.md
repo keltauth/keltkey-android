@@ -282,8 +282,8 @@ changes of Requirement 8 item 7.
 
 ## Acceptance criteria
 
-1. `python3 .github/workflows/check-play-signing/check-test.py` passes, with the new cases of design §10.1, and
-   fails when a constant of `check.py` (the reviewer account's id, its four roles) differs from `main.tf`.
+1. `python3 .github/workflows/check-play-signing/check-test.py` passes, with the new cases of design §10.1, as §17.10 and §18.9
+   amend them, and fails when a constant of `check.py` (the reviewer account's id, its four roles) differs from `main.tf`.
 2. `tests/changes.sh`'s test passes; the Gradle gate of the brief passes; `tofu fmt -check` and `tofu validate` pass
    in `infra/play-signing/` where OpenTofu is available, and in the job `play-signing-infra` of the pull request.
 3. `main.tf` holds the resources of design §4.2, as §18.2 amends it, and nothing else new, and no `ignore_changes`;
@@ -329,8 +329,8 @@ changes of Requirement 8 item 7.
     `roles/logging.logWriter` binding fails the row *The project's policy*; no `ORG_LOG_SINK_WRITER` reaches the plan).
 20. Alert C's `documentation.content` is the text of design §18.3, and its comment and `main.tf`'s top comment are
     those of §18.2; alert C's name, condition, filter, labels and severity are unchanged. `check-test.py` passes with
-    the cases of §18.9 and fails when `main.tf` gains a `google_logging_project_sink` or a fourth
-    `google_project_iam_member` resource.
+    the cases of §18.9 and fails when `main.tf` gains a `google_logging_project_sink` or a
+    `google_project_iam_member` resource other than `checker` and `reviewer`.
 21. `tofu plan` on the branch, after the organisation's sink is deleted and `org_log_sink_writer` is removed from
     `terraform.tfvars`, shows 0 to add, 2 to change and 2 to destroy (design §18.7); after the merge,
     `check-play-signing` on `main` passes (check 489, maintainer).
