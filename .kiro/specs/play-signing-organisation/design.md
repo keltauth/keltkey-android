@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [check-play-signing design](../check-play-signing/design.md) · [cloud-hsm-signing design](../cloud-hsm-signing/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M30** (M23–M30 are revision 1, 2026-12-29), its proposals **T1–T14**, **T16** and **T17** (T15 is confirmed as M29). Decisions of earlier
+**Citation style.** This spec's maintainer decisions are **M1–M33** (M23–M30 are revision 1, 2026-12-29; M31–M33 are his instructions of the approval and the plan step, 2026-12-29), its proposals **T1–T14**, **T16** and **T17** (T15 is confirmed as M29). Decisions of earlier
 specs are qualified with their spec folder name. In the configuration, the script and the workflow, the first
 citation in a comment is qualified (`play-signing-organisation M9`).
 
@@ -45,6 +45,9 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | M28 | MAY; MUST where stated | **The list secret stays, case does not matter, and both variables are masked with a comment** (maintainer, 2026-12-29; his words in §16). The repository secret `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS` stays as M23 has it, a JSON list of the organisation's identities that may create tokens for the reviewer account; the MAY of M10 (restricting this to the owner account) is not used (MAY). His reason: "Verbatim inputs from GitHub are masked by github, tofu output is masked by tofu." Case in the secrets does not matter: no lower-case rule for either secret and no validation of case (MAY). Both variables, `alert_email` and `reviewer_token_creators`, are masked (`sensitive = true`), each with a comment that the values are not secrets in the sense of credentials, but addresses that should not be published in the public repository (MUST, his word "must"). | keeps the list of **M23**; replaces the single secret `PLAY_SIGNING_OWNER_ACCOUNT` of the first draft of revision 1 |
 | M29 | MAY | **The check's other plan inputs are repository variables, not secrets** (maintainer, 2026-12-29: "true", confirming T15): `PLAY_SIGNING_ORGANIZATION_DOMAIN` (output `organization_domain`) and `PLAY_SIGNING_ORG_LOG_SINK_WRITER` (output `org_log_sink_writer`, optional). The writer identity is not a secret: it names only Google's logging service agent and the organisation's number, which M23 keeps as the repository variable `PLAY_SIGNING_ORGANIZATION`; nobody signs in as it or creates its tokens; it lies in the project's IAM policy, which the check reads anyway; the row *The project's policy* prints only how many writers there are, and the settings message shows a malformed value, as check-play-signing M5 allows. | — |
 | M30 | MAY | **Accepted residual: one token creator in a Google API error** (maintainer, 2026-12-29: "that's acceptable"). A Google API error inside OpenTofu's error tail, which the check prints, could quote a single member of `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS`. It is not the whole secret, so GitHub does not mask it, and it is not OpenTofu's own diagnostic, so `sensitive` does not cover it. It needs a broken list or a deleted account, is rare, and would show one organisation address in a run log. No code is added for it. | **M24**, as far as this one case in the error tail is concerned |
+| M31 | MAY | **"No secret" means no secret that holds a credential** (maintainer, 2026-12-29). check-play-signing M1's "no secret" means no GitHub secret that holds a static credential; M23 overrules it only for secrets that hold no credential. The workflows paragraph of `TECHNICAL.md` says it in that sense (§8.1). | **check-play-signing M1**, as far as secrets without a credential are concerned |
+| M32 | MAY | **FORKING.md §7 gets the text of §8.1** (maintainer, 2026-12-29). | — |
+| M33 | MAY | **The alert address is not lowered** (maintainer, 2026-12-29). The secret `PLAY_SIGNING_ALERT_EMAIL` is written in exactly the case of `alert_email` in `terraform.tfvars`, and `TECHNICAL.md` says so in step 8. His reason: `lower()` could create the drift itself if the address was not lower case when applied. | — |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
 
@@ -74,7 +77,7 @@ Every decision of cloud-hsm-signing, cloud-hsm-cleanup and check-play-signing th
 overrule holds unchanged, with its strength; among them cloud-hsm-signing M1, M3 (with the owner's exception, M33),
 M4, M29 and M32 (MUST), M17 (the configuration grants the signing right to no person), and check-play-signing M3
 (MUST NOT: the check's identity has no right to sign or to change), M7 (its pool and provider), M9 and M13 (MUST).
-The check still uses no service account (check-play-signing M1); its only secrets are the two of M23 and M28, which overrule check-play-signing M1 for them. `prepare-play-hsm.yml`,
+The check still uses no service account (check-play-signing M1); its only secrets are the two of M23 and M28, which hold addresses and no credential, so they overrule check-play-signing M1 only for secrets without a credential (M31). `prepare-play-hsm.yml`,
 `.github/actions/sign-bundle-hsm/` and the signing pool do not change.
 
 ## 1. Overview
@@ -119,7 +122,7 @@ maintainer's steps. No new tool, action, provider or module.
 As in the requirements. In addition: *`‹domain›`* is the organisation's domain; *`‹org_id›`* the organisation's number as
 `gcloud organizations list` prints it; *`‹billing_account›`* the new billing account's id. Commands are given with
 placeholders: `‹super admin›`, `‹owner account›` and `‹personal account›` for the accounts' addresses, `‹alert address›`
-for the alert address, and `‹each organisation account›` for every other account address of the organisation, including
+for the alert address, and `‹each organisation account›` for the address of every other user account (Cloud Identity) of the organisation, including
 each member of `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS`. This spec and
 the repository name no organisation account's address, not the alert address and not the billing account's id (M25).
 
@@ -388,10 +391,11 @@ does not get them, so they are in one step only; their presence is checked in th
 
 The header comment's sentence "It changes nothing and has no secret and no service account: GitHub's OIDC token is
 exchanged through the pool github-check, whose provider admits only this workflow file on main and whose only role
-holds read permissions." becomes: "It changes nothing and has no service account: GitHub's OIDC token is exchanged
-through the pool github-check, whose provider admits only this workflow file on main and whose only role holds read
-permissions. Its only secrets are the alert address and the reviewer's token creators, which only the step Check the
-Google Cloud setup gets, for tofu (play-signing-organisation M23, M28)."
+holds read permissions." becomes: "It changes nothing, has no static credential in a GitHub secret and no service account:
+GitHub's OIDC token is exchanged through the pool github-check, whose provider admits only this workflow file on main
+and whose only role holds read permissions. Its only secrets are the alert address and the reviewer's token creators,
+addresses and no credentials, which only the step Check the Google Cloud setup gets, for tofu (play-signing-organisation
+M23, M28, M31)."
 
 ### 7.2 Inputs
 
@@ -616,7 +620,8 @@ Step 8 becomes:
 >    the log, and the log can be read by any signed-in GitHub account in a public repository; a variable is not
 >    masked. They are addresses, not credentials. When you change `alert_email` or `reviewer_token_creators` in
 >    `terraform.tfvars`, change the secret
->    too. A fork sets its own. Then start `check-play-signing` on `main` (see [Checking the Google Cloud
+>    too. Write `PLAY_SIGNING_ALERT_EMAIL` in exactly the case of `alert_email` in `terraform.tfvars`: the configuration
+>    uses the address as it is, so another case shows as drift. A fork sets its own. Then start `check-play-signing` on `main` (see [Checking the Google Cloud
 >    setup](#checking-the-google-cloud-setup)).
 
 **New subsections** after *One-time setup*'s last paragraph ("**Protection.** …"), before *Checking the Google Cloud
@@ -809,7 +814,18 @@ setup*:
 alerts and reviewer access | `play-signing-organisation` |".
 
 The workflows overview paragraph (the one that says "The workflow `check-play-signing.yml` (spec
-`check-play-signing`)") names the specs `check-play-signing`, `play-signing-organisation`.
+`check-play-signing`)") names the specs `check-play-signing`, `play-signing-organisation`, and its text from "checks
+the Google Cloud setup" to the closing parenthesis' link becomes: "checks the Google Cloud setup of the Play upload
+signing, without static credentials in GitHub secrets and without a right to sign or change anything; its two secrets
+hold only addresses (the alert address and the reviewer's token creators), for `tofu plan` (see [Checking the Google
+Cloud setup](#checking-the-google-cloud-setup))." (M31)
+
+**FORKING.md.** In §7, "Optionally, set `PLAY_SIGNING_CHECK_PROVIDER` and `PLAY_SIGNING_STATE_BUCKET` and start
+`check-play-signing` on `main` to check your Google Cloud setup (see [Checking the Google Cloud
+setup](TECHNICAL.md#checking-the-google-cloud-setup)); a fork that never starts it needs neither." becomes
+"Optionally, set the repository variables and secrets that step 8 of the one-time setup names and start
+`check-play-signing` on `main` to check your Google Cloud setup (see [Checking the Google Cloud
+setup](TECHNICAL.md#checking-the-google-cloud-setup)); a fork that never starts it needs none of them." (M32)
 
 ### 8.2 TESTS.md
 
@@ -829,7 +845,7 @@ check 486 the status line "*Not run yet (by the maintainer, before the first pus
 483. ⬜ **The reviewer cannot sign or change** — with the same token, `testIamPermissions` on the key, the key ring, the project and the reviewer's account lists none of the forbidden permissions of the check's row *The check's own rights*; `gcloud kms asymmetric-sign` fails with HTTP 403; after one hour the token is refused with HTTP 401.
 484. ⬜ **Only the organisation creates tokens** — the personal account's `gcloud auth print-access-token --impersonate-service-account=play-signing-reviewer@‹project_id›.iam.gserviceaccount.com` is refused with `iam.serviceAccounts.getAccessToken`; a `plan` with a member of another domain in `reviewer_token_creators` fails with "reviewer_token_creators must hold at least one user: member whose address is in organization_domain, for example user:owner@example.com." and changes nothing, and its output shows no address; a `plan` with a token creator written with upper-case letters shows no changes.
 485. ⬜ **A changed address is drift** *(optional)* — the owner account changes the address of the channel *Play signing alerts* in the Cloud console (*Monitoring › Alerting › Edit notification channels*) to a second address of the maintainer's, then starts `check-play-signing` on `main`: the row *No changes pending (`tofu plan`)* fails with `1 changes pending` and the line `google_monitoring_notification_channel.email: update`; the downloaded log and the job summary contain neither address. Then `apply` restores the address, and a new run passes.
-486. ⬜ **No address in the repository** — on the pull request's branch, before its first push and again on its last commit before the merge, with one `-e` per address (the real addresses: the super admin, the owner account, every other account of the organisation including each token creator, the personal account and the alert address): `git grep -n -i -F -e '‹super admin›' -e '‹owner account›' -e '‹each organisation account›' -e '‹personal account›' -e '‹alert address›'` finds nothing in the checkout, and `git log -p origin/main..HEAD | grep -n -i -F` with the same patterns finds nothing in the branch's commits. Before the first push, the maintainer tells the agent the result; the agent pushes only after he has reported that both searches find nothing (§12 M27, T17).
+486. ⬜ **No address in the repository** — on the pull request's branch, before its first push and again on its last commit before the merge, with one `-e` per address (the real addresses: the super admin, the owner account, every other user account (Cloud Identity) of the organisation, including each token creator, the personal account and the alert address): `git grep -n -i -F -e '‹super admin›' -e '‹owner account›' -e '‹each organisation account›' -e '‹personal account›' -e '‹alert address›'` finds nothing in the checkout, and `git log -p origin/main..HEAD | grep -n -i -F` with the same patterns finds nothing in the branch's commits. Before the first push, the maintainer tells the agent the result; the agent pushes only after he has reported that both searches find nothing (§12 M27, T17).
 
 ## 9. Error handling summary
 
@@ -1004,6 +1020,18 @@ into an organisation* waited for a mail that no step triggered, and step 8's lab
 `apply`. Addressed: step 8 is labelled "(super admin, then owner account)", and step 9 makes the change (grant and
 remove `roles/browser` for the owner account at the organisation) before it waits for the mail; check 479 refers to
 that step.
+
+### Maintainer instructions of the approval and the plan step (2026-12-29)
+
+| Item | Applied in |
+|---|---|
+| NIT 1, the text of the workflows overview paragraph | M31; §0 (earlier decisions kept), §7.1 (the header comment), §8.1 (the workflows paragraph). |
+| NIT 2, the token creators' domain is a proposal | R3.3 ends "*Proposal (T4):* …"; R4.5 ends "… which hold no credential (M31)". |
+| NIT 3, the *Summary* | requirements' *Summary* names M1–M33; design's citation style too. |
+| NIT 4, "user account (Cloud Identity)" | §2 (`‹each organisation account›`), check 486, acceptance criterion 7. |
+| M31, "no secret" means no secret with a credential | R4.5; §0, §7.1, §8.1 (workflows paragraph). |
+| M32, FORKING.md §7 | §8.1 (FORKING.md). |
+| M33, the alert address is not lowered | R2.5; §8.1 step 8. |
 
 ### Questions for the maintainer (answered 2026-12-29)
 

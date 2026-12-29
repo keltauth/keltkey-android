@@ -18,7 +18,7 @@ describes the organisation, the move, OpenTofu's credentials, the alerts and the
 lists the maintainer's checks 473–486.
 
 The maintainer does every step in the Google Cloud console, the Admin console and every `tofu` run himself; this
-change prepares them. The maintainer's decisions are M1–M30 in the [design's decision log](design.md#0-decision-log),
+change prepares them. The maintainer's decisions are M1–M33 in the [design's decision log](design.md#0-decision-log),
 with the strength given there; M23–M30 are revision 1 and replace M17, M22 and T7. Everything else is a proposal
 (T1–T14, T16, T17).
 
@@ -69,8 +69,9 @@ and by placeholders such as `‹owner account›` (M25).
    maintainer decides.
 4. (M18, MAY) The configuration creates the notification channel and the alert policies. The maintainer reads
    Google's current price before the `apply`.
-5. (M23, M28, MAY) The alert address and the reviewer's token creators are the two secrets; their case does not
-   matter, and no rule or validation concerns it. The check passes them to `tofu` as `TF_VAR_alert_email` and
+5. (M23, M28, MAY) The alert address and the reviewer's token creators are the two secrets; the token
+   creators' case does not matter, and no rule or validation concerns it; the alert address is used as it is, and the
+   secret holds it in exactly the case of `terraform.tfvars` (M33). The check passes them to `tofu` as `TF_VAR_alert_email` and
    `TF_VAR_reviewer_token_creators`. (M23, MAY) The plan compares the real values, so a channel address changed by
    hand is drift: the check's plan row fails, naming only the channel's address in the configuration and the action
    (check 485).
@@ -96,7 +97,7 @@ and by placeholders such as `‹owner account›` (M25).
 2. (M9, MUST NOT) The reviewer account can sign or change anything, or has a key file.
 3. (M10, MUST) Only identities of the organisation can create tokens for the reviewer account. (M28, MAY) The
    members of the secret `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS` can; restricting it to the owner account (the MAY of
-   M10) is not used. The check expects the project's owner and the token creators to be user accounts of the domain.
+   M10) is not used. *Proposal (T4):* the check expects the project's owner and the token creators to be user accounts of the domain.
 4. (M11, MAY) The reviewer account holds only predefined roles: on the project *Security Reviewer*, *Cloud KMS
    Viewer*, *Private Logs Viewer* and *Monitoring Viewer*; at the organisation, granted by the super admin by hand,
    *Security Reviewer* and *Organization Policy Viewer*. A narrower predefined role replaces one of them where it
@@ -118,7 +119,7 @@ and by placeholders such as `‹owner account›` (M25).
    secrets. (M29, MAY) The domain and the log sink's writer identity are the repository variables
    `PLAY_SIGNING_ORGANIZATION_DOMAIN` and `PLAY_SIGNING_ORG_LOG_SINK_WRITER`; the writer identity is not a secret.
 5. (M23, MAY) The check uses the two secrets and no other; this overrules check-play-signing M1 ("no secret") for
-   these two values only.
+   these two values only, which hold no credential (M31).
 6. (check-play-signing M3, MUST NOT, kept) The check's identity has no right to sign or to change anything.
 7. *Proposal (T8):* the rows, messages and permissions of design §7.
 
@@ -181,7 +182,7 @@ and by placeholders such as `‹owner account›` (M25).
    `labels.email_address` (design §4.5).
 7. `grep` over the changed files and over `git log -p origin/main..HEAD` finds no organisation account address and
    not the alert address (checked by the maintainer, who knows them: check 486, with one pattern per address of the
-   super admin, the owner account, every other organisation account including each token creator, the personal
+   super admin, the owner account, every other user account (Cloud Identity) of the organisation, including each token creator, the personal
    account and the alert address), and finds no other name for the
    reviewer, no finding id and no external report.
 8. Directly after the consolidation of M27 and before the first implementation commit, `git log origin/main..HEAD`
