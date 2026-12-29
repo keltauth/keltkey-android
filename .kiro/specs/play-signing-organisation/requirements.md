@@ -18,9 +18,9 @@ describes the organisation, the move, OpenTofu's credentials, the alerts and the
 lists the maintainer's checks 473–486.
 
 The maintainer does every step in the Google Cloud console, the Admin console and every `tofu` run himself; this
-change prepares them. The maintainer's decisions are M1–M34 in the [design's decision log](design.md#0-decision-log),
+change prepares them. The maintainer's decisions are M1–M35 in the [design's decision log](design.md#0-decision-log),
 with the strength given there; M23–M30 are revision 1 and replace M17, M22 and T7. Everything else is a proposal
-(T1–T14, T16–T22).
+(T1–T14, T16–T23).
 
 **Amendment 1 (2026-12-29).** After the move, check 479 showed that the organisation's changes do not reach alert C:
 the organisation's sink routes them into the project, but no sink of the project stores them. A sink of the project,
@@ -110,6 +110,10 @@ and by placeholders such as `‹owner account›` (M25).
 5. (M12, MUST) The documentation, the code and this spec name the user of the reviewer account only as *the
    reviewer*. (M12, MUST NOT) Nothing in the repository names a finding id or an external report.
 6. (M13, MAY) `TECHNICAL.md` describes how to create a reviewer token and hand it over.
+7. *Proposal (T23, amendment 1):* the reviewer account can read the IAM policy of the organisation's billing
+   account, so the billing part of check 475 is verifiable: if its organisation roles do not already allow it, the
+   super admin grants it *Billing Account Viewer* on that billing account by hand. That role only reads, but also
+   shows the billing account's costs, transactions, budgets and prices (design §17.13; check 488).
 
 ## Requirement 4: check-play-signing
 
@@ -201,7 +205,10 @@ and by placeholders such as `‹owner account›` (M25).
    - A new check 487 for the project's sink, the repeated change of step 9 and the role's 25 permissions.
 
    No record names a run link, a run id or a run number. Where the observations cover only part of a check, the
-   check is marked partly verified with the remainder named (design §17.7; open point Q7 of design §17.11).
+   check is marked partly verified with the remainder named (design §17.7; M35, MAY: ◩ for 473, 475, 476, 478,
+   483 and 484, ✅ for 480, 481, 482 and 486).
+7. (M35, MAY) The facts the project's sink relies on are verified by check 487 (alert C matches the entries the
+   sink stores in `_Default`) and the checks of design §17.9; a fallback is decided only if its check fails.
 
 ## Non-functional requirements
 
@@ -243,9 +250,9 @@ and by placeholders such as `‹owner account›` (M25).
    shows exactly one commit; every later commit of the branch lies on top of it (M27).
 9. The summary's twelve rows and every message are those of design §7.2, §7.4 and §7.6.
 10. `TECHNICAL.md` contains the text of design §8.1 verbatim, and its *Specs* table the row of design §8.1.
-11. `TESTS.md` contains checks 473–486 of design §8.2 with the status lines of design §17.7, and check 487 of §17.7.
+11. `TESTS.md` contains checks 473–486 of design §8.2 with the status lines of design §17.7, and checks 487 and 488 of §17.7 and §17.13.
 12. No `TECHNICAL.md` text, comment or test names a state of this pull request that is not its final state.
-13. After the move (maintainer): checks 473–487 pass, or their results are recorded.
+13. After the move (maintainer): checks 473–488 pass, or their results are recorded.
 14. `main.tf` holds `google_logging_project_sink.org_entries` exactly as design §17.2, with the comments of §17.2;
     the organisation's sink is not managed by the configuration; `check-test.py`'s configuration test of §17.10
     passes and fails when the sink's name, destination bucket or the use of `data.google_project.this.org_id`
@@ -255,6 +262,7 @@ and by placeholders such as `‹owner account›` (M25).
 16. `TECHNICAL.md` contains the six changes of design §17.6 verbatim and describes only the current state.
 17. `tofu plan` on the branch, against the project as it is, shows 1 to add and 2 to change (design §17.5); after
     `apply`, the change of step 9 of the move mails alert C (check 487, maintainer).
+18. `TECHNICAL.md` contains the two texts of design §17.13 verbatim, and `TESTS.md` check 488.
 
 ## Out of scope
 

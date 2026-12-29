@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [check-play-signing design](../check-play-signing/design.md) · [cloud-hsm-signing design](../cloud-hsm-signing/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M34** (M23–M30 are revision 1, 2026-12-29; M31–M33 are his instructions of the approval and the plan step, 2026-12-29; M34 is amendment 1, 2026-12-29, §17), its proposals **T1–T14** and **T16–T22** (T15 is confirmed as M29; T18–T22 are amendment 1). Decisions of earlier
+**Citation style.** This spec's maintainer decisions are **M1–M35** (M23–M30 are revision 1, 2026-12-29; M31–M33 are his instructions of the approval and the plan step, 2026-12-29; M34 and M35 are amendment 1, 2026-12-29, §17), its proposals **T1–T14** and **T16–T23** (T15 is confirmed as M29; T18–T23 are amendment 1). Decisions of earlier
 specs are qualified with their spec folder name. In the configuration, the script and the workflow, the first
 citation in a comment is qualified (`play-signing-organisation M9`).
 
@@ -49,6 +49,7 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | M32 | MAY | **FORKING.md §7 gets the text of §8.1** (maintainer, 2026-12-29). | — |
 | M33 | MAY | **The alert address is not lowered** (maintainer, 2026-12-29). The secret `PLAY_SIGNING_ALERT_EMAIL` is written in exactly the case of `alert_email` in `terraform.tfvars`, and `TECHNICAL.md` says so in step 8. His reason: `lower()` could create the drift itself if the address was not lower case when applied. | — |
 | M34 | MAY | **A sink in the project stores the entries the organisation routes in** (maintainer, 2026-12-29, amendment 1: "So, yes, please go for (a)"). A log sink of the project, managed by OpenTofu, whose filter matches only the entries the organisation routes into the project (log names `organizations/‹org_id›/logs/…`), with the project's own bucket `_Default` as its destination, so that alert C sees the organisation's changes. The organisation's sink `play-signing-org-activity` stays as it is: its destination stays the project as a whole. His reason, verbatim: "Assume other projects need the same notifications, but have different internal routing. So Org always sends messages to the project in total, and the project decides how to handle the routing. That's clean." So the organisation routes to the project as a whole, and the project's own sinks decide where routed entries are stored. | **T14**, as far as T14 assumed that routed entries reach alert C without a sink of the project |
+| M35 | MAY | **How amendment 1's open facts are settled, and the markers of the records** (maintainer, 2026-12-29, answers to §17.11). Q1: "accepted as stated": check 487 verifies that alert C matches the entries that the project's sink stores in `_Default`; the fallback of §17.9 is decided only if 487 fails. The same for Q2–Q6 with their checks and fallbacks. Q7: "agreed": ◩ with the remainder named for 473, 475, 476, 478, 483 and 484, ✅ for 480, 481, 482 and 486 (§17.7). | — |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
 
@@ -75,6 +76,7 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | T19 | **The organisation's number in the filter comes from the data source** `data.google_project.this.org_id`, which the configuration already reads; no new variable and no new plan input of the check. Alternative not chosen: a variable `organization_id`, which `terraform.tfvars` and the check (`TF_VAR_organization_id` from `PLAY_SIGNING_ORGANIZATION`) would both have to set, and which could differ from the project's real parent. | §17.2 |
 | T20 | **Alert B's documentation text also covers a refused attempt** and tells the two apart by the entry's status: a status code other than 0 (for example 7, `PERMISSION_DENIED`) signed nothing; an entry without one is a signature, and only that one leads to the upload key reset. Alert B's filter, its labels and its severity stay; a refused attempt by another principal still mails. | §17.3 |
 | T21 | **check-play-signing:** `playSigningChecker` gains `logging.sinks.get` (25 permissions), so that the plan can refresh the project's sink; no new row, because the plan covers the managed sink. The summary keeps its twelve rows. | §17.4 |
+| T23 | **The reviewer reads the billing account's IAM policy** (the maintainer's question of 2026-12-29): if the reviewer's token cannot already read it, the super admin grants the reviewer account *Billing Account Viewer* (`roles/billing.viewer`) on the organisation's billing account by hand, so the billing part of check 475 is verifiable; check 488. | §17.13 |
 | T22 | **Documentation and records:** the texts of §17.6 in `TECHNICAL.md` (including the step for a setup that lacks the project's sink: `plan` and `apply` on the branch, then the test of step 9 of the move again), the records of checks 473–486 and the new check 487 of §17.7 in `TESTS.md`. | §17.6, §17.7 |
 
 ### Decisions of earlier specs this spec keeps
@@ -1284,8 +1286,7 @@ of the texts above applies to it beyond step 5's sentence.
 **The records.** Each check's status line (the italic text at its end) is replaced as follows; the check's text and
 its number stay. The values were read with the reviewer's token or come from the maintainer's mails; they name no
 run link, run id or run number and no user address (M25). The markers follow *Markers* of `TESTS.md`: ✅ where the
-observations cover the whole check, ◩ with the remainder named where they cover a part (*proposal T22*; the brief
-said "passed" for 473, 475, 476, 478, 483 and 484, §17.11 Q7).
+observations cover the whole check, ◩ with the remainder named where they cover a part (M35).
 
 - 473 ◩: "*Partly verified on 2026-12-29 (read with the reviewer's token): the project's parent is `organizations/107731719982`, state `ACTIVE`; its billing and its policy as 475 records. Remainder: the run of `prepare-play-hsm` that signs with the upload certificate.*"
 - 474: unchanged (not run yet).
@@ -1357,10 +1358,9 @@ not hold, the maintainer is told and decides; the fallback is a proposal, not de
   pause before the first push holds: the workflow pauses, the orchestrator runs check 486's two searches on the
   maintainer's behalf, and the agent pushes only after they find nothing; before every later push the agent runs its
   own search (T17).
-- **Open points for the maintainer** (asked with this amendment; not decided here): Q1–Q6 of §17.9, of which Q1 is
-  the one with a design consequence: whether 487 verifies it, with the fallback of §17.9 decided only if 487 fails.
-  Q7: the markers of §17.7 (◩ with a named remainder for 473, 475, 476, 478, 483 and 484, where the brief
-  said "passed").
+- **Open points, answered (M35):** Q1–Q6 of §17.9 are verified by their checks, and a fallback is decided only if
+  its check fails; Q7, the markers of §17.7, as proposed. The maintainer's further question (the billing account's
+  IAM policy for the reviewer) is §17.13.
 
 ### 17.12 Responses to the orchestrator's proposals of the brief
 
@@ -1369,4 +1369,67 @@ not hold, the maintainer is told and decides; the fallback is a proposal, not de
 | Alert B's text also covers a refused attempt; detection stays | Taken as T20 (§17.3), with the status code as the distinction. |
 | The organisation's number from a variable or a data source | The data source (T19, §17.2). |
 | A further read permission or a new row for `check-play-signing` | `logging.sinks.get` (25 permissions); no new row (T21, §17.4). |
-| The records of 473–486 as "passed" | Recorded with the observed values; ◩ with the remainder named where the observations cover only part of the check (T22, §17.7); asked as an open point. |
+| The records of 473–486 as "passed" | Recorded with the observed values; ◩ with the remainder named where the observations cover only part of the check (§17.7), confirmed by the maintainer (M35). |
+
+### 17.13 The reviewer reads the billing account's IAM policy (T23)
+
+The maintainer asked (2026-12-29) whether the reviewer account should also read the IAM policy of the organisation's
+billing account (who holds which role on it), so that the billing part of check 475 (M2: the personal account holds
+no role on the billing account) becomes verifiable by the reviewer. *Proposal (T23), MAY once confirmed:* yes, by
+the narrowest grant that works, made by hand.
+
+- **Who grants it.** The billing account lies outside the project, and the configuration's provider acts only inside
+  the project as the owner account, which holds only *Billing Account User*; so OpenTofu cannot grant it (as for the
+  reviewer's organisation roles, M11). The super admin, who created the billing account and administers it, grants it
+  by hand.
+- **Which role.** First the reviewer's token is tried as it is: billing accounts created in an organisation inherit
+  the organisation's IAM policy, and the reviewer account's *Security Reviewer* at the organisation may already hold
+  `billing.accounts.getIamPolicy` (not verifiable from here, Q8). If the read is refused, the super admin grants
+  *Billing Account Viewer* (`roles/billing.viewer`) on the billing account itself, not at the organisation, so that it
+  covers this one billing account only. To be verified against Google's role reference in the check (Q8):
+  `roles/billing.viewer` holds `billing.accounts.getIamPolicy` and only `get` and `list` permissions of billing
+  (the account, its costs and spending information, prices, budgets, credits, the project links), none that changes
+  anything (`billing.accounts.update`, `billing.accounts.setIamPolicy`, `billing.accounts.close`,
+  `billing.resourceAssociations.create`, `billing.budgets.create`, `billing.budgets.update`).
+- **What else it reveals.** With *Billing Account Viewer* the reviewer also reads the billing account's costs, its
+  spending and transactions (and, per Google's description, the invoices shown in the console's *Billing*), its
+  budgets and its prices; not the payments profile's payment methods, which the super admin's Google payments profile
+  holds outside Cloud IAM. M8 already lets the reviewer read the project's billing link; the costs are the costs of
+  this one project. The maintainer accepts or rejects this with the approval of the amendment.
+- **Not alerted.** A change of the billing account's IAM policy is written to the billing account's own audit log
+  (`billingAccounts/‹billing_account›/logs/…`), neither to the project's nor to the organisation's, so alert C does
+  not mail it (M14 covers the project and the organisation; alerts on the billing account are not part of this
+  change). The grant and its removal are steps of the super admin.
+- **Withdrawal.** The super admin removes the binding with `remove-iam-policy-binding`; disabling the reviewer account
+  (§6) stops it at once with every other read.
+
+**TECHNICAL.md** (in addition to §17.6):
+
+7. *The organisation*, step 6 gains at its end: "Then, signed in as the super admin, check whether the reviewer's
+   account can read the billing account's IAM policy: with a reviewer token (see [Reviewer access](#reviewer-access)),
+   `gcloud billing accounts get-iam-policy ‹billing_account› --access-token-file=‹file›`. If it is refused with
+   `billing.accounts.getIamPolicy`, `gcloud billing accounts add-iam-policy-binding ‹billing_account›
+   --member=serviceAccount:play-signing-reviewer@‹project_id›.iam.gserviceaccount.com --role=roles/billing.viewer`.
+   *Billing Account Viewer* only reads, but it shows the billing account's costs, transactions and budgets too."
+8. *Reviewer access*, the table gains after the row *Organization Policy Viewer*: "| billing account (only if the
+   organisation's roles do not suffice) | *Billing Account Viewer* (`roles/billing.viewer`) | the billing account's
+   IAM policy; also its costs, transactions, budgets and prices |". The sentence "The project roles include
+   `resourcemanager.projects.get`, which also shows the project's billing link." stays.
+
+For a setup that has done step 6 already (upstream), the maintainer runs only the new part of step 6.
+
+**TESTS.md**, appended after 487:
+
+488. ⬜ **The reviewer reads the billing account's policy** — with a reviewer token in a shell without other credentials: `gcloud billing accounts get-iam-policy ‹billing_account› --access-token-file=‹file›` succeeds and names no member of the personal account (this completes the billing part of 475). If *Billing Account Viewer* was granted: `gcloud iam roles describe roles/billing.viewer` lists `billing.accounts.getIamPolicy` and only `get` and `list` permissions; `testIamPermissions` on `billingAccounts/‹billing_account›` with the reviewer's token grants none of `billing.accounts.update`, `billing.accounts.setIamPolicy`, `billing.accounts.close`, `billing.resourceAssociations.create`, `billing.budgets.create`, `billing.budgets.update`. Record which role gave the read. *Not run yet (by the maintainer).*
+
+The record of 475 keeps its remainder ("the billing account's policy and the closing of the old billing account")
+until 488 and the closing have been done.
+
+**Facts not verified from here.**
+
+| # | Fact | Verified by | If it does not hold (fallback, for the maintainer to decide) |
+|---|---|---|---|
+| Q8 | Whether *Security Reviewer* at the organisation already reads the billing account's policy; that `roles/billing.viewer` holds `billing.accounts.getIamPolicy` and only reads | 488 | If `roles/billing.viewer` holds a permission that changes something, it is not granted; the super admin reads the billing account's policy for 475 himself, as today |
+
+**Requirements.** R3 gains item 7 (*Proposal T23*); acceptance criterion 18 covers the texts. The configuration,
+`check.py` and the check's rows do not change for T23 (the billing account is outside what the check reads, M19).
