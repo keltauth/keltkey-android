@@ -18,9 +18,14 @@ describes the organisation, the move, OpenTofu's credentials, the alerts and the
 lists the maintainer's checks 473–486.
 
 The maintainer does every step in the Google Cloud console, the Admin console and every `tofu` run himself; this
-change prepares them. The maintainer's decisions are M1–M33 in the [design's decision log](design.md#0-decision-log),
+change prepares them. The maintainer's decisions are M1–M34 in the [design's decision log](design.md#0-decision-log),
 with the strength given there; M23–M30 are revision 1 and replace M17, M22 and T7. Everything else is a proposal
-(T1–T14, T16, T17).
+(T1–T14, T16–T22).
+
+**Amendment 1 (2026-12-29).** After the move, check 479 showed that the organisation's changes do not reach alert C:
+the organisation's sink routes them into the project, but no sink of the project stores them. A sink of the project,
+managed by OpenTofu, now stores them in the project's bucket `_Default` (M34, Requirement 7); alert B's text also
+covers a refused attempt; `TESTS.md` records what the move showed. Design §17 holds the amendment.
 
 **Terms.**
 - *The project*: `keltkey-play-signing`. *The organisation*: the maintainer's Cloud Identity Free organisation.
@@ -66,7 +71,7 @@ and by placeholders such as `‹owner account›` (M25).
 3. (M16, MAY) The super admin creates by hand an organisation log sink that routes the organisation's Admin Activity
    audit log into the project, where alert C sees it. *Proposal (T14):* the sink's destination is the project itself.
    If check 479 shows that alert C does not see the organisation's entries, the move stops before its step 10 and the
-   maintainer decides.
+   maintainer decides. (Check 479 showed it; the maintainer decided M34, Requirement 7.)
 4. (M18, MAY) The configuration creates the notification channel and the alert policies. The maintainer reads
    Google's current price before the `apply`.
 5. (M23, M28, MAY) The alert address and the reviewer's token creators are the two secrets; the token
@@ -149,6 +154,55 @@ and by placeholders such as `‹owner account›` (M25).
    the branch as it will be pushed and reported that they find nothing; before every later push, the agent runs its
    own search (design T17).
 
+## Requirement 7: The organisation's entries reach alert C (amendment 1)
+
+1. (M34, MAY) A log sink of the project, managed by OpenTofu, stores the entries that the organisation routes into
+   the project (log names `organizations/‹org_id›/logs/…`), and only those, in the project's own bucket `_Default`, so
+   that alert C sees the organisation's changes. The organisation's sink `play-signing-org-activity` stays as it is.
+   The maintainer's reason, verbatim: "Assume other projects need the same notifications, but have different internal
+   routing. So Org always sends messages to the project in total, and the project decides how to handle the routing.
+   That's clean."
+2. *Proposal (T18, T19):* the sink `play-signing-org-entries` of design §17.2; the organisation's number in its filter
+   comes from the project's own data (its parent), so no new variable or check input is needed; without an
+   organisation there is no such sink.
+3. *Proposal (T20):* alert B's documentation text says that the key signed or was asked to sign, and how the entry's
+   status tells a refused attempt (nothing signed) from a signature (a misuse unless the reader signed, and only then
+   the upload key reset). Alert B still mails a refused attempt by another principal.
+4. *Proposal (T21):* `playSigningChecker` gains the one read permission the plan needs for the sink (25 permissions);
+   no new row of the check; the summary keeps twelve rows.
+5. *Proposal (T22):* `TECHNICAL.md` describes the project's sink and the maintainer's step for a setup without it:
+   `tofu plan` and `apply` from the branch of the change, then the change of step 9 of *Moving a project into an
+   organisation* again and its mail, then the merge and the check on `main` (design §17.6).
+6. *Proposal (T22):* `TESTS.md` records the observations of 2026-12-29, with role words and placeholders only (M25);
+   the reviewer account's address may appear:
+   - 473: the project's parent is `organizations/107731719982`, state `ACTIVE`.
+   - 475: the project's policy names only the owner account as a user; the organisation's policy grants the personal
+     account no role; the project is linked to the organisation's new billing account, billing enabled.
+   - 476: the organisation's policy holds *Organization Administrator* for the super admin and the reviewer account's
+     two roles only; no domain grants and no temporary roles; `iam.disableServiceAccountKeyCreation` and
+     `iam.disableServiceAccountKeyUpload` effective with `enforce: true`.
+   - 478: a refused `asymmetricSign` by the reviewer account (HTTP 403, 12:28:15 UTC) sent the CRITICAL mail of alert B
+     about one minute later, with the key, the version and the principal as labels.
+   - 479: partly: alert C mailed the project's own change (10:57 UTC, `SetIamPolicy` by the owner account); the
+     organisation's changes did not reach the project. 479 stays partly verified until the change of step 9 is
+     repeated after the fix (check 487).
+   - 480: `check-play-signing` on `main` at `e66ebdd` passed; its log shows both secrets only masked and no
+     organisation user's address.
+   - 481: `playSigningChecker` has 24 permissions, all reads, stage GA.
+   - 482: the reviewer read the key `upload` (HSM, RSA 4096, version 1 enabled), both pools (active), the service
+     accounts (only the reviewer's, no user-managed key), the three alert policies (A without severity, B CRITICAL,
+     C WARNING, 300 s, one channel each), the e-mail channel (enabled), the IAM policies and the audit logs.
+   - 483: `testIamPermissions` grants the reviewer account only reads on the project, the key and its own account; a
+     real `asymmetricSign` was refused with HTTP 403 `PERMISSION_DENIED` on `useToSign`.
+   - 484: the reviewer account's policy grants `roles/iam.serviceAccountTokenCreator` only to the owner account.
+   - 486: before the first push of pull request #117, the branch's history held no organisation account address and
+     no alert address (searched on the maintainer's behalf; the maintainer confirmed "nothing found").
+   - 474, 477, 485: not run yet.
+   - A new check 487 for the project's sink, the repeated change of step 9 and the role's 25 permissions.
+
+   No record names a run link, a run id or a run number. Where the observations cover only part of a check, the
+   check is marked partly verified with the remainder named (design §17.7; open point Q7 of design §17.11).
+
 ## Non-functional requirements
 
 1. `TECHNICAL.md` and code comments describe only the current state, without back-references (the spec may hold the
@@ -167,9 +221,9 @@ and by placeholders such as `‹owner account›` (M25).
    fails when a constant of `check.py` (the reviewer account's id, its four roles) differs from `main.tf`.
 2. `tests/changes.sh`'s test passes; the Gradle gate of the brief passes; `tofu fmt -check` and `tofu validate` pass
    in `infra/play-signing/` where OpenTofu is available, and in the job `play-signing-infra` of the pull request.
-3. `main.tf` holds the resources of design §4.2 and nothing else new, and no `ignore_changes`; `playSigningChecker`'s
-   permission list in `main.tf` equals `CHECKER_PERMISSIONS` of `check-test.py`, which holds exactly the 24
-   permissions of design §7.5.
+3. `main.tf` holds the resources of design §4.2 and §17.2 and nothing else new, and no `ignore_changes`;
+   `playSigningChecker`'s permission list in `main.tf` equals `CHECKER_PERMISSIONS` of `check-test.py`, which holds
+   exactly the 25 permissions of design §7.5 and §17.4.
 4. The variables of design §4.3 and the outputs of §4.4 exist with exactly the validation and the messages given
    there; `alert_email` and `reviewer_token_creators` are `sensitive`, with the comments of §4.3; there is no output `check_inputs`;
    `terraform.tfvars.example` holds only `example.com` addresses.
@@ -189,9 +243,18 @@ and by placeholders such as `‹owner account›` (M25).
    shows exactly one commit; every later commit of the branch lies on top of it (M27).
 9. The summary's twelve rows and every message are those of design §7.2, §7.4 and §7.6.
 10. `TECHNICAL.md` contains the text of design §8.1 verbatim, and its *Specs* table the row of design §8.1.
-11. `TESTS.md` contains checks 473–486 of design §8.2, each ⬜.
+11. `TESTS.md` contains checks 473–486 of design §8.2 with the status lines of design §17.7, and check 487 of §17.7.
 12. No `TECHNICAL.md` text, comment or test names a state of this pull request that is not its final state.
-13. After the move (maintainer): checks 473–486 pass, or their results are recorded.
+13. After the move (maintainer): checks 473–487 pass, or their results are recorded.
+14. `main.tf` holds `google_logging_project_sink.org_entries` exactly as design §17.2, with the comments of §17.2;
+    the organisation's sink is not managed by the configuration; `check-test.py`'s configuration test of §17.10
+    passes and fails when the sink's name, destination bucket or the use of `data.google_project.this.org_id`
+    differs.
+15. Alert B's `documentation.content` is the text of design §17.3; its name, condition, filter, labels and severity
+    are unchanged.
+16. `TECHNICAL.md` contains the six changes of design §17.6 verbatim and describes only the current state.
+17. `tofu plan` on the branch, against the project as it is, shows 1 to add and 2 to change (design §17.5); after
+    `apply`, the change of step 9 of the move mails alert C (check 487, maintainer).
 
 ## Out of scope
 
