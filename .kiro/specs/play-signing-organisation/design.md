@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [spec conventions](../../steering/keltkey-specs.md) · [workflow rules](../../steering/keltkey-workflows.md) · [docs rules](../../steering/keltkey-docs.md) · [check-play-signing design](../check-play-signing/design.md) · [cloud-hsm-signing design](../cloud-hsm-signing/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M37** (M23–M30 are revision 1, 2026-12-29; M31–M33 are his instructions of the approval and the plan step, 2026-12-29; M34–M37 are amendment 1, 2026-12-29, §17), its proposals **T1–T14**, **T16–T22** (T15 is confirmed as M29, T23 as M36, T24 as M37; T18–T24 are amendment 1). Decisions of earlier
+**Citation style.** This spec's maintainer decisions are **M1–M41** (M23–M30 are revision 1, 2026-12-29; M31–M33 are his instructions of the approval and the plan step, 2026-12-29; M34–M37 are amendment 1, 2026-12-29, §17; M38–M41 are amendment 2, 2026-12-29, §18), its proposals **T1–T14**, **T16–T22**, **T25–T29** (T15 is confirmed as M29, T23 as M36, T24 as M37; T18–T24 are amendment 1, T25–T29 amendment 2; T14, T18, T19, T21 and T22 are withdrawn by amendment 2). Decisions of earlier
 specs are qualified with their spec folder name. In the configuration, the script and the workflow, the first
 citation in a comment is qualified (`play-signing-organisation M9`).
 
@@ -28,9 +28,9 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | M11 | MAY | **The reviewer account has only predefined roles, no custom role:** on the project *Security Reviewer*, *Cloud KMS Viewer*, *Private Logs Viewer* and *Monitoring Viewer*; at the organisation, granted by the super admin by hand, *Security Reviewer* and *Organization Policy Viewer*; fewer or narrower predefined roles where they suffice. The check keeps its custom role `playSigningChecker`, not renamed, with only the additions of M19. | — |
 | M12 | MUST; MUST NOT where stated | **The documentation, the code and this spec call the user of the reviewer account only *the reviewer*.** Nothing in the repository names a finding id or an external report (MUST NOT). | — |
 | M13 | MAY | **The reviewer's token steps are described in `TECHNICAL.md` only.** | — |
-| M14 | MUST | **Alerts B and C:** an e-mail alert on every `AsymmetricSign` by a principal other than the signing pool's (B), and one on every Admin Activity audit log entry of the project and the organisation (C). "Every" is met by this rule (maintainer, 2026-12-29, MUST): each matching entry is in the alert policy's incident and in the audit log; a mail goes out for the first match and for each later match more than 5 minutes after the policy's previous mail; matches within those 5 minutes get no mail of their own. | **check-play-signing M10**, as far as nothing is notified about the Google Cloud setup |
+| M14 | MUST | *(Amendment 2: M38 removes the organisation from alert C; the rest holds.)* **Alerts B and C:** an e-mail alert on every `AsymmetricSign` by a principal other than the signing pool's (B), and one on every Admin Activity audit log entry of the project and the organisation (C). "Every" is met by this rule (maintainer, 2026-12-29, MUST): each matching entry is in the alert policy's incident and in the audit log; a mail goes out for the first match and for each later match more than 5 minutes after the policy's previous mail; matches within those 5 minutes get no mail of their own. | **check-play-signing M10**, as far as nothing is notified about the Google Cloud setup |
 | M15 | MAY | **Alert A:** an e-mail alert on every `AsymmetricSign` by the signing pool's principal. A, B and C are three separate alert policies. | — |
-| M16 | MAY | **The super admin creates an organisation log sink by hand** that routes the organisation's Admin Activity audit log into the project, for alert C. | — |
+| M16 | — (was MAY) | *Replaced by M40 (amendment 2).* Was: **the super admin creates an organisation log sink by hand** that routes the organisation's Admin Activity audit log into the project, for alert C. | — |
 | M17 | — (was MUST NOT) | *Replaced by M23 and M24 (revision 1).* Was: the alert address only in the local `terraform.tfvars` and in the state's output `check_inputs`, which the check read; no GitHub variable or secret held it. | — |
 | M22 | — (was MAY) | *Replaced by M23 and M24 (revision 1).* Was: the variable and the output `check_inputs` `sensitive`, and the check masked the values with `::add-mask::`. | — |
 | M18 | MAY | **The alerts are created by OpenTofu;** the maintainer reads Google's current price before the `apply`. | — |
@@ -43,15 +43,19 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | M26 | MAY | **Kept and added:** the reviewer account `play-signing-reviewer` and the super admin's temporary roles (*Organization Policy Administrator*, *Logs Configuration Writer*, removed afterwards) stay as decided; the maintainer's steps include creating the two secrets, with values he knows; the `TESTS.md` checks name the two secrets without values, with placeholders only; the independent review round after this revision checks that no real address remains anywhere in the spec text and that M23–M26 are met. | — |
 | M27 | MUST | **One commit before the first push.** The branch's earlier spec commits contain real account addresses, and the branch has never been pushed. Before the first push, and before implementation starts, the branch is consolidated into one commit on top of `origin/main`: on the same branch, `git reset --soft 2051f79` and one new commit with the revised, reviewed spec (no force push is needed). Afterwards `git log origin/main..HEAD` has exactly one commit, and no commit reachable from the branch contains an organisation account address or the alert address. Later implementation commits come on top of that one commit. | — |
 | M28 | MAY; MUST where stated | **The list secret stays, case does not matter, and both variables are masked with a comment** (maintainer, 2026-12-29; his words in §16). The repository secret `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS` stays as M23 has it, a JSON list of the organisation's identities that may create tokens for the reviewer account; the MAY of M10 (restricting this to the owner account) is not used (MAY). His reason: "Verbatim inputs from GitHub are masked by github, tofu output is masked by tofu." Case in the secrets does not matter: no lower-case rule for either secret and no validation of case (MAY). Both variables, `alert_email` and `reviewer_token_creators`, are masked (`sensitive = true`), each with a comment that the values are not secrets in the sense of credentials, but addresses that should not be published in the public repository (MUST, his word "must"). | keeps the list of **M23**; replaces the single secret `PLAY_SIGNING_OWNER_ACCOUNT` of the first draft of revision 1 |
-| M29 | MAY | **The check's other plan inputs are repository variables, not secrets** (maintainer, 2026-12-29: "true", confirming T15): `PLAY_SIGNING_ORGANIZATION_DOMAIN` (output `organization_domain`) and `PLAY_SIGNING_ORG_LOG_SINK_WRITER` (output `org_log_sink_writer`, optional). The writer identity is not a secret: it names only Google's logging service agent and the organisation's number, which M23 keeps as the repository variable `PLAY_SIGNING_ORGANIZATION`; nobody signs in as it or creates its tokens; it lies in the project's IAM policy, which the check reads anyway; the row *The project's policy* prints only how many writers there are, and the settings message shows a malformed value, as check-play-signing M5 allows. | — |
+| M29 | MAY | *(Amendment 2: `PLAY_SIGNING_ORG_LOG_SINK_WRITER` and the output `org_log_sink_writer` go by M40 and T25; the rest holds.)* **The check's other plan inputs are repository variables, not secrets** (maintainer, 2026-12-29: "true", confirming T15): `PLAY_SIGNING_ORGANIZATION_DOMAIN` (output `organization_domain`) and `PLAY_SIGNING_ORG_LOG_SINK_WRITER` (output `org_log_sink_writer`, optional). The writer identity is not a secret: it names only Google's logging service agent and the organisation's number, which M23 keeps as the repository variable `PLAY_SIGNING_ORGANIZATION`; nobody signs in as it or creates its tokens; it lies in the project's IAM policy, which the check reads anyway; the row *The project's policy* prints only how many writers there are, and the settings message shows a malformed value, as check-play-signing M5 allows. | — |
 | M30 | MAY | **Accepted residual: one token creator in a Google API error** (maintainer, 2026-12-29: "that's acceptable"). A Google API error inside OpenTofu's error tail, which the check prints, could quote a single member of `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS`. It is not the whole secret, so GitHub does not mask it, and it is not OpenTofu's own diagnostic, so `sensitive` does not cover it. It needs a broken list or a deleted account, is rare, and would show one organisation address in a run log. No code is added for it. | **M24**, as far as this one case in the error tail is concerned |
 | M31 | MAY | **"No secret" means no secret that holds a credential** (maintainer, 2026-12-29). check-play-signing M1's "no secret" means no GitHub secret that holds a static credential; M23 overrules it only for secrets that hold no credential. The workflows paragraph of `TECHNICAL.md` says it in that sense (§8.1). | **check-play-signing M1**, as far as secrets without a credential are concerned |
 | M32 | MAY | **FORKING.md §7 gets the text of §8.1** (maintainer, 2026-12-29). | — |
 | M33 | MAY | **The alert address is not lowered** (maintainer, 2026-12-29). The secret `PLAY_SIGNING_ALERT_EMAIL` is written in exactly the case of `alert_email` in `terraform.tfvars`, and `TECHNICAL.md` says so in step 8. His reason: `lower()` could create the drift itself if the address was not lower case when applied. | — |
-| M34 | MAY | **A sink in the project stores the entries the organisation routes in** (maintainer, 2026-12-29, amendment 1: "So, yes, please go for (a)"). A log sink of the project, managed by OpenTofu, whose filter matches only the entries the organisation routes into the project (log names `organizations/‹org_id›/logs/…`), with the project's own bucket `_Default` as its destination, so that alert C sees the organisation's changes. The organisation's sink `play-signing-org-activity` stays as it is: its destination stays the project as a whole. His reason, verbatim: "Assume other projects need the same notifications, but have different internal routing. So Org always sends messages to the project in total, and the project decides how to handle the routing. That's clean." So the organisation routes to the project as a whole, and the project's own sinks decide where routed entries are stored. | **T14**, as far as T14 assumed that routed entries reach alert C without a sink of the project |
+| M34 | — (was MAY) | *Replaced by M40 (amendment 2).* Was: **A sink in the project stores the entries the organisation routes in** (maintainer, 2026-12-29, amendment 1: "So, yes, please go for (a)"). A log sink of the project, managed by OpenTofu, whose filter matches only the entries the organisation routes into the project (log names `organizations/‹org_id›/logs/…`), with the project's own bucket `_Default` as its destination, so that alert C sees the organisation's changes. The organisation's sink `play-signing-org-activity` stays as it is: its destination stays the project as a whole. His reason, verbatim: "Assume other projects need the same notifications, but have different internal routing. So Org always sends messages to the project in total, and the project decides how to handle the routing. That's clean." So the organisation routes to the project as a whole, and the project's own sinks decide where routed entries are stored. | **T14**, as far as T14 assumed that routed entries reach alert C without a sink of the project |
 | M35 | MAY | **How amendment 1's open facts are settled, and the markers of the records** (maintainer, 2026-12-29, answers to §17.11). Q1: "accepted as stated": check 487 verifies that alert C matches the entries that the project's sink stores in `_Default`; the fallback of §17.9 is decided only if 487 fails. The same for Q2–Q6 with their checks and fallbacks. The markers of §17.7 (the brief's Q7): "agreed": ◩ with the remainder named for 473, 475, 476, 478, 483 and 484, ✅ for 480, 481, 482 and 486 (§17.7). | — |
 | M36 | MAY | **The reviewer reads the billing account's IAM policy** (maintainer, 2026-12-29, accepting T23 of §17.13). If the reviewer's token cannot already read the IAM policy of the organisation's billing account, the super admin grants the reviewer account *Billing Account Viewer* (`roles/billing.viewer`) on that billing account by hand; check 488. On the role also showing costs and invoices, his words, verbatim: "The role also shows costs and invoices to the reviewer - that's acceptable." | — |
 | M37 | MAY | **The markers of 480 and 482** (maintainer, 2026-12-29, answer to T24 at the approval pause). 480 is ✅: he read the job summary of `check-play-signing` on `main` at `e66ebdd` himself: "The settings are valid", the heading "Google Cloud setup of the Play upload signing: passed", project `keltkey-play-signing` (number 168717368465), all 12 rows ✅ (the settings; no changes pending; the project's organisation 107731719982; the HSM key; the keys of the key ring; the key ring's policy; the key's policy; the project's policy: one owner, a user account of the organisation's domain, 0 service agents, `playSigningChecker` for the check pool, the reviewer's four roles, 1 log sink writer, KMS audit logs DATA_READ and DATA_WRITE; only the reviewer's service account, enabled, no key, tokens only for accounts of the organisation's domain; the signing pool and the check pool each with one provider `github-actions` with the expected condition and mapping; the check's own rights), and the summary contains no organisation user address and no alert address. 482 stays ◩ with its remainder (the `logging read` of 477's entries, 477 not run yet; the reviewer's read of the pools' providers; the check's summary shows both providers as expected). | **T24**, for 480 |
+| M38 | MAY | **No alert for the organisation's changes** (maintainer, 2026-12-29, amendment 2, choosing option (c)). No log-based metric and no fourth alert policy. His words, verbatim: "The aim was to see when the HSM signs, and when permissions on the HSM change. That does not need C. So (c) is ok." and, on the reading that it does not need the organisation part of alert C: ""doesn't need the organisation part of C" - correct, that's what I meant." Alerts A and B show signatures and attempts (a right granted at the organisation shows through B when it is used); alert C shows the permission changes in the project, including the key ring's and the key's IAM. | **M14**, as far as alert C covers the organisation's Admin Activity entries. It settles M35's Q1: check 487 failed, and the fallback of §17.9 Q1 (a metric and a fourth policy) is not used |
+| M39 | MAY | **Alert C stays for the project's changes; its text no longer mentions the organisation** (maintainer, 2026-12-29, amendment 2). | **T5**, as far as alert C's text of §5 names the organisation |
+| M40 | MAY | **Remove the sinks** (maintainer, 2026-12-29, amendment 2: "remove the sinks."). The project's sink `play-signing-org-entries` and the log sink writer's `roles/logging.logWriter` binding on the project are removed through the configuration; the super admin deletes the organisation's sink `play-signing-org-activity` by hand. | **M16**, **M34** |
+| M41 | MUST NOT; MAY where stated | **`TECHNICAL.md` has no back-references to the past** (maintainer, 2026-12-29, amendment 2). His words, verbatim: "TECHNICAL.md must not have backlinks to the past, so it looses the setup step, but does not get a removal step." So `TECHNICAL.md` loses the setup step of the organisation's sink and everything that depends on it, and gets no removal step (MUST NOT). The removal steps for upstream go only into the pull request's description, and this spec may describe them (MAY, as the brief records his decision). | — |
 
 ### Proposals (technical decisions, not confirmed by the maintainer)
 
@@ -70,16 +74,21 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | T11 | **Facts not verified from here** and their checks, as §11. | §11 |
 | T12 | **The organisation's own steps** (the super admin's temporary roles, the sink, the reviewer's organisation roles) as §3 (the temporary roles kept by M26). | §3 |
 | T13 | **OpenTofu's credentials:** the access token `GOOGLE_OAUTH_ACCESS_TOKEN="$(gcloud auth print-access-token)"` is the preferred path, application-default credentials the option (M6 leaves the choice to the spec). | §8.1 |
-| T14 | **The organisation's log sink writes into the project itself** (destination `logging.googleapis.com/projects/‹project_id›`, its writer with `roles/logging.logWriter` on the project), so that its entries pass through the project's Log Router, where log-match alert conditions are evaluated. Alternative not chosen: the bucket `_Default` as destination with a bucket-scoped log-based metric and a metric-threshold policy for C's organisation half (two more resources and a further permission of `playSigningChecker`). *Amendment 1:* check 479 showed that the routed entries pass the project's Log Router but no sink of the project stores them, and alert C does not see them; M34 adds the project's sink, and the destination of the organisation's sink stays. | §4.2, §8.1, §17 |
+| T14 | *Withdrawn by M40 (amendment 2).* **The organisation's log sink writes into the project itself** (destination `logging.googleapis.com/projects/‹project_id›`, its writer with `roles/logging.logWriter` on the project), so that its entries pass through the project's Log Router, where log-match alert conditions are evaluated. Alternative not chosen: the bucket `_Default` as destination with a bucket-scoped log-based metric and a metric-threshold policy for C's organisation half (two more resources and a further permission of `playSigningChecker`). *Amendment 1:* check 479 showed that the routed entries pass the project's Log Router but no sink of the project stores them, and alert C does not see them; M34 adds the project's sink, and the destination of the organisation's sink stays. | §4.2, §8.1, §17 |
 | T15 | *Confirmed as M29 (revision 1).* | §4.4, §7.2 |
 | T16 | **Why the `sensitive` marks matter for the log too:** OpenTofu's diagnostics of a failed plan (validation and expression errors) show a non-sensitive variable's value, and the check prints the last 20 lines of `tofu`'s error stream; the marks of M28 keep both values out of OpenTofu's part of that tail. | §4.3, §4.5, §7.2 |
 | T17 | **The first push waits for check 486.** M27 requires that no commit reachable from the branch contains an organisation account address or the alert address when the branch is first pushed, and M25 leaves the search to the maintainer, who alone knows the addresses. So the agent does not push the branch until the maintainer has run both searches of check 486 on the branch as it will be pushed and reported that they find nothing. The implementation plan has a numbered step for this right before its first `git push`: the workflow pauses there (send_message, severity warning). If a search finds an address, the agent removes it from the files, consolidates again (`git reset --soft 2051f79`, one commit with the spec, the implementation commits rebuilt on top) and asks again. Before every later push of the branch, the agent searches the checkout and `git log -p origin/main..HEAD` case-insensitively (`git grep -n -i -F`, `grep -n -i -F`) for `@‹domain›`, using the real domain, and for each organisation address and the alert address named in the workflow's notes outside the repository. It never writes these patterns into a file of the repository, a commit message or a log line. On a hit it does not push. If the hit is in a commit not yet pushed, it removes the address and rewrites only the unpushed commits. If the hit is already pushed, it stops and asks the maintainer (send_message, severity warning). | §8.2 check 486, §12 M25, §12 M27 |
-| T18 | **The project's sink** (M34): `google_logging_project_sink.org_entries`, name `play-signing-org-entries`, destination `logging.googleapis.com/projects/‹project_id›/locations/global/buckets/_Default`, filter `logName=~"^organizations/‹org_id›/logs/"`, the project's logging service agent as writer (`unique_writer_identity = true`) and no IAM grant for it (a sink that writes into a bucket of its own project needs none), created only when the project lies in an organisation. | §17.2 |
-| T19 | **The organisation's number in the filter comes from the data source** `data.google_project.this.org_id`, which the configuration already reads; no new variable and no new plan input of the check. Alternative not chosen: a variable `organization_id`, which `terraform.tfvars` and the check (`TF_VAR_organization_id` from `PLAY_SIGNING_ORGANIZATION`) would both have to set, and which could differ from the project's real parent. | §17.2 |
+| T18 | *Withdrawn by M40 (amendment 2).* **The project's sink** (M34): `google_logging_project_sink.org_entries`, name `play-signing-org-entries`, destination `logging.googleapis.com/projects/‹project_id›/locations/global/buckets/_Default`, filter `logName=~"^organizations/‹org_id›/logs/"`, the project's logging service agent as writer (`unique_writer_identity = true`) and no IAM grant for it (a sink that writes into a bucket of its own project needs none), created only when the project lies in an organisation. | §17.2 |
+| T19 | *Withdrawn with T18 (amendment 2).* **The organisation's number in the filter comes from the data source** `data.google_project.this.org_id`, which the configuration already reads; no new variable and no new plan input of the check. Alternative not chosen: a variable `organization_id`, which `terraform.tfvars` and the check (`TF_VAR_organization_id` from `PLAY_SIGNING_ORGANIZATION`) would both have to set, and which could differ from the project's real parent. | §17.2 |
 | T20 | **Alert B's documentation text also covers a refused attempt** and tells the two apart by the entry's status: a status code other than 0 (for example 7, `PERMISSION_DENIED`) signed nothing; an entry without one is a signature, and only that one leads to the upload key reset. Alert B's filter, its labels and its severity stay; a refused attempt by another principal still mails. | §17.3 |
-| T21 | **check-play-signing:** `playSigningChecker` gains `logging.sinks.get` (25 permissions), so that the plan can refresh the project's sink; no new row, because the plan covers the managed sink. The summary keeps its twelve rows. | §17.4 |
-| T22 | **Documentation and records:** the texts of §17.6 in `TECHNICAL.md` (including the step for a setup that lacks the project's sink: `plan` and `apply` on the branch, then the test of step 9 of the move again), the records of checks 473–486 and the new check 487 of §17.7 in `TESTS.md`. | §17.6, §17.7 |
+| T21 | *Withdrawn by T25 (amendment 2).* **check-play-signing:** `playSigningChecker` gains `logging.sinks.get` (25 permissions), so that the plan can refresh the project's sink; no new row, because the plan covers the managed sink. The summary keeps its twelve rows. | §17.4 |
+| T22 | *Withdrawn as far as the project's sink is concerned (amendment 2, T27, T28); text 5 of §17.6 and the records of §17.7 hold as §18.6 amends them.* **Documentation and records:** the texts of §17.6 in `TECHNICAL.md` (including the step for a setup that lacks the project's sink: `plan` and `apply` on the branch, then the test of step 9 of the move again), the records of checks 473–486 and the new check 487 of §17.7 in `TESTS.md`. | §17.6, §17.7 |
 | T23 | *Confirmed as M36 (amendment 1).* | §17.13 |
+| T25 | **What goes with the sinks** (M40): the variable, the output and the example line `org_log_sink_writer`; the repository variable `PLAY_SIGNING_ORG_LOG_SINK_WRITER`, its `env:` entries and its settings rule; the project's policy's allowance of a log sink writer (such a binding now fails the row like any other service account's role); `logging.sinks.get` in `playSigningChecker` (24 permissions, because no remaining read needs it); the super admin's temporary role *Logs Configuration Writer* of the setup; the matching cases of `check-test.py`. | §18.2, §18.4 |
+| T26 | **Alert C's documentation text** without the organisation (M39). | §18.3 |
+| T27 | **`TECHNICAL.md`** describes only the current state (M41): the texts of §18.5, including that the organisation's changes are not alerted and where they can be read. | §18.5 |
+| T28 | **`TESTS.md`:** the records of 474, 475, 478, 479, 481, 487 and 488, and the new check 489. | §18.6 |
+| T29 | **The upstream removal in the pull request's description**, in an order in which no step fails. | §18.7 |
 
 ### Decisions of earlier specs this spec keeps
 
@@ -96,26 +105,24 @@ The check still uses no service account (check-play-signing M1); its only secret
 organisation ‹domain› (Cloud Identity Free; session control 1 h, security key)
   IAM: super admin Organization Administrator; reviewer account Security Reviewer + Organization Policy Viewer
   policies: no service-account key creation, no key upload
-  log sink play-signing-org-activity: Admin Activity ──► project (its Log Router)
   billing account (payments profile super admin; owner account Billing Account User)
   └─ project keltkey-play-signing (owner: the owner account)
        key ring play-signing / key upload (HSM)  ◄─ signing pool play-signing (unchanged)
        pool github-check → playSigningChecker (+6 read permissions)
-       log sink play-signing-org-entries: organizations/‹org_id›/logs/… ──► bucket _Default (M34)
        service account play-signing-reviewer (no key)
          token creators: reviewer_token_creators (user accounts of organization_domain)
          roles: Security Reviewer, Cloud KMS Viewer, Private Logs Viewer, Monitoring Viewer
        Cloud Monitoring: channel "Play signing alerts" ──► alert address
          A  AsymmetricSign by the signing pool
          B  AsymmetricSign by anyone else
-         C  any Admin Activity entry (project's and, via the sink, the organisation's)
+         C  any Admin Activity entry of the project (the organisation's changes are not alerted, M38)
 
 GitHub repository keltauth/keltkey-android
   secrets PLAY_SIGNING_ALERT_EMAIL, PLAY_SIGNING_REVIEWER_TOKEN_CREATORS ──► check-play-signing (TF_VAR_…)
-  variables PLAY_SIGNING_ORGANIZATION, PLAY_SIGNING_ORGANIZATION_DOMAIN, PLAY_SIGNING_ORG_LOG_SINK_WRITER
+  variables PLAY_SIGNING_ORGANIZATION, PLAY_SIGNING_ORGANIZATION_DOMAIN
 ```
 
-The key, the pools, the roles and the state do not move or change: a project keeps its resources when it changes
+(The tree shows the state after amendment 2, §18.) The key, the pools, the roles and the state do not move or change: a project keeps its resources when it changes
 its parent and its billing account. The configuration adds the reviewer account, the alerts and their APIs and
 extends `playSigningChecker`. The organisation's own settings are steps of the super admin, because the
 configuration's one provider acts only inside the project (cloud-hsm-signing M12) and the owner account has no
@@ -124,8 +131,7 @@ reviewer's token creators from the two secrets (M23, M28); `TECHNICAL.md` descri
 
 **Technology stack (locked).** OpenTofu 1.13.13 in CI (OpenTofu or Terraform 1.10 or later locally) with
 `hashicorp/google` `~> 8.12`, unchanged lock file; Cloud Monitoring log-match alert policies
-(`google_monitoring_alert_policy` with `condition_matched_log`) and an e-mail notification channel; a Cloud Logging
-project sink (`google_logging_project_sink`, amendment 1); GitHub Actions
+(`google_monitoring_alert_policy` with `condition_matched_log`) and an e-mail notification channel; GitHub Actions
 YAML; Python 3.8+ standard library for `check.py` and `check-test.py`; `gcloud` and the consoles for the
 maintainer's steps. No new tool, action, provider or module.
 
@@ -207,12 +213,12 @@ step 11 the check is not run, because the pull request's check workflow on `main
 - `google_project_iam_member.reviewer`, `for_each` over the four roles `roles/iam.securityReviewer`,
   `roles/cloudkms.viewer`, `roles/logging.privateLogViewer`, `roles/monitoring.viewer`, member
   `serviceAccount:${google_service_account.reviewer.email}`. The list is a `local.reviewer_roles`.
-- `google_project_iam_member.org_log_sink_writer`: `count = var.org_log_sink_writer == "" ? 0 : 1`,
+- *Removed by amendment 2 (§18.2):* `google_project_iam_member.org_log_sink_writer`: `count = var.org_log_sink_writer == "" ? 0 : 1`,
   role `roles/logging.logWriter`, member `var.org_log_sink_writer`, no condition (T14: the sink writes into the
   project, not into a bucket).
 - `google_monitoring_notification_channel.email`: `type = "email"`, `display_name = "Play signing alerts"`,
   `labels = { email_address = var.alert_email }`, `depends_on = [google_project_service.api]`.
-- `google_logging_project_sink.org_entries` (amendment 1, M34, T18): §17.2 gives it. For it, `playSigningChecker`
+- *Removed by amendment 2 (§18.2):* `google_logging_project_sink.org_entries` (amendment 1, M34, T18): §17.2 gives it. For it, `playSigningChecker`
   gains a sixth permission, `logging.sinks.get` (§17.4).
 - `google_monitoring_alert_policy.sign_workflow`, `.sign_other`, `.change` (§5), each with
   `notification_channels = [google_monitoring_notification_channel.email.id]`, `combiner = "OR"`, `alert_strategy {
@@ -351,7 +357,7 @@ Admin Activity entry and C no data-access entry, so a signature mails once, a ch
 `documentation.content`, exact (Markdown; Google adds the matched entry and the labels):
 - A: `A key of the Play signing project signed through the signing workflow's pool: a release or certificate run of prepare-play-hsm. If you did not approve such a run, check the runs of prepare-play-hsm and the environment play-signing.`
 - B: the text of §17.3 (amendment 1, T20). The original text was: `A key of the Play signing project signed for a principal outside the signing workflow's pool. Unless you signed yourself, treat it as a misuse of the upload key: check the project's IAM policy and the organisation's, and the audit log, and request an upload key reset in Play Console if the key was misused.`
-- C: `The Admin Activity audit log of the Play signing project or of its organisation has a new entry: a change of IAM, the audit configuration, a pool or provider, a role, a key, a service account, an alert, a log sink, an organisation policy or the project. If it is not your apply or your step, check the entry in the Logs Explorer.`
+- C: the text of §18.3 (amendment 2, T26). The original text was: `The Admin Activity audit log of the Play signing project or of its organisation has a new entry: a change of IAM, the audit configuration, a pool or provider, a role, a key, a service account, an alert, a log sink, an organisation policy or the project. If it is not your apply or your step, check the entry in the Logs Explorer.`
 
 Errors: an invalid filter or an unknown field is refused by the Monitoring API at `apply` (fatal for that `apply`,
 recoverable by fixing the configuration; the state keeps the rest). A channel whose mail bounces still exists;
@@ -425,7 +431,7 @@ M23, M28, M31)."
   Unset or malformed gives the existing messages, `The repository variable PLAY_SIGNING_ORGANIZATION_DOMAIN is not set. …`
   and `The repository variable PLAY_SIGNING_ORGANIZATION_DOMAIN is not a domain in lower case: ‹value›. Set it to the output organization_domain of the configuration.`
   It is the plan's `TF_VAR_organization_domain`.
-- **`PLAY_SIGNING_ORG_LOG_SINK_WRITER`** (repository variable, optional, M29): empty or
+- *Removed by amendment 2 (§18.4):* **`PLAY_SIGNING_ORG_LOG_SINK_WRITER`** (repository variable, optional, M29): empty or
   `serviceAccount:[a-z0-9-]+@gcp-sa-logging\.iam\.gserviceaccount\.com`. Malformed:
   `The repository variable PLAY_SIGNING_ORG_LOG_SINK_WRITER is not the writer identity of a log sink: ‹value›. Set it to the output org_log_sink_writer of the configuration, or delete it while the organisation's log sink does not exist.`
   It is the plan's `TF_VAR_org_log_sink_writer` (empty when unset, like the variable's default). It is not a secret
@@ -481,7 +487,7 @@ permitted):
 | unset, no parent | detail `in no organisation` |
 | unset, a parent | `the project lies in the ‹type› ‹id›, but PLAY_SIGNING_ORGANIZATION is not set: set it to the organisation's id` |
 
-**The project's policy** keeps its rules and allows in addition, each counted: the reviewer account with exactly the
+**The project's policy** (amendment 2, §18.4: no log sink writer any more) keeps its rules and allows in addition, each counted: the reviewer account with exactly the
 four roles of §4.2; `service-‹number›@gcp-sa-monitoring-notification.iam.gserviceaccount.com` with
 `roles/monitoring.notificationServiceAgent` and `service-‹number›@gcp-sa-logging.iam.gserviceaccount.com` with
 `roles/logging.serviceAgent` (each may be absent); at most one member matching
@@ -529,8 +535,8 @@ the role is the plan's comparison with the secret. No member's address is printe
 `playSigningChecker` gains `monitoring.alertPolicies.get` and `monitoring.notificationChannels.get` (the
 plan's refresh of the alert policies and the channel, which reads each by its name), `iam.serviceAccounts.get`,
 `iam.serviceAccounts.getIamPolicy` (the plan and the row) and `iam.serviceAccountKeys.list` (the row): 24
-permissions, all read permissions in check-play-signing T3's sense. Amendment 1 adds `logging.sinks.get` (25
-permissions, §17.4, T21). Its comment gains: "The reviewer's account and
+permissions, all read permissions in check-play-signing T3's sense. Amendment 1 added `logging.sinks.get` (25
+permissions, §17.4, T21); amendment 2 removes it again (24 permissions, §18.4, T25). Its comment gains: "The reviewer's account and
 the alerts add the reads their plan and rows need (play-signing-organisation M19)."
 
 ### 7.6 Other messages
@@ -544,7 +550,8 @@ counts and annotation are unchanged (`failed, ‹n› of 12 checks`). All other 
 ### 8.1 TECHNICAL.md
 
 `‹…›` in the text below is literal (placeholders of the document). This section is the text of the original change,
-which `main` holds since e66ebdd; amendment 1 changes some of it, and §17.6 gives each change.
+which `main` holds since e66ebdd; amendment 1 changes some of it, and §17.6 gives each change; amendment 2 changes
+more, and §18.5 gives each change.
 
 **Under *Signing with the Cloud HSM key*,** the bullet that starts "**The configuration grants the signing right to
 no person**" becomes:
@@ -952,7 +959,7 @@ does not hold, the maintainer is told and decides before the next step.
 | M9 (reviewer cannot sign or change, no key) | the configuration grants only the four read roles (the project-policy row fails on a fifth); the organisation policies of M20; the reviewer row fails on a user-managed key; checks 476, 483 | the roles are data of the configuration, the key ban is the organisation's |
 | M10 (only organisation identities create tokens) | the variable's validation (every member of `reviewer_token_creators` is a `user:` of `organization_domain`, in any case); the authoritative account policy (a hand-added member is drift, and the plan compares the members with the secret); the reviewer row (only `user:` members of the domain); alert C; check 484 | validation stops a wrong `apply` before Google is called; the row catches what is done outside OpenTofu |
 | M12 (wording; no finding ids) | review of the diff (acceptance criterion 7) | text |
-| M14 (alerts B, C, with its mail rule) | managed resources: a change is plan drift and mails C; `notification_rate_limit` 300 s, Google's minimum, gives the rule: each matching entry is in the alert policy's incident and in the audit log; a mail goes out for the first match and for each later match more than 5 minutes after the policy's previous mail; matches within those 5 minutes get no mail of their own; checks 478 (a second signature within 1 minute, a third more than 6 minutes after the first mail: two mails, three audit log entries, the incident's matches recorded) and 479; for the organisation's entries, the project's sink of M34 (managed, so a deleted or changed sink is plan drift and its change mails C) and check 487 (§17.7) | the configuration owns them; the rate limit is the policies' setting |
+| M14 (alerts B, C, with its mail rule) | managed resources: a change is plan drift and mails C; `notification_rate_limit` 300 s, Google's minimum, gives the rule: each matching entry is in the alert policy's incident and in the audit log; a mail goes out for the first match and for each later match more than 5 minutes after the policy's previous mail; matches within those 5 minutes get no mail of their own; checks 478 (a second signature within 1 minute, a third more than 6 minutes after the first mail: two mails, three audit log entries, the incident's matches recorded) and 479; for the organisation's entries, nothing since amendment 2 (M38 overrules M14 there; §18.10) | the configuration owns them; the rate limit is the policies' setting |
 | M24 (the two values in no other `env:` entry, step output, printed line, summary, error tail, committed file, name or label) | the secrets only in the `env:` of the step *Check the Google Cloud setup*, as `TF_VAR_…` (§7.1, acceptance criterion 5); `check.py` reads them only to check that they are set, prints no member address and neither value, and never prints the plan text or JSON (§7.2); the variables' `sensitive` marks keep them out of OpenTofu's diagnostics in `tofu`'s error tail, and no validation message interpolates a variable (§4.3, §4.5, M28, T16); a Google API error quoting one token creator is the accepted residual M30; the address only in `labels.email_address`; test case *no echo*; acceptance criteria 4–6; checks 474, 480, 485 | the workflow file decides where the secrets go; `check.py` is the only code that writes to the log and the summary |
 | M25 (no organisation account address, no alert address in the repository or the spec) | role words and placeholders in every text of §8 and in the examples (`example.com`); review of the diff; acceptance criterion 7; check 486 (the maintainer's `grep`, who knows the addresses); the agent's search before every push (T17) | The maintainer alone knows every address, so his check 486 covers them all, before the first push and before the merge. The workflow's notes name the domain and some of the addresses, so the agent's search before every push covers every `@‹domain›` address before it becomes public. |
 | M27 (one commit before the first push; no address in the branch's history) | the commit step of the spec workflow: `git reset --soft 2051f79` and one commit once the spec is approved; acceptance criterion 8 (exactly one commit directly after the consolidation); check 486 (the searches of the checkout and of the branch's commits, before the first push and before the merge, are the history check); the plan's step before the first `git push`, where the workflow pauses until the maintainer reports that both searches of 486 find nothing, and the agent's own search before every later push (T17) | the history is pushed with the branch, so it is checked before the first push |
@@ -1108,7 +1115,8 @@ Every finding is addressed; none is backlogged or ignored. No maintainer decisio
 ## 17. Amendment 1: the organisation's entries reach alert C (2026-12-29)
 
 This amendment belongs to the same change and amends this spec in place. Its maintainer decisions are M34–M36, its
-proposals are T18–T22; T23 is confirmed as M36 and T24 as M37. Where §17 and an earlier section differ, §17 holds; the earlier sections point to it. The
+proposals are T18–T22; T23 is confirmed as M36 and T24 as M37. *Amendment 2 (§18) replaces M34 and withdraws the
+project's sink, T18, T19, T21 and the parts of T22 that concern the sink; §17.3 (alert B's text) and §17.13 hold.* Where §17 and an earlier section differ, §17 holds; the earlier sections point to it. The
 branch is `play-signing-org-routing`, off `main` at `e66ebdd` (the merge of the original change).
 
 ### 17.1 What was observed, and the cause
@@ -1446,3 +1454,287 @@ until 488 and the closing have been done.
 | 13 | NIT: text 7 adds a change to step 6 that sends no mail | Addressed: text 7 ends with "This change of the billing account sends no mail: it is written to the billing account's own audit log." |
 
 Round 1's findings 1–10 were closed by commit `d0a9b52` (the review of round 2 records each).
+
+## 18. Amendment 2: no alert for the organisation's changes; the sinks go (2026-12-29)
+
+This amendment belongs to the same change and amends this spec in place. Its maintainer decisions are M38–M41, its
+proposals T25–T29. Where §18 and an earlier section differ, §18 holds. The branch is `play-signing-no-org-sinks`, off
+`main` at `f2ef994` (the merge of amendment 1). Requirement 8 holds the requirements.
+
+### 18.1 What was observed
+
+On 2026-12-29, read with the reviewer's token and from the maintainer's inbox:
+- After the `apply` of amendment 1 (14:37 UTC), the organisation's Admin Activity entries reached the project: the
+  organisation's `SetIamPolicy` that added `roles/logging.viewer` (14:58:48 UTC, received 14:58:50) and the one that
+  removed it (16:29:13 UTC, received 16:29:14) are stored in the project's bucket `_Default`, with the log name
+  `organizations/107731719982/logs/cloudaudit.googleapis.com%2Factivity` and `resource.type` `organization`. So the
+  project's sink worked (§17.9 Q2, Q3, Q4 and Q6 held).
+- Alert C opened no incident for either entry, and no mail came after the `apply` mails of 14:37 UTC. Google's
+  troubleshooting documentation for log-based alerts: they do not support entries of non-project parent resources
+  such as organisations, even when a sink routes them into a project. So §17.9 Q1 did not hold, and check 487 failed.
+- Alert C works for the project's own changes: it mailed `SetIamPolicy`, `UpdateRole` (of `playSigningChecker`) and
+  `CreateSink` by the owner account.
+- The reviewer's token reads the organisation's own Admin Activity log directly (`entries:list` with `resourceNames`
+  `organizations/107731719982`), without any sink.
+
+The fallback of §17.9 Q1 (a log-based metric and a fourth alert policy) was put to the maintainer with the option of
+no organisation alert; he chose the latter (M38). With no alert on them, the organisation's entries in the project have
+no use, so both sinks go (M40).
+
+**Technology stack.** Unchanged (§1), minus the resource type `google_logging_project_sink`. No new tool, provider,
+module or resource type; the lock file does not change.
+
+### 18.2 The configuration (M40, T25)
+
+`main.tf`:
+- `google_project_iam_member.org_log_sink_writer` and its comment are deleted.
+- `google_logging_project_sink.org_entries` and its comment are deleted. `data.google_project.this` stays: §5 uses its
+  `number`.
+- The comment at the top becomes exactly:
+
+  ```hcl
+  # The Cloud HSM signing key and the trust path from GitHub's environment play-signing to it (check-play-signing M7;
+  # cloud-hsm-signing M1, M3, M11, M15, M29, T8-T11), the reviewer's read-only account and the alerts
+  # (play-signing-organisation M8-M11, M14, M15, M18, M23). Two workload identity pools: the signing pool, whose
+  # principal alone has the signing role on the key ring, and the check pool, whose principal alone has the read-only
+  # role on the project. One service account, the reviewer's, without a key.
+  ```
+
+- `playSigningChecker` loses `logging.sinks.get`, and its comment loses the sentence "The project's sink adds
+  logging.sinks.get for its plan (play-signing-organisation T21)." (§18.4).
+- Alert C's comment becomes `# C: every Admin Activity entry of the project (play-signing-organisation M14, M38, M39).`
+  and its `documentation.content` the text of §18.3.
+
+`variables.tf` loses the variable `org_log_sink_writer`, `outputs.tf` the output `org_log_sink_writer`, and
+`terraform.tfvars.example` its two lines (the comment "# The writer identity that the organisation's log sink shows;
+empty until the sink exists." and `org_log_sink_writer     = ""`). No other resource, variable or output changes.
+
+The configuration never managed the organisation's sink; the super admin deletes it by hand (§18.7). A fork without
+an organisation had neither sink and gets no change but alert C's text.
+
+Against the project as it is, the plan is **0 to add, 2 to change** (`google_project_iam_custom_role.checker`,
+`google_monitoring_alert_policy.change`), **2 to destroy** (`google_logging_project_sink.org_entries[0]`,
+`google_project_iam_member.org_log_sink_writer[0]`), and the output `org_log_sink_writer` is removed. A second `plan`
+after the `apply` shows no changes. A different count is a reason to answer *no* and report.
+
+### 18.3 Alert C's documentation text (M39, T26)
+
+`documentation.content` of `google_monitoring_alert_policy.change`, exact:
+
+`The Admin Activity audit log of the Play signing project has a new entry: a change of IAM, the audit configuration, a pool or provider, a role, a key, a service account, an alert, a log sink or the project. If it is not your apply or your step, check the entry in the Logs Explorer.`
+
+Compared with §5, "or of its organisation" and "an organisation policy" go: an organisation policy is set at the
+organisation, whose entries alert C does not see. "a log sink" stays: a sink created in the project is a change of the
+project. The policy's name *Change in the Play signing project*, its condition, filter
+`log_id("cloudaudit.googleapis.com/activity")`, labels, severity `WARNING` and rate limit stay. Alert B's text of
+§17.3, which tells the reader to check "the project's IAM policy and the organisation's", stays: a right granted at the
+organisation is one cause of a signature outside the workflow.
+
+### 18.4 check-play-signing (T25)
+
+- **The workflow file.** Both script steps lose the line
+  `ORG_LOG_SINK_WRITER: ${{ vars.PLAY_SIGNING_ORG_LOG_SINK_WRITER }}`. Nothing else changes.
+- **`check.py`.** The docstring's "optional ORGANIZATION and ORG_LOG_SINK_WRITER" becomes "optional ORGANIZATION".
+  `SINK_WRITER_PATTERN`, the reading of `ORG_LOG_SINK_WRITER` in `read_settings` with its message, the value
+  `org_log_sink_writer` and its entry in `run_plan`'s list of `TF_VAR_…` names are deleted. The settings no longer
+  know the repository variable: if it is still set, it is not read and no message names it.
+- **The row *The project's policy*** loses the allowance "at most one member matching
+  `serviceAccount:[a-z0-9-]+@gcp-sa-logging.iam.gserviceaccount.com` with `roles/logging.logWriter`", its counter and
+  the reason `the project has ‹n› log sink writers, not at most one`. A `roles/logging.logWriter` binding then gives the
+  existing reason `the role roles/logging.logWriter is granted to the service account ‹member›` (for a service
+  account) or `the role roles/logging.logWriter is granted to a member of type ‹type›`. The project's logging service
+  agent with `roles/logging.serviceAgent` stays allowed (it may be absent). The detail becomes exactly
+  ``one owner (a user account of the organisation's domain), ‹n› service agents, `playSigningChecker` for the check pool, the reviewer's four roles; KMS audit logs DATA_READ, DATA_WRITE``.
+- **The role.** `playSigningChecker` loses `logging.sinks.get`: the configuration manages no sink, and no row reads
+  one, so no remaining read needs it. 24 permissions, the list of §7.5.
+- **Unchanged:** the twelve rows and their order, every other message, the two secrets, the six required variables
+  of §7.6, and the forbidden lists of *The check's own rights* (`logging.sinks.create`, `.update`, `.delete` and
+  `logging.exclusions.create` stay there: holding one is a write right, whatever the configuration manages).
+
+### 18.5 TECHNICAL.md (M41, T27)
+
+`‹…›` is literal. Each change replaces the text of `main` (at `f2ef994`). No text names a removed resource, a
+removal step or an earlier state (M41).
+
+1. *Signing with the Cloud HSM key*, the bullet "**Each signature is in the audit log,**": "The alerts mail each
+   signature and each change (see [Alerts](#alerts))." becomes "The alerts mail each signature and each change of
+   the project (see [Alerts](#alerts))."
+2. *One-time setup*, the introduction: "without a key (see [Reviewer access](#reviewer-access)), an e-mail
+   notification channel with three alert policies (see [Alerts](#alerts)), and, when the project lies in an
+   organisation, the log sink `play-signing-org-entries`, which stores the entries that the organisation routes into
+   the project in the project's bucket `_Default` (see [The organisation](#the-organisation)). It creates no other
+   service account." becomes "without a key (see [Reviewer access](#reviewer-access)), and an e-mail notification
+   channel with three alert policies (see [Alerts](#alerts)). It creates no other service account."
+3. Step 3: the sentence "`org_log_sink_writer` stays empty until the organisation's log sink exists." is deleted.
+4. Step 8: "`PLAY_SIGNING_ORGANIZATION` to `‹org_id›` *(organisation)*; and, once the organisation's log sink exists,
+   `PLAY_SIGNING_ORG_LOG_SINK_WRITER` from the output `org_log_sink_writer` *(organisation)*." becomes "and
+   `PLAY_SIGNING_ORGANIZATION` to `‹org_id›` *(organisation)*."
+5. *The organisation*, the bullet "**Changes of the organisation are alerted.** …" becomes:
+
+   > - **Changes of the organisation are not alerted.** The alerts watch the project's audit logs. The organisation's
+   >   changes are in its own Admin Activity audit log, which a reviewer token reads (see [Reviewer
+   >   access](#reviewer-access)): `gcloud logging read 'log_id("cloudaudit.googleapis.com/activity")'
+   >   --organization=‹org_id› --access-token-file=‹file›`. A right on the key that the organisation grants shows when
+   >   it is used: each signature and each refused attempt outside the signing workflow mails *Play upload key used
+   >   outside the signing workflow*. A change of the project, including the IAM policies of its key ring and its key,
+   >   mails *Change in the Play signing project*.
+
+6. *The organisation*, step 3 becomes:
+
+   > 3. **A temporary role** for the next step: `gcloud organizations add-iam-policy-binding ‹org_id›
+   >    --member=user:‹super admin› --role=roles/orgpolicy.policyAdmin`.
+
+7. *The organisation*, step 5 (**The log sink.**) is deleted; steps 6, 7 and 8 become steps 5, 6 and 7, with their
+   texts unchanged except the new step 7, which becomes:
+
+   > 7. **The temporary roles removed:** the command of step 3 with `remove-iam-policy-binding`, and, if it was
+   >    granted during a move, the same for `--member=user:‹owner account› --role=roles/resourcemanager.projectCreator`.
+
+8. *The organisation*, "For a new project: steps 0–2, then the one-time setup up to its first `apply`, then steps
+   3–8, with the `apply` of step 5." becomes "For a new project: steps 0–2, then the one-time setup up to its first
+   `apply`, then steps 3–7."
+9. *The organisation*, "From step 5 on, each of these steps sends a mail of *Change in the Play signing project*."
+   becomes "These steps send no mail: they change the organisation or its billing account, not the project."
+10. *The organisation*, the paragraph "**A setup without the project's sink.** …" is deleted.
+11. *Moving a project into an organisation*, steps 8 and 9 become one step 8; steps 10 and 11 become steps 9 and 10,
+    with their texts unchanged:
+
+    > 8. **(super admin)** Steps 3–7 of [The organisation](#the-organisation).
+
+12. *Alerts*, the table's row *Change in the Play signing project* becomes:
+
+    > | *Change in the Play signing project* | Any entry of the Admin Activity audit log of the project: a change of an IAM policy (also the key ring's and the key's), the audit configuration, a pool or provider, a role, a key or key version, a service account, an alert policy or the channel, a log sink, or the project's place. An `apply` that changes something sends one too. Changes of the organisation are not alerted (see [The organisation](#the-organisation)). |
+
+13. *Reviewer access*, after "The project roles include `resourcemanager.projects.get`, which also shows the
+    project's billing link." is added: "With its organisation roles the reviewer also reads the organisation's Admin
+    Activity audit log, which holds the organisation's changes."
+14. *Checking the Google Cloud setup*, **Start it**: "with an organisation also `PLAY_SIGNING_ORGANIZATION` and, once
+    the organisation's log sink exists, `PLAY_SIGNING_ORG_LOG_SINK_WRITER` (output `org_log_sink_writer`); and the
+    secrets" becomes "with an organisation also `PLAY_SIGNING_ORGANIZATION`; and the secrets".
+15. **What it does.**: "25 read permissions (" becomes "24 read permissions (", and "`iam.serviceAccounts.getIamPolicy`,
+    `iam.serviceAccountKeys.list` and `logging.sinks.get`)" becomes "`iam.serviceAccounts.getIamPolicy` and
+    `iam.serviceAccountKeys.list`)".
+16. The table's row *The project's policy*: "to the reviewer's account with exactly its four roles and to at most one
+    log sink writer with `roles/logging.logWriter`; no binding has a condition" becomes "and to the reviewer's
+    account with exactly its four roles; no binding has a condition".
+
+`FORKING.md` names neither sink, nor the writer, nor its variable, and does not change. The *Specs* table and every
+other text stay. Text 7 of §17.13 is the new step 5 of *The organisation*; its own text does not change.
+
+### 18.6 TESTS.md (T28)
+
+The records name no run link, run id or run number and no user address (M25); the reviewer account's address and the
+organisation's number may appear. A check's text changes only where named. Markers as *Markers* of `TESTS.md` defines
+them.
+
+- 474: the text's clause "; after the log sink and `org_log_sink_writer`, the plan shows 1 to add and then none" is
+  deleted; the status line becomes "*Not run as written: the `apply` of step 7 ran before the records.*"
+- 475 ◩: the status line becomes "*Partly verified on 2026-12-29 (read with the reviewer's token): the project's policy names only the owner account as a user; the organisation's policy grants the personal account no role; the project is linked to the organisation's new billing account, with billing enabled; the billing account's policy as 488 records. Remainder: the closing of the old billing account.*"
+- 478 ◩: the status line gains before "Remainder:": "After the `apply` at 14:37 UTC, the policy's documentation text says that the key signed or was asked to sign and how the entry's status tells the two apart (read with the reviewer's token)."
+- 479 ✅: the text becomes "**Alert C** — an `apply` that changes the project sends a mail *Change in the Play signing project* within 15 minutes." and the status line "*Passed on 2026-12-29 (the maintainer's mails): alert C mailed the project's `SetIamPolicy`, `UpdateRole` and `CreateSink` by the owner account. The organisation part of this check (a change of the organisation mails alert C) is withdrawn: log-based alerts do not evaluate entries of an organisation, even when a sink routes them into the project (check 487).*"
+- 481 ✅: the status line loses "(Since the project's sink the role has 25 permissions; check 487.)". The text's "24 permissions" holds again.
+- 487 ✗: the status line becomes "*Run on 2026-12-29 (read with the reviewer's token, and the maintainer's mails): after the `apply` at 14:37 UTC, the organisation's `SetIamPolicy` entries of 14:58:48 UTC and 16:29:13 UTC were stored in the project's bucket `_Default` within two seconds, with the log name `organizations/107731719982/logs/cloudaudit.googleapis.com%2Factivity` and `resource.type` `organization`; alert C opened no incident for either, and no mail came. Google's troubleshooting documentation for log-based alerts: they do not support entries of non-project parent resources such as organisations, even when a sink routes them into a project.* *(Withdrawn by play-signing-organisation, amendment 2: the organisation's changes are not alerted, and neither sink exists any more; check 489.)*" ✗ because the check was exercised, its alert part behaves differently, and the maintainer accepted that (M38).
+- 488 ✅: the status line becomes "*Passed on 2026-12-29 (read with the reviewer's token): the billing account's IAM policy grants *Billing Account Administrator* and *Billing Account User* only to accounts of the organisation's domain; the personal account holds no role.*" followed by the sentence on the role, as the open point of §18.10 settles it.
+- 473, 476, 477, 480, 482–486: unchanged.
+
+**The new check**, appended after 488:
+
+489. ⬜ **No log sink for the organisation's changes** — as the super admin, `gcloud logging sinks list --organization=‹org_id›` lists only `_Default` and `_Required`. As the owner account, on the change's branch, after reading the diff of `infra/play-signing/` and `.terraform.lock.hcl`, and without `org_log_sink_writer` in `terraform.tfvars`: the plan shows 0 to add, 2 to change (`playSigningChecker` and the alert policy *Change in the Play signing project*), 2 to destroy (`google_logging_project_sink.org_entries[0]` and `google_project_iam_member.org_log_sink_writer[0]`); after `apply` a second plan shows no changes; `gcloud logging sinks list --project ‹project_id›` lists only `_Default` and `_Required`; `gcloud projects get-iam-policy ‹project_id›` grants `roles/logging.logWriter` to no member; `gcloud iam roles describe playSigningChecker --project ‹project_id›` lists exactly the 24 permissions of [Checking the Google Cloud setup](TECHNICAL.md#checking-the-google-cloud-setup). With a reviewer token, the alert policy *Change in the Play signing project* has the documentation text of `infra/play-signing/main.tf`, which does not name the organisation. After the merge, `check-play-signing` on `main` passes, and its row *The project's policy* names no log sink writer. *Not run yet (by the maintainer).*
+
+### 18.7 The upstream removal (pull request's description, M41, T29)
+
+These steps go into the pull request's description, not into `TECHNICAL.md` (M41). In this order:
+
+1. **(super admin)** `gcloud organizations add-iam-policy-binding ‹org_id› --member=user:‹super admin›
+   --role=roles/logging.configWriter`; `gcloud logging sinks delete play-signing-org-activity --organization=‹org_id›`;
+   `gcloud logging sinks list --organization=‹org_id›` lists only `_Default` and `_Required`; then the first command
+   with `remove-iam-policy-binding`. No mail comes (M38).
+2. **(owner account)** Delete the line `org_log_sink_writer = …` from `terraform.tfvars`. On the branch
+   `play-signing-no-org-sinks`, as step 4 of the one-time setup says: read the diff of `infra/play-signing/` including
+   `.terraform.lock.hcl`, `init`, `plan`; it shows 0 to add, 2 to change, 2 to destroy (§18.2); `apply`; a second
+   `plan` shows no changes. Alert C mails the project's changes.
+3. **(maintainer)** Delete the repository variable `PLAY_SIGNING_ORG_LOG_SINK_WRITER` (*Settings › Secrets and
+   variables › Actions › Variables*).
+4. **(maintainer)** Merge the pull request and start `check-play-signing` on `main`; it passes (check 489).
+
+Until step 4's merge, `check-play-signing` on `main` is not started: `main`'s plan would show the project's sink and,
+with the repository variable set, the writer's binding to create, and the role and alert C to change.
+
+Why this order. The organisation's sink goes first: while it exists, it writes into the project with the writer's
+`roles/logging.logWriter`, and once step 2 removes that binding, its writes fail and Google reports sink errors. The
+line in `terraform.tfvars` goes before the `plan`, so that OpenTofu is given no value for a variable it no longer
+declares. The repository variable is no longer read by `main` after the merge, so step 3 could come later too; it
+comes before the merge so that no step is left after it. The entries of the organisation already stored in
+`_Default` stay until the bucket's 30 days have passed.
+
+### 18.8 Error handling
+
+| Operation | Failure | Recoverable? | The caller receives | Logged |
+|---|---|---|---|---|
+| step 1, `sinks delete` | refused (403 `logging.sinks.delete`) | yes; the temporary role of step 1 is missing | `gcloud`'s 403 | — ; grant it and repeat |
+| step 1, `sinks delete` | the sink is not found | yes; nothing to delete | `gcloud`'s 404 | — ; check the name with `sinks list` and continue |
+| step 2, `plan` | the counts differ from §18.2 | yes, after a decision | the plan's summary | OpenTofu's output; answer *no* and report |
+| step 2, `plan` | a warning about a value for the undeclared variable `org_log_sink_writer` | yes | OpenTofu's warning | delete the line and repeat |
+| step 2, `apply` | the sink's or the binding's deletion refused | yes; fatal for that `apply` | the API's error; the state keeps what was done | OpenTofu's output; report it |
+| steps 1 and 2 in the other order | the organisation's sink fails to write into the project | yes; do step 1 | Google's sink error reports | the organisation's sink's errors; they stop when it is deleted |
+| check on `main` before the merge | `main`'s plan shows the sink and the binding to create and the role and alert C to change | yes, merge first | the plan row's `‹n› changes pending: …` | job summary, annotation |
+| check, project's policy | someone grants `roles/logging.logWriter` in the project | yes | the row's existing reason for a service account's or member's role | job summary, annotation |
+
+### 18.9 Testing
+
+- **Unit (`check-test.py`).**
+  - `CHECKER_PERMISSIONS` loses `logging.sinks.get`; *the checker role only reads* expects 24 permissions.
+  - `SINK_WRITER`, the `roles/logging.logWriter` binding of the healthy project policy, the `org_log_sink_writer`
+    entries of the settings values, the `ORG_LOG_SINK_WRITER` part of the settings test and of the plan-inputs test,
+    the assertion "1 log sink writers" and the case "the project has 2 log sink writers, not at most one" are deleted;
+    the filter of the mixed-case owner case no longer names `roles/logging.logWriter`.
+  - *project policy* gains: a binding `roles/logging.logWriter` for
+    `serviceAccount:service-org-1@gcp-sa-logging.iam.gserviceaccount.com` gives the reason
+    `the role roles/logging.logWriter is granted to the service account serviceAccount:service-org-1@gcp-sa-logging.iam.gserviceaccount.com`;
+    the healthy row's detail contains no "log sink writer".
+  - *plan inputs* gains: with `ORG_LOG_SINK_WRITER` set in the environment, the settings pass, their values hold no
+    `org_log_sink_writer`, and the faked `tofu` receives no `TF_VAR_org_log_sink_writer`.
+  - *configuration*: the list of `google_project_iam_member` resources is `["checker", "reviewer"]`; the test of the
+    project's sink is replaced by one that `main.tf` has no `resource "google_logging_project_sink"` (the check's role
+    cannot read a sink, so a managed sink would make its plan fail).
+- **OpenTofu.** `tofu fmt -check -recursive`, `tofu init -backend=false -lockfile=readonly` and `tofu validate` in the
+  job `play-signing-infra` and locally where OpenTofu exists.
+- **Other.** `tests/changes.sh` already runs the check's test when `main.tf` or the check's folder changes; actionlint
+  over `check-play-signing.yml`. The Gradle gate only if app files change (none do).
+- **Integration**, by the maintainer only: check 489.
+
+### 18.10 Requirements, enforcement and open points
+
+- **M14 (MUST)** holds for alerts B and C on the project; M38 (MAY) removes the organisation from it. §12's M14 row
+  says so. No enforcement remains for the organisation's entries.
+- **M41 (MUST NOT)** is enforced by review of the diff of `TECHNICAL.md` and `FORKING.md` against §18.5 and by
+  acceptance criteria 19 and 22: no sink, no writer, no removal step, no earlier state.
+- **M25 (MUST NOT)** holds for every text of §18: role words and placeholders only; the records name the reviewer
+  account's address and the organisation's number (M23).
+- **M27 and T17.** This branch starts from `f2ef994`, whose history holds no address (486 for pull request #117, and
+  the search before the push of amendment 1). T17's pause before the first push holds: the workflow pauses, the
+  orchestrator runs check 486's two searches on the maintainer's behalf, and the agent pushes only after they find
+  nothing; before every later push the agent runs its own search.
+- **Open point (Q13), for the maintainer at the approval pause:** check 488 asks to record which role gave the read
+  of the billing account's policy, and the observations do not say it. If the read worked with the reviewer account's
+  organisation roles, 488's record ends "The reviewer account's organisation roles gave the read; *Billing Account
+  Viewer* was not granted."; if the super admin granted *Billing Account Viewer*, 488's record names it and stays ◩
+  with the remainder "the role's permissions and `testIamPermissions` on the billing account". Without an answer, the
+  record ends "Which role gave the read is not recorded." and stays ✅, as the brief records 488 as passed.
+
+### 18.11 Facts not verified from here
+
+| # | Fact | Verified by | If it does not hold |
+|---|---|---|---|
+| Q9 | The plan of step 2 of §18.7 counts 0 to add, 2 to change, 2 to destroy | 489 | answer *no* and report |
+| Q10 | *Logs Configuration Writer* at the organisation lets the super admin delete the organisation's sink | step 1 of §18.7 | the role that `gcloud`'s 403 names replaces it for that step |
+| Q11 | The reviewer account's organisation roles read the organisation's Admin Activity audit log (text 5 and 13 of §18.5) | observed on 2026-12-29 with the reviewer's token (`entries:list`, §18.1) | — |
+
+### 18.12 Responses to the brief's proposals
+
+| Proposal | Decision |
+|---|---|
+| Everything the sinks brought in goes, `playSigningChecker` back to 24 unless a remaining read needs it | Taken as T25 (§18.2, §18.4); no remaining read needs `logging.sinks.get`. The super admin's temporary *Logs Configuration Writer* of the setup goes too: only the sink needed it. |
+| The order of the upstream removal | Taken as T29 (§18.7), with the reasons. |
+| TESTS.md: 479's organisation part and 487 withdrawn, new checks for the removal, the records of 479, 487, 488 and 478 | Taken as T28 (§18.6): 479 narrowed to the project (✅), 487 ✗ and withdrawn, one new check 489, 475's remainder reduced to the old billing account; 474 and 481 lose their notes on the sink. |
+| FORKING.md if it mentions them | It does not; no change. |
