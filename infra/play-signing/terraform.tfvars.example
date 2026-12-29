@@ -12,5 +12,3 @@ github_repository_id = "123456789"
 alert_email             = "alerts@example.com"
 organization_domain     = "example.com"
 reviewer_token_creators = ["user:owner@example.com"]
-# The writer identity that the organisation's log sink shows; empty until the sink exists.
-org_log_sink_writer     = ""

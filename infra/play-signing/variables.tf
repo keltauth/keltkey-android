@@ -162,14 +162,3 @@ variable "reviewer_token_creators" {
     error_message = "reviewer_token_creators must hold at least one user: member whose address is in organization_domain, for example user:owner@example.com."
   }
 }
-
-variable "org_log_sink_writer" {
-  type        = string
-  default     = ""
-  description = "The writer identity of the organisation's log sink; empty until the sink exists."
-
-  validation {
-    condition     = var.org_log_sink_writer == "" || can(regex("^serviceAccount:[a-z0-9-]+@gcp-sa-logging\\.iam\\.gserviceaccount\\.com$", var.org_log_sink_writer))
-    error_message = "org_log_sink_writer must be empty or the writer identity of the organisation's log sink, serviceAccount:…@gcp-sa-logging.iam.gserviceaccount.com."
-  }
-}
