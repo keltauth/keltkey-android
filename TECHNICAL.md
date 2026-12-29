@@ -493,8 +493,8 @@ Cloud HSM (Cloud KMS, protection level HSM).
 - **Each signature is in the audit log,** the workflow's and the owner's: *Logging › Logs Explorer* of the project,
   service `cloudkms.googleapis.com`, method `AsymmetricSign`. The configuration turns on the data-access audit logs
   of Cloud KMS. A change of the audit configuration or of the provider's condition is in the Admin Activity audit
-  log, which is always on, and the next `plan` shows it as drift. The alerts mail each signature and each change (see
-  [Alerts](#alerts)).
+  log, which is always on, and the next `plan` shows it as drift. The alerts mail each signature and each change of the
+  project (see [Alerts](#alerts)).
 
 `sign` gets the credentials from `google-github-actions/auth` and runs the repository's action
 `.github/actions/sign-bundle-hsm`. The action first reads the public key of the HSM key's one enabled version through
@@ -549,10 +549,8 @@ key ring with one HSM key (`RSA_SIGN_PKCS1_4096_SHA256`, purpose `ASYMMETRIC_SIG
 check (see [Checking the Google Cloud setup](#checking-the-google-cloud-setup)), the custom roles `playUploadSigner`, bound on the key ring to the signing pool's identity, and
 `playSigningChecker`, bound on the project to the check pool's identity, the data-access audit logs of Cloud KMS, the
 reviewer's service account `play-signing-reviewer` with four predefined read roles and without a key (see [Reviewer
-access](#reviewer-access)), an e-mail notification channel with three alert policies (see [Alerts](#alerts)), and,
-when the project lies in an organisation, the log sink `play-signing-org-entries`, which stores the entries that the
-organisation routes into the project in the project's bucket `_Default` (see [The organisation](#the-organisation)). It
-creates no other service account. Its state lies in the bucket from the first `apply` on.
+access](#reviewer-access)), and an e-mail notification channel with three alert policies (see [Alerts](#alerts)). It creates no other service
+account. Its state lies in the bucket from the first `apply` on.
 
 1. **Create the project in the organisation and link billing.** *(organisation)* After step 1 of [The
    organisation](#the-organisation): in the Google Cloud console, signed in as the owner account, create the project under the organisation and link the
@@ -572,9 +570,8 @@ creates no other service account. Its state lies in the bucket from the first `a
    (without an organisation, the domain of the owner's account); `reviewer_token_creators`, the members that may
    create tokens for the reviewer's account, as `user:` members of `organization_domain`, for example
    `["user:‹owner account›"]` (it stays in this file, the state and the repository secret of step 8 only).
-   `org_log_sink_writer` stays empty until the organisation's log sink exists. `key_ring` (`play-signing`), `key` (`upload`), `pool_id`
-   (`play-signing`), `provider_id` (`github-actions`), `check_pool_id` (`github-check`) and `check_provider_id`
-   (`github-actions`) have defaults.
+   `key_ring` (`play-signing`), `key` (`upload`), `pool_id` (`play-signing`), `provider_id` (`github-actions`),
+   `check_pool_id` (`github-check`) and `check_provider_id` (`github-actions`) have defaults.
 4. **The bootstrap.** The state bucket has to exist before the state can be kept there, so three things are done by
    hand once; the first `apply` then imports them and manages them from then on. With the owner account:
 
@@ -667,8 +664,7 @@ creates no other service account. Its state lies in the bucket from the first `a
 8. **Optional: the check.** Set the repository variables (*Settings › Secrets and variables › Actions ›
    Variables*) `PLAY_SIGNING_CHECK_PROVIDER`, `PLAY_SIGNING_STATE_BUCKET` and `PLAY_SIGNING_ORGANIZATION_DOMAIN`
    from the outputs `check_workload_identity_provider`, `state_bucket` and `organization_domain`;
-   `PLAY_SIGNING_ORGANIZATION` to `‹org_id›` *(organisation)*; and, once the organisation's log sink exists,
-   `PLAY_SIGNING_ORG_LOG_SINK_WRITER` from the output `org_log_sink_writer` *(organisation)*. Set the repository
+   and `PLAY_SIGNING_ORGANIZATION` to `‹org_id›` *(organisation)*. Set the repository
    secrets (*Settings › Secrets and variables › Actions › Secrets*) `PLAY_SIGNING_ALERT_EMAIL` to the value of
    `alert_email` and `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS` to the value of `reviewer_token_creators` as a JSON list
    on one line, for example `["user:‹owner account›"]`. They are secrets because GitHub masks a secret's value in
@@ -714,12 +710,13 @@ security keys or passkeys. The Google account that owns the Play developer accou
   it is needed.
 - **No service-account keys.** The organisation policies `iam.disableServiceAccountKeyCreation` and
   `iam.disableServiceAccountKeyUpload` are enforced.
-- **Changes of the organisation are alerted.** The organisation's log sink `play-signing-org-activity` routes the
-  organisation's Admin Activity audit log into the project as a whole, and the project decides where routed entries
-  are stored: its log sink `play-signing-org-entries`, which the configuration creates, stores every entry with a log
-  name `organizations/‹org_id›/logs/…` in the project's bucket `_Default`, where the alert *Change in the Play signing
-  project* sees it. Without that sink the project stores none of them: neither its sink `_Required` nor its sink
-  `_Default` takes them.
+- **Changes of the organisation are not alerted.** The alerts watch the project's audit logs. The organisation's
+  changes are in its own Admin Activity audit log, which a reviewer token reads (see [Reviewer
+  access](#reviewer-access)): `gcloud logging read 'log_id("cloudaudit.googleapis.com/activity")'
+  --organization=‹org_id› --access-token-file=‹file›`. A right on the key that the organisation grants shows when it
+  is used: each signature and each refused attempt outside the signing workflow mails *Play upload key used outside
+  the signing workflow*. A change of the project, including the IAM policies of its key ring and its key, mails
+  *Change in the Play signing project*.
 
 The super admin's steps *(organisation)*, once, in this order (`‹org_id›` is the number `gcloud organizations list`
 prints):
@@ -731,19 +728,12 @@ prints):
 1. **The billing account.** *Billing › Create account* in the Cloud console, in the organisation. Then
    `gcloud billing accounts add-iam-policy-binding ‹billing_account› --member=user:‹owner account› --role=roles/billing.user`.
 2. **The project,** by the owner account: step 1 of the one-time setup, or the move.
-3. **Temporary roles** for the next steps: `gcloud organizations add-iam-policy-binding ‹org_id›
-   --member=user:‹super admin› --role=roles/orgpolicy.policyAdmin`, and the same with
-   `--role=roles/logging.configWriter`.
+3. **A temporary role** for the next step: `gcloud organizations add-iam-policy-binding ‹org_id›
+   --member=user:‹super admin› --role=roles/orgpolicy.policyAdmin`.
 4. **No service-account keys.** `gcloud org-policies describe iam.disableServiceAccountKeyCreation
    --organization=‹org_id› --effective`, and the same for `iam.disableServiceAccountKeyUpload`. For each that does
    not show `enforce: true`: `gcloud resource-manager org-policies enable-enforce ‹constraint› --organization=‹org_id›`.
-5. **The log sink.** `gcloud logging sinks create play-signing-org-activity
-   logging.googleapis.com/projects/‹project_id› --organization=‹org_id›
-   --log-filter='log_id("cloudaudit.googleapis.com/activity")'`. It prints the sink's writer identity,
-   `serviceAccount:…@gcp-sa-logging.iam.gserviceaccount.com`; the owner account writes it into
-   `org_log_sink_writer` and runs `apply`, which lets the sink write into the project. The project's sink
-   `play-signing-org-entries` exists from the first `apply` after the project lies in the organisation.
-6. **The reviewer's organisation roles,** once the first `apply` has created the account:
+5. **The reviewer's organisation roles,** once the first `apply` has created the account:
    `gcloud organizations add-iam-policy-binding ‹org_id›
    --member=serviceAccount:play-signing-reviewer@‹project_id›.iam.gserviceaccount.com --role=roles/iam.securityReviewer`,
    and the same with `--role=roles/orgpolicy.policyViewer`. Then the owner account (a token creator, see [Reviewer
@@ -753,26 +743,16 @@ prints):
    --member=serviceAccount:play-signing-reviewer@‹project_id›.iam.gserviceaccount.com --role=roles/billing.viewer`.
    *Billing Account Viewer* only reads, but it shows the billing account's costs, transactions and budgets too. This
    change of the billing account sends no mail: it is written to the billing account's own audit log.
-7. **No creator roles for the domain,** once the project is in the organisation:
+6. **No creator roles for the domain,** once the project is in the organisation:
    `gcloud organizations remove-iam-policy-binding ‹org_id› --member=domain:‹domain› --role=roles/resourcemanager.projectCreator`,
    and the same with `--role=roles/billing.creator`. If `gcloud` answers that the binding is not found, the domain
    never held that role; continue.
-8. **The temporary roles removed:** the commands of step 3 with `remove-iam-policy-binding`, and, if it was granted
+7. **The temporary roles removed:** the command of step 3 with `remove-iam-policy-binding`, and, if it was granted
    during a move, the same for `--member=user:‹owner account› --role=roles/resourcemanager.projectCreator`.
 
-For a new project: steps 0–2, then the one-time setup up to its first `apply`, then steps 3–8, with the `apply` of
-step 5.
+For a new project: steps 0–2, then the one-time setup up to its first `apply`, then steps 3–7.
 
-From step 5 on, each of these steps sends a mail of *Change in the Play signing project*.
-
-**A setup without the project's sink.** If `tofu plan` shows `google_logging_project_sink.org_entries[0]` to be
-created, the organisation's changes reach no alert yet. The owner account applies the change from its branch before
-the merge, as step 4 of the one-time setup says: read the diff, `init`, `plan`, read the plan, `apply`. Then the super
-admin makes the change of step 9 of [Moving a project into an organisation](#moving-a-project-into-an-organisation),
-only that change, and waits for its mail *Change in the Play signing project* (within 15 minutes). Then the owner
-account runs `gcloud logging read 'logName=~"^organizations/‹org_id›/logs/"' --project ‹project_id› --bucket=_Default
---location=global --view=_AllLogs --freshness=1h`; it shows the entries. If no mail arrives, stop and report: the alert
-does not see the organisation's changes. Otherwise merge the change and start `check-play-signing` on `main`.
+Steps 0, 1 and 3–7 send no mail: they change the organisation or its billing account, not the project.
 
 #### Moving a project into an organisation
 
@@ -792,16 +772,10 @@ created the project):
    ‹project_id› --format='value(parent)'` then shows the organisation.
 7. **(owner account)** The new variables into `terraform.tfvars` (step 3 of the one-time setup), then `init`,
    `plan`, `apply`.
-8. **(super admin, then owner account)** Steps 3–5 of [The organisation](#the-organisation); then the owner
-   account sets `org_log_sink_writer` and runs `apply`.
-9. **(super admin)** Make a change of the organisation:
-   `gcloud organizations add-iam-policy-binding ‹org_id› --member=user:‹owner account› --role=roles/browser`, then
-   the same with `remove-iam-policy-binding`. Once it has sent a mail *Change in the Play signing project* (within
-   15 minutes), steps 6–8 of [The organisation](#the-organisation). If no such mail arrives, stop here: the alert
-   does not see the organisation's changes.
-10. Set the repository variables and secrets (step 8 of the one-time setup), merge the change and start
-    `check-play-signing` on `main`.
-11. **(personal account)** *Billing › Account management* of the old billing account: *Close billing account*,
+8. **(super admin; in step 5 also the owner account)** Steps 3–7 of [The organisation](#the-organisation).
+9. Set the repository variables and secrets (step 8 of the one-time setup), merge the change and start
+   `check-play-signing` on `main`.
+10. **(personal account)** *Billing › Account management* of the old billing account: *Close billing account*,
     once it lists no project.
 
 #### Alerts
@@ -814,7 +788,7 @@ policy; further matches in that time are in the incident and the audit log.
 |---|---|
 | *Play upload key used by the signing workflow* | `AsymmetricSign` by the signing pool's identity: a release or certificate run of `prepare-play-hsm`. A mail you did not expect means a run you did not approve. |
 | *Play upload key used outside the signing workflow* | `AsymmetricSign` by any other principal: the owner, the super admin after granting itself a role, or anyone else, also when it was refused. The entry's status tells them apart: a status code other than 0, for example 7 (`PERMISSION_DENIED`), signed nothing; without one, the key signed, and a signature you did not make is a misuse: request an upload key reset in Play Console. |
-| *Change in the Play signing project* | Any entry of the Admin Activity audit log of the project or, through the organisation's log sink, of the organisation: a change of an IAM policy, the audit configuration, a pool or provider, a role, a key or key version, a service account, an alert policy or the channel, a log sink, an organisation policy, or the project's place. An `apply` that changes something sends one too. |
+| *Change in the Play signing project* | Any entry of the Admin Activity audit log of the project: a change of an IAM policy (also the key ring's and the key's), the audit configuration, a pool or provider, a role, a key or key version, a service account, an alert policy or the channel, a log sink, or the project's place. An `apply` that changes something sends one too. Changes of the organisation are not alerted (see [The organisation](#the-organisation)). |
 
 The address is the variable `alert_email`, which lies only in `terraform.tfvars`, the state and the repository
 secret `PLAY_SIGNING_ALERT_EMAIL`. It is `sensitive`, so `plan` shows it as `(sensitive value)`; this hides it only
@@ -842,7 +816,7 @@ accounts of the organisation, can create its access tokens, and each token is va
 | organisation | *Organization Policy Viewer* (`roles/orgpolicy.policyViewer`) | the organisation policies |
 | billing account (only if the organisation's roles do not suffice) | *Billing Account Viewer* (`roles/billing.viewer`) | the billing account's IAM policy; also its costs, transactions, budgets and prices |
 
-The project roles include `resourcemanager.projects.get`, which also shows the project's billing link.
+The project roles include `resourcemanager.projects.get`, which also shows the project's billing link. With its organisation roles the reviewer also reads the organisation's Admin Activity audit log, which holds the organisation's changes.
 
 **A token,** signed in as a token creator:
 
@@ -873,22 +847,19 @@ setup* gets, for `tofu plan`.
 only from `main`; a run on another branch fails at *Check the settings* and requests no token. Set the repository
 variables and secrets first (step 8 of the one-time setup): `PLAY_SIGNING_CHECK_PROVIDER` (output
 `check_workload_identity_provider`), `PLAY_SIGNING_STATE_BUCKET` (output `state_bucket`) and
-`PLAY_SIGNING_ORGANIZATION_DOMAIN` (output `organization_domain`); with an organisation also
-`PLAY_SIGNING_ORGANIZATION` and, once the organisation's log sink exists, `PLAY_SIGNING_ORG_LOG_SINK_WRITER` (output
-`org_log_sink_writer`); and the secrets `PLAY_SIGNING_ALERT_EMAIL` and `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS`. The check also reads
+`PLAY_SIGNING_ORGANIZATION_DOMAIN` (output `organization_domain`); with an organisation also `PLAY_SIGNING_ORGANIZATION`; and the secrets `PLAY_SIGNING_ALERT_EMAIL` and `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS`. The check also reads
 `PLAY_UPLOAD_HSM_PROVIDER`, `PLAY_UPLOAD_HSM_KEY_RING` and `PLAY_UPLOAD_HSM_KEY`. Do not start it while an `apply` runs:
 it can show changes that the `apply` is making; start it again afterwards.
 
 **What it does.** The job `check` asks GitHub for an OIDC token. Google exchanges it through the pool `github-check`
 only when the repository id matches and the token's workflow is `check-play-signing.yml` on `main` of this repository.
-The federated identity has the custom role `playSigningChecker` on the project and nothing else: 25 read permissions (`resourcemanager.projects.get`, `resourcemanager.projects.getIamPolicy`,
+The federated identity has the custom role `playSigningChecker` on the project and nothing else: 24 read permissions (`resourcemanager.projects.get`, `resourcemanager.projects.getIamPolicy`,
 `serviceusage.services.get`, `serviceusage.services.list`, `storage.buckets.get`, `storage.objects.get`,
 `storage.objects.list`, `cloudkms.keyRings.get`, `cloudkms.keyRings.getIamPolicy`, `cloudkms.cryptoKeys.get`,
 `cloudkms.cryptoKeys.list`, `cloudkms.cryptoKeys.getIamPolicy`, `cloudkms.cryptoKeyVersions.list`, `iam.roles.get`,
 `iam.workloadIdentityPools.get`, `iam.workloadIdentityPools.getAttestationRules`, `iam.workloadIdentityPoolProviders.get`,
 `iam.workloadIdentityPoolProviders.list`, `iam.serviceAccounts.list`, `monitoring.alertPolicies.get`,
-`monitoring.notificationChannels.get`, `iam.serviceAccounts.get`, `iam.serviceAccounts.getIamPolicy`, `iam.serviceAccountKeys.list` and
-`logging.sinks.get`). It can read the state object, so `tofu plan` works; the values of `alert_email` and
+`monitoring.notificationChannels.get`, `iam.serviceAccounts.get`, `iam.serviceAccounts.getIamPolicy` and `iam.serviceAccountKeys.list`). It can read the state object, so `tofu plan` works; the values of `alert_email` and
 `reviewer_token_creators` come from the two secrets, which GitHub masks in the log, and the plan shows them as
 `(sensitive value)`; the plan runs with `-lock=false` and
 the check never runs `apply`. Every row below runs, whatever another row returned, so one run lists every reason.
@@ -902,7 +873,7 @@ the check never runs `apply`. Every row below runs, whatever another row returne
 | The keys of the key ring | The key ring holds exactly the one key. |
 | The key ring's policy | Exactly one binding: `playUploadSigner` for the signing pool's identity, without a condition. |
 | The key's policy | The key has no binding of its own. |
-| The project's policy | Roles go only to the owner (a user account of the organisation's domain), to Google's service agents of the project (`service-‹number›@gcp-sa-cloudkms.iam.gserviceaccount.com` with `roles/cloudkms.serviceAgent`, `‹number›@cloudservices.gserviceaccount.com` with `roles/editor`, `service-‹number›@gcp-sa-monitoring-notification.iam.gserviceaccount.com` with `roles/monitoring.notificationServiceAgent` and `service-‹number›@gcp-sa-logging.iam.gserviceaccount.com` with `roles/logging.serviceAgent`, each may be absent), to the check pool's identity with `playSigningChecker`, to the reviewer's account with exactly its four roles and to at most one log sink writer with `roles/logging.logWriter`; no binding has a condition; Cloud KMS logs `DATA_READ` and `DATA_WRITE` without exempted members. |
+| The project's policy | Roles go only to the owner (a user account of the organisation's domain), to Google's service agents of the project (`service-‹number›@gcp-sa-cloudkms.iam.gserviceaccount.com` with `roles/cloudkms.serviceAgent`, `‹number›@cloudservices.gserviceaccount.com` with `roles/editor`, `service-‹number›@gcp-sa-monitoring-notification.iam.gserviceaccount.com` with `roles/monitoring.notificationServiceAgent` and `service-‹number›@gcp-sa-logging.iam.gserviceaccount.com` with `roles/logging.serviceAgent`, each may be absent), to the check pool's identity with `playSigningChecker`, and to the reviewer's account with exactly its four roles; no binding has a condition; Cloud KMS logs `DATA_READ` and `DATA_WRITE` without exempted members. |
 | Only the reviewer's service account | The project's only service account is `play-signing-reviewer`, enabled and without a user-managed key; its IAM policy grants only `roles/iam.serviceAccountTokenCreator`, without a condition, only to user accounts of the organisation's domain; the plan compares them with `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS`. |
 | The signing pool `play-signing` | The pool is active and holds exactly one provider, `github-actions`, with the expected attribute condition and mapping and no `jwksJson` or `allowedAudiences`. |
 | The check pool `github-check` | The same for the check pool and its provider. |
