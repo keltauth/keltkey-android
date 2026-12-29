@@ -28,7 +28,7 @@ locals {
 
   # The signing pool's principals, as an anchored regular expression with the dots escaped for the Logging query
   # language (play-signing-organisation M14).
-  signing_principal_regex = "^${replace("principal://iam.googleapis.com/projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/${var.pool_id}/", ".", "\\\\.")}"
+  signing_principal_regex = "^${replace("principal://iam.googleapis.com/projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/${var.pool_id}/", ".", "\\.")}"
 }
 
 resource "google_project_service" "api" {
