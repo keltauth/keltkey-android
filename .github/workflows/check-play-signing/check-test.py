@@ -83,6 +83,11 @@ CHECKER_PERMISSIONS = {
     "iam.workloadIdentityPoolProviders.get",
     "iam.workloadIdentityPoolProviders.list",
     "iam.serviceAccounts.list",
+    "monitoring.alertPolicies.get",
+    "monitoring.notificationChannels.get",
+    "iam.serviceAccounts.get",
+    "iam.serviceAccounts.getIamPolicy",
+    "iam.serviceAccountKeys.list",
 }
 
 
@@ -799,8 +804,8 @@ class ConfigurationTest(unittest.TestCase):
     def test_the_checker_role_only_reads(self):
         body = self.block("google_project_iam_custom_role", "checker")
         permissions = re.findall(r'^\s+"([A-Za-z.]+)",$', body, re.M)
-        self.assertEqual(len(permissions), 19)
-        self.assertEqual(len(set(permissions)), 19)
+        self.assertEqual(len(permissions), 24)
+        self.assertEqual(len(set(permissions)), 24)
         self.assertEqual(set(permissions), CHECKER_PERMISSIONS)
         self.assertNotIn("cloudkms.cryptoKeyVersions.useToSign", permissions)
         self.assertIn('role_id = "playSigningChecker"', body)
@@ -809,7 +814,10 @@ class ConfigurationTest(unittest.TestCase):
 
     def test_the_roles_are_bound_only_where_they_should_be(self):
         self.assertEqual(len(re.findall(r'resource "google_kms_key_ring_iam_member"', self.text)), 1)
-        self.assertEqual(len(re.findall(r'resource "google_project_iam_member"', self.text)), 1)
+        self.assertEqual(
+            re.findall(r'resource "google_project_iam_member" "([a-z_]+)"', self.text),
+            ["checker", "reviewer", "org_log_sink_writer"],
+        )
         signing = self.block("google_kms_key_ring_iam_member", "signing")
         self.assertIn("google_project_iam_custom_role.signer.id", signing)
         self.assertIn("google_iam_workload_identity_pool.signing.name", signing)
@@ -818,7 +826,18 @@ class ConfigurationTest(unittest.TestCase):
         self.assertIn("google_project_iam_custom_role.checker.id", checker)
         self.assertEqual(self.text.count("google_iam_workload_identity_pool.check.name"), 1)
         self.assertIn("google_iam_workload_identity_pool.check.name", checker)
-        self.assertNotIn("google_service_account", self.text)
+        accounts = re.findall(r'resource "google_service_account" "([a-z_]+)"', self.text)
+        self.assertEqual(accounts, ["reviewer"])
+        self.assertIn(f'account_id   = "{check.REVIEWER_ACCOUNT_ID}"', self.block("google_service_account", "reviewer"))
+
+    def test_the_reviewer_roles_equal_the_constant(self):
+        found = re.search(r"reviewer_roles = \[(.*?)\]", self.text, re.S).group(1)
+        self.assertEqual(re.findall(r'"([^"]+)"', found), check.REVIEWER_ROLES)
+
+    def test_no_ignore_changes_and_the_address_only_in_the_channel(self):
+        self.assertNotIn("ignore_changes", self.text)
+        self.assertEqual(self.text.count("var.alert_email"), 1)
+        self.assertIn("var.alert_email", self.block("google_monitoring_notification_channel", "email"))
 
 
 if __name__ == "__main__":

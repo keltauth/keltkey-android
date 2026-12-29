@@ -6,3 +6,11 @@ state_bucket_location = "EU"
 # As gh api repos/<owner>/<name> --jq .full_name and --jq .id print them.
 github_repository    = "owner/name"
 github_repository_id = "123456789"
+# The alerts' address and the members that may create tokens for the reviewer's account (both never committed; the
+# check gets them from the repository secrets PLAY_SIGNING_ALERT_EMAIL and PLAY_SIGNING_REVIEWER_TOKEN_CREATORS),
+# and the organisation's domain.
+alert_email             = "alerts@example.com"
+organization_domain     = "example.com"
+reviewer_token_creators = ["user:owner@example.com"]
+# The writer identity that the organisation's log sink shows; empty until the sink exists.
+org_log_sink_writer     = ""

@@ -90,6 +90,16 @@ PROJECT_FORBIDDEN = [
     "serviceusage.services.disable",
 ]
 
+# The reviewer's service account and its four project roles; the test compares them with infra/play-signing/main.tf
+# (play-signing-organisation M8, M11, M26).
+REVIEWER_ACCOUNT_ID = "play-signing-reviewer"
+REVIEWER_ROLES = [
+    "roles/iam.securityReviewer",
+    "roles/cloudkms.viewer",
+    "roles/logging.privateLogViewer",
+    "roles/monitoring.viewer",
+]
+
 PROVIDER_PATTERN = (
     r"projects/([0-9]{1,20})/locations/global/workloadIdentityPools/([a-z0-9-]{4,32})/providers/([a-z0-9-]{4,32})"
 )

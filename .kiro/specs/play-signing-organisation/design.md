@@ -319,7 +319,7 @@ stands for the unescaped prefix; `^‹prefix›` is `local.signing_principal_reg
 
 | Resource | `display_name` | `severity` | Condition `display_name` | Filter |
 |---|---|---|---|---|
-| `sign_workflow` (A) | `Play upload key used by the signing workflow` | `INFO` | `AsymmetricSign by the signing pool` | `log_id("cloudaudit.googleapis.com/data_access") AND protoPayload.serviceName="cloudkms.googleapis.com" AND protoPayload.methodName="AsymmetricSign" AND protoPayload.authenticationInfo.principalSubject=~"^‹prefix›"` |
+| `sign_workflow` (A) | `Play upload key used by the signing workflow` | none (unset; the provider refuses `INFO`) | `AsymmetricSign by the signing pool` | `log_id("cloudaudit.googleapis.com/data_access") AND protoPayload.serviceName="cloudkms.googleapis.com" AND protoPayload.methodName="AsymmetricSign" AND protoPayload.authenticationInfo.principalSubject=~"^‹prefix›"` |
 | `sign_other` (B) | `Play upload key used outside the signing workflow` | `CRITICAL` | `AsymmetricSign by another principal` | the same with `AND NOT protoPayload.authenticationInfo.principalSubject=~"^‹prefix›"` |
 | `change` (C) | `Change in the Play signing project` | `WARNING` | `Admin Activity audit log entry` | `log_id("cloudaudit.googleapis.com/activity")` |
 
