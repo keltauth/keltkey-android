@@ -87,7 +87,7 @@ later change. A MUST or MUST NOT is checked strictly; §12 says how.
 | T25 | **What goes with the sinks** (M40): the variable, the output and the example line `org_log_sink_writer`; the repository variable `PLAY_SIGNING_ORG_LOG_SINK_WRITER`, its `env:` entries and its settings rule; the project's policy's allowance of a log sink writer (such a binding now fails the row like any other service account's role); `logging.sinks.get` in `playSigningChecker` (24 permissions, because no remaining read needs it); the super admin's temporary role *Logs Configuration Writer* of the setup; the matching cases of `check-test.py`. | §18.2, §18.4 |
 | T26 | **Alert C's documentation text** without the organisation (M39). | §18.3 |
 | T27 | **`TECHNICAL.md`** describes only the current state (M41): the texts of §18.5, including that the organisation's changes are not alerted and where they can be read. | §18.5 |
-| T28 | **`TESTS.md`:** the records of 474, 475, 478, 479, 481, 487 and 488, and the new check 489. | §18.6 |
+| T28 | **`TESTS.md`:** the records of 474, 475, 478, 479, 481, 487 and 488, the text of 480, and the new check 489. | §18.6 |
 | T29 | **The upstream removal in the pull request's description**, in an order in which no step fails. | §18.7 |
 
 ### Decisions of earlier specs this spec keeps
@@ -892,7 +892,7 @@ check 486 the status line "*Not run yet (by the maintainer, before the first pus
 ### 10.1 check-test.py (unit)
 
 *(Amendment 2, §18.9: the `ORG_LOG_SINK_WRITER` and `TF_VAR_org_log_sink_writer` cases and the sink writers of
-*project policy* are removed.)*
+the project-policy case are removed.)*
 
 New and changed cases, with the fake HTTP function of today:
 - *settings*: `ORGANIZATION` empty accepted; `123` accepted; `org-1` refused with the message of §7.2.
@@ -1638,7 +1638,7 @@ them.
 - 479 ✅: the text becomes "**Alert C** — an `apply` that changes the project sends a mail *Change in the Play signing project* within 15 minutes." and the status line "*Passed on 2026-12-29 (the maintainer's mails): alert C mailed the project's `SetIamPolicy`, `UpdateRole` and `CreateSink` by the owner account. The organisation part of this check (a change of the organisation mails alert C) is withdrawn: log-based alerts do not evaluate entries of an organisation, even when a sink routes them into the project (check 487).*"
 - 481 ✅: the status line loses "(Since the project's sink the role has 25 permissions; check 487.)". The text's "24 permissions" holds again.
 - 487 ✗: the status line becomes "*Run on 2026-12-29 (read with the reviewer's token, and the maintainer's mails): after the `apply` at 14:37 UTC, the organisation's `SetIamPolicy` entries of 14:58:48 UTC and 16:29:13 UTC were stored in the project's bucket `_Default` within two seconds, with the log name `organizations/107731719982/logs/cloudaudit.googleapis.com%2Factivity` and `resource.type` `organization`; alert C opened no incident for either, and no mail came. Google's troubleshooting documentation for log-based alerts: they do not support entries of non-project parent resources such as organisations, even when a sink routes them into a project.* *(Withdrawn by play-signing-organisation, amendment 2: the organisation's changes are not alerted, and neither sink exists any more; check 489. Its step numbers and its count of 25 permissions refer to `TECHNICAL.md` before this withdrawal.)*" ✗ because the check was exercised, its alert part behaves differently, and the maintainer accepted that (M38).
-- 488 ✅: the status line becomes "*Passed on 2026-12-29 (read with the reviewer's token): the billing account's IAM policy grants *Billing Account Administrator* and *Billing Account User* only to accounts of the organisation's domain; the personal account holds no role.*" followed by the sentence on the role, as the open point of §18.10 settles it.
+- 488 ✅: the status line becomes "*Passed on 2026-12-29 (read with the reviewer's token): the billing account's IAM policy grants *Billing Account Administrator* and *Billing Account User* only to accounts of the organisation's domain; the personal account holds no role. The reviewer account's organisation roles gave the read; *Billing Account Viewer* was not granted.*"
 - 480: the text's "the repository variables `PLAY_SIGNING_ORGANIZATION`, `PLAY_SIGNING_ORGANIZATION_DOMAIN` and `PLAY_SIGNING_ORG_LOG_SINK_WRITER`" becomes "the repository variables `PLAY_SIGNING_ORGANIZATION` and `PLAY_SIGNING_ORGANIZATION_DOMAIN`"; the status line stays.
 - 473, 476, 477, 482–486: unchanged.
 
@@ -1721,12 +1721,11 @@ comes before the merge so that no step is left after it. The entries of the orga
   the search before the push of amendment 1). T17's pause before the first push holds: the workflow pauses, the
   orchestrator runs check 486's two searches on the maintainer's behalf, and the agent pushes only after they find
   nothing; before every later push the agent runs its own search.
-- **Open point (Q13), for the maintainer at the approval pause:** check 488 asks to record which role gave the read
-  of the billing account's policy, and the observations do not say it. If the read worked with the reviewer account's
-  organisation roles, 488's record ends "The reviewer account's organisation roles gave the read; *Billing Account
-  Viewer* was not granted."; if the super admin granted *Billing Account Viewer*, 488's record names it and stays ◩
-  with the remainder "the role's permissions and `testIamPermissions` on the billing account". Without an answer, the
-  record ends "Which role gave the read is not recorded." and stays ✅, as the brief records 488 as passed.
+- **Q13 (settled, 2026-12-29):** the orchestrator's reading of the billing account's IAM policy, recorded in the
+  brief: the policy holds only *Billing Account Administrator* and *Billing Account User*, both for accounts of the
+  organisation's domain, and no binding for the reviewer account, so the reviewer account's organisation roles gave
+  the read and *Billing Account Viewer* was not granted (not a maintainer statement). 488's record of §18.6 ends with
+  that sentence and stays ✅.
 
 ### 18.11 Facts not verified from here
 
@@ -1764,7 +1763,16 @@ comes before the merge so that no step is left after it. The entries of the orga
 
 | # | Finding | Response |
 |---|---|---|
-| 1 | Acceptance criterion 1 still requires the sink-writer cases of §10.1 | Addressed: criterion 1 names §10.1's cases "as §17.10 and §18.9 amend them"; §10.1 has a note that §18.9 removes the `ORG_LOG_SINK_WRITER` and `TF_VAR_org_log_sink_writer` cases and the sink writers of *project policy*. |
+| 1 | Acceptance criterion 1 still requires the sink-writer cases of §10.1 | Addressed: criterion 1 names §10.1's cases "as §17.10 and §18.9 amend them"; §10.1 has a note that §18.9 removes the `ORG_LOG_SINK_WRITER` and `TF_VAR_org_log_sink_writer` cases and the sink writers of the project-policy case. |
 | 2 | Criterion 20 says "a fourth `google_project_iam_member`" | Addressed: "a `google_project_iam_member` resource other than `checker` and `reviewer`". |
 | 3 | Text 9 of §18.5 also covers step 2, which mails alert C in a move | Addressed: "Steps 0, 1 and 3–7 send no mail: they change the organisation or its billing account, not the project." |
 | 4 | Withdrawn check 487 points to a renumbered step and to 25 permissions | Addressed: 487's new status line adds "Its step numbers and its count of 25 permissions refer to `TECHNICAL.md` before this withdrawal." |
+
+### 18.15 Responses to the spec review of amendment 2, round 3
+
+| # | Finding | Response |
+|---|---|---|
+| 1 | Q13 is still an open point, but the brief's later answer settles it | Addressed: §18.6 states 488's full status line, ending "The reviewer account's organisation roles gave the read; *Billing Account Viewer* was not granted." (✅); §18.10 replaces the open point with a settled note attributed to the orchestrator's reading of the policy; Requirement 8 item 7's 488 bullet adds the sentence. |
+| 2 | T28 does not list check 480 | Addressed: "the records of 474, 475, 478, 479, 481, 487 and 488, the text of 480, and the new check 489". |
+| 3 | The amendment note of §10.1 nests italics | Addressed: "the sink writers of the project-policy case" (also in §18.14's row 1). |
+| 4 | Requirement 7's heading says "withdrawn" | Addressed: "(amendment 1; partly withdrawn by amendment 2)". |

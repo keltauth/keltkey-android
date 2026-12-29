@@ -171,7 +171,7 @@ and by placeholders such as `‹owner account›` (M25).
    the branch as it will be pushed and reported that they find nothing; before every later push, the agent runs its
    own search (design T17).
 
-## Requirement 7: The organisation's entries reach alert C (amendment 1; withdrawn by amendment 2)
+## Requirement 7: The organisation's entries reach alert C (amendment 1; partly withdrawn by amendment 2)
 
 Items 1, 2, 4, 5 and 7 are withdrawn by M38 and M40 (Requirement 8); item 3 holds; item 6 holds as recorded, with the
 changes of Requirement 8 item 7.
@@ -258,7 +258,8 @@ changes of Requirement 8 item 7.
      organisation entries).
    - 487: withdrawn, with the observation (the entries arrived in `_Default`; no incident; Google's documentation).
    - 488: passed (the billing account's policy grants *Billing Account Administrator* and *Billing Account User* only
-     to accounts of the organisation's domain; the personal account holds no role); 475 keeps only the closing of the
+     to accounts of the organisation's domain; the personal account holds no role; the reviewer account's organisation roles gave the read, *Billing
+     Account Viewer* was not granted); 475 keeps only the closing of the
      old billing account as its remainder.
    - 478: alert B's text of amendment 1 is in place (read with the reviewer's token after the `apply` of amendment 1).
    - 474 and 481 lose their notes on the project's sink.
