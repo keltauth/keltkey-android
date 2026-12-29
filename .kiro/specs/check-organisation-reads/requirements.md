@@ -43,8 +43,8 @@ everything else is a proposal (T1–T4). No point is open.
    allow-listed roles holds `cloudkms.cryptoKeyVersions.useToSign`), and in the project exactly the signing pool
    and the project's single owner. The expected owner comes from the project's policy, not from a secret or the
    code.
-5. (M10, MAY) Without `PLAY_SIGNING_ORGANIZATION` the new rows and the organisation part of the own-rights row
-   show "skipped, no organisation" and do not fail the run. An organisation that cannot be read fails the row, and
+5. (M10, MAY) Without `PLAY_SIGNING_ORGANIZATION` the two new rows show "skipped, no organisation", the own-rights
+   row's detail says the organisation was skipped, and the run does not fail. An organisation that cannot be read fails the row, and
    the reason names the missing permission where the call needs one.
 6. (play-signing-organisation M25, MUST NOT, kept) No row, log line or summary shows an address of a person; the
    rows report counts and member types.
@@ -80,7 +80,8 @@ everything else is a proposal (T1–T4). No point is open.
 4. `git diff --stat main...` changes no file under `infra/`, `.github/actions/` or a merged spec, and under
    `.github/workflows/tests/` only `changes.sh`.
 5. `TECHNICAL.md` lists the three permissions of `playSigningOrganizationChecker` and the super admin's steps of
-   design §4 with placeholders only, and the schedule as design §7 says; neither `TECHNICAL.md` nor the workflow's
+   design §4 with placeholders only, the schedule as design §7 says, and *What the log shows* names the organisation's policy and the exposure of
+   design §7; neither `TECHNICAL.md` nor the workflow's
    comments say that the check runs by hand only or that nothing else is notified.
 6. The lines that `git diff main...` adds contain no real address of the organisation and not the alert address
    (M25); `TESTS.md`'s added lines hold no `actions/runs/`, no `run #` and no number of ten or more digits.

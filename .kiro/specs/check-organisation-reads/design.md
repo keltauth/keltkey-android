@@ -13,7 +13,7 @@ specs are qualified with their spec folder name; so is the first citation in a c
 The maintainer gave M1 ("Two is it then") and M6 in the workflow's chat, M2–M5 and M7–M10 as answers to the
 orchestrator's questions (2026-12-29: "1 a", "yes please", "4 agreed", "5 … these should be checked", "6 agreed",
 "7 Saturday 04:38 UTC, so I have time over the weekend to analyze security issues", "8 agreed", "yes please"), and
-the correction of M10 and M11 on the spec review (2026-12-30).
+the correction of M10 and M11 on the spec review (2026-12-29).
 
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
@@ -107,14 +107,16 @@ empty `rules` counts as not enforced. Reason: "iam.disableServiceAccountKeyUploa
   the difference.
 
 **No organisation** (`PLAY_SIGNING_ORGANIZATION` empty): the two rows show `➖` and "skipped, no organisation",
-and the own-rights row asks only the project's resources and says so in its detail. A skipped row is not failed;
+and the own-rights row asks only the project's resources; its detail is "no right to sign or change; the
+organisation skipped, no organisation". A skipped row is not failed;
 the heading counts only failed rows.
 
 **Failures.** An HTTP 403 of a call of §2 that needs a permission makes the row's reason the call, the status and
 "the check's identity lacks ‹permission› at the organisation: the super admin's steps in TECHNICAL.md, Checking
 the Google Cloud setup" with that permission. A 403 or any other failure of the organisation's
 `testIamPermissions`, and any other failure of the other calls, gives the existing `ApiError` reason, without a
-permission. Nothing is retried.
+permission. Nothing is retried. `ApiError` gets an attribute `status`: the HTTP status, or `None` for a network
+or JSON failure; a row turns a 403 into the permission reason by `error.status == 403`, not by parsing the message.
 
 ## 4. The super admin's steps
 
@@ -123,6 +125,8 @@ organisation):
 
 1. `gcloud organizations add-iam-policy-binding ‹org_id› --member=user:‹super admin› --role=roles/iam.organizationRoleAdmin`
 2. `gcloud iam roles create playSigningOrganizationChecker --organization=‹org_id› --title="Play signing organization checker" --stage=GA --permissions=resourcemanager.organizations.getIamPolicy,orgpolicy.policy.get,iam.roles.get`
+   If it is refused with `PERMISSION_DENIED` right after step 1, wait two minutes and run it again (step 1's role
+   takes time to take effect).
 3. `gcloud organizations add-iam-policy-binding ‹org_id› --member=principalSet://iam.googleapis.com/projects/‹project_number›/locations/global/workloadIdentityPools/github-check/attribute.repository_id/‹repository_id› --role=organizations/‹org_id›/roles/playSigningOrganizationChecker`
 4. The forbidden list is valid at the organisation (no permission needed):
    ```sh
@@ -139,8 +143,8 @@ hand on `main` (check 491).
 
 ## 5. The workflow (T3)
 
-`on:` gets `schedule: - cron: "38 4 * * 6"` next to `workflow_dispatch`. The job `check` gets the condition
-`github.event_name != 'schedule' || vars.PLAY_SIGNING_CHECK_PROVIDER != ''`: a scheduled run where the check is
+`on:` gets `schedule: - cron: "38 4 * * 6"` next to `workflow_dispatch`. The job `check` gets the line
+`if: ${{ github.event_name != 'schedule' || vars.PLAY_SIGNING_CHECK_PROVIDER != '' }}`, spelled exactly so: a scheduled run where the check is
 not set up shows the job as skipped, requests no token and is not a failure (M7). A scheduled run is on `main`,
 so *Check the settings* and the pool's condition accept it; it needs no input. The header comment says it runs by
 hand and every Saturday, and that a failure is the failed run, which GitHub mails to the account that last changed
@@ -172,7 +176,9 @@ Unit tests with the replaced `http` function, as today:
 - a 403 on each organisation call that needs a permission fails only its row and names the permission; a 403 of
   the organisation's `testIamPermissions` gives the `ApiError` reason; the other rows run;
 - every new call uses its documented method (§2);
-- the workflow file: `on:` is exactly `workflow_dispatch` and the one cron, and the job's condition is §5's.
+- the workflow file, read as text (the standard library has no YAML parser): the lines from `on:` up to the next
+  top-level key are exactly `on:`, `  workflow_dispatch:`, `  schedule:`, `    - cron: "38 4 * * 6"`, and the job
+  `check` holds §5's `if:` line.
 
 `tests/changes.sh` has no test of its own; AC7 is shown by running it on the diffs.
 
@@ -187,7 +193,11 @@ account, the maintainer disables and enables the workflow under *Actions › che
 failed workflows on under *Settings › Notifications › Actions*, and repeats this after the 60-day disable or after
 another account changes the schedule. "Nothing else is notified" is replaced. *The organisation*: the check's role
 among the organisation's roles. The workflows paragraph: "started by hand" becomes "by hand and weekly", and the
-`check-play-signing` test job also runs when `check-play-signing.yml` changed. Current state only.
+`check-play-signing` test job also runs when `check-play-signing.yml` changed. *What the log shows*: "the roles of
+the project's and the organisation's policies and the e-mail addresses of service accounts", and the sentence "The
+check's identity can read the organisation's IAM policy, which names the super admin, as it can read the project's,
+which names the owner. The check prints neither. A changed `check.py` on `main` could print them, which is
+information, not a right to change anything." Current state only.
 
 ## 8. Checks (T4)
 
@@ -217,3 +227,13 @@ among the organisation's roles. The workflows paragraph: "started by hand" becom
 9. §2 names the after-merge change and the super admin's update steps.
 10. The fallback names the `x-goog-user-project` header.
 - Process: M2–M5 and M7–M10 confirmed by the maintainer; the decision log cites his answers.
+
+## Responses to the spec review (round 2)
+
+1. MEDIUM, exposure: §7 updates *What the log shows* and adds the exposure sentence; AC5 extended. Recorded as a
+   fact of the design (T4), not as a maintainer decision.
+2. `ApiError.status`: added to §3 *Failures*.
+3. Workflow file: §6 reads it as text and fixes the lines; §5 fixes the `if:` spelling with `${{ }}`.
+4. Propagation: §4 step 2 says to wait two minutes and repeat.
+5. No organisation: §3 gives the own-rights detail; R2.5 aligned.
+6. Date: 2026-12-29.
