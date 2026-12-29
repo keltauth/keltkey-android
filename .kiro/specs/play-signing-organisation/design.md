@@ -327,15 +327,18 @@ pool's principals: `principal://iam.googleapis.com/projects/‹number›/locatio
 
 ```hcl
 locals {
-  signing_principal_regex = "^${replace("principal://iam.googleapis.com/projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/${var.pool_id}/", ".", "\\\\.")}"
+  signing_principal_regex = "^${replace("principal://iam.googleapis.com/projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/${var.pool_id}/", ".", "\\.")}"
 }
 ```
 
 The filters' fragment is written in HCL as
 `protoPayload.authenticationInfo.principalSubject=~\"${local.signing_principal_regex}\"`. The filter text that
-reaches the Monitoring API then holds `\\.` for each dot (for example
-`principalSubject=~"^principal://iam\\.googleapis\\.com/projects/‹number›/locations/global/workloadIdentityPools/play-signing/"`),
-which the Logging query language reads as the regular expression `\.`. The project number and `pool_id`
+reaches the Monitoring API then holds one backslash before each dot (for example
+`principalSubject=~"^principal://iam\.googleapis\.com/projects/‹number›/locations/global/workloadIdentityPools/play-signing/"`),
+which the Logging query language reads as the regular expression `\.`. Two backslashes (`\\.`) would mean a literal
+backslash followed by any character and match no principal: that was the first version of this section, and on
+2026-12-29 alert A then never fired and alert B fired for every signature of the signing pool; the test
+`test_the_alert_filters_escape_a_dot_with_one_backslash` guards it. The project number and `pool_id`
 (`[a-z0-9-]`) contain no other character that a regular expression treats specially. In the table below, `‹prefix›`
 stands for the unescaped prefix; `^‹prefix›` is `local.signing_principal_regex`.
 
