@@ -2,7 +2,8 @@
 """Tests .github/workflows/emulator-checks/plan.py (emulator-checks R1, R2.1, M21; emulator-checks-split T2, T3,
 T5: the parts, their order and the refusal; emulator-checks-run-number M1-M3, T1: the run by its number or the newest
 one, and the build files that differ) with a stub fetch and temporary GITHUB_OUTPUT and GITHUB_STEP_SUMMARY
-files; the steps of g1.py ... g9.py are read as text. Run from anywhere:
+files; the steps of g1.py ... g9.py are read as text. It also tests how ui.py parses a dump of the active window
+and one of all windows. Run from anywhere:
 python3 .github/workflows/emulator-checks/plan-test.py
 """
 
@@ -24,6 +25,9 @@ HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("plan", HERE / "plan.py")
 plan = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(plan)
+UI_SPEC = importlib.util.spec_from_file_location("ui", HERE / "ui.py")
+ui = importlib.util.module_from_spec(UI_SPEC)
+UI_SPEC.loader.exec_module(ui)
 
 REPOSITORY = "keltauth/keltkey-android"
 SHA = "0123456789abcdef0123456789abcdef01234567"
@@ -398,6 +402,39 @@ class MainTest(unittest.TestCase):
         def broken(path):
             raise OSError("network down")
         self.assert_refused(form(), broken, "The plan script failed: network down")
+
+
+APP_NODES = ('<node index="0" text="" class="android.widget.FrameLayout" package="app.keltkey.dev" '
+             'bounds="[0,0][1080,2400]"><node index="0" text="Issuer" class="android.widget.EditText" '
+             'package="app.keltkey.dev" focused="true" bounds="[42,600][1038,750]" /></node>')
+
+
+class DumpTest(unittest.TestCase):
+
+    def test_active_window(self):
+        s = ui.Screen(f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"0\">"
+                      f"{APP_NODES}</hierarchy>")
+        self.assertEqual([(n.cls, n.depth) for n in s.nodes],
+                         [("android.widget.FrameLayout", 0), ("android.widget.EditText", 1)])
+        self.assertEqual(s.first(text="Issuer").cy, 675)
+
+    def test_all_windows(self):
+        toolbar = ('<node index="0" class="android.widget.LinearLayout" package="app.keltkey.dev" '
+                   'bounds="[42,480][700,590]"><node index="0" text="Copy" class="android.widget.Button" '
+                   'package="app.keltkey.dev" clickable="true" bounds="[42,480][250,590]" /><node index="1" '
+                   'text="Cut" class="android.widget.Button" package="app.keltkey.dev" clickable="true" '
+                   'bounds="[250,480][450,590]" /></node>')
+        ime = ('<node index="0" text="Paste" class="android.widget.Button" package="com.android.inputmethod" '
+               'bounds="[0,1800][300,1900]" />')
+        s = ui.Screen("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><displays><display id=\"0\">"
+                      f"<window index=\"0\" title=\"KeltKey\" active=\"true\">{APP_NODES}</window>"
+                      f"<window index=\"1\" active=\"false\">{toolbar}</window>"
+                      f"<window index=\"2\" title=\"Keyboard\" active=\"false\">{ime}</window>"
+                      "</display></displays>")
+        self.assertEqual([n.label for n in s.nodes if n.label], ["Issuer", "Copy", "Cut", "Paste"])
+        self.assertEqual(s.first(text="Cut", pkg="app.keltkey.dev").cx, 350)
+        self.assertEqual([n.depth for n in s.nodes], [0, 1, 0, 1, 1, 0])
+        self.assertIsNone(s.first(text="Paste", pkg="app.keltkey.dev"))
 
 
 if __name__ == "__main__":

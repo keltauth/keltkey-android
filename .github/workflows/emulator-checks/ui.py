@@ -154,10 +154,13 @@ class Screen:
             self._walk(root, 0)
 
     def _walk(self, el, depth):
+        # A dump of all windows nests each window's nodes in displays, display and window elements.
         for child in el:
             if child.tag == "node":
                 self.nodes.append(Node(child, depth, len(self.nodes)))
                 self._walk(child, depth + 1)
+            else:
+                self._walk(child, depth)
 
     def find(self, text=None, contains=None, regex=None, desc=None, desc_contains=None, cls=None, pkg=None,
              clickable=None, rid=None):
@@ -200,11 +203,13 @@ class Screen:
         return sorted({n.pkg for n in self.nodes})
 
 
-def dump(tag=None, tries=4):
-    """The current accessibility tree; saved as ‹tag›.xml when tagged."""
+def dump(tag=None, tries=4, windows=False):
+    """The current accessibility tree; saved as ‹tag›.xml when tagged. It is the active window's, or with windows
+    every window's (`uiautomator dump --windows`): a popup such as the text toolbar is a window of its own that never
+    becomes the active one."""
     xml = ""
     for i in range(tries):
-        out = sh("uiautomator dump /sdcard/window_dump.xml", timeout=60)
+        out = sh(f"uiautomator dump {'--windows ' if windows else ''}/sdcard/window_dump.xml", timeout=60)
         if "dumped to" in out:
             xml = adb("exec-out", "cat /sdcard/window_dump.xml", check=False)
             if xml.strip().startswith("<?xml"):
@@ -223,10 +228,10 @@ def screenshot(tag):
     return png
 
 
-def capture(tag):
+def capture(tag, windows=False):
     """A screenshot and a dump under the same tag."""
     screenshot(tag)
-    return dump(tag)
+    return dump(tag, windows=windows)
 
 
 def wait(pred, timeout=30, interval=1.0, tag=None):

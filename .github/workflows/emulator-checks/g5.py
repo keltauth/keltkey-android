@@ -832,27 +832,27 @@ SHOW_PASSWORD = "settings get system show_password"
 
 
 def toolbar_labels(s):
-    """The labels of the text toolbar on a dump: the entries of TOOLBAR (the system's English labels) among its texts
-    and descriptions."""
-    return sorted({n.label for n in s.nodes if n.label in TOOLBAR})
+    """The labels of the text toolbar on a dump of all windows: the entries of TOOLBAR (the system's English labels)
+    among the texts and descriptions of the app's nodes, so that a keyboard's or System UI's chip does not count."""
+    return sorted({n.label for n in s.nodes if n.label in TOOLBAR and n.pkg == pi()})
 
 
 def select_all(job, node, tag):
     """Long-presses a field, taps *Select all* when the toolbar offers it, and returns the toolbar's labels."""
     ui.long_press(node.cx, node.cy, 900)
     time.sleep(1)
-    s = dump()
-    sa = s.first(text="Select all") or s.first(desc="Select all")
+    s = dump(windows=True)
+    sa = s.first(text="Select all", pkg=pi()) or s.first(desc="Select all", pkg=pi())
     if sa is not None:
         tap(sa)
         time.sleep(1)
-    s = capture(tag)
+    s = capture(tag, windows=True)
     return s, toolbar_labels(s)
 
 
 def tap_toolbar(s, label):
-    """Taps the toolbar entry label on the dump s; whether it was there."""
-    n = s.first(text=label) or s.first(desc=label)
+    """Taps the toolbar entry label on the dump s of all windows; whether it was there."""
+    n = s.first(text=label, pkg=pi()) or s.first(desc=label, pkg=pi())
     if n is None:
         return False
     tap(n)
@@ -894,7 +894,7 @@ def step21(job):
     s, f = fields()
     ui.long_press(f["secret"].cx, f["secret"].cy, 900)
     time.sleep(1)
-    s = capture("21-masked-paste")
+    s = capture("21-masked-paste", windows=True)
     pasted = tap_toolbar(s, "Paste")
     s, f = fields()
     job.ok(pasted and f["secret"].password and f["secret"].text == "•" * len(typed),
@@ -909,7 +909,7 @@ def step21(job):
     s, f = fields()
     ui.long_press(f["secret"].cx, f["secret"].cy, 900)
     time.sleep(1)
-    s = capture("21-shown-paste")
+    s = capture("21-shown-paste", windows=True)
     pasted = tap_toolbar(s, "Paste")
     s, f = fields()
     job.ok(pasted and f["secret"].text == typed, "493: pasted into the cleared shown secret field",

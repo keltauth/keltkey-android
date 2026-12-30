@@ -140,10 +140,10 @@ if grep -qE '\.github/workflows/check-play-signing/|\.github/workflows/check-pla
   check_play_signing=true
 fi
 
-# emulator-checks: the scripts that need no device (emulator-checks M21), and the groups' steps, which plan-test.py
-# checks against the parts table (emulator-checks-split T5).
+# emulator-checks: the scripts that need no device (emulator-checks M21), the groups' steps, which plan-test.py
+# checks against the parts table (emulator-checks-split T5), and ui.py, whose dump parsing plan-test.py tests.
 emulator_checks=$all
-if grep -qE '\.github/workflows/emulator-checks/((plan|report)(-test)?|g[1-9])\.py$|\.github/scripts/reference_builds\.py$' <<< "$paths"; then
+if grep -qE '\.github/workflows/emulator-checks/((plan|report)(-test)?|g[1-9]|ui)\.py$|\.github/scripts/reference_builds\.py$' <<< "$paths"; then
   emulator_checks=true
 fi
 
