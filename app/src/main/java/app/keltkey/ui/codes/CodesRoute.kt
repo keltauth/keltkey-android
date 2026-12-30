@@ -69,6 +69,8 @@ fun CodesRoute(
     onCloseOpen: () -> Unit,
     /** The Codes list leaves the composition (§8.2); `MainActivity` ignores a configuration change. */
     onLeave: () -> Unit,
+    /** Whether the text screen is shown; `MainActivity` ignores the report of a configuration change (build-warnings M17). */
+    onTextScreen: (open: Boolean) -> Unit,
     /** Returns once the entry's *Delete now* is no longer in progress (G1f-M28). */
     awaitDeleteNowEnded: suspend (String) -> Unit,
     /** TalkBack's touch exploration is on and KeltKey's window has the focus: the countdown tones may play (strongbox-self-test T19). */
@@ -138,6 +140,12 @@ fun CodesRoute(
         }
     }
     val shown = selected?.takeIf { screen == CodesScreen.DETAIL }
+    // build-warnings M17: the text screen's window is secure while it is shown.
+    val textShown = screen == CodesScreen.TEXT && shown == null
+    DisposableEffect(textShown) {
+        onTextScreen(textShown)
+        onDispose { onTextScreen(false) }
+    }
     BackHandler(enabled = shown != null) { screen = CodesScreen.LIST; selectedId = null }
 
     val pending by addVm.pending.collectAsStateWithLifecycle()
@@ -267,7 +275,7 @@ fun CodesRoute(
             onRequesting = onCameraRequesting,
             onPermissionResult = { checkCamera() },
             onOpenSettings = onOpenCameraSettings,
-            onUseText = { addVm.changeAddScreen(); screen = CodesScreen.TEXT },
+            onUseText = { addVm.changeAddScreen(); onTextScreen(true); screen = CodesScreen.TEXT },
             onUsePicture = pickPicture,
             onText = addVm::onScanned,
             onScanAgain = addVm::scanAgain,
@@ -332,7 +340,11 @@ fun CodesRoute(
             onAction = onAction,
             awaitDeleteNowEnded = awaitDeleteNowEnded,
             onOpenInfo = onOpenInfo,
-            onAdd = { screen = plusTarget(checkCamera()) },
+            onAdd = {
+                val to = plusTarget(checkCamera())
+                if (to == CodesScreen.TEXT) onTextScreen(true)
+                screen = to
+            },
             snackbarHostState = snackbarHostState,
             offCard = offCard,
             navigationBar = navigationBar,

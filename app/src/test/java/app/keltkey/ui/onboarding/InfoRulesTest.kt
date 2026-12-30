@@ -320,6 +320,33 @@ class InfoRulesTest {
     }
 
     @Test
+    fun theWindowIsSecureOnTheCodesViewWhileACodeShowsOrTheTextScreenIsOpen() {
+        assertTrue(secureWindow(AppScreen.MAIN, MainView.CODES, codeShows = true, checkCodeShows = false, textScreenOpen = false))
+        assertTrue(secureWindow(AppScreen.MAIN, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true))
+    }
+
+    @Test
+    fun theWindowIsSecureWhileACheckCodeShowsOnAnyScreenAndView() {
+        for (screen in AppScreen.entries) for (view in MainView.entries) {
+            assertTrue(secureWindow(screen, view, codeShows = false, checkCodeShows = true, textScreenOpen = false))
+        }
+    }
+
+    @Test
+    fun theTextScreenAloneDoesNotSecureOtherViewsOrScreens() {
+        assertFalse(secureWindow(AppScreen.MAIN, MainView.PASSKEYS, codeShows = false, checkCodeShows = false, textScreenOpen = true))
+        assertFalse(secureWindow(AppScreen.INFO, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true))
+        assertFalse(secureWindow(AppScreen.SCREEN_LOCK, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true))
+    }
+
+    @Test
+    fun theWindowIsNotSecureWithNothingShown() {
+        for (screen in AppScreen.entries) for (view in MainView.entries) {
+            assertFalse(secureWindow(screen, view, codeShows = false, checkCodeShows = false, textScreenOpen = false))
+        }
+    }
+
+    @Test
     fun theAcceptanceDateFollowsTheLocaleAndHasNoTime() {
         val m = Instant.parse("2026-10-16T23:30:00Z").toEpochMilli()
         assertEquals("Oct 16, 2026", acceptanceDate(m, ZoneOffset.UTC, Locale.US))

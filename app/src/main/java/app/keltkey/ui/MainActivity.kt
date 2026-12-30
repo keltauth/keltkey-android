@@ -144,6 +144,7 @@ import app.keltkey.ui.onboarding.isGate
 import app.keltkey.ui.onboarding.navigationViews
 import app.keltkey.ui.onboarding.notificationsAction
 import app.keltkey.ui.onboarding.notificationsStepPending
+import app.keltkey.ui.onboarding.secureWindow
 import app.keltkey.ui.onboarding.showOffBadge
 import app.keltkey.ui.onboarding.showOffCard
 import app.keltkey.ui.onboarding.showSettingsBadge
@@ -379,6 +380,8 @@ class MainActivity : FragmentActivity() {
                 // collapsed (setup-settings-info-tabs M6, M19, T3; totp-codes M13, T13).
                 var view by rememberSaveable { mutableStateOf(startView(totpEnabled, startViewChoice)) }
                 var codesQuery by rememberSaveable { mutableStateOf("") }
+                // build-warnings M17, T8: whether CodesRoute shows the text screen; saveable, so a recreated window is secure at once.
+                var textScreenOpen by rememberSaveable { mutableStateOf(false) }
                 DisposableEffect(Unit) {
                     codesQueryNow = { codesQuery }              // reads the saveable state at call time (talkback-focus-after-prompt M15)
                     codesQueryClear = { codesQuery = "" }       // saved-code-in-view M2
@@ -448,10 +451,11 @@ class MainActivity : FragmentActivity() {
                     }
                 }
                 val back = backTarget(screen)
-                // FLAG_SECURE exactly while a code is shown (totp-codes M18, T16): one derived boolean.
+                // FLAG_SECURE exactly while a code is shown or the text screen is open (totp-codes M18, T16;
+                // build-warnings M17, T8): one derived boolean.
                 val codeShows by codesVm.showsCode.collectAsStateWithLifecycle()
                 val checkCodeShows by addVm.showsCode.collectAsStateWithLifecycle()
-                val secure = (screen == AppScreen.MAIN && shown == MainView.CODES && codeShows) || checkCodeShows
+                val secure = secureWindow(screen, shown, codeShows, checkCodeShows, textScreenOpen)
                 DisposableEffect(secure) {
                     if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     onDispose { if (secure) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
@@ -644,6 +648,7 @@ class MainActivity : FragmentActivity() {
                                             cancelFocusMoves()
                                         }
                                     },
+                                    onTextScreen = { open -> if (open || !isChangingConfigurations) textScreenOpen = open },
                                     awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
                                     tonesOn = touchExploration && windowFocused,
                                     onRename = codesVm::setDisplayName,

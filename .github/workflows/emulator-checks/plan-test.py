@@ -97,7 +97,7 @@ class MatrixTest(unittest.TestCase):
 
     def test_parts_named_after_their_group(self):
         names = {g: [part for part, _, _, _ in plan.PARTS[g]] for g in plan.GROUPS}
-        self.assertEqual({"G1": [""], "G2": [""], "G3": ["a", "b", "c"], "G4": [""], "G5": ["a", "b", "c", "d"],
+        self.assertEqual({"G1": [""], "G2": [""], "G3": ["a", "b", "c"], "G4": [""], "G5": ["a", "b", "c", "d", "e"],
                           "G6": ["a", "b"], "G7": [""], "G8": [""], "G9": ["a", "b"]}, names)
 
     def test_every_step_of_a_split_group_in_exactly_one_part(self):
@@ -114,13 +114,13 @@ class MatrixTest(unittest.TestCase):
             self.assertTrue(step_numbers(group), group)
 
     def test_steps_of_an_unknown_part(self):
-        for group, part in (("G5", "e"), ("G5", ""), ("G1", "a"), ("G0", "")):
+        for group, part in (("G5", "f"), ("G5", ""), ("G1", "a"), ("G0", "")):
             with self.assertRaises(ValueError):
                 plan.steps_of(group, part)
 
     def test_everything_ticked(self):
         jobs = plan.matrix(list(plan.GROUPS), [34, 37])
-        self.assertEqual(27, len(jobs))
+        self.assertEqual(29, len(jobs))
         self.assertEqual({"group": "G1", "part": "", "api": 34, "steps": "all"}, jobs[0])
         self.assertIn({"group": "G5", "part": "c", "api": 34, "steps": "13–16"}, jobs)
         self.assertEqual(len(jobs), len({key(j) for j in jobs}))
@@ -143,8 +143,8 @@ class MatrixTest(unittest.TestCase):
 
     def test_one_group_runs_all_its_parts(self):
         jobs = plan.matrix(["G5"], [34, 37])
-        self.assertEqual(8, len(jobs))
-        self.assertEqual({("G5" + p, api) for p in "abcd" for api in (34, 37)}, {key(j) for j in jobs})
+        self.assertEqual(10, len(jobs))
+        self.assertEqual({("G5" + p, api) for p in "abcde" for api in (34, 37)}, {key(j) for j in jobs})
 
     def test_one_group_one_api(self):
         self.assertEqual([{"group": "G1", "part": "", "api": 34, "steps": "all"}], plan.matrix(["G1"], [34]))
@@ -343,8 +343,8 @@ class MainTest(unittest.TestCase):
     def test_everything_ticked(self):
         code, _ = self.main(form(), stub())
         self.assertEqual(0, code)
-        self.assertEqual("27", self.outputs()["count"])
-        self.assertEqual(27, len(json.loads(self.outputs()["matrix"])["include"]))
+        self.assertEqual("29", self.outputs()["count"])
+        self.assertEqual(29, len(json.loads(self.outputs()["matrix"])["include"]))
 
     def test_no_job_is_not_a_refusal(self):
         code, printed = self.main(form(groups=["G3"], apis=[34]), stub())
