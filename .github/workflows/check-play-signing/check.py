@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Checks the Google Cloud setup of the Play upload signing (check-play-signing M1-M5, M10, T5-T8;
-play-signing-organisation M19, M23, M24).
+play-signing-organisation M19, M23, M24; check-organisation-reads M1-M13).
 
 Two subcommands, run from the repository root by .github/workflows/check-play-signing.yml:
-  settings  validates the run's ref and the repository variables; writes only the job summary and annotations.
+  settings  validates the run's ref and the repository variables; writes the job summary and annotations, and
+            service_account= (the check's service account) to GITHUB_OUTPUT when that variable is set.
   check     validates them again, runs `tofu plan` (init, plan, show only; never apply) against the state in the bucket,
             asserts through Google Cloud's REST APIs what the plan cannot see, and writes the job summary.
 Inputs (environment): GITHUB_REF, GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID, GITHUB_SHA, HSM_PROVIDER, CHECK_PROVIDER,
@@ -124,6 +125,20 @@ REVIEWER_ROLES = [
     "roles/monitoring.viewer",
 ]
 
+# The check's own service account (check-organisation-reads M12) and the organisation role it holds by hand-made
+# binding; the test compares the account's constants with infra/play-signing/main.tf.
+CHECKER_ACCOUNT_ID = "play-signing-checker"
+WORKLOAD_IDENTITY_USER = "roles/iam.workloadIdentityUser"
+ORGANIZATION_CHECKER_ROLE_ID = "playSigningOrganizationChecker"
+ORGANIZATION_CHECKER_PERMISSIONS = [
+    "resourcemanager.organizations.getIamPolicy",
+    "orgpolicy.policy.get",
+    "iam.roles.get",
+]
+ORGANIZATION_REVIEWER_ROLES = ["roles/iam.securityReviewer", "roles/orgpolicy.policyViewer"]
+ORGANIZATION_ADMIN = "roles/resourcemanager.organizationAdmin"
+KEY_CONSTRAINTS = ["iam.disableServiceAccountKeyCreation", "iam.disableServiceAccountKeyUpload"]
+
 PROVIDER_PATTERN = (
     r"projects/([0-9]{1,20})/locations/global/workloadIdentityPools/([a-z0-9-]{4,32})/providers/([a-z0-9-]{4,32})"
 )
@@ -158,12 +173,14 @@ ROWS = [
     "The settings",
     "No changes pending (`tofu plan`)",
     "The project's organisation",
+    "The organisation's IAM policy",
+    "The organisation policies",
     "The HSM key",
     "The keys of the key ring",
     "The key ring's policy",
     "The key's policy",
     "The project's policy",
-    "Only the reviewer's service account",
+    "The project's service accounts",
     "The signing pool `play-signing`",
     "The check pool `github-check`",
     "The check's own rights",
@@ -175,7 +192,11 @@ class CheckError(Exception):
 
 
 class ApiError(Exception):
-    """A call to Google failed; the message is the reason of the row."""
+    """A call to Google failed; the message is the reason of the row. `status` is the HTTP status, None otherwise."""
+
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
 
 
 def clean(value, limit=CUT):
@@ -279,6 +300,10 @@ def cmd_settings(env):
         return refuse(problems)
     print("The settings are valid.")
     write_summary("The settings are valid.\n")
+    output = env.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write(f"service_account={checker_email(values)}\n")
     return 0
 
 
@@ -316,7 +341,7 @@ class Api:
             message = ""
             if isinstance(data, dict) and isinstance(data.get("error"), dict):
                 message = data["error"].get("message", "")
-            raise ApiError(f"{method} {clean(url)} failed with HTTP {status}: {clean(message)}")
+            raise ApiError(f"{method} {clean(url)} failed with HTTP {status}: {clean(message)}", status)
         if not isinstance(data, dict):
             raise ApiError(f"{method} {clean(url)} answered with something other than a JSON object")
         return data
@@ -346,6 +371,8 @@ RESOURCE_MANAGER = "https://cloudresourcemanager.googleapis.com/v1/projects/"
 IAM = "https://iam.googleapis.com/v1/"
 STORAGE = "https://storage.googleapis.com/storage/v1/b/"
 POLICY_V3 = "options.requestedPolicyVersion=3"
+ORGANIZATIONS = "https://cloudresourcemanager.googleapis.com/v1/organizations/"
+ORG_POLICY = "https://orgpolicy.googleapis.com/v2/"
 
 
 def key_path(cfg):
@@ -478,6 +505,10 @@ def reviewer_email(cfg):
     return f"{REVIEWER_ACCOUNT_ID}@{cfg['project_id']}.iam.gserviceaccount.com"
 
 
+def checker_email(cfg):
+    return f"{CHECKER_ACCOUNT_ID}@{cfg['project_id']}.iam.gserviceaccount.com"
+
+
 def in_domain(member, cfg):
     return member.lower().endswith("@" + cfg["organization_domain"])
 
@@ -491,6 +522,7 @@ def assert_project_policy(api, cfg):
     monitoring_agent = f"serviceAccount:service-{number}@gcp-sa-monitoring-notification.iam.gserviceaccount.com"
     logging_agent = f"serviceAccount:service-{number}@gcp-sa-logging.iam.gserviceaccount.com"
     reviewer = f"serviceAccount:{reviewer_email(cfg)}"
+    checker = f"serviceAccount:{checker_email(cfg)}"
     reasons = []
     owners = agents = checkers = 0
     foreign_owner = False
@@ -511,7 +543,7 @@ def assert_project_policy(api, cfg):
                 agents += 1
             elif role == "roles/logging.serviceAgent" and member == logging_agent:
                 agents += 1
-            elif role == checker_role and member == check_principal(cfg):
+            elif role == checker_role and member == checker:
                 checkers += 1
             elif member == reviewer and role in REVIEWER_ROLES:
                 reviewer_roles.add(role)
@@ -526,7 +558,7 @@ def assert_project_policy(api, cfg):
     if foreign_owner:
         reasons.append("the project's owner is not an account of the organisation's domain")
     if checkers != 1:
-        reasons.append("the check pool's principal set does not hold playSigningChecker")
+        reasons.append("the check's service account does not hold playSigningChecker")
     for role in REVIEWER_ROLES:
         if role not in reviewer_roles:
             reasons.append(f"the reviewer's service account lacks the role {role}")
@@ -542,30 +574,45 @@ def assert_project_policy(api, cfg):
             reasons.append("the Cloud KMS audit configuration exempts members")
     return reasons, (
         f"one owner (a user account of the organisation's domain), {agents} service agents, `playSigningChecker` for "
-        f"the check pool, the reviewer's four roles; KMS audit logs DATA_READ, DATA_WRITE"
+        f"the check's service account, the reviewer's four roles; KMS audit logs DATA_READ, DATA_WRITE"
     )
 
 
-def assert_reviewer_account(api, cfg):
-    email = reviewer_email(cfg)
+def assert_service_accounts(api, cfg):
+    reviewer, checker = reviewer_email(cfg), checker_email(cfg)
     account_url = f"{IAM}projects/{cfg['project_id']}/serviceAccounts"
     accounts = api.pages(account_url, "accounts")
     reasons = []
-    mine = [a for a in accounts if a.get("email") == email]
-    if len(accounts) != len(mine):
+    found = {a.get("email"): a for a in accounts}
+    if len(accounts) != len([a for a in accounts if a.get("email") in (reviewer, checker)]):
         reasons.append(
-            f"the project has {len(accounts)} service accounts, not only {clean(email)}: "
+            f"the project has {len(accounts)} service accounts, not only {clean(reviewer)} and {clean(checker)}: "
             + ", ".join(clean(a.get("email")) for a in accounts)
         )
-    if not mine:
-        reasons.insert(0, f"the project has no service account {clean(email)}")
-        return reasons, ""
-    if mine[0].get("disabled"):
-        reasons.append(f"the service account {clean(email)} is disabled")
-    keys = api.get(f"{account_url}/{email}/keys?keyTypes=USER_MANAGED").get("keys", [])
-    if keys:
-        reasons.append(f"the service account {clean(email)} has {len(keys)} user-managed keys")
-    policy = api.post(f"{account_url}/{email}:getIamPolicy", {"options": {"requestedPolicyVersion": 3}})
+    present = []
+    for email in (reviewer, checker):
+        if email not in found:
+            reasons.append(f"the project has no service account {clean(email)}")
+            continue
+        present.append(email)
+        if found[email].get("disabled"):
+            reasons.append(f"the service account {clean(email)} is disabled")
+        keys = api.get(f"{account_url}/{email}/keys?keyTypes=USER_MANAGED").get("keys", [])
+        if keys:
+            reasons.append(f"the service account {clean(email)} has {len(keys)} user-managed keys")
+        policy = api.post(f"{account_url}/{email}:getIamPolicy", {"options": {"requestedPolicyVersion": 3}})
+        if email == reviewer:
+            reasons.extend(reviewer_policy_reasons(policy, email, cfg))
+        else:
+            reasons.extend(checker_policy_reasons(policy, email, cfg))
+    return reasons, (
+        "the reviewer's and the check's: enabled, no key; the reviewer's tokens only for accounts of the organisation's "
+        "domain, the check's only for the check pool"
+    )
+
+
+def reviewer_policy_reasons(policy, email, cfg):
+    reasons = []
     creators = 0
     for binding in policy.get("bindings", []):
         role = binding.get("role", "")
@@ -583,7 +630,114 @@ def assert_reviewer_account(api, cfg):
                 reasons.append(f"a token creator of {clean(email)} is not an account of the organisation's domain")
     if creators == 0:
         reasons.append(f"the service account {clean(email)} has no token creator")
-    return reasons, f"only {q(email)}: enabled, no key, tokens only for accounts of the organisation's domain"
+    return reasons
+
+
+def checker_policy_reasons(policy, email, cfg):
+    reasons = []
+    impersonators = 0
+    for binding in policy.get("bindings", []):
+        role = binding.get("role", "")
+        if role != WORKLOAD_IDENTITY_USER:
+            reasons.append(f"the service account {clean(email)} has a binding for the role {clean(role)}, not only {WORKLOAD_IDENTITY_USER}")
+        if binding.get("condition"):
+            reasons.append(f"a binding on the service account {clean(email)} is conditional")
+        if role != WORKLOAD_IDENTITY_USER:
+            continue
+        for member in binding.get("members", []):
+            impersonators += 1
+            if member != check_principal(cfg):
+                reasons.append(
+                    f"a member of type {clean(member_type(member))} may impersonate {clean(email)}, not only the check pool's principal set"
+                )
+    if impersonators == 0:
+        reasons.append(f"nothing allows the check pool's principal set to impersonate {clean(email)}")
+    return reasons
+
+
+def organisation_call(api, method, url, permission, body=None):
+    """A call of the organisation role; a 403 names the permission the check's service account needs."""
+    try:
+        return api.call(method, url, body)
+    except ApiError as error:
+        if error.status == 403:
+            raise ApiError(
+                f"{error}; the check's service account needs {permission} at the organisation: the maintainer's steps in "
+                "TECHNICAL.md, Checking the Google Cloud setup",
+                403,
+            ) from None
+        raise
+
+
+def organisation_role(cfg):
+    return f"organizations/{cfg['organization']}/roles/{ORGANIZATION_CHECKER_ROLE_ID}"
+
+
+def assert_organisation_policy(api, cfg):
+    policy = organisation_call(
+        api, "POST", f"{ORGANIZATIONS}{cfg['organization']}:getIamPolicy", "resourcemanager.organizations.getIamPolicy",
+        {"options": {"requestedPolicyVersion": 3}},
+    )
+    reviewer = f"serviceAccount:{reviewer_email(cfg)}"
+    checker = f"serviceAccount:{checker_email(cfg)}"
+    role_of_checker = organisation_role(cfg)
+    reasons = []
+    admins = 0
+    foreign_admin = False
+    reviewer_roles = set()
+    checkers = 0
+    for binding in policy.get("bindings", []):
+        role = binding.get("role", "")
+        if binding.get("condition"):
+            reasons.append(f"the binding for {clean(role)} is conditional")
+        for member in binding.get("members", []):
+            if role == ORGANIZATION_ADMIN and member.startswith("user:"):
+                admins += 1
+                foreign_admin = foreign_admin or not in_domain(member, cfg)
+            elif role in ORGANIZATION_REVIEWER_ROLES and member == reviewer:
+                reviewer_roles.add(role)
+            elif role == role_of_checker and member == checker:
+                checkers += 1
+            elif member == reviewer:
+                reasons.append(f"the reviewer's service account holds the role {clean(role)} at the organisation, which is not one of its two roles")
+            elif member.startswith("serviceAccount:"):
+                reasons.append(f"the role {clean(role)} is granted to the service account {clean(member[len('serviceAccount:'):])}")
+            else:
+                reasons.append(f"the role {clean(role)} is granted to a member of type {clean(member_type(member))}")
+    if admins != 1:
+        reasons.append(f"{ORGANIZATION_ADMIN} has {admins} user members, not one")
+    if foreign_admin:
+        reasons.append("the organisation's Organization Administrator is not an account of the organisation's domain")
+    for role in ORGANIZATION_REVIEWER_ROLES:
+        if role not in reviewer_roles:
+            reasons.append(f"the reviewer's service account lacks the role {role} at the organisation")
+    if checkers != 1:
+        reasons.append(f"the check's service account does not hold {ORGANIZATION_CHECKER_ROLE_ID} at the organisation")
+    return reasons, (
+        "the super admin (a user account of the organisation's domain), the reviewer's two roles, "
+        "`playSigningOrganizationChecker` for the check's service account"
+    )
+
+
+def constraint_enforced(policy):
+    rules = (policy.get("spec") or {}).get("rules") or []
+    if any(rule.get("enforce") is False for rule in rules):
+        return False
+    return any(rule.get("enforce") is True and not rule.get("condition") for rule in rules)
+
+
+def assert_organisation_policies(api, cfg):
+    reasons = []
+    for constraint in KEY_CONSTRAINTS:
+        url = f"{ORG_POLICY}projects/{cfg['project_number']}/policies/{constraint}:getEffectivePolicy"
+        try:
+            policy = organisation_call(api, "GET", url, "orgpolicy.policy.get")
+        except ApiError as error:
+            reasons.append(str(error))
+            continue
+        if not constraint_enforced(policy):
+            reasons.append(f"{constraint} is not enforced for the project")
+    return reasons, "`iam.disableServiceAccountKeyCreation` and `iam.disableServiceAccountKeyUpload` enforced"
 
 
 def assert_pool(api, cfg, pool_id, provider_id, condition, mapping):
@@ -639,6 +793,7 @@ def assert_own_rights(api, cfg):
         (f"{KMS}{cfg['key_ring_name']}:testIamPermissions", KEY_RING_FORBIDDEN),
         (f"{RESOURCE_MANAGER}{cfg['project_id']}:testIamPermissions", PROJECT_FORBIDDEN),
         (f"{IAM}projects/-/serviceAccounts/{reviewer_email(cfg)}:testIamPermissions", SERVICE_ACCOUNT_FORBIDDEN),
+        (f"{IAM}projects/-/serviceAccounts/{checker_email(cfg)}:testIamPermissions", SERVICE_ACCOUNT_FORBIDDEN),
     ]
     for url, forbidden in targets:
         try:
@@ -648,6 +803,21 @@ def assert_own_rights(api, cfg):
             continue
         for permission in granted:
             reasons.append(f"the check's identity holds {clean(permission)}")
+    if not cfg["organization"]:
+        return reasons, "no right to sign or change; the organisation skipped, no organisation"
+    try:
+        role = organisation_call(api, "GET", f"{IAM}{organisation_role(cfg)}", "iam.roles.get")
+    except ApiError as error:
+        reasons.append(str(error))
+    else:
+        held = set(role.get("includedPermissions", []))
+        wanted = set(ORGANIZATION_CHECKER_PERMISSIONS)
+        for permission in sorted(held - wanted):
+            reasons.append(f"the organisation role {ORGANIZATION_CHECKER_ROLE_ID} holds {clean(permission)}, which is not one of its three")
+        for permission in sorted(wanted - held):
+            reasons.append(f"the organisation role {ORGANIZATION_CHECKER_ROLE_ID} lacks {permission}")
+        if role.get("deleted"):
+            reasons.append(f"the organisation role {ORGANIZATION_CHECKER_ROLE_ID} is deleted")
     return reasons, "no right to sign or change"
 
 
@@ -747,7 +917,8 @@ def cmd_check(env):
         return refuse([
             "Google refused the check's token, so nothing was checked. The check provider's condition admits only "
             "check-play-signing.yml on main of this repository; check PLAY_SIGNING_CHECK_PROVIDER and that the last "
-            "apply of the configuration passed. The step Get the federated Google credentials shows Google's answer."
+            "apply of the configuration passed. The service account play-signing-checker must exist and allow the check "
+            "pool, which the last apply sets up. The step Get the federated Google credentials shows Google's answer."
         ])
     if outcome != "success":
         return refuse([f"The step Get the federated Google credentials did not run ({clean(outcome) or 'no outcome'}), so nothing was checked."])
@@ -774,6 +945,11 @@ def cmd_check(env):
     if project is not None:
         organisation_reasons, organisation_detail = assert_organisation(project, cfg)
     results[ROWS[2]] = (organisation_reasons, organisation_detail)
+    skipped = set()
+    if not cfg["organization"]:
+        skipped = {ROWS[3], ROWS[4]}
+        for row in skipped:
+            results[row] = ([], "skipped, no organisation")
 
     plan_reasons, pending = [], []
     try:
@@ -786,18 +962,21 @@ def cmd_check(env):
     results[ROWS[1]] = (plan_reasons, "no changes")
 
     assertions = [
-        (ROWS[3], assert_key),
-        (ROWS[4], assert_key_ring_keys),
-        (ROWS[5], assert_key_ring_policy),
-        (ROWS[6], assert_key_policy),
-        (ROWS[7], assert_project_policy),
-        (ROWS[8], assert_reviewer_account),
-        (ROWS[9], assert_signing_pool),
-        (ROWS[10], assert_check_pool),
-        (ROWS[11], assert_own_rights),
+        (ROWS[3], assert_organisation_policy),
+        (ROWS[4], assert_organisation_policies),
+        (ROWS[5], assert_key),
+        (ROWS[6], assert_key_ring_keys),
+        (ROWS[7], assert_key_ring_policy),
+        (ROWS[8], assert_key_policy),
+        (ROWS[9], assert_project_policy),
+        (ROWS[10], assert_service_accounts),
+        (ROWS[11], assert_signing_pool),
+        (ROWS[12], assert_check_pool),
+        (ROWS[13], assert_own_rights),
     ]
     for row, function in assertions:
-        results[row] = run_assertion(function, api, cfg)
+        if row not in skipped:
+            results[row] = run_assertion(function, api, cfg)
 
     failed = [row for row in ROWS if results[row][0]]
     lines = [
@@ -812,7 +991,8 @@ def cmd_check(env):
     ]
     for row in ROWS:
         reasons, detail = results[row]
-        lines.append(f"| {row} | {'❌' if reasons else '✅'} | {'<br>'.join(reasons) if reasons else detail} |")
+        icon = "❌" if reasons else "➖" if row in skipped else "✅"
+        lines.append(f"| {row} | {icon} | {'<br>'.join(reasons) if reasons else detail} |")
     if pending:
         lines += ["", "Pending changes:", ""] + [f"- {line}" for line in pending]
     summary = "\n".join(lines) + "\n"

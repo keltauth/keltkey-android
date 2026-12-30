@@ -30,6 +30,11 @@ output "reviewer_service_account" {
   value       = google_service_account.reviewer.email
 }
 
+output "check_service_account" {
+  description = "The check's service account."
+  value       = google_service_account.checker.email
+}
+
 output "organization_domain" {
   description = "The organisation's domain; the repository variable PLAY_SIGNING_ORGANIZATION_DOMAIN of check-play-signing."
   value       = var.organization_domain

@@ -42,6 +42,9 @@ CHECKER_ROLE = f"projects/{PROJECT}/roles/playSigningChecker"
 TOKEN = "ya29.secret-token-value"
 PERSON = "user:owner@example.com"
 REVIEWER = f"play-signing-reviewer@{PROJECT}.iam.gserviceaccount.com"
+CHECKER = f"play-signing-checker@{PROJECT}.iam.gserviceaccount.com"
+ORG = "123456789"
+ORG_ROLE = f"organizations/{ORG}/roles/playSigningOrganizationChecker"
 ALERT_EMAIL = "alerts@example.com"
 TOKEN_CREATORS = '["user:owner@example.com"]'
 OLD_ENVIRONMENT = "google" + "-play"  # the environment that play-signing replaces
@@ -65,6 +68,12 @@ ENV = {
 KMS = "https://cloudkms.googleapis.com/v1/"
 CRM = "https://cloudresourcemanager.googleapis.com/v1/projects/"
 IAM = "https://iam.googleapis.com/v1/"
+ORGS = "https://cloudresourcemanager.googleapis.com/v1/organizations/"
+ORG_POLICY = "https://orgpolicy.googleapis.com/v2/"
+CONSTRAINTS = ["iam.disableServiceAccountKeyCreation", "iam.disableServiceAccountKeyUpload"]
+ORG_POLICY_URLS = [f"{ORG_POLICY}projects/{NUMBER}/policies/{c}:getEffectivePolicy" for c in CONSTRAINTS]
+ORG_IAM = ("POST", f"{ORGS}{ORG}:getIamPolicy")
+ORG_ROLE_GET = ("GET", f"{IAM}{ORG_ROLE}")
 
 
 # The read permissions of playSigningChecker (design §4.3): the rule is this list, not a pattern of endings.
@@ -147,7 +156,7 @@ def healthy():
                         "members": [f"serviceAccount:service-{NUMBER}@gcp-sa-cloudkms.iam.gserviceaccount.com"],
                     },
                     {"role": "roles/editor", "members": [f"serviceAccount:{NUMBER}@cloudservices.gserviceaccount.com"]},
-                    {"role": CHECKER_ROLE, "members": [CHECK_PRINCIPAL]},
+                    {"role": CHECKER_ROLE, "members": [f"serviceAccount:{CHECKER}"]},
                     *[{"role": role, "members": [f"serviceAccount:{REVIEWER}"]} for role in check.REVIEWER_ROLES],
                     {
                         "role": "roles/monitoring.notificationServiceAgent",
@@ -163,12 +172,29 @@ def healthy():
                 ],
             },
         ),
-        ("GET", f"{IAM}projects/{PROJECT}/serviceAccounts"): (200, {"accounts": [{"email": REVIEWER}]}),
+        ("GET", f"{IAM}projects/{PROJECT}/serviceAccounts"): (200, {"accounts": [{"email": REVIEWER}, {"email": CHECKER}]}),
         ("GET", f"{IAM}projects/{PROJECT}/serviceAccounts/{REVIEWER}/keys?keyTypes=USER_MANAGED"): (200, {}),
         ("POST", f"{IAM}projects/{PROJECT}/serviceAccounts/{REVIEWER}:getIamPolicy"): (
             200,
             {"bindings": [{"role": check.TOKEN_CREATOR, "members": [PERSON]}]},
         ),
+        ("GET", f"{IAM}projects/{PROJECT}/serviceAccounts/{CHECKER}/keys?keyTypes=USER_MANAGED"): (200, {}),
+        ("POST", f"{IAM}projects/{PROJECT}/serviceAccounts/{CHECKER}:getIamPolicy"): (
+            200,
+            {"bindings": [{"role": check.WORKLOAD_IDENTITY_USER, "members": [CHECK_PRINCIPAL]}]},
+        ),
+        ORG_IAM: (
+            200,
+            {
+                "bindings": [
+                    {"role": check.ORGANIZATION_ADMIN, "members": [PERSON]},
+                    *[{"role": role, "members": [f"serviceAccount:{REVIEWER}"]} for role in check.ORGANIZATION_REVIEWER_ROLES],
+                    {"role": ORG_ROLE, "members": [f"serviceAccount:{CHECKER}"]},
+                ]
+            },
+        ),
+        **{("GET", url): (200, {"spec": {"rules": [{"enforce": True}]}}) for url in ORG_POLICY_URLS},
+        ORG_ROLE_GET: (200, {"includedPermissions": list(check.ORGANIZATION_CHECKER_PERMISSIONS)}),
         ("GET", f"{IAM}{POOLS}/play-signing"): (200, {"state": "ACTIVE"}),
         ("GET", f"{IAM}{POOLS}/play-signing/providers"): (
             200,
@@ -183,6 +209,7 @@ def healthy():
         ("POST", f"{KMS}{KEY_RING}:testIamPermissions"): (200, {}),
         ("POST", f"{CRM}{PROJECT}:testIamPermissions"): (200, {}),
         ("POST", f"{IAM}projects/-/serviceAccounts/{REVIEWER}:testIamPermissions"): (200, {}),
+        ("POST", f"{IAM}projects/-/serviceAccounts/{CHECKER}:testIamPermissions"): (200, {}),
     }
 
 
@@ -614,7 +641,7 @@ class AssertionTest(Case):
         self.assertNotIn("owner@example.com", summary)
 
     def test_pools_and_providers(self):
-        for pool, row in (("play-signing", check.ROWS[9]), ("github-check", check.ROWS[10])):
+        for pool, row in (("play-signing", check.ROWS[11]), ("github-check", check.ROWS[12])):
             pool_url = f"{IAM}{POOLS}/{pool}"
             providers_url = pool_url + "/providers"
             pool_body = self.body("GET", pool_url)
@@ -667,8 +694,9 @@ class AssertionTest(Case):
         self.put("POST", f"{KMS}{KEY}:testIamPermissions", {"permissions": ["cloudkms.cryptoKeyVersions.useToSign"]})
         self.fails("The check's own rights", "holds cloudkms.cryptoKeyVersions.useToSign")
         sent = [c for c in self.calls if c[0] == "POST" and c[1].endswith(":testIamPermissions")]
-        self.assertEqual(len(sent), 4)
+        self.assertEqual(len(sent), 5)
         self.assertIn("cloudkms.cryptoKeyVersions.useToSign", sent[0][3]["permissions"])
+        self.assertEqual([c for c in self.calls if "organizations/" in c[1] and c[1].endswith(":testIamPermissions")], [])
 
     def test_http_404_on_the_key_and_on_test_iam_permissions(self):
         self.put("POST", f"{KMS}{KEY}:testIamPermissions", {"error": {"message": "gone"}}, status=404)
@@ -701,9 +729,9 @@ class AssertionTest(Case):
         self.assertEqual(code, 1)
         self.assertEqual(summary.count("❌"), 2)
         self.assertIn("failed with HTTP 403: denied", self.row(summary, "The project's policy"))
-        self.assertIn("timed out", self.row(summary, "Only the reviewer's service account"))
+        self.assertIn("timed out", self.row(summary, "The project's service accounts"))
         self.assertIn("2 checks failed", out)
-        self.assertEqual(len([c for c in self.calls if c[0] == "POST" and c[1].endswith(":testIamPermissions")]), 4)
+        self.assertEqual(len([c for c in self.calls if c[0] == "POST" and c[1].endswith(":testIamPermissions")]), 5)
 
     def test_project_number_mismatch(self):
         self.put("GET", CRM + PROJECT, {"projectNumber": "999", "parent": {"type": "organization", "id": "123456789"}})
@@ -823,7 +851,7 @@ class OrganisationTest(Case):
         self.put("POST", url, policy)
         code, out, _, summary = self.run_main()
         self.assertEqual(code, 1, summary)
-        self.assert_only_row_fails(summary, check.ROWS[7], *texts)
+        self.assert_only_row_fails(summary, check.ROWS[9], *texts)
         for address in ("owner@example.com", "second@example.com", "Owner@Example.com"):
             self.assertNotIn(address, summary + out)
         self.put("POST", url, base)
@@ -831,8 +859,20 @@ class OrganisationTest(Case):
     def test_project_policy(self):
         code, _, _, summary = self.run_main()
         self.assertEqual(code, 0, summary)
-        self.assertIn("4 service agents", self.row(summary, check.ROWS[7]))
-        self.assertNotIn("log sink writer", self.row(summary, check.ROWS[7]))
+        self.assertIn("4 service agents", self.row(summary, check.ROWS[9]))
+        self.assertIn("`playSigningChecker` for the check's service account", self.row(summary, check.ROWS[9]))
+        self.assertNotIn("log sink writer", self.row(summary, check.ROWS[9]))
+        self.policy_fails(
+            lambda p: p["bindings"].append({"role": CHECKER_ROLE, "members": [CHECK_PRINCIPAL]}),
+            f"the role {CHECKER_ROLE} is granted to a member of type principalSet",
+        )
+        self.policy_fails(
+            lambda p: p["bindings"].append({"role": "roles/viewer", "members": [CHECK_PRINCIPAL]}),
+            "the role roles/viewer is granted to a member of type principalSet",
+        )
+        self.policy_fails(
+            lambda p: p["bindings"].__delitem__(3), "the check's service account does not hold playSigningChecker"
+        )
         self.policy_fails(lambda p: p["bindings"].pop(4), f"the reviewer's service account lacks the role {check.REVIEWER_ROLES[0]}")
         self.policy_fails(
             lambda p: p["bindings"].append({"role": "roles/viewer", "members": [f"serviceAccount:{REVIEWER}"]}),
@@ -852,13 +892,12 @@ class OrganisationTest(Case):
         code, _, _, summary = self.run_main()
         self.assertEqual(code, 0, summary)
 
-    def test_reviewer_account(self):
-        row = check.ROWS[8]
+    def test_service_accounts(self):
+        row = check.ROWS[10]
         accounts_url = f"{IAM}projects/{PROJECT}/serviceAccounts"
-        keys_url = f"{accounts_url}/{REVIEWER}/keys?keyTypes=USER_MANAGED"
-        policy_url = f"{accounts_url}/{REVIEWER}:getIamPolicy"
         creator = {"role": check.TOKEN_CREATOR, "members": [PERSON]}
         other = {"email": f"other@{PROJECT}.iam.gserviceaccount.com"}
+        both = [{"email": REVIEWER}, {"email": CHECKER}]
 
         def fails(*texts):
             code, _, _, summary = self.run_main()
@@ -867,23 +906,39 @@ class OrganisationTest(Case):
             for address in ("owner@example.com", "stranger@example.net", "Owner@Example.com"):
                 self.assertNotIn(address, summary)
 
+        def account_calls(email):
+            return [c for c in self.calls if f"/{email}/keys" in c[1] or c[1].endswith(f"/{email}:getIamPolicy")]
+
         code, _, _, summary = self.run_main()
         self.assertEqual(code, 0, summary)
-        self.assertIn(f"only `{REVIEWER}`: enabled, no key, tokens only for accounts of the organisation's domain", self.row(summary, row))
-        self.put("GET", accounts_url, {"accounts": [{"email": REVIEWER}, other]})
-        fails(f"the project has 2 service accounts, not only {REVIEWER}: {REVIEWER}, {other['email']}")
+        self.assertIn("the reviewer's and the check's: enabled, no key", self.row(summary, row))
+        self.put("GET", accounts_url, {"accounts": [*both, other]})
+        fails(f"the project has 3 service accounts, not only {REVIEWER} and {CHECKER}: {REVIEWER}, {CHECKER}, {other['email']}")
         self.put("GET", accounts_url, {"accounts": [other]})
-        fails(f"the project has no service account {REVIEWER}", f"the project has 1 service accounts, not only {REVIEWER}")
-        self.assertEqual([c for c in self.calls if "/keys" in c[1] or c[1] == policy_url], [])
-        self.put("GET", accounts_url, {})
-        fails(f"the project has no service account {REVIEWER}")
-        self.assertEqual([c for c in self.calls if "/keys" in c[1] or c[1] == policy_url], [])
-        self.put("GET", accounts_url, {"accounts": [{"email": REVIEWER, "disabled": True}]})
-        fails(f"the service account {REVIEWER} is disabled")
+        fails(
+            f"the project has no service account {REVIEWER}",
+            f"the project has no service account {CHECKER}",
+            f"the project has 1 service accounts, not only {REVIEWER} and {CHECKER}",
+        )
+        self.assertEqual(account_calls(REVIEWER) + account_calls(CHECKER), [])
         self.put("GET", accounts_url, {"accounts": [{"email": REVIEWER}]})
-        self.put("GET", keys_url, {"keys": [{"name": "k"}]})
-        fails(f"the service account {REVIEWER} has 1 user-managed keys")
-        self.put("GET", keys_url, {})
+        fails(f"the project has no service account {CHECKER}")
+        self.assertEqual(account_calls(CHECKER), [])
+        self.assertNotEqual(account_calls(REVIEWER), [])
+        self.put("GET", accounts_url, {"accounts": [{"email": CHECKER}]})
+        fails(f"the project has no service account {REVIEWER}")
+        self.assertEqual(account_calls(REVIEWER), [])
+        self.put("GET", accounts_url, {})
+        fails(f"the project has no service account {REVIEWER}", f"the project has no service account {CHECKER}")
+        for email in (REVIEWER, CHECKER):
+            self.put("GET", accounts_url, {"accounts": [{**a, **({"disabled": True} if a["email"] == email else {})} for a in both]})
+            fails(f"the service account {email} is disabled")
+            self.put("GET", accounts_url, {"accounts": both})
+            keys_url = f"{accounts_url}/{email}/keys?keyTypes=USER_MANAGED"
+            self.put("GET", keys_url, {"keys": [{"name": "k"}]})
+            fails(f"the service account {email} has 1 user-managed keys")
+            self.put("GET", keys_url, {})
+        policy_url = f"{accounts_url}/{REVIEWER}:getIamPolicy"
         for bindings, text in (
             ([creator, {"role": "roles/viewer", "members": [PERSON]}], f"has a binding for the role roles/viewer, not only {check.TOKEN_CREATOR}"),
             ([{**creator, "condition": {"title": "t"}}], f"a binding on the service account {REVIEWER} is conditional"),
@@ -899,19 +954,199 @@ class OrganisationTest(Case):
             code, _, _, summary = self.run_main()
             self.assertEqual(code, 0, summary)
 
-    def test_own_rights_on_the_reviewer_account(self):
-        self.put("POST", f"{IAM}projects/-/serviceAccounts/{REVIEWER}:testIamPermissions", {"permissions": ["iam.serviceAccounts.getAccessToken"]})
-        code, _, _, summary = self.run_main()
-        self.assertEqual(code, 1)
-        self.assert_only_row_fails(summary, check.ROWS[11], "the check's identity holds iam.serviceAccounts.getAccessToken")
-        sent = [c for c in self.calls if c[1].endswith(f"{REVIEWER}:testIamPermissions")]
-        self.assertEqual(sent[0][3]["permissions"], check.SERVICE_ACCOUNT_FORBIDDEN)
+    def test_the_checkers_policy(self):
+        row = check.ROWS[10]
+        policy_url = f"{IAM}projects/{PROJECT}/serviceAccounts/{CHECKER}:getIamPolicy"
+        user = check.WORKLOAD_IDENTITY_USER
+        for bindings, text in (
+            ([{"role": user, "members": [CHECK_PRINCIPAL]}, {"role": "roles/iam.serviceAccountTokenCreator", "members": [CHECK_PRINCIPAL]}],
+             f"has a binding for the role roles/iam.serviceAccountTokenCreator, not only {user}"),
+            ([{"role": user, "members": [CHECK_PRINCIPAL], "condition": {"title": "t"}}], f"a binding on the service account {CHECKER} is conditional"),
+            ([{"role": user, "members": [CHECK_PRINCIPAL, SIGNING_PRINCIPAL]}], f"a member of type principalSet may impersonate {CHECKER}, not only the check pool's principal set"),
+            ([{"role": user, "members": [CHECK_PRINCIPAL, PERSON]}], f"a member of type user may impersonate {CHECKER}"),
+            ([{"role": user, "members": [SIGNING_PRINCIPAL]}], "a member of type principalSet may impersonate"),
+            ([], f"nothing allows the check pool's principal set to impersonate {CHECKER}"),
+        ):
+            self.put("POST", policy_url, {"bindings": bindings})
+            code, out, _, summary = self.run_main()
+            self.assertEqual(code, 1, summary)
+            self.assert_only_row_fails(summary, row, text)
+            self.assertNotIn("owner@example.com", summary + out)
 
-    def test_twelve_rows(self):
-        self.assertEqual(len(check.ROWS), 12)
+    def test_own_rights_on_the_service_accounts(self):
+        for email in (REVIEWER, CHECKER):
+            url = f"{IAM}projects/-/serviceAccounts/{email}:testIamPermissions"
+            self.put("POST", url, {"permissions": ["iam.serviceAccounts.getAccessToken"]})
+            code, _, _, summary = self.run_main()
+            self.assertEqual(code, 1)
+            self.assert_only_row_fails(summary, check.ROWS[13], "the check's identity holds iam.serviceAccounts.getAccessToken")
+            sent = [c for c in self.calls if c[1].endswith(f"{email}:testIamPermissions")]
+            self.assertEqual(sent[0][3]["permissions"], check.SERVICE_ACCOUNT_FORBIDDEN)
+            self.put("POST", url, {})
+
+    def test_own_rights_on_the_organisation_role(self):
+        row = check.ROWS[13]
+        wanted = list(check.ORGANIZATION_CHECKER_PERMISSIONS)
+        code, _, _, summary = self.run_main()
+        self.assertEqual(code, 0, summary)
+        self.assertIn("no right to sign or change", self.row(summary, row))
+        self.assertNotIn("skipped", self.row(summary, row))
+        for role, text in (
+            ({"includedPermissions": wanted + ["cloudkms.cryptoKeyVersions.useToSign"]}, "holds cloudkms.cryptoKeyVersions.useToSign, which is not one of its three"),
+            ({"includedPermissions": wanted[:2]}, f"lacks {wanted[2]}"),
+            ({"includedPermissions": wanted, "deleted": True}, "playSigningOrganizationChecker is deleted"),
+        ):
+            self.put(*ORG_ROLE_GET, role)
+            code, _, _, summary = self.run_main()
+            self.assertEqual(code, 1, summary)
+            self.assert_only_row_fails(summary, row, text)
+            self.assertEqual([c for c in self.calls if c[1].endswith(f"organizations/{ORG}:testIamPermissions")], [])
+            self.assertEqual([c[0] for c in self.calls if c[1] == ORG_ROLE_GET[1]], ["GET"])
+
+    def organisation_fails(self, row, edit, *texts):
+        base = self.body(*ORG_IAM)
+        policy = copy.deepcopy(base)
+        edit(policy)
+        self.put(*ORG_IAM, policy)
+        code, out, _, summary = self.run_main()
+        self.assertEqual(code, 1, summary)
+        self.assert_only_row_fails(summary, row, *texts)
+        for address in ("owner@example.com", "second@example.com", "Owner@Example.com", "stranger@example.net", "x@example.com"):
+            self.assertNotIn(address, summary + out)
+        self.put(*ORG_IAM, base)
+
+    def test_the_organisations_policy(self):
+        row = check.ROWS[3]
+        code, _, _, summary = self.run_main()
+        self.assertEqual(code, 0, summary)
+        self.assertIn("the super admin (a user account of the organisation's domain), the reviewer's two roles", self.row(summary, row))
+        sent = [c for c in self.calls if c[1] == ORG_IAM[1]]
+        self.assertEqual(sent[0][0], "POST")
+        self.assertEqual(sent[0][3], {"options": {"requestedPolicyVersion": 3}})
+
+        def fails(edit, *texts):
+            self.organisation_fails(row, edit, *texts)
+
+        fails(lambda p: p["bindings"].append({"role": "roles/resourcemanager.projectCreator", "members": ["domain:example.com"]}),
+              "the role roles/resourcemanager.projectCreator is granted to a member of type domain")
+        fails(lambda p: p["bindings"].append({"role": "roles/billing.creator", "members": ["domain:example.com"]}),
+              "roles/billing.creator is granted to a member of type domain")
+        fails(lambda p: p["bindings"].append({"role": "roles/iam.organizationRoleAdmin", "members": [PERSON]}),
+              "roles/iam.organizationRoleAdmin is granted to a member of type user")
+        fails(lambda p: p["bindings"][0]["members"].append("user:second@example.com"),
+              f"{check.ORGANIZATION_ADMIN} has 2 user members, not one")
+        fails(lambda p: p["bindings"][0].update(members=[]), f"{check.ORGANIZATION_ADMIN} has 0 user members, not one")
+        fails(lambda p: p["bindings"][0].update(members=["user:stranger@example.net"]),
+              "the organisation's Organization Administrator is not an account of the organisation's domain")
+        fails(lambda p: p["bindings"].pop(1), f"the reviewer's service account lacks the role {check.ORGANIZATION_REVIEWER_ROLES[0]} at the organisation")
+        fails(lambda p: p["bindings"].append({"role": "roles/viewer", "members": [f"serviceAccount:{REVIEWER}"]}),
+              "the reviewer's service account holds the role roles/viewer at the organisation, which is not one of its two roles")
+        fails(lambda p: p["bindings"].append({"role": f"organizations/{ORG}/roles/custom", "members": [f"serviceAccount:{CHECKER}"]}),
+              f"the role organizations/{ORG}/roles/custom is granted to the service account {CHECKER}")
+        fails(lambda p: p["bindings"][0].update(condition={"title": "t"}), f"the binding for {check.ORGANIZATION_ADMIN} is conditional")
+        fails(lambda p: p["bindings"].pop(3), "the check's service account does not hold playSigningOrganizationChecker at the organisation")
+        fails(lambda p: p["bindings"][3].update(members=[CHECK_PRINCIPAL]),
+              f"the role {ORG_ROLE} is granted to a member of type principalSet",
+              "the check's service account does not hold playSigningOrganizationChecker")
+        fails(lambda p: p["bindings"].append({"role": ORG_ROLE, "members": [PERSON]}), f"the role {ORG_ROLE} is granted to a member of type user")
+        fails(lambda p: p["bindings"].append({"role": "roles/viewer", "members": ["deleted:user:x@example.com?uid=1"]}),
+              "of type deleted:user")
+        policy = self.body(*ORG_IAM)
+        policy["bindings"][0]["members"] = ["user:Owner@Example.com"]
+        self.put(*ORG_IAM, policy)
+        code, _, _, summary = self.run_main()
+        self.assertEqual(code, 0, summary)
+
+    def test_the_organisation_policies(self):
+        row = check.ROWS[4]
+        code, _, _, summary = self.run_main()
+        self.assertEqual(code, 0, summary)
+        self.assertIn("`iam.disableServiceAccountKeyCreation` and `iam.disableServiceAccountKeyUpload` enforced", self.row(summary, row))
+        self.assertEqual([c[1] for c in self.calls if "orgpolicy" in c[1]], ORG_POLICY_URLS)
+        for constraint, url in zip(CONSTRAINTS, ORG_POLICY_URLS):
+            self.assertNotIn("constraints/", url)
+            for answer in (
+                {"spec": {"rules": [{"enforce": False}]}},
+                {"spec": {"rules": [{"enforce": True, "condition": {"expression": "true"}}]}},
+                {"spec": {"rules": [{"enforce": True}, {"enforce": False}]}},
+                {"spec": {"rules": [{"allowAll": True}]}},
+                {"spec": {}},
+                {"spec": {"rules": []}},
+                {},
+            ):
+                self.put("GET", url, answer)
+                code, _, _, summary = self.run_main()
+                self.assertEqual(code, 1, answer)
+                self.assert_only_row_fails(summary, row, f"{constraint} is not enforced for the project")
+            self.put("GET", url, {"spec": {"rules": [{"enforce": True}]}})
+            code, _, _, summary = self.run_main()
+            self.assertEqual(code, 0, summary)
+
+    def test_a_403_on_each_organisation_call_names_the_permission(self):
+        cases = (
+            (ORG_IAM, check.ROWS[3], "resourcemanager.organizations.getIamPolicy"),
+            (("GET", ORG_POLICY_URLS[0]), check.ROWS[4], "orgpolicy.policy.get"),
+            (("GET", ORG_POLICY_URLS[1]), check.ROWS[4], "orgpolicy.policy.get"),
+            (ORG_ROLE_GET, check.ROWS[13], "iam.roles.get"),
+        )
+        for key, row, permission in cases:
+            original = self.answers[key]
+            self.answers[key] = (403, {"error": {"message": "denied by fixture"}})
+            code, _, _, summary = self.run_main()
+            self.assertEqual(code, 1, summary)
+            self.assert_only_row_fails(
+                summary, row, f"failed with HTTP 403: denied by fixture; the check's service account needs {permission} at the organisation",
+                "TECHNICAL.md, Checking the Google Cloud setup",
+            )
+            self.answers[key] = (500, {"error": {"message": "broken"}})
+            _, _, _, summary = self.run_main()
+            self.assertIn("failed with HTTP 500: broken", self.row(summary, row))
+            self.assertNotIn("needs", self.row(summary, row))
+            self.answers[key] = original
+
+    def test_no_organisation_skips_the_organisation_rows(self):
+        self.put("GET", CRM + PROJECT, {"projectNumber": NUMBER})
+        code, out, _, summary = self.run_main(ORGANIZATION="")
+        self.assertEqual(code, 0, summary + out)
+        for row in (check.ROWS[3], check.ROWS[4]):
+            line = self.row(summary, row)
+            self.assertIn("➖", line)
+            self.assertIn("skipped, no organisation", line)
+        self.assertIn("no right to sign or change; the organisation skipped, no organisation", self.row(summary, check.ROWS[13]))
+        self.assertIn("passed", summary)
+        self.assertEqual(summary.count("✅"), len(check.ROWS) - 2)
+        self.assertEqual([c for c in self.calls if "organizations/" in c[1] or "orgpolicy" in c[1]], [])
+
+    def test_api_error_status(self):
+        self.assertIsNone(check.ApiError("x").status)
+        self.put("GET", CRM + PROJECT, {"error": {"message": "m"}}, status=403)
+        with self.assertRaises(check.ApiError) as raised:
+            check.Api(TOKEN).get(CRM + PROJECT)
+        self.assertEqual(raised.exception.status, 403)
+        self.answers[("GET", CRM + PROJECT)] = (200, OSError("down"))
+        with self.assertRaises(check.ApiError) as raised:
+            check.Api(TOKEN).get(CRM + PROJECT)
+        self.assertIsNone(raised.exception.status)
+
+    def test_settings_writes_the_service_account_to_github_output(self):
+        output = Path(self.tmp.name) / "github-output.txt"
+        code, _, _, _ = self.run_main("settings", GITHUB_OUTPUT=str(output))
+        self.assertEqual(code, 0)
+        self.assertEqual(output.read_text(), f"service_account={CHECKER}\n")
+        self.assertEqual(check.checker_email({"project_id": PROJECT}), CHECKER)
+        unset = {k: v for k, v in ENV.items() if k != "GITHUB_OUTPUT"}
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(check.main(["check.py", "settings"], unset), 0)
+        self.assertEqual(output.read_text(), f"service_account={CHECKER}\n")
+        code, _, _, _ = self.run_main("settings", GITHUB_OUTPUT=str(output), HSM_PROVIDER="")
+        self.assertEqual(code, 1)
+        self.assertEqual(output.read_text(), f"service_account={CHECKER}\n")
+
+    def test_fourteen_rows(self):
+        self.assertEqual(len(check.ROWS), 14)
         code, _, _, summary = self.run_main()
         self.assertEqual(code, 0)
-        self.assertEqual(summary.count("✅"), 12)
+        self.assertEqual(summary.count("✅"), 14)
 
 
 class MethodsTest(Case):
@@ -935,8 +1170,13 @@ class MethodsTest(Case):
                 f"{CRM}{PROJECT}:testIamPermissions",
                 f"{IAM}projects/{PROJECT}/serviceAccounts/{REVIEWER}:getIamPolicy",
                 f"{IAM}projects/-/serviceAccounts/{REVIEWER}:testIamPermissions",
+                f"{IAM}projects/{PROJECT}/serviceAccounts/{CHECKER}:getIamPolicy",
+                f"{IAM}projects/-/serviceAccounts/{CHECKER}:testIamPermissions",
+                ORG_IAM[1],
             },
         )
+        for url in (*ORG_POLICY_URLS, ORG_ROLE_GET[1]):
+            self.assertIn(("GET", url), sent)
         for method, url in sent:
             if method == "GET":
                 self.assertFalse(url.endswith(("testIamPermissions",)), url)
@@ -954,11 +1194,11 @@ class MethodsTest(Case):
 
 class SummaryTest(Case):
     def test_failure_summary_has_rows_list_and_one_annotation(self):
-        self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": REVIEWER}, {"email": "a|b`c<d>\ne@x.com"}]})
+        self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": REVIEWER}, {"email": CHECKER}, {"email": "a|b`c<d>\ne@x.com"}]})
         code, out, _, summary = self.run_main()
         self.assertEqual(code, 1)
-        self.assertIn("failed, 1 of 12 checks", summary)
-        self.assertEqual(sum(1 for l in summary.splitlines() if l.startswith("| ") and "|---" not in l and l != "| Check | Result | Details |"), 12)
+        self.assertIn("failed, 1 of 14 checks", summary)
+        self.assertEqual(sum(1 for l in summary.splitlines() if l.startswith("| ") and "|---" not in l and l != "| Check | Result | Details |"), 14)
         self.assertEqual(
             [l.split(" | ")[0][2:] for l in summary.splitlines() if l.startswith("| ") and "|---" not in l and l != "| Check | Result | Details |"],
             check.ROWS,
@@ -967,7 +1207,7 @@ class SummaryTest(Case):
         self.assertEqual(out.count("::error::The Google Cloud setup of the Play upload signing differs from the configuration: 1 checks failed. See the job summary."), 1)
 
     def test_values_are_cut_at_300_characters(self):
-        self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": REVIEWER}, {"email": "x" * 500}]})
+        self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": REVIEWER}, {"email": CHECKER}, {"email": "x" * 500}]})
         _, _, _, summary = self.run_main()
         self.assertIn("x" * 299 + "…", summary)
         self.assertNotIn("x" * 300, summary)
@@ -975,6 +1215,7 @@ class SummaryTest(Case):
     def test_auth_failed_or_skipped_makes_no_call(self):
         for outcome, text in (
             ("failure", "Google refused the check's token, so nothing was checked."),
+            ("failure", "The service account play-signing-checker must exist and allow the check pool, which the last apply sets up."),
             ("skipped", "The step Get the federated Google credentials did not run (skipped), so nothing was checked."),
             ("", "did not run (no outcome)"),
         ):
@@ -1009,6 +1250,11 @@ class ConfigurationTest(unittest.TestCase):
 
     def block(self, kind, name):
         start = self.text.index(f'resource "{kind}" "{name}" {{')
+        end = self.text.index("\n}\n", start)
+        return self.text[start:end]
+
+    def data(self, kind, name):
+        start = self.text.index(f'data "{kind}" "{name}" {{')
         end = self.text.index("\n}\n", start)
         return self.text[start:end]
 
@@ -1054,11 +1300,23 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(self.text.count("google_project_iam_custom_role.signer.id"), 1)
         checker = self.block("google_project_iam_member", "checker")
         self.assertIn("google_project_iam_custom_role.checker.id", checker)
+        self.assertIn('"serviceAccount:${google_service_account.checker.email}"', checker)
+        self.assertNotIn("google_iam_workload_identity_pool.check.name", checker)
         self.assertEqual(self.text.count("google_iam_workload_identity_pool.check.name"), 1)
-        self.assertIn("google_iam_workload_identity_pool.check.name", checker)
+        policy = self.data("google_iam_policy", "checker")
+        self.assertIn("google_iam_workload_identity_pool.check.name", policy)
+        self.assertEqual(re.findall(r'role\s+= "([^"]+)"', policy), [check.WORKLOAD_IDENTITY_USER])
+        self.assertEqual(policy.count("binding {"), 1)
+        self.assertEqual(len(re.findall(r'"principalSet://', policy)), 1)
         accounts = re.findall(r'resource "google_service_account" "([a-z_]+)"', self.text)
-        self.assertEqual(accounts, ["reviewer"])
+        self.assertEqual(accounts, ["reviewer", "checker"])
         self.assertIn(f'account_id   = "{check.REVIEWER_ACCOUNT_ID}"', self.block("google_service_account", "reviewer"))
+        self.assertIn(f'account_id   = "{check.CHECKER_ACCOUNT_ID}"', self.block("google_service_account", "checker"))
+        self.assertIn(
+            "data.google_iam_policy.checker.policy_data", self.block("google_service_account_iam_policy", "checker")
+        )
+        self.assertNotIn('resource "google_service_account_iam_member"', self.text)
+        self.assertNotIn('resource "google_service_account_iam_binding"', self.text)
 
     def test_the_reviewer_roles_equal_the_constant(self):
         found = re.search(r"reviewer_roles = \[(.*?)\]", self.text, re.S).group(1)
