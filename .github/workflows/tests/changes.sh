@@ -132,9 +132,10 @@ if grep -qE 'infra/play-signing/' <<< "$paths"; then
   play_signing_infra=true
 fi
 
-# check-play-signing: the check's script and test, and the main.tf whose conditions the test compares them with.
+# check-play-signing: the check's script and test, the workflow file, and the main.tf whose conditions the test
+# compares them with.
 check_play_signing=$all
-if grep -qE '\.github/workflows/check-play-signing/|infra/play-signing/main\.tf$' <<< "$paths"; then
+if grep -qE '\.github/workflows/check-play-signing/|\.github/workflows/check-play-signing\.yml$|infra/play-signing/main\.tf$' <<< "$paths"; then
   check_play_signing=true
 fi
 

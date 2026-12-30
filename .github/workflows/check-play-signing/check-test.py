@@ -1343,5 +1343,35 @@ class ConfigurationTest(unittest.TestCase):
         # The check's role cannot read a sink, so a managed sink would make its plan fail.
         self.assertNotIn('resource "google_logging_project_sink"', self.text)
 
+class WorkflowTest(unittest.TestCase):
+    """The workflow file, read as text (the standard library has no YAML parser; check-organisation-reads design §6)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.lines = (ROOT / ".github/workflows/check-play-signing.yml").read_text().splitlines()
+
+    def test_the_triggers_are_the_hand_start_and_one_weekly_cron(self):
+        start = self.lines.index("on:")
+        block = []
+        for line in self.lines[start:]:
+            if block and not line.startswith(" "):
+                break
+            if line.strip():
+                block.append(line)
+        self.assertEqual(block, ["on:", "  workflow_dispatch:", "  schedule:", '    - cron: "38 4 * * 6"'])
+
+    def test_a_scheduled_run_without_the_check_is_skipped(self):
+        job = self.lines.index("  check:")
+        self.assertEqual(
+            self.lines[job + 1], "    if: ${{ github.event_name != 'schedule' || vars.PLAY_SIGNING_CHECK_PROVIDER != '' }}"
+        )
+
+    def test_the_token_step_impersonates_the_checkers_account(self):
+        self.assertIn("          service_account: ${{ steps.settings.outputs.service_account }}", self.lines)
+        self.assertIn("          token_format: access_token", self.lines)
+        self.assertIn("          AUTH_TOKEN: ${{ steps.auth.outputs.access_token }}", self.lines)
+        self.assertNotIn("auth_token", "\n".join(self.lines))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
