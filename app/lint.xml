@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lint configuration of the app (build-warnings T1). Every entry states its reason. -->
+<lint>
+    <!-- Swiss German writes "ss", never "ß" (ausserhalb, schliessen); Norwegian Bokmål writes "internett" in
+         lower case. Lint's Typos list knows neither (build-warnings M8). -->
+    <issue id="Typos">
+        <ignore path="src/main/res/values-de-rCH/strings.xml" />
+        <ignore path="src/main/res/values-nb-rNO/strings.xml" />
+    </issue>
+    <!-- Android names Indonesian and Hebrew folders with the legacy codes in and iw, while locales_config.xml lists
+         id-ID and he-IL; lint does not map them. TranslationCatalogTest keeps folders and locales_config.xml in
+         step (build-warnings M9). -->
+    <issue id="UnusedTranslation" severity="ignore" />
+    <!-- Generated artwork (design/gen_logo.py); minSdk 34 draws vectors natively, and no simpler variant of the
+         logo exists (build-warnings M12). -->
+    <issue id="VectorPath">
+        <ignore path="src/main/res/drawable/ic_launcher_foreground.xml" />
+        <ignore path="src/main/res/drawable/ic_launcher_monochrome.xml" />
+        <ignore path="src/main/res/drawable/ic_logo.xml" />
+    </issue>
+    <!-- Newer versions are reported, but do not fail the build: Dependabot proposes the updates, and the summary of
+         build-apk's job build lists them (build-warnings M14-M16). -->
+    <issue id="GradleDependency" severity="informational" />
+    <issue id="NewerVersionAvailable" severity="informational">
+        <!-- The Kotlin hold: .github/dependabot.yml keeps the Compose compiler plugin, whose version is Kotlin's,
+             below the version CodeQL supports (codeql-kotlin-hold M1). Remove this entry with the hold. -->
+        <ignore regexp="org\.jetbrains\.kotlin\.plugin\.compose" />
+    </issue>
+</lint>

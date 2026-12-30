@@ -322,6 +322,7 @@ android {
             // logging is not debuggable and uses R8 with the rules of a release build without logging.
             isDebuggable = devLogging
             isMinifyEnabled = !devLogging
+            isShrinkResources = !devLogging
             if (!devLogging) {
                 proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "proguard-no-logging.pro")
             }
@@ -336,9 +337,10 @@ android {
         }
         release {
             // release-without-logging M2, T3: R8 for release builds (and the dev build without logging, M22), without
-            // obfuscation and resource shrinking;
+            // obfuscation; resource shrinking is on (build-warnings M13);
             // a release build without logging also removes every android.util.Log call (proguard-no-logging.pro).
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (!releaseLogging) proguardFiles("proguard-no-logging.pro")
         }
@@ -356,6 +358,20 @@ android {
         // build id and the certificate lists (signed-build-policy T3), the key hash (fork-ready-builds T10) and
         // whether the build writes log messages (release-without-logging T2).
         buildConfig = true
+    }
+
+    // build-warnings M11: every install from the Play bundle has every language, so PrivacyPolicy's German resources
+    // (app-privacy-policy T5) and AppSettings' en_US reference text exist on every device.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
+    // build-warnings T1: the configuration is in lint.xml; a warning fails lint, informational findings do not.
+    lint {
+        lintConfig = file("lint.xml")
+        warningsAsErrors = true
     }
 
     // OkHttp's copy of the Public Suffix List (MPL-2.0) is not shipped: KeltKey uses no OkHttp feature that reads it
@@ -564,6 +580,8 @@ apply<BuildWarningPlugin>()
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
+        // build-warnings M15: a Kotlin warning (a deprecation, for one) fails the compilation.
+        allWarningsAsErrors = true
     }
 }
 
