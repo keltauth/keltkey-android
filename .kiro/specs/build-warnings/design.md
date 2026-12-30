@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [build environment](../../steering/keltkey-build-env.md) · [workflow rules](../../steering/keltkey-workflows.md) · [totp-codes design](../totp-codes/design.md) · [release-without-logging design](../release-without-logging/design.md) · [codeql-kotlin-hold design](../codeql-kotlin-hold/design.md) · [emulator-checks design](../emulator-checks/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M16**, its technical decisions **T1–T7**. Decisions of
+**Citation style.** This spec's maintainer decisions are **M1–M18**, its technical decisions **T1–T8**. Decisions of
 earlier specs are qualified with their spec folder name; so is the first citation in a comment
 (`build-warnings M4`).
 
@@ -28,6 +28,8 @@ earlier specs are qualified with their spec folder name; so is the first citatio
 | M14 | MAY | **`GradleDependency` and `NewerVersionAvailable` stay enabled; `app/lint.xml` ignores only the `NewerVersionAvailable` finding for `org.jetbrains.kotlin.plugin.compose`**, with a comment naming the Kotlin hold (codeql-kotlin-hold M1). | — |
 | M15 | MAY | **Warnings fail the build:** Kotlin `allWarningsAsErrors` and lint `warningsAsErrors`. `GradleDependency` and `NewerVersionAvailable` have severity `informational` in `app/lint.xml`, so they stay in the report and do not fail the build. | — |
 | M16 | MAY | **The job summary of `build` lists the version findings as a table** (package, version in use, version available), read from `app/build/reports/lint-results-dev.sarif`, or one line when there are none. The same step prints one `::notice` per finding at its line in `gradle/libs.versions.toml`. A standard-library Python script in `.github/workflows/build-apk/`, with a test in the workflow `tests` that `tests/changes.sh` selects. | — |
+| M17 | MUST | **`FLAG_SECURE` covers the whole text screen for as long as it is open**, whether the secret is masked or shown; it is cleared when the text screen is left. Even masked, the field shows the secret's length, and with *Show passwords* on (M5) it briefly reveals each typed character, so a screen recording would capture it; `FLAG_SECURE` also blanks the screen in Recents. | totp-codes M18 (`FLAG_SECURE` only while a code is shown), for the text screen |
+| M18 | MAY | **The privacy policy's sentence `app_privacy_secrets_screenshots` also names the secret key**, for example "Screenshots are blocked while a one-time code is shown or a secret key is entered." The English text and every translation (every catalog folder of `i18n/LANGUAGES.md`) are written by `claude-opus-5.5`, with the catalog's context and `i18n/TRANSLATION_KEYS.md` updated as steering `keltkey-i18n` requires and by the rules of the app-privacy-policy spec. | — |
 
 ### Technical decisions
 
@@ -39,17 +41,20 @@ earlier specs are qualified with their spec folder name; so is the first citatio
 | T4 | **No language splits:** `bundle { language { enableSplit = false } }` in `android { }`. | — | §4 |
 | T5 | **Resource shrinking:** `isShrinkResources = !devLogging` in the `dev` build type, `isShrinkResources = true` in `release`; no `keep.xml`. | — | §5 |
 | T6 | **The summary script** `.github/workflows/build-apk/dependency-updates.py` and its test `dependency-updates-test.py`, run by the step *List newer dependency versions* in the normal and strict modes. | — | §6 |
-| T7 | **The checks** 493–499 (§8); 493 and 494 as G5 steps 21 and 22, which run as a new part G5e. | — | §8, §9 |
+| T7 | **The checks** 493–500 (§8); 493, 494 and 500 as G5 steps 21, 22 and 23, which run as a new part G5e. | — | §8, §9 |
+| T8 | **The text screen in the secure-window boolean:** `CodesRoute` reports whether it shows the text screen; `MainActivity` keeps that as the saveable Compose state `textScreenOpen` and ignores the report of a configuration change. The one derived boolean becomes the pure function `secureWindow` in `InfoRules.kt`: `(screen == MAIN && view == CODES && (codeShows \|\| textScreenOpen)) \|\| checkCodeShows`. | totp-codes T16 (the expression) | §2a |
 
 ## Overview
 
 The change touches two Compose screens (`ImportScreen.kt`, `TextScreen.kt`), the view model and route of the add
-screens (`AddCodeViewModel.kt`, `CodesRoute.kt`), `AppSettings.kt` and the build configuration
-(`app/build.gradle.kts`, a new `app/lint.xml`). In CI it adds one step to the job `build` of `build-apk.yml`, a
+screens (`AddCodeViewModel.kt`, `CodesRoute.kt`), the secure-window rule (`MainActivity.kt`, `InfoRules.kt`),
+`AppSettings.kt`, the privacy policy's screenshot sentence and date line (`strings.xml` in `values/` and every catalog
+folder, `i18n/TRANSLATION_KEYS.md`) and the build configuration (`app/build.gradle.kts`, a new `app/lint.xml`). In CI it adds one step to the job `build` of `build-apk.yml`, a
 script with its test, and one job of `tests.yml`. The technology stack stays as it is: Kotlin 2.4.21, Compose BOM
 2026.12.00 (material3 1.5.0, foundation 1.13.1), AGP 9.5.3, Gradle 9.9.4, and Python 3 with its standard library for
-the workflow script. No dependency is added; `androidx.core:core-ktx` is already a dependency. No string resource and
-no translation changes, so no step needs the translation model.
+the workflow script. No dependency is added; `androidx.core:core-ktx` is already a dependency. The two policy strings of §2b
+and their translations are written by `claude-opus-5.5` (the maintainer's rule for every user-visible string and
+translation); every other step follows the brief's models.
 
 What remains afterwards:
 
@@ -59,6 +64,11 @@ What remains afterwards:
 | CI log | `sdkmanager` deprecation ×3 in `build` (two from `android-actions/setup-android`, one from *Install Android platform and build tools*), and the same step in the other build jobs, `codeql.yml` and `prepare-play-hsm.yml` | This change does not touch the SDK setup |
 | Gradle | The hint "Consider enabling configuration cache" | A hint, not a warning |
 | The dev build | "This APK is signed with a debug key of this build environment" | Intended |
+
+**Follow-up outside this repository.** keltweb copies the app's texts (its `keltkey/` folder names the app commit it
+was taken from) and builds its app-privacy page from them (keltweb spec `app-privacy-from-app`). After the merge,
+keltweb takes the app's texts at the merge commit, so its page shows the changed sentence and date. That is a change
+in keltweb, not part of this change.
 
 ## 1. Lint and Kotlin configuration (T1, M8, M9, M12, M14, M15)
 
@@ -176,9 +186,9 @@ instead (M4's second sentence), and the comment says why. The error is cleared t
 because it runs only on user edits. A clear by the view model or a restore after a rotation then keeps the error, as
 `if (it != secret)` did, and no extra string copy of the secret is made.
 
-**Unchanged results** (R2.1–R2.3, R2.8): masked on opening and after a rotation; *Show* / *Hide* with the existing
-strings; the errors and their order (totp-codes §7.4); *Continue*, *Use camera instead* and *Use a picture instead*;
-no `FLAG_SECURE` on the text screen.
+**Unchanged results** (R2.1–R2.3): masked on opening and after a rotation; *Show* / *Hide* with the existing
+strings; the errors and their order (totp-codes §7.4); *Continue*, *Use camera instead* and *Use a picture instead*.
+The text screen's window is secure (§2a).
 
 **Edge cases.** A paste of a secret with spaces and hyphens is accepted as before, because `Base32.decode` receives
 the same text. Process death empties the field (the view model is gone). A typed character that is revealed under
@@ -197,7 +207,112 @@ typed secret. Both assertions, "137: the secret is masked" and "137: after a rot
 use this rule; the `password or "•" in text` alternatives go. `password` is recorded with `job.info` in both
 states (M6, a MAY); it is not an assertion. "137: Show reveals the secret as typed" reads the field's text from the accessibility tree; if the
 secure field exposes masked text there while shown, that assertion becomes "the field is a password node and *Hide*
-is shown", and the visible secret is verified by the step's screenshot and by device check 137.
+is shown", and the visible secret is verified by device check 137 (the step's screenshots of the text screen are
+black, §2a).
+
+## 2a. The text screen's secure window (T8, M17)
+
+Today `MainActivity` sets `FLAG_SECURE` from one derived boolean in a `DisposableEffect` (totp-codes T16, lines
+451–457): `(screen == AppScreen.MAIN && shown == MainView.CODES && codeShows) || checkCodeShows`. `MainActivity` does
+not know which screen of the Codes area is shown: `CodesRoute` holds that as `screen`, a `rememberSaveable`. The text
+screen joins the same boolean, so one place still adds and clears the flag. A second `DisposableEffect` on the text
+screen was rejected: two owners of one window flag would clear each other's flag. Hoisting `CodesRoute`'s `screen`
+into `MainActivity` was rejected as a refactor of the whole route for one boolean.
+
+**`CodesRoute`** gains the parameter `onTextScreen: (open: Boolean) -> Unit` (KDoc: "Whether the text screen is
+shown; `MainActivity` ignores the report of a configuration change"). At its top, after `shown` is known:
+
+```kotlin
+// build-warnings M17: the text screen's window is secure while it is shown.
+val textShown = screen == CodesScreen.TEXT && shown == null
+DisposableEffect(textShown) {
+    onTextScreen(textShown)
+    onDispose { onTextScreen(false) }
+}
+```
+
+`shown == null` repeats the condition of the branch that composes `TextScreen`. A change of `textShown` disposes the
+old effect (false) and starts the new one (the new value) in the same frame. When the route leaves the composition
+(another tab, the Info page, a gate), it reports false. The effect alone would set the flag one frame after the text
+screen's first frame, so the two ways onto the text screen also report before they switch: `onUseText` of the
+camera screen (`addVm.changeAddScreen(); onTextScreen(true); screen = CodesScreen.TEXT`) and `onAdd` of the list
+(`val to = plusTarget(checkCamera()); if (to == CodesScreen.TEXT) onTextScreen(true); screen = to`). Both writes
+then land in the same recomposition (below). Leaving reports false through the effect, one frame after the next
+screen's first frame, so the flag ends late rather than early.
+
+**`MainActivity`** keeps the report next to its other saveable state (`requested`, `view`):
+
+```kotlin
+// build-warnings M17, T8: whether CodesRoute shows the text screen; saveable, so a recreated window is secure at once.
+var textScreenOpen by rememberSaveable { mutableStateOf(false) }
+```
+
+and passes `onTextScreen = { open -> if (open || !isChangingConfigurations) textScreenOpen = open }`, the pattern of
+the Codes list's `onLeave`: the old composition's report of false during a configuration change is ignored. It is a
+Compose state that `MainActivity` reads during composition, so a write in a click handler and the write of `screen`
+are seen by the same recomposition, and `DisposableEffect(secure)` adds the flag in that frame's apply phase, before
+KeltKey draws the text screen. Being saveable, it is restored with `CodesRoute`'s `screen` (both are saved at the same
+moment), so after a rotation, another configuration change or a new process the recreated window is secure from its
+first frame. Two alternatives were rejected: a `StateFlow` in `AddCodeViewModel` would reach `MainActivity` through a
+collector one frame later and would start false in a new process; a plain `remember` would start false after a
+rotation. The expression moves to a pure function in `InfoRules.kt`, next to `shownScreen` and `shownView`:
+
+```kotlin
+/** Whether KeltKey's window is secure (totp-codes M18, T16; build-warnings M17, T8). */
+fun secureWindow(screen: AppScreen, view: MainView, codeShows: Boolean, checkCodeShows: Boolean, textScreenOpen: Boolean) =
+    (screen == AppScreen.MAIN && view == MainView.CODES && (codeShows || textScreenOpen)) || checkCodeShows
+```
+
+`val secure = secureWindow(screen, shown, codeShows, checkCodeShows, textScreenOpen)`; the `DisposableEffect`
+stays as it is. Its comment becomes "FLAG_SECURE exactly while a code is shown or the text screen is open (totp-codes
+M18, T16; build-warnings M17, T8): one derived boolean."
+
+**Invariant and owner.** "The window is secure while the text screen is open" is owned by `MainActivity`'s one
+boolean, because the window belongs to the activity and a single owner cannot clear another owner's flag.
+`CodesRoute` owns only the fact which screen it shows. The rule itself is unit-tested through `secureWindow`.
+
+**Edge cases.**
+
+- *Opening the text screen.* The flag is requested in the frame that first composes the text screen, before it is
+  drawn (above). When Android applies a window flag relative to the compositor is Android's matter; the field is
+  empty on opening anyway, because every way onto the text screen clears the secret first (`changeAddScreen`,
+  `leave`), and a new process has no secret. A rotation, any other configuration change and a new process restore
+  the flag with the text screen (above).
+- *A stale true* while `CodesRoute` is not composed (another tab, Info, a gate) has no effect, because
+  `secureWindow` requires the main screen's Codes view; when the route is composed again, its effect reports the
+  actual value.
+- *A gate* (screen lock, TEE gate) replaces the main screen: `screen != MAIN` clears the flag, and the route reports
+  false when it leaves the composition. The gate already clears the secret (`addVm.leave()`).
+- *Leaving* by back, *Continue* (the check screen then sets the flag through `checkCodeShows` while its code shows),
+  *Use camera instead* or the Info page clears the flag unless a code is shown.
+- *The photo picker* opened from the text screen is another app's window; KeltKey's window stays secure behind it,
+  and back on the text screen nothing changes.
+- *The keyboard* is the input method's own window, which `FLAG_SECURE` does not cover (Android). The secret field
+  asks for the password keyboard without suggestions (R2.3); the keyboard's key preview is the input method's
+  behaviour. The emulator check hides the keyboard before each screenshot.
+- *Accessibility services* still read the screen (TalkBack, and uiautomator dumps), so the emulator steps keep
+  their text assertions; only their screenshots of the text screen are black.
+
+**Errors.** `addFlags` and `clearFlags` have no failure result; nothing is logged, as today.
+
+## 2b. The privacy policy's screenshot sentence (M18)
+
+`app_privacy_secrets_screenshots` ("Screenshots are blocked while a one-time code is shown.") gains the secret key.
+The maintainer's example is the starting point: "Screenshots are blocked while a one-time code is shown or a secret
+key is entered." The English wording and the translations are written by `claude-opus-5.5` in one step, in
+`values/strings.xml` and every catalog folder of `i18n/LANGUAGES.md`. "Secret key" uses the folder's word of
+`secret_label` and `app_privacy_secrets_never`. The policy is a reviewed text, so only this sentence changes. The
+policy's date line `app_privacy_updated` names the day the texts are written, in each folder's long date form (the
+catalog's *Terms: date*), because a change of a policy text is a new version of the policy (app-privacy-policy §2.6).
+
+`i18n/TRANSLATION_KEYS.md`: the row of `app_privacy_secrets_screenshots` gets the new English text, and its context
+says that screenshots cannot be taken while a one-time code is shown and while the screen for entering a code's
+secret key is open, and that "secret key" is the term of `secret_label`. The row of `app_privacy_updated` gets the
+new date, and its context's list of changes gains "for the screenshot rule of the text screen on ‹date›".
+`PrivacyPolicy.kt` and `PrivacyPolicyTest` keep their key lists (no key is added or removed). `TranslationCatalogTest`
+in the gate checks that the catalog's English text matches the resources. Both keys already exist in every folder,
+so neither lint nor the test can tell a folder left at its old text: the diff changes both keys in 35 files
+(`values/` and the 34 catalog folders), and the code review counts them.
 
 ## 3. `AppSettings` (T3, M10)
 
@@ -318,8 +433,10 @@ and, if the padding differs, the old overload's content padding as `contentPaddi
 **Unit tests** (in the gate): no unit test covers the secret field itself. `Base32Test`, `EntryTextTest` and
 `OtpAuthUriTest` cover the decoding and validation behind *Continue*. `TranslationCatalogTest` keeps folders and
 `locales_config.xml` in step (M9). `WelcomeAcceptanceTest` covers the handling of a failed acceptance write; `AppSettings`' `commit()` calls are
-unchanged (§3). The new
-script's test is in §6. Compose UI is not unit-testable in this project (no `androidTest`), so the UI results are
+unchanged (§3). `InfoRulesTest` gains a test of `secureWindow` (§2a): true on the main screen's Codes view with a code
+shown or the text screen open, and with a check code shown on any screen; false with the text screen open on
+another view or screen (a gate, Info), and false with nothing shown. `TranslationCatalogTest` covers the catalog rows
+of §2b. The new script's test is in §6. Compose UI is not unit-testable in this project (no `androidTest`), so the UI results are
 checked on emulators and a phone.
 
 **Existing checks run again:**
@@ -331,9 +448,12 @@ checked on emulators and a phone.
   release build R of this branch, by the procedures of release-without-logging's device test (on an emulator N and
   R show only the TEE gate).
 - Device checks 137 and 154 on a phone ([device test](device-test.md)).
+- Emulator group G5 step 4 (143) runs again with G5a: the Codes list without a shown code stays without
+  `FLAG_SECURE` (§2a changes the expression).
 
-**New checks** (TESTS.md, numbered after 492; emulator ones in G5 as new steps 21 and 22, in the new part G5e of
-§9):
+**New checks** (TESTS.md, numbered after 492; emulator ones in G5 as new steps 21, 22 and 23, in the new part G5e
+of §9). The text screen's screenshots are black (§2a), so 493 and 494 read the screen from uiautomator dumps; the
+screenshots are kept as evidence that the window was secure.
 
 - **493** ⬜ *Copy and cut in the secret field* (G5 step 21, both API levels) — on the text screen, type
   `JBSWY3DPEHPK3PXP`, long-press the secret field, select all: the text toolbar offers no *Copy* and no *Cut*. Tap
@@ -344,19 +464,20 @@ checked on emulators and a phone.
   secret field is empty, and Ctrl+Z in it restores nothing (R2.2, the cleared text and undo history of §2). If the
   control fails, the step fails with that reason and the undo part counts as not verified.
 - **494** ⬜ *The last typed character* (G5 step 22, API 34 only; on API 37 on a phone, [device test](device-test.md),
-  because API 37's `ShowSecretsSetting` has no documented `settings` key) — the reveal lasts about 1.5 s, so the
-  step captures the screen with `adb exec-out screencap -p` immediately after each typed character, before any
-  uiautomator dump, and dumps afterwards. (b) runs **first**, as the positive control: with *Show passwords* on
-  (`adb shell settings put system show_password 1`), type `J`, then `B`, into the masked field; at least one capture
-  must show the typed letter in the field. If none does, the probe is too slow to see a reveal and 494 is ◩
+  because API 37's `ShowSecretsSetting` has no documented `settings` key) — the reveal lasts about 1.5 s, and the
+  text screen's screenshots are black (M17), so the step reads the field's text from a uiautomator dump taken
+  immediately after each typed character. (b) runs **first**, as the positive control: with *Show passwords* on
+  (`adb shell settings put system show_password 1`), type `J`, then `B`, into the masked field; at least one dump
+  must show the typed letter in the field's text. If none does, the probe cannot see a reveal and 494 is ◩
   (inconclusive), not passed. (a) Then with *Show passwords* off (`show_password 0`), clear the field and repeat: no
-  capture and no dump shows a typed letter in the field (M4). The field's dump text counts as evidence only if (b)
-  showed the letter in it; otherwise only the captures count. Step 22 records the control with
-  `job.require(seen, "494: with Show passwords on, a capture shows the typed letter (positive control)", seen=…)`,
+  dump shows a typed letter in the field (M4). Step 22 records the control with
+  `job.require(seen, "494: with Show passwords on, a dump shows the typed letter (positive control)", seen=…)`,
   so a control that sees nothing fails the step with that reason, and (a) does not run. TESTS.md then records 494 as
-  ◩ with the remainder "the probe saw no reveal on API 34", not as passed. Each capture of (a) and (b) is saved as
-  evidence with `ui.capture("22-…")` (the screenshot first, then the dump). The step restores the setting's earlier
-  value, also when it fails.
+  ◩ with the remainder "the probe saw no reveal on API 34", not as passed. If the control sees nothing, the pull
+  request is not marked ready; the orchestrator reports the ◩ with the captures to the maintainer, who decides
+  whether the API 34 remainder blocks the change. Each probe of (a) and (b) is saved as evidence with
+  `ui.capture("22-…")` (the screenshot, black, then the dump). The step restores the setting's earlier value, also
+  when it fails.
 - **495** ⬜ *TalkBack and the secret field* (phone, [device test](device-test.md)) — with TalkBack on, swipe to the
   secret field holding `JBSWY3DPEHPK3PXP`, masked and then shown: TalkBack announces the label and an edit box for a
   password; the shown state reads no characters, unless TalkBack's own setting to speak passwords is on (M6).
@@ -377,6 +498,16 @@ checked on emulators and a phone.
   `ListItem(headlineContent = …)` fails `compileDevKotlin`. A scratch `app/src/main/res/values/scratch.xml` with an unused
   `<color name="scratch_unused">#000000</color>` fails `lintDevDebug` with `UnusedResources`, a warning by default.
   Both scratch changes are reverted and never committed.
+- **500** ⬜ *The text screen's secure window* (G5 step 23, both API levels; the Recents thumbnail and a system
+  screenshot on a phone, [device test](device-test.md)) — on the Codes list without a shown code: no `FLAG_SECURE`,
+  and the screenshot shows the list (`secure_window()`, `black_frame()` of G5). "+" › *Use text instead*, keyboard
+  hidden (`kk.hide_ime()`): `FLAG_SECURE`, the screenshot is black. Type `JBSWY3DPEHPK3PXP` into the secret field,
+  keyboard hidden: secure and black (masked). Tap *Show*: secure and black (shown). Rotate to 90° and back
+  (`kk.rotate`), reading both right after each rotation: secure and black. *Use camera instead* (the camera is granted by the part's setup and shows no code): no
+  `FLAG_SECURE`. *Use text instead*: secure again. Back to the Codes list: no `FLAG_SECURE`, and the screenshot shows
+  the list. Each reading is a `job.ok` named "500: …"; each screen is saved with `ui.capture("23-…")`. The step
+  restores the rotation to 0, also when it fails. The emulator reads the window flag and the screenshot only; the
+  Recents thumbnail follows the flag and is checked on the phone, as for 143.
 
 **Gate** (steering `keltkey-build-env`, in its environment): `./gradlew --no-daemon --warning-mode all assembleDev
 testDevDebugUnitTest lintDevDebug`; `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure`;
@@ -391,25 +522,33 @@ testDevDebugUnitTest lintDevDebug`; `./gradlew --no-daemon assembleInsecure test
   fail the build, the version findings are informational and listed in the summary of `build` (§1, §6); the
   description of `build`'s steps gains *List newer dependency versions*; the Kotlin hold's lifting removes the
   `lint.xml` entry; the *Specs* table gains a row for `build-warnings`.
-- **`TESTS.md`:** checks 493–499, ⬜, in the existing form without run links, run ids or run numbers. The emulator
-  suite's count and list of covered checks gain only 493 and 494 (the checks of G5's new steps); 495 and 497 are
-  phone checks, 496 and 499 local, 498 CI.
+- **`TESTS.md`:** checks 493–500, ⬜, in the existing form without run links, run ids or run numbers. The summary
+  paragraph at the top gains "493–500 (the build warnings, not run yet; 493, 494 and 500 on the emulators in G5e,
+  494 on API 34 only; 494 on API 37, 495, 497 and 500's Recents part on the maintainer's phone; 496 and 499 locally,
+  498 on GitHub before the merge)". The emulator suite's count and list of covered checks gain only 493, 494 and 500
+  (the checks of G5's new steps); 495 and 497 are phone checks, 496 and 499 local, 498 CI. Check 143's short form
+  becomes "screenshots and the recents thumbnail are blocked exactly while a code is shown or the text screen is
+  open (the text screen: check 500)".
+- **`README.md`** (*Privacy and security*): "**Screenshots** are blocked while a code is shown." becomes
+  "**Screenshots** are blocked while a code is shown and while you type a secret key." **`TECHNICAL.md`**
+  (*Clipboard limits*): "Screenshots and the recents thumbnail are blocked while a code is shown." gains "and while
+  the text screen for typing a secret key is open".
 - **The `emulator-checks` and `emulator-checks-split` designs are not changed** (earlier specs); the parts table
-  gains G5e as below. G5 gains two `Step` entries in `g5.py`, each described by its docstring:
-  `Step(21, ["493"], "Copy and cut in the secret field", fn=settled(step21))` and
-  `Step(22, ["494"], "The last typed character", api="34", fn=settled(step22))`. A `Step` has one `api`, so the two
-  checks are separate steps; on API 37, step 22 reports "not on this API". G5 step 2 changes its masking
-  assertions (§2).
+  gains G5e as below. G5 gains three `Step` entries in `g5.py`, each described by its docstring:
+  `Step(21, ["493"], "Copy and cut in the secret field", fn=settled(step21))`,
+  `Step(22, ["494"], "The last typed character", api="34", fn=settled(step22))` and
+  `Step(23, ["500"], "The text screen's secure window", fn=settled(step23))`. A `Step` has one `api`, so 493 and 494
+  are separate steps; on API 37, step 22 reports "not on this API". G5 step 2 changes its masking assertions (§2).
 - **The part G5e.** `run.py` runs only the steps of a job's part (`plan.steps_of`), and G5a–G5d cover steps 1–20,
-  so steps 21 and 22 get a part of their own rather than joining G5d, which already took 37.7 minutes on API 34
-  (TESTS.md 425). `plan.PARTS["G5"]` gains `("e", 21, 22, {34: ‹minutes›, 37: ‹minutes›})`, and `g5.py` gains
-  `part_e(job)`, which runs `setup_device(job)` (steps 21 and 22 read no earlier code), and
+  so steps 21–23 get a part of their own rather than joining G5d, which already took 37.7 minutes on API 34
+  (TESTS.md 425). `plan.PARTS["G5"]` gains `("e", 21, 23, {34: ‹minutes›, 37: ‹minutes›})`, and `g5.py` gains
+  `part_e(job)`, which runs `setup_device(job)` (steps 21–23 read no earlier code), and
   `PART_SETUP["e"] = part_e`. The minutes only set the job's place in the order (emulator-checks-split T3): the
   implementer enters 25 for both levels as an estimate, and after the first run replaces them with the measured job
   minutes, rounded up, before the pull request is ready for review. The module docstring of `g5.py` names G5e
-  (steps 21–22 after `PART_SETUP` made step 1's device state). `plan-test.py` changes with the table: G5's parts are
+  (steps 21–23 after `PART_SETUP` made step 1's device state). `plan-test.py` changes with the table: G5's parts are
   `a`–`e`, the unknown-part case uses `("G5", "f")` instead of `("G5", "e")`, and every box ticked gives 29 jobs
-  (the three assertions of 27). `TECHNICAL.md` (*Starting it*) changes "G5 as G5a–G5d" to "G5 as G5a–G5e" and
+  (the three assertions of 27), and the G5 matrix case (line 147) iterates `"abcde"`. `TECHNICAL.md` (*Starting it*) changes "G5 as G5a–G5d" to "G5 as G5a–G5e" and
   "27 jobs" to "29 jobs". `plan-test.py` and `report-test.py` run in the gate and in the workflow `tests` (selected
   by `tests/changes.sh`'s `emulator-checks` block). TESTS.md 425 is a record of its run and stays as it is.
 - No address of an organisation user and no alert address appears in any file or commit (play-signing-organisation
@@ -421,10 +560,10 @@ All fourteen findings are addressed; none is backlogged or ignored.
 
 | Finding | Response |
 |---|---|
-| 1 (MEDIUM) G5 step 2's masking assertions | §2: masking is asserted by *Show* without *Hide* and text ≠ typed, in both assertions; `password` is asserted separately as true in both states. |
+| 1 (MEDIUM) G5 step 2's masking assertions | §2: masking is asserted by *Show* without *Hide* and text ≠ typed, in both assertions; `password` is recorded with `job.info` (changed in round 2, NIT 3). |
 | 2 (MEDIUM) 494 has no positive control | §8 494 and device-test 494: *Show passwords* on runs first with an immediate `screencap`; no seen reveal makes 494 ◩. The dump text counts only if the control showed the letter in it. |
 | 3 (MEDIUM) one `Step` with two API levels | §8, §9: `Step(21, ["493"], …)` on both levels and `Step(22, ["494"], …, api="34")`. |
-| 4 (MEDIUM) 497 cannot run on the emulator | 497 is a phone check in device-test.md with prerequisites, procedure and *Expected*; §9's emulator list gains only 493 and 494. |
+| 4 (MEDIUM) 497 cannot run on the emulator | 497 is a phone check in device-test.md with prerequisites, procedure and *Expected*; §9's emulator list gains only the checks of G5's new steps (493, 494, 500). |
 | 5 (NIT) versions | Overview: AGP 9.5.3, Gradle 9.9.4. |
 | 6 (NIT) acceptance 3's example | "an unused resource". |
 | 7 (NIT) today's Maven state pinned | Acceptance 1 and 498 state the rule; the overview's table gives today's findings as an example only. |
@@ -442,8 +581,19 @@ All five findings are addressed; none is backlogged or ignored.
 
 | Finding | Response |
 |---|---|
-| 1 (HIGH) steps 21 and 22 in no part | §9 *The part G5e*: `("e", 21, 22, …)` in `plan.PARTS`, `part_e` running `setup_device`, `PART_SETUP["e"]`, the `g5.py` docstring, `plan-test.py` (parts `a`–`e`, unknown part `f`, 29 jobs), `TECHNICAL.md` (G5a–G5e, 29 jobs); the minutes start as an estimate and are replaced by the measured ones before review; T7 and §8 name G5e; the gate runs `plan-test.py` and `report-test.py`. |
+| 1 (HIGH) steps 21 and 22 in no part | §9 *The part G5e*: `("e", 21, 23, …)` in `plan.PARTS` (steps 21–23 with check 500), `part_e` running `setup_device`, `PART_SETUP["e"]`, the `g5.py` docstring, `plan-test.py` (parts `a`–`e`, unknown part `f`, 29 jobs), `TECHNICAL.md` (G5a–G5e, 29 jobs); the minutes start as an estimate and are replaced by the measured ones before review; T7 and §8 name G5e; the gate runs `plan-test.py` and `report-test.py`. |
 | 2 (MEDIUM) no runner result for an inconclusive 494 | §8 494: the control is a `job.require`, so the step fails with that reason and (a) does not run; TESTS.md records ◩ with the named remainder; every capture is saved with `ui.capture`. |
 | 3 (NIT) `password` asserted for a MAY | §2: recorded with `job.info` in both states, not asserted. |
 | 4 (NIT) 493's undo has no positive control | §8 493: type `A` and Ctrl+Z before leaving; the `A` is gone; then the empty field and Ctrl+Z restoring nothing. |
 | 5 (NIT) where 293–297 run | Acceptance 7, §8 and device-test.md: 293 on the emulator (G1 step 2), 294–297 and 497 on a phone; device-test.md points to release-without-logging's procedures for 294–297. |
+
+## Responses to the spec review (round 3)
+
+All four findings are addressed; none is backlogged or ignored.
+
+| Finding | Response |
+|---|---|
+| 1 (NIT) `plan-test.py` line 147 | §9 *The part G5e*: the G5 matrix case iterates `"abcde"`. |
+| 2 (NIT) the round-1 table on `password` | Row 1 of the round-1 table: `password` is recorded with `job.info`. |
+| 3 (NIT) TESTS.md's opening summary | §9 **`TESTS.md`**: the summary paragraph gains the entry for 493–500 and where each runs. |
+| 4 (NIT) no path when 494's control sees nothing | §8 494 and acceptance 4: the pull request is not marked ready; the orchestrator reports the ◩ with the captures to the maintainer, who decides. |

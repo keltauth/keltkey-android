@@ -11,14 +11,17 @@ maintainer decided (design §0). It then lets the build fail on new warnings, an
 lint reports in the job summary of `build`.
 
 The secret field of the text screen moves to a non-deprecated API. Its masking, its copy rules and what TalkBack
-reads are observable results, so the requirements below state them, and the checks of design §8 verify them.
+reads are observable results, so the requirements below state them, and the checks of design §8 verify them. The
+text screen is protected from screenshots for as long as it is open, and the privacy policy says so.
 
 The strength of each requirement is the strength of its decision in the design's decision log, which is the
 authority. A requirement marked *(MAY)* is not enforced.
 
 ## Glossary
 
-- **Secret field:** the *Secret key* field of the text screen (*Add code* › *Use text instead*).
+- **Text screen:** the screen for typing a code's secret key, issuer, username and settings (*Add code* › *Use text
+  instead*).
+- **Secret field:** the *Secret key* field of the text screen.
 - **Masked / shown:** the secret field's two states. *Show* switches to shown, *Hide* back to masked.
 - **Show passwords:** Android's system setting that briefly shows each character typed into a password field.
 - **Version findings:** the lint findings `GradleDependency` and `NewerVersionAvailable` (a newer version of a
@@ -47,8 +50,9 @@ authority. A requirement marked *(MAY)* is not enforced.
 6. WHILE *Show passwords* is on, the masked field MAY briefly reveal the last typed character, as Android's
    password fields do. *(MAY, M5)*
 7. WHILE the field is shown, TalkBack MAY treat it as a password field and not read its characters. *(MAY, M6)*
-8. The window's screenshot rule SHALL stay unchanged: the text screen is not protected by `FLAG_SECURE`, which is
-   set only while a code is shown (totp-codes M18).
+8. WHILE the text screen is open, whether the secret field is masked or shown, and also across a rotation, a
+   screenshot or screen recording SHALL NOT show KeltKey's window, and its Recents thumbnail SHALL be blank. WHEN the
+   user leaves the text screen for a screen that shows no code, screenshots of KeltKey SHALL work again. *(MUST, M17)*
 9. THE build SHALL report no deprecation for the text screen.
 
 ## Requirement 3: Lint findings that are not defects
@@ -98,6 +102,13 @@ authority. A requirement marked *(MAY)* is not enforced.
 1. A Kotlin compiler warning in the app module SHALL fail the build. *(MAY, M15)*
 2. A lint warning SHALL fail the build, except the informational version findings. *(MAY, M15)*
 
+## Requirement 9: The privacy policy on screenshots
+
+1. THE privacy policy's sentence on screenshots SHALL say that screenshots are blocked while a one-time code is shown
+   and while a secret key is entered, in English and in every language of the app. *(MAY, M18)*
+2. IF the sentence changes, THEN the policy's date line SHALL name the day of the change, in every language, as for
+   every earlier change of the policy (app-privacy-policy §2.6).
+
 ## Acceptance criteria
 
 1. The gate on this branch passes with no Kotlin warning. Its lint report holds no finding other than
@@ -106,9 +117,11 @@ authority. A requirement marked *(MAY)* is not enforced.
 2. `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure` passes with the same lint result.
 3. A scratch change that adds a deprecated call, or a lint warning such as an unused resource, fails the gate. The
    change is removed afterwards and never committed (check 499).
-4. The emulator checks 137, 274, 408, 134, 154, 306–308, 400, 245, 246 and 138 (group G5) and the new checks 493 and
-   494 (G5e; 494 on API 34, with its positive control) pass. The device checks 137, 154, 494 (on API 37) and 495 pass on
-   a phone.
+4. The emulator checks 137, 274, 408, 134, 154, 306–308, 400, 245, 246 and 138 (group G5) and the new checks 493,
+   494 and 500 (G5e; 494 on API 34, with its positive control) pass. The device checks 137, 154, 494 (on API 37), 495
+   and 500 pass on a phone. If 494's positive control sees no reveal on API 34, 494 is recorded as partly verified,
+   the pull request is not marked ready, and the maintainer decides whether that remainder blocks the change
+   (design §8).
 5. With *Show passwords* off, no typed character of the masked secret field is visible at any moment (check 494).
 6. Copy and cut are offered in neither state of the secret field; paste works; after leaving the add screens the
    field is empty and undo restores nothing (check 493).
@@ -119,4 +132,11 @@ authority. A requirement marked *(MAY)* is not enforced.
 9. A `build-apk` run in the normal mode shows the version table in the summary of `build` and one notice per row,
    and no row for `org.jetbrains.kotlin.plugin.compose` (check 498). The script's test passes in the workflow
    `tests`, and `actionlint` reports nothing for the changed workflows.
-10. No translation file changes, and no user-visible string is added or changed.
+10. No user-visible string is added, and none changes except the privacy policy's screenshot sentence and its date
+    line (R9). If they change, they change in `values/strings.xml` and in every catalog folder of `i18n/LANGUAGES.md`,
+    their rows in `i18n/TRANSLATION_KEYS.md` match, the texts are written by `claude-opus-5.5`, and the gate's
+    `TranslationCatalogTest` passes.
+11. With the text screen open, KeltKey's window is secure and a screenshot is black: on opening, with a typed secret
+    masked and shown, and after a rotation. On the camera screen and on the Codes list without a shown code it is
+    not secure, and a screenshot shows the screen (check 500 on both emulators). On a phone, a screenshot of the text
+    screen is refused or black, and its Recents thumbnail is blank (device check 500).
