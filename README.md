@@ -184,7 +184,7 @@ Your keys cannot be backed up. **Make sure you can sign in to every account you 
 - **App checks.** When an app (not a browser) creates or uses a passkey, KeltKey downloads that site's list of allowed apps (Digital Asset Links) after your fingerprint, face or screen lock. It keeps each site's list on the phone and uses it to decide which apps it offers a site's passkeys to. When an app the stored list does not name asks for a passkey you have, KeltKey stores which app asked, for which sites and when, until you check or reject it, and shows you a notification with the app's name; it downloads those sites' lists only when you tap **Check** and then **Download**. The app's name is shown only, never stored.
 - **Attestation.** Some sites ask for proof that a passkey's key is kept in secure hardware. If *Send attestation when a site asks for it* is on in the Settings tab (it is off by default), KeltKey then sends a certificate chain from Android. It contains no serial number or other device identifier, but on newer phones (such as the Pixel 7) sites that ask for it can tell that several passkeys come from the same phone for a while. Turn off *Send attestation when a site asks for it* on the Settings tab to stop this for new passkeys.
 - **Camera.** KeltKey asks for the camera only when you scan a code. QR codes are read on the phone, without network access.
-- **Screenshots** are blocked while a code is shown.
+- **Screenshots** are blocked while a code is shown and while you type a secret key.
 - **System log.** KeltKey from Google Play writes no messages to Android's system log.
 
 The [technical README](TECHNICAL.md#security-model) has the details. To report a security vulnerability, see the [security policy](SECURITY.md).
