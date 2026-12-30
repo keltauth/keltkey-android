@@ -62,7 +62,8 @@ authority. A requirement marked *(MAY)* is not enforced.
 
 ## Requirement 4: The settings writes
 
-1. THE two settings written asynchronously SHALL use the KTX `edit { }`. *(MAY, M10)*
+1. THE two settings written asynchronously SHALL stay asynchronous, and lint SHALL NOT report `UseKtx` for them.
+   *(MAY, M10)*
 2. THE eight settings writes whose result KeltKey uses SHALL keep using it: seven log a failed write, and the
    Welcome acceptance returns the result to its caller. Lint SHALL NOT report `UseKtx` for them. *(MAY, M10)*
 
@@ -99,17 +100,19 @@ authority. A requirement marked *(MAY)* is not enforced.
 
 ## Acceptance criteria
 
-1. The gate on this branch passes with no Kotlin warning. Its lint report holds only the three `GradleDependency`
-   findings for `activity-compose`, `lifecycle-runtime-compose` and `lifecycle-viewmodel-compose`, at severity
-   informational. A Kotlin warning or a lint warning in that report is a failure.
+1. The gate on this branch passes with no Kotlin warning. Its lint report holds no finding other than
+   `GradleDependency` and `NewerVersionAvailable`, all at severity informational, and none for
+   `org.jetbrains.kotlin.plugin.compose`. A Kotlin warning or a lint warning in that report is a failure.
 2. `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure` passes with the same lint result.
-3. A scratch change that adds a deprecated call, or a lint warning such as a hard-coded text, fails the gate. The
+3. A scratch change that adds a deprecated call, or a lint warning such as an unused resource, fails the gate. The
    change is removed afterwards and never committed (check 499).
 4. The emulator checks 137, 274, 408, 134, 154, 306–308, 400, 245, 246 and 138 (group G5) and the new checks 493 and
-   494 (494 on API 34) pass. The device checks 137, 154, 494 (on API 37) and 495 pass on a phone.
+   494 (494 on API 34, with its positive control) pass. The device checks 137, 154, 494 (on API 37) and 495 pass on
+   a phone.
 5. With *Show passwords* off, no typed character of the masked secret field is visible at any moment (check 494).
-6. Copy and cut are offered in neither state of the secret field; paste works (check 493).
-7. The dev build without logging and the release build with a throwaway key pass checks 293–297 and 497.
+6. Copy and cut are offered in neither state of the secret field; paste works; after leaving the add screens the
+   field is empty and undo restores nothing (check 493).
+7. The dev build without logging and the release build with a throwaway key pass checks 293–297 and 497 on a phone.
 8. In a bundle built from this branch, the base module holds every language folder, and no language split exists
    (check 496). `TECHNICAL.md` states the measured size increase.
 9. A `build-apk` run in the normal mode shows the version table in the summary of `build` and one notice per row,

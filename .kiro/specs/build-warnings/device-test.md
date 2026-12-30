@@ -1,12 +1,13 @@
 # The warnings in the build: phone checklist
 
-Checks on a phone for the secret field ([design](design.md) §2, §8). The emulator group G5 covers the rest of the
-secret field; the shrunk builds are checked in 497 (design §8).
+Checks on a phone for the secret field and the shrunk builds ([design](design.md) §2, §5, §8). The emulator group
+G5 covers the rest of the secret field.
 
 **Result:** not run yet.
 
-**Prerequisites.** A phone with Android 17 (API 37) and a screen lock; the dev build with logging D of this branch,
-signed as `TECHNICAL.md` describes; `adb`. Open the text screen with "+" and *Use text instead*. Test secret:
+**Prerequisites.** A phone with Android 17 (API 37) and a screen lock; `adb`. For 137, 154, 494 and 495: the dev build with
+logging D of this branch, signed as `TECHNICAL.md` describes. For 497 also: the dev build without logging N and the
+release build R of this branch, R signed with a throwaway key, both signed as `TECHNICAL.md` describes. Open the text screen with "+" and *Use text instead*. Test secret:
 `JBSWY3DPEHPK3PXP`.
 
 **General rule:** a deviation from an *Expected* line is a defect of this change; leave the check ⬜ and record it
@@ -25,16 +26,23 @@ field and not read the characters (M6).
   test secret, tap *Use a picture instead* and cancel the picker.
   *Expected:* the form is unchanged, the secret included. **Result:**
 
-- [ ] **494. The last typed character** (API 37) — Android's Settings: turn *Show passwords* off. On the text screen
-  type `J`, then `B`, watching the field; take a screenshot right after each. Turn *Show passwords* on and repeat.
-  *Expected:* with the setting off, the field shows only dots at every moment, and neither screenshot shows a letter.
-  With it on, the last letter may show briefly (M5). Record what was seen. **Result:**
+- [ ] **494. The last typed character** (API 37) — first the positive control: in Android's Settings turn *Show
+  passwords* **on**. On the text screen type `J`, then `B`, watching the field; take a screenshot right after each.
+  Then clear the field, turn *Show passwords* off and repeat.
+  *Expected:* with the setting on, the last letter shows briefly (M5) and is seen at least once; if it is never
+  seen, the check is ◩ (inconclusive), not passed. With the setting off, the field shows only dots at every moment,
+  and no screenshot shows a letter (M4). Record what was seen. **Result:**
 
 - [ ] **495. TalkBack and the secret field** — TalkBack on. Type the test secret, then swipe to the secret field;
   double-tap *Show*, swipe back to the field; double-tap *Hide*.
   *Expected:* masked, TalkBack announces the label "Secret key" and an edit box for a password and reads no
   characters. Shown, it reads the same and no characters, unless TalkBack's own setting to speak passwords is on.
   *Show* and *Hide* read as their labels. **Result:**
+
+- [ ] **497. The shrunk builds work** — install N, then R (after uninstalling N). In each: the walkthrough of check
+  296; then *Info*: the license list and one license text; the privacy policy's *Show German version*; the logo on
+  the Info page and in the passkey list; a link to a site whose favicon is downloaded.
+  *Expected:* no crash, and the same texts and images as in D. **Result:**
 
 ## Findings
 

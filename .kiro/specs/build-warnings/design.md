@@ -33,13 +33,13 @@ earlier specs are qualified with their spec folder name; so is the first citatio
 
 | # | Decision | Overrules | Where |
 |---|---|---|---|
-| T1 | **Lint and Kotlin configuration.** `app/lint.xml` holds every ignore and every severity override, each with its reason as an XML comment; only `lint.xml` can ignore per file or per message. A `lint { }` block in `android { }` of `app/build.gradle.kts` sets `lintConfig = file("lint.xml")` and `warningsAsErrors = true`. `kotlin { compilerOptions { allWarningsAsErrors = true } }` sits in the same file. CI treats this as a build-system change and runs the strict mode for this pull request. | — | §1 |
+| T1 | **Lint and Kotlin configuration.** `app/lint.xml` holds every ignore and every severity override, each with its reason as an XML comment; only `lint.xml` can ignore per file or per message. A `lint { }` block in `android { }` of `app/build.gradle.kts` sets `lintConfig = file("lint.xml")` and `warningsAsErrors = true`. `kotlin { compilerOptions { allWarningsAsErrors = true } }` sits in the same file. CI treats this as a build-system change and runs the strict mode for this pull request; no new artifact is expected (§1). | — | §1 |
 | T2 | **The secret field:** the masked state uses `TextObfuscationMode.RevealLastTyped`, the shown state `TextObfuscationMode.Visible`. An `InputTransformation` clears the error on a user edit. The view model clears the text and its undo history together. | — | §2 |
 | T3 | **The `UseKtx` suppressions** are `@SuppressLint("UseKtx")` on each of the eight setters or functions that hold one `commit()` call. | — | §3 |
 | T4 | **No language splits:** `bundle { language { enableSplit = false } }` in `android { }`. | — | §4 |
 | T5 | **Resource shrinking:** `isShrinkResources = !devLogging` in the `dev` build type, `isShrinkResources = true` in `release`; no `keep.xml`. | — | §5 |
 | T6 | **The summary script** `.github/workflows/build-apk/dependency-updates.py` and its test `dependency-updates-test.py`, run by the step *List newer dependency versions* in the normal and strict modes. | — | §6 |
-| T7 | **The checks** 493–499 (§8). | — | §8 |
+| T7 | **The checks** 493–499 (§8); 493 and 494 as G5 steps 21 and 22. | — | §8 |
 
 ## Overview
 
@@ -47,7 +47,7 @@ The change touches two Compose screens (`ImportScreen.kt`, `TextScreen.kt`), the
 screens (`AddCodeViewModel.kt`, `CodesRoute.kt`), `AppSettings.kt` and the build configuration
 (`app/build.gradle.kts`, a new `app/lint.xml`). In CI it adds one step to the job `build` of `build-apk.yml`, a
 script with its test, and one job of `tests.yml`. The technology stack stays as it is: Kotlin 2.4.21, Compose BOM
-2026.12.00 (material3 1.5.0, foundation 1.13.1), AGP 9.4.1, Gradle 9.8.1, and Python 3 with its standard library for
+2026.12.00 (material3 1.5.0, foundation 1.13.1), AGP 9.5.3, Gradle 9.9.4, and Python 3 with its standard library for
 the workflow script. No dependency is added; `androidx.core:core-ktx` is already a dependency. No string resource and
 no translation changes, so no step needs the translation model.
 
@@ -55,7 +55,7 @@ What remains afterwards:
 
 | Source | Remains | Why |
 |---|---|---|
-| Lint | `GradleDependency` ×3 (`activity-compose`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`), informational | M14, M15; Dependabot updates them |
+| Lint | The version findings that Maven Central yields on the day of the run (on 2026-12-30: `GradleDependency` ×3 for `activity-compose`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`), informational; none for `org.jetbrains.kotlin.plugin.compose` | M14, M15; Dependabot updates them |
 | CI log | `sdkmanager` deprecation ×3 in `build` (two from `android-actions/setup-android`, one from *Install Android platform and build tools*), and the same step in the other build jobs, `codeql.yml` and `prepare-play-hsm.yml` | This change does not touch the SDK setup |
 | Gradle | The hint "Consider enabling configuration cache" | A hint, not a warning |
 | The dev build | "This APK is signed with a debug key of this build environment" | Intended |
@@ -118,6 +118,12 @@ type. `buildSrc` and the test apps under `tools/test-apps/` are not affected. `l
 names the issue and the file. A Kotlin warning fails the compile task with "warnings found and -Werror specified".
 Both failures are fatal for the build and are logged by Gradle. A Dependabot update that brings a new deprecation or
 lint warning fails its deps-verify pull request until that pull request handles the warning.
+
+**Strict mode and the verification metadata.** The lint configuration, resource shrinking (§5) and
+`bundle { language { } }` (§4) are expected to resolve no artifact that `gradle/verification-metadata.xml` does not
+list. If the strict run of this pull request reports a missing artifact, the metadata is regenerated with
+`docs/scripts/update-verification-metadata.sh` and the diff is reviewed as for a dependency change; the review
+names each new artifact and why the build resolves it.
 
 ## 2. The secret field (T2, M2–M6)
 
@@ -184,9 +190,14 @@ setting.
 before. Shown, TalkBack announces a password field and does not read the characters, unless the user has TalkBack's
 own setting to speak passwords on. The *Show* / *Hide* button reads as before.
 
-**The emulator step 2 of G5** reads the field's text from the accessibility tree ("137: Show reveals the secret as
-typed"). If the secure field exposes masked text there while shown, the assertion becomes "the field is a password
-node and *Hide* is shown". The visible secret is then verified by the screenshot of the step and by device check 137.
+**The emulator step 2 of G5.** The secure field sets password semantics in both states, so the node's `password`
+attribute no longer tells masked from shown. Step 2 therefore asserts masking by the toggle and the text: the field
+is masked when the screen shows *Show* (`EN["secret_show"]`) and no *Hide*, and the field's text differs from the
+typed secret. Both assertions, "137: the secret is masked" and "137: after a rotation the secret is masked again",
+use this rule; the `password or "•" in text` alternatives go. `password` is asserted separately as true in both
+states (M6). "137: Show reveals the secret as typed" reads the field's text from the accessibility tree; if the
+secure field exposes masked text there while shown, that assertion becomes "the field is a password node and *Hide*
+is shown", and the visible secret is verified by the step's screenshot and by device check 137.
 
 ## 3. `AppSettings` (T3, M10)
 
@@ -200,8 +211,8 @@ acceptance storage. Each setter or function gets `@SuppressLint("UseKtx")` with 
 "`commit()` directly: its result is logged / returned (build-warnings M10)". The existing comment at line 35 is
 replaced by that comment, so only one comment states the reason. KTX's `edit(commit = true)` would discard the
 result, and a reread cannot detect a failed write, because `SharedPreferences` updates its in-memory copy before the
-disk write. The failure logs therefore stay; diagnostic builds need them. No behaviour changes; the existing tests
-(`WelcomeAcceptanceTest`) cover the acceptance write's result.
+disk write. The failure logs therefore stay; diagnostic builds need them. No behaviour changes. `WelcomeAcceptanceTest` (with a fake storage) covers the handling of a failed acceptance
+write; `AppSettings`' `commit()` calls themselves are unchanged and have no unit test.
 
 ## 4. The Play bundle's languages (T4, M11)
 
@@ -262,7 +273,8 @@ output gets
 Data in the message is escaped as GitHub's workflow commands require (`%`, `\r`, `\n`), and so are the properties
 (also `:` and `,`). GitHub shows at most ten notices per step; the table always lists every finding.
 
-**The step** in the job `build` of `build-apk.yml`, after *Build every task set strictly* and before the uploads:
+**The step** in the job `build` of `build-apk.yml`, directly after *Build every task set strictly* (so it runs after
+*Build, test and lint* in the normal mode and after the strict build in the strict mode):
 
 ```yaml
       # The newer dependency versions of lint's report, as a table and as annotations (build-warnings M16, T6).
@@ -279,26 +291,34 @@ and notices with the right file and line; no finding gives the one line; other r
 invalid JSON and a wrong shape each exit 0 with their line; a message that does not match; a `|`, a backtick, a `%`,
 a newline and a `,` in a message are escaped; an absolute path, a `..` path and a `file:` URI give a notice without
 `file`; a missing `GITHUB_STEP_SUMMARY` exits 2. One case runs the script on a real report shape: the result of this
-spec's run, reduced to the four lines of `GradleDependency`.
+spec's run, reduced to its three `GradleDependency` results and its `NewerVersionAvailable` result.
 
-**`tests.yml`:** a job `dependency-updates` in the form of `metadata-push`, which runs
-`python3 .github/workflows/build-apk/dependency-updates-test.py`. Its id goes into the `needs` of the job `tests`.
-**`tests/changes.sh`:** a block `dependency_updates` that is true when
-`\.github/workflows/build-apk/dependency-updates(-test)?\.py$` matches, and its output line (steering
-`keltkey-workflows`).
+**`tests.yml`:** the job `changes` gains the output
+`dependency-updates: ${{ steps.changes.outputs.dependency-updates }}`. A new job `dependency-updates` in the form of
+`metadata-push` (`needs: changes`, `if: needs.changes.outputs.dependency-updates == 'true'`, `contents: read`,
+checkout without credentials) runs `python3 .github/workflows/build-apk/dependency-updates-test.py`. Its id goes into
+the `needs` of the job `tests`.
+**`tests/changes.sh`:** a block `dependency_updates=$all` that becomes true when
+`\.github/workflows/build-apk/dependency-updates(-test)?\.py$` matches; `dependency-updates` is added to the list of
+outputs in the header comment (with `build-warnings T6` in its citation list), and `dependency-updates=%s\n` with
+`"$dependency_updates"` to the final `printf` format and argument list (steering `keltkey-workflows`).
 
 ## 7. The import screen (M1)
 
 `Entry` in `ImportScreen.kt` calls `ListItem(supportingContent = …) { Text(name.ifEmpty { … }) }`, the non-interactive
-overload of material3 1.5.0 with the headline as trailing `content`. If that overload's defaults (padding, colours)
-make the entries look different from the old ones in the screenshots of G5 step 13, the call passes the old
-`ListItemDefaults` values explicitly, so the look stays the same.
+overload of material3 1.5.0 with the headline as trailing `content`. The implementer compares the
+screenshots of G5 step 13 on this branch with those of `main` by eye and notes the result with check 245 in
+`TESTS.md`. If the entries look different (padding, colours, elevation), the call passes the values of the
+deprecation's own `ReplaceWith`: `colors = ListItemDefaults.colors()` and
+`elevation = ListItemDefaults.elevation(ListItemDefaults.Elevation)` (the old overload's default shadow elevation),
+and, if the padding differs, the old overload's content padding as `contentPadding`, so the look stays the same.
 
 ## 8. Checks (T7, M7)
 
 **Unit tests** (in the gate): no unit test covers the secret field itself. `Base32Test`, `EntryTextTest` and
 `OtpAuthUriTest` cover the decoding and validation behind *Continue*. `TranslationCatalogTest` keeps folders and
-`locales_config.xml` in step (M9). `WelcomeAcceptanceTest` covers the acceptance write's result (§3). The new
+`locales_config.xml` in step (M9). `WelcomeAcceptanceTest` covers the handling of a failed acceptance write; `AppSettings`' `commit()` calls are
+unchanged (§3). The new
 script's test is in §6. Compose UI is not unit-testable in this project (no `androidTest`), so the UI results are
 checked on emulators and a phone.
 
@@ -311,18 +331,23 @@ checked on emulators and a phone.
   on a phone where the emulator shows only the TEE gate (TESTS.md notes).
 - Device checks 137 and 154 on a phone ([device test](device-test.md)).
 
-**New checks** (TESTS.md, numbered after 492; emulator ones in G5 as new step 21):
+**New checks** (TESTS.md, numbered after 492; emulator ones in G5 as new steps 21 and 22):
 
 - **493** ⬜ *Copy and cut in the secret field* (G5 step 21, both API levels) — on the text screen, type
   `JBSWY3DPEHPK3PXP`, long-press the secret field, select all: the text toolbar offers no *Copy* and no *Cut*. Tap
   *Show* and do it again: no *Copy* and no *Cut*. Copy `JBSWY3DPEHPK3PXP` from another field (Issuer) and paste it
-  into the cleared secret field: it is pasted, in both states.
-- **494** ⬜ *The last typed character* (G5 step 21 on API 34; on API 37 on a phone, [device test](device-test.md),
-  because API 37's `ShowSecretsSetting` has no documented `settings` key) — (a) set *Show passwords* off (API 34:
-  `adb shell settings put system show_password 0`; on the phone in Android's Settings). Type one character into the masked field and dump the screen right away
-  and again after 1 s: no typed character is visible in the field's text or in the screenshot (M4). (b) With
-  *Show passwords* on, repeat. A briefly visible last character is allowed (M5); the step records what it saw. The
-  step restores the setting.
+  into the cleared secret field: it is pasted, in both states. Then leave the add screens (back to the Codes view),
+  open "+" › *Use text instead* again: the secret field is empty, and Ctrl+Z in it
+  (`adb shell input keycombination 113 54`) restores nothing (R2.2, the cleared text and undo history of §2).
+- **494** ⬜ *The last typed character* (G5 step 22, API 34 only; on API 37 on a phone, [device test](device-test.md),
+  because API 37's `ShowSecretsSetting` has no documented `settings` key) — the reveal lasts about 1.5 s, so the
+  step captures the screen with `adb exec-out screencap -p` immediately after each typed character, before any
+  uiautomator dump, and dumps afterwards. (b) runs **first**, as the positive control: with *Show passwords* on
+  (`adb shell settings put system show_password 1`), type `J`, then `B`, into the masked field; at least one capture
+  must show the typed letter in the field. If none does, the probe is too slow to see a reveal and 494 is ◩
+  (inconclusive), not passed. (a) Then with *Show passwords* off (`show_password 0`), clear the field and repeat: no
+  capture and no dump shows a typed letter in the field (M4). The field's dump text counts as evidence only if (b)
+  showed the letter in it; otherwise only the captures count. The step restores the setting's earlier value.
 - **495** ⬜ *TalkBack and the secret field* (phone, [device test](device-test.md)) — with TalkBack on, swipe to the
   secret field holding `JBSWY3DPEHPK3PXP`, masked and then shown: TalkBack announces the label and an edit box for a
   password; the shown state reads no characters, unless TalkBack's own setting to speak passwords is on (M6).
@@ -330,13 +355,14 @@ checked on emulators and a phone.
 - **496** ⬜ *Every language in the bundle* (local) — the bundle of this branch: `bundletool build-apks` gives no
   language split, and `bundletool dump resources` of the base module lists `de-rDE` and `de-rCH`. The size increase of
   §4 is recorded.
-- **497** ⬜ *The shrunk builds work* (emulator G1 and a phone) — N and R: the walkthrough of 296. Also the Info
+- **497** ⬜ *The shrunk builds work* (phone, [device test](device-test.md); on an emulator N and R show only the
+  TEE gate) — N and R: the walkthrough of 296. Also the Info
   page's licenses (the list and one license text), the German privacy policy (*Show German version*), the logo on the
   Info page and in the passkey list, and a link to a site whose favicon is downloaded: no crash, and the same texts
   and images as D.
 - **498** ⬜ *The newer versions in the summary* (CI) — a manual run of *build-apk* on the branch (normal mode): the
-  summary of `build` shows the table with the three `GradleDependency` rows and no row for
-  `org.jetbrains.kotlin.plugin.compose`; the run shows three notices at lines 9, 11 and 11 of
+  summary of `build` shows one row per version finding of the run's lint report and no row for
+  `org.jetbrains.kotlin.plugin.compose`; the run shows one notice per version finding at the finding's line in
   `gradle/libs.versions.toml`; `build` passes.
 - **499** ⬜ *New warnings fail the build* (local) — a scratch change in `ImportScreen.kt` that calls the deprecated
   `ListItem(headlineContent = …)` fails `compileDevKotlin`. A scratch `app/src/main/res/values/scratch.xml` with an unused
@@ -356,8 +382,32 @@ testDevDebugUnitTest lintDevDebug`; `./gradlew --no-daemon assembleInsecure test
   description of `build`'s steps gains *List newer dependency versions*; the Kotlin hold's lifting removes the
   `lint.xml` entry; the *Specs* table gains a row for `build-warnings`.
 - **`TESTS.md`:** checks 493–499, ⬜, in the existing form without run links, run ids or run numbers. The emulator
-  suite's list of covered checks gains 493, 494 and 497.
-- **The `emulator-checks` design is not changed** (an earlier spec). G5's new step 21 is a `Step(21, ["493", "494"], …)`
-  entry in `g5.py`, whose docstring describes it.
+  suite's count and list of covered checks gain only 493 and 494 (the checks of G5's new steps); 495 and 497 are
+  phone checks, 496 and 499 local, 498 CI.
+- **The `emulator-checks` design is not changed** (an earlier spec). G5 gains two `Step` entries in `g5.py`, each
+  described by its docstring: `Step(21, ["493"], "Copy and cut in the secret field", fn=settled(step21))` and
+  `Step(22, ["494"], "The last typed character", api="34", fn=settled(step22))`. A `Step` has one `api`, so the two
+  checks are separate steps. G5 step 2 changes its masking assertions (§2).
 - No address of an organisation user and no alert address appears in any file or commit (play-signing-organisation
   M25).
+
+## Responses to the spec review (round 1)
+
+All fourteen findings are addressed; none is backlogged or ignored.
+
+| Finding | Response |
+|---|---|
+| 1 (MEDIUM) G5 step 2's masking assertions | §2: masking is asserted by *Show* without *Hide* and text ≠ typed, in both assertions; `password` is asserted separately as true in both states. |
+| 2 (MEDIUM) 494 has no positive control | §8 494 and device-test 494: *Show passwords* on runs first with an immediate `screencap`; no seen reveal makes 494 ◩. The dump text counts only if the control showed the letter in it. |
+| 3 (MEDIUM) one `Step` with two API levels | §8, §9: `Step(21, ["493"], …)` on both levels and `Step(22, ["494"], …, api="34")`. |
+| 4 (MEDIUM) 497 cannot run on the emulator | 497 is a phone check in device-test.md with prerequisites, procedure and *Expected*; §9's emulator list gains only 493 and 494. |
+| 5 (NIT) versions | Overview: AGP 9.5.3, Gradle 9.9.4. |
+| 6 (NIT) acceptance 3's example | "an unused resource". |
+| 7 (NIT) today's Maven state pinned | Acceptance 1 and 498 state the rule; the overview's table gives today's findings as an example only. |
+| 8 (NIT) "four lines" | §6: three `GradleDependency` results and one `NewerVersionAvailable` result. |
+| 9 (NIT) CI wiring | §6: the `changes` output, the job's `needs` and `if`, `changes.sh`'s header and `printf`; the step directly after *Build every task set strictly*. |
+| 10 (NIT) R4.1 a mechanism | R4.1 states the result; the mechanism stays in M10 and §3. |
+| 11 (NIT) clearing has no check | 493 also checks the empty field and Ctrl+Z after leaving the add screens; acceptance 6 names it. |
+| 12 (NIT) vague fallback | §7 names the `ReplaceWith` values and that the implementer compares the step-13 screenshots by eye, noted with check 245. |
+| 13 (NIT) strict mode and verification metadata | §1: no new artifact is expected; otherwise regenerate with `update-verification-metadata.sh` and review the diff as for a dependency change. |
+| 14 (NIT) `WelcomeAcceptanceTest` overstated | §3, §8: it covers the handling of a failed acceptance write; `AppSettings`' `commit()` calls are unchanged. |
