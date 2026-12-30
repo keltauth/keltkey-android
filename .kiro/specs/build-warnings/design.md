@@ -41,8 +41,8 @@ earlier specs are qualified with their spec folder name; so is the first citatio
 | T4 | **No language splits:** `bundle { language { enableSplit = false } }` in `android { }`. | — | §4 |
 | T5 | **Resource shrinking:** `isShrinkResources = !devLogging` in the `dev` build type, `isShrinkResources = true` in `release`; no `keep.xml`. | — | §5 |
 | T6 | **The summary script** `.github/workflows/build-apk/dependency-updates.py` and its test `dependency-updates-test.py`, run by the step *List newer dependency versions* in the normal and strict modes. | — | §6 |
-| T7 | **The checks** 493–500 (§8); 493, 494 and 500 as G5 steps 21, 22 and 23, which run as a new part G5e. | — | §8, §9 |
-| T8 | **The text screen in the secure-window boolean:** `CodesRoute` reports whether it shows the text screen; `MainActivity` keeps that as the saveable Compose state `textScreenOpen` and ignores the report of a configuration change. The one derived boolean becomes the pure function `secureWindow` in `InfoRules.kt`: `(screen == MAIN && view == CODES && (codeShows \|\| textScreenOpen)) \|\| checkCodeShows`. | totp-codes T16 (the expression) | §2a |
+| T7 | **The checks** 493–499 (§8); 493 and 494 as G5 steps 21 and 22, which run as a new part G5e. | — | §8, §9 |
+| T8 | **The text screen in the secure-window boolean:** `CodesRoute` reports whether it shows the text screen; `MainActivity` keeps that as the saveable Compose state `textScreenOpen` and ignores the report of a configuration change. The one derived boolean becomes the pure function `secureWindow` in `InfoRules.kt`: `(screen == MAIN && view == CODES && (codeShows \|\| textScreenOpen)) \|\| checkCodeShows`. | totp-codes T16 (the expression) | §2a; check 500 as G5 step 23 in G5e (§8, §9) |
 
 ## Overview
 
@@ -65,10 +65,10 @@ What remains afterwards:
 | Gradle | The hint "Consider enabling configuration cache" | A hint, not a warning |
 | The dev build | "This APK is signed with a debug key of this build environment" | Intended |
 
-**Follow-up outside this repository.** keltweb copies the app's texts (its `keltkey/` folder names the app commit it
-was taken from) and builds its app-privacy page from them (keltweb spec `app-privacy-from-app`). After the merge,
-keltweb takes the app's texts at the merge commit, so its page shows the changed sentence and date. That is a change
-in keltweb, not part of this change.
+**Follow-up outside this repository.** keltweb builds its app-privacy page from the app's texts in its `keltkey/`
+submodule (keltweb spec `app-privacy-from-app`), which moves only to an app commit released on Google Play. With the
+first release that contains this change, keltweb moves the submodule and regenerates the page, which then shows the
+changed sentence and date. That is a change in keltweb, not part of this change.
 
 ## 1. Lint and Kotlin configuration (T1, M8, M9, M12, M14, M15)
 
@@ -553,47 +553,3 @@ testDevDebugUnitTest lintDevDebug`; `./gradlew --no-daemon assembleInsecure test
   by `tests/changes.sh`'s `emulator-checks` block). TESTS.md 425 is a record of its run and stays as it is.
 - No address of an organisation user and no alert address appears in any file or commit (play-signing-organisation
   M25).
-
-## Responses to the spec review (round 1)
-
-All fourteen findings are addressed; none is backlogged or ignored.
-
-| Finding | Response |
-|---|---|
-| 1 (MEDIUM) G5 step 2's masking assertions | §2: masking is asserted by *Show* without *Hide* and text ≠ typed, in both assertions; `password` is recorded with `job.info` (changed in round 2, NIT 3). |
-| 2 (MEDIUM) 494 has no positive control | §8 494 and device-test 494: *Show passwords* on runs first with an immediate `screencap`; no seen reveal makes 494 ◩. The dump text counts only if the control showed the letter in it. |
-| 3 (MEDIUM) one `Step` with two API levels | §8, §9: `Step(21, ["493"], …)` on both levels and `Step(22, ["494"], …, api="34")`. |
-| 4 (MEDIUM) 497 cannot run on the emulator | 497 is a phone check in device-test.md with prerequisites, procedure and *Expected*; §9's emulator list gains only the checks of G5's new steps (493, 494, 500). |
-| 5 (NIT) versions | Overview: AGP 9.5.3, Gradle 9.9.4. |
-| 6 (NIT) acceptance 3's example | "an unused resource". |
-| 7 (NIT) today's Maven state pinned | Acceptance 1 and 498 state the rule; the overview's table gives today's findings as an example only. |
-| 8 (NIT) "four lines" | §6: three `GradleDependency` results and one `NewerVersionAvailable` result. |
-| 9 (NIT) CI wiring | §6: the `changes` output, the job's `needs` and `if`, `changes.sh`'s header and `printf`; the step directly after *Build every task set strictly*. |
-| 10 (NIT) R4.1 a mechanism | R4.1 states the result; the mechanism stays in M10 and §3. |
-| 11 (NIT) clearing has no check | 493 also checks the empty field and Ctrl+Z after leaving the add screens; acceptance 6 names it. |
-| 12 (NIT) vague fallback | §7 names the `ReplaceWith` values and that the implementer compares the step-13 screenshots by eye, noted with check 245. |
-| 13 (NIT) strict mode and verification metadata | §1: no new artifact is expected; otherwise regenerate with `update-verification-metadata.sh` and review the diff as for a dependency change. |
-| 14 (NIT) `WelcomeAcceptanceTest` overstated | §3, §8: it covers the handling of a failed acceptance write; `AppSettings`' `commit()` calls are unchanged. |
-
-## Responses to the spec review (round 2)
-
-All five findings are addressed; none is backlogged or ignored.
-
-| Finding | Response |
-|---|---|
-| 1 (HIGH) steps 21 and 22 in no part | §9 *The part G5e*: `("e", 21, 23, …)` in `plan.PARTS` (steps 21–23 with check 500), `part_e` running `setup_device`, `PART_SETUP["e"]`, the `g5.py` docstring, `plan-test.py` (parts `a`–`e`, unknown part `f`, 29 jobs), `TECHNICAL.md` (G5a–G5e, 29 jobs); the minutes start as an estimate and are replaced by the measured ones before review; T7 and §8 name G5e; the gate runs `plan-test.py` and `report-test.py`. |
-| 2 (MEDIUM) no runner result for an inconclusive 494 | §8 494: the control is a `job.require`, so the step fails with that reason and (a) does not run; TESTS.md records ◩ with the named remainder; every capture is saved with `ui.capture`. |
-| 3 (NIT) `password` asserted for a MAY | §2: recorded with `job.info` in both states, not asserted. |
-| 4 (NIT) 493's undo has no positive control | §8 493: type `A` and Ctrl+Z before leaving; the `A` is gone; then the empty field and Ctrl+Z restoring nothing. |
-| 5 (NIT) where 293–297 run | Acceptance 7, §8 and device-test.md: 293 on the emulator (G1 step 2), 294–297 and 497 on a phone; device-test.md points to release-without-logging's procedures for 294–297. |
-
-## Responses to the spec review (round 3)
-
-All four findings are addressed; none is backlogged or ignored.
-
-| Finding | Response |
-|---|---|
-| 1 (NIT) `plan-test.py` line 147 | §9 *The part G5e*: the G5 matrix case iterates `"abcde"`. |
-| 2 (NIT) the round-1 table on `password` | Row 1 of the round-1 table: `password` is recorded with `job.info`. |
-| 3 (NIT) TESTS.md's opening summary | §9 **`TESTS.md`**: the summary paragraph gains the entry for 493–500 and where each runs. |
-| 4 (NIT) no path when 494's control sees nothing | §8 494 and acceptance 4: the pull request is not marked ready; the orchestrator reports the ◩ with the captures to the maintainer, who decides. |
