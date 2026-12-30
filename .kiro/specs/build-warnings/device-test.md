@@ -12,9 +12,9 @@ release build R of this branch, R signed with a throwaway key, both signed as `T
 `JBSWY3DPEHPK3PXP`.
 
 **General rule:** a deviation from an *Expected* line is a defect of this change; leave the check ⬜ and record it
-under *Findings*. Not a defect, because decided: copy and cut are offered in neither state (M3); with Android's
-*Show passwords* on, the last typed character may show briefly (M5); while shown, TalkBack may announce a password
-field and not read the characters (M6). Screenshots of the text screen are blocked (M17), so its checks are watched,
+under *Findings*. Not a defect, because decided: while shown, the field offers copy and cut and TalkBack reads its
+characters, as on `main` (M3 and M6 permit otherwise); with Android's *Show passwords* on, the field shows no typed
+letter either (M5 permits a brief one). Screenshots of the text screen are blocked (M17), so its checks are watched,
 not photographed.
 
 ## Checks
@@ -28,17 +28,16 @@ not photographed.
   test secret, tap *Use a picture instead* and cancel the picker.
   *Expected:* the form is unchanged, the secret included. **Result:**
 
-- [ ] **494. The last typed character** (API 37) — first the positive control: in Android's Settings turn *Show
-  passwords* **on**. On the text screen type `J`, then `B`, watching the field (a screenshot is blocked; to keep
-  evidence, film the screen with a second camera). Then clear the field, turn *Show passwords* off and repeat.
-  *Expected:* with the setting on, the last letter shows briefly (M5) and is seen at least once; if it is never
-  seen, the check is ◩ (inconclusive), not passed. With the setting off, the field shows only dots at every moment
-  (M4). Record what was seen. **Result:**
+- [ ] **494. No typed character is revealed** (API 37) — in Android's Settings turn *Show passwords* **off**. On
+  the text screen, masked, type `J`, then `B`, watching the field (a screenshot is blocked; to keep evidence, film
+  the screen with a second camera). Then clear the field, turn *Show passwords* on and repeat.
+  *Expected:* in both settings the field shows only one dot per typed character at every moment (M4, M2). Record
+  what was seen. **Result:**
 
 - [ ] **495. TalkBack and the secret field** — TalkBack on. Type the test secret, then swipe to the secret field;
   double-tap *Show*, swipe back to the field; double-tap *Hide*.
   *Expected:* masked, TalkBack announces the label "Secret key" and an edit box for a password and reads no
-  characters. Shown, it reads the same and no characters, unless TalkBack's own setting to speak passwords is on.
+  characters (M2). Shown, it reads the field and its characters, as on `main`.
   *Show* and *Hide* read as their labels. **Result:**
 
 - [ ] **500. The text screen's secure window** — on the Codes list with no code shown, take a screenshot

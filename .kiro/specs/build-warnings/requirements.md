@@ -10,8 +10,10 @@ logs three `sdkmanager` deprecation notices. This change fixes or suppresses eac
 maintainer decided (design §0). It then lets the build fail on new warnings, and lists the newer dependency versions
 lint reports in the job summary of `build`.
 
-The secret field of the text screen moves to a non-deprecated API. Its masking, its copy rules and what TalkBack
-reads are observable results, so the requirements below state them, and the checks of design §8 verify them. The
+The secret field of the text screen keeps its deprecated API, with the deprecation suppressed, because the
+non-deprecated secure field would give accessibility services the whole secret while it is masked. Its masking, its
+copy rules and what accessibility services receive are observable results, so the requirements below state them,
+and the checks of design §8 verify them. The
 text screen is protected from screenshots for as long as it is open, and the privacy policy says so.
 
 The strength of each requirement is the strength of its decision in the design's decision log, which is the
@@ -43,8 +45,8 @@ authority. A requirement marked *(MAY)* is not enforced.
 3. THE field SHALL keep its current input behaviour: monospace text, the password keyboard, capital letters, no
    autocorrection and one line. Its three errors SHALL appear under it on *Continue* and SHALL disappear when the user
    edits the field.
-4. Copy and cut SHALL NOT be offered for the secret field, neither while it is masked nor while it is shown. Paste
-   SHALL work in both states. *(MAY, M3)*
+4. WHILE the secret field is masked, copy and cut SHALL NOT be offered. Paste SHALL work in both states.
+   *(MUST, M2)* Copy and cut MAY also be blocked while the field is shown. *(MAY, M3)*
 5. WHILE Android's *Show passwords* setting is off, the masked field SHALL NOT reveal any typed character, not even
    briefly. *(MUST NOT, M4)*
 6. WHILE *Show passwords* is on, the masked field MAY briefly reveal the last typed character, as Android's
@@ -53,7 +55,10 @@ authority. A requirement marked *(MAY)* is not enforced.
 8. WHILE the text screen is open, whether the secret field is masked or shown, and also across a rotation, a
    screenshot or screen recording SHALL NOT show KeltKey's window, and its Recents thumbnail SHALL be blank. WHEN the
    user leaves the text screen for a screen that shows no code, screenshots of KeltKey SHALL work again. *(MUST, M17)*
-9. THE build SHALL report no deprecation for the text screen.
+9. THE build SHALL report no deprecation for the text screen; the deprecation that stays is suppressed with its
+   reason next to it.
+10. WHILE the secret field is masked, accessibility services SHALL receive as its text one mask character per typed
+    character and never the secret, with *Show passwords* on or off. *(MUST, M2)*
 
 ## Requirement 3: Lint findings that are not defects
 
@@ -118,13 +123,15 @@ authority. A requirement marked *(MAY)* is not enforced.
 3. A scratch change that adds a deprecated call, or a lint warning such as an unused resource, fails the gate. The
    change is removed afterwards and never committed (check 499).
 4. The emulator checks 137, 274, 408, 134, 154, 306–308, 400, 245, 246 and 138 (group G5) and the new checks 493,
-   494 and 500 (G5e; 494 on API 34, with its positive control) pass. The device checks 137, 154, 494 (on API 37), 495
-   and 500 pass on a phone. If 494's positive control sees no reveal on API 34, 494 is recorded as partly verified,
+   494 and 500 (G5e; 494 on API 34, with its control) pass. The device checks 137, 154, 494 (on API 37), 495
+   and 500 pass on a phone. If 494's control finds that dumps do not show the field's text on API 34, 494 is
+   recorded as partly verified,
    the pull request is not marked ready, and the maintainer decides whether that remainder blocks the change
    (design §8).
-5. With *Show passwords* off, no typed character of the masked secret field is visible at any moment (check 494).
-6. Copy and cut are offered in neither state of the secret field; paste works; after leaving the add screens the
-   field is empty and undo restores nothing (check 493).
+5. With *Show passwords* off, no typed character of the masked secret field is visible at any moment, and with it
+   on or off the masked field's accessibility text is only mask characters (checks 494, 137 in G5 step 2, 495).
+6. Copy and cut are not offered while the secret field is masked; paste works in both states; after leaving the
+   add screens the field is empty and undo restores nothing (check 493).
 7. Check 293 passes on the emulator (G1 step 2). The dev build without logging and the release build with a
    throwaway key pass checks 294–297 and 497 on a phone.
 8. In a bundle built from this branch, the base module holds every language folder, and no language split exists
