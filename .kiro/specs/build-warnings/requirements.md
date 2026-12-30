@@ -107,12 +107,13 @@ authority. A requirement marked *(MAY)* is not enforced.
 3. A scratch change that adds a deprecated call, or a lint warning such as an unused resource, fails the gate. The
    change is removed afterwards and never committed (check 499).
 4. The emulator checks 137, 274, 408, 134, 154, 306–308, 400, 245, 246 and 138 (group G5) and the new checks 493 and
-   494 (494 on API 34, with its positive control) pass. The device checks 137, 154, 494 (on API 37) and 495 pass on
+   494 (G5e; 494 on API 34, with its positive control) pass. The device checks 137, 154, 494 (on API 37) and 495 pass on
    a phone.
 5. With *Show passwords* off, no typed character of the masked secret field is visible at any moment (check 494).
 6. Copy and cut are offered in neither state of the secret field; paste works; after leaving the add screens the
    field is empty and undo restores nothing (check 493).
-7. The dev build without logging and the release build with a throwaway key pass checks 293–297 and 497 on a phone.
+7. Check 293 passes on the emulator (G1 step 2). The dev build without logging and the release build with a
+   throwaway key pass checks 294–297 and 497 on a phone.
 8. In a bundle built from this branch, the base module holds every language folder, and no language split exists
    (check 496). `TECHNICAL.md` states the measured size increase.
 9. A `build-apk` run in the normal mode shows the version table in the summary of `build` and one notice per row,

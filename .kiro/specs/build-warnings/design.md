@@ -39,7 +39,7 @@ earlier specs are qualified with their spec folder name; so is the first citatio
 | T4 | **No language splits:** `bundle { language { enableSplit = false } }` in `android { }`. | — | §4 |
 | T5 | **Resource shrinking:** `isShrinkResources = !devLogging` in the `dev` build type, `isShrinkResources = true` in `release`; no `keep.xml`. | — | §5 |
 | T6 | **The summary script** `.github/workflows/build-apk/dependency-updates.py` and its test `dependency-updates-test.py`, run by the step *List newer dependency versions* in the normal and strict modes. | — | §6 |
-| T7 | **The checks** 493–499 (§8); 493 and 494 as G5 steps 21 and 22. | — | §8 |
+| T7 | **The checks** 493–499 (§8); 493 and 494 as G5 steps 21 and 22, which run as a new part G5e. | — | §8, §9 |
 
 ## Overview
 
@@ -194,8 +194,8 @@ own setting to speak passwords on. The *Show* / *Hide* button reads as before.
 attribute no longer tells masked from shown. Step 2 therefore asserts masking by the toggle and the text: the field
 is masked when the screen shows *Show* (`EN["secret_show"]`) and no *Hide*, and the field's text differs from the
 typed secret. Both assertions, "137: the secret is masked" and "137: after a rotation the secret is masked again",
-use this rule; the `password or "•" in text` alternatives go. `password` is asserted separately as true in both
-states (M6). "137: Show reveals the secret as typed" reads the field's text from the accessibility tree; if the
+use this rule; the `password or "•" in text` alternatives go. `password` is recorded with `job.info` in both
+states (M6, a MAY); it is not an assertion. "137: Show reveals the secret as typed" reads the field's text from the accessibility tree; if the
 secure field exposes masked text there while shown, that assertion becomes "the field is a password node and *Hide*
 is shown", and the visible secret is verified by the step's screenshot and by device check 137.
 
@@ -327,18 +327,22 @@ checked on emulators and a phone.
 - Emulator group G5: step 2 (137, 274), step 1 (408, 134), step 9 (154), step 16 (306–308, 400) and step 13 (245,
   246, 138, the import screen). The helpers `kk.add_code` and G3's `code_with_domain` type into the secret field and
   run with their groups.
-- Emulator group G1 step 2 (293), and checks 294–297 with the dev build without logging N and the release build R,
-  on a phone where the emulator shows only the TEE gate (TESTS.md notes).
+- Check 293 on the emulator (G1 step 2), and checks 294–297 on a phone with the dev build without logging N and the
+  release build R of this branch, by the procedures of release-without-logging's device test (on an emulator N and
+  R show only the TEE gate).
 - Device checks 137 and 154 on a phone ([device test](device-test.md)).
 
-**New checks** (TESTS.md, numbered after 492; emulator ones in G5 as new steps 21 and 22):
+**New checks** (TESTS.md, numbered after 492; emulator ones in G5 as new steps 21 and 22, in the new part G5e of
+§9):
 
 - **493** ⬜ *Copy and cut in the secret field* (G5 step 21, both API levels) — on the text screen, type
   `JBSWY3DPEHPK3PXP`, long-press the secret field, select all: the text toolbar offers no *Copy* and no *Cut*. Tap
   *Show* and do it again: no *Copy* and no *Cut*. Copy `JBSWY3DPEHPK3PXP` from another field (Issuer) and paste it
-  into the cleared secret field: it is pasted, in both states. Then leave the add screens (back to the Codes view),
-  open "+" › *Use text instead* again: the secret field is empty, and Ctrl+Z in it
-  (`adb shell input keycombination 113 54`) restores nothing (R2.2, the cleared text and undo history of §2).
+  into the cleared secret field: it is pasted, in both states. Before leaving, type `A` at the end of the secret
+  and press Ctrl+Z (`adb shell input keycombination 113 54`): the `A` is gone, so Ctrl+Z works in the field (the
+  positive control). Then leave the add screens (back to the Codes view), open "+" › *Use text instead* again: the
+  secret field is empty, and Ctrl+Z in it restores nothing (R2.2, the cleared text and undo history of §2). If the
+  control fails, the step fails with that reason and the undo part counts as not verified.
 - **494** ⬜ *The last typed character* (G5 step 22, API 34 only; on API 37 on a phone, [device test](device-test.md),
   because API 37's `ShowSecretsSetting` has no documented `settings` key) — the reveal lasts about 1.5 s, so the
   step captures the screen with `adb exec-out screencap -p` immediately after each typed character, before any
@@ -347,7 +351,12 @@ checked on emulators and a phone.
   must show the typed letter in the field. If none does, the probe is too slow to see a reveal and 494 is ◩
   (inconclusive), not passed. (a) Then with *Show passwords* off (`show_password 0`), clear the field and repeat: no
   capture and no dump shows a typed letter in the field (M4). The field's dump text counts as evidence only if (b)
-  showed the letter in it; otherwise only the captures count. The step restores the setting's earlier value.
+  showed the letter in it; otherwise only the captures count. Step 22 records the control with
+  `job.require(seen, "494: with Show passwords on, a capture shows the typed letter (positive control)", seen=…)`,
+  so a control that sees nothing fails the step with that reason, and (a) does not run. TESTS.md then records 494 as
+  ◩ with the remainder "the probe saw no reveal on API 34", not as passed. Each capture of (a) and (b) is saved as
+  evidence with `ui.capture("22-…")` (the screenshot first, then the dump). The step restores the setting's earlier
+  value, also when it fails.
 - **495** ⬜ *TalkBack and the secret field* (phone, [device test](device-test.md)) — with TalkBack on, swipe to the
   secret field holding `JBSWY3DPEHPK3PXP`, masked and then shown: TalkBack announces the label and an edit box for a
   password; the shown state reads no characters, unless TalkBack's own setting to speak passwords is on (M6).
@@ -372,6 +381,7 @@ checked on emulators and a phone.
 **Gate** (steering `keltkey-build-env`, in its environment): `./gradlew --no-daemon --warning-mode all assembleDev
 testDevDebugUnitTest lintDevDebug`; `./gradlew --no-daemon assembleInsecure testInsecureUnitTest lintInsecure`;
 `LOGGING=off ./gradlew --no-daemon assembleDev`. Also `python3 .github/workflows/build-apk/dependency-updates-test.py`,
+`python3 .github/workflows/emulator-checks/plan-test.py` and `report-test.py` (§9, G5e),
 `.github/workflows/tests/changes.sh` against the changed paths, and `actionlint` on `build-apk.yml` and `tests.yml`.
 
 ## 9. Documentation
@@ -384,10 +394,24 @@ testDevDebugUnitTest lintDevDebug`; `./gradlew --no-daemon assembleInsecure test
 - **`TESTS.md`:** checks 493–499, ⬜, in the existing form without run links, run ids or run numbers. The emulator
   suite's count and list of covered checks gain only 493 and 494 (the checks of G5's new steps); 495 and 497 are
   phone checks, 496 and 499 local, 498 CI.
-- **The `emulator-checks` design is not changed** (an earlier spec). G5 gains two `Step` entries in `g5.py`, each
-  described by its docstring: `Step(21, ["493"], "Copy and cut in the secret field", fn=settled(step21))` and
+- **The `emulator-checks` and `emulator-checks-split` designs are not changed** (earlier specs); the parts table
+  gains G5e as below. G5 gains two `Step` entries in `g5.py`, each described by its docstring:
+  `Step(21, ["493"], "Copy and cut in the secret field", fn=settled(step21))` and
   `Step(22, ["494"], "The last typed character", api="34", fn=settled(step22))`. A `Step` has one `api`, so the two
-  checks are separate steps. G5 step 2 changes its masking assertions (§2).
+  checks are separate steps; on API 37, step 22 reports "not on this API". G5 step 2 changes its masking
+  assertions (§2).
+- **The part G5e.** `run.py` runs only the steps of a job's part (`plan.steps_of`), and G5a–G5d cover steps 1–20,
+  so steps 21 and 22 get a part of their own rather than joining G5d, which already took 37.7 minutes on API 34
+  (TESTS.md 425). `plan.PARTS["G5"]` gains `("e", 21, 22, {34: ‹minutes›, 37: ‹minutes›})`, and `g5.py` gains
+  `part_e(job)`, which runs `setup_device(job)` (steps 21 and 22 read no earlier code), and
+  `PART_SETUP["e"] = part_e`. The minutes only set the job's place in the order (emulator-checks-split T3): the
+  implementer enters 25 for both levels as an estimate, and after the first run replaces them with the measured job
+  minutes, rounded up, before the pull request is ready for review. The module docstring of `g5.py` names G5e
+  (steps 21–22 after `PART_SETUP` made step 1's device state). `plan-test.py` changes with the table: G5's parts are
+  `a`–`e`, the unknown-part case uses `("G5", "f")` instead of `("G5", "e")`, and every box ticked gives 29 jobs
+  (the three assertions of 27). `TECHNICAL.md` (*Starting it*) changes "G5 as G5a–G5d" to "G5 as G5a–G5e" and
+  "27 jobs" to "29 jobs". `plan-test.py` and `report-test.py` run in the gate and in the workflow `tests` (selected
+  by `tests/changes.sh`'s `emulator-checks` block). TESTS.md 425 is a record of its run and stays as it is.
 - No address of an organisation user and no alert address appears in any file or commit (play-signing-organisation
   M25).
 
@@ -411,3 +435,15 @@ All fourteen findings are addressed; none is backlogged or ignored.
 | 12 (NIT) vague fallback | §7 names the `ReplaceWith` values and that the implementer compares the step-13 screenshots by eye, noted with check 245. |
 | 13 (NIT) strict mode and verification metadata | §1: no new artifact is expected; otherwise regenerate with `update-verification-metadata.sh` and review the diff as for a dependency change. |
 | 14 (NIT) `WelcomeAcceptanceTest` overstated | §3, §8: it covers the handling of a failed acceptance write; `AppSettings`' `commit()` calls are unchanged. |
+
+## Responses to the spec review (round 2)
+
+All five findings are addressed; none is backlogged or ignored.
+
+| Finding | Response |
+|---|---|
+| 1 (HIGH) steps 21 and 22 in no part | §9 *The part G5e*: `("e", 21, 22, …)` in `plan.PARTS`, `part_e` running `setup_device`, `PART_SETUP["e"]`, the `g5.py` docstring, `plan-test.py` (parts `a`–`e`, unknown part `f`, 29 jobs), `TECHNICAL.md` (G5a–G5e, 29 jobs); the minutes start as an estimate and are replaced by the measured ones before review; T7 and §8 name G5e; the gate runs `plan-test.py` and `report-test.py`. |
+| 2 (MEDIUM) no runner result for an inconclusive 494 | §8 494: the control is a `job.require`, so the step fails with that reason and (a) does not run; TESTS.md records ◩ with the named remainder; every capture is saved with `ui.capture`. |
+| 3 (NIT) `password` asserted for a MAY | §2: recorded with `job.info` in both states, not asserted. |
+| 4 (NIT) 493's undo has no positive control | §8 493: type `A` and Ctrl+Z before leaving; the `A` is gone; then the empty field and Ctrl+Z restoring nothing. |
+| 5 (NIT) where 293–297 run | Acceptance 7, §8 and device-test.md: 293 on the emulator (G1 step 2), 294–297 and 497 on a phone; device-test.md points to release-without-logging's procedures for 294–297. |

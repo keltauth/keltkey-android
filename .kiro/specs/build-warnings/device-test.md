@@ -6,7 +6,7 @@ G5 covers the rest of the secret field.
 **Result:** not run yet.
 
 **Prerequisites.** A phone with Android 17 (API 37) and a screen lock; `adb`. For 137, 154, 494 and 495: the dev build with
-logging D of this branch, signed as `TECHNICAL.md` describes. For 497 also: the dev build without logging N and the
+logging D of this branch, signed as `TECHNICAL.md` describes. For 294–297 and 497 also: the dev build without logging N and the
 release build R of this branch, R signed with a throwaway key, both signed as `TECHNICAL.md` describes. Open the text screen with "+" and *Use text instead*. Test secret:
 `JBSWY3DPEHPK3PXP`.
 
@@ -38,6 +38,11 @@ field and not read the characters (M6).
   *Expected:* masked, TalkBack announces the label "Secret key" and an edit box for a password and reads no
   characters. Shown, it reads the same and no characters, unless TalkBack's own setting to speak passwords is on.
   *Show* and *Hide* read as their labels. **Result:**
+
+- [ ] **294–297. The builds without logging and the release build** (again) — the procedures of
+  release-without-logging's [device test](../release-without-logging/device-test.md) checks 294–297, with N and R of
+  this branch (293 runs on the emulator, G1 step 2).
+  *Expected:* as there. **Result:**
 
 - [ ] **497. The shrunk builds work** — install N, then R (after uninstalling N). In each: the walkthrough of check
   296; then *Info*: the license list and one license text; the privacy policy's *Show German version*; the logo on
