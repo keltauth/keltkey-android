@@ -866,13 +866,38 @@ def secret_node(s):
     return edits[0] if edits else None
 
 
-def step21(job):
-    """493: the secret field offers no Copy and no Cut while masked, and takes a paste in both states; Ctrl+Z undoes
-    a typed character, and a reopened text screen has nothing to restore (M3, R2.2, R2.4)."""
+MARKER = "MARKER"
+
+
+def chord(code):
+    """Ctrl plus the key code (Ctrl+A 29, Ctrl+C 31, Ctrl+X 52, Ctrl+V 50) in the focused field."""
+    ui.key_combo(113, code)
+    time.sleep(1)
+
+
+def clipboard(tag):
+    """The clipboard's text, read by pasting it with Ctrl+V into the cleared Username field."""
+    s, f = fields()
+    clear_field(f["user"])
+    chord(50)
+    kk.hide_ime()
+    s, f = fields()
+    capture(tag)
+    return f["user"].text
+
+
+def copy_from(name, value):
+    """Types value into the field name and copies it with Ctrl+A and Ctrl+C."""
+    s, f = fields()
+    type_field(f[name], value)
+    chord(29)
+    chord(31)
+    kk.hide_ime()
+
+
+def step21_toolbar(job, typed):
+    """493 on API 34: Copy and Cut read and tapped in the text toolbar, from dumps of all windows."""
     p = pi()
-    typed = "JBSWY3DPEHPK3PXP"
-    job.used(typed)
-    to_text_screen(job, "21")
     s, f = fields()
     type_field(f["issuer"], typed)
     kk.hide_ime()
@@ -916,6 +941,86 @@ def step21(job):
            seen=repr(f["secret"].text[:20]))
     s, labels = select_all(job, f["secret"], "21-shown-selected")
     job.info(f"493: the shown secret field's toolbar offers {labels} (M3 permits either)")
+
+
+def step21_keys(job, typed):
+    """493 on API 37, where System UI draws the text toolbar and no dump shows its entries (M20): copy, cut and paste
+    through Ctrl+A, Ctrl+C, Ctrl+X and Ctrl+V, checked by the clipboard (pasted into the Username field) and the
+    field contents."""
+    p = pi()
+    copy_from("issuer", typed)
+    copied = clipboard("21-issuer-copied")
+    s, f = fields()
+    tap(f["issuer"])
+    chord(29)
+    chord(52)
+    kk.hide_ime()
+    s, f = fields()
+    capture("21-issuer-cut")
+    job.require(copied == typed and f["issuer"].text == "",
+                "493: Ctrl+C copies and Ctrl+X cuts in a plain field (control)",
+                seen=f"pasted {copied[:20]!r}, Issuer {f['issuer'].text[:20]!r}")
+    copy_from("user", MARKER)
+    s, f = fields()
+    type_field(f["secret"], typed)
+    chord(29)
+    chord(31)
+    kk.hide_ime()
+    pasted = clipboard("21-masked-copied")
+    job.ok(pasted == MARKER, "493: Ctrl+C in the masked secret field copies nothing", seen=repr(pasted[:20]))
+    s, f = fields()
+    tap(f["secret"])
+    chord(29)
+    chord(52)
+    kk.hide_ime()
+    s, f = fields()
+    kept = f["secret"].text
+    pasted = clipboard("21-masked-cut")
+    job.ok(kept == "•" * len(typed) and pasted == MARKER, "493: Ctrl+X in the masked secret field cuts nothing",
+           seen=f"field {kept[:20]!r}, pasted {pasted[:20]!r}")
+    copy_from("issuer", typed)
+    s, f = fields()
+    clear_field(f["secret"])
+    chord(50)
+    kk.hide_ime()
+    s, f = fields()
+    capture("21-masked-paste")
+    job.ok(f["secret"].password and f["secret"].text == "•" * len(typed),
+           "493: pasted into the cleared masked secret field", seen=repr(f["secret"].text[:20]))
+    shown = s.first(text=EN["secret_show"], pkg=p)
+    job.require(shown is not None, "493: the Show button")
+    tap(shown)
+    time.sleep(1)
+    s, f = fields()
+    clear_field(f["secret"])
+    chord(50)
+    kk.hide_ime()
+    s, f = fields()
+    capture("21-shown-paste")
+    job.ok(f["secret"].text == typed, "493: pasted into the cleared shown secret field",
+           seen=repr(f["secret"].text[:20]))
+    copy_from("user", MARKER)
+    s, f = fields()
+    tap(f["secret"])
+    chord(29)
+    chord(31)
+    kk.hide_ime()
+    pasted = clipboard("21-shown-copied")
+    job.info(f"493: Ctrl+C in the shown secret field {'copies' if pasted == typed else 'copies nothing'} "
+             f"(M3 permits either)")
+
+
+def step21(job):
+    """493: the secret field offers no Copy and no Cut while masked, and takes a paste in both states; Ctrl+Z undoes
+    a typed character, and a reopened text screen has nothing to restore (M3, R2.2, R2.4). API 34 reads the text
+    toolbar; API 37 uses the keyboard (M20)."""
+    typed = "JBSWY3DPEHPK3PXP"
+    job.used(typed)
+    to_text_screen(job, "21")
+    if job.api == 37:
+        step21_keys(job, typed)
+    else:
+        step21_toolbar(job, typed)
     s, f = fields()
     tap(f["secret"])
     ui.press_keys(123)                                      # MOVE_END
