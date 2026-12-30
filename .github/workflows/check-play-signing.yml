@@ -1,21 +1,27 @@
 name: check-play-signing
 
 # Checks that the Google Cloud setup of the Play upload signing is as infra/play-signing/ and TECHNICAL.md describe it
-# (check-play-signing M1, M6, M7): `tofu plan` against the state, which must show no changes, and assertions through
-# Google's REST APIs for what a plan cannot see. Started by hand on main only; no schedule, no push trigger. It
-# changes nothing, has no static credential in a GitHub secret and no service account: GitHub's OIDC token is
-# exchanged through the pool github-check, whose provider admits only this workflow file on main and whose only role
-# holds read permissions. Its only secrets are the alert address and the reviewer's token creators, addresses and no
-# credentials, which only the step Check the Google Cloud setup gets, for tofu (play-signing-organisation M23, M28,
-# M31).
-# It runs in no environment. A failure is a failed run with the reasons in the job summary.
+# (check-play-signing M1, M6, M7; check-organisation-reads M6, M10, M12): `tofu plan` against the state, which must
+# show no changes, and assertions through Google's REST APIs for what a plan cannot see, the organisation included.
+# Started by hand and every Saturday, on main only; no push trigger. It changes nothing and has no static credential
+# in a GitHub secret: GitHub's OIDC token is exchanged through the pool github-check, whose provider admits only this
+# workflow file on main, for the key-less service account play-signing-checker, whose two roles, on the project and
+# at the organisation, hold read permissions only. Its only secrets are the alert address and the reviewer's token
+# creators, addresses and no credentials, which only the step Check the Google Cloud setup gets, for tofu
+# (play-signing-organisation M23, M28, M31).
+# It runs in no environment. A failure is a failed run with the reasons in the job summary; GitHub mails a failed
+# scheduled run to the account that last changed the cron line or last enabled the workflow. The summary and the log
+# of a scheduled run are public like every run's; they hold rows and counts only.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "38 4 * * 6"
 
 permissions: {}
 
 jobs:
   check:
+    if: ${{ github.event_name != 'schedule' || vars.PLAY_SIGNING_CHECK_PROVIDER != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -44,14 +50,17 @@ jobs:
           tofu_version: 1.13.13
           tofu_wrapper: false
 
-      # Direct Workload Identity Federation into the check pool. It writes the credentials file that the Google provider
-      # and the state backend read; its post step removes it.
+      # Workload Identity Federation through the check pool, then impersonation of the check's service account; the
+      # credentials file holds the impersonation, so tofu and the state backend run as the account. The file is read by
+      # the Google provider and the state backend; its post step removes it.
       - name: Get the federated Google credentials
         id: auth
         if: ${{ !cancelled() && steps.settings.outcome == 'success' }}
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.PLAY_SIGNING_CHECK_PROVIDER }}
+          service_account: ${{ steps.settings.outputs.service_account }}
+          token_format: access_token
           create_credentials_file: true
           export_environment_variables: true
 
@@ -66,7 +75,7 @@ jobs:
           STATE_BUCKET: ${{ vars.PLAY_SIGNING_STATE_BUCKET }}
           ORGANIZATION: ${{ vars.PLAY_SIGNING_ORGANIZATION }}
           ORGANIZATION_DOMAIN: ${{ vars.PLAY_SIGNING_ORGANIZATION_DOMAIN }}
-          AUTH_TOKEN: ${{ steps.auth.outputs.auth_token }}
+          AUTH_TOKEN: ${{ steps.auth.outputs.access_token }}
           AUTH_OUTCOME: ${{ steps.auth.outcome }}
           # The two secrets go to tofu only; check.py checks that they are set and prints neither
           # (play-signing-organisation M23, M24, M28).

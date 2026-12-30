@@ -1,8 +1,8 @@
 # The Cloud HSM signing key and the trust path from GitHub's environment play-signing to it (check-play-signing M7;
 # cloud-hsm-signing M1, M3, M11, M15, M29, T8-T11), the reviewer's read-only account and the alerts
 # (play-signing-organisation M8-M11, M14, M15, M18, M23). Two workload identity pools: the signing pool, whose
-# principal alone has the signing role on the key ring, and the check pool, whose principal alone has the read-only
-# role on the project. One service account, the reviewer's, without a key.
+# principal alone has the signing role on the key ring, and the check pool, whose principal set can only impersonate
+# the check's service account. Two service accounts, the reviewer's and the check's, both without a key.
 
 locals {
   services = toset([
@@ -227,7 +227,7 @@ resource "google_project_iam_custom_role" "checker" {
 resource "google_project_iam_member" "checker" {
   project = var.project_id
   role    = google_project_iam_custom_role.checker.id
-  member  = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.check.name}/attribute.repository_id/${var.github_repository_id}"
+  member  = "serviceAccount:${google_service_account.checker.email}"
 }
 
 # Data-access audit logs of Cloud KMS (M29).
@@ -276,6 +276,29 @@ resource "google_project_iam_member" "reviewer" {
   project = var.project_id
   role    = each.key
   member  = "serviceAccount:${google_service_account.reviewer.email}"
+}
+
+# The check reads as this account: the check pool's principal set can impersonate it and nothing else. The account has
+# no key, and the organisation's policies refuse one (check-organisation-reads M12).
+resource "google_service_account" "checker" {
+  account_id   = "play-signing-checker"
+  display_name = "Play signing checker"
+  description  = "Read-only access for check-play-signing. No key; tokens by impersonation from the pool github-check only."
+
+  depends_on = [google_project_service.api]
+}
+
+# Authoritative: any other member or role on the account is drift.
+data "google_iam_policy" "checker" {
+  binding {
+    role    = "roles/iam.workloadIdentityUser"
+    members = ["principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.check.name}/attribute.repository_id/${var.github_repository_id}"]
+  }
+}
+
+resource "google_service_account_iam_policy" "checker" {
+  service_account_id = google_service_account.checker.name
+  policy_data        = data.google_iam_policy.checker.policy_data
 }
 
 # The address is used here and nowhere else (play-signing-organisation M23, M24).
