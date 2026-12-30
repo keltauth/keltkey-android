@@ -457,7 +457,7 @@
     <string name="app_privacy_secrets_heading">Hoe KeltKey met codes omgaat</string>
     <string name="app_privacy_secrets_never">Buiten de StrongBox of de TEE wordt de geheime sleutel van een TOTP-code nooit blijvend bewaard: KeltKey slaat hem niet op in een bestand of database, logt hem niet en zet hem niet op het klembord.</string>
     <string name="app_privacy_secrets_clipboard">Alleen de eenmalige code die KeltKey toont, kan worden gekopieerd. Die is maar kort geldig en verraadt de geheime sleutel niet. KeltKey markeert hem als gevoelig en wist hem van het klembord kort nadat hij is verlopen, zolang KeltKey open is. Als je KeltKey direct na het kopiëren verlaat, blijft de eenmalige code op het klembord staan tot je terugkeert naar KeltKey of tot Android hem wist, een uur na het kopiëren. De klembordgeschiedenis van een toetsenbord kan een eigen kopie bewaren.</string>
-    <string name="app_privacy_secrets_screenshots">Screenshots worden geblokkeerd zolang er een eenmalige code wordt getoond.</string>
+    <string name="app_privacy_secrets_screenshots">Screenshots worden geblokkeerd zolang er een eenmalige code wordt getoond of een geheime sleutel wordt ingevoerd.</string>
     <string name="app_privacy_camera_heading">Camera en afbeeldingen</string>
     <string name="app_privacy_camera">KeltKey vraagt alleen om cameratoegang op het scherm voor het toevoegen van een TOTP-code. Camerabeelden, en afbeeldingen die je met KeltKey deelt of erin kiest, worden op je telefoon gelezen om hun QR-code te decoderen en worden nooit opgeslagen of verstuurd.</string>
     <string name="app_privacy_log_heading">Systeemlogboek</string>
@@ -471,7 +471,7 @@
     <string name="app_privacy_controller_self">Als je KeltKey zelf installeert en gebruikt, privé of voor je eigen bedrijf, bepaal alleen jij hoe de app wordt gebruikt. Voor privégebruik geldt de AVG niet; voor je eigen bedrijf ben jij de verwerkingsverantwoordelijke.</string>
     <string name="app_privacy_controller_org">Als je KeltKey gebruikt voor een organisatie, bijvoorbeeld je werkgever, is die organisatie volgens de AVG verantwoordelijk voor dat gebruik. Ze kan mogelijk via apparaatbeheer (MDM) instellingen wijzigen of logs lezen. Vraag de organisatie om haar privacyinformatie.</string>
     <string name="app_privacy_changes_heading">Wijzigingen</string>
-    <string name="app_privacy_updated">Laatst bijgewerkt: 4 december 2026</string>
+    <string name="app_privacy_updated">Laatst bijgewerkt: 30 december 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Toestaan</string>

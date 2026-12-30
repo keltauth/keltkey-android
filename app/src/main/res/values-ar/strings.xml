@@ -521,7 +521,7 @@
     <string name="app_privacy_secrets_heading">كيف يتعامل KeltKey مع الرموز</string>
     <string name="app_privacy_secrets_never">باستثناء StrongBox أو TEE، لا يُحتفظ بالمفتاح السري لرمز TOTP بشكل دائم أبدًا: لا يحفظه KeltKey في أي ملف أو قاعدة بيانات، ولا يسجّله في السجلّ، ولا يضعه في الحافظة.</string>
     <string name="app_privacy_secrets_clipboard">لا يمكن نسخ إلا الرمز الذي يُستخدم مرة واحدة ويعرضه KeltKey. فهو صالح لفترة قصيرة فقط ولا يكشف المفتاح السري. يضع KeltKey عليه علامة «حسّاس» ويمحوه من الحافظة بعد انتهاء صلاحيته بقليل، ما دام KeltKey مفتوحًا. إذا غادرت KeltKey مباشرةً بعد النسخ، يبقى الرمز الذي يُستخدم مرة واحدة في الحافظة إلى أن تعود إلى KeltKey أو إلى أن يمحوه Android بعد ساعة من النسخ. وقد يحتفظ سجلّ الحافظة في لوحة المفاتيح بنسخة خاصة به.</string>
-    <string name="app_privacy_secrets_screenshots">يتم حظر لقطات الشاشة أثناء عرض رمز يُستخدم مرة واحدة.</string>
+    <string name="app_privacy_secrets_screenshots">يتم حظر لقطات الشاشة أثناء عرض رمز يُستخدم مرة واحدة أو إدخال مفتاح سري.</string>
     <string name="app_privacy_camera_heading">الكاميرا والصور</string>
     <string name="app_privacy_camera">لا يطلب KeltKey الوصول إلى الكاميرا إلا في شاشة إضافة رمز TOTP. تُقرأ إطارات الكاميرا، والصور التي تشاركها مع KeltKey أو تختارها فيه، على هاتفك لفك ترميز رمز QR الموجود فيها، ولا تُحفظ ولا تُرسل أبدًا.</string>
     <string name="app_privacy_log_heading">سجلّ النظام</string>
@@ -535,7 +535,7 @@
     <string name="app_privacy_controller_self">إذا ثبّتَّ KeltKey واستخدمته بنفسك، لأغراض شخصية أو لعملك الخاص، فأنت وحدك مَن يقرّر كيفية استخدامه. لا تنطبق اللائحة العامة لحماية البيانات على الاستخدام الشخصي؛ أمّا في عملك الخاص، فأنت مسؤول التحكّم في البيانات.</string>
     <string name="app_privacy_controller_org">إذا كنت تستخدم KeltKey لصالح مؤسسة، مثل جهة عملك، فإن هذه المؤسسة هي المسؤولة عن هذا الاستخدام بموجب اللائحة العامة لحماية البيانات. وقد تتمكّن هذه المؤسسة من تغيير الإعدادات أو قراءة السجلات عبر إدارة الأجهزة (MDM). اطلب منها معلومات الخصوصية الخاصة بها.</string>
     <string name="app_privacy_changes_heading">التغييرات</string>
-    <string name="app_privacy_updated">آخر تحديث: 4 ديسمبر 2026</string>
+    <string name="app_privacy_updated">آخر تحديث: 30 ديسمبر 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">السماح</string>

@@ -456,7 +456,7 @@
     <string name="app_privacy_secrets_heading">KeltKey kodları nasıl işler</string>
     <string name="app_privacy_secrets_never">Bir TOTP kodunun gizli anahtarı, StrongBox veya TEE dışında hiçbir zaman kalıcı olarak saklanmaz: KeltKey onu hiçbir dosyaya veya veritabanına kaydetmez, günlüğe yazmaz ve panoya koymaz.</string>
     <string name="app_privacy_secrets_clipboard">Yalnızca KeltKey’in gösterdiği tek kullanımlık kod kopyalanabilir. Bu kod yalnızca kısa bir süre geçerlidir ve gizli anahtarı açığa çıkarmaz. KeltKey bu kodu hassas olarak işaretler ve KeltKey açıkken, süresi dolduktan kısa süre sonra panodan temizler. Kopyaladıktan hemen sonra KeltKey’den çıkarsanız tek kullanımlık kod, KeltKey’e dönene veya Android kopyalamadan bir saat sonra temizleyene kadar panoda kalır. Bir klavyenin pano geçmişi kendi kopyasını tutabilir.</string>
-    <string name="app_privacy_secrets_screenshots">Tek kullanımlık bir kod gösterilirken ekran görüntüsü alınması engellenir.</string>
+    <string name="app_privacy_secrets_screenshots">Tek kullanımlık bir kod gösterilirken veya gizli anahtar girilirken ekran görüntüsü alınması engellenir.</string>
     <string name="app_privacy_camera_heading">Kamera ve resimler</string>
     <string name="app_privacy_camera">KeltKey kamera erişimini yalnızca TOTP kodu ekleme ekranında ister. Kamera kareleri ve KeltKey ile paylaştığınız veya uygulamada seçtiğiniz resimler, QR kodlarının çözülmesi için telefonunuzda okunur; hiçbir zaman saklanmaz veya gönderilmez.</string>
     <string name="app_privacy_log_heading">Sistem günlüğü</string>
@@ -470,7 +470,7 @@
     <string name="app_privacy_controller_self">KeltKey’i kişisel olarak veya kendi işiniz için kendiniz yükleyip kullanıyorsanız nasıl kullanılacağına yalnızca siz karar verirsiniz. Kişisel kullanım için GDPR geçerli değildir; kendi işiniz için veri sorumlusu sizsiniz.</string>
     <string name="app_privacy_controller_org">KeltKey’i bir kuruluş, örneğin işvereniniz için kullanıyorsanız bu kullanımdan GDPR kapsamında o kuruluş sorumludur. Kuruluşun cihaz yönetimi (MDM) aracılığıyla ayarları değiştirme veya günlükleri okuma imkânı olabilir. Kuruluştan gizlilik bilgilerini isteyin.</string>
     <string name="app_privacy_changes_heading">Değişiklikler</string>
-    <string name="app_privacy_updated">Son güncelleme: 4 Aralık 2026</string>
+    <string name="app_privacy_updated">Son güncelleme: 30 Aralık 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">İzin ver</string>

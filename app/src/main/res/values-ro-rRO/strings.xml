@@ -471,7 +471,7 @@
     <string name="app_privacy_secrets_heading">Cum gestionează KeltKey codurile</string>
     <string name="app_privacy_secrets_never">În afară de StrongBox sau TEE, cheia secretă a unui cod TOTP nu este niciodată păstrată permanent: KeltKey nu o salvează în niciun fișier sau bază de date, nu o înregistrează în jurnal și nu o pune în clipboard.</string>
     <string name="app_privacy_secrets_clipboard">Se poate copia doar codul de unică folosință afișat de KeltKey. Este valabil doar pentru scurt timp și nu dezvăluie cheia secretă. KeltKey îl marchează ca sensibil și îl șterge din clipboard la scurt timp după ce expiră, cât timp KeltKey este deschis. Dacă părăsești KeltKey imediat după copiere, codul de unică folosință rămâne în clipboard până când revii în KeltKey sau până când Android îl șterge, la o oră după copiere. Istoricul clipboardului unei tastaturi poate păstra propria copie.</string>
-    <string name="app_privacy_secrets_screenshots">Capturile de ecran sunt blocate cât timp este afișat un cod de unică folosință.</string>
+    <string name="app_privacy_secrets_screenshots">Capturile de ecran sunt blocate cât timp este afișat un cod de unică folosință sau este introdusă o cheie secretă.</string>
     <string name="app_privacy_camera_heading">Camera și imagini</string>
     <string name="app_privacy_camera">KeltKey cere acces la cameră doar pe ecranul de adăugare a unui cod TOTP. Cadrele camerei și imaginile pe care le partajezi cu KeltKey sau le alegi în aplicație sunt citite pe telefonul tău pentru a decoda codul QR din ele și nu sunt niciodată stocate sau trimise.</string>
     <string name="app_privacy_log_heading">Jurnalul de sistem</string>
@@ -485,7 +485,7 @@
     <string name="app_privacy_controller_self">Dacă instalezi și folosești singur KeltKey, în scop privat sau pentru propria activitate profesională, doar tu decizi cum este folosită aplicația. Pentru utilizarea privată, RGPD nu se aplică; pentru propria activitate profesională, tu ești operatorul.</string>
     <string name="app_privacy_controller_org">Dacă folosești KeltKey pentru o organizație, de exemplu pentru angajatorul tău, acea organizație este responsabilă în sensul RGPD pentru această utilizare. Este posibil ca ea să poată modifica setări sau citi jurnale prin gestionarea dispozitivelor (MDM). Cere-i informațiile ei privind confidențialitatea.</string>
     <string name="app_privacy_changes_heading">Modificări</string>
-    <string name="app_privacy_updated">Ultima actualizare: 4 decembrie 2026</string>
+    <string name="app_privacy_updated">Ultima actualizare: 30 decembrie 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permite</string>

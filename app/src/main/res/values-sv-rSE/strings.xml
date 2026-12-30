@@ -456,7 +456,7 @@
     <string name="app_privacy_secrets_heading">Så hanterar KeltKey koder</string>
     <string name="app_privacy_secrets_never">Utanför StrongBox eller TEE förvaras den hemliga nyckeln till en TOTP-kod aldrig permanent: KeltKey sparar den inte i någon fil eller databas, loggar den inte och lägger den inte i urklipp.</string>
     <string name="app_privacy_secrets_clipboard">Bara engångskoden som KeltKey visar kan kopieras. Den gäller bara en kort stund och avslöjar inte den hemliga nyckeln. KeltKey markerar den som känslig och rensar den från urklipp strax efter att den har gått ut, medan KeltKey är öppen. Om du lämnar KeltKey direkt efter kopieringen ligger engångskoden kvar i urklipp tills du återvänder till KeltKey eller tills Android rensar den, en timme efter kopieringen. Ett tangentbords urklippshistorik kan spara en egen kopia.</string>
-    <string name="app_privacy_secrets_screenshots">Skärmbilder blockeras medan en engångskod visas.</string>
+    <string name="app_privacy_secrets_screenshots">Skärmbilder blockeras medan en engångskod visas eller en hemlig nyckel anges.</string>
     <string name="app_privacy_camera_heading">Kamera och bilder</string>
     <string name="app_privacy_camera">KeltKey ber bara om kameraåtkomst på skärmen för att lägga till en TOTP-kod. Kamerabilder och bilder som du delar med KeltKey eller väljer i appen läses i din telefon för att avkoda deras QR-kod och sparas eller skickas aldrig.</string>
     <string name="app_privacy_log_heading">Systemlogg</string>
@@ -470,7 +470,7 @@
     <string name="app_privacy_controller_self">Om du själv installerar och använder KeltKey, privat eller för din egen verksamhet, bestämmer bara du hur den används. För privat bruk gäller inte GDPR; för din egen verksamhet är du själv personuppgiftsansvarig.</string>
     <string name="app_privacy_controller_org">Om du använder KeltKey för en organisation, till exempel din arbetsgivare, är den organisationen ansvarig enligt GDPR för den användningen. Den kan ha möjlighet att ändra inställningar eller läsa loggar via enhetshantering (MDM). Be den om dess integritetsinformation.</string>
     <string name="app_privacy_changes_heading">Ändringar</string>
-    <string name="app_privacy_updated">Senast uppdaterad: 4 december 2026</string>
+    <string name="app_privacy_updated">Senast uppdaterad: 30 december 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Tillåt</string>

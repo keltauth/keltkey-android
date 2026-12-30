@@ -457,7 +457,7 @@
     <string name="app_privacy_secrets_heading">How KeltKey handles codes</string>
     <string name="app_privacy_secrets_never">Apart from StrongBox or the TEE, the secret key of a TOTP code is never kept permanently: KeltKey does not save it in any file or database, write it to a log or put it on the clipboard.</string>
     <string name="app_privacy_secrets_clipboard">Only the one-time code KeltKey shows can be copied. It is valid for a short time only and does not reveal the secret key. KeltKey marks it as sensitive and clears it from the clipboard soon after it expires, while KeltKey is open. If you leave KeltKey right after copying, the one-time code stays on the clipboard until you return to KeltKey or until Android clears it, one hour after the copy. A keyboard’s clipboard history may keep its own copy.</string>
-    <string name="app_privacy_secrets_screenshots">Screenshots are blocked while a one-time code is shown.</string>
+    <string name="app_privacy_secrets_screenshots">Screenshots are blocked while a one-time code is shown or a secret key is entered.</string>
     <string name="app_privacy_camera_heading">Camera and pictures</string>
     <string name="app_privacy_camera">KeltKey asks for camera access only on the screen for adding a TOTP code. Camera frames, and pictures you share with KeltKey or pick in it, are read on your phone to decode their QR code, and never stored or sent.</string>
     <string name="app_privacy_log_heading">System log</string>
@@ -471,7 +471,7 @@
     <string name="app_privacy_controller_self">If you install and use KeltKey yourself, privately or for your own business, you alone decide how it is used. For private use, the GDPR does not apply; for your own business, you are the controller.</string>
     <string name="app_privacy_controller_org">If you use KeltKey for an organisation, for example your employer, that organisation is responsible under the GDPR for that use. It may be able to change settings or read logs through device management (MDM). Ask it for its privacy information.</string>
     <string name="app_privacy_changes_heading">Changes</string>
-    <string name="app_privacy_updated">Last updated: 4 December 2026</string>
+    <string name="app_privacy_updated">Last updated: 30 December 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Allow</string>

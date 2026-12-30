@@ -444,7 +444,7 @@
     <string name="app_privacy_secrets_heading">KeltKey 如何處理驗證碼</string>
     <string name="app_privacy_secrets_never">除 StrongBox 或 TEE 外，TOTP 驗證碼的秘密金鑰從不會被永久保存：KeltKey 不會將其儲存到任何檔案或資料庫，不會寫入記錄，亦不會放到剪貼簿上。</string>
     <string name="app_privacy_secrets_clipboard">只能複製 KeltKey 顯示的一次性驗證碼。它只在短時間內有效，亦不會洩露秘密金鑰。KeltKey 會將其標示為機密內容，並在 KeltKey 開啟期間，於其過期後不久將其從剪貼簿中清除。如果你複製後立即離開 KeltKey，一次性驗證碼會留在剪貼簿上，直到你返回 KeltKey，或直到 Android 在複製 1 小時後將其清除。鍵盤的剪貼簿記錄可能會保留自己的副本。</string>
-    <string name="app_privacy_secrets_screenshots">顯示一次性驗證碼時，無法擷取螢幕畫面。</string>
+    <string name="app_privacy_secrets_screenshots">顯示一次性驗證碼或輸入秘密金鑰時，無法擷取螢幕畫面。</string>
     <string name="app_privacy_camera_heading">相機和圖片</string>
     <string name="app_privacy_camera">KeltKey 只會在新增 TOTP 驗證碼的畫面上要求相機存取權。相機畫面，以及你分享給 KeltKey 或在其中選取的圖片，只會在你的手機上讀取以解碼其中的 QR 碼，從不儲存或傳送。</string>
     <string name="app_privacy_log_heading">系統記錄</string>
@@ -458,7 +458,7 @@
     <string name="app_privacy_controller_self">如果你自行安裝並使用 KeltKey，無論是個人使用或用於你自己的業務，都只有你能決定如何使用。個人使用不適用 GDPR；用於你自己的業務時，你就是控制者。</string>
     <string name="app_privacy_controller_org">如果你為某個組織 (例如你的雇主) 使用 KeltKey，該組織須依 GDPR 對這項使用負責。該組織或許能透過裝置管理 (MDM) 變更設定或讀取記錄檔。請向該組織索取其私隱資訊。</string>
     <string name="app_privacy_changes_heading">變更</string>
-    <string name="app_privacy_updated">上次更新：2026年12月4日</string>
+    <string name="app_privacy_updated">上次更新：2026年12月30日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">允許</string>

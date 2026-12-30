@@ -443,7 +443,7 @@
     <string name="app_privacy_secrets_heading">Cách KeltKey xử lý mã</string>
     <string name="app_privacy_secrets_never">Ngoài StrongBox hoặc TEE, khoá bí mật của mã TOTP không bao giờ được giữ lâu dài: KeltKey không lưu khoá này vào bất kỳ tệp hay cơ sở dữ liệu nào, không ghi vào nhật ký và không đưa vào bảng nhớ tạm.</string>
     <string name="app_privacy_secrets_clipboard">Chỉ có thể sao chép mã dùng một lần mà KeltKey hiển thị. Mã này chỉ có hiệu lực trong thời gian ngắn và không làm lộ khoá bí mật. KeltKey đánh dấu mã là nhạy cảm và xoá mã khỏi bảng nhớ tạm ngay sau khi mã hết hạn, trong lúc KeltKey đang mở. Nếu bạn rời KeltKey ngay sau khi sao chép, mã dùng một lần sẽ vẫn nằm trong bảng nhớ tạm cho đến khi bạn quay lại KeltKey hoặc cho đến khi Android xoá mã, một giờ sau khi sao chép. Nhật ký bảng nhớ tạm của bàn phím có thể giữ bản sao riêng.</string>
-    <string name="app_privacy_secrets_screenshots">Không thể chụp ảnh màn hình khi mã dùng một lần đang hiển thị.</string>
+    <string name="app_privacy_secrets_screenshots">Không thể chụp ảnh màn hình khi mã dùng một lần đang hiển thị hoặc khi đang nhập khoá bí mật.</string>
     <string name="app_privacy_camera_heading">Máy ảnh và hình ảnh</string>
     <string name="app_privacy_camera">KeltKey chỉ yêu cầu quyền truy cập máy ảnh trên màn hình thêm mã TOTP. Khung hình máy ảnh, cũng như hình ảnh bạn chia sẻ với KeltKey hoặc chọn trong ứng dụng, được đọc trên điện thoại của bạn để giải mã mã QR trong đó, và không bao giờ được lưu hay gửi đi.</string>
     <string name="app_privacy_log_heading">Nhật ký hệ thống</string>
@@ -457,7 +457,7 @@
     <string name="app_privacy_controller_self">Nếu bạn tự cài đặt và sử dụng KeltKey, cho mục đích cá nhân hoặc cho công việc kinh doanh của riêng bạn, chỉ mình bạn quyết định cách sử dụng ứng dụng. GDPR không áp dụng cho mục đích cá nhân; đối với công việc kinh doanh của riêng bạn, bạn là bên kiểm soát dữ liệu.</string>
     <string name="app_privacy_controller_org">Nếu bạn sử dụng KeltKey cho một tổ chức, chẳng hạn như cho chủ lao động của bạn, thì tổ chức đó chịu trách nhiệm theo GDPR đối với việc sử dụng này. Tổ chức đó có thể thay đổi cài đặt hoặc đọc nhật ký thông qua tính năng quản lý thiết bị (MDM). Hãy hỏi tổ chức đó về thông tin quyền riêng tư của họ.</string>
     <string name="app_privacy_changes_heading">Thay đổi</string>
-    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 4 tháng 12 năm 2026</string>
+    <string name="app_privacy_updated">Cập nhật lần cuối: ngày 30 tháng 12 năm 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Cho phép</string>

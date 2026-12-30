@@ -443,7 +443,7 @@
     <string name="app_privacy_secrets_heading">KeltKey의 코드 처리 방식</string>
     <string name="app_privacy_secrets_never">TOTP 코드의 비밀 키는 StrongBox 또는 TEE 외에는 영구적으로 보관되지 않습니다. KeltKey는 비밀 키를 어떤 파일이나 데이터베이스에도 저장하지 않으며, 로그에 기록하거나 클립보드에 복사하지도 않습니다.</string>
     <string name="app_privacy_secrets_clipboard">복사할 수 있는 것은 KeltKey가 표시하는 일회용 코드뿐입니다. 일회용 코드는 잠시 동안만 유효하며 비밀 키를 드러내지 않습니다. KeltKey는 이를 민감한 정보로 표시하고, KeltKey가 열려 있는 동안 만료된 직후 클립보드에서 지웁니다. 복사한 직후 KeltKey를 나가면 일회용 코드는 KeltKey로 돌아오거나 복사 후 1시간이 지나 Android가 지울 때까지 클립보드에 남습니다. 키보드의 클립보드 기록에는 별도의 사본이 남을 수 있습니다.</string>
-    <string name="app_privacy_secrets_screenshots">일회용 코드가 표시되는 동안에는 스크린샷이 차단됩니다.</string>
+    <string name="app_privacy_secrets_screenshots">일회용 코드가 표시되거나 비밀 키를 입력하는 동안에는 스크린샷이 차단됩니다.</string>
     <string name="app_privacy_camera_heading">카메라 및 이미지</string>
     <string name="app_privacy_camera">KeltKey는 TOTP 코드를 추가하는 화면에서만 카메라 액세스를 요청합니다. 카메라 프레임과 KeltKey에 공유하거나 KeltKey에서 선택한 이미지는 QR 코드를 해독하기 위해 휴대전화에서 읽히며, 저장되거나 전송되지 않습니다.</string>
     <string name="app_privacy_log_heading">시스템 로그</string>
@@ -457,7 +457,7 @@
     <string name="app_privacy_controller_self">KeltKey를 직접 설치하여 개인적으로 또는 본인의 사업을 위해 사용하는 경우, 사용 방식은 본인만 결정합니다. 개인적인 사용에는 GDPR이 적용되지 않으며, 본인의 사업을 위한 사용에서는 본인이 컨트롤러입니다.</string>
     <string name="app_privacy_controller_org">조직(예: 고용주)을 위해 KeltKey를 사용하는 경우, 해당 사용에 대한 GDPR상 책임은 그 조직에 있습니다. 조직은 기기 관리(MDM)를 통해 설정을 변경하거나 로그를 읽을 수도 있습니다. 조직에 개인정보 보호 안내를 요청하세요.</string>
     <string name="app_privacy_changes_heading">변경 사항</string>
-    <string name="app_privacy_updated">최종 업데이트: 2026년 12월 4일</string>
+    <string name="app_privacy_updated">최종 업데이트: 2026년 12월 30일</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">허용</string>
