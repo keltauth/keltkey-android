@@ -31,6 +31,7 @@ earlier specs are qualified with their spec folder name; so is the first citatio
 | M17 | MUST | **`FLAG_SECURE` covers the whole text screen for as long as it is open**, whether the secret is masked or shown; it is cleared when the text screen is left. Even masked, the field shows the secret's length, and shown it shows the whole secret, so a screen recording would capture it; `FLAG_SECURE` also blanks the screen in Recents. | totp-codes M18 (`FLAG_SECURE` only while a code is shown), for the text screen |
 | M18 | MAY | **The privacy policy's sentence `app_privacy_secrets_screenshots` also names the secret key**, for example "Screenshots are blocked while a one-time code is shown or a secret key is entered." The English text and every translation (every catalog folder of `i18n/LANGUAGES.md`) are written by `claude-opus-5.5`, with the catalog's context and `i18n/TRANSLATION_KEYS.md` updated as steering `keltkey-i18n` requires and by the rules of the app-privacy-policy spec. | — |
 | M19 | MUST | **While the secret field is masked, the text that accessibility services and uiautomator dumps receive for it contains no character of the secret**, only mask characters or nothing. | — |
+| M20 | MAY | **On API 37, check 493 tests copy and cut through the keyboard** (Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V) and checks the clipboard and the field contents, because the API 37 emulator draws the text toolbar in System UI's surface, which uiautomator does not read. API 34 keeps the toolbar route. | — |
 
 ### Technical decisions
 
@@ -448,6 +449,18 @@ screenshots are kept as evidence that the window was secure.
   field (the positive control). Then leave the add screens (back to the Codes view), open "+" › *Use text instead*
   again: the secret field is empty, and Ctrl+Z in it restores nothing (R2.2, §2). If the control fails, the step
   fails with that reason and the undo part counts as not verified.
+
+  On API 37 (M20) the toolbar is drawn by System UI and no dump shows its entries, so the step uses the keyboard
+  instead of the toolbar: select all with Ctrl+A (`input keycombination 113 29`), copy with Ctrl+C (`113 31`), cut
+  with Ctrl+X (`113 52`) and paste with Ctrl+V (`113 50`). The clipboard is read by pasting into the cleared
+  Username field and reading that field from a dump. First the control: in the Issuer field holding
+  `JBSWY3DPEHPK3PXP`, Ctrl+A and Ctrl+C copy it (a paste shows it) and Ctrl+A and Ctrl+X empty the Issuer field; if
+  the control fails, the step fails with that reason. Then put the marker `MARKER`, which differs from the secret, on
+  the clipboard and type `JBSWY3DPEHPK3PXP` into the masked secret field: after Ctrl+A and Ctrl+C a paste shows the
+  marker, and after Ctrl+A and Ctrl+X the field still holds one `•` per character and a paste still shows the marker
+  (R2.4, M2). The pastes into the cleared masked and shown secret field use Ctrl+V with `JBSWY3DPEHPK3PXP` copied
+  from the Issuer field. While shown, whether Ctrl+C copies is recorded with `job.info` (M3). Ctrl+Z and the
+  reopened text screen are as above.
 - **494** ⬜ *No typed character is revealed* (G5 step 22, API 34 only; on API 37 on a phone, [device
   test](device-test.md), because API 37's `ShowSecretsSetting` has no documented `settings` key) — the text
   screen's screenshots are black (M17), so the step reads the field from a uiautomator dump taken immediately after
