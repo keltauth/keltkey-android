@@ -189,7 +189,8 @@ takes `AUTH_TOKEN: ${{ steps.auth.outputs.access_token }}` (one hour; the job's 
 over `generateAccessToken` in `check.py`, because that would leave `tofu` on the federated token, which no longer
 holds a project role, and would add token code to `check.py`. `check.py settings` writes
 `service_account=play-signing-checker@‹project_id›.iam.gserviceaccount.com` to `GITHUB_OUTPUT`, from the project
-id of `PLAY_UPLOAD_HSM_KEY_RING`; no new repository variable. The refusal "Google refused the check's token" also
+id of `PLAY_UPLOAD_HSM_KEY_RING`, when `GITHUB_OUTPUT` is set, and skips that line otherwise (a local run); no
+new repository variable. The refusal "Google refused the check's token" also
 names the impersonation: the account must exist and allow the check pool, which the last `apply` sets up.
 
 **Schedule.** `on:` gets `schedule: - cron: "38 4 * * 6"` next to `workflow_dispatch`. The job `check` gets the
@@ -203,6 +204,13 @@ read permissions" becomes: GitHub's OIDC token is exchanged through the pool `gi
 only this workflow file on main, for the key-less service account `play-signing-checker`, whose two roles, on the
 project and at the organisation, hold read permissions only. The summary and the log of a scheduled run are public
 like every run's; they hold rows and counts only.
+
+**Old-state texts in the code.** The auth step's comment "Direct Workload Identity Federation into the check
+pool." becomes "Workload Identity Federation through the check pool, then impersonation of the check's service
+account; the credentials file holds the impersonation, so tofu and the state backend run as the account."
+`check.py`'s docstring for `settings` says that it also writes `service_account=` to `GITHUB_OUTPUT` when that
+variable is set and skips it otherwise. The detail of *The project's policy* reads "`playSigningChecker` for the
+check's service account" instead of "for the check pool".
 
 A scheduled run can overlap an `apply` and then show pending changes; the documentation says to start it again.
 
@@ -235,9 +243,19 @@ Unit tests with the replaced `http` function, as today:
 - a 403 on each call of §2 fails only its row, and the reason holds both Google's message from the fixture and the
   permission; the other rows run;
 - every new call uses its documented method (§2); the policies row calls exactly the two URLs of §2;
-- `settings` writes the `service_account` line to `GITHUB_OUTPUT`;
+- `settings` writes the `service_account` line to `GITHUB_OUTPUT` when it is set, and writes nothing there and does
+  not fail when it is unset;
 - `CHECKER_ACCOUNT_ID` and `WORKLOAD_IDENTITY_USER` equal the account id and the role in `infra/play-signing/main.tf`,
   as the test compares the reviewer's constants today;
+- the configuration test `test_the_roles_are_bound_only_where_they_should_be` asserts afterwards: the
+  `google_service_account` resources are exactly `["reviewer", "checker"]`, and the checker's block holds
+  `account_id = "play-signing-checker"`; `google_iam_workload_identity_pool.check.name` occurs exactly once, in
+  `data "google_iam_policy" "checker"`, in a binding for `roles/iam.workloadIdentityUser` with that one member;
+  `google_service_account_iam_policy.checker` uses `data.google_iam_policy.checker.policy_data`; there is no
+  `google_service_account_iam_member` and no `google_service_account_iam_binding`;
+  `google_project_iam_member.checker` holds `google_project_iam_custom_role.checker.id` and
+  `serviceAccount:${google_service_account.checker.email}`; the `google_project_iam_member` resources stay exactly
+  `["checker", "reviewer"]`; its other assertions (the signing pool's binding) stay;
 - the workflow file, read as text (the standard library has no YAML parser): the non-blank lines from `on:` up to
   the next line that starts without a space are exactly `on:`, `  workflow_dispatch:`, `  schedule:`,
   `    - cron: "38 4 * * 6"`; the job `check` holds §5's `if:` line; the auth step holds the `service_account:` and
@@ -336,3 +354,11 @@ to change anything." Current state only.
 3. NIT, the custom-role fallback: §2 says all three permissions are `SUPPORTED` and that the super admin stops and
    the maintainer decides if one is refused; the after-merge fallback stays.
 4. NIT, blank lines: §6 counts the non-blank lines up to the next line that starts without a space.
+
+## Responses to the spec review (round 5)
+
+1. MEDIUM, the configuration test: §6 states what `test_the_roles_are_bound_only_where_they_should_be` asserts
+   afterwards, as the review proposed; the signing pool's assertions stay.
+2. NIT, old-state texts: §5 lists the replacements of the auth step's comment, `settings`' docstring and the
+   project-policy detail, and says that `settings` writes `service_account=` only when `GITHUB_OUTPUT` is set; §6
+   tests both cases; AC5 names the three texts.

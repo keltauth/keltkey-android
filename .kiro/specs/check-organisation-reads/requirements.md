@@ -92,7 +92,9 @@ everything else is a proposal (T1–T6). No point is open.
    shows* names the organisation's policy and the exposure of design §7; neither `TECHNICAL.md` nor the workflow's
    or the configuration's comments say that the check runs by hand only, that nothing else is notified, that the
    check has no service account, that the reviewer's is the project's only service account, or that
-   `playSigningChecker` is bound to the pool or is the check's only role.
+   `playSigningChecker` is bound to the pool or is the check's only role; nor do the auth step's comment, the
+   docstring of `check.py settings` or the detail of *The project's policy* describe the direct federation, a
+   `settings` that writes only the summary and annotations, or `playSigningChecker` for the check pool.
 6. The lines that `git diff main...` adds contain no real address of the organisation and not the alert address
    (M25); `TESTS.md`'s added lines hold no `actions/runs/`, no `run #` and no number of ten or more digits.
 7. `tests/changes.sh` prints `check-play-signing=true` for a diff that touches only `check-play-signing.yml`, and
