@@ -31,13 +31,13 @@ not photographed.
 - [ ] **494. No typed character is revealed** (API 37) — in Android's Settings turn *Show passwords* **off**. On
   the text screen, masked, type `J`, then `B`, watching the field (a screenshot is blocked; to keep evidence, film
   the screen with a second camera). Then clear the field, turn *Show passwords* on and repeat.
-  *Expected:* in both settings the field shows only one dot per typed character at every moment (M4, M2). Record
+  *Expected:* in both settings the field shows only one dot per typed character at every moment (M4, M19). Record
   what was seen. **Result:**
 
 - [ ] **495. TalkBack and the secret field** — TalkBack on. Type the test secret, then swipe to the secret field;
   double-tap *Show*, swipe back to the field; double-tap *Hide*.
   *Expected:* masked, TalkBack announces the label "Secret key" and an edit box for a password and reads no
-  characters (M2). Shown, it reads the field and its characters, as on `main`.
+  characters (M19). Shown, it reads the field and its characters, as on `main`.
   *Show* and *Hide* read as their labels. **Result:**
 
 - [ ] **500. The text screen's secure window** — on the Codes list with no code shown, take a screenshot

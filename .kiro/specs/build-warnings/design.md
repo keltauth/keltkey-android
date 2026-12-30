@@ -2,7 +2,7 @@
 
 Related: [requirements](requirements.md) ("R*n*") · [device test](device-test.md) · [spec conventions](../../steering/keltkey-specs.md) · [build environment](../../steering/keltkey-build-env.md) · [workflow rules](../../steering/keltkey-workflows.md) · [totp-codes design](../totp-codes/design.md) · [release-without-logging design](../release-without-logging/design.md) · [codeql-kotlin-hold design](../codeql-kotlin-hold/design.md) · [emulator-checks design](../emulator-checks/design.md)
 
-**Citation style.** This spec's maintainer decisions are **M1–M18**, its technical decisions **T1–T8**. Decisions of
+**Citation style.** This spec's maintainer decisions are **M1–M19**, its technical decisions **T1–T8**. Decisions of
 earlier specs are qualified with their spec folder name; so is the first citation in a comment
 (`build-warnings M4`).
 
@@ -13,7 +13,7 @@ earlier specs are qualified with their spec folder name; so is the first citatio
 | # | Strength | Decision | Overrules |
 |---|---|---|---|
 | M1 | MAY | **The import screen's `ListItem`** uses the overload whose headline is the trailing `content` lambda; the entries look the same. | — |
-| M2 | MUST | **The secret field stays today's `OutlinedTextField`**: `PasswordVisualTransformation()` while masked, `VisualTransformation.None` while shown, its text a `String` in `AddCodeViewModel`, never in saved state. Its deprecation is suppressed with the reason. While masked, accessibility services (and so uiautomator dumps) receive one mask character per typed character as the field's text, never the secret, and copy and cut are not offered. | — |
+| M2 | MAY | **The secret field stays today's `OutlinedTextField`**: `PasswordVisualTransformation()` while masked, `VisualTransformation.None` while shown, its text a `String` in `AddCodeViewModel`, never in saved state. Its deprecation is suppressed with the reason. | — |
 | M3 | MAY | **Copy and cut are blocked for the secret field in both states**, masked and shown. | — |
 | M4 | MUST NOT | **With Android's *Show passwords* setting off, the masked secret field reveals no typed character.** If the field's reveal of the last typed character does not follow that setting, the field never reveals it. | — |
 | M5 | MAY | **With *Show passwords* on, the masked secret field briefly reveals the last typed character**, as Android's password fields do. | — |
@@ -30,6 +30,7 @@ earlier specs are qualified with their spec folder name; so is the first citatio
 | M16 | MAY | **The job summary of `build` lists the version findings as a table** (package, version in use, version available), read from `app/build/reports/lint-results-dev.sarif`, or one line when there are none. The same step prints one `::notice` per finding at its line in `gradle/libs.versions.toml`. A standard-library Python script in `.github/workflows/build-apk/`, with a test in the workflow `tests` that `tests/changes.sh` selects. | — |
 | M17 | MUST | **`FLAG_SECURE` covers the whole text screen for as long as it is open**, whether the secret is masked or shown; it is cleared when the text screen is left. Even masked, the field shows the secret's length, and shown it shows the whole secret, so a screen recording would capture it; `FLAG_SECURE` also blanks the screen in Recents. | totp-codes M18 (`FLAG_SECURE` only while a code is shown), for the text screen |
 | M18 | MAY | **The privacy policy's sentence `app_privacy_secrets_screenshots` also names the secret key**, for example "Screenshots are blocked while a one-time code is shown or a secret key is entered." The English text and every translation (every catalog folder of `i18n/LANGUAGES.md`) are written by `claude-opus-5.5`, with the catalog's context and `i18n/TRANSLATION_KEYS.md` updated as steering `keltkey-i18n` requires and by the rules of the app-privacy-policy spec. | — |
+| M19 | MUST | **While the secret field is masked, the text that accessibility services and uiautomator dumps receive for it contains no character of the secret**, only mask characters or nothing. | — |
 
 ### Technical decisions
 
@@ -135,14 +136,14 @@ list. If the strict run of this pull request reports a missing artifact, the met
 `docs/scripts/update-verification-metadata.sh` and the diff is reviewed as for a dependency change; the review
 names each new artifact and why the build resolves it.
 
-## 2. The secret field (T2, M2–M6)
+## 2. The secret field (T2, M2–M6, M19)
 
 **What stays.** The secret field stays the `OutlinedTextField` of `TextScreen.kt` (lines 147–171) with its
 `String` value in `AddCodeViewModel.secretText`; `AddCodeViewModel` and the `TextScreen` parameters `secret` and
 `onSecretChange` do not change. Only the call gains the suppression:
 
 ```kotlin
-// build-warnings M2: kept deliberately. While masked, this field gives accessibility services only mask
+// build-warnings M2, M19: kept deliberately. While masked, this field gives accessibility services only mask
 // characters; the secure text field of foundation 1.13.1 gives them the whole secret in both states.
 @Suppress("DEPRECATION")
 OutlinedTextField(
@@ -157,14 +158,14 @@ The annotation sits on the call expression, so it covers the two deprecated clas
 outside this one field. The gate's Kotlin warnings for `TextScreen.kt` are then none (R2.9), and
 `allWarningsAsErrors` (§1) still fails the build on any other deprecation in the file.
 
-**Why the field stays (M2).** In foundation 1.13.1, `BasicSecureTextField` masks through a `CodepointTransformation`
+**Why the field stays (M2, M19).** In foundation 1.13.1, `BasicSecureTextField` masks through a `CodepointTransformation`
 (`SecureTextFieldController.getCodepointTransformation()`), which changes only the drawn text.
 `TextFieldDecoratorModifierNode.applySemantics` sets `editableText` from `TransformedTextFieldState.getOutputText()`,
 which that transformation does not change, so the semantics hold the plain secret; ui 1.13.1 passes `editableText`
 to `AccessibilityNodeInfo.setText` unchanged and marks the node only as a password. Every enabled accessibility
 service would receive the whole secret, also while masked. `OutlinedSecureTextField` and `BasicSecureTextField`
-have no `outputTransformation` parameter. Today's field sets `editableText` to its transformed text
-(`CoreTextFieldSemanticsModifierNode`), which is the mask characters while masked.
+have no `outputTransformation` parameter, so that field cannot meet M19. Today's field sets `editableText` to its
+transformed text (`CoreTextFieldSemanticsModifierNode`), which is the mask characters while masked.
 
 **Results** (R2.1–R2.7, R2.10), all as on `main`:
 
@@ -186,8 +187,8 @@ text screen is left, so undo on a reopened text screen has nothing to restore.
 
 **Errors.** The change adds no operation that can fail.
 
-**The emulator step 2 of G5.** The masked assertions become strict, because M2 makes the masked accessibility text
-a MUST: "137: the secret is masked" and "137: after a rotation the secret is masked again" each require that the
+**The emulator step 2 of G5.** The masked assertions become strict, because M19 makes the masked accessibility text
+a MUST and this field's masked accessibility text is the mask characters (M2): "137: the secret is masked" and "137: after a rotation the secret is masked again" each require that the
 field is a password node and its text is `"•" * len(typed)`; the `or "•" in text` and `or text != typed`
 alternatives go. "137: Show reveals the secret as typed" stays (`text == typed`). The step's screenshots of the
 text screen are black (§2a), so the dumps are its evidence.
@@ -440,7 +441,7 @@ screenshots are kept as evidence that the window was secure.
 
 - **493** ⬜ *Copy and cut in the secret field* (G5 step 21, both API levels) — on the text screen, type
   `JBSWY3DPEHPK3PXP`, long-press the secret field, select all: the text toolbar offers no *Copy* and no *Cut*
-  (M2). Copy `JBSWY3DPEHPK3PXP` from another field (Issuer) and paste it into the cleared secret field: it is
+  (R2.4, M2). Copy `JBSWY3DPEHPK3PXP` from another field (Issuer) and paste it into the cleared secret field: it is
   pasted. Tap *Show*, clear the field and paste again: it is pasted. While shown, whether the toolbar offers *Copy*
   and *Cut* is recorded with `job.info` (M3, a MAY; today's field offers them). Before leaving, type `A` at the end
   of the secret and press Ctrl+Z (`adb shell input keycombination 113 54`): the `A` is gone, so Ctrl+Z works in the
@@ -455,16 +456,16 @@ screenshots are kept as evidence that the window was secure.
   field's text. It is a `job.require(seen, "494: shown, a dump shows the typed letters (control)", seen=…)`, so a
   control that fails fails the step with that reason, and nothing else runs. Then tap *Hide*, clear the field, and
   type `J`, then `B`, once with *Show passwords* on (`adb shell settings put system show_password 1`) and once with
-  it off (`show_password 0`): every dump shows a password node whose text is one `•` per typed character (M2), and
+  it off (`show_password 0`): every dump shows a password node whose text is one `•` per typed character (M19, M2), and
   with the setting off no dump shows a typed letter (M4). With the setting on, a dump that shows a letter is a
-  failure of M2 as well. Each probe is saved as evidence with `ui.capture("22-…")` (the screenshot, black, then the
+  failure of M19 as well. Each probe is saved as evidence with `ui.capture("22-…")` (the screenshot, black, then the
   dump). The step restores the setting's earlier value, also when it fails. If the control fails, TESTS.md records
   494 as ◩ with the remainder "dumps do not show the field's text on API 34", not as passed; the pull request is
   not marked ready, and the orchestrator reports the ◩ with the captures to the maintainer, who decides whether the
   remainder blocks the change.
 - **495** ⬜ *TalkBack and the secret field* (phone, [device test](device-test.md)) — with TalkBack on, swipe to the
   secret field holding `JBSWY3DPEHPK3PXP`, masked and then shown: masked, TalkBack announces the label and an edit
-  box for a password and reads no characters (M2); shown, it reads the field as on `main` (M6 permits a password
+  box for a password and reads no characters (M19); shown, it reads the field as on `main` (M6 permits a password
   announcement; this field does not make it). *Show* and *Hide* read as before.
 - **496** ⬜ *Every language in the bundle* (local) — the bundle of this branch: `bundletool build-apks` gives no
   language split, and `bundletool dump resources` of the base module lists `de-rDE` and `de-rCH`. The size increase of
