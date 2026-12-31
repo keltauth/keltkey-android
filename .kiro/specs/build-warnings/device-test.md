@@ -47,7 +47,7 @@ not photographed.
   screen with the secret shown, stop and open the recording. Then go back to the Codes list and take a screenshot.
   *Expected:* on the text screen, masked and shown, Android refuses the screenshot or saves a black one; KeltKey's
   Recents thumbnail is blank; the recording shows KeltKey's window black (the keyboard, a separate window, may show).
-  Back on the Codes list, the screenshot is saved and shows the list. **Result:** passed on 2026-12-30: KeltKey's Recents thumbnail of the text screen is blank (plain white). The screenshots of the Codes list and of the text screen, masked and shown, passed on the API 34 and API 37 emulators (G5e); a screen recording was not reported.
+  Back on the Codes list, the screenshot is saved and shows the list. **Result:** passed on 2026-12-30: the screenshot on the Codes list was saved and shows the list; on the text screen, masked and shown, the screenshot is black; KeltKey's Recents thumbnail is blank (plain white); the screen recording shows KeltKey's window black while the text screen is open; back on the Codes list the screenshot was saved and shows the list. One remark, under *Findings*.
 
 - [ ] **294–297. The builds without logging and the release build** (again) — the procedures of
   release-without-logging's [device test](../release-without-logging/device-test.md) checks 294–297, with N and R of
@@ -61,4 +61,4 @@ not photographed.
 
 ## Findings
 
-None yet.
+- **500, leaving the text screen** (an observation for a later change, not a defect of this change): When the text screen is left with Back, FLAG_SECURE is cleared while the text screen is still drawn, so one frame of the recording shows the text screen; the secret was masked at that moment, and whether a shown secret would appear in that frame was not tried.
