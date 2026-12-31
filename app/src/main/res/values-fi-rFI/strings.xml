@@ -457,7 +457,7 @@
     <string name="app_privacy_secrets_heading">Näin KeltKey käsittelee koodeja</string>
     <string name="app_privacy_secrets_never">TOTP-koodin salaista avainta ei koskaan säilytetä pysyvästi muualla kuin StrongBoxissa tai TEE:ssä: KeltKey ei tallenna sitä mihinkään tiedostoon tai tietokantaan, ei kirjaa sitä lokiin eikä laita sitä leikepöydälle.</string>
     <string name="app_privacy_secrets_clipboard">Vain KeltKeyn näyttämän kertakäyttökoodin voi kopioida. Se on voimassa vain lyhyen aikaa eikä paljasta salaista avainta. KeltKey merkitsee sen arkaluonteiseksi ja poistaa sen leikepöydältä pian sen vanhennuttua, kun KeltKey on auki. Jos poistut KeltKeystä heti kopioinnin jälkeen, kertakäyttökoodi jää leikepöydälle, kunnes palaat KeltKeyhin tai kunnes Android tyhjentää sen tunnin kuluttua kopioinnista. Näppäimistön leikepöytähistoria voi säilyttää oman kopionsa.</string>
-    <string name="app_privacy_secrets_screenshots">Kuvakaappaukset estetään, kun kertakäyttökoodi on näkyvissä.</string>
+    <string name="app_privacy_secrets_screenshots">Kuvakaappaukset estetään, kun kertakäyttökoodi on näkyvissä tai salaista avainta syötetään.</string>
     <string name="app_privacy_camera_heading">Kamera ja kuvat</string>
     <string name="app_privacy_camera">KeltKey pyytää kameran käyttöoikeutta vain TOTP-koodin lisäämisnäkymässä. Kameran kuvat sekä kuvat, jotka jaat KeltKeylle tai valitset siinä, luetaan puhelimessasi niiden QR-koodin purkamiseksi, eikä niitä koskaan tallenneta tai lähetetä.</string>
     <string name="app_privacy_log_heading">Järjestelmäloki</string>
@@ -471,7 +471,7 @@
     <string name="app_privacy_controller_self">Jos asennat ja käytät KeltKeytä itse, yksityisesti tai omassa liiketoiminnassasi, vain sinä päätät, miten sitä käytetään. Yksityiseen käyttöön GDPR:ää ei sovelleta; omassa liiketoiminnassasi olet itse rekisterinpitäjä.</string>
     <string name="app_privacy_controller_org">Jos käytät KeltKeytä organisaation, esimerkiksi työnantajasi, puolesta, organisaatio on GDPR:n mukaan vastuussa tästä käytöstä. Se voi mahdollisesti muuttaa asetuksia tai lukea lokeja laitehallinnan (MDM) avulla. Pyydä siltä sen tietosuojatiedot.</string>
     <string name="app_privacy_changes_heading">Muutokset</string>
-    <string name="app_privacy_updated">Päivitetty viimeksi: 4. joulukuuta 2026</string>
+    <string name="app_privacy_updated">Päivitetty viimeksi: 30. joulukuuta 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Salli</string>

@@ -477,7 +477,7 @@
     <string name="app_privacy_secrets_heading">איך האפליקציה KeltKey מטפלת בקודים</string>
     <string name="app_privacy_secrets_never">מלבד ב-StrongBox או ב-TEE, המפתח הסודי של קוד TOTP אף פעם לא נשמר באופן קבוע: האפליקציה KeltKey לא שומרת אותו באף קובץ או מסד נתונים, לא רושמת אותו ביומן ולא מעתיקה אותו ללוח העריכה.</string>
     <string name="app_privacy_secrets_clipboard">אפשר להעתיק רק את הקוד החד-פעמי שהאפליקציה KeltKey מציגה. הוא תקף לזמן קצר בלבד ולא חושף את המפתח הסודי. האפליקציה KeltKey מסמנת אותו כרגיש ומוחקת אותו מלוח העריכה זמן קצר אחרי שתוקפו פג, כל עוד KeltKey פתוחה. אם יוצאים מ-KeltKey מיד אחרי ההעתקה, הקוד החד-פעמי נשאר בלוח העריכה עד שחוזרים ל-KeltKey או עד ש-Android מוחקת אותו, שעה אחרי ההעתקה. היסטוריית לוח העריכה של המקלדת עשויה לשמור עותק משלה.</string>
-    <string name="app_privacy_secrets_screenshots">צילומי מסך חסומים כל עוד מוצג קוד חד-פעמי.</string>
+    <string name="app_privacy_secrets_screenshots">צילומי מסך חסומים כל עוד מוצג קוד חד-פעמי או מוזן מפתח סודי.</string>
     <string name="app_privacy_camera_heading">מצלמה ותמונות</string>
     <string name="app_privacy_camera">האפליקציה KeltKey מבקשת גישה למצלמה רק במסך להוספת קוד TOTP. פריימים מהמצלמה, ותמונות ששותפו עם KeltKey או שנבחרו בה, נקראים בטלפון כדי לפענח את קוד ה-QR שבהם, ולעולם לא נשמרים או נשלחים.</string>
     <string name="app_privacy_log_heading">יומן המערכת</string>
@@ -491,7 +491,7 @@
     <string name="app_privacy_controller_self">כשמתקינים את KeltKey ומשתמשים בה באופן עצמאי, לשימוש פרטי או לעסק עצמאי, ההחלטה איך להשתמש בה נמצאת רק בידי מי שמשתמש בה. ה-GDPR לא חל על שימוש פרטי; בשימוש לעסק עצמאי, בעל השליטה הוא מי שמשתמש באפליקציה.</string>
     <string name="app_privacy_controller_org">כשמשתמשים ב-KeltKey עבור ארגון, למשל עבור המעסיק, הארגון הזה אחראי לשימוש הזה לפי ה-GDPR. ייתכן שהארגון יוכל לשנות הגדרות או לקרוא יומנים באמצעות ניהול מכשירים (MDM). כדאי לבקש ממנו את המידע שלו בנושא פרטיות.</string>
     <string name="app_privacy_changes_heading">שינויים</string>
-    <string name="app_privacy_updated">עדכון אחרון: 4 בדצמבר 2026</string>
+    <string name="app_privacy_updated">עדכון אחרון: 30 בדצמבר 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">מתן הרשאה</string>

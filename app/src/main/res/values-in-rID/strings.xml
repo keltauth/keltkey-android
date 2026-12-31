@@ -443,7 +443,7 @@
     <string name="app_privacy_secrets_heading">Cara KeltKey menangani kode</string>
     <string name="app_privacy_secrets_never">Selain di StrongBox atau TEE, kunci rahasia kode TOTP tidak pernah disimpan secara permanen: KeltKey tidak menyimpannya di file atau database mana pun, tidak mencatatnya dalam log, dan tidak menyalinnya ke papan klip.</string>
     <string name="app_privacy_secrets_clipboard">Hanya kode sekali pakai yang ditampilkan KeltKey yang dapat disalin. Kode ini hanya berlaku sebentar dan tidak mengungkapkan kunci rahasia. KeltKey menandainya sebagai sensitif dan menghapusnya dari papan klip segera setelah kode berakhir, selama KeltKey terbuka. Jika Anda keluar dari KeltKey tepat setelah menyalin, kode sekali pakai tetap ada di papan klip hingga Anda kembali ke KeltKey atau hingga Android menghapusnya, satu jam setelah disalin. Riwayat papan klip keyboard mungkin menyimpan salinannya sendiri.</string>
-    <string name="app_privacy_secrets_screenshots">Screenshot diblokir selama kode sekali pakai ditampilkan.</string>
+    <string name="app_privacy_secrets_screenshots">Screenshot diblokir selama kode sekali pakai ditampilkan atau kunci rahasia dimasukkan.</string>
     <string name="app_privacy_camera_heading">Kamera dan gambar</string>
     <string name="app_privacy_camera">KeltKey meminta akses kamera hanya di layar untuk menambahkan kode TOTP. Frame kamera, dan gambar yang Anda bagikan ke KeltKey atau pilih di dalamnya, dibaca di ponsel Anda untuk mendekode kode QR-nya, dan tidak pernah disimpan atau dikirim.</string>
     <string name="app_privacy_log_heading">Log sistem</string>
@@ -457,7 +457,7 @@
     <string name="app_privacy_controller_self">Jika Anda sendiri yang menginstal dan menggunakan KeltKey, untuk keperluan pribadi atau untuk usaha Anda sendiri, hanya Anda yang menentukan cara aplikasi digunakan. Untuk penggunaan pribadi, GDPR tidak berlaku; untuk usaha Anda sendiri, Andalah pengendali datanya.</string>
     <string name="app_privacy_controller_org">Jika Anda menggunakan KeltKey untuk suatu organisasi, misalnya untuk pemberi kerja Anda, organisasi tersebut bertanggung jawab atas penggunaan itu menurut GDPR. Organisasi tersebut mungkin dapat mengubah setelan atau membaca log melalui pengelolaan perangkat (MDM). Mintalah informasi privasi dari organisasi tersebut.</string>
     <string name="app_privacy_changes_heading">Perubahan</string>
-    <string name="app_privacy_updated">Terakhir diperbarui: 4 Desember 2026</string>
+    <string name="app_privacy_updated">Terakhir diperbarui: 30 Desember 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Izinkan</string>

@@ -487,7 +487,7 @@
     <string name="app_privacy_secrets_heading">Jak KeltKey postępuje z kodami</string>
     <string name="app_privacy_secrets_never">Poza modułem StrongBox lub TEE tajny klucz kodu TOTP nigdy nie jest przechowywany na stałe: KeltKey nie zapisuje go w żadnym pliku ani bazie danych, nie rejestruje go w logach i nie umieszcza go w schowku.</string>
     <string name="app_privacy_secrets_clipboard">Skopiować można tylko kod jednorazowy wyświetlany przez KeltKey. Jest ważny tylko przez krótki czas i nie ujawnia tajnego klucza. KeltKey oznacza go jako poufny i usuwa ze schowka wkrótce po jego wygaśnięciu, gdy KeltKey jest otwarty. Jeśli opuścisz KeltKey zaraz po skopiowaniu, kod jednorazowy pozostanie w schowku, dopóki nie wrócisz do KeltKey lub dopóki Android go nie usunie, godzinę po skopiowaniu. Historia schowka klawiatury może przechowywać własną kopię.</string>
-    <string name="app_privacy_secrets_screenshots">Gdy kod jednorazowy jest wyświetlany, zrzuty ekranu są zablokowane.</string>
+    <string name="app_privacy_secrets_screenshots">Gdy kod jednorazowy jest wyświetlany lub wpisywany jest tajny klucz, zrzuty ekranu są zablokowane.</string>
     <string name="app_privacy_camera_heading">Aparat i obrazy</string>
     <string name="app_privacy_camera">KeltKey prosi o dostęp do aparatu tylko na ekranie dodawania kodu TOTP. Klatki z aparatu oraz obrazy, które udostępniasz aplikacji KeltKey lub w niej wybierasz, są odczytywane na Twoim telefonie w celu odkodowania ich kodu QR i nigdy nie są zapisywane ani wysyłane.</string>
     <string name="app_privacy_log_heading">Dziennik systemowy</string>
@@ -501,7 +501,7 @@
     <string name="app_privacy_controller_self">Jeśli sam instalujesz KeltKey i z niego korzystasz, prywatnie lub na potrzeby własnej działalności, tylko Ty decydujesz, jak jest używany. Do użytku prywatnego RODO nie ma zastosowania; w przypadku własnej działalności to Ty jesteś administratorem.</string>
     <string name="app_privacy_controller_org">Jeśli korzystasz z KeltKey na potrzeby organizacji, na przykład swojego pracodawcy, za to korzystanie odpowiada w rozumieniu RODO ta organizacja. Może ona mieć możliwość zmiany ustawień lub odczytu logów przez system zarządzania urządzeniami (MDM). Poproś ją o jej informacje o prywatności.</string>
     <string name="app_privacy_changes_heading">Zmiany</string>
-    <string name="app_privacy_updated">Ostatnia aktualizacja: 4 grudnia 2026</string>
+    <string name="app_privacy_updated">Ostatnia aktualizacja: 30 grudnia 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Zezwól</string>

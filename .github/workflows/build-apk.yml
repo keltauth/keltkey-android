@@ -149,6 +149,11 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: docs/scripts/update-verification-metadata.sh --verify
 
+      # The newer dependency versions of lint's report, as a table and as annotations (build-warnings M16, T6).
+      - name: List newer dependency versions
+        if: always() && (steps.mode.outputs.mode == 'normal' || steps.mode.outputs.mode == 'strict')
+        run: python3 .github/workflows/build-apk/dependency-updates.py app/build/reports/lint-results-dev.sarif
+
       # The five task sets and both test apps in write mode, key-less (verification-in-build-apk M5, T4;
       # test-app-verification M1, T2).
       - name: Regenerate the verification metadata

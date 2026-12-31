@@ -1,8 +1,10 @@
 package app.keltkey.data
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.util.Log
+import androidx.core.content.edit
 import java.util.Locale
 import app.keltkey.R
 
@@ -31,8 +33,8 @@ class AppSettings(context: Context) {
             Log.w(TAG, "AppSettings: send_attestation unreadable; treating as off", e)
             false
         }
-        set(value) {
-            // Explicit edit() rather than the KTX helper: commit() returns whether it was written.
+        // `commit()` directly: its result is logged (build-warnings M10).
+        @SuppressLint("UseKtx") set(value) {
             if (!prefs.edit().putBoolean(KEY_SEND_ATTESTATION, value).commit()) {
                 Log.w(TAG, "AppSettings: cannot save send_attestation")
             }
@@ -46,7 +48,7 @@ class AppSettings(context: Context) {
             Log.w(TAG, "AppSettings: provider_setup_done unreadable; treating as not done", e)
             false
         }
-        set(value) { prefs.edit().putBoolean(KEY_PROVIDER_SETUP_DONE, value).apply() }
+        set(value) { prefs.edit { putBoolean(KEY_PROVIDER_SETUP_DONE, value) } }
 
     /** Whether TOTP codes are turned on (setup-settings-info-tabs M17, T11). Default on; an unreadable value counts as on. */
     var totpEnabled: Boolean
@@ -56,7 +58,8 @@ class AppSettings(context: Context) {
             Log.w(TAG, "AppSettings: totp_enabled unreadable; treating as on", e)
             true
         }
-        set(value) {
+        // `commit()` directly: its result is logged (build-warnings M10).
+        @SuppressLint("UseKtx") set(value) {
             if (!prefs.edit().putBoolean(KEY_TOTP_ENABLED, value).commit()) Log.w(TAG, "AppSettings: cannot save totp_enabled")
         }
 
@@ -68,7 +71,8 @@ class AppSettings(context: Context) {
             Log.w(TAG, "AppSettings: notifications_prompted unreadable; treating as not asked", e)
             false
         }
-        set(value) {
+        // `commit()` directly: its result is logged (build-warnings M10).
+        @SuppressLint("UseKtx") set(value) {
             if (!prefs.edit().putBoolean(KEY_NOTIFICATIONS_PROMPTED, value).commit()) {
                 Log.w(TAG, "AppSettings: cannot save notifications_prompted")
             }
@@ -85,7 +89,8 @@ class AppSettings(context: Context) {
             Log.w(TAG, "AppSettings: notifications_requested unreadable; treating as not requested", e)
             false
         }
-        set(value) {
+        // `commit()` directly: its result is logged (build-warnings M10).
+        @SuppressLint("UseKtx") set(value) {
             if (!prefs.edit().putBoolean(KEY_NOTIFICATIONS_REQUESTED, value).commit()) {
                 Log.w(TAG, "AppSettings: cannot save notifications_requested")
             }
@@ -106,7 +111,8 @@ class AppSettings(context: Context) {
             return StartView.entries.firstOrNull { it.name == raw }
                 ?: StartView.PASSKEYS.also { Log.w(TAG, "AppSettings: start_view unknown; treating as PASSKEYS") }
         }
-        set(value) {
+        // `commit()` directly: its result is logged (build-warnings M10).
+        @SuppressLint("UseKtx") set(value) {
             if (!prefs.edit().putString(KEY_START_VIEW, value.name).commit()) Log.w(TAG, "AppSettings: cannot save start_view")
         }
 
@@ -121,7 +127,8 @@ class AppSettings(context: Context) {
             Log.w(TAG, "AppSettings: confirm_icon_tap_downloads unreadable; treating as on", e)
             true
         }
-        set(value) {
+        // `commit()` directly: its result is logged (build-warnings M10).
+        @SuppressLint("UseKtx") set(value) {
             if (!prefs.edit().putBoolean(KEY_CONFIRM_ICON_TAP_DOWNLOADS, value).commit()) {
                 Log.w(TAG, "AppSettings: cannot save confirm_icon_tap_downloads")
             }
@@ -136,7 +143,8 @@ class AppSettings(context: Context) {
     /** The Snackbar marker (network-on-request T1): the [passkeysAdded] value of the last icon Snackbar that ended. Default 0; unreadable counts as 0. */
     var iconSnackbarShown: Long
         get() = readCounter(KEY_ICON_SNACKBAR_SHOWN)
-        set(value) {
+        // `commit()` directly: its result is logged (build-warnings M10).
+        @SuppressLint("UseKtx") set(value) {
             if (!prefs.edit().putLong(KEY_ICON_SNACKBAR_SHOWN, value).commit()) {
                 Log.w(TAG, "AppSettings: cannot save icon_snackbar_shown")
             }
@@ -146,7 +154,7 @@ class AppSettings(context: Context) {
     fun notePasskeyAdded() {
         try {
             synchronized(counterLock) {
-                prefs.edit().putLong(KEY_PASSKEYS_ADDED, readCounter(KEY_PASSKEYS_ADDED) + 1).apply()
+                prefs.edit { putLong(KEY_PASSKEYS_ADDED, readCounter(KEY_PASSKEYS_ADDED) + 1) }
             }
         } catch (e: Exception) {
             Log.w(TAG, "AppSettings: cannot count the new passkey", e)
@@ -168,6 +176,8 @@ class AppSettings(context: Context) {
             override fun snapshot(): Map<String, *> = prefs.all
 
             // One edit and one commit, so the three values are written together or not at all (T2).
+            // `commit()` directly: its result is returned (build-warnings M10).
+            @SuppressLint("UseKtx")
             override fun write(acceptance: Acceptance): Boolean = prefs.edit()
                 .putLong(KEY_ACCEPTED_AT, acceptance.acceptedAt)
                 .putString(KEY_ACCEPTED_TEXT, acceptance.acceptedText)

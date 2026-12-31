@@ -471,7 +471,7 @@
     <string name="app_privacy_secrets_heading">Com tracta KeltKey els codis</string>
     <string name="app_privacy_secrets_never">Fora del StrongBox o del TEE, la clau secreta d’un codi TOTP no es conserva mai de manera permanent: KeltKey no la desa en cap fitxer ni base de dades, no l’escriu en un registre ni la copia al porta-retalls.</string>
     <string name="app_privacy_secrets_clipboard">Només es pot copiar el codi d’un sol ús que mostra KeltKey. Només és vàlid durant poc temps i no revela la clau secreta. KeltKey el marca com a confidencial i l’esborra del porta-retalls poc després que caduqui, mentre KeltKey està obert. Si surts de KeltKey just després de copiar-lo, el codi d’un sol ús es queda al porta-retalls fins que tornis a KeltKey o fins que Android l’esborri, una hora després de copiar-lo. L’historial del porta-retalls d’un teclat en pot conservar una còpia pròpia.</string>
-    <string name="app_privacy_secrets_screenshots">Les captures de pantalla estan bloquejades mentre es mostra un codi d’un sol ús.</string>
+    <string name="app_privacy_secrets_screenshots">Les captures de pantalla estan bloquejades mentre es mostra un codi d’un sol ús o s’introdueix una clau secreta.</string>
     <string name="app_privacy_camera_heading">Càmera i imatges</string>
     <string name="app_privacy_camera">KeltKey només demana accés a la càmera a la pantalla per afegir un codi TOTP. Els fotogrames de la càmera i les imatges que comparteixes amb KeltKey o que tries a l’aplicació es llegeixen al teu telèfon per descodificar-ne el codi QR, i no es desen ni s’envien mai.</string>
     <string name="app_privacy_log_heading">Registre del sistema</string>
@@ -485,7 +485,7 @@
     <string name="app_privacy_controller_self">Si instal·les i fas servir KeltKey tu mateix, de manera privada o per a la teva pròpia activitat professional, només tu decideixes com es fa servir. Per a l’ús privat, el RGPD no s’aplica; per a la teva pròpia activitat professional, tu ets el responsable del tractament.</string>
     <string name="app_privacy_controller_org">Si fas servir KeltKey per a una organització, per exemple per a la teva empresa, aquesta organització és responsable d’aquest ús segons el RGPD. És possible que pugui canviar la configuració o llegir registres mitjançant la gestió de dispositius (MDM). Demana-li la seva informació sobre privadesa.</string>
     <string name="app_privacy_changes_heading">Canvis</string>
-    <string name="app_privacy_updated">Última actualització: 4 de desembre de 2026</string>
+    <string name="app_privacy_updated">Última actualització: 30 de desembre de 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Permet</string>

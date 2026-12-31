@@ -40,6 +40,7 @@ jobs:
       sign-bundle-hsm: ${{ steps.changes.outputs.sign-bundle-hsm }}
       play-signing-infra: ${{ steps.changes.outputs.play-signing-infra }}
       check-play-signing: ${{ steps.changes.outputs.check-play-signing }}
+      dependency-updates: ${{ steps.changes.outputs.dependency-updates }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -149,6 +150,22 @@ jobs:
 
       - name: Test the push script
         run: .github/workflows/build-apk/push-verification-metadata-test.sh
+
+  # The summary script's test (build-warnings T6).
+  dependency-updates:
+    needs: changes
+    if: needs.changes.outputs.dependency-updates == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the dependency summary
+        run: python3 .github/workflows/build-apk/dependency-updates-test.py
 
   # The canary's test (dependency-verification T19, verification-in-build-apk M8, T10).
   verification-canary:
@@ -365,7 +382,7 @@ jobs:
     needs: [changes, sign-action, sign-helper, signing-proof, pinned-lists, metadata-comparison, metadata-push,
       verification-canary, build-system-change, reviewed-versions,
       emulator-checks, reference-builds, cleanup-runs, codeql-kotlin-hold, play-hsm-version, play-hsm-bundle-check, sign-bundle-hsm, play-signing-infra,
-      check-play-signing]
+      check-play-signing, dependency-updates]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

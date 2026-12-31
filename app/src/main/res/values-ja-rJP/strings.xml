@@ -442,7 +442,7 @@
     <string name="app_privacy_secrets_heading">KeltKey によるコードの取り扱い</string>
     <string name="app_privacy_secrets_never">StrongBox または TEE 以外の場所に TOTP コードの秘密鍵が永続的に保管されることはありません。KeltKey が秘密鍵をファイルやデータベースに保存したり、ログに記録したり、クリップボードにコピーしたりすることはありません。</string>
     <string name="app_privacy_secrets_clipboard">コピーできるのは、KeltKey が表示するワンタイム コードだけです。ワンタイム コードは短時間しか有効ではなく、秘密鍵が明らかになることもありません。KeltKey はワンタイム コードを機密情報としてマークし、KeltKey が開いている間は、有効期限が切れた直後にクリップボードから消去します。コピーした直後に KeltKey を離れた場合、ワンタイム コードは KeltKey に戻るまで、またはコピーから 1 時間後に Android が消去するまでクリップボードに残ります。キーボードのクリップボード履歴には、独自のコピーが残る場合があります。</string>
-    <string name="app_privacy_secrets_screenshots">ワンタイム コードが表示されている間は、スクリーンショットがブロックされます。</string>
+    <string name="app_privacy_secrets_screenshots">ワンタイム コードが表示されている間と秘密鍵の入力中は、スクリーンショットがブロックされます。</string>
     <string name="app_privacy_camera_heading">カメラと画像</string>
     <string name="app_privacy_camera">KeltKey がカメラへのアクセスを求めるのは、TOTP コードを追加する画面だけです。カメラのフレームや、KeltKey と共有した画像、KeltKey で選択した画像は、QR コードを読み取るためにお使いのスマートフォン上で処理され、保存も送信もされません。</string>
     <string name="app_privacy_log_heading">システムログ</string>
@@ -456,7 +456,7 @@
     <string name="app_privacy_controller_self">KeltKey をご自身でインストールして、個人的に、またはご自身の事業のために使用する場合、使い方を決めるのはご自身だけです。個人的な使用には GDPR は適用されません。ご自身の事業のための使用では、ご自身が管理者となります。</string>
     <string name="app_privacy_controller_org">KeltKey を組織（たとえば勤務先）のために使用する場合、その使用について GDPR 上の責任を負うのはその組織です。組織は、デバイス管理（MDM）を通じて設定を変更したり、ログを読み取ったりできる場合があります。その組織のプライバシー情報を組織に確認してください。</string>
     <string name="app_privacy_changes_heading">変更</string>
-    <string name="app_privacy_updated">最終更新日：2026年12月4日</string>
+    <string name="app_privacy_updated">最終更新日：2026年12月30日</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">許可</string>

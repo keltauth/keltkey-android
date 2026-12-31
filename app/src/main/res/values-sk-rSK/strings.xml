@@ -487,7 +487,7 @@
     <string name="app_privacy_secrets_heading">Ako KeltKey zaobchádza s kódmi</string>
     <string name="app_privacy_secrets_never">Okrem StrongBoxu alebo TEE sa tajný kľúč kódu TOTP nikdy trvalo neuchováva: KeltKey ho neukladá do žiadneho súboru ani databázy, nezapisuje ho do denníka ani ho nevkladá do schránky.</string>
     <string name="app_privacy_secrets_clipboard">Skopírovať sa dá len jednorazový kód, ktorý KeltKey zobrazuje. Platí len krátky čas a neprezradí tajný kľúč. KeltKey ho označí ako citlivý a krátko po vypršaní jeho platnosti ho vymaže zo schránky, ak je KeltKey otvorený. Ak KeltKey hneď po skopírovaní opustíte, jednorazový kód zostane v schránke, kým sa do aplikácie KeltKey nevrátite alebo kým ho Android nevymaže, hodinu po skopírovaní. História schránky klávesnice si môže ponechať vlastnú kópiu.</string>
-    <string name="app_privacy_secrets_screenshots">Keď je zobrazený jednorazový kód, snímky obrazovky sú zablokované.</string>
+    <string name="app_privacy_secrets_screenshots">Keď je zobrazený jednorazový kód alebo sa zadáva tajný kľúč, snímky obrazovky sú zablokované.</string>
     <string name="app_privacy_camera_heading">Fotoaparát a obrázky</string>
     <string name="app_privacy_camera">KeltKey žiada o prístup k fotoaparátu len na obrazovke na pridanie kódu TOTP. Snímky z fotoaparátu a obrázky, ktoré s aplikáciou KeltKey zdieľate alebo v nej vyberiete, sa čítajú vo vašom telefóne na dekódovanie ich QR kódu a nikdy sa neukladajú ani neodosielajú.</string>
     <string name="app_privacy_log_heading">Systémový denník</string>
@@ -501,7 +501,7 @@
     <string name="app_privacy_controller_self">Ak KeltKey inštalujete a používate sami, súkromne alebo pre svoju vlastnú podnikateľskú činnosť, rozhodujete len vy, ako sa používa. Na súkromné použitie sa GDPR nevzťahuje; pre svoju vlastnú podnikateľskú činnosť ste prevádzkovateľom vy.</string>
     <string name="app_privacy_controller_org">Ak KeltKey používate pre organizáciu, napríklad pre svojho zamestnávateľa, za toto použitie podľa GDPR zodpovedá táto organizácia. Môže mať možnosť meniť nastavenia alebo čítať protokoly prostredníctvom správy zariadení (MDM). Požiadajte ju o jej informácie o ochrane osobných údajov.</string>
     <string name="app_privacy_changes_heading">Zmeny</string>
-    <string name="app_privacy_updated">Posledná aktualizácia: 4. decembra 2026</string>
+    <string name="app_privacy_updated">Posledná aktualizácia: 30. decembra 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Povoliť</string>

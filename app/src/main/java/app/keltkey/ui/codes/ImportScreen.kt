@@ -159,7 +159,6 @@ private fun Heading(text: String) {
 private fun Entry(name: String, userName: String, reason: String?) {
     val showUser = userName.isNotBlank() && userName != name
     ListItem(
-        headlineContent = { Text(name.ifEmpty { stringResource(R.string.code_unnamed) }) },
         supportingContent = if (showUser || reason != null) {
             {
                 Column {
@@ -168,7 +167,9 @@ private fun Entry(name: String, userName: String, reason: String?) {
                 }
             }
         } else null,
-    )
+    ) {
+        Text(name.ifEmpty { stringResource(R.string.code_unnamed) })
+    }
 }
 
 private fun reasonText(reason: IgnoreReason): Int = when (reason) {

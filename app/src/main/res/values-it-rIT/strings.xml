@@ -471,7 +471,7 @@
     <string name="app_privacy_secrets_heading">Come KeltKey gestisce i codici</string>
     <string name="app_privacy_secrets_never">Al di fuori dello StrongBox o del TEE, la chiave segreta di un codice TOTP non viene mai conservata in modo permanente: KeltKey non la salva in alcun file o database, non la registra in un log e non la copia negli appunti.</string>
     <string name="app_privacy_secrets_clipboard">Si può copiare solo il codice monouso che KeltKey mostra. È valido solo per poco tempo e non rivela la chiave segreta. KeltKey lo contrassegna come sensibile e lo cancella dagli appunti poco dopo la sua scadenza, mentre KeltKey è aperto. Se esci da KeltKey subito dopo averlo copiato, il codice monouso resta negli appunti finché non torni a KeltKey o finché Android non lo cancella, un’ora dopo la copia. La cronologia degli appunti di una tastiera può conservarne una propria copia.</string>
-    <string name="app_privacy_secrets_screenshots">Gli screenshot sono bloccati mentre è visualizzato un codice monouso.</string>
+    <string name="app_privacy_secrets_screenshots">Gli screenshot sono bloccati mentre è visualizzato un codice monouso o viene inserita una chiave segreta.</string>
     <string name="app_privacy_camera_heading">Fotocamera e immagini</string>
     <string name="app_privacy_camera">KeltKey chiede l’accesso alla fotocamera solo nella schermata per aggiungere un codice TOTP. I fotogrammi della fotocamera e le immagini che condividi con KeltKey o che scegli al suo interno vengono letti sul tuo telefono per decodificarne il codice QR, e non vengono mai salvati né inviati.</string>
     <string name="app_privacy_log_heading">Log di sistema</string>
@@ -485,7 +485,7 @@
     <string name="app_privacy_controller_self">Se installi e usi KeltKey tu stesso, privatamente o per la tua attività professionale, decidi solo tu come viene usata. Per l’uso privato il GDPR non si applica; per la tua attività professionale sei tu il titolare del trattamento.</string>
     <string name="app_privacy_controller_org">Se usi KeltKey per un’organizzazione, ad esempio per il tuo datore di lavoro, quell’organizzazione è responsabile di tale uso ai sensi del GDPR. Potrebbe essere in grado di modificare impostazioni o leggere log tramite la gestione dei dispositivi (MDM). Chiedile la sua informativa sulla privacy.</string>
     <string name="app_privacy_changes_heading">Modifiche</string>
-    <string name="app_privacy_updated">Ultimo aggiornamento: 4 dicembre 2026</string>
+    <string name="app_privacy_updated">Ultimo aggiornamento: 30 dicembre 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Consenti</string>

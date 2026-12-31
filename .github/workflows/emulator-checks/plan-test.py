@@ -2,7 +2,8 @@
 """Tests .github/workflows/emulator-checks/plan.py (emulator-checks R1, R2.1, M21; emulator-checks-split T2, T3,
 T5: the parts, their order and the refusal; emulator-checks-run-number M1-M3, T1: the run by its number or the newest
 one, and the build files that differ) with a stub fetch and temporary GITHUB_OUTPUT and GITHUB_STEP_SUMMARY
-files; the steps of g1.py ... g9.py are read as text. Run from anywhere:
+files; the steps of g1.py ... g9.py are read as text. It also tests how ui.py parses a dump of the active window
+and one of all windows. Run from anywhere:
 python3 .github/workflows/emulator-checks/plan-test.py
 """
 
@@ -24,6 +25,9 @@ HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("plan", HERE / "plan.py")
 plan = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(plan)
+UI_SPEC = importlib.util.spec_from_file_location("ui", HERE / "ui.py")
+ui = importlib.util.module_from_spec(UI_SPEC)
+UI_SPEC.loader.exec_module(ui)
 
 REPOSITORY = "keltauth/keltkey-android"
 SHA = "0123456789abcdef0123456789abcdef01234567"
@@ -97,7 +101,7 @@ class MatrixTest(unittest.TestCase):
 
     def test_parts_named_after_their_group(self):
         names = {g: [part for part, _, _, _ in plan.PARTS[g]] for g in plan.GROUPS}
-        self.assertEqual({"G1": [""], "G2": [""], "G3": ["a", "b", "c"], "G4": [""], "G5": ["a", "b", "c", "d"],
+        self.assertEqual({"G1": [""], "G2": [""], "G3": ["a", "b", "c"], "G4": [""], "G5": ["a", "b", "c", "d", "e"],
                           "G6": ["a", "b"], "G7": [""], "G8": [""], "G9": ["a", "b"]}, names)
 
     def test_every_step_of_a_split_group_in_exactly_one_part(self):
@@ -114,13 +118,13 @@ class MatrixTest(unittest.TestCase):
             self.assertTrue(step_numbers(group), group)
 
     def test_steps_of_an_unknown_part(self):
-        for group, part in (("G5", "e"), ("G5", ""), ("G1", "a"), ("G0", "")):
+        for group, part in (("G5", "f"), ("G5", ""), ("G1", "a"), ("G0", "")):
             with self.assertRaises(ValueError):
                 plan.steps_of(group, part)
 
     def test_everything_ticked(self):
         jobs = plan.matrix(list(plan.GROUPS), [34, 37])
-        self.assertEqual(27, len(jobs))
+        self.assertEqual(29, len(jobs))
         self.assertEqual({"group": "G1", "part": "", "api": 34, "steps": "all"}, jobs[0])
         self.assertIn({"group": "G5", "part": "c", "api": 34, "steps": "13–16"}, jobs)
         self.assertEqual(len(jobs), len({key(j) for j in jobs}))
@@ -143,8 +147,8 @@ class MatrixTest(unittest.TestCase):
 
     def test_one_group_runs_all_its_parts(self):
         jobs = plan.matrix(["G5"], [34, 37])
-        self.assertEqual(8, len(jobs))
-        self.assertEqual({("G5" + p, api) for p in "abcd" for api in (34, 37)}, {key(j) for j in jobs})
+        self.assertEqual(10, len(jobs))
+        self.assertEqual({("G5" + p, api) for p in "abcde" for api in (34, 37)}, {key(j) for j in jobs})
 
     def test_one_group_one_api(self):
         self.assertEqual([{"group": "G1", "part": "", "api": 34, "steps": "all"}], plan.matrix(["G1"], [34]))
@@ -343,8 +347,8 @@ class MainTest(unittest.TestCase):
     def test_everything_ticked(self):
         code, _ = self.main(form(), stub())
         self.assertEqual(0, code)
-        self.assertEqual("27", self.outputs()["count"])
-        self.assertEqual(27, len(json.loads(self.outputs()["matrix"])["include"]))
+        self.assertEqual("29", self.outputs()["count"])
+        self.assertEqual(29, len(json.loads(self.outputs()["matrix"])["include"]))
 
     def test_no_job_is_not_a_refusal(self):
         code, printed = self.main(form(groups=["G3"], apis=[34]), stub())
@@ -398,6 +402,39 @@ class MainTest(unittest.TestCase):
         def broken(path):
             raise OSError("network down")
         self.assert_refused(form(), broken, "The plan script failed: network down")
+
+
+APP_NODES = ('<node index="0" text="" class="android.widget.FrameLayout" package="app.keltkey.dev" '
+             'bounds="[0,0][1080,2400]"><node index="0" text="Issuer" class="android.widget.EditText" '
+             'package="app.keltkey.dev" focused="true" bounds="[42,600][1038,750]" /></node>')
+
+
+class DumpTest(unittest.TestCase):
+
+    def test_active_window(self):
+        s = ui.Screen(f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"0\">"
+                      f"{APP_NODES}</hierarchy>")
+        self.assertEqual([(n.cls, n.depth) for n in s.nodes],
+                         [("android.widget.FrameLayout", 0), ("android.widget.EditText", 1)])
+        self.assertEqual(s.first(text="Issuer").cy, 675)
+
+    def test_all_windows(self):
+        toolbar = ('<node index="0" class="android.widget.LinearLayout" package="app.keltkey.dev" '
+                   'bounds="[42,480][700,590]"><node index="0" text="Copy" class="android.widget.Button" '
+                   'package="app.keltkey.dev" clickable="true" bounds="[42,480][250,590]" /><node index="1" '
+                   'text="Cut" class="android.widget.Button" package="app.keltkey.dev" clickable="true" '
+                   'bounds="[250,480][450,590]" /></node>')
+        ime = ('<node index="0" text="Paste" class="android.widget.Button" package="com.android.inputmethod" '
+               'bounds="[0,1800][300,1900]" />')
+        s = ui.Screen("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><displays><display id=\"0\">"
+                      f"<window index=\"0\" title=\"KeltKey\" active=\"true\">{APP_NODES}</window>"
+                      f"<window index=\"1\" active=\"false\">{toolbar}</window>"
+                      f"<window index=\"2\" title=\"Keyboard\" active=\"false\">{ime}</window>"
+                      "</display></displays>")
+        self.assertEqual([n.label for n in s.nodes if n.label], ["Issuer", "Copy", "Cut", "Paste"])
+        self.assertEqual(s.first(text="Cut", pkg="app.keltkey.dev").cx, 350)
+        self.assertEqual([n.depth for n in s.nodes], [0, 1, 0, 1, 1, 0])
+        self.assertIsNone(s.first(text="Paste", pkg="app.keltkey.dev"))
 
 
 if __name__ == "__main__":

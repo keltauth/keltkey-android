@@ -6,8 +6,8 @@ oathtool. The camera permission is granted at the start, so "+" opens the scanne
 asks for it afresh.
 
 Parts (emulator-checks-split M5, M6; plan.PARTS): G5a runs steps 1-5 after the setup; G5b steps 6-12, G5c steps
-13-16 and G5d steps 17-20, each after PART_SETUP made step 1's device state (the camera granted and showing no code,
-no picture of the group). G5d also gets step 1's typed codes G5SHA1, G5SHA256 and G5SHA512 and one code of each
+13-16, G5d steps 17-20 and G5e steps 21-23, each after PART_SETUP made step 1's device state (the camera granted
+and showing no code, no picture of the group). G5d also gets step 1's typed codes G5SHA1, G5SHA256 and G5SHA512 and one code of each
 origin step 17 reads (camera, gallery, shared image, link, imported link), made as steps 6, 9, 10 and 11 make them;
 the imported export holds further codes, so the list holds 20 codes, as by step 17 of a whole run.
 """
@@ -783,7 +783,7 @@ def step2(job):
     kk.hide_ime()
     s, f = fields()
     shown = s.first(text=EN["secret_show"], pkg=p)
-    job.ok(f["secret"].password or "•" in f["secret"].text or f["secret"].text != typed,
+    job.ok(f["secret"].password and f["secret"].text == "•" * len(typed),
            "137: the secret is masked", seen=repr(f["secret"].text[:12]))
     if shown is not None:
         tap(shown)
@@ -793,7 +793,7 @@ def step2(job):
     kk.rotate(1)
     s, f = fields()
     capture("2-rotated")
-    job.ok("secret" in f and (f["secret"].password or f["secret"].text != typed),
+    job.ok("secret" in f and f["secret"].password and f["secret"].text == "•" * len(typed),
            "137: after a rotation the secret is masked again", seen=repr(f["secret"].text[:12]) if "secret" in f else None)
     kk.rotate(0)
     s, f = fields()
@@ -823,6 +823,340 @@ def step2(job):
            seen=table_value(s, "label_domain"))
     job.ok(EN["origin_typed"] in [lb for lb, _ in pills(s)], "the pill Typed", seen=[lb for lb, _ in pills(s)])
     back_to_list()
+
+
+# ---------------------------------------------------------------- the secret field and the text screen (493, 494, 500)
+
+TOOLBAR = ("Copy", "Cut", "Paste", "Select all")
+SHOW_PASSWORD = "settings get system show_password"
+
+
+def toolbar_labels(s):
+    """The labels of the text toolbar on a dump of all windows: the entries of TOOLBAR (the system's English labels)
+    among the texts and descriptions of the app's nodes, so that a keyboard's or System UI's chip does not count."""
+    return sorted({n.label for n in s.nodes if n.label in TOOLBAR and n.pkg == pi()})
+
+
+def select_all(job, node, tag):
+    """Long-presses a field, taps *Select all* when the toolbar offers it, and returns the toolbar's labels."""
+    ui.long_press(node.cx, node.cy, 900)
+    time.sleep(1)
+    s = dump(windows=True)
+    sa = s.first(text="Select all", pkg=pi()) or s.first(desc="Select all", pkg=pi())
+    if sa is not None:
+        tap(sa)
+        time.sleep(1)
+    s = capture(tag, windows=True)
+    return s, toolbar_labels(s)
+
+
+def tap_toolbar(s, label):
+    """Taps the toolbar entry label on the dump s of all windows; whether it was there."""
+    n = s.first(text=label, pkg=pi()) or s.first(desc=label, pkg=pi())
+    if n is None:
+        return False
+    tap(n)
+    time.sleep(1)
+    return True
+
+
+def secret_node(s):
+    """The secret field on a dump: the topmost edit field of the app."""
+    edits = sorted([n for n in s.nodes if n.pkg == pi() and n.cls.endswith("EditText")], key=lambda n: n.y1)
+    return edits[0] if edits else None
+
+
+MARKER = "MARKER"
+
+
+def chord(code):
+    """Ctrl plus the key code (Ctrl+A 29, Ctrl+C 31, Ctrl+X 52, Ctrl+V 50) in the focused field."""
+    ui.key_combo(113, code)
+    time.sleep(1)
+
+
+def clipboard(tag):
+    """The clipboard's text, read by pasting it with Ctrl+V into the cleared Username field."""
+    s, f = fields()
+    clear_field(f["user"])
+    chord(50)
+    kk.hide_ime()
+    s, f = fields()
+    capture(tag)
+    return f["user"].text
+
+
+def copy_from(name, value):
+    """Types value into the field name and copies it with Ctrl+A and Ctrl+C."""
+    s, f = fields()
+    type_field(f[name], value)
+    chord(29)
+    chord(31)
+    kk.hide_ime()
+
+
+def step21_toolbar(job, typed):
+    """493 on API 34: Copy and Cut read and tapped in the text toolbar, from dumps of all windows."""
+    p = pi()
+    s, f = fields()
+    type_field(f["issuer"], typed)
+    kk.hide_ime()
+    s, f = fields()
+    s, labels = select_all(job, f["issuer"], "21-issuer-selected")
+    job.require("Copy" in labels and "Cut" in labels,
+                "493: a plain field's toolbar offers Copy and Cut (control)", seen=labels)
+    job.require(tap_toolbar(s, "Copy"), "493: Copy taps in the Issuer field's toolbar")
+    s, f = fields()
+    type_field(f["secret"], typed)
+    kk.hide_ime()
+    s, f = fields()
+    s, labels = select_all(job, f["secret"], "21-masked-selected")
+    job.ok("Copy" not in labels and "Cut" not in labels,
+           "493: the masked secret field's toolbar offers no Copy and no Cut", seen=labels)
+    s, f = fields()
+    clear_field(f["secret"])
+    kk.hide_ime()
+    s, f = fields()
+    ui.long_press(f["secret"].cx, f["secret"].cy, 900)
+    time.sleep(1)
+    s = capture("21-masked-paste", windows=True)
+    pasted = tap_toolbar(s, "Paste")
+    s, f = fields()
+    job.ok(pasted and f["secret"].password and f["secret"].text == "•" * len(typed),
+           "493: pasted into the cleared masked secret field", seen=repr(f["secret"].text[:20]))
+    shown = s.first(text=EN["secret_show"], pkg=p)
+    job.require(shown is not None, "493: the Show button")
+    tap(shown)
+    time.sleep(1)
+    s, f = fields()
+    clear_field(f["secret"])
+    kk.hide_ime()
+    s, f = fields()
+    ui.long_press(f["secret"].cx, f["secret"].cy, 900)
+    time.sleep(1)
+    s = capture("21-shown-paste", windows=True)
+    pasted = tap_toolbar(s, "Paste")
+    s, f = fields()
+    job.ok(pasted and f["secret"].text == typed, "493: pasted into the cleared shown secret field",
+           seen=repr(f["secret"].text[:20]))
+    s, labels = select_all(job, f["secret"], "21-shown-selected")
+    job.info(f"493: the shown secret field's toolbar offers {labels} (M3 permits either)")
+
+
+def step21_keys(job, typed):
+    """493 on API 37, where System UI draws the text toolbar and no dump shows its entries (M20): copy, cut and paste
+    through Ctrl+A, Ctrl+C, Ctrl+X and Ctrl+V, checked by the clipboard (pasted into the Username field) and the
+    field contents."""
+    p = pi()
+    copy_from("issuer", typed)
+    copied = clipboard("21-issuer-copied")
+    s, f = fields()
+    tap(f["issuer"])
+    chord(29)
+    chord(52)
+    kk.hide_ime()
+    s, f = fields()
+    capture("21-issuer-cut")
+    job.require(copied == typed and f["issuer"].text == "",
+                "493: Ctrl+C copies and Ctrl+X cuts in a plain field (control)",
+                seen=f"pasted {copied[:20]!r}, Issuer {f['issuer'].text[:20]!r}")
+    copy_from("user", MARKER)
+    s, f = fields()
+    type_field(f["secret"], typed)
+    chord(29)
+    chord(31)
+    kk.hide_ime()
+    pasted = clipboard("21-masked-copied")
+    job.ok(pasted == MARKER, "493: Ctrl+C in the masked secret field copies nothing", seen=repr(pasted[:20]))
+    s, f = fields()
+    tap(f["secret"])
+    chord(29)
+    chord(52)
+    kk.hide_ime()
+    s, f = fields()
+    kept = f["secret"].text
+    pasted = clipboard("21-masked-cut")
+    job.ok(kept == "•" * len(typed) and pasted == MARKER, "493: Ctrl+X in the masked secret field cuts nothing",
+           seen=f"field {kept[:20]!r}, pasted {pasted[:20]!r}")
+    copy_from("issuer", typed)
+    s, f = fields()
+    clear_field(f["secret"])
+    chord(50)
+    kk.hide_ime()
+    s, f = fields()
+    capture("21-masked-paste")
+    job.ok(f["secret"].password and f["secret"].text == "•" * len(typed),
+           "493: pasted into the cleared masked secret field", seen=repr(f["secret"].text[:20]))
+    shown = s.first(text=EN["secret_show"], pkg=p)
+    job.require(shown is not None, "493: the Show button")
+    tap(shown)
+    time.sleep(1)
+    s, f = fields()
+    clear_field(f["secret"])
+    chord(50)
+    kk.hide_ime()
+    s, f = fields()
+    capture("21-shown-paste")
+    job.ok(f["secret"].text == typed, "493: pasted into the cleared shown secret field",
+           seen=repr(f["secret"].text[:20]))
+    copy_from("user", MARKER)
+    s, f = fields()
+    tap(f["secret"])
+    chord(29)
+    chord(31)
+    kk.hide_ime()
+    pasted = clipboard("21-shown-copied")
+    job.info(f"493: Ctrl+C in the shown secret field {'copies' if pasted == typed else 'copies nothing'} "
+             f"(M3 permits either)")
+
+
+def step21(job):
+    """493: the secret field offers no Copy and no Cut while masked, and takes a paste in both states; Ctrl+Z undoes
+    a typed character, and a reopened text screen has nothing to restore (M3, R2.2, R2.4). API 34 reads the text
+    toolbar; API 37 uses the keyboard (M20)."""
+    typed = "JBSWY3DPEHPK3PXP"
+    job.used(typed)
+    to_text_screen(job, "21")
+    if job.api == 37:
+        step21_keys(job, typed)
+    else:
+        step21_toolbar(job, typed)
+    s, f = fields()
+    tap(f["secret"])
+    ui.press_keys(123)                                      # MOVE_END
+    ui.type_text("A")
+    s, f = fields()
+    before = f["secret"].text
+    ui.key_combo(113, 54)                                   # Ctrl+Z
+    time.sleep(1)
+    s, f = fields()
+    job.require(before == typed + "A" and f["secret"].text != before,
+                "493: Ctrl+Z undoes a typed character in the secret field (control)", seen=repr(f["secret"].text[:20]))
+    kk.hide_ime()
+    back_to_list()
+    to_text_screen(job, "21b")
+    s, f = fields()
+    job.ok(f["secret"].text == "", "493: a reopened text screen has an empty secret field",
+           seen=repr(f["secret"].text[:20]))
+    tap(f["secret"])
+    ui.key_combo(113, 54)
+    time.sleep(1)
+    s, f = fields()
+    job.ok(f["secret"].text == "", "493: Ctrl+Z on a reopened text screen restores nothing",
+           seen=repr(f["secret"].text[:20]))
+    kk.hide_ime()
+    back_to_list()
+
+
+def step22(job):
+    """494: no typed character is revealed in the masked secret field, with Android's Show passwords on or off; a
+    dump after each typed character shows one mask character each (M4, M19; API 34, the setting's key is
+    documented there)."""
+    p = pi()
+    job.used("JB")
+    earlier = sh(SHOW_PASSWORD).strip()
+    seen = []
+
+    def type_one(ch):
+        sh(f"input text {ch}")                              # no pause: a reveal lasts about a second
+        s = ui.capture(f"22-{ch}-{len(seen)}")
+        n = secret_node(s)
+        seen.append(n)
+        return n
+
+    try:
+        to_text_screen(job, "22")
+        s, f = fields()
+        job.require(s.first(text=EN["secret_show"], pkg=p) is not None, "494: the Show button")
+        tap(s.first(text=EN["secret_show"], pkg=p))
+        time.sleep(1)
+        s, f = fields()
+        type_field(f["secret"], "")
+        a = type_one("J")
+        b = type_one("B")
+        job.require(a is not None and b is not None and a.text == "J" and b.text == "JB",
+                    "494: shown, a dump shows the typed letters (control)",
+                    seen=[x.text if x else None for x in seen[-2:]])
+        s, f = fields()
+        tap(s.first(text=EN["secret_hide"], pkg=p))
+        time.sleep(1)
+        for setting in ("1", "0"):
+            sh(f"settings put system show_password {setting}")
+            s, f = fields()
+            clear_field(f["secret"])
+            first, second = type_one("J"), type_one("B")
+            for n, count in ((first, 1), (second, 2)):
+                job.ok(n is not None and n.password and n.text == "•" * count,
+                       f"494: Show passwords {setting}: after {count} typed character(s) the dump shows only mask characters",
+                       seen=repr(n.text) if n is not None else None)
+            if setting == "0":
+                job.ok(all(n is not None and "J" not in n.text and "B" not in n.text for n in (first, second)),
+                       "494: Show passwords 0: no typed letter in any dump (M4)")
+        kk.hide_ime()
+    finally:
+        if earlier in ("0", "1"):
+            sh(f"settings put system show_password {earlier}")
+        else:
+            sh("settings delete system show_password")
+    back_to_list()
+
+
+def step23(job):
+    """500: FLAG_SECURE and a black screenshot exactly while the text screen is open, masked or shown, also after a
+    rotation; off on the Codes list and on the camera screen (M17, T8)."""
+    p = pi()
+    typed = "JBSWY3DPEHPK3PXP"
+    job.used(typed)
+
+    def reading(label, secure, tag):
+        black = black_frame()
+        on = secure_window()
+        capture(tag)
+        job.ok(on == secure and black == secure,
+               f"500: {label}: FLAG_SECURE {'on' if secure else 'off'} and the screenshot {'black' if secure else 'the screen'}",
+               seen=f"FLAG_SECURE {on}, black {black}")
+
+    try:
+        codes_view("23-list")
+        reading("the Codes list without a shown code", False, "23-list-reading")
+        tap(fab(dump()))
+        s = wait(lambda s: is_camera_screen(s) or is_text_screen(s), 10) or dump()
+        if is_camera_screen(s):
+            reading("the camera screen", False, "23-camera")
+            ui.tap_text(s, text=EN["use_text_instead"], pkg=p)
+            s = wait(is_text_screen, 10) or dump()
+        job.require(is_text_screen(s), "500: the text screen", seen=screen_name(s))
+        kk.hide_ime()
+        reading("the text screen, empty", True, "23-text-empty")
+        s, f = fields()
+        type_field(f["secret"], typed)
+        kk.hide_ime()
+        reading("the text screen, masked", True, "23-text-masked")
+        s, f = fields()
+        shown = s.first(text=EN["secret_show"], pkg=p)
+        job.require(shown is not None, "500: the Show button")
+        tap(shown)
+        time.sleep(1)
+        kk.hide_ime()
+        reading("the text screen, shown", True, "23-text-shown")
+        for q in (1, 0):
+            kk.rotate(q)
+            reading(f"the text screen right after a rotation to {q * 90} degrees", True, f"23-rotated-{q}")
+        s, b = ui.scroll_to(text=EN["use_camera_instead"], pkg=p)
+        job.require(b is not None, "500: Use camera instead")
+        tap(b)
+        s = wait(is_camera_screen, 10) or dump()
+        job.require(is_camera_screen(s), "500: the camera screen", seen=screen_name(s))
+        reading("the camera screen after the text screen", False, "23-camera-after")
+        ui.tap_text(s, text=EN["use_text_instead"], pkg=p)
+        s = wait(is_text_screen, 10) or dump()
+        job.require(is_text_screen(s), "500: the text screen again", seen=screen_name(s))
+        kk.hide_ime()
+        reading("the text screen again", True, "23-text-again")
+        back_to_list()
+        reading("the Codes list after the text screen", False, "23-list-after")
+    finally:
+        kk.rotate(0)
 
 
 def bar_extent(frame, r):
@@ -2836,6 +3170,11 @@ def part_d(job):
     setup_origins(job, CODES_BY_STEP_17 - 3 - 5)
 
 
+def part_e(job):
+    """G5e's start state (steps 21-23): step 1's device state; steps 21-23 read no earlier code."""
+    setup_device(job)
+
+
 def settled(fn):
     """The step after leftovers of the one before are gone: a biometric prompt still shown, the camera's picture."""
     def run(job):
@@ -2886,7 +3225,10 @@ STEPS = [
     Step(18, ["145"], "The codes trash", depends=("1",), fn=settled(step18)),
     Step(19, ["182", "183", "184"], "TOTP codes off and on; shares and links while off; Start view", fn=settled(step19)),
     Step(20, ["150"], "RTL pass of the Codes view, open rows, the check screen", depends=("1",), fn=settled(step20)),
+    Step(21, ["493"], "Copy and cut in the secret field", fn=settled(step21)),
+    Step(22, ["494"], "No typed character is revealed", api="34", fn=settled(step22)),
+    Step(23, ["500"], "The text screen's secure window", fn=settled(step23)),
 ]
 
 # The setup of each part after the first (emulator-checks-split M6); run.py runs it after the shared setup.
-PART_SETUP = {"b": part_b, "c": part_c, "d": part_d}
+PART_SETUP = {"b": part_b, "c": part_c, "d": part_d, "e": part_e}

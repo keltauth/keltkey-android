@@ -471,7 +471,7 @@
     <string name="app_privacy_secrets_heading">Comment KeltKey traite les codes</string>
     <string name="app_privacy_secrets_never">En dehors de la StrongBox ou du TEE, la clé secrète d’un code TOTP n’est jamais conservée de façon permanente : KeltKey ne l’enregistre dans aucun fichier ni aucune base de données, ne la consigne pas dans un journal et ne la copie pas dans le presse-papiers.</string>
     <string name="app_privacy_secrets_clipboard">Seul le code à usage unique affiché par KeltKey peut être copié. Il n’est valable que peu de temps et ne révèle pas la clé secrète. KeltKey le marque comme sensible et l’efface du presse-papiers peu après son expiration, tant que KeltKey est ouvert. Si vous quittez KeltKey juste après la copie, le code à usage unique reste dans le presse-papiers jusqu’à ce que vous reveniez dans KeltKey ou qu’Android l’efface, une heure après la copie. L’historique du presse-papiers d’un clavier peut en conserver sa propre copie.</string>
-    <string name="app_privacy_secrets_screenshots">Les captures d’écran sont bloquées tant qu’un code à usage unique est affiché.</string>
+    <string name="app_privacy_secrets_screenshots">Les captures d’écran sont bloquées tant qu’un code à usage unique est affiché ou qu’une clé secrète est saisie.</string>
     <string name="app_privacy_camera_heading">Appareil photo et images</string>
     <string name="app_privacy_camera">KeltKey ne demande l’accès à l’appareil photo que sur l’écran d’ajout d’un code TOTP. Les images captées par l’appareil photo, ainsi que les images que vous partagez avec KeltKey ou que vous y sélectionnez, sont lues sur votre téléphone pour décoder leur code QR, et ne sont jamais enregistrées ni envoyées.</string>
     <string name="app_privacy_log_heading">Journal système</string>
@@ -485,7 +485,7 @@
     <string name="app_privacy_controller_self">Si vous installez et utilisez KeltKey vous-même, à titre privé ou pour votre propre activité professionnelle, vous seul décidez de la manière dont l’application est utilisée. Pour un usage privé, le RGPD ne s’applique pas ; pour votre propre activité professionnelle, vous êtes le responsable du traitement.</string>
     <string name="app_privacy_controller_org">Si vous utilisez KeltKey pour une organisation, par exemple votre employeur, cette organisation est responsable de cette utilisation au sens du RGPD. Elle peut être en mesure de modifier des paramètres ou de lire des journaux au moyen de la gestion des appareils (MDM). Demandez-lui ses informations sur la protection des données.</string>
     <string name="app_privacy_changes_heading">Modifications</string>
-    <string name="app_privacy_updated">Dernière mise à jour : 4 décembre 2026</string>
+    <string name="app_privacy_updated">Dernière mise à jour : 30 décembre 2026</string>
 
     <!-- Internet access on request (network-on-request §8) -->
     <string name="allow">Autoriser</string>

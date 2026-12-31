@@ -145,6 +145,9 @@ fun TextScreen(
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // build-warnings M2, M19: kept deliberately. While masked, this field gives accessibility services only mask
+            // characters; the secure text field of foundation 1.13.1 gives them the whole secret in both states.
+            @Suppress("DEPRECATION")
             OutlinedTextField(
                 value = secret,
                 onValueChange = {
