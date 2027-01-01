@@ -8,6 +8,8 @@ Checks of [design](design.md) §5. 511 and 512 run in the emulator suite (G5e, A
 
 **General rule:** a deviation from *Expected* is a defect; leave the check ⬜ and note it under the result.
 
+**Reproduction (before the fix).** Run 511 (a)–(c) once on a build of `main` 0068d7b and record under 511 which cases show the gap (the flag off while the old frame is drawn). Check 500 is the phone reproduction for the text screen.
+
 ## Checks
 
 - [ ] **511. Leaving a secret screen (emulator)** — for each case, take raw frames right after the action, then a settled frame 2 s later.
@@ -15,7 +17,7 @@ Checks of [design](design.md) §5. 511 and 512 run in the emulator suite (G5e, A
   - (b) Open row, tap elsewhere on the list.
   - (c) Check screen with its code shown, Back.
 
-  *Expected:* every frame is black or equals the settled frame (the middle of the screen, status bar excluded); `dumpsys window` lists `SECURE` until the log has `Secure: off after a committed frame`; the settled frame shows the screen left to, and the flag is off. **Result:**
+  *Expected:* every frame is black or equals the settled frame (the middle of the screen, status bar excluded); `dumpsys window` lists `SECURE` until the log has `Secure: off after a committed frame`; the settled frame shows the screen left to, and the flag is off. The check passes on the `dumpsys window` and log order; the frames are extra evidence. **Result:**
 
 - [ ] **512. Opening a secret screen (emulator)**
   - (a) Tap a closed row: while the prompt is open, the flag is on. Cancel: the flag is off again, `Secure: off after a committed frame`.
