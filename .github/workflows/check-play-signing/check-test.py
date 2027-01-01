@@ -77,7 +77,6 @@ ORG_ROLE_GET = ("GET", f"{IAM}{ORG_ROLE}")
 LOGGING = "https://logging.googleapis.com/v2/"
 SIGNATURE_BUCKET = ("GET", f"{LOGGING}projects/{PROJECT}/locations/global/buckets/upload-signatures")
 SIGNATURE_SINK = ("GET", f"{LOGGING}projects/{PROJECT}/sinks/upload-signatures")
-SINK_WRITER = f"serviceAccount:p{NUMBER}-424242@gcp-sa-logging.iam.gserviceaccount.com"
 
 
 # The read permissions of playSigningChecker (design §4.3): the rule is this list, not a pattern of endings.
@@ -169,7 +168,6 @@ def healthy():
                         "members": [f"serviceAccount:service-{NUMBER}@gcp-sa-monitoring-notification.iam.gserviceaccount.com"],
                     },
                     {"role": "roles/logging.serviceAgent", "members": [f"serviceAccount:service-{NUMBER}@gcp-sa-logging.iam.gserviceaccount.com"]},
-                    *[{"role": role, "members": [SINK_WRITER]} for role in check.SINK_WRITER_ROLES],
                 ],
                 "auditConfigs": [
                     {
@@ -1200,9 +1198,6 @@ class OrganisationTest(Case):
             self.assert_only_row_fails(summary, row, "404")
             self.answers[url] = base
 
-    def test_the_sink_writer_needs_both_roles(self):
-        self.policy_fails(lambda p: p["bindings"].pop(), f"the signature log sink's writer lacks the role {check.SINK_WRITER_ROLES[1]}")
-
 
 class MethodsTest(Case):
     """Each REST call uses the HTTP method of Google's REST reference (design §6); the fake answers 404 to any other."""
@@ -1347,7 +1342,7 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(len(re.findall(r'resource "google_kms_key_ring_iam_member"', self.text)), 1)
         self.assertEqual(
             re.findall(r'resource "google_project_iam_member" "([a-z_]+)"', self.text),
-            ["checker", "sink_writer", "reviewer"],
+            ["checker", "reviewer"],
         )
         signing = self.block("google_kms_key_ring_iam_member", "signing")
         self.assertIn("google_project_iam_custom_role.signer.id", signing)
@@ -1407,8 +1402,6 @@ class ConfigurationTest(unittest.TestCase):
         filter_text = found.group(1).replace('\\"', '"').replace("${google_kms_crypto_key.upload.id}", "%s")
         self.assertEqual(filter_text, check.SIGNATURE_LOG_FILTER)
         self.assertEqual(self.text.count('resource "google_logging_project_sink"'), 1)
-        writer = self.block("google_project_iam_member", "sink_writer")
-        self.assertEqual(re.findall(r'"(roles/[A-Za-z.]+)"', writer), check.SINK_WRITER_ROLES)
 
 class WorkflowTest(unittest.TestCase):
     """The workflow file, read as text (the standard library has no YAML parser; check-organisation-reads design §6)."""

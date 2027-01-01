@@ -145,7 +145,6 @@ SIGNATURE_LOG_FILTER = (
     'log_id("cloudaudit.googleapis.com/data_access") AND protoPayload.serviceName="cloudkms.googleapis.com" '
     'AND protoPayload.resourceName=~"^%s(/|$)"'
 )
-SINK_WRITER_ROLES = ["roles/logging.logWriter", "roles/logging.bucketWriter"]
 KEY_CONSTRAINTS = ["iam.disableServiceAccountKeyCreation", "iam.disableServiceAccountKeyUpload"]
 
 PROVIDER_PATTERN = (
@@ -538,8 +537,6 @@ def assert_project_policy(api, cfg):
     owners = agents = checkers = 0
     foreign_owner = False
     reviewer_roles = set()
-    sink_writer_roles = set()
-    sink_writer = re.compile(rf"serviceAccount:p{number}-[0-9]+@gcp-sa-logging\.iam\.gserviceaccount\.com")
     for binding in policy.get("bindings", []):
         role = binding.get("role", "")
         if binding.get("condition"):
@@ -556,8 +553,6 @@ def assert_project_policy(api, cfg):
                 agents += 1
             elif role == "roles/logging.serviceAgent" and member == logging_agent:
                 agents += 1
-            elif role in SINK_WRITER_ROLES and sink_writer.fullmatch(member):
-                sink_writer_roles.add(role)
             elif role == checker_role and member == checker:
                 checkers += 1
             elif member == reviewer and role in REVIEWER_ROLES:
@@ -577,9 +572,6 @@ def assert_project_policy(api, cfg):
     for role in REVIEWER_ROLES:
         if role not in reviewer_roles:
             reasons.append(f"the reviewer's service account lacks the role {role}")
-    for role in SINK_WRITER_ROLES:
-        if role not in sink_writer_roles:
-            reasons.append(f"the signature log sink's writer lacks the role {role}")
     configs = [c for c in policy.get("auditConfigs", []) if c.get("service") == "cloudkms.googleapis.com"]
     if len(configs) != 1:
         reasons.append(f"the project has {len(configs)} audit configurations for cloudkms.googleapis.com, not one")
@@ -592,7 +584,7 @@ def assert_project_policy(api, cfg):
             reasons.append("the Cloud KMS audit configuration exempts members")
     return reasons, (
         f"one owner (a user account of the organisation's domain), {agents} service agents, `playSigningChecker` for "
-        f"the check's service account, the reviewer's four roles, the signature log sink's writer; KMS audit logs DATA_READ, DATA_WRITE"
+        f"the check's service account, the reviewer's four roles; KMS audit logs DATA_READ, DATA_WRITE"
     )
 
 

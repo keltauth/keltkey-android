@@ -266,20 +266,12 @@ resource "google_logging_project_bucket_config" "signatures" {
   depends_on = [google_project_service.api]
 }
 
+# The sink writes into a bucket of its own project, so its writer identity needs no IAM grant (Google Cloud Logging docs, "Route logs to supported destinations").
 resource "google_logging_project_sink" "signatures" {
   name                   = "upload-signatures"
   destination            = "logging.googleapis.com/${google_logging_project_bucket_config.signatures.id}"
   filter                 = "log_id(\"cloudaudit.googleapis.com/data_access\") AND protoPayload.serviceName=\"cloudkms.googleapis.com\" AND protoPayload.resourceName=~\"^${google_kms_crypto_key.upload.id}(/|$)\""
   unique_writer_identity = true
-}
-
-# The sink's own writer identity may route entries and write to log buckets of the project.
-resource "google_project_iam_member" "sink_writer" {
-  for_each = toset(["roles/logging.logWriter", "roles/logging.bucketWriter"])
-
-  project = var.project_id
-  role    = each.key
-  member  = google_logging_project_sink.signatures.writer_identity
 }
 
 # The reviewer reads the setup with access tokens that a token creator makes by impersonation (one hour); the account
