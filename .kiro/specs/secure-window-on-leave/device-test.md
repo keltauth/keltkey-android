@@ -8,7 +8,7 @@ Checks of [design](design.md) §5. 511 and 512 run in the emulator suite (G5e, A
 
 **General rule:** a deviation from *Expected* is a defect; leave the check ⬜ and note it under the result.
 
-**Reproduction (before the fix).** Run 511 (a)–(c) once on a build of `main` 0068d7b and record under 511 which cases show the gap (the flag off while the old frame is drawn). Check 500 is the phone reproduction for the text screen.
+**Reproduction (before the fix).** Run 511 (a)–(c) once on a build of `main` 0068d7b and record under 511 which cases show the gap: the flag off in `dumpsys window` while a raw frame still shows the old screen (that build has no `Secure:` log). Check 500 is the phone reproduction for the text screen.
 
 ## Checks
 
