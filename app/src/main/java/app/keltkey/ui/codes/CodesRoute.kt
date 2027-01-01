@@ -71,6 +71,8 @@ fun CodesRoute(
     onLeave: () -> Unit,
     /** Whether the text screen is shown; `MainActivity` ignores the report of a configuration change (build-warnings M17). */
     onTextScreen: (open: Boolean) -> Unit,
+    /** Runs the block once the window is secure and a frame is committed (secure-window-on-leave T4). */
+    onSecureFrame: (() -> Unit) -> Unit,
     /** Returns once the entry's *Delete now* is no longer in progress (G1f-M28). */
     awaitDeleteNowEnded: suspend (String) -> Unit,
     /** TalkBack's touch exploration is on and KeltKey's window has the focus: the countdown tones may play (strongbox-self-test T19). */
@@ -145,6 +147,13 @@ fun CodesRoute(
     DisposableEffect(textShown) {
         onTextScreen(textShown)
         onDispose { onTextScreen(false) }
+    }
+    // Secure first, then the text screen; dropped if the screen changed meanwhile (secure-window-on-leave T4).
+    val switchToText = {
+        val from = screen
+        onSecureFrame {
+            if (screen == from) screen = CodesScreen.TEXT else if (screen != CodesScreen.TEXT) onTextScreen(false)
+        }
     }
     BackHandler(enabled = shown != null) { screen = CodesScreen.LIST; selectedId = null }
 
@@ -275,7 +284,11 @@ fun CodesRoute(
             onRequesting = onCameraRequesting,
             onPermissionResult = { checkCamera() },
             onOpenSettings = onOpenCameraSettings,
-            onUseText = { addVm.changeAddScreen(); onTextScreen(true); screen = CodesScreen.TEXT },
+            onUseText = {
+                addVm.changeAddScreen()
+                onTextScreen(true)
+                switchToText()
+            },
             onUsePicture = pickPicture,
             onText = addVm::onScanned,
             onScanAgain = addVm::scanAgain,
@@ -342,8 +355,12 @@ fun CodesRoute(
             onOpenInfo = onOpenInfo,
             onAdd = {
                 val to = plusTarget(checkCamera())
-                if (to == CodesScreen.TEXT) onTextScreen(true)
-                screen = to
+                if (to == CodesScreen.TEXT) {
+                    onTextScreen(true)
+                    switchToText()
+                } else {
+                    screen = to
+                }
             },
             snackbarHostState = snackbarHostState,
             offCard = offCard,

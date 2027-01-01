@@ -109,8 +109,8 @@ fun shownView(view: MainView, totpEnabled: Boolean): MainView =
     if (!totpEnabled && view == MainView.CODES) MainView.PASSKEYS else view
 
 /** Whether KeltKey's window is secure (totp-codes M18, T16; build-warnings M17, T8). */
-fun secureWindow(screen: AppScreen, view: MainView, codeShows: Boolean, checkCodeShows: Boolean, textScreenOpen: Boolean) =
-    (screen == AppScreen.MAIN && view == MainView.CODES && (codeShows || textScreenOpen)) || checkCodeShows
+fun secureWindow(screen: AppScreen, view: MainView, codeShows: Boolean, checkCodeShows: Boolean, textScreenOpen: Boolean, promptOpen: Boolean) =
+    (screen == AppScreen.MAIN && view == MainView.CODES && (codeShows || textScreenOpen)) || checkCodeShows || promptOpen
 
 /** The navigation bar's items, in order (setup-settings-info-tabs M7, M17): Codes only while TOTP codes are on. */
 fun navigationViews(totpEnabled: Boolean): List<MainView> =

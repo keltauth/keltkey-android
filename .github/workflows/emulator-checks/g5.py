@@ -6,7 +6,7 @@ oathtool. The camera permission is granted at the start, so "+" opens the scanne
 asks for it afresh.
 
 Parts (emulator-checks-split M5, M6; plan.PARTS): G5a runs steps 1-5 after the setup; G5b steps 6-12, G5c steps
-13-16, G5d steps 17-20 and G5e steps 21-23, each after PART_SETUP made step 1's device state (the camera granted
+13-16, G5d steps 17-20 and G5e steps 21-25, each after PART_SETUP made step 1's device state (the camera granted
 and showing no code, no picture of the group). G5d also gets step 1's typed codes G5SHA1, G5SHA256 and G5SHA512 and one code of each
 origin step 17 reads (camera, gallery, shared image, link, imported link), made as steps 6, 9, 10 and 11 make them;
 the imported export holds further codes, so the list holds 20 codes, as by step 17 of a whole run.
@@ -15,6 +15,7 @@ the imported export holds further codes, so the list holds 20 codes, as by step 
 import hashlib
 import os
 import re
+import struct
 import subprocess
 import threading
 import time
@@ -1157,6 +1158,141 @@ def step23(job):
         reading("the Codes list after the text screen", False, "23-list-after")
     finally:
         kk.rotate(0)
+
+
+def burst(action, n=3):
+    """Runs a shell action and n raw screencaps in one command: the frames (no frame counts as black)."""
+    files = [f"/data/local/tmp/kk-frame-{i}.raw" for i in range(n)]
+    sh(f"rm -f {' '.join(files)}; {action}; " + "; ".join(f"screencap {f}" for f in files))
+    frames = []
+    for f in files:
+        data = ui.adb("exec-out", "cat", f, binary=True, check=False)
+        if len(data) < 12:
+            frames.append((0, 0, b""))
+            continue
+        w, h, _ = struct.unpack_from("<III", data, 0)
+        frames.append((w, h, data[len(data) - w * h * 4:]))
+    return frames
+
+
+def middle(frame):
+    """The pixels of the screen's middle, status bar excluded, on a grid; None for no frame or a black one."""
+    w, h, _ = frame
+    if not w:
+        return None
+    px = [ui.pixel(frame, x, y) for y in range(h // 5, h * 4 // 5, 40) for x in range(0, w, 40)]
+    return None if max(max(c) for c in px) < 16 else px
+
+
+def frames_ok(frames, settled_frame, keep=()):
+    """Every frame is black or equals the settled one (or a screen of keep)."""
+    good = [middle(settled_frame)] + [middle(k) for k in keep]
+    return all(middle(f) is None or middle(f) in good for f in frames)
+
+
+def saved_code(job, tag):
+    """Saves a typed code and returns its issuer."""
+    issuer = unique("G5Secure")
+    add_typed(job, tag, SECRET["SHA1"], issuer, "a", "SHA1")
+    return issuer
+
+
+def leave_case(job, label, action, secure_before=True):
+    """Runs a shell action that leaves a secret screen: raw frames in the same command, the log's clear line, a
+    settled frame 2 s later. 511 passes on the flag and log order; the frames are extra evidence."""
+    job.ok(secure_window() == secure_before, f"511 {label}: FLAG_SECURE before leaving")
+    mark = job.log.mark(f"G5 24 {label}")
+    frames = burst(action)
+    lines = wait_lines(job, mark, r"Secure: off after a committed frame", 10)
+    job.ok(bool(grep(lines, r"Secure: off after a committed frame")), f"511 {label}: the flag is cleared after a committed frame",
+           seen=short(grep(lines, "Secure")))
+    time.sleep(2)
+    settled_frame = ui.raw_frame()
+    job.ok(not secure_window(), f"511 {label}: FLAG_SECURE off once the screen is left to")
+    job.info(f"511 {label}: frames black or the settled screen: {frames_ok(frames, settled_frame)}")
+
+
+def step24(job):
+    """511: a secret screen left (text screen with a shown secret, open row, check screen with its code): the flag
+    stays until the log reports a committed frame without it (M1, M2, T2)."""
+    p = pi()
+    typed = "JBSWY3DPEHPK3PXP"
+    job.used(typed)
+    # (a) the text screen, secret shown, Back.
+    to_text_screen(job, "24a")
+    kk.hide_ime()
+    s, f = fields()
+    type_field(f["secret"], typed)
+    kk.hide_ime()
+    s, f = fields()
+    shown = s.first(text=EN["secret_show"], pkg=p)
+    job.require(shown is not None, "511 (a): the Show button")
+    tap(shown)
+    time.sleep(1)
+    kk.hide_ime()
+    leave_case(job, "(a) text screen", "input keyevent 4")
+    back_to_list()
+    # (b) an open row, a tap elsewhere.
+    issuer = saved_code(job, "24b")
+    s, code, _ = open_row(job, issuer, "24b-open")
+    job.require(code is not None, "511 (b): the open row shows its code")
+    title = [n for n in dump().find(text=app(), pkg=p) if n.cy < ui.size()[1] * 0.15]
+    job.require(bool(title), "511 (b): a place to tap outside every row")
+    leave_case(job, "(b) open row", f"input tap {title[0].cx} {title[0].cy}")
+    back_to_list()
+    # (c) the check screen with its code, Back.
+    to_text_screen(job, "24c")
+    fill(job, "24c", SECRET["SHA1"], unique("G5Check"), "b")
+    wait_period()
+    job.require(press_continue(), "511 (c): Continue")
+    s, code, _ = check_screen(job, "24c")
+    job.require(code is not None, "511 (c): the check screen with its code")
+    leave_case(job, "(c) check screen", "input keyevent 4")
+    back_to_list()
+
+
+def step25(job):
+    """512: the flag while the fingerprint prompt is open, and before the text screen is drawn (M4, M5, T3, T4)."""
+    p = pi()
+    issuer = saved_code(job, "25")
+    # (a) the prompt open: the flag is on; cancelled: cleared after a committed frame.
+    s, r = find_row(issuer)
+    job.require(r is not None, "512 (a): the row")
+    wait_period(24)
+    mark = job.log.mark("G5 25a")
+    tap(r)
+    s = wait(lambda s: bool(kk.prompt_title(s)), 15) or dump()
+    job.require(bool(kk.prompt_title(s)), "512 (a): the prompt", seen=screen_name(s))
+    job.ok(secure_window(), "512 (a): FLAG_SECURE while the prompt is open")
+    cancel_prompt(s)
+    lines = wait_lines(job, mark, r"Secure: off after a committed frame", 10)
+    job.ok(bool(grep(lines, r"Secure: on")) and bool(grep(lines, r"Secure: off after a committed frame")),
+           "512 (a): the flag is cleared after a committed frame after Cancel", seen=short(grep(lines, "Secure")))
+    job.ok(not secure_window(), "512 (a): FLAG_SECURE off after Cancel")
+    # (b) the touch: every frame after it is black until the row closes.
+    s, r = find_row(issuer)
+    wait_period(24)
+    tap(r)
+    wait(lambda s: bool(kk.prompt_title(s)), 15)
+    ui.finger()
+    frames = [ui.raw_frame() for _ in range(3)]
+    job.ok(secure_window(), "512 (b): FLAG_SECURE while the row shows its code")
+    job.info(f"512 (b): frames after the touch all black: {all(middle(f) is None for f in frames)}")
+    close_open_row()
+    # (c) "+" > Use text instead: the text screen is drawn with the flag on.
+    s = codes_view("25c-codes")
+    tap(fab(s))
+    s = wait(lambda s: is_camera_screen(s) or is_text_screen(s), 10) or dump()
+    if is_camera_screen(s):
+        use = s.first(text=EN["use_text_instead"], pkg=p)
+        job.require(use is not None, "512 (c): Use text instead")
+        camera = ui.raw_frame()
+        frames = burst(f"input tap {use.cx} {use.cy}")
+        job.info(f"512 (c): frames after the tap black or the camera screen: {frames_ok(frames, camera)}")
+        s = wait(is_text_screen, 10) or dump()
+    job.require(is_text_screen(s), "512 (c): the text screen", seen=screen_name(s))
+    job.ok(secure_window(), "512 (c): FLAG_SECURE on the text screen")
+    back_to_list()
 
 
 def bar_extent(frame, r):
@@ -3171,7 +3307,7 @@ def part_d(job):
 
 
 def part_e(job):
-    """G5e's start state (steps 21-23): step 1's device state; steps 21-23 read no earlier code."""
+    """G5e's start state (steps 21-25): step 1's device state; steps 21-25 read no earlier code."""
     setup_device(job)
 
 
@@ -3228,6 +3364,8 @@ STEPS = [
     Step(21, ["493"], "Copy and cut in the secret field", fn=settled(step21)),
     Step(22, ["494"], "No typed character is revealed", api="34", fn=settled(step22)),
     Step(23, ["500"], "The text screen's secure window", fn=settled(step23)),
+    Step(24, ["511"], "Leaving a secret screen", fn=settled(step24)),
+    Step(25, ["512"], "Opening a secret screen", fn=settled(step25)),
 ]
 
 # The setup of each part after the first (emulator-checks-split M6); run.py runs it after the shared setup.

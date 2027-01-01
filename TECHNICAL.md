@@ -105,7 +105,7 @@ A developer build (`APPLICATION_ID` set) that packaged an insecure APK ends with
 
 ### Emulator checks on GitHub
 
-The workflow *emulator-checks* (specs `emulator-checks`, `emulator-checks-split` and `emulator-checks-run-number`) runs 152 of the [device checks](TESTS.md#summary) on Android 14 (API 34) and Android 17 (API 37) emulators in GitHub Actions. It starts only by hand and uses no secret. The scripts are in [`.github/workflows/emulator-checks/`](.github/workflows/emulator-checks/): Python 3 with the standard library only, driving the emulator over `adb` and `uiautomator`, and Chrome over its DevTools socket.
+The workflow *emulator-checks* (specs `emulator-checks`, `emulator-checks-split` and `emulator-checks-run-number`) runs 154 of the [device checks](TESTS.md#summary) on Android 14 (API 34) and Android 17 (API 37) emulators in GitHub Actions. It starts only by hand and uses no secret. The scripts are in [`.github/workflows/emulator-checks/`](.github/workflows/emulator-checks/): Python 3 with the standard library only, driving the emulator over `adb` and `uiautomator`, and Chrome over its DevTools socket.
 
 **Starting it.** In the *Actions* tab, choose *emulator-checks* and *Run workflow*. Choose the branch whose workflow file and scripts should run, enter the number of a *build-apk* run as the run list shows it (`164` or `#164`), or leave the field empty for the newest suitable run on the chosen branch, and untick the groups and API levels that should not run; every box is ticked by default. Each ticked group runs on each ticked API level, all its parts with it: G1, G2, G4, G7 and G8 each as one job, G3 as G3a–G3c, G5 as G5a–G5e, G6 as G6a and G6b, and G9 as G9a and G9b, each part a job of its own with a part of the group's steps (spec `emulator-checks-split` M4–M7). Every job runs on its own emulator, all in parallel; G3 and G9 run only on API 37. With every box ticked that is 29 jobs. The job `plan` refuses the start and names the reason in its log when no group or no API level is ticked, when the number names no successful manual *build-apk* run with the five artifacts below ("build-apk run #‹n› …"), or, with the field empty, when the chosen branch has no such run ("No suitable build-apk run on branch ‹branch›"). Ticked boxes that give no job (only G3 or G9, with only API 34) are not refused: no emulator starts, and the report says that no job matched.
 
@@ -1276,6 +1276,7 @@ Each feature was specified and built from a spec folder under [`.kiro/specs/`](.
 | — | The Play signing project in its own Google Cloud organisation, with alerts and reviewer access | `play-signing-organisation` |
 | — | The check of the Play signing setup also reads the organisation, weekly | `check-organisation-reads` |
 | — | The warnings in the build handled: lint and Kotlin warnings fail the build, the secret field's masking, resource shrinking, the text screen's secure window | `build-warnings` |
+| — | No secret in a frame after leaving a secure screen | `secure-window-on-leave` |
 
 ## Third-party components
 
