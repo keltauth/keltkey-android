@@ -1193,7 +1193,7 @@ def frames_ok(frames, settled_frame, keep=()):
 def saved_code(job, tag):
     """Saves a typed code and returns its issuer."""
     issuer = unique("G5Secure")
-    add_typed(job, tag, SECRET["SHA1"], issuer, "a", "SHA1")
+    add_typed(job, tag, SECRET["SHA1"], issuer, unique("g5-secure-"), "SHA1")
     return issuer
 
 
@@ -1242,7 +1242,9 @@ def step24(job):
     back_to_list()
     # (c) the check screen with its code, Back.
     to_text_screen(job, "24c")
-    fill(job, "24c", SECRET["SHA1"], unique("G5Check"), "b")
+    issuer, account = unique("G5Check"), unique("g5-check-")
+    job.used(issuer, account, SECRET["SHA1"])
+    fill(job, "24c", SECRET["SHA1"], issuer, account)
     wait_period()
     job.require(press_continue(), "511 (c): Continue")
     s, code, _ = check_screen(job, "24c")
