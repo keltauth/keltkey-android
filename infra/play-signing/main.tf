@@ -208,6 +208,8 @@ resource "google_project_iam_custom_role" "checker" {
     "cloudkms.cryptoKeys.list",
     "cloudkms.cryptoKeys.getIamPolicy",
     "cloudkms.cryptoKeyVersions.list",
+    "logging.buckets.get",
+    "logging.sinks.get",
     "iam.roles.get",
     "iam.workloadIdentityPools.get",
     "iam.workloadIdentityPools.getAttestationRules",
@@ -244,6 +246,40 @@ resource "google_project_iam_audit_config" "kms" {
   }
 
   depends_on = [google_project_service.api]
+}
+
+# The data-access entries of the key `upload` keep 400 days in a log bucket of their own; `_Default` keeps its own copies
+# for 30 days, so the alerts A and B are unchanged. Step 1 of TECHNICAL.md creates the bucket unlocked; step 2 sets
+# locked = true, which cannot be undone: the retention can then never change and the bucket cannot be deleted.
+resource "google_logging_project_bucket_config" "signatures" {
+  project        = var.project_id
+  location       = "global"
+  bucket_id      = "upload-signatures"
+  retention_days = 400
+  description    = "Cloud KMS data-access entries of the key upload"
+  locked         = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  depends_on = [google_project_service.api]
+}
+
+resource "google_logging_project_sink" "signatures" {
+  name                   = "upload-signatures"
+  destination            = "logging.googleapis.com/${google_logging_project_bucket_config.signatures.id}"
+  filter                 = "log_id(\"cloudaudit.googleapis.com/data_access\") AND protoPayload.serviceName=\"cloudkms.googleapis.com\" AND protoPayload.resourceName=~\"^${google_kms_crypto_key.upload.id}(/|$)\""
+  unique_writer_identity = true
+}
+
+# The sink's own writer identity may route entries and write to log buckets of the project.
+resource "google_project_iam_member" "sink_writer" {
+  for_each = toset(["roles/logging.logWriter", "roles/logging.bucketWriter"])
+
+  project = var.project_id
+  role    = each.key
+  member  = google_logging_project_sink.signatures.writer_identity
 }
 
 # The reviewer reads the setup with access tokens that a token creator makes by impersonation (one hour); the account

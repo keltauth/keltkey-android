@@ -137,6 +137,15 @@ ORGANIZATION_CHECKER_PERMISSIONS = [
 ]
 ORGANIZATION_REVIEWER_ROLES = ["roles/iam.securityReviewer", "roles/orgpolicy.policyViewer"]
 ORGANIZATION_ADMIN = "roles/resourcemanager.organizationAdmin"
+
+# The log bucket and the sink for the data-access entries of the key (infra/play-signing/main.tf).
+SIGNATURE_LOG_ID = "upload-signatures"
+SIGNATURE_LOG_DAYS = 400
+SIGNATURE_LOG_FILTER = (
+    'log_id("cloudaudit.googleapis.com/data_access") AND protoPayload.serviceName="cloudkms.googleapis.com" '
+    'AND protoPayload.resourceName=~"^%s(/|$)"'
+)
+SINK_WRITER_ROLES = ["roles/logging.logWriter", "roles/logging.bucketWriter"]
 KEY_CONSTRAINTS = ["iam.disableServiceAccountKeyCreation", "iam.disableServiceAccountKeyUpload"]
 
 PROVIDER_PATTERN = (
@@ -184,6 +193,7 @@ ROWS = [
     "The signing pool `play-signing`",
     "The check pool `github-check`",
     "The check's own rights",
+    "The signature log",
 ]
 
 
@@ -371,6 +381,7 @@ RESOURCE_MANAGER = "https://cloudresourcemanager.googleapis.com/v1/projects/"
 IAM = "https://iam.googleapis.com/v1/"
 STORAGE = "https://storage.googleapis.com/storage/v1/b/"
 POLICY_V3 = "options.requestedPolicyVersion=3"
+LOGGING = "https://logging.googleapis.com/v2/"
 ORGANIZATIONS = "https://cloudresourcemanager.googleapis.com/v1/organizations/"
 ORG_POLICY = "https://orgpolicy.googleapis.com/v2/"
 
@@ -527,6 +538,8 @@ def assert_project_policy(api, cfg):
     owners = agents = checkers = 0
     foreign_owner = False
     reviewer_roles = set()
+    sink_writer_roles = set()
+    sink_writer = re.compile(rf"serviceAccount:p{number}-[0-9]+@gcp-sa-logging\.iam\.gserviceaccount\.com")
     for binding in policy.get("bindings", []):
         role = binding.get("role", "")
         if binding.get("condition"):
@@ -543,6 +556,8 @@ def assert_project_policy(api, cfg):
                 agents += 1
             elif role == "roles/logging.serviceAgent" and member == logging_agent:
                 agents += 1
+            elif role in SINK_WRITER_ROLES and sink_writer.fullmatch(member):
+                sink_writer_roles.add(role)
             elif role == checker_role and member == checker:
                 checkers += 1
             elif member == reviewer and role in REVIEWER_ROLES:
@@ -562,6 +577,9 @@ def assert_project_policy(api, cfg):
     for role in REVIEWER_ROLES:
         if role not in reviewer_roles:
             reasons.append(f"the reviewer's service account lacks the role {role}")
+    for role in SINK_WRITER_ROLES:
+        if role not in sink_writer_roles:
+            reasons.append(f"the signature log sink's writer lacks the role {role}")
     configs = [c for c in policy.get("auditConfigs", []) if c.get("service") == "cloudkms.googleapis.com"]
     if len(configs) != 1:
         reasons.append(f"the project has {len(configs)} audit configurations for cloudkms.googleapis.com, not one")
@@ -574,7 +592,7 @@ def assert_project_policy(api, cfg):
             reasons.append("the Cloud KMS audit configuration exempts members")
     return reasons, (
         f"one owner (a user account of the organisation's domain), {agents} service agents, `playSigningChecker` for "
-        f"the check's service account, the reviewer's four roles; KMS audit logs DATA_READ, DATA_WRITE"
+        f"the check's service account, the reviewer's four roles, the signature log sink's writer; KMS audit logs DATA_READ, DATA_WRITE"
     )
 
 
@@ -821,6 +839,30 @@ def assert_own_rights(api, cfg):
     return reasons, "no right to sign or change"
 
 
+def assert_signature_log(api, cfg):
+    project = cfg["project_id"]
+    bucket = api.get(f"{LOGGING}projects/{project}/locations/global/buckets/{SIGNATURE_LOG_ID}")
+    sink = api.get(f"{LOGGING}projects/{project}/sinks/{SIGNATURE_LOG_ID}")
+    reasons = []
+    if bucket.get("retentionDays") != SIGNATURE_LOG_DAYS:
+        reasons.append(f"the bucket keeps entries {clean(bucket.get('retentionDays'))} days, not {SIGNATURE_LOG_DAYS}")
+    if not bucket.get("locked"):
+        reasons.append("the bucket is not locked")
+    if bucket.get("lifecycleState", "ACTIVE") != "ACTIVE":
+        reasons.append(f"the bucket is in state {clean(bucket.get('lifecycleState'))}")
+    destination = f"logging.googleapis.com/projects/{project}/locations/global/buckets/{SIGNATURE_LOG_ID}"
+    if sink.get("destination") != destination:
+        reasons.append(f"the sink's destination is {clean(sink.get('destination'))}, not {destination}")
+    expected = SIGNATURE_LOG_FILTER % key_path(cfg)
+    if sink.get("filter") != expected:
+        reasons.append(f"the sink's filter is {clean(sink.get('filter'))}, not {clean(expected)}")
+    if sink.get("disabled"):
+        reasons.append("the sink is disabled")
+    if sink.get("exclusions"):
+        reasons.append("the sink has exclusions")
+    return reasons, f"{q(SIGNATURE_LOG_ID)}: {SIGNATURE_LOG_DAYS} days, locked; the sink routes the key's data-access entries to it"
+
+
 def run_assertion(function, api, cfg):
     """(reasons, detail); an HTTP failure is the row's reason, and the other rows still run."""
     try:
@@ -973,6 +1015,7 @@ def cmd_check(env):
         (ROWS[11], assert_signing_pool),
         (ROWS[12], assert_check_pool),
         (ROWS[13], assert_own_rights),
+        (ROWS[14], assert_signature_log),
     ]
     for row, function in assertions:
         if row not in skipped:

@@ -495,7 +495,8 @@ Cloud HSM (Cloud KMS, protection level HSM).
   too, and has no key (see [Reviewer access](#reviewer-access)).
 - **Each signature is in the audit log,** the workflow's and the owner's: *Logging › Logs Explorer* of the project,
   service `cloudkms.googleapis.com`, method `AsymmetricSign`. The configuration turns on the data-access audit logs
-  of Cloud KMS. A change of the audit configuration or of the provider's condition is in the Admin Activity audit
+  of Cloud KMS. `_Default` keeps them 30 days; a log bucket of its own, `upload-signatures`, keeps the entries of the
+  key `upload` 400 days (see [The signature log](#the-signature-log)). A change of the audit configuration or of the provider's condition is in the Admin Activity audit
   log, which is always on, and the next `plan` shows it as drift. The alerts mail each signature and each change of the
   project (see [Alerts](#alerts)).
 
@@ -553,7 +554,7 @@ check (see [Checking the Google Cloud setup](#checking-the-google-cloud-setup)),
 `playSigningChecker`, bound on the project to the check's service account, the data-access audit logs of Cloud KMS, the
 reviewer's service account `play-signing-reviewer` with four predefined read roles and without a key (see [Reviewer
 access](#reviewer-access)), the check's service account `play-signing-checker`, also without a key, which only the
-check pool's identity can impersonate (see [Checking the Google Cloud setup](#checking-the-google-cloud-setup)), and an e-mail notification channel with three alert policies (see [Alerts](#alerts)). It creates no other service
+check pool's identity can impersonate (see [Checking the Google Cloud setup](#checking-the-google-cloud-setup)), a log bucket and a sink for the signature log (see [The signature log](#the-signature-log)), and an e-mail notification channel with three alert policies (see [Alerts](#alerts)). It creates no other service
 account. Its state lies in the bucket from the first `apply` on.
 
 1. **Create the project in the organisation and link billing.** *(organisation)* After step 1 of [The
@@ -680,6 +681,22 @@ account. Its state lies in the bucket from the first `apply` on.
    setup](#checking-the-google-cloud-setup)).
 
 The first upload registers the upload certificate with Play (see [The first upload](#the-first-upload)).
+
+#### The signature log
+
+The bucket `upload-signatures` (location `global`, no analytics) keeps for 400 days the data-access entries of Cloud KMS
+for the key `upload` and its versions: who signed and when. The sink `upload-signatures` routes exactly these entries
+into it, through its own writer identity, which holds `roles/logging.logWriter` and `roles/logging.bucketWriter` on the
+project. `_Default` is not managed and keeps its own copies for 30 days, so the alerts are unchanged.
+
+1. **First `apply`:** creates the bucket and the sink, the bucket unlocked (`locked = false` in `main.tf`).
+2. **Test signature, then lock.** Start a run of `sign` on a branch `diagnostic/‹topic›` (step 7 of the one-time setup),
+   then in the Logs Explorer read the bucket `upload-signatures`: only entries of the key `upload` are there. Then set
+   `locked = true` in `main.tf`, commit it and run a second `apply`.
+
+A locked bucket's retention can never be changed and the bucket cannot be deleted, not even with the project; it is
+billed for its storage until the project is deleted. Until step 2 the row *The signature log* of the check fails with
+"the bucket is not locked"; that is expected.
 
 **The lock file.** `infra/play-signing/.terraform.lock.hcl` is OpenTofu's, with the provider's hashes for
 `linux_amd64`, `darwin_amd64`, `darwin_arm64` and `windows_amd64`. Terraform's `init` changes it to its own entry; do
@@ -892,10 +909,10 @@ only when the repository id matches and the token's workflow is `check-play-sign
 and the step *Get the federated Google credentials* then impersonates `play-signing-checker`: Google's Organizations API
 does not accept a federated token, so every call and `tofu` use the account's access token. The pool's identity holds no
 role in the project and can only impersonate this account. The service account has the custom role `playSigningChecker`
-on the project (24 read permissions: `resourcemanager.projects.get`, `resourcemanager.projects.getIamPolicy`,
+on the project (26 read permissions: `resourcemanager.projects.get`, `resourcemanager.projects.getIamPolicy`,
 `serviceusage.services.get`, `serviceusage.services.list`, `storage.buckets.get`, `storage.objects.get`,
 `storage.objects.list`, `cloudkms.keyRings.get`, `cloudkms.keyRings.getIamPolicy`, `cloudkms.cryptoKeys.get`,
-`cloudkms.cryptoKeys.list`, `cloudkms.cryptoKeys.getIamPolicy`, `cloudkms.cryptoKeyVersions.list`, `iam.roles.get`,
+`cloudkms.cryptoKeys.list`, `cloudkms.cryptoKeys.getIamPolicy`, `cloudkms.cryptoKeyVersions.list`, `logging.buckets.get`, `logging.sinks.get`, `iam.roles.get`,
 `iam.workloadIdentityPools.get`, `iam.workloadIdentityPools.getAttestationRules`, `iam.workloadIdentityPoolProviders.get`,
 `iam.workloadIdentityPoolProviders.list`, `iam.serviceAccounts.list`, `monitoring.alertPolicies.get`,
 `monitoring.notificationChannels.get`, `iam.serviceAccounts.get`, `iam.serviceAccounts.getIamPolicy` and `iam.serviceAccountKeys.list`) and `playSigningOrganizationChecker` at the organisation (three read permissions:
@@ -915,8 +932,9 @@ the check never runs `apply`. Every row below runs, whatever another row returne
 | The keys of the key ring | The key ring holds exactly the one key. |
 | The key ring's policy | Exactly one binding: `playUploadSigner` for the signing pool's identity, without a condition. |
 | The key's policy | The key has no binding of its own. |
-| The project's policy | Roles go only to the owner (a user account of the organisation's domain), to Google's service agents of the project (`service-‹number›@gcp-sa-cloudkms.iam.gserviceaccount.com` with `roles/cloudkms.serviceAgent`, `‹number›@cloudservices.gserviceaccount.com` with `roles/editor`, `service-‹number›@gcp-sa-monitoring-notification.iam.gserviceaccount.com` with `roles/monitoring.notificationServiceAgent` and `service-‹number›@gcp-sa-logging.iam.gserviceaccount.com` with `roles/logging.serviceAgent`, each may be absent), to the check's service account with `playSigningChecker` and to nothing for the check pool's identity, and to the reviewer's account with exactly its four roles; no binding has a condition; Cloud KMS logs `DATA_READ` and `DATA_WRITE` without exempted members. |
+| The project's policy | Roles go only to the owner (a user account of the organisation's domain), to Google's service agents of the project (`service-‹number›@gcp-sa-cloudkms.iam.gserviceaccount.com` with `roles/cloudkms.serviceAgent`, `‹number›@cloudservices.gserviceaccount.com` with `roles/editor`, `service-‹number›@gcp-sa-monitoring-notification.iam.gserviceaccount.com` with `roles/monitoring.notificationServiceAgent` and `service-‹number›@gcp-sa-logging.iam.gserviceaccount.com` with `roles/logging.serviceAgent`, each may be absent), to the signature log sink's writer (`p‹number›-‹n›@gcp-sa-logging.iam.gserviceaccount.com`) with `roles/logging.logWriter` and `roles/logging.bucketWriter`, to the check's service account with `playSigningChecker` and to nothing for the check pool's identity, and to the reviewer's account with exactly its four roles; no binding has a condition; Cloud KMS logs `DATA_READ` and `DATA_WRITE` without exempted members. |
 | The project's service accounts | The project's only service accounts are `play-signing-reviewer` and `play-signing-checker`, each enabled and without a user-managed key; the reviewer's IAM policy grants only `roles/iam.serviceAccountTokenCreator`, without a condition, only to user accounts of the organisation's domain (the plan compares them with `PLAY_SIGNING_REVIEWER_TOKEN_CREATORS`); the check's grants only `roles/iam.workloadIdentityUser`, without a condition, only to the check pool's identity. |
+| The signature log | The bucket `upload-signatures` keeps 400 days, is locked and active; the sink `upload-signatures` is enabled, has no exclusion, routes to that bucket and has the filter for the key `upload`'s data-access entries. Fails until the second step of [The signature log](#the-signature-log). |
 | The signing pool `play-signing` | The pool is active and holds exactly one provider, `github-actions`, with the expected attribute condition and mapping and no `jwksJson` or `allowedAudiences`. |
 | The check pool `github-check` | The same for the check pool and its provider. |
 | The check's own rights | `testIamPermissions` shows that the check's identity holds none of a list of signing and write permissions, on the key, the key ring, the project and the two service accounts. With an organisation, `playSigningOrganizationChecker` holds exactly its three permissions and is not deleted; together with the allow-list this shows that the check holds no right to change anything at the organisation, where the check does not call `testIamPermissions`. Without one, the row says that the organisation was skipped. |
