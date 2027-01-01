@@ -26,5 +26,5 @@ Checks of [design](design.md) §5. 511 and 512 run in the emulator suite (G5e, A
 
   **Result:**
 
-- [ ] **513. Screen recording (phone)** — start Android's screen recording, then run 511 (a)–(c) and 512 (b), (c); with *Show*, type the test secret before Back. Look at the recording frame by frame around each step.
-  *Expected:* no frame shows the text screen, the secret or a code; KeltKey's window is black while a secret screen is open, the screens before and after are visible. **Result:**
+- [x] **513. Screen recording (phone)** — start Android's screen recording, then run 511 (a)–(c) and 512 (b), (c); with *Show*, type the test secret before Back. Look at the recording frame by frame around each step.
+  *Expected:* no frame shows the text screen, the secret or a code; KeltKey's window is black while a secret screen is open, the screens before and after are visible. **Result:** passed on 2027-01-01 on the Android 17 phone (db91e18): stepped through frame by frame, no frame showed the text screen, a secret or a code.
