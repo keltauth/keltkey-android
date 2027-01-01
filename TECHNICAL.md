@@ -689,13 +689,13 @@ for the key `upload` and its versions: who signed and when. The sink `upload-sig
 into it, through its own writer identity, which needs no role for a bucket of the
 same project. `_Default` is not managed and keeps its own copies for 30 days, so the alerts are unchanged.
 
-1. **First `apply`:** creates the bucket and the sink, the bucket unlocked (`locked = false` in `main.tf`).
+1. **First `apply`:** in a new setup, set `locked = false` in `main.tf` first; the `apply` creates the bucket unlocked and the sink.
 2. **Test signature, then lock.** Start a run of `sign` on a branch `diagnostic/‹topic›` (step 7 of the one-time setup),
    then in the Logs Explorer read the bucket `upload-signatures`: only entries of the key `upload` are there. Then set
-   `locked = true` in `main.tf`, commit it and run a second `apply`.
+   `locked = true` in `main.tf` again and run a second `apply`.
 
-A locked bucket's retention can never be changed and the bucket cannot be deleted, not even with the project; it is
-billed for its storage until the project is deleted. Until step 2 the row *The signature log* of the check fails with
+A locked bucket's retention can never be changed and the bucket cannot be deleted; only deleting the project removes
+it. Until step 2 the row *The signature log* of the check fails with
 "the bucket is not locked"; that is expected.
 
 **The lock file.** `infra/play-signing/.terraform.lock.hcl` is OpenTofu's, with the provider's hashes for

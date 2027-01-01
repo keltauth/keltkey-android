@@ -249,15 +249,15 @@ resource "google_project_iam_audit_config" "kms" {
 }
 
 # The data-access entries of the key `upload` keep 400 days in a log bucket of their own; `_Default` keeps its own copies
-# for 30 days, so the alerts A and B are unchanged. Step 1 of TECHNICAL.md creates the bucket unlocked; step 2 sets
-# locked = true, which cannot be undone: the retention can then never change and the bucket cannot be deleted.
+# for 30 days, so the alerts A and B are unchanged. locked = true cannot be undone: the retention can never change and
+# the bucket cannot be deleted. A new setup creates it with locked = false first (TECHNICAL.md, The signature log).
 resource "google_logging_project_bucket_config" "signatures" {
   project        = var.project_id
   location       = "global"
   bucket_id      = "upload-signatures"
   retention_days = 400
   description    = "Cloud KMS data-access entries of the key upload"
-  locked         = false
+  locked         = true
 
   lifecycle {
     prevent_destroy = true
