@@ -208,6 +208,8 @@ resource "google_project_iam_custom_role" "checker" {
     "cloudkms.cryptoKeys.list",
     "cloudkms.cryptoKeys.getIamPolicy",
     "cloudkms.cryptoKeyVersions.list",
+    "logging.buckets.get",
+    "logging.sinks.get",
     "iam.roles.get",
     "iam.workloadIdentityPools.get",
     "iam.workloadIdentityPools.getAttestationRules",
@@ -244,6 +246,32 @@ resource "google_project_iam_audit_config" "kms" {
   }
 
   depends_on = [google_project_service.api]
+}
+
+# The data-access entries of the key `upload` keep 400 days in a log bucket of their own; `_Default` keeps its own copies
+# for 30 days, so the alerts A and B are unchanged. locked = true cannot be undone: the retention can never change and
+# the bucket cannot be deleted. A new setup creates it with locked = false first (TECHNICAL.md, The signature log).
+resource "google_logging_project_bucket_config" "signatures" {
+  project        = var.project_id
+  location       = "global"
+  bucket_id      = "upload-signatures"
+  retention_days = 400
+  description    = "Cloud KMS data-access entries of the key upload"
+  locked         = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  depends_on = [google_project_service.api]
+}
+
+# The sink writes into a bucket of its own project, so its writer identity needs no IAM grant (Google Cloud Logging docs, "Route logs to supported destinations").
+resource "google_logging_project_sink" "signatures" {
+  name                   = "upload-signatures"
+  destination            = "logging.googleapis.com/${google_logging_project_bucket_config.signatures.id}"
+  filter                 = "log_id(\"cloudaudit.googleapis.com/data_access\") AND protoPayload.serviceName=\"cloudkms.googleapis.com\" AND protoPayload.resourceName=~\"^${google_kms_crypto_key.upload.id}(/|$)\""
+  unique_writer_identity = true
 }
 
 # The reviewer reads the setup with access tokens that a token creator makes by impersonation (one hour); the account

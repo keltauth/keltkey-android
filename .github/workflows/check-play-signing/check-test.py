@@ -74,6 +74,9 @@ CONSTRAINTS = ["iam.disableServiceAccountKeyCreation", "iam.disableServiceAccoun
 ORG_POLICY_URLS = [f"{ORG_POLICY}projects/{NUMBER}/policies/{c}:getEffectivePolicy" for c in CONSTRAINTS]
 ORG_IAM = ("POST", f"{ORGS}{ORG}:getIamPolicy")
 ORG_ROLE_GET = ("GET", f"{IAM}{ORG_ROLE}")
+LOGGING = "https://logging.googleapis.com/v2/"
+SIGNATURE_BUCKET = ("GET", f"{LOGGING}projects/{PROJECT}/locations/global/buckets/upload-signatures")
+SIGNATURE_SINK = ("GET", f"{LOGGING}projects/{PROJECT}/sinks/upload-signatures")
 
 
 # The read permissions of playSigningChecker (design §4.3): the rule is this list, not a pattern of endings.
@@ -91,6 +94,8 @@ CHECKER_PERMISSIONS = {
     "cloudkms.cryptoKeys.list",
     "cloudkms.cryptoKeys.getIamPolicy",
     "cloudkms.cryptoKeyVersions.list",
+    "logging.buckets.get",
+    "logging.sinks.get",
     "iam.roles.get",
     "iam.workloadIdentityPools.get",
     "iam.workloadIdentityPools.getAttestationRules",
@@ -204,6 +209,14 @@ def healthy():
         ("GET", f"{IAM}{POOLS}/github-check/providers"): (
             200,
             {"workloadIdentityPoolProviders": [provider("github-actions", "github-check", check_condition, check.CHECK_MAPPING)]},
+        ),
+        SIGNATURE_BUCKET: (200, {"retentionDays": 400, "locked": True, "lifecycleState": "ACTIVE"}),
+        SIGNATURE_SINK: (
+            200,
+            {
+                "destination": f"logging.googleapis.com/projects/{PROJECT}/locations/global/buckets/upload-signatures",
+                "filter": check.SIGNATURE_LOG_FILTER % KEY,
+            },
         ),
         ("POST", f"{KMS}{KEY}:testIamPermissions"): (200, {}),
         ("POST", f"{KMS}{KEY_RING}:testIamPermissions"): (200, {}),
@@ -1142,11 +1155,48 @@ class OrganisationTest(Case):
         self.assertEqual(code, 1)
         self.assertEqual(output.read_text(), f"service_account={CHECKER}\n")
 
-    def test_fourteen_rows(self):
-        self.assertEqual(len(check.ROWS), 14)
+    def test_fifteen_rows(self):
+        self.assertEqual(len(check.ROWS), 15)
         code, _, _, summary = self.run_main()
         self.assertEqual(code, 0)
-        self.assertEqual(summary.count("✅"), 14)
+        self.assertEqual(summary.count("✅"), 15)
+
+    def test_signature_log(self):
+        row = check.ROWS[14]
+        self.assertIn("400 days, locked", self.row(self.run_main()[3], row))
+        for edit, text in (
+            (lambda b: b.update(retentionDays=30), "keeps entries 30 days, not 400"),
+            (lambda b: b.pop("locked"), "the bucket is not locked"),
+            (lambda b: b.update(lifecycleState="DELETE_REQUESTED"), "the bucket is in state DELETE_REQUESTED"),
+        ):
+            base = copy.deepcopy(self.body(*SIGNATURE_BUCKET))
+            bucket = copy.deepcopy(base)
+            edit(bucket)
+            self.put(*SIGNATURE_BUCKET, bucket)
+            code, _, _, summary = self.run_main()
+            self.assertEqual(code, 1, summary)
+            self.assert_only_row_fails(summary, row, text)
+            self.put(*SIGNATURE_BUCKET, base)
+        for edit, text in (
+            (lambda s: s.update(destination="logging.googleapis.com/projects/x/locations/global/buckets/y"), "the sink's destination is"),
+            (lambda s: s.update(filter='log_id("cloudaudit.googleapis.com/data_access")'), "the sink's filter is"),
+            (lambda s: s.update(disabled=True), "the sink is disabled"),
+            (lambda s: s.update(exclusions=[{"name": "e"}]), "the sink has exclusions"),
+        ):
+            base = copy.deepcopy(self.body(*SIGNATURE_SINK))
+            sink = copy.deepcopy(base)
+            edit(sink)
+            self.put(*SIGNATURE_SINK, sink)
+            code, _, _, summary = self.run_main()
+            self.assertEqual(code, 1, summary)
+            self.assert_only_row_fails(summary, row, text)
+            self.put(*SIGNATURE_SINK, base)
+        for url in (SIGNATURE_BUCKET, SIGNATURE_SINK):
+            base = self.answers.pop(url)
+            code, _, _, summary = self.run_main()
+            self.assertEqual(code, 1, summary)
+            self.assert_only_row_fails(summary, row, "404")
+            self.answers[url] = base
 
 
 class MethodsTest(Case):
@@ -1197,8 +1247,8 @@ class SummaryTest(Case):
         self.put("GET", f"{IAM}projects/{PROJECT}/serviceAccounts", {"accounts": [{"email": REVIEWER}, {"email": CHECKER}, {"email": "a|b`c<d>\ne@x.com"}]})
         code, out, _, summary = self.run_main()
         self.assertEqual(code, 1)
-        self.assertIn("failed, 1 of 14 checks", summary)
-        self.assertEqual(sum(1 for l in summary.splitlines() if l.startswith("| ") and "|---" not in l and l != "| Check | Result | Details |"), 14)
+        self.assertIn("failed, 1 of 15 checks", summary)
+        self.assertEqual(sum(1 for l in summary.splitlines() if l.startswith("| ") and "|---" not in l and l != "| Check | Result | Details |"), 15)
         self.assertEqual(
             [l.split(" | ")[0][2:] for l in summary.splitlines() if l.startswith("| ") and "|---" not in l and l != "| Check | Result | Details |"],
             check.ROWS,
@@ -1280,8 +1330,8 @@ class ConfigurationTest(unittest.TestCase):
     def test_the_checker_role_only_reads(self):
         body = self.block("google_project_iam_custom_role", "checker")
         permissions = re.findall(r'^\s+"([A-Za-z.]+)",$', body, re.M)
-        self.assertEqual(len(permissions), 24)
-        self.assertEqual(len(set(permissions)), 24)
+        self.assertEqual(len(permissions), 26)
+        self.assertEqual(len(set(permissions)), 26)
         self.assertEqual(set(permissions), CHECKER_PERMISSIONS)
         self.assertNotIn("cloudkms.cryptoKeyVersions.useToSign", permissions)
         self.assertIn('role_id = "playSigningChecker"', body)
@@ -1339,9 +1389,19 @@ class ConfigurationTest(unittest.TestCase):
         self.assertTrue(re.match(regex, prefix + "subject/repo:o@1/r@2:environment:play-signing"))
         self.assertFalse(re.match(regex, prefix.replace("iam.googleapis", "iamXgoogleapis") + "subject/x"))
 
-    def test_no_log_sink_is_managed(self):
-        # The check's role cannot read a sink, so a managed sink would make its plan fail.
-        self.assertNotIn('resource "google_logging_project_sink"', self.text)
+    def test_the_signature_log_equals_the_constants(self):
+        bucket = self.block("google_logging_project_bucket_config", "signatures")
+        self.assertIn(f'bucket_id      = "{check.SIGNATURE_LOG_ID}"', bucket)
+        self.assertIn(f"retention_days = {check.SIGNATURE_LOG_DAYS}", bucket)
+        self.assertIn('location       = "global"', bucket)
+        self.assertNotIn("enable_analytics", bucket)
+        sink = self.block("google_logging_project_sink", "signatures")
+        self.assertIn(f'name                   = "{check.SIGNATURE_LOG_ID}"', sink)
+        self.assertNotIn("exclusions", sink)
+        found = re.search(r'filter\s+= "((?:[^"\\]|\\.)*)"', sink)
+        filter_text = found.group(1).replace('\\"', '"').replace("${google_kms_crypto_key.upload.id}", "%s")
+        self.assertEqual(filter_text, check.SIGNATURE_LOG_FILTER)
+        self.assertEqual(self.text.count('resource "google_logging_project_sink"'), 1)
 
 class WorkflowTest(unittest.TestCase):
     """The workflow file, read as text (the standard library has no YAML parser; check-organisation-reads design §6)."""
