@@ -1,0 +1,28 @@
+# No secret in a frame after leaving: checks
+
+Checks of [design](design.md) §5. 511 and 512 run in the emulator suite (G5e, API 34 and 37); 513 on the maintainer's phone.
+
+**Result:** not run yet.
+
+**Prerequisites.** Emulator: the insecure build I, as the suite sets it up. Phone: Android 17, a screen lock, the dev build with logging D of this branch; `adb logcat -v time -s KeltKey`. Test secret `JBSWY3DPEHPK3PXP`. Screenshots under `FLAG_SECURE` are black, so the checks read the window flag (`dumpsys window`), raw `screencap` frames taken in one shell command with the key or tap, and the log.
+
+**General rule:** a deviation from *Expected* is a defect; leave the check ⬜ and note it under the result.
+
+## Checks
+
+- [ ] **511. Leaving a secret screen (emulator)** — for each case, take raw frames right after the action, then a settled frame 2 s later.
+  - (a) Text screen, secret shown (*Show*), Back.
+  - (b) Open row, tap elsewhere on the list.
+  - (c) Check screen with its code shown, Back.
+
+  *Expected:* every frame is black or equals the settled frame (the middle of the screen, status bar excluded); `dumpsys window` lists `SECURE` until the log has `Secure: off after a committed frame`; the settled frame shows the screen left to, and the flag is off. **Result:**
+
+- [ ] **512. Opening a secret screen (emulator)**
+  - (a) Tap a closed row: while the prompt is open, the flag is on. Cancel: the flag is off again, `Secure: off after a committed frame`.
+  - (b) Tap it again, touch the fingerprint: every frame after the touch is black until the row closes.
+  - (c) "+" › *Use text instead*: every frame after the tap is black or shows the camera screen; the text screen then has the flag.
+
+  **Result:**
+
+- [ ] **513. Screen recording (phone)** — start Android's screen recording, then run 511 (a)–(c) and 512 (b), (c); with *Show*, type the test secret before Back. Look at the recording frame by frame around each step.
+  *Expected:* no frame shows the text screen, the secret or a code; KeltKey's window is black while a secret screen is open, the screens before and after are visible. **Result:**
