@@ -321,28 +321,35 @@ class InfoRulesTest {
 
     @Test
     fun theWindowIsSecureOnTheCodesViewWhileACodeShowsOrTheTextScreenIsOpen() {
-        assertTrue(secureWindow(AppScreen.MAIN, MainView.CODES, codeShows = true, checkCodeShows = false, textScreenOpen = false))
-        assertTrue(secureWindow(AppScreen.MAIN, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true))
+        assertTrue(secureWindow(AppScreen.MAIN, MainView.CODES, codeShows = true, checkCodeShows = false, textScreenOpen = false, promptOpen = false))
+        assertTrue(secureWindow(AppScreen.MAIN, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true, promptOpen = false))
     }
 
     @Test
     fun theWindowIsSecureWhileACheckCodeShowsOnAnyScreenAndView() {
         for (screen in AppScreen.entries) for (view in MainView.entries) {
-            assertTrue(secureWindow(screen, view, codeShows = false, checkCodeShows = true, textScreenOpen = false))
+            assertTrue(secureWindow(screen, view, codeShows = false, checkCodeShows = true, textScreenOpen = false, promptOpen = false))
         }
     }
 
     @Test
     fun theTextScreenAloneDoesNotSecureOtherViewsOrScreens() {
-        assertFalse(secureWindow(AppScreen.MAIN, MainView.PASSKEYS, codeShows = false, checkCodeShows = false, textScreenOpen = true))
-        assertFalse(secureWindow(AppScreen.INFO, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true))
-        assertFalse(secureWindow(AppScreen.SCREEN_LOCK, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true))
+        assertFalse(secureWindow(AppScreen.MAIN, MainView.PASSKEYS, codeShows = false, checkCodeShows = false, textScreenOpen = true, promptOpen = false))
+        assertFalse(secureWindow(AppScreen.INFO, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true, promptOpen = false))
+        assertFalse(secureWindow(AppScreen.SCREEN_LOCK, MainView.CODES, codeShows = false, checkCodeShows = false, textScreenOpen = true, promptOpen = false))
     }
 
     @Test
     fun theWindowIsNotSecureWithNothingShown() {
         for (screen in AppScreen.entries) for (view in MainView.entries) {
-            assertFalse(secureWindow(screen, view, codeShows = false, checkCodeShows = false, textScreenOpen = false))
+            assertFalse(secureWindow(screen, view, codeShows = false, checkCodeShows = false, textScreenOpen = false, promptOpen = false))
+        }
+    }
+
+    @Test
+    fun theWindowIsSecureWhileAPromptIsOpenOnAnyScreenAndView() {
+        for (screen in AppScreen.entries) for (view in MainView.entries) {
+            assertTrue(secureWindow(screen, view, codeShows = false, checkCodeShows = false, textScreenOpen = false, promptOpen = true))
         }
     }
 

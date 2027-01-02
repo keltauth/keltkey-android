@@ -17,7 +17,6 @@ import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
@@ -39,6 +38,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -164,6 +164,8 @@ import app.keltkey.ui.theme.KeltKeyTheme
  */
 class MainActivity : FragmentActivity() {
     private var acceptance by mutableStateOf<Acceptance?>(null)
+    private lateinit var secureWindow: SecureWindow
+    private var promptSecure by mutableStateOf(false)      // a code prompt is open (secure-window-on-leave T3)
     private var providerState by mutableStateOf(ProviderState.Disabled)
 
     /** Whether setup was done (setup-settings-info-tabs T1): read in [onCreate] and [onResume], set by [noteSetup] and the setup step's Continue. */
@@ -362,6 +364,7 @@ class MainActivity : FragmentActivity() {
         val accessibility = getSystemService(AccessibilityManager::class.java)
         touchExploration = accessibility.isTouchExplorationEnabled
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
+        secureWindow = secureWindowOf(this).also { if (savedInstanceState != null) it.set(true) }   // T5
         setContent {
             val root = LocalView.current
             DisposableEffect(root) {
@@ -451,15 +454,13 @@ class MainActivity : FragmentActivity() {
                     }
                 }
                 val back = backTarget(screen)
-                // FLAG_SECURE exactly while a code is shown or the text screen is open (totp-codes M18, T16;
-                // build-warnings M17, T8): one derived boolean.
+                // FLAG_SECURE while a code shows, the text screen or a prompt is open; cleared after a committed
+                // frame (secure-window-on-leave T1, T3).
                 val codeShows by codesVm.showsCode.collectAsStateWithLifecycle()
                 val checkCodeShows by addVm.showsCode.collectAsStateWithLifecycle()
-                val secure = secureWindow(screen, shown, codeShows, checkCodeShows, textScreenOpen)
-                DisposableEffect(secure) {
-                    if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    onDispose { if (secure) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
-                }
+                val secure = secureWindow(screen, shown, codeShows, checkCodeShows, textScreenOpen, promptSecure)
+                SideEffect { secureWindow.set(secure) }
+                LaunchedEffect(codeShows, checkCodeShows) { if (codeShows || checkCodeShows) promptSecure = false }
                 // KeltKey's clip is cleared at its clear time while the window has focus, else at the next
                 // focus gain (onWindowFocusChanged), and only if it is still ours (M17, §9).
                 val clipPending by container.codeClipboard.pending.collectAsStateWithLifecycle()
@@ -648,6 +649,7 @@ class MainActivity : FragmentActivity() {
                                             cancelFocusMoves()
                                         }
                                     },
+                                    onSecureFrame = secureWindow::raise,
                                     onTextScreen = { open -> if (open || !isChangingConfigurations) textScreenOpen = open },
                                     awaitDeleteNowEnded = codesVm::awaitDeleteNowEnded,
                                     tonesOn = touchExploration && windowFocused,
@@ -933,12 +935,14 @@ class MainActivity : FragmentActivity() {
     private fun promptCode(item: CodeItem) {
         if (confirming?.isActive == true) return                        // one prompt at a time
         val entity = item.entity
+        promptSecure = true
         codesVm.closeOpen()
         confirming = lifecycleScope.launch {
             val mac = try {
                 withContext(Dispatchers.IO) { appContainer.totpKeyStore.initMac(entity.keystoreAlias) }
             } catch (e: TotpKeyException) {
                 // TotpKeyStore logged it (WARN for a missing key, ERROR otherwise).
+                promptSecure = false
                 if (e.reason == TotpKeyException.Reason.KEY_MISSING) codesVm.keyMissing(entity.id)
                 return@launch
             }
@@ -952,17 +956,20 @@ class MainActivity : FragmentActivity() {
                 )
             } catch (e: AuthenticatorException) {
                 ProviderErrors.log("MainActivity", e)                    // cancel → DEBUG; the row stays closed
+                promptSecure = false
                 return@launch
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "code prompt failed", e))
+                promptSecure = false
                 return@launch
             }
             val successAt = SystemClock.elapsedRealtime()           // for the log lines only; nothing starts here (talkback-focus-after-prompt M17)
             val successWall = System.currentTimeMillis()
             // A new code is shown: an earlier copied code is cleared now (M17, R9.3), once focus is back.
-            if (codesVm.codeShown(item, authorized)) {              // the row opens with its code at once (M6, T4)
+            if (!codesVm.codeShown(item, authorized)) promptSecure = false
+            else {                                                  // the row opens with its code at once (M6, T4)
                 appContainer.codeClipboard.clearSoon()
                 if (touchExploration) {
                     // The delivery (talkback-focus-after-prompt M17, §4.1, §6.1).
@@ -1133,11 +1140,13 @@ class MainActivity : FragmentActivity() {
         val pending = addVm.pending.value ?: return
         val alias = addVm.checkAlias() ?: return
         val started = addVm.generation
+        promptSecure = true
         confirming = lifecycleScope.launch {
             val mac = try {
                 withContext(Dispatchers.IO) { appContainer.totpKeyStore.initMac(alias) }
             } catch (e: TotpKeyException) {
                 // TotpKeyStore logged it (WARN for a missing key, ERROR otherwise).
+                promptSecure = false
                 if (addVm.generation != started) return@launch
                 if (e.reason == TotpKeyException.Reason.KEY_MISSING) addVm.checkKeyMissing() else addVm.promptFailed()
                 return@launch
@@ -1154,25 +1163,28 @@ class MainActivity : FragmentActivity() {
                 )
             } catch (e: AuthenticatorException) {
                 ProviderErrors.log("MainActivity", e)                    // cancel → DEBUG; *Show code* follows
+                promptSecure = false
                 addVm.promptFailed()
                 return@launch
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 ProviderErrors.log("MainActivity", AuthenticatorException(Reason.Internal, "check prompt failed", e))
+                promptSecure = false
                 addVm.promptFailed()
                 return@launch
             }
             val successAt = SystemClock.elapsedRealtime()           // for the log lines only; nothing starts here (talkback-focus-after-prompt M17)
             val successWall = System.currentTimeMillis()
             // A new code is shown: an earlier copied code is cleared now (M17, R9.3), once focus is back.
-            if (addVm.codeShown(alias, started, authorized)) {
+            if (!addVm.codeShown(alias, started, authorized)) promptSecure = false
+            else {
                 appContainer.codeClipboard.clearSoon()
                 if (touchExploration && addVm.generation == started) {
                     // The delivery (talkback-focus-after-prompt M17, §4.1, §6.2).
                     moveFocusEarly("card", successAt, successWall, { cardCode(started) }) { cardTarget(started) }
                 }
-            }                                                   // false: a TEE retry, a refusal or a stale result, no move
+            }
         }
     }
 
